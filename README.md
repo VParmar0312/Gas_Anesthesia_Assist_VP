@@ -1,0 +1,38 @@
+# Gas: Anesthesia Assist
+
+AnesthAssist is the clinical companion designed for anesthesiologists, CRNAs, and anesthesia residents who demand accuracy and speed at the point of care.
+
+DRUG REFERENCE
+• 80+ drugs with dosing, mechanism, contraindications, drug interactions, and pediatric dosing
+• Color-coded by clinical class: induction agents, opioids, NMBs, vasopressors, antiemetics, reversal agents, and more
+
+CRISIS PROTOCOLS
+• 15+ step-by-step emergency protocols: MH, anaphylaxis, cardiac arrest in OR, high spinal, pulmonary embolism, OR fire, VAE, and more
+• One-tap SOS button accessible from anywhere in the app
+
+CLINICAL CALCULATORS
+• MAC (age-adjusted with N₂O & opioid savings)
+• PONV Apfel Score with evidence-based prophylaxis recommendations
+• Vasoactive drip builder with real-time mL/hr output
+• Weight-based fluid, blood product, and local anesthetic dosing
+• Antibiotic prophylaxis guide by procedure type
+
+AIRWAY ASSESSMENT
+• Mallampati, LEMON score, and STOP-BANG in one workflow
+• Automated risk stratification with backup plan recommendations
+
+PEDIATRIC TOOLS
+• APLS weight estimation, ETT/blade sizing
+• Peds drug doses, defibrillation energy, ACLS epinephrine
+• Vital sign norms by age group
+
+LAB & ABG REFERENCE
+• Step-by-step ABG interpretation
+• Electrolytes, hematology, coagulation, renal, liver, and cardiac panels
+
+CASE LOGGING
+• ACGME-aligned case tracking with milestone progress
+• Pre-flight checklist (MSMAIDS format)
+
+Built for speed. Designed for the OR.
+
