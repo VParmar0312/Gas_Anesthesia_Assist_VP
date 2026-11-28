@@ -45,3 +45,12 @@ rork-eslint.config.js
 core
 node_modules
 .expo
+
+# Studio defaults (studio-hq/standards/REPO-KIT/.gitignore): textbooks, extracted text and secrets are never committed.
+*.pdf
+*.epub
+scratch/
+.env.*
+!.env.example
+*.keystore
+__pycache__/

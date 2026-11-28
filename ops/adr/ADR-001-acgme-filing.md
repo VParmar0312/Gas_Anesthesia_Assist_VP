@@ -1,0 +1,137 @@
+# ADR-001: Filing cases with the ACGME
+
+**Status:** proposed (28 November 2026, Phase 0 row 0.3). Becomes binding when the owner accepts it (GAS2-05).
+**Constraints it must satisfy:** owner decisions in `ops/DECISIONS.md` (D-01, D-02), ACGME terms in
+`ops/ACGME-RULES.md` §1, privacy ADR-002.
+
+## 1. Decision in one paragraph
+
+Gas files a case by opening ACGME's own Case Log page inside the app (an embedded web view the resident can see),
+filling the form on the device from the resident's Gas case, reading every field back, and showing a match card. The
+resident reviews the form and presses ACGME's own Submit button. Gas marks the case filed only after the case appears
+in the resident's ACGME case list, read back in the same session. No Gas server ever contacts ACGME; no ACGME
+credential ever leaves ACGME's page.
+
+## 2. Options considered
+
+| Option | What it is | Verdict |
+|---|---|---|
+| A. In-app web view, device fills, resident submits | As §1 | **Chosen.** Least automation that still removes the typing; same shape as Capnolog |
+| B. Server-side filing with stored credentials | A Gas server signs in for the resident | **Ruled out**: owner decision D-01; "vendor access" prohibited by the ACGME policy |
+| C. Device submits silently (Anesto's model) | Fill and press Submit in the background | **Ruled out**: owner decision D-02 (no silent submission) |
+| D. Copy-to-clipboard per field | Resident pastes each field | Kept as the fallback when the field map is unhealthy (§7) |
+| E. Desktop extension | Same rules on a computer | Optional (§8) |
+| F. Resident's own computer-use agent | Gas exports a queue; the resident's agent fills on the resident's computer | Specified (§9); built only with owner approval (GAS2-04) |
+
+## 3. Flow
+
+1. **Queue.** Cases whose required ACGME fields are complete join "Ready to file". A case can be skipped.
+2. **Open.** The resident taps "File N on ACGME". Gas opens `apps.acgme.org` (the ADS Case Logs entry) in a
+   `react-native-webview` WKWebView with the system cookie store, a visible URL bar showing the ACGME host, and no
+   overlay that hides any part of ACGME's page.
+3. **Sign in.** The resident signs in on ACGME's page, including ACGME's two-step check. iOS Password AutoFill may offer
+   the resident's own saved password (the resident's Keychain, not Gas's). Gas's injected script is **not loaded on any
+   sign-in or account URL** (allowlist of case-entry paths), so Gas cannot read the password field.
+4. **Structure check.** Before filling, Gas hashes the form's structure (field names, ids, option labels; never values)
+   and compares it with the field map version it ships. Mismatch → §7.
+5. **Fill.** Gas sets each mapped field from the case, firing the input and change events the page expects.
+6. **Read back.** Gas reads every filled field back from the DOM and compares it with the intended value. The match card
+   above the form shows "All N match", "K to set" (Gas had no value), or "K to check" (read-back differs), each with
+   "Show me" scrolling to the field.
+7. **Submit.** The resident reviews and presses ACGME's Submit. Gas never calls `click()` or `submit()` on that button
+   and never sends the form request itself (tested: §10).
+8. **Confirm.** After the page changes, Gas reads the resident's case list (the ACGME list page the resident can see)
+   and looks for the case by its Gas Case ID label and fields. Found → status `filed` with the ACGME case number and the
+   time. Not found → status stays `submitted, not confirmed`; Gas says so and offers "Check again".
+9. **Batch.** "Filing 2 of 5": the next case loads after confirmation; "Skip case" leaves it queued.
+
+## 4. Field map (versioned)
+
+- `content/acgme/fieldmap.v<N>.json`: for each ACGME field, its selector, type, the Gas case field it comes from, the
+  transform (for example age band from Gas's age band, ASA plus emergency flag), and the option labels expected.
+- `content/acgme/rules.v<N>.json`: categories, minimums, nesting and counting rules from `ops/ACGME-RULES.md` §2–3,
+  each with its PR section and effective date.
+- Both carry `effectiveFrom`, `readOn` and `source` fields and are unit-tested: every Gas case field maps to a valid
+  option; every ACGME required field has a source; a fixture of synthetic cases fills to the expected values.
+- A change to the live form ships as a new map version; old versions stay so a case filed under v3 can be audited.
+
+## 5. Health check (does ACGME's form still match the map?)
+
+- **No server-side check.** A Gas server visiting ACGME would be the vendor access the ACGME prohibits.
+- **On the device, every filing session:** the structure hash (§3.4) runs before any fill.
+- **Daily signal for the owner:** when sync is on, each device reports only {map version, structure hash, pass/fail,
+  app build, date}: no values, no case data, no account identifier beyond the device's random ID. A backend job counts
+  failures per hash per day and alerts the owner (email) when any device reports an unknown hash. This is the "daily
+  health check": it needs at least one resident to open the form that day.
+- **Release gate:** a field-map change cannot ship without a recorded synthetic fill on the live form by a consenting
+  resident tester (ledger row D-map-verify).
+
+## 6. Status that is always true
+
+| Status | Meaning | Set by |
+|---|---|---|
+| `draft` | Missing a required ACGME field | Gas |
+| `ready` | Complete; not yet opened on ACGME | Gas |
+| `submitted, not confirmed` | Resident pressed Submit; not yet seen in the ACGME list | Read-back |
+| `filed` | Seen in the resident's ACGME list, with ACGME case number and time | Read-back only |
+| `on ACGME, not in Gas` / `needs resolution` | From reconciliation (§6.1) | Read-back |
+
+Nothing else sets `filed`. Editing a filed case in Gas marks it `changed since filing` and offers the steps to edit it
+on ACGME (Gas never edits or deletes an ACGME entry).
+
+### 6.1 Reconciliation
+
+In a signed-in session, the resident may tap "Read my ACGME list". Gas reads the list pages the resident can see and
+matches each ACGME entry to a Gas case by Case ID label, then by date + category + technique + age band. Three groups,
+as in Capnolog: **already in your log** (match), **new from ACGME** (import as a Gas case marked `filed`, fields
+mapped back), **needs resolution** (partial match or field differences, shown side by side). The read stays on the
+phone; only the de-identified result syncs (ADR-002). Training-year mismatches raise "Fix my year" or "See the cases".
+
+## 7. When the map is unhealthy
+
+Gas does not fill. It shows the case as a field list with copy buttons (option D) and tells the resident why. The
+resident can still file by hand. The owner gets the hash alert (§5).
+
+## 8. Optional desktop extension (same rules)
+
+- Chrome and Safari extension that runs only on the ACGME case-entry pages, never on sign-in pages, and holds no ACGME
+  credential.
+- Pairing: the phone shows a one-time code (8 characters, 10-minute expiry, single use); the extension exchanges it for
+  a device token scoped to "read my ready queue, report status". Revocable from the phone.
+- It pulls the de-identified ready queue from the Gas backend (so it needs sync on), fills, reads back, shows the same
+  match card, and the resident presses Submit. Confirmation as §3.8.
+- Build only if residents ask after phone filing ships (Phase K row K-extension). Capnolog retired its extension in
+  November 2026 in favor of phone filing, which is evidence that the phone path is enough.
+
+## 9. Optional "resident's own agent" path (specified, not built)
+
+- **What Gas exports:** a filing queue file the resident downloads to their own computer:
+  `gas-acgme-queue.v1.json` = {schema version, field map version, generated-at, cases: [{gasCaseId, acgmeFields:
+  {field: value}, expected read-back}], instructions}. No credentials, no tokens, no patient data (ADR-002).
+- **What the resident's agent does:** on the resident's computer, in the resident's own browser session, under the
+  resident's supervision, it fills each case, reads back, stops for the resident to press Submit, then writes a result
+  file `gas-acgme-results.v1.json` = [{gasCaseId, acgmeCaseNumber, filledAt, readBackOk}] that the resident imports
+  into Gas. Gas marks `filed` only from a later Gas read-back (§3.8) or a reconciliation, not from the agent's word.
+- **Instructions in the file** tell the agent: never press Submit; never store or transmit the ACGME password; stop on
+  any field mismatch; one case at a time.
+- **Why not built yet:** the ACGME Terms of Use bar "any robot, spider or other automatic device" on ACGME.org; whether
+  that reaches apps.acgme.org and a resident-supervised agent is unknown (GAS2-03). Owner decides (GAS2-04).
+
+## 10. Tests that make the rules enforceable
+
+| Rule | Test |
+|---|---|
+| Injected script never runs on sign-in URLs | Unit test on the URL allowlist; E2E on a local mock ACGME page set |
+| Script never presses Submit or posts the form | Static test: the injected bundle contains no `.click(`, `.submit(`, `requestSubmit`, `fetch`, `XMLHttpRequest` aimed at the form; E2E: mock page counts submit events = 0 until the human taps |
+| `filed` only from read-back | State-machine unit tests over every transition |
+| No credential leaves the page | Script has no access to password inputs (selector allowlist); network test: the app makes no request carrying ACGME cookies to any non-ACGME host |
+| Field map covers the form | Fixture fill of 30 synthetic cases against the mock form built from the map |
+
+The mock ACGME pages are built from the field map, never copied from ACGME's HTML.
+
+## 11. What would change this decision
+
+- The ACGME publishes an API or a sanctioned import (use it instead).
+- The ACGME objects to in-app filling (switch to option D at once; the app must keep working without filing).
+- Apple rejects the embedded web view flow under 5.1.1(vii) or 4.x (fall back to SFSafariViewController plus
+  copy-to-clipboard, which cannot fill fields).
