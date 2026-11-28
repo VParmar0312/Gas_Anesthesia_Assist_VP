@@ -35,6 +35,7 @@ defined in ADR-002 §2.
 | T13 | Clinical calculators and plan outputs | Wrong number reaches a patient | Formula and source shown; unit tests; withheld outputs stay withheld; no time-critical directives (REGULATORY) | Calculator fixtures; release:check |
 | T14 | Dependencies | Supply chain | Lockfile; one package manager; `npm audit` in CI; no remote code loading | CI log |
 | T15 | Screenshots, bug reports, demo data | PHI in support artefacts | Synthetic data only; support report redacts free text | Support-report test |
+| T16 | Program side: photo of the OR board or schedule (Phase I) | Disclosure: boards often show patient names, MRNs and ages | OCR on the device (Apple Vision; web: in-browser OCR); ADR-002 §4 de-identification and review before upload; the photo itself never leaves the device | Golden set of synthetic board photos with planted names; network spy test |
 
 ## 3. Residual risks (accepted or open)
 

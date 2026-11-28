@@ -1,0 +1,92 @@
+# Plan: Gas 2.0
+
+**Written:** 28 November 2026 (Phase 0 plan session). **Status:** draft, waiting for the owner (GAS2-01 baseline,
+GAS2-05 ADRs, GAS2-06 backend). The plan says what and why; `ops/LEDGER.md` says what is left. When they disagree, fix
+the plan or add rows; never build off-ledger.
+
+## 1. Problem and audience
+
+Anesthesia residents must log every case in the ACGME Case Log System, whose own app rates 1.2 of 5 (87 ratings) for
+sign-in friction and slow entry (`ops/PARITY.md` §8). Residents re-type cases, lose track of minimums, and prepare
+tomorrow's cases from scattered notes. Capnolog has set a high bar (in-app filing, reconciliation, plan tonight / log
+tomorrow, rotation-aware logging, program console), free for residents. Gas 2.0 must reach that bar and go beyond it
+with what Gas is built for: sourced clinical tools and a paste-to-plan flow that turns the plan a resident texts their
+attending into a filed log, a checklist, pre-filled calculators and real literature. Audience: CA-1 to CA-3 residents
+first, students on rotation, then attendings and program directors.
+
+## 2. Goals and non-goals
+
+| Goals (measurable) | Non-goals (and why) |
+|---|---|
+| Log a routine case in ≤ 2 taps and ≤ 10 s (measured in L-04) | Server-side ACGME access of any kind (D-01) |
+| File a case on ACGME with every field read back; `filed` only when ACGME shows it (D-25) | Auto-submit (D-02) |
+| Minimums exactly as the 2026 PR, with pace; 0 non-ACGME rows | A paywall (D-03) |
+| Paste-to-plan meets the GAS2-07 thresholds on ≥ 50 synthetic plans before release | Any PHI stored or sent (D-07) |
+| Every clinical number has a source on screen and a unit test | Pediatric sizing or dosing before review (D-06) |
+| Every clinical feature works offline | Time-critical directive outputs (REGULATORY) |
+| VoiceOver and largest Dynamic Type usable on every screen | Copying any textbook, NYSORA or AHA figure (D-10) |
+
+## 3. Constraints
+
+- Studio standards: `studio-hq/standards/CLINICAL-CONTENT.md`, `PRIVACY-SECURITY.md`, `WRITING-STYLE.md`.
+- Owner decisions D-01–D-10 (`ops/DECISIONS.md`).
+- ACGME terms (`ops/ACGME-RULES.md` §1); App Store 1.4.1, 1.4.2, 4.8, 5.1.x and FDA CDS criteria (`ops/REGULATORY.md`).
+- Stack: Expo SDK 54, React Native 0.81, expo-router 6, TypeScript. New native modules only where needed:
+  `react-native-webview` (filing), `expo-secure-store` and an encrypted SQLite (storage), `expo-local-authentication`
+  (lock), iOS Speech and Vision through Expo modules (on-device voice and OCR).
+- The owner starts residency in 2027 and has no ACGME account until then: live-form verification needs resident testers
+  (GAS2-16).
+
+## 4. Phases
+
+Every table is in `ops/LEDGER.md` in full. Exit checks are what makes a phase done.
+
+| Phase | Outcome | Unit of work (one row) | Exit check |
+|---|---|---|---|
+| A | Studio kit adopted | One ops file | `ledger.py check` passes (done) |
+| 0 | Research and specification | One document | All eight documents exist (done) |
+| B | Baseline chosen; design system; IA for a resident's day; accessible shell | One screen, token set or setup step | `npm run check` green in CI; screenshots at SE, 15, 15 Pro Max in light and dark reviewed |
+| C | Accounts, encrypted local store, sync, E2EE vault, LLM proxy | One table, policy, flow or endpoint | RLS tests pass; airplane-mode test passes; deletion tested end to end |
+| D | Case log and ACGME filing at parity, then beyond | One flow or rule | E2E on the mock ACGME pages; filing safety tests; live-form check by a resident |
+| E | Paste-to-plan | One output or test set | Golden-set accuracy at or above the GAS2-07 thresholds |
+| F | Institution attending knowledge base | One flow or rule | Tenancy and moderation tests |
+| G | Calculators | One calculator | Hand-checked fixture and cited source per formula |
+| H | Regional atlas | One block | Licence record per image; content checked |
+| I | Program director web dashboard | One view or tool | Suppression and RLS tests; PD walkthrough |
+| J | Knowledge features from mining (31, ICE ≥ 6.0) | One feature | Sourced; tested where numeric |
+| K | Ideation, evaluated and ranked | One memo | Each idea ranked with ICE and a build/no-build line |
+| L | Hardening and release | One check | Release gate green with named reviewers; TestFlight feedback logged |
+
+## 5. Recommended build order
+
+1. **B** (after GAS2-01): baseline, CI, tokens, IA, shell. Nothing else is safe to build on an undecided tree.
+2. **D** local parts (case model, rules, progress, templates, rotation, import, export): useful with no backend.
+3. **D** filing (web view, fill, read-back, confirm, batch, reconciliation) on mock pages; live check when a resident
+   tester is available.
+4. **G** calculators (E needs them).
+5. **C** (after GAS2-06): accounts, encrypted store, sync, proxy.
+6. **E** paste-to-plan (needs C's proxy and G's calculators); the de-identifier (E-02, E-03) can start earlier, since
+   D-34 import uses it.
+7. **F**, then **H**, then **J** in ICE order.
+8. **I** program side (needs C and the de-identified copy).
+9. **K** memos alongside, **L** continuously, with the release checks last.
+
+## 6. Risks and open questions
+
+| Risk or question | Effect | Mitigation or owner item |
+|---|---|---|
+| Wrong baseline chosen or both trees drift | Rework; lost safety work | GAS2-01 first |
+| Store build ships ungated pediatric outputs and wrong minimums | Patient harm risk; review risk; trust | GAS2-02 |
+| ACGME objects to in-app filling | Core feature lost | GAS2-03; copy-fields fallback always works (ADR-001 §7) |
+| ACGME changes its form | Filing breaks | Structure check, daily signal, versioned map |
+| App Store 1.4.2 on dose features | Rejection | GAS2-09 option a |
+| De-identifier misses an identifier | PHI leaves the device | Recall threshold, resident review, server recheck |
+| LLM cost grows with use | Running cost | Cost per plan measured (E-26); ceiling (GAS2-11) |
+| No resident testers before 2027 | Filing unverified on the live form | GAS2-16 |
+| No clinical reviewers | No release | GAS2-14 |
+| Capnolog keeps moving (it ships often) | Parity target moves | Re-read its changelog at the start of D and L |
+
+## 7. Changelog
+
+- 2026-11-28: Phase 0 written: parity matrix, ACGME rules, ADR-001/002/003, threat model, regulatory memo, feature
+  mining (studio-hq), this plan and the full ledger (272 rows).
