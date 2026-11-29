@@ -56,7 +56,7 @@ function SegmentedControl({ options, selected, onChange, color }: {
   onChange: (idx: number) => void;
   color: string;
 }) {
-  const { styles } = useLegacyStyles(makeStyles);
+  const { styles } = useLegacyStyles(makeStyles, CONTROLS);
   return (
     <View style={styles.segmented}>
       {options.map((opt, idx) => (
@@ -82,7 +82,7 @@ function ToggleRow({ label, options, selected, onChange, abnormalIndex = 1 }: {
   onChange: (idx: number) => void;
   abnormalIndex?: number;
 }) {
-  const { Colors, styles } = useLegacyStyles(makeStyles);
+  const { Colors, styles } = useLegacyStyles(makeStyles, CONTROLS);
   const isAbnormal = selected === abnormalIndex;
   return (
     <View style={styles.toggleRow}>
@@ -117,7 +117,7 @@ function ToggleRow({ label, options, selected, onChange, abnormalIndex = 1 }: {
 }
 
 export default function AirwayAssessmentScreen() {
-  const { Colors, styles } = useLegacyStyles(makeStyles);
+  const { Colors, styles } = useLegacyStyles(makeStyles, CONTROLS);
   const MALLAMPATI_DESCRIPTIONS = useMemo(() => mallampatiDescriptions(Colors), [Colors]);
   const [mallampati, setMallampati] = useState<number>(0);
   const [thyromental, setThyromental] = useState<number>(0);
@@ -368,6 +368,9 @@ export default function AirwayAssessmentScreen() {
     </ScrollView>
   );
 }
+
+/** Tap targets sized by useLegacyStyles: 48 pt, or 64 pt in glove mode (B-11, B-28). */
+const CONTROLS = ['lemonItem', 'sectionTab', 'segmentItem', 'stopBangItem'] as const;
 
 const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.background },

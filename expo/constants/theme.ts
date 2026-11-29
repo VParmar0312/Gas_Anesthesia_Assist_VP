@@ -4,6 +4,8 @@ export const metrics = {
   space: { xs: 4, sm: 8, md: 12, lg: 20, xl: 28, xxl: 36 },
   radius: { control: 14, card: 22, pill: 999 },
   target: 48,
+  /** Glove mode (B-28): every primary control at least this tall, in points. */
+  gloveTarget: 64,
   contentWidth: 960,
   motion: { pressMs: 90, settleMs: 160 },
 };

@@ -31,6 +31,10 @@ export function useTheme() {
     ? { ...palette, line: palette.muted, muted: palette.text }
     : palette;
 }
+/** B-28: true when the resident has turned on glove mode (Preferences & data). */
+export function useGlove(): boolean {
+  return useStore(preferencesStore).data.glove === "on";
+}
 export function Txt({
   children,
   muted = false,
@@ -188,6 +192,7 @@ export function Button({
   selected?: boolean;
 }) {
   const t = useTheme();
+  const glove = useGlove();
   return (
     <Pressable
       accessibilityRole="button"
@@ -198,6 +203,7 @@ export function Button({
       onPress={onPress}
       style={({ pressed }) => [
         s.button,
+        glove && { minHeight: metrics.gloveTarget, paddingVertical: 16 },
         {
           opacity: disabled ? 0.5 : pressed ? 0.75 : 1,
           backgroundColor: subtle
@@ -215,7 +221,7 @@ export function Button({
       <Text
         style={{
           color: subtle ? t.text : danger ? t.bg : t.onAccent,
-          fontSize: 16,
+          fontSize: glove ? 18 : 16,
           fontWeight: "600",
           textAlign: "center",
         }}
@@ -241,6 +247,7 @@ export function Field({
   multiline?: boolean;
 }) {
   const t = useTheme();
+  const glove = useGlove();
   const [focused, setFocused] = useState(false);
   return (
     <View style={{ gap: 6 }}>
@@ -265,7 +272,7 @@ export function Field({
             borderColor: focused ? t.accent : t.line,
             borderWidth: focused ? 2 : 1,
             backgroundColor: t.surface,
-            minHeight: multiline ? 110 : 50,
+            minHeight: multiline ? 110 : glove ? metrics.gloveTarget : 50,
           },
         ]}
         placeholderTextColor={t.muted}
@@ -313,6 +320,7 @@ export function Check({
   disabled?: boolean;
 }) {
   const t = useTheme();
+  const glove = useGlove();
   return (
     <Pressable
       accessibilityRole="checkbox"
@@ -324,6 +332,7 @@ export function Check({
       onPress={onPress}
       style={[
         s.check,
+        glove && { minHeight: metrics.gloveTarget },
         {
           borderColor: checked ? t.accent : t.line,
           backgroundColor: t.surface,

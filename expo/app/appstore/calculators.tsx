@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { View, Text, ScrollView, Pressable, StyleSheet, Platform } from 'react-native';
-import Slider from '@react-native-community/slider';
+import Slider from '@/components/ui/AdaptiveSlider';
 import { Scale, Droplets, Heart, Syringe, Wind, Activity, FlaskConical, Pill } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { useLegacyStyles, LegacyColors } from '@/components/ui/legacyPalette';
@@ -10,7 +10,7 @@ import { Gender } from '@/content/appstore/types';
 type CalcTab = 'weight' | 'fluids' | 'blood' | 'local' | 'mac' | 'ponv' | 'drip' | 'abx';
 
 function TabButton({ label, active, onPress, icon }: { label: string; active: boolean; onPress: () => void; icon: React.ReactNode }) {
-  const { styles } = useLegacyStyles(makeStyles);
+  const { styles } = useLegacyStyles(makeStyles, CONTROLS);
   return (
     <Pressable
       style={[styles.tabBtn, active && styles.tabBtnActive]}
@@ -26,7 +26,7 @@ function TabButton({ label, active, onPress, icon }: { label: string; active: bo
 }
 
 function ResultRow({ label, value, unit, color, small }: { label: string; value: string; unit?: string; color?: string; small?: boolean }) {
-  const { styles } = useLegacyStyles(makeStyles);
+  const { styles } = useLegacyStyles(makeStyles, CONTROLS);
   return (
     <View style={styles.resultRow}>
       <Text style={[styles.resultLabel, small && { fontSize: 12 }]}>{label}</Text>
@@ -39,7 +39,7 @@ function ResultRow({ label, value, unit, color, small }: { label: string; value:
 }
 
 function SectionHeader({ title }: { title: string }) {
-  const { styles } = useLegacyStyles(makeStyles);
+  const { styles } = useLegacyStyles(makeStyles, CONTROLS);
   return <Text style={styles.sectionHeader}>{title}</Text>;
 }
 
@@ -169,7 +169,7 @@ const OPIOID_EQUIANALGESIC = [
 ];
 
 export default function CalculatorsScreen() {
-  const { Colors, styles } = useLegacyStyles(makeStyles);
+  const { Colors, styles } = useLegacyStyles(makeStyles, CONTROLS);
   const [activeTab, setActiveTab] = useState<CalcTab>('weight');
 
   // Shared inputs
@@ -826,6 +826,9 @@ export default function CalculatorsScreen() {
     </ScrollView>
   );
 }
+
+/** Tap targets sized by useLegacyStyles: 48 pt, or 64 pt in glove mode (B-11, B-28). */
+const CONTROLS = ['tabBtn', 'genderBtn', 'chip', 'checkRow'] as const;
 
 const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.background },

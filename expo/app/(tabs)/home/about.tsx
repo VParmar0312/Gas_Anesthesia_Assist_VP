@@ -51,6 +51,17 @@ function SettingsForm() {
         value={p.contrast ?? "standard"}
         onChange={(v) => update("contrast", v)}
       />
+      <Choice
+        label="Glove mode"
+        options={["off", "on"]}
+        value={p.glove ?? "off"}
+        onChange={(v) => update("glove", v)}
+      />
+      <Txt muted size={13}>
+        Glove mode makes every button at least 64 points tall and replaces
+        sliders with large minus and plus buttons; hold a button to move
+        faster.
+      </Txt>
       <Txt muted size={13}>
         Clinical surfaces stay opaque. Controls use static feedback; screen
         transitions respect reduced motion.

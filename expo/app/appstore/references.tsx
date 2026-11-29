@@ -59,7 +59,7 @@ function getCategoryMutedColor(category: string, Colors: LegacyColors): string {
 }
 
 function DrugCard({ drug, expanded, onToggle }: { drug: Drug; expanded: boolean; onToggle: () => void }) {
-  const { Colors, styles } = useLegacyStyles(makeStyles);
+  const { Colors, styles } = useLegacyStyles(makeStyles, CONTROLS);
   const catColor = getCategoryColor(drug.category, Colors);
   const catMuted = getCategoryMutedColor(drug.category, Colors);
 
@@ -258,7 +258,7 @@ const labSections = (Colors: LegacyColors) => [
 ];
 
 function LabsContent() {
-  const { Colors, styles } = useLegacyStyles(makeStyles);
+  const { Colors, styles } = useLegacyStyles(makeStyles, CONTROLS);
   const ABG_STEPS = useMemo(() => abgSteps(Colors), [Colors]);
   const LAB_SECTIONS = useMemo(() => labSections(Colors), [Colors]);
   const [expandedABG, setExpandedABG] = useState(true);
@@ -338,7 +338,7 @@ function LabsContent() {
 }
 
 export default function ReferencesScreen() {
-  const { Colors, styles } = useLegacyStyles(makeStyles);
+  const { Colors, styles } = useLegacyStyles(makeStyles, CONTROLS);
   const [activeTab, setActiveTab] = useState<RefTab>('drugs');
   const [search, setSearch] = useState<string>('');
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -487,6 +487,9 @@ export default function ReferencesScreen() {
     </View>
   );
 }
+
+/** Tap targets sized by useLegacyStyles: 48 pt, or 64 pt in glove mode (B-11, B-28). */
+const CONTROLS = ['tabBtn', 'clearBtn', 'labSectionHeader'] as const;
 
 const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.background },

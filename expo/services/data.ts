@@ -17,6 +17,8 @@ export const caseStore = new Store<CaseRecord[]>(
 export interface Preferences {
   theme: "system" | "light" | "dark";
   contrast?: "standard" | "increased";
+  /** B-28: large targets and steppers instead of sliders, for gloved hands. Absent in data saved before 2.0. */
+  glove?: "off" | "on";
   role: "resident" | "attending";
   mode: "quick" | "learn";
   favorites: string[];
@@ -46,6 +48,7 @@ export const preferencesStore = new Store<Preferences>(
       ["system", "light", "dark"].includes(p.theme) &&
       (p.contrast === undefined ||
         ["standard", "increased"].includes(p.contrast)) &&
+      (p.glove === undefined || ["off", "on"].includes(p.glove)) &&
       ["resident", "attending"].includes(p.role) &&
       ["quick", "learn"].includes(p.mode) &&
       Array.isArray(p.favorites) &&

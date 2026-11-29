@@ -1,0 +1,28 @@
+/**
+ * B-28 glove mode: the arithmetic behind the −/+ steppers that replace sliders.
+ * Values stay on the slider's own grid (minimum + n × step), never drift with floating-point error, and never leave
+ * [minimum, maximum], so a stepper and a slider over the same range produce exactly the same set of values.
+ */
+export function decimalsOf(step: number): number {
+  const text = String(step);
+  return text.includes(".") ? text.length - text.indexOf(".") - 1 : 0;
+}
+
+export function stepValue(
+  value: number,
+  step: number,
+  minimum: number,
+  maximum: number,
+  direction: 1 | -1,
+  multiplier = 1,
+): number {
+  if (!(step > 0) || !Number.isFinite(value)) return Math.min(Math.max(value, minimum), maximum);
+  const places = decimalsOf(step);
+  // Snap an off-grid value to the grid first, then move; a value already on the grid moves by exactly one step.
+  const index = (value - minimum) / step;
+  const onGrid = Math.abs(index - Math.round(index)) < 1e-9;
+  const base = onGrid ? Math.round(index) : direction > 0 ? Math.floor(index) : Math.ceil(index);
+  const next = minimum + (base + direction * multiplier) * step;
+  const clamped = Math.min(Math.max(next, minimum), maximum);
+  return Number(clamped.toFixed(places));
+}
