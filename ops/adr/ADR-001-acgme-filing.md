@@ -1,6 +1,12 @@
 # ADR-001: Filing cases with the ACGME
 
-**Status:** proposed (28 November 2026, Phase 0 row 0.3). Becomes binding when the owner accepts it (GAS2-05).
+**Status:** accepted with the owner's amendment D-13 (29 November 2026). Where this file and D-13 differ, D-13 wins;
+the amended steps are marked **(D-13)**.
+
+**Amendment (D-13), in short.** The ACGME tab stays open in the background once the resident signs in. The resident
+reviews the filled values on a Gas screen (the match card) and taps **Submit in Gas**; Gas then submits the form in
+the ACGME tab and confirms it by read-back. The resident no longer needs to look at ACGME's page for each case. The
+resident's own tap remains the trigger for every case or batch: nothing is submitted without it.
 **Constraints it must satisfy:** owner decisions in `ops/DECISIONS.md` (D-01, D-02), ACGME terms in
 `ops/ACGME-RULES.md` §1, privacy ADR-002.
 
@@ -18,7 +24,7 @@ credential ever leaves ACGME's page.
 |---|---|---|
 | A. In-app web view, device fills, resident submits | As §1 | **Chosen.** Least automation that still removes the typing; same shape as Capnolog |
 | B. Server-side filing with stored credentials | A Gas server signs in for the resident | **Ruled out**: owner decision D-01; "vendor access" prohibited by the ACGME policy |
-| C. Device submits silently (Anesto's model) | Fill and press Submit in the background | **Ruled out**: owner decision D-02 (no silent submission) |
+| C. Device submits in the background on the resident's tap in Gas | Fill, show the values in Gas, the resident taps Submit in Gas, the tab submits | **Chosen by the owner (D-13)**; the tap in Gas is the attestation |
 | D. Copy-to-clipboard per field | Resident pastes each field | Kept as the fallback when the field map is unhealthy (§7) |
 | E. Desktop extension | Same rules on a computer | Optional (§8) |
 | F. Resident's own computer-use agent | Gas exports a queue; the resident's agent fills on the resident's computer | Specified (§9); built only with owner approval (GAS2-04) |
@@ -26,9 +32,9 @@ credential ever leaves ACGME's page.
 ## 3. Flow
 
 1. **Queue.** Cases whose required ACGME fields are complete join "Ready to file". A case can be skipped.
-2. **Open.** The resident taps "File N on ACGME". Gas opens `apps.acgme.org` (the ADS Case Logs entry) in a
-   `react-native-webview` WKWebView with the system cookie store, a visible URL bar showing the ACGME host, and no
-   overlay that hides any part of ACGME's page.
+2. **Open (D-13).** The first time, Gas shows the ACGME tab (`react-native-webview`, ACGME host visible) for sign-in.
+   After that the tab lives off-screen and keeps ACGME's own session cookie; when ACGME ends the session, Gas brings
+   the tab forward for sign-in again.
 3. **Sign in.** The resident signs in on ACGME's page, including ACGME's two-step check. iOS Password AutoFill may offer
    the resident's own saved password (the resident's Keychain, not Gas's). Gas's injected script is **not loaded on any
    sign-in or account URL** (allowlist of case-entry paths), so Gas cannot read the password field.
@@ -38,8 +44,9 @@ credential ever leaves ACGME's page.
 6. **Read back.** Gas reads every filled field back from the DOM and compares it with the intended value. The match card
    above the form shows "All N match", "K to set" (Gas had no value), or "K to check" (read-back differs), each with
    "Show me" scrolling to the field.
-7. **Submit.** The resident reviews and presses ACGME's Submit. Gas never calls `click()` or `submit()` on that button
-   and never sends the form request itself (tested: §10).
+7. **Submit (D-13).** The resident reviews the match card in Gas and taps Submit in Gas (or "Submit all N" for a
+   batch). Gas then presses ACGME's Submit in the background tab. The resident can open the tab at any time to see
+   ACGME's page. Gas never submits a case the resident has not confirmed in Gas (tested: §10).
 8. **Confirm.** After the page changes, Gas reads the resident's case list (the ACGME list page the resident can see)
    and looks for the case by its Gas Case ID label and fields. Found → status `filed` with the ACGME case number and the
    time. Not found → status stays `submitted, not confirmed`; Gas says so and offers "Check again".
@@ -122,7 +129,7 @@ resident can still file by hand. The owner gets the hash alert (§5).
 | Rule | Test |
 |---|---|
 | Injected script never runs on sign-in URLs | Unit test on the URL allowlist; E2E on a local mock ACGME page set |
-| Script never presses Submit or posts the form | Static test: the injected bundle contains no `.click(`, `.submit(`, `requestSubmit`, `fetch`, `XMLHttpRequest` aimed at the form; E2E: mock page counts submit events = 0 until the human taps |
+| Submit happens only after the resident's tap in Gas (D-13) | State-machine test: no submit message reaches the tab without a confirmed case ID; E2E on the mock page: submit events = number of confirmed cases |
 | `filed` only from read-back | State-machine unit tests over every transition |
 | No credential leaves the page | Script has no access to password inputs (selector allowlist); network test: the app makes no request carrying ACGME cookies to any non-ACGME host |
 | Field map covers the form | Fixture fill of 30 synthetic cases against the mock form built from the map |
