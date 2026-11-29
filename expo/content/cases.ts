@@ -1,3 +1,4 @@
+import { rules } from "./acgme/rules";
 export interface CaseRecord {
   id: string;
   month: string;
@@ -12,22 +13,50 @@ export interface CaseRecord {
   procedureCounts?: Partial<Record<"epidural" | "spinal" | "block", number>>;
   intracerebralOpen?: boolean;
 }
+/**
+ * D-04 / D-42: the case log's requirement rows. The ids are stored in residents' saved cases (credits), so they never
+ * change; the minimum for each now comes from the versioned ACGME rule set (content/acgme/rules.v1.json, D-01).
+ */
+const ruleIdFor = {
+  p12: "peds-under-12y",
+  p3: "peds-under-3y",
+  p3m: "peds-under-3mo",
+  vaginal: "vaginal-delivery",
+  cesarean: "cesarean",
+  cardiac: "cardiac",
+  bypass: "cardiac-cpb",
+  vascular: "major-vessel",
+  thoracic: "intrathoracic-noncardiac",
+  brain: "intracerebral",
+  epidural: "epidural",
+  spinal: "spinal",
+  block: "peripheral-nerve-block",
+  critical: "life-threatening",
+  pain: "pain-initial-evaluation",
+} as const;
+export type RequirementId = keyof typeof ruleIdFor;
+const minimumFor = (id: RequirementId): number => {
+  const rule = rules.minimums.find((m) => m.id === ruleIdFor[id]);
+  if (!rule) throw Error(`No ACGME minimum for ${id}`);
+  return rule.minimum;
+};
+const row = <T extends RequirementId>(id: T, title: string) => [id, title, minimumFor(id), ruleIdFor[id]] as const;
 export const requirements = [
-  ["p12", "Children under 12 years", 100],
-  ["p3", "Children under 3 years", 20],
-  ["p3m", "Infants under 3 months", 5],
-  ["vaginal", "Vaginal deliveries", 40],
-  ["cesarean", "Cesarean deliveries", 20],
-  ["cardiac", "Cardiac surgery", 20],
-  ["bypass", "Cardiopulmonary bypass", 10],
-  ["vascular", "Major vascular (excluding access)", 20],
-  ["thoracic", "Noncardiac thoracic", 20],
-  ["brain", "Intracerebral procedures", 20],
-  ["epidural", "Epidural anesthesia", 40],
-  ["spinal", "Spinal anesthesia", 40],
-  ["block", "Peripheral nerve blocks", 40],
-  ["critical", "Life-threatening pathology", 20],
-  ["pain", "Initial pain evaluations", 20],
+  row("p12", "Children under 12 years"),
+  row("p3", "Children under 3 years"),
+  row("p3m", "Infants under 3 months"),
+  row("vaginal", "Vaginal deliveries"),
+  row("cesarean", "Cesarean deliveries"),
+  row("cardiac", "Cardiac surgery"),
+  row("bypass", "Cardiopulmonary bypass"),
+  row("vascular", "Major vascular (excluding access)"),
+  row("thoracic", "Noncardiac thoracic"),
+  row("brain", "Intracerebral procedures"),
+  row("epidural", "Epidural anesthesia"),
+  row("spinal", "Spinal anesthesia"),
+  row("block", "Peripheral nerve blocks"),
+  row("critical", "Life-threatening pathology"),
+  row("pain", "Initial pain evaluations"),
 ] as const;
 export const creditOptions = requirements.filter(
   ([id]) => !["p12", "p3", "p3m", "epidural", "spinal", "block"].includes(id),

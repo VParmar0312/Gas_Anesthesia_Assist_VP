@@ -55,3 +55,24 @@ test("the source is dated and versioned", () => {
   assert.match(rules.source.url, /^https:\/\/www\.acgme\.org\//);
   assert.equal(rules.countingRules.length, 5);
 });
+
+test("D-04/D-42: the case log shows exactly the ACGME minimums, one row per rule, from the rule set", async () => {
+  const { deriveRequirements, requirements } = await import("../content/cases");
+  const shown = deriveRequirements([]).map((r) => r.minimum);
+  const fromRules = requirements.map(([, , , ruleId]) => rules.minimums.find((m) => m.id === ruleId)?.minimum);
+  assert.deepEqual(shown, fromRules);
+  assert.equal(new Set(requirements.map(([, , , ruleId]) => ruleId)).size, rules.minimums.length);
+});
+
+test("D-04/D-42: the v1.0.0 minimums (Total 600, lines, ICU months) are kept verbatim but no screen imports them", async () => {
+  const { readdirSync, readFileSync, statSync } = await import("node:fs");
+  const { join, relative } = await import("node:path");
+  const root = join(__dirname, "..");
+  const walk = (d: string): string[] =>
+    readdirSync(d).flatMap((n) => (statSync(join(d, n)).isDirectory() ? walk(join(d, n)) : /\.tsx?$/.test(n) ? [join(d, n)] : []));
+  const importers = ["app", "features", "components", "services"]
+    .flatMap((d) => walk(join(root, d)))
+    .filter((f) => /acgmeRequirements\.v1/.test(readFileSync(f, "utf8")))
+    .map((f) => relative(root, f));
+  assert.deepEqual(importers, []);
+});
