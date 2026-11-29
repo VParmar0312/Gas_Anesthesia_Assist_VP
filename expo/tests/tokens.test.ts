@@ -61,3 +61,10 @@ test("v1 screens' legacy colour names resolve to pairs that pass 4.5:1 in light 
     assert.deepEqual(failing, []);
   }
 });
+
+test("every colour in the v1 crisis content resolves to a token, never the fallback", async () => {
+  const { v1HexToLegacy } = await import("../constants/legacyPalette");
+  const { crisisProtocols } = await import("../content/appstore/crisisProtocols.v1");
+  const unmapped = crisisProtocols.map((p) => p.color.toUpperCase()).filter((hex) => !(hex in v1HexToLegacy));
+  assert.deepEqual(unmapped, []);
+});

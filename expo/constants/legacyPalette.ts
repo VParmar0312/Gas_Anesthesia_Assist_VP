@@ -72,3 +72,24 @@ export function legacyColorsFor(p: Palette): LegacyColors {
     textInverse: p.onAccent,
   };
 }
+
+/**
+ * Hex colours written into the v1.0.0 content and screens (kept verbatim under content/appstore), mapped to the
+ * legacy name whose token replaces them. Unknown values fall back to primary text so nothing renders unreadable.
+ */
+export const v1HexToLegacy: Record<string, keyof LegacyColors> = {
+  "#FF3B30": "emergency",
+  "#FF9500": "orange",
+  "#FF6B35": "orange",
+  "#FFD60A": "warning",
+  "#007AFF": "blue",
+  "#AF52DE": "purple",
+  "#34C759": "success",
+  "#30D158": "success",
+  "#00E5B0": "accent",
+};
+
+export function resolveV1Color(hex: string, c: LegacyColors): string {
+  const key = v1HexToLegacy[hex.toUpperCase()];
+  return key ? c[key] : c.textPrimary;
+}

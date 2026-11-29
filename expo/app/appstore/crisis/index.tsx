@@ -3,7 +3,8 @@ import { View, Text, ScrollView, Pressable, StyleSheet, Animated, Platform } fro
 import { useRouter } from 'expo-router';
 import { Flame, ShieldAlert, Wind, Droplets, AlertTriangle, Syringe, Phone, Zap, HeartPulse } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
-import Colors from '@/constants/colors';
+import { useLegacyStyles, LegacyColors } from '@/components/ui/legacyPalette';
+import { resolveV1Color } from '@/constants/legacyPalette';
 import { crisisProtocols } from '@/content/appstore/crisisProtocols.v1';
 
 const iconMap: Record<string, React.ComponentType<{ size: number; color: string }>> = {
@@ -25,6 +26,7 @@ function CrisisCard({ id, title, subtitle, color, icon, onPress }: {
   icon: string;
   onPress: () => void;
 }) {
+  const { styles } = useLegacyStyles(makeStyles);
   const scale = useRef(new Animated.Value(1)).current;
   const IconComponent = iconMap[icon] || AlertTriangle;
 
@@ -64,6 +66,7 @@ function CrisisCard({ id, title, subtitle, color, icon, onPress }: {
 }
 
 export default function CrisisScreen() {
+  const { Colors, styles } = useLegacyStyles(makeStyles);
   const router = useRouter();
 
   return (
@@ -93,7 +96,7 @@ export default function CrisisScreen() {
           id={protocol.id}
           title={protocol.title}
           subtitle={protocol.subtitle}
-          color={protocol.color}
+          color={resolveV1Color(protocol.color, Colors)}
           icon={protocol.icon}
           onPress={() => router.push(`/appstore/crisis/${protocol.id}` as any)}
         />
@@ -104,7 +107,7 @@ export default function CrisisScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.background,
