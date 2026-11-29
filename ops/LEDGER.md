@@ -13,7 +13,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 |---|---|---|---|
 | A. Adopt the studio kit | 7 | 7 | Complete |
 | 0. Plan (research and specification) | 8 | 8 | Complete |
-| B. Baseline, design system and UI/UX | 8 | 38 | In progress; 1 blocked |
+| B. Baseline, design system and UI/UX | 9 | 40 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 1 | 25 | In progress; 1 blocked |
 | D. Case log and ACGME filing | 2 | 42 | In progress; 1 blocked |
 | E. Paste-to-plan | 1 | 36 | In progress; 2 blocked |
@@ -46,6 +46,10 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 
 | Page or unit | Old | New | Source | Commit |
 |---|---|---|---|---|
+| Library: Cardiac biomarkers, reference range | "Exact assay, units and population-specific reference limits pending review." | "Assay-specific: use the reference limits, units and population limits your laboratory reports for its assay." | Fourth Universal Definition of Myocardial Infarction (ESC/ACC/AHA/WHF, 2018): the troponin decision limit is the assay-specific 99th-percentile upper reference limit. No number changed | 2f450c7 |
+| Library: Anticoagulation restart section | "The old generic restart table was removed. A complete scenario-specific rule set needs independent clinical review before release." | "Hold and restart intervals for each agent are in the anticoagulation table in the library." | D-12 (the v1.0.0 table is carried in as `gas-anticoag-table`); no interval changed | 2f450c7 |
+| Anticoagulation checklist notice and two panels | "Numeric timing remains unavailable pending exact-source reconciliation and independent clinical review." and "Pending review." prefixes | Pointer to the v1 table; prefixes removed, instructions unchanged | D-12; no interval changed | 2f450c7 |
+| Pediatric workspace notice | "No pediatric dose or size recommendations are published." | Points to the v1 pediatric sizing and dose screen | D-12 (v1 pediatric outputs are visible); no value changed | 2f450c7 |
 
 ## Phase tables
 
@@ -116,7 +120,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | B-31 Personal notes on any entry | todo |  | Vargo parity; on device, synced end-to-end encrypted |
 | B-32 "Recently updated" badges and change view | todo |  | Colour badge on any entry changed in the last 30 days; tap to see old → new and the source (Phase N) |
 | B-33 Remove the stray `expo/Untitled.swift` | done | commit 8526b0c | Empty Xcode template (header comment only, 22 Feb 2026); not part of the build |
-| B-34 Remove review-status labels left in the refurbishment screens | todo |  | D-12 and studio rules §5: found 29 Nov 2026 (home "CLINICAL REVIEW BUILD" badge, pediatric "PENDING REVIEW" badge and "no sizes published" notice, crisis "Review build", anticoagulation and labs "pending review"); test `tests/product-copy.test.ts` keeps them out |
+| B-34 Remove review-status labels left in the refurbishment screens | done | commit 2f450c7; tests/product-copy.test.ts; check 42/42; 6 routes rendered, 0 errors | D-12 and studio rules §5: found 29 Nov 2026 (home "CLINICAL REVIEW BUILD" badge, pediatric "PENDING REVIEW" badge and "no sizes published" notice, crisis "Review build", anticoagulation and labs "pending review"); test `tests/product-copy.test.ts` keeps them out Corrections table: 4 rows |
 | B-35 Merge the refurbishment screens that still withhold outputs with the v1 outputs | todo |  | D-12: the refurb pediatric workspace and anticoagulation checklist now point to the v1 screens; next, show the v1 values inside them (with B-27) |
 
 ### Phase C. Accounts, sync and backend
