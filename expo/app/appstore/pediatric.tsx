@@ -3,6 +3,7 @@ import { View, Text, ScrollView, Pressable, StyleSheet, Platform } from 'react-n
 import Slider from '@/components/ui/AdaptiveSlider';
 import * as Haptics from 'expo-haptics';
 import { useLegacyStyles, LegacyColors } from '@/components/ui/legacyPalette';
+import { pediatricV1 } from '@/utils/pediatricV1';
 
 function ResultCard({ label, value, unit, color, wide }: { label: string; value: string; unit?: string; color: string; wide?: boolean }) {
   const { styles } = useLegacyStyles(makeStyles, CONTROLS);
@@ -47,77 +48,8 @@ export default function PediatricSetupScreen() {
   const [weight, setWeight] = useState<number>(20);
   const [activeSection, setActiveSection] = useState<'airway' | 'drugs' | 'vitals'>('airway');
 
-  const calculations = useMemo(() => {
-    // Airway
-    const ettUncuffed = (age / 4) + 4;
-    const ettCuffed = (age / 4) + 3.5;
-    const ettDepth = (age / 2) + 12;
-
-    let bladeRec = '';
-    if (age < 1) bladeRec = 'Miller 0 or 1';
-    else if (age < 3) bladeRec = 'Miller 1';
-    else if (age < 8) bladeRec = 'Miller 2 or Macintosh 2';
-    else bladeRec = 'Macintosh 3';
-
-    let circuitType = '';
-    if (weight < 10) circuitType = 'Mapleson D / Jackson-Rees';
-    else if (weight < 20) circuitType = 'Mapleson D or Circle';
-    else circuitType = 'Adult Circle System';
-
-    let lmaSize = '';
-    if (weight < 5) lmaSize = '1';
-    else if (weight < 10) lmaSize = '1.5';
-    else if (weight < 20) lmaSize = '2';
-    else if (weight < 30) lmaSize = '2.5';
-    else if (weight < 50) lmaSize = '3';
-    else lmaSize = '4';
-
-    const maintenanceFluid = weight <= 10 ? weight * 4 : weight <= 20 ? 40 + (weight - 10) * 2 : 60 + (weight - 20) * 1;
-
-    // APLS estimated weight
-    const aplsWeight = age < 1 ? (age * 12 * 0.5 + 4) : Math.round(3 * age + 7);
-
-    // Drug doses
-    const atropine = Math.max(0.02 * weight, 0.1);  // min 0.1 mg
-    const atropineMax = Math.min(atropine, 0.5);
-    const succinylcholine = weight < 2 ? weight * 2 : weight * 1.5;
-    const propofol = weight * 2.5;
-    const ketamine = weight * 2;
-    const fentanyl = weight * 2;
-    const rocuronium = weight * 0.6;
-    const morphine = weight * 0.1;
-
-    // CPR / Resus
-    const defibInitial = weight * 2;
-    const defibSubsequent = weight * 4;
-    const fluidBolus10 = weight * 10;
-    const fluidBolus20 = weight * 20;
-    const epiACLS = weight * 0.01;
-
-    return {
-      ettUncuffed: ettUncuffed.toFixed(1),
-      ettCuffed: ettCuffed.toFixed(1),
-      ettDepth: ettDepth.toFixed(1),
-      bladeRec,
-      circuitType,
-      lmaSize,
-      maintenanceFluid,
-      aplsWeight: aplsWeight.toFixed(0),
-      atropine: atropine.toFixed(2),
-      atropineMax: atropineMax.toFixed(2),
-      succinylcholine: succinylcholine.toFixed(0),
-      propofol: propofol.toFixed(0),
-      ketamine: ketamine.toFixed(0),
-      fentanyl: fentanyl.toFixed(0),
-      rocuronium: rocuronium.toFixed(1),
-      morphine: morphine.toFixed(1),
-      defibInitial: defibInitial.toFixed(0),
-      defibSubsequent: defibSubsequent.toFixed(0),
-      fluidBolus10: fluidBolus10.toFixed(0),
-      fluidBolus20: fluidBolus20.toFixed(0),
-      epiACLS: epiACLS.toFixed(2),
-    };
-  }, [age, weight]);
+  // v1.0.0 formulas, unchanged, shared with the 2.0 pediatric workspace (utils/pediatricV1.ts, tested).
+  const calculations = useMemo(() => pediatricV1(age, weight), [age, weight]);
 
   const vitalSigns = useMemo(() => {
     return VITAL_SIGNS.find(v => age >= v.minAge && age < v.maxAge) ?? VITAL_SIGNS[VITAL_SIGNS.length - 1];

@@ -297,7 +297,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | G-30 Fresh gas flow and carbon footprint | todo |  | K60 |
 | G-31 Shared calculator package with lag-anesthesia-subi | blocked |  | studio-hq HQ-02 (D2 shared clinical content) |
 | G-32 v1 formulas as pure tested functions | todo |  | Every v1 calculator and pediatric formula moved to utils with hand-checked fixtures; screens call them |
-| G-33 Pediatric ETT, depth, LMA, blade and doses as tested functions | todo |  | v1 formulas kept; fixtures from M&M 7e ch 42 / Barash 9e ch 43 |
+| G-33 Pediatric ETT, depth, LMA, blade and doses as tested functions | todo |  | v1 formulas kept; fixtures from M&M 7e ch 42 / Barash 9e ch 43. Part done 30 Nov 2026 (B-35): `utils/pediatricV1.ts` with v1 regression fixtures (`tests/pediatric-v1.test.ts`); textbook fixtures still to add |
 | G-34 Opioid equianalgesic conversion | todo |  | v1 data exists but was not rendered; build with incomplete cross-tolerance reduction shown |
 | G-35 Dantrolene vials and reconstitution | todo |  | Both formulations (20 mg/60 mL and 250 mg/5 mL) |
 | G-36 Vasoactive drip builder upgrades | todo |  | All v1 presets; concentration choice; mL/h both ways |
@@ -511,7 +511,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | V-drug Alfentanil | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
 | V-drug Methadone | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
 | V-drug Meperidine | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
-| V-drug Succinylcholine | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Succinylcholine | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections Also check the v1 pediatric rule "2 mg/kg when weight < 2 kg" (GAS2-C2) |
 | V-drug Rocuronium | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
 | V-drug Cisatracurium | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
 | V-drug Vecuronium | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |

@@ -20,6 +20,74 @@ import {
   newPediatricSession,
   PediatricSession,
 } from "../../../content/pediatric";
+import {
+  pediatricV1,
+  pediatricV1Formulas,
+  PediatricV1,
+} from "../../../utils/pediatricV1";
+
+/** B-35: the v1.0.0 sizes and doses for the measurements entered here, each with its formula (D-12, D-14). */
+const sizeRows: { key: keyof PediatricV1; label: string; unit: string }[][] = [
+  [
+    { key: "ettCuffed", label: "ETT, cuffed", unit: "mm ID" },
+    { key: "ettUncuffed", label: "ETT, uncuffed", unit: "mm ID" },
+    { key: "ettDepth", label: "ETT depth", unit: "cm" },
+    { key: "bladeRec", label: "Laryngoscope blade", unit: "" },
+    { key: "lmaSize", label: "LMA size", unit: "" },
+    { key: "circuitType", label: "Breathing circuit", unit: "" },
+    { key: "maintenanceFluid", label: "Maintenance fluid", unit: "mL/h" },
+  ],
+  [
+    { key: "atropine", label: "Atropine", unit: "mg" },
+    { key: "succinylcholine", label: "Succinylcholine", unit: "mg" },
+    { key: "propofol", label: "Propofol", unit: "mg" },
+    { key: "ketamine", label: "Ketamine", unit: "mg" },
+    { key: "fentanyl", label: "Fentanyl", unit: "mcg" },
+    { key: "rocuronium", label: "Rocuronium", unit: "mg" },
+    { key: "morphine", label: "Morphine", unit: "mg" },
+  ],
+  [
+    { key: "defibInitial", label: "Defibrillation, first shock", unit: "J" },
+    { key: "defibSubsequent", label: "Defibrillation, later shocks", unit: "J" },
+    { key: "epiACLS", label: "Epinephrine (arrest)", unit: "mg" },
+    { key: "fluidBolus10", label: "Fluid bolus 10 mL/kg", unit: "mL" },
+    { key: "fluidBolus20", label: "Fluid bolus 20 mL/kg", unit: "mL" },
+  ],
+];
+const sizeHeadings = ["Airway and fluids", "Drug doses", "Resuscitation"];
+
+function SizesAndDoses({ age, weight }: { age: string; weight: string }) {
+  let parsed: { ageMonths: number; weightKg: number } | null = null;
+  try {
+    parsed = parsePediatricContext(age, weight);
+  } catch {
+    parsed = null;
+  }
+  if (!parsed)
+    return (
+      <Txt muted>
+        Enter age in completed months and the measured weight to see sizes and
+        doses.
+      </Txt>
+    );
+  const out = pediatricV1(parsed.ageMonths / 12, parsed.weightKg);
+  return (
+    <>
+      {sizeRows.map((rows, i) => (
+        <React.Fragment key={sizeHeadings[i]}>
+          <Txt bold>{sizeHeadings[i]}</Txt>
+          {rows.map((row) => (
+            <Txt key={row.key}>
+              {row.label}: <Txt bold>{`${out[row.key]}${row.unit ? ` ${row.unit}` : ""}`}</Txt>
+              {"\n"}
+              <Txt muted size={13}>{pediatricV1Formulas[row.key]}</Txt>
+            </Txt>
+          ))}
+        </React.Fragment>
+      ))}
+    </>
+  );
+}
 function PediatricForm({ session }: { session: PediatricSession }) {
   const router = useRouter(),
     { data, error } = useStore(pediatricStore);
@@ -48,9 +116,9 @@ function PediatricForm({ session }: { session: PediatricSession }) {
       back
     >
       <Notice>
-        This workspace records the measurements for one case. Pediatric ETT,
-        LMA and blade sizes and weight-based doses are on the pediatric sizing
-        screen.
+        This workspace records the measurements for one case and shows the
+        sizes and doses for them below. The pediatric sizing screen adds normal
+        vital signs by age.
       </Notice>
       <Button
         title="Open pediatric sizing and doses"
@@ -94,6 +162,14 @@ function PediatricForm({ session }: { session: PediatricSession }) {
         {!dirty && data.savedAt && (
           <Badge label={ageContext(data.ageMonths)} tone="blue" />
         )}
+      </Panel>
+      <Panel
+        title="Sizes and doses"
+        subtitle={`For ${age || "?"} months and ${weight || "?"} kg, App Store v1.0.0 formulas`}
+        tone="purple"
+        icon="baby"
+      >
+        <SizesAndDoses age={age} weight={weight} />
       </Panel>
       <Panel title="Preparation review" tone="teal" icon="check">
         <Progress
