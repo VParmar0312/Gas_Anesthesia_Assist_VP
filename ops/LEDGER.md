@@ -13,7 +13,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 |---|---|---|---|
 | A. Adopt the studio kit | 7 | 7 | Complete |
 | 0. Plan (research and specification) | 8 | 8 | Complete |
-| B. Baseline, design system and UI/UX | 6 | 38 | In progress; 1 blocked |
+| B. Baseline, design system and UI/UX | 8 | 38 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 1 | 25 | In progress; 1 blocked |
 | D. Case log and ACGME filing | 2 | 42 | In progress; 1 blocked |
 | E. Paste-to-plan | 1 | 36 | In progress; 2 blocked |
@@ -87,7 +87,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | B-03d Move the app and accounts to the company | blocked |  | GAS2-21: Apple organization enrolment, app transfer before Sign in with Apple launches, Expo and GitHub organizations (ADR-004 §4) |
 | B-04 One package manager, committed lockfile, green `npm run check` | done | commit 086a9d1: npm ci exit 0; check: tsc clean, eslint 0 warnings, 33/33 tests, content valid | Before (main): npm ci exit 1, tsc 1 error, lint 1 error, 0 tests |
 | B-05 CI workflow | done | GitHub Actions "Verify app" runs 5 and 6 on claude/gas-2-0-plan-vpqc9l: success (npm ci, npm run check, expo export --platform all) | Workflow updated in commit 086a9d1 (runs on claude/** and checks the ledger); first green run on GitHub not yet seen. Type-check, lint, unit tests, content check, `scripts/ledger.py check` on every push https://github.com/VParmar0312/Gas_Anesthesia_Assist_VP/actions/runs/46290974559 |
-| B-06 Dependency remediation | todo |  | GAS-03; refurb audit 26 Sep 2026: 17 findings (16 moderate, 1 high in Metro image-size); before/after counts |
+| B-06 Dependency remediation | done | commit 6ec80e8; npm audit 29 -> 19 (critical 1 -> 0, high 7 -> 4, moderate 21 -> 15); check 41/41; render check 9 routes 0 errors | GAS-03; refurb audit 26 Sep 2026: 17 findings (16 moderate, 1 high in Metro image-size); before/after counts Remaining 19 need Expo SDK majors (B-06a) or have no upstream fix |
 | B-06a Expo SDK upgrade from 54 to the current SDK | todo |  | 22 of the 29 audit findings on 29 Nov 2026 resolve only through Expo major upgrades (expo, expo-router, expo-constants, expo-linking, expo-splash-screen); one SDK step per commit, full check and render check per step |
 | B-07 Information architecture for a resident's day | todo |  | `ops/design/IA.md`: Tonight (plan), In the OR (case, tools, crisis reference), After the case (log, file), Library, Progress |
 | B-08 Design tokens, light and dark | todo |  | Color, type, spacing, radius; contrast ≥ 4.5:1 for text pairs, tested |
@@ -115,7 +115,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | B-30 Global search across tools, drugs, cases, setups and blocks | todo |  | Typo-tolerant; voice search |
 | B-31 Personal notes on any entry | todo |  | Vargo parity; on device, synced end-to-end encrypted |
 | B-32 "Recently updated" badges and change view | todo |  | Colour badge on any entry changed in the last 30 days; tap to see old → new and the source (Phase N) |
-| B-33 Remove the stray `expo/Untitled.swift` | todo |  | Empty Xcode template (header comment only, 22 Feb 2026); not part of the build |
+| B-33 Remove the stray `expo/Untitled.swift` | done | commit 8526b0c | Empty Xcode template (header comment only, 22 Feb 2026); not part of the build |
 
 ### Phase C. Accounts, sync and backend
 
