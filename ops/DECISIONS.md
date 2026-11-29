@@ -31,6 +31,12 @@ them until they are.
 | D-18 | 2026-11-29 | 2.0 focus: overhaul of UI, functionality and features; seamless ACGME logging; a regional anesthesia section (labelled ultrasound, positioning, the best of Regional Anesthesia Reference and Anso); paste or dictate the plan → ACGME pre-fill, comprehensive to-do list, attending and institution profile updates, heads-up from other users' submissions and attending preferences; a case setup reference (Jaffe first, then other books and current guidelines, better than Vargo); a background guideline-watch agent with "recently updated" badges and change view; a neuraxial timing guide; glove- and voice-friendly use | Owner's 29 Nov 2026 brief | — | Owner chat, 29 Nov 2026 |
 | D-19 | 2026-11-29 | The ledger is a continuous loop: new ideas, research, textbook findings, owner feedback and user feedback become rows as they arise | Owner | Ideas kept only in chat | Owner chat, 29 Nov 2026 |
 | D-20 | 2026-11-29 | The TestFlight build is the demo build: complete and usable, not a reduced version | Owner | Shipping a reduced build to testers | Owner chat, 29 Nov 2026 |
+| D-21 | 2026-11-29 | AI spending: **$5–15 per user per month** for the resident-facing Claude features; **$100 per month (for now)** for the guideline-watch agent | Owner: "For each user, the cost ceiling can be $5-15"; the monitoring agent "can have a spending limit of $100 (for now)" | Unmetered model calls; one shared budget for users and the agent | Owner chat, 29 Nov 2026 (GAS2-11) |
+| D-22 | 2026-11-29 | Resident-facing Claude features: fold the resident's plan into the ACGME log; generate an in-app to-do and preparation page (calculators, values, tools from the app, attending preferences); update attending preference pages; ask the resident to clarify with multiple-choice options when needed; improve or add to the plan **only when appropriate**; generate anesthetic plan notes; other high-quality in-app functions. A cheaper model may be used once guidelines and content are in the database | Owner's list, verbatim in substance | Free-text chat as the main interface; unprompted plan rewrites | Owner chat, 29 Nov 2026 (GAS2-11) |
+| D-23 | 2026-11-29 | Guideline-watch agent: monitor the major anesthesia practice guidelines, recommendations and research thoroughly; **change in-app information for major society practice-guideline changes**; add or update other information with a colour-coded evidence-strength system. It also watches user feedback, usage patterns and in-app behaviour | Owner: "Information in the app should definitely be changed for major society practice guideline changes, and other information can be updated/added to with some clever color coded system which indicates the strength of the evidence" | Silent content changes with no source; evidence strength shown by colour alone | Owner chat, 29 Nov 2026 (GAS2-11) |
+| D-24 | 2026-11-29 | Business model (intent, not built yet): at least **$50 per user seat** and **$200–1,000 for the institutional seat and data**; may become freemium later; **everything is free at the beginning** (D-03 still holds) | Owner | Paywalls before the owner turns them on | Owner chat, 29 Nov 2026 (GAS2-11) |
+| D-25 | 2026-11-29 | All resident and physician names (content verification, reviewers) are finalised by the owner **before launch**; until then sessions build the best app and do not ask | Owner: "All resident/physician names will be finalized prior to launch … For now, simply focus on creating the highest quality application" | Asking for names before the launch checklist (L-08); agents filling in any name | Owner chat, 29 Nov 2026 (GAS2-14) |
+| D-26 | 2026-11-29 | Build and release move off Rork to a permanent, scalable set-up that a future team can share and that allows the technology to grow; the owner is willing to migrate services for that. Agent recommendation adopted for the build (owner may override): **Expo Application Services (EAS) Build, Submit and Update with continuous native generation, with local Xcode builds from the same repo whenever wanted** (`ops/adr/ADR-004-build-release.md`); the owner runs the account steps in `ops/guides/BUILD-MIGRATION.md` | Owner: "What would be the better permanent and scalable solution … if I decide to have multiple employees and a larger company … its foundations have been set up well" | Rork as the build tool for 2.0; a hand-maintained `ios/` folder; builds that only work on one laptop | Owner chat, 29 Nov 2026 (GAS2-15) |
 
 Agent notes on D-12 to D-16, said once (studio rules §5), and followed:
 - D-13 is implemented on the resident's device (an in-app web view holding the resident's own ACGME session). A Gas
@@ -39,6 +45,12 @@ Agent notes on D-12 to D-16, said once (studio rules §5), and followed:
   content was physician-verified is recorded here as the owner's attestation, without a reviewer name.
 - D-10 (openly licensed or original images only) still holds for the regional section.
 
+Agent note on D-23, said once (studio rules §5), and followed: the agent drafts every change (old → new, source,
+evidence level) and major-society changes go through a fast lane, but a person (the owner or a reviewer he names) taps
+Approve before a change reaches users. A model misreading a guideline could change a dose; one tap keeps the studio
+rule that every clinical change has a cited source and an accountable human (CLINICAL-CONTENT §2). If the owner wants
+fully automatic publishing for major-society changes, that is his call to record here.
+
 ## Proposals waiting for a decision
 
 Prepared this session; they bind nothing until moved into the table above. Each has an item in `ops/OWNER-REVIEW.md`.
@@ -46,5 +58,7 @@ Prepared this session; they bind nothing until moved into the table above. Each 
 | Proposal | File | Owner item |
 |---|---|---|
 | Filing architecture | `ops/adr/ADR-001-acgme-filing.md` | GAS2-05 |
+| Build and release (adopted as D-26 unless the owner overrides) | `ops/adr/ADR-004-build-release.md` | GAS2-21 (company timing) |
+| AI features, model routing, budgets, evidence scale | `ops/adr/ADR-005-ai-features-budget.md` | GAS2-07 (thresholds) |
 | Privacy and PHI design | `ops/adr/ADR-002-privacy-phi.md`, `ops/THREAT-MODEL.md` | GAS2-05 |
 | Build order and phase plan | `ops/PLAN.md` | The plan as a whole |

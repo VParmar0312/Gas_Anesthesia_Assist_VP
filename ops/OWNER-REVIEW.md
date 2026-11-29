@@ -1,4 +1,4 @@
-# What needs the owner (29 November 2026)
+# What needs the owner (29 November 2026, second update)
 
 Every open question and decision for the owner in this repository. **Nothing here is shown in the product.** Each item
 says where it lives, what the choice is, and what happens if nothing is decided. When the owner answers, move the item
@@ -6,7 +6,8 @@ to `ops/DECISIONS.md` (with the date and his words) and delete it here. Mirrored
 
 Grouped by what the owner has to do. Newest first within each group. Answered on 29 Nov 2026 and moved to
 `ops/DECISIONS.md`: GAS2-01 (D-11), GAS2-02, GAS2-09, GAS2-10 (D-12, D-14), GAS2-03 and GAS2-04 (D-13), GAS2-06 (D-15),
-GAS2-11 provider (D-16), GAS2-16 (D-17). Nothing open blocks building.
+GAS2-11 provider (D-16), GAS2-16 (D-17). Answered later on 29 Nov 2026: GAS2-11 cost ceilings and AI scope (D-21–D-24),
+GAS2-14 names before launch (D-25), GAS2-15 build tooling (D-26, ADR-004). Nothing open blocks building.
 
 ---
 
@@ -16,9 +17,8 @@ GAS2-11 provider (D-16), GAS2-16 (D-17). Nothing open blocks building.
 |---|---|---|---|---|---|
 | GAS2-05 | 2026-11-28 | Accept ADR-001 (filing) and ADR-002 (privacy, de-identification) | Accept / change | They guide the build as proposals; changes later cost rework | `ops/adr/` |
 | GAS2-07 | 2026-11-28 | Release thresholds for AI features | Proposed: de-identification recall ≥ 99% overall and 100% for MRN and date of birth; extraction ≥ 95% per ACGME field, ≥ 90% for other fields; citation validity 100% | E-24 blocked; nothing ships | ADR-002 §4; D-09 |
-| GAS2-11 | 2026-11-28 | Claude is the provider (D-16). Still open: the monthly cost ceiling, and whether to request zero-data-retention on the Anthropic API account | Set a ceiling (for example $50/month during TestFlight) | No ceiling enforced; proxy logs token counts only | ADR-002 §5 |
+| GAS2-21 | 2026-11-29 | When to form the company and move Gas to it (ADR-004 §4) | Recommended: form the LLC and enrol Apple as an organization **before 2.0 accounts with Sign in with Apple launch**, then transfer the app (bundle ID, reviews and ratings kept). Or: stay on the individual account for now | Fine for TestFlight; a transfer after Sign in with Apple users exist needs a per-user transfer identifier and migration | Apple app-transfer pages, opened 29 Nov 2026; `ops/guides/BUILD-MIGRATION.md` last section |
 | GAS2-12 | 2026-11-28 | Off-pump cardiac minimum | Capnolog shows "off-pump (no CPB) 10"; the 2026 PR text states 20 cardiac with 10 on bypass and no off-pump number. Gas shows only what the PR states, unless you know a Review Committee document that says otherwise | Gas shows 20 / 10 only | `ops/ACGME-RULES.md` §2 |
-| GAS2-15 | 2026-11-28 | Build tooling (needed before the first TestFlight build): the app is a Rork project (`bunx rork start`, bundle ID `app.rork.…`). Keep Rork, or move to EAS under your Apple developer account (bundle ID unchanged) | EAS (recommended) / Rork | B-03 blocked | `package.json`, `app.json` |
 | GAS2-17 | 2026-11-28 | Product name: keep "Gas: Anesthesia Companion" for 2.0 | Keep / change | Kept | `app.json` |
 | GAS2-18 | 2026-11-28 | Shared content with lag-anesthesia-subi (studio D2, HQ-02) | Decide in studio-hq | G-31 blocked; Gas keeps its own calculators | studio-hq `ops/DECISIONS.md` |
 | GAS-06 | 2026-11-27 | Gas 2.0 scope relative to D1/D2 | Answered in part by the 2.0 prompt; D1/D2 still open | — | studio-hq HQ-07 |
@@ -27,14 +27,15 @@ GAS2-11 provider (D-16), GAS2-16 (D-17). Nothing open blocks building.
 
 | ID | Raised | Item | Steps for the owner | If not done | Evidence |
 |---|---|---|---|---|---|
+| GAS2-15 | 2026-11-29 | Move the build to EAS (D-26) | Follow `ops/guides/BUILD-MIGRATION.md` steps 1–10 on your Mac (about 2 hours); then tell a session the TestFlight build number | B-03a blocked; no TestFlight build | ADR-004 |
+| GAS2-20 | 2026-11-29 | Anthropic Console organization for Gas | Create (or use) an Anthropic Console organization; make `gas-dev` and `gas-prod` workspaces; set spend limits (dev $50, prod per D-21); ask Anthropic for zero data retention on the prod workspace; keys go into the backend secret store only (a session can request them with the credential tool) | C-24 blocked; no model calls from the app | ADR-005 §5 |
 | GAS2-13 | 2026-11-28 | ACGME national Case Log report for anesthesiology (for "national average beside the minimum") | Find out whether it is public (ACGME "Case Log Graduate Statistics") or ask a program coordinator for the current report; give a session the file or URL | D-17 blocked; Gas shows minimums without national averages | `ops/ACGME-RULES.md` §6 |
-| GAS2-14 | 2026-11-28 | Named clinical reviewers (continues GAS-01): an accountable anesthesiologist and a pharmacist; also the clinician who approves the paste-to-plan golden set | Name them; they sign in `content/review.ts` | E-08, L-08 blocked; no release | refurb `expo/docs/CLINICAL_REVIEW.md` |
 | GAS2-08 | 2026-11-28 | Regulatory check: FDA's mobile medical apps policy (not re-read) and, if you want certainty, a short regulatory counsel review of `ops/REGULATORY.md` | Say "re-read it" (a session) or name counsel | Memo stands as written | `ops/REGULATORY.md` |
 | GAS2-19 | 2026-11-28 | Licences: AHA algorithm figures; any atlas image not openly licensed | Ask AHA for permission or accept link-and-summarize | Link and summarize only | `ops/REGULATORY.md` |
 | GAS-02 | 2026-09-26 | Real-device verification with a signed build | Devices and Apple signing | No submission of 2.0 | refurb `VERIFICATION.md` |
 | GAS-03 | 2026-09-26 | Dependency remediation | Approve (now row B-06) | — | — |
 | GAS-05 | 2026-11-27 | Case log privacy (unencrypted AsyncStorage) | Planned fix: row C-09 (encrypted store) | — | ADR-002 §6 |
-| GAS-01 | 2026-09-26 | Clinical approval for the 110 entries | See GAS2-14 | — | — |
+| GAS-01 | 2026-09-26 | Clinical approval for the 110 entries | D-25: names recorded before launch (L-08) | — | — |
 
 ## C. Clinical content for an attending to review
 
@@ -50,6 +51,9 @@ GAS2-11 provider (D-16), GAS2-16 (D-17). Nothing open blocks building.
 - ACGME filing runs on the device (D-13 note): the resident's ACGME session never reaches a Gas server.
 
 ## E. Features worth paying for later (D-03: nothing is paywalled now)
+
+Owner's pricing intent (D-24, 29 Nov 2026): at least $50 per user seat and $200–1,000 for the institutional seat and
+data, possibly freemium later, all free at the start. Packaging memo: row K-15.
 
 **Resident side** (individual willingness to pay is low while competitors are free; Capnolog and Anesto are free for
 residents): attending-mode credentialing reports after graduation (Anesto charges attendings for this); board-prep

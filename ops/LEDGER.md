@@ -13,23 +13,23 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 |---|---|---|---|
 | A. Adopt the studio kit | 7 | 7 | Complete |
 | 0. Plan (research and specification) | 8 | 8 | Complete |
-| B. Baseline, design system and UI/UX | 5 | 32 | In progress; 1 blocked |
-| C. Accounts, sync and backend | 1 | 21 | In progress; 1 blocked |
+| B. Baseline, design system and UI/UX | 5 | 38 | In progress; 1 blocked |
+| C. Accounts, sync and backend | 1 | 25 | In progress; 1 blocked |
 | D. Case log and ACGME filing | 2 | 42 | In progress; 1 blocked |
-| E. Paste-to-plan | 0 | 29 | Not started; 2 blocked |
+| E. Paste-to-plan | 0 | 35 | Not started; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
 | G. Calculators | 0 | 41 | Not started; 1 blocked |
 | H. Regional anesthesia atlas | 0 | 35 | Not started |
 | I. Program director side | 0 | 20 | Not started |
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
 | M. Case setup reference (Jaffe first) | 0 | 59 | Not started |
-| N. Guideline watch and content updates | 0 | 7 | Not started |
+| N. Guideline watch and content updates | 0 | 14 | Not started |
 | V. Verification of v1 content against the textbooks | 0 | 97 | Not started |
 | R. Continuous improvement loop | 0 | 3 | Not started |
-| K. Further ideation (evaluate and rank) | 0 | 14 | Not started |
+| K. Further ideation (evaluate and rank) | 0 | 15 | Not started |
 | L. Hardening and release | 0 | 16 | Not started; 2 blocked |
 
-**Next row:** Phase B, row "B-06 Dependency remediation" (todo)
+**Next row:** Phase B, row "B-03 Remove Rork tooling; set up EAS build (repo side)" (todo)
 
 **Working notes for the next run**
 
@@ -80,10 +80,15 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 |---|---|---|---|
 | B-01 Apply the baseline decision | done | commit 086a9d1 | D-11: app in `expo/` from `backup/pre-appstore-rollback` (f7e8916) |
 | B-02 Carry the store identity onto the chosen tree | done | `expo/app.json` (commit 086a9d1) | Name "Gas: Anesthesia Companion", bundle ID `app.rork.anesthassist-medical-suite`, version 2.0.0, icons, privacy and support URLs; never change the bundle ID (it is the App Store record) |
-| B-03 Remove Rork tooling; set up EAS build | blocked |  | GAS2-15: keep the Rork project or move to EAS under the owner's Apple account? |
+| B-03 Remove Rork tooling; set up EAS build (repo side) | todo |  | D-26: repo side only (ADR-004 §5): `expo/eas.json`, build-config test; owner steps are B-03a |
+| B-03a Owner: link the EAS project, signing, first EAS build and TestFlight upload | blocked |  | D-26; needs the owner's Apple and Expo accounts: `ops/guides/BUILD-MIGRATION.md` steps 1–10 |
+| B-03b Build and submit from CI on a release tag | todo |  | GitHub Actions with an `EXPO_TOKEN` secret the owner adds; non-interactive build with auto-submit |
+| B-03c Expo development client for on-device debugging | todo |  | `expo-dev-client` and a `development` profile, once native modules arrive (web view, SQLite, speech) |
+| B-03d Move the app and accounts to the company | blocked |  | GAS2-21: Apple organization enrolment, app transfer before Sign in with Apple launches, Expo and GitHub organizations (ADR-004 §4) |
 | B-04 One package manager, committed lockfile, green `npm run check` | done | commit 086a9d1: npm ci exit 0; check: tsc clean, eslint 0 warnings, 33/33 tests, content valid | Before (main): npm ci exit 1, tsc 1 error, lint 1 error, 0 tests |
 | B-05 CI workflow | done | GitHub Actions "Verify app" runs 5 and 6 on claude/gas-2-0-plan-vpqc9l: success (npm ci, npm run check, expo export --platform all) | Workflow updated in commit 086a9d1 (runs on claude/** and checks the ledger); first green run on GitHub not yet seen. Type-check, lint, unit tests, content check, `scripts/ledger.py check` on every push https://github.com/VParmar0312/Gas_Anesthesia_Assist_VP/actions/runs/46290974559 |
 | B-06 Dependency remediation | todo |  | GAS-03; refurb audit 26 Sep 2026: 17 findings (16 moderate, 1 high in Metro image-size); before/after counts |
+| B-06a Expo SDK upgrade from 54 to the current SDK | todo |  | 22 of the 29 audit findings on 29 Nov 2026 resolve only through Expo major upgrades (expo, expo-router, expo-constants, expo-linking, expo-splash-screen); one SDK step per commit, full check and render check per step |
 | B-07 Information architecture for a resident's day | todo |  | `ops/design/IA.md`: Tonight (plan), In the OR (case, tools, crisis reference), After the case (log, file), Library, Progress |
 | B-08 Design tokens, light and dark | todo |  | Color, type, spacing, radius; contrast ≥ 4.5:1 for text pairs, tested |
 | B-09 Dynamic Type to the largest accessibility size | todo |  | Every screen usable at AX5; screenshots as evidence |
@@ -110,6 +115,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | B-30 Global search across tools, drugs, cases, setups and blocks | todo |  | Typo-tolerant; voice search |
 | B-31 Personal notes on any entry | todo |  | Vargo parity; on device, synced end-to-end encrypted |
 | B-32 "Recently updated" badges and change view | todo |  | Colour badge on any entry changed in the last 30 days; tap to see old → new and the source (Phase N) |
+| B-33 Remove the stray `expo/Untitled.swift` | todo |  | Empty Xcode template (header comment only, 22 Feb 2026); not part of the build |
 
 ### Phase C. Accounts, sync and backend
 
@@ -136,6 +142,10 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | C-19 Privacy policy rewritten to match the code | todo |  | Retention and deletion stated; App Store privacy label matches |
 | C-20 Backend security review | todo |  | PRIVACY-SECURITY §7 checklist |
 | C-21 Separate environments and server backups | todo |  | Preview never uses production data |
+| C-22 Per-user AI budget meter and enforcement | todo |  | D-21: tokens and dollars per user per month in the proxy; target under $5, hard ceiling $15; at the ceiling, on-device outputs continue and the screen says model features resume next month (ADR-005 §4) |
+| C-23 Server-side model router | todo |  | ADR-005 §3: task → model and effort table on the server, changeable without an app release |
+| C-24 Anthropic organization set-up: dev and prod workspaces, spend limits, zero-data-retention request | blocked |  | GAS2-20: the owner's Anthropic Console account; keys go only in the backend's secret store |
+| C-25 Prompt caching for the shared instructions and content context | todo |  | ADR-005 §5; cache hit rate measured from `usage.cache_read_input_tokens` before and after |
 
 ### Phase D. Case log and ACGME filing
 
@@ -216,7 +226,13 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | E-23 "About this result" sheet | todo |  | Model, prompt version, measured accuracy, date (REGULATORY §3) |
 | E-24 Accuracy report and release threshold | blocked |  | GAS2-07: thresholds per field |
 | E-25 Offline behavior | todo |  | Rules outputs offline; model and literature queue |
-| E-26 Cost per plan measured | todo |  | Tokens and dollars per plan on the golden set |
+| E-26 Cost per plan measured | todo |  | Tokens and dollars per plan on the golden set; compare with the ADR-005 §4 estimate and the D-21 ceiling |
+| E-27 Clarifying questions as multiple-choice options | todo |  | D-22: an ambiguous or missing field returns 2–5 options plus "Other"; one tap answers; an ACGME field is never guessed |
+| E-28 Anesthetic plan note | todo |  | D-22: structured note from the confirmed plan (summary, plan, airway, lines, analgesia, PONV, disposition); the resident edits before copying; golden cases |
+| E-29 Plan improvement suggestions, only when appropriate | todo |  | D-22: rule-gated (missing element, guideline conflict, attending preference); each cites its source; the golden set includes plans where the right output is no suggestion; false-suggestion rate measured |
+| E-30 Preparation page | todo |  | D-22: one screen per case assembling the to-do (E-14), calculators (E-16), scores (E-17), checklist (E-18), values, tools and attending preferences (E-15) |
+| E-31 Model tier per output | todo |  | ADR-005 §3: each output run on Haiku 5.5, Sonnet 5.5 and Opus 5.5 at low and medium effort; the cheapest that meets the GAS2-07 thresholds wins; cost recorded (E-26) |
+| E-32 Grounding on the Gas content database | todo |  | D-22: Gas's own drugs, calculators, setups, guidelines and attending profiles retrieved into the request, so a smaller model maps rather than recalls |
 
 ### Phase F. Shared attending knowledge base
 
@@ -455,12 +471,19 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | Item | Status | Evidence | Notes |
 |---|---|---|---|
 | N-01 Guideline registry | todo |  | Every guideline Gas cites: body, title, version, date, URL, which entries use it |
-| N-02 Guideline-watch agent (development side) | todo |  | Scheduled cloud task: checks each registry source (society pages, PubMed) for new versions; opens a ledger row and a draft change with old → new and the source; a person approves |
+| N-02 Guideline-watch agent (development side) | todo |  | D-23; budget $100/month (D-21); pipeline in ADR-005 §6. Scheduled cloud task: checks each registry source (society pages, PubMed) for new versions; opens a ledger row and a draft change with old → new and the source; a person approves |
 | N-03 Content versioning and change log per entry | todo |  | Every content change carries date, old, new, source |
 | N-04 Over-the-air content updates | todo |  | Signed content bundles from the backend; app works offline with the last bundle |
 | N-05 In-app "recently updated" badge and change view | todo |  | B-32; tap shows what changed, where and why |
 | N-06 Update notifications | todo |  | Opt-in push for changes in the user's favorites |
 | N-07 Monthly guideline review report | todo |  | Summary of what the agent found and what changed |
+| N-08 Evidence-strength scale | todo |  | D-23, ADR-005 §7: Guideline, High, Moderate, Low; word, icon and colour together (never colour alone); contrast tested in light and dark |
+| N-09 Evidence level on every entry and change | todo |  | Content schema field with its source; shown beside the citation |
+| N-10 Agent budget cap and run accounting | todo |  | D-21: $100/month hard cap; tokens and dollars per run in the monthly report (N-07); stops and reports when reached |
+| N-11 Watch sources: society registry and PubMed queries | todo |  | ADR-005 §6: society guideline pages and PubMed E-utilities searches for new guidelines, RCTs and meta-analyses |
+| N-12 Triage and analysis pipeline | todo |  | ADR-005 §6: hash diff (no model) → Haiku 5.5 triage on the Batch API → Opus 5.5 analysis → draft change with old → new, source and evidence level |
+| N-13 Major-guideline fast lane with one-tap approval | todo |  | D-23 and the agent note in DECISIONS: major-society changes arrive marked "apply"; a person approves before users see them |
+| N-14 Feedback and usage watch | todo |  | D-23: monthly summary of in-app feedback and opt-in usage events, each finding a ledger row (with Phase R) |
 
 ### Phase V. Verification of v1 content against the textbooks
 
@@ -590,6 +613,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | K-12 Apple Watch quick log and timers | todo |  | Evaluate |
 | K-13 iPad layout | todo |  | Evaluate (v1 is iPhone-only) |
 | K-14 Case videos for blocks | todo |  | Evaluate licensing and production |
+| K-15 Pricing and packaging memo | todo |  | D-24: $50 per seat, $200–1,000 institutional seat and data, freemium boundary; what stays free (D-03); nothing paywalled until the owner turns it on |
 
 ### Phase L. Hardening and release
 
@@ -602,7 +626,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | L-05 Offline device test | todo |  | Signed build in airplane mode |
 | L-06 Interruption, background and kill tests | todo |  | GAS-02 |
 | L-07 Security and privacy release checklist | todo |  | PRIVACY-SECURITY §7 |
-| L-08 Record named reviewers | blocked |  | D-12: not a display gate; GAS2-14: the owner names the physicians who verified the content |
+| L-08 Record named reviewers | blocked |  | D-12: not a display gate; D-25: the owner records the names before launch; blocked until the launch checklist |
 | L-09 Copy check | todo |  | Banned endorsement phrases; judgment reminder; model-generated labels |
 | L-10 App Store review notes | todo |  | Audience, sources, withheld outputs, no PHI, 1.4.1 and 1.4.2 |
 | L-11 Re-read the App Review Guidelines at submission | todo |  |  |
