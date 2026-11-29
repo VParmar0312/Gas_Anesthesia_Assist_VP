@@ -4,10 +4,12 @@ import { useLocalSearchParams, Stack } from 'expo-router';
 import { AlertCircle, CheckCircle2 } from 'lucide-react-native';
 import Slider from '@react-native-community/slider';
 import * as Haptics from 'expo-haptics';
-import Colors from '@/constants/colors';
+import { useLegacyStyles, LegacyColors } from '@/components/ui/legacyPalette';
+import { resolveV1Color } from '@/constants/legacyPalette';
 import { crisisProtocols } from '@/content/appstore/crisisProtocols.v1';
 
 export default function ProtocolDetailScreen() {
+  const { Colors, styles } = useLegacyStyles(makeStyles);
   const { protocolId } = useLocalSearchParams<{ protocolId: string }>();
   const protocol = crisisProtocols.find(p => p.id === protocolId);
 
@@ -60,8 +62,8 @@ export default function ProtocolDetailScreen() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        <View style={[styles.headerBanner, { borderColor: protocol.color }]}>
-          <Text style={[styles.headerTitle, { color: protocol.color }]}>{protocol.title}</Text>
+        <View style={[styles.headerBanner, { borderColor: resolveV1Color(protocol.color, Colors) }]}>
+          <Text style={[styles.headerTitle, { color: resolveV1Color(protocol.color, Colors) }]}>{protocol.title}</Text>
           <Text style={styles.headerSubtitle}>{protocol.subtitle}</Text>
         </View>
 
@@ -123,7 +125,7 @@ export default function ProtocolDetailScreen() {
                   isDone && { opacity: 0.5 },
                 ]}>
                   {isDone ? (
-                    <CheckCircle2 size={18} color="#FFF" />
+                    <CheckCircle2 size={18} color={Colors.textInverse} />
                   ) : (
                     <Text style={styles.stepNumberText}>{step.order}</Text>
                   )}
@@ -156,7 +158,7 @@ export default function ProtocolDetailScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.background,
@@ -274,7 +276,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   stepNumberText: {
-    color: '#FFF',
+    color: Colors.textInverse,
     fontSize: 14,
     fontWeight: '800' as const,
   },
