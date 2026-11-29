@@ -1,5 +1,12 @@
 # Clinical review and content governance
 
+> **Owner decision D-12 (29 November 2026, `ops/DECISIONS.md`):** nothing that is in the App Store v1.0.0 app is
+> withheld or gated in Gas 2.0. The owner states the content was physician-verified before publishing. The
+> "deliberately unavailable outputs" below are now available (from `content/appstore/`), and `release:check` is an
+> internal review report, not a build or display gate. The review records below remain the place to record named
+> reviewers; agents never fill them in.
+
+
 Content version: `2026.09.26-rc2`. Status: **draft — independent clinical review pending**.
 
 The engineering/source reconciliation is not clinical approval. `content/sources.ts` records primary references and access dates; `content/drugs.ts`, `content/crises.ts` and `content/tools.ts` separate scope from values. `content/review.ts` deliberately has no invented reviewer or approval dates. `npm run release:check` fails until each entry has a named authorized reviewer, valid approval/review dates and version-matched acceptance fixtures.

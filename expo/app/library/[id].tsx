@@ -15,7 +15,6 @@ import {
   Check,
   AsyncButton,
   CitationPanel,
-  Notice,
 } from "../../components/ui";
 import {
   preferencesStore,
@@ -42,11 +41,6 @@ export default function Detail() {
     );
   return (
     <Screen title={entry.title} subtitle={entry.summary} back>
-      <Notice>
-        {entry.kind === "procedure"
-          ? "Preparation prompts for discussion; not a patient-specific plan. Independent clinical review pending."
-          : "Reference draft; independent clinical review pending."}
-      </Notice>
       <AsyncButton
         title={
           p.favorites.includes(entry.id)

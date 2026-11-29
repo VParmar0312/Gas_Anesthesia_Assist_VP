@@ -1,5 +1,12 @@
 import { labEntries } from "./labs";
-import { pendingDrugEntries, pendingTopics } from "./pending";
+import { pendingTopics } from "./pending";
+import {
+  appstoreDrugEntries,
+  appstoreToolEntries,
+  localAnestheticEntry,
+  anticoagulantEntry,
+  agentKey,
+} from "./appstore/library";
 import { drugReferences } from "./drugs";
 export type ContentKind =
   "procedure" | "drug" | "topic" | "crisis" | "tool" | "lab";
@@ -407,7 +414,10 @@ export const catalog: Entry[] = [
   ...drugEntries,
   ...crisisEntries,
   ...assessmentEntries,
-  ...pendingDrugEntries,
+  ...appstoreDrugEntries(new Set(drugReferences.map((d) => agentKey(d.name)))),
+  ...appstoreToolEntries,
+  localAnestheticEntry,
+  anticoagulantEntry,
   ...pendingTopics,
   ...labEntries,
 ];

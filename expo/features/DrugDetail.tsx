@@ -21,6 +21,8 @@ import { Panel, Badge, SymbolName } from "../components/ui/clinical";
 import { preferencesStore, useStore, toggleFavorite } from "../services/data";
 import { catalog } from "../content/catalog";
 import { EntryRow } from "./Discovery";
+import { allDrugs } from "../content/appstore/drugs.v1";
+import { agentKey } from "../content/appstore/library";
 const sections: {
   id: DrugSection;
   title: string;
@@ -69,17 +71,28 @@ export default function DrugDetail({ drug }: { drug: DrugReference }) {
     [mode, setMode] = useState(p.mode);
   const id = `drug-${drug.id}`,
     tone = categoryTone(drug.category),
-    facts = drugDetails[drug.id] ?? {};
+    facts = drugDetails[drug.id] ?? {},
+    // Gas v1.0.0 monograph for the same agent (D-12: shown wherever no reconciled fact exists).
+    v1 = allDrugs.find(
+      (d) =>
+        agentKey(d.name) === agentKey(drug.name) &&
+        d.category !== "Analgesic" &&
+        !d.name.includes("(IV)"),
+    ),
+    v1Text: Record<string, string | undefined> = {
+      mechanism: v1?.mechanism,
+      onset: v1?.onset,
+      duration: v1?.duration,
+      contraindications: v1?.contraindications,
+      interactions: v1?.interactions,
+      pediatrics: v1?.pediatricDose,
+      pearls: v1?.notes,
+    };
   return (
     <Screen title={drug.name} subtitle={drug.aliases.join(" · ")} back>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
         <Badge label={drug.category} tone={tone} />
-        <Badge label="INDEPENDENT REVIEW PENDING" tone="amber" />
       </View>
-      <Notice>
-        Selected source-confirmed facts, not complete prescribing information.
-        This is a clinical review draft.
-      </Notice>
       <Choice
         label="Reading depth"
         options={["quick", "learn"]}
@@ -111,6 +124,12 @@ export default function DrugDetail({ drug }: { drug: DrugReference }) {
         ) : (
           <Txt>{drug.dose}</Txt>
         )}
+        {v1 && (
+          <View style={{ gap: 4 }}>
+            <Txt bold>{v1.dose}</Txt>
+            {v1.maxDose && <Txt size={14}>Maximum: {v1.maxDose}</Txt>}
+          </View>
+        )}
         {drug.id === "1" && (
           <Txt muted size={13}>
             Induction only. Maintenance, MAC and ICU sedation have separate
@@ -120,12 +139,13 @@ export default function DrugDetail({ drug }: { drug: DrugReference }) {
       </Panel>
       <Notice error>{drug.warning}</Notice>
       {sections.map((section, i) => {
-        const fact = facts[section.id];
+        const fact = facts[section.id],
+          fallback = v1Text[section.id];
+        if (!fact && !fallback) return null;
         const body = (
           <>
             <Txt>
-              {fact?.text ??
-                "This field is awaiting source reconciliation and independent review. No value is supplied; use the exact product information."}
+              {fact?.text ?? fallback}
             </Txt>
             {mode === "learn" && fact && (
               <Txt muted size={12}>

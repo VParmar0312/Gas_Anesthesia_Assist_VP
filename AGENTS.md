@@ -31,7 +31,7 @@ Which one 2.0 builds on is owner item GAS2-01. Until it is answered, change no p
 |---|---|
 | `app/` | expo-router routes: tabs home, calculators, cases, crisis, references |
 | `components/`, `constants/`, `contexts/`, `types/` | UI parts, colors, case-log and checklist state, types |
-| `mocks/` | Drugs (67), crisis protocols (26), ACGME requirements (not the ACGME's numbers; GAS2-02) |
+| `mocks/` | Drugs (67), crisis protocols (13), ACGME requirements (not the ACGME's numbers; GAS2-02) |
 | `docs/` | Privacy policy page (support page lives on the refurb branch) |
 | `ops/` | Plan, ledger, handoff, owner review, decisions, feedback, next-session prompt, parity, ACGME rules, ADRs, threat model, regulatory memo |
 | `scripts/ledger.py` | Ledger updater and recounter (`python3 scripts/ledger.py summary`) |

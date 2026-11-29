@@ -29,7 +29,9 @@ import {
   Grid,
   Tile,
 } from "../components/ui/clinical";
+import { appstoreRoutes } from "../content/appstore/library";
 export function entryRoute(entry: Entry): Href {
+  if (appstoreRoutes[entry.id]) return appstoreRoutes[entry.id] as Href;
   if (entry.id === "airway") return "/(tabs)/home/airway-assessment";
   if (entry.id === "pediatric") return "/(tabs)/home/pediatric-setup";
   if (entry.id === "preflight") return "/(tabs)/home/preflight";
@@ -207,6 +209,38 @@ export default function Discovery({
           </ScrollView>
         </>
       )}
+      {!query && title === "Tools" && (
+        <Grid>
+          <Tile
+            title="Clinical calculators"
+            subtitle="Weight, fluids, blood, LA, MAC, PONV, drips, antibiotics"
+            icon="calculator"
+            tone="teal"
+            onPress={() => router.push("/appstore/calculators")}
+          />
+          <Tile
+            title="Pediatric sizing"
+            subtitle="ETT, LMA, blade, doses"
+            icon="baby"
+            tone="blue"
+            onPress={() => router.push("/appstore/pediatric")}
+          />
+          <Tile
+            title="Drug reference"
+            subtitle="67 drugs and anticoagulation"
+            icon="pill"
+            tone="purple"
+            onPress={() => router.push("/appstore/references")}
+          />
+          <Tile
+            title="Crisis protocols"
+            subtitle="13 step-by-step protocols"
+            icon="crisis"
+            tone="rose"
+            onPress={() => router.push("/appstore/crisis")}
+          />
+        </Grid>
+      )}
       {!query && title === "Prepare" && (
         <Grid>
           <Tile
@@ -217,18 +251,25 @@ export default function Discovery({
             onPress={() => router.push("/preflight")}
           />
           <Tile
-            title="Pediatric setup"
-            subtitle="Age & equipment context"
+            title="Pediatric sizing"
+            subtitle="ETT, LMA, blade, doses"
             icon="baby"
             tone="blue"
+            onPress={() => router.push("/appstore/pediatric")}
+          />
+          <Tile
+            title="Pediatric checklist"
+            subtitle="Saved age, weight & checks"
+            icon="baby"
+            tone="teal"
             onPress={() => router.push("/pediatric-setup")}
           />
           <Tile
-            title="Airway review"
-            subtitle="Observations & screening"
+            title="Airway assessment"
+            subtitle="Mallampati, LEMON, STOP-Bang"
             icon="airway"
             tone="amber"
-            onPress={() => router.push("/airway-assessment")}
+            onPress={() => router.push("/appstore/airway")}
           />
         </Grid>
       )}

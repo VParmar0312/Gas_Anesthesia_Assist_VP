@@ -32,7 +32,7 @@ product code changed.
 - Two codebases: `main` (25 Feb 2026 store snapshot at the repository root) and `backup/pre-appstore-rollback`
   (refurbishment in `expo/`). Nothing in B onward starts until GAS2-01 says which one 2.0 builds on.
 - Counts follow the code: main's `mocks/drugs.ts` holds 67 drugs (README says "80+"); `mocks/crisisProtocols.ts` holds
-  26 protocol titles; the refurb holds 23 source-linked drugs, 44 withheld, 110 review entries.
+  13 protocols (corrected 29 Nov 2026 from 26, which counted subtitles); the refurb holds 23 source-linked drugs, 44 withheld, 110 review entries.
 - Phase J rows are the catalog features scored ICE ≥ 6.0 that belong in Gas; everything else stays in
   studio-hq `knowledge/anesthesia/FEATURE-MINING.md`.
 

@@ -87,7 +87,7 @@ every product reviewed.
 | Attending preference notes, dictated, linked to attending and case type | Yes [S3][S7] | Anesto: pref cards [S11] | No / personal institution notes | Notes plus the institution knowledge base (F) | F |
 | Share templates and attending notes with the program, credited to the program, redacted and previewed | Yes [S7] | — | No / no | Same rules plus attending claim/correct/hide (F) | F |
 | Drug reference | No | Follie: 276 agents [S13] | main: 67 with unsourced doses / refurb: 23 source-linked, 44 withheld | Source-linked library grown through review (J, K36) | J |
-| Crisis protocols | No | Follie: weight-based dosing for ACLS, PALS, MH, anaphylaxis, LAST [S13] | main: 26 protocols / refurb: 7 workflows | Reference cards linked to the simulator; no time-critical directive (REGULATORY §3) | J |
+| Crisis protocols | No | Follie: weight-based dosing for ACLS, PALS, MH, anaphylaxis, LAST [S13] | main: 13 protocols / refurb: 7 workflows | Reference cards linked to the simulator; no time-critical directive (REGULATORY §3) | J |
 | Regional atlas with labelled/unlabelled ultrasound | No | Follie: 43 blocks [S13] | No / no | **Beyond**: openly licensed or original images, toggle labels, LA max-dose check (H) | H |
 | Board prep | Medical student notebook; board and ITE strategy guide [S7] | Follie Academy: 1,316 questions, $4.99/month for practitioners [S13] | No / no | Evaluate (K46) | K |
 

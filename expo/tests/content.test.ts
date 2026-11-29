@@ -6,6 +6,7 @@ import { toolDefinitions, calculateTool } from "../content/tools";
 import { searchEntries } from "../services/search";
 import { crises } from "../content/crises";
 import { redirectSystemPath } from "../app/+native-intent";
+import { appstoreRoutes } from "../content/appstore/library";
 test("catalog identifiers, sources, related entries and tool/crisis links resolve", () => {
   const ids = catalog.map((e) => e.id);
   assert.equal(new Set(ids).size, ids.length);
@@ -17,7 +18,9 @@ test("catalog identifiers, sources, related entries and tool/crisis links resolv
     if (entry.kind === "tool")
       assert.ok(
         ["airway", "preflight"].includes(entry.id) ||
-          toolDefinitions.some((t) => t.id === entry.id),
+          toolDefinitions.some((t) => t.id === entry.id) ||
+          Boolean(appstoreRoutes[entry.id]),
+        `${entry.id}: tool has no definition or route`,
       );
     if (entry.kind === "crisis")
       assert.ok(crises.some((c) => c.id === entry.id));

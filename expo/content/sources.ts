@@ -46,6 +46,13 @@ export const sources: Record<string, Source> = Object.fromEntries(
       "Adult obstructive sleep apnea screening, not difficult-airway prediction",
     ],
     [
+      "gas-v1",
+      "Gas: Anesthesia Companion v1.0.0 (App Store)",
+      "Physician-verified before publishing (owner attestation, 29 Nov 2026); textbook cross-check in progress",
+      "https://github.com/VParmar0312/Gas_Anesthesia_Assist_VP/blob/5ca7f5b/mocks/drugs.ts",
+      "Adult and pediatric anesthesia reference; confirm against local protocols",
+    ],
+    [
       "acgme",
       "ACGME • Anesthesiology requirements",
       "Effective July 1, 2026",
