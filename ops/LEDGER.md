@@ -13,7 +13,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 |---|---|---|---|
 | A. Adopt the studio kit | 7 | 7 | Complete |
 | 0. Plan (research and specification) | 8 | 8 | Complete |
-| B. Baseline, design system and UI/UX | 13 | 40 | In progress; 1 blocked |
+| B. Baseline, design system and UI/UX | 14 | 40 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 1 | 26 | In progress; 1 blocked |
 | D. Case log and ACGME filing | 2 | 42 | In progress; 1 blocked |
 | E. Paste-to-plan | 1 | 36 | In progress; 2 blocked |
@@ -121,7 +121,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | B-32 "Recently updated" badges and change view | todo |  | Colour badge on any entry changed in the last 30 days; tap to see old → new and the source (Phase N) |
 | B-33 Remove the stray `expo/Untitled.swift` | done | commit 8526b0c | Empty Xcode template (header comment only, 22 Feb 2026); not part of the build |
 | B-34 Remove review-status labels left in the refurbishment screens | done | commit 2f450c7; tests/product-copy.test.ts; check 42/42; 6 routes rendered, 0 errors | D-12 and studio rules §5: found 29 Nov 2026 (home "CLINICAL REVIEW BUILD" badge, pediatric "PENDING REVIEW" badge and "no sizes published" notice, crisis "Review build", anticoagulation and labs "pending review"); test `tests/product-copy.test.ts` keeps them out Corrections table: 4 rows |
-| B-35 Merge the refurbishment screens that still withhold outputs with the v1 outputs | todo |  | D-12: the refurb pediatric workspace and anticoagulation checklist now point to the v1 screens; next, show the v1 values inside them (with B-27) |
+| B-35 Merge the refurbishment screens that still withhold outputs with the v1 outputs | done | commits 6529201, 9c46a95; tests/pediatric-v1.test.ts (6), appstore-parity B-35 test; web build checks (60 mo/20 kg values, Enoxaparin rows) | D-12: the refurb pediatric workspace and anticoagulation checklist now point to the v1 screens; next, show the v1 values inside them (with B-27) Findings for an attending: GAS2-C2, GAS2-C3 |
 
 ### Phase C. Accounts, sync and backend
 
