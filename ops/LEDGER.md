@@ -136,7 +136,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | C-13 Offline-first verification | todo |  | Airplane mode: every clinical feature works; LLM parts queue |
 | C-14 LLM proxy | todo |  | Server-side de-identification recheck, size and rate limits, schema validation |
 | C-15 Proxy never logs request bodies | todo |  | Evidence: platform log settings plus a test request |
-| C-16 LLM provider and retention recorded | todo |  | D-16: Claude via the Anthropic API; record model, retention setting and the cost ceiling (GAS2-11) |
+| C-16 LLM provider and retention recorded | todo |  | D-16, D-21: models and ceilings recorded in ADR-005; retention setting waits on GAS2-20 (zero-data-retention request) |
 | C-17 Field-map health signal and daily alert | todo |  | ADR-001 §5; structure hashes only |
 | C-18 Analytics and crash reports, opt-in | todo |  | Enum events; scrubber; off by default |
 | C-19 Privacy policy rewritten to match the code | todo |  | Retention and deletion stated; App Store privacy label matches |
@@ -198,6 +198,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 
 | Item | Status | Evidence | Notes |
 |---|---|---|---|
+| E-00 AI features, model routing, budgets and evidence scale (ADR-005) | todo |  | D-21–D-23: feature list, router table, per-user cost estimate against $5–15, guideline-watch pipeline against $100 |
 | E-01 Paste-to-plan specification and output schema | todo |  | Six outputs; JSON schema; what is on-device vs model |
 | E-02 De-identifier module | todo |  | ADR-002 §4; pure TypeScript; unit tests per identifier type |
 | E-03 De-identification golden set and recall report | todo |  | 200 synthetic snippets; thresholds per GAS2-07 |
