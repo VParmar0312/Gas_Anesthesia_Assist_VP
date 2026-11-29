@@ -13,7 +13,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 |---|---|---|---|
 | A. Adopt the studio kit | 7 | 7 | Complete |
 | 0. Plan (research and specification) | 8 | 8 | Complete |
-| B. Baseline, design system and UI/UX | 14 | 40 | In progress; 1 blocked |
+| B. Baseline, design system and UI/UX | 15 | 40 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 1 | 26 | In progress; 1 blocked |
 | D. Case log and ACGME filing | 2 | 42 | In progress; 1 blocked |
 | E. Paste-to-plan | 1 | 36 | In progress; 2 blocked |
@@ -102,7 +102,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | B-13 Reduced motion everywhere | todo |  | Shared listener (refurb MotionStack) |
 | B-14 Face ID app lock on by default | todo |  | Parity with Capnolog; 5-minute default; turning off needs authentication |
 | B-15 Component library | todo |  | Buttons, rows, chips, steppers, numeric keypad, segmented control, cards, banners, sheets |
-| B-16 Navigation shell per the IA | todo |  | Stable deep links; legacy routes redirect |
+| B-16 Navigation shell per the IA | done | commit 399667e; tests/content.test.ts (B-16 redirects); 16 routes render, crisis 2 taps from 3 tabs | Stable deep links; legacy routes redirect Today screen content is B-17; Plan content arrives with Phase E |
 | B-17 Today screen | todo |  | Tonight's prep, today's planned cases, unfiled count, pace hint |
 | B-18 Onboarding | todo |  | Role, program, training year, rotation schedule; every step skippable |
 | B-19 Settings | todo |  | Appearance, units, input style (keypad or slider), lock, data and privacy, sources and about |
