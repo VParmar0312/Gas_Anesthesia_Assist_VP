@@ -97,7 +97,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | B-08 Design tokens, light and dark | done | commit 3971bf2; tests/tokens.test.ts (4 tests); 82 pairs measured, min 5.42:1 before and after | Color, type, spacing, radius; contrast ≥ 4.5:1 for text pairs, tested Legacy v1 palette failures recorded on B-27 |
 | B-09 Dynamic Type to the largest accessibility size | todo |  | Every screen usable at AX5; screenshots as evidence |
 | B-10 VoiceOver labels, roles and states | todo |  | Every control; checked state, expanded state, values |
-| B-11 One-handed reach and 48-point targets | todo |  | Primary actions in the bottom third |
+| B-11 One-handed reach and 48-point targets | todo |  | Primary actions in the bottom third. Partial (30 Nov 2026, with B-28): v1 tabs, toggles and chips now at least 48 pt (calculators tabs 34 -> 48 px); sliders are still 36 px tall when glove mode is off |
 | B-12 Haptics on log, save and file | todo |  | expo-haptics; off when the system setting is off |
 | B-13 Reduced motion everywhere | todo |  | Shared listener (refurb MotionStack) |
 | B-14 Face ID app lock on by default | todo |  | Parity with Capnolog; 5-minute default; turning off needs authentication |

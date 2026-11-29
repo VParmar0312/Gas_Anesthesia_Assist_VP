@@ -23,36 +23,41 @@ studio-hq PORTFOLIO and OWNER-QUEUE, and tell me the next row.
 
 ## 2. Where things stand
 
-Run `python3 scripts/ledger.py summary` for the live table. On 2026-11-29 (end of the second session): **30 of 505 rows
-done** (A 7/7, 0 8/8, B 11/40, C 1/25, D 2/42, E 1/36; the rest not started).
+Run `python3 scripts/ledger.py summary` for the live table. On 2026-11-30: **32 of 506 rows done** (A 7/7, 0 8/8,
+B 13/40, C 1/26, D 2/42, E 1/36; the rest not started). The owner merged the 2.0 branch into `main` on 29 Nov 2026
+(PR #7); work continues on `claude/gas-2-0-plan-vpqc9l`, fast-forwarded to `main`.
 
-**Done so far:** baseline on the refurbishment with the App Store identity (B-01, B-02, B-04); CI green (B-05); every
-v1.0.0 screen and monograph carried in (B-26); Supabase chosen (C-01). Second session: owner answers recorded as
-D-21–D-26; EAS build set-up on the repo side and the owner's migration guide (B-03, ADR-004,
-`ops/guides/BUILD-MIGRATION.md`); AI features, routing, budgets and evidence scale (E-00, ADR-005); npm audit 29 → 19
-(B-06); review-status labels removed from the product with a guarding test (B-34); information architecture (B-07,
-`ops/design/IA.md`); token contrast tested and evidence-level tokens added (B-08).
+**Done so far:** baseline on the refurbishment with the App Store identity (B-01, B-02, B-04); CI (B-05); every v1.0.0
+screen carried in (B-26); Supabase (C-01); owner decisions D-21–D-27; EAS repo set-up and the owner's migration guide
+(B-03, ADR-004, `ops/guides/BUILD-MIGRATION.md`); AI features, routing and budgets (E-00, ADR-005); npm audit 29 → 19
+(B-06); review labels removed (B-34); IA (B-07, `ops/design/IA.md`); tested tokens and evidence-level tokens (B-08);
+**all six v1 screens on the tested tokens, light and dark (B-27)**; **glove mode (B-28)**.
 
-**Next row (plan order, ops/PLAN.md §5):** B-27, starting with `/appstore/calculators` (re-skin onto the tokens; the v1
-palette fails contrast, see the B-27 note), then B-28 glove mode, B-35, B-16 navigation shell per `ops/design/IA.md`,
-then D local rows (D-01 rules data file first). `ledger.py` prints B-03c as "next" because it is first in file order;
-B-03c waits until a native module arrives.
+**Owner side, in progress:** GAS2-15 (EAS migration, B-03a) and then GAS2-20 (Anthropic account, C-24). He will say when
+each is done; do not ask.
 
-## 3. Starting checks (expected 2026-11-29, end of the second session)
+**Next row (plan order, ops/PLAN.md §5):** B-35 (show the v1 values inside the refurbishment's pediatric workspace and
+anticoagulation checklist), then B-16 navigation shell per `ops/design/IA.md` (tabs Today, Plan, OR, Log, Library; old
+routes redirect; glove-mode quick switch on OR), then B-09/B-10 (Dynamic Type, VoiceOver), then D local rows (D-01
+rules data file first). `ledger.py` prints B-03c because it is first in file order; B-03c waits for a native module.
+
+## 3. Starting checks (expected 2026-11-30)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 46 of 46 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 55 of 55 tests, "Content structure valid"
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
 npm audit                      # 19 findings: 15 moderate, 4 high, 0 critical (B-06a needs Expo SDK upgrades)
 cd ..
-python3 scripts/ledger.py summary   # 30 / 505
+python3 scripts/ledger.py summary   # 32 / 506
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
 
+Render and contrast checks are now scripts: `node scripts/render-check.js expo/dist <routes>` and
+`node scripts/contrast-audit.js expo/dist <label> <routes>` (run from the repo root after the web export).
 Render check used on 2026-11-29: export the web build, serve it with an SPA fallback (any path → `index.html`), and
 open `/appstore/pediatric`, `/appstore/calculators`, `/appstore/references`, `/appstore/crisis`,
 `/appstore/crisis/malignant-hyperthermia`, `/appstore/airway`, `/library/rx-morphine`, `/library/drug-1`,
@@ -83,6 +88,11 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
 
 ## 6. Lessons learned
 
+- 2026-11-30: the v1 screens are converted with `useLegacyStyles(makeStyles, CONTROLS)` (components/ui/legacyPalette.ts):
+  the v1 colour names resolve to tested tokens, and CONTROLS lists the screen's own tap targets for 48/64 pt sizing.
+  Content hex colours (crisis protocols) go through `resolveV1Color`; content files stay verbatim. Prove each screen
+  with the contrast audit and a text diff of the before and after web builds (both were identical on all six).
+- 2026-11-30: with a Pressable, set `onLongPress` when holding should repeat; otherwise `onPress` also fires on release.
 - 2026-11-30: the owner merged the 2.0 branch into `main` (PR #7, 3a6fb9c); the branch was fast-forwarded to `main`
   and work continues on it. `main` now holds the 2.0 tree; the v1.0.0 root-level source is in history (e2ff2c7).
 - 2026-11-29 (2nd): B-26 said review badges were removed, but the refurbishment screens still had "CLINICAL REVIEW
