@@ -13,7 +13,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 |---|---|---|---|
 | A. Adopt the studio kit | 7 | 7 | Complete |
 | 0. Plan (research and specification) | 8 | 8 | Complete |
-| B. Baseline, design system and UI/UX | 4 | 32 | In progress; 1 blocked |
+| B. Baseline, design system and UI/UX | 5 | 32 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 1 | 21 | In progress; 1 blocked |
 | D. Case log and ACGME filing | 2 | 42 | In progress; 1 blocked |
 | E. Paste-to-plan | 0 | 29 | Not started; 2 blocked |
@@ -29,7 +29,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | K. Further ideation (evaluate and rank) | 0 | 14 | Not started |
 | L. Hardening and release | 0 | 16 | Not started; 2 blocked |
 
-**Next row:** Phase B, row "B-05 CI workflow" (in progress)
+**Next row:** Phase B, row "B-06 Dependency remediation" (todo)
 
 **Working notes for the next run**
 
@@ -82,7 +82,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | B-02 Carry the store identity onto the chosen tree | done | `expo/app.json` (commit 086a9d1) | Name "Gas: Anesthesia Companion", bundle ID `app.rork.anesthassist-medical-suite`, version 2.0.0, icons, privacy and support URLs; never change the bundle ID (it is the App Store record) |
 | B-03 Remove Rork tooling; set up EAS build | blocked |  | GAS2-15: keep the Rork project or move to EAS under the owner's Apple account? |
 | B-04 One package manager, committed lockfile, green `npm run check` | done | commit 086a9d1: npm ci exit 0; check: tsc clean, eslint 0 warnings, 33/33 tests, content valid | Before (main): npm ci exit 1, tsc 1 error, lint 1 error, 0 tests |
-| B-05 CI workflow | in progress |  | Workflow updated in commit 086a9d1 (runs on claude/** and checks the ledger); first green run on GitHub not yet seen. Type-check, lint, unit tests, content check, `scripts/ledger.py check` on every push |
+| B-05 CI workflow | done | GitHub Actions "Verify app" runs 5 and 6 on claude/gas-2-0-plan-vpqc9l: success (npm ci, npm run check, expo export --platform all) | Workflow updated in commit 086a9d1 (runs on claude/** and checks the ledger); first green run on GitHub not yet seen. Type-check, lint, unit tests, content check, `scripts/ledger.py check` on every push https://github.com/VParmar0312/Gas_Anesthesia_Assist_VP/actions/runs/46290974559 |
 | B-06 Dependency remediation | todo |  | GAS-03; refurb audit 26 Sep 2026: 17 findings (16 moderate, 1 high in Metro image-size); before/after counts |
 | B-07 Information architecture for a resident's day | todo |  | `ops/design/IA.md`: Tonight (plan), In the OR (case, tools, crisis reference), After the case (log, file), Library, Progress |
 | B-08 Design tokens, light and dark | todo |  | Color, type, spacing, radius; contrast ≥ 4.5:1 for text pairs, tested |
