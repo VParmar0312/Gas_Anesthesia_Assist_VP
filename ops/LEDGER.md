@@ -29,7 +29,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | K. Further ideation (evaluate and rank) | 0 | 15 | Not started |
 | L. Hardening and release | 0 | 16 | Not started; 2 blocked |
 
-**Next row:** Phase B, row "B-03c Expo development client for on-device debugging" (todo)
+**Next row:** Phase B, row "B-27 Re-skin the v1 screens into the 2.0 design system" (in progress)
 
 **Working notes for the next run**
 
@@ -113,7 +113,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | B-24 Independence and judgment copy | todo |  | REGULATORY §3; ACGME-RULES §1.1 wording; no "needs review" text in the product |
 | B-25 Accessibility baseline audit | todo |  | Automated pass on the web export plus a VoiceOver checklist; counts before Phase L |
 | B-26 Carry every App Store v1.0.0 screen and monograph into 2.0 | done | commit 94588a6; tests/appstore-parity.test.ts (4 tests) | D-12: calculators, pediatric sizing and doses, 67 drugs, anticoagulation, airway, 13 crisis protocols under /appstore; library shows all 67 |
-| B-27 Re-skin the v1 screens into the 2.0 design system | todo |  | Same content and formulas; tokens, Dynamic Type, VoiceOver; one screen per commit. Before (29 Nov 2026): the v1 palette in `constants/colors.ts` (6 files) has `textTertiary` #5A5F72 at 2.65:1 on cards and 3.14:1 on the background, below 4.5:1; after: tokens tested in `tests/tokens.test.ts` |
+| B-27 Re-skin the v1 screens into the 2.0 design system | in progress | commit 33756e3 | Same content and formulas; tokens, Dynamic Type, VoiceOver; one screen per commit. Before (29 Nov 2026): the v1 palette in `constants/colors.ts` (6 files) has `textTertiary` #5A5F72 at 2.65:1 on cards and 3.14:1 on the background, below 4.5:1; after: tokens tested in `tests/tokens.test.ts` Screen 1/6 calculators: rendered text under 4.5:1 9/32 (min 2.65) -> 0/32 (min 5.45 light, 7.71 dark). Left: pediatric, airway, references, crisis index, crisis protocol. Dynamic Type and VoiceOver are B-09 and B-10 |
 | B-28 Glove mode | todo |  | Large edge-to-edge targets (≥ 60 pt), steppers and big numeric keypad instead of sliders, swipe and long-press alternatives, no small toggles; one setting, remembered |
 | B-29 Voice control | todo |  | "Open pediatric sizing", "weight 24 kilos", "log same block again"; on-device speech; works hands-free |
 | B-30 Global search across tools, drugs, cases, setups and blocks | todo |  | Typo-tolerant; voice search |
