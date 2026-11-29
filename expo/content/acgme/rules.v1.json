@@ -1,0 +1,51 @@
+{
+  "id": "acgme-anesthesiology-core",
+  "version": 1,
+  "specialty": "Anesthesiology (core residency)",
+  "source": {
+    "title": "ACGME Program Requirements for Graduate Medical Education in Anesthesiology",
+    "effective": "2026-07-01",
+    "url": "https://www.acgme.org/globalassets/pfassets/programrequirements/2026-prs/040_anesthesiology_2026.pdf",
+    "sections": "4.4.b–4.4.c",
+    "read": "2026-11-28",
+    "alsoChecked": "Interim revision approved 2026-09-28, effective 2027-07-01: sections 4.4.b–4.4.c identical (ops/ACGME-RULES.md §2)"
+  },
+  "minimums": [
+    { "id": "peds-under-12y", "pr": "4.4.b.1.a", "label": "Patients younger than 12 years undergoing surgery or procedures requiring anesthetics", "minimum": 100 },
+    { "id": "peds-under-3y", "pr": "4.4.b.1.b", "label": "Of these, patients younger than 3 years", "minimum": 20, "parent": "peds-under-12y" },
+    { "id": "peds-under-3mo", "pr": "4.4.b.1.b", "label": "Of these, patients younger than 3 months", "minimum": 5, "parent": "peds-under-3y", "note": "Section label as recorded on 2026-11-28; re-check the exact sub-item against the PR text" },
+    { "id": "pain-initial-evaluation", "pr": "4.4.b.2.a", "label": "Patients presenting for initial evaluation of pain", "minimum": 20 },
+    { "id": "vaginal-delivery", "pr": "4.4.c.1.a", "label": "Vaginal delivery", "minimum": 40 },
+    { "id": "cesarean", "pr": "4.4.c.2.a", "label": "Cesarean section", "minimum": 20 },
+    { "id": "cardiac", "pr": "4.4.c.3.a", "label": "Cardiac surgery", "minimum": 20 },
+    { "id": "cardiac-cpb", "pr": "4.4.c.3.b", "label": "Of these, with cardiopulmonary bypass", "minimum": 10, "parent": "cardiac" },
+    { "id": "major-vessel", "pr": "4.4.c.4.a", "label": "Open or endovascular procedures on major vessels (not vascular access)", "minimum": 20 },
+    { "id": "intrathoracic-noncardiac", "pr": "4.4.c.5.a", "label": "Non-cardiac intrathoracic surgery", "minimum": 20 },
+    { "id": "intracerebral", "pr": "4.4.c.6.a", "label": "Intracerebral procedures, the majority with an open cranium", "minimum": 20 },
+    { "id": "epidural", "pr": "4.4.c.7.a", "label": "Epidural anesthetics or peri-operative epidural catheters", "minimum": 40 },
+    { "id": "life-threatening", "pr": "4.4.c.8.a", "label": "Complex, immediate life-threatening pathology", "minimum": 20 },
+    { "id": "spinal", "pr": "4.4.c.9.a", "label": "Surgical procedures (including cesarean) with spinal anesthetics", "minimum": 40 },
+    { "id": "peripheral-nerve-block", "pr": "4.4.c.10.a", "label": "Peripheral nerve blocks as part of the anesthetic or analgesic plan", "minimum": 40 }
+  ],
+  "experienceWithoutNumber": [
+    { "pr": "4.4.b.3–5", "label": "Preoperative evaluation; immediate post-anesthesia care; critically ill patients" },
+    { "pr": "4.4.c.11–13", "label": "Acute postoperative pain; specialized techniques (airway including double-lumen tubes and bronchial blockers, central venous and pulmonary artery catheters, TEE, evoked potentials, EEG); procedures outside the surgical suite" }
+  ],
+  "notRequirements": [
+    "Total case count",
+    "ASA class mix",
+    "Airway technique counts, including difficult intubations",
+    "Arterial lines",
+    "Central lines",
+    "ICU months",
+    "Off-pump cardiac cases (no separate number in the PR; GAS2-12)"
+  ],
+  "countingRules": [
+    { "id": "two-techniques", "text": "Two major techniques in one case count twice (for example general plus epidural). An epidural used during surgery counts as an epidural anesthetic; one placed only for postoperative pain counts as epidural pain management. Regional with sedation counts as regional and as MAC." },
+    { "id": "two-residents", "text": "Two residents may both log a major case only if both were involved in the majority of it, including its most significant portions; when one finishes a case for another, only the one who did the most significant part logs it." },
+    { "id": "fcse-year", "text": "Fundamental clinical skills (FCSE) experience is logged as Year in Program 1; how years 1–4 map to CA-1 to CA-3 differs for three- and four-year programs." },
+    { "id": "transfers", "text": "Anesthesiology cases from an earlier program follow the resident; the new program requests the transfer in ADS." },
+    { "id": "pd-review", "pr": "4.11.n", "text": "The program director reviews case logs and verifies their accuracy and completeness; logs are submitted annually." }
+  ],
+  "countingRulesSource": "2026 Program Requirements FAQ appendix, paraphrased (ops/ACGME-RULES.md §3)"
+}
