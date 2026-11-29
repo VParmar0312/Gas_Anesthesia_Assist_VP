@@ -15,7 +15,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | 0. Plan (research and specification) | 8 | 8 | Complete |
 | B. Baseline, design system and UI/UX | 15 | 40 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 1 | 26 | In progress; 1 blocked |
-| D. Case log and ACGME filing | 3 | 42 | In progress; 1 blocked |
+| D. Case log and ACGME filing | 5 | 42 | In progress; 1 blocked |
 | E. Paste-to-plan | 1 | 36 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
 | G. Calculators | 0 | 41 | Not started; 1 blocked |
@@ -46,6 +46,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 
 | Page or unit | Old | New | Source | Commit |
 |---|---|---|---|---|
+| Case log: ACGME minimums (v1.0.0 store build → 2.0) | Total cases 600; cardiac/thoracic 30; pediatric <3 y 30 and 3–12 y 40; cesarean 30; neuroanesthesia 20; arterial lines 40; central lines 20; difficult intubations 20; chronic pain 20; ICU months 4 | The 15 Program Requirements minimums: <12 y 100 (of these <3 y 20, of these <3 mo 5); initial pain evaluations 20; vaginal delivery 40; cesarean 20; cardiac 20 (of these with CPB 10); major vessel 20; non-cardiac intrathoracic 20; intracerebral 20; epidural 40; life-threatening pathology 20; spinal 40; peripheral nerve blocks 40 | ACGME Program Requirements for GME in Anesthesiology, effective 1 July 2026, §4.4.b–c (identical in the 2027 interim revision); `ops/ACGME-RULES.md` §2 | 77bbd1b |
 | Library: Cardiac biomarkers, reference range | "Exact assay, units and population-specific reference limits pending review." | "Assay-specific: use the reference limits, units and population limits your laboratory reports for its assay." | Fourth Universal Definition of Myocardial Infarction (ESC/ACC/AHA/WHF, 2018): the troponin decision limit is the assay-specific 99th-percentile upper reference limit. No number changed | 2f450c7 |
 | Library: Anticoagulation restart section | "The old generic restart table was removed. A complete scenario-specific rule set needs independent clinical review before release." | "Hold and restart intervals for each agent are in the anticoagulation table in the library." | D-12 (the v1.0.0 table is carried in as `gas-anticoag-table`); no interval changed | 2f450c7 |
 | Anticoagulation checklist notice and two panels | "Numeric timing remains unavailable pending exact-source reconciliation and independent clinical review." and "Pending review." prefixes | Pointer to the v1 table; prefixes removed, instructions unchanged | D-12; no interval changed | 2f450c7 |
@@ -161,7 +162,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | D-01 ACGME rules data file | done | commit 71fff5b; expo/content/acgme/rules.v1.json; tests/acgme-rules.test.ts (6) | `content/acgme/rules.v1.json` from ACGME-RULES §2–3 with PR section and effective date per row; tests for nesting From ops/ACGME-RULES.md (read 28 Nov 2026); <3-month PR sub-item label to re-check when acgme.org is reachable |
 | D-02 Case model matching the ACGME form | todo |  | ACGME-RULES §4 fields; Procedures and Pain bodies |
 | D-03 Migrate existing case logs | todo |  | Legacy facts become cases marked for reconciliation; old counters never trusted |
-| D-04 Correct the minimums shown | todo |  | Corrections table: main shows non-ACGME rows (Total 600, difficult intubations, lines, ICU months) and wrong pediatric numbers; needs GAS2-02 for the shipped build |
+| D-04 Correct the minimums shown | done | commit 77bbd1b; tests/acgme-rules.test.ts (D-04/D-42 tests); Corrections table row | Corrections table: main shows non-ACGME rows (Total 600, difficult intubations, lines, ICU months) and wrong pediatric numbers; needs GAS2-02 for the shipped build 2.0 shows the 15 PR minimums from rules.v1; v1 rows not imported by any screen |
 | D-05 Two-tap case entry | todo |  | Template or last case → confirm |
 | D-06 Partial cases and the "will count" indicator | todo |  | Shows which ACGME categories a case will count toward |
 | D-07 Templates | todo |  | Create from a case; starter templates (OB epidural, cesarean, peds, cardiac CPB, regional, GI) |
@@ -199,7 +200,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | D-39 Submit-in-Gas proxy with read-back | todo |  | D-13: the resident taps Submit (or Submit all) in Gas after the match card; the tab submits; filed only after read-back |
 | D-40 Independence copy and banned-phrase check | todo |  | No "endorsed", "ensures compliance", "meets ACGME standards" anywhere (test) |
 | D-41 End-to-end test: log, file, confirm, reconcile on the mock | todo |  |  |
-| D-42 Correct the v1 case-log minimums to the 2026 PR | todo |  | Replace `content/appstore/acgmeRequirements.v1.ts` rows in the UI with rules.v1; log in Corrections with PR 4.4.b–c |
+| D-42 Correct the v1 case-log minimums to the 2026 PR | done | commit 77bbd1b; tests/acgme-rules.test.ts (D-04/D-42 tests); Corrections table row | Replace `content/appstore/acgmeRequirements.v1.ts` rows in the UI with rules.v1; log in Corrections with PR 4.4.b–c 2.0 shows the 15 PR minimums from rules.v1; v1 rows not imported by any screen |
 
 ### Phase E. Paste-to-plan
 

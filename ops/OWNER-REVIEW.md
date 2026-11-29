@@ -8,7 +8,8 @@ Grouped by what the owner has to do. Newest first within each group. Answered on
 `ops/DECISIONS.md`: GAS2-01 (D-11), GAS2-02, GAS2-09, GAS2-10 (D-12, D-14), GAS2-03 and GAS2-04 (D-13), GAS2-06 (D-15),
 GAS2-11 provider (D-16), GAS2-16 (D-17). Answered later on 29 Nov 2026: GAS2-11 cost ceilings and AI scope (D-21–D-24),
 GAS2-14 names before launch (D-25), GAS2-15 build tooling (D-26, ADR-004). Answered 30 Nov 2026: GAS2-21 (D-27, the owner
-stays the account holder). GAS2-15 and GAS2-20 are in progress on the owner's side. Nothing open blocks building.
+stays the account holder). Resolved 30 Nov 2026: GAS2-C1 (the ACGME minimums, corrected in D-04/D-42 with the PR
+citation). GAS2-15 and GAS2-20 are in progress on the owner's side. Nothing open blocks building.
 
 ---
 
@@ -44,7 +45,6 @@ stays the account holder). GAS2-15 and GAS2-20 are in progress on the owner's si
 |---|---|---|---|---|---|
 | GAS2-C3 | 2026-11-30 | Anticoagulation table (v1.0.0; now also shown inside the 2.0 checklist): enoxaparin prophylactic restart | "4 hours post-op (single-shot); 24h (catheter removal)"; the table also cites "ASRA 2018" (4th edition) | Not re-read this session. The agent's recollection of ASRA is the reverse order: first prophylactic dose about 12 h after the neuraxial puncture, and about 4 h after catheter removal. Row V-calc Anticoagulant table checks it against the ASRA 5th edition (2025) | Unchanged until checked against the guideline text (D-12); raised first because it concerns neuraxial bleeding |
 | GAS2-C2 | 2026-11-30 | Pediatric sizing and doses (v1.0.0 screen, and the 2.0 pediatric workspace that now shows the same values): succinylcholine | 2 mg/kg when **weight < 2 kg**, otherwise 1.5 mg/kg (`utils/pediatricV1.ts`) | Not yet read against a source; row V-drug Succinylcholine will compare M&M 7e, Barash 9e and the label | A kilogram threshold of 2 is below almost every patient this screen serves, so 2 mg/kg is effectively never shown; an age threshold (infants) may have been intended. Unchanged until a source and an attending decide (D-12) |
-| GAS2-C1 | 2026-11-28 | ACGME minimums shown in the store build (not clinical content: these are the ACGME's published numbers, so D-04 corrects them with the citation) | Total 600; peds <3 y 30, 3–12 y 40; difficult intubations 20; arterial lines 40; central lines 20; ICU months 4 | 2026 PR 4.4.b–c: <12 y 100 (of which <3 y 20, of which <3 mo 5); no total, airway or line minimums | Correction planned in D-04 once GAS2-02 is answered |
 
 ## D. Known and deliberate (no action unless the owner wants one)
 
