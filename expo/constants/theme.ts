@@ -1,5 +1,5 @@
 /** Semantic material tokens. Clinical text always uses opaque surfaces. */
-export type Tone = "teal" | "blue" | "purple" | "amber" | "rose" | "green";
+export type Tone = "teal" | "blue" | "purple" | "amber" | "rose" | "green" | "slate";
 export const metrics = {
   space: { xs: 4, sm: 8, md: 12, lg: 20, xl: 28, xxl: 36 },
   radius: { control: 14, card: 22, pill: 999 },
@@ -31,6 +31,7 @@ export const palettes = {
       amber: { ink: "#825000", fill: "#FFF3DC", line: "#E3C486" },
       rose: { ink: "#B22943", fill: "#FDEBF0", line: "#E5B0BE" },
       green: { ink: "#326C39", fill: "#EAF5E8", line: "#B3D4AD" },
+      slate: { ink: "#465265", fill: "#ECEFF4", line: "#BCC5D3" },
     },
   },
   dark: {
@@ -56,6 +57,7 @@ export const palettes = {
       amber: { ink: "#F4CD81", fill: "#3B3020", line: "#80673E" },
       rose: { ink: "#FFABBB", fill: "#402532", line: "#905566" },
       green: { ink: "#AFE0A5", fill: "#243925", line: "#57794F" },
+      slate: { ink: "#C6CFDC", fill: "#252E3D", line: "#566276" },
     },
   },
 };
@@ -72,3 +74,19 @@ export function categoryTone(category: string): Tone {
     return "teal";
   return "blue";
 }
+
+/**
+ * Evidence-strength scale (ADR-005 §7, D-23). The label and the bar count always travel with the
+ * colour so the level reads without colour vision, in VoiceOver and in glove mode. Rose is never
+ * used: it belongs to alarms and crisis screens.
+ */
+export type EvidenceLevel = "guideline" | "high" | "moderate" | "low";
+export const evidenceLevels: Record<
+  EvidenceLevel,
+  { label: string; tone: Tone; bars: 0 | 1 | 2 | 3; spoken: string }
+> = {
+  guideline: { label: "Guideline", tone: "teal", bars: 0, spoken: "Evidence: society guideline" },
+  high: { label: "Strong evidence", tone: "green", bars: 3, spoken: "Evidence: strong" },
+  moderate: { label: "Moderate evidence", tone: "amber", bars: 2, spoken: "Evidence: moderate" },
+  low: { label: "Limited evidence", tone: "slate", bars: 1, spoken: "Evidence: limited" },
+};
