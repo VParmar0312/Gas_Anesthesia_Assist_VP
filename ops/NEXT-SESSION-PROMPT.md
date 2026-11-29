@@ -26,19 +26,23 @@ Work only from ops/LEDGER.md rows, in the build order of ops/PLAN.md §5. Mark a
 =====================================================================
 2. BINDING RULES
 =====================================================================
-studio-hq standards apply in full. Owner decisions D-01..D-10. In short: no vendor access to ACGME; the resident
-presses Submit; filed only after ACGME shows the case; credentials only on ACGME's page; free, no paywalls;
-de-identified program copy syncs by default; no PHI anywhere, on-device de-identification before any network call;
-every clinical number has a source on screen and a test; every LLM feature has a golden set and measured accuracy;
-pediatric sizing and dosing stay withheld until reviewed; never weaken a safety gate to ship, ask in OWNER-REVIEW.
-No time-critical directive outputs on crisis screens; dose features follow GAS2-09.
+studio-hq standards apply in full. Owner decisions D-01..D-20 (D-02, D-06 superseded). In short: the app is expo/
+(D-11); nothing in the v1.0.0 app is withheld or gated, values change only with a cited source logged in Corrections
+(D-12); ACGME: background tab, the resident taps Submit in Gas, filed only after read-back, the ACGME session stays on
+the device (D-13); dose calculators without limits, formulas shown (D-14); Supabase (D-15); Claude for AI (D-16);
+TestFlight is the full demo build (D-20); free (D-03); de-identified program copy syncs by default (D-04); no PHI
+anywhere, on-device de-identification before any network call (D-07); every LLM feature has a golden set and measured
+accuracy (D-09); openly licensed or original images (D-10); every new idea becomes a ledger row (D-19).
+Focus (D-18): UI overhaul, glove and voice use, seamless ACGME logging, paste or dictate the plan -> ACGME pre-fill,
+to-do list, attending and institution profile updates and heads-up, regional section (RAR and AnSo and beyond), case
+setup reference from Jaffe (Vargo and beyond), guideline watch with "recently updated" badges, neuraxial timing.
 
 =====================================================================
 3. PHASES (tables in ops/LEDGER.md; outcomes and exit checks in ops/PLAN.md §4)
 =====================================================================
 B baseline and design system · C accounts, sync, backend · D case log and ACGME filing · E paste-to-plan ·
 F attending knowledge base · G calculators · H regional atlas · I program director side · J knowledge features ·
-K ideation memos · L hardening and release.
+M case setups (Jaffe) · N guideline watch · V verification of v1 content · R monthly loop · K ideation · L release.
 Do not start a phase whose blocking owner item is open; work any other unblocked row.
 
 =====================================================================

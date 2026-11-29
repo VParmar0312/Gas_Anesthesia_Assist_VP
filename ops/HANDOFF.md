@@ -1,81 +1,67 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28 at the end of the Phase 0 plan session (branch `claude/gas-2-0-plan-vpqc9l`, started from
-`main` at `e2ff2c7`). **Purpose:** everything a new session, or a different model, needs to continue with no chat
-history. Structure: `studio-hq/standards/LEDGER-SPEC.md` §6.
+**Written:** 2026-11-28; **updated** 2026-11-29 (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+session, or a different model, needs to continue with no chat history. Structure:
+`studio-hq/standards/LEDGER-SPEC.md` §6.
 
 ---
 
 ## 1. Prompt to paste into the next session
 
+The full prompt is `ops/NEXT-SESSION-PROMPT.md`. Short version:
+
 ```text
 You are continuing Gas 2.0 ("Gas: Anesthesia Companion"), an Expo / React Native anesthesia app on the App Store,
-being overhauled around effortless ACGME case logging. Work on branch claude/gas-2-0-plan-vpqc9l (or a new branch
-started from it). Commit per unit of work, push often, and do not open a pull request unless I ask.
-Read AGENTS.md, ops/HANDOFF.md, ops/LEDGER.md, ops/DECISIONS.md and ops/OWNER-REVIEW.md first. Run the starting checks
-in HANDOFF §3, print `python3 scripts/ledger.py summary`, and continue from the "Next row". First check whether I have
-answered GAS2-01 (baseline) and GAS2-06 (backend); record any answer in ops/DECISIONS.md before building. The full
-specification is ops/NEXT-SESSION-PROMPT.md. Before you stop for any reason: update the ledger, this handoff and
-ops/OWNER-REVIEW.md, commit and push, update studio-hq PORTFOLIO and OWNER-QUEUE if attached, and tell me the next row.
+being overhauled around effortless ACGME case logging. Repos: VParmar0312/Gas_Anesthesia_Assist_VP (app in expo/)
+and VParmar0312/studio-hq. Work on branch claude/gas-2-0-plan-vpqc9l in both. Commit per unit of work, push often, no
+pull request unless I ask. Read AGENTS.md, ops/HANDOFF.md, ops/LEDGER.md, ops/DECISIONS.md (D-01–D-20; never re-ask)
+and ops/OWNER-REVIEW.md. Run the starting checks in HANDOFF §3, print `python3 scripts/ledger.py summary`, and work
+rows in the build order of ops/PLAN.md §5. Every new idea, finding or piece of my feedback becomes a ledger row
+(D-19). Before you stop: run the checks, update the ledger, this handoff and OWNER-REVIEW, push both repos, update
+studio-hq PORTFOLIO and OWNER-QUEUE, and tell me the next row.
 ```
 
 ## 2. Where things stand
 
-| Phase | Done / total | State |
-|---|---|---|
-| A. Adopt the studio kit | 7 / 7 | Complete |
-| 0. Plan | 8 / 8 | Complete |
-| B. Baseline, design system and UI/UX | 0 / 25 | Not started; B-01–B-06 blocked on GAS2-01 (and GAS2-15) |
-| C. Accounts, sync and backend | 0 / 21 | Not started; C-01, C-02, C-16 blocked |
-| D. Case log and ACGME filing | 2 / 41 | Specs D-37, D-38 done; D-17, D-31, D-39 blocked |
-| E. Paste-to-plan | 0 / 26 | E-08, E-24 blocked |
-| F. Shared attending knowledge base | 0 / 13 | Not started |
-| G. Calculators | 0 / 31 | G-12, G-31 blocked |
-| H. Regional anesthesia atlas | 0 / 22 | H-05 blocked |
-| I. Program director side | 0 / 20 | Not started |
-| J. Knowledge features | 0 / 31 | Not started |
-| K. Further ideation | 0 / 11 | Not started |
-| L. Hardening and release | 0 / 16 | L-08, L-12 blocked |
+Run `python3 scripts/ledger.py summary` for the live table. On 2026-11-29: **22 of 478 rows done** (A 7/7, 0 8/8,
+B 4/32, C 1/21, D 2/42; E, F, G, H, I, J, M, N, V, R, K, L not started).
 
-**Next row:** Phase B, "B-07 Information architecture for a resident's day" (a document; safe before GAS2-01).
-The first code row is B-01, which waits for the owner.
+**Done in the build so far:** baseline switched to the refurbishment with the App Store identity (B-01, B-02, B-04);
+every v1.0.0 screen and monograph carried in under `expo/app/appstore/` and `expo/content/appstore/` (B-26); review
+badges and "pending review" notices removed (D-12); Supabase chosen (C-01).
 
-**Left behind for reuse:** the Phase 0 documents (`ops/PARITY.md`, `ops/ACGME-RULES.md`, `ops/adr/ADR-001..003`,
-`ops/THREAT-MODEL.md`, `ops/REGULATORY.md`, `ops/PLAN.md`) and studio-hq
-`knowledge/anesthesia/FEATURE-MINING.md` (641 rows). The generator scripts for the ledger and the mining table lived in
-the session scratchpad and were not committed; the files they wrote are the record.
+**Next row:** B-05 (confirm the first green CI run on GitHub), then B-07 (information architecture), B-08 (tokens),
+B-27 (re-skin the v1 screens), B-28 (glove mode), then D local rows. See `ops/PLAN.md` §5 for the order.
 
-## 3. Starting checks (expected 2026-11-28)
-
-**On this branch (= `main` code, 25 Feb 2026 snapshot, app at the repository root):**
+## 3. Starting checks (expected 2026-11-29)
 
 ```sh
-npm ci                       # FAILS: exit 1, no package-lock.json (only bun.lock)
-bun install --frozen-lockfile  # exit 0
-npx tsc --noEmit             # exit 2: 1 error, app/(tabs)/(calculators)/index.tsx(775,81) TS1382 unescaped '>'
-npx expo lint                # exit 1: 1 error (same line), 3 warnings (unused imports and a variable)
-npm run check                # FAILS: no "check" script on main
-python3 scripts/ledger.py summary   # 17 / 272 (A 7/7, 0 8/8, D 2/41)
+cd expo
+npm ci                         # exit 0
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 37 of 37 tests, "Content structure valid"
+npx expo export --platform web # exit 0
+npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
+cd ..
+python3 scripts/ledger.py summary   # 22 / 478
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
 
-**On the refurbishment tree** (`git worktree add <dir> origin/backup/pre-appstore-rollback`, then in `<dir>/expo`):
+Render check used on 2026-11-29: export the web build, serve it with an SPA fallback (any path → `index.html`), and
+open `/appstore/pediatric`, `/appstore/calculators`, `/appstore/references`, `/appstore/crisis`,
+`/appstore/crisis/malignant-hyperthermia`, `/appstore/airway`, `/library/rx-morphine`, `/library/drug-1` and
+`/(tabs)/tools` in Playwright Chromium at 393×852: all rendered, 0 page errors.
 
-```sh
-npm ci                 # exit 0
-npm run check          # exit 0: TypeScript, ESLint, 33 of 33 tests, content check
-npm run release:check  # exit 1 by design: 110 entries lack authorized approval and acceptance fixtures
-```
-
-Node 22.23.5, npm 10.9.9, bun available at `/root/.bun/bin/bun` in the cloud image used on 2026-11-28.
+Node 22.23.5, npm 10.9.9 in the cloud image.
 
 ## 4. Ground rules and owner decisions
 
-`ops/DECISIONS.md` D-01–D-10 bind (from the owner's Gas 2.0 prompt). Most important for a build session: no vendor
-access to ACGME and the resident presses Submit (D-01, D-02); free, no paywalls (D-03); de-identified program copy
-syncs by default (D-04); do not regress 1.4.1 or the support URL (D-05); pediatric sizing and dosing stay withheld
-(D-06); de-identify on device before any network call (D-07).
+`ops/DECISIONS.md` D-01–D-20 bind; D-02 and D-06 are superseded by D-13 and D-12. Most important for a build session:
+build on `expo/` (D-11); nothing in the v1.0.0 app is withheld or gated, and values change only with a cited source
+(D-12); ACGME: background tab, Submit in Gas, filed only after read-back, session stays on the device (D-13); dose
+calculators without limits, formulas shown (D-14); Supabase (D-15); Claude for AI (D-16); TestFlight is the demo build
+(D-20); free (D-03); de-identified program copy syncs by default (D-04); de-identify on device before any network call
+(D-07); openly licensed or original images (D-10); every idea becomes a ledger row (D-19).
 
 ## 5. Method that worked (Phase 0)
 
@@ -88,6 +74,15 @@ syncs by default (D-04); do not regress 1.4.1 or the support URL (D-05); pediatr
   `scripts/ledger.py`.
 
 ## 6. Lessons learned
+
+- 2026-11-29: the v1.0.0 app has **13** crisis protocols, not 26: `grep -c "title:"` also counts `subtitle:`. Count by
+  `id:` or by importing the data in a test (`tests/appstore-parity.test.ts`).
+- 2026-11-29: the v1 screens were tab screens with no header; under `app/appstore/` they need the stack in
+  `app/appstore/_layout.tsx` for a back button.
+- 2026-11-29: tool catalog entries must resolve to a tool definition or a route (`tests/content.test.ts`); new routed
+  tools go in `appstoreRoutes` (or a successor map).
+- 2026-11-29: the refurbishment had changed the bundle ID to `app.anesthassist-medical-suite`; it was set back to the
+  App Store's `app.rork.anesthassist-medical-suite`. Check `expo/app.json` after any merge from old branches.
 
 - 2026-11-28: the owner restored `main` to the 25 Feb 2026 snapshot the same day this session began; the prompt
   described the refurbishment layout (`expo/`), which is now only on `backup/pre-appstore-rollback` and
@@ -102,7 +97,9 @@ syncs by default (D-04); do not regress 1.4.1 or the support URL (D-05); pediatr
 
 ## 7. Open questions
 
-In `ops/OWNER-REVIEW.md`. Blocking all code: GAS2-01 (baseline). Blocking the shipped build's safety: GAS2-02.
+In `ops/OWNER-REVIEW.md`. None blocks building. Needed before the first TestFlight build: GAS2-15 (EAS under the
+owner's Apple account). Still open: GAS2-05 (ADR-001/002 acceptance as amended), GAS2-07 (AI thresholds), GAS2-11
+(cost ceiling), GAS2-12, GAS2-13, GAS2-14, GAS2-17, GAS2-18, GAS2-19, GAS2-08.
 
 ## 8. Files to know
 
@@ -119,5 +116,6 @@ In `ops/OWNER-REVIEW.md`. Blocking all code: GAS2-01 (baseline). Blocking the sh
 | `ops/adr/ADR-003-backend-accounts.md` | Backend choice |
 | `ops/REGULATORY.md` | FDA CDS and App Store fit per feature |
 | `ops/FEEDBACK.md` | Feedback log (empty) |
-| Refurb docs (on `backup/pre-appstore-rollback`): `expo/docs/REFURBISHMENT.md`, `CLINICAL_REVIEW.md`, `HISTORICAL_DRUGS.md`, `IMPLEMENTATION.md`, `VERIFICATION.md` | Earlier audit, review gate, drug inventory, verification record |
+| `expo/docs/REFURBISHMENT.md`, `CLINICAL_REVIEW.md` (D-12 note at the top), `HISTORICAL_DRUGS.md`, `IMPLEMENTATION.md`, `VERIFICATION.md` | Earlier audit, review notes, drug inventory, verification record |
+| `expo/content/appstore/` | v1.0.0 content verbatim (drugs, crisis protocols, ACGME rows, types) and `library.ts` (catalog entries, routes) |
 | studio-hq `knowledge/anesthesia/FEATURE-MINING.md` | Textbook chapter → feature table and catalog |

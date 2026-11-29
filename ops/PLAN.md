@@ -1,7 +1,7 @@
 # Plan: Gas 2.0
 
-**Written:** 28 November 2026 (Phase 0 plan session). **Status:** draft, waiting for the owner (GAS2-01 baseline,
-GAS2-05 ADRs, GAS2-06 backend). The plan says what and why; `ops/LEDGER.md` says what is left. When they disagree, fix
+**Written:** 28 November 2026; **updated** 29 November 2026 after the owner's decisions D-11–D-20. **Status:** agreed
+direction; building started (B-01, B-02, B-04, B-26 done). The plan says what and why; `ops/LEDGER.md` says what is left. When they disagree, fix
 the plan or add rows; never build off-ledger.
 
 ## 1. Problem and audience
@@ -22,9 +22,9 @@ first, students on rotation, then attendings and program directors.
 | File a case on ACGME with every field read back; `filed` only when ACGME shows it (D-25) | Auto-submit (D-02) |
 | Minimums exactly as the 2026 PR, with pace; 0 non-ACGME rows | A paywall (D-03) |
 | Paste-to-plan meets the GAS2-07 thresholds on ≥ 50 synthetic plans before release | Any PHI stored or sent (D-07) |
-| Every clinical number has a source on screen and a unit test | Pediatric sizing or dosing before review (D-06) |
-| Every clinical feature works offline | Time-critical directive outputs (REGULATORY) |
-| VoiceOver and largest Dynamic Type usable on every screen | Copying any textbook, NYSORA or AHA figure (D-10) |
+| Every clinical number has a source on screen and a unit test (Phase V adds the textbook citations) | Hiding or gating anything the v1.0.0 app shows (D-12) |
+| Every clinical feature works offline | A reduced TestFlight build (D-20) |
+| VoiceOver, largest Dynamic Type and gloved hands usable on every screen | Copying any textbook, NYSORA or AHA figure (D-10) |
 
 ## 3. Constraints
 
@@ -53,13 +53,17 @@ Every table is in `ops/LEDGER.md` in full. Exit checks are what makes a phase do
 | G | Calculators | One calculator | Hand-checked fixture and cited source per formula |
 | H | Regional atlas | One block | Licence record per image; content checked |
 | I | Program director web dashboard | One view or tool | Suppression and RLS tests; PD walkthrough |
-| J | Knowledge features from mining (31, ICE ≥ 6.0) | One feature | Sourced; tested where numeric |
+| J | Knowledge features from mining (31, ICE ≥ 6.0) plus the neuraxial timing guide and feedback button | One feature | Sourced; tested where numeric |
+| M | Case setup reference, Jaffe first (Vargo and beyond) | One Jaffe section or setup topic | Every setup cites Jaffe 6e and current guidelines |
+| N | Guideline watch: dev-side agent, content versions, "recently updated" badges | One mechanism | A changed guideline produces a reviewed change visible in the app |
+| V | Verification of every v1 drug, calculator and protocol against the textbooks | One drug, calculator or protocol | Citation added; any change logged in Corrections |
+| R | Monthly improvement loop (D-19) | One month | Findings became rows |
 | K | Ideation, evaluated and ranked | One memo | Each idea ranked with ICE and a build/no-build line |
 | L | Hardening and release | One check | Release gate green with named reviewers; TestFlight feedback logged |
 
 ## 5. Recommended build order
 
-1. **B** (after GAS2-01): baseline, CI, tokens, IA, shell. Nothing else is safe to build on an undecided tree.
+1. **B**: baseline (done), v1 content carried in (done), CI, tokens, IA, glove mode, voice, shell.
 2. **D** local parts (case model, rules, progress, templates, rotation, import, export): useful with no backend.
 3. **D** filing (web view, fill, read-back, confirm, batch, reconciliation) on mock pages; live check when a resident
    tester is available.
@@ -69,7 +73,10 @@ Every table is in `ops/LEDGER.md` in full. Exit checks are what makes a phase do
    D-34 import uses it.
 7. **F**, then **H**, then **J** in ICE order.
 8. **I** program side (needs C and the de-identified copy).
-9. **K** memos alongside, **L** continuously, with the release checks last.
+9. **M** case setups and **H** regional atlas in parallel with **V** verification (one drug or Jaffe section per commit).
+10. **N** guideline watch once the content bundle exists (needs C).
+11. **K** memos alongside, **R** monthly, **L** continuously; first TestFlight build as soon as B, D (local), G and the
+    v1 content are re-skinned (needs GAS2-15 EAS).
 
 ## 6. Risks and open questions
 
@@ -88,5 +95,7 @@ Every table is in `ops/LEDGER.md` in full. Exit checks are what makes a phase do
 
 ## 7. Changelog
 
+- 2026-11-29: owner decisions D-11–D-20; baseline switched to the refurbishment; all v1.0.0 content carried in; new
+  phases M, N, V, R; ledger 478 rows.
 - 2026-11-28: Phase 0 written: parity matrix, ACGME rules, ADR-001/002/003, threat model, regulatory memo, feature
   mining (studio-hq), this plan and the full ledger (272 rows).

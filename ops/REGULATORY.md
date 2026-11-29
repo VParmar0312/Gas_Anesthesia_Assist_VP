@@ -1,6 +1,9 @@
 # Regulatory memo: FDA clinical decision support and App Store review
 
-**Written:** 28 November 2026 (Phase 0 row 0.6). Not legal advice. Sources read today: FDA, *Clinical Decision
+**Written:** 28 November 2026 (Phase 0 row 0.6). **Owner decisions of 29 November 2026 take precedence over the
+verdicts below:** D-12 (no gating of v1.0.0 content), D-13 (Submit-in-Gas ACGME proxy) and D-14 (dose calculators
+without limits; the App Store approved v1.0.0 with formulas shown). The standing rules in §3 (show the basis of every
+number, label model output) still apply because they cost nothing and help App Review. Not legal advice. Sources read today: FDA, *Clinical Decision
 Support Software: Guidance for Industry and FDA Staff*, issued 29 January 2026, superseding the 6 January 2026 issue
 (27 pp, `fda.gov/media/109618/download`); Apple App Review Guidelines (developer.apple.com, read 28 Nov 2026).
 **Not re-read this session:** FDA's *Policy for Device Software Functions and Mobile Medical Apps* (which covers simple

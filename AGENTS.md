@@ -11,54 +11,50 @@ Part 1, then Part 2.
 
 **What it is:** Gas ("Gas: Anesthesia Companion", formerly AnesthAssist), an Expo / React Native anesthesia companion
 for students, residents and attendings, being overhauled (Gas 2.0) around effortless ACGME case logging.
-**Stage:** live (v1.0.0 on the App Store) and building (2.0 plan written; build not started).
-**Deploy:** iOS App Store, bundle ID `app.rork.anesthassist-medical-suite`; support and privacy pages in `docs/`.
-**Default branch:** `main`.
+**Stage:** live (v1.0.0 on the App Store) and building (Gas 2.0 in `expo/`).
+**Deploy:** iOS App Store, bundle ID `app.rork.anesthassist-medical-suite`; privacy page `docs/privacy-policy.html`.
+**Default branch:** `main` (the 2.0 work is on `claude/gas-2-0-plan-vpqc9l` until the owner merges it).
 **Owner decisions:** `ops/DECISIONS.md`. **Open questions:** `ops/OWNER-REVIEW.md`. **Work list:** `ops/LEDGER.md`.
 
-## Two codebases (read this before touching code)
-
-| Where | What | State on 2026-11-28 |
-|---|---|---|
-| `main` (repository root) | 25 Feb 2026 snapshot restored by PR #6 (`5ca7f5b`): the App Store v1.0.0 build. Rork project, bun lockfile, `mocks/` content | No `package-lock.json`; `tsc` 1 error; lint 1 error; no tests |
-| `backup/pre-appstore-rollback` (`f7e8916`), app in `expo/` | September 2026 refurbishment: source registry, `release:check` gate, 33 tests, migrations, recovery; `expo/docs/CLINICAL_REVIEW.md` and the other review docs | `npm ci` and `npm run check` pass; `release:check` fails by design |
-
-Which one 2.0 builds on is owner item GAS2-01. Until it is answered, change no product code.
-
-## Stack and layout (main)
+## Layout
 
 | Path | What it is |
 |---|---|
-| `app/` | expo-router routes: tabs home, calculators, cases, crisis, references |
-| `components/`, `constants/`, `contexts/`, `types/` | UI parts, colors, case-log and checklist state, types |
-| `mocks/` | Drugs (67), crisis protocols (13), ACGME requirements (not the ACGME's numbers; GAS2-02) |
-| `docs/` | Privacy policy page (support page lives on the refurb branch) |
-| `ops/` | Plan, ledger, handoff, owner review, decisions, feedback, next-session prompt, parity, ACGME rules, ADRs, threat model, regulatory memo |
-| `scripts/ledger.py` | Ledger updater and recounter (`python3 scripts/ledger.py summary`) |
+| `expo/` | The app (D-11: built on the September 2026 refurbishment): Expo SDK 54, React Native 0.81, expo-router 6, TypeScript |
+| `expo/app/` | Routes: tabs (home, prepare, tools, library, crisis, cases), `library/[id]`, `tool/[id]`, `appstore/*` (v1.0.0 screens) |
+| `expo/content/` | Source-linked content, catalog, sources registry, tools; `content/appstore/` holds the v1.0.0 content verbatim |
+| `expo/features/`, `components/`, `services/`, `utils/` | Workflows, UI kit, storage/search/export, pure arithmetic |
+| `expo/tests/` | Node test runner suites (`npm test`); `appstore-parity.test.ts` guards D-12 |
+| `expo/docs/` | Refurbishment audit, clinical review notes, verification record |
+| `docs/` | Privacy policy page linked from the App Store |
+| `ops/` | Plan, ledger, handoff, owner review, decisions, feedback, parity, ACGME rules, ADRs, threat model, regulatory memo |
+| `scripts/ledger.py` | Ledger updater and recounter |
 
 ## Commands
 
 ```sh
-bun install --frozen-lockfile    # main has no package-lock.json, so npm ci fails
-npx tsc --noEmit                 # expected 2026-11-28: 1 error (calculators/index.tsx:775)
-npx expo lint                    # expected: 1 error, 3 warnings
-python3 scripts/ledger.py summary
+cd expo && npm ci
+npm run check                 # tsc, eslint (0 warnings), tests, content check
+npx expo export --platform web
+npm run release:check         # internal review report; fails by design until named reviewers exist (not a gate, D-12)
+cd .. && python3 scripts/ledger.py summary
 ```
 
-The expected numbers live in `ops/HANDOFF.md` ("Starting checks"), including the refurbishment tree's commands.
+The expected numbers live in `ops/HANDOFF.md` ("Starting checks").
 
 ## Project rules
 
-- **No product code until GAS2-01 is answered.** Documents and ledger rows only.
 - **Never change the bundle ID** (`app.rork.anesthassist-medical-suite`): it is the App Store record.
-- **Clinical-review gates stay in force (D-06):** pediatric sizing and dosing stay withheld until named reviewers
-  approve; never weaken `release:check`; never fill in a reviewer or approval date.
-- **ACGME (D-01, D-02):** nothing on a server touches ACGME; the resident presses Submit; `filed` only after read-back.
-  Never add apps.acgme.org to a cloud environment's network list.
-- **No PHI (D-07):** no field for a patient identifier; pasted text is de-identified on the device before it is kept or
-  sent; fixtures and screenshots are synthetic.
+- **Nothing in the v1.0.0 app is withheld or gated (D-12).** Values change only through Phase V rows with a cited
+  source, logged in the ledger's Corrections table. Never fill in a reviewer name or approval date.
+- **ACGME (D-13):** the resident signs in once in the background ACGME tab; Gas fills, and submits when the resident
+  taps Submit in Gas; `filed` only after read-back. The ACGME session stays on the device; never add apps.acgme.org to
+  a cloud environment's network list.
+- **No PHI (D-07):** no field for a patient identifier; pasted or dictated text is de-identified on the device before
+  it is kept or sent; fixtures and screenshots are synthetic.
+- **Images (D-10):** openly licensed or original only, licence recorded per image.
 - **Free (D-03):** no paywalls; ideas for paid features go to `ops/OWNER-REVIEW.md` §E.
-- See `ops/DECISIONS.md` for the rest.
+- **Continuous loop (D-19):** every new idea, finding or piece of feedback becomes a ledger row the same session.
 
 ---
 

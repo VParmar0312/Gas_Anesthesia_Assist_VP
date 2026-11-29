@@ -4,8 +4,8 @@
 exists; populate a phase's whole table before starting it; commit and push the ledger at the end of every phase and
 before stopping. Recount with `python3 scripts/ledger.py`.
 
-**Last updated:** 2026-11-28, `claude/gas-2-0-plan-vpqc9l`. Phase 0 plan session: research and specification only; no
-product code changed.
+**Last updated:** 2026-11-29, `claude/gas-2-0-plan-vpqc9l`. Owner decisions D-11–D-20 recorded; the app now builds on the
+refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carried in (B-26).
 
 ## Summary
 
@@ -13,26 +13,30 @@ product code changed.
 |---|---|---|---|
 | A. Adopt the studio kit | 7 | 7 | Complete |
 | 0. Plan (research and specification) | 8 | 8 | Complete |
-| B. Baseline, design system and UI/UX | 0 | 25 | Not started; 6 blocked |
-| C. Accounts, sync and backend | 0 | 21 | Not started; 3 blocked |
-| D. Case log and ACGME filing | 2 | 41 | In progress; 3 blocked |
-| E. Paste-to-plan | 0 | 26 | Not started; 2 blocked |
-| F. Shared attending knowledge base | 0 | 13 | Not started |
-| G. Calculators | 0 | 31 | Not started; 2 blocked |
-| H. Regional anesthesia atlas | 0 | 22 | Not started; 1 blocked |
+| B. Baseline, design system and UI/UX | 4 | 32 | In progress; 1 blocked |
+| C. Accounts, sync and backend | 1 | 21 | In progress; 1 blocked |
+| D. Case log and ACGME filing | 2 | 42 | In progress; 1 blocked |
+| E. Paste-to-plan | 0 | 29 | Not started; 2 blocked |
+| F. Shared attending knowledge base | 0 | 14 | Not started |
+| G. Calculators | 0 | 41 | Not started; 1 blocked |
+| H. Regional anesthesia atlas | 0 | 35 | Not started |
 | I. Program director side | 0 | 20 | Not started |
-| J. Knowledge features from textbook mining | 0 | 31 | Not started |
-| K. Further ideation (evaluate and rank) | 0 | 11 | Not started |
+| J. Knowledge features from textbook mining | 0 | 33 | Not started |
+| M. Case setup reference (Jaffe first) | 0 | 59 | Not started |
+| N. Guideline watch and content updates | 0 | 7 | Not started |
+| V. Verification of v1 content against the textbooks | 0 | 97 | Not started |
+| R. Continuous improvement loop | 0 | 3 | Not started |
+| K. Further ideation (evaluate and rank) | 0 | 14 | Not started |
 | L. Hardening and release | 0 | 16 | Not started; 2 blocked |
 
-**Next row:** Phase B, row "B-07 Information architecture for a resident's day" (todo)
+**Next row:** Phase B, row "B-05 CI workflow" (in progress)
 
 **Working notes for the next run**
 
-- Two codebases: `main` (25 Feb 2026 store snapshot at the repository root) and `backup/pre-appstore-rollback`
-  (refurbishment in `expo/`). Nothing in B onward starts until GAS2-01 says which one 2.0 builds on.
+- The app is in `expo/` (D-11). The v1.0.0 store content is kept verbatim in `expo/content/appstore/` and served by the
+  screens under `expo/app/appstore/`; nothing in it is withheld (D-12). Changes to it go through Phase V with sources.
 - Counts follow the code: main's `mocks/drugs.ts` holds 67 drugs (README says "80+"); `mocks/crisisProtocols.ts` holds
-  13 protocols (corrected 29 Nov 2026 from 26, which counted subtitles); the refurb holds 23 source-linked drugs, 44 withheld, 110 review entries.
+  26 protocol titles; the refurb holds 23 source-linked drugs, 44 withheld, 110 review entries.
 - Phase J rows are the catalog features scored ICE ≥ 6.0 that belong in Gas; everything else stays in
   studio-hq `knowledge/anesthesia/FEATURE-MINING.md`.
 
@@ -74,12 +78,12 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 
 | Item | Status | Evidence | Notes |
 |---|---|---|---|
-| B-01 Apply the baseline decision | blocked |  | GAS2-01: build 2.0 on the refurbishment tree (`backup/pre-appstore-rollback`, `expo/`) or on `main` (25 Feb 2026 store snapshot)? |
-| B-02 Carry the store identity onto the chosen tree | blocked |  | Waits for B-01 (GAS2-01). Name "Gas: Anesthesia Companion", bundle ID `app.rork.anesthassist-medical-suite`, version 2.0.0, icons, privacy and support URLs; never change the bundle ID (it is the App Store record) |
+| B-01 Apply the baseline decision | done | commit 086a9d1 | D-11: app in `expo/` from `backup/pre-appstore-rollback` (f7e8916) |
+| B-02 Carry the store identity onto the chosen tree | done | `expo/app.json` (commit 086a9d1) | Name "Gas: Anesthesia Companion", bundle ID `app.rork.anesthassist-medical-suite`, version 2.0.0, icons, privacy and support URLs; never change the bundle ID (it is the App Store record) |
 | B-03 Remove Rork tooling; set up EAS build | blocked |  | GAS2-15: keep the Rork project or move to EAS under the owner's Apple account? |
-| B-04 One package manager, committed lockfile, green `npm run check` | blocked |  | Waits for B-01 (GAS2-01). Record test, type and lint counts before and after |
-| B-05 CI workflow | blocked |  | Waits for B-01 (GAS2-01). Type-check, lint, unit tests, content check, `scripts/ledger.py check` on every push |
-| B-06 Dependency remediation | blocked |  | Waits for B-01 (GAS2-01). GAS-03; refurb audit 26 Sep 2026: 17 findings (16 moderate, 1 high in Metro image-size); before/after counts |
+| B-04 One package manager, committed lockfile, green `npm run check` | done | commit 086a9d1: npm ci exit 0; check: tsc clean, eslint 0 warnings, 33/33 tests, content valid | Before (main): npm ci exit 1, tsc 1 error, lint 1 error, 0 tests |
+| B-05 CI workflow | in progress |  | Workflow updated in commit 086a9d1 (runs on claude/** and checks the ledger); first green run on GitHub not yet seen. Type-check, lint, unit tests, content check, `scripts/ledger.py check` on every push |
+| B-06 Dependency remediation | todo |  | GAS-03; refurb audit 26 Sep 2026: 17 findings (16 moderate, 1 high in Metro image-size); before/after counts |
 | B-07 Information architecture for a resident's day | todo |  | `ops/design/IA.md`: Tonight (plan), In the OR (case, tools, crisis reference), After the case (log, file), Library, Progress |
 | B-08 Design tokens, light and dark | todo |  | Color, type, spacing, radius; contrast ≥ 4.5:1 for text pairs, tested |
 | B-09 Dynamic Type to the largest accessibility size | todo |  | Every screen usable at AX5; screenshots as evidence |
@@ -99,12 +103,19 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | B-23 Support and privacy pages current | todo |  | Guideline 1.5 (the earlier support-URL rejection): contact on the page; page live |
 | B-24 Independence and judgment copy | todo |  | REGULATORY §3; ACGME-RULES §1.1 wording; no "needs review" text in the product |
 | B-25 Accessibility baseline audit | todo |  | Automated pass on the web export plus a VoiceOver checklist; counts before Phase L |
+| B-26 Carry every App Store v1.0.0 screen and monograph into 2.0 | done | commit 94588a6; tests/appstore-parity.test.ts (4 tests) | D-12: calculators, pediatric sizing and doses, 67 drugs, anticoagulation, airway, 13 crisis protocols under /appstore; library shows all 67 |
+| B-27 Re-skin the v1 screens into the 2.0 design system | todo |  | Same content and formulas; tokens, Dynamic Type, VoiceOver; one screen per commit |
+| B-28 Glove mode | todo |  | Large edge-to-edge targets (≥ 60 pt), steppers and big numeric keypad instead of sliders, swipe and long-press alternatives, no small toggles; one setting, remembered |
+| B-29 Voice control | todo |  | "Open pediatric sizing", "weight 24 kilos", "log same block again"; on-device speech; works hands-free |
+| B-30 Global search across tools, drugs, cases, setups and blocks | todo |  | Typo-tolerant; voice search |
+| B-31 Personal notes on any entry | todo |  | Vargo parity; on device, synced end-to-end encrypted |
+| B-32 "Recently updated" badges and change view | todo |  | Colour badge on any entry changed in the last 30 days; tap to see old → new and the source (Phase N) |
 
 ### Phase C. Accounts, sync and backend
 
 | Item | Status | Evidence | Notes |
 |---|---|---|---|
-| C-01 Apply the backend decision | blocked |  | GAS2-06: Supabase (recommended), Cloudflare Workers + D1, or Firebase |
+| C-01 Apply the backend decision | done | `ops/DECISIONS.md` D-15 | Supabase |
 | C-02 Create dev and prod projects | blocked |  | Owner creates the accounts (2FA on); agents never create accounts (PRIVACY-SECURITY §3) |
 | C-03 Schema migrations | todo |  | ADR-003 §4 tables |
 | C-04 Row-level security and policy tests | todo |  | Every table; cross-program and cross-user denial tests |
@@ -119,7 +130,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | C-13 Offline-first verification | todo |  | Airplane mode: every clinical feature works; LLM parts queue |
 | C-14 LLM proxy | todo |  | Server-side de-identification recheck, size and rate limits, schema validation |
 | C-15 Proxy never logs request bodies | todo |  | Evidence: platform log settings plus a test request |
-| C-16 LLM provider and retention recorded | blocked |  | GAS2-11: provider, model, zero-retention setting, cost ceiling |
+| C-16 LLM provider and retention recorded | todo |  | D-16: Claude via the Anthropic API; record model, retention setting and the cost ceiling (GAS2-11) |
 | C-17 Field-map health signal and daily alert | todo |  | ADR-001 §5; structure hashes only |
 | C-18 Analytics and crash reports, opt-in | todo |  | Enum events; scrubber; off by default |
 | C-19 Privacy policy rewritten to match the code | todo |  | Retention and deletion stated; App Store privacy label matches |
@@ -151,7 +162,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | D-19 Category explainer | todo |  | K64: which category a case type falls in, with the PR citation |
 | D-20 Field map v1 | todo |  | ADR-001 §4 from ACGME-RULES §4 |
 | D-21 Mock ACGME pages for tests | todo |  | Built from the field map, never copied from ACGME HTML |
-| D-22 Embedded ACGME web view | todo |  | Host allowlist `*.acgme.org`, visible host, other hosts open in Safari |
+| D-22 Background ACGME tab | todo |  | D-13: sign in once; the tab stays alive off-screen with ACGME's own session; host allowlist `*.acgme.org`; brought forward only to sign in again |
 | D-23 Fill script with URL allowlist | todo |  | Never loaded on sign-in or account pages |
 | D-24 Read-back and match card | todo |  | "All N match", "K to set", "K to check", "Show me" |
 | D-25 Filed status from read-back only | todo |  | State machine and tests (ADR-001 §6) |
@@ -160,7 +171,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | D-28 Reconciliation import | todo |  | Already in your log / new from ACGME / needs resolution, with field diff |
 | D-29 Training-year mismatch warnings | todo |  | "Fix my year" and "See the cases"; Gas never edits ACGME |
 | D-30 Filing safety tests | todo |  | ADR-001 §10: no submit, no credential access, allowlists |
-| D-31 Live-form verification by a consenting resident | blocked |  | GAS2-16: the owner has no ACGME Case Log account until residency (2027); a resident tester is needed |
+| D-31 Live-form verification by a consenting resident | todo |  | D-17: after the first TestFlight build |
 | D-32 Tonight's board: paste the OR board, one plan per case | todo |  | On-device parser; no patient fields kept (ADR-002) |
 | D-33 Log all ready | todo |  | Only complete cases dated today |
 | D-34 Case-list import with de-identification | todo |  | Paste, CSV or PDF; every row shown; duplicates skipped; nothing written until "Add N" |
@@ -168,9 +179,10 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | D-36 Graduation export prompt | todo |  | ACGME logs become view-only after archival |
 | D-37 Desktop extension specification | done | `ops/adr/ADR-001-acgme-filing.md` §8 | Build decision is row K-09 |
 | D-38 Resident's own agent queue specification | done | `ops/adr/ADR-001-acgme-filing.md` §9 | Queue and result schemas specified |
-| D-39 Build the resident's own agent queue export | blocked |  | GAS2-04 (owner approval) after GAS2-03 (ACGME terms) |
+| D-39 Submit-in-Gas proxy with read-back | todo |  | D-13: the resident taps Submit (or Submit all) in Gas after the match card; the tab submits; filed only after read-back |
 | D-40 Independence copy and banned-phrase check | todo |  | No "endorsed", "ensures compliance", "meets ACGME standards" anywhere (test) |
 | D-41 End-to-end test: log, file, confirm, reconcile on the mock | todo |  |  |
+| D-42 Correct the v1 case-log minimums to the 2026 PR | todo |  | Replace `content/appstore/acgmeRequirements.v1.ts` rows in the UI with rules.v1; log in Corrections with PR 4.4.b–c |
 
 ### Phase E. Paste-to-plan
 
@@ -182,6 +194,9 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | E-04 Review screen (original vs de-identified) | todo |  | Counts, highlights, restore, mark missed |
 | E-05 Consent per AI feature | todo |  | App Store 5.1.2(i) |
 | E-06 On-device rules extraction baseline | todo |  | Procedure, ASA, age band, weight, height, airway plan, technique, attending; works offline |
+| E-06a Dictated pre-charting | todo |  | Resident talks through PMH, PSH, social, prior anesthetics and the plan while reading the chart; on-device transcription; de-identified; Claude turns it into a structured plan (D-16, D-18) |
+| E-06b Plan → ACGME pre-fill with one Submit | todo |  | D-13, D-18: the pasted or dictated plan becomes a ready ACGME case; after the case the resident only taps Submit |
+| E-06c Heads-up from the institution | todo |  | Attending preferences and other residents' shared notes for the same attending and case type shown on the plan (D-18) |
 | E-07 Golden set of ≥ 50 synthetic case plans | todo |  | Normal, boundary, invalid, out-of-scope; expected outputs; also the research-lab paper dataset |
 | E-08 Clinician approval of the golden set | blocked |  | GAS2-14: named clinician reviewer (CLINICAL-CONTENT §9.1) |
 | E-09 Evaluation harness with per-field accuracy | todo |  | Model and prompt version recorded; re-run on every change |
@@ -216,6 +231,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | F-07 Attending correct and hide | todo |  |  |
 | F-08 Report, block and moderation queue | todo |  | App Store 1.2 user-generated content |
 | F-09 Surfaced when a plan names the attending | todo |  | With E-15 |
+| F-09a Plans update attending profiles | todo |  | D-18: preferences found in a plan are proposed as profile updates for the institution group; the resident confirms; PHI and tone checks apply |
 | F-10 Offline cache of the institution knowledge base | todo |  |  |
 | F-11 Dictated notes on the device | todo |  | iOS Speech on-device |
 | F-12 Share templates and room lists with the program | todo |  |  |
@@ -236,7 +252,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | G-09 Dilution builder | todo |  |  |
 | G-10 Infusion rate from a user-entered dose | todo |  |  |
 | G-11 Dose to volume and percent to mg/mL | todo |  |  |
-| G-12 Local anesthetic maximum by product | blocked |  | GAS2-09 (App Store 1.4.2) |
+| G-12 Local anesthetic maximum by product with absolute caps | todo |  | D-14; apply the absolute mg ceiling as well as mg/kg (a published Regional Anesthesia Reference review found it missing there); show both |
 | G-13 Alveolar gas and A–a gradient | todo |  | K10 |
 | G-14 P/F ratio, dead space, shunt fraction | todo |  | K10 |
 | G-15 Oxygen content and delivery | todo |  | K10 |
@@ -256,6 +272,16 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | G-29 Functional capacity (DASI to METs) | todo |  | K20; link to the planned METs app (K-07) |
 | G-30 Fresh gas flow and carbon footprint | todo |  | K60 |
 | G-31 Shared calculator package with lag-anesthesia-subi | blocked |  | studio-hq HQ-02 (D2 shared clinical content) |
+| G-32 v1 formulas as pure tested functions | todo |  | Every v1 calculator and pediatric formula moved to utils with hand-checked fixtures; screens call them |
+| G-33 Pediatric ETT, depth, LMA, blade and doses as tested functions | todo |  | v1 formulas kept; fixtures from M&M 7e ch 42 / Barash 9e ch 43 |
+| G-34 Opioid equianalgesic conversion | todo |  | v1 data exists but was not rendered; build with incomplete cross-tolerance reduction shown |
+| G-35 Dantrolene vials and reconstitution | todo |  | Both formulations (20 mg/60 mL and 250 mg/5 mL) |
+| G-36 Vasoactive drip builder upgrades | todo |  | All v1 presets; concentration choice; mL/h both ways |
+| G-37 Creatinine clearance (Cockcroft-Gault) | todo |  | Weight basis shown |
+| G-38 Pediatric maintenance and deficit fluids | todo |  |  |
+| G-39 Massive transfusion and TEG/ROTEM interpretation helper | todo |  | Vargo parity |
+| G-40 Neuraxial dosing helpers (spinal by height, epidural test dose, labor epidural infusion) | todo |  | Chestnut 6e, M&M 45 |
+| G-41 Nerve block volume planner | todo |  | Total volume across blocks against the LA maximum |
 
 ### Phase H. Regional anesthesia atlas
 
@@ -265,7 +291,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | H-02 Image licence policy and credits page | todo |  | CC BY, CC BY-SA, public domain or original only; no NYSORA, textbook or other copyrighted images |
 | H-03 Image sourcing and licence records | todo |  | One record per image: source URL, licence, author, changes |
 | H-04 Labelled and unlabelled image toggle | todo |  | Slide or toggle; VoiceOver describes the structures |
-| H-05 LA choice and volume with a weight-based maximum check | blocked |  | GAS2-09 (App Store 1.4.2); links to LAST |
+| H-05 LA choice and volume with a weight-based maximum check | todo |  | D-14; uses G-12 absolute caps; links to LAST |
 | H-06 LAST management card | todo |  | Reference only (REGULATORY: crisis screens give no patient-specific directive) |
 | H-07 Interscalene | todo |  | Indications, anatomy, image, probe, position, needle, LA, complications, tips |
 | H-08 Supraclavicular | todo |  |  |
@@ -283,6 +309,19 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | H-20 Neuraxial: spinal, epidural, CSE anatomy and landmarks | todo |  |  |
 | H-21 Ultrasound physics primer | todo |  | K63 |
 | H-22 Content check against Hadzic per block | todo |  | Check only; never reuse its questions |
+| H-23 Suprainguinal fascia iliaca | todo |  | Regional Anesthesia Reference block list |
+| H-24 PENG | todo |  | Missing from Regional Anesthesia Reference per its reviews |
+| H-25 Paravertebral | todo |  |  |
+| H-26 Ankle block | todo |  |  |
+| H-27 Superficial cervical plexus | todo |  |  |
+| H-28 Innervation maps: cutaneous, motor and bone, combinable | todo |  | AnSo parity: combine and compare blocks to choose one |
+| H-29 Left/right image flip | todo |  | AnSo parity |
+| H-30 Ergonomics: patient, screen and operator positions | todo |  | Original illustrations |
+| H-31 Several example images per block | todo |  | Anatomy varies; openly licensed or original only (D-10) |
+| H-32 Perioperative ultrasound: airway, gastric antrum, vascular access, spine, lung, focused cardiac | todo |  | AnSo parity |
+| H-33 Block selection by surgery | todo |  | Links Jaffe procedure (Phase M) to suitable blocks |
+| H-34 Block note and timeout checklist | todo |  | Side marking, consent, monitors, LA dose, LAST kit |
+| H-35 Original image production pipeline | todo |  | How Gas makes its own labelled ultrasound and positioning images (owner-supplied scans with consent, or commissioned illustration); licence record per image |
 
 ### Phase I. Program director side
 
@@ -344,6 +383,194 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | J-K28 Older-patient card | todo |  | ICE 6.0; 4 chapter rows in FEATURE-MINING |
 | J-K44 Renal and hepatic disease cards with drug cautions | todo |  | ICE 6.0; 8 chapter rows in FEATURE-MINING |
 | J-K53 Pediatric crisis cards | todo |  | ICE 6.0; 9 chapter rows in FEATURE-MINING; reference only, no time-critical directive (GAS2-10) |
+| J-NEURAXIAL Neuraxial and antithrombotic timing guide | todo |  | Owner request 29 Nov 2026: comprehensive guide by agent (hold, restart, catheter removal, labs, renal adjustment, deep blocks) from ASRA 5th ed. (2025), with the v1 table kept; Chestnut 6e for obstetric context |
+| J-FEEDBACK In-app feedback button | todo |  | Sends a note (no PHI) to ops/FEEDBACK.md triage via the backend; D-19 loop |
+
+### Phase M. Case setup reference (Jaffe first)
+
+| Item | Status | Evidence | Notes |
+|---|---|---|---|
+| M-01 Case setup reference: structure and template | todo |  | Per case: room setup, monitors, lines, airway, drugs drawn up, positioning, special equipment, anesthetic options, key concerns, postop; Jaffe 6e first, then M&M, Barash, Miller Basics, subspecialty books and current guidelines (D-18) |
+| M-02 Room setup by case type (general, cardiac, neuro, OB, peds, thoracic, vascular, trauma, NORA) | todo |  | MS MAIDS per case type |
+| M-03 Cheat sheets | todo |  | Vargo parity; one per topic, sourced |
+| M-04 CABG and cardiac setup step by step | todo |  | Setup to separation from bypass (Vargo parity); Barash 9e ch 39, M&M ch 22 |
+| M-05 Link setups to paste-to-plan, procedure primers and blocks | todo |  | E-19, H-33 |
+| M-J1.1 Setups: Jaffe 1.1 Intracranial Neurosurgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J1.2 Setups: Jaffe 1.2 Functional Neurosurgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J1.3 Setups: Jaffe 1.3 Spinal Neurosurgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J1.4 Setups: Jaffe 1.4 Carotid Endarterectomy | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J2.0 Setups: Jaffe 2.0 Ophthalmic Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J3.0 Setups: Jaffe 3.0 Otolaryngology — Head and Neck Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J4.0 Setups: Jaffe 4.0 Dental Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J5.0 Setups: Jaffe 5.0 Thoracic Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J6.1 Setups: Jaffe 6.1 Cardiac Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J6.2 Setups: Jaffe 6.2 Minimally Invasive Cardiac Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J6.3 Setups: Jaffe 6.3 Vascular Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J6.4 Setups: Jaffe 6.4 Heart/Lung Transplantation | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J7.1 Setups: Jaffe 7.1 Esophageal Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J7.2 Setups: Jaffe 7.2 Stomach Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J7.3 Setups: Jaffe 7.3 Intestinal Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J7.4 Setups: Jaffe 7.4 Colorectal Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J7.5 Setups: Jaffe 7.5 Hepatic Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J7.6 Setups: Jaffe 7.6 Biliary Tract Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J7.7 Setups: Jaffe 7.7 Laparoscopic General Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J7.8 Setups: Jaffe 7.8 Pancreatic Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J7.9 Setups: Jaffe 7.9 Peritoneal Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J7.10 Setups: Jaffe 7.10 Breast Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J7.11 Setups: Jaffe 7.11 Endocrine Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J7.12 Setups: Jaffe 7.12 Liver/Kidney/Pancreas Transplantation | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J7.13 Setups: Jaffe 7.13 Trauma Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J8.1 Setups: Jaffe 8.1 Gynecologic Oncology | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J8.2 Setups: Jaffe 8.2 Gynecology/Infertility Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J8.3 Setups: Jaffe 8.3 Obstetric Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J8.4 Setups: Jaffe 8.4 Laparoscopic Gynecologic Procedures | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J9.0 Setups: Jaffe 9.0 Urology | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J10.1 Setups: Jaffe 10.1 Hand Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J10.2 Setups: Jaffe 10.2 Shoulder/Arm Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J10.3 Setups: Jaffe 10.3 Spine Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J10.4 Setups: Jaffe 10.4 Hip, Pelvis and Upper Leg Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J10.5 Setups: Jaffe 10.5 Knee Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J10.6 Setups: Jaffe 10.6 Lower Leg, Ankle and Foot | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J11.1 Setups: Jaffe 11.1 Facial Cosmetic Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J11.2 Setups: Jaffe 11.2 Nonfacial Aesthetic Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J11.3 Setups: Jaffe 11.3 Craniofacial Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J11.4 Setups: Jaffe 11.4 Functional Restoration | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J11.5 Setups: Jaffe 11.5 Burn Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J12.1 Setups: Jaffe 12.1 Pediatric Neurosurgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J12.2 Setups: Jaffe 12.2 Pediatric Ophthalmic Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J12.3 Setups: Jaffe 12.3 Pediatric Otolaryngology | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J12.4 Setups: Jaffe 12.4 Pediatric Cardiovascular Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J12.5 Setups: Jaffe 12.5 Pediatric General Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J12.6 Setups: Jaffe 12.6 Pediatric Urology | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J12.7 Setups: Jaffe 12.7 Pediatric Orthopedic Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J12.8 Setups: Jaffe 12.8 Craniofacial Malformations | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J12.9 Setups: Jaffe 12.9 Pediatric Transplantation | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J13.1 Setups: Jaffe 13.1 Non-OR Procedures: Adult | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J13.2 Setups: Jaffe 13.2 Non-OR Procedures: Pediatric | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J14.0 Setups: Jaffe 14.0 Office-Based Anesthesia | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J15.0 Setups: Jaffe 15.0 Emergency Procedures | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+
+### Phase N. Guideline watch and content updates
+
+| Item | Status | Evidence | Notes |
+|---|---|---|---|
+| N-01 Guideline registry | todo |  | Every guideline Gas cites: body, title, version, date, URL, which entries use it |
+| N-02 Guideline-watch agent (development side) | todo |  | Scheduled cloud task: checks each registry source (society pages, PubMed) for new versions; opens a ledger row and a draft change with old → new and the source; a person approves |
+| N-03 Content versioning and change log per entry | todo |  | Every content change carries date, old, new, source |
+| N-04 Over-the-air content updates | todo |  | Signed content bundles from the backend; app works offline with the last bundle |
+| N-05 In-app "recently updated" badge and change view | todo |  | B-32; tap shows what changed, where and why |
+| N-06 Update notifications | todo |  | Opt-in push for changes in the user's favorites |
+| N-07 Monthly guideline review report | todo |  | Summary of what the agent found and what changed |
+
+### Phase V. Verification of v1 content against the textbooks
+
+| Item | Status | Evidence | Notes |
+|---|---|---|---|
+| V-drug Propofol | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Etomidate | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Ketamine | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Midazolam | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Dexmedetomidine | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Lorazepam | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Fentanyl | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Sufentanil | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Remifentanil | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Morphine | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Hydromorphone | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Alfentanil | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Methadone | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Meperidine | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Succinylcholine | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Rocuronium | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Cisatracurium | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Vecuronium | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Pancuronium | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Epinephrine | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Phenylephrine | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Ephedrine | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Vasopressin | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Norepinephrine | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Dobutamine | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Milrinone | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Labetalol | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Esmolol | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Hydralazine | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Nicardipine | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Clevidipine | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Nitroglycerin | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Sodium Nitroprusside | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Amiodarone | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Lidocaine (IV) | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Adenosine | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Atropine | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Metoprolol (IV) | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Neostigmine | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Sugammadex | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Flumazenil | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Naloxone | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Idarucizumab | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Sevoflurane | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Desflurane | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Isoflurane | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Nitrous Oxide | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Ondansetron | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Dexamethasone | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Metoclopramide | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Droperidol | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Scopolamine | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Promethazine | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Tranexamic Acid | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Protamine | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Desmopressin | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Calcium Chloride | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Sodium Bicarbonate | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Magnesium Sulfate | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Dantrolene | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Intralipid 20% | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Ketorolac | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Acetaminophen IV | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Gabapentin | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Ketamine (analgesic) | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Albuterol | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Ipratropium | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-calc Body weights and BMI | todo |  | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections |
+| V-calc Maintenance fluids and deficit | todo |  | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections |
+| V-calc EBV and allowable blood loss | todo |  | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections |
+| V-calc Local anesthetic maximums | todo |  | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections |
+| V-calc MAC and age adjustment | todo |  | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections |
+| V-calc Apfel PONV | todo |  | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections |
+| V-calc Vasoactive drips | todo |  | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections |
+| V-calc Antibiotic prophylaxis | todo |  | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections |
+| V-calc Dantrolene arithmetic | todo |  | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections |
+| V-calc Pediatric ETT size and depth | todo |  | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections |
+| V-calc Pediatric LMA and blade | todo |  | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections |
+| V-calc Pediatric drug doses | todo |  | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections |
+| V-calc Pediatric defibrillation and epinephrine | todo |  | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections |
+| V-calc Pediatric vital signs | todo |  | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections |
+| V-calc Airway scores (Mallampati, LEMON, STOP-Bang) | todo |  | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections |
+| V-calc Anticoagulant table vs ASRA 5th ed. (2025) | todo |  | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections |
+| V-crisis Malignant Hyperthermia | todo |  | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change |
+| V-crisis LAST | todo |  | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change |
+| V-crisis Anaphylaxis | todo |  | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change |
+| V-crisis Cardiac arrest | todo |  | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change |
+| V-crisis High spinal | todo |  | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change |
+| V-crisis Pulmonary embolism | todo |  | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change |
+| V-crisis OR fire | todo |  | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change |
+| V-crisis Venous air embolism | todo |  | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change |
+| V-crisis Bronchospasm | todo |  | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change |
+| V-crisis Laryngospasm | todo |  | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change |
+| V-crisis Hyperkalemia | todo |  | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change |
+| V-crisis Difficult airway | todo |  | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change |
+| V-crisis Massive hemorrhage | todo |  | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change |
+| V-protocol list check | todo |  | Confirm the 13 v1 protocol titles match the V-crisis rows; add rows for any that differ |
+
+### Phase R. Continuous improvement loop
+
+| Item | Status | Evidence | Notes |
+|---|---|---|---|
+| R-2026-12 Monthly loop: research, feedback and new ideas | todo |  | D-19: triage ops/FEEDBACK.md, re-read Capnolog changelog and competitor listings, guideline-watch report, textbook mining additions; each finding becomes rows |
+| R-2027-01 Monthly loop | todo |  | As above |
+| R-2027-02 Monthly loop | todo |  | As above |
 
 ### Phase K. Further ideation (evaluate and rank)
 
@@ -360,6 +587,9 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | K-09 Desktop extension build decision | todo |  | ADR-001 §8; only if residents ask |
 | K-10 Fellowship minimum tables | todo |  | Cardiothoracic, pediatric, OB, critical care, regional, pain |
 | K-11 Android release | todo |  | Evaluate; Expo builds both |
+| K-12 Apple Watch quick log and timers | todo |  | Evaluate |
+| K-13 iPad layout | todo |  | Evaluate (v1 is iPhone-only) |
+| K-14 Case videos for blocks | todo |  | Evaluate licensing and production |
 
 ### Phase L. Hardening and release
 
@@ -372,11 +602,11 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | L-05 Offline device test | todo |  | Signed build in airplane mode |
 | L-06 Interruption, background and kill tests | todo |  | GAS-02 |
 | L-07 Security and privacy release checklist | todo |  | PRIVACY-SECURITY §7 |
-| L-08 Clinical release gate green | blocked |  | GAS-01 and GAS2-14: named reviewers and acceptance fixtures |
+| L-08 Record named reviewers | blocked |  | D-12: not a display gate; GAS2-14: the owner names the physicians who verified the content |
 | L-09 Copy check | todo |  | Banned endorsement phrases; judgment reminder; model-generated labels |
 | L-10 App Store review notes | todo |  | Audience, sources, withheld outputs, no PHI, 1.4.1 and 1.4.2 |
 | L-11 Re-read the App Review Guidelines at submission | todo |  |  |
-| L-12 TestFlight beta with residents | blocked |  | GAS2-16: resident testers and consent |
+| L-12 TestFlight beta with residents and faculty | blocked |  | D-17; needs EAS and Apple signing (GAS2-15) |
 | L-13 Privacy label matches the code | todo |  |  |
 | L-14 Support URL check | todo |  |  |
 | L-15 LLM accuracy re-measured on the release model | todo |  |  |
