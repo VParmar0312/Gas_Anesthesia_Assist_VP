@@ -35,9 +35,9 @@ export default function Anticoagulation() {
     >
       <Badge label="REGIONAL ANESTHESIA · ASRA FIFTH EDITION" tone="purple" />
       <Notice>
-        Guided source-review checklist. Numeric timing remains unavailable
-        pending exact-source reconciliation and independent clinical review.
-        This screen cannot clear a block or a restart.
+        Guided source-review checklist. Hold and restart intervals for each
+        agent are in the anticoagulation table in the library. This screen
+        cannot clear a block or a restart.
       </Notice>
       <Panel title="1 / Medication & dose context" icon="pill" tone="purple">
         <Choice
@@ -165,7 +165,7 @@ export default function Anticoagulation() {
         ))}
       <Panel title="Pre-procedure hold" tone="amber" icon="clock">
         <Txt>
-          Pending review. Match the exact drug, low/high-dose category, renal
+          Match the exact drug, low/high-dose category, renal
           context and technique before consulting the interval. An unknown last
           dose remains unresolved.
         </Txt>
@@ -179,7 +179,7 @@ export default function Anticoagulation() {
       </Panel>
       <Panel title="Postoperative restart" tone="green" icon="clock">
         <Txt>
-          Pending review. Verify surgical hemostasis, procedure bleeding risk
+          Verify surgical hemostasis, procedure bleeding risk
           and catheter-event context separately. A pre-procedure hold interval
           cannot be used as a restart interval.
         </Txt>

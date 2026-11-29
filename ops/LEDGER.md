@@ -116,6 +116,8 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | B-31 Personal notes on any entry | todo |  | Vargo parity; on device, synced end-to-end encrypted |
 | B-32 "Recently updated" badges and change view | todo |  | Colour badge on any entry changed in the last 30 days; tap to see old → new and the source (Phase N) |
 | B-33 Remove the stray `expo/Untitled.swift` | done | commit 8526b0c | Empty Xcode template (header comment only, 22 Feb 2026); not part of the build |
+| B-34 Remove review-status labels left in the refurbishment screens | todo |  | D-12 and studio rules §5: found 29 Nov 2026 (home "CLINICAL REVIEW BUILD" badge, pediatric "PENDING REVIEW" badge and "no sizes published" notice, crisis "Review build", anticoagulation and labs "pending review"); test `tests/product-copy.test.ts` keeps them out |
+| B-35 Merge the refurbishment screens that still withhold outputs with the v1 outputs | todo |  | D-12: the refurb pediatric workspace and anticoagulation checklist now point to the v1 screens; next, show the v1 values inside them (with B-27) |
 
 ### Phase C. Accounts, sync and backend
 

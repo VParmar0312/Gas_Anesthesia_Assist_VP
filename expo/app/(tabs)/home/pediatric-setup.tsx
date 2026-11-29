@@ -47,11 +47,15 @@ function PediatricForm({ session }: { session: PediatricSession }) {
       subtitle="An explicit context. A carefully prepared workspace."
       back
     >
-      <Badge label="DEVICE & DRUG OUTPUTS PENDING REVIEW" tone="blue" />
       <Notice>
-        No pediatric dose or size recommendations are published. Use an approved
-        pediatric reference and the exact device/product instructions.
+        This workspace records the measurements for one case. Pediatric ETT,
+        LMA and blade sizes and weight-based doses are on the pediatric sizing
+        screen.
       </Notice>
+      <Button
+        title="Open pediatric sizing and doses"
+        onPress={() => router.push("/appstore/pediatric")}
+      />
       {error && <Notice error>{error}</Notice>}
       {stale && (
         <Notice>

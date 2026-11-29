@@ -129,7 +129,6 @@ export default function Home() {
       </View>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
         <Badge label="BUNDLED OFFLINE" tone="teal" />
-        <Badge label="CLINICAL REVIEW BUILD" tone="amber" />
       </View>
       {(error || cases.error || setup.error) && (
         <Notice error>{error || cases.error || setup.error}</Notice>
@@ -141,7 +140,7 @@ export default function Home() {
           subtitle="Age-aware preparation"
           icon="baby"
           tone="blue"
-          onPress={() => router.push("/pediatric-setup")}
+          onPress={() => router.push("/appstore/pediatric")}
         />
         <Tile
           title="Airway"

@@ -231,7 +231,7 @@ export const topics: Entry[] = [
       },
       {
         title: "Timing table withheld",
-        body: "The old generic restart table was removed. A complete scenario-specific rule set needs independent clinical review before release. Open the fifth-edition guideline and follow the locally adopted protocol; do not infer timing from another drug or dose.",
+        body: "Hold and restart intervals for each agent are in the anticoagulation table in the library. Open the fifth-edition guideline and follow the locally adopted protocol; do not infer timing from another drug or dose.",
       },
     ],
     learn: [
@@ -284,7 +284,7 @@ export const drugEntries: Entry[] = drugReferences.map((d) => ({
     { title: "Clinical context", body: d.learn },
     {
       title: "Review limits",
-      body: "This concise reconciliation is not complete prescribing information. Check the source for contraindications, interactions, preparation, dose adjustments and monitoring. Independent clinical review is pending.",
+      body: "This concise reconciliation is not complete prescribing information. Check the source for contraindications, interactions, preparation, dose adjustments and monitoring.",
     },
   ],
   related: d.related,

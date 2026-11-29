@@ -30,7 +30,7 @@ export default function Crisis() {
       )}
       {error && <Notice error>{error}</Notice>}
       <Notice>
-        Review build. Source-reconciled summaries are not a substitute for
+        Source-reconciled summaries are not a substitute for
         complete algorithms, training or the emergency team.
       </Notice>
       {p.emergencyContact && (

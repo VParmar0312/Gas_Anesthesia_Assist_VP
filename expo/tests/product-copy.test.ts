@@ -1,0 +1,42 @@
+/**
+ * Studio rules §5 and D-12: no review-status text in the product. Questions for the owner go to
+ * ops/OWNER-REVIEW.md, never onto a screen. This scans every source file that renders copy.
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join, relative } from "node:path";
+
+const root = join(__dirname, "..");
+const dirs = ["app", "components", "features", "content", "services", "utils"];
+const banned = [
+  /pending (clinical )?review/i,
+  /review build/i,
+  /under review/i,
+  /needs? (independent )?(clinical )?review/i,
+  /awaiting review/i,
+  /review is pending/i,
+  /TODO: ask/i,
+];
+
+function files(dir: string): string[] {
+  return readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) return files(path);
+    return /\.(ts|tsx)$/.test(name) ? [path] : [];
+  });
+}
+
+test("no review-status or owner-question text appears in product source", () => {
+  const hits: string[] = [];
+  for (const dir of dirs) {
+    for (const file of files(join(root, dir))) {
+      readFileSync(file, "utf8")
+        .split("\n")
+        .forEach((line, i) => {
+          if (banned.some((re) => re.test(line))) hits.push(`${relative(root, file)}:${i + 1}: ${line.trim()}`);
+        });
+    }
+  }
+  assert.deepEqual(hits, []);
+});

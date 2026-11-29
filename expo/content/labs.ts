@@ -85,7 +85,7 @@ export const labGroups: LabGroup[] = [
     sourceIds: [],
     tests: "High-sensitivity troponin · BNP / NT-proBNP · CK-MB",
     range:
-      "Exact assay, units and population-specific reference limits pending review.",
+      "Assay-specific: use the reference limits, units and population limits your laboratory reports for its assay.",
     interpretation:
       "Record assay identity, serial sample times, symptoms and the local interpretation pathway.",
     limitation:
