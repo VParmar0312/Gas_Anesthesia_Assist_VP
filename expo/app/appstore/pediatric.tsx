@@ -2,9 +2,10 @@ import React, { useState, useMemo } from 'react';
 import { View, Text, ScrollView, Pressable, StyleSheet, Platform } from 'react-native';
 import Slider from '@react-native-community/slider';
 import * as Haptics from 'expo-haptics';
-import Colors from '@/constants/colors';
+import { useLegacyStyles, LegacyColors } from '@/components/ui/legacyPalette';
 
 function ResultCard({ label, value, unit, color, wide }: { label: string; value: string; unit?: string; color: string; wide?: boolean }) {
+  const { styles } = useLegacyStyles(makeStyles);
   return (
     <View style={[styles.resultCard, wide && styles.resultCardWide]}>
       <Text style={styles.resultLabel}>{label}</Text>
@@ -17,6 +18,7 @@ function ResultCard({ label, value, unit, color, wide }: { label: string; value:
 }
 
 function InfoRow({ label, value, color }: { label: string; value: string; color?: string }) {
+  const { styles } = useLegacyStyles(makeStyles);
   return (
     <View style={styles.infoRow}>
       <Text style={styles.infoLabel}>{label}</Text>
@@ -26,6 +28,7 @@ function InfoRow({ label, value, color }: { label: string; value: string; color?
 }
 
 function SectionHeader({ title }: { title: string }) {
+  const { styles } = useLegacyStyles(makeStyles);
   return <Text style={styles.sectionTitle}>{title}</Text>;
 }
 
@@ -39,6 +42,7 @@ const VITAL_SIGNS: { ageLabel: string; minAge: number; maxAge: number; hr: strin
 ];
 
 export default function PediatricSetupScreen() {
+  const { Colors, styles } = useLegacyStyles(makeStyles);
   const [age, setAge] = useState<number>(5);
   const [weight, setWeight] = useState<number>(20);
   const [activeSection, setActiveSection] = useState<'airway' | 'drugs' | 'vitals'>('airway');
@@ -301,7 +305,7 @@ export default function PediatricSetupScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.background },
   content: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 40 },
   inputSection: {
