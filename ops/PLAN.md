@@ -76,7 +76,7 @@ Every table is in `ops/LEDGER.md` in full. Exit checks are what makes a phase do
 9. **M** case setups and **H** regional atlas in parallel with **V** verification (one drug or Jaffe section per commit).
 10. **N** guideline watch once the content bundle exists (needs C).
 11. **K** memos alongside, **R** monthly, **L** continuously; first TestFlight build as soon as B, D (local), G and the
-    v1 content are re-skinned (needs GAS2-15 EAS).
+    v1 content are re-skinned (EAS set-up: owner runs `ops/guides/BUILD-MIGRATION.md`, GAS2-15).
 
 ## 6. Risks and open questions
 
@@ -88,13 +88,15 @@ Every table is in `ops/LEDGER.md` in full. Exit checks are what makes a phase do
 | ACGME changes its form | Filing breaks | Structure check, daily signal, versioned map |
 | App Store 1.4.2 on dose features | Rejection | GAS2-09 option a |
 | De-identifier misses an identifier | PHI leaves the device | Recall threshold, resident review, server recheck |
-| LLM cost grows with use | Running cost | Cost per plan measured (E-26); ceiling (GAS2-11) |
+| LLM cost grows with use | Running cost | Cost per plan measured (E-26); ceiling $15 per user per month enforced (D-21, C-22) |
 | No resident testers before 2027 | Filing unverified on the live form | GAS2-16 |
-| No clinical reviewers | No release | GAS2-14 |
+| No clinical reviewers | No release | D-25: names recorded before launch (L-08) |
 | Capnolog keeps moving (it ships often) | Parity target moves | Re-read its changelog at the start of D and L |
 
 ## 7. Changelog
 
+- 2026-11-29 (second session): owner decisions D-21–D-26 (AI budgets and scope, evidence scale, pricing intent,
+  names before launch, EAS); ADR-004 and ADR-005; IA in `ops/design/IA.md`; ledger 505 rows.
 - 2026-11-29: owner decisions D-11–D-20; baseline switched to the refurbishment; all v1.0.0 content carried in; new
   phases M, N, V, R; ledger 478 rows.
 - 2026-11-28: Phase 0 written: parity matrix, ACGME rules, ADR-001/002/003, threat model, regulatory memo, feature

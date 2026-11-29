@@ -29,7 +29,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | K. Further ideation (evaluate and rank) | 0 | 15 | Not started |
 | L. Hardening and release | 0 | 16 | Not started; 2 blocked |
 
-**Next row:** Phase B, row "B-03b Build and submit from CI on a release tag" (todo)
+**Next row:** Phase B, row "B-03c Expo development client for on-device debugging" (todo)
 
 **Working notes for the next run**
 
@@ -86,7 +86,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | B-02 Carry the store identity onto the chosen tree | done | `expo/app.json` (commit 086a9d1) | Name "Gas: Anesthesia Companion", bundle ID `app.rork.anesthassist-medical-suite`, version 2.0.0, icons, privacy and support URLs; never change the bundle ID (it is the App Store record) |
 | B-03 Remove Rork tooling; set up EAS build (repo side) | done | commit c9a8e36; expo/eas.json; tests/build-config.test.ts (4 tests); npm run check 41/41 | D-26: repo side only (ADR-004 §5): `expo/eas.json`, build-config test; owner steps are B-03a No Rork scripts remained; rork-app URL scheme kept for saved v1 links |
 | B-03a Owner: link the EAS project, signing, first EAS build and TestFlight upload | blocked |  | D-26; needs the owner's Apple and Expo accounts: `ops/guides/BUILD-MIGRATION.md` steps 1–10 |
-| B-03b Build and submit from CI on a release tag | todo |  | GitHub Actions with an `EXPO_TOKEN` secret the owner adds; non-interactive build with auto-submit |
+| B-03b Build and submit from CI on a release tag | blocked | needs B-03a | GitHub Actions with an `EXPO_TOKEN` secret the owner adds; non-interactive build with auto-submit Waits for the EAS project (B-03a) and an EXPO_TOKEN secret the owner adds in GitHub |
 | B-03c Expo development client for on-device debugging | todo |  | `expo-dev-client` and a `development` profile, once native modules arrive (web view, SQLite, speech) |
 | B-03d Move the app and accounts to the company | blocked |  | GAS2-21: Apple organization enrolment, app transfer before Sign in with Apple launches, Expo and GitHub organizations (ADR-004 §4) |
 | B-04 One package manager, committed lockfile, green `npm run check` | done | commit 086a9d1: npm ci exit 0; check: tsc clean, eslint 0 warnings, 33/33 tests, content valid | Before (main): npm ci exit 1, tsc 1 error, lint 1 error, 0 tests |
