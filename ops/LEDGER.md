@@ -14,7 +14,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | A. Adopt the studio kit | 7 | 7 | Complete |
 | 0. Plan (research and specification) | 8 | 8 | Complete |
 | B. Baseline, design system and UI/UX | 11 | 40 | In progress; 1 blocked |
-| C. Accounts, sync and backend | 1 | 25 | In progress; 1 blocked |
+| C. Accounts, sync and backend | 1 | 26 | In progress; 1 blocked |
 | D. Case log and ACGME filing | 2 | 42 | In progress; 1 blocked |
 | E. Paste-to-plan | 1 | 36 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
@@ -85,10 +85,10 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | B-01 Apply the baseline decision | done | commit 086a9d1 | D-11: app in `expo/` from `backup/pre-appstore-rollback` (f7e8916) |
 | B-02 Carry the store identity onto the chosen tree | done | `expo/app.json` (commit 086a9d1) | Name "Gas: Anesthesia Companion", bundle ID `app.rork.anesthassist-medical-suite`, version 2.0.0, icons, privacy and support URLs; never change the bundle ID (it is the App Store record) |
 | B-03 Remove Rork tooling; set up EAS build (repo side) | done | commit c9a8e36; expo/eas.json; tests/build-config.test.ts (4 tests); npm run check 41/41 | D-26: repo side only (ADR-004 §5): `expo/eas.json`, build-config test; owner steps are B-03a No Rork scripts remained; rork-app URL scheme kept for saved v1 links |
-| B-03a Owner: link the EAS project, signing, first EAS build and TestFlight upload | blocked |  | D-26; needs the owner's Apple and Expo accounts: `ops/guides/BUILD-MIGRATION.md` steps 1–10 |
+| B-03a Owner: link the EAS project, signing, first EAS build and TestFlight upload | blocked |  | In progress on the owner's side from 30 Nov 2026; he reports when done. D-26; needs the owner's Apple and Expo accounts: `ops/guides/BUILD-MIGRATION.md` steps 1–10 |
 | B-03b Build and submit from CI on a release tag | blocked | needs B-03a | GitHub Actions with an `EXPO_TOKEN` secret the owner adds; non-interactive build with auto-submit Waits for the EAS project (B-03a) and an EXPO_TOKEN secret the owner adds in GitHub |
 | B-03c Expo development client for on-device debugging | todo |  | `expo-dev-client` and a `development` profile, once native modules arrive (web view, SQLite, speech) |
-| B-03d Move the app and accounts to the company | blocked |  | GAS2-21: Apple organization enrolment, app transfer before Sign in with Apple launches, Expo and GitHub organizations (ADR-004 §4) |
+| B-03d Move the app and accounts to the company | blocked |  | D-27: not now; only when the owner decides to form a company. Plan kept in ADR-004 §4: Apple organization enrolment, app transfer before Sign in with Apple launches, Expo and GitHub organizations (ADR-004 §4) |
 | B-04 One package manager, committed lockfile, green `npm run check` | done | commit 086a9d1: npm ci exit 0; check: tsc clean, eslint 0 warnings, 33/33 tests, content valid | Before (main): npm ci exit 1, tsc 1 error, lint 1 error, 0 tests |
 | B-05 CI workflow | done | GitHub Actions "Verify app" runs 5 and 6 on claude/gas-2-0-plan-vpqc9l: success (npm ci, npm run check, expo export --platform all) | Workflow updated in commit 086a9d1 (runs on claude/** and checks the ledger); first green run on GitHub not yet seen. Type-check, lint, unit tests, content check, `scripts/ledger.py check` on every push https://github.com/VParmar0312/Gas_Anesthesia_Assist_VP/actions/runs/46290974559 |
 | B-06 Dependency remediation | done | commit 6ec80e8; npm audit 29 -> 19 (critical 1 -> 0, high 7 -> 4, moderate 21 -> 15); check 41/41; render check 9 routes 0 errors | GAS-03; refurb audit 26 Sep 2026: 17 findings (16 moderate, 1 high in Metro image-size); before/after counts Remaining 19 need Expo SDK majors (B-06a) or have no upstream fix |
@@ -150,8 +150,9 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | C-21 Separate environments and server backups | todo |  | Preview never uses production data |
 | C-22 Per-user AI budget meter and enforcement | todo |  | D-21: tokens and dollars per user per month in the proxy; target under $5, hard ceiling $15; at the ceiling, on-device outputs continue and the screen says model features resume next month (ADR-005 §4) |
 | C-23 Server-side model router | todo |  | ADR-005 §3: task → model and effort table on the server, changeable without an app release |
-| C-24 Anthropic organization set-up: dev and prod workspaces, spend limits, zero-data-retention request | blocked |  | GAS2-20: the owner's Anthropic Console account; keys go only in the backend's secret store |
+| C-24 Anthropic organization set-up: dev and prod workspaces, spend limits, zero-data-retention request | blocked |  | GAS2-20, in progress on the owner's side after GAS2-15: the owner's Anthropic Console account; keys go only in the backend's secret store |
 | C-25 Prompt caching for the shared instructions and content context | todo |  | ADR-005 §5; cache hit rate measured from `usage.cache_read_input_tokens` before and after |
+| C-26 Account identity independent of the Apple team | todo |  | D-27, ADR-004 §4a: users keyed by the backend's own user ID; Sign in with Apple, email and Google stored as linked identities; the Apple `sub` is never a primary or foreign key; a documented path for Apple's transfer identifiers if the app ever moves teams; test |
 
 ### Phase D. Case log and ACGME filing
 

@@ -83,6 +83,8 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
 
 ## 6. Lessons learned
 
+- 2026-11-30: the owner merged the 2.0 branch into `main` (PR #7, 3a6fb9c); the branch was fast-forwarded to `main`
+  and work continues on it. `main` now holds the 2.0 tree; the v1.0.0 root-level source is in history (e2ff2c7).
 - 2026-11-29 (2nd): B-26 said review badges were removed, but the refurbishment screens still had "CLINICAL REVIEW
   BUILD", "PENDING REVIEW" and "Review build". Trust a test, not a commit message: `tests/product-copy.test.ts` now
   scans every product source file.

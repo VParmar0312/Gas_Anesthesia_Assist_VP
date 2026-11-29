@@ -13,7 +13,9 @@ Part 1, then Part 2.
 for students, residents and attendings, being overhauled (Gas 2.0) around effortless ACGME case logging.
 **Stage:** live (v1.0.0 on the App Store) and building (Gas 2.0 in `expo/`).
 **Deploy:** iOS App Store, bundle ID `app.rork.anesthassist-medical-suite`; privacy page `docs/privacy-policy.html`.
-**Default branch:** `main` (the 2.0 work is on `claude/gas-2-0-plan-vpqc9l` until the owner merges it).
+**Default branch:** `main` (the owner merged the 2.0 branch on 29 Nov 2026, PR #7; sessions work on
+`claude/gas-2-0-plan-vpqc9l` and the owner merges). The v1.0.0 root-level source is in history at commit e2ff2c7 and its
+content is kept verbatim in `expo/content/appstore/`.
 **Owner decisions:** `ops/DECISIONS.md`. **Open questions:** `ops/OWNER-REVIEW.md`. **Work list:** `ops/LEDGER.md`.
 
 ## Layout

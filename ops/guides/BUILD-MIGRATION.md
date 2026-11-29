@@ -165,12 +165,12 @@ is never committed (continuous native generation); delete it when done. EAS can 
 eas build --platform ios --profile production --local
 ```
 
-## Later, when the company exists (GAS2-21)
+## Later, only if you form a company (D-27: not planned now)
 
 1. Form the LLC, get a D-U-N-S number, a domain, a public website and a work email.
 2. Enrol the company in the Apple Developer Program as an **organization**.
 3. Turn TestFlight off for all beta versions, make sure no version is in review, then transfer Gas from your
    individual account to the organization (App Store Connect → the app → App Information → Transfer App). The app keeps
-   its bundle ID, reviews and ratings. Do this **before** Sign in with Apple accounts launch in 2.0; afterwards every
-   user needs a transfer identifier.
+   its bundle ID, reviews and ratings. If Sign in with Apple accounts already exist, Apple's transfer identifiers are
+   needed for them; the backend keeps that to one table (ledger row C-26).
 4. Re-run step 6 under the organization's team so EAS holds the organization's certificate.

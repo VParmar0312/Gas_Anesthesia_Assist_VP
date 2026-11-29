@@ -58,11 +58,27 @@ authentication; give each teammate their own login with a role, never a shared p
 |---|---|---|
 | Legal entity | An LLC (or corporation) with a D-U-N-S number, a domain, a public website and work email | Required to enrol an Apple organization account; the App Store then shows the company as the seller |
 | Apple | Apple Developer Program **organization** membership; App Store Connect users with roles (Admin, App Manager, Developer, Marketing); an App Store Connect API key with App Manager role for EAS Submit | Teammates get access without the Account Holder's Apple ID |
-| App ownership | Transfer Gas from the individual account to the organization **before 2.0 accounts launch** (GAS2-21) | After Sign in with Apple users exist, a transfer needs a per-user transfer identifier and a user migration; before, it is a few clicks |
+| App ownership | Transfer Gas from the individual account to the organization when the owner forms a company (D-27: not now) | After Sign in with Apple users exist, a transfer needs a per-user transfer identifier and a user migration; C-26 keeps that to the Apple identity table only |
 | Code | A GitHub organization owning both repos; `main` protected (CI required, no force-push) | Access by team, history kept, CI as the gate |
 | Builds | An Expo organization owning the EAS project | Shared credentials and build history |
 | Backend and AI | Supabase organization (D-15) and an Anthropic Console organization with separate dev and prod workspaces and spend limits (ADR-005) | Separate environments; per-workspace keys and budgets |
 | Secrets | A shared password-manager vault for the account recovery codes; app secrets only in EAS, Supabase and GitHub secret stores | Studio rules §6 |
+
+### 4a. Now: one owner, built so a team can join later (D-27, 30 November 2026)
+
+The owner stays the only account holder. These choices cost little now and make a later company, team or app
+transfer a configuration change rather than a rebuild:
+
+| Foundation | Do now | Why it matters later |
+|---|---|---|
+| **User identity (C-26)** | Users are keyed by the backend's own user ID; Sign in with Apple, email and Google are linked identities on that user; the Apple `sub` is never a key in any table | Apple user identifiers are scoped to the developer team; after an app transfer they change, so anything keyed on them would need a migration of every row |
+| **Everything as files in the repo** | Database schema and policies as Supabase migrations (C-03, C-04), build profiles in `eas.json`, CI in `.github/workflows/`, the model router table (C-23) and content bundles (N-04) in version control | A teammate or a new account is set up by running files, not by copying clicks from someone's memory |
+| **Environments** | Separate dev and prod for Supabase, Anthropic workspaces (GAS2-20) and EAS profiles; preview builds never touch production data (C-21) | Adding people means giving them dev access without production keys |
+| **Organizations with one member** | Expo organization and, optionally, a GitHub organization with the owner as the only member (both free) | Adding a person later is an invite, not a project transfer |
+| **Secrets** | Keys only in EAS, Supabase, GitHub and Anthropic secret stores; recovery codes in a password manager | Nothing to rotate out of chat logs or laptops when someone joins or leaves |
+| **Ownership records** | `ops/` holds which account owns what (this ADR, HANDOFF) | A future company can take over each account from a list |
+
+The company steps below stay as the plan for when the owner decides; nothing in the code waits for them.
 
 None of this blocks the first TestFlight build: EAS can be set up under the owner's personal Apple and Expo accounts
 now and moved to the organization later (an Apple app transfer plus moving the EAS project to the Expo organization;
@@ -79,5 +95,5 @@ the Expo move is **not verified** from documentation in this session).
 ## 6. What the owner does (blocked rows)
 
 B-03a (first EAS build and TestFlight upload) needs the owner's Apple and Expo accounts: `ops/guides/BUILD-MIGRATION.md`
-steps 1–10. B-03b (build from CI on a tag) needs an `EXPO_TOKEN` secret in GitHub. GAS2-21 asks when to form the
-company and transfer the app.
+steps 1–10 (in progress on the owner's side from 30 Nov 2026). B-03b (build from CI on a tag) needs an `EXPO_TOKEN`
+secret in GitHub. The company move waits for the owner (D-27, B-03d).
