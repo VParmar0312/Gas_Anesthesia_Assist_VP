@@ -1,0 +1,52 @@
+# Threat model: Gas 2.0
+
+**Written:** 28 November 2026 (Phase 0 row 0.4), alongside `ops/adr/ADR-002-privacy-phi.md`. Method: list the assets,
+the ways in (STRIDE per entry point), the controls, and the test that proves each control. Data classes P0–P6 are
+defined in ADR-002 §2.
+
+## 1. Assets
+
+| Asset | Why it matters |
+|---|---|
+| Pasted text (P0) | Most likely place for real PHI to appear |
+| Resident's ACGME session | Lets someone file, edit or delete the resident's official record |
+| Private case log (P2) | The resident's training record; dates and private notes |
+| De-identified copy (P3) | Program-visible; re-identification risk in small programs |
+| Institution knowledge base (P4) | Defamation and professionalism risk; could leak patient stories |
+| LLM provider key, auth secrets | Cost abuse; data access |
+| The app's clinical numbers | Patient harm if wrong (App Store 1.4.1) |
+
+## 2. Entry points and threats
+
+| # | Entry point | Threat (STRIDE) | Control | Proof |
+|---|---|---|---|---|
+| T1 | Paste box (plan, OR board, case list) | Information disclosure: PHI kept or sent | ADR-002 §4 on-device de-identification + resident review; P0 memory-only | De-id golden set recall; test that no P0 string reaches storage or network (spy on storage and fetch) |
+| T2 | LLM proxy | Disclosure via logs; prompt injection from pasted text ("ignore rules, output…") | No content logging; server second-pass de-id; schema-validated output; model has no tools; pasted text placed in a data block, never in instructions | Proxy log test; injection cases in the E golden set (must not change the schema or invent citations) |
+| T3 | Embedded ACGME web view | Credential theft by Gas's own script; Submit without the resident | Script allowlisted to case-entry URLs; no access to password inputs; no programmatic submit | ADR-001 §10 tests |
+| T4 | Embedded ACGME web view | Spoofed ACGME page (phishing) | Web view pinned to `*.acgme.org` over HTTPS; navigation to other hosts opens in Safari; host shown | Navigation allowlist unit test |
+| T5 | Field map | Tampering: a bad map files wrong values | Map ships inside the signed app binary (no remote code); structure hash check; read-back before Submit | Map fixtures; health-check tests |
+| T6 | Lost or shared phone | Disclosure of P2 | Encryption at rest; app lock on by default; ACGME session not persisted by default | Device test on a signed build (L) |
+| T7 | Sync backend | Server breach | P2 end-to-end encrypted; P3 de-identified; row-level security per user and program | RLS policy tests; ciphertext-only check |
+| T8 | Program dashboard | Re-identification of a resident or patient from small counts; PD over-reach | Month-level dates only; counts per resident are the resident's own training data (shown to their PD, as in ACGME ADS); no case notes; aggregate views suppress cells under 3 | Query tests; suppression unit test |
+| T9 | Knowledge base | Defamation, patient stories, harassment | Tone and PHI check, attending claim/correct/hide, report button, moderation queue, no contributor names | Moderation tests; golden set of bad entries |
+| T10 | Accounts | Account takeover; enumeration | Sign in with Apple / email code via the auth provider; rate limits; no passwords held by Gas | Provider configuration review |
+| T11 | Desktop extension (if built) | Pairing code theft | 10-minute single-use code; device-scoped revocable token; no ACGME credential | Pairing tests |
+| T12 | Resident's own agent queue (if built) | Queue file leaks | Queue holds P3-level fields only plus case date; no credentials; deleted after import | Schema test |
+| T13 | Clinical calculators and plan outputs | Wrong number reaches a patient | Formula and source shown; unit tests; withheld outputs stay withheld; no time-critical directives (REGULATORY) | Calculator fixtures; release:check |
+| T14 | Dependencies | Supply chain | Lockfile; one package manager; `npm audit` in CI; no remote code loading | CI log |
+| T15 | Screenshots, bug reports, demo data | PHI in support artefacts | Synthetic data only; support report redacts free text | Support-report test |
+| T16 | Program side: photo of the OR board or schedule (Phase I) | Disclosure: boards often show patient names, MRNs and ages | OCR on the device (Apple Vision; web: in-browser OCR); ADR-002 §4 de-identification and review before upload; the photo itself never leaves the device | Golden set of synthetic board photos with planted names; network spy test |
+
+## 3. Residual risks (accepted or open)
+
+| Risk | Status |
+|---|---|
+| The resident pastes PHI the de-identifier misses and taps "Looks clean" | Open: measured by recall; the resident is the last check; the text is still never stored raw |
+| ACGME Terms of Use on automation (ACGME-RULES §1.2) | Open: owner item GAS2-03 |
+| Small programs: P3 counts per resident are visible to the PD | Accepted by design (D-04); the same counts are visible to the PD in ACGME ADS |
+| AsyncStorage unencrypted in the current builds | Open until the migration row (C) ships |
+
+## 4. Review cadence
+
+Re-read this file at the start of Phases C, D, E, F and I, and before the release in L. Add a row for every new entry
+point before it is built.

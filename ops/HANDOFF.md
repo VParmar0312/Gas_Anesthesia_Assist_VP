@@ -1,0 +1,142 @@
+# Handoff: Gas 2.0
+
+**Written:** 2026-11-28; **updated** 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+session, or a different model, needs to continue with no chat history. Structure:
+`studio-hq/standards/LEDGER-SPEC.md` §6.
+
+---
+
+## 1. Prompt to paste into the next session
+
+The full prompt is `ops/NEXT-SESSION-PROMPT.md`. Short version:
+
+```text
+You are continuing Gas 2.0 ("Gas: Anesthesia Companion"), an Expo / React Native anesthesia app on the App Store,
+being overhauled around effortless ACGME case logging. Repos: VParmar0312/Gas_Anesthesia_Assist_VP (app in expo/)
+and VParmar0312/studio-hq. Work on branch claude/gas-2-0-plan-vpqc9l in both. Commit per unit of work, push often, no
+pull request unless I ask. Read AGENTS.md, ops/HANDOFF.md, ops/LEDGER.md, ops/DECISIONS.md (D-01–D-26; never re-ask)
+and ops/OWNER-REVIEW.md. Run the starting checks in HANDOFF §3, print `python3 scripts/ledger.py summary`, and work
+rows in the build order of ops/PLAN.md §5. Every new idea, finding or piece of my feedback becomes a ledger row
+(D-19). Before you stop: run the checks, update the ledger, this handoff and OWNER-REVIEW, push both repos, update
+studio-hq PORTFOLIO and OWNER-QUEUE, and tell me the next row.
+```
+
+## 2. Where things stand
+
+Run `python3 scripts/ledger.py summary` for the live table. On 2026-11-29 (end of the second session): **30 of 505 rows
+done** (A 7/7, 0 8/8, B 11/40, C 1/25, D 2/42, E 1/36; the rest not started).
+
+**Done so far:** baseline on the refurbishment with the App Store identity (B-01, B-02, B-04); CI green (B-05); every
+v1.0.0 screen and monograph carried in (B-26); Supabase chosen (C-01). Second session: owner answers recorded as
+D-21–D-26; EAS build set-up on the repo side and the owner's migration guide (B-03, ADR-004,
+`ops/guides/BUILD-MIGRATION.md`); AI features, routing, budgets and evidence scale (E-00, ADR-005); npm audit 29 → 19
+(B-06); review-status labels removed from the product with a guarding test (B-34); information architecture (B-07,
+`ops/design/IA.md`); token contrast tested and evidence-level tokens added (B-08).
+
+**Next row (plan order, ops/PLAN.md §5):** B-27, starting with `/appstore/calculators` (re-skin onto the tokens; the v1
+palette fails contrast, see the B-27 note), then B-28 glove mode, B-35, B-16 navigation shell per `ops/design/IA.md`,
+then D local rows (D-01 rules data file first). `ledger.py` prints B-03c as "next" because it is first in file order;
+B-03c waits until a native module arrives.
+
+## 3. Starting checks (expected 2026-11-29, end of the second session)
+
+```sh
+cd expo
+npm ci                         # exit 0
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 46 of 46 tests, "Content structure valid"
+npx expo export --platform web # exit 0
+npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
+npm audit                      # 19 findings: 15 moderate, 4 high, 0 critical (B-06a needs Expo SDK upgrades)
+cd ..
+python3 scripts/ledger.py summary   # 30 / 505
+python3 scripts/ledger.py check     # exit 0
+python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
+```
+
+Render check used on 2026-11-29: export the web build, serve it with an SPA fallback (any path → `index.html`), and
+open `/appstore/pediatric`, `/appstore/calculators`, `/appstore/references`, `/appstore/crisis`,
+`/appstore/crisis/malignant-hyperthermia`, `/appstore/airway`, `/library/rx-morphine`, `/library/drug-1`,
+`/(tabs)/tools`, `/(tabs)/home`, `/pediatric-setup` and `/library/anticoag` in Playwright Chromium at 393×852: all 12
+rendered, 0 page errors (second session).
+
+Node 22.23.5, npm 10.9.9 in the cloud image.
+
+## 4. Ground rules and owner decisions
+
+`ops/DECISIONS.md` D-01–D-26 bind; D-02 and D-06 are superseded by D-13 and D-12. Most important for a build session:
+build on `expo/` (D-11); nothing in the v1.0.0 app is withheld or gated, and values change only with a cited source
+(D-12); ACGME: background tab, Submit in Gas, filed only after read-back, session stays on the device (D-13); dose
+calculators without limits, formulas shown (D-14); Supabase (D-15); Claude for AI (D-16); TestFlight is the demo build
+(D-20); free (D-03); de-identified program copy syncs by default (D-04); de-identify on device before any network call
+(D-07); openly licensed or original images (D-10); every idea becomes a ledger row (D-19); AI budgets $5–15 per user
+and $100 for the watch agent per month (D-21); names before launch, never ask (D-25); EAS builds (D-26).
+
+## 5. Method that worked (Phase 0)
+
+- **Fetch pages to scratch, extract text with a small stdlib HTML-to-text script, strip boilerplate lines shared by
+  many pages, then read.** 59 Capnolog pages in about 3 minutes. The web-fetch agent cannot reach hosts outside the
+  environment's allowlist; plain `curl` through the proxy can once the host is allowed.
+- **Read PDFs from primary sources** (ACGME program requirements, FDA guidance) with `pdftotext -layout`, and diff
+  successive versions (2026 vs 2027 PRs) rather than trusting a summary.
+- **Generate tables from data** (ledger and feature-mining tables came from scripts), then check counts with
+  `scripts/ledger.py`.
+
+## 6. Lessons learned
+
+- 2026-11-29 (2nd): B-26 said review badges were removed, but the refurbishment screens still had "CLINICAL REVIEW
+  BUILD", "PENDING REVIEW" and "Review build". Trust a test, not a commit message: `tests/product-copy.test.ts` now
+  scans every product source file.
+- 2026-11-29 (2nd): expo.dev and docs.expo.dev are not reachable from the cloud environment (connection refused);
+  developer.apple.com, claude.com and nodejs.org are. EAS prices are therefore unverified in ADR-004.
+- 2026-11-29 (2nd): Anthropic prices for the cost model came from claude.com/pricing (opened 29 Nov 2026):
+  Haiku 5.5 $0.10/$0.50, Sonnet 5.5 $2/$10, Opus 5.5 $4/$20 per million tokens; batch 50% off; web search $10/1,000.
+- 2026-11-29 (2nd): `npm audit fix` without `--force` is safe here (lockfile only, expo patch bump); everything left
+  needs an Expo SDK major (B-06a).
+- 2026-11-29: the v1.0.0 app has **13** crisis protocols, not 26: `grep -c "title:"` also counts `subtitle:`. Count by
+  `id:` or by importing the data in a test (`tests/appstore-parity.test.ts`).
+- 2026-11-29: the v1 screens were tab screens with no header; under `app/appstore/` they need the stack in
+  `app/appstore/_layout.tsx` for a back button.
+- 2026-11-29: tool catalog entries must resolve to a tool definition or a route (`tests/content.test.ts`); new routed
+  tools go in `appstoreRoutes` (or a successor map).
+- 2026-11-29: the refurbishment had changed the bundle ID to `app.anesthassist-medical-suite`; it was set back to the
+  App Store's `app.rork.anesthassist-medical-suite`. Check `expo/app.json` after any merge from old branches.
+
+- 2026-11-28: the owner restored `main` to the 25 Feb 2026 snapshot the same day this session began; the prompt
+  described the refurbishment layout (`expo/`), which is now only on `backup/pre-appstore-rollback` and
+  `codex/gas-refurbishment`. Always check `git log main` before trusting a path in a prompt.
+- 2026-11-28: the Default environment allowed only package registries; this session's environment
+  "Anesthesia studio (research access)" adds capnolog.com, acgme.org, apps.apple.com, chromewebstore.google.com,
+  fda.gov, developer.apple.com, supabase.com, firebase.google.com, developers.cloudflare.com and others. apps.acgme.org
+  is **not** allowed (do not add it: Gas must not access ACGME systems from a server, and a cloud session is one).
+- 2026-11-28: apps.apple.com returns HTTP 429 after a few quick requests; wait a few seconds and send a browser
+  user-agent.
+- 2026-11-28: lag-anesthesia-subi uses Cloudflare Workers with Durable Objects, not D1.
+
+## 7. Open questions
+
+In `ops/OWNER-REVIEW.md`. None blocks building. Owner set-up steps: GAS2-15 (run `ops/guides/BUILD-MIGRATION.md` for
+the first EAS and TestFlight build), GAS2-20 (Anthropic Console organization, workspaces, spend limits, zero data
+retention). Decide: GAS2-21 (when to form the company and transfer the app), GAS2-05, GAS2-07, GAS2-12, GAS2-17,
+GAS2-18. Also GAS2-13, GAS2-08, GAS2-19. Names come before launch (D-25): do not ask for them.
+
+## 8. Files to know
+
+| File | What it is |
+|---|---|
+| `ops/LEDGER.md` | Source of truth for remaining work (505 rows) |
+| `ops/PLAN.md` | Goals, phases, build order, risks |
+| `ops/DECISIONS.md` | Owner decisions; never re-ask |
+| `ops/OWNER-REVIEW.md` | Open questions; §E paid-features list |
+| `ops/PARITY.md` | Feature matrix vs Capnolog and others, sourced |
+| `ops/ACGME-RULES.md` | ACGME terms, minimums, counting rules, form field list |
+| `ops/adr/ADR-001-acgme-filing.md` | Filing architecture |
+| `ops/adr/ADR-002-privacy-phi.md`, `ops/THREAT-MODEL.md` | Privacy, de-identification, threats |
+| `ops/adr/ADR-003-backend-accounts.md` | Backend choice |
+| `ops/adr/ADR-004-build-release.md`, `ops/guides/BUILD-MIGRATION.md` | Build and release on EAS; the owner's step-by-step |
+| `ops/adr/ADR-005-ai-features-budget.md` | AI features, model routing, per-user and agent budgets, evidence scale |
+| `ops/design/IA.md` | Tabs, tap budgets, route map |
+| `ops/REGULATORY.md` | FDA CDS and App Store fit per feature |
+| `ops/FEEDBACK.md` | Feedback log (empty) |
+| `expo/docs/REFURBISHMENT.md`, `CLINICAL_REVIEW.md` (D-12 note at the top), `HISTORICAL_DRUGS.md`, `IMPLEMENTATION.md`, `VERIFICATION.md` | Earlier audit, review notes, drug inventory, verification record |
+| `expo/content/appstore/` | v1.0.0 content verbatim (drugs, crisis protocols, ACGME rows, types) and `library.ts` (catalog entries, routes) |
+| studio-hq `knowledge/anesthesia/FEATURE-MINING.md` | Textbook chapter → feature table and catalog |

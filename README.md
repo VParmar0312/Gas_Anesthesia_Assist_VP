@@ -1,38 +1,12 @@
-# Gas: Anesthesia Assist
+# Gas: Anesthesia Companion
 
-AnesthAssist is the clinical companion designed for anesthesiologists, CRNAs, and anesthesia residents who demand accuracy and speed at the point of care.
+Anesthesia companion app for students, residents and attendings, on the App Store (bundle
+`app.rork.anesthassist-medical-suite`). Gas 2.0 is being built in `expo/` (Expo SDK 54, React Native 0.81, expo-router 6).
 
-DRUG REFERENCE
-• 80+ drugs with dosing, mechanism, contraindications, drug interactions, and pediatric dosing
-• Color-coded by clinical class: induction agents, opioids, NMBs, vasopressors, antiemetics, reversal agents, and more
+- App: [`expo/`](expo/) (`cd expo && npm ci && npm run check`)
+- Rules for agents: [`AGENTS.md`](AGENTS.md)
+- Plan, work list and decisions: [`ops/`](ops/) (`python3 scripts/ledger.py summary`)
+- Privacy policy (App Store link): [`docs/privacy-policy.html`](docs/privacy-policy.html)
 
-CRISIS PROTOCOLS
-• 15+ step-by-step emergency protocols: MH, anaphylaxis, cardiac arrest in OR, high spinal, pulmonary embolism, OR fire, VAE, and more
-• One-tap SOS button accessible from anywhere in the app
-
-CLINICAL CALCULATORS
-• MAC (age-adjusted with N₂O & opioid savings)
-• PONV Apfel Score with evidence-based prophylaxis recommendations
-• Vasoactive drip builder with real-time mL/hr output
-• Weight-based fluid, blood product, and local anesthetic dosing
-• Antibiotic prophylaxis guide by procedure type
-
-AIRWAY ASSESSMENT
-• Mallampati, LEMON score, and STOP-BANG in one workflow
-• Automated risk stratification with backup plan recommendations
-
-PEDIATRIC TOOLS
-• APLS weight estimation, ETT/blade sizing
-• Peds drug doses, defibrillation energy, ACLS epinephrine
-• Vital sign norms by age group
-
-LAB & ABG REFERENCE
-• Step-by-step ABG interpretation
-• Electrolytes, hematology, coagulation, renal, liver, and cardiac panels
-
-CASE LOGGING
-• ACGME-aligned case tracking with milestone progress
-• Pre-flight checklist (MSMAIDS format)
-
-Built for speed. Designed for the OR.
-
+The v1.0.0 App Store source is preserved in git history (`main` at `5ca7f5b`); its content is carried into 2.0 under
+`expo/content/appstore/`.
