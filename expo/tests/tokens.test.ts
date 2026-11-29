@@ -68,3 +68,16 @@ test("every colour in the v1 crisis content resolves to a token, never the fallb
   const unmapped = crisisProtocols.map((p) => p.color.toUpperCase()).filter((hex) => !(hex in v1HexToLegacy));
   assert.deepEqual(unmapped, []);
 });
+
+test("no screen or component imports the fixed v1 palette (B-27)", async () => {
+  const { readdirSync, readFileSync, statSync } = await import("node:fs");
+  const { join, relative } = await import("node:path");
+  const root = join(__dirname, "..");
+  const walk = (d: string): string[] =>
+    readdirSync(d).flatMap((n) => (statSync(join(d, n)).isDirectory() ? walk(join(d, n)) : /\.tsx?$/.test(n) ? [join(d, n)] : []));
+  const offenders = ["app", "components", "features"]
+    .flatMap((d) => walk(join(root, d)))
+    .filter((f) => /from ['"]@\/constants\/colors['"]|constants\/colors['"]/.test(readFileSync(f, "utf8")))
+    .map((f) => relative(root, f));
+  assert.deepEqual(offenders, []);
+});

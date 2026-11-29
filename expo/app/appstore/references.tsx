@@ -2,28 +2,28 @@ import React, { useState, useMemo } from 'react';
 import { View, Text, ScrollView, TextInput, Pressable, StyleSheet, Platform } from 'react-native';
 import { Search, ChevronDown, ChevronUp, Clock, Pill, AlertTriangle, Zap, Info, Activity } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
-import Colors from '@/constants/colors';
+import { useLegacyStyles, LegacyColors } from '@/components/ui/legacyPalette';
 import { allDrugs, anticoagulants } from '@/content/appstore/drugs.v1';
 import { Drug } from '@/content/appstore/types';
 
 type RefTab = 'drugs' | 'anticoag' | 'labs';
 
 // Color-code left border by drug category
-function getCategoryColor(category: string): string {
+function getCategoryColor(category: string, Colors: LegacyColors): string {
   switch (category) {
     case 'Induction': return Colors.blue;
     case 'Sedation': return Colors.purple;
     case 'Opioid': return Colors.orange;
-    case 'Neuromuscular Blocker': return '#AF52DE';
+    case 'Neuromuscular Blocker': return Colors.purple;
     case 'Vasopressor': return Colors.emergency;
-    case 'Inotrope': return '#FF6B35';
+    case 'Inotrope': return Colors.orange;
     case 'Antihypertensive': return Colors.blue;
     case 'Cardiovascular': return Colors.blue;
     case 'Antiarrhythmic': return Colors.warning;
     case 'Anticholinergic': return Colors.accent;
     case 'Reversal': return Colors.success;
     case 'Volatile': return Colors.accent;
-    case 'Antiemetic': return '#30D158';
+    case 'Antiemetic': return Colors.success;
     case 'Hemostatic': return Colors.emergency;
     case 'Emergency': return Colors.emergency;
     case 'Analgesic': return Colors.orange;
@@ -32,9 +32,9 @@ function getCategoryColor(category: string): string {
   }
 }
 
-function getCategoryMutedColor(category: string): string {
+function getCategoryMutedColor(category: string, Colors: LegacyColors): string {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars -- kept verbatim from the App Store v1.0.0 screen (opioid tab state is not rendered there)
-  const color = getCategoryColor(category);
+  const color = getCategoryColor(category, Colors);
   // Return a muted version
   switch (category) {
     case 'Induction': return Colors.blueMuted;
@@ -42,14 +42,14 @@ function getCategoryMutedColor(category: string): string {
     case 'Opioid': return Colors.orangeMuted;
     case 'Neuromuscular Blocker': return Colors.purpleMuted;
     case 'Vasopressor': return Colors.emergencyMuted;
-    case 'Inotrope': return 'rgba(255, 107, 53, 0.12)';
+    case 'Inotrope': return Colors.orangeMuted;
     case 'Antihypertensive': return Colors.blueMuted;
     case 'Cardiovascular': return Colors.blueMuted;
     case 'Antiarrhythmic': return Colors.warningMuted;
     case 'Anticholinergic': return Colors.accentMuted;
     case 'Reversal': return Colors.successMuted;
     case 'Volatile': return Colors.accentMuted;
-    case 'Antiemetic': return 'rgba(48, 209, 88, 0.12)';
+    case 'Antiemetic': return Colors.successMuted;
     case 'Hemostatic': return Colors.emergencyMuted;
     case 'Emergency': return Colors.emergencyMuted;
     case 'Analgesic': return Colors.orangeMuted;
@@ -59,8 +59,9 @@ function getCategoryMutedColor(category: string): string {
 }
 
 function DrugCard({ drug, expanded, onToggle }: { drug: Drug; expanded: boolean; onToggle: () => void }) {
-  const catColor = getCategoryColor(drug.category);
-  const catMuted = getCategoryMutedColor(drug.category);
+  const { Colors, styles } = useLegacyStyles(makeStyles);
+  const catColor = getCategoryColor(drug.category, Colors);
+  const catMuted = getCategoryMutedColor(drug.category, Colors);
 
   return (
     <Pressable
@@ -156,7 +157,7 @@ function groupByCategory(drugs: Drug[]): { category: string; drugs: Drug[] }[] {
 
 // ─── ABG / Labs reference data ───────────────────────────────────────────────
 
-const ABG_STEPS = [
+const abgSteps = (Colors: LegacyColors) => [
   {
     step: '1. pH',
     normal: '7.35–7.45',
@@ -193,7 +194,7 @@ const ABG_STEPS = [
   },
 ];
 
-const LAB_SECTIONS = [
+const labSections = (Colors: LegacyColors) => [
   {
     title: 'Electrolytes — Critical Values',
     color: Colors.emergency,
@@ -257,6 +258,9 @@ const LAB_SECTIONS = [
 ];
 
 function LabsContent() {
+  const { Colors, styles } = useLegacyStyles(makeStyles);
+  const ABG_STEPS = useMemo(() => abgSteps(Colors), [Colors]);
+  const LAB_SECTIONS = useMemo(() => labSections(Colors), [Colors]);
   const [expandedABG, setExpandedABG] = useState(true);
   const [expandedSection, setExpandedSection] = useState<number | null>(null);
 
@@ -334,6 +338,7 @@ function LabsContent() {
 }
 
 export default function ReferencesScreen() {
+  const { Colors, styles } = useLegacyStyles(makeStyles);
   const [activeTab, setActiveTab] = useState<RefTab>('drugs');
   const [search, setSearch] = useState<string>('');
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -424,8 +429,8 @@ export default function ReferencesScreen() {
               groupedDrugs?.map(group => (
                 <View key={group.category}>
                   <View style={styles.categoryHeader}>
-                    <View style={[styles.categoryDot, { backgroundColor: getCategoryColor(group.category) }]} />
-                    <Text style={[styles.categoryTitle, { color: getCategoryColor(group.category) }]}>
+                    <View style={[styles.categoryDot, { backgroundColor: getCategoryColor(group.category, Colors) }]} />
+                    <Text style={[styles.categoryTitle, { color: getCategoryColor(group.category, Colors) }]}>
                       {group.category}
                     </Text>
                     <Text style={styles.categoryCount}>{group.drugs.length} agents</Text>
@@ -483,7 +488,7 @@ export default function ReferencesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.background },
   searchContainer: {
     flexDirection: 'row',
