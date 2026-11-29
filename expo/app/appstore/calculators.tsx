@@ -3,13 +3,14 @@ import { View, Text, ScrollView, Pressable, StyleSheet, Platform } from 'react-n
 import Slider from '@react-native-community/slider';
 import { Scale, Droplets, Heart, Syringe, Wind, Activity, FlaskConical, Pill } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
-import Colors from '@/constants/colors';
+import { useLegacyStyles, LegacyColors } from '@/components/ui/legacyPalette';
 import { localAnesthetics } from '@/content/appstore/drugs.v1';
 import { Gender } from '@/content/appstore/types';
 
 type CalcTab = 'weight' | 'fluids' | 'blood' | 'local' | 'mac' | 'ponv' | 'drip' | 'abx';
 
 function TabButton({ label, active, onPress, icon }: { label: string; active: boolean; onPress: () => void; icon: React.ReactNode }) {
+  const { styles } = useLegacyStyles(makeStyles);
   return (
     <Pressable
       style={[styles.tabBtn, active && styles.tabBtnActive]}
@@ -25,6 +26,7 @@ function TabButton({ label, active, onPress, icon }: { label: string; active: bo
 }
 
 function ResultRow({ label, value, unit, color, small }: { label: string; value: string; unit?: string; color?: string; small?: boolean }) {
+  const { styles } = useLegacyStyles(makeStyles);
   return (
     <View style={styles.resultRow}>
       <Text style={[styles.resultLabel, small && { fontSize: 12 }]}>{label}</Text>
@@ -37,6 +39,7 @@ function ResultRow({ label, value, unit, color, small }: { label: string; value:
 }
 
 function SectionHeader({ title }: { title: string }) {
+  const { styles } = useLegacyStyles(makeStyles);
   return <Text style={styles.sectionHeader}>{title}</Text>;
 }
 
@@ -166,6 +169,7 @@ const OPIOID_EQUIANALGESIC = [
 ];
 
 export default function CalculatorsScreen() {
+  const { Colors, styles } = useLegacyStyles(makeStyles);
   const [activeTab, setActiveTab] = useState<CalcTab>('weight');
 
   // Shared inputs
@@ -307,7 +311,7 @@ export default function CalculatorsScreen() {
       recommendation = 'Multimodal prophylaxis: Ondansetron 4 mg + Dexamethasone 8 mg + TIVA (propofol) + consider scopolamine patch.';
     }
     return { score, risk, level, levelColor, recommendation };
-  }, [ponvFemale, ponvNonSmoker, ponvHistory, ponvOpioids]);
+  }, [ponvFemale, ponvNonSmoker, ponvHistory, ponvOpioids, Colors]);
 
   // ── Vasoactive Drip ──────────────────────────────────────────────────────
   const dripCalcs = useMemo(() => {
@@ -823,7 +827,7 @@ export default function CalculatorsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.background },
   content: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 40 },
   tabRow: { flexDirection: 'row', gap: 6, marginBottom: 8 },

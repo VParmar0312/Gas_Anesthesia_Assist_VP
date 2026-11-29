@@ -5,6 +5,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { evidenceLevels, palettes } from "../constants/theme";
+import { legacyColorsFor } from "../constants/legacyPalette";
 
 // WCAG 2.x relative luminance and contrast ratio.
 function luminance(hex: string): number {
@@ -44,4 +45,19 @@ test("evidence levels have distinct words, tones and spoken labels, and never us
     assert.equal(new Set(levels.map((l) => l[key])).size, levels.length, key);
   assert.ok(levels.every((l) => l.tone !== "rose"));
   assert.deepEqual(levels.map((l) => l.bars), [0, 3, 2, 1]);
+});
+
+test("v1 screens' legacy colour names resolve to pairs that pass 4.5:1 in light and dark", () => {
+  for (const [mode, p] of Object.entries(palettes)) {
+    const c = legacyColorsFor(p);
+    const pairs: [string, string, string][] = [];
+    for (const fg of ["textPrimary", "textSecondary", "textTertiary", "accent", "emergency", "warning", "orange", "blue", "purple", "success"] as const)
+      for (const bg of ["background", "card", "cardElevated"] as const) pairs.push([`${fg}/${bg}`, c[fg], c[bg]]);
+    for (const [ink, fill] of [["accent", "accentMuted"], ["emergency", "emergencyMuted"], ["warning", "warningMuted"], ["orange", "orangeMuted"], ["blue", "blueMuted"], ["purple", "purpleMuted"], ["success", "successMuted"]] as const)
+      pairs.push([`${ink}/${fill}`, c[ink], c[fill]]);
+    for (const solid of ["accent", "emergency", "warning", "orange", "blue", "purple", "success"] as const)
+      pairs.push([`textInverse/${solid}`, c.textInverse, c[solid]]);
+    const failing = pairs.filter(([, f, b]) => contrast(f, b) < 4.5).map(([n, f, b]) => `${mode} ${n} ${contrast(f, b).toFixed(2)}`);
+    assert.deepEqual(failing, []);
+  }
 });
