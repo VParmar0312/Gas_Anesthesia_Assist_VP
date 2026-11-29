@@ -48,3 +48,15 @@ test("all App Store crisis protocols and screens are present", () => {
     assert.ok(existsSync(join(__dirname, "..", file)), `${route}: screen file ${file}`);
   }
 });
+
+test("B-35: every agent in the 2.0 anticoagulation checklist shows its v1.0.0 table row(s)", async () => {
+  const { antithrombotics } = await import("../content/anticoagulation");
+  const { v1AnticoagRowsFor } = await import("../content/appstore/library");
+  const missing = antithrombotics.filter((d) => v1AnticoagRowsFor(d.name).length === 0).map((d) => d.name);
+  assert.deepEqual(missing, []);
+  assert.equal(v1AnticoagRowsFor("Enoxaparin").length, 2);
+  assert.equal(v1AnticoagRowsFor("Heparin").length, 2);
+  // every v1 row is reachable from some 2.0 agent, so nothing in the v1 table is hidden (D-12)
+  const shown = new Set(antithrombotics.flatMap((d) => v1AnticoagRowsFor(d.name).map((r) => r.name)));
+  assert.equal(shown.size, anticoagulants.length);
+});

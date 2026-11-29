@@ -8,8 +8,10 @@ import {
   Check,
   CitationPanel,
   Button,
+  Card,
 } from "../components/ui";
 import { Panel, Badge } from "../components/ui/clinical";
+import { v1AnticoagRowsFor } from "../content/appstore/library";
 import {
   antithrombotics,
   emptyScenario,
@@ -35,8 +37,8 @@ export default function Anticoagulation() {
     >
       <Badge label="REGIONAL ANESTHESIA · ASRA FIFTH EDITION" tone="purple" />
       <Notice>
-        Guided source-review checklist. Hold and restart intervals for each
-        agent are in the anticoagulation table in the library. This screen
+        Guided source-review checklist. Choosing an agent shows its hold,
+        restart and lab check from the anticoagulation table. This screen
         cannot clear a block or a restart.
       </Notice>
       <Panel title="1 / Medication & dose context" icon="pill" tone="purple">
@@ -50,6 +52,23 @@ export default function Anticoagulation() {
           <>
             <Badge label={drug.class} tone="purple" />
             <Txt muted>{drug.aliases}</Txt>
+            {v1AnticoagRowsFor(drug.name).map((row) => (
+              <Card key={row.name} tone="purple">
+                <Txt bold>{row.name}</Txt>
+                <Txt>
+                  Hold before neuraxial: <Txt bold>{row.holdTime}</Txt>
+                </Txt>
+                <Txt>
+                  Restart: <Txt bold>{row.restartTime}</Txt>
+                </Txt>
+                <Txt>
+                  Lab check: <Txt bold>{row.labCheck}</Txt>
+                </Txt>
+                <Txt muted size={13}>
+                  {row.notes}
+                </Txt>
+              </Card>
+            ))}
           </>
         )}
         <Field

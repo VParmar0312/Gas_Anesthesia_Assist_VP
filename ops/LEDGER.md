@@ -579,7 +579,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | V-calc Pediatric defibrillation and epinephrine | todo |  | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections |
 | V-calc Pediatric vital signs | todo |  | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections |
 | V-calc Airway scores (Mallampati, LEMON, STOP-Bang) | todo |  | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections |
-| V-calc Anticoagulant table vs ASRA 5th ed. (2025) | todo |  | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections |
+| V-calc Anticoagulant table vs ASRA 5th ed. (2025) | todo |  | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections. Priority: GAS2-C3 (enoxaparin prophylactic restart order) and the "ASRA 2018" citations in the v1 notes |
 | V-crisis Malignant Hyperthermia | todo |  | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change |
 | V-crisis LAST | todo |  | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change |
 | V-crisis Anaphylaxis | todo |  | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change |

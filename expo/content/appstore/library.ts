@@ -122,3 +122,13 @@ export const appstoreRoutes: Record<string, string> = {
   "gas-airway": "/appstore/airway",
   "gas-crisis": "/appstore/crisis",
 };
+
+/**
+ * B-35: the v1.0.0 anticoagulation table rows for an agent chosen in the 2.0 checklist (features/Anticoagulation).
+ * Matches on the first word of the name, so "Enoxaparin" returns both v1 enoxaparin rows (prophylactic and
+ * therapeutic) and "NSAID" finds "NSAIDs". Rows are returned verbatim (D-12).
+ */
+export function v1AnticoagRowsFor(name: string): (typeof anticoagulants)[number][] {
+  const key = agentKey(name);
+  return key ? anticoagulants.filter((a) => agentKey(a.name).startsWith(key)) : [];
+}
