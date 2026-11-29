@@ -109,7 +109,7 @@ export function Screen({
               <Button
                 title="Crisis"
                 danger
-                onPress={() => router.push("/(tabs)/crisis")}
+                onPress={() => router.push("/(tabs)/or")}
               />
             )}
           </View>

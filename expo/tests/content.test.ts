@@ -159,3 +159,21 @@ test("small positive arithmetic outputs are not rounded to a false zero", () => 
   assert.notEqual(result.value, "0 mL/h");
   assert.match(result.value, /0\.0000000006 mL\/h/);
 });
+
+test("B-16: links to the pre-2.0 tab paths open the same screens under the new tabs", () => {
+  const cases: [string, string][] = [
+    ["/home", "/today"],
+    ["/home/pediatric-setup", "/today/pediatric-setup"],
+    ["/prepare", "/plan"],
+    ["/tools", "/or/tools"],
+    ["/crisis", "/or"],
+    ["/crisis/malignant-hyperthermia", "/or/crisis/malignant-hyperthermia"],
+    ["/cases", "/log"],
+    ["/cases/new-case?from=today", "/log/new-case?from=today"],
+    ["/library/drug-1", "/library/drug-1"],
+    ["/appstore/crisis", "/appstore/crisis"],
+    ["/homework", "/homework"],
+  ];
+  for (const [from, to] of cases) assert.equal(redirectSystemPath({ path: from, initial: false }), to, from);
+  assert.equal(redirectSystemPath({ path: "gas-anesthesia://cases/new-case", initial: true }), "/log/new-case");
+});

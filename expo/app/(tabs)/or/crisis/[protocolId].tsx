@@ -1,4 +1,4 @@
-import { Badge, Panel } from "../../../components/ui/clinical";
+import { Badge, Panel } from "../../../../components/ui/clinical";
 import React, { useEffect, useState } from "react";
 import { AppState } from "react-native";
 import { useLocalSearchParams } from "expo-router";
@@ -15,15 +15,15 @@ import {
   Result,
   CitationPanel,
   AsyncButton,
-} from "../../../components/ui";
-import { crises } from "../../../content/crises";
-import { crisisEntries } from "../../../content/catalog";
+} from "../../../../components/ui";
+import { crises } from "../../../../content/crises";
+import { crisisEntries } from "../../../../content/catalog";
 import {
   crisisStore,
   preferencesStore,
   useStore,
-} from "../../../services/data";
-import { dantroleneBolus, numberInput } from "../../../utils/calculations";
+} from "../../../../services/data";
+import { dantroleneBolus, numberInput } from "../../../../utils/calculations";
 const aliases: Record<string, string> = {
   "1": "mh",
   "malignant-hyperthermia": "mh",

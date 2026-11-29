@@ -194,7 +194,7 @@ function Form({ existing }: { existing?: CaseRecord }) {
               ? current.map((c) => (c.id === record.id ? record : c))
               : [record, ...current],
           );
-          router.replace("/(tabs)/cases");
+          router.replace("/(tabs)/log");
         }}
       />
     </Screen>

@@ -81,7 +81,7 @@ function SettingsForm() {
       <Button
         title="Open case log (all roles)"
         subtle
-        onPress={() => router.push("/(tabs)/cases")}
+        onPress={() => router.push("/(tabs)/log")}
       />
       <Heading>Local institution notes</Heading>
       <Txt muted>

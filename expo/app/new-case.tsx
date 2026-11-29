@@ -1,5 +1,5 @@
 import React from "react";
 import { Redirect } from "expo-router";
 export default function LegacyRoute() {
-  return <Redirect href="/(tabs)/cases/new-case" />;
+  return <Redirect href="/(tabs)/log/new-case" />;
 }

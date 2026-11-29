@@ -50,7 +50,7 @@ export default function Cases() {
       <Button
         title="Log a case"
         disabled={!loaded || !!error}
-        onPress={() => router.push("/(tabs)/cases/new-case")}
+        onPress={() => router.push("/(tabs)/log/new-case")}
       />
       <Panel
         title={`${loaded && !error ? data.length : "—"} recorded cases`}
@@ -157,7 +157,7 @@ export default function Cases() {
             subtle
             onPress={() =>
               router.push({
-                pathname: "/(tabs)/cases/new-case",
+                pathname: "/(tabs)/log/new-case",
                 params: { id: c.id },
               })
             }

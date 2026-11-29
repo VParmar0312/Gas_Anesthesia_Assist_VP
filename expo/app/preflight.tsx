@@ -1,5 +1,5 @@
 import React from "react";
 import { Redirect } from "expo-router";
 export default function LegacyRoute() {
-  return <Redirect href="/(tabs)/home/preflight" />;
+  return <Redirect href="/(tabs)/today/preflight" />;
 }

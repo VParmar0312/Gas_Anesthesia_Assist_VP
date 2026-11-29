@@ -234,7 +234,7 @@ function PediatricForm({ session }: { session: PediatricSession }) {
         <Button
           title="Open crisis references and check scope"
           danger
-          onPress={() => router.push("/(tabs)/crisis")}
+          onPress={() => router.push("/(tabs)/or")}
         />
       </Panel>
       <Button

@@ -32,14 +32,14 @@ import {
 import { appstoreRoutes } from "../content/appstore/library";
 export function entryRoute(entry: Entry): Href {
   if (appstoreRoutes[entry.id]) return appstoreRoutes[entry.id] as Href;
-  if (entry.id === "airway") return "/(tabs)/home/airway-assessment";
-  if (entry.id === "pediatric") return "/(tabs)/home/pediatric-setup";
-  if (entry.id === "preflight") return "/(tabs)/home/preflight";
+  if (entry.id === "airway") return "/(tabs)/today/airway-assessment";
+  if (entry.id === "pediatric") return "/(tabs)/today/pediatric-setup";
+  if (entry.id === "preflight") return "/(tabs)/today/preflight";
   return entry.kind === "tool"
     ? { pathname: "/tool/[id]", params: { id: entry.id } }
     : entry.kind === "crisis"
       ? {
-          pathname: "/(tabs)/crisis/[protocolId]",
+          pathname: "/(tabs)/or/crisis/[protocolId]",
           params: { protocolId: entry.id },
         }
       : { pathname: "/library/[id]", params: { id: entry.id } };

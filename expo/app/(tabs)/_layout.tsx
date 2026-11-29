@@ -1,15 +1,22 @@
 import React from "react";
 import { Tabs } from "expo-router";
 import {
-  Home,
+  CalendarDays,
   ClipboardList,
-  Calculator,
+  HeartPulse,
+  NotebookPen,
   BookOpen,
-  TriangleAlert,
 } from "lucide-react-native";
-import { useTheme } from "../../components/ui";
+import { useGlove, useTheme } from "../../components/ui";
+
+/**
+ * B-16: tabs in the order of a resident's day (ops/design/IA.md §2): Today, Plan, OR, Log, Library.
+ * Crisis protocols open first on the OR tab, so any protocol is two taps from anywhere; detail screens also keep
+ * their header Crisis button.
+ */
 export default function Layout() {
   const t = useTheme();
+  const glove = useGlove();
   return (
     <Tabs
       screenOptions={{
@@ -21,35 +28,45 @@ export default function Layout() {
           borderTopWidth: 1,
           elevation: 8,
           borderTopColor: t.line,
-          height: 72,
+          height: glove ? 88 : 72,
           paddingBottom: 12,
           paddingTop: 6,
         },
-        tabBarLabelStyle: { fontSize: 12, fontWeight: "600" },
+        tabBarLabelStyle: { fontSize: glove ? 14 : 12, fontWeight: "600" },
       }}
     >
       <Tabs.Screen
-        name="home"
+        name="today"
         options={{
-          title: "Home",
-          tabBarIcon: ({ color, size }) => <Home color={color} size={size} />,
+          title: "Today",
+          tabBarIcon: ({ color, size }) => (
+            <CalendarDays color={color} size={size} />
+          ),
         }}
       />
       <Tabs.Screen
-        name="prepare"
+        name="plan"
         options={{
-          title: "Prepare",
+          title: "Plan",
           tabBarIcon: ({ color, size }) => (
             <ClipboardList color={color} size={size} />
           ),
         }}
       />
       <Tabs.Screen
-        name="tools"
+        name="or"
         options={{
-          title: "Tools",
+          title: "OR",
+          tabBarAccessibilityLabel: "OR: crisis protocols and tools",
+          tabBarIcon: ({ size }) => <HeartPulse color={t.danger} size={size} />,
+        }}
+      />
+      <Tabs.Screen
+        name="log"
+        options={{
+          title: "Log",
           tabBarIcon: ({ color, size }) => (
-            <Calculator color={color} size={size} />
+            <NotebookPen color={color} size={size} />
           ),
         }}
       />
@@ -62,16 +79,6 @@ export default function Layout() {
           ),
         }}
       />
-      <Tabs.Screen
-        name="crisis"
-        options={{
-          title: "Crisis",
-          tabBarIcon: ({ color, size }) => (
-            <TriangleAlert color={t.danger} size={size} />
-          ),
-        }}
-      />
-      <Tabs.Screen name="cases" options={{ href: null }} />
     </Tabs>
   );
 }

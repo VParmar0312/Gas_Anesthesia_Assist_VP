@@ -23,7 +23,7 @@ content is kept verbatim in `expo/content/appstore/`.
 | Path | What it is |
 |---|---|
 | `expo/` | The app (D-11: built on the September 2026 refurbishment): Expo SDK 54, React Native 0.81, expo-router 6, TypeScript |
-| `expo/app/` | Routes: tabs (home, prepare, tools, library, crisis, cases), `library/[id]`, `tool/[id]`, `appstore/*` (v1.0.0 screens) |
+| `expo/app/` | Routes: tabs `today`, `plan`, `or` (crisis first, `or/tools`, `or/crisis/[id]`), `log`, `library` (B-16, `ops/design/IA.md`); `library/[id]`, `tool/[id]`, `appstore/*` (v1.0.0 screens); old paths map in `content/routes.ts` |
 | `expo/content/` | Source-linked content, catalog, sources registry, tools; `content/appstore/` holds the v1.0.0 content verbatim |
 | `expo/features/`, `components/`, `services/`, `utils/` | Workflows, UI kit, storage/search/export, pure arithmetic |
 | `expo/tests/` | Node test runner suites (`npm test`); `appstore-parity.test.ts` guards D-12 |

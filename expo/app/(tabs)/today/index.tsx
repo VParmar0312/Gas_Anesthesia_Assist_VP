@@ -154,7 +154,7 @@ export default function Home() {
           subtitle="Transparent arithmetic"
           icon="calculator"
           tone="purple"
-          onPress={() => router.push("/(tabs)/tools")}
+          onPress={() => router.push("/(tabs)/or/tools")}
         />
         <Tile
           title="Drug library"
@@ -186,7 +186,7 @@ export default function Home() {
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Open crisis references"
-        onPress={() => router.push("/(tabs)/crisis")}
+        onPress={() => router.push("/(tabs)/or")}
         style={({ pressed }) => ({
           backgroundColor: t.tones.rose.fill,
           borderColor: t.tones.rose.line,
@@ -241,7 +241,7 @@ export default function Home() {
         <Button
           title="Case history & requirements"
           subtle
-          onPress={() => router.push("/(tabs)/cases")}
+          onPress={() => router.push("/(tabs)/log")}
         />
         <Txt muted size={12}>
           Program verification required. Counts overlap across experience
@@ -270,7 +270,7 @@ export default function Home() {
       <Button
         title="Explore procedure preparation"
         subtle
-        onPress={() => router.push("/(tabs)/prepare")}
+        onPress={() => router.push("/(tabs)/plan")}
       />
       <Button
         title="Preferences, backups & about"
