@@ -2,7 +2,7 @@ import React, { useState, useMemo, useCallback } from 'react';
 import { View, Text, ScrollView, Pressable, StyleSheet, Platform } from 'react-native';
 import { AlertCircle, CheckCircle2, AlertTriangle, ShieldAlert } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
-import Colors from '@/constants/colors';
+import { useLegacyStyles, LegacyColors } from '@/components/ui/legacyPalette';
 
 const STOP_BANG_QUESTIONS = [
   { label: 'S – Snoring', detail: 'Do you snore loudly (louder than talking or heard through closed doors)?' },
@@ -15,7 +15,7 @@ const STOP_BANG_QUESTIONS = [
   { label: 'G – Gender', detail: 'Male gender?' },
 ];
 
-const MALLAMPATI_DESCRIPTIONS = [
+const mallampatiDescriptions = (Colors: LegacyColors) => [
   { grade: 'Class I', detail: 'Soft palate, fauces, entire uvula, and tonsillar pillars visible', risk: 'Lowest difficulty', color: Colors.success },
   { grade: 'Class II', detail: 'Soft palate, fauces, and upper portion of uvula visible', risk: 'Low difficulty', color: Colors.accent },
   { grade: 'Class III', detail: 'Soft palate and base of uvula visible only', risk: 'Moderate difficulty', color: Colors.orange },
@@ -56,6 +56,7 @@ function SegmentedControl({ options, selected, onChange, color }: {
   onChange: (idx: number) => void;
   color: string;
 }) {
+  const { styles } = useLegacyStyles(makeStyles);
   return (
     <View style={styles.segmented}>
       {options.map((opt, idx) => (
@@ -81,6 +82,7 @@ function ToggleRow({ label, options, selected, onChange, abnormalIndex = 1 }: {
   onChange: (idx: number) => void;
   abnormalIndex?: number;
 }) {
+  const { Colors, styles } = useLegacyStyles(makeStyles);
   const isAbnormal = selected === abnormalIndex;
   return (
     <View style={styles.toggleRow}>
@@ -115,6 +117,8 @@ function ToggleRow({ label, options, selected, onChange, abnormalIndex = 1 }: {
 }
 
 export default function AirwayAssessmentScreen() {
+  const { Colors, styles } = useLegacyStyles(makeStyles);
+  const MALLAMPATI_DESCRIPTIONS = useMemo(() => mallampatiDescriptions(Colors), [Colors]);
   const [mallampati, setMallampati] = useState<number>(0);
   const [thyromental, setThyromental] = useState<number>(0);
   const [mouthOpening, setMouthOpening] = useState<number>(0);
@@ -154,7 +158,7 @@ export default function AirwayAssessmentScreen() {
       return { level: 'MODERATE', color: Colors.orange, numericScore: totalFactors };
     }
     return { level: 'LOW RISK', color: Colors.success, numericScore: totalFactors };
-  }, [difficultyFactors, lemonScore, mallampati]);
+  }, [difficultyFactors, lemonScore, mallampati, Colors]);
 
   const backupPlan = useMemo(() => {
     if (riskLevel.level === 'HIGH RISK') {
@@ -195,7 +199,7 @@ export default function AirwayAssessmentScreen() {
     if (stopBangScore >= 5) return { level: 'High Risk OSA', color: Colors.emergency, implication: 'Discuss CPAP, avoid deep sedation, extended PACU monitoring. Optimize sleep apnea pre-op if elective.' };
     if (stopBangScore >= 3) return { level: 'Intermediate Risk', color: Colors.orange, implication: 'Judicious sedation. Avoid benzodiazepines in elderly. Have reversal agents ready.' };
     return { level: 'Low Risk', color: Colors.success, implication: 'Standard monitoring. Routine PACU care.' };
-  }, [stopBangScore]);
+  }, [stopBangScore, Colors]);
 
   const tabs = [
     { key: 'airway' as const, label: 'Airway Exam' },
@@ -365,7 +369,7 @@ export default function AirwayAssessmentScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.background },
   content: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 40 },
   riskBanner: {
