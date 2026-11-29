@@ -13,7 +13,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 |---|---|---|---|
 | A. Adopt the studio kit | 7 | 7 | Complete |
 | 0. Plan (research and specification) | 8 | 8 | Complete |
-| B. Baseline, design system and UI/UX | 12 | 40 | In progress; 1 blocked |
+| B. Baseline, design system and UI/UX | 13 | 40 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 1 | 26 | In progress; 1 blocked |
 | D. Case log and ACGME filing | 2 | 42 | In progress; 1 blocked |
 | E. Paste-to-plan | 1 | 36 | In progress; 2 blocked |
@@ -114,7 +114,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | B-25 Accessibility baseline audit | todo |  | Automated pass on the web export plus a VoiceOver checklist; counts before Phase L |
 | B-26 Carry every App Store v1.0.0 screen and monograph into 2.0 | done | commit 94588a6; tests/appstore-parity.test.ts (4 tests) | D-12: calculators, pediatric sizing and doses, 67 drugs, anticoagulation, airway, 13 crisis protocols under /appstore; library shows all 67 |
 | B-27 Re-skin the v1 screens into the 2.0 design system | done | commits 33756e3, ab3a565, 063b4e5, 5764820, 4f4f2cb, 0af3505; tests/tokens.test.ts (legacy pairs, v1 colours, no fixed palette) | Same content and formulas; tokens, Dynamic Type, VoiceOver; one screen per commit. Before (29 Nov 2026): the v1 palette in `constants/colors.ts` (6 files) has `textTertiary` #5A5F72 at 2.65:1 on cards and 3.14:1 on the background, below 4.5:1; after: tokens tested in `tests/tokens.test.ts` Screen 1/6 calculators: rendered text under 4.5:1 9/32 (min 2.65) -> 0/32 (min 5.45 light, 7.71 dark). Left: pediatric, airway, references, crisis index, crisis protocol. Dynamic Type and VoiceOver are B-09 and B-10 Rendered text under 4.5:1, before -> after: calculators 9/32 -> 0, pediatric 8/32 -> 0, crisis list 0/42 -> 0, MH protocol 9/39 -> 0, airway 1/33 -> 0, references 59/239 + 63/127 + 6/43 -> 0; light mode now light; visible text identical on every screen. Dynamic Type and VoiceOver stay with B-09 and B-10 |
-| B-28 Glove mode | todo |  | Large edge-to-edge targets (≥ 60 pt), steppers and big numeric keypad instead of sliders, swipe and long-press alternatives, no small toggles; one setting, remembered |
+| B-28 Glove mode | done | commit a89713d; tests/stepper.test.ts (6); Playwright: smallest target 34 -> 64 px (glove on), +1 tap 70 -> 71 kg | Large edge-to-edge targets (≥ 60 pt), steppers and big numeric keypad instead of sliders, swipe and long-press alternatives, no small toggles; one setting, remembered Quick switch on the OR tab comes with B-16; swipe alternatives with B-11 |
 | B-29 Voice control | todo |  | "Open pediatric sizing", "weight 24 kilos", "log same block again"; on-device speech; works hands-free |
 | B-30 Global search across tools, drugs, cases, setups and blocks | todo |  | Typo-tolerant; voice search |
 | B-31 Personal notes on any entry | todo |  | Vargo parity; on device, synced end-to-end encrypted |
