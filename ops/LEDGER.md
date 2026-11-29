@@ -15,7 +15,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | 0. Plan (research and specification) | 8 | 8 | Complete |
 | B. Baseline, design system and UI/UX | 15 | 40 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 1 | 26 | In progress; 1 blocked |
-| D. Case log and ACGME filing | 2 | 42 | In progress; 1 blocked |
+| D. Case log and ACGME filing | 3 | 42 | In progress; 1 blocked |
 | E. Paste-to-plan | 1 | 36 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
 | G. Calculators | 0 | 41 | Not started; 1 blocked |
@@ -158,7 +158,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 
 | Item | Status | Evidence | Notes |
 |---|---|---|---|
-| D-01 ACGME rules data file | todo |  | `content/acgme/rules.v1.json` from ACGME-RULES §2–3 with PR section and effective date per row; tests for nesting |
+| D-01 ACGME rules data file | done | commit 71fff5b; expo/content/acgme/rules.v1.json; tests/acgme-rules.test.ts (6) | `content/acgme/rules.v1.json` from ACGME-RULES §2–3 with PR section and effective date per row; tests for nesting From ops/ACGME-RULES.md (read 28 Nov 2026); <3-month PR sub-item label to re-check when acgme.org is reachable |
 | D-02 Case model matching the ACGME form | todo |  | ACGME-RULES §4 fields; Procedures and Pain bodies |
 | D-03 Migrate existing case logs | todo |  | Legacy facts become cases marked for reconciliation; old counters never trusted |
 | D-04 Correct the minimums shown | todo |  | Corrections table: main shows non-ACGME rows (Total 600, difficult intubations, lines, ICU months) and wrong pediatric numbers; needs GAS2-02 for the shipped build |
