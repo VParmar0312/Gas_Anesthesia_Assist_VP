@@ -170,3 +170,12 @@ test("D-12: the private label and note are cleaned before storing; staff names s
   assert.equal(findings.length, 2);
   assert.equal(cleanPrivateFields(draftFromTemplate(starterTemplates[0], ctx)).findings.length, 0);
 });
+
+test("D-09: known sites and attendings, most recent first, case-insensitive duplicates folded", async () => {
+  const { knownValues } = await import("../content/acgme/quickLog");
+  const mk = (date: string, site: string, attending: string) => ({ ...draftFromTemplate(starterTemplates[0], ctx), date, site, attending });
+  const cases = [mk("2027-08-01", "Main OR", "Ada Okafor"), mk("2027-08-03", "L&D", "Ben Ito"), mk("2027-08-02", "main or", "ada okafor"), mk("2027-08-03", "ASC", "")];
+  assert.deepEqual(knownValues(cases, "site"), ["ASC", "L&D", "main or"]);
+  assert.deepEqual(knownValues(cases, "attending"), ["Ben Ito", "ada okafor"]);
+  assert.deepEqual(knownValues([], "site"), []);
+});

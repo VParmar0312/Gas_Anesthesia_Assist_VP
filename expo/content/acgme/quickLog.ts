@@ -308,3 +308,20 @@ export const staffNames = (cases: AcgmeCase[], draft?: AcgmeCase) => [
       .filter(Boolean),
   ),
 ];
+
+/**
+ * D-09: sites and attendings the resident has already used, most recent first, so the confirm card offers them as
+ * one-tap choices with the exact spelling the ACGME form expects (no retyping, no near-duplicates).
+ */
+export function knownValues(cases: AcgmeCase[], key: "site" | "attending", limit = 8): string[] {
+  const seen = new Map<string, string>();
+  const ordered = cases
+    .map((c, i) => ({ c, i }))
+    .sort((a, b) => b.c.date.localeCompare(a.c.date) || b.i - a.i);
+  for (const { c } of ordered) {
+    const value = c[key].trim();
+    const k = value.toLowerCase();
+    if (value && !seen.has(k)) seen.set(k, value);
+  }
+  return [...seen.values()].slice(0, limit);
+}

@@ -43,6 +43,7 @@ import {
   asUnfinished,
   cleanPrivateFields,
   staffNames,
+  knownValues,
 } from "../content/acgme/quickLog";
 import { describeFindings } from "../utils/deidentify";
 import { rules } from "../content/acgme/rules";
@@ -291,6 +292,23 @@ export default function QuickLog() {
           </Txt>
           {(!draft.site.trim() || !draft.attending.trim()) && (
             <>
+              {!draft.site.trim() && knownValues(cases, "site").length > 0 && (
+                <Choice
+                  label="Site"
+                  options={knownValues(cases, "site")}
+                  value={draft.site}
+                  onChange={(v) => set({ site: v })}
+                />
+              )}
+              {!draft.attending.trim() &&
+                knownValues(cases, "attending").length > 0 && (
+                  <Choice
+                    label="Attending"
+                    options={knownValues(cases, "attending")}
+                    value={draft.attending}
+                    onChange={(v) => set({ attending: v })}
+                  />
+                )}
               <Field
                 label="Site (as on your ACGME list)"
                 value={draft.site}
@@ -334,11 +352,27 @@ export default function QuickLog() {
               onChange={(v) => set({ note: v.slice(0, 1000) })}
               multiline
             />
+            {knownValues(cases, "site").length > 0 && (
+              <Choice
+                label="Recent sites"
+                options={knownValues(cases, "site")}
+                value={draft.site}
+                onChange={(v) => set({ site: v })}
+              />
+            )}
             <Field
               label="Site"
               value={draft.site}
               onChange={(v) => set({ site: v })}
             />
+            {knownValues(cases, "attending").length > 0 && (
+              <Choice
+                label="Recent attendings"
+                options={knownValues(cases, "attending")}
+                value={draft.attending}
+                onChange={(v) => set({ attending: v })}
+              />
+            )}
             <Field
               label="Attending"
               value={draft.attending}
