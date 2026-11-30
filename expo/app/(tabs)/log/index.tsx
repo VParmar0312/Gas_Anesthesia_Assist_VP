@@ -32,6 +32,7 @@ import { rules } from "../../../content/acgme/rules";
 import QuickLog, { localDate } from "../../../features/QuickLog";
 import CaseList from "../../../features/CaseList";
 import HowCasesCount from "../../../features/HowCasesCount";
+import ExportCases from "../../../features/ExportCases";
 import { CaseRecord, deriveRequirements } from "../../../content/cases";
 export default function Cases() {
   const router = useRouter();
@@ -91,6 +92,7 @@ export default function Cases() {
       {error && <Notice error>{error}</Notice>}
       <QuickLog />
       <CaseList />
+      <ExportCases />
       <Button
         title="Rotation schedule"
         subtle
