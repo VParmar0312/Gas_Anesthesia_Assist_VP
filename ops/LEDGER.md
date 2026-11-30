@@ -15,7 +15,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | 0. Plan (research and specification) | 8 | 8 | Complete |
 | B. Baseline, design system and UI/UX | 15 | 40 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 1 | 26 | In progress; 1 blocked |
-| D. Case log and ACGME filing | 19 | 45 | In progress; 1 blocked |
+| D. Case log and ACGME filing | 20 | 46 | In progress; 1 blocked |
 | E. Paste-to-plan | 2 | 36 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
 | G. Calculators | 0 | 41 | Not started; 1 blocked |
@@ -217,7 +217,8 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | D-32 Tonight's board: paste the OR board, one plan per case | todo |  | On-device parser; no patient fields kept (ADR-002) |
 | D-33 Log all ready | todo |  | Only complete cases dated today |
 | D-34 Case-list import with de-identification | todo |  | Paste, CSV or PDF; every row shown; duplicates skipped; nothing written until "Add N" |
-| D-35 Export: CSV, JSON and credentialing PDF | todo |  | CSV formula escaping kept from refurb |
+| D-35 Export: CSV, JSON and credentialing PDF | done | commit ca12d06; expo/content/acgme/exportCases.ts; tests/export-cases.test.ts (4); Playwright downloads checked | CSV formula escaping kept from refurb PDF via printable HTML; native PDF is D-35a |
+| D-35a Native PDF of the credentialing summary | todo |  | expo-print is a native module: add with the development client (B-03c); the printable HTML works today |
 | D-36 Graduation export prompt | todo |  | ACGME logs become view-only after archival |
 | D-37 Desktop extension specification | done | `ops/adr/ADR-001-acgme-filing.md` §8 | Build decision is row K-09 |
 | D-38 Resident's own agent queue specification | done | `ops/adr/ADR-001-acgme-filing.md` §9 | Queue and result schemas specified |
