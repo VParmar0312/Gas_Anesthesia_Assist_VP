@@ -15,7 +15,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | 0. Plan (research and specification) | 8 | 8 | Complete |
 | B. Baseline, design system and UI/UX | 15 | 40 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 1 | 26 | In progress; 1 blocked |
-| D. Case log and ACGME filing | 9 | 43 | In progress; 1 blocked |
+| D. Case log and ACGME filing | 11 | 43 | In progress; 1 blocked |
 | E. Paste-to-plan | 1 | 36 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
 | G. Calculators | 0 | 41 | Not started; 1 blocked |
@@ -186,8 +186,8 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | D-03 Migrate existing case logs | done | commit 3178aaf; expo/content/acgme/migrate.ts; tests/migrate.test.ts (7); Playwright: progress unchanged by the move, confirm flow | Legacy facts become cases marked for reconciliation; old counters never trusted Non-destructive: old store kept; old counters not trusted (become notes) |
 | D-04 Correct the minimums shown | done | commit 77bbd1b; tests/acgme-rules.test.ts (D-04/D-42 tests); Corrections table row | Corrections table: main shows non-ACGME rows (Total 600, difficult intubations, lines, ICU months) and wrong pediatric numbers; needs GAS2-02 for the shipped build 2.0 shows the 15 PR minimums from rules.v1; v1 rows not imported by any screen |
 | D-05 Two-tap case entry | done | commit 4008f72; tests/quick-log.test.ts (7); Playwright: 2 taps, ~0.4 s, first case asks site/attending once | Template or last case → confirm Stored apart from CaseRecord until D-03 |
-| D-06 Partial cases and the "will count" indicator | todo |  | Shows which ACGME categories a case will count toward Part done (commit 4008f72): the confirm card lists the minimums a case counts toward; saving partial cases is left |
-| D-07 Templates | todo |  | Create from a case; starter templates (OB epidural, cesarean, peds, cardiac CPB, regional, GI) Part done (commit 4008f72): 7 starter templates in content/acgme/quickLog.ts; creating a template from a case is left |
+| D-06 Partial cases and the "will count" indicator | done | commit 834cd9b; asUnfinished (tests/quick-log.test.ts); confirm card lists counts toward; Playwright: unfinished case under To confirm | Shows which ACGME categories a case will count toward Part done (commit 4008f72): the confirm card lists the minimums a case counts toward; saving partial cases is left |
+| D-07 Templates | done | commit 834cd9b; templateFromCase, isTemplates (tests/quick-log.test.ts); Playwright: own template reused in 2 taps | Create from a case; starter templates (OB epidural, cesarean, peds, cardiac CPB, regional, GI) Part done (commit 4008f72): 7 starter templates in content/acgme/quickLog.ts; creating a template from a case is left 7 starters plus the resident's own |
 | D-08 Copy last case and same block again | done | commit 4008f72; draftFromCase (tests/quick-log.test.ts); Playwright: same as last case saved in 2 taps | Private note never copied; age band confirmed No private note field exists in the case model; age band is on the confirm card |
 | D-09 Sites, attendings, surgeons and rooms lists | todo |  | Attending carries the exact name the ACGME form expects |
 | D-10 Rotation schedule and calendar import | todo |  | 13 blocks; ICS import |
