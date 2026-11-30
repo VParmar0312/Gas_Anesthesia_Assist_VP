@@ -1,0 +1,75 @@
+/** D-02: the ACGME-shaped case model and the minimums each case counts toward. Synthetic cases only. */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { caseProblems, minimumsCountedBy, newCaseId, ProcedureCase, PainCase } from "../content/acgme/caseModel";
+
+const base: ProcedureCase = {
+  kind: "procedure",
+  caseId: "G-7K3Q9",
+  date: "2027-08-14",
+  yearInProgram: 2,
+  ageBand: "12 to <65 years",
+  site: "Main OR",
+  attending: "Attending A",
+  asa: 2,
+  emergency: false,
+  anesthesia: ["General"],
+  lifeThreatening: "None",
+  difficultAirway: "None",
+  airwayTechniques: [],
+  vascularAccess: [],
+  monitoring: [],
+};
+
+test("an adult general anesthetic with no category counts toward nothing", () => {
+  assert.deepEqual(minimumsCountedBy(base), []);
+  assert.deepEqual(caseProblems(base), []);
+});
+
+test("pediatric bands nest: <3 months counts toward <12 y, <3 y and <3 mo", () => {
+  assert.deepEqual(minimumsCountedBy({ ...base, ageBand: "<3 months" }), ["peds-under-12y", "peds-under-3y", "peds-under-3mo"]);
+  assert.deepEqual(minimumsCountedBy({ ...base, ageBand: "3 months to <3 years" }), ["peds-under-12y", "peds-under-3y"]);
+  assert.deepEqual(minimumsCountedBy({ ...base, ageBand: "3 to <12 years" }), ["peds-under-12y"]);
+});
+
+test("cardiac on bypass counts toward cardiac and its nested bypass minimum", () => {
+  assert.deepEqual(minimumsCountedBy({ ...base, category: "Cardiac with CPB" }), ["cardiac", "cardiac-cpb"]);
+  assert.deepEqual(minimumsCountedBy({ ...base, category: "Cardiac without CPB" }), ["cardiac"]);
+});
+
+test("two techniques count twice: cesarean under CSE counts cesarean, epidural and spinal", () => {
+  assert.deepEqual(
+    minimumsCountedBy({ ...base, category: "High-risk cesarean section", anesthesia: ["Combined spinal-epidural"] }),
+    ["cesarean", "epidural", "spinal"],
+  );
+  assert.deepEqual(minimumsCountedBy({ ...base, anesthesia: ["General", "Peripheral nerve block, continuous"] }), ["peripheral-nerve-block"]);
+});
+
+test("life-threatening pathology and intracerebral categories", () => {
+  assert.deepEqual(minimumsCountedBy({ ...base, category: "Intracerebral, endovascular", lifeThreatening: "Trauma" }), ["intracerebral", "life-threatening"]);
+  assert.deepEqual(minimumsCountedBy({ ...base, category: "Major vessel, endovascular" }), ["major-vessel"]);
+});
+
+test("pain entries: only a new patient evaluation counts toward the pain minimum", () => {
+  const pain: PainCase = { kind: "pain", caseId: "G-2H8MZ", date: "2027-09-01", yearInProgram: 3, ageBand: "≥65 years", site: "Pain clinic", attending: "Attending B", pain: "New patient evaluation" };
+  assert.deepEqual(minimumsCountedBy(pain), ["pain-initial-evaluation"]);
+  assert.deepEqual(minimumsCountedBy({ ...pain, pain: "Post-operative evaluation" }), []);
+});
+
+test("problems list names every missing field", () => {
+  const bad = { ...base, caseId: "MRN123456", date: "14/08/2027", site: " ", attending: "", anesthesia: [] } as ProcedureCase;
+  assert.deepEqual(caseProblems(bad), [
+    "Case ID must be a Gas label (G- and five characters)",
+    "Case date",
+    "Site",
+    "Attending",
+    "Anesthesia type",
+  ]);
+});
+
+test("case IDs are random Gas labels with no ambiguous characters", () => {
+  const ids = new Set(Array.from({ length: 200 }, () => newCaseId()));
+  assert.ok(ids.size > 190);
+  for (const id of ids) assert.match(id, /^G-[2-9A-HJ-NP-Z]{5}$/);
+  assert.equal(newCaseId(() => 0), "G-22222");
+});

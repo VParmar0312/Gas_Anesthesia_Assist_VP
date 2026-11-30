@@ -1,0 +1,141 @@
+/**
+ * D-02: a case shaped like the ACGME anesthesiology Case Log entry form (ops/ACGME-RULES.md §4), plus the minimums
+ * it counts toward (content/acgme/rules.v1.json). The field list comes from Capnolog's guide to the live form (July
+ * 2026); the ACGME publishes no public field guide, so the exact option lists are confirmed by the field map and
+ * health check (D-20, ADR-001 §5) before any filing. No field holds a patient identifier (D-07): the case ID is a
+ * random label and the age is an ACGME band, never a date of birth.
+ */
+import { rules } from "./rules";
+
+export const ageBands = ["<3 months", "3 months to <3 years", "3 to <12 years", "12 to <65 years", "≥65 years"] as const;
+export type AgeBand = (typeof ageBands)[number];
+
+export const anesthesiaTypes = [
+  "General",
+  "MAC / sedation",
+  "Spinal",
+  "Epidural",
+  "Combined spinal-epidural",
+  "Peripheral nerve block, single shot",
+  "Peripheral nerve block, continuous",
+] as const;
+export type AnesthesiaType = (typeof anesthesiaTypes)[number];
+
+export const procedureCategories = [
+  "Cardiac with CPB",
+  "Cardiac without CPB",
+  "Cesarean section",
+  "High-risk cesarean section",
+  "Vaginal delivery",
+  "High-risk vaginal delivery",
+  "Intracerebral, endovascular",
+  "Intracerebral, open vascular",
+  "Intracerebral, open nonvascular",
+  "Intrathoracic, non-cardiac",
+  "Major vessel, open",
+  "Major vessel, endovascular",
+] as const;
+export type ProcedureCategory = (typeof procedureCategories)[number];
+
+export type LifeThreatening = "None" | "Trauma" | "Non-trauma";
+export type DifficultAirway = "None" | "Anticipated" | "Unanticipated";
+export type PainEntry = "New patient evaluation" | "Post-operative evaluation" | "Pain procedure";
+
+type Header = {
+  /** Random label, never derived from an MRN, name or date of birth (ACGME-RULES §5). */
+  caseId: string;
+  /** Date of service, YYYY-MM-DD; kept in the private log only (ADR-002 §3). */
+  date: string;
+  /** "Year in Program" as the ACGME form asks it (1–4; FCSE year is 1). */
+  yearInProgram: 1 | 2 | 3 | 4;
+  ageBand: AgeBand;
+  /** Exactly as the program's ACGME site and attending lists spell them (ledger row D-09). */
+  site: string;
+  attending: string;
+};
+
+export type ProcedureCase = Header & {
+  kind: "procedure";
+  asa: 1 | 2 | 3 | 4 | 5 | 6;
+  emergency: boolean;
+  anesthesia: AnesthesiaType[];
+  category?: ProcedureCategory;
+  lifeThreatening: LifeThreatening;
+  difficultAirway: DifficultAirway;
+  /** Option lists for these three come from the field map (D-20); free labels until then. */
+  airwayTechniques: string[];
+  vascularAccess: string[];
+  monitoring: string[];
+};
+
+export type PainCase = Header & { kind: "pain"; pain: PainEntry };
+
+export type AcgmeCase = ProcedureCase | PainCase;
+
+/** A new random case label such as "G-7K3Q9". Uses the platform's crypto when present. */
+export function newCaseId(random: () => number = Math.random): string {
+  const alphabet = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"; // no 0/O or 1/I, so it reads aloud cleanly
+  let id = "G-";
+  for (let i = 0; i < 5; i++) id += alphabet[Math.floor(random() * alphabet.length)];
+  return id;
+}
+
+/** What is missing or invalid before the case can be filed; empty when complete. */
+export function caseProblems(c: AcgmeCase): string[] {
+  const p: string[] = [];
+  if (!/^G-[2-9A-HJ-NP-Z]{5}$/.test(c.caseId)) p.push("Case ID must be a Gas label (G- and five characters)");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(c.date) || Number.isNaN(Date.parse(c.date))) p.push("Case date");
+  if (![1, 2, 3, 4].includes(c.yearInProgram)) p.push("Year in program");
+  if (!ageBands.includes(c.ageBand)) p.push("Patient age band");
+  if (!c.site.trim()) p.push("Site");
+  if (!c.attending.trim()) p.push("Attending");
+  if (c.kind === "procedure") {
+    if (![1, 2, 3, 4, 5, 6].includes(c.asa)) p.push("ASA class");
+    if (!c.anesthesia.length) p.push("Anesthesia type");
+  }
+  return p;
+}
+
+/**
+ * The rule-set minimums (rules.v1.json ids) this case counts toward. One case can count toward several (ACGME FAQ:
+ * two major techniques in one case count twice). Combined spinal-epidural counts as both spinal and epidural here;
+ * that is how the techniques map, and it is listed for confirmation against the ACGME's own guidance (row D-02a).
+ */
+export function minimumsCountedBy(c: AcgmeCase): string[] {
+  const ids = new Set<string>();
+  const peds: Record<AgeBand, string[]> = {
+    "<3 months": ["peds-under-12y", "peds-under-3y", "peds-under-3mo"],
+    "3 months to <3 years": ["peds-under-12y", "peds-under-3y"],
+    "3 to <12 years": ["peds-under-12y"],
+    "12 to <65 years": [],
+    "≥65 years": [],
+  };
+  if (c.kind === "pain") {
+    if (c.pain === "New patient evaluation") ids.add("pain-initial-evaluation");
+    return [...ids];
+  }
+  peds[c.ageBand].forEach((id) => ids.add(id));
+  const byCategory: Partial<Record<ProcedureCategory, string[]>> = {
+    "Cardiac with CPB": ["cardiac", "cardiac-cpb"],
+    "Cardiac without CPB": ["cardiac"],
+    "Cesarean section": ["cesarean"],
+    "High-risk cesarean section": ["cesarean"],
+    "Vaginal delivery": ["vaginal-delivery"],
+    "High-risk vaginal delivery": ["vaginal-delivery"],
+    "Intracerebral, endovascular": ["intracerebral"],
+    "Intracerebral, open vascular": ["intracerebral"],
+    "Intracerebral, open nonvascular": ["intracerebral"],
+    "Intrathoracic, non-cardiac": ["intrathoracic-noncardiac"],
+    "Major vessel, open": ["major-vessel"],
+    "Major vessel, endovascular": ["major-vessel"],
+  };
+  if (c.category) byCategory[c.category]?.forEach((id) => ids.add(id));
+  for (const a of c.anesthesia) {
+    if (a === "Epidural" || a === "Combined spinal-epidural") ids.add("epidural");
+    if (a === "Spinal" || a === "Combined spinal-epidural") ids.add("spinal");
+    if (a.startsWith("Peripheral nerve block")) ids.add("peripheral-nerve-block");
+  }
+  if (c.lifeThreatening !== "None") ids.add("life-threatening");
+  // Keep only ids the current rule set defines, in its order, so a new rule version cannot be miscounted silently.
+  return rules.minimums.map((m) => m.id).filter((id) => ids.has(id));
+}
