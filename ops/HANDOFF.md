@@ -23,36 +23,38 @@ studio-hq PORTFOLIO and OWNER-QUEUE, and tell me the next row.
 
 ## 2. Where things stand
 
-Run `python3 scripts/ledger.py summary` for the live table. On 2026-11-30 (end of the third run): **37 of 506 rows done**
-(A 7/7, 0 8/8, B 15/40, C 1/26, D 5/42, E 1/36; the rest not started). `main` holds 2.0 since PR #7 (29 Nov 2026);
-work continues on `claude/gas-2-0-plan-vpqc9l`.
+Run `python3 scripts/ledger.py summary` for the live table. On 2026-11-30 (end of the fourth run): **39 of 507 rows done**
+(A 7/7, 0 8/8, B 15/40, C 1/26, D 6/43, E 1/36, V 1/97; the rest not started). `main` holds 2.0 since PR #7; work
+continues on `claude/gas-2-0-plan-vpqc9l`.
 
-**Done so far:** baseline and store identity (B-01, B-02, B-04); CI (B-05); v1 content carried in (B-26); EAS repo
-set-up and migration guide (B-03, ADR-004); AI design and budgets (E-00, ADR-005); audit 29 → 19 (B-06); review labels
-removed (B-34); IA (B-07); tested tokens (B-08); v1 screens on the tokens (B-27); glove mode (B-28). This run:
-**v1 pediatric sizes and doses and the v1 anticoagulation rows shown inside the 2.0 screens (B-35)**; **navigation shell
-Today / Plan / OR / Log / Library with old paths mapped (B-16)**; **ACGME rules as versioned data (D-01)**; **the case
-log reads its minimums from it, and the v1 non-ACGME minimums are never shown (D-04, D-42)**.
+**This run:** owner answers recorded (D-28 succinylcholine age cut-off, D-29 re-read ASRA; GAS2-22 answered by the PDF
+in the studio Drive, file ID in `studio-hq/knowledge/anesthesia/DRIVE-FILES.csv`). **The anticoagulation table is now
+the v1 table corrected against the ASRA 5th edition** (`expo/content/anticoagulants.ts`; 14 of 15 rows changed, all in
+Corrections; the v1 rows stay verbatim in `content/appstore/drugs.v1.ts`). **Pediatric succinylcholine** uses 2 mg/kg
+under 1 year of age (M&M 7e ch 42). **D-02** case model shaped like the ACGME form, with the minimums each case counts
+toward (`expo/content/acgme/caseModel.ts`).
 
-**Owner side, in progress:** GAS2-15 (EAS) then GAS2-20 (Anthropic). Do not ask. **New owner item:** GAS2-22 (the ASRA
-5th edition text, for V-calc Anticoagulant table and GAS2-C3). **For an attending:** GAS2-C2 (v1 succinylcholine
-2 mg/kg threshold in kilograms), GAS2-C3 (v1 prophylactic enoxaparin restart order).
+Earlier runs: baseline, CI, v1 content carried in, EAS repo set-up (ADR-004), AI design (ADR-005), audit 29 → 19, review
+labels removed, IA, tokens, v1 screens on tokens, glove mode, v1 values in 2.0 screens (B-35), navigation shell (B-16),
+ACGME rules data (D-01), minimums corrected (D-04, D-42).
 
-**Next row (plan order):** D-02 (case model matching the ACGME form, `ops/ACGME-RULES.md` §4), then D-05 (two-tap
-entry), D-07 templates, D-08 copy last case, D-16 progress with pace (reads `content/acgme/rules.ts`), B-17 Today
-screen, B-09/B-10. `ledger.py` prints B-03c because it is first in file order; B-03c waits for a native module.
+**Owner side, in progress:** GAS2-15 (EAS) then GAS2-20 (Anthropic). Do not ask.
 
-## 3. Starting checks (expected 2026-11-30, end of the third run)
+**Next row (plan order):** D-05 two-tap entry (uses `caseModel.ts`), D-06 "will count" indicator (`minimumsCountedBy`),
+D-07 templates, D-08 copy last case, D-16 progress with pace, then B-17 Today screen and B-09/B-10. Open checks needing
+the research environment (acgme.org): D-02a (CSE counting) and the <3-month PR label in `rules.v1.json`.
+
+## 3. Starting checks (expected 2026-11-30, end of the fourth run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 71 of 71 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 84 of 84 tests, "Content structure valid"
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
 npm audit                      # 19 findings: 15 moderate, 4 high, 0 critical (B-06a needs Expo SDK upgrades)
 cd ..
-python3 scripts/ledger.py summary   # 37 / 506
+python3 scripts/ledger.py summary   # 39 / 507
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
@@ -89,6 +91,13 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
 
 ## 6. Lessons learned
 
+- 2026-11-30 (4th): a file the owner adds to the Drive is not in DRIVE-FILES.csv; one narrow `search_files` query
+  (created after a date, PDF) found it without listing folders. Add its row to the CSV at once.
+- 2026-11-30 (4th): two-column guideline PDFs scramble with `pdftotext -layout`; use plain `pdftotext`, join lines,
+  then split on the grade markers ("(grade IIC)") to list every recommendation. Read the exact sentence before using it.
+- 2026-11-30 (4th): for a corrected table, store which fields changed and test that list against the v1 data; the
+  test caught an unlisted change in this run, and the Corrections rows were generated from the same data.
+- 2026-11-30 (4th): the v1 anticoagulation table has 15 rows, not 16 as an earlier commit message and report said.
 - 2026-11-30 (3rd): this run's environment reached neither acgme.org nor rapm.bmj.com nor doi.org (connection refused);
   PubMed via its connector works but lists the ASRA 5th edition without full text. Sources for Phase V need the
   research environment or files in the studio Drive.
