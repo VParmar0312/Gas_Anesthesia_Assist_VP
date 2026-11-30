@@ -73,6 +73,11 @@ Node 22.23.5, npm 10.9.9 in the cloud image.
 
 ## 4. Ground rules and owner decisions
 
+**D-32:** any session that changes, adds or questions clinical content adds a line to `ops/TESTFLIGHT-REVIEW.md` (where
+in the app, what to check, source, where logged). Content review happens with attendings in TestFlight; it never blocks
+rows.
+
+
 `ops/DECISIONS.md` D-01–D-26 bind; D-02 and D-06 are superseded by D-13 and D-12. Most important for a build session:
 build on `expo/` (D-11); nothing in the v1.0.0 app is withheld or gated, and values change only with a cited source
 (D-12); ACGME: background tab, Submit in Gas, filed only after read-back, session stays on the device (D-13); dose
