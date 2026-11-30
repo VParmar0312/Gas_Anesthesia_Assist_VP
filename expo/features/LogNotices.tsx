@@ -1,0 +1,108 @@
+/** D-36 graduation export reminder and D-29 year-in-program mismatch warning, shown at the top of the Log tab. */
+import React, { useState } from "react";
+import { AsyncButton, Button, Card, Notice, Txt } from "../components/ui";
+import { acgmeCaseStore, preferencesStore, useStore } from "../services/data";
+import { exportText } from "../services/export";
+import {
+  acgmeCasesJson,
+  credentialingHtml,
+} from "../content/acgme/exportCases";
+import {
+  fixYears,
+  graduationPrompt,
+  yearMismatches,
+  expectedYear,
+} from "../content/acgme/graduation";
+import { deriveRequirements } from "../content/cases";
+import { localDate } from "./QuickLog";
+
+export default function LogNotices() {
+  const { data: prefs } = useStore(preferencesStore);
+  const { data: cases } = useStore(acgmeCaseStore);
+  const [showMismatches, setShowMismatches] = useState(false);
+  if (!prefs.residencyStart) return null;
+  const residency = {
+    start: prefs.residencyStart,
+    years: prefs.residencyYears === "4" ? (4 as const) : (3 as const),
+  };
+  const today = localDate();
+  const prompt = graduationPrompt(residency, today, prefs.lastExportAt);
+  const mismatched = yearMismatches(cases, residency);
+  const remember = () =>
+    preferencesStore.update((p) => ({
+      ...p,
+      lastExportAt: new Date().toISOString(),
+    }));
+  return (
+    <>
+      {prompt && (
+        <Card tone="amber">
+          <Txt bold>Keep a copy before you graduate</Txt>
+          <Txt>{prompt}</Txt>
+          <AsyncButton
+            title="Export full backup (JSON)"
+            action={async () => {
+              await exportText(
+                `gas-cases-${today}.json`,
+                acgmeCasesJson(cases, new Date()),
+              );
+              await remember();
+            }}
+          />
+          <AsyncButton
+            title="Export printable summary"
+            action={async () => {
+              await exportText(
+                `gas-case-summary-${today}.html`,
+                credentialingHtml(
+                  cases,
+                  deriveRequirements([], cases),
+                  new Date(),
+                ),
+                "text/html",
+              );
+              await remember();
+            }}
+          />
+        </Card>
+      )}
+      {mismatched.length > 0 && (
+        <Card tone="amber">
+          <Txt
+            bold
+          >{`${mismatched.length} case${mismatched.length === 1 ? "" : "s"}: year in program differs from your residency dates`}</Txt>
+          <Txt muted size={13}>
+            {`Counted from your residency start (${residency.start}). Fixing changes only your copy in Gas; check the same cases on ACGME yourself.`}
+          </Txt>
+          <Button
+            title={showMismatches ? "Hide the cases" : "See the cases"}
+            subtle
+            onPress={() => setShowMismatches((v) => !v)}
+          />
+          {showMismatches &&
+            mismatched
+              .slice(0, 20)
+              .map((c) => (
+                <Txt
+                  key={c.caseId}
+                  size={13}
+                >{`${c.date} · ${c.caseId} · year ${c.yearInProgram} → ${expectedYear(residency, c.date)}`}</Txt>
+              ))}
+          <Button
+            title="Fix my year"
+            onPress={() =>
+              void acgmeCaseStore.update((v) => fixYears(v, residency))
+            }
+          />
+        </Card>
+      )}
+      {mismatched.length === 0 && !prompt ? null : (
+        <Notice>
+          {
+            "These notes are from your own dates; ACGME is the system of record."
+          }
+        </Notice>
+      )}
+    </>
+  );
+}

@@ -1,7 +1,7 @@
 /** D-35: export the ACGME-shaped cases as CSV, a JSON backup, or a printable summary (Print > Save as PDF). */
 import React, { useState } from "react";
 import { Accordion, AsyncButton, Check, Notice, Txt } from "../components/ui";
-import { acgmeCaseStore, useStore } from "../services/data";
+import { acgmeCaseStore, preferencesStore, useStore } from "../services/data";
 import { exportText } from "../services/export";
 import {
   acgmeCasesCsv,
@@ -16,6 +16,12 @@ export default function ExportCases() {
   const [includePrivate, setIncludePrivate] = useState(false);
   const [message, setMessage] = useState("");
   const stamp = localDate();
+  // D-36: remember the last export so the graduation reminder knows a copy exists.
+  const remember = () =>
+    preferencesStore.update((p) => ({
+      ...p,
+      lastExportAt: new Date().toISOString(),
+    }));
   return (
     <Accordion title="Export cases" tone="blue">
       <Txt muted size={13}>
@@ -35,6 +41,7 @@ export default function ExportCases() {
             acgmeCasesCsv(cases, includePrivate),
             "text/csv",
           );
+          await remember();
           setMessage("CSV exported.");
         }}
       />
@@ -46,6 +53,7 @@ export default function ExportCases() {
             `gas-cases-${stamp}.json`,
             acgmeCasesJson(cases, new Date()),
           );
+          await remember();
           setMessage(
             "Backup exported. It contains your private notes: keep it somewhere safe.",
           );
@@ -61,6 +69,7 @@ export default function ExportCases() {
             new Date(),
           );
           await exportText(`gas-case-summary-${stamp}.html`, html, "text/html");
+          await remember();
           setMessage("Summary exported. It has no private fields.");
         }}
       />

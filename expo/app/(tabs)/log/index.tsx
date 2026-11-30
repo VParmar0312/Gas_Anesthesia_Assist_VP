@@ -33,6 +33,7 @@ import QuickLog, { localDate } from "../../../features/QuickLog";
 import CaseList from "../../../features/CaseList";
 import HowCasesCount from "../../../features/HowCasesCount";
 import ExportCases from "../../../features/ExportCases";
+import LogNotices from "../../../features/LogNotices";
 import { CaseRecord, deriveRequirements } from "../../../content/cases";
 export default function Cases() {
   const router = useRouter();
@@ -90,6 +91,7 @@ export default function Cases() {
       back
     >
       {error && <Notice error>{error}</Notice>}
+      <LogNotices />
       <QuickLog />
       <CaseList />
       <ExportCases />
