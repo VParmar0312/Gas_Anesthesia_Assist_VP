@@ -24,7 +24,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
 | M. Case setup reference (Jaffe first) | 0 | 59 | Not started |
 | N. Guideline watch and content updates | 0 | 14 | Not started |
-| V. Verification of v1 content against the textbooks | 1 | 97 | In progress |
+| V. Verification of v1 content against the textbooks | 2 | 98 | In progress |
 | R. Continuous improvement loop | 0 | 3 | Not started |
 | K. Further ideation (evaluate and rank) | 0 | 15 | Not started |
 | L. Hardening and release | 0 | 16 | Not started; 2 blocked |
@@ -46,6 +46,8 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 
 | Page or unit | Old | New | Source | Commit |
 |---|---|---|---|---|
+| Anticoagulation table: apixaban, rivaroxaban, edoxaban, dabigatran (hold wording, notes) | "High (treatment) dose … Low (prophylactic, 2.5 mg twice daily) dose" and similar | "High dose … Low dose …" with the guideline's indication-based definitions in the notes (apixaban 2.5 mg twice daily for atrial fibrillation is high dose; edoxaban has no low-dose regimen) | ASRA Pain Medicine antithrombotic guideline, 5th ed. (Kopp et al., Reg Anesth Pain Med 2026;51:1233–1261), Table 1 and the agent sections | 78ad779 |
+| Anticoagulation table: 7 rows added (not changes) | — | Enoxaparin twice-daily prophylaxis; cilostazol; cangrelor; GP IIb/IIIa inhibitors; parenteral thrombin inhibitors; thrombolytics; herbals | ASRA Pain Medicine antithrombotic guideline, 5th ed. (Kopp et al., Reg Anesth Pain Med 2026;51:1233–1261), Table 1 and the agent sections | 78ad779 |
 | Pediatric sizing and doses: succinylcholine dose rule (reversal) | 2 mg/kg when age < 1 year (commit 9bddb14) | 2 mg/kg when weight < 2 kg, otherwise 1.5 mg/kg (the v1.0.0 rule) | Owner decision D-30 (kept until a pediatric anesthesiologist reviews it); GAS2-C2 | 5e2a846 |
 | Pediatric sizing (v1 screen): succinylcholine formula note (reversal) | "Under 1 year (neonates and infants): succinylcholine 2 mg/kg (M&M 7e ch 42: 2–3 mg/kg)" | "Neonates: succinylcholine 2 mg/kg (higher dose)" (the v1.0.0 text) | Owner decision D-30 | 5e2a846 |
 | Pediatric sizing and doses (v1 screen and 2.0 workspace): succinylcholine dose rule | 2 mg/kg when weight < 2 kg, otherwise 1.5 mg/kg | 2 mg/kg when age < 1 year, otherwise 1.5 mg/kg (doses unchanged) | Morgan & Mikhail's Clinical Anesthesiology, 7th ed. (2022), ch 42 Pediatric Anesthesia: infants 2–3 mg/kg, children and adults 1–1.5 mg/kg; infants 1–12 months, neonates 0–1 month; owner decision D-28 | 9bddb14 |
@@ -601,6 +603,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | V-calc Pediatric vital signs | todo |  | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections |
 | V-calc Airway scores (Mallampati, LEMON, STOP-Bang) | todo |  | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections |
 | V-calc Anticoagulant table vs ASRA 5th ed. (2025) | done | commit e5c3ad3; expo/content/anticoagulants.ts; tests/anticoagulants.test.ts (4); 14 agent rows + registry row in Corrections | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections. Priority: GAS2-C3 (enoxaparin prophylactic restart order) and the "ASRA 2018" citations in the v1 notes Guideline text not reachable on 30 Nov 2026: PubMed 39880411 has no abstract or PMC full text; rapm.bmj.com and doi.org refused by the network policy Read the 5th edition PDF (studio Drive). 14 of 15 rows changed; aspirin unchanged. GAS2-C3 confirmed and corrected |
+| V-calc-a Anticoagulation table complete for attending review | done | commit 78ad779; tests/anticoagulants.test.ts (completeness, dose definitions); tests/appstore-parity.test.ts (all 22 rows reachable) | D-31: 7 agents and regimens added, DOAC dose definitions from Table 1; on the owner's review list (GAS2-C4) |
 | V-crisis Malignant Hyperthermia | todo |  | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change |
 | V-crisis LAST | todo |  | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change |
 | V-crisis Anaphylaxis | todo |  | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change |
