@@ -16,7 +16,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | B. Baseline, design system and UI/UX | 15 | 40 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 1 | 26 | In progress; 1 blocked |
 | D. Case log and ACGME filing | 11 | 43 | In progress; 1 blocked |
-| E. Paste-to-plan | 1 | 36 | In progress; 2 blocked |
+| E. Paste-to-plan | 2 | 36 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
 | G. Calculators | 0 | 41 | Not started; 1 blocked |
 | H. Regional anesthesia atlas | 0 | 35 | Not started |
@@ -230,7 +230,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 |---|---|---|---|
 | E-00 AI features, model routing, budgets and evidence scale (ADR-005) | done | commit ed94ec5; ops/adr/ADR-005-ai-features-budget.md | D-21–D-23: feature list, router table, per-user cost estimate against $5–15, guideline-watch pipeline against $100 Estimates until E-26/E-31/N-10 measure |
 | E-01 Paste-to-plan specification and output schema | todo |  | Six outputs; JSON schema; what is on-device vs model |
-| E-02 De-identifier module | todo |  | ADR-002 §4; pure TypeScript; unit tests per identifier type |
+| E-02 De-identifier module | done | commit 02ed3f1; expo/utils/deidentify.ts; tests/deidentify.test.ts (8) | ADR-002 §4; pure TypeScript; unit tests per identifier type Golden-set recall is E-03; native person-name pass (NLTagger) later |
 | E-03 De-identification golden set and recall report | todo |  | 200 synthetic snippets; thresholds per GAS2-07 |
 | E-04 Review screen (original vs de-identified) | todo |  | Counts, highlights, restore, mark missed |
 | E-05 Consent per AI feature | todo |  | App Store 5.1.2(i) |
