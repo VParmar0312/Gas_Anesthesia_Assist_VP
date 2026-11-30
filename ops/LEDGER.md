@@ -15,7 +15,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | 0. Plan (research and specification) | 8 | 8 | Complete |
 | B. Baseline, design system and UI/UX | 15 | 40 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 1 | 26 | In progress; 1 blocked |
-| D. Case log and ACGME filing | 18 | 45 | In progress; 1 blocked |
+| D. Case log and ACGME filing | 19 | 45 | In progress; 1 blocked |
 | E. Paste-to-plan | 2 | 36 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
 | G. Calculators | 0 | 41 | Not started; 1 blocked |
@@ -195,7 +195,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | D-10a Open an .ics file directly (file picker) | todo |  | expo-document-picker is a native module: add with the development client (B-03c); paste import works today |
 | D-11 Rotation-aware form and learned defaults | done | commit 069ff7d; usualCase, templatesForService (tests/rotations.test.ts); Playwright: rotation templates first, usual case after 3 | Rotation's techniques first; usual technique, site, attending after 3 cases |
 | D-12 Private note with identifier check | done | commit 0498c6d; cleanPrivateFields (tests/quick-log.test.ts), migration cleaning (tests/migrate.test.ts); Playwright: raw identifiers absent from storage | ADR-002 §4 rules before save All save paths, including the older form and migration |
-| D-13 Private complications and tags | todo |  | K48; M&M, research, case report, teaching; never sent to ACGME |
+| D-13 Private complications and tags | done | commit 99e649e; tests/quick-log.test.ts (D-13); Playwright: tags stored, not copied, filter 1 of 2 | K48; M&M, research, case report, teaching; never sent to ACGME |
 | D-14 Undo and 30-day trash | done | commit e3a080f; expo/content/acgme/trash.ts; tests/trash.test.ts (3); Playwright: purge, delete/undo, restore |  |
 | D-15 End-of-shift reminders | todo |  | Off until turned on |
 | D-16 Progress against minimums with pace and forecast | done | commit e3e88fd; expo/content/acgme/pace.ts; tests/pace.test.ts (4); Playwright: 5 cases, 1 year in -> behind by 8, forecast 15, 1.5/month | Residency and this year; deficits first; citation per row Residency start and length asked once in the progress section (onboarding B-18 can take it over) |
