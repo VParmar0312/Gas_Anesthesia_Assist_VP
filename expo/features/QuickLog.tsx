@@ -15,7 +15,8 @@ import {
   Txt,
 } from "../components/ui";
 import { Panel } from "../components/ui/clinical";
-import { acgmeCaseStore, useStore } from "../services/data";
+import { acgmeCaseStore, caseStore, useStore } from "../services/data";
+import { fromCaseRecord, unmigrated } from "../content/acgme/migrate";
 import {
   AcgmeCase,
   ageBands,
@@ -71,9 +72,36 @@ export default function QuickLog() {
   const set = (patch: Partial<AcgmeCase>) =>
     setDraft((d) => (d ? ({ ...d, ...patch } as AcgmeCase) : d));
 
+  const older = useStore(caseStore);
+  const toMigrate = older.loaded ? unmigrated(older.data, cases) : [];
+  const toConfirm = cases.filter((c) => (c.reconcile ?? []).length > 0);
+  const [editing, setEditing] = useState(false);
+  const migrate = async () => {
+    try {
+      // Recomputed inside the update, so a second tap cannot add the same record twice.
+      await acgmeCaseStore.update((v) => [
+        ...v,
+        ...unmigrated(older.data, v).map((r) => fromCaseRecord(r)),
+      ]);
+    } catch (e) {
+      setFailure((e as Error).message);
+    }
+  };
   const save = async () => {
     if (!draft || !canSave(draft)) return;
     try {
+      if (editing) {
+        // Saving a migrated case from the confirm card is the resident's confirmation: its flags clear (D-03).
+        const confirmed = { ...draft, reconcile: undefined } as AcgmeCase;
+        await acgmeCaseStore.update((v) =>
+          v.map((c) => (c.caseId === draft.caseId ? confirmed : c)),
+        );
+        setEditing(false);
+        setSaved(null);
+        setDraft(null);
+        setFailure("");
+        return;
+      }
       await acgmeCaseStore.update((v) => [...v, draft]);
       setSaved(draft);
       setDraft(null);
@@ -102,6 +130,32 @@ export default function QuickLog() {
         <View style={{ gap: 8 }}>
           <Notice>{`Saved ${saved.caseId} · ${summary(saved)}`}</Notice>
           <Button title="Undo" subtle onPress={() => void undo()} />
+        </View>
+      )}
+      {!draft && toMigrate.length > 0 && (
+        <View style={{ gap: 8 }}>
+          <Txt>{`${toMigrate.length} case${toMigrate.length === 1 ? "" : "s"} from your older log can move into this ACGME-shaped log. The older log stays as a backup; nothing is counted twice.`}</Txt>
+          <Button
+            title={`Bring ${toMigrate.length} older case${toMigrate.length === 1 ? "" : "s"} in`}
+            onPress={() => void migrate()}
+          />
+        </View>
+      )}
+      {!draft && toConfirm.length > 0 && (
+        <View style={{ gap: 8 }}>
+          <Txt bold>{`To confirm (${toConfirm.length})`}</Txt>
+          {toConfirm.slice(0, 10).map((c) => (
+            <Button
+              key={c.caseId}
+              title={`Confirm ${c.caseId} · ${c.procedure ? `${c.procedure} · ` : ""}${summary(c)}`}
+              subtle
+              onPress={() => {
+                setSaved(null);
+                setEditing(true);
+                setDraft(c);
+              }}
+            />
+          ))}
         </View>
       )}
       {!draft && (
@@ -142,6 +196,12 @@ export default function QuickLog() {
           >{`${draft.caseId} · ${draft.date} · year ${draft.yearInProgram}`}</Txt>
           <Txt>{summary(draft)}</Txt>
           <Txt>{`${draft.site || "Site not set"} · ${draft.attending || "Attending not set"}`}</Txt>
+          {(draft.reconcile ?? []).length > 0 && (
+            <Notice>{`From your older log. Please check: ${(draft.reconcile ?? []).join("; ")}. Saving confirms these.`}</Notice>
+          )}
+          {draft.procedure ? (
+            <Txt muted>{`Private label: ${draft.procedure}`}</Txt>
+          ) : null}
           <Txt bold>Counts toward</Txt>
           <Txt muted>
             {countsToward(draft).join("; ") ||
@@ -266,7 +326,14 @@ export default function QuickLog() {
             disabled={!canSave(draft)}
             onPress={() => void save()}
           />
-          <Button title="Cancel" subtle onPress={() => setDraft(null)} />
+          <Button
+            title="Cancel"
+            subtle
+            onPress={() => {
+              setDraft(null);
+              setEditing(false);
+            }}
+          />
         </View>
       )}
     </Panel>

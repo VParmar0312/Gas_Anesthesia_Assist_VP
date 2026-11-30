@@ -41,7 +41,8 @@ const minimumFor = (id: RequirementId): number => {
   if (!rule) throw Error(`No ACGME minimum for ${id}`);
   return rule.minimum;
 };
-const row = <T extends RequirementId>(id: T, title: string) => [id, title, minimumFor(id), ruleIdFor[id]] as const;
+const row = <T extends RequirementId>(id: T, title: string) =>
+  [id, title, minimumFor(id), ruleIdFor[id]] as const;
 export const requirements = [
   row("p12", "Children under 12 years"),
   row("p3", "Children under 3 years"),
@@ -122,23 +123,31 @@ export function caseCredits(c: CaseRecord): Set<string> {
   if (credits.has("bypass")) credits.add("cardiac");
   return credits;
 }
-export function deriveRequirements(cases: CaseRecord[], acgmeCases: AcgmeCase[] = []) {
+export function deriveRequirements(
+  cases: CaseRecord[],
+  acgmeCases: AcgmeCase[] = [],
+) {
   // D-05: cases saved in the ACGME form's shape count through the rule set (minimumsCountedBy).
   const counted = acgmeCases.map(minimumsCountedBy);
+  // D-03: an older record stops counting once its ACGME-shaped copy exists, so nothing counts twice.
+  const migrated = new Set(acgmeCases.map((c) => c.legacyId).filter(Boolean));
+  const own = cases.filter((c) => !migrated.has(c.id));
   return requirements.map(([id, title, minimum, ruleId]) => ({
     id,
     title,
     minimum,
-    completed: cases.reduce(
-      (sum, c) =>
-        sum +
-        (caseCredits(c).has(id)
-          ? ["epidural", "spinal", "block"].includes(id)
-            ? (c.procedureCounts?.[id as "epidural" | "spinal" | "block"] ?? 1)
-            : 1
-          : 0),
-      0,
-    ) + counted.filter((ids) => ids.includes(ruleId)).length,
+    completed:
+      own.reduce(
+        (sum, c) =>
+          sum +
+          (caseCredits(c).has(id)
+            ? ["epidural", "spinal", "block"].includes(id)
+              ? (c.procedureCounts?.[id as "epidural" | "spinal" | "block"] ??
+                1)
+              : 1
+            : 0),
+        0,
+      ) + counted.filter((ids) => ids.includes(ruleId)).length,
   }));
 }
 export function migrateCases(raw: string | null): CaseRecord[] {

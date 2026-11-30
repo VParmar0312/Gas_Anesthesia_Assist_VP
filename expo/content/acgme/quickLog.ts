@@ -143,7 +143,12 @@ export function draftFromCase(
   today: string,
   random?: () => number,
 ): AcgmeCase {
-  return { ...structuredCopy(c), caseId: newCaseId(random), date: today };
+  // The private note, the link to an older record and any unconfirmed items are never copied (D-08).
+  const copy = structuredCopy(c);
+  delete copy.note;
+  delete copy.legacyId;
+  delete copy.reconcile;
+  return { ...copy, caseId: newCaseId(random), date: today };
 }
 
 /** Tap 2 is allowed only when nothing is missing. */
@@ -172,7 +177,16 @@ export function isAcgmeCases(value: unknown): value is AcgmeCase[] {
       (ageBands as readonly string[]).includes(c.ageBand) &&
       typeof c.site === "string" &&
       typeof c.attending === "string";
-    if (!header) return false;
+    const optional =
+      (c.procedure === undefined ||
+        (typeof c.procedure === "string" && c.procedure.length <= 120)) &&
+      (c.note === undefined ||
+        (typeof c.note === "string" && c.note.length <= 1000)) &&
+      (c.legacyId === undefined || typeof c.legacyId === "string") &&
+      (c.reconcile === undefined ||
+        (Array.isArray(c.reconcile) &&
+          c.reconcile.every((x: unknown) => typeof x === "string")));
+    if (!header || !optional) return false;
     if (c.kind === "pain")
       return [
         "New patient evaluation",

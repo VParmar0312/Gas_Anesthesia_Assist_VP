@@ -7,7 +7,13 @@
  */
 import { rules } from "./rules";
 
-export const ageBands = ["<3 months", "3 months to <3 years", "3 to <12 years", "12 to <65 years", "≥65 years"] as const;
+export const ageBands = [
+  "<3 months",
+  "3 months to <3 years",
+  "3 to <12 years",
+  "12 to <65 years",
+  "≥65 years",
+] as const;
 export type AgeBand = (typeof ageBands)[number];
 
 export const anesthesiaTypes = [
@@ -39,7 +45,8 @@ export type ProcedureCategory = (typeof procedureCategories)[number];
 
 export type LifeThreatening = "None" | "Trauma" | "Non-trauma";
 export type DifficultAirway = "None" | "Anticipated" | "Unanticipated";
-export type PainEntry = "New patient evaluation" | "Post-operative evaluation" | "Pain procedure";
+export type PainEntry =
+  "New patient evaluation" | "Post-operative evaluation" | "Pain procedure";
 
 type Header = {
   /** Random label, never derived from an MRN, name or date of birth (ACGME-RULES §5). */
@@ -52,6 +59,12 @@ type Header = {
   /** Exactly as the program's ACGME site and attending lists spell them (ledger row D-09). */
   site: string;
   attending: string;
+  /** Private, never sent to ACGME: a short procedure label and a note (ADR-002: no identifiers; D-12 check later). */
+  procedure?: string;
+  note?: string;
+  /** D-03: the older CaseRecord this case came from, and what the resident still has to confirm. */
+  legacyId?: string;
+  reconcile?: string[];
 };
 
 export type ProcedureCase = Header & {
@@ -76,15 +89,21 @@ export type AcgmeCase = ProcedureCase | PainCase;
 export function newCaseId(random: () => number = Math.random): string {
   const alphabet = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"; // no 0/O or 1/I, so it reads aloud cleanly
   let id = "G-";
-  for (let i = 0; i < 5; i++) id += alphabet[Math.floor(random() * alphabet.length)];
+  for (let i = 0; i < 5; i++)
+    id += alphabet[Math.floor(random() * alphabet.length)];
   return id;
 }
+
+/** D-03: items a migrated case still needs the resident to confirm (shown on the confirm card). */
+export const needsConfirming = (c: AcgmeCase): string[] => c.reconcile ?? [];
 
 /** What is missing or invalid before the case can be filed; empty when complete. */
 export function caseProblems(c: AcgmeCase): string[] {
   const p: string[] = [];
-  if (!/^G-[2-9A-HJ-NP-Z]{5}$/.test(c.caseId)) p.push("Case ID must be a Gas label (G- and five characters)");
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(c.date) || Number.isNaN(Date.parse(c.date))) p.push("Case date");
+  if (!/^G-[2-9A-HJ-NP-Z]{5}$/.test(c.caseId))
+    p.push("Case ID must be a Gas label (G- and five characters)");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(c.date) || Number.isNaN(Date.parse(c.date)))
+    p.push("Case date");
   if (![1, 2, 3, 4].includes(c.yearInProgram)) p.push("Year in program");
   if (!ageBands.includes(c.ageBand)) p.push("Patient age band");
   if (!c.site.trim()) p.push("Site");
@@ -131,9 +150,11 @@ export function minimumsCountedBy(c: AcgmeCase): string[] {
   };
   if (c.category) byCategory[c.category]?.forEach((id) => ids.add(id));
   for (const a of c.anesthesia) {
-    if (a === "Epidural" || a === "Combined spinal-epidural") ids.add("epidural");
+    if (a === "Epidural" || a === "Combined spinal-epidural")
+      ids.add("epidural");
     if (a === "Spinal" || a === "Combined spinal-epidural") ids.add("spinal");
-    if (a.startsWith("Peripheral nerve block")) ids.add("peripheral-nerve-block");
+    if (a.startsWith("Peripheral nerve block"))
+      ids.add("peripheral-nerve-block");
   }
   if (c.lifeThreatening !== "None") ids.add("life-threatening");
   // Keep only ids the current rule set defines, in its order, so a new rule version cannot be miscounted silently.
