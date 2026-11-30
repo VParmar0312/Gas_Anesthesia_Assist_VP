@@ -8,7 +8,7 @@ Grouped by what the owner has to do. Newest first within each group. Answered on
 `ops/DECISIONS.md`: GAS2-01 (D-11), GAS2-02, GAS2-09, GAS2-10 (D-12, D-14), GAS2-03 and GAS2-04 (D-13), GAS2-06 (D-15),
 GAS2-11 provider (D-16), GAS2-16 (D-17). Answered later on 29 Nov 2026: GAS2-11 cost ceilings and AI scope (D-21–D-24),
 GAS2-14 names before launch (D-25), GAS2-15 build tooling (D-26, ADR-004). Answered 30 Nov 2026: GAS2-21 (D-27, the owner
-stays the account holder). Answered 30 Nov 2026 (third and fourth runs): GAS2-C2 (D-28), GAS2-C3 (D-29), GAS2-22 (ASRA PDF in the Drive).
+stays the account holder). Answered 30 Nov 2026 (third and fourth runs): GAS2-C3 (D-29); GAS2-C2 reopened for a pediatric anesthesiologist (D-30 supersedes D-28), GAS2-22 (ASRA PDF in the Drive).
 Resolved 30 Nov 2026: GAS2-C1 (the ACGME minimums, corrected in D-04/D-42 with the PR
 citation). GAS2-15 and GAS2-20 are in progress on the owner's side. Nothing open blocks building.
 
@@ -43,6 +43,8 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side. Nothing open
 
 | ID | Raised | Unit | Site says | Source says | Note |
 |---|---|---|---|---|---|
+| GAS2-C2 | 2026-11-30 | Pediatric sizing and doses (v1 screen and 2.0 workspace): succinylcholine | 2 mg/kg when weight < 2 kg, otherwise 1.5 mg/kg (kept, D-30) | Morgan & Mikhail 7e ch 42: infants (1–12 months) 2–3 mg/kg, children and adults 1–1.5 mg/kg | The owner will ask a pediatric anesthesiologist. If nothing is decided the v1 rule stays |
+| GAS2-C4 | 2026-11-30 | Anticoagulation table (all screens), corrected against ASRA 5th edition (D-29, D-31) | `expo/content/anticoagulants.ts` | Kopp et al., Reg Anesth Pain Med 2026;51:1233–1261 | On the owner's review list for an attending; every change is in the ledger's Corrections table |
 
 ## D. Known and deliberate (no action unless the owner wants one)
 

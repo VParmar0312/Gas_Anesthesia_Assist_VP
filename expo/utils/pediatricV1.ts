@@ -1,8 +1,7 @@
 /**
  * The App Store v1.0.0 pediatric sizing and dose formulas, moved out of app/appstore/pediatric.tsx verbatim (G-33,
  * B-35) so the v1 screen and the 2.0 pediatric workspace show identical numbers. Values and rounding are unchanged
- * (D-12) except where Phase V corrected them with a source (each logged in Corrections): succinylcholine's infant
- * threshold (D-28).
+ * (D-12); verification against textbooks and guidelines happens in Phase V, and any change is logged in Corrections.
  * Inputs: age in years (fractions allowed), weight in kg. Outputs are display strings, as v1 rendered them.
  */
 export type PediatricV1 = {
@@ -63,10 +62,8 @@ export function pediatricV1(age: number, weight: number): PediatricV1 {
   // Drug doses
   const atropine = Math.max(0.02 * weight, 0.1); // min 0.1 mg
   const atropineMax = Math.min(atropine, 0.5);
-  // D-28 (GAS2-C2): v1 keyed the higher infant dose on weight < 2 kg, which almost never applied. Corrected to age
-  // < 1 year: Morgan & Mikhail 7e ch 42, infants (1–12 months; neonates 0–1 month) need 2–3 mg/kg, children and
-  // adults 1–1.5 mg/kg. The doses themselves are unchanged and sit inside those ranges.
-  const succinylcholine = age < 1 ? weight * 2 : weight * 1.5;
+  // D-30: the owner keeps the v1 weight rule until a pediatric anesthesiologist has reviewed it (GAS2-C2).
+  const succinylcholine = weight < 2 ? weight * 2 : weight * 1.5;
   const propofol = weight * 2.5;
   const ketamine = weight * 2;
   const fentanyl = weight * 2;
@@ -117,7 +114,7 @@ export const pediatricV1Formulas: Record<keyof PediatricV1, string> = {
   aplsWeight: "< 1 y: age (months) × 0.5 + 4; ≥ 1 y: 3 × age (y) + 7",
   atropine: "0.02 mg/kg, at least 0.1 mg",
   atropineMax: "the atropine dose, capped at 0.5 mg",
-  succinylcholine: "1.5 mg/kg; 2 mg/kg under 1 year of age (M&M 7e ch 42: infants 2–3, children 1–1.5 mg/kg)",
+  succinylcholine: "1.5 mg/kg (2 mg/kg when weight < 2 kg)",
   propofol: "2.5 mg/kg",
   ketamine: "2 mg/kg",
   fentanyl: "2 mcg/kg",
