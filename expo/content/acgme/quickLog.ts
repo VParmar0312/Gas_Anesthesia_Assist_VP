@@ -211,3 +211,70 @@ export function isAcgmeCases(value: unknown): value is AcgmeCase[] {
     );
   });
 }
+
+/**
+ * D-07: the resident's own template, made from a saved case. Header fields (ID, date, year, site, attending), the
+ * private note and migration flags are dropped; the form values and the private procedure label are kept.
+ */
+export function templateFromCase(c: AcgmeCase): Template {
+  const body = structuredCopy(c) as Partial<AcgmeCase> &
+    Record<string, unknown>;
+  for (const k of [
+    "caseId",
+    "date",
+    "yearInProgram",
+    "site",
+    "attending",
+    "note",
+    "legacyId",
+    "reconcile",
+  ])
+    delete body[k];
+  const what =
+    c.kind === "pain"
+      ? c.pain
+      : [c.category, c.anesthesia.join(" + ")].filter(Boolean).join(" · ");
+  return {
+    id: `own-${c.caseId}`,
+    title: (c.procedure || what).slice(0, 40),
+    detail: `${what} · ${c.ageBand}`,
+    body: body as Template["body"],
+  };
+}
+
+/** Validator for the stored list of the resident's templates. */
+export function isTemplates(value: unknown): value is Template[] {
+  if (!Array.isArray(value)) return false;
+  const ids = new Set<string>();
+  return value.every((t) => {
+    if (
+      !t ||
+      typeof t.id !== "string" ||
+      ids.has(t.id) ||
+      typeof t.title !== "string" ||
+      typeof t.detail !== "string"
+    )
+      return false;
+    ids.add(t.id);
+    const asCase = {
+      ...t.body,
+      caseId: "G-22222",
+      date: "2000-01-01",
+      yearInProgram: 1,
+      site: "",
+      attending: "",
+    };
+    return isAcgmeCases([asCase]);
+  });
+}
+
+/**
+ * D-06: save a case that is not finished yet. It is stored with what is missing in `reconcile`, appears under
+ * "To confirm", and counts toward progress; it cannot be filed until the confirm card saves it complete.
+ */
+export function asUnfinished(draft: AcgmeCase): AcgmeCase {
+  const missing = caseProblems(draft);
+  return missing.length
+    ? { ...draft, reconcile: [`Finish: ${missing.join(", ")}`] }
+    : draft;
+}

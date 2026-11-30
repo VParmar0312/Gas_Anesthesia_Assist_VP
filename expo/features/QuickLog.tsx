@@ -15,7 +15,12 @@ import {
   Txt,
 } from "../components/ui";
 import { Panel } from "../components/ui/clinical";
-import { acgmeCaseStore, caseStore, useStore } from "../services/data";
+import {
+  acgmeCaseStore,
+  caseStore,
+  templateStore,
+  useStore,
+} from "../services/data";
 import { fromCaseRecord, unmigrated } from "../content/acgme/migrate";
 import {
   AcgmeCase,
@@ -34,6 +39,8 @@ import {
   draftFromTemplate,
   mostRecent,
   starterTemplates,
+  templateFromCase,
+  asUnfinished,
 } from "../content/acgme/quickLog";
 import { rules } from "../content/acgme/rules";
 
@@ -73,6 +80,21 @@ export default function QuickLog() {
     setDraft((d) => (d ? ({ ...d, ...patch } as AcgmeCase) : d));
 
   const older = useStore(caseStore);
+  const own = useStore(templateStore);
+  const [note, setNote] = useState("");
+  const saveTemplate = async (c: AcgmeCase) => {
+    const t = templateFromCase(c);
+    await templateStore.update((v) =>
+      v.some((x) => x.id === t.id) ? v : [...v, t],
+    );
+    setNote(`Template saved: ${t.title}`);
+  };
+  const saveUnfinished = async () => {
+    if (!draft) return;
+    await acgmeCaseStore.update((v) => [...v, asUnfinished(draft)]);
+    setDraft(null);
+    setNote("Saved to finish later (under To confirm)");
+  };
   const toMigrate = older.loaded ? unmigrated(older.data, cases) : [];
   const toConfirm = cases.filter((c) => (c.reconcile ?? []).length > 0);
   const [editing, setEditing] = useState(false);
@@ -130,6 +152,11 @@ export default function QuickLog() {
         <View style={{ gap: 8 }}>
           <Notice>{`Saved ${saved.caseId} · ${summary(saved)}`}</Notice>
           <Button title="Undo" subtle onPress={() => void undo()} />
+          <Button
+            title="Save as template"
+            subtle
+            onPress={() => void saveTemplate(saved)}
+          />
         </View>
       )}
       {!draft && toMigrate.length > 0 && (
@@ -169,6 +196,45 @@ export default function QuickLog() {
                 setDraft(draftFromCase(last, today));
               }}
             />
+          )}
+          {note ? <Txt muted>{note}</Txt> : null}
+          {own.data.length > 0 && (
+            <>
+              <Txt muted size={13}>
+                Your templates
+              </Txt>
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+                {own.data.map((t) => (
+                  <Button
+                    key={t.id}
+                    title={t.title}
+                    subtle
+                    disabled={!loaded}
+                    onPress={() => {
+                      setSaved(null);
+                      setNote("");
+                      setDraft(
+                        draftFromTemplate(t, defaultsFrom(cases, today)),
+                      );
+                    }}
+                  />
+                ))}
+              </View>
+              <Accordion title="Manage your templates" tone="green">
+                {own.data.map((t) => (
+                  <Button
+                    key={t.id}
+                    title={`Remove ${t.title}`}
+                    subtle
+                    onPress={() =>
+                      void templateStore.update((v) =>
+                        v.filter((x) => x.id !== t.id),
+                      )
+                    }
+                  />
+                ))}
+              </Accordion>
+            </>
           )}
           <Txt muted size={13}>
             Templates
@@ -326,6 +392,13 @@ export default function QuickLog() {
             disabled={!canSave(draft)}
             onPress={() => void save()}
           />
+          {!editing && !canSave(draft) && (
+            <Button
+              title="Save and finish later"
+              subtle
+              onPress={() => void saveUnfinished()}
+            />
+          )}
           <Button
             title="Cancel"
             subtle
