@@ -15,7 +15,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | 0. Plan (research and specification) | 8 | 8 | Complete |
 | B. Baseline, design system and UI/UX | 15 | 40 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 1 | 26 | In progress; 1 blocked |
-| D. Case log and ACGME filing | 17 | 45 | In progress; 1 blocked |
+| D. Case log and ACGME filing | 18 | 45 | In progress; 1 blocked |
 | E. Paste-to-plan | 2 | 36 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
 | G. Calculators | 0 | 41 | Not started; 1 blocked |
@@ -201,7 +201,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | D-16 Progress against minimums with pace and forecast | done | commit e3e88fd; expo/content/acgme/pace.ts; tests/pace.test.ts (4); Playwright: 5 cases, 1 year in -> behind by 8, forecast 15, 1.5/month | Residency and this year; deficits first; citation per row Residency start and length asked once in the progress section (onboarding B-18 can take it over) |
 | D-17 National averages beside minimums | blocked |  | GAS2-13: the ACGME national Case Log report for anesthesiology (source and access) |
 | D-18 Edited targets badged as differing | todo |  |  |
-| D-19 Category explainer | todo |  | K64: which category a case type falls in, with the PR citation |
+| D-19 Category explainer | done | commit 699ac98; expo/content/acgme/explain.ts; tests/explain.test.ts (2); rendered on /log | K64: which category a case type falls in, with the PR citation Derived from minimumsCountedBy; CSE counting pending D-02a |
 | D-20 Field map v1 | todo |  | ADR-001 §4 from ACGME-RULES §4 |
 | D-21 Mock ACGME pages for tests | todo |  | Built from the field map, never copied from ACGME HTML |
 | D-22 Background ACGME tab | todo |  | D-13: sign in once; the tab stays alive off-screen with ACGME's own session; host allowlist `*.acgme.org`; brought forward only to sign in again |
