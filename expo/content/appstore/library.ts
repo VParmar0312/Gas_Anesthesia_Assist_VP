@@ -6,7 +6,8 @@
  * later ledger rows; any change to a value is logged in ops/LEDGER.md (Corrections).
  */
 import type { Entry } from "../catalog";
-import { allDrugs, anticoagulants, localAnesthetics } from "./drugs.v1";
+import { allDrugs, localAnesthetics } from "./drugs.v1";
+import { anticoagulantTable as anticoagulants, AnticoagulantRow, asra5Citation } from "../anticoagulants";
 import type { Drug } from "./types";
 
 export const APPSTORE_SOURCE = "gas-v1";
@@ -85,8 +86,8 @@ export const localAnestheticEntry: Entry = {
 export const anticoagulantEntry: Entry = {
   id: "gas-anticoag-table",
   kind: "topic",
-  title: "Anticoagulants and neuraxial timing (v1 table)",
-  summary: `${anticoagulants.length} agents: hold, restart and labs`,
+  title: "Anticoagulants and neuraxial timing",
+  summary: `${anticoagulants.length} agents: hold, restart and labs. ${asra5Citation}`,
   aliases: ["neuraxial", "ASRA", "DOAC", "heparin", "enoxaparin", "warfarin", "clopidogrel"],
   sources: [APPSTORE_SOURCE, "asra"],
   quick: anticoagulants.map((a) => ({
@@ -128,7 +129,7 @@ export const appstoreRoutes: Record<string, string> = {
  * Matches on the first word of the name, so "Enoxaparin" returns both v1 enoxaparin rows (prophylactic and
  * therapeutic) and "NSAID" finds "NSAIDs". Rows are returned verbatim (D-12).
  */
-export function v1AnticoagRowsFor(name: string): (typeof anticoagulants)[number][] {
+export function v1AnticoagRowsFor(name: string): AnticoagulantRow[] {
   const key = agentKey(name);
   return key ? anticoagulants.filter((a) => agentKey(a.name).startsWith(key)) : [];
 }

@@ -12,6 +12,7 @@ import {
 } from "../components/ui";
 import { Panel, Badge } from "../components/ui/clinical";
 import { v1AnticoagRowsFor } from "../content/appstore/library";
+import { asra5Citation } from "../content/anticoagulants";
 import {
   antithrombotics,
   emptyScenario,
@@ -66,6 +67,9 @@ export default function Anticoagulation() {
                 </Txt>
                 <Txt muted size={13}>
                   {row.notes}
+                </Txt>
+                <Txt muted size={13}>
+                  {asra5Citation}
                 </Txt>
               </Card>
             ))}

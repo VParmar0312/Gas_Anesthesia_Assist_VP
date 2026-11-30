@@ -3,7 +3,8 @@ import { View, Text, ScrollView, TextInput, Pressable, StyleSheet, Platform } fr
 import { Search, ChevronDown, ChevronUp, Clock, Pill, AlertTriangle, Zap, Info, Activity } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { useLegacyStyles, LegacyColors } from '@/components/ui/legacyPalette';
-import { allDrugs, anticoagulants } from '@/content/appstore/drugs.v1';
+import { allDrugs } from '@/content/appstore/drugs.v1';
+import { anticoagulantTable as anticoagulants, asra5Citation } from '@/content/anticoagulants';
 import { Drug } from '@/content/appstore/types';
 
 type RefTab = 'drugs' | 'anticoag' | 'labs';
@@ -454,6 +455,7 @@ export default function ReferencesScreen() {
         {activeTab === 'anticoag' && (
           <>
             <Text style={styles.resultCount}>{filteredAnticoag.length} agents</Text>
+            <Text style={styles.resultCount}>{`Source: ${asra5Citation}`}</Text>
             {filteredAnticoag.map((agent, idx) => (
               <View key={idx} style={styles.anticoagCard}>
                 <Text style={styles.anticoagName}>{agent.name}</Text>

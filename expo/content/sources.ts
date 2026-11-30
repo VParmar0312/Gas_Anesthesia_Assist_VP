@@ -34,8 +34,8 @@ export const sources: Record<string, Source> = Object.fromEntries(
     [
       "asra",
       "ASRA • Antithrombotic guidelines",
-      "Fifth edition, October 2025",
-      "https://rapm.bmj.com/content/early/2025/10/16/rapm-2024-105766",
+      "Fifth edition: online 29 January 2025; Reg Anesth Pain Med 2026;51:1233–1261",
+      "https://doi.org/10.1136/rapm-2024-105766",
       "Neuraxial and deep plexus/peripheral blocks; US",
     ],
     [
