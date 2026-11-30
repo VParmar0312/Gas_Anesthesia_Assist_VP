@@ -6,6 +6,7 @@
  * (procedureCounts) are not trusted as extra cases; they become a note to add the other procedures as cases.
  */
 import type { CaseRecord } from "../cases";
+import { deidentify, describeFindings } from "../../utils/deidentify";
 import {
   AcgmeCase,
   AgeBand,
@@ -41,6 +42,8 @@ export function fromCaseRecord(
     "Year in program",
   ];
   const credits = new Set(r.credits);
+  const label = deidentify(r.procedure);
+  const note = deidentify(r.note);
   const header = {
     caseId: newCaseId(random),
     date: `${r.month}-01`,
@@ -48,10 +51,16 @@ export function fromCaseRecord(
     ageBand: ageBandFromMonths(r.ageMonths),
     site: "",
     attending: "",
-    procedure: r.procedure.slice(0, 120),
-    note: r.note,
+    procedure: label.clean.slice(0, 120),
+    note: note.clean,
     legacyId: r.id,
   };
+  // D-12: older notes were never checked; identifiers are replaced on the way in, and the resident is told.
+  const removed = [...label.findings, ...note.findings];
+  if (removed.length)
+    reconcile.push(
+      `Removed from the label or note: ${describeFindings(removed)}`,
+    );
   if (credits.has("pain") && r.techniques.length === 0) {
     return {
       ...header,

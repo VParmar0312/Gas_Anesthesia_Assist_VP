@@ -41,7 +41,10 @@ import {
   starterTemplates,
   templateFromCase,
   asUnfinished,
+  cleanPrivateFields,
+  staffNames,
 } from "../content/acgme/quickLog";
+import { describeFindings } from "../utils/deidentify";
 import { rules } from "../content/acgme/rules";
 
 const NO_CATEGORY = "No listed category";
@@ -91,7 +94,8 @@ export default function QuickLog() {
   };
   const saveUnfinished = async () => {
     if (!draft) return;
-    await acgmeCaseStore.update((v) => [...v, asUnfinished(draft)]);
+    const clean = cleanPrivateFields(draft, staffNames(cases, draft)).case;
+    await acgmeCaseStore.update((v) => [...v, asUnfinished(clean)]);
     setDraft(null);
     setNote("Saved to finish later (under To confirm)");
   };
@@ -111,12 +115,18 @@ export default function QuickLog() {
   };
   const save = async () => {
     if (!draft || !canSave(draft)) return;
+    // D-12: identifiers in the private label or note are replaced before anything is stored.
+    const draftIn = draft;
+    const cleaned = cleanPrivateFields(
+      draftIn,
+      staffNames(cases, draftIn),
+    ).case;
     try {
       if (editing) {
         // Saving a migrated case from the confirm card is the resident's confirmation: its flags clear (D-03).
-        const confirmed = { ...draft, reconcile: undefined } as AcgmeCase;
+        const confirmed = { ...cleaned, reconcile: undefined } as AcgmeCase;
         await acgmeCaseStore.update((v) =>
-          v.map((c) => (c.caseId === draft.caseId ? confirmed : c)),
+          v.map((c) => (c.caseId === draftIn.caseId ? confirmed : c)),
         );
         setEditing(false);
         setSaved(null);
@@ -124,8 +134,8 @@ export default function QuickLog() {
         setFailure("");
         return;
       }
-      await acgmeCaseStore.update((v) => [...v, draft]);
-      setSaved(draft);
+      await acgmeCaseStore.update((v) => [...v, cleaned]);
+      setSaved(cleaned);
       setDraft(null);
       setFailure("");
     } catch (e) {
@@ -268,6 +278,12 @@ export default function QuickLog() {
           {draft.procedure ? (
             <Txt muted>{`Private label: ${draft.procedure}`}</Txt>
           ) : null}
+          {(() => {
+            const check = cleanPrivateFields(draft, staffNames(cases, draft));
+            return check.findings.length ? (
+              <Notice>{`Possible patient identifiers in the private label or note (${describeFindings(check.findings)}). Saving replaces them: ${[check.case.procedure, check.case.note].filter(Boolean).join(" · ")}`}</Notice>
+            ) : null;
+          })()}
           <Txt bold>Counts toward</Txt>
           <Txt muted>
             {countsToward(draft).join("; ") ||
@@ -306,6 +322,17 @@ export default function QuickLog() {
               onChange={(v) =>
                 set({ yearInProgram: Number(v) as 1 | 2 | 3 | 4 })
               }
+            />
+            <Field
+              label="Private label (never sent; no patient identifiers)"
+              value={draft.procedure ?? ""}
+              onChange={(v) => set({ procedure: v.slice(0, 120) })}
+            />
+            <Field
+              label="Private note (never sent; no patient identifiers)"
+              value={draft.note ?? ""}
+              onChange={(v) => set({ note: v.slice(0, 1000) })}
+              multiline
             />
             <Field
               label="Site"

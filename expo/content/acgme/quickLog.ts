@@ -1,3 +1,4 @@
+import { deidentify, Finding } from "../../utils/deidentify";
 /**
  * D-05 two-tap entry, D-07 starter templates, D-08 "same as last case". Pure logic; the screen is
  * features/QuickLog.tsx. Tap 1 picks a source (last case or template) and builds a draft; tap 2 saves it after the
@@ -278,3 +279,32 @@ export function asUnfinished(draft: AcgmeCase): AcgmeCase {
     ? { ...draft, reconcile: [`Finish: ${missing.join(", ")}`] }
     : draft;
 }
+
+/**
+ * D-12: the private label and note never keep an identifier (ADR-002 §4, D-07). Each is run through the on-device
+ * de-identifier before the case is stored; staff names the resident uses (attendings) are kept.
+ */
+export function cleanPrivateFields(
+  c: AcgmeCase,
+  keepNames: string[] = [],
+): { case: AcgmeCase; findings: Finding[] } {
+  const findings: Finding[] = [];
+  const out = { ...c } as AcgmeCase;
+  for (const key of ["procedure", "note"] as const) {
+    const value = c[key];
+    if (!value) continue;
+    const r = deidentify(value, keepNames);
+    findings.push(...r.findings);
+    out[key] = r.clean;
+  }
+  return { case: out, findings };
+}
+
+/** Staff names to keep: every attending the resident has logged, plus the one on the draft. */
+export const staffNames = (cases: AcgmeCase[], draft?: AcgmeCase) => [
+  ...new Set(
+    [...cases.map((c) => c.attending), draft?.attending ?? ""]
+      .map((n) => n.trim())
+      .filter(Boolean),
+  ),
+];

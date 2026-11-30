@@ -108,8 +108,14 @@ export function findIdentifiers(
       if (found.some((f) => start < f.end && end > f.start)) continue;
       if (type === "NAME") {
         const bare = m[0].replace(CUE, "").trim().toLowerCase();
-        // Kept only on a whole-name match: the full name, or the exact surname ("Dr Okafor" for "Ada Okafor").
-        if (keep.some((k) => k === bare || k.split(/\s+/).pop() === bare))
+        // Kept only on whole words of a staff name: the full name, its first name(s) or its surname ("Dr Okafor" or
+        // "Dr Ada" for "Ada Okafor"); "Jon" never matches "Jonathan Smith".
+        if (
+          keep.some(
+            (k) =>
+              k === bare || k.startsWith(`${bare} `) || k.endsWith(` ${bare}`),
+          )
+        )
           continue;
       }
       found.push({ type, text: m[0], start, end });

@@ -130,3 +130,10 @@ test("same as last case never copies the private note or the migration flags (D-
   assert.equal(copy.reconcile, undefined);
   assert.equal(copy.procedure, "Synthetic procedure label");
 });
+
+test("D-12: identifiers in an older label or note are replaced on migration, and the resident is told", () => {
+  const c = fromCaseRecord(record({ procedure: "Mrs. Eleanor Vance lap chole", note: "MRN 00482913, call 555-201-3344" }));
+  assert.equal(c.procedure, "[NAME] lap chole");
+  assert.equal(c.note, "[ID], call [CONTACT]");
+  assert.ok(needsConfirming(c).some((x) => x === "Removed from the label or note: 1 name, 1 record or ID number, 1 contact detail"));
+});

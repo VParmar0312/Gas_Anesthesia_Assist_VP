@@ -14,6 +14,7 @@ import {
 import { caseStore, useStore } from "../../../services/data";
 import { CaseRecord, creditOptions, isCases } from "../../../content/cases";
 import { numberInput } from "../../../utils/calculations";
+import { deidentify, describeFindings } from "../../../utils/deidentify";
 function Form({ existing }: { existing?: CaseRecord }) {
   const router = useRouter();
   const [month, setMonth] = useState(
@@ -138,6 +139,12 @@ function Form({ existing }: { existing?: CaseRecord }) {
           multiline
         />
       </Accordion>
+      {(() => {
+        const found = deidentify(`${procedure}\n${note}`).findings;
+        return found.length ? (
+          <Notice>{`Possible patient identifiers (${describeFindings(found)}) will be replaced before saving.`}</Notice>
+        ) : null;
+      })()}
       <Check
         label="I verified these facts and removed identifying details."
         checked={reviewed}
@@ -175,8 +182,9 @@ function Form({ existing }: { existing?: CaseRecord }) {
             month,
             ageMonths,
             asa: Number(asa),
-            procedure: procedure.trim(),
-            note: note.trim(),
+            // D-12: identifiers in the label or note are replaced before storing (ADR-002 §4).
+            procedure: deidentify(procedure.trim()).clean,
+            note: deidentify(note.trim()).clean,
             emergency,
             techniques,
             credits,

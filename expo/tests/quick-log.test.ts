@@ -160,3 +160,13 @@ test("D-06: an unfinished case is kept with what is missing, and counts once fin
   const done = draftFromTemplate(starterTemplates[0], ctx);
   assert.equal(asUnfinished(done).reconcile, undefined);
 });
+
+test("D-12: the private label and note are cleaned before storing; staff names stay", async () => {
+  const { cleanPrivateFields, staffNames } = await import("../content/acgme/quickLog");
+  const d = { ...draftFromTemplate(starterTemplates[1], ctx), procedure: "repeat C/S for Ms. Rosa Diaz", note: "Dr Attending A asked for 15 mg bupi; DOB 1/2/1990" };
+  const { case: clean, findings } = cleanPrivateFields(d, staffNames([], d));
+  assert.equal(clean.procedure, "repeat C/S for [NAME]");
+  assert.equal(clean.note, "Dr Attending A asked for 15 mg bupi; [DATE]");
+  assert.equal(findings.length, 2);
+  assert.equal(cleanPrivateFields(draftFromTemplate(starterTemplates[0], ctx)).findings.length, 0);
+});
