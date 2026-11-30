@@ -1,3 +1,4 @@
+import { isRotations, Rotation } from "../content/rotations";
 import { AcgmeCase } from "../content/acgme/caseModel";
 import { isAcgmeCases, isTemplates, Template } from "../content/acgme/quickLog";
 import {
@@ -25,6 +26,13 @@ export const acgmeCaseStore = new Store<AcgmeCase[]>(
   "gas:acgme-cases:v1",
   [],
   isAcgmeCases,
+);
+/** D-10: the resident's rotation schedule. */
+export const rotationStore = new Store<Rotation[]>(
+  AsyncStorage,
+  "gas:rotations:v1",
+  [],
+  isRotations,
 );
 /** D-07: the resident's own case templates. */
 export const templateStore = new Store<Template[]>(

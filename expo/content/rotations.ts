@@ -1,0 +1,190 @@
+/**
+ * D-10 rotation schedule (13 four-week blocks or any dates) with calendar (.ics) import, and D-11 rotation-aware
+ * logging: the rotation's templates first, and a "usual for this rotation" draft after 3 cases. Pure logic; the
+ * screens are app/(tabs)/log/rotations.tsx and features/QuickLog.tsx. Rotation names are run through the on-device
+ * de-identifier on import (D-12): a calendar can hold anything.
+ */
+import { deidentify } from "../utils/deidentify";
+import { AcgmeCase } from "./acgme/caseModel";
+
+export const services = [
+  "General OR",
+  "Obstetric",
+  "Cardiac",
+  "Pediatric",
+  "Regional / acute pain",
+  "Neuro",
+  "Thoracic / vascular",
+  "Pain medicine",
+  "Critical care",
+  "Other",
+] as const;
+export type Service = (typeof services)[number];
+
+export type Rotation = {
+  id: string;
+  name: string;
+  service: Service;
+  start: string;
+  end: string;
+};
+
+const DAY = 86_400_000;
+const iso = (t: number) => new Date(t).toISOString().slice(0, 10);
+const utc = (d: string) => Date.parse(`${d}T00:00:00Z`);
+
+/** Thirteen consecutive four-week blocks from the academic-year start (the last one runs to the day before next year). */
+export function thirteenBlocks(yearStart: string): Rotation[] {
+  const start = utc(yearStart);
+  const nextYear = utc(
+    `${Number(yearStart.slice(0, 4)) + 1}${yearStart.slice(4)}`,
+  );
+  return Array.from({ length: 13 }, (_, i) => ({
+    id: `block-${yearStart}-${i + 1}`,
+    name: `Block ${i + 1}`,
+    service: "Other" as Service,
+    start: iso(start + i * 28 * DAY),
+    end: iso(i === 12 ? nextYear - DAY : start + (i + 1) * 28 * DAY - DAY),
+  }));
+}
+
+/** The rotation covering a date (inclusive), or undefined. Later entries win if two overlap. */
+export function rotationOn(
+  rotations: Rotation[],
+  date: string,
+): Rotation | undefined {
+  return [...rotations].reverse().find((r) => r.start <= date && date <= r.end);
+}
+
+/** Best guess of the service from a rotation name; the resident can change it. */
+export function guessService(name: string): Service {
+  const n = name.toLowerCase();
+  if (/\b(ob|l&d|labou?r|obstetric|ob anes|women)/.test(n)) return "Obstetric";
+  if (/\b(cardiac|ct anes|cardiothoracic|heart|cvor)/.test(n)) return "Cardiac";
+  if (/\b(peds|pediatric|paediatric|children)/.test(n)) return "Pediatric";
+  if (/\b(regional|aps|acute pain|block)/.test(n))
+    return "Regional / acute pain";
+  if (/\b(neuro)/.test(n)) return "Neuro";
+  if (/\b(thoracic|vascular)/.test(n)) return "Thoracic / vascular";
+  if (/\b(pain clinic|chronic pain|pain medicine|pain)/.test(n))
+    return "Pain medicine";
+  if (/\b(icu|sicu|micu|ccu|critical care)/.test(n)) return "Critical care";
+  if (/\b(or|general|main|ambulatory|asc|gi|endo)/.test(n)) return "General OR";
+  return "Other";
+}
+
+/**
+ * Parse an iCalendar export: one rotation per VEVENT with SUMMARY and DTSTART (DTEND exclusive, as RFC 5545 says for
+ * all-day events). Folded lines are unfolded; events without a usable date are skipped and counted.
+ */
+export function parseIcs(text: string): {
+  rotations: Rotation[];
+  skipped: number;
+} {
+  const lines = text
+    .replace(/\r\n/g, "\n")
+    .replace(/\n[ \t]/g, "")
+    .split("\n");
+  const rotations: Rotation[] = [];
+  let skipped = 0;
+  let ev: Record<string, string> | null = null;
+  const date = (v?: string) => {
+    const m = v?.match(/(\d{4})(\d{2})(\d{2})/);
+    return m ? `${m[1]}-${m[2]}-${m[3]}` : undefined;
+  };
+  for (const line of lines) {
+    if (line.startsWith("BEGIN:VEVENT")) ev = {};
+    else if (line.startsWith("END:VEVENT") && ev) {
+      const start = date(ev.DTSTART);
+      const endRaw = date(ev.DTEND);
+      const allDay = !(ev.DTEND ?? "").includes("T");
+      const end = endRaw ? (allDay ? iso(utc(endRaw) - DAY) : endRaw) : start;
+      const summary = (ev.SUMMARY ?? "")
+        .replace(/\\,/g, ",")
+        .replace(/\\n/g, " ")
+        .trim();
+      if (!start || !end || end < start || !summary) skipped++;
+      else {
+        const name = deidentify(summary).clean.slice(0, 60);
+        rotations.push({
+          id: `ics-${start}-${rotations.length}`,
+          name,
+          service: guessService(name),
+          start,
+          end,
+        });
+      }
+      ev = null;
+    } else if (ev) {
+      const i = line.indexOf(":");
+      if (i > 0)
+        ev[line.slice(0, i).split(";")[0].toUpperCase()] = line.slice(i + 1);
+    }
+  }
+  return {
+    rotations: rotations.sort((a, b) => a.start.localeCompare(b.start)),
+    skipped,
+  };
+}
+
+/** Which starter templates belong to a service (ids from content/acgme/quickLog.ts), shown first on that rotation. */
+export const templatesForService: Record<Service, string[]> = {
+  "General OR": ["gi-mac", "ga-block"],
+  Obstetric: ["labor-epidural", "cesarean-spinal"],
+  Cardiac: ["cardiac-cpb"],
+  Pediatric: ["peds-ga"],
+  "Regional / acute pain": ["ga-block"],
+  Neuro: [],
+  "Thoracic / vascular": [],
+  "Pain medicine": ["pain-new"],
+  "Critical care": [],
+  Other: [],
+};
+
+/**
+ * D-11: the resident's usual case on this rotation, once there are at least 3 cases in its dates: the most common
+ * shape (kind, category, anesthesia, age band) among them, from the most recent case of that shape.
+ */
+export function usualCase(
+  cases: AcgmeCase[],
+  rotation: Rotation,
+): AcgmeCase | undefined {
+  const inside = cases.filter(
+    (c) => c.date >= rotation.start && c.date <= rotation.end,
+  );
+  if (inside.length < 3) return undefined;
+  const shape = (c: AcgmeCase) =>
+    c.kind === "pain"
+      ? `pain|${c.pain}|${c.ageBand}`
+      : `proc|${c.category ?? ""}|${[...c.anesthesia].sort().join("+")}|${c.ageBand}`;
+  const counts = new Map<string, { n: number; last: AcgmeCase }>();
+  for (const c of inside) {
+    const k = shape(c);
+    const prev = counts.get(k);
+    counts.set(k, {
+      n: (prev?.n ?? 0) + 1,
+      last: !prev || c.date >= prev.last.date ? c : prev.last,
+    });
+  }
+  return [...counts.values()].sort(
+    (a, b) => b.n - a.n || b.last.date.localeCompare(a.last.date),
+  )[0].last;
+}
+
+/** Validator for the stored schedule. */
+export function isRotations(value: unknown): value is Rotation[] {
+  return (
+    Array.isArray(value) &&
+    value.every(
+      (r) =>
+        r &&
+        typeof r.id === "string" &&
+        typeof r.name === "string" &&
+        r.name.length <= 60 &&
+        (services as readonly string[]).includes(r.service) &&
+        /^\d{4}-\d{2}-\d{2}$/.test(r.start) &&
+        /^\d{4}-\d{2}-\d{2}$/.test(r.end) &&
+        r.start <= r.end,
+    )
+  );
+}

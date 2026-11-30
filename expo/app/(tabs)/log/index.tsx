@@ -51,6 +51,11 @@ export default function Cases() {
       {error && <Notice error>{error}</Notice>}
       <QuickLog />
       <Button
+        title="Rotation schedule"
+        subtle
+        onPress={() => router.push("/(tabs)/log/rotations")}
+      />
+      <Button
         title="Log a case (detailed form)"
         disabled={!loaded || !!error}
         onPress={() => router.push("/(tabs)/log/new-case")}

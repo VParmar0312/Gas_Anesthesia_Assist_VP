@@ -18,9 +18,15 @@ import { Panel } from "../components/ui/clinical";
 import {
   acgmeCaseStore,
   caseStore,
+  rotationStore,
   templateStore,
   useStore,
 } from "../services/data";
+import {
+  rotationOn,
+  templatesForService,
+  usualCase,
+} from "../content/rotations";
 import { fromCaseRecord, unmigrated } from "../content/acgme/migrate";
 import {
   AcgmeCase,
@@ -80,6 +86,14 @@ export default function QuickLog() {
   const [failure, setFailure] = useState("");
   const today = localDate();
   const last = mostRecent(cases);
+  // D-10, D-11: today's rotation puts its templates first and, after 3 cases, offers the usual case.
+  const rotation = rotationOn(useStore(rotationStore).data, today);
+  const usual = rotation ? usualCase(cases, rotation) : undefined;
+  const first = rotation ? templatesForService[rotation.service] : [];
+  const orderedTemplates = [
+    ...starterTemplates.filter((t) => first.includes(t.id)),
+    ...starterTemplates.filter((t) => !first.includes(t.id)),
+  ];
   const set = (patch: Partial<AcgmeCase>) =>
     setDraft((d) => (d ? ({ ...d, ...patch } as AcgmeCase) : d));
 
@@ -198,6 +212,22 @@ export default function QuickLog() {
       )}
       {!draft && (
         <>
+          {rotation && (
+            <Txt
+              muted
+              size={13}
+            >{`On ${rotation.name} (${rotation.service})`}</Txt>
+          )}
+          {usual && (
+            <Button
+              title={`Usual for ${rotation?.name} · ${summary(usual)}`}
+              disabled={!loaded}
+              onPress={() => {
+                setSaved(null);
+                setDraft(draftFromCase(usual, today));
+              }}
+            />
+          )}
           {last && (
             <Button
               title={`Same as last case · ${summary(last)}`}
@@ -251,7 +281,7 @@ export default function QuickLog() {
             Templates
           </Txt>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-            {starterTemplates.map((t) => (
+            {orderedTemplates.map((t) => (
               <Button
                 key={t.id}
                 title={t.title}

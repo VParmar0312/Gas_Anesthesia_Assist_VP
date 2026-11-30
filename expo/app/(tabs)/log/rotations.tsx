@@ -1,0 +1,170 @@
+/**
+ * D-10: rotation schedule. Thirteen four-week blocks, a pasted calendar export (.ics), or one rotation at a time.
+ * The current rotation orders the two-tap templates and offers the usual case (D-11, features/QuickLog.tsx).
+ */
+import React, { useState } from "react";
+import { View } from "react-native";
+import {
+  Screen,
+  Txt,
+  Button,
+  Field,
+  Choice,
+  Notice,
+  Card,
+  Heading,
+} from "../../../components/ui";
+import { rotationStore, useStore } from "../../../services/data";
+import {
+  parseIcs,
+  rotationOn,
+  services,
+  Service,
+  thirteenBlocks,
+  guessService,
+  Rotation,
+} from "../../../content/rotations";
+import { localDate } from "../../../features/QuickLog";
+
+const academicYearStart = (today: string) => {
+  const y = Number(today.slice(0, 4));
+  return today.slice(5) >= "07-01" ? `${y}-07-01` : `${y - 1}-07-01`;
+};
+
+export default function Rotations() {
+  const { data, loaded, error } = useStore(rotationStore);
+  const today = localDate();
+  const [yearStart, setYearStart] = useState(academicYearStart(today));
+  const [ics, setIcs] = useState("");
+  const [name, setName] = useState("");
+  const [start, setStart] = useState(today);
+  const [end, setEnd] = useState(today);
+  const [message, setMessage] = useState("");
+  const current = rotationOn(data, today);
+  const sorted = [...data].sort((a, b) => a.start.localeCompare(b.start));
+  const add = (rows: Rotation[]) =>
+    rotationStore.update((v) => {
+      const seen = new Set(v.map((r) => `${r.start}|${r.name}`));
+      return [...v, ...rows.filter((r) => !seen.has(`${r.start}|${r.name}`))];
+    });
+  return (
+    <Screen
+      title="Rotation schedule"
+      subtitle="Your rotation orders templates and learns your usual case"
+      back
+    >
+      {error && <Notice error>{error}</Notice>}
+      {message ? <Notice>{message}</Notice> : null}
+      <Txt bold>
+        {current
+          ? `Today: ${current.name} (${current.service}), until ${current.end}`
+          : "No rotation covers today"}
+      </Txt>
+
+      <Heading>Thirteen four-week blocks</Heading>
+      <Field
+        label="Academic year starts (YYYY-MM-DD)"
+        value={yearStart}
+        onChange={setYearStart}
+      />
+      <Button
+        title="Add 13 blocks"
+        disabled={!loaded || !/^\d{4}-\d{2}-\d{2}$/.test(yearStart)}
+        onPress={() =>
+          void add(thirteenBlocks(yearStart)).then(() =>
+            setMessage("13 blocks added; set each block's service below."),
+          )
+        }
+      />
+
+      <Heading>Import a calendar</Heading>
+      <Txt muted size={13}>
+        Export your schedule as an .ics file, open it in a text app, copy all
+        and paste it here. Rotation names are checked for patient identifiers on
+        the way in.
+      </Txt>
+      <Field
+        label="Calendar text (.ics)"
+        value={ics}
+        onChange={setIcs}
+        multiline
+      />
+      <Button
+        title="Import"
+        disabled={!loaded || !ics.includes("BEGIN:VEVENT")}
+        onPress={() => {
+          const r = parseIcs(ics);
+          void add(r.rotations).then(() => {
+            setMessage(
+              `Imported ${r.rotations.length} rotation${r.rotations.length === 1 ? "" : "s"}${r.skipped ? `; skipped ${r.skipped} without dates` : ""}.`,
+            );
+            setIcs("");
+          });
+        }}
+      />
+
+      <Heading>Add one rotation</Heading>
+      <Field
+        label="Name"
+        value={name}
+        onChange={(v) => setName(v.slice(0, 60))}
+      />
+      <Field label="Starts (YYYY-MM-DD)" value={start} onChange={setStart} />
+      <Field label="Ends (YYYY-MM-DD)" value={end} onChange={setEnd} />
+      <Button
+        title="Add rotation"
+        disabled={
+          !loaded ||
+          !name.trim() ||
+          !(start <= end) ||
+          !/^\d{4}-\d{2}-\d{2}$/.test(start) ||
+          !/^\d{4}-\d{2}-\d{2}$/.test(end)
+        }
+        onPress={() =>
+          void add([
+            {
+              id: `own-${Date.now()}`,
+              name: name.trim(),
+              service: guessService(name),
+              start,
+              end,
+            },
+          ]).then(() => {
+            setName("");
+            setMessage("Rotation added.");
+          })
+        }
+      />
+
+      <Heading>{`Schedule (${sorted.length})`}</Heading>
+      {sorted.map((r) => (
+        <Card key={r.id}>
+          <Txt bold>{`${r.name} · ${r.start} to ${r.end}`}</Txt>
+          <Choice
+            label="Service"
+            options={services}
+            value={r.service}
+            onChange={(v) =>
+              void rotationStore.update((list) =>
+                list.map((x) =>
+                  x.id === r.id ? { ...x, service: v as Service } : x,
+                ),
+              )
+            }
+          />
+          <View>
+            <Button
+              title={`Remove ${r.name}`}
+              subtle
+              onPress={() =>
+                void rotationStore.update((list) =>
+                  list.filter((x) => x.id !== r.id),
+                )
+              }
+            />
+          </View>
+        </Card>
+      ))}
+    </Screen>
+  );
+}
