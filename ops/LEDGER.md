@@ -15,7 +15,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | 0. Plan (research and specification) | 8 | 8 | Complete |
 | B. Baseline, design system and UI/UX | 15 | 40 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 1 | 26 | In progress; 1 blocked |
-| D. Case log and ACGME filing | 13 | 44 | In progress; 1 blocked |
+| D. Case log and ACGME filing | 15 | 45 | In progress; 1 blocked |
 | E. Paste-to-plan | 2 | 36 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
 | G. Calculators | 0 | 41 | Not started; 1 blocked |
@@ -191,8 +191,9 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | D-08 Copy last case and same block again | done | commit 4008f72; draftFromCase (tests/quick-log.test.ts); Playwright: same as last case saved in 2 taps | Private note never copied; age band confirmed No private note field exists in the case model; age band is on the confirm card |
 | D-09 Sites, attendings, surgeons and rooms lists | done | commit 1c73d0e; knownValues (tests/quick-log.test.ts); Playwright: recent attending picked in one tap | Attending carries the exact name the ACGME form expects Sites and attendings; surgeons and rooms are not ACGME form fields, moved to D-09a |
 | D-09a Surgeon and room lists for the private log | todo |  | Not ACGME form fields; belong with the extended private log (E-13), de-identified (D-12) |
-| D-10 Rotation schedule and calendar import | todo |  | 13 blocks; ICS import |
-| D-11 Rotation-aware form and learned defaults | todo |  | Rotation's techniques first; usual technique, site, attending after 3 cases |
+| D-10 Rotation schedule and calendar import | done | commit 069ff7d; expo/content/rotations.ts; tests/rotations.test.ts (5); Playwright: .ics paste imported 2 rotations | 13 blocks; ICS import Paste import; a file picker needs a native module (D-10a) |
+| D-10a Open an .ics file directly (file picker) | todo |  | expo-document-picker is a native module: add with the development client (B-03c); paste import works today |
+| D-11 Rotation-aware form and learned defaults | done | commit 069ff7d; usualCase, templatesForService (tests/rotations.test.ts); Playwright: rotation templates first, usual case after 3 | Rotation's techniques first; usual technique, site, attending after 3 cases |
 | D-12 Private note with identifier check | done | commit 0498c6d; cleanPrivateFields (tests/quick-log.test.ts), migration cleaning (tests/migrate.test.ts); Playwright: raw identifiers absent from storage | ADR-002 §4 rules before save All save paths, including the older form and migration |
 | D-13 Private complications and tags | todo |  | K48; M&M, research, case report, teaching; never sent to ACGME |
 | D-14 Undo and 30-day trash | todo |  |  |
