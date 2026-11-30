@@ -62,6 +62,14 @@ test("maintenance 4-2-1 across the three bands", () => {
   assert.deepEqual([8, 10, 15, 20, 35].map((w) => pediatricV1(5, w).maintenanceFluid), [32, 40, 50, 60, 75]);
 });
 
+test("D-28: succinylcholine 2 mg/kg under 1 year of age, 1.5 mg/kg from 1 year (M&M 7e ch 42)", () => {
+  assert.equal(pediatricV1(0.5, 7).succinylcholine, "14"); // 7 kg × 2
+  assert.equal(pediatricV1(0, 3.5).succinylcholine, "7"); // neonate
+  assert.equal(pediatricV1(1, 10).succinylcholine, "15"); // 1 year: 10 kg × 1.5
+  assert.equal(pediatricV1(5, 20).succinylcholine, "30");
+  assert.equal(pediatricV1(5, 1.5).succinylcholine, "2"); // the old weight < 2 kg rule no longer applies to a child
+});
+
 test("every output has its formula written out (D-14)", () => {
   assert.deepEqual(Object.keys(pediatricV1Formulas).sort(), Object.keys(pediatricV1(5, 20)).sort());
 });

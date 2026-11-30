@@ -141,7 +141,7 @@ export default function PediatricSetupScreen() {
             <View style={styles.infoDivider} />
             <InfoRow label="Ketamine" value={`${calculations.ketamine} mg IV`} color={Colors.purple} />
             <View style={styles.infoDivider} />
-            <InfoRow label="Succinylcholine" value={`${calculations.succinylcholine} mg IV (${weight < 2 ? '2' : '1.5'} mg/kg)`} color={Colors.emergency} />
+            <InfoRow label="Succinylcholine" value={`${calculations.succinylcholine} mg IV (${age < 1 ? '2' : '1.5'} mg/kg)`} color={Colors.emergency} />
             <View style={styles.infoDivider} />
             <InfoRow label="Rocuronium" value={`${calculations.rocuronium} mg IV (0.6 mg/kg)`} color={Colors.orange} />
             <View style={styles.infoDivider} />
@@ -173,7 +173,7 @@ export default function PediatricSetupScreen() {
             <Text style={styles.formulaText}>• Always verify weight — doses are weight-based</Text>
             <Text style={styles.formulaText}>• Check max adult dose caps (do not exceed)</Text>
             <Text style={styles.formulaText}>• Succinylcholine IM: 4 mg/kg if no IV access</Text>
-            <Text style={styles.formulaText}>• Neonates: succinylcholine 2 mg/kg (higher dose)</Text>
+            <Text style={styles.formulaText}>• Under 1 year (neonates and infants): succinylcholine 2 mg/kg (M&M 7e ch 42: 2–3 mg/kg)</Text>
           </View>
         </>
       )}
