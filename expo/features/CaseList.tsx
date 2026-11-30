@@ -1,0 +1,94 @@
+/**
+ * D-14: the resident's ACGME-shaped cases, newest first, each deletable to a 30-day trash with an immediate Undo;
+ * the trash lists what can be restored and for how many more days. Writes go to the trash first and to the log
+ * second (and the reverse on restore), so a crash between the two can leave a case in both places but never lose it.
+ */
+import React, { useEffect, useState } from "react";
+import { Accordion, Button, Card, Notice, Txt } from "../components/ui";
+import { acgmeCaseStore, trashStore, useStore } from "../services/data";
+import { daysLeft, purgeTrash } from "../content/acgme/trash";
+import { summary } from "./QuickLog";
+
+export default function CaseList() {
+  const cases = useStore(acgmeCaseStore);
+  const trash = useStore(trashStore);
+  const [removed, setRemoved] = useState<string | null>(null);
+  const now = new Date();
+
+  useEffect(() => {
+    if (
+      trash.loaded &&
+      purgeTrash(trash.data, new Date()).length !== trash.data.length
+    )
+      void trashStore.update((v) => purgeTrash(v, new Date()));
+  }, [trash.loaded, trash.data]);
+
+  const remove = async (caseId: string) => {
+    const target = cases.data.find((c) => c.caseId === caseId);
+    if (!target) return;
+    await trashStore.update((v) => [
+      { case: target, deletedAt: new Date().toISOString() },
+      ...v.filter((t) => t.case.caseId !== caseId),
+    ]);
+    await acgmeCaseStore.update((v) => v.filter((c) => c.caseId !== caseId));
+    setRemoved(caseId);
+  };
+  const restore = async (caseId: string) => {
+    const item = trash.data.find((t) => t.case.caseId === caseId);
+    if (!item) return;
+    await acgmeCaseStore.update((v) =>
+      v.some((c) => c.caseId === caseId) ? v : [...v, item.case],
+    );
+    await trashStore.update((v) => v.filter((t) => t.case.caseId !== caseId));
+    if (removed === caseId) setRemoved(null);
+  };
+
+  const newest = [...cases.data]
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .slice(0, 30);
+  return (
+    <>
+      {removed && (
+        <Card>
+          <Txt>{`Moved ${removed} to the trash (kept 30 days).`}</Txt>
+          <Button title="Undo" subtle onPress={() => void restore(removed)} />
+        </Card>
+      )}
+      <Accordion title={`Your cases (${cases.data.length})`} tone="green">
+        {newest.length === 0 && <Txt muted>No cases yet.</Txt>}
+        {newest.map((c) => (
+          <Card key={c.caseId}>
+            <Txt
+              bold
+            >{`${c.date} · ${c.caseId}${(c.reconcile ?? []).length ? " · to confirm" : ""}`}</Txt>
+            <Txt>{summary(c)}</Txt>
+            <Txt
+              muted
+            >{`${c.site || "Site not set"} · ${c.attending || "Attending not set"}`}</Txt>
+            <Button
+              title={`Delete ${c.caseId}`}
+              subtle
+              onPress={() => void remove(c.caseId)}
+            />
+          </Card>
+        ))}
+      </Accordion>
+      {trash.data.length > 0 && (
+        <Accordion title={`Trash (${trash.data.length})`} tone="amber">
+          {trash.error && <Notice error>{trash.error}</Notice>}
+          {trash.data.map((t) => (
+            <Card key={t.case.caseId}>
+              <Txt>{`${t.case.date} · ${t.case.caseId} · ${summary(t.case)}`}</Txt>
+              <Txt muted>{`${daysLeft(t, now)} days left`}</Txt>
+              <Button
+                title={`Restore ${t.case.caseId}`}
+                subtle
+                onPress={() => void restore(t.case.caseId)}
+              />
+            </Card>
+          ))}
+        </Accordion>
+      )}
+    </>
+  );
+}

@@ -16,6 +16,7 @@ import {
 } from "../../../components/ui";
 import { acgmeCaseStore, caseStore, useStore } from "../../../services/data";
 import QuickLog from "../../../features/QuickLog";
+import CaseList from "../../../features/CaseList";
 import { CaseRecord, deriveRequirements } from "../../../content/cases";
 export default function Cases() {
   const router = useRouter();
@@ -50,6 +51,7 @@ export default function Cases() {
     >
       {error && <Notice error>{error}</Notice>}
       <QuickLog />
+      <CaseList />
       <Button
         title="Rotation schedule"
         subtle

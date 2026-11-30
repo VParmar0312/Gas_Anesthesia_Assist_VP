@@ -1,3 +1,4 @@
+import { isTrash, Trashed } from "../content/acgme/trash";
 import { isRotations, Rotation } from "../content/rotations";
 import { AcgmeCase } from "../content/acgme/caseModel";
 import { isAcgmeCases, isTemplates, Template } from "../content/acgme/quickLog";
@@ -26,6 +27,13 @@ export const acgmeCaseStore = new Store<AcgmeCase[]>(
   "gas:acgme-cases:v1",
   [],
   isAcgmeCases,
+);
+/** D-14: deleted ACGME-shaped cases, kept 30 days. */
+export const trashStore = new Store<Trashed[]>(
+  AsyncStorage,
+  "gas:acgme-trash:v1",
+  [],
+  isTrash,
 );
 /** D-10: the resident's rotation schedule. */
 export const rotationStore = new Store<Rotation[]>(
