@@ -23,40 +23,38 @@ studio-hq PORTFOLIO and OWNER-QUEUE, and tell me the next row.
 
 ## 2. Where things stand
 
-Run `python3 scripts/ledger.py summary` for the live table. On 2026-11-30 (end of the sixth run): **42 of 508 rows done**
-(A 7/7, 0 8/8, B 15/40, C 1/26, D 8/43, E 1/36, V 2/98; the rest not started). `main` holds 2.0 since PR #7; work
-continues on `claude/gas-2-0-plan-vpqc9l`.
+Run `python3 scripts/ledger.py summary` for the live table. On 2026-11-30 (end of the seventh run): **45 of 508 rows
+done** (A 7/7, 0 8/8, B 15/40, C 1/26, D 11/43, E 1/36, V 2/98; the rest not started). `main` holds 2.0 since PR #7;
+work continues on `claude/gas-2-0-plan-vpqc9l`.
 
-**This run:** D-32 (content is reviewed with attendings in TestFlight after the build is complete; every content item
-goes in `ops/TESTFLIGHT-REVIEW.md`, which now has 9 items). **Two-tap case entry (D-05)** on the Log tab: "Same as last
-case" (D-08) or one of 7 starter templates (D-07, part), then Save from a confirm card that shows the minimums the case
-counts toward (D-06, part); cases stored in `gas:acgme-cases:v1` (`acgmeCaseStore`), and progress on Today and Log
-counts them with the older CaseRecord log.
+**This run:** **D-03** the older CaseRecord log moves into ACGME-shaped cases on one tap ("Bring N older cases in";
+non-destructive, old store kept, nothing counted twice; unknowns listed under "To confirm" and finished in the confirm
+card; private label and note kept in never-sent fields). **D-07** "Save as template" makes the resident's own
+templates. **D-06** "Save and finish later" for unfinished cases. With D-05/D-08 from the last run, the Log tab now has
+the full local logging loop: two-tap entry, same as last case, templates, unfinished cases, migration, confirmation.
 
-Earlier runs: baseline, CI, v1 content, EAS repo set-up (ADR-004), AI design (ADR-005), audit 29 → 19, review labels
-removed, IA, tokens, v1 screens on tokens, glove mode, v1 values in 2.0 screens, navigation shell, ACGME rules data,
-minimums corrected, anticoagulation table corrected and completed (22 rows), D-02 case model, succinylcholine weight
-rule kept (D-30).
+Stores: `gas:acgme-cases:v1` (AcgmeCase), `gas:case-templates:v1` (Template), and the older `gas:cases:v1` (CaseRecord,
+kept as backup). Progress (`deriveRequirements(records, acgmeCases)`) skips records whose copy exists.
 
 **Owner side, in progress:** GAS2-15 (EAS) then GAS2-20 (Anthropic). Do not ask. **Content review:** all in
-`ops/TESTFLIGHT-REVIEW.md` (D-32); do not ask about it before TestFlight.
+`ops/TESTFLIGHT-REVIEW.md` (D-32); do not ask before TestFlight.
 
-**Next row (plan order):** D-03 migrate the older CaseRecord log into ACGME-shaped cases marked for reconciliation
-(month only, no site or attending: the confirm card asks for them; old counters never trusted), then D-07 rest (save a
-case as a template), D-06 rest (save a partial case), D-09 site/attending lists, D-16 progress with pace. Open checks
-needing acgme.org: D-02a and the <3-month PR label.
+**Next row (plan order):** D-09 sites, attendings, surgeons and rooms lists (pick instead of type; exact ACGME
+spelling), D-10 rotation schedule, D-11 learned defaults, D-12 private note with identifier check (the new `note` and
+`procedure` fields need it), D-14 undo and 30-day trash, D-16 progress with pace. Open checks needing acgme.org: D-02a
+and the <3-month PR label.
 
-## 3. Starting checks (expected 2026-11-30, end of the sixth run)
+## 3. Starting checks (expected 2026-11-30, end of the seventh run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 93 of 93 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 102 of 102 tests, "Content structure valid"
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
 npm audit                      # 19 findings: 15 moderate, 4 high, 0 critical (B-06a needs Expo SDK upgrades)
 cd ..
-python3 scripts/ledger.py summary   # 42 / 508
+python3 scripts/ledger.py summary   # 45 / 508
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
@@ -98,6 +96,10 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
 
 ## 6. Lessons learned
 
+- 2026-11-30 (7th): Prettier rewrites files after a session edits them; read the formatted text again before the
+  next scripted edit (an exact-match edit failed this run on the reformatted `quickLog.ts`).
+- 2026-11-30 (7th): make any "move" or "import" button idempotent inside the store update (recompute what is left
+  there), not from the screen's last render, so a double tap cannot duplicate records.
 - 2026-11-30 (6th): two case stores exist until D-03 (CaseRecord `gas:cases:v1`, AcgmeCase `gas:acgme-cases:v1`);
   anything that counts progress must pass both to `deriveRequirements(records, acgmeCases)`.
 - 2026-11-30 (6th): Playwright on the web build can drive whole flows (fill fields, tap, read localStorage); use it
