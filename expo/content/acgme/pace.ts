@@ -1,0 +1,95 @@
+/**
+ * D-16: progress against the ACGME minimums with pace and a forecast. Straight-line: the share of the residency that
+ * has passed sets the expected count today, and the current rate projects the count at graduation. Rows that will
+ * fall short come first; rows already met go last. Every row carries its Program Requirements section (citation).
+ * A forecast is an arithmetic projection, not a judgment of competence; the program director verifies logs (PR 4.11.n).
+ */
+import { rules } from "./rules";
+
+export type Residency = { start: string; years: 3 | 4 };
+export type RequirementRow = {
+  id: string;
+  ruleId: string;
+  title: string;
+  minimum: number;
+  completed: number;
+};
+export type PaceRow = RequirementRow & {
+  pr: string;
+  expected: number;
+  status: "met" | "on pace" | "behind";
+  behindBy: number;
+  forecast: number | null;
+  shortfall: number;
+  perMonth: number | null;
+};
+
+const DAY = 86_400_000;
+const t = (d: string) => Date.parse(`${d}T00:00:00Z`);
+
+export function residencyEnd(r: Residency): string {
+  const y = Number(r.start.slice(0, 4)) + r.years;
+  return `${y}${r.start.slice(4)}`;
+}
+
+/** Share of the residency elapsed on `today`, 0 to 1. */
+export function elapsed(r: Residency, today: string): number {
+  const span = t(residencyEnd(r)) - t(r.start);
+  return Math.min(1, Math.max(0, (t(today) - t(r.start)) / span));
+}
+
+export function paceRows(
+  rows: RequirementRow[],
+  r: Residency,
+  today: string,
+): PaceRow[] {
+  const f = elapsed(r, today);
+  const monthsLeft = Math.max(
+    0,
+    (t(residencyEnd(r)) - t(today)) / (DAY * 30.44),
+  );
+  const out = rows.map((row) => {
+    const pr = rules.minimums.find((m) => m.id === row.ruleId)?.pr ?? "";
+    const expected = Math.round(row.minimum * f);
+    // Too early for a rate (under 5% of the residency): no forecast rather than a wild one.
+    const forecast = f >= 0.05 ? Math.round(row.completed / f) : null;
+    const met = row.completed >= row.minimum;
+    const status: PaceRow["status"] = met
+      ? "met"
+      : row.completed >= expected
+        ? "on pace"
+        : "behind";
+    const remaining = Math.max(0, row.minimum - row.completed);
+    return {
+      ...row,
+      pr,
+      expected,
+      status,
+      behindBy: status === "behind" ? expected - row.completed : 0,
+      forecast,
+      shortfall:
+        met || forecast === null ? 0 : Math.max(0, row.minimum - forecast),
+      perMonth: met
+        ? 0
+        : monthsLeft > 0
+          ? Math.ceil((remaining / monthsLeft) * 10) / 10
+          : null,
+    };
+  });
+  const rank = (p: PaceRow) =>
+    p.status === "met" ? 2 : p.status === "on pace" ? 1 : 0;
+  return out.sort(
+    (a, b) =>
+      rank(a) - rank(b) ||
+      b.shortfall - a.shortfall ||
+      b.behindBy - a.behindBy ||
+      a.completed / a.minimum - b.completed / b.minimum,
+  );
+}
+
+/** The academic year (1 July to 30 June) that contains `today`. */
+export function academicYear(today: string): { start: string; end: string } {
+  const y = Number(today.slice(0, 4));
+  const startYear = today.slice(5) >= "07-01" ? y : y - 1;
+  return { start: `${startYear}-07-01`, end: `${startYear + 1}-06-30` };
+}

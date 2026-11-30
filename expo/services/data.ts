@@ -54,6 +54,9 @@ export interface Preferences {
   contrast?: "standard" | "increased";
   /** B-28: large targets and steppers instead of sliders, for gloved hands. Absent in data saved before 2.0. */
   glove?: "off" | "on";
+  /** D-16: residency start (YYYY-MM-DD) and length, for pace and forecast. Absent until the resident sets them. */
+  residencyStart?: string;
+  residencyYears?: "3" | "4";
   role: "resident" | "attending";
   mode: "quick" | "learn";
   favorites: string[];
@@ -84,6 +87,10 @@ export const preferencesStore = new Store<Preferences>(
       (p.contrast === undefined ||
         ["standard", "increased"].includes(p.contrast)) &&
       (p.glove === undefined || ["off", "on"].includes(p.glove)) &&
+      (p.residencyStart === undefined ||
+        /^\d{4}-\d{2}-\d{2}$/.test(p.residencyStart)) &&
+      (p.residencyYears === undefined ||
+        ["3", "4"].includes(p.residencyYears)) &&
       ["resident", "attending"].includes(p.role) &&
       ["quick", "learn"].includes(p.mode) &&
       Array.isArray(p.favorites) &&

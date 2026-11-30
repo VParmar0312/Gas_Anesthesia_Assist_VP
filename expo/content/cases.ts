@@ -134,6 +134,7 @@ export function deriveRequirements(
   const own = cases.filter((c) => !migrated.has(c.id));
   return requirements.map(([id, title, minimum, ruleId]) => ({
     id,
+    ruleId,
     title,
     minimum,
     completed:

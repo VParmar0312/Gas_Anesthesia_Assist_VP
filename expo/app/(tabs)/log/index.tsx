@@ -14,8 +14,22 @@ import {
   CitationPanel,
   Accordion,
 } from "../../../components/ui";
-import { acgmeCaseStore, caseStore, useStore } from "../../../services/data";
-import QuickLog from "../../../features/QuickLog";
+import {
+  acgmeCaseStore,
+  caseStore,
+  preferencesStore,
+  useStore,
+} from "../../../services/data";
+import {
+  academicYear,
+  elapsed,
+  paceRows,
+  PaceRow,
+  Residency,
+  residencyEnd,
+} from "../../../content/acgme/pace";
+import { rules } from "../../../content/acgme/rules";
+import QuickLog, { localDate } from "../../../features/QuickLog";
 import CaseList from "../../../features/CaseList";
 import { CaseRecord, deriveRequirements } from "../../../content/cases";
 export default function Cases() {
@@ -27,6 +41,30 @@ export default function Cases() {
   const [filter, setFilter] = useState("all");
   const { data: acgmeCases } = useStore(acgmeCaseStore);
   const requirements = deriveRequirements(data, acgmeCases);
+  // D-16: pace, forecast and this academic year's count for each minimum.
+  const { data: prefs } = useStore(preferencesStore);
+  const today = localDate();
+  const residency: Residency | null = prefs.residencyStart
+    ? {
+        start: prefs.residencyStart,
+        years: prefs.residencyYears === "4" ? 4 : 3,
+      }
+    : null;
+  const year = academicYear(today);
+  const thisYear = Object.fromEntries(
+    deriveRequirements(
+      data.filter(
+        (c) =>
+          c.month >= year.start.slice(0, 7) && c.month <= year.end.slice(0, 7),
+      ),
+      acgmeCases.filter((c) => c.date >= year.start && c.date <= year.end),
+    ).map((r) => [r.id, r.completed]),
+  );
+  const rows: (PaceRow | (typeof requirements)[number])[] = residency
+    ? paceRows(requirements, residency, today)
+    : requirements;
+  const [startInput, setStartInput] = useState("");
+  const [yearsInput, setYearsInput] = useState("3 years");
   const filtered = data
     .filter(
       (c) =>
@@ -82,7 +120,43 @@ export default function Cases() {
         tracked by your program.
       </Notice>
       <Accordion title="Experience progress & requirements">
-        {requirements.map((r) => (
+        {!residency && (
+          <Card>
+            <Txt bold>Pace and forecast</Txt>
+            <Txt muted>
+              Set when your residency started to see whether each minimum is on
+              pace.
+            </Txt>
+            <Field
+              label="Residency start (YYYY-MM-DD)"
+              value={startInput}
+              onChange={setStartInput}
+            />
+            <Choice
+              label="Program length"
+              options={["3 years", "4 years"]}
+              value={yearsInput}
+              onChange={setYearsInput}
+            />
+            <Button
+              title="Save"
+              disabled={!/^\d{4}-\d{2}-\d{2}$/.test(startInput)}
+              onPress={() =>
+                void preferencesStore.update((v) => ({
+                  ...v,
+                  residencyStart: startInput,
+                  residencyYears: yearsInput.startsWith("4") ? "4" : "3",
+                }))
+              }
+            />
+          </Card>
+        )}
+        {residency && (
+          <Txt
+            muted
+          >{`Residency ${residency.start} to ${residencyEnd(residency)} · ${Math.round(elapsed(residency, today) * 100)}% through · deficits first`}</Txt>
+        )}
+        {rows.map((r) => (
           <Card key={r.id}>
             <Progress
               label={r.title}
@@ -90,6 +164,9 @@ export default function Cases() {
               total={r.minimum}
               tone="purple"
             />
+            <Txt muted size={13}>
+              {paceLine(r, thisYear[r.id] ?? 0)}
+            </Txt>
           </Card>
         ))}
         <Txt muted>
@@ -197,4 +274,26 @@ export default function Cases() {
       ))}
     </Screen>
   );
+}
+
+/** One line under each progress bar: pace when the residency dates are set, and always this year and the PR section. */
+function paceLine(
+  r: { ruleId: string } & Partial<PaceRow>,
+  yearCount: number,
+): string {
+  const pr = r.pr || rules.minimums.find((m) => m.id === r.ruleId)?.pr || "";
+  const parts: string[] = [];
+  if (r.status === "met") parts.push("Met");
+  else if (r.status === "on pace")
+    parts.push(`On pace (expected ${r.expected} by today)`);
+  else if (r.status === "behind")
+    parts.push(`Behind by ${r.behindBy} (expected ${r.expected} by today)`);
+  if (r.status && r.status !== "met") {
+    if (r.forecast !== null && r.forecast !== undefined)
+      parts.push(`forecast ${r.forecast} at this rate`);
+    if (r.perMonth) parts.push(`${r.perMonth} a month to reach the minimum`);
+  }
+  parts.push(`this year ${yearCount}`);
+  parts.push(`ACGME PR ${pr}`);
+  return parts.join(" · ");
 }
