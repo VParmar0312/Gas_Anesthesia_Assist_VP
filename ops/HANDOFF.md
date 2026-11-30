@@ -23,40 +23,40 @@ studio-hq PORTFOLIO and OWNER-QUEUE, and tell me the next row.
 
 ## 2. Where things stand
 
-Run `python3 scripts/ledger.py summary` for the live table. On 2026-11-30 (end of the tenth run): **53 of 510 rows done**
-(A 7/7, 0 8/8, B 15/40, C 1/26, D 18/45, E 2/36, V 2/98; the rest not started). `main` holds 2.0 since PR #7; work
-continues on `claude/gas-2-0-plan-vpqc9l`.
+Run `python3 scripts/ledger.py summary` for the live table. On 2026-11-30 (end of the eleventh run): **55 of 511 rows
+done** (A 7/7, 0 8/8, B 15/40, C 1/26, D 20/46, E 2/36, V 2/98; the rest not started). `main` holds 2.0 since PR #7;
+work continues on `claude/gas-2-0-plan-vpqc9l`.
 
-**This run:** **D-16** progress with pace and forecast (residency start and length asked once in the Log tab's
-progress section, stored in preferences; `expo/content/acgme/pace.ts`: expected by today, behind or on pace,
-straight-line forecast, cases a month needed, this academic year, PR section; deficits first). **D-19** "How cases
-count" on the Log tab, derived from `minimumsCountedBy` so it cannot disagree with the counting
-(`expo/content/acgme/explain.ts`). TESTFLIGHT-REVIEW now has 10 items.
+**This run:** **D-13** private tags (M&M, Research, Case report, Teaching) and complication groups on cases, never sent,
+never copied, filterable in the case list. **D-35** Log tab > Export cases: CSV (formula-safe; private fields only on
+request), full JSON backup, printable credentialing summary (HTML, Print > Save as PDF; no private fields). New row
+D-35a (native PDF, with B-03c).
 
 Earlier: baseline, CI, v1 content, EAS repo set-up (ADR-004), AI design (ADR-005), IA, tokens, glove mode, navigation
 shell, ACGME rules data, minimums corrected, anticoagulation table (22 rows, ASRA 5th), case model, two-tap entry,
-templates, finish later, migration, de-identifier, identifier check on notes, pick lists, rotations, trash.
+templates, finish later, migration, de-identifier, identifier check on notes, pick lists, rotations, trash, pace and
+forecast, how cases count.
 
 **Owner side, in progress:** GAS2-15 (EAS) then GAS2-20 (Anthropic). Do not ask. **Content review:** all in
-`ops/TESTFLIGHT-REVIEW.md` (D-32); do not ask before TestFlight.
+`ops/TESTFLIGHT-REVIEW.md` (D-32, 10 items); do not ask before TestFlight.
 
-**Next row (plan order):** D-13 private complications and tags (never sent; de-identified like notes), D-15 end-of-shift
-reminders (needs expo-notifications, a native module: pair with B-03c), D-18 edited targets badged, D-29 training-year
-mismatch warnings, D-35 export (CSV, JSON, PDF) of ACGME-shaped cases, D-36 graduation export prompt; then filing (D-20
-field map, D-21 mock ACGME pages, D-22 onward). E-03 can start any time. Open checks needing acgme.org: D-02a and the
-<3-month PR label.
+**Next row (plan order):** D-36 graduation export prompt (uses D-35 and the residency end date from D-16), D-18 edited
+targets badged, D-29 training-year mismatch warnings; then filing: D-20 field map v1 (ADR-001 §4 from ACGME-RULES §4),
+D-21 mock ACGME pages for tests, D-23 fill script with URL allowlist, D-24 read-back card, D-25 filed state machine,
+D-30 filing safety tests. Native-module rows wait for the development client: B-03c, D-10a, D-15, D-35a. E-03 can start
+any time. Open checks needing acgme.org: D-02a and the <3-month PR label.
 
-## 3. Starting checks (expected 2026-11-30, end of the tenth run)
+## 3. Starting checks (expected 2026-11-30, end of the eleventh run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 127 of 127 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 132 of 132 tests, "Content structure valid"
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
 npm audit                      # 19 findings: 15 moderate, 4 high, 0 critical (B-06a needs Expo SDK upgrades)
 cd ..
-python3 scripts/ledger.py summary   # 53 / 510
+python3 scripts/ledger.py summary   # 55 / 511
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
@@ -98,6 +98,10 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
 
 ## 6. Lessons learned
 
+- 2026-11-30 (11th): Playwright's `waitForEvent("download")` reads exported files from the web build; use it to check
+  export contents (private fields present or absent) instead of trusting the code path.
+- 2026-11-30 (11th): any new private field on a case must be added in four places: the validator, the never-copy
+  list in `draftFromCase`, the template strip list, and the export's private-columns rule.
 - 2026-11-30 (10th): derive explanations from the code that counts (D-19 runs every form choice through
   `minimumsCountedBy`) instead of writing them by hand; they then cannot drift apart.
 - 2026-11-30 (10th): when a test's expected number is hand-computed, write the rounding rule into the test comment;
