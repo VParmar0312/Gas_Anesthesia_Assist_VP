@@ -15,7 +15,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | 0. Plan (research and specification) | 8 | 8 | Complete |
 | B. Baseline, design system and UI/UX | 15 | 40 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 1 | 26 | In progress; 1 blocked |
-| D. Case log and ACGME filing | 11 | 43 | In progress; 1 blocked |
+| D. Case log and ACGME filing | 12 | 43 | In progress; 1 blocked |
 | E. Paste-to-plan | 2 | 36 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
 | G. Calculators | 0 | 41 | Not started; 1 blocked |
@@ -192,7 +192,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | D-09 Sites, attendings, surgeons and rooms lists | todo |  | Attending carries the exact name the ACGME form expects |
 | D-10 Rotation schedule and calendar import | todo |  | 13 blocks; ICS import |
 | D-11 Rotation-aware form and learned defaults | todo |  | Rotation's techniques first; usual technique, site, attending after 3 cases |
-| D-12 Private note with identifier check | todo |  | ADR-002 §4 rules before save |
+| D-12 Private note with identifier check | done | commit 0498c6d; cleanPrivateFields (tests/quick-log.test.ts), migration cleaning (tests/migrate.test.ts); Playwright: raw identifiers absent from storage | ADR-002 §4 rules before save All save paths, including the older form and migration |
 | D-13 Private complications and tags | todo |  | K48; M&M, research, case report, teaching; never sent to ACGME |
 | D-14 Undo and 30-day trash | todo |  |  |
 | D-15 End-of-shift reminders | todo |  | Off until turned on |
