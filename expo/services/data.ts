@@ -1,3 +1,5 @@
+import { AcgmeCase } from "../content/acgme/caseModel";
+import { isAcgmeCases } from "../content/acgme/quickLog";
 import {
   PediatricSession,
   isPediatricSession,
@@ -14,6 +16,11 @@ export const caseStore = new Store<CaseRecord[]>(
   isCases,
   async () => migrateCases(await AsyncStorage.getItem("anesthesia_case_logs")),
 );
+/**
+ * D-05: cases in the ACGME form's shape (content/acgme/caseModel.ts), saved by two-tap entry. They live beside the
+ * refurbishment's CaseRecord log until D-03 migrates those; progress counts both (content/cases.ts).
+ */
+export const acgmeCaseStore = new Store<AcgmeCase[]>(AsyncStorage, "gas:acgme-cases:v1", [], isAcgmeCases);
 export interface Preferences {
   theme: "system" | "light" | "dark";
   contrast?: "standard" | "increased";

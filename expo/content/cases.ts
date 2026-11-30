@@ -1,4 +1,5 @@
 import { rules } from "./acgme/rules";
+import { AcgmeCase, minimumsCountedBy } from "./acgme/caseModel";
 export interface CaseRecord {
   id: string;
   month: string;
@@ -121,8 +122,10 @@ export function caseCredits(c: CaseRecord): Set<string> {
   if (credits.has("bypass")) credits.add("cardiac");
   return credits;
 }
-export function deriveRequirements(cases: CaseRecord[]) {
-  return requirements.map(([id, title, minimum]) => ({
+export function deriveRequirements(cases: CaseRecord[], acgmeCases: AcgmeCase[] = []) {
+  // D-05: cases saved in the ACGME form's shape count through the rule set (minimumsCountedBy).
+  const counted = acgmeCases.map(minimumsCountedBy);
+  return requirements.map(([id, title, minimum, ruleId]) => ({
     id,
     title,
     minimum,
@@ -135,7 +138,7 @@ export function deriveRequirements(cases: CaseRecord[]) {
             : 1
           : 0),
       0,
-    ),
+    ) + counted.filter((ids) => ids.includes(ruleId)).length,
   }));
 }
 export function migrateCases(raw: string | null): CaseRecord[] {

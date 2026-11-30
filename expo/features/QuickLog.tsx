@@ -1,0 +1,274 @@
+/**
+ * D-05 two-tap case entry (with D-06 "counts toward", D-07 starter templates, D-08 same as last case).
+ * Tap 1: "Same as last case" or a template builds a draft. Tap 2: "Save case" on the confirm card.
+ * Everything the ACGME form needs is visible on the card; details open only if something must change.
+ */
+import React, { useState } from "react";
+import { View } from "react-native";
+import {
+  Accordion,
+  Button,
+  Check,
+  Choice,
+  Field,
+  Notice,
+  Txt,
+} from "../components/ui";
+import { Panel } from "../components/ui/clinical";
+import { acgmeCaseStore, useStore } from "../services/data";
+import {
+  AcgmeCase,
+  ageBands,
+  AgeBand,
+  anesthesiaTypes,
+  caseProblems,
+  minimumsCountedBy,
+  procedureCategories,
+  ProcedureCategory,
+} from "../content/acgme/caseModel";
+import {
+  canSave,
+  defaultsFrom,
+  draftFromCase,
+  draftFromTemplate,
+  mostRecent,
+  starterTemplates,
+} from "../content/acgme/quickLog";
+import { rules } from "../content/acgme/rules";
+
+const NO_CATEGORY = "No listed category";
+
+/** Local calendar date, YYYY-MM-DD (the ACGME case date is a date of service, not a time). */
+export function localDate(d = new Date()): string {
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+export function summary(c: AcgmeCase): string {
+  if (c.kind === "pain") return `${c.pain} · ${c.ageBand}`;
+  return [
+    c.category,
+    c.anesthesia.join(" + "),
+    c.ageBand,
+    `ASA ${c.asa}${c.emergency ? "E" : ""}`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+export function countsToward(c: AcgmeCase): string[] {
+  const ids = minimumsCountedBy(c);
+  return rules.minimums.filter((m) => ids.includes(m.id)).map((m) => m.label);
+}
+
+export default function QuickLog() {
+  const { data: cases, loaded, error } = useStore(acgmeCaseStore);
+  const [draft, setDraft] = useState<AcgmeCase | null>(null);
+  const [saved, setSaved] = useState<AcgmeCase | null>(null);
+  const [failure, setFailure] = useState("");
+  const today = localDate();
+  const last = mostRecent(cases);
+  const set = (patch: Partial<AcgmeCase>) =>
+    setDraft((d) => (d ? ({ ...d, ...patch } as AcgmeCase) : d));
+
+  const save = async () => {
+    if (!draft || !canSave(draft)) return;
+    try {
+      await acgmeCaseStore.update((v) => [...v, draft]);
+      setSaved(draft);
+      setDraft(null);
+      setFailure("");
+    } catch (e) {
+      setFailure((e as Error).message);
+    }
+  };
+  const undo = async () => {
+    if (!saved) return;
+    await acgmeCaseStore.update((v) =>
+      v.filter((c) => c.caseId !== saved.caseId),
+    );
+    setSaved(null);
+  };
+
+  return (
+    <Panel
+      title="Log a case in two taps"
+      subtitle="Pick a starting point, check, save"
+      tone="green"
+      icon="check"
+    >
+      {(error || failure) && <Notice error>{error || failure}</Notice>}
+      {saved && !draft && (
+        <View style={{ gap: 8 }}>
+          <Notice>{`Saved ${saved.caseId} · ${summary(saved)}`}</Notice>
+          <Button title="Undo" subtle onPress={() => void undo()} />
+        </View>
+      )}
+      {!draft && (
+        <>
+          {last && (
+            <Button
+              title={`Same as last case · ${summary(last)}`}
+              disabled={!loaded}
+              onPress={() => {
+                setSaved(null);
+                setDraft(draftFromCase(last, today));
+              }}
+            />
+          )}
+          <Txt muted size={13}>
+            Templates
+          </Txt>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+            {starterTemplates.map((t) => (
+              <Button
+                key={t.id}
+                title={t.title}
+                subtle
+                disabled={!loaded}
+                onPress={() => {
+                  setSaved(null);
+                  setDraft(draftFromTemplate(t, defaultsFrom(cases, today)));
+                }}
+              />
+            ))}
+          </View>
+        </>
+      )}
+      {draft && (
+        <View style={{ gap: 10 }} accessibilityLabel="Confirm case">
+          <Txt
+            bold
+          >{`${draft.caseId} · ${draft.date} · year ${draft.yearInProgram}`}</Txt>
+          <Txt>{summary(draft)}</Txt>
+          <Txt>{`${draft.site || "Site not set"} · ${draft.attending || "Attending not set"}`}</Txt>
+          <Txt bold>Counts toward</Txt>
+          <Txt muted>
+            {countsToward(draft).join("; ") ||
+              "No ACGME minimum (still logged)"}
+          </Txt>
+          {(!draft.site.trim() || !draft.attending.trim()) && (
+            <>
+              <Field
+                label="Site (as on your ACGME list)"
+                value={draft.site}
+                onChange={(v) => set({ site: v })}
+              />
+              <Field
+                label="Attending (as on your ACGME list)"
+                value={draft.attending}
+                onChange={(v) => set({ attending: v })}
+              />
+            </>
+          )}
+          <Choice
+            label="Patient age"
+            options={ageBands}
+            value={draft.ageBand}
+            onChange={(v) => set({ ageBand: v as AgeBand })}
+          />
+          <Accordion title="Change details" tone="green">
+            <Field
+              label="Case date (YYYY-MM-DD)"
+              value={draft.date}
+              onChange={(v) => set({ date: v })}
+            />
+            <Choice
+              label="Year in program"
+              options={["1", "2", "3", "4"]}
+              value={String(draft.yearInProgram)}
+              onChange={(v) =>
+                set({ yearInProgram: Number(v) as 1 | 2 | 3 | 4 })
+              }
+            />
+            <Field
+              label="Site"
+              value={draft.site}
+              onChange={(v) => set({ site: v })}
+            />
+            <Field
+              label="Attending"
+              value={draft.attending}
+              onChange={(v) => set({ attending: v })}
+            />
+            {draft.kind === "procedure" && (
+              <>
+                <Choice
+                  label="ASA"
+                  options={["1", "2", "3", "4", "5", "6"]}
+                  value={String(draft.asa)}
+                  onChange={(v) =>
+                    set({ asa: Number(v) as 1 | 2 | 3 | 4 | 5 | 6 })
+                  }
+                />
+                <Check
+                  label="Emergency (E)"
+                  checked={draft.emergency}
+                  onPress={() => set({ emergency: !draft.emergency })}
+                />
+                <Txt bold>Anesthesia</Txt>
+                {anesthesiaTypes.map((a) => (
+                  <Check
+                    key={a}
+                    label={a}
+                    checked={draft.anesthesia.includes(a)}
+                    onPress={() =>
+                      set({
+                        anesthesia: draft.anesthesia.includes(a)
+                          ? draft.anesthesia.filter((x) => x !== a)
+                          : [...draft.anesthesia, a],
+                      })
+                    }
+                  />
+                ))}
+                <Choice
+                  label="Procedure category"
+                  options={[NO_CATEGORY, ...procedureCategories]}
+                  value={draft.category ?? NO_CATEGORY}
+                  onChange={(v) =>
+                    set({
+                      category:
+                        v === NO_CATEGORY
+                          ? undefined
+                          : (v as ProcedureCategory),
+                    })
+                  }
+                />
+                <Choice
+                  label="Life-threatening pathology"
+                  options={["None", "Trauma", "Non-trauma"]}
+                  value={draft.lifeThreatening}
+                  onChange={(v) =>
+                    set({
+                      lifeThreatening: v as "None" | "Trauma" | "Non-trauma",
+                    })
+                  }
+                />
+                <Choice
+                  label="Difficult airway"
+                  options={["None", "Anticipated", "Unanticipated"]}
+                  value={draft.difficultAirway}
+                  onChange={(v) =>
+                    set({
+                      difficultAirway: v as
+                        "None" | "Anticipated" | "Unanticipated",
+                    })
+                  }
+                />
+              </>
+            )}
+          </Accordion>
+          {caseProblems(draft).length > 0 && (
+            <Notice>{`To finish: ${caseProblems(draft).join(", ")}`}</Notice>
+          )}
+          <Button
+            title="Save case"
+            disabled={!canSave(draft)}
+            onPress={() => void save()}
+          />
+          <Button title="Cancel" subtle onPress={() => setDraft(null)} />
+        </View>
+      )}
+    </Panel>
+  );
+}

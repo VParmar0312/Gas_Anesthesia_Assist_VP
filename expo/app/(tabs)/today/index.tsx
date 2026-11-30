@@ -19,6 +19,7 @@ import {
   EmptyState,
 } from "../../../components/ui/clinical";
 import {
+  acgmeCaseStore,
   caseStore,
   checklistStore,
   preferencesStore,
@@ -33,9 +34,10 @@ export default function Home() {
     t = useTheme();
   const { data: p, error } = useStore(preferencesStore),
     cases = useStore(caseStore),
+    acgmeCases = useStore(acgmeCaseStore),
     setup = useStore(checklistStore);
   const progress = checklistProgress(setup.data);
-  const gaps = deriveRequirements(cases.data)
+  const gaps = deriveRequirements(cases.data, acgmeCases.data)
     .filter((r) => r.completed < r.minimum)
     .slice(0, 3);
   return (

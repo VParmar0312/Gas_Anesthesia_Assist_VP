@@ -1,0 +1,74 @@
+/** D-05, D-07, D-08: two-tap entry logic. Synthetic data only. */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { canSave, defaultsFrom, draftFromCase, draftFromTemplate, isAcgmeCases, mostRecent, starterTemplates } from "../content/acgme/quickLog";
+import { minimumsCountedBy, AcgmeCase } from "../content/acgme/caseModel";
+
+const ctx = { today: "2027-08-14", yearInProgram: 2 as const, site: "Main OR", attending: "Attending A" };
+
+test("every starter template makes a complete, savable case in one tap", () => {
+  for (const t of starterTemplates) {
+    const d = draftFromTemplate(t, ctx);
+    assert.ok(canSave(d), t.id);
+    assert.equal(d.date, "2027-08-14");
+    assert.match(d.caseId, /^G-/);
+  }
+  assert.ok(isAcgmeCases(starterTemplates.map((t, i) => ({ ...draftFromTemplate(t, ctx), caseId: `G-AAAA${"23456789"[i]}` }))));
+});
+
+test("templates count toward the minimums their names say", () => {
+  const counts = (id: string) => minimumsCountedBy(draftFromTemplate(starterTemplates.find((t) => t.id === id)!, ctx));
+  assert.deepEqual(counts("labor-epidural"), ["vaginal-delivery", "epidural"]);
+  assert.deepEqual(counts("cesarean-spinal"), ["cesarean", "spinal"]);
+  assert.deepEqual(counts("peds-ga"), ["peds-under-12y"]);
+  assert.deepEqual(counts("cardiac-cpb"), ["cardiac", "cardiac-cpb"]);
+  assert.deepEqual(counts("ga-block"), ["peripheral-nerve-block"]);
+  assert.deepEqual(counts("gi-mac"), []);
+  assert.deepEqual(counts("pain-new"), ["pain-initial-evaluation"]);
+});
+
+test("a first case with no site or attending cannot be saved until they are entered", () => {
+  const d = draftFromTemplate(starterTemplates[0], { ...ctx, site: "", attending: "" });
+  assert.equal(canSave(d), false);
+  assert.ok(canSave({ ...d, site: "Labor and delivery", attending: "Attending B" }));
+});
+
+test("same as last case copies everything except a new ID and today's date (D-08)", () => {
+  const last = draftFromTemplate(starterTemplates[1], ctx);
+  const again = draftFromCase(last, "2027-08-15");
+  assert.notEqual(again.caseId, last.caseId);
+  assert.equal(again.date, "2027-08-15");
+  assert.deepEqual({ ...again, caseId: "", date: "" }, { ...last, caseId: "", date: "" });
+  again.attending = "changed";
+  assert.equal(last.attending, "Attending A"); // a deep copy, not a shared object
+});
+
+test("defaults come from the most recent case; ties go to the case saved later", () => {
+  const a = { ...draftFromTemplate(starterTemplates[0], ctx), date: "2027-08-10", site: "Old site" } as AcgmeCase;
+  const b = { ...draftFromTemplate(starterTemplates[0], ctx), date: "2027-08-12", site: "Site B" } as AcgmeCase;
+  const c = { ...draftFromTemplate(starterTemplates[0], ctx), date: "2027-08-12", site: "Site C" } as AcgmeCase;
+  assert.equal(mostRecent([a, b, c])?.site, "Site C");
+  assert.equal(mostRecent([c, a])?.site, "Site C");
+  assert.deepEqual(defaultsFrom([], "2027-08-14"), { today: "2027-08-14", yearInProgram: 1, site: "", attending: "" });
+  assert.equal(defaultsFrom([a, b], "2027-08-14").site, "Site B");
+});
+
+test("the stored-list validator rejects duplicates and malformed cases", () => {
+  const d = draftFromTemplate(starterTemplates[0], ctx);
+  assert.ok(isAcgmeCases([d]));
+  assert.equal(isAcgmeCases([d, d]), false);
+  assert.equal(isAcgmeCases([{ ...d, anesthesia: ["Laughing gas"] }]), false);
+  assert.equal(isAcgmeCases([{ ...d, ageBand: "5 years" }]), false);
+  assert.equal(isAcgmeCases("not a list"), false);
+});
+
+test("progress counts two-tap cases through the rule set alongside older records (D-05)", async () => {
+  const { deriveRequirements } = await import("../content/cases");
+  const epidural = draftFromTemplate(starterTemplates[0], ctx);
+  const peds = draftFromTemplate(starterTemplates[2], ctx);
+  const r = Object.fromEntries(deriveRequirements([], [epidural, peds, { ...epidural, caseId: "G-ZZZZZ" }]).map((x) => [x.id, x.completed]));
+  assert.equal(r.vaginal, 2);
+  assert.equal(r.epidural, 2);
+  assert.equal(r.p12, 1);
+  assert.equal(r.cardiac, 0);
+});

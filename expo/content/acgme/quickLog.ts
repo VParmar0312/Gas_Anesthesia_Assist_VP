@@ -1,0 +1,199 @@
+/**
+ * D-05 two-tap entry, D-07 starter templates, D-08 "same as last case". Pure logic; the screen is
+ * features/QuickLog.tsx. Tap 1 picks a source (last case or template) and builds a draft; tap 2 saves it after the
+ * confirm card. Templates hold ACGME form values only (categories, techniques, age band), never clinical advice; every
+ * value is shown on the confirm card and can be changed before saving.
+ */
+import {
+  AcgmeCase,
+  ageBands,
+  anesthesiaTypes,
+  caseProblems,
+  newCaseId,
+  procedureCategories,
+  ProcedureCase,
+  PainCase,
+} from "./caseModel";
+
+type ProcedureBody = Omit<
+  ProcedureCase,
+  "caseId" | "date" | "yearInProgram" | "site" | "attending"
+>;
+type PainBody = Omit<
+  PainCase,
+  "caseId" | "date" | "yearInProgram" | "site" | "attending"
+>;
+export type Template = {
+  id: string;
+  title: string;
+  detail: string;
+  body: ProcedureBody | PainBody;
+};
+
+const procedure = (b: Partial<ProcedureBody>): ProcedureBody => ({
+  kind: "procedure",
+  ageBand: "12 to <65 years",
+  asa: 2,
+  emergency: false,
+  anesthesia: ["General"],
+  lifeThreatening: "None",
+  difficultAirway: "None",
+  airwayTechniques: [],
+  vascularAccess: [],
+  monitoring: [],
+  ...b,
+});
+
+/** Starter templates (D-07 note): OB epidural, cesarean, peds, cardiac CPB, regional, GI, plus a pain evaluation. */
+export const starterTemplates: Template[] = [
+  {
+    id: "labor-epidural",
+    title: "Labor epidural",
+    detail: "Vaginal delivery · epidural",
+    body: procedure({ category: "Vaginal delivery", anesthesia: ["Epidural"] }),
+  },
+  {
+    id: "cesarean-spinal",
+    title: "Cesarean, spinal",
+    detail: "Cesarean section · spinal",
+    body: procedure({ category: "Cesarean section", anesthesia: ["Spinal"] }),
+  },
+  {
+    id: "peds-ga",
+    title: "Pediatric GA",
+    detail: "3 to <12 years · general",
+    body: procedure({ ageBand: "3 to <12 years", asa: 1 }),
+  },
+  {
+    id: "cardiac-cpb",
+    title: "Cardiac on bypass",
+    detail: "Cardiac with CPB · general",
+    body: procedure({ category: "Cardiac with CPB", asa: 4 }),
+  },
+  {
+    id: "ga-block",
+    title: "GA + nerve block",
+    detail: "General · single-shot block",
+    body: procedure({
+      anesthesia: ["General", "Peripheral nerve block, single shot"],
+    }),
+  },
+  {
+    id: "gi-mac",
+    title: "GI endoscopy, MAC",
+    detail: "MAC / sedation",
+    body: procedure({ anesthesia: ["MAC / sedation"] }),
+  },
+  {
+    id: "pain-new",
+    title: "Pain clinic, new patient",
+    detail: "Pain · new patient evaluation",
+    body: {
+      kind: "pain",
+      ageBand: "12 to <65 years",
+      pain: "New patient evaluation",
+    },
+  },
+];
+
+export type Context = {
+  today: string;
+  yearInProgram: 1 | 2 | 3 | 4;
+  site: string;
+  attending: string;
+};
+
+/** Defaults for a new draft: the most recent case's year, site and attending (D-11 learned defaults start here). */
+export function defaultsFrom(cases: AcgmeCase[], today: string): Context {
+  const last = mostRecent(cases);
+  return {
+    today,
+    yearInProgram: last?.yearInProgram ?? 1,
+    site: last?.site ?? "",
+    attending: last?.attending ?? "",
+  };
+}
+
+/** The latest case by date; on the same date, the one saved later (cases are stored in save order). */
+export function mostRecent(cases: AcgmeCase[]): AcgmeCase | undefined {
+  let best: AcgmeCase | undefined;
+  for (const c of cases) if (!best || c.date >= best.date) best = c;
+  return best;
+}
+
+/** Tap 1: a draft from a template. */
+export function draftFromTemplate(
+  t: Template,
+  ctx: Context,
+  random?: () => number,
+): AcgmeCase {
+  return {
+    ...structuredCopy(t.body),
+    caseId: newCaseId(random),
+    date: ctx.today,
+    yearInProgram: ctx.yearInProgram,
+    site: ctx.site,
+    attending: ctx.attending,
+  } as AcgmeCase;
+}
+
+/** Tap 1: "same as last case" (D-08): everything copied except a new case ID and today's date. */
+export function draftFromCase(
+  c: AcgmeCase,
+  today: string,
+  random?: () => number,
+): AcgmeCase {
+  return { ...structuredCopy(c), caseId: newCaseId(random), date: today };
+}
+
+/** Tap 2 is allowed only when nothing is missing. */
+export const canSave = (draft: AcgmeCase) => caseProblems(draft).length === 0;
+
+function structuredCopy<T>(v: T): T {
+  return JSON.parse(JSON.stringify(v)) as T;
+}
+
+/** Validator for the stored list (services/data.ts). Rejects anything not shaped like an AcgmeCase. */
+export function isAcgmeCases(value: unknown): value is AcgmeCase[] {
+  if (!Array.isArray(value)) return false;
+  const ids = new Set<string>();
+  return value.every((c) => {
+    if (
+      !c ||
+      typeof c !== "object" ||
+      typeof c.caseId !== "string" ||
+      ids.has(c.caseId)
+    )
+      return false;
+    ids.add(c.caseId);
+    const header =
+      typeof c.date === "string" &&
+      [1, 2, 3, 4].includes(c.yearInProgram) &&
+      (ageBands as readonly string[]).includes(c.ageBand) &&
+      typeof c.site === "string" &&
+      typeof c.attending === "string";
+    if (!header) return false;
+    if (c.kind === "pain")
+      return [
+        "New patient evaluation",
+        "Post-operative evaluation",
+        "Pain procedure",
+      ].includes(c.pain);
+    return (
+      c.kind === "procedure" &&
+      [1, 2, 3, 4, 5, 6].includes(c.asa) &&
+      typeof c.emergency === "boolean" &&
+      Array.isArray(c.anesthesia) &&
+      c.anesthesia.every((a: string) =>
+        (anesthesiaTypes as readonly string[]).includes(a),
+      ) &&
+      (c.category === undefined ||
+        (procedureCategories as readonly string[]).includes(c.category)) &&
+      ["None", "Trauma", "Non-trauma"].includes(c.lifeThreatening) &&
+      ["None", "Anticipated", "Unanticipated"].includes(c.difficultAirway) &&
+      ["airwayTechniques", "vascularAccess", "monitoring"].every((k) =>
+        Array.isArray(c[k]),
+      )
+    );
+  });
+}

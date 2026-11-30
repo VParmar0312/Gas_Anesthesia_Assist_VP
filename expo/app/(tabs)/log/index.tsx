@@ -14,7 +14,8 @@ import {
   CitationPanel,
   Accordion,
 } from "../../../components/ui";
-import { caseStore, useStore } from "../../../services/data";
+import { acgmeCaseStore, caseStore, useStore } from "../../../services/data";
+import QuickLog from "../../../features/QuickLog";
 import { CaseRecord, deriveRequirements } from "../../../content/cases";
 export default function Cases() {
   const router = useRouter();
@@ -23,7 +24,8 @@ export default function Cases() {
     [pending, setPending] = useState(""),
     [deleted, setDeleted] = useState<CaseRecord | null>(null);
   const [filter, setFilter] = useState("all");
-  const requirements = deriveRequirements(data);
+  const { data: acgmeCases } = useStore(acgmeCaseStore);
+  const requirements = deriveRequirements(data, acgmeCases);
   const filtered = data
     .filter(
       (c) =>
@@ -47,8 +49,9 @@ export default function Cases() {
       back
     >
       {error && <Notice error>{error}</Notice>}
+      <QuickLog />
       <Button
-        title="Log a case"
+        title="Log a case (detailed form)"
         disabled={!loaded || !!error}
         onPress={() => router.push("/(tabs)/log/new-case")}
       />
