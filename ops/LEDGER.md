@@ -15,7 +15,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | 0. Plan (research and specification) | 8 | 8 | Complete |
 | B. Baseline, design system and UI/UX | 15 | 40 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 1 | 26 | In progress; 1 blocked |
-| D. Case log and ACGME filing | 20 | 46 | In progress; 1 blocked |
+| D. Case log and ACGME filing | 22 | 46 | In progress; 1 blocked |
 | E. Paste-to-plan | 2 | 36 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
 | G. Calculators | 0 | 41 | Not started; 1 blocked |
@@ -211,7 +211,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | D-26 Batch filing | todo |  | "Filing 2 of 5", skip case |
 | D-27 Structure check and copy-fields fallback | todo |  | ADR-001 §5, §7 |
 | D-28 Reconciliation import | todo |  | Already in your log / new from ACGME / needs resolution, with field diff |
-| D-29 Training-year mismatch warnings | todo |  | "Fix my year" and "See the cases"; Gas never edits ACGME |
+| D-29 Training-year mismatch warnings | done | commit e55a1ab; yearMismatches, fixYears (tests/graduation.test.ts); Playwright: listed and fixed | "Fix my year" and "See the cases"; Gas never edits ACGME Counted from the resident's own start date; the ACGME FAQ maps Case Log years to CA years differently for 3- and 4-year programs, so the start date the resident sets is the reference |
 | D-30 Filing safety tests | todo |  | ADR-001 §10: no submit, no credential access, allowlists |
 | D-31 Live-form verification by a consenting resident | todo |  | D-17: after the first TestFlight build |
 | D-32 Tonight's board: paste the OR board, one plan per case | todo |  | On-device parser; no patient fields kept (ADR-002) |
@@ -219,7 +219,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | D-34 Case-list import with de-identification | todo |  | Paste, CSV or PDF; every row shown; duplicates skipped; nothing written until "Add N" |
 | D-35 Export: CSV, JSON and credentialing PDF | done | commit ca12d06; expo/content/acgme/exportCases.ts; tests/export-cases.test.ts (4); Playwright downloads checked | CSV formula escaping kept from refurb PDF via printable HTML; native PDF is D-35a |
 | D-35a Native PDF of the credentialing summary | todo |  | expo-print is a native module: add with the development client (B-03c); the printable HTML works today |
-| D-36 Graduation export prompt | todo |  | ACGME logs become view-only after archival |
+| D-36 Graduation export prompt | done | commit e55a1ab; graduationPrompt (tests/graduation.test.ts); Playwright: reminder at 60 days, cleared by export | ACGME logs become view-only after archival |
 | D-37 Desktop extension specification | done | `ops/adr/ADR-001-acgme-filing.md` §8 | Build decision is row K-09 |
 | D-38 Resident's own agent queue specification | done | `ops/adr/ADR-001-acgme-filing.md` §9 | Queue and result schemas specified |
 | D-39 Submit-in-Gas proxy with read-back | todo |  | D-13: the resident taps Submit (or Submit all) in Gas after the match card; the tab submits; filed only after read-back |
