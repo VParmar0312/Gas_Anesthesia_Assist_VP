@@ -19,6 +19,8 @@ export type AnticoagulantRow = {
   /** "asra5" when the row was checked against the 5th edition; "changed" lists the fields that differ from v1. */
   source: "asra5";
   changed: ("holdTime" | "restartTime" | "notes" | "labCheck")[];
+  /** Agents and regimens the guideline covers that the v1 table did not (D-31); listed after the 15 v1 rows. */
+  added?: true;
 };
 
 export const asra5Citation =
@@ -69,34 +71,32 @@ export const anticoagulantTable: AnticoagulantRow[] = [
   },
   {
     name: "Apixaban (Eliquis)",
-    holdTime:
-      "High (treatment) dose: at least 72 hours. Low (prophylactic, 2.5 mg twice daily) dose: at least 36 hours",
+    holdTime: "High dose: at least 72 hours. Low dose: at least 36 hours",
     restartTime:
       "First dose at least 24 hours (high dose) or 6 hours (low dose) after needle placement or catheter removal",
     notes:
-      "Factor Xa inhibitor. If the interval is shorter, an apixaban level < 30 ng/mL or anti-Xa ≤ 0.1 IU/mL is acceptable. Reversal agents (andexanet alfa, PCC) are not advised just to allow a neuraxial procedure. Dose given unexpectedly with a catheter in place: withhold 72 hours (high dose) or 36 hours (low dose), or check a level, before removal.",
+      "High dose = stroke prevention in atrial fibrillation (5 mg twice daily, or 2.5 mg twice daily when dose-reduced) and DVT/PE treatment (10 mg then 5 mg twice daily). Low dose = 2.5 mg twice daily for DVT prophylaxis after hip or knee replacement or after initial DVT/PE treatment. Factor Xa inhibitor. If the interval is shorter, an apixaban level < 30 ng/mL or anti-Xa ≤ 0.1 IU/mL is acceptable. Reversal agents (andexanet alfa, PCC) are not advised just to allow a neuraxial procedure. Dose given unexpectedly with a catheter in place: withhold 72 hours (high dose) or 36 hours (low dose), or check a level, before removal.",
     labCheck: "Apixaban level or anti-Xa if < 72 h (high dose) or < 36 h (low dose)",
     source: "asra5",
     changed: ["holdTime", "restartTime", "notes", "labCheck"],
   },
   {
     name: "Rivaroxaban (Xarelto)",
-    holdTime:
-      "High (treatment) dose: at least 72 hours. Low (prophylactic) dose: at least 24 hours (30 hours if CrCl < 30 mL/min)",
+    holdTime: "High dose: at least 72 hours. Low dose: at least 24 hours (30 hours if CrCl < 30 mL/min)",
     restartTime:
       "First dose at least 24 hours (high dose) or 6 hours (low dose) after needle placement or catheter removal",
     notes:
-      "Factor Xa inhibitor. If the interval is shorter, a rivaroxaban level < 30 ng/mL or anti-Xa ≤ 0.1 IU/mL is acceptable. Reversal agents are not advised just to allow a neuraxial procedure.",
+      "High dose = atrial fibrillation (20 mg daily; 15 mg if CrCl 15–50 mL/min) and DVT/PE treatment (15 mg twice daily for 21 days, then 20 mg daily). Low dose = 10 mg daily (DVT/PE prophylaxis, extended DVT/PE treatment, medically ill patients) or 2.5 mg twice daily with aspirin (coronary or peripheral artery disease). Factor Xa inhibitor. If the interval is shorter, a rivaroxaban level < 30 ng/mL or anti-Xa ≤ 0.1 IU/mL is acceptable. Reversal agents are not advised just to allow a neuraxial procedure.",
     labCheck: "Rivaroxaban level or anti-Xa if < 72 h (high dose) or < 24 h (low dose)",
     source: "asra5",
     changed: ["holdTime", "restartTime", "notes", "labCheck"],
   },
   {
     name: "Edoxaban (Savaysa)",
-    holdTime: "High (treatment) dose: at least 72 hours",
+    holdTime: "At least 72 hours (every edoxaban regimen is a high dose)",
     restartTime: "First dose at least 24 hours after needle placement or catheter removal",
     notes:
-      "Factor Xa inhibitor. If the interval is shorter, an edoxaban level < 30 ng/mL or anti-Xa ≤ 0.1 IU/mL is acceptable. Less published neuraxial data than other DOACs.",
+      "Regimens: atrial fibrillation or DVT/PE treatment, 60 mg daily (30 mg with CrCl 15–50 mL/min, weight ≤ 60 kg or P-gp inhibitors); there is no low-dose regimen. Factor Xa inhibitor. If the interval is shorter, an edoxaban level < 30 ng/mL or anti-Xa ≤ 0.1 IU/mL is acceptable. Less published neuraxial data than other DOACs.",
     labCheck: "Edoxaban level or anti-Xa if < 72 h",
     source: "asra5",
     changed: ["holdTime", "restartTime", "notes", "labCheck"],
@@ -104,11 +104,11 @@ export const anticoagulantTable: AnticoagulantRow[] = [
   {
     name: "Dabigatran (Pradaxa)",
     holdTime:
-      "High (treatment) dose: at least 72 hours if CrCl ≥ 50 mL/min; 120 hours if CrCl 30–49 mL/min; avoid neuraxial and deep blocks if CrCl < 30 mL/min unless a dabigatran level is < 30 ng/mL. Low (prophylactic) dose: at least 48 hours",
+      "High dose: at least 72 hours if CrCl ≥ 50 mL/min; 120 hours if CrCl 30–49 mL/min; avoid neuraxial and deep blocks if CrCl < 30 mL/min unless a dabigatran level is < 30 ng/mL. Low dose: at least 48 hours",
     restartTime:
       "First dose at least 24 hours (high dose) or 6 hours (low dose) after needle placement or catheter removal",
     notes:
-      "Direct thrombin inhibitor, renally cleared. A residual dabigatran level < 30 ng/mL is acceptable before a block. Idarucizumab is not advised just to allow a neuraxial procedure.",
+      "High dose = 150 mg twice daily (atrial fibrillation, DVT/PE treatment; 75 mg twice daily if CrCl 15–30 mL/min in atrial fibrillation). Low dose = 110 mg then 220 mg daily after hip replacement. Direct thrombin inhibitor, renally cleared. A residual dabigatran level < 30 ng/mL is acceptable before a block. Idarucizumab is not advised just to allow a neuraxial procedure.",
     labCheck: "Dabigatran level if < 72 h (high dose; < 120 h if CrCl 30–49) or < 48 h (low dose)",
     source: "asra5",
     changed: ["holdTime", "restartTime", "notes", "labCheck"],
@@ -187,5 +187,85 @@ export const anticoagulantTable: AnticoagulantRow[] = [
     labCheck: "None",
     source: "asra5",
     changed: ["notes"],
+  },
+  {
+    name: "Enoxaparin — Prophylactic twice daily (30 mg BID)",
+    holdTime: "12 hours",
+    restartTime:
+      "First dose the following day and at least 12 hours after needle or catheter placement. Remove neuraxial catheters before twice-daily LMWH starts; first dose at least 4 hours after removal",
+    notes:
+      "Twice-daily prophylactic regimen. No other drug that affects hemostasis while a neuraxial catheter is in place. Platelet count before the block if LMWH has been given > 4 days.",
+    labCheck: "Anti-Xa if < 12 h since the last dose (≤ 0.1 IU/mL acceptable)",
+    source: "asra5",
+    changed: [],
+    added: true,
+  },
+  {
+    name: "Cilostazol (Pletal)",
+    holdTime: "2 days",
+    restartTime:
+      "Remove neuraxial and deep catheters before restarting; first dose 6 hours after catheter removal",
+    notes: "Phosphodiesterase III inhibitor (antiplatelet). The bleeding risk with residual effect is unknown.",
+    labCheck: "None",
+    source: "asra5",
+    changed: [],
+    added: true,
+  },
+  {
+    name: "Cangrelor (Kengreal)",
+    holdTime: "3 hours",
+    restartTime:
+      "Remove neuraxial and deep catheters before restarting; first dose 8 hours after catheter removal",
+    notes: "Intravenous P2Y12 inhibitor with a short half-life. The bleeding risk with residual effect is unknown.",
+    labCheck: "None",
+    source: "asra5",
+    changed: [],
+    added: true,
+  },
+  {
+    name: "GP IIb/IIIa inhibitors (abciximab, eptifibatide, tirofiban)",
+    holdTime:
+      "Until platelet function has recovered: 24–48 hours after abciximab, 4–8 hours after eptifibatide or tirofiban",
+    restartTime:
+      "Contraindicated within 4 weeks of surgery. If one is given urgently after a neuraxial or deep block, keep the infusion to drugs that minimise sensory and motor block and monitor neurological function closely",
+    notes: "Profound effect on platelet aggregation. Caution if an NSAID effect may remain.",
+    labCheck: "Platelet function",
+    source: "asra5",
+    changed: [],
+    added: true,
+  },
+  {
+    name: "Parenteral thrombin inhibitors (argatroban, bivalirudin, desirudin)",
+    holdTime: "Neuraxial techniques are not advised while these are used",
+    restartTime: "N/A",
+    notes: "ASRA suggests against neuraxial techniques in patients receiving these drugs.",
+    labCheck: "aPTT or ACT, per local practice",
+    source: "asra5",
+    changed: [],
+    added: true,
+  },
+  {
+    name: "Thrombolytics / fibrinolytics (alteplase, tenecteplase and others)",
+    holdTime:
+      "No needle placement for at least 48 hours, with clotting studies (including fibrinogen) documented as normal",
+    restartTime:
+      "Thrombolytics are avoided for 10 days after puncture of a non-compressible vessel. Given with a catheter in place: no set removal time; use the fibrinogen level to judge residual effect",
+    notes:
+      "Before thrombolysis, ask about and check the record for a recent lumbar puncture, spinal, epidural or epidural steroid injection. After a block near the time of thrombolysis: neurological checks about every 2 hours for at least 48 hours, and an epidural infusion that minimises sensory and motor block.",
+    labCheck: "Fibrinogen and clotting studies",
+    source: "asra5",
+    changed: [],
+    added: true,
+  },
+  {
+    name: "Herbal medicines (garlic, ginkgo, ginseng)",
+    holdTime: "No hold required; do not cancel or avoid a block because they were not stopped",
+    restartTime: "N/A",
+    notes:
+      "Risk rises when combined with other drugs that affect clotting. Time to normal hemostasis after stopping: garlic 7 days, ginkgo 36 hours, ginseng 24 hours (not needed before a block).",
+    labCheck: "None",
+    source: "asra5",
+    changed: [],
+    added: true,
   },
 ];

@@ -36,7 +36,9 @@ test("local anesthetic and anticoagulant tables are complete", () => {
   assert.equal(la?.quick.length, localAnesthetics.length);
   assert.equal(localAnesthetics.length, 7);
   const ac = catalog.find((e) => e.id === "gas-anticoag-table");
-  assert.equal(ac?.quick.length, anticoagulants.length);
+  // D-12: every v1 agent is in the library entry; D-31 adds 7 more from the ASRA 5th edition
+  for (const v1Row of anticoagulants) assert.ok(ac?.quick.some((q) => q.title === v1Row.name), v1Row.name);
+  assert.equal(ac?.quick.length, anticoagulants.length + 7);
   assert.equal(anticoagulants.length, 15);
 });
 
@@ -54,9 +56,11 @@ test("B-35: every agent in the 2.0 anticoagulation checklist shows its v1.0.0 ta
   const { v1AnticoagRowsFor } = await import("../content/appstore/library");
   const missing = antithrombotics.filter((d) => v1AnticoagRowsFor(d.name).length === 0).map((d) => d.name);
   assert.deepEqual(missing, []);
-  assert.equal(v1AnticoagRowsFor("Enoxaparin").length, 2);
+  assert.equal(v1AnticoagRowsFor("Enoxaparin").length, 3); // daily and twice-daily prophylactic, therapeutic (D-31)
   assert.equal(v1AnticoagRowsFor("Heparin").length, 2);
   // every v1 row is reachable from some 2.0 agent, so nothing in the v1 table is hidden (D-12)
   const shown = new Set(antithrombotics.flatMap((d) => v1AnticoagRowsFor(d.name).map((r) => r.name)));
-  assert.equal(shown.size, anticoagulants.length);
+  for (const v1Row of anticoagulants) assert.ok(shown.has(v1Row.name), v1Row.name);
+  const { anticoagulantTable } = await import("../content/anticoagulants");
+  for (const row of anticoagulantTable) assert.ok(shown.has(row.name), `not reachable from the checklist: ${row.name}`);
 });

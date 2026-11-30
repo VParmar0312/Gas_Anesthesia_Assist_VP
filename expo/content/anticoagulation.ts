@@ -1,4 +1,7 @@
-/** Context inventory only: no timing values until exact-source and independent approval. */
+/**
+ * Agents offered in the 2.0 anticoagulation checklist. Choosing one shows its rows of the sourced table
+ * (content/anticoagulants.ts, ASRA 5th edition) through v1AnticoagRowsFor; every table row is reachable from here.
+ */
 export const antithrombotics = [
   { name: "Apixaban", aliases: "Eliquis", class: "Direct factor Xa inhibitor" },
   {
@@ -29,6 +32,12 @@ export const antithrombotics = [
   },
   { name: "Aspirin", aliases: "ASA", class: "Antiplatelet" },
   { name: "NSAID", aliases: "Nonsteroidal anti-inflammatory", class: "NSAID" },
+  { name: "Cilostazol", aliases: "Pletal", class: "Phosphodiesterase III inhibitor" },
+  { name: "Cangrelor", aliases: "Kengreal", class: "Intravenous P2Y12 inhibitor" },
+  { name: "GP IIb/IIIa inhibitor", aliases: "Abciximab, eptifibatide, tirofiban", class: "Glycoprotein IIb/IIIa antagonist" },
+  { name: "Parenteral thrombin inhibitor", aliases: "Argatroban, bivalirudin, desirudin", class: "Direct thrombin inhibitor (IV/SC)" },
+  { name: "Thrombolytic", aliases: "Alteplase, tenecteplase", class: "Fibrinolytic" },
+  { name: "Herbal", aliases: "Garlic, ginkgo, ginseng", class: "Herbal medicine" },
 ] as const;
 export interface AnticoagScenario {
   drug: string;
