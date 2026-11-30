@@ -31,6 +31,7 @@ import {
 import { rules } from "../../../content/acgme/rules";
 import QuickLog, { localDate } from "../../../features/QuickLog";
 import CaseList from "../../../features/CaseList";
+import HowCasesCount from "../../../features/HowCasesCount";
 import { CaseRecord, deriveRequirements } from "../../../content/cases";
 export default function Cases() {
   const router = useRouter();
@@ -182,6 +183,7 @@ export default function Cases() {
         </Txt>
         <CitationPanel ids={["acgme"]} />
       </Accordion>
+      <HowCasesCount />
       <Heading>History ({data.length})</Heading>
       <Field
         label="Filter by month, procedure or technique"
