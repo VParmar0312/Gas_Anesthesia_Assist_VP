@@ -23,39 +23,39 @@ studio-hq PORTFOLIO and OWNER-QUEUE, and tell me the next row.
 
 ## 2. Where things stand
 
-Run `python3 scripts/ledger.py summary` for the live table. On 2026-11-30 (end of the eighth run): **48 of 509 rows done**
-(A 7/7, 0 8/8, B 15/40, C 1/26, D 13/44, E 2/36, V 2/98; the rest not started). `main` holds 2.0 since PR #7; work
+Run `python3 scripts/ledger.py summary` for the live table. On 2026-11-30 (end of the ninth run): **51 of 510 rows done**
+(A 7/7, 0 8/8, B 15/40, C 1/26, D 16/45, E 2/36, V 2/98; the rest not started). `main` holds 2.0 since PR #7; work
 continues on `claude/gas-2-0-plan-vpqc9l`.
 
-**This run:** **E-02** on-device de-identifier (`expo/utils/deidentify.ts`, Safe Harbor patterns, staff names kept on
-whole-word matches). **D-12** every path that stores a private label or note cleans it first (two-tap confirm card,
-finish later, confirming a migrated case, the older detailed form, migration), with a live warning and preview.
-**D-09** sites and attendings already used are one-tap choices on the confirm card. New row D-09a (surgeon and room
-lists for the private log).
+**This run:** **D-10** rotation schedule (Log tab > Rotation schedule: 13 blocks, pasted .ics import with identifiers
+removed, one at a time, service per rotation; `gas:rotations:v1`). **D-11** today's rotation puts its templates first
+and, after 3 cases, offers "Usual for <rotation>". **D-14** case list with Delete, immediate Undo and a 30-day trash
+(`gas:acgme-trash:v1`, purged on open). New row D-10a (.ics file picker, needs a native module).
 
-Earlier: baseline, CI, v1 content, EAS repo set-up (ADR-004), AI design (ADR-005), audit 29 → 19, IA, tokens, v1 screens
-on tokens, glove mode, navigation shell, ACGME rules data, minimums corrected, anticoagulation table (22 rows, ASRA 5th),
-case model, two-tap entry, templates, finish later, migration of the older log.
+Earlier: baseline, CI, v1 content, EAS repo set-up (ADR-004), AI design (ADR-005), IA, tokens, glove mode, navigation
+shell, ACGME rules data, minimums corrected, anticoagulation table (22 rows, ASRA 5th), case model, two-tap entry,
+templates, finish later, migration, de-identifier (E-02), identifier check on notes (D-12), pick lists (D-09).
 
 **Owner side, in progress:** GAS2-15 (EAS) then GAS2-20 (Anthropic). Do not ask. **Content review:** all in
 `ops/TESTFLIGHT-REVIEW.md` (D-32); do not ask before TestFlight.
 
-**Next row (plan order):** D-10 rotation schedule and calendar import, D-11 rotation-aware learned defaults, D-14 undo
-and 30-day trash, D-16 progress with pace and forecast, D-13 private complications and tags, D-15 end-of-shift
-reminders; then the filing rows (D-20 field map, D-21 mock pages). E-03 (de-identification golden set, 200 snippets)
-can start any time now that E-02 exists. Open checks needing acgme.org: D-02a and the <3-month PR label.
+**Next row (plan order):** D-16 progress against minimums with pace and forecast (needs residency start and length:
+add them to the rotation screen or onboarding B-18), D-13 private complications and tags, D-15 end-of-shift reminders
+(off until turned on), D-18 edited targets, D-19 category explainer; then the filing rows (D-20 field map, D-21 mock
+pages, D-22 onward). E-03 (de-identification golden set) can start any time. Open checks needing acgme.org: D-02a and
+the <3-month PR label.
 
-## 3. Starting checks (expected 2026-11-30, end of the eighth run)
+## 3. Starting checks (expected 2026-11-30, end of the ninth run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 113 of 113 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 121 of 121 tests, "Content structure valid"
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
 npm audit                      # 19 findings: 15 moderate, 4 high, 0 critical (B-06a needs Expo SDK upgrades)
 cd ..
-python3 scripts/ledger.py summary   # 48 / 509
+python3 scripts/ledger.py summary   # 51 / 510
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
@@ -97,6 +97,11 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
 
 ## 6. Lessons learned
 
+- 2026-11-30 (9th): when one action writes two stores (trash and log), write the copy first and the removal second, so
+  an interruption duplicates rather than loses a record. A worker restart interrupted this run's end-of-session
+  steps after the push; the pushed code was intact.
+- 2026-11-30 (9th): accordion titles render with a "+" or "−" prefix; Playwright selectors on them must not anchor
+  with "^".
 - 2026-11-30 (8th): when a privacy check is added, search every save path for the field (here `note` and
   `procedure`): the older detailed form and the migration also wrote notes, not only the new confirm card.
 - 2026-11-30 (8th): write identifier tests with a clinical-text negative case (BP 120/80, ratio 1:2, T8-T9, INR 1.4);
