@@ -15,7 +15,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | 0. Plan (research and specification) | 8 | 8 | Complete |
 | B. Baseline, design system and UI/UX | 15 | 40 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 1 | 26 | In progress; 1 blocked |
-| D. Case log and ACGME filing | 12 | 43 | In progress; 1 blocked |
+| D. Case log and ACGME filing | 13 | 44 | In progress; 1 blocked |
 | E. Paste-to-plan | 2 | 36 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
 | G. Calculators | 0 | 41 | Not started; 1 blocked |
@@ -189,7 +189,8 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | D-06 Partial cases and the "will count" indicator | done | commit 834cd9b; asUnfinished (tests/quick-log.test.ts); confirm card lists counts toward; Playwright: unfinished case under To confirm | Shows which ACGME categories a case will count toward Part done (commit 4008f72): the confirm card lists the minimums a case counts toward; saving partial cases is left |
 | D-07 Templates | done | commit 834cd9b; templateFromCase, isTemplates (tests/quick-log.test.ts); Playwright: own template reused in 2 taps | Create from a case; starter templates (OB epidural, cesarean, peds, cardiac CPB, regional, GI) Part done (commit 4008f72): 7 starter templates in content/acgme/quickLog.ts; creating a template from a case is left 7 starters plus the resident's own |
 | D-08 Copy last case and same block again | done | commit 4008f72; draftFromCase (tests/quick-log.test.ts); Playwright: same as last case saved in 2 taps | Private note never copied; age band confirmed No private note field exists in the case model; age band is on the confirm card |
-| D-09 Sites, attendings, surgeons and rooms lists | todo |  | Attending carries the exact name the ACGME form expects |
+| D-09 Sites, attendings, surgeons and rooms lists | done | commit 1c73d0e; knownValues (tests/quick-log.test.ts); Playwright: recent attending picked in one tap | Attending carries the exact name the ACGME form expects Sites and attendings; surgeons and rooms are not ACGME form fields, moved to D-09a |
+| D-09a Surgeon and room lists for the private log | todo |  | Not ACGME form fields; belong with the extended private log (E-13), de-identified (D-12) |
 | D-10 Rotation schedule and calendar import | todo |  | 13 blocks; ICS import |
 | D-11 Rotation-aware form and learned defaults | todo |  | Rotation's techniques first; usual technique, site, attending after 3 cases |
 | D-12 Private note with identifier check | done | commit 0498c6d; cleanPrivateFields (tests/quick-log.test.ts), migration cleaning (tests/migrate.test.ts); Playwright: raw identifiers absent from storage | ADR-002 §4 rules before save All save paths, including the older form and migration |
