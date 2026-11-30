@@ -162,20 +162,71 @@ test("D-06: an unfinished case is kept with what is missing, and counts once fin
 });
 
 test("D-12: the private label and note are cleaned before storing; staff names stay", async () => {
-  const { cleanPrivateFields, staffNames } = await import("../content/acgme/quickLog");
-  const d = { ...draftFromTemplate(starterTemplates[1], ctx), procedure: "repeat C/S for Ms. Rosa Diaz", note: "Dr Attending A asked for 15 mg bupi; DOB 1/2/1990" };
+  const { cleanPrivateFields, staffNames } =
+    await import("../content/acgme/quickLog");
+  const d = {
+    ...draftFromTemplate(starterTemplates[1], ctx),
+    procedure: "repeat C/S for Ms. Rosa Diaz",
+    note: "Dr Attending A asked for 15 mg bupi; DOB 1/2/1990",
+  };
   const { case: clean, findings } = cleanPrivateFields(d, staffNames([], d));
   assert.equal(clean.procedure, "repeat C/S for [NAME]");
   assert.equal(clean.note, "Dr Attending A asked for 15 mg bupi; [DATE]");
   assert.equal(findings.length, 2);
-  assert.equal(cleanPrivateFields(draftFromTemplate(starterTemplates[0], ctx)).findings.length, 0);
+  assert.equal(
+    cleanPrivateFields(draftFromTemplate(starterTemplates[0], ctx)).findings
+      .length,
+    0,
+  );
 });
 
 test("D-09: known sites and attendings, most recent first, case-insensitive duplicates folded", async () => {
   const { knownValues } = await import("../content/acgme/quickLog");
-  const mk = (date: string, site: string, attending: string) => ({ ...draftFromTemplate(starterTemplates[0], ctx), date, site, attending });
-  const cases = [mk("2027-08-01", "Main OR", "Ada Okafor"), mk("2027-08-03", "L&D", "Ben Ito"), mk("2027-08-02", "main or", "ada okafor"), mk("2027-08-03", "ASC", "")];
+  const mk = (date: string, site: string, attending: string) => ({
+    ...draftFromTemplate(starterTemplates[0], ctx),
+    date,
+    site,
+    attending,
+  });
+  const cases = [
+    mk("2027-08-01", "Main OR", "Ada Okafor"),
+    mk("2027-08-03", "L&D", "Ben Ito"),
+    mk("2027-08-02", "main or", "ada okafor"),
+    mk("2027-08-03", "ASC", ""),
+  ];
   assert.deepEqual(knownValues(cases, "site"), ["ASC", "L&D", "main or"]);
   assert.deepEqual(knownValues(cases, "attending"), ["Ben Ito", "ada okafor"]);
   assert.deepEqual(knownValues([], "site"), []);
+});
+
+test("D-13: tags and complications are private: validated, filterable, never copied to a new case or template", async () => {
+  const { templateFromCase } = await import("../content/acgme/quickLog");
+  const { filterCases } = await import("../content/acgme/trash");
+  const tagged = {
+    ...draftFromTemplate(starterTemplates[0], ctx),
+    caseId: "G-TAG22",
+    tags: ["M&M" as const],
+    complications: ["Awareness" as const],
+  };
+  const plain = {
+    ...draftFromTemplate(starterTemplates[1], ctx),
+    caseId: "G-PLN22",
+  };
+  assert.ok(isAcgmeCases([tagged, plain]));
+  assert.equal(isAcgmeCases([{ ...tagged, tags: ["Gossip"] }]), false);
+  assert.deepEqual(
+    filterCases([tagged, plain], "M&M").map((c) => c.caseId),
+    ["G-TAG22"],
+  );
+  assert.deepEqual(
+    filterCases([tagged, plain], "Any complication").map((c) => c.caseId),
+    ["G-TAG22"],
+  );
+  assert.equal(filterCases([tagged, plain], "All").length, 2);
+  const copy = draftFromCase(tagged, "2027-08-15");
+  assert.equal(copy.tags, undefined);
+  assert.equal(copy.complications, undefined);
+  const t = templateFromCase(tagged).body as Record<string, unknown>;
+  assert.equal(t.tags, undefined);
+  assert.equal(t.complications, undefined);
 });

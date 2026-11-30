@@ -10,6 +10,8 @@ import {
   ageBands,
   anesthesiaTypes,
   caseProblems,
+  caseTags,
+  complications,
   newCaseId,
   procedureCategories,
   ProcedureCase,
@@ -149,6 +151,8 @@ export function draftFromCase(
   delete copy.note;
   delete copy.legacyId;
   delete copy.reconcile;
+  delete copy.tags;
+  delete copy.complications;
   return { ...copy, caseId: newCaseId(random), date: today };
 }
 
@@ -184,6 +188,16 @@ export function isAcgmeCases(value: unknown): value is AcgmeCase[] {
       (c.note === undefined ||
         (typeof c.note === "string" && c.note.length <= 1000)) &&
       (c.legacyId === undefined || typeof c.legacyId === "string") &&
+      (c.tags === undefined ||
+        (Array.isArray(c.tags) &&
+          c.tags.every((x: string) =>
+            (caseTags as readonly string[]).includes(x),
+          ))) &&
+      (c.complications === undefined ||
+        (Array.isArray(c.complications) &&
+          c.complications.every((x: string) =>
+            (complications as readonly string[]).includes(x),
+          ))) &&
       (c.reconcile === undefined ||
         (Array.isArray(c.reconcile) &&
           c.reconcile.every((x: unknown) => typeof x === "string")));
@@ -229,6 +243,8 @@ export function templateFromCase(c: AcgmeCase): Template {
     "note",
     "legacyId",
     "reconcile",
+    "tags",
+    "complications",
   ])
     delete body[k];
   const what =
@@ -313,7 +329,11 @@ export const staffNames = (cases: AcgmeCase[], draft?: AcgmeCase) => [
  * D-09: sites and attendings the resident has already used, most recent first, so the confirm card offers them as
  * one-tap choices with the exact spelling the ACGME form expects (no retyping, no near-duplicates).
  */
-export function knownValues(cases: AcgmeCase[], key: "site" | "attending", limit = 8): string[] {
+export function knownValues(
+  cases: AcgmeCase[],
+  key: "site" | "attending",
+  limit = 8,
+): string[] {
   const seen = new Map<string, string>();
   const ordered = cases
     .map((c, i) => ({ c, i }))

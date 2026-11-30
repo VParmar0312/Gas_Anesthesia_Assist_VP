@@ -4,15 +4,22 @@
  * second (and the reverse on restore), so a crash between the two can leave a case in both places but never lose it.
  */
 import React, { useEffect, useState } from "react";
-import { Accordion, Button, Card, Notice, Txt } from "../components/ui";
+import { Accordion, Button, Card, Choice, Notice, Txt } from "../components/ui";
+import { caseTags } from "../content/acgme/caseModel";
 import { acgmeCaseStore, trashStore, useStore } from "../services/data";
-import { daysLeft, purgeTrash } from "../content/acgme/trash";
+import {
+  CaseFilter,
+  daysLeft,
+  filterCases,
+  purgeTrash,
+} from "../content/acgme/trash";
 import { summary } from "./QuickLog";
 
 export default function CaseList() {
   const cases = useStore(acgmeCaseStore);
   const trash = useStore(trashStore);
   const [removed, setRemoved] = useState<string | null>(null);
+  const [show, setShow] = useState<CaseFilter>("All");
   const now = new Date();
 
   useEffect(() => {
@@ -43,7 +50,7 @@ export default function CaseList() {
     if (removed === caseId) setRemoved(null);
   };
 
-  const newest = [...cases.data]
+  const newest = filterCases(cases.data, show)
     .sort((a, b) => b.date.localeCompare(a.date))
     .slice(0, 30);
   return (
@@ -55,13 +62,29 @@ export default function CaseList() {
         </Card>
       )}
       <Accordion title={`Your cases (${cases.data.length})`} tone="green">
-        {newest.length === 0 && <Txt muted>No cases yet.</Txt>}
+        <Choice
+          label="Show"
+          options={["All", ...caseTags, "Any complication"]}
+          value={show}
+          onChange={(v) => setShow(v as CaseFilter)}
+        />
+        {newest.length === 0 && (
+          <Txt muted>
+            {show === "All" ? "No cases yet." : "No cases with this tag."}
+          </Txt>
+        )}
         {newest.map((c) => (
           <Card key={c.caseId}>
             <Txt
               bold
             >{`${c.date} · ${c.caseId}${(c.reconcile ?? []).length ? " · to confirm" : ""}`}</Txt>
             <Txt>{summary(c)}</Txt>
+            {((c.tags ?? []).length > 0 ||
+              (c.complications ?? []).length > 0) && (
+              <Txt muted size={13}>
+                {[...(c.tags ?? []), ...(c.complications ?? [])].join(" · ")}
+              </Txt>
+            )}
             <Txt
               muted
             >{`${c.site || "Site not set"} · ${c.attending || "Attending not set"}`}</Txt>

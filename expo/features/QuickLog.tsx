@@ -33,6 +33,8 @@ import {
   ageBands,
   AgeBand,
   anesthesiaTypes,
+  caseTags,
+  complications,
   caseProblems,
   minimumsCountedBy,
   procedureCategories,
@@ -382,6 +384,38 @@ export default function QuickLog() {
               onChange={(v) => set({ note: v.slice(0, 1000) })}
               multiline
             />
+            <Txt bold>Private tags (never sent)</Txt>
+            {caseTags.map((tag) => (
+              <Check
+                key={tag}
+                label={tag}
+                checked={(draft.tags ?? []).includes(tag)}
+                onPress={() => {
+                  const cur = draft.tags ?? [];
+                  set({
+                    tags: cur.includes(tag)
+                      ? cur.filter((x) => x !== tag)
+                      : [...cur, tag],
+                  });
+                }}
+              />
+            ))}
+            <Txt bold>Complications (private, never sent)</Txt>
+            {complications.map((c) => (
+              <Check
+                key={c}
+                label={c}
+                checked={(draft.complications ?? []).includes(c)}
+                onPress={() => {
+                  const cur = draft.complications ?? [];
+                  set({
+                    complications: cur.includes(c)
+                      ? cur.filter((x) => x !== c)
+                      : [...cur, c],
+                  });
+                }}
+              />
+            ))}
             {knownValues(cases, "site").length > 0 && (
               <Choice
                 label="Recent sites"

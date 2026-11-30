@@ -7,6 +7,22 @@
  */
 import { rules } from "./rules";
 
+export const caseTags = ["M&M", "Research", "Case report", "Teaching"] as const;
+export type CaseTag = (typeof caseTags)[number];
+export const complications = [
+  "Airway (unexpected difficulty, aspiration, dental)",
+  "Hemodynamic (hypotension or arrhythmia needing treatment, arrest)",
+  "Respiratory (hypoxemia, bronchospasm, laryngospasm)",
+  "Regional or neuraxial (failed block, PDPH, nerve injury, LAST)",
+  "Medication (error, allergy or anaphylaxis)",
+  "Unplanned ICU admission or reintubation",
+  "Awareness",
+  "Hyperthermia or hypothermia",
+  "Equipment",
+  "Other",
+] as const;
+export type Complication = (typeof complications)[number];
+
 export const ageBands = [
   "<3 months",
   "3 months to <3 years",
@@ -62,6 +78,10 @@ type Header = {
   /** Private, never sent to ACGME: a short procedure label and a note (ADR-002: no identifiers; D-12 check later). */
   procedure?: string;
   note?: string;
+  /** D-13: private tags and complication groups. Never sent to ACGME; labels are Gas's own groupings for personal review,
+   * not a standard adverse-event taxonomy. */
+  tags?: CaseTag[];
+  complications?: Complication[];
   /** D-03: the older CaseRecord this case came from, and what the resident still has to confirm. */
   legacyId?: string;
   reconcile?: string[];

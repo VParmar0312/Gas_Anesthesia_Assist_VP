@@ -2,7 +2,7 @@
  * D-14: deleting a case moves it to a trash for 30 days, from which it can be restored; older trash is purged.
  * Pure functions over the two stored lists (services/data.ts acgmeCaseStore, trashStore).
  */
-import { AcgmeCase } from "./caseModel";
+import { AcgmeCase, CaseTag } from "./caseModel";
 import { isAcgmeCases } from "./quickLog";
 
 export type Trashed = { case: AcgmeCase; deletedAt: string };
@@ -66,4 +66,13 @@ export function isTrash(value: unknown): value is Trashed[] {
     ) &&
     isAcgmeCases(value.map((t: Trashed) => t.case))
   );
+}
+
+/** D-13: the case list's filter by private tag or any complication. */
+export type CaseFilter = "All" | CaseTag | "Any complication";
+export function filterCases(cases: AcgmeCase[], show: CaseFilter): AcgmeCase[] {
+  if (show === "All") return [...cases];
+  if (show === "Any complication")
+    return cases.filter((c) => (c.complications ?? []).length > 0);
+  return cases.filter((c) => (c.tags ?? []).includes(show));
 }
