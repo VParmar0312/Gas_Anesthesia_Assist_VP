@@ -1305,9 +1305,9 @@ export const toolDefinitions: ToolDefinition[] = [
     kind: "clinical",
     title: "Apfel PONV risk",
     scope:
-      "Adults having inhalational anesthesia. The prophylaxis level is the society-guideline summary given in Barash 9e ch 23; choose agents by your institution's protocol. Every factor must be answered.",
+      "Adults having general anesthesia. Category and prophylaxis follow the Fifth PONV consensus (2026); choose agents by your institution's protocol. Children use a different score (POVOC). Every factor must be answered.",
     formula:
-      "One point each: female, history of PONV or motion sickness, nonsmoker, postoperative opioids. Risk about 10, 20, 40, 60, 80% for 0–4 points. Prophylaxis: two agents for 1–2 points, three to four for more than 2.",
+      "One point each: female, history of PONV or motion sickness, nonsmoker, postoperative opioids. Risk about 10, 20, 40, 60, 80% for 0–4 points; low 0, medium 1–2, high 3–4. Prophylaxis: two interventions at any risk; at high risk also reduce baseline risk.",
     fields: [],
     choices: [
       { id: "female", label: "Female sex", values: ["Yes", "No"] },
@@ -1323,7 +1323,7 @@ export const toolDefinitions: ToolDefinition[] = [
         values: ["Yes", "No"],
       },
     ],
-    sources: ["mm7-ch17", "barash9-ch23"],
+    sources: ["ponv5", "mm7-ch17", "barash9-ch23"],
     calculate: (v) => {
       const r = apfel(
         ["female", "history", "nonsmoker", "opioids"].map((k) =>
@@ -1333,8 +1333,11 @@ export const toolDefinitions: ToolDefinition[] = [
       if (!r) throw Error("Answer every factor.");
       return [
         { label: "Factors present", value: `${r.count} of 4` },
-        { label: "PONV risk", value: r.risk },
-        { label: "Prophylaxis level", value: r.prophylaxis },
+        {
+          label: "PONV risk",
+          value: `${r.risk} (${r.category.toLowerCase()})`,
+        },
+        { label: "Prophylaxis", value: r.prophylaxis },
       ];
     },
   },

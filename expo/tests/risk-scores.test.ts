@@ -35,8 +35,24 @@ test("Apfel: 0–4 factors map to about 10–80%, prophylaxis level per Barash 9
   const { apfel } = await import("../utils/riskScores");
   assert.equal(apfel([false, false, false, false])?.risk, "about 10%");
   assert.equal(apfel([true, true, false, false])?.risk, "about 40%");
-  assert.match(apfel([true, true, false, false])!.prophylaxis, /^Two/);
-  assert.match(apfel([true, true, true, false])!.prophylaxis, /^Three to four/);
+  // Fifth PONV consensus (G-27a): low 0, medium 1–2, high 3–4; two interventions at every level.
+  assert.deepEqual(
+    [0, 1, 2, 3, 4].map((n) => apfel([n > 0, n > 1, n > 2, n > 3])!.category),
+    ["Low", "Medium", "Medium", "High", "High"],
+  );
+  for (let n = 0; n <= 4; n++)
+    assert.match(
+      apfel([n > 0, n > 1, n > 2, n > 3])!.prophylaxis,
+      /^Two interventions/,
+    );
+  assert.match(
+    apfel([true, true, true, false])!.prophylaxis,
+    /reduce baseline risk/,
+  );
+  assert.doesNotMatch(
+    apfel([false, false, false, false])!.prophylaxis,
+    /no multimodal rule/,
+  );
   assert.equal(apfel([true, true, true, true])?.risk, "about 80%");
   assert.equal(apfel([true, null, true, true]), null);
 });

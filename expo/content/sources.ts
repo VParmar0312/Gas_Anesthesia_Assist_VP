@@ -452,6 +452,21 @@ Object.assign(sources, {
   },
 });
 
+// G-27a, V-calc Apfel PONV (read 1 December 2026).
+Object.assign(sources, {
+  ponv5: {
+    id: "ponv5",
+    title:
+      "Fifth Consensus Guidelines for the Management of Postoperative Nausea and Vomiting (Gan et al.)",
+    version:
+      "American Society for Enhanced Recovery and Perioperative Medicine; Anesth Analg 2026;143:497–513 (PMID 41237407); full report, Appendix 1, Guidelines 1–3",
+    url: "https://doi.org/10.1213/ANE.0000000000007816",
+    checked: "2026-12-01",
+    scope:
+      "Apfel factors and risks 10, 20, 40, 60, 80%; low 0, medium 1–2, high 3 or more factors; two prophylactic interventions in adults at any risk; reduce baseline risk; a third or fourth agent needs more research",
+  },
+});
+
 // G-35 (read 3 December 2026).
 sources["mm7-ch52"] = {
   id: "mm7-ch52",

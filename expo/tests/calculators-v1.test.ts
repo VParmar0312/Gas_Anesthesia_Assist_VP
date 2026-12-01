@@ -140,7 +140,7 @@ test("MAC tab: linear 6% per decade over 40, 30% floor, N2O 104%, opioid saving"
   assert.equal(macV1(2, 40, 104, 0).finalMac, "0.00"); // 104% N2O alone is 1 MAC
 });
 
-test("PONV tab: Apfel count, risk and v1 level", () => {
+test("PONV tab: Apfel count, risk and level (Fifth consensus, V-calc Apfel PONV)", () => {
   assert.deepEqual(
     [0, 1, 2, 3, 4].map((n) => {
       const r = ponvV1([n > 0, n > 1, n > 2, n > 3]);
@@ -148,7 +148,7 @@ test("PONV tab: Apfel count, risk and v1 level", () => {
     }),
     [
       [0, 10, "Low"],
-      [1, 20, "Low"],
+      [1, 20, "Moderate"],
       [2, 40, "Moderate"],
       [3, 60, "High"],
       [4, 80, "High"],
@@ -156,8 +156,14 @@ test("PONV tab: Apfel count, risk and v1 level", () => {
   );
   assert.match(
     ponvV1([true, true, false, false]).recommendation,
-    /^1–2 antiemetics/,
+    /^2 antiemetics/,
   );
+  // Fifth consensus Guideline 3: two interventions in adults at any risk, so no level says none is needed.
+  for (let n = 0; n <= 4; n++) {
+    const r = ponvV1([n > 0, n > 1, n > 2, n > 3]).recommendation;
+    assert.doesNotMatch(r, /No prophylaxis/);
+    assert.match(r, /Ondansetron 4 mg/);
+  }
 });
 
 test("drip tab: v1 pump rates for every preset", () => {

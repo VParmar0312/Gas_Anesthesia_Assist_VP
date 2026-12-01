@@ -143,21 +143,26 @@ export function macV1(
 
 export type PonvLevelV1 = "Low" | "Moderate" | "High";
 
-/** PONV tab: simplified Apfel count; 10 / 20 / 40 / 60 / 80% by factors; v1 recommendation text by level. */
+/**
+ * PONV tab: simplified Apfel count; 10 / 20 / 40 / 60 / 80% by factors; v1 recommendation text by level.
+ * Corrected 1 Dec 2026 (V-calc Apfel PONV, Corrections) against the Fifth PONV consensus (Gan et al., Anesth Analg
+ * 2026): levels are low 0, moderate 1–2, high 3–4 (v1: low 0–1, moderate 2), and two interventions are recommended in
+ * adults at any risk (v1: "No prophylaxis required" at 0–1, "1–2 antiemetics" at 2). The high-risk text is unchanged.
+ */
 export function ponvV1(factors: boolean[]) {
   const score = factors.filter(Boolean).length;
   const risks = [10, 20, 40, 60, 80];
   const risk = risks[score];
   let level: PonvLevelV1;
   let recommendation: string;
-  if (score <= 1) {
+  if (score === 0) {
     level = "Low";
     recommendation =
-      "No prophylaxis required. Consider ondansetron at end of case if desired.";
-  } else if (score === 2) {
+      "2 antiemetics recommended at any risk: Ondansetron 4 mg IV + Dexamethasone 4–8 mg IV.";
+  } else if (score <= 2) {
     level = "Moderate";
     recommendation =
-      "1–2 antiemetics: Ondansetron 4 mg IV + Dexamethasone 4–8 mg IV at induction.";
+      "2 antiemetics: Ondansetron 4 mg IV + Dexamethasone 4–8 mg IV at induction.";
   } else {
     level = "High";
     recommendation =
