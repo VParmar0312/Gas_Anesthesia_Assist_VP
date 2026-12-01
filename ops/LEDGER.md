@@ -15,7 +15,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | 0. Plan (research and specification) | 8 | 8 | Complete |
 | B. Baseline, design system and UI/UX | 15 | 40 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 1 | 26 | In progress; 1 blocked |
-| D. Case log and ACGME filing | 29 | 46 | In progress; 1 blocked |
+| D. Case log and ACGME filing | 30 | 46 | In progress; 1 blocked |
 | E. Paste-to-plan | 2 | 36 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
 | G. Calculators | 0 | 41 | Not started; 1 blocked |
@@ -223,7 +223,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | D-37 Desktop extension specification | done | `ops/adr/ADR-001-acgme-filing.md` §8 | Build decision is row K-09 |
 | D-38 Resident's own agent queue specification | done | `ops/adr/ADR-001-acgme-filing.md` §9 | Queue and result schemas specified |
 | D-39 Submit-in-Gas proxy with read-back | done | expo/content/acgme/submitGate.ts; tests/submit-gate.test.ts (4); tests/e2e/filing.e2e.ts (confirmed case: 1 submit; page changed after review: 0 submits) | D-13: the resident taps Submit (or Submit all) in Gas after the match card; the tab submits; filed only after read-back Gate + submit script + filed-from-list-read (D-25). Wiring into the background ACGME tab is D-22 (react-native-webview needs the development client, B-03c) |
-| D-40 Independence copy and banned-phrase check | todo |  | No "endorsed", "ensures compliance", "meets ACGME standards" anywhere (test) |
+| D-40 Independence copy and banned-phrase check | done | expo/content/acgme/independence.ts; tests/acgme-copy.test.ts (3); render check /log 0 page errors | No "endorsed", "ensures compliance", "meets ACGME standards" anywhere (test) Scans app, components, features, content, services, utils, app.json and docs/; 0 claims found |
 | D-41 End-to-end test: log, file, confirm, reconcile on the mock | todo |  |  |
 | D-42 Correct the v1 case-log minimums to the 2026 PR | done | commit 77bbd1b; tests/acgme-rules.test.ts (D-04/D-42 tests); Corrections table row | Replace `content/appstore/acgmeRequirements.v1.ts` rows in the UI with rules.v1; log in Corrections with PR 4.4.b–c 2.0 shows the 15 PR minimums from rules.v1; v1 rows not imported by any screen |
 
