@@ -13,7 +13,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 |---|---|---|---|
 | A. Adopt the studio kit | 7 | 7 | Complete |
 | 0. Plan (research and specification) | 8 | 8 | Complete |
-| B. Baseline, design system and UI/UX | 16 | 41 | In progress; 1 blocked |
+| B. Baseline, design system and UI/UX | 17 | 42 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 1 | 26 | In progress; 1 blocked |
 | D. Case log and ACGME filing | 39 | 50 | In progress; 1 blocked |
 | E. Paste-to-plan | 2 | 36 | In progress; 2 blocked |
@@ -46,6 +46,8 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 
 | Page or unit | Old | New | Source | Commit |
 |---|---|---|---|---|
+| Malignant hyperthermia crisis summary (first sentence) | "Suspected malignant hyperthermia. Source-reconciled MHAUS summary; independent clinical review pending. Activate local resources immediately." | "Suspected malignant hyperthermia. Summary of the MHAUS guidance. Activate local resources immediately." | D-12 and the no-review-status rule; status text only, no step or dose changed | fdeaf64 |
+| Acid–base tool badge; sources panel; About | "ADULT ARTERIAL SAMPLES · REVIEW PENDING"; "Sources & review status" panel text; "Source reconciliation draft — independent clinical review pending" | "ADULT ARTERIAL SAMPLES"; "Sources" with the content version only; sentence removed | No-review-status rule (tests/product-copy.test.ts); status text only | fdeaf64 |
 | Tools: Allowable blood loss model (`/tool/blood`), formula | "EBV × (initial Hct − target Hct) / initial Hct" (5525 mL, 35% → 30%: 789 mL) | "EBV × (initial Hct − target Hct) / average Hct" (same case: 850 mL); scope notes the M&M red-cell method | Barash, Cullen, and Stoelting's Clinical Anesthesia 9e, ch 17 (allowable blood loss formula, average hematocrit); Morgan & Mikhail 7e ch 51 worked example (about 800 mL) for comparison | 2b23018 |
 | Anticoagulation table: apixaban, rivaroxaban, edoxaban, dabigatran (hold wording, notes) | "High (treatment) dose … Low (prophylactic, 2.5 mg twice daily) dose" and similar | "High dose … Low dose …" with the guideline's indication-based definitions in the notes (apixaban 2.5 mg twice daily for atrial fibrillation is high dose; edoxaban has no low-dose regimen) | ASRA Pain Medicine antithrombotic guideline, 5th ed. (Kopp et al., Reg Anesth Pain Med 2026;51:1233–1261), Table 1 and the agent sections | 78ad779 |
 | Anticoagulation table: 7 rows added (not changes) | — | Enoxaparin twice-daily prophylaxis; cilostazol; cangrelor; GP IIb/IIIa inhibitors; parenteral thrombin inhibitors; thrombolytics; herbals | ASRA Pain Medicine antithrombotic guideline, 5th ed. (Kopp et al., Reg Anesth Pain Med 2026;51:1233–1261), Table 1 and the agent sections | 78ad779 |
@@ -146,7 +148,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | B-33 Remove the stray `expo/Untitled.swift` | done | commit 8526b0c | Empty Xcode template (header comment only, 22 Feb 2026); not part of the build |
 | B-34 Remove review-status labels left in the refurbishment screens | done | commit 2f450c7; tests/product-copy.test.ts; check 42/42; 6 routes rendered, 0 errors | D-12 and studio rules §5: found 29 Nov 2026 (home "CLINICAL REVIEW BUILD" badge, pediatric "PENDING REVIEW" badge and "no sizes published" notice, crisis "Review build", anticoagulation and labs "pending review"); test `tests/product-copy.test.ts` keeps them out Corrections table: 4 rows |
 | B-35 Merge the refurbishment screens that still withhold outputs with the v1 outputs | done | commits 6529201, 9c46a95; tests/pediatric-v1.test.ts (6), appstore-parity B-35 test; web build checks (60 mo/20 kg values, Enoxaparin rows) | D-12: the refurb pediatric workspace and anticoagulation checklist now point to the v1 screens; next, show the v1 values inside them (with B-27) Findings for an attending: GAS2-C2, GAS2-C3 |
-| B-36 Remove review-status text from the sources panel and About | todo |  | D-19 (2026-12-02): CitationPanel ("Sources & review status", "This build is for review", "Independent review and named clinical ownership are pending") and About show `reviewStatus` ("independent clinical review pending"); the product-copy test missed the word order |
+| B-36 Remove review-status text from the sources panel and About | done | commit fdeaf64; tests/product-copy.test.ts 4 new patterns (found 2 more instances); render check /tool/blood /about /appstore/crisis/malignant-hyperthermia /or 0 page errors; visible-text scan of 6 routes: 0 hits | D-19 (2026-12-02): CitationPanel ("Sources & review status", "This build is for review", "Independent review and named clinical ownership are pending") and About show `reviewStatus` ("independent clinical review pending"); the product-copy test missed the word order Status text only; logged in Corrections |
 
 ### Phase C. Accounts, sync and backend
 
