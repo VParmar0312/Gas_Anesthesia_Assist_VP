@@ -18,7 +18,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | D. Case log and ACGME filing | 39 | 50 | In progress; 1 blocked |
 | E. Paste-to-plan | 2 | 36 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
-| G. Calculators | 29 | 43 | In progress; 1 blocked |
+| G. Calculators | 30 | 43 | In progress; 1 blocked |
 | H. Regional anesthesia atlas | 0 | 35 | Not started |
 | I. Program director side | 0 | 20 | Not started |
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
@@ -339,7 +339,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | G-33 Pediatric ETT, depth, LMA, blade and doses as tested functions | done | commit c396b71; utils/pediatricV1.ts (B-35); tests/pediatric-v1.test.ts (regression) and tests/pediatric-textbook.test.ts (4, M&M 7e ch 42) | v1 formulas kept; fixtures from M&M 7e ch 42 / Barash 9e ch 43. Part done 30 Nov 2026 (B-35): `utils/pediatricV1.ts` with v1 regression fixtures (`tests/pediatric-v1.test.ts`); textbook fixtures still to add All within the book except LMA at 5-9 kg and blade at 1-2 y (documented; TestFlight item 3; v1 unchanged) |
 | G-34 Opioid equianalgesic conversion | todo |  | v1 data exists but was not rendered; build with incomplete cross-tolerance reduction shown |
 | G-35 Dantrolene vials and reconstitution | done | commit 9233d51; utils/calculations.ts dantroleneBolus used in app/(tabs)/or/crisis/[protocolId].tsx; tests/calculations.test.ts (both formulations); sources mh, mm7-ch52 | Both formulations (20 mg/60 mL and 250 mg/5 mL) Both formulations: 20 mg/60 mL and 250 mg/5 mL (M&M 7e ch 52, Table 52-5; MHAUS) |
-| G-36 Vasoactive drip builder upgrades | todo |  | All v1 presets; concentration choice; mL/h both ways |
+| G-36 Vasoactive drip builder upgrades | done | commit f63ce38; expo/utils/drip.ts; /tool/drip; tests/drip.test.ts (7, every preset round-trips); Chromium vasopressin 0.04 units/min in 20 units/100 mL -> 12 mL/h, 0 page errors | All v1 presets; concentration choice; mL/h both ways All 8 v1 presets; v1 standard mix or own bag; mL/h both ways; no limits (D-14) |
 | G-37 Creatinine clearance (Cockcroft-Gault) | done | commit 37ad5a9; utils/electrolytes.ts cockcroftGault; tests/g37-g41.test.ts; Playwright 80 y, 60 kg, Cr 1.2 -> 41.67 mL/min | Weight basis shown M&M 7e ch 31; weight basis shown (lean body weight) |
 | G-38 Pediatric maintenance and deficit fluids | done | commit 37ad5a9; utils/blood.ts maintenanceAnyWeight/fastingDeficit; tests/g37-g41.test.ts (M&M 880 mL example); Playwright 15 kg, 6 h -> 50 mL/h, 300 mL | M&M 7e ch 51; no staged replacement (G-07 rule) |
 | G-39 Massive transfusion and TEG/ROTEM interpretation helper | todo |  | Vargo parity |
