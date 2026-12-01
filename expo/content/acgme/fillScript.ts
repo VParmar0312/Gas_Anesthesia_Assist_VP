@@ -197,3 +197,25 @@ export function buildFillScript(
   };
   return `${SCRIPT}(${JSON.stringify(payload)}, ${JSON.stringify(site.entryPaths)});\ntrue;`;
 }
+
+const SHOW = String.raw`
+(function (label, entryPaths) {
+  if (entryPaths.indexOf(location.pathname) < 0) return;
+  if (document.querySelector('input[type="password"]')) return;
+  var norm = function (s) { return (s || "").replace(/\s+/g, " ").trim(); };
+  var hits = Array.prototype.slice.call(document.querySelectorAll("label, legend")).filter(function (n) {
+    return norm(n.textContent) === label;
+  });
+  if (!hits.length) return;
+  var target = hits[0].tagName === "LEGEND" ? hits[0].parentElement : (hits[0].control || hits[0]);
+  target.scrollIntoView({ block: "center" });
+  var before = target.style.outline;
+  target.style.outline = "3px solid #d97706";
+  setTimeout(function () { target.style.outline = before; }, 2500);
+  if (target.focus) target.focus();
+})`;
+
+/** D-24 "Show me": scroll the ACGME page to one field and outline it. Same path and password guards as the fill. */
+export function buildShowScript(label: string, site: FillSite): string {
+  return `${SHOW}(${JSON.stringify(label)}, ${JSON.stringify(site.entryPaths)});\ntrue;`;
+}

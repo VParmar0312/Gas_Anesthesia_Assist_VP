@@ -1,0 +1,97 @@
+/**
+ * D-24: the match card the resident reviews before tapping Submit in Gas (D-13, ADR-001 §3.6–3.7). Fields that need
+ * the resident come first, each with "Show me" (scrolls ACGME's page to the field); matching fields are folded away.
+ * Submit is offered only when every field matches (D-39); otherwise the resident fixes the page and reads it again.
+ */
+import React from "react";
+import { View } from "react-native";
+import { Accordion, Button, Card, Txt } from "../../components/ui";
+import { MatchCard, MatchRow } from "../../content/acgme/matchCard";
+
+const show = (v: string | string[] | null) =>
+  v === null ? "blank" : Array.isArray(v) ? v.join(", ") : v;
+
+function Row({
+  row,
+  onShowMe,
+}: {
+  row: MatchRow;
+  onShowMe?: (row: MatchRow) => void;
+}) {
+  const heading =
+    row.status === "set"
+      ? `To set: ${row.label}`
+      : row.status === "check"
+        ? `To check: ${row.label}`
+        : row.label;
+  return (
+    <Card
+      tone={
+        row.status === "match"
+          ? undefined
+          : row.status === "set"
+            ? "amber"
+            : "rose"
+      }
+    >
+      <Txt bold>{heading}</Txt>
+      <Txt muted size={13}>
+        {row.why ?? show(row.onPage)}
+      </Txt>
+      {row.status !== "match" && onShowMe ? (
+        <Button subtle title="Show me" onPress={() => onShowMe(row)} />
+      ) : null}
+    </Card>
+  );
+}
+
+export default function MatchCardView({
+  card,
+  caseId,
+  onShowMe,
+  onReadAgain,
+  onSubmit,
+  submitting = false,
+}: {
+  card: MatchCard;
+  caseId: string;
+  onShowMe?: (row: MatchRow) => void;
+  onReadAgain: () => void;
+  onSubmit: () => void;
+  submitting?: boolean;
+}) {
+  const open = card.rows.filter((r) => r.status !== "match");
+  const matches = card.rows.filter((r) => r.status === "match");
+  return (
+    <View style={{ gap: 10 }} accessibilityLabel={`Match card for ${caseId}`}>
+      <Card tone={card.ready ? "green" : "amber"}>
+        <Txt bold size={18}>
+          {card.summary}
+        </Txt>
+        <Txt muted size={13}>
+          {card.ready
+            ? `${caseId}: every field on ACGME's page reads back as Gas filled it.`
+            : `${caseId}: set or check the fields below on ACGME's page, then read it again.`}
+        </Txt>
+      </Card>
+      {open.map((r) => (
+        <Row key={r.id} row={r} onShowMe={onShowMe} />
+      ))}
+      {matches.length ? (
+        <Accordion title={`${matches.length} matching fields`} tone="green">
+          {matches.map((r) => (
+            <Row key={r.id} row={r} />
+          ))}
+        </Accordion>
+      ) : null}
+      {card.ready ? (
+        <Button
+          title={submitting ? "Submitting…" : "Submit in Gas"}
+          disabled={submitting}
+          onPress={onSubmit}
+        />
+      ) : null}
+      <Button subtle title="Read the page again" onPress={onReadAgain} />
+    </View>
+  );
+}
