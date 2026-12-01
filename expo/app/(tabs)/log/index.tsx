@@ -18,6 +18,7 @@ import {
   acgmeCaseStore,
   caseStore,
   preferencesStore,
+  targetStore,
   useStore,
 } from "../../../services/data";
 import {
@@ -34,6 +35,8 @@ import CaseList from "../../../features/CaseList";
 import HowCasesCount from "../../../features/HowCasesCount";
 import ExportCases from "../../../features/ExportCases";
 import LogNotices from "../../../features/LogNotices";
+import TargetControl from "../../../features/TargetControl";
+import { applyTargets } from "../../../content/acgme/targets";
 import { independence } from "../../../content/acgme/independence";
 import { CaseRecord, deriveRequirements } from "../../../content/cases";
 export default function Cases() {
@@ -44,7 +47,14 @@ export default function Cases() {
     [deleted, setDeleted] = useState<CaseRecord | null>(null);
   const [filter, setFilter] = useState("all");
   const { data: acgmeCases } = useStore(acgmeCaseStore);
-  const requirements = deriveRequirements(data, acgmeCases);
+  const { data: targets } = useStore(targetStore);
+  // D-18: the resident's own targets (never below the ACGME minimum) drive progress and pace.
+  const requirements = applyTargets(
+    deriveRequirements(data, acgmeCases),
+    targets,
+  );
+  const [editing, setEditing] = useState("");
+  const [targetInput, setTargetInput] = useState("");
   // D-16: pace, forecast and this academic year's count for each minimum.
   const { data: prefs } = useStore(preferencesStore);
   const today = localDate();
@@ -169,6 +179,17 @@ export default function Cases() {
             <Txt muted size={13}>
               {paceLine(r, thisYear[r.id] ?? 0)}
             </Txt>
+            <TargetControl
+              row={requirements.find((x) => x.id === r.id)!}
+              editing={editing === r.ruleId}
+              input={targetInput}
+              onInput={setTargetInput}
+              onEdit={() => {
+                setEditing(r.ruleId);
+                setTargetInput(String(r.minimum));
+              }}
+              onDone={() => setEditing("")}
+            />
           </Card>
         ))}
         <Txt muted>

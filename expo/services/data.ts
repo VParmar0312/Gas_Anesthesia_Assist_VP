@@ -1,4 +1,5 @@
 import { isTrash, Trashed } from "../content/acgme/trash";
+import { isTargets, Targets } from "../content/acgme/targets";
 import { isRotations, Rotation } from "../content/rotations";
 import { AcgmeCase } from "../content/acgme/caseModel";
 import { isAcgmeCases, isTemplates, Template } from "../content/acgme/quickLog";
@@ -41,6 +42,13 @@ export const rotationStore = new Store<Rotation[]>(
   "gas:rotations:v1",
   [],
   isRotations,
+);
+/** D-18: the resident's own targets per ACGME minimum (never below it). */
+export const targetStore = new Store<Targets>(
+  AsyncStorage,
+  "gas:targets:v1",
+  {},
+  isTargets,
 );
 /** D-07: the resident's own case templates. */
 export const templateStore = new Store<Template[]>(
