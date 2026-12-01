@@ -1,0 +1,199 @@
+/**
+ * D-23: the script Gas injects into the ACGME case entry page (ADR-001 §3.3–3.6), and the URL allowlist that decides
+ * where it may be injected. The script fills each field by its visible label from the field map, then reads every
+ * field back and posts the result to Gas. It never presses Submit (D-30), never reads or writes a password field, and
+ * refuses to run on any page that is not an allowed case entry page or that holds a password field.
+ *
+ * The script is a string, not a serialized function: Hermes does not keep function source, so `fn.toString()` would
+ * not survive a release build.
+ */
+import { FieldMap, Intended } from "./fieldmap";
+
+export type FillSite = {
+  /** Exact host names (no wildcards). */
+  hosts: string[];
+  /** Exact case entry paths. Empty means filling is off for this site. */
+  entryPaths: string[];
+  /** Plain http is allowed only for the local mock (tests). */
+  allowHttp?: boolean;
+};
+
+/**
+ * The live ACGME site. The case entry path is not recorded until a consenting resident's synthetic fill on the live
+ * form (D-31), so filling is off on the live site until then and the copy-fields fallback (D-27) is used.
+ */
+export const liveSite: FillSite = { hosts: ["apps.acgme.org"], entryPaths: [] };
+
+/** Words in a path that mean a sign-in or account page; the script never runs there, whatever the allowlist says. */
+const deny =
+  /(sign-?in|log-?in|logon|logout|account|password|passwd|mfa|2fa|two-?factor|otp|verify|auth|sso|saml|oauth|profile|settings)/i;
+
+/** May the fill script be injected into this URL? */
+export function canInjectFill(url: string, site: FillSite): boolean {
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    return false;
+  }
+  if (u.protocol !== "https:" && !(site.allowHttp && u.protocol === "http:"))
+    return false;
+  if (u.username || u.password) return false;
+  if (!site.hosts.includes(u.hostname.toLowerCase())) return false;
+  if (deny.test(u.pathname)) return false;
+  return site.entryPaths.includes(u.pathname);
+}
+
+/** What the script posts back to Gas. */
+export type FillMessage =
+  | { type: "refused"; reason: "path" | "password-field" }
+  | {
+      type: "filled";
+      mapVersion: number;
+      /** Field id → what the page holds after filling (text, option label, or list of checked labels). */
+      readBack: Record<string, string | string[] | null>;
+      /** Fields the script could not find on the page. */
+      notFound: string[];
+      /** Field id → intended labels the page does not offer. */
+      notOffered: Record<string, string[]>;
+    };
+
+/** Parse a message from the page; anything malformed is ignored (the page is not trusted). */
+export function parseFillMessage(data: string): FillMessage | null {
+  try {
+    const m = JSON.parse(data);
+    if (
+      m?.type === "refused" &&
+      (m.reason === "path" || m.reason === "password-field")
+    )
+      return m;
+    if (
+      m?.type === "filled" &&
+      typeof m.mapVersion === "number" &&
+      m.readBack &&
+      typeof m.readBack === "object" &&
+      Array.isArray(m.notFound) &&
+      m.notOffered &&
+      typeof m.notOffered === "object"
+    )
+      return m;
+  } catch {
+    // not ours
+  }
+  return null;
+}
+
+const SCRIPT = String.raw`
+(function (payload, entryPaths) {
+  var post = function (m) {
+    var s = JSON.stringify(m);
+    if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(s);
+    else if (window.__gasBridge) window.__gasBridge(s);
+  };
+  if (entryPaths.indexOf(location.pathname) < 0) return post({ type: "refused", reason: "path" });
+  if (document.querySelector('input[type="password"]')) return post({ type: "refused", reason: "password-field" });
+  var norm = function (s) { return (s || "").replace(/\s+/g, " ").trim(); };
+  var labelText = function (input) {
+    if (input.id) {
+      var l = document.querySelector('label[for="' + CSS.escape(input.id) + '"]');
+      if (l) return norm(l.textContent);
+    }
+    var p = input.closest("label");
+    return p ? norm(p.textContent) : "";
+  };
+  var locate = function (f) {
+    if (f.type === "radio" || f.type === "checkbox") {
+      var sets = document.querySelectorAll("fieldset");
+      for (var i = 0; i < sets.length; i++) {
+        var lg = sets[i].querySelector("legend");
+        if (lg && norm(lg.textContent) === f.label) {
+          return Array.prototype.slice.call(sets[i].querySelectorAll('input[type="' + f.type + '"]'));
+        }
+      }
+      return null;
+    }
+    var labels = document.querySelectorAll("label");
+    for (var j = 0; j < labels.length; j++) {
+      if (norm(labels[j].textContent) !== f.label) continue;
+      var el = labels[j].control || labels[j].querySelector("input,select,textarea");
+      if (!el || el.type === "password") return null;
+      return el;
+    }
+    return null;
+  };
+  var fire = function (el) {
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+  };
+  var setValue = function (el, v) {
+    var proto = el.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+    Object.getOwnPropertyDescriptor(proto, "value").set.call(el, v);
+    fire(el);
+  };
+  var read = function (f, el) {
+    if (!el) return null;
+    if (f.type === "radio") {
+      var r = el.filter(function (x) { return x.checked; })[0];
+      return r ? labelText(r) : null;
+    }
+    if (f.type === "checkbox") {
+      var on = el.filter(function (x) { return x.checked; }).map(labelText);
+      return on.length ? on : null;
+    }
+    if (f.type === "select") {
+      var o = el.options[el.selectedIndex];
+      return o && o.value !== "" ? norm(o.textContent) : null;
+    }
+    return el.value === "" ? null : el.value;
+  };
+  var notFound = [], notOffered = {}, found = {};
+  var ordered = payload.fields.slice().sort(function (a, b) { return (b.id === "body") - (a.id === "body"); });
+  ordered.forEach(function (f) {
+    var el = locate(f);
+    found[f.id] = el;
+    if (!el) { notFound.push(f.id); return; }
+    if (f.action !== "fill") return;
+    var want = Array.isArray(f.value) ? f.value : [f.value];
+    if (f.type === "text" || f.type === "date") return setValue(el, String(f.value));
+    if (f.type === "select") {
+      var idx = -1;
+      for (var k = 0; k < el.options.length; k++) if (norm(el.options[k].textContent) === want[0]) idx = k;
+      if (idx < 0) { notOffered[f.id] = want; return; }
+      el.selectedIndex = idx;
+      fire(el);
+      return;
+    }
+    var labels = el.map(labelText);
+    var missing = want.filter(function (w) { return labels.indexOf(w) < 0; });
+    if (missing.length) notOffered[f.id] = missing;
+    el.forEach(function (x, n) {
+      var on = want.indexOf(labels[n]) >= 0;
+      if (f.type === "radio" ? on && !x.checked : on !== x.checked) x.click();
+    });
+  });
+  var readBack = {};
+  payload.fields.forEach(function (f) { readBack[f.id] = read(f, found[f.id]); });
+  post({ type: "filled", mapVersion: payload.mapVersion, readBack: readBack, notFound: notFound, notOffered: notOffered });
+})`;
+
+/**
+ * The script to inject for one case. Gas checks `canInjectFill` before injecting; the script checks the path and the
+ * absence of a password field again on the page itself.
+ */
+export function buildFillScript(
+  map: FieldMap,
+  intended: Intended[],
+  site: FillSite,
+): string {
+  const payload = {
+    mapVersion: map.version,
+    fields: intended.map(({ id, label, type, value, action }) => ({
+      id,
+      label,
+      type,
+      value,
+      action,
+    })),
+  };
+  return `${SCRIPT}(${JSON.stringify(payload)}, ${JSON.stringify(site.entryPaths)});\ntrue;`;
+}

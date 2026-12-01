@@ -24,6 +24,9 @@ jobs:
           cache-dependency-path: expo/package-lock.json
       - run: npm ci
       - run: npm run check
+      # Filing safety in a real browser against the mock ACGME pages (D-23, D-30)
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
       - run: npx expo export --platform all
       - run: python3 scripts/ledger.py check
         working-directory: .

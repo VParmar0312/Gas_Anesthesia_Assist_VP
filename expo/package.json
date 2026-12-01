@@ -9,6 +9,7 @@
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
+    "test:e2e": "tsx --test tests/e2e/*.e2e.ts",
     "check": "npm run typecheck && npm run lint && npm test && npm run content:check",
     "export:web": "expo export --platform web",
     "format": "prettier --write \"{app,components,content,features,services,tests,utils}/**/*.{ts,tsx}\"",
@@ -45,6 +46,7 @@
     "babel-preset-expo": "~54.0.10",
     "eslint": "^9.31.0",
     "eslint-config-expo": "~10.0.0",
+    "playwright": "1.63.0",
     "prettier": "^3.6.2",
     "tsx": "^4.20.6",
     "typescript": "~5.9.2"
