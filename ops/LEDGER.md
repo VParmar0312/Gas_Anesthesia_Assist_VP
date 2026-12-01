@@ -4,7 +4,7 @@
 exists; populate a phase's whole table before starting it; commit and push the ledger at the end of every phase and
 before stopping. Recount with `python3 scripts/ledger.py`.
 
-**Last updated:** 2026-11-30, `claude/gas-2-0-plan-vpqc9l`. Owner decisions D-11–D-20 recorded; the app now builds on the
+**Last updated:** 2026-12-01, `claude/gas-2-0-plan-vpqc9l`. Owner decisions D-11–D-20 recorded; the app now builds on the
 refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carried in (B-26).
 
 ## Summary
@@ -15,7 +15,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | 0. Plan (research and specification) | 8 | 8 | Complete |
 | B. Baseline, design system and UI/UX | 15 | 40 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 1 | 26 | In progress; 1 blocked |
-| D. Case log and ACGME filing | 22 | 46 | In progress; 1 blocked |
+| D. Case log and ACGME filing | 23 | 46 | In progress; 1 blocked |
 | E. Paste-to-plan | 2 | 36 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
 | G. Calculators | 0 | 41 | Not started; 1 blocked |
@@ -202,7 +202,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | D-17 National averages beside minimums | blocked |  | GAS2-13: the ACGME national Case Log report for anesthesiology (source and access) |
 | D-18 Edited targets badged as differing | todo |  |  |
 | D-19 Category explainer | done | commit 699ac98; expo/content/acgme/explain.ts; tests/explain.test.ts (2); rendered on /log | K64: which category a case type falls in, with the PR citation Derived from minimumsCountedBy; CSE counting pending D-02a |
-| D-20 Field map v1 | todo |  | ADR-001 §4 from ACGME-RULES §4 |
+| D-20 Field map v1 | done | expo/content/acgme/fieldmap.v1.json, fieldmap.ts; tests/fieldmap.test.ts (8 tests incl. 30 synthetic cases) | ADR-001 §4 from ACGME-RULES §4 18 fields located by visible label; verified:false until the live-form check (D-31); optional unrecorded fields (neuraxial site, block site) left empty |
 | D-21 Mock ACGME pages for tests | todo |  | Built from the field map, never copied from ACGME HTML |
 | D-22 Background ACGME tab | todo |  | D-13: sign in once; the tab stays alive off-screen with ACGME's own session; host allowlist `*.acgme.org`; brought forward only to sign in again |
 | D-23 Fill script with URL allowlist | todo |  | Never loaded on sign-in or account pages |
