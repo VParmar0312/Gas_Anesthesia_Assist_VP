@@ -111,9 +111,12 @@ export function EntryRow({
 export default function Discovery({
   initialKind = "all",
   title = "Library",
+  lead,
 }: {
   initialKind?: string;
   title?: string;
+  /** Shown above the search (the Plan tab puts Tonight's board here). */
+  lead?: React.ReactNode;
 }) {
   const params = useLocalSearchParams<{ kind?: string }>(),
     router = useRouter();
@@ -150,6 +153,7 @@ export default function Discovery({
             : "Clinical context, a little easier to find."
       }
     >
+      {lead}
       <SearchField value={query} onChange={setQuery} />
       {!query && searches.length > 0 && (
         <>

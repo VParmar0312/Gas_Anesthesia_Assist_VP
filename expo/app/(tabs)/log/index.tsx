@@ -107,6 +107,11 @@ export default function Cases() {
       <CaseList />
       <ExportCases />
       <Button
+        title="Tonight's board"
+        subtle
+        onPress={() => router.push("/board")}
+      />
+      <Button
         title="Rotation schedule"
         subtle
         onPress={() => router.push("/(tabs)/log/rotations")}

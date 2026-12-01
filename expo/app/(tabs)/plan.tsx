@@ -1,5 +1,17 @@
 import React from "react";
+import { useRouter } from "expo-router";
 import Discovery from "../../features/Discovery";
+import { Button } from "../../components/ui";
+
 export default function Prepare() {
-  return <Discovery initialKind="procedure" title="Plan" />;
+  const router = useRouter();
+  return (
+    <Discovery
+      initialKind="procedure"
+      title="Plan"
+      lead={
+        <Button title="Tonight's board" onPress={() => router.push("/board")} />
+      }
+    />
+  );
 }

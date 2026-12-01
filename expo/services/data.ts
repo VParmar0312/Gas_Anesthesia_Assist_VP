@@ -1,5 +1,6 @@
 import { isTrash, Trashed } from "../content/acgme/trash";
 import { isTargets, Targets } from "../content/acgme/targets";
+import { isPlanned, PlannedCase } from "../content/acgme/board";
 import { isRotations, Rotation } from "../content/rotations";
 import { AcgmeCase } from "../content/acgme/caseModel";
 import { isAcgmeCases, isTemplates, Template } from "../content/acgme/quickLog";
@@ -42,6 +43,13 @@ export const rotationStore = new Store<Rotation[]>(
   "gas:rotations:v1",
   [],
   isRotations,
+);
+/** D-32: cases planned from tonight's board (de-identified lines only; the pasted board is never stored). */
+export const boardStore = new Store<PlannedCase[]>(
+  AsyncStorage,
+  "gas:board:v1",
+  [],
+  isPlanned,
 );
 /** D-18: the resident's own targets per ACGME minimum (never below it). */
 export const targetStore = new Store<Targets>(
