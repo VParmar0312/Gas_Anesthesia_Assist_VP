@@ -389,3 +389,16 @@ sources["mm7-ch50"] = {
   scope:
     "Anion gap definition; albumin is its largest part; the gap falls about 2.5 mEq/L per 1 g/dL fall in albumin",
 };
+
+// G-24 (read 3 December 2026).
+sources["mm7-ch39"] = {
+  id: "mm7-ch39",
+  title:
+    "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 39 (Anesthesia for Trauma & Emergency Surgery)",
+  version:
+    "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 39, burns: Parkland and modified Brooke, urine output targets",
+  url: "",
+  checked: "2026-12-03",
+  scope:
+    "Parkland 4 and modified Brooke 2 mL/kg/% TBSA in 24 h (half in 8 h); second- and third-degree burns only; urine output targets",
+};

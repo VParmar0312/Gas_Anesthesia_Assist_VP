@@ -266,6 +266,12 @@ export const toolsCatalog: Entry[] = [
     ["stop"],
   ],
   [
+    "burns",
+    "Burn fluid arithmetic",
+    "Parkland or modified Brooke, from the time of injury",
+    ["mm7-ch39"],
+  ],
+  [
     "ebv",
     "Estimated blood volume",
     "Weight × the mL/kg you choose from the textbook table",

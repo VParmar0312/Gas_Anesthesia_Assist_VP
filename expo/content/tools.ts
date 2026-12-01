@@ -38,6 +38,12 @@ import {
 } from "../utils/localAnesthetic";
 import { correctedCalcium, correctedSodium } from "../utils/electrolytes";
 import { ageAdjustedMac, cylinderMinutes } from "../utils/anesthesiaMachine";
+import {
+  BurnFormula,
+  burnFluids,
+  burnFormulas,
+  urineTarget,
+} from "../utils/burns";
 export interface ToolField {
   id: string;
   label: string;
@@ -850,6 +856,47 @@ export const toolDefinitions: ToolDefinition[] = [
       return [
         { label: "Score", value: `${r.score} of 8` },
         { label: "Screening result", value: r.risk },
+      ];
+    },
+  },
+  {
+    id: "burns",
+    kind: "clinical",
+    title: "Burn fluid arithmetic",
+    scope:
+      "Count second- and third-degree burns only (rule of nines); first-degree burns are left out. Times run from the injury, not from arrival. Urine output guides the rate; the formula sets the starting volume. Balanced crystalloid is preferred (M&M 7e ch 39). Watch for fluid creep.",
+    formula:
+      "First 24 h = k × kg × % TBSA, with k = 4 mL (Parkland) or 2 mL (modified Brooke): half in the first 8 h, half over the next 16 h. Second 24 h: half the first day's volume.",
+    fields: [
+      field("weight", "Measured weight", "kg", 1, 300),
+      field("tbsa", "Burned area, second and third degree", "% TBSA", 1, 100),
+      field("age", "Age", "years", 0, 110, true),
+    ],
+    choices: [
+      { id: "formula", label: "Formula", values: Object.keys(burnFormulas) },
+    ],
+    sources: ["mm7-ch39"],
+    calculate: (v) => {
+      const r = burnFluids(
+        n(v, "weight"),
+        n(v, "tbsa"),
+        v.formula as BurnFormula,
+      );
+      return [
+        { label: "First 24 h", value: fmt(r.first24, "mL") },
+        {
+          label: "First 8 h from injury",
+          value: `${fmt(r.first8h, "mL")} (${fmt(r.rateFirst8h, "mL/h")})`,
+        },
+        {
+          label: "Next 16 h",
+          value: `${fmt(r.next16h, "mL")} (${fmt(r.rateNext16h, "mL/h")})`,
+        },
+        { label: "Second 24 h", value: fmt(r.second24, "mL") },
+        {
+          label: "Urine output target",
+          value: urineTarget(n(v, "weight"), n(v, "age")),
+        },
       ];
     },
   },
