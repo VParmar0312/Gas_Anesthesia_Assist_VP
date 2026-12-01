@@ -191,3 +191,51 @@ export function stopBang(answers: (boolean | null)[]) {
 export function roundDown(value: number, decimals = 2) {
   return Math.floor(value * 10 ** decimals + 1e-9) / 10 ** decimals;
 }
+
+/** G-10: dose units the infusion tool accepts, as mcg per minute per unit dose. */
+export const doseUnits = [
+  "mcg/kg/min",
+  "mcg/kg/h",
+  "mg/kg/h",
+  "mcg/min",
+  "mg/h",
+] as const;
+export type DoseUnit = (typeof doseUnits)[number];
+const perKg = (u: DoseUnit) => u.includes("/kg/");
+function mcgPerMinPerUnit(u: DoseUnit): number {
+  const mass = u.startsWith("mg") ? 1000 : 1;
+  const time = u.endsWith("/h") ? 1 / 60 : 1;
+  return mass * time;
+}
+
+/** mL/h for a dose in any of the accepted units; concentration in mcg/mL. Weight is used only for per-kg units. */
+export function rateFromDose(
+  dose: number,
+  unit: DoseUnit,
+  weightKg: number,
+  concMcgMl: number,
+) {
+  [dose, concMcgMl].forEach((x) => positive(x, "Input"));
+  if (perKg(unit)) positive(weightKg, "Weight");
+  const mcgMin = dose * mcgPerMinPerUnit(unit) * (perKg(unit) ? weightKg : 1);
+  return (mcgMin * 60) / concMcgMl;
+}
+
+/** The reverse: the dose in the chosen unit delivered by a rate in mL/h. */
+export function doseFromRate(
+  rateMlH: number,
+  unit: DoseUnit,
+  weightKg: number,
+  concMcgMl: number,
+) {
+  [rateMlH, concMcgMl].forEach((x) => positive(x, "Input"));
+  if (perKg(unit)) positive(weightKg, "Weight");
+  const mcgMin = (rateMlH * concMcgMl) / 60;
+  return mcgMin / mcgPerMinPerUnit(unit) / (perKg(unit) ? weightKg : 1);
+}
+
+/** G-11: volume to draw up for a dose. */
+export function doseToVolume(doseMg: number, concMgMl: number) {
+  [doseMg, concMgMl].forEach((x) => positive(x, "Input"));
+  return doseMg / concMgMl;
+}

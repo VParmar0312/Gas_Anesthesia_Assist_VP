@@ -224,6 +224,12 @@ export const toolsCatalog: Entry[] = [
     ["mm7-ch23", "barash9-app1"],
   ],
   [
+    "dose-volume",
+    "Dose to volume",
+    "mg at a stated mg/mL; percent to mg/mL",
+    [],
+  ],
+  [
     "ebv",
     "Estimated blood volume",
     "Weight × the mL/kg you choose from the textbook table",

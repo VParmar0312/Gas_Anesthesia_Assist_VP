@@ -1,7 +1,5 @@
 import {
   bodyMetrics,
-  infusionRate,
-  infusionDose,
   dilution,
   bloodLoss,
   lidocaineCeiling,
@@ -9,6 +7,11 @@ import {
   numberInput,
   percentToMgMl,
   roundDown,
+  doseUnits,
+  DoseUnit,
+  rateFromDose,
+  doseFromRate,
+  doseToVolume,
 } from "../utils/calculations";
 import {
   alveolarO2,
@@ -158,11 +161,11 @@ export const toolDefinitions: ToolDefinition[] = [
     kind: "arithmetic",
     title: "Infusion conversion",
     scope:
-      "Arithmetic only. Verify the prescribed dose, final concentration and pump precision independently. No drug-specific dosing recommendation.",
+      "Arithmetic only. Verify the prescribed dose, final concentration and pump precision independently. No drug-specific dosing recommendation. Weight is used only for per-kg units.",
     formula:
-      "mL/h = (mcg/kg/min × kg × 60) / mcg/mL. Reverse: mcg/kg/min = mL/h × mcg/mL / (kg × 60).",
+      "mcg/min = dose × (1000 if mg) × (1/60 if per hour) × (kg if per kg). mL/h = mcg/min × 60 / concentration (mcg/mL). Reverse: the same steps backwards.",
     fields: [
-      weight,
+      { ...weight, label: "Weight (used only for per-kg units)" },
       field(
         "amount",
         "Dose or rate (select direction first)",
@@ -170,37 +173,65 @@ export const toolDefinitions: ToolDefinition[] = [
         0.000001,
         10000,
       ),
-      field("concentration", "Final concentration", "mcg/mL", 0.000001, 100000),
+      field(
+        "concentration",
+        "Final concentration",
+        "see concentration unit",
+        0.000001,
+        100000,
+      ),
     ],
     choices: [
       {
         id: "direction",
         label: "Input → output",
-        values: ["mcg/kg/min → mL/h", "mL/h → mcg/kg/min"],
+        values: ["Dose → mL/h", "mL/h → dose"],
       },
+      { id: "unit", label: "Dose unit", values: [...doseUnits] },
+      {
+        id: "concUnit",
+        label: "Concentration unit",
+        values: ["mcg/mL", "mg/mL"],
+      },
+    ],
+    sources: [],
+    calculate: (v) => {
+      const unit = v.unit as DoseUnit;
+      const conc = n(v, "concentration") * (v.concUnit === "mg/mL" ? 1000 : 1);
+      return [
+        {
+          label: "Converted value",
+          value:
+            v.direction === "Dose → mL/h"
+              ? fmt(
+                  rateFromDose(n(v, "amount"), unit, n(v, "weight"), conc),
+                  "mL/h",
+                )
+              : fmt(
+                  doseFromRate(n(v, "amount"), unit, n(v, "weight"), conc),
+                  unit,
+                ),
+        },
+      ];
+    },
+  },
+  {
+    id: "dose-volume",
+    kind: "arithmetic",
+    title: "Dose to volume",
+    scope:
+      "Arithmetic only: the volume that contains a dose at a stated concentration. Check the vial label; no drug-specific dose is suggested.",
+    formula:
+      "Volume (mL) = dose (mg) / concentration (mg/mL). For a percent solution, mg/mL = percent × 10.",
+    fields: [
+      field("dose", "Dose", "mg", 0.000001, 100000),
+      field("concentration", "Concentration", "mg/mL", 0.000001, 10000),
     ],
     sources: [],
     calculate: (v) => [
       {
-        label: "Converted value",
-        value:
-          v.direction === "mcg/kg/min → mL/h"
-            ? fmt(
-                infusionRate(
-                  n(v, "amount"),
-                  n(v, "weight"),
-                  n(v, "concentration"),
-                ),
-                "mL/h",
-              )
-            : fmt(
-                infusionDose(
-                  n(v, "amount"),
-                  n(v, "weight"),
-                  n(v, "concentration"),
-                ),
-                "mcg/kg/min",
-              ),
+        label: "Volume",
+        value: fmt(doseToVolume(n(v, "dose"), n(v, "concentration")), "mL"),
       },
     ],
   },
