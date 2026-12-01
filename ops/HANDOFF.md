@@ -13,7 +13,7 @@ The full prompt is `ops/NEXT-SESSION-PROMPT.md`. Short version:
 ```text
 You are continuing Gas 2.0 ("Gas: Anesthesia Companion"), an Expo / React Native anesthesia app on the App Store,
 being overhauled around effortless ACGME case logging. Repos: VParmar0312/Gas_Anesthesia_Assist_VP (app in expo/)
-and VParmar0312/studio-hq. Work on branch claude/gas-2-0-plan-vpqc9l in both. Commit per unit of work, push often, no
+and VParmar0312/studio-hq. Start from `main` (D-33) unless HANDOFF §2 names a newer branch. Commit per unit of work, push often, no
 pull request unless I ask. Read AGENTS.md, ops/HANDOFF.md, ops/LEDGER.md, ops/DECISIONS.md (D-01–D-26; never re-ask)
 and ops/OWNER-REVIEW.md. Run the starting checks in HANDOFF §3, print `python3 scripts/ledger.py summary`, and work
 rows in the build order of ops/PLAN.md §5. Every new idea, finding or piece of my feedback becomes a ledger row
@@ -26,10 +26,9 @@ studio-hq PORTFOLIO and OWNER-QUEUE, and tell me the next row.
 Run `python3 scripts/ledger.py summary` for the live table. On 1 December 2026 (end of the twenty-first run): **108 of
 519 rows done** (A 7/7, 0 8/8, B 17/42, C 1/26, D 39/50, E 2/36, G 32/43, V 2/98; the rest not started).
 
-**Branch:** this run worked on `claude/relaxed-brown-0z1zbj`, fast-forwarded from `claude/gas-2-0-plan-vpqc9l` at
-395e571 (the session branch had started at `main`, 30/505, 141 commits behind). The newest work is therefore on
-`claude/relaxed-brown-0z1zbj`; `claude/gas-2-0-plan-vpqc9l` does not have it until the owner merges or a session
-fast-forwards it. Start the next run from whichever of the two is newer (`git log -1` on both).
+**Branch:** on 1 December 2026 the owner asked for the session work to be merged into `main` (D-33). `main` was
+fast-forwarded to 816d323 (no conflicts: the session branch contained every commit of `main` and of
+`claude/gas-2-0-plan-vpqc9l`); checks on that commit: 267/267 tests, e2e 12/12, export 0. Start new branches from `main`.
 
 **This run:**
 
