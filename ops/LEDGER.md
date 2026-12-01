@@ -15,7 +15,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | 0. Plan (research and specification) | 8 | 8 | Complete |
 | B. Baseline, design system and UI/UX | 16 | 41 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 1 | 26 | In progress; 1 blocked |
-| D. Case log and ACGME filing | 34 | 47 | In progress; 1 blocked |
+| D. Case log and ACGME filing | 35 | 47 | In progress; 1 blocked |
 | E. Paste-to-plan | 2 | 36 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
 | G. Calculators | 0 | 41 | Not started; 1 blocked |
@@ -201,7 +201,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | D-15 End-of-shift reminders | todo |  | Off until turned on |
 | D-16 Progress against minimums with pace and forecast | done | commit e3e88fd; expo/content/acgme/pace.ts; tests/pace.test.ts (4); Playwright: 5 cases, 1 year in -> behind by 8, forecast 15, 1.5/month | Residency and this year; deficits first; citation per row Residency start and length asked once in the progress section (onboarding B-18 can take it over) |
 | D-17 National averages beside minimums | blocked |  | GAS2-13: the ACGME national Case Log report for anesthesiology (source and access) |
-| D-18 Edited targets badged as differing | todo |  |  |
+| D-18 Edited targets badged as differing | done | expo/content/acgme/targets.ts; features/TargetControl.tsx; tests/targets.test.ts (5); Playwright on /log: below-floor refused, 150 saved and badged, kept after reload, reset clears storage, 0 page errors | Floor is the ACGME minimum; exports and credentialing summary use ACGME minimums |
 | D-19 Category explainer | done | commit 699ac98; expo/content/acgme/explain.ts; tests/explain.test.ts (2); rendered on /log | K64: which category a case type falls in, with the PR citation Derived from minimumsCountedBy; CSE counting pending D-02a |
 | D-20 Field map v1 | done | expo/content/acgme/fieldmap.v1.json, fieldmap.ts; tests/fieldmap.test.ts (8 tests incl. 30 synthetic cases) | ADR-001 §4 from ACGME-RULES §4 18 fields located by visible label; verified:false until the live-form check (D-31); optional unrecorded fields (neuraxial site, block site) left empty |
 | D-21 Mock ACGME pages for tests | done | expo/tests/mock-acgme/pages.ts, server.ts; tests/mock-acgme.test.ts (3 tests) | Built from the field map, never copied from ACGME HTML Generated from fieldmap.v1 only; no ACGME HTML used; 127.0.0.1 only; counts submits and sign-ins |
