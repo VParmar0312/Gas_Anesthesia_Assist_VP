@@ -18,7 +18,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | D. Case log and ACGME filing | 39 | 50 | In progress; 1 blocked |
 | E. Paste-to-plan | 2 | 36 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
-| G. Calculators | 19 | 41 | In progress; 1 blocked |
+| G. Calculators | 20 | 41 | In progress; 1 blocked |
 | H. Regional anesthesia atlas | 0 | 35 | Not started |
 | I. Program director side | 0 | 20 | Not started |
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
@@ -323,7 +323,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | G-21 Acid–base worksheet | done | commit 2572aac; expo/utils/acidBase.ts and features/AcidBase.tsx (refurbishment); tests/refurbishment.test.ts ABG tests (5, hand-calculated); sources acid-base, figge, mm7-ch50 | K23; refurb worksheet kept Kept as built; M&M 7e ch 50 confirms the albumin correction |
 | G-22 Age-adjusted MAC | done | commit e583180; expo/utils/anesthesiaMachine.ts; tests/anesthesia-machine.test.ts; Playwright 2.0 at 40 -> 1.5615 at 80 | K34 M&M 7e ch 8 (6% per decade, compounded); reference age entered by the user |
 | G-23 Oxygen cylinder time | done | commit e583180; expo/utils/anesthesiaMachine.ts; tests/anesthesia-machine.test.ts (M&M worked example 330 L, 110 min); Playwright same | K61 M&M 7e ch 2 and Table 2-1; capacity and full pressure from the label |
-| G-24 Burn fluid arithmetic | todo |  | Parkland and modified Brooke |
+| G-24 Burn fluid arithmetic | done | commit 3a5b7f5; expo/utils/burns.ts; tests/burns.test.ts (3); Playwright 70 kg 40% Parkland -> 11200 mL, 5600 mL, adult urine target | Parkland and modified Brooke M&M 7e ch 39 |
 | G-25 RCRI | todo |  | K20 |
 | G-26 STOP-Bang | done | commit b1087e7; /tool/stop-bang; tests/stop-bang.test.ts (3); Playwright: unanswered -> 'Select male sex.', then 3 of 8 high (STOP 2 + BMI) | K20; unanswered never counts as no (refurb rule) Source stop (Chung et al., Chest 2016, doi 10.1378/chest.15-0903, abstract read via PubMed); unanswered never counts as no |
 | G-27 Apfel and PONV prophylaxis level | todo |  | K25; Fifth consensus 2025 |
