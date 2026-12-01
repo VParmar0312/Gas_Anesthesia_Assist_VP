@@ -230,6 +230,12 @@ export const toolsCatalog: Entry[] = [
     [],
   ],
   [
+    "local-max",
+    "Local anesthetic maximum by product",
+    "mg/kg and the absolute mg cap, both shown; the lower used",
+    ["mm7-ch16", "barash9-ch22"],
+  ],
+  [
     "ebv",
     "Estimated blood volume",
     "Weight × the mL/kg you choose from the textbook table",

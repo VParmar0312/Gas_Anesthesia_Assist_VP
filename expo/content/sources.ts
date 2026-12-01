@@ -298,3 +298,29 @@ sources["mm7-ch26"] = {
   checked: "2026-12-02",
   scope: "CPP = MAP − ICP (or CVP if greater); normally 80–100 mm Hg",
 };
+
+// G-12 (read 2 December 2026).
+Object.assign(sources, {
+  "mm7-ch16": {
+    id: "mm7-ch16",
+    title:
+      "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 16 (Local Anesthetics)",
+    version:
+      "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 16, Table 16–3 (maximum dose, mg/kg)",
+    url: "",
+    checked: "2026-12-02",
+    scope:
+      "Maximum dose in mg/kg by agent; the text warns these depend on patient, block and injection rate, and that mixtures are additive",
+  },
+  "barash9-ch22": {
+    id: "barash9-ch22",
+    title:
+      "Barash, Cullen, and Stoelting's Clinical Anesthesia, 9th ed., chapter 22 (Local Anesthetics)",
+    version:
+      "Cullen et al.; Wolters Kluwer 2024; ch 22, Table 22–9 (recommended maximum single dose, mg; adapted from Covino and Wildsmith)",
+    url: "",
+    checked: "2026-12-02",
+    scope:
+      "Recommended maximum single dose in mg by agent and use, with and without epinephrine",
+  },
+});

@@ -30,6 +30,11 @@ import {
   expectedRiseAdultUnits,
   expectedRiseByVolume,
 } from "../utils/blood";
+import {
+  localMaximum,
+  LocalProduct,
+  localProducts,
+} from "../utils/localAnesthetic";
 export interface ToolField {
   id: string;
   label: string;
@@ -653,6 +658,39 @@ export const toolDefinitions: ToolDefinition[] = [
       return [
         { label: "Expected hemoglobin", value: fmt(n(v, "hb") + r.hb, "g/dL") },
         { label: "Expected hematocrit", value: fmt(n(v, "hct") + r.hct, "%") },
+      ];
+    },
+  },
+  {
+    id: "local-max",
+    kind: "clinical",
+    title: "Local anesthetic maximum by product",
+    scope:
+      "Shows both published limits and uses the lower: mg/kg (Morgan & Mikhail 7e Table 16–3) and the recommended maximum single dose in mg (Barash 9e Table 22–9). Both books warn that the safe dose depends on the patient, block site and injection rate; doses of different local anesthetics add up. Not a recommendation for any block.",
+    formula:
+      "Lower of (mg/kg × kg) and the mg cap for the product. Volume (mL) = that dose / (percent × 10 mg/mL).",
+    fields: [
+      field("weight", "Measured weight", "kg", 1, 300),
+      field("percent", "Concentration", "% w/v", 0.01, 10),
+    ],
+    choices: [
+      { id: "product", label: "Product", values: Object.keys(localProducts) },
+    ],
+    sources: ["mm7-ch16", "barash9-ch22"],
+    calculate: (v) => {
+      const r = localMaximum(
+        n(v, "weight"),
+        v.product as LocalProduct,
+        n(v, "percent"),
+      );
+      return [
+        { label: "By weight (mg/kg × kg)", value: fmt(r.byWeightMg, "mg") },
+        { label: "Absolute cap", value: fmt(r.capMg, "mg") },
+        {
+          label: `Lower of the two (${r.limitedBy})`,
+          value: fmt(r.lowerMg, "mg"),
+        },
+        { label: "Volume at this concentration", value: fmt(r.volumeMl, "mL") },
       ];
     },
   },
