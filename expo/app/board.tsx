@@ -18,6 +18,7 @@ import {
 } from "../components/ui";
 import { acgmeCaseStore, boardStore, useStore } from "../services/data";
 import { localDate } from "../features/QuickLog";
+import TechniqueChips from "../features/TechniqueChips";
 import {
   BoardLine,
   parseBoard,
@@ -32,12 +33,7 @@ import {
   knownValues,
   staffNames,
 } from "../content/acgme/quickLog";
-import {
-  AcgmeCase,
-  anesthesiaTypes,
-  AnesthesiaType,
-  caseProblems,
-} from "../content/acgme/caseModel";
+import { AcgmeCase, caseProblems } from "../content/acgme/caseModel";
 
 const addDays = (d: string, n: number) => {
   const t = new Date(`${d}T12:00:00Z`);
@@ -220,21 +216,12 @@ export default function TonightsBoard() {
             </Txt>
             {procedure ? (
               <>
-                <Txt size={13}>Technique</Txt>
-                {anesthesiaTypes.map((a) => (
-                  <Check
-                    key={a}
-                    label={a}
-                    checked={procedure.anesthesia.includes(a)}
-                    onPress={() =>
-                      void update(c.caseId, {
-                        anesthesia: procedure.anesthesia.includes(a)
-                          ? procedure.anesthesia.filter((x) => x !== a)
-                          : [...procedure.anesthesia, a as AnesthesiaType],
-                      })
-                    }
-                  />
-                ))}
+                <TechniqueChips
+                  value={procedure.anesthesia}
+                  onChange={(anesthesia) =>
+                    void update(c.caseId, { anesthesia })
+                  }
+                />
                 <Choice
                   label="ASA"
                   options={["1", "2", "3", "4", "5", "6"]}

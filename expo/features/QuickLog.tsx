@@ -32,7 +32,6 @@ import {
   AcgmeCase,
   ageBands,
   AgeBand,
-  anesthesiaTypes,
   caseTags,
   complications,
   caseProblems,
@@ -40,6 +39,7 @@ import {
   procedureCategories,
   ProcedureCategory,
 } from "../content/acgme/caseModel";
+import TechniqueChips from "./TechniqueChips";
 import {
   canSave,
   defaultsFrom,
@@ -458,20 +458,10 @@ export default function QuickLog() {
                   onPress={() => set({ emergency: !draft.emergency })}
                 />
                 <Txt bold>Anesthesia</Txt>
-                {anesthesiaTypes.map((a) => (
-                  <Check
-                    key={a}
-                    label={a}
-                    checked={draft.anesthesia.includes(a)}
-                    onPress={() =>
-                      set({
-                        anesthesia: draft.anesthesia.includes(a)
-                          ? draft.anesthesia.filter((x) => x !== a)
-                          : [...draft.anesthesia, a],
-                      })
-                    }
-                  />
-                ))}
+                <TechniqueChips
+                  value={draft.anesthesia}
+                  onChange={(anesthesia) => set({ anesthesia })}
+                />
                 <Choice
                   label="Procedure category"
                   options={[NO_CATEGORY, ...procedureCategories]}
