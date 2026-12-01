@@ -15,7 +15,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | 0. Plan (research and specification) | 8 | 8 | Complete |
 | B. Baseline, design system and UI/UX | 15 | 40 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 1 | 26 | In progress; 1 blocked |
-| D. Case log and ACGME filing | 31 | 47 | In progress; 1 blocked |
+| D. Case log and ACGME filing | 32 | 47 | In progress; 1 blocked |
 | E. Paste-to-plan | 2 | 36 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
 | G. Calculators | 0 | 41 | Not started; 1 blocked |
@@ -208,7 +208,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | D-23 Fill script with URL allowlist | done | expo/content/acgme/fillScript.ts; tests/fill-policy.test.ts (5); tests/e2e/filing.e2e.ts (3, Chromium on the mock pages); CI step test:e2e | Never loaded on sign-in or account pages Fills by label, reads back, never submits; refuses non-entry paths and any page with a password field; live entryPaths empty until D-31 |
 | D-24 Read-back and match card | done | expo/content/acgme/matchCard.ts; features/filing/MatchCardView.tsx; tests/match-card.test.ts (7); rendered on web at 393x852 from a temporary route, 0 page errors | "All N match", "K to set", "K to check", "Show me" "All N match" / "K to set" / "K to check" with Show me; Submit only when all match |
 | D-25 Filed status from read-back only | done | expo/content/acgme/filingStatus.ts; tests/filing-status.test.ts (7, full transition table); tests/e2e/filing.e2e.ts "after Submit the list read finds the case" | State machine and tests (ADR-001 §6) filed only from a list read finding a submitted case; changed by fingerprint; list columns in the field map (unverified until D-31) |
-| D-26 Batch filing | todo |  | "Filing 2 of 5", skip case |
+| D-26 Batch filing | done | expo/content/acgme/batch.ts; tests/batch.test.ts (3) | "Filing 2 of 5", skip case Queue, Filing N of M, skip, unconfirmed and later confirmation; the batch screen goes with the ACGME tab (D-22) |
 | D-27 Structure check and copy-fields fallback | done | expo/content/acgme/structure.ts, fillScript.ts buildStructureScript; features/filing/CopyFields.tsx; tests/structure.test.ts (6); tests/e2e/filing-safety.e2e.ts (2 structure tests); rendered on web, 0 page errors | ADR-001 §5, §7 No fill on any mismatch; copy list instead; hash for the daily signal (reporting needs C) |
 | D-27a One-tap Copy buttons on the phone (expo-clipboard) | todo |  | D-19 (2026-12-01): the copy-fields list is selectable text on the phone and has Copy buttons on the web; expo-clipboard is a native module: add with the development client (B-03c) |
 | D-28 Reconciliation import | todo |  | Already in your log / new from ACGME / needs resolution, with field diff |
