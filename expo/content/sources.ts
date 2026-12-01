@@ -451,3 +451,16 @@ Object.assign(sources, {
       "The four Apfel factors and risks; society guidelines: two agents for 1–2 factors, three to four for more than 2",
   },
 });
+
+// G-35 (read 3 December 2026).
+sources["mm7-ch52"] = {
+  id: "mm7-ch52",
+  title:
+    "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 52 (Thermoregulation, Hypothermia, & Malignant Hyperthermia)",
+  version:
+    "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 52, dantrolene therapy and Table 52–5",
+  url: "",
+  checked: "2026-12-03",
+  scope:
+    "Dantrolene 2.5 mg/kg IV, repeated; 20 mg vials in 60 mL sterile water, or 250 mg in 5 mL",
+};

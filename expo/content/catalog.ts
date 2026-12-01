@@ -402,7 +402,7 @@ export const crisisEntries: Entry[] = [
     "mh",
     "Malignant hyperthermia",
     "Rising CO₂ • rigidity • temperature change",
-    ["mh"],
+    ["mh", "mm7-ch52"],
     ["MH", "dantrolene"],
   ],
   [
