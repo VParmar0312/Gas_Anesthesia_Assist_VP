@@ -18,7 +18,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | D. Case log and ACGME filing | 39 | 50 | In progress; 1 blocked |
 | E. Paste-to-plan | 2 | 36 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
-| G. Calculators | 17 | 41 | In progress; 1 blocked |
+| G. Calculators | 18 | 41 | In progress; 1 blocked |
 | H. Regional anesthesia atlas | 0 | 35 | Not started |
 | I. Program director side | 0 | 20 | Not started |
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
@@ -320,7 +320,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | G-18 Coronary and cerebral perfusion pressure | done | commit c4b117a; expo/utils/perfusion.ts; tests/perfusion.test.ts (2); Playwright /tool/cerebral-perfusion 75 mmHg (CVP > ICP), /tool/coronary-perfusion 58 mmHg; 0 page errors | M&M 7e ch 26 and ch 20 |
 | G-19 QTc | todo |  |  |
 | G-20 Corrected sodium and calcium | done | commit e583180; expo/utils/electrolytes.ts; tests/electrolytes.test.ts; Playwright 130/600/100 -> 138 mEq/L; 7.6/2/4 -> 9.2 to 9.6 mg/dL | M&M 7e ch 35 and ch 49; reference glucose and albumin entered by the user |
-| G-21 Acid–base worksheet | todo |  | K23; refurb worksheet kept |
+| G-21 Acid–base worksheet | done | commit 2572aac; expo/utils/acidBase.ts and features/AcidBase.tsx (refurbishment); tests/refurbishment.test.ts ABG tests (5, hand-calculated); sources acid-base, figge, mm7-ch50 | K23; refurb worksheet kept Kept as built; M&M 7e ch 50 confirms the albumin correction |
 | G-22 Age-adjusted MAC | done | commit e583180; expo/utils/anesthesiaMachine.ts; tests/anesthesia-machine.test.ts; Playwright 2.0 at 40 -> 1.5615 at 80 | K34 M&M 7e ch 8 (6% per decade, compounded); reference age entered by the user |
 | G-23 Oxygen cylinder time | done | commit e583180; expo/utils/anesthesiaMachine.ts; tests/anesthesia-machine.test.ts (M&M worked example 330 L, 110 min); Playwright same | K61 M&M 7e ch 2 and Table 2-1; capacity and full pressure from the label |
 | G-24 Burn fluid arithmetic | todo |  | Parkland and modified Brooke |
