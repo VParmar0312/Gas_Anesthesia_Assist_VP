@@ -477,3 +477,16 @@ sources["mm7-ch31"] = {
   scope:
     "CrCl = (140 − age) × lean body weight / (72 × plasma creatinine), × 0.85 for women; limits of creatinine-based estimates",
 };
+
+// G-33 (read 3 December 2026).
+sources["mm7-ch42"] = {
+  id: "mm7-ch42",
+  title:
+    "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 42 (Pediatric Anesthesia)",
+  version:
+    "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 42, tube formula, Table 42–3 (drug dosages), Table 42–6 (airway equipment)",
+  url: "",
+  checked: "2026-12-03",
+  scope:
+    "Pediatric tube size and depth, airway equipment by age group, per-kg drug doses",
+};
