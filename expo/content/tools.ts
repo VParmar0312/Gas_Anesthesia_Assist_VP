@@ -56,6 +56,12 @@ import {
   urineTarget,
 } from "../utils/burns";
 import { apfel, rcri } from "../utils/riskScores";
+import {
+  convertOpioid,
+  formatRange,
+  opioidByName,
+  OPIOIDS,
+} from "../utils/opioids";
 import { VASOACTIVE_DRUGS } from "./appstore/calculators.v1";
 import {
   doseContents,
@@ -1338,6 +1344,77 @@ export const toolDefinitions: ToolDefinition[] = [
           value: `${r.risk} (${r.category.toLowerCase()})`,
         },
         { label: "Prophylaxis", value: r.prophylaxis },
+      ];
+    },
+  },
+  {
+    id: "opioid-convert",
+    kind: "clinical",
+    title: "Opioid conversion",
+    scope:
+      "Equianalgesic estimate from one opioid and route to another, for adults on a stable regimen. Ranges are kept where the table gives a range. Methadone and buprenorphine are not converted (variable ratio; partial agonist), and the fentanyl patch is a starting drug only. Titrate to effect and watch for sedation and respiratory depression.",
+    formula:
+      "Oral morphine equivalent (OME) = dose × factor; new dose = OME ÷ the new drug's factor; given dose = new dose × (1 − reduction). Factors are 30 mg oral morphine ÷ the Barash Table 55-12 dose (10 mg IV morphine = 30 mg oral); tramadol 0.2, tapentadol 0.4 and fentanyl patch 2.4 per mcg/h (MME per day) from the CDC 2022 table. Barash 9e: give less than 50% of the calculated dose because cross-tolerance is incomplete.",
+    fields: [
+      {
+        ...field(
+          "dose",
+          "Current daily total (patch: its rate)",
+          "mg, mcg or mcg/h",
+          0.001,
+          100000,
+        ),
+        unitFrom: (v) => opioidByName(v.from)?.unit,
+      },
+      field(
+        "reduction",
+        "Reduction for incomplete cross-tolerance",
+        "%",
+        0,
+        99,
+        true,
+      ),
+    ],
+    choices: [
+      {
+        id: "from",
+        label: "Current opioid",
+        values: OPIOIDS.map((o) => o.name),
+      },
+      {
+        id: "to",
+        label: "New opioid",
+        values: OPIOIDS.filter((o) => o.target).map((o) => o.name),
+      },
+    ],
+    sources: ["barash9-ch55", "cdc-opioid-2022"],
+    calculate: (v) => {
+      const from = opioidByName(v.from)!;
+      const to = opioidByName(v.to)!;
+      const r = convertOpioid(from, to, n(v, "dose"), n(v, "reduction"));
+      const per = from.unit === "mcg/h" ? " per day" : "";
+      return [
+        {
+          label: "Oral morphine equivalent",
+          value: formatRange(r.ome, `mg${per}`),
+        },
+        {
+          label: "IV morphine equivalent",
+          value: formatRange(r.ivMorphine, `mg${per}`),
+        },
+        {
+          label: `${to.name}, calculated equianalgesic`,
+          value: formatRange(r.equianalgesic, `${to.unit}${per}`),
+        },
+        {
+          label: `${to.name} after ${n(v, "reduction")}% reduction`,
+          value: formatRange(r.reduced, `${to.unit}${per}`),
+        },
+        {
+          label: "Reference",
+          value:
+            "Barash 9e: less than 50% of the calculated dose when rotating. Divide a daily total into doses by the new drug's interval.",
+        },
       ];
     },
   },

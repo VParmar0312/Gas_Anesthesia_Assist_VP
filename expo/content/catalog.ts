@@ -200,6 +200,12 @@ export const toolsCatalog: Entry[] = [
     ["mm7-ch5", "mm7-ch20"],
   ],
   [
+    "opioid-convert",
+    "Opioid conversion",
+    "Drug and route to drug and route, with the cross-tolerance reduction",
+    ["barash9-ch55", "cdc-opioid-2022"],
+  ],
+  [
     "labor-epidural",
     "Labor epidural pump",
     "Basal, PIEB and PCEA to mL, mg and mcg per hour",

@@ -452,6 +452,32 @@ Object.assign(sources, {
   },
 });
 
+// G-34 (read 1 December 2026).
+Object.assign(sources, {
+  "barash9-ch55": {
+    id: "barash9-ch55",
+    title:
+      "Barash, Cullen, and Stoelting's Clinical Anesthesia, 9th ed., chapter 55 (Acute Pain Management)",
+    version:
+      "Cullen et al.; Wolters Kluwer 2024; ch 55, Table 55-12 (Opioid Equianalgesic Dosing), Table 55-15 (morphine to methadone) and the opioid-dependent patient section",
+    url: "",
+    checked: "2026-12-01",
+    scope:
+      "Equianalgesic doses to morphine 10 mg IV = 30 mg oral; methadone ratio variable; new opioid at less than 50% of the calculated equianalgesic dose",
+  },
+  "cdc-opioid-2022": {
+    id: "cdc-opioid-2022",
+    title:
+      "CDC Clinical Practice Guideline for Prescribing Opioids for Pain — United States, 2022",
+    version:
+      "Dowell et al.; MMWR Recomm Rep 2022;71(3):1–95; Table (morphine milligram equivalents); PMC9639433",
+    url: "https://doi.org/10.15585/mmwr.rr7103a1",
+    checked: "2026-12-01",
+    scope:
+      "MME conversion factors: codeine 0.15, transdermal fentanyl 2.4 per mcg/h, hydrocodone 1, hydromorphone 5, methadone 4.7, morphine 1, oxycodone 1.5, oxymorphone 3, tapentadol 0.4, tramadol 0.2; not for choosing a new opioid's dose without a reduction",
+  },
+});
+
 // G-27a, V-calc Apfel PONV (read 1 December 2026).
 Object.assign(sources, {
   ponv5: {

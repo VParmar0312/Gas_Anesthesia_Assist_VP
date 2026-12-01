@@ -26,8 +26,8 @@ export const pendingTopics: Entry[] = [
     "opioid-equivalence",
     "Opioid equivalence",
     "Route, tolerance and incomplete cross-tolerance",
-    "An equianalgesic conversion tool is planned (ledger Phase G). Reduce the calculated dose for incomplete cross-tolerance and titrate to effect.",
-    ["drug-5", "drug-19"],
+    "Open OR → Tools → Opioid conversion for the equianalgesic estimate by drug and route (Barash 9e Table 55-12; CDC 2022). Reduce the calculated dose for incomplete cross-tolerance and titrate to effect.",
+    ["opioid-convert", "drug-5", "drug-19"],
   ],
 ].map(([id, title, summary, body, related]) => ({
   id: id as string,
