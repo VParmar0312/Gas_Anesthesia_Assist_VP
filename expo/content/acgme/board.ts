@@ -17,7 +17,7 @@ import {
   ProcedureCategory,
   ProcedureCase,
   caseProblems,
-  newCaseId,
+  uniqueCaseId,
 } from "./caseModel";
 import { ageBandFromMonths } from "./migrate";
 
@@ -222,8 +222,7 @@ export function planFromLines(
 ): PlannedCase[] {
   const used = new Set<string>();
   return lines.map((l) => {
-    let caseId = newCaseId(random);
-    while (used.has(caseId)) caseId = newCaseId(random);
+    const caseId = uniqueCaseId(used, random);
     used.add(caseId);
     const draft: ProcedureCase = {
       caseId,

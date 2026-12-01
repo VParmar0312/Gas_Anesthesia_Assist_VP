@@ -73,3 +73,12 @@ test("case IDs are random Gas labels with no ambiguous characters", () => {
   for (const id of ids) assert.match(id, /^G-[2-9A-HJ-NP-Z]{5}$/);
   assert.equal(newCaseId(() => 0), "G-22222");
 });
+
+test("uniqueCaseId never loops on a fixed random source", async () => {
+  const { uniqueCaseId, newCaseId } = await import("../content/acgme/caseModel");
+  const fixed = () => 0.42;
+  const taken = new Set([newCaseId(fixed)]);
+  const id = uniqueCaseId(taken, fixed);
+  assert.ok(!taken.has(id));
+  assert.match(id, /^G-[2-9A-HJ-NP-Z]{5}$/);
+});

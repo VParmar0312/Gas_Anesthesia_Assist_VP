@@ -9,7 +9,13 @@
  * identifier. Gas never imports it unless it is a Gas label (G- and five characters); otherwise the imported case
  * gets a new Gas label and keeps only the ACGME case number as the link. No other free text is imported.
  */
-import { AcgmeCase, ageBands, AgeBand, newCaseId } from "./caseModel";
+import {
+  AcgmeCase,
+  ageBands,
+  AgeBand,
+  newCaseId,
+  uniqueCaseId,
+} from "./caseModel";
 import { FieldMap, intendedValues } from "./fieldmap";
 import { ListRow } from "./fillScript";
 import { FilingState } from "./filingStatus";
@@ -148,7 +154,7 @@ export function importRow(
     GAS_LABEL.test(label) && !existingIds.has(label)
       ? label
       : newCaseId(random);
-  while (existingIds.has(caseId)) caseId = newCaseId(random);
+  if (existingIds.has(caseId)) caseId = uniqueCaseId(existingIds, random);
   const age = row.cells["Patient Age"];
   const ageBand: AgeBand = (ageBands as readonly string[]).includes(age ?? "")
     ? (age as AgeBand)

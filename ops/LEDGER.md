@@ -221,6 +221,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | D-32a Compact technique picker on planned cases | todo |  | D-19 (2026-12-01): each planned case shows seven full-width technique checkboxes; use the QuickLog chip row instead |
 | D-32b Board name rule measured on the golden set | todo |  | D-19 (2026-12-01): `board.ts` drops capitalized words that open a line before the age, and "Last, First"; add board-shaped snippets to E-03 and report recall |
 | D-34 Case-list import with de-identification | todo |  | Paste, CSV or PDF; every row shown; duplicates skipped; nothing written until "Add N" |
+| D-34a Case-list import from a file or PDF | todo |  | D-19 (2026-12-01): paste import works today; picking a CSV or PDF needs expo-document-picker and on-device PDF text extraction (development client, B-03c) |
 | D-35 Export: CSV, JSON and credentialing PDF | done | commit ca12d06; expo/content/acgme/exportCases.ts; tests/export-cases.test.ts (4); Playwright downloads checked | CSV formula escaping kept from refurb PDF via printable HTML; native PDF is D-35a |
 | D-35a Native PDF of the credentialing summary | todo |  | expo-print is a native module: add with the development client (B-03c); the printable HTML works today |
 | D-36 Graduation export prompt | done | commit e55a1ab; graduationPrompt (tests/graduation.test.ts); Playwright: reminder at 60 days, cleared by export | ACGME logs become view-only after archival |

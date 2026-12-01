@@ -20,7 +20,14 @@ export type RuleSet = {
   id: string;
   version: number;
   specialty: string;
-  source: { title: string; effective: string; url: string; sections: string; read: string; alsoChecked: string };
+  source: {
+    title: string;
+    effective: string;
+    url: string;
+    sections: string;
+    read: string;
+    alsoChecked: string;
+  };
   minimums: Minimum[];
   experienceWithoutNumber: { pr: string; label: string }[];
   notRequirements: string[];
@@ -37,18 +44,23 @@ export function validateRules(r: RuleSet): string[] {
   for (const m of r.minimums) {
     if (ids.has(m.id)) problems.push(`duplicate id ${m.id}`);
     ids.add(m.id);
-    if (!/^4\.4\.[bc]\.\d+\.[a-z]$/.test(m.pr)) problems.push(`${m.id}: unexpected PR section ${m.pr}`);
-    if (!(Number.isInteger(m.minimum) && m.minimum > 0)) problems.push(`${m.id}: minimum must be a positive integer`);
+    if (!/^4\.4\.[bc]\.\d+\.[a-z]$/.test(m.pr))
+      problems.push(`${m.id}: unexpected PR section ${m.pr}`);
+    if (!(Number.isInteger(m.minimum) && m.minimum > 0))
+      problems.push(`${m.id}: minimum must be a positive integer`);
   }
   for (const m of r.minimums) {
     if (!m.parent) continue;
     const parent = r.minimums.find((p) => p.id === m.parent);
     if (!parent) problems.push(`${m.id}: parent ${m.parent} missing`);
-    else if (m.minimum > parent.minimum) problems.push(`${m.id}: nested minimum exceeds its parent`);
+    else if (m.minimum > parent.minimum)
+      problems.push(`${m.id}: nested minimum exceeds its parent`);
   }
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(r.source.effective)) problems.push("effective date must be YYYY-MM-DD");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(r.source.effective))
+    problems.push("effective date must be YYYY-MM-DD");
   return problems;
 }
 
 export const topLevelMinimums = () => rules.minimums.filter((m) => !m.parent);
-export const nestedUnder = (id: string) => rules.minimums.filter((m) => m.parent === id);
+export const nestedUnder = (id: string) =>
+  rules.minimums.filter((m) => m.parent === id);

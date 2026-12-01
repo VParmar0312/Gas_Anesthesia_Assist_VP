@@ -114,6 +114,20 @@ export function newCaseId(random: () => number = Math.random): string {
   return id;
 }
 
+/**
+ * A new label not in `taken`. The given random source is tried first (tests pass a fixed one); after 20 collisions the
+ * platform's Math.random takes over, so a fixed or poor source can never loop forever.
+ */
+export function uniqueCaseId(
+  taken: Set<string>,
+  random: () => number = Math.random,
+): string {
+  let id = newCaseId(random);
+  for (let i = 0; taken.has(id); i++)
+    id = newCaseId(i < 20 ? random : Math.random);
+  return id;
+}
+
 /** D-03: items a migrated case still needs the resident to confirm (shown on the confirm card). */
 export const needsConfirming = (c: AcgmeCase): string[] => c.reconcile ?? [];
 

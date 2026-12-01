@@ -34,6 +34,7 @@ import QuickLog, { localDate } from "../../../features/QuickLog";
 import CaseList from "../../../features/CaseList";
 import HowCasesCount from "../../../features/HowCasesCount";
 import ExportCases from "../../../features/ExportCases";
+import CaseImport from "../../../features/CaseImport";
 import LogNotices from "../../../features/LogNotices";
 import TargetControl from "../../../features/TargetControl";
 import { applyTargets } from "../../../content/acgme/targets";
@@ -106,6 +107,7 @@ export default function Cases() {
       <QuickLog />
       <CaseList />
       <ExportCases />
+      <CaseImport />
       <Button
         title="Tonight's board"
         subtle
