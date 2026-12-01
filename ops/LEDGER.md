@@ -18,7 +18,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | D. Case log and ACGME filing | 39 | 50 | In progress; 1 blocked |
 | E. Paste-to-plan | 2 | 36 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
-| G. Calculators | 20 | 41 | In progress; 1 blocked |
+| G. Calculators | 22 | 42 | In progress; 1 blocked |
 | H. Regional anesthesia atlas | 0 | 35 | Not started |
 | I. Program director side | 0 | 20 | Not started |
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
@@ -324,9 +324,9 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | G-22 Age-adjusted MAC | done | commit e583180; expo/utils/anesthesiaMachine.ts; tests/anesthesia-machine.test.ts; Playwright 2.0 at 40 -> 1.5615 at 80 | K34 M&M 7e ch 8 (6% per decade, compounded); reference age entered by the user |
 | G-23 Oxygen cylinder time | done | commit e583180; expo/utils/anesthesiaMachine.ts; tests/anesthesia-machine.test.ts (M&M worked example 330 L, 110 min); Playwright same | K61 M&M 7e ch 2 and Table 2-1; capacity and full pressure from the label |
 | G-24 Burn fluid arithmetic | done | commit 3a5b7f5; expo/utils/burns.ts; tests/burns.test.ts (3); Playwright 70 kg 40% Parkland -> 11200 mL, 5600 mL, adult urine target | Parkland and modified Brooke M&M 7e ch 39 |
-| G-25 RCRI | todo |  | K20 |
+| G-25 RCRI | done | commit 2d28c59; expo/utils/riskScores.ts; tests/risk-scores.test.ts; Playwright 2 factors -> 4% / 7% | K20 Lee et al., Circulation 1999 (doi 10.1161/01.cir.100.10.1043, PubMed abstract); M&M 7e ch 21 |
 | G-26 STOP-Bang | done | commit b1087e7; /tool/stop-bang; tests/stop-bang.test.ts (3); Playwright: unanswered -> 'Select male sex.', then 3 of 8 high (STOP 2 + BMI) | K20; unanswered never counts as no (refurb rule) Source stop (Chung et al., Chest 2016, doi 10.1378/chest.15-0903, abstract read via PubMed); unanswered never counts as no |
-| G-27 Apfel and PONV prophylaxis level | todo |  | K25; Fifth consensus 2025 |
+| G-27 Apfel and PONV prophylaxis level | done | commit 2d28c59; expo/utils/riskScores.ts apfel; tests/risk-scores.test.ts; Playwright 3 factors -> about 60%, three to four agents | K25; Fifth consensus 2025 M&M 7e Fig 17-2; Barash 9e ch 23 (society guidelines). Fifth consensus re-check is G-27a |
 | G-27a Re-check the PONV prophylaxis level against the Fifth consensus (2025) | todo |  | D-19 (2026-12-03): G-27 uses Barash 9e ch 23 (2024), which cites the earlier society guidelines; the Fifth consensus is not in the studio library; read it in the research environment and log any change in Corrections |
 | G-28 ARISCAT | todo |  | K20 |
 | G-29 Functional capacity (DASI to METs) | todo |  | K20; link to the planned METs app (K-07) |
