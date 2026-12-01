@@ -18,7 +18,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | D. Case log and ACGME filing | 39 | 50 | In progress; 1 blocked |
 | E. Paste-to-plan | 2 | 36 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
-| G. Calculators | 32 | 43 | In progress; 1 blocked |
+| G. Calculators | 33 | 43 | In progress; 1 blocked |
 | H. Regional anesthesia atlas | 0 | 35 | Not started |
 | I. Program director side | 0 | 20 | Not started |
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
@@ -347,7 +347,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | G-37 Creatinine clearance (Cockcroft-Gault) | done | commit 37ad5a9; utils/electrolytes.ts cockcroftGault; tests/g37-g41.test.ts; Playwright 80 y, 60 kg, Cr 1.2 -> 41.67 mL/min | Weight basis shown M&M 7e ch 31; weight basis shown (lean body weight) |
 | G-38 Pediatric maintenance and deficit fluids | done | commit 37ad5a9; utils/blood.ts maintenanceAnyWeight/fastingDeficit; tests/g37-g41.test.ts (M&M 880 mL example); Playwright 15 kg, 6 h -> 50 mL/h, 300 mL | M&M 7e ch 51; no staged replacement (G-07 rule) |
 | G-39 Massive transfusion and TEG/ROTEM interpretation helper | todo |  | Vargo parity |
-| G-40 Neuraxial dosing helpers (spinal by height, epidural test dose, labor epidural infusion) | todo |  | Chestnut 6e, M&M 45 |
+| G-40 Neuraxial dosing helpers (spinal by height, epidural test dose, labor epidural infusion) | done | commit 7dd66f1; utils/neuraxial.ts; /tool/labor-epidural, /tool/neuraxial-dose, library ob-neuraxial; tests/neuraxial.test.ts (5); render check 0 errors | Chestnut 6e, M&M 45 Chestnut 6e ch 23 and 26, M&M 7e ch 45. Spinal by height not built: Chestnut 6e ch 26 found height did not affect spread for 12-15 mg hyperbaric bupivacaine (stated in the topic instead) |
 | G-41 Nerve block volume planner | done | commit 37ad5a9; utils/localAnesthetic.ts blockPlan; tests/g37-g41.test.ts; Playwright lidocaine 1% 20 mL + bupivacaine 0.25% 30 mL at 70 kg -> 66.7% + 42.9% = 109.5% | Total volume across blocks against the LA maximum M&M 7e ch 16 (additive); maxima from G-12 |
 
 ### Phase H. Regional anesthesia atlas
