@@ -8,10 +8,14 @@ import { chromium, Browser, Page } from "playwright";
 import { fieldMap, intendedValues } from "../../content/acgme/fieldmap";
 import {
   buildFillScript,
+  buildStructureScript,
   FillMessage,
   FillSite,
   parseFillMessage,
+  parseStructureMessage,
+  StructureMessage,
 } from "../../content/acgme/fillScript";
+import { structureProblems } from "../../content/acgme/structure";
 import { matchCard } from "../../content/acgme/matchCard";
 import {
   buildSubmitScript,
@@ -163,4 +167,56 @@ test("submits equal the cases the resident confirmed: 5 filled, 3 confirmed, 3 s
 
 test("the pages made no request to any host but the mock ACGME", () => {
   assert.deepEqual(foreign, []);
+});
+
+async function structureOn(url: string): Promise<StructureMessage[]> {
+  const page = await browser.newPage();
+  const got: StructureMessage[] = [];
+  await page.exposeFunction("__gasBridge", (s: string) => {
+    const m = parseStructureMessage(s);
+    if (m) got.push(m);
+  });
+  await page.goto(url + PATHS.signIn);
+  await page.fill("#u", "synthetic-resident");
+  await page.fill("#p", "synthetic-password");
+  await page.click("button[type=submit]");
+  await page.waitForURL("**" + PATHS.entry);
+  await page.evaluate(buildStructureScript(fieldMap, site()));
+  await page.close();
+  return got;
+}
+
+test("the structure check passes on a form built from the map", async () => {
+  const [m] = await structureOn(mock.url);
+  assert.equal(m?.type, "structure");
+  if (m?.type !== "structure") return;
+  assert.deepEqual(structureProblems(fieldMap, "procedure", m.fields), []);
+  assert.deepEqual(structureProblems(fieldMap, "pain", m.fields), []);
+});
+
+test("the structure check catches a changed form: a new age option and a renamed field", async () => {
+  // A form that changed after Gas's map: one more age band, and "ASA" renamed.
+  const changedMap = {
+    ...fieldMap,
+    fields: fieldMap.fields.map((f) =>
+      f.id === "patientAge" && Array.isArray(f.options)
+        ? { ...f, options: [...f.options, "≥80 years"] }
+        : f.id === "asa"
+          ? { ...f, label: "ASA physical status" }
+          : f,
+    ),
+  };
+  const changed = await startMockAcgme(0, changedMap);
+  try {
+    const [m] = await structureOn(changed.url);
+    assert.equal(m?.type, "structure");
+    if (m?.type !== "structure") return;
+    assert.deepEqual(structureProblems(fieldMap, "procedure", m.fields), [
+      "Patient Age: new option ≥80 years",
+      "ASA: not found",
+    ]);
+    assert.equal(changed.submits, 0);
+  } finally {
+    await changed.close();
+  }
 });

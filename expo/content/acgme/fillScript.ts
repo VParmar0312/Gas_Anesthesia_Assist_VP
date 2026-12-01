@@ -321,3 +321,83 @@ export function parseListMessage(data: string): ListMessage | null {
   }
   return null;
 }
+
+/** D-27: what the structure check found for one map field on the live page (labels and option labels, never values). */
+export type FieldShape = {
+  found: boolean;
+  type: string | null;
+  options: string[] | null;
+};
+export type StructureMessage =
+  | { type: "refused"; reason: "path" | "password-field" }
+  | {
+      type: "structure";
+      mapVersion: number;
+      fields: Record<string, FieldShape>;
+    };
+
+const STRUCTURE =
+  String.raw`
+(function (fields, entryPaths, mapVersion) {` +
+  HELPERS +
+  GUARDS +
+  String.raw`
+  var out = {};
+  fields.forEach(function (f) {
+    var el = locate(f);
+    if (!el || (Array.isArray(el) && !el.length)) {
+      // Look again under any type, so a changed control type is reported as such, not as missing.
+      var alt = null, kinds = ["text", "date", "select", "radio", "checkbox"];
+      for (var i = 0; i < kinds.length && !alt; i++) if (kinds[i] !== f.type) alt = locate({ label: f.label, type: kinds[i] });
+      if (alt && (!Array.isArray(alt) || alt.length)) {
+        var t = Array.isArray(alt) ? alt[0].type : alt.tagName === "SELECT" ? "select" : alt.type;
+        out[f.id] = { found: true, type: t, options: null };
+      } else out[f.id] = { found: false, type: null, options: null };
+      return;
+    }
+    if (Array.isArray(el)) {
+      out[f.id] = { found: el.length > 0, type: el.length ? el[0].type : null, options: el.map(labelText) };
+    } else if (el.tagName === "SELECT") {
+      var opts = Array.prototype.filter.call(el.options, function (o) { return o.value !== ""; }).map(function (o) { return norm(o.textContent); });
+      out[f.id] = { found: true, type: "select", options: opts };
+    } else out[f.id] = { found: true, type: el.type, options: null };
+  });
+  post({ type: "structure", mapVersion: mapVersion, fields: out });
+})`;
+
+/** D-27: the read-only structure check, run before any fill (ADR-001 §3.4, §5). Same guards as the fill. */
+export function buildStructureScript(map: FieldMap, site: FillSite): string {
+  const fields = map.fields.map(({ id, label, type }) => ({ id, label, type }));
+  return `${STRUCTURE}(${JSON.stringify(fields)}, ${JSON.stringify(site.entryPaths)}, ${map.version});\ntrue;`;
+}
+
+export function parseStructureMessage(data: string): StructureMessage | null {
+  try {
+    const m = JSON.parse(data);
+    if (
+      m?.type === "refused" &&
+      (m.reason === "path" || m.reason === "password-field")
+    )
+      return m;
+    if (
+      m?.type === "structure" &&
+      typeof m.mapVersion === "number" &&
+      m.fields &&
+      typeof m.fields === "object"
+    ) {
+      const ok = Object.values(m.fields as Record<string, FieldShape>).every(
+        (f) =>
+          f &&
+          typeof f.found === "boolean" &&
+          (f.type === null || typeof f.type === "string") &&
+          (f.options === null ||
+            (Array.isArray(f.options) &&
+              f.options.every((o) => typeof o === "string"))),
+      );
+      if (ok) return m;
+    }
+  } catch {
+    // not ours
+  }
+  return null;
+}
