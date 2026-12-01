@@ -642,7 +642,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | V-crisis Laryngospasm | todo |  | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change |
 | V-crisis Hyperkalemia | todo |  | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change |
 | V-crisis Difficult airway | todo |  | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change |
-| V-crisis Massive hemorrhage | todo |  | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change |
+| V-crisis Massive hemorrhage | todo |  | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change. 2026-12-01 (23rd): step mtp5 "CaCl 1 g IV per 4 units blood" to compare with M&M 7e ch 51 (calcium rarely needed without measured hypocalcemia) and Barash 9e ch 17 (hypocalcemia in 70–97%); TESTFLIGHT-REVIEW item 27 |
 | V-protocol list check | todo |  | Confirm the 13 v1 protocol titles match the V-crisis rows; add rows for any that differ |
 
 ### Phase R. Continuous improvement loop

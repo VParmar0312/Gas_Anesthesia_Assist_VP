@@ -8,7 +8,7 @@ at, the source used and where the change is logged.
 **How to use it in TestFlight:** open each route in the app (Library search finds every entry by name), compare with
 the source, and write the result in the last column. Answers move to `ops/DECISIONS.md` like any owner decision.
 
-**Status on 1 December 2026:** 23 items. Phase V (verification of every v1 drug, calculator and protocol against the
+**Status on 1 December 2026 (twenty-third run):** 27 items. Phase V (verification of every v1 drug, calculator and protocol against the
 textbooks, 98 ledger rows) adds items here as each row is done.
 
 | # | Area and where in the app | What to check | Source used | Logged in | Attending result |

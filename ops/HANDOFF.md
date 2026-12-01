@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-01, twenty-third run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -23,45 +23,48 @@ studio-hq PORTFOLIO and OWNER-QUEUE, and tell me the next row.
 
 ## 2. Where things stand
 
-Run `python3 scripts/ledger.py summary` for the live table. On 1 December 2026 (end of the twenty-second run): **111 of
-521 rows done** (A 7/7, 0 8/8, B 19/44, C 1/26, D 39/50, E 2/36, G 33/43, V 2/98; the rest not started).
+Run `python3 scripts/ledger.py summary` for the live table. On 1 December 2026 (end of the twenty-third run): **117 of
+523 rows done** (A 7/7, 0 8/8, B 19/44, C 1/26, D 39/50, E 2/36, G 38/45, V 3/98; the rest not started).
 
-**Branch:** `main` holds all work (D-33, fast-forwarded on 1 Dec 2026, no conflicts). Start new branches from `main`.
+**Branch:** `main` holds all work up to the twenty-second run (D-33). This run's work is on
+`claude/zen-hamilton-kczdm1`, which started at `main` and is ahead of it; the owner merges it (D-33 asks sessions to
+merge finished work into `main` after checking; this run did not merge).
 
-**This run (owner answers D-33 to D-36 recorded first):**
+**This run (owner answers D-37, D-38 recorded first; GAS2-24 closed):**
 
 | Row | What | Source |
 |---|---|---|
-| — | `main` fast-forwarded to the session branch in both repositories (checked: 267/267 tests, e2e 12/12, export 0 before the merge) | D-33 |
-| B-36a | "Timing table withheld" and lab "withheld / incomplete reference" notices removed; product-copy test bans both words | D-35 |
-| G-40 | Library "Obstetric neuraxial doses"; `/tool/labor-epidural` (basal + PIEB + PCEA per hour); `/tool/neuraxial-dose` (mg, epinephrine and opioid in a dose). No height-based spinal calculator: the source says height does not predict spread | Chestnut 6e ch 23, 26; M&M 7e ch 45 |
-| B-06c | Audit 13 → 11 after an advisory change (ws, terser patch bumps) | — |
-| G-34, G-27a | Blocked: www.cdc.gov, doi.org, journals.lww.com, NCBI E-utilities and PMC unreachable (curl and web fetch); GAS2-24 says what the owner can do | — |
+| G-27a, V-calc Apfel PONV | Apfel category low 0 / medium 1–2 / high 3–4; two interventions at any risk (2.0 tool and v1 tab); v1 no longer says "No prophylaxis required" at 0–1 factors. Three Corrections rows | Fifth PONV consensus (Drive, D-38) |
+| G-34 | `/tool/opioid-convert`: drug and route → drug and route with ranges and a required cross-tolerance reduction; methadone and buprenorphine excluded; patch is a starting drug only | Barash 9e Table 55-12 (file `4668_` p2), ch 55 rotation rule; CDC 2022 table via PMC9639433 |
+| G-29 | `/tool/dasi`: 12 items, score 0–58.2, METS threshold 34, METs band | Miller's Basics 8e Table 13.4; Barash 9e Table 23-8 |
+| G-28b (new) | `/tool/periscope`: postoperative respiratory failure points and bands | Miller's Basics 8e Table 13.10 |
+| G-39 | `/tool/mtp-tally` and library topic "Massive transfusion and viscoelastic testing"; numeric TEG/ROTEM thresholds split to G-39a | Barash 9e ch 17; M&M 7e ch 51 |
 
-TESTFLIGHT-REVIEW has 23 items.
+TESTFLIGHT-REVIEW has 27 items (24–27 new). OWNER-REVIEW: GAS2-25 (optional journal hosts for G-28 ARISCAT and the
+DASI VO₂ equation).
 
-**Open with partial sources:** G-03, G-04, G-19, G-28, G-29. **Blocked:** G-34, G-27a (GAS2-24), G-31 (HQ-02).
+**Open with partial sources:** G-03, G-04, G-19, G-28 (ARISCAT weights not in the books; GAS2-25), G-39a. **Blocked:**
+G-31 (HQ-02).
 
-**Next rows:** G-39 MTP and TEG/ROTEM (Barash 9e ch 17, M&M 7e ch 51), G-30 fresh gas flow and carbon footprint,
-G-28 ARISCAT and G-29 DASI (both papers via PubMed), G-19 QTc. After G, D-35 and D-18 favour building H (regional
-atlas, 35 rows, table complete) and M (Jaffe case setups) before C, whose accounts wait on the owner's set-up (D-36).
-Filing still needs D-22 → B-03c → EAS (GAS2-15, owner, later this week).
+**Next rows:** G-30 fresh gas flow and carbon footprint, G-19 QTc (Barash 9e ch 40 or M&M 7e ch 21), then H (regional
+atlas, 35 rows, table complete) and M (Jaffe case setups) per D-35 and D-18, before C, whose accounts wait on the
+owner's set-up (D-36). Filing still needs D-22 → B-03c → EAS (GAS2-15, owner, this week).
 
 **Owner side, in progress:** GAS2-15 (EAS), then GAS2-20 (Anthropic). Do not ask. **Content review:** all in
-`ops/TESTFLIGHT-REVIEW.md` (D-32, 19 items); do not ask before TestFlight.
+`ops/TESTFLIGHT-REVIEW.md` (D-32, 27 items); do not ask before TestFlight.
 
-## 3. Starting checks (expected 2026-12-01, end of the twenty-second run)
+## 3. Starting checks (expected 2026-12-01, end of the twenty-third run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 272 of 272 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 296 of 296 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
 npm audit                      # 11 findings: 7 moderate, 4 high, 0 critical (B-06a needs Expo SDK upgrades)
 cd ..
-python3 scripts/ledger.py summary   # 111 / 521
+python3 scripts/ledger.py summary   # 117 / 523
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
@@ -102,6 +105,15 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
   `scripts/ledger.py`.
 
 ## 6. Lessons learned
+
+- 2026-12-01 (23rd): a table an earlier run "could not find" may sit in the next Drive file of the same chapter
+  (Barash Table 55-12 is on `4668_` p2, not in `4641_`); list every file of a chapter in DRIVE-FILES.csv before
+  concluding a source lacks something. Check a rendered page (`pdftoppm -r 80`) before typing a table into code.
+- 2026-12-01 (23rd): in the research environment PMC, doi.org and acgme.org answer, but www.cdc.gov (Akamai) and
+  journals.lww.com return 403 to scripts, and pubs.asahq.org, www.ncbi.nlm.nih.gov and linkinghub.elsevier.com are
+  refused by the proxy. Read CDC documents from their PMC copies. The PubMed connector returns abstracts only.
+- 2026-12-01 (23rd): a new tool field needs a non-empty `unit` even when `unitFrom` supplies the real one
+  (`tests/tool-framework.test.ts`).
 
 - 2026-12-01 (22nd): the web-fetch agent resolves hosts through the same allowlist as curl here (www.cdc.gov, doi.org,
   journals.lww.com: ENOTFOUND); it is not a way round the network policy. The saved research environment cannot be
