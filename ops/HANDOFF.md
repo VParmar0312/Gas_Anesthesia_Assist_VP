@@ -23,40 +23,52 @@ studio-hq PORTFOLIO and OWNER-QUEUE, and tell me the next row.
 
 ## 2. Where things stand
 
-Run `python3 scripts/ledger.py summary` for the live table. On 2026-11-30 (end of the twelfth run): **57 of 511 rows
-done** (A 7/7, 0 8/8, B 15/40, C 1/26, D 22/46, E 2/36, V 2/98; the rest not started). `main` holds 2.0 since PR #7;
+Run `python3 scripts/ledger.py summary` for the live table. On 2026-12-01 (end of the thirteenth run): **69 of 512 rows
+done** (A 7/7, 0 8/8, B 15/40, C 1/26, D 34/47, E 2/36, V 2/98; the rest not started). `main` holds 2.0 since PR #7;
 work continues on `claude/gas-2-0-plan-vpqc9l`.
 
-**This run:** **D-36** graduation export reminder (from 90 days before the residency end; one-tap backup and summary;
-cleared by any export, `lastExportAt` preference). **D-29** year-in-program mismatch warning with "See the cases" and
-"Fix my year" (Gas's copy only; counted from the resident's start date). Both in `expo/features/LogNotices.tsx` and
-`expo/content/acgme/graduation.ts`.
+**This run: ACGME filing on mock pages (plan step 3), all logic and tests, no native tab yet.**
 
-The local case log (phase D's non-filing rows) is now nearly complete: two-tap entry, templates, finish later,
-migration, identifier check, pick lists, rotations, trash, pace and forecast, how cases count, tags, export, graduation
-reminder, year check. Left locally: D-18 (edited targets badged; needs an edit-targets feature), D-15 and D-10a/D-35a
-(native modules).
+| Row | What | Where |
+|---|---|---|
+| D-20 | Field map v1 (18 fields, by visible label, `verified: false`) | `expo/content/acgme/fieldmap.v1.json`, `fieldmap.ts` |
+| D-21 | Mock ACGME sign-in, entry and list pages built only from the map, local server counting submits | `expo/tests/mock-acgme/` |
+| D-23 | Fill script and URL allowlist; refuses non-entry paths and any page with a password field | `expo/content/acgme/fillScript.ts` |
+| D-24 | Match card ("All N match", "K to set", "K to check", Show me) | `content/acgme/matchCard.ts`, `features/filing/MatchCardView.tsx` |
+| D-25 | Filed only from a list read; draft/ready/submitted/filed/changed | `content/acgme/filingStatus.ts` |
+| D-39 | Submit in Gas: gate on the resident's confirmation, last read-back before pressing Submit | `content/acgme/submitGate.ts` |
+| D-30 | Filing safety tests (ADR-001 §10) | `tests/filing-safety.test.ts`, `tests/e2e/filing-safety.e2e.ts` |
+| D-40 | Independence statement on every ACGME surface; banned-claim scan | `content/acgme/independence.ts`, `tests/acgme-copy.test.ts` |
+| D-27 | Structure check before any fill; copy-fields fallback | `content/acgme/structure.ts`, `features/filing/CopyFields.tsx` |
+| D-26 | Batch queue ("Filing 2 of 5", skip, unconfirmed) | `content/acgme/batch.ts` |
+| D-28 | Reconciliation (in log / new from ACGME / needs resolution); free-text ACGME Case IDs never imported | `content/acgme/reconcile.ts`, `features/filing/ReconcileView.tsx` |
+| D-41 | One browser test: log, batch, structure, fill, match, submit, filed, reconcile | `tests/e2e/end-to-end.e2e.ts` |
 
-**Owner side, in progress:** GAS2-15 (EAS) then GAS2-20 (Anthropic). Do not ask. **Content review:** all in
+**Live filing is deliberately off.** `liveSite.entryPaths` and `listPaths` are empty, so nothing is injected on
+apps.acgme.org until the live-form check by a consenting resident (D-31, GAS2-16) records the paths and confirms or
+corrects the map (map v2). Until then the copy-fields list is the way to file. Playwright 1.63.0 (the cloud image's
+version) is now a pinned dev dependency, and CI runs `npm run test:e2e`.
+
+**Next rows.** Filing needs the native ACGME tab next: **D-22** (react-native-webview), which needs the development
+client **B-03c**, which needs EAS (GAS2-15, owner, in progress). Rows that can be done without it, in plan order: D-18
+edited targets, D-33 log all ready, D-32 tonight's board, D-34 case-list import; then **G** calculators (plan step 4).
+E-03 can start any time. Open checks needing acgme.org: D-02a and the <3-month PR label.
+
+**Owner side, in progress:** GAS2-15 (EAS), then GAS2-20 (Anthropic). Do not ask. **Content review:** all in
 `ops/TESTFLIGHT-REVIEW.md` (D-32, 10 items); do not ask before TestFlight.
 
-**Next row (plan order, step 3: filing on mock pages):** D-20 field map v1 (ADR-001 §4 from ACGME-RULES §4), D-21 mock
-ACGME pages for tests (built from the field map, never copied from ACGME HTML), D-23 fill script with URL allowlist,
-D-24 read-back and match card, D-25 filed status from read-back only, D-30 filing safety tests, D-40 banned-phrase
-check. Read `ops/adr/ADR-001-acgme-filing.md` first. E-03 can start any time. Open checks needing acgme.org: D-02a and
-the <3-month PR label.
-
-## 3. Starting checks (expected 2026-11-30, end of the twelfth run)
+## 3. Starting checks (expected 2026-12-01, end of the thirteenth run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 135 of 135 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 189 of 189 tests, "Content structure valid"
+npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
 npm audit                      # 19 findings: 15 moderate, 4 high, 0 critical (B-06a needs Expo SDK upgrades)
 cd ..
-python3 scripts/ledger.py summary   # 57 / 511
+python3 scripts/ledger.py summary   # 69 / 512
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
@@ -98,6 +110,12 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
 
 ## 6. Lessons learned
 
+- 2026-12-01 (13th): injected WebView scripts must be strings, not serialized functions (Hermes drops function
+  source). They share one helper block (`HELPERS` in `fillScript.ts`); only `submitGate.ts` builds a script that
+  presses Submit, and `tests/filing-safety.test.ts` checks that. To look at a component with no screen yet, add a
+  throwaway route under `expo/app/zz-tmp/`, export, screenshot, and delete it before committing.
+- 2026-12-01 (13th): ACGME's Case ID is free text the resident may have typed in other apps; never import it into Gas
+  unless it is a Gas label (`reconcile.ts`).
 - 2026-11-30 (12th): `services/data.ts` is Prettier-formatted, so multi-condition validator lines wrap; read the file
   before scripting an edit to it (an exact-match edit failed again this run and was redone).
 - 2026-11-30 (11th): Playwright's `waitForEvent("download")` reads exported files from the web build; use it to check
