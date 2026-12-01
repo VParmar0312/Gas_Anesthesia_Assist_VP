@@ -75,3 +75,36 @@ export function deadSpaceFraction(paco2: number, peco2: number): number {
     throw new InputError("Mixed expired CO2 cannot exceed arterial CO2.");
   return (paco2 - peco2) / paco2;
 }
+
+/**
+ * G-16: tidal volume for a chosen mL/kg of predicted body weight (ARDS Network, NEJM 2000: 6 mL/kg PBW in the
+ * lower-tidal-volume arm) and driving pressure ΔP = plateau − PEEP, which equals VT / respiratory-system compliance
+ * (Amato et al., NEJM 2015). Arithmetic only; the clinician enters mL/kg and the measured pressures.
+ */
+export function tidalVolumeForPbw(pbwKg: number, mlPerKg: number) {
+  if (!Number.isFinite(pbwKg) || pbwKg <= 0)
+    throw Error("Predicted body weight must be above 0.");
+  if (!Number.isFinite(mlPerKg) || mlPerKg <= 0)
+    throw Error("mL/kg must be above 0.");
+  return pbwKg * mlPerKg;
+}
+
+export function drivingPressure(plateauCmH2O: number, peepCmH2O: number) {
+  if (![plateauCmH2O, peepCmH2O].every(Number.isFinite))
+    throw Error("Enter plateau pressure and PEEP.");
+  if (peepCmH2O < 0) throw Error("PEEP cannot be negative.");
+  if (plateauCmH2O <= peepCmH2O)
+    throw Error(
+      "Plateau pressure must be above PEEP (measure it with an end-inspiratory pause).",
+    );
+  return plateauCmH2O - peepCmH2O;
+}
+
+/** Static respiratory-system compliance (mL/cm H2O) = delivered VT / ΔP. */
+export function staticCompliance(tidalVolumeMl: number, deltaP: number) {
+  if (!Number.isFinite(tidalVolumeMl) || tidalVolumeMl <= 0)
+    throw Error("Tidal volume must be above 0.");
+  if (!Number.isFinite(deltaP) || deltaP <= 0)
+    throw Error("Driving pressure must be above 0.");
+  return tidalVolumeMl / deltaP;
+}

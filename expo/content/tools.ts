@@ -13,11 +13,15 @@ import {
   rateFromDose,
   doseFromRate,
   doseToVolume,
+  predictedBodyWeight,
 } from "../utils/calculations";
 import {
   alveolarO2,
   deadSpaceFraction,
+  drivingPressure,
   o2Constants,
+  staticCompliance,
+  tidalVolumeForPbw,
   O2Constants,
   o2Content,
   o2Delivery,
@@ -532,6 +536,85 @@ export const toolDefinitions: ToolDefinition[] = [
         value: fmt(n(v, "pao2") / (n(v, "fio2") / 100), "mmHg"),
       },
     ],
+  },
+  {
+    id: "lung-protective",
+    kind: "clinical",
+    title: "Tidal volume by predicted weight; driving pressure",
+    scope:
+      "Adults, height 152.4–220 cm. Tidal volume is computed from predicted (not actual) body weight at the mL/kg you enter; the ARDS Network trial used 6 mL/kg PBW with plateau pressure 30 cm H₂O or less in ARDS. Driving pressure needs a plateau pressure measured with an end-inspiratory pause in a patient not breathing actively. Arithmetic, not a ventilator prescription.",
+    formula:
+      "PBW (kg) = 50 (male) or 45.5 (female) + 0.91 × (height cm − 152.4). VT (mL) = mL/kg × PBW. Driving pressure ΔP (cm H₂O) = plateau − PEEP. Static compliance (mL/cm H₂O) = VT delivered ÷ ΔP.",
+    fields: [
+      field("height", "Height", "cm", 152.4, 220),
+      field("mlkg", "Tidal volume per kg of PBW", "mL/kg", 1, 15),
+      {
+        ...field("plateau", "Plateau pressure (optional)", "cm H₂O", 1, 80),
+        optional: true,
+      },
+      {
+        ...field("peep", "PEEP (optional)", "cm H₂O", 0, 40, true),
+        optional: true,
+      },
+      {
+        ...field(
+          "vt",
+          "Delivered tidal volume (optional; for compliance)",
+          "mL",
+          50,
+          2000,
+        ),
+        optional: true,
+      },
+    ],
+    choices: [
+      { id: "sex", label: "Sex (for PBW)", values: ["male", "female"] },
+    ],
+    sources: ["pbw", "mm7-ch58", "amato-dp"],
+    calculate: (v) => {
+      const pbw = predictedBodyWeight(
+        n(v, "height"),
+        v.sex as "male" | "female",
+      );
+      const vt = tidalVolumeForPbw(pbw, n(v, "mlkg"));
+      const out = [
+        {
+          label: "Predicted body weight",
+          value: fmt(Number(pbw.toFixed(1)), "kg"),
+        },
+        {
+          label: `Tidal volume at ${n(v, "mlkg")} mL/kg PBW`,
+          value: fmt(Math.round(vt), "mL"),
+        },
+        {
+          label: "For reference: 6 and 8 mL/kg PBW",
+          value: `${Math.round(6 * pbw)} mL and ${Math.round(8 * pbw)} mL`,
+        },
+      ];
+      const has = (id: string) => (v[id] ?? "").trim() !== "";
+      if (has("plateau") || has("peep")) {
+        if (!has("plateau") || !has("peep"))
+          throw Error(
+            "Enter both plateau pressure and PEEP for driving pressure.",
+          );
+        const dp = drivingPressure(n(v, "plateau"), n(v, "peep"));
+        out.push({
+          label: "Driving pressure (plateau − PEEP)",
+          value: fmt(dp, "cm H₂O"),
+        });
+        const delivered = has("vt") ? n(v, "vt") : vt;
+        out.push({
+          label: has("vt")
+            ? "Static compliance (delivered VT ÷ ΔP)"
+            : "Static compliance (computed VT ÷ ΔP)",
+          value: fmt(
+            Number(staticCompliance(delivered, dp).toFixed(1)),
+            "mL/cm H₂O",
+          ),
+        });
+      }
+      return out;
+    },
   },
   {
     id: "fluid",

@@ -490,3 +490,27 @@ sources["mm7-ch42"] = {
   scope:
     "Pediatric tube size and depth, airway equipment by age group, per-kg drug doses",
 };
+
+// G-16 (read 1 December 2026: both papers via their PubMed abstracts; M&M 7e ch 57-58 text).
+Object.assign(sources, {
+  "amato-dp": {
+    id: "amato-dp",
+    title: "Amato et al. • Driving pressure and survival in ARDS",
+    version: "N Engl J Med 2015;372:747–755. PMID 25693014",
+    url: "https://doi.org/10.1056/NEJMsa1410639",
+    checked: "2026-12-01",
+    scope:
+      "ΔP = VT / respiratory-system compliance (plateau − PEEP); individual data from 3562 ARDS patients in nine trials; ΔP was the ventilation variable most strongly associated with survival. Observational; no threshold set",
+  },
+  "mm7-ch58": {
+    id: "mm7-ch58",
+    title:
+      "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapters 57–58 (Critical Care; Inhalation Therapy & Mechanical Ventilation)",
+    version:
+      "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 57 ARDS treatment and ch 58 key concepts",
+    url: "",
+    checked: "2026-12-01",
+    scope:
+      "In ARDS, VT 6 mL/kg with plateau pressure under 30 cm H2O was associated with lower mortality than 12 mL/kg; avoid plateau over 30 cm H2O",
+  },
+});

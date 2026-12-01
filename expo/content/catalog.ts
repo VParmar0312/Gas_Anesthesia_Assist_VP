@@ -200,6 +200,12 @@ export const toolsCatalog: Entry[] = [
     ["mm7-ch5", "mm7-ch20"],
   ],
   [
+    "lung-protective",
+    "Tidal volume by PBW; driving pressure",
+    "mL/kg of predicted weight, plateau − PEEP, compliance",
+    ["pbw", "mm7-ch58", "amato-dp"],
+  ],
+  [
     "ventilation",
     "Ventilation arithmetic",
     "Minute ventilation and P/F ratio",
