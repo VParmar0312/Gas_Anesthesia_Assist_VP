@@ -70,6 +70,8 @@ export interface Preferences {
   contrast?: "standard" | "increased";
   /** B-28: large targets and steppers instead of sliders, for gloved hands. Absent in data saved before 2.0. */
   glove?: "off" | "on";
+  /** G-02: sliders are dragged or typed into; the choice is remembered. Absent means slider. */
+  sliderEntry?: "slider" | "keypad";
   /** D-16: residency start (YYYY-MM-DD) and length, for pace and forecast. Absent until the resident sets them. */
   residencyStart?: string;
   residencyYears?: "3" | "4";
@@ -105,6 +107,8 @@ export const preferencesStore = new Store<Preferences>(
       (p.contrast === undefined ||
         ["standard", "increased"].includes(p.contrast)) &&
       (p.glove === undefined || ["off", "on"].includes(p.glove)) &&
+      (p.sliderEntry === undefined ||
+        ["slider", "keypad"].includes(p.sliderEntry)) &&
       (p.residencyStart === undefined ||
         /^\d{4}-\d{2}-\d{2}$/.test(p.residencyStart)) &&
       (p.residencyYears === undefined ||

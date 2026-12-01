@@ -57,9 +57,17 @@ function SettingsForm() {
         value={p.glove ?? "off"}
         onChange={(v) => update("glove", v)}
       />
+      <Choice
+        label="Slider input"
+        options={["slider", "keypad"]}
+        value={p.sliderEntry ?? "slider"}
+        onChange={(v) => update("sliderEntry", v)}
+      />
       <Txt muted size={13}>
         Glove mode makes every button at least 64 points tall and replaces
         sliders with large minus and plus buttons; hold a button to move faster.
+        Slider input “keypad” lets you type each value instead of dragging; it
+        is remembered, and “Type a value” under any slider switches it too.
       </Txt>
       <Txt muted size={13}>
         Clinical surfaces stay opaque. Controls use static feedback; screen

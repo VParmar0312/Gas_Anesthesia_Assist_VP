@@ -1,14 +1,26 @@
 /**
+ * G-02: outside glove mode the resident can type the value instead of dragging ("Type a value" / "Use slider"); the
+ * choice is a preference (sliderEntry), so it holds on every slider until changed. A typed value outside the slider's
+ * range is refused with a message, never clamped.
+ *
  * B-28: a slider that becomes a large −/+ stepper in glove mode. Same props as the community Slider the v1 screens
  * use, so a screen swaps the component name and nothing else. The stepper reaches exactly the values the slider can
  * (utils/stepper.ts), is an "adjustable" control for VoiceOver, and repeats while held.
  */
-import React, { useEffect, useRef } from "react";
-import { View, Text, Pressable, StyleProp, ViewStyle } from "react-native";
+import React, { useEffect, useRef, useState } from "react";
+import {
+  View,
+  Text,
+  Pressable,
+  StyleProp,
+  TextInput,
+  ViewStyle,
+} from "react-native";
 import Slider from "@react-native-community/slider";
 import { useGlove, useTheme } from ".";
 import { metrics } from "../../constants/theme";
-import { stepValue } from "../../utils/stepper";
+import { parseEntry, stepValue } from "../../utils/stepper";
+import { preferencesStore, useStore } from "../../services/data";
 
 type Props = {
   minimumValue: number;
@@ -39,11 +51,49 @@ export default function AdaptiveSlider(props: Props) {
   };
   useEffect(() => stop, []);
 
-  if (!glove) return <Slider {...props} />;
+  const entry = useStore(preferencesStore).data.sliderEntry ?? "slider";
+
+  if (!glove) {
+    const switchEntry = () =>
+      void preferencesStore.update((p) => ({
+        ...p,
+        sliderEntry: entry === "keypad" ? "slider" : "keypad",
+      }));
+    return (
+      <View>
+        {entry === "keypad" ? (
+          <KeypadEntry {...props} />
+        ) : (
+          <Slider {...props} />
+        )}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityHint="Applies to every slider until you change it"
+          onPress={switchEntry}
+          style={{
+            minHeight: metrics.target,
+            justifyContent: "center",
+            alignSelf: "flex-start",
+          }}
+        >
+          <Text style={{ color: t.accent, fontSize: 14, fontWeight: "600" }}>
+            {entry === "keypad" ? "Use slider" : "Type a value"}
+          </Text>
+        </Pressable>
+      </View>
+    );
+  }
 
   const { minimumValue: min, maximumValue: max, step, onValueChange } = props;
   const move = (direction: 1 | -1, multiplier = 1) => {
-    const next = stepValue(current.current, step, min, max, direction, multiplier);
+    const next = stepValue(
+      current.current,
+      step,
+      min,
+      max,
+      direction,
+      multiplier,
+    );
     current.current = next;
     onValueChange(next);
   };
@@ -82,7 +132,9 @@ export default function AdaptiveSlider(props: Props) {
           opacity: atEnd ? 0.4 : 1,
         })}
       >
-        <Text style={{ color: t.text, fontSize: 26, fontWeight: "700" }}>{label(direction)}</Text>
+        <Text style={{ color: t.text, fontSize: 26, fontWeight: "700" }}>
+          {label(direction)}
+        </Text>
       </Pressable>
     );
   };
@@ -93,11 +145,64 @@ export default function AdaptiveSlider(props: Props) {
       accessibilityLabel={props.accessibilityLabel}
       accessibilityValue={{ min, max, now: props.value }}
       accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
-      onAccessibilityAction={(e) => move(e.nativeEvent.actionName === "increment" ? 1 : -1)}
+      onAccessibilityAction={(e) =>
+        move(e.nativeEvent.actionName === "increment" ? 1 : -1)
+      }
       style={{ flexDirection: "row", gap: 12, marginTop: 8 }}
     >
       {button(-1)}
       {button(1)}
+    </View>
+  );
+}
+
+function KeypadEntry(props: Props) {
+  const t = useTheme();
+  const { minimumValue: min, maximumValue: max, value, onValueChange } = props;
+  const [text, setText] = useState(String(value));
+  const [error, setError] = useState("");
+  // Follow changes made elsewhere (for example a preset that resets the dose) unless the text already says the same.
+  useEffect(() => {
+    setText((current) =>
+      Number(current.replace(",", ".")) === value ? current : String(value),
+    );
+  }, [value]);
+  return (
+    <View style={{ gap: 4, marginTop: 8 }}>
+      <TextInput
+        accessibilityLabel={
+          props.accessibilityLabel ?? `Value from ${min} to ${max}`
+        }
+        value={text}
+        keyboardType="decimal-pad"
+        inputMode="decimal"
+        onChangeText={(next) => {
+          setText(next);
+          const parsed = parseEntry(next, min, max);
+          if ("value" in parsed) {
+            setError("");
+            onValueChange(parsed.value);
+          } else setError(parsed.error);
+        }}
+        style={{
+          minHeight: metrics.target,
+          borderRadius: 14,
+          borderWidth: error ? 2 : 1,
+          borderColor: error ? t.danger : t.line,
+          backgroundColor: t.surface,
+          color: t.text,
+          fontSize: 18,
+          paddingHorizontal: 14,
+        }}
+      />
+      {error ? (
+        <Text
+          accessibilityLiveRegion="polite"
+          style={{ color: t.danger, fontSize: 13 }}
+        >
+          {error} The result still uses {value}.
+        </Text>
+      ) : null}
     </View>
   );
 }
