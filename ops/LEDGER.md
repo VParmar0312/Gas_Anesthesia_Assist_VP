@@ -18,7 +18,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | D. Case log and ACGME filing | 39 | 50 | In progress; 1 blocked |
 | E. Paste-to-plan | 2 | 36 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
-| G. Calculators | 26 | 42 | In progress; 1 blocked |
+| G. Calculators | 27 | 42 | In progress; 1 blocked |
 | H. Regional anesthesia atlas | 0 | 35 | Not started |
 | I. Program director side | 0 | 20 | Not started |
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
@@ -333,7 +333,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | G-30 Fresh gas flow and carbon footprint | todo |  | K60 |
 | G-31 Shared calculator package with lag-anesthesia-subi | blocked |  | studio-hq HQ-02 (D2 shared clinical content) |
 | G-32 v1 formulas as pure tested functions | todo |  | Every v1 calculator and pediatric formula moved to utils with hand-checked fixtures; screens call them |
-| G-33 Pediatric ETT, depth, LMA, blade and doses as tested functions | todo |  | v1 formulas kept; fixtures from M&M 7e ch 42 / Barash 9e ch 43. Part done 30 Nov 2026 (B-35): `utils/pediatricV1.ts` with v1 regression fixtures (`tests/pediatric-v1.test.ts`); textbook fixtures still to add |
+| G-33 Pediatric ETT, depth, LMA, blade and doses as tested functions | done | commit c396b71; utils/pediatricV1.ts (B-35); tests/pediatric-v1.test.ts (regression) and tests/pediatric-textbook.test.ts (4, M&M 7e ch 42) | v1 formulas kept; fixtures from M&M 7e ch 42 / Barash 9e ch 43. Part done 30 Nov 2026 (B-35): `utils/pediatricV1.ts` with v1 regression fixtures (`tests/pediatric-v1.test.ts`); textbook fixtures still to add All within the book except LMA at 5-9 kg and blade at 1-2 y (documented; TestFlight item 3; v1 unchanged) |
 | G-34 Opioid equianalgesic conversion | todo |  | v1 data exists but was not rendered; build with incomplete cross-tolerance reduction shown |
 | G-35 Dantrolene vials and reconstitution | done | commit 9233d51; utils/calculations.ts dantroleneBolus used in app/(tabs)/or/crisis/[protocolId].tsx; tests/calculations.test.ts (both formulations); sources mh, mm7-ch52 | Both formulations (20 mg/60 mL and 250 mg/5 mL) Both formulations: 20 mg/60 mL and 250 mg/5 mL (M&M 7e ch 52, Table 52-5; MHAUS) |
 | G-36 Vasoactive drip builder upgrades | todo |  | All v1 presets; concentration choice; mL/h both ways |
