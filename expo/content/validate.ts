@@ -29,12 +29,23 @@ export function contentProblems(): string[] {
       !Number.isFinite(Date.parse(source.checked))
     )
       problems.push(`${source.id}: incomplete source metadata`);
-    try {
-      if (new URL(source.url).protocol !== "https:")
-        problems.push(`${source.id}: non-HTTPS source`);
-    } catch {
-      problems.push(`${source.id}: invalid URL`);
-    }
+    // A textbook citation (book, edition, chapter) has no URL; anything with a URL must be https.
+    if (
+      !source.url &&
+      !/(\bed\.|\bedition\b).*\bch(apter)?\b/i.test(
+        `${source.title} ${source.version}`,
+      )
+    )
+      problems.push(
+        `${source.id}: no URL and not a textbook citation (book, edition, chapter)`,
+      );
+    if (source.url)
+      try {
+        if (new URL(source.url).protocol !== "https:")
+          problems.push(`${source.id}: non-HTTPS source`);
+      } catch {
+        problems.push(`${source.id}: invalid URL`);
+      }
   }
   for (const [drug, fields] of Object.entries(drugDetails))
     for (const [field, fact] of Object.entries(fields)) {

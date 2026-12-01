@@ -20,6 +20,11 @@ export interface ToolField {
 }
 export interface ToolDefinition {
   id: string;
+  /**
+   * G-01: "arithmetic" is unit conversion or a definition (no clinical constant); "clinical" uses a formula, constant or
+   * threshold from the literature and must cite at least one source (tests/tool-framework.test.ts).
+   */
+  kind: "arithmetic" | "clinical";
   title: string;
   scope: string;
   formula: string;
@@ -46,6 +51,7 @@ const fmt = (value: number, unit: string) =>
 export const toolDefinitions: ToolDefinition[] = [
   {
     id: "percent",
+    kind: "arithmetic",
     title: "Percent concentration",
     scope:
       "Arithmetic for percentage weight/volume (grams per 100 mL). Not appropriate for volume/volume percentage or a product expressed by a different convention.",
@@ -61,6 +67,7 @@ export const toolDefinitions: ToolDefinition[] = [
   },
   {
     id: "units",
+    kind: "arithmetic",
     title: "Measurement conversion",
     scope:
       "Arithmetic only. Confirm the source measurement and enter the correct unit; no clinical weight or dose is inferred.",
@@ -97,6 +104,7 @@ export const toolDefinitions: ToolDefinition[] = [
 
   {
     id: "body",
+    kind: "clinical",
     title: "Adult body size",
     scope:
       "Adults only. App input domain: height 152.4–220 cm, weight 30–250 kg, BMI 14–60. These bounds are product restrictions, not a validated range. Do not substitute one weight scalar for another in dosing.",
@@ -130,6 +138,7 @@ export const toolDefinitions: ToolDefinition[] = [
   },
   {
     id: "infusion",
+    kind: "arithmetic",
     title: "Infusion conversion",
     scope:
       "Arithmetic only. Verify the prescribed dose, final concentration and pump precision independently. No drug-specific dosing recommendation.",
@@ -180,6 +189,7 @@ export const toolDefinitions: ToolDefinition[] = [
   },
   {
     id: "dilution",
+    kind: "arithmetic",
     title: "Concentration & dilution",
     scope:
       "For compatible solutions only; confirm diluent, stability, aseptic preparation and final labeling with pharmacy. Percent refers to grams per 100 mL (w/v).",
@@ -206,17 +216,18 @@ export const toolDefinitions: ToolDefinition[] = [
   },
   {
     id: "blood",
+    kind: "clinical",
     title: "Allowable blood loss model",
     scope:
       "Mathematical estimate using an explicitly supplied estimated blood volume (EBV). Not a transfusion threshold or a prediction of tolerated hemorrhage. No hidden age/sex blood-volume coefficient.",
     formula:
-      "EBV × (initial Hct − target Hct) / initial Hct. This simplified model assumes homogeneous volume replacement and does not model ongoing physiologic changes.",
+      "EBV × (initial Hct − target Hct) / average Hct, where average Hct = (initial + target) / 2 (Barash 9e ch 17). This simplified model assumes homogeneous volume replacement and does not model ongoing physiologic changes. Morgan & Mikhail 7e ch 51 reaches a similar figure by another route: red-cell volume lost to the target × 3.",
     fields: [
       field("ebv", "Clinician-estimated blood volume", "mL", 1, 20000),
       field("initial", "Initial hematocrit", "%", 0.1, 100),
       field("target", "Target hematocrit", "%", 0.1, 100),
     ],
-    sources: [],
+    sources: ["barash9-ch17", "mm7-ch51"],
     calculate: (v) => [
       {
         label: "Model estimate",
@@ -229,6 +240,7 @@ export const toolDefinitions: ToolDefinition[] = [
   },
   {
     id: "lidocaine",
+    kind: "clinical",
     title: "Lidocaine single-dose label ceiling",
     scope:
       "Normal healthy adults only, app domain 30–200 kg. This is a labeled ceiling, not a recommended dose or assurance against toxicity. Not for children, pregnancy, frailty, organ dysfunction, infusion, repeated dosing or mixed local anesthetics.",
@@ -261,6 +273,7 @@ export const toolDefinitions: ToolDefinition[] = [
   },
   {
     id: "hemodynamics",
+    kind: "clinical",
     title: "Hemodynamic arithmetic",
     scope:
       "Adult arithmetic with measured inputs. Estimated MAP assumes a conventional arterial waveform. SVR/PVR require appropriate measured pressures and cardiac output; they do not establish a diagnosis.",
@@ -275,7 +288,7 @@ export const toolDefinitions: ToolDefinition[] = [
       field("mpap", "Mean pulmonary artery pressure", "mmHg", 1, 150),
       field("pawp", "Pulmonary artery wedge pressure", "mmHg", 0, 100, true),
     ],
-    sources: [],
+    sources: ["mm7-ch5", "mm7-ch20"],
     calculate: (v) => {
       if (n(v, "sbp") <= n(v, "dbp"))
         throw Error("Systolic pressure must exceed diastolic pressure.");
@@ -306,6 +319,7 @@ export const toolDefinitions: ToolDefinition[] = [
   },
   {
     id: "ventilation",
+    kind: "arithmetic",
     title: "Ventilation arithmetic",
     scope:
       "Arithmetic only. No automatic ventilator prescription, recruitment recommendation or ARDS classification. P/F depends on oxygen delivery and measurement conditions.",
@@ -331,13 +345,14 @@ export const toolDefinitions: ToolDefinition[] = [
   },
   {
     id: "fluid",
+    kind: "clinical",
     title: "4–2–1 educational arithmetic",
     scope:
       "Historical maintenance arithmetic, 10–80 kg. This is not a perioperative fluid prescription. NPO deficit and automatic staged replacement have been removed. Individualize fluids to physiology and local guidance.",
     formula:
       "4 mL/kg/h for the first 10 kg + 2 for the next 10 kg + 1 for each kg above 20.",
     fields: [{ ...weight, min: 10, max: 80 }],
-    sources: [],
+    sources: ["mm7-ch51"],
     calculate: (v) => [
       {
         label: "Educational formula result",

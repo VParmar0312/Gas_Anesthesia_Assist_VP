@@ -36,7 +36,11 @@ test("concentration and infusion dimensional checks use independent examples", (
   assert.throws(() => infusionRate(1, 70, 0));
 });
 test("no silent invalid Hct or body metric clamping", () => {
-  assert.equal(bloodLoss(4900, 40, 25), 1837.5);
+  // Barash 9e ch 17: 4900 × (40 − 25) / 32.5 = 2261.538… mL (hand-calculated).
+  assert.ok(Math.abs(bloodLoss(4900, 40, 25) - 2261.5385) < 0.001);
+  // Morgan & Mikhail 7e ch 51 worked example: 85 kg woman, 65 mL/kg, Hct 35% to 30%, "about 800 mL" by the
+  // red-cell method (828 mL unrounded); the Barash formula gives 5525 × 5 / 32.5 = 850 mL, within 3% of it.
+  assert.ok(Math.abs(bloodLoss(5525, 35, 30) - 850) < 0.001);
   for (const h of [40, 45, 0, NaN]) assert.throws(() => bloodLoss(4900, 40, h));
   assert.equal(predictedBodyWeight(152.4, "male"), 50);
   assert.throws(() => predictedBodyWeight(100, "male"));

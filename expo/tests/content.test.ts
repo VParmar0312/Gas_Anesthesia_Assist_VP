@@ -25,8 +25,16 @@ test("catalog identifiers, sources, related entries and tool/crisis links resolv
     if (entry.kind === "crisis")
       assert.ok(crises.some((c) => c.id === entry.id));
   }
-  for (const source of Object.values(sources))
-    assert.equal(new URL(source.url).protocol, "https:");
+  for (const source of Object.values(sources)) {
+    if (source.url) assert.equal(new URL(source.url).protocol, "https:");
+    // G-01: a source without a URL must be a textbook citation naming the edition and chapter.
+    else
+      assert.match(
+        `${source.title} ${source.version}`,
+        /(\bed\.|\bedition\b).*\bch(apter)?\b/i,
+        source.id,
+      );
+  }
 });
 test("search ranks exact aliases, handles a typo and filters content type", () => {
   assert.equal(searchEntries(catalog, "Bridion")[0].id, "drug-17");

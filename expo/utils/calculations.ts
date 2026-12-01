@@ -120,7 +120,8 @@ export function bloodLoss(
     throw new InputError(
       "Target hematocrit must be below the starting hematocrit.",
     );
-  return (ebvMl * (initialHct - targetHct)) / initialHct;
+  // Barash 9e ch 17: the average of the starting and target hematocrit is the denominator.
+  return (ebvMl * (initialHct - targetHct)) / ((initialHct + targetHct) / 2);
 }
 
 export function lidocaineCeiling(

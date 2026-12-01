@@ -4,6 +4,7 @@ export interface Source {
   id: string;
   title: string;
   version: string;
+  /** Empty for a textbook citation (book, edition and chapter in the title and version). */
   url: string;
   checked: string;
   scope: string;
@@ -211,5 +212,53 @@ Object.assign(sources, {
     url: "https://www.mayocliniclabs.com/test-catalog/overview/9109",
     checked: "2026-09-26",
     scope: "Blood CBC; laboratory and population-specific interpretation",
+  },
+});
+
+// G-01: textbook citations for the clinical calculators (read 2 December 2026 from the studio's copies; no URL).
+Object.assign(sources, {
+  "mm7-ch5": {
+    id: "mm7-ch5",
+    title:
+      "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 5 (Cardiovascular Monitoring)",
+    version:
+      "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 5, Arterial Blood Pressure",
+    url: "",
+    checked: "2026-12-02",
+    scope:
+      "Estimated mean arterial pressure from systolic and diastolic pressures",
+  },
+  "mm7-ch20": {
+    id: "mm7-ch20",
+    title:
+      "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 20 (Cardiovascular Physiology & Anesthesia)",
+    version:
+      "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 20, Afterload and cardiac index",
+    url: "",
+    checked: "2026-12-02",
+    scope:
+      "SVR and PVR equations (factor 80; wedge pressure in place of left atrial pressure) and normal ranges; cardiac index",
+  },
+  "mm7-ch51": {
+    id: "mm7-ch51",
+    title:
+      "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 51 (Fluid Management & Blood Component Therapy)",
+    version:
+      "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 51, Table 51–3 and allowable blood loss",
+    url: "",
+    checked: "2026-12-02",
+    scope:
+      "Maintenance fluid estimate (4–2–1); a red-cell-volume method for allowable blood loss to a hematocrit of 30%",
+  },
+  "barash9-ch17": {
+    id: "barash9-ch17",
+    title:
+      "Barash, Cullen, and Stoelting's Clinical Anesthesia, 9th ed., chapter 17 (Hemostasis and Transfusion Medicine)",
+    version:
+      "Cullen et al.; Wolters Kluwer 2024; ch 17, acute normovolemic hemodilution",
+    url: "",
+    checked: "2026-12-02",
+    scope:
+      "Simple allowable blood loss formula with the average hematocrit as denominator",
   },
 });

@@ -456,11 +456,13 @@ export function CitationPanel({ ids }: { ids: string[] }) {
             <Txt muted>
               {source.scope}. Source checked {source.checked}.
             </Txt>
-            <Button
-              title="Open authoritative source ↗"
-              subtle
-              onPress={() => void Linking.openURL(source.url)}
-            />
+            {source.url ? (
+              <Button
+                title="Open authoritative source ↗"
+                subtle
+                onPress={() => void Linking.openURL(source.url)}
+              />
+            ) : null}
           </Card>
         ) : null;
       })}
