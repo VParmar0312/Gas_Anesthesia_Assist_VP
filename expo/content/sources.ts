@@ -242,7 +242,7 @@ Object.assign(sources, {
     title:
       "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 51 (Fluid Management & Blood Component Therapy)",
     version:
-      "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 51, Table 51–3 and allowable blood loss",
+      "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 51, Tables 51–3 and 51–5, allowable blood loss, transfusion rules of thumb",
     url: "",
     checked: "2026-12-02",
     scope:

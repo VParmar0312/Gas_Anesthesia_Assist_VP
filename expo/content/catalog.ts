@@ -224,6 +224,18 @@ export const toolsCatalog: Entry[] = [
     ["mm7-ch23", "barash9-app1"],
   ],
   [
+    "ebv",
+    "Estimated blood volume",
+    "Weight × the mL/kg you choose from the textbook table",
+    ["mm7-ch51"],
+  ],
+  [
+    "transfusion",
+    "Expected rise after red cells",
+    "Adult units or mL/kg; textbook rules of thumb",
+    ["mm7-ch51"],
+  ],
+  [
     "cerebral-perfusion",
     "Cerebral perfusion pressure",
     "MAP minus ICP, or CVP when it is higher",

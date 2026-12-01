@@ -20,6 +20,13 @@ import {
   shuntFraction,
 } from "../utils/respiratory";
 import { cerebralPerfusion, coronaryPerfusion } from "../utils/perfusion";
+import {
+  bloodVolumeCoefficients,
+  BloodVolumeLine,
+  estimatedBloodVolume,
+  expectedRiseAdultUnits,
+  expectedRiseByVolume,
+} from "../utils/blood";
 export interface ToolField {
   id: string;
   label: string;
@@ -541,6 +548,82 @@ export const toolDefinitions: ToolDefinition[] = [
         value: fmt(coronaryPerfusion(n(v, "dbp"), n(v, "lvedp")), "mmHg"),
       },
     ],
+  },
+  {
+    id: "ebv",
+    kind: "clinical",
+    title: "Estimated blood volume",
+    scope:
+      "Average blood volumes by age group from one textbook table; you choose the line. An estimate for planning arithmetic, not a measurement. Use the result in the allowable blood loss model if you wish.",
+    formula:
+      "EBV (mL) = weight (kg) × the chosen mL/kg (Morgan & Mikhail 7e Table 51–5).",
+    fields: [field("weight", "Measured weight", "kg", 0.3, 300)],
+    choices: [
+      {
+        id: "line",
+        label: "Table 51–5 line",
+        values: Object.keys(bloodVolumeCoefficients),
+      },
+    ],
+    sources: ["mm7-ch51"],
+    calculate: (v) => [
+      {
+        label: "Estimated blood volume",
+        value: fmt(
+          estimatedBloodVolume(n(v, "weight"), v.line as BloodVolumeLine),
+          "mL",
+        ),
+      },
+      { label: "Coefficient used", value: v.line },
+    ],
+  },
+  {
+    id: "transfusion",
+    kind: "clinical",
+    title: "Expected rise after red cells",
+    scope:
+      "Textbook rules of thumb for an adult without ongoing bleeding. The measured result after transfusion is what counts; this does not set a transfusion threshold.",
+    formula:
+      "Adult units: each unit raises Hb about 1 g/dL and Hct 2%–3%. By volume: 10 mL/kg raises Hb about 3 g/dL and Hct about 10% (Morgan & Mikhail 7e ch 51).",
+    fields: [
+      field("hb", "Current hemoglobin", "g/dL", 1, 25),
+      field("hct", "Current hematocrit", "%", 1, 75),
+      field(
+        "amount",
+        "Amount (units, or mL/kg; see basis)",
+        "units or mL/kg",
+        0.1,
+        40,
+      ),
+    ],
+    choices: [
+      {
+        id: "basis",
+        label: "Basis",
+        values: ["Adult units", "mL/kg of red cells"],
+      },
+    ],
+    sources: ["mm7-ch51"],
+    calculate: (v) => {
+      if (v.basis === "Adult units") {
+        const r = expectedRiseAdultUnits(n(v, "amount"));
+        return [
+          {
+            label: "Expected hemoglobin",
+            value: fmt(n(v, "hb") + r.hb, "g/dL"),
+          },
+          {
+            label: "Expected hematocrit",
+            value: `${fmt(n(v, "hct") + r.hctLow, "")}to ${fmt(n(v, "hct") + r.hctHigh, "%")}`,
+          },
+        ];
+      }
+      const r = expectedRiseByVolume(n(v, "amount"));
+      return [
+        { label: "Expected hemoglobin", value: fmt(n(v, "hb") + r.hb, "g/dL") },
+        { label: "Expected hematocrit", value: fmt(n(v, "hct") + r.hct, "%") },
+      ];
+    },
   },
 ];
 export function calculateTool(
