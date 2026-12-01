@@ -1,0 +1,108 @@
+/**
+ * D-39: Submit in Gas (D-13, ADR-001 §3.7). Gas presses ACGME's Submit only for a case the resident has confirmed in
+ * Gas: the match card must be ready, and the resident's tap must name this case and these exact form values. The
+ * script then reads the page once more and presses Submit only if every field still reads back as the resident saw
+ * it on the match card; otherwise it stops and reports which fields changed.
+ */
+import { FieldMap, Intended } from "./fieldmap";
+import { HELPERS, FillSite } from "./fillScript";
+import { fingerprint } from "./filingStatus";
+import { MatchCard } from "./matchCard";
+
+/** Made only by the Submit in Gas button's handler, from the case and card on screen. */
+export type Confirmation = {
+  caseId: string;
+  fingerprint: string;
+  /** The summary the resident saw ("All 9 match"). */
+  summary: string;
+};
+
+export const confirmationFor = (
+  caseId: string,
+  intended: Intended[],
+  card: MatchCard,
+): Confirmation => ({
+  caseId,
+  fingerprint: fingerprint(intended),
+  summary: card.summary,
+});
+
+export type SubmitMessage =
+  | { type: "refused"; reason: "path" | "password-field" }
+  | { type: "submitClicked"; mapVersion: number }
+  | { type: "submitStopped"; differs: string[]; reason: "changed" | "button" };
+
+const SUBMIT =
+  String.raw`
+(function (expected, entryPaths, mapVersion) {` +
+  HELPERS +
+  String.raw`
+  if (entryPaths.indexOf(location.pathname) < 0) return post({ type: "refused", reason: "path" });
+  if (document.querySelector('input[type="password"]')) return post({ type: "refused", reason: "password-field" });
+  var same = function (a, b) {
+    var x = a === null ? [] : [].concat(a), y = b === null ? [] : [].concat(b);
+    x = x.slice().sort(); y = y.slice().sort();
+    return x.length === y.length && x.every(function (v, i) { return v === y[i]; });
+  };
+  var differs = [], form = null;
+  expected.forEach(function (f) {
+    var el = locate(f);
+    if (!same(read(f, el), f.value)) differs.push(f.id);
+    var node = Array.isArray(el) ? el[0] : el;
+    if (!form && node && node.form) form = node.form;
+  });
+  if (differs.length) return post({ type: "submitStopped", differs: differs, reason: "changed" });
+  var buttons = form ? form.querySelectorAll('button[type="submit"], input[type="submit"]') : [];
+  if (buttons.length !== 1) return post({ type: "submitStopped", differs: [], reason: "button" });
+  post({ type: "submitClicked", mapVersion: mapVersion });
+  buttons[0].click();
+})`;
+
+/**
+ * The submit script, or null when the resident has not confirmed this case as it stands. Gas also checks
+ * `canInjectFill` on the tab's URL before injecting it.
+ */
+export function buildSubmitScript(
+  map: FieldMap,
+  caseId: string,
+  intended: Intended[],
+  card: MatchCard,
+  confirmation: Confirmation | null,
+  site: FillSite,
+): string | null {
+  if (!card.ready || !confirmation) return null;
+  if (confirmation.caseId !== caseId) return null;
+  if (confirmation.fingerprint !== fingerprint(intended)) return null;
+  if (confirmation.summary !== card.summary) return null;
+  const seen = new Map(card.rows.map((r) => [r.id, r.onPage]));
+  const expected = intended.map(({ id, label, type }) => ({
+    id,
+    label,
+    type,
+    value: seen.get(id) ?? null,
+  }));
+  return `${SUBMIT}(${JSON.stringify(expected)}, ${JSON.stringify(site.entryPaths)}, ${map.version});\ntrue;`;
+}
+
+export function parseSubmitMessage(data: string): SubmitMessage | null {
+  try {
+    const m = JSON.parse(data);
+    if (
+      m?.type === "refused" &&
+      (m.reason === "path" || m.reason === "password-field")
+    )
+      return m;
+    if (m?.type === "submitClicked" && typeof m.mapVersion === "number")
+      return { type: "submitClicked", mapVersion: m.mapVersion };
+    if (
+      m?.type === "submitStopped" &&
+      Array.isArray(m.differs) &&
+      m.differs.every((d: unknown) => typeof d === "string") &&
+      (m.reason === "changed" || m.reason === "button")
+    )
+      return { type: "submitStopped", differs: m.differs, reason: m.reason };
+  } catch {
+    // not ours
+  }
+  return null;
+}

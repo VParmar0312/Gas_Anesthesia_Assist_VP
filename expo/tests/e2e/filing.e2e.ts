@@ -22,6 +22,13 @@ import {
   nextFiling,
 } from "../../content/acgme/filingStatus";
 import { AcgmeCase } from "../../content/acgme/caseModel";
+import { matchCard } from "../../content/acgme/matchCard";
+import {
+  buildSubmitScript,
+  confirmationFor,
+  parseSubmitMessage,
+  SubmitMessage,
+} from "../../content/acgme/submitGate";
 import { startMockAcgme, MockAcgme } from "../mock-acgme/server";
 import { PATHS } from "../mock-acgme/pages";
 
@@ -230,5 +237,78 @@ test("after Submit the list read finds the case, and only then is it filed", asy
   assert.deepEqual(entry.values["Anesthesia type"], ["Spinal"]);
   assert.equal(entry.values.ASA, "2");
   assert.equal(entry.values["Patient Age"], "≥65 years");
+  await page.close();
+});
+
+async function filledCase(c: AcgmeCase) {
+  const { page, messages } = await signedInPage();
+  const subs: SubmitMessage[] = [];
+  await page.exposeFunction("__gasSubmit", (s: string) => {
+    const m = parseSubmitMessage(s);
+    if (m) subs.push(m);
+  });
+  const intended = intendedValues(c);
+  await page.evaluate(buildFillScript(fieldMap, intended, site()));
+  const m = messages[0];
+  assert.equal(m?.type, "filled");
+  if (m?.type !== "filled") throw new Error("not filled");
+  const card = matchCard(intended, m);
+  assert.equal(card.ready, true, card.summary);
+  return { page, intended, card, subs };
+}
+const submitVia = (script: string) =>
+  "window.__gasBridge = window.__gasSubmit;" + script;
+const painCase = (caseId: string): AcgmeCase => ({
+  ...header,
+  caseId,
+  kind: "pain",
+  ageBand: "12 to <65 years",
+  pain: "New patient evaluation",
+});
+
+test("Submit in Gas presses ACGME's Submit once, only for the confirmed case", async () => {
+  const c = painCase("G-3Q7U5");
+  const { page, intended, card, subs } = await filledCase(c);
+  const before = mock.submits;
+  const script = buildSubmitScript(
+    fieldMap,
+    c.caseId,
+    intended,
+    card,
+    confirmationFor(c.caseId, intended, card),
+    site(),
+  )!;
+  await page.evaluate(submitVia(script));
+  await page.waitForURL("**" + PATHS.list);
+  assert.deepEqual(subs, [{ type: "submitClicked", mapVersion: 1 }]);
+  assert.equal(mock.submits, before + 1);
+  assert.ok(mock.entries.some((e) => e.values["Case ID"] === c.caseId));
+  await page.close();
+});
+
+test("if the page changed after the resident reviewed it, Gas stops and does not submit", async () => {
+  const c = painCase("G-4R8V6");
+  const { page, intended, card, subs } = await filledCase(c);
+  const before = mock.submits;
+  // Someone changes the age on ACGME's page after the match card was shown.
+  const ageSelect = page
+    .locator("label", { hasText: "Patient Age" })
+    .locator("xpath=following-sibling::select");
+  await ageSelect.selectOption({ label: "≥65 years" });
+  const script = buildSubmitScript(
+    fieldMap,
+    c.caseId,
+    intended,
+    card,
+    confirmationFor(c.caseId, intended, card),
+    site(),
+  )!;
+  await page.evaluate(submitVia(script));
+  await page.waitForTimeout(100);
+  assert.deepEqual(subs, [
+    { type: "submitStopped", differs: ["patientAge"], reason: "changed" },
+  ]);
+  assert.equal(mock.submits, before);
+  assert.equal(page.url(), mock.url + PATHS.entry);
   await page.close();
 });

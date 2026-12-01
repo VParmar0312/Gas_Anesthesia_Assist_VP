@@ -95,15 +95,13 @@ export function parseFillMessage(data: string): FillMessage | null {
   return null;
 }
 
-const SCRIPT = String.raw`
-(function (payload, entryPaths) {
+/** Shared by every injected script: post to Gas, normalize text, find a field by its label, read it back. */
+export const HELPERS = String.raw`
   var post = function (m) {
     var s = JSON.stringify(m);
     if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(s);
     else if (window.__gasBridge) window.__gasBridge(s);
   };
-  if (entryPaths.indexOf(location.pathname) < 0) return post({ type: "refused", reason: "path" });
-  if (document.querySelector('input[type="password"]')) return post({ type: "refused", reason: "password-field" });
   var norm = function (s) { return (s || "").replace(/\s+/g, " ").trim(); };
   var labelText = function (input) {
     if (input.id) {
@@ -133,15 +131,6 @@ const SCRIPT = String.raw`
     }
     return null;
   };
-  var fire = function (el) {
-    el.dispatchEvent(new Event("input", { bubbles: true }));
-    el.dispatchEvent(new Event("change", { bubbles: true }));
-  };
-  var setValue = function (el, v) {
-    var proto = el.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
-    Object.getOwnPropertyDescriptor(proto, "value").set.call(el, v);
-    fire(el);
-  };
   var read = function (f, el) {
     if (!el) return null;
     if (f.type === "radio") {
@@ -157,6 +146,29 @@ const SCRIPT = String.raw`
       return o && o.value !== "" ? norm(o.textContent) : null;
     }
     return el.value === "" ? null : el.value;
+  };
+`;
+
+/** The guard every injected script starts with: right path, and never a page with a password field. */
+const GUARDS = String.raw`
+  if (entryPaths.indexOf(location.pathname) < 0) return post({ type: "refused", reason: "path" });
+  if (document.querySelector('input[type="password"]')) return post({ type: "refused", reason: "password-field" });
+`;
+
+const SCRIPT =
+  String.raw`
+(function (payload, entryPaths) {` +
+  HELPERS +
+  GUARDS +
+  String.raw`
+  var fire = function (el) {
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+  };
+  var setValue = function (el, v) {
+    var proto = el.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+    Object.getOwnPropertyDescriptor(proto, "value").set.call(el, v);
+    fire(el);
   };
   var notFound = [], notOffered = {}, found = {};
   var ordered = payload.fields.slice().sort(function (a, b) { return (b.id === "body") - (a.id === "body"); });
