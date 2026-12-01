@@ -6,6 +6,8 @@ import * as Haptics from 'expo-haptics';
 import { useLegacyStyles, LegacyColors } from '@/components/ui/legacyPalette';
 import { localAnesthetics } from '@/content/appstore/drugs.v1';
 import { Gender } from '@/content/appstore/types';
+import { VOLATILE_AGENTS, VASOACTIVE_DRUGS, ANTIBIOTIC_PROCEDURES } from '@/content/appstore/calculators.v1';
+import { bodyWeightV1, fluidsV1, bloodV1, localAnestheticV1, localVolumeV1, macV1, ponvV1, dripV1, opioidV1 } from '@/utils/calculatorsV1';
 
 type CalcTab = 'weight' | 'fluids' | 'blood' | 'local' | 'mac' | 'ponv' | 'drip' | 'abx';
 
@@ -42,131 +44,6 @@ function SectionHeader({ title }: { title: string }) {
   const { styles } = useLegacyStyles(makeStyles, CONTROLS);
   return <Text style={styles.sectionHeader}>{title}</Text>;
 }
-
-const VOLATILE_AGENTS = [
-  { name: 'Sevoflurane', mac: 2.0, macAwake: 0.6, macBar: 2.2, bloodGas: 0.65 },
-  { name: 'Desflurane', mac: 6.0, macAwake: 2.4, macBar: 6.6, bloodGas: 0.42 },
-  { name: 'Isoflurane', mac: 1.15, macAwake: 0.4, macBar: 1.3, bloodGas: 1.4 },
-];
-
-const VASOACTIVE_DRUGS = [
-  {
-    name: 'Norepinephrine',
-    unit: 'mcg/kg/min',
-    range: '0.01–0.5',
-    stdConc: 4,
-    stdVolume: 250,
-    defaultDose: 0.1,
-    minDose: 0.01,
-    maxDose: 0.5,
-    step: 0.01,
-  },
-  {
-    name: 'Epinephrine',
-    unit: 'mcg/kg/min',
-    range: '0.01–0.3',
-    stdConc: 4,
-    stdVolume: 250,
-    defaultDose: 0.05,
-    minDose: 0.01,
-    maxDose: 0.3,
-    step: 0.01,
-  },
-  {
-    name: 'Phenylephrine',
-    unit: 'mcg/kg/min',
-    range: '0.1–0.5',
-    stdConc: 40,
-    stdVolume: 250,
-    defaultDose: 0.2,
-    minDose: 0.05,
-    maxDose: 1.0,
-    step: 0.05,
-  },
-  {
-    name: 'Vasopressin',
-    unit: 'units/min',
-    range: '0.01–0.04',
-    stdConc: 20,
-    stdVolume: 250,
-    defaultDose: 0.02,
-    minDose: 0.01,
-    maxDose: 0.04,
-    step: 0.005,
-    fixedDose: true,
-  },
-  {
-    name: 'Dobutamine',
-    unit: 'mcg/kg/min',
-    range: '2–20',
-    stdConc: 250,
-    stdVolume: 250,
-    defaultDose: 5,
-    minDose: 1,
-    maxDose: 20,
-    step: 0.5,
-  },
-  {
-    name: 'Milrinone',
-    unit: 'mcg/kg/min',
-    range: '0.375–0.75',
-    stdConc: 20,
-    stdVolume: 100,
-    defaultDose: 0.375,
-    minDose: 0.1,
-    maxDose: 0.75,
-    step: 0.025,
-  },
-  {
-    name: 'Nitroglycerin',
-    unit: 'mcg/kg/min',
-    range: '0.1–3',
-    stdConc: 50,
-    stdVolume: 250,
-    defaultDose: 0.5,
-    minDose: 0.1,
-    maxDose: 5,
-    step: 0.1,
-  },
-  {
-    name: 'Nicardipine',
-    unit: 'mg/hr',
-    range: '5–15',
-    stdConc: 20,
-    stdVolume: 200,
-    defaultDose: 5,
-    minDose: 1,
-    maxDose: 15,
-    step: 0.5,
-    fixedDose: true,
-  },
-];
-
-const ANTIBIOTIC_PROCEDURES: { label: string; firstLine: string; dose: string; altPCN: string; redosing: string; timing: string }[] = [
-  { label: 'General / Incision (default)', firstLine: 'Cefazolin', dose: '2 g IV (<120 kg); 3 g IV (≥120 kg)', altPCN: 'Clindamycin 600 mg IV or Vancomycin 15 mg/kg IV', redosing: 'q4h (cefazolin); Vanco infusion start 60–120 min pre-incision', timing: 'Within 60 min before incision' },
-  { label: 'Cardiac / Open Heart', firstLine: 'Cefazolin', dose: '2 g IV (<120 kg); 3 g IV (≥120 kg)', altPCN: 'Vancomycin 15 mg/kg IV + Gentamicin 1.5 mg/kg', redosing: 'q4h (cefazolin); Vanco pre-CPB only', timing: 'Within 60 min before incision; before CPB' },
-  { label: 'Colorectal / Bowel', firstLine: 'Cefoxitin', dose: '2 g IV', altPCN: 'Clindamycin 600 mg IV + Gentamicin 5 mg/kg', redosing: 'q2h (cefoxitin); single dose adequate for most cases', timing: 'Within 60 min before incision' },
-  { label: 'Hip / Knee Arthroplasty', firstLine: 'Cefazolin', dose: '2 g IV (<120 kg); 3 g IV (≥120 kg)', altPCN: 'Vancomycin 15 mg/kg IV', redosing: 'q4h (cefazolin); Vanco pre-tourniquet if used', timing: 'Within 60 min before incision' },
-  { label: 'Neurosurgery / Craniotomy', firstLine: 'Cefazolin', dose: '2 g IV (<120 kg); 3 g IV (≥120 kg)', altPCN: 'Vancomycin 15 mg/kg IV', redosing: 'q4h (cefazolin)', timing: 'Within 60 min before incision' },
-  { label: 'Vascular (Arterial)', firstLine: 'Cefazolin', dose: '2 g IV (<120 kg); 3 g IV (≥120 kg)', altPCN: 'Vancomycin 15 mg/kg IV', redosing: 'q4h (cefazolin); Vanco single dose', timing: 'Within 60 min before incision' },
-  { label: 'Cesarean Section', firstLine: 'Cefazolin', dose: '2 g IV (<120 kg); 3 g IV (≥120 kg)', altPCN: 'Clindamycin 600 mg IV + Gentamicin 1.5 mg/kg', redosing: 'Single dose (most cases); q4h if prolonged', timing: 'Before skin incision (NOT at cord clamp per ACOG 2018)' },
-  { label: 'Appendectomy', firstLine: 'Cefoxitin', dose: '2 g IV', altPCN: 'Clindamycin 600 mg IV + Gentamicin 5 mg/kg', redosing: 'q2h or single dose if uncomplicated', timing: 'Within 60 min before incision' },
-  { label: 'Urologic (No Bowel Prep)', firstLine: 'Cefazolin', dose: '2 g IV (<120 kg); 3 g IV (≥120 kg)', altPCN: 'Trimethoprim-sulfamethoxazole or Fluoroquinolone', redosing: 'q4h (cefazolin)', timing: 'Within 60 min before incision' },
-  { label: 'Head & Neck (Clean-Contaminated)', firstLine: 'Ampicillin-sulbactam', dose: '3 g IV', altPCN: 'Clindamycin 600 mg IV + Gentamicin 1.5 mg/kg', redosing: 'q2h (amp-sulbactam)', timing: 'Within 60 min before incision' },
-];
-
-const OPIOID_EQUIANALGESIC = [
-  { name: 'Morphine IV', factor: 1.0, unit: 'mg' },
-  { name: 'Morphine PO', factor: 3.0, unit: 'mg' },
-  { name: 'Hydromorphone IV', factor: 0.2, unit: 'mg' },
-  { name: 'Hydromorphone PO', factor: 0.75, unit: 'mg' },
-  { name: 'Oxycodone PO', factor: 1.5, unit: 'mg' },
-  { name: 'Fentanyl IV', factor: 0.01, unit: 'mg' },
-  { name: 'Fentanyl Patch', factor: 0.1, unit: 'mcg/h patch (×24 for daily dose)' },
-  { name: 'Hydrocodone PO', factor: 1.5, unit: 'mg' },
-  { name: 'Codeine PO', factor: 6.67, unit: 'mg' },
-  { name: 'Tramadol PO', factor: 10.0, unit: 'mg' },
-];
 
 export default function CalculatorsScreen() {
   const { Colors, styles } = useLegacyStyles(makeStyles, CONTROLS);
@@ -215,146 +92,39 @@ export default function CalculatorsScreen() {
   const [opioidDose, setOpioidDose] = useState<number>(10);
 
   // ── Body Weight ──────────────────────────────────────────────────────────
-  const bodyWeightMetrics = useMemo(() => {
-    const heightCm = height;
-    const heightIn = heightCm / 2.54;
-    const inchesOver5ft = Math.max(heightIn - 60, 0);
-    const ibw = gender === 'male' ? 50 + 2.3 * inchesOver5ft : 45.5 + 2.3 * inchesOver5ft;
-    const lbm = gender === 'male'
-      ? 1.1 * weight - 128 * (weight / heightCm) * (weight / heightCm)
-      : 1.07 * weight - 148 * (weight / heightCm) * (weight / heightCm);
-    const abw = ibw + 0.4 * (weight - ibw);
-    const bmi = weight / ((heightCm / 100) * (heightCm / 100));
-    let bmiCategory = '';
-    if (bmi < 18.5) bmiCategory = 'Underweight';
-    else if (bmi < 25) bmiCategory = 'Normal';
-    else if (bmi < 30) bmiCategory = 'Overweight';
-    else if (bmi < 35) bmiCategory = 'Obese I';
-    else if (bmi < 40) bmiCategory = 'Obese II';
-    else bmiCategory = 'Obese III (Morbid)';
-    return {
-      ibw: Math.max(ibw, 0).toFixed(1),
-      lbm: Math.max(lbm, 0).toFixed(1),
-      abw: Math.max(abw, 0).toFixed(1),
-      bmi: bmi.toFixed(1),
-      bmiCategory,
-    };
-  }, [weight, height, gender]);
+  const bodyWeightMetrics = useMemo(() => bodyWeightV1(weight, height, gender), [weight, height, gender]);
 
   // ── Fluids ───────────────────────────────────────────────────────────────
-  const fluidCalcs = useMemo(() => {
-    const hourlyRate = weight <= 10 ? weight * 4 : weight <= 20 ? 40 + (weight - 10) * 2 : 60 + (weight - 20) * 1;
-    const npoDeficit = hourlyRate * npoHours;
-    const firstHour = (npoDeficit / 2) + hourlyRate;
-    const secondHour = (npoDeficit / 4) + hourlyRate;
-    return { hourlyRate: Math.round(hourlyRate), npoDeficit: Math.round(npoDeficit), firstHour: Math.round(firstHour), secondHour: Math.round(secondHour) };
-  }, [weight, npoHours]);
+  const fluidCalcs = useMemo(() => fluidsV1(weight, npoHours), [weight, npoHours]);
 
   // ── Blood ────────────────────────────────────────────────────────────────
-  const bloodCalcs = useMemo(() => {
-    let ebv: number;
-    if (age < 1) ebv = weight * 80;
-    else if (age < 12) ebv = weight * 75;
-    else if (gender === 'male') ebv = weight * 70;
-    else ebv = weight * 65;
-    const abl = hctInitial > 0 ? ebv * ((hctInitial - hctMinimum) / hctInitial) : 0;
-    const transfusionTrigger = hctMinimum / 3;
-    const mtp = abl < 0;
-    return { ebv: Math.round(ebv), abl: Math.round(Math.max(abl, 0)), transfusionTrigger: transfusionTrigger.toFixed(1), mtpRisk: mtp };
-  }, [weight, age, gender, hctInitial, hctMinimum]);
+  const bloodCalcs = useMemo(
+    () => bloodV1(weight, age, gender, hctInitial, hctMinimum),
+    [weight, age, gender, hctInitial, hctMinimum],
+  );
 
   // ── Local Anesthetic ─────────────────────────────────────────────────────
-  const laCalcs = useMemo(() => {
-    const la = localAnesthetics[selectedLA];
-    const maxDose = useEpi ? la.maxDoseWith : la.maxDoseWithout;
-    const totalDose = maxDose * weight;
-    return { name: la.name, maxPerKg: maxDose, totalMax: Math.round(totalDose), concentrations: la.concentration };
-  }, [selectedLA, useEpi, weight]);
+  const laCalcs = useMemo(() => localAnestheticV1(localAnesthetics[selectedLA], useEpi, weight), [selectedLA, useEpi, weight]);
 
   // ── MAC ──────────────────────────────────────────────────────────────────
-  const macCalcs = useMemo(() => {
-    const agent = VOLATILE_AGENTS[selectedAgent];
-    const ageMacAdj = age > 40 ? Math.max(agent.mac * (1 - 0.06 * (age - 40) / 10), agent.mac * 0.3) : agent.mac;
-    const n2oFraction = n2oPercent / 104;
-    const adjustedMAC = Math.max(ageMacAdj * (1 - n2oFraction) * (1 - opioidMACSavings / 100), 0);
-    const macAwakeAdj = agent.macAwake * (ageMacAdj / agent.mac);
-    const macBarAdj = agent.macBar * (ageMacAdj / agent.mac);
-    return {
-      baseMac: agent.mac.toFixed(2),
-      ageMac: ageMacAdj.toFixed(2),
-      finalMac: adjustedMAC.toFixed(2),
-      macAwake: macAwakeAdj.toFixed(2),
-      macBar: macBarAdj.toFixed(2),
-      bloodGas: agent.bloodGas,
-    };
-  }, [selectedAgent, age, n2oPercent, opioidMACSavings]);
+  const macCalcs = useMemo(
+    () => macV1(selectedAgent, age, n2oPercent, opioidMACSavings),
+    [selectedAgent, age, n2oPercent, opioidMACSavings],
+  );
 
   // ── PONV ─────────────────────────────────────────────────────────────────
   const ponvCalcs = useMemo(() => {
-    const score = [ponvFemale, ponvNonSmoker, ponvHistory, ponvOpioids].filter(Boolean).length;
-    const risks = [10, 20, 40, 60, 80];
-    const risk = risks[score];
-    let level: string;
-    let levelColor: string;
-    let recommendation: string;
-    if (score <= 1) {
-      level = 'Low';
-      levelColor = Colors.success;
-      recommendation = 'No prophylaxis required. Consider ondansetron at end of case if desired.';
-    } else if (score === 2) {
-      level = 'Moderate';
-      levelColor = Colors.orange;
-      recommendation = '1–2 antiemetics: Ondansetron 4 mg IV + Dexamethasone 4–8 mg IV at induction.';
-    } else {
-      level = 'High';
-      levelColor = Colors.emergency;
-      recommendation = 'Multimodal prophylaxis: Ondansetron 4 mg + Dexamethasone 8 mg + TIVA (propofol) + consider scopolamine patch.';
-    }
-    return { score, risk, level, levelColor, recommendation };
+    const result = ponvV1([ponvFemale, ponvNonSmoker, ponvHistory, ponvOpioids]);
+    const levelColor = result.level === 'Low' ? Colors.success : result.level === 'Moderate' ? Colors.orange : Colors.emergency;
+    return { ...result, levelColor };
   }, [ponvFemale, ponvNonSmoker, ponvHistory, ponvOpioids, Colors]);
 
   // ── Vasoactive Drip ──────────────────────────────────────────────────────
-  const dripCalcs = useMemo(() => {
-    const drug = VASOACTIVE_DRUGS[selectedDrip];
-    const concMgPerMl = drug.stdConc / drug.stdVolume;
-    let rateMLPerHr: number;
-
-    if (drug.fixedDose) {
-      if (drug.unit === 'units/min') {
-        rateMLPerHr = (dripDose * 60) / (concMgPerMl * 1000);
-      } else {
-        // mg/hr (nicardipine)
-        rateMLPerHr = dripDose / concMgPerMl;
-      }
-    } else {
-      // mcg/kg/min → mg/hr
-      rateMLPerHr = (dripDose * weight * 60) / (concMgPerMl * 1000);
-    }
-
-    const mcgPerMin = drug.unit === 'units/min' ? undefined : dripDose * weight;
-    return {
-      rateMLPerHr: rateMLPerHr.toFixed(1),
-      mcgPerMin: mcgPerMin?.toFixed(1),
-      concMgPerMl: concMgPerMl.toFixed(3),
-      stdMix: `${drug.stdConc} mg in ${drug.stdVolume} mL`,
-      concDisplay: `${(concMgPerMl * 1000).toFixed(0)} mcg/mL`,
-    };
-  }, [selectedDrip, dripDose, weight]);
+  const dripCalcs = useMemo(() => dripV1(VASOACTIVE_DRUGS[selectedDrip], dripDose, weight), [selectedDrip, dripDose, weight]);
 
   // ── Opioid Converter ─────────────────────────────────────────────────────
   // eslint-disable-next-line @typescript-eslint/no-unused-vars -- kept verbatim from the App Store v1.0.0 screen (opioid tab state is not rendered there)
-  const opioidCalcs = useMemo(() => {
-    const fromDrug = OPIOID_EQUIANALGESIC[selectedFromOpioid];
-    const morphineEquivalent = opioidDose / fromDrug.factor;
-    const medd = morphineEquivalent;
-    const highDose = medd >= 90;
-    const allConversions = OPIOID_EQUIANALGESIC.map(d => ({
-      name: d.name,
-      dose: (morphineEquivalent * d.factor).toFixed(1),
-      unit: d.unit,
-    }));
-    return { morphineEquivalent: morphineEquivalent.toFixed(1), medd: medd.toFixed(1), highDose, allConversions };
-  }, [selectedFromOpioid, opioidDose]);
+  const opioidCalcs = useMemo(() => opioidV1(selectedFromOpioid, opioidDose), [selectedFromOpioid, opioidDose]);
 
   // ── Render helpers ───────────────────────────────────────────────────────
 
@@ -523,13 +293,11 @@ export default function CalculatorsScreen() {
       <View style={styles.concentrationCard}>
         <Text style={styles.formulaTitle}>Volume by Concentration</Text>
         {laCalcs.concentrations.map(conc => {
-          const pct = parseFloat(conc) / 100;
-          const mgPerMl = pct * 1000;
-          const maxVol = laCalcs.totalMax / mgPerMl;
+          const { mgPerMl, maxVol } = localVolumeV1(laCalcs.totalMax, conc);
           return (
             <View key={conc} style={styles.concRow}>
               <Text style={styles.concLabel}>{conc} ({mgPerMl} mg/mL)</Text>
-              <Text style={styles.concValue}>{maxVol.toFixed(1)} mL max</Text>
+              <Text style={styles.concValue}>{maxVol} mL max</Text>
             </View>
           );
         })}

@@ -2,6 +2,7 @@ import React, { useState, useMemo, useCallback } from 'react';
 import { View, Text, ScrollView, Pressable, StyleSheet, Platform } from 'react-native';
 import { AlertCircle, CheckCircle2, AlertTriangle, ShieldAlert } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
+import { airwayRiskV1, stopBangRiskV1 } from '@/utils/calculatorsV1';
 import { useLegacyStyles, LegacyColors } from '@/components/ui/legacyPalette';
 
 const STOP_BANG_QUESTIONS = [
@@ -141,24 +142,16 @@ export default function AirwayAssessmentScreen() {
   const stopBangScore = useMemo(() => stopBang.filter(Boolean).length, [stopBang]);
   const lemonScore = useMemo(() => lemon.filter(Boolean).length, [lemon]);
 
-  const difficultyFactors = useMemo(() => [
-    mallampati >= 2,
-    thyromental === 1,
-    mouthOpening === 1,
-    neckMobility === 1,
-    interincisor === 1,
-  ].filter(Boolean).length, [mallampati, thyromental, mouthOpening, neckMobility, interincisor]);
+  const airwayRisk = useMemo(
+    () => airwayRiskV1({ mallampati, thyromental, mouthOpening, neckMobility, interincisor, lemonScore }),
+    [mallampati, thyromental, mouthOpening, neckMobility, interincisor, lemonScore],
+  );
+  const difficultyFactors = airwayRisk.difficultyFactors;
 
   const riskLevel = useMemo(() => {
-    const totalFactors = difficultyFactors + lemonScore;
-    if (difficultyFactors >= 3 || lemonScore >= 3 || mallampati === 3) {
-      return { level: 'HIGH RISK', color: Colors.emergency, numericScore: totalFactors };
-    }
-    if (difficultyFactors >= 2 || lemonScore >= 2 || mallampati === 2) {
-      return { level: 'MODERATE', color: Colors.orange, numericScore: totalFactors };
-    }
-    return { level: 'LOW RISK', color: Colors.success, numericScore: totalFactors };
-  }, [difficultyFactors, lemonScore, mallampati, Colors]);
+    const color = airwayRisk.level === 'HIGH RISK' ? Colors.emergency : airwayRisk.level === 'MODERATE' ? Colors.orange : Colors.success;
+    return { level: airwayRisk.level, color, numericScore: airwayRisk.numericScore };
+  }, [airwayRisk, Colors]);
 
   const backupPlan = useMemo(() => {
     if (riskLevel.level === 'HIGH RISK') {
@@ -196,9 +189,9 @@ export default function AirwayAssessmentScreen() {
   }, [riskLevel]);
 
   const stopBangRisk = useMemo(() => {
-    if (stopBangScore >= 5) return { level: 'High Risk OSA', color: Colors.emergency, implication: 'Discuss CPAP, avoid deep sedation, extended PACU monitoring. Optimize sleep apnea pre-op if elective.' };
-    if (stopBangScore >= 3) return { level: 'Intermediate Risk', color: Colors.orange, implication: 'Judicious sedation. Avoid benzodiazepines in elderly. Have reversal agents ready.' };
-    return { level: 'Low Risk', color: Colors.success, implication: 'Standard monitoring. Routine PACU care.' };
+    const r = stopBangRiskV1(stopBangScore);
+    const color = r.level === 'High Risk OSA' ? Colors.emergency : r.level === 'Intermediate Risk' ? Colors.orange : Colors.success;
+    return { ...r, color };
   }, [stopBangScore, Colors]);
 
   const tabs = [

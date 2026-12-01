@@ -7,6 +7,7 @@ import * as Haptics from 'expo-haptics';
 import { useLegacyStyles, LegacyColors } from '@/components/ui/legacyPalette';
 import { resolveV1Color } from '@/constants/legacyPalette';
 import { crisisProtocols } from '@/content/appstore/crisisProtocols.v1';
+import { dantroleneV1 } from '@/utils/calculatorsV1';
 
 export default function ProtocolDetailScreen() {
   const { Colors, styles } = useLegacyStyles(makeStyles);
@@ -31,13 +32,7 @@ export default function ProtocolDetailScreen() {
     });
   }, []);
 
-  const dantroleneDose = useMemo(() => {
-    return {
-      bolus: (2.5 * dantroleneWeight).toFixed(0),
-      maxTotal: (10 * dantroleneWeight).toFixed(0),
-      vials: Math.ceil((2.5 * dantroleneWeight) / 20),
-    };
-  }, [dantroleneWeight]);
+  const dantroleneDose = useMemo(() => dantroleneV1(dantroleneWeight), [dantroleneWeight]);
 
   if (!protocol) {
     return (

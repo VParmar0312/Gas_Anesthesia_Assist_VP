@@ -1,0 +1,250 @@
+/**
+ * G-32: the App Store v1.0.0 calculator formulas as pure functions (utils/calculatorsV1.ts). Every expected value is
+ * hand-computed from the v1 formula written beside it (regression: 2.0 shows exactly what v1 showed, D-12). Rounding is
+ * v1's: toFixed(n) or Math.round, as each screen did. Textbook verification of the formulas is Phase V.
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  airwayRiskV1,
+  bloodV1,
+  bodyWeightV1,
+  dantroleneV1,
+  dripV1,
+  fluidsV1,
+  localAnestheticV1,
+  localVolumeV1,
+  macV1,
+  opioidV1,
+  ponvV1,
+  stopBangRiskV1,
+} from "../utils/calculatorsV1";
+import {
+  OPIOID_EQUIANALGESIC,
+  VASOACTIVE_DRUGS,
+  VOLATILE_AGENTS,
+} from "../content/appstore/calculators.v1";
+import { localAnesthetics } from "../content/appstore/drugs.v1";
+
+const drug = (name: string) => {
+  const d = VASOACTIVE_DRUGS.find((x) => x.name === name);
+  assert.ok(d, name);
+  return d;
+};
+
+test("weight tab: Devine IBW, James LBM, adjusted weight and BMI class", () => {
+  // 170 cm = 66.93 in, 6.93 in over 5 ft. IBW 50 + 2.3 × 6.93 = 65.94; LBM 1.1 × 70 − 128 × (70/170)² = 55.30;
+  // ABW 65.94 + 0.4 × (70 − 65.94) = 67.56; BMI 70 / 1.7² = 24.2.
+  assert.deepEqual(bodyWeightV1(70, 170, "male"), {
+    ibw: "65.9",
+    lbm: "55.3",
+    abw: "67.6",
+    bmi: "24.2",
+    bmiCategory: "Normal",
+  });
+  // 160 cm = 62.99 in. IBW 45.5 + 2.3 × 2.99 = 52.38; LBM 1.07 × 60 − 148 × (60/160)² = 43.39;
+  // ABW 52.38 + 0.4 × 7.62 = 55.43; BMI 60 / 1.6² = 23.4.
+  assert.deepEqual(bodyWeightV1(60, 160, "female"), {
+    ibw: "52.4",
+    lbm: "43.4",
+    abw: "55.4",
+    bmi: "23.4",
+    bmiCategory: "Normal",
+  });
+  // Under 5 ft the inches over 5 ft clamp to 0: IBW = 50.0. BMI 120 / 1.5² = 53.3.
+  const short = bodyWeightV1(120, 150, "male");
+  assert.equal(short.ibw, "50.0");
+  assert.equal(short.bmiCategory, "Obese III (Morbid)");
+  assert.equal(bodyWeightV1(50, 170, "male").bmiCategory, "Underweight"); // 17.3
+  assert.equal(bodyWeightV1(80, 170, "male").bmiCategory, "Overweight"); // 27.7
+  assert.equal(bodyWeightV1(95, 170, "male").bmiCategory, "Obese I"); // 32.9
+  assert.equal(bodyWeightV1(110, 170, "male").bmiCategory, "Obese II"); // 38.1
+});
+
+test("fluids tab: 4-2-1 maintenance and the v1 NPO deficit split", () => {
+  // 70 kg: 60 + 50 = 110 mL/h; deficit 110 × 8 = 880; first hour 440 + 110 = 550; second 220 + 110 = 330.
+  assert.deepEqual(fluidsV1(70, 8), {
+    hourlyRate: 110,
+    npoDeficit: 880,
+    firstHour: 550,
+    secondHour: 330,
+  });
+  // 8 kg: 32 mL/h; deficit 192; first 96 + 32 = 128; second 48 + 32 = 80.
+  assert.deepEqual(fluidsV1(8, 6), {
+    hourlyRate: 32,
+    npoDeficit: 192,
+    firstHour: 128,
+    secondHour: 80,
+  });
+  assert.equal(fluidsV1(15, 1).hourlyRate, 50); // 40 + 5 × 2
+  assert.equal(fluidsV1(10, 1).hourlyRate, 40); // boundary: 10 × 4
+  assert.equal(fluidsV1(20, 1).hourlyRate, 60); // boundary: 40 + 10 × 2
+});
+
+test("blood tab: EBV by age and sex, allowable loss and Hct/3", () => {
+  // 70 kg adult man: EBV 4900; ABL 4900 × (40 − 25) / 40 = 1837.5 → 1838; trigger 25 / 3 = 8.3.
+  assert.deepEqual(bloodV1(70, 40, "male", 40, 25), {
+    ebv: 4900,
+    abl: 1838,
+    transfusionTrigger: "8.3",
+    mtpRisk: false,
+  });
+  assert.equal(bloodV1(5, 0.5, "male", 40, 25).ebv, 400); // < 1 y: 80 mL/kg
+  assert.equal(bloodV1(20, 5, "female", 40, 25).ebv, 1500); // < 12 y: 75 mL/kg
+  assert.equal(bloodV1(60, 30, "female", 40, 25).ebv, 3900); // adult woman: 65 mL/kg
+  assert.equal(bloodV1(60, 12, "male", 40, 25).ebv, 4200); // 12 is adult: 70 mL/kg
+  assert.equal(bloodV1(70, 40, "male", 0, 25).abl, 0); // Hct 0 guarded
+  // Minimum above the starting Hct: v1 shows 0 and sets its (unrendered) MTP flag.
+  const over = bloodV1(70, 40, "male", 25, 30);
+  assert.equal(over.abl, 0);
+  assert.equal(over.mtpRisk, true);
+});
+
+test("local tab: mg/kg × weight and the volume per concentration", () => {
+  const lido = localAnesthetics.find((l) => l.name === "Lidocaine")!;
+  const r = localAnestheticV1(lido, false, 70); // 4.5 × 70 = 315
+  assert.deepEqual(r, {
+    name: "Lidocaine",
+    maxPerKg: 4.5,
+    totalMax: 315,
+    concentrations: ["0.5%", "1%", "1.5%", "2%"],
+  });
+  assert.equal(localAnestheticV1(lido, true, 70).totalMax, 490); // 7 × 70
+  assert.deepEqual(localVolumeV1(315, "1%"), { mgPerMl: 10, maxVol: "31.5" });
+  assert.deepEqual(localVolumeV1(315, "0.25%"), {
+    mgPerMl: 2.5,
+    maxVol: "126.0",
+  });
+  const bupi = localAnesthetics.find((l) => l.name === "Bupivacaine")!;
+  assert.equal(localAnestheticV1(bupi, false, 63).totalMax, 158); // 2.5 × 63 = 157.5 → 158
+});
+
+test("MAC tab: linear 6% per decade over 40, 30% floor, N2O 104%, opioid saving", () => {
+  assert.equal(VOLATILE_AGENTS[0].name, "Sevoflurane");
+  assert.deepEqual(macV1(0, 40, 0, 0), {
+    baseMac: "2.00",
+    ageMac: "2.00",
+    finalMac: "2.00",
+    macAwake: "0.60",
+    macBar: "2.20",
+    bloodGas: 0.65,
+  });
+  // 80 y: 2 × (1 − 0.06 × 4) = 1.52; with 52% N2O: 1.52 × 0.5 = 0.76; awake 0.6 × 0.76 = 0.456; BAR 2.2 × 0.76 = 1.672.
+  const old = macV1(0, 80, 52, 0);
+  assert.equal(old.ageMac, "1.52");
+  assert.equal(old.finalMac, "0.76");
+  assert.equal(old.macAwake, "0.46");
+  assert.equal(old.macBar, "1.67");
+  assert.equal(macV1(0, 200, 0, 0).ageMac, "0.60"); // floor 0.3 × 2
+  assert.equal(macV1(1, 30, 0, 50).finalMac, "3.00"); // desflurane 6 × 0.5; no change under 40
+  assert.equal(macV1(2, 40, 104, 0).finalMac, "0.00"); // 104% N2O alone is 1 MAC
+});
+
+test("PONV tab: Apfel count, risk and v1 level", () => {
+  assert.deepEqual(
+    [0, 1, 2, 3, 4].map((n) => {
+      const r = ponvV1([n > 0, n > 1, n > 2, n > 3]);
+      return [r.score, r.risk, r.level];
+    }),
+    [
+      [0, 10, "Low"],
+      [1, 20, "Low"],
+      [2, 40, "Moderate"],
+      [3, 60, "High"],
+      [4, 80, "High"],
+    ],
+  );
+  assert.match(
+    ponvV1([true, true, false, false]).recommendation,
+    /^1–2 antiemetics/,
+  );
+});
+
+test("drip tab: v1 pump rates for every preset", () => {
+  // Norepinephrine 4 mg / 250 mL = 0.016 mg/mL; 0.1 × 70 × 60 / 16 = 26.25 → 26.3 mL/h; 7.0 mcg/min.
+  assert.deepEqual(dripV1(drug("Norepinephrine"), 0.1, 70), {
+    rateMLPerHr: "26.3",
+    mcgPerMin: "7.0",
+    concMgPerMl: "0.016",
+    stdMix: "4 mg in 250 mL",
+    concDisplay: "16 mcg/mL",
+  });
+  assert.equal(dripV1(drug("Phenylephrine"), 0.2, 80).rateMLPerHr, "6.0"); // 0.2×80×60/160
+  assert.equal(dripV1(drug("Dobutamine"), 5, 70).rateMLPerHr, "21.0"); // 5×70×60/1000
+  assert.equal(dripV1(drug("Milrinone"), 0.375, 80).rateMLPerHr, "9.0"); // 0.375×80×60/200
+  assert.equal(dripV1(drug("Nitroglycerin"), 0.5, 70).rateMLPerHr, "10.5"); // 0.5×70×60/200
+  assert.equal(dripV1(drug("Epinephrine"), 0.05, 70).rateMLPerHr, "13.1"); // 210/16 = 13.125
+  // Nicardipine 20 mg / 200 mL = 0.1 mg/mL; 5 mg/h / 0.1 = 50 mL/h.
+  assert.equal(dripV1(drug("Nicardipine"), 5, 70).rateMLPerHr, "50.0");
+});
+
+test("opioid table (computed, not rendered in v1): dose / factor = IV morphine equivalent", () => {
+  const r = opioidV1(0, 10); // morphine IV 10 mg
+  assert.equal(r.morphineEquivalent, "10.0");
+  assert.equal(r.highDose, false);
+  assert.deepEqual(
+    r.allConversions.map((c) => [c.name, c.dose]),
+    OPIOID_EQUIANALGESIC.map((d) => [d.name, (10 * d.factor).toFixed(1)]),
+  );
+  assert.equal(r.allConversions[1].dose, "30.0"); // morphine PO factor 3
+  assert.equal(r.allConversions[8].dose, "66.7"); // codeine factor 6.67
+  assert.equal(opioidV1(1, 30).morphineEquivalent, "10.0"); // 30 mg PO / 3
+  assert.equal(opioidV1(0, 90).highDose, true); // ≥ 90 flagged
+});
+
+test("v1 airway screen: exam factors, LEMON and STOP-BANG levels", () => {
+  const exam = {
+    mallampati: 1,
+    thyromental: 0,
+    mouthOpening: 0,
+    neckMobility: 0,
+    interincisor: 0,
+    lemonScore: 0,
+  };
+  assert.deepEqual(airwayRiskV1(exam), {
+    difficultyFactors: 0,
+    numericScore: 0,
+    level: "LOW RISK",
+  });
+  assert.equal(airwayRiskV1({ ...exam, mallampati: 2 }).level, "MODERATE");
+  assert.equal(airwayRiskV1({ ...exam, mallampati: 3 }).level, "HIGH RISK");
+  assert.equal(
+    airwayRiskV1({ ...exam, thyromental: 1, neckMobility: 1 }).level,
+    "MODERATE",
+  );
+  assert.deepEqual(
+    airwayRiskV1({
+      ...exam,
+      thyromental: 1,
+      neckMobility: 1,
+      mouthOpening: 1,
+      lemonScore: 1,
+    }),
+    {
+      difficultyFactors: 3,
+      numericScore: 4,
+      level: "HIGH RISK",
+    },
+  );
+  assert.equal(airwayRiskV1({ ...exam, lemonScore: 2 }).level, "MODERATE");
+  assert.equal(airwayRiskV1({ ...exam, lemonScore: 3 }).level, "HIGH RISK");
+  assert.deepEqual(
+    [2, 3, 4, 5, 8].map((s) => stopBangRiskV1(s).level),
+    [
+      "Low Risk",
+      "Intermediate Risk",
+      "Intermediate Risk",
+      "High Risk OSA",
+      "High Risk OSA",
+    ],
+  );
+});
+
+test("v1 MH card: 2.5 mg/kg bolus, 10 mg/kg total, 20 mg vials", () => {
+  assert.deepEqual(dantroleneV1(70), {
+    bolus: "175",
+    maxTotal: "700",
+    vials: 9,
+  }); // 175 / 20 = 8.75 → 9
+  assert.deepEqual(dantroleneV1(8), { bolus: "20", maxTotal: "80", vials: 1 });
+});

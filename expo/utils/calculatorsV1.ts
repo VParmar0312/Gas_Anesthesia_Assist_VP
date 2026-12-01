@@ -1,0 +1,274 @@
+/**
+ * The App Store v1.0.0 calculator formulas, moved out of the v1 screens verbatim (G-32): the clinical calculators
+ * (app/appstore/calculators.tsx), the airway assessment (app/appstore/airway.tsx) and the MH protocol's dantrolene card
+ * (app/appstore/crisis/[protocolId].tsx). Each expression keeps v1's order of operations and rounding, so the screens
+ * show exactly what v1 showed (D-12; proved by a text diff of the web build before and after, ledger G-32). Colours stay
+ * in the screens; these functions return levels. Textbook verification is Phase V; any change goes to Corrections.
+ */
+import type { LocalAnesthetic } from "../content/appstore/types";
+import {
+  OPIOID_EQUIANALGESIC,
+  VOLATILE_AGENTS,
+  type VasoactiveV1,
+} from "../content/appstore/calculators.v1";
+
+export type SexV1 = "male" | "female";
+
+/** Weight tab: Devine IBW from inches over 5 ft, James lean body mass, adjusted weight with factor 0.4, BMI class. */
+export function bodyWeightV1(weight: number, heightCm: number, gender: SexV1) {
+  const heightIn = heightCm / 2.54;
+  const inchesOver5ft = Math.max(heightIn - 60, 0);
+  const ibw =
+    gender === "male" ? 50 + 2.3 * inchesOver5ft : 45.5 + 2.3 * inchesOver5ft;
+  const lbm =
+    gender === "male"
+      ? 1.1 * weight - 128 * (weight / heightCm) * (weight / heightCm)
+      : 1.07 * weight - 148 * (weight / heightCm) * (weight / heightCm);
+  const abw = ibw + 0.4 * (weight - ibw);
+  const bmi = weight / ((heightCm / 100) * (heightCm / 100));
+  let bmiCategory = "";
+  if (bmi < 18.5) bmiCategory = "Underweight";
+  else if (bmi < 25) bmiCategory = "Normal";
+  else if (bmi < 30) bmiCategory = "Overweight";
+  else if (bmi < 35) bmiCategory = "Obese I";
+  else if (bmi < 40) bmiCategory = "Obese II";
+  else bmiCategory = "Obese III (Morbid)";
+  return {
+    ibw: Math.max(ibw, 0).toFixed(1),
+    lbm: Math.max(lbm, 0).toFixed(1),
+    abw: Math.max(abw, 0).toFixed(1),
+    bmi: bmi.toFixed(1),
+    bmiCategory,
+  };
+}
+
+/** Fluids tab: 4-2-1 maintenance, NPO deficit = maintenance × hours, first hour half, second hour a quarter. */
+export function fluidsV1(weight: number, npoHours: number) {
+  const hourlyRate =
+    weight <= 10
+      ? weight * 4
+      : weight <= 20
+        ? 40 + (weight - 10) * 2
+        : 60 + (weight - 20) * 1;
+  const npoDeficit = hourlyRate * npoHours;
+  const firstHour = npoDeficit / 2 + hourlyRate;
+  const secondHour = npoDeficit / 4 + hourlyRate;
+  return {
+    hourlyRate: Math.round(hourlyRate),
+    npoDeficit: Math.round(npoDeficit),
+    firstHour: Math.round(firstHour),
+    secondHour: Math.round(secondHour),
+  };
+}
+
+/** Blood tab: EBV 80 / 75 / 70 / 65 mL/kg by age and sex; ABL = EBV × (Hct i − Hct min) / Hct i; Hgb ≈ Hct / 3. */
+export function bloodV1(
+  weight: number,
+  age: number,
+  gender: SexV1,
+  hctInitial: number,
+  hctMinimum: number,
+) {
+  let ebv: number;
+  if (age < 1) ebv = weight * 80;
+  else if (age < 12) ebv = weight * 75;
+  else if (gender === "male") ebv = weight * 70;
+  else ebv = weight * 65;
+  const abl =
+    hctInitial > 0 ? ebv * ((hctInitial - hctMinimum) / hctInitial) : 0;
+  const transfusionTrigger = hctMinimum / 3;
+  return {
+    ebv: Math.round(ebv),
+    abl: Math.round(Math.max(abl, 0)),
+    transfusionTrigger: transfusionTrigger.toFixed(1),
+    mtpRisk: abl < 0,
+  };
+}
+
+/** Local tab: mg/kg maximum (with or without epinephrine) × weight, rounded to whole mg. */
+export function localAnestheticV1(
+  la: LocalAnesthetic,
+  useEpi: boolean,
+  weight: number,
+) {
+  const maxDose = useEpi ? la.maxDoseWith : la.maxDoseWithout;
+  const totalDose = maxDose * weight;
+  return {
+    name: la.name,
+    maxPerKg: maxDose,
+    totalMax: Math.round(totalDose),
+    concentrations: la.concentration,
+  };
+}
+
+/** Local tab, per concentration: percent → mg/mL (× 10) and the volume that holds the rounded maximum. */
+export function localVolumeV1(totalMax: number, concentration: string) {
+  const pct = parseFloat(concentration) / 100;
+  const mgPerMl = pct * 1000;
+  const maxVol = totalMax / mgPerMl;
+  return { mgPerMl, maxVol: maxVol.toFixed(1) };
+}
+
+/**
+ * MAC tab: 6% per decade over 40, linear (not compounded as in the 2.0 tool G-22), floored at 30% of base MAC;
+ * N2O MAC 104%; opioid saving as a percent; MAC-awake and MAC-BAR scaled by the same age factor.
+ */
+export function macV1(
+  agentIndex: number,
+  age: number,
+  n2oPercent: number,
+  opioidMACSavings: number,
+) {
+  const agent = VOLATILE_AGENTS[agentIndex];
+  const ageMacAdj =
+    age > 40
+      ? Math.max(agent.mac * (1 - (0.06 * (age - 40)) / 10), agent.mac * 0.3)
+      : agent.mac;
+  const n2oFraction = n2oPercent / 104;
+  const adjustedMAC = Math.max(
+    ageMacAdj * (1 - n2oFraction) * (1 - opioidMACSavings / 100),
+    0,
+  );
+  const macAwakeAdj = agent.macAwake * (ageMacAdj / agent.mac);
+  const macBarAdj = agent.macBar * (ageMacAdj / agent.mac);
+  return {
+    baseMac: agent.mac.toFixed(2),
+    ageMac: ageMacAdj.toFixed(2),
+    finalMac: adjustedMAC.toFixed(2),
+    macAwake: macAwakeAdj.toFixed(2),
+    macBar: macBarAdj.toFixed(2),
+    bloodGas: agent.bloodGas,
+  };
+}
+
+export type PonvLevelV1 = "Low" | "Moderate" | "High";
+
+/** PONV tab: simplified Apfel count; 10 / 20 / 40 / 60 / 80% by factors; v1 recommendation text by level. */
+export function ponvV1(factors: boolean[]) {
+  const score = factors.filter(Boolean).length;
+  const risks = [10, 20, 40, 60, 80];
+  const risk = risks[score];
+  let level: PonvLevelV1;
+  let recommendation: string;
+  if (score <= 1) {
+    level = "Low";
+    recommendation =
+      "No prophylaxis required. Consider ondansetron at end of case if desired.";
+  } else if (score === 2) {
+    level = "Moderate";
+    recommendation =
+      "1–2 antiemetics: Ondansetron 4 mg IV + Dexamethasone 4–8 mg IV at induction.";
+  } else {
+    level = "High";
+    recommendation =
+      "Multimodal prophylaxis: Ondansetron 4 mg + Dexamethasone 8 mg + TIVA (propofol) + consider scopolamine patch.";
+  }
+  return { score, risk, level, recommendation };
+}
+
+/**
+ * Drip tab: standard mix concentration (mg/mL) and pump rate. Weight-based drugs: mcg/kg/min × kg × 60 / (mg/mL × 1000).
+ * Vasopressin (units/min): v1 divides by concentration × 1000 as if units were micrograms; kept as v1 for parity and
+ * listed for review (TESTFLIGHT-REVIEW item 20). Nicardipine (mg/hr): mg/hr / (mg/mL).
+ */
+export function dripV1(drug: VasoactiveV1, dripDose: number, weight: number) {
+  const concMgPerMl = drug.stdConc / drug.stdVolume;
+  let rateMLPerHr: number;
+  if (drug.fixedDose) {
+    if (drug.unit === "units/min") {
+      rateMLPerHr = (dripDose * 60) / (concMgPerMl * 1000);
+    } else {
+      rateMLPerHr = dripDose / concMgPerMl;
+    }
+  } else {
+    rateMLPerHr = (dripDose * weight * 60) / (concMgPerMl * 1000);
+  }
+  const mcgPerMin = drug.unit === "units/min" ? undefined : dripDose * weight;
+  return {
+    rateMLPerHr: rateMLPerHr.toFixed(1),
+    mcgPerMin: mcgPerMin?.toFixed(1),
+    concMgPerMl: concMgPerMl.toFixed(3),
+    stdMix: `${drug.stdConc} mg in ${drug.stdVolume} mL`,
+    concDisplay: `${(concMgPerMl * 1000).toFixed(0)} mcg/mL`,
+  };
+}
+
+/** Opioid table (computed but not rendered in v1): dose / factor = IV morphine equivalent; ≥ 90 flagged. */
+export function opioidV1(fromIndex: number, dose: number) {
+  const fromDrug = OPIOID_EQUIANALGESIC[fromIndex];
+  const morphineEquivalent = dose / fromDrug.factor;
+  const medd = morphineEquivalent;
+  return {
+    morphineEquivalent: morphineEquivalent.toFixed(1),
+    medd: medd.toFixed(1),
+    highDose: medd >= 90,
+    allConversions: OPIOID_EQUIANALGESIC.map((d) => ({
+      name: d.name,
+      dose: (morphineEquivalent * d.factor).toFixed(1),
+      unit: d.unit,
+    })),
+  };
+}
+
+export type AirwayRiskV1 = "HIGH RISK" | "MODERATE" | "LOW RISK";
+
+/** Airway tab: count of exam findings (Mallampati ≥ 2 and four limited findings), combined with the LEMON count. */
+export function airwayRiskV1(exam: {
+  mallampati: number;
+  thyromental: number;
+  mouthOpening: number;
+  neckMobility: number;
+  interincisor: number;
+  lemonScore: number;
+}) {
+  const { mallampati, lemonScore } = exam;
+  const difficultyFactors = [
+    mallampati >= 2,
+    exam.thyromental === 1,
+    exam.mouthOpening === 1,
+    exam.neckMobility === 1,
+    exam.interincisor === 1,
+  ].filter(Boolean).length;
+  const numericScore = difficultyFactors + lemonScore;
+  let level: AirwayRiskV1 = "LOW RISK";
+  if (difficultyFactors >= 3 || lemonScore >= 3 || mallampati === 3)
+    level = "HIGH RISK";
+  else if (difficultyFactors >= 2 || lemonScore >= 2 || mallampati === 2)
+    level = "MODERATE";
+  return { difficultyFactors, numericScore, level };
+}
+
+export type StopBangLevelV1 =
+  "High Risk OSA" | "Intermediate Risk" | "Low Risk";
+
+/** STOP-BANG tab of the v1 airway screen: ≥ 5 high, ≥ 3 intermediate, with v1's implication text. */
+export function stopBangRiskV1(score: number): {
+  level: StopBangLevelV1;
+  implication: string;
+} {
+  if (score >= 5)
+    return {
+      level: "High Risk OSA",
+      implication:
+        "Discuss CPAP, avoid deep sedation, extended PACU monitoring. Optimize sleep apnea pre-op if elective.",
+    };
+  if (score >= 3)
+    return {
+      level: "Intermediate Risk",
+      implication:
+        "Judicious sedation. Avoid benzodiazepines in elderly. Have reversal agents ready.",
+    };
+  return {
+    level: "Low Risk",
+    implication: "Standard monitoring. Routine PACU care.",
+  };
+}
+
+/** MH protocol card: 2.5 mg/kg bolus, 10 mg/kg cumulative, 20 mg vials for the bolus. */
+export function dantroleneV1(weight: number) {
+  return {
+    bolus: (2.5 * weight).toFixed(0),
+    maxTotal: (10 * weight).toFixed(0),
+    vials: Math.ceil((2.5 * weight) / 20),
+  };
+}
