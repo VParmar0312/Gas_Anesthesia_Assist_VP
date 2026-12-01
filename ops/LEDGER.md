@@ -18,7 +18,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | D. Case log and ACGME filing | 39 | 50 | In progress; 1 blocked |
 | E. Paste-to-plan | 2 | 36 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
-| G. Calculators | 0 | 41 | Not started; 1 blocked |
+| G. Calculators | 1 | 41 | In progress; 1 blocked |
 | H. Regional anesthesia atlas | 0 | 35 | Not started |
 | I. Program director side | 0 | 20 | Not started |
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
@@ -46,6 +46,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 
 | Page or unit | Old | New | Source | Commit |
 |---|---|---|---|---|
+| Tools: Allowable blood loss model (`/tool/blood`), formula | "EBV × (initial Hct − target Hct) / initial Hct" (5525 mL, 35% → 30%: 789 mL) | "EBV × (initial Hct − target Hct) / average Hct" (same case: 850 mL); scope notes the M&M red-cell method | Barash, Cullen, and Stoelting's Clinical Anesthesia 9e, ch 17 (allowable blood loss formula, average hematocrit); Morgan & Mikhail 7e ch 51 worked example (about 800 mL) for comparison | 2b23018 |
 | Anticoagulation table: apixaban, rivaroxaban, edoxaban, dabigatran (hold wording, notes) | "High (treatment) dose … Low (prophylactic, 2.5 mg twice daily) dose" and similar | "High dose … Low dose …" with the guideline's indication-based definitions in the notes (apixaban 2.5 mg twice daily for atrial fibrillation is high dose; edoxaban has no low-dose regimen) | ASRA Pain Medicine antithrombotic guideline, 5th ed. (Kopp et al., Reg Anesth Pain Med 2026;51:1233–1261), Table 1 and the agent sections | 78ad779 |
 | Anticoagulation table: 7 rows added (not changes) | — | Enoxaparin twice-daily prophylaxis; cilostazol; cangrelor; GP IIb/IIIa inhibitors; parenteral thrombin inhibitors; thrombolytics; herbals | ASRA Pain Medicine antithrombotic guideline, 5th ed. (Kopp et al., Reg Anesth Pain Med 2026;51:1233–1261), Table 1 and the agent sections | 78ad779 |
 | Pediatric sizing and doses: succinylcholine dose rule (reversal) | 2 mg/kg when age < 1 year (commit 9bddb14) | 2 mg/kg when weight < 2 kg, otherwise 1.5 mg/kg (the v1.0.0 rule) | Owner decision D-30 (kept until a pediatric anesthesiologist reviews it); GAS2-C2 | 5e2a846 |
@@ -296,7 +297,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 
 | Item | Status | Evidence | Notes |
 |---|---|---|---|
-| G-01 Calculator framework | todo |  | Registry, explicit units, formula and source shown, results clear on any change |
+| G-01 Calculator framework | done | commit 2b23018; expo/tests/tool-framework.test.ts (3); content/validate.ts textbook-citation rule; Playwright /tool/blood 5525/35/30 -> 850 mL with Barash and M&M cited, /tool/hemodynamics and /tool/fluid cite M&M; 0 page errors | Registry, explicit units, formula and source shown, results clear on any change Registry, units, limits, formula, clear-on-change already existed (refurbishment); added kind and the citation rule; 1 correction (blood loss) |
 | G-02 Keypad or slider input, choice remembered | todo |  |  |
 | G-03 Body weights: IBW, PBW, adjusted, lean, BMI, BSA | todo |  | K29; Devine, ARDSNet, Janmahasatian, Mosteller; fixtures |
 | G-04 Adult ETT size and depth | todo |  | Pediatric sizing withheld (D-05) |

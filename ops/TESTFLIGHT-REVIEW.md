@@ -8,7 +8,7 @@ at, the source used and where the change is logged.
 **How to use it in TestFlight:** open each route in the app (Library search finds every entry by name), compare with
 the source, and write the result in the last column. Answers move to `ops/DECISIONS.md` like any owner decision.
 
-**Status on 30 November 2026:** 10 items. Phase V (verification of every v1 drug, calculator and protocol against the
+**Status on 2 December 2026:** 11 items. Phase V (verification of every v1 drug, calculator and protocol against the
 textbooks, 98 ledger rows) adds items here as each row is done.
 
 | # | Area and where in the app | What to check | Source used | Logged in | Attending result |
@@ -23,3 +23,4 @@ textbooks, 98 ledger rows) adds items here as each row is done.
 | 8 | **Drug monographs (67, v1).** OR → Tools → Drug reference; Library | Doses, onset, duration, cautions as shipped in v1.0.0; not yet verified | v1.0.0 content | Phase V rows "V-drug …" | |
 | 9 | **Calculators (v1).** OR → Tools → Calculators | Formulas shown with each result (D-14); not yet verified against textbooks | v1.0.0 content | Phase V rows "V-calc …" | |
 | 10 | **How cases count.** Log tab → How cases count; Log tab → Experience progress | Which form entries count toward each minimum, the nesting, the FAQ counting rules, and pace and forecast wording. A combined spinal-epidural is counted as both spinal and epidural; not yet confirmed against the ACGME's own guidance (D-02a) | ACGME Program Requirements 2026 §4.4.b–c and FAQ (`ops/ACGME-RULES.md`) | D-16, D-19, D-02a | (factual; any attending, the program director or the owner) |
+| 11 | **Allowable blood loss formula.** OR → Tools → Calculators → Allowable blood loss model | Denominator changed from the initial hematocrit to the average of initial and target (Barash); M&M's red-cell method gives a similar figure; also the new textbook citations on Hemodynamic arithmetic (MAP estimate, SVR, PVR) and 4–2–1 | Barash 9e ch 17; Morgan & Mikhail 7e ch 5, 20, 51 | Ledger Corrections (2b23018); G-01 | |
