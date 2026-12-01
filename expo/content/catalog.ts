@@ -368,7 +368,7 @@ export const topics: Entry[] = [
         body: "Record the antithrombotic, indication and dose, last administration, renal function, planned block, catheter status and event (placement, removal or restart). Intervals for these events are not interchangeable.",
       },
       {
-        title: "Timing table withheld",
+        title: "Timing table",
         body: "Hold and restart intervals for each agent are in the anticoagulation table in the library. Open the fifth-edition guideline and follow the locally adopted protocol; do not infer timing from another drug or dose.",
       },
     ],

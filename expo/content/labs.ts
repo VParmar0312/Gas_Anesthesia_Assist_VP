@@ -37,7 +37,7 @@ export const labGroups: LabGroup[] = [
     interpretation:
       "Review counts, differential and trends together. This reference does not set a transfusion or neuraxial threshold.",
     limitation:
-      "A reference interval is not a treatment trigger. The old single platelet clearance and universal transfusion rules are intentionally withheld.",
+      "A reference interval is not a treatment trigger.",
   },
   {
     id: "coagulation-labs",
@@ -76,7 +76,7 @@ export const labGroups: LabGroup[] = [
     interpretation:
       "Review the reporting laboratory’s intervals and the clinical question with the responsible team.",
     limitation:
-      "The former universal hepatic thresholds and automatic dose-reduction statements remain withheld. This is an incomplete reference.",
+      "A reference interval is not a dose-adjustment rule; use drug-specific labeling for hepatic dosing.",
   },
   {
     id: "cardiac-labs",

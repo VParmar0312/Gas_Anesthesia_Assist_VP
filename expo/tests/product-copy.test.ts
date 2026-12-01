@@ -22,6 +22,9 @@ const banned = [
   /clinical ownership/i,
   /this build is for review/i,
   /reconciliation draft/i,
+  // D-35 (1 Dec 2026): the TestFlight build is a true prototype; no withheld or incomplete notices.
+  /\bwithheld\b/i,
+  /incomplete reference/i,
 ];
 
 function files(dir: string): string[] {

@@ -2,7 +2,7 @@
  * The anticoagulation table shown in Gas (v1 references screen, library entry, 2.0 checklist), corrected against the
  * ASRA Pain Medicine guideline, 5th edition (D-29, row V-calc Anticoagulant table). The App Store v1.0.0 rows stay
  * verbatim in content/appstore/drugs.v1.ts (`anticoagulants`) as history; every difference is in the ledger's
- * Corrections table. Same 16 agents, same names and fields as v1, so nothing in the v1 table is withheld (D-12).
+ * Corrections table. Same 16 agents, same names and fields as v1, so every v1 row stays visible (D-12).
  *
  * Source (read 30 Nov 2026 from the PDF in the studio Drive): Kopp SL, Vandermeulen E, McBane RD, Perlas A, Leffert L,
  * Horlocker T. Regional anesthesia in the patient receiving antithrombotic or thrombolytic therapy: American Society of

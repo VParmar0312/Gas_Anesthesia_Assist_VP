@@ -1,5 +1,5 @@
 /**
- * Gas v1.0.0 (App Store) content as library entries (owner decision D-12: nothing withheld).
+ * Gas v1.0.0 (App Store) content as library entries (owner decision D-12: everything visible).
  *
  * The App Store data is kept verbatim in `drugs.v1.ts` and `crisisProtocols.v1.ts`. This module only reshapes it into
  * catalog entries so search, favorites and the library show every monograph. Textbook cross-checks add citations in
