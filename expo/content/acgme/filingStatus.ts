@@ -44,6 +44,9 @@ export function nextFiling(s: FilingState, e: FilingEvent): FilingState {
     case "saved":
       if (s.status === "draft" || s.status === "ready")
         return { status: e.complete ? "ready" : "draft" };
+      // A case imported from the ACGME list (D-28) records its values at the first complete save.
+      if (s.status === "filed" && s.fingerprint === "imported")
+        return e.complete ? { ...s, fingerprint: e.fingerprint } : s;
       if (s.status === "filed" || s.status === "changed")
         return {
           ...s,

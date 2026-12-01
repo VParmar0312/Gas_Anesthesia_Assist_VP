@@ -69,6 +69,7 @@ test("the independence statement is shown with the minimums, the export, the fil
     "features/HowCasesCount.tsx",
     "features/filing/MatchCardView.tsx",
     "features/filing/CopyFields.tsx",
+    "features/filing/ReconcileView.tsx",
     "content/acgme/exportCases.ts",
   ])
     assert.match(
