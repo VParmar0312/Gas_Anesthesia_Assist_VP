@@ -35,6 +35,8 @@ import {
   LocalProduct,
   localProducts,
 } from "../utils/localAnesthetic";
+import { correctedCalcium, correctedSodium } from "../utils/electrolytes";
+import { ageAdjustedMac, cylinderMinutes } from "../utils/anesthesiaMachine";
 export interface ToolField {
   id: string;
   label: string;
@@ -691,6 +693,106 @@ export const toolDefinitions: ToolDefinition[] = [
           value: fmt(r.lowerMg, "mg"),
         },
         { label: "Volume at this concentration", value: fmt(r.volumeMl, "mL") },
+      ];
+    },
+  },
+  {
+    id: "corrected-sodium",
+    kind: "clinical",
+    title: "Sodium corrected for glucose",
+    scope:
+      "Hyperglycemia lowers measured sodium by drawing water into the plasma (M&M 7e ch 35). Enter your laboratory's normal glucose as the reference; the book gives the rate, not a reference value.",
+    formula:
+      "Corrected Na = measured Na + 1.6 × (glucose − reference glucose) / 100 (mEq/L; glucose in mg/dL).",
+    fields: [
+      field("na", "Measured sodium", "mEq/L", 80, 200),
+      field("glucose", "Glucose", "mg/dL", 10, 3000),
+      field("ref", "Reference (normal) glucose", "mg/dL", 50, 200),
+    ],
+    sources: ["mm7-ch35"],
+    calculate: (v) => [
+      {
+        label: "Corrected sodium",
+        value: fmt(
+          correctedSodium(n(v, "na"), n(v, "glucose"), n(v, "ref")),
+          "mEq/L",
+        ),
+      },
+    ],
+  },
+  {
+    id: "corrected-calcium",
+    kind: "clinical",
+    title: "Calcium corrected for albumin",
+    scope:
+      "An estimate of total calcium at a normal albumin. M&M 7e ch 49: hypocalcemia should be diagnosed on ionized calcium; correct total calcium only when ionized calcium is not available. Enter your laboratory's normal albumin as the reference.",
+    formula:
+      "Corrected total Ca = measured Ca + k × (reference albumin − albumin), with k = 0.8 to 1.0 mg/dL per g/dL; both ends shown.",
+    fields: [
+      field("ca", "Measured total calcium", "mg/dL", 1, 20),
+      field("albumin", "Albumin", "g/dL", 0.5, 7),
+      field("ref", "Reference (normal) albumin", "g/dL", 2, 6),
+    ],
+    sources: ["mm7-ch49"],
+    calculate: (v) => {
+      const r = correctedCalcium(n(v, "ca"), n(v, "albumin"), n(v, "ref"));
+      return [
+        {
+          label: "Corrected total calcium (k 0.8 to 1.0)",
+          value: `${fmt(r.low, "")}to ${fmt(r.high, "mg/dL")}`,
+        },
+      ];
+    },
+  },
+  {
+    id: "mac-age",
+    kind: "clinical",
+    title: "Age-adjusted MAC",
+    scope:
+      "M&M 7e ch 8: MAC falls about 6% per decade of age for every volatile agent. Enter the MAC from your reference and the age it refers to; other factors (temperature, drugs, pregnancy) also change MAC and are not modeled.",
+    formula:
+      "MAC at age = reference MAC × 0.94 ^ ((age − reference age) / 10).",
+    fields: [
+      field("mac", "Reference MAC", "% atm", 0.01, 200),
+      field("ref", "Age the reference MAC refers to", "years", 0, 100, true),
+      field("age", "Patient age", "years", 0, 110, true),
+    ],
+    sources: ["mm7-ch8"],
+    calculate: (v) => [
+      {
+        label: "Age-adjusted MAC",
+        value: fmt(
+          ageAdjustedMac(n(v, "mac"), n(v, "ref"), n(v, "age")),
+          "% atm",
+        ),
+      },
+    ],
+  },
+  {
+    id: "cylinder",
+    kind: "clinical",
+    title: "Oxygen cylinder time",
+    scope:
+      "Oxygen is a compressed gas, so content falls in proportion to pressure (M&M 7e ch 2). Enter the full capacity and pressure from the cylinder label: E-cylinders hold 625–700 L at 1800–2200 psig depending on the manufacturer (Table 2–1). Not for nitrous oxide, which is a liquid in the cylinder.",
+    formula:
+      "Liters left = full capacity × (pressure / full pressure). Minutes = liters left / flow.",
+    fields: [
+      field("psig", "Cylinder pressure now", "psig", 0, 3000, true),
+      field("flow", "Oxygen flow", "L/min", 0.1, 100),
+      field("capacity", "Full capacity (from the label)", "L", 1, 10000),
+      field("full", "Full pressure (from the label)", "psig", 100, 3000),
+    ],
+    sources: ["mm7-ch2"],
+    calculate: (v) => {
+      const r = cylinderMinutes(
+        n(v, "psig"),
+        n(v, "flow"),
+        n(v, "capacity"),
+        n(v, "full"),
+      );
+      return [
+        { label: "Oxygen left", value: fmt(r.liters, "L") },
+        { label: "Time at this flow", value: fmt(r.minutes, "min") },
       ];
     },
   },

@@ -236,6 +236,30 @@ export const toolsCatalog: Entry[] = [
     ["mm7-ch16", "barash9-ch22"],
   ],
   [
+    "corrected-sodium",
+    "Sodium corrected for glucose",
+    "1.6 mEq/L per 100 mg/dL above your reference glucose",
+    ["mm7-ch35"],
+  ],
+  [
+    "corrected-calcium",
+    "Calcium corrected for albumin",
+    "0.8 to 1.0 mg/dL per g/dL below your reference albumin",
+    ["mm7-ch49"],
+  ],
+  [
+    "mac-age",
+    "Age-adjusted MAC",
+    "About 6% lower per decade of age",
+    ["mm7-ch8"],
+  ],
+  [
+    "cylinder",
+    "Oxygen cylinder time",
+    "Liters left and minutes at a flow, from the label's capacity",
+    ["mm7-ch2"],
+  ],
+  [
     "ebv",
     "Estimated blood volume",
     "Weight × the mL/kg you choose from the textbook table",

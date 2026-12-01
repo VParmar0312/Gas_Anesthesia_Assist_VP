@@ -324,3 +324,55 @@ Object.assign(sources, {
       "Recommended maximum single dose in mg by agent and use, with and without epinephrine",
   },
 });
+
+// G-20 (read 3 December 2026).
+Object.assign(sources, {
+  "mm7-ch35": {
+    id: "mm7-ch35",
+    title:
+      "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 35 (Anesthesia for Patients with Endocrine Disease)",
+    version:
+      "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 35, hyperglycemia and plasma sodium",
+    url: "",
+    checked: "2026-12-03",
+    scope:
+      "Each 100 mg/dL rise in glucose lowers plasma sodium by about 1.6 mEq/L",
+  },
+  "mm7-ch49": {
+    id: "mm7-ch49",
+    title:
+      "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 49 (Management of Patients with Fluid & Electrolyte Disturbances)",
+    version:
+      "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 49, calcium and albumin",
+    url: "",
+    checked: "2026-12-03",
+    scope:
+      "Total calcium changes about 0.8–1.0 mg/dL per 1 g/dL albumin; diagnose hypocalcemia on ionized calcium",
+  },
+});
+
+// G-22, G-23 (read 3 December 2026).
+Object.assign(sources, {
+  "mm7-ch8": {
+    id: "mm7-ch8",
+    title:
+      "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 8 (Inhalation Anesthetics)",
+    version:
+      "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 8, MAC and Table 8–4",
+    url: "",
+    checked: "2026-12-03",
+    scope:
+      "MAC decreases about 6% per decade of age regardless of the volatile anesthetic",
+  },
+  "mm7-ch2": {
+    id: "mm7-ch2",
+    title:
+      "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 2 (The Operating Room Environment)",
+    version:
+      "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 2, medical gas cylinders and Table 2–1",
+    url: "",
+    checked: "2026-12-03",
+    scope:
+      "E-cylinder oxygen 625–700 L at 1800–2200 psig; content proportional to pressure; worked example 330 L at 1000 psig lasts 110 min at 3 L/min",
+  },
+});
