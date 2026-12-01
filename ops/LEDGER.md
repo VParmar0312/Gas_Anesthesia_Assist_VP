@@ -15,7 +15,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | 0. Plan (research and specification) | 8 | 8 | Complete |
 | B. Baseline, design system and UI/UX | 15 | 40 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 1 | 26 | In progress; 1 blocked |
-| D. Case log and ACGME filing | 26 | 46 | In progress; 1 blocked |
+| D. Case log and ACGME filing | 27 | 46 | In progress; 1 blocked |
 | E. Paste-to-plan | 2 | 36 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
 | G. Calculators | 0 | 41 | Not started; 1 blocked |
@@ -207,7 +207,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | D-22 Background ACGME tab | todo |  | D-13: sign in once; the tab stays alive off-screen with ACGME's own session; host allowlist `*.acgme.org`; brought forward only to sign in again |
 | D-23 Fill script with URL allowlist | done | expo/content/acgme/fillScript.ts; tests/fill-policy.test.ts (5); tests/e2e/filing.e2e.ts (3, Chromium on the mock pages); CI step test:e2e | Never loaded on sign-in or account pages Fills by label, reads back, never submits; refuses non-entry paths and any page with a password field; live entryPaths empty until D-31 |
 | D-24 Read-back and match card | done | expo/content/acgme/matchCard.ts; features/filing/MatchCardView.tsx; tests/match-card.test.ts (7); rendered on web at 393x852 from a temporary route, 0 page errors | "All N match", "K to set", "K to check", "Show me" "All N match" / "K to set" / "K to check" with Show me; Submit only when all match |
-| D-25 Filed status from read-back only | todo |  | State machine and tests (ADR-001 §6) |
+| D-25 Filed status from read-back only | done | expo/content/acgme/filingStatus.ts; tests/filing-status.test.ts (7, full transition table); tests/e2e/filing.e2e.ts "after Submit the list read finds the case" | State machine and tests (ADR-001 §6) filed only from a list read finding a submitted case; changed by fingerprint; list columns in the field map (unverified until D-31) |
 | D-26 Batch filing | todo |  | "Filing 2 of 5", skip case |
 | D-27 Structure check and copy-fields fallback | todo |  | ADR-001 §5, §7 |
 | D-28 Reconciliation import | todo |  | Already in your log / new from ACGME / needs resolution, with field diff |
