@@ -23,52 +23,46 @@ studio-hq PORTFOLIO and OWNER-QUEUE, and tell me the next row.
 
 ## 2. Where things stand
 
-Run `python3 scripts/ledger.py summary` for the live table. On 2026-12-01 (end of the thirteenth run): **69 of 512 rows
-done** (A 7/7, 0 8/8, B 15/40, C 1/26, D 34/47, E 2/36, V 2/98; the rest not started). `main` holds 2.0 since PR #7;
+Run `python3 scripts/ledger.py summary` for the live table. On 2026-12-01 (end of the fourteenth run): **75 of 516 rows
+done** (A 7/7, 0 8/8, B 16/41, C 1/26, D 39/50, E 2/36, V 2/98; the rest not started). `main` holds 2.0 since PR #7;
 work continues on `claude/gas-2-0-plan-vpqc9l`.
 
-**This run: ACGME filing on mock pages (plan step 3), all logic and tests, no native tab yet.**
+**This run (the local case log is now complete apart from native and acgme.org rows):**
 
 | Row | What | Where |
 |---|---|---|
-| D-20 | Field map v1 (18 fields, by visible label, `verified: false`) | `expo/content/acgme/fieldmap.v1.json`, `fieldmap.ts` |
-| D-21 | Mock ACGME sign-in, entry and list pages built only from the map, local server counting submits | `expo/tests/mock-acgme/` |
-| D-23 | Fill script and URL allowlist; refuses non-entry paths and any page with a password field | `expo/content/acgme/fillScript.ts` |
-| D-24 | Match card ("All N match", "K to set", "K to check", Show me) | `content/acgme/matchCard.ts`, `features/filing/MatchCardView.tsx` |
-| D-25 | Filed only from a list read; draft/ready/submitted/filed/changed | `content/acgme/filingStatus.ts` |
-| D-39 | Submit in Gas: gate on the resident's confirmation, last read-back before pressing Submit | `content/acgme/submitGate.ts` |
-| D-30 | Filing safety tests (ADR-001 §10) | `tests/filing-safety.test.ts`, `tests/e2e/filing-safety.e2e.ts` |
-| D-40 | Independence statement on every ACGME surface; banned-claim scan | `content/acgme/independence.ts`, `tests/acgme-copy.test.ts` |
-| D-27 | Structure check before any fill; copy-fields fallback | `content/acgme/structure.ts`, `features/filing/CopyFields.tsx` |
-| D-26 | Batch queue ("Filing 2 of 5", skip, unconfirmed) | `content/acgme/batch.ts` |
-| D-28 | Reconciliation (in log / new from ACGME / needs resolution); free-text ACGME Case IDs never imported | `content/acgme/reconcile.ts`, `features/filing/ReconcileView.tsx` |
-| D-41 | One browser test: log, batch, structure, fill, match, submit, filed, reconcile | `tests/e2e/end-to-end.e2e.ts` |
+| B-06b | `npm audit` changed overnight with an unchanged lockfile (12, 1 critical: cross-spawn 7.0.6, build-time). Non-breaking `npm audit fix`: cross-spawn 7.1.2, 39 stray nested SDK 58 copies pruned. Now 11 (7 moderate, 4 high) | `expo/package-lock.json` |
+| D-18 | Personal targets above the ACGME minimum, badged "Your target N · ACGME minimum M"; never below the minimum; exports keep ACGME numbers | `content/acgme/targets.ts`, `features/TargetControl.tsx` |
+| D-32 | Tonight's board: paste the OR board (memory only), one planned case per line, rooms/times/names/IDs removed, ages to bands, the resident ticks each line | `content/acgme/board.ts`, `app/board.tsx` (Plan tab and Log tab) |
+| D-33 | Log all ready: complete planned cases dated today, in one tap | `board.ts` `readyToLog` |
+| D-34 | Case-list import by paste (CSV or tab-separated): identifier columns dropped unread, duplicates skipped, nothing written until "Add N" | `content/acgme/caseImport.ts`, `features/CaseImport.tsx` |
+| D-32a | Technique chips (563 px → 197 px per planned case), also in QuickLog | `features/TechniqueChips.tsx` |
 
-**Live filing is deliberately off.** `liveSite.entryPaths` and `listPaths` are empty, so nothing is injected on
-apps.acgme.org until the live-form check by a consenting resident (D-31, GAS2-16) records the paths and confirms or
-corrects the map (map v2). Until then the copy-fields list is the way to file. Playwright 1.63.0 (the cloud image's
-version) is now a pinned dev dependency, and CI runs `npm run test:e2e`.
+New rows: B-06b, D-32a (done), D-32b (board name rule on the golden set), D-34a (file and PDF import).
 
-**Next rows.** Filing needs the native ACGME tab next: **D-22** (react-native-webview), which needs the development
-client **B-03c**, which needs EAS (GAS2-15, owner, in progress). Rows that can be done without it, in plan order: D-18
-edited targets, D-33 log all ready, D-32 tonight's board, D-34 case-list import; then **G** calculators (plan step 4).
-E-03 can start any time. Open checks needing acgme.org: D-02a and the <3-month PR label.
+**Next row (plan step 4, G calculators).** The refurbishment already has the framework G-01 asks for
+(`content/tools.ts` registry with units and limits, formula shown, results clear on any change, `CitationPanel`). What
+is missing: 4 clinical tools have no cited source (`blood`, `hemodynamics`, `ventilation`, `fluid`; the arithmetic
+tools `percent`, `units`, `infusion`, `dilution` need none). G-01 should add a `kind` (arithmetic or clinical) and a
+test that every clinical tool cites a source, citing each from the textbook chapter (Drive by file ID; M&M 7e first),
+then G-03 onward in ledger order. Filing still needs D-22 (native ACGME tab), which needs B-03c (development client),
+which needs EAS (GAS2-15, owner, in progress). E-03 can start any time.
 
 **Owner side, in progress:** GAS2-15 (EAS), then GAS2-20 (Anthropic). Do not ask. **Content review:** all in
 `ops/TESTFLIGHT-REVIEW.md` (D-32, 10 items); do not ask before TestFlight.
 
-## 3. Starting checks (expected 2026-12-01, end of the thirteenth run)
+## 3. Starting checks (expected 2026-12-01, end of the fourteenth run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 189 of 189 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 202 of 202 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
-npm audit                      # 19 findings: 15 moderate, 4 high, 0 critical (B-06a needs Expo SDK upgrades)
+npm audit                      # 11 findings: 7 moderate, 4 high, 0 critical (B-06a needs Expo SDK upgrades)
 cd ..
-python3 scripts/ledger.py summary   # 69 / 512
+python3 scripts/ledger.py summary   # 75 / 516
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
@@ -110,6 +104,11 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
 
 ## 6. Lessons learned
 
+- 2026-12-01 (14th): `npm audit` results change with the advisory database even when the lockfile does not; compare
+  the lockfile first (`git diff -- expo/package-lock.json`) and log any new finding as a row. Never loop on
+  `newCaseId` until unique: a fixed test random returns the same label forever; use `uniqueCaseId`.
+- 2026-12-01 (14th): de-identification on pasted boards and lists needs shape rules the general de-identifier lacks
+  (a name opening a board line, identifier column headers); measure them in E-03 (row D-32b).
 - 2026-12-01 (13th): injected WebView scripts must be strings, not serialized functions (Hermes drops function
   source). They share one helper block (`HELPERS` in `fillScript.ts`); only `submitGate.ts` builds a script that
   presses Submit, and `tests/filing-safety.test.ts` checks that. To look at a component with no screen yet, add a
