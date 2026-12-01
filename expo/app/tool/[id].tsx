@@ -52,9 +52,10 @@ function ToolContent({ id }: { id: string }) {
           key={f.id}
           label={f.label}
           unit={
-            f.id === "amount" || tool.id === "units"
+            f.unitFrom?.(values) ??
+            (f.id === "amount" || tool.id === "units"
               ? (values.direction?.split(" → ")[0] ?? f.unit)
-              : f.unit
+              : f.unit)
           }
           keyboard="decimal-pad"
           value={values[f.id] ?? ""}

@@ -170,6 +170,12 @@ export const toolsCatalog: Entry[] = [
   ],
   ["infusion", "Infusion conversion", "mcg/kg/min ↔ mL/hour", []],
   [
+    "drip",
+    "Vasoactive drip builder",
+    "v1 presets or your own mix; dose ↔ mL/hour",
+    ["gas-v1"],
+  ],
+  [
     "dilution",
     "Concentration & dilution",
     "Percent to mg/mL and stock dilution",

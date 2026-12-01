@@ -52,6 +52,14 @@ import {
   urineTarget,
 } from "../utils/burns";
 import { apfel, rcri } from "../utils/riskScores";
+import { VASOACTIVE_DRUGS } from "./appstore/calculators.v1";
+import {
+  dripDoseFromRate,
+  dripPerMinute,
+  dripRate,
+  dripUnits,
+  mixConcentration,
+} from "../utils/drip";
 export interface ToolField {
   id: string;
   label: string;
@@ -59,6 +67,10 @@ export interface ToolField {
   min: number;
   max: number;
   zero?: boolean;
+  /** G-36: may be left empty; the tool's calculate decides when it is needed. */
+  optional?: boolean;
+  /** G-36: a unit that follows the inputs (for example the chosen drug's dose unit). */
+  unitFrom?: (v: Record<string, string>) => string | undefined;
 }
 export interface ToolDefinition {
   id: string;
@@ -90,6 +102,8 @@ const read = (v: Record<string, string>, f: ToolField) =>
 const n = (v: Record<string, string>, id: string) => Number(v[id]);
 const fmt = (value: number, unit: string) =>
   `${value.toLocaleString("en-US", { maximumSignificantDigits: 6, useGrouping: false })} ${unit}`;
+const dripPreset = (name: string | undefined) =>
+  VASOACTIVE_DRUGS.find((d) => d.name === name);
 export const toolDefinitions: ToolDefinition[] = [
   {
     id: "percent",
@@ -233,6 +247,112 @@ export const toolDefinitions: ToolDefinition[] = [
                   doseFromRate(n(v, "amount"), unit, n(v, "weight"), conc),
                   unit,
                 ),
+        },
+      ];
+    },
+  },
+  {
+    id: "drip",
+    kind: "clinical",
+    title: "Vasoactive drip builder",
+    scope:
+      "Arithmetic on the v1 drip presets. Choose the drug, then either its v1 standard mix or your own bag (amount and volume). Doses are not limited; the v1 typical range is shown beside the result for reference. Verify the bag label, the prescribed dose and the pump independently.",
+    formula:
+      "Concentration = amount ÷ bag volume (mg mixes in mcg/mL, vasopressin in units/mL). Per minute = dose × weight (mcg/kg/min only) or dose (units/min) or dose × 1000 ÷ 60 (mg/hr → mcg/min). mL/h = per minute × 60 ÷ concentration. Reverse: dose = mL/h × concentration ÷ 60, undone the same way.",
+    fields: [
+      {
+        ...weight,
+        label: "Weight (needed for mcg/kg/min drugs)",
+        optional: true,
+      },
+      {
+        ...field(
+          "amount",
+          "Dose or pump rate (select direction first)",
+          "see direction",
+          0.000001,
+          100000,
+        ),
+        unitFrom: (v) => {
+          const preset = dripPreset(v.drug);
+          if (!v.direction) return undefined;
+          return v.direction === "Dose → mL/h"
+            ? (preset?.unit ?? "dose unit")
+            : "mL/h";
+        },
+      },
+      {
+        ...field(
+          "mixAmount",
+          "My mix: drug amount in the bag",
+          "mg (units for vasopressin)",
+          0.000001,
+          100000,
+        ),
+        optional: true,
+        unitFrom: (v) =>
+          dripPreset(v.drug)
+            ? dripUnits(dripPreset(v.drug)!).mixUnit
+            : undefined,
+      },
+      {
+        ...field("mixVolume", "My mix: bag volume", "mL", 0.1, 10000),
+        optional: true,
+      },
+    ],
+    choices: [
+      {
+        id: "drug",
+        label: "Drug (v1 presets)",
+        values: VASOACTIVE_DRUGS.map((d) => d.name),
+      },
+      { id: "mix", label: "Mix", values: ["v1 standard mix", "My mix"] },
+      {
+        id: "direction",
+        label: "Input → output",
+        values: ["Dose → mL/h", "mL/h → dose"],
+      },
+    ],
+    sources: ["gas-v1"],
+    calculate: (v) => {
+      const preset = dripPreset(v.drug)!;
+      const { base, mixUnit } = dripUnits(preset);
+      let amount = preset.stdConc;
+      let volume = preset.stdVolume;
+      if (v.mix === "My mix") {
+        if (!(v.mixAmount ?? "").trim() || !(v.mixVolume ?? "").trim())
+          throw Error("Enter the drug amount and the bag volume for your mix.");
+        amount = n(v, "mixAmount");
+        volume = n(v, "mixVolume");
+      }
+      const conc = mixConcentration(preset, amount, volume);
+      const weightKg = (v.weight ?? "").trim() ? n(v, "weight") : 0;
+      const forward = v.direction === "Dose → mL/h";
+      const dose = forward
+        ? n(v, "amount")
+        : dripDoseFromRate(preset, n(v, "amount"), weightKg, conc);
+      const rate = forward
+        ? dripRate(preset, dose, weightKg, conc)
+        : n(v, "amount");
+      const perMinute = dripPerMinute(preset, dose, weightKg);
+      return [
+        forward
+          ? { label: "Pump rate", value: fmt(rate, "mL/h") }
+          : { label: "Dose delivered", value: fmt(dose, preset.unit) },
+        {
+          label: "Mix",
+          value: `${fmt(amount, mixUnit)} in ${fmt(volume, "mL")} = ${fmt(conc, `${base}/mL`)}`,
+        },
+        {
+          label: "Total per minute",
+          value:
+            preset.unit === "mg/hr"
+              ? `${fmt(perMinute, "mcg/min")} (${fmt(dose, "mg/h")})`
+              : fmt(perMinute, `${base}/min`),
+        },
+        {
+          label: "Typical range (v1)",
+          value: `${preset.range} ${preset.unit}`,
         },
       ];
     },
@@ -1107,7 +1227,8 @@ export function calculateTool(
   values: Record<string, string>,
   confirmed: boolean,
 ) {
-  for (const f of tool.fields) read(values, f);
+  for (const f of tool.fields)
+    if (!f.optional || (values[f.id] ?? "").trim()) read(values, f);
   for (const c of tool.choices ?? [])
     if (!c.values.includes(values[c.id]))
       throw Error(`Select ${c.label.toLowerCase()}.`);
