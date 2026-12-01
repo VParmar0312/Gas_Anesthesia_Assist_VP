@@ -21,7 +21,7 @@ import {
 } from "../../../services/data";
 import { casesCsv, mergeCases } from "../../../content/cases";
 import { exportText } from "../../../services/export";
-import { contentVersion, reviewStatus } from "../../../content/sources";
+import { contentVersion } from "../../../content/sources";
 function SettingsForm() {
   const router = useRouter();
   const { data: p, loaded, error } = useStore(preferencesStore);
@@ -59,8 +59,7 @@ function SettingsForm() {
       />
       <Txt muted size={13}>
         Glove mode makes every button at least 64 points tall and replaces
-        sliders with large minus and plus buttons; hold a button to move
-        faster.
+        sliders with large minus and plus buttons; hold a button to move faster.
       </Txt>
       <Txt muted size={13}>
         Clinical surfaces stay opaque. Controls use static feedback; screen
@@ -225,9 +224,8 @@ function SettingsForm() {
       <Heading>About this build</Heading>
       <Txt>Gas Anesthesia • {contentVersion}</Txt>
       <Txt>
-        {reviewStatus}. For trained anesthesia professionals. No clinical
-        certification, regulatory clearance or institutional endorsement is
-        implied.
+        For trained anesthesia professionals. No clinical certification,
+        regulatory clearance or institutional endorsement is implied.
       </Txt>
       <Heading>Privacy</Heading>
       <Txt>

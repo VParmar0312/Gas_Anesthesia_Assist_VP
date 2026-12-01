@@ -135,8 +135,6 @@ export const sources: Record<string, Source> = Object.fromEntries(
     { id, title, version, url, scope, checked: "2026-09-24" },
   ]),
 );
-export const reviewStatus =
-  "Source reconciliation draft — independent clinical review pending";
 
 for (const drug of drugReferences) {
   if (drug.url)

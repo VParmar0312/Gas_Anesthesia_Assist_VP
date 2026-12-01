@@ -15,7 +15,7 @@ export const crises: CrisisGuide[] = [
   {
     id: "mh",
     scope:
-      "Suspected malignant hyperthermia. Source-reconciled MHAUS summary; independent clinical review pending. Activate local resources immediately.",
+      "Suspected malignant hyperthermia. Summary of the MHAUS guidance. Activate local resources immediately.",
     actions: actions([
       [
         "Call for help and the MH cart",

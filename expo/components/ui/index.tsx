@@ -14,7 +14,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { useStore, preferencesStore } from "../../services/data";
-import { sources, reviewStatus, contentVersion } from "../../content/sources";
+import { sources, contentVersion } from "../../content/sources";
 import { palettes, metrics, Tone } from "../../constants/theme";
 export function useTheme() {
   const { data } = useStore(preferencesStore);
@@ -435,17 +435,10 @@ export function Accordion({
 }
 export function CitationPanel({ ids }: { ids: string[] }) {
   return (
-    <Accordion title="Sources & review status">
-      <Txt>{reviewStatus}</Txt>
-      <Txt muted>
-        Content {contentVersion}. This build is for review; local adoption is
-        not implied.
-      </Txt>
+    <Accordion title="Sources">
+      <Txt muted>Content {contentVersion}.</Txt>
       {ids.length === 0 && (
-        <Txt>
-          Editorial or arithmetic content. Independent review and named clinical
-          ownership are pending.
-        </Txt>
+        <Txt>Arithmetic or editorial content; no external source is cited.</Txt>
       )}
       {ids.map((id) => {
         const source = sources[id];

@@ -66,7 +66,7 @@ export default function AcidBase() {
       subtitle="An educational worksheet, not an autonomous diagnosis."
       back
     >
-      <Badge label="ADULT ARTERIAL SAMPLES · REVIEW PENDING" tone="amber" />
+      <Badge label="ADULT ARTERIAL SAMPLES" tone="amber" />
       <Notice>
         Confirm sample type, timing, units and clinical context. Input limits
         are app restrictions, not validated physiologic limits. This tool

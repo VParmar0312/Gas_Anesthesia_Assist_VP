@@ -17,6 +17,11 @@ const banned = [
   /awaiting review/i,
   /review is pending/i,
   /TODO: ask/i,
+  // B-36: the same claims in other word orders.
+  /review (is |are )?pending/i,
+  /clinical ownership/i,
+  /this build is for review/i,
+  /reconciliation draft/i,
 ];
 
 function files(dir: string): string[] {
@@ -34,7 +39,8 @@ test("no review-status or owner-question text appears in product source", () => 
       readFileSync(file, "utf8")
         .split("\n")
         .forEach((line, i) => {
-          if (banned.some((re) => re.test(line))) hits.push(`${relative(root, file)}:${i + 1}: ${line.trim()}`);
+          if (banned.some((re) => re.test(line)))
+            hits.push(`${relative(root, file)}:${i + 1}: ${line.trim()}`);
         });
     }
   }
