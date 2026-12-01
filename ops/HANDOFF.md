@@ -23,45 +23,43 @@ studio-hq PORTFOLIO and OWNER-QUEUE, and tell me the next row.
 
 ## 2. Where things stand
 
-Run `python3 scripts/ledger.py summary` for the live table. On 3 December 2026 (end of the nineteenth run): **99 of 518
-rows done** (A 7/7, 0 8/8, B 17/42, C 1/26, D 39/50, E 2/36, G 23/42, V 2/98; the rest not started). `main` holds 2.0
+Run `python3 scripts/ledger.py summary` for the live table. On 3 December 2026 (end of the twentieth run): **103 of 518
+rows done** (A 7/7, 0 8/8, B 17/42, C 1/26, D 39/50, E 2/36, G 27/42, V 2/98; the rest not started). `main` holds 2.0
 since PR #7; work continues on `claude/gas-2-0-plan-vpqc9l`.
 
 **This run:**
 
 | Row | What | Source |
 |---|---|---|
-| G-24 | `/tool/burns`: Parkland 4 or modified Brooke 2 mL/kg/% TBSA from injury, half in 8 h, rates, second 24 h, urine output targets | M&M 7e ch 39 |
-| G-25 | `/tool/rcri`: six factors, no defaults, rates for both published cohorts | Lee et al., Circulation 1999 (PubMed abstract); M&M 7e ch 21 |
-| G-27 | `/tool/apfel`: four factors, risk 10–80%, prophylaxis level (two agents for 1–2, three to four for more) | M&M 7e Fig 17–2; Barash 9e ch 23 |
-| G-35 | MH crisis dantrolene calculator (refurbishment) now also cites M&M 7e ch 52 (2.5 mg/kg; 20 mg/60 mL; 250 mg/5 mL) | M&M 7e ch 52; MHAUS |
+| G-37 | `/tool/crcl`: Cockcroft-Gault on lean body weight (basis shown), × 0.85 for women | M&M 7e ch 31 |
+| G-38 | `/tool/peds-fluids`: 4–2–1 at any weight; deficit = maintenance × hours (book's 70 kg, 8 h = 880 mL), caveat shown, no schedule | M&M 7e ch 51 |
+| G-41 | `/tool/block-plan`: two agents, each as a share of its maximum (G-12), added (mixtures are additive) | M&M 7e ch 16; Barash 9e Table 22–9 |
+| G-33 | `tests/pediatric-textbook.test.ts`: v1 pediatric outputs checked against M&M 7e ch 42 (tube formula, Tables 42–3 and 42–6). All within the book except LMA 1.5 at 5–9 kg (book: 1 for infants) and Miller 1 at 1–2 y (book: 1.5 for toddlers); documented by test, v1 unchanged, TestFlight item 3 | M&M 7e ch 42 |
 
-New row G-27a: re-check the PONV prophylaxis level against the Fifth consensus (2025), not in the studio library.
-Pure functions: `expo/utils/burns.ts`, `expo/utils/riskScores.ts`. TESTFLIGHT-REVIEW has 18 items.
+TESTFLIGHT-REVIEW has 19 items.
 
-**Open with partial sources:** G-03 (IBW, adjusted weight), G-04 (insertion depth), G-16 (driving pressure), G-19 (QTc),
-G-28 ARISCAT and G-29 DASI (item weights are in the papers, not the abstracts; read them in the research environment).
+**Open with partial sources:** G-03, G-04, G-16, G-19, G-28, G-29 (see each row's note).
 
-**Next rows:** G-30 fresh gas flow and carbon footprint, G-32 v1 formulas as pure tested functions, G-33 pediatric
-fixtures from M&M 7e ch 42 / Barash 9e ch 43, G-34 opioid equianalgesia, G-36 drip builder, G-37 Cockcroft-Gault,
-G-38 pediatric fluids, G-39 MTP/TEG, G-40 neuraxial helpers, G-41 block volume planner. Filing still needs D-22 → B-03c
-→ EAS (GAS2-15, owner, in progress).
+**Next rows:** G-02 keypad or slider input remembered (UI), G-30 fresh gas flow and carbon footprint (needs a source for
+agent global-warming figures), G-32 v1 formulas as pure tested functions, G-34 opioid equianalgesia (needs a conversion
+table source), G-36 drip builder upgrades, G-39 MTP and TEG/ROTEM, G-40 neuraxial helpers (Chestnut 6e, M&M ch 45).
+Filing still needs D-22 → B-03c → EAS (GAS2-15, owner, in progress).
 
 **Owner side, in progress:** GAS2-15 (EAS), then GAS2-20 (Anthropic). Do not ask. **Content review:** all in
-`ops/TESTFLIGHT-REVIEW.md` (D-32, 18 items); do not ask before TestFlight.
+`ops/TESTFLIGHT-REVIEW.md` (D-32, 19 items); do not ask before TestFlight.
 
-## 3. Starting checks (expected 2026-12-03, end of the nineteenth run)
+## 3. Starting checks (expected 2026-12-03, end of the twentieth run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 235 of 235 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 242 of 242 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
 npm audit                      # 11 findings: 7 moderate, 4 high, 0 critical (B-06a needs Expo SDK upgrades)
 cd ..
-python3 scripts/ledger.py summary   # 99 / 518
+python3 scripts/ledger.py summary   # 103 / 518
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```

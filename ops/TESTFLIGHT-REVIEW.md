@@ -8,7 +8,7 @@ at, the source used and where the change is logged.
 **How to use it in TestFlight:** open each route in the app (Library search finds every entry by name), compare with
 the source, and write the result in the last column. Answers move to `ops/DECISIONS.md` like any owner decision.
 
-**Status on 3 December 2026:** 18 items. Phase V (verification of every v1 drug, calculator and protocol against the
+**Status on 3 December 2026:** 19 items. Phase V (verification of every v1 drug, calculator and protocol against the
 textbooks, 98 ledger rows) adds items here as each row is done.
 
 | # | Area and where in the app | What to check | Source used | Logged in | Attending result |
@@ -31,3 +31,4 @@ textbooks, 98 ledger rows) adds items here as each row is done.
 | 16 | **STOP-Bang.** OR → Tools → STOP-Bang; also the v1 Airway screen | The new tool adds the STOP ≥ 2 + BMI/neck/male rule and refuses to score with any question unanswered; the v1 airway screen scores by total only (ledger V-calc Airway scores) | Chung et al., Chest 2016 | G-26; V-calc Airway scores | |
 | 17 | **Burn fluid arithmetic.** OR → Tools → Burn fluid arithmetic | Parkland 4 and modified Brooke 2 mL/kg/% TBSA from injury, half in 8 h; second 24 h half; urine output targets by age and weight | Morgan & Mikhail 7e ch 39 | G-24 | |
 | 18 | **RCRI and Apfel.** OR → Tools → Revised Cardiac Risk Index; Apfel PONV risk | RCRI rates shown for both published cohorts; Apfel risk and the prophylaxis level (two agents for 1–2 factors, three to four for more); the level is to be re-checked against the Fifth consensus (G-27a) | Lee et al., Circulation 1999; M&M 7e ch 17, 21; Barash 9e ch 23 | G-25, G-27, G-27a | |
+| 19 | **Creatinine clearance, maintenance and deficit, block planner.** OR → Tools: Creatinine clearance (Cockcroft-Gault); Maintenance and fasting deficit; Nerve block volume planner | Lean body weight as the basis (shown); deficit as maintenance × hours with the book's caveat; two agents added as shares of their maximums | Morgan & Mikhail 7e ch 31, 51, 16; Barash 9e Table 22–9 | G-37, G-38, G-41 | |
