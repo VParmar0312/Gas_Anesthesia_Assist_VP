@@ -18,7 +18,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | D. Case log and ACGME filing | 39 | 50 | In progress; 1 blocked |
 | E. Paste-to-plan | 2 | 36 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
-| G. Calculators | 31 | 43 | In progress; 1 blocked |
+| G. Calculators | 32 | 43 | In progress; 1 blocked |
 | H. Regional anesthesia atlas | 0 | 35 | Not started |
 | I. Program director side | 0 | 20 | Not started |
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
@@ -303,7 +303,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | Item | Status | Evidence | Notes |
 |---|---|---|---|
 | G-01 Calculator framework | done | commit 2b23018; expo/tests/tool-framework.test.ts (3); content/validate.ts textbook-citation rule; Playwright /tool/blood 5525/35/30 -> 850 mL with Barash and M&M cited, /tool/hemodynamics and /tool/fluid cite M&M; 0 page errors | Registry, explicit units, formula and source shown, results clear on any change Registry, units, limits, formula, clear-on-change already existed (refurbishment); added kind and the citation rule; 1 correction (blood loss) |
-| G-02 Keypad or slider input, choice remembered | todo |  |  |
+| G-02 Keypad or slider input, choice remembered | done | commit a646bda; components/ui/AdaptiveSlider.tsx KeypadEntry; utils/stepper.ts parseEntry; services/data.ts sliderEntry; tests/slider-entry.test.ts (3); Chromium /appstore/calculators typed 85 -> BMI 29.4, 300 refused, keypad kept after reload, 0 page errors | Keypad (typed) or slider, remembered as a preference; glove mode keeps its steppers; out-of-range entries refused, never clamped. 2.0 tools already use typed fields |
 | G-03 Body weights: IBW, PBW, adjusted, lean, BMI, BSA | todo |  | K29; Devine, ARDSNet, Janmahasatian, Mosteller; fixtures. 2026-12-02: BMI, PBW, LBW, BSA exist with sources (`/tool/body`). IBW (Devine) and adjusted weight need a source with the formula text: not in M&M 7e ch 35, Miller's Basics 8e ch 29 or Barash 9e ch 11; Pai & Paloucek 2000 (doi 10.1345/aph.19381) and Ingrande & Lemmens 2010 (doi 10.1093/bja/aeq312) have no PMC full text. Next: Stoelting's 6e ch 2, Jaffe 6e bariatric section, or the papers via the research environment. 2026-12-02: also not in Stoelting's 6e ch 1–3 or Barash 9e Appendix 1 (Formulas) |
 | G-04 Adult ETT size and depth | todo |  | Pediatric sizing withheld (D-05). 2026-12-02: size source found, M&M 7e ch 19 Table 19–5 (adult female 7.0–7.5 mm ID, male 7.5–9.0 mm; cut length 24 cm). Insertion depth at the teeth not in M&M 7e ch 19 or Miller's Basics 8e ch 16; next try Barash 9e ch 28 (`2282_` p13) |
 | G-05 Estimated blood volume | done | commit 82095a0; expo/utils/blood.ts; tests/blood.test.ts; Playwright /tool/ebv 85 kg woman -> 5525 mL | Coefficient shown and chosen by the user M&M 7e Table 51-5; coefficient chosen by the user and shown with the result |
