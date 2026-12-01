@@ -18,7 +18,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | D. Case log and ACGME filing | 39 | 50 | In progress; 1 blocked |
 | E. Paste-to-plan | 2 | 36 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
-| G. Calculators | 4 | 41 | In progress; 1 blocked |
+| G. Calculators | 6 | 41 | In progress; 1 blocked |
 | H. Regional anesthesia atlas | 0 | 35 | Not started |
 | I. Program director side | 0 | 20 | Not started |
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
@@ -316,8 +316,8 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | G-14 P/F ratio, dead space, shunt fraction | done | commit 3aee8b6; expo/utils/respiratory.ts; tests/respiratory.test.ts (4, M&M 7e ch 23 worked example); Playwright /tool/alveolar-gas, /oxygen, /shunt, /dead-space reproduce the book figures, 0 page errors | K10 Sources: M&M 7e ch 23; Barash 9e Appendix 1. P/F was already in /tool/ventilation |
 | G-15 Oxygen content and delivery | done | commit 3aee8b6; expo/utils/respiratory.ts; tests/respiratory.test.ts (4, M&M 7e ch 23 worked example); Playwright /tool/alveolar-gas, /oxygen, /shunt, /dead-space reproduce the book figures, 0 page errors | K10 Sources: M&M 7e ch 23; Barash 9e Appendix 1. P/F was already in /tool/ventilation |
 | G-16 Tidal volume by predicted weight and driving pressure | todo |  | K10 |
-| G-17 MAP, SVR, PVR, cardiac index | todo |  |  |
-| G-18 Coronary and cerebral perfusion pressure | todo |  |  |
+| G-17 MAP, SVR, PVR, cardiac index | done | commit c4b117a; tests/perfusion.test.ts hemodynamic fixture (MAP 93.33, CI 2.5, SVR 1413.3, PVR 112); /tool/hemodynamics in Playwright | Tool from the refurbishment; sources M&M 7e ch 5 and 20 (G-01); Barash 9e Appendix 1 gives the same equations |
+| G-18 Coronary and cerebral perfusion pressure | done | commit c4b117a; expo/utils/perfusion.ts; tests/perfusion.test.ts (2); Playwright /tool/cerebral-perfusion 75 mmHg (CVP > ICP), /tool/coronary-perfusion 58 mmHg; 0 page errors | M&M 7e ch 26 and ch 20 |
 | G-19 QTc | todo |  |  |
 | G-20 Corrected sodium and calcium | todo |  |  |
 | G-21 Acid–base worksheet | todo |  | K23; refurb worksheet kept |
