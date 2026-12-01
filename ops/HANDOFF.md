@@ -23,42 +23,49 @@ studio-hq PORTFOLIO and OWNER-QUEUE, and tell me the next row.
 
 ## 2. Where things stand
 
-Run `python3 scripts/ledger.py summary` for the live table. On 2026-12-02 (end of the fifteenth run): **77 of 517 rows
-done** (A 7/7, 0 8/8, B 17/42, C 1/26, D 39/50, E 2/36, G 1/41, V 2/98; the rest not started). `main` holds 2.0 since
-PR #7; work continues on `claude/gas-2-0-plan-vpqc9l`.
+Run `python3 scripts/ledger.py summary` for the live table. On 2 December 2026 (end of the sixteenth run): **82 of 517
+rows done** (A 7/7, 0 8/8, B 17/42, C 1/26, D 39/50, E 2/36, G 6/41, V 2/98; the rest not started). `main` holds 2.0
+since PR #7; work continues on `claude/gas-2-0-plan-vpqc9l`.
 
-**This run:**
+**This run (G calculators, all textbook-sourced with hand-checked fixtures):**
 
-| Row | What | Where |
+| Row | What | Source |
 |---|---|---|
-| G-01 | Every tool has a `kind` (arithmetic or clinical); clinical tools must cite a registered source (test). The four uncited clinical tools now cite textbooks: hemodynamics (M&M 7e ch 5 MAP estimate; ch 20 SVR and PVR, factor 80), 4–2–1 (M&M 7e ch 51 Table 51–3), blood loss (Barash 9e ch 17; M&M 7e ch 51). Textbook sources have no URL; the validator accepts that only when the citation names edition and chapter | `content/tools.ts`, `content/sources.ts`, `content/validate.ts`, `tests/tool-framework.test.ts` |
-| G-01 correction | Allowable blood loss: denominator was the initial Hct (in neither textbook); now the average of initial and target (Barash 9e ch 17). 5525 mL, 35% → 30%: 789 → 850 mL (M&M's red-cell method: about 800 mL) | Ledger Corrections; TESTFLIGHT-REVIEW item 11 |
-| B-36 | Review-status text removed from the sources panel ("Sources & review status", "This build is for review", "… pending"), About, the acid–base badge and the MH crisis summary; the copy test now bans those word orders (it found two the old test missed) | `components/ui/index.tsx`, `tests/product-copy.test.ts`; Corrections |
+| G-13 | `/tool/alveolar-gas`: PAO2 with an entered RQ, A–a gradient, a/A ratio | M&M 7e ch 23; Barash 9e Appendix 1 |
+| G-14 | `/tool/shunt` (Qs/Qt) and `/tool/dead-space` (Bohr); P/F was already in `/tool/ventilation` | M&M 7e ch 23 (worked example: shunt 34%); Barash 9e App. 1 |
+| G-15 | `/tool/oxygen`: CaO2 and DO2, constants chosen and shown (1.31/0.003 M&M, 1.34/0.0031 Barash) | M&M 7e ch 23; Barash 9e App. 1 |
+| G-17 | Existing `/tool/hemodynamics` got a hand-calculated fixture | M&M 7e ch 5, 20 (G-01) |
+| G-18 | `/tool/cerebral-perfusion` (MAP − ICP, or CVP if higher) and `/tool/coronary-perfusion` (DBP − LVEDP) | M&M 7e ch 26, ch 20 |
 
-**G-03 is open:** IBW (Devine) and adjusted body weight need a source with the formula text. Searched without success:
-M&M 7e ch 35, Miller's Basics 8e ch 29, Barash 9e ch 11; the two PubMed reviews have no PMC full text. Next try
-Stoelting's 6e ch 2 (`1_` p136) or Jaffe 6e (bariatric), or skip to G-04 onward and return.
+Pure functions: `expo/utils/respiratory.ts`, `expo/utils/perfusion.ts`. Textbook citations may now name an appendix.
+TESTFLIGHT-REVIEW has 12 items (new: the six calculators).
 
-**Next row (plan step 4):** G-03 (source first), then G-04 adult ETT, G-05 EBV, G-06 MABL, G-07 4–2–1 … in ledger
-order; each clinical number needs a textbook citation and a hand-checked fixture. Textbook files read this run are in
-the scratch directory only (M&M 7e `95_`, `517_`, `586_`, `706_`, `1145_`, `1869_`; Barash 9e `702_`, `1223_`; Miller's
-Basics 8e `449_`, `515_`). Filing still needs D-22 → B-03c → EAS (GAS2-15, owner, in progress).
+**Open with partial sources (notes in their ledger rows):** G-03 (IBW and adjusted weight: no formula text found in
+M&M 7e ch 35, Miller's Basics 8e ch 29, Barash 9e ch 11 and Appendix 1, Stoelting's 6e ch 1–3); G-04 (sizes from M&M
+7e Table 19–5; insertion depth still unsourced; try Barash 9e ch 28).
+
+**Barash 9e Appendix 1 (Formulas) is in file `4990_`**, not in the `5042_`–`5224_` range the index names for the
+appendices; it holds the hemodynamic and respiratory formulas with normal values (useful for G-16, G-17 and V rows).
+
+**Next rows:** G-05 EBV, G-06 MABL, G-07 4–2–1, G-08, G-09 … in ledger order (G-16 needs a driving-pressure source);
+return to G-03 and G-04 when their sources are found. Filing still needs D-22 → B-03c → EAS (GAS2-15, owner, in
+progress).
 
 **Owner side, in progress:** GAS2-15 (EAS), then GAS2-20 (Anthropic). Do not ask. **Content review:** all in
-`ops/TESTFLIGHT-REVIEW.md` (D-32, 11 items); do not ask before TestFlight.
+`ops/TESTFLIGHT-REVIEW.md` (D-32, 12 items); do not ask before TestFlight.
 
-## 3. Starting checks (expected 2026-12-02, end of the fifteenth run)
+## 3. Starting checks (expected 2026-12-02, end of the sixteenth run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 205 of 205 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 212 of 212 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
 npm audit                      # 11 findings: 7 moderate, 4 high, 0 critical (B-06a needs Expo SDK upgrades)
 cd ..
-python3 scripts/ledger.py summary   # 77 / 517
+python3 scripts/ledger.py summary   # 82 / 517
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
