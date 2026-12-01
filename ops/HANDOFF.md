@@ -23,47 +23,45 @@ studio-hq PORTFOLIO and OWNER-QUEUE, and tell me the next row.
 
 ## 2. Where things stand
 
-Run `python3 scripts/ledger.py summary` for the live table. On 1 December 2026 (end of the twenty-first run): **108 of
-519 rows done** (A 7/7, 0 8/8, B 17/42, C 1/26, D 39/50, E 2/36, G 32/43, V 2/98; the rest not started).
+Run `python3 scripts/ledger.py summary` for the live table. On 1 December 2026 (end of the twenty-second run): **111 of
+521 rows done** (A 7/7, 0 8/8, B 19/44, C 1/26, D 39/50, E 2/36, G 33/43, V 2/98; the rest not started).
 
-**Branch:** on 1 December 2026 the owner asked for the session work to be merged into `main` (D-33). `main` was
-fast-forwarded to 816d323 (no conflicts: the session branch contained every commit of `main` and of
-`claude/gas-2-0-plan-vpqc9l`); checks on that commit: 267/267 tests, e2e 12/12, export 0. Start new branches from `main`.
+**Branch:** `main` holds all work (D-33, fast-forwarded on 1 Dec 2026, no conflicts). Start new branches from `main`.
 
-**This run:**
+**This run (owner answers D-33 to D-36 recorded first):**
 
 | Row | What | Source |
 |---|---|---|
-| G-32 | v1 calculator data moved verbatim to `content/appstore/calculators.v1.ts`; every v1 formula (calculators, airway risk, STOP-BANG level, MH dantrolene card) is a pure function in `utils/calculatorsV1.ts`; screens call them. Web-build text of 113 v1 screen states byte-identical before and after | v1.0.0 (D-12) |
-| G-32a | **Correction:** v1 drip, vasopressin showed 0.0 mL/hr for every dose (units treated as micrograms; 0.02 units/min of 20 units in 250 mL = 15.0 mL/hr) and read "mg"; nicardipine total was mg/hr × weight labelled mcg/min. Arithmetic only; Corrections (2 rows); TESTFLIGHT item 20 | Unit arithmetic |
-| G-36 | `/tool/drip`: 8 v1 presets, v1 standard mix or own bag, dose ↔ mL/h in each drug's unit, no limits, v1 range shown | v1 presets |
-| G-16 | `/tool/lung-protective`: PBW, VT at entered mL/kg (6 and 8 shown), driving pressure and static compliance | ARDS Network NEJM 2000; Amato NEJM 2015; M&M 7e ch 57–58 |
-| G-02 | Any slider can be typed instead ("Type a value" / "Use slider", remembered as `sliderEntry`); out-of-range entries refused, never clamped | — |
+| — | `main` fast-forwarded to the session branch in both repositories (checked: 267/267 tests, e2e 12/12, export 0 before the merge) | D-33 |
+| B-36a | "Timing table withheld" and lab "withheld / incomplete reference" notices removed; product-copy test bans both words | D-35 |
+| G-40 | Library "Obstetric neuraxial doses"; `/tool/labor-epidural` (basal + PIEB + PCEA per hour); `/tool/neuraxial-dose` (mg, epinephrine and opioid in a dose). No height-based spinal calculator: the source says height does not predict spread | Chestnut 6e ch 23, 26; M&M 7e ch 45 |
+| B-06c | Audit 13 → 11 after an advisory change (ws, terser patch bumps) | — |
+| G-34, G-27a | Blocked: www.cdc.gov, doi.org, journals.lww.com, NCBI E-utilities and PMC unreachable (curl and web fetch); GAS2-24 says what the owner can do | — |
 
-TESTFLIGHT-REVIEW has 22 items.
+TESTFLIGHT-REVIEW has 23 items.
 
-**Open with partial sources:** G-03, G-04, G-19, G-28, G-29, G-34 (see each row's note). G-34 needs the CDC 2022
-opioid guideline table (PMC9639433); cdc.gov and eutils.ncbi.nlm.nih.gov were refused here.
+**Open with partial sources:** G-03, G-04, G-19, G-28, G-29. **Blocked:** G-34, G-27a (GAS2-24), G-31 (HQ-02).
 
-**Next rows:** G-30 fresh gas flow and carbon footprint (needs agent global-warming figures), G-34 (CDC table, research
-environment), G-39 MTP and TEG/ROTEM, G-40 neuraxial helpers (Chestnut 6e, M&M ch 45), G-19 QTc, G-28 ARISCAT, G-29 DASI.
-Filing still needs D-22 → B-03c → EAS (GAS2-15, owner, in progress).
+**Next rows:** G-39 MTP and TEG/ROTEM (Barash 9e ch 17, M&M 7e ch 51), G-30 fresh gas flow and carbon footprint,
+G-28 ARISCAT and G-29 DASI (both papers via PubMed), G-19 QTc. After G, D-35 and D-18 favour building H (regional
+atlas, 35 rows, table complete) and M (Jaffe case setups) before C, whose accounts wait on the owner's set-up (D-36).
+Filing still needs D-22 → B-03c → EAS (GAS2-15, owner, later this week).
 
 **Owner side, in progress:** GAS2-15 (EAS), then GAS2-20 (Anthropic). Do not ask. **Content review:** all in
 `ops/TESTFLIGHT-REVIEW.md` (D-32, 19 items); do not ask before TestFlight.
 
-## 3. Starting checks (expected 2026-12-01, end of the twenty-first run)
+## 3. Starting checks (expected 2026-12-01, end of the twenty-second run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 267 of 267 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 272 of 272 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
 npm audit                      # 11 findings: 7 moderate, 4 high, 0 critical (B-06a needs Expo SDK upgrades)
 cd ..
-python3 scripts/ledger.py summary   # 108 / 519
+python3 scripts/ledger.py summary   # 111 / 521
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
@@ -104,6 +102,13 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
   `scripts/ledger.py`.
 
 ## 6. Lessons learned
+
+- 2026-12-01 (22nd): the web-fetch agent resolves hosts through the same allowlist as curl here (www.cdc.gov, doi.org,
+  journals.lww.com: ENOTFOUND); it is not a way round the network policy. The saved research environment cannot be
+  selected by a session while its name has parentheses (GAS2-24).
+- 2026-12-01 (22nd): check a planned calculator against its source before building it: G-40's "spinal by height" would
+  have contradicted Chestnut 6e ch 26, so the finding went into the reference topic instead.
+- 2026-12-01 (22nd): `tests/product-copy.test.ts` scans comments too; reword a comment rather than loosen the pattern.
 
 - 2026-12-01 (21st): to prove a v1 screen unchanged across a refactor, dump `innerText` of every tab, chip and toggle
   from the web build before and after and diff (scratch script; 113 states). Web sliders ignore keyboard arrows in
