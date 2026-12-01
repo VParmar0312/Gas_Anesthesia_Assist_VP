@@ -18,7 +18,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | D. Case log and ACGME filing | 39 | 50 | In progress; 1 blocked |
 | E. Paste-to-plan | 2 | 36 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
-| G. Calculators | 10 | 41 | In progress; 1 blocked |
+| G. Calculators | 13 | 41 | In progress; 1 blocked |
 | H. Regional anesthesia atlas | 0 | 35 | Not started |
 | I. Program director side | 0 | 20 | Not started |
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
@@ -308,9 +308,9 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | G-06 Maximum allowable blood loss | done | commit 82095a0; tests/blood.test.ts (M&M example within 3% of 828 mL); /tool/blood (Barash 9e ch 17 formula, corrected in G-01) | EBV comes from /tool/ebv or the clinician |
 | G-07 Maintenance fluids (4-2-1) | done | commit 82095a0; tests/blood.test.ts (Table 51-3: 25 kg 65 mL/h, 70 kg 110 mL/h); /tool/fluid | No automatic NPO replacement M&M 7e Table 51-3; no NPO replacement (refurbishment rule kept) |
 | G-08 Expected rise per unit | done | commit 82095a0; tests/blood.test.ts; Playwright /tool/transfusion 2 units from Hb 7, Hct 21 -> 9 g/dL, 25-27% | M&M 7e ch 51 rules of thumb, adult |
-| G-09 Dilution builder | todo |  |  |
-| G-10 Infusion rate from a user-entered dose | todo |  |  |
-| G-11 Dose to volume and percent to mg/mL | todo |  |  |
+| G-09 Dilution builder | done | commit 8c2b3d2; /tool/dilution (refurbishment); tests/infusion.test.ts G-09 (10 to 1 mg/mL in 50 mL: 5 + 45 mL) | Arithmetic; no source needed |
+| G-10 Infusion rate from a user-entered dose | done | commit 8c2b3d2; expo/utils/calculations.ts rateFromDose/doseFromRate; tests/infusion.test.ts (round trip for 5 units); Playwright 1 mg/kg/h × 80 kg at 10 mg/mL -> 8 mL/h | Arithmetic; weight only for per-kg units |
+| G-11 Dose to volume and percent to mg/mL | done | commit 8c2b3d2; /tool/dose-volume (new), /tool/percent; tests/infusion.test.ts; Playwright 50 mg at 10 mg/mL -> 5 mL | Arithmetic |
 | G-12 Local anesthetic maximum by product with absolute caps | todo |  | D-14; apply the absolute mg ceiling as well as mg/kg (a published Regional Anesthesia Reference review found it missing there); show both |
 | G-13 Alveolar gas and A–a gradient | done | commit 3aee8b6; expo/utils/respiratory.ts; tests/respiratory.test.ts (4, M&M 7e ch 23 worked example); Playwright /tool/alveolar-gas, /oxygen, /shunt, /dead-space reproduce the book figures, 0 page errors | K10 Sources: M&M 7e ch 23; Barash 9e Appendix 1. P/F was already in /tool/ventilation |
 | G-14 P/F ratio, dead space, shunt fraction | done | commit 3aee8b6; expo/utils/respiratory.ts; tests/respiratory.test.ts (4, M&M 7e ch 23 worked example); Playwright /tool/alveolar-gas, /oxygen, /shunt, /dead-space reproduce the book figures, 0 page errors | K10 Sources: M&M 7e ch 23; Barash 9e Appendix 1. P/F was already in /tool/ventilation |
