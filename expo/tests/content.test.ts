@@ -31,7 +31,7 @@ test("catalog identifiers, sources, related entries and tool/crisis links resolv
     else
       assert.match(
         `${source.title} ${source.version}`,
-        /(\bed\.|\bedition\b).*\bch(apter)?\b/i,
+        /(\bed\.|\bedition\b).*\b(ch(apter)?|appendix)\b/i,
         source.id,
       );
   }

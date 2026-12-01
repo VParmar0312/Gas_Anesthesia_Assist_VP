@@ -10,6 +10,15 @@ import {
   percentToMgMl,
   roundDown,
 } from "../utils/calculations";
+import {
+  alveolarO2,
+  deadSpaceFraction,
+  o2Constants,
+  O2Constants,
+  o2Content,
+  o2Delivery,
+  shuntFraction,
+} from "../utils/respiratory";
 export interface ToolField {
   id: string;
   label: string;
@@ -357,6 +366,130 @@ export const toolDefinitions: ToolDefinition[] = [
       {
         label: "Educational formula result",
         value: fmt(maintenance421(n(v, "weight")), "mL/h"),
+      },
+    ],
+  },
+  {
+    id: "alveolar-gas",
+    kind: "clinical",
+    title: "Alveolar gas and A–a gradient",
+    scope:
+      "Arithmetic with measured inputs at body temperature (water vapor 47 mm Hg). RQ is rarely measured; enter the value you assume. The A–a gradient normally rises with age (M&M 7e ch 23: under 15 mm Hg, up to 20–30 with age). Not a diagnosis.",
+    formula:
+      "PAO₂ = (PB − 47) × FiO₂ − PaCO₂ / RQ. A–a gradient = PAO₂ − PaO₂. a/A ratio = PaO₂ / PAO₂.",
+    fields: [
+      field("pb", "Barometric pressure", "mmHg", 200, 1100),
+      field("fio2", "Inspired oxygen", "%", 21, 100),
+      field("paco2", "Arterial CO₂ (PaCO₂)", "mmHg", 1, 200),
+      field("rq", "Respiratory quotient (RQ)", "ratio", 0.5, 1.5),
+      field("pao2", "Arterial oxygen (PaO₂)", "mmHg", 1, 700),
+    ],
+    sources: ["mm7-ch23", "barash9-app1"],
+    calculate: (v) => {
+      const pA = alveolarO2(
+        n(v, "pb"),
+        n(v, "fio2") / 100,
+        n(v, "paco2"),
+        n(v, "rq"),
+      );
+      return [
+        { label: "Alveolar O₂ (PAO₂)", value: fmt(pA, "mmHg") },
+        { label: "A–a gradient", value: fmt(pA - n(v, "pao2"), "mmHg") },
+        { label: "a/A ratio", value: fmt(n(v, "pao2") / pA, "") },
+      ];
+    },
+  },
+  {
+    id: "oxygen",
+    kind: "clinical",
+    title: "Oxygen content and delivery",
+    scope:
+      "Arithmetic with measured hemoglobin, saturation, PaO₂ and cardiac output. The two textbooks use slightly different constants; the one chosen is shown in the result.",
+    formula:
+      "CaO₂ (mL/dL) = Hb × k × SaO₂ + d × PaO₂, with k = 1.31 and d = 0.003 (Morgan & Mikhail 7e) or k = 1.34 and d = 0.0031 (Barash 9e). DO₂ (mL/min) = CaO₂ × CO × 10.",
+    fields: [
+      field("hb", "Hemoglobin", "g/dL", 1, 25),
+      field("sao2", "Arterial saturation (SaO₂)", "%", 1, 100),
+      field("pao2", "Arterial oxygen (PaO₂)", "mmHg", 1, 700),
+      field("co", "Cardiac output", "L/min", 0.1, 30),
+    ],
+    choices: [
+      {
+        id: "constants",
+        label: "Constants",
+        values: Object.keys(o2Constants),
+      },
+    ],
+    sources: ["mm7-ch23", "barash9-app1"],
+    calculate: (v) => {
+      const which = v.constants as O2Constants;
+      const ca = o2Content(n(v, "hb"), n(v, "sao2") / 100, n(v, "pao2"), which);
+      return [
+        { label: "Arterial O₂ content (CaO₂)", value: fmt(ca, "mL/dL") },
+        {
+          label: "O₂ delivery (DO₂)",
+          value: fmt(o2Delivery(ca, n(v, "co")), "mL/min"),
+        },
+        { label: "Constants used", value: which },
+      ];
+    },
+  },
+  {
+    id: "shunt",
+    kind: "clinical",
+    title: "Shunt fraction (venous admixture)",
+    scope:
+      "Needs a mixed venous sample (pulmonary artery catheter) and an alveolar O₂ estimate for end-capillary blood, assumed 100% saturated (M&M 7e ch 23). Assumes all shunting is intrapulmonary. Uses the Morgan & Mikhail constants.",
+    formula:
+      "Qs/Qt = (Cc′O₂ − CaO₂) / (Cc′O₂ − CvO₂); each content = Hb × 1.31 × saturation + 0.003 × PO₂, with Pc′O₂ = PAO₂ and Sc′O₂ = 100%.",
+    fields: [
+      field("hb", "Hemoglobin", "g/dL", 1, 25),
+      field(
+        "pAo2",
+        "Alveolar O₂ (PAO₂, from the alveolar gas tool)",
+        "mmHg",
+        1,
+        700,
+      ),
+      field("pao2", "Arterial oxygen (PaO₂)", "mmHg", 1, 700),
+      field("sao2", "Arterial saturation (SaO₂)", "%", 1, 100),
+      field("pvo2", "Mixed venous oxygen (PvO₂)", "mmHg", 1, 100),
+      field("svo2", "Mixed venous saturation (SvO₂)", "%", 1, 100),
+    ],
+    sources: ["mm7-ch23", "barash9-app1"],
+    calculate: (v) => {
+      const k = "Morgan & Mikhail 7e (1.31; 0.003)" as const;
+      const cc = o2Content(n(v, "hb"), 1, n(v, "pAo2"), k);
+      const ca = o2Content(n(v, "hb"), n(v, "sao2") / 100, n(v, "pao2"), k);
+      const cv = o2Content(n(v, "hb"), n(v, "svo2") / 100, n(v, "pvo2"), k);
+      return [
+        {
+          label: "Shunt fraction (Qs/Qt)",
+          value: fmt(shuntFraction(cc, ca, cv) * 100, "%"),
+        },
+        {
+          label: "Cc′O₂ · CaO₂ · CvO₂",
+          value: `${fmt(cc, "")}· ${fmt(ca, "")}· ${fmt(cv, "mL/dL")}`,
+        },
+      ];
+    },
+  },
+  {
+    id: "dead-space",
+    kind: "clinical",
+    title: "Dead space fraction (Bohr)",
+    scope:
+      "Uses arterial CO₂ in place of alveolar CO₂, as is usual clinically; mixed expired CO₂ comes from collected expired gas, not end-tidal CO₂. Normally about one third (M&M 7e ch 23; Barash 9e: 0.33).",
+    formula: "VD/VT = (PaCO₂ − PECO₂) / PaCO₂.",
+    fields: [
+      field("paco2", "Arterial CO₂ (PaCO₂)", "mmHg", 1, 200),
+      field("peco2", "Mixed expired CO₂ (PECO₂)", "mmHg", 0, 200, true),
+    ],
+    sources: ["mm7-ch23", "barash9-app1"],
+    calculate: (v) => [
+      {
+        label: "Dead space fraction (VD/VT)",
+        value: fmt(deadSpaceFraction(n(v, "paco2"), n(v, "peco2")), ""),
       },
     ],
   },

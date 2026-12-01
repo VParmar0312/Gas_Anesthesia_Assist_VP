@@ -179,7 +179,7 @@ export const toolsCatalog: Entry[] = [
     "blood",
     "Allowable blood loss",
     "Explicit EBV and hematocrit assumptions",
-    [],
+    ["barash9-ch17", "mm7-ch51"],
   ],
   [
     "lidocaine",
@@ -191,7 +191,7 @@ export const toolsCatalog: Entry[] = [
     "hemodynamics",
     "Hemodynamic arithmetic",
     "MAP, cardiac index, SVR and PVR",
-    [],
+    ["mm7-ch5", "mm7-ch20"],
   ],
   [
     "ventilation",
@@ -203,7 +203,31 @@ export const toolsCatalog: Entry[] = [
     "fluid",
     "4–2–1 arithmetic",
     "Educational maintenance formula; no NPO replacement",
-    [],
+    ["mm7-ch51"],
+  ],
+  [
+    "alveolar-gas",
+    "Alveolar gas and A–a gradient",
+    "PAO2 from barometric pressure, FiO2, PaCO2 and RQ; A–a gradient; a/A ratio",
+    ["mm7-ch23", "barash9-app1"],
+  ],
+  [
+    "oxygen",
+    "Oxygen content and delivery",
+    "CaO2 and DO2, with the textbook's constants shown",
+    ["mm7-ch23", "barash9-app1"],
+  ],
+  [
+    "shunt",
+    "Shunt fraction (venous admixture)",
+    "Qs/Qt from end-capillary, arterial and mixed venous contents",
+    ["mm7-ch23", "barash9-app1"],
+  ],
+  [
+    "dead-space",
+    "Dead space fraction (Bohr)",
+    "VD/VT from arterial and mixed expired CO2",
+    ["mm7-ch23", "barash9-app1"],
   ],
 ].map(([id, title, summary, sources]) => ({
   id: id as string,

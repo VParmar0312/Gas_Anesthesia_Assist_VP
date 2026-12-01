@@ -260,3 +260,29 @@ Object.assign(sources, {
       "Simple allowable blood loss formula with the average hematocrit as denominator",
   },
 });
+
+// G-13 to G-15: gas-exchange equations (read 2 December 2026).
+Object.assign(sources, {
+  "mm7-ch23": {
+    id: "mm7-ch23",
+    title:
+      "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 23 (Respiratory Physiology & Anesthesia)",
+    version:
+      "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 23, alveolar gas equation, oxygen content and transport, venous admixture worked example, Bohr equation",
+    url: "",
+    checked: "2026-12-02",
+    scope:
+      "PAO2 = (PB − PH2O) × FiO2 − PaCO2/RQ; O2 content with 1.31 mL/g and 0.003 mL/dL/mm Hg; shunt and dead space equations",
+  },
+  "barash9-app1": {
+    id: "barash9-app1",
+    title:
+      "Barash, Cullen, and Stoelting's Clinical Anesthesia, 9th ed., Appendix 1 (Formulas)",
+    version:
+      "Cullen et al.; Wolters Kluwer 2024; hemodynamic and respiratory formulas with normal values",
+    url: "",
+    checked: "2026-12-02",
+    scope:
+      "A–a gradient, a/A ratio, O2 content with 1.34 and 0.0031, shunt, physiologic dead space, O2 transport and their normal values",
+  },
+});

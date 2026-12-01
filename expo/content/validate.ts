@@ -32,7 +32,7 @@ export function contentProblems(): string[] {
     // A textbook citation (book, edition, chapter) has no URL; anything with a URL must be https.
     if (
       !source.url &&
-      !/(\bed\.|\bedition\b).*\bch(apter)?\b/i.test(
+      !/(\bed\.|\bedition\b).*\b(ch(apter)?|appendix)\b/i.test(
         `${source.title} ${source.version}`,
       )
     )
