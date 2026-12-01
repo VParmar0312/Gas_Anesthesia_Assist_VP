@@ -23,46 +23,42 @@ studio-hq PORTFOLIO and OWNER-QUEUE, and tell me the next row.
 
 ## 2. Where things stand
 
-Run `python3 scripts/ledger.py summary` for the live table. On 2026-12-01 (end of the fourteenth run): **75 of 516 rows
-done** (A 7/7, 0 8/8, B 16/41, C 1/26, D 39/50, E 2/36, V 2/98; the rest not started). `main` holds 2.0 since PR #7;
-work continues on `claude/gas-2-0-plan-vpqc9l`.
+Run `python3 scripts/ledger.py summary` for the live table. On 2026-12-02 (end of the fifteenth run): **77 of 517 rows
+done** (A 7/7, 0 8/8, B 17/42, C 1/26, D 39/50, E 2/36, G 1/41, V 2/98; the rest not started). `main` holds 2.0 since
+PR #7; work continues on `claude/gas-2-0-plan-vpqc9l`.
 
-**This run (the local case log is now complete apart from native and acgme.org rows):**
+**This run:**
 
 | Row | What | Where |
 |---|---|---|
-| B-06b | `npm audit` changed overnight with an unchanged lockfile (12, 1 critical: cross-spawn 7.0.6, build-time). Non-breaking `npm audit fix`: cross-spawn 7.1.2, 39 stray nested SDK 58 copies pruned. Now 11 (7 moderate, 4 high) | `expo/package-lock.json` |
-| D-18 | Personal targets above the ACGME minimum, badged "Your target N · ACGME minimum M"; never below the minimum; exports keep ACGME numbers | `content/acgme/targets.ts`, `features/TargetControl.tsx` |
-| D-32 | Tonight's board: paste the OR board (memory only), one planned case per line, rooms/times/names/IDs removed, ages to bands, the resident ticks each line | `content/acgme/board.ts`, `app/board.tsx` (Plan tab and Log tab) |
-| D-33 | Log all ready: complete planned cases dated today, in one tap | `board.ts` `readyToLog` |
-| D-34 | Case-list import by paste (CSV or tab-separated): identifier columns dropped unread, duplicates skipped, nothing written until "Add N" | `content/acgme/caseImport.ts`, `features/CaseImport.tsx` |
-| D-32a | Technique chips (563 px → 197 px per planned case), also in QuickLog | `features/TechniqueChips.tsx` |
+| G-01 | Every tool has a `kind` (arithmetic or clinical); clinical tools must cite a registered source (test). The four uncited clinical tools now cite textbooks: hemodynamics (M&M 7e ch 5 MAP estimate; ch 20 SVR and PVR, factor 80), 4–2–1 (M&M 7e ch 51 Table 51–3), blood loss (Barash 9e ch 17; M&M 7e ch 51). Textbook sources have no URL; the validator accepts that only when the citation names edition and chapter | `content/tools.ts`, `content/sources.ts`, `content/validate.ts`, `tests/tool-framework.test.ts` |
+| G-01 correction | Allowable blood loss: denominator was the initial Hct (in neither textbook); now the average of initial and target (Barash 9e ch 17). 5525 mL, 35% → 30%: 789 → 850 mL (M&M's red-cell method: about 800 mL) | Ledger Corrections; TESTFLIGHT-REVIEW item 11 |
+| B-36 | Review-status text removed from the sources panel ("Sources & review status", "This build is for review", "… pending"), About, the acid–base badge and the MH crisis summary; the copy test now bans those word orders (it found two the old test missed) | `components/ui/index.tsx`, `tests/product-copy.test.ts`; Corrections |
 
-New rows: B-06b, D-32a (done), D-32b (board name rule on the golden set), D-34a (file and PDF import).
+**G-03 is open:** IBW (Devine) and adjusted body weight need a source with the formula text. Searched without success:
+M&M 7e ch 35, Miller's Basics 8e ch 29, Barash 9e ch 11; the two PubMed reviews have no PMC full text. Next try
+Stoelting's 6e ch 2 (`1_` p136) or Jaffe 6e (bariatric), or skip to G-04 onward and return.
 
-**Next row (plan step 4, G calculators).** The refurbishment already has the framework G-01 asks for
-(`content/tools.ts` registry with units and limits, formula shown, results clear on any change, `CitationPanel`). What
-is missing: 4 clinical tools have no cited source (`blood`, `hemodynamics`, `ventilation`, `fluid`; the arithmetic
-tools `percent`, `units`, `infusion`, `dilution` need none). G-01 should add a `kind` (arithmetic or clinical) and a
-test that every clinical tool cites a source, citing each from the textbook chapter (Drive by file ID; M&M 7e first),
-then G-03 onward in ledger order. Filing still needs D-22 (native ACGME tab), which needs B-03c (development client),
-which needs EAS (GAS2-15, owner, in progress). E-03 can start any time.
+**Next row (plan step 4):** G-03 (source first), then G-04 adult ETT, G-05 EBV, G-06 MABL, G-07 4–2–1 … in ledger
+order; each clinical number needs a textbook citation and a hand-checked fixture. Textbook files read this run are in
+the scratch directory only (M&M 7e `95_`, `517_`, `586_`, `706_`, `1145_`, `1869_`; Barash 9e `702_`, `1223_`; Miller's
+Basics 8e `449_`, `515_`). Filing still needs D-22 → B-03c → EAS (GAS2-15, owner, in progress).
 
 **Owner side, in progress:** GAS2-15 (EAS), then GAS2-20 (Anthropic). Do not ask. **Content review:** all in
-`ops/TESTFLIGHT-REVIEW.md` (D-32, 10 items); do not ask before TestFlight.
+`ops/TESTFLIGHT-REVIEW.md` (D-32, 11 items); do not ask before TestFlight.
 
-## 3. Starting checks (expected 2026-12-01, end of the fourteenth run)
+## 3. Starting checks (expected 2026-12-02, end of the fifteenth run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 202 of 202 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 205 of 205 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
 npm audit                      # 11 findings: 7 moderate, 4 high, 0 critical (B-06a needs Expo SDK upgrades)
 cd ..
-python3 scripts/ledger.py summary   # 75 / 516
+python3 scripts/ledger.py summary   # 77 / 517
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
@@ -104,6 +100,9 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
 
 ## 6. Lessons learned
 
+- 2026-12-02 (15th): textbook equations are often images; `pdftotext` drops them. Find the page
+  (`'phrase' in page` over `\f`-split text) and render it with `pdftoppm -f N -l N -r 70 -png` to read the equation.
+  A banned-phrase test must cover word orders ("review pending" as well as "pending review").
 - 2026-12-01 (14th): `npm audit` results change with the advisory database even when the lockfile does not; compare
   the lockfile first (`git diff -- expo/package-lock.json`) and log any new finding as a row. Never loop on
   `newCaseId` until unique: a fixed test random returns the same label forever; use `uniqueCaseId`.
