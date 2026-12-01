@@ -8,7 +8,7 @@ at, the source used and where the change is logged.
 **How to use it in TestFlight:** open each route in the app (Library search finds every entry by name), compare with
 the source, and write the result in the last column. Answers move to `ops/DECISIONS.md` like any owner decision.
 
-**Status on 1 December 2026:** 22 items. Phase V (verification of every v1 drug, calculator and protocol against the
+**Status on 1 December 2026:** 23 items. Phase V (verification of every v1 drug, calculator and protocol against the
 textbooks, 98 ledger rows) adds items here as each row is done.
 
 | # | Area and where in the app | What to check | Source used | Logged in | Attending result |
@@ -35,3 +35,4 @@ textbooks, 98 ledger rows) adds items here as each row is done.
 | 20 | **v1 drip calculator, vasopressin and nicardipine.** OR → Tools → Calculators → Drip | Vasopressin now gives a pump rate (0.02 units/min of 20 units in 250 mL = 15.0 mL/hr; v1 showed 0.0) and reads units; nicardipine total is mg/hr in mcg/min without weight. The presets themselves (standard mixes, ranges) are not yet verified (V-calc Vasoactive drips) | Arithmetic; v1 monographs for the dose units | Corrections; G-32a | |
 | 21 | **Vasoactive drip builder (new).** OR → Tools → Vasoactive drip builder | The 8 v1 presets (standard mix, dose unit, typical range) or your own bag; dose ↔ mL/h; no dose limit (D-14), the v1 range is shown beside the result. Whether the v1 standard mixes match local practice is V-calc Vasoactive drips | v1.0.0 presets; arithmetic | G-36 | |
 | 22 | **Tidal volume by PBW; driving pressure (new).** OR → Tools → Tidal volume by PBW; driving pressure | PBW (ARDS Network formula), VT at the mL/kg entered with 6 and 8 mL/kg shown for reference; ΔP = plateau − PEEP and static compliance. Scope text says the ARDS Network used 6 mL/kg PBW with plateau ≤ 30 cm H₂O; no ΔP threshold is shown (Amato 2015 set none) | ARDS Network, NEJM 2000; Amato et al., NEJM 2015; M&M 7e ch 57–58 | G-16 | |
+| 23 | **Obstetric neuraxial (new).** Library → Obstetric neuraxial doses; OR → Tools → Labor epidural pump; Neuraxial dose contents | Labor initiation and maintenance ranges, PCEA and PIEB example settings, cesarean spinal and epidural doses and durations; the statement that height does not change spread for 12–15 mg hyperbaric bupivacaine (so no height-based spinal calculator) | Chestnut 6e Tables 23.2, 23.5–23.7, 26.6, 26.7 and ch 26 text; M&M 7e Table 45–2 | G-40 | |

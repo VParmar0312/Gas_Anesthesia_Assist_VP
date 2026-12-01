@@ -58,6 +58,12 @@ import {
 import { apfel, rcri } from "../utils/riskScores";
 import { VASOACTIVE_DRUGS } from "./appstore/calculators.v1";
 import {
+  doseContents,
+  EpinephrineRatio,
+  epinephrineRatios,
+  laborPumpHourly,
+} from "../utils/neuraxial";
+import {
   dripDoseFromRate,
   dripPerMinute,
   dripRate,
@@ -614,6 +620,132 @@ export const toolDefinitions: ToolDefinition[] = [
         });
       }
       return out;
+    },
+  },
+  {
+    id: "neuraxial-dose",
+    kind: "clinical",
+    title: "Neuraxial dose contents",
+    scope:
+      "What a syringe or test dose contains: local anesthetic in mg, epinephrine in mcg and opioid in mcg, from the concentration and volume you enter. Arithmetic on the label; usual obstetric volumes are shown for reference.",
+    formula:
+      "Local anesthetic (mg) = percent × 10 × mL. Epinephrine 1:200,000 = 5 mcg/mL and 1:400,000 = 2.5 mcg/mL (1 g in that many mL); mcg = mcg/mL × mL. Opioid (mcg) = mcg/mL × mL.",
+    fields: [
+      field("percent", "Local anesthetic concentration", "%", 0.01, 10),
+      field("volume", "Volume", "mL", 0.1, 60),
+      {
+        ...field(
+          "opioid",
+          "Opioid in the solution (optional)",
+          "mcg/mL",
+          0,
+          100,
+          true,
+        ),
+        optional: true,
+      },
+    ],
+    choices: [
+      { id: "epi", label: "Epinephrine", values: [...epinephrineRatios] },
+    ],
+    sources: ["chestnut6-ch23", "chestnut6-ch26"],
+    calculate: (v) => {
+      const opioid = (v.opioid ?? "").trim() ? n(v, "opioid") : 0;
+      const c = doseContents(
+        n(v, "percent"),
+        n(v, "volume"),
+        v.epi as EpinephrineRatio,
+        opioid,
+      );
+      const out = [{ label: "Local anesthetic", value: fmt(c.localMg, "mg") }];
+      if (v.epi !== "none")
+        out.push({ label: "Epinephrine", value: fmt(c.epinephrineMcg, "mcg") });
+      if (opioid > 0)
+        out.push({ label: "Opioid", value: fmt(c.opioidMcg, "mcg") });
+      out.push({
+        label: "Usual volumes (Chestnut 6e)",
+        value:
+          "Labor epidural initiation 10–15 mL (Table 23.2); cesarean epidural anesthesia 15–25 mL (Table 26.7)",
+      });
+      return out;
+    },
+  },
+  {
+    id: "labor-epidural",
+    kind: "clinical",
+    title: "Labor epidural pump: drug per hour",
+    scope:
+      "Volume, local anesthetic and opioid delivered in one hour from the basal rate, programmed intermittent boluses (PIEB) and patient-controlled boluses (PCEA) you enter. Example settings from Chestnut 6e are shown beside the result; local protocols set the pump.",
+    formula:
+      "PIEB mL/h = bolus mL × 60 ÷ interval min. PCEA mL/h = bolus mL × boluses given in the hour. Total mL/h = basal + PIEB + PCEA. Local anesthetic mg/h = percent × 10 × mL/h. Opioid mcg/h = mcg/mL × mL/h.",
+    fields: [
+      field("percent", "Local anesthetic concentration", "%", 0.01, 2),
+      field(
+        "opioid",
+        "Opioid in the solution (0 if none)",
+        "mcg/mL",
+        0,
+        100,
+        true,
+      ),
+      field("basal", "Basal infusion (0 if none)", "mL/h", 0, 50, true),
+      {
+        ...field("piebMl", "PIEB bolus (optional)", "mL", 0.5, 30),
+        optional: true,
+      },
+      {
+        ...field("piebMin", "PIEB interval (optional)", "min", 5, 240),
+        optional: true,
+      },
+      {
+        ...field("pceaMl", "PCEA bolus (optional)", "mL", 0.5, 30),
+        optional: true,
+      },
+      {
+        ...field(
+          "pceaCount",
+          "PCEA boluses given in the hour (optional)",
+          "boluses",
+          0,
+          12,
+          true,
+        ),
+        optional: true,
+      },
+    ],
+    choices: [
+      {
+        id: "agent",
+        label: "Local anesthetic",
+        values: ["bupivacaine", "ropivacaine"],
+      },
+    ],
+    sources: ["chestnut6-ch23"],
+    calculate: (v) => {
+      const has = (id: string) => (v[id] ?? "").trim() !== "";
+      const opt = (id: string) => (has(id) ? n(v, id) : undefined);
+      const r = laborPumpHourly({
+        percent: n(v, "percent"),
+        opioidMcgPerMl: n(v, "opioid"),
+        basalMlH: n(v, "basal"),
+        piebMl: opt("piebMl"),
+        piebIntervalMin: opt("piebMin"),
+        pceaMl: opt("pceaMl"),
+        pceaPerHour: opt("pceaCount"),
+      });
+      const usual =
+        v.agent === "ropivacaine"
+          ? "ropivacaine 0.08–0.2%"
+          : "bupivacaine 0.05–0.125%";
+      return [
+        { label: "Volume per hour", value: fmt(r.volumeMlH, "mL/h") },
+        { label: `${v.agent} per hour`, value: fmt(r.localMgH, "mg/h") },
+        { label: "Opioid per hour", value: fmt(r.opioidMcgH, "mcg/h") },
+        {
+          label: "Examples (Chestnut 6e Tables 23.5–23.7)",
+          value: `Maintenance ${usual} with fentanyl 1.5–3 mcg/mL; continuous infusion usually 8–15 mL/h; PIEB 5–10 mL every 30–60 min; PCEA 5–10 mL, lockout 10–15 min`,
+        },
+      ];
     },
   },
   {

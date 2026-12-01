@@ -200,6 +200,18 @@ export const toolsCatalog: Entry[] = [
     ["mm7-ch5", "mm7-ch20"],
   ],
   [
+    "labor-epidural",
+    "Labor epidural pump",
+    "Basal, PIEB and PCEA to mL, mg and mcg per hour",
+    ["chestnut6-ch23"],
+  ],
+  [
+    "neuraxial-dose",
+    "Neuraxial dose contents",
+    "mg, epinephrine mcg and opioid mcg in a dose",
+    ["chestnut6-ch23", "chestnut6-ch26"],
+  ],
+  [
     "lung-protective",
     "Tidal volume by PBW; driving pressure",
     "mL/kg of predicted weight, plateau − PEEP, compliance",
@@ -379,6 +391,52 @@ export const topics: Entry[] = [
       },
     ],
     related: ["hip", "cesarean"],
+  },
+  {
+    id: "ob-neuraxial",
+    kind: "topic",
+    title: "Obstetric neuraxial doses",
+    summary:
+      "Labor analgesia and cesarean anesthesia dose ranges, with pump settings.",
+    aliases: [
+      "labor epidural",
+      "CSE",
+      "spinal cesarean",
+      "PIEB",
+      "PCEA",
+      "neuraxial",
+      "intrathecal",
+    ],
+    sources: ["chestnut6-ch23", "chestnut6-ch26", "mm7-ch45"],
+    quick: [
+      {
+        title: "Starting labor analgesia",
+        body: "Epidural: bupivacaine or levobupivacaine 0.0625–0.125%, or ropivacaine 0.08–0.2%, 10–15 mL, often with fentanyl 50–100 mcg or sufentanil 5–10 mcg. Spinal (as in CSE): bupivacaine 1.25–2.5 mg or ropivacaine or levobupivacaine 2–3.5 mg, with fentanyl 15–25 mcg or sufentanil 1.5–5 mcg. Reduce each when the two are combined, after a local anesthetic test dose, or after recent systemic opioid (Chestnut 6e Table 23.2).",
+      },
+      {
+        title: "Maintaining labor analgesia",
+        body: "Bupivacaine or levobupivacaine 0.05–0.125%, or ropivacaine 0.08–0.2%, usually with fentanyl 1.5–3 mcg/mL or sufentanil 0.2–0.4 mcg/mL. Continuous infusion 8–15 mL/h. PCEA without a background infusion: 8–12 mL boluses, lockout 10–20 min; with a background of 4–8 mL/h: 5–8 mL, lockout 10–15 min. PIEB: 5–10 mL every 30–60 min, first bolus 15–45 min after the loading dose (Chestnut 6e Tables 23.5–23.7).",
+      },
+      {
+        title: "Spinal for cesarean delivery",
+        body: "Hyperbaric bupivacaine 7.5–15 mg (most use 10–15 mg with an opioid), lasting about 60–120 min to two-segment regression; fentanyl 10–25 mcg; sufentanil 2.5–5 mcg; morphine 100–200 mcg (analgesia about 12–24 h); hydromorphone 60–75 mcg. Epinephrine 100–200 mcg adds about 15–20 min (Chestnut 6e Table 26.6).",
+      },
+      {
+        title: "Epidural for cesarean delivery",
+        body: "Usually 15–25 mL: lidocaine 2% with epinephrine 5 mcg/mL (300–500 mg), 2-chloroprocaine 3% (450–750 mg), or bupivacaine or ropivacaine 0.5% (75–125 mg); fentanyl 50–100 mcg; morphine 3–4 mg; hydromorphone 0.6–1.5 mg. Less is needed when a labor epidural is extended (Chestnut 6e Table 26.7).",
+      },
+    ],
+    learn: [
+      {
+        title: "Spinal dose and patient height",
+        body: "For 12–15 mg hyperbaric bupivacaine at cesarean delivery, age, height, weight, body mass and vertebral column length did not change the block's spread; some clinicians adjust the dose only at extremes of height (under 152 cm or over 183 cm). Baricity, position, dose and site of injection matter most (Chestnut 6e ch 26; M&M 7e Table 45–2).",
+      },
+      {
+        title: "Test dose",
+        body: "A test dose aims to reveal an intravascular or intrathecal catheter: enough local anesthetic or marker to recognize, not enough to cause toxicity or a total spinal. The usual intravascular marker is epinephrine. Aspiration of a multi-orifice catheter detects most intravascular placements (Chestnut 6e ch 23). Neuraxial dose contents in Tools gives the mg and mcg in any test dose.",
+      },
+    ],
+    related: ["labor-epidural", "neuraxial-dose", "anticoag"],
   },
   {
     id: "reversal",

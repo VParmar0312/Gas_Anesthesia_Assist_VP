@@ -514,3 +514,41 @@ Object.assign(sources, {
       "In ARDS, VT 6 mL/kg with plateau pressure under 30 cm H2O was associated with lower mortality than 12 mL/kg; avoid plateau over 30 cm H2O",
   },
 });
+
+// G-40 (read 1 December 2026: Chestnut 6e ch 23 Tables 23.2, 23.5–23.7 and ch 26 Tables 26.6–26.7 with the text on
+// dose and height; M&M 7e ch 45 Table 45–2).
+Object.assign(sources, {
+  "chestnut6-ch23": {
+    id: "chestnut6-ch23",
+    title:
+      "Chestnut's Obstetric Anesthesia: Principles and Practice, 6th ed., chapter 23 (Epidural and Spinal Analgesia/Anesthesia for Labor and Vaginal Delivery)",
+    version:
+      "Elsevier 2020; ch 23, Tables 23.2, 23.5, 23.6 and 23.7; epidural test dose section",
+    url: "",
+    checked: "2026-12-01",
+    scope:
+      "Initiation doses for epidural and spinal labor analgesia; maintenance solutions and rates; PCEA and PIEB example settings",
+  },
+  "chestnut6-ch26": {
+    id: "chestnut6-ch26",
+    title:
+      "Chestnut's Obstetric Anesthesia: Principles and Practice, 6th ed., chapter 26 (Anesthesia for Cesarean Delivery)",
+    version:
+      "Elsevier 2020; ch 26, Tables 26.6 and 26.7; spinal bupivacaine dose and patient height",
+    url: "",
+    checked: "2026-12-01",
+    scope:
+      "Spinal and epidural drug dose ranges and durations for cesarean delivery; for 12–15 mg hyperbaric bupivacaine, age, height, weight, body mass and vertebral column length did not affect block spread",
+  },
+  "mm7-ch45": {
+    id: "mm7-ch45",
+    title:
+      "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 45 (Spinal, Epidural, & Caudal Blocks)",
+    version:
+      "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 45, Table 45–2",
+    url: "",
+    checked: "2026-12-01",
+    scope:
+      "Factors affecting spinal spread: baricity, position, dose and site most important; age, height, volume and pregnancy among the others",
+  },
+});
