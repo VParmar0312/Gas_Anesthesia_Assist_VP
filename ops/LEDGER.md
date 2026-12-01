@@ -15,7 +15,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | 0. Plan (research and specification) | 8 | 8 | Complete |
 | B. Baseline, design system and UI/UX | 15 | 40 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 1 | 26 | In progress; 1 blocked |
-| D. Case log and ACGME filing | 32 | 47 | In progress; 1 blocked |
+| D. Case log and ACGME filing | 33 | 47 | In progress; 1 blocked |
 | E. Paste-to-plan | 2 | 36 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
 | G. Calculators | 0 | 41 | Not started; 1 blocked |
@@ -211,7 +211,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | D-26 Batch filing | done | expo/content/acgme/batch.ts; tests/batch.test.ts (3) | "Filing 2 of 5", skip case Queue, Filing N of M, skip, unconfirmed and later confirmation; the batch screen goes with the ACGME tab (D-22) |
 | D-27 Structure check and copy-fields fallback | done | expo/content/acgme/structure.ts, fillScript.ts buildStructureScript; features/filing/CopyFields.tsx; tests/structure.test.ts (6); tests/e2e/filing-safety.e2e.ts (2 structure tests); rendered on web, 0 page errors | ADR-001 §5, §7 No fill on any mismatch; copy list instead; hash for the daily signal (reporting needs C) |
 | D-27a One-tap Copy buttons on the phone (expo-clipboard) | todo |  | D-19 (2026-12-01): the copy-fields list is selectable text on the phone and has Copy buttons on the web; expo-clipboard is a native module: add with the development client (B-03c) |
-| D-28 Reconciliation import | todo |  | Already in your log / new from ACGME / needs resolution, with field diff |
+| D-28 Reconciliation import | done | expo/content/acgme/reconcile.ts; features/filing/ReconcileView.tsx; tests/reconcile.test.ts (4); filing-status "imported" rule | Already in your log / new from ACGME / needs resolution, with field diff Three groups with field diff; free-text ACGME Case IDs never imported (PHI risk); list columns unverified until D-31 |
 | D-29 Training-year mismatch warnings | done | commit e55a1ab; yearMismatches, fixYears (tests/graduation.test.ts); Playwright: listed and fixed | "Fix my year" and "See the cases"; Gas never edits ACGME Counted from the resident's own start date; the ACGME FAQ maps Case Log years to CA years differently for 3- and 4-year programs, so the start date the resident sets is the reference |
 | D-30 Filing safety tests | done | expo/tests/filing-safety.test.ts (5); tests/e2e/filing-safety.e2e.ts (3: 30-case coverage, submits = confirmed, no foreign requests); CI runs test:e2e | ADR-001 §10: no submit, no credential access, allowlists Covers every ADR-001 §10 row on the mock; the live-form half is D-31 |
 | D-31 Live-form verification by a consenting resident | todo |  | D-17: after the first TestFlight build |
