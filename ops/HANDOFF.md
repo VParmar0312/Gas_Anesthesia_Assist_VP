@@ -23,48 +23,45 @@ studio-hq PORTFOLIO and OWNER-QUEUE, and tell me the next row.
 
 ## 2. Where things stand
 
-Run `python3 scripts/ledger.py summary` for the live table. On 3 December 2026 (end of the eighteenth run): **95 of 517
-rows done** (A 7/7, 0 8/8, B 17/42, C 1/26, D 39/50, E 2/36, G 19/41, V 2/98; the rest not started). `main` holds 2.0
+Run `python3 scripts/ledger.py summary` for the live table. On 3 December 2026 (end of the nineteenth run): **99 of 518
+rows done** (A 7/7, 0 8/8, B 17/42, C 1/26, D 39/50, E 2/36, G 23/42, V 2/98; the rest not started). `main` holds 2.0
 since PR #7; work continues on `claude/gas-2-0-plan-vpqc9l`.
 
-**This run (G calculators, each with a fixture from the source's own figures):**
+**This run:**
 
 | Row | What | Source |
 |---|---|---|
-| G-20 | `/tool/corrected-sodium` (1.6 mEq/L per 100 mg/dL above the entered reference glucose); `/tool/corrected-calcium` (0.8–1.0 mg/dL per g/dL below the entered reference albumin; both ends shown) | M&M 7e ch 35, ch 49 |
-| G-21 | Refurbishment acid–base worksheet kept; M&M 7e ch 50 added to its citations (albumin correction 2.5 mEq/L per g/dL) | Merck, Figge, M&M 7e ch 50 |
-| G-22 | `/tool/mac-age`: 6% per decade, compounded, from the entered reference MAC and age | M&M 7e ch 8 |
-| G-23 | `/tool/cylinder`: content proportional to pressure, capacity from the label; M&M example 330 L, 110 min at 3 L/min | M&M 7e ch 2, Table 2–1 |
-| G-26 | `/tool/stop-bang`: no default answers, refuses to score until all answered; 0–2 low, 5–8 high, STOP ≥2 + BMI/neck/male high | Chung et al., Chest 2016 (via PubMed abstract) |
+| G-24 | `/tool/burns`: Parkland 4 or modified Brooke 2 mL/kg/% TBSA from injury, half in 8 h, rates, second 24 h, urine output targets | M&M 7e ch 39 |
+| G-25 | `/tool/rcri`: six factors, no defaults, rates for both published cohorts | Lee et al., Circulation 1999 (PubMed abstract); M&M 7e ch 21 |
+| G-27 | `/tool/apfel`: four factors, risk 10–80%, prophylaxis level (two agents for 1–2, three to four for more) | M&M 7e Fig 17–2; Barash 9e ch 23 |
+| G-35 | MH crisis dantrolene calculator (refurbishment) now also cites M&M 7e ch 52 (2.5 mg/kg; 20 mg/60 mL; 250 mg/5 mL) | M&M 7e ch 52; MHAUS |
 
-Rule used throughout: where a book gives a rate but no reference value (normal glucose, normal albumin, the age a MAC
-value refers to, cylinder capacity), the user enters it. Pure functions: `expo/utils/electrolytes.ts`,
-`expo/utils/anesthesiaMachine.ts`. TESTFLIGHT-REVIEW has 16 items.
+New row G-27a: re-check the PONV prophylaxis level against the Fifth consensus (2025), not in the studio library.
+Pure functions: `expo/utils/burns.ts`, `expo/utils/riskScores.ts`. TESTFLIGHT-REVIEW has 18 items.
 
-**Finding for V-calc Airway scores:** the v1 airway screen grades STOP-Bang by total only and starts answers as no (noted
-in that row; v1 unchanged, D-12).
+**Open with partial sources:** G-03 (IBW, adjusted weight), G-04 (insertion depth), G-16 (driving pressure), G-19 (QTc),
+G-28 ARISCAT and G-29 DASI (item weights are in the papers, not the abstracts; read them in the research environment).
 
-**Open with partial sources:** G-03 (IBW and adjusted weight), G-04 (insertion depth), G-16 (driving pressure), G-19
-(QTc formula: not in the chapters read so far).
-
-**Next rows:** G-24 burn fluids (Parkland, modified Brooke), G-25 RCRI, G-27 Apfel and PONV, G-28 ARISCAT, G-29 DASI …
-in ledger order. Filing still needs D-22 → B-03c → EAS (GAS2-15, owner, in progress).
+**Next rows:** G-30 fresh gas flow and carbon footprint, G-32 v1 formulas as pure tested functions, G-33 pediatric
+fixtures from M&M 7e ch 42 / Barash 9e ch 43, G-34 opioid equianalgesia, G-36 drip builder, G-37 Cockcroft-Gault,
+G-38 pediatric fluids, G-39 MTP/TEG, G-40 neuraxial helpers, G-41 block volume planner. Filing still needs D-22 → B-03c
+→ EAS (GAS2-15, owner, in progress).
 
 **Owner side, in progress:** GAS2-15 (EAS), then GAS2-20 (Anthropic). Do not ask. **Content review:** all in
-`ops/TESTFLIGHT-REVIEW.md` (D-32, 16 items); do not ask before TestFlight.
+`ops/TESTFLIGHT-REVIEW.md` (D-32, 18 items); do not ask before TestFlight.
 
-## 3. Starting checks (expected 2026-12-03, end of the eighteenth run)
+## 3. Starting checks (expected 2026-12-03, end of the nineteenth run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 229 of 229 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 235 of 235 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
 npm audit                      # 11 findings: 7 moderate, 4 high, 0 critical (B-06a needs Expo SDK upgrades)
 cd ..
-python3 scripts/ledger.py summary   # 95 / 517
+python3 scripts/ledger.py summary   # 99 / 518
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
