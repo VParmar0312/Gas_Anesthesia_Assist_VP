@@ -30,13 +30,20 @@ import {
   estimatedBloodVolume,
   expectedRiseAdultUnits,
   expectedRiseByVolume,
+  fastingDeficit,
+  maintenanceAnyWeight,
 } from "../utils/blood";
 import {
+  blockPlan,
   localMaximum,
   LocalProduct,
   localProducts,
 } from "../utils/localAnesthetic";
-import { correctedCalcium, correctedSodium } from "../utils/electrolytes";
+import {
+  cockcroftGault,
+  correctedCalcium,
+  correctedSodium,
+} from "../utils/electrolytes";
 import { ageAdjustedMac, cylinderMinutes } from "../utils/anesthesiaMachine";
 import {
   BurnFormula,
@@ -993,6 +1000,104 @@ export const toolDefinitions: ToolDefinition[] = [
         { label: "Factors present", value: `${r.count} of 4` },
         { label: "PONV risk", value: r.risk },
         { label: "Prophylaxis level", value: r.prophylaxis },
+      ];
+    },
+  },
+  {
+    id: "crcl",
+    kind: "clinical",
+    title: "Creatinine clearance (Cockcroft-Gault)",
+    scope:
+      "Adults with stable creatinine. M&M 7e uses lean body weight; the weight you enter is the basis shown in the result. Creatinine needs 48–72 h to settle after a change in kidney function, and the estimate overstates GFR as kidney disease advances.",
+    formula:
+      "CrCl (mL/min) = (140 − age) × lean body weight (kg) / (72 × plasma creatinine, mg/dL); × 0.85 for women.",
+    fields: [
+      field("age", "Age", "years", 18, 110),
+      field("weight", "Lean body weight (see Adult body size)", "kg", 20, 200),
+      field("cr", "Plasma creatinine", "mg/dL", 0.1, 20),
+    ],
+    choices: [
+      { id: "sex", label: "Sex coefficient", values: ["male", "female"] },
+    ],
+    sources: ["mm7-ch31"],
+    calculate: (v) => [
+      {
+        label: "Creatinine clearance",
+        value: fmt(
+          cockcroftGault(
+            n(v, "age"),
+            n(v, "weight"),
+            n(v, "cr"),
+            v.sex === "female",
+          ),
+          "mL/min",
+        ),
+      },
+      {
+        label: "Weight basis",
+        value: `lean body weight ${fmt(n(v, "weight"), "kg")}`,
+      },
+    ],
+  },
+  {
+    id: "peds-fluids",
+    kind: "clinical",
+    title: "Maintenance and fasting deficit",
+    scope:
+      "Any weight, including children. The deficit is the textbook estimate (maintenance × hours fasted); M&M 7e ch 51 notes the real deficit is smaller, and patients allowed clear fluids until 2 h before have little. No replacement schedule is set.",
+    formula:
+      "Maintenance (mL/h) = 4 per kg for the first 10 kg + 2 per kg for the next 10 kg + 1 per kg above 20 kg. Deficit = maintenance × hours fasted.",
+    fields: [
+      field("weight", "Measured weight", "kg", 0.3, 300),
+      field("hours", "Hours fasted", "h", 0, 48, true),
+    ],
+    sources: ["mm7-ch51"],
+    calculate: (v) => [
+      {
+        label: "Maintenance",
+        value: fmt(maintenanceAnyWeight(n(v, "weight")), "mL/h"),
+      },
+      {
+        label: "Estimated fasting deficit",
+        value: fmt(fastingDeficit(n(v, "weight"), n(v, "hours")), "mL"),
+      },
+    ],
+  },
+  {
+    id: "block-plan",
+    kind: "clinical",
+    title: "Nerve block volume planner",
+    scope:
+      "Adds two local anesthetics as fractions of each one's maximum (the lower of mg/kg and the mg cap, as in Local anesthetic maximum). Mixtures are additive: half of one maximum plus half of another is a full maximum (M&M 7e ch 16). Enter 0 mL for the second agent if there is only one.",
+    formula:
+      "Fraction = mg given / that agent's maximum; total = sum of fractions. mg = percent × 10 × mL.",
+    fields: [
+      field("weight", "Measured weight", "kg", 1, 300),
+      field("pa", "First agent concentration", "% w/v", 0.01, 10),
+      field("ma", "First agent volume", "mL", 0, 500, true),
+      field("pb", "Second agent concentration", "% w/v", 0.01, 10),
+      field("mb", "Second agent volume", "mL", 0, 500, true),
+    ],
+    choices: [
+      { id: "a", label: "First agent", values: Object.keys(localProducts) },
+      { id: "b", label: "Second agent", values: Object.keys(localProducts) },
+    ],
+    sources: ["mm7-ch16", "barash9-ch22"],
+    calculate: (v) => {
+      const r = blockPlan(
+        n(v, "weight"),
+        { product: v.a as LocalProduct, percent: n(v, "pa"), ml: n(v, "ma") },
+        { product: v.b as LocalProduct, percent: n(v, "pb"), ml: n(v, "mb") },
+      );
+      return [
+        ...r.parts.map((p) => ({
+          label: p.product,
+          value: `${fmt(p.mg, "mg")} of ${fmt(p.maxMg, "mg")} (${fmt(p.fraction * 100, "%")})`,
+        })),
+        {
+          label: "Total, as a share of the maximum",
+          value: fmt(r.total * 100, "%"),
+        },
       ];
     },
   },

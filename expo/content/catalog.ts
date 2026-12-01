@@ -284,6 +284,24 @@ export const toolsCatalog: Entry[] = [
     ["mm7-ch17", "barash9-ch23"],
   ],
   [
+    "crcl",
+    "Creatinine clearance (Cockcroft-Gault)",
+    "Age, lean body weight and creatinine; weight basis shown",
+    ["mm7-ch31"],
+  ],
+  [
+    "peds-fluids",
+    "Maintenance and fasting deficit",
+    "4–2–1 at any weight; deficit as maintenance × hours",
+    ["mm7-ch51"],
+  ],
+  [
+    "block-plan",
+    "Nerve block volume planner",
+    "Two agents as shares of their maximums, added",
+    ["mm7-ch16", "barash9-ch22"],
+  ],
+  [
     "ebv",
     "Estimated blood volume",
     "Weight × the mL/kg you choose from the textbook table",

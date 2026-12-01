@@ -464,3 +464,16 @@ sources["mm7-ch52"] = {
   scope:
     "Dantrolene 2.5 mg/kg IV, repeated; 20 mg vials in 60 mL sterile water, or 250 mg in 5 mL",
 };
+
+// G-37 (read 3 December 2026).
+sources["mm7-ch31"] = {
+  id: "mm7-ch31",
+  title:
+    "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 31 (Anesthesia for Patients with Kidney Disease)",
+  version:
+    "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 31, serum creatinine and creatinine clearance",
+  url: "",
+  checked: "2026-12-03",
+  scope:
+    "CrCl = (140 − age) × lean body weight / (72 × plasma creatinine), × 0.85 for women; limits of creatinine-based estimates",
+};

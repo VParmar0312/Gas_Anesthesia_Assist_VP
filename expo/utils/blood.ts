@@ -36,3 +36,21 @@ export function expectedRiseByVolume(mlPerKg: number) {
     throw new InputError("Volume: enter more than 0 and at most 40 mL/kg.");
   return { hb: (mlPerKg / 10) * 3, hct: (mlPerKg / 10) * 10 };
 }
+
+/** G-38: M&M 7e Table 51–3 at any weight: 4 mL/kg/h for the first 10 kg, 2 for the next 10, 1 for each kg above 20. */
+export function maintenanceAnyWeight(weightKg: number) {
+  if (!Number.isFinite(weightKg) || weightKg <= 0 || weightKg > 300)
+    throw new InputError("Weight: enter more than 0 and at most 300 kg.");
+  return (
+    4 * Math.min(weightKg, 10) +
+    2 * Math.min(Math.max(weightKg - 10, 0), 10) +
+    Math.max(weightKg - 20, 0)
+  );
+}
+
+/** M&M 7e ch 51: the deficit after a fast can be estimated as the maintenance rate × the hours fasted (the real deficit is smaller). */
+export function fastingDeficit(weightKg: number, hours: number) {
+  if (!Number.isFinite(hours) || hours < 0 || hours > 48)
+    throw new InputError("Hours fasted: enter 0 to 48.");
+  return maintenanceAnyWeight(weightKg) * hours;
+}

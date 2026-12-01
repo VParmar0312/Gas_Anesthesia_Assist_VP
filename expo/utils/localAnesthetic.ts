@@ -42,3 +42,23 @@ export function localMaximum(
     volumeMl: lower / mgPerMl,
   };
 }
+
+/**
+ * G-41: two local anesthetics in one plan. Each dose is expressed as a fraction of its own maximum (the lower of the
+ * mg/kg and mg limits); the fractions add, because the toxic effects of mixtures are additive (M&M 7e ch 16).
+ */
+export function blockPlan(
+  weightKg: number,
+  a: { product: LocalProduct; percent: number; ml: number },
+  b?: { product: LocalProduct; percent: number; ml: number },
+) {
+  const part = (x: { product: LocalProduct; percent: number; ml: number }) => {
+    if (!Number.isFinite(x.ml) || x.ml < 0)
+      throw new InputError("Volume must be zero or more.");
+    const max = localMaximum(weightKg, x.product, x.percent).lowerMg;
+    const mg = x.percent * 10 * x.ml;
+    return { product: x.product, mg, maxMg: max, fraction: mg / max };
+  };
+  const parts = [part(a), ...(b && b.ml > 0 ? [part(b)] : [])];
+  return { parts, total: parts.reduce((s, p) => s + p.fraction, 0) };
+}

@@ -36,3 +36,16 @@ export function correctedCalcium(
   const gap = referenceAlbumin - albumin;
   return { low: caMgDl + 0.8 * gap, high: caMgDl + 1.0 * gap };
 }
+
+/** G-37: M&M 7e ch 31: CrCl (mL/min) = (140 − age) × lean body weight (kg) / (72 × plasma creatinine mg/dL), × 0.85 for women. */
+export function cockcroftGault(
+  age: number,
+  leanKg: number,
+  creatinine: number,
+  female: boolean,
+) {
+  check(age, "Age", 18, 110);
+  check(leanKg, "Lean body weight", 20, 200);
+  check(creatinine, "Plasma creatinine", 0.1, 20);
+  return (((140 - age) * leanKg) / (72 * creatinine)) * (female ? 0.85 : 1);
+}
