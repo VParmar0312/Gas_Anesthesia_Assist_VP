@@ -200,6 +200,18 @@ export const toolsCatalog: Entry[] = [
     ["mm7-ch5", "mm7-ch20"],
   ],
   [
+    "dasi",
+    "Functional capacity (DASI)",
+    "Twelve questions to a score out of 58.2 and a METs band",
+    ["millers-basics8-ch13", "barash9-ch23-mets"],
+  ],
+  [
+    "periscope",
+    "Postoperative respiratory failure (PERISCOPE)",
+    "Seven factors to points and a risk band",
+    ["millers-basics8-ch13"],
+  ],
+  [
     "opioid-convert",
     "Opioid conversion",
     "Drug and route to drug and route, with the cross-tolerance reduction",

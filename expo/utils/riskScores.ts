@@ -46,3 +46,110 @@ export function apfel(factors: (boolean | null)[]) {
       : "Two interventions (for example ondansetron 4 mg IV and dexamethasone 4–8 mg IV); the consensus recommends two in adults at any risk";
   return { count, risk, category, prophylaxis };
 }
+
+/**
+ * G-29: Duke Activity Status Index (Hlatky et al., Am J Cardiol 1989;64:651–654), weights as printed in Miller's Basics
+ * 8e Table 13.4; the 12 weights sum to 58.2. Miller's Basics 8e ch 13 cites the METS study (Wijeysundera et al., Lancet
+ * 2018) for a score above 34 as lower cardiac risk. MET bands follow Barash 9e Table 23-8 (activities adapted from the
+ * DASI): items 4, 5, 8 and 11 need about 4 METs, item 12 more than 10.
+ */
+export const DASI_ITEMS = [
+  {
+    q: "Take care of yourself: eating, dressing, bathing or using the toilet",
+    w: 2.75,
+  },
+  { q: "Walk indoors, such as around your house", w: 1.75 },
+  { q: "Walk a block or two on level ground", w: 2.75 },
+  { q: "Climb a flight of stairs or walk up a hill", w: 5.5, mets: 4 },
+  { q: "Run a short distance", w: 8.0, mets: 4 },
+  {
+    q: "Do light work around the house, like dusting or washing dishes",
+    w: 2.7,
+  },
+  {
+    q: "Do moderate work around the house, like vacuuming, sweeping or carrying groceries",
+    w: 3.5,
+  },
+  {
+    q: "Do heavy work around the house, like scrubbing floors or moving heavy furniture",
+    w: 8.0,
+    mets: 4,
+  },
+  {
+    q: "Do yardwork, like raking leaves, weeding or pushing a power mower",
+    w: 4.5,
+  },
+  { q: "Have sexual relations", w: 5.25 },
+  {
+    q: "Moderate recreation, like golf, bowling, dancing, doubles tennis or throwing a ball",
+    w: 6.0,
+    mets: 4,
+  },
+  {
+    q: "Strenuous sports, like swimming, singles tennis, football, basketball or skiing",
+    w: 7.5,
+    mets: 10,
+  },
+] as const;
+
+export function dasi(answers: (boolean | null)[]) {
+  if (answers.length !== DASI_ITEMS.length || answers.some((a) => a === null))
+    return null;
+  // Sum in hundredths so 58.2 prints exactly.
+  const score =
+    DASI_ITEMS.reduce(
+      (s, it, i) => s + (answers[i] ? Math.round(it.w * 100) : 0),
+      0,
+    ) / 100;
+  const yes = (min: number) =>
+    DASI_ITEMS.some((it, i) => answers[i] && "mets" in it && it.mets >= min);
+  const mets = yes(10)
+    ? "more than 10 METs"
+    : yes(4)
+      ? "at least 4 METs"
+      : "below 4 METs";
+  return { score, above34: score > 34, mets };
+}
+
+/**
+ * G-28b: PERISCOPE score for postoperative respiratory failure (new hypoxemia within 5 days), Canet et al., Eur J
+ * Anaesthesiol 2015;32:458–470, Table 3, as printed in Miller's Basics 8e Table 13.10. Incidence (95% CI) by points:
+ * low < 12: 1.1% (0.7–1.5); intermediate 12–22: 4.6% (3.4–5.6); high ≥ 23: 18.8% (15.8–21.8).
+ */
+export const PERISCOPE_POINTS = {
+  spo2: { "≥96%": 0, "91–95%": 7, "≤90%": 10 },
+  symptoms: { Yes: 10, No: 0 },
+  chf: { None: 0, "NYHA I": 3, "NYHA ≥II": 8 },
+  liver: { Yes: 7, No: 0 },
+  emergency: { Yes: 12, No: 0 },
+  incision: {
+    Peripheral: 0,
+    "Closed intrathoracic or upper abdominal": 3,
+    "Open upper abdominal": 7,
+    "Open intrathoracic": 12,
+  },
+  duration: { "≤2 h": 0, ">2–3 h": 5, ">3 h": 10 },
+} as const;
+
+export type PeriscopeInput = {
+  [K in keyof typeof PERISCOPE_POINTS]: string | undefined;
+};
+
+export function periscope(v: PeriscopeInput) {
+  let points = 0;
+  for (const k of Object.keys(
+    PERISCOPE_POINTS,
+  ) as (keyof typeof PERISCOPE_POINTS)[]) {
+    const table = PERISCOPE_POINTS[k] as Record<string, number>;
+    const answer = v[k];
+    if (answer === undefined || !(answer in table)) return null;
+    points += table[answer];
+  }
+  const band =
+    points < 12
+      ? { level: "Low", incidence: "1.1% (95% CI 0.7–1.5)" }
+      : points <= 22
+        ? { level: "Intermediate", incidence: "4.6% (95% CI 3.4–5.6)" }
+        : { level: "High", incidence: "18.8% (95% CI 15.8–21.8)" };
+  return { points, ...band };
+}

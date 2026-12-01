@@ -55,7 +55,14 @@ import {
   burnFormulas,
   urineTarget,
 } from "../utils/burns";
-import { apfel, rcri } from "../utils/riskScores";
+import {
+  apfel,
+  dasi,
+  DASI_ITEMS,
+  PERISCOPE_POINTS,
+  periscope,
+  rcri,
+} from "../utils/riskScores";
 import {
   convertOpioid,
   formatRange,
@@ -1344,6 +1351,103 @@ export const toolDefinitions: ToolDefinition[] = [
           value: `${r.risk} (${r.category.toLowerCase()})`,
         },
         { label: "Prophylaxis", value: r.prophylaxis },
+      ];
+    },
+  },
+  {
+    id: "dasi",
+    kind: "clinical",
+    title: "Functional capacity (DASI)",
+    scope:
+      'Adults before noncardiac surgery, when cardiac risk is elevated and functional capacity matters. Ask each question as "Can you …"; every question must be answered.',
+    formula:
+      "DASI = sum of the weights of the activities the patient can do (0–58.2). Above 34: lower risk of cardiac complications (METS study). METs band from the activities: stairs or a hill, running a short distance, heavy housework or moderate recreation ≈ 4 METs; strenuous sports > 10 METs.",
+    fields: [],
+    choices: DASI_ITEMS.map((it, i) => ({
+      id: `q${i + 1}`,
+      label: `${i + 1}. ${it.q} (${it.w})`,
+      values: ["Yes", "No"],
+    })),
+    sources: ["millers-basics8-ch13", "barash9-ch23-mets"],
+    calculate: (v) => {
+      const r = dasi(
+        DASI_ITEMS.map((_, i) =>
+          v[`q${i + 1}`] === "Yes"
+            ? true
+            : v[`q${i + 1}`] === "No"
+              ? false
+              : null,
+        ),
+      );
+      if (!r) throw Error("Answer every question.");
+      return [
+        { label: "DASI score", value: `${r.score} of 58.2` },
+        {
+          label: "Against the METS threshold of 34",
+          value: r.above34
+            ? "Above 34: lower risk of cardiac complications"
+            : "34 or below: not reassuring; continue the cardiac risk assessment",
+        },
+        { label: "Activity level", value: r.mets },
+      ];
+    },
+  },
+  {
+    id: "periscope",
+    kind: "clinical",
+    title: "Postoperative respiratory failure (PERISCOPE)",
+    scope:
+      "Adults having surgery. Predicts new hypoxemia within 5 postoperative days (PaO₂ < 60 mm Hg on room air, PaO₂/FiO₂ < 300, or SpO₂ < 90% needing oxygen). Useful when counselling about the risk and possible ICU care.",
+    formula:
+      "Points: SpO₂ ≥96% 0, 91–95% 7, ≤90% 10; at least one respiratory symptom 10; heart failure none 0, NYHA I 3, NYHA ≥II 8; chronic liver disease 7; emergency 12; incision peripheral 0, closed intrathoracic or upper abdominal 3, open upper abdominal 7, open intrathoracic 12; duration ≤2 h 0, >2–3 h 5, >3 h 10. Low < 12 (1.1%), intermediate 12–22 (4.6%), high ≥ 23 (18.8%).",
+    fields: [],
+    choices: [
+      {
+        id: "spo2",
+        label: "Preoperative SpO₂",
+        values: Object.keys(PERISCOPE_POINTS.spo2),
+      },
+      {
+        id: "symptoms",
+        label: "Respiratory symptoms (at least one)",
+        values: ["Yes", "No"],
+      },
+      {
+        id: "chf",
+        label: "History of heart failure",
+        values: Object.keys(PERISCOPE_POINTS.chf),
+      },
+      { id: "liver", label: "Chronic liver disease", values: ["Yes", "No"] },
+      { id: "emergency", label: "Emergency procedure", values: ["Yes", "No"] },
+      {
+        id: "incision",
+        label: "Surgical incision",
+        values: Object.keys(PERISCOPE_POINTS.incision),
+      },
+      {
+        id: "duration",
+        label: "Duration of surgery",
+        values: Object.keys(PERISCOPE_POINTS.duration),
+      },
+    ],
+    sources: ["millers-basics8-ch13"],
+    calculate: (v) => {
+      const r = periscope({
+        spo2: v.spo2,
+        symptoms: v.symptoms,
+        chf: v.chf,
+        liver: v.liver,
+        emergency: v.emergency,
+        incision: v.incision,
+        duration: v.duration,
+      });
+      if (!r) throw Error("Answer every factor.");
+      return [
+        { label: "Points", value: `${r.points}` },
+        {
+          label: "Risk",
+          value: `${r.level}: respiratory failure in ${r.incidence}`,
+        },
       ];
     },
   },

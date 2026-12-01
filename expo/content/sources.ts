@@ -452,6 +452,31 @@ Object.assign(sources, {
   },
 });
 
+// G-29, G-28b (read 1 December 2026).
+Object.assign(sources, {
+  "millers-basics8-ch13": {
+    id: "millers-basics8-ch13",
+    title:
+      "Miller's Basics of Anesthesia, 8th ed., chapter 13 (Preoperative Evaluation)",
+    version:
+      "Pardo (ed.); Elsevier 2023; ch 13, Table 13.4 (Duke Activity Status Index, from Hlatky et al., Am J Cardiol 1989;64:651–654) and Table 13.10 (PERISCOPE score, from Canet et al., Eur J Anaesthesiol 2015;32:458–470)",
+    url: "",
+    checked: "2026-12-01",
+    scope:
+      "DASI weights (0–58.2) and the METS-study threshold of 34; PERISCOPE points and low, intermediate and high bands for postoperative respiratory failure",
+  },
+  "barash9-ch23-mets": {
+    id: "barash9-ch23-mets",
+    title:
+      "Barash, Cullen, and Stoelting's Clinical Anesthesia, 9th ed., chapter 23, Table 23-8 (Estimated Energy Requirement for Various Activities)",
+    version:
+      "Cullen et al.; Wolters Kluwer 2024; adapted from the DASI and AHA exercise standards",
+    url: "",
+    checked: "2026-12-01",
+    scope: "Activities needing about 1, 4 and more than 10 METs",
+  },
+});
+
 // G-34 (read 1 December 2026).
 Object.assign(sources, {
   "barash9-ch55": {

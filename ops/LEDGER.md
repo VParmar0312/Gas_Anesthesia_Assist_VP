@@ -18,7 +18,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | D. Case log and ACGME filing | 39 | 50 | In progress; 1 blocked |
 | E. Paste-to-plan | 2 | 36 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
-| G. Calculators | 35 | 43 | In progress; 1 blocked |
+| G. Calculators | 35 | 44 | In progress; 1 blocked |
 | H. Regional anesthesia atlas | 0 | 35 | Not started |
 | I. Program director side | 0 | 20 | Not started |
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
@@ -338,7 +338,8 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | G-26 STOP-Bang | done | commit b1087e7; /tool/stop-bang; tests/stop-bang.test.ts (3); Playwright: unanswered -> 'Select male sex.', then 3 of 8 high (STOP 2 + BMI) | K20; unanswered never counts as no (refurb rule) Source stop (Chung et al., Chest 2016, doi 10.1378/chest.15-0903, abstract read via PubMed); unanswered never counts as no |
 | G-27 Apfel and PONV prophylaxis level | done | commit 2d28c59; expo/utils/riskScores.ts apfel; tests/risk-scores.test.ts; Playwright 3 factors -> about 60%, three to four agents | K25; Fifth consensus 2025 M&M 7e Fig 17-2; Barash 9e ch 23 (society guidelines). Fifth consensus re-check is G-27a |
 | G-27a Re-check the PONV prophylaxis level against the Fifth consensus (2025) | done | commit 711d9c3; expo/utils/riskScores.ts apfel; tests/risk-scores.test.ts | D-19 (2026-12-03): G-27 uses Barash 9e ch 23 (2024), which cites the earlier society guidelines; the Fifth consensus is not in the studio library; read it in the research environment and log any change in Corrections 2026-12-01: blocked on network access (GAS2-24): www.cdc.gov, doi.org, journals.lww.com, NCBI E-utilities and PMC are refused here; the PubMed connector has no abstract for the Fifth consensus (Gan et al., Anesth Analg 2026;143:497–513, PMID 41237407, doi 10.1213/ANE.0000000000007816) 2026-12-01 (23rd): unblocked by D-37/D-38; Fifth consensus full report in the Drive Fifth consensus read (Drive PDF, D-38): category low/medium/high; two interventions at any risk; Corrections rows |
-| G-28 ARISCAT | todo |  | K20 |
+| G-28 ARISCAT | todo |  | K20. 2026-12-01 (23rd): point weights not in Barash 9e ch 23 or Miller's Basics 8e ch 13; the PubMed abstract (PMID 21045639) lists the seven factors without weights; journals.lww.com answers 403 and pubs.asahq.org is refused by this environment's proxy. Next: M&M 7e ch 18, or add pubs.asahq.org to the research environment |
+| G-28b PERISCOPE postoperative respiratory failure score | todo |  | D-19 (2026-12-01, 23rd): Miller's Basics 8e Table 13.10 (Canet et al., Eur J Anaesthesiol 2015;32:458–470) gives the points and the three risk bands; the book presents it instead of ARISCAT |
 | G-29 Functional capacity (DASI to METs) | todo |  | K20; link to the planned METs app (K-07) |
 | G-30 Fresh gas flow and carbon footprint | todo |  | K60 |
 | G-31 Shared calculator package with lag-anesthesia-subi | blocked |  | studio-hq HQ-02 (D2 shared clinical content) |
