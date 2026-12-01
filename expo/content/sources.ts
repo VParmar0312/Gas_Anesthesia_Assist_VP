@@ -286,3 +286,15 @@ Object.assign(sources, {
       "A–a gradient, a/A ratio, O2 content with 1.34 and 0.0031, shunt, physiologic dead space, O2 transport and their normal values",
   },
 });
+
+// G-18 (read 2 December 2026).
+sources["mm7-ch26"] = {
+  id: "mm7-ch26",
+  title:
+    "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 26 (Neurophysiology & Anesthesia)",
+  version:
+    "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 26, cerebral perfusion pressure",
+  url: "",
+  checked: "2026-12-02",
+  scope: "CPP = MAP − ICP (or CVP if greater); normally 80–100 mm Hg",
+};

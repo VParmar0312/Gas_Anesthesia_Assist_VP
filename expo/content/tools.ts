@@ -19,6 +19,7 @@ import {
   o2Delivery,
   shuntFraction,
 } from "../utils/respiratory";
+import { cerebralPerfusion, coronaryPerfusion } from "../utils/perfusion";
 export interface ToolField {
   id: string;
   label: string;
@@ -490,6 +491,54 @@ export const toolDefinitions: ToolDefinition[] = [
       {
         label: "Dead space fraction (VD/VT)",
         value: fmt(deadSpaceFraction(n(v, "paco2"), n(v, "peco2")), ""),
+      },
+    ],
+  },
+  {
+    id: "cerebral-perfusion",
+    kind: "clinical",
+    title: "Cerebral perfusion pressure",
+    scope:
+      "Arithmetic with measured MAP, ICP and CVP; the larger of ICP and CVP is subtracted (M&M 7e ch 26). Normally 80–100 mm Hg. Not a treatment target.",
+    formula: "CPP = MAP − ICP, or MAP − CVP when CVP is greater than ICP.",
+    fields: [
+      field("map", "Mean arterial pressure", "mmHg", 1, 250),
+      field("icp", "Intracranial pressure", "mmHg", 0, 100, true),
+      field("cvp", "Central venous pressure", "mmHg", 0, 60, true),
+    ],
+    sources: ["mm7-ch26"],
+    calculate: (v) => {
+      const r = cerebralPerfusion(n(v, "map"), n(v, "icp"), n(v, "cvp"));
+      return [
+        { label: "Cerebral perfusion pressure", value: fmt(r.cpp, "mmHg") },
+        { label: "Subtracted", value: r.uses },
+      ];
+    },
+  },
+  {
+    id: "coronary-perfusion",
+    kind: "clinical",
+    title: "Coronary perfusion pressure",
+    scope:
+      "Left coronary perfusion pressure from measured arterial diastolic pressure and LVEDP (or a measured surrogate such as wedge pressure, stated as such). M&M 7e ch 20.",
+    formula:
+      "Coronary perfusion pressure = arterial diastolic pressure − LVEDP.",
+    fields: [
+      field("dbp", "Arterial diastolic pressure", "mmHg", 0, 250, true),
+      field(
+        "lvedp",
+        "Left ventricular end-diastolic pressure",
+        "mmHg",
+        0,
+        60,
+        true,
+      ),
+    ],
+    sources: ["mm7-ch20"],
+    calculate: (v) => [
+      {
+        label: "Coronary perfusion pressure",
+        value: fmt(coronaryPerfusion(n(v, "dbp"), n(v, "lvedp")), "mmHg"),
       },
     ],
   },

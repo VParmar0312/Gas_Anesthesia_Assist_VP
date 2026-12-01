@@ -224,6 +224,18 @@ export const toolsCatalog: Entry[] = [
     ["mm7-ch23", "barash9-app1"],
   ],
   [
+    "cerebral-perfusion",
+    "Cerebral perfusion pressure",
+    "MAP minus ICP, or CVP when it is higher",
+    ["mm7-ch26"],
+  ],
+  [
+    "coronary-perfusion",
+    "Coronary perfusion pressure",
+    "Arterial diastolic pressure minus LVEDP",
+    ["mm7-ch20"],
+  ],
+  [
     "dead-space",
     "Dead space fraction (Bohr)",
     "VD/VT from arterial and mixed expired CO2",
