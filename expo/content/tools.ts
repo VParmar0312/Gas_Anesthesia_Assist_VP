@@ -44,6 +44,7 @@ import {
   burnFormulas,
   urineTarget,
 } from "../utils/burns";
+import { apfel, rcri } from "../utils/riskScores";
 export interface ToolField {
   id: string;
   label: string;
@@ -897,6 +898,101 @@ export const toolDefinitions: ToolDefinition[] = [
           label: "Urine output target",
           value: urineTarget(n(v, "weight"), n(v, "age")),
         },
+      ];
+    },
+  },
+  {
+    id: "rcri",
+    kind: "clinical",
+    title: "Revised Cardiac Risk Index",
+    scope:
+      "Derived in patients aged 50 or more having elective major noncardiac surgery; rates are major cardiac complications in that study's cohorts. The ACC/AHA approach combines it with the surgical risk and, when risk is elevated, functional capacity (M&M 7e ch 21). Every factor must be answered.",
+    formula:
+      "One point per factor (0–6). Major cardiac complication rate for 0, 1, 2, ≥3 factors: derivation cohort 0.5%, 1.3%, 4%, 9%; validation cohort 0.4%, 0.9%, 7%, 11% (Lee et al., Circulation 1999).",
+    fields: [],
+    choices: [
+      {
+        id: "surgery",
+        label:
+          "High-risk surgery (intraperitoneal, intrathoracic or suprainguinal vascular)",
+        values: ["Yes", "No"],
+      },
+      {
+        id: "ihd",
+        label: "History of ischemic heart disease",
+        values: ["Yes", "No"],
+      },
+      {
+        id: "chf",
+        label: "History of congestive heart failure",
+        values: ["Yes", "No"],
+      },
+      {
+        id: "cvd",
+        label: "History of cerebrovascular disease",
+        values: ["Yes", "No"],
+      },
+      {
+        id: "insulin",
+        label: "Preoperative treatment with insulin",
+        values: ["Yes", "No"],
+      },
+      {
+        id: "creatinine",
+        label: "Preoperative creatinine over 2.0 mg/dL",
+        values: ["Yes", "No"],
+      },
+    ],
+    sources: ["lee-rcri", "mm7-ch21"],
+    calculate: (v) => {
+      const r = rcri(
+        ["surgery", "ihd", "chf", "cvd", "insulin", "creatinine"].map((k) =>
+          v[k] === "Yes" ? true : v[k] === "No" ? false : null,
+        ),
+      );
+      if (!r) throw Error("Answer every factor.");
+      return [
+        { label: "Factors present", value: `${r.count} of 6` },
+        { label: "Complication rate, derivation cohort", value: r.derivation },
+        { label: "Complication rate, validation cohort", value: r.validation },
+      ];
+    },
+  },
+  {
+    id: "apfel",
+    kind: "clinical",
+    title: "Apfel PONV risk",
+    scope:
+      "Adults having inhalational anesthesia. The prophylaxis level is the society-guideline summary given in Barash 9e ch 23; choose agents by your institution's protocol. Every factor must be answered.",
+    formula:
+      "One point each: female, history of PONV or motion sickness, nonsmoker, postoperative opioids. Risk about 10, 20, 40, 60, 80% for 0–4 points. Prophylaxis: two agents for 1–2 points, three to four for more than 2.",
+    fields: [],
+    choices: [
+      { id: "female", label: "Female sex", values: ["Yes", "No"] },
+      {
+        id: "history",
+        label: "History of PONV or motion sickness",
+        values: ["Yes", "No"],
+      },
+      { id: "nonsmoker", label: "Nonsmoker", values: ["Yes", "No"] },
+      {
+        id: "opioids",
+        label: "Postoperative opioids expected",
+        values: ["Yes", "No"],
+      },
+    ],
+    sources: ["mm7-ch17", "barash9-ch23"],
+    calculate: (v) => {
+      const r = apfel(
+        ["female", "history", "nonsmoker", "opioids"].map((k) =>
+          v[k] === "Yes" ? true : v[k] === "No" ? false : null,
+        ),
+      );
+      if (!r) throw Error("Answer every factor.");
+      return [
+        { label: "Factors present", value: `${r.count} of 4` },
+        { label: "PONV risk", value: r.risk },
+        { label: "Prophylaxis level", value: r.prophylaxis },
       ];
     },
   },

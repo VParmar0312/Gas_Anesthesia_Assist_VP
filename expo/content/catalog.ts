@@ -272,6 +272,18 @@ export const toolsCatalog: Entry[] = [
     ["mm7-ch39"],
   ],
   [
+    "rcri",
+    "Revised Cardiac Risk Index",
+    "Six factors; published complication rates",
+    ["lee-rcri", "mm7-ch21"],
+  ],
+  [
+    "apfel",
+    "Apfel PONV risk",
+    "Four factors; risk and prophylaxis level",
+    ["mm7-ch17", "barash9-ch23"],
+  ],
+  [
     "ebv",
     "Estimated blood volume",
     "Weight × the mL/kg you choose from the textbook table",

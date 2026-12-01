@@ -327,6 +327,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | G-25 RCRI | todo |  | K20 |
 | G-26 STOP-Bang | done | commit b1087e7; /tool/stop-bang; tests/stop-bang.test.ts (3); Playwright: unanswered -> 'Select male sex.', then 3 of 8 high (STOP 2 + BMI) | K20; unanswered never counts as no (refurb rule) Source stop (Chung et al., Chest 2016, doi 10.1378/chest.15-0903, abstract read via PubMed); unanswered never counts as no |
 | G-27 Apfel and PONV prophylaxis level | todo |  | K25; Fifth consensus 2025 |
+| G-27a Re-check the PONV prophylaxis level against the Fifth consensus (2025) | todo |  | D-19 (2026-12-03): G-27 uses Barash 9e ch 23 (2024), which cites the earlier society guidelines; the Fifth consensus is not in the studio library; read it in the research environment and log any change in Corrections |
 | G-28 ARISCAT | todo |  | K20 |
 | G-29 Functional capacity (DASI to METs) | todo |  | K20; link to the planned METs app (K-07) |
 | G-30 Fresh gas flow and carbon footprint | todo |  | K60 |

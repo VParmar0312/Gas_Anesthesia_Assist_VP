@@ -402,3 +402,52 @@ sources["mm7-ch39"] = {
   scope:
     "Parkland 4 and modified Brooke 2 mL/kg/% TBSA in 24 h (half in 8 h); second- and third-degree burns only; urine output targets",
 };
+
+// G-25 (read 3 December 2026; the paper via its PubMed abstract).
+Object.assign(sources, {
+  "lee-rcri": {
+    id: "lee-rcri",
+    title: "Lee et al. • Revised Cardiac Risk Index",
+    version: "Circulation 1999;100:1043–1049. PMID 10477528",
+    url: "https://doi.org/10.1161/01.cir.100.10.1043",
+    checked: "2026-12-03",
+    scope:
+      "Six predictors and complication rates in elective major noncardiac surgery, age 50 or more",
+  },
+  "mm7-ch21": {
+    id: "mm7-ch21",
+    title:
+      "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 21 (Anesthesia for Patients with Cardiovascular Disease)",
+    version:
+      "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 21, the ACC/AHA stepwise approach",
+    url: "",
+    checked: "2026-12-03",
+    scope:
+      "RCRI or NSQIP with surgical risk; functional capacity (DASI, 4 METs) when risk is elevated",
+  },
+});
+
+// G-27 (read 3 December 2026).
+Object.assign(sources, {
+  "mm7-ch17": {
+    id: "mm7-ch17",
+    title:
+      "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 17 (Adjuncts to Anesthesia)",
+    version:
+      "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 17, Figure 17–2 (Apfel simplified risk score, from the 2014 consensus guidelines)",
+    url: "",
+    checked: "2026-12-03",
+    scope: "PONV risk about 10, 20, 40, 60, 80% with 0–4 Apfel factors",
+  },
+  "barash9-ch23": {
+    id: "barash9-ch23",
+    title:
+      "Barash, Cullen, and Stoelting's Clinical Anesthesia, 9th ed., chapter 23 (Preoperative Patient Assessment and Management)",
+    version:
+      "Cullen et al.; Wolters Kluwer 2024; ch 23, postoperative nausea and vomiting",
+    url: "",
+    checked: "2026-12-03",
+    scope:
+      "The four Apfel factors and risks; society guidelines: two agents for 1–2 factors, three to four for more than 2",
+  },
+});
