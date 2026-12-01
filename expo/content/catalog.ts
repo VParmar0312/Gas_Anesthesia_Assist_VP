@@ -200,6 +200,12 @@ export const toolsCatalog: Entry[] = [
     ["mm7-ch5", "mm7-ch20"],
   ],
   [
+    "mtp-tally",
+    "Massive transfusion tally",
+    "Plasma : RBC ratio, the 10-unit mark and the citrate rate",
+    ["barash9-ch17", "mm7-ch51"],
+  ],
+  [
     "dasi",
     "Functional capacity (DASI)",
     "Twelve questions to a score out of 58.2 and a METs band",
@@ -409,6 +415,40 @@ export const topics: Entry[] = [
       },
     ],
     related: ["hip", "cesarean"],
+  },
+  {
+    id: "massive-transfusion",
+    kind: "topic",
+    title: "Massive transfusion and viscoelastic testing",
+    summary:
+      "Definitions, product ratios, citrate, fibrinogen and what TEG and ROTEM measure.",
+    aliases: ["MTP", "TEG", "ROTEM", "thromboelastography", "FIBTEM", "PROPPR"],
+    sources: ["barash9-ch17", "mm7-ch51"],
+    quick: [
+      {
+        title: "Definitions",
+        body: "Massive transfusion: the estimated blood volume replaced in under 24 h, or half of it in 1 h; for most adults that is about 10–20 units (M&M 7e ch 51). The older definition is 10 or more units of red cells (Barash 9e ch 17).",
+      },
+      {
+        title: "Ratios",
+        body: "Red cells, plasma and platelets are often given 1:1:1 in massive transfusion protocols (M&M 7e). In PROPPR, 1:1:1 against 1:1:2 did not change mortality at 24 h or 30 days, though fewer patients died of exsanguination by 6 h. The European ABC trauma guideline advises plasma:RBC of at least 1:2 only until coagulation results can guide therapy (Barash 9e ch 17).",
+      },
+      {
+        title: "Calcium, fibrinogen, temperature",
+        body: "Citrate binds calcium; hypocalcemia occurs in 70–97% of massive transfusions (Barash 9e) and is most likely above 1 unit per 5 min or with liver dysfunction (M&M 7e). Aim for fibrinogen at least 150 mg/dL in acute major bleeding; a cryoprecipitate unit carries at least 150 mg of fibrinogen (Barash 9e). Warm every product: massive transfusion is an absolute indication (M&M 7e).",
+      },
+    ],
+    learn: [
+      {
+        title: "TEG and ROTEM",
+        body: "Both measure clot formation in whole blood in a heated cup with a pin. TEG: R (reaction time), K (clot kinetics), α-angle, MA (maximum amplitude: clot strength), LY30 (lysis at 30 min). ROTEM equivalents: CT (clotting time), CFT (clot formation time), α-angle, MCF (maximum clot firmness), CLI30 (lysis index at 30 min). ROTEM's EXTEM (tissue factor), INTEM (ellagic acid), FIBTEM (platelets inhibited, so it separates fibrinogen from platelets), HEPTEM (heparinase) and APTEM (antifibrinolytic) point to plasma, platelets, fibrinogen or antifibrinolytic therapy. Reference ranges depend on the device and activator; use your laboratory's (Barash 9e ch 17).",
+      },
+      {
+        title: "Why point-of-care testing",
+        body: "The commonest nonsurgical cause of bleeding after massive transfusion is dilutional thrombocytopenia. Viscoelastic tests are more useful than PT, aPTT and fibrinogen in resuscitation, liver transplantation and cardiac surgery, and should guide platelet and plasma use (M&M 7e ch 51).",
+      },
+    ],
+    related: ["mtp-tally", "hemorrhage"],
   },
   {
     id: "ob-neuraxial",

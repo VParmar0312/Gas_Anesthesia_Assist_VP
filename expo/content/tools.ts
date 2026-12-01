@@ -63,6 +63,7 @@ import {
   periscope,
   rcri,
 } from "../utils/riskScores";
+import { ratioLabel, transfusionTally } from "../utils/transfusion";
 import {
   convertOpioid,
   formatRange,
@@ -1449,6 +1450,66 @@ export const toolDefinitions: ToolDefinition[] = [
           value: `${r.level}: respiratory failure in ${r.incidence}`,
         },
       ];
+    },
+  },
+  {
+    id: "mtp-tally",
+    kind: "clinical",
+    title: "Massive transfusion tally",
+    scope:
+      "Adults receiving blood products for major hemorrhage: running plasma to red cell ratio, the ≥ 10-unit mark and the transfusion rate against the citrate threshold. Use with your institution's massive transfusion protocol; once coagulation or viscoelastic results are back, they guide the products.",
+    formula:
+      "Plasma : RBC = plasma units : red cell units (shown as 1 : RBC per plasma). Rate = (red cells + plasma) ÷ (hours × 12) units per 5 min. Reference points: the ABC trauma guideline's plasma:RBC of at least 1:2 (Barash 9e); citrate hypocalcemia becomes likely above 1 unit per 5 min in normal patients (M&M 7e), and occurs in 70–97% of massive transfusions (Barash 9e).",
+    fields: [
+      field("rbc", "Red cell units given", "units", 0, 500, true),
+      field("plasma", "Plasma units given", "units", 0, 500, true),
+      {
+        ...field(
+          "hours",
+          "Hours since the first unit (optional)",
+          "h",
+          0.05,
+          72,
+        ),
+        optional: true,
+      },
+    ],
+    sources: ["barash9-ch17", "mm7-ch51"],
+    calculate: (v) => {
+      const hasHours = (v.hours ?? "").trim() !== "";
+      const r = transfusionTally({
+        rbc: n(v, "rbc"),
+        plasma: n(v, "plasma"),
+        hours: hasHours ? n(v, "hours") : undefined,
+      });
+      const out = [
+        {
+          label: "Plasma : RBC",
+          value:
+            r.plasmaPerRbc === undefined
+              ? "No red cells yet"
+              : `${ratioLabel(r.plasmaPerRbc)} (${r.ratioMet ? "at or above" : "below"} 1 : 2)`,
+        },
+        {
+          label: "Red cells",
+          value: r.tenUnits
+            ? "10 units or more: massive transfusion by the historical definition"
+            : "Fewer than 10 units",
+        },
+      ];
+      if (r.per5min !== undefined)
+        out.push({
+          label: "Rate",
+          value: `${Math.round(r.per5min * 100) / 100} units per 5 min (${
+            r.fastCitrate ? "above" : "at or below"
+          } 1 per 5 min)`,
+        });
+      out.push({
+        label: "Targets to check",
+        value:
+          "Ionized calcium; fibrinogen at least 150 mg/dL while bleeding (cryoprecipitate ≥ 150 mg per unit); temperature: warm every product",
+      });
+      return out;
     },
   },
   {

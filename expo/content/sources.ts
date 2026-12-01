@@ -242,22 +242,22 @@ Object.assign(sources, {
     title:
       "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 51 (Fluid Management & Blood Component Therapy)",
     version:
-      "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 51, Tables 51–3 and 51–5, allowable blood loss, transfusion rules of thumb",
+      "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 51, Tables 51–3 and 51–5, allowable blood loss, transfusion rules of thumb, massive blood transfusion (read again 1 Dec 2026)",
     url: "",
     checked: "2026-12-02",
     scope:
-      "Maintenance fluid estimate (4–2–1); a red-cell-volume method for allowable blood loss to a hematocrit of 30%",
+      "Maintenance fluid estimate (4–2–1); a red-cell-volume method for allowable blood loss to a hematocrit of 30%; massive transfusion definition, citrate threshold of 1 unit per 5 min, point-of-care testing",
   },
   "barash9-ch17": {
     id: "barash9-ch17",
     title:
       "Barash, Cullen, and Stoelting's Clinical Anesthesia, 9th ed., chapter 17 (Hemostasis and Transfusion Medicine)",
     version:
-      "Cullen et al.; Wolters Kluwer 2024; ch 17, acute normovolemic hemodilution",
+      "Cullen et al.; Wolters Kluwer 2024; ch 17, acute normovolemic hemodilution; viscoelastic testing (Figure 17-5); plasma ratios (PROMMTT, PROPPR); cryoprecipitate; calcium (read again 1 Dec 2026)",
     url: "",
     checked: "2026-12-02",
     scope:
-      "Simple allowable blood loss formula with the average hematocrit as denominator",
+      "Simple allowable blood loss formula with the average hematocrit as denominator; TEG and ROTEM parameters; 1:1:1 vs 1:1:2; plasma:RBC at least 1:2 (ABC guideline); fibrinogen at least 150 mg/dL in major bleeding; hypocalcemia in 70–97%",
   },
 });
 
