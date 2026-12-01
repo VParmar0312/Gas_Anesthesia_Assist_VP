@@ -8,7 +8,7 @@ at, the source used and where the change is logged.
 **How to use it in TestFlight:** open each route in the app (Library search finds every entry by name), compare with
 the source, and write the result in the last column. Answers move to `ops/DECISIONS.md` like any owner decision.
 
-**Status on 2 December 2026:** 14 items. Phase V (verification of every v1 drug, calculator and protocol against the
+**Status on 3 December 2026:** 16 items. Phase V (verification of every v1 drug, calculator and protocol against the
 textbooks, 98 ledger rows) adds items here as each row is done.
 
 | # | Area and where in the app | What to check | Source used | Logged in | Attending result |
@@ -27,3 +27,5 @@ textbooks, 98 ledger rows) adds items here as each row is done.
 | 12 | **New calculators (6).** OR → Tools: Alveolar gas and A–a gradient; Oxygen content and delivery; Shunt fraction; Dead space fraction; Cerebral perfusion pressure; Coronary perfusion pressure | Equations, constants (1.31/0.003 vs 1.34/0.0031 offered as a choice), RQ entered by the user, scope text and normal values quoted | Morgan & Mikhail 7e ch 20, 23, 26; Barash 9e Appendix 1 | G-13, G-14, G-15, G-18 | |
 | 13 | **Blood and fluid calculators.** OR → Tools: Estimated blood volume; Expected rise after red cells; 4–2–1; Allowable blood loss | Table 51–5 coefficients chosen by the user; adult rules of thumb for transfusion; 4–2–1 and blood-loss fixtures | Morgan & Mikhail 7e ch 51 (Tables 51–3, 51–5); Barash 9e ch 17 | G-05 to G-08 | |
 | 14 | **Local anesthetic maximum by product.** OR → Tools → Local anesthetic maximum by product | mg/kg and absolute mg caps for 10 product lines, the lower used, volume at the concentration; ropivacaine cap differs by use (200 vs 250 mg) | Morgan & Mikhail 7e Table 16–3; Barash 9e Table 22–9 | G-12 | |
+| 15 | **Electrolyte, MAC and cylinder calculators.** OR → Tools: Sodium corrected for glucose; Calcium corrected for albumin; Age-adjusted MAC; Oxygen cylinder time | 1.6 mEq/L per 100 mg/dL; 0.8–1.0 mg/dL per g/dL (range shown); 6% per decade compounded; content proportional to pressure. Reference glucose, albumin, MAC age and cylinder capacity are entered by the user | Morgan & Mikhail 7e ch 35, 49, 8, 2 | G-20, G-22, G-23 | |
+| 16 | **STOP-Bang.** OR → Tools → STOP-Bang; also the v1 Airway screen | The new tool adds the STOP ≥ 2 + BMI/neck/male rule and refuses to score with any question unanswered; the v1 airway screen scores by total only (ledger V-calc Airway scores) | Chung et al., Chest 2016 | G-26; V-calc Airway scores | |

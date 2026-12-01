@@ -7,6 +7,7 @@ import {
   numberInput,
   percentToMgMl,
   roundDown,
+  stopBang,
   doseUnits,
   DoseUnit,
   rateFromDose,
@@ -793,6 +794,62 @@ export const toolDefinitions: ToolDefinition[] = [
       return [
         { label: "Oxygen left", value: fmt(r.liters, "L") },
         { label: "Time at this flow", value: fmt(r.minutes, "min") },
+      ];
+    },
+  },
+  {
+    id: "stop-bang",
+    kind: "clinical",
+    title: "STOP-Bang",
+    scope:
+      "Screening for obstructive sleep apnea in adults, not a diagnosis and not a difficult-airway predictor. Every question must be answered: an unanswered question never counts as no.",
+    formula:
+      "One point per yes (0–8). 0–2 low, 5–8 high; 3–4 intermediate unless at least 2 of the four STOP questions are yes together with BMI over 35, male sex or neck over 40 cm, which is high (Chung et al., Chest 2016).",
+    fields: [],
+    choices: [
+      { id: "snoring", label: "Snoring loudly", values: ["Yes", "No"] },
+      {
+        id: "tired",
+        label: "Tired, fatigued or sleepy in the daytime",
+        values: ["Yes", "No"],
+      },
+      {
+        id: "observed",
+        label: "Observed to stop breathing or choke during sleep",
+        values: ["Yes", "No"],
+      },
+      {
+        id: "pressure",
+        label: "High blood pressure, treated or not",
+        values: ["Yes", "No"],
+      },
+      { id: "bmi", label: "BMI over 35 kg/m²", values: ["Yes", "No"] },
+      { id: "age", label: "Age over 50", values: ["Yes", "No"] },
+      {
+        id: "neck",
+        label: "Neck circumference over 40 cm",
+        values: ["Yes", "No"],
+      },
+      { id: "male", label: "Male sex", values: ["Yes", "No"] },
+    ],
+    sources: ["stop"],
+    calculate: (v) => {
+      const r = stopBang(
+        [
+          "snoring",
+          "tired",
+          "observed",
+          "pressure",
+          "bmi",
+          "age",
+          "neck",
+          "male",
+        ].map((k) => v[k] === "Yes"),
+      );
+      if (!r) throw Error("Answer every question.");
+      return [
+        { label: "Score", value: `${r.score} of 8` },
+        { label: "Screening result", value: r.risk },
       ];
     },
   },

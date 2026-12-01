@@ -260,6 +260,12 @@ export const toolsCatalog: Entry[] = [
     ["mm7-ch2"],
   ],
   [
+    "stop-bang",
+    "STOP-Bang",
+    "Obstructive sleep apnea screening; every question answered",
+    ["stop"],
+  ],
+  [
     "ebv",
     "Estimated blood volume",
     "Weight × the mL/kg you choose from the textbook table",
