@@ -167,29 +167,43 @@ export function ponvV1(factors: boolean[]) {
 }
 
 /**
- * Drip tab: standard mix concentration (mg/mL) and pump rate. Weight-based drugs: mcg/kg/min × kg × 60 / (mg/mL × 1000).
- * Vasopressin (units/min): v1 divides by concentration × 1000 as if units were micrograms; kept as v1 for parity and
- * listed for review (TESTFLIGHT-REVIEW item 20). Nicardipine (mg/hr): mg/hr / (mg/mL).
+ * Drip tab: standard mix concentration and pump rate. Weight-based drugs: mcg/kg/min × kg × 60 / (mg/mL × 1000).
+ * Corrected 1 Dec 2026 (G-32a, Corrections), arithmetic only, no preset changed:
+ * - vasopressin is dosed and mixed in units: rate = units/min × 60 / (units/mL). v1 divided by mg/mL × 1000 as if
+ *   units were micrograms, so 0.02 units/min of 20 units in 250 mL showed 0.0 mL/hr instead of 15.0 mL/hr; the mix and
+ *   concentration read "mg" and "mcg/mL" and now read units;
+ * - nicardipine (mg/hr) is not weight-based: its total in mcg/min is mg/hr × 1000 / 60 (5 mg/hr = 83.3 mcg/min). v1
+ *   multiplied mg/hr by the weight and labelled it mcg/min for that weight (5 mg/hr at 70 kg showed 350 mcg/min).
  */
 export function dripV1(drug: VasoactiveV1, dripDose: number, weight: number) {
-  const concMgPerMl = drug.stdConc / drug.stdVolume;
+  const units = drug.unit === "units/min";
+  const amountUnit = units ? "units" : "mg";
+  // mg/mL for mg presets; units/mL for vasopressin
+  const concPerMl = drug.stdConc / drug.stdVolume;
   let rateMLPerHr: number;
-  if (drug.fixedDose) {
-    if (drug.unit === "units/min") {
-      rateMLPerHr = (dripDose * 60) / (concMgPerMl * 1000);
-    } else {
-      rateMLPerHr = dripDose / concMgPerMl;
-    }
+  let totalPerMin: number | undefined;
+  let totalUnit: string | undefined;
+  if (units) {
+    rateMLPerHr = (dripDose * 60) / concPerMl;
+  } else if (drug.fixedDose) {
+    // mg/hr (nicardipine)
+    rateMLPerHr = dripDose / concPerMl;
+    totalPerMin = (dripDose * 1000) / 60;
+    totalUnit = "mcg/min";
   } else {
-    rateMLPerHr = (dripDose * weight * 60) / (concMgPerMl * 1000);
+    rateMLPerHr = (dripDose * weight * 60) / (concPerMl * 1000);
+    totalPerMin = dripDose * weight;
+    totalUnit = `mcg/min (${weight} kg)`;
   }
-  const mcgPerMin = drug.unit === "units/min" ? undefined : dripDose * weight;
   return {
     rateMLPerHr: rateMLPerHr.toFixed(1),
-    mcgPerMin: mcgPerMin?.toFixed(1),
-    concMgPerMl: concMgPerMl.toFixed(3),
-    stdMix: `${drug.stdConc} mg in ${drug.stdVolume} mL`,
-    concDisplay: `${(concMgPerMl * 1000).toFixed(0)} mcg/mL`,
+    mcgPerMin: totalPerMin?.toFixed(1),
+    totalUnit,
+    concMgPerMl: concPerMl.toFixed(3),
+    stdMix: `${drug.stdConc} ${amountUnit} in ${drug.stdVolume} mL`,
+    concDisplay: units
+      ? `${concPerMl.toFixed(2)} units/mL`
+      : `${(concPerMl * 1000).toFixed(0)} mcg/mL`,
   };
 }
 

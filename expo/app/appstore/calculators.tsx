@@ -465,7 +465,7 @@ export default function CalculatorsScreen() {
           <View style={styles.divider} />
           {dripCalcs.mcgPerMin && (
             <>
-              <ResultRow label="Total Dose" value={dripCalcs.mcgPerMin} unit={`mcg/min (${weight} kg)`} color={Colors.blue} small />
+              <ResultRow label="Total Dose" value={dripCalcs.mcgPerMin} unit={dripCalcs.totalUnit} color={Colors.blue} small />
               <View style={styles.divider} />
             </>
           )}

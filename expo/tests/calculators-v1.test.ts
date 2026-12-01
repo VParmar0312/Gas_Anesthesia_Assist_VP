@@ -165,6 +165,7 @@ test("drip tab: v1 pump rates for every preset", () => {
   assert.deepEqual(dripV1(drug("Norepinephrine"), 0.1, 70), {
     rateMLPerHr: "26.3",
     mcgPerMin: "7.0",
+    totalUnit: "mcg/min (70 kg)",
     concMgPerMl: "0.016",
     stdMix: "4 mg in 250 mL",
     concDisplay: "16 mcg/mL",
@@ -176,6 +177,28 @@ test("drip tab: v1 pump rates for every preset", () => {
   assert.equal(dripV1(drug("Epinephrine"), 0.05, 70).rateMLPerHr, "13.1"); // 210/16 = 13.125
   // Nicardipine 20 mg / 200 mL = 0.1 mg/mL; 5 mg/h / 0.1 = 50 mL/h.
   assert.equal(dripV1(drug("Nicardipine"), 5, 70).rateMLPerHr, "50.0");
+});
+
+test("drip tab corrections (G-32a): vasopressin in units, nicardipine not weight-based", () => {
+  // 20 units / 250 mL = 0.08 units/mL; 0.02 units/min × 60 = 1.2 units/h; 1.2 / 0.08 = 15 mL/h (v1 showed 0.0).
+  assert.deepEqual(dripV1(drug("Vasopressin"), 0.02, 70), {
+    rateMLPerHr: "15.0",
+    mcgPerMin: undefined,
+    totalUnit: undefined,
+    concMgPerMl: "0.080",
+    stdMix: "20 units in 250 mL",
+    concDisplay: "0.08 units/mL",
+  });
+  assert.equal(dripV1(drug("Vasopressin"), 0.04, 120).rateMLPerHr, "30.0"); // weight plays no part
+  // 5 mg/h = 5000 mcg / 60 min = 83.3 mcg/min whatever the weight (v1 showed 5 × 70 = 350 "mcg/min (70 kg)").
+  const nicardipine = dripV1(drug("Nicardipine"), 5, 70);
+  assert.equal(nicardipine.mcgPerMin, "83.3");
+  assert.equal(nicardipine.totalUnit, "mcg/min");
+  assert.equal(dripV1(drug("Nicardipine"), 5, 120).mcgPerMin, "83.3");
+  assert.equal(
+    dripV1(drug("Norepinephrine"), 0.1, 70).totalUnit,
+    "mcg/min (70 kg)",
+  );
 });
 
 test("opioid table (computed, not rendered in v1): dose / factor = IV morphine equivalent", () => {
