@@ -18,13 +18,13 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | D. Case log and ACGME filing | 39 | 50 | In progress; 1 blocked |
 | E. Paste-to-plan | 2 | 36 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
-| G. Calculators | 33 | 43 | In progress; 1 blocked |
+| G. Calculators | 34 | 43 | In progress; 1 blocked |
 | H. Regional anesthesia atlas | 0 | 35 | Not started |
 | I. Program director side | 0 | 20 | Not started |
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
 | M. Case setup reference (Jaffe first) | 0 | 59 | Not started |
 | N. Guideline watch and content updates | 0 | 14 | Not started |
-| V. Verification of v1 content against the textbooks | 2 | 98 | In progress |
+| V. Verification of v1 content against the textbooks | 3 | 98 | In progress |
 | R. Continuous improvement loop | 0 | 3 | Not started |
 | K. Further ideation (evaluate and rank) | 0 | 15 | Not started |
 | L. Hardening and release | 0 | 16 | Not started; 2 blocked |
@@ -80,6 +80,9 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | Library: Anticoagulation restart section | "The old generic restart table was removed. A complete scenario-specific rule set needs independent clinical review before release." | "Hold and restart intervals for each agent are in the anticoagulation table in the library." | D-12 (the v1.0.0 table is carried in as `gas-anticoag-table`); no interval changed | 2f450c7 |
 | Anticoagulation checklist notice and two panels | "Numeric timing remains unavailable pending exact-source reconciliation and independent clinical review." and "Pending review." prefixes | Pointer to the v1 table; prefixes removed, instructions unchanged | D-12; no interval changed | 2f450c7 |
 | Pediatric workspace notice | "No pediatric dose or size recommendations are published." | Points to the v1 pediatric sizing and dose screen | D-12 (v1 pediatric outputs are visible); no value changed | 2f450c7 |
+| v1 Calculators → PONV (`/appstore/calculators`): risk level | Low 0–1 factors, Moderate 2, High 3–4 | Low 0, Moderate 1–2, High 3–4 | Fifth PONV consensus (Gan et al., Anesth Analg 2026;143:497–513, doi 10.1213/ANE.0000000000007816), full report Guidelines 1–3 (studio Drive, D-38): "low", "medium" and "high" for 0, 1–2 and 3-plus factors | 711d9c3 |
+| v1 Calculators → PONV: recommendation at 0–2 factors | 0–1: "No prophylaxis required. Consider ondansetron at end of case if desired."; 2: "1–2 antiemetics: Ondansetron 4 mg IV + Dexamethasone 4–8 mg IV at induction." | 0: "2 antiemetics recommended at any risk: Ondansetron 4 mg IV + Dexamethasone 4–8 mg IV."; 1–2: "2 antiemetics: Ondansetron 4 mg IV + Dexamethasone 4–8 mg IV at induction." (high-risk text unchanged) | Fifth PONV consensus (Gan et al., Anesth Analg 2026;143:497–513, doi 10.1213/ANE.0000000000007816), full report Guidelines 1–3 (studio Drive, D-38): Guideline 3, two interventions in adults at any risk; ondansetron 4 mg IV and dexamethasone 4–8 mg are its stated doses | 711d9c3 |
+| OR → Tools → Apfel PONV risk (2.0 tool, G-27): prophylaxis | 0 factors: no rule; 1–2: "Two antiemetic agents"; 3–4: "Three to four antiemetic agents" (Barash 9e ch 23) | Category low/medium/high; two interventions at every level; at 3–4 also reduce baseline risk (TIVA, regional, opioid-sparing analgesia, avoid volatile and N₂O), a third or fourth agent "needs more research" | Fifth PONV consensus (Gan et al., Anesth Analg 2026;143:497–513, doi 10.1213/ANE.0000000000007816), full report Guidelines 1–3 (studio Drive, D-38): Guidelines 1–3 | 711d9c3 |
 
 ## Phase tables
 
@@ -334,7 +337,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | G-25 RCRI | done | commit 2d28c59; expo/utils/riskScores.ts; tests/risk-scores.test.ts; Playwright 2 factors -> 4% / 7% | K20 Lee et al., Circulation 1999 (doi 10.1161/01.cir.100.10.1043, PubMed abstract); M&M 7e ch 21 |
 | G-26 STOP-Bang | done | commit b1087e7; /tool/stop-bang; tests/stop-bang.test.ts (3); Playwright: unanswered -> 'Select male sex.', then 3 of 8 high (STOP 2 + BMI) | K20; unanswered never counts as no (refurb rule) Source stop (Chung et al., Chest 2016, doi 10.1378/chest.15-0903, abstract read via PubMed); unanswered never counts as no |
 | G-27 Apfel and PONV prophylaxis level | done | commit 2d28c59; expo/utils/riskScores.ts apfel; tests/risk-scores.test.ts; Playwright 3 factors -> about 60%, three to four agents | K25; Fifth consensus 2025 M&M 7e Fig 17-2; Barash 9e ch 23 (society guidelines). Fifth consensus re-check is G-27a |
-| G-27a Re-check the PONV prophylaxis level against the Fifth consensus (2025) | todo |  | D-19 (2026-12-03): G-27 uses Barash 9e ch 23 (2024), which cites the earlier society guidelines; the Fifth consensus is not in the studio library; read it in the research environment and log any change in Corrections 2026-12-01: blocked on network access (GAS2-24): www.cdc.gov, doi.org, journals.lww.com, NCBI E-utilities and PMC are refused here; the PubMed connector has no abstract for the Fifth consensus (Gan et al., Anesth Analg 2026;143:497–513, PMID 41237407, doi 10.1213/ANE.0000000000007816) 2026-12-01 (23rd): unblocked by D-37/D-38; Fifth consensus full report in the Drive |
+| G-27a Re-check the PONV prophylaxis level against the Fifth consensus (2025) | done | commit 711d9c3; expo/utils/riskScores.ts apfel; tests/risk-scores.test.ts | D-19 (2026-12-03): G-27 uses Barash 9e ch 23 (2024), which cites the earlier society guidelines; the Fifth consensus is not in the studio library; read it in the research environment and log any change in Corrections 2026-12-01: blocked on network access (GAS2-24): www.cdc.gov, doi.org, journals.lww.com, NCBI E-utilities and PMC are refused here; the PubMed connector has no abstract for the Fifth consensus (Gan et al., Anesth Analg 2026;143:497–513, PMID 41237407, doi 10.1213/ANE.0000000000007816) 2026-12-01 (23rd): unblocked by D-37/D-38; Fifth consensus full report in the Drive Fifth consensus read (Drive PDF, D-38): category low/medium/high; two interventions at any risk; Corrections rows |
 | G-28 ARISCAT | todo |  | K20 |
 | G-29 Functional capacity (DASI to METs) | todo |  | K20; link to the planned METs app (K-07) |
 | G-30 Fresh gas flow and carbon footprint | todo |  | K60 |
@@ -613,7 +616,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | V-calc EBV and allowable blood loss | todo |  | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections |
 | V-calc Local anesthetic maximums | todo |  | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections |
 | V-calc MAC and age adjustment | todo |  | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections |
-| V-calc Apfel PONV | todo |  | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections |
+| V-calc Apfel PONV | done | commit 711d9c3; expo/utils/calculatorsV1.ts ponvV1; tests/calculators-v1.test.ts "PONV tab" | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections Risks 10–80% match; level cut-offs and 0–2 factor text corrected (Corrections); high-risk text kept |
 | V-calc Vasoactive drips | todo |  | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections |
 | V-calc Antibiotic prophylaxis | todo |  | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections |
 | V-calc Dantrolene arithmetic | todo |  | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections |
