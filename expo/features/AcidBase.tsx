@@ -163,7 +163,7 @@ export default function AcidBase() {
           diagnosis, treatment advice and A–a gradient are outside scope.
         </Txt>
       </Accordion>
-      <CitationPanel ids={["acid-base", "figge"]} />
+      <CitationPanel ids={["acid-base", "figge", "mm7-ch50"]} />
     </Screen>
   );
 }

@@ -376,3 +376,16 @@ Object.assign(sources, {
       "E-cylinder oxygen 625–700 L at 1800–2200 psig; content proportional to pressure; worked example 330 L at 1000 psig lasts 110 min at 3 L/min",
   },
 });
+
+// G-21 (read 3 December 2026).
+sources["mm7-ch50"] = {
+  id: "mm7-ch50",
+  title:
+    "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 50 (Acid–Base Management)",
+  version:
+    "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 50, the anion gap",
+  url: "",
+  checked: "2026-12-03",
+  scope:
+    "Anion gap definition; albumin is its largest part; the gap falls about 2.5 mEq/L per 1 g/dL fall in albumin",
+};
