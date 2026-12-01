@@ -15,7 +15,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | 0. Plan (research and specification) | 8 | 8 | Complete |
 | B. Baseline, design system and UI/UX | 16 | 41 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 1 | 26 | In progress; 1 blocked |
-| D. Case log and ACGME filing | 35 | 47 | In progress; 1 blocked |
+| D. Case log and ACGME filing | 37 | 49 | In progress; 1 blocked |
 | E. Paste-to-plan | 2 | 36 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
 | G. Calculators | 0 | 41 | Not started; 1 blocked |
@@ -216,8 +216,8 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | D-29 Training-year mismatch warnings | done | commit e55a1ab; yearMismatches, fixYears (tests/graduation.test.ts); Playwright: listed and fixed | "Fix my year" and "See the cases"; Gas never edits ACGME Counted from the resident's own start date; the ACGME FAQ maps Case Log years to CA years differently for 3- and 4-year programs, so the start date the resident sets is the reference |
 | D-30 Filing safety tests | done | expo/tests/filing-safety.test.ts (5); tests/e2e/filing-safety.e2e.ts (3: 30-case coverage, submits = confirmed, no foreign requests); CI runs test:e2e | ADR-001 §10: no submit, no credential access, allowlists Covers every ADR-001 §10 row on the mock; the live-form half is D-31 |
 | D-31 Live-form verification by a consenting resident | todo |  | D-17: after the first TestFlight build |
-| D-32 Tonight's board: paste the OR board, one plan per case | todo |  | On-device parser; no patient fields kept (ADR-002) |
-| D-33 Log all ready | todo |  | Only complete cases dated today |
+| D-32 Tonight's board: paste the OR board, one plan per case | done | expo/content/acgme/board.ts; app/board.tsx; boardStore; tests/board.test.ts (3); Playwright: 3 lines read, 1 ID and 1 name removed, no name/MRN/time/room in storage, 0 page errors | On-device parser; no patient fields kept (ADR-002) Paste never stored; resident ticks each line; category/technique suggested, confirmed by the resident |
+| D-33 Log all ready | done | readyToLog in expo/content/acgme/board.ts; tests/board.test.ts; Playwright: Log all ready (1) logged only the complete case for today | Only complete cases dated today Planning note dropped on logging; never logs a case twice |
 | D-32a Compact technique picker on planned cases | todo |  | D-19 (2026-12-01): each planned case shows seven full-width technique checkboxes; use the QuickLog chip row instead |
 | D-32b Board name rule measured on the golden set | todo |  | D-19 (2026-12-01): `board.ts` drops capitalized words that open a line before the age, and "Last, First"; add board-shaped snippets to E-03 and report recall |
 | D-34 Case-list import with de-identification | todo |  | Paste, CSV or PDF; every row shown; duplicates skipped; nothing written until "Add N" |
