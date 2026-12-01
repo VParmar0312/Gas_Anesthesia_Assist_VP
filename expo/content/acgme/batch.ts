@@ -1,0 +1,79 @@
+/**
+ * D-26: batch filing (ADR-001 §3.1, §3.9). "Ready to file" holds every complete case that is not yet submitted or
+ * filed, oldest first. A batch walks it one case at a time: "Filing 2 of 5"; the next case loads only after the
+ * current one is confirmed on the list or skipped. A skipped case stays ready for the next batch. Pure logic; the
+ * screen drives it with the fill, match card, submit and list-read messages.
+ */
+import { AcgmeCase, caseProblems } from "./caseModel";
+import { FilingState } from "./filingStatus";
+
+/** Ready to file: complete, and not submitted, filed or changed since filing; oldest first, then save order. */
+export function readyToFile(
+  cases: AcgmeCase[],
+  states: Record<string, FilingState>,
+): AcgmeCase[] {
+  return cases
+    .map((c, i) => ({ c, i }))
+    .filter(({ c }) => {
+      const s = states[c.caseId]?.status ?? "ready";
+      return (s === "ready" || s === "draft") && caseProblems(c).length === 0;
+    })
+    .sort((a, b) => a.c.date.localeCompare(b.c.date) || a.i - b.i)
+    .map(({ c }) => c);
+}
+
+export type Batch = {
+  queue: string[];
+  at: number;
+  filed: string[];
+  skipped: string[];
+  /** Submitted but not seen on the list yet; "Check again" re-reads the list. */
+  unconfirmed: string[];
+};
+
+export const startBatch = (caseIds: string[]): Batch => ({
+  queue: [...new Set(caseIds)],
+  at: 0,
+  filed: [],
+  skipped: [],
+  unconfirmed: [],
+});
+
+export const current = (b: Batch): string | undefined => b.queue[b.at];
+export const finished = (b: Batch) => b.at >= b.queue.length;
+
+/** "Filing 2 of 5", or the end-of-batch summary. */
+export function progressLabel(b: Batch): string {
+  if (!finished(b)) return `Filing ${b.at + 1} of ${b.queue.length}`;
+  const parts = [`${b.filed.length} filed`];
+  if (b.unconfirmed.length)
+    parts.push(`${b.unconfirmed.length} submitted, not confirmed`);
+  if (b.skipped.length) parts.push(`${b.skipped.length} skipped`);
+  return parts.join(" · ");
+}
+
+/** Move on from the current case with its outcome. Any other case id is ignored (a stale message). */
+export function advance(
+  b: Batch,
+  caseId: string,
+  outcome: "filed" | "skipped" | "unconfirmed",
+): Batch {
+  if (current(b) !== caseId) return b;
+  const key =
+    outcome === "filed"
+      ? "filed"
+      : outcome === "skipped"
+        ? "skipped"
+        : "unconfirmed";
+  return { ...b, at: b.at + 1, [key]: [...b[key], caseId] };
+}
+
+/** A later list read found a case that was submitted but not confirmed during the batch. */
+export function confirmLater(b: Batch, caseId: string): Batch {
+  if (!b.unconfirmed.includes(caseId)) return b;
+  return {
+    ...b,
+    unconfirmed: b.unconfirmed.filter((id) => id !== caseId),
+    filed: [...b.filed, caseId],
+  };
+}
