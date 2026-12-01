@@ -23,49 +23,48 @@ studio-hq PORTFOLIO and OWNER-QUEUE, and tell me the next row.
 
 ## 2. Where things stand
 
-Run `python3 scripts/ledger.py summary` for the live table. On 2 December 2026 (end of the sixteenth run): **82 of 517
-rows done** (A 7/7, 0 8/8, B 17/42, C 1/26, D 39/50, E 2/36, G 6/41, V 2/98; the rest not started). `main` holds 2.0
+Run `python3 scripts/ledger.py summary` for the live table. On 2 December 2026 (end of the seventeenth run): **90 of 517
+rows done** (A 7/7, 0 8/8, B 17/42, C 1/26, D 39/50, E 2/36, G 14/41, V 2/98; the rest not started). `main` holds 2.0
 since PR #7; work continues on `claude/gas-2-0-plan-vpqc9l`.
 
-**This run (G calculators, all textbook-sourced with hand-checked fixtures):**
+**This run (G calculators, textbook-sourced, fixtures from the books' own worked figures):**
 
 | Row | What | Source |
 |---|---|---|
-| G-13 | `/tool/alveolar-gas`: PAO2 with an entered RQ, A–a gradient, a/A ratio | M&M 7e ch 23; Barash 9e Appendix 1 |
-| G-14 | `/tool/shunt` (Qs/Qt) and `/tool/dead-space` (Bohr); P/F was already in `/tool/ventilation` | M&M 7e ch 23 (worked example: shunt 34%); Barash 9e App. 1 |
-| G-15 | `/tool/oxygen`: CaO2 and DO2, constants chosen and shown (1.31/0.003 M&M, 1.34/0.0031 Barash) | M&M 7e ch 23; Barash 9e App. 1 |
-| G-17 | Existing `/tool/hemodynamics` got a hand-calculated fixture | M&M 7e ch 5, 20 (G-01) |
-| G-18 | `/tool/cerebral-perfusion` (MAP − ICP, or CVP if higher) and `/tool/coronary-perfusion` (DBP − LVEDP) | M&M 7e ch 26, ch 20 |
+| G-05 | `/tool/ebv`: weight × the line the user picks from Table 51–5 | M&M 7e Table 51–5 |
+| G-06 | `/tool/blood` fixture: M&M example within 3% of 828 mL | Barash 9e ch 17 (formula), M&M 7e ch 51 |
+| G-07 | `/tool/fluid` fixtures: 25 kg → 65 mL/h, 70 kg → 110 mL/h | M&M 7e Table 51–3 |
+| G-08 | `/tool/transfusion`: adult unit (Hb +1, Hct +2–3%) or 10 mL/kg (Hb +3, Hct +10%) | M&M 7e ch 51 |
+| G-09 | `/tool/dilution` test | Arithmetic |
+| G-10 | `/tool/infusion` now takes mcg/kg/min, mcg/kg/h, mg/kg/h, mcg/min, mg/h, either direction, mcg/mL or mg/mL | Arithmetic |
+| G-11 | `/tool/dose-volume` (new) and `/tool/percent` | Arithmetic |
+| G-12 | `/tool/local-max`: mg/kg and absolute mg cap both shown, lower used, volume at the concentration; 10 product lines | M&M 7e Table 16–3; Barash 9e Table 22–9 |
 
-Pure functions: `expo/utils/respiratory.ts`, `expo/utils/perfusion.ts`. Textbook citations may now name an appendix.
-TESTFLIGHT-REVIEW has 12 items (new: the six calculators).
+Pure functions: `expo/utils/blood.ts`, `expo/utils/localAnesthetic.ts`, `rateFromDose`/`doseFromRate`/`doseToVolume` in
+`expo/utils/calculations.ts`. TESTFLIGHT-REVIEW has 14 items. DailyMed (labels) is blocked here (proxy 403); it is a
+research host.
 
-**Open with partial sources (notes in their ledger rows):** G-03 (IBW and adjusted weight: no formula text found in
-M&M 7e ch 35, Miller's Basics 8e ch 29, Barash 9e ch 11 and Appendix 1, Stoelting's 6e ch 1–3); G-04 (sizes from M&M
-7e Table 19–5; insertion depth still unsourced; try Barash 9e ch 28).
+**Open with partial sources (notes in their ledger rows):** G-03 (IBW and adjusted weight), G-04 (insertion depth).
 
-**Barash 9e Appendix 1 (Formulas) is in file `4990_`**, not in the `5042_`–`5224_` range the index names for the
-appendices; it holds the hemodynamic and respiratory formulas with normal values (useful for G-16, G-17 and V rows).
-
-**Next rows:** G-05 EBV, G-06 MABL, G-07 4–2–1, G-08, G-09 … in ledger order (G-16 needs a driving-pressure source);
-return to G-03 and G-04 when their sources are found. Filing still needs D-22 → B-03c → EAS (GAS2-15, owner, in
-progress).
+**Next rows:** G-16 (tidal volume by PBW and driving pressure: needs a source for driving pressure), G-19 QTc, G-20
+corrected sodium and calcium, G-21 acid–base (refurbishment worksheet exists), G-22 age-adjusted MAC, G-23 cylinder
+time, G-24 burn fluids … in ledger order. Filing still needs D-22 → B-03c → EAS (GAS2-15, owner, in progress).
 
 **Owner side, in progress:** GAS2-15 (EAS), then GAS2-20 (Anthropic). Do not ask. **Content review:** all in
-`ops/TESTFLIGHT-REVIEW.md` (D-32, 12 items); do not ask before TestFlight.
+`ops/TESTFLIGHT-REVIEW.md` (D-32, 14 items); do not ask before TestFlight.
 
-## 3. Starting checks (expected 2026-12-02, end of the sixteenth run)
+## 3. Starting checks (expected 2026-12-02, end of the seventeenth run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 212 of 212 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 222 of 222 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
 npm audit                      # 11 findings: 7 moderate, 4 high, 0 critical (B-06a needs Expo SDK upgrades)
 cd ..
-python3 scripts/ledger.py summary   # 82 / 517
+python3 scripts/ledger.py summary   # 90 / 517
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
