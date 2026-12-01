@@ -8,10 +8,19 @@ import { chromium, Browser, Page } from "playwright";
 import { fieldMap, intendedValues } from "../../content/acgme/fieldmap";
 import {
   buildFillScript,
+  buildListReadScript,
   FillMessage,
   FillSite,
+  ListMessage,
   parseFillMessage,
+  parseListMessage,
 } from "../../content/acgme/fillScript";
+import {
+  findOnList,
+  fingerprint,
+  initialFiling,
+  nextFiling,
+} from "../../content/acgme/filingStatus";
 import { AcgmeCase } from "../../content/acgme/caseModel";
 import { startMockAcgme, MockAcgme } from "../mock-acgme/server";
 import { PATHS } from "../mock-acgme/pages";
@@ -21,6 +30,7 @@ let mock: MockAcgme;
 const site = (): FillSite => ({
   hosts: ["127.0.0.1"],
   entryPaths: [PATHS.entry],
+  listPaths: [PATHS.list],
   allowHttp: true,
 });
 
@@ -153,5 +163,72 @@ test("on the sign-in page the script refuses and leaves the password field alone
   ]);
   assert.equal(await page.inputValue("#p"), "synthetic-password");
   assert.equal(await page.inputValue("#u"), "");
+  await page.close();
+});
+
+test("after Submit the list read finds the case, and only then is it filed", async () => {
+  const c: AcgmeCase = {
+    ...header,
+    caseId: "G-2P6T4",
+    kind: "procedure",
+    ageBand: "≥65 years",
+    asa: 2,
+    emergency: false,
+    anesthesia: ["Spinal"],
+    lifeThreatening: "None",
+    difficultAirway: "None",
+    airwayTechniques: [],
+    vascularAccess: [],
+    monitoring: [],
+  };
+  const { page, messages } = await signedInPage();
+  const lists: ListMessage[] = [];
+  await page.exposeFunction("__gasList", (s: string) => {
+    const m = parseListMessage(s);
+    if (m) lists.push(m);
+  });
+  const intended = intendedValues(c);
+  await page.evaluate(buildFillScript(fieldMap, intended, site()));
+  assert.equal(messages[0]?.type, "filled");
+  // The list reader refuses the entry page.
+  await page.evaluate(
+    "window.__gasBridge = window.__gasList;" +
+      buildListReadScript(fieldMap, site()),
+  );
+  assert.deepEqual(lists, [{ type: "refused", reason: "path" }]);
+  let state = initialFiling(true);
+  const before = mock.submits;
+  // Stand-in for the Submit-in-Gas proxy (D-39): the test presses Submit once, as the resident's confirmed tap would.
+  await page.click("button[type=submit]");
+  await page.waitForURL("**" + PATHS.list);
+  state = nextFiling(state, {
+    type: "submitted",
+    at: "2027-03-04T20:00:00.000Z",
+    mapVersion: 1,
+    fingerprint: fingerprint(intended),
+  });
+  assert.equal(state.status, "submitted");
+  assert.equal(mock.submits, before + 1);
+  await page.evaluate(
+    "window.__gasBridge = window.__gasList;" +
+      buildListReadScript(fieldMap, site()),
+  );
+  const read = lists[1];
+  assert.equal(read?.type, "list");
+  if (read?.type !== "list") return;
+  assert.equal(read.tableFound, true);
+  const found = findOnList(c.caseId, c.date, read.rows, fieldMap);
+  assert.match(found ?? "", /^M-\d{4}$/);
+  state = nextFiling(state, {
+    type: "listRead",
+    at: "2027-03-04T20:00:05.000Z",
+    found,
+    mapVersion: 1,
+  });
+  assert.equal(state.status, "filed");
+  const entry = mock.entries.find((e) => e.values["Case ID"] === c.caseId)!;
+  assert.deepEqual(entry.values["Anesthesia type"], ["Spinal"]);
+  assert.equal(entry.values.ASA, "2");
+  assert.equal(entry.values["Patient Age"], "≥65 years");
   await page.close();
 });

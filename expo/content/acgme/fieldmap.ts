@@ -47,6 +47,8 @@ export type FieldMap = {
   source: string;
   verified: boolean;
   verifiedNote: string;
+  /** D-25: the columns of the resident's ACGME case list that confirm a filing (header labels). */
+  list: { caseNumberColumn: string; caseIdColumn: string; dateColumn?: string };
   fields: MapField[];
 };
 
@@ -92,6 +94,8 @@ export function validateFieldMap(m: FieldMap): string[] {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(m.readOn))
     p.push("readOn must be YYYY-MM-DD");
   if (!m.source.trim()) p.push("source is empty");
+  if (!m.list?.caseNumberColumn || !m.list?.caseIdColumn)
+    p.push("list needs the case number and case ID columns");
   if (m.rulesVersion !== rules.version)
     p.push(`rulesVersion ${m.rulesVersion} is not the shipped rule set`);
   for (const f of m.fields) {

@@ -1,0 +1,136 @@
+/**
+ * D-25: filing status that is always true (ADR-001 §6). A case is `filed` only when a read of the resident's ACGME
+ * case list finds it; nothing else sets `filed`. Submitting moves a case to `submitted` (not confirmed). Editing a
+ * filed case in Gas marks it `changed` (Gas never edits an ACGME entry; the resident does it on ACGME).
+ *
+ * Pure transitions; the store and screens use them (D-26, D-39). An event that does not apply leaves the state as it
+ * was, so a stray message from the page can never promote a case.
+ */
+import { FieldMap, Intended } from "./fieldmap";
+import { ListRow } from "./fillScript";
+
+export type FilingState =
+  | { status: "draft" }
+  | { status: "ready" }
+  | {
+      status: "submitted";
+      submittedAt: string;
+      mapVersion: number;
+      fingerprint: string;
+    }
+  | {
+      status: "filed" | "changed";
+      acgmeCaseNumber: string;
+      filedAt: string;
+      mapVersion: number;
+      /** The form values as filed; a different fingerprint later means the Gas case changed since filing. */
+      fingerprint: string;
+    };
+
+export type FilingEvent =
+  /** The case was saved in Gas; `complete` is `caseProblems(c).length === 0`. */
+  | { type: "saved"; complete: boolean; fingerprint: string }
+  /** Gas pressed Submit in the ACGME tab after the resident's tap in Gas (D-39). */
+  | { type: "submitted"; at: string; mapVersion: number; fingerprint: string }
+  /** A read of the resident's case list: the ACGME case number if this case is on it. */
+  | { type: "listRead"; at: string; found: string | null; mapVersion: number };
+
+export const initialFiling = (complete: boolean): FilingState => ({
+  status: complete ? "ready" : "draft",
+});
+
+export function nextFiling(s: FilingState, e: FilingEvent): FilingState {
+  switch (e.type) {
+    case "saved":
+      if (s.status === "draft" || s.status === "ready")
+        return { status: e.complete ? "ready" : "draft" };
+      if (s.status === "filed" || s.status === "changed")
+        return {
+          ...s,
+          status: e.fingerprint === s.fingerprint ? "filed" : "changed",
+        };
+      // Editing while a submission waits for confirmation keeps it waiting; the list read decides.
+      return s;
+    case "submitted":
+      return s.status === "ready"
+        ? {
+            status: "submitted",
+            submittedAt: e.at,
+            mapVersion: e.mapVersion,
+            fingerprint: e.fingerprint,
+          }
+        : s;
+    case "listRead":
+      if (s.status === "submitted" && e.found)
+        return {
+          status: "filed",
+          acgmeCaseNumber: e.found,
+          filedAt: e.at,
+          mapVersion: s.mapVersion,
+          fingerprint: s.fingerprint,
+        };
+      return s;
+  }
+}
+
+/** A stable short fingerprint of the form values (FNV-1a over the sorted values); not a security hash. */
+export function fingerprint(intended: Intended[]): string {
+  const text = JSON.stringify(
+    intended
+      .map((v) => [
+        v.id,
+        Array.isArray(v.value) ? [...v.value].sort() : v.value,
+      ])
+      .sort((a, b) => String(a[0]).localeCompare(String(b[0]))),
+  );
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h.toString(16).padStart(8, "0");
+}
+
+/**
+ * Find a submitted case on the list: the row whose Case ID column is exactly the Gas label; when the list shows a
+ * date in ISO form, it must agree too. Returns the ACGME case number, or null. Two rows with the same label and no
+ * way to tell them apart return null (the resident resolves it; reconciliation, D-28).
+ */
+export function findOnList(
+  caseId: string,
+  date: string,
+  rows: ListRow[],
+  map: FieldMap,
+): string | null {
+  const hits = rows.filter((r) => {
+    if (r.cells[map.list.caseIdColumn] !== caseId || !r.caseNumber)
+      return false;
+    const shown = map.list.dateColumn
+      ? r.cells[map.list.dateColumn]
+      : undefined;
+    return !shown || !/^\d{4}-\d{2}-\d{2}$/.test(shown) || shown === date;
+  });
+  return hits.length === 1 ? hits[0].caseNumber : null;
+}
+
+export function isFilingStates(
+  value: unknown,
+): value is Record<string, FilingState> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  return Object.values(value as Record<string, unknown>).every((raw) => {
+    const s = raw as Record<string, unknown>;
+    if (!s || typeof s !== "object") return false;
+    if (s.status === "draft" || s.status === "ready") return true;
+    const common =
+      typeof s.mapVersion === "number" && typeof s.fingerprint === "string";
+    if (s.status === "submitted")
+      return common && typeof s.submittedAt === "string";
+    if (s.status === "filed" || s.status === "changed")
+      return (
+        common &&
+        typeof s.acgmeCaseNumber === "string" &&
+        typeof s.filedAt === "string"
+      );
+    return false;
+  });
+}

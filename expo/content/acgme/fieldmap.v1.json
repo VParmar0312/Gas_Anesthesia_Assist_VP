@@ -7,6 +7,7 @@
   "source": "ops/ACGME-RULES.md §4: the field list from Capnolog's guide to the live ACGME anesthesiology case entry form (read July 2026); the ACGME publishes no public field guide",
   "verified": false,
   "verifiedNote": "Field labels and option labels follow ops/ACGME-RULES.md §4. They are located by visible label because the live form's element ids are unknown; ledger row D-31 (a consenting resident's synthetic fill on the live form) confirms or corrects them, and a corrected map ships as version 2.",
+  "list": { "caseNumberColumn": "Case Number", "caseIdColumn": "Case ID", "dateColumn": "Case Date" },
   "fields": [
     { "id": "caseId", "group": "header", "label": "Case ID", "type": "text", "required": true, "appliesTo": "both", "from": "caseId", "transform": "text" },
     { "id": "caseDate", "group": "header", "label": "Case Date", "type": "date", "required": true, "appliesTo": "both", "from": "date", "transform": "isoDate" },

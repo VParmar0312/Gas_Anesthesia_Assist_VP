@@ -1,0 +1,211 @@
+/** D-25: `filed` comes only from a list read that finds the case (ADR-001 §6). Every transition. Synthetic data. */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  FilingEvent,
+  FilingState,
+  findOnList,
+  fingerprint,
+  initialFiling,
+  isFilingStates,
+  nextFiling,
+} from "../content/acgme/filingStatus";
+import { fieldMap, intendedValues } from "../content/acgme/fieldmap";
+import { parseListMessage } from "../content/acgme/fillScript";
+import { AcgmeCase } from "../content/acgme/caseModel";
+
+const at = "2027-03-04T20:00:00.000Z";
+const draft: FilingState = { status: "draft" };
+const ready: FilingState = { status: "ready" };
+const submitted: FilingState = {
+  status: "submitted",
+  submittedAt: at,
+  mapVersion: 1,
+  fingerprint: "aaaa",
+};
+const filed: FilingState = {
+  status: "filed",
+  acgmeCaseNumber: "M-0001",
+  filedAt: at,
+  mapVersion: 1,
+  fingerprint: "aaaa",
+};
+const changed: FilingState = { ...filed, status: "changed" };
+const all = [draft, ready, submitted, filed, changed];
+
+const events: FilingEvent[] = [
+  { type: "saved", complete: true, fingerprint: "aaaa" },
+  { type: "saved", complete: false, fingerprint: "bbbb" },
+  { type: "submitted", at, mapVersion: 1, fingerprint: "aaaa" },
+  { type: "listRead", at, found: null, mapVersion: 1 },
+  { type: "listRead", at, found: "M-0001", mapVersion: 1 },
+];
+
+test("filed is reached only by a list read that finds a submitted case", () => {
+  for (const s of all)
+    for (const e of events) {
+      const n = nextFiling(s, e);
+      if (
+        n.status === "filed" &&
+        s.status !== "filed" &&
+        s.status !== "changed"
+      )
+        assert.ok(
+          s.status === "submitted" && e.type === "listRead" && e.found,
+          `${s.status} + ${e.type}`,
+        );
+    }
+});
+
+test("the full table of transitions", () => {
+  const table = all.map((s) => events.map((e) => nextFiling(s, e).status));
+  assert.deepEqual(table, [
+    // saved ok, saved incomplete, submitted, list (not found), list (found)
+    ["ready", "draft", "draft", "draft", "draft"],
+    ["ready", "draft", "submitted", "ready", "ready"],
+    ["submitted", "submitted", "submitted", "submitted", "filed"],
+    ["filed", "changed", "filed", "filed", "filed"],
+    ["filed", "changed", "changed", "changed", "changed"],
+  ]);
+});
+
+test("submit from anything but ready is ignored, and a found read keeps the number, time and map version", () => {
+  assert.deepEqual(nextFiling(draft, events[2]), draft);
+  const f = nextFiling(submitted, {
+    type: "listRead",
+    at: "2027-03-05T00:00:00.000Z",
+    found: "M-0042",
+    mapVersion: 2,
+  });
+  assert.deepEqual(f, {
+    status: "filed",
+    acgmeCaseNumber: "M-0042",
+    filedAt: "2027-03-05T00:00:00.000Z",
+    mapVersion: 1,
+    fingerprint: "aaaa",
+  });
+  assert.deepEqual(initialFiling(true), ready);
+  assert.deepEqual(initialFiling(false), draft);
+});
+
+const c: AcgmeCase = {
+  caseId: "G-7K3Q9",
+  date: "2027-03-04",
+  yearInProgram: 2,
+  ageBand: "12 to <65 years",
+  site: "Main OR",
+  attending: "Attending A",
+  kind: "procedure",
+  asa: 2,
+  emergency: false,
+  anesthesia: ["General", "Epidural"],
+  lifeThreatening: "None",
+  difficultAirway: "None",
+  airwayTechniques: [],
+  vascularAccess: [],
+  monitoring: [],
+};
+
+test("the fingerprint follows the form values only: private fields and list order do not change it", () => {
+  const a = fingerprint(intendedValues(c));
+  assert.match(a, /^[0-9a-f]{8}$/);
+  assert.equal(
+    fingerprint(intendedValues({ ...c, note: "x", procedure: "y" })),
+    a,
+  );
+  assert.equal(
+    fingerprint(intendedValues({ ...c, anesthesia: ["Epidural", "General"] })),
+    a,
+  );
+  assert.notEqual(fingerprint(intendedValues({ ...c, asa: 3 })), a);
+});
+
+test("the list match needs the exact Gas label, one row only, and an agreeing ISO date", () => {
+  const row = (n: string, id: string, date = "2027-03-04") => ({
+    caseNumber: n,
+    cells: { "Case ID": id, "Case Date": date },
+  });
+  assert.equal(
+    findOnList(
+      "G-7K3Q9",
+      "2027-03-04",
+      [row("M-1", "G-7K3Q8"), row("M-2", "G-7K3Q9")],
+      fieldMap,
+    ),
+    "M-2",
+  );
+  assert.equal(
+    findOnList("G-7K3Q9", "2027-03-04", [row("M-2", "g-7k3q9")], fieldMap),
+    null,
+  );
+  assert.equal(
+    findOnList(
+      "G-7K3Q9",
+      "2027-03-04",
+      [row("M-2", "G-7K3Q9", "2027-03-05")],
+      fieldMap,
+    ),
+    null,
+  );
+  assert.equal(
+    findOnList(
+      "G-7K3Q9",
+      "2027-03-04",
+      [row("M-2", "G-7K3Q9", "03/04/2027")],
+      fieldMap,
+    ),
+    "M-2",
+  );
+  assert.equal(
+    findOnList(
+      "G-7K3Q9",
+      "2027-03-04",
+      [row("M-2", "G-7K3Q9"), row("M-3", "G-7K3Q9")],
+      fieldMap,
+    ),
+    null,
+  );
+  assert.equal(
+    findOnList("G-7K3Q9", "2027-03-04", [row("", "G-7K3Q9")], fieldMap),
+    null,
+  );
+});
+
+test("list messages and stored states are validated strictly", () => {
+  assert.equal(
+    parseListMessage(
+      '{"type":"list","mapVersion":1,"rows":"x","tableFound":true}',
+    ),
+    null,
+  );
+  const m = parseListMessage(
+    JSON.stringify({
+      type: "list",
+      mapVersion: 1,
+      tableFound: true,
+      rows: [
+        { caseNumber: "M-1", cells: { a: "b" } },
+        { caseNumber: 3, cells: {} },
+      ],
+    }),
+  );
+  assert.deepEqual(m, {
+    type: "list",
+    mapVersion: 1,
+    tableFound: true,
+    rows: [{ caseNumber: "M-1", cells: { a: "b" } }],
+  });
+  assert.ok(
+    isFilingStates({
+      "G-7K3Q9": filed,
+      "G-7K3Q8": ready,
+      "G-7K3Q7": submitted,
+    }),
+  );
+  assert.equal(
+    isFilingStates({ x: { status: "filed", acgmeCaseNumber: "M-1" } }),
+    false,
+  );
+  assert.equal(isFilingStates({ x: { status: "approved" } }), false);
+  assert.equal(isFilingStates([]), false);
+});

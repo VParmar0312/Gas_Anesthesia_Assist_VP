@@ -14,6 +14,8 @@ export type FillSite = {
   hosts: string[];
   /** Exact case entry paths. Empty means filling is off for this site. */
   entryPaths: string[];
+  /** D-25: exact paths of the resident's case list, read after Submit to confirm a filing. */
+  listPaths?: string[];
   /** Plain http is allowed only for the local mock (tests). */
   allowHttp?: boolean;
 };
@@ -22,14 +24,22 @@ export type FillSite = {
  * The live ACGME site. The case entry path is not recorded until a consenting resident's synthetic fill on the live
  * form (D-31), so filling is off on the live site until then and the copy-fields fallback (D-27) is used.
  */
-export const liveSite: FillSite = { hosts: ["apps.acgme.org"], entryPaths: [] };
+export const liveSite: FillSite = {
+  hosts: ["apps.acgme.org"],
+  entryPaths: [],
+  listPaths: [],
+};
 
 /** Words in a path that mean a sign-in or account page; the script never runs there, whatever the allowlist says. */
 const deny =
   /(sign-?in|log-?in|logon|logout|account|password|passwd|mfa|2fa|two-?factor|otp|verify|auth|sso|saml|oauth|profile|settings)/i;
 
-/** May the fill script be injected into this URL? */
-export function canInjectFill(url: string, site: FillSite): boolean {
+/** May the fill script (or, with "list", the list reader) be injected into this URL? */
+export function canInjectFill(
+  url: string,
+  site: FillSite,
+  page: "entry" | "list" = "entry",
+): boolean {
   let u: URL;
   try {
     u = new URL(url);
@@ -41,7 +51,9 @@ export function canInjectFill(url: string, site: FillSite): boolean {
   if (u.username || u.password) return false;
   if (!site.hosts.includes(u.hostname.toLowerCase())) return false;
   if (deny.test(u.pathname)) return false;
-  return site.entryPaths.includes(u.pathname);
+  return (page === "entry" ? site.entryPaths : (site.listPaths ?? [])).includes(
+    u.pathname,
+  );
 }
 
 /** What the script posts back to Gas. */
@@ -218,4 +230,82 @@ const SHOW = String.raw`
 /** D-24 "Show me": scroll the ACGME page to one field and outline it. Same path and password guards as the fill. */
 export function buildShowScript(label: string, site: FillSite): string {
   return `${SHOW}(${JSON.stringify(label)}, ${JSON.stringify(site.entryPaths)});\ntrue;`;
+}
+
+/** D-25: one row of the resident's ACGME case list, by column header. */
+export type ListRow = { caseNumber: string; cells: Record<string, string> };
+export type ListMessage =
+  | { type: "refused"; reason: "path" | "password-field" }
+  | { type: "list"; mapVersion: number; rows: ListRow[]; tableFound: boolean };
+
+const LIST = String.raw`
+(function (cols, listPaths, mapVersion) {
+  var post = function (m) {
+    var s = JSON.stringify(m);
+    if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(s);
+    else if (window.__gasBridge) window.__gasBridge(s);
+  };
+  if (listPaths.indexOf(location.pathname) < 0) return post({ type: "refused", reason: "path" });
+  if (document.querySelector('input[type="password"]')) return post({ type: "refused", reason: "password-field" });
+  var norm = function (s) { return (s || "").replace(/\s+/g, " ").trim(); };
+  var tables = document.querySelectorAll("table");
+  for (var t = 0; t < tables.length; t++) {
+    var heads = Array.prototype.map.call(tables[t].querySelectorAll("thead th, tr:first-child th"), function (h) {
+      return norm(h.textContent);
+    });
+    var numberAt = heads.indexOf(cols.caseNumberColumn);
+    if (numberAt < 0 || heads.indexOf(cols.caseIdColumn) < 0) continue;
+    var rows = [];
+    Array.prototype.forEach.call(tables[t].querySelectorAll("tbody tr"), function (tr) {
+      var cells = Array.prototype.map.call(tr.querySelectorAll("td"), function (td) { return norm(td.textContent); });
+      if (!cells.length) return;
+      var byHead = {};
+      heads.forEach(function (h, i) { byHead[h] = cells[i] || ""; });
+      rows.push({ caseNumber: cells[numberAt] || "", cells: byHead });
+    });
+    return post({ type: "list", mapVersion: mapVersion, rows: rows, tableFound: true });
+  }
+  post({ type: "list", mapVersion: mapVersion, rows: [], tableFound: false });
+})`;
+
+/** D-25: the script that reads the resident's case list after Submit. Read only; same guards as the fill. */
+export function buildListReadScript(map: FieldMap, site: FillSite): string {
+  return `${LIST}(${JSON.stringify(map.list)}, ${JSON.stringify(site.listPaths ?? [])}, ${map.version});\ntrue;`;
+}
+
+/** Parse a list message strictly; rows with anything but strings are dropped. */
+export function parseListMessage(data: string): ListMessage | null {
+  try {
+    const m = JSON.parse(data);
+    if (
+      m?.type === "refused" &&
+      (m.reason === "path" || m.reason === "password-field")
+    )
+      return m;
+    if (
+      m?.type === "list" &&
+      typeof m.mapVersion === "number" &&
+      Array.isArray(m.rows) &&
+      typeof m.tableFound === "boolean"
+    ) {
+      const rows = (m.rows as unknown[]).filter(
+        (r): r is ListRow =>
+          !!r &&
+          typeof (r as ListRow).caseNumber === "string" &&
+          !!(r as ListRow).cells &&
+          Object.values((r as ListRow).cells).every(
+            (v) => typeof v === "string",
+          ),
+      );
+      return {
+        type: "list",
+        mapVersion: m.mapVersion,
+        rows,
+        tableFound: m.tableFound,
+      };
+    }
+  } catch {
+    // not ours
+  }
+  return null;
 }
