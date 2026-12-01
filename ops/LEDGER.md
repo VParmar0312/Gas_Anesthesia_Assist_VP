@@ -18,7 +18,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | D. Case log and ACGME filing | 39 | 50 | In progress; 1 blocked |
 | E. Paste-to-plan | 2 | 36 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
-| G. Calculators | 18 | 41 | In progress; 1 blocked |
+| G. Calculators | 19 | 41 | In progress; 1 blocked |
 | H. Regional anesthesia atlas | 0 | 35 | Not started |
 | I. Program director side | 0 | 20 | Not started |
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
@@ -325,7 +325,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | G-23 Oxygen cylinder time | done | commit e583180; expo/utils/anesthesiaMachine.ts; tests/anesthesia-machine.test.ts (M&M worked example 330 L, 110 min); Playwright same | K61 M&M 7e ch 2 and Table 2-1; capacity and full pressure from the label |
 | G-24 Burn fluid arithmetic | todo |  | Parkland and modified Brooke |
 | G-25 RCRI | todo |  | K20 |
-| G-26 STOP-Bang | todo |  | K20; unanswered never counts as no (refurb rule) |
+| G-26 STOP-Bang | done | commit b1087e7; /tool/stop-bang; tests/stop-bang.test.ts (3); Playwright: unanswered -> 'Select male sex.', then 3 of 8 high (STOP 2 + BMI) | K20; unanswered never counts as no (refurb rule) Source stop (Chung et al., Chest 2016, doi 10.1378/chest.15-0903, abstract read via PubMed); unanswered never counts as no |
 | G-27 Apfel and PONV prophylaxis level | todo |  | K25; Fifth consensus 2025 |
 | G-28 ARISCAT | todo |  | K20 |
 | G-29 Functional capacity (DASI to METs) | todo |  | K20; link to the planned METs app (K-07) |
