@@ -7,6 +7,7 @@ import React from "react";
 import { View } from "react-native";
 import { Accordion, Button, Card, Txt } from "../../components/ui";
 import { MatchCard, MatchRow } from "../../content/acgme/matchCard";
+import { independence } from "../../content/acgme/independence";
 
 const show = (v: string | string[] | null) =>
   v === null ? "blank" : Array.isArray(v) ? v.join(", ") : v;
@@ -92,6 +93,9 @@ export default function MatchCardView({
         />
       ) : null}
       <Button subtle title="Read the page again" onPress={onReadAgain} />
+      <Txt muted size={13}>
+        {independence}
+      </Txt>
     </View>
   );
 }

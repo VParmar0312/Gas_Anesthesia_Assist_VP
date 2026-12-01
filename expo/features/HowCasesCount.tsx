@@ -3,12 +3,13 @@ import React from "react";
 import { Accordion, Card, Txt } from "../components/ui";
 import { howCasesCount } from "../content/acgme/explain";
 import { rules } from "../content/acgme/rules";
+import { independence } from "../content/acgme/independence";
 
 export default function HowCasesCount() {
   return (
     <Accordion title="How cases count">
       <Txt muted size={13}>
-        {`${rules.source.title}, effective ${rules.source.effective}, ${rules.source.sections}. Gas is independent of the ACGME; your program director verifies logs.`}
+        {`${rules.source.title}, effective ${rules.source.effective}, ${rules.source.sections}. ${independence} Your program director verifies logs.`}
       </Txt>
       {howCasesCount().map((x) => (
         <Card key={x.ruleId}>

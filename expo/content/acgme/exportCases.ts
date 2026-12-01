@@ -3,6 +3,7 @@
  * summary (HTML: open it and use Print > Save as PDF; a native PDF is D-35a). Private fields (label, note, tags,
  * complications) go into the CSV only when the resident asks, are always in the JSON backup, and never in the summary.
  */
+import { independence } from "./independence";
 import { AcgmeCase } from "./caseModel";
 import { countsTowardLabels } from "./explainLabels";
 import { rules } from "./rules";
@@ -132,7 +133,7 @@ export function credentialingHtml(
 table{border-collapse:collapse;width:100%}td,th{border:1px solid #bbb;padding:4px 6px;text-align:left}td.n{text-align:right}
 @media print{body{margin:0}}</style></head><body>
 <h1>Case experience summary</h1>
-<p>${cases.length} cases logged in Gas, exported ${esc(now.toISOString().slice(0, 10))}. Gas is independent of the ACGME; the ACGME Case Log System is the system of record, and the program director verifies case logs.</p>
+<p>${cases.length} cases logged in Gas, exported ${esc(now.toISOString().slice(0, 10))}. ${independence} The program director verifies case logs.</p>
 <h2>ACGME minimum experiences (${esc(rules.source.title)}, effective ${esc(rules.source.effective)})</h2>
 <table><tr><th>Minimum</th><th>PR</th><th>Logged</th><th>Required</th></tr>${minRows}</table>
 <h2>Cases</h2>

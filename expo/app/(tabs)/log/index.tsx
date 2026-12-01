@@ -34,6 +34,7 @@ import CaseList from "../../../features/CaseList";
 import HowCasesCount from "../../../features/HowCasesCount";
 import ExportCases from "../../../features/ExportCases";
 import LogNotices from "../../../features/LogNotices";
+import { independence } from "../../../content/acgme/independence";
 import { CaseRecord, deriveRequirements } from "../../../content/cases";
 export default function Cases() {
   const router = useRouter();
@@ -118,11 +119,7 @@ export default function Cases() {
         />
       </Panel>
       <Notice>
-        US ACGME minimum experiences, effective July 2026. Program verification
-        is required. This is not the official ACGME log or a competency score.
-        No “600 total cases” requirement is asserted. Intracerebral experience
-        must also meet the majority-open condition; months of ICU training are
-        tracked by your program.
+        {`US ACGME minimum experiences, effective July 2026. Program verification is required. This is not the official ACGME log or a competency score. ${independence} No “600 total cases” requirement is asserted. Intracerebral experience must also meet the majority-open condition; months of ICU training are tracked by your program.`}
       </Notice>
       <Accordion title="Experience progress & requirements">
         {!residency && (
