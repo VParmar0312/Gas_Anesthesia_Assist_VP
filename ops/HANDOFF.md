@@ -26,9 +26,8 @@ studio-hq PORTFOLIO and OWNER-QUEUE, and tell me the next row.
 Run `python3 scripts/ledger.py summary` for the live table. On 1 December 2026 (end of the twenty-third run): **117 of
 523 rows done** (A 7/7, 0 8/8, B 19/44, C 1/26, D 39/50, E 2/36, G 38/45, V 3/98; the rest not started).
 
-**Branch:** `main` holds all work up to the twenty-second run (D-33). This run's work is on
-`claude/zen-hamilton-kczdm1`, which started at `main` and is ahead of it; the owner merges it (D-33 asks sessions to
-merge finished work into `main` after checking; this run did not merge).
+**Branch:** `main` holds all work (D-33): fast-forwarded to `claude/zen-hamilton-kczdm1` at the end of the
+twenty-third run, after the checks in §3 passed. Start new branches from `main`.
 
 **This run (owner answers D-37, D-38 recorded first; GAS2-24 closed):**
 
