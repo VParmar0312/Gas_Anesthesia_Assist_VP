@@ -8,7 +8,7 @@ at, the source used and where the change is logged.
 **How to use it in TestFlight:** open each route in the app (Library search finds every entry by name), compare with
 the source, and write the result in the last column. Answers move to `ops/DECISIONS.md` like any owner decision.
 
-**Status on 2 December 2026:** 12 items. Phase V (verification of every v1 drug, calculator and protocol against the
+**Status on 2 December 2026:** 14 items. Phase V (verification of every v1 drug, calculator and protocol against the
 textbooks, 98 ledger rows) adds items here as each row is done.
 
 | # | Area and where in the app | What to check | Source used | Logged in | Attending result |
@@ -25,3 +25,5 @@ textbooks, 98 ledger rows) adds items here as each row is done.
 | 10 | **How cases count.** Log tab → How cases count; Log tab → Experience progress | Which form entries count toward each minimum, the nesting, the FAQ counting rules, and pace and forecast wording. A combined spinal-epidural is counted as both spinal and epidural; not yet confirmed against the ACGME's own guidance (D-02a) | ACGME Program Requirements 2026 §4.4.b–c and FAQ (`ops/ACGME-RULES.md`) | D-16, D-19, D-02a | (factual; any attending, the program director or the owner) |
 | 11 | **Allowable blood loss formula.** OR → Tools → Calculators → Allowable blood loss model | Denominator changed from the initial hematocrit to the average of initial and target (Barash); M&M's red-cell method gives a similar figure; also the new textbook citations on Hemodynamic arithmetic (MAP estimate, SVR, PVR) and 4–2–1 | Barash 9e ch 17; Morgan & Mikhail 7e ch 5, 20, 51 | Ledger Corrections (2b23018); G-01 | |
 | 12 | **New calculators (6).** OR → Tools: Alveolar gas and A–a gradient; Oxygen content and delivery; Shunt fraction; Dead space fraction; Cerebral perfusion pressure; Coronary perfusion pressure | Equations, constants (1.31/0.003 vs 1.34/0.0031 offered as a choice), RQ entered by the user, scope text and normal values quoted | Morgan & Mikhail 7e ch 20, 23, 26; Barash 9e Appendix 1 | G-13, G-14, G-15, G-18 | |
+| 13 | **Blood and fluid calculators.** OR → Tools: Estimated blood volume; Expected rise after red cells; 4–2–1; Allowable blood loss | Table 51–5 coefficients chosen by the user; adult rules of thumb for transfusion; 4–2–1 and blood-loss fixtures | Morgan & Mikhail 7e ch 51 (Tables 51–3, 51–5); Barash 9e ch 17 | G-05 to G-08 | |
+| 14 | **Local anesthetic maximum by product.** OR → Tools → Local anesthetic maximum by product | mg/kg and absolute mg caps for 10 product lines, the lower used, volume at the concentration; ropivacaine cap differs by use (200 vs 250 mg) | Morgan & Mikhail 7e Table 16–3; Barash 9e Table 22–9 | G-12 | |
