@@ -29,6 +29,7 @@ import { deriveRequirements } from "../../../content/cases";
 import { checklistProgress } from "../../../content/preparation";
 import { catalog } from "../../../content/catalog";
 import { EntryRow } from "../../../features/Discovery";
+import { SiriInboxBanner } from "../../../features/SiriInbox";
 export default function Home() {
   const router = useRouter(),
     t = useTheme();
@@ -45,6 +46,7 @@ export default function Home() {
       title="Your day, prepared."
       subtitle="Anesthesia reference, thoughtfully within reach."
     >
+      <SiriInboxBanner />
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Search the whole library"

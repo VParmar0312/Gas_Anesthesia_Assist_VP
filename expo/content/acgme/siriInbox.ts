@@ -10,6 +10,7 @@ import {
   AnesthesiaType,
   caseProblems,
   ProcedureCase,
+  ProcedureCategory,
   uniqueCaseId,
 } from "./caseModel";
 import { parseCaseText, ParsedCase, ParsedFields } from "./parseCaseText";
@@ -70,6 +71,9 @@ export type InboxAnswers = {
   anesthesia?: AnesthesiaType[];
   ageBand?: AgeBand;
   asa?: ProcedureCase["asa"];
+  /** null clears a category the parser found ("No listed category"). */
+  category?: ProcedureCategory | null;
+  emergency?: boolean;
 };
 
 /**
@@ -99,9 +103,12 @@ export function caseFromInboxItem(
     attending: ctx.attending,
     ageBand: ageBand!,
     asa: asa!,
-    emergency: item.fields.emergency ?? false,
+    emergency: answers.emergency ?? item.fields.emergency ?? false,
     anesthesia: anesthesia!,
-    category: item.fields.category,
+    category:
+      answers.category === null
+        ? undefined
+        : (answers.category ?? item.fields.category),
     lifeThreatening: "None",
     difficultAirway: item.fields.difficultAirway ?? "None",
     airwayTechniques: item.fields.airwayTechniques ?? [],

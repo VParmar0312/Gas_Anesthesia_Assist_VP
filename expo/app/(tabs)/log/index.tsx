@@ -36,6 +36,7 @@ import HowCasesCount from "../../../features/HowCasesCount";
 import ExportCases from "../../../features/ExportCases";
 import CaseImport from "../../../features/CaseImport";
 import LogNotices from "../../../features/LogNotices";
+import SiriInbox from "../../../features/SiriInbox";
 import TargetControl from "../../../features/TargetControl";
 import { applyTargets } from "../../../content/acgme/targets";
 import { independence } from "../../../content/acgme/independence";
@@ -104,6 +105,7 @@ export default function Cases() {
     >
       {error && <Notice error>{error}</Notice>}
       <LogNotices />
+      <SiriInbox />
       <QuickLog />
       <CaseList />
       <ExportCases />
