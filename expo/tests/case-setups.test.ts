@@ -466,3 +466,24 @@ test("M-J1.3 cervical spine setups carry Jaffe's key facts", () => {
     /open the wound before trying to intubate/,
   );
 });
+
+test("M-J1.3 thoracic and lumbar spine setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.equal(caseSetups.filter((x) => x.jaffeSection === "1.3").length, 11);
+  assert.match(g("setup-lumbar-fusion").room, /no more than 40 mL\/kg/);
+  assert.match(
+    g("setup-combined-spinal-fusion").room,
+    /10 mg\/kg then 1 mg\/kg\/h/,
+  );
+  assert.match(g("setup-combined-spinal-fusion").room, /Hct 24%/);
+  assert.match(
+    g("setup-anterior-lumbar-spine").concerns,
+    /Vascular injury 2–15%/,
+  );
+  assert.match(g("setup-anterior-thoracic-spine").postop, /over 200 mL\/h/);
+  assert.match(
+    g("setup-lumbar-fusion").maintenance,
+    /phenylephrine up to 0\.4 mcg\/kg\/min/,
+  );
+  assert.match(g("setup-posterior-thoracic-spine").postop, /under 1 in 1000/);
+});

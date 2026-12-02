@@ -3566,7 +3566,7 @@ export const caseSetups: CaseSetup[] = [
     airway:
       "Agree the airway plan with the surgeon first. Stable neck: standard laryngoscopy is acceptable (manual in-line stabilization reduces movement but makes laryngoscopy harder). Unstable neck, expected difficult airway or symptoms with neck movement: fiberoptic intubation awake or asleep (± LMA), a lighted stylet or a video laryngoscope; awake intubation allows a neurologic check after intubation and positioning. Induction propofol 0.5–2.5 mg/kg; with MEP monitoring, succinylcholine or rocuronium 0.5 mg/kg, or deep anesthesia with a remifentanil bolus of 1.5 mcg/kg. Fiberoptic intubation is advised when C1–C2 is unstable.",
     maintenance:
-      "Without evoked potentials: standard maintenance; rocuronium 0.6 mg/kg or vecuronium 0.1 mg/kg for positioning and retractor placement, then usually no more. With MEPs and SSEPs: no standard relaxant doses; keep volatile agent and N₂O together under about 0.5 MAC (for example 50% N₂O with up to 0.6% isoflurane plus a remifentanil infusion) or TIVA; tell the monitoring team whenever depth, agent, BP, PaCO₂ or PaO₂ changes; switch to an inhaled agent once monitoring ends. Keep MAP above 80 mm Hg for cord perfusion. Dexamethasone 4–8 mg; consider ketamine 0.25 mg/kg/h and/or lidocaine 1–2 mg/kg/h, especially in chronic pain.",
+      "Without evoked potentials: standard maintenance; rocuronium 0.6 mg/kg or vecuronium 0.1 mg/kg for positioning and retractor placement, then usually no more. With MEPs and SSEPs: no standard relaxant doses; keep volatile agent and N₂O together under about 0.5 MAC (for example 50% N₂O with up to 0.6% isoflurane plus a remifentanil infusion) or TIVA; tell the monitoring team whenever depth, agent, BP, PaCO₂ or PaO₂ changes; switch to an inhaled agent once monitoring ends. Keep MAP above 80 mm Hg for cord perfusion. Dexamethasone 4–8 mg (discuss with the surgeon for fusions: Jaffe's spine introduction avoids steroids there); consider ketamine 0.25 mg/kg/h and/or lidocaine 1–2 mg/kg/h, especially in chronic pain.",
     positioning:
       "Supine with the head in mild extension and 5–10 lb of traction; radiolucent jaw distractor keeps the mouth open for the anteroposterior view, so secure the tube away from it. Neutral neck alignment throughout; pad pressure points and protect the eyes.",
     concerns:
@@ -3604,7 +3604,7 @@ export const caseSetups: CaseSetup[] = [
     airway:
       "Agree the airway plan with the surgeon first. Stable neck: standard laryngoscopy is acceptable (manual in-line stabilization reduces movement but makes laryngoscopy harder). Unstable neck, expected difficult airway or symptoms with neck movement: fiberoptic intubation awake or asleep (± LMA), a lighted stylet or a video laryngoscope; awake intubation allows a neurologic check after intubation and positioning. Induction propofol 0.5–2.5 mg/kg; with MEP monitoring, succinylcholine or rocuronium 0.5 mg/kg, or deep anesthesia with a remifentanil bolus of 1.5 mcg/kg. Jaffe lists fiberoptic intubation and SSEPs for these cases; an awake technique lets you check strength after turning prone.",
     maintenance:
-      "Without evoked potentials: standard maintenance; rocuronium 0.6 mg/kg or vecuronium 0.1 mg/kg for positioning and retractor placement, then usually no more. With MEPs and SSEPs: no standard relaxant doses; keep volatile agent and N₂O together under about 0.5 MAC (for example 50% N₂O with up to 0.6% isoflurane plus a remifentanil infusion) or TIVA; tell the monitoring team whenever depth, agent, BP, PaCO₂ or PaO₂ changes; switch to an inhaled agent once monitoring ends. Keep MAP above 80 mm Hg for cord perfusion. Dexamethasone 4–8 mg; consider ketamine 0.25 mg/kg/h and/or lidocaine 1–2 mg/kg/h, especially in chronic pain.",
+      "Without evoked potentials: standard maintenance; rocuronium 0.6 mg/kg or vecuronium 0.1 mg/kg for positioning and retractor placement, then usually no more. With MEPs and SSEPs: no standard relaxant doses; keep volatile agent and N₂O together under about 0.5 MAC (for example 50% N₂O with up to 0.6% isoflurane plus a remifentanil infusion) or TIVA; tell the monitoring team whenever depth, agent, BP, PaCO₂ or PaO₂ changes; switch to an inhaled agent once monitoring ends. Keep MAP above 80 mm Hg for cord perfusion. Dexamethasone 4–8 mg (discuss with the surgeon for fusions: Jaffe's spine introduction avoids steroids there); consider ketamine 0.25 mg/kg/h and/or lidocaine 1–2 mg/kg/h, especially in chronic pain.",
     positioning:
       "Prone in Mayfield three-point pins or tong traction, neck neutral; nothing pressing the tube (it can injure the uvula or soft palate); pad pressure points, eyes and genitalia. Unexplained evoked-potential changes: consider adjusting the head for occult malpositioning.",
     concerns:
@@ -3641,7 +3641,7 @@ export const caseSetups: CaseSetup[] = [
     airway:
       "Agree the airway plan with the surgeon first. Stable neck: standard laryngoscopy is acceptable (manual in-line stabilization reduces movement but makes laryngoscopy harder). Unstable neck, expected difficult airway or symptoms with neck movement: fiberoptic intubation awake or asleep (± LMA), a lighted stylet or a video laryngoscope; awake intubation allows a neurologic check after intubation and positioning. Induction propofol 0.5–2.5 mg/kg; with MEP monitoring, succinylcholine or rocuronium 0.5 mg/kg, or deep anesthesia with a remifentanil bolus of 1.5 mcg/kg.",
     maintenance:
-      "Without evoked potentials: standard maintenance; rocuronium 0.6 mg/kg or vecuronium 0.1 mg/kg for positioning and retractor placement, then usually no more. With MEPs and SSEPs: no standard relaxant doses; keep volatile agent and N₂O together under about 0.5 MAC (for example 50% N₂O with up to 0.6% isoflurane plus a remifentanil infusion) or TIVA; tell the monitoring team whenever depth, agent, BP, PaCO₂ or PaO₂ changes; switch to an inhaled agent once monitoring ends. Keep MAP above 80 mm Hg for cord perfusion. Dexamethasone 4–8 mg; consider ketamine 0.25 mg/kg/h and/or lidocaine 1–2 mg/kg/h, especially in chronic pain. Report a fall in HR or BP during plating or graft insertion (possible cord compression).",
+      "Without evoked potentials: standard maintenance; rocuronium 0.6 mg/kg or vecuronium 0.1 mg/kg for positioning and retractor placement, then usually no more. With MEPs and SSEPs: no standard relaxant doses; keep volatile agent and N₂O together under about 0.5 MAC (for example 50% N₂O with up to 0.6% isoflurane plus a remifentanil infusion) or TIVA; tell the monitoring team whenever depth, agent, BP, PaCO₂ or PaO₂ changes; switch to an inhaled agent once monitoring ends. Keep MAP above 80 mm Hg for cord perfusion. Dexamethasone 4–8 mg (discuss with the surgeon for fusions: Jaffe's spine introduction avoids steroids there); consider ketamine 0.25 mg/kg/h and/or lidocaine 1–2 mg/kg/h, especially in chronic pain. Report a fall in HR or BP during plating or graft insertion (possible cord compression).",
     positioning:
       "Supine with a roll under the shoulders or neck and the head moderately extended on a headrest; a chin-occiput strap with 5–10 lb over the head of the bed, sometimes only during graft insertion. Pad pressure points and protect the eyes.",
     concerns:
@@ -3680,7 +3680,7 @@ export const caseSetups: CaseSetup[] = [
     airway:
       "Agree the airway plan with the surgeon first. Stable neck: standard laryngoscopy is acceptable (manual in-line stabilization reduces movement but makes laryngoscopy harder). Unstable neck, expected difficult airway or symptoms with neck movement: fiberoptic intubation awake or asleep (± LMA), a lighted stylet or a video laryngoscope; awake intubation allows a neurologic check after intubation and positioning. Induction propofol 0.5–2.5 mg/kg; with MEP monitoring, succinylcholine or rocuronium 0.5 mg/kg, or deep anesthesia with a remifentanil bolus of 1.5 mcg/kg.",
     maintenance:
-      "Without evoked potentials: standard maintenance; rocuronium 0.6 mg/kg or vecuronium 0.1 mg/kg for positioning and retractor placement, then usually no more. With MEPs and SSEPs: no standard relaxant doses; keep volatile agent and N₂O together under about 0.5 MAC (for example 50% N₂O with up to 0.6% isoflurane plus a remifentanil infusion) or TIVA; tell the monitoring team whenever depth, agent, BP, PaCO₂ or PaO₂ changes; switch to an inhaled agent once monitoring ends. Keep MAP above 80 mm Hg for cord perfusion. Dexamethasone 4–8 mg; consider ketamine 0.25 mg/kg/h and/or lidocaine 1–2 mg/kg/h, especially in chronic pain. Valsalva to 30–40 cm H₂O on request to test a dural closure. Sitting: avoid N₂O if air embolism occurs.",
+      "Without evoked potentials: standard maintenance; rocuronium 0.6 mg/kg or vecuronium 0.1 mg/kg for positioning and retractor placement, then usually no more. With MEPs and SSEPs: no standard relaxant doses; keep volatile agent and N₂O together under about 0.5 MAC (for example 50% N₂O with up to 0.6% isoflurane plus a remifentanil infusion) or TIVA; tell the monitoring team whenever depth, agent, BP, PaCO₂ or PaO₂ changes; switch to an inhaled agent once monitoring ends. Keep MAP above 80 mm Hg for cord perfusion. Dexamethasone 4–8 mg (discuss with the surgeon for fusions: Jaffe's spine introduction avoids steroids there); consider ketamine 0.25 mg/kg/h and/or lidocaine 1–2 mg/kg/h, especially in chronic pain. Valsalva to 30–40 cm H₂O on request to test a dural closure. Sitting: avoid N₂O if air embolism occurs.",
     positioning:
       "Prone in Mayfield pins or a horseshoe headrest with the neck neutral and no pressure on the tube; pad pressure points, eyes and genitalia; adjust the head if evoked potentials change without explanation. Sitting (rare): fewer dislodged lines and less bleeding, but measure BP at head level and watch for air embolism.",
     concerns:
@@ -3715,7 +3715,7 @@ export const caseSetups: CaseSetup[] = [
     airway:
       "Agree the airway plan with the surgeon first. Stable neck: standard laryngoscopy is acceptable (manual in-line stabilization reduces movement but makes laryngoscopy harder). Unstable neck, expected difficult airway or symptoms with neck movement: fiberoptic intubation awake or asleep (± LMA), a lighted stylet or a video laryngoscope; awake intubation allows a neurologic check after intubation and positioning. Induction propofol 0.5–2.5 mg/kg; with MEP monitoring, succinylcholine or rocuronium 0.5 mg/kg, or deep anesthesia with a remifentanil bolus of 1.5 mcg/kg. Thoracotomy approach: lung isolation for one-lung ventilation.",
     maintenance:
-      "Without evoked potentials: standard maintenance; rocuronium 0.6 mg/kg or vecuronium 0.1 mg/kg for positioning and retractor placement, then usually no more. With MEPs and SSEPs: no standard relaxant doses; keep volatile agent and N₂O together under about 0.5 MAC (for example 50% N₂O with up to 0.6% isoflurane plus a remifentanil infusion) or TIVA; tell the monitoring team whenever depth, agent, BP, PaCO₂ or PaO₂ changes; switch to an inhaled agent once monitoring ends. Keep MAP above 80 mm Hg for cord perfusion. Dexamethasone 4–8 mg; consider ketamine 0.25 mg/kg/h and/or lidocaine 1–2 mg/kg/h, especially in chronic pain.",
+      "Without evoked potentials: standard maintenance; rocuronium 0.6 mg/kg or vecuronium 0.1 mg/kg for positioning and retractor placement, then usually no more. With MEPs and SSEPs: no standard relaxant doses; keep volatile agent and N₂O together under about 0.5 MAC (for example 50% N₂O with up to 0.6% isoflurane plus a remifentanil infusion) or TIVA; tell the monitoring team whenever depth, agent, BP, PaCO₂ or PaO₂ changes; switch to an inhaled agent once monitoring ends. Keep MAP above 80 mm Hg for cord perfusion. Dexamethasone 4–8 mg (discuss with the surgeon for fusions: Jaffe's spine introduction avoids steroids there); consider ketamine 0.25 mg/kg/h and/or lidocaine 1–2 mg/kg/h, especially in chronic pain.",
     positioning:
       "Supine (transsternal, transclavicular) or lateral (axillary or high thoracotomy); neutral neck; pad pressure points and protect the eyes.",
     concerns:
@@ -3728,6 +3728,233 @@ export const caseSetups: CaseSetup[] = [
       "setup-esophagectomy",
       "hemorrhage",
       "failed-airway",
+    ],
+  },
+  {
+    id: "setup-anterior-thoracic-spine",
+    title:
+      "Anterior thoracic and thoracolumbar spine surgery (transthoracic, transdiaphragmatic, thoracoscopic): case setup",
+    aliases: [
+      "transthoracic spine",
+      "thoracolumbar transdiaphragmatic",
+      "thoracoscopic spine surgery",
+      "anterior thoracic corpectomy",
+      "thoracic discectomy anterior",
+    ],
+    summary:
+      "Lateral with a double-lumen tube (one-lung ventilation mandatory for thoracoscopic work); blood loss up to 5 L with tumor; transfer to bed before emergence.",
+    jaffeSection: "1.3",
+    procedure:
+      "Fracture, scoliosis or kyphosis, tumor or infection at T4–T10 through a lateral thoracotomy, or at T11–L1 through a left 10th-rib transdiaphragmatic approach (one-lung ventilation usually not needed; the diaphragm is repaired), or an 11th-rib extrapleural retroperitoneal approach (no chest drain or lung isolation). Thoracoscopic surgery uses 3–4 ports of 10–15 mm and needs one-lung ventilation. 2–6 h; blood loss 200–5000 mL (200–400 mL without tumor; 50–200 mL thoracoscopic); cefazolin 2 g IV.",
+    preop:
+      "Patients range from healthy to severe heart or lung disease; document leg weakness, sensory loss and bowel or bladder dysfunction. Chronic pain and opioid tolerance are common, and pain may be worse after stopping NSAIDs or skipping morning medications. Baseline Hct, platelets and coagulation. Midazolam 2–4 mg IV as needed; acetaminophen 1000 mg PO; gabapentin 600 mg PO only with chronic pain (it can cause drowsiness). Scoliosis patients are often 12–30; tumor and infection patients over 40. Two units available; cell salvage except for cancer.",
+    room: "Standard monitors; arterial line for major or complex surgery or combined approaches; CVC for vasoactive drugs in extensive cases; urinary catheter for long cases (urine output falls prone: do not chase it with crystalloid); BIS with TIVA; SSEP/MEP if the cord is at risk. Access by class: minor 18–20 G; major 16 G plus 18–20 G; complex two 14–16 G or a central introducer. Balanced crystalloid 3–5 mL/kg/h, goal-directed, and no more than 40 mL/kg in prone cases (then albumin 5% or blood); no hetastarch. Double-lumen tube (or blocker) and bronchoscope.",
+    airway:
+      "General anesthesia (spinal or epidural would suit a simple lumbar discectomy but are seldom used, for medicolegal reasons, and do not suit long fusions or cord tumors). Standard induction unless MEPs are monitored: then succinylcholine, rocuronium 0.5 mg/kg, or deep anesthesia with a remifentanil bolus of 1.5 mcg/kg; succinylcholine if baseline potentials are recorded before turning prone, and only succinylcholine when EMG is monitored (XLIF, MIS TLIF). Transthoracic and thoracoscopic approaches need lung isolation (double-lumen tube or bronchial blocker).",
+    maintenance:
+      "Without neuromonitoring: standard maintenance. With MEPs and SSEPs: no relaxant after intubation (small doses only to quiet interfering EMG; rocuronium 20–40 mg after baselines if the surgeon wants paralysis for muscle stripping), about 0.5 MAC volatile with under 50% N₂O plus remifentanil, or TIVA (taper the propofol over time); tell the monitoring team about changes in depth, agent, BP, PaCO₂ and PaO₂. Avoid MAP falls over 20% from baseline (lighten the anesthetic, phenylephrine up to 0.4 mcg/kg/min, fluids if hypovolemic); 80–90 mm Hg may be needed with myelopathy or spinal trauma. Ketamine 0.5 mg/kg then 0.25 mg/kg/h (stop 30–45 min before the end) and lidocaine 100 mg then 1–2 mg/kg/h for major surgery or chronic pain. Discuss dexamethasone with the surgeon (Jaffe's spine introduction avoids steroids in fusion). Keep neuromuscular blockade until the spine work is done for thoracoscopic approaches, unless MEPs forbid it.",
+    positioning:
+      "Lateral decubitus with an axillary roll, table flexed, side chosen by the pathology (left for the thoracolumbar junction); pad pressure points, protect the eyes and dependent ear; keep the neck neutral.",
+    concerns:
+      "Any sudden fall in BP is vascular injury (segmental artery, epidural vein or a great vessel) until proved otherwise; hypotension despite vigorous volume suggests retroperitoneal or abdominal bleeding: tell the surgeon and prepare for exploration. Hemothorax, rare chylothorax; overall morbidity 5–15% (DVT, neurologic 1–2%, infection, vascular injury, atelectasis, pneumonia); thoracoscopic conversion to open 4%; mortality 3–5%.",
+    postop:
+      "Transfer to the bed before emergence: sudden movement can dislodge grafts or implants. Turn supine onto the bed, then a standard emergence; keep the tube overnight after a difficult intubation or a long case with airway edema (leak test, airway exchange catheter). Hydromorphone 0.2–0.6 mg IV before emergence; wound infiltration; acetaminophen 1 g; fentanyl 25–50 mcg as needed or PCA; surgeons may leave epidural morphine ± fentanyl on a hemostatic sponge (12+ h of analgesia). NSAIDs and celecoxib are usually avoided after fusion; ask the surgeon. Chest tube to water seal, chest physiotherapy and incentive spirometry, usually a short ICU stay; drainage over 200 mL/h means re-exploration. Watch drain output, vital signs and serial Hct for bleeding; an evolving deficit suggests epidural hematoma (re-exploration). Postoperative visual loss is rare (under 1 in 1000) but usually permanent: risk rises with male sex, obesity, diabetes, long surgery, large blood loss and the Wilson frame. Ondansetron 4 mg ± metoclopramide 10–20 mg; document neurologic status.",
+    sources: ["jaffe6-1.3"],
+    related: [
+      "setup-posterior-thoracic-spine",
+      "setup-combined-spinal-fusion",
+      "hemorrhage",
+      "setup-esophagectomy",
+    ],
+  },
+  {
+    id: "setup-posterior-thoracic-spine",
+    title:
+      "Posterior thoracic spine surgery (laminectomy, transpedicular, lateral extracavitary): case setup",
+    aliases: [
+      "thoracic laminectomy",
+      "costotransversectomy",
+      "transpedicular approach",
+      "lateral extracavitary approach",
+      "thoracic spinal cord tumor",
+    ],
+    summary:
+      "Prone; MEP-compatible anesthetic when the cord is at risk; up to 3 L blood loss with the extracavitary approach; pleura may be breached.",
+    jaffeSection: "1.3",
+    procedure:
+      "Thoracic laminectomy for disc, tumor, trauma or intradural lesions (microscope; dura tested with a Valsalva to 30–40 cm H₂O); transpedicular approach for lateral discs, tumor or infection, with pedicle screws or hook-rod constructs; lateral extracavitary approach (rib, transverse process and pedicle removed) for corpectomy and reconstruction without a thoracotomy, ending with saline in the field to look for an air leak (small chest tube if present). Laminectomy 2–3 h (+30–45 min for bony or tumor decompression); extracavitary 3–7 h. Blood loss 100–1000, 200–1000 and 300–3000 mL respectively; cefazolin 2 g IV.",
+    preop:
+      "Patients range from healthy to severe heart or lung disease; document leg weakness, sensory loss and bowel or bladder dysfunction. Chronic pain and opioid tolerance are common, and pain may be worse after stopping NSAIDs or skipping morning medications. Baseline Hct, platelets and coagulation. Midazolam 2–4 mg IV as needed; acetaminophen 1000 mg PO; gabapentin 600 mg PO only with chronic pain (it can cause drowsiness). Two units available for instrumented decompression; prepare for more with tumor.",
+    room: "Standard monitors; arterial line for major or complex surgery or combined approaches; CVC for vasoactive drugs in extensive cases; urinary catheter for long cases (urine output falls prone: do not chase it with crystalloid); BIS with TIVA; SSEP/MEP if the cord is at risk. Access by class: minor 18–20 G; major 16 G plus 18–20 G; complex two 14–16 G or a central introducer. Balanced crystalloid 3–5 mL/kg/h, goal-directed, and no more than 40 mL/kg in prone cases (then albumin 5% or blood); no hetastarch.",
+    airway:
+      "General anesthesia (spinal or epidural would suit a simple lumbar discectomy but are seldom used, for medicolegal reasons, and do not suit long fusions or cord tumors). Standard induction unless MEPs are monitored: then succinylcholine, rocuronium 0.5 mg/kg, or deep anesthesia with a remifentanil bolus of 1.5 mcg/kg; succinylcholine if baseline potentials are recorded before turning prone, and only succinylcholine when EMG is monitored (XLIF, MIS TLIF).",
+    maintenance:
+      "Without neuromonitoring: standard maintenance. With MEPs and SSEPs: no relaxant after intubation (small doses only to quiet interfering EMG; rocuronium 20–40 mg after baselines if the surgeon wants paralysis for muscle stripping), about 0.5 MAC volatile with under 50% N₂O plus remifentanil, or TIVA (taper the propofol over time); tell the monitoring team about changes in depth, agent, BP, PaCO₂ and PaO₂. Avoid MAP falls over 20% from baseline (lighten the anesthetic, phenylephrine up to 0.4 mcg/kg/min, fluids if hypovolemic); 80–90 mm Hg may be needed with myelopathy or spinal trauma. Ketamine 0.5 mg/kg then 0.25 mg/kg/h (stop 30–45 min before the end) and lidocaine 100 mg then 1–2 mg/kg/h for major surgery or chronic pain. Discuss dexamethasone with the surgeon (Jaffe's spine introduction avoids steroids in fusion). Valsalva to 30–40 cm H₂O on request to test the dural closure.",
+    positioning:
+      "Prone on a Jackson table, Wilson frame or bolsters (rarely knee-chest on an Andrews table) with the abdomen free; head neutral in a foam pillow with eye, nose and chin cutouts (or horseshoe, Gardner-Wells tongs, Mayfield) at or above heart level; no pressure on the eyes (check often), ears, breasts or genitals; arms abducted under 90° at the shoulder and elbows flexed under 90°; collar before turning if the neck is diseased; circuit supported so the tube is not strained.",
+    concerns:
+      "Any sudden fall in BP is vascular injury (segmental artery, epidural vein or a great vessel) until proved otherwise; hypotension despite vigorous volume suggests retroperitoneal or abdominal bleeding: tell the surgeon and prepare for exploration. Myelopathy, root injury, massive blood loss, CSF leak (each under 5%); pedicle screws can injure nerves, cord, vessels or lung; pneumothorax after the extracavitary approach; mortality 0–5%.",
+    postop:
+      "Turn supine onto the bed, then a standard emergence; keep the tube overnight after a difficult intubation or a long case with airway edema (leak test, airway exchange catheter). Hydromorphone 0.2–0.6 mg IV before emergence; wound infiltration; acetaminophen 1 g; fentanyl 25–50 mcg as needed or PCA; surgeons may leave epidural morphine ± fentanyl on a hemostatic sponge (12+ h of analgesia). NSAIDs and celecoxib are usually avoided after fusion; ask the surgeon. PACU then ward (± ICU after the extracavitary approach); thoracolumbar orthosis after transpedicular surgery. Watch drain output, vital signs and serial Hct for bleeding; an evolving deficit suggests epidural hematoma (re-exploration). Postoperative visual loss is rare (under 1 in 1000) but usually permanent: risk rises with male sex, obesity, diabetes, long surgery, large blood loss and the Wilson frame. Ondansetron 4 mg ± metoclopramide 10–20 mg; document neurologic status.",
+    sources: ["jaffe6-1.3"],
+    related: [
+      "setup-anterior-thoracic-spine",
+      "setup-combined-spinal-fusion",
+      "setup-posterior-cervical",
+      "hemorrhage",
+    ],
+  },
+  {
+    id: "setup-anterior-lumbar-spine",
+    title:
+      "Anterior lumbar spine surgery (ALIF, lumbar disc replacement): case setup",
+    aliases: [
+      "ALIF",
+      "anterior lumbar interbody fusion",
+      "lumbar disc replacement",
+      "lumbar artificial disc",
+      "retroperitoneal spine approach",
+    ],
+    summary:
+      "Great vessels mobilized (vascular injury 2–15%); relaxation kept until closure; smooth emergence so the graft stays put.",
+    jaffeSection: "1.3",
+    procedure:
+      "Interbody fusion with cage or bone, or a mobile disc prosthesis, ± anterior screws and plates, usually with a vascular or general approach surgeon. Transperitoneal (Pfannenstiel or lower midline; aorta, vena cava and iliacs mobilized for L4–L5; laparoscopic at L5–S1 in Trendelenburg), supine or lateral retroperitoneal (left paramedian; ureter and sympathetic trunk protected; no monopolar cautery near the presacral plexus), or laparoscopic retroperitoneal in right lateral decubitus with balloon dissection and sometimes CO₂ insufflation. 3–4 h; blood loss 200–600 mL transperitoneal, 200–5000 mL retroperitoneal (200–400 mL without tumor), 100–500 mL endoscopic; cefazolin 2 g IV. NG tube; bowel preparation.",
+    preop:
+      "Patients range from healthy to severe heart or lung disease; document leg weakness, sensory loss and bowel or bladder dysfunction. Chronic pain and opioid tolerance are common, and pain may be worse after stopping NSAIDs or skipping morning medications. Baseline Hct, platelets and coagulation. Midazolam 2–4 mg IV as needed; acetaminophen 1000 mg PO; gabapentin 600 mg PO only with chronic pain (it can cause drowsiness). Two units available; cell salvage except for cancer.",
+    room: "Standard monitors; arterial line for major or complex surgery or combined approaches; CVC for vasoactive drugs in extensive cases; urinary catheter for long cases (urine output falls prone: do not chase it with crystalloid); BIS with TIVA; SSEP/MEP if the cord is at risk. Access by class: minor 18–20 G; major 16 G plus 18–20 G; complex two 14–16 G or a central introducer. Balanced crystalloid 3–5 mL/kg/h, goal-directed, and no more than 40 mL/kg in prone cases (then albumin 5% or blood); no hetastarch. NG tube.",
+    airway:
+      "General anesthesia (spinal or epidural would suit a simple lumbar discectomy but are seldom used, for medicolegal reasons, and do not suit long fusions or cord tumors). Standard induction unless MEPs are monitored: then succinylcholine, rocuronium 0.5 mg/kg, or deep anesthesia with a remifentanil bolus of 1.5 mcg/kg; succinylcholine if baseline potentials are recorded before turning prone, and only succinylcholine when EMG is monitored (XLIF, MIS TLIF).",
+    maintenance:
+      "Without neuromonitoring: standard maintenance. With MEPs and SSEPs: no relaxant after intubation (small doses only to quiet interfering EMG; rocuronium 20–40 mg after baselines if the surgeon wants paralysis for muscle stripping), about 0.5 MAC volatile with under 50% N₂O plus remifentanil, or TIVA (taper the propofol over time); tell the monitoring team about changes in depth, agent, BP, PaCO₂ and PaO₂. Avoid MAP falls over 20% from baseline (lighten the anesthetic, phenylephrine up to 0.4 mcg/kg/min, fluids if hypovolemic); 80–90 mm Hg may be needed with myelopathy or spinal trauma. Ketamine 0.5 mg/kg then 0.25 mg/kg/h (stop 30–45 min before the end) and lidocaine 100 mg then 1–2 mg/kg/h for major surgery or chronic pain. Discuss dexamethasone with the surgeon (Jaffe's spine introduction avoids steroids in fusion). For anterior abdominal approaches keep neuromuscular blockade until the spine work is complete and closure has started.",
+    positioning:
+      "Supine (transperitoneal, supine retroperitoneal; Trendelenburg for laparoscopic L5–S1) or lateral decubitus with table flexion (flank retroperitoneal; right lateral for the laparoscopic retroperitoneal approach); pad pressure points and protect the eyes.",
+    concerns:
+      "Any sudden fall in BP is vascular injury (segmental artery, epidural vein or a great vessel) until proved otherwise; hypotension despite vigorous volume suggests retroperitoneal or abdominal bleeding: tell the surgeon and prepare for exploration. Vascular injury 2–15% (under 5% retroperitoneal), neurologic injury 2–6%, retrograde ejaculation 5–35%, bowel or ureteral injury; mortality under 1% elective, 1–2% with malignancy or sepsis.",
+    postop:
+      "Move to the bed while still anesthetized; a smooth emergence avoids graft or implant disruption. Turn supine onto the bed, then a standard emergence; keep the tube overnight after a difficult intubation or a long case with airway edema (leak test, airway exchange catheter). Hydromorphone 0.2–0.6 mg IV before emergence; wound infiltration; acetaminophen 1 g; fentanyl 25–50 mcg as needed or PCA; surgeons may leave epidural morphine ± fentanyl on a hemostatic sponge (12+ h of analgesia). NSAIDs and celecoxib are usually avoided after fusion; ask the surgeon. PACU then ward (ICU for infection or tumor); ileus is common. Watch drain output, vital signs and serial Hct for bleeding; an evolving deficit suggests epidural hematoma (re-exploration). Postoperative visual loss is rare (under 1 in 1000) but usually permanent: risk rises with male sex, obesity, diabetes, long surgery, large blood loss and the Wilson frame. Ondansetron 4 mg ± metoclopramide 10–20 mg; document neurologic status.",
+    sources: ["jaffe6-1.3"],
+    related: [
+      "setup-lumbar-fusion",
+      "setup-combined-spinal-fusion",
+      "hemorrhage",
+      "ponv",
+    ],
+  },
+  {
+    id: "setup-lumbar-laminectomy",
+    title: "Lumbar laminectomy, laminotomy and microdiscectomy: case setup",
+    aliases: [
+      "lumbar laminectomy",
+      "microdiscectomy",
+      "lumbar discectomy",
+      "laminotomy",
+      "MIS lumbar decompression",
+      "spinal stenosis surgery",
+    ],
+    summary:
+      "Prone, usually under 2 h; troublesome epidural bleeding; a deep rongeur can reach the great vessels (hypotension is bleeding until proved otherwise).",
+    jaffeSection: "1.3",
+    procedure:
+      "Laminotomy or microdiscectomy for radiculopathy, laminectomy for stenosis, cauda equina compression, tumor or AVM, or a minimally invasive tubular approach. Level confirmed by x-ray; dural tears repaired and tested with a Valsalva to 30–40 cm H₂O. 1–2 h for one level plus 0.5–1 h per extra level (MIS 2 h plus 0.5 h); blood loss 25–500 mL laminectomy, 50–1000 mL laminotomy, 10–50 mL MIS; cefazolin 2 g IV. The patient is rolled supine onto the bed at the end.",
+    preop:
+      "Patients range from healthy to severe heart or lung disease; document leg weakness, sensory loss and bowel or bladder dysfunction. Chronic pain and opioid tolerance are common, and pain may be worse after stopping NSAIDs or skipping morning medications. Baseline Hct, platelets and coagulation. Midazolam 2–4 mg IV as needed; acetaminophen 1000 mg PO; gabapentin 600 mg PO only with chronic pain (it can cause drowsiness). Usually 30–60; many are on chronic opioids.",
+    room: "Standard monitors are enough for simple back surgery (arterial line only if medically indicated); one 18–20 G IV for one or two levels without instrumentation; balanced crystalloid, goal-directed, no more than 40 mL/kg prone; SSEP/MEP only if the cord is at risk.",
+    airway:
+      "General anesthesia (spinal or epidural would suit a simple lumbar discectomy but are seldom used, for medicolegal reasons, and do not suit long fusions or cord tumors). Standard induction unless MEPs are monitored: then succinylcholine, rocuronium 0.5 mg/kg, or deep anesthesia with a remifentanil bolus of 1.5 mcg/kg; succinylcholine if baseline potentials are recorded before turning prone, and only succinylcholine when EMG is monitored (XLIF, MIS TLIF).",
+    maintenance:
+      "Without neuromonitoring: standard maintenance. With MEPs and SSEPs: no relaxant after intubation (small doses only to quiet interfering EMG; rocuronium 20–40 mg after baselines if the surgeon wants paralysis for muscle stripping), about 0.5 MAC volatile with under 50% N₂O plus remifentanil, or TIVA (taper the propofol over time); tell the monitoring team about changes in depth, agent, BP, PaCO₂ and PaO₂. Avoid MAP falls over 20% from baseline (lighten the anesthetic, phenylephrine up to 0.4 mcg/kg/min, fluids if hypovolemic); 80–90 mm Hg may be needed with myelopathy or spinal trauma. Ketamine 0.5 mg/kg then 0.25 mg/kg/h (stop 30–45 min before the end) and lidocaine 100 mg then 1–2 mg/kg/h for major surgery or chronic pain. Discuss dexamethasone with the surgeon (Jaffe's spine introduction avoids steroids in fusion). No relaxant needed after exposure in posterior approaches. Valsalva on request to test a dural repair.",
+    positioning:
+      "Prone on a Jackson table, Wilson frame or bolsters (rarely knee-chest on an Andrews table) with the abdomen free; head neutral in a foam pillow with eye, nose and chin cutouts (or horseshoe, Gardner-Wells tongs, Mayfield) at or above heart level; no pressure on the eyes (check often), ears, breasts or genitals; arms abducted under 90° at the shoulder and elbows flexed under 90°; collar before turning if the neck is diseased; circuit supported so the tube is not strained.",
+    concerns:
+      "Any sudden fall in BP is vascular injury (segmental artery, epidural vein or a great vessel) until proved otherwise; hypotension despite vigorous volume suggests retroperitoneal or abdominal bleeding: tell the surgeon and prepare for exploration. During disc removal the rongeur can injure retroperitoneal great vessels or bowel; epidural bleeding can need transfusion; CSF leak, root injury and infection under 5%; mortality about 0.5%.",
+    postop:
+      "Turn supine onto the bed, then a standard emergence; keep the tube overnight after a difficult intubation or a long case with airway edema (leak test, airway exchange catheter). Hydromorphone 0.2–0.6 mg IV before emergence; wound infiltration; acetaminophen 1 g; fentanyl 25–50 mcg as needed or PCA; surgeons may leave epidural morphine ± fentanyl on a hemostatic sponge (12+ h of analgesia). NSAIDs and celecoxib are usually avoided after fusion; ask the surgeon. PACU then ward. Watch drain output, vital signs and serial Hct for bleeding; an evolving deficit suggests epidural hematoma (re-exploration). Postoperative visual loss is rare (under 1 in 1000) but usually permanent: risk rises with male sex, obesity, diabetes, long surgery, large blood loss and the Wilson frame. Ondansetron 4 mg ± metoclopramide 10–20 mg; document neurologic status.",
+    sources: ["jaffe6-1.3"],
+    related: [
+      "setup-lumbar-fusion",
+      "neuraxial-dose",
+      "opioid-convert",
+      "ponv",
+    ],
+  },
+  {
+    id: "setup-lumbar-fusion",
+    title: "Posterior lumbar fusion (PLF, PLIF, TLIF, XLIF): case setup",
+    aliases: [
+      "lumbar fusion",
+      "posterolateral fusion",
+      "PLIF",
+      "TLIF",
+      "XLIF",
+      "DLIF",
+      "lateral lumbar interbody fusion",
+      "pedicle screw fusion",
+    ],
+    summary:
+      "Prone (lateral for XLIF, with EMG: succinylcholine only); 250–1000 mL blood loss; TXA bolus to discuss; no more than 40 mL/kg crystalloid prone.",
+    jaffeSection: "1.3",
+    procedure:
+      "Posterolateral fusion with pedicle screws and rods; PLIF (bilateral laminectomy, discectomy, cages from behind); TLIF (unilateral facetectomy, often minimally invasive); XLIF or DLIF from the side through the retroperitoneum with EMG nerve-root mapping; Trans1 axial L5–S1 fusion through a 1-cm presacral incision (occult bowel or vessel injury). PLF 2 h plus 0.5 h per level; PLIF 3–4 h plus 1 h per level; TLIF 2–3 h plus 1 h per level. Blood loss 250–500, 250–1000 and 250–750 mL (less with MIS); cefazolin 2 g IV.",
+    preop:
+      "Patients range from healthy to severe heart or lung disease; document leg weakness, sensory loss and bowel or bladder dysfunction. Chronic pain and opioid tolerance are common, and pain may be worse after stopping NSAIDs or skipping morning medications. Baseline Hct, platelets and coagulation. Midazolam 2–4 mg IV as needed; acetaminophen 1000 mg PO; gabapentin 600 mg PO only with chronic pain (it can cause drowsiness). Two units available for instrumented decompression; consider cell salvage.",
+    room: "Standard monitors; arterial line for major or complex surgery or combined approaches; CVC for vasoactive drugs in extensive cases; urinary catheter for long cases (urine output falls prone: do not chase it with crystalloid); BIS with TIVA; SSEP/MEP if the cord is at risk. Access by class: minor 18–20 G; major 16 G plus 18–20 G; complex two 14–16 G or a central introducer. Balanced crystalloid 3–5 mL/kg/h, goal-directed, and no more than 40 mL/kg in prone cases (then albumin 5% or blood); no hetastarch. Tranexamic acid 10 mg/kg bolus is worth discussing for major spine surgery (caution with prior thrombosis or malignancy).",
+    airway:
+      "General anesthesia (spinal or epidural would suit a simple lumbar discectomy but are seldom used, for medicolegal reasons, and do not suit long fusions or cord tumors). Standard induction unless MEPs are monitored: then succinylcholine, rocuronium 0.5 mg/kg, or deep anesthesia with a remifentanil bolus of 1.5 mcg/kg; succinylcholine if baseline potentials are recorded before turning prone, and only succinylcholine when EMG is monitored (XLIF, MIS TLIF).",
+    maintenance:
+      "Without neuromonitoring: standard maintenance. With MEPs and SSEPs: no relaxant after intubation (small doses only to quiet interfering EMG; rocuronium 20–40 mg after baselines if the surgeon wants paralysis for muscle stripping), about 0.5 MAC volatile with under 50% N₂O plus remifentanil, or TIVA (taper the propofol over time); tell the monitoring team about changes in depth, agent, BP, PaCO₂ and PaO₂. Avoid MAP falls over 20% from baseline (lighten the anesthetic, phenylephrine up to 0.4 mcg/kg/min, fluids if hypovolemic); 80–90 mm Hg may be needed with myelopathy or spinal trauma. Ketamine 0.5 mg/kg then 0.25 mg/kg/h (stop 30–45 min before the end) and lidocaine 100 mg then 1–2 mg/kg/h for major surgery or chronic pain. Discuss dexamethasone with the surgeon (Jaffe's spine introduction avoids steroids in fusion). XLIF/DLIF: minimal or no relaxant (EMG mapping).",
+    positioning:
+      "Prone on a Jackson table, Wilson frame or bolsters (rarely knee-chest on an Andrews table) with the abdomen free; head neutral in a foam pillow with eye, nose and chin cutouts (or horseshoe, Gardner-Wells tongs, Mayfield) at or above heart level; no pressure on the eyes (check often), ears, breasts or genitals; arms abducted under 90° at the shoulder and elbows flexed under 90°; collar before turning if the neck is diseased; circuit supported so the tube is not strained. XLIF/DLIF: lateral decubitus with table flexion.",
+    concerns:
+      "Any sudden fall in BP is vascular injury (segmental artery, epidural vein or a great vessel) until proved otherwise; hypotension despite vigorous volume suggests retroperitoneal or abdominal bleeding: tell the surgeon and prepare for exploration. Nonunion 20–30% (PLF) and 10–20% (PLIF, TLIF), screw malposition and root injury, CSF leak, infection, massive blood loss; mortality 0–5%.",
+    postop:
+      "Turn supine onto the bed, then a standard emergence; keep the tube overnight after a difficult intubation or a long case with airway edema (leak test, airway exchange catheter). Hydromorphone 0.2–0.6 mg IV before emergence; wound infiltration; acetaminophen 1 g; fentanyl 25–50 mcg as needed or PCA; surgeons may leave epidural morphine ± fentanyl on a hemostatic sponge (12+ h of analgesia). NSAIDs and celecoxib are usually avoided after fusion; ask the surgeon. PACU then ward; no brace. Watch drain output, vital signs and serial Hct for bleeding; an evolving deficit suggests epidural hematoma (re-exploration). Postoperative visual loss is rare (under 1 in 1000) but usually permanent: risk rises with male sex, obesity, diabetes, long surgery, large blood loss and the Wilson frame. Ondansetron 4 mg ± metoclopramide 10–20 mg; document neurologic status.",
+    sources: ["jaffe6-1.3"],
+    related: [
+      "setup-lumbar-laminectomy",
+      "setup-anterior-lumbar-spine",
+      "setup-combined-spinal-fusion",
+      "rx-ketamine-analgesic",
+    ],
+  },
+  {
+    id: "setup-combined-spinal-fusion",
+    title:
+      "Combined anterior and posterior thoracolumbar instrumentation and complex spine surgery: case setup",
+    aliases: [
+      "combined anterior posterior fusion",
+      "360 fusion",
+      "circumferential fusion",
+      "multilevel spinal fusion",
+      "pedicle subtraction osteotomy",
+      "vertebral column resection",
+      "complex spine surgery",
+      "scoliosis fusion",
+    ],
+    summary:
+      "4–10 h, 500–5000 mL blood loss: two large IVs or an introducer, arterial line, TXA bolus plus infusion, cell saver, transfusion plan; postoperative visual loss risk.",
+    jaffeSection: "1.3",
+    procedure:
+      "Anterior and posterior decompression and instrumentation for multilevel collapse, three-column injury, severe kyphosis or scoliosis, tumor or infection (staged when systemic disease or poor marrow reserve). Jaffe's complex class (blood loss 1–10 L) also includes 6–18 level instrumentation, pedicle subtraction osteotomy, vertebral column resection and tumor corpectomy; renal cell and breast metastases often benefit from preoperative embolization. 4–10 h; blood loss 500–5000 mL; cefazolin 2 g IV; one-lung ventilation for anterior thoracic approaches.",
+    preop:
+      "Patients range from healthy to severe heart or lung disease; document leg weakness, sensory loss and bowel or bladder dysfunction. Chronic pain and opioid tolerance are common, and pain may be worse after stopping NSAIDs or skipping morning medications. Baseline Hct, platelets and coagulation. Midazolam 2–4 mg IV as needed; acetaminophen 1000 mg PO; gabapentin 600 mg PO only with chronic pain (it can cause drowsiness). Two units available at all times; cell salvage except in cancer surgery.",
+    room: "Standard monitors; arterial line for major or complex surgery or combined approaches; CVC for vasoactive drugs in extensive cases; urinary catheter for long cases (urine output falls prone: do not chase it with crystalloid); BIS with TIVA; SSEP/MEP if the cord is at risk. Access by class: minor 18–20 G; major 16 G plus 18–20 G; complex two 14–16 G or a central introducer. Balanced crystalloid 3–5 mL/kg/h, goal-directed, and no more than 40 mL/kg in prone cases (then albumin 5% or blood); no hetastarch. Tranexamic acid 10 mg/kg then 1 mg/kg/h (strongly recommended for complex surgery; caution with prior thrombosis or malignancy). Transfuse at Hct 24% (Hb 8 g/dL), or about 27% (Hb 9) while bleeding is fast; FFP after 4–6 units of red cells at FFP:RBC 1:1–2; platelets after more than 6 units or under 100,000/mcL; cryoprecipitate 10 units after 10 units to keep fibrinogen above 100 mg/dL; massive transfusion protocol if uncontrolled. Albumin 5% early (after 1–2 L crystalloid).",
+    airway:
+      "General anesthesia (spinal or epidural would suit a simple lumbar discectomy but are seldom used, for medicolegal reasons, and do not suit long fusions or cord tumors). Standard induction unless MEPs are monitored: then succinylcholine, rocuronium 0.5 mg/kg, or deep anesthesia with a remifentanil bolus of 1.5 mcg/kg; succinylcholine if baseline potentials are recorded before turning prone, and only succinylcholine when EMG is monitored (XLIF, MIS TLIF). Lung isolation for anterior thoracic stages.",
+    maintenance:
+      "Without neuromonitoring: standard maintenance. With MEPs and SSEPs: no relaxant after intubation (small doses only to quiet interfering EMG; rocuronium 20–40 mg after baselines if the surgeon wants paralysis for muscle stripping), about 0.5 MAC volatile with under 50% N₂O plus remifentanil, or TIVA (taper the propofol over time); tell the monitoring team about changes in depth, agent, BP, PaCO₂ and PaO₂. Avoid MAP falls over 20% from baseline (lighten the anesthetic, phenylephrine up to 0.4 mcg/kg/min, fluids if hypovolemic); 80–90 mm Hg may be needed with myelopathy or spinal trauma. Ketamine 0.5 mg/kg then 0.25 mg/kg/h (stop 30–45 min before the end) and lidocaine 100 mg then 1–2 mg/kg/h for major surgery or chronic pain. Discuss dexamethasone with the surgeon (Jaffe's spine introduction avoids steroids in fusion). Deliberate hypotension is no longer advised for major spine surgery (Jaffe's 1.3 introduction).",
+    positioning:
+      "Prone on a Jackson table, Wilson frame or bolsters (rarely knee-chest on an Andrews table) with the abdomen free; head neutral in a foam pillow with eye, nose and chin cutouts (or horseshoe, Gardner-Wells tongs, Mayfield) at or above heart level; no pressure on the eyes (check often), ears, breasts or genitals; arms abducted under 90° at the shoulder and elbows flexed under 90°; collar before turning if the neck is diseased; circuit supported so the tube is not strained. Supine or lateral for the anterior stage, then a turn (gurney or a second table), or a Jackson table rotated 180° with every line and wire watched; turn carefully to avoid disrupting instrumentation.",
+    concerns:
+      "Any sudden fall in BP is vascular injury (segmental artery, epidural vein or a great vessel) until proved otherwise; hypotension despite vigorous volume suggests retroperitoneal or abdominal bleeding: tell the surgeon and prepare for exploration. Tumor metastases can bleed massively; atelectasis and pneumonia, infection, wound breakdown, graft dislodgement; mortality 0–3%.",
+    postop:
+      "Turn supine onto the bed, then a standard emergence; keep the tube overnight after a difficult intubation or a long case with airway edema (leak test, airway exchange catheter). Hydromorphone 0.2–0.6 mg IV before emergence; wound infiltration; acetaminophen 1 g; fentanyl 25–50 mcg as needed or PCA; surgeons may leave epidural morphine ± fentanyl on a hemostatic sponge (12+ h of analgesia). NSAIDs and celecoxib are usually avoided after fusion; ask the surgeon. PACU then ward, sometimes a short ICU stay; pain scores 7–10. Watch drain output, vital signs and serial Hct for bleeding; an evolving deficit suggests epidural hematoma (re-exploration). Postoperative visual loss is rare (under 1 in 1000) but usually permanent: risk rises with male sex, obesity, diabetes, long surgery, large blood loss and the Wilson frame. Ondansetron 4 mg ± metoclopramide 10–20 mg; document neurologic status.",
+    sources: ["jaffe6-1.3"],
+    related: [
+      "setup-lumbar-fusion",
+      "setup-anterior-thoracic-spine",
+      "hemorrhage",
+      "rx-ketamine-analgesic",
     ],
   },
 ];
