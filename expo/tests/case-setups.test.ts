@@ -398,3 +398,24 @@ test("M-J1.1 tumor, awake and trauma craniotomy setups carry Jaffe's key facts",
   );
   assert.match(g("setup-trauma-craniotomy").postop, /5 mg\/kg\/h/);
 });
+
+test("M-J1.1 skull-base, pituitary, shunt, Chiari and stereotactic setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(
+    g("setup-microvascular-decompression").maintenance,
+    /PaCO₂ 25–30/,
+  );
+  assert.match(g("setup-csf-leak-repair").airway, /pneumocephalus/);
+  assert.match(g("setup-transoral-odontoid").procedure, /unstable/);
+  assert.match(
+    g("setup-transsphenoidal-pituitary").airway,
+    /far left of the mouth/,
+  );
+  assert.match(g("setup-transsphenoidal-pituitary").postop, /1\.005/);
+  assert.match(g("setup-csf-shunt").maintenance, /PetCO₂ 35–40/);
+  assert.match(
+    g("setup-chiari-decompression").maintenance,
+    /MAP over 80 mm Hg/,
+  );
+  assert.match(g("setup-stereotactic-neurosurgery").room, /remove the frame/);
+});

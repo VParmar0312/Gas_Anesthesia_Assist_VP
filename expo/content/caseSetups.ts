@@ -3076,6 +3076,260 @@ export const caseSetups: CaseSetup[] = [
       "setup-craniotomy-tumor",
     ],
   },
+  {
+    id: "setup-microvascular-decompression",
+    title: "Microvascular decompression of a cranial nerve: case setup",
+    aliases: [
+      "MVD",
+      "microvascular decompression",
+      "trigeminal neuralgia surgery",
+      "hemifacial spasm surgery",
+      "Jannetta",
+    ],
+    summary:
+      "Avoid the facial trigger zones with the mask; ICP is normal but the surgeon needs a slack brain; PONV is common.",
+    jaffeSection: "1.1",
+    procedure:
+      "Retromastoid craniectomy into the cerebellopontine angle to move a compressing artery (usually superior cerebellar for trigeminal neuralgia, AICA or vertebral for hemifacial spasm, PICA or vertebral for glossopharyngeal neuralgia) off the nerve with Teflon felt, or partial nerve section; cutting IX or X can cause vasomotor instability. Facial nerve EMG and BAER monitoring. Lateral with the head up; 2–3 h; blood loss 25–250 mL (vertebral artery or sinus injury can bleed massively); cefazolin 2 g IV. Success 75–95%. Precordial Doppler or TEE if the head is up 30° or more.",
+    preop:
+      "Usually 60–70, often hypertensive (control it beforehand; expect exaggerated responses), failed carbamazepine, radiosurgery or rhizotomy. Identify trigger points so the mask and induction avoid them. Routine tests. Midazolam 1–3 mg IV if wanted; acetaminophen 1000 mg PO and aprepitant 40–80 mg PO.",
+    room: "Standard monitors, arterial line, ± CVP, facial nerve EMG/SSEP/BAER, precordial Doppler or TEE if head-up; one 18 G IV, balanced salt solution 1–3 mL/kg/h (zero balance); mannitol; esmolol and clevidipine for postoperative hypertension; beanbag.",
+    airway:
+      "Propofol 1–2 mg/kg, relaxant and tracheal intubation; consider oxygen insufflation rather than a tight mask, which can set off the pain.",
+    maintenance:
+      "Sevoflurane or isoflurane 0.5 MAC with propofol 50 mcg/kg/min, normal BP. Brain relaxation: mannitol 0.25–0.5 g/kg (up to 0.5–1 g/kg), hyperventilation to PaCO₂ 25–30 until the nerve is isolated, lumbar drain opened at dural opening and closed when the nerve work is done.",
+    positioning:
+      "Lateral park-bench (far lateral) on a beanbag, head up, upper shoulder pulled caudally, shoulder padded, pillow between the legs; pad pressure points and protect the eyes.",
+    concerns:
+      "Air embolism with the head up, bleeding from the vertebral artery or sinuses, facial numbness 25% (often transient), aseptic meningitis up to 20% at 3–7 days, hearing loss 3%, facial weakness 2%, diplopia. Mortality about 1%.",
+    postop:
+      "Reverse and extubate when reflexes return; esmolol and/or clevidipine infusion for hypertension. PONV is very common: metoclopramide 20 mg and ondansetron 4–8 mg 30 min before extubation, aprepitant beforehand. ICU or step-down 12–24 h for neurologic checks; acetaminophen 1 g IV, fentanyl 25–50 mcg, scalp infiltration; CT if recovery is slow.",
+    sources: ["jaffe6-1.1"],
+    related: [
+      "setup-craniotomy-tumor",
+      "ponv",
+      "setup-chiari-decompression",
+      "cerebral-perfusion",
+    ],
+  },
+  {
+    id: "setup-csf-leak-repair",
+    title: "Bifrontal craniotomy or endoscopic repair of CSF leak: case setup",
+    aliases: [
+      "CSF leak repair",
+      "CSF rhinorrhea repair",
+      "anterior skull base repair",
+      "encephalocele repair",
+    ],
+    summary:
+      "No positive-pressure mask ventilation with an anterior leak (pneumocephalus); smooth emergence without coughing.",
+    jaffeSection: "1.1",
+    procedure:
+      "Repair of a leak (trauma 73%, tumors, congenital, after transsphenoidal surgery), usually first tried endoscopically through the nose; open repair through a bicoronal incision and bifrontal craniotomy, intradural exploration, frontal lobe elevation (olfactory tracts may be lost), dural graft (fascia lata, pericranium) and sealant; sometimes combined with an ENT approach for tumors. Lumbar drain. 2–3.5 h; blood loss 75–500 mL (sagittal sinus); cefazolin 2 g IV. Mortality ≤5%.",
+    preop:
+      "Usually 15–65; diagnosis by β-2 transferrin. The anesthetic plan follows the transsphenoidal setup (including its endocrine points when a pituitary cause exists). Avoid anything that raises ICP or causes coughing.",
+    room: "Standard monitors, arterial line as indicated, urine output; two 16–18 G IVs; type and screen; mannitol; lumbar drain supplies; microscope, endoscope, navigation.",
+    airway:
+      "Avoid positive-pressure mask ventilation in a patient with an anterior CSF leak: it can force air in and cause severe pneumocephalus. Standard intravenous induction and intubation, tube taped where the surgeon wants it.",
+    maintenance:
+      "As for transsphenoidal and tumor surgery; brain relaxation (mannitol, hyperventilation, lumbar drain) is needed until the repair is complete, then no longer.",
+    positioning:
+      "Supine in Mayfield pins; pad pressure points, protect the eyes. The full head dressing at the end jostles the tube and can cause hypertension and bucking.",
+    concerns:
+      "Ascending meningitis, recurrent leak, sinus bleeding; coughing, Valsalva and vomiting after surgery raise ICP and can reopen the leak.",
+    postop:
+      "Smooth emergence without coughing or straining; generous PONV prophylaxis (ondansetron 4–8 mg, metoclopramide); ICU or close observation; no positive-pressure mask ventilation. Acetaminophen 1 g IV, small opioid doses.",
+    sources: ["jaffe6-1.1"],
+    related: [
+      "setup-transsphenoidal-pituitary",
+      "setup-craniotomy-tumor",
+      "ponv",
+      "setup-trauma-craniotomy",
+    ],
+  },
+  {
+    id: "setup-transoral-odontoid",
+    title:
+      "Transoral or transnasal approach to the odontoid (craniocervical junction): case setup",
+    aliases: [
+      "transoral odontoidectomy",
+      "transnasal odontoidectomy",
+      "basilar invagination surgery",
+      "craniovertebral junction decompression",
+    ],
+    summary:
+      "Unstable neck: awake fiberoptic (or tracheostomy first); tube taped away from the field; may stay intubated for swelling.",
+    jaffeSection: "1.1",
+    procedure:
+      "Through the posterior pharynx (or endoscopically through the nose) the anterior arch of C1 and the odontoid are removed for basilar impression, rheumatoid pannus, odontoid fracture or extradural tumors (chordoma, metastasis); the palate, tongue or mandible may be split; SSEP/BAER, fluoroscopy, microscope. Leaves the craniocervical junction unstable: halo or occipitocervical fusion now or later. Supine with the head in traction or pins; 2.5–3 h; blood loss 25–250 mL; cefazolin 2 g IV. Mortality 0–3%.",
+    preop:
+      "Usually 20–60; rheumatoid arthritis (atlantoaxial subluxation 25%, basilar compression 8%), trauma or tumor; signs of cord or brainstem compression. Document deficits; C-spine precautions throughout.",
+    room: "Standard monitors, arterial line, SSEP/BAER; two IVs; fiberoptic scope, reinforced or RAE tube; tracheostomy set if planned; traction or halo equipment.",
+    airway:
+      "Fiberoptic intubation (awake if the neck is unstable), nasal if the approach is transoral; sometimes a tracheostomy is done first. Tape the tube securely where the surgeon wants it.",
+    maintenance:
+      "As for transsphenoidal surgery (sevoflurane or propofol with remifentanil, normocapnia), adapted to evoked-potential monitoring; keep the neck neutral and in traction.",
+    positioning:
+      "Supine with the head in traction (tongs or halter) or pins, neck neutral; pad pressure points and protect the eyes; C-spine precautions during and after.",
+    concerns:
+      "Unstable craniocervical junction, airway swelling after retraction, CSF leak, infection, neurologic injury, rare massive bleeding (each under 5%).",
+    postop:
+      "May stay intubated; ICU or close observation watching for airway swelling and stridor; C-spine precautions; analgesia as for transsphenoidal surgery.",
+    sources: ["jaffe6-1.1"],
+    related: [
+      "setup-transsphenoidal-pituitary",
+      "setup-chiari-decompression",
+      "failed-airway",
+      "setup-trauma-airway",
+    ],
+  },
+  {
+    id: "setup-transsphenoidal-pituitary",
+    title: "Transsphenoidal resection of pituitary tumor: case setup",
+    aliases: [
+      "transsphenoidal",
+      "pituitary surgery",
+      "endoscopic endonasal pituitary",
+      "acromegaly surgery",
+      "Cushing disease surgery",
+    ],
+    summary:
+      "Acromegaly can mean a difficult airway; tube to the left; normocapnia; watch for carotid injury and DI after.",
+    jaffeSection: "1.1",
+    procedure:
+      "Endonasal (endoscopic or microscopic; sublabial rarely) through the sphenoid sinus and sellar floor, keeping to the midline between the carotids; fat, muscle or fascia graft from thigh or abdomen if there is a CSF leak; nose may be packed. Supine, head up 20–30°; 2.5–3 h; blood loss 25–250 mL (much more if the carotid or cavernous sinus is entered); cefazolin 2 g IV. Mortality 1%.",
+    preop:
+      "Nonfunctioning pituitary tumors present large (headache, bitemporal field loss, panhypopituitarism); secreting tumors present early. Prolactinoma: few implications beyond mass effect. Cushing disease: hypertension with diastolic dysfunction, OSA, hyperglycemia (treat over 180 mg/dL), fragile skin and veins, proximal myopathy affecting apparent reversal. Acromegaly: big jaw and tongue, redundant pharyngeal tissue (hard mask and intubation; hoarseness or stridor needs airway evaluation), OSA, hypertension, cardiomyopathy, arrhythmias, diabetes; ulnar flow may be poor (do an Allen test before a radial line). Pituitary apoplexy is an emergency: stabilize with volume and high-dose steroids. Endocrine replacement established before surgery; stress-dose hydrocortisone (e.g., 100 mg IV every 8 h) is often unnecessary and should follow symptoms and cortisol levels. Tests: endocrine studies, metabolic panel, Hct; high Ca²⁺ may mean MEN 1. Midazolam 1–2 mg if ICP is not raised (acromegalic patients may obstruct with small sedative doses); mannitol 0.25 g/kg 20 min before induction if ICP is raised. Acetaminophen 1000 mg PO; aprepitant 40–80 mg PO with a history of severe PONV.",
+    room: "Standard monitors ± arterial line (Allen test in acromegaly), urine output, CVP and precordial Doppler if at risk of air embolism (head up over 30°); one or two 16–18 G IVs with extra access for possible carotid bleeding; balanced salt solution 1–3 mL/kg/h; type and screen. Remove any throat pack before extubation. Table turned 90–180°: long circuit and lines.",
+    airway:
+      "Standard induction and standard or oral RAE tube taped at the far left of the mouth (the surgeon works from the right). Expected difficult airway (severe acromegaly): awake fiberoptic intubation before induction; an LMA may be hard to place. Raised ICP: induce as for a brain tumor.",
+    maintenance:
+      "Sevoflurane or propofol infusion with remifentanil; usually no more relaxant after intubation (the head is in pins). Normocapnia: hyperventilation makes the tumor harder to reach. Topical vasoconstrictors and lidocaine with epinephrine can cause hypertension, arrhythmias and ischemia; nasal dissection is stimulating. The surgeon may ask for a Valsalva, jugular compression or saline through a lumbar drain to bring the tumor down, and a Valsalva to test for a CSF leak. Carotid or sphenopalatine artery injury: large rapid bleeding and stroke risk (deliberate hypotension may help repair; carotid compression can cause ischemia). Venous air embolism if the cavernous sinus is entered.",
+    positioning:
+      "Supine, head up 20–30°, shoulder roll, head in pins; table turned 90–180° with the anesthesiologist at the side or foot. Pad pressure points and protect the eyes.",
+    concerns:
+      "Carotid or sphenopalatine artery injury, air embolism, hypertension and arrhythmias from vasoconstrictors, airway obstruction in acromegaly. Anterior pituitary insufficiency 19%, DI 0.5–31%, SIADH 9–25%, sinusitis 8.5%, CSF leak 3.5%, visual loss 1.8%, meningitis 1.5%, carotid injury 1.1%.",
+    postop:
+      "Suction blood from the pharynx, remove any throat pack, empty the stomach with an OG tube, then extubate before vigorous coughing (no straining after a CSF leak); with nasal packs the patient must mouth-breathe, so keep the tube until fully awake if the airway is in doubt. Ondansetron 4–8 mg and metoclopramide 20 mg 30 min before extubation. Diabetes insipidus 24–48 h after surgery (polyuria, urine specific gravity under 1.005; fluids and/or DDAVP), SIADH, hypopituitarism needing steroids, CSF leak, visual loss (check acuity and fields), cortisol levels. Frontal headache: acetaminophen 1 g IV, fentanyl 25–50 mcg.",
+    sources: ["jaffe6-1.1"],
+    related: [
+      "setup-csf-leak-repair",
+      "ponv",
+      "setup-craniotomy-tumor",
+      "electrolytes",
+    ],
+  },
+  {
+    id: "setup-csf-shunt",
+    title:
+      "Ventriculoperitoneal or ventriculoatrial shunt and endoscopic third ventriculostomy: case setup",
+    aliases: [
+      "VP shunt",
+      "VA shunt",
+      "shunt revision",
+      "ETV",
+      "endoscopic third ventriculostomy",
+      "hydrocephalus surgery",
+    ],
+    summary:
+      "Treat as raised ICP; keep PaCO₂ 35–40 (hypocapnia makes the ventricle hard to hit); ETV can cause sudden bradycardia or asystole.",
+    jaffeSection: "1.1",
+    procedure:
+      "Ventricular catheter through a frontal or parietal burr hole, valve in a pocket behind the ear, distal catheter tunneled to the peritoneum (VP), the right atrium through a neck vein under fluoroscopy (VA) or the pleura (Valsalva at closure); revisions test each part. ETV fenestrates the floor of the third ventricle endoscopically. About 1 h; blood loss 5–25 mL; cefazolin 2 g IV. Mortality under 1%.",
+    preop:
+      "Newborn to elderly; symptoms of raised ICP (headache, vomiting, drowsiness, papilledema, seizures, Cushing response with hypertension and bradycardia); an EVD may have been clamped to enlarge the ventricles. Avoid premedication with raised ICP. Acetaminophen 1000 mg PO; aprepitant 40–80 mg PO with a history of severe PONV.",
+    room: "Standard monitors (invasive only as indicated); one 18–20 G IV; balanced salt solution 1–3 mL/kg/h (zero balance); OR at 78°F and forced air for children; fluoroscopy for VA shunts.",
+    airway:
+      "With raised ICP, intravenous induction with propofol 1–2 mg/kg and rocuronium 0.6–1 mg/kg for intubation.",
+    maintenance:
+      "Isoflurane ≤1% or sevoflurane under 2% in 50:50 N₂O/O₂; rocuronium 0.2 mg/kg as needed; controlled ventilation to PetCO₂ 35–40 mm Hg; normotension. Tunneling is very stimulating (bolus propofol or remifentanil). ETV: puncturing the third-ventricle floor can cause severe bradycardia or asystole (tell the surgeon at once) and the basilar artery can be injured.",
+    positioning:
+      "Supine, head turned to the opposite side, bolster under the shoulder; head, chest and abdomen prepped, so equipment and lines stay at the sides; table turned 180°. Pad pressure points and protect the eyes.",
+    concerns:
+      "Raised ICP at induction, bradycardia or asystole and basilar artery injury with ETV, valve malfunction, infection up to 15%, bleeding or subdural hematoma under 1%.",
+    postop:
+      "Reverse and extubate at the end; metoclopramide 10–20 mg and ondansetron 4 mg 30 min before. PACU then ward, often flat for 24 h. Acetaminophen (children under 2: 10–15 mg/kg rectally every 4 h; adults 1 g IV every 6 h), fentanyl 25–50 mcg as needed.",
+    sources: ["jaffe6-1.1"],
+    related: [
+      "setup-craniotomy-tumor",
+      "pediatric",
+      "cerebral-perfusion",
+      "ponv",
+    ],
+  },
+  {
+    id: "setup-chiari-decompression",
+    title: "Suboccipital decompression for Chiari malformation: case setup",
+    aliases: [
+      "Chiari decompression",
+      "suboccipital craniectomy",
+      "Arnold-Chiari",
+      "syringomyelia surgery",
+      "foramen magnum decompression",
+    ],
+    summary:
+      "Prone in pins, neck neutral; brainstem handling makes BP and HR swing; respiratory depression can appear for days after.",
+    jaffeSection: "1.1",
+    procedure:
+      "Suboccipital craniectomy including the foramen magnum, removal of the C1 arch (and more laminae as needed), division of bands, opening the dura, lysing adhesions, reducing the tonsils, sometimes a fourth-ventricle stent, and a loose dural patch (pericranium, fascia lata, bovine pericardium). Prone or sitting; 2.5–3.5 h; blood loss 25–250 mL (vertebral artery or transverse sinus injury); cefazolin 2 g IV. Mortality 0–3% (usually respiratory arrest).",
+    preop:
+      "Infant to 70 (Chiari I average 41); hydrocephalus, syringomyelia, scoliosis, myelodysplasia; dysphagia and weak gag may already be present. Document deficits; note symptoms that change with head position. Usual premedication for elective cases; acetaminophen 1000 mg PO and aprepitant 40–80 mg PO.",
+    room: "Standard monitors, arterial line, ± urinary catheter, MEP/SSEP; for the sitting position also a CVP (tip confirmed before incision) and precordial Doppler (check with 1 mL agitated saline). 16–18 G IV; balanced salt solution 1–3 mL/kg/h; type and cross 1–2 U. BP cuff on the leg if an arm cuff would be leaned on.",
+    airway:
+      "Discuss the neck with the surgeon; minimize neck motion (video laryngoscope or fiberoptic if unstable or symptoms change with position). Propofol 0.5–2.5 mg/kg; with MEPs, succinylcholine or rocuronium 0.5 mg/kg, or deep anesthesia with remifentanil 1.5 mcg/kg, so neuromuscular function returns quickly.",
+    maintenance:
+      "With evoked potentials: no ongoing relaxant (MEPs), no more than 0.5 MAC volatile with 50% N₂O (or TIVA), remifentanil infusion; tell the monitoring team of any change in depth, agent, BP, CO₂ or O₂. MAP over 80 mm Hg for cord perfusion. Consider ketamine 0.25 mg/kg/h and/or lidocaine 1–2 mg/kg/h for chronic pain. Brainstem manipulation causes BP and heart rate instability; air embolism risk.",
+    positioning:
+      "Prone in Mayfield pins with the neck neutral and no pressure on the tube (uvula, palate), eyes and genitals checked; malposition over hours can injure the cord (consider repositioning the head if evoked potentials change without another cause). Sitting position is rarely used (air embolism monitoring).",
+    concerns:
+      "Air embolism, cardiovascular instability with brainstem handling, vertebral artery or sinus bleeding, postoperative respiratory depression (14%, up to 5 days), dysphagia and weak gag, aseptic meningitis, CSF leak.",
+    postop:
+      "Extubate only when fully awake and following commands (cuff-leak test; airway exchange catheter or keep the tube if in doubt; 4% lidocaine 4 mL down the tube limits coughing). Give a longer-acting opioid before emergence (hydromorphone 0.2–0.6 mg IV), acetaminophen 1 g IV, wound infiltration; ketorolac or celecoxib as the surgeon agrees. ICU or constant observation for neurologic and respiratory monitoring.",
+    sources: ["jaffe6-1.1", "jaffe6-1.3"],
+    related: [
+      "setup-microvascular-decompression",
+      "setup-transoral-odontoid",
+      "ponv",
+      "setup-craniotomy-tumor",
+    ],
+  },
+  {
+    id: "setup-stereotactic-neurosurgery",
+    title:
+      "Stereotactic neurosurgery (frame or frameless biopsy, radiosurgery): case setup",
+    aliases: [
+      "stereotactic biopsy",
+      "stereotactic frame",
+      "frameless navigation",
+      "radiosurgery anesthesia",
+      "Gamma Knife anesthesia",
+    ],
+    summary:
+      "A frame blocks the airway: keep the removal key with the patient; light sedation so the surgeon can test the patient.",
+    jaffeSection: "1.1",
+    procedure:
+      "Frame-based (four pins under local, 5–10 min in a cooperative adult; imaging with fiducials) or frameless image-guided navigation, sometimes robotic; used for biopsies, cyst drainage, catheters or electrodes through a burr or twist-drill hole, and to plan small craniotomies. Avoid hyperventilation, diuresis and CSF drainage early in image-guided cases (brain shift). Radiosurgery is done outside the OR; children usually need general anesthesia across several sites for 5–8 h (frame, imaging, planning 1–3 h, treatment 1–2 h).",
+    preop:
+      "Usually otherwise healthy; see the setup for the underlying procedure (tumor, AVM, functional surgery). Cooperative adults need little or no sedation for frame placement and imaging.",
+    room: "Standard monitors and oxygen; the tool to remove the frame must stay with the patient for an airway emergency; airway equipment including fiberoptic; for radiosurgery in children, transport monitors and drugs for each location.",
+    airway:
+      "Biopsies: local anesthesia with sedation or general anesthesia; complete resections (e.g., AVM): general anesthesia. With a frame on, conventional laryngoscopy may be impossible: awake fiberoptic intubation, or remove the frame in an emergency.",
+    maintenance:
+      "Sedation light enough for the surgeon to test movement during and after biopsy, deepest for drilling and dural opening; watch ventilation under the drapes. For radiosurgery in children, start general anesthesia in the imaging suite before the frame and keep it through planning and treatment.",
+    positioning:
+      "Supine with the frame attached to the table or head in pins for frameless navigation; line of sight kept for the infrared camera; avoid patient movement during registration. Pad pressure points and protect the eyes.",
+    concerns:
+      "Airway access limited by the frame and drapes; sedation deep enough for drilling yet light enough for testing; for pediatric radiosurgery, anesthesia across several sites and during transport.",
+    postop:
+      "At the end the frame is removed and the patient goes to the recovery room; children having radiosurgery are woken once the frame comes off after treatment.",
+    sources: ["jaffe6-1.1"],
+    related: [
+      "setup-craniotomy-tumor",
+      "setup-avm-resection",
+      "setup-awake-craniotomy",
+      "failed-airway",
+    ],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({
