@@ -19,7 +19,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | E. Paste-to-plan | 2 | 36 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
 | G. Calculators | 41 | 45 | In progress; 1 blocked |
-| H. Regional anesthesia atlas | 5 | 35 | In progress |
+| H. Regional anesthesia atlas | 9 | 35 | In progress |
 | I. Program director side | 0 | 20 | Not started |
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
 | M. Case setup reference (Jaffe first) | 0 | 59 | Not started |
@@ -371,9 +371,9 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | H-08 Supraclavicular | done | commit 47c3af8; expo/content/regional.ts; /library/block-supraclavicular; tests/regional.test.ts; render check 0 errors | Text from M&M 7e ch 46; images to follow under H-02/H-31; Hadzic check is H-22 |
 | H-09 Infraclavicular | done | commit 408b11e; /library/block-infraclavicular; tests/regional.test.ts; render check 0 errors | M&M 7e ch 46 |
 | H-10 Axillary | done | commit 408b11e; /library/block-axillary; tests/regional.test.ts; render check 0 errors | M&M 7e ch 46 |
-| H-11 Femoral | todo |  |  |
-| H-12 Adductor canal | todo |  |  |
-| H-13 Popliteal sciatic | todo |  |  |
+| H-11 Femoral | done | commit d273ce0; /library/block-femoral; tests/regional.test.ts; render check 0 errors | M&M 7e ch 46 (file 1640_) |
+| H-12 Adductor canal | done | commit d273ce0; /library/block-adductor-canal; tests/regional.test.ts; render check 0 errors | M&M 7e ch 46 (file 1640_) |
+| H-13 Popliteal sciatic | done | commit d273ce0; /library/block-popliteal-sciatic; tests/regional.test.ts; render check 0 errors | M&M 7e ch 46 (file 1640_) |
 | H-14 Erector spinae plane | todo |  |  |
 | H-15 Transversus abdominis plane | todo |  |  |
 | H-16 Rectus sheath | todo |  |  |
@@ -383,7 +383,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | H-20 Neuraxial: spinal, epidural, CSE anatomy and landmarks | todo |  |  |
 | H-21 Ultrasound physics primer | todo |  | K63 |
 | H-22 Content check against Hadzic per block | todo |  | Check only; never reuse its questions |
-| H-23 Suprainguinal fascia iliaca | todo |  | Regional Anesthesia Reference block list |
+| H-23 Suprainguinal fascia iliaca | done | commit d273ce0; /library/block-fascia-iliaca; tests/regional.test.ts; render check 0 errors | Regional Anesthesia Reference block list M&M 7e ch 46 (file 1640_) |
 | H-24 PENG | todo |  | Missing from Regional Anesthesia Reference per its reviews |
 | H-25 Paravertebral | todo |  |  |
 | H-26 Ankle block | todo |  |  |

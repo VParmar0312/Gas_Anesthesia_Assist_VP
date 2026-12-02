@@ -8,7 +8,7 @@ at, the source used and where the change is logged.
 **How to use it in TestFlight:** open each route in the app (Library search finds every entry by name), compare with
 the source, and write the result in the last column. Answers move to `ops/DECISIONS.md` like any owner decision.
 
-**Status on 2 December 2026 (twenty-fourth run):** 31 items. Phase V (verification of every v1 drug, calculator and protocol against the
+**Status on 2 December 2026 (twenty-fifth run):** 32 items. Phase V (verification of every v1 drug, calculator and protocol against the
 textbooks, 98 ledger rows) adds items here as each row is done.
 
 | # | Area and where in the app | What to check | Source used | Logged in | Attending result |
@@ -44,3 +44,4 @@ textbooks, 98 ledger rows) adds items here as each row is done.
 | 29 | **QTc (new).** OR → Tools → QTc | Five formulae; Fridericia and Framingham listed first as the best-correcting; comparison with 450 ms (men) / 470 ms (women). Check that attendings agree with the order and the limits | Vandenberk et al., J Am Heart Assoc 2016 | G-19 | |
 | 30 | **Adult tracheal tube (new).** OR → Tools → Adult tracheal tube size and depth | 21 / 23 cm at the teeth; 7–7.5 / 7.5–8 mm (Barash) beside 7.0–7.5 / 7.5–9.0 mm (M&M) | Barash 9e ch 28; M&M 7e Table 19–5 | G-04 | |
 | 31 | **Regional atlas: interscalene, supraclavicular, infraclavicular, axillary (new).** Library → each block by name | Indications, ultrasound and needle approach, volumes (ISB 10 mL analgesia / 20–30 mL surgical; SCB 20–30 mL, corner pocket; ICB 30 mL single injection; AXB 5–10 mL per nerve), phrenic and other cautions. Text only; images come later | M&M 7e ch 46 | H-07 to H-10 | |
+| 32 | **Regional atlas: femoral, fascia iliaca, adductor canal, popliteal sciatic (new).** Library → each block by name | Fascia iliaca 30–50 mL infrainguinal and 50–60 mL suprainguinal; adductor canal 15–20 mL; saphenous 5–10 mL; femoral and popliteal pages give the spread endpoint, not a volume (the chapter gives none); no weight bearing after a femoral block | M&M 7e ch 46 | H-11, H-12, H-13, H-23 | |
