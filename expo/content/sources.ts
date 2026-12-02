@@ -542,6 +542,21 @@ Object.assign(sources, {
   },
 });
 
+// M-J1.4 carotid endarterectomy (read 3 December 2026; file 300_).
+Object.assign(sources, {
+  "jaffe6-1.4": {
+    id: "jaffe6-1.4",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., section 1.4 (Carotid Endarterectomy)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; carotid endarterectomy",
+    url: "",
+    checked: "2026-12-03",
+    scope:
+      "Preoperative cardiac and neurologic assessment, regional versus general anesthesia, induction and maintenance doses, blood pressure targets during clamping, heparin and protamine, cerebral perfusion monitoring, emergence blood pressure control, postoperative complications",
+  },
+});
+
 // M-J1.2 functional neurosurgery (read 3 December 2026; file 180_).
 Object.assign(sources, {
   "jaffe6-1.2": {

@@ -3957,6 +3957,41 @@ export const caseSetups: CaseSetup[] = [
       "rx-ketamine-analgesic",
     ],
   },
+  {
+    id: "setup-carotid-endarterectomy",
+    title: "Carotid endarterectomy: case setup",
+    aliases: [
+      "CEA",
+      "carotid endarterectomy",
+      "carotid stenosis surgery",
+      "carotid patch angioplasty",
+    ],
+    summary:
+      "MAP at or slightly above awake levels (90–110 during clamping); heparin 100 U/kg with ACT twice baseline; carotid sinus bradycardia (lidocaine to the bulb); watch the neck for hematoma.",
+    jaffeSection: "1.4",
+    procedure:
+      "Arteriotomy of the common and internal carotid under temporary occlusion of the common, internal and external carotid and superior thyroid arteries; plaque removed and the artery repaired, often with a Dacron or vein patch. A shunt is placed if collateral flow looks inadequate (EEG, back-bleeding, stump pressure, an awake patient's response, CBF studies). Incision along the anterior sternocleidomastoid at the thyroid cartilage. About 3 h; blood loss 50–150 mL; cefazolin 2 g IV every 6 h. For symptomatic stenosis of 50–99% and asymptomatic stenosis of 60% or more; stenting has more stroke and death but fewer MIs.",
+    preop:
+      "Usually 50–90 with hypertension, coronary and peripheral vascular disease, smoking, obesity and hyperlipidemia; perioperative MI (over 1%) is the most common major complication. Do not proceed with severe uncontrolled hypertension, diabetes or recent MI except in an emergency. Measure BP in both arms and use the higher arm. ECG mandatory; spirometry, ABG and CXR for lung disease; stop smoking even the night before (carbon monoxide). Continue antihypertensives and aspirin. Rehearse the operative head position: dizziness or diplopia means vertebrobasilar compromise; never test by compressing the carotid. Most studies recommend best medical therapy at once and surgery within 2 weeks of a related TIA or stroke. Premedication controversial (it blurs a new deficit): reassurance, or midazolam 1–3 mg rather than opioids. Acetaminophen 1000 mg PO; aprepitant 40–80 mg PO with severe PONV history.",
+    room: "Standard monitors with a V4 or V5 lead; arterial line (before induction if symptomatic) with the transducer at the tragus; urine output; PPV/PVI; second transducer for stump pressure; CVP seldom needed. Cerebral monitoring by local practice: multilead EEG (BIS-type monitors miss most ischemia), stump pressure, cerebral oximetry, SSEP/MEP, transcranial Doppler. Two 16 G IVs (one for infusions); NS or LR 5–10 mL/kg/h, zero balance; no glucose-containing fluids (treat glucose over 180 mg/dL); albumin 5% if volume is needed. Phenylephrine and nitroglycerin infusions, esmolol, clevidipine, labetalol; heparin and protamine.",
+    airway:
+      "General endotracheal anesthesia or regional. GA: propofol 1–2 mg/kg titrated (etomidate 0.1–0.4 mg/kg if unstable), vecuronium 0.15 mg/kg or rocuronium 0.6 mg/kg, fentanyl 2–5 mcg/kg or remifentanil 1–3 mcg/kg to blunt intubation. Keep the cuff pressure at the minimum that seals (the recurrent laryngeal nerve can be trapped between cuff and retractor). Regional: superficial and deep cervical plexus blocks plus field block allow testing during a 2–3 min trial occlusion, but a patient can lose consciousness or seize after 10 min or more and conversion to GA is hard. Outcomes are similar; GA may carry slightly more postoperative MI.",
+    maintenance:
+      "Isoflurane up to 0.6% or sevoflurane up to 1% with 50% N₂O and remifentanil 0.05–0.2 mcg/kg/min (compatible with EEG and evoked potentials); keep depth and PaCO₂ stable so the EEG stays readable. Keep MAP at or slightly above the awake resting value (about 90–110 mm Hg during internal carotid occlusion, up to 20% above the highest resting pressure) with phenylephrine; nitroglycerin 0.2–0.4 mcg/kg/min can protect the heart during induced hypertension. Before clamping: heparin 100 U/kg IV, ACT about twice baseline; extra propofol for EEG burst suppression (0.5–1 mg/kg in the anesthetic section, 1–2 mg/kg in the procedure summary). Ischemia is rare with a stump pressure above 40 mm Hg (the summary uses 50). Dexamethasone 4 mg; avoid long-acting opioids and scopolamine patches, which cloud the neurologic exam. Record total occlusion time.",
+    positioning:
+      "Supine, head turned away and extended only as far as the preoperative rehearsal allowed; pad pressure points and protect the eyes; the saphenous vein may be harvested for a patch.",
+    concerns:
+      "Sudden bradycardia or hypotension from carotid sinus stimulation (surgeon infiltrates 2–3 mL of 1% plain lidocaine at the bulb); myocardial ischemia during induced hypertension (intraoperative MI 1–2%); emboli; protamine hypotension. Nerve injury up to 39% (typically 8%): vagus or laryngeal 4%, hypoglossal 4%, marginal mandibular 2%, cutaneous 12%. Mortality 0.3–1.1% (up to 17.7% combined with CABG).",
+    postop:
+      "Protamine about 0.5 mg per 100 U heparin, slowly, about 10 min after the artery is reopened and bleeding is controlled. Wean vasopressors during emergence; expect hypertension (labetalol, or esmolol with nitroglycerin; labetalol lasts 2–10 h). Keep MAP 80–100 mm Hg: hypertension risks bleeding, MI and hyperperfusion syndrome (a rising rSO₂ may herald it); hypotension comes from hypovolemia, residual anesthetic or the reset baroreceptor. Ipsilateral carotid body function is lost: give oxygen. A neck hematoma causing distress is evacuated before reintubation if possible; also consider tension pneumothorax and MI. A new deficit on waking means immediate re-exploration or angiography (intimal flap, thrombosis). Ondansetron 4 mg 30 min before the end; acetaminophen 1 g; fentanyl 25–50 mcg as needed (sore throat is common). Monitored bed 3–24 h; aspirin from day 1.",
+    sources: ["jaffe6-1.4"],
+    related: [
+      "setup-ec-ic-bypass",
+      "cerebral-perfusion",
+      "failed-airway",
+      "hemorrhage",
+    ],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({

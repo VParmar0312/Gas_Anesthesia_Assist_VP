@@ -487,3 +487,13 @@ test("M-J1.3 thoracic and lumbar spine setups carry Jaffe's key facts", () => {
   );
   assert.match(g("setup-posterior-thoracic-spine").postop, /under 1 in 1000/);
 });
+
+test("M-J1.4 carotid endarterectomy setup carries Jaffe's key facts", () => {
+  const g = caseSetups.find((x) => x.id === "setup-carotid-endarterectomy")!;
+  assert.equal(g.jaffeSection, "1.4");
+  assert.match(g.maintenance, /heparin 100 U\/kg IV/);
+  assert.match(g.maintenance, /90–110 mm Hg/);
+  assert.match(g.concerns, /1% plain lidocaine/);
+  assert.match(g.postop, /MAP 80–100 mm Hg/);
+  assert.match(g.room, /no glucose-containing fluids/);
+});
