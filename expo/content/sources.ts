@@ -467,6 +467,30 @@ Object.assign(sources, {
   },
 });
 
+// H-24, H-19 (read 2 December 2026, full text via PubMed Central).
+Object.assign(sources, {
+  "dipietro-2025-peng": {
+    id: "dipietro-2025-peng",
+    title:
+      "Comparing the pericapsular nerve group block and fascia iliaca block for acute pain management in patients with hip fracture: a randomised clinical trial (Di Pietro et al.)",
+    version: "Anaesthesia 2025;80(12):1484–1492; PMID 40727959; PMC12614414",
+    url: "https://doi.org/10.1111/anae.16695",
+    checked: "2026-12-02",
+    scope:
+      "PENG technique (curvilinear probe at the inguinal ligament, needle to the iliopubic eminence under the psoas tendon, 20 mL); superior first-hour analgesia over infrainguinal fascia iliaca; no reliable cutaneous sensory change",
+  },
+  "dsouza-2021-ipack": {
+    id: "dsouza-2021-ipack",
+    title:
+      "Ultrasound-guided local anesthetic infiltration between the popliteal artery and the capsule of the posterior knee (IPACK) block for primary total knee arthroplasty: a systematic review of randomized controlled trials (D'Souza et al.)",
+    version: "Local Reg Anesth 2021;14:85–98; PMID 34012290; PMC8126972",
+    url: "https://doi.org/10.2147/LRA.S303827",
+    checked: "2026-12-02",
+    scope:
+      "iPACK target, proximal and distal sites, 20–25 mL; 8 RCTs: similar opioid use, mixed pain scores, no difference in gait or complications",
+  },
+});
+
 // H-34 (read 2 December 2026).
 Object.assign(sources, {
   "barash9-ch36": {

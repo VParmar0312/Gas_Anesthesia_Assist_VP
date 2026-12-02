@@ -99,3 +99,12 @@ test("every block page links to the volume planner, the maximum and the LAST pro
   const last = catalog.find((e) => e.id === "last")!;
   assert.match(JSON.stringify(last), /[Ll]ipid/);
 });
+
+test("PENG and iPACK carry their sources' technique, volume and evidence", () => {
+  const b = (id: string) => blocks.find((x) => x.id === id)!;
+  assert.match(b("block-peng").ultrasound, /iliopubic eminence/);
+  assert.match(b("block-peng").volume, /^20 mL/);
+  assert.match(b("block-peng").indications, /62\.7% vs 38\.0%/);
+  assert.match(b("block-ipack").volume, /20–25 mL/);
+  assert.match(b("block-ipack").indications, /does not support routine use/);
+});

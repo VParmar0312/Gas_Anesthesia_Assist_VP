@@ -389,6 +389,54 @@ export const blocks: Block[] = [
     sources: ["mm7-ch46"],
     related: ["block-interscalene", "local-max", "last"],
   },
+  {
+    id: "block-peng",
+    title: "Pericapsular nerve group (PENG) block",
+    aliases: [
+      "PENG",
+      "pericapsular",
+      "hip fracture block",
+      "anterior hip capsule",
+    ],
+    summary:
+      "Anterior hip capsule analgesia; better first-hour relief than infrainguinal fascia iliaca.",
+    indications:
+      "Analgesia for hip fracture and hip surgery by targeting the sensory branches of the femoral, obturator and accessory obturator nerves to the anterior hip capsule. In an emergency department RCT (64 patients), PENG gave more pain relief in the first hour than infrainguinal fascia iliaca (summed pain intensity difference 62.7% vs 38.0%), with no difference in rescue opioid or adverse events. Against the suprainguinal fascia iliaca approach, neither has been shown clearly better; perioperative studies report less motor block with PENG.",
+    ultrasound:
+      "Curvilinear probe (2–6 MHz in the trial) at the level of the inguinal ligament. In-plane, advance the needle (18 G, 90 mm in the trial) until the tip touches the iliopubic eminence beneath the psoas tendon. Inject up to 2 mL saline to confirm the plane, then inject incrementally; anterior displacement of the psoas tendon confirms the right plane.",
+    volume:
+      "20 mL in the trial (levobupivacaine 0.375% with dexamethasone 4 mg); at 20 mL or more, spread can reach the intertrochanteric region near the fracture. Check the total against the maximum, especially if combined with another block.",
+    anatomy:
+      "The anterior hip capsule is supplied by articular branches of the femoral, obturator and accessory obturator nerves, which lie in the plane between the psoas tendon and the iliopubic eminence; the infrainguinal fascia iliaca block usually misses the obturator branches.",
+    cautions:
+      "Deeper than a fascia iliaca block, so it may carry more risk in patients taking anticoagulant or antiplatelet drugs. The block does not reliably change skin sensation, so success cannot be checked by a sensory test. Evidence is still limited: trials are small and a meta-analysis noted high risk of bias.",
+    sources: ["dipietro-2025-peng"],
+    related: ["block-fascia-iliaca", "block-femoral"],
+  },
+  {
+    id: "block-ipack",
+    title: "iPACK block",
+    aliases: [
+      "iPACK",
+      "IPACK",
+      "posterior knee capsule",
+      "popliteal artery and capsule of the knee",
+    ],
+    summary:
+      "Posterior knee analgesia after knee arthroplasty; evidence of added benefit is mixed.",
+    indications:
+      "Posterior knee pain after total knee arthroplasty, usually added to an adductor canal block, aiming to spare motor function below the knee. A systematic review of 8 RCTs (777 patients) found similar opioid use with or without iPACK (moderate-quality evidence), lower movement pain in recovery in some trials but similar or higher pain at 24 h (low quality), and no difference in walking distance or complications; it does not support routine use.",
+    ultrasound:
+      "Ultrasound-guided infiltration in the interspace between the popliteal artery and the posterior capsule of the knee. Proximal site: the distal femoral shaft about one to two fingerbreadths above the base of the patella. Distal site: the upper femoral condyle. In cadavers the proximal site spread more anteromedially (superior medial genicular nerve) and the distal site more anterolaterally (superior lateral genicular nerve and the anterior branch of the common fibular nerve).",
+    volume:
+      "20–25 mL in the trials (20 mL in most), often levobupivacaine 0.25% with epinephrine. It is usually given with an adductor canal block, so add both to the total; two trials in the review exceeded common maximum doses.",
+    anatomy:
+      "The target holds the articular branches to the back of the knee, including the medial and lateral genicular nerves, between the popliteal artery and the joint capsule, away from the main sciatic trunk.",
+    cautions:
+      "The popliteal artery and its branches are next to the target, so intravascular injection and systemic toxicity are possible; aspirate and inject in increments. A continuous adductor canal catheter may already spread to the same posterior branches. Not easy to do after surgery under the dressings; a popliteal plexus block has been described as a rescue.",
+    sources: ["dsouza-2021-ipack"],
+    related: ["block-adductor-canal", "block-popliteal-sciatic"],
+  },
 ];
 
 export const blockEntries: Entry[] = blocks.map((b) => ({
