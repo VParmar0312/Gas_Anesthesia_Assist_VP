@@ -22,7 +22,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | H. Regional anesthesia atlas | 26 | 35 | In progress |
 | I. Program director side | 0 | 20 | Not started |
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
-| M. Case setup reference (Jaffe first) | 8 | 59 | In progress |
+| M. Case setup reference (Jaffe first) | 9 | 59 | In progress |
 | N. Guideline watch and content updates | 0 | 14 | Not started |
 | V. Verification of v1 content against the textbooks | 3 | 98 | In progress |
 | R. Continuous improvement loop | 0 | 3 | Not started |
@@ -483,7 +483,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | M-J6.4 Setups: Jaffe 6.4 Heart/Lung Transplantation | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
 | M-J7.1 Setups: Jaffe 7.1 Esophageal Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
 | M-J7.2 Setups: Jaffe 7.2 Stomach Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
-| M-J7.3 Setups: Jaffe 7.3 Intestinal Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J7.3 Setups: Jaffe 7.3 Intestinal Surgery | done | commit 98b314e; expo/content/caseSetups.ts: 8 setups (setup-duodenotomy, setup-open-appendectomy, setup-meckel-diverticulum, setup-enterostomy, setup-continent-ileostomy, setup-small-bowel-resection, setup-enterolysis, setup-enteric-fistula); test "M-J7.3 intestinal setups carry Jaffe's key facts"; render-check 8 pages errors 0 | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines Duodenotomy also cites Jaffe 7.2; TestFlight item 54 |
 | M-J7.4 Setups: Jaffe 7.4 Colorectal Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
 | M-J7.5 Setups: Jaffe 7.5 Hepatic Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
 | M-J7.6 Setups: Jaffe 7.6 Biliary Tract Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
