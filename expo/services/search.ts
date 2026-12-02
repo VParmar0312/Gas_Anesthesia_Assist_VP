@@ -31,6 +31,20 @@ export function searchEntries(entries: Entry[], query: string, kind = "all") {
       const title = normalize(e.title),
         aliases = e.aliases.map(normalize),
         text = normalize(`${e.title} ${e.summary} ${e.aliases.join(" ")}`);
+      // Every query word must start, or be one edit from, some word of the field.
+      const fuzzy = (field: string) =>
+        q
+          .split(" ")
+          .every((token) =>
+            field
+              .split(" ")
+              .some(
+                (word) =>
+                  word.startsWith(token) ||
+                  (token.length >= 4 && near(token, word)),
+              ),
+          );
+      // A typo that matches the title outranks one that only matches the summary or aliases (B-30a).
       const score = !q
         ? 1
         : title === q || aliases.includes(q)
@@ -39,19 +53,11 @@ export function searchEntries(entries: Entry[], query: string, kind = "all") {
             ? 80
             : text.includes(q)
               ? 60
-              : q
-                    .split(" ")
-                    .every((token) =>
-                      text
-                        .split(" ")
-                        .some(
-                          (word) =>
-                            word.startsWith(token) ||
-                            (token.length >= 4 && near(token, word)),
-                        ),
-                    )
-                ? 30
-                : 0;
+              : fuzzy(title)
+                ? 40
+                : fuzzy(text)
+                  ? 30
+                  : 0;
       return { e, score };
     })
     .filter((x) => x.score > 0)

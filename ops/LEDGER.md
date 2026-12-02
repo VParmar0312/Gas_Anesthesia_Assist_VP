@@ -153,6 +153,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | B-28 Glove mode | done | commit a89713d; tests/stepper.test.ts (6); Playwright: smallest target 34 -> 64 px (glove on), +1 tap 70 -> 71 kg | Large edge-to-edge targets (≥ 60 pt), steppers and big numeric keypad instead of sliders, swipe and long-press alternatives, no small toggles; one setting, remembered Quick switch on the OR tab comes with B-16; swipe alternatives with B-11 |
 | B-29 Voice control | todo |  | "Open pediatric sizing", "weight 24 kilos", "log same block again"; on-device speech; works hands-free |
 | B-30 Global search across tools, drugs, cases, setups and blocks | todo |  | Typo-tolerant; voice search |
+| B-30a Search: a typo-tolerant match in the title ranks above one in the summary | todo |  | D-19 (2026-12-03, 32nd run): the new open bariatric setup summary mentions propofol, so "propfol" ranked it above the Propofol drug page (both scored 30; alphabetical tie-break); found by tests/content.test.ts |
 | B-31 Personal notes on any entry | todo |  | Vargo parity; on device, synced end-to-end encrypted |
 | B-32 "Recently updated" badges and change view | todo |  | Colour badge on any entry changed in the last 30 days; tap to see old → new and the source (Phase N) |
 | B-33 Remove the stray `expo/Untitled.swift` | done | commit 8526b0c | Empty Xcode template (header comment only, 22 Feb 2026); not part of the build |
