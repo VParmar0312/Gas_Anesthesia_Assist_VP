@@ -4,7 +4,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { blocks } from "../content/regional";
+import { blocks, BLOCK_SAFETY_LINKS } from "../content/regional";
 import { catalog } from "../content/catalog";
 import { sources } from "../content/sources";
 
@@ -83,4 +83,19 @@ test("ankle and cervical plexus carry the source's volumes and cautions", () => 
   assert.match(b("block-ankle").indications, /tourniquet/);
   assert.match(b("block-cervical-plexus").cautions, /vertebral artery/);
   assert.match(b("block-cervical-plexus").volume, /C2, C3 and C4/);
+});
+
+test("every block page links to the volume planner, the maximum and the LAST protocol (H-05, H-06)", () => {
+  for (const b of blocks) {
+    const entry = catalog.find((e) => e.id === b.id)!;
+    for (const id of BLOCK_SAFETY_LINKS)
+      assert.ok(entry.related.includes(id), `${b.id} → ${id}`);
+    assert.equal(
+      new Set(entry.related).size,
+      entry.related.length,
+      `${b.id}: duplicate link`,
+    );
+  }
+  const last = catalog.find((e) => e.id === "last")!;
+  assert.match(JSON.stringify(last), /[Ll]ipid/);
 });

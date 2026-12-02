@@ -18,6 +18,9 @@ export interface Block {
   related: string[];
 }
 
+/** Linked from every block page (H-05, H-06). */
+export const BLOCK_SAFETY_LINKS = ["block-plan", "local-max", "last"];
+
 export const blocks: Block[] = [
   {
     id: "block-interscalene",
@@ -404,5 +407,7 @@ export const blockEntries: Entry[] = blocks.map((b) => ({
     { title: "Anatomy", body: b.anatomy },
     { title: "Complications and cautions", body: b.cautions },
   ],
-  related: b.related,
+  // H-05, H-06: every block page links to the volume planner (agent, volume, fraction of the G-12 maximum), the
+  // maximum by weight, and the LAST protocol.
+  related: [...new Set([...b.related, ...BLOCK_SAFETY_LINKS])],
 }));
