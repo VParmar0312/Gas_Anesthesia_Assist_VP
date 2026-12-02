@@ -1,0 +1,390 @@
+/**
+ * E-06d: turns a spoken or typed case description ("combined spinal-epidural on a 30-year-old woman for a C-section,
+ * ASA 2") into ACGME draft fields, on the device, with no network call. Used by the Siri inbox (B-29k, D-39) and later
+ * by paste-to-plan (E-06).
+ *
+ * Order matters (D-07, ops/design/SIRI.md §3): the text is de-identified first and only the de-identified text is
+ * parsed or returned. Every field is either found (with the words that matched, so the review card can show why) or
+ * left out; nothing is guessed. Ambiguous words are left out on purpose ("infant" has no single ACGME age band; "AAA
+ * repair" without "open" or "EVAR" has no single category; "difficult airway" without "anticipated" or
+ * "unanticipated" is not classified).
+ *
+ * Airway, vascular-access and monitoring labels are Gas's own until the ACGME field map supplies the form's option
+ * lists (caseModel.ts, D-20).
+ */
+import { deidentify, Finding } from "../../utils/deidentify";
+import {
+  AgeBand,
+  AnesthesiaType,
+  DifficultAirway,
+  ProcedureCategory,
+} from "./caseModel";
+
+export type ParsedFields = {
+  anesthesia?: AnesthesiaType[];
+  ageBand?: AgeBand;
+  asa?: 1 | 2 | 3 | 4 | 5 | 6;
+  emergency?: boolean;
+  category?: ProcedureCategory;
+  difficultAirway?: DifficultAirway;
+  airwayTechniques?: string[];
+  vascularAccess?: string[];
+  monitoring?: string[];
+};
+
+export type ParsedCase = {
+  /** The de-identified text; the only text the caller may keep. */
+  clean: string;
+  findings: Finding[];
+  fields: ParsedFields;
+  /** For each field found, the words that matched (shown on the review card). */
+  evidence: Partial<Record<keyof ParsedFields, string>>;
+  /** Required ACGME procedure fields the text did not give (caseProblems labels). */
+  missing: ("Anesthesia type" | "Patient age band" | "ASA class")[];
+};
+
+const UNITS: Record<string, number> = {
+  zero: 0,
+  one: 1,
+  two: 2,
+  three: 3,
+  four: 4,
+  five: 5,
+  six: 6,
+  seven: 7,
+  eight: 8,
+  nine: 9,
+  ten: 10,
+  eleven: 11,
+  twelve: 12,
+  thirteen: 13,
+  fourteen: 14,
+  fifteen: 15,
+  sixteen: 16,
+  seventeen: 17,
+  eighteen: 18,
+  nineteen: 19,
+};
+const TENS: Record<string, number> = {
+  twenty: 20,
+  thirty: 30,
+  forty: 40,
+  fifty: 50,
+  sixty: 60,
+  seventy: 70,
+  eighty: 80,
+  ninety: 90,
+};
+const NUMBER_WORD = `(?:(?:${Object.keys(TENS).join("|")})(?:[- ](?:${Object.keys(
+  UNITS,
+)
+  .filter((w) => UNITS[w] > 0 && UNITS[w] < 10)
+  .join("|")}))?|${Object.keys(UNITS).join("|")}|a|an)`;
+const NUMBER = `(\\d{1,3}(?:\\.\\d+)?|${NUMBER_WORD})`;
+
+/** "30", "thirty", "thirty-five", "thirty five", "a" (= 1). */
+export function wordsToNumber(raw: string): number | undefined {
+  const w = raw.trim().toLowerCase();
+  if (/^\d/.test(w)) return Number(w);
+  if (w === "a" || w === "an") return 1;
+  if (w in UNITS) return UNITS[w];
+  const [t, u] = w.split(/[- ]/);
+  if (t in TENS) return TENS[t] + (u ? (UNITS[u] ?? NaN) : 0);
+  return undefined;
+}
+
+/** ACGME age band from an age in years (fractions allowed). */
+export function ageBandFromYears(years: number): AgeBand {
+  if (years < 0.25) return "<3 months";
+  if (years < 3) return "3 months to <3 years";
+  if (years < 12) return "3 to <12 years";
+  if (years < 65) return "12 to <65 years";
+  return "≥65 years";
+}
+
+const AGE_PATTERNS: [RegExp, (n: number) => number][] = [
+  [new RegExp(`\\b${NUMBER}[- ]?(?:days?)[- ]?old\\b`, "i"), (n) => n / 365],
+  [
+    new RegExp(`\\b${NUMBER}[- ]?(?:weeks?|wks?)[- ]?old\\b`, "i"),
+    (n) => n / 52,
+  ],
+  [
+    new RegExp(`\\b${NUMBER}[- ]?(?:months?|mos?)[- ]?old\\b`, "i"),
+    (n) => n / 12,
+  ],
+  [new RegExp(`\\b${NUMBER}[- ]?(?:years?|yrs?|y)[- ]?old\\b`, "i"), (n) => n],
+  [/\b(\d{1,3})\s*(?:yo|y\/o|yoa)\b/i, (n) => n],
+  [/\b(?:aged?|age of)\s+(\d{1,3})\b/i, (n) => n],
+];
+
+const ROMAN: Record<string, number> = {
+  i: 1,
+  ii: 2,
+  iii: 3,
+  iv: 4,
+  v: 5,
+  vi: 6,
+};
+
+type Rule<T> = [RegExp, T];
+
+const CSE =
+  /\b(?:cse|combined spinal(?:[- ]and)?[- ]epidural|spinal[- ]epidural|epidural[- ]spinal|(?:spinal and epidural|epidural and spinal|spinal epidural|epidural spinal)(?: combo| combination| combined)?)\b/gi;
+const EPIDURAL = /\b(?:labou?r |lumbar |thoracic |caudal )?epidural\b/gi;
+const SPINAL =
+  /\b(?:spinal(?![- ](?:fusion|cord|stenosis|decompression|surgery|instrumentation|tumou?r|injury))|sab|subarachnoid block|intrathecal)\b/gi;
+const GENERAL =
+  /\b(?:general(?! surg)(?: an(?:a)?esthe(?:tic|sia))?|ga|geta|tiva|intubat\w*|endotracheal|ett|lma|laryngeal mask|i-?gel)\b/gi;
+const MAC =
+  /\b(?:mac(?![- ]?\d)|monitored an(?:a)?esthesia care|sedation|sedated)\b/gi;
+const BLOCK =
+  /\b(?:interscalene|supraclavicular|infraclavicular|axillary|femoral|adductor canal|saphenous|sciatic|popliteal|fascia iliaca|peng|ipack|erector spinae|esp block|paravertebral|pecs|serratus|quadratus lumborum|ql block|tap block|transversus abdominis|rectus sheath|ankle block|cervical plexus|(?:peripheral )?nerve block|regional block)\b/gi;
+
+const CATEGORY: Rule<ProcedureCategory>[] = [
+  [
+    /\bhigh[- ]risk\s+(?:c[- ]?section|cesarean|caesarean)/i,
+    "High-risk cesarean section",
+  ],
+  [/\b(?:c[- ]?section|cesarean|caesarean)\b/i, "Cesarean section"],
+  [
+    /\bhigh[- ]risk\s+(?:vaginal|labou?r|delivery)/i,
+    "High-risk vaginal delivery",
+  ],
+  [
+    /\b(?:labou?r epidural|labou?r analgesia|vaginal delivery|n?svd|in labou?r|for labou?r)\b/i,
+    "Vaginal delivery",
+  ],
+  [/\b(?:off[- ]pump|opcab)\b/i, "Cardiac without CPB"],
+  [
+    /\b(?:cpb|cardiopulmonary bypass|on[- ]pump|cabg|avr|mvr|(?:aortic|mitral) valve (?:replacement|repair))\b/i,
+    "Cardiac with CPB",
+  ],
+  [
+    /\b(?:aneurysm coil\w*|coiling|(?:stroke|cerebral|intracranial) thrombectomy|neuro ?interventional)\b/i,
+    "Intracerebral, endovascular",
+  ],
+  [
+    /\b(?:aneurysm clip\w*|clipping|avm resection)\b/i,
+    "Intracerebral, open vascular",
+  ],
+  [/\bcraniotomy\b/i, "Intracerebral, open nonvascular"],
+  [
+    /\b(?:evar|tevar|endovascular (?:aortic|aneurysm) repair)\b/i,
+    "Major vessel, endovascular",
+  ],
+  [
+    /\b(?:open (?:aaa|aortic|abdominal aortic)\w*(?: aneurysm)?(?: repair)?|aortobifem\w*|aorto-bifem\w*|thoracoabdominal aneurysm)\b/i,
+    "Major vessel, open",
+  ],
+  [
+    /\b(?:thoracotomy|vats|pneumonectomy|lung (?:lobectomy|resection|wedge))\b/i,
+    "Intrathoracic, non-cardiac",
+  ],
+];
+
+const AIRWAY: Rule<string>[] = [
+  [
+    /\b(?:video ?laryngoscop\w*|glidescope|c-?mac|mcgrath)\b/i,
+    "Video laryngoscope",
+  ],
+  [/\b(?:fib(?:er|re) ?optic|fob|awake fib\w*)\b/i, "Fiberoptic intubation"],
+  [/\b(?:double[- ]lumen|dlt)\b/i, "Double-lumen tube"],
+  [/\bbronchial blocker\b/i, "Bronchial blocker"],
+  [/\b(?:lma|laryngeal mask|supraglottic|i-?gel)\b/i, "Supraglottic airway"],
+];
+const ACCESS: Rule<string>[] = [
+  [/\b(?:a[- ]?line|art(?:erial)? line)\b/i, "Arterial line"],
+  [
+    /\b(?:central (?:venous )?line|cvc|central venous catheter|cordis)\b/i,
+    "Central venous catheter",
+  ],
+  [
+    /\b(?:pa catheter|pulmonary artery catheter|swan(?:[- ]ganz)?)\b/i,
+    "PA catheter",
+  ],
+];
+const MONITORING: Rule<string>[] = [
+  [/\b(?:tee|transesophageal echo\w*)\b/i, "TEE"],
+  [
+    /\b(?:neuromonitoring|ssep|meps?|evoked potentials?)\b/i,
+    "Evoked potentials",
+  ],
+  [/\beeg\b/i, "EEG"],
+];
+
+function firstMatch<T>(
+  rules: Rule<T>[],
+  text: string,
+): [T, string] | undefined {
+  for (const [re, value] of rules) {
+    const m = re.exec(text);
+    if (m) return [value, m[0]];
+  }
+  return undefined;
+}
+
+function allMatches(rules: Rule<string>[], text: string): [string[], string[]] {
+  const values: string[] = [];
+  const words: string[] = [];
+  for (const [re, value] of rules) {
+    const m = re.exec(text);
+    if (m && !values.includes(value)) {
+      values.push(value);
+      words.push(m[0]);
+    }
+  }
+  return [values, words];
+}
+
+/** Blanks out matched spans so a later, broader pattern cannot match the same words again. */
+const blank = (text: string, re: RegExp) =>
+  text.replace(re, (m) => " ".repeat(m.length));
+
+export function parseCaseText(
+  text: string,
+  keepNames: string[] = [],
+): ParsedCase {
+  const { clean, findings } = deidentify(text, keepNames);
+  const fields: ParsedFields = {};
+  const evidence: ParsedCase["evidence"] = {};
+
+  // Anesthesia type. A combined spinal-epidural absorbs any separate "spinal" or "epidural" in the same description:
+  // the resident is naming one technique, often correcting themselves ("an epidural … an epidural-spinal combination").
+  let rest = clean;
+  const anesthesia: AnesthesiaType[] = [];
+  const words: string[] = [];
+  const cse = clean.match(CSE);
+  if (cse) {
+    anesthesia.push("Combined spinal-epidural");
+    words.push(cse[0]);
+    rest = blank(blank(blank(rest, CSE), EPIDURAL), SPINAL);
+  }
+  const epidural = rest.match(EPIDURAL);
+  if (epidural) {
+    anesthesia.push("Epidural");
+    words.push(epidural[0]);
+  }
+  const spinal = rest.match(SPINAL);
+  if (spinal) {
+    anesthesia.push("Spinal");
+    words.push(spinal[0]);
+  }
+  const general = rest.match(GENERAL);
+  if (general) {
+    anesthesia.push("General");
+    words.push(general[0]);
+  }
+  const mac = rest.match(MAC);
+  if (mac) {
+    anesthesia.push("MAC / sedation");
+    words.push(mac[0]);
+  }
+  BLOCK.lastIndex = 0;
+  const block = BLOCK.exec(rest);
+  if (block) {
+    const after = rest.slice(block.index, block.index + block[0].length + 40);
+    const before = rest.slice(Math.max(0, block.index - 25), block.index);
+    const continuous =
+      /\b(?:catheter|infusion)\b/i.test(after) ||
+      /\bcontinuous\b/i.test(before);
+    anesthesia.push(
+      continuous
+        ? "Peripheral nerve block, continuous"
+        : "Peripheral nerve block, single shot",
+    );
+    words.push(block[0]);
+  }
+  if (anesthesia.length) {
+    fields.anesthesia = anesthesia;
+    evidence.anesthesia = words.join(", ");
+  }
+
+  // Age band. An age over 89 has already become "[AGE>89]" (Safe Harbor), which is still ≥65.
+  if (/\[AGE>89\]/.test(clean)) {
+    fields.ageBand = "≥65 years";
+    evidence.ageBand = "age over 89";
+  } else if (/\b(?:newborn|neonate|neonatal)\b/i.test(clean)) {
+    fields.ageBand = "<3 months";
+    evidence.ageBand = clean.match(/\b(?:newborn|neonate|neonatal)\b/i)![0];
+  } else {
+    for (const [re, toYears] of AGE_PATTERNS) {
+      const m = re.exec(clean);
+      const n = m ? wordsToNumber(m[1]) : undefined;
+      if (m && n !== undefined && !Number.isNaN(n)) {
+        fields.ageBand = ageBandFromYears(toYears(n));
+        evidence.ageBand = m[0];
+        break;
+      }
+    }
+  }
+
+  // ASA, with "E" or the word emergency for an emergency case.
+  const asa = new RegExp(
+    `\\basa\\s*(?:class\\s*)?(${Object.keys(ROMAN).reverse().join("|")}|[1-6]|${Object.keys(
+      UNITS,
+    )
+      .filter((w) => UNITS[w] >= 1 && UNITS[w] <= 6)
+      .join("|")})(?:\\s*-?\\s*(e|emergency)\\b)?`,
+    "i",
+  ).exec(clean);
+  if (asa) {
+    const raw = asa[1].toLowerCase();
+    const n = ROMAN[raw] ?? wordsToNumber(raw);
+    if (n && n >= 1 && n <= 6) {
+      fields.asa = n as ParsedFields["asa"];
+      evidence.asa = asa[0];
+    }
+    if (asa[2]) {
+      fields.emergency = true;
+      evidence.emergency = asa[0];
+    }
+  }
+  const urgent = /\b(?:emergenc(?:y|ies)|emergent|stat|crash)\b/i.exec(clean);
+  if (urgent && !fields.emergency) {
+    fields.emergency = true;
+    evidence.emergency = urgent[0];
+  }
+
+  // Procedure category; TAVR is left out on purpose (transcatheter, no single ACGME category here).
+  if (!/\b(?:tavr|tavi|transcatheter)\b/i.test(clean)) {
+    const cat = firstMatch(CATEGORY, clean);
+    if (cat) {
+      fields.category = cat[0];
+      evidence.category = cat[1];
+    }
+  }
+
+  const unanticipated =
+    /\b(?:unanticipated|unexpected|unplanned) difficult (?:airway|intubation)\b/i.exec(
+      clean,
+    );
+  const anticipated =
+    /\b(?:anticipated|known|expected|predicted) difficult (?:airway|intubation)\b/i.exec(
+      clean,
+    );
+  if (unanticipated) {
+    fields.difficultAirway = "Unanticipated";
+    evidence.difficultAirway = unanticipated[0];
+  } else if (anticipated) {
+    fields.difficultAirway = "Anticipated";
+    evidence.difficultAirway = anticipated[0];
+  }
+
+  for (const [key, rules] of [
+    ["airwayTechniques", AIRWAY],
+    ["vascularAccess", ACCESS],
+    ["monitoring", MONITORING],
+  ] as const) {
+    const [values, matched] = allMatches(rules, clean);
+    if (values.length) {
+      fields[key] = values;
+      evidence[key] = matched.join(", ");
+    }
+  }
+
+  const missing: ParsedCase["missing"] = [];
+  if (!fields.anesthesia) missing.push("Anesthesia type");
+  if (!fields.ageBand) missing.push("Patient age band");
+  if (!fields.asa) missing.push("ASA class");
+  return { clean, findings, fields, evidence, missing };
+}
