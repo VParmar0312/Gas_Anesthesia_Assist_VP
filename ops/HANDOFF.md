@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-02, twenty-fourth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-02, twenty-fifth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -23,49 +23,49 @@ studio-hq PORTFOLIO and OWNER-QUEUE, and tell me the next row.
 
 ## 2. Where things stand
 
-Run `python3 scripts/ledger.py summary` for the live table. On 2 December 2026 (end of the twenty-fourth run): **126 of
-524 rows done** (A 7/7, 0 8/8, B 20/45, C 1/26, D 39/50, E 2/36, G 41/45, H 5/35, V 3/98; the rest not started).
+Run `python3 scripts/ledger.py summary` for the live table. On 2 December 2026 (end of the twenty-fifth run): **141 of
+524 rows done** (A 7/7, 0 8/8, B 20/45, C 1/26, D 39/50, E 2/36, G 41/45, H 20/35, V 3/98; the rest not started).
 
 **Branch:** `main` holds all work (D-33): fast-forwarded to `claude/zen-hamilton-kczdm1` at the end of the
-twenty-fourth run, after the checks in §3 passed. Start new branches from `main`.
+twenty-fifth run, after the checks in §3 passed. Start new branches from `main`.
 
 **This run (no new owner answers; GAS2-25 still open):**
 
 | Row | What | Source |
 |---|---|---|
-| B-06d (new) | Audit 11 → 12 from new advisories (tar, image-size); no non-breaking fix exists (tar 8.x, image-size > 2.0.2 are outside their parents' ranges); build-time only; folded into B-06a | npm audit, npm ls |
-| G-30 | `/tool/fresh-gas`: agent, flow, hours → driving miles and kg CO₂e, low/minimal-flow band, sevoflurane 1 L/min comparison, Box 49.1 maintenance O₂ flow | Miller's Basics 8e ch 49, Table 49.2 |
-| G-19 | `/tool/qtc`: Fridericia, Framingham, Bazett, Hodges, Rautaharju against 450 / 470 ms | Vandenberk et al., JAHA 2016 (PMC full text via the PubMed connector) |
-| G-04 | `/tool/adult-ett`: 21 / 23 cm at the teeth, 7–7.5 / 7.5–8 mm (M&M 7.0–7.5 / 7.5–9.0) | Barash 9e ch 28 (file `2332_` p6); M&M 7e Table 19–5 |
-| H-02 | Image licence policy (`ops/design/IMAGE-POLICY.md`), `content/imageCredits.ts`, Image credits on the About screen, `tests/image-licences.test.ts` | D-10 |
-| H-07 to H-10 | Block template `content/regional.ts`; interscalene, supraclavicular, infraclavicular, axillary as Library topics | M&M 7e ch 46 |
+| H-11, H-12, H-13, H-23 | Femoral, fascia iliaca (infra- and suprainguinal), adductor canal (with saphenous options), popliteal sciatic | M&M 7e ch 46, file `1640_` |
+| H-14 to H-18, H-25 | Erector spinae, TAP, rectus sheath, Pecs/serratus, quadratus lumborum, paravertebral | M&M 7e ch 46, file `1676_` |
+| H-26, H-27 | Ankle block; cervical plexus (superficial and deep) | M&M 7e ch 46, file `1676_` |
+| H-05, H-06 | Every block page links the volume planner (G-41), the maximum (G-12) and the v1 LAST protocol (`BLOCK_SAFETY_LINKS`, tested) | — |
+| H-34 | OR → Tools → Pre-block checklist and block note (`app/(tabs)/or/block-checklist.tsx`): 13 sourced checks; a shareable note with mg computed, no storage, no patient fields | Barash 9e ch 36 (file `2845_`); M&M 7e ch 46 |
 
-TESTFLIGHT-REVIEW has 31 items (28–31 new this run).
+TESTFLIGHT-REVIEW has 35 items (32–35 new this run). 18 block pages now exist in `content/regional.ts`.
 
-**Open with partial sources:** G-03 (IBW/adjusted weight formula text), G-28 (ARISCAT, GAS2-25), G-39a. **Blocked:**
-G-31 (HQ-02).
+**Open with partial sources:** G-03, G-28 (GAS2-25), G-39a, H-24 PENG (M&M gives no technique; try Barash 9e ch 36
+files `2923_` onward or a trial paper via the PubMed connector). **Blocked:** G-31 (HQ-02).
 
-**Next rows:** H-11 femoral, H-12 adductor canal, H-13 popliteal sciatic (M&M 7e ch 46, file `1579_`, already
-indexed; the lower-extremity section follows the terminal nerves), then the trunk blocks H-14 to H-19 (M&M 7e ch 46
-fascial plane section; Barash 9e ch 36), H-06 (LAST card, link the v1 crisis protocol), H-05 (LA choice with the G-12
-caps). H-22 checks each block against Hadzic. M (Jaffe case setups) after H. C waits on the owner's set-up (D-36).
-Filing still needs D-22 → B-03c → EAS (GAS2-15).
+**Next rows:** H-19 iPACK and H-24 PENG (Barash 9e ch 36 remaining files: `1mVU_gQyrtZhwtdNxaA3CauB9z3iLQiEU`,
+`1QgjaHURKzGueqAavcBAKDNEbbK6CjLSP`, `1wtSfSyV3w-0I4dnVy55AQo0_sP42QDiD`, `1pCBKNkZwxqLoFVUrH7fQmlIyyIPflxB8`,
+`12AdpNT7dqAD833jh7zh3z2IHH1_0mRkf`), H-33 block selection by surgery (from the indications already written), H-20
+neuraxial anatomy (M&M 7e ch 45, file `1579_` has its end), H-21 ultrasound physics (M&M 7e ch 46 opening, Ehrenwerth),
+H-22 Hadzic check. Images (H-03, H-04, H-29, H-31, H-35) need sourcing under `ops/design/IMAGE-POLICY.md`. Then M (Jaffe
+case setups). C waits on the owner's set-up (D-36). Filing still needs D-22 → B-03c → EAS (GAS2-15).
 
 **Owner side, in progress:** GAS2-15 (EAS), then GAS2-20 (Anthropic). Do not ask. **Content review:** all in
-`ops/TESTFLIGHT-REVIEW.md` (D-32, 31 items); do not ask before TestFlight.
+`ops/TESTFLIGHT-REVIEW.md` (D-32, 35 items); do not ask before TestFlight.
 
-## 3. Starting checks (expected 2026-12-02, end of the twenty-fourth run)
+## 3. Starting checks (expected 2026-12-02, end of the twenty-fifth run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 315 of 315 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 324 of 324 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
 npm audit                      # 12 findings: 7 moderate, 5 high, 0 critical (B-06a needs Expo SDK upgrades; B-06d)
 cd ..
-python3 scripts/ledger.py summary   # 126 / 524
+python3 scripts/ledger.py summary   # 141 / 524
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
@@ -106,6 +106,14 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
   `scripts/ledger.py`.
 
 ## 6. Lessons learned
+
+- 2026-12-02 (25th): M&M 7e ch 46 spans three Drive files (`1579_` upper limb, `1640_` terminal nerves and lower
+  limb, `1676_` ankle, neck and trunk); read the whole chapter's files before marking a block as unsourced.
+- 2026-12-02 (25th): Playwright on the web build keeps the previous screen's inputs in the DOM after a push; select
+  `input:visible`, not `input`, when filling a form on the new screen.
+- 2026-12-02 (25th): a new screen reached from Tools needs a special case in `entryRoute` (features/Discovery.tsx) and
+  in the tool check of `tests/content.test.ts`; `appstoreRoutes` is for v1 screens only (its test expects `app/appstore`
+  files).
 
 - 2026-12-02 (24th): `pmc.ncbi.nlm.nih.gov` can answer curl with a reCAPTCHA page; the PubMed connector's
   `get_full_text_article` returns the same article's text reliably. Use it for PMC papers.
