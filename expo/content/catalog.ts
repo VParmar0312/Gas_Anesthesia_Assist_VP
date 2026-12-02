@@ -213,6 +213,12 @@ export const toolsCatalog: Entry[] = [
     ["vandenberk-2016-qtc"],
   ],
   [
+    "block-by-surgery",
+    "Block selection by surgery",
+    "Operation to candidate blocks, each with its reason",
+    ["mm7-ch46", "dipietro-2025-peng", "dsouza-2021-ipack"],
+  ],
+  [
     "block-checklist",
     "Pre-block checklist and block note",
     "Consent, side, monitors, drugs, dose, observation; a note with no patient details",

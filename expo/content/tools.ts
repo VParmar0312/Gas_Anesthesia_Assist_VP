@@ -65,6 +65,8 @@ import {
 } from "../utils/riskScores";
 import { ratioLabel, transfusionTally } from "../utils/transfusion";
 import { qtc, Sex } from "../utils/qtc";
+import { blockSelection } from "./blockSelection";
+import { blocks } from "./regional";
 import {
   Agent,
   AGENT_TABLE,
@@ -1458,6 +1460,29 @@ export const toolDefinitions: ToolDefinition[] = [
         },
       ];
     },
+  },
+  {
+    id: "block-by-surgery",
+    kind: "clinical",
+    title: "Block selection by surgery",
+    scope:
+      "Candidate regional blocks for common operations, each with the reason from its source. A starting list to discuss with the surgeon and your attending; open each block's page for technique, volume and cautions.",
+    formula:
+      "Lookup: operation → blocks whose indications (on their pages) cover it. Sources: M&M 7e ch 46; Di Pietro et al. 2025 (PENG); D'Souza et al. 2021 (iPACK).",
+    fields: [],
+    choices: [
+      {
+        id: "surgery",
+        label: "Operation",
+        values: Object.keys(blockSelection),
+      },
+    ],
+    sources: ["mm7-ch46", "dipietro-2025-peng", "dsouza-2021-ipack"],
+    calculate: (v) =>
+      blockSelection[v.surgery].map((o) => ({
+        label: blocks.find((b) => b.id === o.blockId)!.title,
+        value: o.why,
+      })),
   },
   {
     id: "adult-ett",
