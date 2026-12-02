@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-03, thirty-second run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-03, thirty-third run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -23,50 +23,50 @@ studio-hq PORTFOLIO and OWNER-QUEUE, and tell me the next row.
 
 ## 2. Where things stand
 
-Run `python3 scripts/ledger.py summary` for the live table. On 3 December 2026 (end of the thirty-second run): **158 of
-525 rows done** (A 7/7, 0 8/8, B 21/46, C 1/26, D 39/50, E 2/36, G 41/45, H 26/35, M 10/59, V 3/98; the rest not
-started).
+Run `python3 scripts/ledger.py summary` for the live table. On 3 December 2026 (end of the thirty-third run): **163 of
+535 rows done** (A 7/7, 0 8/8, B 22/56, C 1/26, D 39/50, E 2/36, G 41/45, H 26/35, K 1/15, M 13/59, V 3/98; the rest
+not started).
 
 **Branch:** `main` holds all work (D-33): fast-forwarded to `claude/zen-hamilton-kczdm1` at the end of the
-thirty-second run, after the checks in §3 passed. Start new branches from `main`.
+thirty-third run, after the checks in §3 passed. Start new branches from `main`.
 
-**This run (no new owner answers; GAS2-25 still open):**
+**This run (no new owner answers; owner asked in chat for Siri integration):**
 
 | Row | What | Source |
 |---|---|---|
-| M-J7.12 | Done: kidney, kidney-pancreas and liver transplant, donor nephrectomy, graft nephrectomy, living liver donor, organ procurement (7 pages) | Jaffe 6e 7.12 (`1400_`); liver donor also 7.5 (`1137_`) |
-| M-J7.13 | Done: 11 trauma pages (airway, chest tube, ED thoracotomy, neck, cardiac, great vessels, lung/airway, damage control, liver/spleen, abdominal vascular with REBOA, pediatric access) | Jaffe 6e 7.13 (`1400_` and `1528_`) |
-| M-J7.3 | Done: duodenotomy, open appendectomy, Meckel, enterostomy, continent ileostomy, small-bowel resection, enterolysis, enteric fistula (8 pages) | Jaffe 6e 7.3 (`1037_`); duodenotomy also 7.2 |
-| M-J7.2 | Done: gastrectomy, open perforated ulcer, open bariatric, gastrostomy/PEG (4 pages) | Jaffe 6e 7.2 (`1037_`) |
-| B-30a | New and done (D-19): search ranked a summary typo match above a title one ("propfol" gave the bariatric setup before Propofol); title fuzzy matches now score higher | `expo/services/search.ts` |
+| B-29a | Done: Siri and Shortcuts planned as rows B-29a–B-29j (log a case, repeat last case, open entries, case counts, privacy guard, device test, help) with `ops/design/SIRI.md`; new owner item GAS2-26 (fixed choices only through Siri, default); K-02 folded in and closed | Owner request, 2026-12-03 |
+| M-J7.4 | Done: 8 colorectal and anorectal pages | Jaffe 6e 7.4 (`1037_`, `1137_`) |
+| M-J7.5 | Done: hepatic resection, hepatorrhaphy | Jaffe 6e 7.5 (`1137_`) |
+| M-J7.6 | Done: open cholecystectomy, biliary drainage, bile duct tumor, choledochal cyst | Jaffe 6e 7.6 (`1137_`) |
 
-`content/caseSetups.ts` holds **60** setups (7.2: 4, 7.3: 8, 7.7: 10, 7.8: 5, 7.9: 8, 7.10: 3, 7.11: 4, 7.12: 7,
-7.13: 11). Correction: the thirtieth and thirty-first handoffs said 21 and 34; the true counts were 17 and 30.
-TESTFLIGHT-REVIEW has 55 items (52–55 new). New sources: `jaffe6-7.12`, `jaffe6-7.5`, `jaffe6-7.13`, `jaffe6-7.2`.
+`content/caseSetups.ts` holds **74** setups (7.2: 4, 7.3: 8, 7.4: 8, 7.5: 2, 7.6: 4, 7.7: 10, 7.8: 5, 7.9: 8, 7.10: 3,
+7.11: 4, 7.12: 7, 7.13: 11), counted with `npx tsx`. TESTFLIGHT-REVIEW has 57 items (56–57 new). New sources:
+`jaffe6-7.4`, `jaffe6-7.6`.
 
 **Open with partial sources:** G-03, G-28 (GAS2-25), G-39a. **Blocked:** G-31 (HQ-02).
 
-**Next rows:** M-J7.4 (colorectal): procedures in `1037_` (from line ~2457 of its text) with the large-bowel anesthetic
-section at the start of `1137_`; then M-J7.5 and M-J7.6 (hepatic, biliary; `1137_`), M-J7.1 (esophageal; `913_`),
-then sections 1–6 and 8–12 in ledger order (map: studio-hq `knowledge/anesthesia/REFERENCE-INDEX.md` §12). M-05 links
-setups to H-33 and paste-to-plan. H images (H-03, H-04, H-28 to H-31, H-35), H-32 and H-01 remain. C waits on the
-owner's set-up (D-36). Filing still needs D-22 → B-03c → EAS (GAS2-15).
+**Next rows:** M-J7.1 (esophageal; Jaffe file `913_`, sections 6.4 and 7.1) completes section 7; then the other Jaffe
+sections in ledger order (map: studio-hq `knowledge/anesthesia/REFERENCE-INDEX.md` §12). Siri: B-29b (verify the Apple
+facts on developer.apple.com; may need that host in the research environment) can be done any time; B-29c onward waits
+on B-03c and EAS (GAS2-15), except the TypeScript parts (answer → draft mapping, entity lookup, count summary), which
+can be built and tested now. M-05 links setups to H-33 and paste-to-plan. H images (H-03, H-04, H-28 to H-31, H-35),
+H-32 and H-01 remain. C waits on the owner's set-up (D-36). Filing still needs D-22 → B-03c → EAS (GAS2-15).
 
 **Owner side, in progress:** GAS2-15 (EAS), then GAS2-20 (Anthropic). Do not ask. **Content review:** all in
-`ops/TESTFLIGHT-REVIEW.md` (D-32, 55 items); do not ask before TestFlight.
+`ops/TESTFLIGHT-REVIEW.md` (D-32, 57 items); do not ask before TestFlight.
 
-## 3. Starting checks (expected 2026-12-03, end of the thirty-second run)
+## 3. Starting checks (expected 2026-12-03, end of the thirty-third run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 350 of 350 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 352 of 352 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
 npm audit                      # 12 findings: 7 moderate, 5 high, 0 critical (B-06a needs Expo SDK upgrades; B-06d)
 cd ..
-python3 scripts/ledger.py summary   # 158 / 525
+python3 scripts/ledger.py summary   # 163 / 535
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
@@ -108,6 +108,7 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
 
 ## 6. Lessons learned
 
+- 2026-12-03 (33rd): when the owner asks for a feature in chat, add the rows and a design memo first (plan before build); name the decisions it touches (Siri: D-07, D-13) and log the owner question rather than building around it.
 - 2026-12-03 (32nd): count content with code (`npx tsx` over `caseSetups`), not by adding to the last handoff's number; a long-text page can also shift search ranking, so run the full suite after each content batch.
 - 2026-12-03 (31st): a Jaffe section that says "see Anesthetic Considerations for X" may point to another section's shared text (7.9 → 7.3); download that file by ID and cite both sections rather than inferring the anesthetic plan.
 - 2026-12-03 (30th): Jaffe has occasional misprints ("0.2–.05 mg", ">46 h"); never copy a number that looks wrong.
