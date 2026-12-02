@@ -512,6 +512,21 @@ Object.assign(sources, {
   },
 });
 
+// M-J7.8 pancreatic surgery (read 3 December 2026).
+Object.assign(sources, {
+  "jaffe6-7.8": {
+    id: "jaffe6-7.8",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., section 7.8 (Pancreatic Surgery)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; operative drainage for pancreatitis, pseudocyst drainage, longitudinal pancreaticojejunostomy, distal, subtotal and near-total pancreatectomy, Whipple resection and the shared anesthetic considerations for pancreatic surgery",
+    url: "",
+    checked: "2026-12-03",
+    scope:
+      "Preoperative electrolyte, glucose and MEN 1 problems, rapid-sequence induction, epidural and non-epidural multimodal analgesia doses, access and monitoring, blood loss and outcome figures, postoperative glucose control",
+  },
+});
+
 // H-24, H-19 (read 2 December 2026, full text via PubMed Central).
 Object.assign(sources, {
   "dipietro-2025-peng": {

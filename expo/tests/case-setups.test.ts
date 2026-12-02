@@ -164,3 +164,24 @@ test("M-J7.10 breast setups carry Jaffe's key facts", () => {
     /avoid relaxants during the axillary dissection/,
   );
 });
+
+test("M-J7.8 pancreatic setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(g("setup-pancreatitis-drainage").procedure, /300–750 mL/);
+  assert.match(
+    g("setup-pancreatitis-drainage").airway,
+    /etomidate 0\.2–0\.4 mg\/kg IV or ketamine 1–3 mg\/kg IV/,
+  );
+  assert.match(g("setup-pancreatitis-drainage").concerns, /Mortality 8–30%/);
+  assert.match(g("setup-pseudocyst-drainage").concerns, /Bleeding 5–7%/);
+  assert.match(g("setup-puestow").concerns, /fails in 25–50%/);
+  assert.match(g("setup-pancreatectomy").procedure, /500–1000 mL Child/);
+  assert.match(g("setup-pancreatectomy").maintenance, /surge of insulin/);
+  assert.match(g("setup-whipple").procedure, /750–1500 mL/);
+  assert.match(g("setup-whipple").maintenance, /bupivacaine 0\.125–0\.25%/);
+  assert.match(
+    g("setup-whipple").maintenance,
+    /0\.5 mg\/kg before incision then 0\.2 mg\/kg\/h/,
+  );
+  assert.match(g("setup-whipple").postop, /Delayed gastric emptying 25%/);
+});

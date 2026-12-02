@@ -562,6 +562,185 @@ export const caseSetups: CaseSetup[] = [
       "setup-sentinel-node",
     ],
   },
+  {
+    id: "setup-pancreatitis-drainage",
+    title:
+      "Operative drainage and debridement for necrotizing pancreatitis: case setup",
+    aliases: [
+      "necrosectomy",
+      "pancreatic debridement",
+      "infected pancreatic necrosis",
+      "pancreatic abscess drainage",
+    ],
+    summary:
+      "Septic, hypovolemic and often already intubated: RSI, large-bore access, arterial line, ICU after.",
+    jaffeSection: "7.8",
+    procedure:
+      "Drainage and debridement of infected or necrotic pancreatic and peripancreatic tissue after medical treatment has failed: the lesser sac is entered through the gastrocolic ligament from an upper midline or transverse incision, or posteriorly through the 12th rib bed or a flank; minimally invasive retroperitoneal and laparoscopic routes are used in selected patients. NG and jejunal feeding tubes; wide drainage. 1–2 h; blood loss 300–750 mL, more if a vessel is eroded; cefoxitin 2 g IV 30 min before incision or a culture-directed antibiotic; heparin 5000 units subcutaneously. Pain score 7–9.",
+    preop:
+      "Often critically ill: pleural effusions, atelectasis or ARDS; severe volume loss from exudation or bleeding; low calcium (fat saponification), high or low potassium, low magnesium, high sodium; renal insufficiency; diabetes from islet loss; DIC with sepsis (hematocrit may read high from hemoconcentration). Tests: CXR, ABG, ECG, electrolytes with calcium and magnesium, glucose, LFTs, BUN and creatinine, CBC with platelets, and consider PT, PTT, fibrinogen, D-dimer or TEG. Correct potassium before surgery; potassium that will not rise suggests low magnesium. Consider midazolam 1–2 mg IV.",
+    room: "Standard monitors, urine output, arterial line, central line or PA catheter as needed, TEE for severe cardiovascular impairment. Two 14–16 G IVs, warmed fluids and a rapid infuser; type and cross with blood immediately available (no cell saver with infection). Forced-air warming. Plan an ICU bed for after surgery.",
+    airway:
+      "Ileus is common: full-stomach precautions, NG tube suctioned before induction, and rapid-sequence induction with cricoid pressure. Restore volume first and titrate the induction dose; etomidate 0.2–0.4 mg/kg IV or ketamine 1–3 mg/kg IV hold blood pressure better than propofol, which lowers SVR.",
+    maintenance:
+      "Standard maintenance; give fluids and blood to perfusion, urine output and base deficit rather than a fixed rate. Manipulating infected tissue can cause sudden cardiovascular instability, worsening oxygenation and DIC; check ABG, calcium, potassium, glucose and hematocrit repeatedly. Coagulopathy and sepsis often rule out an epidural; plan IV multimodal analgesia (ketamine 0.5 mg/kg then 0.2 mg/kg/h, acetaminophen).",
+    positioning:
+      "Supine, or rotated slightly for a posterior or flank approach. Check and pad pressure points and protect the eyes; a long open abdomen loses heat quickly.",
+    concerns:
+      "Mortality 8–30%. Hypovolemia from third spacing and hemorrhage (arterial erosion can bleed before, during or after drainage); hypocalcemia; sepsis and SIRS during manipulation; respiratory failure. Repeat operations are often needed.",
+    postop:
+      "Usually ICU and still intubated; extubate only when cardiopulmonary status and airway edema allow. Fistula 18–55%, delayed gastric emptying 50%, ongoing sepsis 10–30%, atelectasis 5–10%, respiratory deterioration 5%, bleeding and bowel perforation. Tests: CXR if a central line was placed, ABG, electrolytes, calcium, glucose, CBC and coagulation as indicated. Early enteral (jejunal) feeding; DVT prophylaxis.",
+    sources: ["jaffe6-7.8"],
+    related: [
+      "massive-transfusion",
+      "corrected-calcium",
+      "setup-pancreatectomy",
+      "setup-whipple",
+    ],
+  },
+  {
+    id: "setup-pseudocyst-drainage",
+    title: "Pancreatic pseudocyst drainage: case setup",
+    aliases: [
+      "cystgastrostomy",
+      "cystoduodenostomy",
+      "cystojejunostomy",
+      "pseudocyst",
+    ],
+    summary:
+      "Internal drainage into stomach, duodenum or a Roux loop; full-stomach risk if obstructed.",
+    jaffeSection: "7.8",
+    procedure:
+      "Internal drainage of a pseudocyst that keeps causing symptoms after acute pancreatitis or trauma: the cyst is opened through the back wall of the stomach or duodenum and sewn to it (cystgastrostomy or cystoduodenostomy), or joined to a Roux-en-Y jejunal loop when it lies below the stomach; open, laparoscopic and endoscopic routes give similar results. Most cysts under 6 cm resolve without surgery; an infected cyst may first be drained percutaneously. 1–2 h; blood loss 100–300 mL; cefoxitin 2 g IV 30 min before incision; heparin 5000 units subcutaneously. Pain score 6–8.",
+    preop:
+      "Ages 15–80. Acute pancreatitis in 90%; ask about gallstones, alcohol and chronic pain. Check volume status, electrolytes (calcium, potassium, magnesium), glucose, LFTs, renal function and CBC; ECG. Ileus or intestinal obstruction means full-stomach precautions. Midazolam 1–2 mg IV; consider acetaminophen 1000 mg PO, and aprepitant 40–80 mg PO with a history of severe PONV. Discuss epidural or TAP analgesia with the surgeon.",
+    room: "Standard monitors and urine output; two large-bore IVs (14–16 G) with warmed fluids; type and screen. Arterial line if comorbidities or expected blood loss warrant it. Forced-air warming. NG tube.",
+    airway:
+      "General anesthesia with tracheal intubation. Rapid-sequence induction with cricoid pressure if there is ileus or intestinal obstruction; suction the NG tube before induction. Restore volume before induction if hypovolemic and titrate the induction dose.",
+    maintenance:
+      "Standard maintenance with restrained, goal-directed fluids (overly generous fluid delays bowel recovery). Epidural (catheter at a mid-thoracic level matching the incision): bupivacaine 0.125–0.25% for analgesia (0.5% for a surgical block), usually 5–10 mL/h after a bolus; fentanyl 2 mcg/mL by infusion, or a single hydrophilic bolus (hydromorphone 0.1–0.4 mg or morphine 1–2 mg) with the first local anesthetic dose; expect hypotension (fluids, phenylephrine 50–100 mcg IV); hold epidural local anesthetic until the bleeding part is over; keep systemic opioids and benzodiazepines to a minimum. Without an epidural: ketamine 0.5 mg/kg before incision then 0.2 mg/kg/h; IV lidocaine 1.5 mg/kg bolus then an infusion; magnesium 2–4 g IV; NSAID (avoid if postop renal impairment is a risk) and acetaminophen. PONV prophylaxis with dexamethasone and ondansetron.",
+    positioning:
+      "Supine with arms out on padded boards. Check and pad pressure points and protect the eyes; procedures are long with an open abdomen, so keep the forced-air warmer on.",
+    concerns:
+      "Bleeding 5–7% (the cyst wall and nearby vessels), sepsis under 5%, mortality 5–10%. Associated chronic pain makes multimodal analgesia worth planning.",
+    postop:
+      "PACU or ward; NG decompression as the surgeon wants. Recurrence 2–3%. Epidural or PCA with multimodal analgesia; early feeding, mobilization and Foley removal; DVT prophylaxis.",
+    sources: ["jaffe6-7.8"],
+    related: [
+      "setup-pancreatitis-drainage",
+      "setup-puestow",
+      "block-tap",
+      "ponv",
+    ],
+  },
+  {
+    id: "setup-puestow",
+    title: "Longitudinal pancreaticojejunostomy (Puestow): case setup",
+    aliases: [
+      "Puestow",
+      "pancreaticojejunostomy",
+      "chronic pancreatitis surgery",
+      "Frey",
+      "Beger",
+    ],
+    summary:
+      "Chronic pancreatitis with a dilated duct: opioid tolerance is the main anesthetic problem.",
+    jaffeSection: "7.8",
+    procedure:
+      "For chronic pancreatitis with a dilated, strictured duct (the 'chain of lakes'): through a midline or transverse incision the pancreas is exposed (Kocher maneuver and the lesser sac), the duct is found by aspiration or intraoperative ultrasound, opened along its length and sewn to a Roux-en-Y jejunal loop. Alternatives: Whipple for disease in the head, Frey or Beger head resections, rarely near-total pancreatectomy. 2–3 h; blood loss 300–400 mL; cefoxitin 2 g IV; heparin 5000 units subcutaneously. Pain score 6–8.",
+    preop:
+      "Ages 17–72, men 2.5:1; alcohol, biliary disease, idiopathic, trauma or familial. Expect chronic pain and opioid dependence; record the daily opioid dose. Check nutrition, glucose (pancreatic diabetes), electrolytes including calcium (hyperparathyroidism in under 5%), LFTs, renal function, CBC and ECG. Midazolam 1–2 mg IV; consider acetaminophen 1000 mg PO, and aprepitant 40–80 mg PO with a history of severe PONV. Discuss epidural analgesia with the surgeon.",
+    room: "Standard monitors and urine output; two large-bore IVs with warmed fluids; type and screen; arterial line as comorbidity warrants. Forced-air warming. NG tube. Glucose meter and insulin available.",
+    airway:
+      "General anesthesia with tracheal intubation, standard induction unless there is ileus or obstruction (then rapid sequence with cricoid pressure).",
+    maintenance:
+      "Standard maintenance; check glucose. Epidural (catheter at a mid-thoracic level matching the incision): bupivacaine 0.125–0.25% for analgesia (0.5% for a surgical block), usually 5–10 mL/h after a bolus; fentanyl 2 mcg/mL by infusion, or a single hydrophilic bolus (hydromorphone 0.1–0.4 mg or morphine 1–2 mg) with the first local anesthetic dose; expect hypotension (fluids, phenylephrine 50–100 mcg IV); hold epidural local anesthetic until the bleeding part is over; keep systemic opioids and benzodiazepines to a minimum. Without an epidural: ketamine 0.5 mg/kg before incision then 0.2 mg/kg/h; IV lidocaine 1.5 mg/kg bolus then an infusion; magnesium 2–4 g IV; NSAID (avoid if postop renal impairment is a risk) and acetaminophen. Ketamine is particularly suited to patients on chronic high-dose opioids. PONV prophylaxis with dexamethasone and ondansetron.",
+    positioning:
+      "Supine with arms out on padded boards. Check and pad pressure points and protect the eyes; procedures are long with an open abdomen, so keep the forced-air warmer on.",
+    concerns:
+      "Pain relief fails in 25–50%; pancreatic leak 5–10%; wound infection 5%; mortality 1–4%. New or worse glucose intolerance.",
+    postop:
+      "Monitor glucose. Epidural or PCA plus multimodal analgesia; recover on a ward used to epidural side effects. Early feeding and mobilization; DVT prophylaxis.",
+    sources: ["jaffe6-7.8"],
+    related: [
+      "opioid-convert",
+      "setup-whipple",
+      "setup-pancreatectomy",
+      "rx-ketamine-analgesic",
+    ],
+  },
+  {
+    id: "setup-pancreatectomy",
+    title: "Distal, subtotal or near-total pancreatectomy: case setup",
+    aliases: [
+      "distal pancreatectomy",
+      "subtotal pancreatectomy",
+      "Child procedure",
+      "near-total pancreatectomy",
+      "insulinoma resection",
+    ],
+    summary:
+      "Splenic vessels at risk; check glucose often, especially for insulinoma.",
+    jaffeSection: "7.8",
+    procedure:
+      "Distal pancreatectomy (open or laparoscopic) for tumors of the body and tail: the lesser sac is opened, the splenic artery and vein are tied at the line of division, the gland is stapled or sewn, and the spleen is removed or kept. Subtotal pancreatectomy resects to the mesenteric vessels; the Child (near-total) procedure leaves only a rim along the duodenum, mainly for chronic pancreatitis. Distal and subtotal 2–3 h, Child 3–4 h; blood loss 300–500 mL distal, 500–750 mL subtotal, 500–1000 mL Child; cefoxitin 2 g IV; heparin 5000 units subcutaneously. Pain score 6–8.",
+    preop:
+      "Indications: adenocarcinoma, islet cell tumors, cystic neoplasms, chronic pancreatitis, solid pseudopapillary tumors. Islet cell tumors may be part of MEN 1 (with parathyroid and pituitary adenomas): look for high calcium. Insulinoma: severe hypoglycemia, so glucose checks from the start; gastrinoma: peptic ulcer, reflux and diarrhea; VIPoma: massive watery diarrhea with low potassium; glucagonoma: hyperglycemia. Correct electrolytes before surgery. Tests: electrolytes with calcium and magnesium, glucose, LFTs, renal function, CBC, ECG. Midazolam 1–2 mg IV; acetaminophen 1000 mg PO; discuss epidural or TAP analgesia.",
+    room: "Standard monitors and urine output; arterial line; two 14–16 G IVs with warmed fluids and a rapid infuser; type and cross. Cell saver only if there is no cancer or infection. Forced-air warming. Glucose meter, dextrose and insulin at hand.",
+    airway:
+      "General anesthesia with tracheal intubation; rapid-sequence induction with cricoid pressure only for ileus or obstruction. Laparoscopic cases add pneumoperitoneum (see the laparoscopic splenectomy setup).",
+    maintenance:
+      "Standard maintenance with goal-directed fluids. Insulinoma: check glucose often; handling the tumor can release a surge of insulin. Epidural (catheter at a mid-thoracic level matching the incision): bupivacaine 0.125–0.25% for analgesia (0.5% for a surgical block), usually 5–10 mL/h after a bolus; fentanyl 2 mcg/mL by infusion, or a single hydrophilic bolus (hydromorphone 0.1–0.4 mg or morphine 1–2 mg) with the first local anesthetic dose; expect hypotension (fluids, phenylephrine 50–100 mcg IV); hold epidural local anesthetic until the bleeding part is over; keep systemic opioids and benzodiazepines to a minimum. Without an epidural: ketamine 0.5 mg/kg before incision then 0.2 mg/kg/h; IV lidocaine 1.5 mg/kg bolus then an infusion; magnesium 2–4 g IV; NSAID (avoid if postop renal impairment is a risk) and acetaminophen. PONV prophylaxis with dexamethasone and ondansetron.",
+    positioning:
+      "Supine with arms out on padded boards. Check and pad pressure points and protect the eyes; procedures are long with an open abdomen, so keep the forced-air warmer on.",
+    concerns:
+      "Bleeding from the splenic vessels; severe hypoglycemia with insulinoma; hypocalcemia; hypothermia. Mortality under 5%; distal resection: diabetes 5%, wound infection 5%, pancreatic fistula under 5%; also bile duct injury, duodenal necrosis and exocrine insufficiency after near-total resection.",
+    postop:
+      "PACU; NG decompression. Glucose control (near-total resection can cause diabetes that is very hard to control). Epidural or PCA plus multimodal analgesia; early feeding, mobilization and Foley removal; DVT prophylaxis.",
+    sources: ["jaffe6-7.8"],
+    related: [
+      "setup-lap-splenectomy",
+      "setup-whipple",
+      "rx-ketamine-analgesic",
+      "block-tap",
+    ],
+  },
+  {
+    id: "setup-whipple",
+    title: "Whipple resection (pancreaticoduodenectomy): case setup",
+    aliases: [
+      "Whipple",
+      "pancreaticoduodenectomy",
+      "PPPD",
+      "pylorus-preserving Whipple",
+      "total pancreatectomy",
+    ],
+    summary:
+      "4–6 h, 500–1500 mL blood loss: arterial line, two large-bore IVs, epidural, goal-directed fluids.",
+    jaffeSection: "7.8",
+    procedure:
+      "Usually for pancreatic cancer: resectability is judged first (liver or peritoneal metastases, superior mesenteric vessel involvement, mesenteric root or porta hepatis invasion stop a standard resection). The pancreatic head, duodenum, gallbladder and distal bile duct are removed, then the pancreas, bile duct and stomach or duodenum are joined to jejunum (pylorus-preserving or standard). Variants: total pancreatectomy and regional pancreatectomy with vein and artery reconstruction. Whipple 4–5 h, total 4–6 h, regional 5–6 h; blood loss 500–750 mL, 750–1000 mL and 750–1500 mL; cefoxitin 2 g IV; heparin 5000 units subcutaneously. Pain score 7–9.",
+    preop:
+      "Ages 40–80; jaundice and abdominal pain are common presenting symptoms; tobacco, diabetes, alcohol and pancreatitis are risk factors. Check volume status, electrolytes, glucose, LFTs, coagulation, renal function, CBC and ECG; Midazolam 1–2 mg IV; acetaminophen 1000 mg PO; aprepitant 40–80 mg PO with a history of severe PONV. Plan a thoracic epidural with the surgeon unless coagulopathy or sepsis rules it out; confirm placement with 50–100 mg lidocaine (1–2%) through the catheter.",
+    room: "Standard monitors, urine output and arterial line; central line or PA catheter and TEE for severe cardiac disease. Two 14–16 G IVs, warmed fluids and a rapid infuser; type and cross with blood immediately available; cell saver only if not cancer or infection. Forced-air warming.",
+    airway:
+      "General anesthesia with tracheal intubation; standard induction unless there is intestinal obstruction or ileus (then rapid sequence with cricoid pressure after NG suction). Restore volume first in a dehydrated patient and titrate the induction dose.",
+    maintenance:
+      "Standard maintenance. Goal-directed fluids to peripheral perfusion, urine output and the absence of a base deficit; generous fluid slows bowel recovery and lengthens stay. Epidural (catheter at a mid-thoracic level matching the incision): bupivacaine 0.125–0.25% for analgesia (0.5% for a surgical block), usually 5–10 mL/h after a bolus; fentanyl 2 mcg/mL by infusion, or a single hydrophilic bolus (hydromorphone 0.1–0.4 mg or morphine 1–2 mg) with the first local anesthetic dose; expect hypotension (fluids, phenylephrine 50–100 mcg IV); hold epidural local anesthetic until the bleeding part is over; keep systemic opioids and benzodiazepines to a minimum. Without an epidural: ketamine 0.5 mg/kg before incision then 0.2 mg/kg/h; IV lidocaine 1.5 mg/kg bolus then an infusion; magnesium 2–4 g IV; NSAID (avoid if postop renal impairment is a risk) and acetaminophen. Check glucose, calcium and hematocrit. PONV prophylaxis with dexamethasone and ondansetron.",
+    positioning:
+      "Supine; arms out on padded boards. Check and pad pressure points and protect the eyes; a long case with an open abdomen loses heat and fluid steadily.",
+    concerns:
+      "Major hemorrhage near the portal vein, SMV and splenic vein; large third-space losses; hypothermia; hyperglycemia, worst after total pancreatectomy. Mortality 5–10% (12% total, 15% regional).",
+    postop:
+      "PACU or ICU; extubate unless airway edema or cardiopulmonary status argue against it. Delayed gastric emptying 25%, pancreatic fistula 10–20%, sepsis 5–15%, hemorrhage 5%, MI 1–3%, biliary fistula under 2%. Brittle diabetes after total pancreatectomy. Epidural (on a ward used to its side effects) or PCA with multimodal analgesia; early feeding, mobilization and Foley removal; DVT prophylaxis.",
+    sources: ["jaffe6-7.8"],
+    related: [
+      "massive-transfusion",
+      "setup-pancreatectomy",
+      "neuraxial-dose",
+      "rx-ketamine-analgesic",
+    ],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({
