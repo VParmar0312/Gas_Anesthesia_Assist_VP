@@ -482,6 +482,60 @@ export const topics: Entry[] = [
     related: ["mtp-tally", "hemorrhage"],
   },
   {
+    id: "neuraxial-anatomy",
+    kind: "topic",
+    title: "Neuraxial anatomy and landmarks",
+    summary:
+      "Where the cord and dural sac end, surface landmarks, and the needle path for spinal and epidural.",
+    aliases: [
+      "Tuffier",
+      "Tuffier's line",
+      "spinal anatomy",
+      "epidural anatomy",
+      "conus",
+      "ligamentum flavum",
+      "paramedian",
+    ],
+    sources: ["mm7-ch45"],
+    quick: [
+      {
+        title: "Landmarks",
+        body: "C7 is the most prominent cervical spinous process (C2 is the first palpable). With the arms at the side, T7 is usually level with the inferior angles of the scapulae. Tuffier's line between the highest points of the iliac crests usually crosses the L4 body or the L4–L5 interspace. A line between the posterior superior iliac spines crosses the S2 foramina. The sacral hiatus is a depression above the coccyx, the entry for caudal blocks. Use ultrasound when landmarks cannot be felt.",
+      },
+      {
+        title: "Cord and dural sac",
+        body: "The cord ends at about L1 in adults and L3 in children (it rises with age), so a lumbar puncture below L1 (L3 in a child) usually avoids it; the cauda equina roots float and tend to be pushed aside. The dural sac and the subarachnoid and subdural spaces end at about S2 in adults and often S3 in children, which matters for caudal blocks. Cervical nerves exit above their vertebrae, from T1 down below them.",
+      },
+      {
+        title: "Midline needle path",
+        body: "Skin, subcutaneous tissue, supraspinous ligament, interspinous ligament (the needle feels anchored), then the ligamentum flavum (a clear rise in resistance). Epidural: sudden loss of resistance to air or saline as the needle enters the epidural space. Spinal: continue through the dura–arachnoid until CSF flows freely. Shallow bone is usually the lower spinous process; deeper bone is the upper spinous process or a lamina: redirect.",
+      },
+      {
+        title: "Paramedian approach",
+        body: "For difficult backs (arthritis, kyphoscoliosis, prior spine surgery) and often for thoracic epidurals. Raise the wheal 2 cm lateral to the inferior tip of the upper spinous process and aim 10–25° toward the midline. Shallow bone is the medial lower lamina: redirect mainly upward and slightly lateral. Deep bone is the lateral lamina: redirect slightly cephalad and more medial.",
+      },
+    ],
+    learn: [
+      {
+        title: "Vertebral column and ligaments",
+        body: "7 cervical, 12 thoracic and 5 lumbar vertebrae, the fused sacrum and the coccyx. The spinal canal is bounded by the body, pedicles, transverse processes, laminae and spinous process; pedicle notches form the intervertebral foramina. The anterior and posterior longitudinal ligaments lie in front; the ligamentum flavum, interspinous and supraspinous ligaments lie behind. Cervical and lumbar spinous processes are nearly horizontal, so the needle needs little cephalad angle; thoracic ones slant steeply down and overlap, so thoracic epidural needles need much more cephalad angle.",
+      },
+      {
+        title: "Meninges and spaces",
+        body: "Pia mater (on the cord), arachnoid mater and dura mater. CSF lies in the subarachnoid space between pia and arachnoid; the subdural space between arachnoid and dura is a poorly defined potential space; the epidural space lies between the dura and the ligamentum flavum. Dural sleeves follow nerve roots a short way out of the foramina, so blocks near a foramen can spread subdurally or intrathecally.",
+      },
+      {
+        title: "Blood supply",
+        body: "One anterior spinal artery (from the vertebral arteries) supplies the anterior two-thirds of the cord; two posterior spinal arteries supply the posterior third. Radicular arteries reinforce them; the largest, the artery of Adamkiewicz, nearly always arises on the left and supplies the anterior lower two-thirds of the cord. Injury to it can cause anterior spinal artery syndrome.",
+      },
+      {
+        title: "Positioning",
+        body: 'Sitting makes the midline easier to find, especially in obese patients; flexing the back ("like an angry cat") widens the interlaminar target and brings the spine nearer the skin. Lateral decubitus in a fetal position with an assistant is also common. Jackknife (prone) suits anorectal surgery with isobaric or hypobaric solutions, but CSF will not flow freely, so confirm by aspiration.',
+      },
+    ],
+    related: ["ob-neuraxial", "neuraxial-dose", "labor-epidural", "anticoag"],
+  },
+  {
     id: "ob-neuraxial",
     kind: "topic",
     title: "Obstetric neuraxial doses",

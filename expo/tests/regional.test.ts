@@ -108,3 +108,15 @@ test("PENG and iPACK carry their sources' technique, volume and evidence", () =>
   assert.match(b("block-ipack").volume, /20–25 mL/);
   assert.match(b("block-ipack").indications, /does not support routine use/);
 });
+
+test("neuraxial anatomy topic (H-20) carries the source's levels and landmarks", async () => {
+  const t = JSON.stringify(catalog.find((e) => e.id === "neuraxial-anatomy"));
+  for (const s of [
+    "L1 in adults and L3 in children",
+    "S2 in adults",
+    "L4 body or the L4–L5 interspace",
+    "2 cm lateral",
+    "10–25°",
+  ])
+    assert.ok(t.includes(s), s);
+});

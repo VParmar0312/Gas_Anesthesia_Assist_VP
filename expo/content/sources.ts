@@ -720,10 +720,10 @@ Object.assign(sources, {
     title:
       "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 45 (Spinal, Epidural, & Caudal Blocks)",
     version:
-      "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 45, Table 45–2",
+      "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 45, Table 45–2; anatomy, surface anatomy, positioning and approaches (read 2 December 2026)",
     url: "",
     checked: "2026-12-01",
     scope:
-      "Factors affecting spinal spread: baricity, position, dose and site most important; age, height, volume and pregnancy among the others",
+      "Factors affecting spinal spread: baricity, position, dose and site most important; age, height, volume and pregnancy among the others; vertebral and meningeal anatomy, cord and dural sac levels, landmarks, midline and paramedian approaches",
   },
 });
