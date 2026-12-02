@@ -8,7 +8,7 @@ at, the source used and where the change is logged.
 **How to use it in TestFlight:** open each route in the app (Library search finds every entry by name), compare with
 the source, and write the result in the last column. Answers move to `ops/DECISIONS.md` like any owner decision.
 
-**Status on 2 December 2026 (twenty-eighth run):** 43 items. Phase V (verification of every v1 drug, calculator and protocol against the
+**Status on 2 December 2026 (twenty-eighth run):** 44 items. Phase V (verification of every v1 drug, calculator and protocol against the
 textbooks, 98 ledger rows) adds items here as each row is done.
 
 | # | Area and where in the app | What to check | Source used | Logged in | Attending result |
@@ -56,3 +56,4 @@ textbooks, 98 ledger rows) adds items here as each row is done.
 | 41 | **Case setup: laparoscopic cholecystectomy (new).** Library → Laparoscopic cholecystectomy: case setup | The setup format (eight sections) and its content: insufflation pressures, cefazolin 2 g, fluids 8–12 mL/kg/h, positioning, complications, PONV and discharge | Jaffe 6e section 7.7 | M-01 | |
 | 42 | **Case setup: laparoscopic appendectomy (new).** Library → Laparoscopic appendectomy: case setup | Rapid-sequence induction doses and cricoid pressure as Jaffe states them, fluids 3–5 mL/kg/h, antibiotics, outcomes | Jaffe 6e section 7.7 | M-J7.7 | |
 | 43 | **Case setups: fundoplication, Heller myotomy, laparoscopic inguinal hernia (new).** Library → each setup by name | Dilator passage wording, rapid-sequence induction for reflux and achalasia, the hernia emergence and discharge advice | Jaffe 6e section 7.7 | M-J7.7 | |
+| 44 | **Case setups: laparoscopic splenectomy and bowel resection (new).** Library → each setup by name | Platelet timing after splenic vessel ligation, vaccines, ERAS premedication doses (gabapentin 300–600 mg, celecoxib 200 mg), antibiotic choices | Jaffe 6e section 7.7 | M-J7.7 | |
