@@ -18,6 +18,7 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 | ID | Raised | Item | Choices | If undecided | Evidence |
 |---|---|---|---|---|---|
+| GAS2-26 | 2026-12-03 | Siri and free text. Siri requests may be processed by Apple outside Gas, before Gas's on-device de-identifier can run (D-07); which parts stay on the device is being checked (B-29b) | (a) Siri takes only fixed choices (anesthesia type, ASA, age category, procedure category, blocks) and Gas entries; spoken plans and notes stay in Gas's own dictation; (b) also allow a free-text procedure name through Siri | (a): fixed choices only; the Siri rows proceed without free text | `ops/design/SIRI.md` §2; ledger B-29h |
 | GAS2-05 | 2026-11-28 | Accept ADR-001 (filing) and ADR-002 (privacy, de-identification) | Accept / change | They guide the build as proposals; changes later cost rework | `ops/adr/` |
 | GAS2-07 | 2026-11-28 | Release thresholds for AI features | Proposed: de-identification recall ≥ 99% overall and 100% for MRN and date of birth; extraction ≥ 95% per ACGME field, ≥ 90% for other fields; citation validity 100% | E-24 blocked; nothing ships | ADR-002 §4; D-09 |
 | GAS2-12 | 2026-11-28 | Off-pump cardiac minimum | Capnolog shows "off-pump (no CPB) 10"; the 2026 PR text states 20 cardiac with 10 on bypass and no off-pump number. Gas shows only what the PR states, unless you know a Review Committee document that says otherwise | Gas shows 20 / 10 only | `ops/ACGME-RULES.md` §2 |
