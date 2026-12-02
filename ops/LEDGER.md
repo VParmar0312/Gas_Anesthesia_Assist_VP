@@ -22,7 +22,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | H. Regional anesthesia atlas | 26 | 35 | In progress |
 | I. Program director side | 0 | 20 | Not started |
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
-| M. Case setup reference (Jaffe first) | 0 | 59 | Not started |
+| M. Case setup reference (Jaffe first) | 1 | 59 | In progress |
 | N. Guideline watch and content updates | 0 | 14 | Not started |
 | V. Verification of v1 content against the textbooks | 3 | 98 | In progress |
 | R. Continuous improvement loop | 0 | 3 | Not started |
@@ -464,7 +464,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 
 | Item | Status | Evidence | Notes |
 |---|---|---|---|
-| M-01 Case setup reference: structure and template | todo |  | Per case: room setup, monitors, lines, airway, drugs drawn up, positioning, special equipment, anesthetic options, key concerns, postop; Jaffe 6e first, then M&M, Barash, Miller Basics, subspecialty books and current guidelines (D-18) |
+| M-01 Case setup reference: structure and template | done | commit 33ddcf9; expo/content/caseSetups.ts; /library/setup-lap-chole; tests/case-setups.test.ts (3); render check 0 errors | Per case: room setup, monitors, lines, airway, drugs drawn up, positioning, special equipment, anesthetic options, key concerns, postop; Jaffe 6e first, then M&M, Barash, Miller Basics, subspecialty books and current guidelines (D-18) Template proven on Jaffe 7.7 laparoscopic cholecystectomy |
 | M-02 Room setup by case type (general, cardiac, neuro, OB, peds, thoracic, vascular, trauma, NORA) | todo |  | MS MAIDS per case type |
 | M-03 Cheat sheets | todo |  | Vargo parity; one per topic, sourced |
 | M-04 CABG and cardiac setup step by step | todo |  | Setup to separation from bypass (Vargo parity); Barash 9e ch 39, M&M ch 22 |
@@ -487,7 +487,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | M-J7.4 Setups: Jaffe 7.4 Colorectal Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
 | M-J7.5 Setups: Jaffe 7.5 Hepatic Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
 | M-J7.6 Setups: Jaffe 7.6 Biliary Tract Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
-| M-J7.7 Setups: Jaffe 7.7 Laparoscopic General Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J7.7 Setups: Jaffe 7.7 Laparoscopic General Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines 2026-12-02 (27th): laparoscopic cholecystectomy done as the M-01 example (setup-lap-chole); the other 7.7 procedures remain |
 | M-J7.8 Setups: Jaffe 7.8 Pancreatic Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
 | M-J7.9 Setups: Jaffe 7.9 Peritoneal Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
 | M-J7.10 Setups: Jaffe 7.10 Breast Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
