@@ -452,6 +452,20 @@ Object.assign(sources, {
   },
 });
 
+// G-19 (read 2 December 2026, full text via PubMed Central).
+Object.assign(sources, {
+  "vandenberk-2016-qtc": {
+    id: "vandenberk-2016-qtc",
+    title:
+      "Which QT correction formulae to use for QT monitoring? (Vandenberk et al.)",
+    version: "J Am Heart Assoc 2016;5(6):e003264; PMID 27317349; PMC4937268",
+    url: "https://doi.org/10.1161/JAHA.116.003264",
+    checked: "2026-12-02",
+    scope:
+      "Bazett, Fridericia, Framingham, Hodges and Rautaharju formulae; Fridericia and Framingham best rate correction; clinical standards 450 ms (men) and 470 ms (women)",
+  },
+});
+
 // G-30 (read 2 December 2026).
 Object.assign(sources, {
   "millers-basics8-ch49": {

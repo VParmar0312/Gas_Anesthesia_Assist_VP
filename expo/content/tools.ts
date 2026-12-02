@@ -64,6 +64,7 @@ import {
   rcri,
 } from "../utils/riskScores";
 import { ratioLabel, transfusionTally } from "../utils/transfusion";
+import { qtc, Sex } from "../utils/qtc";
 import {
   Agent,
   AGENT_TABLE,
@@ -1455,6 +1456,34 @@ export const toolDefinitions: ToolDefinition[] = [
           label: "Risk",
           value: `${r.level}: respiratory failure in ${r.incidence}`,
         },
+      ];
+    },
+  },
+  {
+    id: "qtc",
+    kind: "clinical",
+    title: "QTc (rate-corrected QT)",
+    scope:
+      "Adults in sinus rhythm with QRS ≤ 120 ms, where the formulae were compared. Bazett, the most used, overcorrects at faster rates; Fridericia and Framingham corrected best. Measure QT in the lead with the longest interval and compare like with like over time.",
+    formula:
+      "RR (s) = 60 ÷ HR. Bazett QT ÷ √RR; Fridericia QT ÷ ∛RR; Framingham QT + 0.154 (1 − RR); Hodges QT + 0.00175 (HR − 60); Rautaharju QT − 0.185 (RR − 1) + 0.006 for men (all in seconds, shown in ms). Compared with the clinical standards of 450 ms (men) and 470 ms (women).",
+    fields: [
+      field("qt", "Measured QT", "ms", 100, 1000),
+      field("hr", "Heart rate", "bpm", 20, 250),
+    ],
+    choices: [{ id: "sex", label: "Sex", values: ["Male", "Female"] }],
+    sources: ["vandenberk-2016-qtc"],
+    calculate: (v) => {
+      const r = qtc(n(v, "qt"), n(v, "hr"), v.sex as Sex);
+      const show = (x: number) =>
+        `${Math.round(x)} ms (${Math.round(x) > r.limit ? "above" : "at or below"} ${r.limit})`;
+      return [
+        { label: "Fridericia", value: show(r.fridericia) },
+        { label: "Framingham", value: show(r.framingham) },
+        { label: "Bazett", value: show(r.bazett) },
+        { label: "Hodges", value: show(r.hodges) },
+        { label: "Rautaharju", value: show(r.rautaharju) },
+        { label: "RR interval", value: `${Math.round(r.rrMs)} ms` },
       ];
     },
   },

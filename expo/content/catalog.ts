@@ -200,6 +200,12 @@ export const toolsCatalog: Entry[] = [
     ["mm7-ch5", "mm7-ch20"],
   ],
   [
+    "qtc",
+    "QTc (rate-corrected QT)",
+    "Fridericia, Framingham, Bazett, Hodges and Rautaharju against 450 / 470 ms",
+    ["vandenberk-2016-qtc"],
+  ],
+  [
     "fresh-gas",
     "Fresh gas flow and carbon footprint",
     "Agent, flow and time to driving miles and kg CO₂e; low-flow O₂ setting",
