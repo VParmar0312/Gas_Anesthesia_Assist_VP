@@ -22,7 +22,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | H. Regional anesthesia atlas | 26 | 35 | In progress |
 | I. Program director side | 0 | 20 | Not started |
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
-| M. Case setup reference (Jaffe first) | 7 | 59 | In progress |
+| M. Case setup reference (Jaffe first) | 8 | 59 | In progress |
 | N. Guideline watch and content updates | 0 | 14 | Not started |
 | V. Verification of v1 content against the textbooks | 3 | 98 | In progress |
 | R. Continuous improvement loop | 0 | 3 | Not started |
@@ -493,7 +493,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | M-J7.10 Setups: Jaffe 7.10 Breast Surgery | done | commit f856746; expo/content/caseSetups.ts: breast biopsy/lumpectomy, sentinel node and axillary surgery, mastectomy with or without reconstruction; tests/case-setups.test.ts (14); rendered, 0 errors | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines Every procedure in Jaffe 6e 7.10 |
 | M-J7.11 Setups: Jaffe 7.11 Endocrine Surgery | done | commit 05bda8d; expo/content/caseSetups.ts: thyroglossal duct cyst, thyroidectomy, parathyroidectomy, open adrenalectomy (laparoscopic adrenalectomy under M-J7.7); tests/case-setups.test.ts (13); rendered, 0 errors | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines 2026-12-03 (29th): thyroidectomy done (setup-thyroidectomy); remaining: thyroglossal duct cyst (file 1258_ p 112), parathyroidectomy (p 129), open adrenalectomy (pp 139 to 1400_ p 18; laparoscopic adrenalectomy already in setup-lap-adrenalectomy) Every procedure in Jaffe 6e 7.11 |
 | M-J7.12 Setups: Jaffe 7.12 Liver/Kidney/Pancreas Transplantation | done | commit 42e08a8; expo/content/caseSetups.ts setup-kidney-transplant, setup-kidney-pancreas-transplant, setup-donor-nephrectomy, setup-graft-nephrectomy, setup-liver-transplant, setup-donor-hepatectomy, setup-organ-procurement; test "M-J7.12 transplant setups carry Jaffe's key facts"; render-check 7 pages errors 0 | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines Liver donor also cites Jaffe 7.5; misprinted values left out; TestFlight item 52 |
-| M-J7.13 Setups: Jaffe 7.13 Trauma Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J7.13 Setups: Jaffe 7.13 Trauma Surgery | done | commit 8b72034; expo/content/caseSetups.ts: 11 setups (setup-trauma-airway, setup-chest-tube, setup-ed-thoracotomy, setup-neck-trauma, setup-cardiac-trauma, setup-great-vessel-injury, setup-tracheobronchial-injury, setup-damage-control-laparotomy, setup-liver-spleen-trauma, setup-abdominal-vascular-trauma, setup-pediatric-trauma-access); test "M-J7.13 trauma setups carry Jaffe's key facts"; render-check 11 pages errors 0 | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines Section spans files 1400_ and 1528_; TestFlight item 53 |
 | M-J8.1 Setups: Jaffe 8.1 Gynecologic Oncology | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
 | M-J8.2 Setups: Jaffe 8.2 Gynecology/Infertility Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
 | M-J8.3 Setups: Jaffe 8.3 Obstetric Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
