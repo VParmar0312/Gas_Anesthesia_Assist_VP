@@ -527,6 +527,21 @@ Object.assign(sources, {
   },
 });
 
+// M-J7.6 biliary tract surgery (read 3 December 2026; file 1137_).
+Object.assign(sources, {
+  "jaffe6-7.6": {
+    id: "jaffe6-7.6",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., section 7.6 (Biliary Tract Surgery)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; open cholecystectomy and common bile duct exploration, biliary drainage procedures, excision of bile duct tumor, choledochal cyst excision, and the anesthetic considerations for biliary tract surgery",
+    url: "",
+    checked: "2026-12-03",
+    scope:
+      "Obstructive jaundice preparation (vitamin K, bile salts), sphincter of Oddi spasm management, rapid-sequence induction when at risk, fluids, blood loss and outcome figures",
+  },
+});
+
 // M-J7.4 colorectal surgery (read 3 December 2026; files 1037_ and 1137_).
 Object.assign(sources, {
   "jaffe6-7.4": {
@@ -601,7 +616,7 @@ Object.assign(sources, {
     title:
       "Anesthesiologist's Manual of Surgical Procedures, 6th ed., section 7.5 (Hepatic Surgery)",
     version:
-      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; anesthetic considerations for hepatic procedures (hepatic resection, hepatorrhaphy)",
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; hepatic resection, hepatorrhaphy, and the anesthetic considerations for hepatic procedures",
     url: "",
     checked: "2026-12-03",
     scope:

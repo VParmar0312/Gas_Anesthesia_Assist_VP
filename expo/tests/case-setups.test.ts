@@ -334,3 +334,17 @@ test("M-J7.4 colorectal setups carry Jaffe's key facts", () => {
   );
   assert.match(g("setup-fecal-incontinence").room, /3–5 mL\/kg\/h/);
 });
+
+test("M-J7.5 and M-J7.6 hepatic and biliary setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(g("setup-hepatic-resection").maintenance, /at least 12 mm Hg/);
+  assert.match(g("setup-hepatic-resection").procedure, /10–14 mm Hg/);
+  assert.match(g("setup-hepatorrhaphy").procedure, /48–72 h/);
+  assert.match(
+    g("setup-open-cholecystectomy").airway,
+    /naloxone in 40 mcg increments/,
+  );
+  assert.match(g("setup-biliary-drainage").maintenance, /Bacteremia/);
+  assert.match(g("setup-bile-duct-tumor").procedure, /500–5000 mL/);
+  assert.match(g("setup-choledochal-cyst").procedure, /2–4 h/);
+});

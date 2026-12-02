@@ -2351,6 +2351,208 @@ export const caseSetups: CaseSetup[] = [
       "ponv",
     ],
   },
+  {
+    id: "setup-hepatic-resection",
+    title: "Open hepatic resection: case setup",
+    aliases: [
+      "hepatectomy",
+      "liver resection",
+      "right hepatectomy",
+      "segmentectomy",
+      "Pringle maneuver",
+    ],
+    summary:
+      "Blood loss is the main predictor of outcome: low CVP, blood ahead, no cell saver with cancer.",
+    jaffeSection: "7.5",
+    procedure:
+      "Anatomic (hilar dissection first) or nonanatomic (tumor with a 1–2 cm margin, favored in cirrhosis) resection for HCC, metastases (mostly colorectal) or adenoma, with intraoperative ultrasound, ablation devices, water-jet or ultrasonic dissection; a Pringle maneuver may be used. Bleeding comes from intrahepatic portal and hepatic veins and can be massive within minutes. Laparoscopic minor resections use 10–14 mm Hg pneumoperitoneum with CVP under 5 mm Hg. Upper midline with right subcostal extension; right or left lobectomy or trisegmentectomy 3–8 h (blood loss 50–800 mL), left lateral segmentectomy under 3 h; vancomycin or cefazolin IV; grounding pads for possible ablation. Pain score 7–8.",
+    preop:
+      "Primary or metastatic tumors (usually colorectal); liver function is often normal outside cirrhosis. Ascites can compromise breathing (CXR). Assess volume status before induction (skin turgor, urine output, orthostatic BP and HR); tumors near major vessels can impede venous return (CT/MRI). Coagulopathy depends on how much function is lost (the liver makes every factor except VIII). Abnormal LFTs in an elective case need a full workup first (old results, hepatitis serology, ultrasound for cholestasis): surgery during acute hepatitis carries high mortality. Tests: LFTs, albumin, CBC, PT, PTT, platelets, imaging; type and cross 2–4 U PRBC. Midazolam 1–2 mg IV; vitamin K 10 mg IV or PO 24 h before if PT is much prolonged, FFP for rapid correction; LMWH is often started 2–12 h before; aprepitant 40–80 mg PO with a history of severe PONV; discuss a TAP block (an epidural carries hematoma risk if coagulopathy develops). Cirrhotic patients with platelets under 80,000, portal hypertension with varices, ascites, low albumin or a prolonged INR are usually not candidates for major resection.",
+    room: "Standard monitors, urine output, arterial line ± CVP and TEE (place them before resection starts if its extent is unknown). Two 14–16 G IVs, fluid warmer, humidified gases, rapid-transfusion device; balanced salt solution 10–20 mL/kg/h guided by goal-directed measures; at least 2 U PRBC ahead, with FFP and platelets available. No cell saver with cancer. Phenylephrine and epinephrine infusions ready. Forced-air warmer.",
+    airway:
+      "General anesthesia with tracheal intubation and standard induction after restoring volume. Rapid-sequence induction with cricoid pressure for trauma or ascites; etomidate 0.2–0.4 mg/kg or ketamine 1–3 mg/kg instead of propofol if unstable.",
+    maintenance:
+      "Standard maintenance; nitrous oxide only if bowel distension will not hamper exposure. Low CVP (under 5 mm Hg) reduces hepatic venous congestion and bleeding but raises the risk of renal failure; euvolemia (CVP 7–10 mm Hg) bleeds more. For total vascular exclusion, raise CVP to at least 12 mm Hg with rapid fluid before clamping. After a major resection, cardiac output and heart rate rise and SVR falls. Note the duration of any Pringle maneuver (most tolerate 15–20 min). Extensive microwave or radiofrequency ablation can cause hemoglobinuria: mannitol and furosemide reduce the risk of acute tubular necrosis.",
+    positioning:
+      "Supine with arms out on padded boards; check and pad pressure points and protect the eyes. Keep core temperature normal throughout with forced air and warmed fluids.",
+    concerns:
+      "Massive hemorrhage within minutes from intrahepatic portal and hepatic veins; coagulopathy; postoperative liver dysfunction. Mortality under 2–5% (left lateral under 1%); ascites 10–30%, wound infection 5–10%, liver failure under 5%, bile leak under 5%, postoperative bleeding under 2–5%.",
+    postop:
+      "Most go to PACU then ward and home in 4–5 days in Jaffe's surgeon's experience. ICU after major resections; consider staying ventilated after major blood loss. Liver function may worsen after surgery even if normal before (loss of mass, ischemia from occlusion); watch for hypoglycemia, electrolyte imbalance, hypothermia, DIC and bleeding. Over 90% develop some respiratory complication (atelectasis, effusion, pneumonia). PCA with TAP blocks and nonopioids; IV acetaminophen only as liver function allows; PONV prophylaxis with dexamethasone and ondansetron; maintain normoglycemia; DVT prophylaxis; ABG and CXR.",
+    sources: ["jaffe6-7.5"],
+    related: [
+      "setup-donor-hepatectomy",
+      "massive-transfusion",
+      "block-tap",
+      "hepatic-labs",
+    ],
+  },
+  {
+    id: "setup-hepatorrhaphy",
+    title: "Hepatorrhaphy for liver laceration: case setup",
+    aliases: [
+      "hepatorrhaphy",
+      "liver laceration repair",
+      "perihepatic packing",
+    ],
+    summary:
+      "Trauma: rapid sequence, blood running, warm the patient to prevent coagulopathy.",
+    jaffeSection: "7.5",
+    procedure:
+      "Suture, packing, inflow occlusion (Pringle) or resection of devitalized liver for lacerations still bleeding after observation or embolization; hepatic vein clamping for back-bleeding; if bleeding cannot be controlled, pack and close with removal at 48–72 h. Midline incision; 1–2 h; blood loss about 300–2000 mL; cefazolin 2 g IV. Pain score 7–9.",
+    preop:
+      "Bleeding liver laceration after trauma (blunt or penetrating), surgery, adenoma or needle biopsy. Assess volume status (BP, HR, orthostatic signs, urine output) and restore it; coagulopathy follows the extent of hepatic injury and transfusion; type and cross at least 2–4 U PRBC; CBC, PT, PTT, platelets. Trauma patients need rapid-sequence induction (full stomach). See also the liver and spleen trauma setup.",
+    room: "Standard monitors, urine output, arterial line ± CVP and TEE (place them before resection starts if its extent is unknown). Two 14–16 G IVs, fluid warmer, humidified gases, rapid-transfusion device; balanced salt solution 10–20 mL/kg/h guided by goal-directed measures; at least 2 U PRBC ahead, with FFP and platelets available. No cell saver with cancer. Phenylephrine and epinephrine infusions ready. Forced-air warmer.",
+    airway:
+      "General anesthesia with tracheal intubation and standard induction after restoring volume. Rapid-sequence induction with cricoid pressure for trauma or ascites; etomidate 0.2–0.4 mg/kg or ketamine 1–3 mg/kg instead of propofol if unstable.",
+    maintenance:
+      "Standard maintenance; nitrous oxide only if bowel distension will not hamper exposure. Low CVP (under 5 mm Hg) reduces hepatic venous congestion and bleeding but raises the risk of renal failure; euvolemia (CVP 7–10 mm Hg) bleeds more. For total vascular exclusion, raise CVP to at least 12 mm Hg with rapid fluid before clamping. After a major resection, cardiac output and heart rate rise and SVR falls. Note the duration of any Pringle maneuver (most tolerate 15–20 min).",
+    positioning:
+      "Supine; check and pad pressure points and protect the eyes. Correct hypothermia, which drives coagulopathy.",
+    concerns:
+      "Continued bleeding 2–3%, biliary fistula, perihepatic abscess, intrahepatic hematoma, arterioportal fistula, hepatic and renal failure. Mortality 1–2%.",
+    postop:
+      "ICU after major resections; consider staying ventilated after major blood loss. Liver function may worsen after surgery even if normal before (loss of mass, ischemia from occlusion); watch for hypoglycemia, electrolyte imbalance, hypothermia, DIC and bleeding. Over 90% develop some respiratory complication (atelectasis, effusion, pneumonia). PCA with TAP blocks and nonopioids; IV acetaminophen only as liver function allows; PONV prophylaxis with dexamethasone and ondansetron; maintain normoglycemia; DVT prophylaxis; ABG and CXR.",
+    sources: ["jaffe6-7.5"],
+    related: [
+      "setup-liver-spleen-trauma",
+      "massive-transfusion",
+      "mtp-tally",
+      "setup-damage-control-laparotomy",
+    ],
+  },
+  {
+    id: "setup-open-cholecystectomy",
+    title: "Open cholecystectomy and common bile duct exploration: case setup",
+    aliases: [
+      "open cholecystectomy",
+      "common bile duct exploration",
+      "choledochotomy",
+      "converted lap chole",
+    ],
+    summary:
+      "Often a conversion or a sick patient; rapid sequence if at risk; cholangiogram may need spasm management.",
+    jaffeSection: "7.6",
+    procedure:
+      "Now rare: for difficult gallbladders (inflammation, adhesions, coagulopathy, cirrhosis) or conversion from laparoscopy (about 5%), sometimes urgently after an injury with bleeding or sepsis. Right subcostal, paramedian or midline incision; ± cholangiogram (adds 10–15 min); common duct exploration through a choledochotomy closed over a T-tube adds 30 min to over 1 h. 45–90 min (exploration 1–2.5 h); blood loss minimal to 250 mL; ampicillin, piperacillin or mezlocillin 1–3 g IV ± gentamicin, or cefotetan 2 g IV. Pain score 6–7.",
+    preop:
+      "Very mixed group. Cirrhosis, even mild, raises the risk (hemorrhage, postoperative liver failure); bile duct tumor patients are usually jaundiced and may have a transhepatic drain or stent. Pain splints breathing; tachypnea and respiratory alkalosis may mean sepsis or just pain. Dehydration from fever and vomiting: check orthostatic BP and HR and give fluid (10–15 mL/kg before induction may be needed). Epigastric pain can mimic myocardial ischemia (ECG). Peritonitis with ileus: full-stomach precautions (laparoscopy contraindicated). Obstructive jaundice: oral bile salts or lactulose may help prevent postoperative renal insufficiency; vitamin K if PT is prolonged (10 mg IV or SC; or 10 mg/d PO or IM for 3 days). Tests: CBC with differential and platelets, coagulation, bilirubin, AST, ALT, alkaline phosphatase, albumin, UA, ECG; type and screen. Ranitidine 50 mg IV if at risk of aspiration; acetaminophen 1000 mg PO; aprepitant 40 mg PO with a history of severe PONV; discuss TAP or thoracic epidural.",
+    room: "Standard monitors; one or two 16–18 G IVs sized to the risk of blood loss; balanced salt solution 5–8 mL/kg/h guided by goal-directed measures; type and screen. C-arm for cholangiography.",
+    airway:
+      "General anesthesia with tracheal intubation: standard induction, or rapid-sequence induction if at risk of aspiration. Jaffe notes meperidine 0.5–0.6 mg/kg IV is thought to cause less sphincter of Oddi spasm than other opioids; opioid-induced spasm (which can spoil a cholangiogram) can be reversed with naloxone in 40 mcg increments, and atropine 0.4–0.6 mg or glycopyrrolate 0.2–0.3 mg may help.",
+    maintenance:
+      "Standard maintenance with muscle relaxation (needed for exposure and closure). Extubate awake with reflexes back if aspiration was a risk. Surgeon infiltration or TAP block; IV acetaminophen if the oral dose was over 4–6 h ago; PONV prophylaxis with dexamethasone and ondansetron.",
+    positioning:
+      "Supine with arms out on padded boards; check and pad pressure points and protect the eyes. Leave room for intraoperative x-ray if a cholangiogram is planned.",
+    concerns:
+      "Bile leak 0–9%, pancreatitis 0–5%, bile duct injury up to 0.25%; cardiac and respiratory complications are rare but the leading cause of death. Mortality 0.1% under 50 and 0.5% over 50 for cholecystectomy; duct exploration 0–1.5% under 60 and 5% in the elderly.",
+    postop:
+      "Monitor for hypoxemia from ventilatory impairment and atelectasis; give oxygen; CXR if pneumothorax or subcutaneous emphysema is suspected. PCA with nonopioids and TAP block or epidural; avoid prolonged meperidine PCA (normeperidine seizures). PONV protocol; early feeding, Foley removal and mobilization; DVT prophylaxis. PACU then ward.",
+    sources: ["jaffe6-7.6"],
+    related: ["setup-lap-chole", "setup-biliary-drainage", "block-tap", "ponv"],
+  },
+  {
+    id: "setup-biliary-drainage",
+    title:
+      "Biliary drainage procedures (hepaticojejunostomy, bypass, sphincteroplasty): case setup",
+    aliases: [
+      "hepaticojejunostomy",
+      "choledochojejunostomy",
+      "cholecystojejunostomy",
+      "transduodenal sphincteroplasty",
+      "bile duct injury repair",
+    ],
+    summary:
+      "Jaundiced, malnourished, stented patients: bacteremia when stents are handled; vitamin K.",
+    jaffeSection: "7.6",
+    procedure:
+      "Under general anesthesia through an upper midline or right subcostal incision: Roux-en-Y choledochojejunostomy or hepaticojejunostomy (the standard, often for bile duct injury after laparoscopic cholecystectomy; deep porta hepatis dissection, often with adhesions), cholecystojejunostomy (palliation of malignant distal obstruction), or transduodenal sphincteroplasty after failed ERCP. Previous right upper quadrant surgery or cirrhosis lengthens the case and raises blood loss. Stay 5–7 days after sphincteroplasty.",
+    preop:
+      "Very mixed group. Cirrhosis, even mild, raises the risk (hemorrhage, postoperative liver failure); bile duct tumor patients are usually jaundiced and may have a transhepatic drain or stent. Pain splints breathing; tachypnea and respiratory alkalosis may mean sepsis or just pain. Dehydration from fever and vomiting: check orthostatic BP and HR and give fluid (10–15 mL/kg before induction may be needed). Epigastric pain can mimic myocardial ischemia (ECG). Peritonitis with ileus: full-stomach precautions (laparoscopy contraindicated). Obstructive jaundice: oral bile salts or lactulose may help prevent postoperative renal insufficiency; vitamin K if PT is prolonged (10 mg IV or SC; or 10 mg/d PO or IM for 3 days). Tests: CBC with differential and platelets, coagulation, bilirubin, AST, ALT, alkaline phosphatase, albumin, UA, ECG; type and screen. Ranitidine 50 mg IV if at risk of aspiration; acetaminophen 1000 mg PO; aprepitant 40 mg PO with a history of severe PONV; discuss TAP or thoracic epidural. Jaundice, fat-soluble vitamin deficiency, malnutrition and pancreatic cancer are common; most have had several stents or drains, with colonized bile and earlier cholangitis.",
+    room: "Standard monitors; one or two 16–18 G IVs sized to the risk of blood loss; balanced salt solution 5–8 mL/kg/h guided by goal-directed measures; type and screen. C-arm for cholangiography.",
+    airway:
+      "General anesthesia with tracheal intubation: standard induction, or rapid-sequence induction if at risk of aspiration. Jaffe notes meperidine 0.5–0.6 mg/kg IV is thought to cause less sphincter of Oddi spasm than other opioids; opioid-induced spasm (which can spoil a cholangiogram) can be reversed with naloxone in 40 mcg increments, and atropine 0.4–0.6 mg or glycopyrrolate 0.2–0.3 mg may help.",
+    maintenance:
+      "Standard maintenance with muscle relaxation (needed for exposure and closure). Extubate awake with reflexes back if aspiration was a risk. Surgeon infiltration or TAP block; IV acetaminophen if the oral dose was over 4–6 h ago; PONV prophylaxis with dexamethasone and ondansetron. Bacteremia is common when stents are manipulated: watch for sepsis.",
+    positioning:
+      "Supine with arms out on padded boards; check and pad pressure points and protect the eyes. Leave room for intraoperative x-ray if a cholangiogram is planned.",
+    concerns:
+      "Bacteremia and sepsis from colonized stents; bleeding with cirrhosis or reoperation; morbidity follows the indication more than the procedure.",
+    postop:
+      "Monitor for hypoxemia from ventilatory impairment and atelectasis; give oxygen; CXR if pneumothorax or subcutaneous emphysema is suspected. PCA with nonopioids and TAP block or epidural; avoid prolonged meperidine PCA (normeperidine seizures). PONV protocol; early feeding, Foley removal and mobilization; DVT prophylaxis.",
+    sources: ["jaffe6-7.6"],
+    related: [
+      "setup-open-cholecystectomy",
+      "setup-bile-duct-tumor",
+      "setup-whipple",
+      "block-tap",
+    ],
+  },
+  {
+    id: "setup-bile-duct-tumor",
+    title: "Excision of bile duct tumor (cholangiocarcinoma): case setup",
+    aliases: [
+      "cholangiocarcinoma",
+      "Klatskin tumor",
+      "hilar cholangiocarcinoma",
+      "bile duct resection",
+    ],
+    summary:
+      "3–8 h, 500–5000 mL if liver resection or portal hypertension: arterial line, large-bore access, ICU.",
+    jaffeSection: "7.6",
+    procedure:
+      "Proximal (Klatskin) and mid-duct tumors: bile duct excision to the hepatic bifurcation with Roux-en-Y hepaticojejunostomy, often with a major hepatic resection (always assume it); distal tumors: pancreaticoduodenectomy (see the Whipple setup). Many prove unresectable at operation; intraoperative radiation may be used. Long midline or subcostal incision; 3–8 h; blood loss 500–5000 mL; ampicillin, piperacillin or mezlocillin 1–3 g IV ± gentamicin, or cefotetan 2 g IV, plus fluconazole 200 mg IV, adjusted to bile cultures. Pain score 7–8.",
+    preop:
+      "Very mixed group. Cirrhosis, even mild, raises the risk (hemorrhage, postoperative liver failure); bile duct tumor patients are usually jaundiced and may have a transhepatic drain or stent. Pain splints breathing; tachypnea and respiratory alkalosis may mean sepsis or just pain. Dehydration from fever and vomiting: check orthostatic BP and HR and give fluid (10–15 mL/kg before induction may be needed). Epigastric pain can mimic myocardial ischemia (ECG). Peritonitis with ileus: full-stomach precautions (laparoscopy contraindicated). Obstructive jaundice: oral bile salts or lactulose may help prevent postoperative renal insufficiency; vitamin K if PT is prolonged (10 mg IV or SC; or 10 mg/d PO or IM for 3 days). Tests: CBC with differential and platelets, coagulation, bilirubin, AST, ALT, alkaline phosphatase, albumin, UA, ECG; type and screen. Ranitidine 50 mg IV if at risk of aspiration; acetaminophen 1000 mg PO; aprepitant 40 mg PO with a history of severe PONV; discuss TAP or thoracic epidural. Often a preoperative transhepatic drain; colonized bile with bacteremia on manipulation; vitamin K deficiency with coagulopathy; associated ulcerative colitis or sclerosing cholangitis.",
+    room: "Standard monitors; large-bore IV access sized to blood loss of up to 5000 mL, with invasive monitoring as for hepatic resection when the liver is resected; balanced salt solution 5–8 mL/kg/h guided by goal-directed measures; type and screen. C-arm for cholangiography. Blood products available.",
+    airway:
+      "General anesthesia with tracheal intubation: standard induction, or rapid-sequence induction if at risk of aspiration. Jaffe notes meperidine 0.5–0.6 mg/kg IV is thought to cause less sphincter of Oddi spasm than other opioids; opioid-induced spasm (which can spoil a cholangiogram) can be reversed with naloxone in 40 mcg increments, and atropine 0.4–0.6 mg or glycopyrrolate 0.2–0.3 mg may help.",
+    maintenance:
+      "Standard maintenance with muscle relaxation (needed for exposure and closure). Extubate awake with reflexes back if aspiration was a risk. Surgeon infiltration or TAP block; IV acetaminophen if the oral dose was over 4–6 h ago; PONV prophylaxis with dexamethasone and ondansetron. Manage as for hepatic resection if the liver is resected (CVP, blood ready). NG suction at the end.",
+    positioning:
+      "Supine with arms out on padded boards; check and pad pressure points and protect the eyes; warm the patient for a long case.",
+    concerns:
+      "Major hemorrhage (higher with liver resection or portal hypertension), sepsis, anastomotic leak, wound infection, liver failure, VTE; long-standing obstruction may cause liver atrophy and portal venous compromise. Mortality 5–10%.",
+    postop:
+      "ICU after surgery. Monitor for hypoxemia from ventilatory impairment and atelectasis; give oxygen; CXR if pneumothorax or subcutaneous emphysema is suspected. PCA with nonopioids and TAP block or epidural; avoid prolonged meperidine PCA (normeperidine seizures). PONV protocol; early feeding, Foley removal and mobilization; DVT prophylaxis.",
+    sources: ["jaffe6-7.6"],
+    related: [
+      "setup-hepatic-resection",
+      "setup-whipple",
+      "setup-biliary-drainage",
+      "massive-transfusion",
+    ],
+  },
+  {
+    id: "setup-choledochal-cyst",
+    title: "Choledochal cyst excision: case setup",
+    aliases: ["choledochal cyst", "biliary cyst excision", "Caroli disease"],
+    summary:
+      "Children or adults; excision to the hepatic bifurcation with Roux-en-Y; reoperations bleed more.",
+    jaffeSection: "7.6",
+    procedure:
+      "Excision of the cyst (usually fusiform dilatation of the extrahepatic ducts) with the gallbladder, guided by cholangiogram, often to the hepatic bifurcation, with a Roux-en-Y hepaticojejunostomy; cyst-enteric bypass is now rare. Reoperations after earlier bypass are harder. Midline or right subcostal incision; 2–4 h; blood loss about 250 mL (more with reoperation); ampicillin, piperacillin or mezlocillin 1–3 g IV ± gentamicin, or cefotetan 2 g IV. Pain score 5–7.",
+    preop:
+      "Very mixed group. Cirrhosis, even mild, raises the risk (hemorrhage, postoperative liver failure); bile duct tumor patients are usually jaundiced and may have a transhepatic drain or stent. Pain splints breathing; tachypnea and respiratory alkalosis may mean sepsis or just pain. Dehydration from fever and vomiting: check orthostatic BP and HR and give fluid (10–15 mL/kg before induction may be needed). Epigastric pain can mimic myocardial ischemia (ECG). Peritonitis with ileus: full-stomach precautions (laparoscopy contraindicated). Obstructive jaundice: oral bile salts or lactulose may help prevent postoperative renal insufficiency; vitamin K if PT is prolonged (10 mg IV or SC; or 10 mg/d PO or IM for 3 days). Tests: CBC with differential and platelets, coagulation, bilirubin, AST, ALT, alkaline phosphatase, albumin, UA, ECG; type and screen. Ranitidine 50 mg IV if at risk of aspiration; acetaminophen 1000 mg PO; aprepitant 40 mg PO with a history of severe PONV; discuss TAP or thoracic epidural. Classically children (about 60% under 10), now also adults with colic, pancreatitis or cholangitis; women 3:1; secondary biliary cirrhosis with long obstruction.",
+    room: "Standard monitors; one or two 16–18 G IVs sized to the risk of blood loss; balanced salt solution 5–8 mL/kg/h guided by goal-directed measures; type and screen. C-arm for cholangiography.",
+    airway:
+      "General anesthesia with tracheal intubation: standard induction, or rapid-sequence induction if at risk of aspiration. Jaffe notes meperidine 0.5–0.6 mg/kg IV is thought to cause less sphincter of Oddi spasm than other opioids; opioid-induced spasm (which can spoil a cholangiogram) can be reversed with naloxone in 40 mcg increments, and atropine 0.4–0.6 mg or glycopyrrolate 0.2–0.3 mg may help.",
+    maintenance:
+      "Standard maintenance with muscle relaxation (needed for exposure and closure). Extubate awake with reflexes back if aspiration was a risk. Surgeon infiltration or TAP block; IV acetaminophen if the oral dose was over 4–6 h ago; PONV prophylaxis with dexamethasone and ondansetron. NG suction at the end.",
+    positioning:
+      "Supine with arms out on padded boards; check and pad pressure points and protect the eyes. Leave room for intraoperative x-ray if a cholangiogram is planned.",
+    concerns:
+      "Anastomotic leak, wound infection, pulmonary complications, pancreatitis; reoperations after an earlier cyst-enteric bypass are harder and bleed more. Mortality very rare.",
+    postop:
+      "Monitor for hypoxemia from ventilatory impairment and atelectasis; give oxygen; CXR if pneumothorax or subcutaneous emphysema is suspected. PCA with nonopioids and TAP block or epidural; avoid prolonged meperidine PCA (normeperidine seizures). PONV protocol; early feeding, Foley removal and mobilization; DVT prophylaxis. PACU then ward.",
+    sources: ["jaffe6-7.6"],
+    related: [
+      "setup-biliary-drainage",
+      "setup-open-cholecystectomy",
+      "pediatric",
+      "block-tap",
+    ],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({
