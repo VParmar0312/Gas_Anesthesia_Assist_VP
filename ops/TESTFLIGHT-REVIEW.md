@@ -8,7 +8,7 @@ at, the source used and where the change is logged.
 **How to use it in TestFlight:** open each route in the app (Library search finds every entry by name), compare with
 the source, and write the result in the last column. Answers move to `ops/DECISIONS.md` like any owner decision.
 
-**Status on 2 December 2026 (twenty-sixth run):** 38 items. Phase V (verification of every v1 drug, calculator and protocol against the
+**Status on 2 December 2026 (twenty-sixth run):** 39 items. Phase V (verification of every v1 drug, calculator and protocol against the
 textbooks, 98 ledger rows) adds items here as each row is done.
 
 | # | Area and where in the app | What to check | Source used | Logged in | Attending result |
@@ -51,3 +51,4 @@ textbooks, 98 ledger rows) adds items here as each row is done.
 | 36 | **PENG and iPACK (new).** Library → PENG block; iPACK block | PENG technique and 20 mL from one ED trial; iPACK sites and 20–25 mL from a systematic review that does not support routine use; neither is in the studio textbooks. Check that the evidence summary is fair and whether attendings want a technique source for iPACK probe and needle steps | Di Pietro et al., Anaesthesia 2025; D'Souza et al., Local Reg Anesth 2021 | H-24, H-19 | |
 | 37 | **Block selection by surgery (new).** OR → Tools → Block selection by surgery | The 13 operations and their candidate blocks; whether the order and the one-line reasons match how attendings choose | M&M 7e ch 46; Di Pietro 2025; D'Souza 2021 | H-33 | |
 | 38 | **Neuraxial anatomy and landmarks (new).** Library → Neuraxial anatomy and landmarks | Cord and sac levels, surface landmarks, midline and paramedian technique, positioning | M&M 7e ch 45 | H-20 | |
+| 39 | **Ultrasound primer (new).** Library → Ultrasound for regional anesthesia | Probe choice, in-plane vs out-of-plane, nerve stimulator thresholds 0.3–0.5 mA | M&M 7e ch 46; Barash 9e ch 36 | H-21 | |
