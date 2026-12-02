@@ -1652,6 +1652,272 @@ export const caseSetups: CaseSetup[] = [
       "massive-transfusion",
     ],
   },
+  {
+    id: "setup-duodenotomy",
+    title: "Duodenotomy: case setup",
+    aliases: [
+      "duodenotomy",
+      "bleeding duodenal ulcer",
+      "ampullary procedure",
+      "sphincteroplasty",
+    ],
+    summary:
+      "Often a bleeding ulcer: aspiration of blood, hypovolemia, rapid sequence after volume.",
+    jaffeSection: "7.3",
+    procedure:
+      "Opening the duodenum (usually longitudinally, closed transversely) to suture a bleeding vessel at the base of an ulcer, deal with the ampulla or the duct of Santorini (sphincterotomy), or remove a benign ampullary or duodenal tumor. Midline or subcostal incision. 1–2 h; minimal blood loss; cefoxitin 2 g IV; heparin 5000 units subcutaneously. Pain score 6–8.",
+    preop:
+      "Bleeding duodenal ulcer in 50–60%, chronic pancreatitis 20–25%, impacted common duct stone 10–15%. With GI bleeding: aspiration of blood and gastric contents, hypovolemia (orthostatics), acute or chronic anemia; GI losses upset electrolytes and renal function. Tests: CBC with platelets, PT/PTT if coagulopathy is suspected, electrolytes, BUN, creatinine, ECG as indicated, CXR and ABG if aspiration occurred. Midazolam 1–2 mg; ranitidine 50 mg IV slowly, metoclopramide 10 mg IV 1 h before and sodium citrate 30 mL PO 10 min before; acetaminophen 1000 mg PO; aprepitant 40–80 mg PO with a history of severe PONV.",
+    room: "Standard monitors and urine output ± arterial line and CVP. One or two 14–16 G IVs, fluid warmer; balanced salt solution 8–12 mL/kg/h; type and screen, consider cross-match of 2–4 U PRBC. Forced-air warmer, warm room, patient covered.",
+    airway:
+      "Rapid-sequence induction with cricoid pressure (upper GI bleeding, gastric disease); restore volume with colloid, crystalloid or blood first and titrate the induction dose. Epidural before induction only if stable and not coagulopathic (test with 5–7 mL of 1% lidocaine).",
+    maintenance:
+      "Balanced anesthesia (volatile and/or propofol infusion) with multimodal analgesia and nerve-stimulator-guided relaxation; agree on an NG tube, or use an OG tube to empty the stomach. Epidural: 2% lidocaine with 1:200,000 epinephrine 2–4 mL thoracic (3–6 mL lumbar every 60–90 min) or infusion 2–4 mL/h thoracic; hydromorphone load 0.4–0.6 mg thoracic (0.6–1.0 mg lumbar) at least 1 h before the end; more fluid with an epidural. Blood products by laboratory tests.",
+    positioning:
+      "Supine with arms out on padded boards. Check and pad pressure points and protect the eyes; keep the patient covered and warm until prep.",
+    concerns:
+      "Acute hemorrhage and hypoxemia. Mortality under 0.5%; duodenal leak under 2%, postoperative pancreatitis under 3%; perforation risk during sphincterotomy.",
+    postop:
+      "Extubate if stable, normothermic, cooperative, fully reversed and without pulmonary compromise. ± NG decompression. Epidural or PCA with TAP blocks; PONV, bleeding, VTE, ileus and hypothermia to watch. Early feeding and mobilization; DVT prophylaxis; CXR if a central line was placed.",
+    sources: ["jaffe6-7.3", "jaffe6-7.2"],
+    related: [
+      "setup-lap-perforated-ulcer",
+      "transfusion",
+      "setup-small-bowel-resection",
+      "ponv",
+    ],
+  },
+  {
+    id: "setup-open-appendectomy",
+    title: "Open appendectomy: case setup",
+    aliases: ["open appendectomy", "McBurney incision", "appendicitis open"],
+    summary:
+      "Healthy but full stomach: hydrate, rapid sequence, extubate awake.",
+    jaffeSection: "7.3",
+    procedure:
+      "Through a right lower quadrant (McBurney) or paramedian incision the cecum and appendix are delivered, the mesoappendix tied and the base crushed, tied and cut (or stapled); the skin is left open with perforation and abscesses drained. Mostly replaced by laparoscopy; may follow a failed laparoscopic attempt. About 1 h; blood loss under 75 mL; cefoxitin 2 g IV; heparin 5000 units subcutaneously. Pain score 5–7. Appendicitis is among the commonest nonobstetric operations in pregnancy (about 1 in 1500).",
+    preop:
+      "Usually fit apart from the acute illness, but at risk of aspiration (delayed emptying, ileus, obstruction): full-stomach precautions. Splinting from pain; tachypnea may signal perforation and sepsis. Dehydration from fever, vomiting and poor intake (tachycardia, or hypotension with sepsis): hydrate before induction. Electrolytes (vomiting) and CBC (leukocytosis 10,000–18,000 with left shift; hemoconcentration); ECG if indicated. Midazolam 1–2 mg IV; acetaminophen 1000 mg PO; aprepitant 40 mg PO with a history of severe PONV. Opioids may be used while an acute abdomen is evaluated.",
+    room: "Standard monitors; one 16–18 G IV; balanced salt solution 5–8 mL/kg/h guided by goal-directed measures. OG or NG tube to empty the stomach.",
+    airway:
+      "General anesthesia with rapid-sequence induction and tracheal intubation (full stomach); restore intravascular volume before induction if hypovolemic.",
+    maintenance:
+      "Standard maintenance; empty the stomach with an OG or NG tube; relaxation guided by the nerve stimulator. Extubate awake once airway reflexes return. Surgeon infiltration or TAP block; IV acetaminophen if the oral dose was over 4–6 h ago; PONV prophylaxis with dexamethasone and ondansetron.",
+    positioning:
+      "Supine with arms out on padded boards. Check and pad pressure points and protect the eyes; keep the patient covered and warm until prep.",
+    concerns:
+      "Mortality 2% if perforated, under 0.1% if not; abscess after perforation 20%, wound abscess under 5%, fecal fistula under 1%. Aspiration at induction; sepsis.",
+    postop:
+      "Sepsis after rupture (adequate antibiotics), paralytic ileus, atelectasis (pain control, incentive spirometry, early walking), PONV. Multimodal analgesia: PCA or fixed-dose opioid with acetaminophen, NSAID and gabapentin, plus TAP block or epidural. Early feeding and mobilization; DVT prophylaxis.",
+    sources: ["jaffe6-7.3"],
+    related: [
+      "setup-lap-appendectomy",
+      "setup-meckel-diverticulum",
+      "block-tap",
+      "ponv",
+    ],
+  },
+  {
+    id: "setup-meckel-diverticulum",
+    title: "Excision of Meckel diverticulum: case setup",
+    aliases: ["Meckel diverticulum", "Meckel's diverticulectomy"],
+    summary:
+      "Young patient, possible bleeding or obstruction: full-stomach precautions.",
+    jaffeSection: "7.3",
+    procedure:
+      "Excision for bleeding, obstruction, perforation, inflammation, intussusception or a mass; the diverticulum (usually within 100 cm of the ileocecal valve; ectopic, mostly gastric, mucosa in about 50% of symptomatic cases) is excised with the ileum delivered into the wound, taking care not to narrow the lumen; laparoscopic if diagnosed before surgery. Midline or McBurney incision; 1–1.5 h; blood loss under 100 mL; cefoxitin 2 g IV; heparin 5000 units subcutaneously. Pain score 6–8.",
+    preop:
+      "Usually fit apart from the acute illness, but at risk of aspiration (delayed emptying, ileus, obstruction): full-stomach precautions. Splinting from pain; tachypnea may signal perforation and sepsis. Dehydration from fever, vomiting and poor intake (tachycardia, or hypotension with sepsis): hydrate before induction. Electrolytes (vomiting) and CBC (leukocytosis 10,000–18,000 with left shift; hemoconcentration); ECG if indicated. Midazolam 1–2 mg IV; acetaminophen 1000 mg PO; aprepitant 40 mg PO with a history of severe PONV. Opioids may be used while an acute abdomen is evaluated. Usually under 40, men 3:1.",
+    room: "Standard monitors; one 16–18 G IV; balanced salt solution 5–8 mL/kg/h guided by goal-directed measures. OG or NG tube to empty the stomach.",
+    airway:
+      "General anesthesia with rapid-sequence induction and tracheal intubation (full stomach); restore intravascular volume before induction if hypovolemic.",
+    maintenance:
+      "Standard maintenance; empty the stomach with an OG or NG tube; relaxation guided by the nerve stimulator. Extubate awake once airway reflexes return. Surgeon infiltration or TAP block; IV acetaminophen if the oral dose was over 4–6 h ago; PONV prophylaxis with dexamethasone and ondansetron.",
+    positioning:
+      "Supine with arms out on padded boards. Check and pad pressure points and protect the eyes; keep the patient covered and warm until prep.",
+    concerns:
+      "Mortality under 0.5%; wound infection 5%, pulmonary complications under 5%, anastomotic leak under 1%. Associated congenital anomalies (exomphalos, esophageal or anorectal atresia, CNS or cardiovascular malformations).",
+    postop:
+      "Sepsis after rupture (adequate antibiotics), paralytic ileus, atelectasis (pain control, incentive spirometry, early walking), PONV. Multimodal analgesia: PCA or fixed-dose opioid with acetaminophen, NSAID and gabapentin, plus TAP block or epidural. Early feeding and mobilization; DVT prophylaxis.",
+    sources: ["jaffe6-7.3"],
+    related: [
+      "setup-open-appendectomy",
+      "setup-small-bowel-resection",
+      "block-tap",
+      "ponv",
+    ],
+  },
+  {
+    id: "setup-enterostomy",
+    title: "Enterostomy, feeding jejunostomy or ileostomy: case setup",
+    aliases: [
+      "feeding jejunostomy",
+      "Witzel jejunostomy",
+      "ileostomy",
+      "Brooke ileostomy",
+      "enterostomy",
+    ],
+    summary:
+      "Frail, aspiration-prone patients: consider rapid sequence; extubate with reflexes back.",
+    jaffeSection: "7.3",
+    procedure:
+      "A tube is purse-stringed into the small bowel and tunnelled (Witzel feeding jejunostomy), or ileum is brought out as a stoma (Brooke ileostomy), for feeding, to bypass obstruction or after proctocolectomy. Midline incision; 1–1.5 h; blood loss under 100 mL; cefoxitin 2 g IV; heparin 5000 units subcutaneously. Pain score 5–6.",
+    preop:
+      "A very mixed group, from healthy to critically ill (IBD, cancer, after stroke or head trauma). Many have poor airway reflexes and swallowing (check the gag reflex) and are at risk of aspiration; frail, malnourished and often hypovolemic from poor intake, with electrolyte problems. Tests: CBC, electrolytes, BUN, creatinine, ECG, orthostatic vital signs; CXR to rule out pneumonia and ABG as indicated. Premedication by status: small doses of midazolam 0.25–0.5 mg or fentanyl 25–50 mcg IV. Acetaminophen 1000 mg PO; aprepitant 40 mg PO with a history of severe PONV.",
+    room: "Standard monitors; one 18–20 G IV; balanced salt solution 5–8 mL/kg/h guided by goal-directed measures; minimal blood loss.",
+    airway:
+      "General anesthesia with tracheal intubation for most; monitored anesthesia care with local for selected patients. If general, consider rapid-sequence induction with cricoid pressure; restore volume first and titrate the induction dose.",
+    maintenance:
+      "General: standard maintenance. MAC: propofol 25–150 mcg/kg/min and fentanyl 25–50 mcg IV, titrated. Extubate after protective laryngeal reflexes return in anyone at aspiration risk. Surgeon infiltration or TAP block; PONV prophylaxis with dexamethasone and ondansetron.",
+    positioning:
+      "Supine with arms out on padded boards. Check and pad pressure points and protect the eyes; keep the patient covered and warm until prep.",
+    concerns:
+      "Aspiration at induction and emergence in patients with poor reflexes. Mortality under 0.5%; ileus 60–70%, wound infection under 5%, stoma necrosis under 2%.",
+    postop:
+      "PONV, aspiration and VTE. Multimodal analgesia: PCA or fixed-dose opioid with acetaminophen, NSAID and gabapentin, plus epidural or TAP block. Early feeding, Foley removal and mobilization; DVT prophylaxis. Tube irrigation or stoma care.",
+    sources: ["jaffe6-7.3"],
+    related: [
+      "setup-continent-ileostomy",
+      "setup-small-bowel-resection",
+      "ponv",
+      "block-tap",
+    ],
+  },
+  {
+    id: "setup-continent-ileostomy",
+    title: "Continent ileostomy (Kock or Barnett pouch): case setup",
+    aliases: ["Kock pouch", "continent ileostomy", "Barnett pouch"],
+    summary:
+      "3–4 h, 200–300 mL blood loss in IBD or polyposis patients; ostomy anesthetic plan.",
+    jaffeSection: "7.3",
+    procedure:
+      "An internal reservoir is made from about 45 cm of distal ileum with an intussuscepted nipple valve (Barnett adds an isoperistaltic valve and collar), mounted under a flush stoma and left intubated and decompressed for a month; after proctocolectomy or to replace a conventional ileostomy. Midline incision; staplers; 3–4 h; blood loss 200–300 mL; bowel prep with antibiotics and cefoxitin 2 g IV; heparin 5000 units subcutaneously. Pain score 6–8.",
+    preop:
+      "A very mixed group, from healthy to critically ill (IBD, cancer, after stroke or head trauma). Many have poor airway reflexes and swallowing (check the gag reflex) and are at risk of aspiration; frail, malnourished and often hypovolemic from poor intake, with electrolyte problems. Tests: CBC, electrolytes, BUN, creatinine, ECG, orthostatic vital signs; CXR to rule out pneumonia and ABG as indicated. Premedication by status: small doses of midazolam 0.25–0.5 mg or fentanyl 25–50 mcg IV. Acetaminophen 1000 mg PO; aprepitant 40 mg PO with a history of severe PONV. Inflammatory bowel disease or familial polyposis; extracolonic IBD features in about 10%.",
+    room: "Standard monitors; one 18–20 G IV; balanced salt solution 5–8 mL/kg/h guided by goal-directed measures; expect 200–300 mL blood loss.",
+    airway:
+      "General anesthesia with tracheal intubation for most; monitored anesthesia care with local for selected patients. If general, consider rapid-sequence induction with cricoid pressure; restore volume first and titrate the induction dose.",
+    maintenance:
+      "General: standard maintenance. MAC: propofol 25–150 mcg/kg/min and fentanyl 25–50 mcg IV, titrated. Extubate after protective laryngeal reflexes return in anyone at aspiration risk. Surgeon infiltration or TAP block; PONV prophylaxis with dexamethasone and ondansetron.",
+    positioning:
+      "Supine with arms out on padded boards. Check and pad pressure points and protect the eyes; keep the patient covered and warm until prep.",
+    concerns:
+      "Valve vascularity at closing. Mortality under 1%; ileus 5%, wound infection under 5%, obstruction 2–3%, pouch fistula 1–3%, valve necrosis under 0.5%.",
+    postop:
+      "PONV, aspiration and VTE. Multimodal analgesia: PCA or fixed-dose opioid with acetaminophen, NSAID and gabapentin, plus epidural or TAP block. Early feeding, Foley removal and mobilization; DVT prophylaxis. Keep the pouch decompressed.",
+    sources: ["jaffe6-7.3"],
+    related: [
+      "setup-enterostomy",
+      "setup-small-bowel-resection",
+      "neuraxial-dose",
+      "ponv",
+    ],
+  },
+  {
+    id: "setup-small-bowel-resection",
+    title: "Open small-bowel resection with anastomosis: case setup",
+    aliases: [
+      "small bowel resection",
+      "SBR",
+      "bowel obstruction surgery",
+      "ischemic bowel",
+    ],
+    summary:
+      "Obstruction or ischemia: rapid sequence, NG decompression, fluids 10–15 mL/kg/h.",
+    jaffeSection: "7.3",
+    procedure:
+      "The diseased segment is resected between clamps with its mesentery (wider for cancer) and joined hand-sewn or stapled; open or laparoscopic (see the laparoscopic bowel resection setup). For obstruction with gangrene, internal hernia, volvulus, intussusception, mesenteric occlusion, Crohn disease, radiation enteritis, fistula, tumors or trauma. 1–3 h; blood loss 50–100 mL; cefoxitin 2 g IV; heparin 5000 units subcutaneously. Pain score 7–9.",
+    preop:
+      "Abdominal pathology raises aspiration risk. Look for hypoventilation from ascites, distension, tumor, blood or pain (low FRC, hypoxemia); hypovolemia in emergencies (replace before induction) or after bowel prep; electrolyte loss from vomiting, diarrhea and NPO; malnutrition; renal insufficiency in elderly, chronically ill or hypovolemic patients. Tests: ECG, CBC with platelets, electrolytes, PT/PTT, BUN and creatinine; CXR and ABG as indicated; orthostatic vital signs. Midazolam 1–2 mg IV and sodium citrate 30 mL PO 10 min before; acetaminophen 1000 mg PO; aprepitant 40–80 mg PO with a history of severe PONV; discuss a thoracic epidural or TAP block.",
+    room: "Standard monitors and urine output; arterial line, CVP/PA catheter or TEE by patient status. One or two 14–16 G IVs, fluid warmer; balanced salt solution 10–15 mL/kg/h (guided by goal-directed measures); type and screen, consider cross-match. Forced-air warmer, warming blanket, warm fluids and room, patient kept covered until prep.",
+    airway:
+      "General anesthesia with tracheal intubation, ± epidural placed before induction (test with 5–7 mL of 2% lidocaine for a segmental block). Consider rapid-sequence induction with cricoid pressure; restore volume first if hypovolemic and titrate the induction dose.",
+    maintenance:
+      "Balanced anesthesia with relaxation guided by the nerve stimulator; gastric tube to empty the stomach. Epidural: 2% lidocaine with 1:200,000 epinephrine 5–15 mL, then 3–5 mL every 60 min, or 2% lidocaine or 0.25% bupivacaine at 3–5 mL/h; hydromorphone 0.5–1.0 mg epidural load at least 1 h before the end; be ready for hypotension. Platelets, FFP and cryoprecipitate by laboratory tests (platelet count, PT, PTT, DIC screen, TEG). PONV prophylaxis with dexamethasone and ondansetron.",
+    positioning:
+      "Supine with arms out on padded boards. Check and pad pressure points and protect the eyes; keep the patient covered and warm until prep.",
+    concerns:
+      "Sepsis or septic shock may need aggressive support (PA catheter or TEE). Mortality 1–5% by cause; atelectasis under 10%, ileus under 10%, wound infection under 5%, leak or fistula under 3%.",
+    postop:
+      "Extubate if stable, warm, cooperative and fully reversed; otherwise ICU ventilation. Lung function (vital capacity, FRC) may stay low for a week. Epidural or PCA, plus acetaminophen, NSAID and gabapentin, and TAP blocks. Early feeding, Foley removal and mobilization; DVT prophylaxis; chewing gum may help bowel function. CBC, electrolytes, glucose; CXR if a central line was placed. NG or long intestinal tube decompression.",
+    sources: ["jaffe6-7.3"],
+    related: [
+      "setup-lap-bowel-resection",
+      "setup-enterolysis",
+      "massive-transfusion",
+      "neuraxial-dose",
+    ],
+  },
+  {
+    id: "setup-enterolysis",
+    title: "Enterolysis (lysis of adhesions): case setup",
+    aliases: [
+      "adhesiolysis",
+      "lysis of adhesions",
+      "enterolysis",
+      "adhesive small bowel obstruction",
+    ],
+    summary:
+      "Distended bowel, full stomach; 1–4 h with up to 500 mL blood loss.",
+    jaffeSection: "7.3",
+    procedure:
+      "Loops stuck to each other or to the wall are freed by sharp dissection, avoiding enterotomies; anti-adhesion membrane may be placed; laparoscopic in selected patients. A long intestinal tube may be placed for decompression. Midline incision; 1–4 h; blood loss 150–500 mL; cefoxitin 2 g IV; heparin 5000 units subcutaneously. Pain score 5–7. Over 90% follow earlier abdominal surgery.",
+    preop:
+      "Abdominal pathology raises aspiration risk. Look for hypoventilation from ascites, distension, tumor, blood or pain (low FRC, hypoxemia); hypovolemia in emergencies (replace before induction) or after bowel prep; electrolyte loss from vomiting, diarrhea and NPO; malnutrition; renal insufficiency in elderly, chronically ill or hypovolemic patients. Tests: ECG, CBC with platelets, electrolytes, PT/PTT, BUN and creatinine; CXR and ABG as indicated; orthostatic vital signs. Midazolam 1–2 mg IV and sodium citrate 30 mL PO 10 min before; acetaminophen 1000 mg PO; aprepitant 40–80 mg PO with a history of severe PONV; discuss a thoracic epidural or TAP block.",
+    room: "Standard monitors and urine output; arterial line, CVP/PA catheter or TEE by patient status. One or two 14–16 G IVs, fluid warmer; balanced salt solution 10–15 mL/kg/h (guided by goal-directed measures); type and screen, consider cross-match. Forced-air warmer, warming blanket, warm fluids and room, patient kept covered until prep.",
+    airway:
+      "General anesthesia with tracheal intubation, ± epidural placed before induction (test with 5–7 mL of 2% lidocaine for a segmental block). Consider rapid-sequence induction with cricoid pressure; restore volume first if hypovolemic and titrate the induction dose.",
+    maintenance:
+      "Balanced anesthesia with relaxation guided by the nerve stimulator; gastric tube to empty the stomach. Epidural: 2% lidocaine with 1:200,000 epinephrine 5–15 mL, then 3–5 mL every 60 min, or 2% lidocaine or 0.25% bupivacaine at 3–5 mL/h; hydromorphone 0.5–1.0 mg epidural load at least 1 h before the end; be ready for hypotension. Platelets, FFP and cryoprecipitate by laboratory tests (platelet count, PT, PTT, DIC screen, TEG). PONV prophylaxis with dexamethasone and ondansetron. Adequate bowel decompression is needed to close the wound.",
+    positioning:
+      "Supine with arms out on padded boards. Check and pad pressure points and protect the eyes; keep the patient covered and warm until prep.",
+    concerns:
+      "Mortality 1–3%; wound abscess 15–20%, prolonged ileus 10–20%, fistula under 10%, pulmonary complications 5–10%, recurrent obstruction 5–8%.",
+    postop:
+      "Extubate if stable, warm, cooperative and fully reversed; otherwise ICU ventilation. Lung function (vital capacity, FRC) may stay low for a week. Epidural or PCA, plus acetaminophen, NSAID and gabapentin, and TAP blocks. Early feeding, Foley removal and mobilization; DVT prophylaxis; chewing gum may help bowel function. CBC, electrolytes, glucose; CXR if a central line was placed. PACU; intestinal decompression for 2–5 days.",
+    sources: ["jaffe6-7.3"],
+    related: [
+      "setup-small-bowel-resection",
+      "setup-enteric-fistula",
+      "neuraxial-dose",
+      "block-tap",
+    ],
+  },
+  {
+    id: "setup-enteric-fistula",
+    title: "Closure of enteric fistula: case setup",
+    aliases: [
+      "enterocutaneous fistula",
+      "enterovesical fistula",
+      "fistula takedown",
+      "enteric fistula",
+    ],
+    summary:
+      "Malnourished (30%) patients after weeks of TPN; long case; ileus 60–70% afterwards.",
+    jaffeSection: "7.3",
+    procedure:
+      "The fistula is excised and each organ repaired, often with a bowel resection and anastomosis, with omentum between the repairs; sometimes bypassed. Usually for fistulas to the skin, bladder or vagina after anastomotic leak (60–70%), cancer, Crohn disease, iatrogenic injury, diverticulitis or radiation. Midline incision; 2–4 h; blood loss 50–300 mL; cefoxitin 2 g IV; heparin 5000 units subcutaneously. Pain score 6–8.",
+    preop:
+      "Abdominal pathology raises aspiration risk. Look for hypoventilation from ascites, distension, tumor, blood or pain (low FRC, hypoxemia); hypovolemia in emergencies (replace before induction) or after bowel prep; electrolyte loss from vomiting, diarrhea and NPO; malnutrition; renal insufficiency in elderly, chronically ill or hypovolemic patients. Tests: ECG, CBC with platelets, electrolytes, PT/PTT, BUN and creatinine; CXR and ABG as indicated; orthostatic vital signs. Midazolam 1–2 mg IV and sodium citrate 30 mL PO 10 min before; acetaminophen 1000 mg PO; aprepitant 40–80 mg PO with a history of severe PONV; discuss a thoracic epidural or TAP block. Preoperative nutritional support and fistula wound care; malnutrition 30%, IBD 25%, cancer 15%.",
+    room: "Standard monitors and urine output; arterial line, CVP/PA catheter or TEE by patient status. One or two 14–16 G IVs, fluid warmer; balanced salt solution 10–15 mL/kg/h (guided by goal-directed measures); type and screen, consider cross-match. Forced-air warmer, warming blanket, warm fluids and room, patient kept covered until prep.",
+    airway:
+      "General anesthesia with tracheal intubation, ± epidural placed before induction (test with 5–7 mL of 2% lidocaine for a segmental block). Consider rapid-sequence induction with cricoid pressure; restore volume first if hypovolemic and titrate the induction dose.",
+    maintenance:
+      "Balanced anesthesia with relaxation guided by the nerve stimulator; gastric tube to empty the stomach. Epidural: 2% lidocaine with 1:200,000 epinephrine 5–15 mL, then 3–5 mL every 60 min, or 2% lidocaine or 0.25% bupivacaine at 3–5 mL/h; hydromorphone 0.5–1.0 mg epidural load at least 1 h before the end; be ready for hypotension. Platelets, FFP and cryoprecipitate by laboratory tests (platelet count, PT, PTT, DIC screen, TEG). PONV prophylaxis with dexamethasone and ondansetron.",
+    positioning:
+      "Supine with arms out on padded boards. Check and pad pressure points and protect the eyes; keep the patient covered and warm until prep.",
+    concerns:
+      "Mortality 0–5%; ileus 60–70%, pulmonary complications 10%, recurrent fistula 5–10%, wound infection 5–10%.",
+    postop:
+      "Extubate if stable, warm, cooperative and fully reversed; otherwise ICU ventilation. Lung function (vital capacity, FRC) may stay low for a week. Epidural or PCA, plus acetaminophen, NSAID and gabapentin, and TAP blocks. Early feeding, Foley removal and mobilization; DVT prophylaxis; chewing gum may help bowel function. CBC, electrolytes, glucose; CXR if a central line was placed. NG decompression until bowel function returns; TPN.",
+    sources: ["jaffe6-7.3"],
+    related: [
+      "setup-small-bowel-resection",
+      "setup-enterolysis",
+      "setup-subphrenic-abscess",
+      "neuraxial-dose",
+    ],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({

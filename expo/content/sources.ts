@@ -527,6 +527,21 @@ Object.assign(sources, {
   },
 });
 
+// M-J7.3 intestinal surgery (read 3 December 2026); 7.2 only for its peptic ulcer section, which 7.3 cites for duodenotomy.
+Object.assign(sources, {
+  "jaffe6-7.2": {
+    id: "jaffe6-7.2",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., section 7.2 (Stomach Surgery)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; anesthetic considerations following operations for peptic ulcer disease (gastric resection, perforation repair, duodenotomy)",
+    url: "",
+    checked: "2026-12-03",
+    scope:
+      "Aspiration prophylaxis doses, rapid-sequence induction, thoracic and lumbar epidural dosing, fluids 8–12 mL/kg/h, extubation criteria",
+  },
+});
+
 // M-J7.9 peritoneal surgery (read 3 December 2026); 7.3 only for its shared intestinal and peritoneal section.
 Object.assign(sources, {
   "jaffe6-7.9": {
@@ -545,7 +560,7 @@ Object.assign(sources, {
     title:
       "Anesthesiologist's Manual of Surgical Procedures, 6th ed., section 7.3 (Intestinal Surgery)",
     version:
-      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; anesthetic considerations for intestinal and peritoneal procedures (shared section)",
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; duodenotomy, open appendectomy, Meckel diverticulum, enterostomy and ileostomy, continent ileostomy, small-bowel resection, enterolysis, closure of enteric fistulae, and the shared anesthetic sections (appendectomy and Meckel, ostomy, intestinal and peritoneal procedures)",
     url: "",
     checked: "2026-12-03",
     scope:

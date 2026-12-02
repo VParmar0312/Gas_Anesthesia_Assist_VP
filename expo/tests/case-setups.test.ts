@@ -270,3 +270,25 @@ test("M-J7.13 trauma setups carry Jaffe's key facts", () => {
     /blood 10 mL\/kg/,
   );
 });
+
+test("M-J7.3 intestinal setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(
+    g("setup-duodenotomy").preop,
+    /metoclopramide 10 mg IV 1 h before/,
+  );
+  assert.match(g("setup-open-appendectomy").room, /5–8 mL\/kg\/h/);
+  assert.match(g("setup-open-appendectomy").concerns, /2% if perforated/);
+  assert.match(
+    g("setup-meckel-diverticulum").procedure,
+    /100 cm of the ileocecal valve/,
+  );
+  assert.match(
+    g("setup-enterostomy").maintenance,
+    /propofol 25–150 mcg\/kg\/min/,
+  );
+  assert.match(g("setup-continent-ileostomy").procedure, /45 cm/);
+  assert.match(g("setup-small-bowel-resection").room, /10–15 mL\/kg\/h/);
+  assert.match(g("setup-enterolysis").procedure, /150–500 mL/);
+  assert.match(g("setup-enteric-fistula").concerns, /ileus 60–70%/);
+});
