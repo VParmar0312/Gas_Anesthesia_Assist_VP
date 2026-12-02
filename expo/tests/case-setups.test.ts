@@ -151,3 +151,16 @@ test("M-J7.11 setups carry Jaffe's key facts", () => {
   assert.match(g("setup-open-adrenalectomy").room, /10–15 mL\/kg\/h/);
   assert.match(g("setup-open-adrenalectomy").airway, /bradycardia or asystole/);
 });
+
+test("M-J7.10 breast setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(g("setup-breast-biopsy").airway, /propofol 25–100 mcg\/kg\/min/);
+  assert.match(g("setup-sentinel-node").maintenance, /2–5%/);
+  assert.match(g("setup-sentinel-node").concerns, /1 in 2000/);
+  assert.match(g("setup-mastectomy").airway, /T1–T6 at 4–5 mL per level/);
+  assert.match(g("setup-mastectomy").preop, /550 mg\/m²/);
+  assert.match(
+    g("setup-mastectomy").maintenance,
+    /avoid relaxants during the axillary dissection/,
+  );
+});

@@ -482,6 +482,21 @@ Object.assign(sources, {
   },
 });
 
+// M-J7.10 (read 3 December 2026).
+Object.assign(sources, {
+  "jaffe6-7.10": {
+    id: "jaffe6-7.10",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., section 7.10 (Breast Surgery)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; breast biopsy, lymph node surgery and sentinel node biopsy, mastectomy with or without reconstruction",
+    url: "",
+    checked: "2026-12-03",
+    scope:
+      "Sedation and general anesthesia options, blue dye effects and reactions, relaxant avoidance for the axilla, paravertebral block T1–T6, chemotherapy cardiotoxicity, multimodal analgesia doses",
+  },
+});
+
 // M-J7.7 adrenalectomy (read 3 December 2026).
 Object.assign(sources, {
   "jaffe6-7.11": {

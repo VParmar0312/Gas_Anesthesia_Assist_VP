@@ -452,6 +452,116 @@ export const caseSetups: CaseSetup[] = [
     sources: ["jaffe6-7.11"],
     related: ["setup-lap-adrenalectomy", "drip", "transfusion"],
   },
+  {
+    id: "setup-breast-biopsy",
+    title: "Breast biopsy or lumpectomy: case setup",
+    aliases: [
+      "lumpectomy",
+      "breast biopsy",
+      "wire-localized biopsy",
+      "excisional biopsy",
+    ],
+    summary:
+      "Outpatient; sedation with local or a supraglottic airway; no relaxant needed.",
+    jaffeSection: "7.10",
+    procedure:
+      "Excision of a breast lesion (excisional biopsy for benign lesions, lumpectomy with margins for cancers of 5 cm or less), often guided by a hook wire, seed or reflector placed beforehand, with a specimen radiograph; duct excision for nipple discharge may use 0.5 mL of methylene blue in the duct. Supine with the arm on that side abducted. 0.5–1.5 h; blood loss under 25 mL; cefazolin 2 g IV optional. Home from PACU. Pain score 2–5.",
+    preop:
+      "Usually healthy but anxious about a possible cancer: support and premedicate (consider midazolam 1–2 mg IV). Testing as the history indicates; often none. Agree the choice of local with sedation versus general anesthesia with the surgeon and the patient; a paravertebral block may suit larger excisions or a separate axillary incision. ERAS: consider acetaminophen 1000 mg PO, and aprepitant 40 mg PO with a history of severe PONV.",
+    room: "Standard monitors; one 20 G IV; balanced salt solution 3–5 mL/kg/h. For sedation, watch ventilation and depth closely. Supraglottic airway or mask for general anesthesia.",
+    airway:
+      "Sedation: propofol 25–100 mcg/kg/min with an opioid (fentanyl or remifentanil) and midazolam, titrated; remifentanil 0.5–1 mcg/kg 90 s before the first skin injection; adding sodium bicarbonate to 1% lidocaine (1:10) eases injection pain. General anesthesia: standard induction with a mask or supraglottic airway, preferred when nodes are staged at the same time or for deep, large or multiple lesions.",
+    maintenance:
+      "Standard maintenance; muscle relaxation is not needed. Discuss local infiltration with the surgeon; consider IV acetaminophen if the oral dose was more than 4–6 h ago. PONV prophylaxis should include dexamethasone and ondansetron. If analgesia under sedation is inadequate, the surgeon adds local or you convert to general anesthesia.",
+    positioning:
+      "Supine with the arm on the operative side abducted on an arm board; pad pressure points and check the eyes.",
+    concerns:
+      "Inadequate analgesia under local and sedation; airway and ventilation under deep sedation. If blue dye is used for node mapping, see the sentinel node setup (falsely low SpO₂, dye allergy).",
+    postop:
+      "Home from PACU. Seroma common; bruising or hematoma under 10%; infection about 1%. Oral multimodal analgesia; PONV protocol.",
+    sources: ["jaffe6-7.10"],
+    related: [
+      "setup-sentinel-node",
+      "setup-mastectomy",
+      "block-paravertebral",
+      "block-pecs-serratus",
+    ],
+  },
+  {
+    id: "setup-sentinel-node",
+    title: "Sentinel node biopsy and axillary node surgery: case setup",
+    aliases: [
+      "sentinel lymph node biopsy",
+      "SLNB",
+      "axillary dissection",
+      "ALND",
+      "isosulfan blue",
+    ],
+    summary:
+      "Blue dye: falsely low SpO₂ and rare anaphylaxis; often no relaxant for the axilla.",
+    jaffeSection: "7.10",
+    procedure:
+      "Sentinel node mapping for invasive cancer with clinically negative nodes: technetium sulfur colloid (about 1–2 mCi) the day before or the same day, and/or isosulfan blue 3–5 mL injected in the operating room; the axilla is surveyed with a gamma probe and blue nodes are removed; frozen section may lead to axillary dissection (levels I and II) if nodes are involved or not found. 10–30 min, up to 1.5 h with dissection; minimal blood loss; cefazolin 2 g IV optional. Home from PACU. Pain score 2–5.",
+    preop:
+      "Usually healthy and anxious; consider midazolam 1–2 mg IV. Testing as indicated. Warn that urine, stool or vomit may be blue for 24–48 h and the skin may stay bluish. Mapping in pregnancy uses radiotracer only. ERAS: consider acetaminophen 1000 mg PO, and aprepitant 40 mg PO with a history of severe PONV.",
+    room: "Standard monitors; one 20 G IV and the blood pressure cuff on the opposite arm (or a leg). Diphenhydramine and epinephrine at hand for a dye reaction. Gamma probe for the surgeon.",
+    airway:
+      "General anesthesia with standard induction and a mask or supraglottic airway, or local with sedation (see the breast biopsy setup). Many surgeons want no relaxant during the axillary part so nerves can be identified by stimulation.",
+    maintenance:
+      "Standard maintenance without relaxant for the axilla. The surgeon should tell you when dye is injected: SpO₂ often falls 2–5% (as low as 92–94%), peaking 20–25 min after injection, while real oxygenation stays normal. Dye reaction: pruritus, swelling, blue hives (diphenhydramine 10–50 mg IV) up to anaphylaxis needing epinephrine. Local infiltration; PONV prophylaxis with dexamethasone and ondansetron.",
+    positioning:
+      "Supine with the arm on the operative side abducted; avoid stretching the brachial plexus; pad pressure points and check the eyes.",
+    concerns:
+      "Isosulfan blue allergy in about 1–2% and anaphylaxis about 1 in 2000; methylene blue causes fewer allergic reactions but can cause skin necrosis if injected undiluted into the skin. Falsely low SpO₂ after dye. Axillary dissection: the surgeon preserves the long thoracic, thoracodorsal and intercostobrachial nerves.",
+    postop:
+      "Home from PACU; blue discoloration of urine and stool usually gone by 24 h (up to 48 h); permanent tattooing of skin is possible. Lymphedema after axillary surgery (axillary reverse mapping may reduce it). Oral multimodal analgesia; PONV protocol.",
+    sources: ["jaffe6-7.10"],
+    related: [
+      "setup-breast-biopsy",
+      "setup-mastectomy",
+      "anaphylaxis",
+      "block-pecs-serratus",
+    ],
+  },
+  {
+    id: "setup-mastectomy",
+    title: "Mastectomy with or without reconstruction: case setup",
+    aliases: [
+      "mastectomy",
+      "modified radical mastectomy",
+      "simple mastectomy",
+      "breast reconstruction",
+      "DIEP",
+      "tissue expander",
+    ],
+    summary:
+      "Paravertebral or chest wall block; no relaxant in the axilla; cuff and IV on the other side.",
+    jaffeSection: "7.10",
+    procedure:
+      "Modified radical (breast and axillary nodes, one elliptical incision), total (breast alone, for extensive DCIS or prophylaxis) or skin- and nipple-sparing mastectomy, often with immediate reconstruction: a tissue expander (subpectoral or prepectoral) or autologous tissue, most often a DIEP flap from the abdomen. 1.5–3 h, plus 1–7 h for reconstruction, longer if bilateral; blood loss 150–500 mL (25–100 mL for lumpectomy with node dissection); cefazolin 2 g IV. Pain score 4–8.",
+    preop:
+      "Review neoadjuvant treatment: anthracycline cardiomyopathy (doxorubicin above 550 mg/m², often irreversible), trastuzumab (usually reversible LV dysfunction; echo if at risk or symptomatic), chest radiation, anemia and low platelets after chemotherapy (CBC), and metastases to lung, brain, liver or bone in under 5%. ECG if over 65 or with cardiac disease. Premedication: midazolam 1–2 mg IV; consider acetaminophen 1000 mg PO, gabapentin 300–600 mg PO and celecoxib 400 mg PO; aprepitant 40–80 mg PO with a history of severe PONV. Discuss TAP or thoracic epidural analgesia for flap reconstruction with the surgeon.",
+    room: "Standard monitors; one or two 18 G IVs and the blood pressure cuff away from the operative side (opposite arm or a leg); balanced salt solution 3–5 mL/kg/h. Supplies for a paravertebral block (bupivacaine or ropivacaine 0.5% with epinephrine 1:400,000).",
+    airway:
+      "General anesthesia with an endotracheal tube or supraglottic airway and standard induction. Regional anesthesia with paravertebral block is linked with less PONV, less pain, earlier discharge and less chronic incisional pain: unilateral multilevel paravertebral block T1–T6 at 4–5 mL per level can provide anesthesia for modified radical mastectomy, with sedation during placement and surgery. Contraindications: refusal, local anesthetic allergy, distorted anatomy, infection at the site.",
+    maintenance:
+      "Standard maintenance; avoid relaxants during the axillary dissection so nerves can be identified by stimulation. A pressure dressing may be applied with the patient anesthetized and sitting up: agree the timing of emergence with the surgeon. Local infiltration or nerve block (for example TAP for the abdominal flap donor site), reinforced if placed more than 4 h earlier. PONV prophylaxis based on risk (ondansetron 4–8 mg, dexamethasone 4–8 mg, propofol infusion, scopolamine patch).",
+    positioning:
+      "Supine with the arm on the operative side abducted (sometimes prepped into the field) without stretching the brachial plexus; repositioning may be needed for a latissimus dorsi flap. Pad pressure points and check the eyes.",
+    concerns:
+      "Pneumothorax from deep dissection near intercostal perforators (rising airway pressure, hypoxemia, asymmetric breath sounds, instability; chest radiograph, chest tube, high FiO₂). Paravertebral block: failure about 10%, pleural puncture, pneumothorax, Horner syndrome, epidural spread.",
+    postop:
+      "PACU then 1–2 days in hospital (or home); bilateral or reconstructive surgery stays longer. Multimodal analgesia: acetaminophen 1000 mg every 6 h, gabapentin 100–600 mg three times daily, ibuprofen 200–800 mg every 6 h or celecoxib 200 mg every 12 h, with regional analgesia or PCA and oral opioids for breakthrough. Early feeding, walking and catheter removal; consider DVT prophylaxis. Lymphedema 5–30% depending on axillary surgery; seroma 25%; infection 2–10%; flap necrosis and hematoma each under 5%.",
+    sources: ["jaffe6-7.10"],
+    related: [
+      "block-paravertebral",
+      "block-pecs-serratus",
+      "block-erector-spinae",
+      "block-tap",
+      "apfel",
+      "setup-sentinel-node",
+    ],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({
