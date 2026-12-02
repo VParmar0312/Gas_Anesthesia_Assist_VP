@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-02, twenty-sixth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-02, twenty-seventh run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -23,47 +23,46 @@ studio-hq PORTFOLIO and OWNER-QUEUE, and tell me the next row.
 
 ## 2. Where things stand
 
-Run `python3 scripts/ledger.py summary` for the live table. On 2 December 2026 (end of the twenty-sixth run): **146 of
-524 rows done** (A 7/7, 0 8/8, B 20/45, C 1/26, D 39/50, E 2/36, G 41/45, H 25/35, V 3/98; the rest not started).
+Run `python3 scripts/ledger.py summary` for the live table. On 2 December 2026 (end of the twenty-seventh run): **148 of
+524 rows done** (A 7/7, 0 8/8, B 20/45, C 1/26, D 39/50, E 2/36, G 41/45, H 26/35, M 1/59, V 3/98; the rest not started).
 
 **Branch:** `main` holds all work (D-33): fast-forwarded to `claude/zen-hamilton-kczdm1` at the end of the
-twenty-sixth run, after the checks in §3 passed. Start new branches from `main`.
+twenty-seventh run, after the checks in §3 passed. Start new branches from `main`.
 
 **This run (no new owner answers; GAS2-25 still open):**
 
 | Row | What | Source |
 |---|---|---|
-| H-24, H-19 | PENG and iPACK block pages (neither is in M&M 7e ch 46 or any Barash 9e ch 36 file) | Di Pietro et al., Anaesthesia 2025 (PMC12614414); D'Souza et al., Local Reg Anesth 2021 (PMC8126972), both read in full via the PubMed connector |
-| H-33 | `/tool/block-by-surgery`: 13 operations → candidate blocks with a one-line sourced reason (`content/blockSelection.ts`) | Restates the block pages' indications |
-| H-20 | Library topic "Neuraxial anatomy and landmarks" | M&M 7e ch 45 (file `1513_`) |
-| H-21 | Library topic "Ultrasound for regional anesthesia" | M&M 7e ch 46; Barash 9e ch 36 |
+| H-22 | `ops/design/REGIONAL-CHECK-HADZIC.md`: 16 of 20 block pages checked against Hadzic (check only); 4 differences and 1 caution to TESTFLIGHT-REVIEW item 40; no page changed | Hadzic Self-Assessment 2019, ch 31–34 (files `176_`–`252_`) |
+| M-01 | Case setup template `content/caseSetups.ts` (eight sections, Library procedure page, Jaffe section cited); first setup: laparoscopic cholecystectomy | Jaffe 6e 7.7 (file `1137_` pp 78–87) |
+| M-J7.7 (in part) | Second setup: laparoscopic appendectomy | Jaffe 6e 7.7 (`1137_` pp 109–114) |
 
-TESTFLIGHT-REVIEW has 39 items (36–39 new this run). `content/regional.ts` now has 20 blocks.
+The textbook-citation rule (in both `tests/content.test.ts` and `content/validate.ts`) now also accepts a numbered
+section ("section 7.7"), because Jaffe is organized by sections. TESTFLIGHT-REVIEW has 42 items (40–42 new).
 
 **Open with partial sources:** G-03, G-28 (GAS2-25), G-39a. **Blocked:** G-31 (HQ-02).
 
-**Next rows:** the H rows left need images (H-03 sourcing, H-04 labelled toggle, H-28 innervation maps, H-29 flip, H-30
-ergonomics, H-31 several images per block, H-35 production pipeline; all under `ops/design/IMAGE-POLICY.md`), a content
-pass (H-22 check each block against Hadzic, studio library `301_` and the Hadzic block files listed in REFERENCE-INDEX;
-check only, never reuse its questions), H-32 perioperative ultrasound, and H-01 block priority. Then M (Jaffe case
-setups, 59 rows), which H-33 can link to. C waits on the owner's set-up (D-36). Filing still needs D-22 → B-03c → EAS
-(GAS2-15).
+**Next rows:** M-J7.7 (rest: fundoplication and Heller myotomy share the anesthetic considerations already read on
+`1137_` pp 81–87; inguinal hernia repair starts on p 114), then the other Jaffe sections in ledger order, using the
+section map in studio-hq `knowledge/anesthesia/REFERENCE-INDEX.md` §12. M-05 links setups to H-33 and paste-to-plan.
+H images (H-03, H-04, H-28 to H-31, H-35), H-32 and H-01 remain. C waits on the owner's set-up (D-36). Filing still
+needs D-22 → B-03c → EAS (GAS2-15).
 
 **Owner side, in progress:** GAS2-15 (EAS), then GAS2-20 (Anthropic). Do not ask. **Content review:** all in
-`ops/TESTFLIGHT-REVIEW.md` (D-32, 39 items); do not ask before TestFlight.
+`ops/TESTFLIGHT-REVIEW.md` (D-32, 42 items); do not ask before TestFlight.
 
-## 3. Starting checks (expected 2026-12-02, end of the twenty-sixth run)
+## 3. Starting checks (expected 2026-12-02, end of the twenty-seventh run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 330 of 330 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 334 of 334 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
 npm audit                      # 12 findings: 7 moderate, 5 high, 0 critical (B-06a needs Expo SDK upgrades; B-06d)
 cd ..
-python3 scripts/ledger.py summary   # 146 / 524
+python3 scripts/ledger.py summary   # 148 / 524
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
@@ -104,6 +103,9 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
   `scripts/ledger.py`.
 
 ## 6. Lessons learned
+
+- 2026-12-02 (27th): the textbook-citation rule lives in two places (`tests/content.test.ts` and `content/validate.ts`);
+  change both together and run the whole `npm run check`, not only the touched suites, before pushing.
 
 - 2026-12-02 (26th): newer blocks (PENG, iPACK) are not in the studio textbooks; the PubMed connector's search →
   `convert_article_ids` (look for a pmcid) → `get_full_text_article` finds a trial or systematic review with the method
