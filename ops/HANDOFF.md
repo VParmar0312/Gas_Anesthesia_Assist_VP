@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-03, twenty-ninth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-03, thirtieth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -23,45 +23,46 @@ studio-hq PORTFOLIO and OWNER-QUEUE, and tell me the next row.
 
 ## 2. Where things stand
 
-Run `python3 scripts/ledger.py summary` for the live table. On 3 December 2026 (end of the twenty-ninth run): **149 of
-524 rows done** (A 7/7, 0 8/8, B 20/45, C 1/26, D 39/50, E 2/36, G 41/45, H 26/35, M 2/59, V 3/98; the rest not started).
+Run `python3 scripts/ledger.py summary` for the live table. On 3 December 2026 (end of the thirtieth run): **151 of
+524 rows done** (A 7/7, 0 8/8, B 20/45, C 1/26, D 39/50, E 2/36, G 41/45, H 26/35, M 4/59, V 3/98; the rest not started).
 
 **Branch:** `main` holds all work (D-33): fast-forwarded to `claude/zen-hamilton-kczdm1` at the end of the
-twenty-ninth run, after the checks in §3 passed. Start new branches from `main`.
+thirtieth run, after the checks in §3 passed. Start new branches from `main`.
 
 **This run (no new owner answers; GAS2-25 still open):**
 
 | Row | What | Source |
 |---|---|---|
-| M-J7.7 | Done: bariatric (Roux-en-Y) and laparoscopic adrenalectomy setups complete the section's 10 procedures | Jaffe 6e 7.7 (`1137_`, `1258_` pp 1–16); 7.11 (`1258_` p 139, `1400_` pp 1–18) |
-| M-J7.11 (in part) | Thyroidectomy setup | Jaffe 6e 7.11 (`1258_` pp 116–128) |
+| M-J7.11 | Done: thyroglossal duct cyst, parathyroidectomy, open adrenalectomy (with thyroidectomy from the last run) | Jaffe 6e 7.11 (`1258_` pp 112–139, `1400_` pp 1–18) |
+| M-J7.10 | Done: breast biopsy/lumpectomy, sentinel node and axillary surgery, mastectomy with or without reconstruction | Jaffe 6e 7.10 (`1258_` pp 91–111); new source `jaffe6-7.10` |
 
-New source `jaffe6-7.11`. The bariatric page shows Jaffe's tidal volume (10–12 mL/kg IBW) beside the app's ARDS Network
-figure (6–8 mL/kg PBW); TESTFLIGHT-REVIEW item 46 asks an attending which to favour. TESTFLIGHT-REVIEW has 47 items.
+`content/caseSetups.ts` now holds 21 setups. TESTFLIGHT-REVIEW has 49 items (48–49 new). Two Jaffe typos were not
+copied (item 49).
 
 **Open with partial sources:** G-03, G-28 (GAS2-25), G-39a. **Blocked:** G-31 (HQ-02).
 
-**Next rows:** finish M-J7.11: thyroglossal duct cyst (`1258_` p 112; anesthetic section shared with thyroidectomy),
-parathyroidectomy (p 129), open adrenalectomy (p 139 into `1400_`). Then the other Jaffe sections in ledger order
-(section map: studio-hq `knowledge/anesthesia/REFERENCE-INDEX.md` §12); `1258_` also holds 7.8 pancreas, 7.9
-peritoneal and hernia, 7.10 breast. M-05 links setups to H-33 and paste-to-plan. H images (H-03, H-04, H-28 to H-31,
-H-35), H-32 and H-01 remain. C waits on the owner's set-up (D-36). Filing still needs D-22 → B-03c → EAS (GAS2-15).
+**Next rows:** `1258_` is already read in part and also holds 7.8 (pancreas: drainage, pseudocyst, Puestow, Whipple,
+pancreatectomy, pp 25–56) and 7.9 (peritoneal and hernia: exploratory laparotomy, open splenectomy, tumors, subphrenic
+abscess, inguinal, femoral and incisional hernia, dehiscence, pp 57–90); `1400_` holds 7.12 transplantation and 7.13
+trauma. Then the other Jaffe sections in ledger order (map: studio-hq `knowledge/anesthesia/REFERENCE-INDEX.md` §12).
+M-05 links setups to H-33 and paste-to-plan. H images (H-03, H-04, H-28 to H-31, H-35), H-32 and H-01 remain. C waits
+on the owner's set-up (D-36). Filing still needs D-22 → B-03c → EAS (GAS2-15).
 
 **Owner side, in progress:** GAS2-15 (EAS), then GAS2-20 (Anthropic). Do not ask. **Content review:** all in
-`ops/TESTFLIGHT-REVIEW.md` (D-32, 47 items); do not ask before TestFlight.
+`ops/TESTFLIGHT-REVIEW.md` (D-32, 49 items); do not ask before TestFlight.
 
-## 3. Starting checks (expected 2026-12-03, end of the twenty-ninth run)
+## 3. Starting checks (expected 2026-12-03, end of the thirtieth run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 342 of 342 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 344 of 344 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
 npm audit                      # 12 findings: 7 moderate, 5 high, 0 critical (B-06a needs Expo SDK upgrades; B-06d)
 cd ..
-python3 scripts/ledger.py summary   # 149 / 524
+python3 scripts/ledger.py summary   # 151 / 524
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
@@ -102,6 +103,9 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
   `scripts/ledger.py`.
 
 ## 6. Lessons learned
+
+- 2026-12-03 (30th): Jaffe has occasional misprints ("0.2–.05 mg", ">46 h"); never copy a number that looks wrong.
+  Use the same figure from a sibling section if one exists, otherwise leave it out, and list it in TESTFLIGHT-REVIEW.
 
 - 2026-12-03 (29th): where Jaffe's figure differs from a guideline the app already uses (bariatric tidal volume vs
   ARDS Network), state both with their sources on the page and list the difference for an attending; never silently
