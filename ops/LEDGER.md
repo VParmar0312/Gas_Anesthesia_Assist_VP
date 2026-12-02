@@ -19,7 +19,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | E. Paste-to-plan | 2 | 36 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
 | G. Calculators | 41 | 45 | In progress; 1 blocked |
-| H. Regional anesthesia atlas | 20 | 35 | In progress |
+| H. Regional anesthesia atlas | 22 | 35 | In progress |
 | I. Program director side | 0 | 20 | Not started |
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
 | M. Case setup reference (Jaffe first) | 0 | 59 | Not started |
@@ -379,12 +379,12 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | H-16 Rectus sheath | done | commit 51293f4; /library/block-rectus-sheath; tests/regional.test.ts; render check 0 errors | M&M 7e ch 46 (file 1676_) |
 | H-17 PECS and serratus anterior | done | commit 51293f4; /library/block-pecs-serratus; tests/regional.test.ts; render check 0 errors | M&M 7e ch 46 (file 1676_) |
 | H-18 Quadratus lumborum | done | commit 51293f4; /library/block-quadratus-lumborum; tests/regional.test.ts; render check 0 errors | M&M 7e ch 46 (file 1676_) |
-| H-19 iPACK | todo |  |  |
+| H-19 iPACK | done | commit 6dcc5fc; /library/block-ipack; tests/regional.test.ts; render check 0 errors | D'Souza et al., Local Reg Anesth 2021 (PMC8126972); not in the studio books |
 | H-20 Neuraxial: spinal, epidural, CSE anatomy and landmarks | todo |  |  |
 | H-21 Ultrasound physics primer | todo |  | K63 |
 | H-22 Content check against Hadzic per block | todo |  | Check only; never reuse its questions |
 | H-23 Suprainguinal fascia iliaca | done | commit d273ce0; /library/block-fascia-iliaca; tests/regional.test.ts; render check 0 errors | Regional Anesthesia Reference block list M&M 7e ch 46 (file 1640_) |
-| H-24 PENG | todo |  | Missing from Regional Anesthesia Reference per its reviews. 2026-12-02 (25th): M&M 7e ch 46 describes it only as a concept (articular branches of femoral and obturator nerves, motor-sparing, case-series evidence) with no technique or volume; needs Barash 9e ch 36 or a trial paper via the PubMed connector |
+| H-24 PENG | done | commit 6dcc5fc; /library/block-peng; tests/regional.test.ts; render check 0 errors | Missing from Regional Anesthesia Reference per its reviews. 2026-12-02 (25th): M&M 7e ch 46 describes it only as a concept (articular branches of femoral and obturator nerves, motor-sparing, case-series evidence) with no technique or volume; needs Barash 9e ch 36 or a trial paper via the PubMed connector Di Pietro et al., Anaesthesia 2025 (PMC12614414); not in the studio books |
 | H-25 Paravertebral | done | commit 51293f4; /library/block-paravertebral; tests/regional.test.ts; render check 0 errors | M&M 7e ch 46 (file 1676_) |
 | H-26 Ankle block | done | commit 72fca10; /library/block-ankle; tests/regional.test.ts; render check 0 errors | M&M 7e ch 46 (file 1676_) |
 | H-27 Superficial cervical plexus | done | commit 72fca10; /library/block-cervical-plexus; tests/regional.test.ts; render check 0 errors | M&M 7e ch 46 (file 1676_); page covers superficial and deep |
