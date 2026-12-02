@@ -459,11 +459,11 @@ Object.assign(sources, {
     title:
       "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 46 (Peripheral Nerve Blocks)",
     version:
-      "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 46, upper extremity blocks",
+      "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 46, upper and lower extremity blocks",
     url: "",
     checked: "2026-12-02",
     scope:
-      "Brachial plexus anatomy; interscalene and supraclavicular indications, ultrasound technique, volumes and complications",
+      "Brachial plexus anatomy; upper limb, femoral, fascia iliaca, adductor canal, saphenous and popliteal sciatic blocks: indications, ultrasound technique, volumes and complications",
   },
 });
 

@@ -99,6 +99,97 @@ export const blocks: Block[] = [
     sources: ["mm7-ch46"],
     related: ["block-infraclavicular", "local-max", "last"],
   },
+  {
+    id: "block-femoral",
+    title: "Femoral nerve block",
+    aliases: ["femoral", "FNB", "femoral nerve"],
+    summary:
+      "Analgesia for hip, thigh and knee; quadriceps weakness, no weight bearing.",
+    indications:
+      "Postoperative analgesia for hip, thigh and knee surgery, and for the medial leg and ankle through the saphenous nerve. Alone it seldom gives surgical anesthesia. Few complications and contraindications; consider infection at the site, a previous vascular graft and local lymphadenopathy.",
+    ultrasound:
+      "High-frequency linear probe at the inguinal crease: femoral artery and vein in cross-section under the fascia iliaca. The nerve lies lateral to the artery and deep to the fascia iliaca, spindle-shaped with a honeycomb texture; the bright area deep to the artery is an artifact, not the nerve. In-plane from the lateral edge of the probe, through sartorius and under the fascia iliaca to just lateral to the nerve; watch spread under the fascia and around the nerve. A catheter placed superficial to the nerve gives less motor block with the same analgesia.",
+    volume:
+      "The chapter gives no fixed volume for the single-injection femoral block; inject while watching spread under the fascia iliaca and around the nerve, and check the total against the local anesthetic maximum.",
+    anatomy:
+      "The femoral nerve supplies the main hip flexors and knee extensors and much of the sensation of the hip and thigh. Its most medial branch, the saphenous nerve, supplies the skin of the medial leg and the ankle joint.",
+    cautions:
+      "It is the only motor supply to the quadriceps: the knee buckles on weight bearing, so the patient and every caregiver must know not to bear weight until it wears off (fall risk). Complications are relatively uncommon.",
+    sources: ["mm7-ch46"],
+    related: [
+      "block-fascia-iliaca",
+      "block-adductor-canal",
+      "local-max",
+      "last",
+    ],
+  },
+  {
+    id: "block-fascia-iliaca",
+    title: "Fascia iliaca block (infra- and suprainguinal)",
+    aliases: [
+      "fascia iliaca",
+      "FICB",
+      "SIFI",
+      "suprainguinal fascia iliaca",
+      "3-in-1",
+    ],
+    summary: "High-volume plane block for hip and thigh analgesia.",
+    indications:
+      'Analgesia of the hip, thigh and knee, like a femoral block, by filling the plane under the fascia iliaca so that local anesthetic reaches the lumbar plexus branches. The infrainguinal approach usually blocks the femoral and lateral femoral cutaneous nerves but rarely, if ever, the obturator nerve despite the old "3-in-1" name. The suprainguinal approach keeps spread in the pelvic bowl, where the femoral, lateral femoral cutaneous and obturator nerves lie closer together, and may reach the articular branches to the hip.',
+    ultrasound:
+      'Infrainguinal: find the femoral vessels and fascia iliaca as for a femoral block, trace the fascia laterally to sartorius, and enter lateral to the probe to pierce the fascia at about the lateral third of the inguinal ligament. Suprainguinal: linear probe parasagittal, slightly oblique, just medial to the anterior superior iliac spine and across the inguinal ligament; find the fascia iliaca on iliacus and the "bow tie" where internal oblique and sartorius meet; enter at or just below the ligament, pierce the fascia iliaca and watch spread between it and iliacus.',
+    volume:
+      "Large volumes: about 30–50 mL infrainguinal and 50–60 mL suprainguinal. At these volumes, choose a concentration that keeps the total under the local anesthetic maximum.",
+    anatomy:
+      "The femoral and lateral femoral cutaneous nerves run in the same plane between the fascia iliaca and the muscles beneath it; above the inguinal ligament the lumbar plexus branches lie closer together.",
+    cautions:
+      "A plane block: success depends on spread under the fascia, not on finding a nerve. The large volume makes the total dose the main limit; know the maximum and the signs of local anesthetic toxicity.",
+    sources: ["mm7-ch46"],
+    related: ["block-femoral", "local-max", "last"],
+  },
+  {
+    id: "block-adductor-canal",
+    title: "Adductor canal block",
+    aliases: ["adductor canal", "ACB", "saphenous", "subsartorial"],
+    summary:
+      "Knee and medial leg analgesia with less quadriceps weakness than a femoral block.",
+    indications:
+      "Analgesia of the knee and medial leg, single injection or catheter. The quadriceps is weakened less than with a femoral block: after total knee arthroplasty, patients with adductor canal catheters walked further on day 1 than those with a femoral block or no block. With a sciatic block, a saphenous block completes anesthesia below the knee.",
+    ultrasound:
+      "Supine, knee slightly bent and leg turned out. Linear probe transverse on the medial thigh halfway between the anterior superior iliac spine and the top of the patella. The femoral artery and vein lie deep to sartorius with the saphenous nerve just anterior to the vessels. Needle 2–3 cm lateral to the probe, in-plane to the triangle deep to sartorius and anterior to the artery; aspirate before injecting. Distal (subsartorial) saphenous option: needle medial to lateral into the plane between sartorius and vastus medialis below the canal.",
+    volume:
+      "15–20 mL in the adductor canal. Saphenous alone: 5–10 mL in the sartorius–vastus medialis plane (subsartorial) or below the tibial tuberosity, or about 5 mL around the medial malleolus.",
+    anatomy:
+      "The canal is bounded by sartorius (medial), vastus medialis (anterior) and the adductors (posterior). It holds the saphenous nerve and may include the posterior division of the obturator nerve and the nerve to vastus medialis.",
+    cautions:
+      "The femoral vessels lie beside the target; aspirate and inject in increments. Some quadriceps weakness is still possible, so assess before walking.",
+    sources: ["mm7-ch46"],
+    related: ["block-femoral", "block-popliteal-sciatic", "local-max", "last"],
+  },
+  {
+    id: "block-popliteal-sciatic",
+    title: "Popliteal sciatic block",
+    aliases: [
+      "popliteal",
+      "sciatic",
+      "popliteal sciatic",
+      "foot and ankle block",
+    ],
+    summary:
+      "Foot and ankle surgery; add a saphenous block for the medial leg.",
+    indications:
+      "Foot and ankle surgery, sparing much of the hamstrings so the patient can lift the foot by bending the knee. No sciatic block covers the skin of the medial leg or the ankle joint capsule; add a saphenous (or femoral) block for complete anesthesia below the knee.",
+    ultrasound:
+      "Prone (lateral or supine with the leg raised is possible but harder). Linear probe transverse at the apex of the popliteal fossa: femur, biceps femoris, popliteal vessels and the sciatic nerve or its branches, usually superficial and lateral to the vessels at the medial edge of biceps femoris, 2–6 cm deep. In-plane from lateral, through biceps femoris. For surgical anesthesia surround the nerve on all sides with several redirections; for analgesia one injection deep or superficial to the nerve is enough.",
+    volume:
+      "The chapter gives no fixed volume: inject in increments until spread surrounds the nerve (surgery) or lies beside it (analgesia). Injection inside the paraneural sheath speeds onset and lowers the volume needed for a surgical block.",
+    anatomy:
+      "The sciatic nerve (L4–S3) leaves the pelvis through the greater sciatic foramen and divides into tibial and common peroneal nerves in or just above the popliteal fossa. The fossa is bounded by biceps femoris laterally and semitendinosus and semimembranosus medially; the artery lies beside semitendinosus, the vein lateral to it, and the nerves superficial and lateral to the vein.",
+    cautions:
+      "The main site-specific risk is puncture of the popliteal vessels. In a subparaneural injection, avoid injecting into the fascicles, which can cause permanent axonal injury; it adds little when surgical anesthesia is not needed or for catheters.",
+    sources: ["mm7-ch46"],
+    related: ["block-adductor-canal", "local-max", "last"],
+  },
 ];
 
 export const blockEntries: Entry[] = blocks.map((b) => ({

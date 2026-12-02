@@ -53,3 +53,15 @@ test("infraclavicular and axillary carry the source's targets and volumes", () =
   assert.match(axb.volume, /5–10 mL around each nerve/);
   assert.match(axb.indications, /musculocutaneous/);
 });
+
+test("lower-limb blocks carry the source's volumes and cautions", () => {
+  const b = (id: string) => blocks.find((x) => x.id === id)!;
+  assert.match(b("block-femoral").cautions, /buckles/);
+  assert.match(b("block-fascia-iliaca").volume, /30–50 mL.*50–60 mL/);
+  assert.match(
+    b("block-fascia-iliaca").indications,
+    /rarely, if ever, the obturator/,
+  );
+  assert.match(b("block-adductor-canal").volume, /^15–20 mL/);
+  assert.match(b("block-popliteal-sciatic").indications, /saphenous/);
+});
