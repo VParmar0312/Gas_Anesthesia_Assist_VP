@@ -315,3 +315,22 @@ test("M-J7.2 stomach setups carry Jaffe's key facts", () => {
     /propofol 25–150 mcg\/kg\/min/,
   );
 });
+
+test("M-J7.4 colorectal setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(g("setup-proctocolectomy").procedure, /presacral venous plexus/);
+  assert.match(g("setup-colectomy").maintenance, /hydromorphone 0\.4–0\.8 mg/);
+  assert.match(g("setup-colectomy").procedure, /15–20 mm Hg/);
+  assert.match(g("setup-stoma-closure").procedure, /ureteral stents/);
+  assert.match(g("setup-rectal-prolapse").procedure, /60–90 min/);
+  assert.match(
+    g("setup-transanal-excision").procedure,
+    /0\.25% bupivacaine with 1:200,000 epinephrine/,
+  );
+  assert.match(g("setup-anal-fistula").airway, /bupivacaine 8–12 mg/);
+  assert.match(
+    g("setup-hemorrhoidectomy").concerns,
+    /Urinary retention 15–30%/,
+  );
+  assert.match(g("setup-fecal-incontinence").room, /3–5 mL\/kg\/h/);
+});

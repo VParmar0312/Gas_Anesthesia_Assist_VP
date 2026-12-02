@@ -2060,6 +2060,297 @@ export const caseSetups: CaseSetup[] = [
       "ponv",
     ],
   },
+  {
+    id: "setup-proctocolectomy",
+    title:
+      "Total proctocolectomy or restorative proctocolectomy (IPAA): case setup",
+    aliases: [
+      "proctocolectomy",
+      "IPAA",
+      "ileal pouch anal anastomosis",
+      "J-pouch",
+      "total colectomy ulcerative colitis",
+    ],
+    summary:
+      "Steroid- and biologic-treated IBD patients; 3–5 h in lithotomy; presacral bleeding can be massive.",
+    jaffeSection: "7.4",
+    procedure:
+      "Removal of colon and rectum for ulcerative colitis, Crohn disease or familial polyposis: with an end ileostomy and perineal removal of the anus (two teams, sometimes finished prone), or restorative proctocolectomy with an ileal J-pouch stapled to the anal canal ± diverting loop ileostomy; open (midline) or laparoscopic. Splenic flexure mobilization can tear the spleen; entering the presacral venous plexus can cause massive bleeding; epinephrine solution may be injected under the rectal mucosa. Open 3–4 h, laparoscopic 4–5 h; blood loss 100–1000 mL (mostly pelvic and perineal); cefazolin 2 g with metronidazole 500 mg IV, or cefotetan 2 g IV. Pain score 8 open, 6 laparoscopic.",
+    preop:
+      "Cancer or IBD, elective or emergent. Obstruction, perforation or peritonitis: limited diaphragm movement (low tidal volume and FRC) means fast desaturation, so preoxygenate well and use rapid sequence; acidosis and electrolyte problems; hemodynamic instability with sepsis. Even elective patients may be hypovolemic (poor intake, vomiting, diarrhea, ACE inhibitors). Vomiting or NG suction gives metabolic alkalosis; diarrhea and bowel prep give acidosis. Anemia from chronic blood loss (masked by hemoconcentration), low albumin, coagulopathy from malabsorption. IBD: possible lung and liver involvement, arthritis with stiff neck. Tests: CBC, platelets, INR, BMP, ECG, ABG if septic; type and screen or cross. Patients on chronic steroids keep their daily dose and may need full stress dosing. Acetaminophen 1000 mg PO ± gabapentin 300 mg and/or celecoxib 200 mg; aprepitant 40 mg PO with a history of severe PONV; discuss a thoracic epidural for open surgery. IBD patients are often malnourished and anemic and on steroids, 6-mercaptopurine, azathioprine, anti-TNF or anti-integrin drugs (more infection and poor healing); they need DVT prophylaxis with heparin. Polyposis patients are usually healthy.",
+    room: "Standard monitors and urine output; arterial line and CVP as the patient's status requires. One 18 G IV for elective cases, more and larger for emergencies or instability; balanced salt solution 5–10 mL/kg/h guided by goal-directed measures; warm fluids; type and screen or cross. Check IV access before draping (arms usually tucked for laparoscopy). Forced-air warming, warm room, patient covered until prep (hypothermia slows healing and raises infection risk). Two-table set-up for abdominal and perineal teams.",
+    airway:
+      "General anesthesia with tracheal intubation ± thoracic epidural for open procedures. Rapid-sequence induction with cricoid pressure for an acute abdomen (not needed in elective fasted patients without another reason); an NG tube may stay (suctioned) or be removed just before induction. Restore volume first; elderly or septic patients may still need vasopressors to offset the induction drugs.",
+    maintenance:
+      "Standard maintenance without nitrous oxide. Epidural: 0.125% bupivacaine 3–5 mL every 45–60 min or 1.5–2% lidocaine with 1:200,000 epinephrine 5–10 mL every 60–90 min, or 0.125% bupivacaine 4–8 mL/h; hydromorphone 0.4–0.8 mg epidural load 1–2 h before the end; watch for delayed respiratory depression and keep systemic sedatives low. Gastric tubes placed in the OR are usually removed at the end.",
+    positioning:
+      "Modified lithotomy in padded Allen stirrups, Foley catheter; steep Trendelenburg and reverse Trendelenburg for laparoscopy, with the patient secured (often on a beanbag); sometimes turned prone for the perineal part. Protect the peroneal nerves, pad pressure points and protect the eyes.",
+    concerns:
+      "Massive presacral bleeding, splenic injury, ureteral injury; septic shock and aspiration in emergencies. Mortality 2–5% for proctocolectomy in older or chronically ill patients, under 1% for IPAA. Small bowel obstruction 10–15%, stoma complications 20%, dyspareunia 5–30%, pelvic sepsis 0–4%, transient inability to void.",
+    postop:
+      "Extubate when stable, warm, alert, cooperative, fully reversed and breathing adequately. Third-space losses may need invasive monitoring, ICU and vasopressors in septic patients. Multimodal analgesia (epidural or PCA, NSAID, ketamine, gabapentin, acetaminophen, nerve blocks); PONV prophylaxis with dexamethasone and ondansetron; early feeding, Foley removal and mobilization; DVT prophylaxis; chewing gum may help bowel function. CBC, electrolytes, glucose; CXR if a central line was placed. Stretching of the small bowel mesentery in IPAA may cause PONV.",
+    sources: ["jaffe6-7.4"],
+    related: [
+      "setup-colectomy",
+      "setup-continent-ileostomy",
+      "setup-lap-bowel-resection",
+      "neuraxial-dose",
+    ],
+  },
+  {
+    id: "setup-colectomy",
+    title: "Open or laparoscopic segmental colectomy: case setup",
+    aliases: [
+      "colectomy",
+      "hemicolectomy",
+      "sigmoid colectomy",
+      "Hartmann procedure",
+      "low anterior resection",
+    ],
+    summary:
+      "Elective ERAS case or septic emergency; rapid sequence for obstruction; spleen and ureter at risk.",
+    jaffeSection: "7.4",
+    procedure:
+      "Right or left hemicolectomy, sigmoid colectomy or abdominal colectomy with ileorectal anastomosis, for cancer or diverticulitis (also bleeding, ischemia, volvulus, IBD, trauma): mobilize colon and mesentery (protect the left ureter and duodenum), resect and join or make a stoma if unstable or inflamed. Laparoscopic CO₂ insufflation at 4–6 L/min to 15–20 mm Hg with steep position changes; conversion to open is possible. Obstruction: NG decompression and volume first, stent if possible. 1–3 h; blood loss 100–300 mL (500–2000 mL with splenic or vascular injury or reoperation); cefazolin 2 g with metronidazole 500 mg IV, or cefotetan 2 g IV. Pain score 8.",
+    preop:
+      "Cancer or IBD, elective or emergent. Obstruction, perforation or peritonitis: limited diaphragm movement (low tidal volume and FRC) means fast desaturation, so preoxygenate well and use rapid sequence; acidosis and electrolyte problems; hemodynamic instability with sepsis. Even elective patients may be hypovolemic (poor intake, vomiting, diarrhea, ACE inhibitors). Vomiting or NG suction gives metabolic alkalosis; diarrhea and bowel prep give acidosis. Anemia from chronic blood loss (masked by hemoconcentration), low albumin, coagulopathy from malabsorption. IBD: possible lung and liver involvement, arthritis with stiff neck. Tests: CBC, platelets, INR, BMP, ECG, ABG if septic; type and screen or cross. Patients on chronic steroids keep their daily dose and may need full stress dosing. Acetaminophen 1000 mg PO ± gabapentin 300 mg and/or celecoxib 200 mg; aprepitant 40 mg PO with a history of severe PONV; discuss a thoracic epidural for open surgery. Usually over 50 with age-related disease; right-sided cancers often present with anemia. Free perforation: resuscitate and give antibiotics before an emergency laparotomy.",
+    room: "Standard monitors and urine output; arterial line and CVP as the patient's status requires. One 18 G IV for elective cases, more and larger for emergencies or instability; balanced salt solution 5–10 mL/kg/h guided by goal-directed measures; warm fluids; type and screen or cross. Check IV access before draping (arms usually tucked for laparoscopy). Forced-air warming, warm room, patient covered until prep (hypothermia slows healing and raises infection risk).",
+    airway:
+      "General anesthesia with tracheal intubation ± thoracic epidural for open procedures. Rapid-sequence induction with cricoid pressure for an acute abdomen (not needed in elective fasted patients without another reason); an NG tube may stay (suctioned) or be removed just before induction. Restore volume first; elderly or septic patients may still need vasopressors to offset the induction drugs.",
+    maintenance:
+      "Standard maintenance without nitrous oxide. Epidural: 0.125% bupivacaine 3–5 mL every 45–60 min or 1.5–2% lidocaine with 1:200,000 epinephrine 5–10 mL every 60–90 min, or 0.125% bupivacaine 4–8 mL/h; hydromorphone 0.4–0.8 mg epidural load 1–2 h before the end; watch for delayed respiratory depression and keep systemic sedatives low. Gastric tubes placed in the OR are usually removed at the end. Pneumoperitoneum raises intra-abdominal pressure (venous return, SVR, myocardial function) and pushes the diaphragm up (FRC below closing volume: atelectasis, hypoxemia, hypercarbia); steep positioning adds to this. Avoid long-acting anticholinergics.",
+    positioning:
+      "Supine or modified lithotomy; for laparoscopy steep Trendelenburg and reverse Trendelenburg, so secure the patient (beanbag) and tuck the arms after checking IV access. Pad pressure points and protect the eyes.",
+    concerns:
+      "Septic shock, aspiration, hemorrhage (splenic or hepatic flexure), bowel and ureteral injury, unresectable tumor. Mortality 0.5–2% (mostly from the disease); small bowel obstruction 5–10%, wound infection 4–10%, anastomotic leak 2–4%, dehiscence 1–2%, bleeding 1%, splenic injury 1%.",
+    postop:
+      "Extubate when stable, warm, alert, cooperative, fully reversed and breathing adequately. Third-space losses may need invasive monitoring, ICU and vasopressors in septic patients. Multimodal analgesia (epidural or PCA, NSAID, ketamine, gabapentin, acetaminophen, nerve blocks); PONV prophylaxis with dexamethasone and ondansetron; early feeding, Foley removal and mobilization; DVT prophylaxis; chewing gum may help bowel function. CBC, electrolytes, glucose; CXR if a central line was placed. ICU for the underlying disease if needed; NG only for obstruction.",
+    sources: ["jaffe6-7.4"],
+    related: [
+      "setup-lap-bowel-resection",
+      "setup-proctocolectomy",
+      "setup-stoma-closure",
+      "block-tap",
+    ],
+  },
+  {
+    id: "setup-stoma-closure",
+    title: "Stoma closure or parastomal hernia repair: case setup",
+    aliases: [
+      "ileostomy reversal",
+      "colostomy reversal",
+      "Hartmann reversal",
+      "loop ileostomy closure",
+      "parastomal hernia",
+    ],
+    summary:
+      "Loop closure is short and minor; end-colostomy reversal is a reoperative pelvic case, often with ureteral stents.",
+    jaffeSection: "7.4",
+    procedure:
+      "Loop stoma closure: circumstomal incision, bowel freed and closed or resected and rejoined; 45 min–1.5 h; about 25 mL blood loss. End stoma closure (usually after Hartmann's for perforated diverticulitis or obstructing cancer): laparoscopic or open, often after cystoscopy and bilateral ureteral stents, adhesiolysis and anastomosis; 1.5–3 h; 100–500 mL. Parastomal hernia: open, laparoscopic or robotic mesh repair, sometimes relocating the stoma; 1.5–3 h; under 100 mL. Cefazolin 2 g with metronidazole 500 mg IV, or cefotetan 2 g IV. Pain score 5 (loop), 8 (end), 6 (hernia).",
+    preop:
+      "Cancer or IBD, elective or emergent. Obstruction, perforation or peritonitis: limited diaphragm movement (low tidal volume and FRC) means fast desaturation, so preoxygenate well and use rapid sequence; acidosis and electrolyte problems; hemodynamic instability with sepsis. Even elective patients may be hypovolemic (poor intake, vomiting, diarrhea, ACE inhibitors). Vomiting or NG suction gives metabolic alkalosis; diarrhea and bowel prep give acidosis. Anemia from chronic blood loss (masked by hemoconcentration), low albumin, coagulopathy from malabsorption. IBD: possible lung and liver involvement, arthritis with stiff neck. Tests: CBC, platelets, INR, BMP, ECG, ABG if septic; type and screen or cross. Patients on chronic steroids keep their daily dose and may need full stress dosing. Acetaminophen 1000 mg PO ± gabapentin 300 mg and/or celecoxib 200 mg; aprepitant 40 mg PO with a history of severe PONV; discuss a thoracic epidural for open surgery. Loop ileostomy patients often had rectal cancer surgery with chemotherapy and radiation, or IPAA (younger).",
+    room: "Standard monitors and urine output; arterial line and CVP as the patient's status requires. One 18 G IV for elective cases, more and larger for emergencies or instability; balanced salt solution 5–10 mL/kg/h guided by goal-directed measures; warm fluids; type and screen or cross. Check IV access before draping (arms usually tucked for laparoscopy). Forced-air warming, warm room, patient covered until prep (hypothermia slows healing and raises infection risk).",
+    airway:
+      "General anesthesia with tracheal intubation ± thoracic epidural for open procedures. Rapid-sequence induction with cricoid pressure for an acute abdomen (not needed in elective fasted patients without another reason); an NG tube may stay (suctioned) or be removed just before induction. Restore volume first; elderly or septic patients may still need vasopressors to offset the induction drugs.",
+    maintenance:
+      "Standard maintenance without nitrous oxide. Epidural: 0.125% bupivacaine 3–5 mL every 45–60 min or 1.5–2% lidocaine with 1:200,000 epinephrine 5–10 mL every 60–90 min, or 0.125% bupivacaine 4–8 mL/h; hydromorphone 0.4–0.8 mg epidural load 1–2 h before the end; watch for delayed respiratory depression and keep systemic sedatives low. Gastric tubes placed in the OR are usually removed at the end. End stoma closure needs relaxation to close the midline fascia.",
+    positioning:
+      "Supine for loop closure and hernia repair; modified lithotomy for end stoma closure. Pad pressure points, protect the eyes and peroneal nerves.",
+    concerns:
+      "Anastomotic leak, small bowel obstruction, wound infection; recurrent hernia. Mortality under 1% (loop), 1–3% (end), 1% (hernia).",
+    postop:
+      "Extubate when stable, warm, alert, cooperative, fully reversed and breathing adequately. Third-space losses may need invasive monitoring, ICU and vasopressors in septic patients. Multimodal analgesia (epidural or PCA, NSAID, ketamine, gabapentin, acetaminophen, nerve blocks); PONV prophylaxis with dexamethasone and ondansetron; early feeding, Foley removal and mobilization; DVT prophylaxis; chewing gum may help bowel function. CBC, electrolytes, glucose; CXR if a central line was placed.",
+    sources: ["jaffe6-7.4"],
+    related: [
+      "setup-colectomy",
+      "setup-enterostomy",
+      "setup-incisional-hernia",
+      "block-tap",
+    ],
+  },
+  {
+    id: "setup-rectal-prolapse",
+    title: "Rectal prolapse repair (rectopexy or perineal): case setup",
+    aliases: [
+      "rectopexy",
+      "Altemeier",
+      "Delorme",
+      "perineal rectosigmoidectomy",
+      "rectal prolapse",
+    ],
+    summary:
+      "Abdominal rectopexy for fit patients; perineal repair prone, under general, spinal or MAC for frail ones.",
+    jaffeSection: "7.4",
+    procedure:
+      "Full-thickness prolapse. Abdominal (open, laparoscopic or robotic) rectopexy, ± sigmoid resection or mesh sling (Ripstein), for younger or fit patients (lower recurrence). Perineal repair for elderly or high-risk patients: Altemeier perineal rectosigmoidectomy (enters the peritoneum) or Delorme mucosal sleeve and plication; usually prone, 60–90 min, usually under general anesthesia but possible under epidural or local with sedation for very high-risk patients.",
+    preop:
+      "Usually not bleeding or anemic (consider a CBC). Assess respiratory reserve: lithotomy is better tolerated than prone or jackknife if reserve is poor. The perineum is very painful, so patients may not be able to sit or lie for a spinal: give analgesia first and use lateral decubitus. Standard premedication; acetaminophen 1000 mg PO; aprepitant 40 mg PO with a history of severe PONV; discuss a lumbar epidural for postoperative pain where relevant. Agree the type and timing of anesthesia with the surgeon. Mostly women in their 60s–70s (women 4:1), often with fecal and urinary incontinence; check comorbidities, which drive the choice of approach.",
+    room: "Standard monitors; one 18–20 G IV (more for larger procedures); balanced salt solution 3–5 mL/kg/h, kept modest because urinary retention is common after anorectal surgery. Blood rarely needed. A bed or gurney ready to turn the patient supine quickly; chest supports or bolsters for jackknife.",
+    airway:
+      "Sedation (MAC), general or spinal anesthesia; epidural is less used and may spare the perineum. MAC with the surgeon's perirectal or four-quadrant pudendal block: the injection hurts, so cover it with titrated propofol, remifentanil, alfentanil or ketamine (ketamine may need an anticholinergic for salivation). General: LMA or tube with standard induction; consider intubation if the airway is a concern in prone or jackknife. Spinal (sitting, lateral, prone or jackknife) to L1–L2, e.g., bupivacaine 8–12 mg: keep head up with hyperbaric and head down with hypobaric solutions to limit spread.",
+    maintenance:
+      "Standard maintenance, or titrated sedation; be ready to convert from MAC to general anesthesia if apnea or airway problems occur. Surgeon infiltration; IV acetaminophen if the oral dose was over 6 h ago; PONV prophylaxis with dexamethasone and ondansetron.",
+    positioning:
+      "Prone jackknife or lithotomy (surgeon's choice). Jackknife: chest supports or bolsters for ventilation, arms, genitals and eyes and ears checked after turning, stoma bags emptied before turning. Lithotomy: protect the peroneal nerve (foot drop); position the arms to avoid plexus stretch. Pad all pressure points. Abdominal rectopexy is done supine or in lithotomy as for colectomy.",
+    concerns:
+      "Prone airway management in elderly patients; conversion from MAC to general; nerve injury from positioning; the peritoneum is entered during perineal rectosigmoidectomy.",
+    postop:
+      "Urinary retention is common, especially after spinal: catheterize until voiding returns; limiting IV fluid helps prevent it. Multimodal analgesia (NSAID, ketamine, gabapentin, acetaminophen ± opioid, or epidural); PONV protocol; early feeding and mobilization.",
+    sources: ["jaffe6-7.4"],
+    related: [
+      "setup-fecal-incontinence",
+      "setup-colectomy",
+      "neuraxial-dose",
+      "setup-hemorrhoidectomy",
+    ],
+  },
+  {
+    id: "setup-transanal-excision",
+    title:
+      "Transanal excision, TEM/TAMIS and transsacral rectal resection: case setup",
+    aliases: [
+      "transanal excision",
+      "TEM",
+      "TAMIS",
+      "Kraske",
+      "York-Mason",
+      "rectal polyp excision",
+    ],
+    summary:
+      "Position follows the lesion (prone, lithotomy or lateral); CO₂ insufflation of the rectum for TEM/TAMIS.",
+    jaffeSection: "7.4",
+    procedure:
+      "Local excision of rectal adenomas, carcinoid, endometrioma or solitary ulcer (full thickness if malignancy is suspected), after full bowel prep, with an anal block of 0.25% bupivacaine with 1:200,000 epinephrine. TEM/TAMIS for larger or higher lesions: operating proctoscope or port, CO₂ insufflation of the rectum (absorbed and exhaled), patient positioned so the lesion is posterior. Transsacral (Kraske, prone jackknife; coccyx may be removed; more pain and complications) and transsphincteric (York-Mason; risk of incontinence) approaches give wider exposure.",
+    preop:
+      "Usually not bleeding or anemic (consider a CBC). Assess respiratory reserve: lithotomy is better tolerated than prone or jackknife if reserve is poor. The perineum is very painful, so patients may not be able to sit or lie for a spinal: give analgesia first and use lateral decubitus. Standard premedication; acetaminophen 1000 mg PO; aprepitant 40 mg PO with a history of severe PONV; discuss a lumbar epidural for postoperative pain where relevant. Agree the type and timing of anesthesia with the surgeon.",
+    room: "Standard monitors; one 18–20 G IV (more for larger procedures); balanced salt solution 3–5 mL/kg/h, kept modest because urinary retention is common after anorectal surgery. Blood rarely needed. A bed or gurney ready to turn the patient supine quickly; chest supports or bolsters for jackknife. CO₂ insufflated into the rectum during TEM/TAMIS is absorbed and exhaled.",
+    airway:
+      "Sedation (MAC), general or spinal anesthesia; epidural is less used and may spare the perineum. MAC with the surgeon's perirectal or four-quadrant pudendal block: the injection hurts, so cover it with titrated propofol, remifentanil, alfentanil or ketamine (ketamine may need an anticholinergic for salivation). General: LMA or tube with standard induction; consider intubation if the airway is a concern in prone or jackknife. Spinal (sitting, lateral, prone or jackknife) to L1–L2, e.g., bupivacaine 8–12 mg: keep head up with hyperbaric and head down with hypobaric solutions to limit spread.",
+    maintenance:
+      "Standard maintenance, or titrated sedation; be ready to convert from MAC to general anesthesia if apnea or airway problems occur. Surgeon infiltration; IV acetaminophen if the oral dose was over 6 h ago; PONV prophylaxis with dexamethasone and ondansetron.",
+    positioning:
+      "Prone jackknife or lithotomy (surgeon's choice). Jackknife: chest supports or bolsters for ventilation, arms, genitals and eyes and ears checked after turning, stoma bags emptied before turning. Lithotomy: protect the peroneal nerve (foot drop); position the arms to avoid plexus stretch. Pad all pressure points. TEM/TAMIS may need prone, lithotomy or right or left lateral decubitus.",
+    concerns:
+      "Airway in prone or lateral positions; CO₂ absorption during TEM/TAMIS; wound infection, fecal fistula and incontinence after transsacral or transsphincteric approaches.",
+    postop:
+      "Urinary retention is common, especially after spinal: catheterize until voiding returns; limiting IV fluid helps prevent it. Multimodal analgesia (NSAID, ketamine, gabapentin, acetaminophen ± opioid, or epidural); PONV protocol; early feeding and mobilization.",
+    sources: ["jaffe6-7.4"],
+    related: [
+      "setup-rectal-prolapse",
+      "setup-anal-fistula",
+      "neuraxial-dose",
+      "ponv",
+    ],
+  },
+  {
+    id: "setup-anal-fistula",
+    title: "Anal fistula surgery (fistulotomy, seton, plug, LIFT): case setup",
+    aliases: [
+      "fistula in ano",
+      "fistulotomy",
+      "seton",
+      "LIFT procedure",
+      "perianal abscess",
+    ],
+    summary:
+      "Often MAC with a perianal block; general or spinal when the tract is deep or unknown.",
+    jaffeSection: "7.4",
+    procedure:
+      "Lay open (fistulotomy, often marsupialized) or excise (fistulectomy) a cryptoglandular tract; when cutting the sphincter would risk incontinence: seton, advancement flap, fistula plug or LIFT (ligation of the intersphincteric tract). Crohn fistulas: drainage and a long-term seton; only superficial tracts are laid open. Local anesthesia suits most; some need regional or general anesthesia because depth and course are unknown until explored.",
+    preop:
+      "Usually not bleeding or anemic (consider a CBC). Assess respiratory reserve: lithotomy is better tolerated than prone or jackknife if reserve is poor. The perineum is very painful, so patients may not be able to sit or lie for a spinal: give analgesia first and use lateral decubitus. Standard premedication; acetaminophen 1000 mg PO; aprepitant 40 mg PO with a history of severe PONV; discuss a lumbar epidural for postoperative pain where relevant. Agree the type and timing of anesthesia with the surgeon. Ages 20s–70s, men 2:1; Crohn disease, trauma, radiation or cancer in some.",
+    room: "Standard monitors; one 18–20 G IV (more for larger procedures); balanced salt solution 3–5 mL/kg/h, kept modest because urinary retention is common after anorectal surgery. Blood rarely needed. A bed or gurney ready to turn the patient supine quickly; chest supports or bolsters for jackknife.",
+    airway:
+      "Sedation (MAC), general or spinal anesthesia; epidural is less used and may spare the perineum. MAC with the surgeon's perirectal or four-quadrant pudendal block: the injection hurts, so cover it with titrated propofol, remifentanil, alfentanil or ketamine (ketamine may need an anticholinergic for salivation). General: LMA or tube with standard induction; consider intubation if the airway is a concern in prone or jackknife. Spinal (sitting, lateral, prone or jackknife) to L1–L2, e.g., bupivacaine 8–12 mg: keep head up with hyperbaric and head down with hypobaric solutions to limit spread.",
+    maintenance:
+      "Standard maintenance, or titrated sedation; be ready to convert from MAC to general anesthesia if apnea or airway problems occur. Surgeon infiltration; IV acetaminophen if the oral dose was over 6 h ago; PONV prophylaxis with dexamethasone and ondansetron.",
+    positioning:
+      "Prone jackknife or lithotomy (surgeon's choice). Jackknife: chest supports or bolsters for ventilation, arms, genitals and eyes and ears checked after turning, stoma bags emptied before turning. Lithotomy: protect the peroneal nerve (foot drop); position the arms to avoid plexus stretch. Pad all pressure points.",
+    concerns:
+      "Painful block injection needing deep sedation; apnea and conversion to general anesthesia; positioning nerve injury.",
+    postop:
+      "Urinary retention is common, especially after spinal: catheterize until voiding returns; limiting IV fluid helps prevent it. Multimodal analgesia (NSAID, ketamine, gabapentin, acetaminophen ± opioid, or epidural); PONV protocol; early feeding and mobilization.",
+    sources: ["jaffe6-7.4"],
+    related: [
+      "setup-hemorrhoidectomy",
+      "setup-transanal-excision",
+      "neuraxial-dose",
+      "ponv",
+    ],
+  },
+  {
+    id: "setup-hemorrhoidectomy",
+    title: "Hemorrhoidectomy or stapled hemorrhoidopexy: case setup",
+    aliases: [
+      "hemorrhoidectomy",
+      "stapled hemorrhoidopexy",
+      "PPH",
+      "THD",
+      "hemorrhoidal dearterialization",
+    ],
+    summary:
+      "Very painful (score 9); urinary retention 15–30%: keep IV fluids modest.",
+    jaffeSection: "7.4",
+    procedure:
+      "Excisional hemorrhoidectomy of each symptomatic column with mucosal bridges left between them (30–90 min, under 100 mL), or stapled hemorrhoidopexy, which lifts the prolapse with a circular stapler 3–4 cm above the dentate line (10–20 min, about 100 mL; vaginal wall checked in women), or Doppler-guided dearterialization (THD, causing tenesmus). Prone jackknife, lithotomy or left lateral; no antibiotics. Pain score 9 (excisional), 5 (stapled).",
+    preop:
+      "Usually not bleeding or anemic (consider a CBC). Assess respiratory reserve: lithotomy is better tolerated than prone or jackknife if reserve is poor. The perineum is very painful, so patients may not be able to sit or lie for a spinal: give analgesia first and use lateral decubitus. Standard premedication; acetaminophen 1000 mg PO; aprepitant 40 mg PO with a history of severe PONV; discuss a lumbar epidural for postoperative pain where relevant. Agree the type and timing of anesthesia with the surgeon.",
+    room: "Standard monitors; one 18–20 G IV (more for larger procedures); balanced salt solution 3–5 mL/kg/h, kept modest because urinary retention is common after anorectal surgery. Blood rarely needed. A bed or gurney ready to turn the patient supine quickly; chest supports or bolsters for jackknife.",
+    airway:
+      "Sedation (MAC), general or spinal anesthesia; epidural is less used and may spare the perineum. MAC with the surgeon's perirectal or four-quadrant pudendal block: the injection hurts, so cover it with titrated propofol, remifentanil, alfentanil or ketamine (ketamine may need an anticholinergic for salivation). General: LMA or tube with standard induction; consider intubation if the airway is a concern in prone or jackknife. Spinal (sitting, lateral, prone or jackknife) to L1–L2, e.g., bupivacaine 8–12 mg: keep head up with hyperbaric and head down with hypobaric solutions to limit spread.",
+    maintenance:
+      "Standard maintenance, or titrated sedation; be ready to convert from MAC to general anesthesia if apnea or airway problems occur. Surgeon infiltration; IV acetaminophen if the oral dose was over 6 h ago; PONV prophylaxis with dexamethasone and ondansetron.",
+    positioning:
+      "Prone jackknife or lithotomy (surgeon's choice). Jackknife: chest supports or bolsters for ventilation, arms, genitals and eyes and ears checked after turning, stoma bags emptied before turning. Lithotomy: protect the peroneal nerve (foot drop); position the arms to avoid plexus stretch. Pad all pressure points. Left lateral decubitus is also used.",
+    concerns:
+      "Urinary retention 15–30%, incontinence 1–6%, bleeding 2–5%, stricture 2–5%, infection 1–2%; severe pain after excision.",
+    postop:
+      "Urinary retention is common, especially after spinal: catheterize until voiding returns; limiting IV fluid helps prevent it. Multimodal analgesia (NSAID, ketamine, gabapentin, acetaminophen ± opioid, or epidural); PONV protocol; early feeding and mobilization. Sitz baths, fluids and fiber.",
+    sources: ["jaffe6-7.4"],
+    related: [
+      "setup-anal-fistula",
+      "setup-rectal-prolapse",
+      "neuraxial-dose",
+      "ponv",
+    ],
+  },
+  {
+    id: "setup-fecal-incontinence",
+    title:
+      "Operations for fecal incontinence (sphincteroplasty, Parks, Thiersch): case setup",
+    aliases: [
+      "sphincteroplasty",
+      "overlapping sphincteroplasty",
+      "Parks postanal repair",
+      "Thiersch",
+    ],
+    summary:
+      "Prone jackknife after bowel prep; urinary catheter; mostly women with obstetric injury or neuropathy.",
+    jaffeSection: "7.4",
+    procedure:
+      "Overlapping sphincteroplasty for an identified sphincter defect (1–2 h); Parks postanal repair (about 1 h, limited success); Thiersch encircling mesh for debilitated patients with prolapse or incontinence (30–45 min, high complication rate). Circumanal incisions; urinary catheter and full bowel prep for sphincteroplasty; blood loss under 100 mL; ertapenem 1 g IV or a second-generation cephalosporin. Pain score 8, 7 and 6.",
+    preop:
+      "Usually not bleeding or anemic (consider a CBC). Assess respiratory reserve: lithotomy is better tolerated than prone or jackknife if reserve is poor. The perineum is very painful, so patients may not be able to sit or lie for a spinal: give analgesia first and use lateral decubitus. Standard premedication; acetaminophen 1000 mg PO; aprepitant 40 mg PO with a history of severe PONV; discuss a lumbar epidural for postoperative pain where relevant. Agree the type and timing of anesthesia with the surgeon. Women 4:1; bimodal: 30s–40s after obstetric injury, fistulotomy or trauma, and 60s–80s with pudendal neuropathy and pelvic floor atrophy.",
+    room: "Standard monitors; one 18–20 G IV (more for larger procedures); balanced salt solution 3–5 mL/kg/h, kept modest because urinary retention is common after anorectal surgery. Blood rarely needed. A bed or gurney ready to turn the patient supine quickly; chest supports or bolsters for jackknife.",
+    airway:
+      "Sedation (MAC), general or spinal anesthesia; epidural is less used and may spare the perineum. MAC with the surgeon's perirectal or four-quadrant pudendal block: the injection hurts, so cover it with titrated propofol, remifentanil, alfentanil or ketamine (ketamine may need an anticholinergic for salivation). General: LMA or tube with standard induction; consider intubation if the airway is a concern in prone or jackknife. Spinal (sitting, lateral, prone or jackknife) to L1–L2, e.g., bupivacaine 8–12 mg: keep head up with hyperbaric and head down with hypobaric solutions to limit spread.",
+    maintenance:
+      "Standard maintenance, or titrated sedation; be ready to convert from MAC to general anesthesia if apnea or airway problems occur. Surgeon infiltration; IV acetaminophen if the oral dose was over 6 h ago; PONV prophylaxis with dexamethasone and ondansetron.",
+    positioning:
+      "Prone jackknife or lithotomy (surgeon's choice). Jackknife: chest supports or bolsters for ventilation, arms, genitals and eyes and ears checked after turning, stoma bags emptied before turning. Lithotomy: protect the peroneal nerve (foot drop); position the arms to avoid plexus stretch. Pad all pressure points.",
+    concerns:
+      "Prone airway management; positioning nerve injury. Incontinence unimproved in 20% after sphincteroplasty (60–80% after Parks); Thiersch erosion 30–60% and obstructed defecation 20–40%; prolonged wound healing 20%.",
+    postop:
+      "Urinary retention is common, especially after spinal: catheterize until voiding returns; limiting IV fluid helps prevent it. Multimodal analgesia (NSAID, ketamine, gabapentin, acetaminophen ± opioid, or epidural); PONV protocol; early feeding and mobilization. Sitz baths early; fiber and stool softener later.",
+    sources: ["jaffe6-7.4"],
+    related: [
+      "setup-rectal-prolapse",
+      "setup-hemorrhoidectomy",
+      "neuraxial-dose",
+      "ponv",
+    ],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({

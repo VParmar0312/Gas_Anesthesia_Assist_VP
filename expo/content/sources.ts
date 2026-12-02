@@ -527,6 +527,21 @@ Object.assign(sources, {
   },
 });
 
+// M-J7.4 colorectal surgery (read 3 December 2026; files 1037_ and 1137_).
+Object.assign(sources, {
+  "jaffe6-7.4": {
+    id: "jaffe6-7.4",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., section 7.4 (Colorectal Surgery)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; ERAS and laparoscopic colorectal surgery, total and restorative proctocolectomy, segmental colectomy, stoma closure and parastomal hernia, rectal prolapse, rectal (transanal, TEM/TAMIS, transsacral) surgery, anal fistula, hemorrhoids, fecal incontinence, and the large bowel and anorectal anesthetic sections",
+    url: "",
+    checked: "2026-12-03",
+    scope:
+      "Rapid-sequence induction for obstruction, epidural dosing, fluid rates (5–10 and 3–5 mL/kg/h), steroid cover in IBD, MAC with perianal block, spinal to L1–L2, prone and lithotomy positioning, urinary retention",
+  },
+});
+
 // M-J7.3 intestinal surgery (read 3 December 2026); 7.2 only for its peptic ulcer section, which 7.3 cites for duodenotomy.
 Object.assign(sources, {
   "jaffe6-7.2": {
