@@ -13,7 +13,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 |---|---|---|---|
 | A. Adopt the studio kit | 7 | 7 | Complete |
 | 0. Plan (research and specification) | 8 | 8 | Complete |
-| B. Baseline, design system and UI/UX | 20 | 45 | In progress; 1 blocked |
+| B. Baseline, design system and UI/UX | 21 | 46 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 1 | 26 | In progress; 1 blocked |
 | D. Case log and ACGME filing | 39 | 50 | In progress; 1 blocked |
 | E. Paste-to-plan | 2 | 36 | In progress; 2 blocked |
@@ -22,7 +22,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | H. Regional anesthesia atlas | 26 | 35 | In progress |
 | I. Program director side | 0 | 20 | Not started |
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
-| M. Case setup reference (Jaffe first) | 9 | 59 | In progress |
+| M. Case setup reference (Jaffe first) | 10 | 59 | In progress |
 | N. Guideline watch and content updates | 0 | 14 | Not started |
 | V. Verification of v1 content against the textbooks | 3 | 98 | In progress |
 | R. Continuous improvement loop | 0 | 3 | Not started |
@@ -153,7 +153,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | B-28 Glove mode | done | commit a89713d; tests/stepper.test.ts (6); Playwright: smallest target 34 -> 64 px (glove on), +1 tap 70 -> 71 kg | Large edge-to-edge targets (≥ 60 pt), steppers and big numeric keypad instead of sliders, swipe and long-press alternatives, no small toggles; one setting, remembered Quick switch on the OR tab comes with B-16; swipe alternatives with B-11 |
 | B-29 Voice control | todo |  | "Open pediatric sizing", "weight 24 kilos", "log same block again"; on-device speech; works hands-free |
 | B-30 Global search across tools, drugs, cases, setups and blocks | todo |  | Typo-tolerant; voice search |
-| B-30a Search: a typo-tolerant match in the title ranks above one in the summary | todo |  | D-19 (2026-12-03, 32nd run): the new open bariatric setup summary mentions propofol, so "propfol" ranked it above the Propofol drug page (both scored 30; alphabetical tie-break); found by tests/content.test.ts |
+| B-30a Search: a typo-tolerant match in the title ranks above one in the summary | done | commit cc56efa; expo/services/search.ts; tests/content.test.ts 'search ranks exact aliases, handles a typo and filters content type' | D-19 (2026-12-03, 32nd run): the new open bariatric setup summary mentions propofol, so "propfol" ranked it above the Propofol drug page (both scored 30; alphabetical tie-break); found by tests/content.test.ts Before: 'propfol' → setup-open-bariatric first; after: drug-1 (Propofol) first |
 | B-31 Personal notes on any entry | todo |  | Vargo parity; on device, synced end-to-end encrypted |
 | B-32 "Recently updated" badges and change view | todo |  | Colour badge on any entry changed in the last 30 days; tap to see old → new and the source (Phase N) |
 | B-33 Remove the stray `expo/Untitled.swift` | done | commit 8526b0c | Empty Xcode template (header comment only, 22 Feb 2026); not part of the build |
@@ -483,7 +483,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | M-J6.3 Setups: Jaffe 6.3 Vascular Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
 | M-J6.4 Setups: Jaffe 6.4 Heart/Lung Transplantation | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
 | M-J7.1 Setups: Jaffe 7.1 Esophageal Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
-| M-J7.2 Setups: Jaffe 7.2 Stomach Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J7.2 Setups: Jaffe 7.2 Stomach Surgery | done | commit c54b42d; expo/content/caseSetups.ts: 4 setups (setup-gastrectomy, setup-perforated-ulcer-open, setup-open-bariatric, setup-gastrostomy); test "M-J7.2 stomach setups carry Jaffe's key facts"; render-check 4 pages errors 0 | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines Gastrostomy also cites Jaffe 7.3 ostomy section; TestFlight item 55 |
 | M-J7.3 Setups: Jaffe 7.3 Intestinal Surgery | done | commit 98b314e; expo/content/caseSetups.ts: 8 setups (setup-duodenotomy, setup-open-appendectomy, setup-meckel-diverticulum, setup-enterostomy, setup-continent-ileostomy, setup-small-bowel-resection, setup-enterolysis, setup-enteric-fistula); test "M-J7.3 intestinal setups carry Jaffe's key facts"; render-check 8 pages errors 0 | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines Duodenotomy also cites Jaffe 7.2; TestFlight item 54 |
 | M-J7.4 Setups: Jaffe 7.4 Colorectal Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
 | M-J7.5 Setups: Jaffe 7.5 Hepatic Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
