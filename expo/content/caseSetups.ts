@@ -2938,6 +2938,144 @@ export const caseSetups: CaseSetup[] = [
       "anticoag",
     ],
   },
+  {
+    id: "setup-craniotomy-tumor",
+    title: "Craniotomy for brain tumor: case setup",
+    aliases: [
+      "craniotomy for tumor",
+      "brain tumor resection",
+      "glioblastoma resection",
+      "meningioma resection",
+      "posterior fossa craniotomy",
+    ],
+    summary:
+      "Avoid ICP spikes at intubation; brain relaxation on request; tight BP at emergence; extubate for an early neuro exam.",
+    jaffeSection: "1.1",
+    procedure:
+      "Supratentorial or infratentorial, intra- or extra-axial tumors resected through a linear or horseshoe incision and craniotomy (or craniectomy in the posterior fossa) with Mayfield fixation, navigation, microscope, CUSA, evoked potentials, lumbar drain or ventriculostomy; fluorescent dyes, intraoperative MRI, laser ablation or minimally invasive routes in some. Usually 3–5 h; blood loss 50–500 mL (more with meningiomas and renal cell metastases); cefazolin 2 g IV; dexamethasone every 6 h. Mortality 0–5%.",
+    preop:
+      "Usually healthy apart from the tumor: raised ICP (headache, vomiting, visual change), seizures, deficits; most are on steroids. A Cushing triad (hypertension, bradycardia, irregular breathing) resolves when ICP falls, so do not chase the BP beforehand. Review imaging (midline shift, effaced cisterns, hydrocephalus) and talk with the surgeon about position, tumor type and blood loss (meningiomas and renal cell metastases bleed). Some have taken oral 5-aminolevulinic acid 3 h before induction (light sensitivity for 24 h, hypersensitivity, lactic acidosis, nausea). Tests: coagulation, Hct, electrolytes, ECG as indicated. No sedation if ICP may be raised; otherwise standard premedication. Acetaminophen 1000 mg PO; aprepitant 40–80 mg PO for posterior fossa surgery or severe PONV.",
+    room: "Standard monitors, arterial line (level at the head), CVP, urine output; precordial Doppler if the head is up ≥30° or sitting (venous air embolism); evoked potentials (fine with ≤0.6% isoflurane and 50% N₂O). Two 16–18 G IVs; type and screen or cross; balanced salt solution 2–3 mL/kg/h (≤3 mL/kg/h plus urine output), albumin 5% if volume is needed. Reinforced or RAE tube taped where the surgeon wants it. Mannitol, furosemide, dexamethasone; labetalol, esmolol, clevidipine or SNP.",
+    airway:
+      "If in a stereotactic frame or a difficult airway is expected, awake fiberoptic intubation first with good topical anesthesia. Otherwise propofol 1–3 mg/kg, fentanyl 5 mcg/kg, rocuronium 0.6 mg/kg or vecuronium 0.1 mg/kg; deep anesthesia and full paralysis before laryngoscopy; with raised ICP add hyperventilation and remifentanil 2–3 mcg/kg.",
+    maintenance:
+      "Isoflurane or sevoflurane ≤1 MAC (≤½ MAC with evoked potentials) in 50:50 O₂/N₂O, or propofol 50–100 mcg/kg/min in place of N₂O; remifentanil 0.05–0.2 mcg/kg/min; rocuronium 5–10 mg for excess EMG activity. ICP: normovolemia, normal BP, PaO₂ over 100, dexamethasone 8–12 mg, PaCO₂ 25–30 mm Hg, propofol instead of N₂O, mannitol 0.5–1.0 g/kg ± furosemide 10–20 mg (watch K⁺; rapid mannitol drops BP), lumbar drain opened as needed (tell the surgeon the volume), head up 20–30°. Brief ICP rises to 50–60 mm Hg are tolerated if stopped quickly; sustained ICP over 25–30 mm Hg is harmful. Fluorescent dyes (fluorescein, 5-ALA) can cause anaphylaxis. After resection the surgeon may ask for MAP 90–100 mm Hg to test hemostasis.",
+    positioning:
+      "Supine with head in Mayfield pins turned to the side and a shoulder roll for frontal, temporal and anterior parietal tumors; lateral (park-bench on a beanbag, axillary roll) for posterior parietal, temporal and cerebellopontine angle tumors such as acoustic neuromas; prone or sitting for occipital, midline cerebellar, 4th ventricle and pineal tumors. Pad pressure points and protect the eyes.",
+    concerns:
+      "Raised ICP and herniation, venous sinus injury and air embolism, massive bleeding from vascular tumors, CSF leak 1–3%, neurologic deficit 0–10%, seizures, endocrine problems; in the sitting position quadriplegia from neck flexion and tension pneumocephalus.",
+    postop:
+      "Stop propofol at dural closure, keep remifentanil 0.05 mcg/kg/min, reverse, and extubate when breathing; control BP (labetalol, esmolol, clevidipine or SNP) to protect the resection bed. Metoclopramide 10–20 mg and ondansetron 4 mg 30 min before extubation. 20–30° head up, ICU or step-down for 1–3 days. Acetaminophen 1 g IV, scalp block (0.5% bupivacaine with epinephrine), small opioid doses, meperidine 10–20 mg for shivering. Seizures: levetiracetam 1 g or phenytoin 1 g (not with dextrose). Slow waking or a new deficit: CT (tension pneumocephalus after sitting cases).",
+    sources: ["jaffe6-1.1"],
+    related: [
+      "setup-awake-craniotomy",
+      "setup-skull-tumor",
+      "cerebral-perfusion",
+      "setup-avm-resection",
+    ],
+  },
+  {
+    id: "setup-awake-craniotomy",
+    title: "Awake craniotomy for eloquent-cortex mapping: case setup",
+    aliases: [
+      "awake craniotomy",
+      "speech mapping",
+      "asleep-awake",
+      "cortical mapping",
+    ],
+    summary:
+      "Dexmedetomidine 1 mcg/kg load then 0.2–0.7 mcg/kg/h, scalp blocks, stop sedation for mapping; iced saline and propofol for seizures.",
+    jaffeSection: "1.1",
+    procedure:
+      "For tumors (or AVMs) in or near speech or motor cortex: sedated for the opening, awakened once the dura is open for direct cortical stimulation and mapping, then awake (talking) or re-sedated for the resection depending on where the lesion lies. A sedation technique without an airway device is described here; some centers instead use asleep-awake-asleep with an ETT or LMA during the asleep phases.",
+    preop:
+      "Otherwise healthy with a lesion in eloquent cortex. The patient and family should meet the anesthesiologist and the monitoring neurologist to go through every step; a well-informed patient is the key. Warn them the Foley will feel like a full bladder once awake. Midazolam 1–3 mg IV (respiratory depression raises ICP); ondansetron 4 mg IV slowly and every 4 h; caffeine 100–200 mg PO for caffeine-dependent patients; acetaminophen 1000 mg PO; aprepitant 40–80 mg PO with a history of severe PONV.",
+    room: "Standard monitors and nasal oxygen; arterial line and central line (subclavian or antecubital PICC) on the side of the lesion so the other limbs are free for mapping. Nasal airway or high-flow nasal oxygen (e.g., Optiflow), LMA ready. Iced sterile saline for the surgeon. Dexmedetomidine, propofol, remifentanil, midazolam, flumazenil; labetalol, esmolol, SNP. Wireless microphone near the mouth. Drapes leave the face and airway visible.",
+    airway:
+      "No airway device in the sedation technique described: oxygen by nasal prongs; nasal airway or high-flow nasal oxygen for mild obstruction; LMA if a seizure needs airway support.",
+    maintenance:
+      "Mannitol 0.5 g/kg slowly for space-occupying lesions (ask the surgeon). Midazolam titrated (1–10 mg); dexmedetomidine 1 mcg/kg over 10–15 min then 0.2–0.7 mcg/kg/h (typically 0.4), with low BP and HR sometimes needing a vagolytic or pressor; propofol 25–75 mcg/kg/min for the stimulating parts. Scalp blocks (supraorbital, temporal, occipital) with 0.5% bupivacaine with epinephrine; local to lines, pin sites and incision; lidocaine gel held 2–3 min before the Foley. Stop dexmedetomidine and propofol at the end of the craniotomy; awake within about 20 min (flumazenil if midazolam lingers). Stimulation seizures: iced saline on the cortex, then propofol 20–30 mg through the central line. Remifentanil about 0.05 mcg/kg/min helps an awake patient tolerate the position. Resume the infusions for closure.",
+    positioning:
+      "Lounge-chair position with Mayfield pins after local infiltration; drapes arranged so the anesthesiologist and neuromonitoring team see and reach the face. Pad pressure points.",
+    concerns:
+      "Airway obstruction or apnea under sedation, seizures during stimulation, pain or anxiety, hypotension and bradycardia with dexmedetomidine, need to convert to general anesthesia.",
+    postop:
+      "Stop infusions in the final phase of closure; control BP with labetalol, esmolol or SNP; usually awake and alert for transport to ICU. Reinforce scalp blocks; early walking, eating and Foley removal.",
+    sources: ["jaffe6-1.1"],
+    related: [
+      "setup-craniotomy-tumor",
+      "cerebral-perfusion",
+      "setup-avm-resection",
+      "ponv",
+    ],
+  },
+  {
+    id: "setup-skull-tumor",
+    title: "Craniotomy or craniectomy for skull tumor: case setup",
+    aliases: ["skull tumor", "cranioplasty", "calvarial tumor", "chordoma"],
+    summary:
+      "Like a tumor craniotomy but ICP is rarely an issue; venous sinus injury can bleed massively.",
+    jaffeSection: "1.1",
+    procedure:
+      "Removal of bone tumors (eosinophilic granuloma, hemangioma, osteoma, epidermoid, dermoid, metastasis, osteosarcoma, fibrous dysplasia, meningioma; chordoma and chondrosarcoma at the skull base) by craniotomy or piecemeal craniectomy, usually without opening the dura, then cranioplasty (methyl methacrylate, hydroxyapatite, autologous bone or a later custom implant); skull-base lesions may be approached intracranially. Head in a horseshoe or Shea headrest, or pins if it must be still. 1–4 h; blood loss 25–500 mL; cefazolin 2 g IV. Mortality 0–2%.",
+    preop:
+      "As for tumor craniotomy, but these patients rarely have raised ICP. Review imaging and the plan with the surgeon (bone graft site, possible sinus exposure).",
+    room: "Standard monitors, arterial line (level at the head), CVP, urine output; precordial Doppler if the head is up ≥30° or sitting (venous air embolism); evoked potentials (fine with ≤0.6% isoflurane and 50% N₂O). Two 16–18 G IVs; type and screen or cross; balanced salt solution 2–3 mL/kg/h (≤3 mL/kg/h plus urine output), albumin 5% if volume is needed. Reinforced or RAE tube taped where the surgeon wants it. Mannitol, furosemide, dexamethasone; labetalol, esmolol, clevidipine or SNP.",
+    airway:
+      "Standard induction (propofol, fentanyl, rocuronium); reinforced or RAE tube taped where the surgeon wants it.",
+    maintenance:
+      "As for tumor craniotomy; brain relaxation is usually unnecessary unless the approach is intracranial. The surgeon may ask for BP control at closure to avoid bleeding into the tumor bed.",
+    positioning:
+      "Supine for frontal, temporal or parietal tumors; lateral for temporal or parietal bone; prone or sitting for occipital and suboccipital tumors. Pad pressure points and protect the eyes.",
+    concerns:
+      "Massive bleeding from a venous sinus injury; infection, CSF leak, neurologic disability (usually under 5%).",
+    postop:
+      "ICU or close observation; epidural drain; BP control. Metoclopramide 10–20 mg and ondansetron 4 mg 30 min before extubation. 20–30° head up, ICU or step-down for 1–3 days. Acetaminophen 1 g IV, scalp block (0.5% bupivacaine with epinephrine), small opioid doses, meperidine 10–20 mg for shivering. Seizures: levetiracetam 1 g or phenytoin 1 g (not with dextrose). Slow waking or a new deficit: CT (tension pneumocephalus after sitting cases).",
+    sources: ["jaffe6-1.1"],
+    related: [
+      "setup-craniotomy-tumor",
+      "massive-transfusion",
+      "cerebral-perfusion",
+      "ponv",
+    ],
+  },
+  {
+    id: "setup-trauma-craniotomy",
+    title:
+      "Craniotomy for head trauma (hematoma, decompressive craniectomy): case setup",
+    aliases: [
+      "trauma craniotomy",
+      "epidural hematoma",
+      "subdural hematoma evacuation",
+      "decompressive hemicraniectomy",
+      "TBI craniotomy",
+    ],
+    summary:
+      "Time matters; no hypotension (SBP ≥100–110), CPP ~70; rapid sequence with C-spine care; usually stays intubated.",
+    jaffeSection: "1.1",
+    procedure:
+      "Evacuation of epidural (arterial, urgent), acute subdural or intraparenchymal hematoma, debridement of penetrating or depressed fractures, frontal sinus repair, or wide frontotemporoparietal decompressive craniectomy (also for malignant edema after stroke) through a question-mark incision; temporal burr hole first so it can be widened fast. Chronic subdurals through burr holes. Lateral position if the C-spine is not cleared. 1.5–4 h; blood loss 25–500 mL (more with sinus injury); cefazolin 2 g IV. Mortality 10–50% by lesion (highest acute subdural).",
+    preop:
+      "TBI is the leading cause of death under 24. Secure the airway (obstruction, coma, aspiration); occipital injuries can cause apnea; neurogenic pulmonary edema in up to 20%. Most are hypertensive and tachycardic; even brief SBP under 90 mm Hg worsens outcome; a Cushing triad resolves with decompression, so go to the OR rather than treating BP. GCS (8 or less is coma), pupils, posturing. Look for other injuries (ATLS); bleeding in chest or abdomen in an unstable patient comes first. Coagulopathy resembling DIC; anticoagulated patients may need products or factor VIIa. No premedication; steroids are not recommended. Tests: CT, Hct, PT, PTT as time allows.",
+    room: "Arterial line (level at the head), CVP if extensive or unstable, urine output; EEG, evoked potentials, jugular bulb saturation if wanted. One or two 14–16 G IVs; blood available (transfuse for Hct under 27, aiming for about 30); balanced salt solution 1–3 mL/kg/h (<3 mL/kg/h plus urine output), albumin 5% for volume, no glucose solutions (glucose 80–180 mg/dL). Mannitol, furosemide, 3% saline; phenylephrine or norepinephrine; tranexamic acid. Avoid hypothermia.",
+    airway:
+      "Full stomach and possible C-spine injury: rapid sequence with in-line stabilization as in the trauma airway setup; no nasal intubation with possible basilar or maxillary fractures. Stable: propofol 1–3 mg/kg + fentanyl 2–5 mcg/kg; unstable: etomidate 0.1–0.4 mg/kg; ketamine is not used here because of its effect on ICP. Comatose patients may need only oxygen, relaxant and low-dose isoflurane (0.5%) or sevoflurane (1%). Vecuronium 0.1 mg/kg or rocuronium 1 mg/kg; succinylcholine is still acceptable in an emergency. Remifentanil 2–5 mcg/kg 1–2 min before laryngoscopy; hydrate hypovolemic patients (saline with 5% albumin) first.",
+    maintenance:
+      "Isoflurane or sevoflurane under 1 MAC (with propofol and hyperventilation) or a propofol infusion; avoid N₂O with high ICP, pneumothorax or pneumocephalus. SBP over 100 mm Hg (ages 50–69) or ≥110 (15–49 and over 70), CPP about 70; treat hypotension with volume first, then phenylephrine or norepinephrine. Avoid prophylactic hyperventilation (PaCO₂ 25–30 if herniation is imminent). Mannitol 0.25–1.0 g/kg (diuresis in 20–30 min; up to 320 mOsm/L; rapid infusion causes hypotension) with furosemide 10–20 mg, or 3% saline 2–3 mL/kg. Tranexamic acid 1 g over 10 min then 1 g over 8 h for persistent bleeding, started within 3 h of injury. No high-dose steroids.",
+    positioning:
+      "Supine in Mayfield pins, head turned, shoulder roll; lateral if the C-spine is not cleared; prone or sitting for occipital or posterior fossa lesions. Pad pressure points, protect the eyes; the head dressing can move the tube at the end.",
+    concerns:
+      "Herniation, hypotension, coagulopathy and DIC, massive bleeding from venous sinuses, seizures, SIADH, cerebral salt wasting and diabetes insipidus, neurogenic pulmonary edema.",
+    postop:
+      "Usually stays intubated and ventilated until neurologic recovery is clear: dexmedetomidine 0.2–0.7 mcg/kg/h or propofol 20–75 mcg/kg/min (not above 5 mg/kg/h; propofol infusion syndrome). ICP monitor or EVD; serial CT. Seizures: levetiracetam 1 g or phenytoin 1 g. Distinguish SIADH, salt wasting and DI (high urine output, low urine osmolality, rising Na⁺). Late hydrocephalus may need a shunt.",
+    sources: ["jaffe6-1.1", "jaffe6-7.13"],
+    related: [
+      "setup-trauma-airway",
+      "cerebral-perfusion",
+      "massive-transfusion",
+      "setup-craniotomy-tumor",
+    ],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({

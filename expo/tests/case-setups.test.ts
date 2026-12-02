@@ -384,3 +384,17 @@ test("M-J1.1 vascular neurosurgery setups carry Jaffe's key facts", () => {
   assert.match(g("setup-ec-ic-bypass").maintenance, /PaCO₂ about 40/);
   assert.match(g("setup-ec-ic-bypass").postop, /No scalp blocks/);
 });
+
+test("M-J1.1 tumor, awake and trauma craniotomy setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(g("setup-craniotomy-tumor").maintenance, /MAP 90–100 mm Hg/);
+  assert.match(g("setup-awake-craniotomy").maintenance, /0\.2–0\.7 mcg\/kg\/h/);
+  assert.match(g("setup-awake-craniotomy").maintenance, /propofol 20–30 mg/);
+  assert.match(g("setup-skull-tumor").preop, /rarely have raised ICP/);
+  assert.match(g("setup-trauma-craniotomy").maintenance, /SBP over 100 mm Hg/);
+  assert.match(
+    g("setup-trauma-craniotomy").maintenance,
+    /Tranexamic acid 1 g over 10 min/,
+  );
+  assert.match(g("setup-trauma-craniotomy").postop, /5 mg\/kg\/h/);
+});
