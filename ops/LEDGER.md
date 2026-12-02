@@ -19,7 +19,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | E. Paste-to-plan | 2 | 36 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
 | G. Calculators | 41 | 45 | In progress; 1 blocked |
-| H. Regional anesthesia atlas | 1 | 35 | In progress |
+| H. Regional anesthesia atlas | 3 | 35 | In progress |
 | I. Program director side | 0 | 20 | Not started |
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
 | M. Case setup reference (Jaffe first) | 0 | 59 | Not started |
@@ -367,8 +367,8 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | H-04 Labelled and unlabelled image toggle | todo |  | Slide or toggle; VoiceOver describes the structures |
 | H-05 LA choice and volume with a weight-based maximum check | todo |  | D-14; uses G-12 absolute caps; links to LAST |
 | H-06 LAST management card | todo |  | Reference only (REGULATORY: crisis screens give no patient-specific directive) |
-| H-07 Interscalene | todo |  | Indications, anatomy, image, probe, position, needle, LA, complications, tips |
-| H-08 Supraclavicular | todo |  |  |
+| H-07 Interscalene | done | commit 47c3af8; expo/content/regional.ts; /library/block-interscalene; tests/regional.test.ts; render check 0 errors | Indications, anatomy, image, probe, position, needle, LA, complications, tips Text from M&M 7e ch 46; images to follow under H-02/H-31; Hadzic check is H-22 |
+| H-08 Supraclavicular | done | commit 47c3af8; expo/content/regional.ts; /library/block-supraclavicular; tests/regional.test.ts; render check 0 errors | Text from M&M 7e ch 46; images to follow under H-02/H-31; Hadzic check is H-22 |
 | H-09 Infraclavicular | todo |  |  |
 | H-10 Axillary | todo |  |  |
 | H-11 Femoral | todo |  |  |
