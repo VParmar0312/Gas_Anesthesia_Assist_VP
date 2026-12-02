@@ -1,5 +1,6 @@
 import { labEntries } from "./labs";
 import { pendingTopics } from "./pending";
+import { blockEntries } from "./regional";
 import {
   appstoreDrugEntries,
   appstoreToolEntries,
@@ -692,4 +693,5 @@ export const catalog: Entry[] = [
   anticoagulantEntry,
   ...pendingTopics,
   ...labEntries,
+  ...blockEntries,
 ];

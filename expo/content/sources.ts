@@ -452,6 +452,21 @@ Object.assign(sources, {
   },
 });
 
+// H-07, H-08 (read 2 December 2026).
+Object.assign(sources, {
+  "mm7-ch46": {
+    id: "mm7-ch46",
+    title:
+      "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 46 (Peripheral Nerve Blocks)",
+    version:
+      "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 46, upper extremity blocks",
+    url: "",
+    checked: "2026-12-02",
+    scope:
+      "Brachial plexus anatomy; interscalene and supraclavicular indications, ultrasound technique, volumes and complications",
+  },
+});
+
 // G-04 (read 2 December 2026).
 Object.assign(sources, {
   "barash9-ch28": {
