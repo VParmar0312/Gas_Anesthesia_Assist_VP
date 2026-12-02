@@ -8,7 +8,7 @@ at, the source used and where the change is logged.
 **How to use it in TestFlight:** open each route in the app (Library search finds every entry by name), compare with
 the source, and write the result in the last column. Answers move to `ops/DECISIONS.md` like any owner decision.
 
-**Status on 3 December 2026 (thirtieth run):** 48 items. Phase V (verification of every v1 drug, calculator and protocol against the
+**Status on 3 December 2026 (thirtieth run):** 49 items. Phase V (verification of every v1 drug, calculator and protocol against the
 textbooks, 98 ledger rows) adds items here as each row is done.
 
 | # | Area and where in the app | What to check | Source used | Logged in | Attending result |
@@ -61,3 +61,4 @@ textbooks, 98 ledger rows) adds items here as each row is done.
 | 46 | **Case setups: bariatric surgery and adrenalectomy (new).** Library → each setup by name | (1) Bariatric: Jaffe (2020) gives tidal volume 10–12 mL/kg ideal body weight; the app's lung-protective tool uses 6–8 mL/kg predicted body weight (ARDS Network). The page shows both: should it favour one? (2) Jaffe's lean-weight induction and total-weight succinylcholine doses, and cricoid pressure as written. (3) Adrenalectomy: the pheochromocytoma drug list and doses (nitroprusside, clevidipine, fenoldopam, nitroglycerin, phentolamine, esmolol, amiodarone) | Jaffe 6e sections 7.7, 7.11; ARDS Network 2000 | M-J7.7 | |
 | 47 | **Case setup: thyroidectomy (new).** Library → Thyroidectomy: case setup | Thyroid storm drug doses and order (synthesis block 1 h before iodide), nerve-monitoring tube and relaxant use, post-thyroidectomy hematoma and hypocalcemia management | Jaffe 6e section 7.11 | M-J7.11 | |
 | 48 | **Case setups: thyroglossal duct cyst, parathyroidectomy, open adrenalectomy (new).** Library → each setup by name | Parathyroid calcium thresholds and calcium gluconate dose, fluid choice (no lactated Ringer's), epidural test dose (Jaffe gives 1% in one section and 2% in another; both shown) | Jaffe 6e section 7.11 | M-J7.11 | |
+| 49 | **Case setups: breast biopsy, sentinel node, mastectomy (new).** Library → each setup by name | Sedation recipe, blue dye SpO₂ artifact and reaction treatment, paravertebral T1–T6 dosing, analgesic doses. Two Jaffe typos were not copied: a hydromorphone range printed as "0.2–.05 mg" (left out) and an acetaminophen interval printed ">46 h" (written as 4–6 h, as in the biopsy section) | Jaffe 6e section 7.10 | M-J7.10 | |
