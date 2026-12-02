@@ -369,3 +369,18 @@ test("M-J7.1 esophageal setups carry Jaffe's key facts", () => {
   assert.match(g("setup-open-fundoplication").procedure, /3–4 cm/);
   assert.match(g("setup-esophagomyotomy").procedure, /at least 1 cm/);
 });
+
+test("M-J1.1 vascular neurosurgery setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(
+    g("setup-aneurysm-clipping").maintenance,
+    /~120% during temporary clipping/,
+  );
+  assert.match(g("setup-aneurysm-clipping").airway, /fentanyl 7–10 mcg\/kg/);
+  assert.match(g("setup-giant-aneurysm").procedure, /under 45 min/);
+  assert.match(g("setup-giant-aneurysm").maintenance, /300 U\/kg/);
+  assert.match(g("setup-cerebral-embolectomy").maintenance, /MAP 90–110/);
+  assert.match(g("setup-avm-resection").procedure, /500–3000 mL/);
+  assert.match(g("setup-ec-ic-bypass").maintenance, /PaCO₂ about 40/);
+  assert.match(g("setup-ec-ic-bypass").postop, /No scalp blocks/);
+});

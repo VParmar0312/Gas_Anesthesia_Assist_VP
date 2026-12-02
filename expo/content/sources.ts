@@ -527,6 +527,21 @@ Object.assign(sources, {
   },
 });
 
+// M-J1.1 intracranial neurosurgery (read 3 December 2026; files 1_ and 180_).
+Object.assign(sources, {
+  "jaffe6-1.1": {
+    id: "jaffe6-1.1",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., section 1.1 (Intracranial Neurosurgery)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; craniotomy for aneurysm (including giant aneurysm under deep hypothermic arrest), cerebral embolectomy, vascular malformations, EC-IC revascularization, tumor (including awake craniotomy), skull tumor, trauma, microvascular decompression, CSF leak, transoral/transnasal odontoid, transsphenoidal pituitary, CSF shunts, Chiari decompression, stereotactic neurosurgery",
+    url: "",
+    checked: "2026-12-03",
+    scope:
+      "Induction and maintenance doses, brain relaxation, blood pressure targets for clipping and resection, rupture management, hypothermia, fluid limits, extubation, postoperative control",
+  },
+});
+
 // M-J7.1 esophageal surgery (read 3 December 2026; files 913_ and 1037_).
 Object.assign(sources, {
   "jaffe6-7.1": {

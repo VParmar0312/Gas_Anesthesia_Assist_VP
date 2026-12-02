@@ -2764,6 +2764,180 @@ export const caseSetups: CaseSetup[] = [
       "massive-transfusion",
     ],
   },
+  {
+    id: "setup-aneurysm-clipping",
+    title: "Craniotomy for intracranial aneurysm clipping: case setup",
+    aliases: [
+      "aneurysm clipping",
+      "SAH craniotomy",
+      "pterional craniotomy",
+      "temporary clipping",
+      "Hunt-Hess",
+    ],
+    summary:
+      "Smooth induction, arterial line first; MAP ~80% for exposure, ~120% during temporary clips; adenosine and carotid compression for rupture.",
+    jaffeSection: "1.1",
+    procedure:
+      "Microsurgical clip ligation, now for aneurysms less suited to coiling: pterional (anterior circulation), subtemporal or suboccipital (posterior) craniotomy; temporary clips on the parent vessel, sometimes a bypass; electrophysiologic monitoring, indocyanine green videoangiography (2.5–7.5 mg through the central line; contains iodine) and possibly intraoperative angiography via the femoral artery. 3–6 h; blood loss 250–1000 mL; cefazolin 2–3 g IV every 6–8 h; dexamethasone 8–12 mg IV. Mortality 0.5–1.5% unruptured, under 10% for Hunt-Hess I–III and 20–50% for IV–V. Local anesthetic with epinephrine can raise BP and risk rupture.",
+    preop:
+      "Unruptured aneurysms are usually found in otherwise healthy adults; after SAH expect raised ICP, hypertension (continue antihypertensives), hypovolemia, low magnesium, ECG changes (PVCs in 30–80%, T-wave or ST changes in over 50%, from catecholamine myocardial injury), neurogenic pulmonary edema (up to 23%), aspiration, hyponatremia (SIADH or cerebral salt wasting: CSW patients are hypovolemic), thrombocytopenia and liver dysfunction. Most are on nimodipine; keep SBP 120–140 mm Hg. Vasospasm (about 30%) peaks at days 7–8: treat with euvolemia and a trial of higher pressure, not triple-H therapy. Acute hydrocephalus (15–20%) may need an EVD: close it for transport, level it at the tragus and open as the surgeon asks in the OR. Arterial line before induction. Tests: CT/CTA (review the aneurysm yourself), ECG, troponin, Hct, PT, PTT, Mg²⁺, glucose, Na⁺, LFTs; target Hb about 10 g/dL. Midazolam 1–3 mg IV rather than opioids (a rebleed can look like oversedation). Acetaminophen 1000 mg PO; aprepitant 40–80 mg PO, especially for posterior fossa surgery; discuss a scalp block.",
+    room: "Arterial line (transducer at the head), CVP (subclavian preferred; for vasoactive drugs and aspirating air), urinary catheter, bladder or esophageal temperature, glucose under 180 mg/dL, EEG/evoked potentials. Two 14–18 G IVs; balanced salt solution under 3 mL/kg/h plus urine output; 5% albumin if volume is low, with blood if Hct under 30%; rapid massive blood loss possible. Phenylephrine, esmolol, clevidipine, SNP, adenosine and remifentanil ready; mannitol; cooling (water pads, cold room) and rewarming (bladder irrigation, heat-exchange catheter) for mild hypothermia. Sugammadex.",
+    airway:
+      "Smooth induction: fentanyl 7–10 mcg/kg, propofol 1–2 mg/kg, rocuronium 0.6–1.2 mg/kg or vecuronium 0.15 mg/kg (succinylcholine if rapid sequence is needed); moderate hyperventilation. Nimodipine-treated patients may need phenylephrine; Hunt-Hess IV–V patients may not tolerate a fall in MAP. Remifentanil 100–250 mcg bolus 1–2 min before skull pins. Rupture at induction occurs in up to 2%.",
+    maintenance:
+      "Isoflurane or sevoflurane (half MAC with evoked potentials) ± propofol 50–100 mcg/kg/min; remifentanil 0.05–0.2 mcg/kg/min; rocuronium 4–8 mcg/kg/min if movement is a concern; no N₂O above 50%, none with high ICP. Brain relaxation: PaCO₂ about 35 mm Hg, mannitol 0.5–1 g/kg ± furosemide 0.3 mg/kg (watch K⁺; up to 320 mOsm), head up, lumbar drain drained slowly. Blood pressure: MAP ~80% of baseline during exposure, ~120% during temporary clipping (phenylephrine), 70–90 mm Hg after clipping; esmolol 50–200 mcg/kg/min to HR 50–60 with clevidipine or SNP 0.1–4 mcg/kg/min if pressure must fall. Mild hypothermia (33–34°C) in some centers for temporary clipping, with EEG burst suppression. Intraoperative rupture (6–18%): MAP 40–50 mm Hg (SNP), carotid compression, adenosine through the CVP until asystole (Jaffe: 12 mg hypothermic; 0.5–1 mg/kg normothermic; pacer available).",
+    positioning:
+      "Supine (or lateral) in three-point Mayfield fixation, head turned away from the lesion, shoulder roll on the operative side; the table is turned 180°, so all lines and the circuit must reach the foot of the bed. Pad pressure points, protect the eyes, SCDs.",
+    concerns:
+      "Rupture during induction, exposure or clipping; ischemia from temporary clips; vasospasm and delayed ischemia; hydrocephalus 15–25%; seizures 2–20%; stroke 5% (38% if ruptured); hyponatremia.",
+    postop:
+      "Hunt-Hess IV–V stay intubated and sedated. Grades I–III: low-dose remifentanil (0.05 mcg/kg/min) through closure, extubate with full reversal (sugammadex 2–4 mg/kg) and tight BP control (labetalol, esmolol, clevidipine or SNP, stabilized before transport); lidocaine 0.5–1 mg/kg for coughing; awake within about 10 min; extubate at ≥35°C with rewarming under way. 30° head up; ICU overnight; ondansetron 4–8 mg 30 min before extubation; acetaminophen 1 g IV; scalp block (0.5% bupivacaine with epinephrine); minimal opioid (fentanyl 25–50 mcg, meperidine 10–20 mg for shivering). New deficit or slow waking: CT and possibly return to OR.",
+    sources: ["jaffe6-1.1"],
+    related: [
+      "setup-giant-aneurysm",
+      "setup-cerebral-embolectomy",
+      "setup-avm-resection",
+      "cerebral-perfusion",
+    ],
+  },
+  {
+    id: "setup-giant-aneurysm",
+    title:
+      "Giant aneurysm under deep hypothermic circulatory arrest: case setup",
+    aliases: [
+      "giant aneurysm",
+      "deep hypothermic circulatory arrest",
+      "DHCA aneurysm",
+      "fem-fem bypass aneurysm",
+    ],
+    summary:
+      "Fem-fem bypass to ~18°C, arrest up to 45 min; heparin 300 U/kg; 6 U cross-matched; ICU intubated.",
+    jaffeSection: "1.1",
+    procedure:
+      "For aneurysms over 2.5 cm that cannot be clipped under temporary clips: femoral-femoral bypass/ECMO cooling to about 18°C, circulatory arrest to deflate the aneurysm (repeatable; total under 45 min), clipping, then rewarming to about 36°C on partial bypass. Both groins and the chest (defibrillation) accessible. 6–8 h; blood loss 2000–4000 mL; cefazolin 2–3 g IV. Mortality 5–10%.",
+    preop:
+      "Unruptured aneurysms are usually found in otherwise healthy adults; after SAH expect raised ICP, hypertension (continue antihypertensives), hypovolemia, low magnesium, ECG changes (PVCs in 30–80%, T-wave or ST changes in over 50%, from catecholamine myocardial injury), neurogenic pulmonary edema (up to 23%), aspiration, hyponatremia (SIADH or cerebral salt wasting: CSW patients are hypovolemic), thrombocytopenia and liver dysfunction. Most are on nimodipine; keep SBP 120–140 mm Hg. Vasospasm (about 30%) peaks at days 7–8: treat with euvolemia and a trial of higher pressure, not triple-H therapy. Acute hydrocephalus (15–20%) may need an EVD: close it for transport, level it at the tragus and open as the surgeon asks in the OR. Arterial line before induction. Tests: CT/CTA (review the aneurysm yourself), ECG, troponin, Hct, PT, PTT, Mg²⁺, glucose, Na⁺, LFTs; target Hb about 10 g/dL. Midazolam 1–3 mg IV rather than opioids (a rebleed can look like oversedation). Acetaminophen 1000 mg PO; aprepitant 40–80 mg PO, especially for posterior fossa surgery; discuss a scalp block. Giant aneurysms are about 5% of aneurysms, twice as common in women, often presenting with headache or visual symptoms. Type and cross 6 U PRBC; midazolam 1–2 mg.",
+    room: "Arterial line (± a second arterial or large venous cannula for hemodilution), triple-lumen CVP (subclavian; esmolol, SNP, phenylephrine), temperature (esophageal, bladder, brain surface), urine output over 0.5 mL/kg/h, glucose 80–180 mg/dL. Two 14–16 G IVs; PRBC 4–6 U; 5% albumin 1000–2000 mL chilled overnight; CPD bags for isovolemic hemodilution (about 1 L removed and replaced with cold albumin, Hct 22–26%, returned at the end). Bypass pump, femoral cannulae, defibrillator; cooling blankets, ice packs, Thermogard-type device. Frequent Hct, electrolytes and ACT.",
+    airway:
+      "Propofol 2–3 mg/kg, fentanyl 7–10 mcg/kg, vecuronium 0.15 mg/kg or rocuronium 0.6–1.2 mg/kg. Keep BP from rising during induction and before bypass (rupture risk). Remifentanil 100–250 mcg bolus before pinning.",
+    maintenance:
+      "Propofol 100–200 mcg/kg/min, isoflurane ≤1%, no N₂O; extra relaxant before bypass. BP normal to 20% below; esmolol to HR 50–60 ± SNP (helps cooling and rewarming); phenylephrine if a vasoconstrictor is needed. PaCO₂ about 35 mm Hg; crystalloid under 10 mL/kg plus urine output; mannitol ± furosemide, dexamethasone 8–12 mg. Heparin 300 U/kg then 100 U/kg/h (ACT 3–4× baseline); the heart fibrillates at 22–26°C. After rewarming: protamine 1 mg per 100 U heparin, check ACT 5–10 min later, platelets, FFP and calcium as needed; correct K⁺ (cold diuresis).",
+    positioning:
+      "Supine (or lateral) in three-point Mayfield fixation, head turned away from the lesion, shoulder roll on the operative side; the table is turned 180°, so all lines and the circuit must reach the foot of the bed. Pad pressure points, protect the eyes, SCDs. Both groins and the chest must stay accessible.",
+    concerns:
+      "Rupture before bypass, hypotension from inadequate volume, dysrhythmias from low K⁺, coagulopathy after bypass, rebound cooling once bypass stops.",
+    postop:
+      "Stay intubated and ventilated in ICU, 30° head up, sedated (propofol). Rewarm to 36–37°C before ending bypass. Treat hypertension (esmolol + SNP), vasospasm (euvolemia, trial of higher MAP, nimodipine), seizures (phenytoin 1 g IV slowly, or levetiracetam 1 g IV; phenytoin is incompatible with dextrose). Early coagulation studies; CT for any neurologic question; scalp block, acetaminophen 1 g IV, fentanyl 25–50 mcg as needed.",
+    sources: ["jaffe6-1.1"],
+    related: [
+      "setup-aneurysm-clipping",
+      "massive-transfusion",
+      "corrected-calcium",
+      "cerebral-perfusion",
+    ],
+  },
+  {
+    id: "setup-cerebral-embolectomy",
+    title: "Craniotomy for cerebral embolectomy: case setup",
+    aliases: ["cerebral embolectomy", "open embolectomy", "MCA embolectomy"],
+    summary:
+      "Rare, urgent; keep MAP 80–100 and 90–110 during temporary occlusion; anesthesia as for aneurysm clipping.",
+    jaffeSection: "1.1",
+    procedure:
+      "Microsurgical removal of an embolus (large plaque or a lost coil or balloon) when endovascular thrombectomy and thrombolysis are not possible, best within 6–24 h of the deficit: the artery is temporarily clipped, opened, cleared and closed. Supine or lateral; 3–4 h; blood loss 100–250 mL; cefazolin 2 g IV 30–60 min before incision. Mortality 5–10%.",
+    preop:
+      "Usually 50–80 with atherosclerosis, CAD, atrial fibrillation, hypertension or an endovascular complication; urgent, so ERAS steps rarely apply. Review the imaging and the deficit; ECG, troponin, coagulation (thrombolytics or anticoagulants may have been given). Little or no sedation.",
+    room: "As for aneurysm clipping: arterial line before induction, CVP, temperature, glucose monitoring, two large IVs; phenylephrine, esmolol and vasodilators ready; neuroprotective drugs (barbiturates, mannitol) and mild hypothermia (33°C) available.",
+    airway:
+      "Smooth general anesthesia induction as for aneurysm surgery (fentanyl, propofol, rocuronium), avoiding both hypertension and hypotension.",
+    maintenance:
+      "As for aneurysm surgery. Avoid hypotension (MAP 80–100 mm Hg); induce mild hypertension (MAP 90–110 mm Hg) during temporary arterial occlusion; consider burst suppression and mild hypothermia during occlusion.",
+    positioning:
+      "Supine (or lateral) in three-point Mayfield fixation, head turned away from the lesion, shoulder roll on the operative side; the table is turned 180°, so all lines and the circuit must reach the foot of the bed. Pad pressure points, protect the eyes, SCDs.",
+    concerns:
+      "Intracerebral hemorrhage and stroke; rarely MI, thromboembolism, respiratory failure or infection. Ischemia often becomes infarction before flow is restored, so speed matters.",
+    postop:
+      "ICU 1–2 days; MAP 80–100 mm Hg; aspirin from postoperative day 1 (surgeon's order). CT for any change.",
+    sources: ["jaffe6-1.1"],
+    related: [
+      "setup-aneurysm-clipping",
+      "setup-ec-ic-bypass",
+      "cerebral-perfusion",
+      "anticoag",
+    ],
+  },
+  {
+    id: "setup-avm-resection",
+    title: "Craniotomy for AVM or vascular malformation resection: case setup",
+    aliases: [
+      "AVM resection",
+      "arteriovenous malformation",
+      "cavernous malformation",
+      "cavernoma resection",
+    ],
+    summary:
+      "Blood loss up to 3000 mL; MAP ≤20% below normal during resection; avoid hypertension after (hyperemia).",
+    jaffeSection: "1.1",
+    procedure:
+      "Resection of high-flow AVMs (often embolized first) through a craniotomy over the lesion with navigation, or small stereotactic craniotomies for small or low-flow malformations (cavernous malformations); brainstem and thalamic lesions may need lateral, Concorde or semisitting positions. Standard AVM 4–10 h, blood loss 500–3000 mL; stereotactic 2–5 h, under 250 mL; cefazolin 2 g IV. Mortality 1–10% by size and venous drainage.",
+    preop:
+      "Usually 15–60, otherwise healthy; presentation with hemorrhage (intraparenchymal or ventricular, rarely vasospasm), seizures, headache or steal. Untreated rupture risk 2–4% a year. About 10% have an aneurysm too. Review imaging with the surgeon. Tests: CTA/MRI/angiogram, ECG, Hct, PT, PTT, platelets. Midazolam 1–3 mg IV if needed. A stereotactic frame may block the mouth: awake fiberoptic intubation before induction.",
+    room: "Arterial line (at head level), CVP (subclavian; high-flow AVM may make venous blood look arterial), deep esophageal temperature, urine output, glucose 100–180 mg/dL. Two 14–16 G IVs; blood available for massive loss; balanced salt solution under 3 mL/kg/h plus urine output, albumin or blood to Hct. Esmolol, SNP or clevidipine, labetalol; cooling and Thermogard-type device; phenytoin if not already on anticonvulsants.",
+    airway:
+      "Propofol 1–2 mg/kg, fentanyl 7–10 mcg/kg, rocuronium 0.6–1 mg/kg or vecuronium 0.15 mg/kg; remifentanil 2–4 mcg/kg before pinning. Awake fiberoptic intubation if a frame is on.",
+    maintenance:
+      "Isoflurane ≤1% or sevoflurane ≤2% (half MAC with evoked potentials) in 1:1 O₂/N₂O ± remifentanil 0.05–0.2 mcg/kg/min and propofol 50–150 mcg/kg/min; mild hypothermia (33°C) in some centers. Brain relaxation for deep lesions: PaCO₂ about 35, mannitol 0.5–1 g/kg, furosemide, lumbar drain. Control BP tightly before excision (bleeding versus steal), then modestly lower MAP (≤20% below normal; Jaffe's procedure table gives MAP 60–65 mm Hg) with esmolol and SNP or clevidipine; brief induced hypertension (MAP about 90) may be asked to test hemostasis.",
+    positioning:
+      "Supine (or lateral) in three-point Mayfield fixation, head turned away from the lesion, shoulder roll on the operative side; the table is turned 180°, so all lines and the circuit must reach the foot of the bed. Pad pressure points, protect the eyes, SCDs.",
+    concerns:
+      "Massive bleeding; normal-perfusion-pressure breakthrough (swelling and bleeding of surrounding brain after resection); seizures; stroke under 15%.",
+    postop:
+      "Low-dose sevoflurane in 50% N₂O with remifentanil 0.05 mcg/kg/min for closure; extubate awake on remifentanil; lidocaine 1 mg/kg for coughing. 20–30° head up; ICU; keep BP about 10% below baseline (MAP 65–75 mm Hg for a day after large AVMs). Seizures: levetiracetam 1 g or phenytoin 1 g. Metoclopramide 10–20 mg and ondansetron 4 mg 30 min before extubation; acetaminophen 1 g IV, scalp block, small opioid doses. Neurologic change: reintubate, CT, possible reoperation.",
+    sources: ["jaffe6-1.1"],
+    related: [
+      "setup-aneurysm-clipping",
+      "massive-transfusion",
+      "cerebral-perfusion",
+      "setup-ec-ic-bypass",
+    ],
+  },
+  {
+    id: "setup-ec-ic-bypass",
+    title:
+      "Extracranial-intracranial bypass (STA-MCA) and indirect revascularization: case setup",
+    aliases: [
+      "EC-IC bypass",
+      "STA-MCA bypass",
+      "moyamoya surgery",
+      "EDAS",
+      "cerebral revascularization",
+    ],
+    summary:
+      "Keep pressure up and PaCO₂ about 40; burst suppression before the cross-clamp; no scalp block.",
+    jaffeSection: "1.1",
+    procedure:
+      "A scalp artery (usually the superficial temporal artery) is dissected (1–2 h) and sewn to a cortical branch (often MCA) during a 10–20 min recipient clamp, or a vein graft from the neck; indirect procedures lay vascular tissue (temporalis, dura, STA, omentum) on the brain. For moyamoya and atherosclerotic occlusion with poor reserve. 4–6 h; blood loss under 100–200 mL; cefazolin 2 g IV; dexamethasone 8–12 mg. Mortality under 0.5%.",
+    preop:
+      "Children (moyamoya) to elderly adults; prior TIAs or strokes, often on antiplatelets. Hypertension is often compensatory: do not 'normalize' it. Adults may have CAD (careful cardiac evaluation; cardiac disease causes about half the deaths in cerebrovascular patients). Continue aspirin; stop clopidogrel 5 days and other anticoagulants a week before. Document deficits. Tests: Hct, PT, PTT, CBC, ECG; CTA/MRI/angiogram.",
+    room: "Arterial line, triple-lumen CVP (distal lumen for pressure and air; low-volume extensions for drips), EEG, deep esophageal temperature, urine output. Two 18 G IVs; balanced salt solution 1–3 mL/kg/h plus urine output (zero balance). Phenylephrine infusion; cooling blankets, Thermogard-type device, bladder irrigation for rewarming.",
+    airway:
+      "Propofol 1–2 mg/kg, fentanyl 7–10 mcg/kg, rocuronium 0.6–1.0 mg/kg or vecuronium 0.15 mg/kg; ephedrine or phenylephrine boluses to hold CPP; remifentanil 2–4 mcg/kg before pinning.",
+    maintenance:
+      "Isoflurane ≤0.6% or sevoflurane ≤1% in 1:1 O₂/N₂O with a remifentanil infusion (about 0.05–0.2 mcg/kg/min) and a phenylephrine infusion to hold normal or slightly raised MAP (90–110 during the clamp). Keep PaCO₂ about 40 mm Hg (hypocapnia constricts these vessels). Burst suppression with propofol about 1 mg/kg just before cross-clamping, with a pressor bolus. Mild hypothermia 33–34°C, rewarming once revascularized; drugs through the central line when cold.",
+    positioning:
+      "Supine (or lateral) in three-point Mayfield fixation, head turned away from the lesion, shoulder roll on the operative side; the table is turned 180°, so all lines and the circuit must reach the foot of the bed. Pad pressure points, protect the eyes, SCDs. Keep pressure off the donor scalp artery.",
+    concerns:
+      "Stroke, hemorrhage at the anastomosis, seizures (levetiracetam 1 g or phenytoin 1 g), hyperemic brain swelling, scalp necrosis.",
+    postop:
+      "Extubate on low-dose remifentanil, BP at baseline, 20–30° head up, ICU overnight; aspirin from day 1. No scalp blocks (they may compromise the donor vessel); acetaminophen 1 g IV, small opioid doses, meperidine 10–20 mg for shivering; ondansetron ± metoclopramide. Angiogram for graft patency; CT for any change.",
+    sources: ["jaffe6-1.1"],
+    related: [
+      "setup-cerebral-embolectomy",
+      "setup-aneurysm-clipping",
+      "cerebral-perfusion",
+      "anticoag",
+    ],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({
