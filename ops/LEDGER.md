@@ -487,7 +487,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | M-J7.4 Setups: Jaffe 7.4 Colorectal Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
 | M-J7.5 Setups: Jaffe 7.5 Hepatic Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
 | M-J7.6 Setups: Jaffe 7.6 Biliary Tract Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
-| M-J7.7 Setups: Jaffe 7.7 Laparoscopic General Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines 2026-12-02 (27th): laparoscopic cholecystectomy done as the M-01 example (setup-lap-chole); the other 7.7 procedures remain |
+| M-J7.7 Setups: Jaffe 7.7 Laparoscopic General Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines 2026-12-02 (27th): laparoscopic cholecystectomy done as the M-01 example (setup-lap-chole) and laparoscopic appendectomy (setup-lap-appendectomy); the other 7.7 procedures (fundoplication and Heller myotomy, inguinal hernia, and the rest of the section) remain |
 | M-J7.8 Setups: Jaffe 7.8 Pancreatic Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
 | M-J7.9 Setups: Jaffe 7.9 Peritoneal Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
 | M-J7.10 Setups: Jaffe 7.10 Breast Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
