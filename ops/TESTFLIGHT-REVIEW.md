@@ -8,7 +8,7 @@ at, the source used and where the change is logged.
 **How to use it in TestFlight:** open each route in the app (Library search finds every entry by name), compare with
 the source, and write the result in the last column. Answers move to `ops/DECISIONS.md` like any owner decision.
 
-**Status on 3 December 2026 (thirtieth run):** 49 items. Phase V (verification of every v1 drug, calculator and protocol against the
+**Status on 3 December 2026 (thirty-first run):** 50 items. Phase V (verification of every v1 drug, calculator and protocol against the
 textbooks, 98 ledger rows) adds items here as each row is done.
 
 | # | Area and where in the app | What to check | Source used | Logged in | Attending result |
@@ -62,3 +62,4 @@ textbooks, 98 ledger rows) adds items here as each row is done.
 | 47 | **Case setup: thyroidectomy (new).** Library → Thyroidectomy: case setup | Thyroid storm drug doses and order (synthesis block 1 h before iodide), nerve-monitoring tube and relaxant use, post-thyroidectomy hematoma and hypocalcemia management | Jaffe 6e section 7.11 | M-J7.11 | |
 | 48 | **Case setups: thyroglossal duct cyst, parathyroidectomy, open adrenalectomy (new).** Library → each setup by name | Parathyroid calcium thresholds and calcium gluconate dose, fluid choice (no lactated Ringer's), epidural test dose (Jaffe gives 1% in one section and 2% in another; both shown) | Jaffe 6e section 7.11 | M-J7.11 | |
 | 49 | **Case setups: breast biopsy, sentinel node, mastectomy (new).** Library → each setup by name | Sedation recipe, blue dye SpO₂ artifact and reaction treatment, paravertebral T1–T6 dosing, analgesic doses. Two Jaffe typos were not copied: a hydromorphone range printed as "0.2–.05 mg" (left out) and an acetaminophen interval printed ">46 h" (written as 4–6 h, as in the biopsy section) | Jaffe 6e section 7.10 | M-J7.10 | |
+| 50 | **Case setups: pancreatitis drainage, pseudocyst drainage, Puestow, pancreatectomy, Whipple (new).** Library → each setup by name | (1) Epidural doses (bupivacaine 0.125–0.25% at 5–10 mL/h, fentanyl 2 mcg/mL, hydromorphone 0.1–0.4 mg or morphine 1–2 mg bolus) and the non-epidural regimen (ketamine 0.5 mg/kg then 0.2 mg/kg/h, magnesium 2–4 g). (2) Two Jaffe misprints were not copied: urine output target printed as "0.5 mL/kg/min" and IV lidocaine infusion printed as "1–2 mg/kg/min"; the pages give no urine target number and no lidocaine infusion rate. Should they show the usual per-hour values with another source? (3) Jaffe's pancreatectomy morbidity table is hard to read in the PDF (a "90%" in the Child column); only the distal-resection figures are shown | Jaffe 6e section 7.8 | M-J7.8 | |
