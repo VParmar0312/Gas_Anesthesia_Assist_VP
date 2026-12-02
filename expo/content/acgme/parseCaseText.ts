@@ -130,15 +130,16 @@ type Rule<T> = [RegExp, T];
 
 const CSE =
   /\b(?:cse|combined spinal(?:[- ]and)?[- ]epidural|spinal[- ]epidural|epidural[- ]spinal|(?:spinal and epidural|epidural and spinal|spinal epidural|epidural spinal)(?: combo| combination| combined)?)\b/gi;
-const EPIDURAL = /\b(?:labou?r |lumbar |thoracic |caudal )?epidural\b/gi;
+const EPIDURAL =
+  /\b(?:(?:labou?r |lumbar |thoracic |caudal )?epidural|(?:labou?r|lab) epi)\b/gi;
 const SPINAL =
   /\b(?:spinal(?![- ](?:fusion|cord|stenosis|decompression|surgery|instrumentation|tumou?r|injury))|sab|subarachnoid block|intrathecal)\b/gi;
 const GENERAL =
-  /\b(?:general(?! surg)(?: an(?:a)?esthe(?:tic|sia))?|ga|geta|tiva|intubat\w*|endotracheal|ett|lma|laryngeal mask|i-?gel)\b/gi;
+  /\b(?:general(?! surg)(?: an(?:a)?esthe(?:tic|sia))?|ga|geta|tiva|intubat\w*|endotracheal|ett|lma|laryngeal mask|i-?gel|rapid[- ]sequence|rsi|double[- ]lumen|dlt|bronchial blocker)\b/gi;
 const MAC =
   /\b(?:mac(?![- ]?\d)|monitored an(?:a)?esthesia care|sedation|sedated)\b/gi;
 const BLOCK =
-  /\b(?:interscalene|supraclavicular|infraclavicular|axillary|femoral|adductor canal|saphenous|sciatic|popliteal|fascia iliaca|peng|ipack|erector spinae|esp block|paravertebral|pecs|serratus|quadratus lumborum|ql block|tap block|transversus abdominis|rectus sheath|ankle block|cervical plexus|(?:peripheral )?nerve block|regional block)\b/gi;
+  /\b(?:interscalene|supraclavicular|infraclavicular|axillary|femoral|adductor canal|saphenous|sciatic|popliteal|fascia iliaca|peng|ipack|erector spinae|esp blocks?|paravertebral|pecs|serratus|quadratus lumborum|ql blocks?|tap blocks?|transversus abdominis|rectus sheath|ankle blocks?|cervical plexus|(?:peripheral )?nerve blocks?|regional blocks?)\b/gi;
 
 const CATEGORY: Rule<ProcedureCategory>[] = [
   [
@@ -151,7 +152,7 @@ const CATEGORY: Rule<ProcedureCategory>[] = [
     "High-risk vaginal delivery",
   ],
   [
-    /\b(?:labou?r epidural|labou?r analgesia|vaginal delivery|n?svd|in labou?r|for labou?r)\b/i,
+    /\b(?:labou?r epidural|labou?r epi|lab epi|labou?r analgesia|vaginal delivery|n?svd|in labou?r|for labou?r)\b/i,
     "Vaginal delivery",
   ],
   [/\b(?:off[- ]pump|opcab)\b/i, "Cardiac without CPB"],
@@ -351,6 +352,16 @@ export function parseCaseText(
     if (cat) {
       fields.category = cat[0];
       evidence.category = cat[1];
+      // "High risk" said anywhere in an obstetric description ("vaginal delivery …, high risk, preeclampsia") makes it
+      // the high-risk category; "high risk of …" does not.
+      const highRisk = /\bhigh[- ]risk\b(?! of)/i.exec(clean);
+      if (highRisk && cat[0] === "Cesarean section") {
+        fields.category = "High-risk cesarean section";
+        evidence.category = `${cat[1]}, ${highRisk[0]}`;
+      } else if (highRisk && cat[0] === "Vaginal delivery") {
+        fields.category = "High-risk vaginal delivery";
+        evidence.category = `${cat[1]}, ${highRisk[0]}`;
+      }
     }
   }
 
