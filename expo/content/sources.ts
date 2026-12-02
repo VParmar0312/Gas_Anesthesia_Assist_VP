@@ -579,6 +579,21 @@ Object.assign(sources, {
   },
 });
 
+// M-J7.13 trauma (read 3 December 2026; the section continues into file 1528_).
+Object.assign(sources, {
+  "jaffe6-7.13": {
+    id: "jaffe6-7.13",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., section 7.13 (Trauma Surgery)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; initial assessment and airway, tube thoracostomy, ED thoracotomy, neck trauma, chest trauma (cardiac, great vessels, lung and airway), abdominal trauma (damage control, liver and spleen, vascular, REBOA), pediatric trauma airway and access",
+    url: "",
+    checked: "2026-12-03",
+    scope:
+      "Rapid-sequence induction and drug doses, surgical airway, chest tube thresholds, transfusion ratios, calcium target, inotrope and antiarrhythmic doses, amnesia in shock, extubation criteria, pediatric fluid and blood boluses",
+  },
+});
+
 // H-24, H-19 (read 2 December 2026, full text via PubMed Central).
 Object.assign(sources, {
   "dipietro-2025-peng": {

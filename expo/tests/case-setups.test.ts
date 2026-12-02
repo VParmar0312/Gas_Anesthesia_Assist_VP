@@ -245,3 +245,28 @@ test("M-J7.12 transplant setups carry Jaffe's key facts", () => {
   assert.match(g("setup-organ-procurement").preop, /MAP over 70 mm Hg/);
   assert.match(g("setup-organ-procurement").airway, /40% or less/);
 });
+
+test("M-J7.13 trauma setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(g("setup-trauma-airway").procedure, /within 48–72 h/);
+  assert.match(
+    g("setup-chest-tube").maintenance,
+    /1200–1500 mL, or 250 mL\/h for 4 h/,
+  );
+  assert.match(g("setup-ed-thoracotomy").concerns, /blunt trauma 98%/);
+  assert.match(g("setup-neck-trauma").airway, /Reduce propofol 50–75%/);
+  assert.match(g("setup-cardiac-trauma").maintenance, /1\.05–1\.3 mmol\/L/);
+  assert.match(g("setup-great-vessel-injury").maintenance, /under 30 min/);
+  assert.match(
+    g("setup-tracheobronchial-injury").concerns,
+    /bronchopleural fistula/,
+  );
+  assert.match(g("setup-damage-control-laparotomy").procedure, /20 U PRBC/);
+  assert.match(g("setup-liver-spleen-trauma").procedure, /2–10 L/);
+  assert.match(g("setup-abdominal-vascular-trauma").maintenance, /1–2 mEq\/kg/);
+  assert.match(g("setup-pediatric-trauma-access").maintenance, /20 mL\/kg/);
+  assert.match(
+    g("setup-pediatric-trauma-access").maintenance,
+    /blood 10 mL\/kg/,
+  );
+});

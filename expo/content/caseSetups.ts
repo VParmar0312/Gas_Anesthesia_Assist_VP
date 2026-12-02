@@ -1257,6 +1257,401 @@ export const caseSetups: CaseSetup[] = [
       "setup-liver-transplant",
     ],
   },
+  {
+    id: "setup-trauma-airway",
+    title: "Trauma airway and cricothyrotomy: case setup",
+    aliases: [
+      "trauma airway",
+      "cricothyrotomy",
+      "surgical airway",
+      "ATLS primary survey",
+      "in-line stabilization",
+    ],
+    summary:
+      "RSI with in-line stabilization and three people; cric kit open; no chin lift; blind nasal only in narrow cases.",
+    jaffeSection: "7.13",
+    procedure:
+      "Primary survey ABCDE with C-spine protection; eFAST, chest and pelvic films as adjuncts (eFAST misses retroperitoneal bleeding, bowel and diaphragm injury). Surgical airway: cricothyrotomy is preferred in adults: vertical skin incision over the membrane, transverse incision through it, then a 5–6 ETT or tracheostomy tube (a small ETT is often easier); convert to tracheostomy within 48–72 h. Percutaneous Seldinger kits are an alternative. Takes 2–5 min; minimal blood loss; antibiotics only for the primary injury. Tracheostomy when less urgent or with laryngeal injury.",
+    preop:
+      "Indications for a definitive airway: airway protection (obtundation, severe facial injury, bleeding or vomiting, neck or airway injury) or control of ventilation and oxygenation (apnea, distress, severe head injury, shock). Assume a full stomach and a cervical spine injury. Note maxillofacial, neck and laryngeal injuries. An airway placed in transport must be checked at once and changed to a definitive airway when appropriate.",
+    room: "High-flow oxygen and pulse oximetry; suction; laryngoscopes plus video laryngoscopes, LMA and other adjuncts; fiberscope for the stable difficult airway. Cricothyrotomy kit open and within reach. At least three people for intubation with suspected C-spine injury. Jet ventilation set-up (14–16 G catheter) as a last resort.",
+    airway:
+      "Orotracheal intubation with rapid-sequence induction and cricoid pressure while an assistant holds manual in-line stabilization. Use jaw thrust without neck extension; avoid chin lift. Nasotracheal intubation only in spontaneously breathing patients (more vomiting; as low as 65% success in intoxicated patients) and never with unstable midface fractures, penetrating neck trauma or a large neck hematoma. Respiratory distress with severe facial or neck trauma, or an unstable C-spine, calls for a surgical airway.",
+    maintenance:
+      "After a failed intubation go to cricothyrotomy. If all else fails, jet ventilation through the cricothyroid membrane with a 14–16 G catheter on high-flow oxygen tubing with a side hole covered intermittently at about 1 s on, 4 s off, to allow CO₂ to escape until help arrives. Distal tracheal injury may need intubation through the wound and sternotomy or right thoracotomy.",
+    positioning:
+      "Supine with the head and neck neutral while an assistant holds manual in-line stabilization; jaw thrust without extending the neck. Check and pad pressure points and protect the eyes once the airway is secured.",
+    concerns:
+      "Failed intubation is a common source of legal claims, which suggests cricothyrotomy is underused. Cricothyrotomy causes more subglottic stricture and laryngeal damage than tracheostomy. Mortality follows the primary injury.",
+    postop:
+      "Mechanical ventilation; confirm tube position; convert a cricothyrotomy to tracheostomy within 48–72 h if the patient allows. Pain score 3.",
+    sources: ["jaffe6-7.13"],
+    related: [
+      "failed-airway",
+      "airway",
+      "setup-neck-trauma",
+      "setup-pediatric-trauma-access",
+    ],
+  },
+  {
+    id: "setup-chest-tube",
+    title: "Emergency tube thoracostomy: case setup",
+    aliases: [
+      "chest tube",
+      "tube thoracostomy",
+      "needle decompression",
+      "tension pneumothorax",
+      "hemothorax",
+    ],
+    summary:
+      "Tension pneumothorax: decompress first (2nd space, midclavicular), x-ray later; 28–36 Fr for blood.",
+    jaffeSection: "7.13",
+    procedure:
+      "Tension pneumothorax is a clinical diagnosis: needle decompression with a 14–16 G catheter in the 2nd intercostal space, midclavicular line, then a tube. Simple pneumothorax: 20–22 Fr tube in the 4th space midaxillary or 5th anterior axillary line; hemothorax or tension: 28–36 Fr in the 5th space midaxillary line, through a 3 cm incision one space lower, tunnelled over the upper edge of the rib, directed posterior and superior, to 20 cm H₂O suction, ideally through an autotransfusion device. About 5 min; cefazolin 2 g IV. Pain score 5.",
+    preop:
+      "Penetrating chest injury: pneumothorax almost always, hemothorax in 80%; instability suggests a major vascular injury. Up to 40% of blood volume can collect in a hemothorax, and a supine film can miss 1 L. Small pneumothorax (under 10%) without compromise may be observed with a repeat film in 4–6 h; drain if over 10%, compromised, multiply injured or not monitorable (e.g., long transport). eFAST can find an anterior pneumothorax before, and sometimes better than, a supine film.",
+    room: "Local anesthesia: a 20 mL syringe of 1% lidocaine also helps find the rib edge in obese patients. Chest tube tray, 20–22 and 28–36 Fr tubes, suction and collection system, autotransfusion device.",
+    airway:
+      "Usually done awake in the ED under local anesthesia while the airway team follows ATLS priorities; intubate for the usual indications (see the trauma airway setup).",
+    maintenance:
+      "After placement: repeat the chest exam and film; another tube if blood remains. Initial drainage over 1200–1500 mL, or 250 mL/h for 4 h, suggests the need for thoracotomy. Drain hemothoraces within 24–48 h to avoid clotted hemothorax and empyema.",
+    positioning:
+      "Supine with the arm on the injured side abducted 90°. In a multiply injured patient an upright film is usually impractical because the spine has not been cleared.",
+    concerns:
+      "Death rate in hospitalized patients: isolated chest injury 4–8%, one other system 10–15%, two or more over 35%. Retained or clotted hemothorax, empyema, lung abscess, lung contusion; intercostal vessel injury if the tube passes under the rib.",
+    postop:
+      "Remove after at least 48 h when there is no air leak and drainage is under 100–150 mL per 24 h. Analgesia for the tube site and rib fractures.",
+    sources: ["jaffe6-7.13"],
+    related: [
+      "setup-trauma-airway",
+      "setup-ed-thoracotomy",
+      "massive-transfusion",
+      "lidocaine",
+    ],
+  },
+  {
+    id: "setup-ed-thoracotomy",
+    title: "Emergency department resuscitative thoracotomy: case setup",
+    aliases: [
+      "ED thoracotomy",
+      "resuscitative thoracotomy",
+      "clamshell",
+      "aortic cross-clamp",
+    ],
+    summary:
+      "Only for loss of signs of life shortly before or in the ED; secure the airway first; no anesthetic usually.",
+    jaffeSection: "7.13",
+    procedure:
+      "Left anterolateral thoracotomy in the 5th space (extendable across the sternum): open the pericardium anterior to the phrenic nerve to relieve tamponade, control cardiac holes with a finger or an inflated Foley (which can also be used to infuse), suture before defibrillating a non-beating heart, two-hand internal massage and internal defibrillation, cross-clamp the hilum for air embolism (aspirate air from the LV apex), and clamp the descending aorta (an OG/NG tube helps feel the esophagus). About 10 min; blood loss 1–2 L; cefazolin 2 g IV.",
+    preop:
+      "Restricted mostly to patients with signs of life in the ED who then lose them, with massive left chest bleeding or tamponade. Survival up to 15% for penetrating cardiac injury with signs of life in the ED; under 1% after blunt trauma; almost no functional survival if the patient arrives without vital signs and reactive pupils.",
+    room: "ED thoracotomy tray, internal defibrillator paddles, suction, Foley catheter, rapid-infusion device and O-negative blood.",
+    airway:
+      "Secure the airway first (rapid tracheal intubation with in-line stabilization if needed); place an OG or NG tube if possible. Patients are typically not anesthetized for this procedure.",
+    maintenance:
+      "Massive transfusion through the rapid infuser; internal defibrillation; aortic cross-clamping improves coronary perfusion when internal defibrillation fails. Survivors go to the OR for definitive repair (see the cardiac laceration and great-vessel setups).",
+    positioning:
+      "Supine with the entire chest prepped liberally; left anterolateral approach in the 5th intercostal space, extendable across the sternum into the right chest.",
+    concerns:
+      "Mortality: blunt trauma 98%, all penetrating chest injuries needing ED thoracotomy 85%, penetrating cardiac injury 50%. Arrhythmias and MI in survivors.",
+    postop:
+      "ICU after definitive repair in the OR. Pain score 10. Arrhythmias and acute MI are the listed complications in survivors.",
+    sources: ["jaffe6-7.13"],
+    related: [
+      "arrest",
+      "massive-transfusion",
+      "setup-cardiac-trauma",
+      "setup-chest-tube",
+    ],
+  },
+  {
+    id: "setup-neck-trauma",
+    title: "Exploration for penetrating neck trauma: case setup",
+    aliases: [
+      "neck trauma",
+      "penetrating neck injury",
+      "zone II neck exploration",
+      "carotid injury",
+    ],
+    summary:
+      "Distorted airway and hematoma: surgical airway kit open before induction; no blind techniques; keep BP low-normal.",
+    jaffeSection: "7.13",
+    procedure:
+      "Penetration of the platysma; zones I (sternal notch to cricoid, high mortality), II (cricoid to mandible angle, easiest to explore) and III (to the skull base). Hard signs (airway compromise, shock, active bleeding, expanding hematoma, evolving stroke, extensive subcutaneous air) mean exploration; soft signs get CT and endoscopy. Incision along the anterior border of sternocleidomastoid; sternotomy or left anterior thoracotomy for zone I vessels. About 1 h; cefazolin 2 g IV (ampicillin 1 g and gentamicin 80 mg IV if pharynx or esophagus is injured). Pain score 4.",
+    preop:
+      "Extensive damage can hide behind minimal external signs; hematoma can distort the larynx and block tube passage; C-spine injury limits positioning; facial or dental injury limits mouth opening and blood collects in the stomach. Assess phonation, stridor, hoarseness (recurrent laryngeal nerve injury raises aspiration risk), subcutaneous emphysema and pneumothorax; CXR or CT for tracheal deviation; neurologic exam for cerebral ischemia. Zone I: IV access in the opposite arm. Venous injuries can entrain air. Full stomach; little or no sedation.",
+    room: "Two 14–16 G IVs (opposite arm for zone I); balanced crystalloid (e.g., Normosol); type and screen early, blood for vascular injury. Standard monitors ± arterial line (without delaying surgery). Laryngoscope blades, video laryngoscopes, LMAs, tubes 5.0–8.0 mm, fiberscope and a surgical airway set ready before any attempt. Sugammadex available if rocuronium is used.",
+    airway:
+      "Plan asleep versus awake intubation. Rapid-sequence induction with cricoid pressure is usual, but cricoid pressure may harm an unstable C-spine; in-line stabilization if needed. No blind techniques. Reduce propofol 50–75% if hypovolemic, or use etomidate 0.2–0.3 mg/kg or ketamine 0.5–1 mg/kg IV; avoid a surge in blood pressure that expands the hematoma; sugammadex 4–16 mg/kg ready after rocuronium. An LMA can bridge without moving the neck; fiberoptic intubation or a surgical airway may be safest.",
+    maintenance:
+      "Standard maintenance; keep blood pressure low-normal with vascular injury. Avoid relaxants if the surgeon will test nerves. Watch blood pressure and heart rate during carotid sinus manipulation.",
+    positioning:
+      "Supine with the head turned away and the neck extended (midline if both sides are explored), but neutral and stabilized if the C-spine is not cleared. The bed is often turned 180°. Check and pad pressure points and protect the eyes.",
+    concerns:
+      "Acute hemorrhage or delayed pseudoaneurysm, acute airway loss or later tracheal stenosis, nerve and vessel damage, esophageal fistula; associated chest, spinal cord, recurrent laryngeal, phrenic and thoracic duct injuries. Mortality 1%.",
+    postop:
+      "Awake extubation only with minimal residual airway distortion and full reversal; otherwise keep intubated. ICU 12–24 h for airway and neurologic monitoring. Keep blood pressure low-normal (nitroprusside or nitroglycerin infusion, labetalol) and the head up 10–20° to limit edema and hematoma. Angiography after carotid repair.",
+    sources: ["jaffe6-7.13"],
+    related: [
+      "setup-trauma-airway",
+      "failed-airway",
+      "setup-great-vessel-injury",
+      "airway",
+    ],
+  },
+  {
+    id: "setup-cardiac-trauma",
+    title:
+      "Cardiac injury: pericardial window, release of tamponade, laceration repair: case setup",
+    aliases: [
+      "cardiac tamponade",
+      "pericardial window",
+      "cardiac laceration",
+      "stab wound to the heart",
+      "blunt cardiac injury",
+    ],
+    summary:
+      "Keep spontaneous breathing until the chest is open if you can; volume, preload, rate and SVR up; blood in the room.",
+    jaffeSection: "7.13",
+    procedure:
+      "Stab wounds usually seal and cause tamponade (80–90%); 150 mL of pericardial blood can cause shock; Beck triad appears in only 30%; eFAST is the test of choice. Gunshot wounds cause bleeding into the pleura more than tamponade. Subxiphoid pericardial window (local or general, chest prepped for sternotomy), median sternotomy (unstable, anterior wounds) or left anterior thoracotomy; holes are controlled with a finger or Foley and closed with mattress sutures sparing coronary flow; some coronary injuries need bypass. About 45 min; blood loss 1–2 L; cefazolin 2 g IV. Pain score 8.",
+    preop:
+      "Look for hemothorax or pneumothorax (chest tubes), first or second rib fractures (search for great-vessel injury: wide mediastinum, apical cap), and pulmonary contusion that worsens over hours. Restore volume and watch the response; cardiac output can be low with a normal blood pressure (contusion, RV failure, hemopericardium); TTE or TEE for function, effusion and aorta. Contusion arrhythmias: lidocaine 1–1.5 mg/kg (or 1–2 mg/min) or amiodarone 150–300 mg (or 1 mg/min), or cardioversion; correct electrolytes. Check GCS (8 or less needs intubation), pupils and signs of cord injury (neurogenic shock). Type and cross (O-negative or type-specific if not ready). No sedative premedication if unstable or head-injured; assume a full stomach. Tests: CXR, CT if stable, ABG, ECG or telemetry, eFAST, serial Hct, Ca²⁺ and K⁺ after massive transfusion. Tamponade: spontaneous ventilation is preferred over positive pressure, which lowers venous return and cardiac output; keep volume, contractility, heart rate and SVR up through induction. Blunt cardiac injury mainly affects the RV and septum (arrhythmias, RBBB).",
+    room: "Standard monitors, arterial line (unstable or frequent sampling), CVP or PA catheter if vasoactive infusions or ventricular dysfunction, ± TEE; place them without delaying hemorrhage control. Two 14 G IVs, fluid warmer and rapid infuser; PRBC (cross-matched, type-specific or O-negative) in the room before induction, with FFP and platelets for balanced resuscitation. Ephedrine, dopamine and epinephrine ready. Warm the OR and the patient. Large-bore lower-extremity IV and central access recommended for volume replacement; internal defibrillator; active rewarming.",
+    airway:
+      "General anesthesia with full-stomach precautions, usually rapid-sequence induction. Ketamine 0.5–2.0 mg/kg (may unmask myocardial depression in a catecholamine-depleted patient) or etomidate 0.2–0.6 mg/kg; introduce volatile agents and opioids cautiously. Succinylcholine, or rocuronium 1 mg/kg with sugammadex 16 mg/kg available. With an unstable C-spine, cricoid pressure (about 10 lb) may injure the cord: consider a surgical airway under local. Thoracotomy usually needs one-lung ventilation (double-lumen tube or bronchial blocker, placed with a fiberscope); if the airway is difficult, place a single-lumen tube first and exchange over a catheter.",
+    maintenance:
+      "Low-dose volatile and opioid as tolerated; treat hypotension with fluid, vasoconstrictor or inotrope; relaxant and positive-pressure ventilation. No nitrous oxide with one-lung ventilation or pulmonary contusion. If hypotensive and acidotic, scopolamine 0.2–0.4 mg IV lowers the risk of recall. Deepen anesthesia and wean inotropes as repairs restore pressure; follow lactate, central or mixed venous saturation and urine output. Massive transfusion: consider 1:1 PRBC:FFP; keep ionized calcium 1.05–1.3 mmol/L. Prevent hypothermia (warm room, fluids, devices). When tamponade is released, CVP falls toward normal and cardiac output and blood pressure improve sharply; arrhythmias are common during repair.",
+    positioning:
+      "Supine with the left arm abducted 90°; chest roll for sternotomy. Neutral neck if the C-spine is not cleared. Check and pad pressure points and protect the eyes.",
+    concerns:
+      "Massive bleeding on opening the pericardium; hypothermia and coagulopathy add to mortality. Survival to the OR: 97% for stab wounds and 71% for gunshot wounds. Mortality about 30% with tamponade and about 90% without; morbidity 85% (pulmonary complications, MI, arrhythmias, shunts, aneurysm, valve lesions, retained foreign bodies).",
+    postop:
+      "Usually stays intubated after replacing more than 50% of blood volume, with inotropes, intoxication or head injury; consider it for large contusions or flail chest, with lung-protective ventilation. Inotropes if needed: epinephrine 10–150 ng/kg/min, norepinephrine 1–20 mcg/min or dopamine 5–10 mcg/kg/min. Keep warming; with neurologic injury, targeted temperature 33–36 °C avoiding hyperthermia. Platelets, FFP or cryoprecipitate by PT, platelet count and fibrinogen. Epidural (if no coagulopathy) helps rib fractures; otherwise PCA.",
+    sources: ["jaffe6-7.13"],
+    related: [
+      "setup-ed-thoracotomy",
+      "massive-transfusion",
+      "corrected-calcium",
+      "setup-great-vessel-injury",
+    ],
+  },
+  {
+    id: "setup-great-vessel-injury",
+    title: "Repair of thoracic great-vessel injury: case setup",
+    aliases: [
+      "aortic transection",
+      "blunt aortic injury",
+      "great vessel injury",
+      "subclavian artery injury",
+      "TEVAR trauma",
+    ],
+    summary:
+      "Isthmus tears: clamp under 30 min, vasodilator for clamping, volume before unclamping; avoid fluid overload of contused lungs.",
+    jaffeSection: "7.13",
+    procedure:
+      "Blunt aortic rupture at the isthmus (97% of survivors with great-vessel injury) after deceleration; CT angiography screens, arteriography is the standard, TEE helps in intubated patients. Small dissections may be managed with tight heart rate and systolic pressure control; others with graft interposition via left posterolateral thoracotomy (4th space) under shunt or pump support, or increasingly endovascular repair. Ascending aorta and complex arch injuries need sternotomy and often bypass; innominate and right carotid via sternotomy with neck extension; left subclavian via high left thoracotomy. 1–3 h; blood loss 1–2 L or more; cefazolin 2 g IV. Pain score 10.",
+    preop:
+      "Look for hemothorax or pneumothorax (chest tubes), first or second rib fractures (search for great-vessel injury: wide mediastinum, apical cap), and pulmonary contusion that worsens over hours. Restore volume and watch the response; cardiac output can be low with a normal blood pressure (contusion, RV failure, hemopericardium); TTE or TEE for function, effusion and aorta. Contusion arrhythmias: lidocaine 1–1.5 mg/kg (or 1–2 mg/min) or amiodarone 150–300 mg (or 1 mg/min), or cardioversion; correct electrolytes. Check GCS (8 or less needs intubation), pupils and signs of cord injury (neurogenic shock). Type and cross (O-negative or type-specific if not ready). No sedative premedication if unstable or head-injured; assume a full stomach. Tests: CXR, CT if stable, ABG, ECG or telemetry, eFAST, serial Hct, Ca²⁺ and K⁺ after massive transfusion.",
+    room: "Standard monitors, arterial line (unstable or frequent sampling), CVP or PA catheter if vasoactive infusions or ventricular dysfunction, ± TEE; place them without delaying hemorrhage control. Two 14 G IVs, fluid warmer and rapid infuser; PRBC (cross-matched, type-specific or O-negative) in the room before induction, with FFP and platelets for balanced resuscitation. Ephedrine, dopamine and epinephrine ready. Warm the OR and the patient. Blood recovery device and rapid infuser; vasodilator (e.g., nitroprusside) ready for aortic cross-clamping. Bypass may be needed.",
+    airway:
+      "General anesthesia with full-stomach precautions, usually rapid-sequence induction. Ketamine 0.5–2.0 mg/kg (may unmask myocardial depression in a catecholamine-depleted patient) or etomidate 0.2–0.6 mg/kg; introduce volatile agents and opioids cautiously. Succinylcholine, or rocuronium 1 mg/kg with sugammadex 16 mg/kg available. With an unstable C-spine, cricoid pressure (about 10 lb) may injure the cord: consider a surgical airway under local. Thoracotomy usually needs one-lung ventilation (double-lumen tube or bronchial blocker, placed with a fiberscope); if the airway is difficult, place a single-lumen tube first and exchange over a catheter. Left thoracotomy for the descending aorta needs lung isolation.",
+    maintenance:
+      "Low-dose volatile and opioid as tolerated; treat hypotension with fluid, vasoconstrictor or inotrope; relaxant and positive-pressure ventilation. No nitrous oxide with one-lung ventilation or pulmonary contusion. If hypotensive and acidotic, scopolamine 0.2–0.4 mg IV lowers the risk of recall. Deepen anesthesia and wean inotropes as repairs restore pressure; follow lactate, central or mixed venous saturation and urine output. Massive transfusion: consider 1:1 PRBC:FFP; keep ionized calcium 1.05–1.3 mmol/L. Prevent hypothermia (warm room, fluids, devices). Vasodilators (e.g., nitroprusside) limit cardiac strain during cross-clamping; a large volume is needed to prevent hypotension after clamp release. Aortic cross-clamp time under 30 min lowers paraplegia risk. Pulmonary artery injury: keep fluids to a minimum to avoid right heart failure; hilar clamping prevents air embolism.",
+    positioning:
+      "Supine for sternotomy or anterolateral thoracotomy, lateral decubitus with an axillary roll for posterolateral thoracotomy. Neutral neck if the C-spine is not cleared. Check and pad pressure points and protect the eyes.",
+    concerns:
+      "Exsanguination; paraplegia about 8% with descending aortic injury. Mortality over 70% for pulmonary vessel, suprahepatic IVC or SVC injury; about 50% for ascending aorta or arch; 5–25% for blunt descending aortic injury; 5% for subclavian artery.",
+    postop:
+      "Usually stays intubated after replacing more than 50% of blood volume, with inotropes, intoxication or head injury; consider it for large contusions or flail chest, with lung-protective ventilation. Inotropes if needed: epinephrine 10–150 ng/kg/min, norepinephrine 1–20 mcg/min or dopamine 5–10 mcg/kg/min. Keep warming; with neurologic injury, targeted temperature 33–36 °C avoiding hyperthermia. Platelets, FFP or cryoprecipitate by PT, platelet count and fibrinogen. Epidural (if no coagulopathy) helps rib fractures; otherwise PCA. Inappropriate fluid can worsen lung contusion; a PA catheter may help, especially in older patients. Correct coagulation with products.",
+    sources: ["jaffe6-7.13"],
+    related: [
+      "massive-transfusion",
+      "setup-cardiac-trauma",
+      "setup-tracheobronchial-injury",
+      "mtp-tally",
+    ],
+  },
+  {
+    id: "setup-tracheobronchial-injury",
+    title: "Trauma lung resection and tracheobronchial repair: case setup",
+    aliases: [
+      "tracheobronchial injury",
+      "bronchial rupture",
+      "trauma pneumonectomy",
+      "trauma lobectomy",
+      "tractotomy",
+    ],
+    summary:
+      "Bronchoscope first; tube beyond the tear or lung isolation; jet ventilation ready; no PEEP after resection.",
+    jaffeSection: "7.13",
+    procedure:
+      "Lung resection is needed in 1% of stab wounds and 2% of gunshot wounds (thoracotomy in 5–10% of low-velocity and 70% of high-velocity injuries); lacerations are stapled or sewn to save lung. Tracheobronchial injury (most within 2.5 cm of the carina; 74% transverse) presents with dyspnea and massive subcutaneous emphysema; bronchoscopy confirms it. Repair through a transverse cervical incision (proximal trachea) or right (thoracic trachea, right bronchus) or left posterolateral thoracotomy (5th space); a sterile tube may be passed into the distal airway across the field. 2–3 h; cefazolin 2 g IV. Pain 5–7 cervical, 8–10 thoracic.",
+    preop:
+      "Look for hemothorax or pneumothorax (chest tubes), first or second rib fractures (search for great-vessel injury: wide mediastinum, apical cap), and pulmonary contusion that worsens over hours. Restore volume and watch the response; cardiac output can be low with a normal blood pressure (contusion, RV failure, hemopericardium); TTE or TEE for function, effusion and aorta. Contusion arrhythmias: lidocaine 1–1.5 mg/kg (or 1–2 mg/min) or amiodarone 150–300 mg (or 1 mg/min), or cardioversion; correct electrolytes. Check GCS (8 or less needs intubation), pupils and signs of cord injury (neurogenic shock). Type and cross (O-negative or type-specific if not ready). No sedative premedication if unstable or head-injured; assume a full stomach. Tests: CXR, CT if stable, ABG, ECG or telemetry, eFAST, serial Hct, Ca²⁺ and K⁺ after massive transfusion. Major intrathoracic airway disruption may need rigid bronchoscopy or a surgical airway.",
+    room: "Standard monitors, arterial line (unstable or frequent sampling), CVP or PA catheter if vasoactive infusions or ventricular dysfunction, ± TEE; place them without delaying hemorrhage control. Two 14 G IVs, fluid warmer and rapid infuser; PRBC (cross-matched, type-specific or O-negative) in the room before induction, with FFP and platelets for balanced resuscitation. Ephedrine, dopamine and epinephrine ready. Warm the OR and the patient. Fiberoptic bronchoscope, endobronchial tubes and blockers, jet ventilator or oscillator; bypass may rarely be needed.",
+    airway:
+      "General anesthesia with full-stomach precautions, usually rapid-sequence induction. Ketamine 0.5–2.0 mg/kg (may unmask myocardial depression in a catecholamine-depleted patient) or etomidate 0.2–0.6 mg/kg; introduce volatile agents and opioids cautiously. Succinylcholine, or rocuronium 1 mg/kg with sugammadex 16 mg/kg available. With an unstable C-spine, cricoid pressure (about 10 lb) may injure the cord: consider a surgical airway under local. Thoracotomy usually needs one-lung ventilation (double-lumen tube or bronchial blocker, placed with a fiberscope); if the airway is difficult, place a single-lumen tube first and exchange over a catheter. With a transverse tear the surgeon may place a sterile tube into the distal airway across the field, then guide the orotracheal tube beyond the injury once posterior sutures are in.",
+    maintenance:
+      "Low-dose volatile and opioid as tolerated; treat hypotension with fluid, vasoconstrictor or inotrope; relaxant and positive-pressure ventilation. No nitrous oxide with one-lung ventilation or pulmonary contusion. If hypotensive and acidotic, scopolamine 0.2–0.4 mg IV lowers the risk of recall. Deepen anesthesia and wean inotropes as repairs restore pressure; follow lactate, central or mixed venous saturation and urine output. Massive transfusion: consider 1:1 PRBC:FFP; keep ionized calcium 1.05–1.3 mmol/L. Prevent hypothermia (warm room, fluids, devices). Mainstem repair under one-lung ventilation; high-frequency jet ventilation may be needed for oxygenation. The suture line is pressure-tested and checked by bronchoscopy before closing.",
+    positioning:
+      "Supine with the neck extended for proximal tracheal injury, or lateral decubitus with an axillary roll for thoracotomy. Check and pad pressure points and protect the eyes.",
+    concerns:
+      "PEEP after lobectomy or pneumonectomy can cause a bronchopleural fistula. Mortality: trauma pneumonectomy 75%, penetrating tracheobronchial injury about 15%. Bronchopleural fistula 10%, empyema 5%, hemothorax 2–5%, ARDS.",
+    postop:
+      "Usually stays intubated after replacing more than 50% of blood volume, with inotropes, intoxication or head injury; consider it for large contusions or flail chest, with lung-protective ventilation. Inotropes if needed: epinephrine 10–150 ng/kg/min, norepinephrine 1–20 mcg/min or dopamine 5–10 mcg/kg/min. Keep warming; with neurologic injury, targeted temperature 33–36 °C avoiding hyperthermia. Platelets, FFP or cryoprecipitate by PT, platelet count and fibrinogen. Epidural (if no coagulopathy) helps rib fractures; otherwise PCA.",
+    sources: ["jaffe6-7.13"],
+    related: [
+      "lung-protective",
+      "setup-great-vessel-injury",
+      "setup-chest-tube",
+      "setup-trauma-airway",
+    ],
+  },
+  {
+    id: "setup-damage-control-laparotomy",
+    title: "Damage control laparotomy: case setup",
+    aliases: [
+      "damage control",
+      "trauma laparotomy",
+      "abdominal packing",
+      "open abdomen",
+      "lethal triad",
+    ],
+    summary:
+      "Stop bleeding and spillage, pack, close temporarily; fight hypothermia, acidosis and coagulopathy.",
+    jaffeSection: "7.13",
+    procedure:
+      "Rapid midline laparotomy on a heated table, prepped neck to thighs: four-quadrant packing (and manual compression of the aorta below the diaphragm if needed), pause for resuscitation if needed, then sequential unpacking with the anesthesiologist's agreement; vessels clamped, ligated or shunted, bowel stapled without reanastomosis, liver and retroperitoneum packed; temporary skin closure or vacuum dressing; re-look at 24–48 h when warm and corrected. 45–90 min; average transfusion 12 L crystalloid, 20 U PRBC, 10–15 U FFP and 6 U platelets; cefotetan 1–2 g IV. Pain score 10.",
+    preop:
+      "Massive hemorrhage, coagulopathy and hypothermia are the threats. Look for hemo- or pneumothorax, rib fractures and contusion, myocardial contusion dysrhythmias, head injury (GCS 8 or less needs intubation; pupils), spinal cord injury and neurogenic shock. Tachycardia can hold blood pressure despite 25–30% volume loss; pelvic and femur fractures can hide over 1000 mL. Basilar skull fracture: no nasal tubes. Type and cross (O-negative or type-specific if needed). No sedative premedication if unstable or head-injured; all have full stomachs. Tests: CXR, eFAST, ABG, serial Hct, C-spine imaging, electrolytes, liver panel, toxicology and alcohol level; Ca²⁺ and K⁺ after massive transfusion. Replacing two blood volumes with salt solution and PRBC drops clotting factors to about 15%; replace factors empirically (e.g., 1 U FFP per 1.5 U PRBC). pH under 7.0 is almost unsalvageable.",
+    room: "Two 14–16 G IVs or two 7–9 Fr introducers above the diaphragm, fluid warmer and rapid infuser; PRBC with FFP, platelets and cryoprecipitate available (consider 1:1:1 in massive ongoing hemorrhage). Monitors on during transport; urinary catheter; arterial line, CVP or PA catheter and TEE as needed without delaying surgery. OR at 78–80 °F, humidified gases, forced-air and circulating-water blankets. Difficult-airway kit (video laryngoscope, fiberscope, LMA). Autotransfusion device if the abdomen is not contaminated.",
+    airway:
+      "Rapid-sequence induction with cricoid pressure after preoxygenation: propofol 1–2.5 mg/kg and succinylcholine 1.0–1.5 mg/kg, or ketamine 0.5–2.0 mg/kg or etomidate 0.1–0.3 mg/kg if hypotensive; in-line stabilization if C-spine injury is possible; an LMA can rescue or serve as an intubation conduit. If intubated in the ED, confirm the tube by auscultation and ETCO₂ (very low ETCO₂ can mean very low cardiac output), ventilate with 100% O₂ and paralyze.",
+    maintenance:
+      "Titrate O₂/air, relaxant, opioid and volatile; no nitrous oxide (pneumothorax, bowel distension, long case). Shorter-acting agents help early neurologic assessment after head injury. If hypotension rules out volatile and opioids, scopolamine 0.1–0.3 mg IV or ketamine 0.25 mg/kg every 15–30 min for amnesia (awareness may be unavoidable). Replace with balanced products to BP, HR, CVP, urine, Hct and ABG; treat coagulopathy early. Entering the abdomen can bring sudden heavy blood loss needing rapid transfusion; the operation is paused for resuscitation when needed, and unpacking proceeds after the surgeon checks with you.",
+    positioning:
+      "Supine on a heated table, prepped from neck to thighs. Neck immobilized if the C-spine is not cleared both radiographically and clinically. Check and pad pressure points and protect the eyes.",
+    concerns:
+      "Abdominal compartment syndrome at closure (rising peak pressure, falling urine output, normal filling pressures): watch PIP and urine output; bowel edema may prevent closure (silo). Mortality 70%; intra-abdominal abscess 30%, fistula 10%. About 40% of critically injured patients are saved this way.",
+    postop:
+      "Stays intubated; ICU for active rewarming and resuscitation; reoperation at 24–48 h. Extubate only if awake, protecting the airway, stable and breathing adequately; otherwise ICU ventilation (pulmonary injury, acidosis, instability, ongoing transfusion, coagulopathy, intoxication, neurologic injury). Keep warming. Watch for falling compliance, contusion, raised abdominal pressure, coagulopathy (dilution, hypothermia, brain injury, SIRS) and VTE. Hgb, PT/PTT, platelets, TEG, CXR. PCA, or epidural for rib fractures.",
+    sources: ["jaffe6-7.13"],
+    related: [
+      "massive-transfusion",
+      "mtp-tally",
+      "setup-liver-spleen-trauma",
+      "setup-abdominal-vascular-trauma",
+    ],
+  },
+  {
+    id: "setup-liver-spleen-trauma",
+    title: "Laparotomy for liver or spleen injury: case setup",
+    aliases: [
+      "liver laceration",
+      "splenic injury",
+      "trauma splenectomy",
+      "Pringle maneuver",
+      "perihepatic packing",
+    ],
+    summary:
+      "Expect collapse on opening; 2–10 L blood loss; the surgeon may need to pause for you to catch up.",
+    jaffeSection: "7.13",
+    procedure:
+      "Most stable liver and spleen injuries are managed without surgery (angioembolization); operated liver injuries are usually grade IV–V. Opening the abdomen with massive bleeding predictably causes collapse: aortic compression at the hiatus, clot removal and packing; for the liver, manual compression, Pringle maneuver and perihepatic packing with planned re-look (portal vein ligation needs careful volume afterwards); spleen delivered and removed by clamping the hilum. 1–2 h; blood loss 2–10 L (6–20 U transfused); cefazolin 2 g IV. Pain score 8–10.",
+    preop:
+      "Massive hemorrhage, coagulopathy and hypothermia are the threats. Look for hemo- or pneumothorax, rib fractures and contusion, myocardial contusion dysrhythmias, head injury (GCS 8 or less needs intubation; pupils), spinal cord injury and neurogenic shock. Tachycardia can hold blood pressure despite 25–30% volume loss; pelvic and femur fractures can hide over 1000 mL. Basilar skull fracture: no nasal tubes. Type and cross (O-negative or type-specific if needed). No sedative premedication if unstable or head-injured; all have full stomachs. Tests: CXR, eFAST, ABG, serial Hct, C-spine imaging, electrolytes, liver panel, toxicology and alcohol level; Ca²⁺ and K⁺ after massive transfusion.",
+    room: "Two 14–16 G IVs or two 7–9 Fr introducers above the diaphragm, fluid warmer and rapid infuser; PRBC with FFP, platelets and cryoprecipitate available (consider 1:1:1 in massive ongoing hemorrhage). Monitors on during transport; urinary catheter; arterial line, CVP or PA catheter and TEE as needed without delaying surgery. OR at 78–80 °F, humidified gases, forced-air and circulating-water blankets. Difficult-airway kit (video laryngoscope, fiberscope, LMA). Cell salvage and active rewarming. ECG electrodes on the back so the whole chest, abdomen and both groins are available to the surgeon.",
+    airway:
+      "Rapid-sequence induction with cricoid pressure after preoxygenation: propofol 1–2.5 mg/kg and succinylcholine 1.0–1.5 mg/kg, or ketamine 0.5–2.0 mg/kg or etomidate 0.1–0.3 mg/kg if hypotensive; in-line stabilization if C-spine injury is possible; an LMA can rescue or serve as an intubation conduit. If intubated in the ED, confirm the tube by auscultation and ETCO₂ (very low ETCO₂ can mean very low cardiac output), ventilate with 100% O₂ and paralyze.",
+    maintenance:
+      "Titrate O₂/air, relaxant, opioid and volatile; no nitrous oxide (pneumothorax, bowel distension, long case). Shorter-acting agents help early neurologic assessment after head injury. If hypotension rules out volatile and opioids, scopolamine 0.1–0.3 mg IV or ketamine 0.25 mg/kg every 15–30 min for amnesia (awareness may be unavoidable). Replace with balanced products to BP, HR, CVP, urine, Hct and ABG; treat coagulopathy early. The operation may be interrupted to resuscitate if the patient becomes hypotensive; agree on this with the surgeon. Shock and transfusion coagulopathy early after surgery cause 80% of liver-injury deaths.",
+    positioning:
+      "Supine with arms out; whole chest and abdomen and both groins prepped. Neck immobilized if the C-spine is not cleared. Check and pad pressure points and protect the eyes.",
+    concerns:
+      "Massive hemorrhage, coagulopathy, hypothermia; after massive resuscitation the abdomen may be left open (compartment syndrome). Mortality about 10% for liver and 10% for spleen (usually from other injuries); perihepatic abscess 10%, septic complications after splenectomy 7%.",
+    postop:
+      "ICU: shock and coagulopathy management, watch for rebleeding and abdominal compartment syndrome. Extubate only if awake, protecting the airway, stable and breathing adequately; otherwise ICU ventilation (pulmonary injury, acidosis, instability, ongoing transfusion, coagulopathy, intoxication, neurologic injury). Keep warming. Watch for falling compliance, contusion, raised abdominal pressure, coagulopathy (dilution, hypothermia, brain injury, SIRS) and VTE. Hgb, PT/PTT, platelets, TEG, CXR. PCA, or epidural for rib fractures.",
+    sources: ["jaffe6-7.13"],
+    related: [
+      "setup-damage-control-laparotomy",
+      "setup-splenectomy",
+      "massive-transfusion",
+      "mtp-tally",
+    ],
+  },
+  {
+    id: "setup-abdominal-vascular-trauma",
+    title: "Abdominal vascular injury repair (and REBOA): case setup",
+    aliases: [
+      "abdominal vascular injury",
+      "aortic injury",
+      "IVC injury",
+      "REBOA",
+      "iliac injury",
+    ],
+    summary:
+      "IVs above the diaphragm, 5–10 L blood loss, bicarbonate after long aortic clamping, leg fasciotomies after IVC ligation.",
+    jaffeSection: "7.13",
+    procedure:
+      "Hypotensive patients go straight to the OR. Approach by region: supramesocolic (proximal aortic control at the hiatus, left medial visceral rotation), inframesocolic (infrarenal aorta or IVC; IVC may be ligated in exsanguination), lateral perirenal and pelvic hematomas (blunt pelvic hematomas are not explored: preperitoneal packing, external fixation, embolization). Shunts in damage control. REBOA can be considered with a pulse and systolic pressure persistently under 80 mm Hg (zone I for abdominal, zone III for pelvic bleeding), minimizing occlusion time. Blood loss 5–10 L; cefazolin 2 g IV. Pain score 8–10.",
+    preop:
+      "Massive hemorrhage, coagulopathy and hypothermia are the threats. Look for hemo- or pneumothorax, rib fractures and contusion, myocardial contusion dysrhythmias, head injury (GCS 8 or less needs intubation; pupils), spinal cord injury and neurogenic shock. Tachycardia can hold blood pressure despite 25–30% volume loss; pelvic and femur fractures can hide over 1000 mL. Basilar skull fracture: no nasal tubes. Type and cross (O-negative or type-specific if needed). No sedative premedication if unstable or head-injured; all have full stomachs. Tests: CXR, eFAST, ABG, serial Hct, C-spine imaging, electrolytes, liver panel, toxicology and alcohol level; Ca²⁺ and K⁺ after massive transfusion. Large-bore access only in the upper body or central veins, because of probable intra-abdominal venous injury; 2 U O-negative ready in the ED.",
+    room: "Two 14–16 G IVs or two 7–9 Fr introducers above the diaphragm, fluid warmer and rapid infuser; PRBC with FFP, platelets and cryoprecipitate available (consider 1:1:1 in massive ongoing hemorrhage). Monitors on during transport; urinary catheter; arterial line, CVP or PA catheter and TEE as needed without delaying surgery. OR at 78–80 °F, humidified gases, forced-air and circulating-water blankets. Difficult-airway kit (video laryngoscope, fiberscope, LMA). No leg IVs. Autotransfusion device, thoracotomy tray and aortic compressor. Warm every infusion and irrigation fluid and the ventilator circuit.",
+    airway:
+      "Rapid-sequence induction with cricoid pressure after preoxygenation: propofol 1–2.5 mg/kg and succinylcholine 1.0–1.5 mg/kg, or ketamine 0.5–2.0 mg/kg or etomidate 0.1–0.3 mg/kg if hypotensive; in-line stabilization if C-spine injury is possible; an LMA can rescue or serve as an intubation conduit. If intubated in the ED, confirm the tube by auscultation and ETCO₂ (very low ETCO₂ can mean very low cardiac output), ventilate with 100% O₂ and paralyze.",
+    maintenance:
+      "Titrate O₂/air, relaxant, opioid and volatile; no nitrous oxide (pneumothorax, bowel distension, long case). Shorter-acting agents help early neurologic assessment after head injury. If hypotension rules out volatile and opioids, scopolamine 0.1–0.3 mg IV or ketamine 0.25 mg/kg every 15–30 min for amnesia (awareness may be unavoidable). Replace with balanced products to BP, HR, CVP, urine, Hct and ABG; treat coagulopathy early. For massive transfusion Jaffe suggests 1 U FFP per 1.5 U PRBC here (and 1:1:1 in the shared section). After prolonged aortic cross-clamping, sodium bicarbonate 1–2 mEq/kg may prevent washout acidosis at release.",
+    positioning:
+      "Supine with the left arm abducted 90°. Neck immobilized if the C-spine is not cleared. Check and pad pressure points and protect the eyes.",
+    concerns:
+      "Mortality: suprarenal aorta with IVC 100%, aorta 60%, infrarenal aorta 50%, SMA 40–80%, iliac artery 40%, iliac vein 30%, infrarenal IVC 30%, SMV 20%, renal artery 15%. Abdominal compartment syndrome, renal failure, infection, fistula.",
+    postop:
+      "ICU. After infrarenal IVC ligation: volume expansion, elastic wraps and leg elevation for at least 1 week (leg fasciotomies at operation). After SMV ligation: vigorous fluid for about 3 days. Extubate only if awake, protecting the airway, stable and breathing adequately; otherwise ICU ventilation (pulmonary injury, acidosis, instability, ongoing transfusion, coagulopathy, intoxication, neurologic injury). Keep warming. Watch for falling compliance, contusion, raised abdominal pressure, coagulopathy (dilution, hypothermia, brain injury, SIRS) and VTE. Hgb, PT/PTT, platelets, TEG, CXR. PCA, or epidural for rib fractures.",
+    sources: ["jaffe6-7.13"],
+    related: [
+      "massive-transfusion",
+      "setup-damage-control-laparotomy",
+      "mtp-tally",
+      "corrected-calcium",
+    ],
+  },
+  {
+    id: "setup-pediatric-trauma-access",
+    title: "Pediatric trauma: airway and vascular access: case setup",
+    aliases: [
+      "pediatric trauma",
+      "intraosseous access",
+      "needle cricothyrotomy child",
+      "saphenous cutdown",
+      "Broselow",
+    ],
+    summary:
+      "Heart rate is the best shock sign; IO if no IV in 2 min; 20 mL/kg boluses then blood 10 mL/kg.",
+    jaffeSection: "7.13",
+    procedure:
+      "Airway: jaw thrust and clearing debris; needle cricothyrotomy with jet insufflation for the rare complete obstruction (surgical cricothyrotomy causes subglottic stenosis; an option over age 10 if needle fails). Access: intraosseous 2 cm below the tibial tuberosity on the flat medial tibia (18–20 G spinal needle under 18 months; 13–16 G marrow needle in older children), confirmed by aspirating marrow or blood, as a bridge to IV access; saphenous cutdown at the saphenofemoral junction if peripheral access fails.",
+    preop:
+      "Children under 15 are about 25% of US trauma; mostly blunt; infants under 2 have higher mortality for the same injury. Smaller FRC means faster desaturation. Infants have a large head, large tongue, floppy epiglottis and a narrow subglottis, and breathe through the nose and diaphragm (nasal injury can obstruct; gastric air restricts the diaphragm). Children can lose 25–30% of blood volume without hypotension; heart rate is the most sensitive sign, with poor perfusion, altered consciousness and low urine output. Expected systolic pressure about 80 + 2 × age in years.",
+    room: "Broselow tape for weight, tube size and drug doses; pediatric masks, blades and tubes; OG tube. Intraosseous needles, cutdown set. Warmed fluids and warming devices: a large surface-to-mass ratio makes infants lose heat fast, and a hypothermic infant may not respond to treatment.",
+    airway:
+      "Pad under the torso so the occiput rests in line for better airway alignment; in-line stabilization. The commonest reasons to intubate are loss of consciousness and shock resuscitation; complete obstruction is rare (2%). Decompress the stomach with an OG tube.",
+    maintenance:
+      "If no IV within 2 min in an infant, go intraosseous. Up to three crystalloid boluses of 20 mL/kg; if shock persists after the second and other causes (spinal injury, tamponade, pneumothorax) are excluded, give blood 10 mL/kg without delay. Most resuscitation drugs can be given intraosseously.",
+    positioning:
+      "Supine with the head neutral and in-line immobilization; towels under the shoulders may be needed to keep the head neutral for needle cricothyrotomy. Pad the torso so the occiput sits in line.",
+    concerns:
+      "Hypoxia within a short apnea time, unrecognized shock with normal blood pressure, hypothermia, gastric distension. Needle cricothyrotomy is a bridge only; a permanent airway must follow.",
+    postop:
+      "Replace intraosseous access with IV access once volume is restored. Continue warming and monitor heart rate, perfusion and urine output.",
+    sources: ["jaffe6-7.13"],
+    related: [
+      "peds-fluids",
+      "pediatric",
+      "setup-trauma-airway",
+      "massive-transfusion",
+    ],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({
