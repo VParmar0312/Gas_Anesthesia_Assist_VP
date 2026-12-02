@@ -3330,6 +3330,222 @@ export const caseSetups: CaseSetup[] = [
       "failed-airway",
     ],
   },
+  {
+    id: "setup-deep-brain-stimulation",
+    title:
+      "Deep brain stimulation, laser ablation and MR-guided focused ultrasound: case setup",
+    aliases: [
+      "DBS",
+      "deep brain stimulator",
+      "microelectrode recording",
+      "MRgFUS",
+      "LiTT",
+      "Parkinson surgery",
+    ],
+    summary:
+      "Awake for mapping: stop propofol or dexmedetomidine 20 min before recording; MAP ~20% below normal; no metoclopramide.",
+    jaffeSection: "1.2",
+    procedure:
+      "Frame-based or frameless stereotactic placement of DBS electrodes (STN or GPi for Parkinson disease, GPi for dystonia, Vim for tremor) through a 2–3 cm incision and burr hole, with awake microelectrode recording and macrostimulation; the pulse generator goes in an infraclavicular pocket, often in a separate procedure or at the end under general anesthesia. MR-guided focused ultrasound lesions the Vim thalamus without an incision (frame under local; head in a cooled-water helmet); laser ablation and MRI-guided implants are done under general anesthesia with anatomic targeting. 3–5 h; blood loss 25–150 mL; cefazolin 2 g IV. Intracranial hemorrhage 3.3–6%.",
+    preop:
+      "Parkinson medications are held 8–24 h to bring out symptoms, so the patient may be at their worst (rigidity, tremor, poor cough, dysphagia, reflux and aspiration risk, orthostatic hypotension, urinary retention, laryngospasm or respiratory failure after abrupt withdrawal). Rebound hypertension may need treatment. Selegiline or rasagiline (MAO-B inhibitors): no meperidine; exaggerated response to sympathomimetics. Document cognition and depression. CXR, consider ABG. No premedication (small fentanyl or midazolam may have been given for the frame). Acetaminophen 1000 mg PO if tolerated.",
+    room: "Standard monitors; BP cuff on a leg (less tremor) and lines and monitors on the side of surgery for unilateral cases (keeps the other side free for testing); manual BP and clinical oxygen checks if electronics interfere with recordings; precordial Doppler if the head is up ≥30°. One 18–20 G IV; balanced salt solution 1–3 mL/kg/h. Nitroglycerin, esmolol, atenolol, labetalol. A means of releasing the patient from the frame within reach for an airway emergency. Pillows under the knees; a massage therapist helps comfort.",
+    airway:
+      "MAC with nasal oxygen; no airway device. In an airway emergency the patient must be released from the frame. General anesthesia (with the cranial wound closed and frame removed) for pulse generator implantation and tunneling.",
+    maintenance:
+      "Sedation only for the opening and closing: propofol 25–75 mcg/kg/min or dexmedetomidine 0.1–0.4 mcg/kg/h, stopped 20 min before recording (propofol suppresses target neurons); low-dose remifentanil 0.01–0.05 mcg/kg/min if analgesia is needed; local without epinephrine. Keep MAP about 20% below normal during electrode passes (nitroglycerin and/or esmolol infusion or atenolol 0.5–1 mg IV increments; esmolol and atenolol cross into the brain little, so they spare tremor). Avoid central β-blockers (propranolol) and dopamine antagonists (metoclopramide, droperidol).",
+    positioning:
+      "Supine with the frame fixed to the table and clearance checked; pad pressure points and protect the eyes; pillows under the knees.",
+    concerns:
+      "Intracerebral hemorrhage (falling mental status, hemiparesis: CT, possible emergency craniotomy), airway loss with the frame on, venous air embolism (cough, chest pain, hypotension, tachycardia).",
+    postop:
+      "PACU then neurology ward; restart Parkinson medications in PACU (BP may fall); keep MAP under 90 mm Hg (atenolol or labetalol). Ondansetron 4 mg (no metoclopramide); acetaminophen 1 g; report any new deficit to the surgeon at once.",
+    sources: ["jaffe6-1.2"],
+    related: [
+      "setup-stereotactic-neurosurgery",
+      "setup-awake-craniotomy",
+      "ponv",
+      "cerebral-perfusion",
+    ],
+  },
+  {
+    id: "setup-spinal-cord-stimulator",
+    title:
+      "Spinal cord stimulator, intrathecal pump and motor cortex stimulator: case setup",
+    aliases: [
+      "spinal cord stimulator",
+      "SCS",
+      "intrathecal pump",
+      "intrathecal drug delivery",
+      "motor cortex stimulation",
+    ],
+    summary:
+      "Chronic pain patients: continue their opioids; light sedation so they can report paresthesias; thoracic epidural with 0.75% bupivacaine works well.",
+    jaffeSection: "1.2",
+    procedure:
+      "Percutaneous or laminectomy (paddle) epidural electrodes placed 2–3 levels below the target, tested with the patient reporting paresthesias (or by EMG under general anesthesia); trial externalization, then pulse generator if pain falls ≥50%. Intrathecal pump: catheter at L3–S1 tunneled to an abdominal pump (tunneling needs general anesthesia or deep sedation). Motor cortex stimulation through a small craniotomy under general anesthesia with SSEP mapping. Prone or lateral; 1.5–3 h; blood loss about 25 mL; cefazolin 2 g IV.",
+    preop:
+      "Intolerant of pain yet tolerant of analgesics and still at risk of respiratory depression. Continue usual pain drugs until about 2 h before; leave fentanyl patches on unless they will be heated or compressed. Detailed pain and drug history; methadone over 200 mg/day is linked to ventricular dysrhythmias; serotonergic or antipsychotic drugs (serotonin syndrome, NMS); anticonvulsant levels. Explain the awake testing. Chronic opioids slow gastric emptying: metoclopramide 10–20 mg IV 30 min before and sodium citrate 30 mL; titrated midazolam; acetaminophen 1000 mg PO.",
+    room: "Standard monitors; one 18 G IV; balanced salt solution 1–3 mL/kg/h. Bolsters or Wilson frame; supplies for a thoracic epidural; generous local (watch the total dose).",
+    airway:
+      "Awake or lightly sedated for electrode testing; general anesthesia for paddle laminectomies (sometimes), cortical stimulators and pump tunneling. Prone or lateral sedation needs a plan for the airway.",
+    maintenance:
+      "Thoracic epidural (sitting) at the incision level, 2–3 levels below the target: 8–10 mL of 0.75% bupivacaine as a single bolus gives surgical anesthesia without blocking the cord above for mapping. Avoid oversedation and keep systemic analgesics low so the patient can describe paresthesias. Serotonin syndrome versus NMS can be triggered by meperidine, droperidol, metoclopramide or oxycodone (dantrolene may help NMS, not serotonin syndrome).",
+    positioning:
+      "Prone, the patient positioning themself on bolsters (hips and upper chest) or a Wilson frame, or lateral; pad pressure points and protect the eyes.",
+    concerns:
+      "Spinal cord injury, epidural hematoma, infection and hardware failure (5–10%), withdrawal if pain relief lets usual opioids feel like an overdose or if pump therapy stops abruptly.",
+    postop:
+      "Prompt neurologic check. Pain may flare (neuropathic pain may need IV lidocaine or ketamine); acute pain service consult; multimodal analgesia with acetaminophen and small opioid doses, watching for respiratory depression; watch for withdrawal.",
+    sources: ["jaffe6-1.2"],
+    related: [
+      "opioid-convert",
+      "setup-deep-brain-stimulation",
+      "neuraxial-dose",
+      "rx-ketamine-analgesic",
+    ],
+  },
+  {
+    id: "setup-vagus-nerve-stimulator",
+    title: "Vagus nerve stimulator implantation: case setup",
+    aliases: ["VNS", "vagus nerve stimulator", "vagal nerve stimulation"],
+    summary:
+      "Bradycardia or asystole during lead testing (stop, atropine 0.5 mg); antiepileptics continued; neck hematoma risk.",
+    jaffeSection: "1.2",
+    procedure:
+      "Left neck incision at C6–C7 (carotid-type) to wrap the electrode around the left vagus below its cardiac branches, and an infraclavicular pocket for the generator; lead testing can cause bradycardia, rarely asystole. For refractory partial seizures or depression. About 1.5 h; blood loss under 50 mL (carotid or jugular injury can bleed); cefazolin 2 g IV.",
+    preop:
+      "Continue antiepileptics through the morning of surgery; get a description of the seizures. Antiepileptics add to anesthetics and shorten relaxant duration; valproate and carbamazepine affect the liver, several lower Hct, platelets or WBC (CBC, LFTs). Antidepressants (MAOIs, SSRIs) interact (meperidine and serotonin syndrome). Often developmentally delayed. Standard premedication; acetaminophen 1000 mg PO.",
+    room: "Standard monitors (no EEG needed); oxygen saturation and end-tidal CO₂ show ventilation and oxygenation; one 18 G IV (carotid or jugular injury can bleed significantly); balanced salt solution 4–6 mL/kg/h; atropine ready.",
+    airway:
+      "General anesthesia with tracheal intubation: standard induction, then a nondepolarizing relaxant (expect resistance to relaxants, including succinylcholine, from enzyme induction).",
+    maintenance:
+      "Standard maintenance, usually no more relaxant. Hyperventilation can promote seizures; sevoflurane can cause epileptiform EEG activity. The surgeon says when stimulation starts: severe bradycardia or asystole (under 1%) — stop stimulation, atropine 0.5 mg IV, CPR if needed. Vagal stimulation can also cause bronchospasm.",
+    positioning:
+      "Supine, head turned to the right with the neck extended for the left cervical incision; pad pressure points and protect the eyes.",
+    concerns:
+      "Asystole during testing, bronchospasm, seizures, carotid or jugular injury; later hoarseness (about 50%), cough, dysphagia and dyspnea during stimulation (OSA may worsen).",
+    postop:
+      "Watch for seizures for 8 h, altered mental status, vocal cord palsy and a peritracheal hematoma that can obstruct the airway. Ondansetron 4 mg 30–60 min before extubation; acetaminophen 1 g IV, fentanyl 25–50 mcg as needed.",
+    sources: ["jaffe6-1.2"],
+    related: [
+      "setup-epilepsy-surgery",
+      "failed-airway",
+      "ponv",
+      "setup-deep-brain-stimulation",
+    ],
+  },
+  {
+    id: "setup-epilepsy-surgery",
+    title:
+      "Epilepsy surgery (temporal lobectomy, grids, laser ablation, RNS): case setup",
+    aliases: [
+      "temporal lobectomy",
+      "epilepsy surgery",
+      "amygdalohippocampectomy",
+      "subdural grids",
+      "corpus callosotomy",
+      "laser ablation epilepsy",
+    ],
+    summary:
+      "No volatile during electrocorticography; antiepileptics continued; awake or asleep-awake-asleep if the focus is in dominant cortex.",
+    jaffeSection: "1.2",
+    procedure:
+      "Anterior temporal lobectomy or selective amygdalohippocampectomy through a question-mark incision (dominance from fMRI or Wada); surface or depth electrode placement for days of video-EEG before resection; resection of a lesional focus; corpus callosotomy (sagittal sinus: air embolism or bleeding); stereotactic laser ablation in the MRI under general anesthesia; responsive neurostimulation. Electrocorticography or speech mapping changes the anesthetic and must be agreed beforehand. About 3 h; blood loss 250–500 mL with craniotomy; cefazolin 2 g IV.",
+    preop:
+      "Continue antiepileptics through the morning; record seizure type and aura. Drug effects: liver (valproate, carbamazepine), low Hct, platelets or WBC (CBC, LFTs), vomiting with levetiracetam; additive sedation and shorter relaxant duration. Explain wake-up testing in detail if planned. Stereotactic frame: awake fiberoptic intubation. Standard premedication; acetaminophen 1000 mg PO.",
+    room: "Standard monitors, arterial line, ± CVP, urine output; two 18 G IVs (one for anesthetic infusions) or one plus a CVP; balanced salt solution 4–6 mL/kg/h; iced saline for the cortex; tube changer or LMA if asleep-awake-asleep.",
+    airway:
+      "General anesthesia (grids, nondominant lobectomy): standard induction and a nondepolarizing relaxant for intubation only. Awake craniotomy for dominant foci: see that setup. Asleep-awake-asleep: remove the tube over a small tube changer (talking is still possible) and reintubate over it after testing, or use an LMA removed for testing and replaced for closure.",
+    maintenance:
+      "Standard maintenance with no further relaxant (movement shows light anesthesia; head is in pins). No volatile agents during electrocorticography. Wake-up testing: sevoflurane (± 50% N₂O) and a remifentanil infusion for fast offset and reinduction. Conscious sedation: propofol 25–75 mcg/kg/min with remifentanil 0.02–0.05 mcg/kg/min, or dexmedetomidine 1 mcg/kg over 10 min then 0.2–0.7 mcg/kg/h. Stimulation seizures: iced saline on the cortex.",
+    positioning:
+      "Semisitting with the head in Mayfield-Kees pins turned to the side and a shoulder roll; table rotated 180° with long lines and circuit; occasionally prone for occipital foci. Pad pressure points and protect the eyes.",
+    concerns:
+      "Seizures, agitation, local anesthetic toxicity, injury to the brainstem, cranial nerves III and IV, MCA or PCA; air embolism or bleeding from the sagittal sinus during callosotomy.",
+    postop:
+      "Ondansetron 4 mg ± metoclopramide 10–20 mg 30 min before extubation; wound infiltration with 0.5% bupivacaine (up to about 30 mL) or 0.75% ropivacaine (about 40 mL) with epinephrine; scalp block; acetaminophen 1 g IV; hydromorphone PCA (0.2–0.4 mg, 5–10 min lockout) for some; avoid oversedation. ICU 12–24 h after craniotomy; seizures or edema may need urgent reexploration and grid removal; CT for slow waking.",
+    sources: ["jaffe6-1.2"],
+    related: [
+      "setup-awake-craniotomy",
+      "setup-vagus-nerve-stimulator",
+      "setup-craniotomy-tumor",
+      "ponv",
+    ],
+  },
+  {
+    id: "setup-spasticity-surgery",
+    title:
+      "Surgery for spasticity (selective dorsal rhizotomy, RF rhizotomy): case setup",
+    aliases: [
+      "selective dorsal rhizotomy",
+      "dorsal rhizotomy",
+      "RF rhizotomy spasticity",
+      "myelotomy spasticity",
+    ],
+    summary:
+      "EMG-guided: no muscle relaxation after intubation; stable anesthesia for hours of rootlet testing; head flat after.",
+    jaffeSection: "1.2",
+    procedure:
+      "Open laminectomy with EMG-guided stimulation of dorsal rootlets, dividing those with abnormal responses (often 50–75% in cerebral palsy spastic diplegia), or myelotomy; percutaneous RF rhizotomy of L1–S1 roots under fluoroscopy and stimulation (patients with cord injury and anesthesia below T10 may need no anesthetic). Prone; open about 4 h, blood loss 50–250 mL, cefazolin 2 g IV; RF about 2 h. The surgeon may test the dural closure with a Valsalva.",
+    preop:
+      "Usually 3–55, with cerebral palsy, multiple sclerosis or spinal cord injury; failed oral drugs, botulinum toxin or intrathecal baclofen. Continue usual medications. Jaffe refers the anesthetic plan to its pediatric spinal dysraphism section.",
+    room: "Standard monitors; EMG and nerve stimulator; IV access for a 4 h prone case; fluoroscope and RF generator for the percutaneous version.",
+    airway:
+      "General anesthesia with tracheal intubation for the open procedure; relaxant for intubation only, so EMG responses can be recorded.",
+    maintenance:
+      "An anesthetic that allows EMG recordings: no muscle relaxation after intubation and stable depth throughout the tedious rootlet testing. Valsalva on the surgeon's request to test the dural closure.",
+    positioning:
+      "Prone for both the open rhizotomy or myelotomy and the percutaneous RF rhizotomy (needles in the lumbar region under A-P and lateral fluoroscopy); pad pressure points and protect the eyes.",
+    concerns:
+      "CSF leak, infection, hemorrhage and neurologic impairment (each under 5%); mortality under 1%; unstable anesthetic depth spoils the rootlet testing.",
+    postop:
+      "Head flat; PACU then room for both. Pain score about 4 of 10 after the open procedure and 2 after RF rhizotomy; the legs should be flaccid after RF rhizotomy; watch the wound for CSF leak.",
+    sources: ["jaffe6-1.2"],
+    related: [
+      "setup-spinal-cord-stimulator",
+      "pediatric",
+      "neuraxial-dose",
+      "ponv",
+    ],
+  },
+  {
+    id: "setup-trigeminal-rhizotomy",
+    title:
+      "Percutaneous trigeminal procedures (RF rhizotomy, balloon, glycerol): case setup",
+    aliases: [
+      "trigeminal rhizotomy",
+      "RF rhizotomy trigeminal",
+      "balloon compression trigeminal",
+      "glycerol rhizotomy",
+      "gasserian ganglion",
+    ],
+    summary:
+      "Repeated short boluses (methohexital 0.5 mg/kg or propofol 1 mg/kg ± remifentanil 0.5 mcg/kg) with fast waking; jaw thrust; expect hypertension.",
+    jaffeSection: "1.2",
+    procedure:
+      "A needle from the cheek into the foramen ovale under fluoroscopy, then RF lesioning (most common; the patient is woken to localize the stimulus, then reanesthetized for each adjustment or ~1 min lesion), balloon compression of the ganglion (can stay sedated), or glycerol injection (now rare; sitting with the head flexed, painful, kept sitting for 1 h). 0.5–1.5 h; no blood loss; usually no antibiotics. Recurrence about 50% in 5 years (more than 50% after glycerol).",
+    preop:
+      "Usually 60–70, more women; most are hypertensive (control it beforehand, but intraoperative hypertension is often unavoidable). Second-line drugs (carbamazepine or oxcarbazepine, phenytoin, baclofen, gabapentin, antidepressants): CBC and platelets with carbamazepine, drug levels. Midazolam 1–4 mg IV; acetaminophen 1000 mg PO.",
+    room: "Standard monitors (arterial line for poorly controlled hypertension); one 18–20 G IV; balanced salt solution 1–3 mL/kg/h; nasal cannula taped above the eye on the operative side (high-flow nasal oxygen for OSA); nasal airway; labetalol, esmolol, clevidipine; fluoroscopy.",
+    airway:
+      "No tube: preoxygenate with deep breaths through the nose, then bolus induction into a fast-running IV; apnea for 1–2 min and obstruction while the surgeon's hand is in the mouth — jaw thrust or a nasal airway.",
+    maintenance:
+      "Methohexital 0.5 mg/kg (preferred) or propofol 1 mg/kg (or less with remifentanil 0.5 mcg/kg) as boluses; infusions are unsuitable because waking is too slow. Each repeat dose can be smaller. Hypertension during stimulation and lesioning is expected: labetalol, esmolol boluses, clevidipine infusion (a preoperative clonidine patch only partly helps). Watch for the oculocardiac reflex.",
+    positioning:
+      "Reclining with the head midline, table turned 180°; for glycerol, sitting with the head flexed after needle placement. Pad pressure points and protect the eyes.",
+    concerns:
+      "Needle cannot be placed (stop after 30–40 min), cheek hematoma from a facial artery branch, apnea from glycerol reaching the fourth ventricle, oculocardiac reflex; facial numbness or anesthesia dolorosa about 4%, diplopia under 4%, chewing problems.",
+    postop:
+      "After glycerol: sitting with the head flexed for 1 h, ice to the cheek, opioids often needed. After RF: numb face is the end point. PACU; acetaminophen 1 g, fentanyl 25–50 mcg; ondansetron 4 mg.",
+    sources: ["jaffe6-1.2"],
+    related: [
+      "setup-microvascular-decompression",
+      "ponv",
+      "setup-deep-brain-stimulation",
+      "setup-awake-craniotomy",
+    ],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({

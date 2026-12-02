@@ -542,6 +542,21 @@ Object.assign(sources, {
   },
 });
 
+// M-J1.2 functional neurosurgery (read 3 December 2026; file 180_).
+Object.assign(sources, {
+  "jaffe6-1.2": {
+    id: "jaffe6-1.2",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., section 1.2 (Functional Neurosurgery)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; deep brain stimulation, MR-guided focused ultrasound and laser ablation, spinal cord and motor cortex stimulators, intrathecal pumps, vagus nerve stimulator, epilepsy surgery, surgery for spasticity, percutaneous trigeminal procedures",
+    url: "",
+    checked: "2026-12-03",
+    scope:
+      "Sedation stop times before mapping, blood pressure targets, drugs to avoid in Parkinson disease, thoracic epidural for stimulator placement, bradycardia during vagal lead testing, anesthetics compatible with electrocorticography and EMG, bolus anesthesia for trigeminal procedures",
+  },
+});
+
 // Jaffe 1.3, used so far only for its cervical neurosurgery anesthetic section (Chiari decompression, M-J1.1).
 Object.assign(sources, {
   "jaffe6-1.3": {

@@ -419,3 +419,33 @@ test("M-J1.1 skull-base, pituitary, shunt, Chiari and stereotactic setups carry 
   );
   assert.match(g("setup-stereotactic-neurosurgery").room, /remove the frame/);
 });
+
+test("M-J1.2 functional neurosurgery setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.equal(caseSetups.filter((x) => x.jaffeSection === "1.2").length, 6);
+  assert.match(
+    g("setup-deep-brain-stimulation").maintenance,
+    /stopped 20 min before recording/,
+  );
+  assert.match(g("setup-deep-brain-stimulation").maintenance, /metoclopramide/);
+  assert.match(
+    g("setup-spinal-cord-stimulator").maintenance,
+    /8–10 mL of 0\.75% bupivacaine/,
+  );
+  assert.match(
+    g("setup-vagus-nerve-stimulator").maintenance,
+    /atropine 0\.5 mg/,
+  );
+  assert.match(
+    g("setup-epilepsy-surgery").maintenance,
+    /No volatile agents during electrocorticography/,
+  );
+  assert.match(
+    g("setup-spasticity-surgery").maintenance,
+    /no muscle relaxation after intubation/,
+  );
+  assert.match(
+    g("setup-trigeminal-rhizotomy").maintenance,
+    /Methohexital 0\.5 mg\/kg/,
+  );
+});
