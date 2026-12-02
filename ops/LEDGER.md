@@ -484,7 +484,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | M-03 Cheat sheets | todo |  | Vargo parity; one per topic, sourced |
 | M-04 CABG and cardiac setup step by step | todo |  | Setup to separation from bypass (Vargo parity); Barash 9e ch 39, M&M ch 22 |
 | M-05 Link setups to paste-to-plan, procedure primers and blocks | todo |  | E-19, H-33 |
-| M-J1.1 Setups: Jaffe 1.1 Intracranial Neurosurgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J1.1 Setups: Jaffe 1.1 Intracranial Neurosurgery | in progress | commit 1fc5a4e; 5 of about 15 procedures | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines 2026-12-03 (35th): aneurysm, giant aneurysm, embolectomy, AVM, EC-IC done; remaining: tumor and awake craniotomy, skull tumor, trauma, MVD, CSF leak, transoral odontoid, transsphenoidal, shunts, Chiari, stereotactic (files 1_ from line 3976 and 180_ to line 473) |
 | M-J1.2 Setups: Jaffe 1.2 Functional Neurosurgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
 | M-J1.3 Setups: Jaffe 1.3 Spinal Neurosurgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
 | M-J1.4 Setups: Jaffe 1.4 Carotid Endarterectomy | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
