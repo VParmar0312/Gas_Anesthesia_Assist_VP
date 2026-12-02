@@ -19,7 +19,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | E. Paste-to-plan | 2 | 36 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
 | G. Calculators | 41 | 45 | In progress; 1 blocked |
-| H. Regional anesthesia atlas | 17 | 35 | In progress |
+| H. Regional anesthesia atlas | 19 | 35 | In progress |
 | I. Program director side | 0 | 20 | Not started |
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
 | M. Case setup reference (Jaffe first) | 0 | 59 | Not started |
@@ -365,8 +365,8 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | H-02 Image licence policy and credits page | done | commit d4c411f; ops/design/IMAGE-POLICY.md; expo/content/imageCredits.ts; tests/image-licences.test.ts (3); About screen Image credits section, render check 0 errors | CC BY, CC BY-SA, public domain or original only; no NYSORA, textbook or other copyrighted images No images shipped yet; every later H image must pass the test |
 | H-03 Image sourcing and licence records | todo |  | One record per image: source URL, licence, author, changes |
 | H-04 Labelled and unlabelled image toggle | todo |  | Slide or toggle; VoiceOver describes the structures |
-| H-05 LA choice and volume with a weight-based maximum check | todo |  | D-14; uses G-12 absolute caps; links to LAST |
-| H-06 LAST management card | todo |  | Reference only (REGULATORY: crisis screens give no patient-specific directive) |
+| H-05 LA choice and volume with a weight-based maximum check | done | commit 0aad2cc; content/regional.ts BLOCK_SAFETY_LINKS; tests/regional.test.ts; Playwright /library/block-tap lists the planner and maximum | D-14; uses G-12 absolute caps; links to LAST Uses the G-41 planner and G-12 caps; no new arithmetic |
+| H-06 LAST management card | done | commit 0aad2cc; every block links the v1 LAST crisis protocol (tests/regional.test.ts); Playwright shows it under Related resources | Reference only (REGULATORY: crisis screens give no patient-specific directive) The card is the v1 protocol, unchanged (D-12); its content is checked in V-crisis LAST |
 | H-07 Interscalene | done | commit 47c3af8; expo/content/regional.ts; /library/block-interscalene; tests/regional.test.ts; render check 0 errors | Indications, anatomy, image, probe, position, needle, LA, complications, tips Text from M&M 7e ch 46; images to follow under H-02/H-31; Hadzic check is H-22 |
 | H-08 Supraclavicular | done | commit 47c3af8; expo/content/regional.ts; /library/block-supraclavicular; tests/regional.test.ts; render check 0 errors | Text from M&M 7e ch 46; images to follow under H-02/H-31; Hadzic check is H-22 |
 | H-09 Infraclavicular | done | commit 408b11e; /library/block-infraclavicular; tests/regional.test.ts; render check 0 errors | M&M 7e ch 46 |
