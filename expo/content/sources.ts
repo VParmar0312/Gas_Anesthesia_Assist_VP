@@ -452,6 +452,21 @@ Object.assign(sources, {
   },
 });
 
+// G-30 (read 2 December 2026).
+Object.assign(sources, {
+  "millers-basics8-ch49": {
+    id: "millers-basics8-ch49",
+    title:
+      "Miller's Basics of Anesthesia, 8th ed., chapter 49 (Anesthesia and Environmental Health)",
+    version:
+      "Pardo (ed.); Elsevier 2023; ch 49, Table 49.2 (atmospheric lifetime, GWP100 and driving equivalent of inhaled agents), Table 49.3 and Box 49.1 (low fresh gas flow)",
+    url: "",
+    checked: "2026-12-02",
+    scope:
+      "Driving miles per hour at 0.5–5 L/min for N₂O, sevoflurane, desflurane, isoflurane; 400 g CO₂ per mile; low flow < 1 L/min, minimal < 0.5 L/min; maintenance O₂ flow from 5 mL/kg/min",
+  },
+});
+
 // G-29, G-28b (read 1 December 2026).
 Object.assign(sources, {
   "millers-basics8-ch13": {

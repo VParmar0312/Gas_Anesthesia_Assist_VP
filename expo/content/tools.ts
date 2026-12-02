@@ -65,6 +65,12 @@ import {
 } from "../utils/riskScores";
 import { ratioLabel, transfusionTally } from "../utils/transfusion";
 import {
+  Agent,
+  AGENT_TABLE,
+  footprint,
+  maintenanceO2,
+} from "../utils/freshGas";
+import {
   convertOpioid,
   formatRange,
   opioidByName,
@@ -1450,6 +1456,67 @@ export const toolDefinitions: ToolDefinition[] = [
           value: `${r.level}: respiratory failure in ${r.incidence}`,
         },
       ];
+    },
+  },
+  {
+    id: "fresh-gas",
+    kind: "clinical",
+    title: "Fresh gas flow and carbon footprint",
+    scope:
+      "Greenhouse emission of an inhaled agent at a fresh gas flow, as the distance a typical car would drive. Figures are for 1 MAC (nitrous oxide 0.6 MAC) and scale with flow and time. The most effective steps are avoiding desflurane and nitrous oxide, low-flow or closed-circuit anesthesia, and regional or TIVA techniques where suitable.",
+    formula:
+      "Miles = Table 49.2 miles per hour at the flow × hours (linear between 0.5, 1, 2 and 5 L/min; in proportion to flow outside them and for sevoflurane below 1 L/min, where the table prints none). kg CO₂e = miles × 0.4 (400 g CO₂ per mile). Low flow < 1 L/min; minimal flow < 0.5 L/min. Maintenance O₂ flow (Box 49.1) = 5 mL/kg/min + 100 mL/min for leaks, + 200 mL/min if the analyzer's sample gas is not returned.",
+    fields: [
+      field("fgf", "Fresh gas flow", "L/min", 0.05, 20),
+      field("hours", "Duration", "h", 0.05, 48),
+      {
+        ...field(
+          "weight",
+          "Weight, for maintenance O₂ flow (optional)",
+          "kg",
+          1,
+          300,
+        ),
+        optional: true,
+      },
+    ],
+    choices: [
+      {
+        id: "agent",
+        label: "Agent",
+        values: Object.keys(AGENT_TABLE),
+      },
+    ],
+    sources: ["millers-basics8-ch49"],
+    calculate: (v) => {
+      const agent = v.agent as Agent;
+      const fgf = n(v, "fgf");
+      const hours = n(v, "hours");
+      const r = footprint(agent, fgf, hours);
+      const sevo1 = footprint("Sevoflurane", 1, hours);
+      const round = (x: number) =>
+        x >= 10 ? Math.round(x) : Math.round(x * 10) / 10;
+      const out = [
+        { label: "Driving equivalent", value: `${round(r.miles)} miles` },
+        { label: "CO₂ equivalent", value: `${round(r.kgCo2e)} kg` },
+        { label: "Flow", value: r.band },
+        {
+          label: "Same time, sevoflurane at 1 L/min",
+          value: `${round(sevo1.miles)} miles (${round(sevo1.kgCo2e)} kg CO₂e)`,
+        },
+        {
+          label: `${agent}`,
+          value: `GWP100 ${AGENT_TABLE[agent].gwp100}; atmospheric lifetime ${AGENT_TABLE[agent].lifetime}; figures at ${AGENT_TABLE[agent].mac}`,
+        },
+      ];
+      if ((v.weight ?? "").trim()) {
+        const o2 = maintenanceO2(n(v, "weight"));
+        out.push({
+          label: "Starting maintenance O₂ flow",
+          value: `${o2.returned} mL/min (${o2.notReturned} if sample gas is not returned); then lower in 50 mL/min steps until FiO₂ starts to fall`,
+        });
+      }
+      return out;
     },
   },
   {

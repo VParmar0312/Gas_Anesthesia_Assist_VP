@@ -200,6 +200,12 @@ export const toolsCatalog: Entry[] = [
     ["mm7-ch5", "mm7-ch20"],
   ],
   [
+    "fresh-gas",
+    "Fresh gas flow and carbon footprint",
+    "Agent, flow and time to driving miles and kg CO₂e; low-flow O₂ setting",
+    ["millers-basics8-ch49"],
+  ],
+  [
     "mtp-tally",
     "Massive transfusion tally",
     "Plasma : RBC ratio, the 10-unit mark and the citrate rate",
