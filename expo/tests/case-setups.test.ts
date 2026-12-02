@@ -71,3 +71,10 @@ test("laparoscopic hernia setup carries Jaffe 7.7's emergence and discharge fact
   assert.match(s.room, /3–5 mL\/kg\/h/);
   assert.match(s.postop, /1–2 h in PACU/);
 });
+
+test("splenectomy setup carries Jaffe 7.7's platelet timing, vaccines and spleen-size facts", () => {
+  const s = caseSetups.find((x) => x.id === "setup-lap-splenectomy")!;
+  assert.match(s.maintenance, /after the splenic vessels are ligated/);
+  assert.match(s.preop, /2 weeks before/);
+  assert.match(s.procedure, /over 30 cm/);
+});

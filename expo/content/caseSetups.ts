@@ -177,6 +177,31 @@ export const caseSetups: CaseSetup[] = [
     sources: ["jaffe6-7.7"],
     related: ["setup-lap-chole", "block-tap", "block-by-surgery"],
   },
+  {
+    id: "setup-lap-splenectomy",
+    title: "Laparoscopic splenectomy: case setup",
+    aliases: ["splenectomy", "laparoscopic splenectomy", "ITP splenectomy"],
+    summary:
+      "Cytopenias, vaccines and stress steroids; platelets only after the splenic vessels are tied.",
+    jaffeSection: "7.7",
+    procedure:
+      "Best for normal or slightly enlarged spleens (ITP is about 60% of cases). Large hilar nodes or portal hypertension usually rule it out; spleens over 30 cm are a relative contraindication (some surgeons embolize the splenic artery the day before), and 20–30 cm spleens convert to open more often (a hand-assisted approach may help). 45° or full lateral decubitus on a beanbag, kidney rest up and table flexed; 3–5 ports, one enlarged to extract the spleen; harmonic scalpel, LigaSure and vascular staplers. 1–3 h; blood loss under 100 mL (bleeding needing transfusion may mean laparotomy). Pain score 5–6.",
+    preop:
+      "Diseases include ITP, lymphoma, autoimmune hemolytic anemia, TTP, hereditary spherocytosis and hypersplenism; after chemotherapy, look for drug toxicity. Pneumococcal, meningococcal and H. influenzae vaccines 2 weeks before (or 2 weeks after if missed); consider stress steroids in steroid-dependent patients. Splenomegaly can cause left lower lobe atelectasis; consider a chest radiograph, and blood gases and lung function tests if indicated. Cytopenias are common: CBC with differential and platelets, type and screen (consider crossmatch; antibodies may delay it), hepatic panel and PT/PTT for liver disease. Platelets given before surgery are usually sequestered at once. ERAS: consider acetaminophen 1000 mg PO, and aprepitant 40 mg PO with a history of severe PONV.",
+    room: "Standard monitors, urinary catheter and orogastric or nasogastric tube; one 16–18 G IV with a fluid warmer, and extra access if the arms will be inaccessible or bleeding is heavy; balanced salt solution 8–12 mL/kg/h; active warming (forced air, heated humidified gases). Cefazolin 2 g IV (weight-based). Platelets available when the count is low.",
+    airway:
+      "General endotracheal anesthesia with standard induction; adjust drugs and doses for coexisting liver disease. Orogastric or nasogastric tube before incision.",
+    maintenance:
+      "Standard maintenance. If platelets are needed, give them after the splenic vessels are ligated, when sequestration falls. A large spleen (over 20 cm) means more conversions and more intraoperative pain, so plan for higher analgesic needs. Closure is quick and needs no further relaxation once the surgeon has searched for an accessory spleen. Prophylactic antiemetics (for example dexamethasone and ondansetron); discuss local wound infiltration.",
+    positioning:
+      "45° right lateral decubitus (easy to roll supine for an urgent conversion) or full lateral on a beanbag, kidney rest raised and table flexed to open the space between costal margin and iliac crest. Pad every pressure point and secure the patient firmly; check the eyes.",
+    concerns:
+      "Hemorrhage, especially with conversion to open, may need platelet transfusion; injury to the pancreas, stomach or splenic flexure. The general complications of laparoscopy apply (see the laparoscopic cholecystectomy setup): hypotension, hypercarbia, visceral injury, hypothermia, subcutaneous emphysema.",
+    postop:
+      "PACU then ward; liquids on the day of surgery and discharge on day 1 or 2. Shoulder pain from the pneumoperitoneum usually settles (ketorolac 30 mg IV or other NSAIDs help); PONV; left lower lobe atelectasis. Multimodal analgesia emphasizing acetaminophen and NSAIDs, with gabapentin and opioids as needed; early walking; DVT prophylaxis. Morbidity about 5%; mortality 0.1%, mostly from the underlying disease.",
+    sources: ["jaffe6-7.7"],
+    related: ["setup-lap-chole", "transfusion", "block-by-surgery"],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({
