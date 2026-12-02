@@ -4,6 +4,7 @@ import { isPlanned, PlannedCase } from "../content/acgme/board";
 import { isRotations, Rotation } from "../content/rotations";
 import { AcgmeCase } from "../content/acgme/caseModel";
 import { isAcgmeCases, isTemplates, Template } from "../content/acgme/quickLog";
+import { InboxItem, isInbox } from "../content/acgme/siriInbox";
 import {
   PediatricSession,
   isPediatricSession,
@@ -57,6 +58,13 @@ export const targetStore = new Store<Targets>(
   "gas:targets:v1",
   {},
   isTargets,
+);
+/** B-29k (D-39): cases spoken to Siri, de-identified and parsed; the raw text is never stored. */
+export const siriInboxStore = new Store<InboxItem[]>(
+  AsyncStorage,
+  "gas:siri-inbox:v1",
+  [],
+  isInbox,
 );
 /** D-07: the resident's own case templates. */
 export const templateStore = new Store<Template[]>(
