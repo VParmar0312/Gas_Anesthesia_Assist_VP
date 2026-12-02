@@ -202,6 +202,42 @@ export const caseSetups: CaseSetup[] = [
     sources: ["jaffe6-7.7"],
     related: ["setup-lap-chole", "transfusion", "block-by-surgery"],
   },
+  {
+    id: "setup-lap-bowel-resection",
+    title: "Laparoscopic or robotic bowel resection: case setup",
+    aliases: [
+      "colectomy",
+      "laparoscopic colectomy",
+      "bowel resection",
+      "hemicolectomy",
+      "small bowel resection",
+    ],
+    summary:
+      "ERAS pathway, arms tucked, frequent table tilts; usually home in 1–4 days.",
+    jaffeSection: "7.7",
+    procedure:
+      "For obstruction, diverticulitis, bleeding, polyps, inflammatory bowel disease or cancer. Supine (low lithotomy for left-sided resections) with arms tucked; 4–5 ports, one in each quadrant, one enlarged for extraction in assisted cases; the table is tilted and rotated often. Right-sided anastomoses are usually done outside the body; left-sided ones inside after reinsufflation with a transanal stapler. Some surgeons check anastomotic perfusion with indocyanine green 3 mg IV. 1.5–2 h for small bowel, 3–4 h for colon, longer with inflammation; blood loss under 200 mL. Antibiotics: a second-generation cephalosporin (cefotetan or cefoxitin), or cephalexin with metronidazole. Pain score 6–7.",
+    preop:
+      "Inflammatory bowel disease patients may have had 5-aminosalicylates (interstitial nephritis, pancreatitis, pleuropericarditis) or steroids and methotrexate (immunosuppression, diabetes, hypertension, truncal obesity), prior surgery with adhesions, and arthritis, uveitis or biliary stasis. Tests: CBC, basic metabolic panel, type and screen. Premedication: midazolam 1–2 mg; consider acetaminophen 650–1000 mg PO, gabapentin 300–600 mg and celecoxib 200 mg. ERAS: limit fasting, and consider aprepitant 40 mg PO with a history of severe PONV.",
+    room: "Standard monitors and urinary catheter; one 16–18 G IV with a fluid warmer; balanced salt solution 8–12 mL/kg/h; active warming. Antibiotic before incision. Consider nerve blocks before incision (ERAS programs use epidural analgesia, regional blocks and non-opioid IV analgesia to reduce opioid use).",
+    airway:
+      "General endotracheal anesthesia with standard induction, or rapid-sequence induction when aspiration risk is high (for example obstruction). Orogastric or nasogastric tube before incision.",
+    maintenance:
+      "Standard maintenance; muscle relaxation helps closure of several ports and the extraction site. Keep normovolemia and normothermia. If aspiration risk is high, extubate only when fully awake with protective reflexes. Discuss local wound infiltration with the surgeon; PONV prophylaxis may include dexamethasone and ondansetron.",
+    positioning:
+      "Supine or low lithotomy with both arms tucked so the surgeon can reach all four quadrants; the table will be moved repeatedly, so secure the patient and recheck pressure points, eyes and tube position after each change.",
+    concerns:
+      "Longer than the open operation. Hemorrhage, visceral injury and the general complications of laparoscopy (see the laparoscopic cholecystectomy setup): hypercarbia, hypoxemia, pneumothorax, endobronchial intubation, hypotension, dysrhythmias, hypothermia and subcutaneous emphysema.",
+    postop:
+      "Nasogastric tube seldom needed; most start a full liquid diet on the day of surgery and go home in 1–4 days. PONV and shoulder pain (ketorolac 30 mg IV or other NSAIDs). PCA with multimodal analgesia: acetaminophen, NSAIDs, gabapentin, and consider IV ketamine or lidocaine. Early feeding and walking; consider DVT prophylaxis. Morbidity under 5% (bleeding, infection, anastomotic leak, obstruction); mortality under 0.1%.",
+    sources: ["jaffe6-7.7"],
+    related: [
+      "setup-lap-chole",
+      "block-tap",
+      "block-rectus-sheath",
+      "block-by-surgery",
+    ],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({

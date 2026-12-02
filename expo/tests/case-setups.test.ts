@@ -78,3 +78,11 @@ test("splenectomy setup carries Jaffe 7.7's platelet timing, vaccines and spleen
   assert.match(s.preop, /2 weeks before/);
   assert.match(s.procedure, /over 30 cm/);
 });
+
+test("bowel resection setup carries Jaffe 7.7's times, antibiotics and premedication", () => {
+  const s = caseSetups.find((x) => x.id === "setup-lap-bowel-resection")!;
+  assert.match(s.procedure, /3–4 h for colon/);
+  assert.match(s.procedure, /cefotetan or cefoxitin/);
+  assert.match(s.preop, /celecoxib 200 mg/);
+  assert.match(s.postop, /1–4 days/);
+});
