@@ -120,3 +120,16 @@ test("neuraxial anatomy topic (H-20) carries the source's levels and landmarks",
   ])
     assert.ok(t.includes(s), s);
 });
+
+test("ultrasound primer (H-21) carries the sources' key facts", () => {
+  const t = JSON.stringify(catalog.find((e) => e.id === "ultrasound-basics"));
+  for (const s of [
+    "1–20 MHz",
+    "anechoic",
+    "curvilinear",
+    "In-plane",
+    "0.3–0.5 mA",
+    "10–30 mL",
+  ])
+    assert.ok(t.includes(s), s);
+});

@@ -482,6 +482,49 @@ export const topics: Entry[] = [
     related: ["mtp-tally", "hemorrhage"],
   },
   {
+    id: "ultrasound-basics",
+    kind: "topic",
+    title: "Ultrasound for regional anesthesia",
+    summary:
+      "Echogenicity, probe choice, in-plane versus out-of-plane, and practical scanning habits.",
+    aliases: [
+      "ultrasound physics",
+      "probe",
+      "transducer",
+      "in-plane",
+      "out-of-plane",
+      "hyperechoic",
+      "hypoechoic",
+      "Doppler",
+    ],
+    sources: ["mm7-ch46", "barash9-ch36"],
+    quick: [
+      {
+        title: "What the image shows",
+        body: "Piezoelectric crystals send 1–20 MHz sound and turn the returning echoes into a grayscale image. Echoes form at interfaces between tissues of different acoustic impedance. Dense tissue (bone, connective tissue) reflects strongly and looks bright (hyperechoic), often with a shadow beneath; low-impedance tissue looks gray (hypoechoic); fluid such as blood looks black (anechoic). Nerves are best seen in cross-section (short axis), with a honeycomb pattern (M&M 7e ch 46; Barash 9e ch 36).",
+      },
+      {
+        title: "Choosing the probe",
+        body: "High frequency: sharper image but shallow penetration, for superficial nerves such as the brachial plexus above the clavicle. Low frequency: deeper but coarser, for deep targets such as the subgluteal sciatic nerve. Linear arrays give an undistorted image and are the usual first choice, but show a steep needle poorly; a curvilinear array returns more echo from a steep needle and suits deeper blocks (M&M 7e ch 46; Barash 9e ch 36).",
+      },
+      {
+        title: "In-plane or out-of-plane",
+        body: "In-plane: the needle runs along the long axis of the probe, so the whole shaft and tip are visible; it is the more common approach. Place the target toward the edge of the screen to leave room to see the shaft. Out-of-plane: the needle crosses the beam and appears only as a dot, so the tip is harder to follow (M&M 7e ch 46; Barash 9e ch 36).",
+      },
+    ],
+    learn: [
+      {
+        title: "Practical habits",
+        body: "Use enough gel: poor contact is a common cause of a poor image. Find a reliable landmark (bone or vessel) with a known relation to the nerve, then trace the nerve to the best block site. Master depth, gain and Doppler; Doppler separates vessels from nerves. Keep the probe sterile with a sleeve, or a transparent dressing for single injections. Inject 1–2 mL first to see spread; aim for spread around the nerve, which usually needs 10–30 mL (Barash 9e ch 36; M&M 7e ch 46).",
+      },
+      {
+        title: "With a nerve stimulator",
+        body: "Some combine the two: find the nerve with ultrasound, with the stimulator set at 0.3–0.5 mA as a warning that the tip is touching or inside the nerve. Motor response at 0.1–0.2 mA may mean intraneural placement and should be avoided. Dextrose 5% keeps the motor response; saline or local anesthetic abolishes it (Barash 9e ch 36).",
+      },
+    ],
+    related: ["block-interscalene", "block-femoral", "block-checklist"],
+  },
+  {
     id: "neuraxial-anatomy",
     kind: "topic",
     title: "Neuraxial anatomy and landmarks",

@@ -498,7 +498,7 @@ Object.assign(sources, {
     title:
       "Barash, Cullen, and Stoelting's Clinical Anesthesia, 9th ed., chapter 36 (Peripheral Nerve Blockade)",
     version:
-      "Cullen et al.; Wolters Kluwer 2024; ch 36, preparation, monitoring, premedication and documentation",
+      "Cullen et al.; Wolters Kluwer 2024; ch 36, preparation, monitoring, premedication, documentation, nerve stimulation and ultrasound basics",
     url: "",
     checked: "2026-12-02",
     scope:
