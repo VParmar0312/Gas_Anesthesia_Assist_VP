@@ -474,7 +474,7 @@ Object.assign(sources, {
     title:
       "Anesthesiologist's Manual of Surgical Procedures, 6th ed., section 7.7 (Laparoscopic General Surgery)",
     version:
-      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; laparoscopic cholecystectomy: surgical considerations, summary of procedure, anesthetic considerations",
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; laparoscopic cholecystectomy and laparoscopic appendectomy: surgical considerations, summary of procedure, anesthetic considerations",
     url: "",
     checked: "2026-12-02",
     scope:

@@ -65,6 +65,36 @@ export const caseSetups: CaseSetup[] = [
     sources: ["jaffe6-7.7"],
     related: ["lap-chole", "apfel", "block-by-surgery", "block-tap"],
   },
+  {
+    id: "setup-lap-appendectomy",
+    title: "Laparoscopic appendectomy: case setup",
+    aliases: [
+      "lap appy",
+      "appendectomy",
+      "appendicitis",
+      "laparoscopic appendectomy",
+    ],
+    summary:
+      "Full stomach: rapid-sequence induction; no nitrous oxide; often home within 24 h.",
+    jaffeSection: "7.7",
+    procedure:
+      "For suspected appendicitis. Supine with the left arm tucked; orogastric or nasogastric tube to decompress the stomach; umbilical access (Veress or Hasson) plus suprapubic and left lower quadrant ports, sometimes a fourth in the right upper quadrant. The table is rotated left, head-down or head-up depending on where the cecum lies; the appendix base and mesoappendix are stapled. 30–90 min; blood loss under 75 mL. Pain score 4 of 5.",
+    preop:
+      "Usually young and otherwise healthy (commonly 19–25 years), but treat as a full stomach. Splinting can impair breathing. Fever, vomiting and poor intake cause dehydration: assess volume and hydrate before induction. Moderate leukocytosis (10,000–18,000) and hemoconcentration are common. Tests: CBC, renal panel, and a pregnancy test in women of childbearing age (consider other pelvic pathology). Ask whether opioids were given in the emergency department; consider midazolam 1–2 mg IV. ERAS: consider acetaminophen 1000 mg PO and aprepitant 40 mg PO with a history of severe PONV.",
+    room: "Standard monitors and a urinary catheter; one 16–18 G IV; balanced salt solution 3–5 mL/kg/h; active warming. Broad-spectrum antibiotic before incision, for example cefotaxime 1–2 g IV or piperacillin–tazobactam. Orogastric or nasogastric tube before incision. Consider nerve blocks before incision as part of ERAS.",
+    airway:
+      "General endotracheal anesthesia with rapid-sequence IV induction: preoxygenate; an assistant applies cricoid pressure; etomidate 0.1–0.4 mg/kg or propofol 1.5–3 mg/kg with succinylcholine 1.5 mg/kg for intubation.",
+    maintenance:
+      "Standard maintenance without nitrous oxide; muscle relaxation helps umbilical closure. The pneumoperitoneum lowers venous return and cardiac output, raises SVR, and can reduce splanchnic and renal blood flow (lower urine output). Extubate awake with active laryngeal reflexes. Discuss local wound infiltration with the surgeon; PONV prophylaxis may include dexamethasone and ondansetron.",
+    positioning:
+      "Supine with arms secured or tucked; pad pressure points and check the eyes. Head-down with the right side of the abdomen raised (table rolled left) improves exposure.",
+    concerns:
+      "Aspiration at induction. The general complications of laparoscopy apply (see the laparoscopic cholecystectomy setup): hypercarbia and hypoxemia, pneumothorax, pneumomediastinum, endobronchial intubation after position change, hypotension, dysrhythmias, visceral injury, hypothermia and subcutaneous emphysema. Unexpected pathology may need laparotomy.",
+    postop:
+      "Many patients with simple appendicitis go home from PACU or within 24 h; stay depends on the antibiotic course. PONV and urinary retention (straight catheterization) are the main early problems. Multimodal analgesia emphasizing acetaminophen and NSAIDs (for example ketorolac 30 mg IV), opioids as needed; early feeding and walking; consider DVT prophylaxis. Morbidity about 3% without perforation and 20–50% with it (abscess, hematoma, ileus); mortality under 0.1% without perforation, 2–5% with it, higher in the elderly and infants.",
+    sources: ["jaffe6-7.7"],
+    related: ["setup-lap-chole", "apfel", "block-tap", "block-by-surgery"],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({

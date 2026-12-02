@@ -45,3 +45,12 @@ test("the existing lap-chole primer links to the setup", () => {
       .related.includes("setup-lap-chole"),
   );
 });
+
+test("lap appendectomy setup carries Jaffe 7.7's induction, fluids and outcome numbers", () => {
+  const s = caseSetups.find((x) => x.id === "setup-lap-appendectomy")!;
+  assert.match(s.airway, /succinylcholine 1\.5 mg\/kg/);
+  assert.match(s.airway, /rapid-sequence/);
+  assert.match(s.room, /3–5 mL\/kg\/h/);
+  assert.match(s.maintenance, /without nitrous oxide/);
+  assert.match(s.postop, /20–50% with it/);
+});
