@@ -332,6 +332,38 @@ export const caseSetups: CaseSetup[] = [
     sources: ["jaffe6-7.7", "jaffe6-7.11"],
     related: ["setup-lap-chole", "drip", "transfusion"],
   },
+  {
+    id: "setup-thyroidectomy",
+    title: "Thyroidectomy: case setup",
+    aliases: [
+      "thyroidectomy",
+      "thyroid lobectomy",
+      "goiter",
+      "Graves",
+      "nerve monitoring tube",
+      "NIM tube",
+    ],
+    summary:
+      "Euthyroid first; nerve-monitoring tube and no relaxant after intubation; watch for hematoma, nerve palsy and hypocalcemia.",
+    jaffeSection: "7.11",
+    procedure:
+      "Transverse low neck incision; total, subtotal or lobar resection with the recurrent laryngeal nerve traced and often checked with intraoperative nerve monitoring (an EMG endotracheal tube with electrodes against the vocal cords); parathyroids preserved; hemostasis tested with a Valsalva before closure. Supine, head up 30° with the neck extended. 1–2 h; blood loss 50–75 mL; no routine antibiotic. Pain score 3–4.",
+    preop:
+      "Make the patient euthyroid (normal temperature, heart rate, pulse pressure, reflexes); continue antithyroid drugs (propylthiouracil, methimazole, iodide, β-blockers, steroids). For hyperthyroidism the 2016 ATA guideline cited by Jaffe advises Lugol solution, with a synthesis blocker given at least 1 h before iodide; vitamin D and calcium before surgery reduce symptomatic hypocalcemia. Hyperthyroid: rapid desaturation, atrial fibrillation (10–40%), heart failure, weakness and relaxant sensitivity (ECG, echo if indicated, CBC, BMP). Hypothyroid: tracheal compression from a large goiter (chest radiograph, neck CT), blunted ventilatory drive, bradycardia, pericardial effusion, low sodium, adrenal insufficiency in 5–10% of severe cases (stress steroids); replace thyroid hormone before elective surgery if clinically hypothyroid. Midazolam 1–2 mg IV (none in a clinically hypothyroid emergency).",
+    room: "Standard monitors; one 18 G IV; balanced salt solution 5–8 mL/kg/h. Nerve-monitoring EMG endotracheal tube and video laryngoscope when monitoring is planned; fiberoptic scope for a compressing goiter. Drugs for thyroid storm at hand in poorly controlled hyperthyroidism.",
+    airway:
+      "Standard induction in euthyroid patients; awake fiberoptic intubation if a large goiter compromises the airway. With nerve monitoring, place the EMG tube with a video laryngoscope so both teams can confirm the electrodes sit against the cords, using a short-acting nondepolarizing relaxant for intubation only. In poorly controlled hyperthyroidism, ensure deep anesthesia before stimulation and avoid sympathomimetic drugs (ketamine, pancuronium, meperidine); hypothyroid patients are sensitive to anesthetics and relaxants.",
+    maintenance:
+      "Standard maintenance; avoid further relaxant when the nerve is being monitored, otherwise guide relaxant with a nerve stimulator. A slight head-up tilt helps a dry field. Hypothyroid patients may become markedly hypotensive and hypoventilate with small doses. Thyroid storm (fever over 40 °C, tachycardia, wide pulse pressure, delirium, rhabdomyolysis) can mimic malignant hyperthermia: cool, give fluid, oxygen and electrolytes; propylthiouracil 200–250 mg every 4 h, then sodium iodide 1–2.5 g IV at least 1 h later; hydrocortisone 100 mg IV every 8 h; propranolol 0.25–1 mg IV every 5 min or esmolol 50–300 mcg/kg/min (care with asthma, heart block, heart failure). Minimize coughing at emergence. PONV prophylaxis should include dexamethasone and ondansetron.",
+    positioning:
+      "Supine with the head slightly hyperextended and the head of the table up about 30°; pad pressure points and check the eyes. The head-up tilt helps keep the field dry without a substantial increase in venous air embolism risk.",
+    concerns:
+      "Airway obstruction after extubation from bilateral recurrent laryngeal nerve injury, tracheomalacia (large destructive goiters) or hematoma: consider checking cord movement before extubation; for hematoma, open the wound and evacuate, then reintubate if still obstructed (CPAP can buy time). Unilateral nerve injury causes hoarseness (0.77%), bilateral aphonia and obstruction (0.39%). Thyroid storm, mostly with undertreated Graves disease.",
+    postop:
+      'Usually admitted 24 h (lobectomy increasingly same-day); delayed hematoma can appear around 16 h. Check calcium that night and the next morning: hypocalcemia (3–5%) shows as tingling of fingers and lips, can cause stridor at 24–48 h, tetany and seizures; 1 ampule of calcium gluconate IV over 20 min usually relieves it. Saying "e" shows the cords still move. Multimodal analgesia emphasizing acetaminophen and NSAIDs. Hematoma 1–2%; mortality under 0.5%.',
+    sources: ["jaffe6-7.11"],
+    related: ["mh", "failed-airway", "drip"],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({

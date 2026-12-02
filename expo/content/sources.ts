@@ -489,7 +489,7 @@ Object.assign(sources, {
     title:
       "Anesthesiologist's Manual of Surgical Procedures, 6th ed., section 7.11 (Endocrine Surgery)",
     version:
-      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; adrenalectomy and anesthetic considerations for Cushing syndrome, Conn syndrome and pheochromocytoma",
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; thyroidectomy (hyper- and hypothyroidism, thyroid storm, nerve monitoring), adrenalectomy and anesthetic considerations for Cushing syndrome, Conn syndrome and pheochromocytoma",
     url: "",
     checked: "2026-12-03",
     scope:

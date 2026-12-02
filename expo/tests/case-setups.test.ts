@@ -120,3 +120,14 @@ test("adrenalectomy setup carries Jaffe 7.7 and 7.11's pheochromocytoma plan", (
   assert.match(s.postop, /every 1–2 h for 12 h/);
   assert.ok(s.sources.includes("jaffe6-7.11"));
 });
+
+test("thyroidectomy setup carries Jaffe 7.11's monitoring, storm and calcium facts", () => {
+  const s = caseSetups.find((x) => x.id === "setup-thyroidectomy")!;
+  assert.match(
+    s.maintenance,
+    /avoid further relaxant when the nerve is being monitored/,
+  );
+  assert.match(s.maintenance, /sodium iodide 1–2\.5 g IV at least 1 h later/);
+  assert.match(s.postop, /calcium gluconate IV over 20 min/);
+  assert.match(s.concerns, /0\.39%/);
+});
