@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-02, twenty-fifth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-02, twenty-sixth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -23,49 +23,47 @@ studio-hq PORTFOLIO and OWNER-QUEUE, and tell me the next row.
 
 ## 2. Where things stand
 
-Run `python3 scripts/ledger.py summary` for the live table. On 2 December 2026 (end of the twenty-fifth run): **141 of
-524 rows done** (A 7/7, 0 8/8, B 20/45, C 1/26, D 39/50, E 2/36, G 41/45, H 20/35, V 3/98; the rest not started).
+Run `python3 scripts/ledger.py summary` for the live table. On 2 December 2026 (end of the twenty-sixth run): **146 of
+524 rows done** (A 7/7, 0 8/8, B 20/45, C 1/26, D 39/50, E 2/36, G 41/45, H 25/35, V 3/98; the rest not started).
 
 **Branch:** `main` holds all work (D-33): fast-forwarded to `claude/zen-hamilton-kczdm1` at the end of the
-twenty-fifth run, after the checks in §3 passed. Start new branches from `main`.
+twenty-sixth run, after the checks in §3 passed. Start new branches from `main`.
 
 **This run (no new owner answers; GAS2-25 still open):**
 
 | Row | What | Source |
 |---|---|---|
-| H-11, H-12, H-13, H-23 | Femoral, fascia iliaca (infra- and suprainguinal), adductor canal (with saphenous options), popliteal sciatic | M&M 7e ch 46, file `1640_` |
-| H-14 to H-18, H-25 | Erector spinae, TAP, rectus sheath, Pecs/serratus, quadratus lumborum, paravertebral | M&M 7e ch 46, file `1676_` |
-| H-26, H-27 | Ankle block; cervical plexus (superficial and deep) | M&M 7e ch 46, file `1676_` |
-| H-05, H-06 | Every block page links the volume planner (G-41), the maximum (G-12) and the v1 LAST protocol (`BLOCK_SAFETY_LINKS`, tested) | — |
-| H-34 | OR → Tools → Pre-block checklist and block note (`app/(tabs)/or/block-checklist.tsx`): 13 sourced checks; a shareable note with mg computed, no storage, no patient fields | Barash 9e ch 36 (file `2845_`); M&M 7e ch 46 |
+| H-24, H-19 | PENG and iPACK block pages (neither is in M&M 7e ch 46 or any Barash 9e ch 36 file) | Di Pietro et al., Anaesthesia 2025 (PMC12614414); D'Souza et al., Local Reg Anesth 2021 (PMC8126972), both read in full via the PubMed connector |
+| H-33 | `/tool/block-by-surgery`: 13 operations → candidate blocks with a one-line sourced reason (`content/blockSelection.ts`) | Restates the block pages' indications |
+| H-20 | Library topic "Neuraxial anatomy and landmarks" | M&M 7e ch 45 (file `1513_`) |
+| H-21 | Library topic "Ultrasound for regional anesthesia" | M&M 7e ch 46; Barash 9e ch 36 |
 
-TESTFLIGHT-REVIEW has 35 items (32–35 new this run). 18 block pages now exist in `content/regional.ts`.
+TESTFLIGHT-REVIEW has 39 items (36–39 new this run). `content/regional.ts` now has 20 blocks.
 
-**Open with partial sources:** G-03, G-28 (GAS2-25), G-39a, H-24 PENG (M&M gives no technique; try Barash 9e ch 36
-files `2923_` onward or a trial paper via the PubMed connector). **Blocked:** G-31 (HQ-02).
+**Open with partial sources:** G-03, G-28 (GAS2-25), G-39a. **Blocked:** G-31 (HQ-02).
 
-**Next rows:** H-19 iPACK and H-24 PENG (Barash 9e ch 36 remaining files: `1mVU_gQyrtZhwtdNxaA3CauB9z3iLQiEU`,
-`1QgjaHURKzGueqAavcBAKDNEbbK6CjLSP`, `1wtSfSyV3w-0I4dnVy55AQo0_sP42QDiD`, `1pCBKNkZwxqLoFVUrH7fQmlIyyIPflxB8`,
-`12AdpNT7dqAD833jh7zh3z2IHH1_0mRkf`), H-33 block selection by surgery (from the indications already written), H-20
-neuraxial anatomy (M&M 7e ch 45, file `1579_` has its end), H-21 ultrasound physics (M&M 7e ch 46 opening, Ehrenwerth),
-H-22 Hadzic check. Images (H-03, H-04, H-29, H-31, H-35) need sourcing under `ops/design/IMAGE-POLICY.md`. Then M (Jaffe
-case setups). C waits on the owner's set-up (D-36). Filing still needs D-22 → B-03c → EAS (GAS2-15).
+**Next rows:** the H rows left need images (H-03 sourcing, H-04 labelled toggle, H-28 innervation maps, H-29 flip, H-30
+ergonomics, H-31 several images per block, H-35 production pipeline; all under `ops/design/IMAGE-POLICY.md`), a content
+pass (H-22 check each block against Hadzic, studio library `301_` and the Hadzic block files listed in REFERENCE-INDEX;
+check only, never reuse its questions), H-32 perioperative ultrasound, and H-01 block priority. Then M (Jaffe case
+setups, 59 rows), which H-33 can link to. C waits on the owner's set-up (D-36). Filing still needs D-22 → B-03c → EAS
+(GAS2-15).
 
 **Owner side, in progress:** GAS2-15 (EAS), then GAS2-20 (Anthropic). Do not ask. **Content review:** all in
-`ops/TESTFLIGHT-REVIEW.md` (D-32, 35 items); do not ask before TestFlight.
+`ops/TESTFLIGHT-REVIEW.md` (D-32, 39 items); do not ask before TestFlight.
 
-## 3. Starting checks (expected 2026-12-02, end of the twenty-fifth run)
+## 3. Starting checks (expected 2026-12-02, end of the twenty-sixth run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 324 of 324 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 330 of 330 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
 npm audit                      # 12 findings: 7 moderate, 5 high, 0 critical (B-06a needs Expo SDK upgrades; B-06d)
 cd ..
-python3 scripts/ledger.py summary   # 141 / 524
+python3 scripts/ledger.py summary   # 146 / 524
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
@@ -106,6 +104,10 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
   `scripts/ledger.py`.
 
 ## 6. Lessons learned
+
+- 2026-12-02 (26th): newer blocks (PENG, iPACK) are not in the studio textbooks; the PubMed connector's search →
+  `convert_article_ids` (look for a pmcid) → `get_full_text_article` finds a trial or systematic review with the method
+  in full. Cite it in `content/sources.ts` with its DOI and PMC id, and say on the page what the paper does not cover.
 
 - 2026-12-02 (25th): M&M 7e ch 46 spans three Drive files (`1579_` upper limb, `1640_` terminal nerves and lower
   limb, `1676_` ankle, neck and trunk); read the whole chapter's files before marking a block as unsourced.
