@@ -17,7 +17,7 @@ test("catalog identifiers, sources, related entries and tool/crisis links resolv
       assert.ok(ids.includes(id), `${entry.id}: broken related ${id}`);
     if (entry.kind === "tool")
       assert.ok(
-        ["airway", "preflight"].includes(entry.id) ||
+        ["airway", "preflight", "block-checklist"].includes(entry.id) ||
           toolDefinitions.some((t) => t.id === entry.id) ||
           Boolean(appstoreRoutes[entry.id]),
         `${entry.id}: tool has no definition or route`,
@@ -186,6 +186,13 @@ test("B-16: links to the pre-2.0 tab paths open the same screens under the new t
     ["/appstore/crisis", "/appstore/crisis"],
     ["/homework", "/homework"],
   ];
-  for (const [from, to] of cases) assert.equal(redirectSystemPath({ path: from, initial: false }), to, from);
-  assert.equal(redirectSystemPath({ path: "gas-anesthesia://cases/new-case", initial: true }), "/log/new-case");
+  for (const [from, to] of cases)
+    assert.equal(redirectSystemPath({ path: from, initial: false }), to, from);
+  assert.equal(
+    redirectSystemPath({
+      path: "gas-anesthesia://cases/new-case",
+      initial: true,
+    }),
+    "/log/new-case",
+  );
 });

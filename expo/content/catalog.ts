@@ -213,6 +213,12 @@ export const toolsCatalog: Entry[] = [
     ["vandenberk-2016-qtc"],
   ],
   [
+    "block-checklist",
+    "Pre-block checklist and block note",
+    "Consent, side, monitors, drugs, dose, observation; a note with no patient details",
+    ["barash9-ch36", "mm7-ch46"],
+  ],
+  [
     "fresh-gas",
     "Fresh gas flow and carbon footprint",
     "Agent, flow and time to driving miles and kg CO₂e; low-flow O₂ setting",

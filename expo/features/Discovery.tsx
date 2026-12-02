@@ -35,6 +35,7 @@ export function entryRoute(entry: Entry): Href {
   if (entry.id === "airway") return "/(tabs)/today/airway-assessment";
   if (entry.id === "pediatric") return "/(tabs)/today/pediatric-setup";
   if (entry.id === "preflight") return "/(tabs)/today/preflight";
+  if (entry.id === "block-checklist") return "/(tabs)/or/block-checklist";
   return entry.kind === "tool"
     ? { pathname: "/tool/[id]", params: { id: entry.id } }
     : entry.kind === "crisis"

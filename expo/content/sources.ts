@@ -467,6 +467,21 @@ Object.assign(sources, {
   },
 });
 
+// H-34 (read 2 December 2026).
+Object.assign(sources, {
+  "barash9-ch36": {
+    id: "barash9-ch36",
+    title:
+      "Barash, Cullen, and Stoelting's Clinical Anesthesia, 9th ed., chapter 36 (Peripheral Nerve Blockade)",
+    version:
+      "Cullen et al.; Wolters Kluwer 2024; ch 36, preparation, monitoring, premedication and documentation",
+    url: "",
+    checked: "2026-12-02",
+    scope:
+      "Emergency drugs including lipid emulsion with laminated LAST guidelines; ECG, NIBP, pulse oximetry and end-tidal CO2 when sedated; 30 minutes of observation for systemic toxicity; preblock checklist, consent and documentation; limb protection",
+  },
+});
+
 // G-04 (read 2 December 2026).
 Object.assign(sources, {
   "barash9-ch28": {
