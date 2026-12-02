@@ -348,3 +348,24 @@ test("M-J7.5 and M-J7.6 hepatic and biliary setups carry Jaffe's key facts", () 
   assert.match(g("setup-bile-duct-tumor").procedure, /500–5000 mL/);
   assert.match(g("setup-choledochal-cyst").procedure, /2–4 h/);
 });
+
+test("M-J7.1 esophageal setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(g("setup-esophagostomy").procedure, /25–50 mL/);
+  assert.match(
+    g("setup-esophageal-diverticulum").preop,
+    /aspiration \(30–40%\)/,
+  );
+  assert.match(
+    g("setup-esophageal-perforation").procedure,
+    /3\.375 g IV every 6 h/,
+  );
+  assert.match(g("setup-esophagectomy").airway, /tube exchanger/);
+  assert.match(
+    g("setup-esophagectomy").maintenance,
+    /hydromorphone 0\.4–1 mg thoracic/,
+  );
+  assert.match(g("setup-esophagectomy").postop, /RSBI ≤ 100/);
+  assert.match(g("setup-open-fundoplication").procedure, /3–4 cm/);
+  assert.match(g("setup-esophagomyotomy").procedure, /at least 1 cm/);
+});

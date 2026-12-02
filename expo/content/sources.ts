@@ -527,6 +527,21 @@ Object.assign(sources, {
   },
 });
 
+// M-J7.1 esophageal surgery (read 3 December 2026; files 913_ and 1037_).
+Object.assign(sources, {
+  "jaffe6-7.1": {
+    id: "jaffe6-7.1",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., section 7.1 (Esophageal Surgery)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; esophagostomy, esophageal diverticulectomy, esophageal perforation, esophagomyotomy, esophagogastric fundoplasty, esophagectomy and colon interposition, and the anesthetic considerations for esophageal surgery",
+    url: "",
+    checked: "2026-12-03",
+    scope:
+      "Aspiration prophylaxis, rapid-sequence induction and double-lumen tube exchange, epidural dosing, one-lung ventilation and hypoxemia management, goal-directed fluids, extubation and weaning criteria, postoperative arrhythmias",
+  },
+});
+
 // M-J7.6 biliary tract surgery (read 3 December 2026; file 1137_).
 Object.assign(sources, {
   "jaffe6-7.6": {

@@ -2553,6 +2553,217 @@ export const caseSetups: CaseSetup[] = [
       "block-tap",
     ],
   },
+  {
+    id: "setup-esophagostomy",
+    title: "Cervical esophagostomy: case setup",
+    aliases: ["esophagostomy", "spit fistula", "cervical esophagostomy"],
+    summary:
+      "Short neck case, but these patients have perforations or obstruction: rapid sequence.",
+    jaffeSection: "7.1",
+    procedure:
+      "Diversion of saliva through a left (or right) cervical incision for a distal esophageal perforation or obstruction: the cervical esophagus is mobilized between the carotid sheath and thyroid, sparing the recurrent laryngeal nerve, and brought out as a loop or end stoma. About 45 min; blood loss 25–50 mL; cefazolin 2 g IV. Pain score 5–7.",
+    preop:
+      "Often elderly smokers and drinkers with COPD, CAD, obesity, malnutrition and hypovolemia from dysphagia. Reflux, hiatal hernia, Barrett esophagus or a partly obstructing cancer cause recurrent aspiration; diverticula, strictures, achalasia and obstructing tumors hold food and secretions, so treat as not fasted. Upper esophageal tumors and nodes can compress or erode the trachea or bronchi (CT, bronchoscopy, flow-volume loops). Prior chemotherapy: bleomycin (above a total of 300 U) lung toxicity worsened by high FiO₂; doxorubicin above 550 mg/m² cardiomyopathy; alcoholic cardiomyopathy. Clopidogrel after a recent stent may rule out an epidural. Tests: ECG, echo or dobutamine stress echo as indicated, PFTs (FEV₁, FVC, DLCO) and ABG if a thoracotomy or OLV is planned, CXR (MRI/CT if tracheal compression), CBC, PT, PTT, metabolic panel. Midazolam 1–2 mg IV; with reflux or partial obstruction ranitidine 50 mg IV, metoclopramide 10 mg IV 1 h before and sodium citrate 30 mL PO 10 min before (complete obstruction may not tolerate oral antacid); acetaminophen 1000 mg and gabapentin 600 mg PO; aprepitant 40 mg PO with a history of severe PONV.",
+    room: "Standard monitors, urinary catheter, arterial line and CVP as the patient's condition requires. One or two 14–16 G IVs, warm fluids; balanced salt solution up to 10 mL/kg/h, goal-directed; type and cross 2–4 U PRBC for bigger operations. Double-lumen tube, fiberscope and exchange catheter for thoracic approaches. Forced-air warmer, heated humidifier, warming blanket, warm room.",
+    airway:
+      "Rapid-sequence induction with cricoid pressure (aspiration risk), after restoring volume. Thoracic or thoracoabdominal approaches need a double-lumen tube for one-lung ventilation; with a difficult airway, place a single-lumen tube first (bougie, through an LMA or with a fiberscope) and change it over a tube exchanger. Epidural placed and tested before induction (5–7 mL of 1–2% lidocaine with 1:200,000 epinephrine for a segmental block); cervical or endoscopic operations usually need no epidural.",
+    maintenance:
+      "Standard maintenance (no nitrous oxide during OLV), or combined with the epidural: 2% lidocaine with 1:200,000 epinephrine or 0.25% bupivacaine, 3–5 mL thoracic (5–10 mL lumbar), better as an infusion than hourly boluses; hydromorphone 0.4–1 mg thoracic (1–1.5 mg lumbar) early and at least 1 h before the end. Protective OLV: PEEP, lower tidal volumes, low pressures. OLV hypoxemia: suction and check the tube position, PEEP to the ventilated lung, CPAP to the other, back to two-lung ventilation; temporary PA clamping if needed. Avoid epidural boluses that drop the pressure (phenylephrine), because the new anastomosis needs perfusion. Goal-directed fluids (colloid, crystalloid, blood as needed) without excess, which swells the anastomosis and lungs. Consider ketamine or lidocaine infusions and regional blocks for multimodal analgesia.",
+    positioning:
+      "Supine with the head turned to the right for a left cervical incision; check and pad pressure points, including the ears, and protect the eyes.",
+    concerns:
+      "Skin irritation 15–20%, saliva leakage 5–10%, wound infection under 5%, recurrent laryngeal nerve injury 1–2%; mortality under 0.1% for the procedure itself, but the underlying perforation may make the patient septic.",
+    postop:
+      "PACU then ward; stoma pouch for saliva. Usually extubated at the end; stay intubated with large fluid shifts or a high neck anastomosis (airway edema), exchanging the double-lumen tube for a single-lumen tube over an exchange catheter with direct laryngoscopy before ICU. Wean when awake, protecting the airway and stable, with vital capacity ≥ 10 mL/kg, inspiratory force over 30 cm H₂O, RSBI ≤ 100 and RR under 25. Recover 45° head up. Watch for aspiration, atelectasis, bleeding, pneumothorax or hemothorax, recurrent laryngeal nerve injury (hoarseness), anastomotic leak, VTE (higher after cisplatin and 5-FU) and SVT or atrial fibrillation (adenosine 6 then 12 mg IV for SVT; cardioversion if unstable). Epidural hydromorphone 0.5–1.5 mg load then 0.1–0.3 mg/h with local anesthetic PCEA on a ward used to epidurals, or PCA; acetaminophen and ketorolac; PONV prophylaxis with dexamethasone and ondansetron. CBC, metabolic panel, ABG, CXR.",
+    sources: ["jaffe6-7.1"],
+    related: [
+      "setup-esophageal-perforation",
+      "setup-esophagectomy",
+      "setup-trauma-airway",
+      "ponv",
+    ],
+  },
+  {
+    id: "setup-esophageal-diverticulum",
+    title: "Esophageal diverticulectomy (Zenker or epiphrenic): case setup",
+    aliases: [
+      "Zenker diverticulum",
+      "Zenker diverticulectomy",
+      "cricopharyngeal myotomy",
+      "epiphrenic diverticulum",
+      "Dohlman",
+    ],
+    summary:
+      "Pouch full of food: aspiration risk at induction; neck case supine, epiphrenic by left thoracotomy.",
+    jaffeSection: "7.1",
+    procedure:
+      "Zenker (pharyngoesophageal, 60–65%): cricopharyngeal myotomy ± diverticulectomy or suspension through a left cervical incision, or endoscopic stapled division (Dohlman); supine; blood loss 50–100 mL. Epiphrenic (distal 10 cm): diverticulectomy with a long myotomy onto the stomach ± partial fundoplication via low left thoracotomy (right lateral) or laparoscopy; blood loss 100–200 mL. Midesophageal diverticula with fistula: right thoracotomy. 1–2 h; cefazolin 2 g IV. Pain score 6–7 for the neck (under 2 endoscopic), 7–9 thoracic.",
+    preop:
+      "Often elderly smokers and drinkers with COPD, CAD, obesity, malnutrition and hypovolemia from dysphagia. Reflux, hiatal hernia, Barrett esophagus or a partly obstructing cancer cause recurrent aspiration; diverticula, strictures, achalasia and obstructing tumors hold food and secretions, so treat as not fasted. Upper esophageal tumors and nodes can compress or erode the trachea or bronchi (CT, bronchoscopy, flow-volume loops). Prior chemotherapy: bleomycin (above a total of 300 U) lung toxicity worsened by high FiO₂; doxorubicin above 550 mg/m² cardiomyopathy; alcoholic cardiomyopathy. Clopidogrel after a recent stent may rule out an epidural. Tests: ECG, echo or dobutamine stress echo as indicated, PFTs (FEV₁, FVC, DLCO) and ABG if a thoracotomy or OLV is planned, CXR (MRI/CT if tracheal compression), CBC, PT, PTT, metabolic panel. Midazolam 1–2 mg IV; with reflux or partial obstruction ranitidine 50 mg IV, metoclopramide 10 mg IV 1 h before and sodium citrate 30 mL PO 10 min before (complete obstruction may not tolerate oral antacid); acetaminophen 1000 mg and gabapentin 600 mg PO; aprepitant 40 mg PO with a history of severe PONV. Zenker patients are often over 70, cachectic (25–30%), with aspiration (30–40%) and chronic lung infection (15–20%).",
+    room: "Standard monitors, urinary catheter, arterial line (heart and great-vessel compression causes dysrhythmias and hypotension), CVP site chosen around the incision. One or two 14–16 G IVs, warm fluids; balanced salt solution up to 10 mL/kg/h, goal-directed; type and cross 2–4 U PRBC for bigger operations. Double-lumen tube, fiberscope and exchange catheter for thoracic approaches. Forced-air warmer, heated humidifier, warming blanket, warm room.",
+    airway:
+      "Rapid-sequence induction with cricoid pressure (aspiration risk), after restoring volume. Thoracic or thoracoabdominal approaches need a double-lumen tube for one-lung ventilation; with a difficult airway, place a single-lumen tube first (bougie, through an LMA or with a fiberscope) and change it over a tube exchanger. Epidural placed and tested before induction (5–7 mL of 1–2% lidocaine with 1:200,000 epinephrine for a segmental block); cervical or endoscopic operations usually need no epidural.",
+    maintenance:
+      "Standard maintenance (no nitrous oxide during OLV), or combined with the epidural: 2% lidocaine with 1:200,000 epinephrine or 0.25% bupivacaine, 3–5 mL thoracic (5–10 mL lumbar), better as an infusion than hourly boluses; hydromorphone 0.4–1 mg thoracic (1–1.5 mg lumbar) early and at least 1 h before the end. Protective OLV: PEEP, lower tidal volumes, low pressures. OLV hypoxemia: suction and check the tube position, PEEP to the ventilated lung, CPAP to the other, back to two-lung ventilation; temporary PA clamping if needed. Avoid epidural boluses that drop the pressure (phenylephrine), because the new anastomosis needs perfusion. Goal-directed fluids (colloid, crystalloid, blood as needed) without excess, which swells the anastomosis and lungs. Consider ketamine or lidocaine infusions and regional blocks for multimodal analgesia.",
+    positioning:
+      "Zenker: supine, head turned for a cervical approach. Epiphrenic: Right lateral decubitus for a left thoracotomy: axillary roll (check radial pulses), airplane arm holder, pad ears, eyes and genitals, check the down eye often; oximeter on the down arm helps monitor its perfusion.",
+    concerns:
+      "Aspiration of pouch contents at induction; recurrent laryngeal nerve palsy under 5%, temporary voice problems under 5%, stricture under 3%, fistula under 2%; thoracic: atelectasis 5–10%, perforation under 2%. Mortality under 1%.",
+    postop:
+      "Neck: PACU then ward. Thoracic: ICU for 1–2 days. Usually extubated at the end; stay intubated with large fluid shifts or a high neck anastomosis (airway edema), exchanging the double-lumen tube for a single-lumen tube over an exchange catheter with direct laryngoscopy before ICU. Wean when awake, protecting the airway and stable, with vital capacity ≥ 10 mL/kg, inspiratory force over 30 cm H₂O, RSBI ≤ 100 and RR under 25. Recover 45° head up. Watch for aspiration, atelectasis, bleeding, pneumothorax or hemothorax, recurrent laryngeal nerve injury (hoarseness), anastomotic leak, VTE (higher after cisplatin and 5-FU) and SVT or atrial fibrillation (adenosine 6 then 12 mg IV for SVT; cardioversion if unstable). Epidural hydromorphone 0.5–1.5 mg load then 0.1–0.3 mg/h with local anesthetic PCEA on a ward used to epidurals, or PCA; acetaminophen and ketorolac; PONV prophylaxis with dexamethasone and ondansetron. CBC, metabolic panel, ABG, CXR.",
+    sources: ["jaffe6-7.1"],
+    related: [
+      "setup-esophagomyotomy",
+      "setup-lap-fundoplication",
+      "setup-esophagostomy",
+      "lung-protective",
+    ],
+  },
+  {
+    id: "setup-esophageal-perforation",
+    title: "Repair or drainage of esophageal perforation: case setup",
+    aliases: [
+      "esophageal perforation",
+      "Boerhaave",
+      "esophageal rupture",
+      "mediastinitis",
+    ],
+    summary:
+      "Septic and emergent: rapid sequence, lung isolation for thoracotomy, piperacillin-tazobactam.",
+    jaffeSection: "7.1",
+    procedure:
+      "Spontaneous (lower third), instrumental (above the cardia or cervical), traumatic or disease-related. Cervical perforations: drainage and antibiotics. Intrathoracic: emergency primary repair through the abdomen or left chest, drainage and diversion (often cervical esophagostomy) for late, unstable patients, covered stents, or urgent esophagectomy after perforating a malignant stricture. Left thoracotomy 2–4 h, blood loss 100–200 mL; cervical or right thoracic drainage about 1 h, 50–100 mL; piperacillin-tazobactam 3.375 g IV every 6 h; heparin 5000 units subcutaneously. Pain score 8–10.",
+    preop:
+      "Often elderly smokers and drinkers with COPD, CAD, obesity, malnutrition and hypovolemia from dysphagia. Reflux, hiatal hernia, Barrett esophagus or a partly obstructing cancer cause recurrent aspiration; diverticula, strictures, achalasia and obstructing tumors hold food and secretions, so treat as not fasted. Upper esophageal tumors and nodes can compress or erode the trachea or bronchi (CT, bronchoscopy, flow-volume loops). Prior chemotherapy: bleomycin (above a total of 300 U) lung toxicity worsened by high FiO₂; doxorubicin above 550 mg/m² cardiomyopathy; alcoholic cardiomyopathy. Clopidogrel after a recent stent may rule out an epidural. Tests: ECG, echo or dobutamine stress echo as indicated, PFTs (FEV₁, FVC, DLCO) and ABG if a thoracotomy or OLV is planned, CXR (MRI/CT if tracheal compression), CBC, PT, PTT, metabolic panel. Midazolam 1–2 mg IV; with reflux or partial obstruction ranitidine 50 mg IV, metoclopramide 10 mg IV 1 h before and sodium citrate 30 mL PO 10 min before (complete obstruction may not tolerate oral antacid); acetaminophen 1000 mg and gabapentin 600 mg PO; aprepitant 40 mg PO with a history of severe PONV. Late recognition brings mediastinitis, hydropneumothorax, fever and hemodynamic instability: resuscitate before induction.",
+    room: "Standard monitors, urinary catheter, arterial line (heart and great-vessel compression causes dysrhythmias and hypotension), CVP site chosen around the incision. One or two 14–16 G IVs, warm fluids; balanced salt solution up to 10 mL/kg/h, goal-directed; type and cross 2–4 U PRBC for bigger operations. Double-lumen tube, fiberscope and exchange catheter for thoracic approaches. Forced-air warmer, heated humidifier, warming blanket, warm room.",
+    airway:
+      "Rapid-sequence induction with cricoid pressure (aspiration risk), after restoring volume. Thoracic or thoracoabdominal approaches need a double-lumen tube for one-lung ventilation; with a difficult airway, place a single-lumen tube first (bougie, through an LMA or with a fiberscope) and change it over a tube exchanger. Epidural placed and tested before induction (5–7 mL of 1–2% lidocaine with 1:200,000 epinephrine for a segmental block); cervical or endoscopic operations usually need no epidural.",
+    maintenance:
+      "Standard maintenance (no nitrous oxide during OLV), or combined with the epidural: 2% lidocaine with 1:200,000 epinephrine or 0.25% bupivacaine, 3–5 mL thoracic (5–10 mL lumbar), better as an infusion than hourly boluses; hydromorphone 0.4–1 mg thoracic (1–1.5 mg lumbar) early and at least 1 h before the end. Protective OLV: PEEP, lower tidal volumes, low pressures. OLV hypoxemia: suction and check the tube position, PEEP to the ventilated lung, CPAP to the other, back to two-lung ventilation; temporary PA clamping if needed. Avoid epidural boluses that drop the pressure (phenylephrine), because the new anastomosis needs perfusion. Goal-directed fluids (colloid, crystalloid, blood as needed) without excess, which swells the anastomosis and lungs. Consider ketamine or lidocaine infusions and regional blocks for multimodal analgesia.",
+    positioning:
+      "Right lateral decubitus for a left thoracotomy: axillary roll (check radial pulses), airplane arm holder, pad ears, eyes and genitals, check the down eye often; oximeter on the down arm helps monitor its perfusion. Cervical drainage is done supine.",
+    concerns:
+      "Sepsis and instability; mortality 5–10% after thoracotomy repair and 2–5% after drainage; pneumonia 5–10%, leak 2–10%, pericarditis 1–3%.",
+    postop:
+      "Chest tube to suction; PACU then ward. Usually extubated at the end; stay intubated with large fluid shifts or a high neck anastomosis (airway edema), exchanging the double-lumen tube for a single-lumen tube over an exchange catheter with direct laryngoscopy before ICU. Wean when awake, protecting the airway and stable, with vital capacity ≥ 10 mL/kg, inspiratory force over 30 cm H₂O, RSBI ≤ 100 and RR under 25. Recover 45° head up. Watch for aspiration, atelectasis, bleeding, pneumothorax or hemothorax, recurrent laryngeal nerve injury (hoarseness), anastomotic leak, VTE (higher after cisplatin and 5-FU) and SVT or atrial fibrillation (adenosine 6 then 12 mg IV for SVT; cardioversion if unstable). Epidural hydromorphone 0.5–1.5 mg load then 0.1–0.3 mg/h with local anesthetic PCEA on a ward used to epidurals, or PCA; acetaminophen and ketorolac; PONV prophylaxis with dexamethasone and ondansetron. CBC, metabolic panel, ABG, CXR.",
+    sources: ["jaffe6-7.1"],
+    related: [
+      "setup-esophagostomy",
+      "setup-esophagectomy",
+      "setup-chest-tube",
+      "lung-protective",
+    ],
+  },
+  {
+    id: "setup-esophagomyotomy",
+    title: "Esophagomyotomy for achalasia (open or thoracoscopic): case setup",
+    aliases: [
+      "esophagomyotomy",
+      "Heller myotomy open",
+      "achalasia surgery",
+      "POEM",
+    ],
+    summary:
+      "Dilated esophagus full of food: rapid sequence; the thoracic approach compresses the heart.",
+    jaffeSection: "7.1",
+    procedure:
+      "Myotomy of the distal esophagus continued at least 1 cm across the gastroesophageal junction, sparing the vagus nerves, through a left thoracotomy or from the abdomen (usually laparoscopic: see the laparoscopic Heller setup), or thoracoscopically. POEM is an endoscopic alternative with a high rate of later reflux. Jaffe's summary table for this procedure did not extract from the PDF, so no time or blood loss is given here.",
+    preop:
+      "Often elderly smokers and drinkers with COPD, CAD, obesity, malnutrition and hypovolemia from dysphagia. Reflux, hiatal hernia, Barrett esophagus or a partly obstructing cancer cause recurrent aspiration; diverticula, strictures, achalasia and obstructing tumors hold food and secretions, so treat as not fasted. Upper esophageal tumors and nodes can compress or erode the trachea or bronchi (CT, bronchoscopy, flow-volume loops). Prior chemotherapy: bleomycin (above a total of 300 U) lung toxicity worsened by high FiO₂; doxorubicin above 550 mg/m² cardiomyopathy; alcoholic cardiomyopathy. Clopidogrel after a recent stent may rule out an epidural. Tests: ECG, echo or dobutamine stress echo as indicated, PFTs (FEV₁, FVC, DLCO) and ABG if a thoracotomy or OLV is planned, CXR (MRI/CT if tracheal compression), CBC, PT, PTT, metabolic panel. Midazolam 1–2 mg IV; with reflux or partial obstruction ranitidine 50 mg IV, metoclopramide 10 mg IV 1 h before and sodium citrate 30 mL PO 10 min before (complete obstruction may not tolerate oral antacid); acetaminophen 1000 mg and gabapentin 600 mg PO; aprepitant 40 mg PO with a history of severe PONV. Achalasia patients are usually 30–50, with aspiration lung disease in 5–10% and a 1–20% cancer predisposition.",
+    room: "Standard monitors, urinary catheter, arterial line (heart and great-vessel compression causes dysrhythmias and hypotension), CVP site chosen around the incision. One or two 14–16 G IVs, warm fluids; balanced salt solution up to 10 mL/kg/h, goal-directed; type and cross 2–4 U PRBC for bigger operations. Double-lumen tube, fiberscope and exchange catheter for thoracic approaches. Forced-air warmer, heated humidifier, warming blanket, warm room.",
+    airway:
+      "Rapid-sequence induction with cricoid pressure (aspiration risk), after restoring volume. Thoracic or thoracoabdominal approaches need a double-lumen tube for one-lung ventilation; with a difficult airway, place a single-lumen tube first (bougie, through an LMA or with a fiberscope) and change it over a tube exchanger. Epidural placed and tested before induction (5–7 mL of 1–2% lidocaine with 1:200,000 epinephrine for a segmental block); cervical or endoscopic operations usually need no epidural.",
+    maintenance:
+      "Standard maintenance (no nitrous oxide during OLV), or combined with the epidural: 2% lidocaine with 1:200,000 epinephrine or 0.25% bupivacaine, 3–5 mL thoracic (5–10 mL lumbar), better as an infusion than hourly boluses; hydromorphone 0.4–1 mg thoracic (1–1.5 mg lumbar) early and at least 1 h before the end. Protective OLV: PEEP, lower tidal volumes, low pressures. OLV hypoxemia: suction and check the tube position, PEEP to the ventilated lung, CPAP to the other, back to two-lung ventilation; temporary PA clamping if needed. Avoid epidural boluses that drop the pressure (phenylephrine), because the new anastomosis needs perfusion. Goal-directed fluids (colloid, crystalloid, blood as needed) without excess, which swells the anastomosis and lungs. Consider ketamine or lidocaine infusions and regional blocks for multimodal analgesia.",
+    positioning:
+      "Right lateral decubitus for a left thoracotomy: axillary roll (check radial pulses), airplane arm holder, pad ears, eyes and genitals, check the down eye often; oximeter on the down arm helps monitor its perfusion. Abdominal approaches are supine.",
+    concerns:
+      "Aspiration of retained esophageal contents at induction; dysrhythmias and hypotension from cardiac compression in the thoracic approach.",
+    postop:
+      "Usually extubated at the end; stay intubated with large fluid shifts or a high neck anastomosis (airway edema), exchanging the double-lumen tube for a single-lumen tube over an exchange catheter with direct laryngoscopy before ICU. Wean when awake, protecting the airway and stable, with vital capacity ≥ 10 mL/kg, inspiratory force over 30 cm H₂O, RSBI ≤ 100 and RR under 25. Recover 45° head up. Watch for aspiration, atelectasis, bleeding, pneumothorax or hemothorax, recurrent laryngeal nerve injury (hoarseness), anastomotic leak, VTE (higher after cisplatin and 5-FU) and SVT or atrial fibrillation (adenosine 6 then 12 mg IV for SVT; cardioversion if unstable). Epidural hydromorphone 0.5–1.5 mg load then 0.1–0.3 mg/h with local anesthetic PCEA on a ward used to epidurals, or PCA; acetaminophen and ketorolac; PONV prophylaxis with dexamethasone and ondansetron. CBC, metabolic panel, ABG, CXR.",
+    sources: ["jaffe6-7.1"],
+    related: [
+      "setup-lap-heller",
+      "setup-esophageal-diverticulum",
+      "lung-protective",
+      "neuraxial-dose",
+    ],
+  },
+  {
+    id: "setup-open-fundoplication",
+    title:
+      "Open or transthoracic fundoplication (Nissen, Toupet, Belsey): case setup",
+    aliases: [
+      "Nissen fundoplication open",
+      "Belsey Mark IV",
+      "Hill repair",
+      "paraesophageal hernia repair open",
+      "Collis gastroplasty",
+    ],
+    summary:
+      "Reflux and hiatal hernia: rapid sequence; Belsey through the left chest needs lung isolation.",
+    jaffeSection: "7.1",
+    procedure:
+      "Wrapping the gastric fundus around the lower 3–4 cm of esophagus (Nissen 360°, Toupet or Hill partial; Belsey Mark IV 240° through the left chest, now mostly for recurrence), transabdominal or transthoracic (laparoscopic: see that setup); short gastric vessels divided, sparing spleen and vagus; Collis gastroplasty lengthens a short esophagus. Jaffe's summary table for this procedure did not extract from the PDF, so no time or blood loss is given here.",
+    preop:
+      "Often elderly smokers and drinkers with COPD, CAD, obesity, malnutrition and hypovolemia from dysphagia. Reflux, hiatal hernia, Barrett esophagus or a partly obstructing cancer cause recurrent aspiration; diverticula, strictures, achalasia and obstructing tumors hold food and secretions, so treat as not fasted. Upper esophageal tumors and nodes can compress or erode the trachea or bronchi (CT, bronchoscopy, flow-volume loops). Prior chemotherapy: bleomycin (above a total of 300 U) lung toxicity worsened by high FiO₂; doxorubicin above 550 mg/m² cardiomyopathy; alcoholic cardiomyopathy. Clopidogrel after a recent stent may rule out an epidural. Tests: ECG, echo or dobutamine stress echo as indicated, PFTs (FEV₁, FVC, DLCO) and ABG if a thoracotomy or OLV is planned, CXR (MRI/CT if tracheal compression), CBC, PT, PTT, metabolic panel. Midazolam 1–2 mg IV; with reflux or partial obstruction ranitidine 50 mg IV, metoclopramide 10 mg IV 1 h before and sodium citrate 30 mL PO 10 min before (complete obstruction may not tolerate oral antacid); acetaminophen 1000 mg and gabapentin 600 mg PO; aprepitant 40 mg PO with a history of severe PONV. Ages about 46–60, women 2:1; reflux in all and hiatal hernia in 80–90%.",
+    room: "Standard monitors, urinary catheter, arterial line (heart and great-vessel compression causes dysrhythmias and hypotension), CVP site chosen around the incision. One or two 14–16 G IVs, warm fluids; balanced salt solution up to 10 mL/kg/h, goal-directed; type and cross 2–4 U PRBC for bigger operations. Double-lumen tube, fiberscope and exchange catheter for thoracic approaches. Forced-air warmer, heated humidifier, warming blanket, warm room.",
+    airway:
+      "Rapid-sequence induction with cricoid pressure (aspiration risk), after restoring volume. Thoracic or thoracoabdominal approaches need a double-lumen tube for one-lung ventilation; with a difficult airway, place a single-lumen tube first (bougie, through an LMA or with a fiberscope) and change it over a tube exchanger. Epidural placed and tested before induction (5–7 mL of 1–2% lidocaine with 1:200,000 epinephrine for a segmental block); cervical or endoscopic operations usually need no epidural.",
+    maintenance:
+      "Standard maintenance (no nitrous oxide during OLV), or combined with the epidural: 2% lidocaine with 1:200,000 epinephrine or 0.25% bupivacaine, 3–5 mL thoracic (5–10 mL lumbar), better as an infusion than hourly boluses; hydromorphone 0.4–1 mg thoracic (1–1.5 mg lumbar) early and at least 1 h before the end. Protective OLV: PEEP, lower tidal volumes, low pressures. OLV hypoxemia: suction and check the tube position, PEEP to the ventilated lung, CPAP to the other, back to two-lung ventilation; temporary PA clamping if needed. Avoid epidural boluses that drop the pressure (phenylephrine), because the new anastomosis needs perfusion. Goal-directed fluids (colloid, crystalloid, blood as needed) without excess, which swells the anastomosis and lungs. Consider ketamine or lidocaine infusions and regional blocks for multimodal analgesia.",
+    positioning:
+      "Transabdominal: supine. Transthoracic (Belsey): Right lateral decubitus for a left thoracotomy: axillary roll (check radial pulses), airplane arm holder, pad ears, eyes and genitals, check the down eye often; oximeter on the down arm helps monitor its perfusion.",
+    concerns:
+      "Aspiration at induction; splenic or vagus nerve injury; dysrhythmias with transthoracic retraction; pneumothorax or hemothorax after a chest approach.",
+    postop:
+      "Usually extubated at the end; stay intubated with large fluid shifts or a high neck anastomosis (airway edema), exchanging the double-lumen tube for a single-lumen tube over an exchange catheter with direct laryngoscopy before ICU. Wean when awake, protecting the airway and stable, with vital capacity ≥ 10 mL/kg, inspiratory force over 30 cm H₂O, RSBI ≤ 100 and RR under 25. Recover 45° head up. Watch for aspiration, atelectasis, bleeding, pneumothorax or hemothorax, recurrent laryngeal nerve injury (hoarseness), anastomotic leak, VTE (higher after cisplatin and 5-FU) and SVT or atrial fibrillation (adenosine 6 then 12 mg IV for SVT; cardioversion if unstable). Epidural hydromorphone 0.5–1.5 mg load then 0.1–0.3 mg/h with local anesthetic PCEA on a ward used to epidurals, or PCA; acetaminophen and ketorolac; PONV prophylaxis with dexamethasone and ondansetron. CBC, metabolic panel, ABG, CXR.",
+    sources: ["jaffe6-7.1"],
+    related: [
+      "setup-lap-fundoplication",
+      "setup-esophagomyotomy",
+      "lung-protective",
+      "ponv",
+    ],
+  },
+  {
+    id: "setup-esophagectomy",
+    title:
+      "Esophagectomy (Ivor Lewis, transhiatal, three-field) and colon interposition: case setup",
+    aliases: [
+      "esophagectomy",
+      "Ivor Lewis",
+      "transhiatal esophagectomy",
+      "McKeown",
+      "MIE",
+      "colon interposition",
+    ],
+    summary:
+      "Long, wet case: epidural, DLT for the chest part, goal-directed fluids, protect the anastomosis with pressure.",
+    jaffeSection: "7.1",
+    procedure:
+      "For cancer of the middle and lower esophagus and cardia (also stricture, Barrett with cancer, end-stage achalasia). Ivor Lewis (laparotomy and right thoracotomy, chest anastomosis), transhiatal (abdomen and neck), left thoracoabdominal, or McKeown three-field (right chest, abdomen, neck); minimally invasive versions exist. The stomach replaces the esophagus (colon or supercharged jejunum when it cannot); pyloroplasty or Botox and a feeding jejunostomy are often added. After chemoradiation, bleeding and insensible losses are greater. Open major morbidity (mostly pulmonary) 27–57%, mortality 2–14% by hospital volume; minimally invasive up to 6% mortality and 46% morbidity. Jaffe's summary table did not extract from the PDF, so no time or blood loss is given here.",
+    preop:
+      "Often elderly smokers and drinkers with COPD, CAD, obesity, malnutrition and hypovolemia from dysphagia. Reflux, hiatal hernia, Barrett esophagus or a partly obstructing cancer cause recurrent aspiration; diverticula, strictures, achalasia and obstructing tumors hold food and secretions, so treat as not fasted. Upper esophageal tumors and nodes can compress or erode the trachea or bronchi (CT, bronchoscopy, flow-volume loops). Prior chemotherapy: bleomycin (above a total of 300 U) lung toxicity worsened by high FiO₂; doxorubicin above 550 mg/m² cardiomyopathy; alcoholic cardiomyopathy. Clopidogrel after a recent stent may rule out an epidural. Tests: ECG, echo or dobutamine stress echo as indicated, PFTs (FEV₁, FVC, DLCO) and ABG if a thoracotomy or OLV is planned, CXR (MRI/CT if tracheal compression), CBC, PT, PTT, metabolic panel. Midazolam 1–2 mg IV; with reflux or partial obstruction ranitidine 50 mg IV, metoclopramide 10 mg IV 1 h before and sodium citrate 30 mL PO 10 min before (complete obstruction may not tolerate oral antacid); acetaminophen 1000 mg and gabapentin 600 mg PO; aprepitant 40 mg PO with a history of severe PONV. Mostly 40–80, men 2:1 for cancer.",
+    room: "Standard monitors, urinary catheter, arterial line (heart and great-vessel compression causes dysrhythmias and hypotension), CVP site chosen around the incision. One or two 14–16 G IVs, warm fluids; balanced salt solution up to 10 mL/kg/h, goal-directed; type and cross 2–4 U PRBC for bigger operations. Double-lumen tube, fiberscope and exchange catheter for thoracic approaches. Forced-air warmer, heated humidifier, warming blanket, warm room.",
+    airway:
+      "Rapid-sequence induction with cricoid pressure (aspiration risk), after restoring volume. Thoracic or thoracoabdominal approaches need a double-lumen tube for one-lung ventilation; with a difficult airway, place a single-lumen tube first (bougie, through an LMA or with a fiberscope) and change it over a tube exchanger. Epidural placed and tested before induction (5–7 mL of 1–2% lidocaine with 1:200,000 epinephrine for a segmental block); cervical or endoscopic operations usually need no epidural.",
+    maintenance:
+      "Standard maintenance (no nitrous oxide during OLV), or combined with the epidural: 2% lidocaine with 1:200,000 epinephrine or 0.25% bupivacaine, 3–5 mL thoracic (5–10 mL lumbar), better as an infusion than hourly boluses; hydromorphone 0.4–1 mg thoracic (1–1.5 mg lumbar) early and at least 1 h before the end. Protective OLV: PEEP, lower tidal volumes, low pressures. OLV hypoxemia: suction and check the tube position, PEEP to the ventilated lung, CPAP to the other, back to two-lung ventilation; temporary PA clamping if needed. Avoid epidural boluses that drop the pressure (phenylephrine), because the new anastomosis needs perfusion. Goal-directed fluids (colloid, crystalloid, blood as needed) without excess, which swells the anastomosis and lungs. Consider ketamine or lidocaine infusions and regional blocks for multimodal analgesia. Transhiatal mobilization and thoracic retraction compress the heart and great vessels: watch the arterial line and check K⁺ for dysrhythmias.",
+    positioning:
+      "Supine for the abdominal and neck parts; left lateral decubitus for a right thoracotomy (Ivor Lewis) or right lateral for a left thoracoabdominal approach: axillary roll (check radial pulses), airplane arm holder, pad ears, eyes and genitals, check the down eye often; oximeter on the down arm helps monitor its perfusion.",
+    concerns:
+      "Hypoxemia during OLV, hypotension and dysrhythmias from compression, large third-space losses, anastomotic leak, recurrent laryngeal nerve injury, pneumothorax.",
+    postop:
+      "ICU or a ward used to epidurals. Usually extubated at the end; stay intubated with large fluid shifts or a high neck anastomosis (airway edema), exchanging the double-lumen tube for a single-lumen tube over an exchange catheter with direct laryngoscopy before ICU. Wean when awake, protecting the airway and stable, with vital capacity ≥ 10 mL/kg, inspiratory force over 30 cm H₂O, RSBI ≤ 100 and RR under 25. Recover 45° head up. Watch for aspiration, atelectasis, bleeding, pneumothorax or hemothorax, recurrent laryngeal nerve injury (hoarseness), anastomotic leak, VTE (higher after cisplatin and 5-FU) and SVT or atrial fibrillation (adenosine 6 then 12 mg IV for SVT; cardioversion if unstable). Epidural hydromorphone 0.5–1.5 mg load then 0.1–0.3 mg/h with local anesthetic PCEA on a ward used to epidurals, or PCA; acetaminophen and ketorolac; PONV prophylaxis with dexamethasone and ondansetron. CBC, metabolic panel, ABG, CXR.",
+    sources: ["jaffe6-7.1"],
+    related: [
+      "lung-protective",
+      "neuraxial-dose",
+      "setup-esophageal-perforation",
+      "massive-transfusion",
+    ],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({
