@@ -19,7 +19,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | E. Paste-to-plan | 2 | 36 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
 | G. Calculators | 41 | 45 | In progress; 1 blocked |
-| H. Regional anesthesia atlas | 9 | 35 | In progress |
+| H. Regional anesthesia atlas | 15 | 35 | In progress |
 | I. Program director side | 0 | 20 | Not started |
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
 | M. Case setup reference (Jaffe first) | 0 | 59 | Not started |
@@ -374,18 +374,18 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | H-11 Femoral | done | commit d273ce0; /library/block-femoral; tests/regional.test.ts; render check 0 errors | M&M 7e ch 46 (file 1640_) |
 | H-12 Adductor canal | done | commit d273ce0; /library/block-adductor-canal; tests/regional.test.ts; render check 0 errors | M&M 7e ch 46 (file 1640_) |
 | H-13 Popliteal sciatic | done | commit d273ce0; /library/block-popliteal-sciatic; tests/regional.test.ts; render check 0 errors | M&M 7e ch 46 (file 1640_) |
-| H-14 Erector spinae plane | todo |  |  |
-| H-15 Transversus abdominis plane | todo |  |  |
-| H-16 Rectus sheath | todo |  |  |
-| H-17 PECS and serratus anterior | todo |  |  |
-| H-18 Quadratus lumborum | todo |  |  |
+| H-14 Erector spinae plane | done | commit 51293f4; /library/block-erector-spinae; tests/regional.test.ts; render check 0 errors | M&M 7e ch 46 (file 1676_) |
+| H-15 Transversus abdominis plane | done | commit 51293f4; /library/block-tap; tests/regional.test.ts; render check 0 errors | M&M 7e ch 46 (file 1676_) |
+| H-16 Rectus sheath | done | commit 51293f4; /library/block-rectus-sheath; tests/regional.test.ts; render check 0 errors | M&M 7e ch 46 (file 1676_) |
+| H-17 PECS and serratus anterior | done | commit 51293f4; /library/block-pecs-serratus; tests/regional.test.ts; render check 0 errors | M&M 7e ch 46 (file 1676_) |
+| H-18 Quadratus lumborum | done | commit 51293f4; /library/block-quadratus-lumborum; tests/regional.test.ts; render check 0 errors | M&M 7e ch 46 (file 1676_) |
 | H-19 iPACK | todo |  |  |
 | H-20 Neuraxial: spinal, epidural, CSE anatomy and landmarks | todo |  |  |
 | H-21 Ultrasound physics primer | todo |  | K63 |
 | H-22 Content check against Hadzic per block | todo |  | Check only; never reuse its questions |
 | H-23 Suprainguinal fascia iliaca | done | commit d273ce0; /library/block-fascia-iliaca; tests/regional.test.ts; render check 0 errors | Regional Anesthesia Reference block list M&M 7e ch 46 (file 1640_) |
 | H-24 PENG | todo |  | Missing from Regional Anesthesia Reference per its reviews |
-| H-25 Paravertebral | todo |  |  |
+| H-25 Paravertebral | done | commit 51293f4; /library/block-paravertebral; tests/regional.test.ts; render check 0 errors | M&M 7e ch 46 (file 1676_) |
 | H-26 Ankle block | todo |  |  |
 | H-27 Superficial cervical plexus | todo |  |  |
 | H-28 Innervation maps: cutaneous, motor and bone, combinable | todo |  | AnSo parity: combine and compare blocks to choose one |

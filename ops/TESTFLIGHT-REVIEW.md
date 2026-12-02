@@ -8,7 +8,7 @@ at, the source used and where the change is logged.
 **How to use it in TestFlight:** open each route in the app (Library search finds every entry by name), compare with
 the source, and write the result in the last column. Answers move to `ops/DECISIONS.md` like any owner decision.
 
-**Status on 2 December 2026 (twenty-fifth run):** 32 items. Phase V (verification of every v1 drug, calculator and protocol against the
+**Status on 2 December 2026 (twenty-fifth run):** 33 items. Phase V (verification of every v1 drug, calculator and protocol against the
 textbooks, 98 ledger rows) adds items here as each row is done.
 
 | # | Area and where in the app | What to check | Source used | Logged in | Attending result |
@@ -45,3 +45,4 @@ textbooks, 98 ledger rows) adds items here as each row is done.
 | 30 | **Adult tracheal tube (new).** OR → Tools → Adult tracheal tube size and depth | 21 / 23 cm at the teeth; 7–7.5 / 7.5–8 mm (Barash) beside 7.0–7.5 / 7.5–9.0 mm (M&M) | Barash 9e ch 28; M&M 7e Table 19–5 | G-04 | |
 | 31 | **Regional atlas: interscalene, supraclavicular, infraclavicular, axillary (new).** Library → each block by name | Indications, ultrasound and needle approach, volumes (ISB 10 mL analgesia / 20–30 mL surgical; SCB 20–30 mL, corner pocket; ICB 30 mL single injection; AXB 5–10 mL per nerve), phrenic and other cautions. Text only; images come later | M&M 7e ch 46 | H-07 to H-10 | |
 | 32 | **Regional atlas: femoral, fascia iliaca, adductor canal, popliteal sciatic (new).** Library → each block by name | Fascia iliaca 30–50 mL infrainguinal and 50–60 mL suprainguinal; adductor canal 15–20 mL; saphenous 5–10 mL; femoral and popliteal pages give the spread endpoint, not a volume (the chapter gives none); no weight bearing after a femoral block | M&M 7e ch 46 | H-11, H-12, H-13, H-23 | |
+| 33 | **Regional atlas: trunk blocks (new).** Library → Paravertebral; Erector spinae plane; Pecs I/II and serratus anterior; TAP; Rectus sheath; Quadratus lumborum | Paravertebral levels by surgery and 5–10 mL per level; ESP 30–50 mL; Pecs 10–15 mL each, serratus 20–30 mL at 1–3 cm; TAP about 30 mL per side; rectus sheath 20 mL bilateral; QL 20–30 mL per approach | M&M 7e ch 46 | H-14 to H-18, H-25 | |
