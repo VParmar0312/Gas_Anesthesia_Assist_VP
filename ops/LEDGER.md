@@ -19,7 +19,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | E. Paste-to-plan | 2 | 36 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
 | G. Calculators | 41 | 45 | In progress; 1 blocked |
-| H. Regional anesthesia atlas | 0 | 35 | Not started |
+| H. Regional anesthesia atlas | 1 | 35 | In progress |
 | I. Program director side | 0 | 20 | Not started |
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
 | M. Case setup reference (Jaffe first) | 0 | 59 | Not started |
@@ -362,7 +362,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | Item | Status | Evidence | Notes |
 |---|---|---|---|
 | H-01 Block priority by CA-1/CA-2 frequency | todo |  | Rank from ACGME categories (PNB 40, epidural 40, spinal 40) and program block mix; cite |
-| H-02 Image licence policy and credits page | todo |  | CC BY, CC BY-SA, public domain or original only; no NYSORA, textbook or other copyrighted images |
+| H-02 Image licence policy and credits page | done | commit d4c411f; ops/design/IMAGE-POLICY.md; expo/content/imageCredits.ts; tests/image-licences.test.ts (3); About screen Image credits section, render check 0 errors | CC BY, CC BY-SA, public domain or original only; no NYSORA, textbook or other copyrighted images No images shipped yet; every later H image must pass the test |
 | H-03 Image sourcing and licence records | todo |  | One record per image: source URL, licence, author, changes |
 | H-04 Labelled and unlabelled image toggle | todo |  | Slide or toggle; VoiceOver describes the structures |
 | H-05 LA choice and volume with a weight-based maximum check | todo |  | D-14; uses G-12 absolute caps; links to LAST |
