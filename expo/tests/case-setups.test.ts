@@ -131,3 +131,23 @@ test("thyroidectomy setup carries Jaffe 7.11's monitoring, storm and calcium fac
   assert.match(s.postop, /calcium gluconate IV over 20 min/);
   assert.match(s.concerns, /0\.39%/);
 });
+
+test("M-J7.11 setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(g("setup-thyroglossal-cyst").procedure, /Sistrunk/);
+  assert.match(
+    g("setup-parathyroidectomy").room,
+    /avoid calcium-containing fluids/,
+  );
+  assert.match(
+    g("setup-parathyroidectomy").maintenance,
+    /acidosis raises ionized calcium/,
+  );
+  assert.match(
+    g("setup-parathyroidectomy").postop,
+    /10–20 mL of 10% calcium gluconate over 10 min/,
+  );
+  assert.match(g("setup-parathyroidectomy").procedure, /falsely low SpO₂/);
+  assert.match(g("setup-open-adrenalectomy").room, /10–15 mL\/kg\/h/);
+  assert.match(g("setup-open-adrenalectomy").airway, /bradycardia or asystole/);
+});

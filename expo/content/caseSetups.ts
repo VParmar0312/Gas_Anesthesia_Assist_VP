@@ -364,6 +364,94 @@ export const caseSetups: CaseSetup[] = [
     sources: ["jaffe6-7.11"],
     related: ["mh", "failed-airway", "drip"],
   },
+  {
+    id: "setup-thyroglossal-cyst",
+    title: "Excision of thyroglossal duct cyst (Sistrunk): case setup",
+    aliases: ["thyroglossal duct cyst", "Sistrunk", "midline neck cyst"],
+    summary:
+      "Short midline neck case, often in children; avoid coughing at emergence.",
+    jaffeSection: "7.11",
+    procedure:
+      "Midline cyst at or below the hyoid, removed because of infection risk and a small (under 1%) cancer risk. Transverse incision; the cyst and its tract are followed up past the hyoid, the middle of the hyoid is resected, and the tract is tied at the base of the tongue (Sistrunk procedure). The surgeon may ask for a finger at the base of the tongue to show how far up to dissect. Supine with the neck hyperextended. 1–1.5 h; blood loss 5–10 mL; cefazolin 2 g IV. Pain score 3–4.",
+    preop:
+      "Patients range from 6 months to 30 years, and 40% present before age 10, so plan for a pediatric anesthetic when needed. The anesthetic considerations are those of thyroidectomy (Jaffe 7.11): assess the airway and any thyroid disease, and confirm euthyroid status if thyroid disease coexists. ERAS: consider acetaminophen, and aprepitant with a history of severe PONV (adult doses in the thyroidectomy setup).",
+    room: "As in Jaffe's thyroidectomy considerations (adult figures): standard monitors, one 18 G IV, balanced salt solution 5–8 mL/kg/h. Cefazolin 2 g IV before incision. Nerve monitoring is not part of this operation.",
+    airway:
+      "General endotracheal anesthesia with standard induction, as in Jaffe's thyroidectomy considerations; awake fiberoptic intubation only if a coexisting large goiter compromises the airway.",
+    maintenance:
+      "Standard maintenance. Careful hemostasis before closure; coughing at emergence causes venous congestion and hematoma, so aim for a smooth emergence. Discuss local wound infiltration; PONV prophylaxis with dexamethasone and ondansetron.",
+    positioning:
+      "Supine with the neck hyperextended (shoulder roll); pad pressure points and check the eyes; confirm the tube position after extending the neck.",
+    concerns:
+      "Coughing at emergence causes venous congestion and hematoma, which can compromise the airway; bleeding and infection each under 5%.",
+    postop:
+      "As after thyroidectomy, watch for neck hematoma with airway compromise (open the wound and evacuate; reintubate if obstruction persists). Multimodal analgesia emphasizing acetaminophen and NSAIDs. Mortality under 0.1%.",
+    sources: ["jaffe6-7.11"],
+    related: ["setup-thyroidectomy", "pediatric"],
+  },
+  {
+    id: "setup-parathyroidectomy",
+    title: "Parathyroidectomy: case setup",
+    aliases: [
+      "parathyroidectomy",
+      "hyperparathyroidism",
+      "parathyroid adenoma",
+      "MIP",
+    ],
+    summary:
+      "Control calcium first; no calcium-containing fluids; arterial line for PTH samples; watch for hypocalcemia.",
+    jaffeSection: "7.11",
+    procedure:
+      "Focused (minimally invasive) removal of a localized adenoma, or four-gland exploration if localization fails; success is confirmed by a 50% fall in PTH 5–10 min after excision. Methylene blue (7.5 mg/kg in 500 mL saline, 30 min before) gives falsely low SpO₂; technetium sestamibi may be given 60–90 min before. Nerve monitoring is helpful, especially in reoperations. Supine with a shoulder roll, head up or 30° tilt, gel headrest. 1–2 h; blood loss 25–50 mL; no routine antibiotic. Pain score 3–4.",
+    preop:
+      "Hypercalcemia must be controlled first; symptoms track the rate of rise (under 12 mg/dL usually symptom-free, 12–14 mild, over 16 life-threatening; each 1 g/dL rise in albumin raises total calcium by 0.8 mg/dL). Look for hypovolemia, hypertension (if severe or episodic, exclude pheochromocytoma: MEN 2A), short PR and QT, weakness with enhanced relaxant effect, osteopenia and pathologic fractures, renal stones and dysfunction, low phosphate. Coexisting thyroid nodules may affect the airway. Treatment: saline volume expansion then furosemide; dialysis if dangerous. Tests: ECG, electrolytes, Mg, phosphate, CBC with platelets, BMP. Continue calcium-lowering drugs; stress-dose hydrocortisone 100 mg IV every 8 h if steroids were used.",
+    room: "Standard monitors; arterial line helpful for frequent PTH samples; one 18 G IV; avoid calcium-containing fluids such as lactated Ringer's (use Normosol), 5–8 mL/kg/h. Nerve-monitoring tube and video laryngoscope if monitoring is planned. Expect the low SpO₂ reading after methylene blue.",
+    airway:
+      "Standard induction, restoring volume first in a hypovolemic patient and titrating the induction dose. With nerve monitoring, place the EMG tube with a video laryngoscope and use only a short-acting relaxant for intubation; avoid long-acting relaxants. Take care of osteopenic bones during laryngoscopy. Cervical plexus blocks suit selected patients (a superficial block may be enough for focused surgery), but deep blocks can paralyze the phrenic nerve.",
+    maintenance:
+      "Standard maintenance with relaxant titrated to effect. Avoid both hyper- and hypoventilation: acidosis raises ionized calcium and alkalosis lowers it. Keep hydration and urine output up. Propofol-based TIVA need not be avoided. Draw pre- and post-excision PTH samples when asked. PONV prophylaxis should include dexamethasone and ondansetron.",
+    positioning:
+      "Supine, shoulder roll, head slightly extended and up; position and pad carefully because of osteopenia and fracture risk; check the eyes. A slight head-up tilt reduces bleeding without much air embolism risk.",
+    concerns:
+      "Hypocalcemia (paresthesia, spasm, tetany, laryngospasm, bronchospasm, apnea); recurrent laryngeal nerve injury (hoarseness, or aphonia if bilateral); hematoma with airway compromise (CPAP helps obstruction). Unrecognized pheochromocytoma in MEN 2 can be fatal.",
+    postop:
+      'Usually admitted 24 h for calcium checks and airway watch; the lowest calcium is often on days 4–5, so follow calcium, phosphate and magnesium, and Trousseau and Chvostek signs. Treat severe hypocalcemia with 10–20 mL of 10% calcium gluconate over 10 min, repeated as needed, then oral calcium. Saying "e" checks cord function. Analgesia emphasizing acetaminophen and NSAIDs. Hypocalcemia under 15%, hematoma 1%, nerve palsy under 1%.',
+    sources: ["jaffe6-7.11"],
+    related: [
+      "setup-thyroidectomy",
+      "corrected-calcium",
+      "block-cervical-plexus",
+    ],
+  },
+  {
+    id: "setup-open-adrenalectomy",
+    title: "Open adrenalectomy: case setup",
+    aliases: [
+      "open adrenalectomy",
+      "flank adrenalectomy",
+      "transabdominal adrenalectomy",
+    ],
+    summary:
+      "For large or invasive tumors: epidural option, large-bore access, blood ready; same endocrine plans as laparoscopic.",
+    jaffeSection: "7.11",
+    procedure:
+      "For large tumors (over 5 cm adenocarcinoma or over 8–10 cm masses), malignant pheochromocytoma, invasive masses, or when laparoscopy is unsuitable. Transperitoneal (supine, midline or bilateral subcostal, access to both glands; the right vein drains into the IVC) or extraperitoneal flank (prone jackknife, 12th rib resected; smaller unilateral tumors). Retroperitoneal laparoscopy is an option after previous abdominal surgery. 1–2 h; blood loss 100–250 mL; cefazolin 2 g IV. Pain score 6–8.",
+    preop:
+      "As for laparoscopic adrenalectomy: pheochromocytoma needs weeks of α-blockade before β-blockade, echo and normal pressures; Conn syndrome needs potassium repletion over more than 24 h (5–20 mEq/h), spironolactone, and attention to relaxant sensitivity; Cushing syndrome brings obesity, hypertension, hyperglycemia, fragile skin and veins, osteopenia, and needs steroid cover (hydrocortisone 100 mg every 8 h). ECG, orthostatic vitals, electrolytes, glucose, creatinine; echo if indicated.",
+    room: "Standard monitors and urinary catheter; arterial line (femoral or axillary for pheochromocytoma), central line, PA catheter or TEE as indicated. Two 14–16 G IVs; warm all fluids; balanced salt solution 10–15 mL/kg/h; blood immediately available; cell saver if not cancer. Vasodilators, esmolol, phentolamine, magnesium, vasopressin and epinephrine drawn up for pheochromocytoma (doses in the laparoscopic adrenalectomy setup). Forced-air warming.",
+    airway:
+      "General anesthesia, with an epidural for postoperative analgesia in transabdominal approaches (not in the flank or posterior approach, where it lies in the field): place it before induction and test with 5–7 mL of lidocaine (1% in Jaffe's Cushing and Conn section, 2% without epinephrine in the pheochromocytoma section) for a bilateral segmental block. Gentle induction and relaxation, deep before laryngoscopy; unopposed parasympathetic response to laryngoscopy can cause bradycardia or asystole.",
+    maintenance:
+      "Volatile agent, opioid and relaxant; avoid nitrous oxide (bowel distention). Epidural lidocaine 2% 3–5 mL every 60 min or an infusion of lidocaine 2% or bupivacaine 0.25% at 3–5 mL/h can help (some avoid intraoperative epidural use because the sympathectomy is hard to reverse, especially after a pheochromocytoma is removed). Epidural hydromorphone 0.4–1.0 mg at least 1 h before the end. Keep systemic sedatives modest. Handling the gland can cause severe hypertension and arrhythmia: treat as in the laparoscopic setup; prepare for hypotension after a pheochromocytoma is removed. PONV prophylaxis with dexamethasone and ondansetron.",
+    positioning:
+      "Supine (transperitoneal) or prone jackknife (flank); meticulous padding and taping, especially with glucocorticoid excess (thin skin, osteopenia); check the eyes.",
+    concerns:
+      "Labile hypertension and dysrhythmia with manipulation; hypotension after pheochromocytoma removal (fluids, epinephrine or vasopressin; phenylephrine may fail); significant bleeding, especially near the IVC. Consider postoperative ventilation if unstable, hypothermic or after large fluid shifts.",
+    postop:
+      "Continue pressure monitoring; PACU then ward, or ICU depending on stability (overnight ICU after pheochromocytoma). Pneumothorax (chest radiograph), hypoglycemia (glucose every 1–2 h for 12 h after pheochromocytoma), adrenal insufficiency (steroid replacement after bilateral resection), hypertension. Epidural or PCA analgesia on a ward used to epidural opioids. Mortality under 0.5%; morbidity 1–12% (bleeding under 10%, DVT 0.8%, PE 0.5%).",
+    sources: ["jaffe6-7.11"],
+    related: ["setup-lap-adrenalectomy", "drip", "transfusion"],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({
