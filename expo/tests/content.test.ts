@@ -27,11 +27,12 @@ test("catalog identifiers, sources, related entries and tool/crisis links resolv
   }
   for (const source of Object.values(sources)) {
     if (source.url) assert.equal(new URL(source.url).protocol, "https:");
-    // G-01: a source without a URL must be a textbook citation naming the edition and chapter.
+    // G-01: a source without a URL must be a textbook citation naming the edition and the location in the book:
+    // chapter, appendix, or a numbered section for books organized by section (Jaffe 6e, M-01).
     else
       assert.match(
         `${source.title} ${source.version}`,
-        /(\bed\.|\bedition\b).*\b(ch(apter)?|appendix)\b/i,
+        /(\bed\.|\bedition\b).*\b(ch(apter)?|appendix|section \d+(\.\d+)?)\b/i,
         source.id,
       );
   }

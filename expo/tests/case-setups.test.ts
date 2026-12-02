@@ -1,0 +1,47 @@
+/**
+ * Phase M: case setup template (M-01; content/caseSetups.ts). Every setup fills every section, cites its Jaffe 6e
+ * section, and links resolve.
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { caseSetups, SETUP_SECTIONS } from "../content/caseSetups";
+import { catalog } from "../content/catalog";
+import { sources } from "../content/sources";
+
+test("every setup fills every section, cites Jaffe and links resolve", () => {
+  const ids = new Set(catalog.map((e) => e.id));
+  for (const s of caseSetups) {
+    for (const [k] of SETUP_SECTIONS)
+      assert.ok(s[k].length > 100, `${s.id}.${k}`);
+    assert.ok(
+      s.sources.some((id) => id.startsWith("jaffe6-")),
+      `${s.id}: Jaffe source`,
+    );
+    for (const id of s.sources) assert.ok(sources[id], `${s.id}: ${id}`);
+    for (const id of s.related) assert.ok(ids.has(id), `${s.id} → ${id}`);
+    const entry = catalog.find((e) => e.id === s.id)!;
+    assert.equal(entry.kind, "procedure");
+    assert.equal(
+      entry.quick.length + entry.learn.length,
+      SETUP_SECTIONS.length,
+    );
+  }
+});
+
+test("lap chole setup carries Jaffe 7.7's key numbers", () => {
+  const s = caseSetups.find((x) => x.id === "setup-lap-chole")!;
+  assert.match(s.procedure, /15 mm Hg/);
+  assert.match(s.procedure, /10–12 mm Hg/);
+  assert.match(s.room, /cefazolin 2 g/);
+  assert.match(s.room, /8–12 mL\/kg\/h/);
+  assert.match(s.concerns, /under 12 mm Hg/);
+  assert.match(s.postop, /bile leak about 1%/);
+});
+
+test("the existing lap-chole primer links to the setup", () => {
+  assert.ok(
+    catalog
+      .find((e) => e.id === "lap-chole")!
+      .related.includes("setup-lap-chole"),
+  );
+});

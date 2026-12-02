@@ -1,6 +1,7 @@
 import { labEntries } from "./labs";
 import { pendingTopics } from "./pending";
 import { blockEntries } from "./regional";
+import { setupEntries } from "./caseSetups";
 import {
   appstoreDrugEntries,
   appstoreToolEntries,
@@ -68,7 +69,7 @@ export const procedures: Entry[] = [
       "How will pneumoperitoneum and positioning change your monitoring priorities?",
     ],
     "monitor",
-    ["body", "infusion", "airway"],
+    ["setup-lap-chole", "body", "infusion", "airway"],
   ),
   procedure(
     "hip",
@@ -803,4 +804,5 @@ export const catalog: Entry[] = [
   ...pendingTopics,
   ...labEntries,
   ...blockEntries,
+  ...setupEntries,
 ];

@@ -467,6 +467,21 @@ Object.assign(sources, {
   },
 });
 
+// M-01 (read 2 December 2026).
+Object.assign(sources, {
+  "jaffe6-7.7": {
+    id: "jaffe6-7.7",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., section 7.7 (Laparoscopic General Surgery)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; laparoscopic cholecystectomy: surgical considerations, summary of procedure, anesthetic considerations",
+    url: "",
+    checked: "2026-12-02",
+    scope:
+      "Laparoscopic cholecystectomy: insufflation pressures, ports, time, conversion rates, antibiotic, preop, induction, maintenance, fluids, monitoring, positioning, complications, postop",
+  },
+});
+
 // H-24, H-19 (read 2 December 2026, full text via PubMed Central).
 Object.assign(sources, {
   "dipietro-2025-peng": {
