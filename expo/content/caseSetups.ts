@@ -1011,6 +1011,252 @@ export const caseSetups: CaseSetup[] = [
       "ponv",
     ],
   },
+  {
+    id: "setup-kidney-transplant",
+    title: "Kidney transplantation (deceased or living donor): case setup",
+    aliases: [
+      "renal transplant",
+      "kidney transplant",
+      "deceased donor kidney",
+      "living donor kidney recipient",
+    ],
+    summary:
+      "Rapid sequence (sux only if K⁺ < 5.5), CVP 10–15 before reperfusion, guard the fistula, no bucking.",
+    jaffeSection: "7.12",
+    procedure:
+      "A 3-way Foley is placed after induction; the graft goes in the extraperitoneal iliac fossa through a lower-quadrant curvilinear incision: renal vein to external iliac vein, then renal artery to external iliac artery (iliac vein and artery clamped in turn), then ureter to bladder over a stent; native kidneys stay. The patient should be euvolemic at unclamping, when mannitol 12.5–25 g and furosemide 40–80 mg may be given; immunosuppression (steroid, antilymphocyte preparation) goes in before reperfusion. 1.5–3 h; blood loss 100–200 mL; deceased donor: piperacillin-tazobactam 3.375 g IV within 1 h of incision; living donor: cefazolin 2–3 g IV 1 h before. Pain score 5.",
+    preop:
+      "ESRD on dialysis, often with diabetes, hypertension and CAD; two groups: young and relatively well, or older and chronically ill. Look for pleural effusions, pericarditis or effusion, CHF and dysrhythmias (worse if under-dialyzed), autonomic neuropathy (orthostasis, silent MI, gastroparesis). After dialysis aim for K⁺ 4–5 mEq/L, BUN under 60 mg/dL and creatinine under 10 mg/dL; compare weights before and after dialysis (a loss over 2 kg is significant, as hypovolemia is likely). Acidosis, low calcium and high magnesium may need correction. Severe hyperkalemia: 50 mL of 50% glucose with 10 units regular insulin and 50 mEq sodium bicarbonate IV, plus inhaled albuterol 5–10 puffs. Anemia is common and usually left; platelet dysfunction and low platelets prolong bleeding time. Tests: ECG, creatinine, BUN, electrolytes, Hct, PT, PTT, platelets, liver screen; echo or stress testing as indicated. Gastroparesis: full-stomach precautions, ranitidine 50 mg and metoclopramide 10 mg IV 60 min before. Midazolam 1–2 mg IV; acetaminophen 1000 mg PO; aprepitant 40 mg PO with a history of severe PONV.",
+    room: "Standard monitors, arterial line (not on the fistula side; the axillary artery is an alternative) and central line: CVP is essential, PA catheter only for severe cardiac disease; pulse pressure or stroke volume variation can be used instead. One 14–16 G IV; warmed potassium-free or balanced fluids (Jaffe notes balanced crystalloids with K⁺ are acceptable and preserve acid-base better than saline). Nerve stimulator. Hct, K⁺ and glucose checks.",
+    airway:
+      "General anesthesia with rapid-sequence induction: succinylcholine 1 mg/kg if K⁺ is under 5.5 mEq/L, otherwise rocuronium 1.2 mg/kg or cisatracurium 0.2–0.5 mg/kg; fentanyl 2–5 mcg/kg to blunt the response to laryngoscopy. Spinal, epidural or combined spinal-epidural is possible for kidney transplant if coagulation and platelet function are acceptable, but the hypotension it causes after reperfusion limits it.",
+    maintenance:
+      "Volatile agent with cisatracurium or rocuronium by nerve stimulator; expect prolonged drug effects, avoid drugs mainly excreted by the kidney and avoid meperidine (normeperidine CNS toxicity). Fluids to CVP 10–15 mm Hg, especially after reperfusion, to keep renal blood flow; mannitol 0.25–1 g/kg, furosemide 5–20 mg and norepinephrine may be used; empiric dopamine is no longer recommended. Avoid hypotension after the graft is in.",
+    positioning:
+      "Supine (heels cushioned for kidney-pancreas). Pad the arm with the AV fistula or shunt, keep the cuff and lines off it, and document its bruit every 15 min, as pressure can thrombose it. Check and pad pressure points and protect the eyes.",
+    concerns:
+      "Bucking or coughing at any time after implantation, including emergence, can disrupt the vascular anastomoses and need urgent repair. Hemorrhage, low urine output, hyperkalemia. Mortality 1–2%; other infections 15–40%, lymph or serous leak 3–5% (living donor 1–2%), postoperative bleeding 3–5%, MI 2–3%, ureteral leak or stenosis 2–3%, arterial or venous thrombosis 1–2% each.",
+    postop:
+      "Usually extubated in the OR once airway reflexes return; reverse fully (sugammadex is an option, but the complex is renally cleared, which matters if anuric; dialysis removes it). Replace urine output mL for mL; dialysis may be needed with delayed graft function (more likely after long cold storage). Fluid overload, femoral neuropathy, electrolyte problems. PCA or epidural, expecting prolonged opioid effect; emphasize acetaminophen and avoid hypotension. Tests: Hct, electrolytes, creatinine, BUN.",
+    sources: ["jaffe6-7.12"],
+    related: [
+      "setup-kidney-pancreas-transplant",
+      "setup-donor-nephrectomy",
+      "electrolytes",
+      "reversal",
+    ],
+  },
+  {
+    id: "setup-kidney-pancreas-transplant",
+    title: "Simultaneous pancreas-kidney transplantation: case setup",
+    aliases: [
+      "SPK",
+      "pancreas transplant",
+      "kidney-pancreas transplant",
+      "PAK",
+    ],
+    summary:
+      "Brittle diabetics with CAD and gastroparesis: glucose every 10–30 min, keep it under 300 but not under 150 before reperfusion.",
+    jaffeSection: "7.12",
+    procedure:
+      "For type 1 diabetes with ESRD (also pancreas after kidney, or pancreas alone for brittle diabetes). The pancreas goes in the right iliac fossa (portal vein to external iliac vein, donor Y-graft to the iliac artery, duodenum drained to bowel or bladder) and the kidney in the left, through a lower midline or two lower-quadrant incisions; poorly controlled mesenteric graft vessels can bleed a lot. Immunosuppression before reperfusion: methylprednisolone 125–250 mg and an antilymphocyte preparation; mannitol 0.25–0.5 g/kg on unclamping. 4–6 h; blood loss 250–500 mL; piperacillin-tazobactam 3.375 g IV every 6 h for 5 days and fluconazole 200–400 mg. Pain score 7.",
+    preop:
+      "ESRD on dialysis, often with diabetes, hypertension and CAD; two groups: young and relatively well, or older and chronically ill. Look for pleural effusions, pericarditis or effusion, CHF and dysrhythmias (worse if under-dialyzed), autonomic neuropathy (orthostasis, silent MI, gastroparesis). After dialysis aim for K⁺ 4–5 mEq/L, BUN under 60 mg/dL and creatinine under 10 mg/dL; compare weights before and after dialysis (a loss over 2 kg is significant, as hypovolemia is likely). Acidosis, low calcium and high magnesium may need correction. Severe hyperkalemia: 50 mL of 50% glucose with 10 units regular insulin and 50 mEq sodium bicarbonate IV, plus inhaled albuterol 5–10 puffs. Anemia is common and usually left; platelet dysfunction and low platelets prolong bleeding time. Tests: ECG, creatinine, BUN, electrolytes, Hct, PT, PTT, platelets, liver screen; echo or stress testing as indicated. Gastroparesis: full-stomach precautions, ranitidine 50 mg and metoclopramide 10 mg IV 60 min before. Midazolam 1–2 mg IV; acetaminophen 1000 mg PO; aprepitant 40 mg PO with a history of severe PONV. Pancreas candidates (ages 15–55) are severe diabetics: retinopathy, neuropathy (50%), CAD (25–50%), gastroparesis (25%) and stiff joint syndrome, which can make intubation difficult. Favor mild hyperglycemia over tight control; hold oral agents 12–24 h and reduce or hold insulin, using a sliding scale on the day.",
+    room: "Standard monitors, arterial line and CVP (fistula side spared); NG tube, Foley. One or more 14–16 G IVs with warmed fluids. Glucose meter for checks every 30 min, then every 10 min for the first hour after reperfusion; insulin and dextrose available. Difficult airway equipment for stiff joints. ICU bed.",
+    airway:
+      "General anesthesia with rapid-sequence induction: succinylcholine 1 mg/kg if K⁺ is under 5.5 mEq/L, otherwise rocuronium 1.2 mg/kg or cisatracurium 0.2–0.5 mg/kg; fentanyl 2–5 mcg/kg to blunt the response to laryngoscopy. Spinal, epidural or combined spinal-epidural is possible for kidney transplant if coagulation and platelet function are acceptable, but the hypotension it causes after reperfusion limits it. Stiff joint syndrome: prepare for a difficult intubation.",
+    maintenance:
+      "As for kidney transplant (volatile, nerve-stimulator-guided relaxant, no meperidine, avoid renally excreted drugs, CVP 10–15 mm Hg). Glucose: keep under 300 mg/dL before reperfusion but do not correct to under 150 mg/dL; steroids will raise it. Reperfusion of the pancreas can cause reperfusion injury and instability.",
+    positioning:
+      "Supine (heels cushioned for kidney-pancreas). Pad the arm with the AV fistula or shunt, keep the cuff and lines off it, and document its bruit every 15 min, as pressure can thrombose it. Check and pad pressure points and protect the eyes.",
+    concerns:
+      "Bleeding from the pancreatic graft; dynamic swings in glucose; sudden cardiac arrest from autonomic neuropathy has been reported after pancreas transplant. Mortality 2%; graft thrombosis 5–10%, postoperative bleeding 5–10%, wound infection 2–6%, pancreatitis 2–4%, anastomotic leak 1%.",
+    postop:
+      "ICU for 1–2 days with hourly glucose: it should fall about 50 mg/dL per hour and stay under 200 mg/dL. A rise in amylase and glucose may mean graft failure. Extubate once reflexes return and reversal is complete. PCA or epidural with acetaminophen, avoiding hypotension; PONV prophylaxis (dexamethasone, ondansetron); DVT prophylaxis.",
+    sources: ["jaffe6-7.12"],
+    related: [
+      "setup-kidney-transplant",
+      "setup-pancreatectomy",
+      "electrolytes",
+      "reversal",
+    ],
+  },
+  {
+    id: "setup-donor-nephrectomy",
+    title: "Living-donor nephrectomy (laparoscopic or open): case setup",
+    aliases: [
+      "donor nephrectomy",
+      "laparoscopic donor nephrectomy",
+      "hand-assisted nephrectomy",
+      "live kidney donor",
+    ],
+    summary:
+      "Healthy donor: keep urine output ≥ 1.5 mL/kg/h, normocapnia, pneumoperitoneum < 15 mm Hg.",
+    jaffeSection: "7.12",
+    procedure:
+      "Laparoscopic (usually hand-assisted, left kidney preferred for its longer vein) in over 75% of US donations: lateral decubitus on a beanbag with kidney rest; pneumoperitoneum kept under 15 mm Hg to protect renal perfusion; the patient is fully heparinized before the vessels are stapled and protamine reverses it after. Open: flank incision below the 12th rib, sometimes resecting it; heparin 75 U/kg in some centres. Furosemide and/or mannitol before the artery is clamped. Laparoscopic 2.5–4.5 h, minimal blood loss; open 2–2.5 h, about 100 mL; cefazolin 2–3 g IV. Pain score 3–5 laparoscopic, 7 open.",
+    preop:
+      "Donors must be healthy with normal function in both kidneys (diabetes, HIV, liver disease and cancer exclude donation); check for hypertension and CAD. Tests: creatinine and creatinine clearance, imaging as arranged. Good hydration matters, often IV fluid from the night before. Donors are making a great sacrifice and deserve special care. Midazolam 1–2 mg IV; acetaminophen 1000 mg PO; aprepitant 40 mg PO with a history of severe PONV.",
+    room: "Standard monitors; CVP or arterial line rarely needed. Two 16–18 G IVs, warmed fluids; target urine output at least 1.5 mL/kg/h. Mannitol 0.25–1 g/kg when the kidney is handled and if urine output falls. Heparin and protamine ready. Beanbag, kidney rest, SCDs.",
+    airway:
+      "General anesthesia with standard induction and tracheal intubation; secure the tube well, as it can dislodge when turning from supine to flank. Epidural for an open nephrectomy if wanted; not needed for most laparoscopic ones.",
+    maintenance:
+      "Standard maintenance avoiding long-acting renally excreted drugs; ventilate to normocapnia (hypocapnia may constrict the renal artery). Vigorous hydration; dopamine infusion may be considered to support blood pressure, limiting direct vasoconstrictors. An epidural helps pain but avoid hypotension. Severe hemorrhage is possible because vessels are divided close to the aorta and IVC; pneumothorax is possible, especially with 12th rib resection.",
+    positioning:
+      "Lateral decubitus over a cushioned beanbag with the kidney rest raised slightly; pillows and an axillary roll prevent compression injury; check and pad pressure points and protect the eyes. The table is flexed, then straightened for closure.",
+    concerns:
+      "Mortality under 0.1%. Laparoscopic: ileus 2–5%, urinary retention 2–5%, wound infection 1–2%, bleeding 0.1–0.5%. Open: ileus 5–10%, urinary retention 5–10%, pneumothorax 1%.",
+    postop:
+      "Routine extubation in the OR; PACU then ward. PCA or epidural opioid (avoid hypotension) with acetaminophen and NSAIDs; PONV prophylaxis with dexamethasone and ondansetron. Watch for pneumothorax, bleeding, ileus and electrolyte problems. Tests: CXR, Hct, electrolytes, BUN and creatinine.",
+    sources: ["jaffe6-7.12"],
+    related: [
+      "setup-kidney-transplant",
+      "setup-graft-nephrectomy",
+      "setup-lap-adrenalectomy",
+      "ponv",
+    ],
+  },
+  {
+    id: "setup-graft-nephrectomy",
+    title: "Transplant (graft) nephrectomy: case setup",
+    aliases: [
+      "transplant nephrectomy",
+      "allograft nephrectomy",
+      "graft nephrectomy",
+    ],
+    summary:
+      "Back on dialysis, friable graft: large-bore access, blood available, stress-dose steroids if on them.",
+    jaffeSection: "7.12",
+    procedure:
+      "Removal of a failed kidney graft through the original incision: early (first month) for primary nonfunction, vascular thrombosis or refractory rejection, extracapsular; late for irreversible rejection, infection or hypertension, often intracapsular with a clamp high on the hilum because adhesions are dense; the swollen graft can fracture and bleed heavily, so this step is done fast. 1–2.5 h; blood loss 200–1000 mL; cefazolin 2–3 g IV. Pain score 5.",
+    preop:
+      "Most have returned to dialysis and immunosuppression has been stopped; same comorbidities as transplant candidates (CAD 40%, hypertension, neuropathy, hyperparathyroidism). Check timing of dialysis, K⁺, volume status, Hct and coagulation; give a stress dose of steroids if on chronic steroids. Gastroparesis: full-stomach precautions. Blood cross-matched. Midazolam 1–2 mg IV; acetaminophen 1000 mg PO.",
+    room: "Standard monitors; large-bore IV access for resuscitation; packed red cells available. Arterial line if comorbidity or expected bleeding warrants it (not on the fistula side). Warmed fluids. Pad and protect the AV fistula or shunt.",
+    airway:
+      "General anesthesia with tracheal intubation; rapid sequence if gastroparesis or full stomach; succinylcholine only if K⁺ is under 5.5 mEq/L, otherwise rocuronium or cisatracurium. Avoid drugs mainly cleared by the kidney.",
+    maintenance:
+      "Standard maintenance with nerve-stimulator-guided relaxant; avoid renally excreted drugs and meperidine. Be ready for sudden heavy bleeding during the intracapsular dissection; give blood to losses. After the hilum is clamped the surgeon confirms distal pulses.",
+    positioning:
+      "Supine. Pad the arm with the AV fistula or shunt and keep the cuff and lines off it; check its bruit. Check and pad pressure points and protect the eyes.",
+    concerns:
+      "Exsanguinating hemorrhage under 1%; iliac vessel injury; hyperkalemia. Mortality 1–3%; overall morbidity 3–5%, wound infection 3–5%, abscess 1–2%.",
+    postop:
+      "PCA for pain, then PACU and ward. Watch Hct, K⁺ and the AV fistula. PONV prophylaxis with dexamethasone and ondansetron.",
+    sources: ["jaffe6-7.12"],
+    related: [
+      "setup-kidney-transplant",
+      "transfusion",
+      "electrolytes",
+      "massive-transfusion",
+    ],
+  },
+  {
+    id: "setup-liver-transplant",
+    title: "Liver transplantation: case setup",
+    aliases: [
+      "orthotopic liver transplant",
+      "OLT",
+      "OLTx",
+      "piggyback liver transplant",
+      "venovenous bypass",
+    ],
+    summary:
+      "Three phases; before unclamping: normal pH and ionized Ca²⁺, K⁺ < 4.5, epinephrine, CaCl₂ and bicarbonate drawn up.",
+    jaffeSection: "7.12",
+    procedure:
+      "Hepatectomy (can be bloody with portal hypertension, coagulopathy or prior upper abdominal surgery), anhepatic phase (implantation, with caval cross-clamping, venovenous bypass or the piggyback technique that leaves the cava in place), then reperfusion, hepatic artery and bile duct reconstruction. Bilateral subcostal incision with midline extension. 4–12 h; average blood loss 6 units (range 0–100 units); third-generation cephalosporin (e.g., cefotaxime 1 g every 3 h) or a broad-spectrum penicillin before incision; methylprednisolone 250–1000 mg before reperfusion. Pain score 7–8.",
+    preop:
+      "Often multiorgan failure. Hypoxemia (ascites, effusions, hepatopulmonary syndrome) with respiratory alkalosis; hyperdynamic circulation (high CO, low SVR poorly responsive to α-agonists), possible cirrhotic or alcoholic cardiomyopathy, pericardial effusion, portopulmonary hypertension (very high risk); stress echo, then catheterization if abnormal. Encephalopathy; in fulminant failure raised ICP causes 40% of deaths (ICP monitoring). Hepatorenal syndrome, hyponatremia, possible hypokalemia; consider preoperative dialysis and intraoperative CVVH. Coagulopathy (all factors but VIII low), low platelets, fibrinolysis, low-grade DIC. Increased sensitivity to most drugs. Slow gastric emptying: H2 blocker and full-stomach precautions; avoid IM injections; little or no premedication. Tests: ABG, CXR, ECG, echo, bilirubin, PT, PTT, platelets, fibrinogen, FSP, TEG, ammonia, albumin, electrolytes, glucose, creatinine.",
+    room: "Two 10 Fr rapid-infusion lines (right antecubital, left IJ or EJ; right IJ kept for bypass), rapid-infusion system able to give 1.5 L/min, cell salvage (stop before biliary reconstruction and with cancer, hepatitis B or SBP). Radial arterial line for sampling and often a femoral arterial line; PA catheter with SvO₂ (placed with ultrasound); TEE with care (varices); 5-lead ECG; bladder temperature. Blood ready: about 20 units PRBC, 20 units FFP, 2 units platelets. Plasma-Lyte A or Normosol preferred over saline or LR. Warming blanket, humidified gases, plastic wraps. Anesthesia technologist and lab runner; notify lab and blood bank.",
+    airway:
+      "Rapid-sequence induction with cricoid pressure: fentanyl 2–5 mcg/kg just before, etomidate 0.3 mg/kg and succinylcholine 1–2 mg/kg. No nitrous oxide (bowel distension, air embolism).",
+    maintenance:
+      "Fentanyl 10–50 mcg/kg with a volatile agent and a benzodiazepine for amnesia when the volatile must be off; FiO₂ above 0.5, PaCO₂ about 35 mm Hg, ± PEEP 5 cm H₂O; relaxant maintained. Preanhepatic: replace blood with PRBC and FFP, cryoprecipitate and platelets as needed but avoid hypercoagulability before unheparinized bypass; calcium for citrate (about 500 mg per 1000 mL of products); treat hyperkalemia; base deficit over 5 mEq/L with bicarbonate or THAM (mL of 0.3 M THAM = lean body weight in kg × base deficit); avoid α-agonists. Bypass flow at least 1 L/min. Anhepatic: keep volume without overload. Before unclamping: pH and ionized calcium normal, K⁺ under 4.5 mEq/L, CaCl₂, bicarbonate and epinephrine ready. Reperfusion syndrome: bradycardia and hypotension (30% have MAP under 70% of baseline), conduction block, high right-sided pressures; give epinephrine 10 mcg increments, CaCl₂ and bicarbonate; avoid high venous pressure (graft congestion). After the arterial anastomosis keep MAP above 65 mm Hg. TEG-guided therapy (Jaffe Table 7.12-3): FFP 2 U for R over 15 min, platelets 10 U for MA under 40 mm, cryoprecipitate 6–12 U for α under 40° with normal MA, aminocaproic acid 1 g for severe fibrinolysis, protamine 50 mg for heparin effect.",
+    positioning:
+      "Supine with arms tucked (left arm and groin out if bypass is planned); very well padded table and arm boards, head on foam, pad retractor posts where they meet the arms and the radial nerve. Wrap head, arms and legs in plastic; drapes that keep the patient out of pooled fluid. Protect the eyes.",
+    concerns:
+      "Massive hemorrhage, coagulopathy and fibrinolysis, hyperkalemic arrest at reperfusion, air or thromboembolism (caval unclamping, bypass), right heart failure, metabolic acidosis, hypothermia. Mortality 3% at 1 year; infection 20–50%, biliary stricture or leak 5–15%, retransplantation 6–14%, primary nonfunction 2–5%, hepatic artery thrombosis 0–6%, portal vein thrombosis 1–4%.",
+    postop:
+      "Stay intubated; ICU for 1–2 days, ventilated until stable. Serial LFTs, PT, ammonia, lactate, TEG and bile output: lactate should clear and PT improve; metabolic alkalosis often follows. Graft failure shows as rising LFTs, lactic acidosis, coagulopathy, hypoglycemia and poor bile. Hypertension, hypokalemia, low calcium, high sodium. Fentanyl analgesia, peptic ulcer prophylaxis, immunosuppression and infection control.",
+    sources: ["jaffe6-7.12"],
+    related: [
+      "massive-transfusion",
+      "mtp-tally",
+      "corrected-calcium",
+      "setup-donor-hepatectomy",
+    ],
+  },
+  {
+    id: "setup-donor-hepatectomy",
+    title: "Living liver donor hepatectomy: case setup",
+    aliases: [
+      "living donor liver",
+      "donor hepatectomy",
+      "right lobe donor",
+      "left lateral segmentectomy donor",
+    ],
+    summary:
+      "Healthy donor, inflow kept open during transection: blood ready, low CVP, heparin before division.",
+    jaffeSection: "7.12",
+    procedure:
+      "Right or left lobectomy (about 60% or 40% of the liver; left lateral segment about 25% for a child) through a midline incision with subcostal extension, after intraoperative ultrasound and cholangiogram (cholecystectomy included). Unlike tumor resection, inflow is not tied before parenchymal transection, so bleeding can be significant; mobilizing the lobe off the vena cava can drop blood pressure. Heparin 80–100 U/kg before the vessels are divided. 3–5 h; blood loss 250–500 mL; ampicillin 1 g and ceftriaxone 1 g IV. The donor operation starts first. Pain score 7–9.",
+    preop:
+      "Fully screened healthy donors (ages 18–55); diabetes, hypertension or organ disease excludes donation. Possible preoperative autologous donation of 1–2 units, and acute normovolemic hemodilution (1 unit of whole blood removed) if Hct is 40% or more. Discuss an epidural (usually placed before induction) or TAP blocks. Type and cross 2–4 units. Midazolam 1–2 mg IV; aprepitant 40–80 mg PO with a history of severe PONV. Jaffe's hepatic section notes DVT prophylaxis often starts with LMWH 2–12 h before surgery.",
+    room: "Standard monitors, urine output, arterial line and CVP; two 14–16 G IVs, fluid warmer, humidified gases, rapid-infusion system and cell salvage. At least 2 units PRBC ahead. Phenylephrine and epinephrine infusions ready. Forced-air warmer.",
+    airway:
+      "General anesthesia with tracheal intubation and standard induction after restoring intravascular volume; the epidural, if chosen, is usually placed before induction. Jaffe reserves rapid-sequence induction in hepatic surgery for trauma or ascites.",
+    maintenance:
+      "Standard maintenance. Low CVP (under 5 mm Hg) reduces hepatic venous congestion and bleeding but raises the risk of renal injury; euvolemia (CVP 7–10 mm Hg) bleeds more. Expect hypotension while the lobe is lifted off the vena cava. After major resection cardiac output and heart rate rise and SVR falls. Give heparin 80–100 U/kg when the surgeon asks.",
+    positioning:
+      "Supine with arms tucked; pad pressure points carefully for a 3–5 h case and protect the eyes; keep the patient warm with forced air.",
+    concerns:
+      "Hemorrhage from the cut surface or vena cava; postoperative liver dysfunction from loss of liver mass. 34 donor deaths reported worldwide in about 11,553 donor operations (to August 2010); infection 15%, biliary leak 8%, reoperation 3–5%, acute hepatic failure under 0.1%.",
+    postop:
+      "ICU overnight or surgical floor; stay 5–7 days. Watch liver function, glucose (hypoglycemia), electrolytes, bleeding; over 90% of hepatic resection patients have some respiratory complication. Epidural or PCA with TAP blocks and nonopioids; IV acetaminophen only as liver function allows. PONV prophylaxis with dexamethasone and ondansetron.",
+    sources: ["jaffe6-7.12", "jaffe6-7.5"],
+    related: [
+      "setup-liver-transplant",
+      "transfusion",
+      "block-tap",
+      "neuraxial-dose",
+    ],
+  },
+  {
+    id: "setup-organ-procurement",
+    title: "Multiorgan procurement (brain-dead donor): case setup",
+    aliases: [
+      "organ procurement",
+      "organ donor",
+      "brain-dead donor",
+      "DCD",
+      "donation after circulatory death",
+    ],
+    summary:
+      "Treat as a live patient until cross-clamp: MAP > 70, UO > 1 mL/kg/h, relaxant for reflexes; FiO₂ < 40% if lungs are taken.",
+    jaffeSection: "7.12",
+    procedure:
+      "Sternotomy and laparotomy from sternal notch to pubis; aorta and IVC dissected first so a flush line can go in fast if the donor arrests; liver, pancreas (Betadine/amphotericin B through the NG tube), heart, lungs and kidneys mobilized; heparin 30,000 U (300 U/kg) just before the supraceliac aortic cross-clamp and cold flush. About 4 h (rapid-flush technique 1.5 h); blood loss about 200 mL; ampicillin 1 g and ceftriaxone 1 g IV. Anesthetic care ends at aortic cross-clamp (for lung donors, at extubation). In donation after circulatory death, withdrawal of support is run by a separate team and the procurement starts after death is declared.",
+    preop:
+      "Verify documented brain death (by physicians outside the procurement), the death certificate and family consent. Expect hypotension (neurogenic shock, hypovolemia from diabetes insipidus, osmotic diuresis or bleeding), early catecholamine storm, dysrhythmias, atropine-resistant bradycardia, diabetes insipidus, hypothermia and coagulopathy. Goals: MAP over 70 mm Hg, SBP over 100 mm Hg, CVP 4–8 cm H₂O, PCWP 12 mm Hg or less, urine output over 1 mL/kg/h, Hct over 30% (Hgb over 7–8 g/dL). Ventilation: tidal volume 8–10 mL/kg, PaCO₂ 30–35, pH 7.35–7.45, PaO₂ 75–150 mm Hg, PEEP 3–5 (not over 7.5) cm H₂O, PIP under 30; lung-protective 6–8 mL/kg with PEEP 8–10 may be considered for lung donors, and FiO₂ stays under 40% if lungs are procured. Confirm tube position. Tests: frequent ABG, electrolytes and osmolality, Hgb, PT, PTT, platelets, echo.",
+    room: "Arterial line, CVP, urine output; one or two 14–16 G IVs; balanced salt solution 2–4 mL/kg/h plus colloid and PRBC for third-space losses. Inotropes and pressors running or ready (dopamine 2–10 mcg/kg/min, then dobutamine 3–15 or epinephrine 0.1–1.0 mcg/kg/min, then norepinephrine); isoproterenol or pacing for bradycardia; SNP or esmolol for a hypertensive crisis. Warm room, forced air, warm fluids, heated humidified gases. Hourly ABG, Hgb, electrolytes and glucose (every 30–60 min for lung donors).",
+    airway:
+      "Already intubated. Ventilate as in the ICU; start FiO₂ 100% until the first ABG unless lungs are procured (then 40% or less). Give a long-acting neuromuscular blocker at the start, and more as needed, to stop spinal reflex movement and help retraction.",
+    maintenance:
+      "Reflex hypertension with surgical stimulation is common: wean pressors and use isoflurane, SNP or nitroglycerin. Volume first, then inotropes for hypotension. Oliguria: volume, dopamine 2–3 mcg/kg/min, then furosemide or mannitol with the transplant team. Diabetes insipidus: vasopressin or DDAVP to urine output under 1.5–3 mL/kg/h, stopped at least 1 h before cross-clamp. No dextrose solutions; no aminocaproic acid. PGE1 before cross-clamp causes profound hypotension. Methylprednisolone 30 mg/kg at least 2 h before retrieval. Deflate the lungs for sternotomy. If the donor arrests, give CPR and proceed quickly to cross-clamp and flush for the abdominal organs.",
+    positioning:
+      "Supine. Keep core temperature above 34–35 °C (bladder or esophageal probe): warm the room, use forced air, insulate exposed areas and warm all fluids and inspired gases.",
+    concerns:
+      "Hypotension, dysrhythmias, cardiac arrest, coagulopathy or DIC, hypothermia (below 32 °C: dysrhythmia, cold diuresis, pancreatitis), hyperglycemia, and ventilation problems during heart-lung dissection, which must be told to the team at once.",
+    postop:
+      "Stop monitoring and support at aortic cross-clamp; for lung or heart-lung procurement continue ventilation (about 4 breaths/min or as the team directs), suction, and extubate when asked, which ends anesthetic care. There is no recovery phase.",
+    sources: ["jaffe6-7.12"],
+    related: [
+      "lung-protective",
+      "massive-transfusion",
+      "electrolytes",
+      "setup-liver-transplant",
+    ],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({

@@ -214,3 +214,34 @@ test("M-J7.9 peritoneal and hernia setups carry Jaffe's key facts", () => {
   );
   assert.match(g("setup-dehiscence").concerns, /Mortality 5–10%/);
 });
+
+test("M-J7.12 transplant setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(
+    g("setup-kidney-transplant").airway,
+    /succinylcholine 1 mg\/kg if K⁺ is under 5\.5 mEq\/L/,
+  );
+  assert.match(g("setup-kidney-transplant").maintenance, /CVP 10–15 mm Hg/);
+  assert.match(
+    g("setup-kidney-transplant").preop,
+    /50 mL of 50% glucose with 10 units regular insulin/,
+  );
+  assert.match(
+    g("setup-kidney-pancreas-transplant").maintenance,
+    /under 300 mg\/dL .* not correct to under 150 mg\/dL/,
+  );
+  assert.match(g("setup-donor-nephrectomy").room, /at least 1\.5 mL\/kg\/h/);
+  assert.match(g("setup-graft-nephrectomy").procedure, /200–1000 mL/);
+  assert.match(g("setup-liver-transplant").maintenance, /K⁺ under 4\.5 mEq\/L/);
+  assert.match(
+    g("setup-liver-transplant").maintenance,
+    /lean body weight in kg × base deficit/,
+  );
+  assert.match(
+    g("setup-liver-transplant").maintenance,
+    /FFP 2 U for R over 15 min/,
+  );
+  assert.match(g("setup-donor-hepatectomy").procedure, /80–100 U\/kg/);
+  assert.match(g("setup-organ-procurement").preop, /MAP over 70 mm Hg/);
+  assert.match(g("setup-organ-procurement").airway, /40% or less/);
+});

@@ -553,6 +553,32 @@ Object.assign(sources, {
   },
 });
 
+// M-J7.12 transplantation (read 3 December 2026); 7.5 only for its hepatic-resection section, which 7.12 cites for the liver donor.
+Object.assign(sources, {
+  "jaffe6-7.12": {
+    id: "jaffe6-7.12",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., section 7.12 (Liver/Kidney/Pancreas Transplantation)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; kidney transplantation, simultaneous pancreas-kidney transplantation, living-donor and transplant nephrectomy, liver transplantation, living-donor liver transplantation, multiorgan procurement",
+    url: "",
+    checked: "2026-12-03",
+    scope:
+      "Dialysis targets, hyperkalemia treatment, rapid-sequence induction and relaxant choice, CVP and glucose targets, liver transplant phases, reperfusion preparation, TEG-guided therapy (Table 7.12-3), THAM dosing, donor management goals and drugs",
+  },
+  "jaffe6-7.5": {
+    id: "jaffe6-7.5",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., section 7.5 (Hepatic Surgery)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; anesthetic considerations for hepatic procedures (hepatic resection, hepatorrhaphy)",
+    url: "",
+    checked: "2026-12-03",
+    scope:
+      "Low versus normal CVP during resection, vascular occlusion, fluids 10–20 mL/kg/h, blood ahead, postoperative liver function and respiratory complications",
+  },
+});
+
 // H-24, H-19 (read 2 December 2026, full text via PubMed Central).
 Object.assign(sources, {
   "dipietro-2025-peng": {
