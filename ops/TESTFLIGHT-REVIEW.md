@@ -8,7 +8,7 @@ at, the source used and where the change is logged.
 **How to use it in TestFlight:** open each route in the app (Library search finds every entry by name), compare with
 the source, and write the result in the last column. Answers move to `ops/DECISIONS.md` like any owner decision.
 
-**Status on 2 December 2026 (twenty-fifth run):** 34 items. Phase V (verification of every v1 drug, calculator and protocol against the
+**Status on 2 December 2026 (twenty-fifth run):** 35 items. Phase V (verification of every v1 drug, calculator and protocol against the
 textbooks, 98 ledger rows) adds items here as each row is done.
 
 | # | Area and where in the app | What to check | Source used | Logged in | Attending result |
@@ -47,3 +47,4 @@ textbooks, 98 ledger rows) adds items here as each row is done.
 | 32 | **Regional atlas: femoral, fascia iliaca, adductor canal, popliteal sciatic (new).** Library → each block by name | Fascia iliaca 30–50 mL infrainguinal and 50–60 mL suprainguinal; adductor canal 15–20 mL; saphenous 5–10 mL; femoral and popliteal pages give the spread endpoint, not a volume (the chapter gives none); no weight bearing after a femoral block | M&M 7e ch 46 | H-11, H-12, H-13, H-23 | |
 | 33 | **Regional atlas: trunk blocks (new).** Library → Paravertebral; Erector spinae plane; Pecs I/II and serratus anterior; TAP; Rectus sheath; Quadratus lumborum | Paravertebral levels by surgery and 5–10 mL per level; ESP 30–50 mL; Pecs 10–15 mL each, serratus 20–30 mL at 1–3 cm; TAP about 30 mL per side; rectus sheath 20 mL bilateral; QL 20–30 mL per approach | M&M 7e ch 46 | H-14 to H-18, H-25 | |
 | 34 | **Regional atlas: ankle and cervical plexus (new).** Library → Ankle block; Cervical plexus block | Ankle: 5 mL per nerve, no epinephrine; cervical plexus superficial 5–10 mL dilute, deep 5 mL at C2–C4 | M&M 7e ch 46 | H-26, H-27 | |
+| 35 | **Pre-block checklist and block note (new).** OR → Tools → Pre-block checklist and block note | The 13 checks (wording and whether anything an attending expects is missing, for example a formal time-out script), the emergency drug list, 30 minutes of observation, the note format | Barash 9e ch 36; M&M 7e ch 46 | H-34 | |
