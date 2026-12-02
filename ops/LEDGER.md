@@ -491,7 +491,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | M-J7.8 Setups: Jaffe 7.8 Pancreatic Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
 | M-J7.9 Setups: Jaffe 7.9 Peritoneal Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
 | M-J7.10 Setups: Jaffe 7.10 Breast Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
-| M-J7.11 Setups: Jaffe 7.11 Endocrine Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J7.11 Setups: Jaffe 7.11 Endocrine Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines 2026-12-03 (29th): thyroidectomy done (setup-thyroidectomy); remaining: thyroglossal duct cyst (file 1258_ p 112), parathyroidectomy (p 129), open adrenalectomy (pp 139 to 1400_ p 18; laparoscopic adrenalectomy already in setup-lap-adrenalectomy) |
 | M-J7.12 Setups: Jaffe 7.12 Liver/Kidney/Pancreas Transplantation | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
 | M-J7.13 Setups: Jaffe 7.13 Trauma Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
 | M-J8.1 Setups: Jaffe 8.1 Gynecologic Oncology | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
