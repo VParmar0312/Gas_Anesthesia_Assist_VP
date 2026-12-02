@@ -534,11 +534,11 @@ Object.assign(sources, {
     title:
       "Anesthesiologist's Manual of Surgical Procedures, 6th ed., section 7.2 (Stomach Surgery)",
     version:
-      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; anesthetic considerations following operations for peptic ulcer disease (gastric resection, perforation repair, duodenotomy)",
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; gastric resections, gastric or duodenal perforation, open operations for morbid obesity, gastrostomy (Stamm, Janeway, PEG), and the anesthetic considerations following operations for peptic ulcer disease",
     url: "",
     checked: "2026-12-03",
     scope:
-      "Aspiration prophylaxis doses, rapid-sequence induction, thoracic and lumbar epidural dosing, fluids 8–12 mL/kg/h, extubation criteria",
+      "Aspiration prophylaxis doses, rapid-sequence induction, thoracic and lumbar epidural dosing, fluids 8–12 mL/kg/h, extubation criteria; bariatric preoperative evaluation, weight-based induction, ventilation and positioning",
   },
 });
 

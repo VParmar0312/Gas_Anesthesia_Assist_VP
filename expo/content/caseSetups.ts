@@ -1918,6 +1918,148 @@ export const caseSetups: CaseSetup[] = [
       "neuraxial-dose",
     ],
   },
+  {
+    id: "setup-gastrectomy",
+    title: "Open total or partial gastrectomy: case setup",
+    aliases: [
+      "gastrectomy",
+      "total gastrectomy",
+      "subtotal gastrectomy",
+      "Billroth II",
+      "gastric cancer resection",
+    ],
+    summary:
+      "Malnourished cancer patients; pull the gastric tube back before stapling; bleeding from short gastrics.",
+    jaffeSection: "7.2",
+    procedure:
+      "For gastric adenocarcinoma or GIST: upper midline (or subcostal) incision, omentectomy and lymph nodes, ligation of gastric vessels (short gastric and left gastric vessels can bleed, and the spleen can tear); total gastrectomy with Roux-en-Y esophagojejunostomy, or partial with Billroth I, Billroth II or Roux reconstruction; often a feeding jejunostomy. Pull the gastric tube well back into the esophagus, confirmed by the surgeon, before the stomach is stapled. Total 2–4 h, blood loss 500 mL or more open (100–500 mL laparoscopic); partial 1.5–2 h, 100–500 mL; cefazolin or cefotetan 2 g IV; SCDs and subcutaneous heparin. Pain score 7–8.",
+    preop:
+      "Two groups: emergencies after bleeding or perforation (often unstable; resuscitate fast) and gastric cancer. Bleeding raises aspiration risk of blood and gastric contents; consider hypovolemia with active bleeding or peritonitis (orthostatics); GI losses upset electrolytes and renal function; acute or chronic blood loss. Tests: CBC with platelets, PT/PTT if coagulopathy is suspected, electrolytes, BUN, creatinine, ECG as indicated, CXR and ABG if aspiration occurred. Midazolam 1–2 mg; ranitidine 50 mg IV slowly, metoclopramide 10 mg IV 1 h before and sodium citrate 30 mL PO 10 min before; acetaminophen 1000 mg PO; aprepitant 40–80 mg PO with a history of severe PONV; discuss a thoracic epidural or TAP block. Gastric cancer patients are mostly over 50 with weight loss, anemia and malnutrition, and a high VTE risk.",
+    room: "Standard monitors and urine output ± arterial line and CVP. One or two 14–16 G IVs, fluid warmer; balanced salt solution 8–12 mL/kg/h for large third-space losses (more with an epidural); type and screen, consider cross-match of 2–4 U PRBC. Forced-air warmer, warming blanket, warm room, patient covered until prep.",
+    airway:
+      "Rapid-sequence induction with cricoid pressure (gastric disease or upper GI bleeding); restore volume with colloid, crystalloid or blood first and titrate the induction dose. Epidural before induction only if stable and not coagulopathic (test with 5–7 mL of 1% lidocaine).",
+    maintenance:
+      "Balanced anesthesia (volatile and/or propofol infusion) with multimodal analgesia and nerve-stimulator-guided relaxation (needed for closure); agree on an NG tube, or use an OG tube to empty the stomach. Epidural: 2% lidocaine with 1:200,000 epinephrine 2–4 mL thoracic (3–6 mL lumbar every 60–90 min) or infusion 2–4 mL/h thoracic (2–5 mL/h lumbar); hydromorphone load 0.4–0.6 mg thoracic (0.6–1.0 mg lumbar) at least 1 h before the end. Platelets, FFP and cryoprecipitate by laboratory tests.",
+    positioning:
+      "Supine with arms out on padded boards. Check and pad pressure points and protect the eyes; keep the patient covered and warm until prep.",
+    concerns:
+      "Accidental stapling of the gastric tube; bleeding from short gastric or left gastric vessels or a splenic tear; en bloc resections (spleen, colon, pancreas) add blood loss. Mortality 0–22% for total and 0–1.8% for partial (over 10% if emergent); pulmonary complications 15%, reoperation 0–5%, leak, sepsis, VTE.",
+    postop:
+      "PACU then ward or ICU; ± NG suction. Extubate if stable, normothermic, cooperative, fully reversed and without pulmonary compromise. Watch for PONV, bleeding, VTE, ileus and hypothermia. Epidural or PCA with TAP blocks and nonopioids; PONV prophylaxis with dexamethasone and ondansetron. Early feeding, Foley removal and mobilization; DVT prophylaxis; CXR if a central line was placed.",
+    sources: ["jaffe6-7.2"],
+    related: [
+      "setup-duodenotomy",
+      "setup-perforated-ulcer-open",
+      "neuraxial-dose",
+      "block-tap",
+    ],
+  },
+  {
+    id: "setup-perforated-ulcer-open",
+    title: "Open repair of perforated gastric or duodenal ulcer: case setup",
+    aliases: [
+      "Graham patch",
+      "omental patch",
+      "perforated ulcer open",
+      "peritonitis",
+    ],
+    summary:
+      "Peritonitis and a full stomach: resuscitate, rapid sequence, relaxation for closure.",
+    jaffeSection: "7.2",
+    procedure:
+      "Upper midline incision (or laparoscopy, see that setup): suture closure with an omental (Graham) patch for duodenal perforation; gastric perforation is biopsied and closed or resected because of cancer risk; occasionally a vagotomy and pyloroplasty in stable patients who failed medical treatment; irrigation and NG suction. About 1 h; minimal blood loss; cefotetan 2 g IV or an extended-spectrum penicillin. Pain score 7 open (3 laparoscopic).",
+    preop:
+      "Two groups: emergencies after bleeding or perforation (often unstable; resuscitate fast) and gastric cancer. Bleeding raises aspiration risk of blood and gastric contents; consider hypovolemia with active bleeding or peritonitis (orthostatics); GI losses upset electrolytes and renal function; acute or chronic blood loss. Tests: CBC with platelets, PT/PTT if coagulopathy is suspected, electrolytes, BUN, creatinine, ECG as indicated, CXR and ABG if aspiration occurred. Midazolam 1–2 mg; ranitidine 50 mg IV slowly, metoclopramide 10 mg IV 1 h before and sodium citrate 30 mL PO 10 min before; acetaminophen 1000 mg PO; aprepitant 40–80 mg PO with a history of severe PONV; discuss a thoracic epidural or TAP block. Usually peritonitis from H. pylori or NSAID ulcers; steroids, alcohol and smoking add risk; gastric perforation in women over 65 is increasing.",
+    room: "Standard monitors and urine output ± arterial line and CVP. One or two 14–16 G IVs, fluid warmer; balanced salt solution 8–12 mL/kg/h for large third-space losses (more with an epidural); type and screen, consider cross-match of 2–4 U PRBC. Forced-air warmer, warming blanket, warm room, patient covered until prep.",
+    airway:
+      "Rapid-sequence induction with cricoid pressure (gastric disease or upper GI bleeding); restore volume with colloid, crystalloid or blood first and titrate the induction dose. Epidural before induction only if stable and not coagulopathic (test with 5–7 mL of 1% lidocaine).",
+    maintenance:
+      "Balanced anesthesia (volatile and/or propofol infusion) with multimodal analgesia and nerve-stimulator-guided relaxation (needed for closure); agree on an NG tube, or use an OG tube to empty the stomach. Epidural: 2% lidocaine with 1:200,000 epinephrine 2–4 mL thoracic (3–6 mL lumbar every 60–90 min) or infusion 2–4 mL/h thoracic (2–5 mL/h lumbar); hydromorphone load 0.4–0.6 mg thoracic (0.6–1.0 mg lumbar) at least 1 h before the end. Platelets, FFP and cryoprecipitate by laboratory tests.",
+    positioning:
+      "Supine with arms out on padded boards. Check and pad pressure points and protect the eyes; keep the patient covered and warm until prep.",
+    concerns:
+      "Sepsis and aspiration. Mortality 5–15% depending on the population; pneumonia, abscess, sepsis, wound infection, reperforation.",
+    postop:
+      "PACU then ward; NG suction. Extubate if stable, normothermic, cooperative, fully reversed and without pulmonary compromise. Watch for PONV, bleeding, VTE, ileus and hypothermia. Epidural or PCA with TAP blocks and nonopioids; PONV prophylaxis with dexamethasone and ondansetron. Early feeding, Foley removal and mobilization; DVT prophylaxis; CXR if a central line was placed.",
+    sources: ["jaffe6-7.2"],
+    related: [
+      "setup-lap-perforated-ulcer",
+      "setup-gastrectomy",
+      "setup-duodenotomy",
+      "ponv",
+    ],
+  },
+  {
+    id: "setup-open-bariatric",
+    title: "Open bariatric surgery (gastric bypass or sleeve): case setup",
+    aliases: [
+      "open gastric bypass",
+      "open sleeve gastrectomy",
+      "open bariatric",
+      "duodenal switch",
+    ],
+    summary:
+      "Ramp, RSI with propofol by lean weight and sux by total weight, avoid Trendelenburg, recover sitting up.",
+    jaffeSection: "7.2",
+    procedure:
+      "Open approaches are chosen for selected patients (e.g., previous upper abdominal surgery): Roux-en-Y gastric bypass (stapled small proximal pouch drained by a Roux limb), sleeve gastrectomy, biliopancreatic diversion with duodenal switch, or adjustable band. Midline incision, large table and heavy retractors; 2–3 h; blood loss under 500 mL; cefazolin 3 g IV (2 g if under 120 kg); heparin 5000 U subcutaneously 2 h before then every 12 h (boots may not fit). Allow about 20 min for closure. Pain score 7.",
+    preop:
+      "BMI over 40, or over 35 with comorbidity: OSA ± CO₂ retention (obesity hypoventilation: hypercarbia, polycythemia, pulmonary hypertension, CHF), hypertension (correct cuff size), LV dysfunction, CAD, diabetes, abnormal liver function (midazolam and vecuronium may last unpredictably long), GERD and hiatal hernia, high VTE risk, difficult IV access. Review weight-loss drugs: naltrexone-bupropion (Contrave) held several days before; sibutramine (dysrhythmias, hypertension); orlistat (fat-soluble vitamin and vitamin K deficiency). Prior bariatric surgery: protein, vitamin, iron and calcium deficiency. Airway exam; awake fiberoptic intubation if difficult. Tests: CXR, PFTs and room-air ABG, ECG, echo if dyspneic, fasting glucose, CBC. Avoid sedatives with OSA (midazolam 0.5–1.0 mg if very anxious); no IM injections; glycopyrrolate 0.2 mg IV 30 min before an awake fiberoptic intubation; sodium citrate 30 mL 10 min before induction; acetaminophen 1000 mg PO; aprepitant 40–80 mg PO with a history of severe PONV.",
+    room: "Large OR table; standard monitors with correct-size cuff, urine output; arterial line if noninvasive pressure is unreliable. One or two 14–16 G IVs, warm fluids, balanced salt solution 10–15 mL/kg/h (third-space loss exceeds blood loss); type and screen for 2 U PRBC. Difficult-airway equipment; ramp to the sniffing position. Epidural kit (sitting placement before induction; confirm with 5–7 mL of 2% lidocaine).",
+    airway:
+      "Rapid-sequence induction with cricoid pressure: propofol 2–2.5 mg/kg lean body weight and succinylcholine 1 mg/kg total body weight; induction hypnotics and opioids by lean body weight. Mask ventilation and intubation may be difficult and desaturation is fast. Then OG or NG tube to empty the stomach.",
+    maintenance:
+      "FiO₂ 0.5–1.0 and tidal volume 10–12 mL/kg ideal body weight (IBW = height in cm − 100), as Jaffe states; the app's lung-protective tool uses 6–8 mL/kg predicted body weight. Volatile agents behave much as in non-obese patients. Epidural: 2% lidocaine with 1:200,000 epinephrine 3–5 mL thoracic (5–10 mL lumbar every 60 min) or infusion 3–5 mL/h thoracic, at about 75% of the usual dose; hydromorphone load 0.4–0.6 mg thoracic (0.6–1.0 mg lumbar) 1–2 h before the end; ephedrine 5–10 mg or phenylephrine 50–100 mcg for hypotension; minimize systemic sedatives with epidural opioids.",
+    positioning:
+      "Supine with reverse Trendelenburg and the head and shoulders ramped to the sniffing position; avoid Trendelenburg, which is poorly tolerated. Supine lowers FRC and worsens V/Q mismatch; 100% O₂ adds absorption atelectasis. Check and pad pressure points and protect the eyes.",
+    concerns:
+      "Aspiration and a difficult airway; hypoxemia from low FRC; VTE. Mortality 0.5–1.6%; wound infection 4–8%, anastomotic leak 3%, dehiscence 1.6%, PE 1–1.6%.",
+    postop:
+      "Extubate when stable, normothermic, alert, cooperative and fully reversed; elective ICU may be appropriate and postoperative ventilation may be needed after open surgery. Recover sitting up with supplemental O₂; watch for hypoxemia, hypercarbia and atelectasis; verify VTE prophylaxis. Epidural (hydromorphone 0.1–0.3 mg/h after the load, with a pain service) or PCA with TAP blocks and nonopioids; PONV prophylaxis with dexamethasone and ondansetron. ABG and CXR as needed.",
+    sources: ["jaffe6-7.2"],
+    related: [
+      "setup-lap-bariatric",
+      "lung-protective",
+      "stop-bang",
+      "neuraxial-dose",
+    ],
+  },
+  {
+    id: "setup-gastrostomy",
+    title: "Gastrostomy (open Stamm or Janeway, or PEG): case setup",
+    aliases: [
+      "PEG",
+      "percutaneous endoscopic gastrostomy",
+      "Stamm gastrostomy",
+      "Janeway gastrostomy",
+      "G-tube",
+    ],
+    summary:
+      "Often neurologically impaired with poor airway reflexes: PEG under MAC, open under general with RSI considered.",
+    jaffeSection: "7.2",
+    procedure:
+      "PEG: endoscope in the stomach, puncture under endoscopic guidance, tube pulled through from the mouth (you may be asked to inject air forcefully into the stomach); 0.5–1 h. Stamm: purse-strings around a tube through a small laparotomy or during another laparotomy; about 45 min. Janeway: a stapled gastric tube matured as a stoma for lifelong access; about 1 h. Minimal blood loss; ± cefazolin 1–2 g IV. Pain score PEG 1–2, open 4–5.",
+    preop:
+      "Often neurologically impaired (stroke, head trauma) with poor handling of secretions and high aspiration risk (check the gag reflex), or advanced cancer with obstruction or poor intake; frail, malnourished, hypovolemic and with electrolyte problems. Previous gastric surgery or esophageal or pharyngeal obstruction can make PEG difficult. Tests: CBC, electrolytes, BUN, creatinine, ECG, orthostatic vital signs; CXR to rule out pneumonia. Premedication by status: midazolam 0.25–0.5 mg or fentanyl 25–50 mcg IV.",
+    room: "Standard monitors; one 18–20 G IV; balanced salt solution 5–8 mL/kg/h. For PEG: endoscope and percutaneous gastrostomy kit; propofol and fentanyl for MAC.",
+    airway:
+      "PEG: local anesthesia with MAC in most patients. Open: general anesthesia (local is possible in thin patients); consider rapid-sequence induction with cricoid pressure for aspiration risk, after restoring volume, titrating the induction dose.",
+    maintenance:
+      "MAC: propofol 25–150 mcg/kg/min and fentanyl 25–50 mcg IV titrated. General: standard maintenance with relaxation for closure of an open gastrostomy. Extubate after protective laryngeal reflexes return in anyone at aspiration risk. Surgeon infiltration; PONV prophylaxis with dexamethasone and ondansetron.",
+    positioning:
+      "Supine for all three techniques. Check and pad pressure points and protect the eyes, as for any ostomy procedure; blood loss is minimal.",
+    concerns:
+      "Aspiration pneumonia (2.2% open, 1.6% PEG), hemorrhage about 1%, wound infection 2.1–9% open, failure to function 2.2%. Mortality minimal.",
+    postop:
+      "Watch for aspiration, PONV and VTE. Multimodal analgesia for open gastrostomy (PCA or fixed-dose opioid with acetaminophen and NSAID, or TAP block).",
+    sources: ["jaffe6-7.2", "jaffe6-7.3"],
+    related: [
+      "setup-enterostomy",
+      "setup-breast-biopsy",
+      "setup-gastrectomy",
+      "ponv",
+    ],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({

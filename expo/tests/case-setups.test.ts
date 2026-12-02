@@ -292,3 +292,26 @@ test("M-J7.3 intestinal setups carry Jaffe's key facts", () => {
   assert.match(g("setup-enterolysis").procedure, /150–500 mL/);
   assert.match(g("setup-enteric-fistula").concerns, /ileus 60–70%/);
 });
+
+test("M-J7.2 stomach setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(
+    g("setup-gastrectomy").procedure,
+    /Pull the gastric tube well back/,
+  );
+  assert.match(g("setup-gastrectomy").concerns, /0–22%/);
+  assert.match(g("setup-perforated-ulcer-open").concerns, /5–15%/);
+  assert.match(
+    g("setup-open-bariatric").airway,
+    /propofol 2–2\.5 mg\/kg lean body weight and succinylcholine 1 mg\/kg total body weight/,
+  );
+  assert.match(
+    g("setup-open-bariatric").procedure,
+    /cefazolin 3 g IV \(2 g if under 120 kg\)/,
+  );
+  assert.match(g("setup-open-bariatric").positioning, /avoid Trendelenburg/);
+  assert.match(
+    g("setup-gastrostomy").maintenance,
+    /propofol 25–150 mcg\/kg\/min/,
+  );
+});
