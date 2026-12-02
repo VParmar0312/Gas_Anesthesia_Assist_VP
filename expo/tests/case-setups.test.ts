@@ -449,3 +449,20 @@ test("M-J1.2 functional neurosurgery setups carry Jaffe's key facts", () => {
     /Methohexital 0\.5 mg\/kg/,
   );
 });
+
+test("M-J1.3 cervical spine setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(g("setup-acdf").concerns, /Recurrent laryngeal nerve palsy 5%/);
+  assert.match(g("setup-acdf").maintenance, /MAP above 80 mm Hg/);
+  assert.match(g("setup-posterior-c1-c2-fusion").concerns, /4\.1%/);
+  assert.match(g("setup-posterior-cervical").concerns, /up to 76%/);
+  assert.match(g("setup-odontoid-screw").airway, /rocuronium 0\.5 mg\/kg/);
+  assert.match(
+    g("setup-cervicothoracic-anterior").airway,
+    /one-lung ventilation/,
+  );
+  assert.match(
+    g("setup-acdf").postop,
+    /open the wound before trying to intubate/,
+  );
+});

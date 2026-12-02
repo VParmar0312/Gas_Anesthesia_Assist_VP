@@ -3546,6 +3546,190 @@ export const caseSetups: CaseSetup[] = [
       "setup-awake-craniotomy",
     ],
   },
+  {
+    id: "setup-odontoid-screw",
+    title: "Anterior odontoid screw fixation: case setup",
+    aliases: [
+      "odontoid screw",
+      "dens fracture fixation",
+      "type II odontoid fracture",
+      "transodontoid screw",
+    ],
+    summary:
+      "Type II dens fracture: fiberoptic intubation if C1–C2 is unstable; supine with traction and a radiolucent mouth prop; MAP above 80 mm Hg.",
+    jaffeSection: "1.3",
+    procedure:
+      "For type II odontoid fractures (through the waist of the dens; 10–20% of cervical fractures are odontoid). Supine, head in mild extension with 5–10 lb traction and a radiolucent jaw distractor holding the mouth open; transverse incision at about C5, dissection between trachea and esophagus and the carotid sheath; a screw is drilled through the C2 body into the dens under biplanar fluoroscopy (mandatory), then flexion-extension fluoroscopy checks C1–C2 stability. 2–3 h; blood loss 25–200 mL; cefazolin 2 g IV.",
+    preop:
+      "Document motor and sensory deficits carefully (head or neck position can change signs and symptoms). Antiplatelet agents stopped 5 days before elective surgery. Usual premedication for chronic disease; acetaminophen 1000 mg PO and aprepitant 40–80 mg PO with a sip of water. For an awake intubation: thorough topicalization and cautious sedation (dexmedetomidine 0.5–1 mcg/kg over 10 min) so coughing and gagging do not move the neck. Usually trauma: look for other injuries (chest, airway, face) and for neurogenic shock (low BP and HR: fluids and atropine; arterial line and MAP above 80 mm Hg if cord injury is suspected).",
+    room: "Standard monitors ± arterial line (before induction if there is cord injury or severe stenosis), ± urinary catheter, ± BIS, MEP/SSEP; BP cuff on the ankle (surgeons lean on an arm cuff). One 16–18 G IV; balanced salt solution or LR 1–3 mL/kg/h, goal-directed; type and crossmatch 1–2 units. Fiberoptic scope and video laryngoscope; biplanar fluoroscopy.",
+    airway:
+      "Agree the airway plan with the surgeon first. Stable neck: standard laryngoscopy is acceptable (manual in-line stabilization reduces movement but makes laryngoscopy harder). Unstable neck, expected difficult airway or symptoms with neck movement: fiberoptic intubation awake or asleep (± LMA), a lighted stylet or a video laryngoscope; awake intubation allows a neurologic check after intubation and positioning. Induction propofol 0.5–2.5 mg/kg; with MEP monitoring, succinylcholine or rocuronium 0.5 mg/kg, or deep anesthesia with a remifentanil bolus of 1.5 mcg/kg. Fiberoptic intubation is advised when C1–C2 is unstable.",
+    maintenance:
+      "Without evoked potentials: standard maintenance; rocuronium 0.6 mg/kg or vecuronium 0.1 mg/kg for positioning and retractor placement, then usually no more. With MEPs and SSEPs: no standard relaxant doses; keep volatile agent and N₂O together under about 0.5 MAC (for example 50% N₂O with up to 0.6% isoflurane plus a remifentanil infusion) or TIVA; tell the monitoring team whenever depth, agent, BP, PaCO₂ or PaO₂ changes; switch to an inhaled agent once monitoring ends. Keep MAP above 80 mm Hg for cord perfusion. Dexamethasone 4–8 mg; consider ketamine 0.25 mg/kg/h and/or lidocaine 1–2 mg/kg/h, especially in chronic pain.",
+    positioning:
+      "Supine with the head in mild extension and 5–10 lb of traction; radiolucent jaw distractor keeps the mouth open for the anteroposterior view, so secure the tube away from it. Neutral neck alignment throughout; pad pressure points and protect the eyes.",
+    concerns:
+      "Hardware failure (screw pullout or fracture) about 10%, nonunion 5–10%, superficial wound infection 2%, mortality about 1%; esophageal or recurrent laryngeal nerve injury from retraction (lower the cuff pressure once retractors are in); any sudden fall in MAP is vascular injury until proved otherwise.",
+    postop:
+      'Leave the tube in until fully awake and obeying commands if the patient goes back into a halo or body jacket. Check for a cuff leak before extubation; if in doubt keep the tube (4 mL of 4% lidocaine down the trachea limits bucking for 15–30 min) or extubate over an airway exchange catheter. Hydromorphone 0.2–0.6 mg IV before emergence (remifentanil gives no postoperative analgesia), wound infiltration, acetaminophen 1 g IV if due. PACU then ward in a cervical collar. Airway obstruction (soft tissue, edema, recurrent laryngeal palsy) or a neck hematoma: open the wound before trying to intubate. Delayed distress can also be a tension pneumothorax (needle at the 2nd intercostal space; the "puff sign" separates it from obstruction). Ketorolac 30 mg IV or celecoxib 200 mg PO after asking the surgeon; ondansetron 4 mg ± metoclopramide 10–20 mg; Hct and a repeat neurologic exam before PACU discharge.',
+    sources: ["jaffe6-1.3"],
+    related: [
+      "setup-transoral-odontoid",
+      "setup-posterior-c1-c2-fusion",
+      "failed-airway",
+      "setup-neck-trauma",
+    ],
+  },
+  {
+    id: "setup-posterior-c1-c2-fusion",
+    title: "Posterior C1–C2 and occipitocervical fusion: case setup",
+    aliases: [
+      "atlantoaxial fusion",
+      "C1-C2 fusion",
+      "occipitocervical fusion",
+      "Harms fusion",
+      "transarticular screw",
+      "Gallie fusion",
+      "Brooks fusion",
+    ],
+    summary:
+      "Unstable upper neck: fiberoptic intubation and SSEPs; prone in pins; vertebral artery injury 4.1% with transarticular screws; MAP above 80 mm Hg.",
+    jaffeSection: "1.3",
+    procedure:
+      "Atlantoaxial fixation with wires (Gallie, Brooks), C1–C2 transarticular screws (fusion 87–100%; about 20% of patients have an anomalous vertebral artery that rules them out) or C1 lateral mass and C2 pedicle screws with rods (less vertebral artery risk); occipitocervical fixation with contoured rods and wires or an occipital plate. Iliac or rib autograft. Prone with tong traction or pins. C1–C2 2–3 h, occipitocervical 3–4 h; blood loss 100–500 mL; cefazolin 2 g IV. Halo vest in selected cases.",
+    preop:
+      "Document motor and sensory deficits carefully (head or neck position can change signs and symptoms). Antiplatelet agents stopped 5 days before elective surgery. Usual premedication for chronic disease; acetaminophen 1000 mg PO and aprepitant 40–80 mg PO with a sip of water. For an awake intubation: thorough topicalization and cautious sedation (dexmedetomidine 0.5–1 mcg/kg over 10 min) so coughing and gagging do not move the neck. Indications include rheumatoid atlantoaxial instability, odontoid and other fractures, tumor, infection, failed fusion and instability after transoral odontoid resection; at least 2 units crossmatched for expected blood loss (more at C1–C2 and with tumor).",
+    room: "Standard monitors, arterial line (before induction with cord compression or severe stenosis), ± urinary catheter, ± BIS, MEP/SSEP. One 16–18 G IV (more for tumor); balanced salt solution or LR 1–3 mL/kg/h, goal-directed; type and crossmatch. Fiberoptic scope; Mayfield pins; fluoroscopy.",
+    airway:
+      "Agree the airway plan with the surgeon first. Stable neck: standard laryngoscopy is acceptable (manual in-line stabilization reduces movement but makes laryngoscopy harder). Unstable neck, expected difficult airway or symptoms with neck movement: fiberoptic intubation awake or asleep (± LMA), a lighted stylet or a video laryngoscope; awake intubation allows a neurologic check after intubation and positioning. Induction propofol 0.5–2.5 mg/kg; with MEP monitoring, succinylcholine or rocuronium 0.5 mg/kg, or deep anesthesia with a remifentanil bolus of 1.5 mcg/kg. Jaffe lists fiberoptic intubation and SSEPs for these cases; an awake technique lets you check strength after turning prone.",
+    maintenance:
+      "Without evoked potentials: standard maintenance; rocuronium 0.6 mg/kg or vecuronium 0.1 mg/kg for positioning and retractor placement, then usually no more. With MEPs and SSEPs: no standard relaxant doses; keep volatile agent and N₂O together under about 0.5 MAC (for example 50% N₂O with up to 0.6% isoflurane plus a remifentanil infusion) or TIVA; tell the monitoring team whenever depth, agent, BP, PaCO₂ or PaO₂ changes; switch to an inhaled agent once monitoring ends. Keep MAP above 80 mm Hg for cord perfusion. Dexamethasone 4–8 mg; consider ketamine 0.25 mg/kg/h and/or lidocaine 1–2 mg/kg/h, especially in chronic pain.",
+    positioning:
+      "Prone in Mayfield three-point pins or tong traction, neck neutral; nothing pressing the tube (it can injure the uvula or soft palate); pad pressure points, eyes and genitalia. Unexplained evoked-potential changes: consider adjusting the head for occult malpositioning.",
+    concerns:
+      "Vertebral artery injury (4.1% with transarticular screws), neural injury, CSF leak, instrumentation failure, nonunion; mortality under 1%; pain scores 5–10; sudden hypotension suggests vascular injury.",
+    postop:
+      'Leave the tube in until fully awake and obeying commands if the patient goes back into a halo or body jacket. Check for a cuff leak before extubation; if in doubt keep the tube (4 mL of 4% lidocaine down the trachea limits bucking for 15–30 min) or extubate over an airway exchange catheter. Hydromorphone 0.2–0.6 mg IV before emergence (remifentanil gives no postoperative analgesia), wound infiltration, acetaminophen 1 g IV if due. PACU then ward. Airway obstruction (soft tissue, edema, recurrent laryngeal palsy) or a neck hematoma: open the wound before trying to intubate. Delayed distress can also be a tension pneumothorax (needle at the 2nd intercostal space; the "puff sign" separates it from obstruction). Ketorolac 30 mg IV or celecoxib 200 mg PO after asking the surgeon; ondansetron 4 mg ± metoclopramide 10–20 mg; Hct and a repeat neurologic exam before PACU discharge.',
+    sources: ["jaffe6-1.3"],
+    related: [
+      "setup-odontoid-screw",
+      "setup-transoral-odontoid",
+      "setup-chiari-decompression",
+      "failed-airway",
+    ],
+  },
+  {
+    id: "setup-acdf",
+    title:
+      "Anterior cervical discectomy and fusion, corpectomy and disc replacement: case setup",
+    aliases: [
+      "ACDF",
+      "anterior cervical discectomy",
+      "cervical corpectomy",
+      "cervical disc arthroplasty",
+      "artificial disc cervical",
+    ],
+    summary:
+      "Supine with a shoulder roll; lower the cuff pressure once retractors are in; a fall in HR or BP during instrumentation may mean cord compression.",
+    jaffeSection: "1.3",
+    procedure:
+      "Smith-Robinson approach, often from the left to spare the recurrent laryngeal nerve, between trachea and esophagus and the carotid sheath; microscope discectomy, osteophyte removal, graft or cage with an anterior plate, or a mobile artificial disc placed under fluoroscopy. Corpectomy removes one or more vertebral bodies (spondylosis, OPLL, tumor, infection, trauma) with graft or expandable cage and plate. Discectomy 1–2 h (+1 h for fusion and plating); corpectomy 1.5–3 h for one level plus 20–30 min per extra level. Blood loss 25–250 mL (discectomy), 50–1000 mL (corpectomy). Cefazolin 2 g IV; soft or hard collar.",
+    preop:
+      "Document motor and sensory deficits carefully (head or neck position can change signs and symptoms). Antiplatelet agents stopped 5 days before elective surgery. Usual premedication for chronic disease; acetaminophen 1000 mg PO and aprepitant 40–80 mg PO with a sip of water. For an awake intubation: thorough topicalization and cautious sedation (dexmedetomidine 0.5–1 mcg/kg over 10 min) so coughing and gagging do not move the neck. Expect more blood loss with several levels or tumor; crossmatch accordingly.",
+    room: "Standard monitors ± arterial line (before induction with severe stenosis or myelopathy), ± urinary catheter, ± BIS, MEP/SSEP if used; BP cuff on the ankle (surgeons lean on an arm cuff). One 16–18 G IV; balanced salt solution or LR 1–3 mL/kg/h, goal-directed; type and crossmatch 1–2 units. Shoulder roll, 5–10 lb cervical traction available.",
+    airway:
+      "Agree the airway plan with the surgeon first. Stable neck: standard laryngoscopy is acceptable (manual in-line stabilization reduces movement but makes laryngoscopy harder). Unstable neck, expected difficult airway or symptoms with neck movement: fiberoptic intubation awake or asleep (± LMA), a lighted stylet or a video laryngoscope; awake intubation allows a neurologic check after intubation and positioning. Induction propofol 0.5–2.5 mg/kg; with MEP monitoring, succinylcholine or rocuronium 0.5 mg/kg, or deep anesthesia with a remifentanil bolus of 1.5 mcg/kg.",
+    maintenance:
+      "Without evoked potentials: standard maintenance; rocuronium 0.6 mg/kg or vecuronium 0.1 mg/kg for positioning and retractor placement, then usually no more. With MEPs and SSEPs: no standard relaxant doses; keep volatile agent and N₂O together under about 0.5 MAC (for example 50% N₂O with up to 0.6% isoflurane plus a remifentanil infusion) or TIVA; tell the monitoring team whenever depth, agent, BP, PaCO₂ or PaO₂ changes; switch to an inhaled agent once monitoring ends. Keep MAP above 80 mm Hg for cord perfusion. Dexamethasone 4–8 mg; consider ketamine 0.25 mg/kg/h and/or lidocaine 1–2 mg/kg/h, especially in chronic pain. Report a fall in HR or BP during plating or graft insertion (possible cord compression).",
+    positioning:
+      "Supine with a roll under the shoulders or neck and the head moderately extended on a headrest; a chin-occiput strap with 5–10 lb over the head of the bed, sometimes only during graft insertion. Pad pressure points and protect the eyes.",
+    concerns:
+      "Recurrent laryngeal nerve palsy 5% (lower the cuff pressure after retractor placement), esophageal perforation under 1% (test: saline in the field and air pushed through the oropharynx), carotid or jugular bleeding under 1%, root injury under 1% (1–15% after corpectomy), myelopathy, graft slip; mortality under 1% (0–5% corpectomy).",
+    postop:
+      'Leave the tube in until fully awake and obeying commands if the patient goes back into a halo or body jacket. Check for a cuff leak before extubation; if in doubt keep the tube (4 mL of 4% lidocaine down the trachea limits bucking for 15–30 min) or extubate over an airway exchange catheter. Hydromorphone 0.2–0.6 mg IV before emergence (remifentanil gives no postoperative analgesia), wound infiltration, acetaminophen 1 g IV if due. PACU then ward in a collar. Airway obstruction (soft tissue, edema, recurrent laryngeal palsy) or a neck hematoma: open the wound before trying to intubate. Delayed distress can also be a tension pneumothorax (needle at the 2nd intercostal space; the "puff sign" separates it from obstruction). Ketorolac 30 mg IV or celecoxib 200 mg PO after asking the surgeon; ondansetron 4 mg ± metoclopramide 10–20 mg; Hct and a repeat neurologic exam before PACU discharge.',
+    sources: ["jaffe6-1.3"],
+    related: [
+      "setup-posterior-cervical",
+      "setup-cervicothoracic-anterior",
+      "failed-airway",
+      "ponv",
+    ],
+  },
+  {
+    id: "setup-posterior-cervical",
+    title:
+      "Posterior cervical laminectomy, foraminotomy and fusion: case setup",
+    aliases: [
+      "cervical laminectomy",
+      "cervical foraminotomy",
+      "laminotomy cervical",
+      "posterior cervical fusion",
+      "lateral mass screws",
+      "intramedullary spinal cord tumor",
+      "combined anterior posterior cervical",
+    ],
+    summary:
+      "Prone in pins (or sitting: venous air embolism up to 76%); neutral neck; MEP-compatible anesthetic; MAP above 80 mm Hg.",
+    jaffeSection: "1.3",
+    procedure:
+      "Laminotomy or foraminotomy for radiculopathy (open or through a tubular retractor), laminectomy for stenosis or extradural, intradural or intramedullary tumors, AVMs and syrinx (microscope, evoked potentials, dural closure tested with a Valsalva to 30–40 cm H₂O), with wiring, lateral mass or pedicle screws and rods when fusion is needed; combined anterior and posterior instrumentation for three-column instability on a Jackson or Stryker table. 1.5–2 h plus 30–45 min per instrumented level; combined 4–5 h. Blood loss 25–500 mL (250–600 mL combined). Cefazolin 2 g IV.",
+    preop:
+      "Document motor and sensory deficits carefully (head or neck position can change signs and symptoms). Antiplatelet agents stopped 5 days before elective surgery. Usual premedication for chronic disease; acetaminophen 1000 mg PO and aprepitant 40–80 mg PO with a sip of water. For an awake intubation: thorough topicalization and cautious sedation (dexmedetomidine 0.5–1 mcg/kg over 10 min) so coughing and gagging do not move the neck. Crossmatch at least 2 units for multilevel or tumor surgery.",
+    room: "Standard monitors, arterial line (before induction for cord injury or severe stenosis), ± urinary catheter, ± BIS, MEP/SSEP. Sitting position: arterial line, a CVC with its tip confirmed in the right atrium (x-ray, ECG or echo) for aspirating air, and a precordial Doppler checked with 1 mL of agitated saline. One 16–18 G IV (more for combined cases); balanced salt solution or LR 1–3 mL/kg/h; type and crossmatch.",
+    airway:
+      "Agree the airway plan with the surgeon first. Stable neck: standard laryngoscopy is acceptable (manual in-line stabilization reduces movement but makes laryngoscopy harder). Unstable neck, expected difficult airway or symptoms with neck movement: fiberoptic intubation awake or asleep (± LMA), a lighted stylet or a video laryngoscope; awake intubation allows a neurologic check after intubation and positioning. Induction propofol 0.5–2.5 mg/kg; with MEP monitoring, succinylcholine or rocuronium 0.5 mg/kg, or deep anesthesia with a remifentanil bolus of 1.5 mcg/kg.",
+    maintenance:
+      "Without evoked potentials: standard maintenance; rocuronium 0.6 mg/kg or vecuronium 0.1 mg/kg for positioning and retractor placement, then usually no more. With MEPs and SSEPs: no standard relaxant doses; keep volatile agent and N₂O together under about 0.5 MAC (for example 50% N₂O with up to 0.6% isoflurane plus a remifentanil infusion) or TIVA; tell the monitoring team whenever depth, agent, BP, PaCO₂ or PaO₂ changes; switch to an inhaled agent once monitoring ends. Keep MAP above 80 mm Hg for cord perfusion. Dexamethasone 4–8 mg; consider ketamine 0.25 mg/kg/h and/or lidocaine 1–2 mg/kg/h, especially in chronic pain. Valsalva to 30–40 cm H₂O on request to test a dural closure. Sitting: avoid N₂O if air embolism occurs.",
+    positioning:
+      "Prone in Mayfield pins or a horseshoe headrest with the neck neutral and no pressure on the tube; pad pressure points, eyes and genitalia; adjust the head if evoked potentials change without explanation. Sitting (rare): fewer dislodged lines and less bleeding, but measure BP at head level and watch for air embolism.",
+    concerns:
+      "Venous air embolism in the sitting position (up to 76%; falling ETCO₂, rising ETN₂, hypotension, arrhythmia: flood the field, stop N₂O, lower the head, aspirate the CVC, PEEP ≤ 10 cm H₂O or jugular compression); neurologic deterioration, root or vascular injury from screws, CSF leak; combined cases 5–10% morbidity including respiratory problems and graft dislodgement.",
+    postop:
+      'Leave the tube in until fully awake and obeying commands if the patient goes back into a halo or body jacket. Check for a cuff leak before extubation; if in doubt keep the tube (4 mL of 4% lidocaine down the trachea limits bucking for 15–30 min) or extubate over an airway exchange catheter. Hydromorphone 0.2–0.6 mg IV before emergence (remifentanil gives no postoperative analgesia), wound infiltration, acetaminophen 1 g IV if due. PACU then ward; a short ICU stay after some combined cases. Airway obstruction (soft tissue, edema, recurrent laryngeal palsy) or a neck hematoma: open the wound before trying to intubate. Delayed distress can also be a tension pneumothorax (needle at the 2nd intercostal space; the "puff sign" separates it from obstruction). Ketorolac 30 mg IV or celecoxib 200 mg PO after asking the surgeon; ondansetron 4 mg ± metoclopramide 10–20 mg; Hct and a repeat neurologic exam before PACU discharge.',
+    sources: ["jaffe6-1.3"],
+    related: [
+      "setup-acdf",
+      "setup-posterior-c1-c2-fusion",
+      "setup-chiari-decompression",
+      "failed-airway",
+    ],
+  },
+  {
+    id: "setup-cervicothoracic-anterior",
+    title: "Anterior cervicothoracic junction surgery (C7–T3): case setup",
+    aliases: [
+      "cervicothoracic junction",
+      "transsternal spine",
+      "transclavicular approach spine",
+      "C7-T3 anterior",
+    ],
+    summary:
+      "Sternotomy, clavicle resection or high thoracotomy (one-lung ventilation) to reach C7–T3; great vessels at risk; pain scores 7–10.",
+    jaffeSection: "1.3",
+    procedure:
+      "Discectomy, fracture fixation, tumor resection or reconstruction at C7–T3 through a modified anterior (hockey-stick) incision, a transsternal approach (sternomastoid incision extended to the xiphoid, sternum split), a transclavicular approach (medial clavicle and manubrium resected) or an axillary or high thoracotomy that needs one-lung ventilation. 3–4 h; blood loss 200–500 mL; cefazolin 2 g IV; soft collar.",
+    preop:
+      "Document motor and sensory deficits carefully (head or neck position can change signs and symptoms). Antiplatelet agents stopped 5 days before elective surgery. Usual premedication for chronic disease; acetaminophen 1000 mg PO and aprepitant 40–80 mg PO with a sip of water. For an awake intubation: thorough topicalization and cautious sedation (dexmedetomidine 0.5–1 mcg/kg over 10 min) so coughing and gagging do not move the neck. Patients are usually 30–50 with disc herniation, trauma, tumor or infection; crossmatch at least 2 units, more for tumor.",
+    room: "Standard monitors, arterial line, ± urinary catheter, ± BIS, MEP/SSEP. One 16–18 G IV at least (blood loss 200–500 mL, great vessels close by); balanced salt solution or LR 1–3 mL/kg/h, goal-directed; type and crossmatch. Lung isolation equipment for the thoracotomy approach (one-lung ventilation is necessary).",
+    airway:
+      "Agree the airway plan with the surgeon first. Stable neck: standard laryngoscopy is acceptable (manual in-line stabilization reduces movement but makes laryngoscopy harder). Unstable neck, expected difficult airway or symptoms with neck movement: fiberoptic intubation awake or asleep (± LMA), a lighted stylet or a video laryngoscope; awake intubation allows a neurologic check after intubation and positioning. Induction propofol 0.5–2.5 mg/kg; with MEP monitoring, succinylcholine or rocuronium 0.5 mg/kg, or deep anesthesia with a remifentanil bolus of 1.5 mcg/kg. Thoracotomy approach: lung isolation for one-lung ventilation.",
+    maintenance:
+      "Without evoked potentials: standard maintenance; rocuronium 0.6 mg/kg or vecuronium 0.1 mg/kg for positioning and retractor placement, then usually no more. With MEPs and SSEPs: no standard relaxant doses; keep volatile agent and N₂O together under about 0.5 MAC (for example 50% N₂O with up to 0.6% isoflurane plus a remifentanil infusion) or TIVA; tell the monitoring team whenever depth, agent, BP, PaCO₂ or PaO₂ changes; switch to an inhaled agent once monitoring ends. Keep MAP above 80 mm Hg for cord perfusion. Dexamethasone 4–8 mg; consider ketamine 0.25 mg/kg/h and/or lidocaine 1–2 mg/kg/h, especially in chronic pain.",
+    positioning:
+      "Supine (transsternal, transclavicular) or lateral (axillary or high thoracotomy); neutral neck; pad pressure points and protect the eyes.",
+    concerns:
+      "Injury to the great vessels at the thoracic inlet, trachea or esophagus; wound breakdown; cosmetic deformity after clavicle resection; respiratory problems after thoracotomy; mortality 1–2%.",
+    postop:
+      'Leave the tube in until fully awake and obeying commands if the patient goes back into a halo or body jacket. Check for a cuff leak before extubation; if in doubt keep the tube (4 mL of 4% lidocaine down the trachea limits bucking for 15–30 min) or extubate over an airway exchange catheter. Hydromorphone 0.2–0.6 mg IV before emergence (remifentanil gives no postoperative analgesia), wound infiltration, acetaminophen 1 g IV if due. PACU then ward. Airway obstruction (soft tissue, edema, recurrent laryngeal palsy) or a neck hematoma: open the wound before trying to intubate. Delayed distress can also be a tension pneumothorax (needle at the 2nd intercostal space; the "puff sign" separates it from obstruction). Ketorolac 30 mg IV or celecoxib 200 mg PO after asking the surgeon; ondansetron 4 mg ± metoclopramide 10–20 mg; Hct and a repeat neurologic exam before PACU discharge.',
+    sources: ["jaffe6-1.3"],
+    related: [
+      "setup-acdf",
+      "setup-esophagectomy",
+      "hemorrhage",
+      "failed-airway",
+    ],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({

@@ -557,18 +557,18 @@ Object.assign(sources, {
   },
 });
 
-// Jaffe 1.3, used so far only for its cervical neurosurgery anesthetic section (Chiari decompression, M-J1.1).
+// Jaffe 1.3 spinal neurosurgery: cervical part (M-J1.3, read 3 December 2026; file 180_), also used for Chiari decompression (M-J1.1).
 Object.assign(sources, {
   "jaffe6-1.3": {
     id: "jaffe6-1.3",
     title:
       "Anesthesiologist's Manual of Surgical Procedures, 6th ed., section 1.3 (Spinal Neurosurgery)",
     version:
-      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; anesthetic considerations for cervical neurosurgical procedures",
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; anterior and posterior fusion and fixation of the upper (C1–C2) and mid and lower cervical spine, anterior cervicothoracic spine surgery, and the anesthetic considerations for cervical neurosurgical procedures",
     url: "",
     checked: "2026-12-03",
     scope:
-      "Airway management with cervical disease, evoked-potential anesthesia, MAP over 80 mm Hg for cord perfusion, prone and sitting positioning, extubation after cervical surgery",
+      "Airway management with cervical disease, evoked-potential anesthesia, MAP over 80 mm Hg for cord perfusion, prone and sitting positioning, venous air embolism, esophageal and recurrent laryngeal nerve injury, extubation and airway emergencies after cervical surgery",
   },
 });
 
