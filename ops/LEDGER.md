@@ -22,7 +22,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | H. Regional anesthesia atlas | 26 | 35 | In progress |
 | I. Program director side | 0 | 20 | Not started |
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
-| M. Case setup reference (Jaffe first) | 15 | 59 | In progress |
+| M. Case setup reference (Jaffe first) | 16 | 59 | In progress |
 | N. Guideline watch and content updates | 0 | 14 | Not started |
 | V. Verification of v1 content against the textbooks | 3 | 98 | In progress |
 | R. Continuous improvement loop | 0 | 3 | Not started |
@@ -486,7 +486,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | M-04 CABG and cardiac setup step by step | todo |  | Setup to separation from bypass (Vargo parity); Barash 9e ch 39, M&M ch 22 |
 | M-05 Link setups to paste-to-plan, procedure primers and blocks | todo |  | E-19, H-33 |
 | M-J1.1 Setups: Jaffe 1.1 Intracranial Neurosurgery | done | commits 1fc5a4e, 1f020ec, f9d2a05; expo/content/caseSetups.ts: 16 setups (aneurysm, giant aneurysm, embolectomy, AVM, EC-IC, tumor, awake, skull tumor, trauma, MVD, CSF leak, odontoid, transsphenoidal, shunt/ETV, Chiari, stereotactic); 3 M-J1.1 tests in tests/case-setups.test.ts; render-check errors 0 | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines 2026-12-03 (35th): aneurysm, giant aneurysm, embolectomy, AVM, EC-IC done; remaining: tumor and awake craniotomy, skull tumor, trauma, MVD, CSF leak, transoral odontoid, transsphenoidal, shunts, Chiari, stereotactic (files 1_ from line 3976 and 180_ to line 473) Misprinted doses left out (see TestFlight item 59) |
-| M-J1.2 Setups: Jaffe 1.2 Functional Neurosurgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J1.2 Setups: Jaffe 1.2 Functional Neurosurgery | done | commit 7ff3dd6; expo/content/caseSetups.ts (6 setups, jaffeSection "1.2"); test "M-J1.2 functional neurosurgery setups carry Jaffe's key facts" | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines DBS/MRgFUS/LITT, SCS/intrathecal pump/motor cortex, VNS, epilepsy, spasticity, trigeminal percutaneous; misprinted remifentanil 0.05-2 mcg/kg/min not copied (TestFlight item 60) |
 | M-J1.3 Setups: Jaffe 1.3 Spinal Neurosurgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
 | M-J1.4 Setups: Jaffe 1.4 Carotid Endarterectomy | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
 | M-J2.0 Setups: Jaffe 2.0 Ophthalmic Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
