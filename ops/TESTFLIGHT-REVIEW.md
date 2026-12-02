@@ -8,7 +8,7 @@ at, the source used and where the change is logged.
 **How to use it in TestFlight:** open each route in the app (Library search finds every entry by name), compare with
 the source, and write the result in the last column. Answers move to `ops/DECISIONS.md` like any owner decision.
 
-**Status on 2 December 2026 (twenty-sixth run):** 36 items. Phase V (verification of every v1 drug, calculator and protocol against the
+**Status on 2 December 2026 (twenty-sixth run):** 37 items. Phase V (verification of every v1 drug, calculator and protocol against the
 textbooks, 98 ledger rows) adds items here as each row is done.
 
 | # | Area and where in the app | What to check | Source used | Logged in | Attending result |
@@ -49,3 +49,4 @@ textbooks, 98 ledger rows) adds items here as each row is done.
 | 34 | **Regional atlas: ankle and cervical plexus (new).** Library → Ankle block; Cervical plexus block | Ankle: 5 mL per nerve, no epinephrine; cervical plexus superficial 5–10 mL dilute, deep 5 mL at C2–C4 | M&M 7e ch 46 | H-26, H-27 | |
 | 35 | **Pre-block checklist and block note (new).** OR → Tools → Pre-block checklist and block note | The 13 checks (wording and whether anything an attending expects is missing, for example a formal time-out script), the emergency drug list, 30 minutes of observation, the note format | Barash 9e ch 36; M&M 7e ch 46 | H-34 | |
 | 36 | **PENG and iPACK (new).** Library → PENG block; iPACK block | PENG technique and 20 mL from one ED trial; iPACK sites and 20–25 mL from a systematic review that does not support routine use; neither is in the studio textbooks. Check that the evidence summary is fair and whether attendings want a technique source for iPACK probe and needle steps | Di Pietro et al., Anaesthesia 2025; D'Souza et al., Local Reg Anesth 2021 | H-24, H-19 | |
+| 37 | **Block selection by surgery (new).** OR → Tools → Block selection by surgery | The 13 operations and their candidate blocks; whether the order and the one-line reasons match how attendings choose | M&M 7e ch 46; Di Pietro 2025; D'Souza 2021 | H-33 | |

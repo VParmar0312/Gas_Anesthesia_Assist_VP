@@ -19,7 +19,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | E. Paste-to-plan | 2 | 36 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
 | G. Calculators | 41 | 45 | In progress; 1 blocked |
-| H. Regional anesthesia atlas | 22 | 35 | In progress |
+| H. Regional anesthesia atlas | 23 | 35 | In progress |
 | I. Program director side | 0 | 20 | Not started |
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
 | M. Case setup reference (Jaffe first) | 0 | 59 | Not started |
@@ -393,7 +393,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | H-30 Ergonomics: patient, screen and operator positions | todo |  | Original illustrations |
 | H-31 Several example images per block | todo |  | Anatomy varies; openly licensed or original only (D-10) |
 | H-32 Perioperative ultrasound: airway, gastric antrum, vascular access, spine, lung, focused cardiac | todo |  | AnSo parity |
-| H-33 Block selection by surgery | todo |  | Links Jaffe procedure (Phase M) to suitable blocks |
+| H-33 Block selection by surgery | done | commit 75f1115; content/blockSelection.ts; /tool/block-by-surgery; tests/block-selection.test.ts (3); Playwright foot or ankle -> 3 blocks | Links Jaffe procedure (Phase M) to suitable blocks Restates sourced indications; Phase M will link Jaffe procedures to it |
 | H-34 Block note and timeout checklist | done | commit 4405ce3; app/(tabs)/or/block-checklist.tsx; content/blockChecklist.ts; tests/block-checklist.test.ts (5); Playwright ropivacaine 0.5% 25 mL -> 125 mg, 2 of 13 confirmed | Side marking, consent, monitors, LA dose, LAST kit Barash 9e ch 36 and M&M 7e ch 46; no storage, no patient fields (D-07) |
 | H-35 Original image production pipeline | todo |  | How Gas makes its own labelled ultrasound and positioning images (owner-supplied scans with consent, or commissioned illustration); licence record per image |
 
