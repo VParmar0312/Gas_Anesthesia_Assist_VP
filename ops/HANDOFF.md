@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-03, thirty-fifth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-03, thirty-sixth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -23,22 +23,23 @@ studio-hq PORTFOLIO and OWNER-QUEUE, and tell me the next row.
 
 ## 2. Where things stand
 
-Run `python3 scripts/ledger.py summary` for the live table. On 3 December 2026 (end of the thirty-fifth run): **170 of
+Run `python3 scripts/ledger.py summary` for the live table. On 3 December 2026 (end of the thirty-sixth run): **173 of
 540 rows done** (A 7/7, 0 8/8, B 26/60 with B-29b in progress, C 1/26, D 39/50, E 3/37, G 41/45, H 26/35, K 1/15,
-M 15/59, V 3/98; the rest not started).
+M 18/59, V 3/98; the rest not started).
 
 **Branch:** `main` holds all work (D-33): fast-forwarded to `claude/zen-hamilton-kczdm1` at the end of the
-thirty-fifth run, after the checks in §3 passed. Start new branches from `main`.
+thirty-sixth run, after the checks in §3 passed. Start new branches from `main`.
 
 **This run (no new owner answers):**
 
 | Row | What | Evidence |
 |---|---|---|
-| M-J1.1 | Done: 16 intracranial neurosurgery pages (vascular, tumor, awake, trauma, skull base, pituitary, shunts, Chiari, stereotactic) | Jaffe 6e 1.1 (files `1_` from line 2101 and `180_` to line 473); Chiari also cites 1.3's cervical section (new source `jaffe6-1.3`, scoped to that section) |
-| B-30b | New and done (D-19): a query inside a title ranks above a summary mention ('aneurysm' gave embolectomy before clipping) | `expo/services/search.ts`; test in `tests/content.test.ts` |
+| M-J1.2 | Done: 6 functional neurosurgery pages (DBS with MRgFUS and laser ablation, spinal cord stimulator and intrathecal pump, VNS, epilepsy, spasticity, percutaneous trigeminal) | Jaffe 6e 1.2 (file `180_`, lines 474–2110); new source `jaffe6-1.2`; commit 7ff3dd6 |
+| M-J1.3 | Done: 11 spine pages (odontoid screw, posterior C1–C2, ACDF, posterior cervical, cervicothoracic, anterior and posterior thoracic, anterior lumbar, lumbar laminectomy, lumbar fusion, combined and complex fusion) | Jaffe 6e 1.3 (file `180_` from line 2111 and file `300_` lines 1–814: 1.3 runs into `300_`); `jaffe6-1.3` widened; commits ef4f8c4, e974903 |
+| M-J1.4 | Done: carotid endarterectomy | Jaffe 6e 1.4 (file `300_`, lines 815–1434); new source `jaffe6-1.4`; commit 4bfbb82 |
 
-`content/caseSetups.ts` holds **96** setups (1.1: 16; section 7: 80). TESTFLIGHT-REVIEW has 59 items (59 new: neuro
-doses and the misprints left out).
+`content/caseSetups.ts` holds **114** setups (1.1: 16; 1.2: 6; 1.3: 11; 1.4: 1; section 7: 80). TESTFLIGHT-REVIEW has
+62 items (60–62 new: functional neuro, spine, carotid; misprints left out and two Jaffe self-contradictions).
 
 **Siri status:** unchanged since the thirty-fourth run: the TypeScript core (E-06d parser, B-29k inbox, B-29l review
 queue, B-29m golden set) works; B-29b is in progress (www.apple.com refused here); B-29c onward waits on B-03c and EAS
@@ -46,28 +47,28 @@ queue, B-29m golden set) works; B-29b is in progress (www.apple.com refused here
 
 **Open with partial sources:** G-03, G-28 (GAS2-25), G-39a. **Blocked:** G-31 (HQ-02).
 
-**Next rows:** M-J1.2 (functional neurosurgery) and M-J1.3 (spinal neurosurgery), both in `180_` (Drive ID in
-studio-hq `knowledge/anesthesia/DRIVE-FILES.csv`; 1.2 starts at line 474 and 1.3 at line 2111 of its pdftotext
-output; widen `jaffe6-1.3` when 1.3 is done). Then 1.4 carotid endarterectomy and the other Jaffe sections in ledger
-order. E-06 (rest of the parser for pre-charting) pairs with E-06a/E-06b. M-05 links setups to H-33 and paste-to-plan.
+**Next rows:** M-J2.0 (ophthalmic surgery, about 15 procedures from cataract to dacryocystorhinostomy), in file `300_`
+(Drive ID in studio-hq `knowledge/anesthesia/DRIVE-FILES.csv`; section 2.0 starts at line 1435 of its pdftotext
+output and section 3.0 at line 3312); write it in two parts. Then 3.0 and the other Jaffe sections in ledger order.
+E-06 (rest of the parser for pre-charting) pairs with E-06a/E-06b. M-05 links setups to H-33 and paste-to-plan.
 H images (H-03, H-04, H-28 to H-31, H-35), H-32 and H-01 remain. C waits on the owner's set-up (D-36). Filing still
 needs D-22 → B-03c → EAS (GAS2-15).
 
 **Owner side, in progress:** GAS2-15 (EAS), then GAS2-20 (Anthropic). Do not ask. **Content review:** all in
-`ops/TESTFLIGHT-REVIEW.md` (D-32, 59 items); do not ask before TestFlight.
+`ops/TESTFLIGHT-REVIEW.md` (D-32, 62 items); do not ask before TestFlight.
 
-## 3. Starting checks (expected 2026-12-03, end of the thirty-fifth run)
+## 3. Starting checks (expected 2026-12-03, end of the thirty-sixth run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 380 of 380 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 384 of 384 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
 npm audit                      # 12 findings: 7 moderate, 5 high, 0 critical (B-06a needs Expo SDK upgrades; B-06d)
 cd ..
-python3 scripts/ledger.py summary   # 170 / 540
+python3 scripts/ledger.py summary   # 173 / 540
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
@@ -109,6 +110,7 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
 
 ## 6. Lessons learned
 
+- 2026-12-03 (36th): the Drive list's chapter column is a guide, not a boundary: Jaffe 1.3 continues into file `300_` (thoracolumbar procedures and their anesthetic section), so check where a section really ends before marking it done. Jaffe can also contradict itself between a section's introduction and its anesthetic considerations (deliberate hypotension, dexamethasone in fusion): follow the newer introduction on the page and log the conflict in TESTFLIGHT-REVIEW.
 - 2026-12-03 (35th): long Jaffe sections (1.1 has 16 procedures across two files) are best written and pushed in parts, marking the row in progress after the first part; check search ranking after each batch, since new summaries can outrank older titles.
 - 2026-12-03 (34th): build the platform-independent half of a native feature first (parser, inbox, review queue, golden set) behind an interface the native module will fill; a golden set used to tune rules is not a held-out measure, so say so in the test and the ledger.
 - 2026-12-03 (33rd): when the owner asks for a feature in chat, add the rows and a design memo first (plan before build); name the decisions it touches (Siri: D-07, D-13) and log the owner question rather than building around it.
