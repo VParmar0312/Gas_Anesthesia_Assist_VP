@@ -4,7 +4,7 @@
 exists; populate a phase's whole table before starting it; commit and push the ledger at the end of every phase and
 before stopping. Recount with `python3 scripts/ledger.py`.
 
-**Last updated:** 2026-12-01, `claude/gas-2-0-plan-vpqc9l`. Owner decisions D-11–D-20 recorded; the app now builds on the
+**Last updated:** 2026-12-02, `claude/gas-2-0-plan-vpqc9l`. Owner decisions D-11–D-20 recorded; the app now builds on the
 refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carried in (B-26).
 
 ## Summary
@@ -13,7 +13,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 |---|---|---|---|
 | A. Adopt the studio kit | 7 | 7 | Complete |
 | 0. Plan (research and specification) | 8 | 8 | Complete |
-| B. Baseline, design system and UI/UX | 19 | 44 | In progress; 1 blocked |
+| B. Baseline, design system and UI/UX | 20 | 45 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 1 | 26 | In progress; 1 blocked |
 | D. Case log and ACGME filing | 39 | 50 | In progress; 1 blocked |
 | E. Paste-to-plan | 2 | 36 | In progress; 2 blocked |
@@ -128,6 +128,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | B-06a Expo SDK upgrade from 54 to the current SDK | todo |  | 22 of the 29 audit findings on 29 Nov 2026 resolve only through Expo major upgrades (expo, expo-router, expo-constants, expo-linking, expo-splash-screen); one SDK step per commit, full check and render check per step |
 | B-06b Audit after the advisory change of 1 Dec 2026 | done | commit 83c392e; npm audit 12 -> 11 (critical 1 -> 0, high 4 -> 4, moderate 7 -> 7); npm ci, check, test:e2e 12/12, expo export --platform all pass | D-19: `npm audit` on 1 Dec 2026 read 12 (7 moderate, 4 high, 1 critical: cross-spawn 7.0.6 via eslint and @expo/cli, build-time only) with an unchanged lockfile; apply the non-breaking fix only Remaining 11 need Expo SDK majors (B-06a) |
 | B-06c Non-breaking audit fix after the advisory change of 1 Dec 2026 (second) | done | commit 225632c; npm audit 13 -> 11 (7 moderate, 4 high); check 272/272, e2e 12/12, export 0 | D-19 (2026-12-01): npm audit rose from 11 to 13 (8 moderate, 5 high) with the lockfile unchanged since B-06b; image-size, ws, glob, terser newly flagged Lockfile-only patch bumps (ws, terser); rest needs B-06a |
+| B-06d Non-breaking audit fix after the 2 Dec 2026 advisory change | done | npm audit fix 2026-12-02: "up to date", lockfile unchanged; npm ls: tar@7.5.24 via @expo/cli@54.0.28, image-size@1.2.1 via metro@0.83.3 | D-19 (2026-12-02, 24th): lockfile unchanged, audit 11 → 12 (5 high): new advisories for image-size (GHSA-5p2g-fcmc-qvqq) and tar (GHSA-25mm-r35j-6hgm), both with non-breaking fixes No non-breaking fix exists: tar is fixed only in 8.x and image-size only above 2.0.2, outside their parents ranges; both are build-time only (CLI templates, Metro asset sizes), not shipped in the app. Expected audit is now 12 (7 moderate, 5 high); the fix comes with the Expo SDK upgrade (B-06a) |
 | B-07 Information architecture for a resident's day | done | commit 844f43b; ops/design/IA.md | `ops/design/IA.md`: Tonight (plan), In the OR (case, tools, crisis reference), After the case (log, file), Library, Progress Tabs Today, Plan, OR, Log, Library; route map for B-16 |
 | B-08 Design tokens, light and dark | done | commit 3971bf2; tests/tokens.test.ts (4 tests); 82 pairs measured, min 5.42:1 before and after | Color, type, spacing, radius; contrast ≥ 4.5:1 for text pairs, tested Legacy v1 palette failures recorded on B-27 |
 | B-09 Dynamic Type to the largest accessibility size | todo |  | Every screen usable at AX5; screenshots as evidence |

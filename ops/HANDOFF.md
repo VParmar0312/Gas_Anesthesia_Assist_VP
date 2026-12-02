@@ -61,7 +61,7 @@ npm run check                  # exit 0: tsc clean, eslint 0 warnings, 296 of 29
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
-npm audit                      # 11 findings: 7 moderate, 4 high, 0 critical (B-06a needs Expo SDK upgrades)
+npm audit                      # 12 findings: 7 moderate, 5 high, 0 critical (B-06a needs Expo SDK upgrades; B-06d)
 cd ..
 python3 scripts/ledger.py summary   # 117 / 523
 python3 scripts/ledger.py check     # exit 0
