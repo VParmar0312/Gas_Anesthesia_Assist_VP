@@ -331,6 +331,61 @@ export const blocks: Block[] = [
     sources: ["mm7-ch46"],
     related: ["block-tap", "local-max", "last"],
   },
+  {
+    id: "block-ankle",
+    title: "Ankle block",
+    aliases: [
+      "ankle",
+      "ankle block",
+      "foot block",
+      "deep peroneal",
+      "sural",
+      "posterior tibial",
+    ],
+    summary:
+      "Five injections for foot surgery; no epinephrine, no tourniquet analgesia.",
+    indications:
+      "Foot surgery: fast, low-technology and low-risk. All five nerves are needed for the whole foot, but most operations need only some. Unlike a sciatic block it gives no analgesia for a below-knee tourniquet and allows no catheter. Five injections are uncomfortable, so give adequate sedation and analgesia first.",
+    ultrasound:
+      "Landmark technique with a short, small-gauge needle. Deep peroneal: in the groove between extensor hallucis longus and extensor digitorum longus, just lateral to the dorsalis pedis pulse, to bone, infiltrating as you withdraw. From the same site, a subcutaneous wheal toward the lateral malleolus (superficial peroneal) and toward the medial malleolus (saphenous). Posterior tibial: just behind the posterior tibial artery behind the medial malleolus, deep to the flexor retinaculum. Sural: subcutaneously behind the lateral malleolus.",
+    volume:
+      "5 mL for each of the five nerves (25 mL for a complete block). Avoid excessive volume and avoid epinephrine or other vasoconstrictors, which risk ischemia.",
+    anatomy:
+      "Five nerves supply the foot. Saphenous (femoral branch, anterior to the medial malleolus, anteromedial foot) is the only one not from the sciatic. Deep peroneal (first web space, toe extensors), superficial peroneal (dorsum of foot and toes), posterior tibial (heel, medial and part of lateral sole, toe tips; behind the posterior tibial artery) and sural (lateral foot; between the Achilles tendon and lateral malleolus).",
+    cautions:
+      "Ischemic complications: keep volumes modest and use no vasoconstrictor. Patient discomfort from multiple injections is the main practical problem.",
+    sources: ["mm7-ch46"],
+    related: [
+      "block-popliteal-sciatic",
+      "block-adductor-canal",
+      "local-max",
+      "last",
+    ],
+  },
+  {
+    id: "block-cervical-plexus",
+    title: "Cervical plexus block (superficial and deep)",
+    aliases: [
+      "cervical plexus",
+      "superficial cervical plexus",
+      "deep cervical plexus",
+      "carotid endarterectomy block",
+    ],
+    summary:
+      "Unilateral neck surgery; supplements interscalene for the clavicle and shoulder.",
+    indications:
+      "Unilateral neck surgery such as carotid endarterectomy, and with an interscalene block for clavicle or shoulder surgery. The superficial block targets the cutaneous branches (neck, anterior shoulder, clavicle); the deep block targets the C2–C4 roots. Randomized trials found no difference in surgical anesthesia between the two for carotid endarterectomy.",
+    ultrasound:
+      "Superficial: supine, head turned away; avoid the external jugular vein. Linear probe transverse on sternocleidomastoid halfway between mastoid and clavicle; the cutaneous nerves are round hypoechoic structures in the plane deep to the muscle; needle from the posterior side into that plane. Landmark version: at the same midpoint on the posterior border, inject subcutaneously toward the mastoid, then turn and inject caudad along the border. Deep: small curvilinear probe on the lateral neck; find C6 by its prominent anterior tubercle at the cricoid, scan up to C2; at C2, C3 and C4 place the needle beside each root just behind the probe; C1 is covered by spread from C2.",
+    volume:
+      "Superficial: 5–10 mL with ultrasound, or 5–10 mL in each direction with landmarks, using a dilute solution (for example bupivacaine 0.25%) because it is a field block. Deep: 5 mL at each of C2, C3 and C4 after careful aspiration.",
+    anatomy:
+      "The cervical plexus forms from the anterior rami of C1–C4 beside the transverse processes. Its four cutaneous branches (lesser occipital, greater auricular, transverse cervical, supraclavicular) all emerge at one point behind the midpoint of sternocleidomastoid; motor branches include the phrenic nerve and ansa cervicalis.",
+    cautions:
+      "Hemidiaphragmatic paresis can follow either technique, so take the same precautions as for interscalene. The deep block risks epidural or intrathecal spread through the foramen (reduced with in-plane needle guidance) and vertebral artery injection, where a very small dose can cause a seizure.",
+    sources: ["mm7-ch46"],
+    related: ["block-interscalene", "local-max", "last"],
+  },
 ];
 
 export const blockEntries: Entry[] = blocks.map((b) => ({

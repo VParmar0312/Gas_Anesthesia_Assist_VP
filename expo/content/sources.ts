@@ -463,7 +463,7 @@ Object.assign(sources, {
     url: "",
     checked: "2026-12-02",
     scope:
-      "Brachial plexus anatomy; upper limb, femoral, fascia iliaca, adductor canal, saphenous, popliteal sciatic, paravertebral, erector spinae, Pecs, serratus, TAP, rectus sheath and quadratus lumborum blocks: indications, ultrasound technique, volumes and complications",
+      "Brachial plexus anatomy; upper limb, femoral, fascia iliaca, adductor canal, saphenous, popliteal sciatic, paravertebral, erector spinae, Pecs, serratus, TAP, rectus sheath, quadratus lumborum, ankle and cervical plexus blocks: indications, ultrasound technique, volumes and complications",
   },
 });
 

@@ -76,3 +76,11 @@ test("trunk blocks carry the source's volumes and key risks", () => {
   assert.match(b("block-rectus-sheath").indications, /no visceral analgesia/);
   assert.match(b("block-quadratus-lumborum").volume, /20–30 mL/);
 });
+
+test("ankle and cervical plexus carry the source's volumes and cautions", () => {
+  const b = (id: string) => blocks.find((x) => x.id === id)!;
+  assert.match(b("block-ankle").volume, /epinephrine/);
+  assert.match(b("block-ankle").indications, /tourniquet/);
+  assert.match(b("block-cervical-plexus").cautions, /vertebral artery/);
+  assert.match(b("block-cervical-plexus").volume, /C2, C3 and C4/);
+});
