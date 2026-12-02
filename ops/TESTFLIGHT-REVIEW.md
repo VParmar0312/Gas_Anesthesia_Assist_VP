@@ -8,7 +8,7 @@ at, the source used and where the change is logged.
 **How to use it in TestFlight:** open each route in the app (Library search finds every entry by name), compare with
 the source, and write the result in the last column. Answers move to `ops/DECISIONS.md` like any owner decision.
 
-**Status on 2 December 2026 (twenty-fourth run):** 28 items. Phase V (verification of every v1 drug, calculator and protocol against the
+**Status on 2 December 2026 (twenty-fourth run):** 29 items. Phase V (verification of every v1 drug, calculator and protocol against the
 textbooks, 98 ledger rows) adds items here as each row is done.
 
 | # | Area and where in the app | What to check | Source used | Logged in | Attending result |
@@ -41,3 +41,4 @@ textbooks, 98 ledger rows) adds items here as each row is done.
 | 26 | **DASI and PERISCOPE (new).** OR → Tools → Functional capacity (DASI); Postoperative respiratory failure (PERISCOPE) | DASI weights (sum 58.2), "above 34 = lower cardiac risk", and METs bands (≈4 METs for stairs, running, heavy housework, moderate recreation; >10 for strenuous sports). PERISCOPE points and bands 1.1 / 4.6 / 18.8%. ARISCAT is not built (weights not in the studio books) | Miller's Basics 8e Tables 13.4, 13.10; Barash 9e Table 23-8 | G-29, G-28b | |
 | 27 | **Massive transfusion tally and topic (new).** OR → Tools → Massive transfusion tally; Library → Massive transfusion and viscoelastic testing | Plasma:RBC against 1:2; ≥10 units; citrate rate 1 unit per 5 min; fibrinogen ≥150 mg/dL; TEG/ROTEM parameter map. Also compare with the v1 crisis protocol "Massive Transfusion Protocol", step "CaCl 1 g IV per 4 units blood": M&M 7e ch 51 says IV calcium should rarely be needed without measured hypocalcemia, while Barash 9e ch 17 reports hypocalcemia in 70–97% of massive transfusions; the v1 step is unchanged (D-12) | Barash 9e ch 17; M&M 7e ch 51 | G-39; V row for the MTP protocol | |
 | 28 | **Fresh gas flow and carbon footprint (new).** OR → Tools → Fresh gas flow and carbon footprint | Driving miles per hour from Table 49.2 (e.g. desflurane 190 at 1 L/min), 400 g CO₂ per mile, interpolation between printed flows, sevoflurane below 1 L/min scaled from 1 L/min (the table prints none), maintenance O₂ flow 5 mL/kg/min + 100 (+ 200 if sample gas is not returned) | Miller's Basics 8e ch 49, Table 49.2, Box 49.1 | G-30 | |
+| 29 | **QTc (new).** OR → Tools → QTc | Five formulae; Fridericia and Framingham listed first as the best-correcting; comparison with 450 ms (men) / 470 ms (women). Check that attendings agree with the order and the limits | Vandenberk et al., J Am Heart Assoc 2016 | G-19 | |

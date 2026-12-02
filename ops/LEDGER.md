@@ -18,7 +18,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | D. Case log and ACGME filing | 39 | 50 | In progress; 1 blocked |
 | E. Paste-to-plan | 2 | 36 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
-| G. Calculators | 39 | 45 | In progress; 1 blocked |
+| G. Calculators | 40 | 45 | In progress; 1 blocked |
 | H. Regional anesthesia atlas | 0 | 35 | Not started |
 | I. Program director side | 0 | 20 | Not started |
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
@@ -329,7 +329,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | G-16 Tidal volume by predicted weight and driving pressure | done | commit b17fa78; utils/respiratory.ts tidalVolumeForPbw/drivingPressure/staticCompliance; /tool/lung-protective; tests/lung-protective.test.ts (4); Chromium 160 cm F 6 mL/kg 25/10 -> 52.4 kg, 314 mL, 15 cm H2O, 21 mL/cm H2O | K10 K10. Sources ARDS Network NEJM 2000 (PMID 10793162), Amato NEJM 2015 (PMID 25693014, abstract via PubMed), M&M 7e ch 57-58; no driving-pressure threshold shown (the paper sets none) |
 | G-17 MAP, SVR, PVR, cardiac index | done | commit c4b117a; tests/perfusion.test.ts hemodynamic fixture (MAP 93.33, CI 2.5, SVR 1413.3, PVR 112); /tool/hemodynamics in Playwright | Tool from the refurbishment; sources M&M 7e ch 5 and 20 (G-01); Barash 9e Appendix 1 gives the same equations |
 | G-18 Coronary and cerebral perfusion pressure | done | commit c4b117a; expo/utils/perfusion.ts; tests/perfusion.test.ts (2); Playwright /tool/cerebral-perfusion 75 mmHg (CVP > ICP), /tool/coronary-perfusion 58 mmHg; 0 page errors | M&M 7e ch 26 and ch 20 |
-| G-19 QTc | todo |  | 2026-12-01: Barash 9e appendix files `5042_` and `5048_` (ECG atlas) give QT findings per rhythm but no correction formula in their text. Next: Barash 9e ch 40 or M&M 7e ch 21 for Bazett and Fridericia, or a cardiology guideline via PubMed |
+| G-19 QTc | done | commit 3057254; expo/utils/qtc.ts; /tool/qtc; tests/qtc.test.ts (4); render check 0 errors | 2026-12-01: Barash 9e appendix files `5042_` and `5048_` (ECG atlas) give QT findings per rhythm but no correction formula in their text. Next: Barash 9e ch 40 or M&M 7e ch 21 for Bazett and Fridericia, or a cardiology guideline via PubMed Vandenberk et al., JAHA 2016 (PMC4937268) full text; textbooks searched have no formula (Stoelting 6e ch 21, Ehrenwerth ch 13, M&M 7e ch 5, Barash ECG atlas) |
 | G-20 Corrected sodium and calcium | done | commit e583180; expo/utils/electrolytes.ts; tests/electrolytes.test.ts; Playwright 130/600/100 -> 138 mEq/L; 7.6/2/4 -> 9.2 to 9.6 mg/dL | M&M 7e ch 35 and ch 49; reference glucose and albumin entered by the user |
 | G-21 Acid–base worksheet | done | commit 2572aac; expo/utils/acidBase.ts and features/AcidBase.tsx (refurbishment); tests/refurbishment.test.ts ABG tests (5, hand-calculated); sources acid-base, figge, mm7-ch50 | K23; refurb worksheet kept Kept as built; M&M 7e ch 50 confirms the albumin correction |
 | G-22 Age-adjusted MAC | done | commit e583180; expo/utils/anesthesiaMachine.ts; tests/anesthesia-machine.test.ts; Playwright 2.0 at 40 -> 1.5615 at 80 | K34 M&M 7e ch 8 (6% per decade, compounded); reference age entered by the user |
