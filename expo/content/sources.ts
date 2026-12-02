@@ -452,6 +452,32 @@ Object.assign(sources, {
   },
 });
 
+// G-04 (read 2 December 2026).
+Object.assign(sources, {
+  "barash9-ch28": {
+    id: "barash9-ch28",
+    title:
+      "Barash, Cullen, and Stoelting's Clinical Anesthesia, 9th ed., chapter 28 (Airway Management)",
+    version:
+      "Cullen et al.; Wolters Kluwer 2024; ch 28, direct laryngoscopy and tracheal intubation",
+    url: "",
+    checked: "2026-12-02",
+    scope:
+      "Cuff at least 2 cm past the glottis; about 21 cm (women) and 23 cm (men) at the teeth; 7–7.5 mm ID (women), 7.5–8 mm ID (men)",
+  },
+  "mm7-ch19": {
+    id: "mm7-ch19",
+    title:
+      "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 19 (Airway Management)",
+    version:
+      "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 19, Table 19–5 (oral tracheal tube size guidelines)",
+    url: "",
+    checked: "2026-12-02",
+    scope:
+      "Adult female 7.0–7.5 mm ID, adult male 7.5–9.0 mm ID; cut length 24 cm",
+  },
+});
+
 // G-19 (read 2 December 2026, full text via PubMed Central).
 Object.assign(sources, {
   "vandenberk-2016-qtc": {

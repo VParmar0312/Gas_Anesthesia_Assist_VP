@@ -1460,6 +1460,35 @@ export const toolDefinitions: ToolDefinition[] = [
     },
   },
   {
+    id: "adult-ett",
+    kind: "clinical",
+    title: "Adult tracheal tube size and depth",
+    scope:
+      "Typical adults; children use the pediatric sizing screen. A starting point to confirm by auscultation, capnography and, when unsure, imaging or bronchoscopy. Smaller tubes may suit short cases with little chance of postoperative ventilation (less sore throat and hoarseness); larger ones help if bronchoscopy or pulmonary toilet is planned.",
+    formula:
+      "Advance the cuff at least 2 cm past the glottis for a mid-tracheal position: about 21 cm (women) or 23 cm (men) at the teeth. Size: women 7–7.5 mm ID, men 7.5–8 mm ID (Barash 9e); M&M 7e Table 19–5 gives women 7.0–7.5 and men 7.5–9.0 mm, cut length 24 cm.",
+    fields: [],
+    choices: [{ id: "sex", label: "Patient", values: ["Female", "Male"] }],
+    sources: ["barash9-ch28", "mm7-ch19"],
+    calculate: (v) => {
+      const male = v.sex === "Male";
+      return [
+        {
+          label: "Depth at the teeth",
+          value: male ? "About 23 cm" : "About 21 cm",
+        },
+        {
+          label: "Internal diameter",
+          value: male
+            ? "7.5–8 mm (Barash 9e); 7.5–9.0 mm (M&M 7e)"
+            : "7–7.5 mm (Barash 9e); 7.0–7.5 mm (M&M 7e)",
+        },
+        { label: "Cuff", value: "At least 2 cm past the vocal cords" },
+        { label: "Cut length", value: "24 cm (M&M 7e)" },
+      ];
+    },
+  },
+  {
     id: "qtc",
     kind: "clinical",
     title: "QTc (rate-corrected QT)",

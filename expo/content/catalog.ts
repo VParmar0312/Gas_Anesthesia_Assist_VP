@@ -200,6 +200,12 @@ export const toolsCatalog: Entry[] = [
     ["mm7-ch5", "mm7-ch20"],
   ],
   [
+    "adult-ett",
+    "Adult tracheal tube size and depth",
+    "Internal diameter and depth at the teeth by sex",
+    ["barash9-ch28", "mm7-ch19"],
+  ],
+  [
     "qtc",
     "QTc (rate-corrected QT)",
     "Fridericia, Framingham, Bazett, Hodges and Rautaharju against 450 / 470 ms",
