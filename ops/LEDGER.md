@@ -18,7 +18,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | D. Case log and ACGME filing | 39 | 50 | In progress; 1 blocked |
 | E. Paste-to-plan | 2 | 36 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
-| G. Calculators | 38 | 45 | In progress; 1 blocked |
+| G. Calculators | 39 | 45 | In progress; 1 blocked |
 | H. Regional anesthesia atlas | 0 | 35 | Not started |
 | I. Program director side | 0 | 20 | Not started |
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
@@ -342,7 +342,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | G-28 ARISCAT | todo |  | K20. 2026-12-01 (23rd): point weights not in Barash 9e ch 23 or Miller's Basics 8e ch 13; the PubMed abstract (PMID 21045639) lists the seven factors without weights; journals.lww.com answers 403 and pubs.asahq.org is refused by this environment's proxy. Next: M&M 7e ch 18, or add pubs.asahq.org to the research environment |
 | G-28b PERISCOPE postoperative respiratory failure score | done | commit 7f51b59; expo/utils/riskScores.ts periscope; /tool/periscope; tests/preop-scores.test.ts; Playwright 39 points -> high 18.8% | D-19 (2026-12-01, 23rd): Miller's Basics 8e Table 13.10 (Canet et al., Eur J Anaesthesiol 2015;32:458–470) gives the points and the three risk bands; the book presents it instead of ARISCAT Miller's Basics 8e Table 13.10 (rendered page checked) |
 | G-29 Functional capacity (DASI to METs) | done | commit 7f51b59; expo/utils/riskScores.ts dasi; /tool/dasi; tests/preop-scores.test.ts; Playwright 42.7 -> above 34, at least 4 METs | K20; link to the planned METs app (K-07) Miller's Basics 8e Table 13.4; Barash 9e Table 23-8 for METs bands; VO2 equation (Hlatky) not shown, source text not in hand; K-07 METs app link still open |
-| G-30 Fresh gas flow and carbon footprint | todo |  | K60 |
+| G-30 Fresh gas flow and carbon footprint | done | commit 0e45686; expo/utils/freshGas.ts; /tool/fresh-gas; tests/fresh-gas.test.ts (6); render check 0 errors; Playwright desflurane 2 L/min x 3 h -> 1134 miles, 454 kg CO2e | K60 Miller's Basics 8e ch 49 Table 49.2 (rendered page checked) and Box 49.1 |
 | G-31 Shared calculator package with lag-anesthesia-subi | blocked |  | studio-hq HQ-02 (D2 shared clinical content) |
 | G-32 v1 formulas as pure tested functions | done | commit 9a6c7f2; utils/calculatorsV1.ts, content/appstore/calculators.v1.ts; tests/calculators-v1.test.ts (10); web-build text of 113 v1 screen states identical before and after (md5 f516d90b4c2e5d469750d936e758bb79) | Every v1 calculator and pediatric formula moved to utils with hand-checked fixtures; screens call them Calculators, airway and MH dantrolene card; pediatric was B-35. Found while proving: v1 drip arithmetic errors for vasopressin and nicardipine (row G-32a) |
 | G-32a Correct the v1 drip arithmetic for vasopressin (units) and nicardipine (not weight-based) | done | commit 47a0c59; utils/calculatorsV1.ts dripV1; tests/calculators-v1.test.ts 'drip tab corrections (G-32a)'; web-build text diff of 113 v1 states: only vasopressin and nicardipine lines differ | D-19 (2026-12-01): found while proving G-32. v1 showed 0.0 mL/hr for vasopressin 0.02 units/min (20 units in 250 mL; correct 15.0 mL/hr), labelled the mix "20 mg" and "80 mcg/mL", and showed nicardipine mg/hr × weight as "mcg/min (weight)". Arithmetic only; presets unchanged; logged in Corrections; TESTFLIGHT-REVIEW item 20 Arithmetic only; 2 Corrections rows; TESTFLIGHT-REVIEW item 20 |
