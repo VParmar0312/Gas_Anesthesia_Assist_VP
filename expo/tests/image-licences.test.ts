@@ -1,0 +1,108 @@
+/**
+ * H-02, D-10: every shipped image has an allowed licence record (content/imageCredits.ts, ops/design/IMAGE-POLICY.md).
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import {
+  ALLOWED_LICENCES,
+  APP_ICON_FILES,
+  attribution,
+  BARRED_SOURCES,
+  imageCredits,
+  ImageCredit,
+} from "../content/imageCredits";
+
+const root = path.join(__dirname, "..");
+const IMAGE = /\.(png|jpe?g|gif|webp|svg)$/i;
+const walk = (dir: string): string[] =>
+  fs.existsSync(dir)
+    ? fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => {
+        const p = path.join(dir, d.name);
+        return d.isDirectory() ? walk(p) : IMAGE.test(d.name) ? [p] : [];
+      })
+    : [];
+
+const problems = (credits: ImageCredit[], files: string[]) => {
+  const out: string[] = [];
+  const recorded = new Set(credits.map((c) => c.file));
+  for (const f of files)
+    if (!APP_ICON_FILES.includes(f) && !recorded.has(f))
+      out.push(`${f}: no licence record`);
+  for (const c of credits) {
+    if (!(ALLOWED_LICENCES as readonly string[]).includes(c.licence))
+      out.push(`${c.file}: licence ${c.licence}`);
+    if (!files.includes(c.file)) out.push(`${c.file}: file missing`);
+    if (
+      !c.title.trim() ||
+      !c.author.trim() ||
+      !c.usedIn.trim() ||
+      !c.changes.trim()
+    )
+      out.push(`${c.file}: incomplete record`);
+    const thirdParty = c.licence !== "Original (Gas)";
+    if (thirdParty && !/^https:\/\//.test(c.sourceUrl))
+      out.push(`${c.file}: source URL`);
+    if (BARRED_SOURCES.some((h) => c.sourceUrl.toLowerCase().includes(h)))
+      out.push(`${c.file}: barred source`);
+  }
+  return out;
+};
+
+test("every image under assets/ has an allowed, complete licence record", () => {
+  const files = walk(path.join(root, "assets")).map((p) =>
+    path.relative(root, p).split(path.sep).join("/"),
+  );
+  assert.deepEqual(problems(imageCredits, files), []);
+});
+
+test("the check catches a missing record, a barred source, a non-allowed licence and an NC licence", () => {
+  const ok: ImageCredit = {
+    file: "assets/images/regional/x.png",
+    title: "Example",
+    author: "A. Author",
+    sourceUrl: "https://commons.wikimedia.org/wiki/File:X.png",
+    licence: "CC BY-SA 4.0",
+    changes: "labels added",
+    usedIn: "/library/interscalene",
+  };
+  assert.deepEqual(problems([ok], [ok.file]), []);
+  assert.match(
+    problems([], ["assets/images/regional/y.png"])[0],
+    /no licence record/,
+  );
+  assert.match(
+    problems(
+      [{ ...ok, sourceUrl: "https://www.nysora.com/x.png" }],
+      [ok.file],
+    )[0],
+    /barred source/,
+  );
+  assert.match(
+    problems(
+      [{ ...ok, licence: "CC BY-NC 4.0" as ImageCredit["licence"] }],
+      [ok.file],
+    )[0],
+    /licence CC BY-NC 4.0/,
+  );
+  assert.match(
+    problems([{ ...ok, sourceUrl: "" }], [ok.file])[0],
+    /source URL/,
+  );
+});
+
+test("attribution follows title, author, source, licence and changes", () => {
+  assert.equal(
+    attribution({
+      file: "f.png",
+      title: "Brachial plexus",
+      author: "A. Author",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:BP.png",
+      licence: "CC BY 4.0",
+      changes: "cropped",
+      usedIn: "x",
+    }),
+    "Brachial plexus by A. Author (https://commons.wikimedia.org/wiki/File:BP.png), CC BY 4.0. Changes: cropped.",
+  );
+});

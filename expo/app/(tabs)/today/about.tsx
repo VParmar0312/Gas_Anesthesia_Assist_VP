@@ -22,6 +22,7 @@ import {
 import { casesCsv, mergeCases } from "../../../content/cases";
 import { exportText } from "../../../services/export";
 import { contentVersion } from "../../../content/sources";
+import { attribution, imageCredits } from "../../../content/imageCredits";
 function SettingsForm() {
   const router = useRouter();
   const { data: p, loaded, error } = useStore(preferencesStore);
@@ -235,6 +236,19 @@ function SettingsForm() {
         For trained anesthesia professionals. No clinical certification,
         regulatory clearance or institutional endorsement is implied.
       </Txt>
+      <Heading>Image credits</Heading>
+      {imageCredits.length === 0 ? (
+        <Txt muted>
+          This build ships no third-party images. Images added later are openly
+          licensed or original, and each is credited here.
+        </Txt>
+      ) : (
+        imageCredits.map((c) => (
+          <Txt key={c.file} size={13}>
+            {attribution(c)}
+          </Txt>
+        ))
+      )}
       <Heading>Privacy</Heading>
       <Txt>
         Cases, preferences and checklist state are stored locally with
