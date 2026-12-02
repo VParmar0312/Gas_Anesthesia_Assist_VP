@@ -1,74 +1,86 @@
-# Siri and Shortcuts for Gas (design memo, B-29a)
+# Siri and Shortcuts for Gas (design memo, B-29a; revised for D-39)
 
-**Written:** 2026-12-03 (thirty-third run). **Asked for by:** the owner, in chat: "incorporate Siri into the
-application … so people can seamlessly log cases or pull up information from the app using Siri on the iPhone."
-**Rows:** B-29a to B-29j in `ops/LEDGER.md` (Phase B, next to B-29 voice control); K-02 is folded in.
-**Status:** plan only. Nothing here is built. The Apple facts in §4 have not yet been checked against Apple's
-documentation (row B-29b); they are written from memory and marked "to verify".
+**Written:** 2026-12-03 (thirty-third run); **revised** 2026-12-03 (thirty-fourth run) after the owner answered
+GAS2-26: Siri takes free-text case descriptions (D-39). **Rows:** B-29a to B-29m and E-06 in `ops/LEDGER.md`.
+**Status:** planned; nothing is built yet. The Apple facts in §6 are from memory and marked "to verify" (B-29b).
 
-## 1. What the resident can say
+## 1. The workflow the owner asked for (D-39)
 
-| Phrase (examples) | Intent | What Gas does | Leaves Gas? |
-|---|---|---|---|
-| "Log a case in Gas" | `LogCaseIntent` (B-29d) | Siri asks fixed-choice questions: anesthesia type, ASA class, age category, procedure category, blocks and lines. Gas saves a **local draft** and reads it back ("Draft saved: spinal, ASA 2, adult, orthopedic. Open Gas to submit.") | No ACGME filing (D-13) |
-| "Log the same as my last case in Gas", "Log the same block again" | `RepeatLastCaseIntent` (B-29e) | Copies the last case's ACGME fields into a new draft dated today; reads it back | No |
-| "Open sugammadex in Gas", "Open the Whipple setup in Gas", "Open the interscalene block in Gas" | `OpenEntryIntent` (B-29f) | Finds the entry with the on-device search (`expo/services/search.ts`) and opens its route | No |
-| "How many spinals have I logged in Gas?", "How far am I from my minimums?" | `CaseCountIntent` (B-29g) | Answers from the local case log and the ACGME targets in `ops/ACGME-RULES.md` | No |
+1. During or after a case the resident says: "Hey Siri, log in Gas." Siri asks "What did you do?" and the resident
+   answers in their own words: "Combined spinal-epidural on a 30-year-old woman for a C-section, ASA 2."
+2. Siri says "Saved for Gas." Nothing else happens yet: the text waits on the phone.
+3. Next time the resident opens Gas, a card says **"3 cases from Siri"**. Each case is already filled in from what was
+   said: anesthesia type (CSE), age category (adult), procedure category (obstetric: cesarean), ASA 2. Anything Gas could
+   not find is highlighted.
+4. The resident taps **Yes** on each card (Yes, Yes, Yes). Each Yes is that case's Submit in Gas (D-13): the case is
+   saved to the log and, if the ACGME tab is signed in, filed with read-back through batch filing (D-26). Edit opens the
+   two-tap entry pre-filled; Discard drops it. A card missing a required ACGME field asks for it before Yes works.
 
-The read-back is the safety step: Siri never files anything. A draft becomes an ACGME case only when the resident
-opens Gas, reviews it and taps Submit (D-13), exactly as for a typed case.
+## 2. Other things the resident can say
 
-## 2. What Siri must never carry
+| Phrase (examples) | Row | What Gas does |
+|---|---|---|
+| "Log the same as my last case in Gas", "Log the same block again" | B-29e | New draft from the last case, dated today; joins the review queue |
+| "Open sugammadex in Gas", "Open the Whipple setup in Gas" | B-29f | Opens the entry (on-device search); may speak its one-line summary, never a computed dose (D-14) |
+| "How many spinals have I logged in Gas?", "How far am I from my minimums?" | B-29g | Answers from the local log and the ACGME targets |
 
-- **No patient identifiers (D-07).** Every intent parameter is a fixed choice (an enum) or a Gas entity (a catalog
-  entry). There is no free-text parameter, so a resident cannot speak a name, MRN or date of birth into a Siri slot.
-- **Free text stays in Gas.** Spoken plans and notes go through Gas's own on-device dictation and de-identifier
-  (E-06a, F-11), not through Siri. Whether Siri may ever take free text (e.g., a procedure name) is owner item
-  **GAS2-26**; until it is decided, it may not.
-- **No computed doses.** "Open … in Gas" may speak the entry's one-line summary, never a dose without the tool's
-  inputs and formula on screen (D-14).
+## 3. Privacy with free text (D-07, D-39)
 
-Row B-29h adds a test that fails if any intent parameter is free text, and updates the threat model and the privacy
-policy page.
+The owner chose free text knowing that Siri, not Gas, turns the speech into text. Gas's part:
 
-## 3. How it is built (B-29c)
+- **Gas never sends the Siri text anywhere.** The intent writes it to the App Group container with complete file
+  protection; nothing leaves the phone through Gas.
+- **De-identify first, then parse, then delete.** On import Gas runs the de-identifier (`expo/utils/deidentify.ts`,
+  E-02) before anything else, keeps only the de-identified text and the parsed fields, and deletes the raw text
+  (B-29h, with a test).
+- **Age becomes the ACGME age category** (D-07); sex is kept only if a field needs it.
+- **Ask residents not to say identifiers.** The help screen (B-29j) and the first-use tip say: no names, MRNs, dates
+  of birth or room numbers.
+- **Apple's side is documented, not assumed.** Which parts of a Siri request Apple processes on its servers is checked
+  in B-29b and written into `ops/THREAT-MODEL.md` and the privacy policy (B-29h).
 
-1. A local Expo module in Swift (Expo Modules API) holds the App Intents and an `AppShortcutsProvider`, so the
-   phrases work as soon as the app is installed, without the user making a shortcut.
-2. A config plugin adds the App Group entitlement and the module to the iOS project on EAS builds (D-26).
-3. **Data path:** the intent writes a draft into the App Group container; the app imports drafts on launch and on
-   foreground into its case store (`expo/features` case log; encrypted store once C-09 lands). Intents that only
-   open a screen use the app's existing deep links (expo-router).
-4. **Read path:** `CaseCountIntent` reads a small summary (counts per ACGME category) that the app writes to the App
-   Group after each save, so the intent never parses the whole log.
-5. **Order:** needs the development client (B-03c), which needs EAS (GAS2-15, owner side). Until then, everything
-   that can be tested in TypeScript (answer → draft mapping, entity lookup, count summary) is built and unit-tested
-   first.
+Concern recorded once (studio rules §5): speech that contains an identifier reaches Apple before Gas can remove it.
+The mitigations above limit what Gas keeps; they cannot stop what a resident says. The decision stands (D-39).
 
-## 4. Apple platform facts to verify (B-29b)
+## 4. Parsing what was said (E-06, B-29k, B-29m)
 
-Each must be checked on developer.apple.com (or Apple's Siri privacy page) and recorded here with its URL before
-B-29c starts:
+- **On-device rules first** (E-06): synonyms for anesthesia type ("CSE", "combined spinal-epidural", "spinal-epi",
+  "epidural", "labor epidural", "spinal", "general", "MAC", named blocks, "A-line", "central line"), ages in words or
+  numbers, ASA ("ASA 3", "ASA three E"), emergency, and procedure words mapped to the ACGME categories in
+  `expo/content/acgme/rules.v1.json`. Works offline.
+- **Every field is marked found or missing**; nothing is guessed. Missing required fields are asked for on the card.
+- **Measured:** a golden set of ≥ 50 synthetic spoken descriptions with expected fields; per-field accuracy reported
+  (D-09) against the GAS2-07 thresholds (B-29m).
+- **Later, optional:** once the proxy exists (Phase C) the de-identified text may go to Claude for harder cases (E-10),
+  under the same golden set; the rules parser stays the offline default.
 
-- App Intents framework and App Shortcuts are available from iOS 16 (to verify).
-- App Shortcut phrases must include the app's name; an app has a limit on the number of App Shortcuts (believed to
-  be 10; to verify).
-- Siri can ask for a missing parameter value and can confirm before running (to verify the API names).
-- Which parts of a Siri request are processed on the device and which on Apple's servers, by iOS version and device
-  (to verify; this decides GAS2-26).
-- App Group containers can be shared between an app and its App Intents running out of process (to verify).
+## 5. How it is built, and when (roadmap, `ops/PLAN.md` §5)
 
-## 5. Measures (B-29i)
+**Now (no Apple build needed), in this order:** E-06 parser → B-29k inbox (import, de-identify, parse, delete; a test
+hook feeds sample text) → B-29l review queue (Yes / Edit / Discard, Yes = Submit in Gas) → B-29m golden set. These are
+TypeScript, unit- and browser-tested, and also serve paste-to-plan and dictated pre-charting (E-06a, E-06b).
 
-- Recognition and completion rate per intent on a real iPhone, from a golden set of ≥ 30 spoken phrases per intent
-  (accents, OR noise, gloves on, phone in a pocket with AirPods).
-- Time to log a routine case: typed in Gas (current) versus "Log the same as my last case" (target: under 15 s).
+**After the development client (B-03c) and EAS (GAS2-15):** B-29b facts → B-29c native module (Swift App Intents in a
+local Expo module with a config plugin; App Group shared with the app) → B-29d "Log in Gas" intent → B-29e to B-29g →
+B-29h documents → B-29i device test (≥ 30 spoken phrases per intent; recognition and completion rates; time to log a
+case before and after) → B-29j help and Siri tips. B-29b can be done any time.
 
-## 6. Risks
+## 6. Apple platform facts to verify (B-29b)
+
+Each is checked on developer.apple.com or Apple's Siri privacy page and recorded here with its URL before B-29c:
+
+- App Intents and App Shortcuts: available from iOS 16 (to verify); phrases must include the app name; a per-app limit
+  on App Shortcuts (believed 10; to verify).
+- An intent can take a free-text string parameter and ask for it by voice (to verify the API).
+- Which parts of a Siri request are processed on the device and which on Apple's servers, by iOS version and device (to
+  verify).
+- App Group containers are shared between the app and its intents, and file protection classes apply (to verify).
+
+## 7. Risks
 
 | Risk | Effect | Mitigation |
 |---|---|---|
-| A resident speaks a patient identifier into Siri | PHI processed by Apple, outside Gas's de-identifier | Fixed-choice parameters only (§2); GAS2-26 |
-| A draft is mistaken for a filed case | Missing ACGME entries | Read-back says "draft"; drafts show on Today until submitted |
-| Siri misrecognises a choice | Wrong field in a draft | Read-back; the resident reviews before Submit |
-| Native module work before EAS exists | Cannot test on a device | Build and test the TypeScript side first (§3.5) |
+| A resident speaks a patient identifier | Apple processes it; Gas could store it | De-identify on import, keep no raw text, help text (§3) |
+| Parser fills a field wrongly | Wrong ACGME entry | Found/missing marks; the resident reviews every card before Yes; golden set (B-29m) |
+| A draft is mistaken for a logged case | Missing ACGME entries | "Saved for Gas" wording; the queue shows on Today until cleared |
+| Native work before EAS exists | Cannot test on a phone | TypeScript core first (§5) |

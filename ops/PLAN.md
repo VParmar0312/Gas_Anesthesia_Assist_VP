@@ -63,8 +63,11 @@ Every table is in `ops/LEDGER.md` in full. Exit checks are what makes a phase do
 
 ## 5. Recommended build order
 
-1. **B**: baseline (done), v1 content carried in (done), CI, tokens, IA, glove mode, voice (including Siri and
-   Shortcuts, B-29a–B-29j, `ops/design/SIRI.md`; the native part waits on B-03c and EAS), shell.
+1. **B**: baseline (done), v1 content carried in (done), CI, tokens, IA, glove mode, voice, shell.
+1a. **Siri case capture, TypeScript core (D-39), next:** E-06 on-device parser → B-29k Siri inbox (import,
+   de-identify, parse) → B-29l review queue (Yes = Submit in Gas) → B-29m spoken-case golden set. Built before the
+   remaining M rows because it is the owner's chosen logging workflow and needs no Apple build. The native Siri part
+   (B-29b–B-29j) follows B-03c and EAS (GAS2-15). Design: `ops/design/SIRI.md`.
 2. **D** local parts (case model, rules, progress, templates, rotation, import, export): useful with no backend.
 3. **D** filing (web view, fill, read-back, confirm, batch, reconciliation) on mock pages; live check when a resident
    tester is available.
@@ -89,7 +92,7 @@ Every table is in `ops/LEDGER.md` in full. Exit checks are what makes a phase do
 | ACGME changes its form | Filing breaks | Structure check, daily signal, versioned map |
 | App Store 1.4.2 on dose features | Rejection | GAS2-09 option a |
 | De-identifier misses an identifier | PHI leaves the device | Recall threshold, resident review, server recheck |
-| A resident speaks a patient identifier into Siri | PHI processed by Apple outside Gas | Siri intents take fixed choices only (`ops/design/SIRI.md`); owner item GAS2-26 |
+| A resident speaks a patient identifier into Siri | PHI processed by Apple outside Gas | D-39 allows free text: Gas never sends the raw text, de-identifies on import, keeps no raw text, help text asks for no identifiers (`ops/design/SIRI.md` §3, B-29h) |
 | LLM cost grows with use | Running cost | Cost per plan measured (E-26); ceiling $15 per user per month enforced (D-21, C-22) |
 | No resident testers before 2027 | Filing unverified on the live form | GAS2-16 |
 | No clinical reviewers | No release | D-25: names recorded before launch (L-08) |
