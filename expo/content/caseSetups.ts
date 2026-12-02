@@ -268,6 +268,37 @@ export const caseSetups: CaseSetup[] = [
     sources: ["jaffe6-7.7"],
     related: ["setup-lap-chole", "setup-lap-appendectomy", "block-tap"],
   },
+  {
+    id: "setup-lap-bariatric",
+    title: "Laparoscopic bariatric surgery (Roux-en-Y): case setup",
+    aliases: [
+      "bariatric",
+      "gastric bypass",
+      "Roux-en-Y",
+      "RYGB",
+      "obesity surgery",
+    ],
+    summary:
+      "Ramped preoxygenation, lean-weight dosing, gastric tube out before stapling, OSA monitoring after.",
+    jaffeSection: "7.7",
+    procedure:
+      "For BMI over 40, or 35–40 with comorbidities. Reverse Trendelenburg with the head-elevated laryngoscopy position, sometimes a split-leg table; 5–6 ports. Jejunojejunostomy first, a 100 cm Roux limb (150 cm if BMI over 50), then the gastric pouch and gastrojejunostomy, tested by air through a gastric tube or gastroscope. 2–4 h; blood loss under 50 mL; cefoxitin 3 g IV (2 g under 120 kg). Open surgery is reserved for prior upper abdominal surgery, intolerance of pneumoperitoneum (heart failure, severe CAD or lung disease), revisions and some patients over BMI 60. Pain score 5–6.",
+    preop:
+      "Optimize comorbidities; after earlier bariatric surgery look for protein, vitamin, iron and calcium deficiency; review weight-loss drugs (sibutramine: dysrhythmias and hypertension; orlistat: low fat-soluble vitamins, so more warfarin effect). Respiratory: reduced FRC, shunt and hypoxemia that worsen supine and under anesthesia. Airway: neck circumference and Mallampati predict difficulty; read old anesthetic records. Cardiac: hypertension, LV hypertrophy and dysfunction, pulmonary hypertension (TEE if symptomatic), ECG. OSA is often undiagnosed: STOP-Bang 5–8 suggests moderate or severe OSA; patients bring their CPAP. Obesity hypoventilation patients may rely on hypoxic drive. Liver tests (fatty liver is common). Premedication: avoid sedatives where possible (midazolam 1–2 mg IV only if very anxious); stop ACE inhibitors and ARBs; hold diabetic drugs the morning of surgery and check glucose; consider an H₂ blocker the night before and morning of surgery; heparin and antibiotic as the surgeon asks.",
+    room: "Standard monitors; a forearm or ankle cuff if the upper arm cuff does not fit; central line only when peripheral access fails (a standard catheter may not reach the chest in a large neck). One 16–18 G IV with a fluid warmer; balanced salt solution 8–12 mL/kg/h, usually 2–3 L in total, to protect the kidneys and avoid rhabdomyolysis. Ramp, several laryngoscope blades and a short handle, video laryngoscope, bougie, supraglottic airway, fiberoptic scope, and front-of-neck equipment; a second experienced airway operator present when difficulty is expected. Warming devices; compression stockings. Cefoxitin as above.",
+    airway:
+      "Preoxygenate head-up (ramped, ear level with the sternum, reverse Trendelenburg) until SpO₂ has been 100% for several minutes; expect rapid desaturation. Dose induction drugs and opioids by lean body weight. For most patients Jaffe gives rapid-sequence induction with propofol 2–2.5 mg/kg (lean weight) and succinylcholine 1 mg/kg (total weight) with cricoid pressure; awake fiberoptic or video laryngoscopic intubation if difficulty is expected. A supraglottic airway can bridge a difficult intubation. Mask ventilation is often hard, and gastric inflation raises aspiration risk.",
+    maintenance:
+      "Jaffe (2020) gives FiO₂ 0.5–1.0 and tidal volume 10–12 mL/kg ideal body weight in reverse Trendelenburg, warning that larger volumes cause hypocapnia and that PEEP on large volumes can lower cardiac output; the lung-protective tool in Gas shows 6–8 mL/kg predicted body weight (ARDS Network). Volatile agent; fentanyl 50–100 mcg or sufentanil 5–10 mcg boluses, or remifentanil 0.05–0.2 mcg/kg/min; dexmedetomidine can reduce opioid; avoid morphine and hydromorphone. Relaxant in increments by ideal body weight; loss of pneumoperitoneum may mean the block is wearing off; reverse fully (neostigmine or sugammadex; counsel on oral contraceptives after sugammadex). You place the gastric tube, help size the pouch and do leak tests: withdraw the tube completely before the pouch is stapled, and avoid esophageal temperature probes, which can be stapled. Dexamethasone 4–8 mg as part of multimodal PONV prophylaxis.",
+    positioning:
+      "Reverse Trendelenburg whenever possible (unloads the diaphragm, best FRC); supine, Trendelenburg and lithotomy all reduce lung volume. Left lateral tilt when supine to avoid caval compression. Pad pressure points, check the eyes, and secure the patient well for steep tilts.",
+    concerns:
+      "Difficult mask ventilation and intubation, fast desaturation and aspiration. Pneumoperitoneum raises peak pressure, CO₂, heart rate and MAP (usually tolerated). Hypoxemia, endobronchial intubation as the diaphragm shifts, massive gas embolism, pneumothorax and pneumomediastinum. A gastric tube or probe caught in the staple line. Heat loss from insufflation and cold irrigation. High risk of venous thromboembolism.",
+    postop:
+      "Extubate fully awake, upper body up 30–45°, often with a nasal airway; travel and recover semi-upright with oxygen; ICU and ventilation are rare after laparoscopic surgery (more likely with extremes of age, super-obesity, heart or lung disease). Resume home CPAP or BiPAP. Continuous pulse oximetry for known or suspected OSA; hypoxic respiratory failure risk is highest in the first 72 h. PCA dosed by lean weight; avoid morphine and hydromorphone; early non-opioid adjuncts (dexmedetomidine, IV acetaminophen, NSAIDs only for a day or two because of ulcer risk). VTE prophylaxis and early walking. Upper GI study the next day, then clear liquids; most go home within 48 h. Morbidity about 10% (stricture 10%, leak 1–2%); mortality under 1%.",
+    sources: ["jaffe6-7.7", "pbw"],
+    related: ["lung-protective", "stop-bang", "body", "setup-lap-chole"],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({

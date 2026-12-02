@@ -93,3 +93,21 @@ test("perforated ulcer setup carries Jaffe 7.7's shock, conversion and outcome f
   assert.match(s.procedure, /Conversion 10–15%/);
   assert.match(s.airway, /rapid-sequence/);
 });
+
+test("bariatric setup carries Jaffe's dosing, gastric tube and OSA facts, and both tidal volume sources", () => {
+  const s = caseSetups.find((x) => x.id === "setup-lap-bariatric")!;
+  assert.match(
+    s.airway,
+    /propofol 2–2\.5 mg\/kg \(lean weight\) and succinylcholine 1 mg\/kg \(total weight\)/,
+  );
+  assert.match(
+    s.maintenance,
+    /withdraw the tube completely before the pouch is stapled/,
+  );
+  assert.match(
+    s.maintenance,
+    /10–12 mL\/kg ideal body weight.*6–8 mL\/kg predicted body weight/,
+  );
+  assert.match(s.postop, /first 72 h/);
+  assert.match(s.procedure, /cefoxitin 3 g IV \(2 g under 120 kg\)/);
+});
