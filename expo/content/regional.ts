@@ -190,6 +190,147 @@ export const blocks: Block[] = [
     sources: ["mm7-ch46"],
     related: ["block-adductor-canal", "local-max", "last"],
   },
+  {
+    id: "block-paravertebral",
+    title: "Paravertebral block",
+    aliases: ["paravertebral", "PVB", "thoracic paravertebral"],
+    summary:
+      "Unilateral chest or abdominal wall; 1–2 dermatomes each way per level.",
+    indications:
+      "Surgical anesthesia or analgesia for the thoracic or abdominal wall: mastectomy, inguinal or abdominal hernia, and unilateral open procedures such as nephrectomy or cholecystectomy. Each injection covers about 1–2 dermatomes above and below, so several levels may be needed: simple mastectomy T2–T6 (inject at T3 and T5; add T2 for axillary dissection to cover C7–T2); inguinal hernia T10–L2; ventral hernia bilateral at the incision level. Long-acting local anesthetic lasts nearly 24 h; catheters are possible, but spread to several levels from one catheter varies.",
+    ultrasound:
+      "Large curvilinear probe, parasagittal or transverse. Identify transverse process, rib head, costotransverse ligament and pleura. Approach caudad to cephalad (parasagittal) or lateral to medial (transverse) in-plane through the costotransverse ligament; the pleura should be pushed down as you inject. Count levels down from the first rib or up from the twelfth. Landmark method: seated and flexed, 2.5 cm lateral to the top of the spinous process (in the thorax the nerve lies lateral to the spinous process above), contact the transverse process, then walk 1 cm caudad; depth is estimated, so pneumothorax risk is higher.",
+    volume:
+      "5–10 mL per level with ultrasound (5 mL per level with the landmark method). Two levels for a mastectomy (T3 and T5) is 10–20 mL; every added level adds to the total.",
+    anatomy:
+      "The thoracic paravertebral space lies between the superior costotransverse ligament (posterior), the parietal pleura (anterolateral), the vertebra and intervertebral foramen (medial) and the rib heads above and below. The spinal nerve there divides into a large anterior ramus (anterolateral wall and limbs) and a smaller posterior ramus (back).",
+    cautions:
+      "Pneumothorax is the main thoracic complication; lumbar injections put retroperitoneal structures at risk. Multilevel thoracic blocks can cause hypotension and bradycardia from sympathectomy.",
+    sources: ["mm7-ch46"],
+    related: [
+      "block-erector-spinae",
+      "block-pecs-serratus",
+      "local-max",
+      "last",
+    ],
+  },
+  {
+    id: "block-erector-spinae",
+    title: "Erector spinae plane block",
+    aliases: ["erector spinae", "ESP", "ESPB", "rib fracture block"],
+    summary:
+      "Simple fascial plane alternative to paravertebral; rib fractures.",
+    indications:
+      "Chest and abdominal wall surgery and rib fractures, as a simpler alternative to paravertebral block. Randomized trials found it gives less analgesia than paravertebral, but its simplicity may make it the better choice for non-experts or where complications of a paravertebral block would be hard to manage. Its mechanism is not settled; spread to the paravertebral space is one explanation.",
+    ultrasound:
+      "Linear or large curvilinear probe parasagittal on the back: trapezius, rhomboid and erector spinae over the transverse processes. A long needle enters caudad or cephalad to the probe and is guided in-plane to touch the transverse process. Inject and watch spread deep to erector spinae over several levels above and below.",
+    volume:
+      "Large volume, 30–50 mL, to cover many dermatomes from one injection; with bilateral blocks, choose a concentration that keeps the total under the maximum.",
+    anatomy:
+      "The erector spinae (iliocostalis, longissimus, spinalis) lie under trapezius and rhomboid high in the thorax and under latissimus dorsi lower down. The target plane is between the muscle and the transverse process.",
+    cautions:
+      "Pneumothorax has been reported. The large volume makes the total local anesthetic dose the main limit, especially with bilateral blocks.",
+    sources: ["mm7-ch46"],
+    related: ["block-paravertebral", "local-max", "last"],
+  },
+  {
+    id: "block-pecs-serratus",
+    title: "Pecs I/II and serratus anterior plane blocks",
+    aliases: [
+      "Pecs",
+      "PECS I",
+      "PECS II",
+      "pectoral nerve block",
+      "serratus anterior",
+      "SAP",
+      "SAPB",
+    ],
+    summary: "Chest wall plane blocks for breast and thoracic surgery.",
+    indications:
+      "Less invasive alternatives to paravertebral block for chest wall surgery. Pecs I targets the medial and lateral pectoral nerves between pectoralis major and minor. Pecs II adds a second injection between pectoralis minor and serratus anterior for the intercostobrachial, third to sixth intercostal and long thoracic nerves. The serratus anterior plane block moves the target to between serratus anterior and latissimus dorsi, where the lateral cutaneous branches of the intercostal nerves emerge, for the hemithorax. How these blocks compare with each other and with paravertebral needs more study.",
+    ultrasound:
+      "Pecs: linear probe at the midclavicular line, oblique to parasagittal; find pectoralis major and minor and the axillary vessels, then trace toward the insertion to see serratus anterior over the third and fourth ribs. In-plane from lateral: first between pectoralis major and minor (Pecs I), then through pectoralis minor to the plane above serratus (Pecs II). Serratus anterior plane: count down to the fourth or fifth rib in sagittal view, slide to the midaxillary line (nearly coronal); needle from superomedial toward inferolateral into the plane between latissimus dorsi and serratus anterior.",
+    volume:
+      "Pecs I 10–15 mL; Pecs II another 10–15 mL deeper. Serratus anterior plane 20–30 mL to hydrodissect the plane.",
+    anatomy:
+      "Pectoralis major and minor overlie serratus anterior and the third and fourth ribs at the front of the chest; in the midaxillary line serratus lies directly on the ribs with latissimus dorsi over it.",
+    cautions:
+      "For the serratus plane the target is only 1–3 cm deep even in obese patients; going deeper risks the pleura. Watch the combined volume when both Pecs injections are given.",
+    sources: ["mm7-ch46"],
+    related: [
+      "block-paravertebral",
+      "block-erector-spinae",
+      "local-max",
+      "last",
+    ],
+  },
+  {
+    id: "block-tap",
+    title: "Transversus abdominis plane (TAP) block",
+    aliases: ["TAP", "transversus abdominis", "abdominal wall block"],
+    summary: "Lower abdominal wall below the umbilicus; no visceral analgesia.",
+    indications:
+      "Surgical anesthesia for minor superficial lower abdominal wall procedures, or analgesia after procedures below the umbilicus. For inguinal hernia, IV or local supplementation may be needed during peritoneal traction. Blocks the subcostal (T12), ilioinguinal (L1) and iliohypogastric (L1) nerves on that side.",
+    ultrasound:
+      "Lateral decubitus if possible, otherwise supine. Linear probe (curvilinear for very obese patients) parallel to the inguinal ligament just above the anterior superior iliac spine: external oblique, internal oblique and transversus abdominis, each with bright fascial borders. In-plane from just lateral (posterior) to the probe to the plane between internal oblique and transversus abdominis; look for an elliptical separation of the two fascial layers.",
+    volume:
+      "About 30 mL per side, as with other fascial plane blocks; bilateral blocks double the total, so choose the concentration with the maximum in mind.",
+    anatomy:
+      "For part of their course the T12 and L1 nerves run in the plane between internal oblique and transversus abdominis, which is where the local anesthetic must go.",
+    cautions:
+      "The peritoneum can be breached, with or without bowel perforation; ultrasound guidance is strongly recommended to reduce this risk.",
+    sources: ["mm7-ch46"],
+    related: [
+      "block-rectus-sheath",
+      "block-quadratus-lumborum",
+      "local-max",
+      "last",
+    ],
+  },
+  {
+    id: "block-rectus-sheath",
+    title: "Rectus sheath block",
+    aliases: ["rectus sheath", "RSB", "umbilical hernia block"],
+    summary: "Bilateral midline abdominal wall block from xiphoid to pubis.",
+    indications:
+      "Surgical anesthesia for superficial midline abdominal wall procedures such as umbilical hernia repair, with no visceral analgesia. Bilateral continuous rectus sheath catheters are a less invasive alternative to thoracic epidural analgesia after midline laparotomy.",
+    ultrasound:
+      "Supine; linear probe transverse in the midline to find the linea alba, then scan laterally to the spindle-shaped rectus abdominis with the sheath above and below it. Needle from the lateral side of the probe at a shallow angle (so a sudden movement does not drive it deep), through the muscle to its deep surface; inject to separate the posterior sheath from the transversalis fascia.",
+    volume:
+      "20 mL to hydrodissect the sheath; the block is done on both sides, so count the combined total.",
+    anatomy:
+      "The anterior cutaneous branches of intercostal nerves T7–T12 pierce rectus abdominis; local anesthetic deep to the muscle on both sides gives an elliptical midline block from the xiphoid to the pubic symphysis.",
+    cautions:
+      "No analgesia for the viscera. Keep a shallow needle angle; the target is just above the transversalis fascia and peritoneum.",
+    sources: ["mm7-ch46"],
+    related: ["block-tap", "local-max", "last"],
+  },
+  {
+    id: "block-quadratus-lumborum",
+    title: "Quadratus lumborum blocks",
+    aliases: [
+      "quadratus lumborum",
+      "QL",
+      "QL1",
+      "QL2",
+      "QL3",
+      "transmuscular QL",
+    ],
+    summary:
+      "Lateral, posterior and transmuscular approaches for the lower thorax and lumbar wall.",
+    indications:
+      "Analgesia of the lower thoracic and lumbar regions. Clinical trials have shown benefit after cesarean delivery and laparoscopic gynecologic surgery, but most evidence is case series or cadaver work and the three approaches have hardly been compared.",
+    ultrasound:
+      "Type 1 (lateral): supine or lateral, probe transverse in the midaxillary line; needle from anterolateral through the posterior aponeurosis of transversus abdominis to the lateral surface of quadratus lumborum. Type 2 (posterior): lateral decubitus, slide posteriorly to the border between quadratus lumborum and erector spinae; needle from the lateral side in-plane to that fascial layer. Transmuscular (anterior): lateral or prone, large curvilinear probe; needle from posteromedial through erector spinae and quadratus lumborum to the border between quadratus lumborum and psoas.",
+    volume:
+      "20–30 mL for each approach (lateral, posterior or transmuscular); bilateral blocks double this, so check the total against the maximum.",
+    anatomy:
+      "Quadratus lumborum lies behind the posterior aponeurosis of transversus abdominis, in front of the erector spinae, and beside psoas; each approach targets a different surface of the muscle.",
+    cautions:
+      "The approaches differ in mechanism and the evidence is still thin; the transmuscular needle passes through two muscles to reach the psoas border. Bilateral blocks at 20–30 mL each make the total dose the main limit.",
+    sources: ["mm7-ch46"],
+    related: ["block-tap", "local-max", "last"],
+  },
 ];
 
 export const blockEntries: Entry[] = blocks.map((b) => ({

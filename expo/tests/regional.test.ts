@@ -65,3 +65,14 @@ test("lower-limb blocks carry the source's volumes and cautions", () => {
   assert.match(b("block-adductor-canal").volume, /^15–20 mL/);
   assert.match(b("block-popliteal-sciatic").indications, /saphenous/);
 });
+
+test("trunk blocks carry the source's volumes and key risks", () => {
+  const b = (id: string) => blocks.find((x) => x.id === id)!;
+  assert.match(b("block-paravertebral").indications, /T3 and T5/);
+  assert.match(b("block-paravertebral").cautions, /Pneumothorax/);
+  assert.match(b("block-erector-spinae").volume, /30–50 mL/);
+  assert.match(b("block-pecs-serratus").cautions, /1–3 cm/);
+  assert.match(b("block-tap").cautions, /peritoneum/);
+  assert.match(b("block-rectus-sheath").indications, /no visceral analgesia/);
+  assert.match(b("block-quadratus-lumborum").volume, /20–30 mL/);
+});
