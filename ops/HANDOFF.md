@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-03, thirty-fourth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-03, thirty-fifth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -23,55 +23,51 @@ studio-hq PORTFOLIO and OWNER-QUEUE, and tell me the next row.
 
 ## 2. Where things stand
 
-Run `python3 scripts/ledger.py summary` for the live table. On 3 December 2026 (end of the thirty-fourth run): **168 of
-539 rows done** (A 7/7, 0 8/8, B 25/59 with B-29b in progress, C 1/26, D 39/50, E 3/37, G 41/45, H 26/35, K 1/15, M 14/59,
-V 3/98; the rest not started).
+Run `python3 scripts/ledger.py summary` for the live table. On 3 December 2026 (end of the thirty-fifth run): **170 of
+540 rows done** (A 7/7, 0 8/8, B 26/60 with B-29b in progress, C 1/26, D 39/50, E 3/37, G 41/45, H 26/35, K 1/15,
+M 15/59, V 3/98; the rest not started).
 
 **Branch:** `main` holds all work (D-33): fast-forwarded to `claude/zen-hamilton-kczdm1` at the end of the
-thirty-fourth run, after the checks in §3 passed. Start new branches from `main`.
+thirty-fifth run, after the checks in §3 passed. Start new branches from `main`.
 
-**This run (owner answered GAS2-26 → D-39: Siri takes free text):**
+**This run (no new owner answers):**
 
 | Row | What | Evidence |
 |---|---|---|
-| D-39 recorded | Siri workflow: speak a case → draft → next open "Yes, Yes, Yes"; rows B-29k–B-29m added, B-29d/B-29h/E-06 revised, PLAN §5 step 1a, `ops/design/SIRI.md` rewritten | commit 05098b7 |
-| E-06d | On-device parser: spoken/typed description → ACGME draft fields, de-identifies first | `expo/content/acgme/parseCaseText.ts`, 14 tests |
-| B-29k | Siri inbox: import, de-identify, parse, keep no raw text | `expo/content/acgme/siriInbox.ts`, `expo/services/siriBridge.ts`, `siriInboxStore`, 7 tests |
-| B-29l | Review queue: Today banner + Log tab cards, editable fields, Yes saves (filing stays Submit in Gas) | `expo/features/SiriInbox.tsx`; Playwright check on the web export, 0 errors |
-| B-29m | 55-case spoken golden set: anesthesia 49→53/55, category 53→55/55, age/ASA/emergency 55/55 | `expo/tests/fixtures/spoken-cases.json`, `tests/spoken-golden.test.ts` (tuned on this set; held-out measure still needed) |
-| B-29b | In progress: iOS 16.0 availability confirmed for App Intents and its types; other facts open (www.apple.com refused here) | `ops/design/SIRI.md` §6 |
-| M-J7.1 | Done: 6 esophageal pages; Jaffe section 7 complete | Jaffe 6e 7.1 (`913_`, `1037_`) |
+| M-J1.1 | Done: 16 intracranial neurosurgery pages (vascular, tumor, awake, trauma, skull base, pituitary, shunts, Chiari, stereotactic) | Jaffe 6e 1.1 (files `1_` from line 2101 and `180_` to line 473); Chiari also cites 1.3's cervical section (new source `jaffe6-1.3`, scoped to that section) |
+| B-30b | New and done (D-19): a query inside a title ranks above a summary mention ('aneurysm' gave embolectomy before clipping) | `expo/services/search.ts`; test in `tests/content.test.ts` |
 
-`content/caseSetups.ts` holds **80** setups (7.1: 6, 7.2: 4, 7.3: 8, 7.4: 8, 7.5: 2, 7.6: 4, 7.7: 10, 7.8: 5, 7.9: 8,
-7.10: 3, 7.11: 4, 7.12: 7, 7.13: 11). TESTFLIGHT-REVIEW has 58 items (58 new).
+`content/caseSetups.ts` holds **96** setups (1.1: 16; section 7: 80). TESTFLIGHT-REVIEW has 59 items (59 new: neuro
+doses and the misprints left out).
 
-**Siri status:** the whole TypeScript side works now (a test hook stands in for Siri). What remains needs an Apple build:
-B-29c native App Intent module and App Group (after B-03c and EAS, GAS2-15), B-29d intent, B-29e–B-29g, B-29h documents
-(threat model and privacy policy once B-29b is finished), B-29i device test with a held-out phrase set, B-29j help.
+**Siri status:** unchanged since the thirty-fourth run: the TypeScript core (E-06d parser, B-29k inbox, B-29l review
+queue, B-29m golden set) works; B-29b is in progress (www.apple.com refused here); B-29c onward waits on B-03c and EAS
+(GAS2-15).
 
 **Open with partial sources:** G-03, G-28 (GAS2-25), G-39a. **Blocked:** G-31 (HQ-02).
 
-**Next rows:** M-J1.x onward (Jaffe sections 1–6 and 8–12 in ledger order; map in studio-hq
-`knowledge/anesthesia/REFERENCE-INDEX.md` §12; Drive IDs in `DRIVE-FILES.csv`). E-06 (rest of the parser for
-pre-charting: weight, height, airway plan, attending) pairs with E-06a/E-06b. M-05 links setups to H-33 and
-paste-to-plan. H images (H-03, H-04, H-28 to H-31, H-35), H-32 and H-01 remain. C waits on the owner's set-up (D-36).
-Filing still needs D-22 → B-03c → EAS (GAS2-15).
+**Next rows:** M-J1.2 (functional neurosurgery) and M-J1.3 (spinal neurosurgery), both in `180_` (Drive ID in
+studio-hq `knowledge/anesthesia/DRIVE-FILES.csv`; 1.2 starts at line 474 and 1.3 at line 2111 of its pdftotext
+output; widen `jaffe6-1.3` when 1.3 is done). Then 1.4 carotid endarterectomy and the other Jaffe sections in ledger
+order. E-06 (rest of the parser for pre-charting) pairs with E-06a/E-06b. M-05 links setups to H-33 and paste-to-plan.
+H images (H-03, H-04, H-28 to H-31, H-35), H-32 and H-01 remain. C waits on the owner's set-up (D-36). Filing still
+needs D-22 → B-03c → EAS (GAS2-15).
 
 **Owner side, in progress:** GAS2-15 (EAS), then GAS2-20 (Anthropic). Do not ask. **Content review:** all in
-`ops/TESTFLIGHT-REVIEW.md` (D-32, 58 items); do not ask before TestFlight.
+`ops/TESTFLIGHT-REVIEW.md` (D-32, 59 items); do not ask before TestFlight.
 
-## 3. Starting checks (expected 2026-12-03, end of the thirty-fourth run)
+## 3. Starting checks (expected 2026-12-03, end of the thirty-fifth run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 376 of 376 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 380 of 380 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
 npm audit                      # 12 findings: 7 moderate, 5 high, 0 critical (B-06a needs Expo SDK upgrades; B-06d)
 cd ..
-python3 scripts/ledger.py summary   # 168 / 539
+python3 scripts/ledger.py summary   # 170 / 540
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
@@ -113,6 +109,7 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
 
 ## 6. Lessons learned
 
+- 2026-12-03 (35th): long Jaffe sections (1.1 has 16 procedures across two files) are best written and pushed in parts, marking the row in progress after the first part; check search ranking after each batch, since new summaries can outrank older titles.
 - 2026-12-03 (34th): build the platform-independent half of a native feature first (parser, inbox, review queue, golden set) behind an interface the native module will fill; a golden set used to tune rules is not a held-out measure, so say so in the test and the ledger.
 - 2026-12-03 (33rd): when the owner asks for a feature in chat, add the rows and a design memo first (plan before build); name the decisions it touches (Siri: D-07, D-13) and log the owner question rather than building around it.
 - 2026-12-03 (32nd): count content with code (`npx tsx` over `caseSetups`), not by adding to the last handoff's number; a long-text page can also shift search ranking, so run the full suite after each content batch.
