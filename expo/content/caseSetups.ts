@@ -238,6 +238,36 @@ export const caseSetups: CaseSetup[] = [
       "block-by-surgery",
     ],
   },
+  {
+    id: "setup-lap-perforated-ulcer",
+    title: "Laparoscopic repair of perforated peptic ulcer: case setup",
+    aliases: [
+      "perforated ulcer",
+      "perforated peptic ulcer",
+      "Graham patch",
+      "omentopexy",
+    ],
+    summary:
+      "Often in shock and volume depleted; full stomach; conversion in 10–15%.",
+    jaffeSection: "7.7",
+    procedure:
+      "Perforation occurs in 5–10% of peptic ulcer patients and causes over 70% of ulcer deaths. Open repair is chosen for a hostile abdomen, bleeding with perforation, hemodynamic instability, or cardiopulmonary disease that would not tolerate pneumoperitoneum. Modified lithotomy (arms can stay out) or supine, reverse Trendelenburg; 3–5 ports; suture closure with omentopexy, then a leak test and 20–30 min of irrigation with frequent table moves. The surgeon may ask you to insufflate air through the orogastric or nasogastric tube to find the perforation or test the repair. 1–1.5 h; blood loss under 75 mL; a drain is placed. Conversion 10–15%, most often when the perforation cannot be found. Pain score 3.",
+    preop:
+      "Usually 40–60 years; linked to H. pylori, NSAIDs, stress and steroids; associated gastrinoma, MEN 1, COPD and chronic renal failure. Up to 20% are in shock on admission and many are severely volume depleted: resuscitate before induction. Risk factors for failed laparoscopic repair: shock on admission, presentation after 24 h, comorbidities, age over 70 and ASA III–IV. Treat as a full stomach.",
+    room: "Standard monitors and urinary catheter; one 16–18 G IV with a fluid warmer, more access and an arterial line (central access if unstable); balanced salt solution 8–12 mL/kg/h after resuscitation; active warming. Antibiotic before incision: an extended-spectrum penicillin (for example piperacillin) or a second-generation cephalosporin (cefotetan or cefoxitin). Gastroscope and orogastric or nasogastric tube.",
+    airway:
+      "General endotracheal anesthesia with full-stomach precautions and rapid-sequence induction. Acutely unwell patients may be more sensitive to anesthetic drugs and positive-pressure ventilation even after resuscitation; etomidate may be useful. Orogastric or nasogastric tube after intubation.",
+    maintenance:
+      "Standard maintenance with continued relaxation; control ventilation and raise minute ventilation for absorbed CO₂. Insufflation above 15 mm Hg lowers venous return and cardiac output, which matters more in a hypovolemic patient. Keep normovolemia and normothermia. Extubate awake with protective reflexes. PONV prophylaxis (for example dexamethasone and ondansetron).",
+    positioning:
+      "Modified lithotomy with the surgeon between the legs and both arms out, or supine with the surgeon on the left; reverse Trendelenburg; the table moves often during irrigation, so secure the patient and recheck pressure points, eyes and tube position.",
+    concerns:
+      "Hypotension from hypovolemia, sepsis and pneumoperitoneum; aspiration at induction. The general complications of laparoscopy apply (see the laparoscopic cholecystectomy setup): hypercarbia, hypoxemia, pneumothorax, endobronchial intubation, CO₂ embolism, hypothermia, subcutaneous emphysema. Be ready for conversion to open.",
+    postop:
+      "2–4 day stay; liquids on day 1; an upper GI study may be done. Morbidity 6–10% (abscess 2–8%, leak about 5%, ileus 3–6%, pneumonia); mortality usually under 0.1% but up to 3% in some series. Multimodal analgesia emphasizing non-opioids; early walking; consider DVT prophylaxis.",
+    sources: ["jaffe6-7.7"],
+    related: ["setup-lap-chole", "setup-lap-appendectomy", "block-tap"],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({

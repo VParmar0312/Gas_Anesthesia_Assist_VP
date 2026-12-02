@@ -86,3 +86,10 @@ test("bowel resection setup carries Jaffe 7.7's times, antibiotics and premedica
   assert.match(s.preop, /celecoxib 200 mg/);
   assert.match(s.postop, /1–4 days/);
 });
+
+test("perforated ulcer setup carries Jaffe 7.7's shock, conversion and outcome facts", () => {
+  const s = caseSetups.find((x) => x.id === "setup-lap-perforated-ulcer")!;
+  assert.match(s.preop, /Up to 20% are in shock/);
+  assert.match(s.procedure, /Conversion 10–15%/);
+  assert.match(s.airway, /rapid-sequence/);
+});
