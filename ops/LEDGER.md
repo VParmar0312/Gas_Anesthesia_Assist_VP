@@ -13,7 +13,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 |---|---|---|---|
 | A. Adopt the studio kit | 7 | 7 | Complete |
 | 0. Plan (research and specification) | 8 | 8 | Complete |
-| B. Baseline, design system and UI/UX | 25 | 59 | In progress; 1 blocked |
+| B. Baseline, design system and UI/UX | 26 | 60 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 1 | 26 | In progress; 1 blocked |
 | D. Case log and ACGME filing | 39 | 50 | In progress; 1 blocked |
 | E. Paste-to-plan | 3 | 37 | In progress; 2 blocked |
@@ -22,7 +22,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | H. Regional anesthesia atlas | 26 | 35 | In progress |
 | I. Program director side | 0 | 20 | Not started |
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
-| M. Case setup reference (Jaffe first) | 14 | 59 | In progress |
+| M. Case setup reference (Jaffe first) | 15 | 59 | In progress |
 | N. Guideline watch and content updates | 0 | 14 | Not started |
 | V. Verification of v1 content against the textbooks | 3 | 98 | In progress |
 | R. Continuous improvement loop | 0 | 3 | Not started |
@@ -167,7 +167,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | B-29m Spoken case golden set and field accuracy | done | commit 8f0d967; tests/fixtures/spoken-cases.json (55); tests/spoken-golden.test.ts; anesthesia 49->53/55, category 53->55/55, age/ASA/emergency 55/55 | ≥ 50 synthetic spoken descriptions (accents, shorthand: "CSE", "epi", "spinal-epi", "lab epidural", "ex-lap", ages in words) with expected ACGME fields; per-field accuracy measured on the E-06 parser (D-09); target per GAS2-07 thresholds Tuned on the same set: a held-out measure is still needed (B-29i on device); GAS2-07 thresholds not yet accepted |
 | B-30 Global search across tools, drugs, cases, setups and blocks | todo |  | Typo-tolerant; voice search |
 | B-30a Search: a typo-tolerant match in the title ranks above one in the summary | done | commit cc56efa; expo/services/search.ts; tests/content.test.ts 'search ranks exact aliases, handles a typo and filters content type' | D-19 (2026-12-03, 32nd run): the new open bariatric setup summary mentions propofol, so "propfol" ranked it above the Propofol drug page (both scored 30; alphabetical tie-break); found by tests/content.test.ts Before: 'propfol' → setup-open-bariatric first; after: drug-1 (Propofol) first |
-| B-30b Search: a query found inside a title ranks above one found only in a summary | todo |  | D-19 (2026-12-03, 35th run): 'aneurysm' returned the cerebral embolectomy setup (summary mentions aneurysm clipping) before the aneurysm clipping setup (alphabetical tie-break at score 60) |
+| B-30b Search: a query found inside a title ranks above one found only in a summary | done | commit 450ad93; expo/services/search.ts; tests/content.test.ts 'B-30b: a query found in a title ranks above one found only in a summary' | D-19 (2026-12-03, 35th run): 'aneurysm' returned the cerebral embolectomy setup (summary mentions aneurysm clipping) before the aneurysm clipping setup (alphabetical tie-break at score 60) Before: 'aneurysm' → setup-cerebral-embolectomy first; after: setup-aneurysm-clipping first |
 | B-31 Personal notes on any entry | todo |  | Vargo parity; on device, synced end-to-end encrypted |
 | B-32 "Recently updated" badges and change view | todo |  | Colour badge on any entry changed in the last 30 days; tap to see old → new and the source (Phase N) |
 | B-33 Remove the stray `expo/Untitled.swift` | done | commit 8526b0c | Empty Xcode template (header comment only, 22 Feb 2026); not part of the build |
@@ -485,7 +485,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | M-03 Cheat sheets | todo |  | Vargo parity; one per topic, sourced |
 | M-04 CABG and cardiac setup step by step | todo |  | Setup to separation from bypass (Vargo parity); Barash 9e ch 39, M&M ch 22 |
 | M-05 Link setups to paste-to-plan, procedure primers and blocks | todo |  | E-19, H-33 |
-| M-J1.1 Setups: Jaffe 1.1 Intracranial Neurosurgery | in progress | commit 1fc5a4e; 5 of about 15 procedures | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines 2026-12-03 (35th): aneurysm, giant aneurysm, embolectomy, AVM, EC-IC done; remaining: tumor and awake craniotomy, skull tumor, trauma, MVD, CSF leak, transoral odontoid, transsphenoidal, shunts, Chiari, stereotactic (files 1_ from line 3976 and 180_ to line 473) |
+| M-J1.1 Setups: Jaffe 1.1 Intracranial Neurosurgery | done | commits 1fc5a4e, 1f020ec, f9d2a05; expo/content/caseSetups.ts: 16 setups (aneurysm, giant aneurysm, embolectomy, AVM, EC-IC, tumor, awake, skull tumor, trauma, MVD, CSF leak, odontoid, transsphenoidal, shunt/ETV, Chiari, stereotactic); 3 M-J1.1 tests in tests/case-setups.test.ts; render-check errors 0 | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines 2026-12-03 (35th): aneurysm, giant aneurysm, embolectomy, AVM, EC-IC done; remaining: tumor and awake craniotomy, skull tumor, trauma, MVD, CSF leak, transoral odontoid, transsphenoidal, shunts, Chiari, stereotactic (files 1_ from line 3976 and 180_ to line 473) Misprinted doses left out (see TestFlight item 59) |
 | M-J1.2 Setups: Jaffe 1.2 Functional Neurosurgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
 | M-J1.3 Setups: Jaffe 1.3 Spinal Neurosurgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
 | M-J1.4 Setups: Jaffe 1.4 Carotid Endarterectomy | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
