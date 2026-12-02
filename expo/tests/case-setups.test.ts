@@ -64,3 +64,10 @@ test("fundoplication and Heller setups carry Jaffe 7.7's dilator and procedure f
   assert.match(h.procedure, /5–8 cm/);
   assert.match(h.postop, /more than 15%/);
 });
+
+test("laparoscopic hernia setup carries Jaffe 7.7's emergence and discharge facts", () => {
+  const s = caseSetups.find((x) => x.id === "setup-lap-inguinal-hernia")!;
+  assert.match(s.maintenance, /lidocaine 1 mg\/kg/);
+  assert.match(s.room, /3–5 mL\/kg\/h/);
+  assert.match(s.postop, /1–2 h in PACU/);
+});

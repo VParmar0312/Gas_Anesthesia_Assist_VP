@@ -152,6 +152,31 @@ export const caseSetups: CaseSetup[] = [
     sources: ["jaffe6-7.7"],
     related: ["setup-lap-fundoplication", "setup-lap-chole", "apfel"],
   },
+  {
+    id: "setup-lap-inguinal-hernia",
+    title: "Laparoscopic inguinal hernia repair: case setup",
+    aliases: ["TEP", "TAPP", "laparoscopic hernia", "inguinal hernia repair"],
+    summary:
+      "Healthy outpatients; avoid coughing at emergence; home after 1–2 h.",
+    jaffeSection: "7.7",
+    procedure:
+      "Preferred for recurrent or bilateral hernias; for a first unilateral hernia no clear advantage over open tension-free repair. Totally extraperitoneal (TEP: balloon dissection of the preperitoneal space, midline ports) or transabdominal preperitoneal (TAPP: through the peritoneum, ports at the iliac crests; increasingly robotic). Mesh covers the defects. Supine with both arms tucked; three ports. 1–2 h; blood loss under 50 mL; cefazolin 2 g IV. Strangulated or incarcerated hernias usually need an emergency open repair. Pain score 3–4 of 5.",
+    preop:
+      "Usually healthy adults, more often men; hernias are mostly congenital or follow chronically raised abdominal pressure (chronic cough, obesity). Hemoglobin or hematocrit; other tests as the history indicates; standard premedication. Less pain and faster recovery than open repair. ERAS: consider acetaminophen 1000 mg PO, and aprepitant 40 mg PO with a history of severe PONV.",
+    room: "Standard monitors and a urinary catheter as indicated; one 18 G IV; balanced salt solution 3–5 mL/kg/h; active warming (forced air, heated humidified gases). Balloon dissector for TEP. Cefazolin 2 g IV before incision (weight-based).",
+    airway:
+      "General endotracheal anesthesia with standard induction; orogastric or nasogastric tube before incision to decompress the stomach.",
+    maintenance:
+      "Standard maintenance; muscle relaxation may help closure. Pneumoperitoneum lowers venous return and cardiac output and raises SVR, and high pressure can reduce splanchnic and renal flow. Minimize coughing at emergence (consider lidocaine 1 mg/kg IV). Discuss local wound infiltration with the surgeon; PONV prophylaxis may include dexamethasone and ondansetron.",
+    positioning:
+      "Supine with both arms tucked, so the arms are out of reach during the case: secure IV access and monitoring lines before tucking (Jaffe 7.7 advises extra access when the arms are inaccessible). Careful positioning and padding of pressure points; check the eyes.",
+    concerns:
+      "Bleeding from trocar insertion; subcutaneous emphysema with the preperitoneal approach. The general complications of laparoscopy apply (see the laparoscopic cholecystectomy setup): hypercarbia, hypoxemia, pneumothorax, endobronchial intubation, hypotension, CO₂ embolism. Bladder injury is rarely reported.",
+    postop:
+      "1–2 h in PACU, then home. PONV and urinary retention (straight catheterization) are the main early problems. Multimodal analgesia emphasizing acetaminophen and NSAIDs, with gabapentin, IV ketamine or IV lidocaine to consider and opioids as needed; early walking; consider DVT prophylaxis. Morbidity about 2% (groin or testicular pain, recurrence, bowel obstruction); mortality under 0.1%.",
+    sources: ["jaffe6-7.7"],
+    related: ["setup-lap-chole", "block-tap", "block-by-surgery"],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({
