@@ -65,16 +65,23 @@ local Expo module with a config plugin; App Group shared with the app) → B-29d
 B-29h documents → B-29i device test (≥ 30 spoken phrases per intent; recognition and completion rates; time to log a
 case before and after) → B-29j help and Siri tips. B-29b can be done any time.
 
-## 6. Apple platform facts to verify (B-29b)
+## 6. Apple platform facts (B-29b)
 
-Each is checked on developer.apple.com or Apple's Siri privacy page and recorded here with its URL before B-29c:
+**Confirmed 2026-12-03** from Apple's documentation data (developer.apple.com/tutorials/data/documentation/…json):
 
-- App Intents and App Shortcuts: available from iOS 16 (to verify); phrases must include the app name; a per-app limit
-  on App Shortcuts (believed 10; to verify).
-- An intent can take a free-text string parameter and ask for it by voice (to verify the API).
-- Which parts of a Siri request are processed on the device and which on Apple's servers, by iOS version and device (to
-  verify).
-- App Group containers are shared between the app and its intents, and file protection classes apply (to verify).
+| Fact | Source |
+|---|---|
+| App Intents framework: iOS and iPadOS 16.0 and later; Siri, Spotlight, Shortcuts and widgets | https://developer.apple.com/documentation/appintents |
+| `AppShortcutsProvider` (an app's preconfigured shortcuts): iOS 16.0 | https://developer.apple.com/documentation/appintents/appshortcutsprovider |
+| `AppShortcut` (a preconfigured shortcut for one intent): iOS 16.0; Apple may extract anonymized App Shortcuts data such as localized phrases and intent titles | https://developer.apple.com/documentation/appintents/appshortcut |
+| `IntentParameter` (an intent's input argument): iOS 16.0 | https://developer.apple.com/documentation/appintents/intentparameter |
+| `openAppWhenRun` (whether running the intent opens the app): iOS 16.0 | https://developer.apple.com/documentation/appintents/appintent/openappwhenrun |
+
+**Still to verify:** the per-app App Shortcuts limit and the rule that phrases include the app name (not in those
+pages' text; check the Human Interface Guidelines or WWDC sessions); how Siri asks for a missing string value (the
+`requestValueDialog` page did not load); App Group sharing and file protection for intents; and which parts of a Siri
+request Apple processes on its servers. Apple's Siri privacy page is on www.apple.com, which this cloud environment's
+proxy refuses; it needs that host in the research environment or a session on the owner's Mac.
 
 ## 7. Risks
 
