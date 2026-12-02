@@ -29,15 +29,16 @@ export function contentProblems(): string[] {
       !Number.isFinite(Date.parse(source.checked))
     )
       problems.push(`${source.id}: incomplete source metadata`);
-    // A textbook citation (book, edition, chapter) has no URL; anything with a URL must be https.
+    // A textbook citation (book, edition, and chapter, appendix or numbered section for books organized by section, such
+    // as Jaffe 6e) has no URL; anything with a URL must be https.
     if (
       !source.url &&
-      !/(\bed\.|\bedition\b).*\b(ch(apter)?|appendix)\b/i.test(
+      !/(\bed\.|\bedition\b).*\b(ch(apter)?|appendix|section \d+(\.\d+)?)\b/i.test(
         `${source.title} ${source.version}`,
       )
     )
       problems.push(
-        `${source.id}: no URL and not a textbook citation (book, edition, chapter)`,
+        `${source.id}: no URL and not a textbook citation (book, edition, chapter or section)`,
       );
     if (source.url)
       try {
