@@ -8,7 +8,7 @@ at, the source used and where the change is logged.
 **How to use it in TestFlight:** open each route in the app (Library search finds every entry by name), compare with
 the source, and write the result in the last column. Answers move to `ops/DECISIONS.md` like any owner decision.
 
-**Status on 2 December 2026 (twenty-eighth run):** 45 items. Phase V (verification of every v1 drug, calculator and protocol against the
+**Status on 3 December 2026 (twenty-ninth run):** 46 items. Phase V (verification of every v1 drug, calculator and protocol against the
 textbooks, 98 ledger rows) adds items here as each row is done.
 
 | # | Area and where in the app | What to check | Source used | Logged in | Attending result |
@@ -58,3 +58,4 @@ textbooks, 98 ledger rows) adds items here as each row is done.
 | 43 | **Case setups: fundoplication, Heller myotomy, laparoscopic inguinal hernia (new).** Library → each setup by name | Dilator passage wording, rapid-sequence induction for reflux and achalasia, the hernia emergence and discharge advice | Jaffe 6e section 7.7 | M-J7.7 | |
 | 44 | **Case setups: laparoscopic splenectomy and bowel resection (new).** Library → each setup by name | Platelet timing after splenic vessel ligation, vaccines, ERAS premedication doses (gabapentin 300–600 mg, celecoxib 200 mg), antibiotic choices | Jaffe 6e section 7.7 | M-J7.7 | |
 | 45 | **Case setup: laparoscopic perforated ulcer repair (new).** Library → Laparoscopic repair of perforated peptic ulcer: case setup | Jaffe's ulcer section gives the surgical facts and refers to the shared laparoscopic section for anesthesia; the page applies full-stomach rapid-sequence induction and extra access for unstable patients from that shared section and Jaffe's acute-abdomen guidance. Confirm attendings agree | Jaffe 6e section 7.7 | M-J7.7 | |
+| 46 | **Case setups: bariatric surgery and adrenalectomy (new).** Library → each setup by name | (1) Bariatric: Jaffe (2020) gives tidal volume 10–12 mL/kg ideal body weight; the app's lung-protective tool uses 6–8 mL/kg predicted body weight (ARDS Network). The page shows both: should it favour one? (2) Jaffe's lean-weight induction and total-weight succinylcholine doses, and cricoid pressure as written. (3) Adrenalectomy: the pheochromocytoma drug list and doses (nitroprusside, clevidipine, fenoldopam, nitroglycerin, phentolamine, esmolol, amiodarone) | Jaffe 6e sections 7.7, 7.11; ARDS Network 2000 | M-J7.7 | |

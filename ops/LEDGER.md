@@ -22,7 +22,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | H. Regional anesthesia atlas | 26 | 35 | In progress |
 | I. Program director side | 0 | 20 | Not started |
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
-| M. Case setup reference (Jaffe first) | 1 | 59 | In progress |
+| M. Case setup reference (Jaffe first) | 2 | 59 | In progress |
 | N. Guideline watch and content updates | 0 | 14 | Not started |
 | V. Verification of v1 content against the textbooks | 3 | 98 | In progress |
 | R. Continuous improvement loop | 0 | 3 | Not started |
@@ -487,7 +487,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | M-J7.4 Setups: Jaffe 7.4 Colorectal Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
 | M-J7.5 Setups: Jaffe 7.5 Hepatic Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
 | M-J7.6 Setups: Jaffe 7.6 Biliary Tract Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
-| M-J7.7 Setups: Jaffe 7.7 Laparoscopic General Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines 2026-12-02 (27th): laparoscopic cholecystectomy done as the M-01 example (setup-lap-chole) laparoscopic appendectomy, fundoplication, Heller myotomy (28th) and inguinal hernia repair (28th) done; splenectomy and bowel resection done (28th); perforated ulcer repair done (28th); remaining 7.7 procedures: adrenalectomy (p 96; its induction, maintenance and emergence refer to the open adrenalectomy and pheochromocytoma sections, read those first), bariatric surgery (p 120, continues in file 1258_) |
+| M-J7.7 Setups: Jaffe 7.7 Laparoscopic General Surgery | done | commit a89280b; expo/content/caseSetups.ts: 10 setups (lap chole, appendectomy, fundoplication, Heller, inguinal hernia, splenectomy, bowel resection, perforated ulcer, bariatric, adrenalectomy); tests/case-setups.test.ts (11); each rendered, 0 errors | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines 2026-12-02 (27th): laparoscopic cholecystectomy done as the M-01 example (setup-lap-chole) laparoscopic appendectomy, fundoplication, Heller myotomy (28th) and inguinal hernia repair (28th) done; splenectomy and bowel resection done (28th); perforated ulcer repair done (28th); remaining 7.7 procedures: adrenalectomy (p 96; its induction, maintenance and emergence refer to the open adrenalectomy and pheochromocytoma sections, read those first), bariatric surgery (p 120, continues in file 1258_) Every procedure in Jaffe 6e 7.7; adrenalectomy also cites 7.11 |
 | M-J7.8 Setups: Jaffe 7.8 Pancreatic Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
 | M-J7.9 Setups: Jaffe 7.9 Peritoneal Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
 | M-J7.10 Setups: Jaffe 7.10 Breast Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
