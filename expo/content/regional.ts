@@ -61,6 +61,44 @@ export const blocks: Block[] = [
     sources: ["mm7-ch46"],
     related: ["block-interscalene", "local-max", "block-plan", "last"],
   },
+  {
+    id: "block-infraclavicular",
+    title: "Infraclavicular block",
+    aliases: ["infraclavicular", "ICB", "brachial plexus cords"],
+    summary:
+      "At or below the elbow at the cords; the best site for an arm catheter.",
+    indications:
+      "Surgery at or distal to the elbow, blocking the plexus at the cords. The upper arm and shoulder are not fully covered, and the intercostobrachial nerve (T2) is spared, as with every brachial plexus approach. Catheters here give better analgesia than supraclavicular or axillary catheters.",
+    ultrasound:
+      "Supine; abducting the arm to 90° greatly improves the view (a splint may need removing, and a fractured limb may need analgesia to position). High-frequency linear probe for resolution, or small curvilinear for a better needle view at this steep angle, in the parasagittal plane about 2 cm medial and 2 cm caudal to the coracoid. Find the axillary artery and vein in cross-section; the lateral, posterior and medial cords sit cephalad, posterior and caudad to the artery. A long (10 cm) needle enters 1–3 cm cephalad to the probe; the target is between the artery and the posterior cord, which is also where a catheter goes.",
+    volume:
+      "A single 30 mL injection between the axillary artery and the posterior cord works as well as separate injections at each cord.",
+    anatomy:
+      "Beyond the first rib, below the clavicle and deep to pectoralis minor, the divisions regroup as lateral, medial and posterior cords, named for their position around the axillary artery.",
+    cautions:
+      "Vascular puncture and pneumothorax are possible but less common than with the supraclavicular approach. Consider another approach with an indwelling catheter in the same subclavian region or a transvenous pacemaker on that side.",
+    sources: ["mm7-ch46"],
+    related: ["block-supraclavicular", "block-axillary", "local-max", "last"],
+  },
+  {
+    id: "block-axillary",
+    title: "Axillary block",
+    aliases: ["axillary", "AXB", "brachial plexus terminal nerves"],
+    summary:
+      "Forearm and hand; separate injections around each terminal nerve.",
+    indications:
+      "Surgery distal to the elbow. The axillary, musculocutaneous and medial brachial cutaneous nerves leave the plexus above the injection site and are usually spared; block the musculocutaneous nerve separately if surgery involves the lateral forearm. Few contraindications.",
+    ultrasound:
+      "Supine with the arm abducted 90° (or the hand behind the head), head turned away; mark the axillary pulse. High-frequency linear probe across the axillary artery and veins. The needle enters on the superior (lateral) side of the probe and is advanced inferiorly (medially). Target each nerve separately around the artery: median, ulnar and radial, and the musculocutaneous nerve between the heads of coracobrachialis or between coracobrachialis and biceps.",
+    volume:
+      "5–10 mL around each nerve, because fascia often separates the nerves at this level; with four nerves that can reach 20–40 mL, so check the total against the local anesthetic maximum.",
+    anatomy:
+      "At the lateral border of pectoralis minor the cords become terminal nerves arranged around the axillary artery; their positions vary. The musculocutaneous nerve ends as the lateral antebrachial cutaneous nerve.",
+    cautions:
+      "Consider infection at the site, neuropathy and bleeding risk. The axilla is very vascular, so local anesthetic can be absorbed through small veins injured by the needle. A poor site for a catheter: much weaker analgesia than infraclavicular, and possibly more infection and dislodgement.",
+    sources: ["mm7-ch46"],
+    related: ["block-infraclavicular", "local-max", "last"],
+  },
 ];
 
 export const blockEntries: Entry[] = blocks.map((b) => ({

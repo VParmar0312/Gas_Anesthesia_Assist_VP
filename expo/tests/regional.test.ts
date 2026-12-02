@@ -44,3 +44,12 @@ test("common names find the blocks", () => {
   ])
     assert.ok(catalog.find((e) => e.id === id)!.aliases.includes(alias), alias);
 });
+
+test("infraclavicular and axillary carry the source's targets and volumes", () => {
+  const icb = blocks.find((b) => b.id === "block-infraclavicular")!;
+  assert.match(icb.volume, /single 30 mL/);
+  assert.match(icb.ultrasound, /posterior cord/);
+  const axb = blocks.find((b) => b.id === "block-axillary")!;
+  assert.match(axb.volume, /5–10 mL around each nerve/);
+  assert.match(axb.indications, /musculocutaneous/);
+});
