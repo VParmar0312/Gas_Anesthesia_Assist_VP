@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-02, twenty-seventh run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-02, twenty-eighth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -23,40 +23,39 @@ studio-hq PORTFOLIO and OWNER-QUEUE, and tell me the next row.
 
 ## 2. Where things stand
 
-Run `python3 scripts/ledger.py summary` for the live table. On 2 December 2026 (end of the twenty-seventh run): **148 of
+Run `python3 scripts/ledger.py summary` for the live table. On 2 December 2026 (end of the twenty-eighth run): **148 of
 524 rows done** (A 7/7, 0 8/8, B 20/45, C 1/26, D 39/50, E 2/36, G 41/45, H 26/35, M 1/59, V 3/98; the rest not started).
+M-J7.7 is in progress: 8 of its 10 procedures have setups.
 
 **Branch:** `main` holds all work (D-33): fast-forwarded to `claude/zen-hamilton-kczdm1` at the end of the
-twenty-seventh run, after the checks in §3 passed. Start new branches from `main`.
+twenty-eighth run, after the checks in §3 passed. Start new branches from `main`.
 
 **This run (no new owner answers; GAS2-25 still open):**
 
 | Row | What | Source |
 |---|---|---|
-| H-22 | `ops/design/REGIONAL-CHECK-HADZIC.md`: 16 of 20 block pages checked against Hadzic (check only); 4 differences and 1 caution to TESTFLIGHT-REVIEW item 40; no page changed | Hadzic Self-Assessment 2019, ch 31–34 (files `176_`–`252_`) |
-| M-01 | Case setup template `content/caseSetups.ts` (eight sections, Library procedure page, Jaffe section cited); first setup: laparoscopic cholecystectomy | Jaffe 6e 7.7 (file `1137_` pp 78–87) |
-| M-J7.7 (in part) | Second setup: laparoscopic appendectomy | Jaffe 6e 7.7 (`1137_` pp 109–114) |
+| M-J7.7 (in part) | Six more setups in `content/caseSetups.ts`: laparoscopic fundoplication, Heller myotomy, inguinal hernia repair, splenectomy, bowel resection, perforated ulcer repair (8 of 10 in the section with lap chole and appendectomy) | Jaffe 6e 7.7, file `1137_` pp 68–120 |
 
-The textbook-citation rule (in both `tests/content.test.ts` and `content/validate.ts`) now also accepts a numbered
-section ("section 7.7"), because Jaffe is organized by sections. TESTFLIGHT-REVIEW has 42 items (40–42 new).
+TESTFLIGHT-REVIEW has 45 items (43–45 new).
 
 **Open with partial sources:** G-03, G-28 (GAS2-25), G-39a. **Blocked:** G-31 (HQ-02).
 
-**Next rows:** M-J7.7 (rest: fundoplication and Heller myotomy share the anesthetic considerations already read on
-`1137_` pp 81–87; inguinal hernia repair starts on p 114), then the other Jaffe sections in ledger order, using the
-section map in studio-hq `knowledge/anesthesia/REFERENCE-INDEX.md` §12. M-05 links setups to H-33 and paste-to-plan.
-H images (H-03, H-04, H-28 to H-31, H-35), H-32 and H-01 remain. C waits on the owner's set-up (D-36). Filing still
-needs D-22 → B-03c → EAS (GAS2-15).
+**Next rows:** finish M-J7.7 with laparoscopic adrenalectomy (p 96; its induction, maintenance and emergence refer to
+the open adrenalectomy and pheochromocytoma considerations, so read Jaffe 7.11 in file `1258_` first) and bariatric
+surgery (p 120, continuing in `1258_`). Then the other Jaffe sections in ledger order (section map: studio-hq
+`knowledge/anesthesia/REFERENCE-INDEX.md` §12). M-05 links setups to H-33 and paste-to-plan. H images (H-03, H-04, H-28
+to H-31, H-35), H-32 and H-01 remain. C waits on the owner's set-up (D-36). Filing still needs D-22 → B-03c → EAS
+(GAS2-15).
 
 **Owner side, in progress:** GAS2-15 (EAS), then GAS2-20 (Anthropic). Do not ask. **Content review:** all in
-`ops/TESTFLIGHT-REVIEW.md` (D-32, 42 items); do not ask before TestFlight.
+`ops/TESTFLIGHT-REVIEW.md` (D-32, 45 items); do not ask before TestFlight.
 
-## 3. Starting checks (expected 2026-12-02, end of the twenty-seventh run)
+## 3. Starting checks (expected 2026-12-02, end of the twenty-eighth run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 334 of 334 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 339 of 339 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
@@ -103,6 +102,11 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
   `scripts/ledger.py`.
 
 ## 6. Lessons learned
+
+- 2026-12-02 (28th): Jaffe often writes the anesthetic considerations once for a group of procedures (in 7.7 the
+  laparoscopic cholecystectomy section covers ulcer repair, fundoplication and Heller) and points to sections in other
+  files (adrenalectomy → open adrenalectomy and pheochromocytoma). Read the shared section first; where a page applies
+  shared advice to a procedure the source does not name, say so in TESTFLIGHT-REVIEW.
 
 - 2026-12-02 (27th): the textbook-citation rule lives in two places (`tests/content.test.ts` and `content/validate.ts`);
   change both together and run the whole `npm run check`, not only the touched suites, before pushing.
