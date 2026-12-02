@@ -482,6 +482,21 @@ Object.assign(sources, {
   },
 });
 
+// M-J7.7 adrenalectomy (read 3 December 2026).
+Object.assign(sources, {
+  "jaffe6-7.11": {
+    id: "jaffe6-7.11",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., section 7.11 (Endocrine Surgery)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; adrenalectomy and anesthetic considerations for Cushing syndrome, Conn syndrome and pheochromocytoma",
+    url: "",
+    checked: "2026-12-03",
+    scope:
+      "Phenoxybenzamine preparation, β-blockade only after α-blockade, invasive monitoring, induction, vasodilator, esmolol and amiodarone doses, hypotension after tumor removal, postoperative hypoglycemia and steroid replacement",
+  },
+});
+
 // H-24, H-19 (read 2 December 2026, full text via PubMed Central).
 Object.assign(sources, {
   "dipietro-2025-peng": {

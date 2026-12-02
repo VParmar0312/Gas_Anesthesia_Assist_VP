@@ -299,6 +299,39 @@ export const caseSetups: CaseSetup[] = [
     sources: ["jaffe6-7.7", "pbw"],
     related: ["lung-protective", "stop-bang", "body", "setup-lap-chole"],
   },
+  {
+    id: "setup-lap-adrenalectomy",
+    title:
+      "Laparoscopic adrenalectomy (including pheochromocytoma): case setup",
+    aliases: [
+      "adrenalectomy",
+      "pheochromocytoma",
+      "pheo",
+      "Conn",
+      "Cushing",
+      "aldosteronoma",
+    ],
+    summary:
+      "Know the tumor: α-blockade for pheochromocytoma, labile pressure at manipulation, hypotension after removal.",
+    jaffeSection: "7.7",
+    procedure:
+      "For aldosteronoma, pheochromocytoma, cortisol-secreting adenoma, Cushing disease, virilizing tumors and enlarging incidentalomas; large (over 8–10 cm), invasive or malignant tumors may need an open approach. Lateral decubitus on a beanbag, kidney rest up and table flexed (transperitoneal: 3 ports left, 4 right, one to lift the liver), or prone for the retroperitoneal approach (intubated on the stretcher). The adrenal vein is usually clipped first; the right vein drains straight into the IVC, so right-sided tumors bleed and convert more. 1–3 h; blood loss usually under 75 mL but occasionally large; cefazolin 2 g IV. Discharge on day 1 or 2 depending on blood pressure. Pain score 4–6.",
+    preop:
+      "Pheochromocytoma: endocrinology input more than 4 weeks ahead; α-blockade (phenoxybenzamine 10–400 mg/day) titrated over 2–8 weeks until symptoms stop and pressure is normal, at full dose for 1–2 weeks before surgery; β-blockade only after α-blockade, never alone; echo for cardiomyopathy; expect postural hypotension. Conn syndrome: hypokalemia and alkalosis, weakness and sensitivity to relaxants, hypervolemia and hypertension; potassium repletion takes over 24 h (5–20 mEq/h); spironolactone. Cushing syndrome: hypertension, hyperglycemia, obesity, fragile skin and veins, osteopenia; continue replacement steroids. ECG, orthostatic vitals, electrolytes, glucose, creatinine. Midazolam 1–2 mg IV (consider withholding if morbidly obese).",
+    room: "Standard monitors and urinary catheter; for pheochromocytoma an arterial line before induction (femoral or axillary preferred to radial for central pressure), central or PA catheter as indicated, TEE useful. Two 14–16 G IVs and blood available for pheochromocytoma or right-sided tumors; warm all fluids. Fluids: balanced salt solution 3–5 mL/kg/h laparoscopically, 10–15 mL/kg/h in the open and pheochromocytoma plans. Drawn up: nitroprusside, clevidipine or nitroglycerin; phentolamine; esmolol; magnesium; vasopressin and epinephrine for after removal. Epidurals are not indicated for laparoscopic adrenalectomy (consider one only if conversion is likely).",
+    airway:
+      "Gentle IV induction titrated to effect (propofol) with relaxation (vecuronium 0.1 mg/kg or rocuronium 0.8 mg/kg); deepen by mask before laryngoscopy, and consider laryngotracheal lidocaine (4%, 4 mL) to blunt the response. In Conn syndrome expect sensitivity to relaxants; with Cushing syndrome expect difficult venous access and possible obesity.",
+    maintenance:
+      "Volatile agent, opioid and relaxant; keep sedatives modest so the patient can be extubated. Pheochromocytoma: tumor handling causes surges of pressure and arrhythmia. Treat hypertension with nitroprusside 0.5–3 mcg/kg/min, clevidipine 0.1–4 mcg/kg/min (1–10 mg/h), fenoldopam 0.1–1.5 mcg/kg/min or nitroglycerin 0.5–10 mcg/kg/min, or phentolamine 2.5–5 mg every 5 min; magnesium 1–2 g IV can help; deepening the volatile is too slow; ask the surgeon to pause if needed. Esmolol 50–300 mcg/kg/min only for tachycardia; amiodarone 150 mg then 1 mg/min for ectopy. Before the veins are tied, load fluid, relax pressure control (accept MAP 90–110) and lighten the anesthetic. PONV prophylaxis should include dexamethasone and ondansetron.",
+    positioning:
+      "Lateral decubitus with kidney rest and table flexion, or prone with chest and hip bolsters; careful padding and taping, especially with glucocorticoid excess (thin skin, osteopenia). Check the eyes and pressure points.",
+    concerns:
+      "Hypotension after tumor removal is the most dangerous phase: give fluid first, then epinephrine for low output or vasopressin for low pressure with normal output; phenylephrine may fail against residual α-blockade. Bleeding near the IVC on the right. The general complications of laparoscopy apply (see the laparoscopic cholecystectomy setup). Conn syndrome: heart failure from hypervolemia, electrolyte disturbance; Cushing syndrome: acute adrenal insufficiency.",
+    postop:
+      "Pheochromocytoma: ICU overnight; hypoglycemia as insulin sensitivity returns (dextrose-containing maintenance fluid, glucose every 1–2 h for 12 h); continuing hypotension, myocardial dysfunction or pulmonary edema; hypertension may persist from other causes. Steroid replacement (hydrocortisone 100 mg every 8 h) after bilateral resection or with Cushing syndrome. Pneumothorax (chest radiograph). PONV, shoulder pain (ketorolac 30 mg IV); multimodal analgesia; DVT prophylaxis. Mortality under 0.1% laparoscopically; morbidity includes bleeding, pancreatic or renal injury and thrombosis.",
+    sources: ["jaffe6-7.7", "jaffe6-7.11"],
+    related: ["setup-lap-chole", "drip", "transfusion"],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({

@@ -111,3 +111,12 @@ test("bariatric setup carries Jaffe's dosing, gastric tube and OSA facts, and bo
   assert.match(s.postop, /first 72 h/);
   assert.match(s.procedure, /cefoxitin 3 g IV \(2 g under 120 kg\)/);
 });
+
+test("adrenalectomy setup carries Jaffe 7.7 and 7.11's pheochromocytoma plan", () => {
+  const s = caseSetups.find((x) => x.id === "setup-lap-adrenalectomy")!;
+  assert.match(s.preop, /β-blockade only after α-blockade/);
+  assert.match(s.maintenance, /nitroprusside 0\.5–3 mcg\/kg\/min/);
+  assert.match(s.concerns, /phenylephrine may fail/);
+  assert.match(s.postop, /every 1–2 h for 12 h/);
+  assert.ok(s.sources.includes("jaffe6-7.11"));
+});
