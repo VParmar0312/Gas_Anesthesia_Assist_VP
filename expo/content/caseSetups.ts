@@ -741,6 +741,276 @@ export const caseSetups: CaseSetup[] = [
       "rx-ketamine-analgesic",
     ],
   },
+  {
+    id: "setup-laparotomy",
+    title: "Exploratory or staging laparotomy (non-trauma): case setup",
+    aliases: [
+      "exploratory laparotomy",
+      "ex lap",
+      "staging laparotomy",
+      "Hodgkin staging",
+    ],
+    summary:
+      "Prior chemotherapy matters: bleomycin lungs (keep FiO₂ low), anthracycline heart, low counts.",
+    jaffeSection: "7.9",
+    procedure:
+      "Midline (or transverse) laparotomy with a systematic look at the whole abdomen, for an acute abdomen, fever without a source or when no diagnosis can be made; staging laparotomy for lymphoma (now rare since PET/CT) adds splenectomy, liver wedge and needle biopsies, periaortic, celiac, mesenteric and porta hepatis node biopsies, and ovarian pexy in young women. Staging 1.5–2 h, blood loss 100–200 mL, cefoxitin 2 g IV; exploratory 1–2 h or longer, blood loss 200–500 mL, cefazolin 2 g IV; heparin 5000 units subcutaneously. Pain score 6–8. Trauma laparotomy is covered under trauma surgery.",
+    preop:
+      "Staging patients are often otherwise well and untreated; tumor and hypersplenism patients vary widely, so talk with the surgical team about the plan and bleeding risk. Look for chemotherapy effects: bleomycin above 200 mg/m² (pulmonary fibrosis, worse with smoking, radiation and high FiO₂); doxorubicin above 550 mg/m² (heart failure, dysrhythmias); vinblastine or cisplatin neuropathy (document it); methotrexate liver and kidney toxicity; myelosuppression. Large masses or splenomegaly lower FRC and PaO₂. Tests as indicated: CXR, PFTs, ABG, ECG, echo, CBC, electrolytes, LFTs with INR, BUN and creatinine; type and screen or cross-match when bleeding risk is significant. Midazolam 1–2 mg IV; full-stomach precautions and NG suction if gastric stasis is suspected; acetaminophen 1000 mg with or without gabapentin 300 mg PO; aprepitant 40 mg PO with a history of severe PONV.",
+    room: "Standard monitors and urine output; one or two 14–16 G IVs (extra access after induction if access was difficult); balanced salt solution 3–10 mL/kg/h, warmed; rapid infuser at body temperature if large blood loss is possible. Arterial line for instability or significant bleeding risk (major staging or tumor excision); central line or TEE as needed. Forced-air warming.",
+    airway:
+      "General anesthesia with tracheal intubation, with or without an epidural placed before induction (test with 50–100 mg of 1–2% lidocaine for a segmental block); paravertebral or TAP blocks are alternatives. Standard induction unless aspiration risk calls for rapid-sequence induction.",
+    maintenance:
+      "Standard maintenance; keep inspired oxygen low (above 30% may aggravate bleomycin lung injury). Epidural at a low to mid-thoracic level: bupivacaine 0.125–0.25% at 5–10 mL/h after a bolus, fentanyl 2 mcg/mL, or a hydromorphone 0.1–0.4 mg or morphine 1–2 mg bolus with the first local anesthetic dose; treat hypotension with fluids or ephedrine 5–10 mg IV; hold epidural local anesthetic until major bleeding risk has passed. Without an epidural: low-dose ketamine, magnesium 2–4 g IV, a single dose of pregabalin 100–300 mg or gabapentin 600–1200 mg (more sedation), NSAID unless renal risk, acetaminophen, or an IV lidocaine infusion after a 1.5 mg/kg bolus. Fluids to peripheral perfusion, urine output above 0.5 mL/kg/h and no base deficit; excess fluid delays bowel recovery. Most patients are extubated at the end; PONV prophylaxis with dexamethasone and ondansetron.",
+    positioning:
+      "Supine with arms out on padded boards. Check and pad pressure points and protect the eyes; keep the patient covered and the forced-air warmer on, as an open abdomen loses heat quickly.",
+    concerns:
+      "Unexpected bleeding (platelets may be needed); after splenectomy, give platelets only once the splenic vessels are tied. Staging mortality under 1%, exploratory 2–5%; prolonged ileus 10–15%, pulmonary complications or atelectasis 5–10%, wound infection 2–3% after staging and 5–10% after exploration.",
+    postop:
+      "PACU then ward, ± NG decompression. Epidural (on a ward used to its side effects) or PCA with multimodal analgesia; an epidural may reduce respiratory failure in patients with lung disease. Watch for bleeding, PONV and VTE; early feeding, Foley removal and mobilization; CXR if a central line was placed; CBC, metabolic panel and coagulation as indicated.",
+    sources: ["jaffe6-7.9"],
+    related: [
+      "setup-splenectomy",
+      "setup-retroperitoneal-tumor",
+      "neuraxial-dose",
+      "block-tap",
+    ],
+  },
+  {
+    id: "setup-splenectomy",
+    title: "Open splenectomy: case setup",
+    aliases: [
+      "splenectomy",
+      "splenorrhaphy",
+      "open splenectomy",
+      "ITP splenectomy",
+    ],
+    summary:
+      "Give platelets after the splenic artery is tied; vaccines; bleeding can be sudden.",
+    jaffeSection: "7.9",
+    procedure:
+      "Through a midline or left subcostal incision the spleen is mobilized, the short gastric vessels divided, and the splenic artery and vein tied while sparing the pancreatic tail; in ITP the surgeon looks for accessory spleens (15–30%). After trauma, splenorrhaphy may save part of the spleen. 1–2 h; blood loss 50–100 mL (splenorrhaphy 200–500 mL), with potential for sudden major bleeding; cefoxitin 2 g IV; heparin 5000 units subcutaneously. Pain score 5–7. Near-normal-sized spleens are often removed laparoscopically (see that setup).",
+    preop:
+      "Indications: ITP, hereditary spherocytosis and other hemolytic anemias, myeloproliferative disorders, lymphoma staging, trauma (managed as trauma). Patients with hypersplenism may be chronically ill with prior chemotherapy or radiation (bleomycin lungs, doxorubicin heart, neuropathy, liver and kidney toxicity). Cytopenias are common: platelets given before surgery are mostly sequestered by the spleen. Splenomegaly lowers FRC and PaO₂. Tests: CBC, others as indicated; type and cross. All patients should receive pneumococcal, meningococcal and Haemophilus influenzae vaccines. Midazolam 1–2 mg IV; acetaminophen 1000 mg ± gabapentin 300 mg PO.",
+    room: "Standard monitors and urine output; one or two 14–16 G IVs with warmed balanced salt solution 3–10 mL/kg/h; rapid infuser at body temperature if big blood loss is possible; arterial line for instability or high bleeding risk. Platelets available (ordered to arrive for after splenic vessel ligation). Forced-air warming.",
+    airway:
+      "General anesthesia with tracheal intubation, ± epidural or TAP block for analgesia (coagulopathy may rule out neuraxial techniques). Standard induction unless aspiration risk calls for rapid-sequence induction.",
+    maintenance:
+      "Standard maintenance; avoid high FiO₂ after bleomycin. Transfuse platelets after the splenic vessels are ligated to avoid sequestration. Epidural at a low to mid-thoracic level: bupivacaine 0.125–0.25% at 5–10 mL/h after a bolus, fentanyl 2 mcg/mL, or a hydromorphone 0.1–0.4 mg or morphine 1–2 mg bolus with the first local anesthetic dose; treat hypotension with fluids or ephedrine 5–10 mg IV; hold epidural local anesthetic until major bleeding risk has passed. Without an epidural: low-dose ketamine, magnesium 2–4 g IV, a single dose of pregabalin 100–300 mg or gabapentin 600–1200 mg (more sedation), NSAID unless renal risk, acetaminophen, or an IV lidocaine infusion after a 1.5 mg/kg bolus. PONV prophylaxis with dexamethasone and ondansetron.",
+    positioning:
+      "Supine with arms out on padded boards. Check and pad pressure points and protect the eyes; keep the patient covered and the forced-air warmer on, as an open abdomen loses heat quickly.",
+    concerns:
+      "Sudden hemorrhage from the splenic hilum or a lacerated spleen; pancreatic tail injury. Mortality 0–3%; pulmonary complications 3–23%, pancreatitis or fistula 1–8%, subphrenic abscess 0–6%, bleeding 1–5%, overwhelming sepsis 0.3–2%.",
+    postop:
+      "PACU then ward. Platelets can rise above 1,000,000/µL with VTE risk, so DVT prophylaxis matters. Epidural or PCA with multimodal analgesia; early feeding and mobilization. Confirm vaccines are done.",
+    sources: ["jaffe6-7.9"],
+    related: [
+      "setup-lap-splenectomy",
+      "setup-laparotomy",
+      "transfusion",
+      "massive-transfusion",
+    ],
+  },
+  {
+    id: "setup-retroperitoneal-tumor",
+    title: "Excision of intra-abdominal or retroperitoneal tumor: case setup",
+    aliases: [
+      "retroperitoneal sarcoma",
+      "liposarcoma resection",
+      "GIST resection",
+      "tumor debulking",
+    ],
+    summary:
+      "3–4 h, 300–1000 mL blood loss, possible great-vessel injury: arterial line, blood ready.",
+    jaffeSection: "7.9",
+    procedure:
+      "Mostly sarcomas (liposarcoma, fibrous histiocytoma, mesenteric fibroma, GIST) removed through a long midline incision, sometimes with adjacent bowel or viscera; retroperitoneal oblique or thoracoabdominal approaches for some. Ureteral stents may be placed first; intraoperative radiation for residual microscopic tumor, or debulking. 3–4 h; blood loss 300–1000 mL, with risk of injury to the ureters and the vessels at the mesenteric root; blood must be available; cefoxitin 2 g IV; heparin 5000 units subcutaneously. Pain score 8–10.",
+    preop:
+      "Health varies widely with tumor spread and comorbidity; agree the plan and expected vascular risk with the surgical team. Partial bowel obstruction (10–15%) means aspiration risk; hydronephrosis (10–15%) may affect renal function. Large masses can splint the diaphragm and cause hypoxemia; check prior chemotherapy toxicity. Tests: CBC with platelets, electrolytes, BUN and creatinine, PT/PTT, ECG; CXR or ABG as indicated; type and cross. Midazolam 1–2 mg IV and sodium citrate 30 mL PO 10 min before induction; acetaminophen 1000 mg PO; discuss a thoracic epidural.",
+    room: "Standard monitors, urine output and arterial line; central line, PA catheter or TEE by patient status. Two 14–16 G IVs, warmed balanced salt solution 10–15 mL/kg/h as Jaffe 7.3 suggests for intestinal and peritoneal cases (titrate to goal-directed measures), fluid warmer and rapid infuser; blood available before incision. Forced-air warming and a warm room.",
+    airway:
+      "General anesthesia with tracheal intubation, epidural placed before induction if planned. Rapid-sequence induction with cricoid pressure if there is obstruction; restore volume first in a hypovolemic patient and titrate the induction dose.",
+    maintenance:
+      "Balanced anesthesia with relaxation guided by the nerve stimulator; gastric tube. Epidural: 2% lidocaine with 1:200,000 epinephrine 5–15 mL, then 3–5 mL every 60 min (or 2% lidocaine or 0.25% bupivacaine at 3–5 mL/h); give an epidural opioid load (hydromorphone 0.5–1.0 mg) at least 1 h before the end; be ready for hypotension. Without an epidural, use the multimodal options in the laparotomy setup. Give platelets, FFP and cryoprecipitate by laboratory tests (platelet count, PT, PTT, DIC screen, TEG). Avoid high FiO₂ after bleomycin.",
+    positioning:
+      "Supine with arms out on padded boards. Check and pad pressure points and protect the eyes; keep the patient covered and the forced-air warmer on, as an open abdomen loses heat quickly.",
+    concerns:
+      "Major vascular injury with sudden hemorrhage; large fluid shifts; hypothermia; ureteral injury. Mortality 1–3%; respiratory problems 5–10%, wound infection 2–4%, hemorrhage 1–3%.",
+    postop:
+      "Extubate only if stable, warm, cooperative and fully reversed; otherwise ventilate in the ICU. Lung function (vital capacity, FRC) can stay low for a week. Epidural or PCA with acetaminophen, NSAID and gabapentin; early feeding, Foley removal and mobilization; DVT prophylaxis. CBC, electrolytes and glucose; CXR if a central line was placed.",
+    sources: ["jaffe6-7.9", "jaffe6-7.3"],
+    related: [
+      "setup-laparotomy",
+      "massive-transfusion",
+      "neuraxial-dose",
+      "block-tap",
+    ],
+  },
+  {
+    id: "setup-subphrenic-abscess",
+    title: "Open drainage of subphrenic abscess: case setup",
+    aliases: ["subphrenic abscess", "subhepatic abscess", "lesser sac abscess"],
+    summary:
+      "Usually after recent surgery; septic, full stomach, may need lateral position.",
+    jaffeSection: "7.9",
+    procedure:
+      "Open drainage when interventional radiology (which treats about 85%) cannot: posterior or anterior extraperitoneal, or transpleural, depending on the space (right or left subphrenic, subhepatic, lesser sac, bare area of the liver); loculations are broken up, the cavity irrigated, cultured and drained. 1–1.5 h; blood loss 50–100 mL (percutaneous 10–25 mL); piperacillin-tazobactam 3.375 g every 6 h; heparin 5000 units subcutaneously. Pain score 7–9 (percutaneous 4–5).",
+    preop:
+      "Most follow surgery (70–80%), peritonitis (25–30%) or trauma; often septic. Look for hypovolemia (hypotension, tachycardia) and replace volume before induction; electrolyte disturbance, malnutrition and renal insufficiency are common. Splinting and pain lower FRC and cause hypoxemia. Tests: CBC with platelets, electrolytes, BUN and creatinine, PT/PTT, ECG; CXR and ABG as indicated. Midazolam 1–2 mg IV and sodium citrate 30 mL PO 10 min before induction; acetaminophen 1000 mg PO.",
+    room: "Standard monitors and urine output; one or two 14–16 G IVs, warmed fluids; type and screen. Arterial line and central access if septic or unstable; vasopressors available. Forced-air warming. Positioning supports for lateral decubitus.",
+    airway:
+      "General anesthesia with tracheal intubation. Consider rapid-sequence induction with cricoid pressure (abdominal pathology means aspiration risk); restore intravascular volume first and titrate the induction dose.",
+    maintenance:
+      "Balanced anesthesia with relaxation by nerve stimulator; gastric tube. Septic shock may need aggressive hemodynamic support, guided by a PA catheter or TEE in the unstable patient. Epidural: 2% lidocaine with 1:200,000 epinephrine 5–15 mL, then 3–5 mL every 60 min (or 2% lidocaine or 0.25% bupivacaine at 3–5 mL/h); give an epidural opioid load (hydromorphone 0.5–1.0 mg) at least 1 h before the end; be ready for hypotension. Blood products by laboratory tests. PONV prophylaxis with dexamethasone and ondansetron.",
+    positioning:
+      "Supine or lateral decubitus, right or left, depending on which space is drained and the approach. Check and pad pressure points and protect the eyes.",
+    concerns:
+      "Sepsis and septic shock needing hemodynamic support. Mortality under 5%; inadequate drainage 5–10%, pulmonary complications 5–10%, bowel perforation under 2%.",
+    postop:
+      "Keep drains patent. Extubate only if stable, warm, cooperative and fully reversed; otherwise ICU ventilation. Epidural or PCA with multimodal analgesia; early feeding and mobilization; DVT prophylaxis. CBC, electrolytes and glucose; CXR if a central line was placed.",
+    sources: ["jaffe6-7.9", "jaffe6-7.3"],
+    related: [
+      "setup-laparotomy",
+      "setup-pancreatitis-drainage",
+      "transfusion",
+      "ponv",
+    ],
+  },
+  {
+    id: "setup-inguinal-hernia",
+    title: "Open inguinal hernia repair: case setup",
+    aliases: [
+      "inguinal herniorrhaphy",
+      "Lichtenstein",
+      "mesh plug",
+      "Shouldice",
+      "Bassini",
+    ],
+    summary:
+      "Local, spinal or general; deep extubation to avoid straining; vagal bradycardia with traction.",
+    jaffeSection: "7.9",
+    procedure:
+      "Anterior repair (mesh or plug, or tissue repairs such as Bassini or Shouldice) for primary direct or indirect hernia; posterior preperitoneal repair for femoral, recurrent, incarcerated or strangulated hernias; laparoscopic repair for recurrent or bilateral hernias (see that setup). The surgeon protects the nerves, cord and testicular blood supply. 1–1.5 h; blood loss 25–50 mL; cefazolin 2 g IV. PACU then home or ward. Pain score 4–5.",
+    preop:
+      "Look for what raised abdominal pressure (chronic cough, bladder outlet obstruction, constipation, pregnancy, vomiting, high BMI, heavy effort) and treat it before surgery to lower recurrence. Pain over the hernia; examine the back if neuraxial anesthesia is planned and check coagulation if indicated. Incarceration or strangulation means emergency surgery with fluid and electrolyte problems. Standard premedication if needed; acetaminophen 1000 mg PO; aprepitant 40 mg PO with a history of severe PONV.",
+    room: "Standard monitors; one 16–18 G IV; balanced salt solution 2–4 mL/kg/h; minimal blood loss. Expect vagal bradycardia from traction. Supplies for spinal or epidural if chosen.",
+    airway:
+      "General, neuraxial, or local with IV sedation all suit an uncomplicated hernia. Spinal (sitting or lateral, operative side down) for a T4–T6 level: hyperbaric bupivacaine 0.75% in 8.25% dextrose 10–15 mg or tetracaine 0.5% in 5% dextrose 12–16 mg, ± fentanyl 10–20 mcg and/or morphine 100–200 mcg. Epidural: test dose 3 mL of 1.5% lidocaine with 1:200,000 epinephrine, then 2% lidocaine or 0.5% bupivacaine or ropivacaine 5–7 mL at a time, about 20 mL in total. Local: field block plus ilioinguinal and iliohypogastric blocks with 0.5% bupivacaine and 1:200,000 epinephrine, often by the surgeon, needing a gentle technique. General: an LMA suits an uncomplicated chronic hernia; obstruction, incarceration or strangulation need rapid-sequence induction and a tube.",
+    maintenance:
+      "Standard maintenance; relaxant if the surgeon needs it for the repair. Bowel or sac traction can cause marked bradycardia and hypotension (vagal reflex). Emergence: consider deep extubation so the patient does not cough and strain against the repair, but not after rapid-sequence induction or awake intubation. Discuss surgeon infiltration or a TAP block; PONV prophylaxis with dexamethasone and ondansetron.",
+    positioning:
+      "Supine for the repair. For a spinal, sitting or lateral decubitus with the operative side down. Check and pad pressure points and protect the eyes.",
+    concerns:
+      "Mortality 3 per 100,000; wound abscess under 3%, hematoma under 2%. Incarcerated or strangulated hernia: full stomach, fluid and electrolyte loss, possible bowel resection.",
+    postop:
+      "Urinary retention is common after neuraxial anesthesia and may need catheterization; post-dural puncture headache after neuraxial; coughing or straining can disrupt the repair. Field block or regional anesthesia usually covers pain; then oral acetaminophen alone or with codeine or oxycodone. PONV protocol; early feeding and mobilization.",
+    sources: ["jaffe6-7.9"],
+    related: [
+      "setup-lap-inguinal-hernia",
+      "setup-femoral-hernia",
+      "neuraxial-dose",
+      "block-tap",
+    ],
+  },
+  {
+    id: "setup-femoral-hernia",
+    title: "Femoral hernia repair: case setup",
+    aliases: ["femoral herniorrhaphy", "McVay repair", "femoral hernia"],
+    summary:
+      "Higher strangulation risk: if it will not reduce, plan rapid-sequence induction.",
+    jaffeSection: "7.9",
+    procedure:
+      "The sac is found leaving the preperitoneal space through the femoral canal; if it cannot be reduced, strangulation is assumed until shown otherwise, the sac is opened above the canal to control the bowel, and ischemic bowel is resected. Repair sews the iliopubic tract to Cooper ligament without narrowing the femoral vein (McVay). 1–1.5 h; blood loss 25–50 mL; cefazolin 2 g IV. Pain score 5–6. Women are affected 4:1; 1.5% of groin hernias.",
+    preop:
+      "Look for what raised abdominal pressure (chronic cough, bladder outlet obstruction, constipation, pregnancy, vomiting, high BMI, heavy effort) and treat it before surgery to lower recurrence. Pain over the hernia; examine the back if neuraxial anesthesia is planned and check coagulation if indicated. Incarceration or strangulation means emergency surgery with fluid and electrolyte problems. Standard premedication if needed; acetaminophen 1000 mg PO; aprepitant 40 mg PO with a history of severe PONV.",
+    room: "Standard monitors; one 16–18 G IV; balanced salt solution 2–4 mL/kg/h; minimal blood loss. Expect vagal bradycardia from traction. Supplies for spinal or epidural if chosen.",
+    airway:
+      "General, neuraxial, or local with IV sedation all suit an uncomplicated hernia. Spinal (sitting or lateral, operative side down) for a T4–T6 level: hyperbaric bupivacaine 0.75% in 8.25% dextrose 10–15 mg or tetracaine 0.5% in 5% dextrose 12–16 mg, ± fentanyl 10–20 mcg and/or morphine 100–200 mcg. Epidural: test dose 3 mL of 1.5% lidocaine with 1:200,000 epinephrine, then 2% lidocaine or 0.5% bupivacaine or ropivacaine 5–7 mL at a time, about 20 mL in total. Local: field block plus ilioinguinal and iliohypogastric blocks with 0.5% bupivacaine and 1:200,000 epinephrine, often by the surgeon, needing a gentle technique. General: an LMA suits an uncomplicated chronic hernia; obstruction, incarceration or strangulation need rapid-sequence induction and a tube.",
+    maintenance:
+      "Standard maintenance; relaxant if the surgeon needs it for the repair. Bowel or sac traction can cause marked bradycardia and hypotension (vagal reflex). Emergence: consider deep extubation so the patient does not cough and strain against the repair, but not after rapid-sequence induction or awake intubation. Discuss surgeon infiltration or a TAP block; PONV prophylaxis with dexamethasone and ondansetron.",
+    positioning:
+      "Supine for the repair. For a spinal, sitting or lateral decubitus with the operative side down. Check and pad pressure points and protect the eyes.",
+    concerns:
+      "Mortality under 1%, 6–20% if strangulated; recurrence 6%. Strangulation brings bowel resection, fluid loss and aspiration risk.",
+    postop:
+      "Urinary retention is common after neuraxial anesthesia and may need catheterization; post-dural puncture headache after neuraxial; coughing or straining can disrupt the repair. Field block or regional anesthesia usually covers pain; then oral acetaminophen alone or with codeine or oxycodone. PONV protocol; early feeding and mobilization.",
+    sources: ["jaffe6-7.9"],
+    related: [
+      "setup-inguinal-hernia",
+      "setup-lap-inguinal-hernia",
+      "neuraxial-dose",
+      "ponv",
+    ],
+  },
+  {
+    id: "setup-incisional-hernia",
+    title: "Open incisional hernia repair: case setup",
+    aliases: [
+      "incisional hernia",
+      "ventral hernia repair",
+      "mesh hernia repair",
+    ],
+    summary:
+      "General anesthesia with relaxation; consider an epidural for a large hernia.",
+    jaffeSection: "7.9",
+    procedure:
+      "Dissection to the defect, excision of the redundant sac and freeing of the fascia; primary closure if possible, reinforced with onlay, inlay or retromuscular mesh, or laparoscopic mesh tacking. 1–2 h; blood loss 100–200 mL; cefoxitin 2 g IV; heparin 5000 units subcutaneously; retention sutures. Pain score 5–6. Occurs after 3–5% of midline incisions; obesity and malnutrition are common.",
+    preop:
+      "Look for what raised abdominal pressure (chronic cough, bladder outlet obstruction, constipation, pregnancy, vomiting, high BMI, heavy effort) and treat it before surgery to lower recurrence. Pain over the hernia; examine the back if neuraxial anesthesia is planned and check coagulation if indicated. Incarceration or strangulation means emergency surgery with fluid and electrolyte problems. Standard premedication if needed; acetaminophen 1000 mg PO; aprepitant 40 mg PO with a history of severe PONV.",
+    room: "Standard monitors; one 16–18 G IV; balanced salt solution 2–4 mL/kg/h guided by goal-directed measures. Expect vagal bradycardia from traction. Epidural supplies for a large hernia.",
+    airway:
+      "General anesthesia with tracheal intubation for most, especially large hernias, with an epidural for postoperative analgesia when the hernia is unusually large (see the laparotomy setup). Rapid-sequence induction if there is obstruction or incarceration.",
+    maintenance:
+      "Standard maintenance with profound relaxation as the surgeon needs for closure. Traction can cause vagal bradycardia and hypotension. Consider deep extubation to avoid coughing and straining, except after rapid-sequence induction or awake intubation. Surgeon infiltration or a TAP block; PONV prophylaxis with dexamethasone and ondansetron.",
+    positioning:
+      "Supine with arms out on padded boards. Check and pad pressure points and protect the eyes; keep the patient warm and covered.",
+    concerns:
+      "Mortality under 1%; ileus 5–10%, respiratory complications 5–10%, wound infection 1–2%. Raised abdominal pressure (high BMI, chronic cough, straining) should be controlled to lower recurrence.",
+    postop:
+      "± NG decompression; abdominal binder; PACU then ward. Coughing or straining can disrupt the repair. Epidural or PCA for large repairs, otherwise oral acetaminophen with codeine or oxycodone; PONV protocol; early feeding and mobilization; DVT prophylaxis.",
+    sources: ["jaffe6-7.9"],
+    related: [
+      "setup-dehiscence",
+      "block-tap",
+      "block-rectus-sheath",
+      "neuraxial-dose",
+    ],
+  },
+  {
+    id: "setup-dehiscence",
+    title: "Repair of abdominal wound dehiscence: case setup",
+    aliases: [
+      "wound dehiscence",
+      "fascial dehiscence",
+      "burst abdomen",
+      "evisceration",
+    ],
+    summary:
+      "Malnourished, often septic or with ascites; general anesthesia with full relaxation.",
+    jaffeSection: "7.9",
+    procedure:
+      "Major fascial dehiscence (often with extruded bowel; the first sign is serosanguineous wound drainage) is closed with careful fascial sutures and retention sutures; minor ones are treated with dressings and a binder. 1–2 h; blood loss 50–100 mL; adequate muscle relaxation is essential; cefoxitin 2 g IV; heparin 5000 units subcutaneously. Pain score 4–5.",
+    preop:
+      "Ages 25–90. Causes: wound infection, coughing, distension, weak tissue, poor nutrition, hematoma, ischemia. Malnutrition (25–30%), ascites (20–25%), hypoproteinemia (20%), anemia (5–10%). Check volume status, electrolytes (vomiting, NG losses), renal function, CBC and coagulation; ileus or vomiting means full-stomach precautions. Standard premedication if needed; aprepitant 40 mg PO with a history of severe PONV.",
+    room: "Standard monitors; one 16–18 G IV; balanced salt solution guided by goal-directed measures; type and screen. Expect vagal bradycardia from traction on exposed bowel. Forced-air warming.",
+    airway:
+      "General anesthesia with tracheal intubation; rapid-sequence induction if there is ileus, vomiting or obstruction. Consider an epidural (see the laparotomy setup) for postoperative analgesia if coagulation allows.",
+    maintenance:
+      "Standard maintenance with profound neuromuscular blockade for fascial closure. Traction on exposed bowel can cause vagal bradycardia and hypotension. Emergence without coughing or straining (deep extubation only if no aspiration risk). Surgeon infiltration or TAP block; PONV prophylaxis with dexamethasone and ondansetron.",
+    positioning:
+      "Supine with arms out on padded boards. Check and pad pressure points and protect the eyes; keep the patient covered and the forced-air warmer on.",
+    concerns:
+      "Mortality 5–10%; recurrent incisional hernia 5–10%, wound infection under 5%, wound ischemia 1–2%. Full-stomach risk with ileus or vomiting.",
+    postop:
+      "Abdominal binder to take tension off the suture line; PACU then ward. Coughing and straining can cause a repeat dehiscence. Epidural or PCA with multimodal analgesia; early mobilization; DVT prophylaxis.",
+    sources: ["jaffe6-7.9"],
+    related: [
+      "setup-incisional-hernia",
+      "setup-laparotomy",
+      "block-tap",
+      "ponv",
+    ],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({

@@ -185,3 +185,32 @@ test("M-J7.8 pancreatic setups carry Jaffe's key facts", () => {
   );
   assert.match(g("setup-whipple").postop, /Delayed gastric emptying 25%/);
 });
+
+test("M-J7.9 peritoneal and hernia setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(g("setup-laparotomy").preop, /bleomycin above 200 mg\/m²/);
+  assert.match(g("setup-laparotomy").maintenance, /above 30%/);
+  assert.match(
+    g("setup-splenectomy").maintenance,
+    /after the splenic vessels are ligated/,
+  );
+  assert.match(g("setup-splenectomy").preop, /Haemophilus influenzae vaccines/);
+  assert.match(g("setup-retroperitoneal-tumor").procedure, /300–1000 mL/);
+  assert.match(
+    g("setup-retroperitoneal-tumor").maintenance,
+    /hydromorphone 0\.5–1\.0 mg/,
+  );
+  assert.match(g("setup-subphrenic-abscess").procedure, /3\.375 g every 6 h/);
+  assert.match(g("setup-subphrenic-abscess").preop, /sodium citrate 30 mL/);
+  assert.match(
+    g("setup-inguinal-hernia").airway,
+    /bupivacaine 0\.75% in 8\.25% dextrose 10–15 mg/,
+  );
+  assert.match(g("setup-inguinal-hernia").maintenance, /deep extubation/);
+  assert.match(g("setup-femoral-hernia").concerns, /6–20% if strangulated/);
+  assert.match(
+    g("setup-incisional-hernia").procedure,
+    /3–5% of midline incisions/,
+  );
+  assert.match(g("setup-dehiscence").concerns, /Mortality 5–10%/);
+});

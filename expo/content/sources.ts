@@ -527,6 +527,32 @@ Object.assign(sources, {
   },
 });
 
+// M-J7.9 peritoneal surgery (read 3 December 2026); 7.3 only for its shared intestinal and peritoneal section.
+Object.assign(sources, {
+  "jaffe6-7.9": {
+    id: "jaffe6-7.9",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., section 7.9 (Peritoneal Surgery)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; exploratory or staging laparotomy, splenectomy, excision of intra-abdominal and retroperitoneal tumors, subphrenic abscess drainage, inguinal, femoral and incisional hernia repair, repair of abdominal dehiscence",
+    url: "",
+    checked: "2026-12-03",
+    scope:
+      "Chemotherapy toxicity, platelet timing at splenectomy, vaccines, epidural and multimodal analgesia doses, fluid rates, spinal, epidural and local doses for hernia repair, deep extubation, outcome figures",
+  },
+  "jaffe6-7.3": {
+    id: "jaffe6-7.3",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., section 7.3 (Intestinal Surgery)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; anesthetic considerations for intestinal and peritoneal procedures (shared section)",
+    url: "",
+    checked: "2026-12-03",
+    scope:
+      "Aspiration risk and sodium citrate, rapid-sequence induction, epidural lidocaine dosing and opioid load, fluid rate 10–15 mL/kg/h, blood products by laboratory tests, extubation criteria",
+  },
+});
+
 // H-24, H-19 (read 2 December 2026, full text via PubMed Central).
 Object.assign(sources, {
   "dipietro-2025-peng": {
