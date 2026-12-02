@@ -197,3 +197,10 @@ test("B-16: links to the pre-2.0 tab paths open the same screens under the new t
     "/log/new-case",
   );
 });
+
+test("B-30b: a query found in a title ranks above one found only in a summary", () => {
+  assert.equal(
+    searchEntries(catalog, "aneurysm")[0].id,
+    "setup-aneurysm-clipping",
+  );
+});

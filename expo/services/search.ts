@@ -51,13 +51,15 @@ export function searchEntries(entries: Entry[], query: string, kind = "all") {
           ? 100
           : title.startsWith(q)
             ? 80
-            : text.includes(q)
-              ? 60
-              : fuzzy(title)
-                ? 40
-                : fuzzy(text)
-                  ? 30
-                  : 0;
+            : title.includes(q)
+              ? 70
+              : text.includes(q)
+                ? 60
+                : fuzzy(title)
+                  ? 40
+                  : fuzzy(text)
+                    ? 30
+                    : 0;
       return { e, score };
     })
     .filter((x) => x.score > 0)
