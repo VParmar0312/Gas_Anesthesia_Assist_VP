@@ -95,6 +95,63 @@ export const caseSetups: CaseSetup[] = [
     sources: ["jaffe6-7.7"],
     related: ["setup-lap-chole", "apfel", "block-tap", "block-by-surgery"],
   },
+  {
+    id: "setup-lap-fundoplication",
+    title: "Laparoscopic fundoplication (Nissen): case setup",
+    aliases: [
+      "Nissen",
+      "fundoplication",
+      "Toupet",
+      "Dor",
+      "antireflux surgery",
+      "GERD surgery",
+    ],
+    summary:
+      "Reflux patients: rapid-sequence induction; the anesthetist may pass the esophageal dilator.",
+    jaffeSection: "7.7",
+    procedure:
+      "For complications of reflux (stricture, respiratory problems, ulceration, Barrett esophagus) or failed or unwanted lifelong medical treatment. Nissen 360° wrap; variants Toupet (270° posterior) and Dor (anterior). Supine low lithotomy with the surgeon between the legs; five upper abdominal ports; liver retractor; hiatus closed; short gastrics divided. A 56–60 Fr esophageal dilator, often passed by the anesthesiologist, calibrates the wrap. 1.5–3 h; blood loss under 75 mL; cefazolin 2 g IV. Pain score 4 of 5.",
+    preop:
+      "Reflux or achalasia brings aspiration risk, recurrent aspiration with bronchospasm, pneumonia or chronic pneumonitis, and restrictive and obstructive lung changes (wheeze, rhonchi); consider a chest radiograph, and blood gases and lung function tests if lung function is clearly reduced. Chest pain from reflux or achalasia can mimic cardiac pain: sort out the cause before surgery (ECG, stress testing if unclear). Erosive disease can cause iron-deficiency anemia (CBC). Treat as a full stomach. ERAS: consider acetaminophen 1000 mg PO, and aprepitant 40 mg PO with a history of severe PONV.",
+    room: "Standard monitors; one 16–18 G IV (more if arms are tucked) with a fluid warmer; active warming; urinary catheter and orogastric or nasogastric tube. Esophageal dilators (56–60 Fr) ready, and an endoscope; harmonic scalpel and bipolar cautery for the surgeon. Cefazolin 2 g IV before incision (weight-based).",
+    airway:
+      "General endotracheal anesthesia with full-stomach precautions and rapid-sequence induction. Add IV access before draping if the arms will be inaccessible. Orogastric tube or gastroscope to decompress the stomach.",
+    maintenance:
+      "Standard maintenance with continued muscle relaxation; control ventilation and raise minute ventilation for absorbed CO₂. Insufflation pressure above 15 mm Hg lowers venous return and cardiac output. Keep normovolemia (balanced salt solution 8–12 mL/kg/h) and normothermia. PONV is common: give prophylaxis (for example ondansetron 4 mg IV 30–60 min before the end, with dexamethasone). After the dilator is withdrawn, an NG tube may be placed.",
+    positioning:
+      "Supine low lithotomy, then reverse Trendelenburg; pad pressure points, check the eyes and the legs in the stirrups; recheck the tube after position changes.",
+    concerns:
+      "Dilator passage is perhaps the most hazardous moment: it can perforate the esophagus at the gastroesophageal junction. Watch the junction on the video monitor as the dilator approaches the stomach so it is not held at an angle, and stop at once if there is any resistance; keep talking with the surgeon throughout. Other risks: bleeding from the short gastrics or a splenic tear, and pneumothorax (usually needs no treatment). The general complications of laparoscopy apply (see the laparoscopic cholecystectomy setup): hypercarbia, hypoxemia, pneumothorax and pneumomediastinum, endobronchial intubation after position change, hypotension, CO₂ embolism and subcutaneous emphysema.",
+    postop:
+      "1–2 day stay; liquids on day 1; a postoperative upper GI study may be done. Atelectasis is common; postoperative dysphagia can occur; overall morbidity about 8%, mortality under 0.1%. Multimodal analgesia emphasizing non-opioids; PONV prevention; early walking; consider DVT prophylaxis.",
+    sources: ["jaffe6-7.7"],
+    related: ["setup-lap-chole", "setup-lap-heller", "apfel"],
+  },
+  {
+    id: "setup-lap-heller",
+    title: "Laparoscopic Heller myotomy: case setup",
+    aliases: ["Heller", "Heller myotomy", "achalasia", "esophageal myotomy"],
+    summary:
+      "Achalasia: a dilated esophagus full of debris; rapid-sequence induction.",
+    jaffeSection: "7.7",
+    procedure:
+      "For achalasia (the lower esophageal sphincter fails to relax and the esophagus dilates). Supine lithotomy with reverse Trendelenburg; five upper abdominal ports; myotomy of 5–8 cm from the gastroesophageal junction upward, sometimes checked by intraoperative esophagoscopy for a mucosal tear; often a loose partial wrap (Dor anterior or Toupet posterior). 1.5–2 h; minimal blood loss; cefazolin 2 g IV. A thoracoscopic or open chest approach needs a double-lumen tube to collapse the left lung. Pain score 4 of 5.",
+    preop:
+      "Usually 20–40 years old. Achalasia can cause severe regurgitation and aspiration; chest pain may radiate to the neck, back and arms and be hard to tell from cardiac pain. Reflux or achalasia brings aspiration risk, recurrent aspiration with bronchospasm, pneumonia or chronic pneumonitis, and restrictive and obstructive lung changes (wheeze, rhonchi); consider a chest radiograph, and blood gases and lung function tests if lung function is clearly reduced. Chest pain from reflux or achalasia can mimic cardiac pain: sort out the cause before surgery (ECG, stress testing if unclear). Erosive disease can cause iron-deficiency anemia (CBC). Treat as a full stomach. ERAS: consider acetaminophen 1000 mg PO, and aprepitant 40 mg PO with a history of severe PONV.",
+    room: "Standard monitors; one 16–18 G IV (more if arms are tucked) with a fluid warmer; active warming; urinary catheter. Gastroscope available for intraoperative esophagoscopy. Cefazolin 2 g IV before incision (weight-based).",
+    airway:
+      "General endotracheal anesthesia with full-stomach precautions and rapid-sequence induction. Add IV access before draping if the arms will be inaccessible. Orogastric tube or gastroscope to decompress the stomach.",
+    maintenance:
+      "Standard maintenance with continued muscle relaxation; control ventilation and raise minute ventilation for absorbed CO₂. Insufflation pressure above 15 mm Hg lowers venous return and cardiac output. Keep normovolemia (balanced salt solution 8–12 mL/kg/h) and normothermia. PONV is common: give prophylaxis (for example ondansetron 4 mg IV 30–60 min before the end, with dexamethasone).",
+    positioning:
+      "Supine lithotomy, reverse Trendelenburg; pad pressure points, check the eyes and the legs; recheck the tube after position changes.",
+    concerns:
+      "Aspiration of retained esophageal contents at induction. Esophageal or gastric perforation is rare; the surgeon may check the mucosa endoscopically. Pneumothorax usually needs no treatment. The general complications of laparoscopy apply (see the laparoscopic cholecystectomy setup): hypercarbia, hypoxemia, pneumothorax and pneumomediastinum, endobronchial intubation after position change, hypotension, CO₂ embolism and subcutaneous emphysema.",
+    postop:
+      "About 2 day stay; liquids on day 1. Atelectasis is common; reflux afterward in more than 15%. Mortality rare. Multimodal analgesia emphasizing non-opioids; PONV prevention; early walking; consider DVT prophylaxis.",
+    sources: ["jaffe6-7.7"],
+    related: ["setup-lap-fundoplication", "setup-lap-chole", "apfel"],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({

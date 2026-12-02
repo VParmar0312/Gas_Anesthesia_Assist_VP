@@ -54,3 +54,13 @@ test("lap appendectomy setup carries Jaffe 7.7's induction, fluids and outcome n
   assert.match(s.maintenance, /without nitrous oxide/);
   assert.match(s.postop, /20–50% with it/);
 });
+
+test("fundoplication and Heller setups carry Jaffe 7.7's dilator and procedure facts", () => {
+  const f = caseSetups.find((x) => x.id === "setup-lap-fundoplication")!;
+  assert.match(f.procedure, /56–60 Fr/);
+  assert.match(f.concerns, /stop at once if there is any resistance/);
+  assert.match(f.airway, /rapid-sequence/);
+  const h = caseSetups.find((x) => x.id === "setup-lap-heller")!;
+  assert.match(h.procedure, /5–8 cm/);
+  assert.match(h.postop, /more than 15%/);
+});
