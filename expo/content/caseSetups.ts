@@ -5281,6 +5281,142 @@ export const caseSetups: CaseSetup[] = [
       "ponv",
     ],
   },
+  {
+    id: "setup-myringotomy",
+    title: "Myringotomy and ear tubes: case setup",
+    aliases: [
+      "myringotomy",
+      "ear tubes",
+      "PE tubes",
+      "pressure equalization tubes",
+      "tympanostomy tubes",
+      "BMT",
+    ],
+    summary:
+      "A few minutes under mask anesthesia (an LMA gives less hypoxemia and better conditions); watch for URI symptoms.",
+    jaffeSection: "3.0",
+    procedure:
+      "Incision of the eardrum through the canal, aspiration of the middle ear and placement of a ventilation tube; a few minutes. For recurrent or chronic otitis media.",
+    preop:
+      "Usually young and healthy outpatients; hearing loss can make communication hard. Look for a URI (as for tonsillectomy). Document facial nerve function and the degree of hearing loss. Congenital anomalies with external ear reconstruction. ECG in older patients. Standard premedication; aprepitant 40–80 mg PO for severe PONV history. Mostly children: ask about URI symptoms and cough.",
+    room: "Standard monitors; the BP cuff on the side away from the surgeon (a sudden cuff inflation can jolt the surgeon's hands); one 18–20 G IV; balanced salt 3–4 mL/kg/h. Microscope; mask and LMA (second-generation) ready.",
+    airway:
+      "Mask general anesthesia is usual. An LMA in children is associated with less intraoperative hypoxemia and better operating conditions than a face mask; second-generation LMAs (ProSeal, Supreme) work best, and the fixed head position keeps them stable.",
+    maintenance:
+      "Sevoflurane (better recovery, less coughing and agitation than desflurane, less sleepiness and PONV than isoflurane); avoid N₂O. Keep the head still for the microscope.",
+    positioning:
+      "Supine, head turned away from the surgeon and fixed, head up 10–15°, table turned 180°; pad pressure points, protect the eyes and the dependent ear; drapes arranged to leave limited access to the airway.",
+    concerns:
+      "Hypoxemia under a face mask (less with an LMA), airway reactivity with a concurrent URI, and any movement while the surgeon works under the microscope.",
+    postop:
+      "Smooth emergence; if laryngospasm occurs, treat it as Jaffe advises for ear surgery generally; PONV prophylaxis by risk; acetaminophen or fentanyl for pain; home the same day.",
+    sources: ["jaffe6-3.0"],
+    related: [
+      "setup-tympanomastoidectomy",
+      "setup-tonsillectomy",
+      "ponv",
+      "failed-airway",
+    ],
+  },
+  {
+    id: "setup-tympanomastoidectomy",
+    title:
+      "Tympanoplasty and mastoidectomy (tympanomastoid surgery): case setup",
+    aliases: [
+      "tympanoplasty",
+      "mastoidectomy",
+      "tympanomastoidectomy",
+      "cholesteatoma surgery",
+      "canalplasty",
+      "ossicular reconstruction",
+      "myringoplasty",
+    ],
+    summary:
+      "No paralysis after intubation (facial nerve monitoring), no N₂O, still and dry field with moderate hypotension; smooth emergence protects the graft.",
+    jaffeSection: "3.0",
+    procedure:
+      "Myringoplasty or tympanoplasty to repair a perforation, mastoidectomy (canal wall-up or wall-down, radical) for chronic infection and cholesteatoma, ossicular chain reconstruction, exostosis resection and canalplasty, through the canal or behind the ear under the microscope, with the facial nerve at risk throughout. Under 1 h to over 4 h; blood loss usually minimal (packing controls most bleeding; sigmoid sinus tears with bone wax). Antibiotics often given before. Infection, hearing loss, vertigo, facial nerve dysfunction, CSF leak.",
+    preop:
+      "Usually young and healthy outpatients; hearing loss can make communication hard. Look for a URI (as for tonsillectomy). Document facial nerve function and the degree of hearing loss. Congenital anomalies with external ear reconstruction. ECG in older patients. Standard premedication; aprepitant 40–80 mg PO for severe PONV history.",
+    room: "Standard monitors; the BP cuff on the side away from the surgeon (a sudden cuff inflation can jolt the surgeon's hands); one 18–20 G IV; balanced salt 3–4 mL/kg/h. Facial nerve EMG monitor, microscope, drill.",
+    airway:
+      "General anesthesia. Propofol induction; for a tube, a single intubating dose of an intermediate-acting relaxant (rocuronium) usually does not affect facial nerve monitoring, or succinylcholine, or no relaxant at all with remifentanil 3–4 mcg/kg (or alfentanil 40–60 mcg/kg) over 90 s plus propofol 2–2.5 mg/kg. LMA (second-generation, ProSeal or Supreme, secured midline) or tube; controlled or spontaneous ventilation. Always check with the surgeon before giving any further relaxant (it blinds the facial nerve monitor).",
+    maintenance:
+      "Keep the patient completely still: tell the surgeon before anything that might move them. Moderate controlled hypotension and head up 10–15° reduce bleeding under the microscope; the surgeon injects epinephrine. Avoid N₂O. Inhalational, balanced, TIVA or combined techniques all work; sevoflurane suits outpatients (better recovery, less coughing and agitation than desflurane, less sleepiness and PONV than isoflurane). Fentanyl can usually be kept to 2–3 mcg/kg in total with remifentanil. Sigmoid sinus tears can entrain air (venous air embolism); a dural repair may be tested with a Valsalva on request.",
+    positioning:
+      "Supine, head turned away from the surgeon and fixed, head up 10–15°, table turned 180°; pad pressure points, protect the eyes and the dependent ear; drapes arranged to leave limited access to the airway.",
+    concerns:
+      "Facial nerve injury (monitor blinded by relaxants), patient movement under the microscope, venous air embolism from a large venous tear, rare carotid or jugular bulb injury, CSF leak.",
+    postop:
+      "Head movement while dressing the ear can provoke bucking: a smooth emergence is mandatory (the LMA helps). If laryngospasm follows extubation, CPAP or mask ventilation may unseat the eardrum graft or disrupt repairs. Liberal PONV prophylaxis (dexamethasone and ondansetron). Pain is mild to moderate: fentanyl for outpatients, hydromorphone or PCA for inpatients, IV acetaminophen. Check facial nerve function. Radical mastoidectomy can be quite painful.",
+    sources: ["jaffe6-3.0"],
+    related: [
+      "setup-stapedectomy",
+      "setup-cochlear-implant",
+      "setup-myringotomy",
+      "ponv",
+    ],
+  },
+  {
+    id: "setup-stapedectomy",
+    title: "Stapedectomy (stapedotomy): case setup",
+    aliases: ["stapedectomy", "stapedotomy", "otosclerosis surgery"],
+    summary:
+      "Local or general; extreme precision: absolutely still patient, dry field, no N₂O, smooth emergence.",
+    jaffeSection: "3.0",
+    procedure:
+      "For otosclerosis: the fixed stapes is replaced by a prosthesis to restore sound conduction, through the canal under the microscope, sometimes with a laser; one of the most exacting otologic operations. Local or general anesthesia. Pain usually minimal after laser stapedectomy.",
+    preop:
+      "Usually young and healthy outpatients; hearing loss can make communication hard. Look for a URI (as for tonsillectomy). Document facial nerve function and the degree of hearing loss. Congenital anomalies with external ear reconstruction. ECG in older patients. Standard premedication; aprepitant 40–80 mg PO for severe PONV history.",
+    room: "Standard monitors; the BP cuff on the side away from the surgeon (a sudden cuff inflation can jolt the surgeon's hands); one 18–20 G IV; balanced salt 3–4 mL/kg/h. Facial nerve EMG monitor, microscope, drill.",
+    airway:
+      "Local anesthesia with sedation, or general anesthesia as for other ear surgery: Propofol induction; for a tube, a single intubating dose of an intermediate-acting relaxant (rocuronium) usually does not affect facial nerve monitoring, or succinylcholine, or no relaxant at all with remifentanil 3–4 mcg/kg (or alfentanil 40–60 mcg/kg) over 90 s plus propofol 2–2.5 mg/kg. LMA (second-generation, ProSeal or Supreme, secured midline) or tube; controlled or spontaneous ventilation. Always check with the surgeon before giving any further relaxant (it blinds the facial nerve monitor).",
+    maintenance:
+      "Keep the patient completely still: tell the surgeon before anything that might move them. Moderate controlled hypotension and head up 10–15° reduce bleeding under the microscope; the surgeon injects epinephrine. Avoid N₂O. Inhalational, balanced, TIVA or combined techniques all work; sevoflurane suits outpatients (better recovery, less coughing and agitation than desflurane, less sleepiness and PONV than isoflurane). Fentanyl can usually be kept to 2–3 mcg/kg in total with remifentanil. Sigmoid sinus tears can entrain air (venous air embolism); a dural repair may be tested with a Valsalva on request.",
+    positioning:
+      "Supine, head turned away from the surgeon and fixed, head up 10–15°, table turned 180°; pad pressure points, protect the eyes and the dependent ear; drapes arranged to leave limited access to the airway.",
+    concerns:
+      "Any movement or bleeding under the microscope; facial nerve injury; vertigo and hearing loss afterward.",
+    postop:
+      "Head movement while dressing the ear can provoke bucking: a smooth emergence is mandatory (the LMA helps). If laryngospasm follows extubation, CPAP or mask ventilation may unseat the eardrum graft or disrupt repairs. Liberal PONV prophylaxis (dexamethasone and ondansetron). Pain is mild to moderate: fentanyl for outpatients, hydromorphone or PCA for inpatients, IV acetaminophen. Check facial nerve function.",
+    sources: ["jaffe6-3.0"],
+    related: [
+      "setup-tympanomastoidectomy",
+      "setup-cochlear-implant",
+      "ponv",
+      "last",
+    ],
+  },
+  {
+    id: "setup-cochlear-implant",
+    title: "Cochlear implantation: case setup",
+    aliases: ["cochlear implant", "cochlear implantation"],
+    summary:
+      "Mastoidectomy approach with facial nerve monitoring (no paralysis after intubation); patients are profoundly deaf, so plan communication.",
+    jaffeSection: "3.0",
+    procedure:
+      "For severe or profound sensorineural hearing loss: a retroauricular incision and mastoidectomy, a receiver-stimulator placed under the skin behind the ear and an electrode array threaded into the cochlea; the device is switched on weeks later.",
+    preop:
+      "Usually young and healthy outpatients; hearing loss can make communication hard. Look for a URI (as for tonsillectomy). Document facial nerve function and the degree of hearing loss. Congenital anomalies with external ear reconstruction. ECG in older patients. Standard premedication; aprepitant 40–80 mg PO for severe PONV history. Profound hearing loss makes communication hard: agree how you will communicate before sedation.",
+    room: "Standard monitors; the BP cuff on the side away from the surgeon (a sudden cuff inflation can jolt the surgeon's hands); one 18–20 G IV; balanced salt 3–4 mL/kg/h. Facial nerve EMG monitor, microscope, drill.",
+    airway:
+      "General anesthesia. Propofol induction; for a tube, a single intubating dose of an intermediate-acting relaxant (rocuronium) usually does not affect facial nerve monitoring, or succinylcholine, or no relaxant at all with remifentanil 3–4 mcg/kg (or alfentanil 40–60 mcg/kg) over 90 s plus propofol 2–2.5 mg/kg. LMA (second-generation, ProSeal or Supreme, secured midline) or tube; controlled or spontaneous ventilation. Always check with the surgeon before giving any further relaxant (it blinds the facial nerve monitor).",
+    maintenance:
+      "Keep the patient completely still: tell the surgeon before anything that might move them. Moderate controlled hypotension and head up 10–15° reduce bleeding under the microscope; the surgeon injects epinephrine. Avoid N₂O. Inhalational, balanced, TIVA or combined techniques all work; sevoflurane suits outpatients (better recovery, less coughing and agitation than desflurane, less sleepiness and PONV than isoflurane). Fentanyl can usually be kept to 2–3 mcg/kg in total with remifentanil. Sigmoid sinus tears can entrain air (venous air embolism); a dural repair may be tested with a Valsalva on request.",
+    positioning:
+      "Supine, head turned away from the surgeon and fixed, head up 10–15°, table turned 180°; pad pressure points, protect the eyes and the dependent ear; drapes arranged to leave limited access to the airway.",
+    concerns:
+      "Facial nerve injury, movement during electrode insertion, sigmoid sinus bleeding and air embolism, CSF leak.",
+    postop:
+      "Head movement while dressing the ear can provoke bucking: a smooth emergence is mandatory (the LMA helps). If laryngospasm follows extubation, CPAP or mask ventilation may unseat the eardrum graft or disrupt repairs. Liberal PONV prophylaxis (dexamethasone and ondansetron). Pain is mild to moderate: fentanyl for outpatients, hydromorphone or PCA for inpatients, IV acetaminophen. Check facial nerve function.",
+    sources: ["jaffe6-3.0"],
+    related: [
+      "setup-tympanomastoidectomy",
+      "setup-stapedectomy",
+      "ponv",
+      "last",
+    ],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({
