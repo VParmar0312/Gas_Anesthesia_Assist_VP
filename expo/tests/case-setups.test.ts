@@ -753,3 +753,14 @@ test("M-J6.1 bypass, CABG, LV aneurysm and AVR setups carry Jaffe's key facts", 
   assert.match(g("setup-avr").airway, /avoid sufentanil/);
   assert.match(g("setup-lv-aneurysmectomy").postop, /AV pacing/);
 });
+
+test("M-J6.1 mitral and tricuspid setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(g("setup-mitral-valve").preop, /severe under 1\.0 cm²/);
+  assert.match(g("setup-mitral-valve").maintenance, /systolic anterior motion/);
+  assert.match(g("setup-tricuspid-valve").procedure, /third-degree block 10%/);
+  assert.match(
+    g("setup-tricuspid-valve").maintenance,
+    /milrinone 0\.375–0\.75 mcg\/kg\/min/,
+  );
+});

@@ -6399,6 +6399,71 @@ export const caseSetups: CaseSetup[] = [
     sources: ["jaffe6-6.1"],
     related: ["setup-cpb", "setup-cabg", "cardiac-labs"],
   },
+  {
+    id: "setup-mitral-valve",
+    title: "Mitral valve repair or replacement: case setup",
+    aliases: [
+      "mitral valve repair",
+      "mitral valve replacement",
+      "MVR",
+      "mitral stenosis surgery",
+      "mitral regurgitation surgery",
+      "minimally invasive mitral",
+      "right thoracotomy mitral",
+      "closed commissurotomy",
+    ],
+    summary:
+      "MS: keep the rate slow, sinus rhythm, the ventricle full but not flooded, PVR low. MR: keep the rate up, preload normal-to-high, afterload low (nitroprusside or NTG). Check for SAM after repair on TEE.",
+    jaffeSection: "6.1",
+    procedure:
+      "Aortic and bicaval cannulation, PA vent, cardioplegic arrest with topical cooling; left atrial (or transseptal) approach; repair (posterior leaflet disease, annular dilation with ring annuloplasty; anterior leaflet repair is harder) or replacement preserving the subvalvular apparatus; de-airing; vasodilators to wean. Cross-clamp 45–150 min, CPB 90–200 min, 3–4 h; blood loss 300–400 mL; mortality 5–8%. Variant: right anterior thoracotomy, slight left-side-down position, femoral (± jugular) or central bypass, sometimes fibrillating or unclamped, lung isolation (DLT or right blocker), coronary sinus cannula, CO₂ in the field. Closed commissurotomy (left thoracotomy, no CPB) is now mostly in pregnancy. Percutaneous repair (MitraClip) is in section 6.2. Cefazolin 2 g, repeat every 4 h.",
+    preop:
+      "Pulmonary congestion, effusions (drain if significant), restrictive pattern; a large left atrium can paralyze the left vocal cord (Ortner). MS: dyspnea progressing to pulmonary edema, AF, hemoptysis, emboli in 15%; area mild 1.5–2, moderate 1–1.5, severe under 1.0 cm²; AF often triggers decline. MR: acute (MI, endocarditis) causes sudden low output and pulmonary edema; regurgitant fraction mild under 30%, moderate 30–60%, severe over 60%. Document neurologic deficits (atrial thrombus). Hepatic congestion (LFTs, PT, PTT); renal function. Anticoagulants may run to the day before; warfarin reversed with FFP and vitamin K. Hb/Hct, coagulation; type and cross 2–4 units. Lorazepam 1–2 mg PO or midazolam 0.05–0.2 mg/kg IM, ± morphine 0.1–0.2 mg/kg, depending on status. Acetaminophen 1000 mg PO.",
+    room: "Arterial line before induction under generous local anesthetic; CVP or PA catheter after intubation; TEE; urinary catheter. IV 14 gauge × 1–2; balanced salt 6–8 mL/kg/h, urine 0.5–1 mL/kg/h; warm fluids and humidify gases; type and cross 2–4 units. Antifibrinolytic; defibrillator and pacing; CPB ready. PA catheter with care (a dilated PA can rupture); in MS PCWP overestimates LV filling.",
+    airway:
+      "Fentanyl 5–10 mcg/kg or sufentanil 2.5–20 mcg/kg, with midazolam 50–350 mcg/kg or etomidate 0.1–0.3 mg/kg; rocuronium or vecuronium. MS: treat hypotension with fluid but beware pulmonary edema; phenylephrine to keep SVR; treat tachycardia (deeper anesthesia, esmolol if LV function is preserved); cardiovert new AF or flutter, ideally after TEE excludes atrial thrombus. MR: maintain or augment preload by response, inotropes for contractility, afterload reduction with nitroprusside 0.5–4 mcg/kg/min (NTG 0.5–4 mcg/kg/min for ischemic MR); IABP for acute MR after MI. Both: avoid raising PVR (N₂O, acidosis, hypoxia, hypercarbia). Ketamine 0.5 mg/kg may help pain and delirium.",
+    maintenance:
+      "Opioid (total fentanyl 10–20 mcg/kg or sufentanil 5–20 mcg/kg) with midazolam 50–350 mcg/kg; low-dose isoflurane; O₂/air; antifibrinolytic. Goals: MS, preload normal-to-up, rate down, sinus rhythm, contractility maintained, SVR normal, avoid PVR rise; MR, preload normal-to-up, rate up, sinus rhythm, contractility maintained, SVR down, avoid PVR rise. TEE for volume, wall motion and the repair; a ring can cause systolic anterior motion (SAM) with regurgitation. Bypass (Jaffe's CPB section): baseline ACT 90–130 s; heparin 3 mg/kg (about 300 U/kg) by the surgeon into the atrium or a central line; ACT at 3 min, 400–500 s before bypass and over 400 s every 20–30 min on bypass. MAP about 70 or SBP under 100 for aortic cannulation. On bypass: stop ventilation once there is no pulmonary flow, pull the PA catheter back 4–5 cm, stop infusions, ABG within 5 min, check pupils, redose relaxant and amnestic. Flow 1.2–3 L/min/m², MAP 50–60 mm Hg, alpha-stat, Hct over 25 (24 or more to wean), K⁺ about 4.5 (4.5–5.5 to wean), glucose hourly with insulin over 160 mg/dL, urine over 1 mL/kg/h. Wean at 36 °C or more with sinus rhythm or AV pacing; protamine 1–1.3 mg per 100 U heparin, 10 mg test dose then over 10–20 min; ACT back to baseline; SBP up to 120.",
+    positioning:
+      "Supine for sternotomy; right side up in slight lateral decubitus for the right thoracotomy approach; pad pressure points and protect the eyes.",
+    concerns:
+      "Tachycardia and AF in MS, pulmonary hypertension and RV failure, PA rupture from the catheter, SAM after repair, AV disruption, conduction defects, bleeding.",
+    postop:
+      "MS patients usually do well after replacement, though inotropes (dopamine, dobutamine) may be needed in late disease; vasodilators for pulmonary hypertension and afterload; IABP for MR after infarction. Exclude SAM on TEE before the case ends. To ICU sedated, intubated and ventilated; fast-track extubation, often within 6 h with lower-dose opioid technique. Dexmedetomidine preferred over propofol if sedation is needed. Multimodal analgesia limiting opioids; chest wall catheter or local infiltration. Watch for bleeding (rule out surgical cause and residual heparin, then platelets, check PT, PTT, fibrinogen, TEG), tamponade, ischemia, arrhythmias, cardiac failure. ECG, CXR, electrolytes, ABG, coagulation. Dexamethasone and ondansetron.",
+    sources: ["jaffe6-6.1"],
+    related: ["setup-cpb", "setup-tricuspid-valve", "setup-avr"],
+  },
+  {
+    id: "setup-tricuspid-valve",
+    title: "Tricuspid valve repair or replacement: case setup",
+    aliases: [
+      "tricuspid valve repair",
+      "tricuspid annuloplasty",
+      "tricuspid valve replacement",
+      "tricuspid regurgitation surgery",
+      "Ebstein anomaly adult",
+    ],
+    summary:
+      "Keep preload up, rate normal-to-fast, and PVR low (no N₂O, hypoxia, hypercarbia or acidosis); after repair the RV loses its pop-off valve, so expect RV failure and give inotropes and pulmonary vasodilators; heart block in 10%.",
+    jaffeSection: "6.1",
+    procedure:
+      "TR is usually secondary to left-sided disease and pulmonary hypertension (annular dilation); Ebstein anomaly may need replacement. On CPB with snared cavae, fibrillating or with brief cross-clamp; right atriotomy; annuloplasty when leaflets are spared. Pacing wires are placed (AV node or His bundle injury causes complete heart block). Cross-clamp 30–40 min, CPB 70–80 min, 3–4 h; blood loss 400–800 mL (hepatic congestion impairs clotting factors); third-degree block 10%, RV failure 2–3%; mortality 2–3%. Transcatheter options exist. Cefazolin 2 g, repeat every 4 h.",
+    preop:
+      "TR is often masked by left-sided disease and pulmonary hypertension; endocarditis raises the question of IV drug use (HIV, hepatitis tests); also after transplant biopsies and pacemaker or ICD lead removal. Large RV shifts the septum and underfills the LV; AF; high right atrial pressure can shunt across a PFO (paradoxical embolism). Mean PA pressure over 25 mm Hg, pulmonary edema, effusions; prerenal failure; hepatic congestion (PT, PTT). ECG, echo (chamber sizes, PFO), catheterization (PA pressures and vasodilator response). Hb/Hct; type and cross 2–4 units. Standard premedication. Acetaminophen 1000 mg PO.",
+    room: "Arterial line before induction under generous local anesthetic; CVP or PA catheter after intubation; TEE; urinary catheter. IV 14 gauge × 1–2; balanced salt 6–8 mL/kg/h, urine 0.5–1 mL/kg/h; warm fluids and humidify gases; type and cross 2–4 units. Antifibrinolytic; defibrillator and pacing; CPB ready. Remove all air from IV lines (PFO with right-to-left shunt). CVP is a poor guide to RV or LV filling; the PA catheter helps but can be hard to place and may need withdrawing during the repair; TEE judges filling and relative LV size. Pulmonary vasodilators (NTG 1–4 mcg/kg/min, nitroprusside 0.5–2, PGE₁ 0.05–0.4 mcg/kg/min, inhaled NO 10–100 ppm) and inotropes ready.",
+    airway:
+      "O₂; midazolam 2–5 mg; fentanyl 5–10 mcg/kg or sufentanil 2.5–20 mcg/kg with etomidate 0.1–0.3 mg/kg or propofol 0.5–1 mg/kg; rocuronium 0.6–1.0 mg/kg or vecuronium 0.1 mg/kg. Ketamine 0.5 mg/kg may help pain and delirium.",
+    maintenance:
+      "Opioid-benzodiazepine (midazolam 50–200 mcg/kg) or low-dose isoflurane by lesion and ventricular function; no N₂O (pulmonary hypertension); antifibrinolytic. Goals: adequate preload, rate normal-to-up, contractility normal (inotropes for raised PVR, anesthetic depression or positive pressure), PVR normal or low; SVR matters only for left-sided disease. PVR rises with hypoxia, hypercarbia, acidosis, N₂O, alpha agonists and light anesthesia; lower it with mild hypocarbia, dopamine 5–10 mcg/kg/min, epinephrine 25–100 ng/kg/min or milrinone 0.375–0.75 mcg/kg/min, and pulmonary vasodilators. Bypass (Jaffe's CPB section): baseline ACT 90–130 s; heparin 3 mg/kg (about 300 U/kg) by the surgeon into the atrium or a central line; ACT at 3 min, 400–500 s before bypass and over 400 s every 20–30 min on bypass. MAP about 70 or SBP under 100 for aortic cannulation. On bypass: stop ventilation once there is no pulmonary flow, pull the PA catheter back 4–5 cm, stop infusions, ABG within 5 min, check pupils, redose relaxant and amnestic. Flow 1.2–3 L/min/m², MAP 50–60 mm Hg, alpha-stat, Hct over 25 (24 or more to wean), K⁺ about 4.5 (4.5–5.5 to wean), glucose hourly with insulin over 160 mg/dL, urine over 1 mL/kg/h. Wean at 36 °C or more with sinus rhythm or AV pacing; protamine 1–1.3 mg per 100 U heparin, 10 mg test dose then over 10–20 min; ACT back to baseline; SBP up to 120.",
+    positioning:
+      "Supine for median sternotomy; pad pressure points and protect the eyes; pacing wires are passed to the anesthesiologist after the repair.",
+    concerns:
+      "RV failure after repair, complete heart block, paradoxical air or clot embolism through a PFO, coagulopathy after long multivalve bypass, methemoglobinemia with inhaled NO.",
+    postop:
+      "Continue inotropes and pulmonary vasodilators; avoid anything that raises PVR; measure methemoglobin during NO therapy. To ICU sedated, intubated and ventilated; fast-track extubation, often within 6 h with lower-dose opioid technique. Dexmedetomidine preferred over propofol if sedation is needed. Multimodal analgesia limiting opioids; chest wall catheter or local infiltration. Watch for bleeding (rule out surgical cause and residual heparin, then platelets, check PT, PTT, fibrinogen, TEG), tamponade, ischemia, arrhythmias, cardiac failure. ECG, CXR, electrolytes, ABG, coagulation. Dexamethasone and ondansetron.",
+    sources: ["jaffe6-6.1"],
+    related: ["setup-mitral-valve", "setup-cpb"],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({
