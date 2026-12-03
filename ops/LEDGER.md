@@ -417,6 +417,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | H-37 Ultrasound cine clips per block (atlas GIFs, each credited to its named author) | todo |  | Owner links, 3 Dec 2026 (D-19); size budget and per-clip credit needed; some captions describe patients, so Gas writes its own captions |
 | H-38 Per-block "structures to identify" list and structured positioning, probe, needle and medication fields | todo |  | Owner request 3 Dec 2026 (37th, D-19): comprehensive positioning, medications, ultrasound guidance and structures; structures from the labeled images, drugs and doses only with a cited source |
 | H-39 Unlabeled ultrasound images for blocks where the atlas gives only labeled ones (adductor canal, PENG, TAP, lumbar ESP, stellate, clavipectoral, genicular, transgluteal sciatic) | todo |  | Needed for the H-04 slider on those blocks; ask the owner for unlabeled frames (GAS2-27) or own scans (H-35) |
+| H-40 Full-screen image viewer with pinch zoom for block images | todo |  | D-19 (3 Dec 2026, 37th): atlas labels are small at phone width (393 px screenshot); tap an image to open it full screen |
 
 ### Phase I. Program director side
 

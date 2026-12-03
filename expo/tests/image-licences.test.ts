@@ -12,6 +12,7 @@ import {
   BARRED_SOURCES,
   imageCredits,
   ImageCredit,
+  NC_ALLOWED_SOURCES,
 } from "../content/imageCredits";
 
 const root = path.join(__dirname, "..");
@@ -32,6 +33,14 @@ const problems = (credits: ImageCredit[], files: string[]) => {
       out.push(`${f}: no licence record`);
   for (const c of credits) {
     if (!(ALLOWED_LICENCES as readonly string[]).includes(c.licence))
+      out.push(`${c.file}: licence ${c.licence}`);
+    // D-40: NonCommercial only from the one source the owner named.
+    else if (
+      c.licence.includes("NC") &&
+      !NC_ALLOWED_SOURCES.some((h) =>
+        new URL(c.sourceUrl || "https://x.invalid").hostname.endsWith(h),
+      )
+    )
       out.push(`${c.file}: licence ${c.licence}`);
     if (!files.includes(c.file)) out.push(`${c.file}: file missing`);
     if (
@@ -57,7 +66,7 @@ test("every image under assets/ has an allowed, complete licence record", () => 
   assert.deepEqual(problems(imageCredits, files), []);
 });
 
-test("the check catches a missing record, a barred source, a non-allowed licence and an NC licence", () => {
+test("the check catches a missing record, a barred source, a non-allowed licence and an NC licence from any other source", () => {
   const ok: ImageCredit = {
     file: "assets/images/regional/x.png",
     title: "Example",
@@ -89,6 +98,27 @@ test("the check catches a missing record, a barred source, a non-allowed licence
   assert.match(
     problems([{ ...ok, sourceUrl: "" }], [ok.file])[0],
     /source URL/,
+  );
+  assert.match(
+    problems(
+      [{ ...ok, licence: "Not a licence" as ImageCredit["licence"] }],
+      [ok.file],
+    )[0],
+    /licence Not a licence/,
+  );
+  // D-40: The POCUS Atlas is the one allowed NonCommercial source.
+  assert.deepEqual(
+    problems(
+      [
+        {
+          ...ok,
+          licence: "CC BY-NC 4.0",
+          sourceUrl: "https://www.thepocusatlas.com/brachial-plexus",
+        },
+      ],
+      [ok.file],
+    ),
+    [],
   );
 });
 

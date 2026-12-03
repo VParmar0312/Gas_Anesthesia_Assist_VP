@@ -22,6 +22,8 @@ import {
   toggleFavorite,
 } from "../../services/data";
 import { EntryRow } from "../../features/Discovery";
+import BlockImages from "../../features/BlockImages";
+import { imagesForBlock } from "../../content/blockImages";
 export default function Detail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const entry = catalog.find((e) => e.id === id);
@@ -29,6 +31,7 @@ export default function Detail() {
   const [mode, setMode] = useState(p.mode),
     [checked, setChecked] = useState<string[]>([]);
   const drug = drugReferences.find((d) => `drug-${d.id}` === id);
+  const images = imagesForBlock(id);
   if (drug) return <DrugDetail key={id} drug={drug} />;
   if (id === "labs") return <Labs />;
   if (id === "abg") return <AcidBase />;
@@ -55,6 +58,7 @@ export default function Detail() {
         options={["quick", "learn"]}
         onChange={(v) => setMode(v as "quick" | "learn")}
       />
+      {images && <BlockImages set={images} />}
       {[...entry.quick, ...(mode === "learn" ? entry.learn : [])].map((s) => (
         <Panel
           key={s.title}

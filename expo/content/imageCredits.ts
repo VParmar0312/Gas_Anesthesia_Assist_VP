@@ -3,6 +3,8 @@
  * tests/image-licences.test.ts fails if an image file has no record, a record names a licence outside ALLOWED_LICENCES,
  * a third-party record lacks author or source, or a source is on BARRED_SOURCES.
  */
+import { blockImageFiles, POCUS_ATLAS } from "./blockImages";
+
 export const ALLOWED_LICENCES = [
   "Original (Gas)",
   "CC0 1.0",
@@ -11,6 +13,8 @@ export const ALLOWED_LICENCES = [
   "CC BY 3.0",
   "CC BY-SA 4.0",
   "CC BY-SA 3.0",
+  // D-40: only from NC_ALLOWED_SOURCES, and only while Gas is free (D-03).
+  "CC BY-NC 4.0",
 ] as const;
 export type Licence = (typeof ALLOWED_LICENCES)[number];
 
@@ -22,7 +26,11 @@ export const LICENCE_URLS: Record<Licence, string> = {
   "CC BY 3.0": "https://creativecommons.org/licenses/by/3.0/",
   "CC BY-SA 4.0": "https://creativecommons.org/licenses/by-sa/4.0/",
   "CC BY-SA 3.0": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "CC BY-NC 4.0": "https://creativecommons.org/licenses/by-nc/4.0/",
 };
+
+/** D-40: the only source whose NonCommercial images Gas may ship, while it stays free with no ads (D-03). */
+export const NC_ALLOWED_SOURCES = ["thepocusatlas.com"];
 
 /** Hosts whose images Gas never uses (copyrighted atlases, textbooks, guideline algorithm figures without permission). */
 export const BARRED_SOURCES = [
@@ -57,7 +65,21 @@ export interface ImageCredit {
   usedIn: string;
 }
 
-export const imageCredits: ImageCredit[] = [];
+// H-03a: one record per POCUS Atlas file, generated from content/blockImages.ts so the two cannot drift apart. The
+// atlas names no individual author for its still images, so the credit is the atlas itself.
+const CROPPED: Record<string, string> = {
+  "assets/images/regional/interscalene-probe.jpg":
+    "cropped to remove a staff ID badge, resized to 900 px, converted to JPEG",
+};
+export const imageCredits: ImageCredit[] = blockImageFiles.map((f) => ({
+  file: f.file,
+  title: f.title,
+  author: POCUS_ATLAS,
+  sourceUrl: f.sourceUrl,
+  licence: "CC BY-NC 4.0",
+  changes: CROPPED[f.file] ?? "resized to 900 px, converted to JPEG",
+  usedIn: `/library/${f.blockId}`,
+}));
 
 /** TASL attribution line: title, author, source, licence, changes. */
 export function attribution(c: ImageCredit) {
