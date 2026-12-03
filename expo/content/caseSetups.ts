@@ -5417,6 +5417,124 @@ export const caseSetups: CaseSetup[] = [
       "last",
     ],
   },
+  {
+    id: "setup-acoustic-neuroma",
+    title:
+      "Vestibular schwannoma (acoustic neuroma) and cerebellopontine angle surgery: case setup",
+    aliases: [
+      "acoustic neuroma",
+      "vestibular schwannoma",
+      "translabyrinthine",
+      "retrosigmoid craniotomy",
+      "middle fossa approach",
+      "cerebellopontine angle tumor",
+    ],
+    summary:
+      "No relaxants after intubation (facial and cochlear nerve monitoring), remifentanil with 0.5 MAC or less volatile, mannitol and mild hyperventilation; watch for vagal and trigeminal bradycardia and air embolism.",
+    jaffeSection: "3.0",
+    procedure:
+      "Cerebellopontine angle tumors (vestibular schwannoma 91%, meningioma, epidermoid, other schwannomas, arachnoid cysts) through a translabyrinthine (mastoid and labyrinth removed; total hearing loss; large tumors), retrosigmoid (craniotomy between sigmoid and transverse sinuses, cerebellum retracted, Mayfield pins, more headache) or middle fossa (temporal lobe retracted; best hearing preservation; small tumors) approach. 4–12 h; blood loss 100–1000 mL; 1 unit crossmatched. CSF leaks closed with abdominal fat. Hearing loss, vertigo, facial weakness, CSF leak, meningitis, rarely stroke.",
+    preop:
+      "Examine and document cranial nerve function; look for raised ICP (then follow intracranial mass principles and premedicate cautiously or not at all). Usually fifth to sixth decade (younger with NF-2); hearing loss (use assistive devices), vertigo. CBC and coagulation. Midazolam premedication for most if there is no raised ICP or airway compromise. Acetaminophen 500–1000 mg PO; aprepitant 40–80 mg PO for severe PONV history. Large tumors can compress the brainstem and cause raised ICP.",
+    room: "Standard monitors; arterial line after induction; CVP by history or expected blood loss; Foley. Large-bore IV access; balanced salt 3–4 mL/kg/h. Neurophysiologic monitoring team (EMG, auditory brainstem responses, SSEPs). Ceftriaxone 1–2 g IV (or vancomycin 1 g) for CSF penetration.",
+    airway:
+      "General endotracheal anesthesia; preoperative airway compromise is rare. A single intubating dose of an intermediate-acting relaxant (rocuronium) does not affect monitoring. Raised ICP: usual induction precautions. Large tumors: lumbar drain after induction to reduce brain retraction.",
+    maintenance:
+      "Facilitate monitoring: no relaxants after intubation; remifentanil-based anesthesia with volatile at 0.5 MAC or less. Mannitol 0.5–1 g/kg started after the scalp incision and mild hyperventilation relax the brain for dural opening; keep euvolemic and watch electrolytes. Dexamethasone 10–12 mg depending on tumor size and edema. Trigeminal or vagal stimulation can cause severe bradycardia, hypo- or hypertension, arrhythmias and even transient asystole: tell the surgeon at once, atropine. A stable low BP helps with slow bleeding. Venous air embolism from large venous injuries (watch ETCO₂). Long cases: meticulous positioning.",
+    positioning:
+      "Supine, turned 180° from the anesthesiologist, head turned to one side; Mayfield pins for retrosigmoid craniotomy; three straps for lateral table tilt; contralateral arm well padded (ulnar nerve); pad pressure points and protect the eyes.",
+    concerns:
+      "Cranial nerve VII and VIII injury, brainstem reflexes (bradycardia, asystole), venous air embolism, raised ICP, bleeding.",
+    postop:
+      "Smooth extubation: coughing and bucking can cause bleeding, brain edema and tension pneumocephalus. Most are extubated; exceptions are free-flap cranial base reconstruction and some patients with preexisting cranial nerve deficits. New lower cranial nerve paralysis with dysphagia is the most serious complication (aspiration; delayed extubation or tracheostomy). ICU overnight with minimal sedation for neurologic checks. Fentanyl or hydromorphone, PCA; dexamethasone and ondansetron.",
+    sources: ["jaffe6-3.0"],
+    related: [
+      "setup-glomus-jugulare",
+      "setup-craniotomy-tumor",
+      "setup-tympanomastoidectomy",
+      "ponv",
+    ],
+  },
+  {
+    id: "setup-glomus-jugulare",
+    title:
+      "Glomus jugulare (jugular foramen paraganglioma) resection: case setup",
+    aliases: [
+      "glomus jugulare",
+      "jugular foramen tumor",
+      "paraganglioma skull base",
+      "transjugular craniotomy",
+      "glomus tumor",
+    ],
+    summary:
+      "Highly vascular (embolized first; 2–4 units ready, large-bore access); check catecholamines (about 5% secrete); lower cranial nerve palsies threaten the airway before and after.",
+    jaffeSection: "3.0",
+    procedure:
+      "Transjugular craniotomy (lateral craniotomy like the translabyrinthine approach plus a limited neck dissection for control of the jugular vein and carotid), resecting the involved sigmoid sinus and jugular vein. Embolized at preoperative angiography (ICA balloon occlusion test if the carotid is encased). 4–12 h; blood loss up to 1000 mL. New lower cranial nerve deficits in 25–50% (speech therapy, cord medialization; tracheostomy and PEG rarely).",
+    preop:
+      "Examine and document cranial nerve function; look for raised ICP (then follow intracranial mass principles and premedicate cautiously or not at all). Usually fifth to sixth decade (younger with NF-2); hearing loss (use assistive devices), vertigo. CBC and coagulation. Midazolam premedication for most if there is no raised ICP or airway compromise. Acetaminophen 500–1000 mg PO; aprepitant 40–80 mg PO for severe PONV history. About 5% secrete catecholamines (occasionally serotonin): check urine and plasma catecholamines in every extensive tumor, even without symptoms, and prepare as for pheochromocytoma; correct dehydration and electrolytes. Cranial nerve IX–XII palsies predispose to obstruction and aspiration (gastroparesis too). ECG.",
+    room: "Standard monitors; arterial line after induction; CVP by history or expected blood loss; Foley. Large-bore IV access; balanced salt 3–4 mL/kg/h. Neurophysiologic monitoring team (EMG, auditory brainstem responses, SSEPs). Ceftriaxone 1–2 g IV (or vancomycin 1 g) for CSF penetration. 2–4 units of autologous or crossmatched blood available; EMG tube (e.g., Xomed) for vagus monitoring if the surgeon requests it.",
+    airway:
+      "General endotracheal anesthesia; preoperative airway compromise is rare. A single intubating dose of an intermediate-acting relaxant (rocuronium) does not affect monitoring. Raised ICP: usual induction precautions. Large tumors: lumbar drain after induction to reduce brain retraction. Lower cranial nerve palsies: aspiration and obstruction precautions.",
+    maintenance:
+      "Facilitate monitoring: no relaxants after intubation; remifentanil-based anesthesia with volatile at 0.5 MAC or less. Mannitol 0.5–1 g/kg started after the scalp incision and mild hyperventilation relax the brain for dural opening; keep euvolemic and watch electrolytes. Dexamethasone 10–12 mg depending on tumor size and edema. Trigeminal or vagal stimulation can cause severe bradycardia, hypo- or hypertension, arrhythmias and even transient asystole: tell the surgeon at once, atropine. A stable low BP helps with slow bleeding. Venous air embolism from large venous injuries (watch ETCO₂). Long cases: meticulous positioning. Histamine and bradykinin release can cause bronchospasm, tachycardia, hypotension and hypertension; catecholamine surges as with pheochromocytoma.",
+    positioning:
+      "Supine, turned 180° from the anesthesiologist, head turned to one side; Mayfield pins for retrosigmoid craniotomy; three straps for lateral table tilt; contralateral arm well padded (ulnar nerve); pad pressure points and protect the eyes.",
+    concerns:
+      "Massive blood loss from a highly vascular tumor; catecholamine or histamine release; lower cranial nerve injury; venous air embolism; aspiration.",
+    postop:
+      "Smooth extubation: coughing and bucking can cause bleeding, brain edema and tension pneumocephalus. Most are extubated; exceptions are free-flap cranial base reconstruction and some patients with preexisting cranial nerve deficits. New lower cranial nerve paralysis with dysphagia is the most serious complication (aspiration; delayed extubation or tracheostomy). ICU overnight with minimal sedation for neurologic checks. Fentanyl or hydromorphone, PCA; dexamethasone and ondansetron. Airway and aspiration precautions for lower cranial nerve palsies.",
+    sources: ["jaffe6-3.0"],
+    related: [
+      "setup-acoustic-neuroma",
+      "setup-neck-dissection",
+      "setup-lap-adrenalectomy",
+      "hemorrhage",
+    ],
+  },
+  {
+    id: "setup-osa-surgery",
+    title:
+      "Sleep apnea surgery (UPPP, tongue base, hyoid, maxillomandibular advancement): case setup",
+    aliases: [
+      "obstructive sleep apnea surgery",
+      "UPPP",
+      "uvulopalatopharyngoplasty",
+      "uvulopalatal flap",
+      "genioglossal advancement",
+      "hyoid suspension",
+      "maxillomandibular advancement",
+      "MMA",
+      "MMO",
+      "lingualplasty",
+      "midline glossectomy",
+    ],
+    summary:
+      "OSA patients: opioid- and sedative-sensitive, often hard to mask; preoxygenate with CPAP head-up; TIVA with controlled hypotension (SBP below 100 during MMO down-fracture); extubate fully awake; treat postop hypertension.",
+    jaffeSection: "3.0",
+    procedure:
+      "Enlarging the upper airway at the palate, tongue base or pharynx, or bypassing it: UPPP (rim of soft palate and uvula, tonsils) and uvulopalatal flap (20–60 min); laser midline glossectomy or lingualplasty (usually with tracheotomy; 1–3 h); inferior sagittal mandibular osteotomy with genioglossal advancement and hyoid myotomy and suspension (30–60 min); maxillomandibular osteotomy and advancement (LeFort I plus bilateral sagittal split, arches advanced about 10 mm, intermaxillary fixation; 3–5 h, blood loss 100–500 mL); tracheotomy (awake under local if the airway is severely compromised); radiofrequency tongue base reduction. Cefazolin 2 g; dexamethasone 8 mg. Pain 8–10 after palate and tongue surgery.",
+    preop:
+      "STOP-BANG for unknown OSA (3 or more yes answers = high risk); AHI 5–15 mild, 15–30 moderate, over 30 severe. Look for systemic and pulmonary hypertension, right heart failure, CHF, arrhythmias, CAD, polycythemia, GERD and hiatal hernia (full-stomach precautions), impaired glucose control; raised bicarbonate suggests CO₂ retention. ECG; stress echo if the ECG is abnormal; CXR, ABG, PFTs, Hct as indicated. Review the surgeon's nasopharyngoscopy. Keep sedatives to a minimum or avoid; stay with the patient if any are given. Patients on amphetamine stimulants may not respond to ephedrine. Bring their CPAP. Acetaminophen 500–1000 mg PO; aprepitant 40–80 mg PO for severe PONV history.",
+    room: "Standard monitors; arterial line for MMO, ICU admissions, preexisting hypertension or labile BP. IV 16–18 gauge × 1; balanced salt 2–3 mL/kg/h, limiting total crystalloid to under 1000 mL (under 2000 mL for MMO) to reduce airway edema. Supraglottic airways with gastric access ready for rescue; laser-safe tube or tracheotomy tube for CO₂ laser cases. Labetalol, hydralazine, remifentanil and dexmedetomidine ready.",
+    airway:
+      "Asleep intubation is safe in most; consider awake intubation when predictors of difficult mask ventilation and difficult intubation coincide. Mask obstruction (soft palate and tongue base) is usually relieved with a supraglottic airway, which can also be a conduit for intubation. Avoid topical airway anesthesia (it can provoke collapse). Preoxygenate with CPAP at 25° head-up for 3–5 min. Oral tube, except nasal for tongue base surgery and MMO. Aspiration prophylaxis and RSI for severe GERD. Propofol, an opioid (fentanyl) and rocuronium.",
+    maintenance:
+      "TIVA: propofol 80–180 mcg/kg/min and remifentanil 0.05–0.3 mcg/kg/min, fentanyl boluses (usually 2–4 mcg/kg total), with or without N₂O; or TIVA plus sevoflurane 0.4–0.6%. Moderate controlled hypotension. MMO down-fracture of the pterygoid plates: keep SBP below 100 mm Hg and MAP 60–70 mm Hg with remifentanil boluses 1–3 mcg/kg, labetalol 5–10 mg and hydralazine 5 mg increments. Dexmedetomidine 0.5–1.0 mcg/kg over 10 min, then 0.2–1.0 mcg/kg/h, can be added. Dexamethasone 0.1–0.15 mg/kg for airway edema. Maxillary or mandibular advancement can cause vagal severe bradycardia or asystole. The tube can kink or dislodge during surgery.",
+    positioning:
+      "Supine; pad pressure points and protect the eyes. Minimal Trendelenburg or semisitting occasionally requested. Tracheotomy may be done sitting under IV sedation and local infiltration.",
+    concerns:
+      "Difficult mask ventilation and intubation, opioid and sedative sensitivity, airway loss at extubation (glossopalatal obstruction, laryngospasm, edema), hypertension and bleeding, vagal asystole during MMO.",
+    postop:
+      "Extubate only when awake and following commands, fully reversed, with swallowing; suction the stomach. Extensive tongue base or pharyngeal work: expect edema, consider extubation over a tube changer; nasopharyngeal airway before emergence after extensive surgery or severe OSA. Morphine 0.1–0.15 mg/kg before emergence; antihypertensives to prevent rebound hypertension and bleeding (hematoma can obstruct the airway). CPAP throughout the postop period (BiPAP if noncompliant); minimize IV opioids. ICU after multiple procedures, MMO or labile hypertension. Dexamethasone and ondansetron. Outpatients with OSA: ASA recommends 3 h of extra monitoring.",
+    sources: ["jaffe6-3.0"],
+    related: [
+      "setup-tonsillectomy",
+      "setup-tracheostomy",
+      "setup-glossectomy",
+      "ponv",
+    ],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({

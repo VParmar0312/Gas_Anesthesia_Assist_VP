@@ -574,7 +574,7 @@ test("M-J3.0 neck, laryngectomy and tracheal resection setups carry Jaffe's key 
     g("setup-tracheal-resection").postop,
     /at least one moving vocal fold/,
   );
-  assert.equal(caseSetups.filter((x) => x.jaffeSection === "3.0").length, 29);
+  assert.equal(caseSetups.filter((x) => x.jaffeSection === "3.0").length, 32);
   assert.match(
     g("setup-tympanomastoidectomy").airway,
     /remifentanil 3–4 mcg\/kg/,
@@ -597,4 +597,27 @@ test("M-J3.0 neck, laryngectomy and tracheal resection setups carry Jaffe's key 
   assert.match(g("setup-glossectomy").maintenance, /atropine 0\.4 mg/);
   assert.match(g("setup-tonsillectomy").room, /6\.0 mm reinforced tube/);
   assert.match(g("setup-tonsillectomy").postop, /tonsillar position/);
+});
+
+test("M-J3.0 neurotology and sleep apnea surgery setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(
+    g("setup-acoustic-neuroma").maintenance,
+    /no relaxants after intubation/,
+  );
+  assert.match(
+    g("setup-acoustic-neuroma").maintenance,
+    /Mannitol 0\.5–1 g\/kg/,
+  );
+  assert.match(
+    g("setup-glomus-jugulare").preop,
+    /About 5% secrete catecholamines/,
+  );
+  assert.match(g("setup-glomus-jugulare").room, /2–4 units/);
+  assert.match(
+    g("setup-osa-surgery").airway,
+    /CPAP at 25° head-up for 3–5 min/,
+  );
+  assert.match(g("setup-osa-surgery").maintenance, /SBP below 100 mm Hg/);
+  assert.match(g("setup-osa-surgery").room, /under 2000 mL for MMO/);
 });
