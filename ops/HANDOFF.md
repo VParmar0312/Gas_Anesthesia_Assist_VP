@@ -44,7 +44,7 @@ resection; that page uses only its surgical text and the section introduction.
 **Open with partial sources:** G-03, G-28 (GAS2-25), G-39a. **Blocked:** G-31 (HQ-02), H-39 (GAS2-27, owner this week).
 
 **Next rows:** finish M-J3.0 from file `460_` (Drive ID in studio-hq `knowledge/anesthesia/DRIVE-FILES.csv`): its
-pdftotext, cleaned with `clean.awk`, has glossectomy at about line 496, maxillectomy 780, cervical node biopsy 1355,
+pdftotext, cleaned with `clean.awk` with figure and blank lines removed (as scratchpad `s30b.txt`), has glossectomy at about line 496, maxillectomy 780, cervical node biopsy 1355,
 parotid 1397, submandibular 1499 (anesthetic 1549), sinus 1649 (anesthetic 1880), open sinus 2014, nasal and
 rhinoplasty 2099–2160, facial cosmetic anesthetic 2356, otologic 2514 (anesthetic 2651), skull base 2783 (neurotologic
 anesthetic 2944), sleep apnea surgery 3101; the transoral anesthetic section is at 640 and oral composite/neck at
