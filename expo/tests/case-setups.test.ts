@@ -651,3 +651,19 @@ test("M-J5.0 VATS and lung resection setups carry Jaffe's key facts", () => {
   assert.match(g("setup-lung-resection").preop, /VO₂ max under 15 mL\/kg\/min/);
   assert.match(g("setup-lung-resection").procedure, /never suction/);
 });
+
+test("M-J5.0 chest wall, pectus, thoracoplasty and empyema setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(g("setup-chest-wall-resection").postop, /doxapram/);
+  assert.match(g("setup-pectus-repair").maintenance, /fentanyl 10–25 mcg\/kg/);
+  assert.match(g("setup-pectus-repair").concerns, /cardiac perforation/);
+  assert.match(
+    g("setup-empyema-drainage").airway,
+    /bronchial lumen in the side opposite the BPF/,
+  );
+  assert.match(
+    g("setup-empyema-drainage").airway,
+    /Keep a functioning chest tube unclamped/,
+  );
+  assert.match(g("setup-thoracoplasty").preop, /Hct under 25%/);
+});

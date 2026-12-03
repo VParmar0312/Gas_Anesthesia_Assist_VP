@@ -5721,6 +5721,149 @@ export const caseSetups: CaseSetup[] = [
       "setup-esophagectomy",
     ],
   },
+  {
+    id: "setup-chest-wall-resection",
+    title: "Chest wall resection and reconstruction: case setup",
+    aliases: [
+      "chest wall resection",
+      "chest wall tumor",
+      "Pancoast en bloc",
+      "rib resection tumor",
+      "chest wall reconstruction",
+      "sternal resection",
+    ],
+    summary:
+      "Often debilitated cancer patients; lung isolation usually needed; large anterior resections can leave a flail chest; epidural recommended for extensive resections.",
+    jaffeSection: "5.0",
+    procedure:
+      "Lung cancer invading the chest wall (often en bloc with lung resection, open or VATS for the lung, thoracotomy for the wall), primary chest wall tumors, radiation necrosis. Tumor resected en bloc with skin (about 4 cm margin), subcutaneous tissue and muscle; under 5 cm of one or two ribs needs no reconstruction; larger defects need PTFE or Marlex mesh, methyl methacrylate or myocutaneous flaps (plastic surgery). Anterior and sternal resections are less stable than posterior (scapula). 1–6 h; blood loss under 500 mL; mortality under 5%; some need temporary ventilation. Cefazolin 2 g.",
+    preop:
+      "Often extensive cancer, weak and debilitated; smoking-related and cardiovascular disease. Sarcoma patients may have had doxorubicin (cardiotoxic at high doses). CXR, PFT, ABG as indicated; Hct. Premedication: short-acting benzodiazepine; minimize systemic opioids and sedatives if epidural opioids are planned. Acetaminophen 1000 mg PO; aprepitant 40–80 mg PO for severe PONV history; plan epidural or paravertebral analgesia.",
+    room: "Standard monitors; arterial and central lines for significant cardiopulmonary compromise. IV 16–18 gauge × 1; balanced salt 1–2 mL/kg/h (fluid restriction unnecessary for an extrapulmonary operation). DLT or bronchial blocker; an EZ-Blocker through a single-lumen tube allows sequential OLV.",
+    airway:
+      "Standard induction. Lung isolation (DLT or blocker) is usually required. Epidural is a recommended adjunct for extensive resections; GETA ± epidural for minimal ones.",
+    maintenance:
+      "Standard maintenance; high-dose opioid technique (fentanyl 10–25 mcg/kg) for severe right ventricular outflow obstruction, with planned ICU extubation. OLV as for lobectomy when needed. Intraoperative rise in peak pressure with hypotension and hypoxemia suggests pneumothorax from a pleural tear: FiO₂ up, stop N₂O, decompress by needle or tube. Epidural is recommended for extensive resections and pectus repair.",
+    positioning:
+      "Supine or lateral depending on the site. Lateral: axillary roll, upper arm on an airplane holder, arms not hyperextended, oximeter on the down arm to detect compression; pad pressure points, eyes, ears and genitals.",
+    concerns:
+      "Flail chest and hypoventilation after large anterior or sternal resections, pneumothorax, bleeding, doxorubicin cardiotoxicity, debility.",
+    postop:
+      "Extubate in the OR (ICU if a high-dose opioid technique was used). Large resections can leave a flail segment with paradoxical motion, hypoventilation and atelectasis; avoid respiratory stimulants such as doxapram (deep breaths can cause severe sternal retraction). Epidural opioid and local anesthetic are especially useful with a flail chest (less need for ventilation). Postop CXR. Local infiltration or intercostal blocks; dexamethasone and ondansetron.",
+    sources: ["jaffe6-5.0"],
+    related: [
+      "setup-lung-resection",
+      "setup-pectus-repair",
+      "block-paravertebral",
+    ],
+  },
+  {
+    id: "setup-pectus-repair",
+    title:
+      "Pectus excavatum and carinatum repair (Ravitch and Nuss): case setup",
+    aliases: [
+      "pectus excavatum",
+      "pectus carinatum",
+      "Nuss procedure",
+      "Ravitch procedure",
+      "funnel chest",
+      "pigeon chest",
+      "pectus bar",
+    ],
+    summary:
+      "Severe pectus can compress the heart (RV outflow obstruction, arrhythmias) and is linked to Marfan and MVP; epidural recommended; watch for pneumothorax and, rarely, cardiac perforation with the Nuss bar.",
+    jaffeSection: "5.0",
+    procedure:
+      "Ravitch: subperichondrial removal of four to six pairs of costal cartilages, transverse sternal osteotomy, sternum elevated, sometimes a temporary strut (midline or curvilinear transverse incision). Nuss: a curved metal bar passed under the sternum, often under VATS guidance. Carinatum repair removes cartilages and repositions the sternum (often after the adolescent growth spurt). Usually children 5–10 yr, sometimes teenagers. 2–3 h; blood loss 100–500 mL; ICU; pleural and wound drains. Pneumothorax 5%, wound infection, sternal necrosis, strut migration. Cefazolin 2 g.",
+    preop:
+      "Mild pectus rarely affects breathing; severe pectus can cause a restrictive defect, and the heart is displaced and compressed (RV outflow obstruction, arrhythmias, especially upright or on exercise; right axis deviation, functional murmur). Marfan syndrome and mitral valve prolapse are associated. ECG; echo if symptoms or signs suggest MVP or RV outflow obstruction; PFT and ABG if indicated; Hct. Premedication: short-acting benzodiazepine; minimize systemic opioids and sedatives if epidural opioids are planned. Acetaminophen 1000 mg PO; aprepitant 40–80 mg PO for severe PONV history; plan epidural or paravertebral analgesia.",
+    room: "Standard monitors ± arterial line; arterial and central lines for significant cardiopulmonary compromise. IV 16–18 gauge × 1; balanced salt 1–2 mL/kg/h. Epidural supplies (a recommended adjunct for pectus repair).",
+    airway:
+      "Standard induction; with RV outflow obstruction avoid myocardial depressants, hypovolemia and tachycardia (short filling time). Epidural is a recommended adjunct.",
+    maintenance:
+      "Standard maintenance; high-dose opioid technique (fentanyl 10–25 mcg/kg) for severe right ventricular outflow obstruction, with planned ICU extubation. OLV as for lobectomy when needed. Intraoperative rise in peak pressure with hypotension and hypoxemia suggests pneumothorax from a pleural tear: FiO₂ up, stop N₂O, decompress by needle or tube. Epidural is recommended for extensive resections and pectus repair.",
+    positioning:
+      "Supine; pad pressure points and protect the eyes. Incision transverse (often preferred in women, more wound complications) or vertical, or thoracoscopic guidance for the Nuss bar.",
+    concerns:
+      "Pneumothorax, cardiac perforation by an aberrant Nuss bar (hemorrhagic or obstructive shock; the bar can hinder chest compressions), RV outflow obstruction, postoperative pain and bar displacement.",
+    postop:
+      "Extubate in the OR (ICU if a high-dose opioid technique was used). Large resections can leave a flail segment with paradoxical motion, hypoventilation and atelectasis; avoid respiratory stimulants such as doxapram (deep breaths can cause severe sternal retraction). Epidural opioid and local anesthetic are especially useful with a flail chest (less need for ventilation). Postop CXR. Local infiltration or intercostal blocks; dexamethasone and ondansetron. After a Nuss repair the bar can displace (poor analgesia is a contributing factor); pericarditis like postpericardiotomy syndrome usually responds to NSAIDs.",
+    sources: ["jaffe6-5.0"],
+    related: [
+      "setup-chest-wall-resection",
+      "setup-vats",
+      "block-paravertebral",
+    ],
+  },
+  {
+    id: "setup-thoracoplasty",
+    title:
+      "Thoracoplasty and muscle flap obliteration of a pleural space: case setup",
+    aliases: [
+      "thoracoplasty",
+      "rib resection pleural space",
+      "muscle flap empyema space",
+      "postpneumonectomy empyema space",
+    ],
+    summary:
+      "Rare: obliterates a pleural space the lung cannot fill (TB, empyema, BPF after pneumonectomy); manage as empyema with BPF (protect the good lung, DLT, chest tube open until isolated).",
+    jaffeSection: "5.0",
+    procedure:
+      "Subperiosteal removal of several ribs so the chest wall collapses into the space (ribs regrow); small spaces in one stage, extensive ones staged to limit instability. Pedicled muscle flaps (serratus, pectoralis, latissimus) or omentum have largely replaced it for empyema and BPF. Usually lateral; 2–3 h; blood loss 500 mL or more; ICU. Paradoxical chest wall motion with atelectasis and hypoxemia in about 10%. Antibiotics by culture; TB or fungal infection may be present.",
+    preop:
+      "Chronically ill, septic or cachectic; often a bronchopleural fistula after lung resection (especially pneumonectomy), penetrating injury or a ruptured bulla. Ipsilateral lung collapse, impaired hypoxic vasoconstriction, mediastinal shift (ECG changes). Ask the surgeon to drain the empyema under local anesthesia, sitting up, before induction where possible; CXR to judge drainage; look at the CT for airway obstruction that would hinder the DLT. Lambert-Eaton syndrome with lung cancer (succinylcholine resistance, nondepolarizer sensitivity). No epidural if bacteremic, septic or with neurologic problems. Transfuse for Hct under 25% (under 30% with CAD). Midazolam 0.5–2 mg IV if anxious; acetaminophen 1000 mg PO.",
+    room: "Standard monitors ± arterial line, ± CVP or PA catheter. IV 16–18 gauge × 1; blood available (loss 500 mL or more). Large DLT and fiberoptic scope; suction for the diseased lumen.",
+    airway:
+      "Protect the healthy lung. With a significant BPF consider inhalational induction (sevoflurane); semi-Fowler with a lateral tilt putting the infected side down, then rapid control and isolation; rapid-sequence induction with cricoid pressure is an alternative. Large DLT with the bronchial lumen in the side opposite the BPF, position checked by fiberoptic scope and cuffs checked; suction the tracheal (diseased-side) lumen often. Keep a functioning chest tube unclamped until the lung is isolated; positive pressure without a chest tube can cause tension pneumothorax.",
+    maintenance:
+      "O₂ with isoflurane 1.0–1.5% (less with an epidural); no N₂O; FiO₂ 0.5–1.0. Ventilate only the healthy lung; a large BPF leak may prevent ventilating the diseased lung once the chest is open; high-frequency ventilation shows no benefit and can enlarge the BPF. Epidural: 2% lidocaine with 1:200,000 epinephrine or 0.25% bupivacaine hourly (thoracic 3–5 mL, lumbar 5–10 mL) or by infusion; hydromorphone 0.4–1 mg thoracic or 1–1.5 mg lumbar at least 1 h before the end. Avoid hypervolemia (right heart failure, pulmonary edema); replace blood with crystalloid 3:1 or colloid 1:1; ephedrine 5–10 mg or phenylephrine 50–100 mcg for epidural hypotension.",
+    positioning:
+      "Usually lateral. Lateral: axillary roll, upper arm on an airplane holder, arms not hyperextended, oximeter on the down arm to detect compression; pad pressure points, eyes, ears and genitals.",
+    concerns:
+      "Contamination of the healthy lung, tension pneumothorax with a BPF, infectious TB or fungal disease, bleeding, postoperative paradoxical motion and hypoxemia.",
+    postop:
+      "Inflate the lungs gradually to 30 cm H₂O before closure. Extubate in the OR; if ventilation is needed exchange the DLT for a single-lumen tube, or with a persisting BPF ventilate selectively through the DLT (smaller tidal volume to the BPF side, or pressure control). A functioning chest tube prevents tension pneumothorax; watch for aspiration pneumonia in the dependent lung. Multimodal analgesia; dexamethasone and ondansetron. ICU.",
+    sources: ["jaffe6-5.0"],
+    related: [
+      "setup-empyema-drainage",
+      "setup-lung-resection",
+      "setup-chest-wall-resection",
+    ],
+  },
+  {
+    id: "setup-empyema-drainage",
+    title:
+      "Empyema drainage, decortication, Eloesser flap and Clagett window: case setup",
+    aliases: [
+      "empyema",
+      "decortication",
+      "Eloesser flap",
+      "Clagett procedure",
+      "open window thoracostomy",
+      "VATS decortication",
+      "bronchopleural fistula",
+    ],
+    summary:
+      "Protect the healthy lung from pus: infected side down for induction, large DLT with the bronchial lumen away from the BPF, keep the chest tube open until isolated, ventilate only the good lung.",
+    jaffeSection: "5.0",
+    procedure:
+      "Exudative phase: chest tube ± intrapleural tPA. Fibrinopurulent: VATS drainage and decortication (three ports, lateral; much irrigation). Organized: open thoracotomy decortication (substantial blood and fluid loss; lung reexpanded often to find the plane; moderate air leak after). Too ill for thoracotomy: rib resection (6 cm) with a 50 Fr or larger tube, an Eloesser skin flap, or a Clagett window after pneumonectomy (2–3 ribs removed, skin sewn to pleura). Eloesser/Clagett about 2 h, blood loss about 100 mL, wound left open. Antibiotics by culture.",
+    preop:
+      "Chronically ill, septic or cachectic; often a bronchopleural fistula after lung resection (especially pneumonectomy), penetrating injury or a ruptured bulla. Ipsilateral lung collapse, impaired hypoxic vasoconstriction, mediastinal shift (ECG changes). Ask the surgeon to drain the empyema under local anesthesia, sitting up, before induction where possible; CXR to judge drainage; look at the CT for airway obstruction that would hinder the DLT. Lambert-Eaton syndrome with lung cancer (succinylcholine resistance, nondepolarizer sensitivity). No epidural if bacteremic, septic or with neurologic problems. Transfuse for Hct under 25% (under 30% with CAD). Midazolam 0.5–2 mg IV if anxious; acetaminophen 1000 mg PO.",
+    room: "Standard monitors ± arterial line, ± CVP or PA catheter. IV 16–18 gauge × 1. Large DLT and fiberoptic scope; suction ready for the diseased lumen.",
+    airway:
+      "Protect the healthy lung. With a significant BPF consider inhalational induction (sevoflurane); semi-Fowler with a lateral tilt putting the infected side down, then rapid control and isolation; rapid-sequence induction with cricoid pressure is an alternative. Large DLT with the bronchial lumen in the side opposite the BPF, position checked by fiberoptic scope and cuffs checked; suction the tracheal (diseased-side) lumen often. Keep a functioning chest tube unclamped until the lung is isolated; positive pressure without a chest tube can cause tension pneumothorax.",
+    maintenance:
+      "O₂ with isoflurane 1.0–1.5% (less with an epidural); no N₂O; FiO₂ 0.5–1.0. Ventilate only the healthy lung; a large BPF leak may prevent ventilating the diseased lung once the chest is open; high-frequency ventilation shows no benefit and can enlarge the BPF. Epidural: 2% lidocaine with 1:200,000 epinephrine or 0.25% bupivacaine hourly (thoracic 3–5 mL, lumbar 5–10 mL) or by infusion; hydromorphone 0.4–1 mg thoracic or 1–1.5 mg lumbar at least 1 h before the end. Avoid hypervolemia (right heart failure, pulmonary edema); replace blood with crystalloid 3:1 or colloid 1:1; ephedrine 5–10 mg or phenylephrine 50–100 mcg for epidural hypotension.",
+    positioning:
+      "Usually lateral. Lateral: axillary roll, upper arm on an airplane holder, arms not hyperextended, oximeter on the down arm to detect compression; pad pressure points, eyes, ears and genitals.",
+    concerns:
+      "Contamination of the healthy lung, tension pneumothorax with a BPF, sepsis, bleeding during open decortication, air leak.",
+    postop:
+      "Inflate the lungs gradually to 30 cm H₂O before closure. Extubate in the OR; if ventilation is needed exchange the DLT for a single-lumen tube, or with a persisting BPF ventilate selectively through the DLT (smaller tidal volume to the BPF side, or pressure control). A functioning chest tube prevents tension pneumothorax; watch for aspiration pneumonia in the dependent lung. Multimodal analgesia; dexamethasone and ondansetron.",
+    sources: ["jaffe6-5.0"],
+    related: ["setup-thoracoplasty", "setup-vats", "setup-lung-resection"],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({
