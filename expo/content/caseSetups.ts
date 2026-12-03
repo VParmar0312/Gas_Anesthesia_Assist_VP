@@ -5940,6 +5940,73 @@ export const caseSetups: CaseSetup[] = [
       "setup-rigid-bronchoscopy",
     ],
   },
+  {
+    id: "setup-bullectomy",
+    title: "Bullectomy and bleb resection: case setup",
+    aliases: [
+      "bullectomy",
+      "bleb resection",
+      "giant bulla",
+      "spontaneous pneumothorax surgery",
+      "bullous emphysema",
+      "VATS blebectomy",
+      "pleurodesis pneumothorax",
+    ],
+    summary:
+      "Young apical-bleb patients are routine; giant or bilateral bullae risk tension pneumothorax and tamponade with positive pressure: isolate the lung (DLT for bilateral disease) before PPV, low pressures, no N₂O, chest tube ready.",
+    jaffeSection: "5.0",
+    procedure:
+      "Indications: bulla over 30% of the lung, recurrent pneumothorax, dyspnea with compressed lung, recurrent infection. Small apical blebs by VATS wedge; giant bullae often by thoracotomy; stapling with buttressed staple lines (or clamp and suture) for an airtight closure; pleural abrasion or pleurectomy. Usually lateral. 1–3 h; blood loss under 500 mL; air leak in 20% or more with giant bullae; ICU or intermediate care for giant bullae. Cefazolin 2 g.",
+    preop:
+      "Bleb patients: young, healthy, normal lung function, history of repeated pneumothorax. Bullous emphysema: end-stage COPD, CO₂ retention ± hypoxemia, pulmonary hypertension and RV dysfunction; alpha-1 antitrypsin deficiency in some. CXR (pneumothorax?), CT for bilateral disease and airway anomalies, PFT and ABG baseline, ECG. Transfuse for Hct under 25% (30% with CAD); crossmatch 2 units. Midazolam 1–2 mg IV only if anxious and not in distress; minimize sedation if an epidural is planned. Acetaminophen 1000 mg PO.",
+    room: "Standard monitors and arterial line; ± CVP, PA catheter or TEE with severe cardiac disease. IV 16 gauge × 1; balanced salt 1–2 mL/kg/h (excess fluid risks right heart failure). DLT (essential for bilateral disease) or blocker (enough for unilateral), fiberoptic scope; chest tube set ready. Ephedrine 5–10 mg and phenylephrine 50–100 mcg.",
+    airway:
+      "Minor blebs: standard induction. Major or bilateral bullae: establish lung isolation before positive pressure, by awake intubation (difficult with a DLT), an induction that keeps spontaneous ventilation (inhalational or IV), or a true rapid-sequence intubation if the airway is easy; confirm isolation with the fiberoptic scope before any positive pressure. A chest tube must go in quickly if a bulla ruptures.",
+    maintenance:
+      "Volatile with epidural, local anesthetic or IV opioids; never N₂O (bullae contain air). Pressure control with low tidal volumes, inspiratory pressure as low as possible (about 10 cm H₂O, under 20), permissive hypercapnia (PaCO₂ 50–70 mm Hg). Auto-PEEP: treat bronchospasm, low rate and long expiration, applied PEEP with caution. Hypoxemia: CPAP to the operative lung; CPB in extreme cases. Tension pneumothorax can occur on either side at induction, on the ventilated side once the chest is open, and either side after surgery: rising pressures, tracheal shift, wheeze, collapse.",
+    positioning:
+      "Usually lateral. Lateral decubitus (VATS): axillary roll, upper arm on an airplane holder, arms not hyperextended; pad pressure points, eyes, ears and genitals.",
+    concerns:
+      "Tension pneumothorax or pulmonary tamponade from positive pressure, bronchopleural-cutaneous fistula after a chest tube, hypoxemia and hypercarbia, right heart failure from fluid.",
+    postop:
+      "Reexpand under direct vision to check for air leaks; extubate early (lung function is better than before surgery, unlike other resections), fully reversed and wide awake. ABG if breathing is poor. Thoracoscopy: parenteral opioids, intrapleural local anesthetic and single-shot paravertebral blocks; open: epidural. Dexamethasone and ondansetron; CXR.",
+    sources: ["jaffe6-5.0"],
+    related: ["setup-lvrs", "setup-vats", "setup-lung-resection"],
+  },
+  {
+    id: "setup-lvrs",
+    title:
+      "Lung volume reduction surgery (open, VATS and bronchoscopic): case setup",
+    aliases: [
+      "LVRS",
+      "lung volume reduction",
+      "endobronchial valves",
+      "bronchoscopic lung volume reduction",
+      "emphysema surgery",
+      "Zephyr valves",
+      "lung coils",
+    ],
+    summary:
+      "End-stage emphysema with pulmonary hypertension: no sedative premedication; DLT; avoid air trapping and pressures over 20–25 cm H₂O; suspect tamponade if BP falls as PIP rises; extubate in the OR with a working epidural.",
+    jaffeSection: "5.0",
+    procedure:
+      "Resection of 15–30% of lung volume (diseased, upper lobe predominant) to restore elastic recoil: median sternotomy (supine, about 2 h) or bilateral VATS (lateral, about 1 h per side, turned and redraped between sides); staple lines buttressed with bovine pericardium; inspiratory pressures over 20 cm H₂O avoided; the anesthesiologist may be asked to compare inspired and expired volumes for leak. Chest tubes to water seal, not suction. Mortality up to 5–10%. Bronchoscopic: one-way endobronchial valves (usually sedation) or coils (usually GA). Selection: age under 75, no smoking for 6 months, FEV₁ over 30–35%, PaCO₂ under 50, TLC over 100%, mean PAP under 35 mm Hg.",
+    preop:
+      "Chronically ill on steroids, bronchodilators and home O₂; breath sounds distant; pulmonary hypertension and RV dysfunction; CAD, PVD, cerebrovascular disease. PFTs (TLC and RV over 120%), V/Q scan, CT, 6-minute walk, ABG (hypoxemia, hypercarbia); echo or right heart catheterization as indicated. No sedative or opioid premedication (CO₂ retainers). Place and test the epidural before surgery. Acetaminophen 1000 mg PO.",
+    room: "Standard monitors, arterial line, urinary catheter, CVP and/or PA catheter (by pulmonary hypertension, RV function and CAD). ABGs: baseline, during sternotomy, 15 min into OLV on each lung, at closure and before extubation. IV 14–16 gauge × 1; balanced salt 1–2 mL/kg/h; autologous blood for Hct under 30%; colloid for minor loss. DLT (preferred with bilateral disease) or blocker; in-line spirometry; ephedrine, phenylephrine, dopamine.",
+    airway:
+      "Standard induction; DLT or blocker is required to ventilate each lung selectively (DLT preferred for severe bilateral disease).",
+    maintenance:
+      "Volatile and/or propofol; no IV opioids or sedatives (remifentanil infusion is the exception); epidural local anesthetic. Two-lung: VT 6–10 mL/kg, PIP under 25 cm H₂O (PCV), low rate, long expiration. OLV: PCV, VT 4–8 mL/kg, RR 6–10, PaCO₂ 50–70 mm Hg, PIP 15–20 cm H₂O; watch compliance (the ventilated lung is emphysematous too); applied PEEP only with care; CPAP to the nonventilated lung if needed. Falling BP with rising PIP suggests dynamic hyperinflation (pulmonary tamponade); pressors (ephedrine, phenylephrine, dopamine) may be needed for stability. Higher CO₂ can cause pulmonary hypertension, RV failure and tachyarrhythmias.",
+    positioning:
+      "Open: supine for sternotomy. VATS: lateral decubitus for each side in turn, with axillary roll and upper arm support; pad pressure points, eyes, ears and genitals.",
+    concerns:
+      "Dynamic hyperinflation and tamponade, pneumothorax of the ventilated lung, air leaks, hypercarbia with RV failure, failure to wean at emergence, mucus plugging.",
+    postop:
+      "Emergence is critical: avoid coughing and straining (air leaks); options include deep extubation or deep conversion to pressure support; assist until wide awake, warm and comfortable, often 1–2 h in the OR; mask-assisted ventilation with O₂; sit up; suction (mucus plugging can be catastrophic). If ventilation is needed, change the DLT to a single-lumen tube and use pressure support with low CPAP. ICU. Epidural opioid and local anesthetic infusion; hydromorphone 0.2–0.5 mg IV boluses with caution and ketorolac 30 mg for breakthrough pain.",
+    sources: ["jaffe6-5.0"],
+    related: ["setup-bullectomy", "setup-vats", "setup-lung-resection"],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({

@@ -689,3 +689,12 @@ test("M-J5.0 tracheal, carinal and tracheobronchoplasty setups carry Jaffe's key
     ),
   );
 });
+
+test("M-J5.0 bullectomy and LVRS setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(g("setup-bullectomy").airway, /before any positive pressure/);
+  assert.match(g("setup-bullectomy").maintenance, /never N₂O/);
+  assert.match(g("setup-lvrs").maintenance, /RR 6–10, PaCO₂ 50–70 mm Hg/);
+  assert.match(g("setup-lvrs").procedure, /water seal, not suction/);
+  assert.match(g("setup-lvrs").preop, /No sedative or opioid premedication/);
+});
