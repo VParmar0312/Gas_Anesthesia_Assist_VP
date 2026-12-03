@@ -12,12 +12,13 @@ each one. This file says what that means in practice. The record list is `expo/c
 | CC0 1.0, public domain | Record the source; credit is optional but given |
 | CC BY 3.0 / 4.0 | Credit title, author, source and licence (TASL); say what was changed |
 | CC BY-SA 3.0 / 4.0 | As CC BY, and the changed image is itself released under the same licence; keep the original file and the change list |
+| CC BY-NC 4.0, The POCUS Atlas only (D-40) | As CC BY, and only while Gas is free with no ads or paid features (D-03); replace these images before any commercial use |
 
 ## Not allowed
 
 - Any image without a licence that permits reuse in a free app: "free to view" or "for education" is not a licence.
-- NonCommercial (NC) or NoDerivatives (ND) licences: Gas may later have paid features (OWNER-REVIEW §E), and labels
-  are derivatives.
+- NoDerivatives (ND) licences (labels and crops are derivatives), and NonCommercial (NC) licences from any source other
+  than The POCUS Atlas (D-40): Gas may later have paid features (OWNER-REVIEW §E).
 - Copyrighted atlases and textbooks: NYSORA, textbook figures (the studio library is for reading and citing only),
   publisher sites, AHA algorithm figures without written permission (GAS2-19). The test bars the hosts in
   `BARRED_SOURCES`.

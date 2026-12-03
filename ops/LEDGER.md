@@ -19,7 +19,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | E. Paste-to-plan | 3 | 37 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
 | G. Calculators | 41 | 45 | In progress; 1 blocked |
-| H. Regional anesthesia atlas | 26 | 35 | In progress |
+| H. Regional anesthesia atlas | 26 | 40 | In progress |
 | I. Program director side | 0 | 20 | Not started |
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
 | M. Case setup reference (Jaffe first) | 18 | 59 | In progress |
@@ -412,6 +412,11 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | H-33 Block selection by surgery | done | commit 75f1115; content/blockSelection.ts; /tool/block-by-surgery; tests/block-selection.test.ts (3); Playwright foot or ankle -> 3 blocks | Links Jaffe procedure (Phase M) to suitable blocks Restates sourced indications; Phase M will link Jaffe procedures to it |
 | H-34 Block note and timeout checklist | done | commit 4405ce3; app/(tabs)/or/block-checklist.tsx; content/blockChecklist.ts; tests/block-checklist.test.ts (5); Playwright ropivacaine 0.5% 25 mL -> 125 mg, 2 of 13 confirmed | Side marking, consent, monitors, LA dose, LAST kit Barash 9e ch 36 and M&M 7e ch 46; no storage, no patient fields (D-07) |
 | H-35 Original image production pipeline | todo |  | How Gas makes its own labelled ultrasound and positioning images (owner-supplied scans with consent, or commissioned illustration); licence record per image |
+| H-03a The POCUS Atlas images: licence check, owner decision, per-image records and bundling for existing block pages | todo |  | D-40 (3 Dec 2026, 37th): site licence CC BY-NC 4.0 (thepocusatlas.com/legal); 93 still images inventoried; badges cropped from probe photos |
+| H-36 Block pages for the atlas blocks Gas lacks: median, radial and ulnar (forearm and elbow), genicular nerves, transgluteal sciatic, common peroneal, posterior tibial, clavipectoral, stellate ganglion, lumbar ESP | todo |  | Owner links, 3 Dec 2026 (37th, D-19); text from cited textbooks (M&M 7e ch 46 or other studio books), images from D-40 |
+| H-37 Ultrasound cine clips per block (atlas GIFs, each credited to its named author) | todo |  | Owner links, 3 Dec 2026 (D-19); size budget and per-clip credit needed; some captions describe patients, so Gas writes its own captions |
+| H-38 Per-block "structures to identify" list and structured positioning, probe, needle and medication fields | todo |  | Owner request 3 Dec 2026 (37th, D-19): comprehensive positioning, medications, ultrasound guidance and structures; structures from the labeled images, drugs and doses only with a cited source |
+| H-39 Unlabeled ultrasound images for blocks where the atlas gives only labeled ones (adductor canal, PENG, TAP, lumbar ESP, stellate, clavipectoral, genicular, transgluteal sciatic) | todo |  | Needed for the H-04 slider on those blocks; ask the owner for unlabeled frames (GAS2-27) or own scans (H-35) |
 
 ### Phase I. Program director side
 
