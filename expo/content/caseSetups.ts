@@ -4686,6 +4686,43 @@ export const caseSetups: CaseSetup[] = [
       "failed-airway",
     ],
   },
+  {
+    id: "setup-thyroplasty",
+    title:
+      "Thyroplasty, arytenoid adduction and injection laryngoplasty: case setup",
+    aliases: [
+      "thyroplasty",
+      "medialization thyroplasty",
+      "injection laryngoplasty",
+      "arytenoid adduction",
+      "vocal fold paralysis surgery",
+    ],
+    summary:
+      "Thyroplasty under MAC: deep for the approach, light enough to phonate for implant sizing, deep again to close; arytenoid adduction and injection under GA with a 5.0 mm tube.",
+    jaffeSection: "3.0",
+    procedure:
+      "Type I (medialization) thyroplasty: a window cut in the thyroid ala and a silicone implant sized while the patient speaks, sometimes with a nasal flexible scope to watch the cords; about 2 h, blood loss under 10 mL. Arytenoid adduction (a suture around the muscular process) for a persistent posterior gap; 10–20 mL. Injection laryngoplasty (dermis, fat, Gelfoam, calcium hydroxylapatite) percutaneously in clinic under topical lidocaine 2% with phenylephrine, or through a suspended laryngoscope under GA with slight overcorrection; about 30 min. Cefazolin 2 g. Revision 10–20%; airway obstruction needing tracheostomy 1%.",
+    preop:
+      "For unilateral vocal cord paralysis or bowing (recurrent laryngeal nerve injury, cancer, trauma, idiopathic); usually no airway problem, but elderly patients may have advanced cerebrovascular, cardiac or lung disease (ECG). Aspiration from glottic incompetence is uncommon except with paralysis of central origin. Midazolam premedication can often be reduced or avoided. Discuss superficial cervical plexus blocks; acetaminophen 500–1000 mg PO; aprepitant 40–80 mg PO for severe PONV history. Explain that the face will be partly covered with towels (claustrophobia).",
+    room: "Standard monitors (an arterial line is usually unnecessary even with heart disease). One 20 G IV; LR 2 mL/kg/h. 5.0 mm microlaryngeal tube, jet ventilation set-up and high-flow nasal oxygen for injection cases.",
+    airway:
+      "Thyroplasty: usually MAC, or GA with an LMA and a flexible scope through it to watch the cords in real time. Arytenoid adduction and injection laryngoplasty: GETA with a 5.0 mm microlaryngeal tube, full relaxation, and a quick return of reflexes; jet ventilation, apneic technique or high-flow nasal oxygen alone for short injections in selected patients. After a previous medialization, intubate gently without a stylet and with a small tube (6 mm or less): a laceration can expose or dislodge the implant.",
+    maintenance:
+      "MAC for thyroplasty: still during local infiltration, deep for the approach to the cartilage, light and cooperative for implant placement (no straining or coughing), deep again to close. Fentanyl 1–2 mcg/kg with a propofol infusion, or midazolam with remifentanil 0.05–0.1 mcg/kg/min (higher risks respiratory depression); IV opioid may be needed when the cartilage is handled. TIVA is preferred for GA cases.",
+    positioning:
+      "Supine; table may be turned 90–180°; pad pressure points and protect the eyes; face partly covered by towels.",
+    concerns:
+      "Overmedialization causing stridor and dyspnea (quickly corrected by the surgeon); transient dyspnea or laryngospasm; coughing with stimulation.",
+    postop:
+      "Wound hematoma, airway obstruction, stridor, implant extrusion. Dexamethasone IV for 24 h, racemic epinephrine and cool mist as needed; fentanyl 25–50 mcg boluses; multimodal analgesia; PONV protocol.",
+    sources: ["jaffe6-3.0"],
+    related: [
+      "setup-microlaryngoscopy",
+      "setup-panendoscopy",
+      "ponv",
+      "failed-airway",
+    ],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({
