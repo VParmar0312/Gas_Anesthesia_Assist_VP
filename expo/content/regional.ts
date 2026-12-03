@@ -529,12 +529,12 @@ export const blocks: Block[] = [
     ultrasound:
       "Sims position (lateral, operative side up, upper leg flexed) or prone. Large curvilinear probe (linear in very thin patients) placed across the buttock midway between the ischial tuberosity and the greater trochanter, with both bones in view. The gluteal muscles lie superficial with a bright fascial layer at their deep border; the triangular sciatic nerve sits just under it, on quadratus femoris. Needle in-plane from just lateral to the probe near the trochanter, to the nerve's side under gluteus maximus; watch the spread around the nerve. Nerve stimulation helps in obese patients and after amputation.",
     volume:
-      "Morgan & Mikhail gives no fixed volume for this approach; inject while watching spread around the nerve, and check the total against the local anesthetic maximum.",
+      "Barash gives 20–30 mL next to the nerve (Morgan & Mikhail gives no volume for this approach); use a lower concentration if other leg blocks are added, and check the total against the local anesthetic maximum.",
     anatomy:
       "The sciatic nerve (L4–S3) leaves the pelvis through the greater sciatic foramen and runs down the back of the thigh, dividing into tibial and common peroneal nerves near the popliteal fossa. It supplies the hamstrings, all muscles below the knee, and sensation of the posterior knee and the whole leg, ankle and foot except the medial leg and ankle (saphenous). The posterior femoral cutaneous nerve is blocked more often the higher the approach.",
     cautions:
       "Blocks the hamstrings and every muscle below the knee, so the patient cannot use that leg while it lasts; choose a popliteal block when early walking with crutches is planned. The older, more proximal Labat approach is deep, poorly seen and closer to the pelvic viscera. Bleeding disorders and anticoagulation raise the risk of hematoma, as for any block. Usual contraindications: infection at the site, refusal, local anesthetic allergy.",
-    sources: ["mm7-ch46"],
+    sources: ["mm7-ch46", "barash9-ch36"],
     related: ["block-popliteal-sciatic", "block-femoral", "block-ankle"],
   },
 ];

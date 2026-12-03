@@ -154,6 +154,114 @@ export const blockDetails: Record<string, BlockDetail> = {
       "5–10 mL; a small fluid collection should appear on the medial side of the artery. The landmark technique uses 10 mL (for example lidocaine 1.5–2%).",
     sources: B,
   },
+  "block-popliteal-sciatic": {
+    position:
+      "Lateral or prone with the knee slightly bent; prone, let the feet hang past the end of the table if nerve stimulation is used.",
+    probe:
+      "High-frequency linear probe across the popliteal crease, then scanned upward (usually 6–10 cm) to where the tibial and common peroneal nerves join.",
+    findOnScreen: [
+      "Popliteal artery and vein (color Doppler)",
+      "Tibial nerve superficial and lateral to the vessels; common peroneal nerve most lateral",
+      "Moving up, the two nerves converge into one large oval sciatic nerve",
+      "Biceps femoris over the nerve higher in the thigh; femoral condyles deep at the crease",
+    ],
+    needle:
+      "In-plane is common, especially for catheters: probe over the nerve at or just above the bifurcation, needle entering 3–4 cm from the probe. Out-of-plane works with a walk-down of shallow then steeper passes.",
+    localAnesthetic:
+      "Aim for a ring of fluid around the nerve, which may need medial and lateral injections; a single injection inside the common sheath at the bifurcation had higher success and faster onset than separate injections in one trial.",
+    sources: B,
+  },
+  "block-sciatic-subgluteal": {
+    position:
+      "Semiprone (Sims) with hip and knee flexed and the foot on the lower knee; supine with the hip and knee flexed (held by an assistant) if a hip fracture makes turning painful.",
+    probe:
+      "Curved 2–5 MHz or linear 4–7 MHz probe centred midway between the ischial tuberosity and the greater trochanter; if the nerve is hard to find, trace it up from the popliteal fossa.",
+    findOnScreen: [
+      "Greater trochanter on the lateral side",
+      "Ischial tuberosity on the medial side",
+      "Sciatic nerve: bright and usually elliptical, under gluteus maximus",
+      "Quadratus femoris under the nerve",
+    ],
+    needle:
+      "In-plane from lateral to medial (or out-of-plane), at about 45° to the skin; 60–70° may be needed in obese patients.",
+    localAnesthetic:
+      "20–30 mL next to, not into, the nerve; fluid should collect around it within its sheath. If other leg blocks are added, use a lower concentration to stay under the toxic dose.",
+    sources: B,
+  },
+  "block-ipack": {
+    probe:
+      "High-frequency linear probe across the medial thigh a few centimetres above the patella, showing the femur and, behind it, the popliteal vessels with Doppler.",
+    findOnScreen: [
+      "Vastus medialis over the curved bright line of the femoral shaft",
+      "Popliteal artery and vein just behind the femur (Doppler)",
+      "Sartorius and semimembranosus behind them",
+    ],
+    needle:
+      "22 G in-plane, into the gap between the popliteal vessels and the femur.",
+    localAnesthetic:
+      "10–15 mL injected while slowly withdrawing between the artery and the posterior capsule; 10–15 mL of ropivacaine 0.25% is common, though the ideal dose and level are not settled. Spread deeper than the vessels can block the sciatic branches.",
+    sources: B,
+  },
+  "block-ankle": {
+    position:
+      "Prone, or supine with hip and knee flexed so the foot rests flat (tibial and sural); supine with the leg straight (deep peroneal, saphenous).",
+    probe:
+      "Small linear (hockey-stick) probe across the nerve: tibial just behind and below the medial malleolus (or 3–5 cm higher), deep peroneal on the front of the ankle joint (or 3–5 cm higher). The sural, superficial peroneal and saphenous nerves are blocked by infiltration.",
+    findOnScreen: [
+      "Tibial: posterior tibial artery with the nerve behind and deep to it, honeycomb-like; vein in front of the artery",
+      "Deep peroneal: anterior tibial artery with the small nerve just lateral, on the distal tibia",
+      "Tendons on both sides of the deep peroneal nerve can look like it",
+    ],
+    needle:
+      "36–50 mm. Tibial: out-of-plane from caudal or in-plane from anterior. Deep peroneal: out-of-plane from caudal, because tendons flank the nerve.",
+    localAnesthetic:
+      "About 5 mL per nerve: tibial 5 mL (or a 10 mL fan between artery, Achilles tendon and tibia if no paresthesia); deep peroneal 4–5 mL lateral to the nerve, away from the artery; sural 5 mL behind the lateral malleolus; saphenous 5 mL around the saphenous vein in front of the medial malleolus; superficial peroneal a subcutaneous ridge of 5–10 mL. No epinephrine.",
+    sources: B,
+  },
+  "block-median": {
+    position:
+      "Arm beside the body, elbow slightly bent, hand free (wrist and distal forearm).",
+    probe:
+      "High-frequency linear probe across the nerve: at the elbow medial to the brachial artery, or in the forearm (find the ulnar nerve first; the median lies lateral to it).",
+    findOnScreen: [
+      "At the elbow: brachial artery with the honeycomb-like nerve medial to it, 1–2 cm deep",
+      "Pronator teres and brachialis under them",
+      "In the forearm: the oval nerve between the finger flexors, lateral to the ulnar nerve and artery",
+    ],
+    needle:
+      "Short 22 G needle, in-plane or out-of-plane, approaching the side of the nerve without touching it.",
+    localAnesthetic: "About 5 mL around the nerve after a small D5W test.",
+    sources: B,
+  },
+  "block-ulnar": {
+    probe:
+      "High-frequency linear probe across the anterior forearm just above its middle; scan down until the nerve meets the ulnar artery, then back up slightly so the two are separate.",
+    findOnScreen: [
+      "Ulnar artery, about the size of the nerve, lateral to it",
+      "Ulnar nerve: oval and honeycomb-like, over the ulna and flexor carpi ulnaris",
+      "The median nerve may show at the lateral edge and look similar",
+    ],
+    needle:
+      "Short (20–30 mm) needle, in-plane from medial to lateral with the nerve near the edge of the screen, to keep away from the artery.",
+    localAnesthetic:
+      "About 5 mL ringing the nerve; it may push the nerve off the artery. At the elbow use only 1–4 mL and never inject into the groove under pressure.",
+    sources: B,
+  },
+  "block-radial": {
+    position:
+      "Supine, arm slightly abducted and turned out with the elbow straight.",
+    probe:
+      "Linear probe on the anterolateral arm just above the elbow; or find the nerve higher, in the spiral groove behind the humerus next to the deep brachial artery (arm turned in, hand on the abdomen), and follow it down.",
+    findOnScreen: [
+      "Humerus: smaller and nearly rectangular just above the elbow",
+      "Radial nerve: oval and bright, between brachialis and brachioradialis",
+      "Higher up: the nerve beside the small pulsatile deep brachial artery on the back of the humerus",
+    ],
+    needle:
+      "30–50 mm, 22 G, in-plane or out-of-plane at the anterolateral elbow, about 2 cm or more above the joint before the nerve divides; touching bone means too deep.",
+    localAnesthetic: "About 5 mL around the nerve after a small D5W test.",
+    sources: B,
+  },
   "block-erector-spinae": {
     probe:
       "Linear probe (curvilinear for larger patients) in a cranial-caudal orientation beside the spine at the chosen thoracic or lumbar level, slid laterally until the transverse process appears.",
