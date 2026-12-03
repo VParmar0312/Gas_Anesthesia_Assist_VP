@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-03, forty-first run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-03, forty-second run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -23,45 +23,48 @@ studio-hq PORTFOLIO and OWNER-QUEUE, and tell me the next row.
 
 ## 2. Where things stand
 
-Run `python3 scripts/ledger.py summary` for the live table. On 3 December 2026 (end of the forty-first run): **180
+Run `python3 scripts/ledger.py summary` for the live table. On 3 December 2026 (end of the forty-second run): **182
 of 546 rows done** (A 7/7, 0 8/8, B 26/60 with B-29b in progress, C 1/26, D 39/50, E 3/37, G 41/45, H 31/41 with
-H-39 blocked on the owner, K 1/15, M 20/59, V 3/98; the rest not started).
+H-39 blocked on the owner, K 1/15, M 22/59, V 3/98; the rest not started).
 
 **Branch:** `main` holds all work (D-33): fast-forwarded to `claude/zen-hamilton-kczdm1` at the end of the
-forty-first run, after the checks in §3 passed. Start new branches from `main`.
+forty-second run, after the checks in §3 passed. Start new branches from `main`.
 
-**This run (no new owner answers):** M-J3.0 (otolaryngology) **done**: 18 more setups (glossectomy, transoral robotic,
-maxillectomy, parotidectomy, submandibular gland, cervical node biopsy, endoscopic and external sinus, rhinoplasty,
-facelift, blepharoplasty, myringotomy, tympanomastoidectomy, stapedectomy, cochlear implant, vestibular schwannoma,
-glomus jugulare, sleep apnea surgery), 32 in all for section 3.0. The sleep apnea section ends in file `579_`. Not copied
-(TESTFLIGHT-REVIEW item 68): esmolol printed as "0.5–1 mcg/kg" in the facial cosmetic section.
+**This run (no new owner answers):** M-J4.0 (dental) **done**: TMJ surgery, oral surgery, dental restoration (source
+`jaffe6-4.0`). M-J5.0 (thoracic) **done**: 17 setups (VATS, lung resection, chest wall, pectus, thoracoplasty, empyema,
+tracheal and carinal resection, tracheobronchoplasty, bullectomy, LVRS, whole-lung lavage, EBUS, flexible and
+rigid/laser bronchoscopy, thymectomy, mediastinal mass, mediastinoscopy; source `jaffe6-5.0`). The 5.0 tracheal page
+supplies the anesthetic plan the 3.0 page lacked; the 3.0 page now links to it (related list only). Jaffe 5.0's lung
+transplant entry refers to chapter 6.4, so that page is noted on the M-J6.4 row. Not copied (TESTFLIGHT-REVIEW items
+69, 70): MVP endocarditis prophylaxis, reversed Lambert-Eaton wording in the laser section, "alveolar PO₂ < 40%";
+conflicts shown or flagged: laser FiO₂ 0.30 vs 0.4, intrapleural bupivacaine 0.25% vs 0.5%.
 
-`content/caseSetups.ts` holds **159** setups. TESTFLIGHT-REVIEW has 68 items.
+`content/caseSetups.ts` holds **179** setups. TESTFLIGHT-REVIEW has 70 items.
 
 **Siri status:** unchanged: TypeScript core done; B-29b in progress; B-29c onward waits on B-03c and EAS (GAS2-15).
 
 **Open with partial sources:** G-03, G-28 (GAS2-25), G-39a. **Blocked:** G-31 (HQ-02), H-39 (GAS2-27, owner this week).
 
-**Next rows:** M-J4.0 (dental surgery) from file `579_` (Drive ID `1zSgX0niPhqpil6SDWwurD_AteipdUdtn`, pages
-579–750, sections 4.0 and 5.0); section 3.0 ends on its first pages (sleep apnea anesthetic section), so 4.0 starts
-shortly after. Then M-J5.0 and onward. H-37 still needs a size decision before building. E-06, M-05, H-01, H-28 to H-32
-remain. C waits on the owner's set-up (D-36). Filing still needs D-22 → B-03c → EAS.
+**Next rows:** M-J6.1 (cardiac surgery) from file `751_` (Drive ID `19x-RUJ1678IumFjRp9snk3N9-qPMrh8E`, pages 751–912,
+sections 6.1–6.3); section 6.0 starts at the end of file `579_` (cardiopulmonary bypass, clean text line ~4803). Then
+M-J6.2, M-J6.3, M-J6.4 (file `913_`, include lung transplantation). H-37 still needs a size decision before building.
+E-06, M-05, H-01, H-28 to H-32 remain. C waits on the owner's set-up (D-36). Filing still needs D-22 → B-03c → EAS.
 
 **Owner side, in progress:** GAS2-15 (EAS), then GAS2-20 (Anthropic); GAS2-27 (unlabeled frames). Do not ask.
-**Content review:** `ops/TESTFLIGHT-REVIEW.md` (68 items).
+**Content review:** `ops/TESTFLIGHT-REVIEW.md` (70 items).
 
-## 3. Starting checks (expected 2026-12-03, end of the forty-first run)
+## 3. Starting checks (expected 2026-12-03, end of the forty-second run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 399 of 399 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 407 of 407 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
 npm audit                      # 12 findings: 7 moderate, 5 high, 0 critical (B-06a needs Expo SDK upgrades; B-06d)
 cd ..
-python3 scripts/ledger.py summary   # 180 / 546
+python3 scripts/ledger.py summary   # 182 / 546
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
@@ -103,6 +106,7 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
 
 ## 6. Lessons learned
 
+- 2026-12-03 (42nd): `clean.awk` drops a section's introduction when it sits between reference lists (Jaffe 5.0's surgeon's perspective); read section intros from the raw pdftotext. `ledger.py start` sets a row in progress; to add only a note to a todo row, use `ledger.py todo '<item>' '' '<note>'`. Grep generated text for clauses you wrote beyond the source (positioning advice, equipment, timing) before each commit.
 - 2026-12-03 (41st): a Jaffe section can run past the end of a Drive file; check the next file's first pages (here `579_` held the sleep apnea anesthetic section) before marking a section done. Grep `related` ids against existing setups before writing them (a guessed id fails the content test).
 - 2026-12-03 (40th): when Jaffe gives a procedure no anesthetic section (tracheal resection), do not borrow a neighbouring procedure's anesthetic plan; use the procedure's own surgical text and the section introduction, and log the gap. Re-check generated setups for phrases you added beyond the source (positioning steps, equipment) before committing.
 - 2026-12-03 (39th): run Prettier on named files only; `npx prettier --write content` reformatted the verbatim v1.0.0 files under `content/appstore/` (restored with `git checkout`). Replace patterns in generated arrays must allow `", "` spacing (json.dumps) and must target one setup, not every matching list. Blocks absent from textbooks can come from open-access papers found through PubMed; name case-report evidence as such on the page.
