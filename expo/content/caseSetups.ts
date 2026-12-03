@@ -5014,6 +5014,102 @@ export const caseSetups: CaseSetup[] = [
       "hemorrhage",
     ],
   },
+  {
+    id: "setup-parotidectomy",
+    title: "Parotidectomy (superficial, total, radical): case setup",
+    aliases: [
+      "parotidectomy",
+      "superficial parotidectomy",
+      "total parotidectomy",
+      "parotid tumor",
+      "facial nerve graft",
+    ],
+    summary:
+      "No relaxation (facial nerve monitoring), tube taped to the other side, moderate controlled hypotension, fast smooth wake-up so the surgeon can test the face.",
+    jaffeSection: "3.0",
+    procedure:
+      "Superficial (lateral) parotidectomy removes gland lateral to the facial nerve, found at its trunk or traced back from a distal branch; total parotidectomy for deep or nerve-involving tumors; radical parotidectomy resects the nerve and grafts it (greater auricular or sural nerve, 9-0 sutures, sometimes mastoid drilling), with possible neck dissection or lateral temporal bone resection. Superficial 1.5–4 h, blood loss 25–200 mL; total/radical 4–8 h, 25–400 mL, no sudden large losses. Cefazolin 2 g. Temporary facial weakness 0–50%, permanent under 1%; greater auricular numbness nearly always; Frey syndrome common but clinically noticeable in under 5%.",
+    preop:
+      "Usually over 40: evaluate coexisting disease. Parotid disease is linked to alcohol use and autoimmune disease (Mikulicz–Sjögren syndrome): ask about both; liver panel and coagulation with heavy drinking. Mouth opening may be limited by gland enlargement or trismus when the masseter is involved. Document any facial nerve deficit before surgery. Malignancy can bring debilitation and anemia (CBC). Standard premedication; discuss superficial cervical plexus blocks; acetaminophen 500–1000 mg PO; aprepitant 40–80 mg PO for severe PONV history.",
+    room: "Standard monitors; facial nerve stimulator or monitor. One 18 G IV; balanced salt 3–5 mL/kg/h (blood loss typically about 200 mL or less, little third spacing). Drill and microscope for nerve grafting.",
+    airway:
+      "General endotracheal anesthesia; a flexible LMA has been used but is not Jaffe's preference (the cuff can distort the neck, and surgery in the submandibular space or mouth can dislodge it). Opioid-based induction with propofol 1–2 mg/kg; secure the tube on the side away from surgery; nasal intubation if the surgeon needs to move the jaw freely (ask beforehand). Avoid relaxation, or agree with the surgeon, because the nerve is monitored.",
+    maintenance:
+      "Long stable periods with sudden adrenergic surges as dissection reaches deeper planes. Moderate controlled hypotension speeds surgery: remifentanil infusion with sufentanil or fentanyl. Heavy drinkers need more anesthetic. No neuromuscular block, so nerve stimulation works (facial nerve for parotid, marginal mandibular for submandibular).",
+    positioning:
+      "Supine, head turned slightly to the opposite side; table usually turned 90–180° away from the anesthesiologist; pad pressure points and protect the eyes.",
+    concerns:
+      "Facial nerve injury; sudden sympathetic responses during deep dissection; tube security with the head turned.",
+    postop:
+      "Emerge quickly enough for the surgeon to test facial nerve function at once; smooth emergence, and no reaction to the tube at all after a facial nerve repair. Facial paralysis after surgery: tell the surgeons. Wound infiltration or superficial cervical plexus block (repeat after 4 h), IV acetaminophen, PCA; dexamethasone and ondansetron. Admitted to the ward. After nerve grafting, function returns slowly over 12–18 months in about 60%.",
+    sources: ["jaffe6-3.0"],
+    related: [
+      "setup-submandibular-gland",
+      "setup-neck-dissection",
+      "ponv",
+      "last",
+    ],
+  },
+  {
+    id: "setup-submandibular-gland",
+    title: "Submandibular gland excision: case setup",
+    aliases: [
+      "submandibular gland excision",
+      "submandibular gland",
+      "sialadenectomy",
+      "salivary stone surgery",
+    ],
+    summary:
+      "As for parotidectomy: no relaxation if the surgeon stimulates the marginal mandibular nerve; usually same-day discharge.",
+    jaffeSection: "3.0",
+    procedure:
+      "Skin-crease incision below the mandible; the marginal mandibular nerve (just superficial to the facial vein) is protected by dissecting deep to the ligated vein; the lingual nerve is spared and the duct ligated; for chronic sialadenitis, stones or tumors, ± neck dissection for high-grade cancers. 1–2 h; about 25 mL blood loss; antibiotics usually not needed. Marginal mandibular paresis or paralysis 20%, lingual dysesthesia 1%, hypoglossal injury 1% or less.",
+    preop:
+      "Usually over 40: evaluate coexisting disease. Parotid disease is linked to alcohol use and autoimmune disease (Mikulicz–Sjögren syndrome): ask about both; liver panel and coagulation with heavy drinking. Mouth opening may be limited by gland enlargement or trismus when the masseter is involved. Document any facial nerve deficit before surgery. Malignancy can bring debilitation and anemia (CBC). Standard premedication; discuss superficial cervical plexus blocks; acetaminophen 500–1000 mg PO; aprepitant 40–80 mg PO for severe PONV history.",
+    room: "Standard monitors; facial nerve stimulator or monitor. One 18 G IV; balanced salt 3–5 mL/kg/h (blood loss typically about 200 mL or less, little third spacing).",
+    airway:
+      "General endotracheal anesthesia; a flexible LMA has been used but is not Jaffe's preference (the cuff can distort the neck, and surgery in the submandibular space or mouth can dislodge it). Opioid-based induction with propofol 1–2 mg/kg; secure the tube on the side away from surgery; nasal intubation if the surgeon needs to move the jaw freely (ask beforehand). Avoid relaxation, or agree with the surgeon, because the nerve is monitored.",
+    maintenance:
+      "Long stable periods with sudden adrenergic surges as dissection reaches deeper planes. Moderate controlled hypotension speeds surgery: remifentanil infusion with sufentanil or fentanyl. Heavy drinkers need more anesthetic. No neuromuscular block, so nerve stimulation works (facial nerve for parotid, marginal mandibular for submandibular).",
+    positioning:
+      "Supine, neck mildly extended and head turned slightly away; table turned 90–180°; pad pressure points and protect the eyes.",
+    concerns:
+      "Marginal mandibular, lingual and hypoglossal nerve injury; sudden sympathetic responses; tube displacement with intraoral manipulation.",
+    postop:
+      "Emerge quickly enough for the surgeon to test facial nerve function at once; smooth emergence, and no reaction to the tube at all after a facial nerve repair. Facial paralysis after surgery: tell the surgeons. Wound infiltration or superficial cervical plexus block (repeat after 4 h), IV acetaminophen, PCA; dexamethasone and ondansetron. Often discharged the same day.",
+    sources: ["jaffe6-3.0"],
+    related: ["setup-parotidectomy", "setup-neck-dissection", "ponv", "last"],
+  },
+  {
+    id: "setup-cervical-node-biopsy",
+    title: "Open cervical lymph node biopsy: case setup",
+    aliases: [
+      "cervical node biopsy",
+      "lymph node biopsy neck",
+      "excisional node biopsy",
+      "lymphoma biopsy",
+    ],
+    summary:
+      "Small, about 10 minutes, often under local anesthesia with or without monitoring; otherwise Jaffe treats it like a selective neck dissection.",
+    jaffeSection: "3.0",
+    procedure:
+      "Excision of a node when needle aspiration is inadequate (for example to type a lymphoma), chosen to answer the question with least risk to nearby structures, especially the superficial accessory nerve in the posterior triangle; a few centimeters in a skin crease, little or no drain, frozen section often sent. About 10 min; minimal blood loss; cefazolin 2 g. Same-day discharge.",
+    preop:
+      "Local anesthesia with or without monitoring, or general anesthesia. Jaffe says the anesthetic considerations match a supraomohyoid (selective) neck dissection: assess heart and lung disease, the airway and nutrition as for neck dissection.",
+    room: "Standard monitors (or none for local alone); one IV; local anesthetic for the surgeon; everything for general anesthesia if local is not enough.",
+    airway:
+      "Local anesthesia with or without monitored sedation, or general anesthesia planned as for a selective neck dissection (airway assessment and backup plan agreed with the surgeon).",
+    maintenance:
+      "Short case with little pain afterward. As in neck dissection, avoid paralysis until the surgeon has identified the marginal mandibular and accessory nerves.",
+    positioning:
+      "Supine, head extended and turned to the opposite side, with the incision in a resting skin tension line; pad pressure points and protect the eyes.",
+    concerns:
+      "Rare injury to nearby structures, especially the accessory nerve, which can lie superficially in the posterior triangle.",
+    postop:
+      "Pain is low (1–3 of 10); a small drain or none; the surgeon often waits for a frozen section to confirm diagnostic tissue; home the same day.",
+    sources: ["jaffe6-3.0"],
+    related: ["setup-neck-dissection", "setup-parotidectomy", "ponv", "last"],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({
