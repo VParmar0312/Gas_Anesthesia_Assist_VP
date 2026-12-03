@@ -638,3 +638,16 @@ test("M-J4.0 dental setups carry Jaffe's key facts", () => {
     /dexmedetomidine 0\.5 mcg\/kg over 10 min/,
   );
 });
+
+test("M-J5.0 VATS and lung resection setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(g("setup-vats").airway, /open the trocars to air for 30–60 s/);
+  assert.match(
+    g("setup-vats").postop,
+    /14-gauge catheter in the 2nd intercostal space/,
+  );
+  assert.match(g("setup-lung-resection").airway, /bronchus intermedius/);
+  assert.match(g("setup-lung-resection").maintenance, /VT 4–6 mL\/kg/);
+  assert.match(g("setup-lung-resection").preop, /VO₂ max under 15 mL\/kg\/min/);
+  assert.match(g("setup-lung-resection").procedure, /never suction/);
+});

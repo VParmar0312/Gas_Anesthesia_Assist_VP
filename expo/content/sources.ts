@@ -650,6 +650,21 @@ Object.assign(sources, {
   },
 });
 
+// M-J5.0 thoracic surgery (read 3 December 2026; file 579_).
+Object.assign(sources, {
+  "jaffe6-5.0": {
+    id: "jaffe6-5.0",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., section 5.0 (Thoracic Surgery)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; introduction (airway conflicts, tubes, positioning, postoperative issues), video-assisted thoracic surgery, lung resections",
+    url: "",
+    checked: "2026-12-03",
+    scope:
+      "Lung isolation (DLT sizes and fiberoptic confirmation, bronchial blockers), one-lung ventilation settings and hypoxemia management, preoperative lung function thresholds, lateral decubitus positioning, thoracic epidural and paravertebral dosing, restrictive fluids, postoperative arrhythmias and complications",
+  },
+});
+
 // M-J1.4 carotid endarterectomy (read 3 December 2026; file 300_).
 Object.assign(sources, {
   "jaffe6-1.4": {

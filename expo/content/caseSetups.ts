@@ -5639,6 +5639,88 @@ export const caseSetups: CaseSetup[] = [
     sources: ["jaffe6-4.0"],
     related: ["setup-oral-surgery", "setup-tmj-surgery", "ponv"],
   },
+  {
+    id: "setup-vats",
+    title:
+      "Video-assisted thoracoscopic surgery (VATS) and robotic thoracic surgery: case setup",
+    aliases: [
+      "VATS",
+      "thoracoscopy",
+      "video-assisted thoracoscopic surgery",
+      "RATS",
+      "robotic thoracic surgery",
+      "wedge resection VATS",
+      "pleurodesis",
+      "pleural biopsy",
+      "sympathectomy thoracoscopic",
+      "nonintubated VATS",
+    ],
+    summary:
+      "Lung isolation (DLT or blocker) is required to see; collapse is slower than in open surgery (start OLV early, FiO₂ 1.0, gentle suction, ports open); CO₂ insufflation risks hypotension and gas embolism.",
+    jaffeSection: "5.0",
+    procedure:
+      "Three to five small ports, thoracoscope and instruments; no rib spreading. Pleural biopsy and effusion drainage, talc pleurodesis, blebs for pneumothorax, biopsy of nodules and infiltrates, early empyema decortication, hemothorax, wedge resection and lobectomy for small peripheral cancers, LVRS, Heller myotomy, upper dorsal sympathectomy. 1–3 h; blood loss minimal but major bleeding possible; conversion to thoracotomy about 4%. Chest tube at the end. Cefazolin 2 g. Robotic cases: long lateral position with the table turned 90°, little access to the patient (extend lines and circuit), lung isolation harder to check. Nonintubated VATS under local or regional with sedation (dexmedetomidine) is described; contraindications include BMI over 29, CAD, EF under 50%, asthma and sleep apnea.",
+    preop:
+      "Any age, from an asymptomatic mass to respiratory distress from undiagnosed interstitial disease. Focus on tolerance of one-lung ventilation: dyspnea, cough, smoking; cyanosis, clubbing, wheeze. PFTs, ABG, CXR; look at the chest CT for airway anomalies that could hinder DLT placement. Treat infection and bronchospasm; stop smoking. Avoid heavy sedation. Plan epidural or paravertebral analgesia with the surgeon. Acetaminophen 1000 mg PO; aprepitant 40–80 mg PO for severe PONV history.",
+    room: "Standard monitors; arterial line only if the patient's condition calls for it. IV 16–18 gauge × 1; balanced salt about 2 mL/kg/h (restrictive). DLT or bronchial blocker with a fiberoptic bronchoscope (lubricate the scope with a glycol or silicone ointment, not aqueous jelly). Robotic cases: line and circuit extensions.",
+    airway:
+      "Standard induction; DLT or bronchial blocker to collapse the operative lung. Children: lung isolation may not be achievable; CO₂ chest insufflation is described but risky. To speed collapse: start OLV early with FiO₂ 1.0 and gentle suction on the operative lung, open the trocars to air for 30–60 s, and use slow CO₂ insufflation if needed.",
+    maintenance:
+      "O₂ 60–100% with isoflurane, desflurane or sevoflurane 0.6–1 MAC; no N₂O. Short-acting relaxant; opioids as needed; consider remifentanil 0.1–0.2 mcg/kg/min. Sudden CO₂ insufflation raises intrathoracic pressure (hypotension, bradycardia, hypoxemia); absorbed CO₂ causes hypercarbia; venous gas embolism is possible. Regional options: intercostal blocks at and above and below the incisions, multilevel paravertebral blocks (awake or asleep, lateral), or paravertebral or epidural catheters for compromised patients, likely conversion, or decortication.",
+    positioning:
+      "Lateral decubitus after induction, intubation and lung isolation: break of the bed at the xiphoid or umbilicus, beanbag or bolsters, axillary roll (check radial pulses; an oximeter on the down arm helps), lower leg flexed and upper leg extended on pillows, upper arm on an airplane holder or padded board, head and neck neutral to protect the brachial plexus, wide tape across the hips, table flexed to open the ribs. Pad eyes, ears and genitals; lower-body warming blanket. Recheck neck and arms after any position change. Review recent imaging in the OR to confirm the side.",
+    concerns:
+      "Inadequate lung collapse, hypoxemia on OLV, CO₂ insufflation (hypotension, gas embolism), bleeding from major vessels with conversion, air leak, tension pneumothorax.",
+    postop:
+      "Extubate in the OR. Ketorolac 30 mg with IV or PCA opioids; local infiltration or intercostal blocks (repeat if placed more than 4 h before); intrapleural 0.25% bupivacaine with 1:200,000 epinephrine 0.5 mL/kg through the chest tube after reexpansion and before suction. Pain can be moderate to severe and chronic pain is not uncommon. Dexamethasone and ondansetron. CXR. Air leak without a chest tube can become tension pneumothorax: decompress with a 14-gauge catheter in the 2nd intercostal space, midclavicular line, then chest tube.",
+    sources: ["jaffe6-5.0"],
+    related: [
+      "setup-lung-resection",
+      "block-paravertebral",
+      "setup-lap-heller",
+      "lung-protective",
+    ],
+  },
+  {
+    id: "setup-lung-resection",
+    title:
+      "Lung resection (lobectomy, pneumonectomy, segmentectomy, sleeve, wedge): case setup",
+    aliases: [
+      "lobectomy",
+      "pneumonectomy",
+      "segmentectomy",
+      "sleeve lobectomy",
+      "bilobectomy",
+      "wedge resection",
+      "thoracotomy",
+      "lung cancer resection",
+    ],
+    summary:
+      "Predicted postop FEV₁ and DLCO above 40% and VO₂ max above 15 mL/kg/min; DLT 39–41 Fr men, 35–37 Fr women; OLV with VT 4–6 mL/kg, plateau under 25; restrict fluids; epidural or paravertebral; extubate in the OR.",
+    jaffeSection: "5.0",
+    procedure:
+      "Lobectomy is the standard for lung cancer (stage I–II, some IIIA after neoadjuvant therapy); pneumonectomy or bilobectomy when needed for complete resection; segmentectomy or wedge for poor lung function, multiple indolent tumors, metastases or diagnosis; sleeve lobectomy instead of pneumonectomy. Open (posterolateral thoracotomy) or VATS/robotic. Flexible bronchoscopy through a single-lumen tube first, then DLT or blocker. Vessels divided before the bronchus; the surgeon may ask you to ventilate to test lobe inflation or the stump for air leak. 2–4 h; blood loss under 500 mL (more in redo or inflammatory cases); mortality about 1%. Chest tube (about 28 Fr); after pneumonectomy no tube or a balanced/water-seal system, never suction (mediastinal shift). Arrhythmias in 10% after lobectomy and 30% after pneumonectomy.",
+    preop:
+      "Mostly older smokers with emphysema, CAD, diabetes, hypertension, PVD. Spirometry and DLCO for any anatomic resection; split-function V/Q scan or exercise testing when borderline or for pneumonectomy. Higher risk with predicted postop FEV₁ under 40%, DLCO under 40% or VO₂ max under 15 mL/kg/min; hypercapnia and pulmonary hypertension or RV dysfunction are relative contraindications. Stop smoking more than 8 weeks before; bronchodilators ± steroids; treat infection. ECG (RV hypertrophy, ischemia), echo or stress echo as indicated. Lambert-Eaton syndrome: resistant to succinylcholine, sensitive to nondepolarizers (monitor). Optimize Hb; transfusion threshold 7 g/dL (10 with CAD); blood available. Coagulation tests if an epidural is planned. Midazolam 0.5–2 mg IV if anxious; avoid extra systemic opioids if neuraxial opioids are planned. Acetaminophen 1000 mg PO; aprepitant 40–80 mg PO for severe PONV history.",
+    room: "Standard monitors, arterial line, urinary catheter; CVP optional (pneumonectomy, cardiac disease; mostly for postop use); PA catheter rarely (can interfere with PA stapling); TEE for borderline pneumonectomy to check RV tolerance of PA clamping. IV 18 gauge plus 14 or 16 gauge. Single-lumen tube 8.0 mm or larger for bronchoscopy, DLT (or blocker, Univent; Fogarty balloon in small children), fiberoptic scope. Blood available. Ephedrine and phenylephrine ready.",
+    airway:
+      "Open cases: epidural catheter (thoracic or lumbar, tip near the incision level) placed awake, or a paravertebral catheter placed asleep or by the surgeon under direct vision. Standard induction. Largest DLT that passes atraumatically (check the CT); never force it; bronchial cuff usually under 3 mL. Confirm with the fiberoptic scope: tracheal lumen (blue cuff not herniating above the carina) and bronchial lumen (left DLT clear of the secondary carina; right DLT in the bronchus intermedius with the cuff slot facing the right upper lobe orifice). Isolate the lung when turning lateral. Blockers: slower collapse, harder suction and CPAP.",
+    maintenance:
+      "Air/O₂ with volatile (0.5–0.7 MAC with a working epidural); no N₂O; TIVA not needed. FiO₂ 0.8–1.0 at the start of OLV, then lowest tolerated. Two-lung: VT 6–8 mL/kg, normocapnia, PEEP 3–5. OLV: VT 4–6 mL/kg, PaCO₂ 50–60 mm Hg allowed (not with pulmonary hypertension), PEEP 3–8 (none with BPF), peak under 35 and plateau under 25 cm H₂O, consider PCV. Epidural: 2% lidocaine or 0.25–0.5% bupivacaine hourly (thoracic 1–3 mL, lumbar 5–10 mL) or 0.125% bupivacaine infusion; hydromorphone 200–500 mcg thoracic or 1–1.5 mg lumbar before incision. Hypoxemia: check tube position, FiO₂ toward 1.0, suction, recruit, CPAP to the operative lung, PA clamp, intermittent two-lung ventilation. CO₂ above 70 mm Hg causes tachycardia and arrhythmias. Hilar retraction causes hypotension and arrhythmias; PA injury causes rapid bleeding.",
+    positioning:
+      "Lateral decubitus after induction, intubation and lung isolation: break of the bed at the xiphoid or umbilicus, beanbag or bolsters, axillary roll (check radial pulses; an oximeter on the down arm helps), lower leg flexed and upper leg extended on pillows, upper arm on an airplane holder or padded board, head and neck neutral to protect the brachial plexus, wide tape across the hips, table flexed to open the ribs. Pad eyes, ears and genitals; lower-body warming blanket. Recheck neck and arms after any position change. Review recent imaging in the OR to confirm the side.",
+    concerns:
+      "Hypoxemia on OLV, airway rupture from the DLT, pulmonary artery bleeding, fluid overload with RV failure and postpneumonectomy pulmonary edema, arrhythmias, cardiac herniation after pneumonectomy.",
+    postop:
+      "Inflate the lung gradually to 20–30 cm H₂O before closure to reexpand and test for air leak. Extubate in the OR; if ventilation is needed, exchange the DLT for a single-lumen tube over a tube changer. Transfer head-up with mask O₂. Fluids: restrict crystalloid to about 10–15 mL/kg, replace blood with colloid 1:1, treat epidural hypotension with ephedrine 5–10 mg or phenylephrine 50–100 mcg (overload risks RV failure and pulmonary edema). Epidural local anesthetic plus opioid or paravertebral local anesthetic; erector spinae block is an option; ketorolac 15–30 mg for shoulder pain; dexamethasone and ondansetron. Watch for atrial fibrillation (cardioversion if unstable; beta-blocker, amiodarone or calcium channel blocker), torsion of the residual lobe, bronchopleural fistula, positioning nerve injuries. Hct, CXR, ABG.",
+    sources: ["jaffe6-5.0"],
+    related: [
+      "setup-vats",
+      "block-paravertebral",
+      "lung-protective",
+      "setup-esophagectomy",
+    ],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({
