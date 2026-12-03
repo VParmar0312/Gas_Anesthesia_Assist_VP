@@ -657,11 +657,11 @@ Object.assign(sources, {
     title:
       "Anesthesiologist's Manual of Surgical Procedures, 6th ed., section 5.0 (Thoracic Surgery)",
     version:
-      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; introduction (airway conflicts, tubes, positioning, postoperative issues), video-assisted thoracic surgery, lung resections",
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; introduction (airway conflicts, tubes, positioning, postoperative issues), video-assisted thoracic surgery, lung resections, chest wall resection, pectus repair, thoracoplasty, empyema drainage, tracheal resection, tracheobronchoplasty, bullae, lung volume reduction, bronchopulmonary lavage, EBUS-TBNA, bronchoscopy and airway laser surgery, thymectomy, mediastinal tumors, mediastinoscopy",
     url: "",
     checked: "2026-12-03",
     scope:
-      "Lung isolation (DLT sizes and fiberoptic confirmation, bronchial blockers), one-lung ventilation settings and hypoxemia management, preoperative lung function thresholds, lateral decubitus positioning, thoracic epidural and paravertebral dosing, restrictive fluids, postoperative arrhythmias and complications",
+      "Lung isolation (DLT sizes and fiberoptic confirmation, bronchial blockers), one-lung ventilation settings and hypoxemia management, preoperative lung function thresholds, lateral decubitus positioning, thoracic epidural and paravertebral dosing, restrictive fluids, postoperative arrhythmias and complications, bronchopleural fistula, central airway obstruction and laser safety, myasthenia gravis, anterior mediastinal mass",
   },
 });
 
