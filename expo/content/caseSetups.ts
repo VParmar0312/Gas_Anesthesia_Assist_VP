@@ -4871,6 +4871,43 @@ export const caseSetups: CaseSetup[] = [
       "failed-airway",
     ],
   },
+  {
+    id: "setup-tonsillectomy",
+    title: "Tonsillectomy and adenoidectomy: case setup",
+    aliases: [
+      "tonsillectomy",
+      "adenotonsillectomy",
+      "adenoidectomy",
+      "T&A",
+      "tonsil",
+      "post-tonsillectomy bleed",
+    ],
+    summary:
+      "Shared airway with a mouth gag: 6.0 mm reinforced tube, check it after every gag move, relax until the gag is out; awake extubation (or deep in the tonsillar position); watch for laryngospasm and the bleeding tonsil.",
+    jaffeSection: "3.0",
+    procedure:
+      "Adenoids curetted first and the nasopharynx packed, then each tonsil dissected off the constrictor with cautery hemostasis, through a McIvor mouth gag in the Rose position; may be combined with palatopharyngoplasty for OSA, or an oncologic oropharyngectomy (transoral robotic, ± level 2–4 neck dissection). 30–60 min; blood loss 25–200 mL (watch suction and irrigation). Oral amoxicillin. Bleeding 4%, delayed bleeding 3.2%, infection 4%; tooth damage rare.",
+    preop:
+      "Usually young and healthy, often a child's first anesthetic: ask about family anesthetic problems. Snoring or OSA predicts difficult mask ventilation and intubation; chronic hypoxemia can cause pulmonary hypertension and right heart failure; Down syndrome may bring heart disease and, like short-stature syndromes, atlantoaxial instability (avoid neck extension). Postpone elective surgery for an acute URI (purulent secretions, fever) for 7–14 days. Document loose or broken teeth (the gag can dislodge them). Ask about aspirin and easy bleeding; CBC. Sedative premedication is routine except with OSA or obstruction; some surgeons want an antisialagogue. Acetaminophen 500–1000 mg PO; aprepitant 40–80 mg PO for severe PONV history.",
+    room: "Standard monitors. One 18 G IV in adults, 20 G in children; balanced salt 2–4 mL/kg/h in adults, and keep hydrating after. 6.0 mm reinforced tube (resists gag compression better than an oral RAE), tubes of other sizes, rubber-tipped suction.",
+    airway:
+      "Balanced general endotracheal anesthesia with relaxation (exposure, no swallowing). Propofol 2 mg/kg and fentanyl 2–3 mcg/kg suit most patients. If mask ventilation is hard, use an oral rather than a nasal airway (bleeding from large adenoids). Peritonsillar abscess: trismus usually resolves after induction and relaxation; place the blade gently to avoid rupturing the abscess or making large tonsils bleed; no lightwand. Tape the tube to the lower lip in the midline. A flexible LMA is a safe alternative used more outside the United States.",
+    maintenance:
+      "Gag opening and the dissection are very stimulating: keep anesthesia deep enough, using vasoactive drugs rather than very deep anesthesia for moderate hypotension. Check tube position (chest movement, equal breath sounds, normal peak pressure) before and after each gag placement or move: the tube can kink, block, slip into a bronchus or come out. Keep relaxation until the gag (hooked on the Mayo stand) is removed, since movement can injure the neck. Low-dose remifentanil helps stability and a smooth wake-up; desflurane or sevoflurane for these short cases (isoflurane in children may mean less emergence agitation). Suction the stomach at the end if no throat pack was used; ondansetron 0.1 mg/kg (up to 4 mg) ± dexamethasone 4–12 mg, ± metoclopramide (up to 20 mg).",
+    positioning:
+      "Rose position: supine, shoulder roll, head extended, surgeon at the head with the table turned 90–180°; pad pressure points and protect the eyes.",
+    concerns:
+      "Tube obstruction or dislodgement by the gag; bleeding hidden by swallowing into the stomach (watch the suction canister, talk to the surgeon); retained throat pack.",
+    postop:
+      "Confirm the throat pack is out; suction gently. Extubate smoothly once the patient follows commands; if extubating deep (small children), use the tonsillar position (lateral, head down) until fully awake, which needs enough depth to prevent laryngospasm, does not prevent obstruction, raises wound venous pressure, and is not for routine adult use. Laryngospasm (common in children): 100% O₂, jaw thrust and CPAP, then rapid sequence intubation if it persists. Bleeding tonsil: often slow and swallowed, so hypovolemia can come before visible bleeding (frequent swallowing is a warning); rapid sequence intubation may be hard (blood, edema), with strong suction ready; Hct if blood loss is suspected. Postobstructive pulmonary edema is rare. Adult tonsillectomy hurts: fentanyl in PACU, morphine or hydromorphone if needed; ibuprofen works as well as acetaminophen-opioid combinations; ice water or lidocaine mouth rinse.",
+    sources: ["jaffe6-3.0"],
+    related: [
+      "setup-panendoscopy",
+      "setup-neck-dissection",
+      "ponv",
+      "failed-airway",
+    ],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({

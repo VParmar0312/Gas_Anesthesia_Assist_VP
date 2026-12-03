@@ -574,5 +574,7 @@ test("M-J3.0 neck, laryngectomy and tracheal resection setups carry Jaffe's key 
     g("setup-tracheal-resection").postop,
     /at least one moving vocal fold/,
   );
-  assert.equal(caseSetups.filter((x) => x.jaffeSection === "3.0").length, 13);
+  assert.equal(caseSetups.filter((x) => x.jaffeSection === "3.0").length, 14);
+  assert.match(g("setup-tonsillectomy").room, /6\.0 mm reinforced tube/);
+  assert.match(g("setup-tonsillectomy").postop, /tonsillar position/);
 });
