@@ -5110,6 +5110,47 @@ export const caseSetups: CaseSetup[] = [
     sources: ["jaffe6-3.0"],
     related: ["setup-neck-dissection", "setup-parotidectomy", "ponv", "last"],
   },
+  {
+    id: "setup-endoscopic-sinus",
+    title:
+      "Endoscopic sinus surgery (FESS) and related endoscopic nasal procedures: case setup",
+    aliases: [
+      "FESS",
+      "ESS",
+      "endoscopic sinus surgery",
+      "sinus surgery",
+      "nasal polyps surgery",
+      "septoplasty",
+      "turbinate reduction",
+      "sphenopalatine artery ligation",
+      "endoscopic orbital decompression",
+    ],
+    summary:
+      "Controlled hypotension (about 80% of baseline) for a 4 mm scope; eyes taped but visible; avoid NSAIDs in aspirin-sensitive polyp patients; note the cocaine and epinephrine used.",
+    jaffeSection: "3.0",
+    procedure:
+      "Telescopes through the nostrils to open the maxillary, ethmoid, sphenoid and frontal sinuses for refractory chronic sinusitis, polyps or tumors, often with image-guided navigation, ± septoplasty or turbinate reduction. Endoscopic variants: control of epistaxis (cautery, laser, sphenopalatine artery ligation), orbital decompression for Graves ophthalmopathy, CSF leak repair (lumbar drain; intrathecal fluorescein only as 0.1 mL of 10% in 10 mL preservative-free saline over 5 min; bed rest 1–3 days), and the endoscopic transsphenoidal approach with neurosurgery. 1–3 h; blood loss 50–300 mL (over 400 mL possible with extensive polyps). Cefazolin 2 g and dexamethasone 8–12 mg IV. Major complications about 1%.",
+    preop:
+      "Mostly outpatients. Many have had a short steroid course; routine dexamethasone 8–12 mg makes an extra stress dose unnecessary. Up to 26% of polyp patients have reactive airway disease, some with aspirin sensitivity (triad): no NSAIDs including ketorolac (ketorolac is not recommended anyway, because of oozing). Oxymetazoline spray about 30 min before, repeated every 10–15 min. Illicit cocaine users: warn about interactions and limit vasoactive drugs. Acetaminophen 500–1000 mg PO; aprepitant 40–80 mg PO for severe PONV history.",
+    room: "Standard monitors with the BP cuff on the left arm (it must not squeeze against the surgeon's hands); IV in the right arm on the surgeon's side, 20 G (18–20 G for bilateral surgery); balanced salt about 3 mL/kg/h. Esmolol drawn up. Record every local drug the surgeon uses (lidocaine 1% with epinephrine 1:100,000, cocaine 4%, oxymetazoline, epinephrine pledgets).",
+    airway:
+      "General anesthesia usually (MAC with local is possible, with less bleeding, but not for extensive disease, many previous operations, anxiety, reactive airways or labile hypertension). A flexible LMA lowers airway reactivity, keeps blood out of the stomach and reduces coughing at emergence; otherwise a reinforced or oral RAE tube taped to the left or midline. Throat pack and orogastric tube if more than minimal bleeding is expected. With a known skull base defect, avoid vigorous mask ventilation (pneumocephalus).",
+    maintenance:
+      "Controlled hypotension is essential (about 80% of the preoperative pressure): TIVA, with or without N₂O, gives stable hemodynamics with little peripheral vasodilation; esmolol rather than nitroprusside for more lowering. Skull base areas cannot be blocked by local, so surges are common: vasoactive drugs or remifentanil boluses 0.5–1 mcg/kg. Vasoconstrictors can cause tachycardia and arrhythmias (esmolol 0.5–1 mg/kg). Watch the video screen: orbital fat (orbital injury) or blood being washed out of the field (CSF leak).",
+    positioning:
+      "Supine, head raised 15–30°, table turned 90–180°, surgeon on the right with the monitor at the head; arms tucked and padded; eyes taped but kept visible so the surgeon can check for proptosis or bruising; navigation headset on the forehead.",
+    concerns:
+      "Orbital injury and hemorrhage (proptosis: emergency lateral canthotomy), CSF leak through the ethmoid roof or cribriform plate, carotid injury in the sphenoid (tamponade, resuscitation, angiography), nasolacrimal injury (tearing later); toxicity from cocaine and epinephrine (hypertension, arrhythmias, seizures).",
+    postop:
+      "Remove the throat pack. Smooth extubation, mandatory after a dural injury. Keep blood pressure normal; dressing changes every 20–30 min for oozing are expected, but brisk bleeding needs the surgeon; swallowed blood raises aspiration risk and may need repacking. Eye pain, visual change, diplopia or proptosis, or headache, confusion or clear one-sided rhinorrhea, need urgent assessment. Fentanyl 25–50 mcg as needed; ibuprofen where NSAIDs are safe; dexamethasone and ondansetron; usually home from PACU.",
+    sources: ["jaffe6-3.0"],
+    related: [
+      "setup-transsphenoidal-pituitary",
+      "setup-csf-leak-repair",
+      "setup-dcr",
+      "ponv",
+    ],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({
