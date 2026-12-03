@@ -728,3 +728,18 @@ test("M-J5.0 flexible and interventional bronchoscopy setups carry Jaffe's key f
     /up to 48 h later/,
   );
 });
+
+test("M-J5.0 thymectomy, mediastinal mass and mediastinoscopy setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(g("setup-thymectomy").airway, /1\.5–2\.0 mg\/kg/);
+  assert.match(
+    g("setup-thymectomy").postop,
+    /MIF more negative than −25 cm H₂O/,
+  );
+  assert.match(
+    g("setup-thymectomy").maintenance,
+    /cisatracurium 20–30 mcg\/kg/,
+  );
+  assert.match(g("setup-mediastinal-mass").airway, /safe position/);
+  assert.match(g("setup-mediastinoscopy").room, /BP cuff on the left arm/);
+});

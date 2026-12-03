@@ -6158,6 +6158,110 @@ export const caseSetups: CaseSetup[] = [
       "failed-airway",
     ],
   },
+  {
+    id: "setup-thymectomy",
+    title: "Thymectomy (myasthenia gravis and thymoma): case setup",
+    aliases: [
+      "thymectomy",
+      "myasthenia gravis surgery",
+      "thymoma resection",
+      "transcervical thymectomy",
+      "VATS thymectomy",
+      "robotic thymectomy",
+      "sternotomy thymectomy",
+    ],
+    summary:
+      "Myasthenia: avoid relaxants if you can (inhalational or propofol-remifentanil induction); if needed, tiny titrated doses with a twitch monitor or rocuronium with sugammadex; succinylcholine needs 1.5–2 mg/kg; extubate on strict criteria; watch for myasthenic versus cholinergic crisis.",
+    jaffeSection: "5.0",
+    procedure:
+      "Median sternotomy (removes all anterior mediastinal tissue), upper sternal split (manubrium only; neck extended, shoulder roll), transcervical (collar incision, sternal lifting retractor, thymic vein clipped), or VATS/robotic (supine with a bump and arm abducted). Usually no OLV, though a blocker or DLT may be requested; small suction drain. 1–2 h; blood loss under 500 mL; ICU with attention to strength; mortality under 5%. Phrenic nerve injury, pneumothorax (usually right), hemothorax. Cefazolin 2 g. Resume medications as soon as possible.",
+    preop:
+      "Weakness and fatigability, ptosis, diplopia, dysphagia, dysarthria; up to 50% of thymomas have myasthenia, over 85% of myasthenics have thymic abnormality; thymoma may compress (see mediastinal mass); other autoimmune disease in 10–15% (TSH, adrenal); rare cardiomyopathy. Baseline spirometry and hand and inspiratory strength. Leventhal predictors of postop ventilation (not widely validated): disease over 6 yr, chronic lung disease, pyridostigmine over 750 mg/day, VC under 2.9 L; also steroids and prior respiratory failure; warn the patient. Drugs: azathioprine may antagonize blockade; cyclosporine may prolong it. Excess anticholinesterase causes cholinergic crisis (weakness with miosis, worse after edrophonium 10 mg). Plasmapheresis (4–8 treatments for worsening disease) at least 24 h before surgery; it lowers plasma cholinesterase (longer succinylcholine and ester local anesthetic effect). Pyridostigmine: hold or halve in mild disease; give the usual dose in severe or dependent disease. Steroid cover: hydrocortisone up to 100 mg IV then 100 mg every 8 h for 24 h (new steroids can worsen weakness). No premedication (midazolam 0.5–1 mg at most); consider aspiration prophylaxis.",
+    room: "Standard monitors and nerve stimulator; IV 18 gauge × 1 (leg access if bleeding is expected); balanced salt 1–2 mL/kg/h. EZ-Blocker or DLT if lung isolation is requested. Thoracic epidural for the transsternal approach. Cisatracurium, rocuronium and sugammadex available; atropine.",
+    airway:
+      "Inhalational induction with sevoflurane and no relaxant (aspiration risk with severe bulbar weakness), or propofol with remifentanil 1–2 mcg/kg and no relaxant. If succinylcholine is essential: 1.5–2.0 mg/kg (myasthenics are resistant), with prolonged weakness after, and anticholinesterases prolong it.",
+    maintenance:
+      "Volatile usually gives enough relaxation with the baseline weakness. If a relaxant is needed: about one-tenth ED95 titrated to one twitch, e.g., cisatracurium 20–30 mcg/kg every 15–20 min or 1–3 mcg/kg/min; judicious rocuronium with sugammadex. Avoid drugs that weaken further (antiarrhythmics, calcium channel blockers, diuretics, aminoglycosides, magnesium, iodinated contrast), temperature extremes, hypokalemia and hypophosphatemia. Spontaneous ventilation is possible for cervical thymectomy with normal ventilatory function; sternotomy or poor reserve needs controlled ventilation.",
+    positioning:
+      "Supine; neck extended with a shoulder roll for the upper sternal split; for VATS a bump under the operative side with the arm abducted. Pad pressure points and protect the eyes.",
+    concerns:
+      "Unpredictable relaxant response, postoperative respiratory failure, myasthenic or cholinergic crisis, aspiration with bulbar weakness, phrenic nerve injury, compression by a thymoma.",
+    postop:
+      "Extubate fully awake with head lift for 5 s, MIF more negative than −25 cm H₂O, VT over 5 mL/kg and full twitch recovery; some need ventilation. Follow MIF and VT whether intubated or not. Anticholinesterase need usually falls: reduce the daily dose by about 20%. Cholinergic crisis (salivation, sweating, lacrimation, cramps, urinary frequency, fasciculations, weakness, small pupils): atropine ± ventilation; edrophonium improves myasthenic but not cholinergic weakness. Grip strength and sustained head lift. Multimodal analgesia limiting opioids (anticholinesterases potentiate morphine); epidural opioid after sternotomy. CXR; chest tube if the pleura was opened.",
+    sources: ["jaffe6-5.0"],
+    related: ["setup-mediastinal-mass", "setup-vats", "setup-mediastinoscopy"],
+  },
+  {
+    id: "setup-mediastinal-mass",
+    title:
+      "Mediastinal mass excision (anterior, middle and posterior): case setup",
+    aliases: [
+      "anterior mediastinal mass",
+      "mediastinal tumor",
+      "germ cell tumor resection",
+      "teratoma mediastinum",
+      "mediastinal mass anesthesia",
+      "posterior mediastinal tumor",
+      "neurogenic tumor mediastinum",
+    ],
+    summary:
+      "Anterior masses can obstruct the airway or compress the heart and great vessels at induction: keep spontaneous ventilation in the safe position or intubate awake, avoid relaxants until secured, rigid bronchoscope in the room, plan elective CPB if needed.",
+    jaffeSection: "5.0",
+    procedure:
+      "Anterior: thymic tumors, germ cell tumors (chemotherapy first; resect residual nonseminoma), lymphoma (usually biopsy only), substernal goiter (usually through the neck); sternotomy, VATS or robotic. Middle and posterior (lymph node, bronchogenic cysts, neurogenic tumors, rare mediastinal pheochromocytoma needing adrenergic preparation): thoracotomy, VATS or robotic. Pericardium, lung or one phrenic nerve may be taken en bloc; great vessel invasion is harder. About 2 h; blood loss under 500 mL; often ICU.",
+    preop:
+      "Two groups: with or without a significant anterior mediastinal mass that can cause airway obstruction or cardiovascular collapse at induction; plan with the surgeon, and if GA is a major threat, look for a less invasive biopsy site. Ask about lying flat, cough, dyspnea and the position they prefer (the safe position); look for cyanosis, wheeze or stridor upright and supine. SVC syndrome (facial and upper-body swelling, supine dyspnea, headache, confusion) brings airway edema and possibly raised ICP. Supine CT shows airway and vascular compression (over 50% tracheal compression is higher risk); flow-volume loops (intrathoracic masses limit expiration); echo for heart, PA or pericardial compression (tamponade). Surgery may be delayed for radiation or chemotherapy. Carotid disease raises stroke risk with innominate compression. Lambert-Eaton syndrome with lung cancer; thyroid disease and paraneoplastic syndromes. No sedation if obstruction is possible (otherwise midazolam 1–2 mg); antisialagogue for awake intubation; heliox for critical obstruction. Germ cell tumors treated with bleomycin: plan FiO₂ under 40%.",
+    room: "Standard monitors ± arterial line, ± CVP or PA catheter (via the femoral vein with SVC syndrome; invasive monitors for large masses). BP cuff on the left arm; arterial line and pulse oximeter on the right (innominate compression shows as loss of the right radial pulse with a normal ECG; do not treat it as hypotension or arrest); oximeters on both hands. IV 14–16 gauge × 1, in a leg with SVC syndrome; balanced salt 1–2 mL/kg/h; blood in the room. Reinforced tubes; rigid bronchoscope and a surgeon able to use it in the room. Epidural if thoracotomy is planned.",
+    airway:
+      "Consider awake fiberoptic intubation if symptomatic supine; otherwise mask induction with sevoflurane in O₂, breathing spontaneously, in the safe position. Relaxants in high-risk patients can precipitate obstruction and collapse. Use a reinforced tube past compressed airway. If obstruction occurs, turn lateral or prone, and the surgeon bypasses it with the rigid bronchoscope. If percutaneous CPB is needed it must be planned and used electively; salvage CPB rarely succeeds. Rigid bronchoscopy may not relieve the obstruction, so use only short-acting or no relaxant.",
+    maintenance:
+      "O₂ with isoflurane 1–1.5% or sevoflurane 1.5–2.5%; no N₂O (especially during OLV); short-acting relaxant and opioid as indicated. Bleomycin-treated germ cell tumors: FiO₂ under 40%. Head-up reduces compression but raises venous air embolism risk (watch ETCO₂ and end-tidal N₂); with SVC obstruction avoid head-down with positive pressure (airway edema after extubation).",
+    positioning:
+      "Supine (head-up helps with an anterior mass) or lateral for thoracotomy; pad pressure points and protect the eyes.",
+    concerns:
+      "Airway collapse or cardiovascular collapse at induction, position change or emergence; SVC syndrome; innominate compression; bleeding; bleomycin lung toxicity; air embolism.",
+    postop:
+      "Extubate in the OR; obstruction can also appear at emergence. Tracheomalacia after a long-standing mass (e.g., goiter); bilateral recurrent laryngeal nerve injury can obstruct the airway and defeat mask ventilation; phrenic injury. Multimodal analgesia ± epidural. CXR in every patient.",
+    sources: ["jaffe6-5.0"],
+    related: [
+      "setup-thymectomy",
+      "setup-mediastinoscopy",
+      "setup-interventional-bronchoscopy",
+      "failed-airway",
+    ],
+  },
+  {
+    id: "setup-mediastinoscopy",
+    title:
+      "Mediastinoscopy and anterior mediastinotomy (Chamberlain): case setup",
+    aliases: [
+      "mediastinoscopy",
+      "cervical mediastinoscopy",
+      "Chamberlain procedure",
+      "anterior mediastinotomy",
+      "mediastinal lymph node biopsy",
+    ],
+    summary:
+      "Pressure cuff on the left arm, arterial line and oximeter on the right: the scope compresses the innominate artery (right pulse disappears with a normal ECG, stroke risk); vascular injury may need sternotomy; screen for a compressive anterior mass.",
+    jaffeSection: "5.0",
+    procedure:
+      "Cervical mediastinoscopy through a low cervical incision along the pretracheal plane samples pretracheal, paratracheal and anterior subcarinal nodes; anterior mediastinotomy (Chamberlain; 3rd costal cartilage, 2nd interspace parasternal) reaches aortopulmonary nodes without entering the pleura. Nodes are aspirated before biopsy. Contraindicated with thoracic aneurysm or SVC obstruction; relative contraindications are prior mediastinoscopy or radiation. About 1 h; minimal blood loss but major vascular injury possible; same-day discharge (overnight after Chamberlain); mortality under 0.1%. Rare: pneumothorax, vocal cord paralysis, esophageal perforation, tracheal laceration. Cefazolin 2 g.",
+    preop:
+      "Two groups: with or without a significant anterior mediastinal mass that can cause airway obstruction or cardiovascular collapse at induction; plan with the surgeon, and if GA is a major threat, look for a less invasive biopsy site. Ask about lying flat, cough, dyspnea and the position they prefer (the safe position); look for cyanosis, wheeze or stridor upright and supine. SVC syndrome (facial and upper-body swelling, supine dyspnea, headache, confusion) brings airway edema and possibly raised ICP. Supine CT shows airway and vascular compression (over 50% tracheal compression is higher risk); flow-volume loops (intrathoracic masses limit expiration); echo for heart, PA or pericardial compression (tamponade). Surgery may be delayed for radiation or chemotherapy. Carotid disease raises stroke risk with innominate compression. Lambert-Eaton syndrome with lung cancer; thyroid disease and paraneoplastic syndromes. No sedation if obstruction is possible (otherwise midazolam 1–2 mg); antisialagogue for awake intubation; heliox for critical obstruction.",
+    room: "Standard monitors ± arterial line, ± CVP or PA catheter (via the femoral vein with SVC syndrome; invasive monitors for large masses). BP cuff on the left arm; arterial line and pulse oximeter on the right (innominate compression shows as loss of the right radial pulse with a normal ECG; do not treat it as hypotension or arrest); oximeters on both hands. IV 14–16 gauge × 1, in a leg with SVC syndrome; balanced salt 1–2 mL/kg/h; blood in the room. Reinforced tubes; rigid bronchoscope and a surgeon able to use it in the room.",
+    airway:
+      "Standard induction when no significant mass. With an anterior mass: Consider awake fiberoptic intubation if symptomatic supine; otherwise mask induction with sevoflurane in O₂, breathing spontaneously, in the safe position. Relaxants in high-risk patients can precipitate obstruction and collapse. Use a reinforced tube past compressed airway. If obstruction occurs, turn lateral or prone, and the surgeon bypasses it with the rigid bronchoscope. If percutaneous CPB is needed it must be planned and used electively; salvage CPB rarely succeeds.",
+    maintenance:
+      "O₂ with isoflurane 1–1.5% or sevoflurane 1.5–2.5%; no N₂O (especially during OLV); short-acting relaxant and opioid as indicated. Bleomycin-treated germ cell tumors: FiO₂ under 40%. Head-up reduces compression but raises venous air embolism risk (watch ETCO₂ and end-tidal N₂); with SVC obstruction avoid head-down with positive pressure (airway edema after extubation). Bleeding: tamponade through the scope; emergency sternotomy or thoracotomy for major vascular injury. Tracheal collapse may need the rigid bronchoscope; airway rupture needs immediate thoracotomy.",
+    positioning:
+      "Supine, head up (reduces mass effect but raises air embolism risk, especially breathing spontaneously); pad pressure points and protect the eyes.",
+    concerns:
+      "Innominate artery compression (false hypotension, stroke), major vessel bleeding, air embolism, tracheal injury or collapse, recurrent laryngeal nerve injury, pneumothorax.",
+    postop:
+      "Extubate in the OR; if recurrent laryngeal nerve injury is suspected, look at the cords breathing spontaneously at extubation (bilateral injury can obstruct the airway). Acetaminophen and parenteral opioids; CXR in all for pneumothorax.",
+    sources: ["jaffe6-5.0"],
+    related: ["setup-ebus", "setup-mediastinal-mass", "setup-lung-resection"],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({
