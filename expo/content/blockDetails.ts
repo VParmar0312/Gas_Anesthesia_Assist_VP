@@ -262,6 +262,49 @@ export const blockDetails: Record<string, BlockDetail> = {
     localAnesthetic: "About 5 mL around the nerve after a small D5W test.",
     sources: B,
   },
+  "block-stellate": {
+    position: "Supine, neck extended and turned away.",
+    probe:
+      "Linear probe across the neck at the cricoid, moved laterally to the C6 transverse process (Chassaignac tubercle).",
+    findOnScreen: [
+      "C6 transverse process (Chassaignac tubercle)",
+      "Carotid artery and internal jugular vein",
+      "Longus colli on the front of the vertebra",
+      "Prevertebral fascia over longus colli: the target lies in front of it, medial to the tubercle",
+    ],
+    needle:
+      "4–5 cm, 22 G, in-plane from lateral to medial. Stay at C6: the vertebral artery can be hit at C7.",
+    localAnesthetic:
+      "After negative aspiration, 1 mL test dose (vertebral or subclavian artery, dural sleeve), then 4–5 mL more. A warm arm and Horner syndrome confirm the block.",
+    sources: ["mm7-ch47"],
+  },
+  "block-genicular": {
+    probe:
+      "Linear probe in the long axis of the bone, scanned up and down to where the shaft meets the condyle, on the femur (lateral and medial) and the medial tibia.",
+    findOnScreen: [
+      "Bright cortex of the femur or tibia, with the shaft–condyle junction",
+      "Genicular artery on the periosteum at that junction (color Doppler)",
+      "Three sites: superolateral, superomedial, inferomedial",
+    ],
+    needle:
+      "In-plane in the long-axis view, tip on the periosteum beside the artery; aspirate before each injection.",
+    localAnesthetic:
+      "5 mL at each site, 15 mL in total (bupivacaine 0.25% with epinephrine 1:400,000 in the trial). Leave out the inferolateral site (common peroneal nerve).",
+    sources: ["eid-2023-genicular"],
+  },
+  "block-clavipectoral": {
+    probe:
+      "High-frequency linear probe on the front of the clavicle, on each side of the fracture or surgical site.",
+    findOnScreen: [
+      "Clavicle: bright curve with an acoustic shadow",
+      "Clavipectoral fascia lying on the bone",
+    ],
+    needle:
+      "In-plane from caudal to cephalad onto the top of the clavicle (22 G, 5 cm in the case series).",
+    localAnesthetic:
+      "10–15 mL on each side of the injury, between the fascia and the periosteum (for example ropivacaine 0.5%). Add a superficial cervical plexus block for the skin.",
+    sources: ["kukreja-2020-clavipectoral"],
+  },
   "block-erector-spinae": {
     probe:
       "Linear probe (curvilinear for larger patients) in a cranial-caudal orientation beside the spine at the chosen thoracic or lumbar level, slid laterally until the transverse process appears.",

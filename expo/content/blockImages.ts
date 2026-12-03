@@ -609,6 +609,143 @@ export const blockImages: BlockImageSet[] = [
     ],
     scans: [],
   },
+  {
+    blockId: "block-stellate",
+    sourceUrl: "https://www.thepocusatlas.com/stellate",
+    area: [
+      {
+        file: p("stellate-area"),
+        title: "Stellate ganglion block: area of effect",
+        caption:
+          "Same-side head, neck and arm sympathetic supply, as drawn by the atlas.",
+      },
+    ],
+    probe: [
+      {
+        file: p("stellate-probe"),
+        title: "Stellate ganglion block: probe position",
+        caption:
+          "Linear probe across the side of the neck at the level of the cricoid, head turned away.",
+      },
+    ],
+    scans: [
+      {
+        labeled: p("stellate-us-labeled"),
+        title: "Stellate ganglion block: ultrasound at C6",
+        caption:
+          "Medial on the right. The target lies in front of longus colli, under the carotid artery, at the C6 level.",
+        structures: [
+          "Sternocleidomastoid",
+          "Anterior scalene",
+          "Internal jugular vein",
+          "Carotid artery",
+          "Thyroid",
+          "Longus colli",
+          "C6 transverse process",
+          "Stellate ganglion target in front of longus colli",
+        ],
+      },
+      {
+        labeled: p("stellate-us-needle"),
+        title: "Stellate ganglion block: needle track",
+        caption:
+          "Needle in-plane from lateral, passing behind the internal jugular vein and carotid to the front of longus colli.",
+        structures: [
+          "Needle track from lateral",
+          "Target on longus colli under the carotid",
+        ],
+      },
+    ],
+  },
+  {
+    blockId: "block-clavipectoral",
+    sourceUrl: "https://www.thepocusatlas.com/clavipectoral",
+    area: [
+      {
+        file: p("clavipectoral-area"),
+        title: "Clavipectoral block: area covered",
+        caption: "The clavicle, as shaded by the atlas.",
+      },
+    ],
+    probe: [
+      {
+        file: p("clavipectoral-probe"),
+        title: "Clavipectoral block: probe and needle position",
+        caption:
+          "Probe on the front of the clavicle; needle in-plane from below.",
+      },
+    ],
+    scans: [
+      {
+        labeled: p("clavipectoral-us-labeled"),
+        title: "Clavipectoral block: ultrasound",
+        caption:
+          "The clavicle is the bright curve with a shadow; the target is the top of the bone under its fascia.",
+        structures: [
+          "Clavicle (bright curve with shadow)",
+          "Pectoralis major",
+          "Subclavius",
+          "Target on top of the clavicle",
+        ],
+      },
+      {
+        labeled: p("clavipectoral-us-target"),
+        title: "Clavipectoral block: where the drug goes",
+        caption:
+          "Local anesthetic is placed on the bone, lifting the fascia off the periosteum.",
+        structures: ["Clavicle", "Injection point on the periosteum"],
+      },
+    ],
+  },
+  {
+    blockId: "block-genicular",
+    sourceUrl: "https://www.thepocusatlas.com/genicular",
+    area: [
+      {
+        file: p("genicular-area"),
+        title: "Genicular nerve block: area covered",
+        caption: "Front of the knee, as shaded by the atlas.",
+      },
+      {
+        file: p("genicular-sites"),
+        title: "Genicular nerve block: the three sites",
+        caption:
+          "Superolateral and superomedial on the femur, inferomedial on the tibia.",
+      },
+    ],
+    probe: [
+      {
+        file: p("genicular-probe"),
+        title: "Genicular nerve block: probe and needle position",
+        caption: "Probe along the bone on the medial knee; needle in-plane.",
+      },
+    ],
+    scans: [
+      {
+        labeled: p("genicular-us-femoral"),
+        title: "Genicular nerve block: femoral site",
+        caption:
+          "Probe in the long axis of the femur; the target is where the shaft meets the condyle.",
+        structures: [
+          "Femoral metaphysis",
+          "Junction of shaft and condyle",
+          "Cranial and caudal ends of the probe",
+        ],
+      },
+      {
+        labeled: p("genicular-us-tibial"),
+        title: "Genicular nerve block: tibial site",
+        caption: "Probe in the long axis of the tibia below the joint.",
+        structures: ["Tibial metaphysis", "Junction of shaft and condyle"],
+      },
+      {
+        labeled: p("genicular-us-needle"),
+        title: "Genicular nerve block: needle to bone",
+        caption: "Needle in-plane to the periosteum at the tibial site.",
+        structures: ["Needle track", "Injection on the periosteum"],
+      },
+    ],
+  },
 ];
 
 /** Every bundled file named in blockImages, with where it is used, for credits and tests. */

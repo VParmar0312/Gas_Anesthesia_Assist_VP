@@ -81,3 +81,12 @@ test("H-36 block pages carry their sourced facts", () => {
       `${id} is not a library entry`,
     );
 });
+
+test("H-36 stellate, genicular and clavipectoral pages carry their sourced facts", () => {
+  const g = (id: string) => blocks.find((b) => b.id === id)!;
+  assert.match(g("block-stellate").ultrasound, /C6 is preferred/);
+  assert.match(g("block-stellate").volume, /1 mL test dose/);
+  assert.match(g("block-genicular").volume, /5 mL at each of the three sites/);
+  assert.match(g("block-genicular").cautions, /inferolateral site is avoided/);
+  assert.match(g("block-clavipectoral").volume, /10–15 mL on each side/);
+});

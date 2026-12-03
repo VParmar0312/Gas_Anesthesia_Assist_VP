@@ -542,6 +542,55 @@ Object.assign(sources, {
   },
 });
 
+// H-36 stellate ganglion block (read 3 December 2026; file 1715_).
+Object.assign(sources, {
+  "mm7-ch47": {
+    id: "mm7-ch47",
+    title:
+      "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 47 (Chronic Pain Management)",
+    version:
+      "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 47, sympathetic nerve blocks: cervicothoracic (stellate) block",
+    url: "",
+    checked: "2026-12-03",
+    scope:
+      "Stellate ganglion block: indications, anatomy, paratracheal and ultrasound-guided technique, test dose and volume, signs of success, complications",
+  },
+});
+
+// H-36 genicular and clavipectoral blocks (read 3 December 2026, PubMed Central full text).
+Object.assign(sources, {
+  "eid-2023-genicular": {
+    id: "eid-2023-genicular",
+    title:
+      "Comparison of ultrasound-guided genicular nerve block and knee periarticular infiltration for postoperative pain and functional outcomes in knee arthroplasty: a randomised trial (Eid et al.)",
+    version: "Indian J Anaesth 2023;67:885–892; PMID 38044925; PMC10691610",
+    url: "https://doi.org/10.4103/ija.ija_449_23",
+    checked: "2026-12-03",
+    scope:
+      "Genicular nerve block technique (three sites, genicular arteries by Doppler, 5 mL each, inferolateral site avoided), 88 patients after TKA: more morphine than periarticular infiltration, no quadriceps weakness",
+  },
+  "kukreja-2020-clavipectoral": {
+    id: "kukreja-2020-clavipectoral",
+    title:
+      "Ultrasound-guided clavipectoral fascial plane block for surgery involving the clavicle: a case series (Kukreja et al.)",
+    version: "Cureus 2020;12:e9072; PMID 32782888; PMC7413568",
+    url: "https://doi.org/10.7759/cureus.9072",
+    checked: "2026-12-03",
+    scope:
+      "Clavipectoral block technique and volumes (10–15 mL between the clavipectoral fascia and the clavicle, each side of the injury), the nerves thought to pass the plane, skin over the clavicle from the supraclavicular nerves; three cases, no complications",
+  },
+  "xu-2023-clavipectoral": {
+    id: "xu-2023-clavipectoral",
+    title:
+      "Ultrasound-guided superficial cervical plexus block combined with clavipectoral fascial plane block or interscalene brachial plexus block in clavicle surgery: a randomized controlled trial (Xu et al.)",
+    version: "J Clin Monit Comput 2023;37:985–992; PMID 36625982; PMC10371927",
+    url: "https://doi.org/10.1007/s10877-022-00968-1",
+    checked: "2026-12-03",
+    scope:
+      "50 clavicle fixations: superficial cervical plexus plus clavipectoral block gave longer analgesia than plus interscalene, kept arm strength and caused no hemidiaphragmatic paresis",
+  },
+});
+
 // M-J1.4 carotid endarterectomy (read 3 December 2026; file 300_).
 Object.assign(sources, {
   "jaffe6-1.4": {

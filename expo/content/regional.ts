@@ -537,6 +537,78 @@ export const blocks: Block[] = [
     sources: ["mm7-ch46", "barash9-ch36"],
     related: ["block-popliteal-sciatic", "block-femoral", "block-ankle"],
   },
+  {
+    id: "block-stellate",
+    title: "Stellate ganglion (cervicothoracic sympathetic) block",
+    aliases: [
+      "stellate",
+      "stellate ganglion",
+      "SGB",
+      "cervicothoracic sympathetic block",
+      "cervical sympathetic block",
+    ],
+    summary:
+      "Sympathetic block of the head, neck and arm at C6; Horner syndrome and a warm arm mean success.",
+    indications:
+      "Pain of the head, neck, arm and upper chest with a sympathetic component (complex regional pain syndrome, acute herpes zoster and postherpetic pain, vasospastic and peripheral vascular disease of the arm), and also post-traumatic stress disorder, severe menopausal vasomotor symptoms and refractory ventricular tachycardia. It blocks all cervical and the upper thoracic ganglia; larger volumes reach T5.",
+    ultrasound:
+      "Supine, neck extended and turned away. Linear probe across the neck at the cricoid, moved laterally until the C6 transverse process (Chassaignac tubercle), carotid artery, internal jugular vein and longus colli are in view. 4–5 cm, 22 G needle in-plane from lateral to medial, aiming just medial to the tubercle and in front of the prevertebral fascia. C6 is preferred because the vertebral artery can be hit at C7. Landmark (paratracheal) technique: head extended, push sternocleidomastoid and the carotid sheath aside, enter at the medial edge of the muscle at C6 (or C7, 3–5 cm above the clavicle), touch the transverse process, then withdraw 2–3 mm.",
+    volume:
+      "After negative aspiration, a 1 mL test dose to exclude vertebral or subclavian artery and dural sleeve injection, then 4–5 mL more with ultrasound (5–10 mL in total with the landmark technique).",
+    anatomy:
+      "The stellate ganglion is usually the fused lower cervical and first thoracic ganglion. It lies behind the origin of the vertebral artery from the subclavian artery, in front of longus colli and the first rib, anterolateral to the prevertebral fascia and medial to the scalenes. Some sympathetic fibres to the arm (Kuntz nerves, T2–T3) join the brachial plexus in the axilla and can be missed by a stellate block.",
+    cautions:
+      "Signs of success: a warmer ipsilateral arm and Horner syndrome (ptosis, miosis, enophthalmos, nasal congestion, no sweating of the face and neck). Complications: intravascular (vertebral or subclavian artery) or subarachnoid injection, hematoma, pneumothorax, epidural spread, brachial plexus block, hoarseness from recurrent laryngeal block, and rarely osteomyelitis or mediastinitis after esophageal puncture, more with a left-sided approach. The posterior approach has the most pneumothorax.",
+    sources: ["mm7-ch47"],
+    related: ["block-interscalene", "block-cervical-plexus", "last"],
+  },
+  {
+    id: "block-genicular",
+    title: "Genicular nerve block",
+    aliases: ["genicular", "genicular nerves", "knee block", "GNB"],
+    summary:
+      "Motor-sparing knee analgesia: 5 mL at three periosteal sites beside the genicular arteries.",
+    indications:
+      "Knee pain without quadriceps weakness, for example after total knee arthroplasty or for knee osteoarthritis. In one trial after knee arthroplasty (88 patients), a postoperative genicular block used more morphine than surgeon periarticular infiltration, with equal quadriceps strength The authors note it stays out of the surgical field, unlike infiltration.",
+    ultrasound:
+      "Linear probe in the long axis of the bone: scan up and down the femur and tibia to where the shaft meets the condyle (metaphysis). Find the genicular artery there with color Doppler; the nerve runs with it on the periosteum. Three targets: superolateral and superomedial on the femur, inferomedial on the tibia. Needle in-plane to the periosteum beside the artery; aspirate before each injection.",
+    volume:
+      "5 mL at each of the three sites (15 mL in total; the trial used bupivacaine 0.25% with epinephrine 1:400,000). Add it to any other blocks when checking the maximum.",
+    anatomy:
+      "The superolateral, superomedial and inferomedial genicular nerves supply the anterior knee capsule and travel with the matching genicular arteries along the bone at the junction of shaft and condyle.",
+    cautions:
+      "The inferolateral site is avoided because the common peroneal nerve lies near it (foot drop). Arteries sit beside every target: aspirate and inject slowly. It does not block the skin incision or the posterior capsule.",
+    sources: ["eid-2023-genicular"],
+    related: ["block-adductor-canal", "block-ipack", "block-femoral"],
+  },
+  {
+    id: "block-clavipectoral",
+    title: "Clavipectoral fascial plane block",
+    aliases: [
+      "clavipectoral",
+      "CPB",
+      "clavicle block",
+      "clavicle fracture block",
+    ],
+    summary:
+      "Clavicle analgesia without phrenic or arm block: fluid on the clavicle under its fascia, both sides of the fracture.",
+    indications:
+      "Clavicle fracture fixation and other clavicle surgery, often combined with a superficial cervical plexus block for the skin over the clavicle. In a randomized trial of 50 clavicle fixations, superficial cervical plexus plus clavipectoral block gave longer analgesia than superficial cervical plexus plus interscalene, kept arm strength and caused no hemidiaphragmatic paresis, which makes it attractive with lung disease.",
+    ultrasound:
+      "High-frequency linear probe on the anterior surface of the clavicle, on each side of the fracture. Find the bright curved clavicle with its shadow and the clavipectoral fascia lying on the bone. Needle in-plane from caudal to cephalad onto the top of the clavicle, then inject to lift the fascia off the periosteum.",
+    volume:
+      "10–15 mL on each side of the injury (for example ropivacaine 0.5%); for a midshaft fracture, 10 mL medial and 10 mL lateral. Add a superficial cervical plexus block for the skin.",
+    anatomy:
+      "The suprascapular, subclavian, lateral pectoral and long thoracic nerves are thought to send terminal branches through the plane between the clavipectoral fascia and the clavicle; the skin over the clavicle comes from the supraclavicular nerves of the superficial cervical plexus. Clavicle innervation is still debated.",
+    cautions:
+      "The clavicle is a backstop, so the injection is superficial and away from the plexus, pleura and neck vessels; no complications in the published series, but numbers are small. It does not reliably numb the skin of the incision.",
+    sources: ["kukreja-2020-clavipectoral", "xu-2023-clavipectoral"],
+    related: [
+      "block-cervical-plexus",
+      "block-interscalene",
+      "block-supraclavicular",
+    ],
+  },
 ];
 
 // H-38: where a block has structured fields (content/blockDetails.ts), they lead the quick view and the chapter's
