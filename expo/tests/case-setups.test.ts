@@ -563,3 +563,16 @@ test("M-J3.0 surgical airway, epiglottitis and Zenker setups carry Jaffe's key f
   );
   assert.match(g("setup-zenker").procedure, /metronidazole 500 mg/);
 });
+
+test("M-J3.0 neck, laryngectomy and tracheal resection setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(g("setup-neck-dissection").maintenance, /MAP 60–70 mm Hg/);
+  assert.match(g("setup-neck-dissection").postop, /up to 10%/);
+  assert.match(g("setup-laryngectomy").maintenance, /6\.0–7\.0 mm tube/);
+  assert.match(g("setup-laryngectomy").airway, /two attempts fail/);
+  assert.match(
+    g("setup-tracheal-resection").postop,
+    /at least one moving vocal fold/,
+  );
+  assert.equal(caseSetups.filter((x) => x.jaffeSection === "3.0").length, 13);
+});

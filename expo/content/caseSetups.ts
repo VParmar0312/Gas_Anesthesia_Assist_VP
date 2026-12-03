@@ -4723,6 +4723,154 @@ export const caseSetups: CaseSetup[] = [
       "failed-airway",
     ],
   },
+  {
+    id: "setup-neck-dissection",
+    title: "Neck dissection (radical, modified radical, selective): case setup",
+    aliases: [
+      "neck dissection",
+      "radical neck dissection",
+      "MRND",
+      "selective neck dissection",
+      "SOHND",
+      "lymphadenectomy neck",
+    ],
+    summary:
+      "Smooth emergence, no relaxation until the nerves are found, moderate controlled hypotension; watch for carotid sinus bradycardia, long QT on the right, air embolism and postoperative hypertension.",
+    jaffeSection: "3.0",
+    procedure:
+      "Removal of cervical lymph node levels 1–5 (radical: also internal jugular, sternocleidomastoid and accessory nerve; modified radical: preserves at least the accessory nerve) for node-positive disease, or selective dissection (supraomohyoid levels 1–3, lateral levels 2–4) for staging. Radical or modified 2–4 h, selective about 1.5 h; blood loss 50–150 mL. Cefazolin 2 g IV (+ metronidazole 500 mg if the mouth or pharynx is opened) or clindamycin 600 mg. Chyle leak under 2% with level 4; hematoma under 4%; unexpected nerve injury under 1%; shoulder pain about 20%; bilateral dissection can cause laryngeal edema.",
+    preop:
+      "Usually older men who smoke and drink, with COPD and chronic bronchitis (CXR; ABG with advanced COPD, CO₂ retention or home oxygen; flow-volume loops with partial obstruction) and heart disease (ECG; carotid ultrasound or stress testing if indicated; document bruits and cerebrovascular symptoms). Control hypertension first, especially before radical neck dissection and flap reconstruction. Poor nutrition: stabilize weight; LFTs, albumin, electrolytes, BUN, creatinine, CBC and coagulation. Airway may be difficult (limited neck movement and mouth opening, distorted, fixed or irradiated tissue, previous surgery): review indirect laryngoscopy and CT with the surgeon; emergency tracheostomy can be very hard. No premedication with partial obstruction. Acetaminophen 500–1000 mg PO; aprepitant 40–80 mg PO for severe PONV history.",
+    room: "Standard monitors; arterial line for severe heart, lung or renal disease, cerebrovascular symptoms, tumor near the carotid, or long cases with free flaps; CVP and Foley for severe malnutrition, COPD, renal insufficiency or free flaps. One 16–18 G IV; balanced salt 5–7 mL/kg/h; fluid warmer. Humidify with low fresh gas flows rather than an in-circuit humidifier.",
+    airway:
+      "General endotracheal anesthesia (cervical plexus blocks or cervical epidural are described but rarely used; a flexible LMA is not recommended for major cancer neck surgery). Induction depends on any airway compromise: asleep with spontaneous breathing, awake fiberoptic intubation, or tracheostomy first. With an uncompromised airway, potent opioids are fine; reduce the hypnotic for age, illness and low albumin.",
+    maintenance:
+      "Moderate controlled hypotension (SBP under 100, MAP 60–70 mm Hg, unless contraindicated by heart, carotid or kidney disease) and aggressive treatment of hypertension, which can blow a clot off a flap vessel or ligature; remifentanil or esmolol 0.5–1 mg/kg then 100–300 mcg/kg/min help. Avoid relaxation while the surgeon finds nerves (marginal mandibular, accessory). Carotid sinus or vagal stimulation: bradycardia and hypotension (stop surgery, local to the carotid sinus, atropine). Right radical neck dissection can prolong QT, rarely to ventricular arrhythmia. Venous air embolism through open neck veins (falling ETCO₂, rising ETN₂, hypotension, mill-wheel murmur): tell the surgeon to compress and flood the field, left side down and head down, aspirate the CVP, FiO₂ 1.0, support the circulation; the surgeon can aspirate large bubbles from the internal jugular.",
+    positioning:
+      "Supine, head elevated about 30°, extended and turned to the opposite side; table turned 90–180°; secure the tube and connections for head turning; avoid overrotating the neck (brachial plexus stretch); pad pressure points and protect the eyes.",
+    concerns:
+      "Vagal and carotid sinus reflexes, long QT after right radical dissection, venous air embolism, sudden bleeding from the internal jugular vein or carotid (surgically controlled), tracheostomy during the case.",
+    postop:
+      "Smooth emergence is essential: coughing or straining causes bleeding and swelling. If the airway was compromised and no tracheostomy was done, consider staged extubation over an airway exchange catheter. Waking the patient in the OR can exclude an intraoperative stroke. Labetalol before waking can prevent rebound hypertension; up to 10% develop sustained hypertension from carotid sinus denervation (treat aggressively: stroke risk). Watch for nerve injury (facial droop, vocal cord dysfunction, phrenic palsy), pneumothorax after low neck dissection, and agitation from hypoxemia or hematoma (loosen dressings, evacuate the hematoma, reintubate, FiO₂ 1.0). Dexamethasone and ondansetron; wound infiltration, IV acetaminophen, PCA. CXR and ECG.",
+    sources: ["jaffe6-3.0"],
+    related: [
+      "setup-composite-resection",
+      "setup-laryngectomy",
+      "setup-tracheostomy",
+      "ponv",
+    ],
+  },
+  {
+    id: "setup-composite-resection",
+    title: "Composite resection (mandibulectomy) with free flap: case setup",
+    aliases: [
+      "composite resection",
+      "mandibulectomy",
+      "segmental mandibulectomy",
+      "fibula free flap",
+      "floor of mouth resection",
+      "commando",
+    ],
+    summary:
+      "Armored tube converted to (or starting as) a tracheostomy; 3–6 h plus 3–4 h for a free flap; protect the flap: avoid hypertension and keep perfusion.",
+    jaffeSection: "3.0",
+    procedure:
+      "Part of the mandible (marginal or segmental), often with floor of mouth and tongue, usually with a modified radical neck dissection, for advanced squamous cancer, osteoradionecrosis or other tumors; segmental defects are rebuilt with an osteocutaneous free flap (fibula or radial forearm). Usually needs a tracheostomy. 3–6 h, plus 3–4 h for the flap with a second team and site; blood loss 150–400 mL. Ampicillin or cefazolin 2 g (± metronidazole 500 mg) or clindamycin 600 mg. Infection or fistula under 10%, pneumonia under 3%, flap failure under 5%.",
+    preop:
+      "Usually older men who smoke and drink, with COPD and chronic bronchitis (CXR; ABG with advanced COPD, CO₂ retention or home oxygen; flow-volume loops with partial obstruction) and heart disease (ECG; carotid ultrasound or stress testing if indicated; document bruits and cerebrovascular symptoms). Control hypertension first, especially before radical neck dissection and flap reconstruction. Poor nutrition: stabilize weight; LFTs, albumin, electrolytes, BUN, creatinine, CBC and coagulation. Airway may be difficult (limited neck movement and mouth opening, distorted, fixed or irradiated tissue, previous surgery): review indirect laryngoscopy and CT with the surgeon; emergency tracheostomy can be very hard. No premedication with partial obstruction. Acetaminophen 500–1000 mg PO; aprepitant 40–80 mg PO for severe PONV history.",
+    room: "Standard monitors; arterial line for severe heart, lung or renal disease, cerebrovascular symptoms, tumor near the carotid, or long cases with free flaps; CVP and Foley for severe malnutrition, COPD, renal insufficiency or free flaps. One 16–18 G IV; balanced salt 5–7 mL/kg/h; fluid warmer. Humidify with low fresh gas flows rather than an in-circuit humidifier. A second sterile site (arm or leg) is prepared for the flap by a second team.",
+    airway:
+      "Armored tube first, converted to a tracheostomy during the case (or a tracheostomy at the start); manage a difficult airway as for neck dissection (awake fiberoptic intubation or tracheostomy under local if needed). Tracheostomy ties are left off when they would obstruct venous drainage of a free flap (the tube is sutured).",
+    maintenance:
+      "Moderate controlled hypotension (SBP under 100, MAP 60–70 mm Hg, unless contraindicated by heart, carotid or kidney disease) and aggressive treatment of hypertension, which can blow a clot off a flap vessel or ligature; remifentanil or esmolol 0.5–1 mg/kg then 100–300 mcg/kg/min help. Avoid relaxation while the surgeon finds nerves (marginal mandibular, accessory). Carotid sinus or vagal stimulation: bradycardia and hypotension (stop surgery, local to the carotid sinus, atropine). Right radical neck dissection can prolong QT, rarely to ventricular arrhythmia. Venous air embolism through open neck veins (falling ETCO₂, rising ETN₂, hypotension, mill-wheel murmur): tell the surgeon to compress and flood the field, left side down and head down, aspirate the CVP, FiO₂ 1.0, support the circulation; the surgeon can aspirate large bubbles from the internal jugular.",
+    positioning:
+      "Supine, head elevated about 30°, extended and turned to the opposite side; table turned 90–180°; secure the tube and connections for head turning; avoid overrotating the neck (brachial plexus stretch); pad pressure points and protect the eyes. Coordinate arm position and head rotation for a radial forearm flap.",
+    concerns:
+      "Flap hematoma or failure from hypertension; bleeding; airway loss before the tracheostomy; long anesthesia in patients with COPD and heart disease.",
+    postop:
+      "Smooth emergence is essential: coughing or straining causes bleeding and swelling. If the airway was compromised and no tracheostomy was done, consider staged extubation over an airway exchange catheter. Waking the patient in the OR can exclude an intraoperative stroke. Labetalol before waking can prevent rebound hypertension; up to 10% develop sustained hypertension from carotid sinus denervation (treat aggressively: stroke risk). Watch for nerve injury (facial droop, vocal cord dysfunction, phrenic palsy), pneumothorax after low neck dissection, and agitation from hypoxemia or hematoma (loosen dressings, evacuate the hematoma, reintubate, FiO₂ 1.0). Dexamethasone and ondansetron; wound infiltration, IV acetaminophen, PCA. CXR and ECG. Monitored bed for flap checks; most have a tracheostomy and are woken or ventilated overnight in ICU.",
+    sources: ["jaffe6-3.0"],
+    related: [
+      "setup-neck-dissection",
+      "setup-laryngectomy",
+      "setup-tracheostomy",
+      "ponv",
+    ],
+  },
+  {
+    id: "setup-laryngectomy",
+    title:
+      "Laryngectomy (total, partial, supracricoid) and pharyngolaryngectomy: case setup",
+    aliases: [
+      "laryngectomy",
+      "total laryngectomy",
+      "partial laryngectomy",
+      "supraglottic laryngectomy",
+      "pharyngolaryngectomy",
+      "TEP",
+    ],
+    summary:
+      "Laryngeal tumors may obstruct and distort: endoscopic airway exam first, awake fiberoptic or tracheostomy under local when intubation looks unlikely; after the stoma, a sterile 6.0–7.0 mm reinforced tube and FiO₂ at least 0.5.",
+    jaffeSection: "3.0",
+    procedure:
+      "Total laryngectomy through a low transverse incision (apron incision with neck dissection), the trachea sewn to the skin as a permanent stoma, ± tracheoesophageal puncture for a voice prosthesis; partial (vertical, supraglottic, supracricoid with cricohyoidopexy) laryngectomies need a temporary tracheostomy; pharyngolaryngectomy may need a pectoralis or free flap, jejunal flap or gastric pull-up. 2–4 h (4–8 h with neck dissection, 8+ h for pharyngolaryngectomy); blood loss 50–150 mL (up to 250 mL with neck dissection). Cefazolin 2 g with metronidazole 500 mg, or clindamycin 600 mg. Fistula 5% (15–20% after radiation).",
+    preop:
+      "Usually older men who smoke and drink, with COPD and chronic bronchitis (CXR; ABG with advanced COPD, CO₂ retention or home oxygen; flow-volume loops with partial obstruction) and heart disease (ECG; carotid ultrasound or stress testing if indicated; document bruits and cerebrovascular symptoms). Control hypertension first, especially before radical neck dissection and flap reconstruction. Poor nutrition: stabilize weight; LFTs, albumin, electrolytes, BUN, creatinine, CBC and coagulation. Airway may be difficult (limited neck movement and mouth opening, distorted, fixed or irradiated tissue, previous surgery): review indirect laryngoscopy and CT with the surgeon; emergency tracheostomy can be very hard. No premedication with partial obstruction. Acetaminophen 500–1000 mg PO; aprepitant 40–80 mg PO for severe PONV history. Severe obstruction (breathlessness, night symptoms, sleeping upright, accessory muscles at rest) predicts difficult ventilation and intubation; severe stridor can bring baseline hypoxemia from narrowing and retained secretions.",
+    room: "Standard monitors; arterial line for severe heart, lung or renal disease, cerebrovascular symptoms, tumor near the carotid, or long cases with free flaps; CVP and Foley for severe malnutrition, COPD, renal insufficiency or free flaps. One 16–18 G IV; balanced salt 5–7 mL/kg/h; fluid warmer. Humidify with low fresh gas flows rather than an in-circuit humidifier. Sterile reinforced tubes (6.0–7.0 mm) and a sterile circuit for the stoma; rigid bronchoscope; high-flow nasal oxygen.",
+    airway:
+      "Slow-growing tumors can narrow the airway to about 3 mm with few symptoms, then fail suddenly: a preoperative endoscopic airway examination is advised for every ENT patient with obstruction symptoms. No method is fail-safe; plan with the surgeon present for rigid bronchoscopy or tracheostomy, and use high-flow nasal oxygen during attempts. No stridor and a normal exam: standard induction with video laryngoscopy (or combined video and flexible scope). Moderate stridor with an intubatable lesion: awake flexible scope intubation, or inhalational induction for lesions that will not collapse and can be rescued by mask; deep and stable anesthesia to avoid cough or laryngospasm. Forcing a tube off a scope can fragment the tumor, bleed and obstruct. If two attempts fail, tracheostomy with the patient anesthetized and breathing spontaneously; severe stridor with little chance of intubation: tracheostomy first under local without sedation.",
+    maintenance:
+      "Moderate controlled hypotension (SBP under 100, MAP 60–70 mm Hg, unless contraindicated by heart, carotid or kidney disease) and aggressive treatment of hypertension, which can blow a clot off a flap vessel or ligature; remifentanil or esmolol 0.5–1 mg/kg then 100–300 mcg/kg/min help. Avoid relaxation while the surgeon finds nerves (marginal mandibular, accessory). Carotid sinus or vagal stimulation: bradycardia and hypotension (stop surgery, local to the carotid sinus, atropine). Right radical neck dissection can prolong QT, rarely to ventricular arrhythmia. Venous air embolism through open neck veins (falling ETCO₂, rising ETN₂, hypotension, mill-wheel murmur): tell the surgeon to compress and flood the field, left side down and head down, aspirate the CVP, FiO₂ 1.0, support the circulation; the surgeon can aspirate large bubbles from the internal jugular. Full relaxation once nerves are not being traced. After the tracheostomy the surgeon places a sterile reinforced 6.0–7.0 mm tube: confirm ETCO₂, equal breath sounds and normal compliance; raise FiO₂ to at least 0.5 because the surgeon works around and sometimes removes it; watch that it does not slip into the right main bronchus.",
+    positioning:
+      "Supine, head elevated about 30°, extended and turned to the opposite side; table turned 90–180°; secure the tube and connections for head turning; avoid overrotating the neck (brachial plexus stretch); pad pressure points and protect the eyes.",
+    concerns:
+      "Loss of the airway at induction; tumor bleeding or fragmentation; delicate suture lines (smooth emergence still matters after the tracheostomy); fistula; hematoma.",
+    postop:
+      "Smooth emergence is essential: coughing or straining causes bleeding and swelling. If the airway was compromised and no tracheostomy was done, consider staged extubation over an airway exchange catheter. Waking the patient in the OR can exclude an intraoperative stroke. Labetalol before waking can prevent rebound hypertension; up to 10% develop sustained hypertension from carotid sinus denervation (treat aggressively: stroke risk). Watch for nerve injury (facial droop, vocal cord dysfunction, phrenic palsy), pneumothorax after low neck dissection, and agitation from hypoxemia or hematoma (loosen dressings, evacuate the hematoma, reintubate, FiO₂ 1.0). Dexamethasone and ondansetron; wound infiltration, IV acetaminophen, PCA. CXR and ECG. A true stoma needs no tube unless there is stomal edema or ventilation; partial laryngectomy patients keep a cuffed tracheostomy tube. Do not dislodge a red rubber feeding catheter in the puncture when suctioning. Admission 5–10 days.",
+    sources: ["jaffe6-3.0"],
+    related: [
+      "setup-neck-dissection",
+      "setup-tracheostomy",
+      "setup-panendoscopy",
+      "failed-airway",
+    ],
+  },
+  {
+    id: "setup-tracheal-resection",
+    title: "Tracheal and cricotracheal resection: case setup",
+    aliases: [
+      "tracheal resection",
+      "cricotracheal resection",
+      "subglottic stenosis",
+      "tracheal stenosis",
+      "tracheal reconstruction",
+    ],
+    summary:
+      "Intubating past a stenosis may need dilation first; the tube is pulled back while the surgeon intubates the distal trachea, then advanced past the anastomosis; no coughing at the end, then check that a vocal cord moves.",
+    jaffeSection: "3.0",
+    procedure:
+      "Resection of a stenotic tracheal segment (up to 4–5 rings, more with releasing maneuvers) or of the anterior cricoid arch and subglottic scar (cricotracheal), with primary end-to-end anastomosis, usually single stage without a tracheostomy. For stenosis after intubation or tracheostomy, granulomatosis with polyangiitis, idiopathic subglottic stenosis (women 30–60), trauma, tumor or radiation. About 3 h; blood loss 50–100 mL. Cefazolin 2 g with metronidazole 500 mg, or clindamycin 600 mg, vancomycin 1 g or piperacillin-tazobactam 3.375 g. Restenosis 10–15%, vocal cord paralysis 2–5%, dehiscence up to 5%, subcutaneous emphysema 1–2%, mortality 1–2%.",
+    preop:
+      "ENT patients are often older smokers with coronary disease, hypertension, COPD and renal disease (Jaffe's section introduction); this group also has atherosclerosis, asthma and reflux. Causes: stenosis after prolonged intubation or tracheostomy, granulomatosis with polyangiitis (dyspnea may be its first sign), idiopathic subglottic stenosis in women aged 30–60, trauma, tumor, radiation. Know the preoperative vocal fold motion: with a unilateral palsy the other recurrent nerve must be protected; stenosis involving the vocal folds rules out cricotracheal resection.",
+    room: "Major head and neck tray; sterile tubes and a sterile circuit so the surgeon can intubate the distal trachea across the field; an umbilical tape for the tube tip in cricotracheal resection; dilators and a rigid bronchoscope; high-flow nasal oxygen. Jaffe gives no separate anesthetic section for this operation.",
+    airway:
+      "Induction is simplest through an existing tracheostomy. Otherwise intubation may be difficult because of the stenosis: dilation before intubation is preferred to a fresh tracheostomy (which injures more trachea), but an awake tracheostomy under local at or just below the stenosis may be needed. The section introduction asks for a plan and backup plan with the surgeon (rigid scope, tracheostomy set, fiberoptic or awake intubation) and high-flow nasal oxygen for expected difficulty.",
+    maintenance:
+      "Shared, open airway: during resection the tube is pulled back into the subglottis; the surgeon may intubate the distal trachea across the field (switch the circuit to that tube), then the oral tube is advanced into the healthy distal segment and the anastomosis is sewn over it. In cricotracheal resection the tube comes up above the glottis; an umbilical tape tied to its tip lets the surgeon guide it back down. Keep the cuff below the suture line.",
+    positioning:
+      "Supine for a transverse cervical incision; table turned away from the anesthesiologist, so secure the tube and connections; pad pressure points and protect the eyes.",
+    concerns:
+      "Losing the airway during the open-trachea phase; cuff tension on the suture line if left intubated; bilateral recurrent laryngeal injury (no moving cord: tracheostomy).",
+    postop:
+      "Most are extubated at the end with as little coughing as possible; if edema is expected, stay intubated 24–48 h with the cuff below the suture line. Endoscopy before leaving the OR to show at least one moving vocal fold, and flexible laryngoscopy afterward (voice is not a reliable guide; bilateral palsy may show only as dyspnea and stridor). ICU for airway compromise and subcutaneous emphysema; temporary nasogastric feeding after laryngeal release.",
+    sources: ["jaffe6-3.0"],
+    related: [
+      "setup-tracheostomy",
+      "setup-laryngectomy",
+      "setup-rigid-bronchoscopy",
+      "failed-airway",
+    ],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({
