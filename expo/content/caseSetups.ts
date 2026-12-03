@@ -4058,7 +4058,7 @@ export const caseSetups: CaseSetup[] = [
     postop:
       "Patch or shield for 24 h; long-term topical immunosuppression. Watch for myocardial ischemia (oxygen, BP, ECG, cardiology), corneal abrasion, photophobia, nausea (ondansetron 4 mg) and diplopia after blocks. Acetaminophen 325–1000 mg PO and NSAIDs if not contraindicated; follow a PONV protocol; early eating and walking.",
     sources: ["jaffe6-2.0"],
-    related: ["setup-cataract", "setup-trabeculectomy", "ponv", "last"],
+    related: ["setup-cataract", "setup-open-globe", "ponv", "last"],
   },
   {
     id: "setup-trabeculectomy",
@@ -4237,6 +4237,172 @@ export const caseSetups: CaseSetup[] = [
       "Topical antibiotic ointment. Watch for myocardial ischemia (oxygen, BP, ECG, cardiology), corneal abrasion, photophobia, nausea (ondansetron 4 mg) and diplopia after blocks. Acetaminophen 325–1000 mg PO and NSAIDs if not contraindicated; follow a PONV protocol; early eating and walking.",
     sources: ["jaffe6-2.0"],
     related: ["setup-cataract", "setup-trabeculectomy", "ponv", "last"],
+  },
+  {
+    id: "setup-open-globe",
+    title: "Ruptured globe repair (open eye injury): case setup",
+    aliases: [
+      "ruptured globe",
+      "open globe",
+      "open eye injury",
+      "penetrating eye injury",
+      "globe laceration",
+    ],
+    summary:
+      "Full stomach plus open eye: rapid sequence without raising IOP (no mask pressure, deep relaxation), no block behind the globe, smooth emergence.",
+    jaffeSection: "2.0",
+    procedure:
+      "Replace or remove extruded contents, close corneal (10-0 nylon) and scleral (8-0) wounds and remove foreign bodies (orbital CT first), sometimes after a 360° conjunctival opening to inspect the whole sclera; other injuries follow once the globe is closed. 1–2 h; minimal blood loss; IV gentamicin 80 mg and cefazolin 1 g plus subconjunctival and topical antibiotics. Admission for IV antibiotics. Wound leak, infection, retinal detachment, suprachoroidal hemorrhage, rarely sympathetic ophthalmia.",
+    preop:
+      "Usually young and healthy, but treat as a full stomach if the injury was within 8 h of a meal (pain and anxiety delay emptying). Metoclopramide 10–20 mg IV, sodium citrate 15–30 mL PO just before induction, and an H2 blocker about 15 min before (little effect on acid already in the stomach); albuterol 2–4 puffs for smokers and asthmatics. Look for other head, neck and body injuries. Anxiolysis helps (children: midazolam 0.5–0.75 mg/kg PO in juice); avoid opioid premedication (vomiting). Starting an IV in a crying child can worsen the injury.",
+    room: "Standard monitors and a twitch monitor (relaxation must be kept until the eye is closed). One 18–20 G IV (20 G in children); NS or LR 5–10 mL/kg/h, warmed for large volumes. Oral RAE tube, suction, OG tube.",
+    airway:
+      "General endotracheal anesthesia: a retrobulbar block is contraindicated because the injection raises IOP (topical repair only when GA risk is unacceptable). Jaffe's sequence: preoxygenate without pressing on the eye; pretreat with rocuronium 0.06–0.12 mg/kg, lidocaine 1 mg/kg and fentanyl 2–3 mcg/kg; 4 min later, with cricoid pressure, propofol 1–2 mg/kg and succinylcholine 1.5 mg/kg, oral RAE tube. Succinylcholine raises IOP about 9 mm Hg, largely blunted by pretreatment, and no reports show it worsened an eye injury; rocuronium 1.2 mg/kg works in 1–2 min, but intubating too early causes coughing and a much larger IOP rise. Children: sevoflurane induction with cricoid pressure, intubating when deep.",
+    maintenance:
+      "Standard maintenance or TIVA; muscle relaxation until the eye is closed, guided by the twitch monitor. Avoid hypercapnia, hypertension, coughing and straining (normal IOP 10–22 mm Hg; a blink adds 10–15, forced lid closure over 70, coughing or intubation can reach 40 or more). Humidify gases in children. No N₂O if intraocular gas is injected.",
+    positioning:
+      "Supine, table turned 90° away from the anesthesia workstation (90–180° in Jaffe's procedure summaries); pad pressure points and protect the other, nonoperated eye.",
+    concerns:
+      "Extrusion of intraocular contents with any rise in IOP; aspiration of gastric contents; associated head, facial and orbital injuries; intoxication.",
+    postop:
+      "Empty the stomach with an OG tube; extubate awake with intact reflexes but smoothly: lidocaine 1.5 mg/kg IV 5 min before, deep pharyngeal suction and a little remifentanil (about 1 mcg/kg) to blunt coughing. PONV is common: dexamethasone 4 mg and/or ondansetron 4 mg 30 min before the end; metoclopramide 10–20 mg, droperidol 0.625 mg (boxed warning) or ondansetron 4 mg after. Watch for aspiration (oxygen, saturation, chest x-ray), corneal abrasion and diplopia; acetaminophen and NSAIDs, occasional parenteral opioid.",
+    sources: ["jaffe6-2.0"],
+    related: [
+      "setup-corneal-transplant",
+      "setup-retinal-surgery",
+      "ponv",
+      "failed-airway",
+    ],
+  },
+  {
+    id: "setup-dcr",
+    title: "Dacryocystorhinostomy: case setup",
+    aliases: [
+      "DCR",
+      "dacryocystorhinostomy",
+      "nasolacrimal duct obstruction",
+      "Jones tube",
+    ],
+    summary:
+      "MAC with local or GA; cocaine and phenylephrine nasal packs; blood can run into the airway; 100–200 mL blood loss.",
+    jaffeSection: "2.0",
+    procedure:
+      "A fistula from the lacrimal sac to the nose through a 1.5 × 1.5 cm osteotomy at the middle meatus, with silicone tubes threaded through both puncta and tied in the nose; external incision below the medial canthus (angular vessels can bleed a lot) or endoscopic endonasal (± laser, no skin incision, common in younger patients); Jones tube for proximal obstruction. 1–1.5 h; blood loss 100–200 mL; cefazolin 2 g IV. Bleeding 5%, CSF leak, failure to drain.",
+    preop:
+      "Generally healthy apart from the infection, tumor or trauma; look for coexisting disease and the systemic effects of earlier treatment (chemotherapy, glaucoma drops). Always confirm the correct side. Standard premedication; acetaminophen 1000 mg PO. Local anesthesia: lidocaine 1–2% and bupivacaine 0.5% in equal parts with epinephrine 1:100,000 under the skin, and 4% cocaine in the nose; most patients prefer local, and pain scores are lower than after GA.",
+    room: "Standard monitors. One 18–20 G IV; NS or LR 4–6 mL/kg/h, zero balance; blood loss variable. Oral RAE tube; atropine ready for the oculocardiac reflex. Phenylephrine, cocaine and lidocaine nasal packs (systemic effects: hypertension, arrhythmia).",
+    airway:
+      "Local anesthesia with MAC or general anesthesia, by patient and surgeon preference; with GA, standard induction and an oral RAE tube, and protect the airway from blood draining into the pharynx.",
+    maintenance:
+      "Standard maintenance; muscle relaxation is not required. Oculocardiac reflex (traction on the eye muscles: severe bradycardia, hypotension, ectopy, asystole): stop manipulation, atropine if persistent, CPR. A retrobulbar block can cause brainstem anesthesia within 20 min (bradycardia, hypotension, apnea, agitation, asystole): CPR, intubation and prolonged ventilation may be needed. Meticulous hemostasis matters to the result; avoid hypertension.",
+    positioning:
+      "Supine, table turned 90° away from the anesthesia workstation (90–180° in Jaffe's procedure summaries); pad pressure points and protect the other, nonoperated eye.",
+    concerns:
+      "Blood draining into the upper airway during surgery; bleeding from the angular vessels; systemic effects of cocaine and phenylephrine; CSF leak.",
+    postop:
+      "No special emergence; PONV is common: dexamethasone 4 mg and/or ondansetron 4 mg during the case, metoclopramide 10–20 mg or ondansetron 4 mg after. Acetaminophen and NSAIDs if not contraindicated, occasional parenteral opioid. Suction the pharynx before extubation. The tubes are removed later in clinic.",
+    sources: ["jaffe6-2.0"],
+    related: [
+      "setup-eyelid-reconstruction",
+      "setup-orbitotomy",
+      "ponv",
+      "last",
+    ],
+  },
+  {
+    id: "setup-enucleation",
+    title: "Enucleation, evisceration and exenteration: case setup",
+    aliases: [
+      "enucleation",
+      "evisceration",
+      "exenteration",
+      "eye removal",
+      "orbital implant",
+    ],
+    summary:
+      "General anesthesia; expect the oculocardiac reflex when the recti are cut; correct side checked twice.",
+    jaffeSection: "2.0",
+    procedure:
+      "Enucleation: 360° conjunctival opening, each rectus tagged and detached, obliques cut, optic nerve clamped and cut 3–10 mm behind the globe, then an orbital implant and closure; for a painful blind eye, tumors (retinoblastoma, melanoma), sympathetic ophthalmia or trauma. Evisceration removes the contents only (endophthalmitis, never with suspected tumor); exenteration removes all orbital tissue, sometimes bone and sinus. About 1 h; blood loss under 100 mL; socket irrigated with gentamicin. Implant extrusion, infection under 1%.",
+    preop:
+      "Generally healthy apart from the infection, tumor or trauma; look for coexisting disease and the systemic effects of earlier treatment (chemotherapy, glaucoma drops). Always confirm the correct side. Standard premedication; acetaminophen 1000 mg PO. Diabetes is common.",
+    room: "Standard monitors. One 18–20 G IV; NS or LR 4–6 mL/kg/h, zero balance; blood loss variable. Oral RAE tube; atropine ready for the oculocardiac reflex.",
+    airway:
+      "General endotracheal anesthesia (± local block by the surgeon): standard induction; an oral RAE tube may be preferred.",
+    maintenance:
+      "Standard maintenance; muscle relaxation is not required. Oculocardiac reflex (traction on the eye muscles: severe bradycardia, hypotension, ectopy, asystole): stop manipulation, atropine if persistent, CPR. A retrobulbar block can cause brainstem anesthesia within 20 min (bradycardia, hypotension, apnea, agitation, asystole): CPR, intubation and prolonged ventilation may be needed.",
+    positioning:
+      "Supine, table turned 90° away from the anesthesia workstation (90–180° in Jaffe's procedure summaries); pad pressure points and protect the other, nonoperated eye.",
+    concerns:
+      "Oculocardiac reflex during muscle traction; wrong-side surgery; hemostasis is secured before the implant goes in; later implant extrusion and infection (under 1%).",
+    postop:
+      "No special emergence; PONV is common: dexamethasone 4 mg and/or ondansetron 4 mg during the case, metoclopramide 10–20 mg or ondansetron 4 mg after. Acetaminophen and NSAIDs if not contraindicated, occasional parenteral opioid. Usually same-day discharge.",
+    sources: ["jaffe6-2.0"],
+    related: ["setup-orbitotomy", "setup-open-globe", "ponv", "last"],
+  },
+  {
+    id: "setup-orbitotomy",
+    title: "Orbitotomy (anterior, lateral, medial): case setup",
+    aliases: [
+      "orbitotomy",
+      "orbital tumor",
+      "orbital abscess",
+      "lateral orbitotomy",
+      "orbital fracture",
+    ],
+    summary:
+      "General anesthesia; lateral orbitotomy needs a bone cut; watch for orbital hemorrhage and the oculocardiac reflex.",
+    jaffeSection: "2.0",
+    procedure:
+      "Anterior orbitotomy (transconjunctival, transseptal or transperiosteal) for small anterior lesions; lateral orbitotomy with an osteotomy of the lateral wall (incision under the brow, in the lid crease or coronal) for larger posterior or lacrimal gland lesions, the bone replaced at the end; medial orbitotomy for lesions medial to the optic nerve. For tumors, abscess, foreign body or fractures. 1–3 h; blood loss usually minimal unless the tumor is vascular; cefazolin 2 g IV.",
+    preop:
+      "Generally healthy apart from the infection, tumor or trauma; look for coexisting disease and the systemic effects of earlier treatment (chemotherapy, glaucoma drops). Always confirm the correct side. Standard premedication; acetaminophen 1000 mg PO.",
+    room: "Standard monitors. One 18–20 G IV; NS or LR 4–6 mL/kg/h, zero balance; blood loss variable. Oral RAE tube; atropine ready for the oculocardiac reflex. More access and blood available for vascular tumors (hemangioma, lymphangioma).",
+    airway:
+      "General endotracheal anesthesia, with or without a local anesthetic block by the surgeon: standard induction; an oral RAE tube may be preferred; no relaxation needed after intubation.",
+    maintenance:
+      "Standard maintenance; muscle relaxation is not required. Oculocardiac reflex (traction on the eye muscles: severe bradycardia, hypotension, ectopy, asystole): stop manipulation, atropine if persistent, CPR. A retrobulbar block can cause brainstem anesthesia within 20 min (bradycardia, hypotension, apnea, agitation, asystole): CPR, intubation and prolonged ventilation may be needed.",
+    positioning:
+      "Supine, table turned 90° away from the anesthesia workstation (90–180° in Jaffe's procedure summaries); pad pressure points and protect the other, nonoperated eye.",
+    concerns:
+      "Orbital (retrobulbar) hemorrhage causing proptosis and retinal ischemia; impaired eye movement, optic nerve injury and loss of vision; globe perforation with needle blocks (under 1 in 1,000); oculocardiac reflex.",
+    postop:
+      "No special emergence; PONV is common: dexamethasone 4 mg and/or ondansetron 4 mg during the case, metoclopramide 10–20 mg or ondansetron 4 mg after. Acetaminophen and NSAIDs if not contraindicated, occasional parenteral opioid. Check vision and watch for proptosis (orbital hemorrhage).",
+    sources: ["jaffe6-2.0"],
+    related: ["setup-enucleation", "setup-dcr", "ponv", "last"],
+  },
+  {
+    id: "setup-retinal-surgery",
+    title:
+      "Retinal surgery (scleral buckle, vitrectomy, pneumatic retinopexy): case setup",
+    aliases: [
+      "retinal detachment",
+      "vitrectomy",
+      "scleral buckle",
+      "pneumatic retinopexy",
+      "retinal surgery",
+      "PPV",
+    ],
+    summary:
+      "Block with MAC, or GA for long cases; no N₂O once gas is injected (stop 15 min before, avoid for 14–90 days after); patient may need to lie face down.",
+    jaffeSection: "2.0",
+    procedure:
+      "Scleral buckle (silicone band sewn to the sclera, ± drainage or gas injection, 30 min to 2 h), vitrectomy through three 20–25 G ports with balanced salt infusion, light and instruments (1–4+ h), cryotherapy or laser, gas-fluid exchange with SF₆ or C₃F₈, perfluorocarbon liquid or silicone oil; pneumatic retinopexy (cryo or laser plus an expanding gas bubble, about 20 min) is usually an office procedure. Detachments often need surgery within 24 h. No blood loss. Hemorrhage and redetachment under 5%, infection under 1%.",
+    preop:
+      "Usually adults (diabetes, myopia, trauma, previous cataract surgery); sometimes premature infants (retinopathy of prematurity) or children. Explaining the procedure reduces the need for anxiolytics; ask about claustrophobia, positional pain and breathlessness lying flat. Acetazolamide causes acidosis, hypokalemia and hyponatremia (check electrolytes). Mannitol (no more than 1.5–2 g/kg over 30–60 min) can be given to lower IOP; fast large doses cause hypotension, heart failure and pulmonary edema, so check heart and kidneys. Sickle-cell disease: hydrate and transfuse to HbA above 40%, avoid oversedation. Antithrombotic decisions with the surgeon and prescriber. Midazolam 0.5 mg/kg PO in children, 1–2 mg IV increments in adults; acetaminophen 1000 mg PO.",
+    room: "Standard monitors; processed EEG can guide sedation. One 18–20 G IV (20 G in children); NS or LR 4–6 mL/kg/h. FiO₂ under 0.3 with open oxygen if cautery may be used; blow unheated air from a warming-blanket hose under the drapes to stop CO₂ building up.",
+    airway:
+      "Most cases: retrobulbar, peribulbar or sub-Tenon block with MAC, aiming for a still, comfortable patient who does not fall asleep (sudden waking causes movement). General anesthesia for cases over about 2 h or patients who cannot cooperate: standard induction without pressing the mask on the eye. The surgeon may inject bupivacaine behind the eye or under the conjunctiva at the end of a GA case for pain.",
+    maintenance:
+      "Standard maintenance. N₂O expands injected gas and can raise IOP enough to stop retinal blood flow: stop it at least 15 min before gas injection (the procedure summary says 5–10 min), and avoid N₂O for later anesthetics for 14 days after air, 30 days after SF₆ and 90 days after C₃F₈. Nondepolarizing relaxation helps keep the eye still. Scleral buckle placement can hurt under block: short-acting analgesics. Oculocardiac reflex: stop manipulation, atropine if persistent.",
+    positioning:
+      "Supine; pad pressure points and protect the other eye; in long MAC cases allow short breaks for the patient to shift. Face-down positioning may be needed after gas injection (prone or sitting face down).",
+    concerns:
+      "Rise in IOP in an eye that may be ruptured; N₂O with intraocular gas; CO₂ build-up under drapes; oculocardiac reflex; persistently low blood pressure can cause retinal ischemia and central retinal artery occlusion.",
+    postop:
+      "Smooth emergence: opioids and lidocaine 1–1.5 mg/kg IV 5 min before extubation; no coughing, bucking or vomiting. PONV is common: metoclopramide 10–20 mg and ondansetron 4–8 mg 30 min before the end; eye pain (corneal abrasion) can also cause vomiting, so treat the pain. Watch for vitreous hemorrhage, raised IOP, ptosis, diplopia and loss of vision. Acetaminophen 1 g; oral opioids may be needed, especially without a retrobulbar block. Head position as the surgeon orders.",
+    sources: ["jaffe6-2.0"],
+    related: ["setup-open-globe", "setup-cataract", "ponv", "last"],
   },
 ];
 

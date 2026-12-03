@@ -612,11 +612,11 @@ Object.assign(sources, {
     title:
       "Anesthesiologist's Manual of Surgical Procedures, 6th ed., section 2.0 (Ophthalmic Surgery)",
     version:
-      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; cataract, corneal transplant, trabeculectomy, ectropion, entropion, ptosis, eyelid reconstruction, pterygium, and the anesthetic considerations for ophthalmic procedures under MAC",
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; cataract, corneal transplant, trabeculectomy, ectropion, entropion, ptosis, eyelid reconstruction, pterygium, ruptured globe, dacryocystorhinostomy, enucleation, orbitotomy and retinal surgery, with the anesthetic considerations for ophthalmic procedures under MAC and under GA",
     url: "",
     checked: "2026-12-03",
     scope:
-      "Topical, intracameral, sub-Tenon, peribulbar and retrobulbar anesthesia (volumes, needles, mixtures), sedation for blocks, systemic effects of eye drops, oculocardiac reflex, block complications, preoperative assessment for MAC",
+      "Topical, intracameral, sub-Tenon, peribulbar and retrobulbar anesthesia (volumes, needles, mixtures), sedation for blocks, systemic effects of eye drops, oculocardiac reflex, block complications, preoperative assessment for MAC, open-eye rapid sequence induction and IOP, nitrous oxide with intraocular gas",
   },
 });
 

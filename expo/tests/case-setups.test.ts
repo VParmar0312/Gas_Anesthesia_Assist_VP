@@ -515,3 +515,20 @@ test("M-J2.0 ophthalmic MAC setups carry Jaffe's key facts", () => {
     /physostigmine 0\.01–0\.03 mg\/kg/,
   );
 });
+
+test("M-J2.0 open globe, orbital and retinal setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.equal(caseSetups.filter((x) => x.jaffeSection === "2.0").length, 13);
+  assert.match(g("setup-open-globe").airway, /succinylcholine 1\.5 mg\/kg/);
+  assert.match(
+    g("setup-open-globe").airway,
+    /retrobulbar block is contraindicated/,
+  );
+  assert.match(g("setup-retinal-surgery").maintenance, /90 days after C₃F₈/);
+  assert.match(
+    g("setup-retinal-surgery").maintenance,
+    /at least 15 min before gas injection/,
+  );
+  assert.match(g("setup-dcr").procedure, /100–200 mL/);
+  assert.match(g("setup-enucleation").maintenance, /brainstem anesthesia/);
+});
