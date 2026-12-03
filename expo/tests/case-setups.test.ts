@@ -574,7 +574,9 @@ test("M-J3.0 neck, laryngectomy and tracheal resection setups carry Jaffe's key 
     g("setup-tracheal-resection").postop,
     /at least one moving vocal fold/,
   );
-  assert.equal(caseSetups.filter((x) => x.jaffeSection === "3.0").length, 21);
+  assert.equal(caseSetups.filter((x) => x.jaffeSection === "3.0").length, 25);
+  assert.match(g("setup-facelift").maintenance, /No muscle relaxants/);
+  assert.match(g("setup-rhinoplasty").room, /0\.5–1 mg\/kg/);
   assert.match(g("setup-endoscopic-sinus").procedure, /0\.1 mL of 10%/);
   assert.match(g("setup-endoscopic-sinus").preop, /26%/);
   assert.match(g("setup-parotidectomy").maintenance, /No neuromuscular block/);
