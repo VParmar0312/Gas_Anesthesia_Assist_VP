@@ -6358,9 +6358,9 @@ export const caseSetups: CaseSetup[] = [
     maintenance:
       "As for CABG: opioid with midazolam, avoid volatile depression in poor LV function, no N₂O. Bypass (Jaffe's CPB section): baseline ACT 90–130 s; heparin 3 mg/kg (about 300 U/kg) by the surgeon into the atrium or a central line; ACT at 3 min, 400–500 s before bypass and over 400 s every 20–30 min on bypass. MAP about 70 or SBP under 100 for aortic cannulation. On bypass: stop ventilation once there is no pulmonary flow, pull the PA catheter back 4–5 cm, stop infusions, ABG within 5 min, check pupils, redose relaxant and amnestic. Flow 1.2–3 L/min/m², MAP 50–60 mm Hg, alpha-stat, Hct over 25 (24 or more to wean), K⁺ about 4.5 (4.5–5.5 to wean), glucose hourly with insulin over 160 mg/dL, urine over 1 mL/kg/h. Wean at 36 °C or more with sinus rhythm or AV pacing; protamine 1–1.3 mg per 100 U heparin, 10 mg test dose then over 10–20 min; ACT back to baseline; SBP up to 120.",
     positioning:
-      "Supine, ± legs prepped for vein harvest; pad pressure points and protect the eyes.",
+      "Supine, ± legs prepped for saphenous vein harvest if bypass grafts are planned; ECG leads placed for IABP or LVAD; pad pressure points and protect the eyes.",
     concerns:
-      "Low cardiac output after resection, arrhythmias, bleeding, need for IABP or LVAD, stroke.",
+      "Low cardiac output after resection (smaller, stiffer LV), arrhythmias, difficult hemostasis, need for IABP or LVAD, respiratory insufficiency, stroke.",
     postop:
       "After bypass the LV cavity is smaller and less compliant: maintain preload, a higher than normal heart rate (AV pacing if needed), sinus rhythm and inotropes; IABP often helps forward output. To ICU sedated, intubated and ventilated; fast-track extubation, often within 6 h with lower-dose opioid technique. Dexmedetomidine preferred over propofol if sedation is needed. Multimodal analgesia limiting opioids; chest wall catheter or local infiltration. Watch for bleeding (rule out surgical cause and residual heparin, then platelets, check PT, PTT, fibrinogen, TEG), tamponade, ischemia, arrhythmias, cardiac failure. ECG, CXR, electrolytes, ABG, coagulation. Dexamethasone and ondansetron.",
     sources: ["jaffe6-6.1"],
@@ -6391,7 +6391,7 @@ export const caseSetups: CaseSetup[] = [
     maintenance:
       "Opioid (total fentanyl 10–20 mcg/kg), low-dose volatile in air/O₂, relaxant, antifibrinolytic. Goals: AS, preload up, rate normal-to-slow, sinus rhythm, contractility maintained, SVR modestly up; AR, preload normal-to-up, rate modestly up, sinus rhythm, contractility maintained, SVR down. Bypass (Jaffe's CPB section): baseline ACT 90–130 s; heparin 3 mg/kg (about 300 U/kg) by the surgeon into the atrium or a central line; ACT at 3 min, 400–500 s before bypass and over 400 s every 20–30 min on bypass. MAP about 70 or SBP under 100 for aortic cannulation. On bypass: stop ventilation once there is no pulmonary flow, pull the PA catheter back 4–5 cm, stop infusions, ABG within 5 min, check pupils, redose relaxant and amnestic. Flow 1.2–3 L/min/m², MAP 50–60 mm Hg, alpha-stat, Hct over 25 (24 or more to wean), K⁺ about 4.5 (4.5–5.5 to wean), glucose hourly with insulin over 160 mg/dL, urine over 1 mL/kg/h. Wean at 36 °C or more with sinus rhythm or AV pacing; protamine 1–1.3 mg per 100 U heparin, 10 mg test dose then over 10–20 min; ACT back to baseline; SBP up to 120.",
     positioning:
-      "Supine; pad pressure points and protect the eyes; head down for de-airing.",
+      "Supine; pad pressure points and protect the eyes; head down while the surgeon vents remaining air from the left heart and aorta before the clamp comes off.",
     concerns:
       "Hypotension-ischemia spiral at induction (AS), arrhythmias and refractory VF, low output after bypass (AR), bleeding, stroke, paravalvular leak or coronary ostial impingement.",
     postop:
