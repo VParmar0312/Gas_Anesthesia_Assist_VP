@@ -4,9 +4,21 @@
  * glove mode gets a large stepper and VoiceOver an adjustable control), with Plain and Labeled buttons for one tap.
  * Every image names its source and licence under it; the full records are under Today → Preferences & data → Image
  * credits.
+ *
+ * H-40: tapping any image opens it full screen on black with a large Close button (glove use). The ScrollView's own
+ * pinch zoom (iOS, 1–5×) does the zooming, so no gesture library is needed; scans with an unlabeled frame keep the
+ * Plain/Labeled buttons in the full-screen view.
  */
-import React, { useState } from "react";
-import { Image, ScrollView, View } from "react-native";
+import React, { createContext, useContext, useState } from "react";
+import {
+  Image,
+  Modal,
+  Pressable,
+  ScrollView,
+  Text,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import { Panel } from "../components/ui/clinical";
 import { Choice, Txt, useTheme } from "../components/ui";
 import AdaptiveSlider from "../components/ui/AdaptiveSlider";
@@ -19,22 +31,175 @@ function sizeOf(file: string) {
   return blockImageRatio[file] ?? 4 / 3;
 }
 
+interface ZoomTarget {
+  title: string;
+  file: string;
+  plain?: string;
+}
+const OpenZoom = createContext<(z: ZoomTarget) => void>(() => {});
+
+function BigButton({
+  label,
+  selected,
+  onPress,
+}: {
+  label: string;
+  selected?: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected: !!selected }}
+      onPress={onPress}
+      style={{
+        minHeight: 56,
+        minWidth: 96,
+        paddingHorizontal: 18,
+        borderRadius: 14,
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: selected ? "#FFFFFF" : "#2A2A2A",
+      }}
+    >
+      <Text
+        style={{
+          color: selected ? "#000000" : "#FFFFFF",
+          fontSize: 17,
+          fontWeight: "700",
+        }}
+      >
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
+/** H-40: full-screen viewer with pinch zoom. */
+export function ZoomView({
+  target,
+  onClose,
+}: {
+  target: ZoomTarget | null;
+  onClose: () => void;
+}) {
+  const { width, height } = useWindowDimensions();
+  const [plain, setPlain] = useState(false);
+  if (!target) return null;
+  const file = plain && target.plain ? target.plain : target.file;
+  const ratio = sizeOf(target.file);
+  const w = Math.min(width, (height - 160) * ratio);
+  return (
+    <Modal
+      visible
+      animationType="fade"
+      onRequestClose={onClose}
+      supportedOrientations={["portrait", "landscape"]}
+    >
+      <View style={{ flex: 1, backgroundColor: "#000000" }}>
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 12,
+            paddingTop: 48,
+            paddingHorizontal: 16,
+            paddingBottom: 12,
+          }}
+        >
+          <Text
+            accessibilityRole="header"
+            style={{
+              flex: 1,
+              color: "#FFFFFF",
+              fontSize: 17,
+              fontWeight: "700",
+            }}
+          >
+            {target.title}
+          </Text>
+          <BigButton label="Close" onPress={onClose} />
+        </View>
+        <ScrollView
+          style={{ flex: 1 }}
+          contentContainerStyle={{
+            flexGrow: 1,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+          maximumZoomScale={5}
+          minimumZoomScale={1}
+          centerContent
+          bouncesZoom
+          showsHorizontalScrollIndicator={false}
+          showsVerticalScrollIndicator={false}
+        >
+          <Image
+            source={blockImageSource[file]}
+            accessibilityLabel={`${target.title}, full screen. Pinch to zoom.`}
+            style={{ width: w, aspectRatio: ratio }}
+            resizeMode="contain"
+          />
+        </ScrollView>
+        {target.plain && (
+          <View
+            style={{
+              flexDirection: "row",
+              gap: 12,
+              justifyContent: "center",
+              paddingVertical: 20,
+            }}
+          >
+            <BigButton
+              label="Plain"
+              selected={plain}
+              onPress={() => setPlain(true)}
+            />
+            <BigButton
+              label="Labeled"
+              selected={!plain}
+              onPress={() => setPlain(false)}
+            />
+          </View>
+        )}
+        <Text
+          style={{
+            color: "#BBBBBB",
+            fontSize: 12,
+            textAlign: "center",
+            paddingBottom: 28,
+          }}
+        >
+          {CREDIT}
+        </Text>
+      </View>
+    </Modal>
+  );
+}
+
 function Photo({ photo }: { photo: BlockPhoto }) {
   const t = useTheme();
+  const open = useContext(OpenZoom);
   return (
     <View style={{ width: 220, gap: 6 }}>
-      <Image
-        source={blockImageSource[photo.file]}
+      <Pressable
+        accessibilityRole="imagebutton"
         accessibilityLabel={`${photo.title}. ${photo.caption}`}
-        style={{
-          width: 220,
-          aspectRatio: sizeOf(photo.file),
-          maxHeight: 300,
-          borderRadius: 14,
-          backgroundColor: t.line,
-        }}
-        resizeMode="cover"
-      />
+        accessibilityHint="Opens the image full screen"
+        onPress={() => open({ title: photo.title, file: photo.file })}
+      >
+        <Image
+          source={blockImageSource[photo.file]}
+          style={{
+            width: 220,
+            aspectRatio: sizeOf(photo.file),
+            maxHeight: 300,
+            borderRadius: 14,
+            backgroundColor: t.line,
+          }}
+          resizeMode="cover"
+        />
+      </Pressable>
       <Txt size={13}>{photo.caption}</Txt>
       <Txt size={11} muted>
         {CREDIT}
@@ -47,14 +212,18 @@ function Scan({ scan }: { scan: BlockScan }) {
   const t = useTheme();
   const [labels, setLabels] = useState(100);
   const ratio = sizeOf(scan.labeled);
+  const open = useContext(OpenZoom);
   const description = `${scan.title}. ${scan.caption} Structures: ${scan.structures.join(", ")}.`;
   return (
     <View style={{ gap: 10 }}>
       <Txt bold>{scan.title}</Txt>
-      <View
-        accessible
-        accessibilityRole="image"
+      <Pressable
+        accessibilityRole="imagebutton"
         accessibilityLabel={description}
+        accessibilityHint="Opens the image full screen"
+        onPress={() =>
+          open({ title: scan.title, file: scan.labeled, plain: scan.plain })
+        }
         style={{
           width: "100%",
           aspectRatio: ratio,
@@ -80,7 +249,7 @@ function Scan({ scan }: { scan: BlockScan }) {
           }}
           resizeMode="contain"
         />
-      </View>
+      </Pressable>
       {scan.plain ? (
         <>
           <Choice
@@ -133,18 +302,29 @@ function Strip({ title, photos }: { title: string; photos: BlockPhoto[] }) {
 }
 
 export default function BlockImages({ set }: { set: BlockImageSet }) {
+  const [zoom, setZoom] = useState<ZoomTarget | null>(null);
   return (
-    <Panel
-      title="Images"
-      subtitle="Area, probe position and ultrasound"
-      tone="teal"
-      icon="layers"
-    >
-      <Strip title="Area of anesthesia" photos={set.area} />
-      <Strip title="Patient and probe position" photos={set.probe} />
-      {set.scans.map((s) => (
-        <Scan key={s.labeled} scan={s} />
-      ))}
-    </Panel>
+    <OpenZoom.Provider value={setZoom}>
+      <ZoomView
+        key={zoom?.file ?? "none"}
+        target={zoom}
+        onClose={() => setZoom(null)}
+      />
+      <Panel
+        title="Images"
+        subtitle="Area, probe position and ultrasound"
+        tone="teal"
+        icon="layers"
+      >
+        <Strip title="Area of anesthesia" photos={set.area} />
+        <Strip title="Patient and probe position" photos={set.probe} />
+        {set.scans.map((s) => (
+          <Scan key={s.labeled} scan={s} />
+        ))}
+        <Txt size={12} muted>
+          Tap an image to open it full screen and pinch to zoom.
+        </Txt>
+      </Panel>
+    </OpenZoom.Provider>
   );
 }
