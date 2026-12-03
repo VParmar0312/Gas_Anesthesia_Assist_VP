@@ -6768,6 +6768,42 @@ export const caseSetups: CaseSetup[] = [
       "setup-pericardiectomy",
     ],
   },
+  {
+    id: "setup-endovascular-aortic",
+    title: "Endovascular aortic stent grafting (TEVAR and EVAR): case setup",
+    aliases: [
+      "TEVAR",
+      "EVAR",
+      "endovascular aneurysm repair",
+      "thoracic endovascular aortic repair",
+      "aortic stent graft",
+      "endograft",
+    ],
+    summary:
+      "High-risk patients: right radial arterial line (the left brachial may be needed), large-bore access and blood available, plan for rupture with the team; lower MAP to 50–60 (or rapid pacing for ascending targets) during proximal deployment; protect the cord after TEVAR (CSF drain, MAP 90–100, check hip flexion).",
+    jaffeSection: "6.3",
+    procedure:
+      "Femoral cutdown or percutaneous preclose (retroperitoneal iliac or aortic approach if iliacs are under 8 mm); aortogram, heparin 100 IU/kg (100–300 IU/kg), stiff wire and delivery system under fluoroscopy and fusion imaging; graft unsheathed at a 1.5 cm or longer landing zone; repeat aortogram for endoleak (balloon or extra graft); protamine and closure. Debranching or snorkel grafts and left subclavian-to-carotid bypass for short landing zones. EVAR: aorto-uni-iliac main body then a contralateral limb (bilateral femoral access). 1–3 h; blood loss usually minimal but up to 2–3 units; paraplegia 2–3% after TEVAR; mortality 2–5%. Cefazolin 2 g (3 g over 120 kg). Contrast nephropathy: hydrate.",
+    preop:
+      "As for open aortic repair, but often unfit for it (FEV₁ under 1 L, severe COPD, PaCO₂ over 60, CAD, renal failure, CHF); CAD, PVD and cerebrovascular disease are common. Agree with the surgical and radiology teams beforehand what happens if the aneurysm ruptures (endoaortic occlusion balloon, emergency thoracotomy or laparotomy in the suite). Fast-track EVAR (discharge in 8–12 h) for independent patients with support, few comorbidities, normal renal function and favorable anatomy; TEVAR patients are not fast-tracked (cord risk).",
+    room: "Standard monitors; arterial line on the right (radiology may need the left brachial); ± central line for vasoactive drugs; urinary catheter; TEE (necks, deployment, endoleak, dissection); lumbar CSF drain for TEVAR at cord risk. IV 14–16 gauge × 2; crystalloid under 1 L per case; red cells available. DLT or bronchial blocker if thoracotomy is the rescue plan for a thoracic rupture. Nitroprusside or clevidipine, esmolol, NTG; temporary pacing for ascending targets. Underbody warming blanket.",
+    airway:
+      "Usually GA aiming to extubate at the end: fentanyl 5–10 mcg/kg (enough to blunt intubation, not more); rocuronium 1–1.5 mg/kg. EVAR may be done under neuraxial anesthesia; rarely local or MAC for percutaneous cases.",
+    maintenance:
+      "O₂/air with isoflurane or sevoflurane, fentanyl or remifentanil; control BP and heart rate (esmolol, nitroprusside, NTG, clevidipine) to avoid ischemia. For proximal (arch or ascending) targets lower MAP to 50–60 mm Hg during deployment, or use rapid ventricular pacing for ascending targets; stop immediately after deployment. Newer rapid-deploy grafts cause little change. Raise BP after deployment if cord perfusion is a concern. Watch for concealed groin bleeding, vessel injury with massive hemorrhage, aortic rupture (conversion), malposition and hypothermia (no circulating-water blanket under fluoroscopy; avoid overheating the back).",
+    positioning:
+      "Supine, or shallow right decubitus for thoracic grafts; underbody forced-air warming; pad pressure points and protect the eyes; groins prepped for femoral access.",
+    concerns:
+      "Rupture or perforation during deployment, concealed or massive bleeding, graft migration or malposition, spinal cord ischemia and paraplegia, distal embolization (limb, mesenteric, renal), contrast nephropathy, hypothermia.",
+    postop:
+      "Extubate in the suite if warm (hypothermia under 34 °C may delay it); otherwise reverse and wake quickly enough to test hip flexion. TEVAR: ICU; check hip flexion strength, MAP 90–100 mm Hg with a working CSF drain in patients at risk. EVAR: floor or fast track. Check pulses (femoral dehiscence, embolism); CT or angiogram before discharge. Minimal analgesia; ondansetron.",
+    sources: ["jaffe6-6.3"],
+    related: [
+      "setup-thoracic-aortic-aneurysm",
+      "setup-aortic-dissection",
+      "setup-tavr",
+    ],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({
