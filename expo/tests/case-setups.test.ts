@@ -813,3 +813,25 @@ test("M-J6.3 thoracic aortic setups carry Jaffe's key facts", () => {
     /release over 1–2 min/,
   );
 });
+
+test("M-J6.3 endovascular, thoracoabdominal and abdominal aortic setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(
+    g("setup-endovascular-aortic").maintenance,
+    /MAP to 50–60 mm Hg/,
+  );
+  assert.match(g("setup-endovascular-aortic").postop, /MAP 90–100 mm Hg/);
+  assert.match(
+    g("setup-thoracoabdominal-aneurysm").procedure,
+    /under 60–75 min/,
+  );
+  assert.match(
+    g("setup-thoracoabdominal-aneurysm").maintenance,
+    /better than −5/,
+  );
+  assert.match(
+    g("setup-abdominal-aorta").maintenance,
+    /MAP about 20% above baseline/,
+  );
+  assert.match(g("setup-abdominal-aorta").preop, /SBP 90–100 mm Hg/);
+});

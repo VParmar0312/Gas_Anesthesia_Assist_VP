@@ -6804,6 +6804,78 @@ export const caseSetups: CaseSetup[] = [
       "setup-tavr",
     ],
   },
+  {
+    id: "setup-thoracoabdominal-aneurysm",
+    title: "Thoracoabdominal aortic aneurysm repair: case setup",
+    aliases: [
+      "thoracoabdominal aneurysm",
+      "TAAA",
+      "Crawford repair",
+      "thoracoabdominal aortic aneurysm open repair",
+      "supraceliac clamp",
+    ],
+    summary:
+      "Lung isolation (DLT mandatory), CSF drain and epidural beforehand, 8–10 units and a rapid infuser, supraceliac clamping is the greatest hemodynamic stress in surgery: nitroprusside and esmolol on, volume up and base excess above −5 before a stepwise release.",
+    jaffeSection: "6.3",
+    procedure:
+      "Thoracoabdominal incision across the costal margin, radial diaphragm incision, viscera and left kidney reflected forward; partial heparinization, left lung collapsed, proximal clamp, aneurysm opened (inclusion technique), back-bleeding controlled with balloons and salvaged; tube graft with islands of intercostal, celiac, SMA and renal vessels reimplanted; visceral ischemia limits clamp time to under 60–75 min. Alternatives: partial CPB for distal perfusion, or full CPB with deep hypothermic circulatory arrest (cord and visceral protection, more bleeding). Crawford types I–IV. Ventilated 6–72 h.",
+    preop:
+      "Atherosclerosis or chronic dissection (Marfan); hypertension 75%, CAD 30% (the main cause of death), COPD 30%, renal insufficiency 15%. Thoracic epidural and lumbar CSF drain the day before or the morning of surgery. Optimize lungs (bronchodilators, smoking cessation, incentive spirometry); CXR for left main bronchus distortion (DLT); PFT and ABG as needed. ECG; document neurologic deficits; renal function; mesenteric involvement (ileus, acidosis); PT, PTT, platelets (aspirin; rarely DIC in the aneurysm). Morphine 0.1 mg/kg and midazolam 1–5 mg IV for pain and anxiety (hypertension risks rupture); emergencies: rapid sequence, metoclopramide 10 mg and famotidine 20 mg IV.",
+    room: "IV 14 gauge or 7 Fr × 2, rapid infuser, cell saver, type and cross 8–10 units; warm fluids. Arterial lines placed with the surgeon's clamp and cannulation plan; CVP (secure right-neck lines for the right lateral position, or use the left IJ) ± PA catheter, ST analysis, TEE, urinary catheter, core and nasopharyngeal or tympanic temperature; ± EEG, SSEP, MEP and cerebral oximetry. DLT and fiberoptic scope. Nitroprusside, esmolol, NTG; mannitol and furosemide.",
+    airway:
+      "Moderate-dose opioid (fentanyl 5–10 mcg/kg or sufentanil 0.5–2 mcg/kg) with etomidate 0.2–0.3 mg/kg or propofol 1–2 mg/kg; blunt the response with esmolol 100–500 mcg/kg over 1 min, NTG, or lidocaine 1.5 mg/kg IV or sprayed; rocuronium 1 mg/kg (vecuronium can slow the heart); modified rapid sequence in emergencies. A DLT is mandatory but may be hard to place in distorted anatomy; confirm with the fiberoptic scope.",
+    maintenance:
+      "O₂/air/opioid ± low-dose volatile; midazolam 100 mcg/kg for amnesia (scopolamine 400 mcg if unstable); epidural sufentanil 25–50 mcg then 4–6 mcg/h. Keep output and BP at preoperative levels (transmural pressure across the aneurysm). Clamping, especially supraceliac, causes hypertension and ischemia: nitroprusside 0.25–5 mcg/kg/min and an esmolol infusion, NTG 100 mcg boluses for spikes; replace blood. Before unclamping: let filling rise gradually, stop dilators, correct base excess to better than −5; release gradually or stepwise (hypotension from hypovolemia, hyperemia, acidosis, high K⁺ or myocardial depression; the surgeon can reclamp). Mannitol or furosemide for renal concerns. Keeping warm is hard; hypothermia worsens bleeding and arrhythmias. Antifibrinolytic if CPB is used.",
+    positioning:
+      "Right lateral decubitus with the hips rotated back, right axillary roll, left arm in an airplane sling or on pillows; neck and spine aligned; down ear and eye free of pressure; pad pressure points.",
+    concerns:
+      "Supraceliac clamp hypertension and ischemia, unclamping shock, massive hemorrhage and coagulopathy, paraplegia, renal and mesenteric ischemia, hypothermia, airway edema after long surgery.",
+    postop:
+      "ICU ventilation 6–72 h; keep the DLT if the face and airway are swollen. Neurologic exam with bilateral hip flexion as soon as possible, even intubated. Tight BP control for graft and raw-surface bleeding. Epidural placed after surgery only once neurologic and coagulation status are normal. Watch for MI, renal and respiratory failure; ABG and lactate for mesenteric ischemia.",
+    sources: ["jaffe6-6.3"],
+    related: [
+      "setup-thoracic-aortic-aneurysm",
+      "setup-abdominal-aorta",
+      "setup-endovascular-aortic",
+    ],
+  },
+  {
+    id: "setup-abdominal-aorta",
+    title: "Open abdominal aortic aneurysm and aortoiliac repair: case setup",
+    aliases: [
+      "open AAA repair",
+      "abdominal aortic aneurysm",
+      "aortobifemoral bypass",
+      "aortoiliac occlusive disease",
+      "ruptured AAA",
+      "aortic tube graft",
+      "retroperitoneal AAA",
+    ],
+    summary:
+      "CAD in up to 70%: arterial line in the arm with the higher pressure, epidural with GA, control BP to protect the aneurysm; at clamping lower afterload; before unclamping stop dilators, load volume and start phenylephrine or norepinephrine to MAP about 20% above baseline; ruptured AAA resuscitates to SBP 90–100.",
+    jaffeSection: "6.3",
+    procedure:
+      "Transperitoneal (midline) or retroperitoneal (left flank, not for emergencies) exposure from the renal vein to the iliacs; distal then proximal clamp (usually infrarenal; suprarenal or supraceliac for some), aneurysm opened, lumbar vessels oversewn, tube, aortoiliac or aortobifemoral graft. Aortoiliac occlusive disease causes smaller clamp changes. 3–5 h; blood loss about 500 mL; ICU 8–16 h, often extubated; elective mortality 2–5%, emergency 50%; MI 10–15%. Extra-anatomic grafts under local for severe COPD. Cefazolin 2 g (3 g over 120 kg).",
+    preop:
+      "Older men with CAD (up to 70%, the main cause of death), hypertension, COPD, PVD, renal insufficiency (contrast and bowel prep dehydration). Repair over 5 cm, painful, embolizing, growing or leaking aneurysms. Ruptured: resuscitate to SBP 90–100 mm Hg and get open or endovascular control urgently. BP in both arms; ECG, stress test or angiography if CAD is suspected; renal function; PT, PTT, platelets, Hct. Continue aspirin in known CAD; stop or bridge dual antiplatelet and other anticoagulants. Treat anxiety and pain (hypertension risks rupture); full-stomach precautions for emergencies. Optimize lungs.",
+    room: "Standard monitors with ST analysis; radial arterial line in the arm with the higher pressure; CVP (enough with good function) or PA catheter (recent MI, CHF, unstable angina, emergencies); TEE for clamp and unclamp changes; urinary catheter. IV 14 gauge or 7 Fr × 2, rapid infuser and cell saver, 4 units; warm fluids, upper- or lower-body warming. Epidural placed before heparin. Vasodilators, esmolol, phenylephrine and norepinephrine, mannitol and furosemide.",
+    airway:
+      "To extubate after: fentanyl 4–6 mcg/kg with propofol 1–2 mg/kg or etomidate 0.2–0.4 mg/kg (etomidate if unstable), less IV opioid with an epidural; vecuronium 0.1 mg/kg or rocuronium 1 mg/kg; deepen with sevoflurane 1% by mask and lidocaine or more anesthetic if the oral airway provokes a response. Epidural opioid in 10 mL: morphine 2–4 mg, hydromorphone 0.2–0.8 mg, fentanyl 150–200 mcg or sufentanil 50 mcg. Full-stomach precautions when urgent.",
+    maintenance:
+      "O₂/air/opioid and volatile (N₂O can distend bowel); epidural local anesthetic gives relaxation but may need phenylephrine and can destabilize after unclamping. Clamping: afterload, preload and filling pressures rise and output falls (worse with poor LV function); vasodilators and beta-blockers, caution with negative inotropes; mannitol 0.25–0.5 g/kg and furosemide 20–80 mg before clamping; ABG, electrolytes and urine regularly. Unclamping: stop dilators and negative inotropes, raise filling gradually, phenylephrine or norepinephrine to MAP about 20% above baseline, inotropes for poor ventricles; bicarbonate rarely needed; if hypotension persists ask the surgeon to reclamp or partly clamp; furosemide 20–80 mg for low urine if stable. Prevent hypothermia.",
+    positioning:
+      "Supine; mild left flank elevation for the retroperitoneal approach; pad pressure points and protect the eyes.",
+    concerns:
+      "Myocardial ischemia, clamp hypertension and unclamping hypotension, hemorrhage and coagulopathy, renal and bowel ischemia, lower limb ischemia, hypothermia.",
+    postop:
+      "Extubate in the OR or soon after in the ICU if normothermic (over 35.5 °C) and uneventful (especially retroperitoneal); keep ventilated with significant cardiac or pulmonary disease. Control emergence hypertension and tachycardia with esmolol 50–300 mcg/kg/min, nitroprusside or NTG 0.25–2.0 mcg/kg/min. Epidural morphine 2–4 mg or hydromorphone 0.5–0.8 mg about 60 min before the end; full reversal. Generous fluids for third-space loss in the first 12 h; tight BP control. CXR, ABG, lactate, coagulation, renal function.",
+    sources: ["jaffe6-6.3"],
+    related: [
+      "setup-endovascular-aortic",
+      "setup-thoracoabdominal-aneurysm",
+      "setup-damage-control-laparotomy",
+    ],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({
