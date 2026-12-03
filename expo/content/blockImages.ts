@@ -746,6 +746,25 @@ export const blockImages: BlockImageSet[] = [
       },
     ],
   },
+  {
+    blockId: "block-common-peroneal",
+    sourceUrl: "https://www.thepocusatlas.com/lower-extremity-blocks#peroneal",
+    area: [
+      {
+        file: p("peroneal-area"),
+        title: "Common peroneal block: area of anesthesia",
+        caption: "Lateral leg and dorsum of the foot, as shaded by the atlas.",
+      },
+    ],
+    probe: [
+      {
+        file: p("peroneal-probe"),
+        title: "Common peroneal block: probe position",
+        caption: "Probe across the lateral knee just below the fibular head.",
+      },
+    ],
+    scans: [],
+  },
 ];
 
 /** Every bundled file named in blockImages, with where it is used, for credits and tests. */

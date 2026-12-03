@@ -591,6 +591,20 @@ Object.assign(sources, {
   },
 });
 
+// H-36 common peroneal block at the fibular head (read 3 December 2026, PubMed Central full text).
+Object.assign(sources, {
+  "kilicaslan-2014-peroneal": {
+    id: "kilicaslan-2014-peroneal",
+    title:
+      "Ultrasound-guided multiple peripheral nerve blocks in a superobese patient (Kilicaslan et al.; case report)",
+    version: "Case Rep Anesthesiol 2014;2014:896914; PMID 24587923; PMC3920626",
+    url: "https://doi.org/10.1155/2014/896914",
+    checked: "2026-12-03",
+    scope:
+      "Common peroneal nerve block at the fibular head when the sciatic nerve could not be seen: transverse linear probe scanned down the lateral knee, nerve posterolateral to the fibular head, in-plane, 10 mL limited because of compression risk; no major vessels at this level",
+  },
+});
+
 // M-J1.4 carotid endarterectomy (read 3 December 2026; file 300_).
 Object.assign(sources, {
   "jaffe6-1.4": {

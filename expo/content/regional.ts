@@ -609,6 +609,30 @@ export const blocks: Block[] = [
       "block-supraclavicular",
     ],
   },
+  {
+    id: "block-common-peroneal",
+    title: "Common peroneal nerve block at the fibular head",
+    aliases: [
+      "common peroneal",
+      "common fibular",
+      "peroneal nerve block",
+      "fibular head block",
+    ],
+    summary:
+      "Uncommon rescue block of the lateral leg and dorsum of the foot where the nerve wraps the fibular head.",
+    indications:
+      "Supplies the lateral lower leg and, through the deep and superficial peroneal nerves, the dorsum of the foot and the first web space. Described mainly in case reports as a rescue: when a popliteal block has failed or the sciatic nerve cannot be found (for example in severe obesity), the tibial nerve can be blocked in the popliteal fossa and the common peroneal nerve here.",
+    ultrasound:
+      "Linear probe across the lateral knee, scanned down from the level of the patella toward the fibular head. The nerve sits just posterior and lateral to the fibular head and is superficial; the fibular head is the landmark. Needle in-plane to place local anesthetic around the nerve. There are no major vessels at this level, because the popliteal artery runs medially below the knee.",
+    volume:
+      "The case report limited the volume to 10 mL to avoid compressing the nerve against the fibula; there is no established dose.",
+    anatomy:
+      "The common peroneal (fibular) nerve leaves the sciatic nerve near the popliteal fossa, leaves the popliteal fossa between the head and neck of the fibula and divides into the deep peroneal nerve (anterior compartment, toe extensors, first web space) and the superficial peroneal nerve (lateral compartment, dorsum of the foot).",
+    cautions:
+      "The nerve is pressed against bone here and is prone to compression injury, so use low volume and low injection pressure. Toe extension (deep peroneal) is weak while it lasts. The evidence is limited to case reports.",
+    sources: ["kilicaslan-2014-peroneal", "mm7-ch46"],
+    related: ["block-popliteal-sciatic", "block-ankle", "block-genicular"],
+  },
 ];
 
 // H-38: where a block has structured fields (content/blockDetails.ts), they lead the quick view and the chapter's

@@ -305,6 +305,19 @@ export const blockDetails: Record<string, BlockDetail> = {
       "10–15 mL on each side of the injury, between the fascia and the periosteum (for example ropivacaine 0.5%). Add a superficial cervical plexus block for the skin.",
     sources: ["kukreja-2020-clavipectoral"],
   },
+  "block-common-peroneal": {
+    probe:
+      "Linear probe across the lateral knee, scanned from the level of the patella down to the fibular head.",
+    findOnScreen: [
+      "Fibular head: bright curve with a shadow",
+      "Common peroneal nerve just posterior and lateral to it, superficial",
+      "No major vessels at this level",
+    ],
+    needle: "In-plane, ending beside the nerve, not against it.",
+    localAnesthetic:
+      "Up to 10 mL around the nerve in the published case; low pressure, because the nerve lies on bone.",
+    sources: ["kilicaslan-2014-peroneal"],
+  },
   "block-erector-spinae": {
     probe:
       "Linear probe (curvilinear for larger patients) in a cranial-caudal orientation beside the spine at the chosen thoracic or lumbar level, slid laterally until the transverse process appears.",
