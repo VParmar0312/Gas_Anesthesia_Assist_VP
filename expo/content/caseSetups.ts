@@ -5535,6 +5535,110 @@ export const caseSetups: CaseSetup[] = [
       "ponv",
     ],
   },
+  {
+    id: "setup-tmj-surgery",
+    title:
+      "Temporomandibular joint surgery (arthroscopy and arthrotomy): case setup",
+    aliases: [
+      "TMJ arthroscopy",
+      "TMJ arthrotomy",
+      "temporomandibular joint",
+      "TMJ arthroplasty",
+      "condylar fracture",
+      "discectomy TMJ",
+      "TMJ replacement",
+    ],
+    summary:
+      "Mouth opening may be limited by pain, trismus or ankylosis and may not improve with relaxation: plan nasal fiberoptic intubation (awake when difficult); facial nerve monitoring.",
+    jaffeSection: "4.0",
+    procedure:
+      "Arthroscopy through a preauricular puncture (lysis of adhesions, lavage with LR, synovectomy, sometimes holmium:YAG laser; dexamethasone 2 mg and bupivacaine injected into the joint at the end; about 0.5 h, outpatient). Arthrotomy through a preauricular, postauricular or endaural incision for adhesions, ankylosis, tumor, dislocation or arthritis: discoplasty, discectomy, eminoplasty, or total joint replacement (costochondral graft or metal implant); open reduction of condylar fractures. 1.5–3.5 h per side, 24-h stay. Cefazolin 2 g. Facial nerve monitoring. Risks: facial and trigeminal nerve injury, bleeding, hearing loss, vertigo; arrhythmia, reflex bradycardia and pulmonary edema reported with arthroscopy.",
+    preop:
+      "Usual reasons for GA or deep sedation instead of the dentist's local anesthetic: young children (some with congenital heart disease or hemophilia), patients with intellectual disability, poorly controlled seizures, TMJ procedures, and oral sepsis; otherwise find out why GA is wanted. Postpone at least 2 weeks for an acute respiratory infection. Epinephrine in the local anesthetic can provoke dysrhythmias. Endocarditis prophylaxis only for prosthetic valves, congenital heart disease, previous endocarditis or heart transplant: amoxicillin 2 g PO or cefazolin 2 g IV 30–60 min before; prosthetic joints need none. Seizure patients: optimal therapy, anticonvulsant levels. Check nares for patency and loose teeth. Acetaminophen 1000 mg PO (children 10–15 mg/kg). Avoid long-acting sedatives; metoclopramide 10–20 mg IV (adult) reduces PONV from swallowed blood. Patients are mostly women aged 20–40; depression is common. Rheumatoid arthritis adds cricoarytenoid and cervical spine problems.",
+    room: "Standard monitors; IV 18 gauge × 1; NS or LR 4–6 mL/kg/h. Nasal tubes a size smaller, Magill forceps, nasal vasoconstrictor, throat pack, fiberoptic scope when the airway is difficult.",
+    airway:
+      "Assume a difficult airway: limited opening from pain, trismus or arthritis often persists after induction and relaxation. Nasotracheal intubation is usually requested, with a tube 0.5–1 mm smaller than the oral size; after induction, topical 4% cocaine on pledgets (4 mL maximum) or 0.05% oxymetazoline shrinks the mucosa (both can raise BP and cause dysrhythmias). Pass the tube blindly or with Magill forceps under direct laryngoscopy; it is often sewn to the septum. Difficult airway: awake nasal fiberoptic intubation, with glycopyrrolate 4 mcg/kg beforehand. A flexible reinforced LMA is an alternative (no epistaxis, throat pack or relaxant) if the surgeon agrees; it can get in the way and carries aspiration risk.",
+    maintenance:
+      "Standard maintenance (GETA). For sedation instead: dexmedetomidine 0.5 mcg/kg over 10 min then 0.5 mcg/kg/h with midazolam 0.03 mg/kg ± propofol 25 mcg/kg/min, which spares breathing. Maintain normovolemia and normothermia. Facial nerve monitoring is indicated for open procedures.",
+    positioning:
+      "Supine; pad pressure points and protect the eyes. The nasal tube is often sewn to the nasal septum. Jaffe gives the same supine position for TMJ, oral and restorative cases.",
+    concerns:
+      "Limited mouth opening and difficult intubation, facial nerve injury, reflex bradycardia and arrhythmia during arthroscopy, bleeding.",
+    postop:
+      "Remove the throat pack before extubation, and suspect a retained pack in any patient with airway obstruction afterwards. Swallowed blood causes PONV: metoclopramide 10–20 mg IV ± ondansetron 4 mg IV. Nonopioid analgesics first, oral opioids as backup. LMA out once awake and following commands.",
+    sources: ["jaffe6-4.0"],
+    related: [
+      "setup-oral-surgery",
+      "setup-dental-restoration",
+      "setup-myringotomy",
+    ],
+  },
+  {
+    id: "setup-oral-surgery",
+    title:
+      "Oral surgery (third molars, extractions, implants, bone grafts): case setup",
+    aliases: [
+      "third molar extraction",
+      "wisdom teeth",
+      "dental extraction",
+      "oral surgery",
+      "dental implants",
+      "alveolar bone graft",
+      "apicoectomy",
+      "dentigerous cyst",
+    ],
+    summary:
+      "Nasal intubation with a throat pack; vasoconstrictor for the nose; remove the pack before extubation; PONV from swallowed blood.",
+    jaffeSection: "4.0",
+    procedure:
+      "Third-molar removal and surgical extractions (mucosal incision, bone removed with a drill), apicoectomy, exposure of teeth for orthodontics, osseointegrated implants, alveolar ridge and sinus bone grafts (a second team may harvest iliac crest, tibia or skull), removal of cysts and mucosal lesions. Risks: inferior alveolar and lingual nerve injury (numb lip or tongue), rarely mandibular fracture, oroantral fistula in the posterior maxilla.",
+    preop:
+      "Usual reasons for GA or deep sedation instead of the dentist's local anesthetic: young children (some with congenital heart disease or hemophilia), patients with intellectual disability, poorly controlled seizures, TMJ procedures, and oral sepsis; otherwise find out why GA is wanted. Postpone at least 2 weeks for an acute respiratory infection. Epinephrine in the local anesthetic can provoke dysrhythmias. Endocarditis prophylaxis only for prosthetic valves, congenital heart disease, previous endocarditis or heart transplant: amoxicillin 2 g PO or cefazolin 2 g IV 30–60 min before; prosthetic joints need none. Seizure patients: optimal therapy, anticonvulsant levels. Check nares for patency and loose teeth. Acetaminophen 1000 mg PO (children 10–15 mg/kg). Avoid long-acting sedatives; metoclopramide 10–20 mg IV (adult) reduces PONV from swallowed blood.",
+    room: "Standard monitors; IV 18 gauge × 1; NS or LR 4–6 mL/kg/h. Nasal tubes a size smaller, Magill forceps, nasal vasoconstrictor, throat pack, fiberoptic scope when the airway is difficult.",
+    airway:
+      "Nasotracheal intubation is usually requested, with a tube 0.5–1 mm smaller than the oral size; after induction, topical 4% cocaine on pledgets (4 mL maximum) or 0.05% oxymetazoline shrinks the mucosa (both can raise BP and cause dysrhythmias). Pass the tube blindly or with Magill forceps under direct laryngoscopy; it is often sewn to the septum. Difficult airway: awake nasal fiberoptic intubation, with glycopyrrolate 4 mcg/kg beforehand. A flexible reinforced LMA is an alternative (no epistaxis, throat pack or relaxant) if the surgeon agrees; it can get in the way and carries aspiration risk.",
+    maintenance:
+      "Standard maintenance (GETA). For sedation instead: dexmedetomidine 0.5 mcg/kg over 10 min then 0.5 mcg/kg/h with midazolam 0.03 mg/kg ± propofol 25 mcg/kg/min, which spares breathing. Maintain normovolemia and normothermia.",
+    positioning:
+      "Supine; pad pressure points and protect the eyes. The nasal tube is often sewn to the nasal septum. Jaffe gives the same supine position for TMJ, oral and restorative cases.",
+    concerns:
+      "Shared airway, aspiration of blood and debris, retained throat pack, epistaxis from the nasal tube, epinephrine-related dysrhythmia.",
+    postop:
+      "Remove the throat pack before extubation, and suspect a retained pack in any patient with airway obstruction afterwards. Swallowed blood causes PONV: metoclopramide 10–20 mg IV ± ondansetron 4 mg IV. Nonopioid analgesics first, oral opioids as backup. LMA out once awake and following commands.",
+    sources: ["jaffe6-4.0"],
+    related: ["setup-tmj-surgery", "setup-dental-restoration", "ponv"],
+  },
+  {
+    id: "setup-dental-restoration",
+    title: "Dental restoration under general anesthesia: case setup",
+    aliases: [
+      "dental rehabilitation",
+      "full mouth dental rehabilitation",
+      "dental under GA",
+      "multiple dental restorations",
+      "special needs dentistry",
+    ],
+    summary:
+      "Children with rampant caries and patients with intellectual disability or seizures: nasal intubation, throat pack, outpatient; check anticonvulsants and cardiac history.",
+    jaffeSection: "4.0",
+    procedure:
+      "Many restorations in one session under GA when caries are extensive, or for patients who cannot accept local anesthesia (most often intellectual disability). Ages 2 yr to adult; Down syndrome and seizures are common. 0.5–3 h, variable with the amount of work; blood loss minimal; PACU to home. Penicillin PO for 5 days. Risks: pain, swelling, aspiration of dental debris.",
+    preop:
+      "Usual reasons for GA or deep sedation instead of the dentist's local anesthetic: young children (some with congenital heart disease or hemophilia), patients with intellectual disability, poorly controlled seizures, TMJ procedures, and oral sepsis; otherwise find out why GA is wanted. Postpone at least 2 weeks for an acute respiratory infection. Epinephrine in the local anesthetic can provoke dysrhythmias. Endocarditis prophylaxis only for prosthetic valves, congenital heart disease, previous endocarditis or heart transplant: amoxicillin 2 g PO or cefazolin 2 g IV 30–60 min before; prosthetic joints need none. Seizure patients: optimal therapy, anticonvulsant levels. Check nares for patency and loose teeth. Acetaminophen 1000 mg PO (children 10–15 mg/kg). Avoid long-acting sedatives; metoclopramide 10–20 mg IV (adult) reduces PONV from swallowed blood.",
+    room: "Standard monitors; IV 18 gauge × 1; NS or LR 4–6 mL/kg/h. Nasal tubes a size smaller, Magill forceps, nasal vasoconstrictor, throat pack, fiberoptic scope when the airway is difficult.",
+    airway:
+      "Nasotracheal intubation is usually requested, with a tube 0.5–1 mm smaller than the oral size; after induction, topical 4% cocaine on pledgets (4 mL maximum) or 0.05% oxymetazoline shrinks the mucosa (both can raise BP and cause dysrhythmias). Pass the tube blindly or with Magill forceps under direct laryngoscopy; it is often sewn to the septum. Difficult airway: awake nasal fiberoptic intubation, with glycopyrrolate 4 mcg/kg beforehand. A flexible reinforced LMA is an alternative (no epistaxis, throat pack or relaxant) if the surgeon agrees; it can get in the way and carries aspiration risk.",
+    maintenance:
+      "Standard maintenance (GETA). For sedation instead: dexmedetomidine 0.5 mcg/kg over 10 min then 0.5 mcg/kg/h with midazolam 0.03 mg/kg ± propofol 25 mcg/kg/min, which spares breathing. Maintain normovolemia and normothermia.",
+    positioning:
+      "Supine; pad pressure points and protect the eyes. The nasal tube is often sewn to the nasal septum. Jaffe gives the same supine position for TMJ, oral and restorative cases.",
+    concerns:
+      "Aspiration of dental debris, retained throat pack, seizures, congenital heart disease in young children, epinephrine-related dysrhythmia.",
+    postop:
+      "Remove the throat pack before extubation, and suspect a retained pack in any patient with airway obstruction afterwards. Swallowed blood causes PONV: metoclopramide 10–20 mg IV ± ondansetron 4 mg IV. Nonopioid analgesics first, oral opioids as backup. LMA out once awake and following commands.",
+    sources: ["jaffe6-4.0"],
+    related: ["setup-oral-surgery", "setup-tmj-surgery", "ponv"],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({

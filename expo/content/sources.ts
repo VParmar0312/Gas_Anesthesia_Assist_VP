@@ -627,11 +627,26 @@ Object.assign(sources, {
     title:
       "Anesthesiologist's Manual of Surgical Procedures, 6th ed., section 3.0 (Otolaryngology–Head and Neck Surgery)",
     version:
-      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; introduction (surgeon's and anesthesiologist's perspectives), laryngoscopy, microlaryngoscopy and laser surgery, bronchoscopy, esophagoscopy, panendoscopy, tracheostomy and cricothyrotomy, epiglottitis, Zenker diverticulum, thyroplasty, tracheal and cricotracheal resection, laryngectomy, composite resection, neck dissection",
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; introduction (surgeon's and anesthesiologist's perspectives), laryngoscopy, microlaryngoscopy and laser surgery, bronchoscopy, esophagoscopy, panendoscopy, tracheostomy and cricothyrotomy, epiglottitis, Zenker diverticulum, thyroplasty, tracheal and cricotracheal resection, laryngectomy, composite resection, neck dissection, glossectomy, transoral robotic surgery, maxillectomy, salivary gland and cervical node surgery, sinus and nasal surgery, facial cosmetic surgery, otologic surgery, neurotology and skull base, sleep apnea surgery (files 460_ and 579_)",
     url: "",
     checked: "2026-12-03",
     scope:
       "Difficult airway prediction and shared-airway planning, LMA use, TIVA and remifentanil, controlled hypotension, jet ventilation and intermittent apnea, laser fire precautions and the airway fire drill, rigid bronchoscopy ventilation, tracheostomy tube handling and false passage, obstructing airway tumors, neck dissection hemodynamics (carotid sinus, QT, air embolism, postoperative hypertension)",
+  },
+});
+
+// M-J4.0 dental and oral surgery (read 3 December 2026; file 579_).
+Object.assign(sources, {
+  "jaffe6-4.0": {
+    id: "jaffe6-4.0",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., section 4.0 (Dental Surgery)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; temporomandibular joint surgery, oral surgery, dental restoration, with the anesthetic considerations for dental/oral surgery",
+    url: "",
+    checked: "2026-12-03",
+    scope:
+      "Indications for GA in dental patients, nasotracheal intubation and nasal vasoconstrictors, flexible LMA, throat packs, sedation recipe, endocarditis prophylaxis, anticonvulsant levels, PONV from swallowed blood",
   },
 });
 

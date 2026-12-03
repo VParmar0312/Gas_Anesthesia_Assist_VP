@@ -621,3 +621,20 @@ test("M-J3.0 neurotology and sleep apnea surgery setups carry Jaffe's key facts"
   assert.match(g("setup-osa-surgery").maintenance, /SBP below 100 mm Hg/);
   assert.match(g("setup-osa-surgery").room, /under 2000 mL for MMO/);
 });
+
+test("M-J4.0 dental setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.equal(caseSetups.filter((x) => x.jaffeSection === "4.0").length, 3);
+  assert.match(g("setup-oral-surgery").airway, /0\.5–1 mm smaller/);
+  assert.match(g("setup-oral-surgery").airway, /4 mL maximum/);
+  assert.match(g("setup-tmj-surgery").airway, /Assume a difficult airway/);
+  assert.match(g("setup-dental-restoration").postop, /retained pack/);
+  assert.match(
+    g("setup-dental-restoration").preop,
+    /amoxicillin 2 g PO or cefazolin 2 g IV/,
+  );
+  assert.match(
+    g("setup-oral-surgery").maintenance,
+    /dexmedetomidine 0\.5 mcg\/kg over 10 min/,
+  );
+});
