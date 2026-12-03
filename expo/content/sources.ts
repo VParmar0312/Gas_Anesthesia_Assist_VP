@@ -672,11 +672,11 @@ Object.assign(sources, {
     title:
       "Anesthesiologist's Manual of Surgical Procedures, 6th ed., section 6.1 (Cardiac Surgery)",
     version:
-      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; cardiopulmonary bypass, coronary artery bypass grafting, left ventricular aneurysmectomy, aortic valve replacement",
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; cardiopulmonary bypass, coronary artery bypass grafting, left ventricular aneurysmectomy, aortic valve replacement, mitral valve repair or replacement, tricuspid valve repair, septal myectomy, pacemaker insertion, pericardiectomy",
     url: "",
     checked: "2026-12-03",
     scope:
-      "Anticoagulation and ACT targets, conduct of bypass and weaning, protamine, bleeding management after bypass, myocardial O2 balance and ischemia treatment, induction for coronary and valve disease, hemodynamic goals for aortic stenosis and regurgitation",
+      "Anticoagulation and ACT targets, conduct of bypass and weaning, protamine, bleeding management after bypass, myocardial O2 balance and ischemia treatment, induction for coronary and valve disease, hemodynamic goals for aortic and mitral stenosis and regurgitation, tricuspid regurgitation and pulmonary hypertension, HOCM, pacemaker management and cautery, tamponade and constriction",
   },
 });
 

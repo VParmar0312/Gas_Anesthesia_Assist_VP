@@ -764,3 +764,22 @@ test("M-J6.1 mitral and tricuspid setups carry Jaffe's key facts", () => {
     /milrinone 0\.375–0\.75 mcg\/kg\/min/,
   );
 });
+
+test("M-J6.1 myectomy, pacemaker and pericardiectomy setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(g("setup-septal-myectomy").airway, /avoid ketamine/);
+  assert.match(
+    g("setup-pacemaker-insertion").room,
+    /isoproterenol 10–100 ng\/kg\/min/,
+  );
+  assert.match(
+    g("setup-pacemaker-insertion").maintenance,
+    /avoid hyperventilation/,
+  );
+  assert.match(
+    g("setup-pericardiectomy").airway,
+    /keep spontaneous ventilation until drained/,
+  );
+  assert.match(g("setup-pericardiectomy").preop, /SBP under 100 mm Hg/);
+  assert.equal(caseSetups.filter((x) => x.jaffeSection === "6.1").length, 9);
+});

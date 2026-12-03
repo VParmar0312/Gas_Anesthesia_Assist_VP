@@ -6464,6 +6464,105 @@ export const caseSetups: CaseSetup[] = [
     sources: ["jaffe6-6.1"],
     related: ["setup-mitral-valve", "setup-cpb"],
   },
+  {
+    id: "setup-septal-myectomy",
+    title:
+      "Septal myectomy for hypertrophic obstructive cardiomyopathy: case setup",
+    aliases: [
+      "septal myectomy",
+      "HOCM surgery",
+      "hypertrophic cardiomyopathy surgery",
+      "Morrow procedure",
+      "LVOT obstruction surgery",
+      "asymmetric septal hypertrophy",
+    ],
+    summary:
+      "Do not let the outflow tract obstruct: keep preload and afterload up, contractility and rate down, sinus rhythm; avoid sympathetic surges (no ketamine), inotropes and vasodilators; phenylephrine and esmolol are the treatments; pacing ready for heart block.",
+    jaffeSection: "6.1",
+    procedure:
+      "On CPB with cardioplegic arrest, through an aortotomy, a trough of hypertrophied septum below the right coronary orifice is excised (two parallel incisions about 1 cm apart), relieving LVOT obstruction, SAM and mitral regurgitation; mitral replacement is occasionally needed. Pacing wires placed at the start. About 2.5 h; blood loss about 150 mL; mortality 3–4%; complete heart block 5%, persistent MR 5%, new AI 2–5%, VSD under 1%. Cefazolin 2 g, repeat every 4 h.",
+    preop:
+      "Syncope, angina, CHF, palpitations. Dynamic LVOT obstruction from septal hypertrophy and SAM, made worse by lower preload or afterload, higher contractility or rate; stiff LV depends on preload and atrial contraction; septal and subendocardial ischemia risk; MR worsens with the same triggers. Continue beta-blockers and calcium channel blockers to the day of surgery. ECG (septal Q waves, LVH, SVT), echo, catheterization (gradient with provocation, CAD). Document syncope deficits; Hb/Hct, electrolytes. Anxiolysis is essential (midazolam 0.05–0.2 mg/kg IM, lorazepam 1–2 mg PO or diazepam 5–10 mg PO). Acetaminophen 1000 mg PO.",
+    room: "Arterial line before induction under generous local anesthetic; PA catheter after intubation (keep PCWP high-normal, SVR normal-to-high; a pacing PA catheter helps with conduction problems); TEE for filling, LVOT obstruction, MR and VSD after myectomy; urinary catheter. IV 14 gauge × 1–2; balanced salt 6–8 mL/kg/h; warm fluids. Phenylephrine, esmolol, cardioversion and reliable pacing including temporary ventricular leads.",
+    airway:
+      "Moderate-dose fentanyl 5–10 mcg/kg (avoid sufentanil, vasodilation) with etomidate 0.1–0.3 mg/kg, midazolam 50–350 mcg/kg or propofol 0.5–1 mg/kg; avoid ketamine (sympathetic stimulation); a volatile agent before intubation may help; vecuronium 0.1 mg/kg or rocuronium 0.6–1.0 mg/kg; no inotropes.",
+    maintenance:
+      "O₂, opioid (total fentanyl 10–20 mcg/kg) and volatile; midazolam for amnesia; antifibrinolytic. Avoid low preload, low afterload, high contractility, loss of sinus rhythm and tachycardia: volume and phenylephrine for low preload or afterload, phenylephrine for high contractility, esmolol for tachycardia; cardioversion for loss of sinus rhythm; pacing for heart block. A VSD after myectomy (TEE) must be repaired. Bypass (Jaffe's CPB section): baseline ACT 90–130 s; heparin 3 mg/kg (about 300 U/kg) by the surgeon into the atrium or a central line; ACT at 3 min, 400–500 s before bypass and over 400 s every 20–30 min on bypass. MAP about 70 or SBP under 100 for aortic cannulation. On bypass: stop ventilation once there is no pulmonary flow, pull the PA catheter back 4–5 cm, stop infusions, ABG within 5 min, check pupils, redose relaxant and amnestic. Flow 1.2–3 L/min/m², MAP 50–60 mm Hg, alpha-stat, Hct over 25 (24 or more to wean), K⁺ about 4.5 (4.5–5.5 to wean), glucose hourly with insulin over 160 mg/dL, urine over 1 mL/kg/h. Wean at 36 °C or more with sinus rhythm or AV pacing; protamine 1–1.3 mg per 100 U heparin, 10 mg test dose then over 10–20 min; ACT back to baseline; SBP up to 120.",
+    positioning:
+      "Supine for median sternotomy; pad pressure points and protect the eyes; temporary pacing wires are placed at the start of the case.",
+    concerns:
+      "Worsening LVOT obstruction with hypovolemia, vasodilation, catecholamines or tachycardia; complete heart block; iatrogenic VSD; new aortic insufficiency; persistent MR.",
+    postop:
+      "Pacing available for heart block; beta-blockers and calcium channel blockers are usually stopped; inotropes or vasodilators occasionally. A late murmur suggests a VSD needing repair. Tamponade: rising, equalized CVP and PA diastolic pressures, falling output and urine, echo; reexplore. To ICU sedated, intubated and ventilated; fast-track extubation, often within 6 h with lower-dose opioid technique. Dexmedetomidine preferred over propofol if sedation is needed. Multimodal analgesia limiting opioids; chest wall catheter or local infiltration. Watch for bleeding (rule out surgical cause and residual heparin, then platelets, check PT, PTT, fibrinogen, TEG), tamponade, ischemia, arrhythmias, cardiac failure. ECG, CXR, electrolytes, ABG, coagulation. Dexamethasone and ondansetron.",
+    sources: ["jaffe6-6.1"],
+    related: ["setup-mitral-valve", "setup-avr", "setup-cpb"],
+  },
+  {
+    id: "setup-pacemaker-insertion",
+    title: "Permanent pacemaker insertion: case setup",
+    aliases: [
+      "pacemaker insertion",
+      "permanent pacemaker",
+      "PPM",
+      "pacemaker generator change",
+      "epicardial pacemaker",
+      "dual chamber pacemaker",
+      "heart block pacemaker",
+    ],
+    summary:
+      "Usually local and light sedation; know the indication, the escape rhythm and the device; have temporary pacing working, atropine 0.5–2 mg and isoproterenol 10–100 ng/kg/min ready; monitor the pulse, not just the ECG, during cautery.",
+    jaffeSection: "6.1",
+    procedure:
+      "Transvenous leads by subclavian puncture or cephalic cutdown to the RV (single chamber) or the right atrium and RV (dual chamber) under fluoroscopy; leads tested for sensing and pacing thresholds, amplitude and resistance; generator in a subcutaneous pocket (often in the cath lab). Guidewire in the RV causes PVCs. About 1 h; minimal blood loss; ECG monitoring for 2–4 h and CXR for lead position; lead displacement and pneumothorax 1–2% each. Epicardial leads need GA. Cefazolin 2 g.",
+    preop:
+      "Indications: complete or second-degree heart block, sick sinus syndrome, less often tachyarrhythmias. CAD in about 50%, hypertension 20%, cardiomyopathy, CHF, valve disease; recent syncope or CHF. Know the escape rhythm and the planned device (five-position code) and how it can be controlled. Continue antiarrhythmics, diuretics and digoxin; check digoxin and antiarrhythmic levels. With an existing pacemaker, check type and function (a rate below the set rate may mean battery failure; Valsalva or carotid massage can unmask pacing); CXR for lead continuity. Without one, place a temporary transvenous pacemaker first in most cases. K⁺ affects thresholds (low: loss of capture; high: VT). Standard premedication.",
+    room: "Standard monitors (arterial line rarely); IV 16–18 gauge × 1; balanced salt 4–6 mL/kg/h. Working temporary pacemaker checked before induction (do not dislodge it in transport); atropine 0.5–2 mg and isoproterenol 10–100 ng/kg/min; magnet (check what it does on that device). Cautery: bipolar if possible, grounding pad on the leg, low output, short bursts.",
+    airway:
+      "Local anesthesia with MAC for transvenous leads. GA (epicardial leads): propofol 1–2 mg/kg or etomidate 0.2–0.3 mg/kg with fentanyl 1–2 mcg/kg; vecuronium 0.1 mg/kg or rocuronium 1 mg/kg.",
+    maintenance:
+      "Standard; avoid hyperventilation (lowers K⁺ and can cause loss of capture); volatile agents with caution (they prolong AV conduction). Cautery can inhibit or disturb pacing: watch the ECG and a pulse waveform (electrical activity does not mean output); magnet for asynchronous mode if appropriate.",
+    positioning:
+      "Supine on a fluoroscopy table; the left subclavicular area is the usual site. Pad pressure points and protect the eyes.",
+    concerns:
+      "Asystole or heart block if pacing fails or leads dislodge, cautery interference, pneumothorax or hemothorax, air embolism, tamponade.",
+    postop:
+      "Extubate at the end if GA was used. ECG and CXR (lead position, pneumothorax). Watch for lead dislodgement, arrhythmias and tamponade. Multimodal analgesia limiting opioids; dexamethasone and ondansetron.",
+    sources: ["jaffe6-6.1"],
+    related: ["setup-septal-myectomy", "setup-cpb"],
+  },
+  {
+    id: "setup-pericardiectomy",
+    title:
+      "Pericardiectomy and pericardial window (constriction and tamponade): case setup",
+    aliases: [
+      "pericardiectomy",
+      "constrictive pericarditis",
+      "pericardial window",
+      "cardiac tamponade surgery",
+      "subxiphoid window",
+      "pericardial effusion drainage",
+    ],
+    summary:
+      "Keep it full, fast and squeezing: high preload, avoid bradycardia, preserve contractility; with tamponade keep spontaneous ventilation until drained (positive pressure can cause arrest), consider draining under local first, prep and drape before induction; CPB on standby.",
+    jaffeSection: "6.1",
+    procedure:
+      "Constriction: removal of parietal and visceral pericardium from both ventricles through median sternotomy or left anterolateral thoracotomy (left chest elevated); dense adhesions make it slow and bloody; CPB for instability (more bleeding). 2–5 h; blood loss 100–500 mL but rapid loss is a major cause of death; mortality 5–15%, mostly cardiac failure; low output may persist. A pericardial window relieves tamponade but not constriction. Cefazolin 2 g, repeat every 4 h.",
+    preop:
+      "Distinguish tamponade from constriction (echo): pulsus paradoxus and electrical alternans favor tamponade; Kussmaul sign and a dip-and-plateau RV trace favor constriction. Severity: HR over 100, SBP under 100 mm Hg and filling pressure over 15 mm Hg are probably significant. Look for cardiomyopathy, CAD and valve disease (TB, radiation, lupus). Drain significant pleural effusions. Hepatic congestion (LFTs, PT, PTT), ascites and urgency: full-stomach precautions. Renal failure (renally cleared relaxants). Correct coagulopathy with FFP and platelets; Hb/Hct, platelets; type and cross 2–4 units. Little or no premedication (midazolam 0.05–0.2 mg/kg IM at most); H2 blocker, metoclopramide 10 mg IV, sodium citrate 30 mL.",
+    room: "Arterial line before induction under local; CVP or PA catheter after intubation; TEE (filling and relief of constriction); urinary catheter. IV 14 gauge (or 7 Fr) × 1–2; warm fluids; type and cross 2–4 units; CPB on standby for every pericardiectomy. Inotropes (dopamine, isoproterenol, epinephrine) and vasodilators ready.",
+    airway:
+      "Consider pericardiocentesis or a window under local before induction; even a little drainage can help dramatically. Ketamine 1–2 mg/kg or etomidate 0.2–0.3 mg/kg ± fentanyl 5–10 mcg/kg by status. Tamponade: keep spontaneous ventilation until drained. Otherwise succinylcholine 1 mg/kg with cricoid pressure (full stomach) or vecuronium 0.1 mg/kg. Unstable patients: prep, drape and have surgeons ready before induction.",
+    maintenance:
+      "Opioid (total fentanyl 10–20 mcg/kg), low-dose volatile and midazolam in 100% O₂. Maintain high preload, avoid and treat bradycardia, preserve contractility; inotropes as needed; avoid alpha agonists unless needed for coronary perfusion. Opening the pericardium in acute tamponade can cause sudden hypertension (vasodilators, more anesthetic). Myocardial function recovers slowly after constriction is relieved; treat coagulopathy aggressively. Antifibrinolytic if CPB is used. Bypass (Jaffe's CPB section): baseline ACT 90–130 s; heparin 3 mg/kg (about 300 U/kg) by the surgeon into the atrium or a central line; ACT at 3 min, 400–500 s before bypass and over 400 s every 20–30 min on bypass. MAP about 70 or SBP under 100 for aortic cannulation. On bypass: stop ventilation once there is no pulmonary flow, pull the PA catheter back 4–5 cm, stop infusions, ABG within 5 min, check pupils, redose relaxant and amnestic. Flow 1.2–3 L/min/m², MAP 50–60 mm Hg, alpha-stat, Hct over 25 (24 or more to wean), K⁺ about 4.5 (4.5–5.5 to wean), glucose hourly with insulin over 160 mg/dL, urine over 1 mL/kg/h. Wean at 36 °C or more with sinus rhythm or AV pacing; protamine 1–1.3 mg per 100 U heparin, 10 mg test dose then over 10–20 min; ACT back to baseline; SBP up to 120.",
+    positioning:
+      "Supine for sternotomy, or supine with the left chest elevated for anterolateral thoracotomy; pad pressure points and protect the eyes.",
+    concerns:
+      "Cardiovascular collapse at induction or with positive pressure in tamponade, rapid hemorrhage during dissection, low output after relief of constriction, arrhythmias, coagulopathy.",
+    postop:
+      "Window patients improve with drainage and can be extubated in the OR; after pericardiectomy, ICU with ventilation for 4–24 h; arrhythmias and myocardial depression may persist; dopamine 5–10 mcg/kg/min may be needed for 24–48 h, and normal function can take 4–6 weeks. To ICU sedated, intubated and ventilated; fast-track extubation, often within 6 h with lower-dose opioid technique. Dexmedetomidine preferred over propofol if sedation is needed. Multimodal analgesia limiting opioids; chest wall catheter or local infiltration. Watch for bleeding (rule out surgical cause and residual heparin, then platelets, check PT, PTT, fibrinogen, TEG), tamponade, ischemia, arrhythmias, cardiac failure. ECG, CXR, electrolytes, ABG, coagulation. Dexamethasone and ondansetron.",
+    sources: ["jaffe6-6.1"],
+    related: ["setup-cardiac-trauma", "setup-cpb", "setup-mitral-valve"],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({
