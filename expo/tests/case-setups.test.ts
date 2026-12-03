@@ -710,3 +710,21 @@ test("M-J5.0 lung lavage and EBUS setups carry Jaffe's key facts", () => {
   assert.match(g("setup-ebus").airway, /8\.5 mm \(women\) or 9\.0 mm \(men\)/);
   assert.match(g("setup-ebus").room, /ECG electrodes away from the sternum/);
 });
+
+test("M-J5.0 flexible and interventional bronchoscopy setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(g("setup-flexible-bronchoscopy").airway, /2% lidocaine 2–4 mL/);
+  assert.match(g("setup-flexible-bronchoscopy").room, /8\.0 mm or larger/);
+  assert.match(
+    g("setup-interventional-bronchoscopy").maintenance,
+    /FiO₂ under 0\.4/,
+  );
+  assert.match(
+    g("setup-interventional-bronchoscopy").maintenance,
+    /up to 20 L\/min/,
+  );
+  assert.match(
+    g("setup-interventional-bronchoscopy").postop,
+    /up to 48 h later/,
+  );
+});

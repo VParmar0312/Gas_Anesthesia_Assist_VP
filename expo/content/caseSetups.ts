@@ -6078,6 +6078,86 @@ export const caseSetups: CaseSetup[] = [
       "setup-panendoscopy",
     ],
   },
+  {
+    id: "setup-flexible-bronchoscopy",
+    title:
+      "Flexible bronchoscopy under sedation or general anesthesia: case setup",
+    aliases: [
+      "flexible bronchoscopy",
+      "fiberoptic bronchoscopy",
+      "FOB",
+      "transbronchial biopsy",
+      "airway topicalization",
+      "bronchoalveolar lavage bronchoscopy",
+    ],
+    summary:
+      "Topicalize well (transtracheal 2% lidocaine 2–4 mL, superior laryngeal blocks, 4% spray) and watch the local anesthetic total; under GA use an 8.0 mm or larger tube or an LMA, and beware intrinsic PEEP from the scope.",
+    jaffeSection: "5.0",
+    procedure:
+      "Diagnostic and therapeutic flexible bronchoscopy (inspection, transbronchial biopsy, lavage); often done by pulmonologists with topical anesthesia and sedation. Laser ablation, stents and balloon dilation need GA. Under GA the scope goes through an 8.0 mm or larger tube; often done through a single-lumen tube before lung resection. Under 30 min; PACU to home. Risks: barotrauma, airway obstruction, pneumothorax.",
+    preop:
+      "From asymptomatic to severe distress; lung cancer, hemoptysis, airway obstruction, foreign body, papillomatosis. ABG with distress, rest dyspnea or poor tolerance (higher risk with PaO₂ under 70 mm Hg or PaCO₂ over 45); PFT with flow-volume loop for airway lesions; CXR; ECG; cardiology input for unstable or poorly controlled disease. Lambert-Eaton syndrome with lung cancer: succinylcholine resistance, nondepolarizer sensitivity; use a nerve stimulator. Hct; type and cross only if bleeding risk is high. Anxious patients, those with respiratory compromise, and those with reflux or aspiration risk are poor candidates for awake bronchoscopy. Glycopyrrolate 0.2 mg IV; light sedation only.",
+    room: "Standard monitors; IV 18 gauge × 1; balanced salt 2 mL/kg/h (restrict). Lidocaine 4% spray or nebulizer, viscous 4%, 2% for blocks and 1% through the scope; Krause forceps and pledgets; Patil-Syracuse mask; Ovassapian airway; resuscitation equipment for local anesthetic toxicity. Tubes 8.0 mm or larger, or ProSeal LMA size 2.5 or larger; pediatric scope if the tube is under 8.0 mm.",
+    airway:
+      "Sedated: midazolam 1–2 mg and/or fentanyl 50–100 mcg IV; nasal route often better tolerated. Transtracheal block: needle through the cricothyroid membrane, aspirate air, inject 2% lidocaine 2–4 mL and withdraw quickly (the cough spreads it). Superior laryngeal nerve blocks: needle anterior to the superior cornu of the thyroid cartilage, aspirate, 2% lidocaine 2 mL each side. Topical: 4% lidocaine to palate, pharynx, larynx and trachea, gargled viscous lidocaine, pledgets in each piriform fossa; 1% lidocaine through the scope channel for the trachea. GA: almost any technique, including LMA (lets the proximal airway be seen).",
+    maintenance:
+      "Sedation or GA as above, 100% O₂ through a Patil-Syracuse mask when awake. Limit suctioning through the scope (it lowers FiO₂ and FRC and causes hypoxemia). Under GA the scope in the tube raises resistance and can cause intrinsic PEEP, dynamic hyperinflation and hypotension (tamponade).",
+    positioning:
+      "Supine, as in Jaffe's summary for all bronchoscopy; pad pressure points and protect the eyes. The shoulder roll is for rigid bronchoscopy only.",
+    concerns:
+      "Local anesthetic toxicity, hypoxemia from suctioning, aspiration, intrinsic PEEP with the scope in the tube, bleeding after biopsy, pneumothorax.",
+    postop:
+      "Nothing by mouth for several hours if blocks or topical anesthesia removed the gag reflex. Minimal pain. CXR in recovery for atelectasis, pneumothorax and mediastinal emphysema; humidified O₂.",
+    sources: ["jaffe6-5.0"],
+    related: [
+      "setup-interventional-bronchoscopy",
+      "setup-ebus",
+      "setup-rigid-bronchoscopy",
+      "last",
+    ],
+  },
+  {
+    id: "setup-interventional-bronchoscopy",
+    title:
+      "Rigid and laser bronchoscopy (tumor debulking, stents, dilation, foreign body): case setup",
+    aliases: [
+      "rigid bronchoscopy thoracic",
+      "laser bronchoscopy",
+      "Nd:YAG laser airway",
+      "airway stent",
+      "tracheal stent",
+      "central airway obstruction",
+      "tumor debulking bronchoscopy",
+      "bronchial dilation",
+      "photodynamic therapy airway",
+      "foreign body bronchoscopy adult",
+    ],
+    summary:
+      "Define the obstruction first; proximal lesions: awake fiberoptic or inhalational induction, no relaxant until the airway is secure; TIVA; FiO₂ under 0.4 and no N₂O while lasering; ventilate through the side arm or by jet; keep a blocker ready for bleeding.",
+    jaffeSection: "5.0",
+    procedure:
+      "Rigid bronchoscopy for hemoptysis, dilation of strictures, mechanical or laser debulking, stents and foreign bodies: head and neck extended, eyes, teeth and gums protected, epiglottis lifted without levering on the teeth; ventilation through the side arm (no cuff; high volumes), interrupted when the lens is removed for suction or biopsy; Venturi jet for long lens-off periods. Nd:YAG laser (through rigid or flexible scopes) ablates central tumors; CO₂ laser for superficial upper airway lesions; photodynamic therapy has no fire risk. Under 30 min (rigid) to about 1 h (laser); mortality about 5% for laser cases. Risks: tooth damage, tracheal laceration, pneumomediastinum, esophageal perforation, airway fire, hemorrhage, perforation.",
+    preop:
+      "From asymptomatic to severe distress; lung cancer, hemoptysis, airway obstruction, foreign body, papillomatosis. ABG with distress, rest dyspnea or poor tolerance (higher risk with PaO₂ under 70 mm Hg or PaCO₂ over 45); PFT with flow-volume loop for airway lesions; CXR; ECG; cardiology input for unstable or poorly controlled disease. Lambert-Eaton syndrome with lung cancer: succinylcholine resistance, nondepolarizer sensitivity; use a nerve stimulator. Hct; type and cross only if bleeding risk is high. Laser debulking is usually for an unresectable central airway mass: study CXR and CT (site and severity), PFTs with flow-volume loops and ABG to choose tube size and judge the risk of obstruction at induction. Transfuse for Hct under 25% (30% with CAD). Minimal premedication; avoid respiratory depressants; glycopyrrolate.",
+    room: "Standard monitors; IV 14–16 gauge × 1–2 (perforation of a major vessel can cause massive bleeding); balanced salt 1–2 mL/kg/h. Rigid bronchoscopes, jet (Sanders) or high-frequency ventilator; laser-safe tubes (saline cuff with methylene blue, no petroleum lubricant), laser eye shields for the patient and staff glasses, filter masks; bronchial blocker, uncut tubes and a DLT for bleeding; topical epinephrine; transcutaneous CO₂ or ABGs for long cases (ETCO₂ is diluted at the sample port).",
+    airway:
+      "Distal or no obstruction: standard induction. Proximal obstruction: awake bronchoscopy to judge intubation; awake fiberoptic intubation is safest; inhalational induction with spontaneous ventilation for less severe obstruction; no relaxant until the airway is secured. Rigid bronchoscopy: preoxygenate well; standard or rapid-sequence induction with succinylcholine 1 mg/kg or rocuronium 0.3–0.6 mg/kg; little opioid (consider remifentanil 1 mcg/kg).",
+    maintenance:
+      "TIVA preferred (suctioning makes volatile delivery unreliable and pollutes the room): propofol 50–150 mcg/kg/min and remifentanil 0.1–0.3 mcg/kg/min. Relaxation is required for rigid bronchoscopy and laser use (short-acting nondepolarizer, or a succinylcholine infusion 1 g/250 mL with phase II block above 5–6 mg/kg). Side-arm ventilation by hand with flows up to 20 L/min; hyperventilate before apneic periods; adjust for one-lung ventilation when the scope enters a bronchus; O₂ flush dilutes the volatile. Jet or high-frequency ventilation needs TIVA and gives variable FiO₂. During laser: air-O₂ with FiO₂ under 0.4 (Jaffe also gives 0.30), no N₂O. Hypoxemia: surgeon withdraws into the trachea or stops; remove the scope and ventilate by mask or tube if it persists. Major bleeding: uncut tube or DLT into the healthy bronchus, blocker, thoracotomy. Airway fire: stop ventilation, remove O₂, remove the tube, saline, suction, mask then reintubate, bronchoscopy, consider steroids. Venous air embolism: stop the laser, aspirate if possible, volume and vasopressors.",
+    positioning:
+      "Supine with a shoulder roll and head and neck extended for rigid bronchoscopy; protect eyes (laser shields), teeth and gums; pad pressure points.",
+    concerns:
+      "Complete obstruction at induction, hypoxemia and hypercarbia (ETCO₂ unreliable), airway fire, massive bleeding, perforation with pneumothorax, pneumomediastinum or tamponade, venous air embolism.",
+    postop:
+      "Secure the airway with an LMA, i-gel or tube at the end until awake with reflexes; emergence can be stormy (coughing up blood and secretions); early suction and lidocaine 1 mg/kg IV; remifentanil helps a smooth wake-up. Recover sitting with humidified O₂. Dexamethasone 6–8 mg for airway edema, nebulized racemic epinephrine; edema, bleeding or obstruction can appear up to 48 h later. CXR. Dexamethasone and ondansetron for PONV.",
+    sources: ["jaffe6-5.0"],
+    related: [
+      "setup-rigid-bronchoscopy",
+      "setup-flexible-bronchoscopy",
+      "setup-microlaryngoscopy",
+      "failed-airway",
+    ],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({
