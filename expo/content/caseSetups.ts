@@ -6695,6 +6695,79 @@ export const caseSetups: CaseSetup[] = [
     sources: ["jaffe6-6.2"],
     related: ["setup-avr", "setup-port-access-mitral", "setup-cpb"],
   },
+  {
+    id: "setup-thoracic-aortic-aneurysm",
+    title:
+      "Thoracic aortic aneurysm repair (ascending, arch, descending): case setup",
+    aliases: [
+      "thoracic aortic aneurysm",
+      "ascending aortic aneurysm",
+      "aortic root replacement",
+      "Bentall",
+      "valve-sparing root replacement",
+      "aortic arch replacement",
+      "hemiarch",
+      "descending thoracic aneurysm open",
+      "circulatory arrest",
+    ],
+    summary:
+      "Plan arterial lines around the cannulation and the lesion; ascending and arch on CPB with circulatory arrest and cerebral perfusion; descending through a left thoracotomy with lung isolation, partial bypass or shunt, CSF drain and short clamp time; control BP throughout.",
+    jaffeSection: "6.3",
+    procedure:
+      "Ascending: full CPB, graft from the sinotubular ridge to the innominate, or composite valved conduit or valve-sparing root replacement with coronary reimplantation (Marfan, annuloaortic ectasia); cross-clamp 40–120 min, 2.5–5 h, blood loss 300–400 mL; mortality 5–10%, stroke 4–6%, renal failure 5–10%. Arch: total CPB with femoral or axillary inflow and circulatory arrest, classically at 15–18 °C, now often 24–28 °C with antegrade (innominate or axillary, unilateral or bilateral) or retrograde cerebral perfusion; vessels reimplanted on an island; arrest 30–45 min, 4–6 h, blood loss 400–700 mL; mortality 10–15%. Descending (endovascular repair preferred when possible): left posterolateral thoracotomy, partial or full bypass (left atrium or femoral vein to femoral artery), clamps above and below, interposition graft; clamp 25–45 min, 2.5–4.5 h. Cefazolin 2 g (3 g over 120 kg).",
+    preop:
+      "Atherosclerosis and hypertension; Marfan or Loeys-Dietz syndrome; ascending and arch aneurysms can cause AR and CHF or coronary compression; recurrent laryngeal palsy (hoarseness); tracheal or left bronchial compression (CT: intubation, DLT and TEE risks); hemoptysis or hemothorax means leaking. Document a full neurologic exam including hip flexion strength (spinal cord ischemia). Renal function; celiac or mesenteric involvement (acidosis, lactate). PT, PTT, Hb; autologous donation if time allows. Treat pain and anxiety without obtundation (morphine 0.1 mg/kg ± midazolam 0.025–0.1 mg/kg IV); rupture or dissection: full stomach. Enhanced recovery: prehabilitation, fast-track extubation, opioid-sparing multimodal analgesia, goal-directed therapy, euglycemia, delirium screening, temperature 35–38 °C.",
+    room: "IV 14 gauge to 7 Fr × 2; balanced salt 6–8 mL/kg/h; warm fluids; cross-match 6–8 units; expect large blood loss. Arterial line site planned with the surgeon: left arm if innominate or axillary cannulation (right radial reads falsely on bypass); left arm or femoral when the right subclavian is involved; femoral for arch lesions; up to three lines (both arms and a femoral for distal pressure). CVP, PA catheter optional; urinary catheter; TEE (caution with esophageal compression; the probe can worsen tracheal compression); core and nasopharyngeal or bilateral tympanic temperatures; EEG or evoked potentials for arch lesions, SSEPs and MEPs for descending lesions; cerebral oximetry (false readings possible). Descending lesions: DLT or blocker, lumbar CSF drain, thoracic epidural.",
+    airway:
+      "Control BP and contractility before induction: NTG or nitroprusside to SBP 105–115 and esmolol to HR 60–80; give fluid if needed; with hemopericardium, induce with extreme caution and support in advance (tamponade collapse). Blunt laryngoscopy: fentanyl 10–15 mcg/kg or sufentanil 1–2 mcg/kg with etomidate 0.1–0.3 mg/kg, esmolol 5–10 mg or nitroprusside 25–50 mcg boluses, lidocaine 1.5 mg/kg; vecuronium 0.1 mg/kg or rocuronium. Full stomach: modified rapid sequence (cricoid pressure with gentle manual ventilation) to combine speed with BP control. Ascending and arch: single-lumen tube. Descending: lung isolation needed, but a left DLT may be hard to place past a compressed left main bronchus and risks rupture, so a blocker or right DLT may be preferred; confirm with the fiberoptic scope.",
+    maintenance:
+      "O₂, opioid and benzodiazepine (midazolam 100 mcg/kg) with low-dose isoflurane 0.3–0.5% or sevoflurane 0.5–1%; MAP 60–80 and HR under 80 (esmolol) with vasodilators, vasopressors or inotropes as needed; antifibrinolytic. Ascending and arch: hypothermic CPB (bypass page); circulatory arrest with cerebral protection: hypothermia, hydrocortisone 100 mg or dexamethasone 8 mg, head surface-cooled (protect eyes and ears from cold injury), EEG silence, tympanic temperature, no hyperglycemia, alpha-stat, maintained relaxation; antegrade or retrograde cerebral perfusion (retrograde: keep CVP under 20 mm Hg; unilateral antegrade: watch left cerebral oximetry or EEG). Descending: mannitol 0.5 g/kg and furosemide 20–40 mg before clamping; shunt or partial (left heart) bypass for distal perfusion, with pressures above and below the clamp; clamping causes hypertension, ischemia and LV failure (nitroprusside or NTG 0.5–2 mcg/kg/min); clamp time under 30 min with CSF drainage to protect the cord; serial ABGs for acidosis; before unclamping fill to CVP or PCWP 2–5 mm Hg above baseline, correct acidosis, have vasopressors, release over 1–2 min; then furosemide 1 mg/kg if stable, dopamine as needed. Mannitol 0.25–0.5 g/kg if renal perfusion is compromised.",
+    positioning:
+      "Ascending and arch: supine with a shoulder roll. Descending: right lateral decubitus (left side up) on a beanbag, axillary roll, pillow between the knees. Pad pressure points and protect the eyes.",
+    concerns:
+      "Rupture at induction, cerebral injury with circulatory arrest, spinal cord ischemia and paraplegia, renal and mesenteric ischemia, unclamping shock, massive bleeding and coagulopathy, difficult lung isolation.",
+    postop:
+      "ICU sedated and ventilated 6–48 h; exchange the DLT for a single-lumen tube unless bleeding continues from the left lung. MAP 60–80 and HR under 100 to protect the graft. Watch for paraplegia (anterior spinal artery syndrome), renal failure, bowel ischemia (acidosis, lactate), stroke, MI, respiratory failure and coagulopathy. Thoracic epidural after documenting normal cord function and coagulation; PCA. Dexmedetomidine for sedation; dexamethasone and ondansetron.",
+    sources: ["jaffe6-6.3"],
+    related: ["setup-aortic-dissection", "setup-cpb", "setup-avr"],
+  },
+  {
+    id: "setup-aortic-dissection",
+    title:
+      "Acute aortic dissection repair (type A and open type B): case setup",
+    aliases: [
+      "aortic dissection",
+      "type A dissection",
+      "type B dissection",
+      "Stanford A",
+      "acute dissection repair",
+      "dissection with tamponade",
+    ],
+    summary:
+      "Before induction: SBP 105–115 (NTG or nitroprusside) and HR 60–80 (esmolol); blunt laryngoscopy hard; tamponade can collapse at induction; arterial lines where the dissection allows; large-bore access and 6–8 units; then manage as thoracic aortic repair.",
+    jaffeSection: "6.3",
+    procedure:
+      "Type A (ascending and arch): emergency median sternotomy (mortality about 1% per hour for 48 h untreated); arterial inflow via axillary (antegrade, time-consuming), ascending aorta (true lumen, rupture risk) or femoral (malperfusion and embolism risk); cooling, circulatory arrest with cerebral perfusion if the arch is repaired, layers reapproximated with Teflon felt, graft, root reconstruction (valve salvaged in about 85%). Type B: surgery for young patients, uncontrolled pain, expansion, extravasation or branch compromise; left thoracotomy with partial bypass. 3–5 h; blood loss 400–800 mL; mortality 10–25%; paraplegia 5% after descending repair. Cefazolin 2 g (3 g over 120 kg).",
+    preop:
+      "Sudden tearing chest or back pain; tamponade, acute AR, cardiogenic shock, MI or rupture; pulse deficits limit arterial line and cannulation sites; neurologic deficits (carotid hypoperfusion means immense risk; spinal cord in type B); renal and bowel malperfusion (urine, creatinine, acidosis, lactate); coagulopathy. ECG (ischemia, low voltage), echo or TEE (flap, lumens, AR, effusion), CT. Initial medical therapy: nitroprusside, clevidipine or nicardipine with esmolol. Elective type B patients may get a thoracic epidural and lumbar drain the night before. Full stomach; cautious vasodilators; midazolam 0.025–0.05 mg/kg IV for anxiety without obtundation.",
+    room: "IV 14 gauge to 7 Fr × 2; balanced salt 6–8 mL/kg/h; warm fluids; cross-match 6–8 units; expect large blood loss. Arterial line site planned with the surgeon: left arm if innominate or axillary cannulation (right radial reads falsely on bypass); left arm or femoral when the right subclavian is involved; femoral for arch lesions; up to three lines (both arms and a femoral for distal pressure). CVP, PA catheter optional; urinary catheter; TEE (caution with esophageal compression; the probe can worsen tracheal compression); core and nasopharyngeal or bilateral tympanic temperatures; EEG or evoked potentials for arch lesions, SSEPs and MEPs for descending lesions; cerebral oximetry (false readings possible). Descending lesions: DLT or blocker, lumbar CSF drain, thoracic epidural.",
+    airway:
+      "Control BP and contractility before induction: NTG or nitroprusside to SBP 105–115 and esmolol to HR 60–80; give fluid if needed; with hemopericardium, induce with extreme caution and support in advance (tamponade collapse). Blunt laryngoscopy: fentanyl 10–15 mcg/kg or sufentanil 1–2 mcg/kg with etomidate 0.1–0.3 mg/kg, esmolol 5–10 mg or nitroprusside 25–50 mcg boluses, lidocaine 1.5 mg/kg; vecuronium 0.1 mg/kg or rocuronium. Full stomach: modified rapid sequence (cricoid pressure with gentle manual ventilation) to combine speed with BP control. Ascending and arch: single-lumen tube. Descending: lung isolation needed, but a left DLT may be hard to place past a compressed left main bronchus and risks rupture, so a blocker or right DLT may be preferred; confirm with the fiberoptic scope.",
+    maintenance:
+      "O₂, opioid and benzodiazepine (midazolam 100 mcg/kg) with low-dose isoflurane 0.3–0.5% or sevoflurane 0.5–1%; MAP 60–80 and HR under 80 (esmolol) with vasodilators, vasopressors or inotropes as needed; antifibrinolytic. Ascending and arch: hypothermic CPB (bypass page); circulatory arrest with cerebral protection: hypothermia, hydrocortisone 100 mg or dexamethasone 8 mg, head surface-cooled (protect eyes and ears from cold injury), EEG silence, tympanic temperature, no hyperglycemia, alpha-stat, maintained relaxation; antegrade or retrograde cerebral perfusion (retrograde: keep CVP under 20 mm Hg; unilateral antegrade: watch left cerebral oximetry or EEG). Descending: mannitol 0.5 g/kg and furosemide 20–40 mg before clamping; shunt or partial (left heart) bypass for distal perfusion, with pressures above and below the clamp; clamping causes hypertension, ischemia and LV failure (nitroprusside or NTG 0.5–2 mcg/kg/min); clamp time under 30 min with CSF drainage to protect the cord; serial ABGs for acidosis; before unclamping fill to CVP or PCWP 2–5 mm Hg above baseline, correct acidosis, have vasopressors, release over 1–2 min; then furosemide 1 mg/kg if stable, dopamine as needed. Mannitol 0.25–0.5 g/kg if renal perfusion is compromised.",
+    positioning:
+      "Ascending and arch: supine with a shoulder roll. Descending: right lateral decubitus (left side up) on a beanbag, axillary roll, pillow between the knees. Pad pressure points and protect the eyes.",
+    concerns:
+      "Extension or rupture with hypertension at laryngoscopy, tamponade collapse at induction, malperfusion (brain, cord, kidneys, gut), coronary involvement, massive bleeding and coagulopathy, paraplegia.",
+    postop:
+      "ICU sedated and ventilated 6–48 h; exchange the DLT for a single-lumen tube unless bleeding continues from the left lung. MAP 60–80 and HR under 100 to protect the graft. Watch for paraplegia (anterior spinal artery syndrome), renal failure, bowel ischemia (acidosis, lactate), stroke, MI, respiratory failure and coagulopathy. Thoracic epidural after documenting normal cord function and coagulation; PCA. Dexmedetomidine for sedation; dexamethasone and ondansetron.",
+    sources: ["jaffe6-6.3"],
+    related: [
+      "setup-thoracic-aortic-aneurysm",
+      "setup-cpb",
+      "setup-pericardiectomy",
+    ],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({

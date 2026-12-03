@@ -695,6 +695,21 @@ Object.assign(sources, {
   },
 });
 
+// M-J6.3 vascular surgery (read 3 December 2026; file 751_, continues in 913_).
+Object.assign(sources, {
+  "jaffe6-6.3": {
+    id: "jaffe6-6.3",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., section 6.3 (Vascular Surgery)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; repair of thoracic aortic aneurysms, repair of acute aortic dissections",
+    url: "",
+    checked: "2026-12-03",
+    scope:
+      "Blood pressure and heart rate control before induction, arterial line planning around cannulation, cerebral protection with circulatory arrest, spinal cord and renal protection, cross-clamp and unclamping management, lung isolation with aortic compression",
+  },
+});
+
 // M-J1.4 carotid endarterectomy (read 3 December 2026; file 300_).
 Object.assign(sources, {
   "jaffe6-1.4": {

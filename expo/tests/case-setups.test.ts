@@ -799,3 +799,17 @@ test("M-J6.2 minimally invasive cardiac setups carry Jaffe's key facts", () => {
   assert.match(g("setup-tavr").preop, /18–29 mm/);
   assert.equal(caseSetups.filter((x) => x.jaffeSection === "6.2").length, 4);
 });
+
+test("M-J6.3 thoracic aortic setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(g("setup-aortic-dissection").airway, /SBP 105–115/);
+  assert.match(g("setup-aortic-dissection").room, /6–8 units/);
+  assert.match(
+    g("setup-thoracic-aortic-aneurysm").maintenance,
+    /clamp time under 30 min/,
+  );
+  assert.match(
+    g("setup-thoracic-aortic-aneurysm").maintenance,
+    /release over 1–2 min/,
+  );
+});
