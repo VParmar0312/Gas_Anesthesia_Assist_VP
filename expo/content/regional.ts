@@ -1,4 +1,10 @@
 import type { Entry } from "./catalog";
+import {
+  BlockDetail,
+  blockDetails,
+  LOCAL_ANESTHETIC_GUIDE,
+  LOCAL_ANESTHETIC_GUIDE_SOURCES,
+} from "./blockDetails";
 /**
  * Phase H: regional anesthesia atlas, one record per block (H-07 onward). Each block becomes a Library topic with the
  * same sections, so every block reads the same way. Images come later under the licence policy (H-02, H-03, H-31);
@@ -439,23 +445,51 @@ export const blocks: Block[] = [
   },
 ];
 
-export const blockEntries: Entry[] = blocks.map((b) => ({
-  id: b.id,
-  kind: "topic",
-  title: b.title,
-  summary: b.summary,
-  aliases: [...b.aliases, "regional", "nerve block"],
-  sources: b.sources,
-  quick: [
-    { title: "Indications", body: b.indications },
-    { title: "Ultrasound and needle", body: b.ultrasound },
-    { title: "Volume", body: b.volume },
-  ],
-  learn: [
-    { title: "Anatomy", body: b.anatomy },
-    { title: "Complications and cautions", body: b.cautions },
-  ],
-  // H-05, H-06: every block page links to the volume planner (agent, volume, fraction of the G-12 maximum), the
-  // maximum by weight, and the LAST protocol.
-  related: [...new Set([...b.related, ...BLOCK_SAFETY_LINKS])],
-}));
+// H-38: where a block has structured fields (content/blockDetails.ts), they lead the quick view and the chapter's
+// technique text moves to "learn"; every block also shows the shared local anesthetic panel.
+const detailSections = (d: BlockDetail) => [
+  ...(d.position ? [{ title: "Position", body: d.position }] : []),
+  { title: "Probe and view", body: d.probe },
+  {
+    title: "What to identify on ultrasound",
+    body: d.findOnScreen.map((x) => `• ${x}`).join("\n"),
+  },
+  ...(d.needle ? [{ title: "Needle", body: d.needle }] : []),
+  { title: "Local anesthetic for this block", body: d.localAnesthetic },
+];
+
+export const blockEntries: Entry[] = blocks.map((b) => {
+  const d = blockDetails[b.id];
+  return {
+    id: b.id,
+    kind: "topic",
+    title: b.title,
+    summary: b.summary,
+    aliases: [...b.aliases, "regional", "nerve block"],
+    sources: [
+      ...new Set([
+        ...b.sources,
+        ...(d?.sources ?? []),
+        ...LOCAL_ANESTHETIC_GUIDE_SOURCES,
+      ]),
+    ],
+    quick: [
+      { title: "Indications", body: b.indications },
+      ...(d
+        ? detailSections(d)
+        : [{ title: "Ultrasound and needle", body: b.ultrasound }]),
+      { title: "Volume", body: b.volume },
+      { title: "Choosing the local anesthetic", body: LOCAL_ANESTHETIC_GUIDE },
+    ],
+    learn: [
+      ...(d
+        ? [{ title: "Technique (Morgan & Mikhail)", body: b.ultrasound }]
+        : []),
+      { title: "Anatomy", body: b.anatomy },
+      { title: "Complications and cautions", body: b.cautions },
+    ],
+    // H-05, H-06: every block page links to the volume planner (agent, volume, fraction of the G-12 maximum), the
+    // maximum by weight, and the LAST protocol.
+    related: [...new Set([...b.related, ...BLOCK_SAFETY_LINKS])],
+  };
+});
