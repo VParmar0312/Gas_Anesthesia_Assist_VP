@@ -16,7 +16,7 @@ test("every block detail belongs to a block and cites registered sources", () =>
     assert.ok(d.probe.length > 40 && d.localAnesthetic.length > 30, id);
     for (const s of d.sources) assert.ok(sources[s], `${id}: ${s}`);
   }
-  assert.ok(Object.keys(blockDetails).length >= 11);
+  assert.ok(Object.keys(blockDetails).length >= 14);
 });
 
 test("block pages show the structured fields and the shared local anesthetic panel", () => {

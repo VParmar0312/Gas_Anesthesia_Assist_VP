@@ -106,6 +106,54 @@ export const blockDetails: Record<string, BlockDetail> = {
       "10–20 mL fanned along the posterior border, 4 cm above and below the midpoint (0.1–0.2 mL/kg in children).",
     sources: B,
   },
+  "block-femoral": {
+    position:
+      "Supine with the femur turned slightly outward; a pillow under the hip helps.",
+    probe:
+      "Linear probe across the nerve at the inguinal crease, roughly parallel to it (10 MHz or higher in thin patients, 5–8 MHz if the vessels are over 4 cm deep). Keep the beam square to the nerve: a 10° tilt can make it look like the iliopsoas under it.",
+    findOnScreen: [
+      "Femoral artery: large, round and pulsatile (color Doppler helps), vein medial to it",
+      "Femoral nerve about 1 cm lateral and deep to the artery, often triangular",
+      "Fascia lata (superficial) and fascia iliaca (over the nerve, separating it from the artery)",
+      "Iliopsoas muscle under the nerve",
+    ],
+    needle:
+      "22 G, 50 mm, in-plane from lateral to medial at 30–45°, with the nerve at the medial edge of the screen, so the needle meets the nerve before the vessels.",
+    localAnesthetic:
+      "Test with D5W, then up to about 20 mL within the fascial space around the nerve, in increments with aspiration.",
+    sources: B,
+  },
+  "block-fascia-iliaca": {
+    position: "Supine with the femur turned slightly outward.",
+    probe:
+      "The femoral view at the inguinal crease (see the femoral block), with the needle entry 1–2 cm further lateral.",
+    findOnScreen: [
+      "Femoral artery and, lateral to it, the femoral nerve",
+      "Fascia iliaca: the bright line over iliopsoas and the nerve",
+      "Iliopsoas muscle",
+    ],
+    needle:
+      "Enter 1–2 cm lateral to the femoral block site and advance from caudal to cephalad under the fascia iliaca. Without ultrasound, two pops (fascia lata, then fascia iliaca) about 5 cm lateral to the artery mark the plane.",
+    localAnesthetic:
+      "20–30 mL, given in increments with aspiration, spreading under the fascia iliaca.",
+    sources: B,
+  },
+  "block-adductor-canal": {
+    position:
+      "Supine; lifting the straight leg 5–10 cm shows sartorius at the medial knee.",
+    probe:
+      "High-frequency linear probe across the mid-thigh, about 10–12 cm above and 3–4 cm medial to the middle of the patella; confirm the femoral artery with Doppler, then scan down to just before it passes through the adductor hiatus.",
+    findOnScreen: [
+      "Femoral artery about 2–3 cm deep (color Doppler)",
+      "Sartorius: a lip-shaped muscle with bright borders directly over the artery",
+      "Saphenous nerve between sartorius and the artery",
+    ],
+    needle:
+      "22 G in-plane through sartorius, to deposit just under the muscle on the medial side of the artery.",
+    localAnesthetic:
+      "5–10 mL; a small fluid collection should appear on the medial side of the artery. The landmark technique uses 10 mL (for example lidocaine 1.5–2%).",
+    sources: B,
+  },
   "block-erector-spinae": {
     probe:
       "Linear probe (curvilinear for larger patients) in a cranial-caudal orientation beside the spine at the chosen thoracic or lumbar level, slid laterally until the transverse process appears.",
