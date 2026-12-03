@@ -667,3 +667,25 @@ test("M-J5.0 chest wall, pectus, thoracoplasty and empyema setups carry Jaffe's 
   );
   assert.match(g("setup-thoracoplasty").preop, /Hct under 25%/);
 });
+
+test("M-J5.0 tracheal, carinal and tracheobronchoplasty setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(
+    g("setup-tracheal-carinal-resection").room,
+    /left radial arterial line/,
+  );
+  assert.match(
+    g("setup-tracheal-carinal-resection").maintenance,
+    /propofol 25–100 mcg\/kg\/min/,
+  );
+  assert.match(
+    g("setup-tracheal-carinal-resection").postop,
+    /immediate reexploration/,
+  );
+  assert.match(g("setup-tracheobronchoplasty").maintenance, /PEEP 5–10 cm H₂O/);
+  assert.ok(
+    g("setup-tracheal-resection").related.includes(
+      "setup-tracheal-carinal-resection",
+    ),
+  );
+});

@@ -4866,6 +4866,7 @@ export const caseSetups: CaseSetup[] = [
     sources: ["jaffe6-3.0"],
     related: [
       "setup-tracheostomy",
+      "setup-tracheal-carinal-resection",
       "setup-laryngectomy",
       "setup-rigid-bronchoscopy",
       "failed-airway",
@@ -5863,6 +5864,81 @@ export const caseSetups: CaseSetup[] = [
       "Inflate the lungs gradually to 30 cm H₂O before closure. Extubate in the OR; if ventilation is needed exchange the DLT for a single-lumen tube, or with a persisting BPF ventilate selectively through the DLT (smaller tidal volume to the BPF side, or pressure control). A functioning chest tube prevents tension pneumothorax; watch for aspiration pneumonia in the dependent lung. Multimodal analgesia; dexamethasone and ondansetron.",
     sources: ["jaffe6-5.0"],
     related: ["setup-thoracoplasty", "setup-vats", "setup-lung-resection"],
+  },
+  {
+    id: "setup-tracheal-carinal-resection",
+    title:
+      "Tracheal and carinal resection (cervical or right thoracotomy approach): case setup",
+    aliases: [
+      "tracheal resection thoracic",
+      "carinal resection",
+      "tracheal stenosis resection",
+      "tracheal tumor",
+      "cross-field ventilation",
+      "adenoid cystic carcinoma trachea",
+      "sleeve carinal resection",
+    ],
+    summary:
+      "Surgeon scrubbed with a rigid bronchoscope ready; inhalational or awake fiberoptic induction for proximal or tight lesions; cross-field ventilation through a sterile armored tube; TIVA; extubate early with the neck flexed.",
+    jaffeSection: "5.0",
+    procedure:
+      "Benign stricture (after intubation or tracheostomy), tumor (squamous cell, adenoid cystic), trauma or idiopathic laryngotracheal stenosis; up to 50% of the trachea can be resected. Upper trachea: supine, neck extended, collar incision; the oral tube is pulled back, the surgeon passes a sterile armored tube into the distal trachea across the field, sutures are placed, then the oral tube is advanced across the anastomosis and the neck flexed; a chin-to-chest guardian suture keeps flexion for days. Lower trachea and carina: left lateral, right thoracotomy, OLV (DLT or single-lumen tube in the left main bronchus). Jet ventilation or CPB occasionally. About 4 h; blood loss under 200 mL (cervical) or under 500 mL (thoracotomy); ICU; mortality under 5%. Cefazolin 2 g.",
+    preop:
+      "Stridor, cough and dyspnea, often misdiagnosed as asthma; fixed obstruction, sometimes with a dynamic part; may be unable to lie flat. PFT with flow-volume loops, CT and bronchoscopy define site, length and caliber, which set the induction plan, tube size and tip position. Carcinoid syndrome, cardiopulmonary disease or a tracheoesophageal fistula may coexist. No sedative premedication with stridor or a critical lesion (best avoided in all). Heliox can reduce resistance before surgery. Plan epidural or paravertebral analgesia for thoracotomy. Acetaminophen 1000 mg PO.",
+    room: "Standard monitors; left radial arterial line (BP stays readable during innominate artery compression) and IV in the left arm; right-hand pulse oximeter to detect innominate occlusion. IV 16–18 gauge × 1; balanced salt about 3 mL/kg/h. Laryngoscope blades and uncut tubes of many sizes including 5.0 mm; sterile armored tube and sterile circuit; jet ventilation catheters; heliox if available. Surgeon present with a rigid bronchoscope and ready for tracheostomy below the lesion.",
+    airway:
+      "Plan by site and severity: proximal or tight lesions, inhalational induction with sevoflurane in O₂ (no N₂O; high concentrations may be needed) or awake fiberoptic intubation; distal or mild lesions, rapid-sequence IV induction. If the tube passes the lesion, start positive pressure; if not, keep spontaneous ventilation for a dynamic obstruction, while fixed lesions tolerate ventilation through a tube above them; gradual dilation with tubes or the rigid bronchoscope may be needed. Carinal resection: sterile tube placed by the surgeon into each bronchus for cross-field ventilation, or jet catheters in the main bronchi.",
+    maintenance:
+      "TIVA (frequent tube changes and apnea make volatile unreliable): propofol 25–100 mcg/kg/min and remifentanil 0.05–0.2 mcg/kg/min; relaxant once the airway is secure to prevent coughing. FiO₂ 1.0 with apneic oxygenation and continuous oximetry. High-frequency jet ventilation through a small catheter if the tube is in the way (IV anesthesia only). Open-trachea phase: the surgeon puts a sterile tube in the distal trachea and connects a sterile circuit; the original tube is withdrawn above the site with a suture through its tip; suction the distal trachea before the anastomosis; after the posterior row the original tube is pulled through and the distal tube removed. Dexamethasone 6–8 mg for tracheal edema. Cervical approach: parenteral opioids; thoracotomy: epidural or paravertebral as for lobectomy.",
+    positioning:
+      "Cervical: supine with the neck extended, then flexed for the anastomosis (guardian suture). Thoracic: left lateral decubitus for right thoracotomy, with the usual axillary roll and arm support. Pad pressure points and protect the eyes.",
+    concerns:
+      "Loss of the airway at induction, during the open-trachea phase or at emergence; innominate artery compression; recurrent and superior laryngeal nerve injury; anastomotic disruption; tracheal edema.",
+    postop:
+      "Extubate early, awake and breathing but before bucking, since the tube and positive pressure stress the suture line; the guardian suture makes reintubation harder. Check recurrent laryngeal nerve function after high resections. Head up with the neck flexed; racemic epinephrine for edema; reintubate with a small tube under direct or fiberoptic vision. Neck swelling, subcutaneous emphysema and inability to ventilate mean anastomotic disruption: immediate reexploration. Bilateral nerve injury can obstruct the airway and make mask ventilation ineffective. ICU; dexamethasone and ondansetron.",
+    sources: ["jaffe6-5.0"],
+    related: [
+      "setup-tracheal-resection",
+      "setup-tracheobronchoplasty",
+      "setup-rigid-bronchoscopy",
+      "failed-airway",
+    ],
+  },
+  {
+    id: "setup-tracheobronchoplasty",
+    title:
+      "Tracheobronchoplasty (posterior splinting for tracheobronchomalacia): case setup",
+    aliases: [
+      "tracheobronchoplasty",
+      "tracheobronchomalacia",
+      "posterior tracheal splinting",
+      "membranous wall plication",
+      "Y-stent trial",
+    ],
+    summary:
+      "Right thoracotomy with left-lung ventilation through a long wire-reinforced endobronchial tube (or a 37–39 Fr left DLT with the tracheal part cut off); cuff deflated and apnea while the surgeon sews on the left main bronchus.",
+    jaffeSection: "5.0",
+    procedure:
+      "Tracheobronchomalacia collapsing more than 80% of the lumen on dynamic CT, usually after a Y-stent trial. Right posterolateral (high) thoracotomy, left lateral; a Y-shaped mesh or biologic membrane is sewn to the membranous wall of the distal trachea, both main bronchi and bronchus intermedius; the airway is usually not entered but sutures can puncture the cuff. Flexible bronchoscopy at the end. 4–6 h; blood loss under 500 mL; ICU; respiratory complications common. Cefazolin 2 g.",
+    preop:
+      "Older smokers with bronchitis, emphysema, asthma and GERD; constant cough, retained secretions, recurrent infection. PFTs, dynamic CT, awake functional bronchoscopy; ABG with rest dyspnea or poor exercise tolerance (higher risk with PaO₂ under 70 or PaCO₂ over 45). ECG and stress echo as indicated (cardiac disease is common). Hct and type and screen if low; BMP (potassium, creatinine). Glycopyrrolate 0.2 mg IV; midazolam 0.5–2 mg and fentanyl 25–50 mcg if needed, avoiding oversedation. Thoracic epidural at T5–T6 for opioids. Acetaminophen 1000 mg PO.",
+    room: "Standard monitors, arterial line, urinary catheter ± CVP or PA catheter; IV 18 gauge plus 16 or 14 gauge. Long wire-reinforced endobronchial tube or left 37–39 Fr DLT, fiberoptic scope. Blood available (rarely needed); phenylephrine and ephedrine.",
+    airway:
+      "Preoxygenate; propofol 1–2 mg/kg or etomidate 0.3 mg/kg; succinylcholine 1 mg/kg or rocuronium 0.3–0.6 mg/kg; fentanyl 1–2 mcg/kg or remifentanil 0.25–1 mcg/kg. Place the long endobronchial tube over a fiberoptic scope so its tip lies just above the left secondary carina.",
+    maintenance:
+      "Isoflurane or sevoflurane in O₂ (FiO₂ 1.0); left lung only, VT 4–6 mL/kg, PEEP 5–10 cm H₂O. Cuff inflated while the surgeon works on the posterior trachea and right main bronchus; deflated intermittently, with intermittent ventilation, during work on the left main bronchus. Restrict fluids; vasopressors for MAP. Stop surgery to reoxygenate if hypoxic; normalize ETCO₂ before proceeding.",
+    positioning:
+      "Left lateral decubitus: axillary roll (check radial pulses), upper arm on an airplane holder, arm not hyperextended, arterial line or oximeter on the down arm; pad pressure points, eyes, ears and genitals.",
+    concerns:
+      "Hypoxemia and hypercapnia on single-lung ventilation through a long tube, cuff puncture by sutures, airway irritation and bronchospasm, hypoventilation after surgery.",
+    postop:
+      "Reverse relaxation and extubate sitting up; ICU for 24 h. Topical lidocaine for cough; nebulized racemic epinephrine or albuterol for bronchospasm, sometimes steroids. Humidified O₂ by mask. Epidural with minimal short-acting opioids to avoid respiratory depression and weak cough. CXR for pneumothorax or mediastinal emphysema. Dexamethasone and ondansetron.",
+    sources: ["jaffe6-5.0"],
+    related: [
+      "setup-tracheal-carinal-resection",
+      "setup-lung-resection",
+      "setup-rigid-bronchoscopy",
+    ],
   },
 ];
 
