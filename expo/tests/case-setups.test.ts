@@ -532,3 +532,15 @@ test("M-J2.0 open globe, orbital and retinal setups carry Jaffe's key facts", ()
   assert.match(g("setup-dcr").procedure, /100–200 mL/);
   assert.match(g("setup-enucleation").maintenance, /brainstem anesthesia/);
 });
+
+test("M-J3.0 endoscopy setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(g("setup-microlaryngoscopy").maintenance, /0\.3 or less/);
+  assert.match(
+    g("setup-microlaryngoscopy").concerns,
+    /disconnect the circuit, pull the tube/,
+  );
+  assert.match(g("setup-panendoscopy").preop, /4\.5 mm/);
+  assert.match(g("setup-rigid-bronchoscopy").airway, /3–4 mL of 4% lidocaine/);
+  assert.match(g("setup-panendoscopy").maintenance, /orbicularis oculi/);
+});

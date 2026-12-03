@@ -4404,6 +4404,151 @@ export const caseSetups: CaseSetup[] = [
     sources: ["jaffe6-2.0"],
     related: ["setup-open-globe", "setup-cataract", "ponv", "last"],
   },
+  {
+    id: "setup-panendoscopy",
+    title: "Direct laryngoscopy and panendoscopy: case setup",
+    aliases: [
+      "panendoscopy",
+      "triple endoscopy",
+      "direct laryngoscopy",
+      "DL with biopsy",
+      "laryngoscopy biopsy",
+    ],
+    summary:
+      "Short, very stimulating, nearly painless: propofol and remifentanil, full relaxation, a shared airway and a backup plan for a tumor that may obstruct.",
+    jaffeSection: "3.0",
+    procedure:
+      "Suspension laryngoscopy of the oropharynx, hypopharynx and larynx with biopsies, usually combined with bronchoscopy and esophagoscopy (panendoscopy) to stage a head and neck cancer, look for a second primary, or find an unknown primary (sometimes with transoral robotic tonsil or tongue-base resection). Supine, neck flexed and head extended on a headrest, teeth guarded. Bleeding usually minor (epinephrine pledgets, cautery). The surgeon may want to see the larynx before intubation or relaxation.",
+    preop:
+      "Often elderly smokers and drinkers: coronary disease (up to 4% myocardial ischemia from endoscopy reflexes), COPD (treat wheeze first), alcohol withdrawal to control before surgery, malnutrition with low potassium and magnesium (correct), anemia or coagulopathy; ECG, CXR, CBC, electrolytes, BUN, creatinine, LFTs and coagulation as indicated. Airway: stridor at rest suggests 4.5 mm or less of lumen (narrowing can be severe without it); hoarseness from mediastinal disease means recurrent laryngeal involvement. Document loose or damaged teeth and warn about dental injury. Glycopyrrolate 0.2 mg IV if the surgeon wants a dry field; minimal sedation in the elderly and none with upper airway obstruction; aprepitant 40–80 mg PO for severe PONV history.",
+    room: "Standard monitors (arterial line if bleeding risk is high); one 20 G IV (two 14–16 G for a GI bleeder, with 2 units crossmatched in the room); balanced salt 2–3 mL/kg/h. Shared airway: table turned 90–180° away, so tape the tube well. Backup plan agreed with the surgeon: video laryngoscope, bougie, tubes of several sizes, rigid bronchoscope and tracheostomy set; high-flow nasal oxygen (THRIVE) for expected difficulty.",
+    airway:
+      "General endotracheal anesthesia; propofol 1–2 mg/kg. Floppy supraglottic tumors (papillomas, epiglottic cancer, large polyps) can obstruct completely after induction: agree the plan, consider awake techniques, and have the surgeon present for rigid bronchoscopy or a surgical airway. A tube of 6 mm or less for work inside the airway (less edema afterward); a 7.5–8.0 mm tube if a flexible bronchoscope must pass through it, changed for a smaller one in a long case; moved to the left corner and taped to the lower jaw for esophagoscopy. Rapid sequence if there is active reflux, obstruction or bleeding (cricoid pressure does not help above the cricoid).",
+    maintenance:
+      "TIVA is common (propofol 80–180 mcg/kg/min with remifentanil 0.1–0.25 mcg/kg/min), especially with rigid bronchoscopy, jet ventilation or intermittent apnea; desflurane or sevoflurane (sevoflurane with heart disease) when a tube stays in. Short-acting opioids suit these stimulating but nearly painless cases (fentanyl 1–2 mcg/kg at most); esmolol or small opioid boluses for breakthrough hypertension and tachycardia. Full relaxation is routine (vocal cords must be still); monitor at the orbicularis oculi, which recovers like the larynx; coordinate doses with the surgeon to avoid prolonged block (or succinylcholine infusion 2–6 mg/min, total under 4–6 mg/kg).",
+    positioning:
+      "Shoulder roll and neck extended; table turned 90° or 180° away; pad pressure points and tape the eyes; keep the Mayo stand bar that holds the suspension laryngoscope off the shoulder.",
+    concerns:
+      "Loss of airway, dysrhythmias with hypercapnia, airway perforation, pneumothorax, dental and eye injury from instruments, bleeding after biopsy, esophageal perforation (painful swallowing, fever, tachycardia, neck, chest or back pain).",
+    postop:
+      "Full return of airway reflexes before extubation; a smooth emergence protects the vocal cords (some surgeons ask for deep extubation). Postoperative airway compromise is more common than in general surgery: T3 lesions and laryngeal biopsy raise the risk of reintubation in PACU, and Nd:YAG laser can cause delayed edema. Check teeth and tell the surgeon of any damage. Fentanyl 25–50 mcg as needed; PONV protocol; CXR if pneumothorax, hemothorax or mediastinal air is possible.",
+    sources: ["jaffe6-3.0"],
+    related: [
+      "setup-microlaryngoscopy",
+      "setup-rigid-bronchoscopy",
+      "failed-airway",
+      "ponv",
+    ],
+  },
+  {
+    id: "setup-microlaryngoscopy",
+    title:
+      "Microlaryngoscopy and laser airway surgery (jet ventilation): case setup",
+    aliases: [
+      "microlaryngoscopy",
+      "MLS",
+      "laser laryngoscopy",
+      "CO2 laser",
+      "vocal cord surgery",
+      "papilloma laser",
+      "jet ventilation",
+    ],
+    summary:
+      "Still vocal cords, a 5.0 mm laser-safe tube or jet ventilation, FiO₂ 0.3 or less and no N₂O; airway fire drill ready.",
+    jaffeSection: "3.0",
+    procedure:
+      "Suspension laryngoscopy with the microscope for vocal fold lesions (papilloma, cysts, polyps, selected cancers) using cold instruments or laser (CO₂ for precise superficial vaporization; Nd:YAG for coagulating deeper tumors, also through a bronchoscope). Can take several hours. Needs a still patient with immobile cords.",
+    preop:
+      "Often elderly smokers and drinkers: coronary disease (up to 4% myocardial ischemia from endoscopy reflexes), COPD (treat wheeze first), alcohol withdrawal to control before surgery, malnutrition with low potassium and magnesium (correct), anemia or coagulopathy; ECG, CXR, CBC, electrolytes, BUN, creatinine, LFTs and coagulation as indicated. Airway: stridor at rest suggests 4.5 mm or less of lumen (narrowing can be severe without it); hoarseness from mediastinal disease means recurrent laryngeal involvement. Document loose or damaged teeth and warn about dental injury. Glycopyrrolate 0.2 mg IV if the surgeon wants a dry field; minimal sedation in the elderly and none with upper airway obstruction; aprepitant 40–80 mg PO for severe PONV history. Severe lung disease may rule out jet ventilation or intermittent apnea.",
+    room: "Standard monitors (arterial line if bleeding risk is high); one 20 G IV (two 14–16 G for a GI bleeder, with 2 units crossmatched in the room); balanced salt 2–3 mL/kg/h. Shared airway: table turned 90–180° away, so tape the tube well. Backup plan agreed with the surgeon: video laryngoscope, bougie, tubes of several sizes, rigid bronchoscope and tracheostomy set; high-flow nasal oxygen (THRIVE) for expected difficulty. Laser-safe tubes (5.0 mm or smaller), saline with methylene blue for the cuff, eye protection for patient and staff, jet ventilator.",
+    airway:
+      "General anesthesia with full relaxation. Options: a cuffed 5.0 mm microlaryngeal tube (blocks the posterior glottis); a laser-resistant tube placed deep with a dyed-saline cuff; intermittent apnea (hyperventilate, extubate for 1–5 min of laser, reintubate; more trauma and edema); manual low-frequency or automated high-frequency jet ventilation through the laryngoscope or a subglottic catheter for posterior glottic and subglottic lesions; or high-flow nasal oxygen (THRIVE) alone for short cases. Jet: align with the trachea, let the chest fall fully between breaths, time breaths between laser shots.",
+    maintenance:
+      "TIVA is common (propofol 80–180 mcg/kg/min with remifentanil 0.1–0.25 mcg/kg/min), especially with rigid bronchoscopy, jet ventilation or intermittent apnea; desflurane or sevoflurane (sevoflurane with heart disease) when a tube stays in. Short-acting opioids suit these stimulating but nearly painless cases (fentanyl 1–2 mcg/kg at most); esmolol or small opioid boluses for breakthrough hypertension and tachycardia. Full relaxation is routine (vocal cords must be still); monitor at the orbicularis oculi, which recovers like the larynx; coordinate doses with the surgeon to avoid prolonged block (or succinylcholine infusion 2–6 mg/min, total under 4–6 mg/kg). Laser: lowest FiO₂ that keeps saturation (0.3 or less, diluted with air, nitrogen or helium), no N₂O. Hypoxemia and hypercapnia are hard to avoid with jet ventilation or apnea.",
+    positioning:
+      "Shoulder roll and neck extended; table turned 90° or 180° away; pad pressure points and tape the eyes; keep the Mayo stand bar that holds the suspension laryngoscope off the shoulder. Protect the eyes with tape and wet gauze; staff wear laser goggles and, for papilloma, masks against viral spread.",
+    concerns:
+      "Airway fire: at once disconnect the circuit, pull the tube, pour saline, remove burning material, then mask with 100% O₂, consider reintubation, bronchoscope to assess damage and find fragments, keep the tube, humidify gases, ICU. Jet ventilation: barotrauma, pneumothorax, gastric distension. Laser or mechanical perforation (bronchospasm, hemorrhage).",
+    postop:
+      "Full return of airway reflexes before extubation; a smooth emergence protects the vocal cords (some surgeons ask for deep extubation). Postoperative airway compromise is more common than in general surgery: T3 lesions and laryngeal biopsy raise the risk of reintubation in PACU, and Nd:YAG laser can cause delayed edema. Check teeth and tell the surgeon of any damage. Fentanyl 25–50 mcg as needed; PONV protocol; CXR if pneumothorax, hemothorax or mediastinal air is possible. Decompress the stomach after jet ventilation.",
+    sources: ["jaffe6-3.0"],
+    related: [
+      "setup-panendoscopy",
+      "setup-rigid-bronchoscopy",
+      "failed-airway",
+      "ponv",
+    ],
+  },
+  {
+    id: "setup-rigid-bronchoscopy",
+    title: "Rigid bronchoscopy (foreign body, tumor, stent): case setup",
+    aliases: [
+      "rigid bronchoscopy",
+      "bronchoscopy foreign body",
+      "airway foreign body",
+      "flexible bronchoscopy ENT",
+    ],
+    summary:
+      "Hyperventilate with 100% O₂, relax, let the surgeon in without a tube; ventilate through the side port with high flows and watch exhalation.",
+    jaffeSection: "3.0",
+    procedure:
+      "A rigid bronchoscope passed through the cords to inspect the carina, main and segmental bronchi and to remove foreign bodies, tumors or stents through its large channel; flexible bronchoscopy (more common) through a large tube, a Patil-Syracuse mask or without a tube. Supine, head raised and neck extended at the upper cervical level; bite block for flexible scopes.",
+    preop:
+      "Often elderly smokers and drinkers: coronary disease (up to 4% myocardial ischemia from endoscopy reflexes), COPD (treat wheeze first), alcohol withdrawal to control before surgery, malnutrition with low potassium and magnesium (correct), anemia or coagulopathy; ECG, CXR, CBC, electrolytes, BUN, creatinine, LFTs and coagulation as indicated. Airway: stridor at rest suggests 4.5 mm or less of lumen (narrowing can be severe without it); hoarseness from mediastinal disease means recurrent laryngeal involvement. Document loose or damaged teeth and warn about dental injury. Glycopyrrolate 0.2 mg IV if the surgeon wants a dry field; minimal sedation in the elderly and none with upper airway obstruction; aprepitant 40–80 mg PO for severe PONV history.",
+    room: "Standard monitors (arterial line if bleeding risk is high); one 20 G IV (two 14–16 G for a GI bleeder, with 2 units crossmatched in the room); balanced salt 2–3 mL/kg/h. Shared airway: table turned 90–180° away, so tape the tube well. Backup plan agreed with the surgeon: video laryngoscope, bougie, tubes of several sizes, rigid bronchoscope and tracheostomy set; high-flow nasal oxygen (THRIVE) for expected difficulty. Racine side-port adapter, rigid scopes of several sizes, 4% lidocaine for laryngotracheal spray.",
+    airway:
+      "Induce, hyperventilate by mask with FiO₂ 1.0, relax, and hand over without a tube. A quick laryngoscopy to spray 3–4 mL of 4% lidocaine on larynx and trachea blunts the response (avoid with tongue-base tumors, heavy secretions or bleeding). Flexible bronchoscopy: a 7.5–8.0 mm tube taped midline, or a Patil-Syracuse mask with a Williams airway, then a 6.0 mm tube for the rest of the case.",
+    maintenance:
+      "TIVA is common (propofol 80–180 mcg/kg/min with remifentanil 0.1–0.25 mcg/kg/min), especially with rigid bronchoscopy, jet ventilation or intermittent apnea; desflurane or sevoflurane (sevoflurane with heart disease) when a tube stays in. Short-acting opioids suit these stimulating but nearly painless cases (fentanyl 1–2 mcg/kg at most); esmolol or small opioid boluses for breakthrough hypertension and tachycardia. Full relaxation is routine (vocal cords must be still); monitor at the orbicularis oculi, which recovers like the larynx; coordinate doses with the surgeon to avoid prolonged block (or succinylcholine infusion 2–6 mg/min, total under 4–6 mg/kg). Connect the bronchoscope to the circuit through the side port and ventilate by hand with high flows (large leak); when it is in a mainstem bronchus, lower pressures and allow full exhalation (barotrauma). Mask with 100% O₂ to restore oxygenation and normocapnia before intubating afterwards.",
+    positioning:
+      "Shoulder roll and neck extended; table turned 90° or 180° away; pad pressure points and tape the eyes; keep the Mayo stand bar that holds the suspension laryngoscope off the shoulder.",
+    concerns:
+      "Hypoxemia and hypercapnia, barotrauma and pneumothorax (rising airway pressure, falling saturation and BP, absent breath sounds: needle or chest tube, FiO₂ 1.0), airway perforation and bleeding, dental injury; document that teeth were checked after laryngoscopy.",
+    postop:
+      "Full return of airway reflexes before extubation; a smooth emergence protects the vocal cords (some surgeons ask for deep extubation). Postoperative airway compromise is more common than in general surgery: T3 lesions and laryngeal biopsy raise the risk of reintubation in PACU, and Nd:YAG laser can cause delayed edema. Check teeth and tell the surgeon of any damage. Fentanyl 25–50 mcg as needed; PONV protocol; CXR if pneumothorax, hemothorax or mediastinal air is possible.",
+    sources: ["jaffe6-3.0"],
+    related: [
+      "setup-panendoscopy",
+      "setup-microlaryngoscopy",
+      "failed-airway",
+      "ponv",
+    ],
+  },
+  {
+    id: "setup-esophagoscopy",
+    title: "Esophagoscopy (rigid and flexible): case setup",
+    aliases: [
+      "esophagoscopy",
+      "rigid esophagoscopy",
+      "esophageal foreign body",
+      "food bolus removal",
+    ],
+    summary:
+      "Aspiration risk (obstruction, Zenker, bleeding, foreign body): rapid sequence when reflux is active; reinforced tube to the left corner of the mouth.",
+    jaffeSection: "3.0",
+    procedure:
+      "The esophagoscope is passed behind the arytenoids, through the cricopharyngeus and down to the gastroesophageal junction with the lumen always in view (perforation risk), for biopsy, foreign body removal or gastrostomy; flexible esophagoscopy is now far more common. Supine, head raised and neck extended at the upper cervical level.",
+    preop:
+      "Often elderly smokers and drinkers: coronary disease (up to 4% myocardial ischemia from endoscopy reflexes), COPD (treat wheeze first), alcohol withdrawal to control before surgery, malnutrition with low potassium and magnesium (correct), anemia or coagulopathy; ECG, CXR, CBC, electrolytes, BUN, creatinine, LFTs and coagulation as indicated. Airway: stridor at rest suggests 4.5 mm or less of lumen (narrowing can be severe without it); hoarseness from mediastinal disease means recurrent laryngeal involvement. Document loose or damaged teeth and warn about dental injury. Glycopyrrolate 0.2 mg IV if the surgeon wants a dry field; minimal sedation in the elderly and none with upper airway obstruction; aprepitant 40–80 mg PO for severe PONV history. Obstructing esophageal lesions, a Zenker diverticulum, active GI bleeding or a swallowed foreign body raise aspiration risk; check volume status with orthostatic BP in patients who cannot eat.",
+    room: "Standard monitors (arterial line if bleeding risk is high); one 20 G IV (two 14–16 G for a GI bleeder, with 2 units crossmatched in the room); balanced salt 2–3 mL/kg/h. Shared airway: table turned 90–180° away, so tape the tube well. Backup plan agreed with the surgeon: video laryngoscope, bougie, tubes of several sizes, rigid bronchoscope and tracheostomy set; high-flow nasal oxygen (THRIVE) for expected difficulty.",
+    airway:
+      "General endotracheal anesthesia. Rapid sequence with cricoid pressure if reflux is active (cricoid pressure does little for a pouch above the cricoid). Reinforced tube (a rigid scope can compress it), or a 6.0 mm tube, moved to the left corner of the mouth and taped to the lower jaw because the mouth must open fully.",
+    maintenance:
+      "TIVA is common (propofol 80–180 mcg/kg/min with remifentanil 0.1–0.25 mcg/kg/min), especially with rigid bronchoscopy, jet ventilation or intermittent apnea; desflurane or sevoflurane (sevoflurane with heart disease) when a tube stays in. Short-acting opioids suit these stimulating but nearly painless cases (fentanyl 1–2 mcg/kg at most); esmolol or small opioid boluses for breakthrough hypertension and tachycardia. Full relaxation is routine (vocal cords must be still); monitor at the orbicularis oculi, which recovers like the larynx; coordinate doses with the surgeon to avoid prolonged block (or succinylcholine infusion 2–6 mg/min, total under 4–6 mg/kg).",
+    positioning:
+      "Shoulder roll and neck extended; table turned 90° or 180° away; pad pressure points and tape the eyes; keep the Mayo stand bar that holds the suspension laryngoscope off the shoulder.",
+    concerns:
+      "Aspiration; esophageal perforation with pneumothorax, pneumomediastinum or hemothorax presenting as hypotension and collapse; bleeding (GI bleeder: two large IVs, blood in the room); dental injury.",
+    postop:
+      "Full return of airway reflexes before extubation; a smooth emergence protects the vocal cords (some surgeons ask for deep extubation). Postoperative airway compromise is more common than in general surgery: T3 lesions and laryngeal biopsy raise the risk of reintubation in PACU, and Nd:YAG laser can cause delayed edema. Check teeth and tell the surgeon of any damage. Fentanyl 25–50 mcg as needed; PONV protocol; CXR if pneumothorax, hemothorax or mediastinal air is possible. Painful swallowing, fever, tachycardia or neck, chest or back pain suggests perforation.",
+    sources: ["jaffe6-3.0"],
+    related: [
+      "setup-panendoscopy",
+      "setup-rigid-bronchoscopy",
+      "ponv",
+      "failed-airway",
+    ],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({

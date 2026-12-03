@@ -620,6 +620,21 @@ Object.assign(sources, {
   },
 });
 
+// M-J3.0 otolaryngology (read 3 December 2026; files 300_ and 460_).
+Object.assign(sources, {
+  "jaffe6-3.0": {
+    id: "jaffe6-3.0",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., section 3.0 (Otolaryngology–Head and Neck Surgery)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; introduction (surgeon's and anesthesiologist's perspectives), laryngoscopy, microlaryngoscopy and laser surgery, bronchoscopy, esophagoscopy, panendoscopy",
+    url: "",
+    checked: "2026-12-03",
+    scope:
+      "Difficult airway prediction and shared-airway planning, LMA use, TIVA and remifentanil, controlled hypotension, jet ventilation and intermittent apnea, laser fire precautions and the airway fire drill, rigid bronchoscopy ventilation",
+  },
+});
+
 // M-J1.4 carotid endarterectomy (read 3 December 2026; file 300_).
 Object.assign(sources, {
   "jaffe6-1.4": {
