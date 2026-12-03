@@ -665,6 +665,21 @@ Object.assign(sources, {
   },
 });
 
+// M-J6.1 cardiac surgery (read 3 December 2026; files 579_ and 751_).
+Object.assign(sources, {
+  "jaffe6-6.1": {
+    id: "jaffe6-6.1",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., section 6.1 (Cardiac Surgery)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; cardiopulmonary bypass, coronary artery bypass grafting, left ventricular aneurysmectomy, aortic valve replacement",
+    url: "",
+    checked: "2026-12-03",
+    scope:
+      "Anticoagulation and ACT targets, conduct of bypass and weaning, protamine, bleeding management after bypass, myocardial O2 balance and ischemia treatment, induction for coronary and valve disease, hemodynamic goals for aortic stenosis and regurgitation",
+  },
+});
+
 // M-J1.4 carotid endarterectomy (read 3 December 2026; file 300_).
 Object.assign(sources, {
   "jaffe6-1.4": {

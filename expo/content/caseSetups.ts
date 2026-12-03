@@ -6262,6 +6262,143 @@ export const caseSetups: CaseSetup[] = [
     sources: ["jaffe6-5.0"],
     related: ["setup-ebus", "setup-mediastinal-mass", "setup-lung-resection"],
   },
+  {
+    id: "setup-cpb",
+    title: "Cardiopulmonary bypass: conduct of bypass and weaning",
+    aliases: [
+      "cardiopulmonary bypass",
+      "CPB",
+      "going on bypass",
+      "weaning from bypass",
+      "heparin protamine",
+      "ACT",
+      "alpha-stat",
+      "cardioplegia",
+      "coming off bypass",
+    ],
+    summary:
+      "Heparin 3 mg/kg to ACT 400–500 s; MAP about 70 for aortic cannulation; on bypass flow 1.2–3 L/min/m² and MAP 50–60; rewarm to 36 °C, K⁺ 4.5–5.5, Hct 24 or more before weaning; protamine 1–1.3 mg per 100 U slowly after a 10 mg test.",
+    jaffeSection: "6.1",
+    procedure:
+      "Full CPB drains systemic venous return from the right atrium (dual-stage or bicaval cannulas) to a reservoir, through a membrane oxygenator and back to the ascending aorta (or subclavian, innominate or femoral artery). Partial CPB and left heart bypass are used for the descending and thoracoabdominal aorta. Mild (32–35 °C), moderate (28–32 °C) or deep (under 28 °C) hypothermia; deep hypothermic circulatory arrest, or antegrade or retrograde cerebral perfusion, for arch repair. Myocardial protection with hyperkalemic cardioplegia, myocardial temperature under 15 °C and a decompressed ventricle; repeated doses. Bypass causes catecholamine release, bleeding, capillary leak, renal dysfunction and immune impairment.",
+    preop:
+      "Bleeding history; antiplatelet agents, anticoagulants and fibrinolytics raise bleeding risk and should be stopped or reversed where possible; liver or renal disease, hemophilia. PT, PTT, platelet count at minimum. Baseline ACT.",
+    room: "Arterial line, CVP or PA catheter, TEE, temperature, urine output, ABGs (inline on bypass). Heparin, protamine, antifibrinolytic (aminocaproic acid 5–10 g then 1 g/h, or tranexamic acid 10–30 mg/kg then 1–10 mg/kg/h), vasopressors, inotropes, pulmonary and coronary vasodilators, defibrillator and pacing.",
+    airway:
+      "Prebypass: baseline ACT; heparin 3 mg/kg (about 300 U/kg) into the right atrium by the surgeon (preferred) or a central line with back-bleeding confirmed; ACT at 3 min, 400–500 s depending on the circuit. MAP about 70 mm Hg or SBP under 100 for aortic cannulation (inspect the arterial line for bubbles); venous cannulation can cause atrial arrhythmias and blood loss (give volume). Note pupil size.",
+    maintenance:
+      "Going on: stop ventilation once there is no pulmonary flow; withdraw the PA catheter 4–5 cm; stop unneeded infusions; ACT over 400 s at 5 min; ABG within 5 min; confirm venous drainage (CVP low) and aortic flow on TEE (no dissection); redose anesthetic and relaxant (e.g., rocuronium 50 mg) against movement and shivering; unilateral pupil dilation suggests inflow into the innominate. On bypass: ACT every 20–30 min (heparin 5000–10,000 U if low); flow 1.2–3 L/min/m², pressure 30–80 with MAP 50–60 mm Hg; alpha-stat; Hct acceptable down to 25; correct K⁺ to about 4.5; glucose hourly, insulin above 160 mg/dL; urine over 1 mL/kg/h (mannitol or furosemide); 28–34 °C. Rewarming: guard against awareness (volatile, midazolam 3–5 mg, opioid) and give relaxant.",
+    positioning:
+      "Supine; pad pressure points and protect the eyes. Head down for de-airing when the heart has been opened; ventilate once there is pulmonary flow and drain pleural fluid.",
+    concerns:
+      "Inadequate anticoagulation, aortic dissection at cannulation, awareness during rewarming, air embolism, hyperkalemia, bleeding, protamine reactions (hypotension, pulmonary hypertension, anaphylaxis), failure to wean.",
+    postop:
+      "Weaning: cross-clamp off long enough to reperfuse; core 36 °C or more; K⁺ 4.5–5.5, normal ionized calcium, Hct 24 or more, acidosis corrected; defibrillate and pace as needed (sinus or AV pacing preferred); fill the heart from the oxygenator and reduce flow over 15–45 s; inotropes and vasodilators as needed; return to bypass for distension or failure. Protamine 1–1.3 mg per 100 U heparin, 10 mg test then over 10–20 min (hypotension: volume, calcium, alpha agonist); ACT back to 90–130 s; SBP up to 120 mm Hg. Bleeding: more protamine 0.5–1 mg/kg if ACT over 150 s; warm to 35 °C or more; PEEP 5–10 cm H₂O (not if hypovolemic); desmopressin 0.3 mcg/kg; aminocaproic acid 50 mg/kg then 25 mg/kg/h or tranexamic acid 10 mg/kg then 1 mg/kg/h for fibrinolysis; platelets 1 unit/10 kg below 100,000; FFP 15 mL/kg if PT or aPTT over 1.5 times control; cryoprecipitate 1 unit/4 kg if fibrinogen under 100 mg/dL. Raise preload and inotropy for chest closure; limit inspiratory pressures.",
+    sources: ["jaffe6-6.1"],
+    related: ["setup-cabg", "setup-avr", "transfusion", "hemorrhage"],
+  },
+  {
+    id: "setup-cabg",
+    title: "Coronary artery bypass grafting (CABG, on pump): case setup",
+    aliases: [
+      "CABG",
+      "coronary artery bypass",
+      "bypass surgery",
+      "LIMA graft",
+      "on-pump CABG",
+      "coronary revascularization",
+      "emergency CABG",
+    ],
+    summary:
+      "Protect the myocardial O₂ balance: arterial line before induction, opioid-based induction with blunted laryngoscopy response, treat ischemia by its cause (rate, pressure, preload); poor LV function gets a PA catheter, inotropes, and IABP or VAD backup.",
+    jaffeSection: "6.1",
+    procedure:
+      "Median sternotomy with vein harvest; left internal mammary (about 90% 10-yr patency) and vein grafts (50% diseased at 10 yr), radial and other arterial conduits. Usually all distal anastomoses during one cross-clamp with cardioplegic arrest, then proximal anastomoses on a partial clamp. 3.5–4.5 h; blood loss 500–600 mL; ICU 1–3 days, intubated 6–24 h; mortality 2–4%. Cognitive decline 26% over age 60, MI 3–6%, stroke 2–4%, renal dysfunction. Cefazolin 2 g, repeat every 4 h (3 g over 120 kg). Variants: off-pump, on-pump beating heart, port-access and minimally invasive (section 6.2).",
+    preop:
+      "High risk: EF under 40%, LVEDP over 18 mm Hg, CI under 2.0, three-vessel or left main disease, valve disease, recent MI, aneurysm, VSD, MI in progress, old age; low risk: good LV function. Angina pattern, exercise tolerance, CHF signs, MI within 6 months, arrhythmias, carotid and aortic disease. Postinfarction VSD: high risk, often IABP before induction. Emergency revascularization: full stomach (rapid sequence despite ischemia), fibrinolytics (bleeding; antifibrinolytics after bypass), inotropes, IABP. Patients continue nitrates, beta-blockers, calcium channel blockers, antiarrhythmics and antihypertensives on the day of surgery, holding ACE inhibitors, ARBs and diuretics. Stop smoking at least 2 weeks before. ECG, stress test, echo, catheterization; previous stroke or carotid disease; diabetes (glucose control); creatinine, BUN, K⁺; Hb/Hct, platelets and PTT as indicated; type and cross 2–4 units. Heparin is usually stopped 6–8 h before (sometimes continued into the OR); thrombolytics raise bleeding risk. Midazolam 1–5 mg IV before the OR; less for very sick patients. Acetaminophen 1000 mg PO; plan parasternal, paravertebral or chest wall blocks with the surgeon.",
+    room: "Arterial line before induction under generous local anesthetic (BP in both arms; opposite arm to a radial artery harvest); CVP after intubation in good-LV patients, PA catheter for poor LV function; five-lead ECG (II and V5); TEE. IV 14 gauge × 1–2; balanced salt 6–8 mL/kg/h, urine 0.5–1 mL/kg/h; warm fluids and humidify gases. CPB team ready; defibrillator, epicardial pacing; antifibrinolytic (aminocaproic acid 5–10 g then 1 g/h, or tranexamic acid 10–30 mg/kg then 1–10 mg/kg/h). IABP available for high-risk patients.",
+    airway:
+      "Moderate- to high-dose opioid (fentanyl 100–500 mcg or sufentanil 10–50 mcg) with propofol 0.5–1.5 mg/kg, etomidate 0.1–0.3 mg/kg or midazolam 50–350 mcg/kg, titrated to cardiac function; rocuronium 0.6–1 mg/kg (vecuronium can cause bradycardia with beta-blockade). Blunt laryngoscopy with opioid, esmolol 100–500 mcg/kg then 40–100 mcg/kg/min, nitroprusside 0.5–3 mcg/kg/min or lidocaine 1–2 mg/kg; NTG 0.5–2 mcg/kg/min for ischemia. Ketamine 0.5 mg/kg may help pain and delirium.",
+    maintenance:
+      "Opioid (total fentanyl 10–20 mcg/kg or sufentanil 2–5 mcg/kg) with midazolam 2–5 mg; low-dose volatile for good LV function (lowers demand), avoid in poor LV function; no N₂O; propofol during rewarming and after bypass; antifibrinolytic. Ischemia (ST change in II and V5, new V wave, new wall motion abnormality on TEE, the most sensitive sign): tachycardia, esmolol 100–500 mcg/kg or verapamil 2.5–10 mg and deeper anesthesia; hypertension, NTG 0.5–4 mcg/kg/min; hypotension, phenylephrine 0.2–0.75 mcg/kg/min and preload; bradycardia, AV pacing; failure, dopamine 1–5 mcg/kg/min, epinephrine 25–150 ng/kg/min or milrinone 0.375–0.75 mcg/kg/min, then IABP, VAD or ECMO. Optimal Hct about 30. Bypass (Jaffe's CPB section): baseline ACT 90–130 s; heparin 3 mg/kg (about 300 U/kg) by the surgeon into the atrium or a central line; ACT at 3 min, 400–500 s before bypass and over 400 s every 20–30 min on bypass. MAP about 70 or SBP under 100 for aortic cannulation. On bypass: stop ventilation once there is no pulmonary flow, pull the PA catheter back 4–5 cm, stop infusions, ABG within 5 min, check pupils, redose relaxant and amnestic. Flow 1.2–3 L/min/m², MAP 50–60 mm Hg, alpha-stat, Hct over 25 (24 or more to wean), K⁺ about 4.5 (4.5–5.5 to wean), glucose hourly with insulin over 160 mg/dL, urine over 1 mL/kg/h. Wean at 36 °C or more with sinus rhythm or AV pacing; protamine 1–1.3 mg per 100 U heparin, 10 mg test dose then over 10–20 min; ACT back to baseline; SBP up to 120.",
+    positioning:
+      "Supine with legs prepped for saphenous vein harvest; arterial line in the arm opposite any radial artery harvest; pad pressure points and protect the eyes.",
+    concerns:
+      "Ischemia at intubation, incision, sternotomy and cannulation; low output with poor LV function; bleeding and coagulopathy; stroke; tamponade; arrhythmias.",
+    postop:
+      "To ICU sedated, intubated and ventilated; fast-track extubation, often within 6 h with lower-dose opioid technique. Dexmedetomidine preferred over propofol if sedation is needed. Multimodal analgesia limiting opioids; chest wall catheter or local infiltration. Watch for bleeding (rule out surgical cause and residual heparin, then platelets, check PT, PTT, fibrinogen, TEG), tamponade, ischemia, arrhythmias, cardiac failure. ECG, CXR, electrolytes, ABG, coagulation. Dexamethasone and ondansetron.",
+    sources: ["jaffe6-6.1"],
+    related: [
+      "setup-cpb",
+      "setup-lv-aneurysmectomy",
+      "setup-avr",
+      "cardiac-labs",
+    ],
+  },
+  {
+    id: "setup-lv-aneurysmectomy",
+    title: "Left ventricular aneurysmectomy: case setup",
+    aliases: [
+      "LV aneurysm",
+      "left ventricular aneurysm",
+      "aneurysmectomy",
+      "ventricular reconstruction",
+      "Dor procedure",
+    ],
+    summary:
+      "Poor LV function: full monitoring with a PA catheter, IABP or VAD ready; after resection the smaller stiff LV needs preload, a faster rate (AV pacing) and sinus rhythm; bleeding is common.",
+    jaffeSection: "6.1",
+    procedure:
+      "Resection of a thinned, scarred, dilated segment (usually apical) after MI and restoration of ventricular continuity on CPB with cross-clamp, often with CABG; de-airing before the clamp comes off. Indications: worsening CHF and arrhythmias. Cross-clamp 40–100 min, CPB 70–130 min, total 3–4 h; blood loss 300–400 mL; IABP needed in about 10%; mortality 5–7%; ICU 1–3 days with inotropes ± IABP or LVAD. Cefazolin 2 g, repeat every 4 h.",
+    preop:
+      "Usually a late complication of MI (early aneurysm with rupture carries high mortality); mitral regurgitation, pulmonary hypertension, CAD; arrhythmias that may need mapping. Patients continue nitrates, beta-blockers, calcium channel blockers, antiarrhythmics and antihypertensives on the day of surgery, holding ACE inhibitors, ARBs and diuretics. Stop smoking at least 2 weeks before. ECG, stress test, echo, catheterization; previous stroke or carotid disease; diabetes (glucose control); creatinine, BUN, K⁺; Hb/Hct, platelets and PTT as indicated; type and cross 2–4 units. Heparin is usually stopped 6–8 h before (sometimes continued into the OR); thrombolytics raise bleeding risk. Midazolam 1–5 mg IV before the OR; less for very sick patients. Acetaminophen 1000 mg PO; plan parasternal, paravertebral or chest wall blocks with the surgeon.",
+    room: "Arterial line before induction under generous local anesthetic (BP in both arms; opposite arm to a radial artery harvest); CVP after intubation in good-LV patients, PA catheter for poor LV function; five-lead ECG (II and V5); TEE. IV 14 gauge × 1–2; balanced salt 6–8 mL/kg/h, urine 0.5–1 mL/kg/h; warm fluids and humidify gases. CPB team ready; defibrillator, epicardial pacing; antifibrinolytic (aminocaproic acid 5–10 g then 1 g/h, or tranexamic acid 10–30 mg/kg then 1–10 mg/kg/h). PA catheter; ECG leads placed for IABP or LVAD; large-bore access and blood products (hemostasis is often difficult).",
+    airway:
+      "As for CABG with poor LV function: opioid-based induction titrated slowly, etomidate or midazolam, rocuronium; blunt the laryngoscopy response.",
+    maintenance:
+      "As for CABG: opioid with midazolam, avoid volatile depression in poor LV function, no N₂O. Bypass (Jaffe's CPB section): baseline ACT 90–130 s; heparin 3 mg/kg (about 300 U/kg) by the surgeon into the atrium or a central line; ACT at 3 min, 400–500 s before bypass and over 400 s every 20–30 min on bypass. MAP about 70 or SBP under 100 for aortic cannulation. On bypass: stop ventilation once there is no pulmonary flow, pull the PA catheter back 4–5 cm, stop infusions, ABG within 5 min, check pupils, redose relaxant and amnestic. Flow 1.2–3 L/min/m², MAP 50–60 mm Hg, alpha-stat, Hct over 25 (24 or more to wean), K⁺ about 4.5 (4.5–5.5 to wean), glucose hourly with insulin over 160 mg/dL, urine over 1 mL/kg/h. Wean at 36 °C or more with sinus rhythm or AV pacing; protamine 1–1.3 mg per 100 U heparin, 10 mg test dose then over 10–20 min; ACT back to baseline; SBP up to 120.",
+    positioning:
+      "Supine, ± legs prepped for vein harvest; pad pressure points and protect the eyes.",
+    concerns:
+      "Low cardiac output after resection, arrhythmias, bleeding, need for IABP or LVAD, stroke.",
+    postop:
+      "After bypass the LV cavity is smaller and less compliant: maintain preload, a higher than normal heart rate (AV pacing if needed), sinus rhythm and inotropes; IABP often helps forward output. To ICU sedated, intubated and ventilated; fast-track extubation, often within 6 h with lower-dose opioid technique. Dexmedetomidine preferred over propofol if sedation is needed. Multimodal analgesia limiting opioids; chest wall catheter or local infiltration. Watch for bleeding (rule out surgical cause and residual heparin, then platelets, check PT, PTT, fibrinogen, TEG), tamponade, ischemia, arrhythmias, cardiac failure. ECG, CXR, electrolytes, ABG, coagulation. Dexamethasone and ondansetron.",
+    sources: ["jaffe6-6.1"],
+    related: ["setup-cabg", "setup-cpb"],
+  },
+  {
+    id: "setup-avr",
+    title: "Aortic valve replacement (surgical): case setup",
+    aliases: [
+      "AVR",
+      "aortic valve replacement",
+      "SAVR",
+      "aortic stenosis surgery",
+      "aortic regurgitation surgery",
+      "Ross procedure",
+      "homograft aortic",
+    ],
+    summary:
+      "AS: keep preload, sinus rhythm, a normal-to-slow rate and SVR; treat hypotension at once with phenylephrine (cycle of hypotension and ischemia); bypass ready at induction. AR: keep the rate around 90, fluid, and afterload reduced.",
+    jaffeSection: "6.1",
+    procedure:
+      "Median sternotomy, full CPB, LV vent; hyperkalemic hypothermic cardioplegia (antegrade into the ostia or retrograde) with topical cooling (hypertrophied LV); aortotomy, excision and debridement of a calcified valve, sizing, interrupted sutures, prosthesis (bioprosthetic, mechanical, or homograft); de-airing head down; vasodilators for coronary and pulmonary spasm after hypothermia. Cross-clamp 45–60 min, CPB 90–105 min, about 3 h; blood loss 300–400 mL; mortality 5–8%; stroke 1–2%. Cefazolin 2 g, repeat every 4 h. Transcatheter options are in section 6.2.",
+    preop:
+      "AS: angina, syncope, CHF (2-yr life expectancy); severe area 0.7–0.9 cm², critical 0.5 cm² or less, gradient 70 mm Hg or more; LVH with diastolic dysfunction and ischemia risk; depends on atrial kick and is sensitive to falls in SVR or volume and to tachycardia. AR: dyspnea, orthopnea; acute AR is poorly tolerated; bradycardia and raised SVR increase regurgitation. Drain significant pleural effusions. ECG, echo, angiography; LFTs and coagulation (congestion); renal function; document syncope deficits; digoxin level and electrolytes; type and cross 4 units. Continue digoxin and diuretics; light anxiolysis only (hypotension is dangerous in AS). Acetaminophen 1000 mg PO.",
+    room: "Arterial line before induction under local; CVP or PA catheter after intubation (CVP underestimates left pressures; in acute AR PCWP underestimates LVEDP); V5; TEE; urinary catheter. IV 14 gauge × 1–2; balanced salt 6–8 mL/kg/h; warm fluids. Phenylephrine 50–100 mcg boluses and infusion 0.1–0.75 mcg/kg/min ready; cardioversion and defibrillator; CPB and surgeons ready at induction.",
+    airway:
+      "AS: O₂ and fentanyl 5–10 mcg/kg (avoid sufentanil, hypotension), etomidate 0.1–0.3 mg/kg or midazolam 50–350 mcg/kg, vecuronium or rocuronium. Treat hypotension aggressively with fluid and phenylephrine (infusion helpful in critical AS); avoid tachycardia; cardiovert AF or SVT; no beta-blockers or other negative inotropes; treat ventricular irritability early (VF may resist defibrillation); beware vasodilators including NTG. AR: fentanyl 5–10 mcg/kg or sufentanil 2.5–10 mcg/kg, etomidate or midazolam, rocuronium 0.6 mg/kg or vecuronium 0.1 mg/kg; fluid, heart rate about 90, afterload reduction (nitroprusside 0.25–2 mcg/kg/min). Ketamine 0.5 mg/kg may help pain and delirium.",
+    maintenance:
+      "Opioid (total fentanyl 10–20 mcg/kg), low-dose volatile in air/O₂, relaxant, antifibrinolytic. Goals: AS, preload up, rate normal-to-slow, sinus rhythm, contractility maintained, SVR modestly up; AR, preload normal-to-up, rate modestly up, sinus rhythm, contractility maintained, SVR down. Bypass (Jaffe's CPB section): baseline ACT 90–130 s; heparin 3 mg/kg (about 300 U/kg) by the surgeon into the atrium or a central line; ACT at 3 min, 400–500 s before bypass and over 400 s every 20–30 min on bypass. MAP about 70 or SBP under 100 for aortic cannulation. On bypass: stop ventilation once there is no pulmonary flow, pull the PA catheter back 4–5 cm, stop infusions, ABG within 5 min, check pupils, redose relaxant and amnestic. Flow 1.2–3 L/min/m², MAP 50–60 mm Hg, alpha-stat, Hct over 25 (24 or more to wean), K⁺ about 4.5 (4.5–5.5 to wean), glucose hourly with insulin over 160 mg/dL, urine over 1 mL/kg/h. Wean at 36 °C or more with sinus rhythm or AV pacing; protamine 1–1.3 mg per 100 U heparin, 10 mg test dose then over 10–20 min; ACT back to baseline; SBP up to 120.",
+    positioning:
+      "Supine; pad pressure points and protect the eyes; head down for de-airing.",
+    concerns:
+      "Hypotension-ischemia spiral at induction (AS), arrhythmias and refractory VF, low output after bypass (AR), bleeding, stroke, paravalvular leak or coronary ostial impingement.",
+    postop:
+      "AS: often hyperdynamic after bypass (vasodilators), though inotropes may be needed; the hypertrophied stiff LV needs higher filling pressure. AR: inotropes (dopamine 3–10 or dobutamine 5–10 mcg/kg/min, epinephrine 25–100 ng/kg/min), keep the LV filled, IABP if needed. To ICU sedated, intubated and ventilated; fast-track extubation, often within 6 h with lower-dose opioid technique. Dexmedetomidine preferred over propofol if sedation is needed. Multimodal analgesia limiting opioids; chest wall catheter or local infiltration. Watch for bleeding (rule out surgical cause and residual heparin, then platelets, check PT, PTT, fibrinogen, TEG), tamponade, ischemia, arrhythmias, cardiac failure. ECG, CXR, electrolytes, ABG, coagulation. Dexamethasone and ondansetron.",
+    sources: ["jaffe6-6.1"],
+    related: ["setup-cpb", "setup-cabg", "cardiac-labs"],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({

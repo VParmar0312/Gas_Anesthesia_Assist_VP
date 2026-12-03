@@ -743,3 +743,13 @@ test("M-J5.0 thymectomy, mediastinal mass and mediastinoscopy setups carry Jaffe
   assert.match(g("setup-mediastinal-mass").airway, /safe position/);
   assert.match(g("setup-mediastinoscopy").room, /BP cuff on the left arm/);
 });
+
+test("M-J6.1 bypass, CABG, LV aneurysm and AVR setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(g("setup-cpb").airway, /heparin 3 mg\/kg/);
+  assert.match(g("setup-cpb").maintenance, /flow 1\.2–3 L\/min\/m²/);
+  assert.match(g("setup-cpb").postop, /protamine 1–1\.3 mg per 100 U heparin/i);
+  assert.match(g("setup-cabg").maintenance, /most sensitive sign/);
+  assert.match(g("setup-avr").airway, /avoid sufentanil/);
+  assert.match(g("setup-lv-aneurysmectomy").postop, /AV pacing/);
+});
