@@ -6007,6 +6007,77 @@ export const caseSetups: CaseSetup[] = [
     sources: ["jaffe6-5.0"],
     related: ["setup-bullectomy", "setup-vats", "setup-lung-resection"],
   },
+  {
+    id: "setup-whole-lung-lavage",
+    title: "Whole-lung lavage (pulmonary alveolar proteinosis): case setup",
+    aliases: [
+      "whole lung lavage",
+      "bronchopulmonary lavage",
+      "pulmonary alveolar proteinosis",
+      "lung lavage",
+      "WLL",
+    ],
+    summary:
+      "Largest DLT, cuff seal tested to 50 cm H₂O; worst lung first (left if equal); saline in 500–1000 mL aliquots from 30 cm above the midaxillary line; tally in and out (about 90% back); spillage shows as falling compliance of the ventilated lung.",
+    jaffeSection: "5.0",
+    procedure:
+      "One lung per session (the other days or weeks later): after induction a DLT is placed and confirmed; the lung is filled and drained with warmed saline in 500–1000 mL aliquots, often 9–12 L in all until the effluent clears, with chest percussion and table tilting to spread the fluid. Do not overdistend; keep a running tally of fluid in and out. About 45 min per side; no blood loss; usually PACU to home. Also used for refractory asthma, cystic fibrosis, bronchiectasis, lipoid pneumonia, silicosis and radioactive dust. Risks: spillage into the ventilated lung, pneumothorax or hydrothorax, atelectasis.",
+    preop:
+      "Usually ages 17–35: cough, dyspnea, fatigue, diffuse crackles; restrictive PFTs with low DLCO; ABG with hypoxemia and respiratory alkalosis, raised A-a gradient (LDH tracks severity); some on home O₂ or with COPD. Indications: exertional dyspnea, room-air PaO₂ under 60 mm Hg, shunt over 10–12%. V/Q scan to lavage the worse lung first; if equal, lavage the left first so the larger right lung ventilates. Treat infection; stop smoking 6–8 weeks before. Avoid heavy sedation; O₂ after premedication may be needed.",
+    room: "Standard monitors and arterial line; CVP or PA catheter only for comorbidities (a PA catheter floated to the lavaged lung allows balloon occlusion to reduce shunt). IV 18 gauge × 1; balanced salt 1–2 mL/kg/h. Largest DLT and fiberoptic scope; warmed lavage saline hung 30 cm above the midaxillary line (higher or pressurized instillation can cause pulmonary edema); measured inflow and outflow; warming (hypothermia over hours). VA or VV bypass or ECMO has been used when OLV is impossible.",
+    airway:
+      "Thorough preoxygenation (FeO₂ over 90%), standard induction, largest DLT that fits; confirm position with the fiberoptic scope and test the cuff seal against pressures up to 50 cm H₂O. Record baseline compliance, airway pressures and ABG for each lung.",
+    maintenance:
+      "FiO₂ 1.0 with sevoflurane or TIVA (propofol and remifentanil); full relaxation (coughing or movement can cause spillage). Filling the lavaged lung reduces shunt (SpO₂ rises) and raises PVR (cardiac output falls); draining does the opposite. Any fall in compliance or rise in pressure of the ventilated lung suggests spillage. Hypoxemia: suction the DLT, PEEP to the ventilated lung, check position, two-lung ventilation, PA balloon if present; stop instilling if the DLT is malpositioned. Spillage: lavaged side down and head down, suction the ventilated lung, drain the lavaged lung, then two-lung ventilation with PEEP; stop if severe.",
+    positioning:
+      "Supine is a compromise (some keep the lavaged lung dependent to protect the other lung, others nondependent for better matching); repositioning may be needed to drain retained fluid; guard against DLT displacement. Pad pressure points and protect the eyes.",
+    concerns:
+      "Spillage into the ventilated lung, hypoxemia on OLV, hemodynamic swings with filling and draining, hypothermia, pulmonary edema from pressurized instillation, pneumothorax or hydrothorax.",
+    postop:
+      "Suction the lavaged lung thoroughly; resume two-lung ventilation; recruit the lavaged lung with a short period of higher pressure or PEEP (surfactant has been washed out), protecting the other lung from barotrauma. Extubate after reversal; if spillage occurred, change to a single-lumen tube for ventilation, or keep the DLT if differential ventilation is needed. CXR; small pneumothorax or hydrothorax treated conservatively. Acetaminophen or ketorolac 30 mg for chest wall pain from percussion.",
+    sources: ["jaffe6-5.0"],
+    related: [
+      "setup-lung-resection",
+      "setup-rigid-bronchoscopy",
+      "lung-protective",
+    ],
+  },
+  {
+    id: "setup-ebus",
+    title:
+      "Endobronchial ultrasound-guided needle aspiration (EBUS-TBNA): case setup",
+    aliases: [
+      "EBUS",
+      "EBUS-TBNA",
+      "endobronchial ultrasound",
+      "mediastinal staging bronchoscopy",
+      "transbronchial needle aspiration",
+    ],
+    summary:
+      "LMA or i-gel (size 3 or larger) for high nodes, large tube (8.5 mm women, 9.0 men) for low nodes; slit adaptor leaks, so TIVA and pressure-controlled or manual ventilation; check ETCO₂ by closing the leak between passes.",
+    jaffeSection: "5.0",
+    procedure:
+      "Curvilinear ultrasound bronchoscope samples mediastinal and hilar node stations 2R, 2L, 4R, 4L, 7, 10R, 10L, 11R and 11L with a 22-gauge needle (about 10 passes per node) under ultrasound and Doppler guidance; a cytopathologist examines samples in the room. By pulmonologists (often sedation and topical) or thoracic surgeons (often GA for immobility near vessels); may convert to mediastinoscopy. Under 1 h; PACU to home; mortality under 0.1%; pneumothorax and airway bleeding rare. No antibiotic needed.",
+    preop:
+      "Lung cancer, lymphoma or sarcoidosis. A mass compressing the airway or vessels: proceed as for an anterior mediastinal mass. PFTs with flow-volume loops if airway compression is possible; ABG with rest dyspnea or poor tolerance (higher risk with PaO₂ under 70, PaCO₂ over 45); ECG and stress echo as indicated. Lambert-Eaton syndrome: monitor blockade. Hct; type and screen if the node abuts a vessel; BMP. Glycopyrrolate 0.2 mg IV; midazolam 0.5–2 mg and fentanyl 25–50 mcg if needed.",
+    room: "Standard monitors ± arterial line; pulse oximeters on both hands; ECG electrodes away from the sternum (emergency sternotomy); BP cuff or arterial line on the left (possible mediastinoscopy with innominate compression). IV 18 gauge minimum; balanced salt 2 mL/kg/h. LMA or i-gel size 3 or larger and large endotracheal tubes; angled bronchoscopy adaptor; topical lidocaine; epinephrine solution for bleeding.",
+    airway:
+      "Preoxygenate; propofol 1–2 mg/kg or etomidate 0.3 mg/kg; succinylcholine 1 mg/kg or rocuronium 0.3–0.6 mg/kg; fentanyl 1–2 mcg/kg or remifentanil 0.25–1 mcg/kg. LMA or i-gel for upper paratracheal nodes; endotracheal tube 8.5 mm (women) or 9.0 mm (men) for lower nodes, large enough not to damage the probe balloon. Sedation with topical anesthesia and nerve blocks is the alternative.",
+    maintenance:
+      "TIVA, because the slit adaptor seal leaks. High fresh gas flow with manual or pressure-controlled ventilation; ETCO₂ is unreliable, so pause between biopsies and close the leak to check it. Topical local anesthetic before intubation or during the procedure reduces later cough. Hypoxemia: stop and reoxygenate. Minor bleeding responds to epinephrine irrigation; major bleeding may need emergency sternotomy or thoracotomy.",
+    positioning:
+      "Supine with arms tucked, usually turned 90° from the anesthesia machine; head stabilized on a gel ring. Pad pressure points and protect the eyes.",
+    concerns:
+      "Leak and hypoventilation, hypoxemia during passes, vascular puncture and bleeding, airway compression by a mediastinal mass, cough and bronchospasm.",
+    postop:
+      "Reverse relaxation and extubate sitting up, with remifentanil 0.03–0.05 mcg/kg/min for a smooth wake-up. Humidified O₂. Topical lidocaine for cough; racemic epinephrine or albuterol for bronchospasm, occasionally steroids. Minimal analgesia. CXR for pneumothorax or mediastinal emphysema.",
+    sources: ["jaffe6-5.0"],
+    related: [
+      "setup-rigid-bronchoscopy",
+      "setup-lung-resection",
+      "setup-panendoscopy",
+    ],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({

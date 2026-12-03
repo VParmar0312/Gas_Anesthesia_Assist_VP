@@ -698,3 +698,15 @@ test("M-J5.0 bullectomy and LVRS setups carry Jaffe's key facts", () => {
   assert.match(g("setup-lvrs").procedure, /water seal, not suction/);
   assert.match(g("setup-lvrs").preop, /No sedative or opioid premedication/);
 });
+
+test("M-J5.0 lung lavage and EBUS setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(g("setup-whole-lung-lavage").airway, /up to 50 cm H₂O/);
+  assert.match(
+    g("setup-whole-lung-lavage").room,
+    /30 cm above the midaxillary line/,
+  );
+  assert.match(g("setup-whole-lung-lavage").preop, /lavage the left first/);
+  assert.match(g("setup-ebus").airway, /8\.5 mm \(women\) or 9\.0 mm \(men\)/);
+  assert.match(g("setup-ebus").room, /ECG electrodes away from the sternum/);
+});
