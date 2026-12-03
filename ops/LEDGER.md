@@ -4,7 +4,7 @@
 exists; populate a phase's whole table before starting it; commit and push the ledger at the end of every phase and
 before stopping. Recount with `python3 scripts/ledger.py`.
 
-**Last updated:** 2026-12-02, `claude/gas-2-0-plan-vpqc9l`. Owner decisions D-11–D-20 recorded; the app now builds on the
+**Last updated:** 2026-12-03, `claude/gas-2-0-plan-vpqc9l`. Owner decisions D-11–D-20 recorded; the app now builds on the
 refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carried in (B-26).
 
 ## Summary
@@ -19,7 +19,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | E. Paste-to-plan | 3 | 37 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
 | G. Calculators | 41 | 45 | In progress; 1 blocked |
-| H. Regional anesthesia atlas | 26 | 40 | In progress |
+| H. Regional anesthesia atlas | 28 | 41 | In progress |
 | I. Program director side | 0 | 20 | Not started |
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
 | M. Case setup reference (Jaffe first) | 18 | 59 | In progress |
@@ -380,7 +380,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | H-01 Block priority by CA-1/CA-2 frequency | todo |  | Rank from ACGME categories (PNB 40, epidural 40, spinal 40) and program block mix; cite |
 | H-02 Image licence policy and credits page | done | commit d4c411f; ops/design/IMAGE-POLICY.md; expo/content/imageCredits.ts; tests/image-licences.test.ts (3); About screen Image credits section, render check 0 errors | CC BY, CC BY-SA, public domain or original only; no NYSORA, textbook or other copyrighted images No images shipped yet; every later H image must pass the test |
 | H-03 Image sourcing and licence records | todo |  | One record per image: source URL, licence, author, changes |
-| H-04 Labelled and unlabelled image toggle | todo |  | Slide or toggle; VoiceOver describes the structures |
+| H-04 Labelled and unlabelled image toggle | done | commit ccb487d; expo/features/BlockImages.tsx; tests/block-images.test.ts 'the label slider has unlabeled frames…'; Playwright: Plain sets the label layer opacity 1 -> 0 | Slide or toggle; VoiceOver describes the structures Works where unlabeled frames exist (interscalene, supraclavicular, infraclavicular); other blocks wait on H-39 |
 | H-05 LA choice and volume with a weight-based maximum check | done | commit 0aad2cc; content/regional.ts BLOCK_SAFETY_LINKS; tests/regional.test.ts; Playwright /library/block-tap lists the planner and maximum | D-14; uses G-12 absolute caps; links to LAST Uses the G-41 planner and G-12 caps; no new arithmetic |
 | H-06 LAST management card | done | commit 0aad2cc; every block links the v1 LAST crisis protocol (tests/regional.test.ts); Playwright shows it under Related resources | Reference only (REGULATORY: crisis screens give no patient-specific directive) The card is the v1 protocol, unchanged (D-12); its content is checked in V-crisis LAST |
 | H-07 Interscalene | done | commit 47c3af8; expo/content/regional.ts; /library/block-interscalene; tests/regional.test.ts; render check 0 errors | Indications, anatomy, image, probe, position, needle, LA, complications, tips Text from M&M 7e ch 46; images to follow under H-02/H-31; Hadzic check is H-22 |
@@ -412,7 +412,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | H-33 Block selection by surgery | done | commit 75f1115; content/blockSelection.ts; /tool/block-by-surgery; tests/block-selection.test.ts (3); Playwright foot or ankle -> 3 blocks | Links Jaffe procedure (Phase M) to suitable blocks Restates sourced indications; Phase M will link Jaffe procedures to it |
 | H-34 Block note and timeout checklist | done | commit 4405ce3; app/(tabs)/or/block-checklist.tsx; content/blockChecklist.ts; tests/block-checklist.test.ts (5); Playwright ropivacaine 0.5% 25 mL -> 125 mg, 2 of 13 confirmed | Side marking, consent, monitors, LA dose, LAST kit Barash 9e ch 36 and M&M 7e ch 46; no storage, no patient fields (D-07) |
 | H-35 Original image production pipeline | todo |  | How Gas makes its own labelled ultrasound and positioning images (owner-supplied scans with consent, or commissioned illustration); licence record per image |
-| H-03a The POCUS Atlas images: licence check, owner decision, per-image records and bundling for existing block pages | todo |  | D-40 (3 Dec 2026, 37th): site licence CC BY-NC 4.0 (thepocusatlas.com/legal); 93 still images inventoried; badges cropped from probe photos |
+| H-03a The POCUS Atlas images: licence check, owner decision, per-image records and bundling for existing block pages | done | commit ccb487d; expo/content/blockImages.ts; expo/content/imageCredits.ts (43 records); tests/block-images.test.ts, tests/image-licences.test.ts | D-40 (3 Dec 2026, 37th): site licence CC BY-NC 4.0 (thepocusatlas.com/legal); 93 still images inventoried; badges cropped from probe photos 43 images for 11 existing block pages; Playwright /library/block-interscalene 5 images, 0 broken, 0 errors |
 | H-36 Block pages for the atlas blocks Gas lacks: median, radial and ulnar (forearm and elbow), genicular nerves, transgluteal sciatic, common peroneal, posterior tibial, clavipectoral, stellate ganglion, lumbar ESP | todo |  | Owner links, 3 Dec 2026 (37th, D-19); text from cited textbooks (M&M 7e ch 46 or other studio books), images from D-40 |
 | H-37 Ultrasound cine clips per block (atlas GIFs, each credited to its named author) | todo |  | Owner links, 3 Dec 2026 (D-19); size budget and per-clip credit needed; some captions describe patients, so Gas writes its own captions |
 | H-38 Per-block "structures to identify" list and structured positioning, probe, needle and medication fields | todo |  | Owner request 3 Dec 2026 (37th, D-19): comprehensive positioning, medications, ultrasound guidance and structures; structures from the labeled images, drugs and doses only with a cited source |
