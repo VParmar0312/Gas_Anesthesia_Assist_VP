@@ -443,6 +443,100 @@ export const blocks: Block[] = [
     sources: ["dsouza-2021-ipack"],
     related: ["block-adductor-canal", "block-popliteal-sciatic"],
   },
+  {
+    id: "block-median",
+    title: "Median nerve block (elbow and forearm)",
+    aliases: [
+      "median",
+      "median nerve",
+      "forearm block",
+      "wrist block median",
+      "hand block",
+    ],
+    summary:
+      "Lateral palm and palmar thumb to half the ring finger; rescue for a patchy plexus block.",
+    indications:
+      "Minor procedures on the lateral palm or the palmar side of the thumb, index, middle and half of the ring finger; combined with the ulnar and radial blocks for more of the hand; or as a rescue when a brachial plexus block misses this area.",
+    ultrasound:
+      "Arm by the side or slightly out, hand free. High-frequency linear probe across the mid-forearm, where the nerve sits between flexor digitorum superficialis and profundus; the tendons can look like the nerve, but scanning upward the tendons turn into muscle while the nerve stays the same. At the elbow it lies 1–2 cm deep, medial to the brachial artery. Short 22 G needle in-plane from the ulnar side of the probe, ulnar to radial, to ring the nerve without touching it.",
+    volume:
+      "4–8 mL around the nerve (Morgan & Mikhail); Barash aims for about 5 mL with circumferential spread after a small D5W test.",
+    anatomy:
+      "The median nerve comes from the lateral and medial cords, runs medial to the brachial artery, and at the elbow lies medial to the artery near the biceps tendon. It then follows the interosseous membrane to the carpal tunnel, deep to palmaris longus at the wrist crease. It supplies most forearm flexors and the thenar muscles and the sensation of the lateral palm and palmar lateral three and a half fingers.",
+    cautions:
+      "Persistent numbness or tingling is more common after distal upper limb and brachial plexus blocks than after lower limb blocks; it usually settles with reassurance and follow-up. Inject slowly with low pressure, never after a paresthesia; blood in the tubing means a vessel. Usual contraindications: infection at the site, refusal, local anesthetic allergy.",
+    sources: ["mm7-ch46", "barash9-ch36"],
+    related: ["block-ulnar", "block-radial", "block-axillary"],
+  },
+  {
+    id: "block-ulnar",
+    title: "Ulnar nerve block (forearm)",
+    aliases: ["ulnar", "ulnar nerve", "forearm block", "hand block ulnar"],
+    summary:
+      "Medial hand and little finger; block above where the nerve meets the ulnar artery.",
+    indications:
+      "Procedures on the medial hand, little finger and half of the ring finger, combined with the median and radial blocks, or as a rescue for an incomplete plexus block.",
+    ultrasound:
+      "High-frequency linear probe across the anterior forearm at the junction of its middle and distal thirds, where the nerve runs beside the ulnar artery, over the ulna and flexor carpi ulnaris. Find nerve and artery together, then slide upward until they separate, so the injection is away from the artery. Short 22 G needle in-plane, ulnar to radial (medial to lateral), to surround the nerve.",
+    volume:
+      "4–8 mL around the nerve (Morgan & Mikhail); Barash aims for about 5 mL, and only 1–4 mL if the nerve is blocked near the elbow.",
+    anatomy:
+      "The ulnar nerve continues the medial cord, stays medial to the axillary and brachial arteries, and passes behind the medial epicondyle (where it is palpable and where cubital tunnel compression occurs). In the forearm it lies among the deep flexors and joins the ulnar artery on its medial side; at the wrist it is lateral to the flexor carpi ulnaris tendon and medial to the artery. It supplies the intrinsic hand muscles other than the thenar group.",
+    cautions:
+      "Do not inject into the groove behind the medial epicondyle under pressure or after a paresthesia (nerve injury). Blood in the tubing during a forearm block means the ulnar artery. Persistent sensory symptoms are more common after distal upper limb blocks; most resolve.",
+    sources: ["mm7-ch46", "barash9-ch36"],
+    related: ["block-median", "block-radial", "block-axillary"],
+  },
+  {
+    id: "block-radial",
+    title: "Radial nerve block (above the elbow and forearm)",
+    aliases: [
+      "radial",
+      "radial nerve",
+      "snake eyes",
+      "forearm block",
+      "hand block radial",
+    ],
+    summary:
+      "Dorsal radial hand and thumb; block a few centimetres above the elbow before the nerve divides.",
+    indications:
+      "Procedures on the dorsal radial side of the wrist and hand and the dorsal thumb to half the ring finger; combined with the median and ulnar blocks, or as a rescue for an incomplete plexus block.",
+    ultrasound:
+      'Supine, arm slightly out, rotated and extended at the elbow. High-frequency linear probe on the anterolateral arm just above the elbow: the nerve lies between brachialis and brachioradialis over the humerus. Block it about 2 cm or more above the elbow, before it divides into deep and superficial branches, or 2–3 cm below the lateral epicondyle, where the two branches look like "snake eyes" deep to brachioradialis. Short 22 G needle in-plane or out-of-plane from the anterior side of the probe, through the brachioradialis fascia, approaching the nerve from the side; touching the humerus means the needle is too deep.',
+    volume:
+      "4–8 mL around the nerve (Morgan & Mikhail); Barash aims for about 5 mL with circumferential spread after a small D5W test. A subcutaneous field block at the base of the thumb and index finger reaches the superficial branch.",
+    anatomy:
+      "The radial nerve continues the posterior cord, winds behind the humerus in the spiral groove (where shaft fractures can trap or cut it), then passes in front of the lateral epicondyle deep to brachioradialis and divides. The deep branch supplies the forearm extensors; the superficial branch follows the radial artery and crosses the anatomical snuffbox to the dorsal radial wrist and fingers.",
+    cautions:
+      "Humeral fractures near the spiral groove, or their fixation, can trap or cut the nerve, which matters when judging any deficit after the block. Inject slowly with low pressure, never after a paresthesia. Persistent sensory symptoms are more common after distal upper limb blocks; most resolve.",
+    sources: ["mm7-ch46", "barash9-ch36"],
+    related: ["block-median", "block-ulnar", "block-axillary"],
+  },
+  {
+    id: "block-sciatic-subgluteal",
+    title: "Subgluteal (transgluteal) sciatic nerve block",
+    aliases: [
+      "subgluteal sciatic",
+      "transgluteal sciatic",
+      "proximal sciatic",
+      "sciatic nerve",
+      "gluteal sciatic",
+    ],
+    summary:
+      "Posterior thigh and knee to the foot; pairs with a femoral or lumbar plexus block for knee surgery.",
+    indications:
+      "Surgery or analgesia needing the posterior knee and, variably, the posterior thigh (posterior femoral cutaneous nerve). Combined with a femoral or lumbar plexus block for knee surgery such as tibial plateau fixation, knee arthroplasty or below-knee amputation. If the patient needs to walk with crutches while the block lasts, a popliteal block spares more hamstring strength.",
+    ultrasound:
+      "Sims position (lateral, operative side up, upper leg flexed) or prone. Large curvilinear probe (linear in very thin patients) placed across the buttock midway between the ischial tuberosity and the greater trochanter, with both bones in view. The gluteal muscles lie superficial with a bright fascial layer at their deep border; the triangular sciatic nerve sits just under it, on quadratus femoris. Needle in-plane from just lateral to the probe near the trochanter, to the nerve's side under gluteus maximus; watch the spread around the nerve. Nerve stimulation helps in obese patients and after amputation.",
+    volume:
+      "Morgan & Mikhail gives no fixed volume for this approach; inject while watching spread around the nerve, and check the total against the local anesthetic maximum.",
+    anatomy:
+      "The sciatic nerve (L4–S3) leaves the pelvis through the greater sciatic foramen and runs down the back of the thigh, dividing into tibial and common peroneal nerves near the popliteal fossa. It supplies the hamstrings, all muscles below the knee, and sensation of the posterior knee and the whole leg, ankle and foot except the medial leg and ankle (saphenous). The posterior femoral cutaneous nerve is blocked more often the higher the approach.",
+    cautions:
+      "Blocks the hamstrings and every muscle below the knee, so the patient cannot use that leg while it lasts; choose a popliteal block when early walking with crutches is planned. The older, more proximal Labat approach is deep, poorly seen and closer to the pelvic viscera. Bleeding disorders and anticoagulation raise the risk of hematoma, as for any block. Usual contraindications: infection at the site, refusal, local anesthetic allergy.",
+    sources: ["mm7-ch46"],
+    related: ["block-popliteal-sciatic", "block-femoral", "block-ankle"],
+  },
 ];
 
 // H-38: where a block has structured fields (content/blockDetails.ts), they lead the quick view and the chapter's

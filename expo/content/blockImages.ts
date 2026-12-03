@@ -432,6 +432,183 @@ export const blockImages: BlockImageSet[] = [
     ],
     scans: [],
   },
+  {
+    blockId: "block-median",
+    sourceUrl: "https://www.thepocusatlas.com/forearm-blocks#median",
+    area: [
+      {
+        file: p("median-area-palmar"),
+        title: "Median nerve block: area of anesthesia, palm",
+        caption: "Lateral palm and the palmar thumb to half the ring finger.",
+      },
+      {
+        file: p("median-area-dorsal"),
+        title: "Median nerve block: area of anesthesia, back of hand",
+        caption: "Fingertips of the same fingers on the dorsal side.",
+      },
+    ],
+    probe: [
+      {
+        file: p("median-probe"),
+        title: "Median nerve block: probe position",
+        caption: "Linear probe across the palmar mid-forearm.",
+      },
+    ],
+    scans: [
+      {
+        plain: p("median-us-plain"),
+        labeled: p("median-us-labeled"),
+        title: "Median nerve block: ultrasound, mid-forearm",
+        caption:
+          "Ulnar side on the left. The nerve lies in the plane between the two finger flexors; the needle comes in-plane from the ulnar side.",
+        structures: [
+          "Flexor digitorum superficialis",
+          "Flexor digitorum profundus",
+          "Median nerve in the plane between them",
+          "Radial artery",
+          "Needle path from the ulnar side",
+        ],
+      },
+    ],
+  },
+  {
+    blockId: "block-radial",
+    sourceUrl: "https://www.thepocusatlas.com/forearm-blocks#radial",
+    area: [
+      {
+        file: p("radial-area"),
+        title: "Radial nerve block: area of anesthesia",
+        caption:
+          "Dorsal radial hand and the backs of the thumb to half the ring finger.",
+      },
+    ],
+    probe: [
+      {
+        file: p("radial-elbow-probe"),
+        title: "Radial nerve block above the elbow: probe position",
+        caption: "Probe across the anterolateral arm just above the elbow.",
+      },
+      {
+        file: p("radial-forearm-probe"),
+        title: "Radial nerve block in the forearm: probe position",
+        caption: "Probe across the radial side of the forearm.",
+      },
+    ],
+    scans: [
+      {
+        plain: p("radial-elbow-us-plain"),
+        labeled: p("radial-elbow-us-labeled"),
+        title: "Radial nerve block: ultrasound above the elbow",
+        caption:
+          "Anterior on the left. The nerve sits between brachialis and brachioradialis on the humerus; the needle comes from posterior in this frame.",
+        structures: [
+          "Brachialis",
+          "Brachioradialis",
+          "Radial nerve between them",
+          "Humerus (bright curve with shadow)",
+          "Needle path",
+        ],
+      },
+      {
+        plain: p("radial-forearm-us-plain"),
+        labeled: p("radial-forearm-us-labeled"),
+        title: "Radial nerve block: ultrasound, forearm",
+        caption:
+          "Radial side on the left. The superficial branch runs under brachioradialis next to the radial artery, over the radius.",
+        structures: [
+          "Brachioradialis",
+          "Superficial radial nerve",
+          "Radial artery beside it",
+          "Radius",
+          "Needle path",
+        ],
+      },
+    ],
+  },
+  {
+    blockId: "block-ulnar",
+    sourceUrl: "https://www.thepocusatlas.com/forearm-blocks#ulnar",
+    area: [
+      {
+        file: p("ulnar-area-palmar"),
+        title: "Ulnar nerve block: area of anesthesia, palm",
+        caption: "Medial palm, little finger and half the ring finger.",
+      },
+      {
+        file: p("ulnar-area-dorsal"),
+        title: "Ulnar nerve block: area of anesthesia, back of hand",
+        caption: "Medial back of the hand and the same fingers.",
+      },
+    ],
+    probe: [
+      {
+        file: p("ulnar-forearm-probe"),
+        title: "Ulnar nerve block: probe position, forearm",
+        caption:
+          "Probe across the anteromedial forearm, above where the nerve meets the ulnar artery.",
+      },
+      {
+        file: p("ulnar-wrist-probe"),
+        title: "Ulnar nerve block: probe position, arm turned",
+        caption: "Arm turned to reach the medial forearm.",
+      },
+    ],
+    scans: [],
+  },
+  {
+    blockId: "block-sciatic-subgluteal",
+    sourceUrl: "https://www.thepocusatlas.com/lower-extremity-blocks",
+    area: [
+      {
+        file: p("sciatic-subgluteal-area"),
+        title: "Subgluteal sciatic block: area of anesthesia",
+        caption:
+          "Back of the thigh and knee and the leg below the knee except the medial strip, as shaded by the atlas.",
+      },
+    ],
+    probe: [
+      {
+        file: p("sciatic-subgluteal-position"),
+        title: "Subgluteal sciatic block: position and probe",
+        caption:
+          "Lateral with the operative side up; probe across the buttock between the ischial tuberosity and the greater trochanter.",
+      },
+    ],
+    scans: [
+      {
+        labeled: p("sciatic-subgluteal-us-labeled"),
+        title: "Subgluteal sciatic block: ultrasound",
+        caption:
+          "Medial on the left. The nerve lies under gluteus maximus, on quadratus femoris, between the two bony landmarks.",
+        structures: [
+          "Gluteus maximus",
+          "Sciatic nerve",
+          "Quadratus femoris",
+          "Ischial tuberosity (medial)",
+          "Greater trochanter (lateral)",
+        ],
+      },
+    ],
+  },
+  {
+    blockId: "block-ankle",
+    sourceUrl: "https://www.thepocusatlas.com/lower-extremity-blocks#tibial",
+    area: [
+      {
+        file: p("ankle-tibial-area"),
+        title: "Posterior tibial nerve block: area of anesthesia",
+        caption: "Heel and sole (the tibial nerve part of the ankle block).",
+      },
+    ],
+    probe: [
+      {
+        file: p("ankle-tibial-probe"),
+        title: "Posterior tibial nerve block: probe position",
+        caption: "Probe behind the medial malleolus, leg turned out.",
+      },
+    ],
+    scans: [],
+  },
 ];
 
 /** Every bundled file named in blockImages, with where it is used, for credits and tests. */

@@ -42,7 +42,7 @@ test("image sets belong to real blocks and scans name their structures", () => {
   }
 });
 
-test("the label slider has unlabeled frames for the three brachial plexus blocks", () => {
+test("the label slider has unlabeled frames for the brachial plexus, median and radial blocks", () => {
   const withPlain = blockImages
     .filter((s) => s.scans.some((x) => x.plain))
     .map((s) => s.blockId)
@@ -50,6 +50,8 @@ test("the label slider has unlabeled frames for the three brachial plexus blocks
   assert.deepEqual(withPlain, [
     "block-infraclavicular",
     "block-interscalene",
+    "block-median",
+    "block-radial",
     "block-supraclavicular",
   ]);
   const isb = blockImages.find((s) => s.blockId === "block-interscalene")!;
@@ -58,5 +60,9 @@ test("the label slider has unlabeled frames for the three brachial plexus blocks
 
 test("every block image has a measured aspect ratio", () => {
   for (const f of blockImageFiles)
-    assert.match(requireMap, new RegExp(`"${f.file}": \\d+(\\.\\d+)?,`), f.file);
+    assert.match(
+      requireMap,
+      new RegExp(`"${f.file}": \\d+(\\.\\d+)?,`),
+      f.file,
+    );
 });

@@ -52,3 +52,24 @@ test("key sourced numbers stay as Barash gives them", () => {
     /20–25 mL behind the artery/,
   );
 });
+
+test("H-36 block pages carry their sourced facts", () => {
+  const g = (id: string) => blocks.find((b) => b.id === id)!;
+  assert.match(g("block-median").volume, /4–8 mL/);
+  assert.match(g("block-ulnar").ultrasound, /slide upward until they separate/);
+  assert.match(g("block-radial").ultrasound, /snake eyes/);
+  assert.match(
+    g("block-sciatic-subgluteal").ultrasound,
+    /ischial tuberosity and the greater trochanter/,
+  );
+  for (const id of [
+    "block-median",
+    "block-ulnar",
+    "block-radial",
+    "block-sciatic-subgluteal",
+  ])
+    assert.ok(
+      blockEntries.some((e) => e.id === id),
+      `${id} is not a library entry`,
+    );
+});
