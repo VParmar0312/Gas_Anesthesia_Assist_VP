@@ -605,6 +605,21 @@ Object.assign(sources, {
   },
 });
 
+// M-J2.0 ophthalmic surgery (read 3 December 2026; file 300_).
+Object.assign(sources, {
+  "jaffe6-2.0": {
+    id: "jaffe6-2.0",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., section 2.0 (Ophthalmic Surgery)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; cataract, corneal transplant, trabeculectomy, ectropion, entropion, ptosis, eyelid reconstruction, pterygium, and the anesthetic considerations for ophthalmic procedures under MAC",
+    url: "",
+    checked: "2026-12-03",
+    scope:
+      "Topical, intracameral, sub-Tenon, peribulbar and retrobulbar anesthesia (volumes, needles, mixtures), sedation for blocks, systemic effects of eye drops, oculocardiac reflex, block complications, preoperative assessment for MAC",
+  },
+});
+
 // M-J1.4 carotid endarterectomy (read 3 December 2026; file 300_).
 Object.assign(sources, {
   "jaffe6-1.4": {

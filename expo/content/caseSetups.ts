@@ -3992,6 +3992,252 @@ export const caseSetups: CaseSetup[] = [
       "hemorrhage",
     ],
   },
+  {
+    id: "setup-cataract",
+    title: "Cataract extraction with lens implant: case setup",
+    aliases: [
+      "cataract",
+      "phaco",
+      "phacoemulsification",
+      "IOL",
+      "lens implant",
+      "cataract surgery",
+    ],
+    summary:
+      "Mostly topical anesthesia (tetracaine 0.5%, lidocaine 2–4%) ± intracameral lidocaine, light or no sedation; patient must stay still.",
+    jaffeSection: "2.0",
+    procedure:
+      "Phacoemulsification through a 2.8 mm clear corneal incision (or an 8–10 mm incision for intact nucleus removal), the lens fragmented by ultrasound and aspirated, and a foldable lens placed in the capsular bag; intracapsular extraction is rare. 10–60 min; no blood loss; subconjunctival cefazolin 50–100 mg or gentamicin 20–40 mg, or a topical fluoroquinolone. Posterior capsule rupture 3.1%, choroidal hemorrhage 0.3%, endophthalmitis under 0.2%.",
+    preop:
+      "Usually elderly with heart disease, hypertension and diabetes: full history and examination even for MAC; ECG, and cardiology input if cardiac status is unclear. Contraindications to block or MAC: uncontrolled movement disorder, bleeding diathesis, open eye, claustrophobia, chronic cough or reflux, inability to lie flat, communicate or cooperate. Check antiplatelet and anticoagulant use; any decision to stop them is made with the surgeon and prescriber. Explain every step (IV, monitors, block, prep, face drape, oxygen); midazolam 0.5–1 mg IV often helps; metoclopramide 10 mg IV for hiatal hernia, gastroparesis, obesity or marked anxiety. Diabetes (Jaffe): two-thirds of the usual insulin the evening before and half the NPH dose in the morning, hold morning regular insulin, D5 LR if glucose under 90 mg/dL. Acetaminophen 1000 mg PO. Antiplatelet and anticoagulant drugs are generally continued (especially with INR ≤ 1.5).",
+    room: "Standard monitors and verbal contact throughout. One 18–20 G IV; NS or LR 1.5–3 mL/kg/h (a full bladder causes hypertension and agitation). Oxygen by nasal prongs or mask, FiO₂ under 0.3 if cautery may be used (fire risk). Drugs for the eye drops' effects (phenylephrine hypertension, timolol bradycardia) and labetalol, hydralazine, atropine; everything for general anesthesia at hand.",
+    airway:
+      "Most often topical anesthesia alone, applied by the surgeon (preservative-free tetracaine 0.5% or lidocaine 2–4%), with intracameral 1% lidocaine for some and occasional systemic analgesia or sedation. Expect some eye and lid movement. IV sedation raised adverse events compared with topical alone; a sub-Tenon block gave less pain than topical in one study. Retrobulbar or peribulbar block with sedation for patients otherwise fit for MAC who cannot keep the eye still. Blocks: retrobulbar 3–5 mL (25–27 G, 1.5 inch, infratemporal, eye neutral, aspirate for blood and CSF) plus a facial nerve block of 4–8 mL; peribulbar 6–8 mL (25–27 G, 5/8–1 inch, just above the inferior rim at the junction of lateral and middle thirds, then orbital compression); sub-Tenon 3–5 mL through a blunt 22 G cannula (fewest serious complications, slower and less reliable akinesia). Usual mixture: equal parts bupivacaine 0.5–0.75% and lidocaine 2%, ± hyaluronidase, ± epinephrine 1:400,000. Cover a painful block with a very short agent: remifentanil 0.25–1 mcg/kg, alfentanil 5–7 mcg/kg or propofol 30–50 mg, ready for hypotension and apnea.",
+    maintenance:
+      "Keep sedation light once the block is in: deeper sedation brings snoring, head movement and poor cooperation. No coughing or Valsalva. Remifentanil 0.025–0.05 mcg/kg/min can help patients with arthritic pain lying flat. Hypertension from anxiety, pain or phenylephrine drops: reassurance, more local, labetalol 5 mg or hydralazine 2.5 mg increments. Bradycardia from traction or pressure: stop the surgeon; oculocardiac reflex (severe bradycardia, hypotension, ectopy, asystole): stop manipulation, atropine if persistent, CPR. Be ready to convert to general anesthesia.",
+    positioning:
+      "Supine, table turned 90–180° away; pillows under the knees for the back; pad pressure points and protect the other eye. The whole face is draped, so keep air or oxygen flowing under the drape and keep talking to the patient without prompting head movement.",
+    concerns:
+      "Topical agents at high concentration or long exposure can damage the corneal epithelium and retina; true allergy is very rare. Block complications: retrobulbar hemorrhage 1–3% (pressure bandage, usually cancel), globe perforation (1 in 1,000–10,000 injection blocks), seizures from intravascular local anesthetic, apnea and arrest from subarachnoid spread (ventilate, CPR). Eye drops act systemically: phenylephrine (hypertension, arrhythmia), echothiophate (prolongs succinylcholine 20–30 min), timolol (bradycardia, bronchospasm), acetazolamide (hypokalemic acidosis), cyclopentolate and atropine (central anticholinergic syndrome: physostigmine 0.01–0.03 mg/kg).",
+    postop:
+      "Possible patch or shield for 24 h and topical drops. Watch for myocardial ischemia (oxygen, BP, ECG, cardiology), corneal abrasion, photophobia, nausea (ondansetron 4 mg) and diplopia after blocks. Acetaminophen 325–1000 mg PO and NSAIDs if not contraindicated; follow a PONV protocol; early eating and walking.",
+    sources: ["jaffe6-2.0"],
+    related: [
+      "setup-trabeculectomy",
+      "setup-corneal-transplant",
+      "ponv",
+      "last",
+    ],
+  },
+  {
+    id: "setup-corneal-transplant",
+    title: "Corneal transplant (penetrating keratoplasty): case setup",
+    aliases: [
+      "corneal transplant",
+      "keratoplasty",
+      "PKP",
+      "penetrating keratoplasty",
+      "lamellar keratoplasty",
+    ],
+    summary:
+      "Open globe: general anesthesia or a retrobulbar/peribulbar block; absolutely no coughing, bucking or Valsalva once the eye is open.",
+    jaffeSection: "2.0",
+    procedure:
+      "Scleral fixation ring, trephination of the host cornea and a donor button about 0.25 mm larger sewn in with 10-0 nylon; may be combined with cataract surgery, lens exchange, glaucoma or retinal surgery; lamellar (partial-thickness) grafts are often done under MAC. 60–90 min; minimal blood loss; subconjunctival cefazolin 50–100 mg or gentamicin 20–40 mg. Graft rejection about 5%; suprachoroidal hemorrhage under 1% (about 4% under MAC).",
+    preop:
+      "Usually elderly with heart disease, hypertension and diabetes: full history and examination even for MAC; ECG, and cardiology input if cardiac status is unclear. Contraindications to block or MAC: uncontrolled movement disorder, bleeding diathesis, open eye, claustrophobia, chronic cough or reflux, inability to lie flat, communicate or cooperate. Check antiplatelet and anticoagulant use; any decision to stop them is made with the surgeon and prescriber. Explain every step (IV, monitors, block, prep, face drape, oxygen); midazolam 0.5–1 mg IV often helps; metoclopramide 10 mg IV for hiatal hernia, gastroparesis, obesity or marked anxiety. Diabetes (Jaffe): two-thirds of the usual insulin the evening before and half the NPH dose in the morning, hold morning regular insulin, D5 LR if glucose under 90 mg/dL. Acetaminophen 1000 mg PO. Associated conditions include sleep apnea, atopy and asthma, Down syndrome and congenital malformations.",
+    room: "Standard monitors and verbal contact throughout. One 18–20 G IV; NS or LR 1.5–3 mL/kg/h (a full bladder causes hypertension and agitation). Oxygen by nasal prongs or mask, FiO₂ under 0.3 if cautery may be used (fire risk). Drugs for the eye drops' effects (phenylephrine hypertension, timolol bradycardia) and labetalol, hydralazine, atropine; everything for general anesthesia at hand.",
+    airway:
+      "Full-thickness grafts usually need general anesthesia or a retrobulbar or peribulbar block, because lid or eye muscle movement can distort the open globe. Topical anesthesia in cooperative patients when coagulopathy, a perforated ulcer or severe systemic disease make those choices worse. Blocks: retrobulbar 3–5 mL (25–27 G, 1.5 inch, infratemporal, eye neutral, aspirate for blood and CSF) plus a facial nerve block of 4–8 mL; peribulbar 6–8 mL (25–27 G, 5/8–1 inch, just above the inferior rim at the junction of lateral and middle thirds, then orbital compression); sub-Tenon 3–5 mL through a blunt 22 G cannula (fewest serious complications, slower and less reliable akinesia). Usual mixture: equal parts bupivacaine 0.5–0.75% and lidocaine 2%, ± hyaluronidase, ± epinephrine 1:400,000. Cover a painful block with a very short agent: remifentanil 0.25–1 mcg/kg, alfentanil 5–7 mcg/kg or propofol 30–50 mg, ready for hypotension and apnea.",
+    maintenance:
+      "Keep sedation light once the block is in: deeper sedation brings snoring, head movement and poor cooperation. No coughing or Valsalva. Remifentanil 0.025–0.05 mcg/kg/min can help patients with arthritic pain lying flat. Hypertension from anxiety, pain or phenylephrine drops: reassurance, more local, labetalol 5 mg or hydralazine 2.5 mg increments. Bradycardia from traction or pressure: stop the surgeon; oculocardiac reflex (severe bradycardia, hypotension, ectopy, asystole): stop manipulation, atropine if persistent, CPR. Be ready to convert to general anesthesia.",
+    positioning:
+      "Supine, table turned 90–180° away; pillows under the knees for the back; pad pressure points and protect the other eye. The whole face is draped, so keep air or oxygen flowing under the drape and keep talking to the patient without prompting head movement.",
+    concerns:
+      "Expulsion of intraocular contents through the open wound with movement, coughing, bucking or Valsalva. Block complications: retrobulbar hemorrhage 1–3% (pressure bandage, usually cancel), globe perforation (1 in 1,000–10,000 injection blocks), seizures from intravascular local anesthetic, apnea and arrest from subarachnoid spread (ventilate, CPR). Eye drops act systemically: phenylephrine (hypertension, arrhythmia), echothiophate (prolongs succinylcholine 20–30 min), timolol (bradycardia, bronchospasm), acetazolamide (hypokalemic acidosis), cyclopentolate and atropine (central anticholinergic syndrome: physostigmine 0.01–0.03 mg/kg).",
+    postop:
+      "Patch or shield for 24 h; long-term topical immunosuppression. Watch for myocardial ischemia (oxygen, BP, ECG, cardiology), corneal abrasion, photophobia, nausea (ondansetron 4 mg) and diplopia after blocks. Acetaminophen 325–1000 mg PO and NSAIDs if not contraindicated; follow a PONV protocol; early eating and walking.",
+    sources: ["jaffe6-2.0"],
+    related: ["setup-cataract", "setup-trabeculectomy", "ponv", "last"],
+  },
+  {
+    id: "setup-trabeculectomy",
+    title: "Trabeculectomy and glaucoma drainage implants: case setup",
+    aliases: [
+      "trabeculectomy",
+      "glaucoma surgery",
+      "Ahmed valve",
+      "Baerveldt",
+      "tube shunt",
+      "goniotomy",
+    ],
+    summary:
+      "Usually sub-Tenon or topical anesthesia; general anesthesia for children or if low IOP is wanted; no Valsalva while the globe is open.",
+    jaffeSection: "2.0",
+    procedure:
+      "A scleral flap and a fistula from the anterior chamber to the subconjunctival space, with mitomycin-C or 5-fluorouracil against scarring and an iridectomy; drainage implants (Ahmed, Molteno, Krupin, Baerveldt) after failed trabeculectomy; goniotomy or trabeculotomy for congenital glaucoma. 30–60 min; minimal blood loss; subconjunctival cefazolin 50–100 mg or gentamicin 20–40 mg. Hypotony, bleb leak, hyphema, choroidal effusion, suprachoroidal hemorrhage.",
+    preop:
+      "Usually elderly with heart disease, hypertension and diabetes: full history and examination even for MAC; ECG, and cardiology input if cardiac status is unclear. Contraindications to block or MAC: uncontrolled movement disorder, bleeding diathesis, open eye, claustrophobia, chronic cough or reflux, inability to lie flat, communicate or cooperate. Check antiplatelet and anticoagulant use; any decision to stop them is made with the surgeon and prescriber. Explain every step (IV, monitors, block, prep, face drape, oxygen); midazolam 0.5–1 mg IV often helps; metoclopramide 10 mg IV for hiatal hernia, gastroparesis, obesity or marked anxiety. Diabetes (Jaffe): two-thirds of the usual insulin the evening before and half the NPH dose in the morning, hold morning regular insulin, D5 LR if glucose under 90 mg/dL. Acetaminophen 1000 mg PO.",
+    room: "Standard monitors and verbal contact throughout. One 18–20 G IV; NS or LR 1.5–3 mL/kg/h (a full bladder causes hypertension and agitation). Oxygen by nasal prongs or mask, FiO₂ under 0.3 if cautery may be used (fire risk). Drugs for the eye drops' effects (phenylephrine hypertension, timolol bradycardia) and labetalol, hydralazine, atropine; everything for general anesthesia at hand.",
+    airway:
+      "Sub-Tenon anesthesia lets the surgeon watch conjunctival mobility; topical and intracameral anesthesia avoid injection pain but give shorter, weaker anesthesia without akinesia. Avoid subconjunctival injection at the bleb site (scarring). In advanced glaucoma, peribulbar or retrobulbar injection can raise IOP: smaller volumes and no Honan balloon. General anesthesia for children, uncooperative patients or when a low IOP is wanted. Blocks: retrobulbar 3–5 mL (25–27 G, 1.5 inch, infratemporal, eye neutral, aspirate for blood and CSF) plus a facial nerve block of 4–8 mL; peribulbar 6–8 mL (25–27 G, 5/8–1 inch, just above the inferior rim at the junction of lateral and middle thirds, then orbital compression); sub-Tenon 3–5 mL through a blunt 22 G cannula (fewest serious complications, slower and less reliable akinesia). Usual mixture: equal parts bupivacaine 0.5–0.75% and lidocaine 2%, ± hyaluronidase, ± epinephrine 1:400,000. Cover a painful block with a very short agent: remifentanil 0.25–1 mcg/kg, alfentanil 5–7 mcg/kg or propofol 30–50 mg, ready for hypotension and apnea.",
+    maintenance:
+      "Keep sedation light once the block is in: deeper sedation brings snoring, head movement and poor cooperation. No coughing or Valsalva. Remifentanil 0.025–0.05 mcg/kg/min can help patients with arthritic pain lying flat. Hypertension from anxiety, pain or phenylephrine drops: reassurance, more local, labetalol 5 mg or hydralazine 2.5 mg increments. Bradycardia from traction or pressure: stop the surgeon; oculocardiac reflex (severe bradycardia, hypotension, ectopy, asystole): stop manipulation, atropine if persistent, CPR. Be ready to convert to general anesthesia.",
+    positioning:
+      "Supine, table turned 90–180° away; pillows under the knees for the back; pad pressure points and protect the other eye. The whole face is draped, so keep air or oxygen flowing under the drape and keep talking to the patient without prompting head movement.",
+    concerns:
+      "Intracameral lidocaine can harm a phakic lens and enlarge the iridectomy (intracameral acetylcholine or topical pilocarpine reduce this). Block complications: retrobulbar hemorrhage 1–3% (pressure bandage, usually cancel), globe perforation (1 in 1,000–10,000 injection blocks), seizures from intravascular local anesthetic, apnea and arrest from subarachnoid spread (ventilate, CPR). Eye drops act systemically: phenylephrine (hypertension, arrhythmia), echothiophate (prolongs succinylcholine 20–30 min), timolol (bradycardia, bronchospasm), acetazolamide (hypokalemic acidosis), cyclopentolate and atropine (central anticholinergic syndrome: physostigmine 0.01–0.03 mg/kg).",
+    postop:
+      "Patch or shield 24 h and at night for 1–2 weeks; topical steroids and antibiotics. Watch for myocardial ischemia (oxygen, BP, ECG, cardiology), corneal abrasion, photophobia, nausea (ondansetron 4 mg) and diplopia after blocks. Acetaminophen 325–1000 mg PO and NSAIDs if not contraindicated; follow a PONV protocol; early eating and walking.",
+    sources: ["jaffe6-2.0"],
+    related: ["setup-cataract", "setup-corneal-transplant", "ponv", "last"],
+  },
+  {
+    id: "setup-ectropion",
+    title: "Ectropion repair: case setup",
+    aliases: ["ectropion", "lateral tarsal strip", "eyelid ectropion"],
+    summary:
+      "Local anesthesia with MAC; table turned away, face draped; elderly patients with the usual comorbidities.",
+    jaffeSection: "2.0",
+    procedure:
+      "Lateral tarsal strip: lateral canthotomy and cantholysis, a strip of tarsus trimmed and fixed to the lateral orbital rim periosteum, excess skin removed; medial spindle for punctal malposition; Z-plasty or full-thickness skin graft (upper lid, postauricular or supraclavicular) for scarring. 0.5–1 h; minimal blood loss; no intraoperative antibiotics.",
+    preop:
+      "Usually elderly with heart disease, hypertension and diabetes: full history and examination even for MAC; ECG, and cardiology input if cardiac status is unclear. Contraindications to block or MAC: uncontrolled movement disorder, bleeding diathesis, open eye, claustrophobia, chronic cough or reflux, inability to lie flat, communicate or cooperate. Check antiplatelet and anticoagulant use; any decision to stop them is made with the surgeon and prescriber. Explain every step (IV, monitors, block, prep, face drape, oxygen); midazolam 0.5–1 mg IV often helps; metoclopramide 10 mg IV for hiatal hernia, gastroparesis, obesity or marked anxiety. Diabetes (Jaffe): two-thirds of the usual insulin the evening before and half the NPH dose in the morning, hold morning regular insulin, D5 LR if glucose under 90 mg/dL. Acetaminophen 1000 mg PO.",
+    room: "Standard monitors and verbal contact throughout. One 18–20 G IV; NS or LR 1.5–3 mL/kg/h (a full bladder causes hypertension and agitation). Oxygen by nasal prongs or mask, FiO₂ under 0.3 if cautery may be used (fire risk). Drugs for the eye drops' effects (phenylephrine hypertension, timolol bradycardia) and labetalol, hydralazine, atropine; everything for general anesthesia at hand.",
+    airway:
+      "Local anesthesia by the surgeon with MAC. Blocks: retrobulbar 3–5 mL (25–27 G, 1.5 inch, infratemporal, eye neutral, aspirate for blood and CSF) plus a facial nerve block of 4–8 mL; peribulbar 6–8 mL (25–27 G, 5/8–1 inch, just above the inferior rim at the junction of lateral and middle thirds, then orbital compression); sub-Tenon 3–5 mL through a blunt 22 G cannula (fewest serious complications, slower and less reliable akinesia). Usual mixture: equal parts bupivacaine 0.5–0.75% and lidocaine 2%, ± hyaluronidase, ± epinephrine 1:400,000. Cover a painful block with a very short agent: remifentanil 0.25–1 mcg/kg, alfentanil 5–7 mcg/kg or propofol 30–50 mg, ready for hypotension and apnea.",
+    maintenance:
+      "Keep sedation light once the block is in: deeper sedation brings snoring, head movement and poor cooperation. No coughing or Valsalva. Remifentanil 0.025–0.05 mcg/kg/min can help patients with arthritic pain lying flat. Hypertension from anxiety, pain or phenylephrine drops: reassurance, more local, labetalol 5 mg or hydralazine 2.5 mg increments. Bradycardia from traction or pressure: stop the surgeon; oculocardiac reflex (severe bradycardia, hypotension, ectopy, asystole): stop manipulation, atropine if persistent, CPR. Be ready to convert to general anesthesia.",
+    positioning:
+      "Supine, table turned 90–180° away; pillows under the knees for the back; pad pressure points and protect the other eye. The whole face is draped, so keep air or oxygen flowing under the drape and keep talking to the patient without prompting head movement.",
+    concerns:
+      "Lid malposition, corneal injury, local bleeding. Block complications: retrobulbar hemorrhage 1–3% (pressure bandage, usually cancel), globe perforation (1 in 1,000–10,000 injection blocks), seizures from intravascular local anesthetic, apnea and arrest from subarachnoid spread (ventilate, CPR). Eye drops act systemically: phenylephrine (hypertension, arrhythmia), echothiophate (prolongs succinylcholine 20–30 min), timolol (bradycardia, bronchospasm), acetazolamide (hypokalemic acidosis), cyclopentolate and atropine (central anticholinergic syndrome: physostigmine 0.01–0.03 mg/kg).",
+    postop:
+      "Topical antibiotic ointment. Watch for myocardial ischemia (oxygen, BP, ECG, cardiology), corneal abrasion, photophobia, nausea (ondansetron 4 mg) and diplopia after blocks. Acetaminophen 325–1000 mg PO and NSAIDs if not contraindicated; follow a PONV protocol; early eating and walking.",
+    sources: ["jaffe6-2.0"],
+    related: [
+      "setup-entropion",
+      "setup-eyelid-reconstruction",
+      "setup-ptosis",
+      "ponv",
+    ],
+  },
+  {
+    id: "setup-entropion",
+    title: "Entropion repair: case setup",
+    aliases: ["entropion", "eyelid entropion", "Quickert sutures"],
+    summary:
+      "Outpatient local anesthesia with MAC; nasal intubation only if a hard-palate mucosal graft is taken.",
+    jaffeSection: "2.0",
+    procedure:
+      "Lateral tarsal strip and/or reattachment of the lower lid retractors for involutional entropion; for cicatricial entropion, release with lid splitting, tarsal advancement or grafts, including mucosa from the hard palate; Quickert sutures under local anesthesia (frequent recurrence). 0.5–1 h; minimal blood loss; no intraoperative antibiotics.",
+    preop:
+      "Usually elderly with heart disease, hypertension and diabetes: full history and examination even for MAC; ECG, and cardiology input if cardiac status is unclear. Contraindications to block or MAC: uncontrolled movement disorder, bleeding diathesis, open eye, claustrophobia, chronic cough or reflux, inability to lie flat, communicate or cooperate. Check antiplatelet and anticoagulant use; any decision to stop them is made with the surgeon and prescriber. Explain every step (IV, monitors, block, prep, face drape, oxygen); midazolam 0.5–1 mg IV often helps; metoclopramide 10 mg IV for hiatal hernia, gastroparesis, obesity or marked anxiety. Diabetes (Jaffe): two-thirds of the usual insulin the evening before and half the NPH dose in the morning, hold morning regular insulin, D5 LR if glucose under 90 mg/dL. Acetaminophen 1000 mg PO. Cicatricial entropion can come with pemphigoid, Stevens-Johnson syndrome, chemical burns or trachoma.",
+    room: "Standard monitors and verbal contact throughout. One 18–20 G IV; NS or LR 1.5–3 mL/kg/h (a full bladder causes hypertension and agitation). Oxygen by nasal prongs or mask, FiO₂ under 0.3 if cautery may be used (fire risk). Drugs for the eye drops' effects (phenylephrine hypertension, timolol bradycardia) and labetalol, hydralazine, atropine; everything for general anesthesia at hand.",
+    airway:
+      "Usually local anesthesia with MAC. A hard-palate mucosal graft needs general anesthesia with nasal intubation for access to the mouth. Blocks: retrobulbar 3–5 mL (25–27 G, 1.5 inch, infratemporal, eye neutral, aspirate for blood and CSF) plus a facial nerve block of 4–8 mL; peribulbar 6–8 mL (25–27 G, 5/8–1 inch, just above the inferior rim at the junction of lateral and middle thirds, then orbital compression); sub-Tenon 3–5 mL through a blunt 22 G cannula (fewest serious complications, slower and less reliable akinesia). Usual mixture: equal parts bupivacaine 0.5–0.75% and lidocaine 2%, ± hyaluronidase, ± epinephrine 1:400,000. Cover a painful block with a very short agent: remifentanil 0.25–1 mcg/kg, alfentanil 5–7 mcg/kg or propofol 30–50 mg, ready for hypotension and apnea.",
+    maintenance:
+      "Keep sedation light once the block is in: deeper sedation brings snoring, head movement and poor cooperation. No coughing or Valsalva. Remifentanil 0.025–0.05 mcg/kg/min can help patients with arthritic pain lying flat. Hypertension from anxiety, pain or phenylephrine drops: reassurance, more local, labetalol 5 mg or hydralazine 2.5 mg increments. Bradycardia from traction or pressure: stop the surgeon; oculocardiac reflex (severe bradycardia, hypotension, ectopy, asystole): stop manipulation, atropine if persistent, CPR. Be ready to convert to general anesthesia.",
+    positioning:
+      "Supine, table turned 90–180° away; pillows under the knees for the back; pad pressure points and protect the other eye. The whole face is draped, so keep air or oxygen flowing under the drape and keep talking to the patient without prompting head movement.",
+    concerns:
+      "Lid malposition, local bleeding, corneal injury. Block complications: retrobulbar hemorrhage 1–3% (pressure bandage, usually cancel), globe perforation (1 in 1,000–10,000 injection blocks), seizures from intravascular local anesthetic, apnea and arrest from subarachnoid spread (ventilate, CPR). Eye drops act systemically: phenylephrine (hypertension, arrhythmia), echothiophate (prolongs succinylcholine 20–30 min), timolol (bradycardia, bronchospasm), acetazolamide (hypokalemic acidosis), cyclopentolate and atropine (central anticholinergic syndrome: physostigmine 0.01–0.03 mg/kg).",
+    postop:
+      "Topical antibiotic ointment. Watch for myocardial ischemia (oxygen, BP, ECG, cardiology), corneal abrasion, photophobia, nausea (ondansetron 4 mg) and diplopia after blocks. Acetaminophen 325–1000 mg PO and NSAIDs if not contraindicated; follow a PONV protocol; early eating and walking.",
+    sources: ["jaffe6-2.0"],
+    related: [
+      "setup-ectropion",
+      "setup-eyelid-reconstruction",
+      "setup-ptosis",
+      "ponv",
+    ],
+  },
+  {
+    id: "setup-ptosis",
+    title: "Ptosis repair and frontalis sling: case setup",
+    aliases: [
+      "ptosis",
+      "ptosis repair",
+      "levator advancement",
+      "frontalis sling",
+      "blepharoplasty",
+    ],
+    summary:
+      "Adults: local ± epinephrine with MAC, and the patient sits up during surgery to check lid height; children and frontalis slings: general anesthesia.",
+    jaffeSection: "2.0",
+    procedure:
+      "Levator aponeurosis reinsertion or shortening through the lid crease, ± blepharoplasty, with the lid height checked while the patient sits up; frontalis sling (silicone or fascia lata harvested from the thigh in children under 3) when levator function is poor. 0.5–1 h; minimal blood loss; cefazolin 2 g IV.",
+    preop:
+      "Usually elderly with heart disease, hypertension and diabetes: full history and examination even for MAC; ECG, and cardiology input if cardiac status is unclear. Contraindications to block or MAC: uncontrolled movement disorder, bleeding diathesis, open eye, claustrophobia, chronic cough or reflux, inability to lie flat, communicate or cooperate. Check antiplatelet and anticoagulant use; any decision to stop them is made with the surgeon and prescriber. Explain every step (IV, monitors, block, prep, face drape, oxygen); midazolam 0.5–1 mg IV often helps; metoclopramide 10 mg IV for hiatal hernia, gastroparesis, obesity or marked anxiety. Diabetes (Jaffe): two-thirds of the usual insulin the evening before and half the NPH dose in the morning, hold morning regular insulin, D5 LR if glucose under 90 mg/dL. Acetaminophen 1000 mg PO. Myasthenia gravis, chronic external ophthalmoplegia (dysrhythmias, seizures) and oculopharyngeal dystrophy can underlie ptosis. Agree in advance how much cooperation the surgeon needs.",
+    room: "Standard monitors and verbal contact throughout. One 18–20 G IV; NS or LR 1.5–3 mL/kg/h (a full bladder causes hypertension and agitation). Oxygen by nasal prongs or mask, FiO₂ under 0.3 if cautery may be used (fire risk). Drugs for the eye drops' effects (phenylephrine hypertension, timolol bradycardia) and labetalol, hydralazine, atropine; everything for general anesthesia at hand.",
+    airway:
+      "Adults: local anesthesia (± subcutaneous epinephrine) with MAC, light enough for the patient to open the eyes and sit up on request. Infants, children and frontalis slings: general anesthesia. Blocks: retrobulbar 3–5 mL (25–27 G, 1.5 inch, infratemporal, eye neutral, aspirate for blood and CSF) plus a facial nerve block of 4–8 mL; peribulbar 6–8 mL (25–27 G, 5/8–1 inch, just above the inferior rim at the junction of lateral and middle thirds, then orbital compression); sub-Tenon 3–5 mL through a blunt 22 G cannula (fewest serious complications, slower and less reliable akinesia). Usual mixture: equal parts bupivacaine 0.5–0.75% and lidocaine 2%, ± hyaluronidase, ± epinephrine 1:400,000. Cover a painful block with a very short agent: remifentanil 0.25–1 mcg/kg, alfentanil 5–7 mcg/kg or propofol 30–50 mg, ready for hypotension and apnea.",
+    maintenance:
+      "Keep sedation light once the block is in: deeper sedation brings snoring, head movement and poor cooperation. No coughing or Valsalva. Remifentanil 0.025–0.05 mcg/kg/min can help patients with arthritic pain lying flat. Hypertension from anxiety, pain or phenylephrine drops: reassurance, more local, labetalol 5 mg or hydralazine 2.5 mg increments. Bradycardia from traction or pressure: stop the surgeon; oculocardiac reflex (severe bradycardia, hypotension, ectopy, asystole): stop manipulation, atropine if persistent, CPR. Be ready to convert to general anesthesia.",
+    positioning:
+      "Supine, table turned 90–180° away; pillows under the knees for the back; pad pressure points and protect the other eye. The whole face is draped, so keep air or oxygen flowing under the drape and keep talking to the patient without prompting head movement.",
+    concerns:
+      "Over- or undercorrection, corneal exposure (lagophthalmos), infection (more with silicone rods). Block complications: retrobulbar hemorrhage 1–3% (pressure bandage, usually cancel), globe perforation (1 in 1,000–10,000 injection blocks), seizures from intravascular local anesthetic, apnea and arrest from subarachnoid spread (ventilate, CPR). Eye drops act systemically: phenylephrine (hypertension, arrhythmia), echothiophate (prolongs succinylcholine 20–30 min), timolol (bradycardia, bronchospasm), acetazolamide (hypokalemic acidosis), cyclopentolate and atropine (central anticholinergic syndrome: physostigmine 0.01–0.03 mg/kg).",
+    postop:
+      "Topical antibiotic ointment and cool compresses. Watch for myocardial ischemia (oxygen, BP, ECG, cardiology), corneal abrasion, photophobia, nausea (ondansetron 4 mg) and diplopia after blocks. Acetaminophen 325–1000 mg PO and NSAIDs if not contraindicated; follow a PONV protocol; early eating and walking.",
+    sources: ["jaffe6-2.0"],
+    related: ["setup-ectropion", "setup-eyelid-reconstruction", "ponv", "last"],
+  },
+  {
+    id: "setup-eyelid-reconstruction",
+    title: "Eyelid tumor excision and reconstruction: case setup",
+    aliases: [
+      "eyelid reconstruction",
+      "eyelid tumor",
+      "Mohs eyelid",
+      "lid reconstruction",
+    ],
+    summary:
+      "Local anesthesia with MAC; after same-day Mohs surgery, check that the patient stayed fasting.",
+    jaffeSection: "2.0",
+    procedure:
+      "Excision with frozen sections (or Mohs by a dermatologist first), then direct closure with canthotomy and cantholysis for small defects, or flaps and grafts (tarsoconjunctival advancement, cartilage, hard palate, sclera) for larger ones. 0.5–2 h; minimal blood loss; cefazolin 2 g IV.",
+    preop:
+      "Usually elderly with heart disease, hypertension and diabetes: full history and examination even for MAC; ECG, and cardiology input if cardiac status is unclear. Contraindications to block or MAC: uncontrolled movement disorder, bleeding diathesis, open eye, claustrophobia, chronic cough or reflux, inability to lie flat, communicate or cooperate. Check antiplatelet and anticoagulant use; any decision to stop them is made with the surgeon and prescriber. Explain every step (IV, monitors, block, prep, face drape, oxygen); midazolam 0.5–1 mg IV often helps; metoclopramide 10 mg IV for hiatal hernia, gastroparesis, obesity or marked anxiety. Diabetes (Jaffe): two-thirds of the usual insulin the evening before and half the NPH dose in the morning, hold morning regular insulin, D5 LR if glucose under 90 mg/dL. Acetaminophen 1000 mg PO. Patients coming straight from Mohs surgery may have eaten: confirm fasting.",
+    room: "Standard monitors and verbal contact throughout. One 18–20 G IV; NS or LR 1.5–3 mL/kg/h (a full bladder causes hypertension and agitation). Oxygen by nasal prongs or mask, FiO₂ under 0.3 if cautery may be used (fire risk). Drugs for the eye drops' effects (phenylephrine hypertension, timolol bradycardia) and labetalol, hydralazine, atropine; everything for general anesthesia at hand.",
+    airway:
+      "Usually local anesthesia with MAC. Blocks: retrobulbar 3–5 mL (25–27 G, 1.5 inch, infratemporal, eye neutral, aspirate for blood and CSF) plus a facial nerve block of 4–8 mL; peribulbar 6–8 mL (25–27 G, 5/8–1 inch, just above the inferior rim at the junction of lateral and middle thirds, then orbital compression); sub-Tenon 3–5 mL through a blunt 22 G cannula (fewest serious complications, slower and less reliable akinesia). Usual mixture: equal parts bupivacaine 0.5–0.75% and lidocaine 2%, ± hyaluronidase, ± epinephrine 1:400,000. Cover a painful block with a very short agent: remifentanil 0.25–1 mcg/kg, alfentanil 5–7 mcg/kg or propofol 30–50 mg, ready for hypotension and apnea.",
+    maintenance:
+      "Keep sedation light once the block is in: deeper sedation brings snoring, head movement and poor cooperation. No coughing or Valsalva. Remifentanil 0.025–0.05 mcg/kg/min can help patients with arthritic pain lying flat. Hypertension from anxiety, pain or phenylephrine drops: reassurance, more local, labetalol 5 mg or hydralazine 2.5 mg increments. Bradycardia from traction or pressure: stop the surgeon; oculocardiac reflex (severe bradycardia, hypotension, ectopy, asystole): stop manipulation, atropine if persistent, CPR. Be ready to convert to general anesthesia.",
+    positioning:
+      "Supine, table turned 90–180° away; pillows under the knees for the back; pad pressure points and protect the other eye. The whole face is draped, so keep air or oxygen flowing under the drape and keep talking to the patient without prompting head movement.",
+    concerns:
+      "Graft failure, lid deformity, corneal exposure, infection under 1%; bleeding matters more in lid and orbital surgery, so check antithrombotic drugs. Block complications: retrobulbar hemorrhage 1–3% (pressure bandage, usually cancel), globe perforation (1 in 1,000–10,000 injection blocks), seizures from intravascular local anesthetic, apnea and arrest from subarachnoid spread (ventilate, CPR). Eye drops act systemically: phenylephrine (hypertension, arrhythmia), echothiophate (prolongs succinylcholine 20–30 min), timolol (bradycardia, bronchospasm), acetazolamide (hypokalemic acidosis), cyclopentolate and atropine (central anticholinergic syndrome: physostigmine 0.01–0.03 mg/kg).",
+    postop:
+      "Topical antibiotic ointment, cool compresses, pressure dressing. Watch for myocardial ischemia (oxygen, BP, ECG, cardiology), corneal abrasion, photophobia, nausea (ondansetron 4 mg) and diplopia after blocks. Acetaminophen 325–1000 mg PO and NSAIDs if not contraindicated; follow a PONV protocol; early eating and walking.",
+    sources: ["jaffe6-2.0"],
+    related: ["setup-ectropion", "setup-ptosis", "ponv", "last"],
+  },
+  {
+    id: "setup-pterygium",
+    title: "Pterygium excision: case setup",
+    aliases: ["pterygium", "pterygium excision", "conjunctival autograft"],
+    summary:
+      "Topical tetracaine 0.5% and subconjunctival lidocaine 2% by the surgeon; often clinic-based, larger lesions in the OR with MAC.",
+    jaffeSection: "2.0",
+    procedure:
+      "The fibrovascular growth is dissected off the cornea and conjunctiva, leaving bare sclera, sometimes covered by conjunctival transposition or a free graft (PERFECT method), ± mitomycin-C. 15–45 min; minimal blood loss; topical antibiotics after. Recurrence 37% without grafting or adjuncts, under 1% with PERFECT.",
+    preop:
+      "Usually elderly with heart disease, hypertension and diabetes: full history and examination even for MAC; ECG, and cardiology input if cardiac status is unclear. Contraindications to block or MAC: uncontrolled movement disorder, bleeding diathesis, open eye, claustrophobia, chronic cough or reflux, inability to lie flat, communicate or cooperate. Check antiplatelet and anticoagulant use; any decision to stop them is made with the surgeon and prescriber. Explain every step (IV, monitors, block, prep, face drape, oxygen); midazolam 0.5–1 mg IV often helps; metoclopramide 10 mg IV for hiatal hernia, gastroparesis, obesity or marked anxiety. Diabetes (Jaffe): two-thirds of the usual insulin the evening before and half the NPH dose in the morning, hold morning regular insulin, D5 LR if glucose under 90 mg/dL. Acetaminophen 1000 mg PO. Usually young to middle-aged adults.",
+    room: "Standard monitors and verbal contact throughout. One 18–20 G IV; NS or LR 1.5–3 mL/kg/h (a full bladder causes hypertension and agitation). Oxygen by nasal prongs or mask, FiO₂ under 0.3 if cautery may be used (fire risk). Drugs for the eye drops' effects (phenylephrine hypertension, timolol bradycardia) and labetalol, hydralazine, atropine; everything for general anesthesia at hand.",
+    airway:
+      "Topical tetracaine 0.5% and subconjunctival lidocaine 2% by the surgeon, with MAC if in the OR. Blocks: retrobulbar 3–5 mL (25–27 G, 1.5 inch, infratemporal, eye neutral, aspirate for blood and CSF) plus a facial nerve block of 4–8 mL; peribulbar 6–8 mL (25–27 G, 5/8–1 inch, just above the inferior rim at the junction of lateral and middle thirds, then orbital compression); sub-Tenon 3–5 mL through a blunt 22 G cannula (fewest serious complications, slower and less reliable akinesia). Usual mixture: equal parts bupivacaine 0.5–0.75% and lidocaine 2%, ± hyaluronidase, ± epinephrine 1:400,000. Cover a painful block with a very short agent: remifentanil 0.25–1 mcg/kg, alfentanil 5–7 mcg/kg or propofol 30–50 mg, ready for hypotension and apnea.",
+    maintenance:
+      "Keep sedation light once the block is in: deeper sedation brings snoring, head movement and poor cooperation. No coughing or Valsalva. Remifentanil 0.025–0.05 mcg/kg/min can help patients with arthritic pain lying flat. Hypertension from anxiety, pain or phenylephrine drops: reassurance, more local, labetalol 5 mg or hydralazine 2.5 mg increments. Bradycardia from traction or pressure: stop the surgeon; oculocardiac reflex (severe bradycardia, hypotension, ectopy, asystole): stop manipulation, atropine if persistent, CPR. Be ready to convert to general anesthesia.",
+    positioning:
+      "Supine, table turned 90–180° away; pillows under the knees for the back; pad pressure points and protect the other eye. The whole face is draped, so keep air or oxygen flowing under the drape and keep talking to the patient without prompting head movement.",
+    concerns:
+      "Extraocular muscle injury (more in re-operations), cyst, local bleeding, infection. Block complications: retrobulbar hemorrhage 1–3% (pressure bandage, usually cancel), globe perforation (1 in 1,000–10,000 injection blocks), seizures from intravascular local anesthetic, apnea and arrest from subarachnoid spread (ventilate, CPR). Eye drops act systemically: phenylephrine (hypertension, arrhythmia), echothiophate (prolongs succinylcholine 20–30 min), timolol (bradycardia, bronchospasm), acetazolamide (hypokalemic acidosis), cyclopentolate and atropine (central anticholinergic syndrome: physostigmine 0.01–0.03 mg/kg).",
+    postop:
+      "Topical antibiotic ointment. Watch for myocardial ischemia (oxygen, BP, ECG, cardiology), corneal abrasion, photophobia, nausea (ondansetron 4 mg) and diplopia after blocks. Acetaminophen 325–1000 mg PO and NSAIDs if not contraindicated; follow a PONV protocol; early eating and walking.",
+    sources: ["jaffe6-2.0"],
+    related: ["setup-cataract", "setup-trabeculectomy", "ponv", "last"],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({

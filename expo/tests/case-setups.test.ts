@@ -497,3 +497,21 @@ test("M-J1.4 carotid endarterectomy setup carries Jaffe's key facts", () => {
   assert.match(g.postop, /MAP 80–100 mm Hg/);
   assert.match(g.room, /no glucose-containing fluids/);
 });
+
+test("M-J2.0 ophthalmic MAC setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(g("setup-cataract").airway, /tetracaine 0\.5%/);
+  assert.match(g("setup-cataract").airway, /retrobulbar 3–5 mL/);
+  assert.match(g("setup-cataract").airway, /peribulbar 6–8 mL/);
+  assert.match(g("setup-trabeculectomy").airway, /no Honan balloon/);
+  assert.match(
+    g("setup-corneal-transplant").concerns,
+    /Expulsion of intraocular contents/,
+  );
+  assert.match(g("setup-ptosis").summary, /sits up/);
+  assert.match(g("setup-pterygium").procedure, /37%/);
+  assert.match(
+    g("setup-cataract").concerns,
+    /physostigmine 0\.01–0\.03 mg\/kg/,
+  );
+});
