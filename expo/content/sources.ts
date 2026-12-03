@@ -680,6 +680,21 @@ Object.assign(sources, {
   },
 });
 
+// M-J6.2 minimally invasive cardiac surgery (read 3 December 2026; file 751_).
+Object.assign(sources, {
+  "jaffe6-6.2": {
+    id: "jaffe6-6.2",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., section 6.2 (Minimally Invasive Cardiac Surgery)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; off-pump and minimally invasive CABG, port-access and TECAB coronary revascularization, limited thoracotomy and port-access valve surgery, transcatheter valve replacement, with the anesthetic considerations for percutaneous and port-access procedures",
+    url: "",
+    checked: "2026-12-03",
+    scope:
+      "Hemodynamic management during off-pump grafting, endovascular bypass catheters placed by the anesthesiologist (coronary sinus catheter, pulmonary vent) and endoaortic clamp monitoring, early extubation, TAVR sedation versus GA and rapid ventricular pacing",
+  },
+});
+
 // M-J1.4 carotid endarterectomy (read 3 December 2026; file 300_).
 Object.assign(sources, {
   "jaffe6-1.4": {

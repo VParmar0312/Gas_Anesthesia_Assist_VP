@@ -783,3 +783,19 @@ test("M-J6.1 myectomy, pacemaker and pericardiectomy setups carry Jaffe's key fa
   assert.match(g("setup-pericardiectomy").preop, /SBP under 100 mm Hg/);
   assert.equal(caseSetups.filter((x) => x.jaffeSection === "6.1").length, 9);
 });
+
+test("M-J6.2 minimally invasive cardiac setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(
+    g("setup-opcab").maintenance,
+    /Heparin before coronary occlusion/,
+  );
+  assert.match(g("setup-port-access-cabg").maintenance, /heparin 70 U\/kg/);
+  assert.match(
+    g("setup-port-access-mitral").room,
+    /9 Fr for the endopulmonary vent/,
+  );
+  assert.match(g("setup-tavr").maintenance, /MAP over 75 mm Hg/);
+  assert.match(g("setup-tavr").preop, /18–29 mm/);
+  assert.equal(caseSetups.filter((x) => x.jaffeSection === "6.2").length, 4);
+});

@@ -6563,6 +6563,138 @@ export const caseSetups: CaseSetup[] = [
     sources: ["jaffe6-6.1"],
     related: ["setup-cardiac-trauma", "setup-cpb", "setup-mitral-valve"],
   },
+  {
+    id: "setup-opcab",
+    title:
+      "Off-pump and minimally invasive direct CABG (OPCAB, MIDCAB): case setup",
+    aliases: [
+      "OPCAB",
+      "off-pump CABG",
+      "beating heart surgery",
+      "MIDCAB",
+      "MICAB",
+      "minimally invasive CABG",
+      "left anterior small thoracotomy CABG",
+    ],
+    summary:
+      "No pump to support you: heart positioning and coronary occlusion cause hypotension, ischemia and arrhythmias; treat with volume, vasoconstrictor, inotropes, Trendelenburg and rest periods; heparin before occlusion; perfusionist ready to convert; plan early extubation.",
+    jaffeSection: "6.2",
+    procedure:
+      "OPCAB: median sternotomy, partial heparinization and IV lidocaine, stabilizer on the retractor, LAD usually first; ischemic preconditioning, occlusion, arteriotomy with shunts and CO₂ blower; displacing the heart for lateral and posterior targets (apical suction, Trendelenburg, right tilt, opening the right pleura and pericardium) compromises filling; proximal anastomoses on a side-biting clamp with BP lowered; Doppler graft flow. MIDCAB: small left anterolateral thoracotomy, usually LIMA to LAD. 3–4 h; blood loss 200–400 mL (cell saver); often extubated in the OR; AF 10–30%; mortality 0–5%. Perfusionist present for conversion (instability, poor targets, ischemia); IABP occasionally. Cefazolin 2 g.",
+    preop:
+      "As for CABG. Know the coronary anatomy and graft sequence (occluding a vessel with high-grade distal disease is poorly tolerated; a collateralized proximal lesion is better). Relative contraindications for MIDCAB: low EF, morbid obesity, previous cardiac surgery, AF, and lung disease that prevents one-lung ventilation. Cardiomegaly limits manipulation. Midazolam titrated to reduce tachycardia. Acetaminophen 1000 mg PO; plan paravertebral or intercostal blocks.",
+    room: "As for CABG (arterial line before induction, central access, PA catheter for poor LV function, ST analysis, TEE whose views may be limited by heart positioning); DLT, Univent or blocker for MIDCAB. Vasoconstrictor, dopamine and other inotropes, antiarrhythmics, pacing and defibrillation; IABP available; CPB primed for rapid conversion.",
+    airway:
+      "As for CABG but aiming for extubation at the end: moderate fentanyl 5–15 mcg/kg, no long-acting relaxant; lung isolation for MIDCAB. Paravertebral or intercostal blocks and local infiltration.",
+    maintenance:
+      "Volatile or propofol with reduced opioid; remifentanil infusion useful. Heparin before coronary occlusion. Ischemic preconditioning by brief occlusion and volatile agents shows how ischemia is tolerated. Elevating the apex limits LV filling and obstructs the RV outflow; smaller tidal volumes may be requested; snares cause regional ischemia; ECG voltage falls with manipulation. Treat with volume, vasoconstriction, inotropes (dopamine) and Trendelenburg; poor response means very low output and acidosis (inotropes, IABP, shunt, CPB). RCA work is prone to arrhythmias. Return the heart to its normal position between anastomoses to restore output and clear acidosis. No pump prime hemodilution.",
+    positioning:
+      "Supine (Jaffe's summary for OPCAB and MIDCAB); Trendelenburg and tilting the table to the right help expose lateral and posterior targets; pad pressure points and protect the eyes.",
+    concerns:
+      "Hemodynamic collapse with heart displacement, regional ischemia and arrhythmias during occlusion, need for emergency conversion to CPB, premature extubation, atrial fibrillation.",
+    postop:
+      "Extubate in the OR when stable; if not, exchange the DLT for a single-lumen tube over a tube changer. Less volume needed than after conventional CABG. Paravertebral catheters and intercostal blocks reduce opioids and help early extubation. Dexmedetomidine preferred for sedation; dexamethasone and ondansetron. Otherwise as for CABG.",
+    sources: ["jaffe6-6.2"],
+    related: ["setup-cabg", "setup-port-access-cabg", "setup-cpb"],
+  },
+  {
+    id: "setup-port-access-cabg",
+    title: "Port-access and totally endoscopic (robotic) CABG: case setup",
+    aliases: [
+      "port-access CABG",
+      "TECAB",
+      "totally endoscopic coronary artery bypass",
+      "robotic CABG",
+      "PACAB",
+      "endoaortic balloon clamp",
+    ],
+    summary:
+      "Peripheral (femoral) bypass with an endoaortic balloon clamp and catheters you may place yourself (coronary sinus catheter, pulmonary vent); right-arm and second arterial lines to catch clamp migration; lung isolation; aim for early extubation.",
+    jaffeSection: "6.2",
+    procedure:
+      "Left anterior thoracotomy in the 4th interspace (sometimes rib resection), thoracoscopic or robotic LIMA harvest; femoral arterial Y cannula (19–23 Fr) carrying the 10.5 Fr endoaortic clamp, femoral venous cannula (22–25 Fr) with vacuum or centrifugal assisted drainage, jugular pulmonary vent and retrograde cardioplegia catheter; arrested heart allows two- or three-vessel grafting. 3–5 h; blood loss 250–500 mL; conversion to sternotomy 4%, stroke 2%, AF 10%, rare femoral dissection; mortality 1–3%; ICU, early extubation. Cefazolin 2 g; bupivacaine field block.",
+    preop:
+      "Evaluate as for conventional mitral or CABG surgery. Port-access is unsuitable or difficult with more than mild-to-moderate AR (cardioplegia through the endoaortic clamp), aortic atheroma (embolization), peripheral vascular disease (retrograde dissection with femoral bypass), thoracic aneurysm or Marfan syndrome, pleural scarring, or when TEE or fluoroscopy is unavailable. Lung disease: CXR, ABG and PFTs (one-lung ventilation). Image the aorta and iliofemoral vessels (aortography, MRA, ultrasound, TEE); look for a persistent left SVC. Midazolam 1–3 mg IV. Acetaminophen 1000 mg PO.",
+    room: "As for the underlying operation (arterial line, central access, TEE, urinary catheter); external defibrillator pads on every patient; right-sided arterial pressure (radial, brachial or axillary) plus a left radial or femoral line to detect innominate occlusion by a migrating endoaortic clamp; transcranial or carotid Doppler and fluoroscopy as available. Right IJ sheaths: 9 Fr for the endopulmonary vent and 11 Fr for the coronary sinus catheter. DLT or bronchial blocker.",
+    airway:
+      "Consider intrathecal morphine 10 mcg/kg before induction or preoperative paravertebral catheters for early extubation. Etomidate 0.1–0.3 mg/kg or propofol 0.5–2 mg/kg, fentanyl 5–20 mcg/kg, rocuronium 0.6–1 mg/kg or vecuronium 0.1 mg/kg (a long-acting relaxant is acceptable); DLT checked by auscultation and/or bronchoscopy, or blocker. Right after intubation, TEE to exclude severe AR, aortic atheroma or aneurysm, measure the ascending aorta and find the coronary sinus.",
+    maintenance:
+      "Volatile or propofol 25–100 mcg/kg/min before, during and after bypass, avoiding oversedation; OLV for IMA harvest or left atrial exposure; antifibrinolytic. Coronary sinus catheter (anesthesiologist): heparin 70 U/kg first; through the 11 Fr sheath until the balloon is 2–4 cm inside the sinus; confirm by ventricularized pressure on balloon inflation (note the 1–2 mL occluding volume) and gentle contrast; limit attempts to 20–30 min (perforation risk). Endopulmonary vent floated like a PA catheter. Femoral venous drain tip at the SVC–RA junction; arterial guidewire confirmed in the descending aorta on TEE before the return cannula. Endoaortic clamp 2–3 cm above the aortic valve; root mean pressure equals radial mean before bypass. On bypass: check the descending aorta for dissection, open the vent (negative pressure), inflate the clamp (balloon pressure about 250–350 mm Hg), confirm occlusion by the radial–root pressure difference; root pressure under 80 mm Hg during cardioplegia and 0–10 during venting; retrograde cardioplegia starting at low flow, balloon inflated just until sinus pressure rises, perfusion pressure under 40 mm Hg. Distal clamp migration occludes the innominate (right arm pressure falls); proximal migration happens during venting. Before weaning check the vent and sinus catheter are not caught in the atrial suture line; remove the sinus catheter before protamine.",
+    positioning:
+      "Supine with a roll under the left chest for the left anterior thoracotomy; pad pressure points and protect the eyes.",
+    concerns:
+      "Retrograde aortic dissection, endoaortic clamp migration (innominate occlusion or loss of occlusion), clamp rupture, coronary sinus injury, limb ischemia, chest wall hemorrhage, conversion to sternotomy.",
+    postop:
+      "Intercostal blocks with ropivacaine or bupivacaine and wound infiltration; extubate in the OR if stable, otherwise exchange the DLT for a single-lumen tube for ICU ventilation. Low output, chest wall bleeding, dissection or embolization, heart block. Multimodal analgesia; dexamethasone and ondansetron.",
+    sources: ["jaffe6-6.2"],
+    related: ["setup-opcab", "setup-cabg", "setup-port-access-mitral"],
+  },
+  {
+    id: "setup-port-access-mitral",
+    title:
+      "Minimally invasive mitral surgery (limited thoracotomy, port-access, robotic): case setup",
+    aliases: [
+      "minimally invasive mitral",
+      "port-access mitral",
+      "robotic mitral repair",
+      "micromitral",
+      "right minithoracotomy mitral",
+      "partial sternotomy mitral",
+    ],
+    summary:
+      "DLT for right lung collapse; you may place the coronary sinus catheter and pulmonary vent through right IJ sheaths under TEE; femoral bypass with an endoaortic clamp (watch right-arm pressure); de-air with TEE; check the catheters are free before weaning.",
+    jaffeSection: "6.2",
+    procedure:
+      "Limited right thoracotomy in the 4th interspace (± dividing the 4th rib) with thoracoscope and atrial retractor ports, robotic or video assisted; or a 7 cm partial sternotomy with central cannulation. Port-access: femoral arterial and venous cannulation after heparin, endoaortic clamp from the femoral side limb into the ascending aorta, systemic cooling, antegrade cold blood cardioplegia through the clamp and retrograde through the coronary sinus catheter; left atriotomy; repair or replacement; de-airing (vents off, lungs inflated, volume added, Trendelenburg and left-side-down tilt). Pacing wires. 3–5 h; blood loss 250–500 mL; AF 10–40%, chest wall hemorrhage 2–9%, stroke 1–3%, conversion 2%; mortality 1–6%. Cefazolin 1–2 g.",
+    preop:
+      "Evaluate as for conventional mitral or CABG surgery. Port-access is unsuitable or difficult with more than mild-to-moderate AR (cardioplegia through the endoaortic clamp), aortic atheroma (embolization), peripheral vascular disease (retrograde dissection with femoral bypass), thoracic aneurysm or Marfan syndrome, pleural scarring, or when TEE or fluoroscopy is unavailable. Lung disease: CXR, ABG and PFTs (one-lung ventilation). Image the aorta and iliofemoral vessels (aortography, MRA, ultrasound, TEE); look for a persistent left SVC. Midazolam 1–3 mg IV. Acetaminophen 1000 mg PO. Mitral disease as on the mitral valve page (pulmonary hypertension, atrial arrhythmias, TR).",
+    room: "As for the underlying operation (arterial line, central access, TEE, urinary catheter); external defibrillator pads on every patient; right-sided arterial pressure (radial, brachial or axillary) plus a left radial or femoral line to detect innominate occlusion by a migrating endoaortic clamp; transcranial or carotid Doppler and fluoroscopy as available. Right IJ sheaths: 9 Fr for the endopulmonary vent and 11 Fr for the coronary sinus catheter. DLT or bronchial blocker.",
+    airway:
+      "Consider intrathecal morphine 10 mcg/kg before induction or preoperative paravertebral catheters for early extubation. Etomidate 0.1–0.3 mg/kg or propofol 0.5–2 mg/kg, fentanyl 5–20 mcg/kg, rocuronium 0.6–1 mg/kg or vecuronium 0.1 mg/kg (a long-acting relaxant is acceptable); DLT checked by auscultation and/or bronchoscopy, or blocker. Right after intubation, TEE to exclude severe AR, aortic atheroma or aneurysm, measure the ascending aorta and find the coronary sinus.",
+    maintenance:
+      "Volatile or propofol 25–100 mcg/kg/min before, during and after bypass, avoiding oversedation; OLV for IMA harvest or left atrial exposure; antifibrinolytic. Coronary sinus catheter (anesthesiologist): heparin 70 U/kg first; through the 11 Fr sheath until the balloon is 2–4 cm inside the sinus; confirm by ventricularized pressure on balloon inflation (note the 1–2 mL occluding volume) and gentle contrast; limit attempts to 20–30 min (perforation risk). Endopulmonary vent floated like a PA catheter. Femoral venous drain tip at the SVC–RA junction; arterial guidewire confirmed in the descending aorta on TEE before the return cannula. Endoaortic clamp 2–3 cm above the aortic valve; root mean pressure equals radial mean before bypass. On bypass: check the descending aorta for dissection, open the vent (negative pressure), inflate the clamp (balloon pressure about 250–350 mm Hg), confirm occlusion by the radial–root pressure difference; root pressure under 80 mm Hg during cardioplegia and 0–10 during venting; retrograde cardioplegia starting at low flow, balloon inflated just until sinus pressure rises, perfusion pressure under 40 mm Hg. Distal clamp migration occludes the innominate (right arm pressure falls); proximal migration happens during venting. Before weaning check the vent and sinus catheter are not caught in the atrial suture line; remove the sinus catheter before protamine. Mitral goals as on the mitral valve page.",
+    positioning:
+      "Supine with a roll under the right chest (right side slightly elevated); Trendelenburg and left-side-down tilt for de-airing; pad pressure points and protect the eyes.",
+    concerns:
+      "Endoaortic clamp migration or rupture (sutures in the annulus), retrograde dissection, coronary sinus injury, vent caught in the atrial suture line, intracardiac air, chest wall hemorrhage, limb ischemia, heart block, perivalvular leak.",
+    postop:
+      "Intercostal blocks and wound infiltration, or intrathecal opioid, for early extubation; extubate in the OR if stable, otherwise exchange the DLT. Watch for low output, chest wall bleeding, heart block and perivalvular leak. Dexamethasone and ondansetron.",
+    sources: ["jaffe6-6.2"],
+    related: ["setup-mitral-valve", "setup-port-access-cabg", "setup-tavr"],
+  },
+  {
+    id: "setup-tavr",
+    title: "Transcatheter aortic valve replacement (TAVR/TAVI): case setup",
+    aliases: [
+      "TAVR",
+      "TAVI",
+      "transcatheter aortic valve",
+      "transfemoral TAVR",
+      "transapical TAVR",
+      "balloon aortic valvuloplasty",
+      "BAV",
+    ],
+    summary:
+      "Frail critical AS: arterial line and defibrillator pads before induction, MAC or GA; keep volume, sinus rhythm and pressure; MAP over 75 (SBP over 120) before rapid ventricular pacing at 160–220 bpm; avoid hypertension after deployment (ventricular rupture).",
+    jaffeSection: "6.2",
+    procedure:
+      "Transfemoral (or direct aortic through a minithoracotomy) retrograde approach under MAC or GA, or transapical through a left anterolateral minithoracotomy under GA; heparin 100 U/kg with CPB on standby; pigtail in the noncoronary sinus, temporary transvenous (or epicardial) pacing, balloon valvuloplasty and valve deployment during rapid ventricular pacing at 160–220 bpm (self-expanding valves deploy without it but cause more heart block). Risks: VF, hypotension, calcific embolism and stroke (4–9%), coronary obstruction, annular rupture, dissection, AV block, paravalvular AR, vascular complications (14–24%), bleeding, kidney injury. 1–3 h (transapical 2–4 h); blood loss usually under 200 mL; 30-day mortality 5–11%. Cefazolin 2 g.",
+    preop:
+      "Usually too frail for open replacement: critical AS plus pulmonary hypertension, poor LV function, significant MR or TR, COPD, renal disease; CAD 50%, hypertension 40%; acquired von Willebrand disease with severe AS. Not for active endocarditis, LV or aortic thrombus, high risk of coronary ostial occlusion, or annulus outside 18–29 mm. AS assessment as for surgical AVR.",
+    room: "Hybrid suite ready for open conversion; radial arterial line, external defibrillator pads and standard monitors before induction; TEE after induction if used (sizing, position, function); temporary pacemaker; vasopressors and inotropes; heparin and CPB standby.",
+    airway:
+      "MAC with sedation for many transvascular cases (less hemodynamic disturbance, faster recovery); GA for transapical approach and when TEE, poor cooperation or cardiopulmonary function require it. Induction as for aortic stenosis (avoid hypotension and tachycardia).",
+    maintenance:
+      "Guided volume, avoid hypotension and tachycardia, keep sequential AV rhythm to protect coronary perfusion; MAP over 75 mm Hg (SBP over 120) with vasopressors before each run of rapid pacing (functional asystole), with a recovery period after each run. Hemodynamics usually improve after deployment and may need vasodilators; avoid hypertension (ventricular rupture).",
+    positioning:
+      "Supine; vascular sheaths in the groin for transvascular access, or a left anterolateral minithoracotomy for transapical access; pad pressure points and protect the eyes.",
+    concerns:
+      "Hemodynamic collapse during rapid pacing or valvuloplasty, VF, stroke, coronary occlusion, annular rupture or tamponade, heart block, vascular injury and bleeding, ventricular rupture with hypertension.",
+    postop:
+      "Most extubated in the procedure room after GA. Diastolic dysfunction may persist or worsen and need support; avoid hypertension. Minithoracotomy: intercostal blocks by the surgeon or a paravertebral catheter. Transfemoral patients may go to a monitored cardiac floor; transapical patients usually need a short ICU stay.",
+    sources: ["jaffe6-6.2"],
+    related: ["setup-avr", "setup-port-access-mitral", "setup-cpb"],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({
