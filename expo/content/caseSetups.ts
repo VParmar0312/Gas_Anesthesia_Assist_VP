@@ -4908,6 +4908,112 @@ export const caseSetups: CaseSetup[] = [
       "failed-airway",
     ],
   },
+  {
+    id: "setup-glossectomy",
+    title: "Partial glossectomy: case setup",
+    aliases: [
+      "glossectomy",
+      "partial glossectomy",
+      "tongue cancer",
+      "tongue resection",
+      "base of tongue resection",
+    ],
+    summary:
+      "Full relaxation; base-of-tongue tumors may need awake fiberoptic (often nasal) intubation with the tube seen passing the cords; check for edema before extubation.",
+    jaffeSection: "3.0",
+    procedure:
+      "Resection of a tongue cancer with cautery through a lateral bite block and lip retractor, closed by advancing the tongue or with a radial forearm free flap; with a neck dissection or as part of a composite resection (then a tracheostomy). Nasal intubation helps but is optional; a short course of steroids reduces tongue edema; nasogastric tube for feeding. Partial: 1–3 h, blood loss 50–150 mL; with composite resection 3–8 h, 100–300 mL. Cefazolin 2 g with metronidazole 500 mg.",
+    preop:
+      "(Jaffe refers to the neck dissection assessment.) Usually older men who smoke and drink, with COPD and heart disease (ECG; CXR; ABG with advanced COPD), poor nutrition (albumin, electrolytes, LFTs, CBC, coagulation) and hypertension to control first. Review indirect laryngoscopy and CT with the surgeon; emergency tracheostomy can be very hard. No premedication with partial obstruction. Glycopyrrolate 0.2 mg IV can dry the field (ask the surgeon); acetaminophen 500–1000 mg PO; aprepitant 40–80 mg PO for severe PONV history. Ask the surgeon whether nasal intubation is wanted (side of tongue versus base of tongue).",
+    room: "Standard monitors (arterial line by history). Nasal and oral tubes, fiberoptic scope, video laryngoscope (a blade that sits under the epiglottis, such as the Pentax AWS, suits base-of-tongue disease); tracheostomy set.",
+    airway:
+      "General endotracheal anesthesia with complete relaxation. Normal airway and a submucosal tumor on the side of the tongue: standard induction. Mobile, fungating base-of-tongue tumors: awake flexible scope intubation may be safer; watch the tube pass the cords (laryngoscope or video) to avoid fragmenting the tumor, seeding the lower airway or bleeding. Large fixed tumors can make conventional intubation impossible: awake nasal fiberoptic intubation.",
+    maintenance:
+      "Closure is quick: desflurane or sevoflurane, or TIVA. Controlled hypotension is welcome but not required. Local infiltration by the surgeon helps during and after. Base-of-tongue handling can cause vagal bradycardia and hypotension: tell the surgeon, deepen anesthesia, atropine 0.4 mg. If a tracheostomy is part of the plan, manage it as for laryngectomy.",
+    positioning:
+      "Supine, table turned away; secure the tube for head movement; pad pressure points and protect the eyes.",
+    concerns:
+      "Airway loss at induction with base-of-tongue tumors; tumor bleeding; postoperative airway edema (may need emergency tracheostomy; intraoperative steroids help); bleeding, infection, aspiration.",
+    postop:
+      "After long cases, especially base-of-tongue work, judge airway edema before extubation, since reintubation may be impossible; otherwise extubate quickly with full reflexes (smoothly if a skin graft was used, since hematoma ruins grafts). Some stay nasally intubated 24–48 h. Dexamethasone and ondansetron; IV acetaminophen; PCA and local anesthetic infiltration.",
+    sources: ["jaffe6-3.0"],
+    related: [
+      "setup-transoral-robotic",
+      "setup-composite-resection",
+      "setup-neck-dissection",
+      "failed-airway",
+    ],
+  },
+  {
+    id: "setup-transoral-robotic",
+    title: "Transoral robotic surgery (TORS): case setup",
+    aliases: [
+      "TORS",
+      "transoral robotic surgery",
+      "robotic oropharyngectomy",
+      "robotic base of tongue",
+    ],
+    summary:
+      "Nasal 6.0 mm microlaryngeal tube sutured to the septum, deep enough not to slip into the larynx; lights off, robot over the head: secure everything; propofol–remifentanil TIVA.",
+    jaffeSection: "3.0",
+    procedure:
+      "Robotic resection from the mucosa outward for oropharyngeal and laryngeal cancers (including supraglottic laryngectomy) and multilevel sleep apnea surgery (base-of-tongue reduction, UPPP), with no skin incision and less need for tracheostomy; magnified view and no tremor shorten stays and improve swallowing and speech.",
+    preop:
+      "(Jaffe refers to the neck dissection assessment.) Usually older men who smoke and drink, with COPD and heart disease (ECG; CXR; ABG with advanced COPD), poor nutrition (albumin, electrolytes, LFTs, CBC, coagulation) and hypertension to control first. Review indirect laryngoscopy and CT with the surgeon; emergency tracheostomy can be very hard. No premedication with partial obstruction. Glycopyrrolate 0.2 mg IV can dry the field (ask the surgeon); acetaminophen 500–1000 mg PO; aprepitant 40–80 mg PO for severe PONV history. Check that the nose is patent for nasotracheal intubation.",
+    room: "Standard monitors (arterial line by history), BIS for TIVA. One 18 G IV; balanced salt 3–4 mL/kg/h. 6.0 mm microlaryngeal tube for the nose (laser tube orally or nasally for laser work), 120° curved metal connector to route the circuit over the head; safety goggles for the eyes.",
+    airway:
+      "IV induction for most. Compromised airway: plan atraumatic intubation with the surgeon (as for laryngectomy). Nasal intubation with a 6.0 mm microlaryngeal tube, sutured to the septum by the surgeon, circuit led over the head by a curved connector. Place it deep enough that head extension or surgical traction cannot pull it back into the larynx: a sudden leak spoils the field and creates a fire risk with laser or cautery, and repeatedly adding cuff air to a tube that has slipped into the glottis can compress the recurrent laryngeal nerve.",
+    maintenance:
+      "Complete relaxation and a clear field. BIS-guided propofol–remifentanil TIVA (Jaffe's choice), with intermittent fentanyl or sufentanil and IV acetaminophen because pain afterward is moderate; large opioid doses are unnecessary. The room is dark: check lines, circuit and patient position, and coordinate any table move with the surgeon. Vagal bradycardia from base-of-tongue work: tell the surgeon, deepen, atropine 0.4 mg.",
+    positioning:
+      "Head raised 20–30°, table turned 180°; pad pressure points; goggles protect the eyes from heavy instruments.",
+    concerns:
+      "Tube displacement into the larynx (leak, fire hazard, nerve injury from overinflation), airway fire with laser or cautery, eye injury, vagal reflexes.",
+    postop:
+      "Most are extubated after full reversal; staged extubation over an airway exchange catheter after long base-of-tongue, posterior or laryngeal work; leave intubated if the airway is doubtful; tracheostomy rarely. Steroids help against edema. Wound infiltration or superficial cervical plexus block (repeat after 4 h); dexamethasone and ondansetron; PCA.",
+    sources: ["jaffe6-3.0"],
+    related: [
+      "setup-glossectomy",
+      "setup-tonsillectomy",
+      "setup-neck-dissection",
+      "failed-airway",
+    ],
+  },
+  {
+    id: "setup-maxillectomy",
+    title: "Maxillectomy and orbital exenteration: case setup",
+    aliases: [
+      "maxillectomy",
+      "partial maxillectomy",
+      "orbital exenteration",
+      "Weber-Ferguson",
+    ],
+    summary:
+      "Can bleed more than 500 mL suddenly: controlled hypotension, 16 G access, head up; smooth extubation with packed nose; watch for air embolism and the trigeminocardiac reflex.",
+    jaffeSection: "3.0",
+    procedure:
+      "Partial maxillectomy, usually through the mouth (rarely a Weber-Ferguson incision), with power osteotomies and an obturator or free flap; orbital exenteration through eyelash incisions, rebuilt with a pericranial, anterolateral thigh or radial flap; a bifrontal craniotomy is added when tumor reaches the dura and anterior skull base. Maxillectomy 2–4 h, blood loss 100–300 mL; exenteration 1.5–3 h, 25–100 mL. Cefazolin 2 g with metronidazole 500 mg, or clindamycin 600 mg. Bleeding, transient diplopia and infection about 5% each.",
+    preop:
+      "Usually older men with possible heart and lung disease; nutrition usually fine. Large tumors leave less room for the laryngoscope, though airway compromise is unlikely. Judge whether controlled hypotension is safe (not with advanced cerebrovascular or cardiac disease); ECG. Standard premedication; acetaminophen 500–1000 mg PO; aprepitant 40–80 mg PO for severe PONV history.",
+    room: "Standard monitors; arterial line for anterior skull base surgery or significant heart disease. One 16 G IV; balanced salt 5–7 mL/kg/h; blood loss can be sudden and large. Small esophageal temperature probe.",
+    airway:
+      "Opioid-based induction with any IV agent (lower doses in the elderly and cardiac patients). Oral intubation with a 6.0 mm reinforced tube secured over the chin to leave the mouth to the surgeon; with large, especially right-sided, tumors, laryngoscopy must be gentle to avoid bleeding.",
+    maintenance:
+      "Long and stimulating: potent opioids help. Controlled hypotension to reduce bleeding: remifentanil or sufentanil infusion with desflurane, plus IV β-blockers if needed; keep the circulating volume up. After the specimen is out, cut the volatile sharply for a fast wake-up. Exenteration near the optic nerve, or trigeminal handling, can cause severe bradycardia (trigeminocardiac reflex). With a craniotomy, manage fluids to avoid brain edema.",
+    positioning:
+      "Head and back raised 20–30° to reduce bleeding; table turned 90–180°; pad pressure points and protect the other eye.",
+    concerns:
+      "Sudden hemorrhage over 500 mL with hypotension; venous air embolism from sinus surgery; arrhythmias from stimulation; trigeminocardiac bradycardia; brain edema with a craniotomy.",
+    postop:
+      "Routinely extubated even after long cases. Suction the stomach (the surgeon removes the throat pack after placing the dental prosthesis); metoclopramide 10–20 mg IV. A packed nose means mouth breathing: suction the mouth carefully; facial washing moves the head and tube, tolerated if opioids are adequate. Extubate smoothly with full reflexes; if hemoptysis follows, cover the mouth with an oxygen mask. Occult bleeding is swallowed (aspiration, hypotension); pneumocephalus if sinuses were opened. Dexamethasone and ondansetron; PCA.",
+    sources: ["jaffe6-3.0"],
+    related: [
+      "setup-orbitotomy",
+      "setup-enucleation",
+      "setup-composite-resection",
+      "hemorrhage",
+    ],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({
