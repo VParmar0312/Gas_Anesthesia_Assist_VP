@@ -4549,6 +4549,143 @@ export const caseSetups: CaseSetup[] = [
       "failed-airway",
     ],
   },
+  {
+    id: "setup-tracheostomy",
+    title: "Tracheostomy: case setup",
+    aliases: [
+      "tracheostomy",
+      "tracheotomy",
+      "surgical airway elective",
+      "trach",
+    ],
+    summary:
+      "Advance the tube before the trachea is opened, withdraw it slowly under the surgeon's eye (never fully out), FiO₂ 1.0 with cautery is a fire risk; false passage is an emergency.",
+    jaffeSection: "3.0",
+    procedure:
+      "Short transverse or vertical incision 1–2 cm below the cricoid, strap muscles retracted, thyroid isthmus divided if needed, and in adults an inferiorly based flap of the 2nd or 3rd ring sewn to the skin (children: vertical incision with stay sutures); the tube is sutured and tied (no ties around a microvascular free flap). For expected postoperative edema, inability to protect the airway, impending obstruction, prolonged ventilation or cervical cord injury, rarely bilateral cord palsy. 3–20 min; minimal blood loss. Bleeding and cellulitis under 5%, tracheal stenosis under 1%.",
+    preop:
+      "Three groups: ICU patients already intubated (often on PEEP, which must continue during transport; some after cardiac surgery on inotropes with full monitoring); scheduled tracheostomy as part of larger surgery (careful airway assessment: direct laryngoscopy, awake fiberoptic intubation or tracheostomy under local); and impending or complete upper airway obstruction (Ludwig angina, retropharyngeal abscess). Most are debilitated with heart, lung, neurologic and metabolic disease; look for recurrent aspiration; document neurologic deficits; CBC and coagulation (anemia, coagulopathy). No premedication when critically ill or obstructed. Discuss superficial cervical plexus blocks with the surgeon; acetaminophen 500–1000 mg PO, aprepitant 40–80 mg PO for severe PONV history.",
+    room: "Standard monitors (no ECG pads in the prepped area; invasive monitoring as the patient needs). One 18 G IV; balanced salt 2–3 mL/kg/h. Cuffed tube, sterile gas-sampling line, spare tubes and a sterile circuit for the stoma, rigid bronchoscope, airway exchange catheter, high-flow nasal oxygen.",
+    airway:
+      "Already intubated: turn ICU sedation into anesthesia with a carefully titrated volatile. Not intubated and no airway problem: standard IV induction. Expected difficulty or significant compromise: awake fiberoptic intubation or tracheostomy under local anesthesia. Be ready for a failed intubation with the surgeon scrubbed for a surgical airway; high-flow nasal oxygen during attempts and even during conversion to a surgical airway prolongs the safe apnea time.",
+    maintenance:
+      "Standard maintenance with full relaxation. FiO₂ 1.0 is usually needed before the tracheostomy tube goes in, which with cautery can start a fire: keep the cuff up so oxygen does not leak into the wound. Advance the tube toward the carina before the trachea is opened (cuff out of the surgeon's way); when the trachea is open above the cuff, pull the tube back slowly under the surgeon's view without removing it. Once the tracheostomy tube is in: suction, connect, confirm the ETCO₂ trace and inflation pressures, then remove the oral tube.",
+    positioning:
+      "Supine with a shoulder roll and the neck extended, which can pull the cuff up toward the incision: check depth and tape firmly. Pad pressure points and protect the eyes.",
+    concerns:
+      "False passage or tracheal disruption (no CO₂, high airway pressure, absent breath sounds): reinsert the oral tube from above; a rigid bronchoscope, or a large IV catheter into the trachea below the stoma for jet ventilation, if reintubation fails; an airway exchange catheter through the tube before insertion in high-risk patients. Fragile mucosa (edema, prolonged intubation, steroids) raises the risk. Airway fire: disconnect, saline, ventilate with room air by self-inflating bag, usually leave the tube. Pneumothorax, pneumomediastinum, bleeding, aspiration of blood.",
+    postop:
+      "ICU patients stay ventilated. Suction the tube and humidify the oxygen; opioid sedation limits the reaction to suctioning; do not remove the tube for 5–7 days until a tract forms. Blocked tube (secretions, plug, blood, mainstem or wall position) or displacement: reintubate orally or through the stoma. CXR for tube position and air leaks. Wound infiltration or superficial cervical plexus block (repeat if over 4 h), acetaminophen, opioid PCA; dexamethasone and ondansetron.",
+    sources: ["jaffe6-3.0"],
+    related: [
+      "setup-cricothyrotomy",
+      "setup-epiglottitis",
+      "failed-airway",
+      "ponv",
+    ],
+  },
+  {
+    id: "setup-cricothyrotomy",
+    title: "Cricothyrotomy (emergency surgical airway): case setup",
+    aliases: [
+      "cricothyrotomy",
+      "cricothyroidotomy",
+      "surgical airway",
+      "front of neck access",
+      "CICO",
+    ],
+    summary:
+      "Cannot intubate, cannot oxygenate: scalpel through the cricothyroid membrane, small tube in, convert to a tracheostomy as soon as convenient.",
+    jaffeSection: "3.0",
+    procedure:
+      "Vertical midline incision and stab through the cricothyroid membrane, a rush of air if the patient breathes, and a small tube placed; 30 s to 2 min with only a scalpel. Convert to a formal tracheostomy as soon as convenient to reduce subglottic stenosis and cricoid chondritis. Mortality under 1%.",
+    preop:
+      "Usually trauma or a failed airway with impending or complete obstruction (Ludwig angina, retropharyngeal abscess, epiglottitis); there is rarely time for more than calling for help and the surgical team. In a life-threatening emergency a surgical airway may be the first choice rather than repeated intubation attempts.",
+    room: "A scalpel is all that is needed at first, then a small tube; suction; keep oxygenating from above, with high-flow nasal oxygen during the conversion from failed intubation to a surgical airway; confirm the ETCO₂ trace once the tube is in.",
+    airway:
+      "The fastest airway in an outright emergency when intubation is not an option. Keep oxygenating from above throughout; high-flow nasal oxygen during the attempt prolongs the safe apnea time. Supine with the head extended.",
+    maintenance:
+      "Once the small tube is in, ventilate, confirm the ETCO₂ trace and inflation pressures, and secure it; then arrange conversion to a tracheostomy as soon as convenient (less subglottic stenosis and cricoid chondritis).",
+    positioning:
+      "Supine with the head extended (as for tracheostomy), with a shoulder roll if there is time; pad pressure points and protect the eyes once the airway is secure.",
+    concerns:
+      "Bleeding, false passage and pneumothorax (as for tracheostomy); subglottic stenosis and cricoid chondritis if it is not converted to a tracheostomy.",
+    postop:
+      "Convert to a tracheostomy as soon as convenient; warm humidification and suctioning; watch for bleeding and dislodgement; CXR.",
+    sources: ["jaffe6-3.0"],
+    related: [
+      "setup-tracheostomy",
+      "setup-epiglottitis",
+      "failed-airway",
+      "hypoxia",
+    ],
+  },
+  {
+    id: "setup-epiglottitis",
+    title: "Epiglottitis (airway management): case setup",
+    aliases: ["epiglottitis", "supraglottitis", "acute epiglottitis"],
+    summary:
+      "Sitting, drooling, stridor: no x-ray trip, no IM injections or upsetting a child; inhalational induction sitting up with an ENT surgeon scrubbed for tracheostomy.",
+    jaffeSection: "3.0",
+    procedure:
+      "Securing the airway in acute epiglottitis (Haemophilus influenzae type B, streptococci, staphylococci, pneumococci, unusual organisms in the immunocompromised); since the vaccine, more common in adults (mostly men) than in children aged 3–5. Total obstruction can occur suddenly and without warning. The patient stays intubated for 24–48 h.",
+    preop:
+      "Sore throat, painful swallowing, fever, breathing difficulty and drooling; the patient sits up, with a muffled voice, hoarseness and retractions; children can look toxic. Stridor means high risk of obstruction. Treat quickly rather than spend time on investigations (obstruction in the x-ray suite can be disastrous); blood draws before the airway is secure may be unwise; leukocytosis is usual. No premedication.",
+    room: "Experienced anesthesiologist and an ENT surgeon ready for emergency tracheostomy; tubes of several sizes; IV 18–20 G in adults, 22–26 G in children placed after induction; balanced salt 3–5 mL/kg/h in adults, 1.5 mL/kg/h in children (fever and dehydration raise needs).",
+    airway:
+      "Imminent or actual obstruction: intubate at once. Adults with mild to moderate symptoms: intubation is debated, but 18% go on to complete obstruction, so watch closely if it is deferred. Children: never try to see the epiglottis or do anything upsetting before anesthesia; no IM injections. Inhalational induction with sevoflurane in 100% O₂ in the sitting position, early CPAP to hold the airway open; induction can be slow and intubation very difficult. Atropine 0.02 mg/kg IV in a child if a line is already in. In adults, indirect or fiberoptic laryngoscopy beforehand is suggested by some but controversial.",
+    maintenance:
+      "Standard maintenance once intubated. Keep the tube secure and gases humidified: crusting from poor humidification can block the tube, and accidental extubation can be fatal.",
+    positioning:
+      "Sitting up for the inhalational induction (patients usually present sitting upright), then supine once intubated; pad pressure points and protect the eyes.",
+    concerns:
+      "Sudden total obstruction; vagal reflexes when the inflamed epiglottis is handled; short-lived postobstructive pulmonary edema after the obstruction is relieved (positive-pressure ventilation).",
+    postop:
+      "Stays intubated 24–48 h, sedated and restrained against accidental extubation; tube blockage from crusting if gases are not humidified, and accidental extubation, can both be fatal. Opioid PCA as needed.",
+    sources: ["jaffe6-3.0"],
+    related: [
+      "setup-tracheostomy",
+      "setup-cricothyrotomy",
+      "failed-airway",
+      "hypoxia",
+    ],
+  },
+  {
+    id: "setup-zenker",
+    title: "Zenker diverticulum repair (open and endoscopic): case setup",
+    aliases: [
+      "Zenker",
+      "Zenker diverticulum",
+      "cricopharyngeal myotomy",
+      "diverticulotomy",
+      "pharyngeal pouch",
+    ],
+    summary:
+      "Aspiration risk from the pouch: consider awake intubation when symptoms are severe; cricoid pressure does little above the cricoid; laser rules apply for endoscopic CO₂ laser.",
+    jaffeSection: "3.0",
+    procedure:
+      "Open: left neck incision, cricopharyngeal myotomy and resection of the pouch (or myotomy alone for spasm), drain, ± nasogastric tube; 1–2 h. Endoscopic diverticulotomy: a diverticuloscope through the mouth and the common wall divided with a stapler or CO₂ laser; 30 min–1 h. Blood loss under 25 mL. Cefazolin 2 g with metronidazole 500 mg, or clindamycin 600 mg. Fistula, perforation and hematoma under 5%; vocal cord palsy after the open approach.",
+    preop:
+      "Usually 60–90, with dysphagia, regurgitation of undigested food, cough, weight loss and sometimes aspiration pneumonia; reflux is common. Correct nutrition and electrolytes; minimal sedative premedication. Anesthetic considerations follow the endoscopy section (see the panendoscopy and microlaryngoscopy setups).",
+    room: "Standard monitors; one 20 G IV; balanced salt 2–3 mL/kg/h. Reinforced (anode) or laser tube; suction ready at induction.",
+    airway:
+      "General endotracheal anesthesia with relaxation. Aspiration precautions at induction and emergence: consider awake intubation in severely symptomatic patients; rapid sequence with cricoid pressure if reflux is active, knowing the pouch lies above the cricoid so pressure does little. Fentanyl may be used here more than in other endoscopies (more pain); propofol 1–2 mg/kg.",
+    maintenance:
+      "Standard maintenance or TIVA with full relaxation. Endoscopic CO₂ laser: FiO₂ under 0.3 and no N₂O, laser-safe tube with dyed-saline cuff.",
+    positioning:
+      "Supine, head extended, table turned 90° for the open approach; pad pressure points and protect the eyes.",
+    concerns:
+      "Aspiration of pouch contents at induction and emergence; esophageal perforation (painful swallowing, fever, tachycardia, chest or back pain); airway fire with laser.",
+    postop:
+      "Extubate awake with full reflexes; reflux precautions; nasogastric feeding for some days after the open repair; watch for fistula, hematoma and perforation. Fentanyl 25–50 mcg as needed; PONV protocol.",
+    sources: ["jaffe6-3.0"],
+    related: [
+      "setup-esophagoscopy",
+      "setup-microlaryngoscopy",
+      "ponv",
+      "failed-airway",
+    ],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({

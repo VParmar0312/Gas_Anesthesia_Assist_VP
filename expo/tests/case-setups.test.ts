@@ -544,3 +544,22 @@ test("M-J3.0 endoscopy setups carry Jaffe's key facts", () => {
   assert.match(g("setup-rigid-bronchoscopy").airway, /3–4 mL of 4% lidocaine/);
   assert.match(g("setup-panendoscopy").maintenance, /orbicularis oculi/);
 });
+
+test("M-J3.0 surgical airway, epiglottitis and Zenker setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(
+    g("setup-tracheostomy").maintenance,
+    /Advance the tube toward the carina/,
+  );
+  assert.match(g("setup-tracheostomy").postop, /5–7 days/);
+  assert.match(g("setup-epiglottitis").airway, /18%/);
+  assert.match(
+    g("setup-epiglottitis").airway,
+    /sevoflurane in 100% O₂ in the sitting position/,
+  );
+  assert.match(
+    g("setup-cricothyrotomy").maintenance,
+    /conversion to a tracheostomy/,
+  );
+  assert.match(g("setup-zenker").procedure, /metronidazole 500 mg/);
+});
