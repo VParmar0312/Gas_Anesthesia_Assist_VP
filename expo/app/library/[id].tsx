@@ -24,6 +24,7 @@ import {
 import { EntryRow } from "../../features/Discovery";
 import BlockImages from "../../features/BlockImages";
 import { imagesForBlock } from "../../content/blockImages";
+import { blocksForSetup } from "../../content/setupBlocks";
 export default function Detail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const entry = catalog.find((e) => e.id === id);
@@ -32,6 +33,7 @@ export default function Detail() {
     [checked, setChecked] = useState<string[]>([]);
   const drug = drugReferences.find((d) => `drug-${d.id}` === id);
   const images = imagesForBlock(id);
+  const blocks = blocksForSetup(id);
   if (drug) return <DrugDetail key={id} drug={drug} />;
   if (id === "labs") return <Labs />;
   if (id === "abg") return <AcidBase />;
@@ -68,6 +70,26 @@ export default function Detail() {
           <Txt>{s.body}</Txt>
         </Panel>
       ))}
+      {blocks && (
+        <Panel
+          title={`Blocks for this surgery: ${blocks.category}`}
+          tone="green"
+        >
+          {blocks.options.map((o) => {
+            const block = catalog.find((e) => e.id === o.blockId);
+            return block ? (
+              <React.Fragment key={o.blockId}>
+                <EntryRow entry={block} />
+                <Txt muted>{o.why}</Txt>
+              </React.Fragment>
+            ) : null;
+          })}
+          <Txt muted>
+            Candidate blocks from the block selection tool; choose with the
+            surgeon and the patient. Sources are on each block page.
+          </Txt>
+        </Panel>
+      )}
       {entry.kind === "procedure" && (
         <>
           <Heading>Personal preparation checklist</Heading>
