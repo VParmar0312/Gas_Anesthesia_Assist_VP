@@ -994,3 +994,18 @@ test("M-J10.2 shoulder and arm setups carry Jaffe's key facts", () => {
   assert.match(g("setup-arm-surgery").airway, /intercostobrachial/);
   assert.equal(caseSetups.filter((x) => x.jaffeSection === "10.2").length, 7);
 });
+
+test("M-J10.3 spine setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(g("setup-lateral-lumbar-interbody-fusion").airway, /sugammadex/);
+  assert.match(
+    g("setup-anterior-thoracolumbar-reconstruction").maintenance,
+    /over 80 mm Hg in older patients/,
+  );
+  assert.match(
+    g("setup-anterior-thoracolumbar-reconstruction").maintenance,
+    /0\.05 mcg\/kg\/min/,
+  );
+  assert.match(g("setup-microdiscectomy").airway, /fentanyl 10 mcg/);
+  assert.equal(caseSetups.filter((x) => x.jaffeSection === "10.3").length, 4);
+});

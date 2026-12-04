@@ -9816,6 +9816,156 @@ export const caseSetups: CaseSetup[] = [
       "block-infraclavicular",
     ],
   },
+  {
+    id: "setup-microdiscectomy",
+    title:
+      "Minimally invasive lumbar microdiscectomy and percutaneous discectomy: case setup",
+    aliases: [
+      "microdiscectomy",
+      "lumbar microdiscectomy",
+      "minimally invasive discectomy",
+      "percutaneous discectomy",
+      "tubular discectomy",
+      "herniated lumbar disc",
+    ],
+    summary:
+      "Short prone or kneeling case, usually GA (wire-reinforced tube) though spinal, epidural or local work; percutaneous discectomy is done under MAC with the patient awake enough to report nerve root contact.",
+    jaffeSection: "10.3",
+    procedure:
+      "Microdiscectomy: level confirmed with a spinal needle and fluoroscopy, 1 inch incision, ligamentum flavum removed under the microscope, root retracted and extruded disc excised; prone or kneeling with the abdomen hanging free to decompress epidural veins; 30–90 min per level; blood loss 25–100 mL; cefazolin 2 g IV; usually discharged within 24 h; pain score 4. Percutaneous posterolateral discectomy for contained discs: prone or lateral, entry 8–12 cm from the midline under fluoroscopy ± camera; the area around the root is not anesthetized so the patient can warn of contact; 1–2 h; minimal blood loss; home from PACU; pain score 2. Nerve injury, dural tear, infection, failure to decompress. Usually healthy adults 16–60 with sciatica.",
+    preop:
+      "No more comorbidity than the general population; routine evaluation. Chronic back pain with radiculopathy may make regional techniques a poor choice (later symptoms may be blamed on the block): document a careful lower-limb motor and sensory exam. Patients on centrally acting analgesics or opioids may need more sedatives and analgesics. Stop aspirin and NSAIDs at least 1 week before; INR or PT and PTT with anticoagulation or liver disease; Hct, platelets, INR. Standard premedication; continue chronic pain medicines; discuss celecoxib 400 mg PO with the surgeon; acetaminophen 1000 mg PO; aprepitant 40 mg PO for severe PONV history.",
+    room: "Standard monitors. IV 18–20 gauge × 1; balanced salt 5 mL/kg/h with zero-balance or goal-directed fluids; blood is unlikely to be needed. Jackson table, Wilson frame or bolsters (prone), Andrews table (knee-chest); fluoroscopy; SCDs.",
+    airway:
+      "Usually GA: standard induction with a wire-reinforced tube to prevent kinking prone. Spinal (prone, lateral or sitting placement; bupivacaine 6–10 mg with fentanyl 10 mcg for a high lumbar level) or epidural (test dose 3 mL 1.5% lidocaine with epinephrine 1:200,000, then 2% lidocaine with epinephrine 3–5 mL at a time) suit selected patients and are the routine choice in some centers. Percutaneous discectomy: MAC with sedation, keeping the patient able to report root contact.",
+    maintenance:
+      "Standard maintenance; after exposure further relaxant is unnecessary (usually 1–2 h). Dexamethasone 4–8 mg IV; consider ketamine 0.25 mg/kg/h and/or lidocaine 1–2 mg/kg/h infusions in chronic pain patients. Emergence: wound infiltration with local anesthetic; hydromorphone 0.2–0.6 mg IV as needed.",
+    positioning:
+      "Prone: head in a cushioned holder with cutouts so eyes, nose and chin are free; no posterior pressure on the tube (uvula and soft palate injury); pad elbows and knees; upper arm abduction and elbow extension under 90°; abdomen free on a Jackson table, Wilson frame or bolsters. Knee-chest: Andrews table. Lateral: axillary roll.",
+    concerns:
+      "Nerve injury, dural tear, infection; urinary retention in older patients (catheterize); transient numbness, paresthesia or weakness from root irritation (analgesics, methocarbamol or cyclobenzaprine); prone pressure injuries.",
+    postop:
+      "PCA or oral analgesics (acetaminophen with codeine 1–2 tablets every 4–6 h, or oxycodone with acetaminophen 1 tablet every 6 h); dose an existing epidural before removing it; acetaminophen 1 g IV if not given before; fentanyl 25–50 mcg as needed; ketorolac 30 mg IV or celecoxib 200 mg PO after asking the surgeon about bleeding. Ondansetron 4 mg ± metoclopramide 10–20 mg IV. Usually home within 24–48 h.",
+    sources: ["jaffe6-10.3"],
+    related: [
+      "setup-lumbar-laminectomy",
+      "setup-lateral-lumbar-interbody-fusion",
+      "setup-lumbar-fusion",
+    ],
+  },
+  {
+    id: "setup-lateral-lumbar-interbody-fusion",
+    title:
+      "Lateral transpsoas lumbar interbody fusion (XLIF, LLIF): case setup",
+    aliases: [
+      "XLIF",
+      "LLIF",
+      "lateral lumbar interbody fusion",
+      "transpsoas fusion",
+      "extreme lateral interbody fusion",
+      "DLIF",
+    ],
+    summary:
+      "Lateral decubitus on a flexed table with EMG monitoring of the lumbar plexus: no neuromuscular blockade after intubation (succinylcholine, or rocuronium with sugammadex ready and full reversal confirmed); TIVA encouraged.",
+    jaffeSection: "10.3",
+    procedure:
+      "Through a posterior finger incision into the retroperitoneum and a lateral incision, dilators are escorted to the psoas and passed through it under EMG neuromonitoring (normal nerves respond at about 2 mA) to avoid the variable lumbar plexus; retractor placed over the disc, discectomy and interbody cage, keeping the anterior longitudinal ligament intact (great vessels anterior). Lateral decubitus, strapped and taped, arms neutral, axillary roll, table flexed between iliac crest and ribs; fluoroscopy. 2–3 h; blood loss 20–100 mL; cefazolin 2 g IV; usually discharged within 24 h. Complication rates 6.2–52%: iliopsoas and quadriceps weakness, anterior thigh numbness, radiculopathy, foot drop, durotomy; pain score 4–5.",
+    preop:
+      "No more comorbidity than the general population; routine evaluation. Chronic back pain with radiculopathy may make regional techniques a poor choice (later symptoms may be blamed on the block): document a careful lower-limb motor and sensory exam. Patients on centrally acting analgesics or opioids may need more sedatives and analgesics. Stop aspirin and NSAIDs at least 1 week before; INR or PT and PTT with anticoagulation or liver disease; Hct, platelets, INR. Standard premedication; continue chronic pain medicines; discuss celecoxib 400 mg PO with the surgeon; acetaminophen 1000 mg PO; aprepitant 40 mg PO for severe PONV history.",
+    room: "Standard monitors. IV 18–20 gauge × 1; balanced salt 5 mL/kg/h with zero-balance or goal-directed fluids; blood is unlikely to be needed. Jackson table, Wilson frame or bolsters (prone), Andrews table (knee-chest); fluoroscopy; SCDs.",
+    airway:
+      "GETA, standard induction. EMG monitoring: avoid neuromuscular blockade; if a relaxant is needed to intubate use succinylcholine, or rocuronium only with sugammadex available for rapid reversal; discuss with the surgeon and confirm full reversal before the approach.",
+    maintenance:
+      "TIVA is encouraged and relaxants are avoided throughout the EMG-monitored approach. Dexamethasone 4–8 mg IV; consider ketamine 0.25 mg/kg/h and/or lidocaine 1–2 mg/kg/h infusions in chronic pain patients. Emergence: wound infiltration with local anesthetic; hydromorphone 0.2–0.6 mg IV as needed.",
+    positioning:
+      "Lateral decubitus held with straps and tape; arms neutral; axillary roll just below the axilla to protect the axillary nerve and artery; table flexed to open the space between iliac crest and rib cage. Check and pad pressure points and protect the eyes.",
+    concerns:
+      "Nerve injury, dural tear, infection; urinary retention in older patients (catheterize); transient numbness, paresthesia or weakness from root irritation (analgesics, methocarbamol or cyclobenzaprine); prone pressure injuries.",
+    postop:
+      "PCA or oral analgesics (acetaminophen with codeine 1–2 tablets every 4–6 h, or oxycodone with acetaminophen 1 tablet every 6 h); dose an existing epidural before removing it; acetaminophen 1 g IV if not given before; fentanyl 25–50 mcg as needed; ketorolac 30 mg IV or celecoxib 200 mg PO after asking the surgeon about bleeding. Ondansetron 4 mg ± metoclopramide 10–20 mg IV. Usually home within 24–48 h.",
+    sources: ["jaffe6-10.3"],
+    related: [
+      "setup-microdiscectomy",
+      "setup-anterior-lumbosacral-reconstruction",
+      "setup-lumbar-fusion",
+    ],
+  },
+  {
+    id: "setup-anterior-thoracolumbar-reconstruction",
+    title:
+      "Anterior thoracic and thoracolumbar spinal reconstruction (cervicothoracic, transthoracic, transdiaphragmatic; scoliosis): case setup",
+    aliases: [
+      "anterior scoliosis fusion",
+      "anterior spinal fusion thoracic",
+      "transthoracic spine",
+      "transdiaphragmatic spine",
+      "thoracoabdominal spine approach",
+      "Pott abscess debridement",
+      "thoracolumbar corpectomy",
+    ],
+    summary:
+      "2–6 h with blood loss 200–5000 mL: lung isolation for transthoracic exposure, SSEP and MEP (no relaxants while MEPs are monitored, TIVA), MAP floors for cord perfusion, wake-up test readiness, gentle transfer before extubation.",
+    jaffeSection: "10.3",
+    procedure:
+      "Cervicothoracic (T1–T3): anterior cervical exposure extended with partial clavicle and manubrium resection; great vessels, esophagus, lung, sympathetic chain, thoracic duct and plexus at risk; carotid and arch handling swings HR and BP; cord monitoring; postop respiratory distress described. Transthoracic (T5–T10): thoracotomy with rib resection 1–2 levels above the highest level, lateral decubitus; lung deflation as exposure requires. Transdiaphragmatic (T10–L): combined thoracic and retroperitoneal with the diaphragm divided. The table is broken and kidney rests raised to open the spine, then straightened to lock in grafts or implants; posterior fusion may follow immediately (prone), the next day or after 5–7 days. For fractures, scoliosis, tumor, osteomyelitis or TB, Scheuermann kyphosis. Cefazolin 2 g IV (+ gentamicin 80 mg if a bladder catheter is in). Blood loss usually 200–400 mL without tumor or infection but can be torrential. Chest drain, NG suction, short ICU stay. Elective morbidity 5–10% (DVT 6%, neurologic 3%); with sepsis or tumor 50–80%; pain score 7–8.",
+    preop:
+      "Many have idiopathic or acquired scoliosis (idiopathic most often; female 4:1): rib cage deformity lowers pulmonary function, and neuromuscular causes bring pulmonary hypertension, cardiomyopathy and aspiration risk. Others have instability from trauma, metastatic cancer or infection (e.g., TB) and are otherwise often healthy; metastatic cancer needs respiratory, nutritional and chemotherapy assessment. Type and crossmatch 2–4 U RBCs; Hct, coagulation. Continue chronic pain medicines; acetaminophen 1000 mg PO; aprepitant 40 mg PO for severe PONV history.",
+    room: "Standard monitors, arterial line, ± CVP (infusions, fluid trends), urinary catheter, SSEP and MEP, ± BIS. IV 14–16 gauge × 2; balanced salt 1–3 mL/kg/h not over 40 mL/kg in total; 5% albumin as needed (colloid stays intravascular); red cell salvage; warm fluids and humidify gases; frequent ABG, electrolytes and coagulation; blood in the room for possible massive transfusion. Pediatric cases: warm the room to 78°F. SCDs.",
+    airway:
+      "GETA with a wire-reinforced tube for prone work. A transthoracic approach needs lung isolation: double-lumen tubes (as small as 28 Fr, about age 12 and up) work best, though experienced centers may not use them routinely. Consider a tube that allows laryngotracheal lidocaine (LITA) if a wake-up test is planned. Induction: standard; with MEP monitoring use succinylcholine, low-dose rocuronium 0.5 mg/kg, or deep anesthesia with a remifentanil bolus 1.5 mcg/kg to intubate.",
+    maintenance:
+      "Relaxants abolish MEPs and must be avoided while monitoring them; normal volatile doses impair MEP and to a lesser degree SSEP, so TIVA may be requested (SSEP-only: remifentanil infusion with 0.5–1 MAC and relaxation). Tell the neuromonitoring team about any change in depth, agent, BP, PCO₂ or PO₂. Signal change (latency up over 10% or amplitude down 50% or more) suggests hardware impingement, stretch, compression or hypoperfusion: alert the surgeon and optimize perfusion (raise BP, normalize PCO₂, raise PO₂, optimize Hct, lower PEEP, reduce traction); unilateral changes may be positional. Blood loss (25–100% of blood volume, proportional to levels; usually less anterior): deliberate hypotension is of questionable benefit; keep MAP over 60 mm Hg in young healthy and over 80 mm Hg in older patients for cord perfusion, urine output 0.5–1 mL/kg/h; isovolemic hemodilution to Hct 25–28% is an option. Dexamethasone 4–8 mg; ketamine 0.25 mg/kg/h and/or lidocaine 1–2 mg/kg/h. Wake-up test (rare with monitoring): 30 min warning, lighten anesthesia, reverse relaxants, BIS high 50s, stop anesthetics about 10 min before, remifentanil to 0.05 mcg/kg/min or less, 3–4 mL 1% lidocaine via LITA, ask for movement of all four limbs; risks are air embolism, instrumentation dislodgement and extubation, so be ready to reanesthetize. Emergence: switch to inhalational agent once monitoring ends; give a longer-acting opioid before stopping remifentanil; transfer gently to the bed, then extubate.",
+    positioning:
+      "Lateral decubitus over the table break and kidney rests (the table is flexed during exposure and straightened to test the construct), axillary roll, head on a donut with the neck neutral, both arms supported neutral, nothing on eyes or ears. Prone for posterior stages: cushioned head holder with cutouts, nothing on the face, check elbows, knees and feet. Bite block (essential with MEP); no posterior pressure on the tube; position to avoid venous engorgement.",
+    concerns:
+      "Massive and sometimes torrential bleeding (aorta, vena cava, iliac vessels), spinal cord ischemia and neurologic deficit, fat embolism, venous air embolism, pneumothorax, hypothermia, dislodged grafts or implants with sudden movement, postop epidural hematoma or hemothorax, pulmonary insufficiency.",
+    postop:
+      "Most scoliosis patients need analgesia for 3–4 days: PCA, intrathecal morphine 0.1–0.25 mg by the surgeon, thoracic or lumbar epidural opioid and local anesthetic (some surgeons place the catheter before closure; intercostal injections for thoracotomy), IV acetaminophen 1 g every 6 h (15 mg/kg every 6 h if 50 kg or less), ketorolac 30 mg IV or celecoxib 200 mg PO after asking the surgeon. Ondansetron 4 mg ± metoclopramide 10–20 mg. Postop ventilation for severe respiratory impairment; CXR (pneumothorax, lines), ABG, Hct; document the neurologic exam; ICU for tumor, infection or fracture.",
+    sources: ["jaffe6-10.3"],
+    related: [
+      "setup-anterior-thoracic-spine",
+      "setup-combined-spinal-fusion",
+      "setup-posterior-thoracic-spine",
+      "hemorrhage",
+    ],
+  },
+  {
+    id: "setup-anterior-lumbosacral-reconstruction",
+    title:
+      "Anterior lumbosacral spinal reconstruction (retroperitoneal, transperitoneal, supine retroperitoneal): case setup",
+    aliases: [
+      "anterior lumbar interbody fusion orthopedic",
+      "ALIF",
+      "retroperitoneal lumbar approach",
+      "transperitoneal lumbosacral fusion",
+      "L5-S1 anterior fusion",
+    ],
+    summary:
+      "3–6 h, blood loss 200–5000 mL (great vessels at L4–L5), lateral or supine: arterial line, two large IVs, cell salvage, neuromonitoring-friendly anesthesia; ileus for 24–72 h.",
+    jaffeSection: "10.3",
+    procedure:
+      "Retroperitoneal (L2–S1): flank incision, often with 11th or 12th rib resection, lateral or partial decubitus with the upper hip and knee flexed to relax the psoas; great vessels above and below the aortic bifurcation (L4–L5), ureter, sympathetic chain and presacral plexus (retrograde ejaculation) at risk. Pfannenstiel for L4–S1; transperitoneal (laparotomy or Pfannenstiel, supine, bowel prep) for wide L5–sacrum exposure; supine retroperitoneal (rectus retracted, peritoneum intact) lowers bowel handling, third-space loss and heat loss. Table break used to open and then lock in the reconstruction; often combined with posterior fusion. Degenerative disease, instability, fractures, osteomyelitis or TB, tumor. Cefazolin 2 g IV (+ gentamicin 80 mg if a bladder catheter is in; given after cultures are taken when infection is suspected). 3–6 h; blood loss usually 200–400 mL outside tumor and infection, but up to 5000 mL. Elective mortality under 0.1%, 1–2% with malignancy or sepsis; serious complications 25–50% with malignancy, sepsis or cauda equina fractures; ileus 24–72 h with NG suction; pain score 6.",
+    preop:
+      "Many have idiopathic or acquired scoliosis (idiopathic most often; female 4:1): rib cage deformity lowers pulmonary function, and neuromuscular causes bring pulmonary hypertension, cardiomyopathy and aspiration risk. Others have instability from trauma, metastatic cancer or infection (e.g., TB) and are otherwise often healthy; metastatic cancer needs respiratory, nutritional and chemotherapy assessment. Type and crossmatch 2–4 U RBCs; Hct, coagulation. Continue chronic pain medicines; acetaminophen 1000 mg PO; aprepitant 40 mg PO for severe PONV history.",
+    room: "Standard monitors, arterial line, ± CVP (infusions, fluid trends), urinary catheter, SSEP and MEP, ± BIS. IV 14–16 gauge × 2; balanced salt 1–3 mL/kg/h not over 40 mL/kg in total; 5% albumin as needed (colloid stays intravascular); red cell salvage; warm fluids and humidify gases; frequent ABG, electrolytes and coagulation; blood in the room for possible massive transfusion. Pediatric cases: warm the room to 78°F. SCDs.",
+    airway:
+      "GETA with a wire-reinforced tube for prone work. A transthoracic approach needs lung isolation: double-lumen tubes (as small as 28 Fr, about age 12 and up) work best, though experienced centers may not use them routinely. Consider a tube that allows laryngotracheal lidocaine (LITA) if a wake-up test is planned. Induction: standard; with MEP monitoring use succinylcholine, low-dose rocuronium 0.5 mg/kg, or deep anesthesia with a remifentanil bolus 1.5 mcg/kg to intubate.",
+    maintenance:
+      "Relaxants abolish MEPs and must be avoided while monitoring them; normal volatile doses impair MEP and to a lesser degree SSEP, so TIVA may be requested (SSEP-only: remifentanil infusion with 0.5–1 MAC and relaxation). Tell the neuromonitoring team about any change in depth, agent, BP, PCO₂ or PO₂. Signal change (latency up over 10% or amplitude down 50% or more) suggests hardware impingement, stretch, compression or hypoperfusion: alert the surgeon and optimize perfusion (raise BP, normalize PCO₂, raise PO₂, optimize Hct, lower PEEP, reduce traction); unilateral changes may be positional. Blood loss (25–100% of blood volume, proportional to levels; usually less anterior): deliberate hypotension is of questionable benefit; keep MAP over 60 mm Hg in young healthy and over 80 mm Hg in older patients for cord perfusion, urine output 0.5–1 mL/kg/h; isovolemic hemodilution to Hct 25–28% is an option. Dexamethasone 4–8 mg; ketamine 0.25 mg/kg/h and/or lidocaine 1–2 mg/kg/h. Wake-up test (rare with monitoring): 30 min warning, lighten anesthesia, reverse relaxants, BIS high 50s, stop anesthetics about 10 min before, remifentanil to 0.05 mcg/kg/min or less, 3–4 mL 1% lidocaine via LITA, ask for movement of all four limbs; risks are air embolism, instrumentation dislodgement and extubation, so be ready to reanesthetize. Emergence: switch to inhalational agent once monitoring ends; give a longer-acting opioid before stopping remifentanil; transfer gently to the bed, then extubate.",
+    positioning:
+      "Lateral decubitus over the table break and kidney rests (the table is flexed during exposure and straightened to test the construct), axillary roll, head on a donut with the neck neutral, both arms supported neutral, nothing on eyes or ears. Prone for posterior stages: cushioned head holder with cutouts, nothing on the face, check elbows, knees and feet. Bite block (essential with MEP); no posterior pressure on the tube; position to avoid venous engorgement.",
+    concerns:
+      "Massive and sometimes torrential bleeding (aorta, vena cava, iliac vessels), spinal cord ischemia and neurologic deficit, fat embolism, venous air embolism, pneumothorax, hypothermia, dislodged grafts or implants with sudden movement, postop epidural hematoma or hemothorax, pulmonary insufficiency.",
+    postop:
+      "Most scoliosis patients need analgesia for 3–4 days: PCA, intrathecal morphine 0.1–0.25 mg by the surgeon, thoracic or lumbar epidural opioid and local anesthetic (some surgeons place the catheter before closure; intercostal injections for thoracotomy), IV acetaminophen 1 g every 6 h (15 mg/kg every 6 h if 50 kg or less), ketorolac 30 mg IV or celecoxib 200 mg PO after asking the surgeon. Ondansetron 4 mg ± metoclopramide 10–20 mg. Postop ventilation for severe respiratory impairment; CXR (pneumothorax, lines), ABG, Hct; document the neurologic exam; ICU for tumor, infection or fracture.",
+    sources: ["jaffe6-10.3"],
+    related: [
+      "setup-anterior-lumbar-spine",
+      "setup-lateral-lumbar-interbody-fusion",
+      "setup-lumbar-fusion",
+      "hemorrhage",
+    ],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({

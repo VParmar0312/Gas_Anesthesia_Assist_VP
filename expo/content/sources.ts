@@ -830,6 +830,21 @@ Object.assign(sources, {
   },
 });
 
+// M-J10.3 orthopedic spine surgery (read 4 December 2026; file 1958_).
+Object.assign(sources, {
+  "jaffe6-10.3": {
+    id: "jaffe6-10.3",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., chapter 10.3 (Spine Surgery)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; minimally invasive discectomy, lateral transpsoas fusion, anterior thoracic, thoracolumbar and lumbosacral reconstruction, cervical approaches",
+    url: "",
+    checked: "2026-12-04",
+    scope:
+      "Anesthesia for minimally invasive spine surgery, EMG and MEP/SSEP-compatible anesthesia, lung isolation, deliberate hypotension and cord perfusion targets, wake-up test, blood management, prone and lateral positioning, postoperative analgesia",
+  },
+});
+
 // M-J1.4 carotid endarterectomy (read 3 December 2026; file 300_).
 Object.assign(sources, {
   "jaffe6-1.4": {
