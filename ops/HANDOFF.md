@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-04, forty-sixth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-04, forty-seventh run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -23,49 +23,50 @@ studio-hq PORTFOLIO and OWNER-QUEUE, and tell me the next row.
 
 ## 2. Where things stand
 
-Run `python3 scripts/ledger.py summary` for the live table. On 4 December 2026 (end of the forty-sixth run): **190
+Run `python3 scripts/ledger.py summary` for the live table. On 4 December 2026 (end of the forty-seventh run): **192
 of 546 rows done** (A 7/7, 0 8/8, B 26/60 with B-29b in progress, C 1/26, D 39/50, E 3/37, G 41/45, H 31/41 with
-H-39 blocked on the owner, K 1/15, M 30/59, V 3/98; the rest not started).
+H-39 blocked on the owner, K 1/15, M 32/59, V 3/98; the rest not started).
 
 **Branch:** `main` holds all work (D-33): fast-forwarded to `claude/zen-hamilton-kczdm1` at the end of the
-forty-sixth run, after the checks in §3 passed. Start new branches from `main`.
+forty-seventh run, after the checks in §3 passed. Start new branches from `main`.
 
-**This run (no new owner answers):** M-J8.2 **done** (adds pelvic organ prolapse and stress incontinence pages: 10
-setups in all), M-J8.3 (obstetric surgery) **done**: 8 setups (cesarean, postpartum hemorrhage and obstetric
-hysterectomy, uterine rupture, postpartum tubal ligation, lacerations, cerclage, retained placenta, uterine inversion;
-source `jaffe6-8.3`). M-J8.4 (laparoscopic gynecology) **done**: 5 setups (`setup-lap-endometriosis`,
-`setup-lap-adnexal`, `setup-lap-myomectomy`, `setup-lap-hysterectomy`, `setup-lap-sacrocolpopexy`; source
-`jaffe6-8.4`); the existing ectopic, hysterectomy and prolapse pages now link to them. Not copied or questioned
-(TESTFLIGHT-REVIEW items 77–79): remifentanil, misoprostol and fentanyl unit misprints (8.3), the 8.4 vasopressin
-dilution conflict (50 IU versus 1 IU in 100 mL), and whether the shared laparoscopic plan covers sacrocolpopexy.
+**This run (no new owner answers):** M-J9.0 (urology) **done**: 16 setups (cystoscopy and TURBT, ureteroscopy,
+percutaneous nephrolithotomy, TURP, open and robotic prostatectomy, open and laparoscopic nephrectomy, pyeloplasty,
+cystectomy, open bladder operations, inguinal, penile, scrotal, perineal and vaginal urologic operations; source
+`jaffe6-9.0`). M-J10.1 (hand surgery) **done**: 13 setups (Darrach, rheumatoid wrist synovectomy, MCP/PIP
+arthroplasty, wrist arthrodesis, total wrist replacement, thumb CMC, ganglion, Dupuytren, tendon and nerve repair,
+wrist arthroscopy, carpal tunnel release, wrist and hand fractures, replantation; source `jaffe6-10.1`). Questions and
+values not copied: TESTFLIGHT-REVIEW items 80 and 81 (autonomic hyperreflexia level "above T10", mannitol "20 min
+maximum", cystectomy "fentanyl 100–250 mcg", the 150 mm Hg tourniquet figure, ranitidine).
 
-`content/caseSetups.ts` holds **242** setups. TESTFLIGHT-REVIEW has 79 items.
+`content/caseSetups.ts` holds **271** setups. TESTFLIGHT-REVIEW has 81 items.
 
 **Siri status:** unchanged: TypeScript core done; B-29b in progress; B-29c onward waits on B-03c and EAS (GAS2-15).
 
 **Open with partial sources:** G-03, G-28 (GAS2-25), G-39a. **Blocked:** G-31 (HQ-02), H-39 (GAS2-27, owner this week).
 
-**Next rows:** M-J9.0 (urology). It starts in Jaffe file `1676_` (Drive ID `1AD7un6-BJIIkrV0r3pEWctXm2S0mZsML`,
-pages 1676–1823; DRIVE-FILES.csv has two `1676_` rows, the other is Morgan & Mikhail) at raw pdftotext line about
-3388 ("SECTION 9.0 UROLOGY") and continues into `1824_` (Drive ID `1_VhhQ6QH1KrI4Pez_bB8ANPFKmOmD2NG`). Read section
-text from raw pdftotext with `scratchpad/jaffe/rng.sh` (recreate if the scratchpad was cleared). H-37 still needs a
-size decision. E-06, M-05, H-01, H-28 to H-32 remain. C waits on the owner (D-36). Filing needs D-22 → B-03c → EAS.
+**Next rows:** M-J10.2 (shoulder and arm). It is in Jaffe file `1824_` (Drive ID `1_VhhQ6QH1KrI4Pez_bB8ANPFKmOmD2NG`,
+pages 1824–1957) from raw pdftotext line about 3064 ("ANESTHESIA IN SHOULDER SURGERY") to the end of that file
+(4171 lines; the last heading is "BRACHIAL PLEXUS SURGERY" at about line 4155), and it continues into `1958_` (Drive ID
+`1EcoMWgic1JXWtXXP-7Oj5HR9w7hlV_1s`). Then M-J10.3 (spine). Read section text from raw pdftotext with
+`scratchpad/jaffe/rng.sh` (recreate if the scratchpad was cleared). H-37 still needs a size decision. E-06, M-05,
+H-01, H-28 to H-32 remain. C waits on the owner (D-36). Filing needs D-22 → B-03c → EAS.
 
 **Owner side, in progress:** GAS2-15 (EAS), then GAS2-20 (Anthropic); GAS2-27 (unlabeled frames). Do not ask.
-**Content review:** `ops/TESTFLIGHT-REVIEW.md` (79 items).
+**Content review:** `ops/TESTFLIGHT-REVIEW.md` (81 items).
 
-## 3. Starting checks (expected 2026-12-04, end of the forty-sixth run)
+## 3. Starting checks (expected 2026-12-04, end of the forty-seventh run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 421 of 421 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 423 of 423 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
 npm audit                      # 12 findings: 7 moderate, 5 high, 0 critical (B-06a needs Expo SDK upgrades; B-06d)
 cd ..
-python3 scripts/ledger.py summary   # 190 / 546
+python3 scripts/ledger.py summary   # 192 / 546
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
@@ -107,6 +108,7 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
 
 ## 6. Lessons learned
 
+- 2026-12-04 (47th): Jaffe chapters that span two Drive files need both downloaded before mapping (9.0 ran from `1676_` into `1824_`); `download_file_content` saves the PDF to the tool-results folder, so move it into the scratchpad before `pdftotext -layout`. Python `json.dumps` writes lists as `["a", "b"]`; after prettier they span lines, so edit `related` lists by locating the entry, not by matching the one-line form. Write key-facts test patterns from the generated text, not from memory of it.
 - 2026-12-04 (46th): Jaffe 8.4 puts one shared anesthetic section after the last procedure and points every procedure to it; write the shared text once as constants and add each procedure's own items. A shared section's "procedures covered" list can omit a procedure printed next to it (vault suspension): cite the section that does state the anesthetic (8.2) and log the question.
 - 2026-12-04 (45th): a related id that points to a page planned for a later row fails the content test; link only to pages that exist, and add the link when the page is written. When a section refers to another section's anesthetic plan (8.1 robotic → 8.2 hysterectomy), cite both sources on the page.
 - 2026-12-04 (44th): the gated commit (`[ $R -eq 0 ] &&`) stopped two would-be bad commits this run. Count a section's setups from the file (`grep -c 'jaffeSection: "6.3"'`) before writing the count assertion. Prettier wraps long `assert.match` lines, so a later `sed` on the original one-line form misses; edit after formatting.
