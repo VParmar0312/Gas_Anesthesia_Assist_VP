@@ -22,7 +22,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | H. Regional anesthesia atlas | 31 | 42 | In progress |
 | I. Program director side | 0 | 20 | Not started |
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
-| M. Case setup reference (Jaffe first) | 53 | 59 | In progress |
+| M. Case setup reference (Jaffe first) | 54 | 59 | In progress |
 | N. Guideline watch and content updates | 0 | 14 | Not started |
 | V. Verification of v1 content against the textbooks | 3 | 98 | In progress |
 | R. Continuous improvement loop | 0 | 3 | Not started |
@@ -544,7 +544,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | M-J12.9 Setups: Jaffe 12.9 Pediatric Transplantation | done | 175a40d; tests/case-setups.test.ts 'M-J12.9 pediatric transplant setups carry Jaffe's key facts' | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines 2 new setups (renal, liver); TestFlight item 100 |
 | M-J13.1 Setups: Jaffe 13.1 Non-OR Procedures: Adult | done | 347c564; 1cbebd2; 03eb2d5; tests/case-setups.test.ts 'M-J13.1 adult non-OR setups carry Jaffe's key facts' | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines batch 1 (file 2783_): ECT, neurointerventional, stroke thrombectomy, TCAR, cardioversion; ICD/CRT-D, lead extraction and the rest of 13.1 continue in file 2958_ 15 new setups (one per 13.1 procedure group); TestFlight item 101 |
 | M-J13.2 Setups: Jaffe 13.2 Non-OR Procedures: Pediatric | done | c7832b6; 1f9c1d7; tests/case-setups.test.ts 'M-J13.2 pediatric non-OR setups carry Jaffe's key facts' | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines batch 1 (file 2958_): radiation, cath/EP, oncology, GI endoscopy, imaging; EB extended; ECMO in file 3086_ 6 new setups; EB page extended (labeled); TestFlight item 102 |
-| M-J14.0 Setups: Jaffe 14.0 Office-Based Anesthesia | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J14.0 Setups: Jaffe 14.0 Office-Based Anesthesia | done | f56b9af; tests/case-setups.test.ts 'M-J14.0 office-based setups carry Jaffe's key facts' | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines 3 new setups; facial laser resurfacing extended (labeled); TestFlight item 103 |
 | M-J15.0 Setups: Jaffe 15.0 Emergency Procedures | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
 
 ### Phase N. Guideline watch and content updates
