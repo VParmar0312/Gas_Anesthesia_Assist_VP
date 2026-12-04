@@ -710,6 +710,21 @@ Object.assign(sources, {
   },
 });
 
+// M-J6.4 heart and lung transplantation (read 4 December 2026; file 913_).
+Object.assign(sources, {
+  "jaffe6-6.4": {
+    id: "jaffe6-6.4",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., section 6.4 (Heart/Lung Transplantation)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; surgery for heart transplantation, surgery for lung and heart/lung transplantation, with the anesthetic considerations for heart, heart/lung and lung transplantation",
+    url: "",
+    checked: "2026-12-04",
+    scope:
+      "Induction in end-stage heart failure and pulmonary hypertension, the denervated heart (chronotropes, preload sensitivity), RV failure and pulmonary vasodilators, prediction of CPB need for lung transplant, one-lung ventilation and PA clamping, graft reperfusion ventilation, bleeding after bypass, immunosuppression timing",
+  },
+});
+
 // M-J1.4 carotid endarterectomy (read 3 December 2026; file 300_).
 Object.assign(sources, {
   "jaffe6-1.4": {

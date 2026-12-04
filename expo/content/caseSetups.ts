@@ -7185,6 +7185,103 @@ export const caseSetups: CaseSetup[] = [
     sources: ["jaffe6-6.3"],
     related: ["setup-venous-thrombectomy", "setup-infrainguinal-bypass"],
   },
+  {
+    id: "setup-heart-transplant",
+    title: "Heart transplantation: case setup",
+    aliases: [
+      "heart transplant",
+      "orthotopic heart transplant",
+      "cardiac transplantation",
+      "OHT",
+      "LVAD explant transplant",
+    ],
+    summary:
+      "End-stage heart failure, often on inotropes, a VAD or ECMO: arterial line before induction, slow full-stomach induction with epinephrine support, avoid bradycardia; after bypass the denervated heart needs isoproterenol or epinephrine to HR 100–120 and RV support for pulmonary hypertension; expect bleeding.",
+    jaffeSection: "6.4",
+    procedure:
+      "Median sternotomy, aortic and bicaval cannulation, caval tapes against venous air, recipient heart excised; donor left atrial cuff, then cavae (bicaval) or right atrium, then PA and aorta; de-airing, unclamping and reperfusion; ICD explanted after closure. Cross-clamp 45–60 min, 3–4 h; blood loss 500–1500 mL; ICU 1–2 days. Methylprednisolone 500 mg at reperfusion; basiliximab or rATG later. Neonates (HLHS) need deep hypothermic arrest and arch reconstruction. Early rejection, infection, pulmonary hypertension with RV dysfunction, nodal rhythms, bleeding, coronary air. Cefazolin 2 g.",
+    preop:
+      "Severe CHF (50% 6-month mortality when severe); inotropes (dobutamine, milrinone), VAD or ECMO; pulmonary hypertension and its vasodilator responsiveness from right heart catheterization; EF, VO₂ max, sodium under 130 (worse survival), arrhythmia history and antiarrhythmics. Anticoagulation for cardiomyopathy, VAD or ECMO: reverse warfarin with FFP or PCC (Kcentra) and vitamin K. Hepatic congestion (low synthetic function), renal function; Hct, PT, PTT, fibrinogen, platelets, electrolytes, creatinine. Mild hypokalemia is usually left (the graft brings potassium). Premedication usually unnecessary; O₂ before transport; aspiration risk (unscheduled, oral cyclosporine): famotidine 20 mg and metoclopramide 10 mg IV in the OR.",
+    room: "Strict asepsis for all lines (immunosuppression). Arterial line under local before induction; triple-lumen CVP after intubation through an 8.5 Fr introducer for a later PA catheter (some prefer the left IJ to spare the right for biopsies); TEE; urinary catheter with thermistor (no nasopharyngeal probe with full heparin); cerebral oximetry. IV 14–16 gauge × 1–2 (second line with previous sternotomy); balanced salt 4–6 mL/kg/h. Air on the anesthesia machine. Epinephrine, isoproterenol, milrinone, inhaled NO or epoprostenol, vasopressin, norepinephrine, nitroprusside; platelets, FFP, cryoprecipitate, PCC. Difficult airway aids.",
+    airway:
+      "Induce only after the harvest team confirms a normal donor heart. Preoxygenate; cricoid pressure; fentanyl 2–4 mcg/kg or sufentanil 0.5–2 mcg/kg, propofol 0.5–1 mg/kg titrated or etomidate 0.1–0.2 mg/kg, ± midazolam; rocuronium 1–1.5 mg/kg; secure the airway quickly (no hypoxia or hypercarbia). Epinephrine 0.05–0.10 mcg/kg/min during induction for low EF; slow circulation delays onset (avoid overdose); avoid bradycardia; treat hypotension with inotropes; fluid boluses poorly tolerated. If the graft is delayed, keep warm and give more opioid only just before incision.",
+    maintenance:
+      "Cumulative fentanyl 10–20 mcg/kg or sufentanil 1.5–5 mcg/kg, midazolam 0.15 mg/kg, rocuronium 3–4 mg/kg; antifibrinolytic. After bypass: junctional rhythm is common; isoproterenol 20–50 ng/kg/min or epinephrine 50–100 ng/kg/min to HR 100–120 (atropine and neostigmine do not act on the denervated heart; no reflex bradycardia). RV failure from pulmonary hypertension: epinephrine 20–100 ng/kg/min ± milrinone 0.2–0.5 mcg/kg/min, inhaled NO 20 ppm or epoprostenol 0.05 mcg/kg/min, PGE₁ 20–100 ng/kg/min or NTG 0.2–2.0 mcg/kg/min; coronary air in the RCA (wait for it to clear). Vasoplegia (especially after LVAD): vasopressin or norepinephrine 0.05–0.2 mcg/kg/min. Afterload: nitroprusside 0.2–2.0 mcg/kg/min or clevidipine 1–6 mg/h. The denervated heart is very preload-sensitive. TEE for RV function, air and filling. Bleeding: protamine then platelets, FFP, red cells, cryoprecipitate (redo chests), PCC after warfarin, antifibrinolytic, then factor VIIa or FEIBA. Mannitol and furosemide for poor urine output. Bypass conduct as on the cardiopulmonary bypass page.",
+    positioning:
+      "Supine with arms padded at the sides and a chest roll; pad pressure points and protect the eyes; raise the back of the table for dyspnea before induction.",
+    concerns:
+      "Hemodynamic collapse at induction, bradycardia, RV failure and pulmonary hypertension after bypass, vasoplegia, bleeding and coagulopathy, infection, rejection.",
+    postop:
+      "Transport with a Mapleson D or Jackson-Rees circuit and propofol 20–50 mcg/kg/min or dexmedetomidine sedation; cardiac ICU ventilation 1–2 days. Avoid hypoxia, hypercarbia, acidosis and low minute ventilation (pulmonary hypertension); continue inhaled NO, epinephrine 0.02–0.1 mcg/kg/min or isoproterenol 10–150 ng/kg/min for the RV; fluid overload from transfusion can cause RV dysfunction. Oliguria from preexisting disease, cyclosporine or CPB. PCA after extubation; multimodal analgesia.",
+    sources: ["jaffe6-6.4"],
+    related: ["setup-cpb", "setup-lung-transplant", "setup-tricuspid-valve"],
+  },
+  {
+    id: "setup-lung-transplant",
+    title: "Lung transplantation (single and bilateral sequential): case setup",
+    aliases: [
+      "lung transplant",
+      "single lung transplant",
+      "bilateral lung transplant",
+      "BSLT",
+      "double lung transplant",
+      "lung transplantation CPB",
+    ],
+    summary:
+      "Predict CPB need (room-air PaO₂ under 45, little perfusion to the other lung, mean PAP over 40, PVR over 5); induce only once the donor lungs are confirmed; guard PVR (no hypoxemia, acidosis, hypercarbia or light anesthesia); PA clamping can cause RV failure; ventilate the new lung gently with low FiO₂.",
+    jaffeSection: "6.4",
+    procedure:
+      "Single lung (usually left; lateral thoracotomy) or bilateral sequential (clamshell, bilateral anterior thoracotomy or sternotomy; supine), with OLV essential (or a blocker placed from the field). Recipient pneumonectomy, then bronchial, PA and left atrial (pulmonary vein) anastomoses; bilateral cases repeat this side by side. CPB as needed for instability during OLV or PA clamping, almost always with severe pulmonary hypertension; some centers do BSLT without CPB (standby). Single 2–3 h, blood loss under 500 mL (more with CPB); bilateral 5–6 h, 500–2000 mL; ICU 3–7 days; mortality about 5%; bleeding and bronchial leak or stenosis 2–4%. Cefazolin 2 g every 4 h; pseudomonas cover in cystic fibrosis. Tacrolimus, mycophenolate and steroids.",
+    preop:
+      "End-stage fibrosis, emphysema, cystic fibrosis, bronchiectasis or pulmonary hypertension. Predict CPB: V/Q scan (little perfusion to the nonoperative lung), room-air PaO₂ under 45 mm Hg, mean PAP over 40 and PVR over 5 mm Hg/min/L; PFT, ABG. RV dysfunction and TR (echo, catheterization; severe when PA pressure exceeds two-thirds systemic; note vasodilator response); often heavily diuresed; cystic fibrosis and bronchiectasis can develop vasoplegia on CPB (vasopressin, norepinephrine). Enlarged PA can stretch the left recurrent laryngeal nerve (hoarseness): aspiration risk. Right-to-left shunt: no IV air. Polycythemia (special coagulation tubes; autologous blood at CPB start). Cachexia excludes. Home O₂ before transport; premedication usually unnecessary; H2 blocker and metoclopramide 10–20 mg IV.",
+    room: "Strict asepsis. Arterial line under local before induction; PA catheter (insert after induction and positive pressure in very dyspneic, dry patients to avoid air embolism); urinary catheter with thermistor; TEE (RV function; PA anastomosis over 1 cm, pulmonary veins over 0.5 cm, Doppler 100 cm/s or less); cerebral oximetry; tape over ECG leads. IV 14–16 gauge × 1–2; balanced salt 4 mL/kg/h; no air in lines. DLT 39–41 Fr (men) or 35–37 Fr (women), or tube and blocker for tenacious cystic fibrosis secretions; fiberoptic scope; inhaled NO or epoprostenol; NTG, nitroprusside, PGE₁, epinephrine, vasopressin, norepinephrine. CPB ready.",
+    airway:
+      "Arterial line first; induce once the procurement team confirms donor lung suitability and arrival time. Preoxygenate; midazolam 0.05–0.1 mg/kg, fentanyl 2–4 mcg/kg, propofol 0.5–1 mg/kg or etomidate 0.2–0.3 mg/kg, rocuronium 1–1.5 mg/kg or vecuronium 0.1–0.2 mg/kg; cricoid pressure (unscheduled surgery, possible cord dysfunction). Left DLT placed with the fiberoptic scope (a proximal left bronchial cuff does not hinder surgery) and rechecked after turning lateral.",
+    maintenance:
+      "Opioid/O₂/air ± isoflurane (if no hypoxemia or RV failure); cumulative fentanyl 10–20 mcg/kg or sufentanil 10–15 mcg/kg, midazolam 0.2 mg/kg; inhaled NO or epoprostenol after induction for RV function or oxygenation; frequent suctioning in cystic fibrosis; antifibrinolytic if CPB. OLV: CPAP 5 cm H₂O O₂ to the nondependent lung, adjust; reinflate intermittently; CPB if oxygenation fails. PA clamping improves V/Q but can cause severe pulmonary hypertension and RV failure: NTG 0.2–2, nitroprusside 0.2–10 mcg/kg/min, PGE₁ 20–100 ng/kg/min or inhaled NO 20–40 ppm without systemic hypotension, epinephrine 20–100 ng/kg/min for the RV; watch TEE and right atrial pressure for TR; CPB if RV failure is uncontrolled. Unclamp only when the new lung can be ventilated (otherwise profound shunt): PIP 20–25 cm H₂O, FiO₂ 0.3–0.5 (reperfusion injury), PEEP and inhaled NO; methylprednisolone 500–1000 mg at reperfusion.",
+    positioning:
+      "Single lung: lateral decubitus with axillary roll, airplane splint, arm not hyperextended beyond 90°; recheck the DLT after turning. Bilateral: supine with arms above the head for the clamshell (airway hard to reach; watch for kinked lines). Pad pressure points and protect the eyes.",
+    concerns:
+      "Hypoxemia and hypercarbia on OLV, RV failure with PA clamping, air embolism through intracardiac shunts or during line insertion, aspiration, vasoplegia, bleeding, primary graft dysfunction and pulmonary edema.",
+    postop:
+      "Reinflate under vision and check bronchial closure; suction both lumens and change the DLT to an 8.0 mm or larger single-lumen tube (some do this on CPB with the fiberoptic scope); ICU ventilated. Pulmonary edema (no lymphatics in the graft): diuresis and fluid restriction. Avoid hypoxemia, hypercarbia, acidosis and hypoventilation; inhaled NO 20 ppm, RV inotropes (isoproterenol combines inotropy, pulmonary vasodilation and chronotropy); ECMO for refractory hypoxemia. Epidural opioid infusion, placed in the ICU only after coagulation is normal if CPB was used.",
+    sources: ["jaffe6-6.4", "jaffe6-5.0"],
+    related: [
+      "setup-heart-lung-transplant",
+      "setup-lung-resection",
+      "setup-cpb",
+    ],
+  },
+  {
+    id: "setup-heart-lung-transplant",
+    title: "Heart-lung transplantation: case setup",
+    aliases: [
+      "heart lung transplant",
+      "heart-lung transplantation",
+      "Eisenmenger transplant",
+      "en bloc heart lung",
+    ],
+    summary:
+      "Eisenmenger or primary pulmonary hypertension with heart failure: guard PVR at induction, no N₂O or IV air (right-to-left shunts), 8.0 mm or larger tube; on CPB; after reperfusion ventilate the new lungs gently and pace the denervated heart to 100–120.",
+    jaffeSection: "6.4",
+    procedure:
+      "Median sternotomy (occasionally clamshell) on CPB with bicaval cannulation: recipient heart removed as for heart transplant (PA near the ligamentum preserved to protect the left recurrent laryngeal nerve), lungs excised, trachea divided above the carina; tracheal, aortic and caval anastomoses; extensive posterior mediastinal hemostasis (collaterals bleed, especially after previous thoracotomy or cystic fibrosis scarring); pleural and mediastinal drains. 4–5 h; blood loss 500–2000 mL; ICU 3–7 days; mortality 10–15%; early rejection 75%, infection 30–40%. Pacing wire and isoproterenol to HR 100–110.",
+    preop:
+      "Terminally ill with Eisenmenger syndrome, primary pulmonary hypertension with heart failure, or combined disease. Enlarged PA can paralyze the left vocal cord (aspiration). Right-to-left shunts: history of emboli; no IV air. Catheterization data (pulmonary pressures, vasodilator response), ECG, echo, ABG. Recent anticoagulants; Hct, PT, PTT (special tubes with severe polycythemia), platelets, fibrinogen; renal and hepatic function; mild hypokalemia left alone. O₂ before transport; premedication usually unnecessary; famotidine 20 mg and metoclopramide 10–20 mg IV.",
+    room: "Strict asepsis; air available on the machine. Arterial line under local before induction; CVP after induction with an introducer for a PA catheter (double-stick right IJ, or left IJ to spare the right for biopsies); urinary catheter; TEE; cerebral oximetry. IV 14–16 gauge × 2; no air in lines. Single-lumen tube 8.0 mm or larger. Platelets, cryoprecipitate, FFP, red cells, DDAVP 0.3 mcg/kg, PCC, FEIBA, factor VIIa. Sterile Jackson-Rees circuit for transport.",
+    airway:
+      "Induce only after the harvest team confirms the graft. O₂ and monitors, raise the back if dyspneic; cricoid pressure for aspiration risk. Titrated propofol 0.5–1 mg/kg and fentanyl 2–4 mcg/kg (etomidate 0.1–0.2 mg/kg if hypotensive), rocuronium 1–1.5 mg/kg early; midazolam or scopolamine for amnesia; no N₂O (raises PVR, lowers FiO₂, expands air bubbles). Avoid acidosis, hypoxia, light anesthesia and extremes of lung volume. Mask ventilate and release cricoid only once the cuffed tube is in.",
+    maintenance:
+      "Cumulative fentanyl 10–20 mcg/kg or sufentanil 10–15 mcg/kg, midazolam 0.05–0.15 mg/kg, vecuronium 0.3–0.5 mg/kg or rocuronium 2–3 mg/kg; antifibrinolytic. After the tracheal anastomosis: sterile suction, gentle manual ventilation with air to reinflate under vision; methylprednisolone 250–1000 mg at reperfusion; once warm, lowest FiO₂ for SpO₂ 90% or more (usually 0.4–0.5), PIP 20–30 cm H₂O, VT 6–8 mL/kg, PEEP and inhaled NO as needed. Denervated heart: junctional rhythm is common; epinephrine 50–100 ng/kg/min or isoproterenol 10–75 ng/kg/min to HR 100–120; atropine and neostigmine do not change HR and hypertension causes no reflex bradycardia; biatrial anastomosis gives two P waves; output is very preload-sensitive. Afterload: nitroprusside or clevidipine; pulmonary vasodilators: inhaled NO, epoprostenol, PGE₁ 20–100 ng/kg/min, NTG 0.2–2.0 mcg/kg/min; RV inotropes epinephrine 0.05–0.10 mcg/kg/min, milrinone 0.2–0.4 mcg/kg/min or isoproterenol. Bleeding after CPB is often major (anticoagulants, liver dysfunction, previous chest surgery): protamine, platelets, cryoprecipitate, FFP, red cells, aminocaproic acid, DDAVP 0.3 mcg/kg, then PCC, FEIBA or factor VIIa. Mannitol and furosemide for oliguria.",
+    positioning:
+      "Supine for median sternotomy (a bilateral anterior thoracotomy is used occasionally); pad pressure points and protect the eyes.",
+    concerns:
+      "Pulmonary hypertensive crisis and RV failure, paradoxical air embolism, aspiration, massive bleeding from mediastinal collaterals, graft pulmonary edema, rejection and infection.",
+    postop:
+      "ICU ventilation 1–2 days; pulmonary edema (no lymphatics): diuresis and fluid restriction; avoid hypoxia, hypercarbia, acidosis and hypoventilation; inhaled NO 20 ppm; isoproterenol for RV support and rate. Cyclosporine nephrotoxicity, steroid effects. Endomyocardial and transbronchial biopsies for rejection. PCA; multimodal analgesia.",
+    sources: ["jaffe6-6.4"],
+    related: ["setup-heart-transplant", "setup-lung-transplant", "setup-cpb"],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({

@@ -861,3 +861,16 @@ test("M-J6.3 portal hypertension, access and venous setups carry Jaffe's key fac
   assert.match(g("setup-varicose-veins").airway, /up to 10 mg\/kg/);
   assert.equal(caseSetups.filter((x) => x.jaffeSection === "6.3").length, 14);
 });
+
+test("M-J6.4 transplant setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(g("setup-heart-transplant").maintenance, /HR 100–120/);
+  assert.match(
+    g("setup-heart-transplant").airway,
+    /Epinephrine 0\.05–0\.10 mcg\/kg\/min/,
+  );
+  assert.match(g("setup-lung-transplant").preop, /PaO₂ under 45 mm Hg/);
+  assert.match(g("setup-lung-transplant").maintenance, /FiO₂ 0\.3–0\.5/);
+  assert.match(g("setup-heart-lung-transplant").airway, /no N₂O/);
+  assert.equal(caseSetups.filter((x) => x.jaffeSection === "6.4").length, 3);
+});
