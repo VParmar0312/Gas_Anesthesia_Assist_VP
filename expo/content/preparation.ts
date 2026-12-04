@@ -58,9 +58,11 @@ export const preparationItems: {
 export function checklistProgress(
   session: { checked: string[]; custom: string[]; startedAt: string },
   now = new Date(),
+  extraIds: string[] = [],
 ) {
   const ids = [
     ...preparationItems.map((i) => i.id),
+    ...extraIds,
     ...session.custom.map((_, i) => `custom-${i}`),
   ];
   return {

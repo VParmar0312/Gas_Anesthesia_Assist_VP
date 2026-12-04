@@ -8,7 +8,11 @@ import {
   Notice,
   Field,
   Card,
+  Choice,
+  Button,
+  CitationPanel,
 } from "../../../components/ui";
+import { useRouter } from "expo-router";
 import {
   checklistStore,
   freshSession,
@@ -20,16 +24,31 @@ import {
   checklistProgress,
 } from "../../../content/preparation";
 import { Panel, Progress } from "../../../components/ui/clinical";
+import {
+  caseTypeRooms,
+  caseTypeItems,
+  roomGroups,
+} from "../../../content/roomSetup";
+import { setupEntries } from "../../../content/caseSetups";
+const GENERAL = "General only";
 const items = preparationItems.map((i) => [i.id, i.label]);
 export default function Preparation() {
   const { data: s, loaded, error } = useStore(checklistStore),
     { data: p } = useStore(preferencesStore);
   const [custom, setCustom] = useState(""),
     [failure, setFailure] = useState(""),
-    [reset, setReset] = useState(false);
+    [reset, setReset] = useState(false),
+    [typeLabel, setTypeLabel] = useState(GENERAL);
+  const router = useRouter();
+  const room = caseTypeRooms.find((r) => r.label === typeLabel);
+  const typeItems = room ? caseTypeItems(room.id) : [];
   const stale =
     new Date(s.startedAt).toDateString() !== new Date().toDateString();
-  const all = [...items, ...s.custom.map((label, i) => [`custom-${i}`, label])];
+  const all = [
+    ...items,
+    ...typeItems.map((i) => [i.id, i.label]),
+    ...s.custom.map((label, i) => [`custom-${i}`, label]),
+  ];
   const toggle = (id: string) => {
     setFailure("");
     void checklistStore
@@ -67,7 +86,13 @@ export default function Preparation() {
       )}
       <Progress
         label="Session checks"
-        value={checklistProgress(s).done}
+        value={
+          checklistProgress(
+            s,
+            undefined,
+            typeItems.map((i) => i.id),
+          ).done
+        }
         total={all.length}
       />
       {[...new Set(preparationItems.map((i) => i.group))].map((group) => {
@@ -91,6 +116,50 @@ export default function Preparation() {
           </Panel>
         );
       })}
+      <Choice
+        label="Add room items for a case type"
+        options={[GENERAL, ...caseTypeRooms.map((r) => r.label)]}
+        value={typeLabel}
+        onChange={setTypeLabel}
+      />
+      {room && (
+        <Panel title={`${room.label} room`} tone="blue" icon="check">
+          {roomGroups.map((group) => {
+            const groupItems = typeItems.filter((i) => i.group === group);
+            return groupItems.length ? (
+              <React.Fragment key={group}>
+                <Txt bold>{group}</Txt>
+                {groupItems.map(({ id, label }) => (
+                  <Check
+                    key={id}
+                    label={label}
+                    checked={s.checked.includes(id)}
+                    disabled={!loaded || stale || !!error}
+                    onPress={() => toggle(id)}
+                  />
+                ))}
+              </React.Fragment>
+            ) : null;
+          })}
+          <Txt muted>
+            From the room sections of these case setups; open one for the full
+            plan.
+          </Txt>
+          {room.setups.map((id) => (
+            <Button
+              key={id}
+              title={
+                setupEntries
+                  .find((e) => e.id === id)
+                  ?.title.replace(/: case setup$/, "") ?? id
+              }
+              subtle
+              onPress={() => router.push(`/library/${id}`)}
+            />
+          ))}
+          <CitationPanel ids={room.sources} />
+        </Panel>
+      )}
       {!!s.custom.length && (
         <Panel title="Your local checks" tone="green" icon="check">
           {s.custom.map((label, i) => (
