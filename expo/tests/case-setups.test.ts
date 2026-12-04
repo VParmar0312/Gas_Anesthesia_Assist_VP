@@ -1036,3 +1036,13 @@ test("M-J10.5 knee setups carry Jaffe's key facts", () => {
   assert.doesNotMatch(g("setup-total-knee-arthroplasty").postop, /0\.0125%/);
   assert.equal(caseSetups.filter((x) => x.jaffeSection === "10.5").length, 8);
 });
+
+test("M-J10.6 lower leg, ankle and foot setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(g("setup-ankle-orif").airway, /T8 with a tourniquet/);
+  assert.match(g("setup-below-knee-amputation").preop, /FFP 5–10 mL\/kg/);
+  assert.match(g("setup-leg-fasciotomy").maintenance, /mannitol 0\.25 g\/kg/);
+  assert.match(g("setup-thigh-fasciotomy").preop, /0\.02–0\.25 mcg\/kg\/min/);
+  assert.doesNotMatch(g("setup-above-knee-amputation").airway, /5% lidocaine/);
+  assert.equal(caseSetups.filter((x) => x.jaffeSection === "10.6").length, 19);
+});

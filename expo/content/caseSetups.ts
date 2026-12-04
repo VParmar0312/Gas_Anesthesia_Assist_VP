@@ -10738,6 +10738,620 @@ export const caseSetups: CaseSetup[] = [
       "block-popliteal-sciatic",
     ],
   },
+  {
+    id: "setup-tibial-plateau-orif",
+    title:
+      "ORIF of tibial plateau fractures and proximal tibial osteotomy: case setup",
+    aliases: [
+      "tibial plateau ORIF",
+      "proximal tibia fracture",
+      "high tibial osteotomy",
+      "HTO",
+      "Schatzker fracture",
+    ],
+    summary:
+      "About 2.5–3 h under tourniquet with blood loss under 200 mL: spinal or GA (rapid sequence in trauma); compartment syndrome is a real risk after plateau fractures.",
+    jaffeSection: "10.6",
+    procedure:
+      "Lateral (± posteromedial) incision, reduction under direct vision ± arthroscopy, plates and screws, ± iliac crest graft; often staged after an external fixator. Proximal tibial osteotomy corrects varus or valgus by closing or opening wedge. Supine; radiolucent table, fluoroscopy, tourniquet. Cefazolin 2 g IV (vancomycin or clindamycin if penicillin-allergic). About 2.5–3 h; blood loss under 200 mL; splint or cast while anesthetized; ICU for multiple trauma, otherwise PACU ± CPM. Compartment syndrome under 25% (plateau); wound infection 7–15%; symptomatic DVT 3–5%; nerve injury 3%; fat embolism and hypotension in multiple trauma; pain score 7.",
+    preop:
+      "Trauma is the largest group: early antibiotics and short time to surgery for open wounds cut infection. Check for other injuries and resuscitation. Fat embolism in 10–15% after fractures (hypoxemia, tachycardia, tachypnea, alkalosis, confusion, petechiae, fat in urine): O₂ with ventilation as needed and careful fluids. Cardiac contusion or tamponade after blunt chest trauma (ECG, CPK, echo). Up to 1 L or more can hide in the thigh: tachycardia, orthostasis or hypotension mean hypovolemia; give crystalloid 10–40 mL/kg, or blood if Hct under 24%; with ongoing bleeding from a distal femur or tibia fracture consider a thigh tourniquet before induction. Neurologic exam; head CT after prolonged loss of consciousness; ask about drug use (screen if behavior suggests it); cervical films after deceleration or head and neck trauma; crush injury brings myoglobinemia and hyperkalemia. Cancer patients after chemotherapy or many transfusions may need special blood products (confirm availability). Hct, UA. Minimal or no premedication in trauma (aspiration); morphine 1–2 mg IV every 10 min for pain with movement; acetaminophen 1000 mg PO; aprepitant 40 mg for severe PONV history; gabapentin 300 mg PO before elective cases reduces pain and opioid use.",
+    room: "Standard monitors; arterial and CVP lines for hypotension not corrected with crystalloid, loss over one blood volume or planned postop ventilation. IV 14–16 gauge × 2; balanced salt 4–8 mL/kg/h guided by signs and serial Hct (fractures can hide 30 mL/kg); warm fluids, humidify gases; cell salvage where recommended; fracture or radiolucent table with fluoroscopy.",
+    airway:
+      "In trauma, regional anesthesia lets you follow mental status, keeps airway reflexes and lowers blood loss; combative patients, multiple procedures or cases over 2 h usually get GETA. Spinal (better sacral coverage) or epidural (postop analgesia), T12 (T8 with a tourniquet) to S2 with full motor block: spinal 0.5% bupivacaine 12.5–15 mg with morphine 0.2 mg (omit for outpatients); epidural 2% lidocaine with epinephrine 1:200,000 12–15 mL in divided doses (sodium bicarbonate speeds onset). GA: standard induction with a normal airway; rapid sequence with cricoid pressure in trauma.",
+    maintenance:
+      "Standard maintenance. Trauma patients are often cold: actively warm below 35°C (forced air, humidifier); warming can unmask hypovolemia. Tourniquet: about 100 mm Hg above systolic, maximum 1.5–2 h, then 5–15 min reperfusion before more time; MAP commonly falls about 20% on deflation (extra crystalloid 5–10 mL/kg). Extubate trauma patients with full airway reflexes and adequate oxygenation on 50% O₂ (fat embolism); ondansetron and dexamethasone.",
+    positioning:
+      "Supine for most tibia, ankle and foot work (lateral for calcaneus, prone for Achilles and some posterior approaches); check and pad pressure points and protect the eyes. A thigh tourniquet is usual.",
+    concerns:
+      "Hidden blood loss and hypovolemia, fat embolism (hypoxemia), myoglobinemia, hypothermia, tourniquet-release hypotension, compartment syndrome, DVT, aspiration in trauma.",
+    postop:
+      "Epidural hydromorphone 50 mcg/mL at 100–250 mcg/h, intrathecal morphine 0.2–0.3 mg (up to 24 h; watch for delayed respiratory depression), continuous nerve blocks, nonopioids and bolus or PCA opioids. Watch for hypoxemia from fat embolism and for DVT. Hct; CXR if a CVP was placed or oxygenation is impaired.",
+    sources: ["jaffe6-10.6"],
+    related: [
+      "setup-tibial-im-nail",
+      "setup-leg-fasciotomy",
+      "block-popliteal-sciatic",
+    ],
+  },
+  {
+    id: "setup-tibial-im-nail",
+    title: "Intramedullary nailing of the tibia: case setup",
+    aliases: [
+      "tibial IM nail",
+      "tibial nailing",
+      "tibial shaft fracture",
+      "tibial rodding",
+    ],
+    summary:
+      "About 2 h on a fracture table (consider inducing before moving the patient), blood loss about 200 mL: spinal or GA; watch for compartment syndrome.",
+    jaffeSection: "10.6",
+    procedure:
+      "Entry hole in the proximal tibial metaphysis through an incision over the patellar tendon, guide wire across the aligned fracture, canal often reamed, nail driven over the wire and locked proximally and distally through stab wounds. Supine on a fracture table (consider induction before moving the patient); fluoroscopy. Cefazolin 2 g IV (vancomycin or clindamycin if penicillin-allergic). About 2 h; blood loss about 200 mL; no splint or cast. Compartment syndrome under 5%; infection under 2%; neurapraxia under 1%; pain score 5.",
+    preop:
+      "Trauma is the largest group: early antibiotics and short time to surgery for open wounds cut infection. Check for other injuries and resuscitation. Fat embolism in 10–15% after fractures (hypoxemia, tachycardia, tachypnea, alkalosis, confusion, petechiae, fat in urine): O₂ with ventilation as needed and careful fluids. Cardiac contusion or tamponade after blunt chest trauma (ECG, CPK, echo). Up to 1 L or more can hide in the thigh: tachycardia, orthostasis or hypotension mean hypovolemia; give crystalloid 10–40 mL/kg, or blood if Hct under 24%; with ongoing bleeding from a distal femur or tibia fracture consider a thigh tourniquet before induction. Neurologic exam; head CT after prolonged loss of consciousness; ask about drug use (screen if behavior suggests it); cervical films after deceleration or head and neck trauma; crush injury brings myoglobinemia and hyperkalemia. Cancer patients after chemotherapy or many transfusions may need special blood products (confirm availability). Hct, UA. Minimal or no premedication in trauma (aspiration); morphine 1–2 mg IV every 10 min for pain with movement; acetaminophen 1000 mg PO; aprepitant 40 mg for severe PONV history; gabapentin 300 mg PO before elective cases reduces pain and opioid use.",
+    room: "Standard monitors; arterial and CVP lines for hypotension not corrected with crystalloid, loss over one blood volume or planned postop ventilation. IV 14–16 gauge × 2; balanced salt 4–8 mL/kg/h guided by signs and serial Hct (fractures can hide 30 mL/kg); warm fluids, humidify gases; cell salvage where recommended; fracture or radiolucent table with fluoroscopy.",
+    airway:
+      "In trauma, regional anesthesia lets you follow mental status, keeps airway reflexes and lowers blood loss; combative patients, multiple procedures or cases over 2 h usually get GETA. Spinal (better sacral coverage) or epidural (postop analgesia), T12 (T8 with a tourniquet) to S2 with full motor block: spinal 0.5% bupivacaine 12.5–15 mg with morphine 0.2 mg (omit for outpatients); epidural 2% lidocaine with epinephrine 1:200,000 12–15 mL in divided doses (sodium bicarbonate speeds onset). GA: standard induction with a normal airway; rapid sequence with cricoid pressure in trauma.",
+    maintenance:
+      "Standard maintenance. Trauma patients are often cold: actively warm below 35°C (forced air, humidifier); warming can unmask hypovolemia. Tourniquet: about 100 mm Hg above systolic, maximum 1.5–2 h, then 5–15 min reperfusion before more time; MAP commonly falls about 20% on deflation (extra crystalloid 5–10 mL/kg). Extubate trauma patients with full airway reflexes and adequate oxygenation on 50% O₂ (fat embolism); ondansetron and dexamethasone.",
+    positioning:
+      "Supine for most tibia, ankle and foot work (lateral for calcaneus, prone for Achilles and some posterior approaches); check and pad pressure points and protect the eyes. A thigh tourniquet is usual.",
+    concerns:
+      "Hidden blood loss and hypovolemia, fat embolism (hypoxemia), myoglobinemia, hypothermia, tourniquet-release hypotension, compartment syndrome, DVT, aspiration in trauma.",
+    postop:
+      "Epidural hydromorphone 50 mcg/mL at 100–250 mcg/h, intrathecal morphine 0.2–0.3 mg (up to 24 h; watch for delayed respiratory depression), continuous nerve blocks, nonopioids and bolus or PCA opioids. Watch for hypoxemia from fat embolism and for DVT. Hct; CXR if a CVP was placed or oxygenation is impaired.",
+    sources: ["jaffe6-10.6"],
+    related: [
+      "setup-tibial-plateau-orif",
+      "setup-tibial-external-fixation",
+      "setup-leg-fasciotomy",
+    ],
+  },
+  {
+    id: "setup-tibial-external-fixation",
+    title:
+      "External fixation of the tibia (including Ilizarov frames): case setup",
+    aliases: [
+      "tibial external fixator",
+      "tibial ex-fix",
+      "Ilizarov frame",
+      "ring fixator",
+      "limb lengthening tibia",
+    ],
+    summary:
+      "Short (0.5–1 h) for a simple frame, 3–5 h for small-pin ring fixators: spinal or GA; often open fractures with irrigation and debridement.",
+    jaffeSection: "10.6",
+    procedure:
+      "Two or three pins on each side of the fracture through stab wounds, clamped to an external frame and aligned under fluoroscopy or direct vision; often with irrigation and debridement of open fractures. Small-pin ring fixators (Ilizarov) for fractures, lengthening and bone defects may need a metaphyseal osteotomy. Supine. Cefazolin 2 g IV (vancomycin or clindamycin if penicillin-allergic). 0.5–1 h (ring fixator 3–5 h); blood loss 50–100 mL; open wounds usually left open. Infection 15%; compartment syndrome under 2%; pain score 2–3.",
+    preop:
+      "Trauma is the largest group: early antibiotics and short time to surgery for open wounds cut infection. Check for other injuries and resuscitation. Fat embolism in 10–15% after fractures (hypoxemia, tachycardia, tachypnea, alkalosis, confusion, petechiae, fat in urine): O₂ with ventilation as needed and careful fluids. Cardiac contusion or tamponade after blunt chest trauma (ECG, CPK, echo). Up to 1 L or more can hide in the thigh: tachycardia, orthostasis or hypotension mean hypovolemia; give crystalloid 10–40 mL/kg, or blood if Hct under 24%; with ongoing bleeding from a distal femur or tibia fracture consider a thigh tourniquet before induction. Neurologic exam; head CT after prolonged loss of consciousness; ask about drug use (screen if behavior suggests it); cervical films after deceleration or head and neck trauma; crush injury brings myoglobinemia and hyperkalemia. Cancer patients after chemotherapy or many transfusions may need special blood products (confirm availability). Hct, UA. Minimal or no premedication in trauma (aspiration); morphine 1–2 mg IV every 10 min for pain with movement; acetaminophen 1000 mg PO; aprepitant 40 mg for severe PONV history; gabapentin 300 mg PO before elective cases reduces pain and opioid use.",
+    room: "Standard monitors; arterial and CVP lines for hypotension not corrected with crystalloid, loss over one blood volume or planned postop ventilation. IV 14–16 gauge × 2; balanced salt 4–8 mL/kg/h guided by signs and serial Hct (fractures can hide 30 mL/kg); warm fluids, humidify gases; cell salvage where recommended; fracture or radiolucent table with fluoroscopy.",
+    airway:
+      "In trauma, regional anesthesia lets you follow mental status, keeps airway reflexes and lowers blood loss; combative patients, multiple procedures or cases over 2 h usually get GETA. Spinal (better sacral coverage) or epidural (postop analgesia), T12 (T8 with a tourniquet) to S2 with full motor block: spinal 0.5% bupivacaine 12.5–15 mg with morphine 0.2 mg (omit for outpatients); epidural 2% lidocaine with epinephrine 1:200,000 12–15 mL in divided doses (sodium bicarbonate speeds onset). GA: standard induction with a normal airway; rapid sequence with cricoid pressure in trauma.",
+    maintenance:
+      "Standard maintenance. Trauma patients are often cold: actively warm below 35°C (forced air, humidifier); warming can unmask hypovolemia. Tourniquet: about 100 mm Hg above systolic, maximum 1.5–2 h, then 5–15 min reperfusion before more time; MAP commonly falls about 20% on deflation (extra crystalloid 5–10 mL/kg). Extubate trauma patients with full airway reflexes and adequate oxygenation on 50% O₂ (fat embolism); ondansetron and dexamethasone.",
+    positioning:
+      "Supine for most tibia, ankle and foot work (lateral for calcaneus, prone for Achilles and some posterior approaches); check and pad pressure points and protect the eyes. A thigh tourniquet is usual.",
+    concerns:
+      "Hidden blood loss and hypovolemia, fat embolism (hypoxemia), myoglobinemia, hypothermia, tourniquet-release hypotension, compartment syndrome, DVT, aspiration in trauma.",
+    postop:
+      "Epidural hydromorphone 50 mcg/mL at 100–250 mcg/h, intrathecal morphine 0.2–0.3 mg (up to 24 h; watch for delayed respiratory depression), continuous nerve blocks, nonopioids and bolus or PCA opioids. Watch for hypoxemia from fat embolism and for DVT. Hct; CXR if a CVP was placed or oxygenation is impaired.",
+    sources: ["jaffe6-10.6"],
+    related: ["setup-tibial-im-nail", "setup-femoral-external-fixation"],
+  },
+  {
+    id: "setup-ankle-orif",
+    title: "ORIF of distal tibia, ankle and foot fractures: case setup",
+    aliases: [
+      "ankle ORIF",
+      "bimalleolar fracture",
+      "trimalleolar fracture",
+      "pilon fracture",
+      "calcaneus ORIF",
+      "Lisfranc ORIF",
+      "ankle fracture fixation",
+    ],
+    summary:
+      "About 2 h under tourniquet with little blood loss: spinal or GA, ± a continuous nerve block for analgesia; lateral position for calcaneus fractures; common (about 250,000 cases a year in the US).",
+    jaffeSection: "10.6",
+    procedure:
+      "Longitudinal incisions over the medial and/or lateral malleolus or the injured foot joint, reduction under direct vision, fixation with pins, plates and/or screws, intraop radiograph; open fractures are irrigated and debrided first. Supine (lateral for calcaneus); tourniquet; fluoroscopy. Cefazolin 2 g IV (vancomycin or clindamycin if penicillin-allergic). About 2 h (2–3 h with irrigation and debridement); blood loss 50–100 mL; splint or cast while anesthetized. Wound dehiscence 10%; loss of reduction 7%; infection 3% (15% with irrigation and debridement); pain score 4.",
+    preop:
+      "Trauma is the largest group: early antibiotics and short time to surgery for open wounds cut infection. Check for other injuries and resuscitation. Fat embolism in 10–15% after fractures (hypoxemia, tachycardia, tachypnea, alkalosis, confusion, petechiae, fat in urine): O₂ with ventilation as needed and careful fluids. Cardiac contusion or tamponade after blunt chest trauma (ECG, CPK, echo). Up to 1 L or more can hide in the thigh: tachycardia, orthostasis or hypotension mean hypovolemia; give crystalloid 10–40 mL/kg, or blood if Hct under 24%; with ongoing bleeding from a distal femur or tibia fracture consider a thigh tourniquet before induction. Neurologic exam; head CT after prolonged loss of consciousness; ask about drug use (screen if behavior suggests it); cervical films after deceleration or head and neck trauma; crush injury brings myoglobinemia and hyperkalemia. Cancer patients after chemotherapy or many transfusions may need special blood products (confirm availability). Hct, UA. Minimal or no premedication in trauma (aspiration); morphine 1–2 mg IV every 10 min for pain with movement; acetaminophen 1000 mg PO; aprepitant 40 mg for severe PONV history; gabapentin 300 mg PO before elective cases reduces pain and opioid use.",
+    room: "Standard monitors; arterial and CVP lines for hypotension not corrected with crystalloid, loss over one blood volume or planned postop ventilation. IV 14–16 gauge × 2; balanced salt 4–8 mL/kg/h guided by signs and serial Hct (fractures can hide 30 mL/kg); warm fluids, humidify gases; cell salvage where recommended; fracture or radiolucent table with fluoroscopy.",
+    airway:
+      "In trauma, regional anesthesia lets you follow mental status, keeps airway reflexes and lowers blood loss; combative patients, multiple procedures or cases over 2 h usually get GETA. Spinal (better sacral coverage) or epidural (postop analgesia), T12 (T8 with a tourniquet) to S2 with full motor block: spinal 0.5% bupivacaine 12.5–15 mg with morphine 0.2 mg (omit for outpatients); epidural 2% lidocaine with epinephrine 1:200,000 12–15 mL in divided doses (sodium bicarbonate speeds onset). GA: standard induction with a normal airway; rapid sequence with cricoid pressure in trauma.",
+    maintenance:
+      "Standard maintenance. Trauma patients are often cold: actively warm below 35°C (forced air, humidifier); warming can unmask hypovolemia. Tourniquet: about 100 mm Hg above systolic, maximum 1.5–2 h, then 5–15 min reperfusion before more time; MAP commonly falls about 20% on deflation (extra crystalloid 5–10 mL/kg). Extubate trauma patients with full airway reflexes and adequate oxygenation on 50% O₂ (fat embolism); ondansetron and dexamethasone.",
+    positioning:
+      "Supine for most tibia, ankle and foot work (lateral for calcaneus, prone for Achilles and some posterior approaches); check and pad pressure points and protect the eyes. A thigh tourniquet is usual.",
+    concerns:
+      "Hidden blood loss and hypovolemia, fat embolism (hypoxemia), myoglobinemia, hypothermia, tourniquet-release hypotension, compartment syndrome, DVT, aspiration in trauma.",
+    postop:
+      "Epidural hydromorphone 50 mcg/mL at 100–250 mcg/h, intrathecal morphine 0.2–0.3 mg (up to 24 h; watch for delayed respiratory depression), continuous nerve blocks, nonopioids and bolus or PCA opioids. Watch for hypoxemia from fat embolism and for DVT. Hct; CXR if a CVP was placed or oxygenation is impaired.",
+    sources: ["jaffe6-10.6"],
+    related: [
+      "setup-ankle-arthrodesis",
+      "block-popliteal-sciatic",
+      "block-ankle",
+    ],
+  },
+  {
+    id: "setup-tibial-nonunion",
+    title:
+      "Repair of tibial nonunion or malunion (± iliac crest graft): case setup",
+    aliases: [
+      "tibial nonunion",
+      "tibial malunion",
+      "tibial osteotomy",
+      "iliac crest bone graft tibia",
+    ],
+    summary:
+      "2–3 h with blood loss 100–300 mL: spinal or GA; iliac crest graft adds a second painful site; antibiotics may be held until cultures if infection is suspected.",
+    jaffeSection: "10.6",
+    procedure:
+      "The nonunion is mobilized, roughened and grafted (autograft or allograft), or a malunion osteotomized and realigned; fixed with a plate, an intramedullary nail (canal reamed) or an external fixator; anterior approach supine, posterolateral approach prone or lateral; autograft often from the iliac crest (inner or outer table). Tourniquet; fluoroscopy. Cefazolin 2 g IV (vancomycin or clindamycin if penicillin-allergic). When infected nonunion is expected, antibiotics wait until cultures are taken. 2–3 h (2.5 h with iliac graft); blood loss about 100 mL (200–300 mL with iliac graft). Thrombophlebitis 5%; compartment syndrome and infection 1%; hematoma 5% with iliac graft; pain score 5–8.",
+    preop:
+      "Trauma is the largest group: early antibiotics and short time to surgery for open wounds cut infection. Check for other injuries and resuscitation. Fat embolism in 10–15% after fractures (hypoxemia, tachycardia, tachypnea, alkalosis, confusion, petechiae, fat in urine): O₂ with ventilation as needed and careful fluids. Cardiac contusion or tamponade after blunt chest trauma (ECG, CPK, echo). Up to 1 L or more can hide in the thigh: tachycardia, orthostasis or hypotension mean hypovolemia; give crystalloid 10–40 mL/kg, or blood if Hct under 24%; with ongoing bleeding from a distal femur or tibia fracture consider a thigh tourniquet before induction. Neurologic exam; head CT after prolonged loss of consciousness; ask about drug use (screen if behavior suggests it); cervical films after deceleration or head and neck trauma; crush injury brings myoglobinemia and hyperkalemia. Cancer patients after chemotherapy or many transfusions may need special blood products (confirm availability). Hct, UA. Minimal or no premedication in trauma (aspiration); morphine 1–2 mg IV every 10 min for pain with movement; acetaminophen 1000 mg PO; aprepitant 40 mg for severe PONV history; gabapentin 300 mg PO before elective cases reduces pain and opioid use.",
+    room: "Standard monitors; arterial and CVP lines for hypotension not corrected with crystalloid, loss over one blood volume or planned postop ventilation. IV 14–16 gauge × 2; balanced salt 4–8 mL/kg/h guided by signs and serial Hct (fractures can hide 30 mL/kg); warm fluids, humidify gases; cell salvage where recommended; fracture or radiolucent table with fluoroscopy.",
+    airway:
+      "In trauma, regional anesthesia lets you follow mental status, keeps airway reflexes and lowers blood loss; combative patients, multiple procedures or cases over 2 h usually get GETA. Spinal (better sacral coverage) or epidural (postop analgesia), T12 (T8 with a tourniquet) to S2 with full motor block: spinal 0.5% bupivacaine 12.5–15 mg with morphine 0.2 mg (omit for outpatients); epidural 2% lidocaine with epinephrine 1:200,000 12–15 mL in divided doses (sodium bicarbonate speeds onset). GA: standard induction with a normal airway; rapid sequence with cricoid pressure in trauma.",
+    maintenance:
+      "Standard maintenance. Trauma patients are often cold: actively warm below 35°C (forced air, humidifier); warming can unmask hypovolemia. Tourniquet: about 100 mm Hg above systolic, maximum 1.5–2 h, then 5–15 min reperfusion before more time; MAP commonly falls about 20% on deflation (extra crystalloid 5–10 mL/kg). Extubate trauma patients with full airway reflexes and adequate oxygenation on 50% O₂ (fat embolism); ondansetron and dexamethasone.",
+    positioning:
+      "Supine for the anterior approach; prone or lateral for the posterolateral approach; the iliac crest is prepped when autograft is taken. Check and pad pressure points and protect the eyes.",
+    concerns:
+      "Hidden blood loss and hypovolemia, fat embolism (hypoxemia), myoglobinemia, hypothermia, tourniquet-release hypotension, compartment syndrome, DVT, aspiration in trauma.",
+    postop:
+      "Epidural hydromorphone 50 mcg/mL at 100–250 mcg/h, intrathecal morphine 0.2–0.3 mg (up to 24 h; watch for delayed respiratory depression), continuous nerve blocks, nonopioids and bolus or PCA opioids. Watch for hypoxemia from fat embolism and for DVT. Hct; CXR if a CVP was placed or oxygenation is impaired.",
+    sources: ["jaffe6-10.6"],
+    related: ["setup-tibial-im-nail", "setup-tibial-external-fixation"],
+  },
+  {
+    id: "setup-ankle-arthroscopy",
+    title: "Ankle arthroscopy: case setup",
+    aliases: [
+      "ankle arthroscopy",
+      "ankle scope",
+      "ankle debridement arthroscopic",
+      "osteochondral lesion talus",
+    ],
+    summary:
+      "Usually diagnostic or debridement, 1–2 h, outpatient: spinal or GA; distractor strap to the bed frame.",
+    jaffeSection: "10.6",
+    procedure:
+      "Anterolateral and anteromedial (± posterolateral) 5 mm portals; inspection, debridement, loose body removal; bone marrow aspirate or platelet-rich plasma may be injected; optional mechanical distractor strapped to the bed frame. Supine with a leg positioner; ± tourniquet. Cefazolin 2 g IV (vancomycin or clindamycin if penicillin-allergic). 1–2 h; minimal blood loss; portals injected with local; home from PACU. Hemarthrosis 5%; thrombophlebitis under 2%; superficial peroneal nerve irritation under 1%; pain score 2–3.",
+    preop:
+      "Trauma is the largest group: early antibiotics and short time to surgery for open wounds cut infection. Check for other injuries and resuscitation. Fat embolism in 10–15% after fractures (hypoxemia, tachycardia, tachypnea, alkalosis, confusion, petechiae, fat in urine): O₂ with ventilation as needed and careful fluids. Cardiac contusion or tamponade after blunt chest trauma (ECG, CPK, echo). Up to 1 L or more can hide in the thigh: tachycardia, orthostasis or hypotension mean hypovolemia; give crystalloid 10–40 mL/kg, or blood if Hct under 24%; with ongoing bleeding from a distal femur or tibia fracture consider a thigh tourniquet before induction. Neurologic exam; head CT after prolonged loss of consciousness; ask about drug use (screen if behavior suggests it); cervical films after deceleration or head and neck trauma; crush injury brings myoglobinemia and hyperkalemia. Cancer patients after chemotherapy or many transfusions may need special blood products (confirm availability). Hct, UA. Minimal or no premedication in trauma (aspiration); morphine 1–2 mg IV every 10 min for pain with movement; acetaminophen 1000 mg PO; aprepitant 40 mg for severe PONV history; gabapentin 300 mg PO before elective cases reduces pain and opioid use.",
+    room: "Standard monitors; arterial and CVP lines for hypotension not corrected with crystalloid, loss over one blood volume or planned postop ventilation. IV 14–16 gauge × 2; balanced salt 4–8 mL/kg/h guided by signs and serial Hct (fractures can hide 30 mL/kg); warm fluids, humidify gases; cell salvage where recommended; fracture or radiolucent table with fluoroscopy.",
+    airway:
+      "In trauma, regional anesthesia lets you follow mental status, keeps airway reflexes and lowers blood loss; combative patients, multiple procedures or cases over 2 h usually get GETA. Spinal (better sacral coverage) or epidural (postop analgesia), T12 (T8 with a tourniquet) to S2 with full motor block: spinal 0.5% bupivacaine 12.5–15 mg with morphine 0.2 mg (omit for outpatients); epidural 2% lidocaine with epinephrine 1:200,000 12–15 mL in divided doses (sodium bicarbonate speeds onset). GA: standard induction with a normal airway; rapid sequence with cricoid pressure in trauma.",
+    maintenance:
+      "Standard maintenance. Trauma patients are often cold: actively warm below 35°C (forced air, humidifier); warming can unmask hypovolemia. Tourniquet: about 100 mm Hg above systolic, maximum 1.5–2 h, then 5–15 min reperfusion before more time; MAP commonly falls about 20% on deflation (extra crystalloid 5–10 mL/kg). Extubate trauma patients with full airway reflexes and adequate oxygenation on 50% O₂ (fat embolism); ondansetron and dexamethasone.",
+    positioning:
+      "Supine for most tibia, ankle and foot work (lateral for calcaneus, prone for Achilles and some posterior approaches); check and pad pressure points and protect the eyes. A thigh tourniquet is usual.",
+    concerns:
+      "Hidden blood loss and hypovolemia, fat embolism (hypoxemia), myoglobinemia, hypothermia, tourniquet-release hypotension, compartment syndrome, DVT, aspiration in trauma.",
+    postop:
+      "Epidural hydromorphone 50 mcg/mL at 100–250 mcg/h, intrathecal morphine 0.2–0.3 mg (up to 24 h; watch for delayed respiratory depression), continuous nerve blocks, nonopioids and bolus or PCA opioids. Watch for hypoxemia from fat embolism and for DVT. Hct; CXR if a CVP was placed or oxygenation is impaired.",
+    sources: ["jaffe6-10.6"],
+    related: [
+      "setup-ankle-arthrodesis",
+      "block-popliteal-sciatic",
+      "block-ankle",
+    ],
+  },
+  {
+    id: "setup-ankle-arthrotomy",
+    title: "Ankle arthrotomy (drainage, debridement): case setup",
+    aliases: ["ankle arthrotomy", "septic ankle", "ankle washout"],
+    summary:
+      "1–2 h under tourniquet for infection, trauma or arthritis: spinal or GA; septic patients need the trauma and sepsis precautions of the lower-extremity plan.",
+    jaffeSection: "10.6",
+    procedure:
+      "Anterior midline or anteromedial incision, tendons and neurovascular structures retracted, capsule opened in line, pathology addressed, capsule closed with careful hemostasis. Supine; tourniquet. Cefazolin 2 g IV (vancomycin or clindamycin if penicillin-allergic). 1–2 h; minimal blood loss; ± splint while anesthetized; ± suction drain. Hemarthrosis 20%; thrombophlebitis 5%; infection 1%; pain score 5.",
+    preop:
+      "Trauma is the largest group: early antibiotics and short time to surgery for open wounds cut infection. Check for other injuries and resuscitation. Fat embolism in 10–15% after fractures (hypoxemia, tachycardia, tachypnea, alkalosis, confusion, petechiae, fat in urine): O₂ with ventilation as needed and careful fluids. Cardiac contusion or tamponade after blunt chest trauma (ECG, CPK, echo). Up to 1 L or more can hide in the thigh: tachycardia, orthostasis or hypotension mean hypovolemia; give crystalloid 10–40 mL/kg, or blood if Hct under 24%; with ongoing bleeding from a distal femur or tibia fracture consider a thigh tourniquet before induction. Neurologic exam; head CT after prolonged loss of consciousness; ask about drug use (screen if behavior suggests it); cervical films after deceleration or head and neck trauma; crush injury brings myoglobinemia and hyperkalemia. Cancer patients after chemotherapy or many transfusions may need special blood products (confirm availability). Hct, UA. Minimal or no premedication in trauma (aspiration); morphine 1–2 mg IV every 10 min for pain with movement; acetaminophen 1000 mg PO; aprepitant 40 mg for severe PONV history; gabapentin 300 mg PO before elective cases reduces pain and opioid use.",
+    room: "Standard monitors; arterial and CVP lines for hypotension not corrected with crystalloid, loss over one blood volume or planned postop ventilation. IV 14–16 gauge × 2; balanced salt 4–8 mL/kg/h guided by signs and serial Hct (fractures can hide 30 mL/kg); warm fluids, humidify gases; cell salvage where recommended; fracture or radiolucent table with fluoroscopy.",
+    airway:
+      "In trauma, regional anesthesia lets you follow mental status, keeps airway reflexes and lowers blood loss; combative patients, multiple procedures or cases over 2 h usually get GETA. Spinal (better sacral coverage) or epidural (postop analgesia), T12 (T8 with a tourniquet) to S2 with full motor block: spinal 0.5% bupivacaine 12.5–15 mg with morphine 0.2 mg (omit for outpatients); epidural 2% lidocaine with epinephrine 1:200,000 12–15 mL in divided doses (sodium bicarbonate speeds onset). GA: standard induction with a normal airway; rapid sequence with cricoid pressure in trauma.",
+    maintenance:
+      "Standard maintenance. Trauma patients are often cold: actively warm below 35°C (forced air, humidifier); warming can unmask hypovolemia. Tourniquet: about 100 mm Hg above systolic, maximum 1.5–2 h, then 5–15 min reperfusion before more time; MAP commonly falls about 20% on deflation (extra crystalloid 5–10 mL/kg). Extubate trauma patients with full airway reflexes and adequate oxygenation on 50% O₂ (fat embolism); ondansetron and dexamethasone.",
+    positioning:
+      "Supine for most tibia, ankle and foot work (lateral for calcaneus, prone for Achilles and some posterior approaches); check and pad pressure points and protect the eyes. A thigh tourniquet is usual.",
+    concerns:
+      "Hidden blood loss and hypovolemia, fat embolism (hypoxemia), myoglobinemia, hypothermia, tourniquet-release hypotension, compartment syndrome, DVT, aspiration in trauma.",
+    postop:
+      "Epidural hydromorphone 50 mcg/mL at 100–250 mcg/h, intrathecal morphine 0.2–0.3 mg (up to 24 h; watch for delayed respiratory depression), continuous nerve blocks, nonopioids and bolus or PCA opioids. Watch for hypoxemia from fat embolism and for DVT. Hct; CXR if a CVP was placed or oxygenation is impaired.",
+    sources: ["jaffe6-10.6"],
+    related: ["setup-ankle-arthroscopy", "setup-ankle-arthrodesis"],
+  },
+  {
+    id: "setup-ankle-arthrodesis",
+    title: "Ankle arthrodesis: case setup",
+    aliases: ["ankle fusion", "tibiotalar arthrodesis", "ankle arthrodesis"],
+    summary:
+      "About 2 h under tourniquet, painful (score 8): spinal or GA ± a continuous nerve block; blood loss about 100 mL.",
+    jaffeSection: "10.6",
+    procedure:
+      "Anterior, lateral (fibular osteotomy) or posterior approach (or arthroscopic); joint surfaces debrided to cancellous bone and compressed with screws from tibia to talus ± a plate, or an external fixator; drain and splint. Supine; tourniquet; radiographs. Cefazolin 2 g IV (vancomycin or clindamycin if penicillin-allergic). About 2 h; blood loss about 100 mL. Late nonunion 15%; thrombophlebitis 10%; hematoma and wound dehiscence 5%; infection 1%; pain score 8.",
+    preop:
+      "Trauma is the largest group: early antibiotics and short time to surgery for open wounds cut infection. Check for other injuries and resuscitation. Fat embolism in 10–15% after fractures (hypoxemia, tachycardia, tachypnea, alkalosis, confusion, petechiae, fat in urine): O₂ with ventilation as needed and careful fluids. Cardiac contusion or tamponade after blunt chest trauma (ECG, CPK, echo). Up to 1 L or more can hide in the thigh: tachycardia, orthostasis or hypotension mean hypovolemia; give crystalloid 10–40 mL/kg, or blood if Hct under 24%; with ongoing bleeding from a distal femur or tibia fracture consider a thigh tourniquet before induction. Neurologic exam; head CT after prolonged loss of consciousness; ask about drug use (screen if behavior suggests it); cervical films after deceleration or head and neck trauma; crush injury brings myoglobinemia and hyperkalemia. Cancer patients after chemotherapy or many transfusions may need special blood products (confirm availability). Hct, UA. Minimal or no premedication in trauma (aspiration); morphine 1–2 mg IV every 10 min for pain with movement; acetaminophen 1000 mg PO; aprepitant 40 mg for severe PONV history; gabapentin 300 mg PO before elective cases reduces pain and opioid use.",
+    room: "Standard monitors; arterial and CVP lines for hypotension not corrected with crystalloid, loss over one blood volume or planned postop ventilation. IV 14–16 gauge × 2; balanced salt 4–8 mL/kg/h guided by signs and serial Hct (fractures can hide 30 mL/kg); warm fluids, humidify gases; cell salvage where recommended; fracture or radiolucent table with fluoroscopy.",
+    airway:
+      "In trauma, regional anesthesia lets you follow mental status, keeps airway reflexes and lowers blood loss; combative patients, multiple procedures or cases over 2 h usually get GETA. Spinal (better sacral coverage) or epidural (postop analgesia), T12 (T8 with a tourniquet) to S2 with full motor block: spinal 0.5% bupivacaine 12.5–15 mg with morphine 0.2 mg (omit for outpatients); epidural 2% lidocaine with epinephrine 1:200,000 12–15 mL in divided doses (sodium bicarbonate speeds onset). GA: standard induction with a normal airway; rapid sequence with cricoid pressure in trauma.",
+    maintenance:
+      "Standard maintenance. Trauma patients are often cold: actively warm below 35°C (forced air, humidifier); warming can unmask hypovolemia. Tourniquet: about 100 mm Hg above systolic, maximum 1.5–2 h, then 5–15 min reperfusion before more time; MAP commonly falls about 20% on deflation (extra crystalloid 5–10 mL/kg). Extubate trauma patients with full airway reflexes and adequate oxygenation on 50% O₂ (fat embolism); ondansetron and dexamethasone.",
+    positioning:
+      "Supine for most tibia, ankle and foot work (lateral for calcaneus, prone for Achilles and some posterior approaches); check and pad pressure points and protect the eyes. A thigh tourniquet is usual.",
+    concerns:
+      "Hidden blood loss and hypovolemia, fat embolism (hypoxemia), myoglobinemia, hypothermia, tourniquet-release hypotension, compartment syndrome, DVT, aspiration in trauma.",
+    postop:
+      "Epidural hydromorphone 50 mcg/mL at 100–250 mcg/h, intrathecal morphine 0.2–0.3 mg (up to 24 h; watch for delayed respiratory depression), continuous nerve blocks, nonopioids and bolus or PCA opioids. Watch for hypoxemia from fat embolism and for DVT. Hct; CXR if a CVP was placed or oxygenation is impaired.",
+    sources: ["jaffe6-10.6"],
+    related: [
+      "setup-total-ankle-replacement",
+      "block-popliteal-sciatic",
+      "block-adductor-canal",
+    ],
+  },
+  {
+    id: "setup-total-ankle-replacement",
+    title: "Total ankle replacement: case setup",
+    aliases: ["total ankle arthroplasty", "TAA", "ankle replacement"],
+    summary:
+      "2–3 h under tourniquet, painful (score 8): spinal or GA ± a continuous nerve block; blood loss about 100 mL.",
+    jaffeSection: "10.6",
+    procedure:
+      "Anterior approach, joint surfaces debrided, cuts made with alignment jigs under x-ray, metal components press-fit to tibia and talus with a polyethylene spacer; extra procedures may align the joint; drain and splint. Supine; tourniquet. Cefazolin 2 g IV (vancomycin or clindamycin if penicillin-allergic). 2–3 h; blood loss about 100 mL. Aseptic loosening 15%; thrombophlebitis 10%; wound dehiscence 5%; infection 1%; pain score 8.",
+    preop:
+      "Trauma is the largest group: early antibiotics and short time to surgery for open wounds cut infection. Check for other injuries and resuscitation. Fat embolism in 10–15% after fractures (hypoxemia, tachycardia, tachypnea, alkalosis, confusion, petechiae, fat in urine): O₂ with ventilation as needed and careful fluids. Cardiac contusion or tamponade after blunt chest trauma (ECG, CPK, echo). Up to 1 L or more can hide in the thigh: tachycardia, orthostasis or hypotension mean hypovolemia; give crystalloid 10–40 mL/kg, or blood if Hct under 24%; with ongoing bleeding from a distal femur or tibia fracture consider a thigh tourniquet before induction. Neurologic exam; head CT after prolonged loss of consciousness; ask about drug use (screen if behavior suggests it); cervical films after deceleration or head and neck trauma; crush injury brings myoglobinemia and hyperkalemia. Cancer patients after chemotherapy or many transfusions may need special blood products (confirm availability). Hct, UA. Minimal or no premedication in trauma (aspiration); morphine 1–2 mg IV every 10 min for pain with movement; acetaminophen 1000 mg PO; aprepitant 40 mg for severe PONV history; gabapentin 300 mg PO before elective cases reduces pain and opioid use.",
+    room: "Standard monitors; arterial and CVP lines for hypotension not corrected with crystalloid, loss over one blood volume or planned postop ventilation. IV 14–16 gauge × 2; balanced salt 4–8 mL/kg/h guided by signs and serial Hct (fractures can hide 30 mL/kg); warm fluids, humidify gases; cell salvage where recommended; fracture or radiolucent table with fluoroscopy.",
+    airway:
+      "In trauma, regional anesthesia lets you follow mental status, keeps airway reflexes and lowers blood loss; combative patients, multiple procedures or cases over 2 h usually get GETA. Spinal (better sacral coverage) or epidural (postop analgesia), T12 (T8 with a tourniquet) to S2 with full motor block: spinal 0.5% bupivacaine 12.5–15 mg with morphine 0.2 mg (omit for outpatients); epidural 2% lidocaine with epinephrine 1:200,000 12–15 mL in divided doses (sodium bicarbonate speeds onset). GA: standard induction with a normal airway; rapid sequence with cricoid pressure in trauma.",
+    maintenance:
+      "Standard maintenance. Trauma patients are often cold: actively warm below 35°C (forced air, humidifier); warming can unmask hypovolemia. Tourniquet: about 100 mm Hg above systolic, maximum 1.5–2 h, then 5–15 min reperfusion before more time; MAP commonly falls about 20% on deflation (extra crystalloid 5–10 mL/kg). Extubate trauma patients with full airway reflexes and adequate oxygenation on 50% O₂ (fat embolism); ondansetron and dexamethasone.",
+    positioning:
+      "Supine for most tibia, ankle and foot work (lateral for calcaneus, prone for Achilles and some posterior approaches); check and pad pressure points and protect the eyes. A thigh tourniquet is usual.",
+    concerns:
+      "Hidden blood loss and hypovolemia, fat embolism (hypoxemia), myoglobinemia, hypothermia, tourniquet-release hypotension, compartment syndrome, DVT, aspiration in trauma.",
+    postop:
+      "Epidural hydromorphone 50 mcg/mL at 100–250 mcg/h, intrathecal morphine 0.2–0.3 mg (up to 24 h; watch for delayed respiratory depression), continuous nerve blocks, nonopioids and bolus or PCA opioids. Watch for hypoxemia from fat embolism and for DVT. Hct; CXR if a CVP was placed or oxygenation is impaired.",
+    sources: ["jaffe6-10.6"],
+    related: [
+      "setup-ankle-arthrodesis",
+      "block-popliteal-sciatic",
+      "block-adductor-canal",
+    ],
+  },
+  {
+    id: "setup-ankle-ligament-reconstruction",
+    title:
+      "Lateral ankle ligament repair or reconstruction (Broström, peroneus brevis): case setup",
+    aliases: [
+      "Brostrom",
+      "lateral ankle ligament reconstruction",
+      "ankle instability surgery",
+      "ankle ligament repair",
+    ],
+    summary:
+      "About 2 h for chronic lateral instability, supine or lateral: spinal or GA; outpatient or overnight.",
+    jaffeSection: "10.6",
+    procedure:
+      "Curved incision behind and around the lateral malleolus; lateral ligaments incised and imbricated with extensor retinaculum advancement; revisions may route the peroneus brevis through a fibular drill hole to the calcaneus or talus. Supine or lateral; tourniquet; suture anchors or tape. Cefazolin 2 g IV (vancomycin or clindamycin if penicillin-allergic). About 2 h; minimal blood loss; splint or cast while anesthetized. Infection and rerupture under 1%; pain score 5.",
+    preop:
+      "Trauma is the largest group: early antibiotics and short time to surgery for open wounds cut infection. Check for other injuries and resuscitation. Fat embolism in 10–15% after fractures (hypoxemia, tachycardia, tachypnea, alkalosis, confusion, petechiae, fat in urine): O₂ with ventilation as needed and careful fluids. Cardiac contusion or tamponade after blunt chest trauma (ECG, CPK, echo). Up to 1 L or more can hide in the thigh: tachycardia, orthostasis or hypotension mean hypovolemia; give crystalloid 10–40 mL/kg, or blood if Hct under 24%; with ongoing bleeding from a distal femur or tibia fracture consider a thigh tourniquet before induction. Neurologic exam; head CT after prolonged loss of consciousness; ask about drug use (screen if behavior suggests it); cervical films after deceleration or head and neck trauma; crush injury brings myoglobinemia and hyperkalemia. Cancer patients after chemotherapy or many transfusions may need special blood products (confirm availability). Hct, UA. Minimal or no premedication in trauma (aspiration); morphine 1–2 mg IV every 10 min for pain with movement; acetaminophen 1000 mg PO; aprepitant 40 mg for severe PONV history; gabapentin 300 mg PO before elective cases reduces pain and opioid use.",
+    room: "Standard monitors; arterial and CVP lines for hypotension not corrected with crystalloid, loss over one blood volume or planned postop ventilation. IV 14–16 gauge × 2; balanced salt 4–8 mL/kg/h guided by signs and serial Hct (fractures can hide 30 mL/kg); warm fluids, humidify gases; cell salvage where recommended; fracture or radiolucent table with fluoroscopy.",
+    airway:
+      "In trauma, regional anesthesia lets you follow mental status, keeps airway reflexes and lowers blood loss; combative patients, multiple procedures or cases over 2 h usually get GETA. Spinal (better sacral coverage) or epidural (postop analgesia), T12 (T8 with a tourniquet) to S2 with full motor block: spinal 0.5% bupivacaine 12.5–15 mg with morphine 0.2 mg (omit for outpatients); epidural 2% lidocaine with epinephrine 1:200,000 12–15 mL in divided doses (sodium bicarbonate speeds onset). GA: standard induction with a normal airway; rapid sequence with cricoid pressure in trauma.",
+    maintenance:
+      "Standard maintenance. Trauma patients are often cold: actively warm below 35°C (forced air, humidifier); warming can unmask hypovolemia. Tourniquet: about 100 mm Hg above systolic, maximum 1.5–2 h, then 5–15 min reperfusion before more time; MAP commonly falls about 20% on deflation (extra crystalloid 5–10 mL/kg). Extubate trauma patients with full airway reflexes and adequate oxygenation on 50% O₂ (fat embolism); ondansetron and dexamethasone.",
+    positioning:
+      "Supine for most tibia, ankle and foot work (lateral for calcaneus, prone for Achilles and some posterior approaches); check and pad pressure points and protect the eyes. A thigh tourniquet is usual.",
+    concerns:
+      "Hidden blood loss and hypovolemia, fat embolism (hypoxemia), myoglobinemia, hypothermia, tourniquet-release hypotension, compartment syndrome, DVT, aspiration in trauma.",
+    postop:
+      "Epidural hydromorphone 50 mcg/mL at 100–250 mcg/h, intrathecal morphine 0.2–0.3 mg (up to 24 h; watch for delayed respiratory depression), continuous nerve blocks, nonopioids and bolus or PCA opioids. Watch for hypoxemia from fat embolism and for DVT. Hct; CXR if a CVP was placed or oxygenation is impaired.",
+    sources: ["jaffe6-10.6"],
+    related: ["setup-ankle-arthroscopy", "block-popliteal-sciatic"],
+  },
+  {
+    id: "setup-syme-amputation",
+    title: "Syme amputation (ankle disarticulation): case setup",
+    aliases: ["Syme amputation", "ankle disarticulation"],
+    summary:
+      "1.5–2 h with about 100 mL blood loss, often in sick vascular or infected patients: neuraxial or GA, careful cardiac assessment; heel pad flap.",
+    jaffeSection: "10.6",
+    procedure:
+      "Ankle disarticulation closed with a posterior flap including the heel pad, which is sutured to the distal tibia; allows end-bearing but does poorly with vascular disease or neuropathy. Supine; tourniquet. Cefazolin 2 g IV (vancomycin or clindamycin if penicillin-allergic). 1.5–2 h; blood loss about 100 mL; bulky dressing or cast (wound may be left open with infection). Phantom pain 90%; infection and wound breakdown 10–15%; pneumonia 12%; MI 7%; PE 6%; stroke 5%; pain score 5.",
+    preop:
+      "Trauma is the largest group: early antibiotics and short time to surgery for open wounds cut infection. Check for other injuries and resuscitation. Fat embolism in 10–15% after fractures (hypoxemia, tachycardia, tachypnea, alkalosis, confusion, petechiae, fat in urine): O₂ with ventilation as needed and careful fluids. Cardiac contusion or tamponade after blunt chest trauma (ECG, CPK, echo). Up to 1 L or more can hide in the thigh: tachycardia, orthostasis or hypotension mean hypovolemia; give crystalloid 10–40 mL/kg, or blood if Hct under 24%; with ongoing bleeding from a distal femur or tibia fracture consider a thigh tourniquet before induction. Neurologic exam; head CT after prolonged loss of consciousness; ask about drug use (screen if behavior suggests it); cervical films after deceleration or head and neck trauma; crush injury brings myoglobinemia and hyperkalemia. Cancer patients after chemotherapy or many transfusions may need special blood products (confirm availability). Hct, UA. Minimal or no premedication in trauma (aspiration); morphine 1–2 mg IV every 10 min for pain with movement; acetaminophen 1000 mg PO; aprepitant 40 mg for severe PONV history; gabapentin 300 mg PO before elective cases reduces pain and opioid use. Many amputation patients have vascular disease and diabetes: see the below-knee amputation page for cardiac, neuropathy and anticoagulation assessment.",
+    room: "Standard monitors; arterial and CVP lines for hypotension not corrected with crystalloid, loss over one blood volume or planned postop ventilation. IV 14–16 gauge × 2; balanced salt 4–8 mL/kg/h guided by signs and serial Hct (fractures can hide 30 mL/kg); warm fluids, humidify gases; cell salvage where recommended; fracture or radiolucent table with fluoroscopy.",
+    airway:
+      "In trauma, regional anesthesia lets you follow mental status, keeps airway reflexes and lowers blood loss; combative patients, multiple procedures or cases over 2 h usually get GETA. Spinal (better sacral coverage) or epidural (postop analgesia), T12 (T8 with a tourniquet) to S2 with full motor block: spinal 0.5% bupivacaine 12.5–15 mg with morphine 0.2 mg (omit for outpatients); epidural 2% lidocaine with epinephrine 1:200,000 12–15 mL in divided doses (sodium bicarbonate speeds onset). GA: standard induction with a normal airway; rapid sequence with cricoid pressure in trauma.",
+    maintenance:
+      "Standard maintenance. Trauma patients are often cold: actively warm below 35°C (forced air, humidifier); warming can unmask hypovolemia. Tourniquet: about 100 mm Hg above systolic, maximum 1.5–2 h, then 5–15 min reperfusion before more time; MAP commonly falls about 20% on deflation (extra crystalloid 5–10 mL/kg). Extubate trauma patients with full airway reflexes and adequate oxygenation on 50% O₂ (fat embolism); ondansetron and dexamethasone.",
+    positioning:
+      "Supine for most tibia, ankle and foot work (lateral for calcaneus, prone for Achilles and some posterior approaches); check and pad pressure points and protect the eyes. A thigh tourniquet is usual.",
+    concerns:
+      "Hidden blood loss and hypovolemia, fat embolism (hypoxemia), myoglobinemia, hypothermia, tourniquet-release hypotension, compartment syndrome, DVT, aspiration in trauma.",
+    postop:
+      "Epidural hydromorphone 50 mcg/mL at 100–250 mcg/h, intrathecal morphine 0.2–0.3 mg (up to 24 h; watch for delayed respiratory depression), continuous nerve blocks, nonopioids and bolus or PCA opioids. Watch for hypoxemia from fat embolism and for DVT. Hct; CXR if a CVP was placed or oxygenation is impaired.",
+    sources: ["jaffe6-10.6"],
+    related: [
+      "setup-transmetatarsal-amputation",
+      "setup-below-knee-amputation",
+      "block-popliteal-sciatic",
+    ],
+  },
+  {
+    id: "setup-transmetatarsal-amputation",
+    title: "Transmetatarsal and other partial-foot amputations: case setup",
+    aliases: [
+      "transmetatarsal amputation",
+      "TMA",
+      "ray amputation",
+      "midfoot amputation",
+      "toe amputation",
+    ],
+    summary:
+      "1–2 h with about 50 mL blood loss, usually diabetic or ischemic feet: neuraxial or GA per Jaffe's lower-extremity plan; tight glucose and cardiac care.",
+    jaffeSection: "10.6",
+    procedure:
+      "For toe gangrene or infection at the midmetatarsal level, keeping walking without a prosthesis: dorsal transverse incision and long plantar flap, metatarsals cut, nerves and tendons divided proximally, flap closed; ray and midtarsal amputations are handled similarly. Supine; tourniquet. Cefazolin 2 g IV (vancomycin or clindamycin if penicillin-allergic). 1–2 h; blood loss about 50 mL; bulky dressing. Phantom pain 90%; infection and wound breakdown 10–15%; hematoma 5%; pain score 5.",
+    preop:
+      "Trauma is the largest group: early antibiotics and short time to surgery for open wounds cut infection. Check for other injuries and resuscitation. Fat embolism in 10–15% after fractures (hypoxemia, tachycardia, tachypnea, alkalosis, confusion, petechiae, fat in urine): O₂ with ventilation as needed and careful fluids. Cardiac contusion or tamponade after blunt chest trauma (ECG, CPK, echo). Up to 1 L or more can hide in the thigh: tachycardia, orthostasis or hypotension mean hypovolemia; give crystalloid 10–40 mL/kg, or blood if Hct under 24%; with ongoing bleeding from a distal femur or tibia fracture consider a thigh tourniquet before induction. Neurologic exam; head CT after prolonged loss of consciousness; ask about drug use (screen if behavior suggests it); cervical films after deceleration or head and neck trauma; crush injury brings myoglobinemia and hyperkalemia. Cancer patients after chemotherapy or many transfusions may need special blood products (confirm availability). Hct, UA. Minimal or no premedication in trauma (aspiration); morphine 1–2 mg IV every 10 min for pain with movement; acetaminophen 1000 mg PO; aprepitant 40 mg for severe PONV history; gabapentin 300 mg PO before elective cases reduces pain and opioid use. Most have diabetes or vascular disease: see the below-knee amputation page for cardiac, neuropathy, glucose and anticoagulation assessment.",
+    room: "Standard monitors; arterial and CVP lines for hypotension not corrected with crystalloid, loss over one blood volume or planned postop ventilation. IV 14–16 gauge × 2; balanced salt 4–8 mL/kg/h guided by signs and serial Hct (fractures can hide 30 mL/kg); warm fluids, humidify gases; cell salvage where recommended; fracture or radiolucent table with fluoroscopy.",
+    airway:
+      "In trauma, regional anesthesia lets you follow mental status, keeps airway reflexes and lowers blood loss; combative patients, multiple procedures or cases over 2 h usually get GETA. Spinal (better sacral coverage) or epidural (postop analgesia), T12 (T8 with a tourniquet) to S2 with full motor block: spinal 0.5% bupivacaine 12.5–15 mg with morphine 0.2 mg (omit for outpatients); epidural 2% lidocaine with epinephrine 1:200,000 12–15 mL in divided doses (sodium bicarbonate speeds onset). GA: standard induction with a normal airway; rapid sequence with cricoid pressure in trauma.",
+    maintenance:
+      "Standard maintenance. Trauma patients are often cold: actively warm below 35°C (forced air, humidifier); warming can unmask hypovolemia. Tourniquet: about 100 mm Hg above systolic, maximum 1.5–2 h, then 5–15 min reperfusion before more time; MAP commonly falls about 20% on deflation (extra crystalloid 5–10 mL/kg). Extubate trauma patients with full airway reflexes and adequate oxygenation on 50% O₂ (fat embolism); ondansetron and dexamethasone.",
+    positioning:
+      "Supine for most tibia, ankle and foot work (lateral for calcaneus, prone for Achilles and some posterior approaches); check and pad pressure points and protect the eyes. A thigh tourniquet is usual.",
+    concerns:
+      "Hidden blood loss and hypovolemia, fat embolism (hypoxemia), myoglobinemia, hypothermia, tourniquet-release hypotension, compartment syndrome, DVT, aspiration in trauma.",
+    postop:
+      "Epidural hydromorphone 50 mcg/mL at 100–250 mcg/h, intrathecal morphine 0.2–0.3 mg (up to 24 h; watch for delayed respiratory depression), continuous nerve blocks, nonopioids and bolus or PCA opioids. Watch for hypoxemia from fat embolism and for DVT. Hct; CXR if a CVP was placed or oxygenation is impaired.",
+    sources: ["jaffe6-10.6"],
+    related: [
+      "setup-syme-amputation",
+      "block-ankle",
+      "block-popliteal-sciatic",
+    ],
+  },
+  {
+    id: "setup-foot-tendon-transfer",
+    title:
+      "Tendon lengthening or transfer at the ankle and foot (including Achilles lengthening): case setup",
+    aliases: [
+      "Achilles tendon lengthening",
+      "tendo-Achilles lengthening",
+      "TAL",
+      "tendon transfer foot",
+      "posterior tibial tendon transfer",
+      "Z-lengthening",
+    ],
+    summary:
+      "1–2 h with minimal blood loss for neuromuscular or post-traumatic imbalance: spinal or GA; Achilles lengthening is prone.",
+    jaffeSection: "10.6",
+    procedure:
+      "Z-lengthening through an incision over the tendon, or transfer of a tendon near its insertion to a new bony insertion with a suture anchor, bone tunnel or screw; Achilles lengthening to correct equinus, sometimes with posterior tibial lengthening or posterior capsulotomy. Supine (prone for Achilles); tourniquet. Cefazolin 2 g IV for patients who are elderly or infirm. 2 h (1 h for Achilles); blood loss about 10 mL; splint or cast while anesthetized. Infection under 1%; pain score 3–4.",
+    preop:
+      "Trauma is the largest group: early antibiotics and short time to surgery for open wounds cut infection. Check for other injuries and resuscitation. Fat embolism in 10–15% after fractures (hypoxemia, tachycardia, tachypnea, alkalosis, confusion, petechiae, fat in urine): O₂ with ventilation as needed and careful fluids. Cardiac contusion or tamponade after blunt chest trauma (ECG, CPK, echo). Up to 1 L or more can hide in the thigh: tachycardia, orthostasis or hypotension mean hypovolemia; give crystalloid 10–40 mL/kg, or blood if Hct under 24%; with ongoing bleeding from a distal femur or tibia fracture consider a thigh tourniquet before induction. Neurologic exam; head CT after prolonged loss of consciousness; ask about drug use (screen if behavior suggests it); cervical films after deceleration or head and neck trauma; crush injury brings myoglobinemia and hyperkalemia. Cancer patients after chemotherapy or many transfusions may need special blood products (confirm availability). Hct, UA. Minimal or no premedication in trauma (aspiration); morphine 1–2 mg IV every 10 min for pain with movement; acetaminophen 1000 mg PO; aprepitant 40 mg for severe PONV history; gabapentin 300 mg PO before elective cases reduces pain and opioid use.",
+    room: "Standard monitors; arterial and CVP lines for hypotension not corrected with crystalloid, loss over one blood volume or planned postop ventilation. IV 14–16 gauge × 2; balanced salt 4–8 mL/kg/h guided by signs and serial Hct (fractures can hide 30 mL/kg); warm fluids, humidify gases; cell salvage where recommended; fracture or radiolucent table with fluoroscopy.",
+    airway:
+      "In trauma, regional anesthesia lets you follow mental status, keeps airway reflexes and lowers blood loss; combative patients, multiple procedures or cases over 2 h usually get GETA. Spinal (better sacral coverage) or epidural (postop analgesia), T12 (T8 with a tourniquet) to S2 with full motor block: spinal 0.5% bupivacaine 12.5–15 mg with morphine 0.2 mg (omit for outpatients); epidural 2% lidocaine with epinephrine 1:200,000 12–15 mL in divided doses (sodium bicarbonate speeds onset). GA: standard induction with a normal airway; rapid sequence with cricoid pressure in trauma.",
+    maintenance:
+      "Standard maintenance. Trauma patients are often cold: actively warm below 35°C (forced air, humidifier); warming can unmask hypovolemia. Tourniquet: about 100 mm Hg above systolic, maximum 1.5–2 h, then 5–15 min reperfusion before more time; MAP commonly falls about 20% on deflation (extra crystalloid 5–10 mL/kg). Extubate trauma patients with full airway reflexes and adequate oxygenation on 50% O₂ (fat embolism); ondansetron and dexamethasone.",
+    positioning:
+      "Supine for most tibia, ankle and foot work (lateral for calcaneus, prone for Achilles and some posterior approaches); check and pad pressure points and protect the eyes. A thigh tourniquet is usual.",
+    concerns:
+      "Hidden blood loss and hypovolemia, fat embolism (hypoxemia), myoglobinemia, hypothermia, tourniquet-release hypotension, compartment syndrome, DVT, aspiration in trauma.",
+    postop:
+      "Epidural hydromorphone 50 mcg/mL at 100–250 mcg/h, intrathecal morphine 0.2–0.3 mg (up to 24 h; watch for delayed respiratory depression), continuous nerve blocks, nonopioids and bolus or PCA opioids. Watch for hypoxemia from fat embolism and for DVT. Hct; CXR if a CVP was placed or oxygenation is impaired.",
+    sources: ["jaffe6-10.6"],
+    related: ["setup-leg-tendon-repair", "block-popliteal-sciatic"],
+  },
+  {
+    id: "setup-leg-foot-biopsy",
+    title:
+      "Biopsy of the leg and foot (incisional, needle, excisional): case setup",
+    aliases: [
+      "leg biopsy",
+      "foot biopsy",
+      "bone biopsy leg",
+      "Craig needle biopsy",
+      "exostosis excision",
+    ],
+    summary:
+      "Short (0.5–2 h) with little blood loss: local with sedation, regional or GA; frozen section may be requested; avoid spilling tumor into adjacent tissue.",
+    jaffeSection: "10.6",
+    procedure:
+      "Incisional biopsy through a short longitudinal incision with minimal undermining; needle (trephine) biopsy of distinct bone lesions; excisional biopsy of benign lesions (exostoses, lipomas), sometimes needing bone graft; fluoroscopy for small lesions; frozen section. Supine; tourniquet. Cefazolin 2 g IV (vancomycin or clindamycin if penicillin-allergic). 0.5–2 h; blood loss minimal to 100–200 mL (excisional). Hematoma 5%; tumor spread under 5%; infection under 1%; pain score 2–3.",
+    preop:
+      "Trauma is the largest group: early antibiotics and short time to surgery for open wounds cut infection. Check for other injuries and resuscitation. Fat embolism in 10–15% after fractures (hypoxemia, tachycardia, tachypnea, alkalosis, confusion, petechiae, fat in urine): O₂ with ventilation as needed and careful fluids. Cardiac contusion or tamponade after blunt chest trauma (ECG, CPK, echo). Up to 1 L or more can hide in the thigh: tachycardia, orthostasis or hypotension mean hypovolemia; give crystalloid 10–40 mL/kg, or blood if Hct under 24%; with ongoing bleeding from a distal femur or tibia fracture consider a thigh tourniquet before induction. Neurologic exam; head CT after prolonged loss of consciousness; ask about drug use (screen if behavior suggests it); cervical films after deceleration or head and neck trauma; crush injury brings myoglobinemia and hyperkalemia. Cancer patients after chemotherapy or many transfusions may need special blood products (confirm availability). Hct, UA. Minimal or no premedication in trauma (aspiration); morphine 1–2 mg IV every 10 min for pain with movement; acetaminophen 1000 mg PO; aprepitant 40 mg for severe PONV history; gabapentin 300 mg PO before elective cases reduces pain and opioid use.",
+    room: "Standard monitors; arterial and CVP lines for hypotension not corrected with crystalloid, loss over one blood volume or planned postop ventilation. IV 14–16 gauge × 2; balanced salt 4–8 mL/kg/h guided by signs and serial Hct (fractures can hide 30 mL/kg); warm fluids, humidify gases; cell salvage where recommended; fracture or radiolucent table with fluoroscopy.",
+    airway:
+      "In trauma, regional anesthesia lets you follow mental status, keeps airway reflexes and lowers blood loss; combative patients, multiple procedures or cases over 2 h usually get GETA. Spinal (better sacral coverage) or epidural (postop analgesia), T12 (T8 with a tourniquet) to S2 with full motor block: spinal 0.5% bupivacaine 12.5–15 mg with morphine 0.2 mg (omit for outpatients); epidural 2% lidocaine with epinephrine 1:200,000 12–15 mL in divided doses (sodium bicarbonate speeds onset). GA: standard induction with a normal airway; rapid sequence with cricoid pressure in trauma.",
+    maintenance:
+      "Standard maintenance. Trauma patients are often cold: actively warm below 35°C (forced air, humidifier); warming can unmask hypovolemia. Tourniquet: about 100 mm Hg above systolic, maximum 1.5–2 h, then 5–15 min reperfusion before more time; MAP commonly falls about 20% on deflation (extra crystalloid 5–10 mL/kg). Extubate trauma patients with full airway reflexes and adequate oxygenation on 50% O₂ (fat embolism); ondansetron and dexamethasone.",
+    positioning:
+      "Supine for most tibia, ankle and foot work (lateral for calcaneus, prone for Achilles and some posterior approaches); check and pad pressure points and protect the eyes. A thigh tourniquet is usual.",
+    concerns:
+      "Hidden blood loss and hypovolemia, fat embolism (hypoxemia), myoglobinemia, hypothermia, tourniquet-release hypotension, compartment syndrome, DVT, aspiration in trauma.",
+    postop:
+      "Epidural hydromorphone 50 mcg/mL at 100–250 mcg/h, intrathecal morphine 0.2–0.3 mg (up to 24 h; watch for delayed respiratory depression), continuous nerve blocks, nonopioids and bolus or PCA opioids. Watch for hypoxemia from fat embolism and for DVT. Hct; CXR if a CVP was placed or oxygenation is impaired.",
+    sources: ["jaffe6-10.6"],
+    related: ["setup-bone-tumor-excision", "block-popliteal-sciatic"],
+  },
+  {
+    id: "setup-bone-tumor-excision",
+    title:
+      "Biopsy or drainage of abscess and excision of bone tumor (femur, pelvis, acetabulum): case setup",
+    aliases: [
+      "bone tumor excision",
+      "osteomyelitis debridement",
+      "pelvic abscess drainage",
+      "femur tumor resection",
+      "septic arthritis drainage",
+    ],
+    summary:
+      "From 1 h for a small abscess to 12 h for radical tumor resection with blood loss 100–1000 mL or more: GA for major excisions, large-bore access, ICU if extensive.",
+    jaffeSection: "10.6",
+    procedure:
+      "Closed percutaneous or open biopsy for histology and cultures, then drainage of abscess or infection, or open excision of tumor ± internal fixation (see the fracture pages for the femur, pelvis and acetabulum); core biopsy needles, bone cement to plug biopsy sites; frozen section and Gram stain guide treatment. Supine or lateral; fracture or radiolucent table with fluoroscopy. Cefazolin 2 g IV (vancomycin or clindamycin if penicillin-allergic). 1 h to up to 12 h; blood loss 100–1000 mL or more; ICU after extensive resection or in septic or unstable patients. Site-dependent risks: intraop fracture, nonunion, osteomyelitis, compartment syndrome, pelvic instability, hypotension from bleeding, nerve and iliac vessel injury, visceral injury; pain score 2–10.",
+    preop:
+      "Trauma is the largest group: early antibiotics and short time to surgery for open wounds cut infection. Check for other injuries and resuscitation. Fat embolism in 10–15% after fractures (hypoxemia, tachycardia, tachypnea, alkalosis, confusion, petechiae, fat in urine): O₂ with ventilation as needed and careful fluids. Cardiac contusion or tamponade after blunt chest trauma (ECG, CPK, echo). Up to 1 L or more can hide in the thigh: tachycardia, orthostasis or hypotension mean hypovolemia; give crystalloid 10–40 mL/kg, or blood if Hct under 24%; with ongoing bleeding from a distal femur or tibia fracture consider a thigh tourniquet before induction. Neurologic exam; head CT after prolonged loss of consciousness; ask about drug use (screen if behavior suggests it); cervical films after deceleration or head and neck trauma; crush injury brings myoglobinemia and hyperkalemia. Cancer patients after chemotherapy or many transfusions may need special blood products (confirm availability). Hct, UA. Minimal or no premedication in trauma (aspiration); morphine 1–2 mg IV every 10 min for pain with movement; acetaminophen 1000 mg PO; aprepitant 40 mg for severe PONV history; gabapentin 300 mg PO before elective cases reduces pain and opioid use.",
+    room: "Standard monitors; arterial and CVP lines for hypotension not corrected with crystalloid, loss over one blood volume or planned postop ventilation. IV 14–16 gauge × 2; balanced salt 4–8 mL/kg/h guided by signs and serial Hct (fractures can hide 30 mL/kg); warm fluids, humidify gases; cell salvage where recommended; fracture or radiolucent table with fluoroscopy.",
+    airway:
+      "In trauma, regional anesthesia lets you follow mental status, keeps airway reflexes and lowers blood loss; combative patients, multiple procedures or cases over 2 h usually get GETA. Spinal (better sacral coverage) or epidural (postop analgesia), T12 (T8 with a tourniquet) to S2 with full motor block: spinal 0.5% bupivacaine 12.5–15 mg with morphine 0.2 mg (omit for outpatients); epidural 2% lidocaine with epinephrine 1:200,000 12–15 mL in divided doses (sodium bicarbonate speeds onset). GA: standard induction with a normal airway; rapid sequence with cricoid pressure in trauma.",
+    maintenance:
+      "Standard maintenance. Trauma patients are often cold: actively warm below 35°C (forced air, humidifier); warming can unmask hypovolemia. Tourniquet: about 100 mm Hg above systolic, maximum 1.5–2 h, then 5–15 min reperfusion before more time; MAP commonly falls about 20% on deflation (extra crystalloid 5–10 mL/kg). Extubate trauma patients with full airway reflexes and adequate oxygenation on 50% O₂ (fat embolism); ondansetron and dexamethasone.",
+    positioning:
+      "Supine for most tibia, ankle and foot work (lateral for calcaneus, prone for Achilles and some posterior approaches); check and pad pressure points and protect the eyes. A thigh tourniquet is usual.",
+    concerns:
+      "Hidden blood loss and hypovolemia, fat embolism (hypoxemia), myoglobinemia, hypothermia, tourniquet-release hypotension, compartment syndrome, DVT, aspiration in trauma.",
+    postop:
+      "Epidural hydromorphone 50 mcg/mL at 100–250 mcg/h, intrathecal morphine 0.2–0.3 mg (up to 24 h; watch for delayed respiratory depression), continuous nerve blocks, nonopioids and bolus or PCA opioids. Watch for hypoxemia from fat embolism and for DVT. Hct; CXR if a CVP was placed or oxygenation is impaired.",
+    sources: ["jaffe6-10.6"],
+    related: [
+      "setup-leg-foot-biopsy",
+      "setup-hip-disarticulation",
+      "hemorrhage",
+    ],
+  },
+  {
+    id: "setup-above-knee-amputation",
+    title: "Above-knee amputation (including guillotine): case setup",
+    aliases: [
+      "above-knee amputation",
+      "AKA",
+      "transfemoral amputation",
+      "guillotine amputation thigh",
+    ],
+    summary:
+      "Often very sick vascular, septic or trauma patients: neuraxial (T12, or T8 with tourniquet) or GA, cardiac risk management, glucose control; mortality 10–20% (10–39% with PVD).",
+    jaffeSection: "10.6",
+    procedure:
+      "Through the distal femur with equal anterior and posterior flaps and myoplasty or myodesis; guillotine (open) amputation is staged for dirty trauma, infection or questionable survival, returning every 1–3 days for debridement until closure; internal fixation of the femoral remnant after trauma. Supine. Cefazolin 2 g IV adjusted for renal function, ± penicillin. 1–2 h; blood loss 250 mL or more (more after trauma); usually PACU to room, ICU if unstable. Phantom limb 85–95%; respiratory failure or pneumonia 10–15%; MI 7–10%; thromboembolism 6–10%; stroke 5–10%; contractures and urinary retention common; pain score 7–10.",
+    preop:
+      "Vascular disease and tumor are the main indications; vascular patients have severe systemic disease, and inability to exercise makes history a poor guide (invasive testing often needed). Smokers with COPD: maximal bronchodilator and steroid therapy first; regional is excellent with severe lung disease. Significant cardiovascular disease in about 30%; CAD is often silent in diabetics (thallium imaging can show myocardium at risk, but coronary treatment usually waits until after amputation); beta-blockers when tolerated reduce perioperative MI. Diabetic peripheral and autonomic neuropathy (postural hypotension, lost sinus arrhythmia, resting tachycardia, abnormal pupils): more positioning injury and poorer tolerance of neuraxial hemodynamics; document deficits. Recent heparin, warfarin or thrombolytics: PT, PTT and bleeding time before neuraxial block; FFP 5–10 mL/kg reverses warfarin (watch fluid overload; diurese as needed). Ischemic limbs cause rhabdomyolysis and myoglobinemia: rising creatinine or CPK-MM calls for hydration, alkaline diuresis and prompt amputation (creatinine, BUN, CPK, urine myoglobin). Control glucose before and monitor during surgery. Standard premedication; acetaminophen 1000 mg, ± celecoxib 200 mg, ± gabapentin 600 mg PO; aprepitant 40 mg for severe PONV history.",
+    room: "Standard monitors; arterial line and CVP for severe heart or lung disease; serial glucose in diabetics. IV 16 gauge × 1; balanced salt 4–6 mL/kg/h (restrictive fluids); blood loss usually 100–200 mL, mostly while the flap is fashioned. Tourniquet may be used (not with infection or an avascular limb).",
+    airway:
+      "Regional or GA. Spinal limits spread above the surgery and covers the sacral roots; epidural can be extended and used for postop analgesia; T12 (T8 with a tourniquet) is enough and full motor block is not needed. Epidural 2% lidocaine with epinephrine 1:200,000 12–15 mL in divided doses; intrathecal morphine 0.2 mg can be added to a spinal. GA: standard induction with a normal airway; intubate diabetics with gastroparesis; long-standing insulin-dependent diabetics may have a difficult airway.",
+    maintenance:
+      "Standard maintenance. Tourniquet about 100 mm Hg above systolic, 1.5–2 h maximum with 5–15 min reperfusion before more; mild hypotension is common on deflation, and with moderate to severe lung disease continue controlled ventilation for 3–5 min while the lactate load clears. Ondansetron and dexamethasone; IV acetaminophen if no PO dose within 6 h.",
+    positioning:
+      "Supine; meticulous padding of the limbs to prevent ischemic skin ulcers in vascular insufficiency; check and pad pressure points and protect the eyes.",
+    concerns:
+      "Silent myocardial ischemia and MI, stroke, pneumonia, PE, hyperkalemia and myoglobinuria from ischemic muscle, hematoma and bleeding (check drains), wound breakdown and infection, phantom limb pain.",
+    postop:
+      "Epidural hydromorphone 50 mcg/mL at 50–200 mcg/h or spinal opioid; multimodal nonopioids with bolus or PCA opioids and continuous nerve blocks where possible. Watch drains for hematoma and bleeding; CXR if a CVP was placed; glucose control; DVT prophylaxis.",
+    sources: ["jaffe6-10.6"],
+    related: [
+      "setup-below-knee-amputation",
+      "setup-hip-disarticulation",
+      "block-fascia-iliaca",
+    ],
+  },
+  {
+    id: "setup-below-knee-amputation",
+    title: "Below-knee amputation (including guillotine): case setup",
+    aliases: [
+      "below-knee amputation",
+      "BKA",
+      "transtibial amputation",
+      "guillotine amputation leg",
+    ],
+    summary:
+      "Usually dysvascular or infected limbs: neuraxial (an epidural can continue as postop analgesia) or GA; silent CAD in diabetics; tourniquet only for traumatic cases.",
+    jaffeSection: "10.6",
+    procedure:
+      "Mid-tibial level with a long posterior flap (2–3 times the leg diameter): anterior transverse incision, anterolateral structures divided, tibia cut, posterior structures divided, flap shaped and posterior muscles secured to the anterior tibia; drain sometimes; compression dressing or immediate cast. Guillotine amputation (0.5 h) is the first of two stages for infected or contaminated limbs. Supine; tourniquet only after trauma (not with infection or an avascular limb). Cefazolin 2 g IV (vancomycin or clindamycin if penicillin-allergic). About 1.5 h; blood loss about 200 mL. Phantom pain 90%; infection and wound breakdown 10–15%; pneumonia 12%; MI 7%; PE 6%; stroke 5%; pain score 5.",
+    preop:
+      "Vascular disease and tumor are the main indications; vascular patients have severe systemic disease, and inability to exercise makes history a poor guide (invasive testing often needed). Smokers with COPD: maximal bronchodilator and steroid therapy first; regional is excellent with severe lung disease. Significant cardiovascular disease in about 30%; CAD is often silent in diabetics (thallium imaging can show myocardium at risk, but coronary treatment usually waits until after amputation); beta-blockers when tolerated reduce perioperative MI. Diabetic peripheral and autonomic neuropathy (postural hypotension, lost sinus arrhythmia, resting tachycardia, abnormal pupils): more positioning injury and poorer tolerance of neuraxial hemodynamics; document deficits. Recent heparin, warfarin or thrombolytics: PT, PTT and bleeding time before neuraxial block; FFP 5–10 mL/kg reverses warfarin (watch fluid overload; diurese as needed). Ischemic limbs cause rhabdomyolysis and myoglobinemia: rising creatinine or CPK-MM calls for hydration, alkaline diuresis and prompt amputation (creatinine, BUN, CPK, urine myoglobin). Control glucose before and monitor during surgery. Standard premedication; acetaminophen 1000 mg, ± celecoxib 200 mg, ± gabapentin 600 mg PO; aprepitant 40 mg for severe PONV history.",
+    room: "Standard monitors; arterial line and CVP for severe heart or lung disease; serial glucose in diabetics. IV 16 gauge × 1; balanced salt 4–6 mL/kg/h (restrictive fluids); blood loss usually 100–200 mL, mostly while the flap is fashioned. Tourniquet may be used (not with infection or an avascular limb).",
+    airway:
+      "Regional or GA. Spinal limits spread above the surgery and covers the sacral roots; epidural can be extended and used for postop analgesia; T12 (T8 with a tourniquet) is enough and full motor block is not needed. Epidural 2% lidocaine with epinephrine 1:200,000 12–15 mL in divided doses; intrathecal morphine 0.2 mg can be added to a spinal. GA: standard induction with a normal airway; intubate diabetics with gastroparesis; long-standing insulin-dependent diabetics may have a difficult airway.",
+    maintenance:
+      "Standard maintenance. Tourniquet about 100 mm Hg above systolic, 1.5–2 h maximum with 5–15 min reperfusion before more; mild hypotension is common on deflation, and with moderate to severe lung disease continue controlled ventilation for 3–5 min while the lactate load clears. Ondansetron and dexamethasone; IV acetaminophen if no PO dose within 6 h.",
+    positioning:
+      "Supine; meticulous padding of the limbs to prevent ischemic skin ulcers in vascular insufficiency; check and pad pressure points and protect the eyes.",
+    concerns:
+      "Silent myocardial ischemia and MI, stroke, pneumonia, PE, hyperkalemia and myoglobinuria from ischemic muscle, hematoma and bleeding (check drains), wound breakdown and infection, phantom limb pain.",
+    postop:
+      "Epidural hydromorphone 50 mcg/mL at 50–200 mcg/h or spinal opioid; multimodal nonopioids with bolus or PCA opioids and continuous nerve blocks where possible. Watch drains for hematoma and bleeding; CXR if a CVP was placed; glucose control; DVT prophylaxis.",
+    sources: ["jaffe6-10.6"],
+    related: [
+      "setup-above-knee-amputation",
+      "setup-syme-amputation",
+      "block-popliteal-sciatic",
+    ],
+  },
+  {
+    id: "setup-thigh-fasciotomy",
+    title: "Fasciotomy of the thigh: case setup",
+    aliases: [
+      "thigh fasciotomy",
+      "thigh compartment syndrome",
+      "necrotizing fasciitis thigh debridement",
+    ],
+    summary:
+      "An emergency: GA in septic necrotizing fasciitis (vasopressors, invasive lines, DIC care); otherwise spinal is possible if the surgeon agrees; protect kidneys from myoglobin.",
+    jaffeSection: "10.6",
+    procedure:
+      "Three thigh compartments; release after crush injury, comminuted fracture, prolonged vascular surgery with thigh ischemia, or infection. Anterolateral incision releases the anterior and posterior compartments with debridement of necrotic tissue; a medial incision releases the adductors; wounds left open with negative-pressure dressings for staged debridement, closure or grafting; an ipsilateral femur fracture may be fixed at the same time. Supine or lateral. 1.5–2 h; blood loss 250–500 mL; ICU after acute polytrauma. Hypotension and fluid loss common; nerve deficit if delayed; fat embolism with femur fracture; pain score 7–8.",
+    preop:
+      "Compartment syndrome (often no systemic disease) or necrotizing fasciitis (rapidly life-threatening, often with rhabdomyolysis and DIC; it can also cause compartment syndrome). Sepsis is uniform in necrotizing fasciitis: antibiotics and support with dopamine 5–15 mcg/kg/min or epinephrine 0.02–0.25 mcg/kg/min guided by invasive monitoring. Document distal nerve and perfusion deficits. With infection expect DIC: CBC, PT, PTT, fibrinogen, fibrin split products, platelets; correct factors during surgery. Myoglobinuria is suggested by urine dipstick-positive for blood without red cells. Hct; serial potassium with active diuresis. Compartment syndrome is an emergency treated within minutes of recognition (pressure normally 30 mm Hg or less; diastolic pressure minus compartment pressure should exceed 30 mm Hg).",
+    room: "Standard monitors and urine output; arterial line (PPV, ABG) and CVP or PA catheter with ScvO₂/SvO₂ for necrotizing fasciitis. IV 16 gauge × 1 (compartment syndrome) or 14–16 gauge × 2 (necrotizing fasciitis); balanced salt 4–6 mL/kg/h; third-space and blood losses may be significant.",
+    airway:
+      "Most surgeons prefer no regional block so they can follow neurologic status; otherwise spinal or epidural suits compartment release (usually under 1 h) unless there is DIC or systemic infection: T10 to S2, spinal 0.5% bupivacaine 12.5–15 mg or epidural 2% lidocaine with epinephrine 1:200,000 12–15 mL in divided doses. Sepsis and instability with necrotizing fasciitis usually mandate GETA; standard induction.",
+    maintenance:
+      "Standard maintenance. Protect the kidneys from myoglobin: keep circulating volume adequate, mannitol 0.25 g/kg IV for osmotic diuresis, furosemide 10–100 mg if needed, and replace urine output with balanced salt guided by invasive monitoring. Consider postop ventilation with impaired oxygenation or ongoing instability; ondansetron and dexamethasone.",
+    positioning:
+      "Supine (lateral for some thigh releases); check and pad pressure points and protect the eyes. Wounds are left open under negative-pressure dressings.",
+    concerns:
+      "DIC, renal failure from rhabdomyolysis, hypo- and hyperkalemia, sepsis and ARDS, hypotension and fluid loss, nerve deficit if decompression is delayed, fat embolism with a femur fracture.",
+    postop:
+      "PCA or epidural analgesia with multimodal nonopioids and nerve blocks where possible. Hct, electrolytes, UA (dipstick and microscopy); in sepsis PT, PTT, fibrin split products and platelets. Return for redebridement, delayed closure or grafting.",
+    sources: ["jaffe6-10.6"],
+    related: ["setup-leg-fasciotomy", "setup-femoral-im-nail", "hemorrhage"],
+  },
+  {
+    id: "setup-leg-fasciotomy",
+    title: "Four-compartment fasciotomy of the leg: case setup",
+    aliases: [
+      "leg fasciotomy",
+      "four-compartment fasciotomy",
+      "lower leg compartment syndrome",
+      "calf fasciotomy",
+    ],
+    summary:
+      "An emergency, often short (30 min or more): many surgeons avoid regional so they can follow the nerves; GA for sepsis or instability; mannitol and fluids for myoglobinuria.",
+    jaffeSection: "10.6",
+    procedure:
+      "Decompression of the anterior, lateral, deep posterior and superficial posterior compartments through medial (just behind the tibia) and lateral incisions; wounds rarely closed, negative-pressure dressing and splint; staged debridement, delayed closure or grafting; often with fracture fixation or vascular repair. Supine. 30 min or more; blood loss about 100 mL; toe pulse oximetry for vascular monitoring afterward. Myonecrosis 50%; thrombophlebitis 10–20%; infection 10–15%; pain score 3.",
+    preop:
+      "Compartment syndrome (often no systemic disease) or necrotizing fasciitis (rapidly life-threatening, often with rhabdomyolysis and DIC; it can also cause compartment syndrome). Sepsis is uniform in necrotizing fasciitis: antibiotics and support with dopamine 5–15 mcg/kg/min or epinephrine 0.02–0.25 mcg/kg/min guided by invasive monitoring. Document distal nerve and perfusion deficits. With infection expect DIC: CBC, PT, PTT, fibrinogen, fibrin split products, platelets; correct factors during surgery. Myoglobinuria is suggested by urine dipstick-positive for blood without red cells. Hct; serial potassium with active diuresis. Compartment syndrome is an emergency treated within minutes of recognition (pressure normally 30 mm Hg or less; diastolic pressure minus compartment pressure should exceed 30 mm Hg).",
+    room: "Standard monitors and urine output; arterial line (PPV, ABG) and CVP or PA catheter with ScvO₂/SvO₂ for necrotizing fasciitis. IV 16 gauge × 1 (compartment syndrome) or 14–16 gauge × 2 (necrotizing fasciitis); balanced salt 4–6 mL/kg/h; third-space and blood losses may be significant.",
+    airway:
+      "Most surgeons prefer no regional block so they can follow neurologic status; otherwise spinal or epidural suits compartment release (usually under 1 h) unless there is DIC or systemic infection: T10 to S2, spinal 0.5% bupivacaine 12.5–15 mg or epidural 2% lidocaine with epinephrine 1:200,000 12–15 mL in divided doses. Sepsis and instability with necrotizing fasciitis usually mandate GETA; standard induction.",
+    maintenance:
+      "Standard maintenance. Protect the kidneys from myoglobin: keep circulating volume adequate, mannitol 0.25 g/kg IV for osmotic diuresis, furosemide 10–100 mg if needed, and replace urine output with balanced salt guided by invasive monitoring. Consider postop ventilation with impaired oxygenation or ongoing instability; ondansetron and dexamethasone.",
+    positioning:
+      "Supine (lateral for some thigh releases); check and pad pressure points and protect the eyes. Wounds are left open under negative-pressure dressings.",
+    concerns:
+      "DIC, renal failure from rhabdomyolysis, hypo- and hyperkalemia, sepsis and ARDS, hypotension and fluid loss, nerve deficit if decompression is delayed, fat embolism with a femur fracture.",
+    postop:
+      "PCA or epidural analgesia with multimodal nonopioids and nerve blocks where possible. Hct, electrolytes, UA (dipstick and microscopy); in sepsis PT, PTT, fibrin split products and platelets. Return for redebridement, delayed closure or grafting.",
+    sources: ["jaffe6-10.6"],
+    related: [
+      "setup-thigh-fasciotomy",
+      "setup-tibial-plateau-orif",
+      "setup-tibial-im-nail",
+    ],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({
