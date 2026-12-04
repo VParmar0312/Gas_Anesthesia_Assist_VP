@@ -12199,6 +12199,107 @@ export const caseSetups: CaseSetup[] = [
     sources: ["jaffe6-12.1"],
     related: ["setup-pediatric-avm", "setup-csf-shunt"],
   },
+  {
+    id: "setup-strabismus",
+    title: "Strabismus surgery (pediatric): case setup",
+    aliases: [
+      "strabismus surgery",
+      "strabismus repair",
+      "eye muscle surgery",
+      "recession resection",
+      "adjustable suture strabismus",
+      "esotropia surgery",
+      "exotropia surgery",
+    ],
+    summary:
+      "The commonest pediatric eye operation, 20–90 min: anticholinergic ready for the oculocardiac reflex, no succinylcholine within 20 min of forced duction testing, aggressive PONV prophylaxis (45–85% untreated), watch for emergence delirium.",
+    jaffeSection: "12.2",
+    procedure:
+      "Recession, marginal myotomy or spacer to weaken; resection, advancement or plication to strengthen; or transposition of recti or obliques, through limbal or fornix incisions (fornix is more comfortable). Forced duction testing distinguishes paresis from restriction: succinylcholine contracts extraocular muscles for 15–20 min, so wait at least 20 min or use another relaxant (relaxants can also confuse the test). Eyes diverge under GA, so preop measurements matter. Adjustable sutures (tied after waking, same or next day) in cooperative older children; minimally invasive keyhole technique reduces pain. Topical or conjunctival antibiotics; topical tetracaine before and after reduces pain. 20–90 min; blood loss minimal; home within hours. Pain score 2–4.",
+    preop:
+      "Usually healthy, but strabismus is linked to cerebral palsy, prematurity, craniofacial syndromes (Apert, Crouzon, Pfeiffer), trisomy 21, fetal alcohol syndrome and neuromuscular disease: evaluate carefully and take a family anesthetic history. It is no longer considered an independent malignant hyperthermia risk.",
+    room: "Standard monitors and temperature. IV 20–22 gauge; balanced salt for deficit plus maintenance (30 mL/kg reduces PONV after long fasting). Atropine or glycopyrrolate 0.01–0.02 mg/kg drawn up; oral tube or flexible LMA secured to the mandible; head of bed turned 180°.",
+    airway:
+      "GETA or LMA after standard pediatric induction. Do forced duction testing before any relaxant; rocuronium 0.6 mg/kg may then facilitate intubation. Secure the tube or LMA well: drape removal and moving between eyes cause accidental extubation.",
+    maintenance:
+      "Inhalational or TIVA; avoid N₂O (highly emetogenic). Propofol 150–200 mcg/kg/min may need relaxation or remifentanil to keep the patient still (both increase OCR). A stable deep plane keeps the eyes still and conjugate. Oculocardiac reflex (traction on extraocular muscles or levator, or pressure on the globe; trigeminal afferent, vagal efferent): bradycardia, AV block, ventricular ectopy, even asystole; it fades with repeated manipulation. Have atropine or glycopyrrolate 0.01–0.02 mg/kg ready (pretreatment attenuates it); treat by releasing traction or pressure and giving the anticholinergic, rarely epinephrine 1–10 mcg/kg. Hypercarbia, light anesthesia, propofol and remifentanil make it more likely; sevoflurane less. The oculorespiratory reflex can stop spontaneous breathing under an LMA. Multimodal analgesia to limit opioids: acetaminophen 30–40 mg/kg rectally or 10–15 mg/kg IV and fentanyl 1–2 mcg/kg IV. Children with OCR have more PONV. PONV prophylaxis with ondansetron 0.1 mg/kg (max 4 mg) plus dexamethasone 0.15 mg/kg (max 5 mg); 'super' hydration with 30 mL/kg crystalloid also reduces PONV (avoid when pulmonary edema is a risk, e.g., extreme prematurity). Deep extubation if the surgeon asks: deepen sevoflurane or TIVA until suctioning provokes no response with steady spontaneous breathing, remove the tube or LMA, place an oral airway and let the child wake undisturbed, watching for laryngospasm.",
+    positioning:
+      "Supine ± shoulder roll, head of bed turned 180° away from the anesthesiologist; watch the tube and LMA when the surgeon moves between eyes; pad pressure points.",
+    concerns:
+      "Oculocardiac reflex and asystole, oculorespiratory reflex, PONV, emergence delirium, accidental extubation, laryngospasm after deep extubation.",
+    postop:
+      "Even with prophylaxis up to 10% vomit: rescue with metoclopramide 0.1 mg/kg (max 10 mg) or promethazine 0.25–1 mg/kg (over 2 years, max 25 mg). Emergence delirium (10–80%): dexmedetomidine 0.5–1 mcg/kg IV over 10 min or clonidine 1–2 mcg/kg IV reduce it (ketamine 1–2 mg/kg also, at the cost of a longer PACU stay); a sub-Tenon block by the surgeon may help; treat with fentanyl 0.2–0.5 mcg/kg or propofol 1 mg/kg IV. Acetaminophen 10–15 mg/kg PO every 4 h; opioids in PACU if needed; NSAIDs usually avoided intraop (bleeding) but may be discussed for postop use. Home within hours; patches rarely needed.",
+    sources: ["jaffe6-12.2"],
+    related: ["setup-rop-laser", "setup-ptosis", "ponv"],
+  },
+  {
+    id: "setup-rop-laser",
+    title:
+      "Retinopathy of prematurity laser photocoagulation and pediatric eye exam under anesthesia: case setup",
+    aliases: [
+      "ROP laser",
+      "retinopathy of prematurity",
+      "laser photocoagulation pediatric",
+      "exam under anesthesia eye",
+      "EUA eye",
+      "intravitreal injection pediatric",
+      "anti-VEGF injection infant",
+      "fluorescein angiography pediatric",
+    ],
+    summary:
+      "Premature infants, often under 1000 g with lung, heart and brain comorbidity: mask exam may convert to GETA; controlled ventilation may be needed even for brief procedures; apnea monitoring afterward.",
+    jaffeSection: "12.2",
+    procedure:
+      "Indirect ophthalmoscope laser photocoagulation ablates abnormal retina for severe ROP, retinal tears, familial exudative vitreoretinopathy, incontinentia pigmenti and other vascular disorders: 5 min for a single tear to about an hour per eye for severe ROP (scatter PRP 20–60 min). Often with intravitreal steroid or anti-VEGF injection (speculum, povidone-iodine, 1–4 mm from the limbus by age) and fluorescein angiography (the anesthesiologist pushes IV fluorescein while the surgeon films). Complications: off-target burns (cornea, iris, lens), choroidal effusion, cataract, new tears, hemorrhage, anterior segment ischemia. The initial exam is often under mask anesthesia, converting to GETA if treatment is needed; NICU infants may be treated at the bedside. Cooperative adolescents may have PRP under MAC with a retrobulbar block.",
+    preop:
+      "High-risk groups: infants, often premature, and trauma patients. ROP screening covers infants at 30 weeks' gestation or less or under 1500 g from 4–6 weeks of age; infants needing surgery may weigh under 1000 g with intraventricular hemorrhage, pulmonary hypertension, congenital heart disease and lung disease. Postop apnea is common under 52–60 weeks postconceptual age: admit term infants under 48 weeks and premature or comorbid infants under 52–60 weeks for apnea monitoring; even minor procedures may need controlled ventilation afterward. Craniofacial syndromes and mucopolysaccharidoses: difficult airway. Alport syndrome: renal failure and myopathy (avoid succinylcholine). Trisomy 21, Marfan and Ehlers-Danlos: valvular heart disease. Phakomatoses (neurofibromatosis, Sturge-Weber, tuberous sclerosis): seizures and neurologic involvement. Systemic effects of eye drops: cyclopentolate (atropine-like toxicity: hyperthermia, tachycardia, delirium; plasma cholinesterase inhibition), phenylephrine (hypertension, arrhythmia, pulmonary edema, arrest), acetylcholine (bradycardia, hypotension, bronchospasm), pilocarpine (GI upset, sweating), timolol and levobunolol (bronchospasm, bradycardia, hypotension, neonatal apnea).",
+    room: "Standard monitors, temperature (especially premature infants), train-of-four. IV 20–22 gauge; balanced salt for deficit plus maintenance. Tube or flexible LMA secured to the mandible away from the field; head of bed turned 180°; anticholinergics drawn up; caffeine available for apnea-prone infants.",
+    airway:
+      "Mask anesthesia allows a good exam if deep enough for the eyes to return to midline (not 'sundowning' or disconjugate); even small premature infants may tolerate a brief mask exam. If treatment is needed, obtain IV access and intubate (rocuronium 0.6 mg/kg); very premature infants or those with hydrocephalus or major intraventricular hemorrhage may need controlled ventilation even for a short exam. Anticholinergic (atropine or glycopyrrolate 0.01–0.02 mg/kg) available.",
+    maintenance:
+      "Inhalational or TIVA; avoid N₂O if sulfur hexafluoride or perfluoropropane gas will be used or was used in the past 6 weeks (and it is highly emetogenic). Neuromuscular blockade gives a motionless field without a depth of anesthesia that could drop BP and retinal perfusion. Propofol 150–200 mcg/kg/min may need relaxation or remifentanil (which raises OCR risk). Oculocardiac reflex (traction on extraocular muscles or levator, or pressure on the globe; trigeminal afferent, vagal efferent): bradycardia, AV block, ventricular ectopy, even asystole; it fades with repeated manipulation. Have atropine or glycopyrrolate 0.01–0.02 mg/kg ready (pretreatment attenuates it); treat by releasing traction or pressure and giving the anticholinergic, rarely epinephrine 1–10 mcg/kg. Hypercarbia, light anesthesia, propofol and remifentanil make it more likely; sevoflurane less. The oculorespiratory reflex can stop spontaneous breathing under an LMA. Acetaminophen 30–40 mg/kg rectally or 10–15 mg/kg IV with fentanyl 1–2 mcg/kg; PONV prophylaxis with ondansetron 0.1 mg/kg (max 4 mg) plus dexamethasone 0.15 mg/kg (max 5 mg); 'super' hydration with 30 mL/kg crystalloid also reduces PONV (avoid when pulmonary edema is a risk, e.g., extreme prematurity). Lidocaine 1 mg/kg IV 3 min before extubation limits coughing; suction the stomach before extubation; keep IOP stable at extubation as at induction. Deep extubation if the surgeon asks: deepen sevoflurane or TIVA until suctioning provokes no response with steady spontaneous breathing, remove the tube or LMA, place an oral airway and let the child wake undisturbed, watching for laryngospasm.",
+    positioning:
+      "Supine ± shoulder roll, head of bed turned 180°; temperature protection for premature infants; pad pressure points.",
+    concerns:
+      "Postop apnea and need for ventilation in premature infants, hypothermia, oculocardiac reflex, systemic effects of eye drops, hypotension compromising retinal perfusion, accidental extubation.",
+    postop:
+      "Ex-premature infants may need ICU monitoring or ventilation for apnea (caffeine 10 mg/kg IV may protect). Emergence delirium (10–80%): dexmedetomidine 0.5–1 mcg/kg IV over 10 min or clonidine 1–2 mcg/kg IV reduce it (ketamine 1–2 mg/kg also, at the cost of a longer PACU stay); a sub-Tenon block by the surgeon may help; treat with fentanyl 0.2–0.5 mcg/kg or propofol 1 mg/kg IV. Dexmedetomidine with ketamine reduced delirium, OCR, pain and analgesic needs in one study. Acetaminophen 10 mg/kg PO every 4 h; opioids in PACU if needed; NSAIDs usually avoided intraop (bleeding) but may be discussed for postop use. Eye patches or arm restraints may be needed.",
+    sources: ["jaffe6-12.2"],
+    related: ["setup-pediatric-vitrectomy", "setup-strabismus"],
+  },
+  {
+    id: "setup-pediatric-vitrectomy",
+    title:
+      "Pediatric vitrectomy, scleral buckle and open globe repair: case setup",
+    aliases: [
+      "pediatric vitrectomy",
+      "infant vitrectomy",
+      "scleral buckle pediatric",
+      "pediatric retinal detachment",
+      "pediatric open globe",
+      "penetrating eye injury child",
+    ],
+    summary:
+      "Motionless field with GETA and relaxation, no coughing or bucking at emergence; open globe trauma pits aspiration risk against IOP (high-dose rocuronium rather than succinylcholine when the eye is at stake; calm the child first); no N₂O with intraocular gas.",
+    jaffeSection: "12.2",
+    procedure:
+      "Three-port 23- or 25-gauge pars plana sclerotomies (pars plicata 1 mm from the limbus under 2 years): infusion cannula maintains pressure while a lighted instrument and cutter remove the vitreous under the microscope, ± silicone oil; subconjunctival cefazolin and dexamethasone at the end (painful). Indications: severe ROP, retinal detachment, nonaccidental trauma, persistent hyperplastic primary vitreous, genetic retinal disease, tumors. Vitrectomy under 1 year is the least forgiving eye surgery (GETA with paralysis, no table movement). 45–75 min; a scleral buckle (isolating all four recti: extreme bradycardia or asystole, more pain) adds 30–45 min; proliferative vitreoretinopathy brings returns at 6–12 weeks and silicone removal 6 weeks–6 months later. Complications: corneal edema, redetachment, raised IOP, hypotony, endophthalmitis, hemorrhage. Eye patches or arm restraints may be needed.",
+    preop:
+      "High-risk groups: infants, often premature, and trauma patients. ROP screening covers infants at 30 weeks' gestation or less or under 1500 g from 4–6 weeks of age; infants needing surgery may weigh under 1000 g with intraventricular hemorrhage, pulmonary hypertension, congenital heart disease and lung disease. Postop apnea is common under 52–60 weeks postconceptual age: admit term infants under 48 weeks and premature or comorbid infants under 52–60 weeks for apnea monitoring; even minor procedures may need controlled ventilation afterward. Craniofacial syndromes and mucopolysaccharidoses: difficult airway. Alport syndrome: renal failure and myopathy (avoid succinylcholine). Trisomy 21, Marfan and Ehlers-Danlos: valvular heart disease. Phakomatoses (neurofibromatosis, Sturge-Weber, tuberous sclerosis): seizures and neurologic involvement. Systemic effects of eye drops: cyclopentolate (atropine-like toxicity: hyperthermia, tachycardia, delirium; plasma cholinesterase inhibition), phenylephrine (hypertension, arrhythmia, pulmonary edema, arrest), acetylcholine (bradycardia, hypotension, bronchospasm), pilocarpine (GI upset, sweating), timolol and levobunolol (bronchospasm, bradycardia, hypotension, neonatal apnea). Open globe: rule out other life-threatening injuries; crying, rubbing and IV placement raise IOP and can extrude ocular contents; oral midazolam 0.5 mg/kg can calm the child for IV access.",
+    room: "Standard monitors, temperature (especially premature infants), train-of-four. IV 20–22 gauge; balanced salt for deficit plus maintenance. Tube or flexible LMA secured to the mandible away from the field; head of bed turned 180°; anticholinergics drawn up; caffeine available for apnea-prone infants.",
+    airway:
+      "GETA with neuromuscular blockade for infant vitrectomy and open globe emergencies. Open globe: balance aspiration risk against IOP. Without an IV, inhalational induction (no mask pressure on the eye) or IM ketamine (± succinylcholine or rocuronium). Succinylcholine raises IOP transiently by 7–12 mm Hg for 5–6 min (coughing can raise it to 40 mm Hg or more; deep anesthesia does not reliably blunt it); high-dose rocuronium 1–2 mg/kg is slower but does not raise IOP. Etomidate or propofol with lidocaine 1 mg/kg and/or fentanyl for a deep plane before laryngoscopy; the surgeon can shield the eye during induction.",
+    maintenance:
+      "Inhalational or TIVA; avoid N₂O if sulfur hexafluoride or perfluoropropane gas will be used or was used in the past 6 weeks (and it is highly emetogenic). Neuromuscular blockade gives a motionless field without a depth of anesthesia that could drop BP and retinal perfusion. Propofol 150–200 mcg/kg/min may need relaxation or remifentanil (which raises OCR risk). Oculocardiac reflex (traction on extraocular muscles or levator, or pressure on the globe; trigeminal afferent, vagal efferent): bradycardia, AV block, ventricular ectopy, even asystole; it fades with repeated manipulation. Have atropine or glycopyrrolate 0.01–0.02 mg/kg ready (pretreatment attenuates it); treat by releasing traction or pressure and giving the anticholinergic, rarely epinephrine 1–10 mcg/kg. Hypercarbia, light anesthesia, propofol and remifentanil make it more likely; sevoflurane less. The oculorespiratory reflex can stop spontaneous breathing under an LMA. Acetaminophen 30–40 mg/kg rectally or 10–15 mg/kg IV with fentanyl 1–2 mcg/kg; PONV prophylaxis with ondansetron 0.1 mg/kg (max 4 mg) plus dexamethasone 0.15 mg/kg (max 5 mg); 'super' hydration with 30 mL/kg crystalloid also reduces PONV (avoid when pulmonary edema is a risk, e.g., extreme prematurity). Lidocaine 1 mg/kg IV 3 min before extubation limits coughing; suction the stomach before extubation; keep IOP stable at extubation as at induction. Deep extubation if the surgeon asks: deepen sevoflurane or TIVA until suctioning provokes no response with steady spontaneous breathing, remove the tube or LMA, place an oral airway and let the child wake undisturbed, watching for laryngospasm.",
+    positioning:
+      "Supine ± shoulder roll, head of bed turned 180°; no movement of the table during infant vitrectomy; pad pressure points; protect the other eye.",
+    concerns:
+      "Coughing or bucking (raised IOP, extrusion), aspiration in trauma, oculocardiac reflex and asystole with scleral buckle, N₂O with intraocular gas, postop apnea in premature infants, PONV and emergence delirium.",
+    postop:
+      "Ex-premature infants may need ICU monitoring or ventilation for apnea (caffeine 10 mg/kg IV may protect). Emergence delirium (10–80%): dexmedetomidine 0.5–1 mcg/kg IV over 10 min or clonidine 1–2 mcg/kg IV reduce it (ketamine 1–2 mg/kg also, at the cost of a longer PACU stay); a sub-Tenon block by the surgeon may help; treat with fentanyl 0.2–0.5 mcg/kg or propofol 1 mg/kg IV. Dexmedetomidine with ketamine reduced delirium, OCR, pain and analgesic needs in one study. Acetaminophen 10 mg/kg PO every 4 h; opioids in PACU if needed; NSAIDs usually avoided intraop (bleeding) but may be discussed for postop use. Eye patches or arm restraints may be needed.",
+    sources: ["jaffe6-12.2"],
+    related: ["setup-rop-laser", "setup-open-globe", "setup-retinal-surgery"],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({

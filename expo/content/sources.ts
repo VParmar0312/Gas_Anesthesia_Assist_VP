@@ -976,6 +976,21 @@ Object.assign(sources, {
   },
 });
 
+// M-J12.2 pediatric ophthalmic surgery (read 4 December 2026; file 2255_).
+Object.assign(sources, {
+  "jaffe6-12.2": {
+    id: "jaffe6-12.2",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., chapter 12.2 (Pediatric Ophthalmic Surgery)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; strabismus surgery, pediatric vitreoretinal surgery, laser photocoagulation, vitrectomy and open globe procedures",
+    url: "",
+    checked: "2026-12-04",
+    scope:
+      "Oculocardiac and oculorespiratory reflexes, forced duction testing and succinylcholine, PONV and emergence delirium in children, premature infant apnea, open globe induction and IOP, intraocular gas and N2O, systemic effects of eye drops",
+  },
+});
+
 // M-J1.4 carotid endarterectomy (read 3 December 2026; file 300_).
 Object.assign(sources, {
   "jaffe6-1.4": {

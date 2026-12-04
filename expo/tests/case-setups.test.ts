@@ -1136,3 +1136,20 @@ test("M-J12.1 pediatric neurosurgery setups carry Jaffe's key facts", () => {
   }
   assert.equal(caseSetups.filter((x) => x.jaffeSection === "12.1").length, 6);
 });
+
+test("M-J12.2 pediatric ophthalmic setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(g("setup-strabismus").procedure, /at least 20 min/);
+  assert.match(g("setup-strabismus").maintenance, /0\.01–0\.02 mg\/kg/);
+  assert.match(g("setup-pediatric-vitrectomy").airway, /1–2 mg\/kg/);
+  assert.match(g("setup-rop-laser").preop, /52–60 weeks/);
+  for (const id of [
+    "setup-strabismus",
+    "setup-rop-laser",
+    "setup-pediatric-vitrectomy",
+  ]) {
+    const all = Object.values(g(id)).join(" ");
+    assert.doesNotMatch(all, /1\.02 mg\/kg/);
+  }
+  assert.equal(caseSetups.filter((x) => x.jaffeSection === "12.2").length, 3);
+});
