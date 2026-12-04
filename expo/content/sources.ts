@@ -886,6 +886,21 @@ Object.assign(sources, {
   },
 });
 
+// M-J11.1 facial cosmetic surgery (read 4 December 2026; files 2042_ and 2175_).
+Object.assign(sources, {
+  "jaffe6-11.1": {
+    id: "jaffe6-11.1",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., chapter 11.1 (Facial Cosmetic Surgery)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; facelift, neck and midface lift, brow lift, blepharoplasty, rhinoplasty, facial laser resurfacing",
+    url: "",
+    checked: "2026-12-04",
+    scope:
+      "Tumescent local anesthesia, hematoma prevention (BP control, antiemetics, smooth emergence), facial nerve monitoring, oculocardiac reflex, throat packs for rhinoplasty, laser fire and eye safety",
+  },
+});
+
 // M-J1.4 carotid endarterectomy (read 3 December 2026; file 300_).
 Object.assign(sources, {
   "jaffe6-1.4": {

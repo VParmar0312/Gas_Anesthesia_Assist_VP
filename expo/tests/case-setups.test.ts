@@ -1046,3 +1046,21 @@ test("M-J10.6 lower leg, ankle and foot setups carry Jaffe's key facts", () => {
   assert.doesNotMatch(g("setup-above-knee-amputation").airway, /5% lidocaine/);
   assert.equal(caseSetups.filter((x) => x.jaffeSection === "10.6").length, 19);
 });
+
+test("M-J11.1 facial cosmetic setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(g("setup-facelift").procedure, /5–7 times/);
+  assert.match(g("setup-facelift").postop, /rule out hematoma/);
+  assert.match(g("setup-blepharoplasty").maintenance, /atropine 0\.5 mg/);
+  assert.match(g("setup-rhinoplasty").maintenance, /throat pack/);
+  assert.match(g("setup-facial-laser-resurfacing").room, /2 cm/);
+  for (const id of [
+    "setup-facelift",
+    "setup-blepharoplasty",
+    "setup-rhinoplasty",
+  ]) {
+    assert.ok(g(id).sources.includes("jaffe6-3.0"));
+    assert.ok(g(id).sources.includes("jaffe6-11.1"));
+  }
+  assert.equal(caseSetups.filter((x) => x.jaffeSection === "11.1").length, 2);
+});

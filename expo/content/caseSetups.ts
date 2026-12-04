@@ -5167,21 +5167,21 @@ export const caseSetups: CaseSetup[] = [
       "Cocaine pledgets and epinephrine infiltration; LMA preferred; packed nose means a mouth breather at extubation: suction carefully, no mask pressure on the nose.",
     jaffeSection: "3.0",
     procedure:
-      "Nose cocainized with 4% cocaine pledgets for 5–10 min, then 1% lidocaine with epinephrine 1:100,000; septoplasty through a hemitransfixion incision and submucoperichondrial flaps, resecting or morselizing cartilage and bone; rhinoplasty adds tip work, hump reduction and osteotomies; turbinate surgery as needed; nasal packs and splints. Septoplasty often under local with sedation. 1–2.5 h (1–3 h for rhinoplasty); blood loss 25–100 mL. Cefazolin 2 g while packs are in; dexamethasone. Septal perforation 5%, bleeding 4%.",
+      "Nose cocainized with 4% cocaine pledgets for 5–10 min, then 1% lidocaine with epinephrine 1:100,000; septoplasty through a hemitransfixion incision and submucoperichondrial flaps, resecting or morselizing cartilage and bone; rhinoplasty adds tip work, hump reduction and osteotomies; turbinate surgery as needed; nasal packs and splints. Septoplasty often under local with sedation. 1–2.5 h (1–3 h for rhinoplasty); blood loss 25–100 mL. Cefazolin 2 g while packs are in; dexamethasone. Septal perforation 5%, bleeding 4%. Jaffe 11.1 (plastic surgery chapter): tip and dorsum reduction or augmentation with synthetic implants or grafts (cartilage from ear concha, septum or rib; bone from cranium, iliac crest or rib; dermis from the groin; temporoparietal fascia); open (transcolumellar) or closed (intranasal) approach; most blood loss comes with the digital completion of nasal osteotomies. Blood loss: tip about 20 mL, dorsum with osteotomies 75–150 mL, plus about 50 mL for septoplasty; 1–2.5 h; cefazolin 2 g IV; nasal splint ± packing (out at 24–72 h).",
     preop:
       "Usually outpatients, young and healthy; some rhinoplasty, septoplasty and turbinate patients have OSA (avoid or limit sedation). Control hypertension first (hematoma risk); ECG in older patients; cocaine may be contraindicated with heart disease. Optimize reactive airway disease (coughing and straining cause bleeding). Diabetes and rheumatologic disease bring bruising, infection and slow healing. NSAIDs, aspirin, ginkgo, echinacea and vitamin E stopped at least 2 weeks before. Acetaminophen 500–1000 mg PO; aprepitant 40–80 mg PO for severe PONV history. Recent nasal fracture: possible head injury, and swallowed blood makes a full stomach. Psychologic disturbance is common in patients presenting for nasal surgery.",
     room: "Standard monitors. One 20 G IV; balanced salt 2–3 mL/kg/h; blood loss usually minimal (surgical hemostasis, epinephrine, sometimes cocaine). Esmolol (0.5–1 mg/kg boluses) for tachycardia and arrhythmias from vasoconstrictors; labetalol.",
     airway:
       "Local with IV sedation or general anesthesia, by patient wish and surgeon comfort. MAC avoids malignant hyperthermia triggers, emergence phenomena and much PONV, but without access to the airway it is often harder than GA; keep FiO₂ at 0.3 or less (fire). GA: propofol 1–2 mg/kg; a flexible LMA is strongly preferred over a tube (oral RAE or reinforced tube otherwise), taped midline; spontaneous or controlled ventilation. A mouth (throat) pack if GA is used.",
     maintenance:
-      "TIVA preferred: propofol 80–150 mcg/kg/min lowers BP without reflex tachycardia and cuts PONV; remifentanil 0.1–0.25 mcg/kg/min for stability and a smooth, quick wake-up. A moderate degree of hypotension is essential.",
+      "TIVA preferred: propofol 80–150 mcg/kg/min lowers BP without reflex tachycardia and cuts PONV; remifentanil 0.1–0.25 mcg/kg/min for stability and a smooth, quick wake-up. A moderate degree of hypotension is essential. Jaffe 11.1: a throat pack prevents swallowing or aspirating blood when pooling is expected (osteotomies), and such cases are safer under GA; many rhinoplasties are done under local or nasociliary and infraorbital blocks with sedation. Vasoconstriction with oxymetazoline in holding or soaked packs (cocaine, epinephrine or oxymetazoline). With the table turned 180°: oral tube toward the foot, shoulder roll, neck extended, scleral lubricant and shields. Suction the stomach through an OG tube and remove the throat pack before extubation.",
     positioning:
       "Head raised 15–30°, table turned 90–180°; arms tucked and padded; the surgeon protects the eyes as preferred.",
     concerns:
       "Tachycardia and arrhythmias from cocaine and epinephrine (worse with coronary disease); bleeding; septal perforation.",
     postop:
-      "Prevent PONV aggressively: ondansetron 4–8 mg with dexamethasone 8–10 mg (dexamethasone is routine in facial cosmetic surgery), more agents in high-risk patients. Avoid hypertension, bucking and coughing at emergence (the LMA helps) to prevent hematoma. Laryngospasm or negative-pressure pulmonary edema: open the airway, oxygen, CPAP or intubation with PEEP, manage fluids. Occult bleeding is swallowed (aspiration risk; may need repacking); labetalol 0.1–0.2 mg/kg IV boluses for hypertensive responses. Fentanyl 25–50 mcg as needed; acetaminophen and NSAIDs if the surgeon agrees. The packed nose makes the patient an obligate mouth breather: suction the oropharynx carefully, keep the mask off the nose, an oral airway after extubation, full return of reflexes before removing the airway device. PACU then home.",
-    sources: ["jaffe6-3.0"],
+      "Prevent PONV aggressively: ondansetron 4–8 mg with dexamethasone 8–10 mg (dexamethasone is routine in facial cosmetic surgery), more agents in high-risk patients. Avoid hypertension, bucking and coughing at emergence (the LMA helps) to prevent hematoma. Laryngospasm or negative-pressure pulmonary edema: open the airway, oxygen, CPAP or intubation with PEEP, manage fluids. Occult bleeding is swallowed (aspiration risk; may need repacking); labetalol 0.1–0.2 mg/kg IV boluses for hypertensive responses. Fentanyl 25–50 mcg as needed; acetaminophen and NSAIDs if the surgeon agrees. The packed nose makes the patient an obligate mouth breather: suction the oropharynx carefully, keep the mask off the nose, an oral airway after extubation, full return of reflexes before removing the airway device. PACU then home. Jaffe 11.1: keep PONV minimal, head of bed up, and nothing pressing on the nose (e.g., an oxygen mask); most go home the same day.",
+    sources: ["jaffe6-3.0", "jaffe6-11.1"],
     related: [
       "setup-endoscopic-sinus",
       "setup-facelift",
@@ -5192,26 +5192,34 @@ export const caseSetups: CaseSetup[] = [
   {
     id: "setup-facelift",
     title: "Rhytidectomy (facelift): case setup",
-    aliases: ["facelift", "rhytidectomy", "neck lift", "lower facelift"],
+    aliases: [
+      "facelift",
+      "rhytidectomy",
+      "neck lift",
+      "lower facelift",
+      "midface lift",
+      "SMAS facelift",
+      "meloplasty",
+    ],
     summary:
       "No relaxants (facial nerve twitches are watched); tube or LMA at the midline of the lower lip and prepped into the field; hematoma is the main complication: no hypertension or coughing.",
     jaffeSection: "3.0",
     procedure:
-      "Bilateral pre- and postauricular incisions with a small submental incision for fat and platysma, dissecting near facial nerve branches while an assistant watches for twitches; circumferential pressure dressing and ear cotton at the end; neck drains. About 3 h; blood loss 25–50 mL. Dexamethasone 4–8 mg and cefazolin 2 g before. Hematoma needing evacuation is one of the most common complications; facial paralysis possible.",
+      "Bilateral pre- and postauricular incisions with a small submental incision for fat and platysma, dissecting near facial nerve branches while an assistant watches for twitches; circumferential pressure dressing and ear cotton at the end; neck drains. About 3 h; blood loss 25–50 mL. Dexamethasone 4–8 mg and cefazolin 2 g before. Hematoma needing evacuation is one of the most common complications; facial paralysis possible. Jaffe 11.1 (plastic surgery chapter): dissection is subcutaneous, sub-SMAS or subperiosteal (midface lift through intraoral, temporal or lower-lid incisions), often combined with a neck lift (preauricular extension, submental incision for liposuction, fat excision or platysma work); in combined sessions brow lift usually precedes neck lift and facelift, with rhinoplasty last. Klein tumescent solution (saline 1000 mL, epinephrine 1 mg, 1% lidocaine 50 mL ± 8.5% bicarbonate 12.5 mL) lets 5–7 times the usual lidocaine-with-epinephrine maximum be infiltrated subcutaneously. Facelift 4–6 h, neck lift 1–2 h, midface lift 2–4 h; blood loss under 50 mL; cefazolin 2 g IV ± methylprednisolone 125 mg IV (acyclovir when laser is added). Large expanding hematoma 1–15% (return to OR), small hematoma 10–15%, late hematoma around day 9; skin slough 14% (12.5 times higher in smokers); temporary motor nerve injury 0.1–2.6%.",
     preop:
       "Usually outpatients, young and healthy; some rhinoplasty, septoplasty and turbinate patients have OSA (avoid or limit sedation). Control hypertension first (hematoma risk); ECG in older patients; cocaine may be contraindicated with heart disease. Optimize reactive airway disease (coughing and straining cause bleeding). Diabetes and rheumatologic disease bring bruising, infection and slow healing. NSAIDs, aspirin, ginkgo, echinacea and vitamin E stopped at least 2 weeks before. Acetaminophen 500–1000 mg PO; aprepitant 40–80 mg PO for severe PONV history. Usually over 40 and healthy; smoking is a contraindication (flap necrosis, poor healing).",
     room: "Standard monitors. One 20 G IV; balanced salt 2–3 mL/kg/h; blood loss usually minimal (surgical hemostasis, epinephrine, sometimes cocaine). Esmolol (0.5–1 mg/kg boluses) for tachycardia and arrhythmias from vasoconstrictors; labetalol.",
     airway:
       "Local with IV sedation or general anesthesia, by patient wish and surgeon comfort. MAC avoids malignant hyperthermia triggers, emergence phenomena and much PONV, but without access to the airway it is often harder than GA; keep FiO₂ at 0.3 or less (fire). GA: propofol 1–2 mg/kg; a flexible LMA is strongly preferred over a tube (oral RAE or reinforced tube otherwise), taped midline; spontaneous or controlled ventilation. The surgeons prefer an LMA (protects airway and esophageal inlet); a tube can be used. Secure it at the midline of the lower lip so the face and neck are not distorted; it is prepped into the field and moved side to side for the submental incision.",
     maintenance:
-      "TIVA preferred: propofol 80–150 mcg/kg/min lowers BP without reflex tachycardia and cuts PONV; remifentanil 0.1–0.25 mcg/kg/min for stability and a smooth, quick wake-up. A moderate degree of hypotension is essential. No muscle relaxants: facial nerve branches are identified by visible twitches.",
+      "TIVA preferred: propofol 80–150 mcg/kg/min lowers BP without reflex tachycardia and cuts PONV; remifentanil 0.1–0.25 mcg/kg/min for stability and a smooth, quick wake-up. A moderate degree of hypotension is essential. No muscle relaxants: facial nerve branches are identified by visible twitches. Jaffe 11.1: the surgeon may move the oral tube side to side or prefer a nasal tube; secure it well (floss or suture around teeth is an option). Avoid relaxants when the facial nerve is monitored. Mild controlled hypotension may be requested, but treat hypertension at once (large epinephrine-containing infiltration raises the risk of hypertension, dysrhythmias and coronary spasm); some surgeons raise BP gently while checking hemostasis, with Trendelenburg for final hemostasis. Keep the patient anesthetized during the head wrap; ondansetron 4 mg plus dexamethasone 4 mg (if not diabetic) ± aprepitant 40 mg, because emesis drives hematoma; suction the oropharynx; emerge smoothly without a BP surge.",
     positioning:
       "Supine, head turned 30–45° away from the surgeon as needed, head raised 15–30°, table turned 90–180°; arms tucked and padded.",
     concerns:
       "Hematoma under the flaps from any Valsalva or hypertension; facial nerve injury; airway device moved during submental work.",
     postop:
-      "Prevent PONV aggressively: ondansetron 4–8 mg with dexamethasone 8–10 mg (dexamethasone is routine in facial cosmetic surgery), more agents in high-risk patients. Avoid hypertension, bucking and coughing at emergence (the LMA helps) to prevent hematoma. Laryngospasm or negative-pressure pulmonary edema: open the airway, oxygen, CPAP or intubation with PEEP, manage fluids. Occult bleeding is swallowed (aspiration risk; may need repacking); labetalol 0.1–0.2 mg/kg IV boluses for hypertensive responses. Fentanyl 25–50 mcg as needed; acetaminophen and NSAIDs if the surgeon agrees. Ear dressings may make it hard for the patient to hear you.",
-    sources: ["jaffe6-3.0"],
+      "Prevent PONV aggressively: ondansetron 4–8 mg with dexamethasone 8–10 mg (dexamethasone is routine in facial cosmetic surgery), more agents in high-risk patients. Avoid hypertension, bucking and coughing at emergence (the LMA helps) to prevent hematoma. Laryngospasm or negative-pressure pulmonary edema: open the airway, oxygen, CPAP or intubation with PEEP, manage fluids. Occult bleeding is swallowed (aspiration risk; may need repacking); labetalol 0.1–0.2 mg/kg IV boluses for hypertensive responses. Fentanyl 25–50 mcg as needed; acetaminophen and NSAIDs if the surgeon agrees. Ear dressings may make it hard for the patient to hear you. Jaffe 11.1: pain is the commonest complaint of a hematoma, so rule out hematoma before giving more analgesia or sedation; the light compressive dressing and drains come off at 24 h; no aspirin for 2–4 weeks.",
+    sources: ["jaffe6-3.0", "jaffe6-11.1"],
     related: ["setup-blepharoplasty", "setup-rhinoplasty", "ponv", "last"],
   },
   {
@@ -5228,22 +5236,28 @@ export const caseSetups: CaseSetup[] = [
       "Often local with sedation; GA (LMA) when combined with facelift or brow lift; avoid coughing and any rise in orbital pressure, which can threaten vision.",
     jaffeSection: "3.0",
     procedure:
-      "Upper lid: skin (and less often muscle and fat) excised along the crease under local with epinephrine. Lower lid: subciliary or transconjunctival, removing or repositioning orbital fat. 1.25 h for upper or lower, 2 h for both; blood loss under 5 mL. Dexamethasone 4–8 mg and cefazolin 2 g before. Asymmetry, dry eye, ectropion, corneal abrasion.",
+      "Upper lid: skin (and less often muscle and fat) excised along the crease under local with epinephrine. Lower lid: subciliary or transconjunctival, removing or repositioning orbital fat. 1.25 h for upper or lower, 2 h for both; blood loss under 5 mL. Dexamethasone 4–8 mg and cefazolin 2 g before. Asymmetry, dry eye, ectropion, corneal abrasion. Jaffe 11.1: isolated blepharoplasty is often done under local with IV sedation so the patient can open and close the eyes (tailors skin removal, limits lagophthalmos and scleral show, helps with ptosis repair); CO₂ laser blepharoplasty needs eye, fire and burn precautions. Table turned 90–180°; 1–2 h; minimal blood loss; cefazolin 2 g IV ± methylprednisolone 125 mg IV; ointment, cool packs, head of bed up and vision checks afterward; blindness extremely rare.",
     preop:
       "Usually outpatients, young and healthy; some rhinoplasty, septoplasty and turbinate patients have OSA (avoid or limit sedation). Control hypertension first (hematoma risk); ECG in older patients; cocaine may be contraindicated with heart disease. Optimize reactive airway disease (coughing and straining cause bleeding). Diabetes and rheumatologic disease bring bruising, infection and slow healing. NSAIDs, aspirin, ginkgo, echinacea and vitamin E stopped at least 2 weeks before. Acetaminophen 500–1000 mg PO; aprepitant 40–80 mg PO for severe PONV history. Usually over 30 and healthy; functional upper lid surgery for visual field obstruction.",
     room: "Standard monitors. One 20 G IV; balanced salt 2–3 mL/kg/h; blood loss usually minimal (surgical hemostasis, epinephrine, sometimes cocaine). Esmolol (0.5–1 mg/kg boluses) for tachycardia and arrhythmias from vasoconstrictors; labetalol.",
     airway:
       "Local with IV sedation or general anesthesia, by patient wish and surgeon comfort. MAC avoids malignant hyperthermia triggers, emergence phenomena and much PONV, but without access to the airway it is often harder than GA; keep FiO₂ at 0.3 or less (fire). GA: propofol 1–2 mg/kg; a flexible LMA is strongly preferred over a tube (oral RAE or reinforced tube otherwise), taped midline; spontaneous or controlled ventilation. With GA the surgeons prefer an LMA, secured at the midline of the lower lip.",
     maintenance:
-      "TIVA preferred: propofol 80–150 mcg/kg/min lowers BP without reflex tachycardia and cuts PONV; remifentanil 0.1–0.25 mcg/kg/min for stability and a smooth, quick wake-up. A moderate degree of hypotension is essential.",
+      "TIVA preferred: propofol 80–150 mcg/kg/min lowers BP without reflex tachycardia and cuts PONV; remifentanil 0.1–0.25 mcg/kg/min for stability and a smooth, quick wake-up. A moderate degree of hypotension is essential. Jaffe 11.1: the oculocardiac reflex (bradycardia, hypotension) settles when the stimulus stops; consider atropine 0.5 mg and deepening anesthesia. Treat local anesthetic toxicity with lipid emulsion per the LAST protocol. Scleral shields ± ophthalmic ointment.",
     positioning:
       "Head raised 15–30°, table turned 90–180°; arms tucked and padded; the surgeon protects the eyes as preferred.",
     concerns:
       "Raised orbital pressure from straining or coughing (retrobulbar bleeding, vision at risk); bleeding under the skin; corneal abrasion.",
     postop:
       "Prevent PONV aggressively: ondansetron 4–8 mg with dexamethasone 8–10 mg (dexamethasone is routine in facial cosmetic surgery), more agents in high-risk patients. Avoid hypertension, bucking and coughing at emergence (the LMA helps) to prevent hematoma. Laryngospasm or negative-pressure pulmonary edema: open the airway, oxygen, CPAP or intubation with PEEP, manage fluids. Occult bleeding is swallowed (aspiration risk; may need repacking); labetalol 0.1–0.2 mg/kg IV boluses for hypertensive responses. Fentanyl 25–50 mcg as needed; acetaminophen and NSAIDs if the surgeon agrees. No dressing; the surgeon checks symmetry before the airway device comes out.",
-    sources: ["jaffe6-3.0"],
-    related: ["setup-facelift", "setup-ptosis", "ponv", "last"],
+    sources: ["jaffe6-3.0", "jaffe6-11.1"],
+    related: [
+      "setup-facelift",
+      "setup-ptosis",
+      "ponv",
+      "last",
+      "setup-brow-lift",
+    ],
   },
   {
     id: "setup-external-sinus",
@@ -11351,6 +11365,72 @@ export const caseSetups: CaseSetup[] = [
       "setup-tibial-plateau-orif",
       "setup-tibial-im-nail",
     ],
+  },
+  {
+    id: "setup-brow-lift",
+    title: "Brow lift (open coronal or endoscopic forehead lift): case setup",
+    aliases: [
+      "brow lift",
+      "forehead lift",
+      "endoscopic brow lift",
+      "coronal brow lift",
+      "temporal brow lift",
+    ],
+    summary:
+      "1–2 h, often combined with blepharoplasty: GA (tube or LMA) or MAC with local; dressing on before waking and a gentle emergence, because BP rises or emesis cause hematoma.",
+    jaffeSection: "11.1",
+    procedure:
+      "Elevates the brows, softens forehead lines and redrapes lateral hooding, usually in the subgaleal or subperiosteal plane: open coronal flap (scalp resuspension ± resection, fixation to the cranium with screws, resorbable devices or sutures to temporal fascia) or endoscopic through 3–5 small scalp incisions; supraorbital periosteum released; corrugator and procerus resected for glabellar lines with bipolar hemostasis. Local anesthetic with epinephrine; fibrin glue or fixation devices. Supine, table turned 90–180°. Cefazolin 2 g IV ± methylprednisolone 125 mg IV. 1–2 h; blood loss about 50 mL; light compressive dressing, head up; home or room. Hematoma, alopecia and frontalis paralysis rare (alopecia more with the coronal approach); infection under 1%; sensory change; pain score 3.",
+    preop:
+      "Elective surgery, preferably for ASA I–II patients, often several procedures (including laser resurfacing) in one session: agree the plan with the surgical team. Inspect the airway (the surgeon may want to move the oral tube or prefer a nasal tube). Hypertension is the commonest condition in this group; large epinephrine-containing infiltrations raise the risk of hypertension, dysrhythmias and coronary spasm; judge suitability for mild controlled hypotension; ECG as indicated. Ask about aspirin, NSAIDs and easy bleeding (stop aspirin 1 week before if possible); CBC as indicated. Midazolam; dexamethasone 4–8 mg before surgery reduces PONV and swelling; acetaminophen 1000 mg PO; aprepitant 40 mg for a PONV history; discuss nerve blocks.",
+    room: "Standard monitors. IV 18 gauge × 1; balanced salt 1–3 mL/kg/h (goal-directed); blood loss minimal. Table turned 90–180°; scleral shields and ophthalmic ointment; lipid emulsion 20% available for large local anesthetic doses.",
+    airway:
+      "Usually GA with a tube or LMA as appropriate; an oral RAE tube keeps clear of the field; a laser needs a laser-specific shielded tube (none is 100% laser-proof). MAC with local suits patients with PONV history or cases needing cooperation (e.g., ptosis repair); propofol infusion with ketamine boluses or infusion (dissociative MAC) is described for office cases and reduces IV opioids.",
+    maintenance:
+      "Volatile ± propofol infusion; no relaxants with facial nerve monitoring. Mild controlled hypotension may be requested for hemostasis; treat hypertension at once. Keep the patient anesthetized while the head or face wrap goes on. Ondansetron 4 mg plus dexamethasone 4 mg (if not diabetic) ± aprepitant 40 mg, because emesis drives hematoma; thorough oropharyngeal suction; smooth emergence with no BP surge. Oculocardiac reflex: stop the stimulus, consider atropine 0.5 mg and deepening anesthesia. Local anesthetic toxicity: lipid emulsion per the LAST protocol.",
+    positioning:
+      "Supine with the table turned 90–180°; check and pad pressure points; scleral shields ± ophthalmic ointment; head of bed elevated afterward.",
+    concerns:
+      "Hematoma (driven by hypertension, coughing and emesis), oculocardiac reflex, retrobulbar hematoma, local anesthetic toxicity, laser fire and eye injury, PONV.",
+    postop:
+      "Local infiltration plus IV or oral opioids as needed and acetaminophen; increasing pain may mean an expanding hematoma, so rule it out first. Treat nausea vigorously; early feeding and walking.",
+    sources: ["jaffe6-11.1"],
+    related: [
+      "setup-blepharoplasty",
+      "setup-facelift",
+      "setup-facial-laser-resurfacing",
+    ],
+  },
+  {
+    id: "setup-facial-laser-resurfacing",
+    title: "Facial laser resurfacing (CO₂, erbium, Nd:YAG): case setup",
+    aliases: [
+      "laser resurfacing",
+      "CO2 laser resurfacing",
+      "fractional laser face",
+      "erbium laser resurfacing",
+      "laser skin resurfacing",
+    ],
+    summary:
+      "Usually added at the end of another facial procedure: the anesthetic follows the main operation, and the laser adds fire, eye and plume hazards (laser tube or wet protection, low or no open O₂, wavelength-specific eyewear, smoke evacuation).",
+    jaffeSection: "11.1",
+    procedure:
+      "A controlled laser burn of facial skin (CO₂ 10.6 μm, erbium 2.94 μm, Nd:YAG 1.064 μm; longer wavelength penetrates deeper) for periorbital and perioral wrinkles and acne scarring; nerve blocks, local, IV sedation or GA can all be used, often in an office setting (see office-based anesthesia). Antiviral cover (e.g., acyclovir from 2 days before to 14 days after) when laser is used with facial surgery.",
+    preop:
+      "Elective surgery, preferably for ASA I–II patients, often several procedures (including laser resurfacing) in one session: agree the plan with the surgical team. Inspect the airway (the surgeon may want to move the oral tube or prefer a nasal tube). Hypertension is the commonest condition in this group; large epinephrine-containing infiltrations raise the risk of hypertension, dysrhythmias and coronary spasm; judge suitability for mild controlled hypotension; ECG as indicated. Ask about aspirin, NSAIDs and easy bleeding (stop aspirin 1 week before if possible); CBC as indicated. Midazolam; dexamethasone 4–8 mg before surgery reduces PONV and swelling; acetaminophen 1000 mg PO; aprepitant 40 mg for a PONV history; discuss nerve blocks.",
+    room: "Standard monitors. Wavelength-specific eyewear for everyone (undamaged, labeled with wavelength and optical density, side shields, good fit) and laser scleral shields for the patient when goggles would be in the field. Fire-retardant or moist drapes, a water basin and an extinguisher; no alcohol-based prep, no plastic or rubber instruments or reflective metal near the beam. Smoke evacuator held about 2 cm from the plume and high-filtration (N95) masks.",
+    airway:
+      "Follows the main procedure: nerve blocks, local, IV sedation or GA. With GA use a laser-specific shielded tube or protect a plastic tube with wet sponges (no tube is laser-proof); avoid open oxygen sources (nasal cannulas) near the beam or reduce the oxygen delivered.",
+    maintenance:
+      "Volatile ± propofol infusion; no relaxants with facial nerve monitoring. Mild controlled hypotension may be requested for hemostasis; treat hypertension at once. Keep the patient anesthetized while the head or face wrap goes on. Ondansetron 4 mg plus dexamethasone 4 mg (if not diabetic) ± aprepitant 40 mg, because emesis drives hematoma; thorough oropharyngeal suction; smooth emergence with no BP surge. Oculocardiac reflex: stop the stimulus, consider atropine 0.5 mg and deepening anesthesia. Local anesthetic toxicity: lipid emulsion per the LAST protocol. Keep oxygen delivery low or closed near the beam during lasing.",
+    positioning:
+      "Supine with the table turned 90–180°; check and pad pressure points; scleral shields ± ophthalmic ointment; head of bed elevated afterward.",
+    concerns:
+      "Airway or drape fire, direct and reflected eye injury, inhaled plume (carbon particles, microbes, DNA, toxic fumes), hematoma and PONV from the accompanying facial surgery.",
+    postop:
+      "Local infiltration plus IV or oral opioids as needed and acetaminophen; increasing pain may mean an expanding hematoma, so rule it out first. Treat nausea vigorously; early feeding and walking.",
+    sources: ["jaffe6-11.1"],
+    related: ["setup-facelift", "setup-brow-lift", "setup-blepharoplasty"],
   },
 ];
 
