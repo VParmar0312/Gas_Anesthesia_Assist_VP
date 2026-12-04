@@ -815,6 +815,21 @@ Object.assign(sources, {
   },
 });
 
+// M-J10.2 shoulder and arm surgery (read 4 December 2026; files 1824_ and 1958_).
+Object.assign(sources, {
+  "jaffe6-10.2": {
+    id: "jaffe6-10.2",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., chapter 10.2 (Shoulder/Arm Surgery)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; shoulder arthroscopy, rotator cuff, instability, arthroplasty, shoulder girdle trauma, brachial plexus and arm surgery",
+    url: "",
+    checked: "2026-12-04",
+    scope:
+      "Interscalene block dosing and contraindications, beach chair and lateral positioning, hypotensive arthroscopy, venous air embolism, cement reactions, rheumatoid and hypermobility assessment, trauma workup",
+  },
+});
+
 // M-J1.4 carotid endarterectomy (read 3 December 2026; file 300_).
 Object.assign(sources, {
   "jaffe6-1.4": {

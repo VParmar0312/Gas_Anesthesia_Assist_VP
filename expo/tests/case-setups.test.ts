@@ -978,3 +978,19 @@ test("M-J10.1 hand surgery setups carry Jaffe's key facts", () => {
   assert.match(g("setup-ganglion-excision").procedure, /Allen test/);
   assert.equal(caseSetups.filter((x) => x.jaffeSection === "10.1").length, 13);
 });
+
+test("M-J10.2 shoulder and arm setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(
+    g("setup-rotator-cuff-repair").airway,
+    /0\.5% bupivacaine or ropivacaine 20 mL/,
+  );
+  assert.match(
+    g("setup-shoulder-arthroscopy").maintenance,
+    /MAP under 80 mm Hg/,
+  );
+  assert.match(g("setup-shoulder-arthroplasty").maintenance, /cement/);
+  assert.match(g("setup-brachial-plexus-surgery").airway, /GETA is preferred/);
+  assert.match(g("setup-arm-surgery").airway, /intercostobrachial/);
+  assert.equal(caseSetups.filter((x) => x.jaffeSection === "10.2").length, 7);
+});

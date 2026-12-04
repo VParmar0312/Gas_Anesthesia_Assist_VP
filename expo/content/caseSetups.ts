@@ -9544,6 +9544,278 @@ export const caseSetups: CaseSetup[] = [
       "block-infraclavicular",
     ],
   },
+  {
+    id: "setup-shoulder-arthroscopy",
+    title:
+      "Arthroscopic shoulder surgery (subacromial decompression, labral and SLAP repair, capsular release): case setup",
+    aliases: [
+      "shoulder arthroscopy",
+      "subacromial decompression",
+      "SAD",
+      "Mumford",
+      "distal clavicle resection",
+      "SLAP repair",
+      "capsular release",
+      "frozen shoulder",
+      "biceps tenodesis",
+    ],
+    summary:
+      "Beach chair or lateral; interscalene block (± sedation) or GA or both; surgeon wants MAP under 80 mm Hg with epinephrine irrigant, so watch cerebral perfusion in beach chair, venous air embolism and fluid extravasation.",
+    jaffeSection: "10.2",
+    procedure:
+      "Subacromial decompression, distal clavicle resection (Mumford), debridement, arthroscopic rotator cuff repair, Bankart repair, capsular plication for multidirectional instability, capsular release for frozen shoulder, SLAP repair, biceps tenodesis. 18 gauge spinal needle into the joint, posterior viewing portal, anterior and lateral working portals; improper insertion can injure the axillary or suprascapular nerve. 0.5% bupivacaine with epinephrine 1:200,000 into portals and joint; epinephrine 1 mg/3 L in the irrigant and MAP under 80 mm Hg for a clear field. Intra-articular pain catheters are out of favor (chondrolysis). Positioning can add 45 min; diagnostic under 1–1.5 h, reconstructive 1–4 h; blood loss under 200 mL; cefazolin 2 g IV if bone work. Fluid extravasation over 50%; venous air embolism possible; infection 0–3%. Pain score 4 (diagnostic) to 5–7. Often outpatient, overnight after reconstruction or a block.",
+    preop:
+      "Three groups: healthy trauma patients, nonrheumatoid arthritis and rheumatoid arthritis; instability patients may have a hypermobility syndrome (Marfan, Ehlers-Danlos) or a seizure disorder. Rheumatoid: effusion or fibrosis, hoarseness from cricoarytenoid disease (difficult intubation), pericardial effusion, valve and conduction disease (ECG, echo when severe), limited neck and jaw motion (fiberoptic intubation), cervical radiculopathy (head flexion can compress the cord; C-spine films for neck symptoms), chronic steroids (hydrocortisone 100 mg IV every 8 h is an option; routine stress dosing is questioned). Hypermobility: valve disease and aortic dissection risk with hypertension (recent echo of valves and aortic root in Marfan; endocarditis prophylaxis may apply); some Ehlers-Danlos patients have severe coagulation defects (coagulation profile mandatory; may rule out regional; banked blood for all but minor cases); gentle positioning to avoid other dislocations. Seizure patients: optimize control, check antiepileptic levels, look for occult aspiration. Up to 15% of dislocations have an axillary nerve palsy: document it. Stop NSAIDs 5 days and aspirin 7 days before if possible. Hb/Hct in healthy patients. Midazolam 1–2 mg and fentanyl 50–100 mcg IV titrated before the block; acetaminophen 1000 mg ± celecoxib 200 mg ± gabapentin 300 mg PO; aprepitant 40 mg PO for severe PONV history.",
+    room: "Standard monitors; BP cuff on the arm in beach chair; precordial Doppler for venous air embolism in the semisitting position; arterial line for high-risk patients (e.g., aortic dissection risk). IV 18 gauge × 1 in the opposite arm; balanced salt 1.5–3 mL/kg/h (goal-directed). Antiembolism stockings.",
+    airway:
+      "Interscalene block often with monitored sedation (rotator cuff, labral repair, decompression, biceps), GA or both; some surgeons prefer GA alone; a combined technique is ideal when feasible, and a suprascapular block is an option when interscalene is contraindicated. Interscalene block: 0.5% bupivacaine or ropivacaine 20 mL (long-acting agent unless contraindicated; 2% lidocaine or 1.5% mepivacaine give 4–6 h, bupivacaine or ropivacaine over 6 h, ropivacaine less cardiotoxic). The top of the shoulder (C3–C4) and medial upper arm (T2) may need separate subcutaneous field blocks. Hemidiaphragmatic paralysis is inevitable and may not be tolerated with significant lung disease; contraindicated with contralateral recurrent laryngeal or phrenic palsy (e.g., after CABG). Total spinal and pneumothorax are extremely rare. Block in a responsive, cooperative patient with resuscitation equipment at hand. Liposomal bupivacaine (FDA-approved for interscalene use in adults in 2018) can give 48–72 h of analgesia. Sedation: midazolam 0.5–1 mg boluses and propofol 25–100 mcg/kg/min, titrated. GA: standard induction; arthritic patients may need awake fiberoptic intubation.",
+    maintenance:
+      "Standard maintenance. Tranexamic acid 10–15 mg/kg IV before incision lowers blood loss and may be requested. For arthroscopy the surgeon wants MAP under 80 mm Hg and epinephrine (1 mg/3 L) in the irrigant: dysrhythmias can follow, and in beach chair keep cerebral perfusion in mind. Hypotension during long preps: light inhalational anesthesia (about 0.5 MAC) for amnesia, moderate relaxation to prevent bucking, adequate hydration. Keep the patient anesthetized until the shoulder is immobilized; awake extubation for difficult airways; ondansetron and dexamethasone; IV acetaminophen if no PO dose within 6 h.",
+    positioning:
+      "Beach chair (semisitting 40–70°) or lateral decubitus (arm 30–45° abducted with 5–10 lb traction; down arm forward-flexed, axillary roll). Secure the head (trough or tape), keep the endotracheal tube taped to the opposite side, put a rigid patch over the ipsilateral eye, and check that traction is not pulling the patient off the table. Postural hypotension is the commonest beach chair complication: sit up gradually, use stockings and preload fluid. Venous air embolism risk rises in the semisitting position. Gentle handling in Marfan and Ehlers-Danlos patients.",
+    concerns:
+      "Postural hypotension and cerebral hypoperfusion in beach chair, venous air embolism, epinephrine-related dysrhythmias, interscalene complications (total spinal, epidural spread, local anesthetic toxicity, Horner syndrome, recurrent laryngeal and phrenic block, pneumothorax, paresthesia up to 6 weeks), brachial plexus traction injury (lateral), corneal abrasion, difficult airway in rheumatoid patients.",
+    postop:
+      "Combined regional and general anesthesia is excellent for shoulder pain: continuous interscalene catheter or single shot, plus nonopioids and bolus or PCA opioids. PONV protocol; early feeding and walking; no routine tests.",
+    sources: ["jaffe6-10.2"],
+    related: [
+      "setup-rotator-cuff-repair",
+      "setup-shoulder-instability",
+      "block-interscalene",
+      "block-supraclavicular",
+    ],
+  },
+  {
+    id: "setup-rotator-cuff-repair",
+    title:
+      "Surgery for impingement, rotator cuff tears and AC joint disease (open, mini-open or arthroscopic): case setup",
+    aliases: [
+      "rotator cuff repair",
+      "RCR",
+      "acromioplasty",
+      "impingement",
+      "AC joint arthritis",
+      "distal clavicle excision",
+      "AC separation repair",
+      "mini-open rotator cuff",
+    ],
+    summary:
+      "Beach chair, 1–3 h, blood loss 200–400 mL open; interscalene block with GA is ideal; relaxation while the cuff is mobilized and closed; keep the patient asleep until the sling or abduction pillow is on.",
+    jaffeSection: "10.2",
+    procedure:
+      "Arthroscopic acromioplasty for impingement (vascular bursa: electrocautery, epinephrine irrigant, MAP under 80 mm Hg). Rotator cuff repair open (lateral), mini-open deltoid split (not over 5 cm below the acromion: axillary nerve) or all-arthroscopic with suture anchors; blood loss minimal arthroscopically, up to 400 mL open. Distal clavicle resection (5 mm) for AC arthritis. Rare AC separation repair: clavicle reduced with a coracoid screw, suture or K-wires and ligament reconstruction; brachial plexus and subclavian vessels at risk. Beach chair 40–70° or lateral; 1–3 h; cefazolin 2 g IV. Relaxation for cuff mobilization and closure; sling and swathe or abduction pillow before waking; often admitted 24 h. Infection 1–5%, axillary or musculocutaneous nerve injury under 2% each, suprascapular nerve at risk; pain score 5–8.",
+    preop:
+      "Three groups: healthy trauma patients, nonrheumatoid arthritis and rheumatoid arthritis; instability patients may have a hypermobility syndrome (Marfan, Ehlers-Danlos) or a seizure disorder. Rheumatoid: effusion or fibrosis, hoarseness from cricoarytenoid disease (difficult intubation), pericardial effusion, valve and conduction disease (ECG, echo when severe), limited neck and jaw motion (fiberoptic intubation), cervical radiculopathy (head flexion can compress the cord; C-spine films for neck symptoms), chronic steroids (hydrocortisone 100 mg IV every 8 h is an option; routine stress dosing is questioned). Hypermobility: valve disease and aortic dissection risk with hypertension (recent echo of valves and aortic root in Marfan; endocarditis prophylaxis may apply); some Ehlers-Danlos patients have severe coagulation defects (coagulation profile mandatory; may rule out regional; banked blood for all but minor cases); gentle positioning to avoid other dislocations. Seizure patients: optimize control, check antiepileptic levels, look for occult aspiration. Up to 15% of dislocations have an axillary nerve palsy: document it. Stop NSAIDs 5 days and aspirin 7 days before if possible. Hb/Hct in healthy patients. Midazolam 1–2 mg and fentanyl 50–100 mcg IV titrated before the block; acetaminophen 1000 mg ± celecoxib 200 mg ± gabapentin 300 mg PO; aprepitant 40 mg PO for severe PONV history.",
+    room: "Standard monitors; BP cuff on the arm in beach chair; precordial Doppler for venous air embolism in the semisitting position; arterial line for high-risk patients (e.g., aortic dissection risk). IV 18 gauge × 1 in the opposite arm; balanced salt 1.5–3 mL/kg/h (goal-directed). Antiembolism stockings.",
+    airway:
+      "GA, interscalene block or both; a combined technique is ideal when feasible, and a suprascapular block is an option when interscalene is contraindicated. Interscalene block: 0.5% bupivacaine or ropivacaine 20 mL (long-acting agent unless contraindicated; 2% lidocaine or 1.5% mepivacaine give 4–6 h, bupivacaine or ropivacaine over 6 h, ropivacaine less cardiotoxic). The top of the shoulder (C3–C4) and medial upper arm (T2) may need separate subcutaneous field blocks. Hemidiaphragmatic paralysis is inevitable and may not be tolerated with significant lung disease; contraindicated with contralateral recurrent laryngeal or phrenic palsy (e.g., after CABG). Total spinal and pneumothorax are extremely rare. Block in a responsive, cooperative patient with resuscitation equipment at hand. Liposomal bupivacaine (FDA-approved for interscalene use in adults in 2018) can give 48–72 h of analgesia. Sedation: midazolam 0.5–1 mg boluses and propofol 25–100 mcg/kg/min, titrated. GA: standard induction; arthritic patients may need awake fiberoptic intubation.",
+    maintenance:
+      "Standard maintenance. Tranexamic acid 10–15 mg/kg IV before incision lowers blood loss and may be requested. For arthroscopy the surgeon wants MAP under 80 mm Hg and epinephrine (1 mg/3 L) in the irrigant: dysrhythmias can follow, and in beach chair keep cerebral perfusion in mind. Hypotension during long preps: light inhalational anesthesia (about 0.5 MAC) for amnesia, moderate relaxation to prevent bucking, adequate hydration. Keep the patient anesthetized until the shoulder is immobilized; awake extubation for difficult airways; ondansetron and dexamethasone; IV acetaminophen if no PO dose within 6 h.",
+    positioning:
+      "Beach chair (semisitting 40–70°) or lateral decubitus (arm 30–45° abducted with 5–10 lb traction; down arm forward-flexed, axillary roll). Secure the head (trough or tape), keep the endotracheal tube taped to the opposite side, put a rigid patch over the ipsilateral eye, and check that traction is not pulling the patient off the table. Postural hypotension is the commonest beach chair complication: sit up gradually, use stockings and preload fluid. Venous air embolism risk rises in the semisitting position. Gentle handling in Marfan and Ehlers-Danlos patients.",
+    concerns:
+      "Postural hypotension and cerebral hypoperfusion in beach chair, venous air embolism, epinephrine-related dysrhythmias, interscalene complications (total spinal, epidural spread, local anesthetic toxicity, Horner syndrome, recurrent laryngeal and phrenic block, pneumothorax, paresthesia up to 6 weeks), brachial plexus traction injury (lateral), corneal abrasion, difficult airway in rheumatoid patients.",
+    postop:
+      "Combined regional and general anesthesia is excellent for shoulder pain: continuous interscalene catheter or single shot, plus nonopioids and bolus or PCA opioids. PONV protocol; early feeding and walking; no routine tests.",
+    sources: ["jaffe6-10.2"],
+    related: [
+      "setup-shoulder-arthroscopy",
+      "setup-shoulder-arthroplasty",
+      "block-interscalene",
+      "block-supraclavicular",
+    ],
+  },
+  {
+    id: "setup-shoulder-instability",
+    title:
+      "Surgery for shoulder instability (Bankart, capsular shift, Latarjet): case setup",
+    aliases: [
+      "Bankart repair",
+      "shoulder stabilization",
+      "capsular shift",
+      "Latarjet",
+      "Bristow",
+      "posterior shoulder stabilization",
+      "multidirectional instability",
+    ],
+    summary:
+      "Mostly young healthy patients, but watch for hypermobility syndromes (Marfan aortic root, Ehlers-Danlos bleeding) and seizure disorders; interscalene with GA; keep asleep until the immobilizer is on.",
+    jaffeSection: "10.2",
+    procedure:
+      "Exam under anesthesia and arthroscopy first. Bankart repair reattaches the anterior-inferior capsulolabral complex to the glenoid rim (recurrence after traumatic dislocation in the young is 80–90%), arthroscopically through two anterior portals or open via the deltopectoral interval (subscapularis detached or split, rim decorticated, capsule reattached and often imbricated). Capsular shift or plication for refractory multidirectional instability; coracoid transfer (Bristow, Latarjet) occasionally; posterior instability open in the lateral position through the infraspinatus–teres minor interval. Musculocutaneous nerve stretch with medial retraction, axillary nerve injury inferiorly. 2–4 h; blood loss 200–400 mL open, minimal arthroscopic; cefazolin 2 g IV if bone work. No active motion for 6 weeks. Axillary nerve palsy up to 15% (may predate surgery); pain score 8 open, 5 arthroscopic.",
+    preop:
+      "Three groups: healthy trauma patients, nonrheumatoid arthritis and rheumatoid arthritis; instability patients may have a hypermobility syndrome (Marfan, Ehlers-Danlos) or a seizure disorder. Rheumatoid: effusion or fibrosis, hoarseness from cricoarytenoid disease (difficult intubation), pericardial effusion, valve and conduction disease (ECG, echo when severe), limited neck and jaw motion (fiberoptic intubation), cervical radiculopathy (head flexion can compress the cord; C-spine films for neck symptoms), chronic steroids (hydrocortisone 100 mg IV every 8 h is an option; routine stress dosing is questioned). Hypermobility: valve disease and aortic dissection risk with hypertension (recent echo of valves and aortic root in Marfan; endocarditis prophylaxis may apply); some Ehlers-Danlos patients have severe coagulation defects (coagulation profile mandatory; may rule out regional; banked blood for all but minor cases); gentle positioning to avoid other dislocations. Seizure patients: optimize control, check antiepileptic levels, look for occult aspiration. Up to 15% of dislocations have an axillary nerve palsy: document it. Stop NSAIDs 5 days and aspirin 7 days before if possible. Hb/Hct in healthy patients. Midazolam 1–2 mg and fentanyl 50–100 mcg IV titrated before the block; acetaminophen 1000 mg ± celecoxib 200 mg ± gabapentin 300 mg PO; aprepitant 40 mg PO for severe PONV history.",
+    room: "Standard monitors; BP cuff on the arm in beach chair; precordial Doppler for venous air embolism in the semisitting position; arterial line for high-risk patients (e.g., aortic dissection risk). IV 18 gauge × 1 in the opposite arm; balanced salt 1.5–3 mL/kg/h (goal-directed). Antiembolism stockings.",
+    airway:
+      "GA, interscalene block or both; a combined technique is ideal when feasible, and a suprascapular block is an option when interscalene is contraindicated. Interscalene block: 0.5% bupivacaine or ropivacaine 20 mL (long-acting agent unless contraindicated; 2% lidocaine or 1.5% mepivacaine give 4–6 h, bupivacaine or ropivacaine over 6 h, ropivacaine less cardiotoxic). The top of the shoulder (C3–C4) and medial upper arm (T2) may need separate subcutaneous field blocks. Hemidiaphragmatic paralysis is inevitable and may not be tolerated with significant lung disease; contraindicated with contralateral recurrent laryngeal or phrenic palsy (e.g., after CABG). Total spinal and pneumothorax are extremely rare. Block in a responsive, cooperative patient with resuscitation equipment at hand. Liposomal bupivacaine (FDA-approved for interscalene use in adults in 2018) can give 48–72 h of analgesia. Sedation: midazolam 0.5–1 mg boluses and propofol 25–100 mcg/kg/min, titrated. GA: standard induction; arthritic patients may need awake fiberoptic intubation.",
+    maintenance:
+      "Standard maintenance. Tranexamic acid 10–15 mg/kg IV before incision lowers blood loss and may be requested. For arthroscopy the surgeon wants MAP under 80 mm Hg and epinephrine (1 mg/3 L) in the irrigant: dysrhythmias can follow, and in beach chair keep cerebral perfusion in mind. Hypotension during long preps: light inhalational anesthesia (about 0.5 MAC) for amnesia, moderate relaxation to prevent bucking, adequate hydration. Keep the patient anesthetized until the shoulder is immobilized; awake extubation for difficult airways; ondansetron and dexamethasone; IV acetaminophen if no PO dose within 6 h.",
+    positioning:
+      "Beach chair (semisitting 40–70°) or lateral decubitus (arm 30–45° abducted with 5–10 lb traction; down arm forward-flexed, axillary roll). Secure the head (trough or tape), keep the endotracheal tube taped to the opposite side, put a rigid patch over the ipsilateral eye, and check that traction is not pulling the patient off the table. Postural hypotension is the commonest beach chair complication: sit up gradually, use stockings and preload fluid. Venous air embolism risk rises in the semisitting position. Gentle handling in Marfan and Ehlers-Danlos patients.",
+    concerns:
+      "Postural hypotension and cerebral hypoperfusion in beach chair, venous air embolism, epinephrine-related dysrhythmias, interscalene complications (total spinal, epidural spread, local anesthetic toxicity, Horner syndrome, recurrent laryngeal and phrenic block, pneumothorax, paresthesia up to 6 weeks), brachial plexus traction injury (lateral), corneal abrasion, difficult airway in rheumatoid patients.",
+    postop:
+      "Combined regional and general anesthesia is excellent for shoulder pain: continuous interscalene catheter or single shot, plus nonopioids and bolus or PCA opioids. PONV protocol; early feeding and walking; no routine tests.",
+    sources: ["jaffe6-10.2"],
+    related: [
+      "setup-shoulder-arthroscopy",
+      "setup-rotator-cuff-repair",
+      "block-interscalene",
+      "block-supraclavicular",
+    ],
+  },
+  {
+    id: "setup-shoulder-arthroplasty",
+    title:
+      "Shoulder arthroplasty (total, reverse, hemiarthroplasty): case setup",
+    aliases: [
+      "total shoulder arthroplasty",
+      "TSA",
+      "reverse shoulder arthroplasty",
+      "RSA",
+      "reverse TSA",
+      "shoulder hemiarthroplasty",
+      "shoulder replacement",
+    ],
+    summary:
+      "Older patients in beach chair for 2–5 h with blood loss 200–1000 mL: GA plus interscalene block or catheter, 16 gauge IV, cell saver if large loss expected; cement can cause sudden hypotension or arrest; venous air embolism risk.",
+    jaffeSection: "10.2",
+    procedure:
+      "TSA replaces the humeral head with a stemmed prosthesis and resurfaces the glenoid with polyethylene (cemented or not); hemiarthroplasty for proximal humerus fractures, humeral head AVN and some chronic dislocations; reverse arthroplasty (ball on the glenoid, socket on the humerus) lets the deltoid substitute for a deficient cuff. Deltopectoral approach, subscapularis taken down and repaired; glenoid cemented and held about 15 min; revisions may need glenoid bone graft. Beach chair; 2–5 h; blood loss 200–1000 mL; cefazolin 2 g IV and for 48 h; drain; sling and swathe; no active internal rotation for 6 weeks. Mortality under 1%; nerve injury rare; cement hypotension rare; pain score 8. Patients 45–80 with osteoarthritis, rheumatoid arthritis, AVN, posttraumatic arthritis or cuff arthropathy; pregnant staff take methyl methacrylate precautions.",
+    preop:
+      "Three groups: healthy trauma patients, nonrheumatoid arthritis and rheumatoid arthritis; instability patients may have a hypermobility syndrome (Marfan, Ehlers-Danlos) or a seizure disorder. Rheumatoid: effusion or fibrosis, hoarseness from cricoarytenoid disease (difficult intubation), pericardial effusion, valve and conduction disease (ECG, echo when severe), limited neck and jaw motion (fiberoptic intubation), cervical radiculopathy (head flexion can compress the cord; C-spine films for neck symptoms), chronic steroids (hydrocortisone 100 mg IV every 8 h is an option; routine stress dosing is questioned). Hypermobility: valve disease and aortic dissection risk with hypertension (recent echo of valves and aortic root in Marfan; endocarditis prophylaxis may apply); some Ehlers-Danlos patients have severe coagulation defects (coagulation profile mandatory; may rule out regional; banked blood for all but minor cases); gentle positioning to avoid other dislocations. Seizure patients: optimize control, check antiepileptic levels, look for occult aspiration. Up to 15% of dislocations have an axillary nerve palsy: document it. Stop NSAIDs 5 days and aspirin 7 days before if possible. Hb/Hct in healthy patients. Midazolam 1–2 mg and fentanyl 50–100 mcg IV titrated before the block; acetaminophen 1000 mg ± celecoxib 200 mg ± gabapentin 300 mg PO; aprepitant 40 mg PO for severe PONV history.",
+    room: "Standard monitors; BP cuff on the arm in beach chair; precordial Doppler for venous air embolism in the semisitting position; arterial line for high-risk patients (e.g., aortic dissection risk). IV 16 gauge × 1 in the opposite arm; cell saver if significant loss is expected; invasive monitoring for debilitated or elderly patients; balanced salt 1.5–3 mL/kg/h (goal-directed). Antiembolism stockings.",
+    airway:
+      "GETA, or GETA with an interscalene block (excellent for shoulder surgery); use a long-acting local anesthetic unless contraindicated. Single shot: 0.5% bupivacaine or ropivacaine 20 mL (onset within 30 min, up to 10–12 h; ropivacaine less cardiotoxic); catheter tunneled away from the field with 0.2% at 6–8 mL/h. Separate field blocks may be needed over the top of the shoulder (C3–C4) and medial arm (T2). Hemidiaphragmatic paralysis is inevitable; contraindicated with contralateral recurrent laryngeal or phrenic palsy. Sedation for the block: midazolam 0.5–1 mg boluses, propofol 25–100 mcg/kg/min. Rheumatoid patients may need awake fiberoptic intubation; otherwise standard induction.",
+    maintenance:
+      "Standard maintenance; avoid N₂O with methotrexate; opioid infusion suits long cases (sufentanil 0.25–1 mcg/kg/h); some surgeons want relaxation beyond volatile agent. If asked to lower BP, keep cerebral perfusion pressure. Tranexamic acid 10–15 mg/kg before incision may be requested. N₂O may be stopped during humeral component placement (air embolism). Methyl methacrylate cement can cause sudden hypotension and even arrest (vasodilation ± embolism). Prep hypotension: about 0.5 MAC, moderate relaxation, hydration. Do not wake the patient until the shoulder is secured in the sling and swathe; awake extubation for difficult airways; ondansetron and dexamethasone.",
+    positioning:
+      "Beach chair (semisitting 40–70°) or lateral decubitus (arm 30–45° abducted with 5–10 lb traction; down arm forward-flexed, axillary roll). Secure the head (trough or tape), keep the endotracheal tube taped to the opposite side, put a rigid patch over the ipsilateral eye, and check that traction is not pulling the patient off the table. Postural hypotension is the commonest beach chair complication: sit up gradually, use stockings and preload fluid. Venous air embolism risk rises in the semisitting position. Gentle handling in Marfan and Ehlers-Danlos patients.",
+    concerns:
+      "Postural hypotension and cerebral hypoperfusion in beach chair, venous air embolism, epinephrine-related dysrhythmias, interscalene complications (total spinal, epidural spread, local anesthetic toxicity, Horner syndrome, recurrent laryngeal and phrenic block, pneumothorax, paresthesia up to 6 weeks), brachial plexus traction injury (lateral), corneal abrasion, difficult airway in rheumatoid patients. Cement implantation hypotension and arrest; blood loss up to 1000 mL; infection with immunosuppression.",
+    postop:
+      "Combined regional and general anesthesia is excellent for shoulder pain: continuous interscalene catheter or single shot, plus nonopioids and bolus or PCA opioids. PONV protocol; early feeding and walking; no routine tests. Immediate passive motion; antibiotics for 48 h.",
+    sources: ["jaffe6-10.2"],
+    related: [
+      "setup-rotator-cuff-repair",
+      "setup-shoulder-girdle-fracture",
+      "block-interscalene",
+    ],
+  },
+  {
+    id: "setup-shoulder-girdle-fracture",
+    title:
+      "Shoulder girdle trauma (proximal humerus, clavicle, scapula, sternoclavicular, scapulothoracic dissociation): case setup",
+    aliases: [
+      "proximal humerus fracture ORIF",
+      "clavicle ORIF",
+      "scapula fracture",
+      "sternoclavicular dislocation",
+      "scapulothoracic dissociation",
+      "glenoid fracture",
+    ],
+    summary:
+      "From clavicle plating to life-threatening scapulothoracic dissociation: GETA with rapid sequence in unscheduled cases, trauma workup for chest and great vessel injury, blood loss 200–1200 mL or more.",
+    jaffeSection: "10.2",
+    procedure:
+      "AC separations rarely need surgery unless acromial or clavicle fractures coexist; posterior sternoclavicular dislocation may need stabilization if the trachea is compressed; clavicle fractures (often with scapular fractures) sometimes need ORIF; glenoid fractures may need fixation. Scapulothoracic dissociation combines scapular and clavicle fractures with subclavian or axillary artery disruption and brachial plexus injury, often with rib fractures and pneumothorax, and may need vascular repair and plexus exploration. In older patients proximal humerus fractures get ORIF or hemiarthroplasty (beach chair, deltopectoral). Clavicle: beach chair or supine; scapula: prone or lateral. 2–10 h; blood loss 200–1200 mL or more; cefazolin 2 g IV; keep relaxed until the immobilizer is on. Axillary, suprascapular and plexus injury; pain score 6–10.",
+    preop:
+      "Except for birth injuries, mostly healthy men after major blunt or penetrating trauma; adults are often operated on within days of injury, infants at 6–12 months (pediatric concerns). About half of trauma victims are intoxicated (lower anesthetic needs, diuresis, vasodilation, hypothermia). Look for occult pneumothorax (tachypnea, wheeze, hypotension, hypoxemia) and pulmonary contusion, myocardial contusion and great vessel injury (CXR with NG tube for the mediastinum, ECG, ABG), head injury (CT before GA if suggested) and cervical spine fracture (C-spine series in every brachial plexus trauma). Document existing nerve deficits. Broad labs: Hct, CBC, ABG, UA, renal and liver tests, amylase. No premedication; acetaminophen 1000 mg ± celecoxib 200 mg ± gabapentin 300 mg PO when appropriate.",
+    room: "Standard monitors; invasive monitoring and TEE for acute multiple trauma; SSEP if the surgeon wants to follow an intact plexus. IV 14–16 gauge × 1–2 (opposite arm) for stable patients; at least two large-bore or central lines if unstable. Balanced salt 1.5–3 mL/kg/h plus blood loss replaced at 3 × volume with crystalloid; fluid warmer and airway humidifier.",
+    airway:
+      "GETA is preferred over regional because of the long, unpredictable duration and the need to examine the plexus after surgery. Rapid sequence induction is mandatory in unscheduled cases unless awake fiberoptic intubation is done; cervical fractures or facial injuries may need awake fiberoptic or other techniques; unstable patients are induced more safely with etomidate 0.3–0.4 mg/kg or ketamine 1–3 mg/kg IV.",
+    maintenance:
+      "Stable patients: low-dose sevoflurane, fentanyl and N₂O in O₂. Unstable trauma: fentanyl, rocuronium and scopolamine or midazolam for amnesia; avoid N₂O in trauma. Some surgeons want little relaxation after intubation so a nerve stimulator can map the plexus; avoid high volatile doses with SSEP monitoring. Tranexamic acid 10–15 mg/kg before incision may be requested. Unexplained instability: think of missed pneumothorax, tamponade or intracranial bleeding. Extubate fully awake after a difficult airway or full stomach; ondansetron and dexamethasone.",
+    positioning:
+      "Semisitting or lateral decubitus (prone or lateral for scapular fractures): check and pad pressure points and protect the eyes. Postural hypotension is commonest during the prep in the semisitting position; SCDs or stockings help; venous air embolism risk rises when sitting.",
+    concerns:
+      "Missed injuries (pneumothorax, tamponade, intracranial bleeding), hemorrhage, venous air embolism, aspiration, cervical spine injury, intoxication, later sepsis and ARDS.",
+    postop:
+      "Multimodal analgesia: nonopioids with bolus or PCA opioids and regional catheters whenever possible. Tests by concurrent injuries. Many trauma patients survive the injury and later develop sepsis or ARDS; ICU for multiple trauma.",
+    sources: ["jaffe6-10.2"],
+    related: [
+      "setup-brachial-plexus-surgery",
+      "setup-shoulder-arthroplasty",
+      "hemorrhage",
+    ],
+  },
+  {
+    id: "setup-brachial-plexus-surgery",
+    title:
+      "Brachial plexus exploration, nerve grafting and transfer: case setup",
+    aliases: [
+      "brachial plexus exploration",
+      "brachial plexus repair",
+      "nerve transfer",
+      "sural nerve graft",
+      "Erb palsy repair",
+      "obstetric brachial plexus palsy",
+      "spinal accessory transfer",
+    ],
+    summary:
+      "4–10 h GETA (no block, so the plexus can be examined afterward) with limited relaxation for nerve stimulation; blood loss 400–2000 mL; trauma workup including C-spine; SSEP may be used.",
+    jaffeSection: "10.2",
+    procedure:
+      "Neurolysis, repair, cable grafting with sural nerve and nerve transfers (e.g., spinal accessory to paralyzed muscle) with muscle transfers. Adults: usually closed traction injuries (motorcycle accidents) with the arm abducted and neck turned away; preganglionic avulsion (Horner syndrome, scapular winging, flail arm) is supraclavicular with a poorer prognosis; infraclavicular injuries do better. Infants (Erb palsy, C5–C6) are operated on at about 6–12 months. Supraclavicular exposure like a neck dissection, extended below the clavicle or with clavicle osteotomy; posterior approach for the axillary nerve. Lateral or semisitting; nerve stimulator; 4–10 h; blood loss 400–2000 mL; cefazolin 2 g IV; extra incisions for graft harvest. Bleeding, hematoma, pneumothorax, clavicle nonunion; pain score 8.",
+    preop:
+      "Except for birth injuries, mostly healthy men after major blunt or penetrating trauma; adults are often operated on within days of injury, infants at 6–12 months (pediatric concerns). About half of trauma victims are intoxicated (lower anesthetic needs, diuresis, vasodilation, hypothermia). Look for occult pneumothorax (tachypnea, wheeze, hypotension, hypoxemia) and pulmonary contusion, myocardial contusion and great vessel injury (CXR with NG tube for the mediastinum, ECG, ABG), head injury (CT before GA if suggested) and cervical spine fracture (C-spine series in every brachial plexus trauma). Document existing nerve deficits. Broad labs: Hct, CBC, ABG, UA, renal and liver tests, amylase. No premedication; acetaminophen 1000 mg ± celecoxib 200 mg ± gabapentin 300 mg PO when appropriate.",
+    room: "Standard monitors; invasive monitoring and TEE for acute multiple trauma; SSEP if the surgeon wants to follow an intact plexus. IV 14–16 gauge × 1–2 (opposite arm) for stable patients; at least two large-bore or central lines if unstable. Balanced salt 1.5–3 mL/kg/h plus blood loss replaced at 3 × volume with crystalloid; fluid warmer and airway humidifier.",
+    airway:
+      "GETA is preferred over regional because of the long, unpredictable duration and the need to examine the plexus after surgery. Rapid sequence induction is mandatory in unscheduled cases unless awake fiberoptic intubation is done; cervical fractures or facial injuries may need awake fiberoptic or other techniques; unstable patients are induced more safely with etomidate 0.3–0.4 mg/kg or ketamine 1–3 mg/kg IV.",
+    maintenance:
+      "Stable patients: low-dose sevoflurane, fentanyl and N₂O in O₂. Unstable trauma: fentanyl, rocuronium and scopolamine or midazolam for amnesia; avoid N₂O in trauma. Some surgeons want little relaxation after intubation so a nerve stimulator can map the plexus; avoid high volatile doses with SSEP monitoring. Tranexamic acid 10–15 mg/kg before incision may be requested. Unexplained instability: think of missed pneumothorax, tamponade or intracranial bleeding. Extubate fully awake after a difficult airway or full stomach; ondansetron and dexamethasone.",
+    positioning:
+      "Semisitting or lateral decubitus (prone or lateral for scapular fractures): check and pad pressure points and protect the eyes. Postural hypotension is commonest during the prep in the semisitting position; SCDs or stockings help; venous air embolism risk rises when sitting.",
+    concerns:
+      "Missed injuries (pneumothorax, tamponade, intracranial bleeding), hemorrhage, venous air embolism, aspiration, cervical spine injury, intoxication, later sepsis and ARDS.",
+    postop:
+      "Multimodal analgesia: nonopioids with bolus or PCA opioids and regional catheters whenever possible. Tests by concurrent injuries. Many trauma patients survive the injury and later develop sepsis or ARDS; ICU for multiple trauma.",
+    sources: ["jaffe6-10.2"],
+    related: [
+      "setup-shoulder-girdle-fracture",
+      "setup-arm-surgery",
+      "setup-tendon-nerve-repair",
+    ],
+  },
+  {
+    id: "setup-arm-surgery",
+    title:
+      "Arm surgery (humerus fractures and nonunion, tumors, radial nerve, tendon transfers, distal humerus): case setup",
+    aliases: [
+      "humerus ORIF",
+      "humeral shaft fracture",
+      "distal humerus fracture",
+      "olecranon osteotomy",
+      "humerus nonunion",
+      "arm tumor excision",
+      "radial nerve exploration",
+      "pectoralis to biceps transfer",
+    ],
+    summary:
+      "Brachial plexus block (interscalene for proximal humerus, supraclavicular, infraclavicular or axillary for distal) with sedation or with GA for cases over 3 h; regional alone avoids aspiration risk in emergencies.",
+    jaffeSection: "10.2",
+    procedure:
+      "Humerus fractures and nonunions (plates, intramedullary rods, external fixators, fluoroscopy), biopsy and marginal, wide or radical tumor excision (longitudinal incisions; CT-guided sclerotherapy beforehand for vascular tumors; occasionally cement), tendon transfers (e.g., pectoralis to biceps after plexus injury), radial nerve exploration, and extensile elbow approaches for trauma or tennis elbow. Proximal humerus: extended deltopectoral in beach chair (occasionally supine); distal third: triceps-splitting posterior approach, lateral or prone, sometimes with olecranon osteotomy and a sterile tourniquet. 45 min–6 h; blood loss minimal to over 500 mL; cefazolin 2 g IV; drain often. Bleeding, shoulder stiffness, nerve injury (radial or ulnar with humeral fractures); pain score 4–9.",
+    preop:
+      "Often young and healthy, mostly elective repair after trauma; workup per history. Compound fractures are emergencies with full-stomach precautions. Document radial or ulnar nerve deficits before any block. Hb/Hct in healthy patients. Midazolam 1–2 mg and fentanyl 50–100 mcg IV titrated before the block; acetaminophen 1000 mg ± celecoxib 200 mg ± gabapentin 300 mg PO; aprepitant 40 mg PO for severe PONV history.",
+    room: "Standard monitors. IV in the nonoperative arm; balanced salt with goal-directed fluids. Ultrasound for the block; fluoroscopy for fractures; lipid emulsion 20% available.",
+    airway:
+      "GA, regional or both. Interscalene block (with a catheter) for proximal humerus surgery; supraclavicular, infraclavicular or axillary for distal surgery, with supraclavicular or infraclavicular better tolerated by fracture patients because the arm need not move. 2% lidocaine or 1.5% mepivacaine 30 mL for cases up to 2.5 h (onset 10–15 min, 4–6 h); 0.5% bupivacaine or ropivacaine 30 mL for longer cases (onset within 30 min, 8–12 h); 0.25% is enough when GA is also given. Block the intercostobrachial nerve (T2) separately for the inner upper arm. Infraclavicular catheter for prolonged analgesia. Regional alone avoids aspiration risk in an emergency; cases over 3 h usually need GA as well. GA: standard induction, rapid sequence for acute trauma.",
+    maintenance:
+      "Standard maintenance; regional with sedation (midazolam 0.5–1 mg boluses or propofol 25–100 mcg/kg/min) suits shorter cases. Keep the patient anesthetized while the splint goes on; awake extubation after a difficult airway; ondansetron and dexamethasone; IV acetaminophen if no PO dose within 6 h.",
+    positioning:
+      "Supine, beach chair for extended deltopectoral exposure, or lateral decubitus or prone for the distal humerus: check and pad pressure points and protect the eyes; beach chair hypotension and lateral or prone precautions apply.",
+    concerns:
+      "Aspiration in emergency cases, bleeding with tumor and nonunion surgery, radial nerve injury, block complications (phrenic block with interscalene or supraclavicular, local anesthetic toxicity), shoulder stiffness.",
+    postop:
+      "Interscalene or infraclavicular catheter for prolonged relief; multimodal nonopioids with bolus or PCA opioids. PONV protocol; early feeding and walking; drain care.",
+    sources: ["jaffe6-10.2"],
+    related: [
+      "setup-shoulder-girdle-fracture",
+      "setup-hand-fracture-fixation",
+      "block-infraclavicular",
+    ],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({
