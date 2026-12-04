@@ -961,6 +961,21 @@ Object.assign(sources, {
   },
 });
 
+// M-J12.1 pediatric neurosurgery (read 4 December 2026; file 2255_).
+Object.assign(sources, {
+  "jaffe6-12.1": {
+    id: "jaffe6-12.1",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., chapter 12.1 (Pediatric Neurosurgery)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; craniosynostosis, myelomeningocele, tethered cord, neuroendoscopy, pediatric AVM, vein of Galen malformation",
+    url: "",
+    checked: "2026-12-04",
+    scope:
+      "Pediatric neuroanesthesia: airway in syndromic craniosynostosis, blood loss and tranexamic acid, venous air embolism, latex precautions, neuromonitoring-compatible anesthesia, ICP control, BP targets, weight-based doses",
+  },
+});
+
 // M-J1.4 carotid endarterectomy (read 3 December 2026; file 300_).
 Object.assign(sources, {
   "jaffe6-1.4": {

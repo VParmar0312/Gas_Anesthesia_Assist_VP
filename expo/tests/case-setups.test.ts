@@ -1116,3 +1116,23 @@ test("M-J11.5 burn excision setup carries Jaffe's key facts", () => {
   assert.match(b.procedure, /core 35°C or 10 U/);
   assert.equal(caseSetups.filter((x) => x.jaffeSection === "11.5").length, 1);
 });
+
+test("M-J12.1 pediatric neurosurgery setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(
+    g("setup-craniosynostosis").maintenance,
+    /PEEP is not recommended/,
+  );
+  assert.match(g("setup-myelomeningocele").room, /D10 ¼ NS/);
+  assert.match(g("setup-tethered-cord").procedure, /30 cm H₂O/);
+  assert.match(g("setup-neuroendoscopy").airway, /1\.5–3\.5 mg\/kg/);
+  assert.match(g("setup-pediatric-avm").maintenance, /within 10%/);
+  for (const id of [
+    "setup-craniosynostosis",
+    "setup-myelomeningocele",
+    "setup-pediatric-avm",
+  ]) {
+    assert.doesNotMatch(g(id).postop, /0\.25–0\.05/);
+  }
+  assert.equal(caseSetups.filter((x) => x.jaffeSection === "12.1").length, 6);
+});

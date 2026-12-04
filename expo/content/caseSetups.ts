@@ -11996,6 +11996,209 @@ export const caseSetups: CaseSetup[] = [
     sources: ["jaffe6-11.5"],
     related: ["burns", "setup-free-flap", "hemorrhage", "failed-airway"],
   },
+  {
+    id: "setup-craniosynostosis",
+    title:
+      "Craniosynostosis repair (cranial vault reconstruction or endoscopic strip craniectomy): case setup",
+    aliases: [
+      "craniosynostosis",
+      "cranial vault reconstruction",
+      "CCVR",
+      "endoscopic strip craniectomy",
+      "sagittal synostosis",
+      "metopic synostosis",
+      "fronto-orbital advancement",
+      "Crouzon",
+      "Apert",
+    ],
+    summary:
+      "Infants 3–9 months: three risks are airway (difficult in syndromic midface hypoplasia; secure the tube against accidental extubation), blood loss (95% of open repairs transfused; start RBC and FFP early; TXA) and venous air embolism (30–80% in open repairs; precordial Doppler).",
+    jaffeSection: "12.1",
+    procedure:
+      "Fused sutures (sagittal commonest, then coronal, metopic, lambdoid) are removed and the calvarium and/or orbits reconstructed, usually through a bicoronal incision by neurosurgery and craniofacial plastics, ideally at 3–9 months; syndromic cases (Crouzon, Apert, Pfeiffer, Saethre-Chotzen) are staged cranial then facial. Blood-sparing steps: 1:400,000 epinephrine scalp infiltration, point cautery, pericranium preserved, bone wax. Endoscopic strip craniectomy for simple synostosis found early (first months): small incision, short surgery, minimal blood loss (transfusion about 10%), helmet afterward; the prone 'sphinx' position for sagittal repair raises the head above the heart (air embolism). Multiple-suture synostosis can raise ICP (shunt first if significant). Cefazolin 30 mg/kg (β-lactam allergy: clindamycin 5–10 mg/kg or vancomycin 15 mg/kg over 60 min; longer redosing intervals in infants under 1 month). Add metronidazole 15 mg/kg or gentamicin 2.5–5 mg/kg if the sinuses are entered. Endoscopic 1–2 h; open 4–8 h; blood loss highly variable (venous sinus injury can be catastrophic). PICU; transfusion is often needed under 10 kg or with Hct 21–23%. Meningitis, CSF leak, pseudomeningocele, raised ICP, venous injury; pain score 1–3.",
+    preop:
+      "About 150 associated syndromes: some with difficult intubation (Crouzon, Apert midface hypoplasia; prepare fiberoptic or video laryngoscopy; the skull shape rolls the head during laryngoscopy, so use a large shoulder roll), some with cardiac disease (Opitz, Saethre-Chotzen, Carpenter). Raised ICP signs: irritability, poor feeding, poor head growth. Hct or Hb, platelets, INR; type and crossmatch; imaging or a 3-D model. Premedication rarely needed in infants; older children midazolam 0.5 mg/kg PO (avoid oversedation with raised ICP); acetaminophen 15 mg/kg PO (2–12 years). Preop erythropoietin may reduce transfusion.",
+    room: "Standard monitors, Foley, arterial line, precordial Doppler (recommended); CVP seldom needed (hard in infants; some surgeons feel IJ lines impair venous drainage). PIV 20–22 gauge × 2–3; NS or balanced salt, ± 5% albumin, fluid warmer; RBC and FFP ready, often started at incision (bleeding is occult in drapes and sponges); watch for hyperkalemia and hypocalcemia with transfusion. TXA (Jaffe: load 10–50 mg/kg then 1–5 mg/kg/h; a regimen of 50 mg/kg then 5 mg/kg/h is cited). Corneal shields or sutured eyelids. Table turned 180°.",
+    airway:
+      "GETA with standard pediatric induction; plan for a difficult airway in syndromic midface hypoplasia. Secure the tube at one side of the mouth with liquid adhesive (benzoin, Mastisol) and waterproof film, or suture it to the mandible: irrigation and repositioning (sometimes prone, rotated 180°) make accidental extubation a real risk; recheck tube position after final positioning.",
+    maintenance:
+      "Usually inhalational maintenance; relaxation helps with lines and positioning. Mild hypotension may be requested while the bone flap is lifted; hyperventilation to PaCO₂ about 30 mm Hg early if ICP is high. Avoid hypertension and coagulopathy (reduces transfusion); Hct 21–23% is well tolerated in healthy infants. Temper fluids and transfusion to avoid raising ICP (a tight dura risks sinus injury). Venous air embolism (bone cuts, sinuses; head above heart; risk of paradoxical embolism through a patent foramen): hypotension and falling ETCO₂ are late signs; tell the surgeon, flood the field, stop N₂O, aspirate a central line, lower the head, compress the jugular veins, support volume and pressure, CPR if needed; PEEP is not recommended. Avoid long-acting opioids and scopolamine patches (neuro exam); fosaprepitant 4 mg/kg IV over 20 min (2–12 years) with a 5-HT3 antagonist for high PONV risk. Normothermia. Extubate uncomplicated cases; after large transfusions facial and airway swelling may threaten the airway, so leave intubated if in doubt; remove tube or eyelid sutures before extubation.",
+    positioning:
+      "Supine (scalp reflected over the eyes and nose) or prone in a horseshoe (not pins), table turned 180°; a Mayo stand over the chest prevents thoracic compression; pad pressure points; corneal shields or tarsorrhaphy.",
+    concerns:
+      "Accidental extubation, massive and occult blood loss, coagulopathy, hyperkalemia and hypocalcemia with transfusion, venous air embolism, hypothermia, raised ICP, airway swelling, venous sinus injury.",
+    postop:
+      "PICU. Bleeding continues into the subgaleal space for about 24 h (drains not routine): check Hct and platelets regularly, correct coagulopathy, watch for hypovolemia; a head wrap can flex the neck and, with airway edema, compromise the airway; expect facial and periorbital swelling. Acetaminophen 30–40 mg/kg rectally (follow-up rectal doses 20 mg/kg) or 10–15 mg/kg IV if not given before or 4–6 h have passed; fentanyl 0.25–0.5 mcg/kg; small titrated morphine doses; encourage opioid-sparing adjuvants. Ondansetron 0.1 mg/kg IV. Early feeding, Foley removal and mobilization.",
+    sources: ["jaffe6-12.1"],
+    related: ["setup-csf-shunt", "setup-lefort-osteotomy", "hemorrhage"],
+  },
+  {
+    id: "setup-myelomeningocele",
+    title: "Myelomeningocele repair (neonatal): case setup",
+    aliases: [
+      "myelomeningocele",
+      "spina bifida repair",
+      "meningocele repair",
+      "myeloschisis",
+      "neural tube defect repair",
+    ],
+    summary:
+      "Neonate within 72 h of birth: latex precautions, intubate supine on a donut protecting the moist-dressed defect, limit neck movement (Chiari II), then prone; blood rarely needed; dextrose infusion; prone postop.",
+    jaffeSection: "12.1",
+    procedure:
+      "Open spina bifida with meninges and cord outside the vertebral arch (10% of spina bifida); closed within 72 h to prevent CNS infection: layers identified from skin to pia and reapproximated, with skin or myocutaneous flaps for large defects (plastic surgery). Hydrocephalus often follows and needs a VP shunt. Fetal repair improves development and reduces shunting but raises preterm and delivery complications. Prone with rolls under chest and hips; loupes or microscope. Cefazolin 30 mg/kg (β-lactam allergy: clindamycin 5–10 mg/kg or vancomycin 15 mg/kg over 60 min; longer redosing intervals in infants under 1 month). 1.5–3 h; blood loss negligible to 25 mL. NICU, kept prone; head size and ultrasound for hydrocephalus. Meningitis or ventriculitis, hindbrain dysfunction (apnea, vocal cord palsy), CSF leak, neurogenic bladder; pain score 2–5.",
+    preop:
+      "Managed in the NICU. Screen for cardiac anomalies (echo), lower-limb motor and sensory deficits, neurogenic bladder (at least 95%), lower cranial nerve dysfunction, and Chiari II with hydrocephalus (MRI or ultrasound). CBC, type and screen, coagulation, electrolytes. No premedication in newborns. Latex precautions.",
+    room: "Standard monitors; warm OR, warming lights and forced air. IV 22–24 gauge × 2; D10 ¼ NS at about 4 mL/kg/h on a pump plus NS or balanced salt; blood not needed. Moist sterile occlusive dressing over the defect and a donut or rolls for supine induction. Latex-free equipment.",
+    airway:
+      "GETA: standard IV induction with a relaxant; limit neck movement (brainstem compression with Chiari II); tape the tube to one side of the mouth with liquid adhesive; turn prone as soon as possible and recheck breath sounds.",
+    maintenance:
+      "Without neuromonitoring: standard maintenance. With neuromonitoring: TIVA (propofol with remifentanil or fentanyl), volatile not over 0.5 MAC, no further relaxants. SpO₂ 95–97%; near-normal BP; ETCO₂ 35–40 mm Hg; dexamethasone may reduce PONV. Bradycardia (atropine) and hypotension (fluids, vasopressors) can occur. Simple repairs are extubated at the end; complex repairs with fascial releases and a tight abdomen usually stay intubated for 24 h.",
+    positioning:
+      "Prone with chest and abdominal rolls (avoid excessive lordosis), head turned to the side where the tube is taped on a gel donut or foam; check eyes for pressure and breath sounds after positioning; prone for the first postop days.",
+    concerns:
+      "Latex allergy, Chiari II brainstem compression with neck movement, hypothermia, bradycardia, hypotension, respiratory compromise from a tight abdomen, CSF leak, infection, renal failure.",
+    postop:
+      "Never supine after the repair. If extubation tolerance is doubtful, keep intubated overnight (eases NICU pain management without prolonging stay). Acetaminophen 30–40 mg/kg rectally (follow-up rectal doses 20 mg/kg) or 10–15 mg/kg IV if not given before or 4–6 h have passed; fentanyl 0.25–0.5 mcg/kg; small titrated morphine doses; encourage opioid-sparing adjuvants. Ondansetron 0.1 mg/kg IV. Early feeding, Foley removal and mobilization.",
+    sources: ["jaffe6-12.1"],
+    related: [
+      "setup-tethered-cord",
+      "setup-csf-shunt",
+      "setup-chiari-decompression",
+    ],
+  },
+  {
+    id: "setup-tethered-cord",
+    title:
+      "Laminectomy and release of tethered spinal cord (spina bifida occulta): case setup",
+    aliases: [
+      "tethered cord release",
+      "spina bifida occulta",
+      "lipomyelomeningocele",
+      "diastematomyelia",
+      "filum terminale section",
+      "dermal sinus tract",
+    ],
+    summary:
+      "Prone, 1.5–4 h, usually older children without an IV: inhalational then IV induction, neuromonitoring-friendly TIVA when the lesion involves the cord, no further relaxants, latex precautions; watch for reflex bradycardia; flat and off the back afterward.",
+    jaffeSection: "12.1",
+    procedure:
+      "Closed spinal dysraphism (lipomas, lipomyelomeningocele, split cord, dermal sinus, tight filum, neurenteric cyst) tethers the cord as the spine grows, causing leg weakness or numbness, gait change, bladder or bowel problems, back pain or scoliosis; trauma, prior surgery or tumors can also tether. The tethering element is released and intradural lesions excised (a tight filum is simple; lipomyelomeningocele can be very hard) under the microscope ± laser with neuromonitoring of cord and roots, then a tight dural (± graft) and myofascial closure tested with a sustained Valsalva (about 20 s at 30 cm H₂O), repeated until watertight. Cefazolin 30 mg/kg (β-lactam allergy: clindamycin 5–10 mg/kg or vancomycin 15 mg/kg over 60 min; longer redosing intervals in infants under 1 month). 1.5–4 h (longer for split cord or lipomyelomeningocele); blood loss negligible to 25 mL. ICU; kept flat to prevent CSF leak and pseudomeningocele. Mortality under 1%; neurologic deficit, infection, aseptic meningitis, CSF leak, neurogenic bladder; pain score 3–5.",
+    preop:
+      "Screen cardiac, neurologic, GI, urologic and skeletal systems; syndromes such as VACTERL. Older children present with back pain radiating to the legs and worsening motor or sensory deficits (MRI spine); foot deformities; renal impairment after recurrent UTIs (UA, BUN, creatinine; abdominal ultrasound and renal function before surgery). Hct, platelets, type and screen, coagulation. Midazolam 0.5 mg/kg PO in older children; acetaminophen 15 mg/kg PO (2–12 years). Latex precautions are often needed.",
+    room: "Standard monitors; Foley for long cases or neurogenic bladder. IV 20–22 gauge × 2; NS or balanced salt 4–6 mL/kg/h (dextrose-containing fluid under 6 months); blood not needed. Neuromonitoring set-up; latex-free equipment.",
+    airway:
+      "GETA: the skin is closed, so induction can be supine. Patients usually arrive without an IV: inhalational induction with sevoflurane, N₂O and O₂, then IV access, propofol 2–3 mg/kg and rocuronium 0.6 mg/kg; tape the tube to one side of the mouth with liquid adhesive (e.g., benzoin).",
+    maintenance:
+      "Without neuromonitoring: standard maintenance. When the lesion involves the cord, neuromonitoring requires TIVA (propofol with remifentanil or fentanyl, ± dexmedetomidine or ketamine), volatile not over 0.5 MAC and no further relaxants. Normal BP; ETCO₂ 35–40 mm Hg. Manipulating the cord can cause severe reflex bradycardia. Extubate at the end.",
+    positioning:
+      "Prone with chest and abdominal rolls (avoid excessive lordosis); head turned on a gel donut in younger children, prone face pillow in older children; check breath sounds after positioning; pad pressure points and protect the eyes.",
+    concerns:
+      "Latex allergy, severe bradycardia with cord traction, CSF leak and pseudomeningocele, neurologic deficit, urinary retention.",
+    postop:
+      "Keep off the incision (not supine) and flat. Older children have fewer airway and opioid-sedation concerns. Acetaminophen 30–40 mg/kg rectally (follow-up rectal doses 20 mg/kg) or 10–15 mg/kg IV if not given before or 4–6 h have passed; fentanyl 0.25–0.5 mcg/kg; small titrated morphine doses; encourage opioid-sparing adjuvants. Ondansetron 0.1 mg/kg IV. Early feeding, Foley removal and mobilization.",
+    sources: ["jaffe6-12.1"],
+    related: ["setup-myelomeningocele", "setup-lumbar-laminectomy"],
+  },
+  {
+    id: "setup-neuroendoscopy",
+    title:
+      "Intracranial neuroendoscopy (endoscopic third ventriculostomy, choroid plexus coagulation, cyst fenestration): case setup",
+    aliases: [
+      "endoscopic third ventriculostomy",
+      "ETV",
+      "neuroendoscopy",
+      "ventriculoscopy",
+      "choroid plexus coagulation",
+      "arachnoid cyst fenestration",
+      "ETV/CPC",
+    ],
+    summary:
+      "Hydrocephalus with possible raised ICP: propofol IV induction, normocarbia (hypocarbia makes ventricular cannulation harder), normothermic irrigation, watch for bradycardia and arrhythmias from hypothalamic irritation or raised ICP; delayed emergence possible.",
+    jaffeSection: "12.1",
+    procedure:
+      "Rigid or flexible endoscopes (1–6 mm) through a frontal or parieto-occipital burr hole, often with stereotactic guidance: ETV fenestrates the floor of the third ventricle into the basilar cistern for obstructive hydrocephalus (avoiding a shunt); also catheter placement, choroid plexus coagulation, cyst fenestration, biopsy or tumor resection; a temporary EVD may be left. Bleeding is usually controlled by irrigation (conversion to craniotomy rarely helps). Cold irrigant or excess irrigation can cause bradycardia, arrhythmias, cardiorespiratory depression or raised ICP; near the brainstem, midbrain, hypothalamic, cranial nerve and basilar artery injury. Supine with a shoulder bolster, neck slightly flexed, horseshoe or Mayfield; head, chest and abdomen prepped for a possible VP shunt. Cefazolin 30 mg/kg (β-lactam allergy: clindamycin 5–10 mg/kg or vancomycin 15 mg/kg over 60 min; longer redosing intervals in infants under 1 month). Floor or ICU; CT for raised ICP or bleeding. Intraventricular hemorrhage, acute hydrocephalus, CSF leak, meningitis, subdural collections, cranial nerve palsy, hemiparesis, DI, SIADH, temperature dysregulation; pain score 1–3 (more with a shunt).",
+    preop:
+      "Hydrocephalus: avoid anything that raises ICP (oversedation, hypercarbia, seizures). Raised ICP (over 15 mm Hg) brings headache, vomiting, drowsiness, papilledema, seizures, focal deficits; Cushing response (hypertension, bradycardia). CBC, type and screen, coagulation, electrolytes. No premedication in infants; older children midazolam 0.5 mg/kg PO, avoiding oversedation; acetaminophen 15 mg/kg PO (2–12 years).",
+    room: "Standard monitors; forced-air warmer; normothermic irrigation. IV 22 gauge in small children (18–20 gauge in older ones); NS or balanced salt 4–6 mL/kg/h through a measured-volume set; blood usually unnecessary. Monitors and lines routed away from the chest and abdomen (possible shunt); table turned 90–180°.",
+    airway:
+      "GETA with standard pediatric induction; with raised ICP prefer IV propofol 1.5–3.5 mg/kg (lowers cerebral blood volume) and rocuronium 0.6 mg/kg; tape the tube firmly to one side of the mouth with benzoin.",
+    maintenance:
+      "Standard maintenance; normocarbia (hypercarbia raises ICP, hypocarbia makes ventricular cannulation harder); normotension. Sudden raised ICP that the surgeon cannot relieve by draining CSF: minimize fluids, isoflurane under 1% or sevoflurane under 2%, hyperventilate to PaCO₂ 25–30 mm Hg (sustained ICP over 25–30 mm Hg carries poor outcomes). Watch for bradycardia and arrhythmias during third-ventricle work. Extubate at the end; ventriculoscopy is emetogenic: ondansetron 0.1 mg/kg (max 4 mg) and limited opioids.",
+    positioning:
+      "Supine with a shoulder bolster on the operative side and the neck slightly flexed, horseshoe or Mayfield; table turned 90–180°; pad pressure points and protect the eyes.",
+    concerns:
+      "Raised ICP, bradycardia and arrhythmias, cardiorespiratory depression, intraventricular or basilar artery hemorrhage, pneumocephalus, delayed emergence, DI or SIADH.",
+    postop:
+      "Some patients wake slowly; hydrocephalus may persist. Avoid hypercarbia (watch for airway obstruction, limit opioids). Acetaminophen 30–40 mg/kg rectally (follow-up rectal doses 20 mg/kg) or 10–15 mg/kg IV if not given before or 4–6 h have passed; fentanyl 0.25–0.5 mcg/kg; small titrated morphine doses; encourage opioid-sparing adjuvants. Ondansetron 0.1 mg/kg IV. Early feeding, Foley removal and mobilization. Ketorolac 0.5 mg/kg with the surgeon's approval.",
+    sources: ["jaffe6-12.1"],
+    related: ["setup-csf-shunt", "setup-craniotomy-tumor"],
+  },
+  {
+    id: "setup-pediatric-avm",
+    title: "Pediatric intracranial AVM resection: case setup",
+    aliases: [
+      "pediatric AVM",
+      "pediatric arteriovenous malformation",
+      "pediatric AVM resection",
+      "AVM embolization pediatric",
+    ],
+    summary:
+      "Usually after embolization: BP within 10% of the child's normal (vasoactive and antihypertensive infusions), neuromonitoring-friendly TIVA, blood in the room, brain relaxation measures; often kept intubated for BP control; postop MRI.",
+    jaffeSection: "12.1",
+    procedure:
+      "AVMs are the commonest cause of nontraumatic intracranial hemorrhage in children (cerebral 80–90%); small ones bleed, large ones steal (seizures, deficits); neonates may present in high-output heart failure. Unoperated bleeding risk about 2% a year, 6–20% after a first bleed. Most are embolized first (often several sessions with neuromonitoring) or treated with radiosurgery; eloquent lesions in teenagers may suit awake mapping. Supine, lateral, Concorde or semisitting, table 180°, avoiding neck positions that impede venous drainage; radiolucent holder for intraop angiography; lumbar drain before pinning; femoral sheath after pinning. Local anesthetic with 1:400,000 epinephrine before incision. Cefazolin 30 mg/kg (β-lactam allergy: clindamycin 5–10 mg/kg or vancomycin 15 mg/kg over 60 min; longer redosing intervals in infants under 1 month). 3–7 h; blood loss usually under 250 mL but can be sudden and large. PICU. Deep venous infarct 5–10%, hemorrhage, hydrocephalus, stroke, subdural hygroma; pain score 3–4.",
+    preop:
+      "Embolization history; high-output heart failure in infants (very high mortality untreated); subarachnoid hemorrhage, seizures (continue anticonvulsants), headaches, stroke. Hct, Hb, platelets, INR; CTA, MRA, angiography (check renal function). Premedication not needed in infants; older children midazolam 0.5 mg/kg PO to avoid hypertension (intranasal midazolam or dexmedetomidine if PO refused), avoiding oversedation with raised ICP; acetaminophen 15 mg/kg PO (2–12 years); discuss a scalp block.",
+    room: "Standard monitors, Foley, arterial line, precordial Doppler (recommended); CVP in older children when large blood loss or vasoactive infusions are expected (in small children pneumothorax risk may outweigh benefit; avoid internal jugular lines, which can impair cerebral venous drainage; consider an ultrasound-guided infraclavicular axillary approach). PIV 20–22 gauge × 2–3; NS or balanced salt, ± 5% albumin, fluid warmer, zero-balance fluids; blood in the room at all times (give FFP with RBCs if bleeding is significant; overtransfusion swells the brain). Radiolucent head holder and femoral sheath (placed after pinning, under the drapes) for intraop angiography; lumbar drain before pinning; intraop MRI only with trained staff.",
+    airway:
+      "GETA. Mask induction is acceptable in very young children; otherwise IV (oral premedication and topical anesthetic patches ease IV placement): propofol 1–2 mg/kg and fentanyl 2–3 mcg/kg titrated slowly to avoid BP swings; rocuronium 0.6–1 mg/kg for intubation, lines and pinning even if monitoring is planned. Avoid etomidate and ketamine in craniotomy unless cardiac compromise makes them the safer choice.",
+    maintenance:
+      "Neuromonitoring (EEG, SSEP, MEP) is common: propofol 100–150 mcg/kg/min with fentanyl or remifentanil 0.05–0.2 mcg/kg/min (no effect on evoked potentials); dexmedetomidine 0.4–1 mcg/kg/h, ketamine 0.25–0.5 mg/kg/h, volatile at 0.5 MAC or N₂O 50% for a smoother or faster wake-up. No relaxants once electrodes are placed (reverse with neostigmine or sugammadex if train-of-four is under 4/4); deepen quickly with remifentanil 0.5–2 mcg/kg. Propofol (barbiturate) cerebral protection before temporary occlusion of a major feeder. BP within 10% of the child's normal: epinephrine or phenylephrine by heart rate to raise it; nitroprusside, clevidipine or esmolol infusions (labetalol in simpler cases) to lower it; avoid tachycardia. Brain relaxation for deep lesions: lumbar drain, reverse Trendelenburg, fluid restriction, PaCO₂ 30–35 mm Hg for limited periods, furosemide 0.5–1 mg/kg, mannitol 0.5 g/kg, dexamethasone 1–2 mg/kg/day (max 16 mg/day; controversial), 3% saline to keep sodium about 140–150 mEq/L; avoid hypotonic fluids such as LR. Requested hypothermia (33–34°C) by cooling the room and blowing ambient air (cooling blanket in older children). Coordinate with the neurosurgeon and monitoring team on steal, pneumocephalus and raised ICP. Avoid long-acting opioids and scopolamine (neuro exam); fosaprepitant 4 mg/kg (2–12 years) with a 5-HT3 antagonist for high PONV risk. Keep intubated with sedation (propofol 50–100 mcg/kg/min, dexmedetomidine, or fentanyl and midazolam) when bleeding, size or location call for tight BP control; most are extubated the next day.",
+    positioning:
+      "Table usually turned 180°; Mayo stand over the chest to prevent thoracic compression; avoid excessive neck flexion or extension; pad pressure points and protect the eyes.",
+    concerns:
+      "Sudden hemorrhage, BP swings, brain swelling from overtransfusion, coagulopathy, cerebral steal, raised ICP and venous hypertension after occlusion of the fistula, hypothermia, magnet hazards with intraop MRI.",
+    postop:
+      "ICU 1–3 days; watch for raised ICP from venous hypertension and hyperemia after rapid fistula occlusion (EVD or lumbar drain); Hct, Hb, INR and coagulation after significant bleeding; postop MRI the next day if no intraop imaging (agree whether to stay intubated until it is done). Acetaminophen 30–40 mg/kg rectally (follow-up rectal doses 20 mg/kg) or 10–15 mg/kg IV if not given before or 4–6 h have passed; fentanyl 0.25–0.5 mcg/kg; small titrated morphine doses; encourage opioid-sparing adjuvants. Ondansetron 0.1 mg/kg IV. Early feeding, Foley removal and mobilization. Reinforce scalp blocks (0.5% bupivacaine with epinephrine works as well as liposomal bupivacaine).",
+    sources: ["jaffe6-12.1"],
+    related: [
+      "setup-vein-of-galen",
+      "setup-avm-resection",
+      "setup-awake-craniotomy",
+    ],
+  },
+  {
+    id: "setup-vein-of-galen",
+    title:
+      "Vein of Galen malformation (embolization, occipital burr hole, rarely craniotomy): case setup",
+    aliases: [
+      "vein of Galen malformation",
+      "VGAM",
+      "vein of Galen aneurysm",
+      "torcular approach embolization",
+    ],
+    summary:
+      "Infants in high-output heart failure: cardiology input, careful IV induction (etomidate or ketamine if cardiac function is poor), tight BP control as for AVM, often kept intubated; treated mainly by staged embolization, not open surgery.",
+    jaffeSection: "12.1",
+    procedure:
+      "A large fistula between posterior circulation arteries and an enlarged vein of Galen presents in infancy with high-output heart failure, macrocephaly from hydrocephalus and sometimes hemorrhage; raised venous pressure impairs CSF absorption and can cause 'melting brain'. Untreated it is almost always fatal; 10–15% have deficits despite good care. Managed by serial embolizations over months (open microsurgery carries very high mortality); an occipital burr hole into the torcula allows retrograde coiling when arterial access is hard; shunting waits until the malformation is treated (hydrocephalus may resolve). Lateral or Concorde (lateral for burr hole); local with 1:400,000 epinephrine; microscope, intraop angiography and neuromonitoring. Cefazolin 30 mg/kg (β-lactam allergy: clindamycin or vancomycin 15 mg/kg over 60 min). 3–7 h; blood loss usually under 250 mL but can be significant. PICU or NICU; mortality extremely high if heart failure is not resolved. Deep venous infarct 5–10%, hemorrhage, hydrocephalus, stroke; pain score 3–4 (less via burr hole). Male:female 3:1.",
+    preop:
+      "Optimizing high-output heart failure is the main concern; it worsens until the malformation is treated, so embolization starts early; consult cardiology and reassess cardiac function after each embolization. Infants present with large heads, seizures, high-pitched cry, posturing, poor feeding. Hct, Hb, platelets, INR; CT, MRI, angiography (renal function before contrast). No premedication; avoid oversedation with raised ICP; discuss a scalp block.",
+    room: "Standard monitors, Foley, arterial line, precordial Doppler (recommended); CVP in older children when large blood loss or vasoactive infusions are expected (in small children pneumothorax risk may outweigh benefit; avoid internal jugular lines, which can impair cerebral venous drainage; consider an ultrasound-guided infraclavicular axillary approach). PIV 20–22 gauge × 2–3; NS or balanced salt, ± 5% albumin, fluid warmer, zero-balance fluids; blood in the room at all times (give FFP with RBCs if bleeding is significant; overtransfusion swells the brain). Radiolucent head holder and femoral sheath (placed after pinning, under the drapes) for intraop angiography; lumbar drain before pinning; intraop MRI only with trained staff.",
+    airway:
+      "GETA with IV induction: propofol 1–2 mg/kg, fentanyl 2–3 mcg/kg and rocuronium 0.6–1 mg/kg titrated slowly; with poor cardiac function use etomidate or ketamine despite their cerebral drawbacks.",
+    maintenance:
+      "As for pediatric AVM. Neuromonitoring (EEG, SSEP, MEP) is common: propofol 100–150 mcg/kg/min with fentanyl or remifentanil 0.05–0.2 mcg/kg/min (no effect on evoked potentials); dexmedetomidine 0.4–1 mcg/kg/h, ketamine 0.25–0.5 mg/kg/h, volatile at 0.5 MAC or N₂O 50% for a smoother or faster wake-up. No relaxants once electrodes are placed (reverse with neostigmine or sugammadex if train-of-four is under 4/4); deepen quickly with remifentanil 0.5–2 mcg/kg. Propofol (barbiturate) cerebral protection before temporary occlusion of a major feeder. BP within 10% of the child's normal: epinephrine or phenylephrine by heart rate to raise it; nitroprusside, clevidipine or esmolol infusions (labetalol in simpler cases) to lower it; avoid tachycardia. Brain relaxation for deep lesions: lumbar drain, reverse Trendelenburg, fluid restriction, PaCO₂ 30–35 mm Hg for limited periods, furosemide 0.5–1 mg/kg, mannitol 0.5 g/kg, dexamethasone 1–2 mg/kg/day (max 16 mg/day; controversial), 3% saline to keep sodium about 140–150 mEq/L; avoid hypotonic fluids such as LR. Requested hypothermia (33–34°C) by cooling the room and blowing ambient air (cooling blanket in older children). Coordinate with the neurosurgeon and monitoring team on steal, pneumocephalus and raised ICP. Hypertension both increases bleeding and strains the failing heart.",
+    positioning:
+      "Lateral decubitus or Concorde (lateral for the burr hole approach); table turned; Mayo stand over the chest; pad pressure points and protect the eyes.",
+    concerns:
+      "High-output heart failure and cardiovascular collapse at induction, sudden hemorrhage, raised ICP from venous hypertension after rapid occlusion, brain swelling, hypothermia.",
+    postop:
+      "Often kept intubated with sedation (propofol, dexmedetomidine or midazolam infusion) for tight BP control; monitor for raised ICP from venous hypertension after rapid occlusion (EVD or lumbar drain in older patients); reassess cardiac function. Acetaminophen 30–40 mg/kg rectally (follow-up rectal doses 20 mg/kg) or 10–15 mg/kg IV if not given before or 4–6 h have passed; fentanyl 0.25–0.5 mcg/kg; small titrated morphine doses; encourage opioid-sparing adjuvants. Ondansetron 0.1 mg/kg IV. Early feeding, Foley removal and mobilization.",
+    sources: ["jaffe6-12.1"],
+    related: ["setup-pediatric-avm", "setup-csf-shunt"],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({
