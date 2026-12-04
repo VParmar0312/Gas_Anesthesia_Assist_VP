@@ -845,6 +845,32 @@ Object.assign(sources, {
   },
 });
 
+// M-J10.4 hip, pelvis and upper leg (read 4 December 2026; files 1958_ and 2042_).
+Object.assign(sources, {
+  "jaffe6-10.4": {
+    id: "jaffe6-10.4",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., chapter 10.4 (Hip, Pelvis, and Upper Leg Surgery)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; pelvic and acetabular fixation, pelvic osteotomy, SI fusion, hip amputation, hip arthroplasty, arthrodesis and synovectomy, femur fractures and osteotomy",
+    url: "",
+    checked: "2026-12-04",
+    scope:
+      "Trauma resuscitation and workup, transfusion preparation, deliberate hypotension, lung-protective ventilation, neuraxial and psoas blocks for hip surgery, cement implantation reactions, fat embolism",
+  },
+  "jaffe6-10.6": {
+    id: "jaffe6-10.6",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., chapter 10.6 (Lower Leg, Ankle and Foot), anesthetic considerations for lower-extremity procedures",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; the shared lower-extremity anesthetic section covering femur, tibia, ankle and foot procedures",
+    url: "",
+    checked: "2026-12-04",
+    scope:
+      "Trauma assessment for long-bone fractures, fat embolism, hidden blood loss, neuraxial levels and doses, tourniquet limits and release, warming, postoperative analgesia",
+  },
+});
+
 // M-J1.4 carotid endarterectomy (read 3 December 2026; file 300_).
 Object.assign(sources, {
   "jaffe6-1.4": {

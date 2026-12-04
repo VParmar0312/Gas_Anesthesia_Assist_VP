@@ -1009,3 +1009,17 @@ test("M-J10.3 spine setups carry Jaffe's key facts", () => {
   assert.match(g("setup-microdiscectomy").airway, /fentanyl 10 mcg/);
   assert.equal(caseSetups.filter((x) => x.jaffeSection === "10.3").length, 4);
 });
+
+test("M-J10.4 hip, pelvis and femur setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(
+    g("setup-total-hip-arthroplasty").maintenance,
+    /epinephrine 10–100 mcg/,
+  );
+  assert.match(g("setup-total-hip-arthroplasty").airway, /12\.5–15 mg/);
+  assert.match(g("setup-pelvic-ring-orif").preop, /70 mL\/kg/);
+  assert.match(g("setup-pelvic-ring-orif").maintenance, /not under 60 mm Hg/);
+  assert.match(g("setup-hip-fracture").airway, /T8 with a tourniquet/);
+  assert.match(g("setup-femoral-im-nail").maintenance, /1\.5–2 h/);
+  assert.equal(caseSetups.filter((x) => x.jaffeSection === "10.4").length, 15);
+});
