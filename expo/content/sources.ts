@@ -916,6 +916,21 @@ Object.assign(sources, {
   },
 });
 
+// M-J11.3 craniofacial surgery (read 4 December 2026; files 2175_ and 2255_).
+Object.assign(sources, {
+  "jaffe6-11.3": {
+    id: "jaffe6-11.3",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., chapter 11.3 (Craniofacial Surgery)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; repair of facial fractures, Le Fort osteotomies, mandibular osteotomies and genioplasty",
+    url: "",
+    checked: "2026-12-04",
+    scope:
+      "Facial trauma airway (nasal, oral, submental intubation, tracheostomy), basilar skull fracture, intermaxillary fixation and extubation, throat packs, controlled hypotension, tranexamic acid, oculocardiac reflex",
+  },
+});
+
 // M-J1.4 carotid endarterectomy (read 3 December 2026; file 300_).
 Object.assign(sources, {
   "jaffe6-1.4": {

@@ -11657,6 +11657,128 @@ export const caseSetups: CaseSetup[] = [
     sources: ["jaffe6-11.2"],
     related: ["setup-abdominoplasty", "setup-body-lift", "last"],
   },
+  {
+    id: "setup-facial-fracture",
+    title:
+      "Repair of facial fractures (mandible, Le Fort maxilla, zygoma, orbit, NOE, frontal sinus, nasal): case setup",
+    aliases: [
+      "facial fracture repair",
+      "mandible fracture ORIF",
+      "Le Fort fracture",
+      "zygomatic fracture",
+      "orbital floor fracture",
+      "NOE fracture",
+      "frontal sinus fracture",
+      "panfacial fracture",
+      "intermaxillary fixation",
+      "maxillomandibular fixation",
+    ],
+    summary:
+      "Airway first: full stomach, limited mouth opening, blood, unstable C-spine and possible basilar skull fracture; nasal intubation for fractures that change occlusion (not with basilar fracture), submental intubation or tracheostomy when neither route works; wire cutters at the bedside after IMF.",
+    jaffeSection: "11.3",
+    procedure:
+      "Frontal sinus (duct obliteration, cranialization and CSF leak repair for posterior wall fractures); maxilla by Le Fort level (I horizontal, II pyramidal across the nose, III craniofacial dissociation; the maxilla may be impacted and close the posterior airway); zygoma, orbital floor, nasal and naso-orbital-ethmoid fractures, often with bone graft; mandible (subcondylar commonest; bilateral body with symphysis fractures can leave a flail mandible that lets the tongue fall back). Fractures that change occlusion need arch bars or anchorage screws for intermaxillary fixation (IMF) ± plates; IMF may stay after surgery, and the throat pack must come out before final IMF. Periorbital (lower lid, brow, transconjunctival), bicoronal (Raney clips), intraoral or external mandibular approaches; panfacial repair is sequenced from stable landmarks. Supine; cefazolin 2 g IV ± methylprednisolone 125 mg IV (adults). Mandible 1–3 h; maxillary or orbital 1–6 h (bicoronal adds 1.5 h); nasal about 1 h; blood loss 100–800 mL; NG tube kept 24 h. Up to a third of Le Fort fractures need intubation; mandible fractures in vehicle crashes carry a 65% rate of life-threatening injuries; pain score 4–8.",
+    preop:
+      "Major force means associated injuries: head (raised ICP: smooth induction, hyperventilation as needed), C-spine (clear before transport; otherwise intubate neutral with in-line stabilization and fiberoptic), chest (pneumothorax, myocardial contusion, tamponade, aortic tear; check chest tubes; CXR, ECG), abdomen. Tongue or larynx injury, swelling, blood and secretions can obstruct the airway; nasal packs make mask ventilation hard; facial and scalp bleeding can cause hypovolemia. Find out why the mouth will not open (pain or mechanics) before induction. Basilar skull fracture rules out nasal tubes and NG tubes; with CSF otorrhea or rhinorrhea avoid positive-pressure mask ventilation (pneumocephalus); meningitis with persistent CSF leak. Unstable dentoalveolar segments may be wired in the ER. Semielective repair days later: swelling settled, but mouth opening may still be limited; maxillary fractures may be intubated orally first to inspect the nasopharynx. Trauma = full stomach: no sedative premedication; sodium citrate 0.3 M 30 mL PO ± metoclopramide 10 mg ± an H2 blocker IV. Hct; autologous donation for elective maxillary surgery; acetaminophen 1000 mg PO or IV; aprepitant 40 mg PO or fosaprepitant 125 mg IV for severe PONV history.",
+    room: "Standard monitors ± arterial line (intracranial or other trauma, controlled hypotension). IV 16–18 gauge × 1–2; balanced salt 6–8 mL/kg/h in trauma, 2–4 mL/kg/h otherwise, goal-directed; type and crossmatch with blood in the room (bleeding can be extensive). Tranexamic acid 1 g bolus plus 1 g infused during surgery reduces transfusion (95% renal elimination). Long circuit hoses for a turned table; throat pack; wire cutters or scissors; tube changer and intubating stylet.",
+    airway:
+      "Any doubt: awake fiberoptic intubation, or tracheostomy under local, which may be lifesaving. Emergency: an oral airway may suffice; avoid blind nasal intubation with CSF rhinorrhea or nasopharyngeal trauma; awake oral intubation with topical anesthesia is often safest; emergent oral intubation with an unstable C-spine, trismus and blood may be impossible, leaving tracheostomy under local. Elective: nasal intubation (RAE or 60° connector, sutured to dentition or septum) for mandibular and Le Fort fractures that change occlusion, absent basilar skull fracture or midface instability; oral intubation for orbital, zygomatic and nasal fractures (edentulous gaps or a splint can allow oral tubes). Midface fractures needing maxillomandibular fixation: submental intubation (armored oral tube tunneled through the floor of the mouth) instead of tracheostomy. Massive facial trauma: consider urgent tracheostomy.",
+    maintenance:
+      "Standard maintenance; relaxation usually needed except with facial nerve monitoring. Controlled hypotension (often just deeper volatile; usual MAP 50–65 mm Hg by baseline and comorbidity), surgical hemostasis, topical phenylephrine or cocaine, posterior pharyngeal pack (blood otherwise passes unseen into the stomach). Ondansetron 4 mg ± aprepitant when the jaws will be wired or banded. Oculocardiac reflex during orbital and NOE work: stop the stimulus, consider atropine and deeper anesthesia. A nasal tube can be wired to the maxilla or damaged: be ready to reintubate over a stylet. Emergence: extubate fully awake after a difficult airway or IMF (consider a tube changer); remove all throat packing; suction thoroughly; place the NG tube before extubation; wire cutters or scissors with the patient; keep intubated and ventilated with multiple trauma or major swelling; after malar or nasal fixation avoid mask ventilation (awake extubation).",
+    positioning:
+      "Supine; table often turned 90° or 180° (long hoses, connectors); ophthalmic ointment for the eyes; check and pad pressure points; C-spine precautions until cleared.",
+    concerns:
+      "Lost airway (swelling, blood, IMF, tube damage, retained throat pack), aspiration, missed head, spine or chest injury, pneumocephalus with mask ventilation and CSF leak, hemorrhage, oculocardiac reflex, PONV with wired jaws.",
+    postop:
+      "Airway or breathing may be compromised by swelling, aspiration or other injuries: keep intubated and go to ICU when needed. Wire cutters or scissors at the bedside; consider a retained throat pack with obstruction. Acetaminophen, NSAID, gabapentin, parenteral opioids or PCA, local infiltration by the surgeon, continuous catheters; multimodal PONV treatment.",
+    sources: ["jaffe6-11.3"],
+    related: [
+      "setup-lefort-osteotomy",
+      "setup-mandibular-osteotomy",
+      "failed-airway",
+      "setup-trauma-craniotomy",
+    ],
+  },
+  {
+    id: "setup-lefort-osteotomy",
+    title:
+      "Le Fort osteotomies (I, II, III; ± distraction osteogenesis): case setup",
+    aliases: [
+      "Le Fort I osteotomy",
+      "Le Fort osteotomy",
+      "maxillary osteotomy",
+      "orthognathic surgery maxilla",
+      "maxillary advancement",
+      "midface advancement",
+      "Le Fort III",
+      "maxillary distraction",
+    ],
+    summary:
+      "Nasal RAE intubation (the osteotomy runs toward the tube and can cut it), controlled hypotension and blood ready for the downfracture (loss up to 1500–2000 mL), IMF at the end: awake extubation with wire cutters at the bedside.",
+    jaffeSection: "11.3",
+    procedure:
+      "Le Fort I is a transverse maxillary osteotomy above the tooth apices through an intraoral vestibular incision, to correct retrusion or vertical excess or deficiency (often with mandibular surgery to normalize the Angle class of occlusion); it runs through the maxillary sinus toward the nasal tube in the piriform aperture (tube damage possible). BP usually rises as the osteotomies start (more bleeding if anesthesia or analgesia is light); the maxilla is then downfractured and mobilized with Rowe forceps, when most bleeding occurs; segmental osteotomies as needed; fixation with miniplates and usually IMF (wire or elastics ± splint). Le Fort II or III for severe midface retrusion through infraorbital with brow or coronal incisions, often with iliac or cranial bone grafts. Distraction osteogenesis (internal or halo-fixed external devices; no IMF; a second operation to remove hardware) for large movements. Cefazolin 2 g IV and methylprednisolone 125 mg IV in adults are given for these osteotomies in Jaffe's mandibular summary.",
+    preop:
+      "Usually young and healthy, but facial disproportion often brings abnormal airways (hard to mask or intubate) and may come with syndromes (Crouzon, Apert, Pierre Robin, Treacher Collins, hemifacial microsomia, Nager; some congenital patients depend on a tracheostomy or gastrostomy, with TMJ ankylosis). Inspect the face and airway; discuss awake fiberoptic intubation when difficulty is expected. Mandibular surgery patients may have obstructive sleep apnea (bimaxillary advancement for OSA: hypertension and OSA comorbidity, ICU overnight). Assess suitability for controlled hypotension (maxillary cases); encourage autologous donation for maxillary procedures; Hct. Standard premedication; acetaminophen 1000 mg PO; aprepitant 40 mg PO for severe PONV history; discuss nerve blocks.",
+    room: "Standard monitors ± arterial line (useful for deliberate hypotension) ± CVP or a second IV for vasodilator infusions. IV 16–18 gauge × 1–2; balanced salt 5–8 mL/kg/h with goal-directed fluids; blood immediately available for maxillary surgery (loss 1500–2000 mL possible). Long circuit extensions for a table turned 90–180°; throat pack; wire cutters or scissors to go with the patient.",
+    airway:
+      "GETA. Awake fiberoptic intubation if there is any doubt about intubation or mask ventilation. Nasal intubation is preferred for mandibular and maxillary osteotomies and genioplasty: nasal RAE toward the head of the bed, sutured through the septum, padded and secured to the forehead (oral RAE or armored tubes in other cases). Standard induction with a normal airway.",
+    maintenance:
+      "Standard maintenance with relaxation. Antiemetics (ondansetron 4 mg ± fosaprepitant 125 mg IV) are essential when the jaws will be wired or banded. Most maxillary bleeding comes at the downfracture: controlled hypotension helps then. The osteotomy runs toward the nasal tube and can cut it: be ready to reintubate quickly. Emergence: extubate fully awake after a difficult airway or with jaws wired or banded; thorough oro- and nasopharyngeal suction; NG tube before extubation if not already placed; remove every throat pack; wire cutters or scissors at the bedside always; IV acetaminophen if the PO dose was over 4–6 h earlier.",
+    positioning:
+      "Supine with a shoulder roll and neck extended; table may be turned 90° or 180° (circuit extensions). Ophthalmic ointment with eye shields or tarsorrhaphy by the surgeon; check and pad pressure points.",
+    concerns:
+      "Difficult airway, nasal tube transection during maxillary osteotomy, major hemorrhage at downfracture, retained throat pack, airway obstruction with jaws wired, PONV and aspiration with IMF, OSA after bimaxillary advancement.",
+    postop:
+      "Parenteral opioids or PCA with antiemetics, acetaminophen, NSAID, gabapentin, regional or local blocks (continuous catheters may help). Wire cutters or scissors at the bedside for emergent airway management; consider a retained throat pack with obstruction. Multimodal PONV treatment; early feeding and walking. ICU overnight for OSA.",
+    sources: ["jaffe6-11.3"],
+    related: [
+      "setup-mandibular-osteotomy",
+      "setup-facial-fracture",
+      "hemorrhage",
+    ],
+  },
+  {
+    id: "setup-mandibular-osteotomy",
+    title:
+      "Mandibular osteotomies and genioplasty (BSSO, bimaxillary advancement for OSA): case setup",
+    aliases: [
+      "BSSO",
+      "bilateral sagittal split osteotomy",
+      "mandibular advancement",
+      "mandibular setback",
+      "genioplasty",
+      "chin implant",
+      "bimaxillary advancement",
+      "maxillomandibular advancement",
+      "MMA for sleep apnea",
+      "mandibular distraction",
+    ],
+    summary:
+      "Nasal RAE intubation, 2–4 h (genioplasty 0.5–1 h), blood loss 100–200 mL; IMF may follow, so extubate awake with wire cutters ready; bimaxillary advancement for OSA goes to ICU overnight.",
+    jaffeSection: "11.3",
+    procedure:
+      "Bilateral sagittal split osteotomy through intraoral incisions moves the tooth-bearing segment (with the inferior alveolar nerve) forward or back for class II or III malocclusion; other ramus or body osteotomies; very large movements may need an external (Risdon) incision and bone graft; setback bone can graft a combined Le Fort. Fixation with miniplates and screws ± IMF with elastics (rarely wire) for 1–2 weeks. Genioplasty: horizontal chin osteotomy with fixation or alloplastic onlay through the mouth or a submental incision (alone, often under local with sedation). Maxillomandibular (bimax) advancement of about 1 cm, often with grafts, treats OSA. Distraction osteogenesis with external pins or internal devices (no IMF). Supine, shoulder roll, neck extended, table turned 90–180°; local with epinephrine preinjected; cefazolin 2 g IV and methylprednisolone 125 mg IV (adults). Genioplasty 0.5–1 h, 50 mL; mandibular osteotomy 2–4 h, 100–200 mL; PACU to room (ICU and later extubation with sleep apnea). Relapse up to 30%; mental nerve paresthesia 5–20%; lingual nerve injury 1–16%; infection or nonunion under 1%; pain score 4.",
+    preop:
+      "Usually young and healthy, but facial disproportion often brings abnormal airways (hard to mask or intubate) and may come with syndromes (Crouzon, Apert, Pierre Robin, Treacher Collins, hemifacial microsomia, Nager; some congenital patients depend on a tracheostomy or gastrostomy, with TMJ ankylosis). Inspect the face and airway; discuss awake fiberoptic intubation when difficulty is expected. Mandibular surgery patients may have obstructive sleep apnea (bimaxillary advancement for OSA: hypertension and OSA comorbidity, ICU overnight). Assess suitability for controlled hypotension (maxillary cases); encourage autologous donation for maxillary procedures; Hct. Standard premedication; acetaminophen 1000 mg PO; aprepitant 40 mg PO for severe PONV history; discuss nerve blocks.",
+    room: "Standard monitors ± arterial line (useful for deliberate hypotension) ± CVP or a second IV for vasodilator infusions. IV 16–18 gauge × 1–2; balanced salt 5–8 mL/kg/h with goal-directed fluids; blood immediately available for maxillary surgery (loss 1500–2000 mL possible). Long circuit extensions for a table turned 90–180°; throat pack; wire cutters or scissors to go with the patient.",
+    airway:
+      "GETA. Awake fiberoptic intubation if there is any doubt about intubation or mask ventilation. Nasal intubation is preferred for mandibular and maxillary osteotomies and genioplasty: nasal RAE toward the head of the bed, sutured through the septum, padded and secured to the forehead (oral RAE or armored tubes in other cases). Standard induction with a normal airway.",
+    maintenance:
+      "Standard maintenance with relaxation. Antiemetics (ondansetron 4 mg ± fosaprepitant 125 mg IV) are essential when the jaws will be wired or banded. Most maxillary bleeding comes at the downfracture: controlled hypotension helps then. The osteotomy runs toward the nasal tube and can cut it: be ready to reintubate quickly. Emergence: extubate fully awake after a difficult airway or with jaws wired or banded; thorough oro- and nasopharyngeal suction; NG tube before extubation if not already placed; remove every throat pack; wire cutters or scissors at the bedside always; IV acetaminophen if the PO dose was over 4–6 h earlier.",
+    positioning:
+      "Supine with a shoulder roll and neck extended; table may be turned 90° or 180° (circuit extensions). Ophthalmic ointment with eye shields or tarsorrhaphy by the surgeon; check and pad pressure points.",
+    concerns:
+      "Difficult airway, nasal tube transection during maxillary osteotomy, major hemorrhage at downfracture, retained throat pack, airway obstruction with jaws wired, PONV and aspiration with IMF, OSA after bimaxillary advancement.",
+    postop:
+      "Parenteral opioids or PCA with antiemetics, acetaminophen, NSAID, gabapentin, regional or local blocks (continuous catheters may help). Wire cutters or scissors at the bedside for emergent airway management; consider a retained throat pack with obstruction. Multimodal PONV treatment; early feeding and walking. ICU overnight for OSA.",
+    sources: ["jaffe6-11.3"],
+    related: [
+      "setup-lefort-osteotomy",
+      "setup-facial-fracture",
+      "setup-tmj-surgery",
+    ],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({

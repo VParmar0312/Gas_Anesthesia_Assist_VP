@@ -1077,3 +1077,16 @@ test("M-J11.2 nonfacial aesthetic setups carry Jaffe's key facts", () => {
   );
   assert.equal(caseSetups.filter((x) => x.jaffeSection === "11.2").length, 7);
 });
+
+test("M-J11.3 craniofacial setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(g("setup-facial-fracture").airway, /submental intubation/);
+  assert.match(
+    g("setup-facial-fracture").preop,
+    /Basilar skull fracture rules out nasal tubes/,
+  );
+  assert.match(g("setup-facial-fracture").room, /1 g bolus plus 1 g/);
+  assert.match(g("setup-lefort-osteotomy").room, /1500–2000 mL/);
+  assert.match(g("setup-mandibular-osteotomy").maintenance, /wire cutters/);
+  assert.equal(caseSetups.filter((x) => x.jaffeSection === "11.3").length, 3);
+});
