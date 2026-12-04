@@ -961,3 +961,20 @@ test("M-J9.0 urology setups carry Jaffe's key facts", () => {
   assert.match(g("setup-robotic-prostatectomy").maintenance, /right mainstem/);
   assert.equal(caseSetups.filter((x) => x.jaffeSection === "9.0").length, 16);
 });
+
+test("M-J10.1 hand surgery setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(
+    g("setup-carpal-tunnel-release").airway,
+    /0\.5% lidocaine 40–50 mL/,
+  );
+  assert.match(g("setup-darrach").maintenance, /at least 25 min/);
+  assert.match(g("setup-darrach").preop, /cricoarytenoid/);
+  assert.match(
+    g("setup-dupuytren-fasciectomy").airway,
+    /Bier block is not suitable/,
+  );
+  assert.match(g("setup-replantation").airway, /rapid sequence induction/);
+  assert.match(g("setup-ganglion-excision").procedure, /Allen test/);
+  assert.equal(caseSetups.filter((x) => x.jaffeSection === "10.1").length, 13);
+});

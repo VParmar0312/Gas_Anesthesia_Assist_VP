@@ -9052,6 +9052,498 @@ export const caseSetups: CaseSetup[] = [
       "setup-prolapse-repair",
     ],
   },
+  {
+    id: "setup-darrach",
+    title:
+      "Darrach procedure (distal ulna resection) and Sauvé-Kapandji: case setup",
+    aliases: [
+      "Darrach",
+      "distal ulna resection",
+      "Sauvé-Kapandji",
+      "DRUJ arthritis",
+      "ulnar head resection",
+    ],
+    summary:
+      "Outpatient wrist surgery often in rheumatoid patients: brachial plexus block (avoids a difficult rheumatoid airway) or GA; tourniquet; splint applied before emergence.",
+    jaffeSection: "10.1",
+    procedure:
+      "The distal 2 cm of ulna is removed subperiosteally through a dorsal-ulnar incision and the stump stabilized with local soft tissue, for distal radioulnar joint arthritis or instability, rheumatoid ulnar head prominence (risk of extensor tendon rupture) or distal radius malunion with ulnar impingement. Variants: Sauvé-Kapandji (distal ulna fused to the sigmoid notch, resection proximal to the joint), hemiresection with tendon interposition, distal ulnar arthroplasty. Pneumatic tourniquet at 150 mm Hg above systolic pressure (Jaffe), maximum 120 min. 1–2.5 h; blood loss minimal; cefazolin 2 g IV; splint at the end; home from PACU. Ulnar nerve injury rare; pain score 5–7.",
+    preop:
+      "Rheumatoid arthritis is common in this group. Airway: cervical erosion (atlantoaxial subluxation) demands great care with head and neck movement; cervical fusion, TMJ arthritis (small mouth opening) and cricoarytenoid arthritis (hoarseness, exertional dyspnea, stridor; may need a smaller tube) predict difficult intubation and may call for awake fiberoptic intubation. Lungs: effusion or fibrosis (CXR, PFTs, ABG when affected). Heart: pericarditis, myocarditis, valve disease and conduction defects, hard to assess because activity is limited (ECG, echo and cardiology input in severe disease). Document cervical or lumbar radiculopathy and peripheral neuropathy (C-spine films for neck pain or arm radiculopathy). Anemia, eosinophilia, thrombocytosis; NSAID or aspirin platelet effects (ideally stop NSAIDs 5 days and aspirin 7 days before); vasculitis and fragile steroid-treated skin make IV access hard. Chronic steroids: supplemental hydrocortisone 100 mg IV every 8 h is an option for adrenal suppression, though routine stress dosing is questioned. Hb/Hct at minimum; electrolytes, glucose, renal and liver tests in severe disease. Midazolam 1–2 mg and fentanyl 50–100 mcg IV titrated before the block; acetaminophen 1000 mg ± celecoxib 200 mg PO; aprepitant 40 mg PO for severe PONV history.",
+    room: "Standard monitors. IV 18 gauge × 1 in the opposite arm; balanced salt 1.5–3 mL/kg/h (restrictive fluids); blood loss minimal under tourniquet. Hand table and pneumatic tourniquet; ultrasound for the block; lipid emulsion 20% available.",
+    airway:
+      "Regional, GA or both. A brachial plexus block avoids intubation when the airway is difficult, lowers admission, speeds discharge and raises satisfaction. Ultrasound-guided supraclavicular, infraclavicular or axillary brachial plexus block all suit surgery below the shoulder: 1.5% mepivacaine 30 mL for routine superficial cases, 0.5% bupivacaine or 0.5% ropivacaine 30 mL for cases over 2.5 h or longer analgesia. Infraclavicular is best for catheters; supraclavicular blocks the phrenic nerve in about 50% (avoid with respiratory compromise). Bier block (IV regional) for cases under 60 min: 0.5% lidocaine 40–50 mL (about 25 mL with a forearm tourniquet for cases under 30 min); ketorolac 20 mg or clonidine 1 mcg/kg in the solution reduces tourniquet and postop pain; tell the room so everyone is ready once the tourniquet is up. If regional is contraindicated, rheumatoid patients may need awake fiberoptic intubation; otherwise standard induction.",
+    maintenance:
+      "Standard maintenance. Keep the patient anesthetized while the splint goes on after closure. Awake extubation after a difficult airway. Ondansetron in PONV prophylaxis. Bier block safety: exsanguinate well and confirm the tourniquet works; keep the upper arm tourniquet up at least 25 min (release before 20 min, or a leak, can cause systemic toxicity); injecting too forcefully can overcome the cuff; when switching from the proximal to the distal cuff never deflate the proximal one until the distal one is confirmed working. Local anesthetic toxicity: supportive care, midazolam for seizures with airway protection, lipid emulsion 20% 1.5 mL/kg IV for severe toxicity.",
+    positioning:
+      "Supine with the arm extended on a hand table. Positioning needs particular care: contractures, fragile steroid-treated skin and possible cervical instability (check C-spine stability before moving the head). Check and pad pressure points and protect the eyes.",
+    concerns:
+      "Difficult airway and cervical instability; block complications (local anesthetic toxicity, inadequate block, pneumothorax very rare, transient nerve injury under 1%, permanent about 1 in 2500); Bier block toxicity and thrombophlebitis; skin injury; adrenal suppression on chronic steroids.",
+    postop:
+      "Multimodal analgesia with the regional block; consider a continuous peripheral nerve catheter. PONV protocol; early feeding and walking; no routine tests.",
+    sources: ["jaffe6-10.1"],
+    related: [
+      "setup-wrist-arthrodesis",
+      "setup-rheumatoid-wrist-synovectomy",
+      "block-supraclavicular",
+      "block-infraclavicular",
+      "block-axillary",
+    ],
+  },
+  {
+    id: "setup-rheumatoid-wrist-synovectomy",
+    title:
+      "Dorsal stabilization and extensor synovectomy of the rheumatoid wrist: case setup",
+    aliases: [
+      "extensor tenosynovectomy",
+      "rheumatoid wrist synovectomy",
+      "dorsal wrist stabilization",
+      "extensor tendon rupture repair",
+    ],
+    summary:
+      "Rheumatoid patients for 2 h of tourniquet surgery: assess cervical spine, TMJ and cricoarytenoid joints; brachial plexus block preferred, awake fiberoptic intubation if GA is needed with a difficult airway.",
+    jaffeSection: "10.1",
+    procedure:
+      "For extensor tenosynovitis resistant to medical treatment, tendon ruptures or intercarpal synovitis: straight dorsal incision, radical tenosynovectomy of all six extensor compartments, tendon repair by graft or side-to-side transfer, spur removal, distal radioulnar synovectomy with a modified Darrach, wrist synovectomy through a dorsal arthrotomy if needed, extensor retinaculum flap under the tendons to stop volar carpal subluxation, posterior interosseous neurectomy. Pneumatic tourniquet at 150 mm Hg above systolic pressure (Jaffe), maximum 120 min. About 2 h; blood loss minimal; cefazolin 2 g IV; splint; home from PACU. Delayed healing with steroids and immunosuppression; infection rare unless immunosuppressed; pain score 3–5.",
+    preop:
+      "Rheumatoid arthritis is common in this group. Airway: cervical erosion (atlantoaxial subluxation) demands great care with head and neck movement; cervical fusion, TMJ arthritis (small mouth opening) and cricoarytenoid arthritis (hoarseness, exertional dyspnea, stridor; may need a smaller tube) predict difficult intubation and may call for awake fiberoptic intubation. Lungs: effusion or fibrosis (CXR, PFTs, ABG when affected). Heart: pericarditis, myocarditis, valve disease and conduction defects, hard to assess because activity is limited (ECG, echo and cardiology input in severe disease). Document cervical or lumbar radiculopathy and peripheral neuropathy (C-spine films for neck pain or arm radiculopathy). Anemia, eosinophilia, thrombocytosis; NSAID or aspirin platelet effects (ideally stop NSAIDs 5 days and aspirin 7 days before); vasculitis and fragile steroid-treated skin make IV access hard. Chronic steroids: supplemental hydrocortisone 100 mg IV every 8 h is an option for adrenal suppression, though routine stress dosing is questioned. Hb/Hct at minimum; electrolytes, glucose, renal and liver tests in severe disease. Midazolam 1–2 mg and fentanyl 50–100 mcg IV titrated before the block; acetaminophen 1000 mg ± celecoxib 200 mg PO; aprepitant 40 mg PO for severe PONV history.",
+    room: "Standard monitors. IV 18 gauge × 1 in the opposite arm; balanced salt 1.5–3 mL/kg/h (restrictive fluids); blood loss minimal under tourniquet. Hand table and pneumatic tourniquet; ultrasound for the block; lipid emulsion 20% available.",
+    airway:
+      "Regional, GA or both. A brachial plexus block avoids intubation when the airway is difficult, lowers admission, speeds discharge and raises satisfaction. Ultrasound-guided supraclavicular, infraclavicular or axillary brachial plexus block all suit surgery below the shoulder: 1.5% mepivacaine 30 mL for routine superficial cases, 0.5% bupivacaine or 0.5% ropivacaine 30 mL for cases over 2.5 h or longer analgesia. Infraclavicular is best for catheters; supraclavicular blocks the phrenic nerve in about 50% (avoid with respiratory compromise). Bier block (IV regional) for cases under 60 min: 0.5% lidocaine 40–50 mL (about 25 mL with a forearm tourniquet for cases under 30 min); ketorolac 20 mg or clonidine 1 mcg/kg in the solution reduces tourniquet and postop pain; tell the room so everyone is ready once the tourniquet is up. If regional is contraindicated, rheumatoid patients may need awake fiberoptic intubation; otherwise standard induction.",
+    maintenance:
+      "Standard maintenance. Keep the patient anesthetized while the splint goes on after closure. Awake extubation after a difficult airway. Ondansetron in PONV prophylaxis. Bier block safety: exsanguinate well and confirm the tourniquet works; keep the upper arm tourniquet up at least 25 min (release before 20 min, or a leak, can cause systemic toxicity); injecting too forcefully can overcome the cuff; when switching from the proximal to the distal cuff never deflate the proximal one until the distal one is confirmed working. Local anesthetic toxicity: supportive care, midazolam for seizures with airway protection, lipid emulsion 20% 1.5 mL/kg IV for severe toxicity.",
+    positioning:
+      "Supine with the arm extended on a hand table. Positioning needs particular care: contractures, fragile steroid-treated skin and possible cervical instability (check C-spine stability before moving the head). Check and pad pressure points and protect the eyes.",
+    concerns:
+      "Difficult airway and cervical instability; block complications (local anesthetic toxicity, inadequate block, pneumothorax very rare, transient nerve injury under 1%, permanent about 1 in 2500); Bier block toxicity and thrombophlebitis; skin injury; adrenal suppression on chronic steroids.",
+    postop:
+      "Multimodal analgesia with the regional block; consider a continuous peripheral nerve catheter. PONV protocol; early feeding and walking; no routine tests.",
+    sources: ["jaffe6-10.1"],
+    related: [
+      "setup-darrach",
+      "setup-total-wrist-replacement",
+      "block-supraclavicular",
+      "block-infraclavicular",
+      "block-axillary",
+    ],
+  },
+  {
+    id: "setup-finger-joint-arthroplasty",
+    title:
+      "MCP and PIP joint arthroplasty or arthrodesis of the hand: case setup",
+    aliases: [
+      "MCP arthroplasty",
+      "metacarpophalangeal arthroplasty",
+      "Swanson implant",
+      "PIP arthroplasty",
+      "finger joint fusion",
+      "interphalangeal arthrodesis",
+    ],
+    summary:
+      "Rheumatoid hands, 2.5 h under tourniquet: brachial plexus block (0.5% bupivacaine or ropivacaine for longer analgesia) or GA with rheumatoid airway precautions; critical splinting before emergence.",
+    jaffeSection: "10.1",
+    procedure:
+      "Mostly rheumatoid joint destruction (rarely osteoarthritis). Silicone (Swanson) implants act as spacers in a resection arthroplasty; stability depends on soft tissue reconstruction and intensive therapy. MCP joints through a dorsal transverse (or longitudinal) incision: metacarpal heads cut, canals reamed, implants placed no-touch, capsule closed and extensors centralized; PIP similar (dorsal, longitudinal or volar); DIP joints are usually fused (K-wires, plates or wire loop). Index finger arthroplasty is generally avoided (pinch stress). Pneumatic tourniquet at 150 mm Hg above systolic pressure (Jaffe), maximum 120 min. About 2.5 h; blood loss minimal; cefazolin 2 g IV; finger splint; home from PACU. Swelling may need the dressing split early; infection rare but means implant removal; pain score 3–6.",
+    preop:
+      "Rheumatoid arthritis is common in this group. Airway: cervical erosion (atlantoaxial subluxation) demands great care with head and neck movement; cervical fusion, TMJ arthritis (small mouth opening) and cricoarytenoid arthritis (hoarseness, exertional dyspnea, stridor; may need a smaller tube) predict difficult intubation and may call for awake fiberoptic intubation. Lungs: effusion or fibrosis (CXR, PFTs, ABG when affected). Heart: pericarditis, myocarditis, valve disease and conduction defects, hard to assess because activity is limited (ECG, echo and cardiology input in severe disease). Document cervical or lumbar radiculopathy and peripheral neuropathy (C-spine films for neck pain or arm radiculopathy). Anemia, eosinophilia, thrombocytosis; NSAID or aspirin platelet effects (ideally stop NSAIDs 5 days and aspirin 7 days before); vasculitis and fragile steroid-treated skin make IV access hard. Chronic steroids: supplemental hydrocortisone 100 mg IV every 8 h is an option for adrenal suppression, though routine stress dosing is questioned. Hb/Hct at minimum; electrolytes, glucose, renal and liver tests in severe disease. Midazolam 1–2 mg and fentanyl 50–100 mcg IV titrated before the block; acetaminophen 1000 mg ± celecoxib 200 mg PO; aprepitant 40 mg PO for severe PONV history.",
+    room: "Standard monitors. IV 18 gauge × 1 in the opposite arm; balanced salt 1.5–3 mL/kg/h (restrictive fluids); blood loss minimal under tourniquet. Hand table and pneumatic tourniquet; ultrasound for the block; lipid emulsion 20% available.",
+    airway:
+      "Regional, GA or both. A brachial plexus block avoids intubation when the airway is difficult, lowers admission, speeds discharge and raises satisfaction. Ultrasound-guided supraclavicular, infraclavicular or axillary brachial plexus block all suit surgery below the shoulder: 1.5% mepivacaine 30 mL for routine superficial cases, 0.5% bupivacaine or 0.5% ropivacaine 30 mL for cases over 2.5 h or longer analgesia. Infraclavicular is best for catheters; supraclavicular blocks the phrenic nerve in about 50% (avoid with respiratory compromise). Bier block (IV regional) for cases under 60 min: 0.5% lidocaine 40–50 mL (about 25 mL with a forearm tourniquet for cases under 30 min); ketorolac 20 mg or clonidine 1 mcg/kg in the solution reduces tourniquet and postop pain; tell the room so everyone is ready once the tourniquet is up. If regional is contraindicated, rheumatoid patients may need awake fiberoptic intubation; otherwise standard induction.",
+    maintenance:
+      "Standard maintenance. Keep the patient anesthetized while the splint goes on after closure. Awake extubation after a difficult airway. Ondansetron in PONV prophylaxis. Bier block safety: exsanguinate well and confirm the tourniquet works; keep the upper arm tourniquet up at least 25 min (release before 20 min, or a leak, can cause systemic toxicity); injecting too forcefully can overcome the cuff; when switching from the proximal to the distal cuff never deflate the proximal one until the distal one is confirmed working. Local anesthetic toxicity: supportive care, midazolam for seizures with airway protection, lipid emulsion 20% 1.5 mL/kg IV for severe toxicity.",
+    positioning:
+      "Supine with the arm extended on a hand table. Positioning needs particular care: contractures, fragile steroid-treated skin and possible cervical instability (check C-spine stability before moving the head). Check and pad pressure points and protect the eyes.",
+    concerns:
+      "Difficult airway and cervical instability; block complications (local anesthetic toxicity, inadequate block, pneumothorax very rare, transient nerve injury under 1%, permanent about 1 in 2500); Bier block toxicity and thrombophlebitis; skin injury; adrenal suppression on chronic steroids.",
+    postop:
+      "Multimodal analgesia with the regional block; consider a continuous peripheral nerve catheter. PONV protocol; early feeding and walking; no routine tests.",
+    sources: ["jaffe6-10.1"],
+    related: [
+      "setup-wrist-arthrodesis",
+      "setup-thumb-cmc-arthroplasty",
+      "block-supraclavicular",
+      "block-infraclavicular",
+      "block-axillary",
+    ],
+  },
+  {
+    id: "setup-wrist-arthrodesis",
+    title:
+      "Wrist arthrodesis (total or partial, proximal row carpectomy alternative): case setup",
+    aliases: [
+      "wrist fusion",
+      "total wrist arthrodesis",
+      "radiolunate fusion",
+      "four-corner fusion",
+      "scaphotrapeziotrapezoid fusion",
+      "STT fusion",
+      "SLAC wrist",
+      "SNAC wrist",
+      "Kienböck",
+    ],
+    summary:
+      "2 h under tourniquet; iliac crest graft adds a second painful site and more blood loss: combine a brachial plexus block with GA when the iliac crest is used; rheumatoid airway precautions.",
+    jaffeSection: "10.1",
+    procedure:
+      "Total (radiopancarpal) fusion is a salvage for posttraumatic, idiopathic or rheumatoid arthritis; partial fusions (radiolunate, radioscapholunate, triscaphe, scaphocapitate, lunotriquetral, four-corner) treat intercarpal arthritis, instability and Kienböck disease; proximal row carpectomy preserves motion when the capitolunate joint is spared. Nonrheumatoid: plate and screws with iliac crest graft (newer plates may avoid it; local radius graft possible), fused in 10–15° of dorsiflexion. Rheumatoid: large Steinmann pin with local graft from the resected ulnar head (osteoporotic bone). Supine with the arm on a hand table; the iliac crest may be prepped with a sandbag under the same-side buttock. Pneumatic tourniquet at 150 mm Hg above systolic pressure (Jaffe), maximum 120 min. About 2 h; blood loss minimal unless iliac graft; cefazolin 2 g IV; splints; home or admission for pain and elevation. Nonunion up to 20%; pain score 5–7, 6–9 with iliac graft.",
+    preop:
+      "Rheumatoid arthritis is common in this group. Airway: cervical erosion (atlantoaxial subluxation) demands great care with head and neck movement; cervical fusion, TMJ arthritis (small mouth opening) and cricoarytenoid arthritis (hoarseness, exertional dyspnea, stridor; may need a smaller tube) predict difficult intubation and may call for awake fiberoptic intubation. Lungs: effusion or fibrosis (CXR, PFTs, ABG when affected). Heart: pericarditis, myocarditis, valve disease and conduction defects, hard to assess because activity is limited (ECG, echo and cardiology input in severe disease). Document cervical or lumbar radiculopathy and peripheral neuropathy (C-spine films for neck pain or arm radiculopathy). Anemia, eosinophilia, thrombocytosis; NSAID or aspirin platelet effects (ideally stop NSAIDs 5 days and aspirin 7 days before); vasculitis and fragile steroid-treated skin make IV access hard. Chronic steroids: supplemental hydrocortisone 100 mg IV every 8 h is an option for adrenal suppression, though routine stress dosing is questioned. Hb/Hct at minimum; electrolytes, glucose, renal and liver tests in severe disease. Midazolam 1–2 mg and fentanyl 50–100 mcg IV titrated before the block; acetaminophen 1000 mg ± celecoxib 200 mg PO; aprepitant 40 mg PO for severe PONV history.",
+    room: "Standard monitors. IV 18 gauge × 1 in the opposite arm; balanced salt 1.5–3 mL/kg/h (restrictive fluids); blood loss minimal under tourniquet. Hand table and pneumatic tourniquet; ultrasound for the block; lipid emulsion 20% available.",
+    airway:
+      "Regional, GA or both. A brachial plexus block avoids intubation when the airway is difficult, lowers admission, speeds discharge and raises satisfaction. Ultrasound-guided supraclavicular, infraclavicular or axillary brachial plexus block all suit surgery below the shoulder: 1.5% mepivacaine 30 mL for routine superficial cases, 0.5% bupivacaine or 0.5% ropivacaine 30 mL for cases over 2.5 h or longer analgesia. Infraclavicular is best for catheters; supraclavicular blocks the phrenic nerve in about 50% (avoid with respiratory compromise). Bier block (IV regional) for cases under 60 min: 0.5% lidocaine 40–50 mL (about 25 mL with a forearm tourniquet for cases under 30 min); ketorolac 20 mg or clonidine 1 mcg/kg in the solution reduces tourniquet and postop pain; tell the room so everyone is ready once the tourniquet is up. If regional is contraindicated, rheumatoid patients may need awake fiberoptic intubation; otherwise standard induction. A regional-general combination suits cases with iliac crest graft (Jaffe's fracture section).",
+    maintenance:
+      "Standard maintenance. Keep the patient anesthetized while the splint goes on after closure. Awake extubation after a difficult airway. Ondansetron in PONV prophylaxis. Bier block safety: exsanguinate well and confirm the tourniquet works; keep the upper arm tourniquet up at least 25 min (release before 20 min, or a leak, can cause systemic toxicity); injecting too forcefully can overcome the cuff; when switching from the proximal to the distal cuff never deflate the proximal one until the distal one is confirmed working. Local anesthetic toxicity: supportive care, midazolam for seizures with airway protection, lipid emulsion 20% 1.5 mL/kg IV for severe toxicity.",
+    positioning:
+      "Supine with the arm extended on a hand table. Positioning needs particular care: contractures, fragile steroid-treated skin and possible cervical instability (check C-spine stability before moving the head). Check and pad pressure points and protect the eyes. Sandbag under the ipsilateral buttock when iliac crest graft is taken.",
+    concerns:
+      "Difficult airway and cervical instability; block complications (local anesthetic toxicity, inadequate block, pneumothorax very rare, transient nerve injury under 1%, permanent about 1 in 2500); Bier block toxicity and thrombophlebitis; skin injury; adrenal suppression on chronic steroids.",
+    postop:
+      "Multimodal analgesia with the regional block; consider a continuous peripheral nerve catheter. PONV protocol; early feeding and walking; no routine tests.",
+    sources: ["jaffe6-10.1"],
+    related: [
+      "setup-darrach",
+      "setup-total-wrist-replacement",
+      "setup-hand-fracture-fixation",
+      "block-supraclavicular",
+      "block-infraclavicular",
+      "block-axillary",
+    ],
+  },
+  {
+    id: "setup-total-wrist-replacement",
+    title: "Total wrist replacement: case setup",
+    aliases: ["total wrist arthroplasty", "TWR", "wrist replacement"],
+    summary:
+      "Low-demand rheumatoid patients (often the dominant hand, with the other wrist fused): 2 h under tourniquet; brachial plexus block or GA with rheumatoid airway precautions; intraop radiographs.",
+    jaffeSection: "10.1",
+    procedure:
+      "For rheumatoid wrists, often bilateral disease (arthrodesis on the helper hand, replacement on the dominant one); not for high-demand or young posttraumatic patients. Metal on polyethylene components, cemented or porous ingrowth; distal radius surface and proximal carpal row resected, distal carpus prepared; needs a working extensor carpi radialis brevis; precise placement at the wrist's centers of rotation, checked with intraop radiographs. No other reconstruction at the same sitting. Pneumatic tourniquet at 150 mm Hg above systolic pressure (Jaffe), maximum 120 min. About 2 h; blood loss minimal; cefazolin 2 g IV; splint; home or admission for pain and elevation. Infection rare but means removal of implant and cement; poor wound healing; pain score 4–8.",
+    preop:
+      "Rheumatoid arthritis is common in this group. Airway: cervical erosion (atlantoaxial subluxation) demands great care with head and neck movement; cervical fusion, TMJ arthritis (small mouth opening) and cricoarytenoid arthritis (hoarseness, exertional dyspnea, stridor; may need a smaller tube) predict difficult intubation and may call for awake fiberoptic intubation. Lungs: effusion or fibrosis (CXR, PFTs, ABG when affected). Heart: pericarditis, myocarditis, valve disease and conduction defects, hard to assess because activity is limited (ECG, echo and cardiology input in severe disease). Document cervical or lumbar radiculopathy and peripheral neuropathy (C-spine films for neck pain or arm radiculopathy). Anemia, eosinophilia, thrombocytosis; NSAID or aspirin platelet effects (ideally stop NSAIDs 5 days and aspirin 7 days before); vasculitis and fragile steroid-treated skin make IV access hard. Chronic steroids: supplemental hydrocortisone 100 mg IV every 8 h is an option for adrenal suppression, though routine stress dosing is questioned. Hb/Hct at minimum; electrolytes, glucose, renal and liver tests in severe disease. Midazolam 1–2 mg and fentanyl 50–100 mcg IV titrated before the block; acetaminophen 1000 mg ± celecoxib 200 mg PO; aprepitant 40 mg PO for severe PONV history.",
+    room: "Standard monitors. IV 18 gauge × 1 in the opposite arm; balanced salt 1.5–3 mL/kg/h (restrictive fluids); blood loss minimal under tourniquet. Hand table and pneumatic tourniquet; ultrasound for the block; lipid emulsion 20% available.",
+    airway:
+      "Regional, GA or both. A brachial plexus block avoids intubation when the airway is difficult, lowers admission, speeds discharge and raises satisfaction. Ultrasound-guided supraclavicular, infraclavicular or axillary brachial plexus block all suit surgery below the shoulder: 1.5% mepivacaine 30 mL for routine superficial cases, 0.5% bupivacaine or 0.5% ropivacaine 30 mL for cases over 2.5 h or longer analgesia. Infraclavicular is best for catheters; supraclavicular blocks the phrenic nerve in about 50% (avoid with respiratory compromise). Bier block (IV regional) for cases under 60 min: 0.5% lidocaine 40–50 mL (about 25 mL with a forearm tourniquet for cases under 30 min); ketorolac 20 mg or clonidine 1 mcg/kg in the solution reduces tourniquet and postop pain; tell the room so everyone is ready once the tourniquet is up. If regional is contraindicated, rheumatoid patients may need awake fiberoptic intubation; otherwise standard induction.",
+    maintenance:
+      "Standard maintenance. Keep the patient anesthetized while the splint goes on after closure. Awake extubation after a difficult airway. Ondansetron in PONV prophylaxis. Bier block safety: exsanguinate well and confirm the tourniquet works; keep the upper arm tourniquet up at least 25 min (release before 20 min, or a leak, can cause systemic toxicity); injecting too forcefully can overcome the cuff; when switching from the proximal to the distal cuff never deflate the proximal one until the distal one is confirmed working. Local anesthetic toxicity: supportive care, midazolam for seizures with airway protection, lipid emulsion 20% 1.5 mL/kg IV for severe toxicity.",
+    positioning:
+      "Supine with the arm extended on a hand table. Positioning needs particular care: contractures, fragile steroid-treated skin and possible cervical instability (check C-spine stability before moving the head). Check and pad pressure points and protect the eyes.",
+    concerns:
+      "Difficult airway and cervical instability; block complications (local anesthetic toxicity, inadequate block, pneumothorax very rare, transient nerve injury under 1%, permanent about 1 in 2500); Bier block toxicity and thrombophlebitis; skin injury; adrenal suppression on chronic steroids.",
+    postop:
+      "Multimodal analgesia with the regional block; consider a continuous peripheral nerve catheter. PONV protocol; early feeding and walking; no routine tests.",
+    sources: ["jaffe6-10.1"],
+    related: [
+      "setup-wrist-arthrodesis",
+      "setup-rheumatoid-wrist-synovectomy",
+      "block-supraclavicular",
+      "block-infraclavicular",
+      "block-axillary",
+    ],
+  },
+  {
+    id: "setup-thumb-cmc-arthroplasty",
+    title:
+      "Thumb carpometacarpal arthroplasty, fusion or stabilization: case setup",
+    aliases: [
+      "thumb CMC arthroplasty",
+      "basal joint arthroplasty",
+      "LRTI",
+      "trapeziectomy",
+      "CMC fusion",
+      "CMC ligament reconstruction",
+    ],
+    summary:
+      "Very painful outpatient surgery (pain score 8–9) under tourniquet: brachial plexus block with a long-acting local anesthetic or GA; rheumatoid precautions where relevant.",
+    jaffeSection: "10.1",
+    procedure:
+      "Early instability: synovectomy and ligament reconstruction with half of the flexor carpi radialis tendon through a drill hole in the metacarpal base. Later arthritis: arthroplasty (removal of degenerate surfaces, soft tissue interposition, often K-wire suspension of the metacarpal) or arthrodesis; arthroscopic debridement ± interposition as a variant; MCP hyperextension must be addressed first. Curvilinear incision at the thumb base (more incisions for interposition). Pneumatic tourniquet at 150 mm Hg above systolic pressure (Jaffe), maximum 120 min. 1.5–2 h; blood loss minimal; cefazolin 2 g IV; home from PACU. Nonunion of arthrodesis up to 20%; particulate synovitis with silicone implants; dislocation with newer implants; pain score 8–9. Often women; associated with osteoarthritis, rheumatoid arthritis and carpal tunnel syndrome.",
+    preop:
+      "Rheumatoid arthritis is common in this group. Airway: cervical erosion (atlantoaxial subluxation) demands great care with head and neck movement; cervical fusion, TMJ arthritis (small mouth opening) and cricoarytenoid arthritis (hoarseness, exertional dyspnea, stridor; may need a smaller tube) predict difficult intubation and may call for awake fiberoptic intubation. Lungs: effusion or fibrosis (CXR, PFTs, ABG when affected). Heart: pericarditis, myocarditis, valve disease and conduction defects, hard to assess because activity is limited (ECG, echo and cardiology input in severe disease). Document cervical or lumbar radiculopathy and peripheral neuropathy (C-spine films for neck pain or arm radiculopathy). Anemia, eosinophilia, thrombocytosis; NSAID or aspirin platelet effects (ideally stop NSAIDs 5 days and aspirin 7 days before); vasculitis and fragile steroid-treated skin make IV access hard. Chronic steroids: supplemental hydrocortisone 100 mg IV every 8 h is an option for adrenal suppression, though routine stress dosing is questioned. Hb/Hct at minimum; electrolytes, glucose, renal and liver tests in severe disease. Midazolam 1–2 mg and fentanyl 50–100 mcg IV titrated before the block; acetaminophen 1000 mg ± celecoxib 200 mg PO; aprepitant 40 mg PO for severe PONV history.",
+    room: "Standard monitors. IV 18 gauge × 1 in the opposite arm; balanced salt 1.5–3 mL/kg/h (restrictive fluids); blood loss minimal under tourniquet. Hand table and pneumatic tourniquet; ultrasound for the block; lipid emulsion 20% available.",
+    airway:
+      "Regional, GA or both. A brachial plexus block avoids intubation when the airway is difficult, lowers admission, speeds discharge and raises satisfaction. Ultrasound-guided supraclavicular, infraclavicular or axillary brachial plexus block all suit surgery below the shoulder: 1.5% mepivacaine 30 mL for routine superficial cases, 0.5% bupivacaine or 0.5% ropivacaine 30 mL for cases over 2.5 h or longer analgesia. Infraclavicular is best for catheters; supraclavicular blocks the phrenic nerve in about 50% (avoid with respiratory compromise). Bier block (IV regional) for cases under 60 min: 0.5% lidocaine 40–50 mL (about 25 mL with a forearm tourniquet for cases under 30 min); ketorolac 20 mg or clonidine 1 mcg/kg in the solution reduces tourniquet and postop pain; tell the room so everyone is ready once the tourniquet is up. If regional is contraindicated, rheumatoid patients may need awake fiberoptic intubation; otherwise standard induction.",
+    maintenance:
+      "Standard maintenance. Keep the patient anesthetized while the splint goes on after closure. Awake extubation after a difficult airway. Ondansetron in PONV prophylaxis. Bier block safety: exsanguinate well and confirm the tourniquet works; keep the upper arm tourniquet up at least 25 min (release before 20 min, or a leak, can cause systemic toxicity); injecting too forcefully can overcome the cuff; when switching from the proximal to the distal cuff never deflate the proximal one until the distal one is confirmed working. Local anesthetic toxicity: supportive care, midazolam for seizures with airway protection, lipid emulsion 20% 1.5 mL/kg IV for severe toxicity.",
+    positioning:
+      "Supine with the arm extended on a hand table. Positioning needs particular care: contractures, fragile steroid-treated skin and possible cervical instability (check C-spine stability before moving the head). Check and pad pressure points and protect the eyes.",
+    concerns:
+      "Difficult airway and cervical instability; block complications (local anesthetic toxicity, inadequate block, pneumothorax very rare, transient nerve injury under 1%, permanent about 1 in 2500); Bier block toxicity and thrombophlebitis; skin injury; adrenal suppression on chronic steroids.",
+    postop:
+      "Multimodal analgesia with the regional block; consider a continuous peripheral nerve catheter. PONV protocol; early feeding and walking; no routine tests.",
+    sources: ["jaffe6-10.1"],
+    related: [
+      "setup-finger-joint-arthroplasty",
+      "setup-carpal-tunnel-release",
+      "block-supraclavicular",
+      "block-infraclavicular",
+      "block-axillary",
+    ],
+  },
+  {
+    id: "setup-ganglion-excision",
+    title: "Excision of wrist ganglion: case setup",
+    aliases: [
+      "ganglion cyst excision",
+      "dorsal wrist ganglion",
+      "volar wrist ganglion",
+      "ganglionectomy",
+    ],
+    summary:
+      "Short outpatient case: field block with lidocaine and epinephrine (no tourniquet), Bier block, brachial plexus block or GA; Allen test before volar ganglion excision near the radial artery.",
+    jaffeSection: "10.1",
+    procedure:
+      "Dorsal ganglia arise mostly from the scapholunate joint, volar ones near the scaphotrapezial joint; the stalk is followed to the joint and excised with a cuff of capsule (the joint is entered); posterior interosseous neurectomy for painful dorsal ganglia; small primary dorsal ganglia may be done arthroscopically. Regional anesthesia is acceptable if the excision is meticulous; many surgeons now use lidocaine with epinephrine and no tourniquet. Volar ganglia lie near the radial artery: do an Allen test before surgery. Tourniquet (if used) 150 mm Hg above systolic, maximum 120 min. 0.5–1.5 h; blood loss minimal; cefazolin 2 g IV; splint; home from PACU. Radial artery injury rare; pain score 2–4.",
+    preop:
+      "Usually healthy patients having elective surgery for progressive dysfunction and pain; routine workup. Document existing sensory and motor deficits before a regional block. Hb/Hct in healthy patients, otherwise per history. Midazolam 1–2 mg and fentanyl 50–100 mcg IV titrated before the block; acetaminophen 1000 mg ± celecoxib 200 mg PO; aprepitant 40 mg PO for severe PONV history with GA.",
+    room: "Standard monitors. IV 18 gauge × 1 in the opposite arm; balanced salt 1.5–3 mL/kg/h (restrictive fluids); blood loss minimal under tourniquet. Hand table and pneumatic tourniquet; ultrasound for the block; lipid emulsion 20% available.",
+    airway:
+      "Regional most often, GA or both. Some surgeons use a local anesthetic field block with epinephrine (no tourniquet) so the patient can move the finger during surgery: titrate sedation so the patient can cooperate. Brachial plexus block (axillary, infraclavicular or supraclavicular) without GA is usually preferred for early street-readiness. Ultrasound-guided supraclavicular, infraclavicular or axillary brachial plexus block all suit surgery below the shoulder: 1.5% mepivacaine 30 mL for routine superficial cases, 0.5% bupivacaine or 0.5% ropivacaine 30 mL for cases over 2.5 h or longer analgesia. Infraclavicular is best for catheters; supraclavicular blocks the phrenic nerve in about 50% (avoid with respiratory compromise). Bier block (IV regional) for cases under 60 min: 0.5% lidocaine 40–50 mL (about 25 mL with a forearm tourniquet for cases under 30 min); ketorolac 20 mg or clonidine 1 mcg/kg in the solution reduces tourniquet and postop pain; tell the room so everyone is ready once the tourniquet is up. GA: standard induction.",
+    maintenance:
+      "Standard maintenance; keep the patient anesthetized while the splint goes on. Ondansetron in PONV prophylaxis. Supraclavicular block: possible ulnar sparing (separate block), Horner syndrome, phrenic block (cough, pleuritic pain, dyspnea), pneumothorax. Field block: accidental intravascular injection can cause CNS toxicity; if a full stomach is possible, intubate rapidly. Bier block safety: exsanguinate well and confirm the tourniquet works; keep the upper arm tourniquet up at least 25 min (release before 20 min, or a leak, can cause systemic toxicity); injecting too forcefully can overcome the cuff; when switching from the proximal to the distal cuff never deflate the proximal one until the distal one is confirmed working. Local anesthetic toxicity: supportive care, midazolam for seizures with airway protection, lipid emulsion 20% 1.5 mL/kg IV for severe toxicity.",
+    positioning:
+      "Supine with the arm extended on a hand table and the IV in the opposite arm; check and pad pressure points and protect the eyes.",
+    concerns:
+      "Block complications (inadequate block, intravascular injection, persistent paresthesia, phrenic block, Horner syndrome, pneumothorax), local anesthetic toxicity from a field or Bier block, Bier block thrombophlebitis.",
+    postop:
+      "The block's lingering analgesia usually covers recovery; start oral analgesics before discharge. PONV protocol; early feeding and walking; no routine tests; home from PACU.",
+    sources: ["jaffe6-10.1"],
+    related: [
+      "setup-carpal-tunnel-release",
+      "setup-wrist-arthroscopy",
+      "block-supraclavicular",
+      "block-infraclavicular",
+      "block-axillary",
+    ],
+  },
+  {
+    id: "setup-dupuytren-fasciectomy",
+    title:
+      "Palmar and digital fasciectomy for Dupuytren contracture: case setup",
+    aliases: [
+      "Dupuytren",
+      "palmar fasciectomy",
+      "digital fasciectomy",
+      "Dupuytren contracture release",
+      "needle aponeurotomy",
+    ],
+    summary:
+      "1–3 h under tourniquet, which must be released for hemostasis, so a Bier block is unsuitable: brachial plexus block or GA; groin skin graft site possible.",
+    jaffeSection: "10.1",
+    procedure:
+      "Excision of contracted palmar and digital fascia (myofibroblast cords) through transverse or longitudinal palmar incisions, often with Z-plasties or full-thickness skin grafts from the groin; alternatives are needle aponeurotomy and collagenase injection; neglected severe contractures may need amputation. Tourniquet 150 mm Hg above systolic, maximum 120 min; it is deflated for meticulous hemostasis, so a Bier block is not suitable. 1–3 h; blood loss minimal, a little at tourniquet release; cefazolin 2 g IV; home from PACU. Hematoma (usually needs reoperation), skin necrosis, digital nerve or artery injury (microscope, longer case), sympathetic flare reaction needing prompt treatment including stellate ganglion block; recurrence 40–80%; pain score 4–5. Usually men aged 40–60; associations: alcoholism, epilepsy, diabetes, hand trauma.",
+    preop:
+      "Usually healthy patients having elective surgery for progressive dysfunction and pain; routine workup. Document existing sensory and motor deficits before a regional block. Hb/Hct in healthy patients, otherwise per history. Midazolam 1–2 mg and fentanyl 50–100 mcg IV titrated before the block; acetaminophen 1000 mg ± celecoxib 200 mg PO; aprepitant 40 mg PO for severe PONV history with GA.",
+    room: "Standard monitors. IV 18 gauge × 1 in the opposite arm; balanced salt 1.5–3 mL/kg/h (restrictive fluids); blood loss minimal under tourniquet. Hand table and pneumatic tourniquet; ultrasound for the block; lipid emulsion 20% available.",
+    airway:
+      "Regional most often, GA or both. Some surgeons use a local anesthetic field block with epinephrine (no tourniquet) so the patient can move the finger during surgery: titrate sedation so the patient can cooperate. Brachial plexus block (axillary, infraclavicular or supraclavicular) without GA is usually preferred for early street-readiness. Ultrasound-guided supraclavicular, infraclavicular or axillary brachial plexus block all suit surgery below the shoulder: 1.5% mepivacaine 30 mL for routine superficial cases, 0.5% bupivacaine or 0.5% ropivacaine 30 mL for cases over 2.5 h or longer analgesia. Infraclavicular is best for catheters; supraclavicular blocks the phrenic nerve in about 50% (avoid with respiratory compromise). GA: standard induction. Bier block is not suitable here because the tourniquet is let down for hemostasis.",
+    maintenance:
+      "Standard maintenance; keep the patient anesthetized while the splint goes on. Ondansetron in PONV prophylaxis. Supraclavicular block: possible ulnar sparing (separate block), Horner syndrome, phrenic block (cough, pleuritic pain, dyspnea), pneumothorax. Field block: accidental intravascular injection can cause CNS toxicity; if a full stomach is possible, intubate rapidly. Bier block safety: exsanguinate well and confirm the tourniquet works; keep the upper arm tourniquet up at least 25 min (release before 20 min, or a leak, can cause systemic toxicity); injecting too forcefully can overcome the cuff; when switching from the proximal to the distal cuff never deflate the proximal one until the distal one is confirmed working. Local anesthetic toxicity: supportive care, midazolam for seizures with airway protection, lipid emulsion 20% 1.5 mL/kg IV for severe toxicity.",
+    positioning:
+      "Supine with the arm extended on a hand table and the IV in the opposite arm; check and pad pressure points and protect the eyes.",
+    concerns:
+      "Block complications (inadequate block, intravascular injection, persistent paresthesia, phrenic block, Horner syndrome, pneumothorax), local anesthetic toxicity from a field or Bier block, Bier block thrombophlebitis.",
+    postop:
+      "The block's lingering analgesia usually covers recovery; start oral analgesics before discharge. PONV protocol; early feeding and walking; no routine tests; home from PACU.",
+    sources: ["jaffe6-10.1"],
+    related: [
+      "setup-tendon-nerve-repair",
+      "block-stellate",
+      "block-supraclavicular",
+      "block-infraclavicular",
+      "block-axillary",
+    ],
+  },
+  {
+    id: "setup-tendon-nerve-repair",
+    title:
+      "Repair of lacerated flexor tendons and nerves of the hand: case setup",
+    aliases: [
+      "flexor tendon repair",
+      "jersey finger",
+      "FDP avulsion",
+      "digital nerve repair",
+      "median nerve repair",
+      "tendon graft",
+      "zone II flexor tendon",
+    ],
+    summary:
+      "Field block with epinephrine lets the awake patient test the repair; otherwise brachial plexus block or GA; splint before emergence and a smooth emergence to protect the repair; full stomach after recent injury.",
+    jaffeSection: "10.1",
+    procedure:
+      "Zone II lacerations (FDS and FDP in the fibro-osseous sheath) are hardest and have the worst prognosis; zones III–V do better; digital nerve injuries go with zone II and median or ulnar injuries with zone IV and proximal; nerves are repaired at the same time under loupes or the microscope. Retracted tendons are retrieved through a palmar incision and threaded through the pulleys; Brunner zig-zag incisions. Best repaired within 7 days (up to 3 weeks); neglected cases need a one- or two-stage tendon graft (palmaris longus or toe extensor; foot may be prepped). FDP avulsion (jersey finger) is repaired within 7 days with suture anchors or a pullout button. Tourniquet 150 mm Hg above systolic, maximum 120 min (not needed with an epinephrine field block). 1–2 h, longer with nerve repair; cefazolin 2 g IV; home from PACU. Adhesions 25%, rupture of repair under 5%; pain score 2–4.",
+    preop:
+      "Usually healthy patients having elective surgery for progressive dysfunction and pain; routine workup. Document existing sensory and motor deficits before a regional block. Hb/Hct in healthy patients, otherwise per history. Midazolam 1–2 mg and fentanyl 50–100 mcg IV titrated before the block; acetaminophen 1000 mg ± celecoxib 200 mg PO; aprepitant 40 mg PO for severe PONV history with GA.",
+    room: "Standard monitors. IV 18 gauge × 1 in the opposite arm; balanced salt 1.5–3 mL/kg/h (restrictive fluids); blood loss minimal under tourniquet. Hand table and pneumatic tourniquet; ultrasound for the block; lipid emulsion 20% available.",
+    airway:
+      "Regional most often, GA or both. Some surgeons use a local anesthetic field block with epinephrine (no tourniquet) so the patient can move the finger during surgery: titrate sedation so the patient can cooperate. Brachial plexus block (axillary, infraclavicular or supraclavicular) without GA is usually preferred for early street-readiness. Ultrasound-guided supraclavicular, infraclavicular or axillary brachial plexus block all suit surgery below the shoulder: 1.5% mepivacaine 30 mL for routine superficial cases, 0.5% bupivacaine or 0.5% ropivacaine 30 mL for cases over 2.5 h or longer analgesia. Infraclavicular is best for catheters; supraclavicular blocks the phrenic nerve in about 50% (avoid with respiratory compromise). Bier block (IV regional) for cases under 60 min: 0.5% lidocaine 40–50 mL (about 25 mL with a forearm tourniquet for cases under 30 min); ketorolac 20 mg or clonidine 1 mcg/kg in the solution reduces tourniquet and postop pain; tell the room so everyone is ready once the tourniquet is up. GA: standard induction.",
+    maintenance:
+      "Standard maintenance; keep the patient anesthetized while the splint goes on. Ondansetron in PONV prophylaxis. Supraclavicular block: possible ulnar sparing (separate block), Horner syndrome, phrenic block (cough, pleuritic pain, dyspnea), pneumothorax. Field block: accidental intravascular injection can cause CNS toxicity; if a full stomach is possible, intubate rapidly. Bier block safety: exsanguinate well and confirm the tourniquet works; keep the upper arm tourniquet up at least 25 min (release before 20 min, or a leak, can cause systemic toxicity); injecting too forcefully can overcome the cuff; when switching from the proximal to the distal cuff never deflate the proximal one until the distal one is confirmed working. Local anesthetic toxicity: supportive care, midazolam for seizures with airway protection, lipid emulsion 20% 1.5 mL/kg IV for severe toxicity. Splint the repair before emergence and emerge smoothly to avoid stressing it.",
+    positioning:
+      "Supine with the arm extended on a hand table and the IV in the opposite arm; check and pad pressure points and protect the eyes.",
+    concerns:
+      "Block complications (inadequate block, intravascular injection, persistent paresthesia, phrenic block, Horner syndrome, pneumothorax), local anesthetic toxicity from a field or Bier block, Bier block thrombophlebitis.",
+    postop:
+      "The block's lingering analgesia usually covers recovery; start oral analgesics before discharge. PONV protocol; early feeding and walking; no routine tests; home from PACU.",
+    sources: ["jaffe6-10.1"],
+    related: [
+      "setup-dupuytren-fasciectomy",
+      "setup-replantation",
+      "block-supraclavicular",
+      "block-infraclavicular",
+      "block-axillary",
+    ],
+  },
+  {
+    id: "setup-wrist-arthroscopy",
+    title: "Wrist arthroscopy and TFCC repair: case setup",
+    aliases: [
+      "wrist arthroscopy",
+      "TFCC repair",
+      "triangular fibrocartilage complex",
+      "scapholunate ligament",
+      "ulnar impaction",
+    ],
+    summary:
+      "Short case with the forearm in finger-trap traction: Bier block, brachial plexus block, local or GA; the patient is often awake watching the monitor; GA or a block if an open procedure may follow.",
+    jaffeSection: "10.1",
+    procedure:
+      "Diagnostic or therapeutic arthroscopy with a 2.7 mm scope through dorsal portals between extensor compartments; the joint is opened by distraction (finger traps, up to 10 lb, forearm usually vertical, or horizontal on the hand table) with irrigation; shaving, debridement and suture repair of ligaments and the triangular fibrocartilage complex (traumatic or degenerative tears, ulnar impaction). If an open procedure (intercarpal ligament repair, ulnar shortening) may follow, GA or a regional block is preferred. Tourniquet 150 mm Hg above systolic, maximum 120 min. 30 min–2 h; blood loss minimal; cefazolin 2 g IV; home from PACU. Swelling from irrigation common; infection under 1%; pain score 1–3.",
+    preop:
+      "Two groups: healthy patients after wrist trauma, and rheumatoid patients (see the rheumatoid wrist pages for airway, cervical spine, heart and lung issues). No routine labs. Midazolam 1–2 mg and fentanyl 50–100 mcg IV titrated before a block; acetaminophen 1000 mg ± celecoxib 200 mg PO; aprepitant 40 mg PO for severe PONV history with GA.",
+    room: "Standard monitors. IV 20 gauge × 1 in the opposite arm; balanced salt 1.5–2 mL/kg/h (restrictive fluids); blood loss minimal. Pneumatic tourniquet; lipid emulsion 20% available.",
+    airway:
+      "Bier block suits only cases under 1 h: 0.5% lidocaine 40–50 mL, less with a forearm tourniquet for very brief cases; ketorolac 20 mg or clonidine 1 mcg/kg in the solution reduces tourniquet and postop pain; tell the room before the tourniquet goes up. Supraclavicular or infraclavicular block for longer cases; regional techniques especially suit outpatients; some cases are done under local infiltration. GA: standard induction.",
+    maintenance:
+      "Standard maintenance. Bier block safety: exsanguinate well and confirm the tourniquet works; keep the upper arm tourniquet up at least 25 min (release before 20 min, or a leak, can cause systemic toxicity); injecting too forcefully can overcome the cuff; when switching from the proximal to the distal cuff never deflate the proximal one until the distal one is confirmed working. Local anesthetic toxicity: supportive care, midazolam for seizures with airway protection, lipid emulsion 20% 1.5 mL/kg IV for severe toxicity.",
+    positioning:
+      "Supine with the arm on a hand table and the forearm in finger-trap traction (usually vertical); check and pad pressure points and protect the eyes.",
+    concerns:
+      "Block complications (inadequate block, intravascular injection, persistent paresthesia, phrenic block, Horner syndrome, pneumothorax), local anesthetic toxicity from a field or Bier block, Bier block thrombophlebitis.",
+    postop:
+      "Oral analgesics usually suffice; residual analgesia after a Bier block is minimal unless ketorolac or clonidine was added. PONV protocol; no routine tests; home from PACU.",
+    sources: ["jaffe6-10.1"],
+    related: [
+      "setup-carpal-tunnel-release",
+      "setup-ganglion-excision",
+      "block-supraclavicular",
+      "block-infraclavicular",
+      "block-axillary",
+    ],
+  },
+  {
+    id: "setup-carpal-tunnel-release",
+    title: "Carpal tunnel release (open or endoscopic): case setup",
+    aliases: [
+      "carpal tunnel release",
+      "CTR",
+      "endoscopic carpal tunnel release",
+      "median nerve decompression",
+      "Camitz opponensplasty",
+    ],
+    summary:
+      "The commonest hand operation: 30 min under local infiltration, Bier block (reduced dose with a forearm cuff) or a brachial plexus block; outpatient.",
+    jaffeSection: "10.1",
+    procedure:
+      "Transverse carpal ligament divided through a longitudinal palmar incision (open) or a small wrist-crease incision with an endoscopic system; synovectomy in rheumatoid disease; opponensplasty (Camitz with palmaris longus) for thenar atrophy. Some surgeons prefer local infiltration, others regional (less edema). Tourniquet 150 mm Hg above systolic, maximum 120 min. About 30 min; blood loss minimal; ± cefazolin 2 g IV; home from PACU. Complications 4%: CRPS under 5%, hematoma rare; endoscopic risks to digital and median nerves, tendons and the superficial arch; pain score 1–2. Associations: rheumatoid arthritis, thyroid disease, diabetes, amyloidosis, myeloma, alcoholism, hemophilia, pregnancy, gout, distal radius fracture.",
+    preop:
+      "Two groups: healthy patients after wrist trauma, and rheumatoid patients (see the rheumatoid wrist pages for airway, cervical spine, heart and lung issues). No routine labs. Midazolam 1–2 mg and fentanyl 50–100 mcg IV titrated before a block; acetaminophen 1000 mg ± celecoxib 200 mg PO; aprepitant 40 mg PO for severe PONV history with GA.",
+    room: "Standard monitors. IV 20 gauge × 1 in the opposite arm; balanced salt 1.5–2 mL/kg/h (restrictive fluids); blood loss minimal. Pneumatic tourniquet; lipid emulsion 20% available.",
+    airway:
+      "Bier block suits only cases under 1 h: 0.5% lidocaine 40–50 mL, less with a forearm tourniquet for very brief cases; ketorolac 20 mg or clonidine 1 mcg/kg in the solution reduces tourniquet and postop pain; tell the room before the tourniquet goes up. Supraclavicular or infraclavicular block for longer cases; regional techniques especially suit outpatients; some cases are done under local infiltration. GA: standard induction.",
+    maintenance:
+      "Standard maintenance. Bier block safety: exsanguinate well and confirm the tourniquet works; keep the upper arm tourniquet up at least 25 min (release before 20 min, or a leak, can cause systemic toxicity); injecting too forcefully can overcome the cuff; when switching from the proximal to the distal cuff never deflate the proximal one until the distal one is confirmed working. Local anesthetic toxicity: supportive care, midazolam for seizures with airway protection, lipid emulsion 20% 1.5 mL/kg IV for severe toxicity.",
+    positioning:
+      "Supine with the arm extended on a hand table and the IV in the opposite arm; check and pad pressure points and protect the eyes.",
+    concerns:
+      "Block complications (inadequate block, intravascular injection, persistent paresthesia, phrenic block, Horner syndrome, pneumothorax), local anesthetic toxicity from a field or Bier block, Bier block thrombophlebitis.",
+    postop:
+      "Oral analgesics usually suffice; residual analgesia after a Bier block is minimal unless ketorolac or clonidine was added. PONV protocol; no routine tests; home from PACU.",
+    sources: ["jaffe6-10.1"],
+    related: [
+      "setup-wrist-arthroscopy",
+      "setup-thumb-cmc-arthroplasty",
+      "block-supraclavicular",
+      "block-infraclavicular",
+      "block-axillary",
+    ],
+  },
+  {
+    id: "setup-hand-fracture-fixation",
+    title: "Fixation of wrist and hand fractures and dislocations: case setup",
+    aliases: [
+      "distal radius ORIF",
+      "Colles fracture",
+      "scaphoid fixation",
+      "perilunate dislocation",
+      "metacarpal fracture",
+      "phalangeal fracture",
+      "hand external fixation",
+      "open hand fracture",
+    ],
+    summary:
+      "Mostly healthy patients: brachial plexus block suits 1–2 h cases and avoids aspiration risk in an unfasted emergency; combine with GA for long cases, iliac crest graft or free flaps.",
+    jaffeSection: "10.1",
+    procedure:
+      "ORIF, percutaneous pinning (fluoroscopy ± arthroscopy) or external fixation of distal radius, ulna, carpal, metacarpal and phalangeal fractures; percutaneous scaphoid screws; open repair or pinning of intercarpal ligaments. Median nerve compromise that closed reduction does not relieve needs urgent surgery; irreducible dislocations and devascularized hands are emergencies; open fractures are irrigated and debrided within 8 h; consider compartment syndrome and fasciotomy. Soft tissue cover may need local or free flaps (radial forearm, lateral arm, latissimus, scapular) with heparin or dextran and no vasoconstrictors, usually later. Fluoroscopy; tourniquet 150 mm Hg above systolic, maximum 120 min. 30 min–3 h (longer with free flaps); cefazolin 2 g IV, adding an aminoglycoside or penicillin for contaminated open fractures. Loss of reduction, nonunion, infection; pain score 3–9 (stellate ganglion blocks may help prevent sympathetically mediated pain).",
+    preop:
+      "Usually young and healthy; most cases are elective repairs of injuries with routine workup. Irreducible dislocations, open fractures and replantation are emergencies: full-stomach precautions. Document existing sensory and motor deficits before a regional block. Midazolam 1–2 mg and fentanyl 50–100 mcg IV titrated before the block; acetaminophen 1000 mg ± celecoxib 200 mg PO; aprepitant 40 mg PO for severe PONV history with GA.",
+    room: "Standard monitors. IV 18 gauge × 1 in the opposite arm; balanced salt 1.5–3 mL/kg/h (restrictive fluids); blood loss minimal to moderate. Fluoroscopy, power tools and fixation sets; ultrasound for the block; lipid emulsion 20% available.",
+    airway:
+      "GETA, regional or a combination. Ultrasound-guided supraclavicular, infraclavicular or axillary brachial plexus block all suit surgery below the shoulder: 1.5% mepivacaine 30 mL for routine superficial cases, 0.5% bupivacaine or 0.5% ropivacaine 30 mL for cases over 2.5 h or longer analgesia. Infraclavicular is the most reliable for catheters; supraclavicular blocks the phrenic nerve in about 50% (avoid with respiratory compromise). Regional alone avoids the aspiration risk of GA in an emergency patient with a full stomach. Regional plus GA suits long cases and those with iliac crest graft or free tissue transfer. GA: standard induction.",
+    maintenance:
+      "Standard maintenance; keep the patient anesthetized while the splint goes on; IV acetaminophen if no PO dose was given; ondansetron in PONV prophylaxis. Free flaps: avoid vasoconstrictors; heparin or dextran per surgeon. Local anesthetic toxicity: supportive care, midazolam for seizures with airway protection, lipid emulsion 20% 1.5 mL/kg IV for severe toxicity.",
+    positioning:
+      "Supine with the arm extended on a hand table; remote flap donor sites need special positioning and draping. Check and pad pressure points and protect the eyes.",
+    concerns:
+      "Full stomach in emergencies, compartment syndrome, vascular compromise, local anesthetic toxicity, persistent paresthesia, phrenic block and Horner syndrome with supraclavicular block, difficult postop pain with nerve involvement.",
+    postop:
+      "Consider a continuous nerve catheter; multimodal analgesia with the block (regional or combined techniques are excellent for postop pain). PONV protocol; no routine tests; home from PACU unless soft tissue injuries need more surgery.",
+    sources: ["jaffe6-10.1"],
+    related: [
+      "setup-replantation",
+      "setup-wrist-arthrodesis",
+      "block-stellate",
+      "block-supraclavicular",
+      "block-infraclavicular",
+      "block-axillary",
+    ],
+  },
+  {
+    id: "setup-replantation",
+    title: "Digit and hand replantation: case setup",
+    aliases: [
+      "replantation",
+      "digit replantation",
+      "hand replantation",
+      "traumatic amputation hand",
+      "finger reattachment",
+      "microsurgical replant",
+    ],
+    summary:
+      "Emergency microsurgery of 3–12 h in an unfasted patient: rapid sequence GETA, ideally with a brachial plexus catheter placed first for sympathectomy and analgesia; keep warm and well hydrated; heparin and dextran; screen for other trauma.",
+    jaffeSection: "10.1",
+    procedure:
+      "Replantation of the thumb, several digits or amputations at or proximal to the palm (almost all amputations in children); not usually a single digit, especially proximal to the FDS insertion. Crushed, contaminated or burned parts, long ischemia and other life-threatening injuries argue against it. The surgeon prepares and tags the part while the patient is induced; bone, tendons, arteries, nerves and veins are repaired under the microscope, with vein grafts (arm or dorsum of foot) and split-thickness skin (thigh or abdomen). Keep the patient warm once flow returns (vasospasm); IV heparin and dextran against thrombosis. Tourniquet 150 mm Hg above systolic, maximum 120 min. 3–12 h; blood loss under 500 mL; cefazolin 2 g IV. Postop ICU-level nursing, pain-free and sedated to limit vasospasm. Loss of the part from thrombosis 10%.",
+    preop:
+      "Isolated hand injuries (common) or multiple trauma (rare). Look for occult chest, cardiac and mediastinal injury (CXR with an NG tube, ECG, ABG in major trauma), head injury (CT before a long GA) and cervical spine injury. Everyone has a full stomach: sodium citrate 0.3 M 30 mL PO, metoclopramide 10–20 mg IV and an H2 blocker. Trauma patients may have acute blood loss: CBC, type and crossmatch several units. About half of trauma victims are intoxicated (lower anesthetic needs, diuresis, vasodilation, hypothermia). Broad labs in significant trauma (ABG, UA, renal and liver tests, amylase, toxicology). Acetaminophen 1000 mg ± celecoxib 200 mg ± gabapentin 300 mg PO when possible.",
+    room: "Standard monitors; invasive monitoring and TEE for acute multiple trauma. IV 16 gauge × 1 in the uninjured arm for stable patients; at least two large-bore or central lines if unstable. Balanced salt 1.5–3 mL/kg/h plus blood loss; fluid and blood warmers, warming blanket, warmed humidified circuit; good hydration lowers small-vessel thrombosis. Operating microscope.",
+    airway:
+      "GETA after rapid sequence induction (mandatory in emergencies unless awake intubation): regional alone is not feasible for the unpredictable length and grafts. Place a continuous brachial plexus catheter before induction for sympathetic block and postop analgesia. Cervical spine or facial injuries may need awake fiberoptic intubation; unstable trauma patients are induced more safely with etomidate or ketamine.",
+    maintenance:
+      "Standard maintenance in stable patients; in unstable trauma use drugs with little hemodynamic effect (fentanyl, rocuronium, scopolamine or midazolam for amnesia); avoid N₂O in trauma. Keep warm and well hydrated to prevent vasospasm and thrombosis; heparin and dextran per surgeon. Unexplained instability in trauma: think of missed pneumothorax, tamponade or intracranial bleeding. Emergence: awake extubation after a difficult airway or full stomach; keep long or cardiopulmonary-injured trauma cases ventilated; dexamethasone and ondansetron.",
+    positioning:
+      "Supine with the arm on a hand table; a leg is prepped for vein and skin grafts. Check and pad pressure points and protect the eyes for a long case.",
+    concerns:
+      "Aspiration, missed injuries in trauma, hemodynamic instability, hypothermia and vasospasm, thrombosis and loss of the part, intoxication, sepsis and ARDS after major trauma.",
+    postop:
+      "ICU or intensive nursing; keep pain-free for a long period to limit vasospasm, with postop sedation as needed. PCA plus the brachial plexus catheter and nonopioids. Watch perfusion of the replanted part; sepsis and ARDS in trauma patients.",
+    sources: ["jaffe6-10.1"],
+    related: [
+      "setup-tendon-nerve-repair",
+      "setup-hand-fracture-fixation",
+      "block-infraclavicular",
+    ],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({

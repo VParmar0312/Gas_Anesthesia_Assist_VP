@@ -800,6 +800,21 @@ Object.assign(sources, {
   },
 });
 
+// M-J10.1 hand surgery (read 4 December 2026; file 1824_).
+Object.assign(sources, {
+  "jaffe6-10.1": {
+    id: "jaffe6-10.1",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., chapter 10.1 (Hand Surgery)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; wrist reconstruction, soft tissue hand surgery, carpal tunnel and arthroscopy, fractures, replantation",
+    url: "",
+    checked: "2026-12-04",
+    scope:
+      "Rheumatoid airway and systemic assessment, brachial plexus block choice and doses, Bier block dosing and safety, field blocks, tourniquet limits, full-stomach trauma care and microsurgical replantation",
+  },
+});
+
 // M-J1.4 carotid endarterectomy (read 3 December 2026; file 300_).
 Object.assign(sources, {
   "jaffe6-1.4": {
