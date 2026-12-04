@@ -15795,6 +15795,39 @@ export const caseSetups: CaseSetup[] = [
       "setup-pediatric-cardiac-cath",
     ],
   },
+  {
+    id: "setup-ecmo-pediatric",
+    title:
+      "Neonatal and pediatric ECMO cannulation and surgery on ECMO: case setup",
+    aliases: [
+      "ECMO cannulation neonate",
+      "VA ECMO child",
+      "VV ECMO neonate",
+      "ECPR child",
+      "surgery on ECMO",
+      "CDH on ECMO",
+    ],
+    summary:
+      "Bedside or OR cannulation of the neck vessels in an anticoagulated, critically ill infant, and anesthesia for procedures (often CDH repair) on ECMO: tell the perfusionist before changing table height, expect the oxygenator to soak up fentanyl, keep volume and pressors ready, and protect the cannulae during transport.",
+    jaffeSection: "13.2",
+    procedure:
+      "ECMO (3–21 days) supports newborns and children with reversible respiratory failure (meconium aspiration; pulmonary hypertension with CDH; fewer now with surfactant, oscillation and NO) and, increasingly, cardiac failure and arrest refractory to CPR (ECPR). Performed in the NICU with OR technique after heparin: right neck incision; the IJ cannula tip in the right atrium (venovenous, single cannula), plus a common carotid cannula to the aortic arch for venoarterial support (most centers use VA; VV when hypoxemia is the main problem); wound closed around the cannulae, secured to the scalp. CDH repair (subcostal) is the commonest noncardiac operation on ECMO, done on full support if a trial off bypass fails; worsening ventilation after repair is managed by raising circuit flow. Broad-spectrum antibiotics by condition. 1–2 h; blood loss over 5–10 mL/kg. Mortality by underlying condition; respiratory failure, sepsis. Pain 6–7.",
+    preop:
+      "Mostly neonates (more older children now); CDH patients may have congenital heart disease (15%), renal anomalies, intestinal atresia, CNS abnormalities. Already anticoagulated, ventilated and on infusions; review circuit type, flows, ACT, gases, blood product needs. Plan intrahospital transport with a named team leader and assigned tasks (e.g., one person guarding the cannulae).",
+    room: "Monitoring: heart rate, arterial BP, temperature, pump flow, frequent ABGs and VBGs. Blood products, colloids and vasoactive drugs ready (anesthetics change preload and afterload). Volatile agents are not routinely available on the circuit (scavenging). Perfusionist present.",
+    airway:
+      "Already intubated and paralyzed in most cases; confirm tube position and secure it for the move; TIVA or combined IV and inhalational technique through the ventilator.",
+    maintenance:
+      "TIVA or IV plus inhalational agents; the membrane oxygenator sequesters lipid-soluble drugs such as fentanyl (unpredictable levels and hemodynamics). ACT about 200 s with heparin in the circuit. Inform the perfusionist before raising or lowering the table (drainage is passive and gravity-assisted). Support filling and BP with blood, colloid and pressors; raise circuit flow if ventilation worsens after CDH repair.",
+    positioning:
+      "Supine with the head turned for neck cannulation; cannulae and circuit protected and secured during every move; table height changes only after warning the perfusionist; pad pressure points and protect the eyes.",
+    concerns:
+      "Bleeding on anticoagulation, cannula dislodgement or air entry, falling venous drainage with table height changes, drug sequestration in the oxygenator, hypotension, sepsis.",
+    postop:
+      "Paralysis maintained with fentanyl infusion 2–4 mcg/kg/h in the NICU or PICU; assess ventilation (PIP, pre- and postductal gases) and hemostasis.",
+    sources: ["jaffe6-13.2"],
+    related: ["setup-cdh-repair", "setup-cpb", "setup-pediatric-cardiac-cath"],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({

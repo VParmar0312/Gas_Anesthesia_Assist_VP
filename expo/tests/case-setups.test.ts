@@ -1353,5 +1353,5 @@ test("M-J13.2 pediatric non-OR setups carry Jaffe's key facts", () => {
     g("setup-pediatric-cardiac-cath").maintenance,
     /0\.5 mg to/,
   );
-  assert.equal(caseSetups.filter((x) => x.jaffeSection === "13.2").length, 5);
+  assert.equal(caseSetups.filter((x) => x.jaffeSection === "13.2").length, 6);
 });
