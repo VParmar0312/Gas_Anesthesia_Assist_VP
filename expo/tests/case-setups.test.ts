@@ -890,3 +890,18 @@ test("M-J8.1 gynecologic oncology setups carry Jaffe's key facts", () => {
   assert.match(g("setup-cervical-conization").room, /0\.3 or less/);
   assert.equal(caseSetups.filter((x) => x.jaffeSection === "8.1").length, 10);
 });
+
+test("M-J8.2 gynecology setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(
+    g("setup-hysteroscopy").summary,
+    /500 mL of hypotonic or 1000 mL of isotonic/,
+  );
+  assert.match(
+    g("setup-dilation-curettage").maintenance,
+    /glycopyrrolate 0\.1–0\.2 mg/,
+  );
+  assert.match(g("setup-oocyte-retrieval").postop, /fresh embryo transfer/);
+  assert.match(g("setup-ectopic-pregnancy").airway, /ketamine 1–2 mg\/kg/);
+  assert.match(g("setup-pelvic-laparotomy").maintenance, /vasopressin/);
+});

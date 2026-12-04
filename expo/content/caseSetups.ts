@@ -7632,6 +7632,289 @@ export const caseSetups: CaseSetup[] = [
       "setup-pelvic-exenteration",
     ],
   },
+  {
+    id: "setup-dilation-curettage",
+    title:
+      "Dilation and curettage (D&C) and first-trimester suction termination: case setup",
+    aliases: [
+      "D&C",
+      "dilation and curettage",
+      "suction curettage",
+      "therapeutic abortion",
+      "missed abortion",
+      "incomplete abortion",
+      "endometrial sampling",
+    ],
+    summary:
+      "Short lithotomy case: MAC, spinal to T10 or GA with an LMA; watch for vagal bradycardia on cervical dilation; rapid sequence from 20 weeks; keep volatile under 1 MAC (atony); severe pain afterwards suggests perforation.",
+    jaffeSection: "8.2",
+    procedure:
+      "Exam under anesthesia, tenaculum on the cervix, uterine sounding, graded Hegar or Pratt dilation, polyp forceps, sharp or suction curettage (suction for terminations under 12 weeks; ultrasound dating first; laminaria may predilate). 5–15 min; blood loss 0–50 mL; perforation 0.63%; severe bleeding under 1% (uterine artery or cervical injury). Doxycycline 100 mg or none. Oxytocin 20–30 U/L or ergonovine or methylergonovine 0.2 mg IM to reduce bleeding.",
+    preop:
+      "Usually healthy; bleeding or sepsis from retained products can change that (hypovolemia). Hb/Hct; type and screen or cross as indicated. Midazolam 1–2 mg IV; acetaminophen 1000 mg PO; aprepitant 40 mg for severe PONV history with GA.",
+    room: "Standard monitors; IV 18–20 gauge × 1 (more if hypovolemic); balanced salt to replace deficit. Suction ready. Oxytocin infusion (20–30 U in 1 L, not as a rapid bolus); methylergonovine 0.2 mg IM only (hypertension, ischemia and arrhythmias; never IV); glycopyrrolate or atropine.",
+    airway:
+      "Local or MAC, regional or GA. Spinal to T10 with a pencil-point needle (Whitacre or Sprotte): 0.75% hyperbaric bupivacaine 7.5–12 mg ± fentanyl 10–20 mcg; epidural 1.5–2.0% lidocaine with epinephrine 1:200,000 15–20 mL with IV sedation; or CSE (needle-through-needle, 17 gauge Tuohy and 26–27 gauge pencil-point spinal; bupivacaine 7.5–12 mg ± fentanyl 10–20 mcg ± morphine 0.1–0.2 mg). Spinal is less attractive in young patients (PDPH). Paracervical block by the surgeon risks intravascular injection and local anesthetic toxicity. GA: supraglottic airway often appropriate; full-stomach precautions (rapid sequence) from 20 weeks; first and early second trimester are generally low aspiration risk.",
+    maintenance:
+      "Standard maintenance; volatile under 1 MAC to limit atony and bleeding; avoid light anesthesia (laryngospasm). Cervical grasping and dilation can cause a vasovagal response (bradycardia, hypotension): stop stimulation; glycopyrrolate 0.1–0.2 mg or atropine 0.2–0.4 mg IV.",
+    positioning:
+      "Dorsal lithotomy with the perineum at the table end: pad the lateral knee (peroneal nerve: foot drop), avoid prolonged hip hyperflexion (femoral and lateral femoral cutaneous nerves; obturator and saphenous injuries also occur), shoulders abducted under 90°, arms on boards or hands wrapped so fingers are not crushed when the bed foot moves; protect the eyes. Lithotomy can worsen pulmonary mechanics.",
+    concerns:
+      "Vasovagal bradycardia, laryngospasm, uterine perforation and bleeding, aspiration in later pregnancy, local anesthetic toxicity from paracervical block, lithotomy nerve injuries.",
+    postop:
+      "Suction ready for emergence vomiting; ketorolac 15–30 mg once bleeding is controlled; acetaminophen ± opioid; dexamethasone and ondansetron. Severe pain suggests perforation; severe bleeding from atony, retained products, perforation or cervical injury (Hb/Hct).",
+    sources: ["jaffe6-8.2"],
+    related: [
+      "setup-dilation-evacuation",
+      "setup-hysteroscopy",
+      "setup-molar-evacuation",
+    ],
+  },
+  {
+    id: "setup-dilation-evacuation",
+    title: "Second-trimester dilation and evacuation (D&E): case setup",
+    aliases: [
+      "D&E",
+      "dilation and evacuation",
+      "second trimester termination",
+      "therapeutic abortion second trimester",
+    ],
+    summary:
+      "Often GA: rapid sequence from 20 weeks, left uterine displacement after 20 weeks, volatile under 1 MAC, oxytocin infusion (the uterus responds more after 20 weeks), methylergonovine IM only.",
+    jaffeSection: "8.2",
+    procedure:
+      "Cervical preparation (laminaria or osmotic dilators placed more than 6 h before), dilation, suction and large-ring forceps to remove fetal parts, final sharp curettage check; products sent for histology. Oxytocin 20–30 U/1000 mL IV and ergonovine or methylergonovine 0.2 mg IM to reduce bleeding.",
+    preop:
+      "Usually healthy; check for bleeding, sepsis and hypovolemia. Hb/Hct; type and screen or cross. Midazolam 1–2 mg IV; acetaminophen 1000 mg PO.",
+    room: "Standard monitors; IV 18–20 gauge (more if bleeding risk); suction; oxytocin infusion; methylergonovine 0.2 mg IM (not IV; not with hypertension); glycopyrrolate or atropine; wedge for left uterine displacement.",
+    airway:
+      "GA is common: rapid sequence with cricoid pressure at 20 weeks and beyond; supraglottic airway earlier in the second trimester if appropriate. Regional is an alternative: Spinal to T10 with a pencil-point needle (Whitacre or Sprotte): 0.75% hyperbaric bupivacaine 7.5–12 mg ± fentanyl 10–20 mcg; epidural 1.5–2.0% lidocaine with epinephrine 1:200,000 15–20 mL with IV sedation; or CSE (needle-through-needle, 17 gauge Tuohy and 26–27 gauge pencil-point spinal; bupivacaine 7.5–12 mg ± fentanyl 10–20 mcg ± morphine 0.1–0.2 mg). Spinal is less attractive in young patients (PDPH). Paracervical block by the surgeon risks intravascular injection and local anesthetic toxicity.",
+    maintenance:
+      "Standard maintenance with volatile under 1 MAC (uterine atony); avoid light anesthesia. Cervical grasping and dilation can cause a vasovagal response (bradycardia, hypotension): stop stimulation; glycopyrrolate 0.1–0.2 mg or atropine 0.2–0.4 mg IV.",
+    positioning:
+      "Dorsal lithotomy with the perineum at the table end: pad the lateral knee (peroneal nerve: foot drop), avoid prolonged hip hyperflexion (femoral and lateral femoral cutaneous nerves; obturator and saphenous injuries also occur), shoulders abducted under 90°, arms on boards or hands wrapped so fingers are not crushed when the bed foot moves; protect the eyes. Lithotomy can worsen pulmonary mechanics. Left uterine displacement after 20 weeks.",
+    concerns:
+      "Hemorrhage and atony, aspiration, vagal bradycardia, uterine perforation, oxytocin bolus hypotension.",
+    postop:
+      "Suction ready at emergence; ketorolac 15–30 mg after bleeding is controlled; acetaminophen ± opioid; dexamethasone and ondansetron. Watch for bleeding (atony, retained products, perforation, cervical injury).",
+    sources: ["jaffe6-8.2"],
+    related: ["setup-dilation-curettage", "setup-molar-evacuation"],
+  },
+  {
+    id: "setup-hysteroscopy",
+    title: "Diagnostic and operative hysteroscopy: case setup",
+    aliases: [
+      "hysteroscopy",
+      "operative hysteroscopy",
+      "hysteroscopic myomectomy",
+      "hysteroscopic polypectomy",
+      "TCRE",
+      "distension media absorption",
+    ],
+    summary:
+      "Track the fluid deficit with the surgeon: stop near 500 mL of hypotonic or 1000 mL of isotonic medium (suggested maxima 1000 and 2500 mL); risks are hyponatremia, pulmonary and cerebral edema; a sudden rise in deficit may mean perforation; vagal bradycardia on dilation.",
+    jaffeSection: "8.2",
+    procedure:
+      "Exam under anesthesia, speculum and tenaculum, cervical dilation, hysteroscope with distension medium (normal saline for diagnostic and bipolar cases; sorbitol 3% or mannitol 0.5–5% for monopolar operative cases) by gravity or pump (pressure at or just above MAP), resection of myomas, polyps or septa; intracervical dilute vasopressin reduces absorption; laparoscopy sometimes added (needs GA). 15 min–2 h; blood loss 0–100 mL; uterine balloon for postop bleeding. 10–20 L of medium may be used.",
+    preop:
+      "Abnormal bleeding (hypovolemia, anemia: Hb/Hct), infertility or recurrent pregnancy loss; obesity. Pregnancy test. Midazolam 1–2 mg IV; acetaminophen 1000 mg PO.",
+    room: "Standard monitors; IV 18–20 gauge × 1; balanced salt 2–4 mL/kg/h and restrict IV fluid as medium is absorbed; deficit tally with the surgeon; electrolytes (sodium) available.",
+    airway:
+      "Local with sedation (especially diagnostic), regional or GA (supraglottic airway may suit). Spinal to T10 with a pencil-point needle (Whitacre or Sprotte): 0.75% hyperbaric bupivacaine 7.5–12 mg ± fentanyl 10–20 mcg; epidural 1.5–2.0% lidocaine with epinephrine 1:200,000 15–20 mL with IV sedation; or CSE (needle-through-needle, 17 gauge Tuohy and 26–27 gauge pencil-point spinal; bupivacaine 7.5–12 mg ± fentanyl 10–20 mcg ± morphine 0.1–0.2 mg). Spinal is less attractive in young patients (PDPH). Paracervical block by the surgeon risks intravascular injection and local anesthetic toxicity.",
+    maintenance:
+      "Standard maintenance. Cervical grasping and dilation can cause a vasovagal response (bradycardia, hypotension): stop stimulation; glycopyrrolate 0.1–0.2 mg or atropine 0.2–0.4 mg IV. Watch the medium deficit: hypotonic overload (hyponatremia, cerebral and pulmonary edema) or isotonic overload (pulmonary edema); adjust IV fluid; check sodium. Gas distension can cause air embolism (rarely used now). Coagulopathy and anaphylactoid reactions to media are reported.",
+    positioning:
+      "Dorsal lithotomy with the perineum at the table end: pad the lateral knee (peroneal nerve: foot drop), avoid prolonged hip hyperflexion (femoral and lateral femoral cutaneous nerves; obturator and saphenous injuries also occur), shoulders abducted under 90°, arms on boards or hands wrapped so fingers are not crushed when the bed foot moves; protect the eyes. Lithotomy can worsen pulmonary mechanics.",
+    concerns:
+      "Fluid overload and hyponatremia, pulmonary and cerebral edema, uterine perforation, air embolism, vagal bradycardia, lithotomy nerve injury.",
+    postop:
+      "Watch for fluid overload and pulmonary edema; serum electrolytes; CXR and ABG if respiratory compromise. Acetaminophen ± NSAID (opioids rarely needed). Dexamethasone and ondansetron.",
+    sources: ["jaffe6-8.2"],
+    related: ["setup-dilation-curettage", "setup-cervical-conization"],
+  },
+  {
+    id: "setup-pelvic-laparotomy",
+    title:
+      "Pelvic laparotomy for benign disease (myomectomy, ovarian cystectomy, colpopexy, presacral neurectomy): case setup",
+    aliases: [
+      "myomectomy",
+      "abdominal myomectomy",
+      "ovarian cystectomy",
+      "oophorectomy",
+      "abdominal sacrocolpopexy",
+      "Moschcowitz",
+      "presacral neurectomy",
+      "Pfannenstiel laparotomy",
+    ],
+    summary:
+      "Good relaxation for packing and closure; myoma injection of epinephrine (tachycardia, hypertension) or vasopressin (bradycardia, hypertension) changes hemodynamics; check hypovolemia from preop bleeding; TAP or epidural analgesia.",
+    jaffeSection: "8.2",
+    procedure:
+      "Pfannenstiel (or vertical) laparotomy, bowel packed with laps under good relaxation, self-retaining retractor. Myomectomy (tourniquet, or 2–10 mL of 1:200,000 epinephrine or vasopressin 1–5 U/10 mL injected around the myoma; GnRH agonists preop), ovarian cystectomy or oophorectomy (frozen section if suspicious), abdominal, laparoscopic or robotic sacrocolpopexy with mesh to the sacral ligament (middle sacral artery bleeding) and posterior repair in lithotomy, Moschcowitz enterocele closure, presacral neurectomy (sacral and hemorrhoidal venous bleeding). 45 min–4 h (colpopexy 4–5 h); blood loss 50–1000 mL; PACU. Cefoxitin 1–2 g.",
+    preop:
+      "Usually healthy; myomectomy patients may be anemic or hypovolemic from bleeding. Hb/Hct; type and screen or cross. Acetaminophen 1000 mg, gabapentin 300 mg, celecoxib 200 mg PO; aprepitant 40 mg for severe PONV history; plan TAP or epidural.",
+    room: "Standard monitors ± Foley ± arterial line; IV 16–18 gauge × 1–2; balanced salt 4–7 mL/kg/h, goal-directed.",
+    airway:
+      "GA (required for laparoscopic surgery and emergencies): standard induction; OG or NG tube after induction for laparoscopy. Regional (simple pelvic laparotomy, not unstable or laparoscopic patients) to T4–T6 with a pencil-point needle: spinal 0.75% hyperbaric bupivacaine 12–14 mg + fentanyl 10–20 mcg ± morphine 0.1–0.2 mg; epidural 1.5–2.0% lidocaine with epinephrine 5 mcg/mL 15–20 mL, then 3–5 mL as needed, with IV sedation; or CSE with the same spinal dose.",
+    maintenance:
+      "Standard maintenance with relaxation for packing and peritoneal closure. Myoma vasoconstrictor injection: hypertension with tachycardia (epinephrine) or bradycardia (vasopressin). Laparoscopic variants: Pneumoperitoneum with steep Trendelenburg: cephalad diaphragm, lower FRC and compliance, atelectasis, hypercarbia and hypoxemia unless ventilation is controlled; check for endobronchial tube migration on tilting; gas tracking to the mediastinum can cause pneumothorax (hypoxemia, high airway pressure, subcutaneous emphysema, hypotension); reduced venous return; venous CO₂ embolism (hypotension, arrhythmias); hypotension from bleeding or rapid reversal of head-down tilt; brachial plexus injury with arm hyperextension.",
+    positioning:
+      "Supine; lithotomy in Allen stirrups for examination and the posterior repair during colpopexy (lithotomy precautions: peroneal and femoral nerves, fingers, shoulder abduction under 90°); pad pressure points and protect the eyes.",
+    concerns:
+      "Bleeding (myoma base, sacral vessels), vasoconstrictor hemodynamic swings, pneumoperitoneum effects in laparoscopic cases, nerve injury.",
+    postop:
+      "Wound infiltration; multimodal analgesia with epidural or TAP and nonopioids ± PCA; dexamethasone and ondansetron; early feeding, Foley removal and mobilization; DVT prophylaxis. Shoulder pain after laparoscopy.",
+    sources: ["jaffe6-8.2"],
+    related: [
+      "setup-ectopic-pregnancy",
+      "setup-gyn-hysterectomy",
+      "setup-infertility-surgery",
+    ],
+  },
+  {
+    id: "setup-ectopic-pregnancy",
+    title: "Ruptured ectopic pregnancy (laparoscopy or laparotomy): case setup",
+    aliases: [
+      "ectopic pregnancy",
+      "ruptured ectopic",
+      "salpingectomy",
+      "salpingostomy",
+      "hemoperitoneum gynecologic",
+    ],
+    summary:
+      "Possibly hemorrhagic shock and full stomach: rapid sequence with ketamine 1–2 mg/kg or etomidate, large-bore access, no neuraxial block when unstable; laparotomy if unstable.",
+    jaffeSection: "8.2",
+    procedure:
+      "Laparoscopy usually; laparotomy if unstable from intraabdominal hemorrhage. The pregnancy is found and bleeding controlled by hand, clamp or suture, hemoperitoneum suctioned, partial tubal resection, salpingostomy or salpingectomy; sometimes a D&C at the end.",
+    preop:
+      "Assess for hypovolemia from internal bleeding; urine or serum pregnancy test and pelvic ultrasound. Hb/Hct; type and screen or cross. Unfasted: full-stomach precautions.",
+    room: "IV 16–18 gauge × 1–2 or more; blood available; arterial line if major hemorrhage; Foley; OG tube for laparoscopy.",
+    airway:
+      "Rapid-sequence induction; ketamine 1–2 mg/kg or etomidate 0.1–0.4 mg/kg if hemodynamically unstable. Avoid neuraxial anesthesia in unstable patients.",
+    maintenance:
+      "Standard maintenance; resuscitate to the blood loss. Laparoscopy: Pneumoperitoneum with steep Trendelenburg: cephalad diaphragm, lower FRC and compliance, atelectasis, hypercarbia and hypoxemia unless ventilation is controlled; check for endobronchial tube migration on tilting; gas tracking to the mediastinum can cause pneumothorax (hypoxemia, high airway pressure, subcutaneous emphysema, hypotension); reduced venous return; venous CO₂ embolism (hypotension, arrhythmias); hypotension from bleeding or rapid reversal of head-down tilt; brachial plexus injury with arm hyperextension.",
+    positioning:
+      "Supine or lithotomy (Jaffe's pelvic laparotomy summary); pad pressure points and protect the eyes; lithotomy nerve precautions.",
+    concerns:
+      "Hemorrhagic shock, aspiration in an unfasted patient, hypotension at induction, pneumoperitoneum in a hypovolemic patient, venous CO₂ embolism.",
+    postop:
+      "Hb/Hct if hemorrhage occurred; multimodal analgesia; dexamethasone and ondansetron; shoulder pain after laparoscopy.",
+    sources: ["jaffe6-8.2"],
+    related: [
+      "setup-pelvic-laparotomy",
+      "setup-dilation-curettage",
+      "hemorrhage",
+    ],
+  },
+  {
+    id: "setup-oocyte-retrieval",
+    title: "Transvaginal oocyte retrieval: case setup",
+    aliases: [
+      "oocyte retrieval",
+      "egg retrieval",
+      "TVOR",
+      "IVF retrieval",
+      "follicle aspiration",
+    ],
+    summary:
+      "Healthy patients, 10–30 min of deep sedation (propofol 50–200 mcg/kg/min ± midazolam and fentanyl) so they lie perfectly still while follicles are punctured; no NSAIDs if a fresh embryo transfer is planned.",
+    jaffeSection: "8.2",
+    procedure:
+      "35–36 h after hCG or leuprolide trigger (timing is critical); bladder emptied; lithotomy; saline-only vaginal prep (antiseptics can harm oocytes); transvaginal ultrasound probe with a 16–17 gauge needle through each fornix and sequential follicle aspiration; pressure for bleeding; 30–60 min recovery then home. The fornix puncture and follicle entry are the most stimulating moments. Cefotetan or cefazolin 2 g.",
+    preop:
+      "Generally healthy; tests only as indicated (thyroid disease, polycystic ovary syndrome). Midazolam 1–2 mg IV; acetaminophen 1000 mg; aprepitant 40 mg for severe PONV history.",
+    room: "Standard monitors; IV 20–22 gauge; minimal fluid; propofol infusion; airway equipment for deep sedation.",
+    airway:
+      "Moderate to deep IV sedation with propofol 50–200 mcg/kg/min ± midazolam 1–2 mg ± fentanyl, titrated; local anesthetic with lighter midazolam ± fentanyl sedation if propofol is contraindicated. IV sedation or epidural may give better pregnancy rates than GA (one study).",
+    maintenance:
+      "Keep the patient relaxed and motionless during aspiration (movement loses oocytes and risks organ or vessel injury); limit opioids (little postop pain).",
+    positioning:
+      "Dorsal lithotomy: check hip, leg and hand positions (peroneal and femoral nerves, fingers at the bed foot); pad pressure points.",
+    concerns:
+      "Airway obstruction or apnea with deep sedation, movement, bleeding from vessel puncture (rare), PONV (rare with propofol).",
+    postop:
+      "Acetaminophen; NSAIDs only if no fresh embryo transfer is planned and hemostasis is good; fentanyl 25–50 mcg IV occasionally. Discharge after 30–60 min.",
+    sources: ["jaffe6-8.2"],
+    related: ["setup-infertility-surgery", "setup-hysteroscopy"],
+  },
+  {
+    id: "setup-infertility-surgery",
+    title:
+      "Infertility operations and laparoscopic assisted reproduction (fimbrioplasty, tubal reanastomosis, GIFT, ZIFT): case setup",
+    aliases: [
+      "tubal reanastomosis",
+      "fimbrioplasty",
+      "metroplasty",
+      "proximal tubal cannulation",
+      "GIFT",
+      "ZIFT",
+      "chromopertubation",
+      "tubal reversal",
+    ],
+    summary:
+      "Young healthy patients: GA with controlled ventilation for laparoscopy (pneumoperitoneum and Trendelenburg), regional possible for simple laparotomy; anesthetic agents including N₂O do not affect fertilization rates.",
+    jaffeSection: "8.2",
+    procedure:
+      "Microsurgical fimbrioplasty, salpingolysis and tubal reanastomosis (laparotomy or laparoscopy, chromopertubation through a transcervical catheter, moist field), Strassman metroplasty (rare; septate uterus is treated hysteroscopically), hysteroscopic proximal tubal cannulation with laparoscopy, and laparoscopic GIFT, ZIFT or TET (now seldom; standard IVF needs no laparoscopy).",
+    preop:
+      "Generally fit and healthy; tests as indicated; obesity sometimes. Standard premedication; aprepitant 40 mg for severe PONV history with GA.",
+    room: "Standard monitors; IV 18 gauge × 1; balanced salt about 2 mL/kg/h; OG or NG tube for laparoscopy; laparotomy set if vessels or bowel are injured.",
+    airway:
+      "GA with controlled ventilation for laparoscopy (avoiding succinylcholine may reduce myalgia); regional for simple laparotomy: Regional (simple pelvic laparotomy, not unstable or laparoscopic patients) to T4–T6 with a pencil-point needle: spinal 0.75% hyperbaric bupivacaine 12–14 mg + fentanyl 10–20 mcg ± morphine 0.1–0.2 mg; epidural 1.5–2.0% lidocaine with epinephrine 5 mcg/mL 15–20 mL, then 3–5 mL as needed, with IV sedation; or CSE with the same spinal dose.",
+    maintenance:
+      "Standard maintenance; isoflurane, propofol, N₂O and midazolam have not been shown to change pregnancy rates. Pneumoperitoneum with steep Trendelenburg: cephalad diaphragm, lower FRC and compliance, atelectasis, hypercarbia and hypoxemia unless ventilation is controlled; check for endobronchial tube migration on tilting; gas tracking to the mediastinum can cause pneumothorax (hypoxemia, high airway pressure, subcutaneous emphysema, hypotension); reduced venous return; venous CO₂ embolism (hypotension, arrhythmias); hypotension from bleeding or rapid reversal of head-down tilt; brachial plexus injury with arm hyperextension.",
+    positioning:
+      "Supine or lithotomy, Trendelenburg for laparoscopy; avoid arm hyperextension; pad pressure points and protect the eyes.",
+    concerns:
+      "Pneumoperitoneum and Trendelenburg physiology, endobronchial intubation, CO₂ embolism, rare vessel or bowel injury needing laparotomy.",
+    postop:
+      "Oral NSAIDs or acetaminophen usually suffice; shoulder pain from residual pneumoperitoneum. Dexamethasone and ondansetron. Early feeding and mobilization.",
+    sources: ["jaffe6-8.2"],
+    related: [
+      "setup-oocyte-retrieval",
+      "setup-pelvic-laparotomy",
+      "setup-hysteroscopy",
+    ],
+  },
+  {
+    id: "setup-gyn-hysterectomy",
+    title:
+      "Hysterectomy for benign disease (vaginal, abdominal, laparoscopic, robotic): case setup",
+    aliases: [
+      "hysterectomy",
+      "vaginal hysterectomy",
+      "abdominal hysterectomy",
+      "TAH",
+      "TLH",
+      "LAVH",
+      "robotic hysterectomy",
+      "supracervical hysterectomy",
+    ],
+    summary:
+      "Laparoscopic and robotic cases need GA; spinal, epidural or CSE suit normovolemic patients for Pfannenstiel or vaginal hysterectomy (T4–T6); watch vagal bradycardia with cervical traction and hypertension or arrhythmias from vasoconstrictor injection; high PONV risk.",
+    jaffeSection: "8.2",
+    procedure:
+      "Vaginal (preferred; dorsal lithotomy with the perineum at the table end; paracervical incision, ligaments and uterine vessels ligated, cuff closed; often with colporrhaphy and vault suspension for prolapse; vaginal pack), abdominal (Pfannenstiel, Maylard or Cherney extension, or vertical), laparoscopic-assisted vaginal (LAVH) or total laparoscopic or robotic (low lithotomy, Trendelenburg; specimen removed vaginally, sometimes morcellated). Vasoconstrictor (1:200,000 epinephrine, vasopressin) for cuff bleeding. Abdominal 1–2 h, blood loss 200–300 mL; vaginal 45 min–1.5 h, 100–200 mL. Cefoxitin or cefotetan 2 g + clindamycin 600 mg.",
+    preop:
+      "Often healthy, sometimes advanced cancer (CXR for effusion; ABG ± PFTs with pulmonary involvement); blood loss from the primary problem; bowel prep dehydration and electrolyte changes. Hb/Hct; type and screen or cross; pregnancy test. Midazolam 1–2 mg IV; acetaminophen 1000 mg, gabapentin 600 mg, celecoxib 200 mg PO; aprepitant 40 mg for severe PONV history; plan TAP or epidural.",
+    room: "IV 18 gauge × 1–2, warm fluids; type and screen or cross for higher bleeding risk (cancer, prior radiation or surgery). Vaginal: standard monitors ± Foley. Abdominal: Foley ± arterial line and CVP for expected bleeding or major comorbidity.",
+    airway:
+      "GA for laparoscopic and robotic cases (standard induction). Spinal, epidural or CSE for normovolemic patients having a Pfannenstiel or vaginal hysterectomy, to T4–T6 with a pencil-point needle: spinal 0.75% hyperbaric bupivacaine 10–15 mg ± fentanyl 10–20 mcg with IV sedation; epidural 1.5–2.0% lidocaine with epinephrine 1:200,000 15–20 mL, then 3–5 mL as needed; or CSE (17 gauge Tuohy, 26–27 gauge pencil-point spinal; bupivacaine 0.6 mL of 0.75% ± fentanyl 10 mcg ± morphine 0.1–0.2 mg; test dose before using the catheter).",
+    maintenance:
+      "Standard maintenance; relaxation needed for abdominal procedures; ketamine 0.5 mg/kg then 5 mcg/kg/min; high PONV incidence. Cervical or peritoneal manipulation can cause vagal bradycardia; epinephrine or vasopressin injection can cause hypertension and brady- or tachyarrhythmias. Laparoscopic and robotic: pneumoperitoneum and Trendelenburg precautions (see the infertility surgery page).",
+    positioning:
+      "Supine (abdominal) or lithotomy (vaginal, low lithotomy for laparoscopic and robotic): cushion the leg against the stirrup (peroneal nerve), avoid hip hyperflexion, shoulder abduction under 90°, protect fingers; pad pressure points and protect the eyes.",
+    concerns:
+      "Bleeding (more in cancer, after radiation or prior surgery), vagal bradycardia, vasoconstrictor responses, bladder, bowel and ureteral injury, lithotomy nerve injury, PONV, VTE.",
+    postop:
+      "Nonopioid-first analgesia, epidural opioid if a catheter is used, PCA; dexamethasone and ondansetron; Hct; CXR if a central line was placed. Early feeding, Foley removal and mobilization; DVT prophylaxis.",
+    sources: ["jaffe6-8.2"],
+    related: [
+      "setup-pelvic-laparotomy",
+      "setup-uterine-cancer-staging",
+      "setup-infertility-surgery",
+    ],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({
