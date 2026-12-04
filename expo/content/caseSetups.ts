@@ -2531,7 +2531,7 @@ export const caseSetups: CaseSetup[] = [
       "Children or adults; excision to the hepatic bifurcation with Roux-en-Y; reoperations bleed more.",
     jaffeSection: "7.6",
     procedure:
-      "Excision of the cyst (usually fusiform dilatation of the extrahepatic ducts) with the gallbladder, guided by cholangiogram, often to the hepatic bifurcation, with a Roux-en-Y hepaticojejunostomy; cyst-enteric bypass is now rare. Reoperations after earlier bypass are harder. Midline or right subcostal incision; 2–4 h; blood loss about 250 mL (more with reoperation); ampicillin, piperacillin or mezlocillin 1–3 g IV ± gentamicin, or cefotetan 2 g IV. Pain score 5–7.",
+      "Excision of the cyst (usually fusiform dilatation of the extrahepatic ducts) with the gallbladder, guided by cholangiogram, often to the hepatic bifurcation, with a Roux-en-Y hepaticojejunostomy; cyst-enteric bypass is now rare. Reoperations after earlier bypass are harder. Midline or right subcostal incision; 2–4 h; blood loss about 250 mL (more with reoperation); ampicillin, piperacillin or mezlocillin 1–3 g IV ± gentamicin, or cefotetan 2 g IV. Pain score 5–7. Jaffe 12.5 (children): Todani type I (fusiform extrahepatic dilation) is most common; cysts risk stasis, obstruction and later malignancy and are found when symptomatic or on antenatal ultrasound. Smaller incision than a Kasai, ± cholangiogram, dissection to above the cyst (often the hepatic duct bifurcation); bleeding when an inflamed cyst sticks to the portal vein or hepatic artery; distal cyst ligated, cyst excised, common hepatic duct to a Roux-en-Y jejunal limb. Anesthetic plan in infants as on the Kasai page (vitamin K, caudal catheter if coagulation is normal, no N₂O).",
     preop:
       "Very mixed group. Cirrhosis, even mild, raises the risk (hemorrhage, postoperative liver failure); bile duct tumor patients are usually jaundiced and may have a transhepatic drain or stent. Pain splints breathing; tachypnea and respiratory alkalosis may mean sepsis or just pain. Dehydration from fever and vomiting: check orthostatic BP and HR and give fluid (10–15 mL/kg before induction may be needed). Epigastric pain can mimic myocardial ischemia (ECG). Peritonitis with ileus: full-stomach precautions (laparoscopy contraindicated). Obstructive jaundice: oral bile salts or lactulose may help prevent postoperative renal insufficiency; vitamin K if PT is prolonged (10 mg IV or SC; or 10 mg/d PO or IM for 3 days). Tests: CBC with differential and platelets, coagulation, bilirubin, AST, ALT, alkaline phosphatase, albumin, UA, ECG; type and screen. Ranitidine 50 mg IV if at risk of aspiration; acetaminophen 1000 mg PO; aprepitant 40 mg PO with a history of severe PONV; discuss TAP or thoracic epidural. Classically children (about 60% under 10), now also adults with colic, pancreatitis or cholangitis; women 3:1; secondary biliary cirrhosis with long obstruction.",
     room: "Standard monitors; one or two 16–18 G IVs sized to the risk of blood loss; balanced salt solution 5–8 mL/kg/h guided by goal-directed measures; type and screen. C-arm for cholangiography.",
@@ -2545,12 +2545,13 @@ export const caseSetups: CaseSetup[] = [
       "Anastomotic leak, wound infection, pulmonary complications, pancreatitis; reoperations after an earlier cyst-enteric bypass are harder and bleed more. Mortality very rare.",
     postop:
       "Monitor for hypoxemia from ventilatory impairment and atelectasis; give oxygen; CXR if pneumothorax or subcutaneous emphysema is suspected. PCA with nonopioids and TAP block or epidural; avoid prolonged meperidine PCA (normeperidine seizures). PONV protocol; early feeding, Foley removal and mobilization; DVT prophylaxis. PACU then ward.",
-    sources: ["jaffe6-7.6"],
+    sources: ["jaffe6-7.6", "jaffe6-12.5"],
     related: [
       "setup-biliary-drainage",
       "setup-open-cholecystectomy",
       "pediatric",
       "block-tap",
+      "setup-kasai",
     ],
   },
   {
@@ -13188,6 +13189,291 @@ export const caseSetups: CaseSetup[] = [
       "Usually extubated at the end after an OG tube is placed and suctioned, once oxygenation and ventilation are adequate. Supplemental O₂; check breath sounds, chest movement and CXR for pneumothorax. Thoracic epidural; ketorolac 0.5 mg/kg IV every 6 h for 48–72 h over 6 months (max 15 mg per dose); acetaminophen 10 mg/kg under 1 year or 15 mg/kg (max 650 mg) every 6 h. Hct, ABG, CXR.",
     sources: ["jaffe6-12.5"],
     related: ["setup-lung-resection", "setup-vats", "setup-empyema-drainage"],
+  },
+  {
+    id: "setup-esophageal-replacement",
+    title:
+      "Pediatric esophageal replacement (colon interposition or gastric pull-up): case setup",
+    aliases: [
+      "colon interposition",
+      "esophageal replacement child",
+      "gastric pull-up child",
+      "gastric tube esophagoplasty",
+      "caustic stricture surgery",
+      "long-gap esophageal atresia replacement",
+    ],
+    summary:
+      "Toddlers after caustic stricture or failed atresia repair, often hypovolemic from bowel prep and with reflux: rapid sequence if reflux, no N₂O, epidural, moderate blood loss (20–40 mL/kg), and traction on the trachea and mediastinum during the neck and pull-through stages.",
+    jaffeSection: "12.5",
+    procedure:
+      "For caustic stricture after failed balloon dilation, or esophageal atresia (primary replacement for long-gap type A, or after failed anastomosis). Colon most often (transverse colon on the right colon, isoperistaltic, or left colon, reverse peristaltic); stomach as a whole pull-up with a neck anastomosis (Orringer) or a greater- or lesser-curve gastric tube; jejunum rarely (needs a microvascular anastomosis). Usually through the esophageal bed (risk to pulmonary vessels, recurrent laryngeal nerves, brachiocephalic vein); retrosternal is safer but empties poorly in children. Abdominal and cervical incisions ± thoracotomy, possibly with position change and redraping; bougie in the upper esophagus. Ampicillin 25 mg/kg + gentamicin 2.5 mg/kg. 3–5 h (4–6 h with repositioning); blood loss 20–40 mL/kg; PICU. Respiratory failure, leak, sepsis, stricture; pain score 7–8.",
+    preop:
+      "Age 1–5 years; often after many dilations under GA (get old anesthesia records); associated imperforate anus, VACTERL. Admitted for bowel prep and may be hypovolemic. Reflux: preop H2 blocker may be appropriate; vent any gastrostomy. Anemia from poor nutrition. Electrolytes, CBC, type and crossmatch. Midazolam 0.5 mg/kg PO (max 20 mg) or 0.05–0.1 mg/kg IV (max 2 mg). Discuss epidural, paravertebral or ESP catheter.",
+    room: "OR at 75–80°F (24–27°C), forced-air warmer. Heating pad on the table. Standard monitors ± 22 gauge arterial line (pulse pressure variation with ventilation is a sensitive sign of hypovolemia), CVP (4 Fr double-lumen or 5 Fr triple-lumen) or PICC for postop TPN, urinary catheter; ABG and Hct as needed. IV 22 gauge × 2; balanced salt about 10 mL/kg/h for third-space loss; blood replaced mL for mL with 5% albumin, transfuse for Hct under 22.",
+    airway:
+      "GETA; IV induction preferred; with reflux, rapid sequence (preoxygenate 2–3 min, cricoid pressure, propofol 2–3 mg/kg with succinylcholine 1–2 mg/kg or rocuronium 1 mg/kg); appropriately sized tube; continue relaxation with vecuronium 0.1 mg/kg or rocuronium 0.6 mg/kg. Epidural catheter (or paravertebral or ESP) once the airway is secured; IV acetaminophen 10–15 mg/kg (max 650 mg).",
+    maintenance:
+      "Air/O₂/isoflurane; no N₂O (bowel distension and possible pneumothorax from the dissection); relaxant with train-of-four monitoring; dose the epidural as needed. The suprasternal dissection pulls on the trachea and recurrent laryngeal nerves; the mediastinal pull-through can injure great vessels, cause pneumothorax and dysrhythmias, and reduce chest wall compliance. Extubation in the OR or later ventilation, by course.",
+    positioning:
+      "Supine, tilted, ± lateral, with a shoulder roll; repositioning and redraping may be needed. Head extension can pull the tube out: recheck its position (laryngoscopy if needed). Check and pad pressure points, protect the eyes.",
+    concerns:
+      "Hypoventilation, hypothermia, pneumothorax, dysrhythmias from mediastinal manipulation, great vessel injury, aspiration, hypovolemia after bowel prep, recurrent laryngeal nerve injury, anastomotic leak, mediastinitis.",
+    postop:
+      "PICU. Inadequately treated pain causes hypoventilation. Epidural analgesia; acetaminophen 10–15 mg/kg IV or PO every 6 h (max 650 mg per dose); ketorolac 0.5 mg/kg IV (up to 15 mg) every 6 h for 24–72 h. Hct, ABG, CXR.",
+    sources: ["jaffe6-12.5"],
+    related: [
+      "setup-tef-repair",
+      "setup-esophageal-foreign-body",
+      "setup-esophagectomy",
+    ],
+  },
+  {
+    id: "setup-cdh-repair",
+    title: "Congenital diaphragmatic hernia repair (neonate): case setup",
+    aliases: [
+      "CDH repair",
+      "congenital diaphragmatic hernia",
+      "Bochdalek hernia",
+      "Morgagni hernia",
+      "diaphragm repair neonate",
+      "CDH on ECMO",
+    ],
+    summary:
+      "Repair after stabilization: pulmonary hypoplasia and reactive pulmonary hypertension rule the case. Pressure-limited ventilation (PIP under 30 cm H₂O), preductal SaO₂ 95–100%, permissive hypercapnia, NO continued; avoid hypoxia, acidosis and hypothermia. Sudden desaturation suggests a contralateral pneumothorax.",
+    jaffeSection: "12.5",
+    procedure:
+      "Posterolateral (Bochdalek) defects, left seven times more often than right; pulmonary hypoplasia, pulmonary hypertension and cardiac dysfunction. Surgery transiently worsens pulmonary hypertension (persistent fetal circulation), so the sickest newborns are stabilized first (low-pressure or high-frequency, oscillator or jet ventilation, permissive hypercapnia, NO, ECMO); on ECMO repair may be early (more bleeding), late or after decannulation. Subcostal incision (posterolateral thoracotomy for a thoracic approach), increasingly laparoscopic or thoracoscopic (CO₂ may not be tolerated with severe hypercarbia or pulmonary hypertension). Small defects closed primarily, large ones with prosthetic mesh, recurrences sometimes with a muscle flap; a silo if the abdomen is too small; chest tube not always needed. Ampicillin 25 mg/kg + gentamicin 2.5 mg/kg. 1–2 h; blood loss 5–10 mL/kg. Mortality 15–50% without ECMO, 25–30% with ECMO; 7% with the liver below the diaphragm, 65% with it above. Morgagni (retrosternal) defects present later with less compromise. Pain 6–7 (7–8 thoracic).",
+    preop:
+      "Incidence 1 in 4000. Usually already ventilated, sedated and paralyzed in the NICU (some on ECMO). Late herniations have mature lungs, few ventilation problems and can often be extubated early with epidural analgesia. The ipsilateral lung is hypoplastic and the contralateral lung may be compressed or hypoplastic; right-to-left shunting at the PDA or PFO increases with low PO₂, high PCO₂, acidosis and sympathetic stimulation. Associated malrotation (40–100%), congenital heart disease (23%: VSD, ASD, PDA, TOF; address before repair), CNS anomalies, chromosomal anomalies. Repeated hypoxemia predisposes preterm infants to IVH (head ultrasound). Keep Hct about 35%; confirm vitamin K at birth. Dextrose needed (negligible glycogen); diuretics lower K⁺. Constant NG/OG suction (gastric distension worsens ventilation). CXR, ABG, echo, CBC, type and crossmatch, PT, PTT, electrolytes, glucose, BUN, Cr. No premedication.",
+    room: "OR at 75–80°F (24–27°C), forced-air warmer. Keep body temperature near 37°C. Consider the NICU ventilator, especially for rates over 30/min; NO continued. Standard monitors, right-sided (axillary) precordial stethoscope to detect a contralateral pneumothorax, 24 gauge arterial line (umbilical, or right radial for preductal samples) ± umbilical venous line, pre- and postductal pulse oximetry (a falling postductal SaO₂ warns of right-to-left shunting and pulmonary hypertension); ABG, Hct and glucose every 30–60 min. IV 22–24 gauge × 2; fluid-restricted (balanced salt about 4 mL/kg/h) with NICU dextrose continued; dopamine through a peripheral IV with dextrose carrier if no UVC.",
+    airway:
+      "Transported by the anesthesia team with full monitoring (ECG, SpO₂, arterial trace); confirm paralysis before transport to prevent movement and extubation; airway kit (Miller 1, tubes 3.0–3.5 with stylets, neonatal mask) and epinephrine 1 and 10 mcg/mL drawn up; re-establish all monitors before giving more anesthetic. Not intubated: OG tube first, atropine 0.02 mg/kg, rapid sequence; if mask ventilation is needed, avoid high pressures (stomach distension). No N₂O. Late herniation with healthy lungs: caudal catheter threaded to thoracic levels instead of IV opioids, with early extubation. On ECMO: high-dose opioids (can go into the circuit) and relaxant.",
+    maintenance:
+      "Opioid-based anesthetic (fentanyl 10–25 mcg/kg total if no epidural) with isoflurane; air/O₂ to preductal SaO₂ 95–100%; slight permissive hypercapnia; avoid hypoxia, acidosis and hypothermia (each raises PVR). Continue rocuronium or vecuronium. Pressure-limited ventilation: do not try to expand the lungs vigorously (hypoplasia, not atelectasis, is the problem; PIP under 30 cm H₂O). Pause surgery to restore oxygenation when needed. Acute deterioration in the OR: discuss criteria for high-frequency jet ventilation or ECMO with the NICU. IV acetaminophen 10 mg/kg if liver tests are normal.",
+    positioning:
+      "Supine (lateral for a thoracic approach); check and pad pressure points, protect the eyes; keep pre- and postductal probes and the right axillary stethoscope in place.",
+    concerns:
+      "Pulmonary hypertensive crisis with right-to-left shunting, contralateral pneumothorax, hypoventilation, hypothermia, metabolic acidosis, heart failure, bleeding on ECMO, inadvertent extubation during transport.",
+    postop:
+      "Back to the NICU with full monitoring, airway equipment and drugs; paralysis maintained (deeper on ECMO), hyperventilation, fentanyl infusion. A honeymoon of up to 24 h may be followed by worsening pulmonary hypertension. Fentanyl 0.5–2.0 mcg/kg/h (tachyphylaxis in 24–48 h), hydromorphone 0.01 mg/kg, acetaminophen 10 mg/kg every 6 h if liver tests are normal (20 mg/kg PR if no IV), or epidural. CXR, ABG, Hct, glucose, electrolytes.",
+    sources: ["jaffe6-12.5"],
+    related: [
+      "setup-tef-repair",
+      "setup-neonatal-lung-resection",
+      "setup-pda-ligation",
+    ],
+  },
+  {
+    id: "setup-pyloromyotomy",
+    title: "Pyloromyotomy for pyloric stenosis: case setup",
+    aliases: [
+      "pyloric stenosis",
+      "pyloromyotomy",
+      "Ramstedt",
+      "laparoscopic pyloromyotomy",
+      "hypertrophic pyloric stenosis",
+    ],
+    summary:
+      "A medical problem first: correct dehydration and hypochloremic hypokalemic alkalosis before surgery. Then empty the stomach with repeated OG passes, rapid sequence, no opioids (post-alkalosis apnea), local infiltration and acetaminophen, and apnea monitoring for 24 h.",
+    jaffeSection: "12.5",
+    procedure:
+      "Idiopathic hypertrophy of the antral and pyloric muscle at 1–3 months causes projectile vomiting, dehydration and metabolic alkalosis; ultrasound diagnosis now catches it earlier. Laparoscopic (three ports; usual now), periumbilical or RUQ incision; serosa and muscle split (Benson spreader, arthrotome) down to bulging submucosa. The anesthesiologist instills 40–60 mL of saline or air through the OG tube to test for a mucosal leak (the most common serious complication; repaired, or myotomy closed and redone elsewhere). Cefazolin 30 mg/kg. 0.5–1 h; blood loss under 5 mL/kg. Cardiac/apnea monitoring after; mortality 0.3%; perforation, incomplete myotomy, dehiscence, hernia. Pain score 4–5.",
+    preop:
+      "Age 1–12 weeks, mostly term boys (4:1), 3 per 1000 births; also after repair of other anomalies (esophageal atresia, omphalocele). Correct volume and electrolytes first: replace mild to moderate deficits with NS over about 12 h; proceed when urine output is adequate and alkalosis corrected (urinary Cl over 20 mEq/L or plasma Cl over 100 mEq/L once volume is restored); treat low K⁺ after alkalemia resolves and urine output is confirmed; severe cases may be acidotic or need ICU. ABGs, electrolytes, Ca²⁺, glucose, Hct. Full stomach (barium or feeds): NG suction. No premedication; IV access before induction.",
+    room: "OR at 75–80°F (24–27°C), forced-air warmer. Keep body temperature near 37°C. Standard monitors; IV 22 gauge × 1 with balanced salt at maintenance; suction and OG/NG tubes; tubes 3.0 cuffed or 3.5 uncuffed.",
+    airway:
+      "IV in place; decompress the stomach by passing an OG tube several times (atropine 0.02 mg/kg before decompression prevents bradycardia); rapid sequence (preoxygenate 2–3 min, cricoid pressure, propofol 2–3 mg/kg with succinylcholine 1–2 mg/kg or rocuronium 1 mg/kg); awake laryngoscopy if intubation is expected to be difficult. Leak at 20–30 cm H₂O. After succinylcholine, rocuronium 0.6 mg/kg or vecuronium 0.1 mg/kg. Insufflation can push the carina up into a right mainstem intubation: confirm breath sounds after insufflation.",
+    maintenance:
+      "Volatile in air/O₂ or N₂O/O₂; avoid opioids (post-alkalosis hypoventilation and apnea); maintain relaxation. Surgeon infiltrates with bupivacaine 0.25% with epinephrine 1:200,000, no more than 2.5 mg/kg (1 mL/kg); rectal acetaminophen 30 mg/kg. Instill saline or air through the OG tube on request for the leak test. Reverse with sugammadex 2–4 mg/kg, or neostigmine 0.07 mg/kg with glycopyrrolate 0.01 mg/kg only once the first train-of-four twitch has returned. Suction the stomach and extubate fully awake.",
+    positioning:
+      "Supine (laparoscopic, periumbilical or RUQ approach); check and pad pressure points and protect the eyes; OG tube accessible for the leak test.",
+    concerns:
+      "Aspiration at induction, right mainstem intubation after insufflation, mucosal perforation, postoperative apnea (alkalosis blunts the CO₂ response; worse with opioids; also exclude hypoglycemia and hypothermia), hypoglycemia (rare; dextrose 0.5 g/kg IV).",
+    postop:
+      "Pulse oximetry and apnea monitor for 24 h. Acetaminophen 10 mg/kg PO or IV every 6 h (20 mg/kg PR every 6 h if NPO without IV); avoid opioids. No routine tests.",
+    sources: ["jaffe6-12.5"],
+    related: [
+      "setup-pediatric-laparoscopy",
+      "setup-inguinal-hernia",
+      "setup-tef-repair",
+    ],
+  },
+  {
+    id: "setup-pediatric-abdominal-tumor",
+    title:
+      "Pediatric abdominal tumor resection (neuroblastoma, Wilms tumor, hepatoblastoma): case setup",
+    aliases: [
+      "neuroblastoma resection",
+      "Wilms tumor",
+      "nephroblastoma",
+      "radical nephrectomy child",
+      "hepatoblastoma resection",
+      "pediatric liver resection",
+      "Kasabach-Merritt",
+    ],
+    summary:
+      "Large blood loss (20–100 mL/kg), IVs above the diaphragm (IVC invasion or clamping), combined epidural and GA, and catecholamine surges with neuroblastoma manipulation. Wilms tumor can extend up the IVC to the right atrium and embolize.",
+    jaffeSection: "12.5",
+    procedure:
+      "Children 1–4 years; neuroblastoma (sympathetic chain or adrenal; invades local structures; catecholamines rarely matter hemodynamically), Wilms tumor (bilateral in 10–15%; renal vein, IVC and rarely RA extension; pushes structures aside), hepatic tumors (hepatoblastoma; hemangiomas with heart failure or Kasabach-Merritt thrombocytopenia may need major resection). Very large neuroblastomas and hepatoblastomas: central line and biopsy first, resection after chemotherapy or radiation; small tumors and most unilateral Wilms tumors without vascular extension resected primarily. Generous transverse, midline or thoracoabdominal incision (chest extension for suprahepatic IVC control); vessels encased by tumor may be split to preserve end-organ supply. Laparoscopy mainly for biopsy and small tumors. Supine with a 15° lift; bypass instruments for atrial tumor; CUSA, laser and argon beam for liver. Cefotaxime 25 mg/kg. 3–6 h; blood loss 20–50 mL/kg (liver 20–100 mL/kg); PICU. Intestinal obstruction 10%; hypoglycemia 10% and bile leak 5–10% after liver resection. Pain score 7–8.",
+    preop:
+      "Abdominal mass may splint the diaphragm (worse supine) and compress the GI tract (aspiration risk). Wilms: hypertension from renin (often on antihypertensives), hematuria, GU anomalies, lung metastases; associated Beckwith-Wiedemann, aniridia, hemihypertrophy. Neuroblastoma: raised catecholamines (flushing, sweating, palpitations, hypertension suggest clinical effect; pheochromocytoma-style blockade usually unnecessary; urine VMA, HVA), watery diarrhea from VIP (hypovolemia, low K⁺). Tumor may obstruct the IVC (venous return). Doxorubicin cardiotoxicity (mostly over 200 mg/m²): echo, cardiology if needed. Severe anemia and thrombocytopenia possible. CBC, type and crossmatch (directed donor blood if requested), PT, PTT, electrolytes, BUN, Cr, CXR. Midazolam 0.5 mg/kg PO (max 20 mg) or 0.05–0.1 mg/kg IV (max 2 mg) over 9 months. Discuss epidural.",
+    room: "OR at 75–80°F (24–27°C), forced-air warmer. Warm all fluids. Standard monitors, 22 gauge arterial line, ± CVP (subclavian or IJ, position confirmed on CXR), urinary catheter (1 mL/kg/h); ABG, Hct and glucose regularly. IV 18–20 gauge × 1–2 in the upper limbs or EJ (no lower-limb IVs); balanced salt at maintenance, 5% albumin for third-space losses (8–10 mL/kg/h); transfuse for Hct under 23; dextrose not needed over 1 month. SNP and esmolol ready.",
+    airway:
+      "Combined epidural and GETA. IV before induction preferred, above the diaphragm. Modified rapid sequence when a large mass compresses the GI tract; otherwise standard pediatric induction. IV acetaminophen 10–15 mg/kg; ondansetron 0.1 mg/kg.",
+    maintenance:
+      "Standard maintenance with muscle relaxation. Hypertension with tumor manipulation: SNP 0.5–2.0 mcg/kg/min or esmolol 50–150 mcg/kg/min. Hypotension from blood loss, from loss of catecholamines after removal, or from tumor embolism (usually from the IVC). Retractors and packs impair ventilation. Reverse with sugammadex 2–4 mg/kg, or neostigmine 0.07 mg/kg with glycopyrrolate 0.01 mg/kg only once the first train-of-four twitch has returned. Suction the NG tube and confirm a leak before extubation (no leak: consider laryngeal edema and stay intubated).",
+    positioning:
+      "Supine with a 15° lift under the tumor side; check and pad pressure points, protect the eyes; arms out for upper-limb access.",
+    concerns:
+      "Massive hemorrhage (IVC or renal vein involvement), IVC obstruction or clamping, tumor embolism, catecholamine surges and post-resection hypotension, hypothermia, hypoventilation from packs, hypoglycemia after liver resection.",
+    postop:
+      "PICU; usually extubated. Epidural is optimal; otherwise hydromorphone or morphine PCA, morphine 0.05–0.1 mg/kg or hydromorphone 0.005–0.01 mg/kg every 1–2 h; acetaminophen 10 mg/kg under 1 year or 15 mg/kg (max 650 mg) IV or PO every 6 h, or 20 mg/kg PR. Atelectasis, hypoventilation. Hct, ABG, CXR.",
+    sources: ["jaffe6-12.5"],
+    related: ["setup-nephrectomy", "setup-donor-hepatectomy", "hemorrhage"],
+  },
+  {
+    id: "setup-nec-laparotomy",
+    title:
+      "Laparotomy or peritoneal drain for NEC and intestinal perforation (premature neonate): case setup",
+    aliases: [
+      "NEC laparotomy",
+      "necrotizing enterocolitis",
+      "perforated NEC",
+      "spontaneous intestinal perforation",
+      "peritoneal drain neonate",
+      "bowel resection neonate",
+    ],
+    summary:
+      "A septic, often extremely premature, coagulopathic neonate who may lose several blood volumes: resuscitate with volume before pressors, keep Hct over 35%, watch ionized calcium and potassium with transfusion, keep glucose up and the baby warm; SpO₂ 92–94% for retinopathy. Unstable infants may be operated on in the NICU.",
+    jaffeSection: "12.5",
+    procedure:
+      "Ischemic and inflammatory necrosis, usually of the terminal ileum, in stressed premature infants (prematurity 80–90%; 5–8% of NICU admissions); medical treatment (NPO, antibiotics, NG suction) or, with necrosis and perforation, transverse laparotomy with resection, proximal stoma and mucous fistula (occasionally Hartmann pouch), and a second look when viability is doubtful; central access placed if absent. Isolated ileal perforation may be primarily repaired. Bedside RLQ Penrose peritoneal drain: quick, little bleeding or cooling, but 60–80% later need laparotomy. Ampicillin 50 mg/kg + gentamicin 2.5 mg/kg + clindamycin 10 mg/kg. Laparotomy 1–2.5 h, blood loss 10–100 mL/kg; drain 0.5 h, 1–2 mL/kg. NICU; mortality 20–25% (laparotomy), 16–20% (drain). Respiratory failure, sepsis, stricture, intracranial hemorrhage. Pain 6–7 (drain 3–4).",
+    preop:
+      "Mostly under 36 weeks with sepsis; severity and mortality rise as gestational age falls. Usually ventilated with high FiO₂ (RDS; abdomen splints breathing): review ventilator settings and recent ABG; consider the NICU ventilator. Hemodynamic instability from sepsis or under-resuscitation (dopamine 5–10 mcg/kg/min may be needed); PDA or VSD with heart failure; pulmonary hypertension. IVH with lost autoregulation (BP swings of 20–30 mm Hg can worsen it); seizures. PDA, prior NSAIDs, aminoglycosides, sepsis and heart failure impair renal function. Metabolic acidosis, hypoglycemia. DIC, thrombocytopenia, anemia. CXR, ABG, echo, head ultrasound, BUN, Cr, Ca²⁺, glucose, electrolytes, CBC, PT, PTT, fibrinogen; irradiated, washed or freshest PRBC available. No premedication.",
+    room: "OR at 75–80°F (24–27°C), forced-air warmer. Warming pad, warmed fluids. Standard monitors, arterial line preferably preductal (right arm), ± CVP (useful for inotropes). IV 22–24 gauge × 2 (or one plus CVP); NICU 10% dextrose continued; Hct, glucose, Ca²⁺, ABG, platelets, PT/PTT and electrolytes every 30–60 min (point-of-care if available; ionized Ca²⁺ every 30 min while transfusing). Blood in the room and more factors on call; albumin 5% in 20 mL syringes. No epidural with sepsis.",
+    airway:
+      "Usually arrives intubated. If not: full-stomach precautions, suction the stomach, atropine 0.02 mg/kg, preoxygenate 3 min, cricoid pressure, Miller 0/1 blade, tube with a leak at 18–35 cm H₂O. Air/O₂ to SpO₂ 92–94% (PaO₂ under 70 mm Hg) to limit retinopathy; NICU ventilator if high rates or pressures are needed. IV acetaminophen 10 mg/kg if liver tests are normal.",
+    maintenance:
+      "Low-dose volatile with fentanyl titrated to hemodynamics (10–30 mcg/kg); no N₂O; muscle relaxation. Treat hypotension with volume first (albumin 5% 10 mL/kg boluses; more than 100 mL/kg total crystalloid and colloid is not unusual), then dopamine 3–5 mcg/kg/min and epinephrine 0.05–0.2 mcg/kg/min. Hct over 35% (PRBC 10 mL/kg; FFP and platelets 10 mL/kg). Bicarbonate = base deficit × weight (kg) × 0.3. Citrate in blood products (especially FFP) lowers ionized Ca²⁺: CaCl₂ 10 mg/kg dilute via CVP or calcium gluconate 30 mg/kg peripherally. Hyperkalemia from stored blood: ask for the freshest units (irradiated units may need washing). Sudden desaturation with high PIP: pneumothorax, mucus plug or mainstem tube.",
+    positioning:
+      "Supine; protect the eyes and pad pressure points; keep the infant covered and warm (procedure may be done in the NICU bed).",
+    concerns:
+      "Massive blood and third-space loss, hypothermia, metabolic acidosis, hypocalcemia, hyperkalemia, hypoglycemia, pneumothorax, IVH from BP swings, retinopathy from hyperoxia, DIC.",
+    postop:
+      "Ventilation generally continued. Transport to the NICU with full monitoring (SpO₂, ECG, arterial line), laryngoscope, mask and tube. Extra volume may be needed during transport. Morphine 0.05–0.1 mg/kg IV or hydromorphone 0.005–0.01 mg/kg every 1–2 h as needed or by infusion for 24–48 h; IV acetaminophen 10 mg/kg every 6 h if liver tests are normal. CBC, electrolytes, Ca²⁺, glucose, ABG; long-term parenteral nutrition after large resections.",
+    sources: ["jaffe6-12.5"],
+    related: ["setup-cdh-repair", "setup-abdominal-wall-defect", "hemorrhage"],
+  },
+  {
+    id: "setup-kasai",
+    title:
+      "Kasai portoenterostomy for biliary atresia (with intraoperative cholangiogram): case setup",
+    aliases: [
+      "Kasai",
+      "portoenterostomy",
+      "biliary atresia",
+      "intraoperative cholangiogram infant",
+      "hepatoportoenterostomy",
+    ],
+    summary:
+      "An infant of 6–12 weeks with cholestasis: give vitamin K beforehand and have FFP if the PT stays high, caudal catheter threaded to thoracic levels if coagulation is normal, no N₂O, large third-space losses, and packs that shift the tube into the right mainstem.",
+    jaffeSection: "12.5",
+    procedure:
+      "Progressive postnatal fibrosis of the biliary tree; outcomes worsen if surgery is delayed past 8–10 weeks; even a failed Kasai can bridge to transplant. After preop vitamin K: transverse RUQ incision or laparoscopy for liver biopsy and cholangiogram (contrast reaching the liver and duodenum in up to 20% excludes atresia and ends the case). Otherwise extended (chevron) incision, gallbladder and extrahepatic tree excised, portal vein and hepatic artery skeletonized to the porta hepatis, the portal plate excised (some bleeding) and a Roux-en-Y jejunal loop sewn to the liver undersurface. Laparoscopic or robotic Kasai exists, with drainage concerns. Ampicillin 25 mg/kg + gentamicin 2.5 mg/kg; cephalosporin irrigation. 4–6 h (1–2 h for cholangiogram and biopsy only); blood loss 5–10 mL/kg; PICU. Bile leak 10–15%, obstruction 10%, sepsis 5–10%, respiratory failure 5%. Pain 7–8 (4–5 cholangiogram).",
+    preop:
+      "Age 6–12 weeks; 1 in 15,000 births; associated asplenia or polysplenia (5–10% each). Hepatic synthetic function and glucose usually normal early; cholestatic jaundice; drug elimination (especially relaxants) may be impaired. Anemia of chronic disease; vitamin K malabsorption (phytonadione 1 mg IM or IV in the week before; FFP if the PT does not correct). PT, PTT, CBC, type and crossmatch, electrolytes, BUN, Cr, LFTs, albumin, bilirubin, glucose; PRBC and FFP available. No premedication. Discuss caudal epidural.",
+    room: "OR at 75–80°F (24–27°C), forced-air warmer. Warming pad (most heat loss is radiant). Standard monitors, urinary catheter (1 mL/kg/h), NG tube, ± 22–24 gauge arterial line (large respiratory variation in BP signals hypovolemia); Hct and glucose ± ABG. IV 22 gauge × 1–2; balanced salt 10 mL/kg/h for third-space loss; albumin 5% or balanced salt for blood loss; be ready for sudden bleeding.",
+    airway:
+      "GETA with caudal. Mask induction if no IV; rocuronium 0.6–1 mg/kg or cisatracurium 0.1–0.2 mg/kg; cuffed 3.0–3.5 tube with a leak at 18–35 cm H₂O (a leak above 20 cm H₂O allows the higher pressures that packing requires). With normal coagulation, caudal catheter advanced to thoracic level (preservative-free NS to open the space; ultrasound to confirm).",
+    maintenance:
+      "Sevoflurane or isoflurane in air/O₂; no N₂O (bowel distension); relaxant continued for closure. Retractors and packs limit the diaphragm (higher PIP needed) and can push the tube into the right mainstem: recheck and reposition. Caudal bupivacaine: single dose no more than 2.5 mg/kg (max 25 mg); infusion no more than 0.3 mg/kg/h because of reduced hepatic clearance and protein binding. Reverse with sugammadex 2–4 mg/kg, or neostigmine 0.07 mg/kg with glycopyrrolate 0.01 mg/kg only once the first train-of-four twitch has returned.",
+    positioning:
+      "Supine for a transverse RUQ or chevron incision (or laparoscopy); pad heels, elbows and occiput, protect the eyes; warming pad under the infant.",
+    concerns:
+      "Hypothermia, hypovolemia from third-space and sudden blood loss, hypoventilation from packs, right mainstem intubation, metabolic acidosis, coagulopathy, slow relaxant clearance; later cholangitis.",
+    postop:
+      "Usually extubated and sent to PACU, or PICU after long surgery or large blood loss; third-space losses continue. Caudal infusion; fentanyl 1–2 mcg/kg IV hourly, morphine 0.05–0.1 mg/kg every 2–4 h or hydromorphone 0.005–0.01 mg/kg hourly as needed. Hct, ABG.",
+    sources: ["jaffe6-12.5"],
+    related: [
+      "setup-choledochal-cyst",
+      "setup-pediatric-abdominal-tumor",
+      "setup-donor-hepatectomy",
+    ],
+  },
+  {
+    id: "setup-abdominal-wall-defect",
+    title:
+      "Gastroschisis and omphalocele repair (primary closure or silo): case setup",
+    aliases: [
+      "gastroschisis",
+      "omphalocele",
+      "abdominal wall defect",
+      "silo placement",
+      "exomphalos",
+      "pentalogy of Cantrell",
+    ],
+    summary:
+      "Large evaporative heat and fluid losses: rapid sequence after an OG tube, 10–15+ mL/kg/h third-space replacement, and pressure-guided closure. Intragastric pressure over 20 mm Hg with a CVP rise of 4 mm Hg means staged (silo) repair instead of a tight closure that causes abdominal compartment syndrome.",
+    jaffeSection: "12.5",
+    procedure:
+      "Omphalocele: bowel ± viscera in an enlarged cord with a membrane (small under 2 cm, medium 2–5 cm, giant over 6 cm with liver; giant defects are almost never closed primarily). Gastroschisis: 1–2 cm defect right of the umbilicus, exposed bowel with peel from amniotic fluid; central line placed for the near-universal parenteral nutrition. Reduction with defect enlargement if needed; when space is short (some use bladder or gastric pressure of 20 mm Hg as the limit), a Silastic or preformed silo is placed and reduced over 3–10 days in the NICU before closure. Sutureless closures (cord as biologic dressing under a plastic dressing) avoid high ventilating pressures; giant omphaloceles may be epithelialized with topical agents or compression wraps and closed months to years later. Ampicillin 25 mg/kg + gentamicin 2.5 mg/kg. About 2 h; blood loss 5–10 mL/kg. Bowel function returns in 3–7 days (omphalocele) or 1–4 weeks (gastroschisis). Mortality: omphalocele 28%, gastroschisis 15–23%. Pain 5–6 primary, 4–5 staged.",
+    preop:
+      "Urgent newborn surgery after stabilization in the nursery. Prematurity (RDS). Omphalocele: cardiac anomalies 20% (VSD, PDA; echo), renal anomalies, trisomy 13, 18, 21, Beckwith-Wiedemann (macroglossia, hypoglycemia; keep glucose over 36 mg/dL in term infants), pentalogy of Cantrell, cloacal exstrophy. Gastroschisis: malrotation, intestinal atresia, usually no syndromes. Hypovolemia from evaporation and under-resuscitation (urine output, ABG); full stomach. CBC, type and crossmatch, PT, PTT, UA, ABG, glucose, electrolytes, CXR. No premedication.",
+    room: "OR at 75–80°F (24–27°C), forced-air warmer. Warming pad (most heat loss is radiant). Standard monitors, 24 gauge radial arterial line (respiratory variation signals hypovolemia), CVP or Broviac with a lumen reserved for TPN, urinary catheter (over 0.5 mL/kg/h); ABG before and after closure; Hct, glucose and electrolytes every 60 min. IV 22–24 gauge × 1–2 in the upper limbs (legs swell from abdominal venous compression); balanced salt 4 mL/kg/h with NICU dextrose continued; third-space losses 10–15+ mL/kg/h; blood or albumin 5% mL for mL; Hct over 30%.",
+    airway:
+      "Atropine 0.02 mg/kg; OG tube to decompress the stomach; confirm volume status (capillary refill under 2 s, warm pink limbs); preoxygenate 2–3 min; rapid sequence with propofol 2–3 mg/kg and rocuronium 1.2 mg/kg or succinylcholine 1–2 mg/kg. Tube sized for a leak at 18–35 cm H₂O (a bigger leak makes ventilation difficult after a tight closure). Small defects: caudal-threaded epidural after intubation (abandon it if positioning is difficult; use IV opioids). IV acetaminophen 10 mg/kg.",
+    maintenance:
+      "Avoid high FiO₂: air/O₂ to SpO₂ 95–100% with PaO₂ under 100 mm Hg. Without an epidural, fentanyl 10–25 mcg/kg total with low-dose sevoflurane; with one, local anesthetic and opioid. Note PIP before closure; keep relaxation for closure; after closure judge PIP, ABG and MAP. Intragastric pressure over 20 mm Hg with a CVP rise of 4 mm Hg: convert to a staged repair (raised abdominal pressure causes a restrictive defect and visceral ischemia).",
+    positioning:
+      "Supine; check and pad pressure points and protect the eyes; exposed bowel supported and kept warm and moist until reduced.",
+    concerns:
+      "Hypothermia, hypovolemia, abdominal compartment syndrome (respiratory insufficiency, low venous return, bowel ischemia), volume overload and pulmonary edema, atelectasis, hypoglycemia (Beckwith-Wiedemann), sepsis.",
+    postop:
+      "Usually stays intubated unless the defect is very small (a caudal catheter at the end can allow early extubation); transport to the NICU on 100% O₂. Raised abdominal pressure may need release and staging. Continuous epidural or IV opioid infusion per NICU; IV acetaminophen 10 mg/kg every 6 h if liver tests are normal. ABG, Hct, glucose, electrolytes, Ca²⁺.",
+    sources: ["jaffe6-12.5"],
+    related: [
+      "setup-nec-laparotomy",
+      "setup-cdh-repair",
+      "setup-pediatric-laparoscopy",
+    ],
+  },
+  {
+    id: "setup-pediatric-laparoscopy",
+    title:
+      "Laparoscopy and thoracoscopy in children (general principles): case setup",
+    aliases: [
+      "pediatric laparoscopy",
+      "laparoscopic appendectomy child",
+      "pediatric Nissen fundoplication",
+      "laparoscopic cholecystectomy child",
+      "pneumoperitoneum infant",
+      "pediatric minimally invasive surgery",
+    ],
+    summary:
+      "Pneumoperitoneum hits infants hardest (under 6 months): less FRC and compliance, rising CO₂ that may need hand ventilation, low venous return, endobronchial intubation as the carina rises, and possible reversal of shunts through a PFO or ductus.",
+    jaffeSection: "12.5",
+    procedure:
+      "Common pediatric minimally invasive operations: appendectomy, pyloromyotomy, hernia repair, Nissen fundoplication, cholecystectomy, splenectomy, laparoscopic-assisted bowel resection, thoracoscopy (VATS) and diaphragmatic hernia repair. Raised abdominal pressure limits diaphragm movement, increases atelectasis and V/Q mismatch, and can impair venous return and cardiac output; Trendelenburg further lowers FRC and compliance. Pneumothorax, pneumomediastinum and subcutaneous CO₂ can occur; CO₂ embolism and vessel cannulation by a trocar are rare. Conversion to open surgery is always possible.",
+    preop:
+      "Assess lung function (CXR, ABG when indicated) and look for cardiac defects (left-to-right shunts can reverse; poor cardiac output tolerates insufflation badly). Plan analgesia for a possible conversion to open surgery. Over 9 months: midazolam 0.5 mg/kg PO (max 20 mg) or 0.05–0.1 mg/kg IV (max 2 mg).",
+    room: "GETA with forced-air warmer, OR at 70–75°F (21–24°C), warmed IV fluids. Standard monitors, urinary catheter, ± arterial line with significant cardiac or respiratory compromise. IV 20–22 gauge × 1 with balanced salt maintenance; third-space and blood loss possible (especially VATS for empyema); crystalloid or albumin 10–20 mL/kg ready for insufflation hypotension.",
+    airway:
+      "Inhalational induction with sevoflurane and N₂O, then IV; rapid sequence if aspiration risk. Cuffed tube (usually half a size smaller than the uncuffed size for age) with a leak at 18–30 cm H₂O; note the distance from the tube tip to the carina, because rising abdominal girth commonly pushes the tube endobronchial. One-lung ventilation as on the neonatal lung resection page. IV acetaminophen 10 mg/kg under 1 year or 15 mg/kg over 1 year (max 650 mg); ondansetron 0.1 mg/kg.",
+    maintenance:
+      "Standard maintenance with muscle relaxation; OG tube to empty the stomach of air from mask ventilation. Keep talking with the surgeon about position changes, insufflation pressure, airway pressures and BP. Recheck equal breath sounds after insufflation. Expect CO₂ of 40–50 mm Hg and higher PIP; hand ventilation may control CO₂ better. In thoracoscopy with single-lung ventilation, the collapsed lung may need brief re-expansion. Reverse with sugammadex 2–4 mg/kg, or neostigmine 0.07 mg/kg with glycopyrrolate 0.01 mg/kg only once the first train-of-four twitch has returned.",
+    positioning:
+      "Supine with Trendelenburg or reverse Trendelenburg tilts as the procedure needs; check and pad pressure points and protect the eyes; recheck breath sounds after each tilt.",
+    concerns:
+      "Hypercarbia, high airway pressures, endobronchial intubation, difficult ventilation, low cardiac output from hypovolemia and raised abdominal pressure, subcutaneous emphysema, pneumothorax, pneumomediastinum, CO₂ embolism, shunt reversal in young infants.",
+    postop:
+      "Usually extubated at the end; respiratory function may stay impaired, so monitor closely (residual subcutaneous CO₂, pneumothorax, bleeding). Ketorolac 0.5 mg/kg IV every 6 h (max 15 mg; avoid for 24 h after significant bleeding and check with surgeons), morphine 0.05–0.1 mg/kg or hydromorphone 0.005–0.01 mg/kg IV every 1–2 h, acetaminophen 10–15 mg/kg every 6 h (max 650 mg).",
+    sources: ["jaffe6-12.5"],
+    related: [
+      "setup-pyloromyotomy",
+      "setup-inguinal-hernia",
+      "setup-neonatal-lung-resection",
+    ],
   },
 ];
 

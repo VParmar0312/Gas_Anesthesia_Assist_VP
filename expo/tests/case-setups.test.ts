@@ -1217,5 +1217,18 @@ test("M-J12.5 pediatric general surgery setups carry Jaffe's key facts", () => {
     .map((x) => Object.values(x).join(" "))
     .join(" ");
   assert.doesNotMatch(all, /0\.05–0\.1 mcg\/kg/);
-  assert.equal(caseSetups.filter((x) => x.jaffeSection === "12.5").length, 5);
+  assert.match(g("setup-cdh-repair").maintenance, /PIP under 30 cm H₂O/);
+  assert.match(g("setup-pyloromyotomy").preop, /plasma Cl over 100 mEq\/L/);
+  assert.match(
+    g("setup-pediatric-abdominal-tumor").maintenance,
+    /SNP 0\.5–2\.0 mcg\/kg\/min/,
+  );
+  assert.match(g("setup-nec-laparotomy").maintenance, /× 0\.3/);
+  assert.match(g("setup-kasai").maintenance, /0\.3 mg\/kg\/h/);
+  assert.match(g("setup-abdominal-wall-defect").maintenance, /over 20 mm Hg/);
+  assert.doesNotMatch(g("setup-cdh-repair").postop, /mcg\/kg\/min/);
+  assert.doesNotMatch(g("setup-esophageal-replacement").preop, /ranitidine/);
+  assert.doesNotMatch(g("setup-pyloromyotomy").preop, /hyperkalemic/);
+  assert.ok(g("setup-choledochal-cyst").sources.includes("jaffe6-12.5"));
+  assert.equal(caseSetups.filter((x) => x.jaffeSection === "12.5").length, 13);
 });
