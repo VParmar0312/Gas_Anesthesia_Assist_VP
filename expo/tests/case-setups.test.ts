@@ -1173,3 +1173,17 @@ test("M-J12.3 pediatric otolaryngology setups carry Jaffe's key facts", () => {
   }
   assert.equal(caseSetups.filter((x) => x.jaffeSection === "12.3").length, 6);
 });
+
+test("M-J12.4 pediatric cardiac setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(g("setup-asd-repair").maintenance, /1 mg per 100 U/);
+  assert.match(g("setup-avsd-repair").preop, /atlantoaxial instability \(20%/);
+  assert.match(g("setup-vsd-repair").maintenance, /more than 10% above/);
+  assert.match(g("setup-pda-ligation").room, /preductal/);
+  assert.match(
+    g("setup-coarctation-repair").concerns,
+    /cross-clamp over 30 min/,
+  );
+  assert.match(g("setup-tetralogy-repair").maintenance, /esmolol 50 mcg\/kg/);
+  assert.equal(caseSetups.filter((x) => x.jaffeSection === "12.4").length, 6);
+});

@@ -12518,6 +12518,213 @@ export const caseSetups: CaseSetup[] = [
     sources: ["jaffe6-12.3"],
     related: ["setup-pediatric-laryngoscopy", "setup-endoscopic-sinus"],
   },
+  {
+    id: "setup-asd-repair",
+    title:
+      "Atrial septal defect repair (secundum and other types, surgical or device): case setup",
+    aliases: [
+      "ASD repair",
+      "atrial septal defect closure",
+      "secundum ASD",
+      "sinus venosus ASD",
+      "PFO closure",
+      "ASD device closure",
+    ],
+    summary:
+      "Usually a fast-track case in a well child: CPB with brief cross-clamp (10–30 min), shunt precautions against paradoxical air, extubation in the OR or within 4 h with regional or remifentanil-based analgesia.",
+    jaffeSection: "12.4",
+    procedure:
+      "Secundum defects (80%) that do not close spontaneously are closed electively, usually at 3–5 years, to prevent RV failure, atrial arrhythmias, pulmonary hypertension, paradoxical embolism and endocarditis. Minimally invasive partial sternotomy or right anterolateral thoracotomy (4th space; better cosmesis), robotic in some centers; CPB with cardioplegic arrest or fibrillation; right atriotomy; direct or patch closure (pericardium, Gore-Tex, Dacron); de-airing. Device closure in the catheter lab when there is enough rim. Supine (lateral for thoracotomy). Cefazolin 25 mg/kg every 4 h. Cross-clamp or fibrillation 10–30 min; total about 2 h; blood loss minimal; pericardial chest tube, ± temporary atrial wires and left atrial line. Extubation in the OR or within 4 h; ICU 24 h. Hemorrhage, postpericardiotomy syndrome, atrial arrhythmias; pain score 6–8. Associated: pulmonary stenosis, partial anomalous pulmonary veins (sinus venosus), Holt-Oram.",
+    preop:
+      "Left-to-right shunt size depends on defect size and ventricular compliance; symptoms usually start when Qp:Qs exceeds 3 (poor feeding, failure to thrive, tachypnea, frequent URIs, atrial arrhythmias); cyanosis is rare and means shunt reversal with pulmonary hypertension. Fixed split S2; sometimes found after paradoxical emboli. ECG (normal or RVH), CXR, echo and TEE (defect, valves, pulmonary veins), cardiac CT for sinus venosus defects. Hb/Hct; type and crossmatch. Midazolam 0.5–0.75 mg/kg PO 20 min before induction in children over about 8 months. Optimize nutrition and hydration.",
+    room: "Standard monitors, cerebral oximetry, two SpO₂ sites, arterial line (not dorsalis pedis or posterior tibial, which spasm after CPB; femoral acceptable), double-lumen internal jugular CVP, urinary catheter, ACT, TEE. IV appropriate to size × 1–2 with LR to keep open; blood warmer; type and crossmatch (transfusion often needed under 10 kg). Clear every IV line and stopcock of air bubbles (paradoxical air embolism and stroke through intracardiac shunts). The patient is not actively cooled (temperature drifts to 33–34°C).",
+    airway:
+      "GETA. Inhalational induction with sevoflurane (O₂/N₂O), then IV and rocuronium 0.6–1 mg/kg, then arterial line. Non-fast-track: fentanyl 20–40 mcg/kg in divided doses with isoflurane, ± midazolam 0.1–0.3 mg/kg against recall. IV induction (etomidate 0.1–0.3 mg/kg or ketamine 0.5–1 mg/kg with rocuronium 1 mg/kg) with significant pulmonary hypertension or RV failure. Fast-tracking (extubation in the OR or within 4 h) suits children over 4 months with a short bypass, stable hemodynamics, minimal inotropes, normal acid-base and good hemostasis (not pacemaker-dependent patients): inhalational induction, then fentanyl 2–5 mcg/kg and rocuronium 0.6–1 mg/kg; remifentanil 0.1–0.4 mcg/kg/min or propofol 100–200 mcg/kg/min with ketamine 20–50 mcg/kg/min when regional analgesia is not used; give a long-acting opioid (hydromorphone 10–15 mcg/kg) in time if remifentanil is used; propofol 25–75 mcg/kg/min or dexmedetomidine 0.5–1 mcg/kg/h for transport. Extubation criteria: NIF about −25 cm H₂O, spontaneous ventilation, adequate SaO₂, stable hemodynamics, little or no inotrope.",
+    maintenance:
+      "Inhaled, IV, regional or combined; turn off N₂O after induction (air embolism). High-dose narcotic (fentanyl 50–150 mcg/kg ± volatile) when postop ventilation is planned (pulmonary hypertension, RV failure). Pre-CPB: heparin 200–400 U/kg to ACT over 480 s (at least 60 min between a neuraxial or regional needle and heparin); antibiotics 30–60 min before incision and every 4–6 h. On CPB: ventilation off, adequate analgesia and sedation (extra fentanyl or midazolam via the perfusionist), check flows, pressures, face for venous congestion, ABG, ACT and urine; bloodless (clear-prime) techniques may use PCCs, fibrinogen concentrate and cell saver. Weaning: rewarm, start vasoactive infusions at 34–35°C, flush lines, zero transducers, suction the tube, resume ventilation and watch both lungs inflate, TEE-guided de-airing. Post-CPB: protamine 1 mg per 100 U residual heparin (about 5 mg/kg); ± modified ultrafiltration. Inotropes (dopamine 3–5 mcg/kg/min) are often unnecessary. Discuss wound infiltration; IV acetaminophen 10 mg/kg; ondansetron 0.1 mg/kg if extubating and the QT is normal.",
+    positioning:
+      "Supine for a full or partial median sternotomy; lateral for a right anterolateral thoracotomy in the 4th space (better cosmesis); robotic in some centers; check and pad pressure points and protect the eyes.",
+    concerns:
+      "Paradoxical air embolism, supraventricular arrhythmias from the atriotomy, heart block, ventricular dysfunction, bleeding.",
+    postop:
+      "ICU; ABG, electrolytes, Hct, CXR. Multimodal analgesia emphasizing regional techniques (caudal morphine 50 mcg/kg or hydromorphone 10–15 mcg/kg; erector spinae plane block ± catheter) with acetaminophen 10 mg/kg IV or PO every 6 h; nurse-run hydromorphone PCA (basal 2 mcg/kg/h, bolus 1 mcg/kg, 15 min lockout), or morphine 0.05 mg/kg or hydromorphone 0.005–0.01 mg/kg every 1–2 h; lorazepam 5–10 mcg/kg IV every 6 h for anxiety; close respiratory monitoring.",
+    sources: ["jaffe6-12.4"],
+    related: ["setup-avsd-repair", "setup-vsd-repair", "setup-cpb"],
+  },
+  {
+    id: "setup-avsd-repair",
+    title:
+      "Atrioventricular canal (AVSD) repair, partial or complete: case setup",
+    aliases: [
+      "AV canal repair",
+      "AVSD repair",
+      "complete atrioventricular canal",
+      "partial AV canal",
+      "ostium primum ASD",
+      "endocardial cushion defect",
+      "Rastelli",
+    ],
+    summary:
+      "Often infants with Down syndrome (difficult airway, atlantoaxial instability, pulmonary hypertension): complete repairs are not fast-tracked; plan for pulmonary hypertension and AV valve regurgitation after bypass (TEE), heart block from VSD closure.",
+    jaffeSection: "12.4",
+    procedure:
+      "Endocardial cushion defects: partial (ostium primum ASD with cleft mitral leaflet), transitional, or complete (atrial and ventricular defects with a common AV valve; Rastelli A, B, C by bridging leaflet attachment), causing left-to-right shunt, pulmonary hypertension and heart failure, worsened by AV valve regurgitation. PA banding is rare (very small, sick infants); complete repair is routine, even in neonates. Median sternotomy (or right thoracotomy for partial), CPB with cardioplegic arrest, right atriotomy; cleft closed; single-patch, modified single-patch or two-patch closure of ASD and VSD with valve resuspension and repair; about 5% need tetralogy or LVOT surgery too. Cefazolin 25 mg/kg every 4 h. Partial: cross-clamp 30–40 min, total 1.5–2 h, ICU 1–2 days with 12–24 h ventilation; complete: cross-clamp 60–80 min, total 2.5–3 h, 1–3 days of ventilation with a pulmonary hypertension protocol and inotropes (avoid volume overload that distends the heart and worsens mitral regurgitation). Heart block, atrial arrhythmias, residual VSD, mitral regurgitation, low output, pulmonary vasospasm; pain score 6–10.",
+    preop:
+      "Pulmonary congestion, frequent URIs, tachypnea, sweating with feeds, failure to thrive; complete defects bring heart failure and biventricular failure (CXR, ECG, echo; catheterization rarely, for PVR). AV canal accounts for 40% of cardiac defects in Down syndrome (75% of complete defects): atlantoaxial instability (20%; avoid excessive neck flexion and extension), subglottic stenosis, large tongue, hypotonia (unsuitable for fast-tracking), and early pulmonary vascular disease with bidirectional or reversed shunting. Hb/Hct; type and crossmatch. Midazolam 0.5–0.75 mg/kg PO 20 min before induction in children over about 8 months. Optimize nutrition and hydration.",
+    room: "Standard monitors, cerebral oximetry, two SpO₂ sites, arterial line (not dorsalis pedis or posterior tibial, which spasm after CPB; femoral acceptable), double-lumen internal jugular CVP, urinary catheter, ACT, TEE. IV appropriate to size × 1–2 with LR to keep open; blood warmer; type and crossmatch (transfusion often needed under 10 kg). Clear every IV line and stopcock of air bubbles (paradoxical air embolism and stroke through intracardiac shunts). IV 22–24 gauge × 2; blood products available; inhaled NO and milrinone ready.",
+    airway:
+      "GETA. Mask induction with sevoflurane in air and O₂ for small defects with little regurgitation and no pulmonary vascular disease; otherwise IV induction (ketamine 1–2 mg/kg, propofol 1–2 mg/kg or fentanyl 5–10 mcg/kg with rocuronium 1 mg/kg) for stability. Down syndrome: expect a difficult airway, avoid neck flexion, verify tube position (a smaller tube may be needed). Non-Down partial defects with small shunts may be fast-tracked (see the ASD page).",
+    maintenance:
+      "Air-O₂ with volatile and opioid; for planned postop ventilation fentanyl 50–100 mcg/kg total with rocuronium and midazolam 0.1–0.2 mg/kg ± volatile. Pre-CPB: heparin 200–400 U/kg to ACT over 480 s (at least 60 min between a neuraxial or regional needle and heparin); antibiotics 30–60 min before incision and every 4–6 h. On CPB: ventilation off, adequate analgesia and sedation (extra fentanyl or midazolam via the perfusionist), check flows, pressures, face for venous congestion, ABG, ACT and urine; bloodless (clear-prime) techniques may use PCCs, fibrinogen concentrate and cell saver. Weaning: rewarm, start vasoactive infusions at 34–35°C, flush lines, zero transducers, suction the tube, resume ventilation and watch both lungs inflate, TEE-guided de-airing. Post-CPB: protamine 1 mg per 100 U residual heparin (about 5 mg/kg); ± modified ultrafiltration. TEE after bypass for AV valve regurgitation, residual shunt and ventricular function; dopamine 3–5 mcg/kg/min or milrinone 0.5 mcg/kg/min as needed. Pulmonary hypertension crisis: lower PVR independently of SVR with hyperventilation to pH about 7.5–7.6 (the pulmonary vessels respond to pH), high FiO₂, PaO₂ over 60 mm Hg, low peak pressure and PEEP (high PEEP or tidal volume raises RV afterload and cuts venous return); inhaled NO, prostacyclins, phosphodiesterase inhibitors (milrinone) or endothelin antagonists for selected patients. AV block may be transient (edema, cardioplegia) or permanent (conduction tissue injury during VSD closure): temporary atrial and ventricular wires are placed.",
+    positioning:
+      "Supine; neutral neck in Down syndrome (atlantoaxial instability); pad pressure points and protect the eyes.",
+    concerns:
+      "Pulmonary hypertensive crisis, paradoxical air embolism, heart block, residual VSD or AV valve regurgitation, low cardiac output, bleeding, difficult airway in Down syndrome.",
+    postop:
+      "Transferred to the cardiac ICU intubated, ventilated and sedated, with emergency drugs and airway equipment at hand; fentanyl, midazolam and/or dexmedetomidine infusions; IV acetaminophen; TEE or echo for residual lesions.",
+    sources: ["jaffe6-12.4"],
+    related: ["setup-asd-repair", "setup-vsd-repair", "setup-cpb"],
+  },
+  {
+    id: "setup-vsd-repair",
+    title: "Ventricular septal defect repair: case setup",
+    aliases: [
+      "VSD repair",
+      "VSD closure",
+      "ventricular septal defect closure",
+      "perimembranous VSD",
+      "muscular VSD",
+      "Swiss cheese septum",
+      "PA banding for VSD",
+    ],
+    summary:
+      "Patch closure on CPB through a right atriotomy: small restrictive defects can be fast-tracked like an ASD; large nonrestrictive defects bring both-ventricle volume overload and possible pulmonary hypertension, so avoid lowering PVR before bypass and watch for heart block, JET and residual shunt after.",
+    jaffeSection: "12.4",
+    procedure:
+      "The most common congenital cardiac anomaly (20% of defects; 2 per 1000 births): perimembranous (most common), supracristal or subarterial (common in the Pacific Rim), muscular (inlet, trabecular, outlet) or AV-canal type. Left-to-right shunt in proportion to size; untreated, RV volume overload and heart failure in infancy and irreversible pulmonary hypertension (Eisenmenger in about 10% of untreated nonrestrictive defects). Moderate-to-large defects still open after 6 months are closed; earlier for refractory heart failure or rising PVR. Median sternotomy, bicaval CPB (deep hypothermic arrest at 18°C in neonates under 1800 g), cardioplegia, right atriotomy, patch closure (pericardium, Gore-Tex, Dacron) avoiding the conduction bundle and aortic valve; supracristal defects through a pulmonary arteriotomy, some muscular defects through a ventriculotomy; Swiss cheese septum may need hybrid device closure or PA banding first. Cefazolin 25 mg/kg every 4 h. Cross-clamp 15–45 min; total 2–3 h; blood loss minimal to moderate; pericardial tube, temporary ventricular wire, ± atrial or PA lines. Extubation in the OR or within hours; ICU 24 h; mortality 1% or less. Pain score 6–8.",
+    preop:
+      "Restrictive (small, pressure gradient, may close spontaneously) versus nonrestrictive (shunt set by PVR/SVR; heart failure once Qp:Qs exceeds 2.0). Tachypnea, frequent URIs, sweating with feeds, failure to thrive, fatigue; holosystolic murmur at the left lower sternal border; cyanosis means pulmonary hypertension with shunt reversal. EKG, CXR, echo; catheterization with O₂ and NO testing if pulmonary hypertension is suspected. Hb/Hct, electrolytes on diuretics or digoxin. Associated PDA (6%), coarctation (5%), AS, mitral disease; part of tetralogy, TGA, DORV, tricuspid atresia, truncus. Midazolam 0.5–1.0 mg/kg PO.",
+    room: "Standard monitors, cerebral oximetry, two SpO₂ sites, arterial line (not dorsalis pedis or posterior tibial, which spasm after CPB; femoral acceptable), double-lumen internal jugular CVP, urinary catheter, ACT, TEE. IV appropriate to size × 1–2 with LR to keep open; blood warmer; type and crossmatch (transfusion often needed under 10 kg). Surgeon-placed transthoracic LA line (postop mitral or LV dysfunction) and RA or PA line (rising PA pressure) when needed. Minimize IV fluid: both ventricles are volume-overloaded in large defects. Clear every IV line and stopcock of air bubbles (paradoxical air embolism and stroke through intracardiac shunts).",
+    airway:
+      "GETA. Without pulmonary hypertension or heart failure, as for an ASD (inhalational induction, fast-track candidate). With a nonrestrictive defect avoid anything that lowers PVR and increases the shunt (high FiO₂, hyperventilation, low pH). Not fast-track: fentanyl 20–40 mcg/kg in divided doses with isoflurane before and during CPB, plus midazolam 0.1–0.3 mg/kg against recall. Fast-tracking (extubation in the OR or within 4 h) suits children over 4 months with a short bypass, stable hemodynamics, minimal inotropes, normal acid-base and good hemostasis (not pacemaker-dependent patients): inhalational induction, then fentanyl 2–5 mcg/kg and rocuronium 0.6–1 mg/kg; remifentanil 0.1–0.4 mcg/kg/min or propofol 100–200 mcg/kg/min with ketamine 20–50 mcg/kg/min when regional analgesia is not used; give a long-acting opioid (hydromorphone 10–15 mcg/kg) in time if remifentanil is used; propofol 25–75 mcg/kg/min or dexmedetomidine 0.5–1 mcg/kg/h for transport. Extubation criteria: NIF about −25 cm H₂O, spontaneous ventilation, adequate SaO₂, stable hemodynamics, little or no inotrope.",
+    maintenance:
+      "Most VSDs are closed under mild to moderate hypothermic CPB (28–32°C). Pre-CPB: heparin 200–400 U/kg to ACT over 480 s (at least 60 min between a neuraxial or regional needle and heparin); antibiotics 30–60 min before incision and every 4–6 h. On CPB: ventilation off, adequate analgesia and sedation (extra fentanyl or midazolam via the perfusionist), check flows, pressures, face for venous congestion, ABG, ACT and urine; bloodless (clear-prime) techniques may use PCCs, fibrinogen concentrate and cell saver. Weaning: rewarm, start vasoactive infusions at 34–35°C, flush lines, zero transducers, suction the tube, resume ventilation and watch both lungs inflate, TEE-guided de-airing. Post-CPB: protamine 1 mg per 100 U residual heparin (about 5 mg/kg); ± modified ultrafiltration. After CPB: keep LA pressure 5–10 mm Hg; TEE for residual shunt, ventricular and valve function and air; NO may be needed for pulmonary hypertension. A PA saturation more than 10% above the RA saturation (a step-up) suggests a residual left-to-right shunt. Temporary pacing wires are placed routinely.",
+    positioning:
+      "Supine for median sternotomy with bicaval cannulation; check and pad pressure points and protect the eyes; temperature monitored for mild to moderate hypothermic CPB (28–32°C).",
+    concerns:
+      "Complete AV block from injury near the AV node (transient or permanent), residual VSD, tricuspid regurgitation, low output, ventricular dysfunction after ventriculotomy, junctional ectopic tachycardia (esmolol, amiodarone, cooling, paralysis; some use prophylactic dexmedetomidine), bleeding (especially perimembranous closure).",
+    postop:
+      "CVICU: ABGs, electrolytes, Hct, coags as needed, CXR. Fentanyl and midazolam infusions, dexmedetomidine and IV acetaminophen; for fast-tracked patients the regional and PCA plan on the ASD page.",
+    sources: ["jaffe6-12.4"],
+    related: [
+      "setup-asd-repair",
+      "setup-avsd-repair",
+      "setup-tetralogy-repair",
+      "setup-cpb",
+    ],
+  },
+  {
+    id: "setup-pda-ligation",
+    title:
+      "Patent ductus arteriosus ligation (thoracotomy, VATS or NICU bedside): case setup",
+    aliases: [
+      "PDA ligation",
+      "PDA clipping",
+      "ductus ligation",
+      "patent ductus closure",
+      "VATS PDA",
+      "NICU PDA ligation",
+    ],
+    summary:
+      "Two different patients: an unstable ventilated preterm infant ligated at the NICU bedside with ketamine or fentanyl and rocuronium, or a well child fast-tracked after a thoracotomy or VATS with a regional block. Pre- and postductal SpO₂ and pressures catch a wrong vessel ligated.",
+    jaffeSection: "12.4",
+    procedure:
+      "The ductus joins the proximal descending aorta to the main PA; left-to-right shunt and pulmonary overcirculation lead to pulmonary hypertension and heart failure (12–15% of congenital defects; first ligated by Gross in 1938). Indomethacin closes many in preterm infants but is contraindicated with renal insufficiency or intracranial bleeding. Small left posterolateral thoracotomy in the 3rd or 4th space (or thoracoscopic), sparing the phrenic and left recurrent laryngeal nerves; clip in neonates, double or triple ligation or division and oversewing in older children; small chest tube removed in the OR or hours later. Coil embolization in the cath lab is the usual alternative for older children. Right lateral decubitus (left lateral for a right-sided duct with a right arch). Cefazolin 25 mg/kg every 4 h. 30–60 min; blood loss minimal unless the ductus tears. ICU 24 h; extubation in the OR or within hours. Hemorrhage, recurrent laryngeal nerve injury, chylothorax; pain score 6–8.",
+    preop:
+      "Preterm infants (bedside in the NICU): intubated, ventilated, often on inotropes, with lung disease and multiorgan problems after failed or contraindicated indomethacin; ductal runoff lowers diastolic pressure, coronary and organ perfusion. Older children: heart failure with a large duct (tachypnea, tachycardia, sweating, failure to thrive, hepatosplenomegaly), continuous murmur at the left upper sternal border, wide pulse pressure; asymptomatic children are closed for endocarditis risk. CXR, EKG, echo (patency, left heart size, arch anatomy, shunt). Hct. No premedication for preterm infants; midazolam 0.5–0.7 mg/kg PO 20 min before induction over 9 months. Check coagulation before an epidural or caudal catheter.",
+    room: "Standard monitors; BP and SpO₂ on the right arm (preductal) and a leg (postductal) to detect aortic ligation (falling leg pulses, pressure and perfusion); PA occlusion shows as falling SpO₂ and ETCO₂. ± arterial and CVP lines. IV 22–24 gauge × 1–2 with dextrose continued; blood warmer; type and crossmatch with blood ready for rapid transfusion (a torn duct bleeds fast). Clear every IV line and stopcock of air bubbles (paradoxical air embolism and stroke through intracardiac shunts).",
+    airway:
+      "Preterm at the bedside: ketamine 1–2 mg/kg or fentanyl 1–5 mcg/kg with rocuronium 1 mg/kg; fentanyl 2–5 mcg/kg more for analgesia; watch the tube and BP while turning to lateral. Elective in the OR: inhalational induction with sevoflurane in 50% N₂O and O₂, IV, rocuronium 1 mg/kg, oral tube. The tube can stay above the carina; in small patients it can be briefly advanced into the right mainstem for exposure; over 25 kg a DLT or right mainstem tube may be needed for one-lung ventilation.",
+    maintenance:
+      "For extubation in the OR: isoflurane or sevoflurane in air and O₂ ± remifentanil 0.1–0.4 mcg/kg/min; left-lung retraction (especially VATS) may need more FiO₂; before lung isolation avoid hyperoxia and hypocarbia, which increase the shunt. Analgesia for thoracotomy: thoracic epidural at T8–T10, or under 10 kg a caudal catheter threaded to T8–T10 with the tip confirmed by ultrasound, Doppler or fluoroscopy; bolus bupivacaine 0.25% or ropivacaine 0.2% 0.3–0.5 mL/kg with hydromorphone 5–10 mcg/kg ± clonidine 0.5–1 mcg/kg (max 20 mL, titrated), then 0.2–0.4 mg/kg/h by age. Subcostal, ESP or paravertebral blocks are alternatives; VATS does not need an epidural. Wound infiltration; IV acetaminophen 10 mg/kg.",
+    positioning:
+      "Right lateral decubitus (left lateral for a right-sided ductus); check and pad pressure points, protect the eyes; airway and BP watched during the turn.",
+    concerns:
+      "Ligation of the aorta or PA instead of the duct, torn ductus with hemorrhage, residual PDA, iatrogenic coarctation (check echo), lung trauma or pneumothorax, recurrent laryngeal or vagus nerve injury, chylothorax.",
+    postop:
+      "Older children with an isolated PDA and no pulmonary vascular disease are extubated awake in the OR, helped by an effective regional block. CVICU: Hct, CXR; fentanyl, midazolam or dexmedetomidine as needed; preterm infants return to the NICU ventilated.",
+    sources: ["jaffe6-12.4"],
+    related: ["setup-coarctation-repair", "setup-vats", "setup-asd-repair"],
+  },
+  {
+    id: "setup-coarctation-repair",
+    title:
+      "Coarctation of the aorta repair (infant and child, left thoracotomy): case setup",
+    aliases: [
+      "coarctation repair",
+      "CoA repair",
+      "aortic coarctation",
+      "end-to-end anastomosis",
+      "extended end-to-end",
+      "subclavian flap aortoplasty",
+      "patch aortoplasty",
+    ],
+    summary:
+      "Right-arm arterial line (nothing in the left arm), pressures above and below the clamp, mild hypothermia to 34–35°C, a short cross-clamp (10–20 min; over 30 min risks paraplegia) and preparation for unclamping acidosis; critical neonatal coarctation is ductal-dependent on PGE1 and is not fast-tracked.",
+    jaffeSection: "12.4",
+    procedure:
+      "Juxtaductal narrowing of the upper descending aorta, distal to the left subclavian. Left posterolateral thoracotomy (3rd–4th space), right lateral decubitus; mobilize the arch, its branches and the descending aorta; ligate and divide the duct or ligament; clamp the arch (partly occluding the distal ascending aorta) and the descending aorta; excise the coarctation and all ductal tissue; anastomose the descending aorta to the underside of the arch (extended end-to-end). Rarely subclavian flap or patch aortoplasty; tube graft for diffuse hypoplasia; associated VSD may need sternotomy closure or PA banding. Balloon and stent in teens and adults. Cefazolin 25–30 mg/kg every 4 h. Infant: cross-clamp 12–20 min, total 1–1.5 h, blood loss minimal; child: cross-clamp 10–15 min, total 2–2.5 h, 1–2 mL/kg. Chest tube. Mortality under 1%; chylothorax, bleeding, infection, paraplegia under 0.5%. Pain score 8–10.",
+    preop:
+      "Neonates with critical coarctation are ductal-dependent (right-to-left flow, differential cyanosis); as the duct closes over days 4–10 they present in shock with acidemia, gut ischemia and cold legs: PGE1 reopens the duct and can be lifesaving, and causes apnea, so they are usually intubated once it starts. Infants: arm hypertension and a murmur (four-limb pressures; MRI or CT if echo misses the gradient). Older children: arm hypertension, headache, weak or absent femoral pulses; rib notching is late; hypertension and LVH may persist after repair. Associated (infants): PDA 50%, VSD 36%, mitral stenosis, single ventricle, TGA/VSD; older: bicuspid aortic valve. Echo, ECG, ABG, CXR, BUN, Cr, electrolytes, Hct, type and crossmatch. No premedication in sick infants; over 9 months midazolam 0.5–0.7 mg/kg PO (max 20 mg); over 25 kg lorazepam 1–2 mg PO 2 h before.",
+    room: "Standard monitors; right radial arterial line (cutdown, right axillary or a direct arch line if radial fails); no IV or arterial line in the left arm; BP cuffs on an arm and a leg (confirms equal pressures after repair); ± CVP; rectal temperature; cerebral and somatic NIRS; ABG, glucose and Hct at intervals. IV appropriate to size × 1–2 (D5LR in neonates); blood warmer; 1–2 U crossmatched and immediately available (sudden large blood loss is rare but happens); NaHCO₃, SNP, esmolol and nicardipine ready.",
+    airway:
+      "GETA; neonates are not fast-tracked. Neonates: IV induction with fentanyl 2–5 mcg/kg and rocuronium 0.6–1 mg/kg; keep heart rate, preload and contractility, avoid both falls and rises in SVR (a rise cuts LV output further). Older patients with only proximal hypertension tolerate IV or sevoflurane inhalational induction. A single-lumen tube is usually enough; right mainstem intubation or a DLT helps exposure in some children.",
+    maintenance:
+      "Critically ill neonates: fentanyl 10–20 mcg/kg ± volatile, with PGE1 continued until repair; CPB is rarely used. Mild hypothermia 34–35°C for spinal cord protection. Heparin 100 U/kg may be given before clamping. Watch the arterial trace during proximal clamping and tell the surgeon at once if it damps. Control BP with anesthetic depth; SNP if needed, but avoid deep hypotension (low aortic pressure plus raised CSF pressure impairs cord perfusion); with inadequate collaterals (distal MAP under 50 mm Hg) left atrial-to-aortic or femoral bypass is considered. Before unclamping lighten or stop the volatile, prepare volume and hyperventilation, and treat lactic acidosis (NaHCO₃ 1–2 mEq/kg by ABG). Older healthy children are extubated in the OR (see fast-tracking on the ASD page); young infants with SBP consistently over 120 mm Hg get esmolol, nicardipine or SNP from the OR.",
+    positioning:
+      "Right lateral decubitus for a left thoracotomy; pad pressure points, protect the eyes; left arm free of lines.",
+    concerns:
+      "Spinal cord ischemia and paraplegia (0.14–0.4%; cross-clamp over 30 min), rebound hypertension, bleeding, hypothermia, residual or recurrent coarctation, recurrent laryngeal or phrenic nerve injury, chylous effusion, mesenteric arteritis with abdominal pain and ileus, GI reperfusion injury in neonates (NPO 12–24 h). Some avoid epidurals or use SSEPs because of the paraplegia risk; tachyphylaxis to SNP is described in older children.",
+    postop:
+      "Early extubation; intercostal nerve block or epidural analgesia considered; MAP controlled with SNP, nicardipine or esmolol infusion; compromised neonates stay intubated (dopamine or milrinone). Chest tube watched for blood and chyle. CXR, Hct, ABGs; fentanyl, midazolam, dexmedetomidine and IV acetaminophen per CVICU.",
+    sources: ["jaffe6-12.4"],
+    related: ["setup-pda-ligation", "setup-vsd-repair", "setup-vats"],
+  },
+  {
+    id: "setup-tetralogy-repair",
+    title:
+      "Tetralogy of Fallot repair (including pulmonary atresia with MAPCAs): case setup",
+    aliases: [
+      "TOF repair",
+      "tetralogy repair",
+      "tet repair",
+      "complete repair of tetralogy",
+      "Rastelli",
+      "transannular patch",
+      "MAPCA unifocalization",
+      "tet spell",
+    ],
+    summary:
+      "Keep preload, heart rate, contractility and SVR up and be ready for a tet spell (knee-chest, abdominal compression, volume, O₂, bicarbonate, morphine, phenylephrine, esmolol). After bypass expect a stiff RV: lower its afterload with ventilation, NO and milrinone, and watch for JET and heart block.",
+    jaffeSection: "12.4",
+    procedure:
+      "Maldeveloped RV infundibulum: RV outflow obstruction, large malalignment VSD with overriding aorta, RVH (± ASD); the most common cyanotic defect (10%). Complete repair usually at 3–12 months; neonatal repair for SaO₂ under 80%, ductal-dependent pulmonary flow or spells; a Blalock-Taussig shunt first for severe PA hypoplasia or an anomalous LAD from the RCA. Median sternotomy, CPB with moderate hypothermia, any B-T shunt ligated, cardioplegia; RVOT relieved by infundibular resection, valvotomy or valvectomy and patch widening, aiming to save the pulmonary valve and avoid a transannular patch; VSD patched through the tricuspid valve away from the bundle of His. Rastelli (RV-to-PA homograft or valved conduit) for RVOT atresia or the coronary anomaly. Cefazolin 25–30 mg/kg every 4 h. Cross-clamp 30–60 min, CPB 75–120 min, total 3–4 h; blood loss moderate; pericardial ± pleural tubes, ventricular wires, RA and LA lines. ICU 1–3 days; mortality about 2%. Pain score 8–10.",
+    preop:
+      "Presentation ranges from heart failure (pink tet) to profound cyanosis, set by the fixed and dynamic (infundibular spasm with pH, PaCO₂, PaO₂ changes) parts of the obstruction; spells under 3 months mean early repair. Avoid long fasting (preload falls on induction). ABG; ECG (RVH, right axis, RBBB); CXR (boot-shaped heart, low vascular markings); echo and cath (obstruction site, VSD, collaterals, PDA, old shunts, arch and coronary anatomy, TR/AI). Polycythemia with chronic SpO₂ under 90% (viscosity, thrombosis, low platelets, coagulopathy; Hct over 70 may need isovolemic hemodilution): CBC, platelets, coags. 22q11 deletion/DiGeorge in some; right arch, AV canal. Optimize lung infections and asthma. Midazolam 0.5–1.0 mg/kg PO 20 min before induction in a monitored setting (reduces spells).",
+    room: "Standard monitors, urinary catheter, arterial line (usually radial; long MAPCA cases may use a temporary aortic line, keeping the femorals for later caths), double-lumen CVP (IJ or femoral), TEE, transducers for transthoracic LA and PA lines. IV 22–24 gauge × 2; blood in the room before incision (repeat sternotomy: immediately available; rapid transfuser for older conduit revisions); antifibrinolytic (TXA 30 mg/kg after induction, 30 mg/kg in the pump, 16 mg/kg/h); amiodarone, NO and pacing ready. Clear every IV line and stopcock of air bubbles (paradoxical air embolism and stroke through intracardiac shunts).",
+    airway:
+      "GETA, cuffed tube. Usually mask induction with sevoflurane in O₂ ± air; with an IV, ketamine 1–2 mg/kg and/or fentanyl 10 mcg/kg with rocuronium 1 mg/kg ± volatile. Avoid large falls in SVR; volume (10–15 mL/kg 5% albumin) may be needed. Use O₂ thoughtfully against the Qp:Qs: with MAPCAs a low PVR diverts flow through collaterals away from coronary and systemic beds; most are balanced, about 25% have Qp:Qs under 1 and benefit from O₂. Verify tube position.",
+    maintenance:
+      "Isoflurane or sevoflurane; maintain preload, heart rate and contractility and treat hypercyanosis at once (spells with dissection before cannulation: surgeon compresses the aorta or goes on bypass). Tet spell treatment: knee-chest position (↑ SVR), abdominal compression, volume, O₂, NaHCO₃ 1–2 mEq/kg, morphine 0.05–0.1 mg/kg IV, phenylephrine 10 mcg/kg bolus then 2–5 mcg/kg/min, esmolol 50 mcg/kg then 50–300 mcg/kg/min. Pre-CPB heparin 4 mg/kg (ACT over 400 s), MAP about 70 mm Hg. CPB 28–32°C, Hct about 30, furosemide 0.5–1 mg/kg for low urine output; MAPCA unifocalization uses a flow study and TIVA, with bronchial bleeding needing frequent suctioning. Off CPB: vasoactives at 32°C, rewarm to 36°C (not over 37°C), Hct about 40; RV/LV pressure ratio and TEE judge the repair. RV afterload reduction: FiO₂ 1.0, PaCO₂ about 35, no wheezing (albuterol), early NO 40 ppm; milrinone 0.5 mcg/kg/min and CaCl₂ 10–20 mg/kg/h routine in infants, dopamine, epinephrine for severe RV dysfunction; AV sequential pacing for heart block; MUF.",
+    positioning:
+      "Supine for median sternotomy (after a prior B-T shunt or for conduit revision this is a repeat sternotomy: blood immediately available); check and pad pressure points, protect the eyes.",
+    concerns:
+      "Tet spells before bypass, systemic embolization through the right-to-left shunt, RV diastolic dysfunction, junctional ectopic tachycardia (avoid hyperthermia; amiodarone 5–10 mg/kg load in 1 mg/kg aliquots then 5–10 mcg/kg/min; dexmedetomidine), heart block, residual VSD or RVOT obstruction, bleeding and coagulopathy of cyanosis (TEG/ROTEM), pulmonary hemorrhage, phrenic or laryngeal nerve injury, Horner syndrome, chylothorax, shunt thrombosis.",
+    postop:
+      "Transported intubated, sedated and ventilated ± NO. A PFO is often left open in neonates so the RV can decompress (lower SaO₂ is expected). ABGs, electrolytes, coags, CXR; fentanyl, midazolam and/or dexmedetomidine infusions with IV acetaminophen.",
+    sources: ["jaffe6-12.4"],
+    related: ["setup-vsd-repair", "setup-avsd-repair", "setup-cpb"],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({

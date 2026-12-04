@@ -1006,6 +1006,21 @@ Object.assign(sources, {
   },
 });
 
+// M-J12.4 pediatric cardiovascular surgery (read 4 December 2026; files 2255_ and 2448_).
+Object.assign(sources, {
+  "jaffe6-12.4": {
+    id: "jaffe6-12.4",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., chapter 12.4 (Pediatric Cardiovascular Surgery)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; ASD, AV canal, VSD, PDA, coarctation, tetralogy of Fallot, TAPVC, TGA, truncus arteriosus, tricuspid atresia and Fontan, DORV, hypoplastic left heart",
+    url: "",
+    checked: "2026-12-04",
+    scope:
+      "Shunt physiology and PVR/SVR balance, fast-tracking, CPB and weaning in children, pulmonary hypertension, tet spells, ductal dependence and PGE1, aortic cross-clamping, JET and heart block, weight-based pediatric doses",
+  },
+});
+
 // M-J1.4 carotid endarterectomy (read 3 December 2026; file 300_).
 Object.assign(sources, {
   "jaffe6-1.4": {
