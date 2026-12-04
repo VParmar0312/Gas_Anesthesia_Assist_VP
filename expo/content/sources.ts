@@ -946,6 +946,21 @@ Object.assign(sources, {
   },
 });
 
+// M-J11.5 burn surgery (read 4 December 2026; file 2255_).
+Object.assign(sources, {
+  "jaffe6-11.5": {
+    id: "jaffe6-11.5",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., chapter 11.5 (Burn Surgery)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; free skin graft for burn wound with tangential excision, excision to fascia or debridement",
+    url: "",
+    checked: "2026-12-04",
+    scope:
+      "Burn physiology and resuscitation formulas, carbon monoxide and cyanide, succinylcholine and nondepolarizer changes, massive blood loss and excision end points, thermal management, ventilation in burn ARDS, analgesia in opioid tolerance",
+  },
+});
+
 // M-J1.4 carotid endarterectomy (read 3 December 2026; file 300_).
 Object.assign(sources, {
   "jaffe6-1.4": {

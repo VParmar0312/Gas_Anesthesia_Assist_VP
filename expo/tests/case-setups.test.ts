@@ -1106,3 +1106,13 @@ test("M-J11.4 functional restoration setups carry Jaffe's key facts", () => {
   assert.match(g("setup-extremity-scalp-replantation").procedure, /about 4 h/);
   assert.equal(caseSetups.filter((x) => x.jaffeSection === "11.4").length, 5);
 });
+
+test("M-J11.5 burn excision setup carries Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  const b = g("setup-burn-excision-grafting");
+  assert.match(b.preop, /4 mL\/kg\/%TBSA/);
+  assert.match(b.airway, /No succinylcholine after the first 24 h/);
+  assert.doesNotMatch(b.airway, /vecuronium \(?1\.5 mg\/kg/);
+  assert.match(b.procedure, /core 35°C or 10 U/);
+  assert.equal(caseSetups.filter((x) => x.jaffeSection === "11.5").length, 1);
+});

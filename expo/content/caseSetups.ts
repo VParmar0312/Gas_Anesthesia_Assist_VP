@@ -11961,6 +11961,41 @@ export const caseSetups: CaseSetup[] = [
     sources: ["jaffe6-11.4"],
     related: ["setup-free-flap", "setup-cystoscopy"],
   },
+  {
+    id: "setup-burn-excision-grafting",
+    title:
+      "Burn excision and skin grafting (tangential or fascial excision, split-thickness graft): case setup",
+    aliases: [
+      "burn excision",
+      "tangential excision",
+      "burn debridement",
+      "split-thickness skin graft",
+      "STSG burn",
+      "fascial excision burn",
+      "burn grafting",
+      "escharectomy",
+    ],
+    summary:
+      "Blood must be in the room before excision (up to about 200 mL per 1% TBSA excised, as fast as 8 U in 15 min); stop at 2–3 h, core 35°C or 10 U; no succinylcholine after the first 24 h; 1.5 times the usual nondepolarizer dose for large burns; warm room (about 28°C), warm everything.",
+    jaffeSection: "11.5",
+    procedure:
+      "Early excision and grafting (days 1–5, or days 2–5 after resuscitation in burns over 40% TBSA, then every 2–3 days) lowers mortality and stay. Tangential excision shaves eschar with manual or powered dermatomes until a bleeding healthy bed appears; bleeding is diffuse and can be massive, controlled with warm 1:100,000 epinephrine-soaked pads (changed every 3–5 min) and cautery; extremities under tourniquet; some infiltrate 1:1,000,000 epinephrine (obscures the bleeding end point). Fascial excision removes eschar and fat to fascia: faster and less bloody (250–500 mL) but disfiguring, for 4th-degree or very extensive full-thickness burns. Coverage: split-thickness autograft (donor sites also bleed; diluted epinephrine-saline infiltration, which adds to the fluid total), or allograft, xenograft or synthetic dressings until donors heal; grafts secured with staples, bolsters and splints, so prevent sudden movement. Position changes between excision and harvest. End points: 2–3 h operating, core 35°C or 10 U RBCs; beyond them coagulopathy and instability follow. Cefazolin 2 g (child 15 mg/kg) IV at induction. Massive bleeding, sepsis and line infection; pain score 2–10. Mortality tracks age plus % TBSA (Baux score; 50% case fatality near 108).",
+    preop:
+      "Early carbon monoxide (falsely high SpO₂; impaired O₂ delivery and mitochondrial function, metabolic acidosis; measure COHb) and cyanide toxicity (acidosis, hypotension, dysrhythmias). Airway burns (singed nasal hair) need early intubation before edema from injury and resuscitation makes it hard. Pulmonary edema and ARDS even without inhalation injury; hypermetabolism (40% TBSA can double metabolic rate) with high CO₂ production, high peak pressures and minute ventilation, low compliance and FRC, pneumonia, PE. First 48 h: high catecholamines but low volume, myocardial depression and high SVR and PVR; after 48–72 h a hyperdynamic phase with low SVR that mimics sepsis. Burn encephalopathy: record baseline mental status. Coagulopathy (Hb/Hct, electrolytes, coagulation; FENa under 1% or BUN:creatinine over 20 suggests hypovolemia). Fluid resuscitation: Parkland LR 4 mL/kg/%TBSA over 24 h (half in the first 8 h), then 5% albumin 0.3–0.5 mL/kg/%TBSA; Brooke LR 1.5 mL/kg/%TBSA plus colloid 0.5 mL/kg/%TBSA; urine output 0.5–1 mL/kg/h. Plan IV access (often a large-bore central line). Patients are usually on high-dose opioids and need more for transport and transfer; identify opioid tolerance. Severe ARDS: transport with a ventilator able to deliver high minute volume, PEEP and pressures, under full monitoring.",
+    room: "Standard monitors plus arterial line; ± CVP; PA catheter or TEE if unstable; ECG needle or alligator-clip electrodes when no skin is available. IV 14–16 gauge × 2 or a large-bore introducer; blood in the room before induction (type and crossmatch 2–4 U ahead); balanced salt 8–10 mL/kg/h with urine output 0.5–1 mL/kg/h; fluid warmers, humidified gases, warming blanket, reflective head cover, room about 28°C (82°F; isothermic; hotter rooms are unproven); calcium available for rapid transfusion; ICU-grade ventilator if minute ventilation over 30 L/min is needed.",
+    airway:
+      "GETA (regional is rarely feasible with multiple sites; LMAs are not recommended because of resuscitation-related airway edema and repositioning). Propofol 1.5–2.5 mg/kg when resuscitated; etomidate 0.3 mg/kg or ketamine 1–3 mg/kg when hypovolemic. Burns over 30% TBSA resist nondepolarizers: about 1.5 times the usual intubating dose (e.g., rocuronium 1.5 mg/kg; 2 mg/kg for rapid sequence). No succinylcholine after the first 24 h in burns over 5% TBSA, and for at least a year in burns over 10% (fatal hyperkalemia; normal relaxant response returns only when the burns have healed). Facial burns may need awake fiberoptic intubation; secure the tube by wiring or suturing to teeth or with umbilical tape.",
+    maintenance:
+      "Standard maintenance. ARDS and hypermetabolism may need minute ventilation over 30 L/min, high inspiratory pressures and PEEP (pressure control helps; an ICU ventilator, even high-frequency oscillation, may be needed). Epinephrine from soaked pads causes tachycardia and dysrhythmias: avoid halothane and desflurane; isoflurane or sevoflurane are acceptable. Avoid remifentanil (opioid-induced hyperalgesia in burns); low-dose ketamine 0.1–0.5 mg/kg/h helps, especially with opioid tolerance. Blood loss is hard to see (little reaches suction): about 200 mL per 1% BSA excised and grafted; without CAD or anemia, transfusion can wait until major loss is complete; give calcium for hypotension during very fast transfusion (over 150 mL/min, citrate); avoid overload (ARDS, small children, elderly). Continue IV nutrition or run 10% dextrose (hypoglycemia). Watch core temperature and tell the surgeon if it falls. Emergence: estimate opioid needs generously; after large-volume resuscitation or prone positioning check the upper airway before extubation.",
+    positioning:
+      "Supine, prone or lateral, often changed between excision and donor harvest; pad pressure points and protect the eyes; cover all areas outside the field; prone burn patients are prone to laryngeal and upper airway edema (examine before extubation).",
+    concerns:
+      "Massive, hard-to-measure hemorrhage, hypothermia, coagulopathy, hyperkalemia with succinylcholine, airway edema, ARDS and high ventilation needs, carbon monoxide and cyanide early, hypoglycemia, sepsis and line infection, VTE.",
+    postop:
+      "Patients with small burns can be extubated and recovered in PACU; large burns or inhalation injury usually stay intubated and go straight to the burn unit (verify the transport ventilator before leaving). Opioid needs can be very large: oral methadone or sustained-release morphine, IV fentanyl or hydromorphone (PCA if possible), acetaminophen, NSAIDs, gabapentin and low-dose ketamine. Hct, ABG, electrolytes, PT, PTT and platelets after massive transfusion.",
+    sources: ["jaffe6-11.5"],
+    related: ["burns", "setup-free-flap", "hemorrhage", "failed-airway"],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({
