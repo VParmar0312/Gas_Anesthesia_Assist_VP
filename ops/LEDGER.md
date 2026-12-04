@@ -22,7 +22,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | H. Regional anesthesia atlas | 31 | 41 | In progress |
 | I. Program director side | 0 | 20 | Not started |
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
-| M. Case setup reference (Jaffe first) | 30 | 59 | In progress |
+| M. Case setup reference (Jaffe first) | 31 | 59 | In progress |
 | N. Guideline watch and content updates | 0 | 14 | Not started |
 | V. Verification of v1 content against the textbooks | 3 | 98 | In progress |
 | R. Continuous improvement loop | 0 | 3 | Not started |
@@ -520,7 +520,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | M-J8.2 Setups: Jaffe 8.2 Gynecology/Infertility Surgery | done | commits 87bd26e, 2be8c6c, f3b590f; tests/case-setups.test.ts M-J8.2 (2 tests, 10 setups) | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines 45th run: D&C, D&E, hysteroscopy, pelvic laparotomy, ectopic, oocyte retrieval, infertility surgery, hysterectomy done. Remaining: pelvic organ prolapse operations (file 1528_ raw line 4661 to the end, continuing in file 1676_). TESTFLIGHT-REVIEW item 77. 46th run: prolapse and incontinence finished the section. TESTFLIGHT-REVIEW item 77. |
 | M-J8.3 Setups: Jaffe 8.3 Obstetric Surgery | done | commit f9102f4; tests/case-setups.test.ts 'M-J8.3 obstetric setups carry Jaffe's key facts' (8 setups) | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines 46th run: every 8.3 procedure (file 1676_ raw lines 378-2343). TESTFLIGHT-REVIEW item 78. |
 | M-J8.4 Setups: Jaffe 8.4 Laparoscopic Gynecologic Procedures | done | c757e18; expo/tests/case-setups.test.ts "M-J8.4 laparoscopic gynecology setups carry Jaffe's key facts" | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines 5 setups (setup-lap-endometriosis, setup-lap-adnexal, setup-lap-myomectomy, setup-lap-hysterectomy, setup-lap-sacrocolpopexy); source jaffe6-8.4; TESTFLIGHT item 79 |
-| M-J9.0 Setups: Jaffe 9.0 Urology | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J9.0 Setups: Jaffe 9.0 Urology | done | 0be4ab5; expo/tests/case-setups.test.ts "M-J9.0 urology setups carry Jaffe's key facts" | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines 16 setups (cystoscopy, ureteroscopy, PCNL, TURP, open and robotic prostatectomy, open and lap nephrectomy, pyeloplasty, cystectomy, open bladder, inguinal, penile, scrotal, perineal, vaginal); source jaffe6-9.0; TESTFLIGHT item 80 |
 | M-J10.1 Setups: Jaffe 10.1 Hand Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
 | M-J10.2 Setups: Jaffe 10.2 Shoulder/Arm Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
 | M-J10.3 Setups: Jaffe 10.3 Spine Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
