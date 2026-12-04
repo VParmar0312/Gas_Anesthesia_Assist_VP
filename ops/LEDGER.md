@@ -22,7 +22,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | H. Regional anesthesia atlas | 31 | 41 | In progress |
 | I. Program director side | 0 | 20 | Not started |
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
-| M. Case setup reference (Jaffe first) | 42 | 59 | In progress |
+| M. Case setup reference (Jaffe first) | 43 | 59 | In progress |
 | N. Guideline watch and content updates | 0 | 14 | Not started |
 | V. Verification of v1 content against the textbooks | 3 | 98 | In progress |
 | R. Continuous improvement loop | 0 | 3 | Not started |
@@ -532,7 +532,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | M-J11.3 Setups: Jaffe 11.3 Craniofacial Surgery | done | d510814; expo/tests/case-setups.test.ts "M-J11.3 craniofacial setups carry Jaffe's key facts" | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines 3 setups (facial fractures, Le Fort osteotomy, mandibular osteotomy/genioplasty); source jaffe6-11.3; TESTFLIGHT item 89 |
 | M-J11.4 Setups: Jaffe 11.4 Functional Restoration | done | 7308fb4; expo/tests/case-setups.test.ts "M-J11.4 functional restoration setups carry Jaffe's key facts" | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines 5 setups (free flap, extremity and scalp replantation, breast reconstruction, chest wall reconstruction, pressure sore); finger and hand replantation stays on the 10.1 page; source jaffe6-11.4; TESTFLIGHT item 90 |
 | M-J11.5 Setups: Jaffe 11.5 Burn Surgery | done | dde78fb; expo/tests/case-setups.test.ts "M-J11.5 burn excision setup carries Jaffe's key facts" | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines 1 setup (burn excision and grafting; the chapter has one procedure); links the burns tool; source jaffe6-11.5; TESTFLIGHT item 91 |
-| M-J12.1 Setups: Jaffe 12.1 Pediatric Neurosurgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J12.1 Setups: Jaffe 12.1 Pediatric Neurosurgery | done | 2fddad9; expo/tests/case-setups.test.ts "M-J12.1 pediatric neurosurgery setups carry Jaffe's key facts" | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines 6 setups (craniosynostosis, myelomeningocele, tethered cord, neuroendoscopy, pediatric AVM, vein of Galen); source jaffe6-12.1; TESTFLIGHT item 92 |
 | M-J12.2 Setups: Jaffe 12.2 Pediatric Ophthalmic Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
 | M-J12.3 Setups: Jaffe 12.3 Pediatric Otolaryngology | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
 | M-J12.4 Setups: Jaffe 12.4 Pediatric Cardiovascular Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
