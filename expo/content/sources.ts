@@ -1126,6 +1126,21 @@ Object.assign(sources, {
   },
 });
 
+// M-J14.0 office-based anesthesia (read 4 December 2026; file 3086_).
+Object.assign(sources, {
+  "jaffe6-14.0": {
+    id: "jaffe6-14.0",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., section 14.0 (Office-Based Anesthesia)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; regulation, equipment, patient selection, recovery and discharge; facial laser and RF procedures, office dental rehabilitation, dental implants",
+    url: "",
+    checked: "2026-12-04",
+    scope:
+      "Office anesthesia standards and discharge criteria, sedation for laser resurfacing and dental implants, GA for pediatric and special-needs dental rehabilitation",
+  },
+});
+
 // M-J1.4 carotid endarterectomy (read 3 December 2026; file 300_).
 Object.assign(sources, {
   "jaffe6-1.4": {

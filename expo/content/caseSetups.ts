@@ -11421,22 +11421,27 @@ export const caseSetups: CaseSetup[] = [
       "Usually added at the end of another facial procedure: the anesthetic follows the main operation, and the laser adds fire, eye and plume hazards (laser tube or wet protection, low or no open O₂, wavelength-specific eyewear, smoke evacuation).",
     jaffeSection: "11.1",
     procedure:
-      "A controlled laser burn of facial skin (CO₂ 10.6 μm, erbium 2.94 μm, Nd:YAG 1.064 μm; longer wavelength penetrates deeper) for periorbital and perioral wrinkles and acne scarring; nerve blocks, local, IV sedation or GA can all be used, often in an office setting (see office-based anesthesia). Antiviral cover (e.g., acyclovir from 2 days before to 14 days after) when laser is used with facial surgery.",
+      "A controlled laser burn of facial skin (CO₂ 10.6 μm, erbium 2.94 μm, Nd:YAG 1.064 μm; longer wavelength penetrates deeper) for periorbital and perioral wrinkles and acne scarring; nerve blocks, local, IV sedation or GA can all be used, often in an office setting (see office-based anesthesia). Antiviral cover (e.g., acyclovir from 2 days before to 14 days after) when laser is used with facial surgery. Jaffe 14.0 (office setting): CO₂, erbium and fractional lasers, radiofrequency, ultrasound and light devices for wrinkles, actinic keratoses, scars and laxity; ablative devices heat epidermis and dermis enough that blocks and infiltration often fail, so IV sedation or GA is needed (facial nerve blocks supplement sedation); anesthetic eye drops and corneal shields; one or more passes; 30–60 min; antivirals and antibiotics started the day before for some; HSV reactivation, infection, scarring, pigment change, corneal abrasion. Pain 3–6 by device.",
     preop:
       "Elective surgery, preferably for ASA I–II patients, often several procedures (including laser resurfacing) in one session: agree the plan with the surgical team. Inspect the airway (the surgeon may want to move the oral tube or prefer a nasal tube). Hypertension is the commonest condition in this group; large epinephrine-containing infiltrations raise the risk of hypertension, dysrhythmias and coronary spasm; judge suitability for mild controlled hypotension; ECG as indicated. Ask about aspirin, NSAIDs and easy bleeding (stop aspirin 1 week before if possible); CBC as indicated. Midazolam; dexamethasone 4–8 mg before surgery reduces PONV and swelling; acetaminophen 1000 mg PO; aprepitant 40 mg for a PONV history; discuss nerve blocks.",
     room: "Standard monitors. Wavelength-specific eyewear for everyone (undamaged, labeled with wavelength and optical density, side shields, good fit) and laser scleral shields for the patient when goggles would be in the field. Fire-retardant or moist drapes, a water basin and an extinguisher; no alcohol-based prep, no plastic or rubber instruments or reflective metal near the beam. Smoke evacuator held about 2 cm from the plume and high-filtration (N95) masks.",
     airway:
       "Follows the main procedure: nerve blocks, local, IV sedation or GA. With GA use a laser-specific shielded tube or protect a plastic tube with wet sponges (no tube is laser-proof); avoid open oxygen sources (nasal cannulas) near the beam or reduce the oxygen delivered.",
     maintenance:
-      "Volatile ± propofol infusion; no relaxants with facial nerve monitoring. Mild controlled hypotension may be requested for hemostasis; treat hypertension at once. Keep the patient anesthetized while the head or face wrap goes on. Ondansetron 4 mg plus dexamethasone 4 mg (if not diabetic) ± aprepitant 40 mg, because emesis drives hematoma; thorough oropharyngeal suction; smooth emergence with no BP surge. Oculocardiac reflex: stop the stimulus, consider atropine 0.5 mg and deepening anesthesia. Local anesthetic toxicity: lipid emulsion per the LAST protocol. Keep oxygen delivery low or closed near the beam during lasing.",
+      "Volatile ± propofol infusion; no relaxants with facial nerve monitoring. Mild controlled hypotension may be requested for hemostasis; treat hypertension at once. Keep the patient anesthetized while the head or face wrap goes on. Ondansetron 4 mg plus dexamethasone 4 mg (if not diabetic) ± aprepitant 40 mg, because emesis drives hematoma; thorough oropharyngeal suction; smooth emergence with no BP surge. Oculocardiac reflex: stop the stimulus, consider atropine 0.5 mg and deepening anesthesia. Local anesthetic toxicity: lipid emulsion per the LAST protocol. Keep oxygen delivery low or closed near the beam during lasing. Jaffe 14.0 (office): ECG within a year for patients over 60 or treated for hypertension; lorazepam 0.5–1 mg PO 1 h before for anxiety. Full-face resurfacing needs deep IV sedation unless large amounts of local are used (RF tightening needs less): intermittent midazolam 1–2 mg, meperidine 25 mg (often 75–150 mg in total), ketamine 25–30 mg hourly as needed and propofol 25–50 mcg/kg/min; not electively intubated (LMA if the airway is hard to keep open). O₂ by nasal airway with FiO₂ 0.30 or less, or between passes; consider foil around the cannula (laser fire). Inadequate analgesia causes shivering, hypertension and tachycardia. Antiemetics: dexamethasone 8 mg with metoclopramide 15 mg or ondansetron 4 mg. Recovery 45–60 min; treat high BP and HR before discharge with a responsible adult; evening follow-up call.",
     positioning:
       "Supine with the table turned 90–180°; check and pad pressure points; scleral shields ± ophthalmic ointment; head of bed elevated afterward.",
     concerns:
       "Airway or drape fire, direct and reflected eye injury, inhaled plume (carbon particles, microbes, DNA, toxic fumes), hematoma and PONV from the accompanying facial surgery.",
     postop:
       "Local infiltration plus IV or oral opioids as needed and acetaminophen; increasing pain may mean an expanding hematoma, so rule it out first. Treat nausea vigorously; early feeding and walking.",
-    sources: ["jaffe6-11.1"],
-    related: ["setup-facelift", "setup-brow-lift", "setup-blepharoplasty"],
+    sources: ["jaffe6-11.1", "jaffe6-14.0"],
+    related: [
+      "setup-facelift",
+      "setup-brow-lift",
+      "setup-blepharoplasty",
+      "setup-office-based-anesthesia",
+    ],
   },
   {
     id: "setup-breast-augmentation",
@@ -15827,6 +15832,115 @@ export const caseSetups: CaseSetup[] = [
       "Paralysis maintained with fentanyl infusion 2–4 mcg/kg/h in the NICU or PICU; assess ventilation (PIP, pre- and postductal gases) and hemostasis.",
     sources: ["jaffe6-13.2"],
     related: ["setup-cdh-repair", "setup-cpb", "setup-pediatric-cardiac-cath"],
+  },
+  {
+    id: "setup-office-based-anesthesia",
+    title:
+      "Office-based anesthesia: setup, patient selection and discharge: case setup",
+    aliases: [
+      "office-based anesthesia",
+      "OBA",
+      "office sedation",
+      "dental office anesthesia",
+      "office surgery anesthesia",
+      "AAAHC accreditation",
+    ],
+    summary:
+      "Same risks and standards as a surgery center, but you may be bringing the machine, O₂, suction, monitors and rescue equipment yourself, with staff unfamiliar with anesthesia: choose ASA 1–2 (stable ASA 3) patients, be ready to rescue from any depth of sedation, and recover and discharge in the room.",
+    jaffeSection: "14.0",
+    procedure:
+      "Office anesthesia spans dentistry and oral surgery, dermatology, plastic surgery, ophthalmology, ENT and gynecology. Regulation varies by state: by procedure, by anesthesia type or by facility (in California dental offices are permitted through the Dental Board, which credentials the provider or office with an observed case, emergency drills and equipment checks; physicians must accredit the office as a surgery center, e.g., through AAAHC). Techniques range from conscious sedation to GETA, chosen by procedure, patient and surgeon: long pediatric dental rehabilitation usually needs GETA with nasal intubation; implants often minimal or moderate sedation; full-face laser resurfacing deep sedation or GA.",
+    preop:
+      "Appropriate patients are ASA 1–2, or ASA 3 when disease is stable and controlled and the procedure adds little risk. Preop phone call: history, previous anesthetics, NPO rules, technique, recovery expectations and fees; written packet in advance. NPO: light meal at least 6 h before; clear liquids (including sports drinks, gelatin, fruit popsicles) until 2 h before; continue usual medications.",
+    room: "The anesthesiologist may have to bring or arrange the O₂ supply (with backup), suction, monitors (pulse oximetry, ECG, BP; ETCO₂ useful with sedation; precordial stethoscope, especially for dental cases), resuscitation equipment, adequate light and outlets with battery backup, and a telephone with immediate access to an ER; credentialed medical offices must have them, dental offices may not (ASA nonoperating room guidelines apply).",
+    airway:
+      "Technique by procedure: sedation (with the ability to rescue the next deeper level), LMA, or GETA (nasal for long dental cases). Sedation is a continuum; plan for airway support in every sedated patient.",
+    maintenance:
+      "As for the specific procedure (see the office dental rehabilitation, dental implant and facial laser pages); antiemetic prophylaxis is commonly needed because opioid use is high in some office procedures.",
+    positioning:
+      "Dental chair, bench or office table; pad pressure points and protect the eyes; head positioned to keep the airway open (shoulder roll as needed).",
+    concerns:
+      "Missing or unfamiliar equipment, staff without anesthesia training, no separate recovery area, delayed help in emergencies, unplanned deep sedation, aspiration.",
+    postop:
+      "Recover in the treatment room until eyes open and the airway is maintained unaided; discharge when oriented, pain and nausea controlled, and accompanied by a responsible adult (drowsy but able to walk with help). Instructions: clear liquids only for the first 2 h at home (nothing in the car unless the ride is over 1 h), then a light meal; adults rest with a companion at least 4 h; no driving for 24 h; children stay home supervised. Give the family a direct phone number; a follow-up call that evening is good practice.",
+    sources: ["jaffe6-14.0"],
+    related: [
+      "setup-office-dental-rehabilitation",
+      "setup-office-dental-implants",
+      "setup-facial-laser-resurfacing",
+    ],
+  },
+  {
+    id: "setup-office-dental-rehabilitation",
+    title:
+      "Office dental rehabilitation under GA or deep sedation (children and special-needs patients): case setup",
+    aliases: [
+      "office dental rehabilitation",
+      "pediatric dental GA office",
+      "dental anesthesia special needs",
+      "full mouth dental rehabilitation office",
+      "IM ketamine premedication dental",
+    ],
+    summary:
+      "Children too young, anxious or disabled for chairside care, treated quadrant by quadrant for 1.5–3 h: intubation (preferably nasal) with throat packs tied to floss outside the mouth is recommended; airway protection is paramount and Down syndrome, obesity, snoring or OSA, and recent URIs make the office a poor choice.",
+    jaffeSection: "14.0",
+    procedure:
+      "Caries removal, restorations, crowns, root canals, periodontal treatment, impressions, extractions and prophylaxis, one quadrant at a time under a rubber dam with a throat pack and mouth prop; the dentist clears debris and gauze before emergence. Patients: dentophobia, young or combative children with extensive caries, autism, developmental delay, mild to moderate cerebral palsy. Supine on a dental chair or bench (pillow under the knees). Usually no antibiotics. 90–180 min; blood loss minimal; recover lateral. Lip or tongue biting from local 1%, bleeding 1%, infection under 1%. Pain 1–3. From 13 months.",
+    preop:
+      "Screen cardiac, respiratory, endocrine and neurologic disease in advance: mild, stable conditions (mild non-steroid asthma, corrected congenital heart disease, stable seizures) may be acceptable. Down syndrome, obesity, snoring and OSA (obstruction under deep sedation; often heart disease) are difficult here; postpone current or recent URI. Premedication options: older mature children (over 8) may accept an IV without premedication, with 10 min of N₂O/O₂ by nasal mask, 30-gauge buffered lidocaine or EMLA; oral midazolam 0.5–0.7 mg/kg (max 20 mg) in liquid acetaminophen 20 min before for ages 4–8, ± oral ketamine 2–3 mg/kg (but many refuse oral drugs and stomach volume adds aspiration risk); IM ketamine 2 mg/kg with midazolam 0.2 mg/kg and an anticholinergic in the parent's arms for young or special-needs children (sedated within 5 min); inhalational induction without premedication for children over 6.",
+    room: "The anesthesiologist may have to bring or arrange the O₂ supply (with backup), suction, monitors (pulse oximetry, ECG, BP; ETCO₂ useful with sedation; precordial stethoscope, especially for dental cases), resuscitation equipment, adequate light and outlets with battery backup, and a telephone with immediate access to an ER; credentialed medical offices must have them, dental offices may not (ASA nonoperating room guidelines apply). Precordial stethoscope, nasal cannula O₂ with ETCO₂, flexible LMA, nasal tubes and airways; throat packs with floss ties.",
+    airway:
+      "Induction as in the OR: monitors, inhalational induction then IV in children, then intubation (preferably nasal, oral if not possible); throat packs with floss left outside the mouth; x-rays after intubation. For deep sedation without a tube: head positioned for an open airway (shoulder roll), nasal airway placed gently after x-rays (epistaxis), flexible LMA if the airway is hard to keep open; propofol 100–150 mcg/kg/min.",
+    maintenance:
+      "Volatile, TIVA or both; some opioid in children for postop analgesia and to limit emergence delirium (small meperidine doses, e.g., 5–15 mg, can help without adequate local). Local anesthetic is often avoided in children under GA (biting numb lips and tongue); adults usually get local from the dentist. Routine antiemetic prophylaxis (dexamethasone, metoclopramide, ondansetron). Remove the throat packs before emergence.",
+    positioning:
+      "Supine on the dental chair or bench with a pillow under the knees, head positioned for airway patency (shoulder roll as needed); pad pressure points and protect the eyes.",
+    concerns:
+      "Airway obstruction and aspiration (shared airway), retained throat pack, nasal bleeding, emergence delirium, PONV from swallowed blood, URI-related respiratory events.",
+    postop:
+      "Recover in the treatment room at least 30–45 min until eyes open and airway maintained, then with parents until the child follows commands, is calm and free of nausea. Acetaminophen can start about 4 h after discharge. No outside or unsupervised activity that day, nothing by mouth in the car, clear liquids for the first hour then soft foods; give the family a direct number and call later.",
+    sources: ["jaffe6-14.0"],
+    related: [
+      "setup-dental-restoration",
+      "setup-office-based-anesthesia",
+      "setup-office-dental-implants",
+    ],
+  },
+  {
+    id: "setup-office-dental-implants",
+    title:
+      "Office dental implants and bone grafting under sedation: case setup",
+    aliases: [
+      "dental implant sedation",
+      "dental implants",
+      "alveolar bone graft adult",
+      "office oral surgery sedation",
+      "IV sedation oral surgery",
+    ],
+    summary:
+      "Older adults with comorbidities, lightly sedated (midazolam, fentanyl or meperidine, ± low-dose ketamine) so they can cooperate when asked; not intubated electively; glycopyrrolate for secretions, throat packs against aspirated debris, and antiemetics.",
+    jaffeSection: "14.0",
+    procedure:
+      "Titanium posts placed in drilled mandibular or maxillary bone after a mucoperiosteal flap, ± grafting (autologous, allogeneic, xenogeneic or synthetic) and closure; crowns or dentures attached after 2–6 months; insufficient bone needs grafting 6 months before implants. Single implants under local; multiple or complex cases under IV sedation; major grafts with extraoral donor sites may need GA with nasal intubation. Supine with the head back on an articulating headrest; precordial stethoscope; throat packs. Oral prophylactic antibiotics. 1–3 h; blood loss 25–100 mL. Infection 1%; bleeding, aspiration rare. Pain 1–4. Adults 17 and older.",
+    preop:
+      "Often older with several medical problems: consult the anesthesiologist in advance (medication list; contact the primary physician when needed); stable chronic disease allows office sedation. Premedication usually unnecessary.",
+    room: "The anesthesiologist may have to bring or arrange the O₂ supply (with backup), suction, monitors (pulse oximetry, ECG, BP; ETCO₂ useful with sedation; precordial stethoscope, especially for dental cases), resuscitation equipment, adequate light and outlets with battery backup, and a telephone with immediate access to an ER; credentialed medical offices must have them, dental offices may not (ASA nonoperating room guidelines apply). Pulse oximeter, ECG, BP, precordial stethoscope or ETCO₂, nasal O₂; nasal airway available. IV 20–22 gauge; balanced salt 1–3 mL/kg/h.",
+    airway:
+      "MAC without elective intubation: light sedation with IV midazolam, fentanyl (or meperidine) ± ketamine 20–30 mg per dose; propofol only in small doses for patients needing more (the surgeon needs cooperation at times); occasionally a nasal airway.",
+    maintenance:
+      "Glycopyrrolate 0.1–0.2 mg for secretions; dexamethasone 4–8 mg with metoclopramide 15 mg for PONV. Watch the airway constantly with a shared oral field; throat packs out at the end.",
+    positioning:
+      "Supine with the head tilted back on the dental chair's articulating headrest; pad pressure points and protect the eyes.",
+    concerns:
+      "Airway obstruction and aspiration of teeth, crowns, blood or irrigation; oversedation in elderly patients; retained throat pack; PONV from swallowed blood.",
+    postop:
+      "Recover in the treatment room until responding appropriately, then with the companion until comfortable, free of nausea and able to drink; oral analgesics; discharge with a responsible adult and written instructions (no driving for 24 h).",
+    sources: ["jaffe6-14.0"],
+    related: [
+      "setup-oral-surgery",
+      "setup-office-based-anesthesia",
+      "setup-office-dental-rehabilitation",
+    ],
   },
 ];
 

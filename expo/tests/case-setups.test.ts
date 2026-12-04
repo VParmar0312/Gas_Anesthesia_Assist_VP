@@ -1355,3 +1355,23 @@ test("M-J13.2 pediatric non-OR setups carry Jaffe's key facts", () => {
   );
   assert.equal(caseSetups.filter((x) => x.jaffeSection === "13.2").length, 6);
 });
+
+test("M-J14.0 office-based setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(
+    g("setup-office-based-anesthesia").postop,
+    /No driving for 24 h|no driving for 24 h/,
+  );
+  assert.match(
+    g("setup-office-dental-rehabilitation").preop,
+    /ketamine 2 mg\/kg/,
+  );
+  assert.doesNotMatch(
+    g("setup-office-dental-rehabilitation").preop,
+    /glycopyrrolate 0\.1 mg\/kg/,
+  );
+  assert.ok(
+    g("setup-facial-laser-resurfacing").sources.includes("jaffe6-14.0"),
+  );
+  assert.equal(caseSetups.filter((x) => x.jaffeSection === "14.0").length, 3);
+});
