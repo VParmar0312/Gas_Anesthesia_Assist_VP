@@ -22,7 +22,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | H. Regional anesthesia atlas | 31 | 41 | In progress |
 | I. Program director side | 0 | 20 | Not started |
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
-| M. Case setup reference (Jaffe first) | 32 | 59 | In progress |
+| M. Case setup reference (Jaffe first) | 33 | 59 | In progress |
 | N. Guideline watch and content updates | 0 | 14 | Not started |
 | V. Verification of v1 content against the textbooks | 3 | 98 | In progress |
 | R. Continuous improvement loop | 0 | 3 | Not started |
@@ -522,7 +522,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | M-J8.4 Setups: Jaffe 8.4 Laparoscopic Gynecologic Procedures | done | c757e18; expo/tests/case-setups.test.ts "M-J8.4 laparoscopic gynecology setups carry Jaffe's key facts" | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines 5 setups (setup-lap-endometriosis, setup-lap-adnexal, setup-lap-myomectomy, setup-lap-hysterectomy, setup-lap-sacrocolpopexy); source jaffe6-8.4; TESTFLIGHT item 79 |
 | M-J9.0 Setups: Jaffe 9.0 Urology | done | 0be4ab5; expo/tests/case-setups.test.ts "M-J9.0 urology setups carry Jaffe's key facts" | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines 16 setups (cystoscopy, ureteroscopy, PCNL, TURP, open and robotic prostatectomy, open and lap nephrectomy, pyeloplasty, cystectomy, open bladder, inguinal, penile, scrotal, perineal, vaginal); source jaffe6-9.0; TESTFLIGHT item 80 |
 | M-J10.1 Setups: Jaffe 10.1 Hand Surgery | done | 5eba2a3; expo/tests/case-setups.test.ts "M-J10.1 hand surgery setups carry Jaffe's key facts" | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines 13 setups (Darrach, rheumatoid wrist, finger joints, wrist fusion, TWR, thumb CMC, ganglion, Dupuytren, tendon/nerve, wrist arthroscopy, carpal tunnel, fractures, replantation); source jaffe6-10.1; TESTFLIGHT item 81 |
-| M-J10.2 Setups: Jaffe 10.2 Shoulder/Arm Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J10.2 Setups: Jaffe 10.2 Shoulder/Arm Surgery | done | 13e703a; expo/tests/case-setups.test.ts "M-J10.2 shoulder and arm setups carry Jaffe's key facts" | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines 7 setups (shoulder arthroscopy, rotator cuff, instability, arthroplasty, shoulder girdle trauma, brachial plexus, arm); source jaffe6-10.2; TESTFLIGHT item 82 |
 | M-J10.3 Setups: Jaffe 10.3 Spine Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
 | M-J10.4 Setups: Jaffe 10.4 Hip, Pelvis and Upper Leg Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
 | M-J10.5 Setups: Jaffe 10.5 Knee Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
