@@ -747,7 +747,7 @@ Object.assign(sources, {
     title:
       "Anesthesiologist's Manual of Surgical Procedures, 6th ed., section 8.2 (Gynecology/Infertility Surgery)",
     version:
-      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; hysterectomy (vaginal, abdominal, laparoscopic or robotic)",
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; dilatation and curettage, therapeutic abortion and dilatation and evacuation, hysteroscopy, pelvic laparotomy, transvaginal oocyte retrieval, infertility operations and assisted reproductive technologies, hysterectomy (vaginal, abdominal, laparoscopic or robotic)",
     url: "",
     checked: "2026-12-04",
     scope:
