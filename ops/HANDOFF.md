@@ -23,14 +23,14 @@ studio-hq PORTFOLIO and OWNER-QUEUE, and tell me the next row.
 
 ## 2. Where things stand
 
-Run `python3 scripts/ledger.py summary` for the live table. On 4 December 2026 (end of the forty-eighth run): **215
+Run `python3 scripts/ledger.py summary` for the live table. On 4 December 2026 (end of the forty-eighth run): **216
 of 549 rows done** (A 7/7, 0 8/8, B 26/60 with B-29b in progress, C 1/26, D 39/50, E 3/37, G 41/45, H 31/42 with
-H-39 blocked on the owner, K 1/17, M 55/59, V 3/98; the rest not started).
+H-39 blocked on the owner, K 1/17, M 56/59 with M-05 in progress, V 3/98; the rest not started).
 
 **Branch:** `main` holds all work (D-33): fast-forwarded to `claude/zen-hamilton-kczdm1` at the end of the
 forty-eighth run, after the checks in §3 passed. Start new branches from `main`.
 
-**This run (no new owner answers):** M-J12.4 to M-J15.0 done: every Jaffe section row is now complete. This run added 184 setups (pediatric cardiac 14, general surgery 18, urology 9, orthopedics 20, craniofacial 7, transplant 2; adult non-OR 15; pediatric non-OR 6; office-based 3; emergency procedure cards 4; plus 10.x–12.3 earlier), with labeled 'Jaffe 12.x/13.2/14.0' sentences on 16 existing pages (nothing earlier changed, checked line by line). Review items 95–104. New rows: H-41 (caudal and ilioinguinal atlas pages), K-16 (MELD/PELD calculators), K-17 (emergency cards on the OR tab). Misprints not copied are listed in the review items and guarded by tests.
+**This run (no new owner answers):** All Jaffe section rows are done: M-J12.4 to M-J15.0 added 108 setups (pediatric cardiac, general, urology, orthopedic, plastic, transplant; NORA adult and pediatric; office-based; emergency procedure cards), with misprints logged in TESTFLIGHT-REVIEW items 95-104 and guarded by tests. M-02 adds room items per case type to the preflight checklist (content/roomSetup.ts). M-05 blocks part: 32 adult setups show their H-33 candidate blocks (content/setupBlocks.ts); paste-to-plan and primer links wait on E-19. New rows H-41, K-16, K-17.
 
 `content/caseSetups.ts` holds **455** setups. TESTFLIGHT-REVIEW has 104 items.
 
@@ -38,7 +38,7 @@ forty-eighth run, after the checks in §3 passed. Start new branches from `main`
 
 **Open with partial sources:** G-03, G-28 (GAS2-25), G-39a. **Blocked:** G-31 (HQ-02), H-39 (GAS2-27, owner this week).
 
-**Next rows:** M-02 (room setup by case type), M-03 (cheat sheets), M-04 (CABG step by step), M-05 (link setups to paste-to-plan, primers and blocks); then H-41 (caudal and ilioinguinal pages from Barash 9e ch 36 and the Jaffe doses already on the setups). Jaffe section 16.0 (regional blocks) is covered by Phase H. Read section text from raw pdftotext with `scratchpad/jaffe/rng.sh` (recreate if the scratchpad was cleared). H-37 still needs a size decision. E-06, M-05, H-01, H-28 to H-32 remain. C waits on the owner (D-36). Filing needs D-22 → B-03c → EAS.
+**Next rows:** M-03 (cheat sheets), M-04 (CABG step by step; needs Barash 9e ch 39 and M&M ch 22 by Drive file ID), the rest of M-05 after E-19/J-K01, then H-41 (caudal and ilioinguinal; Barash 9e ch 36). Read section text from raw pdftotext with `scratchpad/jaffe/rng.sh` (recreate if the scratchpad was cleared). H-37 still needs a size decision. E-06, M-05, H-01, H-28 to H-32 remain. C waits on the owner (D-36). Filing needs D-22 → B-03c → EAS.
 
 **Owner side, in progress:** GAS2-15 (EAS), then GAS2-20 (Anthropic); GAS2-27 (unlabeled frames). Do not ask.
 **Content review:** `ops/TESTFLIGHT-REVIEW.md` (104 items).
@@ -48,13 +48,13 @@ forty-eighth run, after the checks in §3 passed. Start new branches from `main`
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 446 of 446 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 451 of 451 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
 npm audit                      # 12 findings: 7 moderate, 5 high, 0 critical (B-06a needs Expo SDK upgrades; B-06d)
 cd ..
-python3 scripts/ledger.py summary   # 215 / 549
+python3 scripts/ledger.py summary   # 216 / 549
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
