@@ -1141,6 +1141,21 @@ Object.assign(sources, {
   },
 });
 
+// M-J15.0 emergency procedures for the anesthesiologist (read 4 December 2026; file 3086_).
+Object.assign(sources, {
+  "jaffe6-15.0": {
+    id: "jaffe6-15.0",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., section 15.0 (Emergency Procedures for the Anesthesiologist)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; emergency cricothyrotomy, pericardiocentesis, needle and catheter thoracostomy (with ultrasound), intraosseous access",
+    url: "",
+    checked: "2026-12-04",
+    scope:
+      "Step-by-step rescue procedures: surgical airway techniques, tamponade and tension pneumothorax recognition and decompression, lung ultrasound signs, EZ-IO needle selection and confirmation",
+  },
+});
+
 // M-J1.4 carotid endarterectomy (read 3 December 2026; file 300_).
 Object.assign(sources, {
   "jaffe6-1.4": {

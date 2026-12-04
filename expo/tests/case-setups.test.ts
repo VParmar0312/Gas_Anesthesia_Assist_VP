@@ -1375,3 +1375,12 @@ test("M-J14.0 office-based setups carry Jaffe's key facts", () => {
   );
   assert.equal(caseSetups.filter((x) => x.jaffeSection === "14.0").length, 3);
 });
+
+test("M-J15.0 emergency procedure cards carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(g("setup-emergency-cricothyrotomy").procedure, /12–15 cm/);
+  assert.match(g("setup-emergency-pericardiocentesis").summary, /2\.5 cm/);
+  assert.match(g("setup-emergency-thoracostomy").preop, /auto-PEEP/);
+  assert.match(g("setup-emergency-intraosseous").procedure, /three of/);
+  assert.equal(caseSetups.filter((x) => x.jaffeSection === "15.0").length, 4);
+});

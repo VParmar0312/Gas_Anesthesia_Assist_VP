@@ -15942,6 +15942,146 @@ export const caseSetups: CaseSetup[] = [
       "setup-office-dental-rehabilitation",
     ],
   },
+  {
+    id: "setup-emergency-cricothyrotomy",
+    title:
+      "Emergency cricothyrotomy (stab, four-step, bougie-guided): procedure card",
+    aliases: [
+      "cricothyrotomy",
+      "emergency surgical airway",
+      "CICO",
+      "cannot intubate cannot oxygenate",
+      "scalpel bougie tube",
+      "front of neck access",
+    ],
+    summary:
+      "For the hypoxic patient who cannot be ventilated by mask or LMA and cannot be intubated: identify the cricothyroid membrane, cut, keep the path open, pass a 6.0 tube, inflate, confirm with capnography, secure.",
+    jaffeSection: "15.0",
+    procedure:
+      "Stab technique: identify the cricothyroid membrane between thyroid and cricoid; 2–3 cm transverse or vertical skin incision; 2.5 cm single stab through the membrane; turn the reversed scalpel handle 90° in the wound to open it; pass a tracheostomy tube or 6.0 ETT; inflate; ventilate. Four-step: right-handed operator on the patient's left, head and neck extended; nondominant hand stabilizes the larynx and finds the membrane; one 2.5 cm transverse stab through skin and membrane with the blade left in; tracheal hook (a bent 16-gauge needle can serve) lifts the cricoid; remove the blade, insert the tube, remove the hook. Bougie-guided: 3 cm skin incision (vertical if landmarks are unclear), finger palpates the membrane, 2.5 cm horizontal incision through it, coudé bougie inserted feeling for tracheal clicks and carinal hang-up (carina 12–15 cm from skin), hemostat dilates, tube railroaded over the bougie (6.0 or larger over an adult 15 Fr bougie; pediatric 10 Fr for 4.0–5.5 tubes), bougie removed.",
+    preop:
+      "Indication: can't intubate, can't oxygenate. Decide early; the failed-airway crisis card covers the sequence leading here.",
+    room: "Scalpel with no. 11 blade (or central line kit scalpel and hemostat), 6.0 cuffed ETT or tracheostomy tube, tracheal hook, bougie, syringe for the cuff, skin prep (alcohol, chlorhexidine or povidone-iodine), capnography; prep only if time permits.",
+    airway:
+      "The airway is created through the neck; oxygenate from above if any route works while preparing. After placement: inflate the cuff, ventilate, and confirm with capnography whenever possible.",
+    maintenance:
+      "Continue ventilation and oxygenation through the new tube; resuscitate as needed; treat the cause of the airway failure.",
+    positioning:
+      "Supine with the head and neck extended; right-handed operator on the patient's left for the four-step technique (any side or the head for the bougie technique).",
+    concerns:
+      "Misplacement (subcutaneous or paratracheal), bleeding, posterior tracheal wall injury, tube dislodgement, delay in starting the procedure.",
+    postop:
+      "Secure the tube; CXR; surgical review for formal tracheostomy or revision once the patient is stable.",
+    sources: ["jaffe6-15.0"],
+    related: [
+      "failed-airway",
+      "setup-tracheostomy",
+      "setup-emergency-thoracostomy",
+    ],
+  },
+  {
+    id: "setup-emergency-pericardiocentesis",
+    title:
+      "Emergency pericardiocentesis (landmark and ultrasound-guided): procedure card",
+    aliases: [
+      "pericardiocentesis",
+      "cardiac tamponade needle",
+      "subxiphoid pericardiocentesis",
+      "parasternal pericardiocentesis",
+      "tamponade PEA",
+    ],
+    summary:
+      "For severe hypotension with tamponade physiology (distant heart sounds, pulsus paradoxus, raised CVP, low-voltage ECG or electrical alternans, PEA): an 18-gauge spinal needle 2.5 cm below and left of the xiphoid, under 45° toward the left shoulder, aspirating; BP should rise as soon as fluid comes out.",
+    jaffeSection: "15.0",
+    procedure:
+      "Landmark subxiphoid: point 1 inch (2.5 cm) below the xiphoid and 1 inch left of midline; prep; 18-gauge spinal needle on a syringe (stopcock) advanced under the rib toward the left shoulder at 45° or less, aspirating; head of bed 30–45° if hemodynamics allow, otherwise supine; lidocaine 1–2% 5–10 mL along the track if time allows. Ultrasound-guided (subxiphoid four-chamber or short-axis view, or parasternal 4th–5th interspace at the left sternal border with the needle at 90° toward the back, avoiding pleura, lung and vessels, using color Doppler): needle beside the probe in the same plane (in- or out-of-plane), tip watched into the fluid (the subxiphoid path may cross the liver); if unsure of the tip, stop or inject 1–3 mL agitated saline; withdraw fluid or open the stopcock to air; remove once hemodynamics improve. Ultrasound guidance needs a skilled ultrasonographer and prior precepted hands-on training; without them, call for one.",
+    preop:
+      "Tamponade is a clinical diagnosis: hypotension not explained by drugs, auto-PEEP or tension pneumothorax, with dyspnea, tachypnea, tachycardia, narrow pulse pressure or pulsus paradoxus, raised CVP and JVD, distant heart sounds, low voltage or electrical alternans, equalized diastolic pressures (RAP ≈ RVEDP ≈ PAD ≈ PAOP), and TEE or TTE confirmation (swinging heart, RA systolic and RV diastolic collapse, septal shift, respiratory variation across the valves, plethoric IVC). Filling pressures look high while preload is very low. Stable patients with an effusion do not need emergency drainage.",
+    room: "10–60 mL syringes, 18-gauge spinal needle (5-inch) or Tuohy or longest 18-gauge catheter, three-way stopcock, prep, sterile gloves, lidocaine 1–2% with a 25-gauge 3-inch needle, ultrasound machine with sterile sheath and gel; ECG, arterial pressure if available; resuscitation drugs.",
+    airway:
+      "Support oxygenation; positive-pressure ventilation lowers venous return further in tamponade, so expect hypotension with induction or increased airway pressure.",
+    maintenance:
+      "Maintain preload and heart rate while preparing; continue resuscitation (PEA arrest is possible); drain until hemodynamics improve.",
+    positioning:
+      "Head up 30–45° (or slight left lateral) if hemodynamics allow to pool fluid; supine during compressions or instability; supine or Trendelenburg for the parasternal approach.",
+    concerns:
+      "Cardiac puncture, coronary or internal mammary injury, liver puncture (subxiphoid), pneumothorax (parasternal), arrhythmias, reaccumulation of fluid.",
+    postop:
+      "Watch for reaccumulation; cardiology or surgical consult for formal evaluation and a pericardial drain.",
+    sources: ["jaffe6-15.0"],
+    related: [
+      "setup-pericardiectomy",
+      "arrest",
+      "setup-emergency-thoracostomy",
+    ],
+  },
+  {
+    id: "setup-emergency-thoracostomy",
+    title:
+      "Emergency needle or catheter thoracostomy for tension pneumothorax (landmark and ultrasound): procedure card",
+    aliases: [
+      "needle decompression",
+      "needle thoracostomy",
+      "tension pneumothorax",
+      "catheter thoracostomy",
+      "lung ultrasound pneumothorax",
+    ],
+    summary:
+      "Severe hypotension and hypoxemia with high airway pressure and an absent, hyperresonant hemithorax: first disconnect the circuit to rule out auto-PEEP, then a 16-gauge 5 cm catheter over the upper border of the rib in the 2nd interspace midclavicular (or 4th–5th interspace anterior or midaxillary); a chest tube follows later.",
+    jaffeSection: "15.0",
+    procedure:
+      "Find the 2nd intercostal space from the angle of Louis and enter in the midclavicular line, or use the 4th–5th space in the anterior or midaxillary line (anterior axillary line drawn down from the axillary fold to at or above the nipple line); prep; enter over the upper border of the lower rib (the neurovascular bundle runs under the upper rib); a rush of air and immediate hemodynamic improvement confirm; remove the needle and hold the catheter until a chest tube is placed. A chest tube is still needed (tension relieved, pneumothorax remains), placed later by someone skilled. Ultrasound (lung ultrasound over 90% sensitive and specific): least dependent area (3rd–5th interspace midclavicular when supine), 6 cm depth, probe marker toward the head; lung sliding or seashore sign in M-mode rules out a large pneumothorax under the probe; bar code sign or a lung point indicates pneumothorax; A-lines alone are indeterminate (CXR, CT or proceed). Ultrasound guidance needs a skilled ultrasonographer and prior precepted hands-on training; without them, call for one.",
+    preop:
+      "Picture: dyspnea, tachypnea, tachycardia, syncope, rising airway pressure, reduced chest movement and breath sounds, hyperresonance, widened interspaces, hypotension, raised (artificially high) CVP; PEA in severe cases as venous return stops. Rule out auto-PEEP first (especially with bilateral signs) by disconnecting the tube from the ventilator or bag and letting the patient exhale: improvement makes the diagnosis (except with a ball-valve airway lesion). Exclude tamponade.",
+    room: "16-gauge needle or catheter about 5 cm long (or a 16-gauge single-lumen CVP kit), prep, ultrasound with linear, curvilinear or phased-array probe; chest tube set for later.",
+    airway:
+      "Ventilate with 100% O₂; disconnect the tube from the ventilator or bag briefly to exclude auto-PEEP (let the patient exhale) before puncturing the chest.",
+    maintenance:
+      "Support circulation while decompressing; after decompression reduce airway pressures as possible and arrange a chest tube.",
+    positioning:
+      "Supine; for the 4th–5th interspace in the anterior or midaxillary line the arm is moved out of the way; the probe scans the least dependent chest when ultrasound is used.",
+    concerns:
+      "Lung laceration (remove the needle once hemodynamics or ventilation improve), intercostal vessel injury, catheter kinking or dislodgement, missed diagnosis (auto-PEEP, tamponade), recurrent tension.",
+    postop:
+      "A chest tube is still required (the pneumothorax remains after the tension is relieved), placed in a controlled setting by someone skilled; CXR; continued monitoring for recurrence.",
+    sources: ["jaffe6-15.0"],
+    related: [
+      "setup-emergency-pericardiocentesis",
+      "setup-emergency-cricothyrotomy",
+      "hypoxia",
+    ],
+  },
+  {
+    id: "setup-emergency-intraosseous",
+    title: "Emergency intraosseous access (EZ-IO): procedure card",
+    aliases: [
+      "intraosseous access",
+      "IO access",
+      "EZ-IO",
+      "tibial IO",
+      "humeral IO",
+    ],
+    summary:
+      "When immediate vascular access is needed and peripheral or central access fails: choose the needle by size (red 15 mm under 40 kg, blue 25 mm over 40 kg, yellow 45 mm for large patients or humerus), drill until the pop, confirm with three of four signs, secure, flush 10 mL saline (lidocaine first if the patient feels pain).",
+    jaffeSection: "15.0",
+    procedure:
+      "Open the clamp, prime the EZ-Connect and purge air; identify and clean the site; choose the 15-gauge needle (red 15 mm for under 40 kg; blue 25 mm over 40 kg; yellow 45 mm over 40 kg with excess tissue or the humerus); remove the cap; push through skin to bone (at least 5 mm of catheter visible); squeeze the trigger with gentle steady pressure until the sudden give (too much force stalls the driver); humerus: advance 2 cm after bone contact; adults: hub to skin; change sites rather than retry the same one. Remove driver and stylet; confirm with at least three of: catheter stability, aspiration, drug effect, adequate flow. Secure with the EZ-stabilizer or rolled gauze on both sides under film. Do not attach a syringe directly to the hub except to draw blood. Flush with 10 mL saline in adults (weight-based in children); lidocaine 0.2–1 mg/kg IO slowly first in patients who respond to pain. Removal: Luer syringe, rotate clockwise with traction; do not rock or bend.",
+    preop:
+      "Indication: immediate access needed, peripheral and central routes not possible, and endotracheal drugs not enough. Contraindications: burn, infection or fracture of the chosen bone, a joint replacement at the site, or unclear landmarks.",
+    room: "EZ-IO power driver and needles (red, blue, yellow), EZ-Connect extension, saline, lidocaine, EZ-stabilizer or gauze and film; pressure bag for flow.",
+    airway:
+      "As required by the resuscitation; IO access does not change airway management (endotracheal drug administration is the fallback when IO is impossible).",
+    maintenance:
+      "Give fluids and resuscitation drugs through the IO line with a pressure bag; watch the site for extravasation.",
+    positioning:
+      "Limb positioned for the chosen site (for example proximal tibia or humerus) and held steady during insertion; avoid a fractured, burned or infected limb.",
+    concerns:
+      "Extravasation and compartment syndrome, dislodgement, insertion through a fractured or infected bone, pain on infusion in conscious patients.",
+    postop:
+      "Replace with conventional access as soon as possible; remove by attaching a Luer syringe and rotating clockwise with traction, without rocking or bending the catheter.",
+    sources: ["jaffe6-15.0"],
+    related: ["arrest", "hemorrhage", "setup-emergency-thoracostomy"],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({
