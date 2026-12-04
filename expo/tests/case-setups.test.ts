@@ -835,3 +835,17 @@ test("M-J6.3 endovascular, thoracoabdominal and abdominal aortic setups carry Ja
   );
   assert.match(g("setup-abdominal-aorta").preop, /SBP 90–100 mm Hg/);
 });
+
+test("M-J6.3 peripheral vascular setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(g("setup-infrainguinal-bypass").airway, /target T8–T10/);
+  assert.match(
+    g("setup-infrainguinal-bypass").airway,
+    /no vasoconstrictor in diabetics/,
+  );
+  assert.match(g("setup-arterial-embolectomy").procedure, /within 4–6 h/);
+  assert.match(
+    g("setup-venous-thrombectomy").airway,
+    /positive pressure ventilation may reduce pulmonary embolism/,
+  );
+});

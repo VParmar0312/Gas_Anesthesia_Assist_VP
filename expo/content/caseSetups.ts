@@ -6876,6 +6876,140 @@ export const caseSetups: CaseSetup[] = [
       "setup-damage-control-laparotomy",
     ],
   },
+  {
+    id: "setup-infrainguinal-bypass",
+    title:
+      "Infrainguinal arterial bypass (femoral-popliteal, femoral-distal): case setup",
+    aliases: [
+      "fem-pop bypass",
+      "femoral popliteal bypass",
+      "femoral distal bypass",
+      "infrainguinal bypass",
+      "lower extremity bypass",
+      "tibial bypass",
+    ],
+    summary:
+      "Assume CAD; regional anesthesia may favor graft survival (no mortality difference); stable hemodynamics, normothermia and normovolemia; avoid overhydration with neuraxial blocks.",
+    jaffeSection: "6.3",
+    procedure:
+      "For limb salvage (gangrene, ulcer, rest pain), less often claudication: groin exposure of the inflow artery, distal target at or below the knee to the ankle, saphenous (or arm) vein harvest, tunnelled conduit; heparin 10,000 U before the distal then proximal anastomosis; completion arteriogram; partial reversal. 2–5 h; blood loss 200–300 mL; ICU possible for 24 h; MI 5–12%; mortality 2–4%. Cefazolin 2 g (3 g over 120 kg).",
+    preop:
+      "Peripheral vascular patients: CAD, hypertension, diabetes (silent ischemia, labile BP, gastroparesis), cerebrovascular disease (document deficits), COPD, renal artery disease. ECG; CXR, PFT and ABG help choose regional versus GA. Diabetics: half the usual morning insulin once a dextrose infusion is running; frequent glucose checks. Ask about anticoagulants and antiplatelet agents and bleeding; Hct, platelets, PT and PTT as needed. Continue usual medications. Midazolam 0.5–2 mg IV (conservative in the elderly); fentanyl 25–50 mcg IV for ischemic pain; no IM injections on anticoagulants. Acetaminophen 1000 mg PO.",
+    room: "Standard monitors with ST analysis; arterial line for severe cardiopulmonary disease or brittle diabetes; CVP, PA catheter or TEE only for poor LV function, recent MI or severe valve disease. IV 14–16 gauge × 1; balanced salt 3–5 mL/kg/h; warm fluids, forced-air warming; urine 0.5–1 mL/kg/h.",
+    airway:
+      "Regional or GA. Regional needs normal coagulation and no heparin (including LMWH) or thrombolytics; follow ASRA guidance (Jaffe: heparin at least 1 h after neuraxial manipulation; check coagulation before catheter removal; normal PTT on minidose heparin; bloody epidural tap, remove and replace at another interspace). Give 500–1000 mL crystalloid before the block (but too much causes CHF when the sympathectomy wears off); target T8–T10; operative side down helps. Spinal: 1% hyperbaric tetracaine 6–10 mg or 0.75% bupivacaine 10–15 mg, ± epinephrine 0.2 mg (about 50% longer) or phenylephrine 5 mg (about 100% longer), no vasoconstrictor in diabetics; avoid large hyperbaric doses (cauda equina). Continuous spinal: 20 gauge catheter through an 18 gauge Tuohy, redose every 60–80 min or when BP rises. Epidural: 2% lidocaine with epinephrine 1:200,000 or 0.5% bupivacaine titrated to T8–T10. GA: slow induction after preoxygenation, fentanyl 1–3 mcg/kg in increments and divided propofol, or etomidate 0.2 mg/kg with fentanyl 100–200 mcg for poor LV function; full intubating dose of vecuronium or rocuronium.",
+    maintenance:
+      "GA: fentanyl 1–2 mcg/kg/h with inhaled agent; relaxation not needed after intubation; usually little hemodynamic change. Emergence hypertension: NTG 0.1–4.0 or nitroprusside 0.25–5.0 mcg/kg/min, esmolol 10 mg increments or 50–200 mcg/kg/min. Pad diabetic limbs (skin ischemia).",
+    positioning:
+      "Supine with the leg prepped for vein harvest; pad pressure points carefully (diabetic skin ischemia) and protect the eyes.",
+    concerns:
+      "Myocardial ischemia, CHF from fluid after the block wears off, graft occlusion with hypothermia or vasoconstriction, bleeding on heparin, neuraxial hematoma risk with anticoagulation.",
+    postop:
+      "Extubate on standard criteria. Avoid overhydration (CHF as the epidural sympathectomy fades) but keep normovolemic and warm (vasoconstriction limits graft outflow). Epidural or spinal opioid or PCA; multimodal analgesia; ondansetron. Hct; CXR if a central line was placed.",
+    sources: ["jaffe6-6.3"],
+    related: [
+      "setup-arterial-embolectomy",
+      "setup-abdominal-aorta",
+      "setup-lumbar-sympathectomy",
+    ],
+  },
+  {
+    id: "setup-arterial-embolectomy",
+    title: "Arterial embolectomy (acute limb ischemia): case setup",
+    aliases: [
+      "embolectomy",
+      "femoral embolectomy",
+      "acute limb ischemia",
+      "Fogarty embolectomy",
+      "brachial embolectomy",
+      "thrombectomy arterial",
+    ],
+    summary:
+      "Heparinized at diagnosis, often AF or recent MI; plan for reperfusion acidosis, hyperkalemia and myoglobinuria; cardiac causes dominate a 10–40% mortality.",
+    jaffeSection: "6.3",
+    procedure:
+      "Groin exposure of the common, superficial and deep femoral arteries (brachial for the arm); embolectomy catheters passed distally, ± angioscopy; arteriogram; distal exploration for residual thrombus. Necrosis can start within 4–6 h; revascularization after 8–12 h is less effective. 1–4 h; blood loss 100–300 mL; reocclusion 20%, recurrent emboli 6–45%, amputation 5–10%; ICU may be needed for cardiac and metabolic monitoring and compartment syndrome. Cefazolin 2 g.",
+    preop:
+      "Source: AF in 50–75%, LV thrombus after MI, mitral stenosis, aortic aneurysm or plaque, paradoxical embolism through a PFO. Already on heparin (neuraxial techniques usually unsuitable). Peripheral vascular patients: CAD, hypertension, diabetes (silent ischemia, labile BP, gastroparesis), cerebrovascular disease (document deficits), COPD, renal artery disease. ECG; CXR, PFT and ABG help choose regional versus GA. Diabetics: half the usual morning insulin once a dextrose infusion is running; frequent glucose checks. Ask about anticoagulants and antiplatelet agents and bleeding; Hct, platelets, PT and PTT as needed. Continue usual medications. Midazolam 0.5–2 mg IV (conservative in the elderly); fentanyl 25–50 mcg IV for ischemic pain; no IM injections on anticoagulants. Acetaminophen 1000 mg PO.",
+    room: "Standard monitors with ST analysis; arterial line for severe cardiopulmonary disease or brittle diabetes; CVP, PA catheter or TEE only for poor LV function, recent MI or severe valve disease. IV 14–16 gauge × 1; balanced salt 3–5 mL/kg/h; warm fluids, forced-air warming; urine 0.5–1 mL/kg/h.",
+    airway:
+      "Regional or GA. Regional needs normal coagulation and no heparin (including LMWH) or thrombolytics; follow ASRA guidance (Jaffe: heparin at least 1 h after neuraxial manipulation; check coagulation before catheter removal; normal PTT on minidose heparin; bloody epidural tap, remove and replace at another interspace). Give 500–1000 mL crystalloid before the block (but too much causes CHF when the sympathectomy wears off); target T8–T10; operative side down helps. Spinal: 1% hyperbaric tetracaine 6–10 mg or 0.75% bupivacaine 10–15 mg, ± epinephrine 0.2 mg (about 50% longer) or phenylephrine 5 mg (about 100% longer), no vasoconstrictor in diabetics; avoid large hyperbaric doses (cauda equina). Continuous spinal: 20 gauge catheter through an 18 gauge Tuohy, redose every 60–80 min or when BP rises. Epidural: 2% lidocaine with epinephrine 1:200,000 or 0.5% bupivacaine titrated to T8–T10. GA: slow induction after preoxygenation, fentanyl 1–3 mcg/kg in increments and divided propofol, or etomidate 0.2 mg/kg with fentanyl 100–200 mcg for poor LV function; full intubating dose of vecuronium or rocuronium.",
+    maintenance:
+      "GA: fentanyl 1–2 mcg/kg/h with inhaled agent; relaxation not needed after intubation; usually little hemodynamic change. Emergence hypertension: NTG 0.1–4.0 or nitroprusside 0.25–5.0 mcg/kg/min, esmolol 10 mg increments or 50–200 mcg/kg/min. Pad diabetic limbs (skin ischemia). Reperfusion of the ischemic limb lowers pH, raises K⁺ and releases myoglobin (acute tubular necrosis): ABG and potassium after flow is restored.",
+    positioning:
+      "Supine; groin, medial knee or distal leg incisions (or arm); pad pressure points and protect the eyes.",
+    concerns:
+      "Reperfusion acidosis and hyperkalemia, myoglobinuric renal failure, compartment syndrome, cardiac disease that caused the embolus, recurrent embolism.",
+    postop:
+      "Monitor potassium, acid-base, urine (myoglobin), neurovascular status and compartments; continued anticoagulation. Extubate on standard criteria. Avoid overhydration (CHF as the epidural sympathectomy fades) but keep normovolemic and warm (vasoconstriction limits graft outflow). Epidural or spinal opioid or PCA; multimodal analgesia; ondansetron. Hct; CXR if a central line was placed.",
+    sources: ["jaffe6-6.3"],
+    related: [
+      "setup-infrainguinal-bypass",
+      "setup-mitral-valve",
+      "setup-venous-thrombectomy",
+    ],
+  },
+  {
+    id: "setup-lumbar-sympathectomy",
+    title: "Lumbar sympathectomy: case setup",
+    aliases: [
+      "lumbar sympathectomy",
+      "sympathectomy for causalgia",
+      "L2 L3 ganglionectomy",
+      "sympathectomy for rest pain",
+    ],
+    summary:
+      "Uncommon: causalgia, inoperable limb ischemia, vasospasm; retroperitoneal flank, posterior (prone) or transperitoneal approach; anesthesia as for peripheral vascular surgery (regional or GA).",
+    jaffeSection: "6.3",
+    procedure:
+      "Resection of the L2–L3 sympathetic chain medial to the psoas (lateral to the aorta on the left, under the IVC on the right): anterolateral retroperitoneal oblique incision (supine, flank raised, table flexed to close), posterior lumbar approach (prone; paraspinous spasm), or transperitoneal with an aortic procedure. 2–4 h; blood loss 50–100 mL; PACU to ward. Postsympathectomy neuralgia about 50%, retrograde ejaculation with bilateral L1 resection. Cefazolin 2 g.",
+    preop:
+      "Younger patients with vasospastic disorders or causalgia; older patients with PVD. Peripheral vascular patients: CAD, hypertension, diabetes (silent ischemia, labile BP, gastroparesis), cerebrovascular disease (document deficits), COPD, renal artery disease. ECG; CXR, PFT and ABG help choose regional versus GA. Diabetics: half the usual morning insulin once a dextrose infusion is running; frequent glucose checks. Ask about anticoagulants and antiplatelet agents and bleeding; Hct, platelets, PT and PTT as needed. Continue usual medications. Midazolam 0.5–2 mg IV (conservative in the elderly); fentanyl 25–50 mcg IV for ischemic pain; no IM injections on anticoagulants. Acetaminophen 1000 mg PO.",
+    room: "Standard monitors with ST analysis; arterial line for severe cardiopulmonary disease or brittle diabetes; CVP, PA catheter or TEE only for poor LV function, recent MI or severe valve disease. IV 14–16 gauge × 1; balanced salt 3–5 mL/kg/h; warm fluids, forced-air warming; urine 0.5–1 mL/kg/h.",
+    airway:
+      "Regional or GA. Regional needs normal coagulation and no heparin (including LMWH) or thrombolytics; follow ASRA guidance (Jaffe: heparin at least 1 h after neuraxial manipulation; check coagulation before catheter removal; normal PTT on minidose heparin; bloody epidural tap, remove and replace at another interspace). Give 500–1000 mL crystalloid before the block (but too much causes CHF when the sympathectomy wears off); target T8–T10; operative side down helps. Spinal: 1% hyperbaric tetracaine 6–10 mg or 0.75% bupivacaine 10–15 mg, ± epinephrine 0.2 mg (about 50% longer) or phenylephrine 5 mg (about 100% longer), no vasoconstrictor in diabetics; avoid large hyperbaric doses (cauda equina). Continuous spinal: 20 gauge catheter through an 18 gauge Tuohy, redose every 60–80 min or when BP rises. Epidural: 2% lidocaine with epinephrine 1:200,000 or 0.5% bupivacaine titrated to T8–T10. GA: slow induction after preoxygenation, fentanyl 1–3 mcg/kg in increments and divided propofol, or etomidate 0.2 mg/kg with fentanyl 100–200 mcg for poor LV function; full intubating dose of vecuronium or rocuronium.",
+    maintenance:
+      "GA: fentanyl 1–2 mcg/kg/h with inhaled agent; relaxation not needed after intubation; usually little hemodynamic change. Emergence hypertension: NTG 0.1–4.0 or nitroprusside 0.25–5.0 mcg/kg/min, esmolol 10 mg increments or 50–200 mcg/kg/min. Pad diabetic limbs (skin ischemia).",
+    positioning:
+      "Anterolateral: supine with the flank slightly raised and the costal margin–iliac crest distance widened (flex for closure). Posterior: prone. Anterior: supine. Pad pressure points and protect the eyes.",
+    concerns:
+      "Cardiovascular disease in PVD patients, hypotension with neuraxial block, IVC or aortic injury, postoperative neuralgia.",
+    postop:
+      "Extubate on standard criteria. Avoid overhydration (CHF as the epidural sympathectomy fades) but keep normovolemic and warm (vasoconstriction limits graft outflow). Epidural or spinal opioid or PCA; multimodal analgesia; ondansetron. Hct; CXR if a central line was placed.",
+    sources: ["jaffe6-6.3"],
+    related: ["setup-infrainguinal-bypass", "setup-abdominal-aorta"],
+  },
+  {
+    id: "setup-venous-thrombectomy",
+    title: "Venous thrombectomy and thrombosed vein excision: case setup",
+    aliases: [
+      "venous thrombectomy",
+      "iliofemoral thrombectomy",
+      "phlegmasia cerulea dolens",
+      "thrombophlebitis excision",
+      "saphenous vein excision",
+    ],
+    summary:
+      "Massive DVT threatening the limb: GA with positive pressure may reduce embolism during extraction; patients are heparinized; septic phlebitis needs culture-guided antibiotics.",
+    jaffeSection: "6.3",
+    procedure:
+      "Thrombectomy: groin cutdown to the common femoral vein, heparin, transverse venotomy, extraction with forceps and Fogarty catheters, distal clot expressed with an Esmarch bandage, closure; best in young patients with a first iliofemoral thrombosis (femoral under 10 days, iliac under 3 weeks). 2–3 h; blood loss 50–250 mL; cell salvage; heparin then warfarin 1–6 months. Vein excision for thrombosed or suppurative superficial veins: longitudinal or multiple small incisions, wound packed open; 1–3 h.",
+    preop:
+      "Phlegmasia cerulea dolens (high compartment pressure, arterial insufficiency), floating thrombus at the hip, suppurative thrombophlebitis (IV lines, IV drug use), malignancy, Buerger disease. On heparin (neuraxial techniques usually unsuitable). Peripheral vascular patients: CAD, hypertension, diabetes (silent ischemia, labile BP, gastroparesis), cerebrovascular disease (document deficits), COPD, renal artery disease. ECG; CXR, PFT and ABG help choose regional versus GA. Diabetics: half the usual morning insulin once a dextrose infusion is running; frequent glucose checks. Ask about anticoagulants and antiplatelet agents and bleeding; Hct, platelets, PT and PTT as needed. Continue usual medications. Midazolam 0.5–2 mg IV (conservative in the elderly); fentanyl 25–50 mcg IV for ischemic pain; no IM injections on anticoagulants. Acetaminophen 1000 mg PO.",
+    room: "Standard monitors with ST analysis; arterial line for severe cardiopulmonary disease or brittle diabetes; CVP, PA catheter or TEE only for poor LV function, recent MI or severe valve disease. IV 14–16 gauge × 1; balanced salt 3–5 mL/kg/h; warm fluids, forced-air warming; urine 0.5–1 mL/kg/h. Red cell salvage.",
+    airway:
+      "GA with intermittent positive pressure ventilation may reduce pulmonary embolism during thrombectomy (lower venous return during extraction). Regional or GA. Regional needs normal coagulation and no heparin (including LMWH) or thrombolytics; follow ASRA guidance (Jaffe: heparin at least 1 h after neuraxial manipulation; check coagulation before catheter removal; normal PTT on minidose heparin; bloody epidural tap, remove and replace at another interspace). Give 500–1000 mL crystalloid before the block (but too much causes CHF when the sympathectomy wears off); target T8–T10; operative side down helps. Spinal: 1% hyperbaric tetracaine 6–10 mg or 0.75% bupivacaine 10–15 mg, ± epinephrine 0.2 mg (about 50% longer) or phenylephrine 5 mg (about 100% longer), no vasoconstrictor in diabetics; avoid large hyperbaric doses (cauda equina). Continuous spinal: 20 gauge catheter through an 18 gauge Tuohy, redose every 60–80 min or when BP rises. Epidural: 2% lidocaine with epinephrine 1:200,000 or 0.5% bupivacaine titrated to T8–T10. GA: slow induction after preoxygenation, fentanyl 1–3 mcg/kg in increments and divided propofol, or etomidate 0.2 mg/kg with fentanyl 100–200 mcg for poor LV function; full intubating dose of vecuronium or rocuronium.",
+    maintenance:
+      "GA: fentanyl 1–2 mcg/kg/h with inhaled agent; relaxation not needed after intubation; usually little hemodynamic change. Emergence hypertension: NTG 0.1–4.0 or nitroprusside 0.25–5.0 mcg/kg/min, esmolol 10 mg increments or 50–200 mcg/kg/min. Pad diabetic limbs (skin ischemia). Watch for pulmonary embolism during extraction; positive pressure lowers venous return and may allow more complete extraction.",
+    positioning:
+      "Supine for both: an ipsilateral groin incision for thrombectomy, or multiple small incisions along the vein for excision; pad pressure points and protect the eyes.",
+    concerns:
+      "Pulmonary embolism during extraction, bleeding on anticoagulation, sepsis with suppurative phlebitis, postthrombotic syndrome.",
+    postop:
+      "Heparin then warfarin; support stockings after vein excision. Extubate on standard criteria. Avoid overhydration (CHF as the epidural sympathectomy fades) but keep normovolemic and warm (vasoconstriction limits graft outflow). Epidural or spinal opioid or PCA; multimodal analgesia; ondansetron. Hct; CXR if a central line was placed.",
+    sources: ["jaffe6-6.3"],
+    related: ["setup-arterial-embolectomy", "setup-infrainguinal-bypass"],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({
