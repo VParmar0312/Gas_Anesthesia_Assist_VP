@@ -22,7 +22,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | H. Regional anesthesia atlas | 31 | 41 | In progress |
 | I. Program director side | 0 | 20 | Not started |
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
-| M. Case setup reference (Jaffe first) | 40 | 59 | In progress |
+| M. Case setup reference (Jaffe first) | 41 | 59 | In progress |
 | N. Guideline watch and content updates | 0 | 14 | Not started |
 | V. Verification of v1 content against the textbooks | 3 | 98 | In progress |
 | R. Continuous improvement loop | 0 | 3 | Not started |
@@ -530,7 +530,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | M-J11.1 Setups: Jaffe 11.1 Facial Cosmetic Surgery | done | 3fb70bb; expo/tests/case-setups.test.ts "M-J11.1 facial cosmetic setups carry Jaffe's key facts" | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines 2 new setups (brow lift, facial laser resurfacing); facelift, blepharoplasty, rhinoplasty (Jaffe 3.0 pages) extended with labeled 11.1 additions; otoplasty deferred to 12.8 by Jaffe; source jaffe6-11.1; TESTFLIGHT item 87 |
 | M-J11.2 Setups: Jaffe 11.2 Nonfacial Aesthetic Surgery | done | 2aaf28c; expo/tests/case-setups.test.ts "M-J11.2 nonfacial aesthetic setups carry Jaffe's key facts" | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines 7 setups (augmentation, reduction, mastopexy, brachioplasty, abdominoplasty/panniculectomy, body lift, liposuction); source jaffe6-11.2; TESTFLIGHT item 88 |
 | M-J11.3 Setups: Jaffe 11.3 Craniofacial Surgery | done | d510814; expo/tests/case-setups.test.ts "M-J11.3 craniofacial setups carry Jaffe's key facts" | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines 3 setups (facial fractures, Le Fort osteotomy, mandibular osteotomy/genioplasty); source jaffe6-11.3; TESTFLIGHT item 89 |
-| M-J11.4 Setups: Jaffe 11.4 Functional Restoration | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J11.4 Setups: Jaffe 11.4 Functional Restoration | done | 7308fb4; expo/tests/case-setups.test.ts "M-J11.4 functional restoration setups carry Jaffe's key facts" | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines 5 setups (free flap, extremity and scalp replantation, breast reconstruction, chest wall reconstruction, pressure sore); finger and hand replantation stays on the 10.1 page; source jaffe6-11.4; TESTFLIGHT item 90 |
 | M-J11.5 Setups: Jaffe 11.5 Burn Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
 | M-J12.1 Setups: Jaffe 12.1 Pediatric Neurosurgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
 | M-J12.2 Setups: Jaffe 12.2 Pediatric Ophthalmic Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
