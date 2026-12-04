@@ -23,38 +23,38 @@ studio-hq PORTFOLIO and OWNER-QUEUE, and tell me the next row.
 
 ## 2. Where things stand
 
-Run `python3 scripts/ledger.py summary` for the live table. On 4 December 2026 (end of the forty-eighth run): **196
+Run `python3 scripts/ledger.py summary` for the live table. On 4 December 2026 (end of the forty-eighth run): **197
 of 546 rows done** (A 7/7, 0 8/8, B 26/60 with B-29b in progress, C 1/26, D 39/50, E 3/37, G 41/45, H 31/41 with
-H-39 blocked on the owner, K 1/15, M 37/59, V 3/98; the rest not started).
+H-39 blocked on the owner, K 1/15, M 38/59, V 3/98; the rest not started).
 
 **Branch:** `main` holds all work (D-33): fast-forwarded to `claude/zen-hamilton-kczdm1` at the end of the
 forty-eighth run, after the checks in §3 passed. Start new branches from `main`.
 
-**This run (no new owner answers):** M-J10.2 (shoulder and arm, 7 setups), M-J10.3 (spine, 4 setups; cervical stays on the 1.3 pages), M-J10.4 (hip, pelvis, femur, 15 setups; sources `jaffe6-10.4` and `jaffe6-10.6`) and M-J10.5 (knee, 8 setups; `jaffe6-10.5`) **done**. Jaffe's apparent misprint 'epidural bupivacaine 0.0125%' was copied onto three hip pages and corrected before release in the knee commit. TESTFLIGHT-REVIEW items 82–85.
+**This run (no new owner answers):** Jaffe section 10 (orthopedics) is complete. M-J10.2 (shoulder and arm, 7 setups), M-J10.3 (spine, 4; cervical stays on the 1.3 pages), M-J10.4 (hip, pelvis, femur, 15; sources `jaffe6-10.4` and `jaffe6-10.6`), M-J10.5 (knee, 8; `jaffe6-10.5`) and M-J10.6 (lower leg, ankle, foot, amputations, fasciotomy, 19; `jaffe6-10.6`) **done**. Jaffe's apparent misprint 'epidural bupivacaine 0.0125%' was copied onto three hip pages and corrected before release. TESTFLIGHT-REVIEW items 82–86.
 
-`content/caseSetups.ts` holds **305** setups. TESTFLIGHT-REVIEW has 85 items.
+`content/caseSetups.ts` holds **324** setups. TESTFLIGHT-REVIEW has 86 items.
 
 **Siri status:** unchanged: TypeScript core done; B-29b in progress; B-29c onward waits on B-03c and EAS (GAS2-15).
 
 **Open with partial sources:** G-03, G-28 (GAS2-25), G-39a. **Blocked:** G-31 (HQ-02), H-39 (GAS2-27, owner this week).
 
-**Next rows:** M-J10.6 (lower leg, ankle, foot and other lower-extremity procedures) in Jaffe file `2042_` (Drive ID `17lpTc2uB37HDnGKGhNtcIHPmHI0W8w2v`) from raw pdftotext line about 1938 to 3700 (shared lower-extremity anesthetic section at about 3486, source `jaffe6-10.6` already in sources.ts). Then M-J11.1 (facial cosmetic) from about line 3702 of the same file. Read section text from raw pdftotext with `scratchpad/jaffe/rng.sh` (recreate if the scratchpad was cleared). H-37 still needs a size decision. E-06, M-05, H-01, H-28 to H-32 remain. C waits on the owner (D-36). Filing needs D-22 → B-03c → EAS.
+**Next rows:** M-J11.1 (facial cosmetic surgery) in Jaffe file `2042_` (Drive ID `17lpTc2uB37HDnGKGhNtcIHPmHI0W8w2v`) from raw pdftotext line about 3702 ("SECTION 11.0") to the end (4089 lines), continuing in `2175_` (Drive ID `1ERKnzsotx1egtVUh0Yg8_ni_1a5Xo2bw`). Read section text from raw pdftotext with `scratchpad/jaffe/rng.sh` (recreate if the scratchpad was cleared). H-37 still needs a size decision. E-06, M-05, H-01, H-28 to H-32 remain. C waits on the owner (D-36). Filing needs D-22 → B-03c → EAS.
 
 **Owner side, in progress:** GAS2-15 (EAS), then GAS2-20 (Anthropic); GAS2-27 (unlabeled frames). Do not ask.
-**Content review:** `ops/TESTFLIGHT-REVIEW.md` (85 items).
+**Content review:** `ops/TESTFLIGHT-REVIEW.md` (86 items).
 
 ## 3. Starting checks (expected 2026-12-04, end of the forty-eighth run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 427 of 427 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 428 of 428 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
 npm audit                      # 12 findings: 7 moderate, 5 high, 0 critical (B-06a needs Expo SDK upgrades; B-06d)
 cd ..
-python3 scripts/ledger.py summary   # 196 / 546
+python3 scripts/ledger.py summary   # 197 / 546
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
@@ -96,6 +96,7 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
 
 ## 6. Lessons learned
 
+- 2026-12-04 (48th): a chapter may point to a shared anesthetic section printed in a later chapter (10.4's femur pages use 10.6's lower-extremity section); grep the file for "Procedures covered" to find it, and cite both chapters. Never copy a figure that looks misprinted even into one page "for now": the 0.0125% bupivacaine copied onto the hip pages had to be corrected a row later. A product-copy test bans the word "withheld" anywhere in content, so clinical text must say "given after cultures", not "withheld until cultures". Summaries must not name specific blocks the chapter does not name; link them under related instead.
 - 2026-12-04 (47th): Jaffe chapters that span two Drive files need both downloaded before mapping (9.0 ran from `1676_` into `1824_`); `download_file_content` saves the PDF to the tool-results folder, so move it into the scratchpad before `pdftotext -layout`. Python `json.dumps` writes lists as `["a", "b"]`; after prettier they span lines, so edit `related` lists by locating the entry, not by matching the one-line form. Write key-facts test patterns from the generated text, not from memory of it.
 - 2026-12-04 (46th): Jaffe 8.4 puts one shared anesthetic section after the last procedure and points every procedure to it; write the shared text once as constants and add each procedure's own items. A shared section's "procedures covered" list can omit a procedure printed next to it (vault suspension): cite the section that does state the anesthetic (8.2) and log the question.
 - 2026-12-04 (45th): a related id that points to a page planned for a later row fails the content test; link only to pages that exist, and add the link when the page is written. When a section refers to another section's anesthetic plan (8.1 robotic → 8.2 hysterectomy), cite both sources on the page.
