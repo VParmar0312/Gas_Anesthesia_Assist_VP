@@ -948,3 +948,16 @@ test("M-J8.4 laparoscopic gynecology setups carry Jaffe's key facts", () => {
   );
   assert.equal(caseSetups.filter((x) => x.jaffeSection === "8.4").length, 5);
 });
+
+test("M-J9.0 urology setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(g("setup-turp").airway, /bupivacaine 12 mg in 7\.5% dextrose/);
+  assert.match(g("setup-turp").maintenance, /3% saline 100 mL over 1–2 h/);
+  assert.match(g("setup-cystoscopy").airway, /no succinylcholine/);
+  assert.match(g("setup-cystoscopy").maintenance, /above T10/);
+  assert.match(g("setup-open-prostatectomy").preop, /4 U for over 80 g/);
+  assert.match(g("setup-nephrectomy").maintenance, /Mannitol 0\.5 g\/kg/);
+  assert.match(g("setup-cystectomy").airway, /T4 sensory level/);
+  assert.match(g("setup-robotic-prostatectomy").maintenance, /right mainstem/);
+  assert.equal(caseSetups.filter((x) => x.jaffeSection === "9.0").length, 16);
+});

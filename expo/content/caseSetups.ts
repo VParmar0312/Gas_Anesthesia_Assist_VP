@@ -8449,6 +8449,609 @@ export const caseSetups: CaseSetup[] = [
       "setup-lap-hysterectomy",
     ],
   },
+  {
+    id: "setup-cystoscopy",
+    title:
+      "Cystoscopy and transurethral bladder procedures (TURBT, fulguration, stone extraction, stricture incision): case setup",
+    aliases: [
+      "cystoscopy",
+      "urethroscopy",
+      "TURBT",
+      "transurethral resection of bladder tumor",
+      "bladder biopsy",
+      "retrograde pyelogram",
+      "cystolitholapaxy",
+      "urethral stricture incision",
+    ],
+    summary:
+      "Short, often outpatient lithotomy cases: topical lidocaine for simple cystoscopy, spinal (sacral to T9–T10) or GA with an LMA for longer work; no succinylcholine in paralyzed patients, and prevent autonomic hyperreflexia with high cord injuries.",
+    jaffeSection: "9.0",
+    procedure:
+      "Cystoscope or resectoscope through the urethra in lithotomy: inspection and biopsy, retrograde pyelography, urine collection or ureteral catheter placement, piecemeal resection of tumors with cutting current and coagulation of the base, fulguration of bleeders, instillation of oxychlorosene or formalin for interstitial or hemorrhagic cystitis, stone extraction (fragmented with a mechanical, electrohydraulic, ultrasonic or holmium or pulsed-dye laser lithotrite), dilation or endoscopic incision of urethral strictures. X-ray, fluoroscopy and electrocautery. Diagnostic about 15 min, therapeutic about 1 h; blood loss none to 100 mL; cefazolin 2 g IV. Bleeding 10%, infection 5%, perforation 2%, retained stones 2%; pain score 1; home from PACU.",
+    preop:
+      "All ages. Bladder tumor patients are usually older with CAD, CHF, PVD, cerebrovascular disease, COPD or renal impairment: find and treat these before anesthesia. Paraplegic and quadriplegic patients form more stones and come for repeated cystoscopies: ask about autonomic hyperreflexia (flushing, headache, nasal stuffiness with voiding or stimuli below the injury); contractures and pressure sores complicate positioning. Tests per history. Lorazepam 1–2 mg PO 1–2 h before, or midazolam 1–2 mg IV.",
+    room: "Standard monitors. IV 18 gauge × 1; balanced salt 1–3 mL/kg/h (zero-balance approach); blood loss usually minimal. Fluoroscopy with lead protection; electrocautery.",
+    airway:
+      "Topical 2% lidocaine jelly suits simple cystoscopy. Longer work needs spinal, continuous lumbar epidural or GA: sacral block for urethral work, T9–T10 for the bladder, up to T8 for the ureters; spinal 0.75% bupivacaine 10–12 mg; for cases under 1 h consider 0.75% bupivacaine 7.5 mg, 1.5% mepivacaine 45 mg or 10% procaine 100–150 mg (lidocaine works, but transient neurologic symptoms reach about 30% in lithotomy). Epidural 1.5–2% lidocaine with epinephrine 5 mcg/mL 15–25 mL, then 5–10 mL boluses, with IV sedation. GA: standard induction; intubation often unnecessary (consider an LMA); no succinylcholine in paraplegic or quadriplegic patients (hyperkalemia → VF or asystole).",
+    maintenance:
+      "Inhalational anesthesia (N₂O, sevoflurane or desflurane) for short cases, or propofol 100–200 mcg/kg/min with N₂O ± volatile ± remifentanil. Relaxation is not essential; long-acting opioids are unnecessary because pain is usually minimal. Autonomic hyperreflexia: with spinal cord injury above T10 (Jaffe; milder when the lesion is below T5), stimulation below the lesion can cause severe hypertension, bradycardia, arrhythmias and cardiac arrest. GA, spinal or epidural prevent it; if it occurs, deepen the anesthetic and give IV antihypertensives as needed (nitroprusside 0.5–5 mcg/kg/min, labetalol 5–10 mg or phentolamine 2–5 mg).",
+    positioning:
+      "Lithotomy. Check and pad pressure points and protect the eyes. In lithotomy the peroneal nerve can be compressed at the lateral fibular head (foot drop with numbness over the dorsum of the foot: get a neurology consult). Expect hypotension when the legs come down: 200–500 mL balanced salt or ephedrine 5 mg IV.",
+    concerns:
+      "Hypotension when the legs come down; autonomic hyperreflexia; bladder perforation (shoulder pain when awake; under GA unexplained hypertension, tachycardia, rarely hypotension); fever and bacteremia; peroneal nerve injury.",
+    postop:
+      "Pain is usually mild: acetaminophen 1000 mg, fentanyl 25–50 mcg IV, ketorolac 15–30 mg IM or IV. PONV protocol; early feeding, catheter removal and walking. Irrigate tubes and catheters to clear clots.",
+    sources: ["jaffe6-9.0"],
+    related: ["setup-ureteroscopy", "setup-turp", "setup-cystectomy"],
+  },
+  {
+    id: "setup-ureteroscopy",
+    title:
+      "Ureteroscopy and nephroscopy (stone extraction, laser lithotripsy, ureteral stricture, stent): case setup",
+    aliases: [
+      "ureteroscopy",
+      "URS",
+      "laser lithotripsy",
+      "ureteral stone",
+      "ureteral stent",
+      "holmium laser",
+      "ureteral stricture balloon",
+      "nephroscopy",
+    ],
+    summary:
+      "Lithotomy, usually outpatient: spinal to T8 or GA (LMA often enough); the shared transurethral plan applies, including autonomic hyperreflexia precautions for cord-injured stone formers.",
+    jaffeSection: "9.0",
+    procedure:
+      "Ureteroscope through the urethra, bladder and ureteral orifice up to the kidney to inspect the ureter and collecting system; stones are basketed or fragmented (mechanical, electrohydraulic, ultrasonic, holmium or pulsed-dye laser); ureteral strictures are balloon-dilated or incised (Acucise cutting balloon); a temporary ureteral stent is left after most cases. Fluoroscopy. About 45 min diagnostic, about 1 h therapeutic; blood loss minimal; cefazolin 2 g IV. Infection 5%, ureteral perforation under 5%; pain score 1; home from PACU.",
+    preop:
+      "All ages. Bladder tumor patients are usually older with CAD, CHF, PVD, cerebrovascular disease, COPD or renal impairment: find and treat these before anesthesia. Paraplegic and quadriplegic patients form more stones and come for repeated cystoscopies: ask about autonomic hyperreflexia (flushing, headache, nasal stuffiness with voiding or stimuli below the injury); contractures and pressure sores complicate positioning. Tests per history. Lorazepam 1–2 mg PO 1–2 h before, or midazolam 1–2 mg IV.",
+    room: "Standard monitors. IV 18 gauge × 1; balanced salt 1–3 mL/kg/h (zero-balance approach). Fluoroscopy with lead protection; holmium or pulsed-dye laser lithotrite when stones need fragmenting.",
+    airway:
+      "Topical 2% lidocaine jelly suits simple cystoscopy. Longer work needs spinal, continuous lumbar epidural or GA: sacral block for urethral work, T9–T10 for the bladder, up to T8 for the ureters; spinal 0.75% bupivacaine 10–12 mg; for cases under 1 h consider 0.75% bupivacaine 7.5 mg, 1.5% mepivacaine 45 mg or 10% procaine 100–150 mg (lidocaine works, but transient neurologic symptoms reach about 30% in lithotomy). Epidural 1.5–2% lidocaine with epinephrine 5 mcg/mL 15–25 mL, then 5–10 mL boluses, with IV sedation. GA: standard induction; intubation often unnecessary (consider an LMA); no succinylcholine in paraplegic or quadriplegic patients (hyperkalemia → VF or asystole).",
+    maintenance:
+      "Inhalational anesthesia (N₂O, sevoflurane or desflurane) for short cases, or propofol 100–200 mcg/kg/min with N₂O ± volatile ± remifentanil. Relaxation is not essential; long-acting opioids are unnecessary because pain is usually minimal. Autonomic hyperreflexia: with spinal cord injury above T10 (Jaffe; milder when the lesion is below T5), stimulation below the lesion can cause severe hypertension, bradycardia, arrhythmias and cardiac arrest. GA, spinal or epidural prevent it; if it occurs, deepen the anesthetic and give IV antihypertensives as needed (nitroprusside 0.5–5 mcg/kg/min, labetalol 5–10 mg or phentolamine 2–5 mg).",
+    positioning:
+      "Lithotomy. Check and pad pressure points and protect the eyes. In lithotomy the peroneal nerve can be compressed at the lateral fibular head (foot drop with numbness over the dorsum of the foot: get a neurology consult). Expect hypotension when the legs come down: 200–500 mL balanced salt or ephedrine 5 mg IV.",
+    concerns:
+      "Hypotension when the legs come down; autonomic hyperreflexia; bladder or ureteral perforation (shoulder pain when awake; under GA unexplained hypertension, tachycardia, rarely hypotension); fever and bacteremia; peroneal nerve injury.",
+    postop:
+      "Pain is usually mild: acetaminophen 1000 mg, fentanyl 25–50 mcg IV, ketorolac 15–30 mg IM or IV. PONV protocol; early feeding, catheter removal and walking. Irrigate tubes and catheters to clear clots.",
+    sources: ["jaffe6-9.0"],
+    related: [
+      "setup-cystoscopy",
+      "setup-percutaneous-nephrolithotomy",
+      "setup-pyeloplasty",
+    ],
+  },
+  {
+    id: "setup-percutaneous-nephrolithotomy",
+    title: "Percutaneous nephrostomy and nephrolithotomy: case setup",
+    aliases: [
+      "PCNL",
+      "percutaneous nephrolithotomy",
+      "percutaneous nephrostomy",
+      "nephroscopy percutaneous",
+      "staghorn stone",
+    ],
+    summary:
+      "Prone or flank access through the costovertebral angle for upper-tract stones: 2–3 h with about 500 mL blood loss; Jaffe's transurethral plan (spinal, epidural or GA) plus careful prone or lateral positioning.",
+    jaffeSection: "9.0",
+    procedure:
+      "Used when the renal pelvis, calyces or upper ureter are easier to reach percutaneously than transurethrally (kidney or upper ureteral stones, UPJ obstruction). Prone or flank; stab incision at the costovertebral angle; tube into the kidney under fluoroscopy; nephroscope, catheters and stents. 2–3 h; blood loss about 500 mL; cefazolin 2 g IV. Mortality under 1%; bleeding 10%, infection 5%, perforation 2%, retained stones 2%; pain score 3. Tubes and catheters are irrigated afterward to clear clots.",
+    preop:
+      "All ages. Bladder tumor patients are usually older with CAD, CHF, PVD, cerebrovascular disease, COPD or renal impairment: find and treat these before anesthesia. Paraplegic and quadriplegic patients form more stones and come for repeated cystoscopies: ask about autonomic hyperreflexia (flushing, headache, nasal stuffiness with voiding or stimuli below the injury); contractures and pressure sores complicate positioning. Tests per history. Lorazepam 1–2 mg PO 1–2 h before, or midazolam 1–2 mg IV.",
+    room: "Standard monitors; invasive monitoring per history. IV 18 gauge × 1 (Jaffe's transurethral plan) with blood loss of about 500 mL in mind; balanced salt 1–3 mL/kg/h. Fluoroscopy with lead protection.",
+    airway:
+      "Topical 2% lidocaine jelly suits simple cystoscopy. Longer work needs spinal, continuous lumbar epidural or GA: sacral block for urethral work, T9–T10 for the bladder, up to T8 for the ureters; spinal 0.75% bupivacaine 10–12 mg; for cases under 1 h consider 0.75% bupivacaine 7.5 mg, 1.5% mepivacaine 45 mg or 10% procaine 100–150 mg (lidocaine works, but transient neurologic symptoms reach about 30% in lithotomy). Epidural 1.5–2% lidocaine with epinephrine 5 mcg/mL 15–25 mL, then 5–10 mL boluses, with IV sedation. GA: standard induction; intubation often unnecessary (consider an LMA); no succinylcholine in paraplegic or quadriplegic patients (hyperkalemia → VF or asystole).",
+    maintenance:
+      "Inhalational anesthesia (N₂O, sevoflurane or desflurane) for short cases, or propofol 100–200 mcg/kg/min with N₂O ± volatile ± remifentanil. Relaxation is not essential; long-acting opioids are unnecessary because pain is usually minimal. Autonomic hyperreflexia: with spinal cord injury above T10 (Jaffe; milder when the lesion is below T5), stimulation below the lesion can cause severe hypertension, bradycardia, arrhythmias and cardiac arrest. GA, spinal or epidural prevent it; if it occurs, deepen the anesthetic and give IV antihypertensives as needed (nitroprusside 0.5–5 mcg/kg/min, labetalol 5–10 mg or phentolamine 2–5 mg).",
+    positioning:
+      "Lateral: axillary roll, arm abduction under 90° (brachial plexus). The kidney rest and table flexion can drop BP, possibly from caval compression: position gradually with vasopressors and moderate IV volume. Prone (dorsal approach): recheck eyes and pressure points repeatedly and leave the abdomen free. (Positioning advice from Jaffe's nephrectomy section.)",
+    concerns:
+      "Bleeding (10%); autonomic hyperreflexia; bladder perforation (shoulder pain when awake; under GA unexplained hypertension, tachycardia, rarely hypotension); fever and bacteremia; peroneal nerve injury.",
+    postop:
+      "Pain score about 3: acetaminophen 1000 mg, fentanyl 25–50 mcg IV, ketorolac 15–30 mg IM or IV. Irrigate the nephrostomy tube and catheters to clear clots. PONV protocol; early feeding and walking.",
+    sources: ["jaffe6-9.0"],
+    related: ["setup-ureteroscopy", "setup-cystoscopy", "setup-nephrectomy"],
+  },
+  {
+    id: "setup-turp",
+    title:
+      "Transurethral resection of the prostate (TURP) and laser or thermal prostate procedures: case setup",
+    aliases: [
+      "TURP",
+      "transurethral resection of the prostate",
+      "bipolar TURP",
+      "photoselective vaporization of the prostate",
+      "PVP",
+      "GreenLight laser",
+      "TUVP",
+      "TUNA",
+      "TUMT",
+      "UroLift",
+      "TURP syndrome",
+    ],
+    summary:
+      "Spinal to T9 (bupivacaine 12 mg hyperbaric) keeps the patient awake for early signs of TURP syndrome; resection time is limited (Jaffe: ideally 1 h, never over 2 h); monopolar irrigants cause hypotonic hyponatremia, saline with bipolar does not; check sodium.",
+    jaffeSection: "9.0",
+    procedure:
+      "Resectoscope cuts obstructing prostatic tissue into chips and coagulates bleeders under continuous irrigation: sorbitol 2.7% with mannitol 0.54% (or glycine 1.5%) with monopolar scopes, saline with bipolar scopes (no grounding pad and no pacemaker interference). Continuous-flow scopes keep bladder pressure, and absorption, low. Glands too large to finish within 2 h go to open prostatectomy. Alternatives with little or no bleeding and less absorption: vaporization with a roller ball (TUVP, 275–300 W), photoselective laser vaporization (KTP or GreenLight; possible on anticoagulation; everyone wears laser eye protection), radiofrequency needle ablation (TUNA), microwave thermotherapy (TUMT), UroLift implants (usually local ± sedation). TURP 1–2 h, blood loss about 500 mL; thermotherapy about 1 h, none; cefazolin 2 g IV. The patient must not move (perforation, sphincter injury and incontinence). Significant bleeding 10%; irrigant absorption with hyponatremia, confusion and heart failure 2–5%; perforation needing a drain under 0.5%; return for bleeding under 5%.",
+    preop:
+      "Men 49–90 (mostly 70s–80s). Older patients with CAD, CHF, PVD, cerebrovascular disease, COPD and renal impairment from chronic obstruction. PFTs for over 50 pack-years or respiratory symptoms (ABG if VC under 80%, FEV1 under 60% or MMEF under 40% predicted; consider postponing if markedly abnormal). Assess exercise tolerance (a flight of stairs without dyspnea); ECG. Record baseline mental status. Creatinine; Hct. Continue digitalis, beta-blockers, diuretics and nitrates; midazolam 1–2 mg IV. BUN, creatinine and electrolytes (creatinine clearance if raised; normal 95–140 mL/min); no crossmatch for glands under 80 g. 1–2% of prostate cancer patients carry subclinical DIC that can become clinical after surgery. Acetaminophen 1000 mg PO; aprepitant 40 mg for severe PONV history with GA.",
+    room: "Standard monitors; invasive monitoring per history. IV 16–18 gauge × 1; balanced salt 1–3 mL/kg/h with zero-balance fluid management; blood loss is hidden in the irrigant and can be large if venous sinuses are opened. Laser eye protection for laser cases. Furosemide and 3% saline available; plan serum sodium checks.",
+    airway:
+      "Regional or GA by comorbidity and preference. Regional lets you follow mental status and catch TURP syndrome early; postdural headache is under 1% at this age. T9 level: spinal 0.75% bupivacaine 12 mg in 7.5% dextrose (1.6 mL); continuous epidural offers no advantage and may be less reliable; extra doses are rarely needed. GA: standard induction.",
+    maintenance:
+      "Standard maintenance; relaxation not mandatory, but movement must be prevented. TURP syndrome (absorbed irrigant: volume overload, hypotonic hyponatremia, glycine and its metabolites): nausea and vomiting, visual disturbance, confusion, coma, seizures, hypertension, angina, cardiovascular collapse. Absorption rises with bag height, opened venous sinuses, low venous pressure, duration and surgeon inexperience. Treatment: observation and water restriction when mild; furosemide 5–20 mg IV; 3% saline 100 mL over 1–2 h; sodium under 120 mmol/L brings severe symptoms, and the goal is to bring it back above 120. Under GA, TURP syndrome and bladder perforation may show only as hypertension and tachycardia (occasionally hypotension).",
+    positioning:
+      "Lithotomy. Check and pad pressure points and protect the eyes. In lithotomy the peroneal nerve can be compressed at the lateral fibular head (foot drop with numbness over the dorsum of the foot: get a neurology consult). Expect hypotension when the legs come down: 200–500 mL balanced salt or ephedrine 5 mg IV. Bring the legs together and down slowly and simultaneously to spare the lumbar spine.",
+    concerns:
+      "TURP syndrome; bleeding that is hard to measure; bladder perforation (shoulder pain when awake); fever, bacteremia and sepsis; hypothermia; DIC with prostate cancer; peroneal nerve injury.",
+    postop:
+      "Pain minimal: acetaminophen 1 g is often enough. Ondansetron in PONV prophylaxis. Irrigate the Foley to keep it clear of clots. Hct and electrolytes (serum sodium); blood cultures if febrile; serum osmolality, CXR and ECG with TURP syndrome.",
+    sources: ["jaffe6-9.0"],
+    related: [
+      "setup-cystoscopy",
+      "setup-open-prostatectomy",
+      "setup-hysteroscopy",
+    ],
+  },
+  {
+    id: "setup-open-prostatectomy",
+    title:
+      "Open prostatectomy (simple suprapubic or retropubic, radical retropubic): case setup",
+    aliases: [
+      "simple prostatectomy",
+      "suprapubic prostatectomy",
+      "retropubic prostatectomy",
+      "radical retropubic prostatectomy",
+      "open radical prostatectomy",
+      "RRP",
+    ],
+    summary:
+      "Older men; spinal, epidural, GA or combined to T8–T10; blood loss about 500 mL (simple) or 1500 mL (radical, mostly from the dorsal vein complex): large-bore access, arterial line often, crossmatch by gland size.",
+    jaffeSection: "9.0",
+    procedure:
+      "Simple: adenoma too large for TURP is shelled out through the anterior capsule (retropubic) or from inside the bladder (suprapubic). Radical (cancer): prostate, bladder neck, seminal vesicles and vasal ampullae with limited pelvic lymphadenectomy; bladder neck narrowed and joined to the membranous urethra over a Foley; nerve-sparing in early cancer (about 90%). Low midline extraperitoneal or Pfannenstiel incision, supine. Simple about 1 h, blood loss about 500 mL; radical 2–3 h, about 1500 mL; cefazolin 2 g IV. Bleeding 2%, DVT 2%, infection 2%, PE 1%; impotence 100% without and 20–50% with nerve sparing; lymphocele 4%. Pain score 8. Most radical prostatectomies are now robotic (see the robotic page).",
+    preop:
+      "Men 40–80. Older patients with CAD, CHF, PVD, cerebrovascular disease, COPD and renal impairment from chronic obstruction. PFTs for over 50 pack-years or respiratory symptoms (ABG if VC under 80%, FEV1 under 60% or MMEF under 40% predicted; consider postponing if markedly abnormal). Assess exercise tolerance (a flight of stairs without dyspnea); ECG. Record baseline mental status. Creatinine; Hct. Continue digitalis, beta-blockers, diuretics and nitrates; midazolam 1–2 mg IV. A bowel prep may have been done. Plan antiplatelet or anticoagulant transitions for coronary stents with the cardiologist and surgeon. Crossmatch: none for glands under 30 g, 2 U for 30–80 g, 4 U for over 80 g. Acetaminophen 1000 mg and/or gabapentin 600–1200 mg or pregabalin 150–300 mg PO 30–60 min before; aprepitant 40 mg for severe PONV history; discuss a rectus sheath catheter or epidural.",
+    room: "Standard monitors; arterial line often useful (continuous BP and pulse pressure variation); arterial and CVP lines for significant cardiopulmonary disease. IV 14–16 gauge × 1–2; balanced salt 1–3 mL/kg/h with zero-balance or goal-directed fluids.",
+    airway:
+      "Regional (spinal, continuous spinal or continuous lumbar epidural), GA or combined for open surgery, to T8–T10 by incision; regional may lower blood loss and DVT and speed bowel recovery. Spinal 0.75% bupivacaine 12 mg in 7.5% dextrose (1.6 mL). Epidural 1.5–2% lidocaine with epinephrine 5 mcg/mL 15–25 mL with IV sedation, then 5–10 mL boluses; or smaller volumes of 0.25–0.5% bupivacaine or 0.5–1% ropivacaine; epidural opioids increase urinary retention in uncatheterized patients. GA: standard induction; consider nerve blocks before incision.",
+    maintenance:
+      "Standard maintenance; ketamine 0.5 mg/kg then 0.25 mg/kg/h, especially in opioid-dependent patients. Neuraxial sympathectomy may need vasopressors or volume. Indigo carmine: falsely low SpO₂ ± hypertension, rarely allergy (rash, bronchospasm, hypotension). Watch for hemorrhage and hypothermia. Emergence: dexamethasone and ondansetron; reinforce blocks placed over 4 h earlier; IV acetaminophen if the PO dose was over 6 h earlier.",
+    positioning:
+      "Supine for open simple and retropubic radical prostatectomy; check and pad pressure points and protect the eyes. If lithotomy is used, expect hypotension when the legs come down (ephedrine 5–10 mg IV or 250 mL balanced salt) and protect the peroneal nerve.",
+    concerns:
+      "Hemorrhage (dorsal vein complex), DVT and PE, indigo carmine effects, hypothermia, lymphocele, peroneal nerve injury if in lithotomy.",
+    postop:
+      "Significant pain: hydromorphone 0.01–0.02 mg/kg IV every 10–15 min as needed or PCA; epidural infusion of dilute local anesthetic and opioid; acetaminophen ± celecoxib ± gabapentin. DVT is less frequent after regional than GA; DVT prophylaxis; early feeding, Foley care and walking; chewing gum for bowel function. Hct.",
+    sources: ["jaffe6-9.0"],
+    related: [
+      "setup-robotic-prostatectomy",
+      "setup-turp",
+      "block-rectus-sheath",
+    ],
+  },
+  {
+    id: "setup-robotic-prostatectomy",
+    title: "Robotic-assisted laparoscopic radical prostatectomy: case setup",
+    aliases: [
+      "robotic prostatectomy",
+      "RALP",
+      "RARP",
+      "da Vinci prostatectomy",
+      "laparoscopic radical prostatectomy",
+    ],
+    summary:
+      "GA with intubation and relaxation for hours in steep Trendelenburg with CO₂: recheck the tube after positioning and insufflation, no movement while docked, and watch for airway edema, raised ICP and IOP, subcutaneous emphysema and gas embolism.",
+    jaffeSection: "9.0",
+    procedure:
+      "Most laparoscopic radical prostatectomies (over 80% of radical prostatectomies in Jaffe) use the da Vinci robot: the surgeon sits at a console with a 3-D, 10× view and a bedside assistant changes instruments. Lithotomy then steep Trendelenburg; several port sites; abdominal insufflation. Prostate, seminal vesicles and pelvic nodes removed as for the open radical operation, with less blood loss than the open 1500 mL; 2–3 h for an experienced surgeon; cefazolin 2 g IV. Impotence 20–50% with nerve sparing; lymphocele 4%.",
+    preop:
+      "Men 40–80. Older patients with CAD, CHF, PVD, cerebrovascular disease, COPD and renal impairment from chronic obstruction. PFTs for over 50 pack-years or respiratory symptoms (ABG if VC under 80%, FEV1 under 60% or MMEF under 40% predicted; consider postponing if markedly abnormal). Assess exercise tolerance (a flight of stairs without dyspnea); ECG. Record baseline mental status. Creatinine; Hct. Continue digitalis, beta-blockers, diuretics and nitrates; midazolam 1–2 mg IV. Steep Trendelenburg worsens pulmonary function, and with CO₂ raises ICP and intraocular pressure: get a neurosurgical consult for intracranial lesions or VP shunts; blindness has been reported after robotic prostatectomy. Pneumoperitoneum may lower renal blood flow (postop oliguria). Crossmatch by gland size (under 30 g none, 30–80 g 2 U, over 80 g 4 U). Elderly patients with arthritis or lung disease may not tolerate the position.",
+    room: "Standard monitors ± arterial line and CVP (consider invasive monitors for nephrectomy and prostatectomy). IV 16–18 gauge × 1; balanced salt 1–3 mL/kg/h (zero-balance approach); warm fluids and humidify gases. Blood loss is hard to estimate but generally less than open.",
+    airway:
+      "GA with tracheal intubation and controlled ventilation is the technique of choice for laparoscopic and robotic urology; standard induction; consider nerve blocks before incision.",
+    maintenance:
+      "Standard maintenance with relaxation. CO₂ insufflation raises abdominal pressure: venous return and BP fall, airway pressure and PaCO₂/ETCO₂ rise, and the diaphragm shifts cephalad, which can push the tube into the right mainstem. Retroperitoneal gas causes subcutaneous emphysema that can track to the head and neck (airway compromise) and pneumothorax; gas embolism through prostatic venous sinuses has been reported. Recheck tube position after positioning and insufflation. Any patient movement with the robot docked risks visceral or vascular injury. Ketamine 0.5 mg/kg then 0.25 mg/kg/h in opioid-dependent patients. Emergence: confirm a patent airway (subcutaneous emphysema, airway edema after long steep Trendelenburg); dexamethasone and ondansetron.",
+    positioning:
+      "Lithotomy with steep Trendelenburg for several hours: check and pad pressure points and protect the eyes; long lithotomy raises peroneal nerve injury risk. Expect hypotension when the legs come down.",
+    concerns:
+      "Right mainstem intubation, hypotension and hypercarbia with insufflation, subcutaneous emphysema and airway compromise, pneumothorax, gas embolism, airway edema, raised ICP and IOP (postop vision loss), oliguria, robot malfunction, hemorrhage, peroneal and other pressure injuries.",
+    postop:
+      "Less pain than open surgery: acetaminophen ± ketorolac 30 mg IV or IM; hydromorphone 0.2–1 mg IV as needed, then PCA. Watch for upper airway obstruction from subcutaneous emphysema tracking to the head and neck. DVT prophylaxis; early feeding, catheter care and walking. Hct if blood loss was large.",
+    sources: ["jaffe6-9.0"],
+    related: [
+      "setup-open-prostatectomy",
+      "setup-robotic-gyn-oncology",
+      "setup-lap-nephrectomy",
+    ],
+  },
+  {
+    id: "setup-nephrectomy",
+    title:
+      "Open nephrectomy (simple, partial, radical, nephroureterectomy): case setup",
+    aliases: [
+      "nephrectomy",
+      "radical nephrectomy",
+      "partial nephrectomy",
+      "simple nephrectomy",
+      "nephroureterectomy",
+      "renal cell carcinoma",
+      "IVC tumor thrombus",
+    ],
+    summary:
+      "GETA in the lateral flexed position, which can drop BP through caval compression; mannitol 0.5 g/kg before renal vessel clamping; arterial line for partial nephrectomy; watch for pneumothorax; plan epidural, rectus sheath or TAP analgesia.",
+    jaffeSection: "9.0",
+    procedure:
+      "Simple (benign disease: chronic hydronephrosis, hypoplastic kidney, renovascular hypertension): dorsal lumbotomy from the 12th rib to the iliac crest; hilum ligated, kidney and proximal ureter removed. Partial (small renal cell carcinoma, angiomyolipoma, diseased duplicated moiety): flank incision over or between the 11th and 12th ribs; renal vessel control and ice-slush hypothermia if bleeding is heavy; collecting system closed; hemostatic agents on the cut surface. Radical (renal cell carcinoma): kidney in Gerota fascia with the proximal two thirds of the ureter and paracaval or para-aortic nodes, transabdominal or flank, vessels controlled early; renal vein or IVC thrombus means more bleeding and complications, and thrombus reaching far up the cava or the right atrium needs cardiac surgeons, often with CPB and hypothermia. Nephroureterectomy (urothelial cancer): adds the whole ureter with a bladder cuff, through an extended flank or two incisions, often laparoscopic kidney plus open distal ureter with a second prep and drape. Cefazolin 2 g IV.",
+    preop:
+      "Any age. Renal insufficiency from the underlying disease or renovascular hypertension; older patients with CAD, CHF, PVD, cerebrovascular disease and COPD. Open flank incisions raise postop pulmonary complications: plan respiratory therapy with asthma or COPD. Polycythemia can accompany polycystic kidney disease or renal cell carcinoma; consider autologous donation. Hct, electrolytes, BUN, creatinine. Discuss a rectus sheath catheter or thoracic epidural; acetaminophen 1000 mg, ± celecoxib 200 mg, ± gabapentin 300 mg PO; aprepitant 40 mg for a history of severe PONV.",
+    room: "Standard monitors and urinary catheter; arterial line for partial nephrectomy, CVP for partial nephrectomy of a solitary kidney, invasive monitoring otherwise per history. IV 14–16 gauge × 1; balanced salt 2–5 mL/kg/h; warm all fluids; goal-directed fluid management.",
+    airway:
+      "GETA is recommended. Spinal or epidural alone is a poor fit for open kidney surgery (awkward position, discomfort from diaphragmatic stimulation); consider GA combined with neuraxial opioids. Standard induction; consider nerve blocks before incision.",
+    maintenance:
+      'Standard maintenance. The intraperitoneal approach needs more vasopressor and fluid; the surgeon may ask to limit N₂O (bowel distension). Mannitol 0.5 g/kg is often given before renal vessel occlusion (Jaffe adds "20 min maximum"). Indigo carmine raises BP and SVR; methylene blue lowers BP. Emergence: dexamethasone and ondansetron; discuss wound infiltration or block reinforcement.',
+    positioning:
+      "Lateral: axillary roll, arm abduction under 90° (brachial plexus). The kidney rest and table flexion can drop BP, possibly from caval compression: position gradually with vasopressors and moderate IV volume. Prone (dorsal approach): recheck eyes and pressure points repeatedly and leave the abdomen free.",
+    concerns:
+      "Hypotension with positioning; pneumothorax (rising respiratory rate and peak pressure, hypoxemia, hypercarbia: CXR if in doubt); indigo carmine raises BP and SVR, methylene blue lowers BP; postnephrectomy syndrome (retractor injury to the L1 root: pain, dysesthesia and sensory loss in L1); brachial plexus injury (lateral), eye injury (prone), atelectasis, pneumonia. Major bleeding with caval tumor thrombus.",
+    postop:
+      "Good analgesia limits pulmonary complications: combine nonopioids (acetaminophen, celecoxib) with hydromorphone boluses or PCA, epidural opioid, rectus sheath and/or TAP blocks. Reinforce blocks placed over 4 h earlier; IV acetaminophen if the PO dose was over 6 h earlier; dexamethasone and ondansetron. Hct and CXR; DVT prophylaxis; early feeding and walking; chewing gum for bowel function.",
+    sources: ["jaffe6-9.0"],
+    related: [
+      "setup-lap-nephrectomy",
+      "setup-donor-nephrectomy",
+      "setup-cpb",
+      "block-rectus-sheath",
+    ],
+  },
+  {
+    id: "setup-lap-nephrectomy",
+    title:
+      "Laparoscopic or robotic nephrectomy and partial nephrectomy: case setup",
+    aliases: [
+      "laparoscopic nephrectomy",
+      "robotic partial nephrectomy",
+      "hand-assisted nephrectomy",
+      "laparoscopic radical nephrectomy",
+      "retroperitoneoscopic nephrectomy",
+      "laparoscopic nephroureterectomy",
+    ],
+    summary:
+      "GA with intubation and relaxation in the flank position with CO₂ at 14–16 mm Hg: lateral positioning hypotension plus insufflation effects, subcutaneous emphysema and pneumothorax; mannitol before renal clamping for partial nephrectomy.",
+    jaffeSection: "9.0",
+    procedure:
+      "CO₂ pneumoperitoneum at 14–16 mm Hg, three or four trocars, usually in the flank position as for open radical nephrectomy; transperitoneal or retroperitoneal by surgeon preference, sometimes hand-assisted through one port. Most radical nephrectomies can be done this way by an experienced surgeon; robotic partial nephrectomy gives outcomes at least equal to laparoscopic or open surgery. Indications: renal cell carcinoma, nonfunctioning kidney from infection or obstruction, kidney donation (see the donor nephrectomy page). Nephroureterectomy is often laparoscopic for the kidney with open excision of the distal ureter and a second prep and drape. Cefazolin 2 g IV.",
+    preop:
+      "Any age. Renal insufficiency from the underlying disease or renovascular hypertension; older patients with CAD, CHF, PVD, cerebrovascular disease and COPD. Open flank incisions raise postop pulmonary complications: plan respiratory therapy with asthma or COPD. Polycythemia can accompany polycystic kidney disease or renal cell carcinoma; consider autologous donation. Hct, electrolytes, BUN, creatinine. Discuss a rectus sheath catheter or thoracic epidural; acetaminophen 1000 mg, ± celecoxib 200 mg, ± gabapentin 300 mg PO; aprepitant 40 mg for a history of severe PONV.",
+    room: "Standard monitors ± arterial line and CVP (consider invasive monitors for nephrectomy and prostatectomy). IV 16–18 gauge × 1; balanced salt 1–3 mL/kg/h (zero-balance approach); warm fluids and humidify gases. Blood loss is hard to estimate but generally less than open. Urinary catheter; arterial line for partial nephrectomy.",
+    airway:
+      "GA with tracheal intubation and controlled ventilation is the technique of choice for laparoscopic and robotic urology; standard induction; consider nerve blocks before incision.",
+    maintenance:
+      "Standard maintenance with relaxation; the surgeon may ask to limit N₂O. CO₂ insufflation raises abdominal pressure: venous return and BP fall, airway pressure and PaCO₂/ETCO₂ rise, and the diaphragm shifts cephalad, which can push the tube into the right mainstem. Retroperitoneal gas causes subcutaneous emphysema that can track to the head and neck (airway compromise) and pneumothorax; gas embolism through prostatic venous sinuses has been reported. Mannitol 0.5 g/kg is often given before renal vessel occlusion in partial nephrectomy. Emergence: confirm a patent airway (subcutaneous emphysema); dexamethasone and ondansetron.",
+    positioning:
+      "Lateral: axillary roll, arm abduction under 90° (brachial plexus). The kidney rest and table flexion can drop BP, possibly from caval compression: position gradually with vasopressors and moderate IV volume. Prone (dorsal approach): recheck eyes and pressure points repeatedly and leave the abdomen free.",
+    concerns:
+      "Hypotension with positioning; pneumothorax (rising respiratory rate and peak pressure, hypoxemia, hypercarbia: CXR if in doubt); indigo carmine raises BP and SVR, methylene blue lowers BP; postnephrectomy syndrome (retractor injury to the L1 root: pain, dysesthesia and sensory loss in L1); brachial plexus injury (lateral), eye injury (prone), atelectasis, pneumonia. Gas embolism, subcutaneous emphysema with airway compromise, right mainstem intubation.",
+    postop:
+      "Less pain than open surgery: acetaminophen ± ketorolac 30 mg IV or IM; hydromorphone 0.2–1 mg IV as needed, then PCA; TAP or rectus sheath blocks where useful. Watch for airway obstruction from subcutaneous emphysema. Hct; DVT prophylaxis; early feeding and walking.",
+    sources: ["jaffe6-9.0"],
+    related: [
+      "setup-nephrectomy",
+      "setup-donor-nephrectomy",
+      "setup-robotic-prostatectomy",
+    ],
+  },
+  {
+    id: "setup-pyeloplasty",
+    title:
+      "Pyeloplasty and open renal pelvis or upper ureter surgery (pyelolithotomy, ureterolithotomy, transureteroureterostomy): case setup",
+    aliases: [
+      "pyeloplasty",
+      "Anderson-Hynes pyeloplasty",
+      "dismembered pyeloplasty",
+      "UPJ obstruction",
+      "pyelolithotomy",
+      "ureterolithotomy",
+      "transureteroureterostomy",
+      "TUU",
+    ],
+    summary:
+      "Flank or prone (supine midline for transureteroureterostomy), 1–3 h, minimal blood loss but very painful (score 10): GETA, ideally with neuraxial or truncal block analgesia; nephrectomy precautions for positioning and pneumothorax.",
+    jaffeSection: "9.0",
+    procedure:
+      "Increasingly replaced by endoscopic and percutaneous surgery; exposure as for nephrectomy. Dismembered pyeloplasty excises a stenotic ureteropelvic junction, trims the renal pelvis and joins pelvis to ureter (UPJ obstruction causes 80% of dilated collecting systems in newborns; see pediatric urology for children). Pyelolithotomy and ureterolithotomy open the pelvis or ureter over a stone and close it with fine sutures. Transureteroureterostomy brings a diseased or injured ureter across the midline into the normal opposite ureter. Flank or prone (pyeloplasty, stone surgery), supine midline (transureteroureterostomy); 3 h, 1–2 h and 3 h; blood loss minimal; cefazolin 2 g IV. Urinary leak 5%, infection 2%; pain score 10.",
+    preop:
+      "Any age. Renal insufficiency from the underlying disease or renovascular hypertension; older patients with CAD, CHF, PVD, cerebrovascular disease and COPD. Open flank incisions raise postop pulmonary complications: plan respiratory therapy with asthma or COPD. Polycythemia can accompany polycystic kidney disease or renal cell carcinoma; consider autologous donation. Hct, electrolytes, BUN, creatinine. Discuss a rectus sheath catheter or thoracic epidural; acetaminophen 1000 mg, ± celecoxib 200 mg, ± gabapentin 300 mg PO; aprepitant 40 mg for a history of severe PONV.",
+    room: "Standard monitors and urinary catheter; invasive monitoring per history. IV 14–16 gauge × 1; balanced salt 2–5 mL/kg/h; warm all fluids.",
+    airway:
+      "GETA is recommended. Spinal or epidural alone is a poor fit for open kidney surgery (awkward position, discomfort from diaphragmatic stimulation); consider GA combined with neuraxial opioids. Standard induction; consider nerve blocks before incision.",
+    maintenance:
+      "Standard maintenance; limit N₂O if the peritoneum is entered. Indigo carmine raises BP and SVR; methylene blue lowers BP. Emergence: dexamethasone and ondansetron; discuss wound infiltration or block reinforcement.",
+    positioning:
+      "Lateral: axillary roll, arm abduction under 90° (brachial plexus). The kidney rest and table flexion can drop BP, possibly from caval compression: position gradually with vasopressors and moderate IV volume. Prone (dorsal approach): recheck eyes and pressure points repeatedly and leave the abdomen free.",
+    concerns:
+      "Hypotension with positioning; pneumothorax (rising respiratory rate and peak pressure, hypoxemia, hypercarbia: CXR if in doubt); indigo carmine raises BP and SVR, methylene blue lowers BP; postnephrectomy syndrome (retractor injury to the L1 root: pain, dysesthesia and sensory loss in L1); brachial plexus injury (lateral), eye injury (prone), atelectasis, pneumonia.",
+    postop:
+      "Good analgesia limits pulmonary complications: combine nonopioids (acetaminophen, celecoxib) with hydromorphone boluses or PCA, epidural opioid, rectus sheath and/or TAP blocks. Reinforce blocks placed over 4 h earlier; IV acetaminophen if the PO dose was over 6 h earlier; dexamethasone and ondansetron. Hct and CXR; DVT prophylaxis; early feeding and walking; chewing gum for bowel function.",
+    sources: ["jaffe6-9.0"],
+    related: ["setup-nephrectomy", "setup-ureteroscopy", "block-tap"],
+  },
+  {
+    id: "setup-cystectomy",
+    title:
+      "Cystectomy (simple, partial, radical) with ileal conduit or neobladder: case setup",
+    aliases: [
+      "radical cystectomy",
+      "cystoprostatectomy",
+      "simple cystectomy",
+      "partial cystectomy",
+      "ileal conduit",
+      "neobladder",
+      "orthotopic bladder substitution",
+      "urinary diversion",
+    ],
+    summary:
+      "Up to 6 h of open pelvic surgery in older patients: GA combined with an epidural to T4 is often best; blood loss 1000–1500 mL (crossmatch 2–4 U), arterial and central lines, warm fluids and humidified gases; urine output is lost as a volume guide.",
+    jaffeSection: "9.0",
+    procedure:
+      "Simple cystectomy (contracted bladder, hemorrhagic or radiation cystitis) removes the bladder through a lower abdominal incision. Partial cystectomy excises a dome tumor with a 2 cm margin in older, poor-risk patients after cystoscopy. Radical cystectomy (invasive cancer) removes bladder and lower ureters with prostate and seminal vesicles in men or uterus, ovaries and anterior vaginal wall in women, with pelvic lymphadenectomy; supine, or lithotomy when urethrectomy is added. Diversion: ileal conduit (6–8 inches of terminal ileum, ureters into it, stoma) or orthotopic bladder substitution (bowel pouch joined to the urethra; not possible with urethrectomy). Transperitoneal midline; cefotetan or ceftriaxone 1 g. Simple 4 h, about 1000 mL; partial 2 h, minimal; radical 6 h, about 1500 mL. Mortality 1%, under 1% and 2%; prolonged ileus 5%, infection 2%; pain score 10.",
+    preop:
+      "Ages 40–80, men 3:1; CAD, CHF, PVD, cerebrovascular disease, COPD and renal impairment: find and treat before anesthesia; ECG. Bowel prep can cause dehydration and electrolyte disturbance (electrolytes). Type and crossmatch 2–4 U RBCs; Hct. Lorazepam 1–2 mg PO 1–2 h before or midazolam 1–2 mg IV. Discuss a rectus sheath catheter or thoracic epidural; acetaminophen 1000 mg, ± celecoxib 200 mg, ± gabapentin 300 mg PO; aprepitant 40 mg for severe PONV history.",
+    room: "Standard monitors, arterial line and CVP; consider a PA catheter or TEE with cardiopulmonary disease (urine output may be unavailable as a volume guide). IV 16 gauge × 1; balanced salt 6–10 mL/kg/h with goal-directed fluid management; warm fluids, humidify gases.",
+    airway:
+      "Spinal, continuous lumbar epidural or GA; combined GA with regional may be preferable. T4 sensory level (peritoneal stimulation). Spinal 0.75% bupivacaine 12–15 mg in 7.5% dextrose, or hyperbaric tetracaine 10–15 mg with epinephrine 200 mcg for cases over 3 h. Epidural 1.5–2% lidocaine with epinephrine 5 mcg/mL 15–25 mL, then 5–10 mL; or 0.25–0.5% bupivacaine, 0.25–0.5% levobupivacaine or 0.5–0.75% ropivacaine ± fentanyl or sufentanil (opioids add urinary retention in uncatheterized patients); sedation with midazolam 1 mg or fentanyl 50 mcg IV as needed. GA: standard induction; consider nerve blocks before incision.",
+    maintenance:
+      "Standard maintenance; ketamine 0.5 mg/kg then 0.25 mg/kg/h, especially in opioid-dependent patients. Expect major blood loss (less with regional than GA), large third-space losses and hypothermia. Emergence: dexamethasone and ondansetron; reinforce blocks placed over 4 h earlier; IV acetaminophen if the PO dose was over 6 h earlier.",
+    positioning:
+      "Supine, or lithotomy when urethrectomy is added: check and pad pressure points, protect the eyes, protect the peroneal nerve in lithotomy, and expect hypotension when the legs come down.",
+    concerns:
+      "Major hemorrhage, third-space losses and hypovolemia without urine output as a guide, hypothermia, prolonged ileus, infection, stoma and diversion complications.",
+    postop:
+      "Multimodal analgesia: epidural, rectus sheath catheters and/or TAP blocks with acetaminophen, ± celecoxib 200 mg, and titrated IV fentanyl or hydromorphone 0.5–1 mg or PCA; pain is considerably less after robotic cystectomy. Watch for hypothermia. Hct and others by the course; DVT prophylaxis; early feeding and walking; chewing gum for bowel function.",
+    sources: ["jaffe6-9.0"],
+    related: [
+      "setup-open-prostatectomy",
+      "block-rectus-sheath",
+      "block-tap",
+      "hemorrhage",
+    ],
+  },
+  {
+    id: "setup-open-bladder",
+    title:
+      "Open bladder operations (augmentation cystoplasty, vesicovaginal or enterovesical fistula repair, ureteral reimplantation): case setup",
+    aliases: [
+      "augmentation cystoplasty",
+      "enterocystoplasty",
+      "gastrocystoplasty",
+      "vesicovaginal fistula repair abdominal",
+      "enterovesical fistula",
+      "colovesical fistula",
+      "ureteral reimplantation",
+      "psoas hitch",
+    ],
+    summary:
+      "Lower abdominal surgery of 3–4 h with little blood loss: spinal, epidural, GA or light GA with regional (T10 for the bladder, T4 if the peritoneum is opened); neurogenic bladder patients may have autonomic hyperreflexia.",
+    jaffeSection: "9.0",
+    procedure:
+      "Augmentation cystoplasty enlarges a small contracted bladder (chronic cystitis, neurogenic bladder) with detubularized small bowel, cecum, colon or gastric antrum. Fistula repair excises a vesicovaginal or enterovesical tract, closes each side and interposes omentum, often resecting diseased bowel. Ureteral reimplantation (reflux, more often in children; in adults for lower ureteral injury) tunnels the ureter submucosally near the trigone, with a psoas hitch for a long gap. Low abdominal incision, supine (fistula supine or lithotomy). Gentamicin 80 mg IV slowly. Augmentation about 4 h, others about 3 h; blood loss minimal. Infection 5%, urinary leak 1%; pain score 10.",
+    preop:
+      "Any age. Older patients: CAD, CHF, PVD, cerebrovascular disease, COPD, renal impairment (ECG and tests per history). Paraplegic and quadriplegic patients come for bladder surgery: ask about autonomic hyperreflexia (flushing, headache, nasal stuffiness and hypertension with voiding or stimuli below the lesion). Midazolam 1–2 mg IV; acetaminophen 1000 mg PO; aprepitant 40 mg for severe PONV history.",
+    room: "Standard monitors for simpler cases; arterial line and CVP for longer, complex cases (urine output is unreliable during the case). IV 16–18 gauge × 1; balanced salt 2–4 mL/kg/h (more for intraperitoneal work; goal-directed if possible); warm fluids; humidify gases for long cases.",
+    airway:
+      "Spinal, continuous lumbar epidural or GA, or light GA with regional. T10 suffices for the bladder; T4 if the peritoneum is opened. Spinal 0.75% bupivacaine 10–12 mg; for cases under 1 h consider 0.75% bupivacaine 7.5 mg, 1.5% mepivacaine 45 mg or 10% procaine 100–150 mg (lidocaine works, but transient neurologic symptoms reach about 30% in lithotomy). Epidural 1.5–2% lidocaine with epinephrine 5 mcg/mL 15–25 mL, then 5–10 mL, with IV sedation; or 0.25% bupivacaine, 0.25–0.5% levobupivacaine or 0.5–0.75% ropivacaine ± fentanyl or sufentanil (opioids add urinary retention). GA: standard induction.",
+    maintenance:
+      "Standard maintenance; consider limiting N₂O for long intraperitoneal cases (bowel distension). Autonomic hyperreflexia: with spinal cord injury above T10 (Jaffe; milder when the lesion is below T5), stimulation below the lesion can cause severe hypertension, bradycardia, arrhythmias and cardiac arrest. GA, spinal or epidural prevent it; if it occurs, deepen the anesthetic and give IV antihypertensives as needed (nitroprusside 0.5–5 mcg/kg/min, labetalol 5–10 mg or phentolamine 2–5 mg). Emergence: ondansetron; IV acetaminophen if the PO dose was over 4–6 h earlier.",
+    positioning:
+      "Supine, or lithotomy for some fistula repairs: check and pad pressure points and protect the eyes; in lithotomy protect the peroneal nerve (foot drop).",
+    concerns:
+      "Autonomic hyperreflexia in spinal cord injury, hypothermia, fever and bacteremia, urinary leak, infection.",
+    postop:
+      "Epidural opioids or PCA, combined with nonopioids (acetaminophen, celecoxib) and bolus opioids. Hct; blood cultures if febrile; DVT prophylaxis; early feeding and walking.",
+    sources: ["jaffe6-9.0"],
+    related: [
+      "setup-cystectomy",
+      "setup-urologic-vaginal-surgery",
+      "setup-cystoscopy",
+    ],
+  },
+  {
+    id: "setup-inguinal-urologic",
+    title:
+      "Inguinal urologic operations (orchiopexy, radical orchiectomy, varicocele ligation, groin dissection): case setup",
+    aliases: [
+      "orchiopexy",
+      "radical orchiectomy",
+      "inguinal orchiectomy",
+      "varicocelectomy",
+      "spermatic vein ligation",
+      "inguinal lymphadenectomy",
+      "groin dissection",
+      "inguinofemoral lymphadenectomy",
+    ],
+    summary:
+      "Mostly healthy outpatients: local with sedation, spinal or epidural (T6) or GA with an LMA; ilioinguinal block or wound infiltration with 0.25% bupivacaine; keep IV fluid low to avoid urinary retention.",
+    jaffeSection: "9.0",
+    procedure:
+      "Through a 3-inch inguinal incision from just medial to the ASIS to the pubic tubercle: orchiopexy (testis and cord mobilized and fixed in a dartos pouch, often with herniorrhaphy), radical orchiectomy for testis cancer (cord clamped at the internal ring, testis removed, ± prosthesis), herniorrhaphy (see the inguinal hernia page). Spermatic vein ligation for varicocele through a small transverse incision above the internal ring (or scrotal). Groin dissection (inguinofemoral lymphadenectomy for penile cancer) through one curved or two incisions. Supine; no antibiotics; about 1 h each, groin dissection 3 h with about 200 mL blood loss and admission with leg elevation. Wound infection 2%; pain score 7 (5 for varicocele).",
+    preop:
+      "Usually healthy and home the same day. Hernia patients: look for causes of raised abdominal pressure (chronic cough, constipation); a strangulated hernia presents as an acute abdomen. Tests per history. Midazolam 1–2 mg IV; acetaminophen 1000 mg PO; aprepitant 40 mg for severe PONV history.",
+    room: "Standard monitors. IV 18 gauge × 1; balanced salt 1–2 mL/kg/h, kept low to avoid urinary retention after herniorrhaphy. Blood loss minimal (about 200 mL for groin dissection).",
+    airway:
+      "Local with sedation, spinal, epidural or GA. Local works for simple herniorrhaphy, though peritoneal traction hurts. Neuraxial to T6: spinal 0.75% bupivacaine 10–12 mg; for cases under 1 h consider 0.75% bupivacaine 7.5 mg, 1.5% mepivacaine 45 mg or 10% procaine 100–150 mg; lidocaine carries significant transient neurologic symptoms. Epidural 1.5–2% lidocaine with epinephrine 5 mcg/mL 15–25 mL, then 5–10 mL. IV sedation with local or regional: midazolam 1–2 mg, fentanyl 25–50 mcg as needed, or propofol 25–50 mcg/kg/min. GA: standard induction; intubation and controlled ventilation often unnecessary (consider an LMA).",
+    maintenance:
+      "Standard maintenance; consider propofol 100–200 mcg/kg/min; relaxation usually unnecessary. Ondansetron in PONV prophylaxis.",
+    positioning:
+      "Supine for every inguinal operation here, groin dissection included (which then needs leg elevation on the ward). Check and pad pressure points and protect the eyes.",
+    concerns:
+      "PONV and failure to void both delay discharge (keep IV fluid low); strangulated hernia as an acute abdomen; peritoneal traction pain under local; wound infection 2%.",
+    postop:
+      "Ilioinguinal nerve block, or 2 min instillation or infiltration of 0.25% bupivacaine in the wound, gives long analgesia and cuts opioid use in adults and children; ketorolac 30 mg IV in adults ± fentanyl 25–50 mcg IV. After orchiopexy pain is common: ilioinguinal and iliohypogastric blocks help. Groin dissection: ward with leg elevation.",
+    sources: ["jaffe6-9.0"],
+    related: [
+      "setup-inguinal-hernia",
+      "setup-scrotal-surgery",
+      "setup-penile-surgery",
+    ],
+  },
+  {
+    id: "setup-penile-surgery",
+    title:
+      "Penile operations (partial or total penectomy, penile prosthesis): case setup",
+    aliases: [
+      "penectomy",
+      "partial penectomy",
+      "penile prosthesis",
+      "inflatable penile prosthesis",
+      "malleable penile prosthesis",
+      "penile implant",
+    ],
+    summary:
+      "Saddle block, caudal, epidural or GA (LMA for short cases); intense stimulation needs a deep plane (hypertension, laryngospasm); prosthesis patients often have diabetes or spinal cord injury (neuropathy, autonomic hyperreflexia).",
+    jaffeSection: "9.0",
+    procedure:
+      "Penectomy for squamous cell carcinoma: partial when a 2 cm margin is possible, under a tourniquet at the base; corpora sutured, tourniquet released, urethra sutured to ventral skin; often followed by inguinal node biopsy. Penile prosthesis for impotence: malleable or inflatable cylinders in the corpora cavernosa through penile or suprapubic incisions, with a retropubic reservoir and scrotal pump for inflatable devices. Supine; about 2 h; blood loss about 200 mL; cefazolin 2 g IV (penectomy) or gentamicin 80 mg IV slowly with ampicillin 2 g IV (prosthesis); home from PACU. Penile hematoma 5%; prosthesis malfunction 10%, edema 5%, infection 2%, extrusion 1%; pain score 5.",
+    preop:
+      "Prosthesis patients are often older with CAD, CHF, PVD, cerebrovascular disease, COPD and renal impairment, and often diabetes or spinal cord injury: note neuropathy and any autonomic hyperreflexia (headache, flushing, nasal stuffiness, hypertension with voiding or stimuli below the lesion), and document deficits before regional anesthesia. Priapism may come with coagulation defects and is common in sickle cell anemia. Hct as indicated. Midazolam 1–2 mg IV; acetaminophen 1000 mg PO; aprepitant 40 mg for severe PONV history with GA.",
+    room: "Standard monitors. IV 18 gauge × 1; balanced salt 1–3 mL/kg/h (zero-balance approach); blood loss minimal.",
+    airway:
+      "Spinal, caudal, lumbar epidural or GA. A sacral (saddle) block suffices; lumbar epidural blocks sacral fibers less reliably than spinal or caudal. Spinal 0.75% bupivacaine 10 mg in 7.5% dextrose, or hyperbaric tetracaine 10 mg with epinephrine for longer cases. Caudal 0.5% bupivacaine with epinephrine 5 mcg/mL 15–20 mL. Epidural 1.5% lidocaine with epinephrine 5 mcg/mL 15–25 mL, then 5–10 mL, with IV sedation. GA: standard induction; intubation may be unnecessary (consider an LMA).",
+    maintenance:
+      "Standard maintenance; a deeper plane is usually needed to blunt autonomic reflexes (hypertension, laryngospasm) from intense surgical stimulation. Autonomic hyperreflexia: with spinal cord injury above T10 (Jaffe; milder when the lesion is below T5), stimulation below the lesion can cause severe hypertension, bradycardia, arrhythmias and cardiac arrest. GA, spinal or epidural prevent it; if it occurs, deepen the anesthetic and give IV antihypertensives as needed (nitroprusside 0.5–5 mcg/kg/min, labetalol 5–10 mg or phentolamine 2–5 mg). Emergence: ondansetron; IV acetaminophen if the PO dose was over 6 h earlier.",
+    positioning:
+      "Supine for penectomy and for prosthesis insertion (incisions at the base of the penis or suprapubic). Check and pad pressure points and protect the eyes.",
+    concerns:
+      "Autonomic hyperreflexia, laryngospasm and hypertension with stimulation under light anesthesia, bleeding after tourniquet release, prosthesis infection, urinary retention.",
+    postop:
+      "Hydromorphone 0.2–1 mg IV or fentanyl 25–50 mcg IV as needed; ketorolac 30 mg IM or IV. Watch for urinary retention. PONV protocol; early feeding and walking.",
+    sources: ["jaffe6-9.0"],
+    related: [
+      "setup-inguinal-urologic",
+      "setup-scrotal-surgery",
+      "setup-perineal-urologic",
+    ],
+  },
+  {
+    id: "setup-scrotal-surgery",
+    title:
+      "Scrotal operations (simple orchiectomy, hydrocelectomy, spermatocelectomy, vasovasostomy, testicular prosthesis, torsion): case setup",
+    aliases: [
+      "simple orchiectomy",
+      "bilateral orchiectomy",
+      "hydrocelectomy",
+      "spermatocelectomy",
+      "vasovasostomy",
+      "vasectomy reversal",
+      "testicular torsion",
+      "testicular prosthesis",
+      "scrotal exploration",
+    ],
+    summary:
+      "Short outpatient cases: local with sedation for simple ones, otherwise spinal or epidural to T10 or GA with an LMA and a deep plane; in metastatic prostate cancer check for spinal metastases before neuraxial block. Torsion must be fixed within 6 h.",
+    jaffeSection: "9.0",
+    procedure:
+      "Simple bilateral orchiectomy (androgen ablation for metastatic prostate cancer): testes delivered through a small scrotal incision, cords clamped and ligated. Vasovasostomy rejoins the vas under the operating microscope or loupes (bilateral). Hydrocelectomy excises the hydrocele wall (aspiration only temporizes; recurrence almost 100%); spermatocelectomy removes an epididymal cyst. Testicular prosthesis in a dartos pouch. Reduction and fixation of testicular torsion is an emergency within 6 h of onset. Supine; about 1 h; blood loss negligible; cefazolin 2 g IV; home from PACU. Scrotal hematoma 2%, wound infection 2%; pain score 4.",
+    preop:
+      "Two groups: young healthy patients, and older men with metastatic prostate cancer and other disease (lung and heart disease; ECG as indicated). In metastatic prostate cancer document the neurologic exam before regional anesthesia (cord or root compression may already exist); extensive lumbar metastases are a relative contraindication to spinal or epidural (L-spine films if the history suggests them). Midazolam 1–2 mg IV; acetaminophen 1000 mg PO; aprepitant 40 mg for severe PONV history with GA.",
+    room: "Standard monitors. IV and balanced salt 1–3 mL/kg/h (zero-balance approach); blood loss minimal. Operating microscope for vasovasostomy.",
+    airway:
+      "Local with sedation for simpler operations (vasectomy, orchiectomy); spinal, epidural or GA for longer or complex ones. T10 sensory level blocks testicular pain. Spinal 0.75% bupivacaine 10–12 mg; for under 1 h 0.75% bupivacaine 7.5 mg or 1.5% mepivacaine 45 mg (lidocaine carries significant transient neurologic symptoms). Epidural 1.5–2% lidocaine with epinephrine 5 mcg/mL 15–20 mL, then 5–10 mL. IV sedation with local or regional: midazolam 1–2 mg, fentanyl 25–50 mcg as needed. GA: standard induction; consider an LMA.",
+    maintenance:
+      "Standard maintenance; relaxation usually unnecessary. A deeper plane is usually needed to blunt autonomic reflexes (hypertension, laryngospasm) from intense stimulation of the cord and testis. Ondansetron in PONV prophylaxis.",
+    positioning:
+      "Supine, through a small scrotal incision, for every scrotal operation in this group. Check and pad pressure points and protect the eyes.",
+    concerns:
+      "Laryngospasm and hypertension with intense stimulation under light anesthesia, neurologic compromise from spinal metastases, scrotal hematoma, wound infection.",
+    postop:
+      "Acetaminophen 1 g and ketorolac 30 mg IM or IV in adults ± hydromorphone 0.2–1 mg IV or fentanyl 25–50 mcg IV as needed. PONV protocol; home from PACU.",
+    sources: ["jaffe6-9.0"],
+    related: [
+      "setup-inguinal-urologic",
+      "setup-penile-surgery",
+      "setup-perineal-urologic",
+    ],
+  },
+  {
+    id: "setup-perineal-urologic",
+    title:
+      "Perineal urologic operations (urethroplasty, urethrectomy, artificial urinary sphincter, prostate brachytherapy): case setup",
+    aliases: [
+      "urethroplasty",
+      "buccal mucosa graft urethroplasty",
+      "urethrectomy",
+      "artificial urinary sphincter",
+      "AUS",
+      "prostate brachytherapy",
+      "prostate seed implant",
+      "LDR brachytherapy",
+    ],
+    summary:
+      "Exaggerated lithotomy in mostly healthy patients: saddle spinal, caudal or GA with an LMA and a deep plane; arthritic patients may not tolerate the position awake; hypotension when the legs come down.",
+    jaffeSection: "9.0",
+    procedure:
+      "Urethroplasty for strictures that fail dilation or incision (transurethral treatment recurs in 30–50%): perineal incision, stricture excised and ends joined over a catheter, or a patch from scrotal skin, foreskin or buccal mucosa for long strictures. Urethrectomy (urethral cancer) through a longitudinal perineal incision. Artificial urinary sphincter for incontinence: cuff around the bulbar urethra through a perineal incision, reservoir and pump through a suprapubic incision. Transperineal prostate brachytherapy: transrectal ultrasound with a perineal grid guides preloaded needles placing iodine-125 or palladium-103 seeds per a preop dose plan, by radiation oncology and urology together; no special radiation precautions for the OR team. Lithotomy.",
+    preop:
+      "Generally healthy; evaluate by history and exam. Lorazepam 1–2 mg PO 1–2 h before or midazolam 1–2 mg IV; acetaminophen 1000 mg; aprepitant 40 mg for severe PONV history with GA.",
+    room: "Standard monitors. IV 20–18 gauge × 1; balanced salt 1–3 mL/kg/h (zero-balance approach); blood loss minimal. Transrectal ultrasound and grid for brachytherapy.",
+    airway:
+      "Spinal or GA by length, position, age, comorbidity and preference; a sacral (saddle) level is usually enough; caudal is an alternative, and lumbar epidural is less reliable for sacral roots. Spinal 0.75% bupivacaine 10 mg in 7.5% dextrose or hyperbaric tetracaine 10 mg (with epinephrine 200 mcg for longer cases). Caudal 0.5% bupivacaine with epinephrine 5 mcg/mL 15–20 mL with IV sedation. GA: standard induction; consider an LMA.",
+    maintenance:
+      "Standard maintenance; relaxation usually unnecessary. A deeper plane is usually needed to blunt autonomic reflexes (hypertension, laryngospasm) from intense stimulation. Ondansetron in PONV prophylaxis.",
+    positioning:
+      "Exaggerated lithotomy: patients with arthritis or other musculoskeletal disease may not tolerate it, which can rule out a regional technique. Check and pad pressure points and protect the eyes. In lithotomy the peroneal nerve can be compressed at the lateral fibular head (foot drop with numbness over the dorsum of the foot: get a neurology consult). Expect hypotension when the legs come down: 200–500 mL balanced salt or ephedrine 5 mg IV.",
+    concerns:
+      "Hypotension when the legs come down, peroneal nerve injury, laryngospasm under light anesthesia, positioning injury in exaggerated lithotomy.",
+    postop:
+      "Multimodal analgesia: acetaminophen 1 g PO or IV ± hydromorphone 0.2–1 mg IV as needed ± ketorolac or celecoxib. PONV protocol; early feeding, catheter care and walking.",
+    sources: ["jaffe6-9.0"],
+    related: [
+      "setup-penile-surgery",
+      "setup-turp",
+      "setup-urologic-vaginal-surgery",
+    ],
+  },
+  {
+    id: "setup-urologic-vaginal-surgery",
+    title:
+      "Urologic vaginal operations (vesicovaginal fistula repair, bladder neck suspension and slings, urethral diverticulum): case setup",
+    aliases: [
+      "vesicovaginal fistula repair vaginal",
+      "Stamey procedure",
+      "Raz bladder neck suspension",
+      "pubovaginal sling",
+      "midurethral sling urology",
+      "urethral diverticulectomy",
+      "Marshall-Marchetti-Krantz",
+      "bladder neck suspension",
+    ],
+    summary:
+      "Lithotomy in healthy women: spinal (T9–T10, higher with a suprapubic incision), epidural or GA; urinary retention follows 20% of incontinence operations; watch for bladder perforation.",
+    jaffeSection: "9.0",
+    procedure:
+      "Vaginal repair of small, distal vesicovaginal fistulas (others transabdominal; see open bladder operations): fistula excised, bladder and vagina closed separately with interposed tissue, Foley left in. Stress incontinence: urethral hypermobility is corrected by bladder neck suspension (Stamey with bolsters, Raz without) through two small suprapubic incisions and an anterior vaginal incision, with cystoscopy to check suture placement; a nonfunctioning urethra by collagen injection or a sling (rectus fascia, fascia lata, vaginal wall or synthetic, mostly midurethral); retropubic Marshall-Marchetti-Krantz or laparoscopic suspension as variants; cystocele and rectocele repaired at the same time. Urethral diverticulum (rare) excised through the anterior vaginal wall for recurrent UTI. Gentamicin 80 mg IV slowly. Fistula 2 h, about 200 mL; incontinence 1 h, about 500 mL; diverticulum 1 h, about 200 mL. Recurrence 2% (10% after incontinence surgery); urinary retention 20% after incontinence surgery; pain score 3–5.",
+    preop:
+      "Generally healthy women aged 20–80; evaluate by history and exam. Standard premedication; acetaminophen 1000 mg PO; aprepitant 40 mg for severe PONV history with GA.",
+    room: "Standard monitors. IV 18 gauge × 1; balanced salt 1–3 mL/kg/h (zero-balance approach); blood loss usually small. Cystoscope for suspension procedures.",
+    airway:
+      "Spinal, continuous lumbar epidural or GA. T9–T10 for bladder work, higher with a suprapubic incision; epidural blocks sacral roots less reliably than spinal. Spinal 0.75% bupivacaine 10–12 mg (1.6 mL). Epidural 2% lidocaine with epinephrine 5 mcg/mL 15–20 mL with IV sedation. GA: standard induction.",
+    maintenance:
+      "Standard maintenance; relaxation not needed. Bladder perforation may show as shoulder pain when awake, or under GA as unexplained hypertension, tachycardia and rarely hypotension. Ondansetron in PONV prophylaxis.",
+    positioning:
+      "Lithotomy. Check and pad pressure points and protect the eyes. In lithotomy the peroneal nerve can be compressed at the lateral fibular head (foot drop with numbness over the dorsum of the foot: get a neurology consult). Expect hypotension when the legs come down: 200–500 mL balanced salt or ephedrine 5 mg IV.",
+    concerns:
+      "Bladder perforation, hypotension when the legs come down, peroneal nerve injury, urinary retention, infection.",
+    postop:
+      "Regional analgesia when possible; acetaminophen 1 g PO or IV; ketorolac 30 mg IV in adults; hydromorphone 0.2–1 mg IV as needed. DVT prophylaxis; early feeding, catheter care and walking.",
+    sources: ["jaffe6-9.0"],
+    related: [
+      "setup-stress-incontinence",
+      "setup-open-bladder",
+      "setup-prolapse-repair",
+    ],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({

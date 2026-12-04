@@ -785,6 +785,21 @@ Object.assign(sources, {
   },
 });
 
+// M-J9.0 urology (read 4 December 2026; files 1676_ and 1824_).
+Object.assign(sources, {
+  "jaffe6-9.0": {
+    id: "jaffe6-9.0",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., section 9.0 (Urology)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; transurethral, prostate, kidney, bladder, inguinal, penile, scrotal, perineal and vaginal operations and robotic-assisted laparoscopic urology",
+    url: "",
+    checked: "2026-12-04",
+    scope:
+      "Neuraxial levels and doses for urologic surgery, autonomic hyperreflexia, TURP syndrome and irrigants, lithotomy and lateral positioning, nephrectomy and cystectomy blood loss and monitoring, robotic pneumoperitoneum in steep Trendelenburg, postoperative analgesia",
+  },
+});
+
 // M-J1.4 carotid endarterectomy (read 3 December 2026; file 300_).
 Object.assign(sources, {
   "jaffe6-1.4": {
