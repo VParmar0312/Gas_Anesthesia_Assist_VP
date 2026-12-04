@@ -1257,3 +1257,16 @@ test("M-J12.6 pediatric urology setups carry Jaffe's key facts", () => {
   assert.doesNotMatch(all, /30 mcg\/kg/);
   assert.equal(caseSetups.filter((x) => x.jaffeSection === "12.6").length, 9);
 });
+
+test("M-J12.7 pediatric orthopedic setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(g("setup-supracondylar-pinning").room, /bupivacaine 2\.5 \(3\)/);
+  assert.match(g("setup-bone-cyst-injection").procedure, /air embolism/);
+  assert.match(g("setup-pollicization").procedure, /max 120 min/);
+  const all = caseSetups
+    .filter((x) => x.sources.includes("jaffe6-12.7"))
+    .map((x) => Object.values(x).join(" "))
+    .join(" ");
+  assert.doesNotMatch(all, /30 mcg\/kg/);
+  assert.equal(caseSetups.filter((x) => x.jaffeSection === "12.7").length, 6);
+});

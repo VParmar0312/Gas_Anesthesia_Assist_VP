@@ -14007,6 +14007,219 @@ export const caseSetups: CaseSetup[] = [
       "setup-pediatric-renal-surgery",
     ],
   },
+  {
+    id: "setup-supracondylar-pinning",
+    title:
+      "Supracondylar humerus fracture: closed reduction and percutaneous pinning (or open reduction): case setup",
+    aliases: [
+      "supracondylar fracture",
+      "CRPP elbow",
+      "pediatric elbow fracture",
+      "Gartland type 3",
+      "percutaneous pinning humerus",
+    ],
+    summary:
+      "The most common pediatric fracture needing GA: often a full stomach, document the neurovascular exam before induction and on waking, complete relaxation for the reduction; regional blocks are relatively contraindicated when neurovascular function is compromised.",
+    jaffeSection: "12.7",
+    procedure:
+      "Usually a fall on an outstretched hand (extension type far more common; flexion type more often needs open reduction); Gartland type 2 and 3 need closed reduction and two 0.062-inch smooth K-wires under fluoroscopy, often with the arm on the image intensifier at the table edge; open reduction (1-inch lateral incision, reprep) if closed reduction fails; splint or bivalved cast before waking. With a normal neurovascular exam and a recent meal, waiting 6–12 h with monitoring may be safe. Brachial artery injury 2–11%, nerve injury 12–20% (anterior interosseous, ulnar, radial); compartment syndrome (Volkmann) under 0.5% needs emergency fasciotomy; cubitus varus 10%. No antibiotics closed; cefazolin 25 mg/kg open. 30–90 min; blood loss minimal; close neurovascular monitoring after. Pain 3–6.",
+    preop:
+      "Age 3–10 (peak 5–8); usually healthy. Neurovascular exam documented at presentation, immediately before anesthesia and after waking. Full-stomach status (time of last meal and injury). Mostly healthy children with routine workup; trauma cases may need emergency surgery with a full stomach. Standard premedication, avoiding long-acting sedatives; preop acetaminophen 10–15 mg/kg IV or PO.",
+    room: "Standard monitors; IV 22 gauge × 1 in the nonoperative limb; balanced salt by the 4-2-1 rule; blood loss minimal. Resuscitation and airway equipment and 20% lipid emulsion immediately available if a block is done (1.5 mL/kg, repeat × 2, max 3 mL/kg; infusion 0.25 mL/kg/min). Maximum local anesthetic doses (mg/kg, with epinephrine in brackets): lidocaine 5 (7), bupivacaine 2.5 (3), ropivacaine 3, tetracaine 1.5, 2-chloroprocaine 8 (10), procaine 8 (10). Power drill and fluoroscopy; the patient at the table edge for the image intensifier.",
+    airway:
+      "GETA or LMA: children rarely tolerate regional anesthesia alone. Standard induction, except rapid sequence for acute trauma with a full stomach. Combined GA and regional reduces anesthetic needs and gives postop analgesia, but regional is relatively contraindicated with neurovascular compromise. In older children, regional alone may reduce aspiration risk with a full stomach. Rapid sequence for a full stomach. Complete muscle relaxation is essential for the reduction maneuver.",
+    maintenance:
+      "Standard maintenance; normovolemia and normothermia. Keep the child anesthetized during splinting or casting after skin closure. Routine extubation except awake extubation for difficult airways. Surgeon's local infiltration; PONV prophylaxis with ondansetron 0.1 mg/kg (up to 4 mg) and dexamethasone. Ultrasound-guided blocks (Jaffe 12.7): interscalene at C6 (phrenic block usually tolerated except with respiratory compromise; Horner syndrome; contraindicated with contralateral recurrent laryngeal nerve palsy), supraclavicular (in-plane to limit pneumothorax and hemothorax; spares only the upper medial axilla), infraclavicular (coracoid approach; covers axillary and musculocutaneous nerves), axillary (add an intercostobrachial field block for the tourniquet and a separate musculocutaneous injection in coracobrachialis). Sedation with a block: propofol 50–150 mcg/kg/min.",
+    positioning:
+      "Usually supine with the arm on the image intensifier at the edge of the table (occasionally prone or lateral); check and pad pressure points, protect the eyes, secure the child so the arm can be manipulated.",
+    concerns:
+      "Aspiration with a full stomach, compartment syndrome and vascular or nerve injury, ipsilateral fractures, loss of pulse from spasm.",
+    postop:
+      "PACU then ward with close neurovascular checks. Combined regional and GA gives excellent postop analgesia; emphasize nonopioid analgesics with opioid boluses or PCA as backup.",
+    sources: ["jaffe6-12.7"],
+    related: [
+      "setup-lateral-condyle-fracture",
+      "setup-arm-surgery",
+      "block-supraclavicular",
+    ],
+  },
+  {
+    id: "setup-lateral-condyle-fracture",
+    title:
+      "Lateral condyle humerus fracture: closed or open reduction and pinning: case setup",
+    aliases: [
+      "lateral condyle fracture",
+      "lateral condylar fracture",
+      "elbow ORIF child",
+      "physeal elbow fracture",
+    ],
+    summary:
+      "An intra-articular physeal fracture that needs anatomic reduction (displacement over 2 mm): GA with relaxation, sterile tourniquet for open cases, fluoroscopy. Neurovascular injury is rare, unlike supracondylar fractures.",
+    jaffeSection: "12.7",
+    procedure:
+      "Second most common pediatric elbow fracture (15%; summer peak; age 5–10); crosses the physis into the joint, so displacement risks nonunion, deformity, physeal arrest and instability. Under 2 mm displacement and stable: cast without anesthesia (up to 15% later displace). 2–4 mm and stable: closed reduction and pinning under fluoroscopy. Unstable, rotated or over 4 mm: open reduction (1–2 inch lateral incision, sterile tourniquet) and pins (screws gaining popularity). No antibiotics closed; cefazolin 25 mg/kg open. 30–90 min; negligible blood loss; cast or splint; PACU then ward. Nonunion, cubitus valgus or varus, overgrowth, physeal arrest, trochlear osteonecrosis, ulnar nerve palsy. Pain 3–6.",
+    preop:
+      "Usually healthy children; full-stomach status for acute injuries. Mostly healthy children with routine workup; trauma cases may need emergency surgery with a full stomach. Standard premedication, avoiding long-acting sedatives; preop acetaminophen 10–15 mg/kg IV or PO.",
+    room: "Standard monitors; IV 22 gauge × 1 in the nonoperative limb; balanced salt by the 4-2-1 rule; blood loss minimal. Resuscitation and airway equipment and 20% lipid emulsion immediately available if a block is done (1.5 mL/kg, repeat × 2, max 3 mL/kg; infusion 0.25 mL/kg/min). Maximum local anesthetic doses (mg/kg, with epinephrine in brackets): lidocaine 5 (7), bupivacaine 2.5 (3), ropivacaine 3, tetracaine 1.5, 2-chloroprocaine 8 (10), procaine 8 (10). Power drill, fluoroscopy, sterile tourniquet for open cases.",
+    airway:
+      "GETA or LMA: children rarely tolerate regional anesthesia alone. Standard induction, except rapid sequence for acute trauma with a full stomach. Combined GA and regional reduces anesthetic needs and gives postop analgesia, but regional is relatively contraindicated with neurovascular compromise. In older children, regional alone may reduce aspiration risk with a full stomach. Muscle relaxation helps both closed and open reduction.",
+    maintenance:
+      "Standard maintenance; normovolemia and normothermia. Keep the child anesthetized during splinting or casting after skin closure. Routine extubation except awake extubation for difficult airways. Surgeon's local infiltration; PONV prophylaxis with ondansetron 0.1 mg/kg (up to 4 mg) and dexamethasone. Ultrasound-guided blocks (Jaffe 12.7): interscalene at C6 (phrenic block usually tolerated except with respiratory compromise; Horner syndrome; contraindicated with contralateral recurrent laryngeal nerve palsy), supraclavicular (in-plane to limit pneumothorax and hemothorax; spares only the upper medial axilla), infraclavicular (coracoid approach; covers axillary and musculocutaneous nerves), axillary (add an intercostobrachial field block for the tourniquet and a separate musculocutaneous injection in coracobrachialis). Sedation with a block: propofol 50–150 mcg/kg/min.",
+    positioning:
+      "Supine with the arm on a hand table or image intensifier; check and pad pressure points and protect the eyes.",
+    concerns:
+      "Aspiration risk with acute injury, tourniquet pain and hypertension in open cases, rare ulnar nerve palsy.",
+    postop:
+      "PACU then ward. Combined regional and GA gives excellent postop analgesia; emphasize nonopioid analgesics with opioid boluses or PCA as backup.",
+    sources: ["jaffe6-12.7"],
+    related: [
+      "setup-supracondylar-pinning",
+      "setup-arm-surgery",
+      "block-infraclavicular",
+    ],
+  },
+  {
+    id: "setup-bone-cyst-injection",
+    title:
+      "Unicameral bone cyst aspiration and injection (or open curettage): case setup",
+    aliases: [
+      "unicameral bone cyst",
+      "UBC injection",
+      "simple bone cyst",
+      "bone marrow injection cyst",
+      "bone cyst curettage",
+    ],
+    summary:
+      "A short percutaneous procedure under GA with fluoroscopy; the main hazard is intraosseous air embolism if the first needle is aspirated once the venting needle is in.",
+    jaffeSection: "12.7",
+    procedure:
+      "Benign cysts in the metaphysis of long bones in children (proximal humerus 67%, proximal femur 15%), treated when large enough to risk pathologic fracture. Aspiration with a 16–18 gauge spinal needle under fluoroscopy (straw-colored fluid confirms; blood suggests aneurysmal bone cyst); dye to check the cavity is contiguous; loculations broken with a curette or K-wire; a second venting needle for saline lavage, then injection of autologous bone marrow (± injectable allograft; methylprednisolone historically). Do not aspirate the first needle after the second is placed (air embolism). Open curettage when the diagnosis is unclear. No antibiotics percutaneous; cefazolin 25 mg/kg open. 30–90 min; blood loss minimal. Infection, iatrogenic fracture, rare growth arrest. Pain 0–2 percutaneous, 3–6 open.",
+    preop:
+      "Age 3–14; usually healthy, often presenting after a fracture. Mostly healthy children with routine workup; trauma cases may need emergency surgery with a full stomach. Standard premedication, avoiding long-acting sedatives; preop acetaminophen 10–15 mg/kg IV or PO.",
+    room: "Standard monitors; IV 22 gauge × 1 in the nonoperative limb; balanced salt by the 4-2-1 rule; blood loss minimal. Resuscitation and airway equipment and 20% lipid emulsion immediately available if a block is done (1.5 mL/kg, repeat × 2, max 3 mL/kg; infusion 0.25 mL/kg/min). Maximum local anesthetic doses (mg/kg, with epinephrine in brackets): lidocaine 5 (7), bupivacaine 2.5 (3), ropivacaine 3, tetracaine 1.5, 2-chloroprocaine 8 (10), procaine 8 (10). Spinal needles, K-wires, fluoroscopy; bone marrow harvest site prepared.",
+    airway:
+      "GETA or LMA: children rarely tolerate regional anesthesia alone. Standard induction, except rapid sequence for acute trauma with a full stomach. Combined GA and regional reduces anesthetic needs and gives postop analgesia, but regional is relatively contraindicated with neurovascular compromise. In older children, regional alone may reduce aspiration risk with a full stomach.",
+    maintenance:
+      "Standard maintenance; normovolemia and normothermia. Keep the child anesthetized during splinting or casting after skin closure. Routine extubation except awake extubation for difficult airways. Surgeon's local infiltration; PONV prophylaxis with ondansetron 0.1 mg/kg (up to 4 mg) and dexamethasone. Ultrasound-guided blocks (Jaffe 12.7): interscalene at C6 (phrenic block usually tolerated except with respiratory compromise; Horner syndrome; contraindicated with contralateral recurrent laryngeal nerve palsy), supraclavicular (in-plane to limit pneumothorax and hemothorax; spares only the upper medial axilla), infraclavicular (coracoid approach; covers axillary and musculocutaneous nerves), axillary (add an intercostobrachial field block for the tourniquet and a separate musculocutaneous injection in coracobrachialis). Sedation with a block: propofol 50–150 mcg/kg/min. Be alert for intraosseous air embolism while the cyst is lavaged and injected.",
+    positioning:
+      "Supine with the limb accessible to fluoroscopy and the marrow harvest site (usually the iliac crest) prepared; check and pad pressure points and protect the eyes.",
+    concerns:
+      "Intraosseous air embolism (aspirating the first needle after the venting needle is placed), iatrogenic fracture, infection, rare growth arrest.",
+    postop:
+      "PACU then ward or home. Combined regional and GA gives excellent postop analgesia; emphasize nonopioid analgesics with opioid boluses or PCA as backup.",
+    sources: ["jaffe6-12.7"],
+    related: [
+      "setup-bone-tumor-excision",
+      "setup-supracondylar-pinning",
+      "setup-leg-foot-biopsy",
+    ],
+  },
+  {
+    id: "setup-torticollis-release",
+    title:
+      "Sternocleidomastoid release for congenital muscular torticollis: case setup",
+    aliases: [
+      "torticollis release",
+      "sternocleidomastoid release",
+      "unipolar release",
+      "bipolar release",
+      "congenital muscular torticollis",
+    ],
+    summary:
+      "A short neck operation in a healthy child over 1 year: GA with a well-secured tube, head turned, and a surgical field close to the spinal accessory nerve, jugular veins and carotid.",
+    jaffeSection: "12.7",
+    procedure:
+      "Contracture of the sternocleidomastoid tilts the head to the affected side with the chin to the other (80% of torticollis; associated breech delivery, hip dysplasia 20%, metatarsus adductus, clubfoot); exclude Klippel-Feil, neurologic, neoplastic, inflammatory (Grisel) and ocular causes. Stretching resolves most in infancy; persistent cases with facial asymmetry (plagiocephaly) are released, ideally before 3 years. Unipolar (distal) release through a transverse incision 1.5 cm above the sternum and clavicle (30 min) or bipolar adding a mastoid incision (45 min); Z-plasty or transfer of the clavicular head. Cefazolin 25 mg/kg. Blood loss minimal; PACU then ward or home; bracing and stretching after. Spinal accessory nerve, jugular vein, carotid or facial nerve injury; scarring. Pain 3–5.",
+    preop:
+      "Usually healthy children over 1 year (incidence 1 in 500); check for hip dysplasia and other causes of torticollis (cervical spine anomalies matter for airway handling). Mostly healthy children with routine workup; trauma cases may need emergency surgery with a full stomach. Standard premedication, avoiding long-acting sedatives; preop acetaminophen 10–15 mg/kg IV or PO.",
+    room: "Standard monitors; IV 22 gauge × 1; balanced salt by the 4-2-1 rule; blood loss minimal. Tube secured for a lateral neck field with the head turned.",
+    airway:
+      "GETA (or LMA at the anesthesiologist's discretion for short unipolar releases): standard induction; secure the airway for a head turned away from the anesthesiologist and a field near the neck vessels.",
+    maintenance:
+      "Standard maintenance; normovolemia and normothermia; surgeon's local infiltration; ondansetron 0.1 mg/kg (up to 4 mg) with dexamethasone for PONV; routine extubation.",
+    positioning:
+      "Supine with the head turned away from the operative side; check and pad pressure points and protect the eyes; tube and circuit secured against traction.",
+    concerns:
+      "Spinal accessory or facial nerve injury, jugular vein or carotid injury, tube displacement with head turning, hypertrophic scar.",
+    postop:
+      "PACU then ward or home. Combined regional and GA gives excellent postop analgesia; emphasize nonopioid analgesics with opioid boluses or PCA as backup.",
+    sources: ["jaffe6-12.7"],
+    related: [
+      "setup-pediatric-neck-mass",
+      "setup-branchial-cleft-cyst",
+      "setup-thyroglossal-cyst",
+    ],
+  },
+  {
+    id: "setup-pollicization",
+    title:
+      "Pollicization (index finger to thumb) for thumb aplasia or hypoplasia: case setup",
+    aliases: [
+      "pollicization",
+      "thumb reconstruction child",
+      "hypoplastic thumb",
+      "radial longitudinal deficiency",
+      "thumb aplasia",
+    ],
+    summary:
+      "A 3–4 h hand operation under tourniquet in a toddler who may have VACTERL, Holt-Oram (septal defects), TAR (thrombocytopenia) or Fanconi anemia: screen the heart and blood count before GA ± brachial plexus block.",
+    jaffeSection: "12.7",
+    procedure:
+      "An adjacent finger (usually the index) is converted into a thumb with its bones, tendons, nerves and vessels; tendon transfers replace absent thenar muscles; complex skin flaps; plaster splint applied under anesthesia. Arm on a hand table; pneumatic tourniquet 100 mm Hg above systolic, max 120 min; loupes. Cefazolin 25 mg/kg. 3–4 h; blood loss minimal. PACU then overnight admission to watch perfusion of the transposed finger. Flap necrosis moderately common; digit loss rare. Pain 1–2. Ideally at 1–2 years, before school (about 1 in 20,000 births need a variant).",
+    preop:
+      "Rule out associated anomalies: vertebrae, anus, heart, trachea, esophagus, kidneys, blood and lower limbs; Holt-Oram (cardiac septal defects, radial deficiency), TAR syndrome (thrombocytopenia with absent radius), Fanconi anemia (aplastic anemia), hypothyroidism, thalidomide exposure. Echo or cardiology if a defect is suspected; CBC and platelets. Mostly healthy children with routine workup; trauma cases may need emergency surgery with a full stomach. Standard premedication, avoiding long-acting sedatives; preop acetaminophen 10–15 mg/kg IV or PO.",
+    room: "Standard monitors; IV 22 gauge × 1 in the nonoperative limb; balanced salt by the 4-2-1 rule; blood loss minimal. Resuscitation and airway equipment and 20% lipid emulsion immediately available if a block is done (1.5 mL/kg, repeat × 2, max 3 mL/kg; infusion 0.25 mL/kg/min). Maximum local anesthetic doses (mg/kg, with epinephrine in brackets): lidocaine 5 (7), bupivacaine 2.5 (3), ropivacaine 3, tetracaine 1.5, 2-chloroprocaine 8 (10), procaine 8 (10). Tourniquet 100 mm Hg above systolic (max 120 min); hand table.",
+    airway:
+      "GETA or LMA: children rarely tolerate regional anesthesia alone. Standard induction, except rapid sequence for acute trauma with a full stomach. Combined GA and regional reduces anesthetic needs and gives postop analgesia, but regional is relatively contraindicated with neurovascular compromise. In older children, regional alone may reduce aspiration risk with a full stomach. Check platelets (TAR, Fanconi) before any block.",
+    maintenance:
+      "Standard maintenance; normovolemia and normothermia. Keep the child anesthetized during splinting or casting after skin closure. Routine extubation except awake extubation for difficult airways. Surgeon's local infiltration; PONV prophylaxis with ondansetron 0.1 mg/kg (up to 4 mg) and dexamethasone. Ultrasound-guided blocks (Jaffe 12.7): interscalene at C6 (phrenic block usually tolerated except with respiratory compromise; Horner syndrome; contraindicated with contralateral recurrent laryngeal nerve palsy), supraclavicular (in-plane to limit pneumothorax and hemothorax; spares only the upper medial axilla), infraclavicular (coracoid approach; covers axillary and musculocutaneous nerves), axillary (add an intercostobrachial field block for the tourniquet and a separate musculocutaneous injection in coracobrachialis). Sedation with a block: propofol 50–150 mcg/kg/min. Track tourniquet time (max 120 min).",
+    positioning:
+      "Supine with the arm extended on a hand table and the tourniquet high on the arm; check and pad pressure points and protect the eyes.",
+    concerns:
+      "Associated cardiac, hematologic and vertebral anomalies; tourniquet time; perfusion of the transposed digit.",
+    postop:
+      "Overnight observation of digit perfusion. Combined regional and GA gives excellent postop analgesia; emphasize nonopioid analgesics with opioid boluses or PCA as backup.",
+    sources: ["jaffe6-12.7"],
+    related: [
+      "setup-syndactyly-release",
+      "setup-hand-fracture-fixation",
+      "block-axillary",
+    ],
+  },
+  {
+    id: "setup-syndactyly-release",
+    title: "Syndactyly release with full-thickness skin graft: case setup",
+    aliases: [
+      "syndactyly release",
+      "webbed fingers",
+      "syndactyly reconstruction",
+      "Apert hand surgery",
+    ],
+    summary:
+      "A 2–4 h tourniquet hand case in an infant or toddler, usually before 18 months; groin skin graft; long-arm cast. Apert syndrome patients need a careful airway evaluation.",
+    jaffeSection: "12.7",
+    procedure:
+      "Failure of finger separation (1 in 2000 births; simple or complex with bone fusion and abnormal neurovascular anatomy). Dorsal flap for the web, zigzag dorsal and palmar incisions, digital nerves and arteries dissected; both sides of one digit are not released at once (vascular risk); full-thickness skin grafts from the groin usually needed. Loupes; tourniquet mandatory. Usually no antibiotics. 2–4 h; blood loss about 20 mL; above-elbow cast or splint to keep the hand from the mouth and the other hand. Home after simple releases. Digital necrosis, graft or flap slough, web creep, stiffness. Pain 1–3.",
+    preop:
+      "Age 6 months to 5 years (family history 10–40%); associated polydactyly and Apert syndrome (careful preop airway evaluation; review old records). Mostly healthy children with routine workup; trauma cases may need emergency surgery with a full stomach. Standard premedication, avoiding long-acting sedatives; preop acetaminophen 10–15 mg/kg IV or PO.",
+    room: "Standard monitors; IV 22 gauge × 1 in the nonoperative limb; balanced salt by the 4-2-1 rule; blood loss minimal. Resuscitation and airway equipment and 20% lipid emulsion immediately available if a block is done (1.5 mL/kg, repeat × 2, max 3 mL/kg; infusion 0.25 mL/kg/min). Maximum local anesthetic doses (mg/kg, with epinephrine in brackets): lidocaine 5 (7), bupivacaine 2.5 (3), ropivacaine 3, tetracaine 1.5, 2-chloroprocaine 8 (10), procaine 8 (10). Tourniquet; groin donor site prepared.",
+    airway:
+      "GETA or LMA: children rarely tolerate regional anesthesia alone. Standard induction, except rapid sequence for acute trauma with a full stomach. Combined GA and regional reduces anesthetic needs and gives postop analgesia, but regional is relatively contraindicated with neurovascular compromise. In older children, regional alone may reduce aspiration risk with a full stomach. Apert syndrome: plan for a difficult airway.",
+    maintenance:
+      "Standard maintenance; normovolemia and normothermia. Keep the child anesthetized during splinting or casting after skin closure. Routine extubation except awake extubation for difficult airways. Surgeon's local infiltration; PONV prophylaxis with ondansetron 0.1 mg/kg (up to 4 mg) and dexamethasone. Ultrasound-guided blocks (Jaffe 12.7): interscalene at C6 (phrenic block usually tolerated except with respiratory compromise; Horner syndrome; contraindicated with contralateral recurrent laryngeal nerve palsy), supraclavicular (in-plane to limit pneumothorax and hemothorax; spares only the upper medial axilla), infraclavicular (coracoid approach; covers axillary and musculocutaneous nerves), axillary (add an intercostobrachial field block for the tourniquet and a separate musculocutaneous injection in coracobrachialis). Sedation with a block: propofol 50–150 mcg/kg/min.",
+    positioning:
+      "Supine with the arm on a hand table and the groin exposed for graft harvest; check and pad pressure points and protect the eyes.",
+    concerns:
+      "Digital ischemia or necrosis, tourniquet time, difficult airway in Apert syndrome, graft or flap loss, cast pressure.",
+    postop:
+      "PACU then home for simple releases. Combined regional and GA gives excellent postop analgesia; emphasize nonopioid analgesics with opioid boluses or PCA as backup.",
+    sources: ["jaffe6-12.7"],
+    related: [
+      "setup-pollicization",
+      "setup-hand-fracture-fixation",
+      "block-axillary",
+    ],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({

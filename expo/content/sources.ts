@@ -1051,6 +1051,21 @@ Object.assign(sources, {
   },
 });
 
+// M-J12.7 pediatric orthopedic surgery (read 4 December 2026; files 2591_ and 2783_).
+Object.assign(sources, {
+  "jaffe6-12.7": {
+    id: "jaffe6-12.7",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., chapter 12.7 (Pediatric Orthopedic Surgery)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; elbow fractures, bone cysts, torticollis, pollicization, syndactyly, scoliosis fusion, pelvic and hip surgery, and the lower-extremity procedures that follow",
+    url: "",
+    checked: "2026-12-04",
+    scope:
+      "Upper-extremity blocks and local anesthetic maximum doses in children, full-stomach trauma, spinal fusion with neuromonitoring and blood conservation, neuromuscular disease, weight-based pediatric doses",
+  },
+});
+
 // M-J1.4 carotid endarterectomy (read 3 December 2026; file 300_).
 Object.assign(sources, {
   "jaffe6-1.4": {
