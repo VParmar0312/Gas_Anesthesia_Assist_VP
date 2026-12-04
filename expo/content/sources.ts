@@ -702,11 +702,11 @@ Object.assign(sources, {
     title:
       "Anesthesiologist's Manual of Surgical Procedures, 6th ed., section 6.3 (Vascular Surgery)",
     version:
-      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; repair of thoracic aortic aneurysms, repair of acute aortic dissections",
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; repair of thoracic aortic aneurysms, repair of acute aortic dissections, endovascular stent grafting, thoracoabdominal aneurysm repair, surgery of the abdominal aorta, infrainguinal bypass, arterial embolectomy, lumbar sympathectomy, venous thrombectomy, portal hypertension surgery, arteriovenous access, permanent vascular access, varicose vein surgery (files 751_ and 913_)",
     url: "",
     checked: "2026-12-03",
     scope:
-      "Blood pressure and heart rate control before induction, arterial line planning around cannulation, cerebral protection with circulatory arrest, spinal cord and renal protection, cross-clamp and unclamping management, lung isolation with aortic compression",
+      "Blood pressure and heart rate control before induction, arterial line planning around cannulation, cerebral protection with circulatory arrest, spinal cord and renal protection, cross-clamp and unclamping management, lung isolation with aortic compression, endovascular deployment, regional anesthesia for peripheral vascular surgery, cirrhosis and portal hypertension, end-stage renal disease",
   },
 });
 

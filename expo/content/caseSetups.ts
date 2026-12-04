@@ -7010,6 +7010,181 @@ export const caseSetups: CaseSetup[] = [
     sources: ["jaffe6-6.3"],
     related: ["setup-arterial-embolectomy", "setup-infrainguinal-bypass"],
   },
+  {
+    id: "setup-portosystemic-shunt",
+    title:
+      "Portosystemic shunt surgery (portacaval, splenorenal, mesocaval, Warren): case setup",
+    aliases: [
+      "portacaval shunt",
+      "splenorenal shunt",
+      "distal splenorenal shunt",
+      "Warren shunt",
+      "mesocaval shunt",
+      "portal hypertension surgery",
+      "variceal bleeding surgery",
+    ],
+    summary:
+      "Cirrhotic, hyperdynamic and coagulopathic, often bleeding: rapid sequence, two large-bore lines with a rapid infuser and cell saver, 8–10 units plus FFP, platelets and cryo; no esophageal probes; expect hypotension when ascites drains.",
+    jaffeSection: "6.3",
+    procedure:
+      "Largely replaced by TIPS. Total shunts: end-to-side portacaval (simpler, for emergencies; stops portal flow to the liver) or side-to-side portacaval, splenorenal or mesocaval with a 14–20 mm graft (better for ascites; mesocaval for portal vein thrombosis or Budd-Chiari). Selective distal splenorenal (Warren) shunt through a left subcostal incision decompresses varices while keeping portal perfusion (controls bleeding in 85%; seldom for emergencies). Portacaval through an extended right subcostal incision with a side-biting IVC clamp. Variceal bleeding carries about 50% mortality at first episode.",
+    preop:
+      "Cirrhosis (often alcoholic): hypoxemia (ascites, shunting, atelectasis; note the position they breathe best in and keep it until intubation and around extubation); hyperdynamic circulation with low SVR and a blunted response to stress, possible cardiomyopathy, CAD in older patients; ascites lowers FRC and venous return; encephalopathy; hepatorenal syndrome; anemia, hypersplenism (platelets under 50,000), low factors except VIII and fibrinogen, low-grade DIC; low sodium, potassium and albumin; impaired glucose regulation. Varices and ascites: full stomach. Tests: ABG, CXR, ECG (echo if LV function is uncertain), bilirubin, albumin, PT, transaminases, ammonia, CBC, platelets, PTT, DIC screen, electrolytes; type and cross 8–10 units. Midazolam 0.5–1 mg IV at most; no IM injections; metoclopramide 10 mg and famotidine 20 mg IV 60 min before.",
+    room: "IV 14 gauge or 7 Fr × 2, rapid infuser, red cell salvage, 8–10 units, with FFP, platelets and cryoprecipitate available; warm fluids, humidified gases, forced-air warmer. Arterial line and CVP or PA catheter (cirrhosis, big losses and shifts); TEE only for severe cardiopulmonary disease (variceal bleeding risk); no esophageal temperature probe or stethoscope with large varices; urinary catheter (mannitol 0.25–1 g/kg to maintain output). Serial ABGs, Hct, coagulation, calcium, electrolytes and glucose.",
+    airway:
+      "Rapid-sequence induction: propofol 1–2 mg/kg and succinylcholine 1–2 mg/kg in stable patients after restoring volume; etomidate 0.2 mg/kg or ketamine 1 mg/kg if unstable.",
+    maintenance:
+      "Fentanyl and isoflurane or sevoflurane titrated to hemodynamics; midazolam 0.1–0.2 mg/kg for amnesia when volatile is not tolerated (hepatic elimination); no N₂O (bowel distension); relaxant titrated with a nerve stimulator. Draining ascites can drop BP abruptly: rapid volume ± vasopressor. Prevent hypothermia; recheck labs after large transfusion.",
+    positioning:
+      "Supine; incision by shunt type (right subcostal, left subcostal or chevron, left thoracoabdominal, or midline); pad pressure points and protect the eyes.",
+    concerns:
+      "Massive hemorrhage, coagulopathy, hypotension with ascites drainage, hypothermia, encephalopathy, hepatorenal failure, aspiration.",
+    postop:
+      "Usually ICU and ventilation (fluid shifts, transfusion); uneventful elective cases may be extubated. Watch for coagulopathy, hypothermia, encephalopathy and renal failure; DIC screen if bleeding continues. PCA or parenteral opioids with multimodal analgesia; ondansetron.",
+    sources: ["jaffe6-6.3"],
+    related: [
+      "setup-portal-devascularization",
+      "setup-liver-transplant",
+      "setup-damage-control-laparotomy",
+    ],
+  },
+  {
+    id: "setup-portal-devascularization",
+    title:
+      "Nonshunt procedures for variceal bleeding (Sugiura, Hassab, esophageal transection): case setup",
+    aliases: [
+      "Sugiura procedure",
+      "Hassab procedure",
+      "esophageal transection",
+      "esophagogastric devascularization",
+      "variceal devascularization",
+    ],
+    summary:
+      "Same cirrhotic physiology as shunt surgery with 1000–2000 mL expected blood loss; the Sugiura thoracic stage adds a left thoracotomy.",
+    jaffeSection: "6.3",
+    procedure:
+      "Devascularization of the esophagogastric region with portal perfusion preserved: Sugiura (esophageal transection and devascularization, splenectomy, pyloromyotomy; abdominal stage by midline and thoracic stage by left thoracotomy, often staged; 4–6 h), Hassab (upper stomach devascularization and splenectomy; about 4 h) or stapled esophageal transection above the GE junction. Blood loss 1000–2000 mL; ICU with PA catheter monitoring; mortality 5–14% for Sugiura (emergencies higher), up to 38% Hassab and 83% transection.",
+    preop:
+      "Cirrhosis (often alcoholic): hypoxemia (ascites, shunting, atelectasis; note the position they breathe best in and keep it until intubation and around extubation); hyperdynamic circulation with low SVR and a blunted response to stress, possible cardiomyopathy, CAD in older patients; ascites lowers FRC and venous return; encephalopathy; hepatorenal syndrome; anemia, hypersplenism (platelets under 50,000), low factors except VIII and fibrinogen, low-grade DIC; low sodium, potassium and albumin; impaired glucose regulation. Varices and ascites: full stomach. Tests: ABG, CXR, ECG (echo if LV function is uncertain), bilirubin, albumin, PT, transaminases, ammonia, CBC, platelets, PTT, DIC screen, electrolytes; type and cross 8–10 units. Midazolam 0.5–1 mg IV at most; no IM injections; metoclopramide 10 mg and famotidine 20 mg IV 60 min before.",
+    room: "IV 14 gauge or 7 Fr × 2, rapid infuser, red cell salvage, 8–10 units, with FFP, platelets and cryoprecipitate available; warm fluids, humidified gases, forced-air warmer. Arterial line and CVP or PA catheter (cirrhosis, big losses and shifts); TEE only for severe cardiopulmonary disease (variceal bleeding risk); no esophageal temperature probe or stethoscope with large varices; urinary catheter (mannitol 0.25–1 g/kg to maintain output). Serial ABGs, Hct, coagulation, calcium, electrolytes and glucose.",
+    airway:
+      "Rapid-sequence induction: propofol 1–2 mg/kg and succinylcholine 1–2 mg/kg in stable patients after restoring volume; etomidate 0.2 mg/kg or ketamine 1 mg/kg if unstable.",
+    maintenance:
+      "Fentanyl and isoflurane or sevoflurane titrated to hemodynamics; midazolam 0.1–0.2 mg/kg for amnesia when volatile is not tolerated (hepatic elimination); no N₂O (bowel distension); relaxant titrated with a nerve stimulator. Draining ascites can drop BP abruptly: rapid volume ± vasopressor. Prevent hypothermia; recheck labs after large transfusion.",
+    positioning:
+      "Supine (left side elevated for the Sugiura thoracic stage); pad pressure points and protect the eyes.",
+    concerns:
+      "Massive hemorrhage, coagulopathy, esophagopleural leak, recurrent bleeding, encephalopathy, aspiration.",
+    postop:
+      "Usually ICU and ventilation (fluid shifts, transfusion); uneventful elective cases may be extubated. Watch for coagulopathy, hypothermia, encephalopathy and renal failure; DIC screen if bleeding continues. PCA or parenteral opioids with multimodal analgesia; ondansetron.",
+    sources: ["jaffe6-6.3"],
+    related: ["setup-portosystemic-shunt", "setup-esophagectomy"],
+  },
+  {
+    id: "setup-av-fistula",
+    title: "Arteriovenous fistula and graft for hemodialysis: case setup",
+    aliases: [
+      "AV fistula",
+      "arteriovenous fistula",
+      "Brescia-Cimino",
+      "AV graft",
+      "dialysis access",
+      "brachiocephalic fistula",
+      "fistula revision",
+    ],
+    summary:
+      "ESRD patients (ASA III–IV) returning often: check potassium and the last dialysis; local, upper extremity block or GA; no IV or BP cuff on the operative arm; succinylcholine only if K⁺ under 5.5.",
+    jaffeSection: "6.3",
+    procedure:
+      "Radial artery to cephalic vein at the wrist (Brescia-Cimino), snuffbox or forearm; PTFE loop or straight forearm graft (radial or ulnar artery or brachial artery to antecubital or brachial veins) or upper arm graft (brachial artery to basilic or axillary vein) when veins are poor. Arm abducted on a hand table; heparin; Doppler to confirm flow. 1–2 h; blood loss 25–100 mL; often outpatient. Thrombosis 8–32%, steal, rarely cardiac failure. Cefazolin 2 g (3 g over 120 kg).",
+    preop:
+      "End-stage renal disease: pulmonary edema, uremic pleuritis, pneumonia; hypertension, LVH, cardiomyopathy, uremic pericarditis or effusion, impaired baroreflexes; ask about the last dialysis and dry and current weight (dialysis within 24 h is usually best; transfuse during dialysis if needed); chronic anemia, platelet dysfunction (PT and PTT usually normal); slow gastric emptying (metoclopramide 10 mg and famotidine 20 mg IV); uremic CNS changes and peripheral and autonomic neuropathy (postural hypotension; document deficits); diabetes; immune impairment; hyperkalemia, high magnesium and phosphate, acidosis, hyponatremia. ECG, echo, CBC, platelets, PT, PTT, glucose, potassium. Low-dose premedication (exaggerated effects).",
+    room: "Standard monitors; BP cuff and IV (18–20 gauge; access can be hard) on the non-operative arm; balanced salt 1–2 mL/kg/h, minimal fluid. Arm table.",
+    airway:
+      "Local anesthesia, upper extremity block (fewer drug effects; hematoma risk; see the wrist and arm block pages) or GA. Recent dialysis may leave residual heparin; no regional anesthesia with coagulopathy. GA: propofol with fentanyl 25–50 mcg; succinylcholine only if K⁺ under 5.5 mEq/L; otherwise cisatracurium 0.1–0.2 mg/kg (renal-independent) or rocuronium if sugammadex is available; etomidate 0.2–0.3 mg/kg if unstable.",
+    maintenance:
+      "Isoflurane or sevoflurane (no renal elimination needed); fentanyl or remifentanil rather than morphine (glucuronide accumulation, prolonged respiratory depression); reduce benzodiazepine doses (lower protein binding). Reversal is affected by acid-base, temperature, depth of block and drugs such as diuretics and antibiotics. Minimize fluids.",
+    positioning:
+      "Supine with the operative arm abducted on an arm table; pad pressure points and protect the eyes; nothing on the operative arm.",
+    concerns:
+      "Hyperkalemia, volume overload, residual heparin and uremic platelet dysfunction, prolonged drug effects, local anesthetic toxicity, aspiration risk with gastroparesis.",
+    postop:
+      "Oral analgesics; rare nerve injury or hematoma after brachial plexus block. Protect the access arm. PONV prophylaxis.",
+    sources: ["jaffe6-6.3"],
+    related: [
+      "setup-vascular-access-port",
+      "block-axillary",
+      "block-supraclavicular",
+    ],
+  },
+  {
+    id: "setup-vascular-access-port",
+    title: "Tunneled central catheter and implanted port placement: case setup",
+    aliases: [
+      "port placement",
+      "Mediport",
+      "Portacath",
+      "Hickman catheter",
+      "Broviac",
+      "tunneled dialysis catheter",
+      "PermCath",
+      "central line tunneled",
+    ],
+    summary:
+      "Usually local with IV sedation in slight Trendelenburg under fluoroscopy; watch for ectopy as the wire passes, pneumothorax and arterial puncture; GA or block mainly for renal failure or other high-risk patients.",
+    jaffeSection: "6.3",
+    procedure:
+      "Subclavian, IJ or femoral puncture (or cephalic or IJ cutdown) under fluoroscopy, with a subcutaneous tunnel (Hickman, Broviac, Groshong; 13 Fr Hickman or PermCath for dialysis) or a subcutaneous port and reservoir (Mediport, Portacath). 30–90 min; blood loss 10–50 mL; CXR in recovery; often outpatient. Thrombosis, infection, arterial puncture 6%, pneumothorax 1–2%. Cefazolin 2 g.",
+    preop:
+      "Chemotherapy, TPN, long-term antibiotics or hemodialysis: malignancy, chronic illness or infection, renal failure. For dialysis patients: End-stage renal disease: pulmonary edema, uremic pleuritis, pneumonia; hypertension, LVH, cardiomyopathy, uremic pericarditis or effusion, impaired baroreflexes; ask about the last dialysis and dry and current weight (dialysis within 24 h is usually best; transfuse during dialysis if needed); chronic anemia, platelet dysfunction (PT and PTT usually normal); slow gastric emptying (metoclopramide 10 mg and famotidine 20 mg IV); uremic CNS changes and peripheral and autonomic neuropathy (postural hypotension; document deficits); diabetes; immune impairment; hyperkalemia, high magnesium and phosphate, acidosis, hyponatremia. ECG, echo, CBC, platelets, PT, PTT, glucose, potassium. Low-dose premedication (exaggerated effects).",
+    room: "Standard monitors with ECG watched for ectopy during placement; image intensifier or fluoroscope; IV 18–20 gauge; minimal fluid, especially in renal failure.",
+    airway:
+      "Local anesthesia with IV sedation (MAC) for most; GA for some ESRD or uncooperative patients. Recent dialysis may leave residual heparin; no regional anesthesia with coagulopathy. GA: propofol with fentanyl 25–50 mcg; succinylcholine only if K⁺ under 5.5 mEq/L; otherwise cisatracurium 0.1–0.2 mg/kg (renal-independent) or rocuronium if sugammadex is available; etomidate 0.2–0.3 mg/kg if unstable.",
+    maintenance:
+      "Sedation titrated to keep the patient breathing and still; for GA, Isoflurane or sevoflurane (no renal elimination needed); fentanyl or remifentanil rather than morphine (glucuronide accumulation, prolonged respiratory depression); reduce benzodiazepine doses (lower protein binding). Reversal is affected by acid-base, temperature, depth of block and drugs such as diuretics and antibiotics. Minimize fluids.",
+    positioning:
+      "Supine in slight Trendelenburg for subclavian, IJ or femoral puncture under fluoroscopy; pad pressure points and protect the eyes.",
+    concerns:
+      "Ectopy during wire and catheter placement, arterial puncture, pneumothorax, bleeding or pocket hematoma, catheter malposition, renal failure physiology in dialysis patients.",
+    postop:
+      "CXR in the recovery room to confirm catheter position and exclude pneumothorax; often outpatient. Oral analgesics. PONV prophylaxis.",
+    sources: ["jaffe6-6.3"],
+    related: ["setup-av-fistula"],
+  },
+  {
+    id: "setup-varicose-veins",
+    title:
+      "Varicose vein stripping, ablation and perforator ligation: case setup",
+    aliases: [
+      "varicose vein stripping",
+      "vein stripping",
+      "stab avulsion",
+      "high ligation and stripping",
+      "perforator ligation",
+      "saphenous vein ablation",
+      "SEPS",
+    ],
+    summary:
+      "Healthy patients; GA (LMA often), spinal or epidural, or surgeon's tumescent local; avoid large hyperbaric intrathecal doses (cauda equina); expect urinary retention after regional.",
+    jaffeSection: "6.3",
+    procedure:
+      "Stab avulsion of marked varicosities, or high ligation and stripping of the greater (or lesser) saphenous vein from ankle to groin, with compression wrap; perforator ligation (subfascial, short posterior incision) after ulcers heal, saphenous resection only with a patent deep system; endovenous laser or RF ablation now usual (under local). 2–3 h; blood loss 50–250 mL; postop DVT up to 5% after stripping. Antibiotics only with an infected ulcer (by culture, or cefazolin 2 g).",
+    preop:
+      "ASA I–II mostly; tests by history; Hct and platelets, and coagulation status if regional is planned. Standard premedication if needed.",
+    room: "Standard monitors; IV 18 gauge × 1; balanced salt 2–3 mL/kg/h. LMA or tubes; tourniquet may be used for avulsion.",
+    airway:
+      "GA with LMA or mask suitable for many; or spinal (sitting or lateral, operative side down) with 0.75% hyperbaric bupivacaine 7–10 mg or 0.5% hyperbaric tetracaine 10–12 mg for T10–T12 (continuous spinal titrated to T12); or epidural with a test dose of 3 mL 1.5% lidocaine with epinephrine 1:200,000, then 3–5 mL increments (usually under 15 mL). Local: field block plus ilioinguinal and iliohypogastric blocks with 0.5% bupivacaine with epinephrine, or surgeon's tumescent 0.05% buffered lidocaine with epinephrine (up to 10 mg/kg).",
+    maintenance:
+      "Standard maintenance, with GA, regional or local with sedation chosen by the extent of surgery, physical status and patient and surgeon preference; minimal blood loss.",
+    positioning:
+      "Supine (the lesser saphenous may need a posterior approach); legs prepped; pad pressure points and protect the eyes.",
+    concerns:
+      "Cauda equina syndrome after large intrathecal doses, urinary retention, local anesthetic toxicity with tumescent volumes, DVT.",
+    postop:
+      "Check bowel and bladder function and perineal sensation after continuous spinals (cauda equina; neurology if present); intermittent catheterization for retention. Oral acetaminophen with codeine or oxycodone; leg elevated, short walks, support stockings and SCDs. Ondansetron.",
+    sources: ["jaffe6-6.3"],
+    related: ["setup-venous-thrombectomy", "setup-infrainguinal-bypass"],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({

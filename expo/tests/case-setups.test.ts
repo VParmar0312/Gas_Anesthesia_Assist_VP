@@ -849,3 +849,15 @@ test("M-J6.3 peripheral vascular setups carry Jaffe's key facts", () => {
     /positive pressure ventilation may reduce pulmonary embolism/,
   );
 });
+
+test("M-J6.3 portal hypertension, access and venous setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(
+    g("setup-portosystemic-shunt").room,
+    /no esophageal temperature probe/,
+  );
+  assert.match(g("setup-portal-devascularization").procedure, /1000–2000 mL/);
+  assert.match(g("setup-av-fistula").airway, /K⁺ under 5\.5 mEq\/L/);
+  assert.match(g("setup-varicose-veins").airway, /up to 10 mg\/kg/);
+  assert.equal(caseSetups.filter((x) => x.jaffeSection === "6.3").length, 14);
+});
