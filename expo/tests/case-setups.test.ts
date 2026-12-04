@@ -1301,3 +1301,24 @@ test("M-J12.8 craniofacial setups carry Jaffe's key facts", () => {
   assert.ok(g("setup-otoplasty").sources.includes("jaffe6-3.0"));
   assert.equal(caseSetups.filter((x) => x.jaffeSection === "12.8").length, 7);
 });
+
+test("M-J12.9 pediatric transplant setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(
+    g("setup-pediatric-kidney-transplant").maintenance,
+    /5–10 mL\/kg\/h/,
+  );
+  assert.match(
+    g("setup-pediatric-liver-transplant").maintenance,
+    /hydrocortisone 20 mg\/kg/,
+  );
+  assert.doesNotMatch(
+    g("setup-pediatric-kidney-transplant").maintenance,
+    /0\.5 mg\/kg/,
+  );
+  assert.doesNotMatch(
+    g("setup-pediatric-liver-transplant").maintenance,
+    /1 mcg\/kg\)|bicarbonate 1 mcg/,
+  );
+  assert.equal(caseSetups.filter((x) => x.jaffeSection === "12.9").length, 2);
+});

@@ -1081,6 +1081,21 @@ Object.assign(sources, {
   },
 });
 
+// M-J12.9 pediatric transplantation (read 4 December 2026; file 2783_).
+Object.assign(sources, {
+  "jaffe6-12.9": {
+    id: "jaffe6-12.9",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., chapter 12.9 (Pediatric Transplantation)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; pediatric renal and liver transplantation",
+    url: "",
+    checked: "2026-12-04",
+    scope:
+      "Adult-sized kidney reperfusion and volume loading, immunosuppression premedication, liver transplant phases, massive transfusion and hyperkalemia in small children, metabolic liver disease, weight-based pediatric doses",
+  },
+});
+
 // M-J1.4 carotid endarterectomy (read 3 December 2026; file 300_).
 Object.assign(sources, {
   "jaffe6-1.4": {

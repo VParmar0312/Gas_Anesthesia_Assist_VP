@@ -15000,6 +15000,79 @@ export const caseSetups: CaseSetup[] = [
       "setup-cleft-lip-repair",
     ],
   },
+  {
+    id: "setup-pediatric-kidney-transplant",
+    title:
+      "Pediatric kidney transplantation (adult-sized kidney in a small child): case setup",
+    aliases: [
+      "pediatric renal transplant",
+      "kidney transplant child",
+      "adult-sized kidney",
+      "ASK reperfusion",
+      "living related kidney transplant child",
+    ],
+    summary:
+      "An adult-sized kidney fills a small child's abdomen and steals a large share of the blood volume at reperfusion: load to a CVP of about 10–15 (8–10 over 20 kg) before unclamping, keep SBP over 120 mm Hg with dopamine (± epinephrine or vasopressin), K⁺-free fluids, full relaxation, and plan to keep children under 20 kg intubated.",
+    jaffeSection: "12.9",
+    procedure:
+      "Transplant is the therapy of choice for pediatric ESRD (25% preemptive; donors over 90% adults). Right curvilinear incision from the pubis toward the ribs even at 10 kg; the adult-sized kidney may fill the right upper quadrant (liver mobilization, often right nephrectomy in small children); test placement out of ice to get straight, tension-free vessels; renal vein to the vena cava first (caval clamp, then a bulldog on the renal vein so caval flow returns), heparin, then renal artery to the aorta with the aorta cross-clamped; iced slush between steps. Substantial hypervolemia before reperfusion; mannitol and low-dose dopamine at revascularization. Extravesical reimplant over a stent with the bladder distended through a three-way Foley, or transvesical for small or defunctionalized bladders. Cefazolin 30 mg/kg (max 2 g). 3–5 h; blood loss minimal. ICU: CVP over 10, SBP over 120 mm Hg, urine 150–200 mL/h with fluids and furosemide; ultrasound. Primary nonfunction 2.6%, vascular thrombosis 10.3%, bleeding 2%, wound infection 5%. Pain 7.",
+    preop:
+      "Two groups: infants and toddlers with congenital disease (congenital nephrotic syndrome, polycystic kidneys with possible pulmonary hypoplasia and liver disease, obstructive uropathy, FSGS), and older children (autoimmune nephropathies, lupus lung involvement); often living-related and semi-elective; most on peritoneal or hemodialysis (check weight against dry weight; postdialysis dehydration); preemptive patients may have worse electrolytes. Airway syndromes and dysmorphia (old records). Long-standing hypertension and LVH (ECG, echo; bilateral nephrectomy sometimes needed); nephrotic children may be on albumin infusions. Acidosis, hypocalcemia, hypermagnesemia; anemia and platelet dysfunction. Tests: electrolytes, BUN, Cr, CBC, platelets, albumin, LFTs, PT, PTT as applicable. Premedication: midazolam 0.5–0.75 mg/kg PO or 0.1 mg/kg IV (max 2 mg); acetaminophen 10–15 mg/kg; discuss regional analgesia.",
+    room: "Standard monitors, arterial line (beat-to-beat perfusion pressure), CVP with 2–3 lumens (volume status is critical), Foley, temperature; consider TEE with hypertensive cardiomyopathy. K⁺-free maintenance fluids, albumin, blood; warm everything. Dopamine, epinephrine and vasopressin infusions; mannitol, furosemide; thymoglobulin premedication (methylprednisolone 1 mg/kg, diphenhydramine 1 mg/kg, acetaminophen 15 mg/kg) with a dedicated central port; methylprednisolone 10 mg/kg for reperfusion.",
+    airway:
+      "GETA. Inhalational induction with standard monitors when there is no IV; a hemodialysis catheter may be used in infants with poor access once the heparin lock is aspirated. Recently dialyzed patients may be hypovolemic. Muscle relaxation once IV access is secured. Agree on intraop immunosuppression with the surgeon and nephrologist (induction begins preop). Consider nerve blocks before incision.",
+    maintenance:
+      "Balanced anesthesia with a titrated long-acting opioid (avoid high-dose meperidine: normeperidine accumulates); deep relaxation, especially under 20 kg (coughing can injure the graft vessels). Volume-load with albumin boluses (10 mL/kg) or PRBC to CVP about 10–15 before reperfusion (8–10 over 20 kg, crystalloid and albumin), guided by graft turgor; dopamine 3–5 mcg/kg/min ± epinephrine or vasopressin for SBP over 120 mm Hg; mannitol and furosemide 1 mg/kg just before arterial reperfusion; urine goal 5–10 mL/kg/h after. Tachycardia follows reperfusion (large, low-resistance graft); the iced kidney cools the child. Correct low Ca²⁺ and high K⁺ from albumin and blood; Hct over 25% after reperfusion but avoid overtransfusion (renal artery thrombosis). Watch PIP for pulmonary edema from volume loading or thymoglobulin.",
+    positioning:
+      "Supine with arms out for lines; check and pad pressure points and protect the eyes; warm the child before the iced graft goes in.",
+    concerns:
+      "Inadequate graft perfusion (hypovolemia, hypotension, opioid-induced hypotension), pulmonary edema, hyperkalemia and hypocalcemia, hypothermia, coughing with graft vessel injury, thrombosis, clot retention in small catheters.",
+    postop:
+      "ICU for all: children under 20 kg usually stay intubated through the fluid shifts (24–48 h); over 20 kg usually extubated in the OR. Fentanyl 1 mcg/kg IV and small ketamine doses (1–5 mg) if intubated; give opioids carefully, since hypotension compromises graft perfusion; wound infiltration or TAP or rectus sheath blocks; DVT prophylaxis.",
+    sources: ["jaffe6-12.9"],
+    related: [
+      "setup-kidney-transplant",
+      "setup-pediatric-renal-surgery",
+      "setup-pediatric-liver-transplant",
+    ],
+  },
+  {
+    id: "setup-pediatric-liver-transplant",
+    title:
+      "Pediatric liver transplantation (whole, reduced, split or living donor left lateral segment): case setup",
+    aliases: [
+      "pediatric liver transplant",
+      "split liver transplant",
+      "living donor liver transplant child",
+      "left lateral segment graft",
+      "biliary atresia transplant",
+      "PELD",
+    ],
+    summary:
+      "Massive transfusion in a small child through SVC-territory access only (the IVC is clamped), two arterial lines, freshest blood under 10 kg, a calcium infusion, and preparation for hyperkalemic arrest, air embolism and RV failure at reperfusion. Keep Hct 25–30% afterward (polycythemia promotes hepatic artery thrombosis).",
+    jaffeSection: "12.9",
+    procedure:
+      "Indications: biliary atresia (35–50%; after failed or failing Kasai), TPN-related disease 15%, metabolic disease 10% (urea cycle defects and organic acidemias with intact synthetic function; consult metabolic genetics on fasting and infusions; liver-kidney for some, e.g., aHUS with preop plasma exchange and 20–40 mL/kg FFP before reperfusion), acute hepatic necrosis 10–15%, hepatoblastoma, retransplant. Allocation by PELD; graft-to-body weight ratio at least 1%. Grafts: full, reduced, left lobe, left lateral segment (cadaveric or living). Bilateral subcostal ± midline; varices ligated; hilar dissection (bloody with portal hypertension or prior surgery); standard caval clamping or piggyback (cava preserved; used for living donor grafts); temporary portocaval shunt for metabolic or fulminant patients without collaterals. Suprahepatic caval or hepatic vein, then portal anastomosis; graft flushed (Custodiol or albumin) to limit K⁺ and acid; hepatic artery (sometimes to the aorta with cross-clamp); duct-to-duct or Roux-en-Y biliary reconstruction. Piperacillin component 80 mg/kg every 6–8 h. 4–6 h; blood loss 300–1500 mL. ICU: Hct under 30, MAP over 55 mm Hg, aspirin, dipyridamole and dextran once INR normalizes; ultrasound. Mortality 2–5%; hepatic artery thrombosis 5–10%, portal thrombosis, bile leak 10–20%, bleeding 10%, reoperation 18%. Pain 10.",
+    preop:
+      "Biliary atresia: cirrhosis, portal hypertension, varices, splenomegaly with thrombocytopenia, ascites, malnutrition, cholangitis. Subglottic stenosis after prolonged intubation; ascites, effusions and organomegaly reduce lung volumes; hepatopulmonary syndrome with severe hypoxemia; pulmonary edema; some need ventilation preop. Hyperdynamic circulation, or cardiomyopathy or pulmonary hypertension (echo). Encephalopathy; acute liver failure with cerebral edema and raised ICP (head CT). Coagulopathy (II, VII, IX, X; vitamin K malabsorption), anemia, thrombocytopenia (TEG), hypoalbuminemia, reduced drug clearance. Variceal bleeding and aspiration (note prior Blakemore tube; have one available); PPIs; octreotide needs its own IV. Diuretic-related electrolyte problems; hepatorenal syndrome (plan intraop CRRT with nephrology; the dialysis catheter may be needed for volume). Impaired glycogen metabolism: continue TPN or equivalent D25 intraop; metabolic genetics input. Ask the blood bank for freshest or washed units. Premedication: IV midazolam, or ketamine 0.5–1 mg/kg IV with paradoxical benzodiazepine reactions.",
+    room: "Allow about 1 h to prepare. Underbody forced-air and water blanket; patient wrapped in Webril and plastic; fluid warmers or rapid infuser. Infusions: dextrose carrier, epinephrine, dopamine, vasopressin, calcium chloride (± rocuronium and fentanyl). Resuscitation drugs in several strengths (epinephrine, phenylephrine, ephedrine, atropine) and hyperkalemia unit doses (sodium bicarbonate 1 mEq/kg, calcium chloride 10 mg/kg, dextrose 0.5 g/kg, insulin 0.1–0.2 U/kg). Two arterial lines (radial and femoral; femoral is lost with aortic clamping), 2–3 lumen CVP, large IVs in the SVC territory only (no hand veins), five-lead ECG, bladder and nasopharyngeal temperature, point-of-care gases, TEE (care with varices), ultrasound for access, ETN₂ if large enough. Normosol preferred (no lactate; less sodium than NS); PRBC, FFP, cryoprecipitate, platelets, 5% albumin.",
+    airway:
+      "GETA with planned postop ventilation. Rapid sequence with rocuronium 1.2 mg/kg for large ascitic abdomens with reduced lung volumes. Vascular access can take 1–2 h (ultrasound; keep the child warm; coagulopathy may need products during line placement).",
+    maintenance:
+      "Volatile with relaxation and fentanyl 10–50 mcg/kg; ketamine 1 mg/kg IV when instability limits the vapor; no N₂O; PEEP against atelectasis from retraction; ABG and TEG at least hourly (every 15 min with heavy bleeding). Preanhepatic: bleeding with portal hypertension and adhesions, BP swings from caval kinking; freshest PRBC under 10 kg; CaCl₂ 10 mg/kg/h for ionized Ca²⁺ over 1.0; treat K⁺ with furosemide 1 mg/kg, bicarbonate, dextrose and insulin; goals before clamping: K⁺ under 3.5, acidosis corrected, iCa 1.0–1.2, urine 0.5–1 mL/kg/h, adequate BP at the lowest CVP, Hct about 30, euthermia (mild hyperthermia offsets the iced graft); venovenous bypass rarely under 30–40 kg. Anhepatic (15 min to over 1 h): fibrinolysis, acidosis, cooling (graft lowers core temperature about 1.5°C); hydrocortisone 20 mg/kg; avoid hypoglycemia; respiratory alkalosis to offset metabolic acidosis. Reperfusion (10-min warning): 100% O₂, low-dose epinephrine 0.03–0.05 mcg/kg/min and dopamine 3–5 mcg/kg/min, volatile down (midazolam or ketamine for amnesia); peaked T waves or wide QRS mean hyperkalemia; small epinephrine doses (1–2 mcg), CaCl₂ 10 mg/kg and bicarbonate; watch for air embolism, RV failure, vasodilation and arrest; heparin 10 U/kg before the arterial anastomosis if asked. After: restart volatile, check gases and coagulation at 30–60 min, Hct 25–30, avoid hepatic congestion (CVP over 10 congests the graft); treat clinical bleeding, not numbers.",
+    positioning:
+      "Supine with arms tucked, gel headrest for the occiput, lines and stopcocks padded and wrapped; check retractor pressure points (Thompson retractor).",
+    concerns:
+      "Massive hemorrhage, hyperkalemic arrest and air embolism at reperfusion, RV failure, refractory hypotension with caval clamping, fibrinolysis and DIC, severe acidosis, hypothermia, hypoglycemia, IV infiltration (hand veins), abdominal compartment syndrome from an edematous graft, intracranial bleeding with hypertension in coagulopathic children.",
+    postop:
+      "ICU intubated and usually paralyzed; extubation by the ICU team; TAP or rectus sheath blocks or infiltration; ondansetron with dexamethasone. Serial LFTs, PT/PTT, lactate, glucose and bilirubin (bile production and normal glucose are good signs); vascular ultrasounds; hepatic artery thrombosis is ominous (often relisting).",
+    sources: ["jaffe6-12.9"],
+    related: [
+      "setup-liver-transplant",
+      "setup-kasai",
+      "setup-pediatric-kidney-transplant",
+    ],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({
