@@ -22,7 +22,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | H. Regional anesthesia atlas | 31 | 42 | In progress |
 | I. Program director side | 0 | 20 | Not started |
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
-| M. Case setup reference (Jaffe first) | 50 | 59 | In progress |
+| M. Case setup reference (Jaffe first) | 51 | 59 | In progress |
 | N. Guideline watch and content updates | 0 | 14 | Not started |
 | V. Verification of v1 content against the textbooks | 3 | 98 | In progress |
 | R. Continuous improvement loop | 0 | 3 | Not started |
@@ -541,7 +541,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | M-J12.6 Setups: Jaffe 12.6 Pediatric Urology | done | 9060367; tests/case-setups.test.ts 'M-J12.6 pediatric urology setups carry Jaffe's key facts' | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines 9 new setups (one per procedure group in 12.6); TestFlight item 97 |
 | M-J12.7 Setups: Jaffe 12.7 Pediatric Orthopedic Surgery | done | 76584d7; aca0cb6; tests/case-setups.test.ts 'M-J12.7 pediatric orthopedic setups carry Jaffe's key facts' | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines batch 1 (file 2591_): 6 upper-extremity and neck setups; spine, pelvis and lower-extremity procedures continue in file 2783_ 20 new setups; patellar realignment and foot tendon transfer extended (labeled); TestFlight item 98 |
 | M-J12.8 Setups: Jaffe 12.8 Craniofacial Malformations | done | a3d88bf; tests/case-setups.test.ts 'M-J12.8 craniofacial setups carry Jaffe's key facts' | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines 7 new setups; craniosynostosis extended (labeled); TestFlight item 99 |
-| M-J12.9 Setups: Jaffe 12.9 Pediatric Transplantation | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J12.9 Setups: Jaffe 12.9 Pediatric Transplantation | done | 175a40d; tests/case-setups.test.ts 'M-J12.9 pediatric transplant setups carry Jaffe's key facts' | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines 2 new setups (renal, liver); TestFlight item 100 |
 | M-J13.1 Setups: Jaffe 13.1 Non-OR Procedures: Adult | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
 | M-J13.2 Setups: Jaffe 13.2 Non-OR Procedures: Pediatric | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
 | M-J14.0 Setups: Jaffe 14.0 Office-Based Anesthesia | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
