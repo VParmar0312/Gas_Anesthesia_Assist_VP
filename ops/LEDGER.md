@@ -696,6 +696,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | K-13 iPad layout | todo |  | Evaluate (v1 is iPhone-only) |
 | K-14 Case videos for blocks | todo |  | Evaluate licensing and production |
 | K-15 Pricing and packaging memo | todo |  | D-24: $50 per seat, $200–1,000 institutional seat and data, freemium boundary; what stays free (D-03); nothing paywalled until the owner turns it on |
+| K-16 MELD and PELD calculators (evaluate) | todo |  | D-19 (4 Dec 2026, 48th): Jaffe 13.1 (TIPS) and 12.9 (pediatric liver transplant) use MELD and PELD for risk and allocation; the app has neither. Evaluate value for residents and cite UNOS formulas before building; asked in TESTFLIGHT-REVIEW item 101 |
 
 ### Phase L. Hardening and release
 
