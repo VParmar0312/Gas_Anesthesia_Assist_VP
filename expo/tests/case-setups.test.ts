@@ -1197,3 +1197,25 @@ test("M-J12.4 pediatric cardiac setups carry Jaffe's key facts", () => {
   assert.doesNotMatch(g("setup-norwood").postop, /2–7 h/);
   assert.equal(caseSetups.filter((x) => x.jaffeSection === "12.4").length, 14);
 });
+
+test("M-J12.5 pediatric general surgery setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(g("setup-pediatric-neck-mass").maintenance, /2\.5 mg\/kg/);
+  assert.match(g("setup-esophageal-foreign-body").procedure, /2–5%/);
+  assert.match(g("setup-pediatric-achalasia").preop, /2 days/);
+  assert.match(g("setup-tef-repair").airway, /1 cm below the fistula/);
+  assert.match(g("setup-neonatal-lung-resection").airway, /Fogarty/);
+  for (const id of [
+    "setup-pectus-repair",
+    "setup-empyema-drainage",
+    "setup-mediastinal-mass",
+  ]) {
+    assert.ok(g(id).sources.includes("jaffe6-12.5"));
+  }
+  const all = caseSetups
+    .filter((x) => x.sources.includes("jaffe6-12.5"))
+    .map((x) => Object.values(x).join(" "))
+    .join(" ");
+  assert.doesNotMatch(all, /0\.05–0\.1 mcg\/kg/);
+  assert.equal(caseSetups.filter((x) => x.jaffeSection === "12.5").length, 5);
+});

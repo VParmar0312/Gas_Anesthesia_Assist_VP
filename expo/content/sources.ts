@@ -1021,6 +1021,21 @@ Object.assign(sources, {
   },
 });
 
+// M-J12.5 pediatric general surgery (read 4 December 2026; files 2448_ and 2591_).
+Object.assign(sources, {
+  "jaffe6-12.5": {
+    id: "jaffe6-12.5",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., chapter 12.5 (Pediatric General Surgery)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; neck masses, esophageal foreign bodies and dilation, achalasia, tracheoesophageal fistula, mediastinal masses, neonatal lung resection, empyema, pectus, and the abdominal and neonatal procedures that follow",
+    url: "",
+    checked: "2026-12-04",
+    scope:
+      "Pediatric airway risk with neck and mediastinal masses, full-stomach induction, fistula ventilation, one-lung ventilation in infants, regional analgesia in children, weight-based pediatric doses",
+  },
+});
+
 // M-J1.4 carotid endarterectomy (read 3 December 2026; file 300_).
 Object.assign(sources, {
   "jaffe6-1.4": {

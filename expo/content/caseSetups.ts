@@ -5791,19 +5791,19 @@ export const caseSetups: CaseSetup[] = [
     procedure:
       "Ravitch: subperichondrial removal of four to six pairs of costal cartilages, transverse sternal osteotomy, sternum elevated, sometimes a temporary strut (midline or curvilinear transverse incision). Nuss: a curved metal bar passed under the sternum, often under VATS guidance. Carinatum repair removes cartilages and repositions the sternum (often after the adolescent growth spurt). Usually children 5–10 yr, sometimes teenagers. 2–3 h; blood loss 100–500 mL; ICU; pleural and wound drains. Pneumothorax 5%, wound infection, sternal necrosis, strut migration. Cefazolin 2 g.",
     preop:
-      "Mild pectus rarely affects breathing; severe pectus can cause a restrictive defect, and the heart is displaced and compressed (RV outflow obstruction, arrhythmias, especially upright or on exercise; right axis deviation, functional murmur). Marfan syndrome and mitral valve prolapse are associated. ECG; echo if symptoms or signs suggest MVP or RV outflow obstruction; PFT and ABG if indicated; Hct. Premedication: short-acting benzodiazepine; minimize systemic opioids and sedatives if epidural opioids are planned. Acetaminophen 1000 mg PO; aprepitant 40–80 mg PO for severe PONV history; plan epidural or paravertebral analgesia.",
+      "Mild pectus rarely affects breathing; severe pectus can cause a restrictive defect, and the heart is displaced and compressed (RV outflow obstruction, arrhythmias, especially upright or on exercise; right axis deviation, functional murmur). Marfan syndrome and mitral valve prolapse are associated. ECG; echo if symptoms or signs suggest MVP or RV outflow obstruction; PFT and ABG if indicated; Hct. Premedication: short-acting benzodiazepine; minimize systemic opioids and sedatives if epidural opioids are planned. Acetaminophen 1000 mg PO; aprepitant 40–80 mg PO for severe PONV history; plan epidural or paravertebral analgesia. Jaffe 12.5 (children): repair usually at 12–15 years (Ravitch at 5–6 years by some, for less bleeding; others wait until adolescence to avoid recurrence in puberty); boys 5–9:1; associated Marfan 5%, mitral valve prolapse 5%, Ehlers-Danlos, scoliosis, spontaneous pneumothorax, reactive airway disease. Severe excavatum: restrictive disease (separate cardiac from pulmonary causes of exercise limitation; CXR, PFTs, SaO₂ or ABG), congenital heart disease and pulmonary hypertension (ECG, echo). Hct, type and crossmatch. Midazolam 0.5 mg/kg PO (max 20 mg) or 0.05–0.1 mg/kg IV (max 2 mg); discuss epidural, paravertebral or ESP catheter.",
     room: "Standard monitors ± arterial line; arterial and central lines for significant cardiopulmonary compromise. IV 16–18 gauge × 1; balanced salt 1–2 mL/kg/h. Epidural supplies (a recommended adjunct for pectus repair).",
     airway:
       "Standard induction; with RV outflow obstruction avoid myocardial depressants, hypovolemia and tachycardia (short filling time). Epidural is a recommended adjunct.",
     maintenance:
-      "Standard maintenance; high-dose opioid technique (fentanyl 10–25 mcg/kg) for severe right ventricular outflow obstruction, with planned ICU extubation. OLV as for lobectomy when needed. Intraoperative rise in peak pressure with hypotension and hypoxemia suggests pneumothorax from a pleural tear: FiO₂ up, stop N₂O, decompress by needle or tube. Epidural is recommended for extensive resections and pectus repair.",
+      "Standard maintenance; high-dose opioid technique (fentanyl 10–25 mcg/kg) for severe right ventricular outflow obstruction, with planned ICU extubation. OLV as for lobectomy when needed. Intraoperative rise in peak pressure with hypotension and hypoxemia suggests pneumothorax from a pleural tear: FiO₂ up, stop N₂O, decompress by needle or tube. Epidural is recommended for extensive resections and pectus repair. Jaffe 12.5: IV or mask induction; with restrictive disease a smaller FRC speeds volatile equilibration, so assist ventilation early; rocuronium 1 mg/kg or vecuronium 0.1 mg/kg. A thoracic epidural is highly recommended (postop infusion of ropivacaine with clonidine and hydromorphone); without one, a long-acting opioid bolus (morphine 0.1 mg/kg or hydromorphone 10 mcg/kg) titrated to effect; IV acetaminophen 10–15 mg/kg (max 650 mg). Plan extubation in the OR. Nuss: under 1 h, blood loss under 5 mL/kg, pain 8–9 (epidural very important), home in about 5 days; Ravitch: about 3 h, 10–20 mL/kg, pain 5–6.",
     positioning:
       "Supine; pad pressure points and protect the eyes. Incision transverse (often preferred in women, more wound complications) or vertical, or thoracoscopic guidance for the Nuss bar.",
     concerns:
       "Pneumothorax, cardiac perforation by an aberrant Nuss bar (hemorrhagic or obstructive shock; the bar can hinder chest compressions), RV outflow obstruction, postoperative pain and bar displacement.",
     postop:
-      "Extubate in the OR (ICU if a high-dose opioid technique was used). Large resections can leave a flail segment with paradoxical motion, hypoventilation and atelectasis; avoid respiratory stimulants such as doxapram (deep breaths can cause severe sternal retraction). Epidural opioid and local anesthetic are especially useful with a flail chest (less need for ventilation). Postop CXR. Local infiltration or intercostal blocks; dexamethasone and ondansetron. After a Nuss repair the bar can displace (poor analgesia is a contributing factor); pericarditis like postpericardiotomy syndrome usually responds to NSAIDs.",
-    sources: ["jaffe6-5.0"],
+      "Extubate in the OR (ICU if a high-dose opioid technique was used). Large resections can leave a flail segment with paradoxical motion, hypoventilation and atelectasis; avoid respiratory stimulants such as doxapram (deep breaths can cause severe sternal retraction). Epidural opioid and local anesthetic are especially useful with a flail chest (less need for ventilation). Postop CXR. Local infiltration or intercostal blocks; dexamethasone and ondansetron. After a Nuss repair the bar can displace (poor analgesia is a contributing factor); pericarditis like postpericardiotomy syndrome usually responds to NSAIDs. Jaffe 12.5: respiratory insufficiency from splinting or restrictive disease, pneumothorax, positioning nerve injury (pad the elbows for the ulnar nerve); bar flipping and thoracic outlet syndrome after Nuss. Thoracic epidural or PCA; ketorolac 0.5 mg/kg IV every 6 h for 24–72 h (max 15 mg per dose); acetaminophen 10–15 mg/kg every 6 h (max 650 mg). Hct, ABG, CXR. A magnetic retrosternal implant with an external brace is an investigational alternative.",
+    sources: ["jaffe6-5.0", "jaffe6-12.5"],
     related: [
       "setup-chest-wall-resection",
       "setup-vats",
@@ -5862,12 +5862,12 @@ export const caseSetups: CaseSetup[] = [
       "Protect the healthy lung from pus: infected side down for induction, large DLT with the bronchial lumen away from the BPF, keep the chest tube open until isolated, ventilate only the good lung.",
     jaffeSection: "5.0",
     procedure:
-      "Exudative phase: chest tube ± intrapleural tPA. Fibrinopurulent: VATS drainage and decortication (three ports, lateral; much irrigation). Organized: open thoracotomy decortication (substantial blood and fluid loss; lung reexpanded often to find the plane; moderate air leak after). Too ill for thoracotomy: rib resection (6 cm) with a 50 Fr or larger tube, an Eloesser skin flap, or a Clagett window after pneumonectomy (2–3 ribs removed, skin sewn to pleura). Eloesser/Clagett about 2 h, blood loss about 100 mL, wound left open. Antibiotics by culture.",
+      "Exudative phase: chest tube ± intrapleural tPA. Fibrinopurulent: VATS drainage and decortication (three ports, lateral; much irrigation). Organized: open thoracotomy decortication (substantial blood and fluid loss; lung reexpanded often to find the plane; moderate air leak after). Too ill for thoracotomy: rib resection (6 cm) with a 50 Fr or larger tube, an Eloesser skin flap, or a Clagett window after pneumonectomy (2–3 ribs removed, skin sewn to pleura). Eloesser/Clagett about 2 h, blood loss about 100 mL, wound left open. Antibiotics by culture. Jaffe 12.5 (children): most pediatric empyemas follow necrotizing pneumonia in healthy children aged 1–17 (Streptococcus pneumoniae, S. aureus, S. pyogenes, increasingly gram-negative rods); fibrin determines outcome. Pigtail chest tubes with a fibrinolytic (tPA) are now often first line; otherwise 2–3 port thoracoscopy with 5 mm Hg capnothorax (not with a bronchopleural fistula), the first port through an existing chest tube site; organized empyema (rare in children) may need thoracotomy with extensive bleeding. Ipsilateral long-term venous access is placed before or during surgery. Cefuroxime 25 mg/kg with clindamycin 10 mg/kg. 1.5–2 h; blood loss 10–20 mL/kg; may be septic for 24 h; extubation ideal; pain 3–4 thoracoscopic, 7–8 open.",
     preop:
       "Chronically ill, septic or cachectic; often a bronchopleural fistula after lung resection (especially pneumonectomy), penetrating injury or a ruptured bulla. Ipsilateral lung collapse, impaired hypoxic vasoconstriction, mediastinal shift (ECG changes). Ask the surgeon to drain the empyema under local anesthesia, sitting up, before induction where possible; CXR to judge drainage; look at the CT for airway obstruction that would hinder the DLT. Lambert-Eaton syndrome with lung cancer (succinylcholine resistance, nondepolarizer sensitivity). No epidural if bacteremic, septic or with neurologic problems. Transfuse for Hct under 25% (under 30% with CAD). Midazolam 0.5–2 mg IV if anxious; acetaminophen 1000 mg PO.",
     room: "Standard monitors ± arterial line, ± CVP or PA catheter. IV 16–18 gauge × 1. Large DLT and fiberoptic scope; suction ready for the diseased lumen.",
     airway:
-      "Protect the healthy lung. With a significant BPF consider inhalational induction (sevoflurane); semi-Fowler with a lateral tilt putting the infected side down, then rapid control and isolation; rapid-sequence induction with cricoid pressure is an alternative. Large DLT with the bronchial lumen in the side opposite the BPF, position checked by fiberoptic scope and cuffs checked; suction the tracheal (diseased-side) lumen often. Keep a functioning chest tube unclamped until the lung is isolated; positive pressure without a chest tube can cause tension pneumothorax.",
+      "Protect the healthy lung. With a significant BPF consider inhalational induction (sevoflurane); semi-Fowler with a lateral tilt putting the infected side down, then rapid control and isolation; rapid-sequence induction with cricoid pressure is an alternative. Large DLT with the bronchial lumen in the side opposite the BPF, position checked by fiberoptic scope and cuffs checked; suction the tracheal (diseased-side) lumen often. Keep a functioning chest tube unclamped until the lung is isolated; positive pressure without a chest tube can cause tension pneumothorax. Jaffe 12.5 (children): in larger children a bronchial blocker can keep pus from the infected side out of the trachea; lung isolation options and sizes as on the neonatal lung resection page.",
     maintenance:
       "O₂ with isoflurane 1.0–1.5% (less with an epidural); no N₂O; FiO₂ 0.5–1.0. Ventilate only the healthy lung; a large BPF leak may prevent ventilating the diseased lung once the chest is open; high-frequency ventilation shows no benefit and can enlarge the BPF. Epidural: 2% lidocaine with 1:200,000 epinephrine or 0.25% bupivacaine hourly (thoracic 3–5 mL, lumbar 5–10 mL) or by infusion; hydromorphone 0.4–1 mg thoracic or 1–1.5 mg lumbar at least 1 h before the end. Avoid hypervolemia (right heart failure, pulmonary edema); replace blood with crystalloid 3:1 or colloid 1:1; ephedrine 5–10 mg or phenylephrine 50–100 mcg for epidural hypotension.",
     positioning:
@@ -5876,8 +5876,13 @@ export const caseSetups: CaseSetup[] = [
       "Contamination of the healthy lung, tension pneumothorax with a BPF, sepsis, bleeding during open decortication, air leak.",
     postop:
       "Inflate the lungs gradually to 30 cm H₂O before closure. Extubate in the OR; if ventilation is needed exchange the DLT for a single-lumen tube, or with a persisting BPF ventilate selectively through the DLT (smaller tidal volume to the BPF side, or pressure control). A functioning chest tube prevents tension pneumothorax; watch for aspiration pneumonia in the dependent lung. Multimodal analgesia; dexamethasone and ondansetron.",
-    sources: ["jaffe6-5.0"],
-    related: ["setup-thoracoplasty", "setup-vats", "setup-lung-resection"],
+    sources: ["jaffe6-5.0", "jaffe6-12.5"],
+    related: [
+      "setup-thoracoplasty",
+      "setup-vats",
+      "setup-lung-resection",
+      "setup-neonatal-lung-resection",
+    ],
   },
   {
     id: "setup-tracheal-carinal-resection",
@@ -6224,10 +6229,10 @@ export const caseSetups: CaseSetup[] = [
     procedure:
       "Anterior: thymic tumors, germ cell tumors (chemotherapy first; resect residual nonseminoma), lymphoma (usually biopsy only), substernal goiter (usually through the neck); sternotomy, VATS or robotic. Middle and posterior (lymph node, bronchogenic cysts, neurogenic tumors, rare mediastinal pheochromocytoma needing adrenergic preparation): thoracotomy, VATS or robotic. Pericardium, lung or one phrenic nerve may be taken en bloc; great vessel invasion is harder. About 2 h; blood loss under 500 mL; often ICU.",
     preop:
-      "Two groups: with or without a significant anterior mediastinal mass that can cause airway obstruction or cardiovascular collapse at induction; plan with the surgeon, and if GA is a major threat, look for a less invasive biopsy site. Ask about lying flat, cough, dyspnea and the position they prefer (the safe position); look for cyanosis, wheeze or stridor upright and supine. SVC syndrome (facial and upper-body swelling, supine dyspnea, headache, confusion) brings airway edema and possibly raised ICP. Supine CT shows airway and vascular compression (over 50% tracheal compression is higher risk); flow-volume loops (intrathoracic masses limit expiration); echo for heart, PA or pericardial compression (tamponade). Surgery may be delayed for radiation or chemotherapy. Carotid disease raises stroke risk with innominate compression. Lambert-Eaton syndrome with lung cancer; thyroid disease and paraneoplastic syndromes. No sedation if obstruction is possible (otherwise midazolam 1–2 mg); antisialagogue for awake intubation; heliox for critical obstruction. Germ cell tumors treated with bleomycin: plan FiO₂ under 40%.",
+      "Two groups: with or without a significant anterior mediastinal mass that can cause airway obstruction or cardiovascular collapse at induction; plan with the surgeon, and if GA is a major threat, look for a less invasive biopsy site. Ask about lying flat, cough, dyspnea and the position they prefer (the safe position); look for cyanosis, wheeze or stridor upright and supine. SVC syndrome (facial and upper-body swelling, supine dyspnea, headache, confusion) brings airway edema and possibly raised ICP. Supine CT shows airway and vascular compression (over 50% tracheal compression is higher risk); flow-volume loops (intrathoracic masses limit expiration); echo for heart, PA or pericardial compression (tamponade). Surgery may be delayed for radiation or chemotherapy. Carotid disease raises stroke risk with innominate compression. Lambert-Eaton syndrome with lung cancer; thyroid disease and paraneoplastic syndromes. No sedation if obstruction is possible (otherwise midazolam 1–2 mg); antisialagogue for awake intubation; heliox for critical obstruction. Germ cell tumors treated with bleomycin: plan FiO₂ under 40%. Jaffe 12.5 (children): anterior masses (lymphoma, teratoma, germ cell, thyroid, thymoma) can cause anterior mediastinal mass syndrome and SVC compression at induction; orthopnea, dyspnea, accessory muscle use, upper-body edema, syncope or headache worse supine warn of compression, and mild symptoms awake can mean total obstruction under anesthesia or relaxation (ability to lie flat does not guarantee safety; compression can be positional). CXR, CT or MRI, echo; supine and sitting flow-volume loops in cooperative children over about 5; SaO₂ or ABG if symptomatic. Current practice: diagnostic biopsy under local or light sedation, treatment, then resection of residual tumor; bone marrow, pleural fluid or needle biopsy may give the diagnosis. Premedication is usually contraindicated (use nonpharmacologic measures). Plan with surgeon, oncologist and intensivist; consider rigid bronchoscopy and femoral-femoral CPB standby for large or symptomatic masses; type and crossmatch 2–4 U for resection. No steroids intraop without the surgeon and oncologist (they can spoil the histology).",
     room: "Standard monitors ± arterial line, ± CVP or PA catheter (via the femoral vein with SVC syndrome; invasive monitors for large masses). BP cuff on the left arm; arterial line and pulse oximeter on the right (innominate compression shows as loss of the right radial pulse with a normal ECG; do not treat it as hypotension or arrest); oximeters on both hands. IV 14–16 gauge × 1, in a leg with SVC syndrome; balanced salt 1–2 mL/kg/h; blood in the room. Reinforced tubes; rigid bronchoscope and a surgeon able to use it in the room. Epidural if thoracotomy is planned.",
     airway:
-      "Consider awake fiberoptic intubation if symptomatic supine; otherwise mask induction with sevoflurane in O₂, breathing spontaneously, in the safe position. Relaxants in high-risk patients can precipitate obstruction and collapse. Use a reinforced tube past compressed airway. If obstruction occurs, turn lateral or prone, and the surgeon bypasses it with the rigid bronchoscope. If percutaneous CPB is needed it must be planned and used electively; salvage CPB rarely succeeds. Rigid bronchoscopy may not relieve the obstruction, so use only short-acting or no relaxant.",
+      "Consider awake fiberoptic intubation if symptomatic supine; otherwise mask induction with sevoflurane in O₂, breathing spontaneously, in the safe position. Relaxants in high-risk patients can precipitate obstruction and collapse. Use a reinforced tube past compressed airway. If obstruction occurs, turn lateral or prone, and the surgeon bypasses it with the rigid bronchoscope. If percutaneous CPB is needed it must be planned and used electively; salvage CPB rarely succeeds. Rigid bronchoscopy may not relieve the obstruction, so use only short-acting or no relaxant. Jaffe 12.5 (children): biopsy usually under light sedation (ketamine with midazolam or dexmedetomidine with midazolam) and generous local infiltration; standard IV induction once treatment has shrunk the tumor. An IV is mandatory (lower limb with SVC syndrome). Awake fiberoptic intubation sitting, or sevoflurane mask induction semi-Fowler, keeping spontaneous ventilation; small styletted tube ready; relaxants with caution. Obstruction below the tube: gently push a smaller tube into the right mainstem, rigid bronchoscopy or one-lung ventilation; turn lateral, prone or sitting to relieve collapse; surgeon present with the rigid bronchoscope; sternotomy or femoral CPB if obstruction persists. An esophageal or precordial stethoscope is the earliest monitor of obstruction.",
     maintenance:
       "O₂ with isoflurane 1–1.5% or sevoflurane 1.5–2.5%; no N₂O (especially during OLV); short-acting relaxant and opioid as indicated. Bleomycin-treated germ cell tumors: FiO₂ under 40%. Head-up reduces compression but raises venous air embolism risk (watch ETCO₂ and end-tidal N₂); with SVC obstruction avoid head-down with positive pressure (airway edema after extubation).",
     positioning:
@@ -6236,7 +6241,7 @@ export const caseSetups: CaseSetup[] = [
       "Airway collapse or cardiovascular collapse at induction, position change or emergence; SVC syndrome; innominate compression; bleeding; bleomycin lung toxicity; air embolism.",
     postop:
       "Extubate in the OR; obstruction can also appear at emergence. Tracheomalacia after a long-standing mass (e.g., goiter); bilateral recurrent laryngeal nerve injury can obstruct the airway and defeat mask ventilation; phrenic injury. Multimodal analgesia ± epidural. CXR in every patient.",
-    sources: ["jaffe6-5.0"],
+    sources: ["jaffe6-5.0", "jaffe6-12.5"],
     related: [
       "setup-thymectomy",
       "setup-mediastinoscopy",
@@ -12998,6 +13003,191 @@ export const caseSetups: CaseSetup[] = [
       "setup-bidirectional-glenn",
       "setup-fontan",
     ],
+  },
+  {
+    id: "setup-pediatric-neck-mass",
+    title:
+      "Pediatric neck mass excision (cystic hygroma, vascular malformation, lymph node, branchial and thyroglossal remnants): case setup",
+    aliases: [
+      "cystic hygroma",
+      "lymphatic malformation",
+      "cervical lymphangioma",
+      "neck mass child",
+      "lymph node excision child",
+      "atypical mycobacterial adenitis",
+      "vascular malformation neck",
+    ],
+    summary:
+      "Most children are healthy, but large hygromas and malformations can obstruct the airway, encase great vessels and bleed suddenly: secure IV access first when obstruction is possible, keep spontaneous ventilation until the airway is secured, skip relaxant if the facial nerve is monitored, and watch for postop edema.",
+    jaffeSection: "12.5",
+    procedure:
+      "Lateral lesions: branchial cleft remnants (first cleft near the parotid and ear canal; second along the anterior sternocleidomastoid, sometimes through the carotid bifurcation to the tonsillar fossa), lymph nodes (acute abscess drained; chronic cat-scratch or atypical TB node or lymphoma excised), vascular and lymphatic malformations (often extensive, with tedious dissection near the carotid sheath, brachial plexus, sympathetic chain, phrenic nerve and cranial nerves V, VII, X, XI, XII). Midline: thyroglossal duct remnants through the central hyoid, sometimes to the tongue base; the anesthesiologist may press on the tongue near the foramen cecum to guide the surgeon. Transaxillary endoscopic resection with CO₂ avoids a neck scar (not widely practiced). Cefazolin 30 mg/kg. Lateral: oblique incision, neck extended and turned, facial nerve monitor and nerve stimulator, 1–6 h, blood loss 5–20 mL/kg, PICU airway monitoring. Midline: transverse incision, about 1 h, under 5 mL/kg. Airway compromise, fluid collection, infection; pain score 3–4.",
+    preop:
+      "Newborn to school age. Define size and extent of the mass for airway risk: inspiratory stridor suggests supraglottic obstruction, expiratory stridor subglottic or intrathoracic; hygromas may extend into the mediastinum. Review prior CT or MRI and anesthesia records; masses can adhere to or compress great vessels. CXR ± CT or MRI; type and crossmatch and Hct for hygromas or masses involving great vessels or the mediastinum. Over 7–9 months and asymptomatic: midazolam 0.5 mg/kg PO 30 min before; use premedication cautiously with possible airway compromise.",
+    room: "OR at 75–80°F (24–27°C), forced-air warmer. Standard monitors ± 22 gauge arterial line (large blood loss or ventilation management). IV 20–22 gauge × 1; a second large IV, at least one in a lower limb, if great vessels are involved; balanced salt at maintenance; replace each mL of blood with 3 mL balanced salt or 1 mL 5% albumin; blood in the room (loss can be sudden). Full range of tube sizes, fiberoptic bronchoscope, difficult airway equipment. Keep SpO₂ 92–94% in premature infants at risk of retinopathy.",
+    airway:
+      "GETA with a pediatric circuit. Without airway compromise, standard pediatric induction. With suspected compromise: IV first; mask induction with sevoflurane in 100% O₂, gently assisting as anesthesia deepens (PIP under 20 cm H₂O); partial obstruction: keep spontaneous ventilation and laryngoscope under deep anesthesia (about 2 MAC); follow the difficult airway algorithm when expected. Atropine 0.02 mg/kg before laryngoscopy under 1 month. Once secured, rocuronium 0.6 mg/kg or vecuronium 0.1 mg/kg unless the facial nerve is being monitored.",
+    maintenance:
+      "Standard pediatric maintenance supplemented with fentanyl 1–2 mcg/kg or hydromorphone 0.005–0.01 mg/kg (or small morphine doses). Surgeon's local infiltration: bupivacaine no more than 2.5 mg/kg (max 10 mL of 0.25%). IV acetaminophen 10 mg/kg under 1 year or 15 mg/kg in older children (max 650 mg); ondansetron 0.1 mg/kg for PONV. Secure the tube carefully (benzoin, no tension from circuit hoses) and hold it during intraoral examination. Reverse with sugammadex 2–4 mg/kg, or neostigmine 0.07 mg/kg with glycopyrrolate 0.01 mg/kg only once the first train-of-four twitch has returned. Confirm a leak around the tube and extubate fully awake.",
+    positioning:
+      "Neck extended and turned to the opposite side for lateral lesions, extended for midline lesions; check and pad pressure points and protect the eyes; tube secured for a shared head and neck field.",
+    concerns:
+      "Airway obstruction at induction, tube dislodgement, laryngospasm, bronchospasm, sudden hemorrhage from great vessels, nerve injury (facial, recurrent laryngeal and others listed above), postoperative airway edema.",
+    postop:
+      "Subglottic edema or upper airway obstruction from edema: dexamethasone 0.5 mg/kg and nebulized racemic epinephrine 2.25% with mist O₂; close monitoring (SpO₂, near the nursing station, frequent checks); recurrent laryngeal nerve injury. Surgeon's infiltration; acetaminophen 10–15 mg/kg IV or PO every 6 h (10 mg/kg under 1 year; max 650 mg per dose over 42 kg). Hydromorphone PCA (nurse-run): basal 1 mcg/kg/h, bolus 2 mcg/kg; lorazepam 5–10 mcg/kg IV every 6 h for anxiety; if a PCA risks oversedation, morphine 0.05–0.1 mg/kg or hydromorphone 0.005–0.01 mg/kg intermittently.",
+    sources: ["jaffe6-12.5"],
+    related: [
+      "setup-branchial-cleft-cyst",
+      "setup-thyroglossal-cyst",
+      "setup-deep-neck-abscess",
+      "failed-airway",
+    ],
+  },
+  {
+    id: "setup-esophageal-foreign-body",
+    title:
+      "Pediatric esophageal foreign body removal and esophageal dilation (rigid esophagoscopy): case setup",
+    aliases: [
+      "esophageal foreign body",
+      "coin ingestion",
+      "rigid esophagoscopy child",
+      "esophageal dilation child",
+      "balloon dilation esophagus",
+      "esophageal stricture dilation",
+    ],
+    summary:
+      "Foreign body: full stomach, usually rapid sequence intubation, a very short case that can end abruptly. Dilation: often repeat patients after TEF repair, caustic ingestion or epidermolysis bullosa, with their own airway and preference history. The rigid scope can compress the trachea and perforate the esophagus.",
+    jaffeSection: "12.5",
+    procedure:
+      "Rigid esophagoscopy for therapy: foreign body removal (very short), stricture dilation or variceal injection (can be prolonged with repeated scope passes), usually with an endotracheal tube. Radial balloon dilation under endoscopic and fluoroscopic guidance causes less shear than bougies and has few complications; functional luminal imaging probes size dilation without radiation. Supine, head to the side for rigid esophagoscopy. 5 min to 2 h; be ready for an abrupt end. Blood loss under 5 mL/kg. Esophageal perforation 2–5% (more with rigid scopes; can cause pneumothorax, right more than left). Pain score 2–3.",
+    preop:
+      "Foreign bodies: usually healthy infants and toddlers; full-stomach precautions; more imaging may be needed to look for multiple objects; NPO time is balanced against the risk of perforation from a retained object. Dilation populations: (a) after TEF repair (residual BPD, chronic lung disease, subglottic stenosis; check old records for tube size; possible persistent cardiac anomalies: EKG, echo, cardiology as needed), (b) after caustic ingestion (chemical pneumonitis or fibrosis from aspiration), (c) epidermolysis bullosa (limited mouth opening, difficult airway, special care placing and securing the tube). For repeat dilation patients, their preference matters. For foreign bodies an IV before induction is usually recommended; premedicate cautiously with potential airway compromise.",
+    room: "OR at 75–80°F (24–27°C), forced-air warmer. Standard monitors and nerve stimulator; IV 20–22 gauge × 1, balanced salt at maintenance; suction; rigid esophagoscopes, forceps and dilators; succinylcholine and rocuronium drawn up.",
+    airway:
+      "GETA with a pediatric circuit. Dilation alone without reflux or retained food: standard inhalational or IV induction. Foreign body: rapid sequence usually appropriate: atropine 0.02 mg/kg under 1 month, preoxygenate 2–3 min, cricoid pressure, propofol 2–3 mg/kg then succinylcholine 1–2 mg/kg, or rocuronium 1 mg/kg for a longer case; age-appropriate tube. IV acetaminophen 10 mg/kg under 1 year or 15 mg/kg in older children (max 650 mg); ondansetron 0.1 mg/kg for PONV.",
+    maintenance:
+      "Volatile with N₂O/O₂ and opioid (morphine 0.05–0.1 mg/kg, hydromorphone 0.005–0.01 mg/kg or fentanyl 1–2 mcg/kg), or TIVA with remifentanil 0.05–0.2 mcg/kg/min and propofol 100–250 mcg/kg/min; small ketamine doses add stability but may delay emergence. Keep the patient deep enough not to move during rigid endoscopy; consider neuromuscular blockade (more after succinylcholine if needed). Watch for tracheal compression distal to the tube by the rigid scope. Reverse with sugammadex 2–4 mg/kg, or neostigmine 0.07 mg/kg with glycopyrrolate 0.01 mg/kg only once the first train-of-four twitch has returned. Extubate fully awake.",
+    positioning:
+      "Supine with the head turned to the side for rigid esophagoscopy; check and pad pressure points and protect the eyes; tube secured against dislodgement by the scope.",
+    concerns:
+      "Esophageal perforation, pneumothorax, aspiration, accidental extubation, airway compression by the esophagoscope, stridor from subglottic edema, residual neuromuscular blockade.",
+    postop:
+      "Minimal pain: acetaminophen 10 mg/kg under 1 year or 15 mg/kg (max 650 mg) every 6 h. Marked substernal pain suggests esophageal perforation. CXR if a retained object or pneumothorax is suspected.",
+    sources: ["jaffe6-12.5"],
+    related: [
+      "setup-airway-foreign-body",
+      "setup-esophagoscopy",
+      "setup-tef-repair",
+    ],
+  },
+  {
+    id: "setup-pediatric-achalasia",
+    title:
+      "Pediatric achalasia: laparoscopic Heller myotomy with fundoplication or POEM: case setup",
+    aliases: [
+      "achalasia child",
+      "pediatric Heller myotomy",
+      "POEM",
+      "peroral endoscopic myotomy",
+      "Dor fundoplication",
+      "Toupet fundoplication",
+    ],
+    summary:
+      "A dilated esophagus full of retained material is an aspiration risk: two days of liquid diet, IV before induction, rapid sequence with cricoid pressure, and endoscopic suction before extubation. Watch for capnothorax or pneumothorax and low venous return during insufflation.",
+    jaffeSection: "12.5",
+    procedure:
+      "Raised LES tone, failure of LES relaxation and loss of distal peristalsis (type II most responsive to surgery); diagnosis is often delayed (mistaken for GERD or failure to thrive); esophagram bird's beak, manometry essential. Laparoscopic Heller: 4–5 ports, longitudinal and circular fibers divided from 5 cm above the LES to 2–3 cm onto the stomach, endoscopy to check for mucosal tears, partial wrap (Dor anterior or Toupet posterior); about 2 h. POEM (advanced endoscopists only): submucosal lift with indigo carmine about 10 cm above the GE junction, 1–2 cm right-sided mucosotomy, tunnel to at least 2 cm past the GE junction, circular-muscle myotomy from 5 cm above the LES to 2–3 cm onto the stomach, clip closure; CO₂ insufflation; about 1 h. Cefazolin 30 mg/kg. Blood loss under 5 mL. NPO 24 h, 2 weeks of full liquids, 6 months of PPI. Perforation, incomplete myotomy, wrap failure, GERD, hiatal hernia. Pain 3–6 (Heller), 1–3 (POEM).",
+    preop:
+      "Age 5 years to adult; associated trisomy 21 and Trypanosoma cruzi. Dysphagia to solids then liquids, weight loss, regurgitation; dilated proximal esophagus with aspiration risk. Liquid diet for 2 days before (high rate of retained material). CXR, barium esophagram; Hct, type and crossmatch. Midazolam 0.5 mg/kg PO (max 20 mg) or 0.05–0.1 mg/kg IV (max 2 mg).",
+    room: "OR at 75–80°F (24–27°C), forced-air warmer. Standard monitors; IV 18 or 20 gauge × 1, balanced salt at maintenance; suction; endoscope and CO₂ insufflation.",
+    airway:
+      "GETA. IV placed before induction; preoxygenate 2–3 min; rapid sequence with cricoid pressure (propofol 2–3 mg/kg with succinylcholine 1–2 mg/kg or rocuronium 1 mg/kg). Confirm breath sounds after insufflation in laparoscopic cases. IV acetaminophen 10–15 mg/kg (max 650 mg); ondansetron 0.1 mg/kg.",
+    maintenance:
+      "Volatile in air/O₂ with maintained muscle relaxation; for laparoscopy the surgeon infiltrates port sites with bupivacaine 0.25%. Reverse with sugammadex 2–4 mg/kg, or neostigmine 0.07 mg/kg with glycopyrrolate 0.01 mg/kg only once the first train-of-four twitch has returned. Endoscopic suction of the esophagus before extubation.",
+    positioning:
+      "Supine for both laparoscopic Heller and POEM; check and pad pressure points and protect the eyes; endoscopic suction available at the head of the bed for the end of the case.",
+    concerns:
+      "Hypoxia (tube movement, kinking or secretions, pneumothorax), hypotension (blood loss, tension pneumothorax or capnothorax, low venous return from raised intra-abdominal pressure), aspiration, esophageal perforation.",
+    postop:
+      "Modest pain: acetaminophen 10–15 mg/kg IV every 6 h (max 650 mg) and ketorolac 0.5 mg/kg IV (up to 15 mg) every 6 h for 24–72 h. CXR. Watch for perforation, pneumothorax and aspiration.",
+    sources: ["jaffe6-12.5"],
+    related: [
+      "setup-lap-heller",
+      "setup-esophagomyotomy",
+      "setup-esophageal-foreign-body",
+    ],
+  },
+  {
+    id: "setup-tef-repair",
+    title:
+      "Tracheoesophageal fistula and esophageal atresia repair (thoracoscopic or thoracotomy): case setup",
+    aliases: [
+      "TEF repair",
+      "esophageal atresia repair",
+      "EA/TEF",
+      "tracheoesophageal fistula",
+      "long-gap esophageal atresia",
+      "Foker procedure",
+      "VACTERL",
+    ],
+    summary:
+      "The neonatal fistula can steal ventilation into the stomach: suction the upper pouch, ventilate with low pressures, place the tube below the fistula (bevel posterior, depth from rigid bronchoscopy, confirmed with a flexible scope), expect desaturation during lung retraction, and avoid neck extension and blind reintubation after repair.",
+    jaffeSection: "12.5",
+    procedure:
+      "Suspected when an NG tube stops at 8–13 cm with gas in the stomach (no gas suggests pure EA, type A). Repair within a few days of birth limits aspiration through the fistula and gastric distension; primary repair without gastrostomy is routine; staged gastrostomy first for babies under 1 kg, pure EA or critical anomalies. Rigid bronchoscopy first, breathing spontaneously (level of the fistula, a second fistula, tracheoesophageal cleft). Echo checks the arch: right thoracotomy in the 4th space (left lateral decubitus), or left if the arch is right-sided (10%); retropleural or transpleural; or thoracoscopic (3–4 trocars, modified prone left lateral, 5 mm Hg capnothorax). The azygos vein is divided; the fistula (type C, posterior trachea) is divided, which may improve ventilation; before that, operating in 3–5 min bursts with 1–2 min recovery may be needed. The anesthesiologist advances the oroesophageal tube to find the upper pouch; a 5–6 Fr transanastomotic feeding tube is fixed in place. Long gap: ends tied to prevertebral fascia or brought out for Foker traction, with later anastomosis or replacement. Ampicillin 25 mg/kg + gentamicin 2.5 mg/kg. 2–4 h; blood loss 10 mL/kg; chest tube. NICU, humidified mist, no CPAP, no neck hyperextension. Mortality 1–20% by anomalies; stricture 20–40%, leak 10–20%, tracheomalacia, GERD. Pain score 7–8.",
+    preop:
+      "Incidence 1 in 4000. Prematurity 30–40%; cardiac anomalies 20–35% (VSD, PDA, tetralogy, ASD, AV canal, coarctation; pulmonary hypertension with right-to-left shunt; keep PGE1 if ductal-dependent), genitourinary 15–24%, GI 16–24% (duodenal atresia, malrotation, imperforate anus, pyloric stenosis), skeletal 13–18% (C-spine), CNS 10%; VACTERL; trisomies 13 and 18. Reduce aspiration: no feeds, upright positioning, intermittent suction of the upper pouch. Respiratory distress from immaturity or aspiration may need preop ventilation. Fetal Hb raises O₂ affinity in the first 2–3 months (tissue oxygenation suffers with Hb under 12 g/dL). CXR, ABG, echo, Hct, type and crossmatch, electrolytes, glucose; well hydrated with urine output. No premedication. Plan regional analgesia (caudal-threaded epidural, ESP catheter or infiltration) and NICU care.",
+    room: "OR at 75–80°F (24–27°C), forced-air warmer. Standard monitors, 24 gauge arterial line, pre- and postductal SpO₂ in premature or cardiac neonates; ABG, Hct and glucose every 60 min. IV 22–24 gauge × 2; dextrose from the NICU continued; third-space losses 6–8 mL/kg/h with balanced salt; blood loss replaced mL for mL with 5% albumin, Hct over 35%. Flexible pediatric bronchoscope always available; Fogarty catheter for a large fistula. Rigid bronchoscopy set.",
+    airway:
+      "Atropine 0.02 mg/kg IV under 1 month before induction. Awake or spontaneous-breathing intubation was traditional; IV induction with gentle, low-pressure ventilation is now most common. Advance the tube into the right mainstem and withdraw until breath sounds are bilateral; rotate the bevel posteriorly; ideally the tip sits 1 cm below the fistula seen at rigid bronchoscopy (intubate above it if it is near the carina); note the fistula depth for intraop and postop tube placement. Keep the leak small (18–35 cm H₂O). A large fistula may need an awake gastrostomy or a Fogarty catheter (via gastrostomy with bronchoscopy, or via the trachea) to occlude it. After securing the airway, consider a caudal-threaded epidural (healthy infant, thoracotomy, extubation planned within 48 h) or an ESP catheter.",
+    maintenance:
+      "Inhalational, TIVA or combined; avoid high FiO₂ in premature infants (retinopathy), air/O₂ to SpO₂ 95–100%; low PIPs to limit gas through the fistula. Adjust ventilation carefully during lung retraction or capnothorax (higher PaCO₂ and pressures thoracoscopically); manual ventilation helps assess compliance; ask for breaks when oxygenation falls. Rocuronium 0.6 mg/kg or vecuronium 0.1 mg/kg; frequent tracheal suctioning. Tube migration above the fistula causes gastric insufflation and difficult ventilation; mucus plugs in the tube or large bronchi.",
+    positioning:
+      "Left lateral decubitus with an axillary roll for a right thoracotomy (modified prone for thoracoscopy); check and pad pressure points, protect the eyes; monitor breath sounds in the dependent lung and recheck the tube with the fiberoptic scope after turning.",
+    concerns:
+      "Ventilation lost through the fistula and gastric distension, hypoxemia during retraction, tube migration into or above the fistula, aspiration, hypothermia, metabolic acidosis, pneumothorax, mucus plugging; reintubation (blind tube advanced through the repair, or neck extension at laryngoscopy) can disrupt the anastomosis.",
+    postop:
+      "Usually left intubated and sedated to protect the anastomosis; extubate cautiously (thoracoscopy, regional analgesia and opioid sparing help earlier extubation). Normothermia lessens apnea, hypoventilation and acidosis. Watch for pneumothorax, tracheal leak, recurrent laryngeal nerve injury, pneumonia. ABG, Hct, glucose, CXR. Hydromorphone PCA by nurse (basal 1 mcg/kg/h, bolus 2 mcg/kg, 15 min lockout) or morphine 0.05–0.1 mg/kg every 4 h or hydromorphone 0.005–0.01 mg/kg every 2–4 h; acetaminophen 10 mg/kg IV every 6 h (or 20 mg/kg PR every 6 h; single 30–40 mg/kg PR dose perioperatively); lorazepam 5–10 mcg/kg IV every 6 h.",
+    sources: ["jaffe6-12.5"],
+    related: [
+      "setup-esophageal-foreign-body",
+      "setup-pda-ligation",
+      "setup-vats",
+    ],
+  },
+  {
+    id: "setup-neonatal-lung-resection",
+    title:
+      "Neonatal and infant lung resection (CPAM, sequestration, congenital lobar overdistension): case setup",
+    aliases: [
+      "CPAM resection",
+      "CCAM resection",
+      "pulmonary sequestration",
+      "congenital lobar emphysema",
+      "congenital lobar overdistension",
+      "infant lobectomy",
+      "thoracoscopic lobectomy infant",
+    ],
+    summary:
+      "Small airways make lung isolation hard: options are mainstem intubation, a bronchial blocker (outside or through the tube) or a DLT in older children. With congenital lobar overdistension avoid high-pressure ventilation and be ready for a rapid thoracotomy. Sequestrations carry a large systemic feeding artery.",
+    jaffeSection: "12.5",
+    procedure:
+      "CPAMs (respiratory compromise, infection, small malignancy risk; may have caused hydrops), sequestrations (intralobar 75%, extralobar 25%; fed by a near-aortic-caliber systemic artery, often from below the diaphragm, with a left-to-right shunt; high-output failure, diaphragmatic hernia), congenital lobar overdistension (the dilated lobe compresses working lung and worsens with positive pressure; opening the chest lets it herniate out), and cysts. Many are found antenatally or incidentally. Lateral thoracotomy in the 4th–6th space (preop epidural catheter helps) or, increasingly, thoracoscopy (4 mm 30° scope, 7 mm Hg CO₂ helps collapse but raises CO₂ by absorption). Large lesions need lobectomy; smaller ones lesser resections. Cefazolin 30 mg/kg (25 mg/kg in neonates). 2–3 h; blood loss 10 mL/kg (thoracotomy) or about 5 mL (thoracoscopy); chest tube. Extubation preferred. Bleeding, air leak, atelectasis, pneumothorax. Pain 7–8 thoracotomy, 4–5 thoracoscopy.",
+    preop:
+      "Days to weeks old; children have less respiratory reserve than adults. Usually no premedication; over 7–9 months midazolam 0.5 mg/kg PO (max 20 mg) or 0.05–0.1 mg/kg IV (max 2 mg), cautiously with airway obstruction or severe lung disease. Hct (moderate blood loss is possible); review imaging of the lesion.",
+    room: "OR at 75–80°F (24–27°C), forced-air warmer. Warming pad, warmed fluids. Standard monitors, 22 gauge arterial line (thoracotomy, or VATS with significant lung disease), urinary catheter (keep 1 mL/kg/h); CVP not needed with adequate IV access. IV 20–22 gauge × 2, balanced salt; dextrose not needed over 2 months; transfuse for Hct over 23. ABG, Hct, glucose as indicated. Fiberoptic bronchoscope, bronchial blockers or Fogarty catheter, small DLTs for older children.",
+    airway:
+      "Inhalational or IV induction and tracheal intubation. One-lung ventilation (helpful for VATS and to protect the good lung from blood or pus): (1) single-lumen tube advanced into the nonoperative mainstem, confirmed with a fiberoptic scope (may block the upper-lobe bronchus, cannot suction the operative lung, incomplete collapse); (2) bronchial blocker outside the tube (operative bronchus intubated, wire passed, blocker over the wire, then a smaller tube beside it) or through the tube with a multiport adapter (needs FOB or fluoroscopy; a Fogarty catheter can substitute; in small infants a blocker placed too deep can be caught in the bronchial closure); (3) DLT in older children. Alternatively the surgeon compresses the lung with CO₂. Regional: thoracic, lumbar or caudal-threaded epidural (caudal under 8 kg and under 1 year), paravertebral or ESP catheter, or intercostal block; IV acetaminophen 10 mg/kg.",
+    maintenance:
+      "Muscle relaxation; inhalational or TIVA; 100% O₂ or O₂/air, no N₂O; fentanyl 2–5 mcg/kg or another IV opioid if no epidural. Congenital lobar overdistension: avoid aggressive high-pressure ventilation (a rapid thoracotomy relieves the compression). Mild hypercarbia (40–50 mm Hg) is accepted during one-lung ventilation to limit barotrauma. Hypoxia: check tube or blocker position, bronchospasm, kinking, secretions. Hypotension: blood loss, hypovolemia, raised intrathoracic pressure.",
+    positioning:
+      "Lateral decubitus; check and pad pressure points, protect the eyes; recheck the tube or blocker position after turning.",
+    concerns:
+      "Hypoxia, hypercarbia (CO₂ absorption during thoracoscopy), bleeding (including from a systemic feeding artery of a sequestration), tube or blocker displacement, air leak, pneumothorax, atelectasis.",
+    postop:
+      "Usually extubated at the end after an OG tube is placed and suctioned, once oxygenation and ventilation are adequate. Supplemental O₂; check breath sounds, chest movement and CXR for pneumothorax. Thoracic epidural; ketorolac 0.5 mg/kg IV every 6 h for 48–72 h over 6 months (max 15 mg per dose); acetaminophen 10 mg/kg under 1 year or 15 mg/kg (max 650 mg) every 6 h. Hct, ABG, CXR.",
+    sources: ["jaffe6-12.5"],
+    related: ["setup-lung-resection", "setup-vats", "setup-empyema-drainage"],
   },
 ];
 
