@@ -11432,6 +11432,231 @@ export const caseSetups: CaseSetup[] = [
     sources: ["jaffe6-11.1"],
     related: ["setup-facelift", "setup-brow-lift", "setup-blepharoplasty"],
   },
+  {
+    id: "setup-breast-augmentation",
+    title: "Augmentation mammoplasty (implants or fat grafting): case setup",
+    aliases: [
+      "breast augmentation",
+      "augmentation mammoplasty",
+      "breast implants",
+      "fat grafting breast",
+      "breast implant exchange",
+    ],
+    summary:
+      "About 1 h outpatient case: GETA (or local with sedation); the patient may be sat up to judge symmetry; PONV is common, so prevent it aggressively.",
+    jaffeSection: "11.2",
+    procedure:
+      "Saline or silicone implants (or autologous fat) through inframammary, periareolar, transaxillary or transumbilical incisions into a subglandular, subfascial, submuscular or dual-plane pocket (pectoralis divided from its inframammary and lower sternal insertion in dual plane), ± endoscope; sizers then permanent implants; local ± epinephrine infiltrated. Arms abducted 90°, tucked or across the lower abdomen. Cefazolin 2 g IV. About 1 h; blood loss minimal; outpatient (some stay overnight for pain and nausea). Implant failure 5%, capsular contracture 5%, hematoma 3%, infection 2%, breast implant ALCL under 1%; pain score 3–4.",
+    preop:
+      "Three groups: healthy patients (reduction, augmentation, lift, implant removal), morbidly obese patients for reduction (see the abdominoplasty page), and breast cancer patients for reconstruction or symmetry procedures; those having delayed reconstruction after chemotherapy may have pulmonary fibrosis from alkylating agents (dyspnea, dry cough, fever: CXR, ABG, PFTs), cardiomyopathy from doxorubicin over 550 mg/m² (ECG, echo), leukopenia, thrombocytopenia and anemia (CBC), and renal or hepatic effects of methotrexate (creatinine, LFTs). Note a winged scapula (long thoracic nerve injury). No IV or BP cuff on the mastectomy side. Midazolam 1–2 mg IV after the surgeon has marked the patient standing; acetaminophen 1000 mg PO; aprepitant 40 mg for severe PONV history; discuss nerve blocks.",
+    room: "Standard monitors (arterial line may be needed for accurate BP in the morbidly obese). IV 16–18 gauge × 1 away from any mastectomy side; balanced salt 4–8 mL/kg/h with goal-directed fluids; blood loss minimal for simple cases, larger for combined procedures (e.g., mastectomy with immediate flap reconstruction). Foley and SCDs for longer cases.",
+    airway:
+      "GETA with standard induction. Ask whether the surgeon will use a nerve stimulator during dissection (avoid relaxants). Consider laryngotracheal 4% lidocaine to reduce coughing during position changes.",
+    maintenance:
+      "Standard maintenance. The surgeon may sit the patient up to judge symmetry and for dressings: coughing and bucking follow (deepen with propofol 0.5 mg/kg or lidocaine 1 mg/kg), and orthostatic hypotension needs watching (fluid bolus unless CHF or renal failure). Avoid hypertension, bucking and straining, which worsen bleeding. Consider pneumothorax with any change in airway pressure, SpO₂ or BP. Reinforce or place nerve blocks if the first was over 4–6 h earlier.",
+    positioning:
+      "Supine with arms abducted 90° or tucked; the patient may be sat up during the case and for dressings: pad and secure the arms for the position changes; check and pad pressure points and protect the eyes.",
+    concerns:
+      "Hematoma (hypertension, bucking), orthostatic hypotension when sitting, pneumothorax, PONV, nipple-areola ischemia after reduction or lift.",
+    postop:
+      "Multimodal analgesia: acetaminophen, NSAID, gabapentin, opioids or PCA, paravertebral or intercostal blocks or local blocks, continuous catheters where useful. PONV protocol; early feeding and walking. Watch for pneumothorax.",
+    sources: ["jaffe6-11.2"],
+    related: [
+      "setup-breast-reduction",
+      "setup-mastopexy",
+      "block-pecs-serratus",
+    ],
+  },
+  {
+    id: "setup-breast-reduction",
+    title: "Reduction mammoplasty: case setup",
+    aliases: [
+      "breast reduction",
+      "reduction mammoplasty",
+      "Wise pattern reduction",
+      "vertical reduction mammoplasty",
+      "macromastia surgery",
+    ],
+    summary:
+      "2–5 h with 100–200 mL blood loss, sometimes in morbidly obese patients: GETA, sitting checks for symmetry, PONV prevention; avoid ketorolac in the first 24 h.",
+    jaffeSection: "11.2",
+    procedure:
+      "Inferior pedicle Wise pattern (anchor scar) or vertical (lollipop) technique, marked upright in holding; the nipple-areola complex stays on a de-epithelialized pedicle; 200–2000 g of tissue removed per side and weighed; temporary staples, sitting check, closure ± drains, nipple placed. Supine, arms abducted 90°; Foley, SCDs. Cefazolin 2 g IV. 2–5 h; blood loss 100–200 mL; outpatient or 24 h stay; no ketorolac in the first 24 h (large raw surface). Dehiscence 5%; infection 1%; hematoma under 1%; loss of the nipple-areola complex may need urgent reexploration; pain score 3–4.",
+    preop:
+      "Three groups: healthy patients (reduction, augmentation, lift, implant removal), morbidly obese patients for reduction (see the abdominoplasty page), and breast cancer patients for reconstruction or symmetry procedures; those having delayed reconstruction after chemotherapy may have pulmonary fibrosis from alkylating agents (dyspnea, dry cough, fever: CXR, ABG, PFTs), cardiomyopathy from doxorubicin over 550 mg/m² (ECG, echo), leukopenia, thrombocytopenia and anemia (CBC), and renal or hepatic effects of methotrexate (creatinine, LFTs). Note a winged scapula (long thoracic nerve injury). No IV or BP cuff on the mastectomy side. Midazolam 1–2 mg IV after the surgeon has marked the patient standing; acetaminophen 1000 mg PO; aprepitant 40 mg for severe PONV history; discuss nerve blocks. Morbidly obese patients: Morbid obesity (weight at least twice ideal; ideal weight about height in cm minus 100 for men or 105 for women): higher O₂ consumption and CO₂ production, restrictive physiology with low FRC, ERV and VC, low PaO₂ (worse supine), possible obesity hypoventilation and sleep apnea leading to pulmonary hypertension; more hiatal hernia, reflux and gastric volume (aspiration risk); high cardiac output and blood volume with LVH, right heart failure, CAD and dysrhythmias; prior fenfluramine-phentermine use calls for evaluation of pulmonary hypertension and valve disease; diabetes, lipid and liver abnormalities, low folate and B12, gallstones and kidney stones, electrolyte problems after ileojejunal bypass, polycythemia from chronic hypoxemia (CXR, room-air ABG, PFTs, ECG, Hb/Hct). ",
+    room: "Standard monitors (arterial line may be needed for accurate BP in the morbidly obese). IV 16–18 gauge × 1 away from any mastectomy side; balanced salt 4–8 mL/kg/h with goal-directed fluids; blood loss minimal for simple cases, larger for combined procedures (e.g., mastectomy with immediate flap reconstruction). Foley and SCDs for longer cases.",
+    airway:
+      "GETA with standard induction. Ask whether the surgeon will use a nerve stimulator during dissection (avoid relaxants). Consider laryngotracheal 4% lidocaine to reduce coughing during position changes.",
+    maintenance:
+      "Standard maintenance. The surgeon may sit the patient up to judge symmetry and for dressings: coughing and bucking follow (deepen with propofol 0.5 mg/kg or lidocaine 1 mg/kg), and orthostatic hypotension needs watching (fluid bolus unless CHF or renal failure). Avoid hypertension, bucking and straining, which worsen bleeding. Consider pneumothorax with any change in airway pressure, SpO₂ or BP. Reinforce or place nerve blocks if the first was over 4–6 h earlier.",
+    positioning:
+      "Supine with arms abducted 90° or tucked; the patient may be sat up during the case and for dressings: pad and secure the arms for the position changes; check and pad pressure points and protect the eyes.",
+    concerns:
+      "Hematoma (hypertension, bucking), orthostatic hypotension when sitting, pneumothorax, PONV, nipple-areola ischemia after reduction or lift.",
+    postop:
+      "Multimodal analgesia: acetaminophen, NSAID, gabapentin, opioids or PCA, paravertebral or intercostal blocks or local blocks, continuous catheters where useful. PONV protocol; early feeding and walking. Watch for pneumothorax.",
+    sources: ["jaffe6-11.2"],
+    related: [
+      "setup-mastopexy",
+      "setup-breast-augmentation",
+      "block-paravertebral",
+    ],
+  },
+  {
+    id: "setup-mastopexy",
+    title: "Mastopexy (breast lift, ± augmentation): case setup",
+    aliases: ["mastopexy", "breast lift", "augmentation mastopexy"],
+    summary:
+      "2–4 h with blood loss under 100 mL: GETA with sitting checks; same plan as reduction mammoplasty.",
+    jaffeSection: "11.2",
+    procedure:
+      "Reduces the skin envelope to match the gland: circumareolar ± vertical or full anchor incisions, flaps raised, breast tissue moved higher and skin redraped, ± implant; sitting check for symmetry and nipple position, then the nipple-areola complex is placed. Marked upright; arms tucked or abducted 90°. Cefazolin 2 g IV. 2–4 h; blood loss under 100 mL; outpatient or 24 h stay. Wound healing problems 5%; infection 1%; hematoma under 1%; pain score 3–4.",
+    preop:
+      "Three groups: healthy patients (reduction, augmentation, lift, implant removal), morbidly obese patients for reduction (see the abdominoplasty page), and breast cancer patients for reconstruction or symmetry procedures; those having delayed reconstruction after chemotherapy may have pulmonary fibrosis from alkylating agents (dyspnea, dry cough, fever: CXR, ABG, PFTs), cardiomyopathy from doxorubicin over 550 mg/m² (ECG, echo), leukopenia, thrombocytopenia and anemia (CBC), and renal or hepatic effects of methotrexate (creatinine, LFTs). Note a winged scapula (long thoracic nerve injury). No IV or BP cuff on the mastectomy side. Midazolam 1–2 mg IV after the surgeon has marked the patient standing; acetaminophen 1000 mg PO; aprepitant 40 mg for severe PONV history; discuss nerve blocks.",
+    room: "Standard monitors (arterial line may be needed for accurate BP in the morbidly obese). IV 16–18 gauge × 1 away from any mastectomy side; balanced salt 4–8 mL/kg/h with goal-directed fluids; blood loss minimal for simple cases, larger for combined procedures (e.g., mastectomy with immediate flap reconstruction). Foley and SCDs for longer cases.",
+    airway:
+      "GETA with standard induction. Ask whether the surgeon will use a nerve stimulator during dissection (avoid relaxants). Consider laryngotracheal 4% lidocaine to reduce coughing during position changes.",
+    maintenance:
+      "Standard maintenance. The surgeon may sit the patient up to judge symmetry and for dressings: coughing and bucking follow (deepen with propofol 0.5 mg/kg or lidocaine 1 mg/kg), and orthostatic hypotension needs watching (fluid bolus unless CHF or renal failure). Avoid hypertension, bucking and straining, which worsen bleeding. Consider pneumothorax with any change in airway pressure, SpO₂ or BP. Reinforce or place nerve blocks if the first was over 4–6 h earlier.",
+    positioning:
+      "Supine with arms abducted 90° or tucked; the patient may be sat up during the case and for dressings: pad and secure the arms for the position changes; check and pad pressure points and protect the eyes.",
+    concerns:
+      "Hematoma (hypertension, bucking), orthostatic hypotension when sitting, pneumothorax, PONV, nipple-areola ischemia after reduction or lift.",
+    postop:
+      "Multimodal analgesia: acetaminophen, NSAID, gabapentin, opioids or PCA, paravertebral or intercostal blocks or local blocks, continuous catheters where useful. PONV protocol; early feeding and walking. Watch for pneumothorax.",
+    sources: ["jaffe6-11.2"],
+    related: ["setup-breast-reduction", "setup-breast-augmentation"],
+  },
+  {
+    id: "setup-brachioplasty",
+    title: "Brachioplasty (arm lift): case setup",
+    aliases: ["brachioplasty", "arm lift", "upper arm contouring"],
+    summary:
+      "1–2 h, often after massive weight loss: both arms are prepped to the hands, so plan IV access in a leg or the neck; obese airway and aspiration precautions; avoid ketorolac for 24–48 h.",
+    jaffeSection: "11.2",
+    procedure:
+      "Marked upright with arms abducted and flexed; incision from the chest wall or axilla along the inner arm to above the elbow, excess skin and fat excised, closure over a drain. Supine with both arms abducted on boards, prepped circumferentially; SCDs. Cefazolin 2 g IV. 1–2 h; blood loss minimal; outpatient; no ketorolac for 24–48 h. Seroma 10%, hypertrophic scar 10%, infection 5–7%, nerve injury 5%; pain score 3–4.",
+    preop:
+      "Often after gastric bypass with massive weight loss; IV access may be hard, and both arms are prepped down to and including the hands, so plan access in a lower limb or the neck. Morbid obesity (weight at least twice ideal; ideal weight about height in cm minus 100 for men or 105 for women): higher O₂ consumption and CO₂ production, restrictive physiology with low FRC, ERV and VC, low PaO₂ (worse supine), possible obesity hypoventilation and sleep apnea leading to pulmonary hypertension; more hiatal hernia, reflux and gastric volume (aspiration risk); high cardiac output and blood volume with LVH, right heart failure, CAD and dysrhythmias; prior fenfluramine-phentermine use calls for evaluation of pulmonary hypertension and valve disease; diabetes, lipid and liver abnormalities, low folate and B12, gallstones and kidney stones, electrolyte problems after ileojejunal bypass, polycythemia from chronic hypoxemia (CXR, room-air ABG, PFTs, ECG, Hb/Hct). Some patients have used amphetamines, cocaine or thyroid hormone. Avoid sedative premedication in the morbidly obese; aspiration prophylaxis with an H2 blocker IV 30–60 min before and sodium citrate 0.3 M 30 mL before induction (± metoclopramide 10 mg IV); midazolam 1–2 mg IV for healthy outpatients; acetaminophen 1000 mg PO; aprepitant 40 mg for severe PONV history.",
+    room: "Standard monitors (cuff and lines away from the surgical arms; arterial line if a reliable cuff site is lacking). IV 18 gauge in a leg or the neck; balanced salt with goal-directed fluids; blood loss minimal. Often combined with other plastic procedures that need position changes.",
+    airway:
+      "GETA. Healthy patients: standard induction. Morbidly obese: aspiration prophylaxis, then rapid sequence induction with the patient ramped; awake fiberoptic intubation sitting if soft tissue limits jaw and neck movement; expect rapid desaturation from low FRC despite preoxygenation (e.g., 4 vital-capacity breaths of 100% O₂ in 30 s).",
+    maintenance:
+      "Standard maintenance; dose most drugs on lean body mass; in the obese use controlled ventilation with larger tidal volumes, PEEP and high FiO₂; position and pad carefully. Ondansetron 4 mg 20 min before the end; reinforce nerve blocks placed over 4–6 h earlier.",
+    positioning:
+      "Supine with both arms abducted on boards or a hand table and free to move for the surgeon; careful padding and support, especially in the obese; protect the eyes.",
+    concerns:
+      "Difficult IV access, obese airway and aspiration, rapid desaturation, seroma, nerve injury, positioning injury during combined procedures.",
+    postop:
+      "PCA or oral analgesics for outpatients, acetaminophen, regional or local blocks. PONV protocol; early feeding and walking; tests as indicated.",
+    sources: ["jaffe6-11.2"],
+    related: ["setup-abdominoplasty", "setup-body-lift", "setup-lap-bariatric"],
+  },
+  {
+    id: "setup-abdominoplasty",
+    title: "Abdominoplasty and panniculectomy: case setup",
+    aliases: [
+      "abdominoplasty",
+      "tummy tuck",
+      "panniculectomy",
+      "fleur-de-lis abdominoplasty",
+      "mini-abdominoplasty",
+      "rectus plication",
+    ],
+    summary:
+      "1.5–4 h, healthy or morbidly obese: GETA (RSI and awake fiberoptic options for the obese), consider a thoracic epidural; keep the table flexed into recovery; smooth emergence; avoid ketorolac for 24–48 h.",
+    jaffeSection: "11.2",
+    procedure:
+      "Low transverse incision between the anterior superior iliac spines and around the umbilicus; skin and fat flap raised on the fascia to the costal margins, table flexed (semi-Fowler), flap pulled down and excess excised, rectus diastasis plicated, fibrin sealant, closure over drains, new umbilicus, binder; may start prone for flank liposuction. Variants: fleur-de-lis, reverse abdominoplasty, panniculectomy alone (common in the morbidly obese), mini-abdominoplasty, combined hernia or gynecologic surgery. Foley, SCDs. Cefazolin 2 g IV. 1.5–4 h; blood loss about 100 mL plus what is in the specimen. Ileus 10%; infection 2–3%; dehiscence, fat embolism and DVT about 1% each; hematoma, seroma; pain score 4–6.",
+    preop:
+      "Two groups: generally healthy and morbidly obese. Morbid obesity (weight at least twice ideal; ideal weight about height in cm minus 100 for men or 105 for women): higher O₂ consumption and CO₂ production, restrictive physiology with low FRC, ERV and VC, low PaO₂ (worse supine), possible obesity hypoventilation and sleep apnea leading to pulmonary hypertension; more hiatal hernia, reflux and gastric volume (aspiration risk); high cardiac output and blood volume with LVH, right heart failure, CAD and dysrhythmias; prior fenfluramine-phentermine use calls for evaluation of pulmonary hypertension and valve disease; diabetes, lipid and liver abnormalities, low folate and B12, gallstones and kidney stones, electrolyte problems after ileojejunal bypass, polycythemia from chronic hypoxemia (CXR, room-air ABG, PFTs, ECG, Hb/Hct). Some patients have used amphetamines, cocaine or thyroid hormone. Avoid sedative premedication in the morbidly obese; aspiration prophylaxis with an H2 blocker IV 30–60 min before and sodium citrate 0.3 M 30 mL before induction (± metoclopramide 10 mg IV); midazolam 1–2 mg IV for healthy outpatients; acetaminophen 1000 mg PO; aprepitant 40 mg for severe PONV history.",
+    room: "Standard monitors ± arterial line and CVP for the morbidly obese. IV 16–18 gauge × 1; balanced salt 6–10 mL/kg/h with goal-directed fluids; moderate blood loss. Two tables side by side may be needed for the morbidly obese; Foley, SCDs.",
+    airway:
+      "GETA. Healthy patients: standard induction. Morbidly obese: aspiration prophylaxis, then rapid sequence induction with the patient ramped; awake fiberoptic intubation sitting if soft tissue limits jaw and neck movement; expect rapid desaturation from low FRC despite preoxygenation (e.g., 4 vital-capacity breaths of 100% O₂ in 30 s). Consider a thoracic epidural for postop pain (abdominoplasty).",
+    maintenance:
+      "Standard maintenance; dose most drugs on lean body mass; in the obese use controlled ventilation with larger tidal volumes, PEEP and 50% O₂ (Jaffe also notes higher fluoride levels after volatiles in the obese, and favors isoflurane as the least dysrhythmogenic volatile when epinephrine is infiltrated). Midazolam's half-life is prolonged in obesity, but waking after volatile or opioid anesthetics is similar. Emergence smooth, without bucking, coughing or retching, to protect the suture line; metoclopramide 10 mg and ondansetron 4 mg 20 min before the end. Small doses of meperidine (10–20 mg) can be titrated to respiratory rate if spontaneous breathing resumes before the end; IV acetaminophen if the PO dose was over 4–6 h earlier.",
+    positioning:
+      "Flexed (semi-Fowler) with pillows under the knees to protect the suture line, kept flexed for transfer and recovery; the morbidly obese may tolerate supine poorly (watch ventilation) and may need two tables; check and pad pressure points and protect the eyes.",
+    concerns:
+      "Aspiration and hypoxemia in the obese, fat embolism (more with liposuction), rhabdomyolysis in long cases, ileus for 1–2 days, wound infection, DVT and PE, pulmonary complications; the morbidly obese should not be outpatients.",
+    postop:
+      "Epidural opioids or PCA with acetaminophen and regional or local blocks; watch for respiratory depression; supplemental O₂ for 2 days (desaturation can be worst on day 2–3, follow pulse oximetry); semisitting or flexed position; no ketorolac for 24–48 h; PONV protocol.",
+    sources: ["jaffe6-11.2"],
+    related: [
+      "setup-body-lift",
+      "setup-liposuction",
+      "setup-lap-bariatric",
+      "block-tap",
+    ],
+  },
+  {
+    id: "setup-body-lift",
+    title:
+      "Body lift after massive weight loss (circumferential torsoplasty, thigh lift): case setup",
+    aliases: [
+      "body lift",
+      "lower body lift",
+      "belt lipectomy",
+      "circumferential abdominoplasty",
+      "thigh lift",
+      "torsoplasty",
+    ],
+    summary:
+      "2–6 h with several position changes (supine, lateral, prone): GETA, obese airway and aspiration precautions, careful padding at each turn, warming; avoid ketorolac for 24–48 h.",
+    jaffeSection: "11.2",
+    procedure:
+      "Circumferential excision of the lower trunk (abdominoplasty with the lower back roll) and/or lifts of the medial and lateral thighs and buttocks, often with liposuction; marked standing; starts supine, lateral or prone with repositioning to reach all areas; layered closure starting with the superficial fascial system over drains; compression garments or wraps. Foley, knee-high SCDs. Cefazolin 2 g IV. 2–6 h; blood loss 50–100 mL plus what is in the specimen; often an overnight stay; semi-Fowler if abdominoplasty is included. Seroma 1–16%, dehiscence 1–32%, skin necrosis 1–10%, infection 0.5–3.5%, DVT or PE 2–3%; pain score 4–6.",
+    preop:
+      "After massive weight loss or still morbidly obese (see the abdominoplasty page). Morbid obesity (weight at least twice ideal; ideal weight about height in cm minus 100 for men or 105 for women): higher O₂ consumption and CO₂ production, restrictive physiology with low FRC, ERV and VC, low PaO₂ (worse supine), possible obesity hypoventilation and sleep apnea leading to pulmonary hypertension; more hiatal hernia, reflux and gastric volume (aspiration risk); high cardiac output and blood volume with LVH, right heart failure, CAD and dysrhythmias; prior fenfluramine-phentermine use calls for evaluation of pulmonary hypertension and valve disease; diabetes, lipid and liver abnormalities, low folate and B12, gallstones and kidney stones, electrolyte problems after ileojejunal bypass, polycythemia from chronic hypoxemia (CXR, room-air ABG, PFTs, ECG, Hb/Hct). Some patients have used amphetamines, cocaine or thyroid hormone. Avoid sedative premedication in the morbidly obese; aspiration prophylaxis with an H2 blocker IV 30–60 min before and sodium citrate 0.3 M 30 mL before induction (± metoclopramide 10 mg IV); midazolam 1–2 mg IV for healthy outpatients; acetaminophen 1000 mg PO; aprepitant 40 mg for severe PONV history.",
+    room: "Standard monitors ± arterial line; IV 16–18 gauge × 1; goal-directed fluids; forced-air warming; Foley; knee-high SCDs; positioning aids for turning.",
+    airway:
+      "GETA. Healthy patients: standard induction. Morbidly obese: aspiration prophylaxis, then rapid sequence induction with the patient ramped; awake fiberoptic intubation sitting if soft tissue limits jaw and neck movement; expect rapid desaturation from low FRC despite preoxygenation (e.g., 4 vital-capacity breaths of 100% O₂ in 30 s). With prone stages, secure the tube well before turning.",
+    maintenance:
+      "Standard maintenance; dose most drugs on lean body mass; in the obese use controlled ventilation with larger tidal volumes, PEEP and 50% O₂ (Jaffe also notes higher fluoride levels after volatiles in the obese, and favors isoflurane as the least dysrhythmogenic volatile when epinephrine is infiltrated). Midazolam's half-life is prolonged in obesity, but waking after volatile or opioid anesthetics is similar. Emergence smooth, without bucking, coughing or retching, to protect the suture line; metoclopramide 10 mg and ondansetron 4 mg 20 min before the end.",
+    positioning:
+      "Supine, lateral decubitus and prone in turn: re-pad pressure points and recheck eyes and limbs after each change; flexed position after abdominal closure.",
+    concerns:
+      "Positioning injury with repeated turns, hypothermia, aspiration and hypoxemia in the obese, fat embolism with liposuction, DVT and PE, dehiscence and skin necrosis.",
+    postop:
+      "PCA or epidural opioids with acetaminophen and regional or local blocks; watch respiration; no ketorolac for 24–48 h; semi-Fowler for abdominal components; PONV protocol.",
+    sources: ["jaffe6-11.2"],
+    related: [
+      "setup-abdominoplasty",
+      "setup-liposuction",
+      "setup-brachioplasty",
+    ],
+  },
+  {
+    id: "setup-liposuction",
+    title: "Liposuction (tumescent, ultrasound- or laser-assisted): case setup",
+    aliases: [
+      "liposuction",
+      "tumescent liposuction",
+      "suction-assisted lipectomy",
+      "large-volume liposuction",
+      "ultrasound-assisted liposuction",
+    ],
+    summary:
+      "Confirm the tumescent volume and composition before starting: tumescent lidocaine up to 55 mg/kg (Jaffe) peaks 10–12 h later; limit IV fluid in large-volume cases; watch for LAST, fluid overload, fat and pulmonary embolism, hypothermia.",
+    jaffeSection: "11.2",
+    procedure:
+      "Epinephrine-containing tumescent solution (typical: lidocaine 500 mg, epinephrine 1 mg and bicarbonate 12 mEq in 1000 mL saline; about 1 mL per mL of fat to be removed) is warmed and injected, then at least 10 min allowed for vasoconstriction before aspiration through small hidden incisions, ± ultrasound or laser energy (seroma, more bleeding, burns, cavity perforation). Position by region, often repositioned. Cefazolin 2–3 g IV. 2–9 h; blood loss 2–8% of the aspirate; PACU for small volumes, overnight monitoring for resections over 5–6 L. Pulmonary and fat embolism, fluid overload, LAST, perforation, burns, skin loss; anticoagulation in the first week may cause heavy bleeding. Female:male 10:1.",
+    preop:
+      "Candidates should be ASA I–II, active and weight-stable for 6–12 months; cardiac dysfunction and significant respiratory impairment are contraindications. Confirm the plan, injection volume and tumescent composition before surgery (dosing errors have caused deaths). Large-volume resections (over 5000 mL) need overnight observation (fluid shifts, falling Hct, overload); several smaller sessions may be safer than one very large one. Normal neurologic exam. Hct, PT, PTT, platelets; no other tests in healthy patients. Midazolam 1–2 mg IV or lorazepam 1 mg PO 1–2 h before; acetaminophen 1000 mg PO; aprepitant 40 mg for severe PONV history.",
+    room: "Standard monitors, temperature, Foley with urine output on all large-volume cases. IV 18–20 gauge × 1; fluids by need: large-volume cases need less IV fluid (tumescent fluid is absorbed over about 48 h), small-volume cases more; furosemide 5–10 mg may be needed after large tumescent volumes. One or two forced-air warmers; warmed tumescent fluid; SCDs or foot compression on every case; lipid emulsion 20% available.",
+    airway:
+      "Local for small volumes; spinal or epidural when the regions suit (vasodilation may increase bleeding and fat embolism and complicates fluid management; epidural local anesthetic adds to the tumescent dose). GA suits all regions and protects the airway, especially prone; standard induction; dexamethasone 8 mg reduces swelling and PONV and may help in fat embolism.",
+    maintenance:
+      "Volatile or propofol infusion; relaxants as appropriate; keep anesthetized while compression garments go on. Lidocaine up to 55 mg/kg in epinephrine tumescent gives safe levels per Jaffe (versus the usual 7 mg/kg with epinephrine), peaking 10–12 h after infusion; epinephrine peaks at 5–6 h (tachycardia, hypertension). At the first sign of LAST give lipid emulsion 1.5 mL/kg IV. Heavy bleeding means stop and find the cause (missing epinephrine, vessel injury, cavity puncture, coagulopathy). Emergence: metoclopramide 10–20 mg and ondansetron 4 mg; watch breathing after chest, back or upper abdominal work (garments and pain restrict ventilation).",
+    positioning:
+      "By body region with frequent repositioning: recheck position often (vigorous surgical motion shifts the patient; peripheral nerve injury); document eye checks every 15 min when prone; check and pad pressure points.",
+    concerns:
+      "LAST, fluid overload and pulmonary edema, fat and pulmonary embolism, hypothermia, abdominal perforation, nerve injury, postop hypoxemia (overload, pneumothorax, restriction, PE, opioids), hypertension from overload, delayed epinephrine or pain; anticoagulation for PE can cause severe bleeding, so have blood ready (IVC filter may be needed).",
+    postop:
+      "Residual local anesthesia often keeps patients comfortable for 8–24 h; then oral analgesics (opioids tapering to nonopioids over 1–2 weeks), IV opioids and acetaminophen as needed. Careful SpO₂ monitoring; unexplained hypoxemia needs admission. PONV protocol; Hct rarely needed.",
+    sources: ["jaffe6-11.2"],
+    related: ["setup-abdominoplasty", "setup-body-lift", "last"],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({

@@ -1064,3 +1064,16 @@ test("M-J11.1 facial cosmetic setups carry Jaffe's key facts", () => {
   }
   assert.equal(caseSetups.filter((x) => x.jaffeSection === "11.1").length, 2);
 });
+
+test("M-J11.2 nonfacial aesthetic setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(g("setup-liposuction").maintenance, /55 mg\/kg/);
+  assert.match(g("setup-liposuction").procedure, /at least 10 min/);
+  assert.match(g("setup-abdominoplasty").preop, /sodium citrate 0\.3 M 30 mL/);
+  assert.doesNotMatch(g("setup-abdominoplasty").preop, /ranitidine/i);
+  assert.match(
+    g("setup-breast-reduction").procedure,
+    /no ketorolac in the first 24 h/,
+  );
+  assert.equal(caseSetups.filter((x) => x.jaffeSection === "11.2").length, 7);
+});

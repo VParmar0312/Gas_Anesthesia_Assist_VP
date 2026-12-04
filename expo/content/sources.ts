@@ -901,6 +901,21 @@ Object.assign(sources, {
   },
 });
 
+// M-J11.2 nonfacial aesthetic surgery (read 4 December 2026; file 2175_).
+Object.assign(sources, {
+  "jaffe6-11.2": {
+    id: "jaffe6-11.2",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., chapter 11.2 (Nonfacial Aesthetic Surgery)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; breast augmentation, reduction and mastopexy, brachioplasty, abdominoplasty, body lifts, liposuction",
+    url: "",
+    checked: "2026-12-04",
+    scope:
+      "Morbid obesity assessment and airway, aspiration prophylaxis, sitting position changes, post-chemotherapy reconstruction patients, tumescent lidocaine dosing and LAST, fluid management in liposuction",
+  },
+});
+
 // M-J1.4 carotid endarterectomy (read 3 December 2026; file 300_).
 Object.assign(sources, {
   "jaffe6-1.4": {
