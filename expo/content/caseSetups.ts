@@ -7282,6 +7282,356 @@ export const caseSetups: CaseSetup[] = [
     sources: ["jaffe6-6.4"],
     related: ["setup-heart-transplant", "setup-lung-transplant", "setup-cpb"],
   },
+  {
+    id: "setup-ovarian-cancer-staging",
+    title:
+      "Staging and cytoreductive laparotomy for ovarian, tubal and peritoneal cancer: case setup",
+    aliases: [
+      "ovarian cancer debulking",
+      "cytoreductive surgery",
+      "staging laparotomy",
+      "TAH BSO omentectomy",
+      "ovarian cancer surgery",
+      "primary debulking",
+    ],
+    summary:
+      "Ascites, effusions and big fluid shifts: full-stomach precautions with ascites, two large IVs, goal-directed fluid (third space up to 10–15 mL/kg/h), hypotension when ascites drains, blood loss often over 1 L; epidural or TAP and multimodal analgesia.",
+    jaffeSection: "8.1",
+    procedure:
+      "Midline laparotomy: washings, exploration, biopsies, TAH/BSO, pelvic and paraaortic lymphadenectomy (vascular injury risk), omentectomy, appendectomy, and removal of all visible tumor (aim under 1 cm residual) with CUSA or argon beam; bowel resection in about 25%, sometimes splenectomy, pancreatectomy or gastrostomy; intraperitoneal port. Fertility-sparing unilateral salpingo-oophorectomy for selected stage I; laparoscopic staging for early disease. 1–5 h; blood loss 250–500 mL (stage I) to over 500–1000 mL (advanced); ICU for some. Cefoxitin or cefotetan 2 g, redosed. Dorsal lithotomy if lower bowel resection is likely.",
+    preop:
+      "Often late stage: ascites and pleural effusions (dyspnea, orthopnea; consider draining a large effusion), malnutrition, prior chemotherapy. ECHO and NT-proBNP for cardiac function; exercise tolerance. Bowel prep: hydrate IV. CBC (carboplatin thrombocytopenia), renal function, type and screen (consider cross), hepatic function and PT/PTT. Chemotherapy effects: bleomycin lung toxicity (dose-related, much more over 200 mg/m², worse with vincristine or cisplatin; keep FiO₂ at or below 39% with SpO₂ 93% or more); doxorubicin or daunorubicin cardiomyopathy (review serial echoes; cardiology for CHF or ECG changes); peripheral neuropathy (vincristine, paclitaxel, cisplatin; document deficits); vincristine SIADH and weakness (smaller relaxant doses with a twitch monitor); cyclophosphamide prolongs neuromuscular block; marrow suppression with a nadir at 10–14 days (platelets under 50,000: transfuse; caution with neuraxial blocks; neutrophils under 1000: isolation); nephrotoxicity (cisplatin). Steroids: prednisone over 10 mg/day for over 2 weeks: hydrocortisone 100 mg IV then 2–3 doses every 8 h. Midazolam 1–2 mg IV; acetaminophen 1000 mg, gabapentin 300 mg, celecoxib 200 mg PO; aprepitant 40 mg for severe PONV history; prophylactic heparin.",
+    room: "IV 16–18 gauge × 2 (ports and Hickman lines can be used); balanced salt goal-directed with a fluid warmer; 5% albumin for rapid volume if Hct is acceptable; type and screen, consider type and cross. Arterial line and CVP for extensive surgery or comorbidities; Foley; SCDs; forced-air and bed warming.",
+    airway:
+      "GA ± epidural (placed preop for postop analgesia and to reduce anesthetic needs). Standard induction; full-stomach precautions with ascites. Epidural: 2% lidocaine ± epinephrine 1:200,000 or 0.25% bupivacaine 10–20 mL, then about 3–5 mL/h; morphine 2–4 mg or hydromorphone 0.3–0.6 mg epidurally for postop pain.",
+    maintenance:
+      "Balanced volatile and/or propofol 25–150 mcg/kg/min with opioid; relaxation by nerve stimulator; epidural bupivacaine-opioid; NG or OG tube; ketamine 0.5 mg/kg then 5 mcg/kg/min. Goal-directed euvolemia (BP, pulse pressure variation, HR, ABG, urine, blood loss ± CVP); third-space losses can reach 10–15 mL/kg/h; removing large ascites can drop BP; regional plus GA may need more fluid. Red cells for Hct under 25%; FFP and platelets for coagulopathy (check PT, PTT and platelets with large losses). Prevent hypothermia.",
+    positioning:
+      "Supine, or dorsal lithotomy if lower bowel resection is expected; pad pressure points carefully in long cases and protect the eyes; SCDs.",
+    concerns:
+      "Hypotension with ascites drainage, large third-space and blood losses, vascular injury during lymphadenectomy, hypothermia, coagulopathy, aspiration with ascites, chemotherapy toxicities.",
+    postop:
+      "Extubate at the end unless unstable or still being resuscitated (borderline lungs: ABG on spontaneous breathing first); reverse with neostigmine 0.07 mg/kg with glycopyrrolate 0.01 mg/kg or sugammadex 2–4 mg/kg; ICU for unstable patients. TAP block or wound infiltration. Multimodal analgesia: acetaminophen 1000 mg every 6 h, gabapentin, ibuprofen 200–800 mg or celecoxib 200 mg every 12 h, oxycodone 5–10 mg or hydromorphone 0.2–0.5 mg IV for breakthrough, ± PCA, epidural, IV ketamine or lidocaine. Dexamethasone and ondansetron. Early feeding, mobilization, Foley removal, VTE prophylaxis; chewing gum. Watch for bleeding, VTE, effusions and respiratory insufficiency.",
+    sources: ["jaffe6-8.1"],
+    related: [
+      "setup-ovarian-second-look",
+      "setup-pelvic-exenteration",
+      "setup-laparotomy",
+    ],
+  },
+  {
+    id: "setup-ovarian-second-look",
+    title:
+      "Interval, secondary cytoreductive and second-look laparotomy: case setup",
+    aliases: [
+      "interval debulking",
+      "secondary cytoreduction",
+      "second look laparotomy",
+      "neoadjuvant chemotherapy debulking",
+      "intraperitoneal port placement",
+    ],
+    summary:
+      "After 3–6 cycles of chemotherapy: check bleomycin lungs (FiO₂ at or below 39%), anthracycline heart, neuropathy, marrow and kidneys; steroid cover if needed; anesthesia as for primary cytoreduction.",
+    jaffeSection: "8.1",
+    procedure:
+      "After neoadjuvant chemotherapy or suboptimal primary surgery: exploration, washings, biopsies, adhesiolysis, resection of residual tumor, lymphadenectomy if not done before; second-look assessment (now uncommon, replaced by CA 125 and imaging) to guide therapy; intraperitoneal port. 2–3 h; blood loss 350–700 mL; PACU to ward. Cefoxitin or cefotetan 2 g.",
+    preop:
+      "Often in poor condition from malnutrition or chemotherapy toxicity; ports usable for induction. Chemotherapy effects: bleomycin lung toxicity (dose-related, much more over 200 mg/m², worse with vincristine or cisplatin; keep FiO₂ at or below 39% with SpO₂ 93% or more); doxorubicin or daunorubicin cardiomyopathy (review serial echoes; cardiology for CHF or ECG changes); peripheral neuropathy (vincristine, paclitaxel, cisplatin; document deficits); vincristine SIADH and weakness (smaller relaxant doses with a twitch monitor); cyclophosphamide prolongs neuromuscular block; marrow suppression with a nadir at 10–14 days (platelets under 50,000: transfuse; caution with neuraxial blocks; neutrophils under 1000: isolation); nephrotoxicity (cisplatin). Steroids: prednisone over 10 mg/day for over 2 weeks: hydrocortisone 100 mg IV then 2–3 doses every 8 h. CXR if prior chemotherapy (lung injury), PFTs with dyspnea; ECG, echo and NT-proBNP; renal function; electrolytes and LFTs; CBC, creatinine, albumin, PT/PTT. Diabetes and obesity common. Midazolam 1–2 mg IV; acetaminophen 1000 mg, gabapentin 300 mg and celecoxib 200 mg PO; stress-dose hydrocortisone 100 mg IV if indicated.",
+    room: "IV 16–18 gauge × 1–2 (ports and Hickman lines can be used); balanced salt goal-directed with a fluid warmer; 5% albumin for rapid volume if Hct is acceptable; type and screen, consider type and cross. Arterial line and CVP for extensive surgery or comorbidities; Foley; SCDs; forced-air and bed warming. Balanced salt about 7–10 mL/kg/h; urine over 0.5 mL/kg/h.",
+    airway:
+      "GA ± epidural (placed preop for postop analgesia and to reduce anesthetic needs). Standard induction; full-stomach precautions with ascites. Epidural: 2% lidocaine ± epinephrine 1:200,000 or 0.25% bupivacaine 10–20 mL, then about 3–5 mL/h; morphine 2–4 mg or hydromorphone 0.3–0.6 mg epidurally for postop pain. Choose induction agents with renal function and case length in mind.",
+    maintenance:
+      "Balanced volatile and/or propofol 25–150 mcg/kg/min with opioid; relaxation by nerve stimulator; epidural bupivacaine-opioid; NG or OG tube; ketamine 0.5 mg/kg then 5 mcg/kg/min. Goal-directed euvolemia (BP, pulse pressure variation, HR, ABG, urine, blood loss ± CVP); third-space losses can reach 10–15 mL/kg/h; removing large ascites can drop BP; regional plus GA may need more fluid. Red cells for Hct under 25%; FFP and platelets for coagulopathy (check PT, PTT and platelets with large losses). Prevent hypothermia.",
+    positioning:
+      "Supine or dorsal lithotomy; pad pressure points and protect the eyes; antiembolism stockings and SCDs.",
+    concerns:
+      "Bleomycin lung injury with high FiO₂, anthracycline cardiomyopathy, prolonged block with cyclophosphamide or vincristine weakness, thrombocytopenia and neuraxial bleeding, adrenal suppression, hypothermia and bleeding.",
+    postop:
+      "Extubate at the end unless unstable or still being resuscitated (borderline lungs: ABG on spontaneous breathing first); reverse with neostigmine 0.07 mg/kg with glycopyrrolate 0.01 mg/kg or sugammadex 2–4 mg/kg; ICU for unstable patients. TAP block or wound infiltration. Multimodal analgesia: acetaminophen 1000 mg every 6 h, gabapentin, ibuprofen 200–800 mg or celecoxib 200 mg every 12 h, oxycodone 5–10 mg or hydromorphone 0.2–0.5 mg IV for breakthrough, ± PCA, epidural, IV ketamine or lidocaine. Dexamethasone and ondansetron. Early feeding, mobilization, Foley removal, VTE prophylaxis; chewing gum. Watch for bleeding, VTE, effusions and respiratory insufficiency.",
+    sources: ["jaffe6-8.1"],
+    related: ["setup-ovarian-cancer-staging", "setup-vascular-access-port"],
+  },
+  {
+    id: "setup-radical-vulvectomy",
+    title: "Radical vulvectomy and groin node dissection: case setup",
+    aliases: [
+      "radical vulvectomy",
+      "vulvar cancer surgery",
+      "hemivulvectomy",
+      "inguinofemoral lymphadenectomy",
+      "groin node dissection",
+      "vulvar sentinel node",
+    ],
+    summary:
+      "Elderly patients with hypertension, diabetes and obesity; GA, epidural or CSE (hyperbaric bupivacaine 10–12 mg ± morphine 0.1–0.2 mg to T10); femoral vessel injury can bleed fast; VTE risk.",
+    jaffeSection: "8.1",
+    procedure:
+      "En bloc (bull's head incision) or the commoner three-incision technique (separate groin and vulvar incisions), or hemivulvectomy with unilateral groin dissection for small lateral stage I lesions; groin and femoral node dissection (Cloquet node to frozen section), saphenous vein ligated, vulva excised to the urogenital diaphragm; drains; flaps or grafts if needed; sentinel node mapping with tracer and blue dye in selected early cancers. Modified dorsal lithotomy in Allen stirrups; two teams. 3–4 h (hemivulvectomy 2–3 h); blood loss 500–1000 mL (250–500 mL); wound breakdown 40–80%, lymphedema 25–30%; mortality 1–2%. Cefoxitin or cefotetan 2 g.",
+    preop:
+      "Median age 70: smoking and lung disease (CXR, PFTs if symptomatic), hypertension and atherosclerosis (ECG, NT-proBNP; cardiology for angina, recent MI, CHF or murmurs), diabetes (glucose, HbA1c; neuropathy), obesity, chronic anemia (Hb, platelets), creatinine over 65 (clearance falls with normal creatinine). IV hydration if bowel-prepped. Midazolam 1–2 mg IV; acetaminophen 1000 mg, gabapentin 300–600 mg, celecoxib PO; prophylactic heparin.",
+    room: "IV 16–18 gauge × 2; balanced salt 6–8 mL/kg/h, warm fluids, goal-directed; blood available (femoral vessel injury). Arterial line (labs) and CVP for poor condition or cardiopulmonary disease; Foley; SCDs.",
+    airway:
+      "GA, regional or both. GA: standard induction. Epidural: 2% lidocaine ± epinephrine 1:200,000 or 0.25% bupivacaine 10–20 mL, then about 3–5 mL/h; morphine 2–4 mg epidurally. CSE: hyperbaric bupivacaine 10–12 mg ± preservative-free morphine 0.1–0.2 mg to T10.",
+    maintenance:
+      "Standard maintenance; ketamine 0.5 mg/kg then 5 mcg/kg/min for analgesia. Red cells for Hct under 21% in healthy patients and under 25% with cardiac or pulmonary disease. Keep warm.",
+    positioning:
+      "Modified dorsal lithotomy in Allen universal stirrups (two teams work at once). Lithotomy: pad pressure points (peroneal nerve at the fibular head: foot drop and numb dorsum of the foot) and protect the eyes; SCDs.",
+    concerns:
+      "Femoral vessel injury and rapid bleeding, hypothermia, VTE and PE (femoral vessel trauma), wound breakdown, comorbidities of the elderly.",
+    postop:
+      "TAP block or wound infiltration. Multimodal analgesia: acetaminophen, gabapentin 600 mg three times daily, ibuprofen or celecoxib, oxycodone or hydromorphone for breakthrough, ± epidural, IV ketamine or lidocaine. Dexamethasone and ondansetron. VTE prophylaxis; early feeding and mobilization; wound care.",
+    sources: ["jaffe6-8.1"],
+    related: [
+      "setup-pelvic-exenteration",
+      "setup-cervical-conization",
+      "setup-ovarian-cancer-staging",
+    ],
+  },
+  {
+    id: "setup-cervical-conization",
+    title:
+      "Cervical conization and laser therapy to the vulva, vagina and cervix: case setup",
+    aliases: [
+      "cone biopsy",
+      "cervical conization",
+      "LEEP",
+      "laser conization",
+      "laser vaporization vulva",
+      "CO2 laser cervix",
+      "conization in pregnancy",
+    ],
+    summary:
+      "Short lithotomy cases: MAC, LMA or GA, or spinal to T10 (hyperbaric bupivacaine 10–12 mg); laser precautions (goggles for all, FiO₂ at or below 0.3); in pregnancy prefer regional, left uterine displacement after 20 weeks and no vasoconstrictor injection.",
+    jaffeSection: "8.1",
+    procedure:
+      "Cold-knife or laser cone of the cervix for dysplasia with unsatisfactory colposcopy, positive endocervical curettage or suspected microinvasion (most LEEPs are done in the office under paracervical block); dilute vasopressin, phenylephrine or 1:200,000 epinephrine infiltrated (not in pregnancy); vaginal pack. Laser vaporization of preinvasive vulvar, vaginal or cervical lesions. 30–90 min; blood loss 50–200 mL (100–350 mL in pregnancy); hemorrhage 5–10%; in pregnancy fetal loss 10–15% and preterm labor risk.",
+    preop:
+      "Usually young and healthy; ECG over 60 for laser cases. Pregnancy test; hemoglobin. Pregnancy: anesthetic effects on the fetus, especially the first trimester. Midazolam 1–2 mg IV (usually held in pregnancy); acetaminophen 1000 mg, celecoxib PO.",
+    room: "Standard monitors; IV 18–20 gauge; balanced salt 2–4 mL/kg/h. Laser: goggles for the patient and all staff, fire precautions (FiO₂ 0.3 or less, extinguisher location), smoke evacuation for viral particles. Fetal monitoring for a viable pregnancy.",
+    airway:
+      "Local or MAC (propofol, midazolam and fentanyl in small doses) for most; LMA or GA otherwise (rapid sequence with cricoid pressure after 20 weeks' gestation). Spinal (hyperbaric bupivacaine 10–12 mg to T10 with a 25 gauge pencil-point needle), epidural (2% lidocaine ± epinephrine or 0.25% bupivacaine 10–15 mL; morphine 2–4 mg or hydromorphone 0.3–0.6 mg) or CSE; regional is preferred in pregnancy when local is not tolerated. Prehydrate 500–1000 mL before neuraxial block; ephedrine 5–10 mg or phenylephrine 50–100 mcg for hypotension.",
+    maintenance:
+      "Standard maintenance without relaxation; a rapidly reversible technique (propofol, sevoflurane or desflurane ± N₂O) suits day surgery; limit opioids. Supplemental O₂ with sedation; FiO₂ 0.3 or less during laser use.",
+    positioning:
+      "Lithotomy: pad pressure points (peroneal nerve at the fibular head: foot drop and numb dorsum of the foot) and protect the eyes; SCDs. Left uterine displacement with a wedge after about 20 weeks (earlier if supine hypotension).",
+    concerns:
+      "Bleeding (more in pregnancy), laser fire and eye injury, viral particles in the plume, peroneal nerve injury, premature labor, postdural puncture headache.",
+    postop:
+      "Watch for bleeding. Acetaminophen and celecoxib; ondansetron ± dexamethasone. Postdural puncture headache may need an epidural blood patch. Early feeding and mobilization.",
+    sources: ["jaffe6-8.1"],
+    related: ["setup-radical-vulvectomy", "setup-molar-evacuation"],
+  },
+  {
+    id: "setup-molar-evacuation",
+    title:
+      "Suction curettage for gestational trophoblastic disease (molar pregnancy): case setup",
+    aliases: [
+      "molar pregnancy evacuation",
+      "hydatidiform mole",
+      "suction curettage mole",
+      "gestational trophoblastic disease",
+      "trophoblastic embolization",
+    ],
+    summary:
+      "Check for preeclampsia (25%), hyperthyroidism (5%), hypovolemia and anemia; rapid sequence with BP control; oxytocin halfway, under 1 MAC volatile; large moles (over 16 weeks) risk trophoblastic embolization and pulmonary edema, so go easy on fluids and consider TEE or CVP.",
+    jaffeSection: "8.1",
+    procedure:
+      "Cervical dilation, suction curettage (often under ultrasound), then gentle sharp curettage; IV oxytocin once tissue is coming out; paracervical dilute vasopressin or 1% lidocaine with epinephrine unless thyrotoxic or hypertensive. Over 12 weeks' size: laparotomy set ready; over 16 weeks: trophoblastic embolization (pulmonary hypertension and edema, hypotension, right heart failure) in 11–27%, pulmonary edema 2–11%. 30–60 min; blood loss 200–400 mL; outpatient for small moles, observation or ICU for large. Cefotetan 2 g or doxycycline; RhoGAM 300 mcg within 72 h if Rh negative.",
+    preop:
+      "Usually diagnosed at 12–18 weeks with a large uterus and bleeding. Hyperemesis and bleeding: hypovolemia and masked anemia (hydrate if tachycardic or orthostatic). Preeclampsia: hypertension, proteinuria, pulmonary edema; magnesium seizure prophylaxis (check level and reflexes; it depresses the myocardium, potentiates nondepolarizers and promotes uterine atony; calcium is the antidote); invasive BP if severe; seizures: propofol 20–40 mg or midazolam 1–2 mg, O₂ and intubate if needed. Hyperthyroidism from hCG: thyroid tests and treatment before surgery; beta-blockers if suspected (oxytocin, anesthesia or surgery can trigger storm). Respiratory distress may be tumor embolism (ABG). CBC, platelets, hCG, LFTs, PT, PTT, magnesium, type and screen or cross. Midazolam 1–2 mg IV.",
+    room: "Standard monitors; arterial line ± CVP or PA catheter for thyrotoxicosis, preeclampsia, hemorrhage or vasodilator infusions; TEE or CVP for large moles; Foley. IV 16–18 gauge (one large line), blood available; balanced salt 2–4 mL/kg/h, cautious with magnesium. Oxytocin 30–40 U/L; methylergonovine 0.2 mg IM (not with hypertension or preeclampsia); labetalol, hydralazine, esmolol, nitroprusside.",
+    airway:
+      "Rapid sequence with cricoid pressure; blunt the laryngoscopy response in preeclampsia with labetalol, hydralazine, esmolol or remifentanil. Regional alternatives: spinal hyperbaric bupivacaine 10–12 mg to T10, or epidural 2% lidocaine ± epinephrine 10–20 mL or 0.25% bupivacaine 10–15 mL.",
+    maintenance:
+      "Standard maintenance, volatile under 1 MAC to avoid uterine relaxation; reduce relaxant with magnesium. Preeclampsia: labetalol, hydralazine or nitroprusside to DBP 90–100 mm Hg. Oxytocin started about halfway at 250 mL/h (large boluses cause hypotension). Bleeding from perforation, cervical laceration or atony. Embolization (especially over 16 weeks) may need ventilation with PEEP, hemodynamic support and ICU.",
+    positioning:
+      "Lithotomy: pad pressure points (peroneal nerve at the fibular head: foot drop and numb dorsum of the foot) and protect the eyes; SCDs.",
+    concerns:
+      "Trophoblastic embolization and pulmonary edema, hemorrhage and atony, thyroid storm, preeclampsia and magnesium effects, aspiration, uterine perforation.",
+    postop:
+      "Extubate fully awake with reflexes. Continue oxytocin; surgeons assess significant bleeding. Monitor BP closely in preeclampsia; ICU if unstable; treat embolization aggressively. Ondansetron 4 mg; acetaminophen, ibuprofen or celecoxib. RhoGAM if Rh negative.",
+    sources: ["jaffe6-8.1"],
+    related: ["setup-cervical-conization", "setup-ovarian-second-look"],
+  },
+  {
+    id: "setup-pelvic-exenteration",
+    title: "Pelvic exenteration (total, anterior, posterior): case setup",
+    aliases: [
+      "pelvic exenteration",
+      "total pelvic exenteration",
+      "anterior exenteration",
+      "posterior exenteration",
+      "recurrent cervical cancer surgery",
+    ],
+    summary:
+      "8–12 h, blood loss 1200–4000 mL (median 5 units): two large-bore IVs and a rapid infuser, arterial line and CVP, ionized calcium and potassium with transfusion, PEEP 5–7, warmth; may stop early if the tumor is unresectable; usually ICU.",
+    jaffeSection: "8.1",
+    procedure:
+      "Exploration first (positive nodes, extrapelvic spread or sidewall extension abort the case; may then debulk with CUSA or give intraoperative radiation); en bloc removal of uterus, cervix, vagina, bladder and rectum (anterior spares the rectum; posterior spares the bladder) by combined abdominal and perineal approach, internal iliac anterior divisions ligated; urinary diversion (ileal or colonic conduit or continent), colostomy or low anastomosis, omental sling or mesh, gracilis or rectus flap vaginal reconstruction (adds 2–3 h and 300 mL). Two teams; 8–12 h (5–10 h anterior or posterior); ICU 2–3 days; mortality under 5%. Cefoxitin or cefotetan 2 g redosed (alternatives ertapenem, or ampicillin, gentamicin and metronidazole). NG tube; triple-lumen central line.",
+    preop:
+      "Usually recurrent cervical cancer after radiation (or other pelvic cancers); prior chemotherapy toxicities (see the second-look page). Exercise tolerance, CAD or CHF optimized, echo after cardiotoxic chemotherapy, ECG and NT-proBNP; neurologic history; diabetes (glucose, HbA1c); recent steroids; ascites and malnutrition; anemia (CBC, PT, PTT; type and cross). VTE: SCDs and heparin; consider an IVC filter for high risk. Explain possible postoperative ventilation. Midazolam 1–2 mg IV; acetaminophen 1000 mg, gabapentin 300 mg, celecoxib PO.",
+    room: "IV 14–16 gauge × 2, rapid infuser, balanced salt 10–15 mL/kg/h goal-directed (BP, pulse pressure variation, HR, urine, ABG, CVP, cardiac output); blood products in reserve; red cells for Hct under 25–27%; FFP and platelets for coagulopathy. Arterial line and CVP usually; TEE in selected patients; Foley; forced-air and fluid warmers; temperature monitoring.",
+    airway:
+      "GA ± epidural. Standard induction; remember the case may be much shorter if found inoperable. Epidural: 2% lidocaine 10–15 mL or 0.25% bupivacaine 10–20 mL ± hydromorphone 0.3–0.8 mg (intraoperative use can add instability with heavy bleeding and fluid shifts).",
+    maintenance:
+      "Balanced anesthetic by comorbidity, epidural use and likely ICU stay; epidural local anesthetic and opioid reduce requirements; ketamine 0.5 mg/kg then 5 mcg/kg/min. PEEP 5–7 cm H₂O against atelectasis; serial ABGs, normocarbia, correct the cause of metabolic acidosis. Measure ionized calcium and potassium after rapid transfusion and replace calcium; check Hb and coagulation periodically. Watch for hematuria or low urine (ureteral or renal injury). Pad and check every limb in a long case.",
+    positioning:
+      "Modified dorsal lithotomy in Allen stirrups; pad pressure points (peroneal nerve at the fibular head) and protect the eyes; SCDs; recheck extremities through the case.",
+    concerns:
+      "Massive hemorrhage and coagulopathy, hypocalcemia and hyperkalemia with transfusion, hypothermia, metabolic acidosis, airway and facial edema, peripheral nerve injury, VTE.",
+    postop:
+      "Extubate only if stable, warm, responsive with good oxygenation; otherwise (instability, hypothermia, high O₂ need, airway edema, acidosis, ongoing fluids) stay intubated in the ICU; fluid needs stay high for 24 h. TAP block or infiltration. Multimodal analgesia: acetaminophen 1000 mg every 6 h, gabapentin, ibuprofen 200–800 mg or celecoxib 200 mg every 12 h, oxycodone 5–10 mg or hydromorphone 0.2–0.5 mg IV for breakthrough, ± PCA, epidural or TAP block. Dexamethasone and ondansetron. Early feeding, mobilization and Foley removal; VTE prophylaxis; chewing gum. Follow CBC, chemistry, coagulation and ABG.",
+    sources: ["jaffe6-8.1"],
+    related: [
+      "setup-radical-hysterectomy",
+      "setup-ovarian-cancer-staging",
+      "setup-proctocolectomy",
+    ],
+  },
+  {
+    id: "setup-uterine-cancer-staging",
+    title:
+      "Hysterectomy and staging for uterine (endometrial) cancer, open or laparoscopic: case setup",
+    aliases: [
+      "endometrial cancer staging",
+      "TAH BSO endometrial cancer",
+      "laparoscopic hysterectomy cancer",
+      "robotic hysterectomy endometrial",
+      "uterine cancer surgery",
+    ],
+    summary:
+      "Older, often obese, diabetic and hypertensive patients; laparoscopic or robotic in steep Trendelenburg with arms tucked (watch for argon subcutaneous emphysema of the face and neck); open cases with epidural or TAP; pelvic vessel injury can bleed heavily.",
+    jaffeSection: "8.1",
+    procedure:
+      "Exploration and washings, pelvic and paraaortic node sampling or dissection (near the great vessels), TAH/BSO. Minimally invasive (laparoscopic or robotic) is now first choice for early disease (fewer complications, similar survival): uterine manipulator, steep Trendelenburg, arms tucked, release the pneumoperitoneum fully, close trocar sites 10 mm or larger; endoscopic argon beam use in steep Trendelenburg can cause facial and neck subcutaneous emphysema. Open 2–4 h, blood loss 400–750 mL; laparoscopic 2–3 h, 100–500 mL, discharge day 1–2. Cefoxitin or cefotetan 2 g.",
+    preop:
+      "Postmenopausal bleeding; obesity, diabetes, hypertension, hypothyroidism; preop radiation effects. Lung disease and smoking; CAD, hypertension and CHF symptoms (ECG within 6–12 months over 65; NT-proBNP with CHF). Steroids within 6 months: hydrocortisone 100 mg IV every 12 h for 2 days. Anemia from bleeding (iron, CBC, type and screen or cross). Midazolam 1–2 mg IV; acetaminophen 1000 mg, gabapentin 300 mg, celecoxib 200 mg PO.",
+    room: "IV 16–18 gauge × 1; balanced salt 4–6 mL/kg/h; red cells to keep Hct over 25% if anemic. Arterial line for CAD, severe hypertension or lung disease; CVP for major comorbidity; Foley; OG or NG tube for laparoscopic or robotic cases; forced-air warming. Robotic: beanbag, extra shoulder, neck and arm padding.",
+    airway:
+      "GA ± epidural or spinal. Standard induction. Epidural (open cases): 2% lidocaine ± epinephrine 1:200,000 10–20 mL or 0.25% bupivacaine 15–20 mL, then about 3–5 mL/h; morphine 2–4 mg or hydromorphone 0.3–0.6 mg epidurally for postop pain.",
+    maintenance:
+      "Standard maintenance; ketamine 0.5 mg/kg then 5 mcg/kg/min. Steep Trendelenburg with pneumoperitoneum (see the robotic gynecology page). Watch for hematuria or low urine (ureteral injury) and for vessel injury during lymphadenectomy.",
+    positioning:
+      "Open: supine. Laparoscopic or robotic: modified dorsal lithotomy in Allen stirrups, steep Trendelenburg, arms tucked, beanbag and padding for shoulders, neck and arms; pad pressure points (peroneal nerve at the fibular head) and protect the eyes; SCDs.",
+    concerns:
+      "Steep Trendelenburg physiology, subcutaneous emphysema from argon, great vessel injury, ureteral injury, hypothermia, VTE, obesity-related airway and ventilation problems.",
+    postop:
+      "Reverse with neostigmine 0.07 mg/kg with glycopyrrolate 0.01 mg/kg or sugammadex 2–4 mg/kg. TAP block or infiltration. Multimodal analgesia: acetaminophen 1000 mg every 6 h, gabapentin, ibuprofen 200–800 mg or celecoxib 200 mg every 12 h, oxycodone 5–10 mg or hydromorphone 0.2–0.5 mg IV for breakthrough, ± PCA, epidural or TAP block. Dexamethasone and ondansetron. Early feeding, mobilization and Foley removal; VTE prophylaxis; chewing gum.",
+    sources: ["jaffe6-8.1"],
+    related: [
+      "setup-robotic-gyn-oncology",
+      "setup-radical-hysterectomy",
+      "setup-ovarian-cancer-staging",
+    ],
+  },
+  {
+    id: "setup-radical-hysterectomy",
+    title: "Radical hysterectomy, open or laparoscopic/robotic: case setup",
+    aliases: [
+      "radical hysterectomy",
+      "Wertheim hysterectomy",
+      "cervical cancer surgery",
+      "robotic radical hysterectomy",
+      "oophoropexy",
+    ],
+    summary:
+      "Younger women with early cervical cancer: nodes first (frozen section may abort the case); open blood loss 500–1500 mL, laparoscopic 100–500 mL in steep Trendelenburg; epidural or TAP for open; bladder dysfunction is common after.",
+    jaffeSection: "8.1",
+    procedure:
+      "Pelvic and paraaortic lymphadenectomy first (positive paraaortic nodes or parametrial spread abort the case); paravesical and pararectal spaces developed, uterine arteries divided at the internal iliac, ureters freed, parametria divided at the sidewall, uterosacral ligaments divided, upper third of the vagina taken with a 3 cm margin; ovaries may be transposed out of the radiation field (oophoropexy). Often laparoscopic or robotic in steep Trendelenburg. Open 3–6 h, blood loss 500–1500 mL, ileus and bladder dysfunction common (catheter 1+ week); laparoscopic 2–4 h, 100–500 mL, discharge day 1–2. Cefoxitin or cefotetan 2 g.",
+    preop:
+      "Stage IA–IIA cervical cancer (also stage II endometrial, stage I vaginal); smoking-related lung disease; ECG within 6–12 months over 65, NT-proBNP with CHF; anemia (CBC, type and screen or cross); renal panel if 65 or older, hypertensive, diabetic or with renal disease. Midazolam 1–2 mg IV; acetaminophen 1000 mg, gabapentin 300 mg, celecoxib 200 mg PO; prophylactic heparin.",
+    room: "IV 16–18 gauge × 1–2; balanced salt up to 6–8 mL/kg/h, warm fluids, goal-directed; urine over 0.5 mL/kg/h. Arterial line and CVP for cardiopulmonary disease, age or large expected or unexpected blood loss; Foley; forced-air warmer.",
+    airway:
+      "GA ± epidural or spinal analgesia. Standard induction. Epidural (open cases): 2% lidocaine ± epinephrine 1:200,000 10–20 mL or 0.25% bupivacaine 15–20 mL, then about 3–5 mL/h; morphine 2–4 mg or hydromorphone 0.3–0.6 mg epidurally for postop pain.",
+    maintenance:
+      "Standard maintenance; ketamine 0.5 mg/kg then 5 mcg/kg/min for open cases. Steep Trendelenburg for laparoscopic or robotic cases (see the robotic gynecology page). Watch for hematuria or falling urine (ureteral injury).",
+    positioning:
+      "Supine or modified lithotomy (open); modified dorsal lithotomy with steep Trendelenburg and supported head, shoulders and arms (laparoscopic or robotic); pad pressure points (peroneal nerve at the fibular head) and protect the eyes; SCDs.",
+    concerns:
+      "Bleeding from pelvic vessels, ureteral and bladder injury, steep Trendelenburg effects, hypothermia, atelectasis, VTE.",
+    postop:
+      "Reverse with neostigmine 0.07 mg/kg with glycopyrrolate 0.01 mg/kg or sugammadex 2–4 mg/kg. TAP block or infiltration (open). Multimodal analgesia: acetaminophen 1000 mg every 6 h, gabapentin, ibuprofen 200–800 mg or celecoxib 200 mg every 12 h, oxycodone 5–10 mg or hydromorphone 0.2–0.5 mg IV for breakthrough, ± PCA, epidural or TAP block. Dexamethasone and ondansetron. Early feeding, mobilization and Foley removal; VTE prophylaxis; chewing gum.",
+    sources: ["jaffe6-8.1"],
+    related: [
+      "setup-pelvic-exenteration",
+      "setup-uterine-cancer-staging",
+      "setup-robotic-gyn-oncology",
+    ],
+  },
+  {
+    id: "setup-robotic-gyn-oncology",
+    title:
+      "Laparoscopic and robotic surgery in gynecologic oncology: case setup",
+    aliases: [
+      "robotic gynecologic oncology",
+      "laparoscopic staging",
+      "robotic lymphadenectomy",
+      "minimally invasive gynecologic oncology",
+      "robotic gyn onc",
+    ],
+    summary:
+      "Long insufflation in steep Trendelenburg with the patient tucked and inaccessible: GA, secure padding (brachial plexus), watch for subcutaneous emphysema, pneumomediastinum and gas embolism; be ready for rapid conversion to laparotomy.",
+    jaffeSection: "8.1",
+    procedure:
+      "Laparoscopic or robotic adnexal assessment, staging of endometrial cancer with lymphadenectomy and hysterectomy, radical hysterectomy for early cervical cancer, interstitial implant guidance and interval cytoreduction. Dorsal lithotomy in Allen stirrups with the buttocks over the table edge, steep Trendelenburg; open (Hasson) entry favored; beanbag for robotic cases; extensive electrocautery, argon beam and CO₂ laser. 1.5–5 h; blood loss 50–1500 mL; discharge day 1–2. Conversion to laparotomy 2–7%, subcutaneous emphysema 0.3–2%, pneumomediastinum 0.26%, brachial plexus neuropathy 0.16%, bowel injury 1%, major vascular injury under 1%, gas embolism rare. Cefoxitin or cefotetan 2 g.",
+    preop:
+      "As for the underlying cancer (see the uterine cancer, radical hysterectomy and ovarian pages): often older, obese, diabetic and hypertensive; CXR, ABG ± PFTs with pulmonary involvement; anemia (Hb, type and screen or cross); pregnancy test where relevant. Midazolam 1–2 mg IV; acetaminophen 1000 mg, gabapentin 600 mg, celecoxib 200 mg PO.",
+    room: "IV 18 gauge × 1–2, warm fluids; type and screen or cross. Standard monitors, Foley; arterial line and CVP for comorbidity or expected bleeding; OG tube. Beanbag, shoulder, neck and arm padding; laser and fire precautions.",
+    airway:
+      "GA is the preferred technique for laparoscopic and robotic cases (Jaffe 8.2 hysterectomy section, to which 8.1 refers); standard induction.",
+    maintenance:
+      "Standard maintenance with relaxation; ketamine 0.5 mg/kg then 5 mcg/kg/min; high PONV risk. Prolonged pneumoperitoneum in steep Trendelenburg: watch for subcutaneous emphysema (especially with argon beam use), pneumomediastinum and gas embolism, and be ready for rapid laparotomy for vascular injury.",
+    positioning:
+      "Dorsal lithotomy in Allen universal stirrups, buttocks at the table edge, steep Trendelenburg, arms tucked with shoulder abduction under 90°; beanbag and padding for the robot; pad the stirrup side of the legs (peroneal nerve) and protect the eyes; SCDs.",
+    concerns:
+      "Conversion for bleeding, subcutaneous emphysema and pneumomediastinum, gas embolism, brachial plexus and peroneal nerve injury, bowel, bladder and ureteral injury.",
+    postop:
+      "Release the pneumoperitoneum fully; close 10–12 mm fascia. Reverse relaxation (neostigmine or sugammadex). Dexamethasone and ondansetron; nonopioid multimodal analgesia; early feeding and walking (day 0), discharge day 1–2.",
+    sources: ["jaffe6-8.1", "jaffe6-8.2"],
+    related: [
+      "setup-uterine-cancer-staging",
+      "setup-radical-hysterectomy",
+      "setup-interstitial-implants",
+    ],
+  },
+  {
+    id: "setup-interstitial-implants",
+    title:
+      "Interstitial perineal brachytherapy implants (Syed-Neblett, MUPIT): case setup",
+    aliases: [
+      "interstitial implants",
+      "brachytherapy implant",
+      "Syed template",
+      "MUPIT",
+      "perineal template implant",
+      "tandem and ovoids",
+    ],
+    summary:
+      "Two teams with laparotomy or laparoscopy guiding needles placed through a perineal template; GA or regional, keep the patient still during insertion; an epidural helps the very painful bed-bound days that follow in a shielded room.",
+    jaffeSection: "8.1",
+    procedure:
+      "Radiation-oncology team places needles through a perineal template (Syed-Neblett or MUPIT) while the gynecologic oncology team guides them from above by laparotomy or laparoscopy (steep Trendelenburg) to spare bowel; omental carpet or mesh lid after previous hysterectomy; template sutured to the perineum, rectal check for needle position, Foley through the template, localization films; sources afterloaded later in a shielded room. 1.5–3 h; blood loss 150–350 mL (laparoscopic minimal). Fewer cases with IMRT. Cefoxitin or cefotetan 2 g then every 12 h × 3.",
+    preop:
+      "Cervical, vaginal or vulvar cancer or pelvic recurrence; often elderly with cardiovascular disease (ECG if 65 or older). CBC, PT/PTT if coagulopathy is possible, renal panel; mechanical and antibiotic bowel prep. Midazolam 1–2 mg IV; acetaminophen 1000 mg, gabapentin 300 mg, celecoxib 200 mg PO.",
+    room: "IV 18–20 gauge × 1; balanced salt 2–4 mL/kg/h; standard monitors. Epidural catheter (placed preop) or PCA planned for postop pain.",
+    airway:
+      "Regional or GA depending on the site; standard induction for GA. An epidural placed before surgery is useful for the postop period.",
+    maintenance:
+      "Standard maintenance; ketamine 0.5 mg/kg then 5 mcg/kg/min. The patient may need to be kept motionless during implant insertion. Laparoscopic guidance: steep Trendelenburg; release the pneumoperitoneum fully at the end.",
+    positioning:
+      "Modified dorsal lithotomy in Allen stirrups (steep Trendelenburg for laparoscopy); pad pressure points and protect the eyes; SCDs.",
+    concerns:
+      "Patient movement during needle placement, bowel and bladder injury, pain (score 8–9), VTE during bed rest, radiation safety for staff afterwards.",
+    postop:
+      "Bed rest while implants are in; SCDs and minidose heparin; incentive spirometry; staff behind lead shields once sources are loaded. Epidural or PCA plus multimodal analgesia (acetaminophen, gabapentin, NSAID, oxycodone or hydromorphone for breakthrough). Dexamethasone and ondansetron.",
+    sources: ["jaffe6-8.1"],
+    related: [
+      "setup-robotic-gyn-oncology",
+      "setup-radical-hysterectomy",
+      "setup-pelvic-exenteration",
+    ],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({

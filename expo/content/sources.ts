@@ -725,6 +725,36 @@ Object.assign(sources, {
   },
 });
 
+// M-J8.1 gynecologic oncology (read 4 December 2026; file 1528_).
+Object.assign(sources, {
+  "jaffe6-8.1": {
+    id: "jaffe6-8.1",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., section 8.1 (Gynecologic Oncology)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; staging laparotomy for ovarian, fallopian tube and primary peritoneal cancer; interval, secondary cytoreductive and second-look laparotomy; radical vulvectomy; conization of the cervix; laser therapy to the vulva, vagina and cervix; suction curettage for gestational trophoblastic disease; pelvic exenteration; hysterectomy for uterine cancer; radical hysterectomy; robotic-assisted laparoscopy; interstitial perineal implants",
+    url: "",
+    checked: "2026-12-04",
+    scope:
+      "Ascites and fluid shifts, goal-directed fluids, chemotherapy toxicities (bleomycin, anthracyclines, neuropathy, marrow suppression), stress-dose steroids, epidural and multimodal analgesia, preeclampsia and thyrotoxicosis with molar pregnancy, trophoblastic embolization, massive transfusion in exenteration, laser safety, anesthesia in pregnancy",
+  },
+});
+
+// M-J8.2 gynecology (read 4 December 2026; file 1528_; hysterectomy section so far).
+Object.assign(sources, {
+  "jaffe6-8.2": {
+    id: "jaffe6-8.2",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., section 8.2 (Gynecology/Infertility Surgery)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; hysterectomy (vaginal, abdominal, laparoscopic or robotic)",
+    url: "",
+    checked: "2026-12-04",
+    scope:
+      "Choice of GA or neuraxial anesthesia for hysterectomy, spinal, epidural and CSE dosing, lithotomy safety, vagal and vasoconstrictor responses during vaginal surgery, PONV",
+  },
+});
+
 // M-J1.4 carotid endarterectomy (read 3 December 2026; file 300_).
 Object.assign(sources, {
   "jaffe6-1.4": {

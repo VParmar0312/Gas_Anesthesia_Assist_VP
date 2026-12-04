@@ -874,3 +874,19 @@ test("M-J6.4 transplant setups carry Jaffe's key facts", () => {
   assert.match(g("setup-heart-lung-transplant").airway, /no N₂O/);
   assert.equal(caseSetups.filter((x) => x.jaffeSection === "6.4").length, 3);
 });
+
+test("M-J8.1 gynecologic oncology setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(
+    g("setup-ovarian-cancer-staging").maintenance,
+    /10–15 mL\/kg\/h/,
+  );
+  assert.match(g("setup-ovarian-second-look").preop, /39%/);
+  assert.match(g("setup-molar-evacuation").maintenance, /under 1 MAC/);
+  assert.match(
+    g("setup-pelvic-exenteration").maintenance,
+    /ionized calcium and potassium/,
+  );
+  assert.match(g("setup-cervical-conization").room, /0\.3 or less/);
+  assert.equal(caseSetups.filter((x) => x.jaffeSection === "8.1").length, 10);
+});
