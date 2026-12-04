@@ -1036,6 +1036,21 @@ Object.assign(sources, {
   },
 });
 
+// M-J12.6 pediatric urology (read 4 December 2026; file 2591_).
+Object.assign(sources, {
+  "jaffe6-12.6": {
+    id: "jaffe6-12.6",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., chapter 12.6 (Pediatric Urology)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; kidney and upper tract, stones, transurethral, open bladder, penile, genital, inguinoscrotal and laparoscopic/robotic procedures",
+    url: "",
+    checked: "2026-12-04",
+    scope:
+      "Renal failure and anesthesia in children, caudal and penile blocks with test dosing, latex allergy, CAH steroid cover, dyes, pneumoperitoneum and robot docking in children, weight-based pediatric doses",
+  },
+});
+
 // M-J1.4 carotid endarterectomy (read 3 December 2026; file 300_).
 Object.assign(sources, {
   "jaffe6-1.4": {

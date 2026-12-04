@@ -1242,3 +1242,18 @@ test("M-J12.5 pediatric general surgery setups carry Jaffe's key facts", () => {
   );
   assert.equal(caseSetups.filter((x) => x.jaffeSection === "12.5").length, 18);
 });
+
+test("M-J12.6 pediatric urology setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(g("setup-pediatric-renal-surgery").preop, /under 6 mEq\/L/);
+  assert.match(g("setup-orchiopexy").airway, /0\.1 mL\/kg test dose/);
+  assert.match(g("setup-orchiopexy").maintenance, /3 mg\/kg IM/);
+  assert.match(g("setup-hypospadias").procedure, /3–5 more minutes/);
+  assert.match(g("setup-pediatric-robotic-urology").procedure, /12–16 mm Hg/);
+  const all = caseSetups
+    .filter((x) => x.sources.includes("jaffe6-12.6"))
+    .map((x) => Object.values(x).join(" "))
+    .join(" ");
+  assert.doesNotMatch(all, /30 mcg\/kg/);
+  assert.equal(caseSetups.filter((x) => x.jaffeSection === "12.6").length, 9);
+});

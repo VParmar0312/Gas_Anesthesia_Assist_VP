@@ -13662,6 +13662,351 @@ export const caseSetups: CaseSetup[] = [
       "setup-cdh-repair",
     ],
   },
+  {
+    id: "setup-pediatric-renal-surgery",
+    title:
+      "Pediatric kidney and upper tract surgery (nephrectomy, partial nephrectomy, nephroureterectomy, open pyeloplasty, TUU): case setup",
+    aliases: [
+      "pediatric nephrectomy",
+      "partial nephrectomy child",
+      "heminephrectomy",
+      "nephroureterectomy child",
+      "Anderson-Hynes pyeloplasty",
+      "dismembered pyeloplasty",
+      "UPJ obstruction child",
+      "transureteroureterostomy",
+      "dorsal lumbotomy",
+    ],
+    summary:
+      "From healthy infants with UPJ obstruction to children with end-stage renal disease: no succinylcholine with renal failure, rocuronium or cisatracurium, protect AV fistulas, washed or fresh blood if K⁺ is high, minimal fluids if oliguric, and careful flank or prone positioning; hydromorphone rather than morphine in renal failure.",
+    jaffeSection: "12.6",
+    procedure:
+      "Nephrectomy for nonfunctioning kidneys (UPJ obstruction, reflux nephropathy; MCDK only if symptomatic or growing), usually subcostal or flank (30–45° flank up, axillary roll, lower leg flexed, kidney rest in older children) or dorsal lumbotomy (prone or lateral; muscle splitting, less pain). Wilms nephrectomy through a chevron (minimally invasive approaches not recommended). Partial nephrectomy for a nonfunctioning upper pole of a duplex system (ureterocele, ectopic ureter) or bilateral Wilms: blood immediately available, renal vessels clamped after ice slush, 20% mannitol given around clamping. Nephroureterectomy may add a Pfannenstiel incision and a turn from prone to supine. Pyeloplasty (fetal hydronephrosis in about 1 in 300 pregnancies): excise the UPJ and reanastomose (Anderson-Hynes) or ureterocalicostomy; Penrose drain, ± stent or nephrostomy, urethral catheter. Open pyelolithotomy uses the same approach (admitted 2–3 days). TUU (rare): ureter brought across to the opposite ureter through a midline or Pfannenstiel incision. Antibiotics: 1st- or 2nd-generation cephalosporin or aminoglycoside + clindamycin. 2.5–4.5 h; blood loss minimal (about 300 mL for partial nephrectomy). Pain: flank, subcostal or chevron 10, lumbotomy 5.",
+    preop:
+      "Renal function ranges from nearly normal to ESRD (hypoproteinemia, anemia, electrolyte disturbances); anorexia, headache, nausea, fatigue, altered urine output and edema suggest renal failure; renal disease may be part of a syndrome. Hypertension on antihypertensives and diuretics; heart failure or uremic lung, pleural effusion. Stop ACE inhibitors at least 12–24 h before. ESRD: dialyzed beforehand, K⁺ under 6 mEq/L usually safe, protect any AV fistula (padded, no cuff), dialysis catheter (aspirate heparin before use; avoid routine use). Delayed gastric emptying and reflux (modified rapid sequence). Anemia (Hct 20–23% often tolerated; transfusion weighed against sensitization before transplant), platelet dysfunction. Steroids (Cushingoid airway, glucose), digoxin or diuretics (low K⁺), aminoglycosides (longer block); avoid nephrotoxins. Tests: UA, electrolytes, BUN, Cr, protein, ABG, CXR, digoxin level, Hb/Hct, PT/PTT, platelets. Premedication standard with normal renal function; titrate carefully in ESRD; preop acetaminophen 10–15 mg/kg.",
+    room: "OR at 70–75°F (21–24°C), warming pad or forced air. Standard monitors ± arterial line (significant renal failure, poorly controlled hypertension; frequent electrolytes and ABG); urethral catheter draining dependently (urine may leak into the field). IV × 1 in an upper limb; 4-2-1 maintenance; transfuse whole blood or PRBC for Hct about 25–30% (freshest or washed units with high K⁺ in ESRD); minimal flushes and no K⁺-containing crystalloid in oliguric or anuric patients (pulmonary edema). Blood ready for partial nephrectomy; mannitol 20%.",
+    airway:
+      "GETA ± epidural (assume platelet dysfunction in ESRD and weigh the epidural; local anesthetic clearance may be reduced). Mask induction unless an IV is in place. No succinylcholine with renal failure (K⁺ release); rocuronium 0.6–1 mg/kg or cisatracurium 0.2–0.3 mg/kg; aminoglycosides prolong blockade. Avoid renally cleared drugs such as pancuronium and meperidine.",
+    maintenance:
+      "Standard pediatric maintenance with rocuronium or cisatracurium; moderate hyperventilation may help (lowers K⁺, raises pH). Maintain normovolemia and normothermia. Indigo carmine can raise BP, slow the heart, cause hypotension or bronchospasm. Reverse with neostigmine and glycopyrrolate or atropine; surgeon's wound infiltration; ondansetron 0.1 mg/kg (up to 4 mg) with dexamethasone for PONV.",
+    positioning:
+      "Flank (30–45° up, roll under the dependent axilla, lower leg flexed, pillow between the knees, wide tape, kidney rest in older children), prone for lumbotomy (abdominal padding, check lung expansion), or supine; protect the tube and pressure points during positioning, recheck leads, and check the eyes often when prone or lateral.",
+    concerns:
+      "Hemorrhage (partial nephrectomy), hyperkalemia and arrhythmia, pulmonary edema from fluids in anuric patients, renal ischemia during clamping, peripheral nerve and eye injury from positioning, hypothermia, coagulopathy, metabolic or respiratory acidosis.",
+    postop:
+      "Nonopioid analgesia first (reduce doses by 50% in renal failure); epidural (ropivacaine 0.1% with hydromorphone 3 mcg/mL ± clonidine 0.1–0.2 mcg/mL) or PCA; hydromorphone preferred over morphine in renal failure (morphine-6- and -3-glucuronide accumulate). Epidural and caudal catheters can cause urinary retention; TAP, quadratus lumborum, ilioinguinal and iliohypogastric blocks avoid it; single-shot caudal for minor cases. Watch for hypovolemia, anemia, hypothermia and electrolyte disorders.",
+    sources: ["jaffe6-12.6"],
+    related: [
+      "setup-pediatric-robotic-urology",
+      "setup-pyeloplasty",
+      "setup-pediatric-abdominal-tumor",
+    ],
+  },
+  {
+    id: "setup-pediatric-pcnl",
+    title: "Pediatric percutaneous nephrolithotomy (PCNL): case setup",
+    aliases: [
+      "PCNL child",
+      "percutaneous nephrolithotomy child",
+      "pediatric kidney stone surgery",
+      "nephrostomy stone removal",
+    ],
+    summary:
+      "Prone GA with blood available (the tract can disrupt intrarenal vessels), warmed irrigation, and attention to how much and which irrigating fluid is absorbed (TUR-like hyponatremia and volume overload). No ketorolac.",
+    jaffeSection: "12.6",
+    procedure:
+      "Used when endoscopic methods fail because of stone size, location or anatomy (infection or obstruction). A nephrostomy may be placed by interventional radiology the day before (some feel bleeding is less), or the surgeon gains access with a spinal needle and fluoroscopy. After GA, prone; the tract is balloon-dilated, a sheath placed, and the stone fragmented by laser or other device and extracted. Nephrostomy tube and ureteral stent usually left; admitted 1–2 days. Every child with stones gets a metabolic evaluation; check renal function first.",
+    preop:
+      "Renal function checked; associated metabolic or urogenital abnormalities (Dent disease, primary hyperoxaluria, Lesch-Nyhan), obesity, diabetes, hypertension. Blood immediately available. Premedication as for other urology patients (midazolam 0.5 mg/kg PO over 7–9 months).",
+    room: "Pediatric circle; for small children OR at 70–75°F (21–24°C) with warming pad or forced air. Standard monitors ± arterial line (ABG, Hct, glucose with significant blood loss, long cases or renal dysfunction). IV 22–24 gauge × 1; maintenance balanced salt by 4-2-1 (4 mL/kg/h for 1–10 kg, +2 for 11–20 kg, +1 over 20 kg); complex cases may need blood. Warm all irrigating fluid; know its type and volume with the surgeons; fluoroscopy-compatible table and C-arm positioning.",
+    airway:
+      "GA with a secured tube (prone case); mask or IV induction per age; IV acetaminophen 10–15 mg/kg (max 650 mg) and ondansetron 0.1 mg/kg.",
+    maintenance:
+      "Standard pediatric maintenance. Track irrigation absorbed: depending on the fluid, hyponatremia as well as volume overload (TUR syndrome) can occur; check sodium if absorption is suspected. Keep the patient warm. Moderate pain is expected and is treated with opioids.",
+    positioning:
+      "Prone after induction, with all limbs secured and pressure points padded, eyes protected, chest and abdomen supported for ventilation, and the C-arm path clear.",
+    concerns:
+      "Bleeding from intrarenal vessels, fluid absorption with hyponatremia and volume overload, hypothermia, pressure injury when prone, infection or sepsis with infected stones.",
+    postop:
+      "Opioids for moderate pain; no ketorolac (renal effects); acetaminophen. Nephrostomy and stent care; admit 1–2 days.",
+    sources: ["jaffe6-12.6"],
+    related: [
+      "setup-pediatric-cystoscopy",
+      "setup-percutaneous-nephrolithotomy",
+      "setup-pediatric-renal-surgery",
+    ],
+  },
+  {
+    id: "setup-pediatric-cystoscopy",
+    title:
+      "Pediatric cystoscopy, PUV ablation, stents, ureteroscopy and ESWL: case setup",
+    aliases: [
+      "pediatric cystoscopy",
+      "posterior urethral valves",
+      "PUV ablation",
+      "ureterocele incision",
+      "Deflux injection",
+      "subureteric injection",
+      "pediatric ureteroscopy",
+      "laser lithotripsy child",
+      "ESWL child",
+      "stent removal child",
+    ],
+    summary:
+      "Short lithotomy (frog-leg in small children) cases, often LMA or mask; avoid large relaxant doses before ureteral access is confirmed (a failed access becomes a short stent-only case), but paralyze for upper-tract work. Indigo carmine, methylene blue and fluorescein each have side effects.",
+    jaffeSection: "12.6",
+    procedure:
+      "Diagnostic cystoscopy and vaginoscopy, stent removal or placement, incision of urethral stricture, PUV (usually in neonates with hydronephrosis and azotemia; small cutting electrode or laser) or ureterocele, subureteric injection for reflux, incontinence injections, ureteroscopy with laser lithotripsy, and ESWL (supine on a special bed; GA with intubation in young children to prevent movement while aiming in three dimensions). Lithotomy, or frog-leg at the end of the bed in small children (supine for flexible scopes); 7–18 Fr scopes. Ureteroscopy needs paralysis (a cough can perforate the ureter), but children's ureters often will not accept the scope: then only a stent is placed and ureteroscopy repeated in 1–2 weeks. Stent strings must not be pulled. Retrograde pyelograms and dyes to find ureteral orifices. Antibiotics: aminoglycoside ± ampicillin, 1st- or 2nd-generation cephalosporin or amoxicillin/clavulanate (none for ESWL). Cystoscopy 10 min, transurethral procedures 0.5–1 h, ESWL 1 h, ureteroscopy 1–2 h; blood loss minimal; PACU and home. Fluid absorption is rare in children. Ureteral perforation under 5%; sepsis with obstructing ureterocele and pyonephrosis. Pain score 2.",
+    preop:
+      "Usually healthy children (circumcision and hypospadias mostly before 2 years), with exceptions: VUR with renal dysplasia and hypertension; prune belly (Eagle-Barrett) syndrome with weak abdominal muscles and reduced pulmonary function (history, CXR; may need postop ventilation); bladder or cloacal exstrophy with spinal cord anomalies (tethered cord, spina bifida); congenital heart disease (evaluate first); latex allergy risk with neurogenic bladder, myelomeningocele and exstrophy after repeated catheterization and surgery. Over 7–9 months: midazolam 0.5 mg/kg PO or 0.1–0.2 mg/kg IV; avoid long-acting sedatives; preop acetaminophen 10–15 mg/kg IV or PO. Spina bifida, para- or quadriplegia and repeat cystoscopies (latex precautions); PUV patients may be premature or azotemic; obstructing ureterocele with pyonephrosis risks urosepsis (close hemodynamic monitoring).",
+    room: "Pediatric circle; for small children OR at 70–75°F (21–24°C) with warming pad or forced air. Standard monitors ± arterial line (ABG, Hct, glucose with significant blood loss, long cases or renal dysfunction). IV 22–24 gauge × 1; maintenance balanced salt by 4-2-1 (4 mL/kg/h for 1–10 kg, +2 for 11–20 kg, +1 over 20 kg); complex cases may need blood. Fluoroscopy-compatible table; laser eye protection for staff; lidocaine gel for the end of the case.",
+    airway:
+      "GA with tube or LMA (pediatric circle), often combined with caudal or epidural. Under about 5–10 years: mask induction with sevoflurane/N₂O/O₂; older children may accept IV induction with topical local anesthetic cream. An indwelling epidural catheter is recommended for open bladder and complex genital operations. IV acetaminophen 10 mg/kg under 1 year or 15 mg/kg (max 650 mg); ondansetron 0.1 mg/kg (up to 4 mg) with dexamethasone for PONV. Paralysis is not always needed for cystoscopy; give large relaxant doses for ureteroscopy only after ureteral access is established.",
+    maintenance:
+      "Standard pediatric maintenance. Dyes: indigo carmine raises BP (afterload) with reflex bradycardia; fluorescein can cause bronchospasm or pulmonary edema in allergic or asthmatic patients and rarely hypotension; methylene blue can cause CNS depression, methemoglobinemia in G6PD deficiency and serotonin syndrome with antidepressants. Overdistension of an augmented bladder is a risk. Lidocaine gel instilled at the end eases urethral irritation.",
+    positioning:
+      "Lithotomy, or frog-leg at the end of the table in small children; supine for flexible cystoscopy and ESWL; pad the legs (common peroneal nerve injury causes foot drop) and protect the eyes; positions must allow the C-arm.",
+    concerns:
+      "Ureteral perforation with movement, urosepsis, bladder overdistension, dye reactions, peroneal nerve injury, laser eye injury (small with short working distances).",
+    postop:
+      "PACU and home: phenazopyridine (Pyridium) for catheter irritation, oxybutynin for bladder spasm, lidocaine gel, brief opioid if needed. Nonopioid analgesics first (acetaminophen), epidural or PCA, IV opioid boluses as backup; oxybutynin (Ditropan) or ketorolac reduce bladder spasm, but no ketorolac with abnormal renal function.",
+    sources: ["jaffe6-12.6"],
+    related: [
+      "setup-pediatric-pcnl",
+      "setup-ureteral-reimplant",
+      "setup-cystoscopy",
+    ],
+  },
+  {
+    id: "setup-ureteral-reimplant",
+    title: "Ureteral reimplantation and vesicostomy (open): case setup",
+    aliases: [
+      "ureteral reimplantation",
+      "ureteroneocystostomy",
+      "Cohen reimplant",
+      "vesicoureteral reflux surgery",
+      "megaureter repair",
+      "vesicostomy",
+      "Blocksom vesicostomy",
+    ],
+    summary:
+      "Extraperitoneal Pfannenstiel surgery on a relaxed patient (the surgeon may ask to limit N₂O); caudal or epidural helps, but ask early whether a urethral catheter will stay, because neuraxial blocks raise the risk of retention.",
+    jaffeSection: "12.6",
+    procedure:
+      "Reimplantation for VUR (present in 25–50% of children with UTI; for high-grade or progressive reflux, scarring, breakthrough UTI, nonresolution, poor compliance), obstructive megaureter (ureter tailored) or ureterocele (± bladder neck reconstruction): ± cystoscopy first, Pfannenstiel, bladder exposed with a self-retaining retractor (relaxation needed), intravesical or extravesical reimplant, ± stents removed cystoscopically a month later, ± Penrose drain; about 1.5 h. Vesicostomy for infants needing bladder drainage (PUV, severe VUR, neurogenic bladder in spina bifida, prune belly): 2 cm incision midway between umbilicus and pubis, bladder dome sewn to skin; about 45 min; closure later. Antibiotics: 1st- or 2nd-generation cephalosporin or aminoglycoside + clindamycin. Blood loss minimal. Urinary retention: unilateral under 5%, bilateral 8–10%; obstruction, persistent reflux. Pain 7 (reimplant), 4 (vesicostomy).",
+    preop:
+      "Usually healthy children (circumcision and hypospadias mostly before 2 years), with exceptions: VUR with renal dysplasia and hypertension; prune belly (Eagle-Barrett) syndrome with weak abdominal muscles and reduced pulmonary function (history, CXR; may need postop ventilation); bladder or cloacal exstrophy with spinal cord anomalies (tethered cord, spina bifida); congenital heart disease (evaluate first); latex allergy risk with neurogenic bladder, myelomeningocele and exstrophy after repeated catheterization and surgery. Over 7–9 months: midazolam 0.5 mg/kg PO or 0.1–0.2 mg/kg IV; avoid long-acting sedatives; preop acetaminophen 10–15 mg/kg IV or PO. UTI history; renal function if renal failure is suspected.",
+    room: "Pediatric circle; for small children OR at 70–75°F (21–24°C) with warming pad or forced air. Standard monitors ± arterial line (ABG, Hct, glucose with significant blood loss, long cases or renal dysfunction). IV 22–24 gauge × 1; maintenance balanced salt by 4-2-1 (4 mL/kg/h for 1–10 kg, +2 for 11–20 kg, +1 over 20 kg); complex cases may need blood.",
+    airway:
+      "GA with tube or LMA (pediatric circle), often combined with caudal or epidural. Under about 5–10 years: mask induction with sevoflurane/N₂O/O₂; older children may accept IV induction with topical local anesthetic cream. An indwelling epidural catheter is recommended for open bladder and complex genital operations. IV acetaminophen 10 mg/kg under 1 year or 15 mg/kg (max 650 mg); ondansetron 0.1 mg/kg (up to 4 mg) with dexamethasone for PONV. Ask the surgeon at the start whether an indwelling urethral catheter will be left; choose the block accordingly.",
+    maintenance:
+      "Standard pediatric maintenance with adequate relaxation for the retractor; limit N₂O if asked (bowel bulging into the field). With epidural anesthesia, volatile and IV requirements fall. Usually discharged within 48 h, so long-term epidural or caudal infusion is rarely needed. Without a catheter, children usually void within 6–9 h.",
+    positioning:
+      "Supine for a Pfannenstiel or vesicostomy incision (lithotomy first if cystoscopy is done); check and pad pressure points and protect the eyes.",
+    concerns:
+      "Urinary retention after neuraxial block (diagnosis difficult after bladder surgery; catheterization can injure the repair), bladder spasm, infection, bleeding.",
+    postop:
+      "PACU; ± urethral catheter and stents; anticholinergic (oxybutynin) and phenazopyridine for bladder spasm and irritation; intravesical lidocaine gel; older children may benefit from an epidural catheter. Nonopioid analgesics first (acetaminophen), epidural or PCA, IV opioid boluses as backup; oxybutynin (Ditropan) or ketorolac reduce bladder spasm, but no ketorolac with abnormal renal function.",
+    sources: ["jaffe6-12.6"],
+    related: [
+      "setup-pediatric-cystoscopy",
+      "setup-bladder-augmentation",
+      "setup-pediatric-robotic-urology",
+    ],
+  },
+  {
+    id: "setup-bladder-augmentation",
+    title:
+      "Bladder augmentation, continent catheterizable stoma (Mitrofanoff, Monti) and bladder neck reconstruction: case setup",
+    aliases: [
+      "bladder augmentation",
+      "augmentation cystoplasty",
+      "enterocystoplasty",
+      "Mitrofanoff",
+      "appendicovesicostomy",
+      "Monti",
+      "bladder neck reconstruction",
+      "exstrophy repair",
+      "neurogenic bladder surgery",
+    ],
+    summary:
+      "Long, open, often repeat operations in children with spina bifida, cerebral palsy or exstrophy: latex-free room, check bowel-prep dehydration and electrolytes, protect VP shunts, large insensible losses from wide intraperitoneal exposure, epidural recommended.",
+    jaffeSection: "12.6",
+    procedure:
+      "Augmentation (lower midline, or Pfannenstiel with laparoscopic harvest) with ileum, colon, stomach or a dilated ureter for small, noncompliant bladders (spina bifida, spinal cord injury, cerebral palsy, exstrophy, TB, schistosomiasis, interstitial cystitis); bowel reanastomosed, patch sewn on, suprapubic tube for mucus irrigation; NG decompression or removal at the end per surgeon; antibiotics at least 3 days. Continent catheterizable stoma (Mitrofanoff appendix to the umbilicus, or ileal Monti), with or without augmentation. Bladder neck reconstruction for exstrophy or incompetent necks: Pfannenstiel, space of Retzius, bladder opened and neck tubularized or lengthened, ± bilateral reimplants and suspension; may exceed 4 h. Bladder neck closure or artificial sphincter in some. Antibiotics: 2nd- or 3rd-generation cephalosporin or aminoglycoside + clindamycin (cefazolin 30 mg/kg every 4 h for neck reconstruction); infected urine treated with culture-specific antibiotics. Times: augmentation 3.5 h, stoma 4.5 h with augmentation or 1.5 h without, neck 2 h; blood loss 100–200 mL. Later: electrolyte problems and growth retardation, stones, rupture of the augmented bladder (5–10%; usually operative repair), obstruction, cancer. Pain 10 (7 for neck).",
+    preop:
+      "Usually healthy children (circumcision and hypospadias mostly before 2 years), with exceptions: VUR with renal dysplasia and hypertension; prune belly (Eagle-Barrett) syndrome with weak abdominal muscles and reduced pulmonary function (history, CXR; may need postop ventilation); bladder or cloacal exstrophy with spinal cord anomalies (tethered cord, spina bifida); congenital heart disease (evaluate first); latex allergy risk with neurogenic bladder, myelomeningocele and exstrophy after repeated catheterization and surgery. Over 7–9 months: midazolam 0.5 mg/kg PO or 0.1–0.2 mg/kg IV; avoid long-acting sedatives; preop acetaminophen 10–15 mg/kg IV or PO. Repeat surgery: assume latex sensitivity. Ask how long and how extensive the bowel prep was (neurogenic bowel dehydrates easily; electrolytes). VP shunts are kept away from bowel spillage. Renal function and urine culture.",
+    room: "Pediatric circle; for small children OR at 70–75°F (21–24°C) with warming pad or forced air. Standard monitors ± arterial line (ABG, Hct, glucose with significant blood loss, long cases or renal dysfunction). IV 22–24 gauge × 1; maintenance balanced salt by 4-2-1 (4 mL/kg/h for 1–10 kg, +2 for 11–20 kg, +1 over 20 kg); complex cases may need blood. Latex-free setup. Arterial line for long cases or renal dysfunction; blood available; NG tube; warmed fluids for large insensible losses.",
+    airway:
+      "GA with tube or LMA (pediatric circle), often combined with caudal or epidural. Under about 5–10 years: mask induction with sevoflurane/N₂O/O₂; older children may accept IV induction with topical local anesthetic cream. An indwelling epidural catheter is recommended for open bladder and complex genital operations. IV acetaminophen 10 mg/kg under 1 year or 15 mg/kg (max 650 mg); ondansetron 0.1 mg/kg (up to 4 mg) with dexamethasone for PONV.",
+    maintenance:
+      "Standard pediatric maintenance with epidural; replace insensible losses from the open abdomen; maintain normovolemia and normothermia; transfuse if blood loss is significant. Watch for latex reactions (anaphylaxis).",
+    positioning:
+      "Supine (cystoscopy first in some); check and pad pressure points and protect the eyes; keep the shunt tubing and catheters protected.",
+    concerns:
+      "Latex anaphylaxis, dehydration and electrolyte disorders after bowel prep, large fluid losses, VP shunt contamination, long operative times, hypothermia.",
+    postop:
+      "Ward; suprapubic, stoma and urethral catheters; epidural or PCA; oxybutynin for bladder spasm. Nonopioid analgesics first (acetaminophen), epidural or PCA, IV opioid boluses as backup; oxybutynin (Ditropan) or ketorolac reduce bladder spasm, but no ketorolac with abnormal renal function.",
+    sources: ["jaffe6-12.6"],
+    related: [
+      "setup-ureteral-reimplant",
+      "setup-tethered-cord",
+      "setup-myelomeningocele",
+    ],
+  },
+  {
+    id: "setup-hypospadias",
+    title: "Hypospadias repair and circumcision: case setup",
+    aliases: [
+      "hypospadias repair",
+      "TIP urethroplasty",
+      "MAGPI",
+      "circumcision child",
+      "penile block",
+      "chordee repair",
+      "urethrocutaneous fistula repair",
+    ],
+    summary:
+      "Healthy toddlers: GA (tube or LMA) with a caudal or penile block. For distal hypospadias without a urethral catheter, skip the caudal (retention would force catheterization of the new urethra). Saline injected to make an artificial erection can be absorbed in small children. Caudal blocks are still considered appropriate despite a reported link to fistulas.",
+    jaffeSection: "12.6",
+    procedure:
+      "Circumcision (phimosis, balanitis, family preference): freehand excision in the OR, about 30 min; a penile block is recommended even in neonates; caudal and penile blocks last similarly (4–8 h), but school-age children dislike leg numbness and retention after a caudal. Hypospadias (1 in 300; meatus anywhere from the corona to the perineum): from meatal advancement (MAGPI) to 3–4 h reconstructions (TIP, preputial onlay flap, graft; some two-stage), with optical magnification and a tourniquet; saline into the corpora for an artificial erection; catheter (stitched to the glans) often omitted in distal and some midshaft repairs; 3–5 more minutes of anesthesia for the dressing; buccal mucosa harvest for fistula or redo repairs (mouth access). Never instrument the new urethra after surgery. Retrospective series linked caudal blocks with fistulas, but hypospadias severity was the only independent risk factor in the one study that adjusted for it; Jaffe's authors continue to use caudals. Blood loss under 50 mL; outpatient or ward. Fistula 5–20%, stricture, diverticulum, infection, hematoma. Pain 2 (circumcision), 5 (hypospadias).",
+    preop:
+      "Usually healthy children (circumcision and hypospadias mostly before 2 years), with exceptions: VUR with renal dysplasia and hypertension; prune belly (Eagle-Barrett) syndrome with weak abdominal muscles and reduced pulmonary function (history, CXR; may need postop ventilation); bladder or cloacal exstrophy with spinal cord anomalies (tethered cord, spina bifida); congenital heart disease (evaluate first); latex allergy risk with neurogenic bladder, myelomeningocele and exstrophy after repeated catheterization and surgery. Over 7–9 months: midazolam 0.5 mg/kg PO or 0.1–0.2 mg/kg IV; avoid long-acting sedatives; preop acetaminophen 10–15 mg/kg IV or PO. Hypospadias is associated with cryptorchidism and inguinal hernia; repair usually after 4 months and within the first 2 years.",
+    room: "Pediatric circle; for small children OR at 70–75°F (21–24°C) with warming pad or forced air. Standard monitors ± arterial line (ABG, Hct, glucose with significant blood loss, long cases or renal dysfunction). IV 22–24 gauge × 1; maintenance balanced salt by 4-2-1 (4 mL/kg/h for 1–10 kg, +2 for 11–20 kg, +1 over 20 kg); complex cases may need blood. 1% lidocaine with epinephrine (surgeon's hemostasis or penile block at the surgeon's discretion); more liberal IV fluid if a catheter is placed.",
+    airway:
+      "GA with tube or LMA (pediatric circle), often combined with caudal or epidural. Under about 5–10 years: mask induction with sevoflurane/N₂O/O₂; older children may accept IV induction with topical local anesthetic cream. An indwelling epidural catheter is recommended for open bladder and complex genital operations. IV acetaminophen 10 mg/kg under 1 year or 15 mg/kg (max 650 mg); ondansetron 0.1 mg/kg (up to 4 mg) with dexamethasone for PONV. Caudal for longer repairs with a catheter; a penile block when no catheter will be left (avoid hematoma, distortion of anatomy and compromise of dorsal penile blood flow).",
+    maintenance:
+      "Standard pediatric maintenance, reduced with a working block. Account for saline absorbed from the artificial erection in small children. Keep the child anesthetized through the dressing (3–5 min after the last stitch).",
+    positioning:
+      "Supine; check and pad pressure points and protect the eyes; access to the mouth if buccal mucosa will be harvested.",
+    concerns:
+      "Urinary retention with a caudal when no catheter is left, disruption of the repair by catheterization or emergence agitation, penile hematoma from a penile block, fluid absorption, laryngospasm under LMA or mask.",
+    postop:
+      "Outpatient or ward ± urethral catheter (never replaced blindly). Nonopioid analgesics first (acetaminophen), epidural or PCA, IV opioid boluses as backup; oxybutynin (Ditropan) or ketorolac reduce bladder spasm, but no ketorolac with abnormal renal function. Calm emergence with parents present protects the dressing.",
+    sources: ["jaffe6-12.6"],
+    related: [
+      "setup-orchiopexy",
+      "setup-pediatric-hernia",
+      "setup-penile-surgery",
+    ],
+  },
+  {
+    id: "setup-pediatric-genitoplasty",
+    title:
+      "Pediatric genital surgery: urethral prolapse, clitoroplasty and vaginoplasty (CAH, urogenital sinus): case setup",
+    aliases: [
+      "clitoroplasty",
+      "vaginoplasty child",
+      "feminizing genitoplasty",
+      "urogenital sinus repair",
+      "urethral prolapse repair",
+      "CAH surgery",
+      "introital mass biopsy",
+    ],
+    summary:
+      "Lithotomy perineal or abdominoperineal surgery; children with congenital adrenal hyperplasia need stress-dose glucocorticoid and mineralocorticoid replacement before the start and electrolyte and glucose checks, with adrenal insufficiency a postop risk. Epidural recommended for complex cases.",
+    jaffeSection: "12.6",
+    procedure:
+      "Urethral prolapse excision in lithotomy (circumferential excision and reanastomosis); introital rhabdomyosarcoma biopsy then chemotherapy. Clitoroplasty (corporal reduction with nerve sparing, labioscrotal reconstruction) and vaginoplasty (urethrovaginal septum, vagina brought down to perineal flaps; at puberty may need complex flaps or a sigmoid or ileal segment through an abdominoperineal approach) for ambiguous genitalia from CAH, danazol exposure, urogenital sinus or cloaca; timing (infancy versus waiting until the child can decide) is debated. Loupes. Antibiotics: 1st- or 2nd-generation cephalosporin or aminoglycoside + clindamycin. 2–4 h; blood loss 10–15 mL; ± urethral catheter. Infection, bleeding, flap necrosis under 5% each. Pain score 6. Clitoroplasty at 3–6 months; vaginoplasty at puberty.",
+    preop:
+      "Usually healthy children (circumcision and hypospadias mostly before 2 years), with exceptions: VUR with renal dysplasia and hypertension; prune belly (Eagle-Barrett) syndrome with weak abdominal muscles and reduced pulmonary function (history, CXR; may need postop ventilation); bladder or cloacal exstrophy with spinal cord anomalies (tethered cord, spina bifida); congenital heart disease (evaluate first); latex allergy risk with neurogenic bladder, myelomeningocele and exstrophy after repeated catheterization and surgery. Over 7–9 months: midazolam 0.5 mg/kg PO or 0.1–0.2 mg/kg IV; avoid long-acting sedatives; preop acetaminophen 10–15 mg/kg IV or PO. Ambiguous genitalia with adrenal abnormalities are usually found in the first month and can cause severe salt-losing crises: check electrolytes and blood sugar preop and give steroid replacement; hypothalamic-pituitary axis suppression.",
+    room: "Pediatric circle; for small children OR at 70–75°F (21–24°C) with warming pad or forced air. Standard monitors ± arterial line (ABG, Hct, glucose with significant blood loss, long cases or renal dysfunction). IV 22–24 gauge × 1; maintenance balanced salt by 4-2-1 (4 mL/kg/h for 1–10 kg, +2 for 11–20 kg, +1 over 20 kg); complex cases may need blood. Stress-dose hydrocortisone (glucocorticoid and mineralocorticoid cover) given before the procedure starts; glucose checks.",
+    airway:
+      "GA with tube or LMA (pediatric circle), often combined with caudal or epidural. Under about 5–10 years: mask induction with sevoflurane/N₂O/O₂; older children may accept IV induction with topical local anesthetic cream. An indwelling epidural catheter is recommended for open bladder and complex genital operations. IV acetaminophen 10 mg/kg under 1 year or 15 mg/kg (max 650 mg); ondansetron 0.1 mg/kg (up to 4 mg) with dexamethasone for PONV.",
+    maintenance:
+      "Standard pediatric maintenance with epidural for complex genital procedures; maintain normovolemia and normothermia; watch glucose and BP for adrenal insufficiency.",
+    positioning:
+      "Lithotomy (abdominoperineal for bowel vaginoplasty); pad the legs well (lower-limb nerve injury if padding is insufficient) and protect the eyes.",
+    concerns:
+      "Adrenal insufficiency and salt-wasting crisis without steroid cover, hypoglycemia, lithotomy nerve injury, bleeding, flap necrosis.",
+    postop:
+      "Continue steroid replacement and watch for adrenal insufficiency; ± urethral catheter. Nonopioid analgesics first (acetaminophen), epidural or PCA, IV opioid boluses as backup; oxybutynin (Ditropan) or ketorolac reduce bladder spasm, but no ketorolac with abnormal renal function.",
+    sources: ["jaffe6-12.6"],
+    related: [
+      "setup-hypospadias",
+      "setup-anorectoplasty",
+      "setup-urologic-vaginal-surgery",
+    ],
+  },
+  {
+    id: "setup-orchiopexy",
+    title:
+      "Orchiopexy, testicular torsion, hydrocelectomy and radical orchiectomy (inguinoscrotal surgery): case setup",
+    aliases: [
+      "orchiopexy",
+      "orchidopexy",
+      "undescended testis",
+      "cryptorchidism surgery",
+      "testicular torsion",
+      "scrotal exploration",
+      "Fowler-Stevens",
+      "radical orchiectomy child",
+      "hydrocelectomy",
+    ],
+    summary:
+      "Short outpatient groin or scrotal cases: mask induction, LMA or tube, caudal or ilioinguinal block (equally effective; caudal risks retention), at least 2 MAC before incision without a block. Torsion is an emergency (testis infarcts within hours), so treat as a full stomach as appropriate and do not delay.",
+    jaffeSection: "12.6",
+    procedure:
+      "Orchiopexy for a palpable undescended testis (3% of boys; usually at 9–12 months; 95% have a hernia sac): inguinal incision, cord dissected for length, testis fixed in a dartos pouch (retroperitoneal dissection if high). Nonpalpable testes (20% become palpable under anesthesia) start with diagnostic laparoscopy (see the robotic urology page), with a one- or two-stage Fowler-Stevens orchiopexy months apart if intra-abdominal. Torsion: clinical diagnosis ± Doppler; scrotal exploration, detorsion, orchiectomy if nonviable or three-point dartos fixation, and contralateral fixation; torsion of an appendage is usually treated medically. Hydrocelectomy and hernia repair through an inguinal incision. Radical orchiectomy through the groin with cord clamped at the internal ring. No antibiotics. About 1 h; blood loss minimal; PACU and home. Testicular atrophy 7% after orchiopexy. Pain score 5.",
+    preop:
+      "Usually healthy children (cryptorchidism 1–2 years; torsion 0–18 years, 1 in 4000). With phimosis, possible UTIs or pyelonephritis; hematuria needs workup (UA, BUN, Cr as indicated); Hct. Over 7–9 months: midazolam 0.5 mg/kg PO; avoid long-acting sedatives; preop acetaminophen 10–15 mg/kg IV or PO.",
+    room: "Pediatric circle (humidified, warmed gases for infants); for small children OR at 70–75°F (21–24°C) with warming pad or forced air. Standard monitors. IV 20–22 gauge × 1; maintenance by 4-2-1. Caudal kit; succinylcholine and atropine (IV and IM doses) for laryngospasm.",
+    airway:
+      "Mask induction before IV in younger children; tube or LMA for procedures over 30 min; rocuronium 0.6 mg/kg if intubating. Caudal: ropivacaine 0.2% or bupivacaine 0.125–0.25% ± epinephrine 1:200,000, 1 mL/kg (max 10 mL), after a negative aspiration and a 0.1 mL/kg test dose (max 3 mL; add 0.8 mL for catheter dead space); in children a positive test shows as a rise or fall in heart rate, a fall in BP or ST-T changes; inject in fractions with frequent aspiration; clonidine 1–2 mcg/kg prolongs the block with little sedation. Ilioinguinal block works as well (discuss timing with the surgeon), or the wound is irrigated with bupivacaine 0.25% (total no more than 3 mg/kg). Acetaminophen 30–40 mg/kg PR or 10 mg/kg IV over 30 min after induction; ondansetron 0.1 mg/kg.",
+    maintenance:
+      "Standard pediatric maintenance; the caudal provides most of the analgesia in open (nonendoscopic) procedures. Without a block, at least 2 MAC before incision in nonintubated patients to prevent laryngospasm. Epinephrine in the caudal detects intravascular injection but does not prolong analgesia much. Laryngospasm: 100% O₂, jaw thrust, positive pressure; deepen with propofol if an IV is in place; succinylcholine 1–2 mg/kg IV with atropine 0.02 mg/kg IV, or without IV succinylcholine 3 mg/kg IM with atropine 0.02 mg/kg IM. Reverse with neostigmine 0.07 mg/kg with atropine 0.02 mg/kg; remove the airway awake or deep.",
+    positioning:
+      "Supine; check and pad pressure points; an oversized mask can press on the eyes (corneal abrasion, ocular compression).",
+    concerns:
+      "Laryngospasm, intravascular local anesthetic, urinary retention after caudal, bleeding, testicular loss with delayed torsion surgery.",
+    postop:
+      "PACU and home; caudal or regional block, acetaminophen every 6 h (30–40 mg/kg PR first dose, then 20 mg/kg PR as needed, or IV or PO), opioid boluses as backup; parents in PACU reduce agitation.",
+    sources: ["jaffe6-12.6"],
+    related: [
+      "setup-pediatric-hernia",
+      "setup-pediatric-robotic-urology",
+      "setup-hypospadias",
+    ],
+  },
+  {
+    id: "setup-pediatric-robotic-urology",
+    title:
+      "Pediatric laparoscopic and robotic urology (nonpalpable testis, varicocele, robotic pyeloplasty, nephrectomy, reimplant): case setup",
+    aliases: [
+      "diagnostic laparoscopy nonpalpable testis",
+      "laparoscopic orchiopexy",
+      "varicocelectomy child",
+      "robotic pyeloplasty child",
+      "robotic nephrectomy child",
+      "robotic ureteral reimplant",
+      "Lich-Gregoir",
+    ],
+    summary:
+      "Pneumoperitoneum (12–16 mm Hg) in children plus a docked robot that blocks access: OG tube after induction, secure the child for table tilts, check lines before docking, rehearse undocking, never move the table with instruments in, watch urine output, and hold large relaxant doses until the diagnostic look decides the case.",
+    jaffeSection: "12.6",
+    procedure:
+      "Diagnostic laparoscopy for a nonpalpable testis: blind-ending vessels end the case quickly; vessels entering the ring lead to groin exploration; an intra-abdominal testis gets orchiectomy or one- or two-stage Fowler-Stevens orchiopexy (robot not usually used); 30 min–1 h, supine with 15° Trendelenburg. Varicocele: spermatic veins clipped transperitoneally (recurrence 1–11%, hydrocele 1–5%). Renal surgery (nephrectomy, partial nephrectomy, nephroureterectomy, pyeloplasty): lateral decubitus with the kidney up and table flexion (robot from the patient's back side), or supine or prone (robot at the foot); a stent may be placed first in lithotomy; partial nephrectomy needs blood ready and mannitol 20% around vessel clamping (no ice slush laparoscopically); 2.5 h nephrectomy to 4 h pyeloplasty. Robotic reimplant (usually extravesical Lich-Gregoir): cystoscopy, supine with legs apart, Trendelenburg, robot from the feet; 3–5 h. CO₂ at 12–16 mm Hg by Veress or Hasson entry (lower if lung mechanics are poor); robot setup adds 20–45 min and times vary. Bowel perforation, thermal injury, CO₂ embolism, grounding pad burns, trocar bleeding or hernia. Pain 2–4.",
+    preop:
+      "Usually healthy children (circumcision and hypospadias mostly before 2 years), with exceptions: VUR with renal dysplasia and hypertension; prune belly (Eagle-Barrett) syndrome with weak abdominal muscles and reduced pulmonary function (history, CXR; may need postop ventilation); bladder or cloacal exstrophy with spinal cord anomalies (tethered cord, spina bifida); congenital heart disease (evaluate first); latex allergy risk with neurogenic bladder, myelomeningocele and exstrophy after repeated catheterization and surgery. Over 7–9 months: midazolam 0.5 mg/kg PO or 0.1–0.2 mg/kg IV; avoid long-acting sedatives; preop acetaminophen 10–15 mg/kg IV or PO. Renal insufficiency in some renal cases; preop urine culture guides antibiotics for reimplant.",
+    room: "Pediatric circle; for small children OR at 70–75°F (21–24°C) with warming pad or forced air. Standard monitors ± arterial line (ABG, Hct, glucose with significant blood loss, long cases or renal dysfunction). IV 22–24 gauge × 1; maintenance balanced salt by 4-2-1 (4 mL/kg/h for 1–10 kg, +2 for 11–20 kg, +1 over 20 kg); complex cases may need blood. Lines checked and working before the robot is docked; bladder catheter; NG/OG tube; a practiced plan for rapid undocking.",
+    airway:
+      "GA with tube or LMA (pediatric circle), often combined with caudal or epidural. Under about 5–10 years: mask induction with sevoflurane/N₂O/O₂; older children may accept IV induction with topical local anesthetic cream. An indwelling epidural catheter is recommended for open bladder and complex genital operations. IV acetaminophen 10 mg/kg under 1 year or 15 mg/kg (max 650 mg); ondansetron 0.1 mg/kg (up to 4 mg) with dexamethasone for PONV. Avoid excessive positive pressure during mask induction (gastric insufflation); place an OG tube right after intubation to decompress the stomach before trocars. Hold large relaxant doses until the surgeon confirms the case will go beyond diagnostic laparoscopy.",
+    maintenance:
+      "Watch airway pressures closely during insufflation (it can be released quickly); pneumoperitoneum impairs ventilation and venous return, and Trendelenburg or lithotomy worsens respiratory function (see the pediatric laparoscopy page). Monitor urine output (renal blood flow falls with pneumoperitoneum). Keep communicating about expected duration.",
+    positioning:
+      "Supine with 15° Trendelenburg (testis, varicocele), lateral decubitus with table flexion (kidney), supine with legs apart in Trendelenburg (reimplant); pad the legs, secure the child firmly and do a test tilt before starting; never move the table once robotic instruments are in.",
+    concerns:
+      "Hypercarbia and high airway pressures, reduced venous return and urine output, CO₂ embolism, limited access to the patient with the robot docked, positioning injury, bleeding at partial nephrectomy, bowel or vascular trocar injury.",
+    postop:
+      "PACU and home (testis, varicocele) or ward (renal, reimplant); urethral catheter ± stents after reimplant (urine leak, transient obstruction, persistent reflux). Nonopioid analgesics first (acetaminophen), epidural or PCA, IV opioid boluses as backup; oxybutynin (Ditropan) or ketorolac reduce bladder spasm, but no ketorolac with abnormal renal function.",
+    sources: ["jaffe6-12.6"],
+    related: [
+      "setup-pediatric-laparoscopy",
+      "setup-orchiopexy",
+      "setup-pediatric-renal-surgery",
+    ],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({
