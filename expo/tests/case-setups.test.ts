@@ -1230,5 +1230,9 @@ test("M-J12.5 pediatric general surgery setups carry Jaffe's key facts", () => {
   assert.doesNotMatch(g("setup-esophageal-replacement").preop, /ranitidine/);
   assert.doesNotMatch(g("setup-pyloromyotomy").preop, /hyperkalemic/);
   assert.ok(g("setup-choledochal-cyst").sources.includes("jaffe6-12.5"));
-  assert.equal(caseSetups.filter((x) => x.jaffeSection === "12.5").length, 13);
+  assert.match(g("setup-pediatric-hernia").postop, /44 weeks/);
+  assert.match(g("setup-sacrococcygeal-teratoma").procedure, /20–80 mL\/kg/);
+  assert.match(g("setup-anorectoplasty").maintenance, /Hip flexion/);
+  assert.doesNotMatch(g("setup-anorectoplasty").postop, /1–2 mg\/kg/);
+  assert.equal(caseSetups.filter((x) => x.jaffeSection === "12.5").length, 17);
 });

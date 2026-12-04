@@ -13475,6 +13475,156 @@ export const caseSetups: CaseSetup[] = [
       "setup-neonatal-lung-resection",
     ],
   },
+  {
+    id: "setup-hirschsprung-pullthrough",
+    title:
+      "Hirschsprung disease: leveling colostomy or pull-through (transanal, Soave, Swenson, Duhamel): case setup",
+    aliases: [
+      "Hirschsprung",
+      "pull-through",
+      "transanal pull-through",
+      "Soave",
+      "Swenson",
+      "Duhamel",
+      "leveling colostomy",
+      "congenital megacolon",
+    ],
+    summary:
+      "Usually healthy, sometimes malnourished infants: combined epidural and GA, relaxant still needed, upper-limb IVs, 10–20 mL/kg to replace bowel-prep deficits, glucose for neonates, and time spent waiting for frozen sections. Enterocolitis raises mortality.",
+    jaffeSection: "12.5",
+    procedure:
+      "Aganglionosis from the dentate line upward (transition zone in the distal colon in 80%, small bowel in 10%) causes functional obstruction, constipation and sometimes toxic enterocolitis (urgent loop colostomy). Contrast enema and rectal suction biopsy make the diagnosis. Neonates now usually get a one-stage transanal Soave or Swenson pull-through, with laparoscopic or umbilical biopsies to find ganglionated bowel on frozen section. Traditional: LLQ biopsy and leveling colostomy (1–1.5 h, blood loss under 5 mL/kg), then definitive repair later (1–2 h perineal one-stage; 3–4 h Duhamel, Swenson, Soave; 5–10 mL/kg; staplers; supine then lithotomy, reprep). Neonates may be placed across a table rotated 90°. Where pediatric pathology is limited, a RUQ transverse colostomy is faster but inadequate in 10–20% of long-segment cases. Ampicillin 25 mg/kg + gentamicin 2.5 mg/kg. Mortality 10% with enterocolitis, 0–2% without. Leak 5%, wound infection 4%, pelvic abscess 3%, prolapse, stricture. Pain 4 (colostomy), 6–7 (pull-through).",
+    preop:
+      "Newborn to 18 months (definitive repair around 1 year); boys 4:1; trisomy 21 (5%), GU anomalies, neurofibromatosis. May have a colostomy and present for reanastomosis; mildly malnourished but otherwise healthy; diarrhea with malabsorption. Electrolytes, Hct, type and crossmatch. Over 9 months: midazolam 0.5 mg/kg PO (max 20 mg) or 0.05–0.1 mg/kg IV (max 2 mg).",
+    room: "OR at 75–80°F (24–27°C), forced-air warmer. Standard monitors, urinary catheter (1 mL/kg/h), ± 22 gauge arterial line. IV 20–22 gauge × 1–2 in the upper limbs (no lower-limb IVs or monitors for the perineal stage); LR 10 mL/kg/h; 5% albumin for rapid expansion; warm fluids (large shifts possible); supplemental glucose for neonates.",
+    airway:
+      "Combined epidural and GETA. Mask induction unless an IV is in place; tube with a leak at 18–35 cm H₂O. Epidural catheter for the longer operations (or surgeon's infiltration). IV acetaminophen 10 mg/kg; ondansetron 0.1 mg/kg.",
+    maintenance:
+      "Low-dose volatile in air/O₂ with muscle relaxation: the epidural provides most analgesia but not the relaxation needed (rocuronium or vecuronium 0.1 mg/kg supplements). After bowel prep give LR 10–20 mL/kg for the deficit. Plan to extubate at the end. Reverse with sugammadex 2–4 mg/kg, or neostigmine 0.07 mg/kg with glycopyrrolate 0.01 mg/kg only once the first train-of-four twitch has returned.",
+    positioning:
+      "Supine, then lithotomy for the perineal stage (or neonate across a 90°-rotated table); pad well, especially over the lateral fibular head (common peroneal nerve), and protect the eyes.",
+    concerns:
+      "Hypothermia (mostly radiant), hypovolemia from bowel prep and fluid shifts, delays for frozen sections, enterocolitis and sepsis in the sick infant, peroneal nerve injury in lithotomy.",
+    postop:
+      "Continuous epidural (ropivacaine or bupivacaine ± hydromorphone and clonidine; 8–16 h of analgesia), morphine 0.05–0.1 mg/kg or hydromorphone 0.005–0.01 mg/kg every 1–2 h, acetaminophen 10 mg/kg IV or PO every 6 h. Watch for hypothermia and hypovolemia; Hct if bleeding was significant.",
+    sources: ["jaffe6-12.5"],
+    related: [
+      "setup-anorectoplasty",
+      "setup-pediatric-laparoscopy",
+      "setup-nec-laparotomy",
+    ],
+  },
+  {
+    id: "setup-anorectoplasty",
+    title:
+      "Imperforate anus and cloaca repair (PSARP or laparoscopic pull-through): case setup",
+    aliases: [
+      "imperforate anus",
+      "anorectal malformation",
+      "PSARP",
+      "posterior sagittal anorectoplasty",
+      "Pena procedure",
+      "cloaca repair",
+      "VACTERL",
+    ],
+    summary:
+      "Check the VACTERL list (heart, C-spine, kidneys, radius, prior TEF), then combined lumbar epidural and GA, prone jackknife with possible turn, upper-limb IVs, moderate third-space loss and mild acidosis when losses are replaced with bicarbonate-free fluids.",
+    jaffeSection: "12.5",
+    procedure:
+      "High or low lesions by whether the rectum ends above or below the levator; usually a fistula to the perineum (anterior anus), vestibule in girls, urethra (occasionally prostate, rarely bladder neck) in boys; a cloaca joins rectum, vagina and urethra; blind ending is rare (trisomy 21). Wait 24 h after birth for meconium and screen for VACTERL; low lesions dilated or repaired in the newborn (supine or lithotomy, midline perineal, 1–1.5 h, under 5 mL/kg); high lesions get a colostomy first, then posterior sagittal anorectoplasty (Pena) at about 12 months, prone jackknife, sometimes turned for abdominal sigmoid mobilization (3–6 h, 5–10 mL/kg; muscle stimulator, urethral sound, vaginal pack). Laparoscopic pull-through is replacing PSARP, especially for high lesions. Ampicillin 25 mg/kg + gentamicin 2.5 mg/kg. Mortality 20% (low) to 40% (high) from associated anomalies; anal stenosis 5–10%, obstruction, neurogenic bladder, urethral stricture. Pain 3–4 low, 5–6 high.",
+    preop:
+      "Incidence 1 in 5000; boys 1.5:1. Associated congenital heart disease (VATER: about 20%, e.g., VSD; echo, cardiology if needed), esophageal atresia (15%; prior TEF repair concerns), GU and renal anomalies (BUN, Cr, electrolytes), sacral and spinal cord anomalies, radial deformities; check the C-spine and avoid extreme head flexion. Colostomy usually present (old anesthesia records). CXR, C-spine film, Hct, type and crossmatch (directed donor blood if requested). Over 9 months: midazolam 0.5 mg/kg PO 30 min before (max 20 mg) or 0.05–0.1 mg/kg IV (max 2 mg). Discuss epidural.",
+    room: "OR at 75–80°F (24–27°C), forced-air warmer. Heating pad. Standard monitors, urinary catheter (0.5–1 mL/kg/h), ± 24 gauge radial arterial line (marked waveform variation means hypovolemia); ABG, Hct and glucose as needed. IV 20–22 gauge × 2 in the upper limbs (leg positioning can impede venous flow); balanced salt at maintenance plus about 5 mL/kg/h third-space loss; supplemental glucose for neonates.",
+    airway:
+      "Combined epidural and GETA. Standard pediatric induction; IV, then rocuronium 0.5–1 mg/kg or vecuronium 0.1 mg/kg; tube with a leak at 18–35 cm H₂O; lumbar epidural catheter after induction. IV acetaminophen 10 mg/kg; ondansetron 0.1 mg/kg.",
+    maintenance:
+      "Volatile in air/O₂ with epidural local anesthetic (ropivacaine 0.2% or bupivacaine 0.25%), or morphine 0.1 mg/kg, hydromorphone 10–15 mcg/kg or fentanyl 2–5 mcg/kg IV; relaxation as the surgeon needs (the muscle stimulator maps the sphincter). Mild metabolic acidosis may follow significant bleeding or replacement with bicarbonate-free fluids (NS, 5% albumin, PRBC). Usually extubated at the end. Reverse with sugammadex 2–4 mg/kg, or neostigmine 0.07 mg/kg with glycopyrrolate 0.01 mg/kg only once the first train-of-four twitch has returned. Hip flexion is a sign of adequate reversal.",
+    positioning:
+      "Prone jackknife for PSARP, possibly turned supine or lithotomy mid-case (lithotomy or supine for low lesions); check and pad pressure points and protect the eyes; neck not flexed in VACTERL patients.",
+    concerns:
+      "Hypovolemia, hypothermia, metabolic acidosis, pressure injury and tube displacement when prone or turning, associated cardiac, spinal and renal anomalies, subglottic edema, opioid respiratory depression.",
+    postop:
+      "Aggressive pain management: continuous epidural; morphine 0.05–0.1 mg/kg IV every 1–4 h, hydromorphone 0.002 mg/kg IV hourly, small IV fentanyl doses, acetaminophen 10 mg/kg IV or PO every 6 h. Apnea monitor for neonates. Hct, ABG, electrolytes.",
+    sources: ["jaffe6-12.5"],
+    related: [
+      "setup-hirschsprung-pullthrough",
+      "setup-tef-repair",
+      "setup-pediatric-hernia",
+    ],
+  },
+  {
+    id: "setup-pediatric-hernia",
+    title:
+      "Pediatric inguinal hernia, hydrocele and umbilical hernia repair (including ex-premature infants): case setup",
+    aliases: [
+      "pediatric inguinal hernia",
+      "herniorrhaphy child",
+      "hydrocele repair",
+      "umbilical hernia child",
+      "ex-premature hernia",
+      "laparoscopic hernia child",
+      "spinal anesthesia infant",
+    ],
+    summary:
+      "The most common pediatric operation: mask induction, caudal (bilateral) or ilioinguinal/iliohypogastric block (unilateral), LMA if healthy and over 18 months. Ex-premature infants under about 60 weeks postconceptual age need overnight apnea and bradycardia monitoring; awake spinal is an option for the highest-risk ones.",
+    jaffeSection: "12.5",
+    procedure:
+      "Indirect hernias from a patent processus vaginalis (more often bilateral and incarcerated in premature infants); communicating hydroceles (fluid only) persisting after 2 years are repaired; noncommunicating ones usually resolve. Umbilical hernias close in about 95% by 5 years; repaired if large (over 2 cm) or persistent. Groin-crease incision (or laparoscopic) with high ligation of the sac; umbilical through an infraumbilical crease. About 40 min; blood loss minimal; no antibiotics. Vas or testicular vessel injury, metachronous contralateral hernia (about 10% after one-sided repair), recurrence 1% or less. Acetaminophen PR or IV at the start helps. Pain 3–5.",
+    preop:
+      "Usually healthy outpatients under 2 years; ex-premature infants (under 37 weeks at birth) are prone to hernias and to postop apnea up to about 60 weeks postconceptual age (more with neurologic disease, anemia or a complicated NICU course); they usually need overnight admission. Check the NICU history: BPD, tracheomalacia, subglottic stenosis, home O₂, apnea-bradycardia with hypoxemia, prior PDA ligation, diuretics (low intravascular volume), seizures (anticonvulsant levels). Physiologic anemia nadir about 3 months raises apnea risk. CXR, electrolytes, Hct, coagulation tests as indicated. Over 9 months: midazolam 0.5 mg/kg PO (max 20 mg) 30 min before or 0.05–0.1 mg/kg IV (max 2 mg).",
+    room: "OR at 75–80°F (24–27°C), forced-air warmer. Standard monitors; glucose checks in premature infants. IV 22–24 gauge × 1, balanced salt at maintenance; under 1 month use dextrose maintenance (e.g., D10W) with LR replacement; infants on diuretics need 10–20 mL/kg before volatiles to avoid hypotension. Caudal kit; caffeine available.",
+    airway:
+      "GETA or LMA ± caudal (bilateral) or ilioinguinal/iliohypogastric block (unilateral); awake spinal without GA is a rarer option for ex-preterm infants at high apnea risk. Mask induction with sevoflurane/N₂O/O₂, then IV; caudal ropivacaine 0.2% or bupivacaine 0.25% ± epinephrine 1:200,000, 1 mL/kg (max 10 mL; onset 10–15 min). LMA for healthy children over 18 months, otherwise intubate (premature: atropine 0.02 mg/kg first; rocuronium 0.6–1.2 mg/kg or vecuronium 0.1 mg/kg). IV acetaminophen 10–15 mg/kg; ondansetron 0.1 mg/kg.",
+    maintenance:
+      "Standard pediatric inhalational anesthesia; with a block, less volatile and little or no opioid. With an LMA and spontaneous breathing, deepen to about 2 MAC at incision to prevent laryngospasm. Bronchospasm: albuterol, deepen. Reverse with sugammadex 2–4 mg/kg, or neostigmine 0.07 mg/kg with glycopyrrolate 0.01 mg/kg only once the first train-of-four twitch has returned. Extubate fully awake, or remove the LMA deep with an oral airway.",
+    positioning:
+      "Supine (briefly lateral for the caudal); check and pad pressure points and protect the eyes; keep small infants warm during block placement.",
+    concerns:
+      "Postop apnea and bradycardia in ex-premature infants, laryngospasm, bronchospasm, local anesthetic toxicity, hypothermia, hypoglycemia, subglottic edema, incarceration.",
+    postop:
+      "Apnea monitor and pulse oximetry for 12–18 h in term infants up to 44 weeks and premature infants up to 60 weeks postconceptual age; caffeine 10 mg/kg IV intraop or in PACU/NICU reduces apnea but does not replace monitoring. Without a caudal, the surgeon's field block (bupivacaine 0.25% 2–3 mL); ketorolac 0.5 mg/kg IV every 6 h; acetaminophen 10 mg/kg PO or IV or 20 mg/kg PR every 6 h as needed.",
+    sources: ["jaffe6-12.5"],
+    related: [
+      "setup-inguinal-hernia",
+      "setup-pediatric-laparoscopy",
+      "setup-lap-inguinal-hernia",
+    ],
+  },
+  {
+    id: "setup-sacrococcygeal-teratoma",
+    title: "Sacrococcygeal teratoma resection (neonate or infant): case setup",
+    aliases: [
+      "sacrococcygeal teratoma",
+      "SCT resection",
+      "neonatal teratoma",
+      "coccygectomy infant",
+      "Currarino triad",
+    ],
+    summary:
+      "Massive bleeding (20–80 mL/kg) from a vascular pelvic tumor with AV fistulas, possible high-output heart failure and coagulopathy; no epidural; two large IVs, arterial line, calcium and acidosis correction; prone, often after an abdominal stage; usually ventilated after.",
+    jaffeSection: "12.5",
+    procedure:
+      "A germ-cell tumor anterior to the coccyx, from small to as large as the baby; mostly benign at first but may turn malignant from 2 months; large external lesions are delivered by cesarean and resected in the neonatal period. Small tumors: prone, chevron (V) incision to the back of the displaced anus. Large, high-flow tumors: first an abdominal stage to ligate feeding vessels (median sacral artery) and mobilize, then prone; avoid entering the rectum (Hegar dilator); coccyx removed (recurrence); levators reapproximated and anus suspended. Ampicillin 25 mg/kg + gentamicin 2.5 mg/kg. 2–5 h; blood loss 20–80 mL/kg. NICU, prone. Neonatal mortality under 10%; bleeding, colostomy, pelvic nerve damage (bowel and bladder dysfunction), recurrence, malignancy.",
+    preop:
+      "Age 1–2 months (can present up to 18–24 months); may mimic a myelomeningocele; about 10% have a sacral anomaly or myelomeningocele; Currarino triad. Large mass may splint the diaphragm, compress the bowel (aspiration risk), obstruct the urinary tract (BUN, Cr) or cause leg weakness. High-output heart failure from AV fistulas in the tumor (ECG, echo, cardiology). Coagulopathy (PT, PTT, INR). Electrolytes, CXR as indicated. Over 9 months: midazolam 0.5 mg/kg PO 30 min before or 0.05–0.1 mg/kg IV (max 2 mg).",
+    room: "GETA with a pediatric circuit; OR at 75–80°F (24–27°C), all fluids warmed. Standard monitors, 22 gauge arterial line, ± central line; two large-bore IVs (e.g., 20–22 gauge); blood, FFP and calcium ready; close Hct, ABG and Ca²⁺ monitoring. No epidural (coagulopathy, possible spine malformations).",
+    airway:
+      "Usually inhalational induction (IV induction if an IV is in place); modified rapid sequence if a large abdominal mass compresses the GI tract; tube with a small leak at 18–35 cm H₂O. IV acetaminophen 10 mg/kg; ondansetron 0.1 mg/kg.",
+    maintenance:
+      "Standard maintenance with muscle relaxation. Anticipate massive blood loss from the pelvic venous bed, AV fistulas and coagulopathy: replace early, follow Hct, correct acidosis and give calcium. Stay intubated if blood loss and fluid needs are large; if extubating, suction the NG tube and confirm a leak (no leak: laryngeal edema, keep intubated). Reverse with sugammadex 2–4 mg/kg, or neostigmine 0.07 mg/kg with glycopyrrolate 0.01 mg/kg only once the first train-of-four twitch has returned.",
+    positioning:
+      "Prone for the perineal resection, sometimes after a supine abdominal stage (turn and reprep); check and pad pressure points, protect the eyes, keep the abdomen free and secure the tube before turning.",
+    concerns:
+      "Massive hemorrhage, coagulopathy, high-output heart failure, hypothermia, hypocalcemia and acidosis with transfusion, hypoventilation, laryngeal edema, injury to bowel, bladder and presacral nerves.",
+    postop:
+      "PICU (NICU prone); ventilation usually needed (hypoventilation, laryngeal edema); normothermia, correct acidosis, serial Hct for bleeding. Fentanyl 1 mcg/kg/h IV, morphine 0.05–0.1 mg/kg or hydromorphone 0.005–0.01 mg/kg every 1–2 h, acetaminophen 10 mg/kg IV or PO or 20 mg/kg PR every 6 h; ketorolac likely not indicated (bleeding, renal function). ABG, Hct, PT/PTT.",
+    sources: ["jaffe6-12.5"],
+    related: [
+      "setup-pediatric-abdominal-tumor",
+      "setup-myelomeningocele",
+      "hemorrhage",
+    ],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({
