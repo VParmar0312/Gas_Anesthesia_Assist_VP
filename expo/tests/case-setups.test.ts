@@ -905,3 +905,13 @@ test("M-J8.2 gynecology setups carry Jaffe's key facts", () => {
   assert.match(g("setup-ectopic-pregnancy").airway, /ketamine 1–2 mg\/kg/);
   assert.match(g("setup-pelvic-laparotomy").maintenance, /vasopressin/);
 });
+
+test("M-J8.2 prolapse and incontinence setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(g("setup-prolapse-repair").maintenance, /enterocele reduction/);
+  assert.match(
+    g("setup-stress-incontinence").airway,
+    /T4 for abdominal or combined/,
+  );
+  assert.equal(caseSetups.filter((x) => x.jaffeSection === "8.2").length, 10);
+});

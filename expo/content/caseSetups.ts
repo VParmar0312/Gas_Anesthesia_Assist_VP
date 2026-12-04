@@ -7915,6 +7915,83 @@ export const caseSetups: CaseSetup[] = [
       "setup-infertility-surgery",
     ],
   },
+  {
+    id: "setup-prolapse-repair",
+    title:
+      "Pelvic organ prolapse repair (colporrhaphy, enterocele, vault suspension, sacrocolpopexy, colpocleisis): case setup",
+    aliases: [
+      "anterior colporrhaphy",
+      "posterior colporrhaphy",
+      "A&P repair",
+      "enterocele repair",
+      "sacrospinous ligament suspension",
+      "uterosacral ligament suspension",
+      "sacrocolpopexy",
+      "colpocleisis",
+      "LeFort colpocleisis",
+      "paravaginal repair",
+    ],
+    summary:
+      "Older women in high lithotomy: spinal, epidural or GA; good relaxation (low abdominal pressure) for enterocele reduction; vasoconstrictor injection shifts HR and BP; laparoscopic or robotic sacrocolpopexy adds steep Trendelenburg.",
+    jaffeSection: "8.2",
+    procedure:
+      "Anterior colporrhaphy (vasoconstrictor hydrodissection with epinephrine 1:200,000 5–10 mL, phenylephrine or vasopressin 1–5 U/10 mL; fascial plication), paravaginal repair (obturator vessels and nerve at risk), posterior colporrhaphy and enterocele purse-string repair (vaginal pack), often with vaginal hysterectomy; sacrospinous ligament suspension (gluteal and pudendal bleeding, sciatic pain if misplaced) or uterosacral (high McCall) suspension with cystoscopy for ureteral patency; abdominal, laparoscopic or robotic sacrocolpopexy with Y mesh to the sacral promontory (steep Trendelenburg; often with a midurethral sling); LeFort colpocleisis or colpectomy for frail patients (no GA needed, next-day discharge). 30 min–1 h per component; blood loss 20–500 mL; delayed voiding 30%. Cefoxitin or cefotetan 2 g.",
+    preop:
+      "Usually older, past childbearing age, with obesity, chronic cough or previous pelvic surgery; assess comorbidities. Hb/Hct as indicated. Midazolam 1–2 mg IV; acetaminophen 1000 mg PO; aprepitant 40 mg for severe PONV history with GA.",
+    room: "Standard monitors; IV 18–20 gauge × 1; balanced salt 2–4 mL/kg/h; usually minimal blood loss. Bladder drained at the start; a suprapubic catheter is often placed at the end.",
+    airway:
+      "Regional or GA. Regional: T10 for perineal approaches, T4 for abdominal or combined. Spinal 0.75% hyperbaric bupivacaine 10–15 mg ± fentanyl 10–20 mcg ± morphine 0.1–0.2 mg (spinal may block the perineum better); epidural 1.5–2.0% lidocaine with epinephrine 5 mcg/mL 15–20 mL, then 3–5 mL as needed, with IV sedation; or CSE (17 gauge Tuohy, 26–27 gauge pencil-point spinal, 0.6 mL of 0.75% bupivacaine ± fentanyl 10 mcg ± morphine 0.1–0.2 mg; test dose before using the catheter). GA: standard induction.",
+    maintenance:
+      "Standard maintenance. Submucosal vasoconstrictor injection by the surgeon: hypertension with tachyarrhythmias (epinephrine) or bradyarrhythmias (phenylephrine or vasopressin). Keep good relaxation and low intraabdominal pressure during enterocele reduction. Laparoscopic or robotic sacrocolpopexy: pneumoperitoneum and steep Trendelenburg precautions (see the infertility surgery page).",
+    positioning:
+      "High dorsal lithotomy with the perineum at the table end: cushion the leg against the stirrup (peroneal nerve), avoid hip hyperflexion, shoulders abducted under 90°, protect fingers; raising the legs increases venous return. Protect the eyes. Steep Trendelenburg for laparoscopic or robotic sacrocolpopexy.",
+    concerns:
+      "Vasoconstrictor hemodynamic effects, bleeding (sacrospinous, obturator vessels), ureteral obstruction, lithotomy nerve injury, steep Trendelenburg effects.",
+    postop:
+      "Rapid change to oral analgesia; regional analgesia, IV opioids or ketorolac; dexamethasone and ondansetron. Early feeding, catheter plan, mobilization; DVT prophylaxis. Delayed voiding is common after anterior repair.",
+    sources: ["jaffe6-8.2"],
+    related: [
+      "setup-stress-incontinence",
+      "setup-gyn-hysterectomy",
+      "setup-pelvic-laparotomy",
+    ],
+  },
+  {
+    id: "setup-stress-incontinence",
+    title:
+      "Operations for stress urinary incontinence (midurethral sling, TVT, TOT, Burch, pubovaginal sling): case setup",
+    aliases: [
+      "TVT",
+      "tension-free vaginal tape",
+      "TOT",
+      "transobturator tape",
+      "midurethral sling",
+      "Burch colposuspension",
+      "pubovaginal sling",
+      "Kelly plication",
+      "bladder neck suspension",
+    ],
+    summary:
+      "Midurethral slings can be done under local with sedation, regional or GA; cystoscopy checks the needle path; vasoconstrictor injection shifts HR and BP; abdominal approaches (Burch) need T4.",
+    jaffeSection: "8.2",
+    procedure:
+      "Midurethral slings: TVT (vaginal incision, needles through the space of Retzius exiting above the pubis, cystoscopy before the polypropylene tape is pulled through, tension-free) or TOT (exits through the obturator membrane via groin incisions; inside-out or outside-in); local anesthesia then covers the vaginal and groin or suprapubic exit sites. Burch urethropexy (Pfannenstiel, sutures from paraurethral tissue to Cooper ligament; frog-leg in Allen stirrups); pubovaginal sling with rectus fascia, fascia lata or synthetic strip for failed or complex cases; Kelly plication and Stamey or Pereyra suspensions are historical. Suprapubic catheter often placed.",
+    preop:
+      "Usually older, past childbearing age, with obesity, chronic cough or previous pelvic surgery; assess comorbidities. Hb/Hct as indicated. Midazolam 1–2 mg IV; acetaminophen 1000 mg PO; aprepitant 40 mg for severe PONV history with GA.",
+    room: "Standard monitors; IV 18–20 gauge × 1; balanced salt 2–4 mL/kg/h; usually minimal blood loss. Bladder drained at the start; a suprapubic catheter is often placed at the end.",
+    airway:
+      "Local with conscious sedation for midurethral slings, or Regional or GA. Regional: T10 for perineal approaches, T4 for abdominal or combined. Spinal 0.75% hyperbaric bupivacaine 10–15 mg ± fentanyl 10–20 mcg ± morphine 0.1–0.2 mg (spinal may block the perineum better); epidural 1.5–2.0% lidocaine with epinephrine 5 mcg/mL 15–20 mL, then 3–5 mL as needed, with IV sedation; or CSE (17 gauge Tuohy, 26–27 gauge pencil-point spinal, 0.6 mL of 0.75% bupivacaine ± fentanyl 10 mcg ± morphine 0.1–0.2 mg; test dose before using the catheter). GA: standard induction.",
+    maintenance:
+      "Standard maintenance. Submucosal vasoconstrictor injection by the surgeon: hypertension with tachyarrhythmias (epinephrine) or bradyarrhythmias (phenylephrine or vasopressin).",
+    positioning:
+      "High dorsal lithotomy with the perineum at the table end: cushion the leg against the stirrup (peroneal nerve), avoid hip hyperflexion, shoulders abducted under 90°, protect fingers; raising the legs increases venous return. Protect the eyes. Frog-leg in Allen stirrups for Burch or abdominal approaches.",
+    concerns:
+      "Bladder perforation by the needles (checked by cystoscopy), bleeding in the space of Retzius, vasoconstrictor responses, lithotomy nerve injury.",
+    postop:
+      "Rapid change to oral analgesia; regional analgesia, IV opioids or ketorolac; dexamethasone and ondansetron. Early feeding, catheter plan, mobilization; DVT prophylaxis.",
+    sources: ["jaffe6-8.2"],
+    related: ["setup-prolapse-repair", "setup-gyn-hysterectomy"],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({
