@@ -22,7 +22,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | H. Regional anesthesia atlas | 31 | 41 | In progress |
 | I. Program director side | 0 | 20 | Not started |
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
-| M. Case setup reference (Jaffe first) | 45 | 59 | In progress |
+| M. Case setup reference (Jaffe first) | 46 | 59 | In progress |
 | N. Guideline watch and content updates | 0 | 14 | Not started |
 | V. Verification of v1 content against the textbooks | 3 | 98 | In progress |
 | R. Continuous improvement loop | 0 | 3 | Not started |
@@ -535,7 +535,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | M-J12.1 Setups: Jaffe 12.1 Pediatric Neurosurgery | done | 2fddad9; expo/tests/case-setups.test.ts "M-J12.1 pediatric neurosurgery setups carry Jaffe's key facts" | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines 6 setups (craniosynostosis, myelomeningocele, tethered cord, neuroendoscopy, pediatric AVM, vein of Galen); source jaffe6-12.1; TESTFLIGHT item 92 |
 | M-J12.2 Setups: Jaffe 12.2 Pediatric Ophthalmic Surgery | done | 905c35c; expo/tests/case-setups.test.ts "M-J12.2 pediatric ophthalmic setups carry Jaffe's key facts" | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines 3 setups (strabismus, ROP laser/EUA, pediatric vitrectomy and open globe); source jaffe6-12.2; TESTFLIGHT item 93 |
 | M-J12.3 Setups: Jaffe 12.3 Pediatric Otolaryngology | done | c7efe35; expo/tests/case-setups.test.ts "M-J12.3 pediatric otolaryngology setups carry Jaffe's key facts" | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines 6 new setups (airway foreign body, pediatric laryngoscopy, deep neck abscess, branchial cleft cyst, LTR/CTR, choanal atresia); myringotomy, tonsillectomy and tracheostomy (3.0 pages) extended with labeled 12.3 additions; source jaffe6-12.3; TESTFLIGHT item 94 |
-| M-J12.4 Setups: Jaffe 12.4 Pediatric Cardiovascular Surgery | in progress | 281d2ac | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines batch 1 of 2: ASD, AV canal, VSD, PDA, coarctation, tetralogy (6 setups); batch 2 TAPVC, TGA, truncus, tricuspid atresia/Fontan, DORV, HLHS |
+| M-J12.4 Setups: Jaffe 12.4 Pediatric Cardiovascular Surgery | done | 070b680; 281d2ac; tests/case-setups.test.ts 'M-J12.4 pediatric cardiac setups carry Jaffe's key facts' | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines batch 1 of 2: ASD, AV canal, VSD, PDA, coarctation, tetralogy (6 setups); batch 2 TAPVC, TGA, truncus, tricuspid atresia/Fontan, DORV, HLHS 14 new setups (ASD, AVSD, VSD, PDA, coarctation, TOF, TAPVC, TGA, truncus, BT/PA band, Glenn, Fontan, DORV, Norwood); TestFlight item 95 |
 | M-J12.5 Setups: Jaffe 12.5 Pediatric General Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
 | M-J12.6 Setups: Jaffe 12.6 Pediatric Urology | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
 | M-J12.7 Setups: Jaffe 12.7 Pediatric Orthopedic Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
