@@ -26,7 +26,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | N. Guideline watch and content updates | 0 | 14 | Not started |
 | V. Verification of v1 content against the textbooks | 3 | 98 | In progress |
 | R. Continuous improvement loop | 0 | 3 | Not started |
-| K. Further ideation (evaluate and rank) | 1 | 16 | In progress |
+| K. Further ideation (evaluate and rank) | 1 | 17 | In progress |
 | L. Hardening and release | 0 | 16 | Not started; 2 blocked |
 
 **Next row:** Phase B, row "B-29b Siri: verify the Apple platform facts in the memo" (in progress)
@@ -697,6 +697,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | K-14 Case videos for blocks | todo |  | Evaluate licensing and production |
 | K-15 Pricing and packaging memo | todo |  | D-24: $50 per seat, $200–1,000 institutional seat and data, freemium boundary; what stays free (D-03); nothing paywalled until the owner turns it on |
 | K-16 MELD and PELD calculators (evaluate) | todo |  | D-19 (4 Dec 2026, 48th): Jaffe 13.1 (TIPS) and 12.9 (pediatric liver transplant) use MELD and PELD for risk and allocation; the app has neither. Evaluate value for residents and cite UNOS formulas before building; asked in TESTFLIGHT-REVIEW item 101 |
+| K-17 Emergency procedure cards on the OR tab (evaluate) | todo |  | D-19 (4 Dec 2026, 48th): the four Jaffe 15.0 cards (cricothyrotomy, pericardiocentesis, needle thoracostomy, IO) sit in the case setup library; owner asked in TESTFLIGHT-REVIEW item 104 whether they belong beside the crisis cards |
 
 ### Phase L. Hardening and release
 
