@@ -7801,6 +7801,7 @@ export const caseSetups: CaseSetup[] = [
       "Hb/Hct if hemorrhage occurred; multimodal analgesia; dexamethasone and ondansetron; shoulder pain after laparoscopy.",
     sources: ["jaffe6-8.2"],
     related: [
+      "setup-lap-adnexal",
       "setup-pelvic-laparotomy",
       "setup-dilation-curettage",
       "hemorrhage",
@@ -7910,6 +7911,7 @@ export const caseSetups: CaseSetup[] = [
       "Nonopioid-first analgesia, epidural opioid if a catheter is used, PCA; dexamethasone and ondansetron; Hct; CXR if a central line was placed. Early feeding, Foley removal and mobilization; DVT prophylaxis.",
     sources: ["jaffe6-8.2"],
     related: [
+      "setup-lap-hysterectomy",
       "setup-pelvic-laparotomy",
       "setup-uterine-cancer-staging",
       "setup-infertility-surgery",
@@ -7951,6 +7953,7 @@ export const caseSetups: CaseSetup[] = [
       "Rapid change to oral analgesia; regional analgesia, IV opioids or ketorolac; dexamethasone and ondansetron. Early feeding, catheter plan, mobilization; DVT prophylaxis. Delayed voiding is common after anterior repair.",
     sources: ["jaffe6-8.2"],
     related: [
+      "setup-lap-sacrocolpopexy",
       "setup-stress-incontinence",
       "setup-gyn-hysterectomy",
       "setup-pelvic-laparotomy",
@@ -8263,6 +8266,188 @@ export const caseSetups: CaseSetup[] = [
       "Extubate fully awake. IV acetaminophen; oxycodone or IV morphine or hydromorphone; avoid NSAIDs with significant bleeding; ondansetron. Hct and coagulation; ICU and ventilation for ARDS; watch renal function.",
     sources: ["jaffe6-8.3"],
     related: ["setup-retained-placenta", "setup-postpartum-hemorrhage"],
+  },
+  {
+    id: "setup-lap-endometriosis",
+    title: "Laparoscopic surgery for endometriosis (± robotic): case setup",
+    aliases: [
+      "endometriosis excision",
+      "laparoscopic endometriosis",
+      "deep infiltrating endometriosis",
+      "DIE",
+      "endometrioma cystectomy",
+      "bladder endometriosis",
+      "diaphragmatic endometriosis",
+      "thoracic endometriosis",
+    ],
+    summary:
+      "GETA in steep Trendelenburg, often for chronic pelvic pain (consider ketamine); large hydrodissection volumes can be absorbed; diaphragmatic or thoracic disease may need one-lung ventilation with a VATS; ureter, bladder and bowel injury risks.",
+    jaffeSection: "8.4",
+    procedure:
+      "Entry is the most hazardous step: over half of bowel and major vessel injuries happen at the first port, and entry complications rise with each attempt. Foley and OG/NG tube first; Veress needle (most gynecologic laparoscopies) or direct trocar through an infraumbilical incision with the abdomen lifted; Palmer point (left midclavicular line below the costal margin) when prior surgery suggests umbilical adhesions; two 5 mm lateral ports and a suprapubic port under vision, avoiding the inferior epigastric vessels. CO₂ laser with hydrodissection (LR or saline into the retroperitoneum) excises implants with a 1–2 cm margin after the ureters and vessels are identified; endometriomas are shelled out with dilute vasopressin hydrodissection and bipolar hemostasis; bladder lesions may need cystoscopy, ureteral stents and segmental resection (catheter 7–14 days); appendectomy with a stapler (metronidazole added); the diaphragm is inspected in steep reverse Trendelenburg, and symptomatic diaphragmatic or lung disease is excised, sometimes with concurrent VATS and a chest tube afterward. Robotic cases take longer, in steep Trendelenburg throughout. Ovarian disease 45 min–3 h, pelvic/GI/GU 1–4 h; blood loss minimal; cefoxitin or cefazolin 2 g IV. Conversion to laparotomy 0.42%; vascular injury 0.2–0.4/1000, bowel injury 0.4/1000; venous gas embolism and peroneal nerve injury listed. Mild disease goes home from PACU, otherwise day 1–2; pain score 4–8.",
+    preop:
+      "Reproductive-age women (20s–40s) with pelvic pain, infertility, dysmenorrhea or dyspareunia; GU disease can obstruct the ureters (hydronephrosis, renal insufficiency); catamenial chest pain, dyspnea, hemoptysis or pneumothorax suggest thoracic endometriosis. Laparoscopic physiology: CO₂ insufflation raises intraabdominal pressure; patients without significant lung disease tolerate it well, but diaphragmatic hernia or advanced pulmonary disease makes the laparoscopic approach riskier. Insufflation (Jaffe quotes 14–22 mm Hg) raises SVR and lowers venous return, and hypercarbia promotes arrhythmias. High BMI makes steep Trendelenburg harder; prior pelvic or abdominal surgery, endometriosis or PID may force conversion to laparotomy. Raised abdominal pressure plus head-down tilt raises aspiration risk; normal fasting rules apply and mechanical bowel prep is not advised. Labs: electrolytes, Hb/Hct, type and screen or cross (especially if anemic), others per history. Premedication: midazolam 1–2 mg IV; acetaminophen 650–1000 mg, gabapentin 300–600 mg and/or celecoxib 400 mg PO; aprepitant 40 mg PO for a history of severe PONV.",
+    room: "Standard monitors and Foley catheter. IV 18–16 gauge × 1–2; balanced salt solution 2–6 mL/kg/h. OG or NG tube to decompress the stomach before trocar insertion. Blood loss is usually minimal but can be significant: discuss with the surgeon beforehand. Cystoscope, ureteral stents and proctoscope or sigmoidoscope for GU and GI disease.",
+    airway:
+      "GETA (general endotracheal anesthesia) with standard induction. Decompress the stomach with an OG or NG tube before the first trocar to avoid trocar injury to the stomach; full relaxation helps initial trocar insertion. For excision of diaphragmatic or thoracic endometriosis, plan one-lung ventilation of the unaffected side with a double-lumen tube or bronchial blocker.",
+    maintenance:
+      "Standard maintenance; relaxation helps initial trocar insertion and may help throughout. Ketamine 0.5 mg/kg then 5 mcg/kg/min for chronic pain patients. ERAS: opioid-sparing multimodal analgesia, normothermia, euvolemia with balanced salt solution, PONV prophylaxis, antibiotics before incision. Large irrigation and hydrodissection volumes can be absorbed (overload, CHF, edema): account for all fluid in and out and titrate IV fluid to euvolemia. Pneumoperitoneum can cause subcutaneous or mediastinal emphysema, pneumothorax, CO₂ retention, gas embolism after venous injury and arrhythmias; HR, MAP, PVR and SVR rise while vital capacity, venous return, preload and cardiac output fall, which advanced heart or lung disease may not tolerate. Bradyarrhythmias can be profound: stop surgery, consider releasing the pneumoperitoneum, and give atropine 0.5 mg or glycopyrrolate 0.2–0.4 mg if persistent or severe. Emergence: standard; dexamethasone and ondansetron. Electrocautery near the heart during diaphragmatic work can trigger arrhythmias.",
+    positioning:
+      "Dorsal lithotomy in Allen stirrups with steep Trendelenburg. Pad pressure points and protect the eyes; limit hip abduction and external rotation (sciatic and femoral nerve injury); pad and secure knees and heels; watch hands and fingers with the arms tucked, and relieve brachial plexus stress if the arms are out. Long cases raise neuropathy risk. Steep reverse Trendelenburg to inspect or treat the diaphragm.",
+    concerns:
+      "Most complications happen at abdominal access: major vessel injury (can be catastrophic or fatal) and bowel or bladder injury that may show only after surgery. Also pneumoperitoneum effects, profound bradycardia, abdominal wall hematoma, positioning nerve injury, hypothermia and fluid overload from absorbed irrigation. Ureteral, bladder and bowel injury in deep disease; pneumothorax or hemothorax and diaphragmatic fenestration with diaphragmatic surgery.",
+    postop:
+      "Very high PONV risk; VTE prophylaxis; prevent hypothermia. Ketorolac 15–30 mg IV at closing ± local anesthetic in the wounds; acetaminophen 1000 mg PO/IV every 8 h, ± gabapentin 100–200 mg PO three times daily, ibuprofen 200–800 mg PO/IV every 6 h, hydromorphone 0.2–0.5 mg IV for breakthrough pain. Shoulder pain from diaphragmatic irritation is common. Early feeding, Foley removal and walking. Chest tube after diaphragmatic or VATS excision; antibiotics while a bladder catheter stays in.",
+    sources: ["jaffe6-8.4"],
+    related: ["setup-lap-hysterectomy", "setup-vats", "setup-lap-appendectomy"],
+  },
+  {
+    id: "setup-lap-adnexal",
+    title:
+      "Laparoscopy for ectopic pregnancy or adnexal mass (salpingostomy, salpingectomy, hydrosalpinx, tubo-ovarian abscess): case setup",
+    aliases: [
+      "laparoscopic salpingostomy",
+      "laparoscopic salpingectomy",
+      "unruptured ectopic",
+      "adnexal mass laparoscopy",
+      "hydrosalpinx",
+      "tubo-ovarian abscess drainage",
+      "TOA",
+    ],
+    summary:
+      "Rapid sequence induction for ectopic pregnancy; assess for hypovolemia and cross-match 2 units; dilute vasopressin injected into the mesosalpinx can cause acute hypertension and bradycardia if it enters a vessel.",
+    jaffeSection: "8.4",
+    procedure:
+      "Ectopic pregnancy (1–2% of pregnancies; 95–97% ampullary): surgery when too large for methotrexate (over 3.5 cm, β-hCG over 5000 or embryonic cardiac motion) in a stable patient. Ruptured tubes are managed laparoscopically if bleeding has stopped or can be controlled: cautery, forceful irrigation and large-bore suction of clot; minilaparotomy for large products. Unruptured: dilute vasopressin (Jaffe: 50 IU in 100 mL saline, 5–7 mL) into the mesosalpinx, then linear salpingostomy; salpingectomy for ruptured or isthmic pregnancy or a badly damaged tube. Hydrosalpinx: salpingectomy before IVF. Tubo-ovarian abscess: laparoscopic drainage and adhesiolysis when antibiotics and percutaneous drainage fail. Entry is the most hazardous step: over half of bowel and major vessel injuries happen at the first port, and entry complications rise with each attempt. Foley and OG/NG tube first; Veress needle (most gynecologic laparoscopies) or direct trocar through an infraumbilical incision with the abdomen lifted; Palmer point (left midclavicular line below the costal margin) when prior surgery suggests umbilical adhesions; two 5 mm lateral ports and a suprapubic port under vision, avoiding the inferior epigastric vessels. 45 min–2 h; blood loss about 100 mL, severe if ruptured; cefoxitin 1–2 g IV. Conversion 4.2/1000; mortality of ectopic pregnancy 5/1000; pain score 3–5.",
+    preop:
+      "Consider preoperative hypovolemia with acute bleeding (ruptured ectopic) and the fasting status of an emergent patient. Hb/Hct; cross-match 2 units of RBCs. Laparoscopic physiology: CO₂ insufflation raises intraabdominal pressure; patients without significant lung disease tolerate it well, but diaphragmatic hernia or advanced pulmonary disease makes the laparoscopic approach riskier. Insufflation (Jaffe quotes 14–22 mm Hg) raises SVR and lowers venous return, and hypercarbia promotes arrhythmias. High BMI makes steep Trendelenburg harder; prior pelvic or abdominal surgery, endometriosis or PID may force conversion to laparotomy. Raised abdominal pressure plus head-down tilt raises aspiration risk; normal fasting rules apply and mechanical bowel prep is not advised. Labs: electrolytes, Hb/Hct, type and screen or cross (especially if anemic), others per history. Premedication: midazolam 1–2 mg IV; acetaminophen 650–1000 mg, gabapentin 300–600 mg and/or celecoxib 400 mg PO; aprepitant 40 mg PO for a history of severe PONV.",
+    room: "Standard monitors and Foley catheter. IV 18–16 gauge × 1–2; balanced salt solution 2–6 mL/kg/h. OG or NG tube to decompress the stomach before trocar insertion. Blood loss is usually minimal but can be significant: discuss with the surgeon beforehand. IV access sized to the bleeding risk; cross-matched blood available.",
+    airway:
+      "GETA (general endotracheal anesthesia) with standard induction. Decompress the stomach with an OG or NG tube before the first trocar to avoid trocar injury to the stomach; full relaxation helps initial trocar insertion. Rapid sequence induction is usually indicated for ectopic pregnancy.",
+    maintenance:
+      "Standard maintenance; relaxation helps initial trocar insertion and may help throughout. Ketamine 0.5 mg/kg then 5 mcg/kg/min for chronic pain patients. ERAS: opioid-sparing multimodal analgesia, normothermia, euvolemia with balanced salt solution, PONV prophylaxis, antibiotics before incision. Large irrigation and hydrodissection volumes can be absorbed (overload, CHF, edema): account for all fluid in and out and titrate IV fluid to euvolemia. Pneumoperitoneum can cause subcutaneous or mediastinal emphysema, pneumothorax, CO₂ retention, gas embolism after venous injury and arrhythmias; HR, MAP, PVR and SVR rise while vital capacity, venous return, preload and cardiac output fall, which advanced heart or lung disease may not tolerate. Bradyarrhythmias can be profound: stop surgery, consider releasing the pneumoperitoneum, and give atropine 0.5 mg or glycopyrrolate 0.2–0.4 mg if persistent or severe. Emergence: standard; dexamethasone and ondansetron. Watch BP and HR while the surgeon injects vasopressin: intravascular injection can cause acute hypertension, bradycardia or death.",
+    positioning:
+      "Dorsal lithotomy in Allen stirrups with steep Trendelenburg. Pad pressure points and protect the eyes; limit hip abduction and external rotation (sciatic and femoral nerve injury); pad and secure knees and heels; watch hands and fingers with the arms tucked, and relieve brachial plexus stress if the arms are out. Long cases raise neuropathy risk.",
+    concerns:
+      "Most complications happen at abdominal access: major vessel injury (can be catastrophic or fatal) and bowel or bladder injury that may show only after surgery. Also pneumoperitoneum effects, profound bradycardia, abdominal wall hematoma, positioning nerve injury, hypothermia and fluid overload from absorbed irrigation. Intraperitoneal hemorrhage and hemodynamic instability; vasopressin injection; retained trophoblast.",
+    postop:
+      "Very high PONV risk; VTE prophylaxis; prevent hypothermia. Ketorolac 15–30 mg IV at closing ± local anesthetic in the wounds; acetaminophen 1000 mg PO/IV every 8 h, ± gabapentin 100–200 mg PO three times daily, ibuprofen 200–800 mg PO/IV every 6 h, hydromorphone 0.2–0.5 mg IV for breakthrough pain. Shoulder pain from diaphragmatic irritation is common. Early feeding, Foley removal and walking. Often overnight observation; quantitative β-hCG until undetectable to exclude retained trophoblast.",
+    sources: ["jaffe6-8.4"],
+    related: [
+      "setup-ectopic-pregnancy",
+      "setup-oocyte-retrieval",
+      "hemorrhage",
+    ],
+  },
+  {
+    id: "setup-lap-myomectomy",
+    title: "Laparoscopic myomectomy: case setup",
+    aliases: [
+      "myomectomy",
+      "laparoscopic myomectomy",
+      "fibroids",
+      "leiomyoma",
+      "laparoscopically assisted myomectomy",
+      "LAM",
+    ],
+    summary:
+      "Often anemic from menorrhagia; blood loss 100–600 mL and sometimes severe; the surgeon injects dilute vasopressin into the myometrium, and intravascular vasopressin can cause hypertension, myocardial ischemia, arrhythmias or cardiac arrest.",
+    jaffeSection: "8.4",
+    procedure:
+      "For women keeping fertility; goals are limiting blood loss, adhesions and loss of uterine wall integrity. GnRH analogues for 3–6 months may shrink large fibroids. Entry is the most hazardous step: over half of bowel and major vessel injuries happen at the first port, and entry complications rise with each attempt. Foley and OG/NG tube first; Veress needle (most gynecologic laparoscopies) or direct trocar through an infraumbilical incision with the abdomen lifted; Palmer point (left midclavicular line below the costal margin) when prior surgery suggests umbilical adhesions; two 5 mm lateral ports and a suprapubic port under vision, avoiding the inferior epigastric vessels. Dilute vasopressin (table: 1 IU in 100 mL LR) into the base of a pedunculated stalk (3–5 mL) or between myometrium and pseudocapsule; serosal incision with CO₂ laser or monopolar needle, vessels coagulated, defect closed in layers. Specimen removed by hand morcellation, minilaparotomy or posterior culdotomy; laparoscopically assisted myomectomy for a large uterus. 1–4 h; blood loss 100–600 mL; cefoxitin 1–2 g IV. Morbidity 1.3–5.9%: bleeding and transfusion, GI/GU injury, uteroperitoneal fistula, adhesions; uterine rupture in later pregnancy 2%, and cesarean delivery if the cavity was entered. Usually home from PACU; pain score 4–6.",
+    preop:
+      "Fibroids affect 20–25% of reproductive-age women; menorrhagia often causes profound anemia. Laparoscopic physiology: CO₂ insufflation raises intraabdominal pressure; patients without significant lung disease tolerate it well, but diaphragmatic hernia or advanced pulmonary disease makes the laparoscopic approach riskier. Insufflation (Jaffe quotes 14–22 mm Hg) raises SVR and lowers venous return, and hypercarbia promotes arrhythmias. High BMI makes steep Trendelenburg harder; prior pelvic or abdominal surgery, endometriosis or PID may force conversion to laparotomy. Raised abdominal pressure plus head-down tilt raises aspiration risk; normal fasting rules apply and mechanical bowel prep is not advised. Labs: electrolytes, Hb/Hct, type and screen or cross (especially if anemic), others per history. Premedication: midazolam 1–2 mg IV; acetaminophen 650–1000 mg, gabapentin 300–600 mg and/or celecoxib 400 mg PO; aprepitant 40 mg PO for a history of severe PONV.",
+    room: "Standard monitors and Foley catheter. IV 18–16 gauge × 1–2; balanced salt solution 2–6 mL/kg/h. OG or NG tube to decompress the stomach before trocar insertion. Blood loss is usually minimal but can be significant: discuss with the surgeon beforehand.",
+    airway:
+      "GETA (general endotracheal anesthesia) with standard induction. Decompress the stomach with an OG or NG tube before the first trocar to avoid trocar injury to the stomach; full relaxation helps initial trocar insertion.",
+    maintenance:
+      "Standard maintenance; relaxation helps initial trocar insertion and may help throughout. Ketamine 0.5 mg/kg then 5 mcg/kg/min for chronic pain patients. ERAS: opioid-sparing multimodal analgesia, normothermia, euvolemia with balanced salt solution, PONV prophylaxis, antibiotics before incision. Large irrigation and hydrodissection volumes can be absorbed (overload, CHF, edema): account for all fluid in and out and titrate IV fluid to euvolemia. Pneumoperitoneum can cause subcutaneous or mediastinal emphysema, pneumothorax, CO₂ retention, gas embolism after venous injury and arrhythmias; HR, MAP, PVR and SVR rise while vital capacity, venous return, preload and cardiac output fall, which advanced heart or lung disease may not tolerate. Bradyarrhythmias can be profound: stop surgery, consider releasing the pneumoperitoneum, and give atropine 0.5 mg or glycopyrrolate 0.2–0.4 mg if persistent or severe. Emergence: standard; dexamethasone and ondansetron. Watch BP, ECG and HR during vasopressin injection: intravascular vasopressin can cause hypertension, myocardial ischemia, arrhythmias or cardiac arrest.",
+    positioning:
+      "Dorsal lithotomy in Allen stirrups with steep Trendelenburg. Pad pressure points and protect the eyes; limit hip abduction and external rotation (sciatic and femoral nerve injury); pad and secure knees and heels; watch hands and fingers with the arms tucked, and relieve brachial plexus stress if the arms are out. Long cases raise neuropathy risk. Steep Trendelenburg moves bowel out of the pelvis; fluid tracking to the upper abdomen is suctioned when the tilt is reversed.",
+    concerns:
+      "Most complications happen at abdominal access: major vessel injury (can be catastrophic or fatal) and bowel or bladder injury that may show only after surgery. Also pneumoperitoneum effects, profound bradycardia, abdominal wall hematoma, positioning nerve injury, hypothermia and fluid overload from absorbed irrigation. Severe bleeding with transfusion, vasopressin effects, conversion to laparotomy.",
+    postop:
+      "Very high PONV risk; VTE prophylaxis; prevent hypothermia. Ketorolac 15–30 mg IV at closing ± local anesthetic in the wounds; acetaminophen 1000 mg PO/IV every 8 h, ± gabapentin 100–200 mg PO three times daily, ibuprofen 200–800 mg PO/IV every 6 h, hydromorphone 0.2–0.5 mg IV for breakthrough pain. Shoulder pain from diaphragmatic irritation is common. Early feeding, Foley removal and walking. Clear liquids on the day of surgery; occasionally a 24 h stay.",
+    sources: ["jaffe6-8.4"],
+    related: [
+      "setup-lap-hysterectomy",
+      "setup-hysteroscopy",
+      "setup-infertility-surgery",
+    ],
+  },
+  {
+    id: "setup-lap-hysterectomy",
+    title:
+      "Laparoscopic hysterectomy (TLH, LAVH, supracervical, ± culdoplasty): case setup",
+    aliases: [
+      "total laparoscopic hysterectomy",
+      "TLH",
+      "LAVH",
+      "laparoscopically assisted vaginal hysterectomy",
+      "laparoscopic supracervical hysterectomy",
+      "VALH",
+      "culdoplasty",
+    ],
+    summary:
+      "GETA in steep Trendelenburg for 2–6 h; blood loss 100–800 mL; pneumoperitoneum is lost during contained morcellation; cystoscopy at the end checks the ureters and bladder.",
+    jaffeSection: "8.4",
+    procedure:
+      "Indications: fibroids, cancer, ovarian tumors, abnormal bleeding, adenomyosis, pain or adhesions, endometriosis, prolapse. TLH (all steps laparoscopic), LAVH (finished vaginally), VALH or supracervical. Entry is the most hazardous step: over half of bowel and major vessel injuries happen at the first port, and entry complications rise with each attempt. Foley and OG/NG tube first; Veress needle (most gynecologic laparoscopies) or direct trocar through an infraumbilical incision with the abdomen lifted; Palmer point (left midclavicular line below the costal margin) when prior surgery suggests umbilical adhesions; two 5 mm lateral ports and a suprapubic port under vision, avoiding the inferior epigastric vessels. Ureters traced (dissected retroperitoneally if scarred), utero-ovarian or infundibulopelvic pedicles and uterine vessels desiccated and cut, bladder dissected off the cervix. No intracorporeal power morcellation (occult cancer spread); a large uterus is hand-morcellated in a bag through the vagina or a minilaparotomy, losing the pneumoperitoneum. A sponge-filled glove in the vagina holds the pneumoperitoneum during colpotomy; cuff closed laparoscopically. Severe endometriosis: hypogastric artery clipping, sigmoidoscopy or proctoscopy, ureteral stents. Culdoplasty (McCall, Moschcowitz, Halban) risks ureteral obstruction: phenazopyridine beforehand and cystoscopy afterward. 2–6 h; blood loss 100–800 mL; cefoxitin 2 g IV. Conversion 4.2/1000; urinary and ureteral trauma 1.6%. Pain score 4–9.",
+    preop:
+      "Ages 30s–90s; abnormal bleeding may cause severe anemia; review nutritional status. Laparoscopic physiology: CO₂ insufflation raises intraabdominal pressure; patients without significant lung disease tolerate it well, but diaphragmatic hernia or advanced pulmonary disease makes the laparoscopic approach riskier. Insufflation (Jaffe quotes 14–22 mm Hg) raises SVR and lowers venous return, and hypercarbia promotes arrhythmias. High BMI makes steep Trendelenburg harder; prior pelvic or abdominal surgery, endometriosis or PID may force conversion to laparotomy. Raised abdominal pressure plus head-down tilt raises aspiration risk; normal fasting rules apply and mechanical bowel prep is not advised. Labs: electrolytes, Hb/Hct, type and screen or cross (especially if anemic), others per history. Premedication: midazolam 1–2 mg IV; acetaminophen 650–1000 mg, gabapentin 300–600 mg and/or celecoxib 400 mg PO; aprepitant 40 mg PO for a history of severe PONV.",
+    room: "Standard monitors and Foley catheter. IV 18–16 gauge × 1–2; balanced salt solution 2–6 mL/kg/h. OG or NG tube to decompress the stomach before trocar insertion. Blood loss is usually minimal but can be significant: discuss with the surgeon beforehand. Cystoscope; ureteral stents and sigmoidoscope for extensive ureterolysis or endometriosis.",
+    airway:
+      "GETA (general endotracheal anesthesia) with standard induction. Decompress the stomach with an OG or NG tube before the first trocar to avoid trocar injury to the stomach; full relaxation helps initial trocar insertion.",
+    maintenance:
+      "Standard maintenance; relaxation helps initial trocar insertion and may help throughout. Ketamine 0.5 mg/kg then 5 mcg/kg/min for chronic pain patients. ERAS: opioid-sparing multimodal analgesia, normothermia, euvolemia with balanced salt solution, PONV prophylaxis, antibiotics before incision. Large irrigation and hydrodissection volumes can be absorbed (overload, CHF, edema): account for all fluid in and out and titrate IV fluid to euvolemia. Pneumoperitoneum can cause subcutaneous or mediastinal emphysema, pneumothorax, CO₂ retention, gas embolism after venous injury and arrhythmias; HR, MAP, PVR and SVR rise while vital capacity, venous return, preload and cardiac output fall, which advanced heart or lung disease may not tolerate. Bradyarrhythmias can be profound: stop surgery, consider releasing the pneumoperitoneum, and give atropine 0.5 mg or glycopyrrolate 0.2–0.4 mg if persistent or severe. Emergence: standard; dexamethasone and ondansetron. Phenazopyridine is given before culdoplasty to show ureteral jets at cystoscopy.",
+    positioning:
+      "Dorsal lithotomy in Allen stirrups with steep Trendelenburg. Pad pressure points and protect the eyes; limit hip abduction and external rotation (sciatic and femoral nerve injury); pad and secure knees and heels; watch hands and fingers with the arms tucked, and relieve brachial plexus stress if the arms are out. Long cases raise neuropathy risk. Return to dorsal lithotomy for vaginal culdoplasty.",
+    concerns:
+      "Most complications happen at abdominal access: major vessel injury (can be catastrophic or fatal) and bowel or bladder injury that may show only after surgery. Also pneumoperitoneum effects, profound bradycardia, abdominal wall hematoma, positioning nerve injury, hypothermia and fluid overload from absorbed irrigation. Bleeding and ureteral injury at the cardinal ligaments and uterine vessels; inadvertent cystotomy after cesarean section or myomectomy; rectal injury with culdoplasty.",
+    postop:
+      "Very high PONV risk; VTE prophylaxis; prevent hypothermia. Ketorolac 15–30 mg IV at closing ± local anesthetic in the wounds; acetaminophen 1000 mg PO/IV every 8 h, ± gabapentin 100–200 mg PO three times daily, ibuprofen 200–800 mg PO/IV every 6 h, hydromorphone 0.2–0.5 mg IV for breakthrough pain. Shoulder pain from diaphragmatic irritation is common. Early feeding, Foley removal and walking. Usually home from PACU, occasionally a 24 h stay.",
+    sources: ["jaffe6-8.4"],
+    related: [
+      "setup-gyn-hysterectomy",
+      "setup-robotic-gyn-oncology",
+      "setup-lap-endometriosis",
+    ],
+  },
+  {
+    id: "setup-lap-sacrocolpopexy",
+    title:
+      "Laparoscopic or robotic sacrocolpopexy (vaginal vault suspension): case setup",
+    aliases: [
+      "laparoscopic sacrocolpopexy",
+      "robotic sacrocolpopexy",
+      "vaginal vault suspension",
+      "laparoscopic vault suspension",
+      "pelvic organ prolapse laparoscopy",
+    ],
+    summary:
+      "Older women in steep Trendelenburg for 2–6 h under GA; blood loss 100–800 mL; presacral dissection near the middle sacral vessels, right ureter and sigmoid.",
+    jaffeSection: "8.4",
+    procedure:
+      "Standard surgery for uterine or stage II–IV vault prolapse and recurrence after earlier repair, especially in younger sexually active patients. Entry is the most hazardous step: over half of bowel and major vessel injuries happen at the first port, and entry complications rise with each attempt. Foley and OG/NG tube first; Veress needle (most gynecologic laparoscopies) or direct trocar through an infraumbilical incision with the abdomen lifted; Palmer point (left midclavicular line below the costal margin) when prior surgery suggests umbilical adhesions; two 5 mm lateral ports and a suprapubic port under vision, avoiding the inferior epigastric vessels. If the uterus is present, supracervical hysterectomy (less mesh erosion). Bladder and rectum dissected off the vagina (vasopressin injection may be used), presacral peritoneum opened down to the anterior longitudinal ligament avoiding the middle sacral vessels, right ureter and sigmoid colon; Y-shaped mesh sutured to the anterior and posterior vagina and to the anterior longitudinal ligament, then covered with peritoneum. Cystoscopy if a hysterectomy was done. 2–6 h; blood loss 100–800 mL; cefoxitin 1–2 g IV. Complications: mesh or suture erosion, dyspareunia, changes in bowel or bladder function, urinary and ureteral trauma 1.6%. Pain score 4–9.",
+    preop:
+      "Usually older women with cystocele, rectocele or enterocele; assess comorbidities and tolerance of a long steep Trendelenburg case. Laparoscopic physiology: CO₂ insufflation raises intraabdominal pressure; patients without significant lung disease tolerate it well, but diaphragmatic hernia or advanced pulmonary disease makes the laparoscopic approach riskier. Insufflation (Jaffe quotes 14–22 mm Hg) raises SVR and lowers venous return, and hypercarbia promotes arrhythmias. High BMI makes steep Trendelenburg harder; prior pelvic or abdominal surgery, endometriosis or PID may force conversion to laparotomy. Raised abdominal pressure plus head-down tilt raises aspiration risk; normal fasting rules apply and mechanical bowel prep is not advised. Labs: electrolytes, Hb/Hct, type and screen or cross (especially if anemic), others per history. Premedication: midazolam 1–2 mg IV; acetaminophen 650–1000 mg, gabapentin 300–600 mg and/or celecoxib 400 mg PO; aprepitant 40 mg PO for a history of severe PONV.",
+    room: "Standard monitors and Foley catheter. IV 18–16 gauge × 1–2; balanced salt solution 2–6 mL/kg/h. OG or NG tube to decompress the stomach before trocar insertion. Blood loss is usually minimal but can be significant: discuss with the surgeon beforehand.",
+    airway:
+      "GETA (general endotracheal anesthesia) with standard induction. Decompress the stomach with an OG or NG tube before the first trocar to avoid trocar injury to the stomach; full relaxation helps initial trocar insertion. (Jaffe 8.2 gives GA for laparoscopic and robotic cases.)",
+    maintenance:
+      "Standard maintenance; relaxation helps initial trocar insertion and may help throughout. Ketamine 0.5 mg/kg then 5 mcg/kg/min for chronic pain patients. ERAS: opioid-sparing multimodal analgesia, normothermia, euvolemia with balanced salt solution, PONV prophylaxis, antibiotics before incision. Large irrigation and hydrodissection volumes can be absorbed (overload, CHF, edema): account for all fluid in and out and titrate IV fluid to euvolemia. Pneumoperitoneum can cause subcutaneous or mediastinal emphysema, pneumothorax, CO₂ retention, gas embolism after venous injury and arrhythmias; HR, MAP, PVR and SVR rise while vital capacity, venous return, preload and cardiac output fall, which advanced heart or lung disease may not tolerate. Bradyarrhythmias can be profound: stop surgery, consider releasing the pneumoperitoneum, and give atropine 0.5 mg or glycopyrrolate 0.2–0.4 mg if persistent or severe. Emergence: standard; dexamethasone and ondansetron. Watch BP and HR if the surgeon injects vasopressin during the vaginal dissection.",
+    positioning:
+      "Dorsal lithotomy in Allen stirrups with steep Trendelenburg. Pad pressure points and protect the eyes; limit hip abduction and external rotation (sciatic and femoral nerve injury); pad and secure knees and heels; watch hands and fingers with the arms tucked, and relieve brachial plexus stress if the arms are out. Long cases raise neuropathy risk.",
+    concerns:
+      "Most complications happen at abdominal access: major vessel injury (can be catastrophic or fatal) and bowel or bladder injury that may show only after surgery. Also pneumoperitoneum effects, profound bradycardia, abdominal wall hematoma, positioning nerve injury, hypothermia and fluid overload from absorbed irrigation. Presacral bleeding from the middle sacral vessels; ureteral and sigmoid injury.",
+    postop:
+      "Very high PONV risk; VTE prophylaxis; prevent hypothermia. Ketorolac 15–30 mg IV at closing ± local anesthetic in the wounds; acetaminophen 1000 mg PO/IV every 8 h, ± gabapentin 100–200 mg PO three times daily, ibuprofen 200–800 mg PO/IV every 6 h, hydromorphone 0.2–0.5 mg IV for breakthrough pain. Shoulder pain from diaphragmatic irritation is common. Early feeding, Foley removal and walking. Usually home from PACU, occasionally a 24 h stay.",
+    sources: ["jaffe6-8.4", "jaffe6-8.2"],
+    related: [
+      "setup-prolapse-repair",
+      "setup-stress-incontinence",
+      "setup-lap-hysterectomy",
+    ],
   },
 ];
 

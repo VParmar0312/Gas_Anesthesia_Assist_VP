@@ -770,6 +770,21 @@ Object.assign(sources, {
   },
 });
 
+// M-J8.4 laparoscopic gynecologic procedures (read 5 December 2026; file 1676_).
+Object.assign(sources, {
+  "jaffe6-8.4": {
+    id: "jaffe6-8.4",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., section 8.4 (Laparoscopic Procedures with and without Robotic Assistance for Gynecologic Surgery)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; endometriosis, ectopic pregnancy or adnexal mass, myomectomy, hysterectomy, vaginal vault suspension",
+    url: "",
+    checked: "2026-12-05",
+    scope:
+      "Laparoscopic entry and its injuries, pneumoperitoneum physiology in steep Trendelenburg, vasopressin injection hazards, irrigation fluid absorption, bradyarrhythmia treatment, rapid sequence induction for ectopic pregnancy, multimodal analgesia and ERAS",
+  },
+});
+
 // M-J1.4 carotid endarterectomy (read 3 December 2026; file 300_).
 Object.assign(sources, {
   "jaffe6-1.4": {

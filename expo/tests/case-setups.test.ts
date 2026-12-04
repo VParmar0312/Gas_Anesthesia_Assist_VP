@@ -928,3 +928,23 @@ test("M-J8.3 obstetric setups carry Jaffe's key facts", () => {
   assert.match(g("setup-retained-placenta").summary, /NTG 100 mcg IV/);
   assert.equal(caseSetups.filter((x) => x.jaffeSection === "8.3").length, 8);
 });
+
+test("M-J8.4 laparoscopic gynecology setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(g("setup-lap-adnexal").airway, /Rapid sequence induction/);
+  assert.match(g("setup-lap-adnexal").preop, /cross-match 2 units/);
+  assert.match(g("setup-lap-myomectomy").maintenance, /cardiac arrest/);
+  assert.match(
+    g("setup-lap-endometriosis").airway,
+    /double-lumen tube or bronchial blocker/,
+  );
+  assert.match(
+    g("setup-lap-hysterectomy").maintenance,
+    /atropine 0\.5 mg or glycopyrrolate 0\.2–0\.4 mg/,
+  );
+  assert.match(
+    g("setup-lap-sacrocolpopexy").procedure,
+    /middle sacral vessels/,
+  );
+  assert.equal(caseSetups.filter((x) => x.jaffeSection === "8.4").length, 5);
+});
