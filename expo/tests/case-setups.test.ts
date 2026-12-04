@@ -1090,3 +1090,19 @@ test("M-J11.3 craniofacial setups carry Jaffe's key facts", () => {
   assert.match(g("setup-mandibular-osteotomy").maintenance, /wire cutters/);
   assert.equal(caseSetups.filter((x) => x.jaffeSection === "11.3").length, 3);
 });
+
+test("M-J11.4 functional restoration setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(g("setup-free-flap").maintenance, /Hct 30–35%/);
+  assert.match(g("setup-free-flap").room, /no femoral lines with rectus flaps/);
+  assert.match(
+    g("setup-breast-reconstruction").maintenance,
+    /Avoid N₂O during abdominal closure/,
+  );
+  assert.match(
+    g("setup-pressure-sore-reconstruction").maintenance,
+    /clevidipine/,
+  );
+  assert.match(g("setup-extremity-scalp-replantation").procedure, /about 4 h/);
+  assert.equal(caseSetups.filter((x) => x.jaffeSection === "11.4").length, 5);
+});

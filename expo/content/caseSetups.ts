@@ -11779,6 +11779,188 @@ export const caseSetups: CaseSetup[] = [
       "setup-tmj-surgery",
     ],
   },
+  {
+    id: "setup-free-flap",
+    title: "Microsurgical free-flap reconstruction: case setup",
+    aliases: [
+      "free flap",
+      "free tissue transfer",
+      "microvascular reconstruction",
+      "ALT flap",
+      "fibula free flap",
+      "radial forearm free flap",
+      "latissimus free flap",
+      "gracilis free flap",
+    ],
+    summary:
+      "4–12 h with two teams: agree IV and line sites with the surgeon (protect flap vessels), keep the patient warm, full and pain-free, avoid vasoconstrictors and diuretics, Hct 30–35%, ICU for flap checks.",
+    jaffeSection: "11.4",
+    procedure:
+      "Muscle, skin, bone or composite tissue is moved and its artery and vein joined to recipient vessels as small as 1.5 mm under the microscope, then shaped to fill the defect (after cancer, trauma, chronic wounds, congenital defects or burns). Common flaps: head and neck (fibula, radial forearm, scapula, iliac crest, anterolateral thigh, gracilis), breast (TRAM, gluteal, Rubens, tensor fascia lata, latissimus), lower limb (rectus, latissimus, serratus, gracilis). The recipient site sets the position; teams often work together and reposition. Anticoagulation varies (aspirin, dextran, heparin; tPA sometimes at reexploration); thrombosis means reexploration. Cefazolin 2 g IV. Simple flap 4–6 h, complex 8–12 h; blood loss skin 200 mL, muscle 200–500 mL, bone 500–1000 mL; splints and dressings secured before emergence. Soft tissue complications 20–30%; reexploration 5–10%; flap failure 5%; pain score 3–5.",
+    preop:
+      "Four groups: after cancer surgery, after trauma (limb defects), congenital defects (look for congenital heart disease, skeletal deformity and airway problems) and old burns (smoke inhalation lung injury). Chest radiation: pneumonitis to fibrosis, tracheobronchial fibrosis, accelerated atherosclerosis, myocardial fibrosis, pericarditis, valve disease. Chemotherapy: pulmonary fibrosis, infiltrates and effusions (methotrexate, cyclophosphamide, bleomycin), doxorubicin cardiomyopathy (over 550 mg/m², worse with radiation), myelosuppression (CBC with differential and platelets). CXR, PFTs and pulmonary consult as indicated. Standard premedication; acetaminophen 1000 mg PO; aprepitant 40–80 mg for severe PONV history; discuss nerve blocks.",
+    room: "Standard monitors, urine output, core temperature (bladder or esophageal probe); arterial line for long cases needing ABGs and chemistries. Agree every line site with the reconstructive surgeon: no antecubital or in-flap IV with a radial forearm flap, discuss internal jugular lines for neck anastomoses, no femoral lines with rectus flaps (deep inferior epigastric vessels), leg IVs for bilateral breast free flaps. IV 16 gauge × 1; balanced salt 2–4 mL/kg/h goal-directed; warm fluids, humidify gases; microscope.",
+    airway:
+      "GETA with standard induction (no succinylcholine in burn patients). Adjunctive regional anesthesia is an option if the patient will not be anticoagulated (vasodilation is claimed to improve flap flow but is unproven).",
+    maintenance:
+      "Sevoflurane maintenance with relaxation (avoid relaxants if intraop nerve stimulation is planned). Keep the flap perfused: warm (core temperature by bladder or esophageal probe, body and fluid warmers, humidified gases), well hydrated (no diuretics), pain controlled, and no vasoconstrictors unless absolutely necessary and agreed with the surgeon (vasospasm and thrombosis cause flap loss). Hct 30–35% balances O₂ delivery and viscosity; dextran 40 may lower viscosity (stop at once if cardiopulmonary changes suggest a reaction). Give anticoagulants when the surgeon asks (aspirin, dextran, heparin). Smooth emergence to protect the repair; reinforce blocks placed over 4–6 h earlier; IV acetaminophen if no PO dose within 4–6 h.",
+    positioning:
+      "Recipient site first, then donor site; long cases need careful, repeated checks of pressure points (pressure necrosis can start within 2 h) and eye protection.",
+    concerns:
+      "Hypothermia, vasospasm and anastomotic thrombosis, hematoma, flap loss, pressure injury, dextran reactions, blood loss with bone flaps.",
+    postop:
+      "ICU or flap unit with hourly flap checks; arterial thrombosis or hematoma may need reexploration. Prompt multimodal analgesia (acetaminophen, NSAID, gabapentin, opioids or PCA, regional blocks and catheters) to prevent reflex vasoconstriction. PONV protocol; early feeding and walking.",
+    sources: ["jaffe6-11.4"],
+    related: [
+      "setup-breast-reconstruction",
+      "setup-replantation",
+      "setup-composite-resection",
+    ],
+  },
+  {
+    id: "setup-extremity-scalp-replantation",
+    title: "Replantation of extremities and scalp: case setup",
+    aliases: [
+      "arm replantation",
+      "leg replantation",
+      "limb replantation",
+      "major replantation",
+      "scalp replantation",
+      "scalp avulsion",
+    ],
+    summary:
+      "Urgent microsurgery in trauma patients (full stomach): rapid sequence GETA, 4–8 h, blood loss of 2–8 U (temporary shunts for limbs, brisk bleeding after the first scalp artery), keep warm and hydrated, look for missed injuries and C-spine injury with scalp avulsion.",
+    jaffeSection: "11.4",
+    procedure:
+      "Time is critical: muscle damage becomes irreversible after about 4 h of limb ischemia, so a temporary arterial shunt (dialysis shunt) restores flow early. Sequence: bone fixation, extensor then flexor tendons, nerves, veins and arteries, skin; vein and skin grafts from the leg, groin or foot; fasciotomies may be needed. Ongoing venous bleeding during skeletal repair often needs transfusion. Scalp avulsion (hair caught in machinery): superficial temporal vessels repaired with vein grafts; brisk bleeding at the scalp edge after the first arterial repair until the veins are done; RAE or armored tube, table turned 180°, neurosurgical headrest, supine or lateral. Finger and hand replantation: see the digit replantation page. Cefazolin 2 g IV. Extremity 4–8 h, 2–6 U; scalp about 4 h, 2–8 U; ICU for hourly perfusion checks. Failure 10–20% (extremity); pain score 3–6. Need for hemodynamic support often signals another injury that may preclude replantation.",
+    preop:
+      "Isolated limb or scalp injuries (common) or multiple trauma (rare); mostly otherwise healthy. Full stomach: metoclopramide 10 mg and an H2 blocker IV 30–60 min before induction if time allows, sodium citrate 0.3 M 30 mL PO just before. About half of trauma victims are intoxicated (lower anesthetic needs, diuresis, vasodilation, hypothermia). Assess head and C-spine, especially with facial or scalp injuries (the patient hangs by the neck until the scalp separates). Replace blood lost at the scene before surgery; rewarm if hypothermic. Labs as indicated.",
+    room: "Standard monitors ± arterial line and CVP when large blood loss is expected. IV 16 gauge × 1–2 in an uninjured arm; balanced salt 1.5–3 mL/kg/h plus 3 × blood loss; fluid and blood warmers, warming blanket, warmed humidified circuit; crossmatched blood; microscope; tourniquet (about 100 mm Hg above systolic, 1.5–2 h, then 5–15 min reperfusion).",
+    airway:
+      "GETA after rapid sequence induction (mandatory in emergencies unless awake intubation is done); cervical spine fractures or facial injuries may need awake fiberoptic intubation. Regional anesthesia is an adjunct, not the main technique, for these long cases.",
+    maintenance:
+      "Standard maintenance for stable patients. Keep warm and well hydrated for perfusion; Jaffe notes vasopressors are not contraindicated in replantation and may be better than volume overload; Hct over 33% raises viscosity and lowers flow. Tourniquet release: mild hypotension is common; with moderate to severe lung disease keep ventilation controlled for 3–5 min while the lactate clears. Unexplained instability: think of missed pneumothorax, tamponade or intracranial bleeding. Extubate awake after a difficult airway or full stomach; reinforce blocks placed over 4–6 h earlier; IV acetaminophen 1 g.",
+    positioning:
+      "Supine (scalp: supine or lateral by vessel position, table turned 180°, headrest); legs, groin or foot prepped for grafts; check and pad pressure points and protect the eyes.",
+    concerns:
+      "Aspiration, missed injuries, hemorrhage and transfusion, hypothermia, vasospasm and reperfusion failure, cervical spine injury with scalp avulsion, tourniquet release effects.",
+    postop:
+      "ICU or microsurgical unit with hourly checks of the replant; reperfusion failure needs immediate reexploration. Acetaminophen, NSAIDs, gabapentin, PCA, regional blocks and catheters; keep warm, hydrated and pain-free. PONV protocol.",
+    sources: ["jaffe6-11.4"],
+    related: ["setup-replantation", "setup-free-flap", "hemorrhage"],
+  },
+  {
+    id: "setup-breast-reconstruction",
+    title:
+      "Breast reconstruction (tissue expander or implant, latissimus flap, TRAM or DIEP flap): case setup",
+    aliases: [
+      "breast reconstruction",
+      "tissue expander",
+      "expander exchange",
+      "latissimus dorsi flap",
+      "TRAM flap",
+      "DIEP flap",
+      "pedicled TRAM",
+      "free TRAM",
+      "SIEA flap",
+      "SGAP flap",
+    ],
+    summary:
+      "Expander 1–2 h; latissimus 4 h with a lateral-to-supine turn; TRAM 4 h pedicled or 6–8 h free (ICU): GETA, keep the flap warm, full and off vasopressors, no N₂O for abdominal closure, sitting checks.",
+    jaffeSection: "11.4",
+    procedure:
+      "Expander under pectoralis major and part of serratus, inflated in clinic, then exchanged for a saline or silicone implant. Latissimus myocutaneous flap (lateral decubitus harvest, tunneled through the axilla, then supine inset ± implant; semi-Fowler for closure). TRAM flap of lower abdominal skin and fat on the rectus: pedicled on the superior epigastric vessels through a subcutaneous tunnel, or free on the inferior epigastric vessels joined to thoracodorsal or internal mammary vessels under the microscope; muscle-sparing, DIEP (perforators only) and SIEA variants reduce hernias; gluteal (SGAP) or thigh (TUG) flaps when the abdomen cannot be used. Immediate (with the mastectomy) or delayed; arms abducted 90°; table flexed 45–60° for abdominal closure; drains; flap checked by color, temperature, turgor and Doppler. Obesity, smoking, diabetes and prior abdominal surgery raise flap loss. Cefazolin 2 g IV; Foley if over 3–4 h. Blood loss: expander minimal to 100 mL, latissimus 200–300 mL, TRAM 200–400 mL. Capsular contracture about 30% (implants); hematoma 2.2%; fat or skin necrosis 1.7–1.9%; flap loss rare; abdominal hernia infrequent; pain score 5.",
+    preop:
+      "Most follow cancer surgery (mastectomy, neck dissection) or complications of median sternotomy; ask about treatment side effects. Pulmonary toxicity from paclitaxel, trastuzumab, alkylating agents and especially bleomycin over 200 mg/m² (10%; Jaffe advises FiO₂ under 30% after bleomycin); sternotomy complications may leave poor respiratory reserve (CXR, ABG, PFTs). Cardiomyopathy and CHF from trastuzumab and anthracyclines (doxorubicin over 550 mg/m²), worse after radiation, which also brings CAD; prior cardiac surgery needs a current cardiac assessment (ECG, echo). Note long thoracic nerve injury (winged scapula) and taxane neuropathy; myelosuppression (CBC, platelets, coagulation); taxane and methotrexate liver and kidney effects (electrolytes, BUN, creatinine, LFTs; raised alkaline phosphatase may mean bone metastases); nausea and dehydration from tamoxifen, taxanes and carboplatin. Avoiding the arm on the mastectomy side for IV and BP is tradition, not evidence. Midazolam 1–2 mg IV; acetaminophen 1000 mg PO; aprepitant 40–80 mg for severe PONV history; discuss nerve blocks.",
+    room: "Standard monitors and urine output; invasive monitoring for cardiovascular disease or large expected loss. IV 16 gauge × 1 (leg IVs for bilateral free flaps); balanced salt 4–6 mL/kg/h goal-directed; warm fluids, humidified gases; Foley for cases over 3–4 h; SCDs; microscope for free flaps.",
+    airway:
+      "GETA with standard induction and intubation; avoiding IV and noninvasive BP on the mastectomy side is a tradition rather than evidence (Jaffe). Plan relaxation for DIEP pedicle dissection.",
+    maintenance:
+      "Standard maintenance with relaxation (requested during DIEP pedicle dissection to stop rectus twitching). Keep the flap perfused: warm (core temperature by bladder or esophageal probe, body and fluid warmers, humidified gases), well hydrated (no diuretics), pain controlled, and no vasoconstrictors unless absolutely necessary and agreed with the surgeon (vasospasm and thrombosis cause flap loss). Keep BP stable with volume rather than vasopressors; a slightly positive fluid balance. Avoid N₂O during abdominal closure (bowel distension). Sitting the patient up for closure and dressings provokes coughing and bucking (deepen with propofol 0.5 mg/kg or lidocaine 1 mg/kg) and orthostatic hypotension (fluid or a pressor if not volume sensitive). Consider pneumothorax with rising airway pressure, falling SpO₂ or BP. Reinforce blocks placed over 4–6 h earlier; IV acetaminophen if no PO dose within 4–6 h.",
+    positioning:
+      "Supine with arms abducted 90°; lateral decubitus for latissimus harvest then supine; sitting or semi-Fowler for symmetry checks and closure; table flexed for abdominal closure; pad and repeatedly check pressure points (necrosis within 2 h) and protect the eyes.",
+    concerns:
+      "Flap ischemia or congestion, hypothermia, orthostatic hypotension and bucking during sitting checks, pneumothorax, abdominal wall hernia, pressure injury.",
+    postop:
+      "Treat pain promptly (reflex vasoconstriction harms the flap): acetaminophen, NSAID, gabapentin, parenteral opioids or PCA, paravertebral or TAP blocks, continuous catheters. Watch for pneumothorax and poor flap perfusion (color, temperature, turgor, Doppler; return to OR for ischemia or congestion). PONV protocol; early feeding and walking. Free TRAM goes to ICU for flap monitoring.",
+    sources: ["jaffe6-11.4"],
+    related: [
+      "setup-mastectomy",
+      "setup-free-flap",
+      "block-paravertebral",
+      "block-tap",
+    ],
+  },
+  {
+    id: "setup-chest-wall-reconstruction",
+    title:
+      "Chest wall reconstruction (sternal wound debridement, muscle flaps, rib reconstruction): case setup",
+    aliases: [
+      "sternal wound reconstruction",
+      "mediastinitis flap",
+      "pectoralis flap",
+      "sternal dehiscence repair",
+      "chest wall resection reconstruction",
+      "osteoradionecrosis chest wall",
+    ],
+    summary:
+      "Often sick patients after sternotomy or tumor resection: GETA, invasive lines for cardiac disease or major bleeding (sternal debridement can bleed heavily), keep flaps warm and perfused, expect reduced ventilatory capacity after rib resection.",
+    jaffeSection: "11.4",
+    procedure:
+      "Sternal dehiscence and mediastinitis after median sternotomy: radical debridement of devitalized tissue with the cardiac surgeons (blood loss can be extensive, requiring transfusion), then pectoralis major or rectus abdominis flaps (latissimus or omentum if those fail) fill the dead space around the heart and great vessels; no bony stabilization is needed. Tumor or osteoradionecrosis: full-thickness resection of skin, muscle and ribs, rib cage rebuilt with mesh or bone graft and covered with pectoralis, rectus or latissimus flaps; ventilatory capacity may fall afterward.",
+    preop:
+      "Most follow cancer surgery (mastectomy, neck dissection) or complications of median sternotomy; ask about treatment side effects. Pulmonary toxicity from paclitaxel, trastuzumab, alkylating agents and especially bleomycin over 200 mg/m² (10%; Jaffe advises FiO₂ under 30% after bleomycin); sternotomy complications may leave poor respiratory reserve (CXR, ABG, PFTs). Cardiomyopathy and CHF from trastuzumab and anthracyclines (doxorubicin over 550 mg/m²), worse after radiation, which also brings CAD; prior cardiac surgery needs a current cardiac assessment (ECG, echo). Note long thoracic nerve injury (winged scapula) and taxane neuropathy; myelosuppression (CBC, platelets, coagulation); taxane and methotrexate liver and kidney effects (electrolytes, BUN, creatinine, LFTs; raised alkaline phosphatase may mean bone metastases); nausea and dehydration from tamoxifen, taxanes and carboplatin. Avoiding the arm on the mastectomy side for IV and BP is tradition, not evidence. Midazolam 1–2 mg IV; acetaminophen 1000 mg PO; aprepitant 40–80 mg for severe PONV history; discuss nerve blocks.",
+    room: "Standard monitors and urine output; arterial line and further invasive monitoring for cardiovascular disease or large expected blood loss (regular ABGs and chemistries). IV 16 gauge × 1 or more; crossmatched blood for sternal debridement; balanced salt 4–6 mL/kg/h goal-directed; warm fluids, humidified gases.",
+    airway:
+      "GETA with standard induction; prior sternotomy patients need a careful current cardiovascular assessment before induction.",
+    maintenance:
+      "Standard maintenance with relaxation (requested during DIEP pedicle dissection to stop rectus twitching). Keep the flap perfused: warm (core temperature by bladder or esophageal probe, body and fluid warmers, humidified gases), well hydrated (no diuretics), pain controlled, and no vasoconstrictors unless absolutely necessary and agreed with the surgeon (vasospasm and thrombosis cause flap loss). Keep BP stable with volume rather than vasopressors; a slightly positive fluid balance. Avoid N₂O during abdominal closure (bowel distension). Sitting the patient up for closure and dressings provokes coughing and bucking (deepen with propofol 0.5 mg/kg or lidocaine 1 mg/kg) and orthostatic hypotension (fluid or a pressor if not volume sensitive). Consider pneumothorax with rising airway pressure, falling SpO₂ or BP. Reinforce blocks placed over 4–6 h earlier; IV acetaminophen if no PO dose within 4–6 h.",
+    positioning:
+      "Supine (lateral for latissimus harvest); pad and repeatedly check pressure points (necrosis within 2 h); protect the eyes.",
+    concerns:
+      "Major bleeding during sternal debridement, pneumothorax, reduced ventilatory capacity after rib resection, flap hypoperfusion, comorbid cardiac disease, pressure injury.",
+    postop:
+      "Treat pain promptly (reflex vasoconstriction harms the flap): acetaminophen, NSAID, gabapentin, parenteral opioids or PCA, paravertebral or TAP blocks, continuous catheters. Watch for pneumothorax and poor flap perfusion (color, temperature, turgor, Doppler; return to OR for ischemia or congestion). PONV protocol; early feeding and walking. Anticipate reduced ventilatory capacity after rib resection.",
+    sources: ["jaffe6-11.4"],
+    related: [
+      "setup-breast-reconstruction",
+      "setup-free-flap",
+      "setup-chest-wall-resection",
+    ],
+  },
+  {
+    id: "setup-pressure-sore-reconstruction",
+    title:
+      "Pressure sore reconstruction (sacral, ischial, trochanteric flaps): case setup",
+    aliases: [
+      "pressure sore flap",
+      "decubitus ulcer reconstruction",
+      "sacral ulcer flap",
+      "ischial ulcer flap",
+      "gluteal rotation flap",
+      "pressure ulcer surgery",
+    ],
+    summary:
+      "Mostly spinal cord injured patients, prone or lateral for about 3 h: watch for autonomic dysreflexia (T10 or above; deep anesthesia or neuraxial block, vasodilators ready), avoid succinylcholine, prevent hypothermia, handle osteoporotic bones gently.",
+    jaffeSection: "11.4",
+    procedure:
+      "After nutrition, infection, spasm, contractures, pressure relief and psychological issues are addressed: debridement (bursa and bony prominence removed), pulsed lavage, and a skin, fasciocutaneous or musculocutaneous flap from the buttock or posterior thigh rotated into the wound (part de-epithelialized to fill dead space), drains, donor site closed or grafted; designs keep options for the frequent recurrences. Prone (often jackknifed) or lateral; Foley; SCDs. Cefazolin 2 g IV (some prefer broader cover). About 3 h; blood loss 200–300 mL (initial debridement can bleed more). Extubated on a pressure-relief (air-fluidized) bed; strict bed rest up to 3 weeks, turned every 2 h. Infection 2–3%; dehiscence and DVT 1%; recurrence common; pain score 4–6 (by cord status).",
+    preop:
+      "Nonambulatory patients, many with spinal cord injury. Intercostal weakness: atelectasis, poor secretion clearance, recurrent infections, hypoxemia (PFTs, ABG). Autonomic dysreflexia with injuries at T10 or above (Jaffe): paroxysmal hypertension and bradycardia from stimulation below the lesion (bladder or bowel distension, skin stimulation, Foley placement), with pulmonary edema, myocardial ischemia or cerebral hemorrhage, headache, sweating, flushing; lesions at T4 or above can drop BP at induction, with positive pressure ventilation or position changes (ECG). Constipation and full stomach; recurrent UTIs, stones and renal failure (UA, BUN, creatinine); immobilization hypercalcemia (dysrhythmias, nausea); osteoporosis and muscle atrophy. Standard premedication, minimal sedation with poor respiratory reserve; Jaffe lists nifedipine (10 mg sublingually 5 min, or orally 20 min, before induction) to blunt dysreflexia; acetaminophen 1000 mg PO; aprepitant 40 mg for severe PONV history.",
+    room: "Standard monitors and urine output; arterial line for dysreflexia-prone patients and long cases. IV 16 gauge × 1; balanced salt 2–4 mL/kg/h with a slightly positive goal-directed balance; warm fluids, humidify gases, warming blankets (impaired thermoregulation); type and crossmatch as appropriate; nitroglycerin, nitroprusside or clevidipine and an alpha-blocker ready; pressure-relief bed for transfer.",
+    airway:
+      "GETA with standard induction and a nondepolarizing relaxant (succinylcholine hyperkalemia risk reportedly falls after 6 months, but nondepolarizers are still preferred). Spinal or epidural can be used for short cases confined to the lower body and prevents dysreflexia, but the level is hard to judge and long cases are poorly tolerated; light GA does not prevent dysreflexia.",
+    maintenance:
+      "Standard maintenance; relaxation helps spasticity. Avoid renally cleared drugs in renal insufficiency. Dysreflexia: remove the stimulus, deepen anesthesia and control BP promptly with NTG, nitroprusside or clevidipine bolus and infusion. Keep warm and hydrated for flap perfusion. Emergence: bladder or rectal distension can trigger dysreflexia; reinforce blocks placed over 4–6 h earlier; IV acetaminophen if no PO dose within 4–6 h.",
+    positioning:
+      "Prone (often jackknife) or lateral; osteoporotic bones need great care when moving and positioning; pad and repeatedly check pressure points (pressure necrosis within 2 h); protect the eyes.",
+    concerns:
+      "Autonomic dysreflexia, hypotension at induction with high lesions, hyperkalemia with succinylcholine, hypothermia, fractures during positioning, new pressure injury, respiratory insufficiency after surgery.",
+    postop:
+      "Quadriplegic patients have low VC and ERV and are sensitive to residual respiratory depressants. Dysreflexia from bladder or rectal distension: remove the stimulus and give NTG, nitroprusside or clevidipine. Acetaminophen, NSAID, gabapentin, PCA (avoid respiratory depression), regional blocks for limbs. Pressure-relief bed, turning every 2 h, bowel and bladder control.",
+    sources: ["jaffe6-11.4"],
+    related: ["setup-free-flap", "setup-cystoscopy"],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({

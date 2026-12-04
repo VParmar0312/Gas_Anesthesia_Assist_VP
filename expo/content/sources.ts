@@ -931,6 +931,21 @@ Object.assign(sources, {
   },
 });
 
+// M-J11.4 functional restoration (read 4 December 2026; file 2255_).
+Object.assign(sources, {
+  "jaffe6-11.4": {
+    id: "jaffe6-11.4",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., chapter 11.4 (Functional Restoration)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; free flaps, replantation, breast and chest wall reconstruction, pressure sore reconstruction",
+    url: "",
+    checked: "2026-12-04",
+    scope:
+      "Flap perfusion (temperature, volume, vasoconstrictor avoidance, Hct), line placement around flap vessels, chemotherapy and radiation effects, sitting position changes, autonomic dysreflexia and spinal cord injury",
+  },
+});
+
 // M-J1.4 carotid endarterectomy (read 3 December 2026; file 300_).
 Object.assign(sources, {
   "jaffe6-1.4": {
