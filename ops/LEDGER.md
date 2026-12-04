@@ -26,7 +26,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | N. Guideline watch and content updates | 0 | 14 | Not started |
 | V. Verification of v1 content against the textbooks | 3 | 98 | In progress |
 | R. Continuous improvement loop | 0 | 3 | Not started |
-| K. Further ideation (evaluate and rank) | 1 | 15 | In progress |
+| K. Further ideation (evaluate and rank) | 1 | 16 | In progress |
 | L. Hardening and release | 0 | 16 | Not started; 2 blocked |
 
 **Next row:** Phase B, row "B-29b Siri: verify the Apple platform facts in the memo" (in progress)
@@ -543,7 +543,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | M-J12.8 Setups: Jaffe 12.8 Craniofacial Malformations | done | a3d88bf; tests/case-setups.test.ts 'M-J12.8 craniofacial setups carry Jaffe's key facts' | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines 7 new setups; craniosynostosis extended (labeled); TestFlight item 99 |
 | M-J12.9 Setups: Jaffe 12.9 Pediatric Transplantation | done | 175a40d; tests/case-setups.test.ts 'M-J12.9 pediatric transplant setups carry Jaffe's key facts' | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines 2 new setups (renal, liver); TestFlight item 100 |
 | M-J13.1 Setups: Jaffe 13.1 Non-OR Procedures: Adult | done | 347c564; 1cbebd2; 03eb2d5; tests/case-setups.test.ts 'M-J13.1 adult non-OR setups carry Jaffe's key facts' | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines batch 1 (file 2783_): ECT, neurointerventional, stroke thrombectomy, TCAR, cardioversion; ICD/CRT-D, lead extraction and the rest of 13.1 continue in file 2958_ 15 new setups (one per 13.1 procedure group); TestFlight item 101 |
-| M-J13.2 Setups: Jaffe 13.2 Non-OR Procedures: Pediatric | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J13.2 Setups: Jaffe 13.2 Non-OR Procedures: Pediatric | in progress | 9a3c6fe | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines batch 1 (file 2958_): radiation, cath/EP, oncology, GI endoscopy, imaging; EB extended; ECMO in file 3086_ |
 | M-J14.0 Setups: Jaffe 14.0 Office-Based Anesthesia | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
 | M-J15.0 Setups: Jaffe 15.0 Emergency Procedures | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
 
