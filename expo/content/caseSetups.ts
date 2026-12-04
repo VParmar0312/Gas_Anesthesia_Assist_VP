@@ -15073,6 +15073,188 @@ export const caseSetups: CaseSetup[] = [
       "setup-pediatric-kidney-transplant",
     ],
   },
+  {
+    id: "setup-ect",
+    title: "Electroconvulsive therapy (ECT): case setup",
+    aliases: [
+      "ECT",
+      "electroconvulsive therapy",
+      "shock therapy",
+      "ECT anesthesia",
+      "methohexital ECT",
+    ],
+    summary:
+      "A 15-minute anesthetic with large physiologic swings: brief IV induction (methohexital, propofol or etomidate), a cuffed limb to watch the seizure, small-dose succinylcholine, bite block, hyperventilation; vagal bradycardia or asystole, then a sympathetic surge (HR and BP up 20–30% or more) that can cause ischemia.",
+    jaffeSection: "13.1",
+    procedure:
+      "Transcutaneous stimulus (bitemporal or right unilateral adhesive leads) produces a generalized seizure (typically 30–90 s; a seizure under 25 s may be repeated) for severe depression, mania, catatonia or refractory psychosis; two-lead EEG ± EMG; BP cuff inflated on one limb as a tourniquet before the relaxant so the motor seizure can be seen; induction to waking usually under 15 min; recovery 45–90 min. Usually every other day for 6–12 treatments, then tapering maintenance courses. Teeth break from direct masseter stimulation even with paralysis (bite block essential). Postictal headache (up to 40%; younger and migraine patients), myalgia, nausea, confusion and memory loss (more with bilateral leads); prolonged seizures over 2 min need propofol 25–100 mg or midazolam 1–2 mg. Dysrhythmias 10–40% (brief asystole common); MI and pulmonary edema rare (also from excess IV fluid). Mortality about 4 per 10,000 (two thirds cardiac). TMS is the anesthesia-free alternative.",
+    preop:
+      "Adults (many elderly; also pregnant patients); most still take psychiatric drugs. Contraindications: MI within 3 months, pheochromocytoma; relative: aortic aneurysm, angina, heart failure, thrombophlebitis, raised ICP, CVA, intracranial mass or surgery within 3 months, retinal detachment. Pacemakers and ICDs are not contraindications (magnet available). Anticoagulated: INR 1.5–2.5 or bridge with heparin. Airway: mask ventilation and need for intubation (GERD, airway compromise); GERD: sodium citrate 30 mL PO, an H2 blocker and metoclopramide 10 mg IV, intubate if at risk. Pseudocholinesterase deficiency history (dibucaine number, cholinesterase): rocuronium 0.6–1.2 mg/kg reversed with sugammadex 8–16 mg/kg. Osteoporosis or fracture risk: succinylcholine 1.5 mg/kg. Rheumatoid C-spine care. Echothiophate glaucoma: avoid succinylcholine (mivacurium 0.15 mg/kg). Pregnancy beyond 4 months: rapid sequence and intubation, left uterine displacement, fetal heart monitoring. Drug interactions: TCAs (exaggerated response to direct sympathomimetics, blunted to ephedrine, more anticholinergic effect), MAOIs (exaggerated ephedrine response, prolonged succinylcholine, no meperidine; usually need not be stopped), lithium (stop at least 3 days before; prolongs blockade and delirium), SSRIs (longer seizures; caution with haloperidol, droperidol, metoclopramide). LFTs with chronic MAOI. Optional premedication: glycopyrrolate 0.2 mg, ondansetron 4 mg, ketorolac 30 mg; caffeine 500–1000 mg IV (5 min) or PO (30–40 min before) to lower seizure threshold, with verapamil (0.07–0.25 mg/kg over 2 min; not adenosine) for SVT.",
+    room: "NORA (ASA out-of-OR guideline, Jaffe 13.1): primary and backup O₂ (piped plus a full E cylinder), reliable suction, scavenging for volatiles, a self-inflating bag delivering at least 90% O₂, drugs and standard monitors, emergency power outlets, isolated or GFI circuits in wet locations, light (with a flashlight), space to reach the patient and machine, an emergency cart with defibrillator, skilled help nearby and proper recovery care. Airway and respiratory events causing brain damage or death occur about twice as often as in the OR. Radiation: distance is the best protection (6 feet of air attenuates over 99%, about 0.5 mm lead). ECT suite or PACU; ECT stimulator with EEG/EMG; bite block; IV 20 gauge with balanced salt to keep open (avoid excess fluid); labetalol, esmolol, diltiazem, hydralazine, SNP, atropine; transcutaneous CO₂ for patients apneic several minutes; THRIVE for obese patients prone to desaturation.",
+    airway:
+      "Review old records for the patient's usual doses and responses. Preoxygenate (blow-by if mask-intolerant). Induce with propofol 1–2 mg/kg (1–1.5 mg/kg; may shorten seizures), methohexital 0.5–1 mg/kg or etomidate 0.1–0.2 mg/kg (blocks cortisol for up to 24 h); TCAs and MAOIs prolong sleep. Inflate the tourniquet above systolic, then succinylcholine 0.8–1 mg/kg (50–80 mg usually enough; larger doses risk waking while paralyzed); hyperventilate by mask to enhance the seizure; bite block; stimulus. Remifentanil 1–3 mcg/kg can reduce the hypnotic dose in tolerant patients (less BP rise). Pre-induction BP control if needed: labetalol 5–20 mg, diltiazem 10–20 mg or esmolol 0.5–1 mg/kg in increments.",
+    maintenance:
+      "Assist ventilation until spontaneous breathing returns. Re-stimulation for a short or weak seizure may need more induction agent and succinylcholine 10–30 mg. Hypertension and tachycardia: esmolol 10–30 mg (or 10 mg each minute), labetalol 5–20 mg, SNP 5–50 mcg boluses for refractory cases; tachydysrhythmias: esmolol 10–15 mg or lidocaine 1 mg/kg (rarely needed). Profound bradycardia or asystole just after the stimulus: atropine or a chest thump. The unparalyzed cuffed arm lets you check awareness (ask the patient to squeeze).",
+    positioning:
+      "Supine, sometimes slightly head-up for airway and anxiety; pregnant patients with left uterine displacement; careful head and neck handling in rheumatoid arthritis.",
+    concerns:
+      "Dental injury, bradycardia and asystole, hypertension and myocardial ischemia, prolonged seizure, aspiration, negative-pressure or fluid-overload pulmonary edema, awareness under paralysis, postictal agitation.",
+    postop:
+      "Awake in 5–10 min and often disoriented (postop hypoxia can also cause confusion): midazolam 0.25–0.5 mg (up to 2 mg) for agitation, blow-by O₂; ketorolac 30 mg for headache and myalgia; ondansetron 4 mg for nausea; prolonged hypertension is unusual and may need workup. Standard ASA postanesthesia care.",
+    sources: ["jaffe6-13.1"],
+    related: [
+      "setup-cardioversion",
+      "setup-pacemaker-insertion",
+      "failed-airway",
+    ],
+  },
+  {
+    id: "setup-neurointerventional",
+    title:
+      "Interventional neuroradiology: aneurysm coiling, flow diversion, AVM, fistula and tumor embolization: case setup",
+    aliases: [
+      "aneurysm coiling",
+      "endovascular coiling",
+      "flow diverter",
+      "pipeline stent",
+      "AVM embolization",
+      "dural AV fistula embolization",
+      "tumor embolization",
+      "Wada test",
+      "balloon test occlusion",
+      "vasospasm angioplasty",
+    ],
+    summary:
+      "Long, immobile procedures in the angiography suite: GA or sedation chosen with the team (awake testing needs a cooperative patient), tight BP control, heparin with protamine ready, and readiness for rupture, vasospasm, occlusion and contrast reactions with an airway you cannot easily reach.",
+    jaffeSection: "13.1",
+    procedure:
+      "Embolization (AVMs before radiosurgery or resection, usually with NBCA or EVOH after superselective barbiturate testing ± SSEP/MEP; dural AV fistulas, often transvenous coils after lidocaine testing for cranial nerves, awake preferred; vein of Galen malformations in infants; preoperative tumor embolization with PVA or microspheres, sometimes balloon test occlusion of an encased artery). Aneurysms: coils (better outcomes than clipping after SAH in a randomized trial), balloon remodeling or stent-assisted coiling for wide necks, flow-diverting stents for large wide-necked unruptured aneurysms (needs antiplatelets), intrasaccular devices at bifurcations, or parent artery occlusion after test occlusion (sometimes with controlled hypotension). Vasospasm after SAH: intra-arterial verapamil, nimodipine or nicardipine, or angioplasty. Femoral (or radial or brachial) access; usually no antibiotics. 2–5 h; minimal blood loss; ward or ICU 24–48 h. Mortality 1–2%; morbidity about 5% (thromboembolic stroke, SAH, hemorrhage, vessel rupture or dissection).",
+    preop:
+      "Diagnostic studies may need only local and sedation; therapeutic ones often need GA for immobility (restless patients, chronic cough), balanced against the need for interactive neurologic testing (speech, vision, mental status): plan with the neuroradiologist and neurologist; time often matters. Airway access is limited, so decide on elective intubation beforehand. Recent intracranial hemorrhage: ECG changes (PVCs 30–80%, ST-T changes over 50%) to distinguish from ischemia (echo, enzymes); nimodipine or nicardipine for vasospasm; raised ICP or trauma usually needs GETA and ventilation. Sedative premedication can mask rising ICP or a bleed. Contrast reaction history: prednisone 50 mg PO every 6 h × 3 starting 18 h before, and diphenhydramine 50 mg PO 1 h before.",
+    room: "NORA (ASA out-of-OR guideline, Jaffe 13.1): primary and backup O₂ (piped plus a full E cylinder), reliable suction, scavenging for volatiles, a self-inflating bag delivering at least 90% O₂, drugs and standard monitors, emergency power outlets, isolated or GFI circuits in wet locations, light (with a flashlight), space to reach the patient and machine, an emergency cart with defibrillator, skilled help nearby and proper recovery care. Airway and respiratory events causing brain damage or death occur about twice as often as in the OR. Radiation: distance is the best protection (6 feet of air attenuates over 99%, about 0.5 mm lead). Standard monitors, arterial line (the radiologist's femoral sheath can transduce BP, but another arterial line is often needed for the ICU), urinary catheter for cases over 3 h, ± neuromonitoring. IV 18 gauge × 1–2; balanced salt 3–5 mL/kg/h; no glucose unless under 70 mg/dL (keep 70–140 mg/dL, insulin infusion). Heparin and protamine; SNP 0.2–2 mcg/kg/min, esmolol 50–200 mcg/kg/min or clevidipine 1–21 mg/h through a second IV. X-ray tables are poorly padded.",
+    airway:
+      "MAC for diagnostic studies or when neurologic assessment is needed; otherwise GETA, or be ready to convert quickly (reports of worse outcomes with GA come from nonrandomized, biased comparisons). Standard induction; hyperventilate to ETCO₂ about 30 mm Hg with raised ICP; blunt the laryngoscopy response with lesions that may leak or rupture (e.g., remifentanil 3–5 mcg/kg 1–2 min before).",
+    maintenance:
+      "Standard maintenance with muscle relaxation (immobility, controlled ventilation); normocapnia (hyperventilation for ICP, and it can improve the angiogram). With evoked potentials: volatile under 0.5 MAC and N₂O under 50%, supplemented with remifentanil (TIVA is not strictly required). Heparin to ACT 250–350 s (half-life about 30 min) on request; protamine immediately available. BP: acute ischemic stroke SBP 140–180 mm Hg; acute hemorrhagic stroke about 140 mm Hg; BP control during catheter manipulation and embolization. Contrast reactions: mild (nausea, itching, urticaria, warmth) need reassurance or diphenhydramine 25–50 mg IV; neurotoxic (hemiplegia, blindness, aphasia; masked under GA) may require stopping, steroids and pressors; anaphylaxis: epinephrine 0.25–0.5 mg IV, airway, O₂, fluids, diphenhydramine and an H2 blocker, ± hydrocortisone 5 mg/kg and an epinephrine infusion. Hemorrhage: reverse heparin with protamine; intracranial bleeding may need the OR. Vasospasm: intra-arterial vasodilators (NTG, papaverine, verapamil, nimodipine, nicardipine) or balloon angioplasty. Vessel occlusion: deliberate hypertension may help; angioplasty or stenting. Prompt waking for neurologic examination; ondansetron 4 mg; extubate with reflexes back; BP control into the ICU.",
+    positioning:
+      "Supine on the angiography table with the head in the imaging field; pad pressure points well (the table is thinly padded) and protect the eyes; lines and circuit extended away from the C-arm.",
+    concerns:
+      "Aneurysm or vessel rupture with intracranial hemorrhage, thromboembolic stroke, vasospasm, contrast reactions and nephrotoxicity, patient movement during microcatheter work, limited airway access, radiation exposure.",
+    postop:
+      "Ward or ICU; CT for any new deficit (neurosurgery may be needed); nimodipine for vasospasm after SAH; groin site compression or closure device.",
+    sources: ["jaffe6-13.1"],
+    related: [
+      "setup-aneurysm-clipping",
+      "setup-avm-resection",
+      "setup-stroke-thrombectomy",
+    ],
+  },
+  {
+    id: "setup-stroke-thrombectomy",
+    title:
+      "Acute stroke mechanical thrombectomy (large vessel occlusion): case setup",
+    aliases: [
+      "stroke thrombectomy",
+      "mechanical thrombectomy",
+      "large vessel occlusion",
+      "LVO",
+      "stent retriever",
+      "aspiration thrombectomy",
+      "intracranial angioplasty",
+    ],
+    summary:
+      "Time is brain: go with sedation when the patient can lie still and protect the airway (retrospective data favor awake patients, but with selection bias), GA otherwise; keep SBP 140–180 mm Hg before recanalization, avoid glucose, and be ready to convert to GA.",
+    jaffeSection: "13.1",
+    procedure:
+      "Recanalization of occluded ICA, MCA, vertebral or basilar arteries with aspiration catheters and/or stent retrievers; standard of care for large vessel occlusion within 6 h (up to 24 h in patients selected by CT or MR perfusion), better than IV tPA alone (IV tPA within 4.5 h). Angioplasty ± stenting for symptomatic intracranial or distal stenosis (medical therapy had fewer strokes and deaths for intracranial stenosis in one trial). Femoral access; 2–4 h; minimal blood loss; ICU. Morbidity about 5% (hemorrhage, vessel injury, embolism).",
+    preop:
+      "Diagnostic studies may need only local and sedation; therapeutic ones often need GA for immobility (restless patients, chronic cough), balanced against the need for interactive neurologic testing (speech, vision, mental status): plan with the neuroradiologist and neurologist; time often matters. Airway access is limited, so decide on elective intubation beforehand. Recent intracranial hemorrhage: ECG changes (PVCs 30–80%, ST-T changes over 50%) to distinguish from ischemia (echo, enzymes); nimodipine or nicardipine for vasospasm; raised ICP or trauma usually needs GETA and ventilation. Sedative premedication can mask rising ICP or a bleed. Contrast reaction history: prednisone 50 mg PO every 6 h × 3 starting 18 h before, and diphenhydramine 50 mg PO 1 h before. Ischemic stroke: time of onset (IV tPA within 4.5 h; thrombectomy within 6 h, up to 24 h with perfusion imaging) and whether tPA was given.",
+    room: "NORA (ASA out-of-OR guideline, Jaffe 13.1): primary and backup O₂ (piped plus a full E cylinder), reliable suction, scavenging for volatiles, a self-inflating bag delivering at least 90% O₂, drugs and standard monitors, emergency power outlets, isolated or GFI circuits in wet locations, light (with a flashlight), space to reach the patient and machine, an emergency cart with defibrillator, skilled help nearby and proper recovery care. Airway and respiratory events causing brain damage or death occur about twice as often as in the OR. Radiation: distance is the best protection (6 feet of air attenuates over 99%, about 0.5 mm lead). Standard monitors, arterial line (the radiologist's femoral sheath can transduce BP, but another arterial line is often needed for the ICU), urinary catheter for cases over 3 h, ± neuromonitoring. IV 18 gauge × 1–2; balanced salt 3–5 mL/kg/h; no glucose unless under 70 mg/dL (keep 70–140 mg/dL, insulin infusion). Heparin and protamine; SNP 0.2–2 mcg/kg/min, esmolol 50–200 mcg/kg/min or clevidipine 1–21 mg/h through a second IV. X-ray tables are poorly padded.",
+    airway:
+      "MAC for diagnostic studies or when neurologic assessment is needed; otherwise GETA, or be ready to convert quickly (reports of worse outcomes with GA come from nonrandomized, biased comparisons). Standard induction; hyperventilate to ETCO₂ about 30 mm Hg with raised ICP; blunt the laryngoscopy response with lesions that may leak or rupture (e.g., remifentanil 3–5 mcg/kg 1–2 min before). GA has become less used for stroke thrombectomy because retrospective studies (confounded by selection) favor awake patients; no randomized trials.",
+    maintenance:
+      "Standard maintenance with muscle relaxation (immobility, controlled ventilation); normocapnia (hyperventilation for ICP, and it can improve the angiogram). With evoked potentials: volatile under 0.5 MAC and N₂O under 50%, supplemented with remifentanil (TIVA is not strictly required). Heparin to ACT 250–350 s (half-life about 30 min) on request; protamine immediately available. BP: acute ischemic stroke SBP 140–180 mm Hg; acute hemorrhagic stroke about 140 mm Hg; BP control during catheter manipulation and embolization. Contrast reactions: mild (nausea, itching, urticaria, warmth) need reassurance or diphenhydramine 25–50 mg IV; neurotoxic (hemiplegia, blindness, aphasia; masked under GA) may require stopping, steroids and pressors; anaphylaxis: epinephrine 0.25–0.5 mg IV, airway, O₂, fluids, diphenhydramine and an H2 blocker, ± hydrocortisone 5 mg/kg and an epinephrine infusion. Hemorrhage: reverse heparin with protamine; intracranial bleeding may need the OR. Vasospasm: intra-arterial vasodilators (NTG, papaverine, verapamil, nimodipine, nicardipine) or balloon angioplasty. Vessel occlusion: deliberate hypertension may help; angioplasty or stenting. Prompt waking for neurologic examination; ondansetron 4 mg; extubate with reflexes back; BP control into the ICU.",
+    positioning:
+      "Supine with head in the imaging field, arms tucked or on boards, well padded; airway equipment within reach under the C-arm.",
+    concerns:
+      "Hypotension during induction or sedation (penumbra perfusion), reperfusion hemorrhage, vessel perforation, aspiration, agitation and movement, delays.",
+    postop:
+      "Neuro ICU; BP targets agreed with the neurointerventionalist (Jaffe: SBP 140–180 mm Hg in acute ischemic stroke); neurologic checks; CT for deterioration.",
+    sources: ["jaffe6-13.1"],
+    related: [
+      "setup-neurointerventional",
+      "setup-cerebral-embolectomy",
+      "setup-tcar",
+    ],
+  },
+  {
+    id: "setup-tcar",
+    title:
+      "Transcarotid artery revascularization (TCAR) and carotid artery stenting: case setup",
+    aliases: [
+      "TCAR",
+      "transcarotid artery revascularization",
+      "carotid artery stenting",
+      "carotid stent",
+      "flow reversal carotid",
+    ],
+    summary:
+      "Carotid stenting through a small neck incision with flow reversal to the femoral vein: GA or surgeon's field block with MAC, arterial line, ACT 250–300 s, and a plan to convert quickly to GA if the patient does not tolerate loss of antegrade flow.",
+    jaffeSection: "13.1",
+    procedure:
+      "Supraclavicular cut-down to the common carotid, purse-string sutures, sheath placed, common carotid clamped and flow reversed from the internal carotid through a 200 µm filter into a femoral venous cannula; the stent is placed while debris flushes to the filter. Transfemoral carotid stenting with distal protection (balloon or basket) is the alternative; trials found similar stroke, MI and death rates to endarterectomy overall, though a 2017 review favored endarterectomy for asymptomatic stenosis.",
+    preop:
+      "Patients with carotid stenosis and the usual vascular comorbidities (hypertension, coronary and peripheral disease); baseline neurologic exam; antiplatelet therapy. Diagnostic studies may need only local and sedation; therapeutic ones often need GA for immobility (restless patients, chronic cough), balanced against the need for interactive neurologic testing (speech, vision, mental status): plan with the neuroradiologist and neurologist; time often matters.",
+    room: "NORA (ASA out-of-OR guideline, Jaffe 13.1): primary and backup O₂ (piped plus a full E cylinder), reliable suction, scavenging for volatiles, a self-inflating bag delivering at least 90% O₂, drugs and standard monitors, emergency power outlets, isolated or GFI circuits in wet locations, light (with a flashlight), space to reach the patient and machine, an emergency cart with defibrillator, skilled help nearby and proper recovery care. Airway and respiratory events causing brain damage or death occur about twice as often as in the OR. Radiation: distance is the best protection (6 feet of air attenuates over 99%, about 0.5 mm lead). Standard monitors, arterial line (the radiologist's femoral sheath can transduce BP, but another arterial line is often needed for the ICU), neurologic checks if awake. IV 18 gauge × 1–2; balanced salt 3–5 mL/kg/h; no glucose unless under 70 mg/dL (keep 70–140 mg/dL, insulin infusion). Heparin and protamine; SNP 0.2–2 mcg/kg/min, esmolol 50–200 mcg/kg/min or clevidipine 1–21 mg/h through a second IV. X-ray tables are poorly padded. Arterial line is useful; heparin to ACT 250–300 s.",
+    airway:
+      "GA, or local field block by the surgeon with MAC; as with any MAC, be ready to control hemodynamics, airway and cooperation, and to convert to GA quickly if the patient becomes intolerant of reversed flow.",
+    maintenance:
+      "Heparin to ACT 250–300 s. Maintain BP during flow reversal and stent deployment; keep the awake patient comfortable and still for neurologic checks; finish promptly if intolerance develops.",
+    positioning:
+      "Supine with the neck exposed for the supraclavicular incision and the groin accessible for the femoral venous cannula; pad pressure points and protect the eyes; airway reachable for conversion to GA.",
+    concerns:
+      "Intolerance of flow reversal (neurologic change), stroke, bradycardia and hypotension, neck hematoma and airway compression, bleeding with heparin.",
+    postop:
+      "Neurologic and neck checks (hematoma can compress the airway); BP control; groin site care for the femoral venous cannula; antiplatelet therapy continued.",
+    sources: ["jaffe6-13.1"],
+    related: [
+      "setup-carotid-endarterectomy",
+      "setup-neurointerventional",
+      "setup-stroke-thrombectomy",
+    ],
+  },
+  {
+    id: "setup-cardioversion",
+    title: "Elective or urgent DC cardioversion: case setup",
+    aliases: [
+      "cardioversion",
+      "DC cardioversion",
+      "electrical cardioversion",
+      "synchronized cardioversion",
+      "AF cardioversion",
+      "TEE cardioversion",
+    ],
+    summary:
+      "A few minutes of deep sedation or brief GA, often in patients with poor ventricles: etomidate (or slow propofol), mask ventilation, synchronized shock with pads away from any device; check anticoagulation or TEE for left atrial thrombus, and be ready for VF, bradycardia, hypotension and loss of airway.",
+    jaffeSection: "13.1",
+    procedure:
+      "Synchronized shock (biphasic 25–200 J: 25–100 J for flutter and SVT, 150–200 J for AF; up to 360 J on special units) through anteroposterior (more effective in one trial) or anterolateral pads, or internally from an implanted ICD or CRT-D (30–40 J). Pads at least 6 inches from an implanted generator; interrogate devices before and after. Failure: repeat with more energy, other pad positions or after ibutilide; early recurrence: repeat after an antiarrhythmic. For AF and flutter, INR 2–3 or uninterrupted NOAC for at least 3 weeks, otherwise TEE to exclude left atrial thrombus. Up to 30 min; recovery in the room; outpatients home in 1–2 h. Mortality 0.1%; burns, embolism 2%, pulmonary edema 1%, worse arrhythmia 1%.",
+    preop:
+      "Elective (failed drug therapy; recent-onset AF best at 24–48 h) or emergent (instability; full stomach). Airway: need for intubation (GERD, difficult mask, airway compromise). Relative contraindications: hypokalemia, inadequate anticoagulation, beta-blockade, AV block, digoxin toxicity (over 3 ng/mL: refractory VF after shock). Heart failure, CAD and valve disease make hypotension likely. Embolic risk: embolism within 2 years, mitral stenosis, thrombus, heart failure, hyperthyroidism (ensure INR 2–3). Remove nitroglycerin patches near the pads. Pre- and post-procedure neurologic exams. Tests: ECG, TEE, digoxin level, electrolytes, INR. No premedication usually.",
+    room: "NORA (ASA out-of-OR guideline, Jaffe 13.1): primary and backup O₂ (piped plus a full E cylinder), reliable suction, scavenging for volatiles, a self-inflating bag delivering at least 90% O₂, drugs and standard monitors, emergency power outlets, isolated or GFI circuits in wet locations, light (with a flashlight), space to reach the patient and machine, an emergency cart with defibrillator, skilled help nearby and proper recovery care. Airway and respiratory events causing brain damage or death occur about twice as often as in the OR. Radiation: distance is the best protection (6 feet of air attenuates over 99%, about 0.5 mm lead). Defibrillator with pads, ACLS drugs, atropine, ephedrine; airway equipment including intubation kit; ECG electrodes kept off the precordium. IV 20 gauge with NS or balanced salt to keep open.",
+    airway:
+      "Brief GA with mask oxygenation and ventilation; preoxygenate. Etomidate 0.1–0.2 mg/kg is often the agent of choice (myoclonus can cause ECG artifact); propofol 1.0–1.5 mg/kg given slowly to loss of lid reflex in stable patients (slower recovery); fentanyl 0.5–1 mcg/kg or remifentanil 1–2 mcg/kg reduce the hypnotic dose. Full-stomach precautions for emergencies; always be prepared to intubate.",
+    maintenance:
+      "Repeat shocks may need small extra doses of propofol, etomidate or remifentanil. VF: ACLS. Severe bradycardia: atropine 0.4 mg. Hypotension from drugs or post-shock stunning: inotropes (e.g., ephedrine). The catecholamine surge can cause ischemia in susceptible patients.",
+    positioning:
+      "Supine on the bed (often bedside), pads anteroposterior or anterolateral with good skin contact; airway accessible.",
+    concerns:
+      "Loss of airway, VF, bradycardia, hypotension and low output, myocardial ischemia, thromboembolism, burns, recall in fragile patients (discuss in advance).",
+    postop:
+      "Rapid waking with full airway reflexes; ECG to confirm sinus rhythm; repeat neurologic exam; atrial contraction may lag (low output); renal function check (dysfunction reported in 17%); myalgias are common.",
+    sources: ["jaffe6-13.1"],
+    related: ["setup-pacemaker-insertion", "setup-tavr", "arrest"],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({

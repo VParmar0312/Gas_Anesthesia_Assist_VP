@@ -1096,6 +1096,21 @@ Object.assign(sources, {
   },
 });
 
+// M-J13.1 non-operating room procedures, adult (read 4 December 2026; files 2783_ and 2958_).
+Object.assign(sources, {
+  "jaffe6-13.1": {
+    id: "jaffe6-13.1",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., chapter 13.1 (Non-Operating Room Procedures: Adult)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; NORA standards, ECT, interventional neuroradiology, cardioversion, ICD and CRT-D, lead extraction, and the electrophysiology, endoscopy and interventional radiology procedures that follow",
+    url: "",
+    checked: "2026-12-04",
+    scope:
+      "ASA out-of-OR standards, radiation safety, ECT physiology and drug interactions, neurointerventional BP and anticoagulation targets, contrast reactions, cardioversion energy and anticoagulation",
+  },
+});
+
 // M-J1.4 carotid endarterectomy (read 3 December 2026; file 300_).
 Object.assign(sources, {
   "jaffe6-1.4": {

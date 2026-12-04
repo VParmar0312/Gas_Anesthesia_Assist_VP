@@ -1322,3 +1322,13 @@ test("M-J12.9 pediatric transplant setups carry Jaffe's key facts", () => {
   );
   assert.equal(caseSetups.filter((x) => x.jaffeSection === "12.9").length, 2);
 });
+
+test("M-J13.1 adult non-OR setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(g("setup-ect").airway, /0\.8–1 mg\/kg/);
+  assert.match(g("setup-neurointerventional").maintenance, /250–350 s/);
+  assert.match(g("setup-tcar").summary, /250–300 s/);
+  assert.match(g("setup-cardioversion").procedure, /150–200 J/);
+  assert.doesNotMatch(g("setup-ect").preop, /ranitidine/);
+  assert.equal(caseSetups.filter((x) => x.jaffeSection === "13.1").length, 5);
+});
