@@ -991,6 +991,21 @@ Object.assign(sources, {
   },
 });
 
+// M-J12.3 pediatric otolaryngology (read 4 December 2026; file 2255_).
+Object.assign(sources, {
+  "jaffe6-12.3": {
+    id: "jaffe6-12.3",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., chapter 12.3 (Pediatric Otolaryngology)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; ear tubes, tonsillectomy, airway endoscopy and foreign bodies, laryngeal surgery, neck masses and abscesses, laryngotracheal reconstruction, choanal atresia, pediatric tracheostomy",
+    url: "",
+    checked: "2026-12-04",
+    scope:
+      "URI and surgery timing, laryngospasm treatment, OSA and opioids, shared-airway techniques (spontaneous, jet, apneic, high-flow), laser fire, foreign bodies, obstructing neck masses, subglottic stenosis, weight-based pediatric doses",
+  },
+});
+
 // M-J1.4 carotid endarterectomy (read 3 December 2026; file 300_).
 Object.assign(sources, {
   "jaffe6-1.4": {

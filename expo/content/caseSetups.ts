@@ -4562,7 +4562,7 @@ export const caseSetups: CaseSetup[] = [
       "Advance the tube before the trachea is opened, withdraw it slowly under the surgeon's eye (never fully out), FiO₂ 1.0 with cautery is a fire risk; false passage is an emergency.",
     jaffeSection: "3.0",
     procedure:
-      "Short transverse or vertical incision 1–2 cm below the cricoid, strap muscles retracted, thyroid isthmus divided if needed, and in adults an inferiorly based flap of the 2nd or 3rd ring sewn to the skin (children: vertical incision with stay sutures); the tube is sutured and tied (no ties around a microvascular free flap). For expected postoperative edema, inability to protect the airway, impending obstruction, prolonged ventilation or cervical cord injury, rarely bilateral cord palsy. 3–20 min; minimal blood loss. Bleeding and cellulitis under 5%, tracheal stenosis under 1%.",
+      "Short transverse or vertical incision 1–2 cm below the cricoid, strap muscles retracted, thyroid isthmus divided if needed, and in adults an inferiorly based flap of the 2nd or 3rd ring sewn to the skin (children: vertical incision with stay sutures); the tube is sutured and tied (no ties around a microvascular free flap). For expected postoperative edema, inability to protect the airway, impending obstruction, prolonged ventilation or cervical cord injury, rarely bilateral cord palsy. 3–20 min; minimal blood loss. Bleeding and cellulitis under 5%, tracheal stenosis under 1%. Jaffe 12.3 (pediatric tracheostomy): usually over an existing tube (or a ventilating rigid bronchoscope in some infants); horizontal incision below the cricoid, vertical tracheal incision with stay sutures on each side, or a starplasty stoma that makes accidental decannulation easier to fix even on day 1; a large leak appears when the trachea is opened and the tube cuff can be cut; pediatric tubes usually lack an inner cannula and often a cuff. 30 min–1 h; blood loss under 10 mL; clindamycin 10 mg/kg or cefazolin 25 mg/kg; PICU and an immediate CXR for pneumothorax; plugging, dislodgement, subcutaneous emphysema.",
     preop:
       "Three groups: ICU patients already intubated (often on PEEP, which must continue during transport; some after cardiac surgery on inotropes with full monitoring); scheduled tracheostomy as part of larger surgery (careful airway assessment: direct laryngoscopy, awake fiberoptic intubation or tracheostomy under local); and impending or complete upper airway obstruction (Ludwig angina, retropharyngeal abscess). Most are debilitated with heart, lung, neurologic and metabolic disease; look for recurrent aspiration; document neurologic deficits; CBC and coagulation (anemia, coagulopathy). No premedication when critically ill or obstructed. Discuss superficial cervical plexus blocks with the surgeon; acetaminophen 500–1000 mg PO, aprepitant 40–80 mg PO for severe PONV history.",
     room: "Standard monitors (no ECG pads in the prepped area; invasive monitoring as the patient needs). One 18 G IV; balanced salt 2–3 mL/kg/h. Cuffed tube, sterile gas-sampling line, spare tubes and a sterile circuit for the stoma, rigid bronchoscope, airway exchange catheter, high-flow nasal oxygen.",
@@ -4576,7 +4576,7 @@ export const caseSetups: CaseSetup[] = [
       "False passage or tracheal disruption (no CO₂, high airway pressure, absent breath sounds): reinsert the oral tube from above; a rigid bronchoscope, or a large IV catheter into the trachea below the stoma for jet ventilation, if reintubation fails; an airway exchange catheter through the tube before insertion in high-risk patients. Fragile mucosa (edema, prolonged intubation, steroids) raises the risk. Airway fire: disconnect, saline, ventilate with room air by self-inflating bag, usually leave the tube. Pneumothorax, pneumomediastinum, bleeding, aspiration of blood.",
     postop:
       "ICU patients stay ventilated. Suction the tube and humidify the oxygen; opioid sedation limits the reaction to suctioning; do not remove the tube for 5–7 days until a tract forms. Blocked tube (secretions, plug, blood, mainstem or wall position) or displacement: reintubate orally or through the stoma. CXR for tube position and air leaks. Wound infiltration or superficial cervical plexus block (repeat if over 4 h), acetaminophen, opioid PCA; dexamethasone and ondansetron.",
-    sources: ["jaffe6-3.0"],
+    sources: ["jaffe6-3.0", "jaffe6-12.3"],
     related: [
       "setup-cricothyrotomy",
       "setup-epiglottitis",
@@ -4889,19 +4889,19 @@ export const caseSetups: CaseSetup[] = [
     procedure:
       "Adenoids curetted first and the nasopharynx packed, then each tonsil dissected off the constrictor with cautery hemostasis, through a McIvor mouth gag in the Rose position; may be combined with palatopharyngoplasty for OSA, or an oncologic oropharyngectomy (transoral robotic, ± level 2–4 neck dissection). 30–60 min; blood loss 25–200 mL (watch suction and irrigation). Oral amoxicillin. Bleeding 4%, delayed bleeding 3.2%, infection 4%; tooth damage rare.",
     preop:
-      "Usually young and healthy, often a child's first anesthetic: ask about family anesthetic problems. Snoring or OSA predicts difficult mask ventilation and intubation; chronic hypoxemia can cause pulmonary hypertension and right heart failure; Down syndrome may bring heart disease and, like short-stature syndromes, atlantoaxial instability (avoid neck extension). Postpone elective surgery for an acute URI (purulent secretions, fever) for 7–14 days. Document loose or broken teeth (the gag can dislodge them). Ask about aspirin and easy bleeding; CBC. Sedative premedication is routine except with OSA or obstruction; some surgeons want an antisialagogue. Acetaminophen 500–1000 mg PO; aprepitant 40–80 mg PO for severe PONV history.",
+      "Usually young and healthy, often a child's first anesthetic: ask about family anesthetic problems. Snoring or OSA predicts difficult mask ventilation and intubation; chronic hypoxemia can cause pulmonary hypertension and right heart failure; Down syndrome may bring heart disease and, like short-stature syndromes, atlantoaxial instability (avoid neck extension). Postpone elective surgery for an acute URI (purulent secretions, fever) for 7–14 days. Document loose or broken teeth (the gag can dislodge them). Ask about aspirin and easy bleeding; CBC. Sedative premedication is routine except with OSA or obstruction; some surgeons want an antisialagogue. Acetaminophen 500–1000 mg PO; aprepitant 40–80 mg PO for severe PONV history. Jaffe 12.3 (pediatric chapter): severe adenoid or tonsillar hypertrophy causes mouth breathing, OSA, CO₂ retention, cor pulmonale and failure to thrive (echo for severe OSA with cardiac signs); admit severe OSA, children under 2 and those with comorbidity overnight. Bleeding history guides labs (CBC, platelets, PT, INR, PTT only if positive). Warn parents about loose teeth. Down syndrome and skeletal dysplasia: assess for atlantoaxial instability or avoid neck extension. Anxious children with severe OSA may get reduced-dose oral midazolam under monitoring, or intranasal dexmedetomidine 1–2 mcg/kg 45–60 min before; watch SpO₂ after premedication.",
     room: "Standard monitors. One 18 G IV in adults, 20 G in children; balanced salt 2–4 mL/kg/h in adults, and keep hydrating after. 6.0 mm reinforced tube (resists gag compression better than an oral RAE), tubes of other sizes, rubber-tipped suction.",
     airway:
       "Balanced general endotracheal anesthesia with relaxation (exposure, no swallowing). Propofol 2 mg/kg and fentanyl 2–3 mcg/kg suit most patients. If mask ventilation is hard, use an oral rather than a nasal airway (bleeding from large adenoids). Peritonsillar abscess: trismus usually resolves after induction and relaxation; place the blade gently to avoid rupturing the abscess or making large tonsils bleed; no lightwand. Tape the tube to the lower lip in the midline. A flexible LMA is a safe alternative used more outside the United States.",
     maintenance:
-      "Gag opening and the dissection are very stimulating: keep anesthesia deep enough, using vasoactive drugs rather than very deep anesthesia for moderate hypotension. Check tube position (chest movement, equal breath sounds, normal peak pressure) before and after each gag placement or move: the tube can kink, block, slip into a bronchus or come out. Keep relaxation until the gag (hooked on the Mayo stand) is removed, since movement can injure the neck. Low-dose remifentanil helps stability and a smooth wake-up; desflurane or sevoflurane for these short cases (isoflurane in children may mean less emergence agitation). Suction the stomach at the end if no throat pack was used; ondansetron 0.1 mg/kg (up to 4 mg) ± dexamethasone 4–12 mg, ± metoclopramide (up to 20 mg).",
+      "Gag opening and the dissection are very stimulating: keep anesthesia deep enough, using vasoactive drugs rather than very deep anesthesia for moderate hypotension. Check tube position (chest movement, equal breath sounds, normal peak pressure) before and after each gag placement or move: the tube can kink, block, slip into a bronchus or come out. Keep relaxation until the gag (hooked on the Mayo stand) is removed, since movement can injure the neck. Low-dose remifentanil helps stability and a smooth wake-up; desflurane or sevoflurane for these short cases (isoflurane in children may mean less emergence agitation). Suction the stomach at the end if no throat pack was used; ondansetron 0.1 mg/kg (up to 4 mg) ± dexamethasone 4–12 mg, ± metoclopramide (up to 20 mg). Jaffe 12.3: IV propofol induction can be faster and safer with severe OSA (oral airway and CPAP 10–20 cm H₂O relieve obstruction); a cuffed oral RAE or reinforced tube taped midline, long enough for the cuff to clear the cords, with breath sounds checked after the mouth gag goes in (kinking, dislodgement); Jaffe prefers a tube over an LMA. Dexamethasone 0.5 mg/kg (some cap at 10–20 mg); fentanyl 1–2 mcg/kg, hydromorphone 2–5 mcg/kg or morphine 0.05–0.1 mg/kg, titrated carefully in OSA (lower apnea threshold; spontaneous breathing lets you titrate to rate); dexmedetomidine 1 mcg/kg over 10 min then 0.4–0.7 mcg/kg/h spares opioids; TIVA may reduce PONV; FiO₂ 30% or less with cautery near open oxygen. Suction stomach and pharynx gently, remove the throat pack, extubate awake or deep (supine or lateral head-down); ondansetron 0.1 mg/kg; 10–30 mL/kg fluid reduces PONV.",
     positioning:
       "Rose position: supine, shoulder roll, head extended, surgeon at the head with the table turned 90–180°; pad pressure points and protect the eyes.",
     concerns:
       "Tube obstruction or dislodgement by the gag; bleeding hidden by swallowing into the stomach (watch the suction canister, talk to the surgeon); retained throat pack.",
     postop:
-      "Confirm the throat pack is out; suction gently. Extubate smoothly once the patient follows commands; if extubating deep (small children), use the tonsillar position (lateral, head down) until fully awake, which needs enough depth to prevent laryngospasm, does not prevent obstruction, raises wound venous pressure, and is not for routine adult use. Laryngospasm (common in children): 100% O₂, jaw thrust and CPAP, then rapid sequence intubation if it persists. Bleeding tonsil: often slow and swallowed, so hypovolemia can come before visible bleeding (frequent swallowing is a warning); rapid sequence intubation may be hard (blood, edema), with strong suction ready; Hct if blood loss is suspected. Postobstructive pulmonary edema is rare. Adult tonsillectomy hurts: fentanyl in PACU, morphine or hydromorphone if needed; ibuprofen works as well as acetaminophen-opioid combinations; ice water or lidocaine mouth rinse.",
-    sources: ["jaffe6-3.0"],
+      "Confirm the throat pack is out; suction gently. Extubate smoothly once the patient follows commands; if extubating deep (small children), use the tonsillar position (lateral, head down) until fully awake, which needs enough depth to prevent laryngospasm, does not prevent obstruction, raises wound venous pressure, and is not for routine adult use. Laryngospasm (common in children): 100% O₂, jaw thrust and CPAP, then rapid sequence intubation if it persists. Bleeding tonsil: often slow and swallowed, so hypovolemia can come before visible bleeding (frequent swallowing is a warning); rapid sequence intubation may be hard (blood, edema), with strong suction ready; Hct if blood loss is suspected. Postobstructive pulmonary edema is rare. Adult tonsillectomy hurts: fentanyl in PACU, morphine or hydromorphone if needed; ibuprofen works as well as acetaminophen-opioid combinations; ice water or lidocaine mouth rinse. Jaffe 12.3: obstruction is commoner under 2 years (CPAP, oral airway, PICU, rarely reintubation); a retained throat pack causes obstruction (Magill forceps). Post-tonsillectomy bleeding (1–4% in children, 4–10% in teenagers) presents with hypovolemia, anemia and a full stomach of blood: IV and fluids before induction, rapid sequence with cricoid pressure, blood ready. Opioids in reduced doses (respiratory depression risk for 24 h in OSA); acetaminophen 10 mg/kg alternating with ibuprofen 7.5 mg/kg; never codeine (CYP2D6 ultrarapid metabolizers have died).",
+    sources: ["jaffe6-3.0", "jaffe6-12.3"],
     related: [
       "setup-panendoscopy",
       "setup-neck-dissection",
@@ -5313,19 +5313,19 @@ export const caseSetups: CaseSetup[] = [
     procedure:
       "Incision of the eardrum through the canal, aspiration of the middle ear and placement of a ventilation tube; a few minutes. For recurrent or chronic otitis media.",
     preop:
-      "Usually young and healthy outpatients; hearing loss can make communication hard. Look for a URI (as for tonsillectomy). Document facial nerve function and the degree of hearing loss. Congenital anomalies with external ear reconstruction. ECG in older patients. Standard premedication; aprepitant 40–80 mg PO for severe PONV history. Mostly children: ask about URI symptoms and cough.",
+      "Usually young and healthy outpatients; hearing loss can make communication hard. Look for a URI (as for tonsillectomy). Document facial nerve function and the degree of hearing loss. Congenital anomalies with external ear reconstruction. ECG in older patients. Standard premedication; aprepitant 40–80 mg PO for severe PONV history. Mostly children: ask about URI symptoms and cough. Jaffe 12.3 (pediatric chapter): most children are under 3 and healthy but have frequent URIs; mild URI (nasal congestion, discharge, mild conjunctivitis) need not delay surgery, nor fever from otitis itself; postpone 2–3 weeks for fever with productive cough or wheeze, and defer if SpO₂ is under 95% from respiratory illness. Premedication may outlast the 5–10 min procedure (and midazolam can add emergence delirium); intranasal dexmedetomidine 30–45 min before is an option; parental presence or distraction may suffice; acetaminophen 10–15 mg/kg preop.",
     room: "Standard monitors; the BP cuff on the side away from the surgeon (a sudden cuff inflation can jolt the surgeon's hands); one 18–20 G IV; balanced salt 3–4 mL/kg/h. Microscope; mask and LMA (second-generation) ready.",
     airway:
       "Mask general anesthesia is usual. An LMA in children is associated with less intraoperative hypoxemia and better operating conditions than a face mask; second-generation LMAs (ProSeal, Supreme) work best, and the fixed head position keeps them stable.",
     maintenance:
-      "Sevoflurane (better recovery, less coughing and agitation than desflurane, less sleepiness and PONV than isoflurane); avoid N₂O. Keep the head still for the microscope.",
+      "Sevoflurane (better recovery, less coughing and agitation than desflurane, less sleepiness and PONV than isoflurane); avoid N₂O. Keep the head still for the microscope. Jaffe 12.3: mask sevoflurane ± N₂O without an IV for most cases (N₂O expands a retracted middle ear and helps tube placement); oral airway and CPAP 5–8 cm H₂O when turning the head causes obstruction; rectal acetaminophen 30–40 mg/kg once after induction; without an IV, intranasal or IM fentanyl 1–2 mcg/kg and IM ketorolac 0.5 mg/kg (ask the surgeon); intranasal dexmedetomidine works too slowly for intraop use. Let the child emerge undisturbed. Laryngospasm: 100% O₂ with CPAP or manual ventilation with PEEP (up to 20–25 cm H₂O); if no better, propofol 1–2 mg/kg IV; with severe desaturation and no ventilation, succinylcholine 0.5–1 mg/kg IV or 2–4 mg/kg IM; atropine 0.01 mg/kg (minimum 0.1 mg, IV or IM) for hypoxic or succinylcholine bradycardia; intubate rarely for recurrent spasm.",
     positioning:
       "Supine, head turned away from the surgeon and fixed, head up 10–15°, table turned 180°; pad pressure points, protect the eyes and the dependent ear; drapes arranged to leave limited access to the airway.",
     concerns:
       "Hypoxemia under a face mask (less with an LMA), airway reactivity with a concurrent URI, and any movement while the surgeon works under the microscope.",
     postop:
       "Smooth emergence; if laryngospasm occurs, treat it as Jaffe advises for ear surgery generally; PONV prophylaxis by risk; acetaminophen or fentanyl for pain; home the same day.",
-    sources: ["jaffe6-3.0"],
+    sources: ["jaffe6-3.0", "jaffe6-12.3"],
     related: [
       "setup-tympanomastoidectomy",
       "setup-tonsillectomy",
@@ -12299,6 +12299,224 @@ export const caseSetups: CaseSetup[] = [
       "Ex-premature infants may need ICU monitoring or ventilation for apnea (caffeine 10 mg/kg IV may protect). Emergence delirium (10–80%): dexmedetomidine 0.5–1 mcg/kg IV over 10 min or clonidine 1–2 mcg/kg IV reduce it (ketamine 1–2 mg/kg also, at the cost of a longer PACU stay); a sub-Tenon block by the surgeon may help; treat with fentanyl 0.2–0.5 mcg/kg or propofol 1 mg/kg IV. Dexmedetomidine with ketamine reduced delirium, OCR, pain and analgesic needs in one study. Acetaminophen 10 mg/kg PO every 4 h; opioids in PACU if needed; NSAIDs usually avoided intraop (bleeding) but may be discussed for postop use. Eye patches or arm restraints may be needed.",
     sources: ["jaffe6-12.2"],
     related: ["setup-rop-laser", "setup-open-globe", "setup-retinal-surgery"],
+  },
+  {
+    id: "setup-airway-foreign-body",
+    title:
+      "Pediatric bronchoscopy, esophagoscopy and airway or esophageal foreign body removal: case setup",
+    aliases: [
+      "airway foreign body",
+      "foreign body aspiration child",
+      "pediatric rigid bronchoscopy",
+      "pediatric flexible bronchoscopy",
+      "esophageal foreign body",
+      "coin ingestion",
+      "esophageal dilation pediatric",
+      "bronchoalveolar lavage child",
+    ],
+    summary:
+      "An inhaled foreign body is a surgical emergency: agree the airway plan with ENT, induce with sevoflurane keeping spontaneous breathing (gentle assistance only) so the object is not pushed distally, ventilate through the rigid scope's side port, expect laryngospasm afterward.",
+    jaffeSection: "12.3",
+    procedure:
+      "Flexible bronchoscopy under sedation or GA with spontaneous breathing through a mask adapter or an LMA (aperture bars removed) to see dynamic laryngeal and tracheal function, with lavage or biopsy. Rigid bronchoscopy for foreign bodies, diagnosis or when the trachea must be ventilated directly: direct laryngoscopy, topical lidocaine, scope through the cords, circuit attached to the scope; a leak occurs when the telescope is swapped for optical forceps. Esophagoscopy (flexible under sedation; rigid under GETA with the tube taped to the lower left mouth) for foreign bodies, reflux or strictures; dilation by balloon, Savary-Gilliard over a wire or Maloney/Hurst bougies (watch for extubation). Table turned 90°. Bronchoscopy 10 min–1.5 h, esophagoscopy 15 min–1 h; dexamethasone 0.5 mg/kg for glottic or subglottic edema. Laryngospasm, laryngeal edema, dental trauma, esophageal perforation; pain score 3–4.",
+    preop:
+      "Infant stridor is usually laryngomalacia (vocal cord paralysis and obstructing lesions less often); older children may have laryngeal masses or papillomatosis. Stridor worsens with crying and eases in sleep. Airway foreign body (choking or coughing while eating, agitation, wheeze, cyanosis) is a true emergency. Loose teeth may be dislodged. No routine tests; CXR in a stable child with suspected foreign body. Oral midazolam helps over 9 months (quiet breathing reduces stridor), but give no PO drugs with a foreign body (small IV midazolam doses instead); EMLA 45 min or ELA-max 20 min before IV placement; acetaminophen 10–15 mg/kg.",
+    room: "Standard monitors. IV 22 gauge; balanced salt 3–5 mL/kg/h; minimal blood loss. Rigid bronchoscopes, telescopes and optical forceps, suspension laryngoscope, microscope, Sanders jet (40–55 psi), laser with wet eye pads or goggles; an endotracheal tube of the right size on the field for immediate use; racemic epinephrine and dexamethasone; table turned 90°.",
+    airway:
+      "GA, with primary and backup airway plans agreed with the ENT surgeon before induction. Inhalational induction with sevoflurane in O₂ ± N₂O (oral airway for obstruction), IV access as soon as possible; or IV propofol 2–3 mg/kg ± ketamine 1–2 mg/kg then infusion if an IV exists; glycopyrrolate 4–6 mcg/kg for secretions. Keep spontaneous breathing when cord function or collapse must be seen. Topical laryngeal lidocaine (0.4 mg/kg) by the surgeon once deep; IV dexamethasone (0.5–1 mg/kg) for edema.",
+    maintenance:
+      "TIVA (propofol 100–250 mcg/kg/min ± remifentanil 0.1–1 mcg/kg/min, with propofol 0.5–1 mg/kg or ketamine 0.1–1 mg/kg boluses) avoids OR contamination with volatile; dexmedetomidine 0.5–1 mcg/kg then 0.4–0.7 mcg/kg/h is an alternative. Lighten gradually for cord assessment. Spontaneous ventilation with O₂ via mask, bronchoscope side arm or a small tube near the glottis; controlled ventilation when oxygenation or a still field demands it (manual ventilation can slow the case, cause ball-valve hyperinflation and push a foreign body further); Sanders jet with 100% O₂ while watching chest excursion; high-flow nasal oxygen (THRIVE) extends apneic oxygenation. Laser: with no plastic in the field FiO₂ 1.0 is acceptable; with a plastic tube use the lowest FiO₂ (air-O₂) for acceptable SpO₂, or a metal or metal-wrapped tube for glottic work; airway fire: remove the tube, irrigate with saline, resume 100% O₂ once out. Foreign bodies: keep spontaneous breathing to avoid pushing the object distally, with gentle assistance as needed; a leak occurs during telescope changes. A conventional tube is often placed afterward (laryngospasm is common); extubate fully awake and reversed.",
+    positioning:
+      "Supine, table turned 90°, shoulder roll and neck extension; eyes covered with wet sponges or goggles when the laser is used; pad pressure points.",
+    concerns:
+      "Laryngospasm, hypoxemia and hypoventilation, airway injury or pneumothorax from jet ventilation or instruments, airway fire, eye injury, distal foreign body displacement, laryngeal edema, dental trauma, tracheal rupture with dilation, esophageal perforation.",
+    postop:
+      "Observe for airway obstruction in PACU; nebulized racemic epinephrine and steroids for stridor and edema; ICU for severe cases; CXR for respiratory distress or falling SpO₂. Acetaminophen 10 mg/kg PO/IV every 6 h (or 30–40 mg/kg rectal load then 20 mg/kg every 6 h, checking intraop doses), ibuprofen 10 mg/kg every 6 h, fentanyl 1 mcg/kg or hydromorphone 2 mcg/kg IV as needed.",
+    sources: ["jaffe6-12.3"],
+    related: [
+      "setup-pediatric-laryngoscopy",
+      "setup-rigid-bronchoscopy",
+      "setup-esophagoscopy",
+    ],
+  },
+  {
+    id: "setup-pediatric-laryngoscopy",
+    title:
+      "Pediatric laryngoscopy, sleep endoscopy, supraglottoplasty and laryngeal lesion excision: case setup",
+    aliases: [
+      "supraglottoplasty",
+      "laryngomalacia surgery",
+      "pediatric direct laryngoscopy",
+      "microlaryngoscopy child",
+      "recurrent respiratory papillomatosis",
+      "laryngeal papilloma",
+      "drug-induced sleep endoscopy",
+      "DISE",
+      "subglottic stenosis dilation",
+    ],
+    summary:
+      "Tubeless shared airway in infants and children: spontaneous breathing for dynamic assessment, TIVA, jet or apneic techniques with an endotracheal tube on the field, laser fire rules (FiO₂ 30% or less with plastic in the field); sleep endoscopy needs a light, physiologic-sleep plane.",
+    jaffeSection: "12.3",
+    procedure:
+      "Flexible laryngoscopy (mild sedation, ideally sitting) assesses cord movement. Drug-induced sleep endoscopy in OSA: spontaneous breathing at a plane that mimics sleep (gentle snoring), with jaw thrust, scoping nasopharynx to glottis. Direct laryngoscopy with a shoulder roll and table turned 90°, topical lidocaine for longer exams, telescope or ventilating bronchoscope into the trachea. Suspension microlaryngoscopy with microscope for papillomas, nodules or polyps (cup forceps, microdebrider or laser; damp cloth over eyes and face, staff goggles); balloon or rigid dilation of subglottic or tracheal stenosis; supraglottoplasty trims redundant aryepiglottic tissue for severe infant laryngomalacia. 15–90 min; blood loss under 5 mL; dexamethasone 0.5–1 mg/kg; topical lidocaine 0.4 mg/kg; tube of the right size ready. Laryngospasm, edema, dental trauma, tracheal rupture with dilation; pain score 3–5.",
+    preop:
+      "Infant stridor is usually laryngomalacia (vocal cord paralysis and obstructing lesions less often); older children may have laryngeal masses or papillomatosis. Stridor worsens with crying and eases in sleep. Airway foreign body (choking or coughing while eating, agitation, wheeze, cyanosis) is a true emergency. Loose teeth may be dislodged. No routine tests; CXR in a stable child with suspected foreign body. Oral midazolam helps over 9 months (quiet breathing reduces stridor), but give no PO drugs with a foreign body (small IV midazolam doses instead); EMLA 45 min or ELA-max 20 min before IV placement; acetaminophen 10–15 mg/kg.",
+    room: "Standard monitors. IV 22 gauge; balanced salt 3–5 mL/kg/h; minimal blood loss. Rigid bronchoscopes, telescopes and optical forceps, suspension laryngoscope, microscope, Sanders jet (40–55 psi), laser with wet eye pads or goggles; an endotracheal tube of the right size on the field for immediate use; racemic epinephrine and dexamethasone; table turned 90°.",
+    airway:
+      "GA, with primary and backup airway plans agreed with the ENT surgeon before induction. Inhalational induction with sevoflurane in O₂ ± N₂O (oral airway for obstruction), IV access as soon as possible; or IV propofol 2–3 mg/kg ± ketamine 1–2 mg/kg then infusion if an IV exists; glycopyrrolate 4–6 mcg/kg for secretions. Keep spontaneous breathing when cord function or collapse must be seen. Topical laryngeal lidocaine (0.4 mg/kg) by the surgeon once deep; IV dexamethasone (0.5–1 mg/kg) for edema. Sleep endoscopy: titrate gently to physiologic sleep (propofol, volatile, benzodiazepines, barbiturates and opioids all exaggerate obstruction): propofol 100–200 mcg/kg/min with remifentanil 0.05–0.1 mcg/kg/min, or dexmedetomidine 1–2 mcg/kg then 1–2 mcg/kg/h with ketamine 0.1–1 mg/kg boluses (max 2 mg/kg; more prolongs sedation); deepen afterward for further procedures.",
+    maintenance:
+      "TIVA (propofol 100–250 mcg/kg/min ± remifentanil 0.1–1 mcg/kg/min, with propofol 0.5–1 mg/kg or ketamine 0.1–1 mg/kg boluses) avoids OR contamination with volatile; dexmedetomidine 0.5–1 mcg/kg then 0.4–0.7 mcg/kg/h is an alternative. Lighten gradually for cord assessment. Spontaneous ventilation with O₂ via mask, bronchoscope side arm or a small tube near the glottis; controlled ventilation when oxygenation or a still field demands it (manual ventilation can slow the case, cause ball-valve hyperinflation and push a foreign body further); Sanders jet with 100% O₂ while watching chest excursion; high-flow nasal oxygen (THRIVE) extends apneic oxygenation. Laser: with no plastic in the field FiO₂ 1.0 is acceptable; with a plastic tube use the lowest FiO₂ (air-O₂) for acceptable SpO₂, or a metal or metal-wrapped tube for glottic work; airway fire: remove the tube, irrigate with saline, resume 100% O₂ once out. Foreign bodies: keep spontaneous breathing to avoid pushing the object distally, with gentle assistance as needed; a leak occurs during telescope changes. A conventional tube is often placed afterward (laryngospasm is common); extubate fully awake and reversed.",
+    positioning:
+      "Supine, table turned 90°, shoulder roll and neck extension; eyes covered with wet sponges or goggles when the laser is used; pad pressure points.",
+    concerns:
+      "Laryngospasm, hypoxemia and hypoventilation, airway injury or pneumothorax from jet ventilation or instruments, airway fire, eye injury, distal foreign body displacement, laryngeal edema, dental trauma, tracheal rupture with dilation, esophageal perforation.",
+    postop:
+      "Observe for airway obstruction in PACU; nebulized racemic epinephrine and steroids for stridor and edema; ICU for severe cases; CXR for respiratory distress or falling SpO₂. Acetaminophen 10 mg/kg PO/IV every 6 h (or 30–40 mg/kg rectal load then 20 mg/kg every 6 h, checking intraop doses), ibuprofen 10 mg/kg every 6 h, fentanyl 1 mcg/kg or hydromorphone 2 mcg/kg IV as needed.",
+    sources: ["jaffe6-12.3"],
+    related: [
+      "setup-airway-foreign-body",
+      "setup-microlaryngoscopy",
+      "setup-laryngotracheal-reconstruction",
+    ],
+  },
+  {
+    id: "setup-deep-neck-abscess",
+    title:
+      "Drainage of pediatric deep neck abscess (retropharyngeal, parapharyngeal, peritonsillar): case setup",
+    aliases: [
+      "retropharyngeal abscess",
+      "parapharyngeal abscess",
+      "peritonsillar abscess drainage",
+      "deep neck abscess child",
+      "quinsy",
+    ],
+    summary:
+      "Emergency with risk of acute obstruction at induction: IV first, sevoflurane in 100% O₂ keeping spontaneous breathing, gentle laryngoscopy to avoid rupturing the abscess, all tube sizes and fiberoptic ready; some stay intubated.",
+    jaffeSection: "12.3",
+    procedure:
+      "Retropharyngeal and peritonsillar abscesses are drained intraorally; parapharyngeal through the neck or mouth; the child is orally intubated supine with the table turned 90–180°. Expect distorted pharyngeal anatomy and avoid rupturing the abscess during intubation. Clindamycin 10 mg/kg; ± dexamethasone 0.5–1 mg/kg. 30–90 min; blood loss under 30 mL. Most are extubated at the end; some stay intubated until pharyngeal edema settles. Aspiration if the abscess ruptures, obstruction from aspiration or edema, bleeding; pain score 5.",
+    preop:
+      "Usually otherwise healthy children, but neck masses (lymphatic malformations, cystic hygroma, abscesses) can obstruct the airway and make intubation hard: define size and extent on prior CT or MRI (review those anesthesia records); inspiratory stridor suggests supraglottic and expiratory stridor subglottic or intrathoracic obstruction; trismus from pain hampers awake assessment; masses can involve the great vessels (type and crossmatch for cystic hygroma or vessel or mediastinal extension). Oral midazolam 30 min before only for asymptomatic children over 9–12 months; no premedication with significant airway risk; acetaminophen 10–15 mg/kg.",
+    room: "Standard monitors ± 22 gauge arterial line (large blood loss or airway risk). IV 20–22 gauge; balanced salt 3 mL/kg/h, replacing each mL of blood with 3 mL crystalloid; with great vessel involvement put at least one IV in a leg and have blood in the room (bleeding can be sudden).",
+    airway:
+      "GETA. Without airway compromise, standard pediatric induction. With obstruction, secure IV access first, then mask induction with sevoflurane in 100% O₂, gently assisting as the plane deepens; atropine 0.01–0.02 mg/kg IV before laryngoscopy; with partial obstruction keep spontaneous breathing with CPAP and laryngoscope at about 3 MAC; fiberoptic and video laryngoscopes and the full range of tube sizes at hand; relaxant (rocuronium 0.6–1 mg/kg or vecuronium 0.1 mg/kg) only once the airway is secure.",
+    maintenance:
+      "Standard pediatric maintenance; the child may be dehydrated. Local infiltration limits: lidocaine 5 mg/kg plain or 7 mg/kg with epinephrine, bupivacaine 2.5 mg/kg, ropivacaine 2.5 mg/kg. Hold and secure the tube (benzoin, no hose tension) during intraoral examination. Reverse with neostigmine 0.07 mg/kg and atropine 0.02 mg/kg; extubate fully awake; dexamethasone and ondansetron 0.1 mg/kg (max 4 mg).",
+    positioning:
+      "Supine with the table turned 90–180°; consider head-down if the abscess could rupture; pad pressure points and protect the eyes.",
+    concerns:
+      "Airway obstruction at induction, abscess rupture and aspiration of pus, difficult laryngoscopy, dehydration, accidental extubation, postop edema.",
+    postop:
+      "Subglottic or upper airway edema: dexamethasone 0.5–1 mg/kg IV and nebulized 1.25% racemic epinephrine with mist O₂; watch for recurrent laryngeal nerve injury. Mostly outpatient (except cystic hygroma): acetaminophen 10 mg/kg every 6 h (or 30–40 mg/kg rectal load then 20 mg/kg), morphine 0.025–0.1 mg/kg IV every 2–4 h as backup. Some children stay intubated until edema settles.",
+    sources: ["jaffe6-12.3"],
+    related: [
+      "setup-branchial-cleft-cyst",
+      "failed-airway",
+      "setup-tonsillectomy",
+    ],
+  },
+  {
+    id: "setup-branchial-cleft-cyst",
+    title:
+      "Excision of branchial cleft cyst or pediatric thyroglossal duct cyst: case setup",
+    aliases: [
+      "branchial cleft cyst",
+      "branchial cleft sinus",
+      "pediatric thyroglossal duct cyst",
+      "Sistrunk child",
+      "neck cyst child",
+      "cystic hygroma excision",
+    ],
+    summary:
+      "Usually elective in healthy children, but large neck masses (cystic hygroma) may compress the airway or great vessels: review imaging, plan the airway, blood ready if vessels are involved.",
+    jaffeSection: "12.3",
+    procedure:
+      "Lateral branchial cleft cysts and tracts are excised through a horizontal neck incision around the opening, following the tract up to its origin; midline thyroglossal duct cysts need a Sistrunk procedure (middle hyoid and tract to the tongue base; see the thyroglossal cyst page). Supine, head 180° from anesthesia, oral intubation. Clindamycin 10 mg/kg or cefazolin 25 mg/kg. 45–90 min; blood loss 10–50 mL; routine recovery, mostly outpatient. Bleeding or neck hematoma, infection, recurrence, cranial nerve XI and XII injury; pain score 4–6.",
+    preop:
+      "Usually otherwise healthy children, but neck masses (lymphatic malformations, cystic hygroma, abscesses) can obstruct the airway and make intubation hard: define size and extent on prior CT or MRI (review those anesthesia records); inspiratory stridor suggests supraglottic and expiratory stridor subglottic or intrathoracic obstruction; trismus from pain hampers awake assessment; masses can involve the great vessels (type and crossmatch for cystic hygroma or vessel or mediastinal extension). Oral midazolam 30 min before only for asymptomatic children over 9–12 months; no premedication with significant airway risk; acetaminophen 10–15 mg/kg.",
+    room: "Standard monitors ± 22 gauge arterial line (large blood loss or airway risk). IV 20–22 gauge; balanced salt 3 mL/kg/h, replacing each mL of blood with 3 mL crystalloid; with great vessel involvement put at least one IV in a leg and have blood in the room (bleeding can be sudden).",
+    airway:
+      "GETA. Without airway compromise, standard pediatric induction. With obstruction, secure IV access first, then mask induction with sevoflurane in 100% O₂, gently assisting as the plane deepens; atropine 0.01–0.02 mg/kg IV before laryngoscopy; with partial obstruction keep spontaneous breathing with CPAP and laryngoscope at about 3 MAC; fiberoptic and video laryngoscopes and the full range of tube sizes at hand; relaxant (rocuronium 0.6–1 mg/kg or vecuronium 0.1 mg/kg) only once the airway is secure.",
+    maintenance:
+      "Standard pediatric maintenance; the child may be dehydrated. Local infiltration limits: lidocaine 5 mg/kg plain or 7 mg/kg with epinephrine, bupivacaine 2.5 mg/kg, ropivacaine 2.5 mg/kg. Hold and secure the tube (benzoin, no hose tension) during intraoral examination. Reverse with neostigmine 0.07 mg/kg and atropine 0.02 mg/kg; extubate fully awake; dexamethasone and ondansetron 0.1 mg/kg (max 4 mg).",
+    positioning:
+      "Supine with a shoulder roll and the head turned 180° from anesthesia; secure the tube against hose tension; pad pressure points and protect the eyes.",
+    concerns:
+      "Airway compression or distortion with large masses, great vessel involvement and sudden bleeding, cranial nerve injury, neck hematoma.",
+    postop:
+      "Subglottic or upper airway edema: dexamethasone 0.5–1 mg/kg IV and nebulized 1.25% racemic epinephrine with mist O₂; watch for recurrent laryngeal nerve injury. Mostly outpatient (except cystic hygroma): acetaminophen 10 mg/kg every 6 h (or 30–40 mg/kg rectal load then 20 mg/kg), morphine 0.025–0.1 mg/kg IV every 2–4 h as backup.",
+    sources: ["jaffe6-12.3"],
+    related: ["setup-thyroglossal-cyst", "setup-deep-neck-abscess"],
+  },
+  {
+    id: "setup-laryngotracheal-reconstruction",
+    title:
+      "Laryngotracheal reconstruction, cricotracheal resection and cricoid split: case setup",
+    aliases: [
+      "laryngotracheal reconstruction",
+      "LTR",
+      "laryngotracheoplasty",
+      "cricotracheal resection",
+      "CTR",
+      "anterior cricoid split",
+      "subglottic stenosis repair",
+      "single-stage LTR",
+    ],
+    summary:
+      "Subglottic stenosis, often with a tracheostomy: small cuffed tube (as small as 2.5 mm), air-O₂ mixture (fire), cuff damage and leaks when the airway is opened; single-stage repairs stay intubated and sedated in PICU for days.",
+    jaffeSection: "12.3",
+    procedure:
+      "Diagnostic bronchoscopy first; the tracheostomy tube is often swapped for an armored tube sutured or taped to the chest. Horizontal neck incision over the cricoid; LTR: laryngofissure through the lower thyroid cartilage and cricoid to the stoma, with anterior (± posterior) costal, auricular or thyroid cartilage grafts; CTR: anterior cricoid and stenotic trachea removed and trachea pulled up to the thyroid and cricoid. Single-stage: the stoma tube is removed and an oral or nasal tube stents the repair for 2–7 days; two-stage: the tracheostomy stays (± stent or T-tube). Cricoid split for NICU infants who fail extubation: laryngofissure without graft, then a tube half a size larger. Supine with a shoulder roll. Clindamycin 10 mg/kg, ampicillin-sulbactam 50 mg/kg. LTR or CTR 1.5–4 h, cricoid split 45 min; blood loss 5–30 mL. Pneumothorax, bleeding, infection, stent or tube dislodgement, restenosis; pain score 4–6 (6–8 with rib graft).",
+    preop:
+      "Congenital stenosis (cricoid, midtrachea or near the carina; retractions, dyspnea and stridor worse with agitation or URI) or acquired after prolonged intubation, usually in premature infants with lung disease (cricoid level; tracheomalacia may coexist). Some are ventilated in PICU with high FiO₂ or pressures, others live at home with a tracheostomy. Cor pulmonale with RVH occasionally; anemia common (Hct). Continue PICU sedation and analgesia up to the OR, supplementing as needed (tolerance is common); acetaminophen 10–15 mg/kg.",
+    room: "Standard monitors; consider central access if prolonged postop sedation and ventilation are planned. IV 22–24 gauge; blood loss under 30 mL. Small cuffed tubes down to 2.5 mm, armored tubes, sterile circuit for the field; air-O₂ mixture.",
+    airway:
+      "GETA. IV induction for intubated or tracheostomized children with IV access; otherwise mask induction, keeping the upper airway open (even mild obstruction worsens tracheal collapse); with severe obstruction secure IV access first. Intubate with a smaller-than-usual cuffed tube (2.5 mm in severe stenosis); the surgeon must avoid cutting the cuff.",
+    maintenance:
+      "Agree postop ventilation plans with the surgeon: if over 24 h, high-dose opioid anesthesia (fentanyl 10–20 mcg/kg) and a relaxant as needed. Air-O₂ mixture to limit fire risk. A leak appears once the airway is opened (depending on cuff position). Tracheal edema: dexamethasone 0.5–1 mg/kg. Most go to PICU intubated with residual sedation and blockade, transported on IV sedation (propofol, benzodiazepine or dexmedetomidine); accidental extubation and reintubation are dangerous.",
+    positioning:
+      "Supine with a shoulder roll; the tube or tracheostomy sutured or taped securely; pad pressure points and protect the eyes.",
+    concerns:
+      "Accidental extubation of the stenting tube, cuff damage and leak, airway fire, pneumothorax with rib graft, tracheal disruption (subcutaneous emphysema of neck, face and chest), recurrent laryngeal nerve injury, tracheal edema.",
+    postop:
+      "Heavy sedation to limit head and neck movement while the stenting tube is in; watch for tracheal disruption (subcutaneous emphysema) and cord dysfunction after recurrent laryngeal nerve injury.",
+    sources: ["jaffe6-12.3"],
+    related: [
+      "setup-pediatric-laryngoscopy",
+      "setup-tracheostomy",
+      "setup-tracheal-resection",
+    ],
+  },
+  {
+    id: "setup-choanal-atresia",
+    title: "Choanal atresia repair: case setup",
+    aliases: [
+      "choanal atresia",
+      "choanal atresia repair",
+      "transnasal choanal repair",
+      "transpalatal choanal repair",
+      "CHARGE choanal atresia",
+    ],
+    summary:
+      "Obligate nasal-breathing neonates with bilateral atresia (cyanosis at rest that improves with crying): oral airway early at induction, oral RAE tube, avoid opioids other than remifentanil in the first month, extubate fully awake with secure, clear stents.",
+    jaffeSection: "12.3",
+    procedure:
+      "Bilateral atresia causes severe distress soon after birth (relieved by intubation, a McGovern nipple or oral airway) and is repaired in the first days of life; unilateral atresia can wait. Transnasal repair with dilators, sounds, microdebrider or drill and endoscopic removal of the posterior septum (± labial approach), or transpalatal repair through a Dingman gag with a palatal flap; nasal stents often placed. Supine, bed turned 90–180°. Clindamycin 10 mg/kg, ampicillin-sulbactam 50 mg/kg. 30 min–2 h; blood loss under 10 mL; PICU observation. Bleeding, CSF leak, meningitis, pressure necrosis from stents, obstruction from displaced stents; pain score 3–6.",
+    preop:
+      "Neonates are nasal breathers: cyanosis at rest that resolves with crying. Usually an isolated defect, but part of CHARGE in some: cardiac defects (tetralogy, ASD, VSD, PDA, AV canal, right aortic arch) and CNS abnormalities; hypoxia from obstruction can cause CNS injury and seizures. No premedication in infants; acetaminophen 10–15 mg/kg IV.",
+    room: "Standard monitors. IV 22–24 gauge; blood loss usually under 10 mL. Oral airways, oral RAE tubes, Dingman gag for transpalatal repair; PICU bed afterward.",
+    airway:
+      "GETA with standard pediatric induction; obstruction may develop, so place an oral airway early; oral RAE tube preferred (especially with a Dingman retractor).",
+    maintenance:
+      "Inhalational or IV maintenance; avoid opioids other than remifentanil in the first month (postop respiratory depression); after a month small fentanyl doses (1–2 mcg/kg); relaxation not needed after intubation. Before extubation the nasal stents must be secure and clear of secretions, and the infant fully awake and able to keep the oropharynx open.",
+    positioning:
+      "Supine with the bed turned 90–180° (Dingman gag for transpalatal repair: watch for tube kinking); pad pressure points and protect the eyes.",
+    concerns:
+      "Airway obstruction at induction and after extubation (blocked or displaced stents, especially in older infants), bleeding, CSF leak, associated cardiac disease in CHARGE.",
+    postop:
+      "PICU observation for respiratory distress and stent problems. Acetaminophen 10 mg/kg PO/IV every 6 h (or 30–40 mg/kg rectal load then 20 mg/kg every 6 h); small IV opioid doses with close attention to respiratory depression and obstruction.",
+    sources: ["jaffe6-12.3"],
+    related: ["setup-pediatric-laryngoscopy", "setup-endoscopic-sinus"],
   },
 ];
 

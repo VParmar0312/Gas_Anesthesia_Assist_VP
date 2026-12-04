@@ -1153,3 +1153,23 @@ test("M-J12.2 pediatric ophthalmic setups carry Jaffe's key facts", () => {
   }
   assert.equal(caseSetups.filter((x) => x.jaffeSection === "12.2").length, 3);
 });
+
+test("M-J12.3 pediatric otolaryngology setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(
+    g("setup-airway-foreign-body").maintenance,
+    /pushing a foreign body further|foreign body further/,
+  );
+  assert.match(g("setup-pediatric-laryngoscopy").airway, /max 2 mg\/kg/);
+  assert.match(g("setup-laryngotracheal-reconstruction").airway, /2\.5 mm/);
+  assert.match(g("setup-tonsillectomy").postop, /never codeine/);
+  assert.match(g("setup-myringotomy").maintenance, /2–4 mg\/kg IM/);
+  for (const id of [
+    "setup-tonsillectomy",
+    "setup-myringotomy",
+    "setup-tracheostomy",
+  ]) {
+    assert.ok(g(id).sources.includes("jaffe6-12.3"));
+  }
+  assert.equal(caseSetups.filter((x) => x.jaffeSection === "12.3").length, 6);
+});
