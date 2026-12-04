@@ -22,7 +22,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | H. Regional anesthesia atlas | 31 | 41 | In progress |
 | I. Program director side | 0 | 20 | Not started |
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
-| M. Case setup reference (Jaffe first) | 36 | 59 | In progress |
+| M. Case setup reference (Jaffe first) | 37 | 59 | In progress |
 | N. Guideline watch and content updates | 0 | 14 | Not started |
 | V. Verification of v1 content against the textbooks | 3 | 98 | In progress |
 | R. Continuous improvement loop | 0 | 3 | Not started |
@@ -526,7 +526,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | M-J10.3 Setups: Jaffe 10.3 Spine Surgery | done | ba0af50; expo/tests/case-setups.test.ts "M-J10.3 spine setups carry Jaffe's key facts" | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines 4 setups (microdiscectomy, XLIF/LLIF, anterior thoracolumbar, anterior lumbosacral); cervical procedures covered by existing setup-acdf and setup-posterior-cervical (Jaffe 1.3); source jaffe6-10.3; TESTFLIGHT item 83 |
 | M-J10.4 Setups: Jaffe 10.4 Hip, Pelvis and Upper Leg Surgery | done | a5c6baf; expo/tests/case-setups.test.ts "M-J10.4 hip, pelvis and femur setups carry Jaffe's key facts" | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines 15 setups (pelvic ring, pelvic ex-fix, acetabulum, PAO, SI fusion, hip disarticulation/hemipelvectomy, THA, hip arthrodesis, hip synovectomy, hip fracture, distal femur, femoral plate, femoral nail, femoral osteotomy, femoral ex-fix); sources jaffe6-10.4 and jaffe6-10.6; TESTFLIGHT item 84 |
 | M-J10.5 Setups: Jaffe 10.5 Knee Surgery | done | b346ab9; expo/tests/case-setups.test.ts "M-J10.5 knee setups carry Jaffe's key facts" | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines 8 setups (TKA, knee arthrodesis, patellar ORIF, ligament reconstruction, patellar realignment, arthroscopy, arthrotomy, tendon repair); source jaffe6-10.5; hip pages had copied bupivacaine 0.0125% and were reworded in the same commit; TESTFLIGHT item 85 |
-| M-J10.6 Setups: Jaffe 10.6 Lower Leg, Ankle and Foot | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
+| M-J10.6 Setups: Jaffe 10.6 Lower Leg, Ankle and Foot | done | 8e0d3f5; expo/tests/case-setups.test.ts "M-J10.6 lower leg, ankle and foot setups carry Jaffe's key facts" | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines 19 setups (tibia x4, ankle/foot x6, Syme, TMA, tendon transfer, biopsies x2, AKA, BKA, thigh and leg fasciotomy); source jaffe6-10.6; TESTFLIGHT item 86 |
 | M-J11.1 Setups: Jaffe 11.1 Facial Cosmetic Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
 | M-J11.2 Setups: Jaffe 11.2 Nonfacial Aesthetic Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
 | M-J11.3 Setups: Jaffe 11.3 Craniofacial Surgery | todo |  | One setup per procedure in the section; original words; cite Jaffe 6e section and guidelines |
