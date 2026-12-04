@@ -10634,21 +10634,21 @@ export const caseSetups: CaseSetup[] = [
       "1–1.5 h under tourniquet for chronic patellar instability: GA or spinal ± adductor canal block; watch for compartment syndrome after tubercle transfer.",
     jaffeSection: "10.5",
     procedure:
-      "Lateral retinacular release and medial reefing; for severe malalignment the tibial tubercle is cut with a distal bone pedicle, rotated medially and screwed in place; many surgeons add an anterior compartment fasciotomy to prevent compartment syndrome. Supine; anteromedial or anterolateral incision; tourniquet. Cefazolin 2 g IV (vancomycin or clindamycin if truly penicillin-allergic). 1 h (realignment), 1.5 h (tubercle transfer); blood loss 50–100 mL; splint or cast while anesthetized after transfer. Hemarthrosis 100% after realignment; redislocation 20–25%; thrombophlebitis 10–20%; compartment syndrome under 1%; pain score 6–7. Trauma 70%, congenital 30%.",
+      "Lateral retinacular release and medial reefing; for severe malalignment the tibial tubercle is cut with a distal bone pedicle, rotated medially and screwed in place; many surgeons add an anterior compartment fasciotomy to prevent compartment syndrome. Supine; anteromedial or anterolateral incision; tourniquet. Cefazolin 2 g IV (vancomycin or clindamycin if truly penicillin-allergic). 1 h (realignment), 1.5 h (tubercle transfer); blood loss 50–100 mL; splint or cast while anesthetized after transfer. Hemarthrosis 100% after realignment; redislocation 20–25%; thrombophlebitis 10–20%; compartment syndrome under 1%; pain score 6–7. Trauma 70%, congenital 30%. Jaffe 12.7 (children): over 100 procedures for lateral patellar instability, usually after arthroscopic inspection: lateral release (outpatient; enough for subluxation), proximal realignment with medial reefing or vastus medialis advancement, and in open physes (under about 16) Roux-Goldthwait half patellar tendon transfer or semitendinosus tenodesis; Trillat or Maquet tubercle transfers only when skeletally mature (Hauser is seldom done: poor results and 1–5% anterior compartment syndrome). Tourniquet; cefazolin 25 mg/kg optional; 1–2 h; blood loss under 100 mL; cylinder cast. Recurrence 5–10%, stiffness, infection, peroneal palsy under 1%. Age 2–20 (mostly 13–20; girls 3:1); hyperlaxity syndromes (Ehlers-Danlos, nail-patella).",
     preop:
       "Trauma (often young and healthy, e.g., sports injuries) and osteoarthritis (often elderly: tailor to comorbidity) are the main groups; also rheumatoid and other inflammatory arthritis (effusions, rare fibrosis, cricoarytenoid narrowing and hoarseness, TMJ and cervical disease complicating the airway; pericardial effusion, valve fibrosis, conduction defects, aortic regurgitation; cervical root compression: check stability, then neck motion for nerve or vertebral artery compression; lateral neck films for atlanto-occipital stability and spurs) and hemophilia (arthropathy from joint bleeds). Poor exercise tolerance may need dobutamine stress echo or thallium imaging. Hemophilia: restore factors before surgery (1 U/kg of concentrate raises activity about 2%; target 40%); prothrombin complex concentrate treats hemophilia B but not A and can trigger DIC; about 10% develop inhibitors (hematologist-led care). Pain and stiff joints make positioning and blocks hard. ECG; Hct. Standard premedication; femoral block at the inguinal ligament with 1.5% lidocaine with epinephrine 10 mL relieves preop patellar pain; preemptive gabapentin 300 mg, celecoxib 200 mg and acetaminophen 1 g; aprepitant 40 mg for severe PONV history.",
     room: "Standard monitors ± arterial line and CVP (when the trend will change care; ScvO₂, PA catheter or TEE in special cases). IV 14–16 gauge × 1; balanced salt at maintenance, plus a 5–10 mL/kg bolus before tourniquet deflation. Tourniquet; forced-air warming and fluid warmer; ultrasound for blocks.",
     airway:
       "Regional is often preferred (less blood loss and DVT, little respiratory impairment, good analgesia); rheumatoid disease rarely involves the lumbar spine, but assess the airway for fiberoptic needs. Continuous peripheral blocks (adductor canal or femoral) match epidural outcomes with fewer side effects (retention, hypotension, dysesthesia); femoral plus sciatic beats femoral alone for the first 36 h; 20 mL 0.5% bupivacaine or 0.75% ropivacaine per nerve; a nerve block still needs GA or spinal for surgery. Continuous adductor canal: 30 mL 0.5% ropivacaine with epinephrine 1:200,000, then 0.2% at 10 mL/h from recovery (Jaffe's preferred approach for knee replacement, with GA and local infiltration). Neuraxial: S2 to T12 (T8 with tourniquet), full motor block for prosthesis or patella fixation; spinal 0.75% bupivacaine 12.5–15 mg with morphine 0.2 mg; epidural 2% lidocaine with epinephrine 1:200,000 15–20 mL in divided doses (not with postop warfarin). Younger patients have more spinal headache. GA: standard induction with a normal airway.",
     maintenance:
-      "Standard maintenance; relaxation helps prosthesis placement. Tranexamic acid 10–15 mg/kg before incision and again at closure cuts total blood loss by about 500 mL without raising DVT or PE (caution with coronary stents). Hemophilia infusions: 1.5 U/kg/h for hemophilia A and von Willebrand disease, 0.75 U/kg/h for hemophilia B. Normothermia. Tourniquet about 100 mm Hg above systolic, maximum 2 h, then 30 min reperfusion if more time is needed; deflation near emergence drops MAP about 20% and brings 1–2 U of blood loss over the next hour (more if the posterior tibial artery was injured): give 5–10 mL/kg crystalloid and avoid under-resuscitation; with moderate to severe lung disease keep ventilation controlled for 3–5 min after deflation to clear the lactate load. Ondansetron 4 mg and dexamethasone 4 mg IV.",
+      "Standard maintenance; relaxation helps prosthesis placement. Tranexamic acid 10–15 mg/kg before incision and again at closure cuts total blood loss by about 500 mL without raising DVT or PE (caution with coronary stents). Hemophilia infusions: 1.5 U/kg/h for hemophilia A and von Willebrand disease, 0.75 U/kg/h for hemophilia B. Normothermia. Tourniquet about 100 mm Hg above systolic, maximum 2 h, then 30 min reperfusion if more time is needed; deflation near emergence drops MAP about 20% and brings 1–2 U of blood loss over the next hour (more if the posterior tibial artery was injured): give 5–10 mL/kg crystalloid and avoid under-resuscitation; with moderate to severe lung disease keep ventilation controlled for 3–5 min after deflation to clear the lactate load. Ondansetron 4 mg and dexamethasone 4 mg IV. Jaffe 12.7 (children): anesthesia per the pediatric lower-extremity section: standard pediatric induction for healthy adolescents, combined GA with a caudal, epidural or ultrasound-guided femoral, saphenous or sciatic block (catheters possible), tourniquet limit 120 min (release can drop BP).",
     positioning:
       "Supine (prone for Achilles repair); meticulous padding of the limbs in rheumatoid patients; check and pad pressure points and protect the eyes. Arthroscopy: thigh holder with the foot of the table dropped to 90°.",
     concerns:
       "Posterior tibial artery injury and hemorrhage (watch drain output), peroneal nerve palsy (foot drop: examine and tell the surgeon), tourniquet nerve injury and post-tourniquet syndrome (edematous, pale, weak limb), tourniquet-release hypotension, DVT and PE, fat embolism (rare).",
     postop:
       "Epidural dilute bupivacaine at 6–8 mL/h with hydromorphone 50 mcg/mL at 100–250 mcg/h (0.2 mg hydromorphone bolus before removal on day 2; LMWH 2 h after removal) or intrathecal morphine 0.2–0.3 mg (up to 24 h). Single-shot femoral or femoral-sciatic blocks (20 mL 0.5% bupivacaine or 30 mL 0.5% ropivacaine) preop or as rescue; catheters with 0.125% bupivacaine at 6–10 mL/h (anticoagulation may continue; remove by day 2; no Foley needed). Acetaminophen 1 g every 6 h, celecoxib 200 mg daily, oxycodone 5–20 mg PO every 2 h as needed, morphine 0.5–2 mg IV every 3 h as needed; PCA or controlled-release oxycodone in opioid-dependent patients; pain service consult. Hct; coagulopathies need factor replacement for 6–10 days.",
-    sources: ["jaffe6-10.5"],
+    sources: ["jaffe6-10.5", "jaffe6-12.7"],
     related: [
       "setup-acl-reconstruction",
       "setup-knee-arthroscopy",
@@ -11156,21 +11156,21 @@ export const caseSetups: CaseSetup[] = [
       "1–2 h with minimal blood loss for neuromuscular or post-traumatic imbalance: spinal or GA; Achilles lengthening is prone.",
     jaffeSection: "10.6",
     procedure:
-      "Z-lengthening through an incision over the tendon, or transfer of a tendon near its insertion to a new bony insertion with a suture anchor, bone tunnel or screw; Achilles lengthening to correct equinus, sometimes with posterior tibial lengthening or posterior capsulotomy. Supine (prone for Achilles); tourniquet. Cefazolin 2 g IV for patients who are elderly or infirm. 2 h (1 h for Achilles); blood loss about 10 mL; splint or cast while anesthetized. Infection under 1%; pain score 3–4.",
+      "Z-lengthening through an incision over the tendon, or transfer of a tendon near its insertion to a new bony insertion with a suture anchor, bone tunnel or screw; Achilles lengthening to correct equinus, sometimes with posterior tibial lengthening or posterior capsulotomy. Supine (prone for Achilles); tourniquet. Cefazolin 2 g IV for patients who are elderly or infirm. 2 h (1 h for Achilles); blood loss about 10 mL; splint or cast while anesthetized. Infection under 1%; pain score 3–4. Jaffe 12.7 (children): posterior tibial lengthening by intramuscular slide (30 min, moderate spastic varus), split posterior tibial transfer to peroneus brevis through four short incisions, or whole-tendon transfer through the interosseous membrane to the middle cuneiform for flaccid foot drop (about 1 h); transferred muscles need at least 4/5 strength; often combined with Achilles lengthening or fusions. Usually no antibiotics; blood loss under 20–50 mL; below-knee cast. Ages 3–30: cerebral palsy, spina bifida, polio, muscular dystrophy, Charcot-Marie-Tooth, traumatic peroneal palsy.",
     preop:
       "Trauma is the largest group: early antibiotics and short time to surgery for open wounds cut infection. Check for other injuries and resuscitation. Fat embolism in 10–15% after fractures (hypoxemia, tachycardia, tachypnea, alkalosis, confusion, petechiae, fat in urine): O₂ with ventilation as needed and careful fluids. Cardiac contusion or tamponade after blunt chest trauma (ECG, CPK, echo). Up to 1 L or more can hide in the thigh: tachycardia, orthostasis or hypotension mean hypovolemia; give crystalloid 10–40 mL/kg, or blood if Hct under 24%; with ongoing bleeding from a distal femur or tibia fracture consider a thigh tourniquet before induction. Neurologic exam; head CT after prolonged loss of consciousness; ask about drug use (screen if behavior suggests it); cervical films after deceleration or head and neck trauma; crush injury brings myoglobinemia and hyperkalemia. Cancer patients after chemotherapy or many transfusions may need special blood products (confirm availability). Hct, UA. Minimal or no premedication in trauma (aspiration); morphine 1–2 mg IV every 10 min for pain with movement; acetaminophen 1000 mg PO; aprepitant 40 mg for severe PONV history; gabapentin 300 mg PO before elective cases reduces pain and opioid use.",
     room: "Standard monitors; arterial and CVP lines for hypotension not corrected with crystalloid, loss over one blood volume or planned postop ventilation. IV 14–16 gauge × 2; balanced salt 4–8 mL/kg/h guided by signs and serial Hct (fractures can hide 30 mL/kg); warm fluids, humidify gases; cell salvage where recommended; fracture or radiolucent table with fluoroscopy.",
     airway:
       "In trauma, regional anesthesia lets you follow mental status, keeps airway reflexes and lowers blood loss; combative patients, multiple procedures or cases over 2 h usually get GETA. Spinal (better sacral coverage) or epidural (postop analgesia), T12 (T8 with a tourniquet) to S2 with full motor block: spinal 0.5% bupivacaine 12.5–15 mg with morphine 0.2 mg (omit for outpatients); epidural 2% lidocaine with epinephrine 1:200,000 12–15 mL in divided doses (sodium bicarbonate speeds onset). GA: standard induction with a normal airway; rapid sequence with cricoid pressure in trauma.",
     maintenance:
-      "Standard maintenance. Trauma patients are often cold: actively warm below 35°C (forced air, humidifier); warming can unmask hypovolemia. Tourniquet: about 100 mm Hg above systolic, maximum 1.5–2 h, then 5–15 min reperfusion before more time; MAP commonly falls about 20% on deflation (extra crystalloid 5–10 mL/kg). Extubate trauma patients with full airway reflexes and adequate oxygenation on 50% O₂ (fat embolism); ondansetron and dexamethasone.",
+      "Standard maintenance. Trauma patients are often cold: actively warm below 35°C (forced air, humidifier); warming can unmask hypovolemia. Tourniquet: about 100 mm Hg above systolic, maximum 1.5–2 h, then 5–15 min reperfusion before more time; MAP commonly falls about 20% on deflation (extra crystalloid 5–10 mL/kg). Extubate trauma patients with full airway reflexes and adequate oxygenation on 50% O₂ (fat embolism); ondansetron and dexamethasone. Jaffe 12.7 (children): the underlying neuromuscular disease drives the plan: nontriggering anesthesia and no succinylcholine with myopathies, careful relaxant choice in Charcot-Marie-Tooth and cerebral palsy, caudal or sciatic-saphenous blocks for analgesia.",
     positioning:
       "Supine for most tibia, ankle and foot work (lateral for calcaneus, prone for Achilles and some posterior approaches); check and pad pressure points and protect the eyes. A thigh tourniquet is usual.",
     concerns:
       "Hidden blood loss and hypovolemia, fat embolism (hypoxemia), myoglobinemia, hypothermia, tourniquet-release hypotension, compartment syndrome, DVT, aspiration in trauma.",
     postop:
       "Epidural hydromorphone 50 mcg/mL at 100–250 mcg/h, intrathecal morphine 0.2–0.3 mg (up to 24 h; watch for delayed respiratory depression), continuous nerve blocks, nonopioids and bolus or PCA opioids. Watch for hypoxemia from fat embolism and for DVT. Hct; CXR if a CVP was placed or oxygenation is impaired.",
-    sources: ["jaffe6-10.6"],
+    sources: ["jaffe6-10.6", "jaffe6-12.7"],
     related: ["setup-leg-tendon-repair", "block-popliteal-sciatic"],
   },
   {
@@ -14218,6 +14218,522 @@ export const caseSetups: CaseSetup[] = [
       "setup-pollicization",
       "setup-hand-fracture-fixation",
       "block-axillary",
+    ],
+  },
+  {
+    id: "setup-pediatric-spinal-fusion",
+    title:
+      "Posterior spinal instrumentation and fusion for pediatric scoliosis (idiopathic or neuromuscular): case setup",
+    aliases: [
+      "scoliosis surgery",
+      "posterior spinal fusion child",
+      "PSF",
+      "adolescent idiopathic scoliosis surgery",
+      "neuromuscular scoliosis",
+      "pedicle screw fusion child",
+      "wake-up test",
+    ],
+    summary:
+      "Long prone surgery (2–6 h) with blood loss of 1200–3000 mL, most toward the end; SSEP/MEP monitoring and sometimes a wake-up test; neuromuscular patients add cardiomyopathy, MH risk (muscular dystrophy), GERD and poor reflexes (cerebral palsy) and latex allergy (myelomeningocele).",
+    jaffeSection: "12.7",
+    procedure:
+      "Midline posterior exposure (typically T2–T5 to L1–L4), pedicle screws and/or hooks on both sides joined to two contoured rods, correction by convex compression and concave distraction; sublaminar wires for neuromuscular curves, extended into the iliac wings for pelvic obliquity; ± iliac crest graft; TLSO brace for some. SSEPs and MEPs (motor tracts are most at risk during correction) with close coordination to avoid false positives; many surgeons also request an intraop wake-up test. Cefazolin 25 mg/kg. 2–6 h; blood loss 1200–3000 mL (greatest toward the end); avoid hypotension after instrumentation; ICU 1–2 days. Ileus very common; urinary infection 5–7%; massive bleeding 1–5%; pneumothorax, pneumonia, atelectasis 1–5%; SMA syndrome; cord or root injury 0.6%. Pain 7–9.",
+    preop:
+      "Age usually 8–40; female 5:1; idiopathic 50–75%, neuromuscular 20–30%, syndromic 5%, congenital 2–5%. Muscular dystrophy: weakness, cardiomyopathy, dysrhythmias, prolonged contraction with succinylcholine, sensitivity to barbiturates, opioids and benzodiazepines; cerebral palsy: GERD, weak airway reflexes, more pulmonary complications, malnutrition, seizures, drugs affecting platelets; myelomeningocele: latex allergy, chronic UTI, hydrocephalus; higher MH incidence in neuromuscular disease; Marfan and Ehlers-Danlos: avoid hypertension (dissection), pneumothorax risk; osteogenesis imperfecta: careful positioning and intubation. Two groups: healthy post-trauma children, and children with chronic conditions (cerebral palsy: GERD, restrictive lung disease, more sensitive to succinylcholine, resistant to nondepolarizers, lower MAC, latex risk, difficult IV; muscular dystrophy: cardiomyopathy, MH susceptibility, avoid succinylcholine, cardiology review of LV function, carriers can have ECG and echo changes; osteogenesis imperfecta: fractures from a BP cuff, hyperthermia, platelet dysfunction, careful positioning and intubation; achondroplasia, Apert, arthrogryposis, juvenile arthritis, Klippel-Feil, Marfan: possible difficult airway or cervical instability). Postpone 2–3 weeks for an acute URI. Keep seizure drugs going; hold ACE inhibitors the morning of surgery; endocarditis prophylaxis where indicated; cardiology input for congenital heart disease (keep lines air-free with right-to-left shunts). Premedication (midazolam) individualized, cautious with cardiorespiratory disease; multimodal: preop pregabalin 2 mg/kg and celecoxib 2–4 mg/kg PO, acetaminophen 10–15 mg/kg; discuss regional anesthesia with the family.",
+    room: "Standard monitors and temperature ± arterial or CVP line by condition, length and blood loss. IV 22 gauge or larger × 1–2; 4-2-1 maintenance (e.g., 25 kg = 65 mL/h), warmed fluids for long cases; consider transfusion after 15–20% of blood volume is lost (sooner with heart disease, sickle cell disease or lung disease); hemodilution, albumin and cell salvage are options. Tourniquet limit 120 min. Dantrolene available for patients with myopathies. Neuromonitoring (SSEP/MEP); arterial line; blood and cell salvage for 1200–3000 mL; plan for the wake-up test.",
+    airway:
+      "GETA; the chapter refers to the spine chapter's anesthetic plan (Jaffe 1.3; adult doses, see the combined spinal fusion page): with MEPs, no relaxant after intubation (or only small doses), low-dose volatile or TIVA, and close talk with the monitoring team. Neuromuscular patients: nontriggering induction and no succinylcholine with muscular dystrophy.",
+    maintenance:
+      "Anesthetic compatible with SSEP/MEP monitoring (see the 1.3 spinal fusion page); keep depth steady and tell the monitoring team about changes. Jaffe 12.7 notes that induced hypotension is often requested, but BP must not fall after the instrumentation is placed (Jaffe 1.3 no longer advises deliberate hypotension for major spine surgery). Replace large late blood loss; prepare for a wake-up test on request. Prolonged prone positioning puts the brachial plexus and ulnar nerve at risk.",
+    positioning:
+      "Prone on a spinal frame or bolsters with the abdomen, elbows and eyes free of compression; arms placed to protect the brachial plexus and ulnar nerves; recheck the eyes and pressure points during the case.",
+    concerns:
+      "Massive blood loss, spinal cord injury (neuromonitoring changes), positioning injury and postop visual loss, MH or hyperkalemia in myopathies, pulmonary complications in neuromuscular disease, latex allergy.",
+    postop:
+      "ICU 1–2 days; ileus, atelectasis and pneumonia; SMA syndrome. PCA, parenteral or spinal opioids, regional or epidural catheter infusions of local anesthetic and opioid, with opioid boluses as backup; watch for respiratory insufficiency and MH.",
+    sources: ["jaffe6-12.7", "jaffe6-1.3"],
+    related: [
+      "setup-combined-spinal-fusion",
+      "setup-anterior-scoliosis-fusion",
+      "mh",
+    ],
+  },
+  {
+    id: "setup-anterior-scoliosis-fusion",
+    title:
+      "Anterior spinal release or instrumented fusion for scoliosis (thoracoabdominal approach): case setup",
+    aliases: [
+      "anterior spinal fusion",
+      "anterior release scoliosis",
+      "thoracoabdominal spine approach",
+      "front and back fusion",
+      "anterior instrumentation scoliosis",
+    ],
+    summary:
+      "Full lateral decubitus with an opened chest and divided diaphragm near the great vessels: lung isolation or retraction, chest tube, possible massive bleeding (500–2000 mL), often followed by a posterior fusion; any elective hypotension must be reversed before closure.",
+    jaffeSection: "12.7",
+    procedure:
+      "Discs removed and bone graft placed between vertebral bodies through a transthoracic and/or retroperitoneal approach; uninstrumented release as the first stage of a front-and-back fusion, or anterior screws and rod for thoracolumbar or lumbar idiopathic curves. Flank incision over the convex-side 10th rib (top vertebra usually T9–T11), retroperitoneal plane, pleura entered, diaphragm divided near its costal origin, segmental vessels clipped, psoas elevated, 3–5 discs excised; rib graft; table flexed at the thoracolumbar junction until correction. SSEP/MEP often used. Chest tube always. Cefazolin 25 mg/kg. 2–4 h; blood loss 250–2000 mL; ICU 1–2 days. Ileus and atelectasis about 50%, UTI 10–25% (spina bifida), root symptoms, partial sympathectomy, massive blood loss 2–5%, respiratory failure 1–2%, paraplegia under 1%. Pain 4–8.",
+    preop:
+      "Age 5–35; idiopathic (female 10:1) or neuromuscular (cerebral palsy, spina bifida, polio, myopathies, muscular dystrophies), bone dysplasias, Marfan; often poor nutrition in neuromuscular patients. Two groups: healthy post-trauma children, and children with chronic conditions (cerebral palsy: GERD, restrictive lung disease, more sensitive to succinylcholine, resistant to nondepolarizers, lower MAC, latex risk, difficult IV; muscular dystrophy: cardiomyopathy, MH susceptibility, avoid succinylcholine, cardiology review of LV function, carriers can have ECG and echo changes; osteogenesis imperfecta: fractures from a BP cuff, hyperthermia, platelet dysfunction, careful positioning and intubation; achondroplasia, Apert, arthrogryposis, juvenile arthritis, Klippel-Feil, Marfan: possible difficult airway or cervical instability). Postpone 2–3 weeks for an acute URI. Keep seizure drugs going; hold ACE inhibitors the morning of surgery; endocarditis prophylaxis where indicated; cardiology input for congenital heart disease (keep lines air-free with right-to-left shunts). Premedication (midazolam) individualized, cautious with cardiorespiratory disease; multimodal: preop pregabalin 2 mg/kg and celecoxib 2–4 mg/kg PO, acetaminophen 10–15 mg/kg; discuss regional anesthesia with the family.",
+    room: "Standard monitors and temperature ± arterial or CVP line by condition, length and blood loss. IV 22 gauge or larger × 1–2; 4-2-1 maintenance (e.g., 25 kg = 65 mL/h), warmed fluids for long cases; consider transfusion after 15–20% of blood volume is lost (sooner with heart disease, sickle cell disease or lung disease); hemodilution, albumin and cell salvage are options. Tourniquet limit 120 min. Dantrolene available for patients with myopathies. Arterial line; neuromonitoring; large-bore access and blood for bleeding near the great vessels; chest drain.",
+    airway:
+      "GETA; the chapter refers to the spine chapter's anesthetic plan (Jaffe 1.3; adult doses, see the combined spinal fusion page): with MEPs, no relaxant after intubation (or only small doses), low-dose volatile or TIVA, and close talk with the monitoring team. Plan lung isolation or retraction for the thoracic exposure (see the neonatal lung resection page for pediatric isolation options).",
+    maintenance:
+      "Neuromonitoring-compatible anesthetic; one-lung ventilation or retraction while the chest is open; reverse any elective hypotension before closure; replace blood losses (proximity of the great vessels).",
+    positioning:
+      "Full lateral decubitus with the convex side up and the table flexed at the thoracolumbar junction; axillary roll, padded limbs, eyes protected; flex released for correction.",
+    concerns:
+      "Major vascular bleeding, hypoxemia with lung retraction, anterior spinal artery syndrome, atelectasis and respiratory failure, partial sympathectomy, hypothermia.",
+    postop:
+      "ICU 1–2 days with a chest tube; ileus and atelectasis are common; a posterior fusion often follows. PCA, parenteral or spinal opioids, regional or epidural catheter infusions of local anesthetic and opioid, with opioid boluses as backup; watch for respiratory insufficiency and MH.",
+    sources: ["jaffe6-12.7", "jaffe6-1.3"],
+    related: [
+      "setup-pediatric-spinal-fusion",
+      "setup-anterior-thoracolumbar-reconstruction",
+      "setup-combined-spinal-fusion",
+    ],
+  },
+  {
+    id: "setup-pediatric-pelvic-osteotomy",
+    title:
+      "Pediatric pelvic osteotomy (Salter, Pemberton, Dial) and shelf or Chiari acetabular augmentation: case setup",
+    aliases: [
+      "Salter osteotomy",
+      "Pemberton osteotomy",
+      "Dial osteotomy",
+      "Steel triple osteotomy",
+      "shelf procedure",
+      "Chiari osteotomy",
+      "acetabular augmentation",
+      "DDH surgery",
+    ],
+    summary:
+      "Hip dysplasia surgery ending in a spica cast: blood loss 100–800 mL can approach a small child's blood volume, so plan access and transfusion; caudal or epidural analgesia; keep the child asleep until the final radiograph confirms the cast.",
+    jaffeSection: "12.7",
+    procedure:
+      "Reorientation osteotomies improve femoral head coverage in developmental dysplasia: Salter (complete supra-acetabular cut rotating through the symphysis), Pemberton (incomplete cut hinged on the triradiate cartilage), Steel or Dial (acetabulum freed completely; extra ischial incision). Salvage augmentations for shallow sockets (often neuromuscular): shelf with curved iliac cortical-cancellous strips over the capsule, or Chiari dome osteotomy displacing the ilium (lateral femoral cutaneous nerve dysfunction 30–50% after shelf). Iliac crest approach, supine or slightly tilted; often after earlier hip surgery; frequently with open reduction or femoral osteotomy. Cefazolin 25 mg/kg. 1.5–4 h; blood loss 100–300 mL (Salter, Pemberton), 200–600 mL (Steel), 100–800 mL (shelf, Chiari); hip spica. Avascular necrosis 5–6%, subluxation 5%, superior gluteal artery bleeding (rare). Pain 2–6.",
+    preop:
+      "Salter and Pemberton 18 months to 7–10 years, Steel and shelf procedures older (6–35 years for augmentation; 5–10% of neuromuscular patients such as cerebral palsy, polio, spina bifida, Charcot-Marie-Tooth). Blood loss can approach blood volume in small children. Two groups: healthy post-trauma children, and children with chronic conditions (cerebral palsy: GERD, restrictive lung disease, more sensitive to succinylcholine, resistant to nondepolarizers, lower MAC, latex risk, difficult IV; muscular dystrophy: cardiomyopathy, MH susceptibility, avoid succinylcholine, cardiology review of LV function, carriers can have ECG and echo changes; osteogenesis imperfecta: fractures from a BP cuff, hyperthermia, platelet dysfunction, careful positioning and intubation; achondroplasia, Apert, arthrogryposis, juvenile arthritis, Klippel-Feil, Marfan: possible difficult airway or cervical instability). Postpone 2–3 weeks for an acute URI. Keep seizure drugs going; hold ACE inhibitors the morning of surgery; endocarditis prophylaxis where indicated; cardiology input for congenital heart disease (keep lines air-free with right-to-left shunts). Premedication (midazolam) individualized, cautious with cardiorespiratory disease; multimodal: preop pregabalin 2 mg/kg and celecoxib 2–4 mg/kg PO, acetaminophen 10–15 mg/kg; discuss regional anesthesia with the family.",
+    room: "Standard monitors and temperature ± arterial or CVP line by condition, length and blood loss. IV 22 gauge or larger × 1–2; 4-2-1 maintenance (e.g., 25 kg = 65 mL/h), warmed fluids for long cases; consider transfusion after 15–20% of blood volume is lost (sooner with heart disease, sickle cell disease or lung disease); hemodilution, albumin and cell salvage are options. Tourniquet limit 120 min. Dantrolene available for patients with myopathies. Type and crossmatch; image intensifier; spica frame.",
+    airway:
+      "Tailored: older children may have regional with sedation, many a combined regional and GA technique, some an awake fiberoptic intubation. Healthy: standard pediatric induction. Difficult airway: mask induction and fiberoptic intubation breathing spontaneously, or LMA/intubating LMA, video laryngoscope, lighted stylet, retrograde wire, tracheostomy. Myopathies: nontriggering induction (propofol 1–2 mg/kg, rocuronium 0.5–1 mg/kg), no succinylcholine, dantrolene available (not prophylactic). Cardiorespiratory compromise: cautious inhalational induction, or IM ketamine 4–8 mg/kg in infants with severe heart disease.",
+    maintenance:
+      "Healthy: standard maintenance. Myopathies: nontriggering agents (N₂O, opioids) and short-acting relaxants with a nerve stimulator (effects can be prolonged); neostigmine may be unpredictable and precipitate myotonia; expect postop respiratory impairment. Tourniquet release may lower output and BP enough to need brief inotropic support. Caudal: bupivacaine 0.25% or ropivacaine 0.2% with epinephrine 1:200,000, 1 mL/kg (3–6 h of analgesia below the umbilicus; under 2.5 kg a more dilute solution, staying under 2.5 mg/kg; 0.05 mL/kg per segment for intraop levels, max 1 mL/kg); clonidine 1 mcg/kg preferred (1–2 mcg/kg prolongs but sedates); the dural sac can reach S3–S4 in newborns. Epidural infusion: ropivacaine 0.1–0.125% at 0.1 mL/kg/h under 5 years (0.05–0.15 mL/kg/h older), max 0.5 mg/kg/h; usually needs a Foley. Ultrasound-guided lumbar plexus or 3-in-1, popliteal sciatic, saphenous-sciatic or femoral-sciatic blocks, with catheters (home elastomeric pumps possible). Extubate awake with airway protection; vital capacity over 15 mL/kg shows adequate recovery. MH: see the MH crisis card.",
+    positioning:
+      "Supine or slightly tilted (lateral decubitus for some Chiari osteotomies); check and pad pressure points, protect the eyes; spica frame for casting with the airway secure.",
+    concerns:
+      "Blood loss in small children, hypothermia, sciatic or peroneal palsy, airway and line security during spica casting, MH or relaxant sensitivity in neuromuscular patients.",
+    postop:
+      "PACU then ward with spica care. PCA, parenteral or spinal opioids, regional or epidural catheter infusions of local anesthetic and opioid, with opioid boluses as backup; watch for respiratory insufficiency and MH.",
+    sources: ["jaffe6-12.7"],
+    related: [
+      "setup-hip-open-reduction",
+      "setup-proximal-femoral-osteotomy",
+      "setup-periacetabular-osteotomy",
+    ],
+  },
+  {
+    id: "setup-hip-open-reduction",
+    title:
+      "Open reduction of developmental hip dislocation ± femoral shortening: case setup",
+    aliases: [
+      "open reduction hip child",
+      "DDH open reduction",
+      "congenital hip dislocation surgery",
+      "femoral shortening osteotomy",
+      "closed reduction hip arthrogram",
+    ],
+    summary:
+      "Arthrogram and often an attempted closed reduction first, then open reduction (± subtrochanteric shortening): blood loss up to 400 mL, spica cast on a frame, and no waking until the last radiograph confirms the cast. Watch for associated arthrogryposis, Larsen disease, myelomeningocele.",
+    jaffeSection: "12.7",
+    procedure:
+      "Developmental dislocation (more normal acetabulum) or teratologic (early in utero, high-riding, poor acetabulum). Anterior approach: rectus and sartorius origins tagged, iliopsoas lengthened or divided, capsule opened, ligamentum teres and obstacles removed, head reduced, capsule imbricated; medial adductor approach under 18 months (no capsulorrhaphy). Older children with high dislocations need subtrochanteric femoral shortening (plates and screws) ± pelvic osteotomy. Cefazolin 25 mg/kg. 1.5–4 h; blood loss under 100 mL (open reduction) to 100–400 mL (with shortening); spica on a child's spica frame. Avascular necrosis, stiffness, limb-length discrepancy, redislocation, temporary scrotal or labial swelling. Pain 2–5. Closed reduction 3 months–3 years; open 6 months–10 years; with shortening 2–14 years.",
+    preop:
+      "Mostly girls (1:5), breech, firstborn. Associated arthrogryposis (difficult airway, contractures), Larsen disease, myelomeningocele (latex), chromosomal anomalies, torticollis, cerebral palsy. Two groups: healthy post-trauma children, and children with chronic conditions (cerebral palsy: GERD, restrictive lung disease, more sensitive to succinylcholine, resistant to nondepolarizers, lower MAC, latex risk, difficult IV; muscular dystrophy: cardiomyopathy, MH susceptibility, avoid succinylcholine, cardiology review of LV function, carriers can have ECG and echo changes; osteogenesis imperfecta: fractures from a BP cuff, hyperthermia, platelet dysfunction, careful positioning and intubation; achondroplasia, Apert, arthrogryposis, juvenile arthritis, Klippel-Feil, Marfan: possible difficult airway or cervical instability). Postpone 2–3 weeks for an acute URI. Keep seizure drugs going; hold ACE inhibitors the morning of surgery; endocarditis prophylaxis where indicated; cardiology input for congenital heart disease (keep lines air-free with right-to-left shunts). Premedication (midazolam) individualized, cautious with cardiorespiratory disease; multimodal: preop pregabalin 2 mg/kg and celecoxib 2–4 mg/kg PO, acetaminophen 10–15 mg/kg; discuss regional anesthesia with the family.",
+    room: "Standard monitors and temperature ± arterial or CVP line by condition, length and blood loss. IV 22 gauge or larger × 1–2; 4-2-1 maintenance (e.g., 25 kg = 65 mL/h), warmed fluids for long cases; consider transfusion after 15–20% of blood volume is lost (sooner with heart disease, sickle cell disease or lung disease); hemodilution, albumin and cell salvage are options. Tourniquet limit 120 min. Dantrolene available for patients with myopathies. Image intensifier for arthrogram; spica frame; blood available for femoral shortening.",
+    airway:
+      "Tailored: older children may have regional with sedation, many a combined regional and GA technique, some an awake fiberoptic intubation. Healthy: standard pediatric induction. Difficult airway: mask induction and fiberoptic intubation breathing spontaneously, or LMA/intubating LMA, video laryngoscope, lighted stylet, retrograde wire, tracheostomy. Myopathies: nontriggering induction (propofol 1–2 mg/kg, rocuronium 0.5–1 mg/kg), no succinylcholine, dantrolene available (not prophylactic). Cardiorespiratory compromise: cautious inhalational induction, or IM ketamine 4–8 mg/kg in infants with severe heart disease.",
+    maintenance:
+      "Healthy: standard maintenance. Myopathies: nontriggering agents (N₂O, opioids) and short-acting relaxants with a nerve stimulator (effects can be prolonged); neostigmine may be unpredictable and precipitate myotonia; expect postop respiratory impairment. Tourniquet release may lower output and BP enough to need brief inotropic support. Caudal: bupivacaine 0.25% or ropivacaine 0.2% with epinephrine 1:200,000, 1 mL/kg (3–6 h of analgesia below the umbilicus; under 2.5 kg a more dilute solution, staying under 2.5 mg/kg; 0.05 mL/kg per segment for intraop levels, max 1 mL/kg); clonidine 1 mcg/kg preferred (1–2 mcg/kg prolongs but sedates); the dural sac can reach S3–S4 in newborns. Epidural infusion: ropivacaine 0.1–0.125% at 0.1 mL/kg/h under 5 years (0.05–0.15 mL/kg/h older), max 0.5 mg/kg/h; usually needs a Foley. Ultrasound-guided lumbar plexus or 3-in-1, popliteal sciatic, saphenous-sciatic or femoral-sciatic blocks, with catheters (home elastomeric pumps possible). Extubate awake with airway protection; vital capacity over 15 mL/kg shows adequate recovery. MH: see the MH crisis card. Keep the child anesthetized until the last radiograph is taken, in case the cast must be redone.",
+    positioning:
+      "Supine with the hip free for arthrogram and reduction; moved onto a spica frame for casting with the tube secured; check and pad pressure points and protect the eyes.",
+    concerns:
+      "Blood loss with femoral shortening, airway or line dislodgement during spica casting, early emergence before the cast is accepted, hypothermia.",
+    postop:
+      "PACU then ward; spica care. PCA, parenteral or spinal opioids, regional or epidural catheter infusions of local anesthetic and opioid, with opioid boluses as backup; watch for respiratory insufficiency and MH.",
+    sources: ["jaffe6-12.7"],
+    related: [
+      "setup-pediatric-pelvic-osteotomy",
+      "setup-proximal-femoral-osteotomy",
+      "setup-adductor-psoas-release",
+    ],
+  },
+  {
+    id: "setup-adductor-psoas-release",
+    title:
+      "Adductor and psoas release or transfer, Ober fasciotomy and Yount release (neuromuscular contractures): case setup",
+    aliases: [
+      "adductor tenotomy",
+      "adductor release",
+      "psoas release",
+      "adductor transfer",
+      "Ober fasciotomy",
+      "Yount release",
+      "cerebral palsy hip surgery",
+    ],
+    summary:
+      "Short, often bilateral contracture releases in children with cerebral palsy or flaccid paralysis: GERD and weak airway reflexes, succinylcholine sensitivity and nondepolarizer resistance (cerebral palsy), avoid depolarizers with profound weakness, pressure sores, and casts applied under anesthesia.",
+    jaffeSection: "12.7",
+    procedure:
+      "Spastic hip adduction and flexion contractures (cerebral palsy 90%; 30% of CP patients) are released through a medial groin incision: adductor longus, brevis and gracilis divided, iliopsoas divided at the lesser trochanter (nonambulatory) or lengthened at the pelvic brim (ambulatory); adductors may be transferred to the ischium; obturator neurectomy has fallen from favor. Ober fasciotomy releases the flexion-abduction-external rotation (frog) contracture of flaccid paralysis (polio, myelomeningocele, myopathy) through an incision below the iliac crest; Yount adds a distal iliotibial band and septum resection above the knee. ± Cefazolin 25 mg/kg. 30 min–1.5 h per procedure or side; blood loss under 100–150 mL; long-leg, bilateral or spica casts. Hematoma, infection, recurrence, pressure sores, fracture of atrophic bone; myopathic patients risk postop respiratory compromise. Pain 2–4.",
+    preop:
+      "Age 2–20 (Ober 2–15). Cerebral palsy: communication (history from parents), GERD, poor airway reflexes, seizures (continue drugs), malnutrition, poor hygiene near the field, other contractures. Profound weakness before Ober or Yount release: choose relaxants carefully. Two groups: healthy post-trauma children, and children with chronic conditions (cerebral palsy: GERD, restrictive lung disease, more sensitive to succinylcholine, resistant to nondepolarizers, lower MAC, latex risk, difficult IV; muscular dystrophy: cardiomyopathy, MH susceptibility, avoid succinylcholine, cardiology review of LV function, carriers can have ECG and echo changes; osteogenesis imperfecta: fractures from a BP cuff, hyperthermia, platelet dysfunction, careful positioning and intubation; achondroplasia, Apert, arthrogryposis, juvenile arthritis, Klippel-Feil, Marfan: possible difficult airway or cervical instability). Postpone 2–3 weeks for an acute URI. Keep seizure drugs going; hold ACE inhibitors the morning of surgery; endocarditis prophylaxis where indicated; cardiology input for congenital heart disease (keep lines air-free with right-to-left shunts). Premedication (midazolam) individualized, cautious with cardiorespiratory disease; multimodal: preop pregabalin 2 mg/kg and celecoxib 2–4 mg/kg PO, acetaminophen 10–15 mg/kg; discuss regional anesthesia with the family.",
+    room: "Standard monitors and temperature ± arterial or CVP line by condition, length and blood loss. IV 22 gauge or larger × 1–2; 4-2-1 maintenance (e.g., 25 kg = 65 mL/h), warmed fluids for long cases; consider transfusion after 15–20% of blood volume is lost (sooner with heart disease, sickle cell disease or lung disease); hemodilution, albumin and cell salvage are options. Tourniquet limit 120 min. Dantrolene available for patients with myopathies. Pressure-sore protection; latex-safe setup for myelomeningocele.",
+    airway:
+      "Tailored: older children may have regional with sedation, many a combined regional and GA technique, some an awake fiberoptic intubation. Healthy: standard pediatric induction. Difficult airway: mask induction and fiberoptic intubation breathing spontaneously, or LMA/intubating LMA, video laryngoscope, lighted stylet, retrograde wire, tracheostomy. Myopathies: nontriggering induction (propofol 1–2 mg/kg, rocuronium 0.5–1 mg/kg), no succinylcholine, dantrolene available (not prophylactic). Cardiorespiratory compromise: cautious inhalational induction, or IM ketamine 4–8 mg/kg in infants with severe heart disease. Cerebral palsy: aspiration precautions for GERD; generally avoid depolarizing relaxants with profound weakness.",
+    maintenance:
+      "Healthy: standard maintenance. Myopathies: nontriggering agents (N₂O, opioids) and short-acting relaxants with a nerve stimulator (effects can be prolonged); neostigmine may be unpredictable and precipitate myotonia; expect postop respiratory impairment. Tourniquet release may lower output and BP enough to need brief inotropic support. Caudal: bupivacaine 0.25% or ropivacaine 0.2% with epinephrine 1:200,000, 1 mL/kg (3–6 h of analgesia below the umbilicus; under 2.5 kg a more dilute solution, staying under 2.5 mg/kg; 0.05 mL/kg per segment for intraop levels, max 1 mL/kg); clonidine 1 mcg/kg preferred (1–2 mcg/kg prolongs but sedates); the dural sac can reach S3–S4 in newborns. Epidural infusion: ropivacaine 0.1–0.125% at 0.1 mL/kg/h under 5 years (0.05–0.15 mL/kg/h older), max 0.5 mg/kg/h; usually needs a Foley. Ultrasound-guided lumbar plexus or 3-in-1, popliteal sciatic, saphenous-sciatic or femoral-sciatic blocks, with catheters (home elastomeric pumps possible). Extubate awake with airway protection; vital capacity over 15 mL/kg shows adequate recovery. MH: see the MH crisis card.",
+    positioning:
+      "Supine (adductor transfer supine or lithotomy) with both legs prepped for stretching; pad bony prominences carefully (pressure sores) and protect the eyes; casts applied under anesthesia.",
+    concerns:
+      "Aspiration, hypothermia, pressure sores, fractures of atrophic bone, postop respiratory compromise in myopathies, MH susceptibility.",
+    postop:
+      "PACU then ward; cast care and physical therapy. PCA, parenteral or spinal opioids, regional or epidural catheter infusions of local anesthetic and opioid, with opioid boluses as backup; watch for respiratory insufficiency and MH.",
+    sources: ["jaffe6-12.7"],
+    related: [
+      "setup-hip-open-reduction",
+      "setup-pediatric-pelvic-osteotomy",
+      "setup-foot-tendon-transfer",
+    ],
+  },
+  {
+    id: "setup-scfe-pinning",
+    title:
+      "Slipped capital femoral epiphysis: in situ screw fixation or open epiphysiodesis: case setup",
+    aliases: [
+      "SCFE pinning",
+      "slipped capital femoral epiphysis",
+      "in situ pinning",
+      "modified Dunn",
+      "cannulated screw hip child",
+    ],
+    summary:
+      "Often obese adolescents (aspiration risk and airway planning; endocrine causes such as hypothyroidism); short percutaneous screw fixation on a fracture or radiolucent table, frequently bilateral; open epiphysiodesis bleeds more (200–500 mL).",
+    jaffeSection: "12.7",
+    procedure:
+      "The femoral head slips posteriorly and inferiorly through the physis during rapid growth (85% chronic; some after minor trauma; up to 20% bilateral). In situ fixation with one (occasionally two) cannulated screws placed percutaneously through the anterolateral femoral neck under fluoroscopy; modified Dunn open reduction in some; open epiphysiodesis with iliac graft through an anterolateral groin incision when a screw cannot cross (often a body spica). Later trochanteric osteotomy for residual deformity. Cefazolin 25 mg/kg (up to 1–2 g). 0.5–3 h; blood loss negligible (screw) or 200–500 mL (open). Unsuspected pin penetration up to 37%, avascular necrosis up to 33% after acute slips, chondrolysis 1–28%. Pain 2–3.",
+    preop:
+      "Age 10–16, boys 2–3:1, often obese; associated hypothyroidism, growth hormone excess, hypogonadism, hyperparathyroidism, renal osteodystrophy, other endocrinopathies, radiation. Obesity calls for an aspiration-minimizing technique. Two groups: healthy post-trauma children, and children with chronic conditions (cerebral palsy: GERD, restrictive lung disease, more sensitive to succinylcholine, resistant to nondepolarizers, lower MAC, latex risk, difficult IV; muscular dystrophy: cardiomyopathy, MH susceptibility, avoid succinylcholine, cardiology review of LV function, carriers can have ECG and echo changes; osteogenesis imperfecta: fractures from a BP cuff, hyperthermia, platelet dysfunction, careful positioning and intubation; achondroplasia, Apert, arthrogryposis, juvenile arthritis, Klippel-Feil, Marfan: possible difficult airway or cervical instability). Postpone 2–3 weeks for an acute URI. Keep seizure drugs going; hold ACE inhibitors the morning of surgery; endocarditis prophylaxis where indicated; cardiology input for congenital heart disease (keep lines air-free with right-to-left shunts). Premedication (midazolam) individualized, cautious with cardiorespiratory disease; multimodal: preop pregabalin 2 mg/kg and celecoxib 2–4 mg/kg PO, acetaminophen 10–15 mg/kg; discuss regional anesthesia with the family.",
+    room: "Standard monitors and temperature ± arterial or CVP line by condition, length and blood loss. IV 22 gauge or larger × 1–2; 4-2-1 maintenance (e.g., 25 kg = 65 mL/h), warmed fluids for long cases; consider transfusion after 15–20% of blood volume is lost (sooner with heart disease, sickle cell disease or lung disease); hemodilution, albumin and cell salvage are options. Tourniquet limit 120 min. Dantrolene available for patients with myopathies. Fracture table or radiolucent table with image intensifier; equipment for obese adolescents.",
+    airway:
+      "Tailored: older children may have regional with sedation, many a combined regional and GA technique, some an awake fiberoptic intubation. Healthy: standard pediatric induction. Difficult airway: mask induction and fiberoptic intubation breathing spontaneously, or LMA/intubating LMA, video laryngoscope, lighted stylet, retrograde wire, tracheostomy. Myopathies: nontriggering induction (propofol 1–2 mg/kg, rocuronium 0.5–1 mg/kg), no succinylcholine, dantrolene available (not prophylactic). Cardiorespiratory compromise: cautious inhalational induction, or IM ketamine 4–8 mg/kg in infants with severe heart disease. Obese adolescents: technique that minimizes aspiration risk (rapid sequence where appropriate).",
+    maintenance:
+      "Healthy: standard maintenance. Myopathies: nontriggering agents (N₂O, opioids) and short-acting relaxants with a nerve stimulator (effects can be prolonged); neostigmine may be unpredictable and precipitate myotonia; expect postop respiratory impairment. Tourniquet release may lower output and BP enough to need brief inotropic support. Caudal: bupivacaine 0.25% or ropivacaine 0.2% with epinephrine 1:200,000, 1 mL/kg (3–6 h of analgesia below the umbilicus; under 2.5 kg a more dilute solution, staying under 2.5 mg/kg; 0.05 mL/kg per segment for intraop levels, max 1 mL/kg); clonidine 1 mcg/kg preferred (1–2 mcg/kg prolongs but sedates); the dural sac can reach S3–S4 in newborns. Epidural infusion: ropivacaine 0.1–0.125% at 0.1 mL/kg/h under 5 years (0.05–0.15 mL/kg/h older), max 0.5 mg/kg/h; usually needs a Foley. Ultrasound-guided lumbar plexus or 3-in-1, popliteal sciatic, saphenous-sciatic or femoral-sciatic blocks, with catheters (home elastomeric pumps possible). Extubate awake with airway protection; vital capacity over 15 mL/kg shows adequate recovery. MH: see the MH crisis card.",
+    positioning:
+      "Supine on a fracture table (perineal post padded, contralateral leg supported) or radiolucent table; check and pad pressure points and protect the eyes.",
+    concerns:
+      "Aspiration and difficult ventilation in obesity, positioning injury on the fracture table, avascular necrosis with acute slips, bleeding with open epiphysiodesis.",
+    postop:
+      "PACU then ward (body spica occasionally). PCA, parenteral or spinal opioids, regional or epidural catheter infusions of local anesthetic and opioid, with opioid boluses as backup; watch for respiratory insufficiency and MH.",
+    sources: ["jaffe6-12.7"],
+    related: [
+      "setup-proximal-femoral-osteotomy",
+      "setup-hip-fracture",
+      "setup-lap-bariatric",
+    ],
+  },
+  {
+    id: "setup-flexible-nailing",
+    title:
+      "Flexible intramedullary nailing of pediatric long-bone fractures: case setup",
+    aliases: [
+      "flexible nailing",
+      "elastic nail",
+      "TEN nailing",
+      "titanium elastic nails",
+      "pediatric femur fracture",
+      "Nancy nail",
+    ],
+    summary:
+      "Trauma in a usually healthy school-age child: full-stomach precautions, relaxation for reduction, fracture or radiolucent table with fluoroscopy; blood loss mostly from the fracture itself (50–200 mL if opened).",
+    jaffeSection: "12.7",
+    procedure:
+      "Flexible nails through small entry incisions (distal to the femoral neck, sparing the femoral head blood supply) use elastic memory to hold the reduction, usually avoiding casts and long immobilization; femur, tibia, radius, ulna and humerus. Closed reduction first, open if it fails; no reaming; fluoroscopy for rotation and angulation. Cefazolin 25 mg/kg. 45–90 min; blood loss minimal to 50–200 mL; ± cast. Nonunion, malunion, shortening, infection, painful implants; mortality rare except in multitrauma. Pain 4–7. Age 6–14; femoral shaft fractures 19 per 100,000.",
+    preop:
+      "Usually healthy; trauma, so assess other injuries and full-stomach status. Two groups: healthy post-trauma children, and children with chronic conditions (cerebral palsy: GERD, restrictive lung disease, more sensitive to succinylcholine, resistant to nondepolarizers, lower MAC, latex risk, difficult IV; muscular dystrophy: cardiomyopathy, MH susceptibility, avoid succinylcholine, cardiology review of LV function, carriers can have ECG and echo changes; osteogenesis imperfecta: fractures from a BP cuff, hyperthermia, platelet dysfunction, careful positioning and intubation; achondroplasia, Apert, arthrogryposis, juvenile arthritis, Klippel-Feil, Marfan: possible difficult airway or cervical instability). Postpone 2–3 weeks for an acute URI. Keep seizure drugs going; hold ACE inhibitors the morning of surgery; endocarditis prophylaxis where indicated; cardiology input for congenital heart disease (keep lines air-free with right-to-left shunts). Premedication (midazolam) individualized, cautious with cardiorespiratory disease; multimodal: preop pregabalin 2 mg/kg and celecoxib 2–4 mg/kg PO, acetaminophen 10–15 mg/kg; discuss regional anesthesia with the family.",
+    room: "Standard monitors and temperature ± arterial or CVP line by condition, length and blood loss. IV 22 gauge or larger × 1–2; 4-2-1 maintenance (e.g., 25 kg = 65 mL/h), warmed fluids for long cases; consider transfusion after 15–20% of blood volume is lost (sooner with heart disease, sickle cell disease or lung disease); hemodilution, albumin and cell salvage are options. Tourniquet limit 120 min. Dantrolene available for patients with myopathies. Radiolucent or fracture table and image intensifier.",
+    airway:
+      "Tailored: older children may have regional with sedation, many a combined regional and GA technique, some an awake fiberoptic intubation. Healthy: standard pediatric induction. Difficult airway: mask induction and fiberoptic intubation breathing spontaneously, or LMA/intubating LMA, video laryngoscope, lighted stylet, retrograde wire, tracheostomy. Myopathies: nontriggering induction (propofol 1–2 mg/kg, rocuronium 0.5–1 mg/kg), no succinylcholine, dantrolene available (not prophylactic). Cardiorespiratory compromise: cautious inhalational induction, or IM ketamine 4–8 mg/kg in infants with severe heart disease. Rapid sequence for a full stomach after trauma. Relaxation may be needed to reduce the fracture.",
+    maintenance:
+      "Healthy: standard maintenance. Myopathies: nontriggering agents (N₂O, opioids) and short-acting relaxants with a nerve stimulator (effects can be prolonged); neostigmine may be unpredictable and precipitate myotonia; expect postop respiratory impairment. Tourniquet release may lower output and BP enough to need brief inotropic support. Caudal: bupivacaine 0.25% or ropivacaine 0.2% with epinephrine 1:200,000, 1 mL/kg (3–6 h of analgesia below the umbilicus; under 2.5 kg a more dilute solution, staying under 2.5 mg/kg; 0.05 mL/kg per segment for intraop levels, max 1 mL/kg); clonidine 1 mcg/kg preferred (1–2 mcg/kg prolongs but sedates); the dural sac can reach S3–S4 in newborns. Epidural infusion: ropivacaine 0.1–0.125% at 0.1 mL/kg/h under 5 years (0.05–0.15 mL/kg/h older), max 0.5 mg/kg/h; usually needs a Foley. Ultrasound-guided lumbar plexus or 3-in-1, popliteal sciatic, saphenous-sciatic or femoral-sciatic blocks, with catheters (home elastomeric pumps possible). Extubate awake with airway protection; vital capacity over 15 mL/kg shows adequate recovery. MH: see the MH crisis card.",
+    positioning:
+      "Supine on a radiolucent table, or a fracture table for femur fractures (padded perineal post); check and pad pressure points and protect the eyes.",
+    concerns:
+      "Aspiration, blood loss from the fracture, associated injuries, compartment syndrome, positioning injury on the fracture table.",
+    postop:
+      "PACU then ward. PCA, parenteral or spinal opioids, regional or epidural catheter infusions of local anesthetic and opioid, with opioid boluses as backup; watch for respiratory insufficiency and MH.",
+    sources: ["jaffe6-12.7"],
+    related: [
+      "setup-femoral-im-nail",
+      "setup-tibial-im-nail",
+      "setup-supracondylar-pinning",
+    ],
+  },
+  {
+    id: "setup-proximal-femoral-osteotomy",
+    title:
+      "Pediatric proximal femoral (varus derotation) osteotomy: case setup",
+    aliases: [
+      "varus derotation osteotomy",
+      "VDRO",
+      "proximal femoral osteotomy child",
+      "Southwick osteotomy",
+      "Kramer osteotomy",
+      "femoral derotation osteotomy child",
+    ],
+    summary:
+      "A lateral-thigh osteotomy with plate fixation, often in children with cerebral palsy or myelomeningocele: blood loss 250–1000 mL (a perforating profunda branch can bleed), fracture or radiolucent table, frequent spica cast.",
+    jaffeSection: "12.7",
+    procedure:
+      "Inter- or subtrochanteric osteotomy to redirect the femoral head (varus or valgus) and/or correct rotation; lateral approach below the greater trochanter, vastus elevated, cut confirmed by fluoroscopy and fixed with plates and screws (AO blade, Coventry, Richards, Wagner); a 1–4 cm shortening for chronic dislocation; Southwick (three-plane, for SCFE) or Kramer (base of neck) variants. ± Cefazolin 25 mg/kg. 1.5–4 h; blood loss 250–750 mL (500–1000 mL for Southwick or Kramer); spica cast frequently; non-weight-bearing about 6 weeks. Persistent dysplasia 5–20%, perforating branch bleeding under 1%, loss of fixation, nonunion, stiffness, rare avascular necrosis. Pain 6–8.",
+    preop:
+      "Age 2–21; diagnoses include hip subluxation or dislocation, excess anteversion, Perthes residua, coxa vara, SCFE (occasionally from hypothyroidism), dwarfing syndromes; associated cerebral palsy, myelomeningocele, neuromyopathies. Two groups: healthy post-trauma children, and children with chronic conditions (cerebral palsy: GERD, restrictive lung disease, more sensitive to succinylcholine, resistant to nondepolarizers, lower MAC, latex risk, difficult IV; muscular dystrophy: cardiomyopathy, MH susceptibility, avoid succinylcholine, cardiology review of LV function, carriers can have ECG and echo changes; osteogenesis imperfecta: fractures from a BP cuff, hyperthermia, platelet dysfunction, careful positioning and intubation; achondroplasia, Apert, arthrogryposis, juvenile arthritis, Klippel-Feil, Marfan: possible difficult airway or cervical instability). Postpone 2–3 weeks for an acute URI. Keep seizure drugs going; hold ACE inhibitors the morning of surgery; endocarditis prophylaxis where indicated; cardiology input for congenital heart disease (keep lines air-free with right-to-left shunts). Premedication (midazolam) individualized, cautious with cardiorespiratory disease; multimodal: preop pregabalin 2 mg/kg and celecoxib 2–4 mg/kg PO, acetaminophen 10–15 mg/kg; discuss regional anesthesia with the family.",
+    room: "Standard monitors and temperature ± arterial or CVP line by condition, length and blood loss. IV 22 gauge or larger × 1–2; 4-2-1 maintenance (e.g., 25 kg = 65 mL/h), warmed fluids for long cases; consider transfusion after 15–20% of blood volume is lost (sooner with heart disease, sickle cell disease or lung disease); hemodilution, albumin and cell salvage are options. Tourniquet limit 120 min. Dantrolene available for patients with myopathies. Fracture or radiolucent table, power saw, image intensifier; type and crossmatch.",
+    airway:
+      "Tailored: older children may have regional with sedation, many a combined regional and GA technique, some an awake fiberoptic intubation. Healthy: standard pediatric induction. Difficult airway: mask induction and fiberoptic intubation breathing spontaneously, or LMA/intubating LMA, video laryngoscope, lighted stylet, retrograde wire, tracheostomy. Myopathies: nontriggering induction (propofol 1–2 mg/kg, rocuronium 0.5–1 mg/kg), no succinylcholine, dantrolene available (not prophylactic). Cardiorespiratory compromise: cautious inhalational induction, or IM ketamine 4–8 mg/kg in infants with severe heart disease.",
+    maintenance:
+      "Healthy: standard maintenance. Myopathies: nontriggering agents (N₂O, opioids) and short-acting relaxants with a nerve stimulator (effects can be prolonged); neostigmine may be unpredictable and precipitate myotonia; expect postop respiratory impairment. Tourniquet release may lower output and BP enough to need brief inotropic support. Caudal: bupivacaine 0.25% or ropivacaine 0.2% with epinephrine 1:200,000, 1 mL/kg (3–6 h of analgesia below the umbilicus; under 2.5 kg a more dilute solution, staying under 2.5 mg/kg; 0.05 mL/kg per segment for intraop levels, max 1 mL/kg); clonidine 1 mcg/kg preferred (1–2 mcg/kg prolongs but sedates); the dural sac can reach S3–S4 in newborns. Epidural infusion: ropivacaine 0.1–0.125% at 0.1 mL/kg/h under 5 years (0.05–0.15 mL/kg/h older), max 0.5 mg/kg/h; usually needs a Foley. Ultrasound-guided lumbar plexus or 3-in-1, popliteal sciatic, saphenous-sciatic or femoral-sciatic blocks, with catheters (home elastomeric pumps possible). Extubate awake with airway protection; vital capacity over 15 mL/kg shows adequate recovery. MH: see the MH crisis card.",
+    positioning:
+      "Supine on a fracture or radiolucent table; check and pad pressure points and protect the eyes; spica frame for casting.",
+    concerns:
+      "Blood loss (perforating profunda branch), hypothermia, airway and line security during spica casting, relaxant and MH issues in neuromuscular disease.",
+    postop:
+      "PACU then ward; spica care, non-weight-bearing. PCA, parenteral or spinal opioids, regional or epidural catheter infusions of local anesthetic and opioid, with opioid boluses as backup; watch for respiratory insufficiency and MH.",
+    sources: ["jaffe6-12.7"],
+    related: [
+      "setup-hip-open-reduction",
+      "setup-pediatric-pelvic-osteotomy",
+      "setup-femoral-osteotomy",
+    ],
+  },
+  {
+    id: "setup-epiphysiodesis",
+    title:
+      "Epiphysiodesis and guided growth (drilling, staples, eight-plates): case setup",
+    aliases: [
+      "epiphysiodesis",
+      "guided growth",
+      "eight-plate",
+      "physeal stapling",
+      "percutaneous epiphysiodesis",
+      "leg length discrepancy surgery",
+    ],
+    summary:
+      "A short knee-level operation in a healthy adolescent (about 1 h, under 50 mL blood loss), often under tourniquet with fluoroscopy; rare compartment syndrome and peroneal palsy.",
+    jaffeSection: "12.7",
+    procedure:
+      "Growth of the longer limb is slowed or stopped at a time set by bone age and discrepancy (usually 2–5 cm): open Phemister-type bone block across the physis (3–4 cm medial and lateral incisions, box chisel, tourniquet), percutaneous drilling under mandatory fluoroscopy (1 cm incisions), or reversible stapling (Blount) or two-hole eight-plates (4–5 cm incisions), at the distal femur and/or proximal tibia. ± Cefazolin 25 mg/kg. About 1 h; blood loss under 50 mL; cylinder cast or knee immobilizer; crutches. Under- or overcorrection 5–10%, angular deformity 2–5%, anterior or lateral compartment syndrome 1%, fracture 1%, peroneal palsy under 1%. Pain 2–5.",
+    preop:
+      "Age 9–14, usually healthy; causes include hemihypertrophy, polio or hemiplegia, congenital short femur or fibular hemimelia, osteomyelitis, enchondromatosis, physeal injury, SCFE or Perthes sequelae, Klippel-Trenaunay-Weber. Two groups: healthy post-trauma children, and children with chronic conditions (cerebral palsy: GERD, restrictive lung disease, more sensitive to succinylcholine, resistant to nondepolarizers, lower MAC, latex risk, difficult IV; muscular dystrophy: cardiomyopathy, MH susceptibility, avoid succinylcholine, cardiology review of LV function, carriers can have ECG and echo changes; osteogenesis imperfecta: fractures from a BP cuff, hyperthermia, platelet dysfunction, careful positioning and intubation; achondroplasia, Apert, arthrogryposis, juvenile arthritis, Klippel-Feil, Marfan: possible difficult airway or cervical instability). Postpone 2–3 weeks for an acute URI. Keep seizure drugs going; hold ACE inhibitors the morning of surgery; endocarditis prophylaxis where indicated; cardiology input for congenital heart disease (keep lines air-free with right-to-left shunts). Premedication (midazolam) individualized, cautious with cardiorespiratory disease; multimodal: preop pregabalin 2 mg/kg and celecoxib 2–4 mg/kg PO, acetaminophen 10–15 mg/kg; discuss regional anesthesia with the family.",
+    room: "Standard monitors and temperature ± arterial or CVP line by condition, length and blood loss. IV 22 gauge or larger × 1–2; 4-2-1 maintenance (e.g., 25 kg = 65 mL/h), warmed fluids for long cases; consider transfusion after 15–20% of blood volume is lost (sooner with heart disease, sickle cell disease or lung disease); hemodilution, albumin and cell salvage are options. Tourniquet limit 120 min. Dantrolene available for patients with myopathies. Tourniquet; image intensifier.",
+    airway:
+      "Tailored: older children may have regional with sedation, many a combined regional and GA technique, some an awake fiberoptic intubation. Healthy: standard pediatric induction. Difficult airway: mask induction and fiberoptic intubation breathing spontaneously, or LMA/intubating LMA, video laryngoscope, lighted stylet, retrograde wire, tracheostomy. Myopathies: nontriggering induction (propofol 1–2 mg/kg, rocuronium 0.5–1 mg/kg), no succinylcholine, dantrolene available (not prophylactic). Cardiorespiratory compromise: cautious inhalational induction, or IM ketamine 4–8 mg/kg in infants with severe heart disease.",
+    maintenance:
+      "Healthy: standard maintenance. Myopathies: nontriggering agents (N₂O, opioids) and short-acting relaxants with a nerve stimulator (effects can be prolonged); neostigmine may be unpredictable and precipitate myotonia; expect postop respiratory impairment. Tourniquet release may lower output and BP enough to need brief inotropic support. Caudal: bupivacaine 0.25% or ropivacaine 0.2% with epinephrine 1:200,000, 1 mL/kg (3–6 h of analgesia below the umbilicus; under 2.5 kg a more dilute solution, staying under 2.5 mg/kg; 0.05 mL/kg per segment for intraop levels, max 1 mL/kg); clonidine 1 mcg/kg preferred (1–2 mcg/kg prolongs but sedates); the dural sac can reach S3–S4 in newborns. Epidural infusion: ropivacaine 0.1–0.125% at 0.1 mL/kg/h under 5 years (0.05–0.15 mL/kg/h older), max 0.5 mg/kg/h; usually needs a Foley. Ultrasound-guided lumbar plexus or 3-in-1, popliteal sciatic, saphenous-sciatic or femoral-sciatic blocks, with catheters (home elastomeric pumps possible). Extubate awake with airway protection; vital capacity over 15 mL/kg shows adequate recovery. MH: see the MH crisis card.",
+    positioning:
+      "Supine with a thigh tourniquet; check and pad pressure points and protect the eyes; fluoroscopy access to both knees.",
+    concerns:
+      "Anterior or lateral compartment syndrome (about 1%), peroneal palsy, fracture, tourniquet time, under- or overcorrection.",
+    postop:
+      "PACU then ward or home; crutches for comfort. PCA, parenteral or spinal opioids, regional or epidural catheter infusions of local anesthetic and opioid, with opioid boluses as backup; watch for respiratory insufficiency and MH.",
+    sources: ["jaffe6-12.7"],
+    related: [
+      "setup-limb-lengthening",
+      "setup-flexible-nailing",
+      "setup-scfe-pinning",
+    ],
+  },
+  {
+    id: "setup-sofield-rodding",
+    title:
+      "Sofield fragmentation and rodding (osteogenesis imperfecta): case setup",
+    aliases: [
+      "Sofield procedure",
+      "fragmentation rodding",
+      "osteogenesis imperfecta surgery",
+      "telescoping rod",
+      "Fassier-Duval rod",
+      "Bailey-Dubow rod",
+    ],
+    summary:
+      "Osteogenesis imperfecta: bones (and teeth) break with a BP cuff, positioning or laryngoscopy, intraop hyperthermia is common, neck motion is often limited, and severe cases have restrictive lung disease.",
+    jaffeSection: "12.7",
+    procedure:
+      "Multiple osteotomies (2–4) let a deformed long bone be threaded like a shish kebab onto a straight intramedullary rod (lateral femur or anterolateral tibia exposure); telescoping Bailey-Dubow (both ends exposed) or Fassier-Duval rods allow growth. Also fibrous dysplasia, rickets, congenital pseudarthrosis of the tibia. ± Fluoroscopy table. Cefazolin 25 mg/kg. 1–1.5 h per tibia, 1.5–2.5 h per femur (often several the same day); blood loss 50–250 mL per bone; double spica after femoral rodding. Intraop hyperthermia and fractures of other bones are common; late rod migration and refracture common; radial nerve palsy with arm rodding; mortality under 1% (severe restrictive lung disease). Pain 2–3.",
+    preop:
+      "Age 2–25; OI 1 in 20,000 (collagen defect). Dentinogenesis imperfecta (fragile teeth), limited neck motion, basilar impression or C-spine abnormality (rarely brainstem compression or hydrocephalus), reduced vital capacity, deafness (otosclerosis), platelet dysfunction, hypermetabolic fever under anesthesia (use atropine cautiously). Two groups: healthy post-trauma children, and children with chronic conditions (cerebral palsy: GERD, restrictive lung disease, more sensitive to succinylcholine, resistant to nondepolarizers, lower MAC, latex risk, difficult IV; muscular dystrophy: cardiomyopathy, MH susceptibility, avoid succinylcholine, cardiology review of LV function, carriers can have ECG and echo changes; osteogenesis imperfecta: fractures from a BP cuff, hyperthermia, platelet dysfunction, careful positioning and intubation; achondroplasia, Apert, arthrogryposis, juvenile arthritis, Klippel-Feil, Marfan: possible difficult airway or cervical instability). Postpone 2–3 weeks for an acute URI. Keep seizure drugs going; hold ACE inhibitors the morning of surgery; endocarditis prophylaxis where indicated; cardiology input for congenital heart disease (keep lines air-free with right-to-left shunts). Premedication (midazolam) individualized, cautious with cardiorespiratory disease; multimodal: preop pregabalin 2 mg/kg and celecoxib 2–4 mg/kg PO, acetaminophen 10–15 mg/kg; discuss regional anesthesia with the family.",
+    room: "Standard monitors and temperature ± arterial or CVP line by condition, length and blood loss. IV 22 gauge or larger × 1–2; 4-2-1 maintenance (e.g., 25 kg = 65 mL/h), warmed fluids for long cases; consider transfusion after 15–20% of blood volume is lost (sooner with heart disease, sickle cell disease or lung disease); hemodilution, albumin and cell salvage are options. Tourniquet limit 120 min. Dantrolene available for patients with myopathies. BP cuff over generous padding (a cuff can fracture bone); temperature monitoring (hyperthermia).",
+    airway:
+      "Tailored: older children may have regional with sedation, many a combined regional and GA technique, some an awake fiberoptic intubation. Healthy: standard pediatric induction. Difficult airway: mask induction and fiberoptic intubation breathing spontaneously, or LMA/intubating LMA, video laryngoscope, lighted stylet, retrograde wire, tracheostomy. Myopathies: nontriggering induction (propofol 1–2 mg/kg, rocuronium 0.5–1 mg/kg), no succinylcholine, dantrolene available (not prophylactic). Cardiorespiratory compromise: cautious inhalational induction, or IM ketamine 4–8 mg/kg in infants with severe heart disease. Extreme care with laryngoscopy and positioning (fragile teeth with dentinogenesis imperfecta, limited neck motion, cervical abnormalities).",
+    maintenance:
+      "Healthy: standard maintenance. Myopathies: nontriggering agents (N₂O, opioids) and short-acting relaxants with a nerve stimulator (effects can be prolonged); neostigmine may be unpredictable and precipitate myotonia; expect postop respiratory impairment. Tourniquet release may lower output and BP enough to need brief inotropic support. Caudal: bupivacaine 0.25% or ropivacaine 0.2% with epinephrine 1:200,000, 1 mL/kg (3–6 h of analgesia below the umbilicus; under 2.5 kg a more dilute solution, staying under 2.5 mg/kg; 0.05 mL/kg per segment for intraop levels, max 1 mL/kg); clonidine 1 mcg/kg preferred (1–2 mcg/kg prolongs but sedates); the dural sac can reach S3–S4 in newborns. Epidural infusion: ropivacaine 0.1–0.125% at 0.1 mL/kg/h under 5 years (0.05–0.15 mL/kg/h older), max 0.5 mg/kg/h; usually needs a Foley. Ultrasound-guided lumbar plexus or 3-in-1, popliteal sciatic, saphenous-sciatic or femoral-sciatic blocks, with catheters (home elastomeric pumps possible). Extubate awake with airway protection; vital capacity over 15 mL/kg shows adequate recovery. MH: see the MH crisis card. Watch temperature closely: intraop hyperthermia is common in OI.",
+    positioning:
+      "Supine with every limb moved gently and padded (fractures with minor force); no tight straps; protect the eyes.",
+    concerns:
+      "Fractures from cuffs, tourniquets, positioning or transfers; dental and cervical injury at intubation; hyperthermia; bleeding with platelet dysfunction; restrictive lung disease.",
+    postop:
+      "PACU then ward; avoid trauma to the mouth and other bones in PACU. PCA, parenteral or spinal opioids, regional or epidural catheter infusions of local anesthetic and opioid, with opioid boluses as backup; watch for respiratory insufficiency and MH.",
+    sources: ["jaffe6-12.7"],
+    related: [
+      "setup-flexible-nailing",
+      "setup-limb-lengthening",
+      "setup-epiphysiodesis",
+    ],
+  },
+  {
+    id: "setup-limb-lengthening",
+    title:
+      "Limb lengthening with external fixation (Wagner, Orthofix, Ilizarov): case setup",
+    aliases: [
+      "limb lengthening",
+      "Ilizarov",
+      "Orthofix",
+      "distraction osteogenesis",
+      "external fixator lengthening",
+      "callotasis",
+    ],
+    summary:
+      "Placement of a lengthening frame for discrepancies over 5 cm: 1–4 h, little blood loss, acute lengthening can raise BP, and the months of distraction bring severe pain (7–8), pin infections and psychological strain, so plan strong multimodal analgesia.",
+    jaffeSection: "12.7",
+    procedure:
+      "Adjustable external fixator, low-energy osteotomy preserving the periosteum, then gradual lengthening about 1 mm/day (consolidation about 38 days per cm; usually 4–10 cm gained): Wagner unilateral large-pin fixator with midshaft osteotomy (often later graft and plate), Orthofix metaphyseal osteotomy with a 1-week delay, Ilizarov circular small-wire frame (adjustable in every plane; frame prepared before surgery), sometimes with an intramedullary nail. Cefazolin 25 mg/kg. 1–2 h (Ilizarov 2–4 h); blood loss under 100 mL; early physical therapy or CPM. While the device is on, complications are usual: stiffness, pin infection, swelling, subluxation, premature consolidation, skin necrosis, osteomyelitis, deviation, delayed union; rare vessel or nerve penetration and compartment syndrome. Pain 7–8.",
+    preop:
+      "Age 10–30; congenital deficiencies (proximal focal femoral deficiency, short femur, fibular hemimelia), osteomyelitis, physeal injury, polio or cerebral palsy, hemihypertrophy; hip and knee contractures. Pain-related psychological decompensation during distraction is common. Two groups: healthy post-trauma children, and children with chronic conditions (cerebral palsy: GERD, restrictive lung disease, more sensitive to succinylcholine, resistant to nondepolarizers, lower MAC, latex risk, difficult IV; muscular dystrophy: cardiomyopathy, MH susceptibility, avoid succinylcholine, cardiology review of LV function, carriers can have ECG and echo changes; osteogenesis imperfecta: fractures from a BP cuff, hyperthermia, platelet dysfunction, careful positioning and intubation; achondroplasia, Apert, arthrogryposis, juvenile arthritis, Klippel-Feil, Marfan: possible difficult airway or cervical instability). Postpone 2–3 weeks for an acute URI. Keep seizure drugs going; hold ACE inhibitors the morning of surgery; endocarditis prophylaxis where indicated; cardiology input for congenital heart disease (keep lines air-free with right-to-left shunts). Premedication (midazolam) individualized, cautious with cardiorespiratory disease; multimodal: preop pregabalin 2 mg/kg and celecoxib 2–4 mg/kg PO, acetaminophen 10–15 mg/kg; discuss regional anesthesia with the family.",
+    room: "Standard monitors and temperature ± arterial or CVP line by condition, length and blood loss. IV 22 gauge or larger × 1–2; 4-2-1 maintenance (e.g., 25 kg = 65 mL/h), warmed fluids for long cases; consider transfusion after 15–20% of blood volume is lost (sooner with heart disease, sickle cell disease or lung disease); hemodilution, albumin and cell salvage are options. Tourniquet limit 120 min. Dantrolene available for patients with myopathies. Image intensifier; frame components prepared before induction (Ilizarov).",
+    airway:
+      "Tailored: older children may have regional with sedation, many a combined regional and GA technique, some an awake fiberoptic intubation. Healthy: standard pediatric induction. Difficult airway: mask induction and fiberoptic intubation breathing spontaneously, or LMA/intubating LMA, video laryngoscope, lighted stylet, retrograde wire, tracheostomy. Myopathies: nontriggering induction (propofol 1–2 mg/kg, rocuronium 0.5–1 mg/kg), no succinylcholine, dantrolene available (not prophylactic). Cardiorespiratory compromise: cautious inhalational induction, or IM ketamine 4–8 mg/kg in infants with severe heart disease.",
+    maintenance:
+      "Healthy: standard maintenance. Myopathies: nontriggering agents (N₂O, opioids) and short-acting relaxants with a nerve stimulator (effects can be prolonged); neostigmine may be unpredictable and precipitate myotonia; expect postop respiratory impairment. Tourniquet release may lower output and BP enough to need brief inotropic support. Caudal: bupivacaine 0.25% or ropivacaine 0.2% with epinephrine 1:200,000, 1 mL/kg (3–6 h of analgesia below the umbilicus; under 2.5 kg a more dilute solution, staying under 2.5 mg/kg; 0.05 mL/kg per segment for intraop levels, max 1 mL/kg); clonidine 1 mcg/kg preferred (1–2 mcg/kg prolongs but sedates); the dural sac can reach S3–S4 in newborns. Epidural infusion: ropivacaine 0.1–0.125% at 0.1 mL/kg/h under 5 years (0.05–0.15 mL/kg/h older), max 0.5 mg/kg/h; usually needs a Foley. Ultrasound-guided lumbar plexus or 3-in-1, popliteal sciatic, saphenous-sciatic or femoral-sciatic blocks, with catheters (home elastomeric pumps possible). Extubate awake with airway protection; vital capacity over 15 mL/kg shows adequate recovery. MH: see the MH crisis card. Acute lengthening may raise BP.",
+    positioning:
+      "Supine with the limb free for fluoroscopy and frame application; check and pad pressure points and protect the eyes.",
+    concerns:
+      "Hypertension with acute lengthening, nerve or vessel injury by pins, compartment syndrome, severe postoperative pain.",
+    postop:
+      "PACU then ward; early therapy; aggressive multimodal analgesia (regional catheters, PCA). PCA, parenteral or spinal opioids, regional or epidural catheter infusions of local anesthetic and opioid, with opioid boluses as backup; watch for respiratory insufficiency and MH.",
+    sources: ["jaffe6-12.7"],
+    related: [
+      "setup-epiphysiodesis",
+      "setup-tibial-external-fixation",
+      "setup-femoral-external-fixation",
+    ],
+  },
+  {
+    id: "setup-triple-arthrodesis",
+    title:
+      "Triple arthrodesis and Grice extra-articular subtalar fusion: case setup",
+    aliases: [
+      "triple arthrodesis",
+      "Grice procedure",
+      "subtalar arthrodesis child",
+      "hindfoot fusion",
+      "cavovarus foot surgery",
+    ],
+    summary:
+      "Hindfoot realignment in children with neuromuscular disease (cerebral palsy, polio, myelomeningocele, Charcot-Marie-Tooth): 1–5 h, little blood loss, above-knee cast; relaxant sensitivity in Charcot-Marie-Tooth and GERD in cerebral palsy.",
+    jaffeSection: "12.7",
+    procedure:
+      "Triple arthrodesis (skeletally mature, over 12–14): talonavicular, subtalar and calcaneocuboid surfaces denuded through an oblique sinus tarsi incision ± medial incision, wedges resected for fixed deformity, screws or staples. Grice (age 2–10): extra-articular bone block (tibia, fibula or iliac crest) between talus and calcaneus for planovalgus. Supine, tilted up on the operative side; intraop x-ray. Cefazolin 25 mg/kg (up to 2 g). 1–5 h; blood loss under 50–100 mL; above-knee cast. Skin slough, infection, nonunion (usually talonavicular), rare talar necrosis. Pain 6–8 (triple), 4–5 (Grice).",
+    preop:
+      "Neuromuscular imbalance in most; coalitions, severe flatfoot, residual clubfoot, calcaneal or talar fractures. Cerebral palsy (GERD, airway reflexes), Charcot-Marie-Tooth (more sensitive to relaxants), myelomeningocele (latex), polio. Two groups: healthy post-trauma children, and children with chronic conditions (cerebral palsy: GERD, restrictive lung disease, more sensitive to succinylcholine, resistant to nondepolarizers, lower MAC, latex risk, difficult IV; muscular dystrophy: cardiomyopathy, MH susceptibility, avoid succinylcholine, cardiology review of LV function, carriers can have ECG and echo changes; osteogenesis imperfecta: fractures from a BP cuff, hyperthermia, platelet dysfunction, careful positioning and intubation; achondroplasia, Apert, arthrogryposis, juvenile arthritis, Klippel-Feil, Marfan: possible difficult airway or cervical instability). Postpone 2–3 weeks for an acute URI. Keep seizure drugs going; hold ACE inhibitors the morning of surgery; endocarditis prophylaxis where indicated; cardiology input for congenital heart disease (keep lines air-free with right-to-left shunts). Premedication (midazolam) individualized, cautious with cardiorespiratory disease; multimodal: preop pregabalin 2 mg/kg and celecoxib 2–4 mg/kg PO, acetaminophen 10–15 mg/kg; discuss regional anesthesia with the family.",
+    room: "Standard monitors and temperature ± arterial or CVP line by condition, length and blood loss. IV 22 gauge or larger × 1–2; 4-2-1 maintenance (e.g., 25 kg = 65 mL/h), warmed fluids for long cases; consider transfusion after 15–20% of blood volume is lost (sooner with heart disease, sickle cell disease or lung disease); hemodilution, albumin and cell salvage are options. Tourniquet limit 120 min. Dantrolene available for patients with myopathies. Thigh tourniquet; graft donor site prepared for Grice.",
+    airway:
+      "Tailored: older children may have regional with sedation, many a combined regional and GA technique, some an awake fiberoptic intubation. Healthy: standard pediatric induction. Difficult airway: mask induction and fiberoptic intubation breathing spontaneously, or LMA/intubating LMA, video laryngoscope, lighted stylet, retrograde wire, tracheostomy. Myopathies: nontriggering induction (propofol 1–2 mg/kg, rocuronium 0.5–1 mg/kg), no succinylcholine, dantrolene available (not prophylactic). Cardiorespiratory compromise: cautious inhalational induction, or IM ketamine 4–8 mg/kg in infants with severe heart disease.",
+    maintenance:
+      "Healthy: standard maintenance. Myopathies: nontriggering agents (N₂O, opioids) and short-acting relaxants with a nerve stimulator (effects can be prolonged); neostigmine may be unpredictable and precipitate myotonia; expect postop respiratory impairment. Tourniquet release may lower output and BP enough to need brief inotropic support. Caudal: bupivacaine 0.25% or ropivacaine 0.2% with epinephrine 1:200,000, 1 mL/kg (3–6 h of analgesia below the umbilicus; under 2.5 kg a more dilute solution, staying under 2.5 mg/kg; 0.05 mL/kg per segment for intraop levels, max 1 mL/kg); clonidine 1 mcg/kg preferred (1–2 mcg/kg prolongs but sedates); the dural sac can reach S3–S4 in newborns. Epidural infusion: ropivacaine 0.1–0.125% at 0.1 mL/kg/h under 5 years (0.05–0.15 mL/kg/h older), max 0.5 mg/kg/h; usually needs a Foley. Ultrasound-guided lumbar plexus or 3-in-1, popliteal sciatic, saphenous-sciatic or femoral-sciatic blocks, with catheters (home elastomeric pumps possible). Extubate awake with airway protection; vital capacity over 15 mL/kg shows adequate recovery. MH: see the MH crisis card.",
+    positioning:
+      "Supine, slightly tilted up on the operative side, with a thigh tourniquet; check and pad pressure points and protect the eyes; iliac or tibial graft site prepared for Grice.",
+    concerns:
+      "Relaxant sensitivity, aspiration in cerebral palsy, tourniquet time, MH susceptibility in myopathies.",
+    postop:
+      "PACU then ward. PCA, parenteral or spinal opioids, regional or epidural catheter infusions of local anesthetic and opioid, with opioid boluses as backup; watch for respiratory insufficiency and MH.",
+    sources: ["jaffe6-12.7"],
+    related: [
+      "setup-clubfoot-release",
+      "setup-foot-tendon-transfer",
+      "setup-ankle-arthrodesis",
+    ],
+  },
+  {
+    id: "setup-clubfoot-release",
+    title: "Surgical clubfoot release (Turco, Cincinnati, Carroll): case setup",
+    aliases: [
+      "clubfoot release",
+      "talipes equinovarus surgery",
+      "posteromedial release",
+      "Cincinnati incision",
+      "Achilles tenotomy infant",
+      "Ponseti tenotomy",
+    ],
+    summary:
+      "Infants and young children whose clubfoot resisted Ponseti casting: 1–2 h per foot (often bilateral) under tourniquet, prone or supine; check for arthrogryposis, Larsen or Freeman-Sheldon syndromes (difficult intubation) and spinal dysraphism.",
+    jaffeSection: "12.7",
+    procedure:
+      "Ponseti casting with Achilles tenotomy has made surgery less common; resistant feet get a release scaled to the deformity (equinus, varus, cavus, adductus): posterior ankle and subtalar capsules, talonavicular and calcaneocuboid capsules, Achilles, posterior tibial and toe flexor tendons, abductor hallucis and plantar fascia; navicular pinned on the talus. Turco (single medial incision), Cincinnati (transverse incision around the heel, prone or supine; hard to close with severe equinus), Carroll (medial and posterolateral incisions). Loupes; tourniquet mandatory, often bilateral; K-wires. Cefazolin 25 mg/kg. 1–2 h per foot; blood loss under 30 mL; loose above-knee cast for 10–14 days. Residual deformity common; hematoma, infection, avascular necrosis, overcorrection, wound necrosis. Pain 2–5. Age 3 months–6 years.",
+    preop:
+      "Idiopathic (boys 2:1; 1.2 per 10,000) or with arthrogryposis (difficult intubation, ± VSD or other heart disease), Larsen syndrome (difficult intubation, ± raised ICP), Freeman-Sheldon (difficult intubation), dwarfing dystrophies, spinal dysraphism or tethered cord (relevant to caudal blocks), constriction bands, polio. Two groups: healthy post-trauma children, and children with chronic conditions (cerebral palsy: GERD, restrictive lung disease, more sensitive to succinylcholine, resistant to nondepolarizers, lower MAC, latex risk, difficult IV; muscular dystrophy: cardiomyopathy, MH susceptibility, avoid succinylcholine, cardiology review of LV function, carriers can have ECG and echo changes; osteogenesis imperfecta: fractures from a BP cuff, hyperthermia, platelet dysfunction, careful positioning and intubation; achondroplasia, Apert, arthrogryposis, juvenile arthritis, Klippel-Feil, Marfan: possible difficult airway or cervical instability). Postpone 2–3 weeks for an acute URI. Keep seizure drugs going; hold ACE inhibitors the morning of surgery; endocarditis prophylaxis where indicated; cardiology input for congenital heart disease (keep lines air-free with right-to-left shunts). Premedication (midazolam) individualized, cautious with cardiorespiratory disease; multimodal: preop pregabalin 2 mg/kg and celecoxib 2–4 mg/kg PO, acetaminophen 10–15 mg/kg; discuss regional anesthesia with the family.",
+    room: "Standard monitors and temperature ± arterial or CVP line by condition, length and blood loss. IV 22 gauge or larger × 1–2; 4-2-1 maintenance (e.g., 25 kg = 65 mL/h), warmed fluids for long cases; consider transfusion after 15–20% of blood volume is lost (sooner with heart disease, sickle cell disease or lung disease); hemodilution, albumin and cell salvage are options. Tourniquet limit 120 min. Dantrolene available for patients with myopathies. Bilateral tourniquets; difficult-airway equipment for syndromic children.",
+    airway:
+      "Tailored: older children may have regional with sedation, many a combined regional and GA technique, some an awake fiberoptic intubation. Healthy: standard pediatric induction. Difficult airway: mask induction and fiberoptic intubation breathing spontaneously, or LMA/intubating LMA, video laryngoscope, lighted stylet, retrograde wire, tracheostomy. Myopathies: nontriggering induction (propofol 1–2 mg/kg, rocuronium 0.5–1 mg/kg), no succinylcholine, dantrolene available (not prophylactic). Cardiorespiratory compromise: cautious inhalational induction, or IM ketamine 4–8 mg/kg in infants with severe heart disease.",
+    maintenance:
+      "Healthy: standard maintenance. Myopathies: nontriggering agents (N₂O, opioids) and short-acting relaxants with a nerve stimulator (effects can be prolonged); neostigmine may be unpredictable and precipitate myotonia; expect postop respiratory impairment. Tourniquet release may lower output and BP enough to need brief inotropic support. Caudal: bupivacaine 0.25% or ropivacaine 0.2% with epinephrine 1:200,000, 1 mL/kg (3–6 h of analgesia below the umbilicus; under 2.5 kg a more dilute solution, staying under 2.5 mg/kg; 0.05 mL/kg per segment for intraop levels, max 1 mL/kg); clonidine 1 mcg/kg preferred (1–2 mcg/kg prolongs but sedates); the dural sac can reach S3–S4 in newborns. Epidural infusion: ropivacaine 0.1–0.125% at 0.1 mL/kg/h under 5 years (0.05–0.15 mL/kg/h older), max 0.5 mg/kg/h; usually needs a Foley. Ultrasound-guided lumbar plexus or 3-in-1, popliteal sciatic, saphenous-sciatic or femoral-sciatic blocks, with catheters (home elastomeric pumps possible). Extubate awake with airway protection; vital capacity over 15 mL/kg shows adequate recovery. MH: see the MH crisis card.",
+    positioning:
+      "Supine or prone (Cincinnati); if prone, chest and pelvis supported and eyes protected; tourniquets on both thighs for bilateral releases.",
+    concerns:
+      "Difficult airway in syndromic children, tourniquet time with bilateral surgery, hypothermia in infants, prone positioning.",
+    postop:
+      "PACU then ward; cast checks. PCA, parenteral or spinal opioids, regional or epidural catheter infusions of local anesthetic and opioid, with opioid boluses as backup; watch for respiratory insufficiency and MH.",
+    sources: ["jaffe6-12.7"],
+    related: [
+      "setup-triple-arthrodesis",
+      "setup-foot-tendon-transfer",
+      "setup-tethered-cord",
+    ],
+  },
+  {
+    id: "setup-epidermolysis-bullosa",
+    title:
+      "Anesthesia for epidermolysis bullosa (hand contracture release and other surgery): case setup",
+    aliases: [
+      "epidermolysis bullosa",
+      "EB anesthesia",
+      "recessive dystrophic EB",
+      "mitten hand release",
+      "EB hand surgery",
+    ],
+    summary:
+      "Friction and shear, not pressure, raise new blisters: no adhesive anywhere, lubricate masks, tubes and laryngoscopes, pad cuffs, plan for a difficult airway (oral scarring, small mouth) and aspiration (esophageal stricture), and use a smaller tube.",
+    jaffeSection: "12.7",
+    procedure:
+      "Recessive dystrophic EB causes contractures of hands, feet, mouth and esophagus. Hand surgery removes the epidermal cocoon around contracted fingers and grafts full-thickness skin (abdomen); dilute chlorhexidine sponged gently; no tourniquet; surgeon's wrist block; Bactroban, nonadhesive dressings, well-padded cast. Cefazolin 20–40 mg/kg (up to 2 g). 1–2 h (positioning, IV access and induction often take longer than surgery); blood loss under 100 mL; home after PACU, cast change under anesthesia at 2 weeks. New blisters from positioning and monitors. Pain 7–9 (like second-degree burns).",
+    preop:
+      "EB simplex heals without scars; junctional EB (diagnosed at birth, short life expectancy) may involve columnar epithelium; dystrophic EB has oropharyngeal, laryngeal and esophageal strictures, limited mouth opening and neck movement, poor dentition (loose teeth), malnutrition, anemia and hypoalbuminemia from skin losses, chronic opioid use, long-term steroids (perioperative hydrocortisone for adrenal suppression). CBC. Premedication is important: oral midazolam 0.6 mg/kg with ketamine 3.5 mg/kg allows atraumatic IV placement; glycopyrrolate 0.01 mg/kg as antisialagogue; EMLA without an adhesive dressing.",
+    room: "Sheepskin on the table; Albolene, Surg-O-Flex, Vaseline gauze, Zeroform, Kerlix, Webril, cotton umbilical tape, Mepitel and Coban; no adhesive tape. ECG leads and cautery pads stripped of adhesive and placed over water-based gel pads, held with Webril or Surg-O-Flex; BP cuff over several layers of cotton; pulse oximeter probe trimmed of adhesive and wrapped with Coban (or an adult clip probe); IV secured with Vaseline gauze and Coban. Masks, tubes, temperature probes and blades lubricated with Albolene.",
+    airway:
+      "GETA when the airway must be manipulated or protected: expect a difficult airway; planned fiberoptic intubation is safer than direct laryngoscopy; smaller, well-lubricated tube (laryngeal bullae); a smaller lubricated LMA has been used; secure with umbilical tape. GETA safety is less documented in junctional EB. Succinylcholine with caution (hyperkalemia with muscle atrophy, though often used safely); nondepolarizers last longer (low muscle mass, hypoalbuminemia). Inhalational induction is an option with difficult IV access and low aspiration risk; aspiration precautions with esophageal stricture.",
+    maintenance:
+      "IV option: midazolam 0.1–0.2 mg/kg with ketamine 0.25–0.5 mg/kg, then ketamine 1 mg/kg/h and midazolam 0.1 mg/kg/h, with glycopyrrolate; or propofol with remifentanil or dexmedetomidine 0.4–0.7 mcg/kg/h infusions titrated to stimulation. Deep local infiltration; brachial plexus, epidural and spinal blocks have been used successfully and spare the airway.",
+    positioning:
+      "Supine on sheepskin; lift rather than slide the patient (shear causes blisters); no adhesive; pad everything and protect the eyes with lubricated, nonadhesive covers.",
+    concerns:
+      "Blistering from friction, shear, tape or monitors; difficult airway and oral bullae; aspiration with esophageal stricture; adrenal insufficiency on steroids; prolonged relaxant effect; anemia.",
+    postop:
+      "Good analgesia and parents in PACU reduce struggling and skin trauma; no plastic face masks (sharp edges); no rectal drugs (perianal blistering); acetaminophen, ketorolac and opioids; combination antiemetics (ondansetron 0.1 mg/kg up to 4 mg, dexamethasone); treat opioid pruritus promptly.",
+    sources: ["jaffe6-12.7"],
+    related: [
+      "setup-syndactyly-release",
+      "setup-burn-excision-grafting",
+      "setup-esophageal-foreign-body",
     ],
   },
 ];

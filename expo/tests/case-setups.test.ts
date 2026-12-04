@@ -1268,5 +1268,19 @@ test("M-J12.7 pediatric orthopedic setups carry Jaffe's key facts", () => {
     .map((x) => Object.values(x).join(" "))
     .join(" ");
   assert.doesNotMatch(all, /30 mcg\/kg/);
-  assert.equal(caseSetups.filter((x) => x.jaffeSection === "12.7").length, 6);
+  assert.match(g("setup-pediatric-spinal-fusion").procedure, /1200–3000 mL/);
+  assert.ok(g("setup-pediatric-spinal-fusion").sources.includes("jaffe6-1.3"));
+  assert.match(g("setup-hip-open-reduction").maintenance, /last radiograph/);
+  assert.match(
+    g("setup-adductor-psoas-release").maintenance,
+    /max 0\.5 mg\/kg\/h/,
+  );
+  assert.match(g("setup-epidermolysis-bullosa").preop, /ketamine 3\.5 mg\/kg/);
+  assert.doesNotMatch(
+    g("setup-epidermolysis-bullosa").maintenance,
+    /mg\/kg\/h with remifentanil|0\.05–0\.1 mcg\/kg\/h/,
+  );
+  assert.ok(g("setup-patellar-realignment").sources.includes("jaffe6-12.7"));
+  assert.ok(g("setup-foot-tendon-transfer").sources.includes("jaffe6-12.7"));
+  assert.equal(caseSetups.filter((x) => x.jaffeSection === "12.7").length, 20);
 });
