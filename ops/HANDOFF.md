@@ -23,38 +23,38 @@ studio-hq PORTFOLIO and OWNER-QUEUE, and tell me the next row.
 
 ## 2. Where things stand
 
-Run `python3 scripts/ledger.py summary` for the live table. On 4 December 2026 (end of the forty-eighth run): **195
+Run `python3 scripts/ledger.py summary` for the live table. On 4 December 2026 (end of the forty-eighth run): **196
 of 546 rows done** (A 7/7, 0 8/8, B 26/60 with B-29b in progress, C 1/26, D 39/50, E 3/37, G 41/45, H 31/41 with
-H-39 blocked on the owner, K 1/15, M 36/59, V 3/98; the rest not started).
+H-39 blocked on the owner, K 1/15, M 37/59, V 3/98; the rest not started).
 
 **Branch:** `main` holds all work (D-33): fast-forwarded to `claude/zen-hamilton-kczdm1` at the end of the
 forty-eighth run, after the checks in §3 passed. Start new branches from `main`.
 
-**This run (no new owner answers):** M-J10.2 (shoulder and arm) **done**: 7 setups (source `jaffe6-10.2`). M-J10.3 (spine) **done**: 4 setups (microdiscectomy, lateral transpsoas fusion, anterior thoracolumbar and lumbosacral reconstruction; source `jaffe6-10.3`); the 10.3 cervical procedures stay on the existing 1.3 pages. M-J10.4 (hip, pelvis, upper leg) **done**: 15 setups (pelvic ring, pelvic ex-fix, acetabulum, PAO, SI fusion, hip amputation, hip arthroplasty, arthrodesis, synovectomy, hip fracture, distal femur, femoral plate, nail, osteotomy, ex-fix; sources `jaffe6-10.4` and `jaffe6-10.6`, the latter for the shared lower-extremity anesthetic section). TESTFLIGHT-REVIEW items 82–84.
+**This run (no new owner answers):** M-J10.2 (shoulder and arm, 7 setups), M-J10.3 (spine, 4 setups; cervical stays on the 1.3 pages), M-J10.4 (hip, pelvis, femur, 15 setups; sources `jaffe6-10.4` and `jaffe6-10.6`) and M-J10.5 (knee, 8 setups; `jaffe6-10.5`) **done**. Jaffe's apparent misprint 'epidural bupivacaine 0.0125%' was copied onto three hip pages and corrected before release in the knee commit. TESTFLIGHT-REVIEW items 82–85.
 
-`content/caseSetups.ts` holds **297** setups. TESTFLIGHT-REVIEW has 84 items.
+`content/caseSetups.ts` holds **305** setups. TESTFLIGHT-REVIEW has 85 items.
 
 **Siri status:** unchanged: TypeScript core done; B-29b in progress; B-29c onward waits on B-03c and EAS (GAS2-15).
 
 **Open with partial sources:** G-03, G-28 (GAS2-25), G-39a. **Blocked:** G-31 (HQ-02), H-39 (GAS2-27, owner this week).
 
-**Next rows:** M-J10.5 (knee). It is in Jaffe file `2042_` (Drive ID `17lpTc2uB37HDnGKGhNtcIHPmHI0W8w2v`) from raw pdftotext line about 956 to about 1937 (shared knee anesthetic section at about 1599). Then M-J10.6 (lower leg, ankle and foot) at about 1938–3700 in the same file (shared lower-extremity anesthetic section at about 3486, already cited as `jaffe6-10.6`). Read section text from raw pdftotext with `scratchpad/jaffe/rng.sh` (recreate if the scratchpad was cleared). H-37 still needs a size decision. E-06, M-05, H-01, H-28 to H-32 remain. C waits on the owner (D-36). Filing needs D-22 → B-03c → EAS.
+**Next rows:** M-J10.6 (lower leg, ankle, foot and other lower-extremity procedures) in Jaffe file `2042_` (Drive ID `17lpTc2uB37HDnGKGhNtcIHPmHI0W8w2v`) from raw pdftotext line about 1938 to 3700 (shared lower-extremity anesthetic section at about 3486, source `jaffe6-10.6` already in sources.ts). Then M-J11.1 (facial cosmetic) from about line 3702 of the same file. Read section text from raw pdftotext with `scratchpad/jaffe/rng.sh` (recreate if the scratchpad was cleared). H-37 still needs a size decision. E-06, M-05, H-01, H-28 to H-32 remain. C waits on the owner (D-36). Filing needs D-22 → B-03c → EAS.
 
 **Owner side, in progress:** GAS2-15 (EAS), then GAS2-20 (Anthropic); GAS2-27 (unlabeled frames). Do not ask.
-**Content review:** `ops/TESTFLIGHT-REVIEW.md` (84 items).
+**Content review:** `ops/TESTFLIGHT-REVIEW.md` (85 items).
 
 ## 3. Starting checks (expected 2026-12-04, end of the forty-eighth run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 426 of 426 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 427 of 427 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
 npm audit                      # 12 findings: 7 moderate, 5 high, 0 critical (B-06a needs Expo SDK upgrades; B-06d)
 cd ..
-python3 scripts/ledger.py summary   # 195 / 546
+python3 scripts/ledger.py summary   # 196 / 546
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
