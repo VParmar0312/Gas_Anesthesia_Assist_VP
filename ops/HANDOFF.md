@@ -23,38 +23,38 @@ studio-hq PORTFOLIO and OWNER-QUEUE, and tell me the next row.
 
 ## 2. Where things stand
 
-Run `python3 scripts/ledger.py summary` for the live table. On 4 December 2026 (end of the forty-eighth run): **202
+Run `python3 scripts/ledger.py summary` for the live table. On 4 December 2026 (end of the forty-eighth run): **203
 of 546 rows done** (A 7/7, 0 8/8, B 26/60 with B-29b in progress, C 1/26, D 39/50, E 3/37, G 41/45, H 31/41 with
-H-39 blocked on the owner, K 1/15, M 44/59, V 3/98; the rest not started).
+H-39 blocked on the owner, K 1/15, M 45/59, V 3/98; the rest not started).
 
 **Branch:** `main` holds all work (D-33): fast-forwarded to `claude/zen-hamilton-kczdm1` at the end of the
 forty-eighth run, after the checks in §3 passed. Start new branches from `main`.
 
-**This run (no new owner answers):** Jaffe sections 10 (orthopedics) and 11 (plastic surgery) are complete. Section 10: M-J10.2 (7 setups), M-J10.3 (4; cervical stays on the 1.3 pages), M-J10.4 (15; sources `jaffe6-10.4` and `jaffe6-10.6`), M-J10.5 (8), M-J10.6 (19). Section 11: M-J11.1 (2 new setups plus labeled 11.1 additions to the facelift, blepharoplasty and rhinoplasty pages), M-J11.2 (7), M-J11.3 (3), M-J11.4 (5), M-J11.5 (1, burn excision; links the burns tool). Jaffe's apparent misprint 'epidural bupivacaine 0.0125%' was copied onto three hip pages and corrected before release. TESTFLIGHT-REVIEW items 82–91.
+**This run (no new owner answers):** Jaffe sections 10 (orthopedics) and 11 (plastic surgery) are complete. Section 10: M-J10.2 (7 setups), M-J10.3 (4; cervical stays on the 1.3 pages), M-J10.4 (15; sources `jaffe6-10.4` and `jaffe6-10.6`), M-J10.5 (8), M-J10.6 (19). Section 11: M-J11.1 (2 new setups plus labeled 11.1 additions to the facelift, blepharoplasty and rhinoplasty pages), M-J11.2 (7), M-J11.3 (3), M-J11.4 (5), M-J11.5 (1, burn excision). Section 12 started: M-J12.1 (pediatric neurosurgery, 6) **done**. Jaffe's apparent misprint 'epidural bupivacaine 0.0125%' was copied onto three hip pages and corrected before release. TESTFLIGHT-REVIEW items 82–92. The worker restarted once mid-row (M-J12.1); uncommitted edits survived and were re-checked before committing.
 
-`content/caseSetups.ts` holds **342** setups. TESTFLIGHT-REVIEW has 91 items.
+`content/caseSetups.ts` holds **348** setups. TESTFLIGHT-REVIEW has 92 items.
 
 **Siri status:** unchanged: TypeScript core done; B-29b in progress; B-29c onward waits on B-03c and EAS (GAS2-15).
 
 **Open with partial sources:** G-03, G-28 (GAS2-25), G-39a. **Blocked:** G-31 (HQ-02), H-39 (GAS2-27, owner this week).
 
-**Next rows:** M-J12.1 (pediatric neurosurgery) in Jaffe file `2255_` (Drive ID `1FwaXShbnI_LyXXnfhKnABBO9PffhZpvB`) from raw pdftotext line about 1919 ("SECTION 12.0 PEDIATRIC SURGERY"); file runs to 6246 lines and holds more of section 12. Pediatric drug doses need extra care (weight-based; check every number against the source and the app's pediatric module). Read section text from raw pdftotext with `scratchpad/jaffe/rng.sh` (recreate if the scratchpad was cleared). H-37 still needs a size decision. E-06, M-05, H-01, H-28 to H-32 remain. C waits on the owner (D-36). Filing needs D-22 → B-03c → EAS.
+**Next rows:** M-J12.2 (pediatric ophthalmic surgery: strabismus, vitrectomy and globe procedures) in Jaffe file `2255_` (Drive ID `1FwaXShbnI_LyXXnfhKnABBO9PffhZpvB`) from raw pdftotext line about 3499 to about 4268; then M-J12.3 (pediatric otolaryngology) from about 4269 in the same file (6246 lines). Check the existing adult ophthalmic pages (`setup-strabismus` or similar) before writing. Read section text from raw pdftotext with `scratchpad/jaffe/rng.sh` (recreate if the scratchpad was cleared). H-37 still needs a size decision. E-06, M-05, H-01, H-28 to H-32 remain. C waits on the owner (D-36). Filing needs D-22 → B-03c → EAS.
 
 **Owner side, in progress:** GAS2-15 (EAS), then GAS2-20 (Anthropic); GAS2-27 (unlabeled frames). Do not ask.
-**Content review:** `ops/TESTFLIGHT-REVIEW.md` (91 items).
+**Content review:** `ops/TESTFLIGHT-REVIEW.md` (92 items).
 
 ## 3. Starting checks (expected 2026-12-04, end of the forty-eighth run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 433 of 433 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 434 of 434 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
 npm audit                      # 12 findings: 7 moderate, 5 high, 0 critical (B-06a needs Expo SDK upgrades; B-06d)
 cd ..
-python3 scripts/ledger.py summary   # 202 / 546
+python3 scripts/ledger.py summary   # 203 / 546
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
