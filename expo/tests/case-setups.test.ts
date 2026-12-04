@@ -1330,5 +1330,8 @@ test("M-J13.1 adult non-OR setups carry Jaffe's key facts", () => {
   assert.match(g("setup-tcar").summary, /250–300 s/);
   assert.match(g("setup-cardioversion").procedure, /150–200 J/);
   assert.doesNotMatch(g("setup-ect").preop, /ranitidine/);
-  assert.equal(caseSetups.filter((x) => x.jaffeSection === "13.1").length, 5);
+  assert.match(g("setup-tips").procedure, /6–12 mm Hg/);
+  assert.match(g("setup-ercp").procedure, /0\.25–2 mg/);
+  assert.match(g("setup-lead-extraction").summary, /sternotomy/);
+  assert.equal(caseSetups.filter((x) => x.jaffeSection === "13.1").length, 11);
 });

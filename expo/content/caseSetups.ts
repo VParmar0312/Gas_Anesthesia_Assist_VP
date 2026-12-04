@@ -15255,6 +15255,211 @@ export const caseSetups: CaseSetup[] = [
     sources: ["jaffe6-13.1"],
     related: ["setup-pacemaker-insertion", "setup-tavr", "arrest"],
   },
+  {
+    id: "setup-icd-crt",
+    title: "ICD, subcutaneous ICD and CRT-D implantation: case setup",
+    aliases: [
+      "ICD implantation",
+      "CRT-D",
+      "biventricular pacemaker",
+      "cardiac resynchronization therapy",
+      "subcutaneous ICD",
+      "S-ICD",
+      "defibrillation threshold testing",
+      "DFT testing",
+    ],
+    summary:
+      "Mostly sedation with local in patients with EF 10–35%: deep sedation or brief GA for defibrillation testing (now often skipped), GA for the subcutaneous ICD (more testing) and long CRT-D cases; external pads on, inotropes ready, and minimal fluid.",
+    jaffeSection: "13.1",
+    procedure:
+      "Transvenous ICD through a left pectoral pocket (now with pacing, antitachycardia pacing and VT/SVT discrimination); CRT adds a coronary sinus lead to the LV for resynchronization in symptomatic systolic heart failure with dyssynchrony (LBBB), which lengthens the case. Defibrillation threshold testing (DFT: induced VF, then the device's shock) is often unnecessary now (ICDs rarely fail; unnecessary shocks worsen outcomes); the subcutaneous ICD (parasternal lead, lateral generator) more often needs DFT and deep sedation or GA. Supine with pads anteroposterior or basilar-apical. Cefazolin 2 g. 1–2 h (longer for CRT-D); blood loss 5–20 mL. Mortality 0.1% (transvenous); new arrhythmias, pneumothorax up to 5%, tamponade up to 1%. Pain 3.",
+    preop:
+      "Three groups: supraventricular dysrhythmias (often young and healthy; WPW, sometimes Ebstein anomaly, mitral disease or CAD), ventricular dysrhythmias (older, EF 10–35%, CAD or heart failure, VT/VF survivors or at risk), and heart failure with dilated cardiomyopathy and LBBB (EF 10–25%) for CRT-D; pacemaker patients (sick sinus, 2nd or 3rd degree block, refractory tachycardia); lead extraction (infected leads, often MRSA, with endocarditis, tricuspid dysfunction, sepsis; or malfunction); ablation (refractory AF or VT/VF with structural disease; stroke or sudden death risk). ICD patients stay on antidysrhythmics; for SVT studies drugs are often stopped so the rhythm can be induced. Poor LV function means sensitivity to myocardial depressants; amiodarone can cause bradydysrhythmias and refractory vasodilation. Know the device (NASPE code; interrogate ICDs). Anticoagulants and antiplatelets managed with the cardiologist. Correct K⁺ and Mg²⁺; renal function; Hb/Hct, PT, PTT, platelets; ECG, echo, angiography, EP report; CXR ± PFTs (smokers). Adults: midazolam 0.5–2 mg IV with O₂ and observation.",
+    room: "NORA (ASA out-of-OR guideline, Jaffe 13.1): primary and backup O₂ (piped plus a full E cylinder), reliable suction, scavenging for volatiles, a self-inflating bag delivering at least 90% O₂, drugs and standard monitors, emergency power outlets, isolated or GFI circuits in wet locations, light (with a flashlight), space to reach the patient and machine, an emergency cart with defibrillator, skilled help nearby and proper recovery care. Airway and respiratory events causing brain damage or death occur about twice as often as in the OR. Radiation: distance is the best protection (6 feet of air attenuates over 99%, about 0.5 mm lead). Catheterization or EP suite; external defibrillator pads on and working; lidocaine and amiodarone available (though defibrillation or cardioversion is preferred because drugs can alter testing); inotropes. IV 16–18 gauge; balanced salt 2–3 mL/kg/h, minimal fluid in heart failure; standard monitors ± arterial line (most ICD patients need only this) ± CVP or TEE by LV function; normothermia.",
+    airway:
+      "Local with sedation (midazolam 1–2 mg ± fentanyl 25–50 mcg, or propofol 25–75 mcg/kg/min), LMA or GETA as indicated; avoid oversedation (disorientation, especially in the elderly, may force urgent GA). GA for orthopnea, long procedures, lead extraction and most AF ablations. Brief GA for device testing by mask: propofol about 1 mg/kg or etomidate about 0.1 mg/kg (as for cardioversion); full GA induction with propofol 1–2 mg/kg or etomidate 0.1–0.3 mg/kg; relaxants only for intubation; opioids seldom needed with local infiltration.",
+    maintenance:
+      "Device testing induces VF or VT: 100% O₂, external defibrillation ready; repeated test cycles can depress LV function (inotropes). Extubate after uncomplicated cases (PACU); defer to ICU after multiple shocks, inotrope needs or ST changes.",
+    positioning:
+      "Supine with the left arm out or tucked for the pectoral pocket, pads anteroposterior or basilar-apical; check and pad pressure points and protect the eyes.",
+    concerns:
+      "Pneumothorax or hemothorax, pericardial effusion and tamponade, hypotension and heart failure with induced arrhythmias, coronary sinus rupture during LV lead placement, recurrent dysrhythmias, lead thrombosis with PE, bleeding.",
+    postop:
+      "PACU; monitoring for arrhythmia, pocket hematoma and pneumothorax. CXR for lead position and pneumothorax; ECG for ischemia and rhythm; electrolytes; device check. Pain is usually managed with simple analgesics.",
+    sources: ["jaffe6-13.1"],
+    related: [
+      "setup-pacemaker-insertion",
+      "setup-lead-extraction",
+      "setup-cardioversion",
+    ],
+  },
+  {
+    id: "setup-lead-extraction",
+    title:
+      "Transvenous pacemaker or ICD lead extraction (laser or mechanical sheaths): case setup",
+    aliases: [
+      "lead extraction",
+      "laser lead extraction",
+      "pacemaker lead removal",
+      "ICD lead extraction",
+      "infected device extraction",
+    ],
+    summary:
+      "Sheaths cutting through fibrosis along the subclavian, innominate-SVC junction, SVC and tricuspid valve can tear a great vein with rapid exsanguination: GETA, prepped and draped for sternotomy with a surgeon, perfusionist and CPB in the room, large-bore and central access, arterial line, TEE, blood available, and temporary pacing for dependent patients.",
+    jaffeSection: "13.1",
+    procedure:
+      "Leads last over 25 years, but revision, debulking (multiple leads, venous congestion, lead interaction), infection (mandatory removal for sepsis or bacteremia), tricuspid regurgitation or SVC syndrome may require removal. Leads implanted over a year adhere to the vessel wall and endocardium (subclavian vein, innominate-SVC junction, SVC, tricuspid valve, RV); telescoping sheaths advanced manually or with laser or radiofrequency energy; the innominate-SVC junction and SVC are where tears occur. The generator is removed and leads freed as for a generator change; remnants retrieved from the femoral vein with snares or baskets. Pacemaker-dependent patients need temporary pacing through another vein (an active-fixation permanent lead with an external generator, ideally via the right IJ, when reimplant is delayed for infection).",
+    preop:
+      "Three groups: supraventricular dysrhythmias (often young and healthy; WPW, sometimes Ebstein anomaly, mitral disease or CAD), ventricular dysrhythmias (older, EF 10–35%, CAD or heart failure, VT/VF survivors or at risk), and heart failure with dilated cardiomyopathy and LBBB (EF 10–25%) for CRT-D; pacemaker patients (sick sinus, 2nd or 3rd degree block, refractory tachycardia); lead extraction (infected leads, often MRSA, with endocarditis, tricuspid dysfunction, sepsis; or malfunction); ablation (refractory AF or VT/VF with structural disease; stroke or sudden death risk). ICD patients stay on antidysrhythmics; for SVT studies drugs are often stopped so the rhythm can be induced. Poor LV function means sensitivity to myocardial depressants; amiodarone can cause bradydysrhythmias and refractory vasodilation. Know the device (NASPE code; interrogate ICDs). Anticoagulants and antiplatelets managed with the cardiologist. Correct K⁺ and Mg²⁺; renal function; Hb/Hct, PT, PTT, platelets; ECG, echo, angiography, EP report; CXR ± PFTs (smokers). Adults: midazolam 0.5–2 mg IV with O₂ and observation.",
+    room: "NORA (ASA out-of-OR guideline, Jaffe 13.1): primary and backup O₂ (piped plus a full E cylinder), reliable suction, scavenging for volatiles, a self-inflating bag delivering at least 90% O₂, drugs and standard monitors, emergency power outlets, isolated or GFI circuits in wet locations, light (with a flashlight), space to reach the patient and machine, an emergency cart with defibrillator, skilled help nearby and proper recovery care. Airway and respiratory events causing brain damage or death occur about twice as often as in the OR. Radiation: distance is the best protection (6 feet of air attenuates over 99%, about 0.5 mm lead). Catheterization or EP suite; external defibrillator pads on and working; lidocaine and amiodarone available (though defibrillation or cardioversion is preferred because drugs can alter testing); inotropes. IV 16–18 gauge; balanced salt 2–3 mL/kg/h, minimal fluid in heart failure; standard monitors ± arterial line (most ICD patients need only this) ± CVP or TEE by LV function; normothermia. For extraction: GETA, sternotomy prep and drape, cardiac surgeon on active standby, CPB machine and perfusionist nearby, blood products immediately available, large-bore IV plus central line, arterial line, continuous TEE (or TTE standby), external defibrillator and pacing pads.",
+    airway:
+      "GETA (a necessity for extraction): induction suited to the patient's cardiac function (propofol 1–2 mg/kg or etomidate 0.1–0.3 mg/kg); relaxant for intubation.",
+    maintenance:
+      "Device testing induces VF or VT: 100% O₂, external defibrillation ready; repeated test cycles can depress LV function (inotropes). Extubate after uncomplicated cases (PACU); defer to ICU after multiple shocks, inotrope needs or ST changes. Watch continuously for sudden hypotension (vascular tear or tamponade: TEE, alert the surgeon, volume and blood, emergency sternotomy). Confirm temporary pacing capture before leads are pulled in dependent patients.",
+    positioning:
+      "Supine, prepped and draped from neck to groin for sternotomy and femoral access; arms positioned for access; pads applied; check pressure points and protect the eyes.",
+    concerns:
+      "Great vein or SVC tear with exsanguination, cardiac avulsion or tamponade, tricuspid valve injury, loss of pacing in dependent patients, retained lead remnants, sepsis.",
+    postop:
+      "ICU or step-down depending on course; CXR and echo for effusion; continued antibiotics for infected systems; temporary or 'temporary-permanent' pacing until reimplant. CXR for lead position and pneumothorax; ECG for ischemia and rhythm; electrolytes; device check. Pain is usually managed with simple analgesics.",
+    sources: ["jaffe6-13.1"],
+    related: ["setup-icd-crt", "setup-pacemaker-insertion", "hemorrhage"],
+  },
+  {
+    id: "setup-af-ablation",
+    title:
+      "Catheter ablation of atrial fibrillation (pulmonary vein isolation, cryoballoon): case setup",
+    aliases: [
+      "AF ablation",
+      "pulmonary vein isolation",
+      "PVI",
+      "cryoballoon ablation",
+      "atrial fibrillation ablation",
+      "left atrial ablation",
+    ],
+    summary:
+      "Usually GETA for 2–4 h of transseptal left atrial ablation: a still patient keeps the 3D map accurate, esophageal temperature probing needs anesthesia, and perforation (left atrium, aorta) may need emergency thoracotomy; heparinized throughout, with cardioversions and isoproterenol or adenosine testing.",
+    jaffeSection: "13.1",
+    procedure:
+      "Femoral venous (± arterial or pericardial) catheters; transseptal puncture guided by intracardiac echo (usually two left atrial sheaths); 3D-mapped radiofrequency (or cryo, ultrasound, laser, microwave) lesions to isolate the pulmonary veins, ± left appendage isolation, roof line and mitral isthmus line for flutter substrate; single-shot cryoballoon is faster. 2–4 h; continuous IV heparin, often already fully anticoagulated; one or more cardioversions for persistent AF; high-dose isoproterenol and adenosine afterward to test for recurrence. Ideally in a hybrid room; emergency thoracotomy needed in under 1–2% with expert operators (surgical standby advisable in low-volume centers).",
+    preop:
+      "Three groups: supraventricular dysrhythmias (often young and healthy; WPW, sometimes Ebstein anomaly, mitral disease or CAD), ventricular dysrhythmias (older, EF 10–35%, CAD or heart failure, VT/VF survivors or at risk), and heart failure with dilated cardiomyopathy and LBBB (EF 10–25%) for CRT-D; pacemaker patients (sick sinus, 2nd or 3rd degree block, refractory tachycardia); lead extraction (infected leads, often MRSA, with endocarditis, tricuspid dysfunction, sepsis; or malfunction); ablation (refractory AF or VT/VF with structural disease; stroke or sudden death risk). ICD patients stay on antidysrhythmics; for SVT studies drugs are often stopped so the rhythm can be induced. Poor LV function means sensitivity to myocardial depressants; amiodarone can cause bradydysrhythmias and refractory vasodilation. Know the device (NASPE code; interrogate ICDs). Anticoagulants and antiplatelets managed with the cardiologist. Correct K⁺ and Mg²⁺; renal function; Hb/Hct, PT, PTT, platelets; ECG, echo, angiography, EP report; CXR ± PFTs (smokers). Adults: midazolam 0.5–2 mg IV with O₂ and observation. AF patients may take beta-blockers, calcium channel blockers, digoxin, amiodarone, aspirin, clopidogrel, warfarin, dabigatran or factor Xa inhibitors.",
+    room: "NORA (ASA out-of-OR guideline, Jaffe 13.1): primary and backup O₂ (piped plus a full E cylinder), reliable suction, scavenging for volatiles, a self-inflating bag delivering at least 90% O₂, drugs and standard monitors, emergency power outlets, isolated or GFI circuits in wet locations, light (with a flashlight), space to reach the patient and machine, an emergency cart with defibrillator, skilled help nearby and proper recovery care. Airway and respiratory events causing brain damage or death occur about twice as often as in the OR. Radiation: distance is the best protection (6 feet of air attenuates over 99%, about 0.5 mm lead). Catheterization or EP suite; external defibrillator pads on and working; lidocaine and amiodarone available (though defibrillation or cardioversion is preferred because drugs can alter testing); inotropes. IV 16–18 gauge; balanced salt 2–3 mL/kg/h, minimal fluid in heart failure; standard monitors ± arterial line (most ICD patients need only this) ± CVP or TEE by LV function; normothermia. Esophageal temperature probe; arterial line useful; heparin and protamine; cardioversion pads; isoproterenol and adenosine on request.",
+    airway:
+      "GETA has been the standard (immobility for the 3D map, tolerance of the esophageal temperature probe, perforation risk); induction suited to LV function.",
+    maintenance:
+      "Device testing induces VF or VT: 100% O₂, external defibrillation ready; repeated test cycles can depress LV function (inotropes). Extubate after uncomplicated cases (PACU); defer to ICU after multiple shocks, inotrope needs or ST changes. Keep the patient still with controlled ventilation; heparin as directed; expect hypotension with cardioversion and with isoproterenol or adenosine testing; sudden hypotension suggests tamponade or perforation.",
+    positioning:
+      "Supine with arms secured away from the fluoroscopy path; check and pad pressure points and protect the eyes; esophageal probe secured.",
+    concerns:
+      "Cardiac tamponade, aortic or left atrial perforation (emergency thoracotomy), hypotension with cardioversion and isoproterenol or adenosine testing, patient movement spoiling the 3D map, groin bleeding with anticoagulation.",
+    postop:
+      "Recovery with groin hemostasis on anticoagulation; echo for effusion if hypotensive; neurologic checks. CXR for lead position and pneumothorax; ECG for ischemia and rhythm; electrolytes; device check. Pain is usually managed with simple analgesics.",
+    sources: ["jaffe6-13.1"],
+    related: ["setup-vt-ablation", "setup-cardioversion", "setup-icd-crt"],
+  },
+  {
+    id: "setup-vt-ablation",
+    title:
+      "Catheter ablation of ventricular tachycardia (focal or scar-related, endocardial or epicardial): case setup",
+    aliases: [
+      "VT ablation",
+      "ventricular tachycardia ablation",
+      "scar VT ablation",
+      "epicardial ablation",
+      "RVOT VT ablation",
+      "substrate homogenization",
+    ],
+    summary:
+      "Focal outflow-tract VT in a normal heart is done under light MAC (lightening sedation helps induction); scar-related VT in a failing heart needs GETA, repeated VT inductions and external cardioversions, phenylephrine or a percutaneous LV assist device, and often delayed extubation.",
+    jaffeSection: "13.1",
+    procedure:
+      "Focal VT (RVOT, LVOT, fascicles, sometimes aortic cusps; automatic or triggered, self-terminating; preserved EF): small clusters of lesions. Reentrant VT with structural disease (prior MI, nonischemic cardiomyopathy, ARVD/C, sarcoid, Chagas, repaired tetralogy, noncompaction): VT induced repeatedly to map the critical isthmus with 3D systems, then ablation, sometimes broad substrate homogenization; epicardial access through a subxiphoid pericardial puncture for Chagas and about 40% of nonischemic cardiomyopathy. Endocardial access with or without transseptal puncture. Long and variable procedure times; VT re-induced after ablation.",
+    preop:
+      "Three groups: supraventricular dysrhythmias (often young and healthy; WPW, sometimes Ebstein anomaly, mitral disease or CAD), ventricular dysrhythmias (older, EF 10–35%, CAD or heart failure, VT/VF survivors or at risk), and heart failure with dilated cardiomyopathy and LBBB (EF 10–25%) for CRT-D; pacemaker patients (sick sinus, 2nd or 3rd degree block, refractory tachycardia); lead extraction (infected leads, often MRSA, with endocarditis, tricuspid dysfunction, sepsis; or malfunction); ablation (refractory AF or VT/VF with structural disease; stroke or sudden death risk). ICD patients stay on antidysrhythmics; for SVT studies drugs are often stopped so the rhythm can be induced. Poor LV function means sensitivity to myocardial depressants; amiodarone can cause bradydysrhythmias and refractory vasodilation. Know the device (NASPE code; interrogate ICDs). Anticoagulants and antiplatelets managed with the cardiologist. Correct K⁺ and Mg²⁺; renal function; Hb/Hct, PT, PTT, platelets; ECG, echo, angiography, EP report; CXR ± PFTs (smokers). Adults: midazolam 0.5–2 mg IV with O₂ and observation. VT/VF patients often have an ICD that has fired repeatedly and take amiodarone or sotalol.",
+    room: "NORA (ASA out-of-OR guideline, Jaffe 13.1): primary and backup O₂ (piped plus a full E cylinder), reliable suction, scavenging for volatiles, a self-inflating bag delivering at least 90% O₂, drugs and standard monitors, emergency power outlets, isolated or GFI circuits in wet locations, light (with a flashlight), space to reach the patient and machine, an emergency cart with defibrillator, skilled help nearby and proper recovery care. Airway and respiratory events causing brain damage or death occur about twice as often as in the OR. Radiation: distance is the best protection (6 feet of air attenuates over 99%, about 0.5 mm lead). Catheterization or EP suite; external defibrillator pads on and working; lidocaine and amiodarone available (though defibrillation or cardioversion is preferred because drugs can alter testing); inotropes. IV 16–18 gauge; balanced salt 2–3 mL/kg/h, minimal fluid in heart failure; standard monitors ± arterial line (most ICD patients need only this) ± CVP or TEE by LV function; normothermia. External cardioversion pads (preferred over the ICD for timing); phenylephrine and inotropes; arterial line for structural VT; capability for a transvenous LV assist device.",
+    airway:
+      "MAC for focal VT (light sedation frequently preferred to allow induction); GETA for scar-related VT and long procedures.",
+    maintenance:
+      "Device testing induces VF or VT: 100% O₂, external defibrillation ready; repeated test cycles can depress LV function (inotropes). Extubate after uncomplicated cases (PACU); defer to ICU after multiple shocks, inotrope needs or ST changes. Repeated VT inductions and cardioversions in poor ventricles cause hypotension and worsening systolic function: phenylephrine or inotropes, occasionally a percutaneous LVAD. Avoid antidysrhythmics that suppress inducibility unless needed.",
+    positioning:
+      "Supine with arms secured away from the fluoroscopy path; subxiphoid area prepped for epicardial access; check pressure points and protect the eyes.",
+    concerns:
+      "Hemodynamic collapse during induced VT, heart failure from repeated shocks, tamponade (especially epicardial access), residual VT, prolonged procedures.",
+    postop:
+      "ICU after scar-related ablation; prolonged hemodynamic compromise and residual VT may delay extubation. CXR for lead position and pneumothorax; ECG for ischemia and rhythm; electrolytes; device check. Pain is usually managed with simple analgesics.",
+    sources: ["jaffe6-13.1"],
+    related: ["setup-af-ablation", "setup-icd-crt", "arrest"],
+  },
+  {
+    id: "setup-tips",
+    title:
+      "Transjugular intrahepatic portosystemic shunt (TIPS) and DIPS: case setup",
+    aliases: [
+      "TIPS",
+      "transjugular intrahepatic portosystemic shunt",
+      "DIPS",
+      "variceal bleeding procedure",
+      "refractory ascites procedure",
+      "Budd-Chiari shunt",
+    ],
+    summary:
+      "End-stage liver disease with ascites, varices and coagulopathy: rapid sequence (ascites, encephalopathy, blood in the stomach), GETA usually needed because balloon dilation of the tract is very painful, large-bore access and blood, and watch for capsular or portal vein rupture, arrhythmias and heart failure as the shunt opens.",
+    jaffeSection: "13.1",
+    procedure:
+      "Through a right IJ sheath, a wedged CO₂ hepatic venogram maps the portal vein (iodinated contrast can rupture the capsule); a curved needle crosses from hepatic to portal vein, pressures and portal venogram are obtained, the tract is balloon-dilated and a covered Viatorr stent (dilated 8–10 mm) is placed, aiming for a portosystemic gradient of 6–12 mm Hg (higher risks rebleeding, lower risks encephalopathy and liver failure); varices may be embolized or sclerosed. DIPS punctures from the IVC through the caudate lobe under intravascular ultrasound (jugular and femoral access; more intraperitoneal bleeding risk per pass). For variceal bleeding after failed banding, refractory ascites, Budd-Chiari, hepatorenal syndrome. Cefazolin 2 g. 2–6 h; blood loss 0–3000 mL; ICU or step-down 24–48 h. Emergency mortality 50–100%; encephalopathy 18–30%, late liver failure, shunt occlusion, capsular puncture with hemorrhage, hepatic artery puncture, MI with rising CVP, transient renal failure. Pain 7–8 for a few hours. Outcomes track the MELD score.",
+    preop:
+      "ESLD: atelectasis and hepatopulmonary syndrome, effusions; encephalopathy (respiratory alkalosis; very sensitive to opioids and sedatives; exclude hyponatremia and hypoglycemia); alcoholic cardiomyopathy and CAD; diuretic-related hypovolemia and K⁺ changes; hyperdynamic circulation with poor reserve; prolonged midazolam, meperidine and lidocaine action; apparent resistance to nondepolarizers (larger volume of distribution); prolonged succinylcholine in severe disease; ascites with aspiration risk; avoid esophageal instruments (varices); hepatorenal syndrome (bilirubin can mask creatinine); hypoglycemia; blunted catecholamine response; anemia, coagulopathy and thrombocytopenia (vitamin K, FFP if PT over 2 s above baseline, platelets if under 100,000). CBC, platelets, PT, bilirubin, albumin, LFTs, BUN, Cr, electrolytes, glucose, CXR, ECG, echo. Benzodiazepines with caution.",
+    room: "NORA (ASA out-of-OR guideline, Jaffe 13.1): primary and backup O₂ (piped plus a full E cylinder), reliable suction, scavenging for volatiles, a self-inflating bag delivering at least 90% O₂, drugs and standard monitors, emergency power outlets, isolated or GFI circuits in wet locations, light (with a flashlight), space to reach the patient and machine, an emergency cart with defibrillator, skilled help nearby and proper recovery care. Airway and respiratory events causing brain damage or death occur about twice as often as in the OR. Radiation: distance is the best protection (6 feet of air attenuates over 99%, about 0.5 mm lead). IV 14–16 gauge × 1–2; 2–4 U PRBC, FFP and platelets available; NS or balanced salt; glucose-containing fluids for hepatic failure (check glucose often); vasopressors (response may be impaired); radiology tables are poorly padded. Patients with LBBB may need a pacemaker before TIPS (RBBB during the case can cause complete block).",
+    airway:
+      "Sedation with local may suffice at some centers, but tract dilation is very painful and these patients may stop breathing with opioids: GETA is often needed. Rapid sequence for encephalopathy, abdominal distension or recent variceal bleeding. The radiologists work at the neck and groin, limiting access to the head and airway.",
+    maintenance:
+      "Standard maintenance; if relaxation is maintained, low-dose vecuronium 1–1.5 mcg/kg/min, cisatracurium 3 mcg/kg/min or rocuronium 5–15 mcg/kg/min. Hepatic vein catheterization can provoke ventricular arrhythmias. Portal vein rupture or capsular perforation can cause massive intra-abdominal bleeding needing emergency surgery. Opening the shunt increases venous return (heart failure). Extubate awake with protective reflexes; the anesthesiologist accompanies the patient to PACU.",
+    positioning:
+      "Supine with the right neck exposed for IJ access and the groin exposed (DIPS); airway access limited; pad well on the radiology table and protect the eyes.",
+    concerns:
+      "Massive hemorrhage (portal vein or capsule), aspiration, complete heart block, heart failure from increased venous return, encephalopathy, opioid-induced apnea, hypoglycemia.",
+    postop:
+      "ICU or step-down with careful fluid management; portal vein thrombosis can mimic PE or MI; worsening encephalopathy; sepsis; bleeding may need dopamine; diuresis with electrolyte shifts after the shunt. IV opioids for pain, carefully.",
+    sources: ["jaffe6-13.1"],
+    related: ["setup-ercp", "setup-liver-transplant", "hemorrhage"],
+  },
+  {
+    id: "setup-ercp",
+    title: "Endoscopic retrograde cholangiopancreatography (ERCP): case setup",
+    aliases: [
+      "ERCP",
+      "endoscopic sphincterotomy",
+      "biliary stent",
+      "pancreatic stent",
+      "common bile duct stone extraction",
+      "cholangioscopy",
+    ],
+    summary:
+      "Frail (ASA 3–4) jaundiced or pancreatitic patients, left lateral then prone, with an airway shared with the duodenoscope: propofol deep sedation with topical oropharyngeal anesthesia for many; GETA (higher success) for complex cases, aspiration risk or poor cooperation.",
+    jaffeSection: "13.1",
+    procedure:
+      "A duodenoscope reaches the papilla; a catheter or wire enters the bile or pancreatic duct for contrast, sampling, stone extraction, stents or sphincterotomy; glucagon 0.25–2 mg IV (nausea, hypotension; not with pheochromocytoma or insulinoma; check glucose) slows duodenal motility, and secretin 0.2 mcg/kg over 1 min helps find the minor papilla. Fluoroscopy (radiation protection). Ciprofloxacin 500 mg PO 30–60 min before is common. 45–90 min; blood loss minimal; usually home. Complications 5–10% (under 5% for simple stones, 20% or more for sphincterotomy); post-ERCP pancreatitis about 5% (up to 40% in young patients with sphincter of Oddi dysfunction; pancreatic stents reduce it), perforation under 1%, bleeding 0.1–2%, cholangitis, aspiration, cardiopulmonary events. Pain 2–4.",
+    preop:
+      "Obstructed bile or pancreatic ducts: jaundice, pancreatitis with peritoneal and pleural effusions, hepatic dysfunction (coagulopathy, altered drug handling, confusion). Ascites, effusions and insufflated gas impair ventilation and raise aspiration risk. Severe fluid deficits in acute pancreatitis (resuscitate first); rising BUN and Cr. Glucose over 180 mg/dL treated preop. ECG changes and hypotension are common (preop ECG helps). Discuss the plan with the endoscopist. Midazolam 1–2 mg IV if anxious; aspiration prophylaxis with sodium citrate 30 mL (avoid metoclopramide); avoid morphine (raises sphincter of Oddi tone and pain).",
+    room: "NORA (ASA out-of-OR guideline, Jaffe 13.1): primary and backup O₂ (piped plus a full E cylinder), reliable suction, scavenging for volatiles, a self-inflating bag delivering at least 90% O₂, drugs and standard monitors, emergency power outlets, isolated or GFI circuits in wet locations, light (with a flashlight), space to reach the patient and machine, an emergency cart with defibrillator, skilled help nearby and proper recovery care. Airway and respiratory events causing brain damage or death occur about twice as often as in the OR. Radiation: distance is the best protection (6 feet of air attenuates over 99%, about 0.5 mm lead). IV 18 gauge; balanced salt 3–5 mL/kg/h; standard monitors ± arterial line; glucose checks with glucagon; mouth guard; airway equipment for conversion to GA; lead protection.",
+    airway:
+      "Deep sedation with propofol (keeping airway reflexes and breathing) plus topical oropharyngeal anesthesia suffices for many. GETA for complex procedures, high aspiration risk or uncooperative patients: rapid sequence with gastroparesis or abdominal distension, otherwise standard induction; etomidate 0.1–0.3 mg/kg if unstable.",
+    maintenance:
+      "Standard maintenance; an immobile patient helps the endoscopist. Scope manipulation can push the tube into a mainstem bronchus or pull it out (tape well and recheck). ECG changes occur in about 25% of patients over 65. The endoscopist should decompress the stomach and duodenum before extubation.",
+    positioning:
+      "Left lateral decubitus, rotated toward prone; pad pressure points, protect the eyes, keep the tube or sedation airway accessible; consider the prone position when planning the airway.",
+    concerns:
+      "Hypoxemia and aspiration, tube displacement, hypotension, myocardial ischemia, pancreatitis, perforation and bleeding.",
+    postop:
+      "Usually PACU and home (overnight for some stones and stents); oral analgesics; avoid morphine; watch for pancreatitis, hypoxemia and bleeding.",
+    sources: ["jaffe6-13.1"],
+    related: [
+      "setup-tips",
+      "setup-esophagoscopy",
+      "setup-open-cholecystectomy",
+    ],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({
