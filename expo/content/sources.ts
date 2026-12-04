@@ -1111,6 +1111,21 @@ Object.assign(sources, {
   },
 });
 
+// M-J13.2 non-operating room procedures, pediatric (read 4 December 2026; files 2958_ and 3086_).
+Object.assign(sources, {
+  "jaffe6-13.2": {
+    id: "jaffe6-13.2",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., chapter 13.2 (Non-Operating Room Procedures: Pediatric)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; radiation therapy, cardiac catheterization and electrophysiology, oncologic procedures, GI endoscopy, epidermolysis bullosa, CT and MRI, ECMO",
+    url: "",
+    checked: "2026-12-04",
+    scope:
+      "Repeated anesthesia for radiation, hemodynamic data and anesthetic choice in congenital heart catheterization and EP, chemotherapy toxicity, shared-airway endoscopy, MRI safety in children, weight-based pediatric doses",
+  },
+});
+
 // M-J1.4 carotid endarterectomy (read 3 December 2026; file 300_).
 Object.assign(sources, {
   "jaffe6-1.4": {

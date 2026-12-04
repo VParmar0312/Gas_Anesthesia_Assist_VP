@@ -14722,10 +14722,10 @@ export const caseSetups: CaseSetup[] = [
     procedure:
       "Recessive dystrophic EB causes contractures of hands, feet, mouth and esophagus. Hand surgery removes the epidermal cocoon around contracted fingers and grafts full-thickness skin (abdomen); dilute chlorhexidine sponged gently; no tourniquet; surgeon's wrist block; Bactroban, nonadhesive dressings, well-padded cast. Cefazolin 20–40 mg/kg (up to 2 g). 1–2 h (positioning, IV access and induction often take longer than surgery); blood loss under 100 mL; home after PACU, cast change under anesthesia at 2 weeks. New blisters from positioning and monitors. Pain 7–9 (like second-degree burns).",
     preop:
-      "EB simplex heals without scars; junctional EB (diagnosed at birth, short life expectancy) may involve columnar epithelium; dystrophic EB has oropharyngeal, laryngeal and esophageal strictures, limited mouth opening and neck movement, poor dentition (loose teeth), malnutrition, anemia and hypoalbuminemia from skin losses, chronic opioid use, long-term steroids (perioperative hydrocortisone for adrenal suppression). CBC. Premedication is important: oral midazolam 0.6 mg/kg with ketamine 3.5 mg/kg allows atraumatic IV placement; glycopyrrolate 0.01 mg/kg as antisialagogue; EMLA without an adhesive dressing.",
+      "EB simplex heals without scars; junctional EB (diagnosed at birth, short life expectancy) may involve columnar epithelium; dystrophic EB has oropharyngeal, laryngeal and esophageal strictures, limited mouth opening and neck movement, poor dentition (loose teeth), malnutrition, anemia and hypoalbuminemia from skin losses, chronic opioid use, long-term steroids (perioperative hydrocortisone for adrenal suppression). CBC. Premedication is important: oral midazolam 0.6 mg/kg with ketamine 3.5 mg/kg allows atraumatic IV placement; glycopyrrolate 0.01 mg/kg as antisialagogue; EMLA without an adhesive dressing. Jaffe 13.2 (esophageal dilation in recessive dystrophic EB): strictures in 50% by age 10 and 95% by 45; out-of-OR shared-airway cases carry more risk, so a team that knows EB, flagged schedules and special supplies matter; combine procedures when possible. Review old records (disease progresses), document a detailed oral exam with photos; stridor suggests pharyngeal scarring; corneal scarring and eye regimen; poor dentition; secretions pool above strictures. Kyphoscoliosis or scarring causing restrictive disease; cardiomyopathy (onset around 9–12 years; orthopnea, edema), renal failure, anemia (iron infusions), squamous cell carcinoma from the second decade, chronic pain and opioid use, anxiety and PTSD (caregivers help). CBC (labs often drawn after induction). Many accept IV placement with lidocaine cream and ultrasound; others want mask induction; oral, G-tube or IM premedication; clear fluids by G-tube until the NPO cutoff; sheepskin on the gurney from check-in.",
     room: "Sheepskin on the table; Albolene, Surg-O-Flex, Vaseline gauze, Zeroform, Kerlix, Webril, cotton umbilical tape, Mepitel and Coban; no adhesive tape. ECG leads and cautery pads stripped of adhesive and placed over water-based gel pads, held with Webril or Surg-O-Flex; BP cuff over several layers of cotton; pulse oximeter probe trimmed of adhesive and wrapped with Coban (or an adult clip probe); IV secured with Vaseline gauze and Coban. Masks, tubes, temperature probes and blades lubricated with Albolene.",
     airway:
-      "GETA when the airway must be manipulated or protected: expect a difficult airway; planned fiberoptic intubation is safer than direct laryngoscopy; smaller, well-lubricated tube (laryngeal bullae); a smaller lubricated LMA has been used; secure with umbilical tape. GETA safety is less documented in junctional EB. Succinylcholine with caution (hyperkalemia with muscle atrophy, though often used safely); nondepolarizers last longer (low muscle mass, hypoalbuminemia). Inhalational induction is an option with difficult IV access and low aspiration risk; aspiration precautions with esophageal stricture.",
+      "GETA when the airway must be manipulated or protected: expect a difficult airway; planned fiberoptic intubation is safer than direct laryngoscopy; smaller, well-lubricated tube (laryngeal bullae); a smaller lubricated LMA has been used; secure with umbilical tape. GETA safety is less documented in junctional EB. Succinylcholine with caution (hyperkalemia with muscle atrophy, though often used safely); nondepolarizers last longer (low muscle mass, hypoalbuminemia). Inhalational induction is an option with difficult IV access and low aspiration risk; aspiration precautions with esophageal stricture. Jaffe 13.2: IV induction then TIVA; preoxygenate with careful mask use or heated high-flow nasal O₂ (30 L/min awake, 70 L/min after induction). IV placement guided by the family's history and ultrasound; avoid elastic tourniquets (or place over Webril); clean with baby shampoo or alcohol without shear; secure with Mepilex foam, Mepitel and Coban, with a T-piece extension. Without IV: sevoflurane and N₂O with a well-inflated, petroleum-lubricated mask over petroleum gauze and Mepilex at the mandibular angle. Ventilation is usually easy but intubation can be difficult and traumatic (ankyloglossia, small mouth, scarring): fiberoptic intubation with a smaller microlaryngeal tube (oral or nasal), tied with umbilical tape over petroleum gauze; hold the tube by hand whenever scopes or dilators pass, and agree at the time-out that the proceduralist will warn before anything enters or leaves the mouth; nasal intubation for complex cases.",
     maintenance:
       "IV option: midazolam 0.1–0.2 mg/kg with ketamine 0.25–0.5 mg/kg, then ketamine 1 mg/kg/h and midazolam 0.1 mg/kg/h, with glycopyrrolate; or propofol with remifentanil or dexmedetomidine 0.4–0.7 mcg/kg/h infusions titrated to stimulation. Deep local infiltration; brachial plexus, epidural and spinal blocks have been used successfully and spare the airway.",
     positioning:
@@ -14733,12 +14733,13 @@ export const caseSetups: CaseSetup[] = [
     concerns:
       "Blistering from friction, shear, tape or monitors; difficult airway and oral bullae; aspiration with esophageal stricture; adrenal insufficiency on steroids; prolonged relaxant effect; anemia.",
     postop:
-      "Good analgesia and parents in PACU reduce struggling and skin trauma; no plastic face masks (sharp edges); no rectal drugs (perianal blistering); acetaminophen, ketorolac and opioids; combination antiemetics (ondansetron 0.1 mg/kg up to 4 mg, dexamethasone); treat opioid pruritus promptly.",
-    sources: ["jaffe6-12.7"],
+      "Good analgesia and parents in PACU reduce struggling and skin trauma; no plastic face masks (sharp edges); no rectal drugs (perianal blistering); acetaminophen, ketorolac and opioids; combination antiemetics (ondansetron 0.1 mg/kg up to 4 mg, dexamethasone); treat opioid pruritus promptly. Jaffe 13.2: TIVA with propofol 100–250 mcg/kg/min and remifentanil, no relaxant needed; quick waking; consider deep extubation to avoid coughing. Ondansetron 0.1–0.15 mg/kg (4 mg adults) and dexamethasone 0.1 mg/kg (4 mg teens, 4–8 mg adults) for nausea and post-dilation edema. Esophageal perforation and bleeding are the main procedural complications (contrast esophagram; perforation goes to the OR). Sore throat from intubation (use microlaryngeal tubes rather than overinflated small cuffs) and dilation; opioids and adjuvants; oral budesonide slurry may ease pain and slow restenosis. Acetaminophen 35–40 mg/kg PR, 10–15 mg/kg PO or 10 mg/kg IV; hydromorphone 0.01–0.015 mg/kg IV or morphine 0.05–0.1 mg/kg IV as appropriate.",
+    sources: ["jaffe6-12.7", "jaffe6-13.2"],
     related: [
       "setup-syndactyly-release",
       "setup-burn-excision-grafting",
       "setup-esophageal-foreign-body",
+      "setup-pediatric-gi-endoscopy",
     ],
   },
   {
@@ -15610,6 +15611,188 @@ export const caseSetups: CaseSetup[] = [
       "setup-thermal-ablation",
       "setup-imaging-anesthesia",
       "setup-pancreatectomy",
+    ],
+  },
+  {
+    id: "setup-pediatric-radiation-therapy",
+    title:
+      "Anesthesia for pediatric radiation therapy (simulation, daily XRT, TBI, radiosurgery): case setup",
+    aliases: [
+      "radiation therapy anesthesia",
+      "XRT sedation child",
+      "proton therapy anesthesia",
+      "craniospinal irradiation",
+      "total body irradiation child",
+      "radiosurgery child",
+      "retinoblastoma radiation",
+    ],
+    summary:
+      "Daily brief anesthetics for weeks in children under about 4: propofol through the central line with spontaneous ventilation, the same head and neck position every day under a molded mask, monitoring by camera from outside the vault, strict central line asepsis, and no dexamethasone.",
+    jaffeSection: "13.2",
+    procedure:
+      "Treatment needs a stable, reproducible position. Planning and simulation with a planning CT and immobilization device (body cradle or cast, head mask) takes 1–1.5 h under GA; verification 7–10 days later (about 30 min); daily treatment a few minutes per field (15–30 min overall; IMRT longer, VMAT shorter), 5 times a week for days to 5–6 weeks; port films weekly. Hyperfractionated protocols give 2–3 treatments a day at 4–8 h intervals (watch NPO-related dehydration and malnutrition). Craniospinal irradiation (medulloblastoma, ependymoma, germ cell tumors, CNS leukemia) traditionally prone with the head flexed (space for the tube or airway access), now often supine. TBI before marrow transplant (infants lie prone and supine; GI upset). Radiosurgery: frame-based needed 6–10 h of anesthesia; frameless IGRT needs a 1–1.5 h planning session and 1.5–2 h treatments. Children over 3–4 usually cooperate; 2.5–4 may manage treatment but not simulation.",
+    preop:
+      "Mostly under 4 (median 2.4–3.8 years); 1–65 treatments (median 20–24). Diagnoses: CNS tumors 28–33%, retinoblastoma 9–26%, leukemia 9–26%, neuroblastoma 2–18%, lymphoma, rhabdomyosarcoma, Wilms, Ewing. Reassess before each anesthetic. Chemotherapy effects on lungs and heart. Raised ICP (irritability, headache, vomiting, papilledema; worsened by post-radiation edema in the first treatments) needs intubation and controlled hypocarbia. Neuroblastoma can secrete catecholamines (manage as pheochromocytoma). Retinoblastoma: no movement or nystagmus (lens and anterior chamber). Brainstem tumors may be hard to anesthetize. URI symptoms: delay if significant. Clear liquids until 2 h; milk and solids 6–8 h by age (written instructions; protect nutrition). Premedication usually unnecessary (parents present; central line in place); midazolam 0.5–0.75 mg/kg PO for an inhalational induction. Orientation, reinforcement and play therapy reduce the need for anesthesia.",
+    room: "NORA (ASA out-of-OR guideline, Jaffe 13.1): primary and backup O₂ (piped plus a full E cylinder), reliable suction, scavenging for volatiles, a self-inflating bag delivering at least 90% O₂, drugs and standard monitors, emergency power outlets, isolated or GFI circuits in wet locations, light (with a flashlight), space to reach the patient and machine, an emergency cart with defibrillator, skilled help nearby and proper recovery care. Airway and respiratory events causing brain damage or death occur about twice as often as in the OR. Radiation: distance is the best protection (6 feet of air attenuates over 99%, about 0.5 mm lead). XRT suite often lacks a machine: camera with zoom on the monitors and a second camera on the patient (or a chest marker seen through the window); suction, O₂ by nasal prongs, airway kit; sterile technique for every central line access (immunocompromised; propofol asepsis).",
+    airway:
+      "Goals: immobility, rapid onset, brief action, quick recovery, patent airway with spontaneous breathing in various positions; intubation is usually unnecessary (it adds desaturation, laryngospasm and bronchospasm risk). IV propofol 2–4 mg/kg titrated slowly (tolerance develops, extra boluses); or sevoflurane mask induction without IV access. Keep exactly the same neck extension or flexion each day; the molded head mask limits airway access and can obstruct. Ketamine is rarely used (secretions, nystagmus spoiling retinoblastoma treatment, unpleasant emergence, avoid with raised ICP).",
+    maintenance:
+      "Propofol 100–250 mcg/kg/min with O₂ by nasal prongs, or sevoflurane in O₂. Airway obstruction: nasal or oral airway and careful repositioning; movement: deepen. Raised ICP: intubate and ventilate to hypocarbia.",
+    positioning:
+      "Supine or prone as planned, reproduced exactly in the immobilization device each day (head flexed prone for traditional craniospinal; head extended for frameless radiosurgery); pad pressure points carefully (chemotherapy neuropathy) and protect the eyes.",
+    concerns:
+      "Airway obstruction under the mask, movement, PONV with chemotherapy nausea, central line infection, acute raised ICP after treatment (headache, vomiting, falling consciousness, arrest), catecholamine surges with neuroblastoma.",
+    postop:
+      "Rapid waking after propofol or sevoflurane; ondansetron 0.1–0.15 mg/kg; avoid dexamethasone (may conflict with chemotherapy protocols and rarely triggers tumor lysis). Monitor 24 h after treatment when ICP is raised. PACU then home.",
+    sources: ["jaffe6-13.2"],
+    related: [
+      "setup-pediatric-oncology-procedures",
+      "setup-pediatric-imaging",
+      "setup-mediastinal-mass",
+    ],
+  },
+  {
+    id: "setup-pediatric-cardiac-cath",
+    title:
+      "Pediatric cardiac catheterization, interventions and electrophysiology: case setup",
+    aliases: [
+      "pediatric cardiac cath",
+      "congenital heart catheterization",
+      "balloon valvuloplasty child",
+      "device closure ASD",
+      "pulmonary valve transcatheter",
+      "pediatric EP study",
+      "pediatric SVT ablation",
+      "endomyocardial biopsy child",
+    ],
+    summary:
+      "Sick and small children with abnormal circulations: room air and spontaneous breathing when possible for honest hemodynamic data (tell the cardiologist about any FiO₂ or drug change), keep Fontan and shunt patients hydrated, blood and resuscitation ready for vessel or valve rupture, and choose EP anesthetics (propofol; avoid dexmedetomidine and remifentanil for SVT) that do not suppress the arrhythmia.",
+    jaffeSection: "13.2",
+    procedure:
+      "Femoral or IJ venous and femoral arterial access (umbilical in newborns; transhepatic, carotid or axillary when needed); oximetry series for Qp, Qs, Qp:Qs, PVR and SVR by the Fick principle (FiO₂ near 0.21 at baseline; dissolved O₂ matters at high FiO₂), sometimes with O₂, NO, vasodilators or occlusion testing; biplane angiography. Interventions: aortic valvuloplasty (transient loss of output, hypotension, bradycardia; annular rupture, aortic regurgitation), pulmonary valvuloplasty, PA angioplasty (dissection, tear, reperfusion pulmonary edema: consider intubating first), coarctation angioplasty (4–5% intimal tear), stents through long sheaths (bradyarrhythmias across the RVOT), ASD device closure with TEE or TTE (GETA preferred; antibiotic after rim confirmed), VSD device closure with an AV wire loop (arrhythmias; valve entrapment), coil occlusion of collaterals, shunts and PDA (coil embolization), endomyocardial biopsy (perforation), septostomy, transcatheter pulmonary, tricuspid or aortic valves (rapid RV pacing for aortic). EP study and RF ablation (2–3 h or longer; RIJ or femoral access; GA keeps the child still near the AV node; relaxants can mask phrenic stimulation); pacemakers and ICDs under GA, loop recorders and subcutaneous ICDs under light sedation.",
+    preop:
+      "About 30% have associated syndromes (Down most often); many have had repeated anesthetics (records, access history, tube size). Fontan and shunt patients depend on preload and thrombose shunts when dry: start IV early, clear fluids until 2 h; Williams syndrome (supravalvar and coronary obstruction) risks arrest at induction with low preload; HCM similar care. Prematurity under 55 weeks postconceptual age needs admission and apnea monitoring. Airway: DiGeorge, Williams, trisomy 21, transplant lymphoproliferative disease, tracheal stenosis. Respiratory reserve; frequent 'URIs' with failure to thrive may be overcirculation; pulmonary hypertension (OSA; continue PAH drugs, NO setup). Pacemakers: settings, dependence, last interrogation. Single-ventricle hepatic dysfunction and protein-losing enteropathy; Alagille bilirubin can confound oximetry. Diuretics, ACE inhibitors, digoxin (hold diuretics and ACE inhibitors from the night before); stop warfarin (heparin if needed); stop antiarrhythmics before EP unless poorly tolerated. CBC (high Hct = chronic hypoxia), electrolytes, BUN, Cr (contrast), coags, drug levels, type and crossmatch for bleeding-risk procedures, pregnancy test after menarche; CMV-negative blood for neonates. Premedication: midazolam 0.5–1 mg/kg PO or by G-tube; add ketamine 5–8 mg/kg PO when inhalational induction is unsafe (severe AS, PAH, ventricular dysfunction); intranasal dexmedetomidine 1–3 mcg/kg (30–45 min); monitor SpO₂ in cyanotic children; avoid anxiolysis when anxiety triggers the arrhythmia under study. Endocarditis prophylaxis per AHA.",
+    room: "NORA (ASA out-of-OR guideline, Jaffe 13.1): primary and backup O₂ (piped plus a full E cylinder), reliable suction, scavenging for volatiles, a self-inflating bag delivering at least 90% O₂, drugs and standard monitors, emergency power outlets, isolated or GFI circuits in wet locations, light (with a flashlight), space to reach the patient and machine, an emergency cart with defibrillator, skilled help nearby and proper recovery care. Airway and respiratory events causing brain damage or death occur about twice as often as in the OR. Radiation: distance is the best protection (6 feet of air attenuates over 99%, about 0.5 mm lead). Difficult airway cart, point-of-care gases, arterial line kit, blood pump and warmer, vasopressor pumps, pacemaker, defibrillator, NIRS; blood in the room; IV 20–22 gauge (second IV for interventions) in an upper limb (legs used for access; left-arm contrast to check vein patency before transvenous pacing). ECG leads and wires cleared from chest and axillae; capnography by mask or cannula; ± arterial line (the femoral sheath may be unavailable at critical moments), ± Foley, temperature, pre- and postductal SpO₂ in ductal lesions, cerebral oximetry in single-ventricle and cyanotic lesions, ST analysis in Williams, ductal-dependent and fragile patients. ECMO backup for poor EF, critically ill neonates, severe PAH, Williams.",
+    airway:
+      "Sedation, MAC or GA; spontaneous breathing best mimics baseline physiology, but GETA may be safer for neonates and small children under full-length drapes; pulmonary hypertension practice varies (intubation and extubation can trigger crises, yet hypoxia and hypercarbia from an unsecured airway can too). LMA seating can distort pressure tracings; mask with oral airway for obstructive disease. Induction (inhalational or IV) chosen for effects on contractility, preload, afterload, PVR and SVR; control FiO₂ in ductal or shunt-dependent lesions. For EP, a Supreme LMA allows a transesophageal pacing probe and controlled ventilation during IJ access.",
+    maintenance:
+      "Sample regimens: ketofol (propofol 10 mg with ketamine 1 mg) 50–200 mcg/kg/min; propofol 50–200 mcg/kg/min with dexmedetomidine 0.5–2 mcg/kg/h; dexmedetomidine 2 mcg/kg/h with ketamine 20 mcg/kg/min; or volatile. Keep normoxia and normocarbia (PVR); room air for measurements (FiO₂ over 0.3 changes Fick calculations and lowers PVR; report changes); let Glenn and Fontan patients breathe spontaneously (PPV cuts passive pulmonary flow). Avoid routine antisialagogues and vasopressors that alter baseline HR and SVR without telling the cardiologist. EP: propofol 75–200 mcg/kg/min (least effect on inducibility), volatile under 1 MAC or propofol with ketamine 7.5–20 mcg/kg/min; avoid remifentanil and dexmedetomidine for SVT ablation and prolonged QT (they depress SA and AV nodes); for long QT, propofol-remifentanil TIVA; beware QT-prolonging reversal agents and 5-HT3 antiemetics. Heparin 50–100 U/kg with arterial sheaths (ACT over 200–300 s; under 175 s for sheath removal). NO ± inhaled prostacyclin for pulmonary hypertension. Complications: arrhythmias (cardiovert, electrolytes, ABG), hemorrhage or tamponade (volume, blood, pressors, airway), valve rupture (airway, volume, surgeon), hypoxemia (check Hct in single ventricle), pulmonary hypertensive crisis (100% O₂, deepen, NO, pressors), contrast anaphylaxis, air embolism, stroke (CT, stroke team), hypothermia in neonates.",
+    positioning:
+      "Supine with arms flexed above the head for chest fluoroscopy (keep abduction under 90° in adolescents: brachial plexus injury) or at the sides for right heart studies; head turned for IJ access (airway more tenuous; pressure near the trachea causes coughing); cover the eyes (drapes and cardiologists' hands on the face cause corneal abrasions).",
+    concerns:
+      "Hemodynamic collapse during balloon inflation or device placement, vessel or annular rupture, arrhythmias, pulmonary hypertensive crisis, air or device embolism, airway obstruction under drapes, hypothermia, brachial plexus and corneal injury, dehydration-related shunt thrombosis.",
+    postop:
+      "Deep extubation if suitable to avoid coughing; admission for interventions and ablations, ICU for neonates with single ventricle or unstable patients. Groin hematoma, ischemic limb, emergence delirium, tamponade (TTE if suspected), recurrent arrhythmia. Analgesia: acetaminophen or fentanyl, local infiltration at access sites; ask the cardiologist before ketorolac; avoid hypoxia and hypercarbia.",
+    sources: ["jaffe6-13.2"],
+    related: ["setup-asd-repair", "setup-fontan", "setup-pediatric-imaging"],
+  },
+  {
+    id: "setup-pediatric-oncology-procedures",
+    title:
+      "Pediatric oncology procedures: lumbar puncture with intrathecal chemotherapy, bone marrow aspiration, central line removal: case setup",
+    aliases: [
+      "intrathecal chemotherapy anesthesia",
+      "lumbar puncture child sedation",
+      "bone marrow aspiration child",
+      "BMA sedation",
+      "Broviac removal",
+      "port removal child",
+      "leukemia procedures",
+    ],
+    summary:
+      "Short, frequent procedures over years of therapy: brief propofol GA through the central line (aspirate and check flow before and after turning lateral), check counts with the oncology team, screen new lymphoma or leukemia patients for a mediastinal mass, no dexamethasone, no rectal drugs, and acetaminophen only with the oncologist's agreement.",
+    jaffeSection: "13.2",
+    procedure:
+      "Diagnostic and staging LPs and serial intrathecal chemotherapy (about 50% of leukemia patients develop CNS disease without prophylaxis), bone marrow aspirates and biopsies, central line (Hickman, Broviac, port) placement and removal, imaging and radiation. LP and BMA last 10–20 min; line removal about 10 min (the catheter can break and need a cutdown). Most children under 12 are better served by brief GA than sedation; adolescents may have sedation. Anesthetic neurotoxicity concerns focus on children under 3 with long or repeated anesthetics.",
+    preop:
+      "Weekly counts; coordinate with oncology (procedures may be postponed for low counts; urgency of CNS disease or relapse may override a URI, then LP or BMA under sedation or local). Chemotherapy toxicity anywhere: pulmonary (bleomycin 2–5%, carmustine 20–50%, busulfan, cyclophosphamide, methotrexate; PFTs follow-up), cardiac (anthracycline cardiomyopathy, usually over 300 mg/m² cumulative, may appear years later; radiation pericarditis and early CAD; yearly echo and ECG), hypertension from steroids, hypotension from dehydration or anemia (Hb under 6–7 risks instability), thrombocytopenia (baseline Hb and platelets before LP and BMA), neuropathy (vincristine, vinblastine, cisplatin, procarbazine), nausea and dehydration, hepatotoxicity, asparaginase pancreatitis, steroid hyperglycemia and adrenal suppression, mucositis and herpetic lesions. New Hodgkin, non-Hodgkin lymphoma or ALL (especially adolescents): look for an anterior mediastinal mass (symptoms, CXR, ± CT); do diagnostic procedures under minimal sedation; if GA is unavoidable keep spontaneous ventilation, no relaxant, rigid and flexible bronchoscopes ready, ICU afterward. Premedication individualized (IV midazolam through the line; oral midazolam or lorazepam without access); child life or psychology support; parents present in procedure rooms.",
+    room: "NORA (ASA out-of-OR guideline, Jaffe 13.1): primary and backup O₂ (piped plus a full E cylinder), reliable suction, scavenging for volatiles, a self-inflating bag delivering at least 90% O₂, drugs and standard monitors, emergency power outlets, isolated or GFI circuits in wet locations, light (with a flashlight), space to reach the patient and machine, an emergency cart with defibrillator, skilled help nearby and proper recovery care. Airway and respiratory events causing brain damage or death occur about twice as often as in the OR. Radiation: distance is the best protection (6 feet of air attenuates over 99%, about 0.5 mm lead). Procedure room with sterile central line technique; propofol drawn aseptically; blood or factor supplementation by labs; continue sodium bicarbonate infusions running with chemotherapy; fluid restriction after recent marrow transplant or with graft-versus-host disease.",
+    airway:
+      "Brief GA: IV propofol through the line (less nausea, quick recovery) or a short inhalational anesthetic without access. Aspirate blood and confirm flow before induction and again after turning to the left lateral position (a port needle can dislodge and extravasate propofol). Mask support for obstruction.",
+    maintenance:
+      "Propofol boluses 0.5–1 mg/kg or 200 mcg/kg/min ± N₂O or low-dose sevoflurane; for BMA add fentanyl 1 mcg/kg or hydromorphone 1–2 mcg/kg; the proceduralist infiltrates lidocaine. Broviac removal: discard the heparin lock first, give a propofol bolus (0.5–1 mg/kg) just before the pull; if the catheter breaks, start a peripheral IV or use mask anesthesia. Desaturation: blow-by O₂ and head positioning, then deepen and assist.",
+    positioning:
+      "Lateral decubitus for LP; supine, seated or prone for marrow aspiration and biopsy; supine for line removal; pad carefully (neuropathy) and protect the eyes.",
+    concerns:
+      "Mediastinal mass collapse, airway obstruction, extravasation from a dislodged port needle, line infection, retained catheter fragment, bleeding with thrombocytopenia, post-dural puncture headache.",
+    postop:
+      "Wake in the procedure room; ondansetron 0.15 mg/kg after intrathecal chemotherapy; avoid dexamethasone (protocol conflict, tumor lysis). EMLA before LP or BMA; fentanyl 1 mcg/kg or hydromorphone 2 mcg/kg for BMA pain, repeat in PACU; check with oncology before acetaminophen (masks fever) and never give it rectally to immunocompromised children. Lie flat at least 30 min after LP.",
+    sources: ["jaffe6-13.2"],
+    related: [
+      "setup-pediatric-radiation-therapy",
+      "setup-mediastinal-mass",
+      "setup-pediatric-imaging",
+    ],
+  },
+  {
+    id: "setup-pediatric-gi-endoscopy",
+    title: "Pediatric upper and lower GI endoscopy: case setup",
+    aliases: [
+      "pediatric EGD",
+      "pediatric colonoscopy",
+      "endoscopy sedation child",
+      "PEG placement child",
+      "variceal banding child",
+      "pediatric esophageal dilation endoscopy",
+    ],
+    summary:
+      "Propofol with spontaneous breathing for most children 2 and older; GETA for children under 2 (large scope, more obstruction and laryngospasm), dilations, foreign bodies, severe GERD, bleeding and varices. The scope in the mouth rules out mask or LMA, and it can pull the tube out.",
+    jaffeSection: "13.2",
+    procedure:
+      "Upper endoscopy for dysphagia, vomiting, pain with weight loss, refractory acid disease, bleeding, biopsies and infection or GVHD; colonoscopy for bleeding, IBD and polyps; therapy: dilation, foreign body, varices, hemostasis, PEG, volvulus decompression, polypectomy, G or GJ tube changes. Bowel prep with magnesium citrate, bisacodyl and PEG. Contraindicated with suspected perforation or peritonitis; relative: coagulopathy, neutropenia, fulminant colitis, obstruction or toxic dilation, torrential bleeding, poor prep, instability. EGD with biopsy bleeding about 0.3%, perforation under 0.3%; colonoscopy complications under 2%.",
+    preop:
+      "Standard NPO; complete H&P. Repaired TEF with dysmotility or stricture, caustic ingestion, foreign bodies; GERD and esophageal dysfunction (insufflation raises reflux). Hct, platelets, INR and type and screen with GI bleeding. Midazolam 0.5–0.75 mg/kg PO before inhalational induction, or 1–2 mg IV for younger children having IV induction.",
+    room: "NORA (ASA out-of-OR guideline, Jaffe 13.1): primary and backup O₂ (piped plus a full E cylinder), reliable suction, scavenging for volatiles, a self-inflating bag delivering at least 90% O₂, drugs and standard monitors, emergency power outlets, isolated or GFI circuits in wet locations, light (with a flashlight), space to reach the patient and machine, an emergency cart with defibrillator, skilled help nearby and proper recovery care. Airway and respiratory events causing brain damage or death occur about twice as often as in the OR. Radiation: distance is the best protection (6 feet of air attenuates over 99%, about 0.5 mm lead). Standard monitors; IV 22–24 gauge with balanced salt at maintenance; suction; nasal cannula for O₂.",
+    airway:
+      "Rapid sequence when indicated (IV first; preoxygenate, cricoid, propofol 2–3 mg/kg with succinylcholine 1–2 mg/kg or rocuronium 1 mg/kg; tube secured at the side of the mouth); otherwise standard pediatric mask or IV induction. GETA for dilation, foreign body, severe GERD, bleeding and varices, and under 2 years; spontaneous breathing with nasal cannula O₂ and propofol for upper endoscopy in children 2 and older without contraindications and for colonoscopy.",
+    maintenance:
+      "Volatile, or propofol 100–250 mcg/kg/min ± remifentanil 0.05–0.1 mcg/kg/min, intubated or breathing spontaneously. Hold the tube as the scope comes out; with spontaneous breathing watch for breath holding, laryngospasm, tracheal compression and desaturation (gastric insufflation).",
+    positioning:
+      "Lateral decubitus for upper and lower endoscopy; pad pressure points and protect the eyes; tube secured at the side of the mouth away from the scope.",
+    concerns:
+      "Airway obstruction, laryngospasm, bronchospasm, hypoxemia from insufflation, accidental extubation, aspiration, perforation.",
+    postop:
+      "Extubate awake; recover in PACU. Acetaminophen 35–40 mg/kg PR, 10–15 mg/kg PO or 10 mg/kg IV; hydromorphone 0.01–0.015 mg/kg IV or morphine 0.05–0.1 mg/kg IV as appropriate.",
+    sources: ["jaffe6-13.2"],
+    related: [
+      "setup-esophageal-foreign-body",
+      "setup-epidermolysis-bullosa",
+      "setup-pediatric-imaging",
+    ],
+  },
+  {
+    id: "setup-pediatric-imaging",
+    title: "Pediatric CT and MRI anesthesia: case setup",
+    aliases: [
+      "pediatric MRI anesthesia",
+      "pediatric MRI sedation",
+      "CT sedation child",
+      "propofol MRI child",
+      "CT-guided biopsy child",
+    ],
+    summary:
+      "Noninvasive CT often needs little or nothing; MRI needs 1–2 h of stillness, usually propofol with spontaneous breathing (or volatile through an MRI-compatible machine), a second metal check after induction, ear protection, warming for small children, and emergence back in the induction area.",
+    jaffeSection: "13.2",
+    procedure:
+      "CT: many studies take under 10 min (2–3 min per data set) and need no sedation; complex or invasive CT-guided procedures (needle biopsy, drains, chest tubes) usually get GETA. MRI: up to 1–2 h; GA more often than CT. Some protocols need prolonged breath holds (controlled ventilation). Ferromagnetic objects become dangerous projectiles; the magnet room cooling fan cools small children (may be switched off with the technologist).",
+    preop:
+      "Complete H&P and NPO. Screen thoroughly for implants (neurostimulators, cochlear implants, pacemakers, clips, pumps); ask the radiologist about each. Postpone for URI symptoms 3–4 weeks unless urgent (minor symptoms may proceed). Pacemakers usually and some prosthetic valves and fresh surgical clips (e.g., recent PDA ligation) may contraindicate MRI; metal clips or coils usually do. Hold ACE inhibitors the morning of the study. Seizure drugs reviewed (levels if poorly controlled). Raised ICP or poor intracranial compliance (tumor, hydrocephalus): intubate and ventilate. Head trauma: possible C-spine injury. Midazolam 0.5–0.75 mg/kg PO before an inhalational induction; topical anesthetic before IV induction.",
+    room: "NORA (ASA out-of-OR guideline, Jaffe 13.1): primary and backup O₂ (piped plus a full E cylinder), reliable suction, scavenging for volatiles, a self-inflating bag delivering at least 90% O₂, drugs and standard monitors, emergency power outlets, isolated or GFI circuits in wet locations, light (with a flashlight), space to reach the patient and machine, an emergency cart with defibrillator, skilled help nearby and proper recovery care. Airway and respiratory events causing brain damage or death occur about twice as often as in the OR. Radiation: distance is the best protection (6 feet of air attenuates over 99%, about 0.5 mm lead). MRI: compatible machine and monitors (child-size NIBP cuff on the leg for infants), compatible pumps kept at the magnet's safe distance, extensions for IV, circuit and monitors, ear protection, warming (one blanket, forced air or pads available). Adult MRI precautions as on the adult imaging page.",
+    airway:
+      "Standard pediatric mask or IV induction in the CT room or in an induction area outside the MRI scanner; after the airway is stable, recheck patient and staff for metal before entering the scanner, then resume monitoring.",
+    maintenance:
+      "CT: mask inhalational anesthesia or propofol 100–250 mcg/kg/min; invasive CT procedures with GETA, volatile and/or propofol 100–200 mcg/kg/min with remifentanil 0.05–0.1 mcg/kg/min. MRI: propofol 100–250 mcg/kg/min with nasal cannula O₂ and spontaneous breathing, or volatile or propofol with an LMA or tube; relaxants rarely needed except for controlled ventilation (raised ICP, breath-hold protocols).",
+    positioning:
+      "Supine in the scanner with ear protection; pad pressure points, protect the eyes, no coiled wires against the skin; warm small children.",
+    concerns:
+      "Airway obstruction (reposition, nasal or oral airway), hypothermia, burns from oximeter probes or ECG leads, contrast reactions, hearing loss, projectiles.",
+    postop:
+      "Return to the induction area for emergence where airway equipment is at hand; recover in PACU. Noninvasive scans are painless; for invasive procedures: Acetaminophen 35–40 mg/kg PR, 10–15 mg/kg PO or 10 mg/kg IV; hydromorphone 0.01–0.015 mg/kg IV or morphine 0.05–0.1 mg/kg IV as appropriate.",
+    sources: ["jaffe6-13.2"],
+    related: [
+      "setup-imaging-anesthesia",
+      "setup-pediatric-oncology-procedures",
+      "setup-pediatric-cardiac-cath",
     ],
   },
 ];

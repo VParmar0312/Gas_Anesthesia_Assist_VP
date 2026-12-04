@@ -1339,3 +1339,19 @@ test("M-J13.1 adult non-OR setups carry Jaffe's key facts", () => {
   assert.match(g("setup-airway-stent").maintenance, /5–6 mg\/kg/);
   assert.equal(caseSetups.filter((x) => x.jaffeSection === "13.1").length, 15);
 });
+
+test("M-J13.2 pediatric non-OR setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(g("setup-pediatric-radiation-therapy").airway, /2–4 mg\/kg/);
+  assert.match(g("setup-pediatric-cardiac-cath").maintenance, /under 175 s/);
+  assert.match(
+    g("setup-pediatric-oncology-procedures").postop,
+    /never give it rectally/,
+  );
+  assert.ok(g("setup-epidermolysis-bullosa").sources.includes("jaffe6-13.2"));
+  assert.doesNotMatch(
+    g("setup-pediatric-cardiac-cath").maintenance,
+    /0\.5 mg to/,
+  );
+  assert.equal(caseSetups.filter((x) => x.jaffeSection === "13.2").length, 5);
+});
