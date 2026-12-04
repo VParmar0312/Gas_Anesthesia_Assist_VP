@@ -1066,6 +1066,21 @@ Object.assign(sources, {
   },
 });
 
+// M-J12.8 craniofacial malformations (read 4 December 2026; file 2783_).
+Object.assign(sources, {
+  "jaffe6-12.8": {
+    id: "jaffe6-12.8",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., chapter 12.8 (Surgery for Craniofacial Malformations)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; craniosynostosis, major secondary craniofacial surgery, cleft lip, palatoplasty, pharyngoplasty, alveolar bone graft, secondary cleft lip and nose surgery, otoplasty and microtia",
+    url: "",
+    checked: "2026-12-04",
+    scope:
+      "Syndromic difficult airway, blood loss and antifibrinolytics in infants, VAE and the oculocardiac reflex, ICP control, shared airway with the Dingman gag, throat packs, airway fire, weight-based pediatric doses",
+  },
+});
+
 // M-J1.4 carotid endarterectomy (read 3 December 2026; file 300_).
 Object.assign(sources, {
   "jaffe6-1.4": {

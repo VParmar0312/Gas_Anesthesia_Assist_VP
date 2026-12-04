@@ -12021,22 +12021,27 @@ export const caseSetups: CaseSetup[] = [
       "Infants 3–9 months: three risks are airway (difficult in syndromic midface hypoplasia; secure the tube against accidental extubation), blood loss (95% of open repairs transfused; start RBC and FFP early; TXA) and venous air embolism (30–80% in open repairs; precordial Doppler).",
     jaffeSection: "12.1",
     procedure:
-      "Fused sutures (sagittal commonest, then coronal, metopic, lambdoid) are removed and the calvarium and/or orbits reconstructed, usually through a bicoronal incision by neurosurgery and craniofacial plastics, ideally at 3–9 months; syndromic cases (Crouzon, Apert, Pfeiffer, Saethre-Chotzen) are staged cranial then facial. Blood-sparing steps: 1:400,000 epinephrine scalp infiltration, point cautery, pericranium preserved, bone wax. Endoscopic strip craniectomy for simple synostosis found early (first months): small incision, short surgery, minimal blood loss (transfusion about 10%), helmet afterward; the prone 'sphinx' position for sagittal repair raises the head above the heart (air embolism). Multiple-suture synostosis can raise ICP (shunt first if significant). Cefazolin 30 mg/kg (β-lactam allergy: clindamycin 5–10 mg/kg or vancomycin 15 mg/kg over 60 min; longer redosing intervals in infants under 1 month). Add metronidazole 15 mg/kg or gentamicin 2.5–5 mg/kg if the sinuses are entered. Endoscopic 1–2 h; open 4–8 h; blood loss highly variable (venous sinus injury can be catastrophic). PICU; transfusion is often needed under 10 kg or with Hct 21–23%. Meningitis, CSF leak, pseudomeningocele, raised ICP, venous injury; pain score 1–3.",
+      "Fused sutures (sagittal commonest, then coronal, metopic, lambdoid) are removed and the calvarium and/or orbits reconstructed, usually through a bicoronal incision by neurosurgery and craniofacial plastics, ideally at 3–9 months; syndromic cases (Crouzon, Apert, Pfeiffer, Saethre-Chotzen) are staged cranial then facial. Blood-sparing steps: 1:400,000 epinephrine scalp infiltration, point cautery, pericranium preserved, bone wax. Endoscopic strip craniectomy for simple synostosis found early (first months): small incision, short surgery, minimal blood loss (transfusion about 10%), helmet afterward; the prone 'sphinx' position for sagittal repair raises the head above the heart (air embolism). Multiple-suture synostosis can raise ICP (shunt first if significant). Cefazolin 30 mg/kg (β-lactam allergy: clindamycin 5–10 mg/kg or vancomycin 15 mg/kg over 60 min; longer redosing intervals in infants under 1 month). Add metronidazole 15 mg/kg or gentamicin 2.5–5 mg/kg if the sinuses are entered. Endoscopic 1–2 h; open 4–8 h; blood loss highly variable (venous sinus injury can be catastrophic). PICU; transfusion is often needed under 10 kg or with Hct 21–23%. Meningitis, CSF leak, pseudomeningocele, raised ICP, venous injury; pain score 1–3. Jaffe 12.8 (craniofacial chapter): scaphocephaly (sagittal) is commonest; plagiocephaly (unilateral coronal or lambdoid), oxycephaly and brachycephaly (with midface hypoplasia and severe sleep apnea), trigonocephaly (metopic); Crouzon, Apert, Saethre-Chotzen, Carpenter, Muenke and Pfeiffer are the commonest syndromes. Fronto-orbital advancement for forehead deformity; endoscopic repair with helmet under 12 months (best at 2–3 months, single suture, nonsyndromic); posterior or prone approaches for sagittal and lambdoid cases; usually at 3–6 months (over 5 kg preferred); syndromic repair before 12 months, midface advancement later. Raised ICP in 13% of single-suture and 42% of multisuture synostosis. Raney clips at incision; transfusion often starts at incision; sagittal sinus tears can be life-threatening; reverse Trendelenburg; bone wax. Antibiotics: cefazolin 30 mg/kg, or vancomycin 10–15 mg/kg with cefotaxime 25–50 mg/kg for oral contamination or dural tears. 2–6 h; blood loss 200–800 mL; ICU 1–2 days with further transfusion for drain losses. Mortality 0.6–1.6%; major complications 14.3%.",
     preop:
       "About 150 associated syndromes: some with difficult intubation (Crouzon, Apert midface hypoplasia; prepare fiberoptic or video laryngoscopy; the skull shape rolls the head during laryngoscopy, so use a large shoulder roll), some with cardiac disease (Opitz, Saethre-Chotzen, Carpenter). Raised ICP signs: irritability, poor feeding, poor head growth. Hct or Hb, platelets, INR; type and crossmatch; imaging or a 3-D model. Premedication rarely needed in infants; older children midazolam 0.5 mg/kg PO (avoid oversedation with raised ICP); acetaminophen 15 mg/kg PO (2–12 years). Preop erythropoietin may reduce transfusion.",
     room: "Standard monitors, Foley, arterial line, precordial Doppler (recommended); CVP seldom needed (hard in infants; some surgeons feel IJ lines impair venous drainage). PIV 20–22 gauge × 2–3; NS or balanced salt, ± 5% albumin, fluid warmer; RBC and FFP ready, often started at incision (bleeding is occult in drapes and sponges); watch for hyperkalemia and hypocalcemia with transfusion. TXA (Jaffe: load 10–50 mg/kg then 1–5 mg/kg/h; a regimen of 50 mg/kg then 5 mg/kg/h is cited). Corneal shields or sutured eyelids. Table turned 180°.",
     airway:
       "GETA with standard pediatric induction; plan for a difficult airway in syndromic midface hypoplasia. Secure the tube at one side of the mouth with liquid adhesive (benzoin, Mastisol) and waterproof film, or suture it to the mandible: irrigation and repositioning (sometimes prone, rotated 180°) make accidental extubation a real risk; recheck tube position after final positioning.",
     maintenance:
-      "Usually inhalational maintenance; relaxation helps with lines and positioning. Mild hypotension may be requested while the bone flap is lifted; hyperventilation to PaCO₂ about 30 mm Hg early if ICP is high. Avoid hypertension and coagulopathy (reduces transfusion); Hct 21–23% is well tolerated in healthy infants. Temper fluids and transfusion to avoid raising ICP (a tight dura risks sinus injury). Venous air embolism (bone cuts, sinuses; head above heart; risk of paradoxical embolism through a patent foramen): hypotension and falling ETCO₂ are late signs; tell the surgeon, flood the field, stop N₂O, aspirate a central line, lower the head, compress the jugular veins, support volume and pressure, CPR if needed; PEEP is not recommended. Avoid long-acting opioids and scopolamine patches (neuro exam); fosaprepitant 4 mg/kg IV over 20 min (2–12 years) with a 5-HT3 antagonist for high PONV risk. Normothermia. Extubate uncomplicated cases; after large transfusions facial and airway swelling may threaten the airway, so leave intubated if in doubt; remove tube or eyelid sutures before extubation.",
+      "Usually inhalational maintenance; relaxation helps with lines and positioning. Mild hypotension may be requested while the bone flap is lifted; hyperventilation to PaCO₂ about 30 mm Hg early if ICP is high. Avoid hypertension and coagulopathy (reduces transfusion); Hct 21–23% is well tolerated in healthy infants. Temper fluids and transfusion to avoid raising ICP (a tight dura risks sinus injury). Venous air embolism (bone cuts, sinuses; head above heart; risk of paradoxical embolism through a patent foramen): hypotension and falling ETCO₂ are late signs; tell the surgeon, flood the field, stop N₂O, aspirate a central line, lower the head, compress the jugular veins, support volume and pressure, CPR if needed; PEEP is not recommended. Avoid long-acting opioids and scopolamine patches (neuro exam); fosaprepitant 4 mg/kg IV over 20 min (2–12 years) with a 5-HT3 antagonist for high PONV risk. Normothermia. Extubate uncomplicated cases; after large transfusions facial and airway swelling may threaten the airway, so leave intubated if in doubt; remove tube or eyelid sutures before extubation. Jaffe 12.8: OR at 78–80°F, warmed fluids and humidified gases; mask or IV induction for a normal airway (mild hyperventilation after induction if ICP is high); suture the tube for prone cases. Inhalational or balanced anesthesia with a long-acting relaxant; remifentanil 0.1–0.2 mcg/kg/min. 1–2 U PRBC or whole blood in the room (split units to limit donors; freshest units for infants); TXA 50 mg/kg then 5 mg/kg/h, or aminocaproic acid; LR for maintenance and losses, colloid and PRBC mL for mL; EBV about 80 mL/kg; avoid NS under 5 years; FFP, cryoprecipitate and platelets for coagulopathy; watch K⁺ and Ca²⁺. ICP: PaCO₂ 25–30 mm Hg, furosemide 0.5–1 mg/kg, mannitol 0.25–1 g/kg. Oculocardiac reflex: atropine 0.02 mg/kg (minimum 0.1 mg). VAE (falling ETCO₂, Doppler change, rising ETN₂, desaturation, hypotension, tachycardia): flood the field, head down, aspirate the CVP, vasopressors; less head-up, no hypovolemia and PEEP help prevent it.",
     positioning:
       "Supine (scalp reflected over the eyes and nose) or prone in a horseshoe (not pins), table turned 180°; a Mayo stand over the chest prevents thoracic compression; pad pressure points; corneal shields or tarsorrhaphy.",
     concerns:
       "Accidental extubation, massive and occult blood loss, coagulopathy, hyperkalemia and hypocalcemia with transfusion, venous air embolism, hypothermia, raised ICP, airway swelling, venous sinus injury.",
     postop:
-      "PICU. Bleeding continues into the subgaleal space for about 24 h (drains not routine): check Hct and platelets regularly, correct coagulopathy, watch for hypovolemia; a head wrap can flex the neck and, with airway edema, compromise the airway; expect facial and periorbital swelling. Acetaminophen 30–40 mg/kg rectally (follow-up rectal doses 20 mg/kg) or 10–15 mg/kg IV if not given before or 4–6 h have passed; fentanyl 0.25–0.5 mcg/kg; small titrated morphine doses; encourage opioid-sparing adjuvants. Ondansetron 0.1 mg/kg IV. Early feeding, Foley removal and mobilization.",
-    sources: ["jaffe6-12.1"],
-    related: ["setup-csf-shunt", "setup-lefort-osteotomy", "hemorrhage"],
+      "PICU. Bleeding continues into the subgaleal space for about 24 h (drains not routine): check Hct and platelets regularly, correct coagulopathy, watch for hypovolemia; a head wrap can flex the neck and, with airway edema, compromise the airway; expect facial and periorbital swelling. Acetaminophen 30–40 mg/kg rectally (follow-up rectal doses 20 mg/kg) or 10–15 mg/kg IV if not given before or 4–6 h have passed; fentanyl 0.25–0.5 mcg/kg; small titrated morphine doses; encourage opioid-sparing adjuvants. Ondansetron 0.1 mg/kg IV. Early feeding, Foley removal and mobilization. Jaffe 12.8: facial edema after long surgery or large fluid volumes, especially with OSA, may keep the child intubated (check the cuff leak). Postop Hct (12.8 transfuses to keep Hct at or above 30%) and coagulation checks. Intubated: fentanyl and midazolam infusions; after extubation acetaminophen 10 mg/kg IV every 6 h, lorazepam 0.01 mg/kg every 6 h, nurse-run hydromorphone 1 mcg/kg/h with 2 mcg/kg every 10 min, or fentanyl 1 mcg/kg, morphine 0.05–0.1 mg/kg every 2–3 h, hydromorphone 0.005–0.01 mg/kg every 2–4 h, hydrocodone/acetaminophen 0.15 mg/kg every 6 h.",
+    sources: ["jaffe6-12.1", "jaffe6-12.8"],
+    related: [
+      "setup-csf-shunt",
+      "setup-lefort-osteotomy",
+      "hemorrhage",
+      "setup-craniofacial-advancement",
+    ],
   },
   {
     id: "setup-myelomeningocele",
@@ -14734,6 +14739,265 @@ export const caseSetups: CaseSetup[] = [
       "setup-syndactyly-release",
       "setup-burn-excision-grafting",
       "setup-esophageal-foreign-body",
+    ],
+  },
+  {
+    id: "setup-craniofacial-advancement",
+    title:
+      "Major secondary craniofacial surgery (monobloc or frontofacial advancement, LeFort III, facial bipartition): case setup",
+    aliases: [
+      "monobloc advancement",
+      "frontofacial advancement",
+      "LeFort III child",
+      "facial bipartition",
+      "box osteotomy",
+      "hypertelorism correction",
+      "midface distraction",
+    ],
+    summary:
+      "Long (4–10 h) combined intra- and extracranial surgery in syndromic children (Crouzon, Apert): difficult airway, oral RAE sutured in place, heavy blood loss, ICP control, VAE and the oculocardiac reflex, and often postop ventilation.",
+    jaffeSection: "12.8",
+    procedure:
+      "Usually children 5 years and older (age 3–20): monobloc or frontofacial advancement of the forehead, orbits and midface (occasionally LeFort III), or facial bipartition and periorbital osteotomies for telorbitism, by plastic and neurosurgical teams through bicoronal ± oral or infraorbital incisions; cranial, rib or iliac grafts, or distraction devices that avoid grafts. Horseshoe headrest, Midas Rex, resorbable and titanium plates; spinal drain may be placed. Cefazolin 30 mg/kg every 8 h, or vancomycin 10–15 mg/kg every 6 h with cefotaxime 25–50 mg/kg every 6 h for oral contamination or dural tears. 4–10 h; blood loss 400–800 mL and may be formidable (bleeding again when Raney clips come off); full head wrap causes bucking on waking. ICU 1–2 days. Mortality 0.6–1.6%; major complications 14.3% (bone infection, meningitis, CSF leak 4.5%, raised ICP, air embolism, blindness, massive bleeding). Pain 6.",
+    preop:
+      "Craniofacial syndromes with maxillary and mandibular deformities and difficult airways (Apert, Crouzon, Goldenhar, Klippel-Feil, Pierre Robin, Treacher Collins): review old records, plan video or fiberoptic intubation, consider elective tracheostomy under local. Chronic obstruction (choanal atresia, jaw hypoplasia) with hypoventilation, hypoxia and apnea; delay 2 weeks after a URI, cancel with fever, cough and abnormal chest findings. Congenital heart disease (ECG, echo, CXR; cardiology if symptomatic). Document neurologic deficits; anticonvulsant levels; Hb/Hct. Premedication over 1 year: oral midazolam 0.5–0.75 mg/kg or oral ketamine 6 mg/kg 30–60 min before; acetaminophen 15 mg/kg PO (2–12 years).",
+    room: "Standard monitors, arterial line (essential for deliberate hypotension, ABG and chemistries) ± CVP; precordial Doppler or ETN₂ if available for VAE. IV 18 gauge × 1–2; balanced salt 4-2-1 plus half the fasting deficit in hour 1 and the rest over 1–2 h, third-space 0–10 mL/kg/h; warmed fluids; blood in the room. SNP, esmolol or clevidipine; mannitol, furosemide; atropine.",
+    airway:
+      "GETA with attention to cardiac, pulmonary and airway problems. Healthy children: inhalational induction then IV; relaxant only once mask ventilation is assured. Oral RAE tube, carefully secured and often sutured (alveolar ridge). Abnormal airway: fiberoptic or GlideScope intubation breathing spontaneously; rarely tracheostomy under sedation and local anesthesia.",
+    maintenance:
+      "Standard pediatric maintenance; remifentanil 0.1–0.2 mcg/kg/min for analgesia and quick waking. Deliberate hypotension is rarely necessary (if used: SNP, esmolol, clevidipine or volatile to MAP 50–60 mm Hg with an arterial line). ICP and brain relaxation: PaCO₂ 25–30 mm Hg, furosemide 0.5–1 mg/kg, mannitol, CSF drainage (over 1 year). Head above the heart helps drainage but raises VAE risk (suspect with rising ETN₂, falling ETCO₂, SpO₂ and BP, tachycardia: tell the surgeon, flood the field, stop N₂O, support circulation). Oculocardiac reflex: tell the surgeon, atropine 0.02 mg/kg if needed. Avoid hyperextension or hyperflexion (tube moves).",
+    positioning:
+      "Supine in a pediatric horseshoe headrest, head above the heart, neck neutral (flexion causes mainstem intubation, extension a cuff leak); check and pad pressure points and protect the eyes.",
+    concerns:
+      "Tube displacement, massive blood loss, VAE, oculocardiac reflex, raised ICP and cerebral edema after retraction, SIADH or diabetes insipidus, pneumothorax after rib graft harvest.",
+    postop:
+      "Often stays intubated and ventilated; extubate awake with reflexes only when appropriate. ICU: Hct; watch for SIADH or DI, cerebral edema (headache, vomiting, falling mental status) and pneumothorax (CXR after rib graft). Scalp blocks may help; acetaminophen 10 mg/kg IV every 6 h, lorazepam 0.01 mg/kg every 6 h, nurse-run hydromorphone (1 mcg/kg/h with 2 mcg/kg boluses) or fentanyl, morphine or hydromorphone boluses.",
+    sources: ["jaffe6-12.8"],
+    related: [
+      "setup-craniosynostosis",
+      "setup-lefort-osteotomy",
+      "setup-mandibular-osteotomy",
+    ],
+  },
+  {
+    id: "setup-cleft-lip-repair",
+    title:
+      "Cleft lip repair (unilateral or bilateral, lip adhesion, nasoalveolar molding removal): case setup",
+    aliases: [
+      "cleft lip repair",
+      "cheiloplasty",
+      "Millard rotation advancement",
+      "bilateral cleft lip",
+      "lip adhesion",
+      "primary cleft rhinoplasty",
+    ],
+    summary:
+      "Infants (often by the rule of 10s: Hb over 10 g/dL, 10 weeks, 10 lb): inhalational induction, oral RAE midline on the lower lip, table turned, a calm emergence (crying strains the repair) and nasal stents that may block nasal breathing.",
+    jaffeSection: "12.8",
+    procedure:
+      "Geometric flaps on both cleft margins with primary nasal repair (Millard rotation advancement for unilateral; various bilateral techniques, simultaneous or staged, with alar cartilage mobilization and nasal stents that may reduce nasal breathing); Tennison or Davies Z-plasty variants; lip adhesion (about 45 min) months before definitive repair in wide clefts, or presurgical orthopedic devices (sometimes pinned to the palate) removed in the OR. Table rotated 90° or 180°, head at the edge, shoulder roll, neck extended, scleral shields; local with epinephrine injected after marking. Cefazolin 30 mg/kg. About 1.5 h (bilateral about 2 h); blood loss 5–10 mL; elbow restraints 2 weeks; overnight stay. Pain 4. Age 1 week–6 months; 1 in 750 in white infants (more in Asian, fewer in Black infants); left:right:bilateral 6:3:1.",
+    preop:
+      "Treat the family with sensitivity. Associated anomalies are common (about 29% with cleft lip): congenital heart disease (H&P, ECG, Hct, SpO₂, CXR, echo; cardiology if symptomatic), subglottic stenosis (may need preop tracheostomy), Pierre Robin, Treacher Collins, Apert, Goldenhar, Klippel-Feil; review old anesthetic records; plan fiberoptic or video laryngoscopy for a suspected difficult airway, elective tracheostomy under local for severe abnormality, and ICU for difficult airways or severe OSA after palatal surgery. Chronic otitis (treat first), possible chronic aspiration; postpone about 2 weeks for an acute URI. Feeding problems (assess growth); breast milk until 4 h and clears until 2 h before. Speech delay and hearing loss in older children; many need repeated surgery (play therapy, psychological support). Iron deficiency anemia is common (Hct). Under 9 months rarely need premedication; older: midazolam 0.5–0.75 mg/kg PO or intranasal dexmedetomidine 1–2 mcg/kg; parent-present induction if no difficult airway; acetaminophen 15 mg/kg PO (2–12 years). Cleft lip closure can be done in the first week in a healthy neonate, but many follow the rule of 10s.",
+    room: "OR at 75–80°F (24–27°C), forced-air warmer. Standard monitors (precordial stethoscope over the left chest when the table is turned 180°). IV 18–22 gauge × 1; 4-2-1 maintenance; blood loss replaced 3:1 with crystalloid or 1:1 with colloid (5% albumin); transfusion rarely needed. Oral RAE tube, spare styletted tube, throat pack, Dingman gag, suction.",
+    airway:
+      "GETA. Usually inhalational induction (sevoflurane ± N₂O/O₂) breathing spontaneously; treat obstruction with positive pressure and jaw thrust ± oral airway; expect difficult laryngoscopy with a large prepalatal cleft. Oral RAE tube secured in the midline of the lower lip. Difficult airway: fiberoptic or video laryngoscopy (IV glycopyrrolate and nebulized local anesthetic, counted toward the maximum local anesthetic dose); no relaxant until the tube is in; preop dexamethasone 0.5 mg/kg IV to reduce palatal edema with a small posterior pharynx. After induction, morphine 0.1 mg/kg or hydromorphone 0.01 mg/kg and IV acetaminophen 10–15 mg/kg.",
+    maintenance:
+      "Standard pediatric maintenance ± relaxant in a shared airway. The Dingman gag can compress the tube or push it endobronchial (check PIP before and after placement); neck flexion moves the tube down, extension can extubate: recheck ventilation and equal breath sounds after every position change; suture the tube to the alveolar ridge for complex maxillofacial work. Epinephrine (usually in lidocaine) infiltration reduces bleeding but can cause dysrhythmias (confirm the maximum local anesthetic dose with the surgeon). Moderate airway fire risk: lower FiO₂; throat pack if the leak is large (about 18 cm H₂O or more). Throat pack placement and removal can extubate; keep connections firm. Before extubation remove the pack, consider laryngoscopy to clear blood and clots, use a tongue stitch after palate surgery if needed, and extubate in the lateral (tonsillar) position.",
+    positioning:
+      "Supine, table rotated 90° or 180°, head at the edge of the table on a shoulder roll with the neck extended, the whole face exposed, scleral shields, oral RAE taped to the chin; recheck breath sounds after positioning.",
+    concerns:
+      "Tube compression or displacement, retained throat pack, nasal obstruction from stents and swelling (some neonates are obligate nasal breathers), crying that strains the repair, associated airway and cardiac anomalies.",
+    postop:
+      "Smooth, calm emergence; PACU then overnight; elbow restraints. Watch for a retained throat pack, airway edema and croup (cool humidified O₂ or racemic epinephrine 2.25%, 0.5 mL in 3 mL saline; dexamethasone 0.5 mg/kg IV for posterior pharyngeal edema), bleeding and OSA. Aim for mild sedation without obstruction (crying raises bleeding and strains repairs). Acetaminophen 10–15 mg/kg PO or IV (or 20–30 mg/kg PR) every 6 h; lorazepam 0.01 mg/kg IV every 6 h; nurse-run hydromorphone 1 mcg/kg/h with 2 mcg/kg every 10 min for breakthrough, or fentanyl 1 mcg/kg, morphine 0.05–0.1 mg/kg every 2–3 h, hydromorphone 0.005–0.01 mg/kg every 2–4 h, hydrocodone/acetaminophen elixir 0.15 mg/kg every 6 h.",
+    sources: ["jaffe6-12.8"],
+    related: [
+      "setup-palatoplasty",
+      "setup-alveolar-bone-graft",
+      "setup-secondary-cleft-surgery",
+    ],
+  },
+  {
+    id: "setup-palatoplasty",
+    title:
+      "Cleft palate repair (palatoplasty: von Langenbeck, Wardill-Kilner, Furlow): case setup",
+    aliases: [
+      "palatoplasty",
+      "cleft palate repair",
+      "Furlow palatoplasty",
+      "intravelar veloplasty",
+      "von Langenbeck",
+      "submucous cleft repair",
+    ],
+    summary:
+      "A 9–18 month old with a smaller oropharyngeal airway: the Dingman gag can kink or displace the RAE, blood collects in the pharynx, and up to 30% of Pierre Robin children struggle to breathe afterward (tongue stitch, no oral or nasal airways, ICU for difficult airways).",
+    jaffeSection: "12.8",
+    procedure:
+      "Mucoperiosteal flaps (von Langenbeck) or V-Y pushback (Wardill-Kilner) close the cleft and lengthen the palate, with levator sling reconstruction (intravelar veloplasty) or a Furlow double-opposing Z-plasty; layered closure including the uvula. Goal: normal speech, so repair at 9–18 months. Table rotated 90°–180°, oral RAE down the midline taped to the chin; Dingman gag (released intermittently to reperfuse the tongue); headlight; oropharyngeal pack. Cefazolin 30 mg/kg every 5–6 h (up to 1 g) for 5 days. 1–1.5 h; blood loss about 50 mL; type and crossmatch 1 U. Gag removal can pull the tube out (hold the tube deep with forceps). OG tube placed, suctioned and removed; elbow restraints; home next day. Bleeding needing return, hematoma, dehiscence. Pain 4. Pierre Robin (micrognathia, glossoptosis): 30% have respiratory distress after one-stage repair, usually resolving in days; some need jaw distraction.",
+    preop:
+      "Treat the family with sensitivity. Associated anomalies are common (about 29% with cleft lip): congenital heart disease (H&P, ECG, Hct, SpO₂, CXR, echo; cardiology if symptomatic), subglottic stenosis (may need preop tracheostomy), Pierre Robin, Treacher Collins, Apert, Goldenhar, Klippel-Feil; review old anesthetic records; plan fiberoptic or video laryngoscopy for a suspected difficult airway, elective tracheostomy under local for severe abnormality, and ICU for difficult airways or severe OSA after palatal surgery. Chronic otitis (treat first), possible chronic aspiration; postpone about 2 weeks for an acute URI. Feeding problems (assess growth); breast milk until 4 h and clears until 2 h before. Speech delay and hearing loss in older children; many need repeated surgery (play therapy, psychological support). Iron deficiency anemia is common (Hct). Under 9 months rarely need premedication; older: midazolam 0.5–0.75 mg/kg PO or intranasal dexmedetomidine 1–2 mcg/kg; parent-present induction if no difficult airway; acetaminophen 15 mg/kg PO (2–12 years). Pierre Robin, Klippel-Feil, Treacher Collins, chronic URI and otitis, subglottic stenosis; type and crossmatch 1 U PRBC.",
+    room: "OR at 75–80°F (24–27°C), forced-air warmer. Standard monitors (precordial stethoscope over the left chest when the table is turned 180°). IV 18–22 gauge × 1; 4-2-1 maintenance; blood loss replaced 3:1 with crystalloid or 1:1 with colloid (5% albumin); transfusion rarely needed. Oral RAE tube, spare styletted tube, throat pack, Dingman gag, suction. Tongue suture material; ICU bed for Pierre Robin or severe OSA.",
+    airway:
+      "GETA. Usually inhalational induction (sevoflurane ± N₂O/O₂) breathing spontaneously; treat obstruction with positive pressure and jaw thrust ± oral airway; expect difficult laryngoscopy with a large prepalatal cleft. Oral RAE tube secured in the midline of the lower lip. Difficult airway: fiberoptic or video laryngoscopy (IV glycopyrrolate and nebulized local anesthetic, counted toward the maximum local anesthetic dose); no relaxant until the tube is in; preop dexamethasone 0.5 mg/kg IV to reduce palatal edema with a small posterior pharynx. After induction, morphine 0.1 mg/kg or hydromorphone 0.01 mg/kg and IV acetaminophen 10–15 mg/kg.",
+    maintenance:
+      "Standard pediatric maintenance ± relaxant in a shared airway. The Dingman gag can compress the tube or push it endobronchial (check PIP before and after placement); neck flexion moves the tube down, extension can extubate: recheck ventilation and equal breath sounds after every position change; suture the tube to the alveolar ridge for complex maxillofacial work. Epinephrine (usually in lidocaine) infiltration reduces bleeding but can cause dysrhythmias (confirm the maximum local anesthetic dose with the surgeon). Moderate airway fire risk: lower FiO₂; throat pack if the leak is large (about 18 cm H₂O or more). Throat pack placement and removal can extubate; keep connections firm. Before extubation remove the pack, consider laryngoscopy to clear blood and clots, use a tongue stitch after palate surgery if needed, and extubate in the lateral (tonsillar) position. Communicate when the gag is set so tube compression is noticed early.",
+    positioning:
+      "Supine, table rotated 90°–180°, shoulder roll with the neck extended for the gag, oral RAE taped midline to the chin; recheck breath sounds after the gag is placed and after any change.",
+    concerns:
+      "Tube kinking or extubation by the gag, endobronchial migration, airway obstruction after repair (especially Pierre Robin), bleeding, retained pack, airway fire.",
+    postop:
+      "No oral or nasopharyngeal airways in children after palate repair; tongue traction suture (24 h) helps obstruction; the child should not wake crying and hypertensive. Watch for a retained throat pack, airway edema and croup (cool humidified O₂ or racemic epinephrine 2.25%, 0.5 mL in 3 mL saline; dexamethasone 0.5 mg/kg IV for posterior pharyngeal edema), bleeding and OSA. Aim for mild sedation without obstruction (crying raises bleeding and strains repairs). Acetaminophen 10–15 mg/kg PO or IV (or 20–30 mg/kg PR) every 6 h; lorazepam 0.01 mg/kg IV every 6 h; nurse-run hydromorphone 1 mcg/kg/h with 2 mcg/kg every 10 min for breakthrough, or fentanyl 1 mcg/kg, morphine 0.05–0.1 mg/kg every 2–3 h, hydromorphone 0.005–0.01 mg/kg every 2–4 h, hydrocodone/acetaminophen elixir 0.15 mg/kg every 6 h.",
+    sources: ["jaffe6-12.8"],
+    related: [
+      "setup-cleft-lip-repair",
+      "setup-pharyngoplasty",
+      "setup-tonsillectomy",
+    ],
+  },
+  {
+    id: "setup-pharyngoplasty",
+    title:
+      "Pharyngoplasty for velopharyngeal insufficiency (pharyngeal flap, sphincter pharyngoplasty): case setup",
+    aliases: [
+      "pharyngoplasty",
+      "pharyngeal flap",
+      "sphincter pharyngoplasty",
+      "Orticochea",
+      "velopharyngeal insufficiency surgery",
+      "VPI surgery",
+    ],
+    summary:
+      "Secondary palate surgery in children aged 3–11 for hypernasal speech: shared airway with a Dingman gag, no nasal suctioning or nasal airways afterward, and new OSA from the flap. In velocardiofacial syndrome the internal carotids may lie medially in the posterior pharynx.",
+    jaffeSection: "12.8",
+    procedure:
+      "About 15% of repaired clefts need secondary lengthening after 3 years for velopharyngeal incompetence (short or scarred palate, large nasopharynx, poor movement): palatal Z-plasty, superiorly based pharyngeal flap, Jackson-modified Orticochea sphincter pharyngoplasty from the posterior tonsillar pillars, or posterior wall implant. Table rotated 90° or 180°, oral RAE midline; Dingman gag; headlight. Cefazolin 30 mg/kg every 4 h (up to 2 g) for 3 days; perioperative steroids depending on the airway. 1–1.5 h; blood loss 50–100 mL. Bleeding, hematoma, dehiscence, nasopharyngeal obstruction, secondary sleep apnea. A pharyngeal flap makes later nasal intubation difficult. Pain 4.",
+    preop:
+      "Treat the family with sensitivity. Associated anomalies are common (about 29% with cleft lip): congenital heart disease (H&P, ECG, Hct, SpO₂, CXR, echo; cardiology if symptomatic), subglottic stenosis (may need preop tracheostomy), Pierre Robin, Treacher Collins, Apert, Goldenhar, Klippel-Feil; review old anesthetic records; plan fiberoptic or video laryngoscopy for a suspected difficult airway, elective tracheostomy under local for severe abnormality, and ICU for difficult airways or severe OSA after palatal surgery. Chronic otitis (treat first), possible chronic aspiration; postpone about 2 weeks for an acute URI. Feeding problems (assess growth); breast milk until 4 h and clears until 2 h before. Speech delay and hearing loss in older children; many need repeated surgery (play therapy, psychological support). Iron deficiency anemia is common (Hct). Under 9 months rarely need premedication; older: midazolam 0.5–0.75 mg/kg PO or intranasal dexmedetomidine 1–2 mcg/kg; parent-present induction if no difficult airway; acetaminophen 15 mg/kg PO (2–12 years). Sleep apnea, Pierre Robin, microtia with craniofacial malformation, subglottic stenosis, congenital heart disease; velocardiofacial syndrome (medially displaced internal carotid arteries).",
+    room: "OR at 75–80°F (24–27°C), forced-air warmer. Standard monitors (precordial stethoscope over the left chest when the table is turned 180°). IV 18–22 gauge × 1; 4-2-1 maintenance; blood loss replaced 3:1 with crystalloid or 1:1 with colloid (5% albumin); transfusion rarely needed. Oral RAE tube, spare styletted tube, throat pack, Dingman gag, suction.",
+    airway:
+      "GETA. Usually inhalational induction (sevoflurane ± N₂O/O₂) breathing spontaneously; treat obstruction with positive pressure and jaw thrust ± oral airway; expect difficult laryngoscopy with a large prepalatal cleft. Oral RAE tube secured in the midline of the lower lip. Difficult airway: fiberoptic or video laryngoscopy (IV glycopyrrolate and nebulized local anesthetic, counted toward the maximum local anesthetic dose); no relaxant until the tube is in; preop dexamethasone 0.5 mg/kg IV to reduce palatal edema with a small posterior pharynx. After induction, morphine 0.1 mg/kg or hydromorphone 0.01 mg/kg and IV acetaminophen 10–15 mg/kg. Avoid nasal instrumentation.",
+    maintenance:
+      "Standard pediatric maintenance ± relaxant in a shared airway. The Dingman gag can compress the tube or push it endobronchial (check PIP before and after placement); neck flexion moves the tube down, extension can extubate: recheck ventilation and equal breath sounds after every position change; suture the tube to the alveolar ridge for complex maxillofacial work. Epinephrine (usually in lidocaine) infiltration reduces bleeding but can cause dysrhythmias (confirm the maximum local anesthetic dose with the surgeon). Moderate airway fire risk: lower FiO₂; throat pack if the leak is large (about 18 cm H₂O or more). Throat pack placement and removal can extubate; keep connections firm. Before extubation remove the pack, consider laryngoscopy to clear blood and clots, use a tongue stitch after palate surgery if needed, and extubate in the lateral (tonsillar) position. Prevent hypertension (bleeding); thorough oral suction at the end (nasopharyngeal drainage).",
+    positioning:
+      "Supine, table rotated 90° or 180°, oral RAE down the midline of the chin; shoulder roll; recheck the tube after the gag is placed.",
+    concerns:
+      "Tube compression or extubation with the gag, bleeding, nasopharyngeal obstruction by the flap, new obstructive sleep apnea, carotid injury in velocardiofacial syndrome.",
+    postop:
+      "No oral or nasopharyngeal airways and no nasal suctioning; watch for flap occlusion of the nasopharynx and bleeding; tongue suture for 24 h if needed. Watch for a retained throat pack, airway edema and croup (cool humidified O₂ or racemic epinephrine 2.25%, 0.5 mL in 3 mL saline; dexamethasone 0.5 mg/kg IV for posterior pharyngeal edema), bleeding and OSA. Aim for mild sedation without obstruction (crying raises bleeding and strains repairs). Acetaminophen 10–15 mg/kg PO or IV (or 20–30 mg/kg PR) every 6 h; lorazepam 0.01 mg/kg IV every 6 h; nurse-run hydromorphone 1 mcg/kg/h with 2 mcg/kg every 10 min for breakthrough, or fentanyl 1 mcg/kg, morphine 0.05–0.1 mg/kg every 2–3 h, hydromorphone 0.005–0.01 mg/kg every 2–4 h, hydrocodone/acetaminophen elixir 0.15 mg/kg every 6 h.",
+    sources: ["jaffe6-12.8"],
+    related: [
+      "setup-palatoplasty",
+      "setup-tonsillectomy",
+      "setup-cleft-lip-repair",
+    ],
+  },
+  {
+    id: "setup-alveolar-bone-graft",
+    title:
+      "Alveolar cleft repair with bone graft (iliac crest or cranial): case setup",
+    aliases: [
+      "alveolar bone graft",
+      "alveolar cleft repair",
+      "secondary alveolar bone grafting",
+      "gingivoalveoloplasty",
+      "oronasal fistula repair",
+    ],
+    summary:
+      "School-age children (8–12) with an oral and an iliac (or cranial) site: two instrument setups, graft site on the side away from the anesthesiologist, throat pack, Dingman gag, no nasal suctioning on the cleft side, and hip pain afterward.",
+    jaffeSection: "12.8",
+    procedure:
+      "The bony and soft-tissue alveolar defect (with an oronasal fistula at the lateral incisor) is closed in layers from the nasal floor to the mouth with mucosal-gingival-periosteal flaps, and cancellous iliac bone (trephine or open; open adds 50–100 mL of blood loss) or outer-table skull is packed between the layers; orthodontic expansion beforehand, appliances kept 3 months. Gingivoalveoloplasty without graft at lip or palate closure in young children may avoid it. Done before the permanent canines erupt (7–8 years) and before lip and nose revisions. Table rotated 90°–180° ± hip roll; midline oral RAE; throat pack; Dingman gag; headlight; separate setups for mouth and hip. Cefazolin 30 mg/kg (up to 1 g). 1.5–2.5 h; blood loss 100–200 mL. Graft loss, infection or refistulization 2–10% each; donor-site pain. Pain 6.",
+    preop:
+      "Treat the family with sensitivity. Associated anomalies are common (about 29% with cleft lip): congenital heart disease (H&P, ECG, Hct, SpO₂, CXR, echo; cardiology if symptomatic), subglottic stenosis (may need preop tracheostomy), Pierre Robin, Treacher Collins, Apert, Goldenhar, Klippel-Feil; review old anesthetic records; plan fiberoptic or video laryngoscopy for a suspected difficult airway, elective tracheostomy under local for severe abnormality, and ICU for difficult airways or severe OSA after palatal surgery. Chronic otitis (treat first), possible chronic aspiration; postpone about 2 weeks for an acute URI. Feeding problems (assess growth); breast milk until 4 h and clears until 2 h before. Speech delay and hearing loss in older children; many need repeated surgery (play therapy, psychological support). Iron deficiency anemia is common (Hct). Under 9 months rarely need premedication; older: midazolam 0.5–0.75 mg/kg PO or intranasal dexmedetomidine 1–2 mcg/kg; parent-present induction if no difficult airway; acetaminophen 15 mg/kg PO (2–12 years).",
+    room: "OR at 75–80°F (24–27°C), forced-air warmer. Standard monitors (precordial stethoscope over the left chest when the table is turned 180°). IV 18–22 gauge × 1; 4-2-1 maintenance; blood loss replaced 3:1 with crystalloid or 1:1 with colloid (5% albumin); transfusion rarely needed. Oral RAE tube, spare styletted tube, throat pack, Dingman gag, suction. Second instrument setup for the iliac crest.",
+    airway:
+      "GETA. Usually inhalational induction (sevoflurane ± N₂O/O₂) breathing spontaneously; treat obstruction with positive pressure and jaw thrust ± oral airway; expect difficult laryngoscopy with a large prepalatal cleft. Oral RAE tube secured in the midline of the lower lip. Difficult airway: fiberoptic or video laryngoscopy (IV glycopyrrolate and nebulized local anesthetic, counted toward the maximum local anesthetic dose); no relaxant until the tube is in; preop dexamethasone 0.5 mg/kg IV to reduce palatal edema with a small posterior pharynx. After induction, morphine 0.1 mg/kg or hydromorphone 0.01 mg/kg and IV acetaminophen 10–15 mg/kg.",
+    maintenance:
+      "Standard pediatric maintenance ± relaxant in a shared airway. The Dingman gag can compress the tube or push it endobronchial (check PIP before and after placement); neck flexion moves the tube down, extension can extubate: recheck ventilation and equal breath sounds after every position change; suture the tube to the alveolar ridge for complex maxillofacial work. Epinephrine (usually in lidocaine) infiltration reduces bleeding but can cause dysrhythmias (confirm the maximum local anesthetic dose with the surgeon). Moderate airway fire risk: lower FiO₂; throat pack if the leak is large (about 18 cm H₂O or more). Throat pack placement and removal can extubate; keep connections firm. Before extubation remove the pack, consider laryngoscopy to clear blood and clots, use a tongue stitch after palate surgery if needed, and extubate in the lateral (tonsillar) position.",
+    positioning:
+      "Supine, table rotated 90°–180°, roll under the donor hip; if the table is rotated only 90°, the iliac graft site should be on the side away from the anesthesiologist; midline oral RAE to the chin.",
+    concerns:
+      "Retained throat pack, tube trauma from the gag, bleeding from mouth or donor site, agitation on waking, fistula disruption by nasal suctioning.",
+    postop:
+      "Ensure the throat pack is out; calm emergence; gentle oral suction on the non-cleft side only, no nasal suction (especially on the cleft side); PACU then ward, walking on day 1–2. Watch for a retained throat pack, airway edema and croup (cool humidified O₂ or racemic epinephrine 2.25%, 0.5 mL in 3 mL saline; dexamethasone 0.5 mg/kg IV for posterior pharyngeal edema), bleeding and OSA. Aim for mild sedation without obstruction (crying raises bleeding and strains repairs). Acetaminophen 10–15 mg/kg PO or IV (or 20–30 mg/kg PR) every 6 h; lorazepam 0.01 mg/kg IV every 6 h; nurse-run hydromorphone 1 mcg/kg/h with 2 mcg/kg every 10 min for breakthrough, or fentanyl 1 mcg/kg, morphine 0.05–0.1 mg/kg every 2–3 h, hydromorphone 0.005–0.01 mg/kg every 2–4 h, hydrocodone/acetaminophen elixir 0.15 mg/kg every 6 h.",
+    sources: ["jaffe6-12.8"],
+    related: [
+      "setup-cleft-lip-repair",
+      "setup-palatoplasty",
+      "setup-secondary-cleft-surgery",
+    ],
+  },
+  {
+    id: "setup-secondary-cleft-surgery",
+    title:
+      "Secondary cleft lip and nose surgery (lip revision, cleft rhinoplasty, Abbe lip-switch flap): case setup",
+    aliases: [
+      "cleft lip revision",
+      "cleft rhinoplasty",
+      "Abbe flap",
+      "Abbe-Estlander flap",
+      "lip switch flap",
+      "secondary cleft deformity",
+    ],
+    summary:
+      "From a short scar revision to rhinoplasty with septal or ear cartilage, or an Abbe lip-switch flap that leaves the lips joined by a fragile pedicle for 7–11 days: plan the airway and extubation (nasal RAE for lip-only work), a calm emergence and minimal sedation-related obstruction.",
+    jaffeSection: "12.8",
+    procedure:
+      "Revision of secondary lip and nose deformities after primary cleft repair (20–60% of patients): scar revision, complete lip and nose reconstruction, septorhinoplasty with cartilage graft (septum or ear: head may be turned and a second site prepped), forked flaps, fascial augmentation, or Abbe-Estlander flap moving lower-lip tissue to the upper lip on a pedicle containing the labial artery (divided at 7–11 days; avoid wide mouth opening). Table rotated 90°–180°; oral RAE, or nasal RAE for lip-only work (especially when a pedicle will hold the lips closed, making later extubation harder); throat pack; loupes. Cefazolin 30 mg/kg (up to 1 g). 0.5–3 h; blood loss minimal to 75 mL. Infection, wound breakdown, flap necrosis under 1%. Pain 3–5. Age 2–50.",
+    preop:
+      "Treat the family with sensitivity. Associated anomalies are common (about 29% with cleft lip): congenital heart disease (H&P, ECG, Hct, SpO₂, CXR, echo; cardiology if symptomatic), subglottic stenosis (may need preop tracheostomy), Pierre Robin, Treacher Collins, Apert, Goldenhar, Klippel-Feil; review old anesthetic records; plan fiberoptic or video laryngoscopy for a suspected difficult airway, elective tracheostomy under local for severe abnormality, and ICU for difficult airways or severe OSA after palatal surgery. Chronic otitis (treat first), possible chronic aspiration; postpone about 2 weeks for an acute URI. Feeding problems (assess growth); breast milk until 4 h and clears until 2 h before. Speech delay and hearing loss in older children; many need repeated surgery (play therapy, psychological support). Iron deficiency anemia is common (Hct). Under 9 months rarely need premedication; older: midazolam 0.5–0.75 mg/kg PO or intranasal dexmedetomidine 1–2 mcg/kg; parent-present induction if no difficult airway; acetaminophen 15 mg/kg PO (2–12 years).",
+    room: "OR at 75–80°F (24–27°C), forced-air warmer. Standard monitors (precordial stethoscope over the left chest when the table is turned 180°). IV 18–22 gauge × 1; 4-2-1 maintenance; blood loss replaced 3:1 with crystalloid or 1:1 with colloid (5% albumin); transfusion rarely needed. Oral RAE tube, spare styletted tube, throat pack, Dingman gag, suction. Nasal RAE tubes available.",
+    airway:
+      "GETA. Usually inhalational induction (sevoflurane ± N₂O/O₂) breathing spontaneously; treat obstruction with positive pressure and jaw thrust ± oral airway; expect difficult laryngoscopy with a large prepalatal cleft. Oral RAE tube secured in the midline of the lower lip. Difficult airway: fiberoptic or video laryngoscopy (IV glycopyrrolate and nebulized local anesthetic, counted toward the maximum local anesthetic dose); no relaxant until the tube is in; preop dexamethasone 0.5 mg/kg IV to reduce palatal edema with a small posterior pharynx. After induction, morphine 0.1 mg/kg or hydromorphone 0.01 mg/kg and IV acetaminophen 10–15 mg/kg. Choose nasal RAE when the lips will be held closed by a switch-flap pedicle.",
+    maintenance:
+      "Standard pediatric maintenance ± relaxant in a shared airway. The Dingman gag can compress the tube or push it endobronchial (check PIP before and after placement); neck flexion moves the tube down, extension can extubate: recheck ventilation and equal breath sounds after every position change; suture the tube to the alveolar ridge for complex maxillofacial work. Epinephrine (usually in lidocaine) infiltration reduces bleeding but can cause dysrhythmias (confirm the maximum local anesthetic dose with the surgeon). Moderate airway fire risk: lower FiO₂; throat pack if the leak is large (about 18 cm H₂O or more). Throat pack placement and removal can extubate; keep connections firm. Before extubation remove the pack, consider laryngoscopy to clear blood and clots, use a tongue stitch after palate surgery if needed, and extubate in the lateral (tonsillar) position.",
+    positioning:
+      "Supine, table rotated 90°–180°; head turned for ear cartilage harvest when needed; tube secured for the field.",
+    concerns:
+      "Airway obstruction with the lips held closed by a pedicle or nasal packing after rhinoplasty (obligatory mouth breathing), flap disruption by agitation or wide mouth opening, retained throat pack.",
+    postop:
+      "Remove the throat pack; consider an oropharyngeal airway; avoid oversedation after an Abbe-Estlander repair (airway obstruction); elbow restraints in young children. Watch for a retained throat pack, airway edema and croup (cool humidified O₂ or racemic epinephrine 2.25%, 0.5 mL in 3 mL saline; dexamethasone 0.5 mg/kg IV for posterior pharyngeal edema), bleeding and OSA. Aim for mild sedation without obstruction (crying raises bleeding and strains repairs). Acetaminophen 10–15 mg/kg PO or IV (or 20–30 mg/kg PR) every 6 h; lorazepam 0.01 mg/kg IV every 6 h; nurse-run hydromorphone 1 mcg/kg/h with 2 mcg/kg every 10 min for breakthrough, or fentanyl 1 mcg/kg, morphine 0.05–0.1 mg/kg every 2–3 h, hydromorphone 0.005–0.01 mg/kg every 2–4 h, hydrocodone/acetaminophen elixir 0.15 mg/kg every 6 h.",
+    sources: ["jaffe6-12.8"],
+    related: [
+      "setup-cleft-lip-repair",
+      "setup-rhinoplasty",
+      "setup-alveolar-bone-graft",
+    ],
+  },
+  {
+    id: "setup-otoplasty",
+    title:
+      "Otoplasty and microtia reconstruction (rib cartilage or porous polyethylene framework): case setup",
+    aliases: [
+      "otoplasty",
+      "prominent ear correction",
+      "microtia reconstruction",
+      "ear reconstruction rib graft",
+      "Medpor ear",
+      "hemifacial microsomia ear",
+    ],
+    summary:
+      "Prominent ears are usually an isolated finding in a healthy child; microtia belongs to hemifacial microsomia (small asymmetric jaw and possible difficult intubation), and the rib cartilage harvest risks pneumothorax. The head is turned side to side, so secure the tube.",
+    jaffeSection: "12.8",
+    procedure:
+      "Prominent ears: posterior (occasionally anterior) incision with mattress sutures, cartilage scoring and/or resection to recreate the antihelical fold and reduce projection. Microtia: either a multistage autogenous rib cartilage framework from about age 6–7 (stage 1 framework in a skin pocket with a delicate vacuum drain; lobule transposition 3 months later; framework elevation with skin graft; tragus and conchal excavation), or a one-stage porous polyethylene framework covered by a temporoparietal fascial flap. Table rotated 90° or 180°; oral intubation. Cefazolin 30 mg/kg (up to 2 g). 2–4 h (first microtia stage much longer); blood loss 10–100 mL; head dressing takes 5–10 min. Hematoma, infection, asymmetry under 1%; microtia: pneumothorax or hemothorax, overgrowth 41%. Pain 4. Age 6 and older. Microtia associations: hearing deficit 36.5%, facial nerve weakness 15.2%, cleft lip ± palate 4.3%, urogenital 4%, cardiovascular 2.5%.",
+    preop:
+      "Usually healthy children over 6. Microtia with hemifacial microsomia: assess the jaw and airway, hearing loss (communication), facial nerve weakness, cleft, urogenital and cardiac anomalies. Anesthetic considerations follow Jaffe's ear surgery section (3.0; see the tympanomastoidectomy page).",
+    room: "Standard monitors; IV × 1; 4-2-1 maintenance; blood loss small. Difficult-airway equipment for hemifacial microsomia; chest tube equipment for rib harvest.",
+    airway:
+      "GETA with oral intubation; prepare for difficult intubation with a small asymmetric jaw (video or fiberoptic). Secure the tube well because the head is turned from side to side during the case.",
+    maintenance:
+      "Standard pediatric maintenance; keep the patient asleep and still for the 5–10 min head dressing; watch for pneumothorax during rib cartilage harvest (rising airway pressure, falling SpO₂).",
+    positioning:
+      "Supine, table rotated 90° or 180°, head turned from side to side (tube and eyes protected); chest prepped for rib harvest in microtia stage 1.",
+    concerns:
+      "Tube displacement with head turning, difficult airway in hemifacial microsomia, pneumothorax or hemothorax from rib harvest, hematoma under the dressing.",
+    postop:
+      "PACU then ward; protect the head dressing and drain; CXR if pneumothorax is suspected after rib harvest; standard pediatric analgesia.",
+    sources: ["jaffe6-12.8", "jaffe6-3.0"],
+    related: [
+      "setup-tympanomastoidectomy",
+      "setup-cochlear-implant",
+      "setup-cleft-lip-repair",
     ],
   },
 ];

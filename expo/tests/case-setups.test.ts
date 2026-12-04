@@ -1284,3 +1284,20 @@ test("M-J12.7 pediatric orthopedic setups carry Jaffe's key facts", () => {
   assert.ok(g("setup-foot-tendon-transfer").sources.includes("jaffe6-12.7"));
   assert.equal(caseSetups.filter((x) => x.jaffeSection === "12.7").length, 20);
 });
+
+test("M-J12.8 craniofacial setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(g("setup-palatoplasty").procedure, /30%/);
+  assert.match(g("setup-cleft-lip-repair").summary, /rule of 10s/);
+  assert.match(
+    g("setup-craniofacial-advancement").maintenance,
+    /MAP 50–60 mm Hg/,
+  );
+  assert.match(
+    g("setup-craniosynostosis").maintenance,
+    /50 mg\/kg then 5 mg\/kg\/h/,
+  );
+  assert.ok(g("setup-craniosynostosis").sources.includes("jaffe6-12.8"));
+  assert.ok(g("setup-otoplasty").sources.includes("jaffe6-3.0"));
+  assert.equal(caseSetups.filter((x) => x.jaffeSection === "12.8").length, 7);
+});
