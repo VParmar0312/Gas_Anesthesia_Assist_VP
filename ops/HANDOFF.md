@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-04, forty-seventh run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-04, forty-eighth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -23,50 +23,38 @@ studio-hq PORTFOLIO and OWNER-QUEUE, and tell me the next row.
 
 ## 2. Where things stand
 
-Run `python3 scripts/ledger.py summary` for the live table. On 4 December 2026 (end of the forty-seventh run): **192
+Run `python3 scripts/ledger.py summary` for the live table. On 4 December 2026 (end of the forty-eighth run): **194
 of 546 rows done** (A 7/7, 0 8/8, B 26/60 with B-29b in progress, C 1/26, D 39/50, E 3/37, G 41/45, H 31/41 with
-H-39 blocked on the owner, K 1/15, M 32/59, V 3/98; the rest not started).
+H-39 blocked on the owner, K 1/15, M 34/59, V 3/98; the rest not started).
 
 **Branch:** `main` holds all work (D-33): fast-forwarded to `claude/zen-hamilton-kczdm1` at the end of the
-forty-seventh run, after the checks in §3 passed. Start new branches from `main`.
+forty-eighth run, after the checks in §3 passed. Start new branches from `main`.
 
-**This run (no new owner answers):** M-J9.0 (urology) **done**: 16 setups (cystoscopy and TURBT, ureteroscopy,
-percutaneous nephrolithotomy, TURP, open and robotic prostatectomy, open and laparoscopic nephrectomy, pyeloplasty,
-cystectomy, open bladder operations, inguinal, penile, scrotal, perineal and vaginal urologic operations; source
-`jaffe6-9.0`). M-J10.1 (hand surgery) **done**: 13 setups (Darrach, rheumatoid wrist synovectomy, MCP/PIP
-arthroplasty, wrist arthrodesis, total wrist replacement, thumb CMC, ganglion, Dupuytren, tendon and nerve repair,
-wrist arthroscopy, carpal tunnel release, wrist and hand fractures, replantation; source `jaffe6-10.1`). Questions and
-values not copied: TESTFLIGHT-REVIEW items 80 and 81 (autonomic hyperreflexia level "above T10", mannitol "20 min
-maximum", cystectomy "fentanyl 100–250 mcg", the 150 mm Hg tourniquet figure, ranitidine).
+**This run (no new owner answers):** M-J10.2 (shoulder and arm) **done**: 7 setups (shoulder arthroscopy, rotator cuff and AC joint, instability, arthroplasty, shoulder girdle trauma, brachial plexus surgery, arm surgery; source `jaffe6-10.2`). M-J10.3 (spine) **done**: 4 setups (microdiscectomy, lateral transpsoas fusion, anterior thoracolumbar and lumbosacral reconstruction; source `jaffe6-10.3`); the 10.3 cervical procedures stay on the existing 1.3 pages (ACDF, posterior cervical). TESTFLIGHT-REVIEW items 82–83 (misprinted interscalene sedation doses not copied; MAP floors and fluid limits quoted as Jaffe's).
 
-`content/caseSetups.ts` holds **271** setups. TESTFLIGHT-REVIEW has 81 items.
+`content/caseSetups.ts` holds **282** setups. TESTFLIGHT-REVIEW has 83 items.
 
 **Siri status:** unchanged: TypeScript core done; B-29b in progress; B-29c onward waits on B-03c and EAS (GAS2-15).
 
 **Open with partial sources:** G-03, G-28 (GAS2-25), G-39a. **Blocked:** G-31 (HQ-02), H-39 (GAS2-27, owner this week).
 
-**Next rows:** M-J10.2 (shoulder and arm). It is in Jaffe file `1824_` (Drive ID `1_VhhQ6QH1KrI4Pez_bB8ANPFKmOmD2NG`,
-pages 1824–1957) from raw pdftotext line about 3064 ("ANESTHESIA IN SHOULDER SURGERY") to the end of that file
-(4171 lines; the last heading is "BRACHIAL PLEXUS SURGERY" at about line 4155), and it continues into `1958_` (Drive ID
-`1EcoMWgic1JXWtXXP-7Oj5HR9w7hlV_1s`). Then M-J10.3 (spine). Read section text from raw pdftotext with
-`scratchpad/jaffe/rng.sh` (recreate if the scratchpad was cleared). H-37 still needs a size decision. E-06, M-05,
-H-01, H-28 to H-32 remain. C waits on the owner (D-36). Filing needs D-22 → B-03c → EAS.
+**Next rows:** M-J10.4 (hip, pelvis and upper leg). It is in Jaffe file `1958_` (Drive ID `1EcoMWgic1JXWtXXP-7Oj5HR9w7hlV_1s`) from raw pdftotext line about 1548 (pelvic ORIF at about 1554) to the end of that file (2504 lines; hip arthroplasty at about 2338, hip arthrodesis at about 2493), continuing in `2042_` (Drive ID `17lpTc2uB37HDnGKGhNtcIHPmHI0W8w2v`). Read section text from raw pdftotext with `scratchpad/jaffe/rng.sh` (recreate if the scratchpad was cleared). H-37 still needs a size decision. E-06, M-05, H-01, H-28 to H-32 remain. C waits on the owner (D-36). Filing needs D-22 → B-03c → EAS.
 
 **Owner side, in progress:** GAS2-15 (EAS), then GAS2-20 (Anthropic); GAS2-27 (unlabeled frames). Do not ask.
-**Content review:** `ops/TESTFLIGHT-REVIEW.md` (81 items).
+**Content review:** `ops/TESTFLIGHT-REVIEW.md` (83 items).
 
-## 3. Starting checks (expected 2026-12-04, end of the forty-seventh run)
+## 3. Starting checks (expected 2026-12-04, end of the forty-eighth run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 423 of 423 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 425 of 425 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
 npm audit                      # 12 findings: 7 moderate, 5 high, 0 critical (B-06a needs Expo SDK upgrades; B-06d)
 cd ..
-python3 scripts/ledger.py summary   # 192 / 546
+python3 scripts/ledger.py summary   # 194 / 546
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
