@@ -871,6 +871,21 @@ Object.assign(sources, {
   },
 });
 
+// M-J10.5 knee surgery (read 4 December 2026; file 2042_).
+Object.assign(sources, {
+  "jaffe6-10.5": {
+    id: "jaffe6-10.5",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., chapter 10.5 (Knee Surgery)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; knee arthroplasty and arthrodesis, patellar fixation and realignment, ligament surgery, arthroscopy, arthrotomy, tendon repair",
+    url: "",
+    checked: "2026-12-04",
+    scope:
+      "Adductor canal, femoral and sciatic blocks, neuraxial dosing, tranexamic acid, tourniquet limits and release, hemophilia factor replacement, rheumatoid assessment, postoperative analgesia",
+  },
+});
+
 // M-J1.4 carotid endarterectomy (read 3 December 2026; file 300_).
 Object.assign(sources, {
   "jaffe6-1.4": {

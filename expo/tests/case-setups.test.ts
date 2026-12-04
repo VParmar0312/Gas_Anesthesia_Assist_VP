@@ -1023,3 +1023,16 @@ test("M-J10.4 hip, pelvis and femur setups carry Jaffe's key facts", () => {
   assert.match(g("setup-femoral-im-nail").maintenance, /1\.5–2 h/);
   assert.equal(caseSetups.filter((x) => x.jaffeSection === "10.4").length, 15);
 });
+
+test("M-J10.5 knee setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(g("setup-total-knee-arthroplasty").airway, /0\.2% at 10 mL\/h/);
+  assert.match(
+    g("setup-total-knee-arthroplasty").maintenance,
+    /30 min reperfusion/,
+  );
+  assert.match(g("setup-total-knee-arthroplasty").maintenance, /3–5 min/);
+  assert.match(g("setup-knee-arthrodesis").preop, /target 40%/);
+  assert.doesNotMatch(g("setup-total-knee-arthroplasty").postop, /0\.0125%/);
+  assert.equal(caseSetups.filter((x) => x.jaffeSection === "10.5").length, 8);
+});

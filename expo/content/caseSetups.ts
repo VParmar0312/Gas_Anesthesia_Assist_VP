@@ -10193,7 +10193,7 @@ export const caseSetups: CaseSetup[] = [
     concerns:
       "Cement implantation reaction, venous air embolism, major blood loss, DVT (femoral vein in 80% of DVTs) and PE, sciatic or femoral nerve injury (sciatic: foot drop and weak knee flexion), femur fracture, dislocation, urinary retention.",
     postop:
-      "Intrathecal morphine 0.2–0.3 mg (up to 24 h); epidural 0.0125% bupivacaine 6–8 mL/h with hydromorphone 50 mcg/mL at 100–250 mcg/h (0.2 mg hydromorphone bolus before removal on the morning of day 2; LMWH from 2 h after removal); continuous psoas block with 0.2% ropivacaine or 0.125% bupivacaine at 6–12 mL/h; acetaminophen 1 g every 6 h and celecoxib 200 mg daily from the start; PCA as an alternative or supplement; pain service consult. Hct; CXR if a CVP was placed; urine output.",
+      "Intrathecal morphine 0.2–0.3 mg (up to 24 h); dilute epidural bupivacaine at 6–8 mL/h with hydromorphone 50 mcg/mL at 100–250 mcg/h (0.2 mg hydromorphone bolus before removal on the morning of day 2; LMWH from 2 h after removal); continuous psoas block with 0.2% ropivacaine or 0.125% bupivacaine at 6–12 mL/h; acetaminophen 1 g every 6 h and celecoxib 200 mg daily from the start; PCA as an alternative or supplement; pain service consult. Hct; CXR if a CVP was placed; urine output.",
     sources: ["jaffe6-10.4"],
     related: [
       "setup-hip-fracture",
@@ -10223,7 +10223,7 @@ export const caseSetups: CaseSetup[] = [
     concerns:
       "Cement implantation reaction, venous air embolism, major blood loss, DVT (femoral vein in 80% of DVTs) and PE, sciatic or femoral nerve injury (sciatic: foot drop and weak knee flexion), femur fracture, dislocation, urinary retention.",
     postop:
-      "Intrathecal morphine 0.2–0.3 mg (up to 24 h); epidural 0.0125% bupivacaine 6–8 mL/h with hydromorphone 50 mcg/mL at 100–250 mcg/h (0.2 mg hydromorphone bolus before removal on the morning of day 2; LMWH from 2 h after removal); continuous psoas block with 0.2% ropivacaine or 0.125% bupivacaine at 6–12 mL/h; acetaminophen 1 g every 6 h and celecoxib 200 mg daily from the start; PCA as an alternative or supplement; pain service consult. Hct; CXR if a CVP was placed; urine output.",
+      "Intrathecal morphine 0.2–0.3 mg (up to 24 h); dilute epidural bupivacaine at 6–8 mL/h with hydromorphone 50 mcg/mL at 100–250 mcg/h (0.2 mg hydromorphone bolus before removal on the morning of day 2; LMWH from 2 h after removal); continuous psoas block with 0.2% ropivacaine or 0.125% bupivacaine at 6–12 mL/h; acetaminophen 1 g every 6 h and celecoxib 200 mg daily from the start; PCA as an alternative or supplement; pain service consult. Hct; CXR if a CVP was placed; urine output.",
     sources: ["jaffe6-10.4"],
     related: ["setup-total-hip-arthroplasty", "setup-hip-synovectomy"],
   },
@@ -10254,7 +10254,7 @@ export const caseSetups: CaseSetup[] = [
     concerns:
       "Cement implantation reaction, venous air embolism, major blood loss, DVT (femoral vein in 80% of DVTs) and PE, sciatic or femoral nerve injury (sciatic: foot drop and weak knee flexion), femur fracture, dislocation, urinary retention.",
     postop:
-      "Intrathecal morphine 0.2–0.3 mg (up to 24 h); epidural 0.0125% bupivacaine 6–8 mL/h with hydromorphone 50 mcg/mL at 100–250 mcg/h (0.2 mg hydromorphone bolus before removal on the morning of day 2; LMWH from 2 h after removal); continuous psoas block with 0.2% ropivacaine or 0.125% bupivacaine at 6–12 mL/h; acetaminophen 1 g every 6 h and celecoxib 200 mg daily from the start; PCA as an alternative or supplement; pain service consult. Hct; CXR if a CVP was placed; urine output.",
+      "Intrathecal morphine 0.2–0.3 mg (up to 24 h); dilute epidural bupivacaine at 6–8 mL/h with hydromorphone 50 mcg/mL at 100–250 mcg/h (0.2 mg hydromorphone bolus before removal on the morning of day 2; LMWH from 2 h after removal); continuous psoas block with 0.2% ropivacaine or 0.125% bupivacaine at 6–12 mL/h; acetaminophen 1 g every 6 h and celecoxib 200 mg daily from the start; PCA as an alternative or supplement; pain service consult. Hct; CXR if a CVP was placed; urine output.",
     sources: ["jaffe6-10.4"],
     related: ["setup-total-hip-arthroplasty", "setup-hip-arthrodesis"],
   },
@@ -10461,6 +10461,281 @@ export const caseSetups: CaseSetup[] = [
       "setup-femoral-im-nail",
       "setup-damage-control-laparotomy",
       "hemorrhage",
+    ],
+  },
+  {
+    id: "setup-total-knee-arthroplasty",
+    title:
+      "Knee arthroplasty (total, unicompartmental, revision, resection): case setup",
+    aliases: [
+      "total knee arthroplasty",
+      "TKA",
+      "total knee replacement",
+      "TKR",
+      "unicompartmental knee",
+      "partial knee replacement",
+      "revision knee arthroplasty",
+      "knee resection arthroplasty",
+    ],
+    summary:
+      "GA or spinal with a continuous adductor canal block (Jaffe's preferred approach), tranexamic acid at incision and closure, tourniquet; expect hypotension and 1–2 U of bleeding in the hour after tourniquet release.",
+    jaffeSection: "10.5",
+    procedure:
+      "Arthrotomy with saw cuts and metal and plastic components, cemented or not; unicompartmental for one compartment; revisions remove and replace components (special tools for cement); resection arthroplasty removes infected components without replacement. Supine, anterior or anteromedial incision, ± tourniquet, ± SCDs. Cefazolin 2 g IV every 6–8 h for 24 h. Primary 2 h, 300–500 mL; revision 3–4 h or more, 500–1000 mL; resection about 3 h; flaps for infected or complex revisions. Bulky dressing or splint; CPM from PACU or ward. DVT 50–75% without and 2–3% with prophylaxis; PE 1–7%; patellar subluxation 20%; superficial wound necrosis 10–15%; infection 1% (5–10% with rheumatoid, psoriatic arthritis or diabetes); peroneal nerve injury 1–5%; pain score 7–9.",
+    preop:
+      "Trauma (often young and healthy, e.g., sports injuries) and osteoarthritis (often elderly: tailor to comorbidity) are the main groups; also rheumatoid and other inflammatory arthritis (effusions, rare fibrosis, cricoarytenoid narrowing and hoarseness, TMJ and cervical disease complicating the airway; pericardial effusion, valve fibrosis, conduction defects, aortic regurgitation; cervical root compression: check stability, then neck motion for nerve or vertebral artery compression; lateral neck films for atlanto-occipital stability and spurs) and hemophilia (arthropathy from joint bleeds). Poor exercise tolerance may need dobutamine stress echo or thallium imaging. Hemophilia: restore factors before surgery (1 U/kg of concentrate raises activity about 2%; target 40%); prothrombin complex concentrate treats hemophilia B but not A and can trigger DIC; about 10% develop inhibitors (hematologist-led care). Pain and stiff joints make positioning and blocks hard. ECG; Hct. Standard premedication; femoral block at the inguinal ligament with 1.5% lidocaine with epinephrine 10 mL relieves preop patellar pain; preemptive gabapentin 300 mg, celecoxib 200 mg and acetaminophen 1 g; aprepitant 40 mg for severe PONV history.",
+    room: "Standard monitors ± arterial line and CVP (when the trend will change care; ScvO₂, PA catheter or TEE in special cases). IV 14–16 gauge × 1; balanced salt at maintenance, plus a 5–10 mL/kg bolus before tourniquet deflation. Tourniquet; forced-air warming and fluid warmer; ultrasound for blocks.",
+    airway:
+      "Regional is often preferred (less blood loss and DVT, little respiratory impairment, good analgesia); rheumatoid disease rarely involves the lumbar spine, but assess the airway for fiberoptic needs. Continuous peripheral blocks (adductor canal or femoral) match epidural outcomes with fewer side effects (retention, hypotension, dysesthesia); femoral plus sciatic beats femoral alone for the first 36 h; 20 mL 0.5% bupivacaine or 0.75% ropivacaine per nerve; a nerve block still needs GA or spinal for surgery. Continuous adductor canal: 30 mL 0.5% ropivacaine with epinephrine 1:200,000, then 0.2% at 10 mL/h from recovery (Jaffe's preferred approach for knee replacement, with GA and local infiltration). Neuraxial: S2 to T12 (T8 with tourniquet), full motor block for prosthesis or patella fixation; spinal 0.75% bupivacaine 12.5–15 mg with morphine 0.2 mg; epidural 2% lidocaine with epinephrine 1:200,000 15–20 mL in divided doses (not with postop warfarin). Younger patients have more spinal headache. GA: standard induction with a normal airway.",
+    maintenance:
+      "Standard maintenance; relaxation helps prosthesis placement. Tranexamic acid 10–15 mg/kg before incision and again at closure cuts total blood loss by about 500 mL without raising DVT or PE (caution with coronary stents). Hemophilia infusions: 1.5 U/kg/h for hemophilia A and von Willebrand disease, 0.75 U/kg/h for hemophilia B. Normothermia. Tourniquet about 100 mm Hg above systolic, maximum 2 h, then 30 min reperfusion if more time is needed; deflation near emergence drops MAP about 20% and brings 1–2 U of blood loss over the next hour (more if the posterior tibial artery was injured): give 5–10 mL/kg crystalloid and avoid under-resuscitation; with moderate to severe lung disease keep ventilation controlled for 3–5 min after deflation to clear the lactate load. Ondansetron 4 mg and dexamethasone 4 mg IV.",
+    positioning:
+      "Supine (prone for Achilles repair); meticulous padding of the limbs in rheumatoid patients; check and pad pressure points and protect the eyes. Arthroscopy: thigh holder with the foot of the table dropped to 90°.",
+    concerns:
+      "Posterior tibial artery injury and hemorrhage (watch drain output), peroneal nerve palsy (foot drop: examine and tell the surgeon), tourniquet nerve injury and post-tourniquet syndrome (edematous, pale, weak limb), tourniquet-release hypotension, DVT and PE, fat embolism (rare).",
+    postop:
+      "Epidural dilute bupivacaine at 6–8 mL/h with hydromorphone 50 mcg/mL at 100–250 mcg/h (0.2 mg hydromorphone bolus before removal on day 2; LMWH 2 h after removal) or intrathecal morphine 0.2–0.3 mg (up to 24 h). Single-shot femoral or femoral-sciatic blocks (20 mL 0.5% bupivacaine or 30 mL 0.5% ropivacaine) preop or as rescue; catheters with 0.125% bupivacaine at 6–10 mL/h (anticoagulation may continue; remove by day 2; no Foley needed). Acetaminophen 1 g every 6 h, celecoxib 200 mg daily, oxycodone 5–20 mg PO every 2 h as needed, morphine 0.5–2 mg IV every 3 h as needed; PCA or controlled-release oxycodone in opioid-dependent patients; pain service consult. Hct; coagulopathies need factor replacement for 6–10 days.",
+    sources: ["jaffe6-10.5"],
+    related: [
+      "setup-knee-arthrodesis",
+      "block-adductor-canal",
+      "block-ipack",
+      "block-genicular",
+    ],
+  },
+  {
+    id: "setup-knee-arthrodesis",
+    title: "Knee arthrodesis: case setup",
+    aliases: ["knee fusion", "knee arthrodesis"],
+    summary:
+      "Usually after failed or infected knee replacement: about 3–4 h; blood loss under 100 mL with a tourniquet but 500–1000 mL without one or with intramedullary fixation; high thromboembolism risk.",
+    jaffeSection: "10.5",
+    procedure:
+      "Femur fused to tibia in 0–20° of flexion and slight valgus through a midline incision and parapatellar arthrotomy, with plates and screws, an intramedullary rod or an external fixator; fluoroscopy; tourniquet. Cefazolin 2 g IV every 6–8 h for 24 h. About 3 h (+1 h to remove a knee replacement); blood loss under 100 mL with a tourniquet and local fixation, 500–1000 mL without a tourniquet or with intramedullary fixation; cast or splint while anesthetized. DVT 50–75% without and 10–20% with prophylaxis; PE 1–7%; nonunion 10% (19–44% after failed arthroplasty, up to 50% with Charcot joint); pin tract infection 1–10%; wound infection 5%; urinary retention and UTI common; pain score 9.",
+    preop:
+      "Trauma (often young and healthy, e.g., sports injuries) and osteoarthritis (often elderly: tailor to comorbidity) are the main groups; also rheumatoid and other inflammatory arthritis (effusions, rare fibrosis, cricoarytenoid narrowing and hoarseness, TMJ and cervical disease complicating the airway; pericardial effusion, valve fibrosis, conduction defects, aortic regurgitation; cervical root compression: check stability, then neck motion for nerve or vertebral artery compression; lateral neck films for atlanto-occipital stability and spurs) and hemophilia (arthropathy from joint bleeds). Poor exercise tolerance may need dobutamine stress echo or thallium imaging. Hemophilia: restore factors before surgery (1 U/kg of concentrate raises activity about 2%; target 40%); prothrombin complex concentrate treats hemophilia B but not A and can trigger DIC; about 10% develop inhibitors (hematologist-led care). Pain and stiff joints make positioning and blocks hard. ECG; Hct. Standard premedication; femoral block at the inguinal ligament with 1.5% lidocaine with epinephrine 10 mL relieves preop patellar pain; preemptive gabapentin 300 mg, celecoxib 200 mg and acetaminophen 1 g; aprepitant 40 mg for severe PONV history.",
+    room: "Standard monitors ± arterial line and CVP (when the trend will change care; ScvO₂, PA catheter or TEE in special cases). IV 14–16 gauge × 1; balanced salt at maintenance, plus a 5–10 mL/kg bolus before tourniquet deflation. Tourniquet; forced-air warming and fluid warmer; ultrasound for blocks.",
+    airway:
+      "Regional is often preferred (less blood loss and DVT, little respiratory impairment, good analgesia); rheumatoid disease rarely involves the lumbar spine, but assess the airway for fiberoptic needs. Continuous peripheral blocks (adductor canal or femoral) match epidural outcomes with fewer side effects (retention, hypotension, dysesthesia); femoral plus sciatic beats femoral alone for the first 36 h; 20 mL 0.5% bupivacaine or 0.75% ropivacaine per nerve; a nerve block still needs GA or spinal for surgery. Continuous adductor canal: 30 mL 0.5% ropivacaine with epinephrine 1:200,000, then 0.2% at 10 mL/h from recovery (Jaffe's preferred approach for knee replacement, with GA and local infiltration). Neuraxial: S2 to T12 (T8 with tourniquet), full motor block for prosthesis or patella fixation; spinal 0.75% bupivacaine 12.5–15 mg with morphine 0.2 mg; epidural 2% lidocaine with epinephrine 1:200,000 15–20 mL in divided doses (not with postop warfarin). Younger patients have more spinal headache. GA: standard induction with a normal airway.",
+    maintenance:
+      "Standard maintenance; relaxation helps prosthesis placement. Tranexamic acid 10–15 mg/kg before incision and again at closure cuts total blood loss by about 500 mL without raising DVT or PE (caution with coronary stents). Hemophilia infusions: 1.5 U/kg/h for hemophilia A and von Willebrand disease, 0.75 U/kg/h for hemophilia B. Normothermia. Tourniquet about 100 mm Hg above systolic, maximum 2 h, then 30 min reperfusion if more time is needed; deflation near emergence drops MAP about 20% and brings 1–2 U of blood loss over the next hour (more if the posterior tibial artery was injured): give 5–10 mL/kg crystalloid and avoid under-resuscitation; with moderate to severe lung disease keep ventilation controlled for 3–5 min after deflation to clear the lactate load. Ondansetron 4 mg and dexamethasone 4 mg IV.",
+    positioning:
+      "Supine (prone for Achilles repair); meticulous padding of the limbs in rheumatoid patients; check and pad pressure points and protect the eyes. Arthroscopy: thigh holder with the foot of the table dropped to 90°.",
+    concerns:
+      "Posterior tibial artery injury and hemorrhage (watch drain output), peroneal nerve palsy (foot drop: examine and tell the surgeon), tourniquet nerve injury and post-tourniquet syndrome (edematous, pale, weak limb), tourniquet-release hypotension, DVT and PE, fat embolism (rare).",
+    postop:
+      "Epidural dilute bupivacaine at 6–8 mL/h with hydromorphone 50 mcg/mL at 100–250 mcg/h (0.2 mg hydromorphone bolus before removal on day 2; LMWH 2 h after removal) or intrathecal morphine 0.2–0.3 mg (up to 24 h). Single-shot femoral or femoral-sciatic blocks (20 mL 0.5% bupivacaine or 30 mL 0.5% ropivacaine) preop or as rescue; catheters with 0.125% bupivacaine at 6–10 mL/h (anticoagulation may continue; remove by day 2; no Foley needed). Acetaminophen 1 g every 6 h, celecoxib 200 mg daily, oxycodone 5–20 mg PO every 2 h as needed, morphine 0.5–2 mg IV every 3 h as needed; PCA or controlled-release oxycodone in opioid-dependent patients; pain service consult. Hct; coagulopathies need factor replacement for 6–10 days.",
+    sources: ["jaffe6-10.5"],
+    related: ["setup-total-knee-arthroplasty", "block-adductor-canal"],
+  },
+  {
+    id: "setup-patellar-orif",
+    title: "ORIF of patellar fractures and patellectomy: case setup",
+    aliases: [
+      "patella ORIF",
+      "patellar fracture fixation",
+      "tension band wiring patella",
+      "patellectomy",
+    ],
+    summary:
+      "1.5–2 h with blood loss under 100 mL under tourniquet: spinal (full motor block for fixation) or GA ± femoral or adductor canal block; often after falls.",
+    jaffeSection: "10.5",
+    procedure:
+      "Short incision over the patella, precise reduction of this intra-articular fracture under direct vision, quadriceps retinaculum repaired; fixation with pins, wires and/or screws, or partial or total patellectomy; cast or early motion. Supine; intraop radiographs; tourniquet. Cefazolin 2 g IV (vancomycin or clindamycin if truly penicillin-allergic). 1.5–2 h; blood loss under 100 mL; splint or cast. Late patellofemoral arthritis about 50–60%; DVT about 5%; infection about 5%; union problems 2–5%; stiffness and weakness common; quadriceps strength about 75% of normal after patellectomy; pain score 7. Falls 60%, vehicle crashes 25–35%.",
+    preop:
+      "Trauma (often young and healthy, e.g., sports injuries) and osteoarthritis (often elderly: tailor to comorbidity) are the main groups; also rheumatoid and other inflammatory arthritis (effusions, rare fibrosis, cricoarytenoid narrowing and hoarseness, TMJ and cervical disease complicating the airway; pericardial effusion, valve fibrosis, conduction defects, aortic regurgitation; cervical root compression: check stability, then neck motion for nerve or vertebral artery compression; lateral neck films for atlanto-occipital stability and spurs) and hemophilia (arthropathy from joint bleeds). Poor exercise tolerance may need dobutamine stress echo or thallium imaging. Hemophilia: restore factors before surgery (1 U/kg of concentrate raises activity about 2%; target 40%); prothrombin complex concentrate treats hemophilia B but not A and can trigger DIC; about 10% develop inhibitors (hematologist-led care). Pain and stiff joints make positioning and blocks hard. ECG; Hct. Standard premedication; femoral block at the inguinal ligament with 1.5% lidocaine with epinephrine 10 mL relieves preop patellar pain; preemptive gabapentin 300 mg, celecoxib 200 mg and acetaminophen 1 g; aprepitant 40 mg for severe PONV history.",
+    room: "Standard monitors ± arterial line and CVP (when the trend will change care; ScvO₂, PA catheter or TEE in special cases). IV 14–16 gauge × 1; balanced salt at maintenance, plus a 5–10 mL/kg bolus before tourniquet deflation. Tourniquet; forced-air warming and fluid warmer; ultrasound for blocks.",
+    airway:
+      "Regional is often preferred (less blood loss and DVT, little respiratory impairment, good analgesia); rheumatoid disease rarely involves the lumbar spine, but assess the airway for fiberoptic needs. Continuous peripheral blocks (adductor canal or femoral) match epidural outcomes with fewer side effects (retention, hypotension, dysesthesia); femoral plus sciatic beats femoral alone for the first 36 h; 20 mL 0.5% bupivacaine or 0.75% ropivacaine per nerve; a nerve block still needs GA or spinal for surgery. Continuous adductor canal: 30 mL 0.5% ropivacaine with epinephrine 1:200,000, then 0.2% at 10 mL/h from recovery (Jaffe's preferred approach for knee replacement, with GA and local infiltration). Neuraxial: S2 to T12 (T8 with tourniquet), full motor block for prosthesis or patella fixation; spinal 0.75% bupivacaine 12.5–15 mg with morphine 0.2 mg; epidural 2% lidocaine with epinephrine 1:200,000 15–20 mL in divided doses (not with postop warfarin). Younger patients have more spinal headache. GA: standard induction with a normal airway.",
+    maintenance:
+      "Standard maintenance; relaxation helps prosthesis placement. Tranexamic acid 10–15 mg/kg before incision and again at closure cuts total blood loss by about 500 mL without raising DVT or PE (caution with coronary stents). Hemophilia infusions: 1.5 U/kg/h for hemophilia A and von Willebrand disease, 0.75 U/kg/h for hemophilia B. Normothermia. Tourniquet about 100 mm Hg above systolic, maximum 2 h, then 30 min reperfusion if more time is needed; deflation near emergence drops MAP about 20% and brings 1–2 U of blood loss over the next hour (more if the posterior tibial artery was injured): give 5–10 mL/kg crystalloid and avoid under-resuscitation; with moderate to severe lung disease keep ventilation controlled for 3–5 min after deflation to clear the lactate load. Ondansetron 4 mg and dexamethasone 4 mg IV.",
+    positioning:
+      "Supine (prone for Achilles repair); meticulous padding of the limbs in rheumatoid patients; check and pad pressure points and protect the eyes. Arthroscopy: thigh holder with the foot of the table dropped to 90°.",
+    concerns:
+      "Posterior tibial artery injury and hemorrhage (watch drain output), peroneal nerve palsy (foot drop: examine and tell the surgeon), tourniquet nerve injury and post-tourniquet syndrome (edematous, pale, weak limb), tourniquet-release hypotension, DVT and PE, fat embolism (rare).",
+    postop:
+      "Epidural dilute bupivacaine at 6–8 mL/h with hydromorphone 50 mcg/mL at 100–250 mcg/h (0.2 mg hydromorphone bolus before removal on day 2; LMWH 2 h after removal) or intrathecal morphine 0.2–0.3 mg (up to 24 h). Single-shot femoral or femoral-sciatic blocks (20 mL 0.5% bupivacaine or 30 mL 0.5% ropivacaine) preop or as rescue; catheters with 0.125% bupivacaine at 6–10 mL/h (anticoagulation may continue; remove by day 2; no Foley needed). Acetaminophen 1 g every 6 h, celecoxib 200 mg daily, oxycodone 5–20 mg PO every 2 h as needed, morphine 0.5–2 mg IV every 3 h as needed; PCA or controlled-release oxycodone in opioid-dependent patients; pain service consult. Hct; coagulopathies need factor replacement for 6–10 days.",
+    sources: ["jaffe6-10.5"],
+    related: [
+      "setup-total-knee-arthroplasty",
+      "block-femoral",
+      "block-adductor-canal",
+    ],
+  },
+  {
+    id: "setup-acl-reconstruction",
+    title:
+      "Knee ligament repair or reconstruction (ACL, PCL, collateral): case setup",
+    aliases: [
+      "ACL reconstruction",
+      "anterior cruciate ligament reconstruction",
+      "PCL reconstruction",
+      "MCL repair",
+      "collateral ligament repair",
+      "knee ligament reconstruction",
+    ],
+    summary:
+      "About 2 h, usually young healthy trauma patients, often arthroscopically assisted under tourniquet: GA or spinal with an adductor canal or femoral block; home or overnight.",
+    jaffeSection: "10.5",
+    procedure:
+      "Collateral ligaments are repaired by direct suture or stapled to bone through an incision over the ligament; cruciate tears are repaired only with bony avulsion (anterior parapatellar arthrotomy for ACL, posteromedial for PCL); intrasubstance cruciate tears are reconstructed with patellar or semitendinosus tendon autograft, allograft or synthetic graft, usually arthroscopically assisted with drill guides and screws. Supine; tourniquet. Cefazolin 2 g IV (vancomycin or clindamycin if truly penicillin-allergic). About 2 h; blood loss about 100 mL; splint or cast while anesthetized; PACU to room or home. Infection under 1%; thrombophlebitis under 5%; pain score 4 (collateral) to 7 (cruciate).",
+    preop:
+      "Trauma (often young and healthy, e.g., sports injuries) and osteoarthritis (often elderly: tailor to comorbidity) are the main groups; also rheumatoid and other inflammatory arthritis (effusions, rare fibrosis, cricoarytenoid narrowing and hoarseness, TMJ and cervical disease complicating the airway; pericardial effusion, valve fibrosis, conduction defects, aortic regurgitation; cervical root compression: check stability, then neck motion for nerve or vertebral artery compression; lateral neck films for atlanto-occipital stability and spurs) and hemophilia (arthropathy from joint bleeds). Poor exercise tolerance may need dobutamine stress echo or thallium imaging. Hemophilia: restore factors before surgery (1 U/kg of concentrate raises activity about 2%; target 40%); prothrombin complex concentrate treats hemophilia B but not A and can trigger DIC; about 10% develop inhibitors (hematologist-led care). Pain and stiff joints make positioning and blocks hard. ECG; Hct. Standard premedication; femoral block at the inguinal ligament with 1.5% lidocaine with epinephrine 10 mL relieves preop patellar pain; preemptive gabapentin 300 mg, celecoxib 200 mg and acetaminophen 1 g; aprepitant 40 mg for severe PONV history.",
+    room: "Standard monitors ± arterial line and CVP (when the trend will change care; ScvO₂, PA catheter or TEE in special cases). IV 14–16 gauge × 1; balanced salt at maintenance, plus a 5–10 mL/kg bolus before tourniquet deflation. Tourniquet; forced-air warming and fluid warmer; ultrasound for blocks.",
+    airway:
+      "Regional is often preferred (less blood loss and DVT, little respiratory impairment, good analgesia); rheumatoid disease rarely involves the lumbar spine, but assess the airway for fiberoptic needs. Continuous peripheral blocks (adductor canal or femoral) match epidural outcomes with fewer side effects (retention, hypotension, dysesthesia); femoral plus sciatic beats femoral alone for the first 36 h; 20 mL 0.5% bupivacaine or 0.75% ropivacaine per nerve; a nerve block still needs GA or spinal for surgery. Continuous adductor canal: 30 mL 0.5% ropivacaine with epinephrine 1:200,000, then 0.2% at 10 mL/h from recovery (Jaffe's preferred approach for knee replacement, with GA and local infiltration). Neuraxial: S2 to T12 (T8 with tourniquet), full motor block for prosthesis or patella fixation; spinal 0.75% bupivacaine 12.5–15 mg with morphine 0.2 mg; epidural 2% lidocaine with epinephrine 1:200,000 15–20 mL in divided doses (not with postop warfarin). Younger patients have more spinal headache. GA: standard induction with a normal airway.",
+    maintenance:
+      "Standard maintenance; relaxation helps prosthesis placement. Tranexamic acid 10–15 mg/kg before incision and again at closure cuts total blood loss by about 500 mL without raising DVT or PE (caution with coronary stents). Hemophilia infusions: 1.5 U/kg/h for hemophilia A and von Willebrand disease, 0.75 U/kg/h for hemophilia B. Normothermia. Tourniquet about 100 mm Hg above systolic, maximum 2 h, then 30 min reperfusion if more time is needed; deflation near emergence drops MAP about 20% and brings 1–2 U of blood loss over the next hour (more if the posterior tibial artery was injured): give 5–10 mL/kg crystalloid and avoid under-resuscitation; with moderate to severe lung disease keep ventilation controlled for 3–5 min after deflation to clear the lactate load. Ondansetron 4 mg and dexamethasone 4 mg IV.",
+    positioning:
+      "Supine (prone for Achilles repair); meticulous padding of the limbs in rheumatoid patients; check and pad pressure points and protect the eyes. Arthroscopy: thigh holder with the foot of the table dropped to 90°.",
+    concerns:
+      "Posterior tibial artery injury and hemorrhage (watch drain output), peroneal nerve palsy (foot drop: examine and tell the surgeon), tourniquet nerve injury and post-tourniquet syndrome (edematous, pale, weak limb), tourniquet-release hypotension, DVT and PE, fat embolism (rare).",
+    postop:
+      "Epidural dilute bupivacaine at 6–8 mL/h with hydromorphone 50 mcg/mL at 100–250 mcg/h (0.2 mg hydromorphone bolus before removal on day 2; LMWH 2 h after removal) or intrathecal morphine 0.2–0.3 mg (up to 24 h). Single-shot femoral or femoral-sciatic blocks (20 mL 0.5% bupivacaine or 30 mL 0.5% ropivacaine) preop or as rescue; catheters with 0.125% bupivacaine at 6–10 mL/h (anticoagulation may continue; remove by day 2; no Foley needed). Acetaminophen 1 g every 6 h, celecoxib 200 mg daily, oxycodone 5–20 mg PO every 2 h as needed, morphine 0.5–2 mg IV every 3 h as needed; PCA or controlled-release oxycodone in opioid-dependent patients; pain service consult. Hct; coagulopathies need factor replacement for 6–10 days.",
+    sources: ["jaffe6-10.5"],
+    related: [
+      "setup-knee-arthroscopy",
+      "block-adductor-canal",
+      "block-femoral",
+    ],
+  },
+  {
+    id: "setup-patellar-realignment",
+    title: "Patellar realignment and tibial tubercle transfer: case setup",
+    aliases: [
+      "patellar realignment",
+      "lateral release",
+      "medial retinacular reefing",
+      "tibial tubercle transfer",
+      "Fulkerson osteotomy",
+      "patellar instability surgery",
+    ],
+    summary:
+      "1–1.5 h under tourniquet for chronic patellar instability: GA or spinal ± adductor canal block; watch for compartment syndrome after tubercle transfer.",
+    jaffeSection: "10.5",
+    procedure:
+      "Lateral retinacular release and medial reefing; for severe malalignment the tibial tubercle is cut with a distal bone pedicle, rotated medially and screwed in place; many surgeons add an anterior compartment fasciotomy to prevent compartment syndrome. Supine; anteromedial or anterolateral incision; tourniquet. Cefazolin 2 g IV (vancomycin or clindamycin if truly penicillin-allergic). 1 h (realignment), 1.5 h (tubercle transfer); blood loss 50–100 mL; splint or cast while anesthetized after transfer. Hemarthrosis 100% after realignment; redislocation 20–25%; thrombophlebitis 10–20%; compartment syndrome under 1%; pain score 6–7. Trauma 70%, congenital 30%.",
+    preop:
+      "Trauma (often young and healthy, e.g., sports injuries) and osteoarthritis (often elderly: tailor to comorbidity) are the main groups; also rheumatoid and other inflammatory arthritis (effusions, rare fibrosis, cricoarytenoid narrowing and hoarseness, TMJ and cervical disease complicating the airway; pericardial effusion, valve fibrosis, conduction defects, aortic regurgitation; cervical root compression: check stability, then neck motion for nerve or vertebral artery compression; lateral neck films for atlanto-occipital stability and spurs) and hemophilia (arthropathy from joint bleeds). Poor exercise tolerance may need dobutamine stress echo or thallium imaging. Hemophilia: restore factors before surgery (1 U/kg of concentrate raises activity about 2%; target 40%); prothrombin complex concentrate treats hemophilia B but not A and can trigger DIC; about 10% develop inhibitors (hematologist-led care). Pain and stiff joints make positioning and blocks hard. ECG; Hct. Standard premedication; femoral block at the inguinal ligament with 1.5% lidocaine with epinephrine 10 mL relieves preop patellar pain; preemptive gabapentin 300 mg, celecoxib 200 mg and acetaminophen 1 g; aprepitant 40 mg for severe PONV history.",
+    room: "Standard monitors ± arterial line and CVP (when the trend will change care; ScvO₂, PA catheter or TEE in special cases). IV 14–16 gauge × 1; balanced salt at maintenance, plus a 5–10 mL/kg bolus before tourniquet deflation. Tourniquet; forced-air warming and fluid warmer; ultrasound for blocks.",
+    airway:
+      "Regional is often preferred (less blood loss and DVT, little respiratory impairment, good analgesia); rheumatoid disease rarely involves the lumbar spine, but assess the airway for fiberoptic needs. Continuous peripheral blocks (adductor canal or femoral) match epidural outcomes with fewer side effects (retention, hypotension, dysesthesia); femoral plus sciatic beats femoral alone for the first 36 h; 20 mL 0.5% bupivacaine or 0.75% ropivacaine per nerve; a nerve block still needs GA or spinal for surgery. Continuous adductor canal: 30 mL 0.5% ropivacaine with epinephrine 1:200,000, then 0.2% at 10 mL/h from recovery (Jaffe's preferred approach for knee replacement, with GA and local infiltration). Neuraxial: S2 to T12 (T8 with tourniquet), full motor block for prosthesis or patella fixation; spinal 0.75% bupivacaine 12.5–15 mg with morphine 0.2 mg; epidural 2% lidocaine with epinephrine 1:200,000 15–20 mL in divided doses (not with postop warfarin). Younger patients have more spinal headache. GA: standard induction with a normal airway.",
+    maintenance:
+      "Standard maintenance; relaxation helps prosthesis placement. Tranexamic acid 10–15 mg/kg before incision and again at closure cuts total blood loss by about 500 mL without raising DVT or PE (caution with coronary stents). Hemophilia infusions: 1.5 U/kg/h for hemophilia A and von Willebrand disease, 0.75 U/kg/h for hemophilia B. Normothermia. Tourniquet about 100 mm Hg above systolic, maximum 2 h, then 30 min reperfusion if more time is needed; deflation near emergence drops MAP about 20% and brings 1–2 U of blood loss over the next hour (more if the posterior tibial artery was injured): give 5–10 mL/kg crystalloid and avoid under-resuscitation; with moderate to severe lung disease keep ventilation controlled for 3–5 min after deflation to clear the lactate load. Ondansetron 4 mg and dexamethasone 4 mg IV.",
+    positioning:
+      "Supine (prone for Achilles repair); meticulous padding of the limbs in rheumatoid patients; check and pad pressure points and protect the eyes. Arthroscopy: thigh holder with the foot of the table dropped to 90°.",
+    concerns:
+      "Posterior tibial artery injury and hemorrhage (watch drain output), peroneal nerve palsy (foot drop: examine and tell the surgeon), tourniquet nerve injury and post-tourniquet syndrome (edematous, pale, weak limb), tourniquet-release hypotension, DVT and PE, fat embolism (rare).",
+    postop:
+      "Epidural dilute bupivacaine at 6–8 mL/h with hydromorphone 50 mcg/mL at 100–250 mcg/h (0.2 mg hydromorphone bolus before removal on day 2; LMWH 2 h after removal) or intrathecal morphine 0.2–0.3 mg (up to 24 h). Single-shot femoral or femoral-sciatic blocks (20 mL 0.5% bupivacaine or 30 mL 0.5% ropivacaine) preop or as rescue; catheters with 0.125% bupivacaine at 6–10 mL/h (anticoagulation may continue; remove by day 2; no Foley needed). Acetaminophen 1 g every 6 h, celecoxib 200 mg daily, oxycodone 5–20 mg PO every 2 h as needed, morphine 0.5–2 mg IV every 3 h as needed; PCA or controlled-release oxycodone in opioid-dependent patients; pain service consult. Hct; coagulopathies need factor replacement for 6–10 days.",
+    sources: ["jaffe6-10.5"],
+    related: [
+      "setup-acl-reconstruction",
+      "setup-knee-arthroscopy",
+      "block-adductor-canal",
+    ],
+  },
+  {
+    id: "setup-knee-arthroscopy",
+    title:
+      "Knee arthroscopy (diagnostic, meniscectomy, debridement): case setup",
+    aliases: [
+      "knee arthroscopy",
+      "arthroscopic meniscectomy",
+      "meniscus repair",
+      "knee debridement arthroscopic",
+      "knee scope",
+    ],
+    summary:
+      "Short outpatient case (0.5–2 h) in mostly healthy patients: GA or spinal per Jaffe's knee plan, with local injected into the joint at the end; home from PACU.",
+    jaffeSection: "10.5",
+    procedure:
+      "Anteromedial and anterolateral portals (others as needed) by stab incision and trocars; diagnostic inspection, then meniscectomy, debridement, loose body removal or treatment of osteochondral injury; meniscus repair or cruciate reconstruction may need extra posterior incisions; copious NS or LR irrigation at the end; portals closed with a single suture, compression bandage, often an immobilizer. Supine with a thigh holder and the table foot dropped to 90°; ± tourniquet. Cefazolin 2 g IV (vancomycin or clindamycin if truly penicillin-allergic). Diagnostic about 0.5 h, meniscectomy or debridement 1–2 h, cruciate reconstruction 2–3 h; blood loss minimal; local injected at the end; home from PACU. Hemarthrosis 5–20%; thrombophlebitis under 2%; infection 0.1%; pain score 3–6.",
+    preop:
+      "Trauma (often young and healthy, e.g., sports injuries) and osteoarthritis (often elderly: tailor to comorbidity) are the main groups; also rheumatoid and other inflammatory arthritis (effusions, rare fibrosis, cricoarytenoid narrowing and hoarseness, TMJ and cervical disease complicating the airway; pericardial effusion, valve fibrosis, conduction defects, aortic regurgitation; cervical root compression: check stability, then neck motion for nerve or vertebral artery compression; lateral neck films for atlanto-occipital stability and spurs) and hemophilia (arthropathy from joint bleeds). Poor exercise tolerance may need dobutamine stress echo or thallium imaging. Hemophilia: restore factors before surgery (1 U/kg of concentrate raises activity about 2%; target 40%); prothrombin complex concentrate treats hemophilia B but not A and can trigger DIC; about 10% develop inhibitors (hematologist-led care). Pain and stiff joints make positioning and blocks hard. ECG; Hct. Standard premedication; femoral block at the inguinal ligament with 1.5% lidocaine with epinephrine 10 mL relieves preop patellar pain; preemptive gabapentin 300 mg, celecoxib 200 mg and acetaminophen 1 g; aprepitant 40 mg for severe PONV history.",
+    room: "Standard monitors ± arterial line and CVP (when the trend will change care; ScvO₂, PA catheter or TEE in special cases). IV 14–16 gauge × 1; balanced salt at maintenance, plus a 5–10 mL/kg bolus before tourniquet deflation. Tourniquet; forced-air warming and fluid warmer; ultrasound for blocks.",
+    airway:
+      "Regional is often preferred (less blood loss and DVT, little respiratory impairment, good analgesia); rheumatoid disease rarely involves the lumbar spine, but assess the airway for fiberoptic needs. Continuous peripheral blocks (adductor canal or femoral) match epidural outcomes with fewer side effects (retention, hypotension, dysesthesia); femoral plus sciatic beats femoral alone for the first 36 h; 20 mL 0.5% bupivacaine or 0.75% ropivacaine per nerve; a nerve block still needs GA or spinal for surgery. Continuous adductor canal: 30 mL 0.5% ropivacaine with epinephrine 1:200,000, then 0.2% at 10 mL/h from recovery (Jaffe's preferred approach for knee replacement, with GA and local infiltration). Neuraxial: S2 to T12 (T8 with tourniquet), full motor block for prosthesis or patella fixation; spinal 0.75% bupivacaine 12.5–15 mg with morphine 0.2 mg; epidural 2% lidocaine with epinephrine 1:200,000 15–20 mL in divided doses (not with postop warfarin). Younger patients have more spinal headache. GA: standard induction with a normal airway.",
+    maintenance:
+      "Standard maintenance; relaxation helps prosthesis placement. Tranexamic acid 10–15 mg/kg before incision and again at closure cuts total blood loss by about 500 mL without raising DVT or PE (caution with coronary stents). Hemophilia infusions: 1.5 U/kg/h for hemophilia A and von Willebrand disease, 0.75 U/kg/h for hemophilia B. Normothermia. Tourniquet about 100 mm Hg above systolic, maximum 2 h, then 30 min reperfusion if more time is needed; deflation near emergence drops MAP about 20% and brings 1–2 U of blood loss over the next hour (more if the posterior tibial artery was injured): give 5–10 mL/kg crystalloid and avoid under-resuscitation; with moderate to severe lung disease keep ventilation controlled for 3–5 min after deflation to clear the lactate load. Ondansetron 4 mg and dexamethasone 4 mg IV.",
+    positioning:
+      "Supine (prone for Achilles repair); meticulous padding of the limbs in rheumatoid patients; check and pad pressure points and protect the eyes. Arthroscopy: thigh holder with the foot of the table dropped to 90°.",
+    concerns:
+      "Posterior tibial artery injury and hemorrhage (watch drain output), peroneal nerve palsy (foot drop: examine and tell the surgeon), tourniquet nerve injury and post-tourniquet syndrome (edematous, pale, weak limb), tourniquet-release hypotension, DVT and PE, fat embolism (rare).",
+    postop:
+      "Epidural dilute bupivacaine at 6–8 mL/h with hydromorphone 50 mcg/mL at 100–250 mcg/h (0.2 mg hydromorphone bolus before removal on day 2; LMWH 2 h after removal) or intrathecal morphine 0.2–0.3 mg (up to 24 h). Single-shot femoral or femoral-sciatic blocks (20 mL 0.5% bupivacaine or 30 mL 0.5% ropivacaine) preop or as rescue; catheters with 0.125% bupivacaine at 6–10 mL/h (anticoagulation may continue; remove by day 2; no Foley needed). Acetaminophen 1 g every 6 h, celecoxib 200 mg daily, oxycodone 5–20 mg PO every 2 h as needed, morphine 0.5–2 mg IV every 3 h as needed; PCA or controlled-release oxycodone in opioid-dependent patients; pain service consult. Hct; coagulopathies need factor replacement for 6–10 days.",
+    sources: ["jaffe6-10.5"],
+    related: [
+      "setup-acl-reconstruction",
+      "setup-knee-arthrotomy",
+      "block-adductor-canal",
+    ],
+  },
+  {
+    id: "setup-knee-arthrotomy",
+    title: "Knee arthrotomy (drainage, debridement, synovectomy): case setup",
+    aliases: [
+      "knee arthrotomy",
+      "knee washout",
+      "septic knee",
+      "knee synovectomy",
+      "open knee debridement",
+    ],
+    summary:
+      "1–2 h under tourniquet, often for infection or inflammatory arthritis: neuraxial or GA per the knee plan; infection rates up to 20% after synovectomy.",
+    jaffeSection: "10.5",
+    procedure:
+      "Medial or lateral parapatellar incision with capsulotomy beside the patella for drainage, excision of synovium, meniscus or loose bodies, ligament work or fracture fixation; tight capsular closure; compressive dressing, possible splint and suction drain. Debridement and synovectomy for infection or debris-producing arthropathy. Supine; tourniquet. Cefazolin 2 g IV (vancomycin or clindamycin if truly penicillin-allergic). 1 h (arthrotomy), 2 h (debridement or synovectomy); blood loss about 100 mL; PACU to room. Hemarthrosis 100%; degenerative arthritis 5–20%; stiffness and thrombophlebitis 5%; infection 1%, 10% and 20%; pain score 7–8. Inflammatory arthritis in 20%.",
+    preop:
+      "Trauma (often young and healthy, e.g., sports injuries) and osteoarthritis (often elderly: tailor to comorbidity) are the main groups; also rheumatoid and other inflammatory arthritis (effusions, rare fibrosis, cricoarytenoid narrowing and hoarseness, TMJ and cervical disease complicating the airway; pericardial effusion, valve fibrosis, conduction defects, aortic regurgitation; cervical root compression: check stability, then neck motion for nerve or vertebral artery compression; lateral neck films for atlanto-occipital stability and spurs) and hemophilia (arthropathy from joint bleeds). Poor exercise tolerance may need dobutamine stress echo or thallium imaging. Hemophilia: restore factors before surgery (1 U/kg of concentrate raises activity about 2%; target 40%); prothrombin complex concentrate treats hemophilia B but not A and can trigger DIC; about 10% develop inhibitors (hematologist-led care). Pain and stiff joints make positioning and blocks hard. ECG; Hct. Standard premedication; femoral block at the inguinal ligament with 1.5% lidocaine with epinephrine 10 mL relieves preop patellar pain; preemptive gabapentin 300 mg, celecoxib 200 mg and acetaminophen 1 g; aprepitant 40 mg for severe PONV history.",
+    room: "Standard monitors ± arterial line and CVP (when the trend will change care; ScvO₂, PA catheter or TEE in special cases). IV 14–16 gauge × 1; balanced salt at maintenance, plus a 5–10 mL/kg bolus before tourniquet deflation. Tourniquet; forced-air warming and fluid warmer; ultrasound for blocks.",
+    airway:
+      "Regional is often preferred (less blood loss and DVT, little respiratory impairment, good analgesia); rheumatoid disease rarely involves the lumbar spine, but assess the airway for fiberoptic needs. Continuous peripheral blocks (adductor canal or femoral) match epidural outcomes with fewer side effects (retention, hypotension, dysesthesia); femoral plus sciatic beats femoral alone for the first 36 h; 20 mL 0.5% bupivacaine or 0.75% ropivacaine per nerve; a nerve block still needs GA or spinal for surgery. Continuous adductor canal: 30 mL 0.5% ropivacaine with epinephrine 1:200,000, then 0.2% at 10 mL/h from recovery (Jaffe's preferred approach for knee replacement, with GA and local infiltration). Neuraxial: S2 to T12 (T8 with tourniquet), full motor block for prosthesis or patella fixation; spinal 0.75% bupivacaine 12.5–15 mg with morphine 0.2 mg; epidural 2% lidocaine with epinephrine 1:200,000 15–20 mL in divided doses (not with postop warfarin). Younger patients have more spinal headache. GA: standard induction with a normal airway.",
+    maintenance:
+      "Standard maintenance; relaxation helps prosthesis placement. Tranexamic acid 10–15 mg/kg before incision and again at closure cuts total blood loss by about 500 mL without raising DVT or PE (caution with coronary stents). Hemophilia infusions: 1.5 U/kg/h for hemophilia A and von Willebrand disease, 0.75 U/kg/h for hemophilia B. Normothermia. Tourniquet about 100 mm Hg above systolic, maximum 2 h, then 30 min reperfusion if more time is needed; deflation near emergence drops MAP about 20% and brings 1–2 U of blood loss over the next hour (more if the posterior tibial artery was injured): give 5–10 mL/kg crystalloid and avoid under-resuscitation; with moderate to severe lung disease keep ventilation controlled for 3–5 min after deflation to clear the lactate load. Ondansetron 4 mg and dexamethasone 4 mg IV.",
+    positioning:
+      "Supine (prone for Achilles repair); meticulous padding of the limbs in rheumatoid patients; check and pad pressure points and protect the eyes. Arthroscopy: thigh holder with the foot of the table dropped to 90°.",
+    concerns:
+      "Posterior tibial artery injury and hemorrhage (watch drain output), peroneal nerve palsy (foot drop: examine and tell the surgeon), tourniquet nerve injury and post-tourniquet syndrome (edematous, pale, weak limb), tourniquet-release hypotension, DVT and PE, fat embolism (rare).",
+    postop:
+      "Epidural dilute bupivacaine at 6–8 mL/h with hydromorphone 50 mcg/mL at 100–250 mcg/h (0.2 mg hydromorphone bolus before removal on day 2; LMWH 2 h after removal) or intrathecal morphine 0.2–0.3 mg (up to 24 h). Single-shot femoral or femoral-sciatic blocks (20 mL 0.5% bupivacaine or 30 mL 0.5% ropivacaine) preop or as rescue; catheters with 0.125% bupivacaine at 6–10 mL/h (anticoagulation may continue; remove by day 2; no Foley needed). Acetaminophen 1 g every 6 h, celecoxib 200 mg daily, oxycodone 5–20 mg PO every 2 h as needed, morphine 0.5–2 mg IV every 3 h as needed; PCA or controlled-release oxycodone in opioid-dependent patients; pain service consult. Hct; coagulopathies need factor replacement for 6–10 days.",
+    sources: ["jaffe6-10.5"],
+    related: ["setup-knee-arthroscopy", "setup-total-knee-arthroplasty"],
+  },
+  {
+    id: "setup-leg-tendon-repair",
+    title:
+      "Repair of knee and leg tendons (patellar, quadriceps, posterior tibial, Achilles): case setup",
+    aliases: [
+      "Achilles tendon repair",
+      "patellar tendon repair",
+      "quadriceps tendon repair",
+      "posterior tibial tendon repair",
+      "tendon rupture leg",
+    ],
+    summary:
+      "About 1 h under tourniquet; Achilles repair is prone: GA (intubate for prone) or spinal, with adductor canal (saphenous) or popliteal sciatic blocks; cast in equinus before waking.",
+    jaffeSection: "10.5",
+    procedure:
+      "Acute ruptures are sutured end to end with nonabsorbable tendon stitches through a longitudinal incision over the tendon, sometimes augmented with another tendon, synthetic tape or fascia or protected with a wire; the sheath is closed separately. Patellar tendon ruptures are commonest at the knee and Achilles at the ankle. Achilles: prone, incision just medial to the tendon, repair ± gastrocnemius fascial flap, splint or cast in equinus. Supine for posterior tibial and knee tendons; tourniquet. Cefazolin 2 g IV (vancomycin or clindamycin if truly penicillin-allergic). About 1 h; blood loss minimal; splint or cast while anesthetized; home or room. Weakness about 10%; wound slough 5%; Achilles rerupture 5–10%; pain score 3. Associations: obesity, diabetes, inflammatory arthritis.",
+    preop:
+      "Trauma (often young and healthy, e.g., sports injuries) and osteoarthritis (often elderly: tailor to comorbidity) are the main groups; also rheumatoid and other inflammatory arthritis (effusions, rare fibrosis, cricoarytenoid narrowing and hoarseness, TMJ and cervical disease complicating the airway; pericardial effusion, valve fibrosis, conduction defects, aortic regurgitation; cervical root compression: check stability, then neck motion for nerve or vertebral artery compression; lateral neck films for atlanto-occipital stability and spurs) and hemophilia (arthropathy from joint bleeds). Poor exercise tolerance may need dobutamine stress echo or thallium imaging. Hemophilia: restore factors before surgery (1 U/kg of concentrate raises activity about 2%; target 40%); prothrombin complex concentrate treats hemophilia B but not A and can trigger DIC; about 10% develop inhibitors (hematologist-led care). Pain and stiff joints make positioning and blocks hard. ECG; Hct. Standard premedication; femoral block at the inguinal ligament with 1.5% lidocaine with epinephrine 10 mL relieves preop patellar pain; preemptive gabapentin 300 mg, celecoxib 200 mg and acetaminophen 1 g; aprepitant 40 mg for severe PONV history.",
+    room: "Standard monitors ± arterial line and CVP (when the trend will change care; ScvO₂, PA catheter or TEE in special cases). IV 14–16 gauge × 1; balanced salt at maintenance, plus a 5–10 mL/kg bolus before tourniquet deflation. Tourniquet; forced-air warming and fluid warmer; ultrasound for blocks.",
+    airway:
+      "Regional is often preferred (less blood loss and DVT, little respiratory impairment, good analgesia); rheumatoid disease rarely involves the lumbar spine, but assess the airway for fiberoptic needs. Continuous peripheral blocks (adductor canal or femoral) match epidural outcomes with fewer side effects (retention, hypotension, dysesthesia); femoral plus sciatic beats femoral alone for the first 36 h; 20 mL 0.5% bupivacaine or 0.75% ropivacaine per nerve; a nerve block still needs GA or spinal for surgery. Continuous adductor canal: 30 mL 0.5% ropivacaine with epinephrine 1:200,000, then 0.2% at 10 mL/h from recovery (Jaffe's preferred approach for knee replacement, with GA and local infiltration). Neuraxial: S2 to T12 (T8 with tourniquet), full motor block for prosthesis or patella fixation; spinal 0.75% bupivacaine 12.5–15 mg with morphine 0.2 mg; epidural 2% lidocaine with epinephrine 1:200,000 15–20 mL in divided doses (not with postop warfarin). Younger patients have more spinal headache. GA: standard induction with a normal airway. A continuous adductor canal block gives analgesia with minimal motor block during tendon repair (Jaffe).",
+    maintenance:
+      "Standard maintenance; relaxation helps prosthesis placement. Tranexamic acid 10–15 mg/kg before incision and again at closure cuts total blood loss by about 500 mL without raising DVT or PE (caution with coronary stents). Hemophilia infusions: 1.5 U/kg/h for hemophilia A and von Willebrand disease, 0.75 U/kg/h for hemophilia B. Normothermia. Tourniquet about 100 mm Hg above systolic, maximum 2 h, then 30 min reperfusion if more time is needed; deflation near emergence drops MAP about 20% and brings 1–2 U of blood loss over the next hour (more if the posterior tibial artery was injured): give 5–10 mL/kg crystalloid and avoid under-resuscitation; with moderate to severe lung disease keep ventilation controlled for 3–5 min after deflation to clear the lactate load. Ondansetron 4 mg and dexamethasone 4 mg IV.",
+    positioning:
+      "Supine for knee and posterior tibial tendon repairs; prone for Achilles repair; check and pad pressure points and protect the eyes.",
+    concerns:
+      "Posterior tibial artery injury and hemorrhage (watch drain output), peroneal nerve palsy (foot drop: examine and tell the surgeon), tourniquet nerve injury and post-tourniquet syndrome (edematous, pale, weak limb), tourniquet-release hypotension, DVT and PE, fat embolism (rare).",
+    postop:
+      "Epidural dilute bupivacaine at 6–8 mL/h with hydromorphone 50 mcg/mL at 100–250 mcg/h (0.2 mg hydromorphone bolus before removal on day 2; LMWH 2 h after removal) or intrathecal morphine 0.2–0.3 mg (up to 24 h). Single-shot femoral or femoral-sciatic blocks (20 mL 0.5% bupivacaine or 30 mL 0.5% ropivacaine) preop or as rescue; catheters with 0.125% bupivacaine at 6–10 mL/h (anticoagulation may continue; remove by day 2; no Foley needed). Acetaminophen 1 g every 6 h, celecoxib 200 mg daily, oxycodone 5–20 mg PO every 2 h as needed, morphine 0.5–2 mg IV every 3 h as needed; PCA or controlled-release oxycodone in opioid-dependent patients; pain service consult. Hct; coagulopathies need factor replacement for 6–10 days.",
+    sources: ["jaffe6-10.5"],
+    related: [
+      "setup-acl-reconstruction",
+      "block-adductor-canal",
+      "block-popliteal-sciatic",
     ],
   },
 ];
