@@ -915,3 +915,16 @@ test("M-J8.2 prolapse and incontinence setups carry Jaffe's key facts", () => {
   );
   assert.equal(caseSetups.filter((x) => x.jaffeSection === "8.2").length, 10);
 });
+
+test("M-J8.3 obstetric setups carry Jaffe's key facts", () => {
+  const g = (id: string) => caseSetups.find((x) => x.id === id)!;
+  assert.match(g("setup-cesarean").airway, /11–12 mg/);
+  assert.match(g("setup-cesarean").airway, /phenylephrine 25–50 mcg\/min/);
+  assert.match(g("setup-postpartum-hemorrhage").maintenance, /6:4:1/);
+  assert.match(
+    g("setup-uterine-inversion").maintenance,
+    /do not give oxytocin before replacement/,
+  );
+  assert.match(g("setup-retained-placenta").summary, /NTG 100 mcg IV/);
+  assert.equal(caseSetups.filter((x) => x.jaffeSection === "8.3").length, 8);
+});

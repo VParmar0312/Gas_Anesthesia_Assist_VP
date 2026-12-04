@@ -7992,6 +7992,278 @@ export const caseSetups: CaseSetup[] = [
     sources: ["jaffe6-8.2"],
     related: ["setup-prolapse-repair", "setup-gyn-hysterectomy"],
   },
+  {
+    id: "setup-cesarean",
+    title: "Cesarean section (lower segment and classical): case setup",
+    aliases: [
+      "cesarean section",
+      "C-section",
+      "cesarean delivery",
+      "CS",
+      "stat cesarean",
+      "crash cesarean",
+      "classical cesarean",
+      "repeat cesarean",
+    ],
+    summary:
+      "Spinal is preferred (hyperbaric bupivacaine 11–12 mg + fentanyl + morphine 0.1–0.15 mg to T4) with phenylephrine infusion and left uterine displacement; extend a working epidural with 2% lidocaine-epinephrine-bicarbonate or 3% chloroprocaine; GA by rapid sequence only when needed, with a failed-intubation plan ready.",
+    jaffeSection: "8.3",
+    procedure:
+      "Pfannenstiel, Maylard (very obese) or vertical skin incision; low transverse (Kerr), low vertical or classical (vertical fundal) uterine incision; fetal delivery, cord clamped and gases sent, placenta delivered manually, uterus closed in layers. Lower segment 20–90 min, blood loss 750–1000 mL; classical 40–90 min, 1000–2000 mL. Indications: failure to progress, repeat, fetal or medical reasons, nonreassuring FHR, hemorrhage (previa, abruption, rupture). Cefazolin 2 g before incision (continue labor antibiotics). Check fetal heart tones first.",
+    preop:
+      "Physiology: respiratory alkalosis (PaCO₂ 32–34), minute ventilation up 50%, FRC down 20%, O₂ consumption up 20% (rapid desaturation); engorged airway mucosa (smaller tube, no nasal airways; re-examine the airway in labor). SVR and MAP down about 15%, HR up 20%, cardiac output up 40%; aortocaval compression (15° left tilt); 600–800 mL autotransfusion after delivery. Blood volume up about 1500 mL, dilutional anemia (Hct about 33%), WBC up to 15,000. All parturients are full-stomach: sodium citrate 0.3 M 30 mL PO, metoclopramide 10 mg IV and an H2 blocker (famotidine 20 mg) before GA. MAC down 30%, more local anesthetic sensitivity, smaller epidural space, more sensitivity to nondepolarizers (especially with magnesium). Labs: type and screen with bleeding risk; platelets and coagulation with preeclampsia, abnormal placentation or heavy bleeding. Midazolam 0.5–1.0 mg only for extreme anxiety. Preeclampsia: cautious fluids; regional is safe with normal platelets; for GA blunt laryngoscopy (esmolol 1.5 mg/kg, NTG 2 mcg/kg, lidocaine 1.5 mg/kg, remifentanil, labetalol 20 mg or hydralazine 5–10 mg with slower onset), 6.0 mm tube ready, reduce relaxants with magnesium (no defasciculating dose). Eclampsia: O₂, midazolam 1–2 mg or propofol 20–40 mg, intubate if needed, magnesium 4–6 g over 20 min then 1–2 g/h (2 g more for a second seizure). Diabetes: glucose hourly at 80–100 mg/dL; insulin needs fall sharply after delivery.",
+    room: "Standard monitors, FHR monitor; arterial line for severe or labile hypertension or hemorrhage; TTE or TEE for volume and function; CVP occasionally. IV 16–18 gauge (more for hemorrhage); rapid infuser and blood warmer available. Phenylephrine infusion and boluses, ephedrine, atropine 0.4 mg, epinephrine; oxytocin; difficult-airway cart with video laryngoscope, supraglottic airways (ProSeal) and jet ventilation in or near the delivery room. Hemorrhage: two 14–16 gauge, massive transfusion protocol, uncrossmatched or O-negative blood if needed.",
+    airway:
+      "Spinal (unless an epidural is working): 25–27 gauge pencil-point needle (22 gauge Sprotte if difficult or urgent), hyperbaric 0.75% bupivacaine 11–12 mg (1.5–1.6 mL) ± fentanyl 10–20 mcg + preservative-free morphine 0.1–0.15 mg, table adjusted to T4; fluid preload or co-load (1–1.5 L crystalloid or 500 mL colloid), phenylephrine 25–50 mcg/min infusion plus 50–100 mcg boluses (vasopressor of choice; ephedrine 5–10 mg can worsen fetal acidosis), atropine 0.4 mg for bradycardia, epinephrine 50–100 mcg if refractory. Epidural: 17–18 gauge Tuohy with saline loss of resistance; test dose 3 mL of 1.5–2% lidocaine with epinephrine 1:200,000; then 15–20 mL 2% lidocaine with epinephrine incrementally over 5–10 min (sodium bicarbonate 1 mEq/10 mL speeds onset), or 3% 2-chloroprocaine (450–600 mg), or 0.5% bupivacaine, levobupivacaine or ropivacaine 15–20 mL (slower); fentanyl 50–100 mcg. CSE: needle-through-needle with standard or reduced spinal dose; test the epidural catheter before using it. GA (contraindication to regional or no time): left uterine displacement, preoxygenate 3–5 min (or 4–8 maximal breaths in 30 s), head up and ramped, CPAP in obesity; after prep and drape, rapid sequence with cricoid pressure: propofol 2–3 mg/kg (ketamine 1–1.5 mg/kg or etomidate 0.2–0.6 mg/kg if unstable) and succinylcholine 1–1.5 mg/kg. Anticipated difficult airway: no rapid sequence; awake intubation, regional or local infiltration.",
+    maintenance:
+      "Regional: left uterine displacement, O₂ if needed, BP every minute until stable, keep BP at baseline (placenta, nausea); for inadequate block add epidural local anesthetic, fentanyl 50–100 mcg IV or epidurally, 50% N₂O, ketamine 10–20 mg, midazolam 1–2 mg or local infiltration, keeping the patient conscious; otherwise convert to GA. GA: 50% N₂O/O₂ with volatile under 1.5 MAC (atony), ETCO₂ 32–36 mm Hg; after delivery fentanyl 150–250 mcg, more N₂O or TIVA, midazolam 1–2 mg against awareness, small relaxant doses (vecuronium 2–3 mg or rocuronium 10–20 mg). Failed intubation: oxygenate and mask-ventilate, limit attempts, call help, decide whether to proceed or wake; LMA (ProSeal) or intubating LMA (6.0 mm tube through it), release cricoid if it hinders; then transtracheal jet ventilation with a 12–14 gauge catheter, then surgical airway. After delivery: oxytocin 1–2 U bolus and 30 U/L at 250–500 mL/h (large boluses cause hypotension); atony: methylergonovine 0.2 mg IM (hypertension), carboprost 0.25 mg IM or intramyometrial (bronchospasm, pulmonary hypertension) or misoprostol; Bakri balloon, B-Lynch, embolization, hysterectomy. Massive hemorrhage: RBC:FFP 1:1 or RBC:FFP:platelets 6:4:1, tranexamic acid 10 mg/kg if blood loss over 1000 mL, fibrinogen or cryoprecipitate by labs and TEG. Chest pain, mild desaturation or dyspnea after delivery: blood or packs under the diaphragm, block level, venous air or amniotic fluid embolism.",
+    positioning:
+      "Supine with left uterine displacement (wedge under the right hip and/or table tilt); obese pannus taped up or down; ramp for GA.",
+    concerns:
+      "Hypotension after spinal, failed intubation and aspiration, hemorrhage and atony, high or inadequate block, local anesthetic toxicity, amniotic fluid embolism (collapse, hypoxemia, DIC: supportive care, PEEP, vasopressors, correct coagulopathy; CPB has been used), VTE.",
+    postop:
+      "GA: extubate fully awake with normal strength; reverse with neostigmine 0.05 mg/kg and glycopyrrolate or sugammadex 2–4 mg/kg; hydromorphone 1–2 mg titrated; TAP block if consented. Neuraxial morphine (intrathecal 0.1–0.15 mg or epidural 3–4 mg): pruritus 70%, nausea 30% (nalbuphine 2.5–5 mg, naloxone 0.1–0.4 mg, metoclopramide 10 mg, ondansetron 4 mg); no routine sedatives or systemic opioids for 12 h; respiratory rate and consciousness hourly for 12 h then every 2 h for 12 h (more monitoring with OSA, super-morbid obesity or sedatives). Around-the-clock NSAIDs (ketorolac IV, then ibuprofen) and acetaminophen for 48–72 h; oxycodone for breakthrough; IV fentanyl 25–50 mcg or hydromorphone 0.2–0.4 mg or PCA if needed. DVT prophylaxis.",
+    sources: ["jaffe6-8.3"],
+    related: [
+      "setup-postpartum-hemorrhage",
+      "labor-epidural",
+      "ob-neuraxial",
+      "failed-airway",
+    ],
+  },
+  {
+    id: "setup-postpartum-hemorrhage",
+    title:
+      "Postpartum hemorrhage and emergency obstetric hysterectomy: case setup",
+    aliases: [
+      "postpartum hemorrhage",
+      "PPH",
+      "obstetric hysterectomy",
+      "peripartum hysterectomy",
+      "uterine atony",
+      "placenta accreta hysterectomy",
+      "B-Lynch",
+      "Bakri balloon",
+    ],
+    summary:
+      "Causes: atony, retained products, lacerations, coagulopathy. Treat atony and resuscitate at the same time (massive transfusion, tranexamic acid, fibrinogen); temporize (packing, Bakri, B-Lynch, embolization); hysterectomy blood loss 3000–4000 mL.",
+    jaffeSection: "8.3",
+    procedure:
+      "Uterotonics first; then temporizing measures (uterine packing, Bakri balloon, B-Lynch suture; non-pneumatic antishock garment autotransfuses 1500–2000 mL, not with the fetus in situ or a thoracic source) and uterine artery embolization (catheters may be placed before cesarean in known accreta); then compression sutures, iliac artery ligation, devascularization or supracervical or total hysterectomy through engorged, friable tissue (ureter and bladder at risk). 2–3 h; blood loss 3000–4000 mL; ICU if severe. Cefazolin 2 g every 8 h × 3.",
+    preop:
+      "Inherited (von Willebrand, hemophilia, factor XI) or acquired coagulopathy (preeclampsia thrombocytopenia, long fetal demise, abruption, DIC). Associated with accreta, previa, rupture, inversion and cervical tears into the lower segment. Full stomach; aspiration prophylaxis as for cesarean. Physiology of pregnancy as on the cesarean page.",
+    room: "Two 14–16 gauge IVs, massive transfusion protocol, crossmatched blood (uncrossmatched or O-negative until available), rapid infuser and warmer, cell saver; arterial line ± CVP; TTE or TEE; Hb/Hct, coagulation, fibrinogen and TEG serially. Uterotonics, tranexamic acid, fibrinogen concentrate or cryoprecipitate; pediatrics team if the baby is undelivered.",
+    airway:
+      "Full-stomach parturient: rapid sequence with ketamine 1–1.5 mg/kg or etomidate 0.2–0.6 mg/kg if hypovolemic or unstable, succinylcholine 1–1.5 mg/kg; difficult-airway plan as on the cesarean page. An existing epidural may be used if stable, but convert to GA with massive bleeding.",
+    maintenance:
+      "Restore volume with crystalloid or colloid until blood arrives; massive transfusion RBC:FFP 1:1 or RBC:FFP:platelets 6:4:1; tranexamic acid (e.g., 10 mg/kg) when blood loss exceeds 1000 mL; fibrinogen or cryoprecipitate empirically or by PT, PTT, fibrinogen and TEG (DIC after abruption, amniotic fluid embolism, massive loss). Atony: oxytocin 30 U/L at 250–500 mL/h (1–2 U boluses only), methylergonovine 0.2 mg IM only (every 2–4 h to 1 mg; not with hypertension, asthma, Raynaud or migraine), carboprost 0.25 mg IM or intramyometrial (to 2 mg; bronchospasm, pulmonary hypertension), misoprostol up to 1000 mcg rectally. Volatile under 1.5 MAC (atony).",
+    positioning:
+      "Supine with left lateral tilt (lithotomy for vaginal exploration); pad pressure points and protect the eyes.",
+    concerns:
+      "Massive hemorrhage and DIC, transfusion complications, hypothermia, aspiration, bladder and ureteral injury, renal failure, Sheehan syndrome.",
+    postop:
+      "ICU after severe bleeding; may stay intubated and ventilated. Watch for infection, acute renal failure, reoperation for bleeding and transfusion reactions. Analgesia as after cesarean.",
+    sources: ["jaffe6-8.3"],
+    related: [
+      "setup-cesarean",
+      "setup-uterine-rupture",
+      "setup-retained-placenta",
+      "hemorrhage",
+    ],
+  },
+  {
+    id: "setup-uterine-rupture",
+    title: "Repair of uterine rupture: case setup",
+    aliases: [
+      "uterine rupture",
+      "ruptured uterus",
+      "scar dehiscence",
+      "TOLAC rupture",
+    ],
+    summary:
+      "True emergency: fetal mortality 35–45%, often loss of fetal heart tones; O₂, aggressive resuscitation and transfusion (over 5 units in 58%), rapid-sequence GA, DIC monitoring; check the bladder (about 10% lacerated).",
+    jaffeSection: "8.3",
+    procedure:
+      "Shearing pain, cessation of contractions, loss of fetal heart tones and bleeding (often absent); risk 0.5% after low transverse and 12% after classical scars. Low transverse or midline laparotomy; hysterectomy (definitive) or two- to three-layer repair for future fertility; hypogastric or uterine artery ligation; urinary tract explored. 1–2 h; blood loss 500–3000 mL; maternal mortality 5%. Cefazolin 2 g every 8 h × 3.",
+    preop:
+      "Previous uterine surgery, grand multiparity, obesity, oxytocin or prostaglandin use, version, forceps, dystocia, accreta or percreta, abruption. Full stomach; little time. Physiology of pregnancy as on the cesarean page.",
+    room: "Two 14–16 gauge IVs, massive transfusion protocol, crossmatched blood (uncrossmatched or O-negative until available), rapid infuser and warmer, cell saver; arterial line ± CVP; TTE or TEE; Hb/Hct, coagulation, fibrinogen and TEG serially. Uterotonics, tranexamic acid, fibrinogen concentrate or cryoprecipitate; pediatrics team if the baby is undelivered.",
+    airway:
+      "Full-stomach parturient: rapid sequence with ketamine 1–1.5 mg/kg or etomidate 0.2–0.6 mg/kg if hypovolemic or unstable, succinylcholine 1–1.5 mg/kg; difficult-airway plan as on the cesarean page. An existing epidural may be used if stable, but convert to GA with massive bleeding.",
+    maintenance:
+      "Restore volume with crystalloid or colloid until blood arrives; massive transfusion RBC:FFP 1:1 or RBC:FFP:platelets 6:4:1; tranexamic acid (e.g., 10 mg/kg) when blood loss exceeds 1000 mL; fibrinogen or cryoprecipitate empirically or by PT, PTT, fibrinogen and TEG (DIC after abruption, amniotic fluid embolism, massive loss). Atony: oxytocin 30 U/L at 250–500 mL/h (1–2 U boluses only), methylergonovine 0.2 mg IM only (every 2–4 h to 1 mg; not with hypertension, asthma, Raynaud or migraine), carboprost 0.25 mg IM or intramyometrial (to 2 mg; bronchospasm, pulmonary hypertension), misoprostol up to 1000 mcg rectally. Volatile under 1.5 MAC (atony). Hypoxia and massive loss promote DIC: monitor coagulation.",
+    positioning:
+      "Supine with left lateral tilt (low transverse or midline laparotomy); pad pressure points and protect the eyes; pediatrics team ready for the infant.",
+    concerns:
+      "Hemorrhagic shock, fetal distress or death, DIC, pulmonary edema from resuscitation, acute renal failure, bladder injury.",
+    postop:
+      "ICU if blood loss is severe; continued massive transfusion for ongoing bleeding; ventilation if pulmonary edema develops; monitor urine output and renal function (hypoxic and hypovolemic injury); infection.",
+    sources: ["jaffe6-8.3"],
+    related: ["setup-postpartum-hemorrhage", "setup-cesarean"],
+  },
+  {
+    id: "setup-postpartum-tubal-ligation",
+    title: "Postpartum tubal ligation: case setup",
+    aliases: [
+      "postpartum tubal ligation",
+      "PPTL",
+      "tubal ligation postpartum",
+      "Pomeroy tubal ligation",
+      "sterilization postpartum",
+    ],
+    summary:
+      "Reuse a working labor epidural (2% lidocaine with epinephrine or 3% chloroprocaine 15–20 mL), otherwise spinal (hyperbaric bupivacaine 7.5–10 mg to T6); treat as full stomach 8–24 h after delivery; postpartum hemorrhage can start without warning.",
+    jaffeSection: "8.3",
+    procedure:
+      "Small infraumbilical incision (or at cesarean), fimbriated end identified, midsegment excised (Pomeroy or modification; Parkland, Irving, Uchida); bladder drained first; steep Trendelenburg may be needed; special sterilization consent. 15–25 min; blood loss about 10 mL. Timing debated: immediately with a functioning epidural, or 8–24 h later.",
+    preop:
+      "FRC and aortocaval compression normalize at once; blood volume over days to weeks; laryngeal edema after long pushing or preeclampsia (small tube, possible difficult airway). Aspiration risk persists for at least 8–24 h (no solids in labor if surgery is planned within 8 h; prophylaxis as for cesarean). Local anesthetic requirements stay reduced for 36–48 h. Hct. Acetaminophen 1000 mg PO.",
+    room: "Standard monitors; IV 18–20 gauge × 1; balanced salt 1–1.5 L. Epidural reactivation usually succeeds within 12–24 h and falls after 24 h (catheters often dislodge once walking).",
+    airway:
+      "Epidural: 3 mL test dose, then 15–20 mL 2% lidocaine with epinephrine 1:200,000 or 3% chloroprocaine in increments; fentanyl 100 mcg epidurally prolongs analgesia. Spinal (preferred without a working epidural): hyperbaric bupivacaine 7.5–10 mg ± fentanyl 10–20 mcg to T6; midazolam 0.5–1.0 mg if needed. GA for preference, failed regional or contraindication: rapid sequence with propofol 2–3 mg/kg and succinylcholine 1–1.5 mg/kg; a supraglottic airway (ProSeal) may suit selected patients more than 24 h after delivery.",
+    maintenance:
+      "Standard maintenance; the procedure is short (15–25 min) and blood loss small. Steep Trendelenburg may be requested for exposure.",
+    positioning:
+      "Supine, often steep Trendelenburg so the bowel falls away; bladder drained first; pad pressure points and protect the eyes.",
+    concerns:
+      "Aspiration, laryngeal edema, unexpected postpartum hemorrhage, reduced local anesthetic requirement (high block).",
+    postop:
+      "Extubate fully awake with reflexes. Neuraxial fentanyl (intrathecal 10–20 mcg or epidural 50–100 mcg); neuraxial morphine needs 24 h monitoring. Oxycodone 5–10 mg, morphine or hydromorphone IV; ketorolac 15–30 mg or ibuprofen 600 mg for cramping; acetaminophen; ondansetron.",
+    sources: ["jaffe6-8.3"],
+    related: ["setup-cesarean", "labor-epidural"],
+  },
+  {
+    id: "setup-obstetric-lacerations",
+    title:
+      "Repair of vaginal, cervical and perineal lacerations after delivery: case setup",
+    aliases: [
+      "perineal laceration repair",
+      "fourth degree laceration",
+      "third degree tear",
+      "cervical laceration",
+      "vaginal laceration repair",
+      "OASIS repair",
+    ],
+    summary:
+      "Hidden blood loss is common: resuscitate before anesthesia; top up a working epidural (1.5–2% lidocaine 10–15 mL, sitting), or spinal with bupivacaine 7.5 mg (10 mg for extensive tears); rapid sequence with ketamine or etomidate if bleeding.",
+    jaffeSection: "8.3",
+    procedure:
+      "Repair of perineal tears (first to fourth degree: mucosa and skin, deep muscle, anal sphincter, rectal mucosa in two layers), upper vaginal and cervical lacerations (first stitch above the apex for retracted vessels), urethral or bladder injury (catheter, multilayer closure); vaginal packing for oozing; laparotomy or embolization if a tear extends into the lower segment or broad ligament. 10–45 min; blood loss variable, transfusion possible. Antibiotics with peritoneal or rectal involvement.",
+    preop:
+      "Lacerations occur in up to 11% of vaginal deliveries and may extend into the lower uterine segment with undetected bleeding: look for hypovolemia and resuscitate first. Full stomach; aspiration prophylaxis as for cesarean. Local anesthetic needs reduced for 36–48 h. Hct; coagulation with heavy loss. With a nonobstetric cause, consider assault.",
+    room: "Standard monitors; IV 16–18 gauge × 1 (more if bleeding); balanced salt 1–1.5 L ± red cells. OR preferred for all but superficial tears (exposure, monitoring, anesthesia options).",
+    airway:
+      "Epidural: 1.5–2% lidocaine 10–15 mL ± fentanyl 50–100 mcg in increments, sitting if tolerated (perineal spread). Spinal sitting with a 25–27 gauge pencil-point needle: hyperbaric bupivacaine 0.75% 7.5 mg + fentanyl 10–20 mcg to T10 (about 10 mg for extensive repairs). CSE with 7.5 mg intrathecal. GA when regional is contraindicated: rapid sequence with propofol 2–3 mg/kg and succinylcholine 1–1.5 mg/kg (ketamine 1.5 mg/kg or etomidate 0.3 mg/kg with significant blood loss).",
+    maintenance:
+      "Standard maintenance; replace blood loss, which continues until the tear is repaired; vaginal packing for persistent oozing; laparotomy if the tear reaches the lower segment.",
+    positioning:
+      "Dorsal lithotomy (sitting for the neuraxial block if tolerated): pad the lateral fibular head (peroneal nerve, foot drop) and protect the eyes.",
+    concerns:
+      "Unrecognized hemorrhage and hypovolemia, aspiration, peroneal nerve injury, hematoma, rectovaginal or vesicovaginal fistula.",
+    postop:
+      "Extubate awake with reflexes. Neuraxial fentanyl gives 3–4 h of analgesia; oxycodone 5–10 mg or IV morphine or hydromorphone; avoid NSAIDs if bleeding was significant. Hct.",
+    sources: ["jaffe6-8.3"],
+    related: ["setup-postpartum-hemorrhage", "setup-retained-placenta"],
+  },
+  {
+    id: "setup-cerclage",
+    title:
+      "Cervical cerclage (McDonald, Shirodkar; elective and rescue): case setup",
+    aliases: [
+      "cervical cerclage",
+      "McDonald cerclage",
+      "Shirodkar cerclage",
+      "rescue cerclage",
+      "cervical insufficiency",
+    ],
+    summary:
+      "Pregnant at 14–24 weeks: spinal is ideal (hyperbaric bupivacaine 7.5–10 mg to T8–T10); keep maternal BP and SpO₂ normal; rapid sequence and a tube beyond 16–18 weeks if GA; left uterine displacement after 20 weeks; GA with volatile if bulging membranes need uterine relaxation.",
+    jaffeSection: "8.3",
+    procedure:
+      "McDonald (purse-string of nonabsorbable monofilament high around the cervix, tied at 12 o'clock) or Shirodkar (transverse cervical incisions, bladder advanced, buried submucosal stitch); transabdominal (laparotomy or laparoscopy) if the cervix cannot be reached. Elective at 14–16 weeks (from 10); rescue for painless second-trimester dilation (not with advanced dilation, infection, contractions or bleeding; bulging membranes reduced by filling the bladder or amnioreduction). 30 min–1 h; blood loss 25–50 mL. Tocolysis (indomethacin) may follow.",
+    preop:
+      "Generally healthy; Hct. Uterine irritability: terbutaline, nifedipine or indomethacin. After 20 weeks, physiology as on the cesarean page. Midazolam 0.5–2 mg only for marked anxiety. Over 18 weeks with GA: aspiration prophylaxis as for cesarean.",
+    room: "Standard monitors ± FHR monitoring (viable fetus; also earlier to guide BP); IV 18 gauge × 1; preload or co-load 1–1.5 L crystalloid or 500 mL colloid; phenylephrine 50–100 mcg or ephedrine 5–10 mg; cane stirrups.",
+    airway:
+      "Minimize drug exposure in organogenesis (days 15–56), though no anesthetic is proven teratogenic in humans (including N₂O). Spinal (ideal) with a 25–27 gauge pencil-point needle: hyperbaric bupivacaine 7.5–10 mg ± fentanyl 10–20 mcg to T8–T10; epidural is an alternative. GA when regional is contraindicated or uterine relaxation is needed: standard induction under 16–18 weeks (LMA or mask with O₂/N₂O/volatile/opioid or propofol); rapid sequence and tracheal intubation beyond 16–18 weeks.",
+    maintenance:
+      "Keep maternal BP and saturation normal for uteroplacental perfusion; maternal hyperventilation and positive pressure may reduce uteroplacental and umbilical flow; BP every minute after spinal until stable, treat falls below baseline with fluid and phenylephrine or ephedrine.",
+    positioning:
+      "Dorsal lithotomy in cane stirrups with Trendelenburg; left uterine displacement after 20 weeks; pad the lateral fibular head (peroneal nerve) and protect the eyes.",
+    concerns:
+      "Preterm labor, rupture of membranes, hypotension and placental perfusion, aspiration beyond 16–18 weeks, peroneal nerve injury.",
+    postop:
+      "Watch for preterm labor; beta-agonist tocolytics can cause arrhythmias and hypotension. Intrathecal fentanyl gives some hours of analgesia; IV fentanyl, morphine or hydromorphone; acetaminophen ± oxycodone. No NSAIDs in pregnancy (fetal cardiopulmonary and renal effects). Extubate awake beyond 16–18 weeks.",
+    sources: ["jaffe6-8.3"],
+    related: ["setup-cesarean", "setup-dilation-evacuation"],
+  },
+  {
+    id: "setup-retained-placenta",
+    title:
+      "Manual removal of retained placenta and placental fragments: case setup",
+    aliases: [
+      "retained placenta",
+      "manual removal of placenta",
+      "retained products postpartum",
+      "placenta accreta bleeding",
+      "postpartum curettage",
+    ],
+    summary:
+      "Resuscitate first (blood loss 300–900 mL, brisk); options range from sedation to extended epidural or spinal to rapid-sequence GA; NTG 100 mcg IV (or 400 mcg SL) relaxes the uterus; ketamine over 1.5 mg/kg may raise uterine tone; oxytocin after removal.",
+    jaffeSection: "8.3",
+    procedure:
+      "Manual removal after 30 min without delivery (or umbilical vein oxytocin, unpredictable); ultrasound for fragments; banjo curette or suction curettage; uterotonics. Extensive accreta can bleed profusely and need hysterectomy. 30 min; blood loss 300–900 mL; endometritis, perforation, Asherman syndrome. Cefazolin 2 g every 8 h × 3.",
+    preop:
+      "Urgency varies from minimal bleeding to instability; delays increase hemorrhage risk. Laryngeal edema after long pushing (difficult intubation). Restore volume before neuraxial or general anesthesia (neuraxial can worsen hypovolemia). Consider accreta if removal is difficult. Coagulopathy can develop fast: Hct, PT, PTT, platelets, fibrinogen; type and cross 2–4 units if time allows; O-negative or type-specific blood or massive transfusion if severe; tranexamic acid for loss over 1000 mL. Aspiration prophylaxis as for cesarean; midazolam 0.5–2 mg if needed; local anesthetic needs reduced for 36–48 h.",
+    room: "Standard monitors; IV 16–18 gauge × 1–2; 1–1.5 L crystalloid or 500 mL colloid or more ± red cells; crossmatched blood available. NTG for uterine relaxation; uterotonics ready.",
+    airway:
+      "MAC: fentanyl 25–50 mcg, midazolam 0.5–2 mg or ketamine 0.1–0.2 mg/kg titrated so the patient stays awake (unprotected airway). Extend a working epidural (2% lidocaine with epinephrine and bicarbonate or 3% chloroprocaine, fentanyl 50–100 mcg) or start a spinal if volume is restored and bleeding is not significant (hyperbaric bupivacaine 7.5–10 mg ± fentanyl 10–20 mcg to T8). GA if inadequate or bleeding is severe: preoxygenate, rapid sequence with cricoid pressure; ketamine 1 mg/kg for hypotension (higher doses may raise uterine tone) or etomidate 0.2–0.4 mg/kg.",
+    maintenance:
+      "N₂O/O₂ + volatile + opioid usually suffices; for relaxation, volatile above 1.5 MAC or NTG 100 mcg IV repeated (treat the transient hypotension with volume and vasopressors); relaxant rarely needed (brief case). Treat hypotension with fluid, vasopressors and less volatile. After removal: Uterotonics: oxytocin 1–2 U boluses plus 30 U in 1000 mL at 250–500 mL/h (first line); methylergonovine 0.2 mg IM (hypertension); carboprost (PGF2α) 250 mcg IM or intrauterine (cardiovascular collapse, bronchospasm); misoprostol rectally or sublingually.",
+    positioning:
+      "Dorsal lithotomy for manual removal or curettage: pad the lateral fibular head (peroneal nerve, foot drop); protect the eyes.",
+    concerns:
+      "Hemorrhage, coagulopathy, uterine atony after relaxants, aspiration, hypotension with NTG or neuraxial block in a hypovolemic patient, accreta needing hysterectomy.",
+    postop:
+      "Extubate fully awake. Monitor for bleeding and infection; Hct and coagulation. IV fentanyl titrated, acetaminophen, oxycodone 5–10 mg; avoid NSAIDs with significant bleeding.",
+    sources: ["jaffe6-8.3"],
+    related: [
+      "setup-postpartum-hemorrhage",
+      "setup-uterine-inversion",
+      "setup-obstetric-lacerations",
+    ],
+  },
+  {
+    id: "setup-uterine-inversion",
+    title: "Management of acute uterine inversion: case setup",
+    aliases: [
+      "uterine inversion",
+      "inverted uterus",
+      "Johnson maneuver",
+      "Huntington procedure",
+      "Haultain procedure",
+    ],
+    summary:
+      "Shock out of proportion to visible bleeding (vagal traction plus 250–3000 mL loss): resuscitate and relax the uterus at the same time (stop oxytocin; NTG 50–200 mcg IV, terbutaline or magnesium, or volatile GA); after replacement, switch to uterotonics.",
+    jaffeSection: "8.3",
+    procedure:
+      "Johnson manual replacement first (placenta left attached, fundus pushed up through the ring, fist inside with external massage, then uterotonics and placental removal; watch for reinversion); Huntington (laparotomy, traction on the round ligaments) or Haultain (posterior fundal incision when trapped below the cervical ring) if that fails. Manual 30 min, laparotomy 1–2 h; blood loss 250–3000 mL; ±ICU (ARDS, renal failure). Cefazolin 2 g every 8 h × 3.",
+    preop:
+      "Associated with fundal placenta, primiparity, oxytocin, accreta, magnesium for preeclampsia, macrosomia, fundal pressure or cord traction. Call anesthesia at diagnosis; do not delay replacement for volume replacement. Large-bore IV and rapid fluids; blood often unavailable until later: Hct, platelets, coagulation, type and cross 2–4 units and keep 2 ahead, massive transfusion with O-negative if needed. Sodium citrate 30 mL within 30 min of GA; further aspiration prophylaxis if time allows.",
+    room: "IV 16–18 gauge × 2 with rapid infusion; blood products; arterial line if time allows. NTG, terbutaline, magnesium; uterotonics for after replacement.",
+    airway:
+      "With an existing epidural or spinal, replacement may need little more ± NTG. Without it, small doses of fentanyl 25–50 mcg, ketamine 10–20 mg or midazolam 0.5–1 mg may allow reduction. GA when needed (also allows laparotomy): rapid sequence with ketamine 1.0 mg/kg (higher doses raise uterine tone) or etomidate 0.3 mg/kg.",
+    maintenance:
+      "Stop uterotonics; do not give oxytocin before replacement. Sevoflurane or desflurane relax the uterus (increase concentration for replacement); treat hypotension with fluid, vasopressors and transfusion. Once replaced: lower the volatile and give uterotonics (atony and continued bleeding are common). Uterotonics: oxytocin 1–2 U boluses plus 30 U in 1000 mL at 250–500 mL/h (first line); methylergonovine 0.2 mg IM (hypertension); carboprost (PGF2α) 250 mcg IM or intrauterine (cardiovascular collapse, bronchospasm); misoprostol rectally or sublingually.",
+    positioning:
+      "Dorsal lithotomy for manual replacement, supine for laparotomy; pad pressure points (peroneal nerve) and protect the eyes.",
+    concerns:
+      "Hemorrhagic and vagal shock, uterine atony after relaxants, reinversion, aspiration, ARDS, renal failure.",
+    postop:
+      "Extubate fully awake. IV acetaminophen; oxycodone or IV morphine or hydromorphone; avoid NSAIDs with significant bleeding; ondansetron. Hct and coagulation; ICU and ventilation for ARDS; watch renal function.",
+    sources: ["jaffe6-8.3"],
+    related: ["setup-retained-placenta", "setup-postpartum-hemorrhage"],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({

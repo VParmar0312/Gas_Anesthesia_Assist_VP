@@ -755,6 +755,21 @@ Object.assign(sources, {
   },
 });
 
+// M-J8.3 obstetric surgery (read 5 December 2026; file 1676_).
+Object.assign(sources, {
+  "jaffe6-8.3": {
+    id: "jaffe6-8.3",
+    title:
+      "Anesthesiologist's Manual of Surgical Procedures, 6th ed., section 8.3 (Obstetric Surgery)",
+    version:
+      "Jaffe, Schmiesing, Golianu; Wolters Kluwer 2020; cesarean section (lower segment and classic); medical and surgical management of postpartum hemorrhage; repair of uterine rupture; postpartum tubal ligation; repair of vaginal and cervical lacerations; cervical cerclage; removal of retained placenta; management of uterine inversion",
+    url: "",
+    checked: "2026-12-05",
+    scope:
+      "Physiology of pregnancy, aspiration prophylaxis, spinal, epidural and CSE dosing for cesarean delivery, vasopressors, GA with rapid sequence and failed intubation, preeclampsia and eclampsia, uterotonics, massive obstetric hemorrhage, neuraxial morphine monitoring",
+  },
+});
+
 // M-J1.4 carotid endarterectomy (read 3 December 2026; file 300_).
 Object.assign(sources, {
   "jaffe6-1.4": {
