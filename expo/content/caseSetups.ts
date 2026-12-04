@@ -12725,6 +12725,280 @@ export const caseSetups: CaseSetup[] = [
     sources: ["jaffe6-12.4"],
     related: ["setup-vsd-repair", "setup-avsd-repair", "setup-cpb"],
   },
+  {
+    id: "setup-tapvc-repair",
+    title:
+      "Total anomalous pulmonary venous connection (TAPVC) repair: case setup",
+    aliases: [
+      "TAPVC repair",
+      "TAPVR repair",
+      "total anomalous pulmonary venous return",
+      "obstructed TAPVC",
+      "supracardiac TAPVC",
+      "infradiaphragmatic TAPVC",
+    ],
+    summary:
+      "Obstructed TAPVC is a true neonatal surgical emergency: the infant arrives intubated, in shock with pulmonary edema; volatiles are rarely tolerated, lowering PVR before repair worsens the edema, TEE can obstruct the confluence, and severe pulmonary hypertension after bypass may need NO 40 ppm or ECMO.",
+    jaffeSection: "12.4",
+    procedure:
+      "All pulmonary venous return drains to the systemic veins or right atrium; an atrial right-to-left shunt (PFO or ASD) is needed to survive. Types: supracardiac 45% (vertical vein to innominate), cardiac 25% (coronary sinus or RA), infradiaphragmatic 25% (portal vein, often obstructed), mixed 5%. Obstructed patients (cyanosis, severe pulmonary edema, pulmonary hypertension, low output) are repaired emergently after intubation, ventilation and diuretics, occasionally on ECMO first. Median sternotomy, CPB with cooling (profound hypothermia 16–18°C with low flow may be needed; occasional circulatory arrest 30–45 min), cardioplegia, apex lifted, the confluence anastomosed to a transverse left atriotomy, ASD or PFO closed via the right atrium (variant: through the atrial septum or transverse sinus). Cefazolin 25 mg/kg every 4 h. Cross-clamp 30–60 min, total 2–3 h, blood loss moderate; RV-to-PA catheter for pressure, pericardial tube, ventricular wires, LA line. Ventilation, sedation and hyperventilation for 2–6 days; mortality 2–10%; pulmonary vasospasm 25–40%, low output 10%. Pain score 8–10.",
+    preop:
+      "Usually under 1 month (male 4:1 in infracardiac type). The whole pulmonary venous return reaches the RA (large left-to-right shunt with complete mixing); obstruction of the vertical vein or confluence brings severe pulmonary venous hypertension, cyanosis, pulmonary edema, systemic or suprasystemic RV pressure and shock. CXR (large heart, increased vascularity, snowman silhouette), ECG (right axis, RAE, RVH), echo (large RV, small LA); a restrictive ASD in an unobstructed patient may need balloon or blade septostomy. PDA in nearly all young infants. ABG, Hct. No premedication. Check UAC and UVC placement. Transport from the NICU: the neonate is intubated and ventilated, often on PGE1 and/or dopamine; ask the nurse ahead to move every drip onto OR syringe pumps, keep a dextrose infusion running, use a transport monitor with ECG, SaO₂ and invasive pressures, and bring resuscitation drugs and airway equipment.",
+    room: "Standard monitors; transthoracic LA, PA and RA lines from the surgeon; the ICU ventilator in the OR for patients under 3.0 kg. IV 22–24 gauge × 2 with LR to keep open; dextrose continued (check glucose; avoid hyperglycemia during profound hypothermic CPB); 5% albumin, PRBC, blood warmer. Give volume carefully: a small, noncompliant LA and LV fail with small amounts of fluid. Avoid air bubbles (systemic air embolism through the right-to-left shunt). NO delivery system for the OR and for transport; inotropes ready.",
+    airway:
+      "Usually arrives intubated and ventilated with invasive lines and inotropes: verify tube placement. Rapid cardiovascular decompensation is common. Rocuronium 1 mg/kg and fentanyl 1–3 mcg/kg as tolerated; volatile agents are rarely tolerated in obstructed TAPVC.",
+    maintenance:
+      "Fentanyl 20–50 mcg/kg in divided doses on CPB: the pulmonary vasculature is highly reactive and high-dose opioid blunts PVR rises with surgical stimulation. Before repair of obstructed veins, ventilation changes or pulmonary vasodilators that lower PVR worsen the pulmonary edema; avoid TEE, which may obstruct the pulmonary venous confluence. After bypass: hyperventilation (low PaCO₂), 100% O₂, vasodilators and deep anesthesia for pulmonary hypertension; NO for refractory pulmonary hypertension, and ECMO with an open sternum if NO 40 ppm fails; biventricular failure treated with dopamine, milrinone, epinephrine and calcium chloride.",
+    positioning:
+      "Supine for median sternotomy; check and pad pressure points, protect the eyes; the cardiac apex is lifted so the pulmonary veins can be reached through the posterior pericardium.",
+    concerns:
+      "Refractory pulmonary hypertension, biventricular failure, small noncompliant left heart, bleeding, systemic air embolism, methemoglobinemia from NO (check metHb), residual obstruction at the anastomosis.",
+    postop:
+      "Transported intubated and ventilated with NO ready for the trip if used and continued inotropes; ABG, Hct, electrolytes, coags, methemoglobin, CXR, echo of the pulmonary vein-to-LA anastomosis and ventricular function. Fentanyl, midazolam and/or dexmedetomidine infusions with IV acetaminophen.",
+    sources: ["jaffe6-12.4"],
+    related: ["setup-asd-repair", "setup-cpb", "setup-tga-arterial-switch"],
+  },
+  {
+    id: "setup-tga-arterial-switch",
+    title:
+      "Transposition of the great arteries: arterial switch (and Rastelli for TGA/VSD/PS): case setup",
+    aliases: [
+      "arterial switch",
+      "Jatene",
+      "ASO",
+      "d-TGA",
+      "D-transposition",
+      "TGA repair",
+      "LeCompte",
+      "balloon atrial septostomy",
+    ],
+    summary:
+      "Parallel circulations: survival depends on mixing (PFO, ASD, VSD, PDA on PGE1). Keep the PVR/SVR ratio from rising before bypass; after the switch watch the LA pressure, ECG and TEE for coronary ischemia (kinking, air, spasm) and a deconditioned LV.",
+    jaffeSection: "12.4",
+    procedure:
+      "The aorta arises from the RV and the PA from the LV, with intact ventricular septum (TGA/IVS) or VSD. The arterial switch is done in the first 2 weeks of life, before LV pressure falls with PVR (TGA/VSD up to 3–6 months). Median sternotomy, CPB, cross-clamp, cardioplegia and hypothermia; both great arteries transected; the coronary buttons moved from the old aortic root to the neoaorta; LeCompte maneuver brings the distal aorta beneath the PA bifurcation; coronary donor sites patched; ASD and VSD closed (brief circulatory arrest sometimes); anastomoses completed, rewarming during the neopulmonary anastomosis. Rastelli (VSD baffled to the aorta, RV-to-PA valved conduit) for TGA/VSD with pulmonary atresia or significant pulmonary stenosis; aortic root translocation in some. Coronary anatomy varies but rarely prevents a switch. Cefazolin 25 mg/kg every 4 h. Cross-clamp 45–90 min, total 3 h, blood loss moderate; pericardial tube, ventricular wire, ± atrial lines. 1–5 days of ventilation with a pulmonary hypertension protocol and inotropes; mortality 1–3%. Pain score 8–10.",
+    preop:
+      "Deoxygenated blood recirculates to the body and oxygenated blood to the lungs; mixing at a PFO, ASD, VSD or PDA sets the SaO₂. Reversed differential cyanosis: preductal (right hand) SaO₂ lower than postductal (foot). Without a septal defect a Rashkind balloon atrial septostomy may be needed. PGE1 0.01–0.05 mcg/kg/min keeps the duct open and can cause apnea. A nonrestrictive VSD without pulmonary stenosis brings high pulmonary flow, heart failure and pulmonary vascular disease; a restrictive PFO/ASD with intact septum, or pulmonary stenosis, brings marked cyanosis (PaO₂ 25–40 mm Hg). EKG (right axis, RVH), CXR, echo and cath (coronaries, septal defects, LVOT, PVR, LV:RV pressure ratio). Hct, coags, lactate. Premedication not needed under 9 months. Transport from the NICU: the neonate is intubated and ventilated, often on PGE1 and/or dopamine; ask the nurse ahead to move every drip onto OR syringe pumps, keep a dextrose infusion running, use a transport monitor with ECG, SaO₂ and invasive pressures, and bring resuscitation drugs and airway equipment. Bring an air-O₂ blender, transport on room air with gentle manual ventilation (no hyperventilation), and avoid oversedation and muscle relaxants before transport.",
+    room: "Standard monitors (check UAC and UVC placement and tube position in ventilated infants); transthoracic RA, LA or PA lines placed during rewarming, used for monitoring and inotropes; TEE. IV 22–24 gauge × 1–2 with LR to keep open; dextrose continued in neonates; 5% albumin; antifibrinolytic (for example aminocaproic acid). Give blood slowly watching LA pressure (overtransfusion causes hypertension, LA dilation, pulmonary edema, suture-line bleeding or mitral regurgitation). Avoid air bubbles in all lines. NTG, inotropes and ECMO backup.",
+    airway:
+      "GETA. Neonates with TGA/IVS stay on PGE1. Balance systemic and pulmonary flows: a higher PVR/SVR ratio reduces mixing and worsens cyanosis; excessive pulmonary flow lowers systemic perfusion. IV induction with ketamine 1–2 mg/kg incrementally, fentanyl 2–15 mcg/kg incrementally and rocuronium 1 mg/kg is the technique of choice; inotropes and PRBC may be needed to support BP.",
+    maintenance:
+      "With poor mixing and low pulmonary flow, ventilate to lower PVR; deep anesthesia blunts reactive pulmonary hypertension; avoid bradycardia (limited myocardial reserve). CPB: low-flow or moderate hypothermic, cooled with pH-stat, warmed on reperfusion with alpha-stat. Weaning: monitor LA and RA pressures together; a deconditioned LV may need dopamine, milrinone, epinephrine and CaCl₂ and afterload reduction (SNP), or ECMO. Watch the ECG for coronary ischemia (air emboli or problems at the reimplantation sites); NTG may prevent spasm, but problems are usually anatomic (kinking, especially at chest closure). Control aortic pressure and treat coagulopathy.",
+    positioning:
+      "Supine for median sternotomy; check and pad pressure points, protect the eyes; lines and tube rechecked after the transfer from the NICU bed.",
+    concerns:
+      "Coronary ischemia (stenosis, stretching, spasm, compression by a dilated anterior PA from low PaO₂, high PaCO₂, hypothermia, acidosis, too much or too little PIP or RV failure), LV failure in TGA/IVS once PVR has fallen, bleeding, dysrhythmias, pulmonary hypertension, residual defects, cerebral emboli after septostomy, hypothermia.",
+    postop:
+      "Transported intubated and ventilated; measures to lower PA pressure are often essential. ABGs, electrolytes, coags, CXR (lines, chest tubes, pneumothorax), TEE. Fentanyl, midazolam and/or dexmedetomidine infusions with IV acetaminophen.",
+    sources: ["jaffe6-12.4"],
+    related: ["setup-tapvc-repair", "setup-vsd-repair", "setup-cpb"],
+  },
+  {
+    id: "setup-truncus-repair",
+    title: "Truncus arteriosus repair: case setup",
+    aliases: [
+      "truncus arteriosus",
+      "truncus repair",
+      "common arterial trunk",
+      "persistent truncus",
+      "Collett and Edwards",
+    ],
+    summary:
+      "Pulmonary overcirculation steals systemic and coronary flow: before bypass keep SpO₂ 75–85% with FiO₂ 0.21, no hyperventilation and PEEP, and diastolic pressure over 20 mm Hg. After the RV-PA conduit, expect pulmonary hypertensive crises (more after 1 month of age) and DiGeorge hypocalcemia.",
+    jaffeSection: "12.4",
+    procedure:
+      "One semilunar (truncal) valve and trunk supply the systemic, pulmonary and coronary circulations, with a nonrestrictive VSD below it; types I (60%) to IV (Collett and Edwards). Left-to-right shunting brings heart failure and pulmonary hypertension as PVR falls; untreated, 90% die within 6 months. Primary repair in the first weeks of life: median sternotomy, CPB with the PAs snared, hypothermia and cross-clamp; PAs detached and the truncal defect patched; VSD closed through a right ventriculotomy; valved homograft (12–14 mm) from the RV to the PAs; truncal valve repair or replacement if regurgitant; interrupted arch repaired when present. Cefazolin 25 mg/kg every 4 h. Cross-clamp 30–90 min, total 2.5–3 h, blood loss moderate; pericardial tube, ventricular wire, atrial lines; the sternum may be left open (edema and the anterior conduit). 1–5 days of ventilation with a pulmonary hypertension protocol; mortality under 3%. Pain score 8–10.",
+    preop:
+      "Age 3 weeks to 6 months. Initial cyanosis from complete mixing, then left-to-right shunt and heart failure (dyspnea, tachypnea) as PVR falls; truncal valve regurgitation adds ventricular dilatation, low diastolic coronary perfusion and ischemia. Often intubated: SaO₂ over 85% means excessive pulmonary flow, controlled with hypoxic gas (FiO₂ 17–19%), inspired CO₂ 3–5% and PEEP. CXR (increased markings, wide mediastinum), EKG, echo (diagnostic, truncal valve). Associated interrupted arch or coarctation with PDA (10–20%), right arch (16%), mitral anomalies, ASD, DiGeorge syndrome (micrognathia and difficult intubation; thymic hypoplasia with hypoparathyroidism and symptomatic hypocalcemia: check Ca²⁺ and PTH). No premedication.",
+    room: "Standard monitors; transthoracic LA, RA and PA lines; TEE (function, truncal valve competency, RV function, direction of the atrial shunt). IV and blood as for tetralogy; dextrose continued in neonates; dopamine, milrinone, epinephrine and CaCl₂ infusions are required; NO ready. Avoid air bubbles in all lines.",
+    airway:
+      "GETA, with the difficult-airway plan for DiGeorge micrognathia. Goal: hemodynamic stability. If not already intubated, titrate FiO₂ and ventilation to SpO₂ 75–85%. IV induction with ketamine 1–2 mg/kg, fentanyl 2–4 mcg/kg and rocuronium 1 mg/kg. Keep diastolic BP over 20 mm Hg for coronary perfusion; treat hypotension with inotropes, blood, or a PA snared by the surgeon as soon as the chest is open.",
+    maintenance:
+      "Fentanyl 20–50 mcg/kg, rocuronium as needed ± midazolam 0.1–0.2 mg/kg ± volatile; FiO₂ 0.21; avoid hyperventilation (lower PVR increases the shunt and heart failure); PEEP helps keep PVR up. CPB as for tetralogy. The surgeon may leave a PFO as a pop-off to preserve systemic output when PVR is high and the RV fails. Pulmonary hypertensive crisis (frequent after 1 month of age): NO, sedation, hyperventilation.",
+    positioning:
+      "Supine for median sternotomy as for tetralogy; check and pad pressure points, protect the eyes; the sternum may stay open at the end.",
+    concerns:
+      "Pulmonary hypertensive crises, truncal valve regurgitation or obstruction, coronary insufficiency, residual VSD, LVOT obstruction, ventricular dysfunction, AV block (usually temporary; the conduction system is remote from the VSD closure; occasionally a pacemaker), bleeding, hypocalcemia in DiGeorge syndrome.",
+    postop:
+      "Transported intubated and ventilated with sedation infusions (for example fentanyl) for the first 2–3 days to limit pulmonary hypertensive crises; inotropes; fentanyl, midazolam and/or dexmedetomidine with IV acetaminophen.",
+    sources: ["jaffe6-12.4"],
+    related: ["setup-tetralogy-repair", "setup-vsd-repair", "setup-cpb"],
+  },
+  {
+    id: "setup-bt-shunt-pa-band",
+    title:
+      "Modified Blalock-Taussig shunt or pulmonary artery band (single-ventricle palliation): case setup",
+    aliases: [
+      "BT shunt",
+      "Blalock-Taussig shunt",
+      "modified BT shunt",
+      "systemic-to-pulmonary shunt",
+      "PA banding",
+      "pulmonary artery band",
+      "tricuspid atresia palliation",
+    ],
+    summary:
+      "First-stage palliation chosen by pulmonary blood flow: a 3–4 mm Gore-Tex B-T shunt when flow is low, a PA band (target SaO₂ about 80–85%) when flow is high. Balance PVR and SVR, keep IV lines free of air and particles, and be ready for CPB through the midline approach.",
+    jaffeSection: "12.4",
+    procedure:
+      "Single-ventricle stages (tricuspid atresia, HLHS and other single ventricles): neonatal B-T shunt or PA band (or Norwood), bidirectional Glenn at about 3–6 months, Fontan (total cavopulmonary connection) later. Tricuspid atresia: no tricuspid valve, hypoplastic RV, ASD; type I (60–80%) normally related great arteries, type II d-transposition, type III l-transposition. Most have restricted pulmonary flow (pulmonary stenosis or atresia) and cyanosis: modified B-T shunt through a midsternotomy (right PA and innominate/subclavian arteries mobilized, heparin, clamps, 3–4 mm Gore-Tex tube graft sized to the patient), or right or left thoracotomy; the midline allows CPB if the patient becomes unstable. About 30% have a large VSD and unobstructed outflow with overcirculation and heart failure: PA band by sternotomy (2–3 mm Silastic strip tightened around the main PA) to protect the pulmonary bed, aiming for SaO₂ about 80–85%. Cefazolin 25 mg/kg every 4 h.",
+    preop:
+      "Survival in the newborn depends on an interatrial communication (balloon septostomy if needed); cyanosis reflects VSD size and RV outflow obstruction. Neonates often arrive intubated on PGE1 and/or dopamine. Transport from the NICU: the neonate is intubated and ventilated, often on PGE1 and/or dopamine; ask the nurse ahead to move every drip onto OR syringe pumps, keep a dextrose infusion running, use a transport monitor with ECG, SaO₂ and invasive pressures, and bring resuscitation drugs and airway equipment. CXR, SaO₂, EKG, echo; Hct. Associated TGA, AV valve regurgitation, dextrocardia, asplenia or polysplenia. No premedication in neonates.",
+    room: "Standard monitors, arterial line, CVP, NIRS (cerebral and somatic oximetry are recommended for neonatal single-ventricle surgery in this chapter). IV 22–24 gauge × 2 with dextrose continued; PRBC and blood warmer; heparin for the shunt; inotropes; CPB available. Clear every IV line and stopcock of air bubbles (paradoxical air embolism and stroke through intracardiac shunts). Particulate or gaseous emboli from IV lines become systemic emboli.",
+    airway:
+      "GETA; most neonates arrive intubated (verify tube position). Induction aims at hemodynamic stability with ketamine, fentanyl and rocuronium as in the other neonatal ductal-dependent lesions in this chapter; ventilate to hold SaO₂ about 75–85%, avoiding hyperventilation and high FiO₂ in patients with excessive pulmonary flow.",
+    maintenance:
+      "Opioid-based anesthesia (fentanyl in divided doses) with muscle relaxant. Heparin before the shunt clamps go on; a B-T shunt brings diastolic runoff (the reason some centers prefer the RV-to-PA Sano conduit in HLHS, which preserves coronary flow). During PA banding, the band is tightened against SaO₂ (about 80–85%) and systemic pressure. Treat low output with inotropes; CPB if unstable.",
+    positioning:
+      "Supine for midsternotomy (lateral for a right or left thoracotomy shunt); check and pad pressure points and protect the eyes; access to both arms and a leg for lines and pressures.",
+    concerns:
+      "Shunt too large (pulmonary overcirculation, low diastolic pressure, coronary ischemia) or too small or thrombosed (cyanosis), band too tight (cyanosis) or too loose (heart failure), systemic air or particle embolism, bleeding after heparin.",
+    postop:
+      "Cardiac ICU, usually ventilated; balance PVR and SVR for SaO₂ about 75–85%; SaO₂ watched for a shunt or band that is too large or too small. Fentanyl, midazolam and/or dexmedetomidine with IV acetaminophen.",
+    sources: ["jaffe6-12.4"],
+    related: ["setup-bidirectional-glenn", "setup-fontan", "setup-norwood"],
+  },
+  {
+    id: "setup-bidirectional-glenn",
+    title: "Bidirectional Glenn (superior cavopulmonary) shunt: case setup",
+    aliases: [
+      "bidirectional Glenn",
+      "BDG",
+      "Glenn shunt",
+      "superior cavopulmonary anastomosis",
+      "hemi-Fontan",
+      "stage II single ventricle",
+    ],
+    summary:
+      "Second single-ventricle stage at about 3–6 months: SVC to right PA, unloading the single ventricle. Pulmonary flow becomes passive, so control PVR carefully, plan early extubation and spontaneous ventilation, and watch for SVC hypertension and cyanosis.",
+    jaffeSection: "12.4",
+    procedure:
+      "Single-ventricle stages (tricuspid atresia, HLHS and other single ventricles): neonatal B-T shunt or PA band (or Norwood), bidirectional Glenn at about 3–6 months, Fontan (total cavopulmonary connection) later. The SVC is divided, the cardiac end oversewn and the cranial end sewn end to side to the top of the right PA; a right B-T shunt is divided after CPB starts (a left shunt may be left open); without intracardiac work it can be done off CPB with a temporary SVC-to-RA shunt. Median sternotomy, supine. Cefazolin 25 mg/kg every 4 h. Aorta not cross-clamped for a simple anastomosis; total 1.5–2 h; blood loss moderate; pericardial tube, temporary ventricular wire, ± atrial line for ventricular filling pressure. Cardiac ICU with early extubation to minimize positive intrathoracic pressure; mortality under 2%. Pain score 8–10.",
+    preop:
+      "Usually 4 months to 1 year, after a cath at 3–4 months (in HLHS 4–6 months after the Norwood). The Glenn reduces the volume load of the systemic ventricle as PVR falls after stage I. Hypoxemia may also come from pulmonary arteriovenous malformations. Identify and optimize infections and asthma: pulmonary flow will be supplied passively from systemic venous return. CXR, SaO₂, EKG, echo, cath; Hct. Midazolam 0.5–0.75 mg/kg PO 20 min before induction over 9 months.",
+    room: "Standard monitors, arterial line, central venous access, ± atrial line for ventricular filling pressure; NIRS. IV appropriate to size; blood and warmer; temporary SVC-to-RA shunt tubing for off-pump repair. Clear every IV line and stopcock of air bubbles (paradoxical air embolism and stroke through intracardiac shunts). Particulate or gaseous emboli from IV lines become systemic emboli.",
+    airway:
+      "GETA with careful control of PVR and SVR: any rise in PVR from light anesthesia, stimulation, pain or ventilation problems lowers SaO₂ by reducing pulmonary blood flow. After a Glenn or Fontan, pulmonary blood flow is passive and depends on PVR: plan early extubation and spontaneous ventilation in advance, because positive-pressure ventilation and hypovolemia reduce pulmonary blood flow, SaO₂ and cardiac output; light anesthesia, stimulation, pain and ventilation problems raise PVR and lower saturation.",
+    maintenance:
+      "Adequate depth through stimulation; avoid hypovolemia; ventilate with the lowest effective mean airway pressure. On CPB as for other cardiac repairs (the right B-T shunt is divided after CPB starts). After the anastomosis, inotropes for ventricular function (low-dose dopamine), milrinone for afterload reduction; maintain sinus rhythm or AV pacing. Extubate early.",
+    positioning:
+      "Supine for median sternotomy (repeat sternotomy after the stage I shunt, band or Norwood); check and pad pressure points and protect the eyes.",
+    concerns:
+      "Raised SVC pressure with upper-body edema (SVC syndrome), cyanosis from low pulmonary flow, pulmonary arteriovenous fistulas, atrial dysrhythmias, low output, bleeding, infection.",
+    postop:
+      "Cardiac ICU; early extubation; inotropes and milrinone as needed; maintain sinus rhythm. Fentanyl, midazolam and/or dexmedetomidine infusions with IV acetaminophen.",
+    sources: ["jaffe6-12.4"],
+    related: ["setup-bt-shunt-pa-band", "setup-fontan", "setup-norwood"],
+  },
+  {
+    id: "setup-fontan",
+    title: "Fontan (extracardiac total cavopulmonary connection): case setup",
+    aliases: [
+      "Fontan",
+      "extracardiac Fontan",
+      "total cavopulmonary connection",
+      "TCPC",
+      "fenestrated Fontan",
+      "stage III single ventricle",
+    ],
+    summary:
+      "Final single-ventricle stage: IVC to PA by an extracardiac Gore-Tex conduit, completing passive pulmonary flow. Early extubation, adequate preload, low PVR and sinus rhythm or AV pacing keep output up; the transpulmonary gradient (CVP minus atrial pressure) tracks the circuit.",
+    jaffeSection: "12.4",
+    procedure:
+      "Single-ventricle stages (tricuspid atresia, HLHS and other single ventricles): neonatal B-T shunt or PA band (or Norwood), bidirectional Glenn at about 3–6 months, Fontan (total cavopulmonary connection) later. Extracardiac Fontan has replaced the intracardiac lateral tunnel (atrial arrhythmia risk). Median sternotomy; old systemic-to-PA shunts dissected and occluded; bicaval CPB with hypothermia (some centers do it off CPB with a temporary SVC-to-RA bridge); the IVC transected and joined to the underside of the right PA by a Gore-Tex tube, completing the total cavopulmonary connection with the earlier Glenn; PA stenoses repaired at the same time. Fenestration (a small right-to-left shunt) for high-risk patients keeps output up when PVR rises, at the cost of saturation, and may reduce PLE risk; it can close spontaneously or by device. Cefazolin 25 mg/kg every 4 h. Total 3–4 h; blood loss moderate; pericardial and possibly pleural tubes, atrial and ventricular wires, atrial line. Mortality 2–4%; pleural effusions, atrial dysrhythmias, low output, late protein-losing enteropathy. Pain score 8–10.",
+    preop:
+      "Usually 1.5–5 years, after a bidirectional Glenn. May present with ventricular dysfunction and pulmonary hypertension. Optimize infections and asthma: pulmonary blood flow will be entirely passive. CXR, SaO₂, EKG, echo, cath (PA pressures, PA stenosis, AV valve regurgitation); Hct. Associated TGA, AV valve regurgitation, residual PA obstruction, dextrocardia, asplenia or polysplenia. Midazolam 0.5–0.75 mg/kg PO 20 min before induction over 9 months.",
+    room: "Standard monitors, arterial line, central venous line (Fontan pressure) and an atrial line, so the transpulmonary gradient can be measured; TEE; NIRS. IV appropriate to size; blood and warmer; low-dose dopamine and milrinone; pacing. Clear every IV line and stopcock of air bubbles (paradoxical air embolism and stroke through intracardiac shunts). Particulate or gaseous emboli from IV lines become systemic emboli (especially with a fenestration).",
+    airway:
+      "GETA, planned around early extubation. After a Glenn or Fontan, pulmonary blood flow is passive and depends on PVR: plan early extubation and spontaneous ventilation in advance, because positive-pressure ventilation and hypovolemia reduce pulmonary blood flow, SaO₂ and cardiac output; light anesthesia, stimulation, pain and ventilation problems raise PVR and lower saturation. Keep preload up through induction.",
+    maintenance:
+      "Adequate depth and the lowest effective airway pressures; replace volume losses (hypovolemia cuts Fontan flow). After CPB: low-dose dopamine for ventricular function, milrinone for afterload reduction; maintain sinus rhythm, with AV pacing if required; follow the CVP-to-atrial gradient. Extubate early if stable.",
+    positioning:
+      "Supine for median sternotomy (a repeat sternotomy after the Glenn and earlier shunts, which are dissected and occluded); check and pad pressure points and protect the eyes.",
+    concerns:
+      "Low output from high PVR, hypovolemia, ventricular dysfunction or loss of AV synchrony; pleural effusions; atrial dysrhythmias; systemic emboli; bleeding; protein-losing enteropathy later.",
+    postop:
+      "Cardiac ICU or early extubation; inotropes for ventricular function, milrinone, sinus rhythm or AV pacing; chest tubes watched for effusions. Fentanyl, midazolam and/or dexmedetomidine with IV acetaminophen.",
+    sources: ["jaffe6-12.4"],
+    related: [
+      "setup-bidirectional-glenn",
+      "setup-bt-shunt-pa-band",
+      "setup-norwood",
+    ],
+  },
+  {
+    id: "setup-dorv-repair",
+    title: "Double-outlet right ventricle repair: case setup",
+    aliases: [
+      "DORV repair",
+      "double outlet right ventricle",
+      "Taussig-Bing",
+      "intraventricular tunnel repair",
+      "DORV subaortic VSD",
+    ],
+    summary:
+      "Physiology and anesthetic follow the VSD position: subaortic VSD behaves like a large VSD, DORV with pulmonary stenosis like tetralogy, subpulmonary VSD (Taussig-Bing) like TGA; plan from the specific repair.",
+    jaffeSection: "12.4",
+    procedure:
+      "At least 50% of both great arteries arise from the RV with an obligatory VSD (subaortic, subpulmonary, doubly committed or noncommitted). Subaortic VSD: intraventricular tunnel (pericardial or Dacron) from the VSD to the aorta through a right atriotomy ± ventriculotomy, with RVOT patch or RV-PA conduit if the outflow is obstructed or encroached. Taussig-Bing: arterial switch with VSD closure. With pulmonary stenosis: as for tetralogy. Noncommitted VSD: intracardiac baffles or a single-ventricle pathway. A prior B-T shunt is controlled before CPB; a prior PA band may need removal and PA reconstruction. Median sternotomy, supine. Cefazolin 25 mg/kg every 4 h. Cross-clamp 30–80 min, total 2–3.5 h, blood loss minimal; pericardial tube, ventricular wire, ± LA line. ICU 1–4 days of controlled ventilation; pulmonary hypertension protocol with unrestricted pulmonary flow; mortality about 2%. Pain score 8–10.",
+    preop:
+      "Age 3–24 months. Subaortic VSD without pulmonary stenosis: little or no cyanosis but a large left-to-right shunt with overcirculation, heart failure and pulmonary hypertension (pulmonary vascular disease early if not banded or repaired). Subaortic VSD with pulmonary stenosis: tetralogy-like oligemia and right-to-left shunt. Subpulmonary VSD: RV blood to the aorta (cyanosis) and LV blood to the PA (overcirculation), resembling TGA. Associated pulmonary stenosis, complete AV canal, coarctation or interrupted arch, straddling tricuspid valve. EKG, CXR, echo, cath; Hct, coags. Premedication as for the matching lesion (midazolam PO over 9 months).",
+    room: "Standard monitors, cerebral oximetry, two SpO₂ sites, arterial line (not dorsalis pedis or posterior tibial, which spasm after CPB; femoral acceptable), double-lumen internal jugular CVP, urinary catheter, ACT, TEE. IV appropriate to size × 1–2 with LR to keep open; blood warmer; type and crossmatch (transfusion often needed under 10 kg). Clear every IV line and stopcock of air bubbles (paradoxical air embolism and stroke through intracardiac shunts). LA line and pacing ready; NO for unrestricted pulmonary flow.",
+    airway:
+      "GETA. Induction is dictated by the physiology of the specific repair: VSD-like overcirculation (avoid lowering PVR with high FiO₂ and hyperventilation), tetralogy-like oligemia (maintain SVR and preload, treat spells), or TGA-like parallel circulation (ketamine, fentanyl and rocuronium; keep the PVR/SVR balance).",
+    maintenance:
+      "Opioid-based anesthesia with volatile as tolerated before and during CPB. Pre-CPB: heparin 200–400 U/kg to ACT over 480 s (at least 60 min between a neuraxial or regional needle and heparin); antibiotics 30–60 min before incision and every 4–6 h. On CPB: ventilation off, adequate analgesia and sedation (extra fentanyl or midazolam via the perfusionist), check flows, pressures, face for venous congestion, ABG, ACT and urine; bloodless (clear-prime) techniques may use PCCs, fibrinogen concentrate and cell saver. Weaning: rewarm, start vasoactive infusions at 34–35°C, flush lines, zero transducers, suction the tube, resume ventilation and watch both lungs inflate, TEE-guided de-airing. Post-CPB: protamine 1 mg per 100 U residual heparin (about 5 mg/kg); ± modified ultrafiltration. After bypass, TEE for tunnel obstruction, baffle leak and residual RVOT obstruction; inotropes for RV or LV dysfunction; pulmonary hypertension protocol when flow was unrestricted; temporary pacing for heart block.",
+    positioning:
+      "Supine for median sternotomy (repeat sternotomy after an earlier shunt or band: blood immediately available); check and pad pressure points and protect the eyes.",
+    concerns:
+      "Intraventricular tunnel obstruction, baffle leak, residual RVOT obstruction, heart block, atrial and ventricular dysrhythmias, low output, pulmonary hypertension, bleeding.",
+    postop:
+      "ICU for 1–4 days of controlled ventilation; pulmonary hypertension protocol where needed; fentanyl, midazolam and/or dexmedetomidine with IV acetaminophen.",
+    sources: ["jaffe6-12.4"],
+    related: [
+      "setup-vsd-repair",
+      "setup-tetralogy-repair",
+      "setup-tga-arterial-switch",
+    ],
+  },
+  {
+    id: "setup-norwood",
+    title:
+      "Hypoplastic left heart syndrome: Norwood (stage I, B-T or Sano shunt): case setup",
+    aliases: [
+      "Norwood",
+      "stage I palliation",
+      "HLHS",
+      "hypoplastic left heart",
+      "Sano shunt",
+      "RV-PA conduit",
+      "Kishimoto/Sano modification",
+    ],
+    summary:
+      "Systemic flow depends on the duct (PGE1) and the RV supplies both circulations: hold SaO₂ 75–85% (no hyperventilation; over 85% means systemic hypoperfusion). Deep hypothermic low-flow bypass or arrest; after repair aim for PaO₂ 30–50 mm Hg with MAP 40–50 mm Hg, often with the sternum left open.",
+    jaffeSection: "12.4",
+    procedure:
+      "Hypoplastic LV with atretic or hypoplastic aortic and mitral valves and ascending aorta; the RV supports both circulations, pulmonary venous blood crosses an ASD, and systemic flow (including retrograde ascending aorta and coronaries) comes through a large PDA. Stage I at 5–30 days: midline sternotomy, innominate (or PA or aortic) and RA cannulation, deep hypothermia (under 18°C) with low-flow CPB maintaining cerebral flow, or circulatory arrest 30–45 min; duct divided; main PA divided and used with a homograft patch to build a neoaorta joined to the ascending aorta and arch; atrial septum excised; then a modified B-T shunt, or the Sano RV-to-PA conduit (no diastolic runoff, better coronary flow, steadier early course). Cefazolin 25 mg/kg every 4 h. Cross-clamp 30–60 min, total 2.5–3.5 h; blood loss minimal to moderate; sternum often left open with delayed closure on postoperative day 2–4; ventricular wire, ± LA line. Mortality 10–20%. Later: bidirectional Glenn at 4–6 months, Fontan 6–12 months after that. Pain score 8–10.",
+    preop:
+      "Cyanosis, heart failure and systemic hypoperfusion as PVR falls and pulmonary flow rises at the expense of systemic flow; ductal closure brings ischemia, acidosis and death. Continuous PGE1; PVR is sometimes kept up with FiO₂ 0.17–0.20 (nitrogen added; less common now) or added CO₂. EKG (RAE, RVH), echo (severe tricuspid regurgitation contraindicates stage I), head ultrasound for intracranial hemorrhage; cerebral (both hemispheres) and flank somatic oximetry recommended. CNS defects 29%, microcephaly 25–27%. BUN, Cr, Hb/Hct, platelets. No premedication. Transport from the NICU: the neonate is intubated and ventilated, often on PGE1 and/or dopamine; ask the nurse ahead to move every drip onto OR syringe pumps, keep a dextrose infusion running, use a transport monitor with ECG, SaO₂ and invasive pressures, and bring resuscitation drugs and airway equipment.",
+    room: "Monitors, transthoracic lines and infusions as for truncus arteriosus (LA, RA, PA lines; TEE; dopamine, milrinone, epinephrine, CaCl₂); bilateral cerebral and somatic NIRS; dextrose continued. Blood and products as for tetralogy: bleeding comes from dilutional coagulopathy and many suture lines. Clear every IV line and stopcock of air bubbles (paradoxical air embolism and stroke through intracardiac shunts). Nitrogen blender for hypoxic gas if pulmonary flow is excessive.",
+    airway:
+      "GETA. On arrival apply monitors and adjust ventilation to SaO₂ 75–85%: avoid hyperventilation, which increases pulmonary blood flow; SaO₂ over 85% causes systemic hypoperfusion. Induction as for truncus arteriosus (ketamine, fentanyl, rocuronium; keep diastolic pressure up). With very high pulmonary flow and SaO₂ over 85%, nitrogen can lower FiO₂ below 20% and afterload reduction lowers SVR and ventricular work.",
+    maintenance:
+      "Fentanyl 20–40 mcg/kg with rocuronium 1 mg/kg in divided doses on CPB; volatile on CPB; midazolam 0.1–0.2 mg/kg as tolerated. CPB as for TGA (pH-stat cooling, alpha-stat rewarming), deep hypothermia under 18°C. Separation as for tetralogy; after stage I the single ventricle still feeds both circulations in parallel: target PaO₂ 30–50 mm Hg with MAP 40–50 mm Hg, managing PVR and SVR with FiO₂ and ventilation.",
+    positioning:
+      "Supine for median sternotomy; check and pad pressure points and protect the eyes; the sternum may stay open for transport.",
+    concerns:
+      "Pulmonary overcirculation with systemic hypoperfusion (or the reverse), myocardial dysfunction and failure, tricuspid regurgitation, aortic arch obstruction, pulmonary hypertension, bleeding, infection, CNS injury.",
+    postop:
+      "Transported intubated, ventilated and monitored; controlled ventilation with a moderate need for inotropes, balancing PVR and SVR for pulmonary flow and systemic output. Fentanyl, midazolam and/or dexmedetomidine infusions with IV acetaminophen.",
+    sources: ["jaffe6-12.4"],
+    related: [
+      "setup-bt-shunt-pa-band",
+      "setup-bidirectional-glenn",
+      "setup-fontan",
+    ],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({

@@ -1185,5 +1185,15 @@ test("M-J12.4 pediatric cardiac setups carry Jaffe's key facts", () => {
     /cross-clamp over 30 min/,
   );
   assert.match(g("setup-tetralogy-repair").maintenance, /esmolol 50 mcg\/kg/);
-  assert.equal(caseSetups.filter((x) => x.jaffeSection === "12.4").length, 6);
+  assert.match(g("setup-tapvc-repair").airway, /rarely tolerated/);
+  assert.match(
+    g("setup-tga-arterial-switch").preop,
+    /0\.01–0\.05 mcg\/kg\/min/,
+  );
+  assert.match(g("setup-truncus-repair").airway, /20 mm Hg/);
+  assert.match(g("setup-bt-shunt-pa-band").procedure, /80–85%/);
+  assert.match(g("setup-fontan").procedure, /2–4%/);
+  assert.match(g("setup-norwood").maintenance, /PaO₂ 30–50 mm Hg/);
+  assert.doesNotMatch(g("setup-norwood").postop, /2–7 h/);
+  assert.equal(caseSetups.filter((x) => x.jaffeSection === "12.4").length, 14);
 });
