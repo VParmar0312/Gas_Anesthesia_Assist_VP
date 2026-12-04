@@ -23,38 +23,38 @@ studio-hq PORTFOLIO and OWNER-QUEUE, and tell me the next row.
 
 ## 2. Where things stand
 
-Run `python3 scripts/ledger.py summary` for the live table. On 4 December 2026 (end of the forty-eighth run): **205
-of 546 rows done** (A 7/7, 0 8/8, B 26/60 with B-29b in progress, C 1/26, D 39/50, E 3/37, G 41/45, H 31/41 with
-H-39 blocked on the owner, K 1/15, M 48/59, V 3/98; the rest not started).
+Run `python3 scripts/ledger.py summary` for the live table. On 4 December 2026 (end of the forty-eighth run): **207
+of 547 rows done** (A 7/7, 0 8/8, B 26/60 with B-29b in progress, C 1/26, D 39/50, E 3/37, G 41/45, H 31/42 with
+H-39 blocked on the owner, K 1/15, M 47/59, V 3/98; the rest not started).
 
 **Branch:** `main` holds all work (D-33): fast-forwarded to `claude/zen-hamilton-kczdm1` at the end of the
 forty-eighth run, after the checks in §3 passed. Start new branches from `main`.
 
-**This run (no new owner answers):** Jaffe sections 10 and 11 are complete (M-J10.2–10.6: 53 setups; M-J11.1–11.5: 18 new setups plus labeled 11.1 additions to the facelift, blepharoplasty and rhinoplasty pages). Section 12: M-J12.1 (pediatric neurosurgery, 6), M-J12.2 (pediatric ophthalmology, 3) and M-J12.3 (pediatric ENT, 6 new plus labeled 12.3 additions to the myringotomy, tonsillectomy and tracheostomy pages) **done**. Jaffe's apparent misprint 'epidural bupivacaine 0.0125%' was copied onto three hip pages and corrected before release. TESTFLIGHT-REVIEW items 82–94. The worker restarted once mid-row (M-J12.1); uncommitted edits survived and were re-checked before committing.
+**This run (no new owner answers):** M-J12.4 done (14 pediatric cardiac setups: ASD, AV canal, VSD, PDA, coarctation, tetralogy, TAPVC, arterial switch, truncus, B-T shunt/PA band, Glenn, Fontan, DORV, Norwood; review item 95). M-J12.5 done (18 pediatric general surgery setups from files 2448_ and 2591_; labeled 'Jaffe 12.5' sentences on pectus, empyema, mediastinal mass, choledochal cyst and laparoscopic bariatric; review item 96). New row H-41 (caudal and ilioinguinal atlas pages, D-19). Misprints not copied are listed in items 95 and 96 and guarded by tests.
 
-`content/caseSetups.ts` holds **357** setups. TESTFLIGHT-REVIEW has 94 items.
+`content/caseSetups.ts` holds **389** setups. TESTFLIGHT-REVIEW has 96 items.
 
 **Siri status:** unchanged: TypeScript core done; B-29b in progress; B-29c onward waits on B-03c and EAS (GAS2-15).
 
 **Open with partial sources:** G-03, G-28 (GAS2-25), G-39a. **Blocked:** G-31 (HQ-02), H-39 (GAS2-27, owner this week).
 
-**Next rows:** M-J12.4 (pediatric cardiovascular surgery) in Jaffe file `2255_` (Drive ID `1FwaXShbnI_LyXXnfhKnABBO9PffhZpvB`) from raw pdftotext line about 5816 (ASD at 5824, AV canal at 6197) to the end (6246), continuing in `2448_` (Drive ID `1pnskOgh1s0BgBG9Cf-xOBEWfihft2Reb`). A large chapter with many lesions: consider splitting the ledger row by lesion group before building. Read section text from raw pdftotext with `scratchpad/jaffe/rng.sh` (recreate if the scratchpad was cleared). H-37 still needs a size decision. E-06, M-05, H-01, H-28 to H-32 remain. C waits on the owner (D-36). Filing needs D-22 → B-03c → EAS.
+**Next rows:** M-J12.6 (pediatric urology, file 2591_ lines about 3162–4854, already downloaded to scratchpad jaffe/j2591/all.txt; includes the orchiopexy page that 12.5 defers to 12.6), then M-J12.7 (pediatric orthopedics, same file from about line 4855; continues into file 2783_), M-J12.8, M-J12.9. Read section text from raw pdftotext with `scratchpad/jaffe/rng.sh` (recreate if the scratchpad was cleared). H-37 still needs a size decision. E-06, M-05, H-01, H-28 to H-32 remain. C waits on the owner (D-36). Filing needs D-22 → B-03c → EAS.
 
 **Owner side, in progress:** GAS2-15 (EAS), then GAS2-20 (Anthropic); GAS2-27 (unlabeled frames). Do not ask.
-**Content review:** `ops/TESTFLIGHT-REVIEW.md` (94 items).
+**Content review:** `ops/TESTFLIGHT-REVIEW.md` (96 items).
 
 ## 3. Starting checks (expected 2026-12-04, end of the forty-eighth run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 436 of 436 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 438 of 438 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
 npm audit                      # 12 findings: 7 moderate, 5 high, 0 critical (B-06a needs Expo SDK upgrades; B-06d)
 cd ..
-python3 scripts/ledger.py summary   # 205 / 546
+python3 scripts/ledger.py summary   # 207 / 547
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
@@ -96,6 +96,7 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
 
 ## 6. Lessons learned
 
+- 2026-12-04 (48th, later): `DRIVE-FILES.csv` lists 12.5 only under `2448_`, but 12.5 runs on into `2591_` (CDH to bariatric, lines 1–3161), which also holds 12.6 and the start of 12.7; check the next file's headings before closing a row. Jaffe's 12.x sections sometimes defer the anesthetic plan to another section (orchiopexy → 12.6; DORV → the matching lesion; Glenn/Fontan intraop text points to itself): build from the referenced section and log it in TESTFLIGHT-REVIEW.
 - 2026-12-04 (48th): a chapter may point to a shared anesthetic section printed in a later chapter (10.4's femur pages use 10.6's lower-extremity section); grep the file for "Procedures covered" to find it, and cite both chapters. Never copy a figure that looks misprinted even into one page "for now": the 0.0125% bupivacaine copied onto the hip pages had to be corrected a row later. A product-copy test bans the word "withheld" anywhere in content, so clinical text must say "given after cultures", not "withheld until cultures". Summaries must not name specific blocks the chapter does not name; link them under related instead.
 - 2026-12-04 (47th): Jaffe chapters that span two Drive files need both downloaded before mapping (9.0 ran from `1676_` into `1824_`); `download_file_content` saves the PDF to the tool-results folder, so move it into the scratchpad before `pdftotext -layout`. Python `json.dumps` writes lists as `["a", "b"]`; after prettier they span lines, so edit `related` lists by locating the entry, not by matching the one-line form. Write key-facts test patterns from the generated text, not from memory of it.
 - 2026-12-04 (46th): Jaffe 8.4 puts one shared anesthetic section after the last procedure and points every procedure to it; write the shared text once as constants and add each procedure's own items. A shared section's "procedures covered" list can omit a procedure printed next to it (vault suspension): cite the section that does state the anesthetic (8.2) and log the question.
