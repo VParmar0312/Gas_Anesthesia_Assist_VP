@@ -15460,6 +15460,158 @@ export const caseSetups: CaseSetup[] = [
       "setup-open-cholecystectomy",
     ],
   },
+  {
+    id: "setup-imaging-anesthesia",
+    title:
+      "Anesthesia for CT, MRI and image-guided procedures in adults (including interventional MRI): case setup",
+    aliases: [
+      "MRI anesthesia",
+      "MRI sedation",
+      "CT-guided biopsy",
+      "interventional radiology sedation",
+      "IR drainage",
+      "iMRI",
+      "claustrophobia MRI",
+    ],
+    summary:
+      "Patients must lie still, the airway is far away and often shared with a scanner, and in MRI every ferromagnetic object is a missile: MRI-compatible machine, monitors and pumps (or microdrip), induction in the anteroom, hearing protection, looped-lead burn prevention, and a plan to pull the patient out of the bore for any airway emergency.",
+    jaffeSection: "13.1",
+    procedure:
+      "Diagnostic CT, US and MRI are almost always done without anesthesia in adults (about 5% are too claustrophobic for MRI; some need sedation, GA is rare); image-guided biopsies, drainages and ablations are usually done under moderate sedation; more invasive or painful procedures (stent grafts, thermal ablation of large tumors) often need GA or neuraxial anesthesia. Interventional MRI (open magnet geometries) allows craniotomies and ablations with real-time feedback and usually needs GA with MRI-compatible equipment; staff with pacemakers, ICDs, ferromagnetic clips or orbital metal cannot work there. Iodinated contrast can cause urticaria, airway edema, hormone release (pheochromocytoma) or anaphylaxis; gadolinium reactions in about 2% (headache, nausea, dizziness, instability, dysrhythmias, nephrogenic systemic fibrosis). Fluid collections and tumors may bring sepsis, mass effect on airway or vessels, vasovagal reactions, and coagulopathy; vascular procedures may involve heparin and antiplatelets, PE with venous interventions, air embolism or dysrhythmias with central lines, and BP falls after renal revascularization. 0.5 to over 4 h.",
+    preop:
+      "Usually patients who cannot or will not lie still (children, cognitively impaired, claustrophobic, uncooperative) or who are critically ill. NPO 6 h for solids and nonclear liquids (elective). Decide on elective intubation in advance (trauma, critical illness, GERD, sleep apnea); LMA or i-gel if no aspiration risk. Most pacemakers and ICDs are not contraindications to MRI with a safety checklist; PA catheter thermistors and retained pacing wires or lead fragments are relative contraindications; ferromagnetic aneurysm clips may be (check with the surgeon); spinal hardware and joint replacements usually are not; metal workers risk orbital fragments. Raised ICP or head trauma needs GA with ventilation. Premedication: midazolam 1–5 mg IV titrated, or lorazepam 1–2 mg PO or SL 1 h before.",
+    room: "NORA (ASA out-of-OR guideline, Jaffe 13.1): primary and backup O₂ (piped plus a full E cylinder), reliable suction, scavenging for volatiles, a self-inflating bag delivering at least 90% O₂, drugs and standard monitors, emergency power outlets, isolated or GFI circuits in wet locations, light (with a flashlight), space to reach the patient and machine, an emergency cart with defibrillator, skilled help nearby and proper recovery care. Airway and respiratory events causing brain damage or death occur about twice as often as in the OR. Radiation: distance is the best protection (6 feet of air attenuates over 99%, about 0.5 mm lead). MRI: MRI-compatible anesthesia machine, monitors (ECG electrodes with twisted leads, V5–V6 least artifact; oximeter probe outside the bore, e.g., a toe; NIBP with nylon connectors; capnography with long sample lines, useful for rate and trends; MRI-compatible temperature probes), MRI-compatible pumps or microdrip sets; remove pens, scissors, IV poles, O₂ cylinders, keys, stethoscopes and ferrous jewelry; magnetic strips, pagers, watches and pump motors are damaged. Noise up to 110 dB at 1.5 T and over 130 dB at 3 T: hearing protection (GA increases risk by relaxing the stapedius). CT: step out or wear lead during scanning. IV 20 gauge with balanced salt to keep open.",
+    airway:
+      "IV or oral sedation, often without an anesthesiologist; for a normal airway without GERD, dexmedetomidine 1 mcg/kg over 10 min then 0.2–0.7 mcg/kg/h, or propofol 25–100 mcg/kg/min ± midazolam 0.025–0.1 mg/kg. GA for those unable to cooperate: standard induction on the MRI gantry in the anteroom, then move into the magnet; ETT, or LMA when there is no aspiration risk.",
+    maintenance:
+      "Standard maintenance, commonly propofol or dexmedetomidine infusion; spontaneous ventilation may be safest since continuous relaxation is rarely needed. Keep visual and verbal contact (window or in-room). Thermal injury from induced currents in implants or looped cables (oximeter probes, coiled leads): avoid loops and skin contact. Disconnect thermistors on temperature-sensing urinary catheters. Contrast reactions treated as on the neurointerventional page. Loss of airway: pull the patient out of the bore and beyond the magnet's range before using emergency equipment.",
+    positioning:
+      "Supine, prone, lithotomy or lateral as the study requires; CT and MRI gantries are poorly padded (nerve injury); protect the eyes; earplugs or muffs; no looped cables against the skin.",
+    concerns:
+      "Projectiles and equipment failure in MRI, burns, hearing loss (temporary in about 40% without protection), panic and claustrophobia (5–10%), airway loss far from help, contrast reactions, radiation exposure, sepsis or mass effect from the underlying lesion.",
+    postop:
+      "Emergence and extubation usually in the anteroom with airway equipment at hand; monitored transport to a PACU that may be distant; level of care by procedure and patient. Check hearing and skin for burns.",
+    sources: ["jaffe6-13.1"],
+    related: [
+      "setup-neurointerventional",
+      "setup-thermal-ablation",
+      "setup-ire",
+    ],
+  },
+  {
+    id: "setup-airway-stent",
+    title:
+      "Tracheobronchial stenting (silicone by rigid bronchoscopy, metallic by flexible bronchoscopy): case setup",
+    aliases: [
+      "tracheal stent",
+      "bronchial stent",
+      "airway stent",
+      "Y stent",
+      "silicone airway stent",
+      "metallic airway stent",
+      "Dumon stent",
+    ],
+    summary:
+      "Patients with critical central airway obstruction: keep spontaneous ventilation until the lesion is defined and the airway is assured, have rigid bronchoscopy and surgical airway backup, small tubes (5–6 mm), heliox, and TIVA for the shared airway; emergence can be stormy.",
+    jaffeSection: "13.1",
+    procedure:
+      "Stents for malignant (most often bronchogenic carcinoma) or benign strictures (post-intubation, post-lung transplant anastomosis in 7–40%, radiation, polychondritis, tracheomalacia, sarcoidosis) not suitable for or awaiting reconstruction. Silicone stents (straight or Y) need predilation through a rigid bronchoscope (Holinger scope, Jackson dilators, balloons) and GA; easy to reposition or remove but prone to mucus plugging, granulation and migration; T-tubes through a stoma. Metallic stents (bare or covered) go in over a wire under flexible bronchoscopy and fluoroscopy, possible with sedation (many centers use GA to stop coughing); they embed within 6 weeks and are effectively permanent (removal needs TIVA, relaxant and IPPV, with risks of airway disruption, PA injury, pneumothorax, obstruction); FDA warning (2005) limits them in benign strictures. The tube may need pulling back to the cords to treat the whole trachea, or stent through an LMA. Usually no antibiotics. 1–2 h; no blood loss; ICU or step-down. Mortality 1–5%; irritation, malposition with bronchial occlusion or vocal cord paralysis. Pain 2–4.",
+    preop:
+      "Cough, stridor (inspiratory: extrathoracic dynamic; expiratory: intrathoracic dynamic), dyspnea, fatigue, bronchospasm, clubbing, cyanosis; some arrive in impending obstruction. Define the lesion with fiberoptic bronchoscopy and thin-slice CT (inspiratory and expiratory for malacia) to plan tube size; CXR, flow-volume loops. Restore volume in malnourished cancer patients. Eaton-Lambert syndrome (resistant to succinylcholine, sensitive to nondepolarizers); cyclosporine prolongs nondepolarizer blockade; post-transplant steroid dependence (stress dose). Crossmatch only with friable tumors and rigid bronchoscopy; maintain O₂-carrying capacity. Titrate anxiolysis carefully (respiratory arrest risk); glycopyrrolate 0.2 mg IV to dry secretions.",
+    room: "NORA (ASA out-of-OR guideline, Jaffe 13.1): primary and backup O₂ (piped plus a full E cylinder), reliable suction, scavenging for volatiles, a self-inflating bag delivering at least 90% O₂, drugs and standard monitors, emergency power outlets, isolated or GFI circuits in wet locations, light (with a flashlight), space to reach the patient and machine, an emergency cart with defibrillator, skilled help nearby and proper recovery care. Airway and respiratory events causing brain damage or death occur about twice as often as in the OR. Radiation: distance is the best protection (6 feet of air attenuates over 99%, about 0.5 mm lead). Rigid bronchoscopy and surgical airway (tracheostomy below the lesion) ready; many blades and tubes including small uncuffed 5–6 mm; heliox; jet ventilator (Sanders injector); DLT or bronchial blocker for hemorrhage; topical lidocaine atomizer; IV 18 gauge; balanced salt 1–2 mL/kg/h; ± arterial line by comorbidity (ETCO₂ is unreliable during rigid bronchoscopy).",
+    airway:
+      "Be ready for an airway emergency. Examine an undefined lesion with the patient breathing spontaneously; no relaxant until the airway can be maintained (relaxation can also hide vocal cord paralysis that mimics stenosis). Topical lidocaine 2–4% (atomizer or 4% viscous gargle; count the total dose); sedation with midazolam, dexmedetomidine 0.2–0.7 mcg/kg/h or propofol 10–100 mcg/kg/min ± fentanyl 25–50 mcg or remifentanil 0.05–0.1 mcg/kg/min (careful combining). Preoxygenate (may not lie flat); heliox lowers resistance; sevoflurane, ketamine, judicious propofol without opioid, or awake fiberoptic intubation; tube tip about 1 cm above the lesion, or an LMA for lesions near the cords; succinylcholine (or rocuronium with sugammadex) only if needed; rapid sequence may suit distal or mild stenoses.",
+    maintenance:
+      "TIVA (propofol 50–100 mcg/kg/min, remifentanil 0.05–0.2 mcg/kg/min) since volatiles are unreliable with a bronchoscope in place. Once the airway is secure, relaxation prevents coughing and stent displacement (succinylcholine infusion titrated to twitch, under 5–6 mg/kg total to avoid phase II block; or vecuronium 0.1 mg/kg, rocuronium 0.15–0.3 mg/kg, or cisatracurium). Manual IPPV through the rigid scope sidearm or the fiberoptic swivel; high flows (up to 20 L/min) for leaks (barotrauma with flush); hyperventilate before apneic periods; low-frequency jet ventilation (50 psi, 10/min, I:E 1:2–4) with barotrauma and hyperinflation risk. Hypoxemia: suction, pause and remove the scope; hypercarbia: more volume and rate; bronchospasm: albuterol; bleeding (more with rigid scopes; major hemorrhage may need lung isolation and thoracotomy).",
+    positioning:
+      "Supine with the neck extended for rigid bronchoscopy; check and pad pressure points and protect the eyes and teeth.",
+    concerns:
+      "Complete airway loss, hypoxemia and hypercarbia, stent malposition or dislodgement, bleeding, airway perforation, pneumothorax, barotrauma, residual blockade, stormy emergence.",
+    postop:
+      "Fully awake without residual blockade before extubation; smoother waking on low-dose remifentanil (0.5 mcg/kg/min), suction and lidocaine 1 mg/kg; humidified O₂. Airway edema: dexamethasone 10 mg IV and/or racemic epinephrine (reintubate for impending obstruction); obstruction from secretions, stent migration or fracture can be catastrophic (suction, reintubation, restenting); CXR for pneumothorax (chest tube if over 20% or growing).",
+    sources: ["jaffe6-13.1"],
+    related: [
+      "setup-rigid-bronchoscopy",
+      "setup-interventional-bronchoscopy",
+      "failed-airway",
+    ],
+  },
+  {
+    id: "setup-thermal-ablation",
+    title:
+      "Percutaneous thermal tumor ablation (RFA, microwave, cryoablation, HIFU): case setup",
+    aliases: [
+      "radiofrequency ablation",
+      "RFA tumor",
+      "microwave ablation",
+      "MWA",
+      "cryoablation",
+      "HIFU",
+      "osteoid osteoma ablation",
+      "liver tumor ablation",
+      "renal tumor ablation",
+    ],
+    summary:
+      "Image-guided liver, kidney, lung and bone ablations: most tolerate MAC (fentanyl, midazolam, propofol ± remifentanil for brief intense pain), but large lesions and microwave ablation often need GA; RFA needs enough grounding pads to avoid burns; watch for occult hemorrhage, pneumothorax and temperature swings.",
+    jaffeSection: "13.1",
+    procedure:
+      "Probes placed through small incisions under US, CT or MRI guidance deliver heat over 60°C (RFA 460–500 kHz; MWA 900–2450 MHz, better for larger and lung tumors and less heat-sink) or cold below −40°C (argon cryoablation, two freeze-thaw cycles, visible ice ball; spares nerves; avoided in liver because of bleeding and cryoshock). HIFU focuses external ultrasound under MR guidance (transrectal prostate needs GA; transcranial for tremor rarely needs an anesthesiologist). Liver: about 90% complete necrosis under 3 cm; renal tumors under 3 cm over 90% efficacy (cryo for central lesions); lung: pneumothorax about 30%; bone: RFA for osteoid osteoma (pain relief within 24–48 h), cryo for painful metastases. RFA grounding pads on the thighs: at least two (preferably four) 96 cm² pads (about 200 cm²) for one probe, about 400 cm² for a three-probe cluster; MWA needs none. Hydro- or pneumodissection protects bowel. Cefazolin 2 g (occasionally ciprofloxacin). 2–4 h; step-down unit. Hemorrhage, pneumothorax, hepatic abscess. Pain 5–8 for a few hours.",
+    preop:
+      "From end-stage lung cancer to otherwise healthy chronic pain patients. Airway access is limited in IR and CT suites (elective intubation for a difficult airway; LMA, light wand, fiberoptic cart; needle decompression kit for pneumothorax). Lung cancer: PFTs and ABG as indicated; SIADH electrolytes. Hypertension, heart failure and ischemia risk in elderly patients (ECG, echo, stress testing as indicated). Document neurologic deficits. Liver disease: coagulopathy, encephalopathy, aspiration risk, hepatopulmonary or hepatorenal syndrome, hypoglycemia (LFTs, ammonia, INR; correct coagulation and fluids). Anemia, hypercoagulability or marrow suppression from cancer and chemotherapy (CBC, platelets). Premedication: midazolam in 0.5–1 mg increments (0.5–2 mg); end-stage patients need very little.",
+    room: "NORA (ASA out-of-OR guideline, Jaffe 13.1): primary and backup O₂ (piped plus a full E cylinder), reliable suction, scavenging for volatiles, a self-inflating bag delivering at least 90% O₂, drugs and standard monitors, emergency power outlets, isolated or GFI circuits in wet locations, light (with a flashlight), space to reach the patient and machine, an emergency cart with defibrillator, skilled help nearby and proper recovery care. Airway and respiratory events causing brain damage or death occur about twice as often as in the OR. Radiation: distance is the best protection (6 feet of air attenuates over 99%, about 0.5 mm lead). IV 20–14 gauge × 1–2 (larger for hepatic lesions); balanced salt 2–4 mL/kg/h; ± arterial line; Foley for procedures over 2 h; blood or colloid ready when bleeding is anticipated; grounding pads checked for RFA; underbody forced-air warmer; chest tube or needle decompression kit.",
+    airway:
+      "MAC for most: fentanyl 25–150 mcg and midazolam 0.5–2 mg with propofol 25–100 mcg/kg/min; remifentanil 0.02–0.1 mcg/kg/min allows rapid titration for brief intense stimulation. GA with ETT or LMA for large lesions, painful MWA, difficult positions or comorbidity; standard induction.",
+    maintenance:
+      "Short-acting relaxant (e.g., rocuronium 0.6 mg/kg) because duration is unpredictable; propofol 25–100 mcg/kg/min with remifentanil 0.02–0.1 mcg/kg/min; persistent hypertension with labetalol 5–25 mg or hydralazine 5–20 mg. Temperature can rise quickly with heating of large lesions (or fall). Retroperitoneal bleeding may be extensive before it is noticed. Needle decompression or chest tube for pneumothorax or hemothorax in thoracic or high hepatic work. Improper RFA grounding causes burns or shock. Ondansetron 4 mg (PONV is common); short-acting analgesics for outpatients.",
+    positioning:
+      "Supine, prone or lateral decubitus for the target; radiology tables are poorly padded (check pressure points), eyes protected, underbody warmer.",
+    concerns:
+      "Occult hemorrhage, pneumothorax and hemothorax, grounding-pad burns or electrical injury, hyperthermia, airway loss in prone or remote settings, PONV.",
+    postop:
+      "Step-down unit; postprocedure Hct as indicated (occult bleeding can continue for hours); multimodal analgesia (pain usually well tolerated); antiemetics.",
+    sources: ["jaffe6-13.1"],
+    related: [
+      "setup-ire",
+      "setup-imaging-anesthesia",
+      "setup-hepatic-resection",
+    ],
+  },
+  {
+    id: "setup-ire",
+    title:
+      "Irreversible electroporation (IRE, NanoKnife) tumor ablation: case setup",
+    aliases: [
+      "irreversible electroporation",
+      "IRE ablation",
+      "NanoKnife",
+      "pancreatic IRE",
+      "prostate IRE",
+    ],
+    summary:
+      "GA with complete neuromuscular blockade is mandatory (high-voltage pulses cause violent muscle and diaphragm contractions), with ECG-synchronized pulse delivery, defibrillator pads on, and expect BP rises of 20–30 mm Hg (extreme near the adrenal), dysrhythmias, hyperkalemia with large tumors, and arms-up brachial plexus risk.",
+    jaffeSection: "13.1",
+    procedure:
+      "Nonthermal ablation: ultrashort 1000–3000 V/cm pulses between electrodes create permanent membrane nanopores and apoptosis while sparing vessels and bile ducts (no heat or cold sink), useful near portal and hepatic vessels, bile ducts and bowel; unresectable pancreatic tumors encasing celiac or SMA, HCC, kidney, lung, prostate. Electrodes placed by US or CT per planning software; ECG-synchronized delivery in the refractory period, typically 70 pulses of 1500–3000 V at 20–50 A in groups of 10 (up to about 4 cm ablation diameter). Cefazolin 2 g (3 g over 120 kg; redose at 4 h). 1–2 h; blood loss usually minimal (large with liver tumors); PACU then step-down. Brachial plexus injury, pneumothorax, subcapsular or intraperitoneal hematoma. Pain 3–8 for hours.",
+    preop:
+      "From end-stage lung cancer to otherwise healthy chronic pain patients. Airway access is limited in IR and CT suites (elective intubation for a difficult airway; LMA, light wand, fiberoptic cart; needle decompression kit for pneumothorax). Lung cancer: PFTs and ABG as indicated; SIADH electrolytes. Hypertension, heart failure and ischemia risk in elderly patients (ECG, echo, stress testing as indicated). Document neurologic deficits. Liver disease: coagulopathy, encephalopathy, aspiration risk, hepatopulmonary or hepatorenal syndrome, hypoglycemia (LFTs, ammonia, INR; correct coagulation and fluids). Anemia, hypercoagulability or marrow suppression from cancer and chemotherapy (CBC, platelets). Premedication: midazolam in 0.5–1 mg increments (0.5–2 mg); end-stage patients need very little. Cardiac disease raises the risk of IRE-induced dysrhythmias; a history of cardiac arrhythmias is a contraindication; assess ischemia (ECG, echo, stress testing as indicated). A cardiac anesthesiologist is not usually needed.",
+    room: "NORA (ASA out-of-OR guideline, Jaffe 13.1): primary and backup O₂ (piped plus a full E cylinder), reliable suction, scavenging for volatiles, a self-inflating bag delivering at least 90% O₂, drugs and standard monitors, emergency power outlets, isolated or GFI circuits in wet locations, light (with a flashlight), space to reach the patient and machine, an emergency cart with defibrillator, skilled help nearby and proper recovery care. Airway and respiratory events causing brain damage or death occur about twice as often as in the OR. Radiation: distance is the best protection (6 feet of air attenuates over 99%, about 0.5 mm lead). Defibrillator and external pacer available, pads on before treatment; ECG synchronization to the generator; nerve stimulator; IV 20–14 gauge × 1–2; balanced salt 3–5 mL/kg/h; ± arterial line (near the heart, large ablations, renal impairment) ± Foley; arterial electrolytes for large tumors or renal impairment; blood for high-risk cases; underbody forced-air blanket in the CT room.",
+    airway:
+      "GETA with standard induction (some small ablations tolerate MAC after discussion with the radiologist).",
+    maintenance:
+      "Keep complete, constant neuromuscular blockade (monitor with a nerve stimulator) through every pulse train. Treatment pulses may capture the ventricle with brief VT that resolves at the end of each 10-pulse cycle; defibrillation rarely needed. BP rises 20–30 mm Hg after cycles (extreme with upper-pole renal tumors from adrenal stimulation). Hyperkalemia with very large tumors or renal impairment. Hypothermia in long CT-room cases. Antiemetic prophylaxis (PONV common); short-acting analgesics for outpatients.",
+    positioning:
+      "Supine or prone; arms above the head for imaging can injure the brachial plexus if prolonged (especially supine); pad pressure points and protect the eyes.",
+    concerns:
+      "Movement from muscle stimulation, ventricular capture and dysrhythmias, hypertension, hyperkalemia, hemorrhage (retroperitoneal, hepatic, pancreatic), pneumothorax, brachial plexus injury, hypothermia.",
+    postop:
+      "PACU then step-down; Hct as indicated (occult bleeding can continue for hours); standard analgesia; antiemetics.",
+    sources: ["jaffe6-13.1"],
+    related: [
+      "setup-thermal-ablation",
+      "setup-imaging-anesthesia",
+      "setup-pancreatectomy",
+    ],
+  },
 ];
 
 export const setupEntries: Entry[] = caseSetups.map((s) => ({

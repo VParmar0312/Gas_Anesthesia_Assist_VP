@@ -1333,5 +1333,9 @@ test("M-J13.1 adult non-OR setups carry Jaffe's key facts", () => {
   assert.match(g("setup-tips").procedure, /6–12 mm Hg/);
   assert.match(g("setup-ercp").procedure, /0\.25–2 mg/);
   assert.match(g("setup-lead-extraction").summary, /sternotomy/);
-  assert.equal(caseSetups.filter((x) => x.jaffeSection === "13.1").length, 11);
+  assert.match(g("setup-thermal-ablation").procedure, /400 cm²/);
+  assert.match(g("setup-ire").summary, /complete neuromuscular blockade/);
+  assert.match(g("setup-imaging-anesthesia").room, /130 dB/);
+  assert.match(g("setup-airway-stent").maintenance, /5–6 mg\/kg/);
+  assert.equal(caseSetups.filter((x) => x.jaffeSection === "13.1").length, 15);
 });
