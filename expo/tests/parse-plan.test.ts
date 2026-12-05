@@ -88,3 +88,20 @@ test("a full plan: de-identified first, then every field with its evidence", () 
     undefined,
   );
 });
+
+test("E-06e: '90+ year old' is an age, and the age picks pediatric or adult setups for a shared term", () => {
+  assert.equal(
+    parsePlanText("ASA IV 90+ year old for hip fracture").fields.ageBand,
+    "≥65 years",
+  );
+  const child = findProcedure("for orchiopexy", true)!.setupIds;
+  assert.deepEqual(child, ["setup-orchiopexy"]);
+  const adult = findProcedure("for orchiopexy", false)!.setupIds;
+  assert.ok(!adult.includes("setup-orchiopexy"));
+  // No age: every candidate stays.
+  assert.ok(findProcedure("for orchiopexy")!.setupIds.length >= 2);
+  assert.deepEqual(
+    parsePlanText("11 year old for orchiopexy").plan.procedure!.setupIds,
+    ["setup-orchiopexy"],
+  );
+});

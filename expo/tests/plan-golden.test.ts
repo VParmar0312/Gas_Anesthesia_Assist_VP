@@ -5,6 +5,10 @@
  * Known misses at that measurement: "caudal block" and "with caudal" are not read as an epidural (2), ECT names no
  * technique (1), "90+ year old" gives no age band (1), and four setups (VATS lobectomy read as lung resection, AVR as
  * CPB, pediatric hernia as laparoscopic hernia, orchiopexy shared with another page). Fixes are row E-06e.
+ *
+ * E-06e (rules-2026-12-05b): "90+ year old" read as an age, and the age picks between adult and pediatric setups;
+ * age band 51 → 52, setup 48 → 49, floors raised. Those two rules were written after seeing this set, so for them the
+ * set is no longer a held-out measure.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -86,13 +90,13 @@ test("E-09 rules baseline does not fall below the measured floors, and the repor
   assert.equal(r.version, RULES_VERSION);
   const floors: Record<(typeof PLAN_FIELDS)[number], number> = {
     anesthesia: 49,
-    ageBand: 51,
+    ageBand: 52,
     asa: 52,
     emergency: 52,
     category: 52,
     weightKg: 52,
     heightCm: 52,
-    setup: 48,
+    setup: 49,
     attending: 52,
   };
   for (const f of PLAN_FIELDS)

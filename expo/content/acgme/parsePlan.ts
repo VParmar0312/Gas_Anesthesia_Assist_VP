@@ -92,11 +92,32 @@ export function procedureIndex(): Term[] {
 
 const escape = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+/** Pediatric setups are Jaffe 12.x (pediatric surgery) and 13.2 (pediatric procedures outside the OR). */
+const PEDIATRIC = new Set(
+  caseSetups
+    .filter(
+      (s) => s.jaffeSection.startsWith("12.") || s.jaffeSection === "13.2",
+    )
+    .map((s) => s.id),
+);
+
+/**
+ * E-06e: when a term names both adult and pediatric setups, the age decides: a child under 12 keeps the pediatric
+ * pages, anyone 12 or older the adult ones. With no age, or only one kind, every candidate stays.
+ */
+function byAge(ids: string[], child: boolean | undefined): string[] {
+  if (child === undefined) return ids;
+  const kept = ids.filter((id) => PEDIATRIC.has(id) === child);
+  return kept.length ? kept : ids;
+}
+
 export function findProcedure(
   text: string,
+  child?: boolean,
 ): { text: string; setupIds: string[] } | undefined {
   const low = text.toLowerCase();
-  for (const { term, ids } of procedureIndex()) {
+  for (const { term, ids: all } of procedureIndex()) {
+    const ids = byAge(all, child);
     const m = new RegExp(
       `(?:^|[^a-z0-9])(${escape(term)})(?=$|[^a-z0-9])`,
     ).exec(low);
@@ -146,7 +167,13 @@ export function parsePlanText(
   if (weight) [plan.weightKg, planEvidence.weightKg] = weight;
   const height = findHeightCm(parsed.clean);
   if (height) [plan.heightCm, planEvidence.heightCm] = height;
-  const procedure = findProcedure(parsed.clean);
+  const band = parsed.fields.ageBand;
+  const procedure = findProcedure(
+    parsed.clean,
+    band === undefined
+      ? undefined
+      : band !== "12 to <65 years" && band !== "≥65 years",
+  );
   if (procedure) {
     plan.procedure = procedure;
     planEvidence.procedure = procedure.text;

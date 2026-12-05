@@ -114,6 +114,8 @@ const AGE_PATTERNS: [RegExp, (n: number) => number][] = [
   ],
   [new RegExp(`\\b${NUMBER}[- ]?(?:years?|yrs?|y)[- ]?old\\b`, "i"), (n) => n],
   [/\b(\d{1,3})\s*(?:yo|y\/o|yoa)\b/i, (n) => n],
+  // "90+ year old", "90 + yo": the age is at least the number given (E-06e).
+  [/\b(\d{1,3})\s*\+\s*(?:years?|yrs?|y)?[- ]?(?:old|yo|y\/o)\b/i, (n) => n],
   [/\b(?:aged?|age of)\s+(\d{1,3})\b/i, (n) => n],
 ];
 
