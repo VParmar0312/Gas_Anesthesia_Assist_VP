@@ -24,7 +24,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
 | M. Case setup reference (Jaffe first) | 58 | 60 | In progress |
 | N. Guideline watch and content updates | 0 | 14 | Not started |
-| V. Verification of v1 content against the textbooks | 74 | 99 | In progress |
+| V. Verification of v1 content against the textbooks | 76 | 99 | In progress |
 | R. Continuous improvement loop | 0 | 3 | Not started |
 | K. Further ideation (evaluate and rank) | 1 | 17 | In progress |
 | L. Hardening and release | 0 | 17 | Not started; 2 blocked |
@@ -653,8 +653,8 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | V-calc Maintenance fluids and deficit | done | 87bb00f; expo/utils/calculatorsV1.ts fluidsV1; tests/calculators-v1.test.ts "V-calc fluids" | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections M&M 7e Table 51-3 and 880 mL example match; replacement schedule not in chapter |
 | V-calc EBV and allowable blood loss | done | 87bb00f; expo/utils/calculatorsV1.ts bloodV1; tests/calculators-v1.test.ts "V-calc blood" | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections Infants and women match M&M Table 51-5; men and neonates differ, kept, V-calc-b to an attending (TestFlight 119) |
 | V-calc-b EBV bands per M&M Table 51–5 (men 75, full-term neonates 85, premature 95 mL/kg) | blocked |  | Found in V-calc EBV (5 Dec 2026): v1 uses men 70 and 80 mL/kg for every age under 1; Barash 9e ch 17 also uses 70 mL/kg for one blood volume. Question for an attending in TESTFLIGHT-REVIEW 119: adopt M&M's bands (and add neonate options) or keep v1. If adopted, change `bloodV1` through Corrections; if nothing is decided, v1 stays |
-| V-calc Local anesthetic maximums | todo |  | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections |
-| V-calc MAC and age adjustment | todo |  | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections |
+| V-calc Local anesthetic maximums | done | 524f321; expo/utils/calculatorsV1.ts localAnestheticV1; tests/calculators-v1.test.ts "V-calc local anesthetics" | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections M&M Table 16-3: 2 v1 values above book (ropi 3.5, chloro 14 with epi) at Barash caps for 70 kg; kept, TestFlight 120 |
+| V-calc MAC and age adjustment | done | 5f80eee; expo/utils/calculatorsV1.ts macV1; tests/calculators-v1.test.ts "V-calc MAC" | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections M&M 7e ch 8 Table 8-3 and 6%/decade match; iso 1.15 vs 1.2, N2O 104 vs 105; MAC-BAR not in chapter; no change |
 | V-calc Apfel PONV | done | commit 711d9c3; expo/utils/calculatorsV1.ts ponvV1; tests/calculators-v1.test.ts "PONV tab" | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections Risks 10–80% match; level cut-offs and 0–2 factor text corrected (Corrections); high-risk text kept |
 | V-calc Vasoactive drips | todo |  | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections |
 | V-calc Antibiotic prophylaxis | todo |  | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections |
