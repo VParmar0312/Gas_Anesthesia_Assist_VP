@@ -229,6 +229,12 @@ class Ledger:
         hits = [r for r in pool if r["cells"][r["cols"].get("item", 0)].startswith(item)]
         if not hits:
             hits = [r for r in pool if any(c.strip("`") == item for c in r["cells"])]
+        if len(hits) > 1:
+            # A name that is also the start of another row ("V-drug Ketamine" and "V-drug Ketamine (analgesic)"):
+            # an exact Item match wins.
+            exact = [r for r in hits if r["cells"][r["cols"].get("item", 0)].strip() == item]
+            if len(exact) == 1:
+                hits = exact
         if len(hits) != 1:
             where = ", ".join(f"line {r['line'] + 1}" for r in hits[:5])
             sys.exit(f"{len(hits)} rows match {item!r}{' in phase ' + phase if phase else ''}{': ' + where if where else ''}")
