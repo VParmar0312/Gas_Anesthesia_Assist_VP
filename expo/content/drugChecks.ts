@@ -186,6 +186,177 @@ export const drugChecks: DrugCheck[] = [
   },
 ];
 
+const ch10 = ["mm7-ch10", "barash9-ch20"];
+const OPIOID_SHARED =
+  "All opioids depress ventilation, mainly the rate: watch respiratory rate and end-tidal CO2 rather than saturation; synergistic with propofol, benzodiazepines, barbiturates and volatile agents (M&M 7e ch 10).";
+
+drugChecks.push(
+  {
+    name: "Fentanyl",
+    checkedOn: ON,
+    sources: ch10,
+    textbook: [
+      {
+        title: "Doses",
+        body: "M&M 7e Table 10–3: intraoperative 2–50 mcg/kg IV (the range spans light to high-dose techniques); postoperative analgesia 0.5–1.5 mcg/kg IV; intrathecal 10–25 mcg with local anesthetic. Barash 9e ch 20: 1.5–3 mcg/kg IV roughly halves volatile or propofol requirements; give 5–10 min before laryngoscopy or incision; infusions accumulate because the context-sensitive half-time rises with duration. Dose by ideal or lean body weight in obesity (M&M).",
+      },
+      {
+        title: "Effects",
+        body: `About 100 times as potent as morphine (Barash). Rapid large doses can cause chest wall rigidity severe enough to prevent mask ventilation; neuromuscular blockers treat it (M&M). Vagal bradycardia with larger doses (M&M). ${OPIOID_SHARED}`,
+      },
+    ],
+    corrections: {},
+    notVerified: [
+      "Infusion 0.5–5 mcg/kg/h",
+      "Pediatric doses",
+      "MAOI interaction (M&M names meperidine for this)",
+    ],
+  },
+  {
+    name: "Sufentanil",
+    checkedOn: ON,
+    sources: ch10,
+    textbook: [
+      {
+        title: "Doses and potency",
+        body: "M&M 7e Table 10–3: intraoperative 0.25–20 mcg/kg IV; relative potency of fentanyl, sufentanil and alfentanil about 1 : 9 : 1/7. Barash 9e ch 20: about 10 times as potent as fentanyl and twice as lipophilic; stable hemodynamics and cardiac output; high therapeutic index; hepatic metabolism.",
+      },
+      {
+        title: "Effects",
+        body: `Chest wall rigidity with rapid large doses; vagal bradycardia (M&M). ${OPIOID_SHARED}`,
+      },
+    ],
+    corrections: {},
+    notVerified: [
+      "Infusion 0.5–1 mcg/kg/h",
+      "Pediatric 0.1–0.3 mcg/kg",
+      "“Highest mu-selectivity”",
+    ],
+  },
+  {
+    name: "Remifentanil",
+    checkedOn: ON,
+    sources: ch10,
+    textbook: [
+      {
+        title: "Doses",
+        body: "M&M 7e Table 10–3: loading 1 mcg/kg IV; maintenance infusion 0.05–2 mcg/kg/min; postoperative analgesia or sedation 0.05–0.3 mcg/kg/min. Barash 9e ch 20: a bolus is often unnecessary; if needed, 0.5–1 mcg/kg over 1–2 min; spontaneous breathing is feasible below about 0.1–0.2 mcg/kg/min only with close monitoring; blood pressure and heart rate often fall 30–40% between intubation and incision unless the rate is reduced.",
+      },
+      {
+        title: "Kinetics",
+        body: "Hydrolysed by nonspecific esterases in red cells and tissue; half-time about 3 min whatever the infusion length (M&M), context-sensitive half-time about 2 min (Barash); no dose change for liver failure or pseudocholinesterase deficiency (M&M). Large infusions can cause acute tolerance and more postoperative pain; give longer-acting analgesia (for example morphine 30–45 min before the end) (M&M, Barash).",
+      },
+    ],
+    corrections: {},
+    notVerified: [
+      "Glycine vehicle and the epidural/intrathecal contraindication",
+      "Pediatric infusion 0.05–0.25 mcg/kg/min",
+    ],
+  },
+  {
+    name: "Morphine",
+    checkedOn: ON,
+    sources: ch10,
+    textbook: [
+      {
+        title: "Doses",
+        body: "M&M 7e Table 10–3: postoperative analgesia 0.03–0.15 mg/kg IV or 0.05–0.2 mg/kg IM; intrathecal 0.1–0.5 mg gives 12–18 h of analgesia. Barash 9e ch 20: peak analgesia lags peak plasma level by 1–2 h, so give 0.15–0.2 mg/kg at least 60 min before the end of surgery, then 2 mg every 5–10 min in recovery; a PCA of 1 mg with a 5-min lockout and at most 24 mg per 4 h.",
+      },
+      {
+        title: "Kidneys and histamine",
+        body: "Metabolized to morphine-3- and morphine-6-glucuronide; M6G is a full mu agonist that accumulates in renal failure, causing sedation and respiratory depression (M&M, Barash). Bolus doses release histamine, which can lower vascular resistance and blood pressure and cause bronchospasm in susceptible patients; slow injection reduces it (M&M).",
+      },
+    ],
+    corrections: {},
+    notVerified: [
+      "PCA 1–2 mg every 8–10 min (Barash gives 1 mg, 5-min lockout)",
+      "Pediatric 0.05–0.1 mg/kg every 2–4 h",
+      "“Mu > kappa”",
+    ],
+  },
+  {
+    name: "Hydromorphone",
+    checkedOn: ON,
+    sources: ch10,
+    textbook: [
+      {
+        title: "Doses",
+        body: "M&M 7e Table 10–3: postoperative analgesia 0.01–0.02 mg/kg IV or 0.02–0.04 mg/kg IM; intrathecal 0.05–0.2 mg gives 12–18 h of analgesia.",
+      },
+      {
+        title: "Effects",
+        body: `Conjugated in the liver to hydromorphone-3-glucuronide (M&M). Bolus doses can release histamine and lower blood pressure (M&M). ${OPIOID_SHARED}`,
+      },
+    ],
+    corrections: {},
+    notVerified: [
+      "Potency 5–7 times morphine",
+      "Neuroexcitatory metabolite in renal failure",
+      "PCA settings",
+      "“Less histamine release than morphine” (M&M lists hydromorphone among histamine releasers without comparing)",
+    ],
+  },
+  {
+    name: "Alfentanil",
+    checkedOn: ON,
+    sources: ch10,
+    textbook: [
+      {
+        title: "Doses",
+        body: "M&M 7e Table 10–3: intraoperative 8–100 mcg/kg IV; maintenance infusion 0.5–3 mcg/kg/min.",
+      },
+      {
+        title: "Kinetics and interactions",
+        body: "Faster onset and shorter action than fentanyl after a bolus despite lower lipid solubility, because of its large non-ionized fraction and small volume of distribution (M&M). Metabolized by CYP3A4 and 3A5; variable clearance (Barash). Erythromycin impairs its clearance and prolongs its half-life (M&M).",
+      },
+    ],
+    corrections: {},
+    notVerified: [
+      "Context-sensitive half-time “10 times shorter” than fentanyl",
+      "Pediatric 10–20 mcg/kg",
+    ],
+  },
+  {
+    name: "Methadone",
+    checkedOn: ON,
+    sources: ch10,
+    textbook: [
+      {
+        title: "What the chapters say",
+        body: "Effective orally (M&M). Metabolized to an inactive form mainly by CYP2B6, which varies between people; oral bioavailability 60–95%, high potency, long and variable duration; useful IV in a monitored perioperative setting, but many deaths have followed oral use for chronic pain because of its long, unpredictable action (Barash 9e ch 20).",
+      },
+    ],
+    corrections: {},
+    notVerified: [
+      "IV dose 0.1–0.2 mg/kg",
+      "Duration 24–36 h and half-life 24–60 h",
+      "QTc and NMDA statements",
+      "CYP3A4/2D6 as the main pathways (Barash names CYP2B6)",
+    ],
+  },
+  {
+    name: "Meperidine (Demerol)",
+    checkedOn: ON,
+    sources: ch10,
+    textbook: [
+      {
+        title: "Shivering",
+        body: "Meperidine 10–25 mg IV is more effective than morphine or fentanyl for postoperative shivering and appears to be the best agent for it (M&M 7e ch 10). The v1 range, 25–50 mg, overlaps at 25 mg.",
+      },
+      {
+        title: "Cautions",
+        body: "With monoamine oxidase inhibitors it can cause hemodynamic instability, hyperpyrexia, coma, respiratory arrest or death. Its metabolite normeperidine can cause seizures, which naloxone does not reverse, more likely with renal dysfunction. It tends to raise heart rate (atropine-like structure), releases histamine and can cause bronchospasm (M&M).",
+      },
+    ],
+    corrections: {},
+    notVerified: [
+      "Analgesic 0.5–1 mg/kg",
+      "Onset and duration",
+      "SSRI interaction",
+    ],
+  },
+);
+
 export const drugCheckFor = (name: string) =>
   drugChecks.find((c) => c.name === name);
 

@@ -1635,3 +1635,23 @@ sources["barash9-ch19"] = {
   scope:
     "Propofol, etomidate, ketamine, dexmedetomidine and benzodiazepine pharmacology, clinical uses and doses",
 };
+sources["mm7-ch10"] = {
+  id: "mm7-ch10",
+  title:
+    "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 10 (Analgesic Agents)",
+  version:
+    "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 10, opioids and Table 10–3 (uses and doses of common opioids)",
+  url: "",
+  checked: "2026-12-05",
+  scope: "Opioid mechanisms, kinetics, organ effects, interactions and doses",
+};
+sources["barash9-ch20"] = {
+  id: "barash9-ch20",
+  title:
+    "Barash, Cullen, and Stoelting's Clinical Anesthesia, 9th ed., chapter 20 (Opioids)",
+  version:
+    "Cullen et al.; Wolters Kluwer 2024; ch 20, metabolism and clinical use of morphine, fentanyl, sufentanil, remifentanil, alfentanil and methadone",
+  url: "",
+  checked: "2026-12-05",
+  scope: "Opioid metabolism, potency, dosing strategies and adverse effects",
+};
