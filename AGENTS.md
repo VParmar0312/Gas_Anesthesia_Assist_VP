@@ -12,7 +12,9 @@ Part 1, then Part 2.
 **What it is:** Gas ("Gas: Anesthesia Companion", formerly AnesthAssist), an Expo / React Native anesthesia companion
 for students, residents and attendings, being overhauled (Gas 2.0) around effortless ACGME case logging.
 **Stage:** live (v1.0.0 on the App Store) and building (Gas 2.0 in `expo/`).
-**Deploy:** iOS App Store, bundle ID `app.rork.anesthassist-medical-suite`; privacy page `docs/privacy-policy.html`.
+**Deploy:** iOS App Store, bundle ID `app.rork.anesthassist-medical-suite`, App Store ID 6759681611
+(https://apps.apple.com/us/app/gas-anesthesia-companion/id6759681611, given by the owner on 5 Dec 2026); privacy page
+`docs/privacy-policy.html`.
 **Default branch:** `main` (the owner merged the 2.0 branch on 29 Nov 2026, PR #7, and asked on 1 Dec 2026 that
 finished session work be merged into `main`, D-33). Each session starts its branch from the newest of `main` and the
 branch named in `ops/HANDOFF.md` §2. The v1.0.0 root-level source is in history at commit e2ff2c7 and its

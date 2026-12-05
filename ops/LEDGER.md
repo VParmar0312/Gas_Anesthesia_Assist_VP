@@ -27,7 +27,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | V. Verification of v1 content against the textbooks | 3 | 98 | In progress |
 | R. Continuous improvement loop | 0 | 3 | Not started |
 | K. Further ideation (evaluate and rank) | 1 | 17 | In progress |
-| L. Hardening and release | 0 | 16 | Not started; 2 blocked |
+| L. Hardening and release | 0 | 17 | Not started; 2 blocked |
 
 **Next row:** Phase B, row "B-29b Siri: verify the Apple platform facts in the memo" (in progress)
 
@@ -724,4 +724,5 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | L-14 Support URL check | todo |  |  |
 | L-15 LLM accuracy re-measured on the release model | todo |  |  |
 | L-16 Release and rollback plan | todo |  |  |
+| L-17 App Store listing record for id6759681611 | todo |  | D-19 (2026-12-05, 51st): owner shared the listing URL (https://apps.apple.com/us/app/gas-anesthesia-companion/id6759681611). Read it from the research environment (Apple hosts are blocked in the default one): live version, ratings and reviews, screenshots, description, privacy label, age rating; save to ops/ and compare with what 2.0 will ship (listing copy, screenshots and privacy label must match the 2.0 build before release) |
 
