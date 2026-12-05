@@ -1420,6 +1420,44 @@ drugChecks.push(
   },
 );
 
+// V-drug, bronchodilators (read 5 December 2026): Stoelting 6e ch 25; Barash 9e ch 13; M&M 7e ch 13.
+drugChecks.push(
+  {
+    name: "Albuterol (Salbutamol)",
+    checkedOn: ON,
+    sources: ["stoelting6-ch25", "barash9-ch13"],
+    textbook: [
+      {
+        title: "Use and effects",
+        body: "Stoelting 6e ch 25: inhaled short-acting β2 agonists are the mainstay for bronchospasm, wheeze and airflow obstruction, acting within minutes and lasting up to 4–6 h; albuterol can also be given IV, but IV and inhaled β2 agonists bronchodilate equally and IV routes cause more side effects, so inhaled therapy is first line. Systemic absorption causes tremor and tachycardia, hyperglycemia, hypokalemia and hypomagnesemia; in severe asthma PaO₂ may fall 5 mm Hg or more from vasodilation in poorly ventilated lung; tolerance shortens the effect with regular use. Barash 9e ch 13: β2 selectivity is lost at larger doses, bringing β1 effects (tachycardia, arrhythmias).",
+      },
+    ],
+    corrections: {},
+    notVerified: [
+      "Doses: MDI 2–4 puffs, nebulized 2.5 mg every 20 min × 3, IV 0.25–0.5 mg (no doses in the chapters read)",
+      "Pediatric nebulized 0.15 mg/kg (min 2.5 mg)",
+      "MAOI and tricyclic interactions",
+    ],
+  },
+  {
+    name: "Ipratropium",
+    checkedOn: ON,
+    sources: ["stoelting6-ch25", "barash9-ch13", "mm7-ch13"],
+    textbook: [
+      {
+        title: "Use and effects",
+        body: "M&M 7e ch 13: ipratropium solution 0.5 mg in 2.5 mL is effective for acute bronchospasm in COPD, particularly with a β agonist such as albuterol; its quaternary structure limits systemic absorption. Barash 9e ch 13: bronchodilation is less than with β2 agonists; more effective in COPD than in asthma; no anticholinergic side effects other than dry mouth. Stoelting 6e ch 25: short-acting; rescue therapy in COPD and asthma exacerbations but not for routine asthma management; side effects are dry mouth, urinary retention, and pupil dilation and blurred vision if it reaches the eyes.",
+      },
+    ],
+    corrections: {},
+    notVerified: [
+      "MDI 2–4 puffs every 20 min × 3",
+      "Onset 15–30 min; duration 4–6 hr",
+      "Pediatric doses",
+    ],
+  },
+);
+
 export const drugCheckFor = (name: string) =>
   drugChecks.find((c) => c.name === name);
 

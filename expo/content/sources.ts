@@ -1765,3 +1765,16 @@ sources["barash9-ch16"] = {
   scope:
     "Calcium chloride versus gluconate and repletion; magnesium sulfate doses by indication, hypermagnesemia and its treatment",
 };
+
+// V-drug bronchodilators (read 5 December 2026).
+sources["stoelting6-ch25"] = {
+  id: "stoelting6-ch25",
+  title:
+    "Stoelting's Pharmacology & Physiology in Anesthetic Practice, 6th ed., chapter 25 (Respiratory Pharmacology)",
+  version:
+    "Flood, Rathmell, Urman; Wolters Kluwer 2022; ch 25 (Slinger), inhaled adrenergic agonists and anticholinergics",
+  url: "",
+  checked: "2026-12-05",
+  scope:
+    "Inhaled and systemic β2 agonists (onset, duration, side effects, tolerance) and inhaled anticholinergics (ipratropium, tiotropium)",
+};

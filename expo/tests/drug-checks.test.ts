@@ -80,6 +80,8 @@ test("every check names a v1 monograph, cites registered textbook sources and sa
       "Acetaminophen IV (Ofirmev)",
       "Gabapentin",
       "Ketamine (analgesic)",
+      "Albuterol (Salbutamol)",
+      "Ipratropium",
     ],
   );
   for (const c of drugChecks) {
@@ -126,9 +128,14 @@ test("only the contradicted v1 values change; the v1 file stays verbatim as hist
   const etomidate = checkedDrugs.find((d) => d.name === "Etomidate")!;
   assert.doesNotMatch(etomidate.interactions!, /does not inhibit CYP/);
   assert.match(etomidate.interactions!, /CYP11B1/);
-  // Unchecked drugs pass through unchanged.
-  const albuterol = allDrugs.find((d) => d.name === "Albuterol (Salbutamol)")!;
-  assert.equal(checkedDrug(albuterol), albuterol);
+  // Every v1 drug is now checked; a drug with no check still passes through unchanged.
+  const synthetic = { ...allDrugs[0], name: "Synthetic unchecked drug" };
+  assert.equal(checkedDrug(synthetic), synthetic);
+  assert.equal(
+    allDrugs.filter((d) => !drugCheckFor(d.name)).length,
+    0,
+    "every v1 monograph has a check",
+  );
 });
 
 test("library entries carry the corrected text, the textbook sections and the citations", () => {
