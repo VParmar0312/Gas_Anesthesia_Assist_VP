@@ -24,7 +24,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
 | M. Case setup reference (Jaffe first) | 58 | 60 | In progress |
 | N. Guideline watch and content updates | 0 | 14 | Not started |
-| V. Verification of v1 content against the textbooks | 82 | 99 | In progress |
+| V. Verification of v1 content against the textbooks | 84 | 99 | In progress |
 | R. Continuous improvement loop | 0 | 3 | Not started |
 | K. Further ideation (evaluate and rank) | 1 | 17 | In progress |
 | L. Hardening and release | 0 | 17 | Not started; 2 blocked |
@@ -668,8 +668,8 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | V-calc Airway scores (Mallampati, LEMON, STOP-Bang) | done | 9c03470; expo/utils/calculatorsV1.ts stopBangRiskV1; tests/calculators-v1.test.ts "V-calc STOP-Bang"; LEDGER Corrections | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections. Finding (2026-12-03, G-26): the v1 airway screen grades STOP-Bang by score only (≥5 high, ≥3 intermediate) and starts every answer as no; Chung et al., Chest 2016 (doi 10.1378/chest.15-0903) also rates STOP ≥2 with BMI over 35 (and, in the paper, neck or male sex) as high. The new `/tool/stop-bang` applies it; changing the v1 screen is this row STOP-Bang corrected to Chung 2016; Mallampati, 3 cm mouth opening, 6 cm TMD match M&M 7e ch 19; LEMON 3-3-2 not in M&M (not verified); unanswered still counts as no |
 | V-calc Anticoagulant table vs ASRA 5th ed. (2025) | done | commit e5c3ad3; expo/content/anticoagulants.ts; tests/anticoagulants.test.ts (4); 14 agent rows + registry row in Corrections | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections. Priority: GAS2-C3 (enoxaparin prophylactic restart order) and the "ASRA 2018" citations in the v1 notes Guideline text not reachable on 30 Nov 2026: PubMed 39880411 has no abstract or PMC full text; rapm.bmj.com and doi.org refused by the network policy Read the 5th edition PDF (studio Drive). 14 of 15 rows changed; aspirin unchanged. GAS2-C3 confirmed and corrected |
 | V-calc-a Anticoagulation table complete for attending review | done | commit 78ad779; tests/anticoagulants.test.ts (completeness, dose definitions); tests/appstore-parity.test.ts (all 22 rows reachable) | D-31: 7 agents and regimens added, DOAC dose definitions from Table 1; on the owner's review list (GAS2-C4) |
-| V-crisis Malignant Hyperthermia | todo |  | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change |
-| V-crisis LAST | todo |  | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change |
+| V-crisis Malignant Hyperthermia | done | 5edb4e7; tests/crisis-v1-textbook.test.ts "V-crisis MH" | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change Gaba 3e Event 46 + M&M ch 52 match; calcium for hyperkalemia disputed by M&M (TestFlight 116/121); current MHAUS web protocol not read here |
+| V-crisis LAST | done | 5edb4e7; tests/crisis-v1-textbook.test.ts "V-crisis LAST" | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change Gaba Event 54, M&M ch 16, Barash Table 22-13 match; hyperventilation and 1 vs 2-3 min bolus differ between books (TestFlight 121) |
 | V-crisis Anaphylaxis | todo |  | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change |
 | V-crisis Cardiac arrest | todo |  | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change |
 | V-crisis High spinal | todo |  | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change |
