@@ -19,7 +19,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | E. Paste-to-plan | 3 | 37 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
 | G. Calculators | 41 | 45 | In progress; 1 blocked |
-| H. Regional anesthesia atlas | 33 | 43 | In progress |
+| H. Regional anesthesia atlas | 34 | 43 | In progress |
 | I. Program director side | 0 | 20 | Not started |
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
 | M. Case setup reference (Jaffe first) | 58 | 60 | In progress |
@@ -406,7 +406,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | H-26 Ankle block | done | commit 72fca10; /library/block-ankle; tests/regional.test.ts; render check 0 errors | M&M 7e ch 46 (file 1676_) |
 | H-27 Superficial cervical plexus | done | commit 72fca10; /library/block-cervical-plexus; tests/regional.test.ts; render check 0 errors | M&M 7e ch 46 (file 1676_); page covers superficial and deep |
 | H-28 Innervation maps: cutaneous, motor and bone, combinable | todo |  | AnSo parity: combine and compare blocks to choose one |
-| H-29 Left/right image flip | todo |  | AnSo parity |
+| H-29 Left/right image flip | done | commit bc2aef7; expo/utils/imageFlip.ts; expo/features/BlockImages.tsx; tests/image-flip.test.ts; Playwright /library/block-interscalene: mirrored elements 0 -> 4 after Mirrored, back to 0 after As imaged, note shown, 0 page errors | AnSo parity Mirror is per page visit (not saved); labels burned into atlas images read backwards, so the page says so |
 | H-30 Ergonomics: patient, screen and operator positions | todo |  | Original illustrations |
 | H-31 Several example images per block | todo |  | Anatomy varies; openly licensed or original only (D-10) |
 | H-32 Perioperative ultrasound: airway, gastric antrum, vascular access, spine, lung, focused cardiac | todo |  | AnSo parity |
