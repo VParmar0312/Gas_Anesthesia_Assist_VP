@@ -3,7 +3,8 @@ import { View, Text, ScrollView, TextInput, Pressable, StyleSheet, Platform } fr
 import { Search, ChevronDown, ChevronUp, Clock, Pill, AlertTriangle, Zap, Info, Activity } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { useLegacyStyles, LegacyColors } from '@/components/ui/legacyPalette';
-import { allDrugs } from '@/content/appstore/drugs.v1';
+// Phase V: v1 monographs with checked corrections applied (content/drugChecks.ts).
+import { checkedDrugs as allDrugs } from '@/content/drugChecks';
 import { anticoagulantTable as anticoagulants, asra5Citation } from '@/content/anticoagulants';
 import { Drug } from '@/content/appstore/types';
 

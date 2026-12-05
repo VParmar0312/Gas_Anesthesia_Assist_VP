@@ -6,7 +6,8 @@
  * later ledger rows; any change to a value is logged in ops/LEDGER.md (Corrections).
  */
 import type { Entry } from "../catalog";
-import { allDrugs, localAnesthetics } from "./drugs.v1";
+import { localAnesthetics } from "./drugs.v1";
+import { checkedDrugs as allDrugs, drugCheckFor } from "../drugChecks";
 import { anticoagulantTable as anticoagulants, AnticoagulantRow, asra5Citation } from "../anticoagulants";
 import type { Drug } from "./types";
 
@@ -34,6 +35,8 @@ export function drugSections(d: Drug): { quick: Entry["quick"]; learn: Entry["le
     ...(d.contraindications ? [{ title: "Contraindications", body: d.contraindications }] : []),
     ...(d.interactions ? [{ title: "Interactions", body: d.interactions }] : []),
     { title: "Clinical notes", body: d.notes },
+    // Phase V: what the textbooks say, beside the v1 text (content/drugChecks.ts).
+    ...(drugCheckFor(d.name)?.textbook.map((t) => ({ title: `Textbook: ${t.title.toLowerCase()}`, body: t.body })) ?? []),
   ];
   return { quick, learn };
 }
@@ -49,7 +52,7 @@ export function appstoreDrugEntries(existingAgentKeys: Set<string>): Entry[] {
         title: d.name,
         summary: d.category,
         aliases: [d.category.toLowerCase()],
-        sources: [APPSTORE_SOURCE],
+        sources: [APPSTORE_SOURCE, ...(drugCheckFor(d.name)?.sources ?? [])],
         quick,
         learn,
         related: [],

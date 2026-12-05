@@ -21,7 +21,7 @@ import { Panel, Badge, SymbolName } from "../components/ui/clinical";
 import { preferencesStore, useStore, toggleFavorite } from "../services/data";
 import { catalog } from "../content/catalog";
 import { EntryRow } from "./Discovery";
-import { allDrugs } from "../content/appstore/drugs.v1";
+import { checkedDrugs as allDrugs, drugCheckFor } from "../content/drugChecks";
 import { agentKey } from "../content/appstore/library";
 const sections: {
   id: DrugSection;
@@ -79,6 +79,7 @@ export default function DrugDetail({ drug }: { drug: DrugReference }) {
         d.category !== "Analgesic" &&
         !d.name.includes("(IV)"),
     ),
+    check = v1 ? drugCheckFor(v1.name) : undefined,
     v1Text: Record<string, string | undefined> = {
       mechanism: v1?.mechanism,
       onset: v1?.onset,
@@ -144,9 +145,7 @@ export default function DrugDetail({ drug }: { drug: DrugReference }) {
         if (!fact && !fallback) return null;
         const body = (
           <>
-            <Txt>
-              {fact?.text ?? fallback}
-            </Txt>
+            <Txt>{fact?.text ?? fallback}</Txt>
             {mode === "learn" && fact && (
               <Txt muted size={12}>
                 {fact.formulation} · {fact.route} · {fact.context}. Label §
@@ -171,6 +170,18 @@ export default function DrugDetail({ drug }: { drug: DrugReference }) {
           </Accordion>
         );
       })}
+      {check && (
+        <Accordion title="What the textbooks say" tone="blue">
+          {check.textbook.map((t) => (
+            <View key={t.title} style={{ gap: 2 }}>
+              <Txt bold size={14}>
+                {t.title}
+              </Txt>
+              <Txt size={14}>{t.body}</Txt>
+            </View>
+          ))}
+        </Accordion>
+      )}
       {mode === "learn" && (
         <Panel title="Why the context matters" tone="teal" icon="book">
           <Txt>{drug.learn}</Txt>
@@ -189,7 +200,7 @@ export default function DrugDetail({ drug }: { drug: DrugReference }) {
         .map((e) => (
           <EntryRow key={e.id} entry={e} />
         ))}
-      <CitationPanel ids={[drug.source]} />
+      <CitationPanel ids={[drug.source, ...(check?.sources ?? [])]} />
     </Screen>
   );
 }

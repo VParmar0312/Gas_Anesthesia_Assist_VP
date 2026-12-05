@@ -1612,3 +1612,26 @@ sources["barash9-ch39"] = {
   scope:
     "Room preparation, preinduction to bypass, monitoring on bypass, rewarming and de-airing limits, separation checklist, protamine and post-bypass steps",
 };
+
+// Phase V, V-drug induction and sedation agents (read 5 December 2026).
+sources["mm7-ch9"] = {
+  id: "mm7-ch9",
+  title:
+    "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 9 (Intravenous Anesthetics)",
+  version:
+    "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 9, Tables 9–2 (benzodiazepines) and 9–3 (ketamine, etomidate, propofol, dexmedetomidine)",
+  url: "",
+  checked: "2026-12-05",
+  scope:
+    "Mechanism, kinetics, organ effects, interactions and doses of benzodiazepines, ketamine, etomidate, propofol and dexmedetomidine",
+};
+sources["barash9-ch19"] = {
+  id: "barash9-ch19",
+  title:
+    "Barash, Cullen, and Stoelting's Clinical Anesthesia, 9th ed., chapter 19 (Intravenous Anesthetics)",
+  version: "Cullen et al.; Wolters Kluwer 2024; ch 19, Tables 19-2 to 19-10",
+  url: "",
+  checked: "2026-12-05",
+  scope:
+    "Propofol, etomidate, ketamine, dexmedetomidine and benzodiazepine pharmacology, clinical uses and doses",
+};
