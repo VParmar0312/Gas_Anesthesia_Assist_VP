@@ -24,7 +24,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
 | M. Case setup reference (Jaffe first) | 58 | 60 | In progress |
 | N. Guideline watch and content updates | 0 | 14 | Not started |
-| V. Verification of v1 content against the textbooks | 73 | 99 | In progress |
+| V. Verification of v1 content against the textbooks | 74 | 99 | In progress |
 | R. Continuous improvement loop | 0 | 3 | Not started |
 | K. Further ideation (evaluate and rank) | 1 | 17 | In progress |
 | L. Hardening and release | 0 | 17 | Not started; 2 blocked |
@@ -649,7 +649,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | V-drug Ketamine (analgesic) | done | b9d1742; expo/content/drugChecks.ts; tests/drug-checks.test.ts | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections Barash ch 55 ASRA low dose <=0.35 mg/kg, <=1 mg/kg/h; M&M ch 9; no contradiction |
 | V-drug Albuterol | done | 2484e96; expo/content/drugChecks.ts; tests/drug-checks.test.ts | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections Stoelting 6e ch 25 + Barash ch 13; no contradiction; doses not in chapters |
 | V-drug Ipratropium | done | 2484e96; expo/content/drugChecks.ts; tests/drug-checks.test.ts | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections M&M ch 13 0.5 mg neb with albuterol; Stoelting ch 25; no contradiction |
-| V-calc Body weights and BMI | todo |  | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections |
+| V-calc Body weights and BMI | done | 8131143; expo/utils/calculatorsV1.ts bodyWeightV1; tests/calculators-v1.test.ts "V-calc weights" | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections Miller's Basics 8e Table 4.1/4.2 formulas and example match; BMI classes per M&M ch 35 (overweight 24 vs WHO 25 noted); no change |
 | V-calc Maintenance fluids and deficit | done | 87bb00f; expo/utils/calculatorsV1.ts fluidsV1; tests/calculators-v1.test.ts "V-calc fluids" | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections M&M 7e Table 51-3 and 880 mL example match; replacement schedule not in chapter |
 | V-calc EBV and allowable blood loss | done | 87bb00f; expo/utils/calculatorsV1.ts bloodV1; tests/calculators-v1.test.ts "V-calc blood" | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections Infants and women match M&M Table 51-5; men and neonates differ, kept, V-calc-b to an attending (TestFlight 119) |
 | V-calc-b EBV bands per M&M Table 51–5 (men 75, full-term neonates 85, premature 95 mL/kg) | blocked |  | Found in V-calc EBV (5 Dec 2026): v1 uses men 70 and 80 mL/kg for every age under 1; Barash 9e ch 17 also uses 70 mL/kg for one blood volume. Question for an attending in TESTFLIGHT-REVIEW 119: adopt M&M's bands (and add neonate options) or keep v1. If adopted, change `bloodV1` through Corrections; if nothing is decided, v1 stays |
