@@ -4,6 +4,7 @@ import Slider from '@/components/ui/AdaptiveSlider';
 import * as Haptics from 'expo-haptics';
 import { useLegacyStyles, LegacyColors } from '@/components/ui/legacyPalette';
 import { pediatricV1 } from '@/utils/pediatricV1';
+import { VITAL_SIGNS } from '@/content/appstore/pediatricVitals.v1';
 
 function ResultCard({ label, value, unit, color, wide }: { label: string; value: string; unit?: string; color: string; wide?: boolean }) {
   const { styles } = useLegacyStyles(makeStyles, CONTROLS);
@@ -32,16 +33,6 @@ function SectionHeader({ title }: { title: string }) {
   const { styles } = useLegacyStyles(makeStyles, CONTROLS);
   return <Text style={styles.sectionTitle}>{title}</Text>;
 }
-
-const VITAL_SIGNS: { ageLabel: string; minAge: number; maxAge: number; hr: string; rr: string; sbp: string; dbp: string }[] = [
-  { ageLabel: 'Neonate (0–28d)', minAge: 0, maxAge: 0.08, hr: '100–160', rr: '30–60', sbp: '60–90', dbp: '30–60' },
-  { ageLabel: 'Infant (1–12 mo)', minAge: 0.08, maxAge: 1, hr: '100–160', rr: '25–50', sbp: '70–100', dbp: '50–65' },
-  { ageLabel: 'Toddler (1–2 yr)', minAge: 1, maxAge: 3, hr: '90–150', rr: '20–30', sbp: '80–110', dbp: '50–80' },
-  { ageLabel: 'Preschool (3–5 yr)', minAge: 3, maxAge: 6, hr: '80–120', rr: '20–25', sbp: '80–115', dbp: '55–78' },
-  { ageLabel: 'School age (6–12 yr)', minAge: 6, maxAge: 13, hr: '70–110', rr: '18–22', sbp: '90–120', dbp: '60–80' },
-  { ageLabel: 'Adolescent (>12 yr)', minAge: 13, maxAge: 99, hr: '60–100', rr: '12–18', sbp: '100–135', dbp: '60–85' },
-];
-
 export default function PediatricSetupScreen() {
   const { Colors, styles } = useLegacyStyles(makeStyles, CONTROLS);
   const [age, setAge] = useState<number>(5);

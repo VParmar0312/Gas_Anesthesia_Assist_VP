@@ -6,6 +6,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { pediatricV1 } from "../utils/pediatricV1";
+import { VITAL_SIGNS } from "../content/appstore/pediatricVitals.v1";
 
 const num = (s: string) => Number.parseFloat(s);
 const within = (v: number, lo: number, hi: number, what: string) =>
@@ -50,4 +51,25 @@ test("documented differences from Table 42–6 (v1 unchanged; on the TestFlight 
   assert.equal(pediatricV1(0.5, 7).lmaSize, "1.5");
   // Toddler (1–3 y): Table 42–6 lists blade 1.5; v1 gives Miller 1.
   assert.equal(pediatricV1(2, 12).bladeRec, "Miller 1");
+});
+
+test("V-calc vital signs: M&M 7e Table 42–2 means fall inside the v1 range for the same age", () => {
+  // Table 42–2 means: [age y, RR, HR, systolic, diastolic].
+  const mm: [number, number, number, number, number][] = [
+    [0, 40, 140, 65, 40],
+    [1, 30, 120, 95, 65],
+    [3, 25, 100, 100, 70],
+    [12, 20, 80, 110, 60],
+  ];
+  const range = (s: string) => s.split("–").map(Number) as [number, number];
+  for (const [age, rr, hr, sbp, dbp] of mm) {
+    // Same lookup as the v1 screen (app/appstore/pediatric.tsx).
+    const v =
+      VITAL_SIGNS.find((x) => age >= x.minAge && age < x.maxAge) ??
+      VITAL_SIGNS[VITAL_SIGNS.length - 1];
+    within(rr, ...range(v.rr), `${v.ageLabel} respiratory rate`);
+    within(hr, ...range(v.hr), `${v.ageLabel} heart rate`);
+    within(sbp, ...range(v.sbp), `${v.ageLabel} systolic`);
+    within(dbp, ...range(v.dbp), `${v.ageLabel} diastolic`);
+  }
 });
