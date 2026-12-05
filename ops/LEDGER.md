@@ -16,7 +16,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | B. Baseline, design system and UI/UX | 27 | 61 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 1 | 26 | In progress; 1 blocked |
 | D. Case log and ACGME filing | 39 | 50 | In progress; 1 blocked |
-| E. Paste-to-plan | 7 | 39 | In progress; 2 blocked |
+| E. Paste-to-plan | 8 | 39 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
 | G. Calculators | 41 | 45 | In progress; 1 blocked |
 | H. Regional anesthesia atlas | 34 | 43 | In progress |
@@ -270,7 +270,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | E-00 AI features, model routing, budgets and evidence scale (ADR-005) | done | commit ed94ec5; ops/adr/ADR-005-ai-features-budget.md | D-21–D-23: feature list, router table, per-user cost estimate against $5–15, guideline-watch pipeline against $100 Estimates until E-26/E-31/N-10 measure |
 | E-01 Paste-to-plan specification and output schema | done | commit a25aa58; ops/design/PASTE-TO-PLAN.md; expo/content/acgme/planOutput.ts; tests/plan-output.test.ts (3) | Six outputs; JSON schema; what is on-device vs model Six outputs: ACGME draft, private log, preparation and to-do, pre-filled calculators, risk scores, literature; plus clarifying questions. Thresholds still GAS2-07 (proposed) |
 | E-02 De-identifier module | done | commit 02ed3f1; expo/utils/deidentify.ts; tests/deidentify.test.ts (8) | ADR-002 §4; pure TypeScript; unit tests per identifier type Golden-set recall is E-03; native person-name pass (NLTagger) later |
-| E-03 De-identification golden set and recall report | todo |  | 200 synthetic snippets; thresholds per GAS2-07 |
+| E-03 De-identification golden set and recall report | done | commit 87e53b1; expo/tests/fixtures/deid-golden.json (200 snippets, 252 identifiers); expo/utils/deidEval.ts; npm run eval:deid; tests/deid-golden.test.ts: recall 210/252 (83.3%), covered 196/196, MRN 23/23, DOB 30/30, false positives 0/40 negatives | 200 synthetic snippets; thresholds per GAS2-07 Below the proposed GAS2-07 99% overall; gaps (cue-less names, month/day dates) in E-03b; no network feature ships until met |
 | E-03b Close the de-identification gaps measured in E-03 | todo |  | D-19 (2026-12-05, 50th): recall 210/252 (83.3%), below the proposed GAS2-07 99%. Misses: names with no title or cue word (35: "Garcia, 67M" case-list rows, "Maria Lopez 45 y/o", a first name alone) and month/day dates without a year (7: "moved to 4/15"). Options: cue-based month/day rule ("on", "to", "since"; must not flag TOF 4/4 or ratios), case-list row shape, and the native NLTagger person-name pass (ADR-002 §4, needs the EAS build). Measure with `npm run eval:deid`; no network feature ships until GAS2-07 is met |
 | E-04 Review screen (original vs de-identified) | todo |  | Counts, highlights, restore, mark missed |
 | E-05 Consent per AI feature | todo |  | App Store 5.1.2(i) |
