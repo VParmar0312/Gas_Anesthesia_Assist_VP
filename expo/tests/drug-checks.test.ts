@@ -55,6 +55,10 @@ test("every check names a v1 monograph, cites registered textbook sources and sa
       "Adenosine",
       "Atropine",
       "Metoprolol (IV)",
+      "Sevoflurane",
+      "Desflurane",
+      "Isoflurane",
+      "Nitrous Oxide",
     ],
   );
   for (const c of drugChecks) {

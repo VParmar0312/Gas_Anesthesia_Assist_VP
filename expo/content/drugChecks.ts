@@ -878,6 +878,97 @@ drugChecks.push(
   },
 );
 
+const inh = ["mm7-ch8"];
+const MAC_SHARED =
+  "MAC values are for 30–55-year-olds and fall about 6% per decade of age; MACs of agents given together roughly add; about 1.3 MAC prevents movement in 95% of patients; 0.3–0.4 MAC is MAC-awake (M&M 7e ch 8, Table 8–3).";
+
+drugChecks.push(
+  {
+    name: "Sevoflurane",
+    checkedOn: ON,
+    sources: inh,
+    textbook: [
+      {
+        title: "Properties",
+        body: `M&M 7e ch 8: MAC 2.0%; blood:gas 0.65; vapor pressure 160 mm Hg at 20 °C. Nonpungent: inhalation induction with 4–8% in 50% nitrous oxide can take under 1 min. ${MAC_SHARED}`,
+      },
+      {
+        title: "Effects and cautions",
+        body: "Mild myocardial depression with little rise in heart rate; may prolong the QT interval (seen up to 60 min after emergence in infants); bronchodilator. Soda lime or barium hydroxide (not calcium hydroxide) forms compound A, more with warm gas, low flows, dry absorbent, high concentrations and long cases; no known harm in humans, though some advise fresh gas of at least 2 L/min for cases over a few hours; fires reported with desiccated absorbent (M&M).",
+      },
+    ],
+    corrections: {},
+    notVerified: [
+      "Pediatric MAC values",
+      "Compound A flow threshold “<1 L/min” (M&M: some advise at least 2 L/min for long cases)",
+      "Barash 9e ch 18 not read for this drug",
+    ],
+  },
+  {
+    name: "Desflurane",
+    checkedOn: ON,
+    sources: inh,
+    textbook: [
+      {
+        title: "Properties",
+        body: `M&M 7e ch 8: MAC 6.0%; blood:gas 0.42; vapor pressure 681 mm Hg at 20 °C, so it needs a special heated vaporizer; very rapid induction and emergence. ${MAC_SHARED}`,
+      },
+      {
+        title: "Effects and cautions",
+        body: "Rapid increases in concentration cause transient rises in heart rate, blood pressure and catecholamines. Pungent: salivation, breath-holding, coughing and laryngospasm make it a poor choice for inhalation induction. Degraded by desiccated CO2 absorbent more than other agents into carbon monoxide; the most ozone-depleting inhaled agent. Contraindicated with severe hypovolemia, malignant hyperthermia susceptibility and intracranial hypertension; epinephrine up to 4.5 mcg/kg is safe (M&M).",
+      },
+    ],
+    corrections: {},
+    notVerified: [
+      "Emergence 5–10 min",
+      "Maintenance 4–9%",
+      "Barash 9e ch 18 not read for this drug",
+    ],
+  },
+  {
+    name: "Isoflurane",
+    checkedOn: ON,
+    sources: inh,
+    textbook: [
+      {
+        title: "Properties",
+        body: `M&M 7e ch 8: MAC 1.2%; blood:gas 1.4; pungent ethereal odor. ${MAC_SHARED}`,
+      },
+      {
+        title: "Effects and cautions",
+        body: "Minimal LV depression; output kept by a rise in heart rate; lowers vascular resistance; coronary dilation once raised concern about coronary steal, a concern now largely set aside. Good bronchodilator; above 1 MAC raises cerebral blood flow and intracranial pressure (reversed by hyperventilation); electrically silent EEG at 2 MAC; relaxes skeletal muscle and potentiates nondepolarizers; can trigger malignant hyperthermia; epinephrine up to 4.5 mcg/kg is safe (M&M).",
+      },
+    ],
+    corrections: {},
+    notVerified: [
+      "Infant MAC 1.6%",
+      "Emergence 10–20 min",
+      "Barash 9e ch 18 not read for this drug",
+    ],
+  },
+  {
+    name: "Nitrous Oxide",
+    checkedOn: ON,
+    sources: inh,
+    textbook: [
+      {
+        title: "Properties",
+        body: `M&M 7e ch 8: MAC 105% (needs hyperbaric conditions to reach 1 MAC); blood:gas 0.47; stimulates the sympathetic system, so blood pressure, output and heart rate stay level or rise slightly despite direct myocardial depression; does not trigger malignant hyperthermia. ${MAC_SHARED}`,
+      },
+      {
+        title: "Cautions",
+        body: "35 times more soluble than nitrogen in blood, so it enters air spaces faster than nitrogen leaves: hazardous with air embolism, pneumothorax, bowel obstruction with distension, intracranial air, lung cysts, intraocular gas bubbles and tympanic graft surgery; it also enters tube cuffs. Oxidizes vitamin B12, inhibiting methionine synthetase and thymidylate synthetase; prolonged exposure can cause megaloblastic anemia and neuropathy; often avoided in pregnancy before the third trimester; an ozone-depleting greenhouse gas (M&M).",
+      },
+    ],
+    corrections: {},
+    notVerified: [
+      "Emergence 3–5 min",
+      "Diffusion hypoxia and the second-gas effect (not in the sections read)",
+      "Barash 9e ch 18 not read for this drug",
+    ],
+  },
+);
+
 export const drugCheckFor = (name: string) =>
   drugChecks.find((c) => c.name === name);
 

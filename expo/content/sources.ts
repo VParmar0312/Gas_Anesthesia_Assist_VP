@@ -1741,3 +1741,14 @@ sources["mm7-ch13"] = {
   checked: "2026-12-05",
   scope: "Anticholinergic pharmacology, doses and cautions",
 };
+sources["mm7-ch8"] = {
+  id: "mm7-ch8",
+  title:
+    "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 8 (Inhalation Anesthetics)",
+  version:
+    "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 8, Tables 8–1 (partition coefficients) and 8–3 (MAC, vapor pressure)",
+  url: "",
+  checked: "2026-12-05",
+  scope:
+    "Uptake, MAC, organ effects, toxicity and contraindications of nitrous oxide, isoflurane, desflurane and sevoflurane",
+};
