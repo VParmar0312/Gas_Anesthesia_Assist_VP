@@ -1791,3 +1791,15 @@ sources["millers-basics8-ch4"] = {
   scope:
     "Devine ideal body weight, James lean body mass, fat-free mass, corrected body weight IBW + 0.4 × (TBW − IBW)",
 };
+
+// V-crisis (read 5 December 2026).
+sources["gaba3e"] = {
+  id: "gaba3e",
+  title: "Crisis Management in Anesthesiology, 3rd ed. (Gaba et al.)",
+  version:
+    "3rd edition (its references run to 2024); Section II, catalog of critical events: chapter 8 (Metabolic Events, Event 46 malignant hyperthermia), chapter 9 (Neurologic Events, Event 54 local anesthetic systemic toxicity)",
+  url: "",
+  checked: "2026-12-05",
+  scope:
+    "Recognition and management steps, drug doses and cognitive aids for perioperative critical events",
+};
