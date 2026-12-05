@@ -1655,3 +1655,36 @@ sources["barash9-ch20"] = {
   checked: "2026-12-05",
   scope: "Opioid metabolism, potency, dosing strategies and adverse effects",
 };
+sources["mm7-ch11"] = {
+  id: "mm7-ch11",
+  title:
+    "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 11 (Neuromuscular Blocking Agents)",
+  version:
+    "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 11, Tables 11–5 and 11–6 (clinical characteristics of muscle relaxants)",
+  url: "",
+  checked: "2026-12-05",
+  scope:
+    "Succinylcholine and nondepolarizing relaxants: doses, onset, duration, clearance and side effects",
+};
+sources["mm7-ch12"] = {
+  id: "mm7-ch12",
+  title:
+    "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 12 (Cholinesterase Inhibitors & Other Pharmacological Antagonists to Neuromuscular Blocking Agents)",
+  version:
+    "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 12, Table 12–3; sugammadex",
+  url: "",
+  checked: "2026-12-05",
+  scope:
+    "Neostigmine and other cholinesterase inhibitors, anticholinergic pairing, sugammadex",
+};
+sources["barash9-ch21"] = {
+  id: "barash9-ch21",
+  title:
+    "Barash, Cullen, and Stoelting's Clinical Anesthesia, 9th ed., chapter 21 (Neuromuscular Blocking Agents)",
+  version:
+    "Cullen et al.; Wolters Kluwer 2024; ch 21, key points, succinylcholine, reversal by depth of block (Table 21-8), sugammadex",
+  url: "",
+  checked: "2026-12-05",
+  scope:
+    "Succinylcholine use and risks; neostigmine and sugammadex dosing by depth of block; residual paralysis and quantitative monitoring",
+};

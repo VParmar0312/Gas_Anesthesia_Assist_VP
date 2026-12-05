@@ -357,6 +357,147 @@ drugChecks.push(
   },
 );
 
+const nmb = ["mm7-ch11", "mm7-ch12", "barash9-ch21"];
+const NMB_SHARED =
+  "Volatile agents lower nondepolarizer requirements by at least 15% (desflurane > sevoflurane > isoflurane); aminoglycosides, magnesium, hypothermia, hypokalemia, hypocalcemia and respiratory acidosis deepen or prolong block (M&M 7e ch 11–12). Residual paralysis is common: clinical tests are insensitive, and only quantitative monitoring confirms a train-of-four ratio ≥ 0.9 (Barash 9e ch 21).";
+
+drugChecks.push(
+  {
+    name: "Succinylcholine",
+    checkedOn: ON,
+    sources: nmb,
+    textbook: [
+      {
+        title: "Doses",
+        body: "M&M 7e Table 11–6: intubating dose 1.0 mg/kg, onset 0.5 min, duration 5–10 min. Barash 9e ch 21: 1.0–1.5 mg/kg; children 1.5–2 mg/kg, up to 3 mg/kg in infants; use actual body weight in obesity; raise to up to 2 mg/kg after a defasciculating dose. Intramuscular use is for when IV access is lacking; onset is delayed, and in children 4–5 mg/kg IM does not always give complete paralysis (M&M).",
+      },
+      {
+        title: "Potassium and other risks",
+        body: "Raises potassium by about 0.5 mEq/L normally; life-threatening rises after burns, denervation, prolonged immobilization, severe trauma and myopathies, with risk minimal in the first 2 days after burn or spinal cord injury and peaking at 7–10 days (M&M); Barash places the burn risk from more than 24 h. Pretreatment does not prevent it (M&M, Barash). FDA boxed warning against routine pediatric use (undiagnosed myopathy). Malignant hyperthermia trigger; bradycardia and asystole, more in children and with repeat doses; anaphylaxis about 1 in 10,000 (Barash). Atypical pseudocholinesterase prolongs block (dibucaine number); neostigmine also inhibits pseudocholinesterase and prolongs succinylcholine (Barash).",
+      },
+    ],
+    corrections: {},
+    notVerified: [
+      "IM 3–4 mg/kg (M&M: 4–5 mg/kg IM in children may not paralyze fully)",
+      "The pediatric rule stays as decided in D-30",
+    ],
+  },
+  {
+    name: "Rocuronium",
+    checkedOn: ON,
+    sources: nmb,
+    textbook: [
+      {
+        title: "Doses",
+        body: "M&M 7e: intubation 0.45–0.9 mg/kg (Table 11–6: 0.8 mg/kg, onset 1.5 min, duration 35–75 min); rapid sequence 0.9–1.2 mg/kg with onset near succinylcholine (60–90 s); maintenance boluses 0.15 mg/kg; infusion 5–12 mcg/kg/min; IM 1 mg/kg in infants or 2 mg/kg in children works in 3–6 min. Barash 9e: 1.2 mg/kg for rapid sequence; sugammadex 16 mg/kg 3 min later can end the block.",
+      },
+      {
+        title: "Clearance",
+        body: `Not metabolized; mostly biliary, slightly renal: little change in renal failure, modestly longer with severe liver failure, pregnancy and old age; women about 30% more sensitive to steroidal relaxants (M&M). Slight vagolytic tendency (M&M). ${NMB_SHARED}`,
+      },
+    ],
+    corrections: {},
+    notVerified: ["Pediatric 0.6 mg/kg IV"],
+  },
+  {
+    name: "Cisatracurium",
+    checkedOn: ON,
+    sources: nmb,
+    textbook: [
+      {
+        title: "Doses",
+        body: "M&M 7e: intubation 0.1–0.15 mg/kg within 2 min (Table 11–6: 0.2 mg/kg, onset 2–3 min, duration 40–75 min); maintenance boluses 0.02 mg/kg; infusion 1–2 mcg/kg/min. Refrigerate; use within 21 days at room temperature (M&M).",
+      },
+      {
+        title: "Clearance and effects",
+        body: `Hofmann elimination in plasma, independent of kidney and liver failure; less laudanosine than atracurium for the same block; no consistent histamine release and no heart rate or blood pressure change even at 8 times ED95 (M&M). Not reversed by sugammadex (M&M, Barash). ${NMB_SHARED}`,
+      },
+    ],
+    corrections: {},
+    notVerified: ["Pediatric 0.1–0.15 mg/kg"],
+  },
+  {
+    name: "Vecuronium",
+    checkedOn: ON,
+    sources: nmb,
+    textbook: [
+      {
+        title: "Doses",
+        body: "M&M 7e: intubation 0.08–0.12 mg/kg (Table 11–6: 0.12 mg/kg, onset 2–3 min, duration 45–90 min); 0.04 mg/kg then 0.01 mg/kg every 15–20 min, or 1–2 mcg/kg/min, for maintenance.",
+      },
+      {
+        title: "Clearance and effects",
+        body: `Mostly biliary, 25% renal: moderately prolonged in kidney failure; liver failure prolongs block, though usually not much unless more than 0.15 mg/kg is given; women and postpartum patients more sensitive (M&M). No cardiovascular effects even at 0.28 mg/kg, but can deepen opioid bradycardia. Long ICU use can leave prolonged weakness from the active 3-hydroxy metabolite (M&M). Sugammadex reverses it, less tightly than rocuronium (Barash). ${NMB_SHARED}`,
+      },
+    ],
+    corrections: {},
+    notVerified: [
+      "Duration 25–40 min (M&M gives 45–90 min after 0.12 mg/kg)",
+      "Pediatric 0.1 mg/kg",
+    ],
+  },
+  {
+    name: "Pancuronium",
+    checkedOn: ON,
+    sources: nmb,
+    textbook: [
+      {
+        title: "Doses",
+        body: "M&M 7e: intubation 0.08–0.12 mg/kg in 2–3 min (Table 11–6: duration 60–120 min); 0.04 mg/kg then 0.01 mg/kg every 20–40 min for maintenance; children may need more.",
+      },
+      {
+        title: "Effects",
+        body: `Mainly renal (40%), so kidney failure prolongs block; cirrhosis needs a larger first dose but less maintenance (M&M). Vagal block and sympathetic stimulation raise heart rate and blood pressure: caution in coronary disease, hypertrophic cardiomyopathy and aortic stenosis; arrhythmias with tricyclics (M&M). ${NMB_SHARED}`,
+      },
+    ],
+    corrections: {},
+    notVerified: ["Bradycardia as a contraindication", "Pediatric 0.1 mg/kg"],
+  },
+  {
+    name: "Neostigmine",
+    checkedOn: ON,
+    sources: nmb,
+    textbook: [
+      {
+        title: "Doses",
+        body: "M&M 7e Table 12–3: 0.04–0.08 mg/kg, maximum 0.08 mg/kg or 5 mg; effect in 5 min, peak at 10 min, lasting over 1 h; glycopyrrolate 0.2 mg (or atropine 0.4 mg) per mg. Barash 9e ch 21: shallow block (count 4, ratio < 0.4) 40–50 mcg/kg; minimal block (count 4 without fade, ratio ≥ 0.4) 15–30 mcg/kg; ratio above 0.6, 10–20 mcg/kg; more than 50 mcg/kg is not recommended at any depth.",
+      },
+      {
+        title: "When it works",
+        body: "Neostigmine has a ceiling effect: it cannot reliably bring a moderate block (count 1–3) to a ratio ≥ 0.9, and even from a shallow block no dose guarantees it within 10 min; it is highly effective only from minimal block. If the ratio is not ≥ 0.9 about 10 min after it, the block was too deep (Barash 9e ch 21).",
+      },
+    ],
+    corrections: {
+      notes:
+        "Give with glycopyrrolate (0.2 mg per 1 mg neostigmine) to block muscarinic side effects. Max 5 mg. Reliable only from minimal block (train-of-four count 4 without fade, or ratio ≥ 0.4); from deeper block, including a count of 2–3, it often does not reach a ratio ≥ 0.9, so confirm recovery with quantitative monitoring before extubation (sugammadex reverses deeper rocuronium or vecuronium block). PONV risk.",
+    },
+    notVerified: [
+      "Pediatric 0.04–0.08 mg/kg with atropine 0.02 mg/kg",
+      "Asthma as a relative contraindication",
+    ],
+  },
+  {
+    name: "Sugammadex",
+    checkedOn: ON,
+    sources: nmb,
+    textbook: [
+      {
+        title: "Doses by depth of block",
+        body: "Barash 9e ch 21: train-of-four count 2 or more, 2 mg/kg (ratio ≥ 0.9 in 2–4 min for most adults and children; longer in some older patients); count 1 to posttetanic count 1, 4 mg/kg; immediate reversal of a rapid-sequence dose (rocuronium up to 1.2 mg/kg), 16 mg/kg. Dose by actual body weight in obesity. M&M 7e ch 12: 8 mg/kg 3 min after rocuronium 0.6 mg/kg restored a ratio of 0.9 within 2 min.",
+      },
+      {
+        title: "Cautions",
+        body: "Binds rocuronium > vecuronium >> pancuronium; no effect on cisatracurium or other benzylisoquinolines; a later steroidal relaxant may be less effective (M&M, Barash). Renally cleared: not recommended with creatinine clearance < 30 mL/min (M&M); high-flux dialysis removes it (Barash). Hormonal contraceptives: use a non-hormonal method for 7 days (M&M). Toremifene, flucloxacillin and fusidic acid bind it; aPTT rises briefly; anaphylaxis usually within 4 min (Barash). Reversal is not always complete: monitor objectively (Barash).",
+      },
+    ],
+    corrections: {},
+    notVerified: [
+      "“2–4 mg/kg for TOF ≥ 2” (Barash: 2 mg/kg at TOF ≥ 2, 4 mg/kg for deeper block)",
+      "Pediatric dosing “same as adult”",
+    ],
+  },
+);
+
 export const drugCheckFor = (name: string) =>
   drugChecks.find((c) => c.name === name);
 

@@ -29,6 +29,13 @@ test("every check names a v1 monograph, cites registered textbook sources and sa
       "Alfentanil",
       "Methadone",
       "Meperidine (Demerol)",
+      "Succinylcholine",
+      "Rocuronium",
+      "Cisatracurium",
+      "Vecuronium",
+      "Pancuronium",
+      "Neostigmine",
+      "Sugammadex",
     ],
   );
   for (const c of drugChecks) {
@@ -47,11 +54,11 @@ test("every check names a v1 monograph, cites registered textbook sources and sa
   }
 });
 
-test("only the two contradicted v1 values change; the v1 file stays verbatim as history", () => {
+test("only the contradicted v1 values change; the v1 file stays verbatim as history", () => {
   const changed = drugChecks
     .filter((c) => Object.keys(c.corrections).length)
     .map((c) => c.name);
-  assert.deepEqual(changed, ["Propofol", "Etomidate"]);
+  assert.deepEqual(changed, ["Propofol", "Etomidate", "Neostigmine"]);
   const v1Propofol = allDrugs.find((d) => d.name === "Propofol")!;
   assert.match(
     v1Propofol.dose,
@@ -69,8 +76,8 @@ test("only the two contradicted v1 values change; the v1 file stays verbatim as 
   assert.doesNotMatch(etomidate.interactions!, /does not inhibit CYP/);
   assert.match(etomidate.interactions!, /CYP11B1/);
   // Unchecked drugs pass through unchanged.
-  const rocuronium = allDrugs.find((d) => d.name === "Rocuronium")!;
-  assert.equal(checkedDrug(rocuronium), rocuronium);
+  const albuterol = allDrugs.find((d) => d.name === "Albuterol (Salbutamol)")!;
+  assert.equal(checkedDrug(albuterol), albuterol);
 });
 
 test("library entries carry the corrected text, the textbook sections and the citations", () => {
@@ -88,4 +95,15 @@ test("library entries carry the corrected text, the textbook sections and the ci
   assert.doesNotMatch(all, /25–75 mcg\/kg\/min \(TIVA\)/);
   assert.doesNotMatch(all, /does not inhibit CYP enzymes/);
   assert.ok(drugCheckFor("Lorazepam"));
+  const neo = checkedDrugs.find((d) => d.name === "Neostigmine")!;
+  assert.doesNotMatch(
+    neo.notes,
+    /Requires TOF ≥2 twitches \(T2\) for adequate reversal/,
+  );
+  assert.match(neo.notes, /ratio ≥ 0\.4/);
+  assert.match(
+    allDrugs.find((d) => d.name === "Neostigmine")!.notes,
+    /Requires TOF ≥2 twitches/,
+    "v1 kept verbatim",
+  );
 });
