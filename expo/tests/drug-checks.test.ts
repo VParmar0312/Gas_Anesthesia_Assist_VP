@@ -76,6 +76,10 @@ test("every check names a v1 monograph, cites registered textbook sources and sa
       "Magnesium Sulfate",
       "Dantrolene",
       "Intralipid 20%",
+      "Ketorolac",
+      "Acetaminophen IV (Ofirmev)",
+      "Gabapentin",
+      "Ketamine (analgesic)",
     ],
   );
   for (const c of drugChecks) {
@@ -104,6 +108,7 @@ test("only the contradicted v1 values change; the v1 file stays verbatim as hist
     "Neostigmine",
     "Ephedrine",
     "Atropine",
+    "Gabapentin",
   ]);
   const v1Propofol = allDrugs.find((d) => d.name === "Propofol")!;
   assert.match(
@@ -144,6 +149,9 @@ test("library entries carry the corrected text, the textbook sections and the ci
   const atropine = checkedDrugs.find((d) => d.name === "Atropine")!;
   assert.match(atropine.dose, /0\.4 mg per 1 mg neostigmine/);
   assert.doesNotMatch(atropine.dose, /Reversal: 0\.2 mg per 1 mg neostigmine/);
+  const gaba = checkedDrugs.find((d) => d.name === "Gabapentin")!;
+  assert.doesNotMatch(gaba.dose, /600–1200 mg/);
+  assert.match(gaba.dose, /no more than 300 mg PO/);
   const neo = checkedDrugs.find((d) => d.name === "Neostigmine")!;
   assert.doesNotMatch(
     neo.notes,

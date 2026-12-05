@@ -1329,6 +1329,97 @@ drugChecks.push(
   },
 );
 
+// V-drug, nonopioid analgesics (read 5 December 2026): M&M 7e ch 9–10; Barash 9e ch 55 (text, Tables 55-6 and 55-8).
+const pain = ["mm7-ch10", "barash9-ch55"];
+drugChecks.push(
+  {
+    name: "Ketorolac",
+    checkedOn: ON,
+    sources: pain,
+    textbook: [
+      {
+        title: "Dose",
+        body: "Barash 9e ch 55: the optimal postoperative dose is 15–30 mg IV every 6–8 h, for no more than 5 days, reduced in renal failure; the inpatient table gives 15 mg IV every 6 h for 24 h. NSAIDs have a ceiling effect and are opioid-sparing, lowering nausea, vomiting and sedation.",
+      },
+      {
+        title: "Cautions",
+        body: "M&M 7e ch 10: an acetic acid NSAID available IV; COX-1 inhibition causes gastric upset and, at worst, upper GI bleeding with impaired platelet aggregation; avoid in reduced creatinine clearance and in patients who depend on renal prostaglandins (hypovolemia, heart failure, cirrhosis, diabetic nephropathy, hypercalcemia); all NSAIDs except low-dose aspirin raise stroke and MI risk.",
+      },
+    ],
+    corrections: {},
+    notVerified: [
+      "Single-dose limits 30 mg IV and 60 mg IM",
+      "Equivalence to about 10 mg morphine",
+      "Pediatric 0.5 mg/kg (max 30 mg)",
+      "Neuraxial hematoma and age over 65 cautions",
+    ],
+  },
+  {
+    name: "Acetaminophen IV (Ofirmev)",
+    checkedOn: ON,
+    sources: pain,
+    textbook: [
+      {
+        title: "Dose",
+        body: "Barash 9e ch 55: above 50 kg, 1000 mg IV every 6 h; the 1 g/100 mL bag runs over 15 min through a peripheral line; the first dose can be given just before surgery; oral dosing is as effective and cheaper when the patient can take it (postoperative table: 650 mg orally every 4 h awake or 975 mg every 6 h). Acetaminophen with an NSAID is better than either alone.",
+      },
+      {
+        title: "Cautions",
+        body: "M&M 7e ch 10: acts on COX in the brain with no major effect elsewhere, so no anti-inflammatory or platelet effect; high doses produce enough N-acetyl-p-benzoquinone imine to cause hepatic failure, and acetaminophen is now the commonest cause of acute liver failure in western countries. Barash: avoid in acute decompensated liver failure.",
+      },
+    ],
+    corrections: {},
+    notVerified: [
+      "Under 50 kg: 15 mg/kg every 6 h",
+      "Maximum 4 g/day and pediatric 75 mg/kg/day",
+      "Warfarin interaction",
+    ],
+  },
+  {
+    name: "Gabapentin",
+    checkedOn: ON,
+    sources: pain,
+    textbook: [
+      {
+        title: "Dose",
+        body: "Barash 9e ch 55: in the opioid-naive patient the preoperative dose should rarely exceed 300 mg orally (Table 55-6: 300 mg under 65 years, 100–300 mg over 65), and a gabapentinoid should not be combined with a preoperative sustained-release opioid: more than 300 mg with sustained-release oxycodone was linked to postoperative respiratory depression after hip and knee arthroplasty. Higher doses only in rare cases, such as opioid-dependent patients or those at high risk of chronic postsurgical pain (eg, thoracotomy). Fully renally cleared: adjust in renal failure.",
+      },
+      {
+        title: "Evidence and effects",
+        body: "Barash: absorption is saturable (duodenum only), so higher doses add less; antacids impair absorption; side effects are sedation, headache, dizziness and visual disturbance; a meta-analysis of 281 trials found lower pain at 6 h but not by a clinically significant margin, so its routine role is inconclusive. M&M 7e ch 10: included in many multimodal protocols, especially after joint arthroplasty; mechanism uncertain and unrelated to GABA receptors.",
+      },
+    ],
+    corrections: {
+      dose: "Periop premedication: no more than 300 mg PO in most opioid-naive patients (100–300 mg over 65 years); higher doses only for opioid-dependent patients or high risk of chronic postsurgical pain; avoid with a preoperative sustained-release opioid",
+    },
+    notVerified: [
+      "Opioid reduction of about 30–40% and reduction of chronic postsurgical pain (Barash calls the routine benefit inconclusive)",
+      "Onset 1–2 hr; duration 6–8 hr",
+    ],
+  },
+  {
+    name: "Ketamine (analgesic)",
+    checkedOn: ON,
+    sources: ["mm7-ch9", "barash9-ch55"],
+    textbook: [
+      {
+        title: "Dose",
+        body: "Barash 9e ch 55: low-dose ketamine is, by the 2018 ASRA consensus, a bolus of 0.35 mg/kg or less or an infusion of 1 mg/kg/h or less; for the opioid-tolerant patient, 0.5 mg/kg at the start of the case then 10 mcg/kg/min for its duration, continued up to 48 h after surgery without serious complications; perioperative use for up to 48 h can cut opioid use by up to about 40%. Not recommended as the only drug in an IV PCA.",
+      },
+      {
+        title: "Indications and contraindications",
+        body: "Barash: ASRA supports subanesthetic ketamine for painful surgery, opioid-tolerant patients, sickle cell crisis with opioid tolerance and obstructive sleep apnea; contraindications are poorly controlled cardiovascular disease, pregnancy, active psychosis and severe liver disease. M&M 7e ch 9: small infusions supplement anesthesia and reduce opioid needs; even subanesthetic doses can cause hallucinations, usually prevented by a small midazolam dose.",
+      },
+    ],
+    corrections: {},
+    notVerified: [
+      "Bolus up to 0.5 mg/kg (ASRA low-dose ceiling 0.35 mg/kg; Barash uses 0.5 mg/kg for opioid-tolerant patients)",
+      "Duration 15–30 min",
+      "Pediatric 0.1–0.3 mg/kg",
+    ],
+  },
+);
+
 export const drugCheckFor = (name: string) =>
   drugChecks.find((c) => c.name === name);
 
