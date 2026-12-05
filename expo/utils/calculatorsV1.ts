@@ -102,7 +102,14 @@ export function bloodV1(
   };
 }
 
-/** Local tab: mg/kg maximum (with or without epinephrine) × weight, rounded to whole mg. */
+/**
+ * Local tab: mg/kg maximum (with or without epinephrine) × weight, rounded to whole mg.
+ * Checked (V-calc, 5 Dec 2026) against M&M 7e Table 16–3 (mg/kg; source mm7-ch16) and Barash 9e Table 22–9 (mg caps;
+ * barash9-ch22): lidocaine and mepivacaine match; v1 is lower than M&M for plain bupivacaine, plain prilocaine, plain
+ * chloroprocaine and tetracaine; v1 is higher than M&M's single value for ropivacaine (3.5) and chloroprocaine (14)
+ * with epinephrine, which at 70 kg equal Barash's caps (250 and 1000 mg). v1 applies no mg cap (D-14); the 2.0
+ * calculator (utils/localAnesthetic.ts) shows the lower of mg/kg and the cap. Unchanged; TESTFLIGHT-REVIEW 120.
+ */
 export function localAnestheticV1(
   la: LocalAnesthetic,
   useEpi: boolean,

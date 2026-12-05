@@ -332,3 +332,28 @@ test("V-calc weights: v1 scalars match Miller's Basics 8e Table 4.1 and its work
     "Obese III (Morbid)",
   ); // BMI 40.1
 });
+
+test("V-calc local anesthetics: v1 maximums against M&M 7e Table 16–3", () => {
+  // M&M 7e Table 16–3, maximum dose (mg/kg); one value unless the table gives a with-epinephrine figure.
+  const mm: Record<string, [number, number]> = {
+    Lidocaine: [4.5, 7],
+    Mepivacaine: [4.5, 7],
+    Bupivacaine: [3, 3],
+    Ropivacaine: [3, 3],
+    Chloroprocaine: [12, 12],
+    Tetracaine: [3, 3],
+    Prilocaine: [8, 8],
+  };
+  const aboveBook: string[] = [];
+  for (const la of localAnesthetics) {
+    const [plain, epi] = mm[la.name];
+    if (la.maxDoseWithout > plain) aboveBook.push(`${la.name} plain`);
+    if (la.maxDoseWith > epi) aboveBook.push(`${la.name} with epinephrine`);
+  }
+  // Both are at Barash 9e Table 22–9's caps for 70 kg (250 mg and 1000 mg); any new excess must be reviewed.
+  assert.deepEqual(aboveBook, [
+    "Ropivacaine with epinephrine",
+    "Chloroprocaine with epinephrine",
+  ]);
+  assert.ok(Math.abs(3.5 * 70 - 250) <= 5 && Math.abs(14 * 70 - 1000) <= 20);
+});
