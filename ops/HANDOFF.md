@@ -38,7 +38,7 @@ fiftieth run, after the checks in §3 passed. Start new branches from `main`.
 
 **Open with partial sources:** G-03, G-28 (GAS2-25), G-39a. **Blocked:** G-31 (HQ-02), H-39 (GAS2-27, owner this week).
 
-**Next rows:** E-06e rest (caudal after TESTFLIGHT-REVIEW 108; VATS/AVR term choice); E-05 consent per AI feature; E-06b plan → ACGME pre-fill (device half can start: devicePlanOutput into the quick-log draft); H-03b images (research environment); M-05 rest after E-19/J-K01. Read section text from raw pdftotext with `scratchpad/jaffe/rng.sh` (recreate if the scratchpad was cleared). H-37 still needs a size decision. E-06, M-05, H-01, H-28 to H-32 remain. C waits on the owner (D-36). Filing needs D-22 → B-03c → EAS.
+**Next rows:** E-06e rest (caudal after TESTFLIGHT-REVIEW 108; VATS/AVR term choice); E-05 consent per AI feature; E-06b plan → ACGME pre-fill (device half can start: devicePlanOutput into the quick-log draft); H-03b images (research environment); M-05 rest after E-19/J-K01. Read section text from raw pdftotext with `scratchpad/jaffe/rng.sh` (recreate if the scratchpad was cleared). H-37 still needs a size decision. M-05, H-01, H-03b, H-28, H-30 to H-32 remain; Phase E's model half waits on C (proxy, D-36). C waits on the owner (D-36). Filing needs D-22 → B-03c → EAS.
 
 **Owner side, in progress:** GAS2-15 (EAS), then GAS2-20 (Anthropic); GAS2-27 (unlabeled frames). Do not ask.
 **Content review:** `ops/TESTFLIGHT-REVIEW.md` (108 items).
