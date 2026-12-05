@@ -24,7 +24,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
 | M. Case setup reference (Jaffe first) | 58 | 60 | In progress |
 | N. Guideline watch and content updates | 0 | 14 | Not started |
-| V. Verification of v1 content against the textbooks | 43 | 98 | In progress |
+| V. Verification of v1 content against the textbooks | 47 | 98 | In progress |
 | R. Continuous improvement loop | 0 | 3 | Not started |
 | K. Further ideation (evaluate and rank) | 1 | 17 | In progress |
 | L. Hardening and release | 0 | 17 | Not started; 2 blocked |
@@ -624,10 +624,10 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | V-drug Flumazenil | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
 | V-drug Naloxone | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
 | V-drug Idarucizumab | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
-| V-drug Sevoflurane | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
-| V-drug Desflurane | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
-| V-drug Isoflurane | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
-| V-drug Nitrous Oxide | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Sevoflurane | done | commit f82331f; expo/content/drugChecks.ts; tests/drug-checks.test.ts | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections Checked against M&M 7e ch 8 (Tables 8-1, 8-3); no correction; Barash 9e ch 18, Stoelting 6e and the label not read; unverified fields listed in drugChecks.notVerified |
+| V-drug Desflurane | done | commit f82331f; expo/content/drugChecks.ts; tests/drug-checks.test.ts | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections Checked against M&M 7e ch 8 (Tables 8-1, 8-3); no correction; Barash 9e ch 18, Stoelting 6e and the label not read; unverified fields listed in drugChecks.notVerified |
+| V-drug Isoflurane | done | commit f82331f; expo/content/drugChecks.ts; tests/drug-checks.test.ts | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections Checked against M&M 7e ch 8 (Tables 8-1, 8-3); no correction; Barash 9e ch 18, Stoelting 6e and the label not read; unverified fields listed in drugChecks.notVerified |
+| V-drug Nitrous Oxide | done | commit f82331f; expo/content/drugChecks.ts; tests/drug-checks.test.ts | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections Checked against M&M 7e ch 8 (Tables 8-1, 8-3); no correction; Barash 9e ch 18, Stoelting 6e and the label not read; unverified fields listed in drugChecks.notVerified |
 | V-drug Ondansetron | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
 | V-drug Dexamethasone | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
 | V-drug Metoclopramide | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
