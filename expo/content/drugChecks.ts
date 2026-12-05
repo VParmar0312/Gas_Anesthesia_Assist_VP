@@ -1137,6 +1137,198 @@ drugChecks.push(
   },
 );
 
+// V-drug, hemostatics, electrolytes and emergency drugs (read 5 December 2026): M&M 7e ch 16, 22, 49–52; Barash 9e ch 16, 17, 22.
+const hem = ["mm7-ch22", "mm7-ch51", "barash9-ch17"];
+const lytes = ["mm7-ch49", "mm7-ch50", "barash9-ch16"];
+drugChecks.push(
+  {
+    name: "Idarucizumab (Praxbind)",
+    checkedOn: ON,
+    sources: ["barash9-ch17"],
+    textbook: [
+      {
+        title: "Use",
+        body: "Barash 9e ch 17: a monoclonal antibody FDA-approved to reverse dabigatran (RE-VERSE AD); SCCM and Neurocritical Care Society guidance recommends idarucizumab for dabigatran and prothrombin complex concentrate for the factor Xa inhibitors; dabigatran can also be removed by dialysis. The chapter gives no dose.",
+      },
+    ],
+    corrections: {},
+    notVerified: [
+      "Dose 5 g IV (2 × 2.5 g vials within 15 min)",
+      "Onset and 24 h duration",
+      "Hereditary fructose intolerance (sorbitol vehicle)",
+      "Hypercoagulable state after reversal",
+    ],
+  },
+  {
+    name: "Tranexamic Acid (TXA)",
+    checkedOn: ON,
+    sources: hem,
+    textbook: [
+      {
+        title: "Dose and use",
+        body: "M&M 7e ch 22: in cardiac surgery often 10 mg/kg then 1 mg/kg/h, though pharmacokinetic studies suggest larger doses keep effective levels more reliably; does not affect the ACT; allergic reactions rare. M&M ch 51: given prophylactically in cardiac and orthopedic surgery and in trauma resuscitation. Barash 9e ch 17: a lysine analog that blocks plasminogen's lysine binding site; renally excreted; reduces blood loss in cardiac, liver transplant, orthopedic and spine surgery and improves survival after trauma (CRASH-2), traumatic brain injury (CRASH-3) and postpartum hemorrhage (WOMAN) when given early.",
+      },
+      {
+        title: "Safety",
+        body: "Barash: no reported increase in thrombosis or renal failure; the only documented adverse effect is seizures at high doses.",
+      },
+    ],
+    corrections: {},
+    notVerified: [
+      "Trauma regimen 1 g over 10 min within 3 h (CRASH-2 dosing is not stated in the chapters read)",
+      "Cardiac range 10–100 mg/kg and orthopedic 1–2 g",
+      "Pediatric 10–15 mg/kg",
+      "Subarachnoid hemorrhage as a relative contraindication; renal dose reduction (Barash states renal excretion only)",
+    ],
+  },
+  {
+    name: "Protamine",
+    checkedOn: ON,
+    sources: hem,
+    textbook: [
+      {
+        title: "Dose",
+        body: "M&M 7e ch 22: 1–1.3 mg per 100 units of the heparin needed to reach the target ACT, or a fixed adult dose of 3–4 mg/kg, or a dose from the heparin dose–response curve or a heparin–protamine titration assay; recheck the ACT 3–5 min after the infusion ends; 25–50 mg more if the ACT stays up, and 50–100 mg after unwashed pump blood is returned. Excess protamine has never been shown to anticoagulate in humans. v1's “max 50 mg slow IV over 10 min” is not a total dose limit in M&M, whose cardiac-surgery doses are far larger.",
+      },
+      {
+        title: "Reactions",
+        body: "M&M: given over 5–10 min it usually has few effects; faster injection causes vasodilation; rare catastrophic reactions bring myocardial depression and severe pulmonary hypertension; diabetics previously on protamine-containing insulin (NPH) may be at higher risk. Barash 9e ch 17: fully reverses unfractionated heparin; reversal of LMWH is unpredictable; fondaparinux has no antidote.",
+      },
+    ],
+    corrections: {},
+    notVerified: [
+      "“Max 50 mg slow IV over 10 min” (reads as a rate limit; M&M gives no maximum)",
+      "Fish allergy and vasectomy as risk factors",
+      "Onset 5 min; duration 2 hr",
+      "Pediatric dosing",
+    ],
+  },
+  {
+    name: "Desmopressin (DDAVP)",
+    checkedOn: ON,
+    sources: hem,
+    textbook: [
+      {
+        title: "Dose and use",
+        body: "Barash 9e ch 17: 0.3 mcg/kg IV over 20–30 min, effect about 6–8 h; releases factor VIII and von Willebrand factor from endothelium; a drug of choice for mild von Willebrand disease and mild hemophilia A; the only consistent benefit is a shorter bleeding time in platelet dysfunction from bypass, renal failure or aspirin; avoid in type 2B (thrombocytopenia). M&M 7e ch 22: 0.3 mcg/kg IV over 20 min after bypass.",
+      },
+      {
+        title: "Side effects",
+        body: "Barash: hypotension is the commonest side effect (vasodilation; slower infusion helps); hyponatremia and water retention are rare, reported in children; avoid in patients at high thromboembolic risk.",
+      },
+    ],
+    corrections: {},
+    notVerified: [
+      "Maximum 20–24 mcg",
+      "Duration 6–12 hr (Barash about 6–8 h)",
+      "Tachyphylaxis interval; indomethacin and chlorpropamide interactions",
+    ],
+  },
+  {
+    name: "Calcium Chloride",
+    checkedOn: ON,
+    sources: [...lytes, "mm7-ch52"],
+    textbook: [
+      {
+        title: "Dose",
+        body: "M&M 7e ch 49: symptomatic hypocalcemia, 3–5 mL of 10% calcium chloride (or 10–20 mL of 10% gluconate), then repeat boluses or 1–2 mg/kg/h of Ca²⁺ with serial ionized calcium; hyperkalemia with marked cardiac effects, 3–5 mL of 10% chloride, rapid but short-lived. 10 mL of 10% chloride has 272 mg Ca²⁺ and 10 mL of 10% gluconate 93 mg. Do not give with bicarbonate- or phosphate-containing solutions (precipitation); calcium potentiates digoxin toxicity. Barash 9e ch 16: chloride scleroses veins, so use a central line if possible; boluses raise ionized calcium only briefly.",
+      },
+      {
+        title: "Malignant hyperthermia",
+        body: "M&M 7e ch 52 says IV calcium salts have no useful role in treating MH; v1 lists MH hyperkalemia as a use, as does the v1 MH crisis card (calcium chloride 10 mg/kg, the MHAUS protocol).",
+      },
+    ],
+    corrections: {},
+    notVerified: [
+      "Hyperkalemia dose 500–1000 mg (5–10 mL of 10%) where M&M gives 3–5 mL",
+      "Cardiac arrest 1 g",
+      "Pediatric 20 mg/kg (max 1 g)",
+      "One dose per 4 units of red cells in massive transfusion",
+    ],
+  },
+  {
+    name: "Sodium Bicarbonate",
+    checkedOn: ON,
+    sources: [...lytes, "mm7-ch52"],
+    textbook: [
+      {
+        title: "Dose",
+        body: "M&M 7e ch 50: if pH stays below 7.20 after correcting any respiratory component, give NaHCO₃ as a fixed 1 mEq/kg or from the base deficit (deficit × 30% × weight in kg); serial blood gases are mandatory; a pH above 7.25 is usually enough. In respiratory acidosis it is rarely needed unless pH < 7.10 and HCO₃⁻ < 15 mEq/L.",
+      },
+      {
+        title: "Cautions",
+        body: "M&M: transiently raises PaCO₂, so ventilation must be controlled; routine large doses in cardiac arrest and low-flow states are not recommended (paradoxical intracellular acidosis); risks overshoot alkalosis and sodium overload. M&M ch 52: persisting MH acidosis is treated with bicarbonate, which worsens hypercarbia. M&M ch 49: precipitates with calcium.",
+      },
+    ],
+    corrections: {},
+    notVerified: [
+      "Cardiac arrest use of 1 mEq/kg (M&M advises against routine use)",
+      "Catecholamine inactivation when mixed",
+      "Pediatric 1 mEq/kg",
+    ],
+  },
+  {
+    name: "Magnesium Sulfate",
+    checkedOn: ON,
+    sources: lytes,
+    textbook: [
+      {
+        title: "Doses (Barash 9e Table 16-27)",
+        body: "Barash 9e ch 16: torsades 1–2 g IV over 5–20 min if pulseless, over 5–60 min with a pulse; preeclampsia and eclampsia 4–6 g IV load then 1–2 g/h (or 4–5 g IM every 4 h); tocolysis 6 g then 2 g/h; asthma or COPD 2 g IV over 30–60 min; pheochromocytoma 40–60 mg/kg before intubation then 1–2 g/h; analgesia 30–50 mg/kg then 6–20 mg/kg/h; 1 g ≈ 4 mmol, 8 mEq. M&M 7e ch 49: seizures from hypomagnesemia, 1–2 g over 10–60 min.",
+      },
+      {
+        title: "Toxicity",
+        body: "Barash: check deep tendon reflexes during repletion (their loss suggests hypermagnesemia); toxicity runs from lethargy and reduced reflexes to heart block, apnea and arrest; give IV calcium 5–10 mEq to antagonize it and stop all magnesium. M&M: hypermagnesemia potentiates anesthetic vasodilation and myocardial depression; reduce nondepolarizing relaxant doses.",
+      },
+    ],
+    corrections: {},
+    notVerified: [
+      "Bronchospasm 2 g IV with no infusion time (Barash: over 30–60 min)",
+      "Myasthenia gravis contraindication",
+      "Pediatric 25–50 mg/kg (max 2 g)",
+      "Calcium gluconate 1 g as the reversal dose (Barash gives calcium 5–10 mEq)",
+    ],
+  },
+  {
+    name: "Dantrolene",
+    checkedOn: ON,
+    sources: ["mm7-ch52"],
+    textbook: [
+      {
+        title: "Dose",
+        body: "M&M 7e ch 52: 2.5 mg/kg IV every 5 min until the episode ends (upper limit 10 mg/kg), then 1 mg/kg every 6 h for 24–48 h because MH can recur within 24 h; effective half-life about 6 h. The conventional vial is 20 mg in 60 mL sterile water; a newer formulation reconstitutes 250 mg in 5 mL.",
+      },
+      {
+        title: "Cautions",
+        body: "M&M: binds the RyR1 channel and blocks calcium release from the sarcoplasmic reticulum; can cause generalized weakness (respiratory insufficiency, aspiration), phlebitis (central line if available) and, with chronic use, liver dysfunction; calcium channel blockers with dantrolene promote hyperkalemia; each 20 mg vial holds 3 g mannitol, so use furosemide rather than mannitol for diuresis.",
+      },
+    ],
+    corrections: {},
+    notVerified: [
+      "Repeat every 5–10 min (M&M every 5 min)",
+      "Maintenance every 4–6 h (M&M every 6 h)",
+      "Stocking “>36 vials”",
+    ],
+  },
+  {
+    name: "Intralipid 20%",
+    checkedOn: ON,
+    sources: ["mm7-ch16", "barash9-ch22"],
+    textbook: [
+      {
+        title: "Dose",
+        body: "M&M 7e ch 16: 20% lipid emulsion 1.5 mL/kg bolus, then 0.25 mL/kg/min; more can be given up to 10 mL/kg if cardiac function does not return; use epinephrine in 1 mcg/kg increments. Barash 9e ch 22 (Table 22-13, the ASRA advisory): bolus over 2–3 min (100 mL above 70 kg), infusion 200–250 mL over 15–20 min above 70 kg or 0.25 mL/kg/min below 70 kg; repeat the bolus and raise the infusion to 0.5 mL/kg/min if instability persists; continue at least 10 min after stability; upper limit about 12 mL/kg for initial dosing; start at the first sign of dysrhythmia. The table's printed bolus for patients under 70 kg reads 12 mL/kg, which equals its own upper limit; M&M gives 1.5 mL/kg.",
+      },
+    ],
+    corrections: {},
+    notVerified: [
+      "Bolus over 1 min (Barash: over 2–3 min)",
+      "Maximum 12 mL/kg (M&M: up to 10 mL/kg)",
+      "Egg or soy allergy; interference with ECMO",
+    ],
+  },
+);
+
 export const drugCheckFor = (name: string) =>
   drugChecks.find((c) => c.name === name);
 

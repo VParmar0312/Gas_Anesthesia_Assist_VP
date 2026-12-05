@@ -1752,3 +1752,16 @@ sources["mm7-ch8"] = {
   scope:
     "Uptake, MAC, organ effects, toxicity and contraindications of nitrous oxide, isoflurane, desflurane and sevoflurane",
 };
+
+// V-drug magnesium and electrolytes (read 5 December 2026).
+sources["barash9-ch16"] = {
+  id: "barash9-ch16",
+  title:
+    "Barash, Cullen, and Stoelting's Clinical Anesthesia, 9th ed., chapter 16 (Acid–Base, Fluids, and Electrolytes)",
+  version:
+    "Cullen, Stock, Ortega, Sharar, Holt, Connor, Nathan; Wolters Kluwer 2024; ch 16, Tables 16-24 (hypocalcemia) and 16-27 (magnesium sulfate doses)",
+  url: "",
+  checked: "2026-12-05",
+  scope:
+    "Calcium chloride versus gluconate and repletion; magnesium sulfate doses by indication, hypermagnesemia and its treatment",
+};

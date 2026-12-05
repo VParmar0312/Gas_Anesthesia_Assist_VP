@@ -67,6 +67,15 @@ test("every check names a v1 monograph, cites registered textbook sources and sa
       "Promethazine",
       "Flumazenil",
       "Naloxone",
+      "Idarucizumab (Praxbind)",
+      "Tranexamic Acid (TXA)",
+      "Protamine",
+      "Desmopressin (DDAVP)",
+      "Calcium Chloride",
+      "Sodium Bicarbonate",
+      "Magnesium Sulfate",
+      "Dantrolene",
+      "Intralipid 20%",
     ],
   );
   for (const c of drugChecks) {
