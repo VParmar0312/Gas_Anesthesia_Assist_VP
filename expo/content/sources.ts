@@ -1710,3 +1710,14 @@ sources["barash9-ch13"] = {
   scope:
     "Epinephrine, norepinephrine, dobutamine, ephedrine, phenylephrine, milrinone and vasopressin pharmacology and use",
 };
+sources["mm7-ch15"] = {
+  id: "mm7-ch15",
+  title:
+    "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 15 (Hypotensive Agents)",
+  version:
+    "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 15, nitroprusside, nitroglycerin, hydralazine, fenoldopam, calcium channel blockers",
+  url: "",
+  checked: "2026-12-05",
+  scope:
+    "Mechanisms, doses, toxicity and organ effects of intravenous antihypertensives",
+};

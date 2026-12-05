@@ -43,6 +43,13 @@ test("every check names a v1 monograph, cites registered textbook sources and sa
       "Norepinephrine",
       "Dobutamine",
       "Milrinone",
+      "Labetalol",
+      "Esmolol",
+      "Hydralazine",
+      "Nicardipine",
+      "Clevidipine",
+      "Nitroglycerin",
+      "Sodium Nitroprusside",
     ],
   );
   for (const c of drugChecks) {

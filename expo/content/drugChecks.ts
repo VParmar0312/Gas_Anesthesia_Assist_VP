@@ -634,6 +634,146 @@ drugChecks.push(
   },
 );
 
+const htn = ["mm7-ch14", "mm7-ch15", "barash9-ch13"];
+
+drugChecks.push(
+  {
+    name: "Labetalol",
+    checkedOn: ON,
+    sources: htn,
+    textbook: [
+      {
+        title: "Doses and effects",
+        body: "M&M 7e ch 14: start 2.5–10 mg IV over 2 min, then 5–20 mg every 10 min to effect; peak effect within 5 min. Blocks α1, β1 and β2 (about 1:7 α:β after IV): lowers vascular resistance and blood pressure with heart rate and output slightly lower or unchanged, so no reflex tachycardia. LV failure, paradoxical hypertension and bronchospasm reported (M&M). Useful in hypertensive emergencies and acute aortic dissection (Barash 9e ch 13).",
+      },
+    ],
+    corrections: {},
+    notVerified: [
+      "Maximum 300 mg and infusion 1–2 mg/min",
+      "Duration 3–6 h",
+      "Pediatric 0.2–1 mg/kg",
+    ],
+  },
+  {
+    name: "Esmolol",
+    checkedOn: ON,
+    sources: htn,
+    textbook: [
+      {
+        title: "Doses",
+        body: "M&M 7e ch 14: bolus 0.2–0.5 mg/kg for laryngoscopy and intubation; for longer control, 0.5 mg/kg over 1 min then 50 mcg/kg/min, repeating the load and raising by 50 mcg/kg/min every 5 min to a maximum of 200 mcg/kg/min; 0.5–1 mg/kg blunts the response to ECT without shortening the seizure.",
+      },
+      {
+        title: "Effects",
+        body: "Ultrashort β1-selective blocker: distribution half-life 2 min, red-cell esterase hydrolysis with elimination half-life about 9 min, so effects end within minutes of stopping; β2 effects at higher doses. Avoid with sinus bradycardia, heart block beyond first degree, cardiogenic shock or decompensated low-ejection heart failure; controls ventricular rate in atrial fibrillation or flutter (M&M, Barash).",
+      },
+    ],
+    corrections: {},
+    notVerified: [
+      "Infusion up to 300 mcg/kg/min (M&M gives 200)",
+      "Pediatric doses",
+    ],
+  },
+  {
+    name: "Hydralazine",
+    checkedOn: ON,
+    sources: htn,
+    textbook: [
+      {
+        title: "Doses and effects",
+        body: "M&M 7e ch 15: 5–20 mg IV; onset within 15 min, effect usually 2–4 h; the slow onset and long action make it less attractive than other agents perioperatively; used for pregnancy-induced hypertension. Arteriolar dilator: reflex rises in heart rate, contractility and output can harm patients with coronary disease (a β-blocker blunts them) but help those with heart failure; cerebral vasodilator that can raise intracranial pressure; renal flow kept or raised (M&M).",
+      },
+    ],
+    corrections: {},
+    notVerified: [
+      "Maximum 40 mg acutely",
+      "Rheumatic mitral disease and aortic dissection as contraindications",
+      "Digoxin interaction",
+      "Pediatric 0.1–0.5 mg/kg",
+    ],
+  },
+  {
+    name: "Nicardipine",
+    checkedOn: ON,
+    sources: htn,
+    textbook: [
+      {
+        title: "Doses and effects",
+        body: "M&M 7e ch 15: infusion titrated to effect, 5–15 mg/h. Dihydropyridines (nicardipine, clevidipine) are arterial-selective, with little effect on conduction or contractility; preload is kept, so cardiac output often rises as tone falls; routine for blood pressure control in cardiothoracic surgery.",
+      },
+    ],
+    corrections: {},
+    notVerified: [
+      "Onset 5–10 min and offset 30–60 min",
+      "Advanced aortic stenosis as a contraindication",
+      "Pediatric 0.5–4 mcg/kg/min",
+    ],
+  },
+  {
+    name: "Clevidipine",
+    checkedOn: ON,
+    sources: htn,
+    textbook: [
+      {
+        title: "Doses and effects",
+        body: "M&M 7e ch 15: start 1–2 mg/h and double to effect, up to 16 mg/h; short half-life from blood esterase metabolism allows quick titration; lipid emulsion, so contraindicated with soy or egg allergy and impaired lipid metabolism; arterial-selective with little effect on conduction or contractility.",
+      },
+    ],
+    corrections: {},
+    notVerified: [
+      "Maximum 32 mg/h (M&M gives up to 16 mg/h)",
+      "Severe aortic stenosis as a contraindication",
+      "Triglyceride monitoring after 3 days",
+    ],
+  },
+  {
+    name: "Nitroglycerin",
+    checkedOn: ON,
+    sources: htn,
+    textbook: [
+      {
+        title: "Doses",
+        body: "M&M 7e ch 15: infusion 0.5–5 mcg/kg/min, usually from 100 mcg/mL; sublingual peak in 4 min; transdermal over 24 h; 50–100 mcg IV boluses relax the uterus briefly (retained placenta, uterine inversion, breech or second-twin extraction).",
+      },
+      {
+        title: "Effects",
+        body: "Venodilation more than arterial: lower preload and end-diastolic pressure, better subendocardial flow, relief of coronary spasm; no coronary steal (unlike nitroprusside); heart rate unchanged or slightly up; less rebound than nitroprusside; headache common; raises intracranial pressure like nitroprusside; relaxes bronchi; methemoglobinemia is rare (methylene blue 1–2 mg/kg). Prophylactic low-dose nitroglycerin has no proven benefit (M&M).",
+      },
+    ],
+    corrections: {},
+    notVerified: [
+      "Tachyphylaxis",
+      "Pediatric 0.5–3 mcg/kg/min",
+      "Severe aortic stenosis as a contraindication (PDE-5 inhibitor interaction kept as v1)",
+    ],
+  },
+  {
+    name: "Sodium Nitroprusside",
+    checkedOn: ON,
+    sources: htn,
+    textbook: [
+      {
+        title: "Doses",
+        body: "M&M 7e ch 15: usually 100 mcg/mL, infused at 0.25–5 mcg/kg/min; onset 1–2 min with a fleeting effect; needs frequent (preferably arterial) pressure measurement and a pump; protect from light. Largely replaced by other agents for perioperative hypertension.",
+      },
+      {
+        title: "Cyanide and thiocyanate",
+        body: "Each molecule releases five cyanide ions. Toxicity (metabolic acidosis, arrhythmias, high venous oxygen, and early resistance to the drug) is more likely above 500 mcg/kg in a day or above 2 mcg/kg/min for more than a few hours. Treat with 100% oxygen, sodium thiosulfate 150 mg/kg over 15 min, 3% sodium nitrite 5 mg/kg over 5 min (aim methemoglobin 10–20%; caution with carbon monoxide) or hydroxocobalamin. Thiocyanate builds up in kidney failure (thyroid dysfunction, weakness, psychosis), but kidney failure does not raise cyanide risk (M&M).",
+      },
+      {
+        title: "Other effects",
+        body: "Arterial and venous dilation with reflex tachycardia; coronary steal; abolishes cerebral autoregulation and can raise intracranial pressure; blunts hypoxic pulmonary vasoconstriction (M&M).",
+      },
+    ],
+    corrections: {},
+    notVerified: [
+      "Upper rate 10 mcg/kg/min (M&M gives up to 5)",
+      "Cimetidine and yohimbine interactions",
+      "Leber optic atrophy as a contraindication",
+    ],
+  },
+);
+
 export const drugCheckFor = (name: string) =>
   drugChecks.find((c) => c.name === name);
 
