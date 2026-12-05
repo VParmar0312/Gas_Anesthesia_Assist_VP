@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-05, fifty-sixth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-05, fifty-seventh run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -23,32 +23,32 @@ studio-hq PORTFOLIO and OWNER-QUEUE, and tell me the next row.
 
 ## 2. Where things stand
 
-Run `python3 scripts/ledger.py summary` for the live table. On 5 December 2026 (end of the fifty-sixth run): **301
+Run `python3 scripts/ledger.py summary` for the live table. On 5 December 2026 (end of the fifty-seventh run): **312
 of 557 rows done** (A 7/7, 0 8/8, B 27/61 with B-29b in progress, C 1/26, D 39/51, E 12/39 with E-06e in progress, G 41/45, H 34/43 with
-H-39 blocked on the owner, K 1/17, M 58/60 with M-05 in progress, V 73/99 with V-calc-b blocked on an attending; the rest not started).
+H-39 blocked on the owner, K 1/17, M 58/60 with M-05 in progress, V 84/99 with V-calc-b blocked on an attending; the rest not started).
 
 **Branch:** `main` holds all work (D-33): fast-forwarded to `claude/zen-hamilton-kczdm1` at the end of the
-fifty-sixth run, after the checks in §3 passed. Start new branches from `main`.
+fifty-seventh run, after the checks in §3 passed. Start new branches from `main`.
 
-**This run (no new owner answers):** Phase V: the last 15 v1 drug monographs checked, so all 67 now have a check (`content/drugChecks.ts`; the test asserts none is left): idarucizumab, tranexamic acid, protamine, desmopressin (M&M 7e ch 22, 51; Barash 9e ch 17), calcium chloride, bicarbonate, magnesium (M&M ch 49–50; Barash 9e ch 16, newly registered), dantrolene (M&M ch 52), lipid emulsion (M&M ch 16; Barash ch 22), ketorolac, IV acetaminophen, gabapentin, analgesic ketamine (M&M ch 9–10; Barash 9e ch 55) and albuterol, ipratropium (Stoelting 6e ch 25, newly registered; Barash ch 13; M&M ch 13). One correction (Corrections table): gabapentin premedication 600–1200 mg → no more than 300 mg in most opioid-naive patients (Barash 9e ch 55, Table 55-6). V-calc: dantrolene arithmetic (M&M ch 52), maintenance fluids and EBV/ABL (M&M ch 51, Tables 51–3 and 51–5) checked with tests; new row V-calc-b (blocked: EBV bands for men and neonates, TESTFLIGHT-REVIEW 119). TESTFLIGHT-REVIEW 116–119. M&M 7e ch 22 (Drive 706_) downloaded to scratch `books/mm706.txt`.
+**This run (no new owner answers):** Starting checks found 493 tests where HANDOFF said 491: last run's two fluid/blood tests were added after the full check had been recorded (no failure). Phase V: V-calc body weights and BMI (Miller's Basics 8e ch 4 Table 4.1, newly registered `millers-basics8-ch4`; M&M 7e ch 35), local anesthetic maximums (M&M Table 16–3, rendered from `books/mm422.pdf` page 8), MAC (M&M ch 8), vasoactive drips (arithmetic; ranges against the drug checks), pediatric vital signs (M&M Table 42–2; the v1 table moved verbatim to `content/appstore/pediatricVitals.v1.ts`), pediatric ETT, LMA/blade and drug doses (closed on G-33's tests), and airway scores. One correction (Corrections table): the v1 STOP-Bang screen now applies the Chung 2016 high-risk combination (`stopBangRiskV1` takes the eight answers). V-crisis MH and LAST checked against Gaba 3e (registered `gaba3e`; Drive 83_, scratch `books/gaba83.txt`), M&M and Barash (`tests/crisis-v1-textbook.test.ts`). TESTFLIGHT-REVIEW 120–121. Scratch now also holds M&M 1145_ (ch 33–38), 1431_ (ch 41–44), 2034_ and 2077_ (ch 54–58) and Miller's Basics 50_.
 
-`content/caseSetups.ts` holds **455** setups. TESTFLIGHT-REVIEW has 119 items.
+`content/caseSetups.ts` holds **455** setups. TESTFLIGHT-REVIEW has 121 items.
 
 **Siri status:** unchanged: TypeScript core done; B-29b in progress; B-29c onward waits on B-03c and EAS (GAS2-15).
 
 **Open with partial sources:** G-03, G-28 (GAS2-25), G-39a. **Blocked:** G-31 (HQ-02), H-39 (GAS2-27, owner this week).
 
-**Next rows:** V-calc: body weights and BMI, local anesthetic maximums (M&M 7e Table 16–3, Barash 9e Table 22-9), MAC and age (M&M ch 8, in scratch `v/ch8.txt`), vasoactive drips, antibiotic prophylaxis, pediatric rows, airway scores; then V-crisis rows (MH: M&M ch 52 in `books/mm1869.txt`; LAST: Barash Table 22-13 in `books/b1698.txt`); Barash 9e ch 18 for the inhaled agents; E-06a; D-33a after GAS2-28. Read section text from raw pdftotext with `scratchpad/jaffe/rng.sh` (recreate if the scratchpad was cleared). H-37 still needs a size decision. M-05, H-01, H-03b, H-28, H-30 to H-32 remain; Phase E's model half waits on C (proxy, D-36). C waits on the owner (D-36). Filing needs D-22 → B-03c → EAS.
+**Next rows:** V-crisis: anaphylaxis, cardiac arrest, high spinal, pulmonary embolism, OR fire, venous air embolism, bronchospasm, laryngospasm, hyperkalemia, difficult airway, massive hemorrhage (Gaba 3e events in scratch `books/gaba83.txt`; extend `tests/crisis-v1-textbook.test.ts`), then V-protocol list check. V-calc antibiotic prophylaxis and pediatric defibrillation need guidelines (ASHP/IDSA, AHA pediatric) from the research environment, with the ACLS and current MHAUS/ASRA pass; Barash 9e ch 18 for the inhaled agents; E-06a; D-33a after GAS2-28. Read section text from raw pdftotext with `scratchpad/jaffe/rng.sh` (recreate if the scratchpad was cleared). H-37 still needs a size decision. M-05, H-01, H-03b, H-28, H-30 to H-32 remain; Phase E's model half waits on C (proxy, D-36). C waits on the owner (D-36). Filing needs D-22 → B-03c → EAS.
 
 **Owner side, in progress:** GAS2-15 (EAS), then GAS2-20 (Anthropic); GAS2-27 (unlabeled frames). Do not ask.
-**Content review:** `ops/TESTFLIGHT-REVIEW.md` (119 items).
+**Content review:** `ops/TESTFLIGHT-REVIEW.md` (121 items).
 
-## 3. Starting checks (expected 2026-12-05, end of the fifty-sixth run)
+## 3. Starting checks (expected 2026-12-05, end of the fifty-seventh run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 491 of 491 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 501 of 501 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
@@ -56,7 +56,7 @@ npm audit                      # 25 findings: 20 moderate, 5 high, 0 critical (B
 npm run eval:plans             # rules-2026-12-05b: anesthesia 49, ageBand 52, setup 49, others 52 of 52
 npm run eval:deid              # 252/252, covered 196/196, 0 false positives
 cd ..
-python3 scripts/ledger.py summary   # 301 / 557
+python3 scripts/ledger.py summary   # 312 / 557
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
@@ -98,6 +98,7 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
 
 ## 6. Lessons learned
 
+- 2026-12-05 (57th): record the expected test count from a full `npm run check` after the last commit of the run, not from a single test file. A v1 table that lives inside a screen file can be moved verbatim into `content/appstore/*.v1.ts` to test it (G-32 precedent); the screen then imports it. New sources without a URL must name the edition and a chapter (tests/content.test.ts); Gaba's events sit in chapters (MH ch 8, LAST ch 9). The Drive Gaba file is the 3rd edition (references to 2024), not the 2015 2nd edition. Earlier rows (G-33) may already hold the evidence for a V row: read the done rows before redoing work.
 - 2026-12-05 (56th): Phase V drug checks are complete (67 of 67). Doses missing from M&M are often in Barash's chapter tables printed as text (Barash 9e Tables 16-27, 22-13, 55-6, 55-8 read cleanly from pdftotext), while M&M tables are images (render the page after the caption). A single-book contradiction was enough to correct gabapentin because Barash states the limit as a safety rule; differences between two books (EBV for men: M&M 75, Barash 70 mL/kg) stay as v1 and go to an attending. Barash Table 22-13 prints a 12 mL/kg lipid bolus for patients under 70 kg, equal to its own upper limit; treat printed table values that conflict with their own text as unverified.
 - 2026-12-05 (55th): for antiemetics, M&M 7e ch 17 gives few doses, so pair it with the Fifth PONV consensus (scratch `ponv/ponv.txt`, source id `ponv5`), which states doses and timing plainly. The render check must click the "learn" reading depth before looking for the textbook section; the quick depth shows only dose, pediatric dose and timing.
 - 2026-12-05 (54th): ACLS doses in v1 monographs (amiodarone 150 mg and infusion, lidocaine repeats, atropine to 3 mg, adenosine 12 mg twice) are not in the textbooks: keep them, list them as not verified, and check them in one pass against the current AHA guideline rather than drug by drug. Stoelting 6e ch 21 (scratch `books/s1521.txt`) is the antiarrhythmic source; M&M has no antiarrhythmic chapter. The drug-check test accepts M&M, Barash or Stoelting as the named book in each textbook line.
