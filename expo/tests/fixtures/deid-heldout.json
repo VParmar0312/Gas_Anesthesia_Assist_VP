@@ -1,0 +1,369 @@
+{
+ "about": "E-03b held-out set: 30 hand-written synthetic snippets (20 with identifiers, 10 tricky negatives), labelled on 2026-12-05 BEFORE the E-03b rules were written, in phrasings not used by the template set, so they measure the new rules honestly. Invented names and numbers only.",
+ "keepNames": [
+  "Ada Okafor",
+  "Ravi Menon",
+  "Lena Fischer"
+ ],
+ "snippets": [
+  {
+   "text": "OR 7 first case: Delgado, 54F, lap band revision",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "held-out",
+     "text": "Delgado",
+     "start": 17,
+     "end": 24
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Brooks 72 M CABG on pump",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "held-out",
+     "text": "Brooks",
+     "start": 0,
+     "end": 6
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Next up is Fernanda Ruiz, 33, for D&C",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "held-out",
+     "text": "Fernanda Ruiz",
+     "start": 11,
+     "end": 24
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Talked with Henrik about the spinal",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "held-out",
+     "text": "Henrik",
+     "start": 12,
+     "end": 18
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Schedule: 0730 Whitaker, Ellen - TKA; 0930 Osei, Kofi - THA",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "held-out",
+     "text": "Whitaker, Ellen",
+     "start": 15,
+     "end": 30
+    },
+    {
+     "type": "NAME",
+     "key": "held-out",
+     "text": "Osei, Kofi",
+     "start": 43,
+     "end": 53
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Ms. Abernathy refused the epidural",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "held-out",
+     "text": "Abernathy",
+     "start": 4,
+     "end": 13
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "consent signed by Rosalind Achterberg on 3/14",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "held-out",
+     "text": "Rosalind Achterberg",
+     "start": 18,
+     "end": 37
+    },
+    {
+     "type": "DATE",
+     "key": "held-out",
+     "text": "3/14",
+     "start": 41,
+     "end": 45
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Pre-op call to 555-0134 went to voicemail",
+   "identifiers": [
+    {
+     "type": "CONTACT",
+     "key": "held-out",
+     "text": "555-0134",
+     "start": 15,
+     "end": 23
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Mateusz Zielinski (DOB 02/11/1961) for ERCP",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "held-out",
+     "text": "Mateusz Zielinski",
+     "start": 0,
+     "end": 17
+    },
+    {
+     "type": "DATE",
+     "key": "held-out",
+     "text": "02/11/1961",
+     "start": 23,
+     "end": 33
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Kim Nguyen-Tran, 41 y/o F, scheduled 11/30",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "held-out",
+     "text": "Kim Nguyen-Tran",
+     "start": 0,
+     "end": 15
+    },
+    {
+     "type": "DATE",
+     "key": "held-out",
+     "text": "11/30",
+     "start": 37,
+     "end": 42
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "pt's son Benedikt at bedside",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "held-out",
+     "text": "Benedikt",
+     "start": 9,
+     "end": 17
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Adeyemi, Tolu | 8812345 | 7/9/1950 | TURP",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "held-out",
+     "text": "Adeyemi, Tolu",
+     "start": 0,
+     "end": 13
+    },
+    {
+     "type": "ID",
+     "key": "held-out",
+     "text": "8812345",
+     "start": 16,
+     "end": 23
+    },
+    {
+     "type": "DATE",
+     "key": "held-out",
+     "text": "7/9/1950",
+     "start": 26,
+     "end": 34
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Surgery 12/4 then PACU",
+   "identifiers": [
+    {
+     "type": "DATE",
+     "key": "held-out",
+     "text": "12/4",
+     "start": 8,
+     "end": 12
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Called Mrs Oyelaran's husband",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "held-out",
+     "text": "Oyelaran",
+     "start": 11,
+     "end": 19
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Room 2 - Castillo 61F, hernia",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "held-out",
+     "text": "Castillo",
+     "start": 9,
+     "end": 17
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Saw Ingrid Solberg in clinic on Monday",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "held-out",
+     "text": "Ingrid Solberg",
+     "start": 4,
+     "end": 18
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Admitted 10/02, extubated 10/04",
+   "identifiers": [
+    {
+     "type": "DATE",
+     "key": "held-out",
+     "text": "10/02",
+     "start": 9,
+     "end": 14
+    },
+    {
+     "type": "DATE",
+     "key": "held-out",
+     "text": "10/04",
+     "start": 26,
+     "end": 31
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Email: k.mbeki@mailbox.example",
+   "identifiers": [
+    {
+     "type": "CONTACT",
+     "key": "held-out",
+     "text": "k.mbeki@mailbox.example",
+     "start": 7,
+     "end": 30
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Home: 42 Willow Lane, Springfield",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "held-out",
+     "text": "42 Willow Lane",
+     "start": 6,
+     "end": 20
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Lopez Hernandez, Maria, 88F",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "held-out",
+     "text": "Lopez Hernandez, Maria",
+     "start": 0,
+     "end": 22
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "TOF 4/4 before reversal",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "1/2 NS at 100 mL/h",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "BP 110/70, HR 64",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Plan A, Plan B: video laryngoscope",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "She is a 45-year-old with OSA",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "GCS 15, A&Ox3",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Hip fracture, 88 yo F",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Lactated Ringer's 1 L bolus",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Mallampati 4, Cormack-Lehane 3 on last intubation",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "NPO after midnight, Bicitra on call to OR",
+   "identifiers": [],
+   "expectedByRules": true
+  }
+ ]
+}
