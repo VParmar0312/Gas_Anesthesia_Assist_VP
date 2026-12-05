@@ -1,0 +1,106 @@
+/**
+ * E-04: review what de-identification hid before anything is kept or sent. Counts by type, the original with each
+ * hidden span highlighted (tap to restore a word that is not an identifier, tap again to hide it), the clean text that
+ * will be used, and a field to hide anything the check missed. Accept hands only the clean text to the caller.
+ */
+import React, { useMemo, useState } from "react";
+import { Text, View } from "react-native";
+import { Button, Card, Field, Txt, useTheme } from "../components/ui";
+import { describeFindings } from "../utils/deidentify";
+import { applyReview, noChoices, ReviewChoices } from "../utils/deidReview";
+
+export default function DeidReview({
+  text,
+  keepNames,
+  onAccept,
+}: {
+  text: string;
+  keepNames: string[];
+  onAccept: (clean: string) => void;
+}) {
+  const t = useTheme();
+  const [choices, setChoices] = useState<ReviewChoices>(noChoices);
+  const [missed, setMissed] = useState("");
+  const review = useMemo(
+    () => applyReview(text, keepNames, choices),
+    [text, keepNames, choices],
+  );
+  const toggle = (word: string) =>
+    setChoices((c) => ({
+      ...c,
+      restored: c.restored.includes(word)
+        ? c.restored.filter((w) => w !== word)
+        : [...c.restored, word],
+    }));
+  return (
+    <Card tone={review.hidden.length ? "amber" : "blue"}>
+      <Txt bold>
+        {review.hidden.length
+          ? `Hidden before use: ${describeFindings(review.hidden)}`
+          : "No identifiers found"}
+      </Txt>
+      <Txt size={13} muted>
+        Highlighted words are hidden. Tap one that is not an identifier to keep
+        it; tap it again to hide it.
+      </Txt>
+      <Text
+        accessibilityLabel="Original text with hidden words highlighted"
+        style={{ color: t.text, fontSize: 16, lineHeight: 24 }}
+      >
+        {review.segments.map((s, i) =>
+          s.kind === "plain" ? (
+            <Text key={i}>{s.text}</Text>
+          ) : (
+            <Text
+              key={i}
+              accessibilityRole="button"
+              accessibilityLabel={
+                s.kind === "hidden"
+                  ? `${s.text}, hidden as ${s.type}. Tap to keep it.`
+                  : `${s.text}, kept. Tap to hide it.`
+              }
+              onPress={
+                s.kind === "hidden" && s.byResident
+                  ? undefined
+                  : () => toggle(s.text)
+              }
+              style={{
+                backgroundColor:
+                  s.kind === "hidden" ? t.tones.amber.fill : "transparent",
+                textDecorationLine:
+                  s.kind === "restored" ? "underline" : "none",
+                fontWeight: "700",
+              }}
+            >
+              {s.text}
+            </Text>
+          ),
+        )}
+      </Text>
+      <View style={{ gap: 4 }}>
+        <Txt bold size={14}>
+          What Gas will use
+        </Txt>
+        <Txt size={14}>{review.clean}</Txt>
+      </View>
+      <Field
+        label="Hide something the check missed"
+        value={missed}
+        onChange={setMissed}
+      />
+      <Button
+        title="Hide it everywhere"
+        subtle
+        disabled={missed.trim().length < 2}
+        onPress={() => {
+          setChoices((c) => ({
+            ...c,
+            extra: [...c.extra, { text: missed.trim(), type: "NAME" }],
+          }));
+          setMissed("");
+        }}
+      />
+      <Button title="Use this text" onPress={() => onAccept(review.clean)} />
+    </Card>
+  );
+}

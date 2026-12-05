@@ -10,7 +10,17 @@ export default function Prepare() {
       initialKind="procedure"
       title="Plan"
       lead={
-        <Button title="Tonight's board" onPress={() => router.push("/board")} />
+        <>
+          <Button
+            title="Tonight's board"
+            onPress={() => router.push("/board")}
+          />
+          <Button
+            title="Paste a plan"
+            subtle
+            onPress={() => router.push("/paste-plan")}
+          />
+        </>
       }
     />
   );
