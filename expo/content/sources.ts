@@ -1688,3 +1688,25 @@ sources["barash9-ch21"] = {
   scope:
     "Succinylcholine use and risks; neostigmine and sugammadex dosing by depth of block; residual paralysis and quantitative monitoring",
 };
+sources["mm7-ch14"] = {
+  id: "mm7-ch14",
+  title:
+    "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 14 (Adrenergic Agonists & Antagonists)",
+  version:
+    "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 14, phenylephrine, epinephrine, ephedrine, norepinephrine, dopamine, dobutamine, milrinone",
+  url: "",
+  checked: "2026-12-05",
+  scope:
+    "Receptor actions, doses, preparations and clinical use of vasopressors and inotropes",
+};
+sources["barash9-ch13"] = {
+  id: "barash9-ch13",
+  title:
+    "Barash, Cullen, and Stoelting's Clinical Anesthesia, 9th ed., chapter 13 (Autonomic and Cardiovascular Pharmacology)",
+  version:
+    "Cullen et al.; Wolters Kluwer 2024; ch 13, catecholamines, sympathomimetics, phosphodiesterase inhibitors, vasopressin",
+  url: "",
+  checked: "2026-12-05",
+  scope:
+    "Epinephrine, norepinephrine, dobutamine, ephedrine, phenylephrine, milrinone and vasopressin pharmacology and use",
+};

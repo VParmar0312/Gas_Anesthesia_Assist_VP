@@ -36,6 +36,13 @@ test("every check names a v1 monograph, cites registered textbook sources and sa
       "Pancuronium",
       "Neostigmine",
       "Sugammadex",
+      "Epinephrine",
+      "Phenylephrine",
+      "Ephedrine",
+      "Vasopressin",
+      "Norepinephrine",
+      "Dobutamine",
+      "Milrinone",
     ],
   );
   for (const c of drugChecks) {
@@ -58,7 +65,12 @@ test("only the contradicted v1 values change; the v1 file stays verbatim as hist
   const changed = drugChecks
     .filter((c) => Object.keys(c.corrections).length)
     .map((c) => c.name);
-  assert.deepEqual(changed, ["Propofol", "Etomidate", "Neostigmine"]);
+  assert.deepEqual(changed, [
+    "Propofol",
+    "Etomidate",
+    "Neostigmine",
+    "Ephedrine",
+  ]);
   const v1Propofol = allDrugs.find((d) => d.name === "Propofol")!;
   assert.match(
     v1Propofol.dose,

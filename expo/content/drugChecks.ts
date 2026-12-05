@@ -498,6 +498,142 @@ drugChecks.push(
   },
 );
 
+const vaso = ["mm7-ch14", "barash9-ch13"];
+
+drugChecks.push(
+  {
+    name: "Epinephrine",
+    checkedOn: ON,
+    sources: vaso,
+    textbook: [
+      {
+        title: "Doses",
+        body: "M&M 7e ch 14: cardiac arrest or shock 0.5–1 mg IV; major anaphylaxis 100–500 mcg IV, repeated, then an infusion; infusion 2–20 mcg/min (about 0.03–0.3 mcg/kg/min), for example 1 mg in 250 mL (4 mcg/mL). Concentrations: 1 mg/mL (1:1000), 0.1 mg/mL (1:10,000), 10 mcg/mL (1:100,000) for children.",
+      },
+      {
+        title: "Effects",
+        body: "β1: contractility, rate and oxygen demand rise; α1: higher aortic diastolic and coronary perfusion pressure, lower splanchnic and renal flow; β2: bronchodilation, and low-dose infusions can lower diastolic pressure. Risks: myocardial ischemia, ventricular arrhythmias (worse with volatile agents), cerebral hemorrhage (M&M). No tachyphylaxis because it acts directly; with α1 blockade it causes tachycardia and hypotension (Barash 9e ch 13).",
+      },
+    ],
+    corrections: {},
+    notVerified: [
+      "Vasopressor bolus 10–20 mcg",
+      "IM anaphylaxis 0.3–0.5 mg and pediatric doses (guideline doses, not in these chapters)",
+    ],
+  },
+  {
+    name: "Phenylephrine",
+    checkedOn: ON,
+    sources: vaso,
+    textbook: [
+      {
+        title: "Doses",
+        body: "M&M 7e ch 14: 50–100 mcg IV boluses (0.5–1 mcg/kg) reverse vasodilation such as after spinal anesthesia; a single dose lasts about 15 min; infusions can show tachyphylaxis; dilute the 10 mg/mL ampule to 100 mcg/mL.",
+      },
+      {
+        title: "Effects",
+        body: "Almost pure α1: raises preload, afterload and blood pressure with baroreflex slowing of heart rate; cardiac output is usually unchanged with normal LV function but can fall with reduced ejection fraction; raises pulmonary artery pressure; not arrhythmogenic; used for hypotension with a normal or fast heart rate (Barash 9e ch 13). Widely used for neuraxial hypotension in obstetrics (M&M).",
+      },
+    ],
+    corrections: {},
+    notVerified: ["Infusion 0.1–0.5 mcg/kg/min", "Pediatric 1–5 mcg/kg"],
+  },
+  {
+    name: "Ephedrine",
+    checkedOn: ON,
+    sources: vaso,
+    textbook: [
+      {
+        title: "Doses",
+        body: "M&M 7e ch 14: adults 2.5–10 mg IV; children 0.1 mg/kg; later doses rise because of tachyphylaxis (norepinephrine stores deplete).",
+      },
+      {
+        title: "Effects and obstetrics",
+        body: "Mostly indirect (releases norepinephrine) with some direct action: raises heart rate, contractility, cardiac output and blood pressure; longer-acting and less potent than epinephrine; bronchodilator; raises MAC; blunted by cocaine or reserpine (M&M, Barash). Most used for low blood pressure with bradycardia (Barash 9e ch 13). Once the preferred obstetric vasopressor because it did not reduce uterine blood flow in sheep; phenylephrine is now widely used for neuraxial hypotension in obstetrics because of faster onset, shorter action, easier titration and no adverse effect on fetal pH relative to ephedrine (M&M).",
+      },
+    ],
+    corrections: {
+      notes:
+        "Mixed alpha/beta. Increases HR and BP. Tachyphylaxis occurs. Good for spinal hypotension (increases CO + SVR), especially with bradycardia. Crosses the placenta. Once the preferred obstetric vasopressor; phenylephrine is now widely used for neuraxial hypotension in obstetrics (faster onset, easier titration, no adverse effect on fetal pH relative to ephedrine).",
+    },
+    notVerified: [
+      "Hyperthyroidism as a contraindication",
+      "Onset 1–2 min, duration 10–15 min",
+    ],
+  },
+  {
+    name: "Vasopressin",
+    checkedOn: ON,
+    sources: [...vaso, "barash9-ch39"],
+    textbook: [
+      {
+        title: "Use",
+        body: "V1-receptor vasoconstriction independent of catecholamines: supports arterial pressure when vasopressin is relatively deficient, as in catecholamine-refractory hypotension (notably with ACE inhibitors or ARBs), vasodilatory and septic shock, anaphylaxis and vasoplegia after bypass; part of the AHA cardiac arrest algorithm (Barash 9e ch 13). Infusion 0.01–0.05 units/min after bypass (Barash 9e ch 39).",
+      },
+      {
+        title: "Cautions",
+        body: "Higher sustained doses can cause mesenteric ischemia, peripheral vascular insufficiency and cardiac arrest from intense cutaneous, splanchnic and coronary vasoconstriction; combining it with other vasopressors lowers the dose needed (Barash 9e ch 13).",
+      },
+    ],
+    corrections: {},
+    notVerified: [
+      "Bolus 1–4 units",
+      "Pediatric infusion",
+      "The ACLS 40-unit note (AHA guideline history, not in these chapters)",
+    ],
+  },
+  {
+    name: "Norepinephrine",
+    checkedOn: ON,
+    sources: vaso,
+    textbook: [
+      {
+        title: "Doses",
+        body: "M&M 7e ch 14: usually an infusion because of its short half-life, 2–20 mcg/min (about 0.03–0.3 mcg/kg/min); 4 mg in 4 mL ampules. In many centers it has replaced phenylephrine as the main intraoperative vasoconstrictor.",
+      },
+      {
+        title: "Effects",
+        body: "Strong α1 with β1 effects: systolic and diastolic pressure rise, while higher afterload and reflex slowing can keep cardiac output flat; lowers renal and splanchnic flow and raises myocardial oxygen demand; agent of choice for refractory, especially septic, shock; extravasation causes tissue necrosis (M&M).",
+      },
+    ],
+    corrections: {},
+    notVerified: ["Bolus 4–12 mcg", "Pediatric infusion 0.05–0.3 mcg/kg/min"],
+  },
+  {
+    name: "Dobutamine",
+    checkedOn: ON,
+    sources: vaso,
+    textbook: [
+      {
+        title: "Doses and effects",
+        body: "M&M 7e ch 14: infusion 2–20 mcg/kg/min. β1 > β2: raises contractility and cardiac output; β2 vasodilation usually stops much rise in blood pressure; lowers LV filling pressure and raises coronary flow; raises myocardial oxygen use, so not for routine use in coming off bypass without a specific reason.",
+      },
+    ],
+    corrections: {},
+    notVerified: [
+      "Contraindications (HOCM, rapid atrial fibrillation)",
+      "Pediatric range",
+    ],
+  },
+  {
+    name: "Milrinone",
+    checkedOn: ON,
+    sources: [...vaso, "mm7-ch22", "barash9-ch39"],
+    textbook: [
+      {
+        title: "Doses",
+        body: "Barash 9e ch 13: loading 25 or 50 mcg/kg, then 0.375–0.75 mcg/kg/min during and after cardiac surgery; ch 39: 0.3–0.7 mcg/kg/min after 25–50 mcg/kg over minutes.",
+      },
+      {
+        title: "Effects",
+        body: "Phosphodiesterase III inhibitor: more cAMP, so stronger contraction with arterial and venous dilation; with a β1 agonist the inotropic effects are at least additive; used first in patients with poor ventricular function before separation from bypass; added when one catecholamine is not enough (M&M 7e ch 14 and ch 22; Barash ch 13). Little rise in myocardial oxygen use compared with other inotropes (M&M ch 22).",
+      },
+    ],
+    corrections: {},
+    notVerified: ["Half-life 2–3 h and renal clearance", "Pediatric range"],
+  },
+);
+
 export const drugCheckFor = (name: string) =>
   drugChecks.find((c) => c.name === name);
 
