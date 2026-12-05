@@ -198,7 +198,7 @@ export const toolDefinitions: ToolDefinition[] = [
     scope:
       "Adults only. App input domain: height 152.4–220 cm, weight 30–250 kg, BMI 14–60. These bounds are product restrictions, not a validated range. Do not substitute one weight scalar for another in dosing.",
     formula:
-      "BMI = kg / m². PBW = 50 (male) or 45.5 (female) + 0.91 × (cm − 152.4). LBW uses the Janmahasatian model. Mosteller BSA = √(cm × kg / 3600).",
+      "BMI = kg / m². IBW (Devine) = 50 (male) or 45.5 (female) + 2.3 kg per inch (2.54 cm) over 152.4 cm. Corrected weight = IBW + 0.4 × (actual − IBW). PBW (ARDSNet) = 50 or 45.5 + 0.91 × (cm − 152.4). LBW uses the Janmahasatian model. Mosteller BSA = √(cm × kg / 3600).",
     fields: [
       { ...weight, min: 30, max: 250 },
       field("height", "Measured height", "cm", 152.4, 220),
@@ -210,7 +210,7 @@ export const toolDefinitions: ToolDefinition[] = [
         values: ["male", "female"],
       },
     ],
-    sources: ["pbw", "lbw", "lbwMethod", "bsa"],
+    sources: ["pbw", "lbw", "lbwMethod", "bsa", "millers-basics8-ch4"],
     calculate: (v) => {
       const r = bodyMetrics(
         n(v, "weight"),
@@ -219,6 +219,8 @@ export const toolDefinitions: ToolDefinition[] = [
       );
       return [
         { label: "Body mass index", value: fmt(r.bmi, "kg/m²") },
+        { label: "Ideal body weight (Devine)", value: fmt(r.ibw, "kg") },
+        { label: "Corrected body weight", value: fmt(r.adjusted, "kg") },
         { label: "Predicted body weight", value: fmt(r.pbw, "kg") },
         { label: "Estimated lean body weight", value: fmt(r.lbw, "kg") },
         { label: "Body surface area", value: fmt(r.bsa, "m²") },

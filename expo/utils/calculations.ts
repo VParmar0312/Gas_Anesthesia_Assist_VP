@@ -92,8 +92,13 @@ export function bodyMetrics(
       "Outside this adult tool’s supported weight/BMI domain (30–250 kg; BMI 14–60).",
     );
   }
+  // G-03: Devine IBW and corrected (adjusted) body weight, Miller's Basics 8e ch 4, Table 4.1:
+  // 50 kg (male) or 45.5 kg (female) + 2.3 kg per 2.54 cm over 152.4 cm; corrected = IBW + 0.4 × (TBW − IBW).
+  const ibw = (sex === "male" ? 50 : 45.5) + (2.3 * (heightCm - 152.4)) / 2.54;
   return {
     bmi,
+    ibw,
+    adjusted: ibw + 0.4 * (weightKg - ibw),
     pbw: predictedBodyWeight(heightCm, sex),
     lbw:
       (9270 * weightKg) /

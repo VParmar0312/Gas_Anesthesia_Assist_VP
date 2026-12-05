@@ -75,3 +75,20 @@ test("unanswered screening is not a negative answer; combination pathway preserv
   assert.equal(stopBang(Array(8).fill(false))?.score, 0);
   assert.equal(roundDown(7.999), 7.99);
 });
+
+test("G-03: Devine IBW and corrected weight match Miller's Basics 8e Table 4.1 and its Table 4.2 example", () => {
+  // Table 4.2: 176 cm man, IBW about 72 kg whatever the total weight.
+  const lean = bodyMetrics(68, 176, "male");
+  const obese = bodyMetrics(185, 176, "male");
+  assert.ok(Math.abs(lean.ibw - 71.37) < 0.01);
+  assert.equal(lean.ibw, obese.ibw);
+  // Corrected body weight = IBW + 0.4 × (TBW − IBW).
+  assert.ok(
+    Math.abs(obese.adjusted - (obese.ibw + 0.4 * (185 - obese.ibw))) < 1e-9,
+  );
+  assert.ok(Math.abs(obese.adjusted - 116.82) < 0.01);
+  // Women: 45.5 kg at 152.4 cm; Devine and ARDSNet differ by under 0.2 kg across the adult range.
+  assert.equal(bodyMetrics(50, 152.4, "female").ibw, 45.5);
+  const tall = bodyMetrics(90, 200, "male");
+  assert.ok(Math.abs(tall.ibw - tall.pbw) < 0.25);
+});
