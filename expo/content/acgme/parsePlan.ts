@@ -1,0 +1,157 @@
+/**
+ * E-06: on-device rules extraction from a pasted or dictated anesthetic plan, with no network call. Builds on the
+ * case-log parser (E-06d: anesthesia type, age band, ASA, emergency, ACGME category, airway, access, monitoring) and
+ * adds weight, height, the procedure (matched to a Gas case setup, which also gives the setup page) and the attending.
+ *
+ * Same rules as E-06d: the text is de-identified first and only the clean text is read; a field is either found, with
+ * the words that matched, or left out. Never guessed:
+ * - weight and height only with a unit, and only inside plausible ranges (0.3–400 kg, 30–250 cm);
+ * - the attending only from the resident's own list of staff names (`keepNames`, which de-identification keeps);
+ *   any other name has already become [NAME];
+ * - a procedure term shared by several setups returns every candidate, not one of them.
+ */
+import { caseSetups } from "../caseSetups";
+import { parseCaseText, ParsedCase } from "./parseCaseText";
+
+export type PlanFields = {
+  weightKg?: number;
+  heightCm?: number;
+  procedure?: { text: string; setupIds: string[] };
+  attending?: string;
+};
+
+export type ParsedPlan = ParsedCase & {
+  plan: PlanFields;
+  planEvidence: Partial<Record<keyof PlanFields, string>>;
+};
+
+export const LB_TO_KG = 0.45359237;
+export const IN_TO_CM = 2.54;
+
+const round1 = (n: number) => Math.round(n * 10) / 10;
+
+/** Weight with a unit: "82 kg", "4.2kg", "180 lbs", "154 pounds". */
+export function findWeightKg(text: string): [number, string] | undefined {
+  const m =
+    /(?<![\w/.])(\d{1,3}(?:\.\d{1,2})?)\s*(kg|kgs|kilograms?|lbs?|pounds?)\b(?!\s*\/)/i.exec(
+      text,
+    );
+  if (!m) return undefined;
+  const n = Number(m[1]);
+  const kg = /^k/i.test(m[2]) ? n : n * LB_TO_KG;
+  return kg >= 0.3 && kg <= 400 ? [round1(kg), m[0]] : undefined;
+}
+
+/** Height with a unit: "175 cm", "1.75 m", "5'10\"", "5 ft 10 in", "68 inches". */
+export function findHeightCm(text: string): [number, string] | undefined {
+  const ok = (cm: number) => cm >= 30 && cm <= 250;
+  const feet =
+    /(?<![\d.])([3-7])\s*(?:'|’|ft|feet|foot)\s*(?:(\d{1,2}(?:\.\d)?)\s*(?:"|”|''|in(?:ches)?\b)?)?/i.exec(
+      text,
+    );
+  if (feet) {
+    const cm = round1((Number(feet[1]) * 12 + Number(feet[2] ?? 0)) * IN_TO_CM);
+    if (ok(cm) && Number(feet[2] ?? 0) < 12) return [cm, feet[0].trim()];
+  }
+  const cm = /(?<![\w.])(\d{2,3}(?:\.\d)?)\s*cm\b/i.exec(text);
+  if (cm && ok(Number(cm[1]))) return [round1(Number(cm[1])), cm[0]];
+  const m = /(?<![\w.])([12]\.\d{1,2})\s*m\b/i.exec(text);
+  if (m && ok(Number(m[1]) * 100)) return [round1(Number(m[1]) * 100), m[0]];
+  const inches = /(?<![\w.])(\d{2}(?:\.\d)?)\s*(?:in|inches)\b/i.exec(text);
+  if (inches) {
+    const c = round1(Number(inches[1]) * IN_TO_CM);
+    if (ok(c)) return [c, inches[0]];
+  }
+  return undefined;
+}
+
+type Term = { term: string; ids: string[] };
+let index: Term[] | undefined;
+
+/** Every setup title (without the ": case setup" tail or parentheses) and alias, longest first. */
+export function procedureIndex(): Term[] {
+  if (index) return index;
+  const map = new Map<string, Set<string>>();
+  for (const s of caseSetups) {
+    const title = s.title
+      .replace(/:.*$/, "")
+      .replace(/\s*\([^)]*\)/g, "")
+      .trim();
+    for (const t of [title, ...s.aliases]) {
+      const term = t.trim().toLowerCase();
+      if (term.length < 3) continue;
+      if (!map.has(term)) map.set(term, new Set());
+      map.get(term)!.add(s.id);
+    }
+  }
+  index = [...map]
+    .map(([term, ids]) => ({ term, ids: [...ids] }))
+    .sort((a, b) => b.term.length - a.term.length);
+  return index;
+}
+
+const escape = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+export function findProcedure(
+  text: string,
+): { text: string; setupIds: string[] } | undefined {
+  const low = text.toLowerCase();
+  for (const { term, ids } of procedureIndex()) {
+    const m = new RegExp(
+      `(?:^|[^a-z0-9])(${escape(term)})(?=$|[^a-z0-9])`,
+    ).exec(low);
+    if (m) {
+      const start = m.index + m[0].length - m[1].length;
+      return { text: text.slice(start, start + term.length), setupIds: ids };
+    }
+  }
+  return undefined;
+}
+
+/** The attending: one of the resident's own staff names that appears in the text, preferring one after a cue word. */
+export function findAttending(
+  clean: string,
+  keepNames: string[],
+): [string, string] | undefined {
+  const found = keepNames
+    .map((n) => n.trim())
+    .filter(Boolean)
+    .map((name) => {
+      const m = new RegExp(`\\b${escape(name)}\\b`, "i").exec(clean);
+      if (!m) return undefined;
+      const before = clean.slice(Math.max(0, m.index - 24), m.index);
+      const cued =
+        /\b(?:attending|staff|supervis\w*|with|dr\.?)\s*:?\s*(?:dr\.?\s*)?$/i.test(
+          before,
+        );
+      return {
+        name,
+        cued,
+        words: `${before.match(/\S+\s*$/)?.[0] ?? ""}${m[0]}`.trim(),
+      };
+    })
+    .filter((x): x is { name: string; cued: boolean; words: string } => !!x);
+  const pick = found.find((f) => f.cued) ?? found[0];
+  return pick ? [pick.name, pick.words] : undefined;
+}
+
+export function parsePlanText(
+  text: string,
+  keepNames: string[] = [],
+): ParsedPlan {
+  const parsed = parseCaseText(text, keepNames);
+  const plan: PlanFields = {};
+  const planEvidence: ParsedPlan["planEvidence"] = {};
+  const weight = findWeightKg(parsed.clean);
+  if (weight) [plan.weightKg, planEvidence.weightKg] = weight;
+  const height = findHeightCm(parsed.clean);
+  if (height) [plan.heightCm, planEvidence.heightCm] = height;
+  const procedure = findProcedure(parsed.clean);
+  if (procedure) {
+    plan.procedure = procedure;
+    planEvidence.procedure = procedure.text;
+  }
+  const attending = findAttending(parsed.clean, keepNames);
+  if (attending) [plan.attending, planEvidence.attending] = attending;
+  return { ...parsed, plan, planEvidence };
+}
