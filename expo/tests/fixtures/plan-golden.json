@@ -1,0 +1,838 @@
+{
+ "about": "E-07 (D-09): synthetic anesthetic plans with the fields a resident would record from them; no real patients or staff. Written on 2026-12-05 before running the E-06 parser on them, so the first measurement is honest; null means the text does not say or Gas has no setup page for it. setupId is the right Gas case setup; staff is the resident's own list of attending names (the only names the parser may return). Kinds: normal 32, boundary 10, invalid 5, out-of-scope 5. Clinician approval is E-08 (blocked on GAS2-14). Corrected on 2026-12-05 after the first run: the two plans with a caudal expected a peripheral nerve block; a caudal is a sacral epidural (Morgan & Mikhail 7e ch 45), so they now expect Epidural. How programs log caudals in ACGME is asked in ops/TESTFLIGHT-REVIEW.md item 108.",
+ "cases": [
+  {
+   "kind": "normal",
+   "text": "58 yo F, 72 kg, 165 cm, for lap chole, ASA 2, GETA with Dr. Patel",
+   "staff": [
+    "Patel"
+   ],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 2,
+   "emergency": false,
+   "category": null,
+   "weightKg": 72,
+   "heightCm": 165,
+   "setupId": "setup-lap-chole",
+   "attending": "Patel"
+  },
+  {
+   "kind": "normal",
+   "text": "Plan: spinal plus adductor canal catheter for right TKA. 71 y/o M, 96 kg, ASA 3. Attending Dr. Okafor.",
+   "staff": [
+    "Okafor"
+   ],
+   "anesthesia": [
+    "Spinal",
+    "Peripheral nerve block, continuous"
+   ],
+   "ageBand": "≥65 years",
+   "asa": 3,
+   "emergency": false,
+   "category": null,
+   "weightKg": 96,
+   "heightCm": null,
+   "setupId": "setup-total-knee-arthroplasty",
+   "attending": "Okafor"
+  },
+  {
+   "kind": "normal",
+   "text": "32 year old G2P1 for repeat C-section under spinal, ASA 2, 84 kg",
+   "staff": [],
+   "anesthesia": [
+    "Spinal"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 2,
+   "emergency": false,
+   "category": "Cesarean section",
+   "weightKg": 84,
+   "heightCm": null,
+   "setupId": "setup-cesarean",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "66 yo M for CABG x3 on pump, ASA 4, GETA, a-line, PA catheter, TEE, staff Dr. Chen",
+   "staff": [
+    "Chen"
+   ],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "≥65 years",
+   "asa": 4,
+   "emergency": false,
+   "category": "Cardiac with CPB",
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-cabg",
+   "attending": "Chen"
+  },
+  {
+   "kind": "normal",
+   "text": "5 week old, 4.1 kg, for pyloromyotomy, RSI after gastric suction, ASA 2",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "<3 months",
+   "asa": 2,
+   "emergency": false,
+   "category": null,
+   "weightKg": 4.1,
+   "heightCm": null,
+   "setupId": "setup-pyloromyotomy",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "6 year old, 22 kg, for tonsillectomy, inhalational induction, ETT, ASA 1",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "3 to <12 years",
+   "asa": 1,
+   "emergency": false,
+   "category": null,
+   "weightKg": 22,
+   "heightCm": null,
+   "setupId": "setup-tonsillectomy",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "45 yo F for total thyroidectomy, GETA with NIM tube, ASA 2, 68 kg 160 cm",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 2,
+   "emergency": false,
+   "category": null,
+   "weightKg": 68,
+   "heightCm": 160,
+   "setupId": "setup-thyroidectomy",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "55 yo M craniotomy for tumor, GETA, a-line, ASA 3",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 3,
+   "emergency": false,
+   "category": "Intracerebral, open nonvascular",
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-craniotomy-tumor",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "88 yo F hip fracture, fascia iliaca block then spinal, ASA 3, 52 kg",
+   "staff": [],
+   "anesthesia": [
+    "Spinal",
+    "Peripheral nerve block, single shot"
+   ],
+   "ageBand": "≥65 years",
+   "asa": 3,
+   "emergency": false,
+   "category": null,
+   "weightKg": 52,
+   "heightCm": null,
+   "setupId": "setup-hip-fracture",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "63 yo M robotic prostatectomy, GETA, steep Trendelenburg, ASA 2, 90 kg, 180 cm",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 2,
+   "emergency": false,
+   "category": null,
+   "weightKg": 90,
+   "heightCm": 180,
+   "setupId": "setup-robotic-prostatectomy",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "19 year old for laparoscopic appendectomy, RSI, ASA 1E",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 1,
+   "emergency": true,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-lap-appendectomy",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "74 yo M left carotid endarterectomy under GA with a-line, ASA 3, attending Dr. Rossi",
+   "staff": [
+    "Rossi"
+   ],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "≥65 years",
+   "asa": 3,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-carotid-endarterectomy",
+   "attending": "Rossi"
+  },
+  {
+   "kind": "normal",
+   "text": "61 yo F right upper lobectomy by VATS, double lumen tube, thoracic epidural, ASA 3",
+   "staff": [],
+   "anesthesia": [
+    "Epidural",
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 3,
+   "emergency": false,
+   "category": "Intrathoracic, non-cardiac",
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-vats",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "79 yo M EVAR for AAA, GA, a-line, ASA 4",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "≥65 years",
+   "asa": 4,
+   "emergency": false,
+   "category": "Major vessel, endovascular",
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-endovascular-aortic",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "40 yo M open inguinal hernia repair under MAC with local, ASA 1",
+   "staff": [],
+   "anesthesia": [
+    "MAC / sedation"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 1,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-inguinal-hernia",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "2 year old for inguinal hernia repair, LMA, caudal block, ASA 1, 12 kg",
+   "staff": [],
+   "anesthesia": [
+    "Epidural",
+    "General"
+   ],
+   "ageBand": "3 months to <3 years",
+   "asa": 1,
+   "emergency": false,
+   "category": null,
+   "weightKg": 12,
+   "heightCm": null,
+   "setupId": "setup-pediatric-hernia",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "50 yo F shoulder arthroscopy, interscalene block plus GA, ASA 2",
+   "staff": [],
+   "anesthesia": [
+    "General",
+    "Peripheral nerve block, single shot"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 2,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-shoulder-arthroscopy",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "47 yo F mastectomy with PECS block and GETA, ASA 2",
+   "staff": [],
+   "anesthesia": [
+    "General",
+    "Peripheral nerve block, single shot"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 2,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-mastectomy",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "1 day old neonate, 2.9 kg, TEF repair, GA, a-line, ASA 4",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "<3 months",
+   "asa": 4,
+   "emergency": false,
+   "category": null,
+   "weightKg": 2.9,
+   "heightCm": null,
+   "setupId": "setup-tef-repair",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "35 yo F ECT, methohexital and succinylcholine, mask ventilation, ASA 2",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 2,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-ect",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "70 yo M elective cardioversion under propofol sedation, ASA 3",
+   "staff": [],
+   "anesthesia": [
+    "MAC / sedation"
+   ],
+   "ageBand": "≥65 years",
+   "asa": 3,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-cardioversion",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "68 yo F right THA under spinal with sedation, ASA 2, 70 kg",
+   "staff": [],
+   "anesthesia": [
+    "Spinal",
+    "MAC / sedation"
+   ],
+   "ageBand": "≥65 years",
+   "asa": 2,
+   "emergency": false,
+   "category": null,
+   "weightKg": 70,
+   "heightCm": null,
+   "setupId": "setup-total-hip-arthroplasty",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "72 yo M AVR on CPB, GETA, TEE, ASA 4",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "≥65 years",
+   "asa": 4,
+   "emergency": false,
+   "category": "Cardiac with CPB",
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-avr",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "80 yo M TURP under spinal, ASA 3",
+   "staff": [],
+   "anesthesia": [
+    "Spinal"
+   ],
+   "ageBand": "≥65 years",
+   "asa": 3,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-turp",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "76 yo F cataract surgery, MAC with topical, ASA 3",
+   "staff": [],
+   "anesthesia": [
+    "MAC / sedation"
+   ],
+   "ageBand": "≥65 years",
+   "asa": 3,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-cataract",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "4 year old strabismus repair, inhalational induction, LMA, ASA 1",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "3 to <12 years",
+   "asa": 1,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-strabismus",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "58 yo M ACDF C5-6, GETA, neuromonitoring, ASA 2",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 2,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-acdf",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "62 yo F ERCP under GA with ETT, ASA 3",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 3,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-ercp",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "44 yo F laparoscopic hysterectomy, GETA, ASA 2, 80 kg",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 2,
+   "emergency": false,
+   "category": null,
+   "weightKg": 80,
+   "heightCm": null,
+   "setupId": "setup-lap-hysterectomy",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "52 yo M ankle ORIF, popliteal and saphenous blocks with GA via LMA, ASA 2",
+   "staff": [],
+   "anesthesia": [
+    "General",
+    "Peripheral nerve block, single shot"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 2,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-ankle-orif",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "27 yo G1P0 in labor, labor epidural, ASA 2",
+   "staff": [],
+   "anesthesia": [
+    "Epidural"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 2,
+   "emergency": false,
+   "category": "Vaginal delivery",
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": null,
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "3 month old cleft lip repair, GA with oral RAE, ASA 1, 6 kg",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "3 months to <3 years",
+   "asa": 1,
+   "emergency": false,
+   "category": null,
+   "weightKg": 6,
+   "heightCm": null,
+   "setupId": "setup-cleft-lip-repair",
+   "attending": null
+  },
+  {
+   "kind": "boundary",
+   "text": "12 year old for tonsillectomy, GA, ASA 1",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 1,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-tonsillectomy",
+   "attending": null
+  },
+  {
+   "kind": "boundary",
+   "text": "11 year old for orchiopexy, GA with caudal, ASA 1",
+   "staff": [],
+   "anesthesia": [
+    "Epidural",
+    "General"
+   ],
+   "ageBand": "3 to <12 years",
+   "asa": 1,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-orchiopexy",
+   "attending": null
+  },
+  {
+   "kind": "boundary",
+   "text": "65 yo F lap chole, GETA, ASA 2",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "≥65 years",
+   "asa": 2,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-lap-chole",
+   "attending": null
+  },
+  {
+   "kind": "boundary",
+   "text": "64 yo M lap chole, GETA, ASA 2",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 2,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-lap-chole",
+   "attending": null
+  },
+  {
+   "kind": "boundary",
+   "text": "Stat C-section under GA for cord prolapse, 30 yo, ASA 3E",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 3,
+   "emergency": true,
+   "category": "Cesarean section",
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-cesarean",
+   "attending": null
+  },
+  {
+   "kind": "boundary",
+   "text": "High risk C-section for placenta accreta, CSE then GA, 36 yo, ASA 3",
+   "staff": [],
+   "anesthesia": [
+    "Combined spinal-epidural",
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 3,
+   "emergency": false,
+   "category": "High-risk cesarean section",
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-cesarean",
+   "attending": null
+  },
+  {
+   "kind": "boundary",
+   "text": "5'4\" 210 lbs 50 yo F for lap chole, GETA, ASA 3",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 3,
+   "emergency": false,
+   "category": null,
+   "weightKg": 95.3,
+   "heightCm": 162.6,
+   "setupId": "setup-lap-chole",
+   "attending": null
+  },
+  {
+   "kind": "boundary",
+   "text": "ASA IV 90+ year old for hip fracture under spinal",
+   "staff": [],
+   "anesthesia": [
+    "Spinal"
+   ],
+   "ageBand": "≥65 years",
+   "asa": 4,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-hip-fracture",
+   "attending": null
+  },
+  {
+   "kind": "boundary",
+   "text": "Off-pump CABG, 69 yo, GETA, TEE, ASA 4",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "≥65 years",
+   "asa": 4,
+   "emergency": false,
+   "category": "Cardiac without CPB",
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-opcab",
+   "attending": null
+  },
+  {
+   "kind": "boundary",
+   "text": "Continuous interscalene catheter for rotator cuff repair, 58 yo, ASA 2, with GA",
+   "staff": [],
+   "anesthesia": [
+    "General",
+    "Peripheral nerve block, continuous"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 2,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-rotator-cuff-repair",
+   "attending": null
+  },
+  {
+   "kind": "invalid",
+   "text": "rocuronium 0.6 mg/kg, dex 1 mcg/kg/h, BMI 41 kg/m2",
+   "staff": [],
+   "anesthesia": null,
+   "ageBand": null,
+   "asa": null,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": null,
+   "attending": null
+  },
+  {
+   "kind": "invalid",
+   "text": "weight 900 kg, height 500 cm, ASA 9",
+   "staff": [],
+   "anesthesia": null,
+   "ageBand": null,
+   "asa": null,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": null,
+   "attending": null
+  },
+  {
+   "kind": "invalid",
+   "text": "attending Dr. Lee, ASA 2",
+   "staff": [],
+   "anesthesia": null,
+   "ageBand": null,
+   "asa": 2,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": null,
+   "attending": null
+  },
+  {
+   "kind": "invalid",
+   "text": "plan TBD, will discuss in the morning",
+   "staff": [],
+   "anesthesia": null,
+   "ageBand": null,
+   "asa": null,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": null,
+   "attending": null
+  },
+  {
+   "kind": "invalid",
+   "text": "GA",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": null,
+   "asa": null,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": null,
+   "attending": null
+  },
+  {
+   "kind": "out-of-scope",
+   "text": "Buy milk, eggs and coffee on the way home",
+   "staff": [],
+   "anesthesia": null,
+   "ageBand": null,
+   "asa": null,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": null,
+   "attending": null
+  },
+  {
+   "kind": "out-of-scope",
+   "text": "Journal club on Thursday at noon in the library",
+   "staff": [],
+   "anesthesia": null,
+   "ageBand": null,
+   "asa": null,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": null,
+   "attending": null
+  },
+  {
+   "kind": "out-of-scope",
+   "text": "Reminder: renew BLS and ACLS before June",
+   "staff": [],
+   "anesthesia": null,
+   "ageBand": null,
+   "asa": null,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": null,
+   "attending": null
+  },
+  {
+   "kind": "out-of-scope",
+   "text": "Clinic follow-up for knee pain in two weeks, physical therapy ordered",
+   "staff": [],
+   "anesthesia": null,
+   "ageBand": null,
+   "asa": null,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": null,
+   "attending": null
+  },
+  {
+   "kind": "out-of-scope",
+   "text": "Gym at 6, call mom, finish personal statement draft",
+   "staff": [],
+   "anesthesia": null,
+   "ageBand": null,
+   "asa": null,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": null,
+   "attending": null
+  }
+ ]
+}

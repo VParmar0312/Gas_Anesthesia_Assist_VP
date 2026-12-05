@@ -1,0 +1,106 @@
+/**
+ * E-07, E-09 (D-09): the E-06 rules scored on the plan golden set (fixtures/plan-golden.json: 52 synthetic plans,
+ * expected answers written before the first run). Floors are the first measurement on 2026-12-05 (rules-2026-12-05):
+ * anesthesia 49, age band 51, setup 48, every other field 52 of 52. A change that lowers any field fails here.
+ * Known misses at that measurement: "caudal block" and "with caudal" are not read as an epidural (2), ECT names no
+ * technique (1), "90+ year old" gives no age band (1), and four setups (VATS lobectomy read as lung resection, AVR as
+ * CPB, pediatric hernia as laparoscopic hernia, orchiopexy shared with another page). Fixes are row E-06e.
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import {
+  evaluatePlans,
+  fieldCorrect,
+  GoldenPlan,
+  PLAN_FIELDS,
+} from "../content/acgme/planEval";
+import { rulesExtractor, RULES_VERSION } from "../content/acgme/planExtractors";
+import { caseSetups } from "../content/caseSetups";
+import {
+  anesthesiaTypes,
+  ageBands,
+  procedureCategories,
+} from "../content/acgme/caseModel";
+
+const golden: { cases: GoldenPlan[] } = JSON.parse(
+  fs.readFileSync(path.join(__dirname, "fixtures", "plan-golden.json"), "utf8"),
+);
+
+test("E-07 golden set: at least 50 plans of every kind, with valid expected values", () => {
+  const c = golden.cases;
+  assert.ok(c.length >= 50, String(c.length));
+  const kinds = (k: string) => c.filter((x) => x.kind === k).length;
+  assert.deepEqual(
+    [
+      kinds("normal"),
+      kinds("boundary"),
+      kinds("invalid"),
+      kinds("out-of-scope"),
+    ],
+    [32, 10, 5, 5],
+  );
+  for (const g of c) {
+    for (const a of g.anesthesia ?? [])
+      assert.ok((anesthesiaTypes as readonly string[]).includes(a), a);
+    if (g.ageBand)
+      assert.ok((ageBands as readonly string[]).includes(g.ageBand), g.ageBand);
+    if (g.category)
+      assert.ok(
+        (procedureCategories as readonly string[]).includes(g.category),
+        g.category,
+      );
+    if (g.setupId)
+      assert.ok(
+        caseSetups.some((s) => s.id === g.setupId),
+        g.setupId,
+      );
+    if (g.attending) assert.ok(g.staff.includes(g.attending), g.attending);
+  }
+});
+
+test("E-09 harness: scoring rules", () => {
+  const g = golden.cases[0];
+  assert.ok(
+    fieldCorrect(
+      "anesthesia",
+      { ...g, anesthesia: ["Spinal", "General"] },
+      { anesthesia: ["General", "Spinal"] },
+    ),
+  );
+  assert.ok(
+    fieldCorrect("weightKg", { ...g, weightKg: 81.6 }, { weightKg: 81.65 }),
+  );
+  assert.ok(
+    !fieldCorrect("setup", { ...g, setupId: "a" }, { setupIds: ["a", "b"] }),
+  );
+  assert.ok(fieldCorrect("setup", { ...g, setupId: null }, {}));
+  assert.ok(
+    !fieldCorrect("attending", { ...g, attending: null }, { attending: "Lee" }),
+  );
+});
+
+test("E-09 rules baseline does not fall below the measured floors, and the report names its version", () => {
+  const r = evaluatePlans(golden.cases, rulesExtractor);
+  assert.equal(r.version, RULES_VERSION);
+  const floors: Record<(typeof PLAN_FIELDS)[number], number> = {
+    anesthesia: 49,
+    ageBand: 51,
+    asa: 52,
+    emergency: 52,
+    category: 52,
+    weightKg: 52,
+    heightCm: 52,
+    setup: 48,
+    attending: 52,
+  };
+  for (const f of PLAN_FIELDS)
+    assert.ok(
+      r.perField[f] >= floors[f],
+      `${f}: ${r.perField[f]}/${r.total} (floor ${floors[f]})`,
+    );
+  // Invalid and out-of-scope text must produce nothing wrong.
+  assert.equal(r.perKind["invalid"].allFieldsRight, 5);
+  assert.equal(r.perKind["out-of-scope"].allFieldsRight, 5);
+});

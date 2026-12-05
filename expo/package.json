@@ -14,7 +14,8 @@
     "export:web": "expo export --platform web",
     "format": "prettier --write \"{app,components,content,features,services,tests,utils}/**/*.{ts,tsx}\"",
     "release:check": "tsx scripts/release-check.ts",
-    "content:check": "tsx scripts/content-check.ts"
+    "content:check": "tsx scripts/content-check.ts",
+    "eval:plans": "tsx scripts/eval-plans.ts"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",
