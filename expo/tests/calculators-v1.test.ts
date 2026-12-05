@@ -277,3 +277,15 @@ test("v1 MH card: 2.5 mg/kg bolus, 10 mg/kg total, 20 mg vials", () => {
   }); // 175 / 20 = 8.75 → 9
   assert.deepEqual(dantroleneV1(8), { bolus: "20", maxTotal: "80", vials: 1 });
 });
+
+test("V-calc dantrolene: the card's arithmetic matches M&M 7e ch 52", () => {
+  // M&M 7e ch 52: 2.5 mg/kg IV, repeated every 5 min, upper limit 10 mg/kg; 20 mg per conventional vial.
+  for (const kg of [3, 8, 20, 45.5, 70, 100, 150]) {
+    const d = dantroleneV1(kg);
+    assert.equal(Number(d.bolus), Math.round(2.5 * kg));
+    assert.equal(Number(d.maxTotal), Math.round(10 * kg));
+    assert.ok(d.vials * 20 >= 2.5 * kg, `${kg} kg: vials cover the bolus`);
+    assert.ok((d.vials - 1) * 20 < 2.5 * kg, `${kg} kg: no extra vial`);
+  }
+  assert.equal(Number(dantroleneV1(70).maxTotal) / 20, 35); // 10 mg/kg at 70 kg is 35 conventional vials
+});
