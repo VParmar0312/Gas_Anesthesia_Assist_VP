@@ -969,6 +969,174 @@ drugChecks.push(
   },
 );
 
+// V-drug, antiemetics and two reversal agents (read 5 December 2026): M&M 7e ch 17 and the Fifth PONV consensus.
+const ponv = ["mm7-ch17", "ponv5"];
+const rev = ["mm7-ch17"];
+drugChecks.push(
+  {
+    name: "Ondansetron",
+    checkedOn: ON,
+    sources: ponv,
+    textbook: [
+      {
+        title: "Use and dose",
+        body: "M&M 7e ch 17: 5-HT3 antagonists are generally given at the end of surgery. Fifth PONV consensus (2026): the FDA-approved dose is 4 mg by slow IV injection (or 16 mg orally 1 h before induction); elimination half-life 3.1–5.8 h; CYP2D6 ultrarapid metabolizers more often have PONV despite it.",
+      },
+      {
+        title: "Side effects and cautions",
+        body: "M&M: essentially devoid of serious side effects; no sedation, extrapyramidal signs or respiratory depression; headache is the commonest effect; slight QT prolongation, so use cautiously with antiarrhythmics or a prolonged QT. Cleared by hepatic metabolism: liver failure impairs clearance several-fold and the dose should be reduced. The consensus found no torsades deaths after a 4 mg prophylactic dose in a large series.",
+      },
+    ],
+    corrections: {},
+    notVerified: [
+      "Onset 5–10 min; duration 4–8 hr",
+      "Pediatric 0.1 mg/kg IV (max 4 mg)",
+      "Apomorphine and tramadol interactions; serotonin syndrome",
+      "Liver-failure dose reduction is in M&M but not in the v1 text",
+    ],
+  },
+  {
+    name: "Dexamethasone",
+    checkedOn: ON,
+    sources: ponv,
+    textbook: [
+      {
+        title: "Use and dose",
+        body: "M&M 7e ch 17: doses as small as 4 mg are as effective as ondansetron; give at induction rather than at the end of surgery; mechanism unclear; may give analgesic and mild euphoric effects. Fifth PONV consensus (2026): recommended dose 4–8 mg, with 8 mg seeming optimal for antiemetic and analgesic effect.",
+      },
+      {
+        title: "Glucose and infection",
+        body: "M&M: raises postoperative glucose; most studies show no increase in wound infection or cancer recurrence. Consensus: a single dose did not raise infection risk (2018 Cochrane review; PADDI trial 8 mg noninferior for 30-day surgical-site infection, including in diabetes); in diabetes peak glucose rose about 2 mmol/L (36 mg/dL) within 24 h without effect on wound healing.",
+      },
+    ],
+    corrections: {},
+    notVerified: [
+      "Onset 30–60 min; duration 24 hr",
+      "Pediatric 0.15 mg/kg IV (max 8 mg)",
+      "Immunocompromise as a contraindication",
+    ],
+  },
+  {
+    name: "Metoclopramide",
+    checkedOn: ON,
+    sources: ponv,
+    textbook: [
+      {
+        title: "Dose",
+        body: "M&M 7e ch 17: adult 10–15 mg (0.25 mg/kg) orally, IM or IV, IV injected over 5 min (v1: 10–20 mg over 2–3 min). Fifth PONV consensus (2026): 10 mg has prophylactic efficacy alone but adds nothing to dexamethasone; 25 or 50 mg with dexamethasone worked, with slightly more extrapyramidal effects; 10 mg is significantly less effective than ondansetron or droperidol.",
+      },
+      {
+        title: "Cautions",
+        body: "M&M: avoid with intestinal obstruction and pheochromocytoma (can provoke a hypertensive crisis) and in Parkinson disease; extrapyramidal reactions; tardive dyskinesia with prolonged use; reduce the dose in renal dysfunction.",
+      },
+    ],
+    corrections: {},
+    notVerified: [
+      "Upper dose 20 mg and 2–3 min injection time differ from M&M's 10–15 mg over 5 min (not contradicted, shown beside v1)",
+      "Onset 1–3 min; duration 1–2 hr",
+      "Pediatric 0.1–0.15 mg/kg IV",
+      "Cyclosporine interaction; diphenhydramine dose for extrapyramidal reactions",
+    ],
+  },
+  {
+    name: "Droperidol",
+    checkedOn: ON,
+    sources: ponv,
+    textbook: [
+      {
+        title: "Dose and timing",
+        body: "M&M 7e ch 17: 0.625–1.25 mg given at the end of the procedure. Fifth PONV consensus (2026): recommended dose 0.625–1.25 mg with optimal timing at the end of surgery; the panel recommended 0.625 mg; doses under 1 mg are effective; sedation in about 25% after 1–1.25 mg.",
+      },
+      {
+        title: "The FDA warning",
+        body: "M&M: the 2001 black box warning concerns the doses used for neurolept anesthesia (5–15 mg), not PONV doses; cardiac monitoring is warranted with large doses; no evidence of more sudden cardiac death at PONV doses; consider carefully in Parkinson disease and other extrapyramidal states. Consensus: at PONV doses its QT effect is similar to ondansetron, and the two together are no worse than either alone.",
+      },
+    ],
+    corrections: {},
+    notVerified: [
+      "Onset 3–10 min; duration 3–6 hr",
+      "Pediatric 0.05–0.075 mg/kg IV (max 1.25 mg)",
+      "Hypokalemia and hypomagnesemia as contraindications",
+    ],
+  },
+  {
+    name: "Scopolamine (Patch)",
+    checkedOn: ON,
+    sources: ponv,
+    textbook: [
+      {
+        title: "Use",
+        body: "M&M 7e ch 17: transdermal scopolamine is effective for PONV but can cause anticholinergic effects (confusion, blurred vision, dry mouth, urinary retention). Fifth PONV consensus (2026): reduces PONV in the PACU and for 24 h; onset 2–4 h after application and 72 h duration, so it can go on the day of surgery or the night before; commonest effects are visual disturbance, dry mouth and dizziness; may raise urinary retention after urogynecologic surgery.",
+      },
+    ],
+    corrections: {},
+    notVerified: [
+      "1.5 mg patch strength",
+      "Not recommended under 12 years",
+      "Angle-closure glaucoma contraindication",
+    ],
+  },
+  {
+    name: "Promethazine",
+    checkedOn: ON,
+    sources: ponv,
+    textbook: [
+      {
+        title: "Use and cautions",
+        body: "M&M 7e ch 17: a phenothiazine that works mainly as an anticholinergic and antihistamine; can treat PONV; sedation, delirium, confusion and vision changes can complicate recovery. Fifth PONV consensus (2026): 6.25 mg treats established PONV as well as higher doses with less sedation, and works after failed ondansetron prophylaxis; 12.5–50 mg sedates and delays mobilization; IV extravasation can cause skin necrosis, especially at high concentration.",
+      },
+    ],
+    corrections: {},
+    notVerified: [
+      "Under-2-years boxed warning and pediatric doses",
+      "Onset and duration",
+      "MAOI and QT interactions",
+    ],
+  },
+  {
+    name: "Flumazenil",
+    checkedOn: ON,
+    sources: rev,
+    textbook: [
+      {
+        title: "Dose",
+        body: "M&M 7e ch 17: titrate 0.2 mg/min IV to the desired reversal; usual total 0.6–1.0 mg; rapid hepatic clearance means repeat doses may be needed after 1–2 h to avoid re-sedation; liver failure prolongs clearance of flumazenil and benzodiazepines.",
+      },
+      {
+        title: "Cautions",
+        body: "M&M: rapid injection can cause anxiety in sedated patients and withdrawal in benzodiazepine-dependent patients; raises intracranial pressure in head injury with poor compliance; can provoke seizures after benzodiazepine dependence or with tricyclic overdose; does not change the MAC of inhaled agents.",
+      },
+    ],
+    corrections: {},
+    notVerified: [
+      "Maximum 3–5 mg total (M&M gives only the usual 0.6–1.0 mg)",
+      "Onset 1–2 min; duration 45–90 min",
+      "Pediatric 0.01 mg/kg IV (max 0.2 mg)",
+    ],
+  },
+  {
+    name: "Naloxone",
+    checkedOn: ON,
+    sources: rev,
+    textbook: [
+      {
+        title: "Dose",
+        body: "M&M 7e ch 17: for postoperative opioid respiratory depression, dilute the 0.4 mg/mL vial in 9 mL saline (0.04 mg/mL) and titrate 40–80 mcg IV every 3–5 min to adequate ventilation and alertness; more than 200 mcg is rarely needed. IV duration is 30–45 min (rapid redistribution), so for longer-acting opioids give IM naloxone (twice the IV dose) or an infusion.",
+      },
+      {
+        title: "Cautions",
+        body: "M&M: abrupt complete reversal can cause a sympathetic surge (tachycardia, ventricular irritability, hypertension, pulmonary edema) and acute withdrawal in opioid-dependent patients; can precipitate withdrawal in infants of opioid-exposed mothers; no meaningful effect on nitrous oxide or clonidine.",
+      },
+    ],
+    corrections: {},
+    notVerified: [
+      "Overdose dose 0.4–2 mg IV/IM (overdose dosing is outside the chapter)",
+      "Duration 30–90 min (M&M gives 30–45 min IV; the upper figure is not contradicted for IM use)",
+      "Pediatric 0.01 mg/kg; neonatal 0.1 mg/kg",
+    ],
+  },
+);
+
 export const drugCheckFor = (name: string) =>
   drugChecks.find((c) => c.name === name);
 

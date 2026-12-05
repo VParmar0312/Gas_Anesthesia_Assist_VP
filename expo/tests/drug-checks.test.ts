@@ -59,6 +59,14 @@ test("every check names a v1 monograph, cites registered textbook sources and sa
       "Desflurane",
       "Isoflurane",
       "Nitrous Oxide",
+      "Ondansetron",
+      "Dexamethasone",
+      "Metoclopramide",
+      "Droperidol",
+      "Scopolamine (Patch)",
+      "Promethazine",
+      "Flumazenil",
+      "Naloxone",
     ],
   );
   for (const c of drugChecks) {
