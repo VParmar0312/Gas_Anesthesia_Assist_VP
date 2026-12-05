@@ -5,6 +5,7 @@ import { isRotations, Rotation } from "../content/rotations";
 import { AcgmeCase } from "../content/acgme/caseModel";
 import { isAcgmeCases, isTemplates, Template } from "../content/acgme/quickLog";
 import { InboxItem, isInbox } from "../content/acgme/siriInbox";
+import { AiConsent, isAiConsents } from "../content/aiConsent";
 import {
   PediatricSession,
   isPediatricSession,
@@ -65,6 +66,13 @@ export const siriInboxStore = new Store<InboxItem[]>(
   "gas:siri-inbox:v1",
   [],
   isInbox,
+);
+/** E-05: explicit consent per AI feature, to one disclosure version each; empty means nothing may be sent. */
+export const aiConsentStore = new Store<AiConsent[]>(
+  AsyncStorage,
+  "gas:ai-consent:v1",
+  [],
+  isAiConsents,
 );
 /** D-07: the resident's own case templates. */
 export const templateStore = new Store<Template[]>(

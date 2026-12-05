@@ -1,0 +1,140 @@
+/**
+ * E-05 (App Store Review Guideline 5.1.2(i); ADR-002 §5): explicit consent per AI feature before anything is sent to a
+ * third-party AI service. Each feature has a disclosure (what is sent, where it goes, what is kept); consent is given
+ * to one version of that disclosure, so rewording it asks again. Nothing is on by default.
+ *
+ * `canSend` is the only gate the network layer may use. It is false unless the feature is live in this build, the
+ * provider facts in the disclosure have been verified (PROVIDER_FACTS.verifiedOn, set by row C-16 once GAS2-20 is
+ * done), and the resident said yes to this exact disclosure version. In this build no feature is live, so nothing can be
+ * sent, and the Preferences screen says so.
+ */
+export type AiFeatureId = "plan" | "dictation" | "attending" | "literature";
+
+export type AiFeature = {
+  id: AiFeatureId;
+  title: string;
+  /** Exactly what leaves the phone. */
+  sends: string;
+  /** Who receives it and why. */
+  to: string;
+  /** What is kept, and by whom. */
+  kept: string;
+  /** Bumped whenever the text above changes; consent to an older version no longer counts. */
+  version: number;
+  /** True only when the feature ships in this build (ledger rows E-06b, E-06a, F-09a, E-21). */
+  live: boolean;
+  rows: string[];
+};
+
+/** Facts about the AI provider that the disclosures rely on; verifiedOn stays empty until row C-16 records them. */
+export const PROVIDER_FACTS = {
+  provider: "Anthropic (Claude API)",
+  retention: "",
+  verifiedOn: "",
+};
+
+const SERVER =
+  "Gas's server passes it to Anthropic's Claude API and keeps no copy of the text: only the request time, model, size and error code.";
+
+export const AI_FEATURES: AiFeature[] = [
+  {
+    id: "plan",
+    title: "Plan to case log",
+    sends:
+      "The plan text after the identifier check, as you accepted it on the review screen. Never the original text, your name or any record number.",
+    to: `${SERVER} Claude fills the case-log fields, the checklist and the questions for anything missing.`,
+    kept: "The filled fields stay on this phone until you log the case.",
+    version: 1,
+    live: false,
+    rows: ["E-06b", "E-12", "E-13"],
+  },
+  {
+    id: "dictation",
+    title: "Dictated pre-charting",
+    sends:
+      "The transcript of what you dictated, after the identifier check and your review. The audio is transcribed on this phone and never sent.",
+    to: `${SERVER} Claude turns the transcript into a structured plan.`,
+    kept: "The structured plan stays on this phone.",
+    version: 1,
+    live: false,
+    rows: ["E-06a"],
+  },
+  {
+    id: "attending",
+    title: "Attending preference updates",
+    sends:
+      "The attending's name you chose and the preference wording from your plan, after the identifier check.",
+    to: `${SERVER} Claude suggests changes to that attending's preference page; you confirm before anything is shared.`,
+    kept: "Only the preferences you confirm are kept, on this phone and in your program's shared copy.",
+    version: 1,
+    live: false,
+    rows: ["F-09a"],
+  },
+  {
+    id: "literature",
+    title: "Literature for the case",
+    sends:
+      'Search words for the procedure and the conditions in the plan (for example "laparoscopic cholecystectomy, obstructive sleep apnea"), never the plan text itself.',
+    to: "Gas's server searches PubMed and sends the abstracts it finds, not your plan, to Claude for a short summary. Every citation comes from the search.",
+    kept: "Nothing about the search is kept on the server.",
+    version: 1,
+    live: false,
+    rows: ["E-21", "E-22"],
+  },
+];
+
+export type AiConsent = {
+  feature: AiFeatureId;
+  version: number;
+  grantedAt: string;
+};
+
+export function isAiConsents(value: unknown): value is AiConsent[] {
+  return (
+    Array.isArray(value) &&
+    value.every(
+      (c) =>
+        !!c &&
+        typeof c === "object" &&
+        AI_FEATURES.some((f) => f.id === (c as AiConsent).feature) &&
+        Number.isInteger((c as AiConsent).version) &&
+        typeof (c as AiConsent).grantedAt === "string",
+    )
+  );
+}
+
+export const providerVerified = () =>
+  PROVIDER_FACTS.verifiedOn !== "" && PROVIDER_FACTS.retention !== "";
+
+/** Whether this feature may send anything now. */
+export function canSend(
+  id: AiFeatureId,
+  consents: AiConsent[],
+  features: AiFeature[] = AI_FEATURES,
+  verified: boolean = providerVerified(),
+): boolean {
+  const f = features.find((x) => x.id === id);
+  if (!f || !f.live || !verified) return false;
+  return consents.some((c) => c.feature === id && c.version === f.version);
+}
+
+export function grant(
+  consents: AiConsent[],
+  f: AiFeature,
+  now = new Date(),
+): AiConsent[] {
+  return [
+    ...consents.filter((c) => c.feature !== f.id),
+    { feature: f.id, version: f.version, grantedAt: now.toISOString() },
+  ];
+}
+
+export function withdraw(consents: AiConsent[], id: AiFeatureId): AiConsent[] {
+  return consents.filter((c) => c.feature !== id);
+}
+
+/** Features that may ask for consent in this build (live and provider facts verified). */
+export const askableFeatures = (
+  features: AiFeature[] = AI_FEATURES,
+  verified: boolean = providerVerified(),
+) => (verified ? features.filter((f) => f.live) : []);

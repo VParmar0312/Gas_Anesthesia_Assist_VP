@@ -1,4 +1,5 @@
 import Recovery from "../../../features/Recovery";
+import AiConsent from "../../../features/AiConsent";
 import React, { useState } from "react";
 import {
   Screen,
@@ -236,6 +237,7 @@ function SettingsForm() {
         For trained anesthesia professionals. No clinical certification,
         regulatory clearance or institutional endorsement is implied.
       </Txt>
+      <AiConsent />
       <Heading>Image credits</Heading>
       {imageCredits.length === 0 ? (
         <Txt muted>
