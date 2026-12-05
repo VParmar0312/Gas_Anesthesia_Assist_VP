@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-05, forty-ninth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-05, fiftieth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -23,38 +23,40 @@ studio-hq PORTFOLIO and OWNER-QUEUE, and tell me the next row.
 
 ## 2. Where things stand
 
-Run `python3 scripts/ledger.py summary` for the live table. On 5 December 2026 (end of the forty-ninth run): **222
-of 552 rows done** (A 7/7, 0 8/8, B 27/61 with B-29b in progress, C 1/26, D 39/50, E 3/37, G 41/45, H 34/43 with
+Run `python3 scripts/ledger.py summary` for the live table. On 5 December 2026 (end of the fiftieth run): **229
+of 554 rows done** (A 7/7, 0 8/8, B 27/61 with B-29b in progress, C 1/26, D 39/50, E 10/39 with E-06e in progress, G 41/45, H 34/43 with
 H-39 blocked on the owner, K 1/17, M 58/60 with M-05 in progress, V 3/98; the rest not started).
 
 **Branch:** `main` holds all work (D-33): fast-forwarded to `claude/zen-hamilton-kczdm1` at the end of the
-forty-ninth run, after the checks in §3 passed. Start new branches from `main`.
+fiftieth run, after the checks in §3 passed. Start new branches from `main`.
 
-**This run (no new owner answers):** B-06e: audit rose 12 → 25 with the lockfile unchanged (new glob, minimatch, uuid advisories, build tooling); only minimatch 11.0.10 (eslint chain) patched; npm audit fix rejected because it nested React Native 0.88 under react-native/; expected audit is now 25 (20 moderate, 5 high). M-03: nine cheat sheets built from data Gas already cites (content/cheatSheets.ts, /library/cheat-sheets); M-03a for topics that need a sourced 2.0 table first. M-04: CABG on bypass step by step from M&M 7e ch 22 and Barash 9e ch 39 (content/cabgSteps.ts), both books shown where they differ. H-41: caudal (M&M 7e ch 45, Jaffe 12.4-12.6) and ilioinguinal/iliohypogastric (Barash 9e ch 36) pages; 28 block pages. H-03 done on its records; H-03b opened for 8 blocks without images. H-29: left/right image flip. TESTFLIGHT-REVIEW 105-107.
+**This run (no new owner answers):** Paste-to-plan, on the device: E-06 plan parser (weight, height, procedure matched to the 455 setups, attending from the resident's own list; content/acgme/parsePlan.ts); E-07 golden set of 52 synthetic plans with answers written before the first run and E-09 harness (content/acgme/planEval.ts, npm run eval:plans): anesthesia 49, age band 52, setup 49, other fields 52 of 52; E-06e part (90+ ages, age-aware setup choice); E-01 spec and output schema (ops/design/PASTE-TO-PLAN.md, content/acgme/planOutput.ts); E-03 de-identification golden set (200 snippets) and E-03b rules for names with no cue word and month/day dates: recall 210 → 252 of 252, held-out 8 → 27 of 27, library false positives 81 → 128 in 287,384 words; E-04 review screen and Plan → Paste a plan (app/paste-plan.tsx). TESTFLIGHT-REVIEW 108 (how a caudal is logged).
 
-`content/caseSetups.ts` holds **455** setups. TESTFLIGHT-REVIEW has 107 items.
+`content/caseSetups.ts` holds **455** setups. TESTFLIGHT-REVIEW has 108 items.
 
 **Siri status:** unchanged: TypeScript core done; B-29b in progress; B-29c onward waits on B-03c and EAS (GAS2-15).
 
 **Open with partial sources:** G-03, G-28 (GAS2-25), G-39a. **Blocked:** G-31 (HQ-02), H-39 (GAS2-27, owner this week).
 
-**Next rows:** M-05 rest (after E-19/J-K01); H-03b (images for 8 blocks; Wikimedia Commons needs the research environment); H-01 (block priority, needs a program block mix); H-28 innervation maps and H-30 ergonomics need original illustrations (H-35); E-06 rules extraction baseline; M-03a once 2.0 has sourced antiemetic, antibiotic and pediatric tables. Read section text from raw pdftotext with `scratchpad/jaffe/rng.sh` (recreate if the scratchpad was cleared). H-37 still needs a size decision. E-06, M-05, H-01, H-03b, H-28, H-30 to H-32 remain. C waits on the owner (D-36). Filing needs D-22 → B-03c → EAS.
+**Next rows:** E-06e rest (caudal after TESTFLIGHT-REVIEW 108; VATS/AVR term choice); E-05 consent per AI feature; E-06b plan → ACGME pre-fill (device half can start: devicePlanOutput into the quick-log draft); H-03b images (research environment); M-05 rest after E-19/J-K01. Read section text from raw pdftotext with `scratchpad/jaffe/rng.sh` (recreate if the scratchpad was cleared). H-37 still needs a size decision. E-06, M-05, H-01, H-28 to H-32 remain. C waits on the owner (D-36). Filing needs D-22 → B-03c → EAS.
 
 **Owner side, in progress:** GAS2-15 (EAS), then GAS2-20 (Anthropic); GAS2-27 (unlabeled frames). Do not ask.
-**Content review:** `ops/TESTFLIGHT-REVIEW.md` (107 items).
+**Content review:** `ops/TESTFLIGHT-REVIEW.md` (108 items).
 
 ## 3. Starting checks (expected 2026-12-05, end of the forty-ninth run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 459 of 459 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 479 of 479 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
 npm audit                      # 25 findings: 20 moderate, 5 high, 0 critical (B-06a needs Expo SDK upgrades; B-06e)
 cd ..
-python3 scripts/ledger.py summary   # 222 / 552
+npm run eval:plans             # (in expo/) rules-2026-12-05b: anesthesia 49, ageBand 52, setup 49, others 52 of 52
+npm run eval:deid              # (in expo/) 252/252, covered 196/196, 0 false positives
+python3 scripts/ledger.py summary   # 229 / 554
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
@@ -96,6 +98,7 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
 
 ## 6. Lessons learned
 
+- 2026-12-05 (50th): write a golden set's expected answers before the first run and commit the first measurement as the floor; then fix gaps under a separate row with before and after numbers, and say in the test which rules were written after seeing the set. For de-identification, also write a small held-out set before adding rules, and run the detector over Gas's own library text (no identifiers in it) to count false positives: that check found two rule bugs (FiO2 read as the name "Fi"; hyphenated syndrome lists) that both golden sets missed. When an expected answer turns out wrong, correct it only with a cited reason and log the question (caudal = epidural, M&M ch 45; TESTFLIGHT-REVIEW 108).
 - 2026-12-05 (49th): `npm audit fix` can rewrite the lockfile with nested majors (here React Native 0.88 and Metro 0.87 under `react-native/`) while the audit count stays the same; diff the lockfile's versions before keeping any audit fix, and prefer `npm update <pkg>` for an in-range patch. A Python helper that appends to a multi-line `related: [...]` list after `rstrip()` produced `"x",, "y"` (array holes, shown by Prettier as lone `,` lines); grep the diff for `^\+\s*,$` after such edits. Exact-list tests (blocks without Barash fields, allowed selection sources) must be extended, with a comment, when a row adds a legitimate new member; that is not weakening a test. Barash 9e ch 39's post-bypass infusion list prints epinephrine 0.1–1 µg/kg/min; treat book dose lists like Jaffe's and leave out a range that looks ten times off.
 - 2026-12-04 (48th, later): `DRIVE-FILES.csv` lists 12.5 only under `2448_`, but 12.5 runs on into `2591_` (CDH to bariatric, lines 1–3161), which also holds 12.6 and the start of 12.7; check the next file's headings before closing a row. Jaffe's 12.x sections sometimes defer the anesthetic plan to another section (orchiopexy → 12.6; DORV → the matching lesion; Glenn/Fontan intraop text points to itself): build from the referenced section and log it in TESTFLIGHT-REVIEW.
 - 2026-12-04 (48th): a chapter may point to a shared anesthetic section printed in a later chapter (10.4's femur pages use 10.6's lower-extremity section); grep the file for "Procedures covered" to find it, and cite both chapters. Never copy a figure that looks misprinted even into one page "for now": the 0.0125% bupivacaine copied onto the hip pages had to be corrected a row later. A product-copy test bans the word "withheld" anywhere in content, so clinical text must say "given after cultures", not "withheld until cultures". Summaries must not name specific blocks the chapter does not name; link them under related instead.
