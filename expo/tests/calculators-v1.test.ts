@@ -379,3 +379,25 @@ test("V-calc MAC: v1 agent values and age adjustment against M&M 7e ch 8", () =>
   // MACs add: 52% nitrous oxide is half a MAC (v1 divides by 104; M&M gives 105%).
   assert.equal(macV1(0, 40, 52, 0).finalMac, "1.00");
 });
+
+test("V-calc drips: unit conversion is exact for every v1 preset", () => {
+  const by = (n: string) => VASOACTIVE_DRUGS.find((d) => d.name === n)!;
+  // Norepinephrine 4 mg / 250 mL = 16 mcg/mL; 0.1 mcg/kg/min × 70 kg × 60 / 16 = 26.25 mL/h.
+  const ne = dripV1(by("Norepinephrine"), 0.1, 70);
+  assert.equal(ne.rateMLPerHr, "26.3");
+  assert.equal(ne.mcgPerMin, "7.0");
+  assert.equal(ne.concDisplay, "16 mcg/mL");
+  // Vasopressin 20 units / 250 mL = 0.08 units/mL; 0.04 units/min × 60 / 0.08 = 30 mL/h.
+  assert.equal(dripV1(by("Vasopressin"), 0.04, 70).rateMLPerHr, "30.0");
+  // Nicardipine 20 mg / 200 mL = 0.1 mg/mL; 5 mg/h → 50 mL/h.
+  assert.equal(dripV1(by("Nicardipine"), 5, 70).rateMLPerHr, "50.0");
+  for (const d of VASOACTIVE_DRUGS) {
+    if (d.unit !== "mcg/kg/min") continue;
+    const r = dripV1(d, 1, 80);
+    const mcgPerMl = (d.stdConc * 1000) / d.stdVolume;
+    assert.ok(
+      Math.abs(Number(r.rateMLPerHr) - (80 * 60) / mcgPerMl) < 0.051,
+      d.name,
+    );
+  }
+});

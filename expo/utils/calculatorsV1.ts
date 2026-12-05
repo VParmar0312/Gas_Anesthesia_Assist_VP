@@ -207,6 +207,12 @@ export function ponvV1(factors: boolean[]) {
  *   concentration read "mg" and "mcg/mL" and now read units;
  * - nicardipine (mg/hr) is not weight-based: its total in mcg/min is mg/hr × 1000 / 60 (5 mg/hr = 83.3 mcg/min). v1
  *   multiplied mg/hr by the weight and labelled it mcg/min for that weight (5 mg/hr at 70 kg showed 350 mcg/min).
+ * Checked (V-calc, 5 Dec 2026): the arithmetic is unit conversion (rate mL/h = dose × kg × 60 / concentration in
+ * mcg/mL; units/min × 60 / units per mL; mg/h / mg per mL). Preset ranges against the books (drug checks, sources
+ * mm7-ch14, mm7-ch15, barash9-ch13, barash9-ch39): epinephrine 0.01–0.3 (M&M about 0.03–0.3), vasopressin 0.01–0.04
+ * (Barash 0.01–0.05 units/min), dobutamine 2–20, milrinone 0.375–0.75 and nicardipine 5–15 mg/h match; norepinephrine
+ * 0.01–0.5 (M&M about 0.03–0.3) and nitroglycerin 0.1–3 (M&M 0.5–5 mcg/kg/min) differ; no phenylephrine infusion range
+ * in the books. Standard mixes are institutional. Unchanged; TESTFLIGHT-REVIEW 120.
  */
 export function dripV1(drug: VasoactiveV1, dripDose: number, weight: number) {
   const units = drug.unit === "units/min";
