@@ -24,9 +24,9 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
 | M. Case setup reference (Jaffe first) | 58 | 60 | In progress |
 | N. Guideline watch and content updates | 0 | 14 | Not started |
-| V. Verification of v1 content against the textbooks | 84 | 99 | In progress |
+| V. Verification of v1 content against the textbooks | 98 | 101 | In progress |
 | R. Continuous improvement loop | 0 | 3 | Not started |
-| K. Further ideation (evaluate and rank) | 1 | 17 | In progress |
+| K. Further ideation (evaluate and rank) | 1 | 18 | In progress |
 | L. Hardening and release | 0 | 17 | Not started; 2 blocked |
 
 **Next row:** Phase B, row "B-29b Siri: verify the Apple platform facts in the memo" (in progress)
@@ -670,18 +670,20 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | V-calc-a Anticoagulation table complete for attending review | done | commit 78ad779; tests/anticoagulants.test.ts (completeness, dose definitions); tests/appstore-parity.test.ts (all 22 rows reachable) | D-31: 7 agents and regimens added, DOAC dose definitions from Table 1; on the owner's review list (GAS2-C4) |
 | V-crisis Malignant Hyperthermia | done | 5edb4e7; tests/crisis-v1-textbook.test.ts "V-crisis MH" | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change Gaba 3e Event 46 + M&M ch 52 match; calcium for hyperkalemia disputed by M&M (TestFlight 116/121); current MHAUS web protocol not read here |
 | V-crisis LAST | done | 5edb4e7; tests/crisis-v1-textbook.test.ts "V-crisis LAST" | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change Gaba Event 54, M&M ch 16, Barash Table 22-13 match; hyperventilation and 1 vs 2-3 min bolus differ between books (TestFlight 121) |
-| V-crisis Anaphylaxis | todo |  | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change |
-| V-crisis Cardiac arrest | todo |  | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change |
-| V-crisis High spinal | todo |  | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change |
-| V-crisis Pulmonary embolism | todo |  | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change |
-| V-crisis OR fire | todo |  | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change |
-| V-crisis Venous air embolism | todo |  | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change |
-| V-crisis Bronchospasm | todo |  | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change |
-| V-crisis Laryngospasm | todo |  | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change |
-| V-crisis Hyperkalemia | todo |  | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change |
-| V-crisis Difficult airway | todo |  | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change |
-| V-crisis Massive hemorrhage | todo |  | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change. 2026-12-01 (23rd): step mtp5 "CaCl 1 g IV per 4 units blood" to compare with M&M 7e ch 51 (calcium rarely needed without measured hypocalcemia) and Barash 9e ch 17 (hypocalcemia in 70–97%); TESTFLIGHT-REVIEW item 27 |
-| V-protocol list check | todo |  | Confirm the 13 v1 protocol titles match the V-crisis rows; add rows for any that differ |
+| V-crisis Anaphylaxis | done | 7f79a39; tests/crisis-v1-textbook.test.ts "V-crisis anaphylaxis" | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change Gaba 3e Event 16 matches; epinephrine IM first-line and infusion range not in Gaba (anesthesia setting uses IV) |
+| V-crisis Cardiac arrest | done | 7f79a39; tests/crisis-v1-textbook.test.ts "V-crisis cardiac arrest" | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change Gaba 3e Event 2 matches (Gaba rate 100/min; v1 100-120 is AHA 2020); current AHA 2025 not read |
+| V-crisis High spinal | done | 7f79a39; tests/crisis-v1-textbook.test.ts "V-crisis high spinal" | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change Gaba 3e Event 91 matches except ephedrine 10-25 mg (Gaba 5-10); TestFlight 122 |
+| V-crisis Pulmonary embolism | done | 7f79a39; tests/crisis-v1-textbook.test.ts "V-crisis pulmonary embolism" | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change Gaba 3e Event 21 matches; PEEP advice and heparin regimen differ; alteplase dose not in Gaba; TestFlight 122 |
+| V-crisis OR fire | done | 7f79a39; tests/crisis-v1-textbook.test.ts "V-crisis OR fire" | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change Gaba 3e Event 11 matches |
+| V-crisis Venous air embolism | done | 7f79a39; tests/crisis-v1-textbook.test.ts "V-crisis venous air embolism" | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change Gaba 3e Event 24 matches; 'Doppler most sensitive' (TEE more sensitive) to an attending |
+| V-crisis Bronchospasm | done | 7f79a39; tests/crisis-v1-textbook.test.ts "V-crisis bronchospasm" | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change Gaba 3e Event 29 matches albuterol, steroid, ipratropium; epinephrine, ketamine and Mg doses differ; TestFlight 122 |
+| V-crisis Laryngospasm | done | 7f79a39; tests/crisis-v1-textbook.test.ts "V-protocol list" | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change No v1 (or 2.0) laryngospasm protocol exists, so there is nothing to cross-check; a new card is idea K-18 |
+| V-crisis Hyperkalemia | done | 7f79a39; tests/crisis-v1-textbook.test.ts "V-protocol list" | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change No v1 (or 2.0) hyperkalemia protocol exists, so there is nothing to cross-check; a new card is idea K-18 |
+| V-crisis Difficult airway | done | 7f79a39; tests/crisis-v1-textbook.test.ts "V-crisis failed airway" | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change v1 failed-airway protocol vs Gaba 3e Event 3: matches except attempt limit (v1 3+1, Gaba 2); DAS 2015 not read |
+| V-crisis Massive hemorrhage | done | 7f79a39; tests/crisis-v1-textbook.test.ts "V-crisis massive hemorrhage" | Cross-check the v1 protocol against Gaba 3e, MHAUS, ASRA, AHA 2025; cite; log any change. 2026-12-01 (23rd): step mtp5 "CaCl 1 g IV per 4 units blood" to compare with M&M 7e ch 51 (calcium rarely needed without measured hypocalcemia) and Barash 9e ch 17 (hypocalcemia in 70–97%); TESTFLIGHT-REVIEW item 27 v1 MTP vs Gaba 3e Event 1: 1:1:1, TXA 1 g, warming, fibrinogen match |
+| V-crisis Intraoperative hypoxia | done | 7f79a39; tests/crisis-v1-textbook.test.ts "V-crisis hypoxia" | Added by V-protocol list check (5 Dec 2026, 58th): a v1 protocol with no V-crisis row. Cross-check against Gaba 3e Events 10 and 35 Gaba 3e Events 10 and 35 match; needle site 2nd ICS MCL is Gaba's alternative (4th-5th ICS preferred) |
+| V-crisis Difficult extubation | done | 7f79a39; tests/crisis-v1-textbook.test.ts "V-crisis difficult extubation" | Added by V-protocol list check (5 Dec 2026, 58th): a v1 protocol with no V-crisis row. Cross-check against M&M 7e ch 19 and the DAS extubation guideline M&M 7e ch 19: reversal, suction, 100% O2 match; dexamethasone 0.5 mg/kg vs M&M 0.2 mg/kg (max 12); AEC and cuff leak not in M&M (DAS 2012 not read) |
+| V-protocol list check | done | 7f79a39; tests/crisis-v1-textbook.test.ts "V-protocol list" | Confirm the 13 v1 protocol titles match the V-crisis rows; add rows for any that differ v1 has 13 protocols; Intraoperative hypoxia and Difficult extubation had no row (added and checked); laryngospasm and hyperkalemia rows had no v1 protocol |
 
 ### Phase R. Continuous improvement loop
 
@@ -712,6 +714,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | K-15 Pricing and packaging memo | todo |  | D-24: $50 per seat, $200–1,000 institutional seat and data, freemium boundary; what stays free (D-03); nothing paywalled until the owner turns it on |
 | K-16 MELD and PELD calculators (evaluate) | todo |  | D-19 (4 Dec 2026, 48th): Jaffe 13.1 (TIPS) and 12.9 (pediatric liver transplant) use MELD and PELD for risk and allocation; the app has neither. Evaluate value for residents and cite UNOS formulas before building; asked in TESTFLIGHT-REVIEW item 101 |
 | K-17 Emergency procedure cards on the OR tab (evaluate) | todo |  | D-19 (4 Dec 2026, 48th): the four Jaffe 15.0 cards (cricothyrotomy, pericardiocentesis, needle thoracostomy, IO) sit in the case setup library; owner asked in TESTFLIGHT-REVIEW item 104 whether they belong beside the crisis cards |
+| K-18 Laryngospasm and hyperkalemia crisis cards for 2.0 | todo |  | D-19 (5 Dec 2026, 58th): the ledger had V-crisis rows for laryngospasm and hyperkalemia, but neither v1 nor the 2.0 crisis set has such a card. Gaba 3e Event 41 (hyperkalemia) and its laryngospasm event are in scratch `books/gaba83.txt`; evaluate and rank against the other K ideas |
 
 ### Phase L. Hardening and release
 
