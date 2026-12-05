@@ -16,7 +16,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | B. Baseline, design system and UI/UX | 27 | 61 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 1 | 26 | In progress; 1 blocked |
 | D. Case log and ACGME filing | 39 | 50 | In progress; 1 blocked |
-| E. Paste-to-plan | 3 | 37 | In progress; 2 blocked |
+| E. Paste-to-plan | 4 | 37 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
 | G. Calculators | 41 | 45 | In progress; 1 blocked |
 | H. Regional anesthesia atlas | 34 | 43 | In progress |
@@ -273,7 +273,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | E-03 De-identification golden set and recall report | todo |  | 200 synthetic snippets; thresholds per GAS2-07 |
 | E-04 Review screen (original vs de-identified) | todo |  | Counts, highlights, restore, mark missed |
 | E-05 Consent per AI feature | todo |  | App Store 5.1.2(i) |
-| E-06 On-device rules extraction baseline | todo |  | Procedure, ASA, age band, weight, height, airway plan, technique, attending; works offline. Also the parser for spoken Siri cases (B-29k, D-39): anesthesia type synonyms (CSE, combined spinal-epidural, epidural, spinal, GA, MAC, blocks), age in words or numbers → ACGME age category, procedure words → ACGME category |
+| E-06 On-device rules extraction baseline | done | commit be34e33; expo/content/acgme/parsePlan.ts; tests/parse-plan.test.ts (5); E-06d fields via parseCaseText | Procedure, ASA, age band, weight, height, airway plan, technique, attending; works offline. Also the parser for spoken Siri cases (B-29k, D-39): anesthesia type synonyms (CSE, combined spinal-epidural, epidural, spinal, GA, MAC, blocks), age in words or numbers → ACGME age category, procedure words → ACGME category Offline rules; procedure → setup ids (also M-05 paste-to-plan link); attending from keepNames only; accuracy on a golden set is E-07/E-09; free-text names without a cue word still need the native name pass (ADR-002) |
 | E-06d Case-log subset of the parser: spoken or typed description → ACGME draft fields | done | commit 2c5aaff; expo/content/acgme/parseCaseText.ts; tests/parse-case-text.test.ts (14) | D-39, B-29k: anesthesia type (CSE absorbs separate spinal/epidural mentions), age words/numbers → ACGME band, ASA (digits, words, roman, E), emergency, procedure category (ambiguous words left out), difficult airway, airway/access/monitoring labels; de-identifies first; found/missing per field Measured accuracy waits on the spoken-case golden set (B-29m) |
 | E-06a Dictated pre-charting | todo |  | Resident talks through PMH, PSH, social, prior anesthetics and the plan while reading the chart; on-device transcription; de-identified; Claude turns it into a structured plan (D-16, D-18) |
 | E-06b Plan → ACGME pre-fill with one Submit | todo |  | D-13, D-18: the pasted or dictated plan becomes a ready ACGME case; after the case the resident only taps Submit |
