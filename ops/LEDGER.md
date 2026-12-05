@@ -16,7 +16,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | B. Baseline, design system and UI/UX | 27 | 61 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 1 | 26 | In progress; 1 blocked |
 | D. Case log and ACGME filing | 39 | 50 | In progress; 1 blocked |
-| E. Paste-to-plan | 6 | 38 | In progress; 2 blocked |
+| E. Paste-to-plan | 7 | 38 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
 | G. Calculators | 41 | 45 | In progress; 1 blocked |
 | H. Regional anesthesia atlas | 34 | 43 | In progress |
@@ -268,7 +268,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | Item | Status | Evidence | Notes |
 |---|---|---|---|
 | E-00 AI features, model routing, budgets and evidence scale (ADR-005) | done | commit ed94ec5; ops/adr/ADR-005-ai-features-budget.md | D-21–D-23: feature list, router table, per-user cost estimate against $5–15, guideline-watch pipeline against $100 Estimates until E-26/E-31/N-10 measure |
-| E-01 Paste-to-plan specification and output schema | todo |  | Six outputs; JSON schema; what is on-device vs model |
+| E-01 Paste-to-plan specification and output schema | done | commit a25aa58; ops/design/PASTE-TO-PLAN.md; expo/content/acgme/planOutput.ts; tests/plan-output.test.ts (3) | Six outputs; JSON schema; what is on-device vs model Six outputs: ACGME draft, private log, preparation and to-do, pre-filled calculators, risk scores, literature; plus clarifying questions. Thresholds still GAS2-07 (proposed) |
 | E-02 De-identifier module | done | commit 02ed3f1; expo/utils/deidentify.ts; tests/deidentify.test.ts (8) | ADR-002 §4; pure TypeScript; unit tests per identifier type Golden-set recall is E-03; native person-name pass (NLTagger) later |
 | E-03 De-identification golden set and recall report | todo |  | 200 synthetic snippets; thresholds per GAS2-07 |
 | E-04 Review screen (original vs de-identified) | todo |  | Counts, highlights, restore, mark missed |
