@@ -22,7 +22,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | H. Regional anesthesia atlas | 31 | 42 | In progress |
 | I. Program director side | 0 | 20 | Not started |
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
-| M. Case setup reference (Jaffe first) | 56 | 60 | In progress |
+| M. Case setup reference (Jaffe first) | 57 | 60 | In progress |
 | N. Guideline watch and content updates | 0 | 14 | Not started |
 | V. Verification of v1 content against the textbooks | 3 | 98 | In progress |
 | R. Continuous improvement loop | 0 | 3 | Not started |
@@ -490,7 +490,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 |---|---|---|---|
 | M-01 Case setup reference: structure and template | done | commit 33ddcf9; expo/content/caseSetups.ts; /library/setup-lap-chole; tests/case-setups.test.ts (3); render check 0 errors | Per case: room setup, monitors, lines, airway, drugs drawn up, positioning, special equipment, anesthetic options, key concerns, postop; Jaffe 6e first, then M&M, Barash, Miller Basics, subspecialty books and current guidelines (D-18) Template proven on Jaffe 7.7 laparoscopic cholecystectomy |
 | M-02 Room setup by case type (general, cardiac, neuro, OB, peds, thoracic, vascular, trauma, NORA) | done | 405bfba; expo/content/roomSetup.ts; expo/app/(tabs)/today/preflight.tsx; tests/room-setup.test.ts (3); Playwright /today/preflight: Thoracic selected -> 'Thoracic room' panel with DLT item, 0 page errors | MS MAIDS per case type General plus 8 case types; every item traced to a cited Jaffe setup (1.1, 5.0, 6.1, 6.3, 7.13, 8.3, 12.5, 13.1); the selected case type is not saved between visits (local state) |
-| M-03 Cheat sheets | todo |  | Vargo parity; one per topic, sourced |
+| M-03 Cheat sheets | done | commit 76cdaec; expo/content/cheatSheets.ts; /library/cheat-sheets and 9 /library/cheat-* pages; tests/cheat-sheets.test.ts (2); render check 8 routes 0 errors | Vargo parity; one per topic, sourced Nine sheets derived from cited data (no retyped values); TESTFLIGHT-REVIEW 105; more topics in M-03a |
 | M-03a More cheat sheets: antiemetics, antibiotic prophylaxis, pediatric sizing, airway equipment | todo |  | D-19 (2026-12-05, 49th): M-03 builds sheets only from data 2.0 already cites; these topics exist only as v1.0.0 values (content/appstore) or not at all, so each needs a sourced 2.0 table first (antiemetics: Fifth PONV consensus, G-30; antibiotics: ASHP/IDSA 2013; pediatric: M&M ch 42 checks of V rows) |
 | M-04 CABG and cardiac setup step by step | todo |  | Setup to separation from bypass (Vargo parity); Barash 9e ch 39, M&M ch 22 |
 | M-05 Link setups to paste-to-plan, procedure primers and blocks | in progress | blocks part: 8efa9ea, tests/setup-blocks.test.ts; paste-to-plan and primer links wait on E-19 (needs J-K01) | E-19, H-33 |
