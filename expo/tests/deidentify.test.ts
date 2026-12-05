@@ -93,3 +93,31 @@ test("overlaps are counted once and described for the review screen", () => {
     "1 name, 1 date, 1 record or ID number, 1 contact detail",
   );
 });
+
+test("E-03b: names with no cue word and cue-based month/day dates; clinical look-alikes stay", () => {
+  const types = (t: string) =>
+    deidentify(t).findings.map((f) => `${f.type}:${f.text}`);
+  assert.deepEqual(types("Room 3: Delgado, 54F, lap chole"), ["NAME:Delgado"]);
+  assert.deepEqual(types("Adeyemi, Tolu | TURP"), ["NAME:Adeyemi, Tolu"]);
+  assert.deepEqual(types("Talked with Henrik about the spinal"), [
+    "NAME:Henrik",
+  ]);
+  assert.deepEqual(types("Priya is a 45-year-old with OSA"), ["NAME:Priya"]);
+  assert.deepEqual(types("moved to 4/15"), ["DATE:4/15"]);
+  for (const clinical of [
+    "TOF 4/4 before reversal",
+    "1/2 NS at 100 mL/h",
+    "She is a 45-year-old with OSA",
+    "with FiO2 0.5 and PaCO2 40",
+    "Marfan, Ehlers-Danlos and other connective tissue disease",
+    "Hip fracture, 88 yo F",
+    "with Dr. Okafor",
+  ])
+    assert.deepEqual(
+      clinical === "with Dr. Okafor"
+        ? deidentify(clinical, ["Ada Okafor"]).findings
+        : deidentify(clinical).findings,
+      [],
+      clinical,
+    );
+});

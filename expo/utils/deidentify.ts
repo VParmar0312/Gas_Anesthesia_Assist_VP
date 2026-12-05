@@ -19,6 +19,14 @@ export type Finding = {
 const MONTHS =
   "(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)";
 const NAME = "[A-Z][a-z'’-]+(?:\\s+[A-Z][a-z'’-]+){0,2}";
+/** E-03b: one capitalised word ("Delgado", "Nguyen-Tran", "O’Brien"). */
+const NW = "[A-Z][a-z'’]+(?:-[A-Z][a-z'’]+)?";
+/** Titles are handled by the cue rule above; a shape rule must not start on one. */
+const NOT_TITLE = "(?!(?:Mr|Mrs|Ms|Miss|Mx|Dr)\\b)";
+const PERSON_CUES =
+  "[Ww]ith|[Bb]y|[Ii]s|[Ss]aw|[Ss]ee|[Ss]een|[Cc]alled|[Cc]all|[Vv]isited|[Ss]on|[Dd]aughter|[Ww]ife|[Hh]usband|[Mm]other|[Ff]ather|[Ss]ister|[Bb]rother|[Pp]artner|[Ff]riend";
+const DATE_CUES =
+  "[Oo]n|[Tt]o|[Ff]rom|[Ss]ince|[Uu]ntil|[Tt]ill|[Bb]y|[Ss]cheduled|[Ss]urgery|[Aa]dmitted|[Dd]ischarged|[Ee]xtubated|[Ii]ntubated|[Ss]een|[Dd]ated|[Dd]ate|[Dd]os|[Oo]p";
 
 /** Ordered: earlier patterns win when matches overlap. */
 const patterns: [IdentifierType, RegExp][] = [
@@ -76,6 +84,57 @@ const patterns: [IdentifierType, RegExp][] = [
     "NAME",
     new RegExp(
       `\\b(?:[Pp]atient [Nn]ame|[Pp]atient|[Pp]t|[Nn]ame)\\s*[:=-]?\\s+${NAME}`,
+      "g",
+    ),
+  ],
+  // E-03b: names with no title or cue word, by the shape of the text around them (recall first; a flagged clinical
+  // word can be restored on the review screen). NW is one capitalised word, hyphenated surnames included.
+  // "Whitaker, Ellen -", "Adeyemi, Tolu |", "Lopez Hernandez, Maria, 88F": a case-list or schedule row.
+  [
+    "NAME",
+    new RegExp(
+      `\\b${NW}(?:\\s+${NW})?,\\s+${NW}\\b(?=\\s+[-–—]\\s|\\s*[|;(]|,\\s*\\d|\\s*$)`,
+      "g",
+    ),
+  ],
+  // "Delgado, 54F", "Brooks 72 M", "Kim Nguyen-Tran, 41 y/o": a name right before an age and sex.
+  [
+    "NAME",
+    new RegExp(
+      `\\b${NOT_TITLE}${NW}(?:\\s+${NW}){0,2}(?=,?\\s+\\d{1,3}\\s?(?:M|F|yo|y\\/o|y\\.o\\.|years?[- ]old|-year-old)\\b)`,
+      "g",
+    ),
+  ],
+  // "with Henrik", "signed by Rosalind Achterberg", "son Benedikt", "Saw Ingrid Solberg": after a person cue.
+  [
+    "NAME",
+    new RegExp(
+      `(?<=\\b(?:${PERSON_CUES})\\s+)${NOT_TITLE}${NW}(?:\\s+${NW}){0,2}\\b(?![\\d₀-₉])`,
+      "g",
+    ),
+  ],
+  // "Priya is a 45-year-old": a name before an age description (pronouns excluded).
+  [
+    "NAME",
+    new RegExp(
+      `\\b(?!(?:She|He|They|It|This|That|Patient|Pt|Who)\\b)${NW}(?=\\s+(?:is|was)\\s+an?\\s+\\d{1,3}[- ](?:years?|months?|weeks?|days?)[- ]old)`,
+      "g",
+    ),
+  ],
+  // "Mateusz Zielinski (DOB …": a name right before a labelled identifier.
+  [
+    "NAME",
+    new RegExp(
+      `\\b${NOT_TITLE}${NW}(?:\\s+${NW}){0,2}(?=\\s*\\((?:DOB|D\\.O\\.B|MRN))`,
+      "g",
+    ),
+  ],
+  // Month/day without a year after an event word ("on 3/14", "moved to 4/15", "Admitted 10/02"); a bare "4/4" or "1/2"
+  // stays, since those are usually clinical (train-of-four, half-normal saline).
+  [
+    "DATE",
+    new RegExp(
+      `(?<=\\b(?:${DATE_CUES})\\s+)(?:0?[1-9]|1[0-2])\\/(?:0?[1-9]|[12]\\d|3[01])\\b(?!\\/)`,
       "g",
     ),
   ],

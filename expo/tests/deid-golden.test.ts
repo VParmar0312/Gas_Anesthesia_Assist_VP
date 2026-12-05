@@ -5,12 +5,20 @@
  * 100% for both); 0 false positives on the 40 clinical negatives. The 42 misses are names with no title or cue word (35)
  * and month/day dates without a year (7): the overall recall is below the proposed 99%, so no network feature may ship
  * until E-03b closes the gap (ledger). Floors are the measured numbers; a change that lowers any of them fails here.
+ *
+ * E-03b (same day): shape rules for names with no cue word and cue-based month/day dates. Template set 210 → 252 of 252;
+ * a 30-snippet held-out set written before the rules (fixtures/deid-heldout.json) 8 → 27 of 27, 0 false positives;
+ * Gas's own library text (287,384 words, no identifiers) flagged 81 → 128 spans, all eponyms or brand names after a
+ * cue word ("with Trendelenburg") or in a comma list, restorable on the review screen. The template set was used to
+ * write the rules; the held-out set was not.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { DeidSnippet, evaluateDeid } from "../utils/deidEval";
+import { findIdentifiers } from "../utils/deidentify";
+import { catalog } from "../content/catalog";
 
 const golden: { keepNames: string[]; snippets: DeidSnippet[] } = JSON.parse(
   fs.readFileSync(path.join(__dirname, "fixtures", "deid-golden.json"), "utf8"),
@@ -36,8 +44,33 @@ test("E-03 recall does not fall below the measured floors", () => {
   );
   assert.equal(r.byKey.MRN.caught, r.byKey.MRN.total, "MRN 100%");
   assert.equal(r.byKey.DOB.caught, r.byKey.DOB.total, "date of birth 100%");
-  assert.ok(r.caught >= 210, `overall ${r.caught}/${r.identifiers}`);
+  assert.ok(r.caught >= 252, `overall ${r.caught}/${r.identifiers}`);
   assert.equal(r.falsePositives.length, 0, JSON.stringify(r.falsePositives));
   // Staff on the keep list are never flagged.
   assert.ok(!r.falsePositives.some((f) => /Okafor|Menon|Fischer/.test(f.text)));
+});
+
+test("E-03b held-out set (labelled before the rules): every identifier caught, no clinical word flagged", () => {
+  const held: { keepNames: string[]; snippets: DeidSnippet[] } = JSON.parse(
+    fs.readFileSync(
+      path.join(__dirname, "fixtures", "deid-heldout.json"),
+      "utf8",
+    ),
+  );
+  const r = evaluateDeid(held.snippets, held.keepNames);
+  assert.equal(r.identifiers, 27);
+  assert.equal(r.caught, 27, JSON.stringify(r.missed));
+  assert.equal(r.falsePositives.length, 0, JSON.stringify(r.falsePositives));
+});
+
+test("E-03b false positives on Gas's own clinical text stay at or below the measured 128", () => {
+  let flagged = 0;
+  for (const e of catalog)
+    for (const t of [
+      e.summary,
+      ...e.quick.map((q) => q.body),
+      ...e.learn.map((l) => l.body),
+    ])
+      flagged += findIdentifiers(t).length;
+  assert.ok(flagged <= 128, `library text flagged ${flagged} spans`);
 });
