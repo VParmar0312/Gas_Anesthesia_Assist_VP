@@ -133,3 +133,37 @@ test("ultrasound primer (H-21) carries the sources' key facts", () => {
   ])
     assert.ok(t.includes(s), s);
 });
+
+test("H-41 caudal and ilioinguinal/iliohypogastric pages carry their sources' technique, doses and cautions", () => {
+  const b = (id: string) => blocks.find((x) => x.id === id)!;
+  const ii = b("block-ilioinguinal");
+  assert.match(
+    ii.ultrasound,
+    /1–2 cm medial and 1–2 cm inferior to the anterior superior iliac spine/,
+  );
+  assert.match(ii.ultrasound, /more than 40%/);
+  assert.match(ii.volume, /10–15 mL \(0\.3–0\.5 mL\/kg in children\)/);
+  assert.match(ii.volume, /0\.075 mL\/kg/);
+  assert.match(ii.cautions, /transient femoral nerve palsy/);
+  assert.deepEqual(ii.sources, ["barash9-ch36"]);
+  const c = b("block-caudal");
+  assert.match(
+    c.volume,
+    /0\.5–1\.0 mL\/kg of bupivacaine or ropivacaine 0\.125–0\.25%/,
+  );
+  assert.match(c.volume, /15–20 mL of lidocaine 1\.5–2\.0%/);
+  assert.match(c.anatomy, /S1 in adults but at about S3 in infants/);
+  assert.match(c.ultrasound, /45° cephalad/);
+  assert.match(c.indications, /T8–T10/);
+  assert.match(c.cautions, /pilonidal/);
+  const entry = catalog.find((e) => e.id === "block-ilioinguinal")!;
+  assert.ok(entry.learn.some((l) => l.title === "Landmark technique"));
+  assert.ok(
+    !entry.learn.some((l) => l.title === "Technique (Morgan & Mikhail)"),
+  );
+  for (const setup of ["setup-pediatric-hernia", "setup-orchiopexy"])
+    assert.ok(
+      catalog.find((e) => e.id === setup)!.related.includes("block-caudal"),
+      setup,
+    );
+});

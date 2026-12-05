@@ -382,6 +382,20 @@ export const blockDetails: Record<string, BlockDetail> = {
       "1–2 mL D5W to check the tip, then 10 mL per side (for example ropivacaine 0.5%; 0.2 mL/kg in children), spreading between rectus and the posterior sheath.",
     sources: B,
   },
+  "block-ilioinguinal": {
+    probe:
+      "Small-footprint (hockey stick) 5–10 MHz probe, transverse, just medial and superior to the anterior superior iliac spine.",
+    findOnScreen: [
+      "Internal oblique and transversus abdominis, with the nerves in the plane between them",
+      "Nerves: oval or boomerang shapes, dark with bright dots and a bright rim",
+      "At the cranial position, the iliac bone (bright edge with a shadow below) and the thin external oblique on top; external oblique may not show further down",
+    ],
+    needle:
+      "In-plane, medial to lateral toward the probe (preferred, keeps the needle away from the peritoneum); out-of-plane is possible.",
+    localAnesthetic:
+      "One or two injections depending on how many distinct nerves are seen; look for dark fluid spreading next to the nerves. Clearly seen nerves need less volume (see Volume).",
+    sources: B,
+  },
   "block-tap": {
     position: "Supine.",
     probe:

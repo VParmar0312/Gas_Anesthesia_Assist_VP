@@ -910,6 +910,7 @@ export const caseSetups: CaseSetup[] = [
       "setup-femoral-hernia",
       "neuraxial-dose",
       "block-tap",
+      "block-ilioinguinal",
     ],
   },
   {
@@ -12677,7 +12678,12 @@ export const caseSetups: CaseSetup[] = [
     postop:
       "Older children with an isolated PDA and no pulmonary vascular disease are extubated awake in the OR, helped by an effective regional block. CVICU: Hct, CXR; fentanyl, midazolam or dexmedetomidine as needed; preterm infants return to the NICU ventilated.",
     sources: ["jaffe6-12.4"],
-    related: ["setup-coarctation-repair", "setup-vats", "setup-asd-repair"],
+    related: [
+      "setup-coarctation-repair",
+      "setup-vats",
+      "setup-asd-repair",
+      "block-caudal",
+    ],
   },
   {
     id: "setup-coarctation-repair",
@@ -13171,6 +13177,7 @@ export const caseSetups: CaseSetup[] = [
       "setup-esophageal-foreign-body",
       "setup-pda-ligation",
       "setup-vats",
+      "block-caudal",
     ],
   },
   {
@@ -13205,7 +13212,12 @@ export const caseSetups: CaseSetup[] = [
     postop:
       "Usually extubated at the end after an OG tube is placed and suctioned, once oxygenation and ventilation are adequate. Supplemental O₂; check breath sounds, chest movement and CXR for pneumothorax. Thoracic epidural; ketorolac 0.5 mg/kg IV every 6 h for 48–72 h over 6 months (max 15 mg per dose); acetaminophen 10 mg/kg under 1 year or 15 mg/kg (max 650 mg) every 6 h. Hct, ABG, CXR.",
     sources: ["jaffe6-12.5"],
-    related: ["setup-lung-resection", "setup-vats", "setup-empyema-drainage"],
+    related: [
+      "setup-lung-resection",
+      "setup-vats",
+      "setup-empyema-drainage",
+      "block-caudal",
+    ],
   },
   {
     id: "setup-esophageal-replacement",
@@ -13416,6 +13428,7 @@ export const caseSetups: CaseSetup[] = [
       "setup-choledochal-cyst",
       "setup-pediatric-abdominal-tumor",
       "setup-donor-hepatectomy",
+      "block-caudal",
     ],
   },
   {
@@ -13605,6 +13618,8 @@ export const caseSetups: CaseSetup[] = [
       "setup-inguinal-hernia",
       "setup-pediatric-laparoscopy",
       "setup-lap-inguinal-hernia",
+      "block-ilioinguinal",
+      "block-caudal",
     ],
   },
   {
@@ -13906,6 +13921,7 @@ export const caseSetups: CaseSetup[] = [
       "setup-orchiopexy",
       "setup-pediatric-hernia",
       "setup-penile-surgery",
+      "block-caudal",
     ],
   },
   {
@@ -13984,6 +14000,8 @@ export const caseSetups: CaseSetup[] = [
       "setup-pediatric-hernia",
       "setup-pediatric-robotic-urology",
       "setup-hypospadias",
+      "block-ilioinguinal",
+      "block-caudal",
     ],
   },
   {

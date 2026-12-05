@@ -114,6 +114,10 @@ export const blockSelection: Record<string, BlockOption[]> = {
   ],
   "Inguinal hernia": [
     {
+      blockId: "block-ilioinguinal",
+      why: "Inguinal procedures including hernia repair and orchiopexy (Barash 9e ch 36)",
+    },
+    {
       blockId: "block-tap",
       why: "Lower abdominal wall below the umbilicus; may need supplementation for peritoneal traction (M&M 7e ch 46)",
     },

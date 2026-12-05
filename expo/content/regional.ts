@@ -633,6 +633,74 @@ export const blocks: Block[] = [
     sources: ["kilicaslan-2014-peroneal", "mm7-ch46"],
     related: ["block-popliteal-sciatic", "block-ankle", "block-genicular"],
   },
+  {
+    id: "block-ilioinguinal",
+    title: "Ilioinguinal and iliohypogastric nerve block",
+    aliases: [
+      "ilioinguinal",
+      "iliohypogastric",
+      "II/IH block",
+      "ilioinguinal block",
+      "inguinal hernia block",
+      "orchiopexy block",
+    ],
+    summary:
+      "Inguinal area (hernia repair, orchiopexy): the L1 nerves just inside the anterior superior iliac spine.",
+    indications:
+      "Procedures in the inguinal area, including hernia repair and orchiopexy. A lumbar plexus block is a poor choice here because these nerves leave the plexus higher (L1–L2) than the roots it targets (L3–L5). A TAP block above the iliac crest also reaches them.",
+    ultrasound:
+      "Landmark (fascial click) technique: insert a 25 G, 36–50 mm blunted needle vertically about 1–2 cm medial and 1–2 cm inferior to the anterior superior iliac spine until a click is felt, presumably between internal oblique and transversus abdominis, and inject there; a further 0.5–1 mL under the skin catches the iliohypogastric nerve. Even experienced hands placed the needle deep to transversus abdominis more than 40% of the time when checked with ultrasound, which is the case for ultrasound guidance (see the ultrasound fields above).",
+    volume:
+      "Landmark technique: about 10–15 mL (0.3–0.5 mL/kg in children). With ultrasound, less is needed when the nerves are clearly seen: one or two injections depending on how many distinct nerves are found; 0.075 mL/kg was effective for a single injection in children.",
+    anatomy:
+      "L1 divides into an upper part (iliohypogastric and ilioinguinal nerves) and a lower part that joins L2 as the genitofemoral nerve. The iliohypogastric nerve pierces transversus abdominis above the iliac crest; its anterior branch pierces internal oblique about 2 cm medial to the anterior superior iliac spine, runs under external oblique above the inguinal canal and ends in suprapubic skin, while its lateral branch supplies anterolateral gluteal skin. The ilioinguinal nerve pierces internal oblique, enters the inguinal canal outside the spermatic cord and leaves through the superficial ring to supply the scrotum or labium majus and the adjacent thigh. At the level of the anterior superior iliac spine the two may still be a single trunk.",
+    cautions:
+      "Complications are mostly volume related: local anesthetic systemic toxicity and transient femoral nerve palsy. Blind needles often end up too deep (beyond transversus abdominis), so the peritoneum is at risk; an in-plane, medial-to-lateral approach lowers that risk. Skin supply from these nerves varies so much that clinical testing cannot show which nerve is blocked.",
+    sources: ["barash9-ch36"],
+    related: [
+      "block-tap",
+      "block-caudal",
+      "setup-inguinal-hernia",
+      "setup-pediatric-hernia",
+      "setup-orchiopexy",
+    ],
+  },
+  {
+    id: "block-caudal",
+    title: "Caudal block (single shot and threaded catheter)",
+    aliases: [
+      "caudal",
+      "caudal epidural",
+      "pediatric caudal",
+      "caudal catheter",
+      "sacral hiatus",
+      "single-shot caudal",
+    ],
+    summary:
+      "Sacral epidural through the sacral hiatus; mostly in children under general anesthesia, and in adults for anorectal surgery.",
+    indications:
+      "Children: usually placed after induction and combined with general anesthesia for intraoperative supplementation and postoperative analgesia in surgery below the diaphragm (urogenital, rectal, inguinal, lower extremity); increasingly used as the surgical anesthetic in infants. Adults: anorectal surgery, giving dense sacral block with little cephalad spread, placed in the same prone jackknife position used for surgery. Threaded catheters (Jaffe 12.4–12.5): in infants (Jaffe gives under 8–10 kg, under 1 year) a caudal catheter advanced to thoracic levels (T8–T10) serves thoracotomy and upper abdominal surgery, with the tip confirmed by ultrasound, Doppler or fluoroscopy; single-shot caudal suits minor cases (Jaffe 12.6).",
+    ultrasound:
+      "Lateral or prone with one or both hips flexed. Feel the hiatus as a groove above the coccyx between the two sacral cornua; with the posterior superior iliac spines it forms an equilateral triangle. After sterile preparation, advance an 18–23 G needle or IV catheter at 45° cephalad until a pop marks the sacrococcygeal ligament, then flatten the angle and advance a little. Aspirate for blood and CSF; inject in increments with frequent aspiration (some also give a test dose). Ultrasound has also been used to guide the block.",
+    volume:
+      "Children: 0.5–1.0 mL/kg of bupivacaine or ropivacaine 0.125–0.25%, with or without epinephrine; morphine (for example 30–40 mcg/kg) or clonidine may be added, and analgesia can last hours after surgery. Adults (anorectal): 15–20 mL of lidocaine 1.5–2.0% with or without epinephrine, with fentanyl 50–100 mcg if wanted. Check the total against the maximum for the child's weight.",
+    anatomy:
+      "The caudal space is the sacral part of the epidural space. The sacral hiatus, left by the unfused S4 and S5 laminae, is covered by the sacrococcygeal ligament and is easy to feel in infants and children. The dural sac ends at S1 in adults but at about S3 in infants, so accidental intrathecal injection is a real concern in infants. A calcified ligament can make the block difficult or impossible in older adults.",
+    cautions:
+      "Uncommon but serious: total spinal, and intravascular injection causing seizures or cardiac arrest; tachycardia (with epinephrine) or growing T waves on the ECG suggest intravascular injection. Avoid in adults with a pilonidal cyst (the needle can carry bacteria into the epidural space). Check coagulation before a catheter (Jaffe 12.5); epidural and caudal catheters can cause urinary retention (Jaffe 12.6).",
+    sources: ["mm7-ch45", "jaffe6-12.4", "jaffe6-12.5", "jaffe6-12.6"],
+    related: [
+      "block-ilioinguinal",
+      "setup-pediatric-hernia",
+      "setup-hypospadias",
+      "setup-orchiopexy",
+      "setup-kasai",
+      "setup-tef-repair",
+      "setup-pda-ligation",
+      "setup-neonatal-lung-resection",
+      "setup-hemorrhoidectomy",
+    ],
+  },
 ];
 
 // H-38: where a block has structured fields (content/blockDetails.ts), they lead the quick view and the chapter's
@@ -673,7 +741,15 @@ export const blockEntries: Entry[] = blocks.map((b) => {
     ],
     learn: [
       ...(d
-        ? [{ title: "Technique (Morgan & Mikhail)", body: b.ultrasound }]
+        ? [
+            {
+              // Older pages keep M&M 7e ch 46 text here; newer ones (H-41) carry their own source's landmark text.
+              title: b.sources.includes("mm7-ch46")
+                ? "Technique (Morgan & Mikhail)"
+                : "Landmark technique",
+              body: b.ultrasound,
+            },
+          ]
         : []),
       { title: "Anatomy", body: b.anatomy },
       { title: "Complications and cautions", body: b.cautions },

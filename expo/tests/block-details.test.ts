@@ -17,13 +17,14 @@ test("every block detail belongs to a block and cites registered sources", () =>
     for (const s of d.sources) assert.ok(sources[s], `${id}: ${s}`);
   }
   assert.ok(Object.keys(blockDetails).length >= 21);
-  // PENG has no section in Barash 9e ch 36; it keeps its own sourced text.
+  // PENG and caudal (H-41, a neuraxial block from M&M 7e ch 45) have no section in Barash 9e ch 36; each keeps its own
+  // sourced text.
   assert.equal(
     blocks
       .filter((b) => !blockDetails[b.id])
       .map((b) => b.id)
       .join(),
-    "block-peng",
+    "block-peng,block-caudal",
   );
 });
 

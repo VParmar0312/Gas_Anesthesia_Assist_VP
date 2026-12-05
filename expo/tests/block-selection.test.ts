@@ -15,7 +15,7 @@ test("every option names a block that exists, with a reason and its source", () 
       assert.ok(ids.has(o.blockId), `${surgery}: ${o.blockId}`);
       assert.match(
         o.why,
-        /\((M&M 7e ch 46|Di Pietro 2025|D'Souza 2021)\)$/,
+        /\((M&M 7e ch 46|Barash 9e ch 36|Di Pietro 2025|D'Souza 2021)\)$/,
         `${surgery}: ${o.blockId}`,
       );
     }
