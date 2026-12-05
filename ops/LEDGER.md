@@ -24,7 +24,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
 | M. Case setup reference (Jaffe first) | 58 | 60 | In progress |
 | N. Guideline watch and content updates | 0 | 14 | Not started |
-| V. Verification of v1 content against the textbooks | 70 | 98 | In progress |
+| V. Verification of v1 content against the textbooks | 71 | 98 | In progress |
 | R. Continuous improvement loop | 0 | 3 | Not started |
 | K. Further ideation (evaluate and rank) | 1 | 17 | In progress |
 | L. Hardening and release | 0 | 17 | Not started; 2 blocked |
@@ -657,7 +657,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | V-calc Apfel PONV | done | commit 711d9c3; expo/utils/calculatorsV1.ts ponvV1; tests/calculators-v1.test.ts "PONV tab" | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections Risks 10–80% match; level cut-offs and 0–2 factor text corrected (Corrections); high-risk text kept |
 | V-calc Vasoactive drips | todo |  | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections |
 | V-calc Antibiotic prophylaxis | todo |  | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections |
-| V-calc Dantrolene arithmetic | todo |  | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections |
+| V-calc Dantrolene arithmetic | done | 43f8dd9; expo/utils/calculatorsV1.ts dantroleneV1; tests/calculators-v1.test.ts "V-calc dantrolene" | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections M&M 7e ch 52: 2.5 mg/kg q5 min, upper limit 10 mg/kg, 20 mg vials; matches, no change |
 | V-calc Pediatric ETT size and depth | todo |  | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections |
 | V-calc Pediatric LMA and blade | todo |  | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections |
 | V-calc Pediatric drug doses | todo |  | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections |
