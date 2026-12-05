@@ -43,7 +43,7 @@ fiftieth run, after the checks in §3 passed. Start new branches from `main`.
 **Owner side, in progress:** GAS2-15 (EAS), then GAS2-20 (Anthropic); GAS2-27 (unlabeled frames). Do not ask.
 **Content review:** `ops/TESTFLIGHT-REVIEW.md` (108 items).
 
-## 3. Starting checks (expected 2026-12-05, end of the forty-ninth run)
+## 3. Starting checks (expected 2026-12-05, end of the fiftieth run)
 
 ```sh
 cd expo
@@ -53,9 +53,9 @@ npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pa
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
 npm audit                      # 25 findings: 20 moderate, 5 high, 0 critical (B-06a needs Expo SDK upgrades; B-06e)
+npm run eval:plans             # rules-2026-12-05b: anesthesia 49, ageBand 52, setup 49, others 52 of 52
+npm run eval:deid              # 252/252, covered 196/196, 0 false positives
 cd ..
-npm run eval:plans             # (in expo/) rules-2026-12-05b: anesthesia 49, ageBand 52, setup 49, others 52 of 52
-npm run eval:deid              # (in expo/) 252/252, covered 196/196, 0 false positives
 python3 scripts/ledger.py summary   # 229 / 554
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
