@@ -24,7 +24,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
 | M. Case setup reference (Jaffe first) | 58 | 60 | In progress |
 | N. Guideline watch and content updates | 0 | 14 | Not started |
-| V. Verification of v1 content against the textbooks | 76 | 99 | In progress |
+| V. Verification of v1 content against the textbooks | 77 | 99 | In progress |
 | R. Continuous improvement loop | 0 | 3 | Not started |
 | K. Further ideation (evaluate and rank) | 1 | 17 | In progress |
 | L. Hardening and release | 0 | 17 | Not started; 2 blocked |
@@ -656,7 +656,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | V-calc Local anesthetic maximums | done | 524f321; expo/utils/calculatorsV1.ts localAnestheticV1; tests/calculators-v1.test.ts "V-calc local anesthetics" | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections M&M Table 16-3: 2 v1 values above book (ropi 3.5, chloro 14 with epi) at Barash caps for 70 kg; kept, TestFlight 120 |
 | V-calc MAC and age adjustment | done | 5f80eee; expo/utils/calculatorsV1.ts macV1; tests/calculators-v1.test.ts "V-calc MAC" | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections M&M 7e ch 8 Table 8-3 and 6%/decade match; iso 1.15 vs 1.2, N2O 104 vs 105; MAC-BAR not in chapter; no change |
 | V-calc Apfel PONV | done | commit 711d9c3; expo/utils/calculatorsV1.ts ponvV1; tests/calculators-v1.test.ts "PONV tab" | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections Risks 10–80% match; level cut-offs and 0–2 factor text corrected (Corrections); high-risk text kept |
-| V-calc Vasoactive drips | todo |  | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections |
+| V-calc Vasoactive drips | done | d51400e; expo/utils/calculatorsV1.ts dripV1; tests/calculators-v1.test.ts "V-calc drips" | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections Arithmetic exact; 5 of 8 ranges within books; NE upper 0.5 and NTG 0.1-3 differ (TestFlight 120); no change |
 | V-calc Antibiotic prophylaxis | todo |  | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections |
 | V-calc Dantrolene arithmetic | done | 43f8dd9; expo/utils/calculatorsV1.ts dantroleneV1; tests/calculators-v1.test.ts "V-calc dantrolene" | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections M&M 7e ch 52: 2.5 mg/kg q5 min, upper limit 10 mg/kg, 20 mg vials; matches, no change |
 | V-calc Pediatric ETT size and depth | todo |  | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections |
