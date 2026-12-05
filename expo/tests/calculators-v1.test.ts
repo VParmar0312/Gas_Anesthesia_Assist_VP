@@ -289,3 +289,23 @@ test("V-calc dantrolene: the card's arithmetic matches M&M 7e ch 52", () => {
   }
   assert.equal(Number(dantroleneV1(70).maxTotal) / 20, 35); // 10 mg/kg at 70 kg is 35 conventional vials
 });
+
+test("V-calc fluids: 4-2-1 and the fasting deficit match M&M 7e Table 51–3", () => {
+  assert.equal(fluidsV1(25, 0).hourlyRate, 65); // M&M's worked example: 40 + 20 + 5
+  const adult = fluidsV1(70, 8);
+  assert.equal(adult.hourlyRate, 110);
+  assert.equal(adult.npoDeficit, 880); // M&M: (40 + 20 + 50) mL/h × 8 h
+  assert.equal(fluidsV1(8, 0).hourlyRate, 32);
+  assert.equal(fluidsV1(15, 0).hourlyRate, 50);
+});
+
+test("V-calc blood: EBV and allowable blood loss against M&M 7e Table 51–5", () => {
+  // M&M's example: 85 kg woman, Hct 35% → 30%: EBV 65 mL/kg = 5525 mL (matches v1).
+  const woman = bloodV1(85, 40, "female", 35, 30);
+  assert.equal(woman.ebv, 5525);
+  // v1 ABL = EBV × (35 − 30) / 35 = 789 mL; M&M's 3 × red cell loss gives 828 mL (v1 is the lower, kept unchanged).
+  assert.equal(woman.abl, 789);
+  assert.ok(woman.abl <= 828);
+  assert.equal(bloodV1(5, 0.5, "male", 35, 25).ebv, 400); // infants 80 mL/kg in M&M and v1
+  assert.equal(bloodV1(70, 40, "male", 45, 30).ebv, 4900); // v1 70 mL/kg; M&M Table 51–5 gives 75 (V-calc-b)
+});

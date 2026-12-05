@@ -42,7 +42,11 @@ export function bodyWeightV1(weight: number, heightCm: number, gender: SexV1) {
   };
 }
 
-/** Fluids tab: 4-2-1 maintenance, NPO deficit = maintenance × hours, first hour half, second hour a quarter. */
+/**
+ * Fluids tab: 4-2-1 maintenance, NPO deficit = maintenance × hours, first hour half, second hour a quarter.
+ * Checked (V-calc, 5 Dec 2026) against M&M 7e ch 51, Table 51–3 (4, 2, 1 mL/kg/h) and its deficit rule (maintenance ×
+ * hours fasted; 70 kg for 8 h = 880 mL): both match. The half-then-quarter replacement schedule is not in the chapter.
+ */
 export function fluidsV1(weight: number, npoHours: number) {
   const hourlyRate =
     weight <= 10
@@ -61,7 +65,14 @@ export function fluidsV1(weight: number, npoHours: number) {
   };
 }
 
-/** Blood tab: EBV 80 / 75 / 70 / 65 mL/kg by age and sex; ABL = EBV × (Hct i − Hct min) / Hct i; Hgb ≈ Hct / 3. */
+/**
+ * Blood tab: EBV 80 / 75 / 70 / 65 mL/kg by age and sex; ABL = EBV × (Hct i − Hct min) / Hct i; Hgb ≈ Hct / 3.
+ * Checked (V-calc, 5 Dec 2026) against M&M 7e ch 51, Table 51–5: infants 80 and women 65 mL/kg match; M&M gives men
+ * 75 (v1 70, which Barash 9e ch 17 also uses as one blood volume), full-term neonates 85 and premature neonates 95
+ * (v1 80 for every age under 1), and no band for children. M&M's allowable blood loss is 3 × the red cell volume lost
+ * (EBV × (Hct i − Hct min) × 3) and Barash uses EBV × (Hct i − Hct min) / mean Hct; v1's form is the most conservative
+ * of the three. Unchanged pending attending review (TESTFLIGHT-REVIEW 119; ledger V-calc-b).
+ */
 export function bloodV1(
   weight: number,
   age: number,
