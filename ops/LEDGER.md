@@ -16,7 +16,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | B. Baseline, design system and UI/UX | 27 | 61 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 1 | 26 | In progress; 1 blocked |
 | D. Case log and ACGME filing | 39 | 50 | In progress; 1 blocked |
-| E. Paste-to-plan | 7 | 38 | In progress; 2 blocked |
+| E. Paste-to-plan | 7 | 39 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
 | G. Calculators | 41 | 45 | In progress; 1 blocked |
 | H. Regional anesthesia atlas | 34 | 43 | In progress |
@@ -271,6 +271,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | E-01 Paste-to-plan specification and output schema | done | commit a25aa58; ops/design/PASTE-TO-PLAN.md; expo/content/acgme/planOutput.ts; tests/plan-output.test.ts (3) | Six outputs; JSON schema; what is on-device vs model Six outputs: ACGME draft, private log, preparation and to-do, pre-filled calculators, risk scores, literature; plus clarifying questions. Thresholds still GAS2-07 (proposed) |
 | E-02 De-identifier module | done | commit 02ed3f1; expo/utils/deidentify.ts; tests/deidentify.test.ts (8) | ADR-002 §4; pure TypeScript; unit tests per identifier type Golden-set recall is E-03; native person-name pass (NLTagger) later |
 | E-03 De-identification golden set and recall report | todo |  | 200 synthetic snippets; thresholds per GAS2-07 |
+| E-03b Close the de-identification gaps measured in E-03 | todo |  | D-19 (2026-12-05, 50th): recall 210/252 (83.3%), below the proposed GAS2-07 99%. Misses: names with no title or cue word (35: "Garcia, 67M" case-list rows, "Maria Lopez 45 y/o", a first name alone) and month/day dates without a year (7: "moved to 4/15"). Options: cue-based month/day rule ("on", "to", "since"; must not flag TOF 4/4 or ratios), case-list row shape, and the native NLTagger person-name pass (ADR-002 §4, needs the EAS build). Measure with `npm run eval:deid`; no network feature ships until GAS2-07 is met |
 | E-04 Review screen (original vs de-identified) | todo |  | Counts, highlights, restore, mark missed |
 | E-05 Consent per AI feature | todo |  | App Store 5.1.2(i) |
 | E-06 On-device rules extraction baseline | done | commit be34e33; expo/content/acgme/parsePlan.ts; tests/parse-plan.test.ts (5); E-06d fields via parseCaseText | Procedure, ASA, age band, weight, height, airway plan, technique, attending; works offline. Also the parser for spoken Siri cases (B-29k, D-39): anesthesia type synonyms (CSE, combined spinal-epidural, epidural, spinal, GA, MAC, blocks), age in words or numbers → ACGME age category, procedure words → ACGME category Offline rules; procedure → setup ids (also M-05 paste-to-plan link); attending from keepNames only; accuracy on a golden set is E-07/E-09; free-text names without a cue word still need the native name pass (ADR-002) |

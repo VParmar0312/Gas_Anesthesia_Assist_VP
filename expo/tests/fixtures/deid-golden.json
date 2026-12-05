@@ -1,0 +1,2934 @@
+{
+ "about": "E-03 (D-09, ADR-002 §4): 200 synthetic snippets for de-identification recall, built by scripts/make_deid_golden.py (seeded). 160 contain invented identifiers whose exact spans are recorded; 40 are clinical text with none, to count false positives. Staff names are the resident's keep list: Ada Okafor, Ravi Menon, Lena Fischer. expectedByRules=false marks patterns the rules are known not to cover yet (a name with no title or cue word, a month/day date without a year); they are measured, not left out.",
+ "keepNames": [
+  "Ada Okafor",
+  "Ravi Menon",
+  "Lena Fischer"
+ ],
+ "snippets": [
+  {
+   "text": "Pt Maria Novak, 20 yo, for lap chole under CSE",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "FULL",
+     "text": "Maria Novak",
+     "start": 3,
+     "end": 14
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Patient name: Leila Sandoval. MRN 4094013. DOB 02/17/2001.",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "FULL",
+     "text": "Leila Sandoval",
+     "start": 14,
+     "end": 28
+    },
+    {
+     "type": "ID",
+     "key": "MRN",
+     "text": "4094013",
+     "start": 34,
+     "end": 41
+    },
+    {
+     "type": "DATE",
+     "key": "DOB",
+     "text": "02/17/2001",
+     "start": 47,
+     "end": 57
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Mrs. Castellanos in room 4, ASA 3, consented for hip fracture repair",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "LAST",
+     "text": "Castellanos",
+     "start": 5,
+     "end": 16
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Handoff: Mr. Eriksen, POD 1 after thyroidectomy, call his wife at (227) 611-8155",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "LAST",
+     "text": "Eriksen",
+     "start": 13,
+     "end": 20
+    },
+    {
+     "type": "CONTACT",
+     "key": "PHONE",
+     "text": "(227) 611-8155",
+     "start": 66,
+     "end": 80
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Ms Moreau (71F) NPO since 2200, for craniotomy",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "LAST",
+     "text": "Moreau",
+     "start": 3,
+     "end": 9
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Name - Kwame Kowalczyk, allergic to penicillin, for TKA",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "FULL",
+     "text": "Kwame Kowalczyk",
+     "start": 7,
+     "end": 22
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "MRN: 1730078, acct 35167003, scheduled May 24, 2026",
+   "identifiers": [
+    {
+     "type": "ID",
+     "key": "MRN",
+     "text": "1730078",
+     "start": 5,
+     "end": 12
+    },
+    {
+     "type": "ID",
+     "key": "ACCT",
+     "text": "35167003",
+     "start": 19,
+     "end": 27
+    },
+    {
+     "type": "DATE",
+     "key": "DATE",
+     "text": "May 24, 2026",
+     "start": 39,
+     "end": 51
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "DOB: 06/17/2003; seen in pre-op clinic April 22, 2026",
+   "identifiers": [
+    {
+     "type": "DATE",
+     "key": "DOB",
+     "text": "06/17/2003",
+     "start": 5,
+     "end": 15
+    },
+    {
+     "type": "DATE",
+     "key": "DATE",
+     "text": "April 22, 2026",
+     "start": 39,
+     "end": 53
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Lives at 8394 Harbor View St, NY 13941; daughter's phone (641) 292-1161",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "ADDR",
+     "text": "8394 Harbor View St",
+     "start": 9,
+     "end": 28
+    },
+    {
+     "type": "PLACE",
+     "key": "ZIP",
+     "text": "NY 13941",
+     "start": 30,
+     "end": 38
+    },
+    {
+     "type": "CONTACT",
+     "key": "PHONE",
+     "text": "(641) 292-1161",
+     "start": 57,
+     "end": 71
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Email from the patient (nora.51@examplemail.com) about fasting before ankle ORIF",
+   "identifiers": [
+    {
+     "type": "CONTACT",
+     "key": "EMAIL",
+     "text": "nora.51@examplemail.com",
+     "start": 24,
+     "end": 47
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "98 year old for ankle ORIF under GA with LMA",
+   "identifiers": [
+    {
+     "type": "AGE>89",
+     "key": "AGE90",
+     "text": "98",
+     "start": 0,
+     "end": 2
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Message sent through https://portal.example-health.org/msg/8448 about the CABG",
+   "identifiers": [
+    {
+     "type": "CONTACT",
+     "key": "URL",
+     "text": "https://portal.example-health.org/msg/8448",
+     "start": 21,
+     "end": 63
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Infusion pump serial SN173607X16; MAC for TURP",
+   "identifiers": [
+    {
+     "type": "ID",
+     "key": "SERIAL",
+     "text": "SN173607X16",
+     "start": 21,
+     "end": 32
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Label printed at workstation 10.208.29.51 for the C-section",
+   "identifiers": [
+    {
+     "type": "CONTACT",
+     "key": "IP",
+     "text": "10.208.29.51",
+     "start": 29,
+     "end": 41
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Born on 02/17/1942, 103 yo M for ankle ORIF",
+   "identifiers": [
+    {
+     "type": "DATE",
+     "key": "DOB",
+     "text": "02/17/1942",
+     "start": 8,
+     "end": 18
+    },
+    {
+     "type": "AGE>89",
+     "key": "AGE90",
+     "text": "103",
+     "start": 20,
+     "end": 23
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Follow-up 2026-06-07 with Dr. Okafor after VATS lobectomy",
+   "identifiers": [
+    {
+     "type": "DATE",
+     "key": "ISO",
+     "text": "2026-06-07",
+     "start": 10,
+     "end": 20
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Zara Takahashi 52 y/o for TURP under spinal",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "FULL",
+     "text": "Zara Takahashi",
+     "start": 0,
+     "end": 14
+    }
+   ],
+   "expectedByRules": false
+  },
+  {
+   "text": "Room 3: Hoffmann, 77M, C-section, GA with LMA",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "LAST",
+     "text": "Hoffmann",
+     "start": 8,
+     "end": 16
+    }
+   ],
+   "expectedByRules": false
+  },
+  {
+   "text": "Case list: Petrov, Priya | 2674914 | 10/26/1950 | CABG",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "LAST",
+     "text": "Petrov",
+     "start": 11,
+     "end": 17
+    },
+    {
+     "type": "NAME",
+     "key": "FIRST",
+     "text": "Priya",
+     "start": 19,
+     "end": 24
+    },
+    {
+     "type": "ID",
+     "key": "MRN",
+     "text": "2674914",
+     "start": 27,
+     "end": 34
+    },
+    {
+     "type": "DATE",
+     "key": "DOB",
+     "text": "10/26/1950",
+     "start": 37,
+     "end": 47
+    }
+   ],
+   "expectedByRules": false
+  },
+  {
+   "text": "Hannah is a 70-year-old with OSA for CABG",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "FIRST",
+     "text": "Hannah",
+     "start": 0,
+     "end": 6
+    }
+   ],
+   "expectedByRules": false
+  },
+  {
+   "text": "Surgery moved to 10/1 for the lap chole",
+   "identifiers": [
+    {
+     "type": "DATE",
+     "key": "MD",
+     "text": "10/1",
+     "start": 17,
+     "end": 21
+    }
+   ],
+   "expectedByRules": false
+  },
+  {
+   "text": "Pt Elena Kowalczyk, 58 yo, for hip fracture repair under GETA",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "FULL",
+     "text": "Elena Kowalczyk",
+     "start": 3,
+     "end": 18
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Patient name: James Quintana. MRN 2497059. DOB 04/20/1997.",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "FULL",
+     "text": "James Quintana",
+     "start": 14,
+     "end": 28
+    },
+    {
+     "type": "ID",
+     "key": "MRN",
+     "text": "2497059",
+     "start": 34,
+     "end": 41
+    },
+    {
+     "type": "DATE",
+     "key": "DOB",
+     "text": "04/20/1997",
+     "start": 47,
+     "end": 57
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Mrs. Quintana in room 4, ASA 3, consented for C-section",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "LAST",
+     "text": "Quintana",
+     "start": 5,
+     "end": 13
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Handoff: Mr. Fitzgerald, POD 1 after VATS lobectomy, call his wife at (610) 513-5076",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "LAST",
+     "text": "Fitzgerald",
+     "start": 13,
+     "end": 23
+    },
+    {
+     "type": "CONTACT",
+     "key": "PHONE",
+     "text": "(610) 513-5076",
+     "start": 70,
+     "end": 84
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Ms Hoffmann (72F) NPO since 2200, for thyroidectomy",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "LAST",
+     "text": "Hoffmann",
+     "start": 3,
+     "end": 11
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Name - Leila Alvarez, allergic to penicillin, for lap chole",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "FULL",
+     "text": "Leila Alvarez",
+     "start": 7,
+     "end": 20
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "MRN: 2576531, acct 32789063, scheduled April 28, 2026",
+   "identifiers": [
+    {
+     "type": "ID",
+     "key": "MRN",
+     "text": "2576531",
+     "start": 5,
+     "end": 12
+    },
+    {
+     "type": "ID",
+     "key": "ACCT",
+     "text": "32789063",
+     "start": 19,
+     "end": 27
+    },
+    {
+     "type": "DATE",
+     "key": "DATE",
+     "text": "April 28, 2026",
+     "start": 39,
+     "end": 53
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "DOB: 08/10/1950; seen in pre-op clinic May 27, 2026",
+   "identifiers": [
+    {
+     "type": "DATE",
+     "key": "DOB",
+     "text": "08/10/1950",
+     "start": 5,
+     "end": 15
+    },
+    {
+     "type": "DATE",
+     "key": "DATE",
+     "text": "May 27, 2026",
+     "start": 39,
+     "end": 51
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Lives at 4019 Harbor View Lane, NY 12471; daughter's phone (979) 910-6144",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "ADDR",
+     "text": "4019 Harbor View Lane",
+     "start": 9,
+     "end": 30
+    },
+    {
+     "type": "PLACE",
+     "key": "ZIP",
+     "text": "NY 12471",
+     "start": 32,
+     "end": 40
+    },
+    {
+     "type": "CONTACT",
+     "key": "PHONE",
+     "text": "(979) 910-6144",
+     "start": 59,
+     "end": 73
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Email from the patient (aisha.93@examplemail.com) about fasting before hip fracture repair",
+   "identifiers": [
+    {
+     "type": "CONTACT",
+     "key": "EMAIL",
+     "text": "aisha.93@examplemail.com",
+     "start": 24,
+     "end": 48
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "103 year old for CABG under CSE",
+   "identifiers": [
+    {
+     "type": "AGE>89",
+     "key": "AGE90",
+     "text": "103",
+     "start": 0,
+     "end": 3
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Message sent through https://portal.example-health.org/msg/7411 about the C-section",
+   "identifiers": [
+    {
+     "type": "CONTACT",
+     "key": "URL",
+     "text": "https://portal.example-health.org/msg/7411",
+     "start": 21,
+     "end": 63
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Infusion pump serial SN100943X14; spinal for TKA",
+   "identifiers": [
+    {
+     "type": "ID",
+     "key": "SERIAL",
+     "text": "SN100943X14",
+     "start": 21,
+     "end": 32
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Label printed at workstation 10.58.252.25 for the TURP",
+   "identifiers": [
+    {
+     "type": "CONTACT",
+     "key": "IP",
+     "text": "10.58.252.25",
+     "start": 29,
+     "end": 41
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Born on 08/12/1942, 99 yo M for CABG",
+   "identifiers": [
+    {
+     "type": "DATE",
+     "key": "DOB",
+     "text": "08/12/1942",
+     "start": 8,
+     "end": 18
+    },
+    {
+     "type": "AGE>89",
+     "key": "AGE90",
+     "text": "99",
+     "start": 20,
+     "end": 22
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Follow-up 2026-08-01 with Dr. Menon after craniotomy",
+   "identifiers": [
+    {
+     "type": "DATE",
+     "key": "ISO",
+     "text": "2026-08-01",
+     "start": 10,
+     "end": 20
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Leila Castellanos 53 y/o for lap chole under MAC",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "FULL",
+     "text": "Leila Castellanos",
+     "start": 0,
+     "end": 17
+    }
+   ],
+   "expectedByRules": false
+  },
+  {
+   "text": "Room 3: Kowalczyk, 43M, lap chole, spinal",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "LAST",
+     "text": "Kowalczyk",
+     "start": 8,
+     "end": 17
+    }
+   ],
+   "expectedByRules": false
+  },
+  {
+   "text": "Case list: Eriksen, Zara | 1278758 | 08/26/1995 | thyroidectomy",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "LAST",
+     "text": "Eriksen",
+     "start": 11,
+     "end": 18
+    },
+    {
+     "type": "NAME",
+     "key": "FIRST",
+     "text": "Zara",
+     "start": 20,
+     "end": 24
+    },
+    {
+     "type": "ID",
+     "key": "MRN",
+     "text": "1278758",
+     "start": 27,
+     "end": 34
+    },
+    {
+     "type": "DATE",
+     "key": "DOB",
+     "text": "08/26/1995",
+     "start": 37,
+     "end": 47
+    }
+   ],
+   "expectedByRules": false
+  },
+  {
+   "text": "Mateo is a 67-year-old with OSA for ankle ORIF",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "FIRST",
+     "text": "Mateo",
+     "start": 0,
+     "end": 5
+    }
+   ],
+   "expectedByRules": false
+  },
+  {
+   "text": "Surgery moved to 4/15 for the ankle ORIF",
+   "identifiers": [
+    {
+     "type": "DATE",
+     "key": "MD",
+     "text": "4/15",
+     "start": 17,
+     "end": 21
+    }
+   ],
+   "expectedByRules": false
+  },
+  {
+   "text": "Pt Samuel Moreau, 19 yo, for hip fracture repair under GETA",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "FULL",
+     "text": "Samuel Moreau",
+     "start": 3,
+     "end": 16
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Patient name: Ivan Hoffmann. MRN 8169347. DOB 10/04/1995.",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "FULL",
+     "text": "Ivan Hoffmann",
+     "start": 14,
+     "end": 27
+    },
+    {
+     "type": "ID",
+     "key": "MRN",
+     "text": "8169347",
+     "start": 33,
+     "end": 40
+    },
+    {
+     "type": "DATE",
+     "key": "DOB",
+     "text": "10/04/1995",
+     "start": 46,
+     "end": 56
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Mrs. Petrov in room 4, ASA 3, consented for VATS lobectomy",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "LAST",
+     "text": "Petrov",
+     "start": 5,
+     "end": 11
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Handoff: Mr. Novak, POD 1 after C-section, call his wife at (495) 898-9705",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "LAST",
+     "text": "Novak",
+     "start": 13,
+     "end": 18
+    },
+    {
+     "type": "CONTACT",
+     "key": "PHONE",
+     "text": "(495) 898-9705",
+     "start": 60,
+     "end": 74
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Ms Petrov (79F) NPO since 2200, for TKA",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "LAST",
+     "text": "Petrov",
+     "start": 3,
+     "end": 9
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Name - James Brennan, allergic to penicillin, for thyroidectomy",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "FULL",
+     "text": "James Brennan",
+     "start": 7,
+     "end": 20
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "MRN: 3069899, acct 14151727, scheduled May 11, 2026",
+   "identifiers": [
+    {
+     "type": "ID",
+     "key": "MRN",
+     "text": "3069899",
+     "start": 5,
+     "end": 12
+    },
+    {
+     "type": "ID",
+     "key": "ACCT",
+     "text": "14151727",
+     "start": 19,
+     "end": 27
+    },
+    {
+     "type": "DATE",
+     "key": "DATE",
+     "text": "May 11, 2026",
+     "start": 39,
+     "end": 51
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "DOB: 09/19/1987; seen in pre-op clinic April 6, 2026",
+   "identifiers": [
+    {
+     "type": "DATE",
+     "key": "DOB",
+     "text": "09/19/1987",
+     "start": 5,
+     "end": 15
+    },
+    {
+     "type": "DATE",
+     "key": "DATE",
+     "text": "April 6, 2026",
+     "start": 39,
+     "end": 52
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Lives at 2059 Harbor View Blvd, NY 14171; daughter's phone (851) 828-5371",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "ADDR",
+     "text": "2059 Harbor View Blvd",
+     "start": 9,
+     "end": 30
+    },
+    {
+     "type": "PLACE",
+     "key": "ZIP",
+     "text": "NY 14171",
+     "start": 32,
+     "end": 40
+    },
+    {
+     "type": "CONTACT",
+     "key": "PHONE",
+     "text": "(851) 828-5371",
+     "start": 59,
+     "end": 73
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Email from the patient (ivan.97@examplemail.com) about fasting before hip fracture repair",
+   "identifiers": [
+    {
+     "type": "CONTACT",
+     "key": "EMAIL",
+     "text": "ivan.97@examplemail.com",
+     "start": 24,
+     "end": 47
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "102 year old for TURP under CSE",
+   "identifiers": [
+    {
+     "type": "AGE>89",
+     "key": "AGE90",
+     "text": "102",
+     "start": 0,
+     "end": 3
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Message sent through https://portal.example-health.org/msg/4850 about the VATS lobectomy",
+   "identifiers": [
+    {
+     "type": "CONTACT",
+     "key": "URL",
+     "text": "https://portal.example-health.org/msg/4850",
+     "start": 21,
+     "end": 63
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Infusion pump serial SN786982X87; spinal for craniotomy",
+   "identifiers": [
+    {
+     "type": "ID",
+     "key": "SERIAL",
+     "text": "SN786982X87",
+     "start": 21,
+     "end": 32
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Label printed at workstation 10.45.218.235 for the thyroidectomy",
+   "identifiers": [
+    {
+     "type": "CONTACT",
+     "key": "IP",
+     "text": "10.45.218.235",
+     "start": 29,
+     "end": 42
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Born on 09/02/1935, 104 yo M for TURP",
+   "identifiers": [
+    {
+     "type": "DATE",
+     "key": "DOB",
+     "text": "09/02/1935",
+     "start": 8,
+     "end": 18
+    },
+    {
+     "type": "AGE>89",
+     "key": "AGE90",
+     "text": "104",
+     "start": 20,
+     "end": 23
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Follow-up 2026-07-14 with Dr. Okafor after lap chole",
+   "identifiers": [
+    {
+     "type": "DATE",
+     "key": "ISO",
+     "text": "2026-07-14",
+     "start": 10,
+     "end": 20
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Wei Novak 79 y/o for thyroidectomy under MAC",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "FULL",
+     "text": "Wei Novak",
+     "start": 0,
+     "end": 9
+    }
+   ],
+   "expectedByRules": false
+  },
+  {
+   "text": "Room 3: Takahashi, 26M, TURP, spinal",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "LAST",
+     "text": "Takahashi",
+     "start": 8,
+     "end": 17
+    }
+   ],
+   "expectedByRules": false
+  },
+  {
+   "text": "Case list: Novak, Yuki | 3744022 | 06/02/1977 | VATS lobectomy",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "LAST",
+     "text": "Novak",
+     "start": 11,
+     "end": 16
+    },
+    {
+     "type": "NAME",
+     "key": "FIRST",
+     "text": "Yuki",
+     "start": 18,
+     "end": 22
+    },
+    {
+     "type": "ID",
+     "key": "MRN",
+     "text": "3744022",
+     "start": 25,
+     "end": 32
+    },
+    {
+     "type": "DATE",
+     "key": "DOB",
+     "text": "06/02/1977",
+     "start": 35,
+     "end": 45
+    }
+   ],
+   "expectedByRules": false
+  },
+  {
+   "text": "Priya is a 42-year-old with OSA for CABG",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "FIRST",
+     "text": "Priya",
+     "start": 0,
+     "end": 5
+    }
+   ],
+   "expectedByRules": false
+  },
+  {
+   "text": "Surgery moved to 9/21 for the ankle ORIF",
+   "identifiers": [
+    {
+     "type": "DATE",
+     "key": "MD",
+     "text": "9/21",
+     "start": 17,
+     "end": 21
+    }
+   ],
+   "expectedByRules": false
+  },
+  {
+   "text": "Pt Nora Alvarez, 59 yo, for CABG under GETA",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "FULL",
+     "text": "Nora Alvarez",
+     "start": 3,
+     "end": 15
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Patient name: Omar Kowalczyk. MRN 4082725. DOB 12/16/2007.",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "FULL",
+     "text": "Omar Kowalczyk",
+     "start": 14,
+     "end": 28
+    },
+    {
+     "type": "ID",
+     "key": "MRN",
+     "text": "4082725",
+     "start": 34,
+     "end": 41
+    },
+    {
+     "type": "DATE",
+     "key": "DOB",
+     "text": "12/16/2007",
+     "start": 47,
+     "end": 57
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Mrs. Hoffmann in room 4, ASA 3, consented for craniotomy",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "LAST",
+     "text": "Hoffmann",
+     "start": 5,
+     "end": 13
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Handoff: Mr. Petrov, POD 1 after craniotomy, call his wife at (307) 905-8829",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "LAST",
+     "text": "Petrov",
+     "start": 13,
+     "end": 19
+    },
+    {
+     "type": "CONTACT",
+     "key": "PHONE",
+     "text": "(307) 905-8829",
+     "start": 62,
+     "end": 76
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Ms Fitzgerald (62F) NPO since 2200, for lap chole",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "LAST",
+     "text": "Fitzgerald",
+     "start": 3,
+     "end": 13
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Name - Diego Brennan, allergic to penicillin, for hip fracture repair",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "FULL",
+     "text": "Diego Brennan",
+     "start": 7,
+     "end": 20
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "MRN: 5777806, acct 52764697, scheduled November 24, 2026",
+   "identifiers": [
+    {
+     "type": "ID",
+     "key": "MRN",
+     "text": "5777806",
+     "start": 5,
+     "end": 12
+    },
+    {
+     "type": "ID",
+     "key": "ACCT",
+     "text": "52764697",
+     "start": 19,
+     "end": 27
+    },
+    {
+     "type": "DATE",
+     "key": "DATE",
+     "text": "November 24, 2026",
+     "start": 39,
+     "end": 56
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "DOB: 02/04/1983; seen in pre-op clinic October 4, 2026",
+   "identifiers": [
+    {
+     "type": "DATE",
+     "key": "DOB",
+     "text": "02/04/1983",
+     "start": 5,
+     "end": 15
+    },
+    {
+     "type": "DATE",
+     "key": "DATE",
+     "text": "October 4, 2026",
+     "start": 39,
+     "end": 54
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Lives at 8011 Maple St, NY 13373; daughter's phone (918) 942-9348",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "ADDR",
+     "text": "8011 Maple St",
+     "start": 9,
+     "end": 22
+    },
+    {
+     "type": "PLACE",
+     "key": "ZIP",
+     "text": "NY 13373",
+     "start": 24,
+     "end": 32
+    },
+    {
+     "type": "CONTACT",
+     "key": "PHONE",
+     "text": "(918) 942-9348",
+     "start": 51,
+     "end": 65
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Email from the patient (maria.77@examplemail.com) about fasting before VATS lobectomy",
+   "identifiers": [
+    {
+     "type": "CONTACT",
+     "key": "EMAIL",
+     "text": "maria.77@examplemail.com",
+     "start": 24,
+     "end": 48
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "103 year old for TKA under CSE",
+   "identifiers": [
+    {
+     "type": "AGE>89",
+     "key": "AGE90",
+     "text": "103",
+     "start": 0,
+     "end": 3
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Message sent through https://portal.example-health.org/msg/9841 about the CABG",
+   "identifiers": [
+    {
+     "type": "CONTACT",
+     "key": "URL",
+     "text": "https://portal.example-health.org/msg/9841",
+     "start": 21,
+     "end": 63
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Infusion pump serial SN894065X56; spinal for thyroidectomy",
+   "identifiers": [
+    {
+     "type": "ID",
+     "key": "SERIAL",
+     "text": "SN894065X56",
+     "start": 21,
+     "end": 32
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Label printed at workstation 10.134.171.53 for the hip fracture repair",
+   "identifiers": [
+    {
+     "type": "CONTACT",
+     "key": "IP",
+     "text": "10.134.171.53",
+     "start": 29,
+     "end": 42
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Born on 06/01/1998, 101 yo M for hip fracture repair",
+   "identifiers": [
+    {
+     "type": "DATE",
+     "key": "DOB",
+     "text": "06/01/1998",
+     "start": 8,
+     "end": 18
+    },
+    {
+     "type": "AGE>89",
+     "key": "AGE90",
+     "text": "101",
+     "start": 20,
+     "end": 23
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Follow-up 2026-01-10 with Dr. Menon after craniotomy",
+   "identifiers": [
+    {
+     "type": "DATE",
+     "key": "ISO",
+     "text": "2026-01-10",
+     "start": 10,
+     "end": 20
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Ivan Fitzgerald 74 y/o for CABG under CSE",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "FULL",
+     "text": "Ivan Fitzgerald",
+     "start": 0,
+     "end": 15
+    }
+   ],
+   "expectedByRules": false
+  },
+  {
+   "text": "Room 3: Okonkwo, 50M, thyroidectomy, MAC",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "LAST",
+     "text": "Okonkwo",
+     "start": 8,
+     "end": 15
+    }
+   ],
+   "expectedByRules": false
+  },
+  {
+   "text": "Case list: Hoffmann, Elena | 1097795 | 02/10/1994 | TURP",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "LAST",
+     "text": "Hoffmann",
+     "start": 11,
+     "end": 19
+    },
+    {
+     "type": "NAME",
+     "key": "FIRST",
+     "text": "Elena",
+     "start": 21,
+     "end": 26
+    },
+    {
+     "type": "ID",
+     "key": "MRN",
+     "text": "1097795",
+     "start": 29,
+     "end": 36
+    },
+    {
+     "type": "DATE",
+     "key": "DOB",
+     "text": "02/10/1994",
+     "start": 39,
+     "end": 49
+    }
+   ],
+   "expectedByRules": false
+  },
+  {
+   "text": "Aisha is a 25-year-old with OSA for hip fracture repair",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "FIRST",
+     "text": "Aisha",
+     "start": 0,
+     "end": 5
+    }
+   ],
+   "expectedByRules": false
+  },
+  {
+   "text": "Surgery moved to 8/27 for the thyroidectomy",
+   "identifiers": [
+    {
+     "type": "DATE",
+     "key": "MD",
+     "text": "8/27",
+     "start": 17,
+     "end": 21
+    }
+   ],
+   "expectedByRules": false
+  },
+  {
+   "text": "Pt Yuki Fitzgerald, 40 yo, for ankle ORIF under spinal",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "FULL",
+     "text": "Yuki Fitzgerald",
+     "start": 3,
+     "end": 18
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Patient name: Grace Lindqvist. MRN 9461699. DOB 02/07/1951.",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "FULL",
+     "text": "Grace Lindqvist",
+     "start": 14,
+     "end": 29
+    },
+    {
+     "type": "ID",
+     "key": "MRN",
+     "text": "9461699",
+     "start": 35,
+     "end": 42
+    },
+    {
+     "type": "DATE",
+     "key": "DOB",
+     "text": "02/07/1951",
+     "start": 48,
+     "end": 58
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Mrs. Takahashi in room 4, ASA 3, consented for TKA",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "LAST",
+     "text": "Takahashi",
+     "start": 5,
+     "end": 14
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Handoff: Mr. Takahashi, POD 1 after CABG, call his wife at (556) 897-7555",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "LAST",
+     "text": "Takahashi",
+     "start": 13,
+     "end": 22
+    },
+    {
+     "type": "CONTACT",
+     "key": "PHONE",
+     "text": "(556) 897-7555",
+     "start": 59,
+     "end": 73
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Ms Ibarra (31F) NPO since 2200, for craniotomy",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "LAST",
+     "text": "Ibarra",
+     "start": 3,
+     "end": 9
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Name - Priya Moreau, allergic to penicillin, for hip fracture repair",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "FULL",
+     "text": "Priya Moreau",
+     "start": 7,
+     "end": 19
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "MRN: 4952565, acct 69660496, scheduled January 6, 2026",
+   "identifiers": [
+    {
+     "type": "ID",
+     "key": "MRN",
+     "text": "4952565",
+     "start": 5,
+     "end": 12
+    },
+    {
+     "type": "ID",
+     "key": "ACCT",
+     "text": "69660496",
+     "start": 19,
+     "end": 27
+    },
+    {
+     "type": "DATE",
+     "key": "DATE",
+     "text": "January 6, 2026",
+     "start": 39,
+     "end": 54
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "DOB: 12/10/1998; seen in pre-op clinic April 13, 2026",
+   "identifiers": [
+    {
+     "type": "DATE",
+     "key": "DOB",
+     "text": "12/10/1998",
+     "start": 5,
+     "end": 15
+    },
+    {
+     "type": "DATE",
+     "key": "DATE",
+     "text": "April 13, 2026",
+     "start": 39,
+     "end": 53
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Lives at 3408 Oak Ridge Road, NY 10821; daughter's phone (282) 960-5997",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "ADDR",
+     "text": "3408 Oak Ridge Road",
+     "start": 9,
+     "end": 28
+    },
+    {
+     "type": "PLACE",
+     "key": "ZIP",
+     "text": "NY 10821",
+     "start": 30,
+     "end": 38
+    },
+    {
+     "type": "CONTACT",
+     "key": "PHONE",
+     "text": "(282) 960-5997",
+     "start": 57,
+     "end": 71
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Email from the patient (grace.99@examplemail.com) about fasting before VATS lobectomy",
+   "identifiers": [
+    {
+     "type": "CONTACT",
+     "key": "EMAIL",
+     "text": "grace.99@examplemail.com",
+     "start": 24,
+     "end": 48
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "92 year old for CABG under CSE",
+   "identifiers": [
+    {
+     "type": "AGE>89",
+     "key": "AGE90",
+     "text": "92",
+     "start": 0,
+     "end": 2
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Message sent through https://portal.example-health.org/msg/5555 about the ankle ORIF",
+   "identifiers": [
+    {
+     "type": "CONTACT",
+     "key": "URL",
+     "text": "https://portal.example-health.org/msg/5555",
+     "start": 21,
+     "end": 63
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Infusion pump serial SN366644X62; CSE for TKA",
+   "identifiers": [
+    {
+     "type": "ID",
+     "key": "SERIAL",
+     "text": "SN366644X62",
+     "start": 21,
+     "end": 32
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Label printed at workstation 10.250.245.119 for the ankle ORIF",
+   "identifiers": [
+    {
+     "type": "CONTACT",
+     "key": "IP",
+     "text": "10.250.245.119",
+     "start": 29,
+     "end": 43
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Born on 09/14/1941, 104 yo M for TURP",
+   "identifiers": [
+    {
+     "type": "DATE",
+     "key": "DOB",
+     "text": "09/14/1941",
+     "start": 8,
+     "end": 18
+    },
+    {
+     "type": "AGE>89",
+     "key": "AGE90",
+     "text": "104",
+     "start": 20,
+     "end": 23
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Follow-up 2026-11-12 with Dr. Menon after lap chole",
+   "identifiers": [
+    {
+     "type": "DATE",
+     "key": "ISO",
+     "text": "2026-11-12",
+     "start": 10,
+     "end": 20
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Olga Fitzgerald 63 y/o for C-section under CSE",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "FULL",
+     "text": "Olga Fitzgerald",
+     "start": 0,
+     "end": 15
+    }
+   ],
+   "expectedByRules": false
+  },
+  {
+   "text": "Room 3: Gallagher, 81M, VATS lobectomy, spinal",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "LAST",
+     "text": "Gallagher",
+     "start": 8,
+     "end": 17
+    }
+   ],
+   "expectedByRules": false
+  },
+  {
+   "text": "Case list: Castellanos, Grace | 9057544 | 03/11/1932 | lap chole",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "LAST",
+     "text": "Castellanos",
+     "start": 11,
+     "end": 22
+    },
+    {
+     "type": "NAME",
+     "key": "FIRST",
+     "text": "Grace",
+     "start": 24,
+     "end": 29
+    },
+    {
+     "type": "ID",
+     "key": "MRN",
+     "text": "9057544",
+     "start": 32,
+     "end": 39
+    },
+    {
+     "type": "DATE",
+     "key": "DOB",
+     "text": "03/11/1932",
+     "start": 42,
+     "end": 52
+    }
+   ],
+   "expectedByRules": false
+  },
+  {
+   "text": "Zara is a 27-year-old with OSA for craniotomy",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "FIRST",
+     "text": "Zara",
+     "start": 0,
+     "end": 4
+    }
+   ],
+   "expectedByRules": false
+  },
+  {
+   "text": "Surgery moved to 12/17 for the TKA",
+   "identifiers": [
+    {
+     "type": "DATE",
+     "key": "MD",
+     "text": "12/17",
+     "start": 17,
+     "end": 22
+    }
+   ],
+   "expectedByRules": false
+  },
+  {
+   "text": "Pt Mateo Okonkwo, 43 yo, for TKA under GETA",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "FULL",
+     "text": "Mateo Okonkwo",
+     "start": 3,
+     "end": 16
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Patient name: Leila Petrov. MRN 6235761. DOB 04/25/1993.",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "FULL",
+     "text": "Leila Petrov",
+     "start": 14,
+     "end": 26
+    },
+    {
+     "type": "ID",
+     "key": "MRN",
+     "text": "6235761",
+     "start": 32,
+     "end": 39
+    },
+    {
+     "type": "DATE",
+     "key": "DOB",
+     "text": "04/25/1993",
+     "start": 45,
+     "end": 55
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Mrs. Alvarez in room 4, ASA 3, consented for C-section",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "LAST",
+     "text": "Alvarez",
+     "start": 5,
+     "end": 12
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Handoff: Mr. Lindqvist, POD 1 after ankle ORIF, call his wife at (683) 851-7107",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "LAST",
+     "text": "Lindqvist",
+     "start": 13,
+     "end": 22
+    },
+    {
+     "type": "CONTACT",
+     "key": "PHONE",
+     "text": "(683) 851-7107",
+     "start": 65,
+     "end": 79
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Ms Moreau (33F) NPO since 2200, for lap chole",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "LAST",
+     "text": "Moreau",
+     "start": 3,
+     "end": 9
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Name - Zara Jankowski, allergic to penicillin, for hip fracture repair",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "FULL",
+     "text": "Zara Jankowski",
+     "start": 7,
+     "end": 21
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "MRN: 2694734, acct 61623799, scheduled April 11, 2026",
+   "identifiers": [
+    {
+     "type": "ID",
+     "key": "MRN",
+     "text": "2694734",
+     "start": 5,
+     "end": 12
+    },
+    {
+     "type": "ID",
+     "key": "ACCT",
+     "text": "61623799",
+     "start": 19,
+     "end": 27
+    },
+    {
+     "type": "DATE",
+     "key": "DATE",
+     "text": "April 11, 2026",
+     "start": 39,
+     "end": 53
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "DOB: 03/07/1931; seen in pre-op clinic July 26, 2026",
+   "identifiers": [
+    {
+     "type": "DATE",
+     "key": "DOB",
+     "text": "03/07/1931",
+     "start": 5,
+     "end": 15
+    },
+    {
+     "type": "DATE",
+     "key": "DATE",
+     "text": "July 26, 2026",
+     "start": 39,
+     "end": 52
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Lives at 9104 Oak Ridge St, NY 10135; daughter's phone (389) 980-9989",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "ADDR",
+     "text": "9104 Oak Ridge St",
+     "start": 9,
+     "end": 26
+    },
+    {
+     "type": "PLACE",
+     "key": "ZIP",
+     "text": "NY 10135",
+     "start": 28,
+     "end": 36
+    },
+    {
+     "type": "CONTACT",
+     "key": "PHONE",
+     "text": "(389) 980-9989",
+     "start": 55,
+     "end": 69
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Email from the patient (diego.72@examplemail.com) about fasting before thyroidectomy",
+   "identifiers": [
+    {
+     "type": "CONTACT",
+     "key": "EMAIL",
+     "text": "diego.72@examplemail.com",
+     "start": 24,
+     "end": 48
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "91 year old for CABG under GETA",
+   "identifiers": [
+    {
+     "type": "AGE>89",
+     "key": "AGE90",
+     "text": "91",
+     "start": 0,
+     "end": 2
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Message sent through https://portal.example-health.org/msg/2846 about the ankle ORIF",
+   "identifiers": [
+    {
+     "type": "CONTACT",
+     "key": "URL",
+     "text": "https://portal.example-health.org/msg/2846",
+     "start": 21,
+     "end": 63
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Infusion pump serial SN559050X87; GETA for hip fracture repair",
+   "identifiers": [
+    {
+     "type": "ID",
+     "key": "SERIAL",
+     "text": "SN559050X87",
+     "start": 21,
+     "end": 32
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Label printed at workstation 10.152.44.35 for the craniotomy",
+   "identifiers": [
+    {
+     "type": "CONTACT",
+     "key": "IP",
+     "text": "10.152.44.35",
+     "start": 29,
+     "end": 41
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Born on 09/24/2003, 91 yo M for C-section",
+   "identifiers": [
+    {
+     "type": "DATE",
+     "key": "DOB",
+     "text": "09/24/2003",
+     "start": 8,
+     "end": 18
+    },
+    {
+     "type": "AGE>89",
+     "key": "AGE90",
+     "text": "91",
+     "start": 20,
+     "end": 22
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Follow-up 2026-03-20 with Dr. Fischer after TURP",
+   "identifiers": [
+    {
+     "type": "DATE",
+     "key": "ISO",
+     "text": "2026-03-20",
+     "start": 10,
+     "end": 20
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Nora Okonkwo 25 y/o for ankle ORIF under GA with LMA",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "FULL",
+     "text": "Nora Okonkwo",
+     "start": 0,
+     "end": 12
+    }
+   ],
+   "expectedByRules": false
+  },
+  {
+   "text": "Room 3: Petrov, 60M, hip fracture repair, spinal",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "LAST",
+     "text": "Petrov",
+     "start": 8,
+     "end": 14
+    }
+   ],
+   "expectedByRules": false
+  },
+  {
+   "text": "Case list: Sandoval, Omar | 8583830 | 11/12/1933 | craniotomy",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "LAST",
+     "text": "Sandoval",
+     "start": 11,
+     "end": 19
+    },
+    {
+     "type": "NAME",
+     "key": "FIRST",
+     "text": "Omar",
+     "start": 21,
+     "end": 25
+    },
+    {
+     "type": "ID",
+     "key": "MRN",
+     "text": "8583830",
+     "start": 28,
+     "end": 35
+    },
+    {
+     "type": "DATE",
+     "key": "DOB",
+     "text": "11/12/1933",
+     "start": 38,
+     "end": 48
+    }
+   ],
+   "expectedByRules": false
+  },
+  {
+   "text": "Zara is a 31-year-old with OSA for VATS lobectomy",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "FIRST",
+     "text": "Zara",
+     "start": 0,
+     "end": 4
+    }
+   ],
+   "expectedByRules": false
+  },
+  {
+   "text": "Surgery moved to 2/26 for the TKA",
+   "identifiers": [
+    {
+     "type": "DATE",
+     "key": "MD",
+     "text": "2/26",
+     "start": 17,
+     "end": 21
+    }
+   ],
+   "expectedByRules": false
+  },
+  {
+   "text": "Pt Diego Gallagher, 34 yo, for lap chole under MAC",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "FULL",
+     "text": "Diego Gallagher",
+     "start": 3,
+     "end": 18
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Patient name: Hannah Jankowski. MRN 8342470. DOB 01/16/1968.",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "FULL",
+     "text": "Hannah Jankowski",
+     "start": 14,
+     "end": 30
+    },
+    {
+     "type": "ID",
+     "key": "MRN",
+     "text": "8342470",
+     "start": 36,
+     "end": 43
+    },
+    {
+     "type": "DATE",
+     "key": "DOB",
+     "text": "01/16/1968",
+     "start": 49,
+     "end": 59
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Mrs. Eriksen in room 4, ASA 3, consented for thyroidectomy",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "LAST",
+     "text": "Eriksen",
+     "start": 5,
+     "end": 12
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Handoff: Mr. Gallagher, POD 1 after TURP, call his wife at (774) 306-9303",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "LAST",
+     "text": "Gallagher",
+     "start": 13,
+     "end": 22
+    },
+    {
+     "type": "CONTACT",
+     "key": "PHONE",
+     "text": "(774) 306-9303",
+     "start": 59,
+     "end": 73
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Ms Hoffmann (84F) NPO since 2200, for TKA",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "LAST",
+     "text": "Hoffmann",
+     "start": 3,
+     "end": 11
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Name - Olga Rasmussen, allergic to penicillin, for lap chole",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "FULL",
+     "text": "Olga Rasmussen",
+     "start": 7,
+     "end": 21
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "MRN: 7687212, acct 93178905, scheduled July 5, 2026",
+   "identifiers": [
+    {
+     "type": "ID",
+     "key": "MRN",
+     "text": "7687212",
+     "start": 5,
+     "end": 12
+    },
+    {
+     "type": "ID",
+     "key": "ACCT",
+     "text": "93178905",
+     "start": 19,
+     "end": 27
+    },
+    {
+     "type": "DATE",
+     "key": "DATE",
+     "text": "July 5, 2026",
+     "start": 39,
+     "end": 51
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "DOB: 05/04/2004; seen in pre-op clinic October 11, 2026",
+   "identifiers": [
+    {
+     "type": "DATE",
+     "key": "DOB",
+     "text": "05/04/2004",
+     "start": 5,
+     "end": 15
+    },
+    {
+     "type": "DATE",
+     "key": "DATE",
+     "text": "October 11, 2026",
+     "start": 39,
+     "end": 55
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Lives at 6043 Harbor View Ave, NY 13555; daughter's phone (510) 313-9794",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "ADDR",
+     "text": "6043 Harbor View Ave",
+     "start": 9,
+     "end": 29
+    },
+    {
+     "type": "PLACE",
+     "key": "ZIP",
+     "text": "NY 13555",
+     "start": 31,
+     "end": 39
+    },
+    {
+     "type": "CONTACT",
+     "key": "PHONE",
+     "text": "(510) 313-9794",
+     "start": 58,
+     "end": 72
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Email from the patient (ivan.64@examplemail.com) about fasting before ankle ORIF",
+   "identifiers": [
+    {
+     "type": "CONTACT",
+     "key": "EMAIL",
+     "text": "ivan.64@examplemail.com",
+     "start": 24,
+     "end": 47
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "102 year old for lap chole under MAC",
+   "identifiers": [
+    {
+     "type": "AGE>89",
+     "key": "AGE90",
+     "text": "102",
+     "start": 0,
+     "end": 3
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Message sent through https://portal.example-health.org/msg/6692 about the craniotomy",
+   "identifiers": [
+    {
+     "type": "CONTACT",
+     "key": "URL",
+     "text": "https://portal.example-health.org/msg/6692",
+     "start": 21,
+     "end": 63
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Infusion pump serial SN591276X13; GETA for TKA",
+   "identifiers": [
+    {
+     "type": "ID",
+     "key": "SERIAL",
+     "text": "SN591276X13",
+     "start": 21,
+     "end": 32
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Label printed at workstation 10.222.190.183 for the ankle ORIF",
+   "identifiers": [
+    {
+     "type": "CONTACT",
+     "key": "IP",
+     "text": "10.222.190.183",
+     "start": 29,
+     "end": 43
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Born on 05/07/1935, 104 yo M for thyroidectomy",
+   "identifiers": [
+    {
+     "type": "DATE",
+     "key": "DOB",
+     "text": "05/07/1935",
+     "start": 8,
+     "end": 18
+    },
+    {
+     "type": "AGE>89",
+     "key": "AGE90",
+     "text": "104",
+     "start": 20,
+     "end": 23
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Follow-up 2026-09-16 with Dr. Fischer after ankle ORIF",
+   "identifiers": [
+    {
+     "type": "DATE",
+     "key": "ISO",
+     "text": "2026-09-16",
+     "start": 10,
+     "end": 20
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Diego Castellanos 70 y/o for ankle ORIF under GETA",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "FULL",
+     "text": "Diego Castellanos",
+     "start": 0,
+     "end": 17
+    }
+   ],
+   "expectedByRules": false
+  },
+  {
+   "text": "Room 3: Hoffmann, 31M, craniotomy, GA with LMA",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "LAST",
+     "text": "Hoffmann",
+     "start": 8,
+     "end": 16
+    }
+   ],
+   "expectedByRules": false
+  },
+  {
+   "text": "Case list: Novak, James | 7522257 | 03/12/1977 | lap chole",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "LAST",
+     "text": "Novak",
+     "start": 11,
+     "end": 16
+    },
+    {
+     "type": "NAME",
+     "key": "FIRST",
+     "text": "James",
+     "start": 18,
+     "end": 23
+    },
+    {
+     "type": "ID",
+     "key": "MRN",
+     "text": "7522257",
+     "start": 26,
+     "end": 33
+    },
+    {
+     "type": "DATE",
+     "key": "DOB",
+     "text": "03/12/1977",
+     "start": 36,
+     "end": 46
+    }
+   ],
+   "expectedByRules": false
+  },
+  {
+   "text": "Maria is a 78-year-old with OSA for lap chole",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "FIRST",
+     "text": "Maria",
+     "start": 0,
+     "end": 5
+    }
+   ],
+   "expectedByRules": false
+  },
+  {
+   "text": "Surgery moved to 7/28 for the thyroidectomy",
+   "identifiers": [
+    {
+     "type": "DATE",
+     "key": "MD",
+     "text": "7/28",
+     "start": 17,
+     "end": 21
+    }
+   ],
+   "expectedByRules": false
+  },
+  {
+   "text": "Pt Maria Novak, 69 yo, for C-section under GETA",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "FULL",
+     "text": "Maria Novak",
+     "start": 3,
+     "end": 14
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Patient name: Ivan Takahashi. MRN 7613569. DOB 01/01/1967.",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "FULL",
+     "text": "Ivan Takahashi",
+     "start": 14,
+     "end": 28
+    },
+    {
+     "type": "ID",
+     "key": "MRN",
+     "text": "7613569",
+     "start": 34,
+     "end": 41
+    },
+    {
+     "type": "DATE",
+     "key": "DOB",
+     "text": "01/01/1967",
+     "start": 47,
+     "end": 57
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Mrs. Kowalczyk in room 4, ASA 3, consented for TKA",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "LAST",
+     "text": "Kowalczyk",
+     "start": 5,
+     "end": 14
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Handoff: Mr. Fitzgerald, POD 1 after hip fracture repair, call his wife at (684) 946-8859",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "LAST",
+     "text": "Fitzgerald",
+     "start": 13,
+     "end": 23
+    },
+    {
+     "type": "CONTACT",
+     "key": "PHONE",
+     "text": "(684) 946-8859",
+     "start": 75,
+     "end": 89
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Ms Dubois (71F) NPO since 2200, for hip fracture repair",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "LAST",
+     "text": "Dubois",
+     "start": 3,
+     "end": 9
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Name - Hannah Quintana, allergic to penicillin, for lap chole",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "FULL",
+     "text": "Hannah Quintana",
+     "start": 7,
+     "end": 22
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "MRN: 9589665, acct 81035462, scheduled October 25, 2026",
+   "identifiers": [
+    {
+     "type": "ID",
+     "key": "MRN",
+     "text": "9589665",
+     "start": 5,
+     "end": 12
+    },
+    {
+     "type": "ID",
+     "key": "ACCT",
+     "text": "81035462",
+     "start": 19,
+     "end": 27
+    },
+    {
+     "type": "DATE",
+     "key": "DATE",
+     "text": "October 25, 2026",
+     "start": 39,
+     "end": 55
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "DOB: 01/09/1979; seen in pre-op clinic November 5, 2026",
+   "identifiers": [
+    {
+     "type": "DATE",
+     "key": "DOB",
+     "text": "01/09/1979",
+     "start": 5,
+     "end": 15
+    },
+    {
+     "type": "DATE",
+     "key": "DATE",
+     "text": "November 5, 2026",
+     "start": 39,
+     "end": 55
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Lives at 931 Maple Lane, NY 10281; daughter's phone (233) 764-9079",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "ADDR",
+     "text": "931 Maple Lane",
+     "start": 9,
+     "end": 23
+    },
+    {
+     "type": "PLACE",
+     "key": "ZIP",
+     "text": "NY 10281",
+     "start": 25,
+     "end": 33
+    },
+    {
+     "type": "CONTACT",
+     "key": "PHONE",
+     "text": "(233) 764-9079",
+     "start": 52,
+     "end": 66
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Email from the patient (priya.58@examplemail.com) about fasting before TKA",
+   "identifiers": [
+    {
+     "type": "CONTACT",
+     "key": "EMAIL",
+     "text": "priya.58@examplemail.com",
+     "start": 24,
+     "end": 48
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "104 year old for VATS lobectomy under GETA",
+   "identifiers": [
+    {
+     "type": "AGE>89",
+     "key": "AGE90",
+     "text": "104",
+     "start": 0,
+     "end": 3
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Message sent through https://portal.example-health.org/msg/8841 about the TKA",
+   "identifiers": [
+    {
+     "type": "CONTACT",
+     "key": "URL",
+     "text": "https://portal.example-health.org/msg/8841",
+     "start": 21,
+     "end": 63
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Infusion pump serial SN595287X88; GA with LMA for ankle ORIF",
+   "identifiers": [
+    {
+     "type": "ID",
+     "key": "SERIAL",
+     "text": "SN595287X88",
+     "start": 21,
+     "end": 32
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "67M for lap chole, ASA 3, GETA, OSA on CPAP, BMI 38",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "BP 132/84, HR 72, SpO2 97% on room air, T 36.8",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Rocuronium 0.6 mg/kg, sugammadex 2 mg/kg if TOF 2 or more",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "5'10\" 82 kg, Mallampati 3, thyromental distance 5 cm",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Hgb 9.8, Plt 142, INR 1.4, Cr 1.2, K 4.1",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Spinal at L3-4 with 12 mg hyperbaric bupivacaine and 100 mcg morphine",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Thoracic epidural T6-7, test dose lidocaine 1.5% with epi 1:200,000",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "EF 35%, moderate MR, RVSP 45 mmHg on TTE from last year",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "ACDF C5-6 with neuromonitoring, keep MAP above 80",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "G2P1 at 39 weeks for repeat cesarean under spinal",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "POD 2 after TKA, adductor canal catheter running at 8 mL/h",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "NPO since 0200, last clear fluids 0530, start time 0730 in OR 12",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Case 3 of 5 in room 4, turnover 30 min",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Dr. Okafor is the attending; plan GA with ETT 7.0",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Attending Dr Menon wants an arterial line before induction",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Dexmedetomidine 0.5 mcg/kg/h, ketamine 0.25 mg/kg bolus",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "TEE: LVEF 55%, no wall motion abnormality, trace AI",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "ASA 4E, rapid sequence with succinylcholine 1.5 mg/kg",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Pediatric: 18 kg, ETT 5.0 cuffed at 15 cm at the lip",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Interscalene block with 15 mL ropivacaine 0.5%",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "PONV score 3 of 4: dexamethasone 4 mg and ondansetron 4 mg",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Two 18 G IVs, type and screen sent, 2 units crossmatched",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Hx: HTN, DM2 on metformin, CKD 3a, prior anesthesia uneventful in 2019",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Fentanyl 50 mcg q5 min PRN in PACU, max 200 mcg",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Labor epidural at 4 cm, bupivacaine 0.0625% with fentanyl 2 mcg/mL at 10 mL/h",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "TAP blocks bilateral, 20 mL each of ropivacaine 0.25%",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Craniotomy: mannitol 0.5 g/kg, keep PaCO2 35, head up 30 degrees",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "AAA 6.2 cm, EVAR planned, cell saver available",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Glucose 182, insulin infusion per protocol, recheck in 1 h",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Pyloromyotomy, 4.2 kg, 5 weeks old, RSI after NG suction",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Dr. Fischer to supervise; Lena Fischer prefers propofol TIVA",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Extubated in OR, Aldrete 9, to PACU on 2 L nasal cannula",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Weight 70 kg, height 175 cm, IBW 70.5 kg",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Hip fracture, 88 yo F, fascia iliaca block then spinal",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "QTc 468 ms on ECG, avoid droperidol",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Train-of-four 4 of 4, ratio above 0.9 before extubation",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Plan B: video laryngoscope, bougie, LMA size 4",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "MAP 65 target, norepinephrine 0.05 mcg/kg/min",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Ankle block with 25 mL total, popliteal catheter not needed",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Turn off volatile at skin closure, aim for wake-up in 10 minutes",
+   "identifiers": [],
+   "expectedByRules": true
+  }
+ ]
+}
