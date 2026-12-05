@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-05, fifty-first run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-05, fifty-second run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -23,32 +23,32 @@ studio-hq PORTFOLIO and OWNER-QUEUE, and tell me the next row.
 
 ## 2. Where things stand
 
-Run `python3 scripts/ledger.py summary` for the live table. On 5 December 2026 (end of the fifty-first run): **231
+Run `python3 scripts/ledger.py summary` for the live table. On 5 December 2026 (end of the fifty-second run): **245
 of 556 rows done** (A 7/7, 0 8/8, B 27/61 with B-29b in progress, C 1/26, D 39/51, E 12/39 with E-06e in progress, G 41/45, H 34/43 with
-H-39 blocked on the owner, K 1/17, M 58/60 with M-05 in progress, V 3/98; the rest not started).
+H-39 blocked on the owner, K 1/17, M 58/60 with M-05 in progress, V 17/98; the rest not started).
 
 **Branch:** `main` holds all work (D-33): fast-forwarded to `claude/zen-hamilton-kczdm1` at the end of the
-fifty-first run, after the checks in §3 passed. Start new branches from `main`.
+fifty-second run, after the checks in §3 passed. Start new branches from `main`.
 
-**This run (no new owner answers):** App Store ID 6759681611 recorded in AGENTS.md (owner shared the listing URL); L-17 reads the live listing from the research environment. E-05 consent per AI feature (content/aiConsent.ts: disclosures, per-version consent, canSend gate; Preferences → AI features says nothing is sent in this version). E-06b: Paste a plan asks for any missing ASA, age band, technique (and site and attending for a first-time user), then adds a planned case to tonight's board; Log all ready then Submit (content/acgme/planToCase.ts). Found: tonight's board defaults ASA 2 and age band 12–65 and logs them unconfirmed (D-33a, owner item GAS2-28).
+**This run (no new owner answers):** Phase V started in earnest: 14 v1 drug monographs checked against M&M 7e ch 9–10 and Barash 9e ch 19–20 (content/drugChecks.ts: what the books say beside the v1 text, unverified statements listed, corrections applied by checkedDrugs while drugs.v1.ts stays verbatim). Two corrections (Corrections table): propofol maintenance infusion and etomidate interactions. Meperidine shivering dose and the unverified statements go to attendings (TESTFLIGHT-REVIEW 109). scripts/ledger.py now prefers an exact Item match when one row name starts another.
 
-`content/caseSetups.ts` holds **455** setups. TESTFLIGHT-REVIEW has 108 items.
+`content/caseSetups.ts` holds **455** setups. TESTFLIGHT-REVIEW has 109 items.
 
 **Siri status:** unchanged: TypeScript core done; B-29b in progress; B-29c onward waits on B-03c and EAS (GAS2-15).
 
 **Open with partial sources:** G-03, G-28 (GAS2-25), G-39a. **Blocked:** G-31 (HQ-02), H-39 (GAS2-27, owner this week).
 
-**Next rows:** E-06a dictated pre-charting (device half: transcript into the same review and parser), E-06e rest (caudal after TESTFLIGHT-REVIEW 108), D-33a once GAS2-28 is answered, H-03b and L-17 in the research environment, M-05 rest after E-19/J-K01. Read section text from raw pdftotext with `scratchpad/jaffe/rng.sh` (recreate if the scratchpad was cleared). H-37 still needs a size decision. M-05, H-01, H-03b, H-28, H-30 to H-32 remain; Phase E's model half waits on C (proxy, D-36). C waits on the owner (D-36). Filing needs D-22 → B-03c → EAS.
+**Next rows:** V-drug in chapter batches: NMBs and reversal (M&M ch 11 is in the scratch file 308_, Barash ch 22? check REFERENCE-INDEX), then vasopressors/antihypertensives (M&M ch 14–15), volatiles (M&M ch 8), antiemetics; E-06a dictated pre-charting; D-33a after GAS2-28; H-03b and L-17 in the research environment. Read section text from raw pdftotext with `scratchpad/jaffe/rng.sh` (recreate if the scratchpad was cleared). H-37 still needs a size decision. M-05, H-01, H-03b, H-28, H-30 to H-32 remain; Phase E's model half waits on C (proxy, D-36). C waits on the owner (D-36). Filing needs D-22 → B-03c → EAS.
 
 **Owner side, in progress:** GAS2-15 (EAS), then GAS2-20 (Anthropic); GAS2-27 (unlabeled frames). Do not ask.
-**Content review:** `ops/TESTFLIGHT-REVIEW.md` (108 items).
+**Content review:** `ops/TESTFLIGHT-REVIEW.md` (109 items).
 
-## 3. Starting checks (expected 2026-12-05, end of the fifty-first run)
+## 3. Starting checks (expected 2026-12-05, end of the fifty-second run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 487 of 487 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 490 of 490 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
@@ -56,7 +56,7 @@ npm audit                      # 25 findings: 20 moderate, 5 high, 0 critical (B
 npm run eval:plans             # rules-2026-12-05b: anesthesia 49, ageBand 52, setup 49, others 52 of 52
 npm run eval:deid              # 252/252, covered 196/196, 0 false positives
 cd ..
-python3 scripts/ledger.py summary   # 231 / 556
+python3 scripts/ledger.py summary   # 245 / 556
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
@@ -98,6 +98,7 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
 
 ## 6. Lessons learned
 
+- 2026-12-05 (52nd): V-drug method that worked: batch drugs by textbook chapter (one M&M chapter plus the matching Barash chapter covers 6–8 drugs); M&M dose tables are images on the page after their caption, so find them with `pdfimages -list` and read the rendered page; change a v1 value only when the books contradict it (both books, ideally), otherwise show the book's range beside it and list what neither book addresses. Record each drug in `content/drugChecks.ts`; never edit `content/appstore/drugs.v1.ts`. A `drugChecks` entry with empty corrections still makes `checkedDrug` return a copy, so tests of the pass-through must use a drug with no entry. Python heredocs that write TypeScript turn `\"` into `"`: use typographic quotes in such strings.
 - 2026-12-05 (51st): a consent screen must not promise what is not built: E-05 shows each disclosure only once the feature is live and the provider facts are verified (C-16), and until then says plainly that nothing is sent. When a new flow reuses an older one (pasted plan → tonight's board), check how the older one fills missing fields: the board's silent defaults (D-33a) were only visible by reading `planFromLines` and `readyToLog` together. Test a first-time user (no earlier case, so no default site or attending) in the browser, not only the logic.
 - 2026-12-05 (50th): write a golden set's expected answers before the first run and commit the first measurement as the floor; then fix gaps under a separate row with before and after numbers, and say in the test which rules were written after seeing the set. For de-identification, also write a small held-out set before adding rules, and run the detector over Gas's own library text (no identifiers in it) to count false positives: that check found two rule bugs (FiO2 read as the name "Fi"; hyphenated syndrome lists) that both golden sets missed. When an expected answer turns out wrong, correct it only with a cited reason and log the question (caudal = epidural, M&M ch 45; TESTFLIGHT-REVIEW 108).
 - 2026-12-05 (49th): `npm audit fix` can rewrite the lockfile with nested majors (here React Native 0.88 and Metro 0.87 under `react-native/`) while the audit count stays the same; diff the lockfile's versions before keeping any audit fix, and prefer `npm update <pkg>` for an in-range patch. A Python helper that appends to a multi-line `related: [...]` list after `rstrip()` produced `"x",, "y"` (array holes, shown by Prettier as lone `,` lines); grep the diff for `^\+\s*,$` after such edits. Exact-list tests (blocks without Barash fields, allowed selection sources) must be extended, with a comment, when a row adds a legitimate new member; that is not weakening a test. Barash 9e ch 39's post-bypass infusion list prints epinephrine 0.1–1 µg/kg/min; treat book dose lists like Jaffe's and leave out a range that looks ten times off.
