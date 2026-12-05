@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-05, fiftieth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-05, fifty-first run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -23,14 +23,14 @@ studio-hq PORTFOLIO and OWNER-QUEUE, and tell me the next row.
 
 ## 2. Where things stand
 
-Run `python3 scripts/ledger.py summary` for the live table. On 5 December 2026 (end of the fiftieth run): **229
-of 554 rows done** (A 7/7, 0 8/8, B 27/61 with B-29b in progress, C 1/26, D 39/50, E 10/39 with E-06e in progress, G 41/45, H 34/43 with
+Run `python3 scripts/ledger.py summary` for the live table. On 5 December 2026 (end of the fifty-first run): **231
+of 556 rows done** (A 7/7, 0 8/8, B 27/61 with B-29b in progress, C 1/26, D 39/51, E 12/39 with E-06e in progress, G 41/45, H 34/43 with
 H-39 blocked on the owner, K 1/17, M 58/60 with M-05 in progress, V 3/98; the rest not started).
 
 **Branch:** `main` holds all work (D-33): fast-forwarded to `claude/zen-hamilton-kczdm1` at the end of the
-fiftieth run, after the checks in §3 passed. Start new branches from `main`.
+fifty-first run, after the checks in §3 passed. Start new branches from `main`.
 
-**This run (no new owner answers):** Paste-to-plan, on the device: E-06 plan parser (weight, height, procedure matched to the 455 setups, attending from the resident's own list; content/acgme/parsePlan.ts); E-07 golden set of 52 synthetic plans with answers written before the first run and E-09 harness (content/acgme/planEval.ts, npm run eval:plans): anesthesia 49, age band 52, setup 49, other fields 52 of 52; E-06e part (90+ ages, age-aware setup choice); E-01 spec and output schema (ops/design/PASTE-TO-PLAN.md, content/acgme/planOutput.ts); E-03 de-identification golden set (200 snippets) and E-03b rules for names with no cue word and month/day dates: recall 210 → 252 of 252, held-out 8 → 27 of 27, library false positives 81 → 128 in 287,384 words; E-04 review screen and Plan → Paste a plan (app/paste-plan.tsx). TESTFLIGHT-REVIEW 108 (how a caudal is logged).
+**This run (no new owner answers):** App Store ID 6759681611 recorded in AGENTS.md (owner shared the listing URL); L-17 reads the live listing from the research environment. E-05 consent per AI feature (content/aiConsent.ts: disclosures, per-version consent, canSend gate; Preferences → AI features says nothing is sent in this version). E-06b: Paste a plan asks for any missing ASA, age band, technique (and site and attending for a first-time user), then adds a planned case to tonight's board; Log all ready then Submit (content/acgme/planToCase.ts). Found: tonight's board defaults ASA 2 and age band 12–65 and logs them unconfirmed (D-33a, owner item GAS2-28).
 
 `content/caseSetups.ts` holds **455** setups. TESTFLIGHT-REVIEW has 108 items.
 
@@ -38,17 +38,17 @@ fiftieth run, after the checks in §3 passed. Start new branches from `main`.
 
 **Open with partial sources:** G-03, G-28 (GAS2-25), G-39a. **Blocked:** G-31 (HQ-02), H-39 (GAS2-27, owner this week).
 
-**Next rows:** E-06e rest (caudal after TESTFLIGHT-REVIEW 108; VATS/AVR term choice); E-05 consent per AI feature; E-06b plan → ACGME pre-fill (device half can start: devicePlanOutput into the quick-log draft); H-03b images (research environment); M-05 rest after E-19/J-K01. Read section text from raw pdftotext with `scratchpad/jaffe/rng.sh` (recreate if the scratchpad was cleared). H-37 still needs a size decision. M-05, H-01, H-03b, H-28, H-30 to H-32 remain; Phase E's model half waits on C (proxy, D-36). C waits on the owner (D-36). Filing needs D-22 → B-03c → EAS.
+**Next rows:** E-06a dictated pre-charting (device half: transcript into the same review and parser), E-06e rest (caudal after TESTFLIGHT-REVIEW 108), D-33a once GAS2-28 is answered, H-03b and L-17 in the research environment, M-05 rest after E-19/J-K01. Read section text from raw pdftotext with `scratchpad/jaffe/rng.sh` (recreate if the scratchpad was cleared). H-37 still needs a size decision. M-05, H-01, H-03b, H-28, H-30 to H-32 remain; Phase E's model half waits on C (proxy, D-36). C waits on the owner (D-36). Filing needs D-22 → B-03c → EAS.
 
 **Owner side, in progress:** GAS2-15 (EAS), then GAS2-20 (Anthropic); GAS2-27 (unlabeled frames). Do not ask.
 **Content review:** `ops/TESTFLIGHT-REVIEW.md` (108 items).
 
-## 3. Starting checks (expected 2026-12-05, end of the fiftieth run)
+## 3. Starting checks (expected 2026-12-05, end of the fifty-first run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 479 of 479 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 487 of 487 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
@@ -56,7 +56,7 @@ npm audit                      # 25 findings: 20 moderate, 5 high, 0 critical (B
 npm run eval:plans             # rules-2026-12-05b: anesthesia 49, ageBand 52, setup 49, others 52 of 52
 npm run eval:deid              # 252/252, covered 196/196, 0 false positives
 cd ..
-python3 scripts/ledger.py summary   # 229 / 554
+python3 scripts/ledger.py summary   # 231 / 556
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
@@ -98,6 +98,7 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
 
 ## 6. Lessons learned
 
+- 2026-12-05 (51st): a consent screen must not promise what is not built: E-05 shows each disclosure only once the feature is live and the provider facts are verified (C-16), and until then says plainly that nothing is sent. When a new flow reuses an older one (pasted plan → tonight's board), check how the older one fills missing fields: the board's silent defaults (D-33a) were only visible by reading `planFromLines` and `readyToLog` together. Test a first-time user (no earlier case, so no default site or attending) in the browser, not only the logic.
 - 2026-12-05 (50th): write a golden set's expected answers before the first run and commit the first measurement as the floor; then fix gaps under a separate row with before and after numbers, and say in the test which rules were written after seeing the set. For de-identification, also write a small held-out set before adding rules, and run the detector over Gas's own library text (no identifiers in it) to count false positives: that check found two rule bugs (FiO2 read as the name "Fi"; hyphenated syndrome lists) that both golden sets missed. When an expected answer turns out wrong, correct it only with a cited reason and log the question (caudal = epidural, M&M ch 45; TESTFLIGHT-REVIEW 108).
 - 2026-12-05 (49th): `npm audit fix` can rewrite the lockfile with nested majors (here React Native 0.88 and Metro 0.87 under `react-native/`) while the audit count stays the same; diff the lockfile's versions before keeping any audit fix, and prefer `npm update <pkg>` for an in-range patch. A Python helper that appends to a multi-line `related: [...]` list after `rstrip()` produced `"x",, "y"` (array holes, shown by Prettier as lone `,` lines); grep the diff for `^\+\s*,$` after such edits. Exact-list tests (blocks without Barash fields, allowed selection sources) must be extended, with a comment, when a row adds a legitimate new member; that is not weakening a test. Barash 9e ch 39's post-bypass infusion list prints epinephrine 0.1–1 µg/kg/min; treat book dose lists like Jaffe's and leave out a range that looks ten times off.
 - 2026-12-04 (48th, later): `DRIVE-FILES.csv` lists 12.5 only under `2448_`, but 12.5 runs on into `2591_` (CDH to bariatric, lines 1–3161), which also holds 12.6 and the start of 12.7; check the next file's headings before closing a row. Jaffe's 12.x sections sometimes defer the anesthetic plan to another section (orchiopexy → 12.6; DORV → the matching lesion; Glenn/Fontan intraop text points to itself): build from the referenced section and log it in TESTFLIGHT-REVIEW.
