@@ -16,7 +16,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | B. Baseline, design system and UI/UX | 27 | 61 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 1 | 26 | In progress; 1 blocked |
 | D. Case log and ACGME filing | 39 | 50 | In progress; 1 blocked |
-| E. Paste-to-plan | 4 | 38 | In progress; 2 blocked |
+| E. Paste-to-plan | 6 | 38 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
 | G. Calculators | 41 | 45 | In progress; 1 blocked |
 | H. Regional anesthesia atlas | 34 | 43 | In progress |
@@ -279,9 +279,9 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | E-06a Dictated pre-charting | todo |  | Resident talks through PMH, PSH, social, prior anesthetics and the plan while reading the chart; on-device transcription; de-identified; Claude turns it into a structured plan (D-16, D-18) |
 | E-06b Plan → ACGME pre-fill with one Submit | todo |  | D-13, D-18: the pasted or dictated plan becomes a ready ACGME case; after the case the resident only taps Submit |
 | E-06c Heads-up from the institution | todo |  | Attending preferences and other residents' shared notes for the same attending and case type shown on the plan (D-18) |
-| E-07 Golden set of ≥ 50 synthetic case plans | todo |  | Normal, boundary, invalid, out-of-scope; expected outputs; also the research-lab paper dataset |
+| E-07 Golden set of ≥ 50 synthetic case plans | done | commit 2cd711e; expo/tests/fixtures/plan-golden.json (52: normal 32, boundary 10, invalid 5, out-of-scope 5); tests/plan-golden.test.ts | Normal, boundary, invalid, out-of-scope; expected outputs; also the research-lab paper dataset Expected answers written before the first run; clinician approval is E-08 (blocked, GAS2-14); research-lab paper dataset not added (none identified) |
 | E-08 Clinician approval of the golden set | blocked |  | GAS2-14: named clinician reviewer (CLINICAL-CONTENT §9.1) |
-| E-09 Evaluation harness with per-field accuracy | todo |  | Model and prompt version recorded; re-run on every change |
+| E-09 Evaluation harness with per-field accuracy | done | commit 2cd711e; expo/content/acgme/planEval.ts, planExtractors.ts; npm run eval:plans; rules-2026-12-05: anesthesia 49/52, ageBand 51/52, setup 48/52, asa/emergency/category/weight/height/attending 52/52 | Model and prompt version recorded; re-run on every change Runs on every npm test with floors; extractor name and version in each report; an LLM extractor plugs in as another Extractor |
 | E-10 Model extraction v1 through the proxy | todo |  | Schema-validated; pasted text as data, never as instructions |
 | E-11 Refusal, out-of-scope and injection tests | todo |  |  |
 | E-12 Output 1: ACGME log draft | todo |  | Mapped to rules.v1 categories |
