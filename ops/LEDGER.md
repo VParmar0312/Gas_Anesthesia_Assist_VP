@@ -24,7 +24,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
 | M. Case setup reference (Jaffe first) | 58 | 60 | In progress |
 | N. Guideline watch and content updates | 0 | 14 | Not started |
-| V. Verification of v1 content against the textbooks | 68 | 98 | In progress |
+| V. Verification of v1 content against the textbooks | 70 | 98 | In progress |
 | R. Continuous improvement loop | 0 | 3 | Not started |
 | K. Further ideation (evaluate and rank) | 1 | 17 | In progress |
 | L. Hardening and release | 0 | 17 | Not started; 2 blocked |
@@ -647,8 +647,8 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | V-drug Acetaminophen IV | done | b9d1742; expo/content/drugChecks.ts; tests/drug-checks.test.ts | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections Barash ch 55 1000 mg q6h over 15 min above 50 kg; M&M ch 10 hepatotoxicity; no contradiction |
 | V-drug Gabapentin | done | b9d1742; expo/content/drugChecks.ts; tests/drug-checks.test.ts; LEDGER Corrections | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections Corrected: 600-1200 mg -> no more than 300 mg in opioid-naive (Barash ch 55, Table 55-6) |
 | V-drug Ketamine (analgesic) | done | b9d1742; expo/content/drugChecks.ts; tests/drug-checks.test.ts | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections Barash ch 55 ASRA low dose <=0.35 mg/kg, <=1 mg/kg/h; M&M ch 9; no contradiction |
-| V-drug Albuterol | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
-| V-drug Ipratropium | todo |  | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections |
+| V-drug Albuterol | done | 2484e96; expo/content/drugChecks.ts; tests/drug-checks.test.ts | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections Stoelting 6e ch 25 + Barash ch 13; no contradiction; doses not in chapters |
+| V-drug Ipratropium | done | 2484e96; expo/content/drugChecks.ts; tests/drug-checks.test.ts | Cross-check v1 dose, pediatric dose, onset, duration, mechanism, cautions against M&M 7e, Stoelting 6e, Barash 9e (and the label); add the citation; log any change in Corrections M&M ch 13 0.5 mg neb with albuterol; Stoelting ch 25; no contradiction |
 | V-calc Body weights and BMI | todo |  | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections |
 | V-calc Maintenance fluids and deficit | todo |  | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections |
 | V-calc EBV and allowable blood loss | todo |  | Cross-check against the textbook chapter and current guideline; cite; log any change in Corrections |
