@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-05, fifty-second run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-05, fifty-third run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -23,27 +23,27 @@ studio-hq PORTFOLIO and OWNER-QUEUE, and tell me the next row.
 
 ## 2. Where things stand
 
-Run `python3 scripts/ledger.py summary` for the live table. On 5 December 2026 (end of the fifty-second run): **245
+Run `python3 scripts/ledger.py summary` for the live table. On 5 December 2026 (end of the fifty-third run): **266
 of 556 rows done** (A 7/7, 0 8/8, B 27/61 with B-29b in progress, C 1/26, D 39/51, E 12/39 with E-06e in progress, G 41/45, H 34/43 with
-H-39 blocked on the owner, K 1/17, M 58/60 with M-05 in progress, V 17/98; the rest not started).
+H-39 blocked on the owner, K 1/17, M 58/60 with M-05 in progress, V 38/98; the rest not started).
 
 **Branch:** `main` holds all work (D-33): fast-forwarded to `claude/zen-hamilton-kczdm1` at the end of the
-fifty-second run, after the checks in §3 passed. Start new branches from `main`.
+fifty-third run, after the checks in §3 passed. Start new branches from `main`.
 
-**This run (no new owner answers):** Phase V started in earnest: 14 v1 drug monographs checked against M&M 7e ch 9–10 and Barash 9e ch 19–20 (content/drugChecks.ts: what the books say beside the v1 text, unverified statements listed, corrections applied by checkedDrugs while drugs.v1.ts stays verbatim). Two corrections (Corrections table): propofol maintenance infusion and etomidate interactions. Meperidine shivering dose and the unverified statements go to attendings (TESTFLIGHT-REVIEW 109). scripts/ledger.py now prefers an exact Item match when one row name starts another.
+**This run (no new owner answers):** Phase V: 21 more v1 drug monographs checked (35 of 67 in all): muscle relaxants and reversal (M&M 7e ch 11–12, Barash 9e ch 21), vasopressors and inotropes (M&M ch 14, Barash ch 13), antihypertensives (M&M ch 14–15, Barash ch 13). Two corrections (Corrections table): neostigmine (TOF ≥ 2 is not enough for adequate reversal; Barash ch 21) and ephedrine (no longer the preferred obstetric vasopressor; M&M ch 14). Differences kept for attendings: TESTFLIGHT-REVIEW 110–112.
 
-`content/caseSetups.ts` holds **455** setups. TESTFLIGHT-REVIEW has 109 items.
+`content/caseSetups.ts` holds **455** setups. TESTFLIGHT-REVIEW has 112 items.
 
 **Siri status:** unchanged: TypeScript core done; B-29b in progress; B-29c onward waits on B-03c and EAS (GAS2-15).
 
 **Open with partial sources:** G-03, G-28 (GAS2-25), G-39a. **Blocked:** G-31 (HQ-02), H-39 (GAS2-27, owner this week).
 
-**Next rows:** V-drug in chapter batches: NMBs and reversal (M&M 7e ch 11–12 in Drive file `308_`; Barash 9e ch 21 in `1580_`), then vasopressors/antihypertensives (M&M ch 14–15), volatiles (M&M ch 8), antiemetics; E-06a dictated pre-charting; D-33a after GAS2-28; H-03b and L-17 in the research environment. Read section text from raw pdftotext with `scratchpad/jaffe/rng.sh` (recreate if the scratchpad was cleared). H-37 still needs a size decision. M-05, H-01, H-03b, H-28, H-30 to H-32 remain; Phase E's model half waits on C (proxy, D-36). C waits on the owner (D-36). Filing needs D-22 → B-03c → EAS.
+**Next rows:** V-drug: antiarrhythmics (amiodarone, IV lidocaine, adenosine, atropine, IV metoprolol: atropine in M&M ch 13 (308_) and Barash ch 13 (890_/954_, already read); antiarrhythmics are not an M&M chapter: use Stoelting 6e ch 21 (file 1521_) with Barash ch 13), inhaled agents (M&M ch 8 in 203_, Barash ch 18 in 1381_), antiemetics and adjuncts (M&M ch 17 in 422_), flumazenil and naloxone (M&M ch 17); then V-calc rows; E-06a dictated pre-charting; D-33a after GAS2-28. Read section text from raw pdftotext with `scratchpad/jaffe/rng.sh` (recreate if the scratchpad was cleared). H-37 still needs a size decision. M-05, H-01, H-03b, H-28, H-30 to H-32 remain; Phase E's model half waits on C (proxy, D-36). C waits on the owner (D-36). Filing needs D-22 → B-03c → EAS.
 
 **Owner side, in progress:** GAS2-15 (EAS), then GAS2-20 (Anthropic); GAS2-27 (unlabeled frames). Do not ask.
-**Content review:** `ops/TESTFLIGHT-REVIEW.md` (109 items).
+**Content review:** `ops/TESTFLIGHT-REVIEW.md` (112 items).
 
-## 3. Starting checks (expected 2026-12-05, end of the fifty-second run)
+## 3. Starting checks (expected 2026-12-05, end of the fifty-third run)
 
 ```sh
 cd expo
@@ -56,7 +56,7 @@ npm audit                      # 25 findings: 20 moderate, 5 high, 0 critical (B
 npm run eval:plans             # rules-2026-12-05b: anesthesia 49, ageBand 52, setup 49, others 52 of 52
 npm run eval:deid              # 252/252, covered 196/196, 0 false positives
 cd ..
-python3 scripts/ledger.py summary   # 245 / 556
+python3 scripts/ledger.py summary   # 266 / 556
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
@@ -98,6 +98,7 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
 
 ## 6. Lessons learned
 
+- 2026-12-05 (53rd): three V-drug batches fit in one run when the chapter files are already in scratch (`scratchpad/v/`: M&M 203_ and 308_, Barash 1445_, 1537_, 1580_, 1637_, 890_, 954_). Barash's chapter key points state clinical thresholds plainly (neostigmine only from minimal block) and are a quick place to look for contradictions. A higher v1 maximum that the book does not call wrong (esmolol 300, clevidipine 32 mg/h, nitroprusside 10) stays as v1 and goes to TESTFLIGHT-REVIEW; reading the product labels (FDA) would settle these. When a drug has a 2.0 card, its v1 text shows on `/library/drug-<id>`, not `/library/rx-<name>`: test corrections there.
 - 2026-12-05 (52nd): V-drug method that worked: batch drugs by textbook chapter (one M&M chapter plus the matching Barash chapter covers 6–8 drugs); M&M dose tables are images on the page after their caption, so find them with `pdfimages -list` and read the rendered page; change a v1 value only when the books contradict it (both books, ideally), otherwise show the book's range beside it and list what neither book addresses. Record each drug in `content/drugChecks.ts`; never edit `content/appstore/drugs.v1.ts`. A `drugChecks` entry with empty corrections still makes `checkedDrug` return a copy, so tests of the pass-through must use a drug with no entry. Python heredocs that write TypeScript turn `\"` into `"`: use typographic quotes in such strings.
 - 2026-12-05 (51st): a consent screen must not promise what is not built: E-05 shows each disclosure only once the feature is live and the provider facts are verified (C-16), and until then says plainly that nothing is sent. When a new flow reuses an older one (pasted plan → tonight's board), check how the older one fills missing fields: the board's silent defaults (D-33a) were only visible by reading `planFromLines` and `readyToLog` together. Test a first-time user (no earlier case, so no default site or attending) in the browser, not only the logic.
 - 2026-12-05 (50th): write a golden set's expected answers before the first run and commit the first measurement as the floor; then fix gaps under a separate row with before and after numbers, and say in the test which rules were written after seeing the set. For de-identification, also write a small held-out set before adding rules, and run the detector over Gas's own library text (no identifiers in it) to count false positives: that check found two rule bugs (FiO2 read as the name "Fi"; hyphenated syndrome lists) that both golden sets missed. When an expected answer turns out wrong, correct it only with a cited reason and log the question (caudal = epidural, M&M ch 45; TESTFLIGHT-REVIEW 108).
