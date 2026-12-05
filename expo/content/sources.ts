@@ -1588,3 +1588,27 @@ Object.assign(sources, {
       "Factors affecting spinal spread: baricity, position, dose and site most important; age, height, volume and pregnancy among the others; vertebral and meningeal anatomy, cord and dural sac levels, landmarks, midline and paramedian approaches",
   },
 });
+
+// M-04 (read 5 December 2026).
+sources["mm7-ch22"] = {
+  id: "mm7-ch22",
+  title:
+    "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 22 (Anesthesia for Cardiovascular Surgery)",
+  version:
+    "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 22, Anesthetic Management of Cardiac Surgery, adult patients (preinduction to postoperative period, off-pump CABG)",
+  url: "",
+  checked: "2026-12-05",
+  scope:
+    "Preparation, access, monitoring, induction, anticoagulation, antifibrinolytics, cannulation, bypass flow and pressure, rewarming, separation criteria, weaning, protamine, bleeding, transport",
+};
+sources["barash9-ch39"] = {
+  id: "barash9-ch39",
+  title:
+    "Barash, Cullen, and Stoelting's Clinical Anesthesia, 9th ed., chapter 39 (Anesthesia for Cardiac Surgery)",
+  version:
+    "Cullen et al.; Wolters Kluwer 2024; ch 39, CABG intraoperative management, Tables 39-16 to 39-20, A–H separation checklist",
+  url: "",
+  checked: "2026-12-05",
+  scope:
+    "Room preparation, preinduction to bypass, monitoring on bypass, rewarming and de-airing limits, separation checklist, protamine and post-bypass steps",
+};

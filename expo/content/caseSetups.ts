@@ -6315,7 +6315,13 @@ export const caseSetups: CaseSetup[] = [
     postop:
       "Weaning: cross-clamp off long enough to reperfuse; core 36 °C or more; K⁺ 4.5–5.5, normal ionized calcium, Hct 24 or more, acidosis corrected; defibrillate and pace as needed (sinus or AV pacing preferred); fill the heart from the oxygenator and reduce flow over 15–45 s; inotropes and vasodilators as needed; return to bypass for distension or failure. Protamine 1–1.3 mg per 100 U heparin, 10 mg test then over 10–20 min (hypotension: volume, calcium, alpha agonist); ACT back to 90–130 s; SBP up to 120 mm Hg. Bleeding: more protamine 0.5–1 mg/kg if ACT over 150 s; warm to 35 °C or more; PEEP 5–10 cm H₂O (not if hypovolemic); desmopressin 0.3 mcg/kg; aminocaproic acid 50 mg/kg then 25 mg/kg/h or tranexamic acid 10 mg/kg then 1 mg/kg/h for fibrinolysis; platelets 1 unit/10 kg below 100,000; FFP 15 mL/kg if PT or aPTT over 1.5 times control; cryoprecipitate 1 unit/4 kg if fibrinogen under 100 mg/dL. Raise preload and inotropy for chest closure; limit inspiratory pressures.",
     sources: ["jaffe6-6.1"],
-    related: ["setup-cabg", "setup-avr", "transfusion", "hemorrhage"],
+    related: [
+      "setup-cabg",
+      "setup-avr",
+      "transfusion",
+      "hemorrhage",
+      "cabg-step-by-step",
+    ],
   },
   {
     id: "setup-cabg",
@@ -6353,6 +6359,7 @@ export const caseSetups: CaseSetup[] = [
       "setup-lv-aneurysmectomy",
       "setup-avr",
       "cardiac-labs",
+      "cabg-step-by-step",
     ],
   },
   {

@@ -1,4 +1,5 @@
 import { buildCheatSheets, cheatSheetEntry } from "./cheatSheets";
+import { cabgStepsEntry } from "./cabgSteps";
 import { labEntries } from "./labs";
 import { pendingTopics } from "./pending";
 import { blockEntries } from "./regional";
@@ -800,6 +801,7 @@ export const catalog: Entry[] = [
   ...drugEntries,
   ...crisisEntries,
   ...cheatSheetEntries,
+  cabgStepsEntry,
   ...assessmentEntries,
   ...appstoreDrugEntries(new Set(drugReferences.map((d) => agentKey(d.name)))),
   ...appstoreToolEntries,
