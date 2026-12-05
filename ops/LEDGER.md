@@ -19,7 +19,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | E. Paste-to-plan | 3 | 37 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
 | G. Calculators | 41 | 45 | In progress; 1 blocked |
-| H. Regional anesthesia atlas | 31 | 42 | In progress |
+| H. Regional anesthesia atlas | 32 | 42 | In progress |
 | I. Program director side | 0 | 20 | Not started |
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
 | M. Case setup reference (Jaffe first) | 58 | 60 | In progress |
@@ -419,7 +419,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | H-38 Per-block "structures to identify" list and structured positioning, probe, needle and medication fields | done | commits b570c82, 907a7cd, e40ef11 (parts 1–3); expo/content/blockDetails.ts; tests/block-details.test.ts (4) | Owner request 3 Dec 2026 (37th, D-19): comprehensive positioning, medications, ultrasound guidance and structures; structures from the labeled images, drugs and doses only with a cited source 11 of 18 existing blocks done from Barash 9e ch 36 (files 2923_, 2959_, 2988_); lower-limb blocks (femoral, fascia iliaca, adductor, popliteal, ankle, PENG, iPACK) need Barash file 3007_ 21 of 22 blocks have structured fields from Barash 9e ch 36; PENG has no Barash section (kept as is); shared drug panel on every block (Barash ch 36, M&M ch 16) |
 | H-39 Unlabeled ultrasound images for blocks where the atlas gives only labeled ones (adductor canal, PENG, TAP, lumbar ESP, stellate, clavipectoral, genicular, transgluteal sciatic) | blocked |  | Needed for the H-04 slider on those blocks; ask the owner for unlabeled frames (GAS2-27) or own scans (H-35) D-41 (3 Dec 2026, 38th): owner is sourcing unlabeled frames this week (GAS2-27); labeled-only shown meanwhile |
 | H-40 Full-screen image viewer with pinch zoom for block images | done | commit 76e7619; expo/features/BlockImages.tsx ZoomView; Playwright /library/block-interscalene: tap scan -> viewer with Close, Plain -> interscalene-us-plain, Close -> dismissed, 0 errors | D-19 (3 Dec 2026, 37th): atlas labels are small at phone width (393 px screenshot); tap an image to open it full screen Pinch zoom (iOS ScrollView maximumZoomScale 5) cannot run on web; device check listed in TESTFLIGHT-REVIEW |
-| H-41 Caudal block (single shot and catheter threaded to thoracic levels) and ilioinguinal/iliohypogastric block pages in the atlas | todo |  | D-19 (4 Dec 2026, 48th): found while linking the Jaffe 12.5 pediatric pages (hernia, TEF, CDH, Kasai, PDA all use caudal catheters); no atlas page exists to link; sources: Barash 9e ch 36 and the Jaffe 12.x doses already on the setup pages |
+| H-41 Caudal block (single shot and catheter threaded to thoracic levels) and ilioinguinal/iliohypogastric block pages in the atlas | done | commit c74241e; expo/content/regional.ts block-caudal, block-ilioinguinal; tests/regional.test.ts (H-41 test); render check 6 routes 0 errors | D-19 (4 Dec 2026, 48th): found while linking the Jaffe 12.5 pediatric pages (hernia, TEF, CDH, Kasai, PDA all use caudal catheters); no atlas page exists to link; sources: Barash 9e ch 36 and the Jaffe 12.x doses already on the setup pages M&M 7e ch 45 (caudal), Barash 9e ch 36 (ilioinguinal), Jaffe 12.4-12.6 (threaded catheters); TESTFLIGHT-REVIEW 107; 28 block pages |
 
 ### Phase I. Program director side
 
