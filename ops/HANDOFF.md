@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-04, forty-eighth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-05, forty-ninth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -23,38 +23,38 @@ studio-hq PORTFOLIO and OWNER-QUEUE, and tell me the next row.
 
 ## 2. Where things stand
 
-Run `python3 scripts/ledger.py summary` for the live table. On 4 December 2026 (end of the forty-eighth run): **216
-of 549 rows done** (A 7/7, 0 8/8, B 26/60 with B-29b in progress, C 1/26, D 39/50, E 3/37, G 41/45, H 31/42 with
-H-39 blocked on the owner, K 1/17, M 56/59 with M-05 in progress, V 3/98; the rest not started).
+Run `python3 scripts/ledger.py summary` for the live table. On 5 December 2026 (end of the forty-ninth run): **222
+of 552 rows done** (A 7/7, 0 8/8, B 27/61 with B-29b in progress, C 1/26, D 39/50, E 3/37, G 41/45, H 34/43 with
+H-39 blocked on the owner, K 1/17, M 58/60 with M-05 in progress, V 3/98; the rest not started).
 
 **Branch:** `main` holds all work (D-33): fast-forwarded to `claude/zen-hamilton-kczdm1` at the end of the
-forty-eighth run, after the checks in §3 passed. Start new branches from `main`.
+forty-ninth run, after the checks in §3 passed. Start new branches from `main`.
 
-**This run (no new owner answers):** All Jaffe section rows are done: M-J12.4 to M-J15.0 added 108 setups (pediatric cardiac, general, urology, orthopedic, plastic, transplant; NORA adult and pediatric; office-based; emergency procedure cards), with misprints logged in TESTFLIGHT-REVIEW items 95-104 and guarded by tests. M-02 adds room items per case type to the preflight checklist (content/roomSetup.ts). M-05 blocks part: 32 adult setups show their H-33 candidate blocks (content/setupBlocks.ts); paste-to-plan and primer links wait on E-19. New rows H-41, K-16, K-17.
+**This run (no new owner answers):** B-06e: audit rose 12 → 25 with the lockfile unchanged (new glob, minimatch, uuid advisories, build tooling); only minimatch 11.0.10 (eslint chain) patched; npm audit fix rejected because it nested React Native 0.88 under react-native/; expected audit is now 25 (20 moderate, 5 high). M-03: nine cheat sheets built from data Gas already cites (content/cheatSheets.ts, /library/cheat-sheets); M-03a for topics that need a sourced 2.0 table first. M-04: CABG on bypass step by step from M&M 7e ch 22 and Barash 9e ch 39 (content/cabgSteps.ts), both books shown where they differ. H-41: caudal (M&M 7e ch 45, Jaffe 12.4-12.6) and ilioinguinal/iliohypogastric (Barash 9e ch 36) pages; 28 block pages. H-03 done on its records; H-03b opened for 8 blocks without images. H-29: left/right image flip. TESTFLIGHT-REVIEW 105-107.
 
-`content/caseSetups.ts` holds **455** setups. TESTFLIGHT-REVIEW has 104 items.
+`content/caseSetups.ts` holds **455** setups. TESTFLIGHT-REVIEW has 107 items.
 
 **Siri status:** unchanged: TypeScript core done; B-29b in progress; B-29c onward waits on B-03c and EAS (GAS2-15).
 
 **Open with partial sources:** G-03, G-28 (GAS2-25), G-39a. **Blocked:** G-31 (HQ-02), H-39 (GAS2-27, owner this week).
 
-**Next rows:** M-03 (cheat sheets), M-04 (CABG step by step; needs Barash 9e ch 39 and M&M ch 22 by Drive file ID), the rest of M-05 after E-19/J-K01, then H-41 (caudal and ilioinguinal; Barash 9e ch 36). Read section text from raw pdftotext with `scratchpad/jaffe/rng.sh` (recreate if the scratchpad was cleared). H-37 still needs a size decision. E-06, M-05, H-01, H-28 to H-32 remain. C waits on the owner (D-36). Filing needs D-22 → B-03c → EAS.
+**Next rows:** M-05 rest (after E-19/J-K01); H-03b (images for 8 blocks; Wikimedia Commons needs the research environment); H-01 (block priority, needs a program block mix); H-28 innervation maps and H-30 ergonomics need original illustrations (H-35); E-06 rules extraction baseline; M-03a once 2.0 has sourced antiemetic, antibiotic and pediatric tables. Read section text from raw pdftotext with `scratchpad/jaffe/rng.sh` (recreate if the scratchpad was cleared). H-37 still needs a size decision. E-06, M-05, H-01, H-03b, H-28, H-30 to H-32 remain. C waits on the owner (D-36). Filing needs D-22 → B-03c → EAS.
 
 **Owner side, in progress:** GAS2-15 (EAS), then GAS2-20 (Anthropic); GAS2-27 (unlabeled frames). Do not ask.
-**Content review:** `ops/TESTFLIGHT-REVIEW.md` (104 items).
+**Content review:** `ops/TESTFLIGHT-REVIEW.md` (107 items).
 
-## 3. Starting checks (expected 2026-12-04, end of the forty-eighth run)
+## 3. Starting checks (expected 2026-12-05, end of the forty-ninth run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 451 of 451 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 459 of 459 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
-npm audit                      # 12 findings: 7 moderate, 5 high, 0 critical (B-06a needs Expo SDK upgrades; B-06d)
+npm audit                      # 25 findings: 20 moderate, 5 high, 0 critical (B-06a needs Expo SDK upgrades; B-06e)
 cd ..
-python3 scripts/ledger.py summary   # 216 / 549
+python3 scripts/ledger.py summary   # 222 / 552
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
@@ -96,6 +96,7 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
 
 ## 6. Lessons learned
 
+- 2026-12-05 (49th): `npm audit fix` can rewrite the lockfile with nested majors (here React Native 0.88 and Metro 0.87 under `react-native/`) while the audit count stays the same; diff the lockfile's versions before keeping any audit fix, and prefer `npm update <pkg>` for an in-range patch. A Python helper that appends to a multi-line `related: [...]` list after `rstrip()` produced `"x",, "y"` (array holes, shown by Prettier as lone `,` lines); grep the diff for `^\+\s*,$` after such edits. Exact-list tests (blocks without Barash fields, allowed selection sources) must be extended, with a comment, when a row adds a legitimate new member; that is not weakening a test. Barash 9e ch 39's post-bypass infusion list prints epinephrine 0.1–1 µg/kg/min; treat book dose lists like Jaffe's and leave out a range that looks ten times off.
 - 2026-12-04 (48th, later): `DRIVE-FILES.csv` lists 12.5 only under `2448_`, but 12.5 runs on into `2591_` (CDH to bariatric, lines 1–3161), which also holds 12.6 and the start of 12.7; check the next file's headings before closing a row. Jaffe's 12.x sections sometimes defer the anesthetic plan to another section (orchiopexy → 12.6; DORV → the matching lesion; Glenn/Fontan intraop text points to itself): build from the referenced section and log it in TESTFLIGHT-REVIEW.
 - 2026-12-04 (48th): a chapter may point to a shared anesthetic section printed in a later chapter (10.4's femur pages use 10.6's lower-extremity section); grep the file for "Procedures covered" to find it, and cite both chapters. Never copy a figure that looks misprinted even into one page "for now": the 0.0125% bupivacaine copied onto the hip pages had to be corrected a row later. A product-copy test bans the word "withheld" anywhere in content, so clinical text must say "given after cultures", not "withheld until cultures". Summaries must not name specific blocks the chapter does not name; link them under related instead.
 - 2026-12-04 (47th): Jaffe chapters that span two Drive files need both downloaded before mapping (9.0 ran from `1676_` into `1824_`); `download_file_content` saves the PDF to the tool-results folder, so move it into the scratchpad before `pdftotext -layout`. Python `json.dumps` writes lists as `["a", "b"]`; after prettier they span lines, so edit `related` lists by locating the entry, not by matching the one-line form. Write key-facts test patterns from the generated text, not from memory of it.
