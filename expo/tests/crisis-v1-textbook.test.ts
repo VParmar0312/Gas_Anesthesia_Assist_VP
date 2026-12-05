@@ -41,3 +41,137 @@ test("V-crisis LAST: v1 matches Gaba 3e Event 54, M&M 7e ch 16 and Barash 9e Tab
   // Books differ: Gaba says do not hyperventilate; M&M says hyperventilation raises the seizure threshold.
   assert.match(last, /Avoid hyperventilation/);
 });
+
+test("V-protocol list: the 13 v1 protocols, and which rows check them", () => {
+  assert.deepEqual(
+    crisisProtocols.map((p) => p.id),
+    [
+      "malignant-hyperthermia",
+      "last",
+      "anaphylaxis",
+      "failed-airway",
+      "mtp",
+      "hypoxia",
+      "high-spinal",
+      "cardiac-arrest-or",
+      "pulmonary-embolism",
+      "or-fire",
+      "bronchospasm-severe",
+      "difficult-extubation",
+      "venous-air-embolism",
+    ],
+  );
+});
+
+test("V-crisis anaphylaxis: v1 matches Gaba 3e Event 16", () => {
+  const a = steps("anaphylaxis");
+  assert.match(a, /chlorhexidine/); // Gaba lists chlorhexidine and latex triggers
+  assert.match(a, /IV: 10-100 mcg boluses/); // Gaba: 10–50 µg increments, escalating
+  assert.match(a, /Intubate early/); // Gaba: airway edema can make intubation impossible
+  assert.match(a, /may need 4-8L total/); // Gaba: many liters of crystalloid
+  assert.match(a, /Vasopressin 1-2 units/); // Gaba: 1–2 U for catecholamine-resistant shock
+  assert.match(a, /Diphenhydramine 25-50mg IV, Ranitidine 50mg IV/); // Gaba: 50 mg each
+  assert.match(a, /Methylprednisolone 125mg IV/); // Gaba: 100 mg
+  assert.match(a, /tryptase/); // Gaba: within 2 h of onset
+});
+
+test("V-crisis cardiac arrest: v1 matches Gaba 3e Event 2", () => {
+  const c = steps("cardiac-arrest-or");
+  assert.match(c, /100% O2/); // Gaba: turn off anesthetics, 100% O2
+  assert.match(c, /100–120 compressions\/min, 2-inch depth/); // Gaba: 100/min, at least 2 inches
+  assert.match(c, /Epinephrine 1 mg IV q3–5min/); // Gaba
+  assert.match(c, /Biphasic: 200 J/); // Gaba: 120–200 J biphasic
+  assert.match(c, /Vasopressin 40 units/); // Gaba: may replace one epinephrine dose
+  assert.match(c, /Amiodarone 300 mg/); // Gaba
+  assert.match(c, /Repeat 150 mg/);
+});
+
+test("V-crisis high spinal: v1 matches Gaba 3e Event 91 (ephedrine differs)", () => {
+  const h = steps("high-spinal");
+  assert.match(h, /phenylephrine 100–200 mcg/); // Gaba
+  assert.match(h, /Atropine 0\.5–1 mg/); // Gaba 0.4–1 mg
+  assert.match(h, /succinylcholine 1\.5 mg\/kg \+ ketamine 1 mg\/kg/); // Gaba 1–2 and 0.5–1 mg/kg
+  assert.match(h, /ensure amnesia\/sedation/); // Gaba: sedation to prevent awareness
+  assert.match(h, /Ephedrine 10–25 mg/); // Gaba gives 5–10 mg (TestFlight 122)
+});
+
+test("V-crisis pulmonary embolism: v1 matches Gaba 3e Event 21 (PEEP and heparin differ)", () => {
+  const p = steps("pulmonary-embolism");
+  assert.match(p, /RV dilation/); // Gaba: RV dilation and hypokinesis on echo
+  assert.match(p, /100% FiO2/);
+  assert.match(p, /ECMO/); // Gaba: percutaneous CPB or ECMO
+  assert.match(p, /embolectomy/); // Gaba
+  assert.match(p, /Avoid PEEP if hemodynamically unstable/); // Gaba: consider PEEP (TestFlight 122)
+  assert.match(p, /UFH 80 units\/kg bolus then 18 units\/kg\/hr/); // Gaba: 5000 U then 1000 U/h
+});
+
+test("V-crisis OR fire: v1 matches Gaba 3e Event 11", () => {
+  const f = steps("or-fire");
+  assert.match(f, /Remove burning\/smoldering materials/); // Gaba
+  assert.match(f, /STOP all airway O2 and N2O/);
+  assert.match(f, /saline/); // Gaba: pour saline or water
+  assert.match(f, /CO2 extinguisher/); // Gaba: CO2 extinguisher safe in wounds
+  assert.match(f, /evacuate patient/); // Gaba
+  assert.match(f, /Allow alcohol prep to dry fully/); // Gaba
+});
+
+test("V-crisis venous air embolism: v1 matches Gaba 3e Event 24", () => {
+  const v = steps("venous-air-embolism");
+  assert.match(v, /flood surgical field with saline/); // Gaba
+  assert.match(v, /STOP nitrous oxide/); // Gaba
+  assert.match(v, /Aspirate air from central venous catheter/); // Gaba: multiorifice CVP
+  assert.match(v, /PEEP of 5–10 cmH2O/); // Gaba: consider 5 cm H2O
+  assert.match(v, /CPR if cardiac arrest/); // Gaba
+  assert.match(v, /Precordial Doppler is most sensitive/); // Gaba lists TEE and Doppler (TestFlight 122)
+});
+
+test("V-crisis bronchospasm: v1 matches Gaba 3e Event 29 (epinephrine, magnesium, ketamine differ)", () => {
+  const b = steps("bronchospasm-severe");
+  assert.match(b, /Albuterol MDI 4–8 puffs/); // Gaba 4–8 puffs
+  assert.match(b, /nebulized 2\.5 mg/); // Gaba
+  assert.match(b, /IE ratio 1:3–1:4/); // Gaba: increase expiratory time
+  assert.match(b, /Deepen anesthesia/); // Gaba: deepen sevoflurane if not hypotensive
+  assert.match(b, /methylprednisolone 125 mg/); // Gaba 125 mg
+  assert.match(b, /Ipratropium/); // Gaba: albuterol–ipratropium combination
+  // Gaba: epinephrine 0.1 µg/kg bolus, 5–20 ng/kg/min; ketamine 10 mg repeated; Barash: Mg 2 g over 30–60 min.
+  assert.match(b, /Epinephrine 0\.1–1 mcg\/kg IV/);
+  assert.match(b, /0\.02–0\.1 mcg\/kg\/min/);
+  assert.match(b, /Magnesium sulfate 2 g over 20 min/);
+});
+
+test("V-crisis failed airway: v1 matches Gaba 3e Event 3 (attempt limit differs)", () => {
+  const f = steps("failed-airway");
+  assert.match(f, /bougie, video laryngoscopy/); // Gaba
+  assert.match(f, /supraglottic airway/); // Gaba: SGA as rescue
+  assert.match(f, /2-person technique/); // Gaba: two-person mask ventilation
+  assert.match(f, /Cricothyrotomy/); // Gaba: move early to cricothyrotomy
+  assert.match(f, /Max 3 intubation attempts \+ 1 by expert/); // Gaba: limit to 2 (TestFlight 122)
+});
+
+test("V-crisis massive hemorrhage: v1 matches Gaba 3e Event 1", () => {
+  const m = steps("mtp");
+  assert.match(m, /1:1:1 ratio/); // Gaba: RBC:FFP 1:1, 1 apheresis platelet per 6 RBC
+  assert.match(m, /TXA 1g IV/); // Gaba: tranexamic acid 1 g
+  assert.match(m, /fibrinogen/i); // Gaba: check fibrinogen every 30–60 min
+  assert.match(m, /Fluid warmer/); // Gaba: warm fluids
+  assert.match(m, /CaCl 1g IV per 4 units/); // M&M/Barash: citrate binds calcium; dose not in Gaba
+});
+
+test("V-crisis hypoxia: v1 matches Gaba 3e Events 10 and 35 (needle site differs)", () => {
+  const h = steps("hypoxia");
+  assert.match(h, /Increase FiO2 to 100%/); // Gaba
+  assert.match(h, /Check ETT position and patency/);
+  assert.match(h, /backup O2 tank/);
+  assert.match(h, /Epinephrine 10–100 mcg IV/);
+  // Gaba Event 35: 4th–5th ICS anterior to midaxillary line preferred, or 2nd ICS midclavicular.
+  assert.match(h, /2nd intercostal space, midclavicular line/);
+});
+
+test("V-crisis difficult extubation: v1 against M&M 7e ch 19 (dexamethasone differs)", () => {
+  const d = steps("difficult-extubation");
+  assert.match(d, /full reversal \(TOF ratio >0\.9\)/); // M&M: adequate recovery from NMBs first
+  assert.match(d, /difficult airway cart/);
+  // M&M: dexamethasone 0.2 mg/kg up to 12 mg for postextubation edema (efficacy controversial).
+  assert.match(d, /dexamethasone 0\.5 mg\/kg/);
+  assert.match(d, /dexamethasone 8–10 mg IV/);
+});

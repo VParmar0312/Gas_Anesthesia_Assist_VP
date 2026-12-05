@@ -1797,7 +1797,7 @@ sources["gaba3e"] = {
   id: "gaba3e",
   title: "Crisis Management in Anesthesiology, 3rd ed. (Gaba et al.)",
   version:
-    "3rd edition (its references run to 2024); Section II, catalog of critical events: chapter 8 (Metabolic Events, Event 46 malignant hyperthermia), chapter 9 (Neurologic Events, Event 54 local anesthetic systemic toxicity)",
+    "3rd edition (its references run to 2024); Section II, catalog of critical events: chapter 5 (Generic Events: 1 acute hemorrhage, 2 cardiac arrest, 3 difficult tracheal intubation, 10 hypoxemia, 11 operating room fire), chapter 6 (Cardiovascular Events: 16 anaphylaxis, 21 pulmonary embolism, 24 venous gas embolism), chapter 7 (Pulmonary Events: 29 bronchospasm, 35 pneumothorax), chapter 8 (Metabolic Events: 46 malignant hyperthermia), chapter 9 (Neurologic Events: 54 local anesthetic systemic toxicity), chapter 12 (Obstetric Events: 91 total spinal anesthesia)",
   url: "",
   checked: "2026-12-05",
   scope:
