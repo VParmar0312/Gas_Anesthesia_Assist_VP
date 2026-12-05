@@ -38,7 +38,7 @@ fifty-second run, after the checks in §3 passed. Start new branches from `main`
 
 **Open with partial sources:** G-03, G-28 (GAS2-25), G-39a. **Blocked:** G-31 (HQ-02), H-39 (GAS2-27, owner this week).
 
-**Next rows:** V-drug in chapter batches: NMBs and reversal (M&M ch 11 is in the scratch file 308_, Barash ch 22? check REFERENCE-INDEX), then vasopressors/antihypertensives (M&M ch 14–15), volatiles (M&M ch 8), antiemetics; E-06a dictated pre-charting; D-33a after GAS2-28; H-03b and L-17 in the research environment. Read section text from raw pdftotext with `scratchpad/jaffe/rng.sh` (recreate if the scratchpad was cleared). H-37 still needs a size decision. M-05, H-01, H-03b, H-28, H-30 to H-32 remain; Phase E's model half waits on C (proxy, D-36). C waits on the owner (D-36). Filing needs D-22 → B-03c → EAS.
+**Next rows:** V-drug in chapter batches: NMBs and reversal (M&M 7e ch 11–12 in Drive file `308_`; Barash 9e ch 21 in `1580_`), then vasopressors/antihypertensives (M&M ch 14–15), volatiles (M&M ch 8), antiemetics; E-06a dictated pre-charting; D-33a after GAS2-28; H-03b and L-17 in the research environment. Read section text from raw pdftotext with `scratchpad/jaffe/rng.sh` (recreate if the scratchpad was cleared). H-37 still needs a size decision. M-05, H-01, H-03b, H-28, H-30 to H-32 remain; Phase E's model half waits on C (proxy, D-36). C waits on the owner (D-36). Filing needs D-22 → B-03c → EAS.
 
 **Owner side, in progress:** GAS2-15 (EAS), then GAS2-20 (Anthropic); GAS2-27 (unlabeled frames). Do not ask.
 **Content review:** `ops/TESTFLIGHT-REVIEW.md` (109 items).
