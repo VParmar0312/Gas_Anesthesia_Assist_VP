@@ -309,3 +309,26 @@ test("V-calc blood: EBV and allowable blood loss against M&M 7e Table 51–5", (
   assert.equal(bloodV1(5, 0.5, "male", 35, 25).ebv, 400); // infants 80 mL/kg in M&M and v1
   assert.equal(bloodV1(70, 40, "male", 45, 30).ebv, 4900); // v1 70 mL/kg; M&M Table 51–5 gives 75 (V-calc-b)
 });
+
+test("V-calc weights: v1 scalars match Miller's Basics 8e Table 4.1 and its worked example", () => {
+  // Table 4.2: 176 cm man, 68 kg (BMI 22) and 185 kg (BMI 60): LBM 56 and 62 kg, IBW about 72 kg.
+  const lean = bodyWeightV1(68, 176, "male");
+  const obese = bodyWeightV1(185, 176, "male");
+  assert.equal(Math.round(Number(lean.lbm)), 56);
+  assert.equal(Math.round(Number(obese.lbm)), 62);
+  assert.ok(Math.abs(Number(lean.ibw) - 72) <= 1);
+  assert.equal(lean.ibw, obese.ibw, "IBW does not change with total weight");
+  assert.equal(lean.bmi, "22.0");
+  assert.equal(obese.bmi, "59.7");
+  // Corrected weight: IBW + 0.4 × (TBW − IBW).
+  const ibw = Number(obese.ibw);
+  assert.equal(obese.abw, (ibw + 0.4 * (185 - ibw)).toFixed(1));
+  // Devine: 45.5 kg + 2.3 kg per inch over 5 ft for women; 5 ft 5 in (165.1 cm) → 57.0 kg.
+  assert.equal(bodyWeightV1(60, 165.1, "female").ibw, "57.0");
+  // Obesity ≥ 30 and extreme obesity > 40 (M&M 7e ch 35).
+  assert.equal(bodyWeightV1(87, 170, "male").bmiCategory, "Obese I"); // BMI 30.1
+  assert.equal(
+    bodyWeightV1(116, 170, "male").bmiCategory,
+    "Obese III (Morbid)",
+  ); // BMI 40.1
+});

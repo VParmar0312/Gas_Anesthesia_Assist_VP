@@ -1778,3 +1778,16 @@ sources["stoelting6-ch25"] = {
   scope:
     "Inhaled and systemic β2 agonists (onset, duration, side effects, tolerance) and inhaled anticholinergics (ipratropium, tiotropium)",
 };
+
+// V-calc body weights (read 5 December 2026).
+sources["millers-basics8-ch4"] = {
+  id: "millers-basics8-ch4",
+  title:
+    "Miller's Basics of Anesthesia, 8th ed., chapter 4 (Basic Pharmacologic Principles)",
+  version:
+    "Pardo (ed.); Elsevier 2023; ch 4, Table 4.1 (common weight scalars) and Table 4.2 (dosing weights for a lean and an obese man)",
+  url: "",
+  checked: "2026-12-05",
+  scope:
+    "Devine ideal body weight, James lean body mass, fat-free mass, corrected body weight IBW + 0.4 × (TBW − IBW)",
+};
