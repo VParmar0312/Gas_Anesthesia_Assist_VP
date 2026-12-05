@@ -8,6 +8,8 @@
  * H-40: tapping any image opens it full screen on black with a large Close button (glove use). The ScrollView's own
  * pinch zoom (iOS, 1–5×) does the zooming, so no gesture library is needed; scans with an unlabeled frame keep the
  * Plain/Labeled buttons in the full-screen view.
+ *
+ * H-29: a Side choice mirrors every image on the page, and the full-screen view, left to right (utils/imageFlip.ts).
  */
 import React, { createContext, useContext, useState } from "react";
 import {
@@ -24,6 +26,13 @@ import { Choice, Txt, useTheme } from "../components/ui";
 import AdaptiveSlider from "../components/ui/AdaptiveSlider";
 import { BlockImageSet, BlockPhoto, BlockScan } from "../content/blockImages";
 import { blockImageRatio, blockImageSource } from "./blockImageFiles";
+import {
+  flipLabel,
+  flipTransform,
+  MIRROR_NOTE,
+  Side,
+  SIDE_OPTIONS,
+} from "../utils/imageFlip";
 
 const CREDIT = "Image: The POCUS Atlas, CC BY-NC 4.0";
 
@@ -37,6 +46,7 @@ interface ZoomTarget {
   plain?: string;
 }
 const OpenZoom = createContext<(z: ZoomTarget) => void>(() => {});
+const SideContext = createContext<Side>("As imaged");
 
 function BigButton({
   label,
@@ -85,6 +95,7 @@ export function ZoomView({
 }) {
   const { width, height } = useWindowDimensions();
   const [plain, setPlain] = useState(false);
+  const side = useContext(SideContext);
   if (!target) return null;
   const file = plain && target.plain ? target.plain : target.file;
   const ratio = sizeOf(target.file);
@@ -136,8 +147,15 @@ export function ZoomView({
         >
           <Image
             source={blockImageSource[file]}
-            accessibilityLabel={`${target.title}, full screen. Pinch to zoom.`}
-            style={{ width: w, aspectRatio: ratio }}
+            accessibilityLabel={flipLabel(
+              `${target.title}, full screen. Pinch to zoom.`,
+              side,
+            )}
+            style={{
+              width: w,
+              aspectRatio: ratio,
+              transform: flipTransform(side),
+            }}
             resizeMode="contain"
           />
         </ScrollView>
@@ -180,11 +198,12 @@ export function ZoomView({
 function Photo({ photo }: { photo: BlockPhoto }) {
   const t = useTheme();
   const open = useContext(OpenZoom);
+  const side = useContext(SideContext);
   return (
     <View style={{ width: 220, gap: 6 }}>
       <Pressable
         accessibilityRole="imagebutton"
-        accessibilityLabel={`${photo.title}. ${photo.caption}`}
+        accessibilityLabel={flipLabel(`${photo.title}. ${photo.caption}`, side)}
         accessibilityHint="Opens the image full screen"
         onPress={() => open({ title: photo.title, file: photo.file })}
       >
@@ -196,6 +215,7 @@ function Photo({ photo }: { photo: BlockPhoto }) {
             maxHeight: 300,
             borderRadius: 14,
             backgroundColor: t.line,
+            transform: flipTransform(side),
           }}
           resizeMode="cover"
         />
@@ -213,7 +233,11 @@ function Scan({ scan }: { scan: BlockScan }) {
   const [labels, setLabels] = useState(100);
   const ratio = sizeOf(scan.labeled);
   const open = useContext(OpenZoom);
-  const description = `${scan.title}. ${scan.caption} Structures: ${scan.structures.join(", ")}.`;
+  const side = useContext(SideContext);
+  const description = flipLabel(
+    `${scan.title}. ${scan.caption} Structures: ${scan.structures.join(", ")}.`,
+    side,
+  );
   return (
     <View style={{ gap: 10 }}>
       <Txt bold>{scan.title}</Txt>
@@ -230,6 +254,7 @@ function Scan({ scan }: { scan: BlockScan }) {
           borderRadius: 14,
           overflow: "hidden",
           backgroundColor: "#000",
+          transform: flipTransform(side),
         }}
       >
         {scan.plain && (
@@ -303,28 +328,42 @@ function Strip({ title, photos }: { title: string; photos: BlockPhoto[] }) {
 
 export default function BlockImages({ set }: { set: BlockImageSet }) {
   const [zoom, setZoom] = useState<ZoomTarget | null>(null);
+  const [side, setSide] = useState<Side>("As imaged");
   return (
-    <OpenZoom.Provider value={setZoom}>
-      <ZoomView
-        key={zoom?.file ?? "none"}
-        target={zoom}
-        onClose={() => setZoom(null)}
-      />
-      <Panel
-        title="Images"
-        subtitle="Area, probe position and ultrasound"
-        tone="teal"
-        icon="layers"
-      >
-        <Strip title="Area of anesthesia" photos={set.area} />
-        <Strip title="Patient and probe position" photos={set.probe} />
-        {set.scans.map((s) => (
-          <Scan key={s.labeled} scan={s} />
-        ))}
-        <Txt size={12} muted>
-          Tap an image to open it full screen and pinch to zoom.
-        </Txt>
-      </Panel>
-    </OpenZoom.Provider>
+    <SideContext.Provider value={side}>
+      <OpenZoom.Provider value={setZoom}>
+        <ZoomView
+          key={zoom?.file ?? "none"}
+          target={zoom}
+          onClose={() => setZoom(null)}
+        />
+        <Panel
+          title="Images"
+          subtitle="Area, probe position and ultrasound"
+          tone="teal"
+          icon="layers"
+        >
+          <Choice
+            label="Side"
+            value={side}
+            options={[...SIDE_OPTIONS]}
+            onChange={(v) => setSide(v as Side)}
+          />
+          {side === "Mirrored" && (
+            <Txt size={13} muted>
+              {MIRROR_NOTE}
+            </Txt>
+          )}
+          <Strip title="Area of anesthesia" photos={set.area} />
+          <Strip title="Patient and probe position" photos={set.probe} />
+          {set.scans.map((s) => (
+            <Scan key={s.labeled} scan={s} />
+          ))}
+          <Txt size={12} muted>
+            Tap an image to open it full screen and pinch to zoom.
+          </Txt>
+        </Panel>
+      </OpenZoom.Provider>
+    </SideContext.Provider>
   );
 }
