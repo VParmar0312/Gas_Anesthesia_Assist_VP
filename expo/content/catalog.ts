@@ -1,3 +1,4 @@
+import { buildCheatSheets, cheatSheetEntry } from "./cheatSheets";
 import { labEntries } from "./labs";
 import { pendingTopics } from "./pending";
 import { blockEntries } from "./regional";
@@ -733,6 +734,8 @@ export const crisisEntries: Entry[] = [
   learn: [],
   related: [],
 }));
+export const cheatSheets = buildCheatSheets(crisisEntries);
+export const cheatSheetEntries: Entry[] = cheatSheets.map(cheatSheetEntry);
 export const assessmentEntries: Entry[] = [
   {
     id: "airway",
@@ -796,6 +799,7 @@ export const catalog: Entry[] = [
   ...topics,
   ...drugEntries,
   ...crisisEntries,
+  ...cheatSheetEntries,
   ...assessmentEntries,
   ...appstoreDrugEntries(new Set(drugReferences.map((d) => agentKey(d.name)))),
   ...appstoreToolEntries,

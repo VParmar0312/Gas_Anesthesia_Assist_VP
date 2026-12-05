@@ -302,6 +302,13 @@ export default function Discovery({
               icon="clock"
               onPress={() => router.push("/library/anticoag")}
             />
+            <Tile
+              title="Cheat sheets"
+              subtitle="Doses, limits and first steps on one screen"
+              tone="teal"
+              icon="book"
+              onPress={() => router.push("/library/cheat-sheets")}
+            />
           </Grid>
           <Heading>Favorites</Heading>
           {p.favorites.length ? (

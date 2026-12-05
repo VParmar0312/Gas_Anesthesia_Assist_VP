@@ -6,7 +6,7 @@ import { Panel } from "../../components/ui/clinical";
 import Anticoagulation from "../../features/Anticoagulation";
 import React, { useState } from "react";
 import { useLocalSearchParams } from "expo-router";
-import { catalog } from "../../content/catalog";
+import { catalog, cheatSheets } from "../../content/catalog";
 import {
   Screen,
   Txt,
@@ -34,10 +34,25 @@ export default function Detail() {
   const drug = drugReferences.find((d) => `drug-${d.id}` === id);
   const images = imagesForBlock(id);
   const blocks = blocksForSetup(id);
+  const sheet = cheatSheets.find((c) => c.id === id);
   if (drug) return <DrugDetail key={id} drug={drug} />;
   if (id === "labs") return <Labs />;
   if (id === "abg") return <AcidBase />;
   if (id === "anticoag") return <Anticoagulation />;
+  if (id === "cheat-sheets")
+    return (
+      <Screen
+        title="Cheat sheets"
+        subtitle="One screen per topic, built from Gas's cited pages"
+        back
+      >
+        {catalog
+          .filter((e) => cheatSheets.some((c) => c.id === e.id))
+          .map((e) => (
+            <EntryRow entry={e} key={e.id} />
+          ))}
+      </Screen>
+    );
   if (!entry)
     return (
       <Screen title="Reference unavailable" back>
@@ -61,7 +76,22 @@ export default function Detail() {
         onChange={(v) => setMode(v as "quick" | "learn")}
       />
       {images && <BlockImages set={images} />}
-      {[...entry.quick, ...(mode === "learn" ? entry.learn : [])].map((s) => (
+      {sheet && (
+        <Panel title="At a glance" tone="blue">
+          {sheet.rows.map((r) => (
+            <React.Fragment key={r.label}>
+              <Txt bold size={15}>
+                {r.label}
+              </Txt>
+              <Txt size={15}>{r.value}</Txt>
+            </React.Fragment>
+          ))}
+        </Panel>
+      )}
+      {[
+        ...(sheet ? [] : entry.quick),
+        ...(mode === "learn" ? entry.learn : []),
+      ].map((s) => (
         <Panel
           key={s.title}
           title={s.title}
