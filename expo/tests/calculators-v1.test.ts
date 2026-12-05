@@ -357,3 +357,25 @@ test("V-calc local anesthetics: v1 maximums against M&M 7e Table 16–3", () => 
   ]);
   assert.ok(Math.abs(3.5 * 70 - 250) <= 5 && Math.abs(14 * 70 - 1000) <= 20);
 });
+
+test("V-calc MAC: v1 agent values and age adjustment against M&M 7e ch 8", () => {
+  const [sevo, des, iso] = VOLATILE_AGENTS;
+  // M&M 7e Table 8–3: MAC 2.0, 6.0, 1.2 (v1 isoflurane 1.15); blood:gas 0.65, 0.42, 1.4.
+  assert.deepEqual(
+    [sevo.mac, des.mac, Math.round(iso.mac * 10) / 10],
+    [2.0, 6.0, 1.2],
+  );
+  assert.deepEqual(
+    [sevo.bloodGas, des.bloodGas, iso.bloodGas],
+    [0.65, 0.42, 1.4],
+  );
+  // MAC-awake 0.3–0.4 MAC.
+  for (const a of VOLATILE_AGENTS) {
+    const ratio = a.macAwake / a.mac;
+    assert.ok(ratio >= 0.29 && ratio <= 0.41, `${a.name} MAC-awake ${ratio}`);
+  }
+  // About 6% less per decade of age: sevoflurane at 60 years.
+  assert.equal(macV1(0, 60, 0, 0).ageMac, "1.76");
+  // MACs add: 52% nitrous oxide is half a MAC (v1 divides by 104; M&M gives 105%).
+  assert.equal(macV1(0, 40, 52, 0).finalMac, "1.00");
+});

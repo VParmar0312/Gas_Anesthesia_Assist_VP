@@ -136,6 +136,10 @@ export function localVolumeV1(totalMax: number, concentration: string) {
 /**
  * MAC tab: 6% per decade over 40, linear (not compounded as in the 2.0 tool G-22), floored at 30% of base MAC;
  * N2O MAC 104%; opioid saving as a percent; MAC-awake and MAC-BAR scaled by the same age factor.
+ * Checked (V-calc, 5 Dec 2026) against M&M 7e ch 8 (Tables 8–3 and 8–4; source mm7-ch8): MAC sevoflurane 2.0,
+ * desflurane 6.0, isoflurane 1.2 (v1 1.15), nitrous oxide 105% (v1 divides by 104); blood:gas 0.65, 0.42, 1.4; MAC falls
+ * about 6% per decade of age; MACs of agents given together roughly add; MAC-awake 0.3–0.4 MAC (v1's three values are
+ * 0.30, 0.40 and 0.35 MAC). MAC-BAR (v1 about 1.1 MAC) is not in the chapter. Unchanged; TESTFLIGHT-REVIEW 120.
  */
 export function macV1(
   agentIndex: number,
