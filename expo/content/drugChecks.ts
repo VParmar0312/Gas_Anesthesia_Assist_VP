@@ -774,6 +774,110 @@ drugChecks.push(
   },
 );
 
+const arr = ["stoelting6-ch21", "barash9-ch13"];
+
+drugChecks.push(
+  {
+    name: "Amiodarone",
+    checkedOn: ON,
+    sources: arr,
+    textbook: [
+      {
+        title: "Doses and use",
+        body: "Stoelting 6e ch 21: 300 mg IV for ventricular tachycardia or fibrillation resistant to defibrillation; 5 mg/kg IV over 2–5 min acts promptly for up to 4 h; oral maintenance about 400 mg daily (ventricular) or 200 mg daily (supraventricular); preoperative oral amiodarone lowers atrial fibrillation after cardiac surgery; also suppresses tachyarrhythmias in Wolff-Parkinson-White syndrome.",
+      },
+      {
+        title: "Pharmacology",
+        body: "Class III (potassium-channel block) with noncompetitive α and β blockade and coronary and systemic vasodilation; prolongs refractoriness in all cardiac tissue; 37% iodine and structurally like thyroxine; elimination half-time about 29 days (range 8–107 days), active metabolite desethylamiodarone, not removed by dialysis; side effects common above 400 mg daily (Stoelting).",
+      },
+    ],
+    corrections: {},
+    notVerified: [
+      "Stable VT 150 mg over 10 min and the 1 mg/min then 0.5 mg/min infusion (ACLS regimen, not in these chapters)",
+      "Pediatric 5 mg/kg and 5 mcg/kg/min",
+      "Half-life 40–55 days (Stoelting: 29 days, range 8–107)",
+    ],
+  },
+  {
+    name: "Lidocaine (IV)",
+    checkedOn: ON,
+    sources: arr,
+    textbook: [
+      {
+        title: "Doses",
+        body: "Stoelting 6e ch 21: 2 mg/kg IV then 1–4 mg/min gives plasma levels of 1–5 mcg/mL; low cardiac output or hepatic flow (anesthesia, infarction, heart failure) can halve the dose needed; 4–5 mg/kg IM reaches therapeutic levels in about 15 min for about 90 min. Use the preservative-free IV preparation.",
+      },
+      {
+        title: "Use and toxicity",
+        body: "For ventricular arrhythmias (reentry, PVCs, VT); little effect on supraventricular arrhythmias; prophylaxis after myocardial infarction is no longer recommended. Little effect on the ECG or circulation below 5 mcg/mL; above 5 mcg/mL CNS stimulation, seizures at 5–10 mcg/mL, CNS depression, apnea and cardiac arrest above 10 mcg/mL; hypoxemia, hyperkalemia and acidosis lower the seizure threshold. Propranolol and cimetidine reduce its clearance (Stoelting).",
+      },
+    ],
+    corrections: {},
+    notVerified: [
+      "VF/pVT 1–1.5 mg/kg with 0.5–0.75 mg/kg repeats (ACLS regimen)",
+      "Analgesic 1–1.5 mg/kg before incision",
+      "Pediatric doses",
+    ],
+  },
+  {
+    name: "Adenosine",
+    checkedOn: ON,
+    sources: arr,
+    textbook: [
+      {
+        title: "Doses and use",
+        body: "Stoelting 6e ch 21: 6 mg IV, then 6–12 mg about 3 min later if needed; for paroxysmal supraventricular tachycardia, including accessory-pathway conduction in Wolff-Parkinson-White syndrome; not effective for atrial fibrillation, atrial flutter or ventricular tachycardia.",
+      },
+      {
+        title: "Pharmacology",
+        body: "A1-receptor stimulation slows AV-node conduction like verapamil; elimination half-time about 10 s. Methylxanthines (theophylline, caffeine) block it; dipyridamole and a transplanted (denervated) heart increase its effect. Flushing, headache, dyspnea, chest discomfort and nausea after rapid injection (Stoelting).",
+      },
+    ],
+    corrections: {},
+    notVerified: [
+      "Repeat 12 mg twice (Stoelting: 6–12 mg once)",
+      "Pediatric 0.1 then 0.2 mg/kg",
+      "Asthma and sick sinus syndrome as contraindications",
+    ],
+  },
+  {
+    name: "Atropine",
+    checkedOn: ON,
+    sources: ["mm7-ch13", "mm7-ch12", "barash9-ch13"],
+    textbook: [
+      {
+        title: "Doses",
+        body: "M&M 7e ch 13: premedication 0.01–0.02 mg/kg IV or IM, usual adult 0.4–0.6 mg; up to 2 mg IV may be needed to block cardiac vagal tone fully in severe bradycardia; 0.01–0.02 mg/kg IM is a reliable antisialagogue. With neostigmine: 0.4 mg atropine per 1 mg neostigmine, or glycopyrrolate 0.2 mg per mg, which gives less tachycardia (M&M 7e ch 12).",
+      },
+      {
+        title: "Effects and cautions",
+        body: "The most effective anticholinergic for bradyarrhythmias; small doses can slow the heart briefly (M&M: under 0.4 mg; Barash: under 0.1 mg). Caution where tachycardia harms (coronary disease, aortic stenosis, hypertrophic cardiomyopathy, pheochromocytoma, thyroid storm) and with narrow-angle glaucoma, prostatic hypertrophy or bladder-neck obstruction; doses above 2 mg often cause restlessness, hallucinations or delirium; glycopyrrolate does not cross the blood–brain barrier (M&M, Barash 9e ch 13).",
+      },
+    ],
+    corrections: {
+      dose: "Bradycardia: 0.5–1 mg IV; repeat q3–5min; max 3 mg; Reversal: 0.4 mg per 1 mg neostigmine (glycopyrrolate 0.2 mg per 1 mg is usually preferred)",
+    },
+    notVerified: [
+      "Repeat every 3–5 min to a 3 mg maximum (ACLS regimen)",
+      "Myasthenia gravis as a contraindication",
+      "Pediatric 0.1 mg minimum and 0.5 mg maximum",
+    ],
+  },
+  {
+    name: "Metoprolol (IV)",
+    checkedOn: ON,
+    sources: ["stoelting6-ch21", "mm7-ch14"],
+    textbook: [
+      {
+        title: "Doses and use",
+        body: "M&M 7e ch 14: selective β1 blocker without intrinsic sympathomimetic activity; IV 1–5 mg every 2–5 min titrated to blood pressure and heart rate. Stoelting 6e ch 21: 5–15 mg IV over 20 min, lasting 5–7 h, has antiarrhythmic effects like propranolol; controls ventricular rate in atrial fibrillation or flutter; abrupt withdrawal after long use can cause supraventricular tachycardia, so taper.",
+      },
+    ],
+    corrections: {},
+    notVerified: ["Duration 3–6 h (Stoelting: 5–7 h)", "Pediatric 0.1 mg/kg"],
+  },
+);
+
 export const drugCheckFor = (name: string) =>
   drugChecks.find((c) => c.name === name);
 

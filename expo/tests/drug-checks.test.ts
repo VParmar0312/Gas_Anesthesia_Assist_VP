@@ -50,6 +50,11 @@ test("every check names a v1 monograph, cites registered textbook sources and sa
       "Clevidipine",
       "Nitroglycerin",
       "Sodium Nitroprusside",
+      "Amiodarone",
+      "Lidocaine (IV)",
+      "Adenosine",
+      "Atropine",
+      "Metoprolol (IV)",
     ],
   );
   for (const c of drugChecks) {
@@ -62,7 +67,7 @@ test("every check names a v1 monograph, cites registered textbook sources and sa
     for (const t of c.textbook)
       assert.match(
         t.body,
-        /\b(M&M|Barash)\b/,
+        /\b(M&M|Barash|Stoelting)\b/,
         `${c.name}: ${t.title} names its book`,
       );
   }
@@ -77,6 +82,7 @@ test("only the contradicted v1 values change; the v1 file stays verbatim as hist
     "Etomidate",
     "Neostigmine",
     "Ephedrine",
+    "Atropine",
   ]);
   const v1Propofol = allDrugs.find((d) => d.name === "Propofol")!;
   assert.match(
@@ -114,6 +120,9 @@ test("library entries carry the corrected text, the textbook sections and the ci
   assert.doesNotMatch(all, /25–75 mcg\/kg\/min \(TIVA\)/);
   assert.doesNotMatch(all, /does not inhibit CYP enzymes/);
   assert.ok(drugCheckFor("Lorazepam"));
+  const atropine = checkedDrugs.find((d) => d.name === "Atropine")!;
+  assert.match(atropine.dose, /0\.4 mg per 1 mg neostigmine/);
+  assert.doesNotMatch(atropine.dose, /Reversal: 0\.2 mg per 1 mg neostigmine/);
   const neo = checkedDrugs.find((d) => d.name === "Neostigmine")!;
   assert.doesNotMatch(
     neo.notes,

@@ -1721,3 +1721,23 @@ sources["mm7-ch15"] = {
   scope:
     "Mechanisms, doses, toxicity and organ effects of intravenous antihypertensives",
 };
+sources["stoelting6-ch21"] = {
+  id: "stoelting6-ch21",
+  title:
+    "Stoelting's Pharmacology & Physiology in Anesthetic Practice, 6th ed., chapter 21 (Antiarrhythmic Drugs)",
+  version:
+    "Flood, Rathmell, Urman; Wolters Kluwer 2022; ch 21, lidocaine, β-blockers, amiodarone, adenosine",
+  url: "",
+  checked: "2026-12-05",
+  scope: "Antiarrhythmic classes, doses, kinetics and toxicity",
+};
+sources["mm7-ch13"] = {
+  id: "mm7-ch13",
+  title:
+    "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 13 (Anticholinergic Drugs)",
+  version:
+    "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 13, atropine, scopolamine, glycopyrrolate",
+  url: "",
+  checked: "2026-12-05",
+  scope: "Anticholinergic pharmacology, doses and cautions",
+};
