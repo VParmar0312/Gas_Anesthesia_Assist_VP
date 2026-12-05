@@ -15,7 +15,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | 0. Plan (research and specification) | 8 | 8 | Complete |
 | B. Baseline, design system and UI/UX | 27 | 61 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 1 | 26 | In progress; 1 blocked |
-| D. Case log and ACGME filing | 39 | 50 | In progress; 1 blocked |
+| D. Case log and ACGME filing | 39 | 51 | In progress; 1 blocked |
 | E. Paste-to-plan | 11 | 39 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
 | G. Calculators | 41 | 45 | In progress; 1 blocked |
@@ -249,6 +249,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | D-31 Live-form verification by a consenting resident | todo |  | D-17: after the first TestFlight build |
 | D-32 Tonight's board: paste the OR board, one plan per case | done | expo/content/acgme/board.ts; app/board.tsx; boardStore; tests/board.test.ts (3); Playwright: 3 lines read, 1 ID and 1 name removed, no name/MRN/time/room in storage, 0 page errors | On-device parser; no patient fields kept (ADR-002) Paste never stored; resident ticks each line; category/technique suggested, confirmed by the resident |
 | D-33 Log all ready | done | readyToLog in expo/content/acgme/board.ts; tests/board.test.ts; Playwright: Log all ready (1) logged only the complete case for today | Only complete cases dated today Planning note dropped on logging; never logs a case twice |
+| D-33a Board defaults are logged unconfirmed | todo |  | D-19 (2026-12-05, 51st), found while building E-06b: `planFromLines` (content/acgme/board.ts) fills ASA 2 and age band "12 to <65 years" when a board line does not give them, and "Log all ready" deletes the reconcile note and logs them, so a guessed value can reach the ACGME log. Proposed fix: leave the field unset and ask on the board card (as Paste a plan does), or keep such cases out of Log all ready until confirmed; changes D-33 behaviour, so the fix is listed for the owner in OWNER-REVIEW |
 | D-32a Compact technique picker on planned cases | done | expo/features/TechniqueChips.tsx, used in app/board.tsx and features/QuickLog.tsx; Playwright 393x852: technique section 563 px -> 197 px; tapping Block stores the full type; 0 page errors | D-19 (2026-12-01): each planned case shows seven full-width technique checkboxes; use the QuickLog chip row instead Same chips in the QuickLog confirm card |
 | D-32b Board name rule measured on the golden set | todo |  | D-19 (2026-12-01): `board.ts` drops capitalized words that open a line before the age, and "Last, First"; add board-shaped snippets to E-03 and report recall |
 | D-34 Case-list import with de-identification | done | expo/content/acgme/caseImport.ts; features/CaseImport.tsx; tests/case-import.test.ts (4); Playwright: 2 added, 1 duplicate skipped, name and MRN columns dropped, nothing identifying in storage, 0 page errors | Paste, CSV or PDF; every row shown; duplicates skipped; nothing written until "Add N" Paste only; file and PDF import is D-34a |
