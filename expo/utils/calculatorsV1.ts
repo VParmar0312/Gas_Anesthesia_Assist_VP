@@ -294,12 +294,22 @@ export function airwayRiskV1(exam: {
 export type StopBangLevelV1 =
   "High Risk OSA" | "Intermediate Risk" | "Low Risk";
 
-/** STOP-BANG tab of the v1 airway screen: ≥ 5 high, ≥ 3 intermediate, with v1's implication text. */
-export function stopBangRiskV1(score: number): {
+/** STOP-BANG tab of the v1 airway screen: ≥ 5 high, ≥ 3 intermediate, with v1's implication text.
+ * Changed (V-calc, 5 Dec 2026): takes the eight answers and applies the Chung 2016 high-risk combination; see
+ * the ledger's Corrections table.
+ */
+export function stopBangRiskV1(answers: boolean[]): {
   level: StopBangLevelV1;
   implication: string;
 } {
-  if (score >= 5)
+  // Answers in the v1 screen's order: S, T, O, P, B (BMI > 35), A, N (neck > 40 cm), G (male).
+  const score = answers.filter(Boolean).length;
+  const stop = answers.slice(0, 4).filter(Boolean).length;
+  // V-calc (5 Dec 2026, Corrections): Chung et al., Chest 2016 (source "stop") also rates STOP ≥ 2 with BMI > 35,
+  // neck > 40 cm or male sex as high risk; v1 graded by the total score only.
+  const highCombination =
+    stop >= 2 && Boolean(answers[4] || answers[6] || answers[7]);
+  if (score >= 5 || highCombination)
     return {
       level: "High Risk OSA",
       implication:

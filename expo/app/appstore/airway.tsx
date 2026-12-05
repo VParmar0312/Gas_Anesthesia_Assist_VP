@@ -189,10 +189,10 @@ export default function AirwayAssessmentScreen() {
   }, [riskLevel]);
 
   const stopBangRisk = useMemo(() => {
-    const r = stopBangRiskV1(stopBangScore);
+    const r = stopBangRiskV1(stopBang);
     const color = r.level === 'High Risk OSA' ? Colors.emergency : r.level === 'Intermediate Risk' ? Colors.orange : Colors.success;
     return { ...r, color };
-  }, [stopBangScore, Colors]);
+  }, [stopBang, Colors]);
 
   const tabs = [
     { key: 'airway' as const, label: 'Airway Exam' },

@@ -258,7 +258,11 @@ test("v1 airway screen: exam factors, LEMON and STOP-BANG levels", () => {
   assert.equal(airwayRiskV1({ ...exam, lemonScore: 2 }).level, "MODERATE");
   assert.equal(airwayRiskV1({ ...exam, lemonScore: 3 }).level, "HIGH RISK");
   assert.deepEqual(
-    [2, 3, 4, 5, 8].map((s) => stopBangRiskV1(s).level),
+    [2, 3, 4, 5, 8].map(
+      // Answers filled from the A, N, G end so the STOP-pair rule does not apply.
+      (n) =>
+        stopBangRiskV1(Array.from({ length: 8 }, (_, i) => i >= 8 - n)).level,
+    ),
     [
       "Low Risk",
       "Intermediate Risk",
@@ -400,4 +404,17 @@ test("V-calc drips: unit conversion is exact for every v1 preset", () => {
       d.name,
     );
   }
+});
+
+test("V-calc STOP-Bang (Corrections): Chung 2016 combination rates STOP ≥ 2 with BMI, neck or male as high", () => {
+  const ans = (...yes: number[]) =>
+    Array.from({ length: 8 }, (_, i) => yes.includes(i));
+  // Score 3: snoring + tired + male → high (was intermediate by score alone).
+  assert.equal(stopBangRiskV1(ans(0, 1, 7)).level, "High Risk OSA");
+  assert.equal(stopBangRiskV1(ans(2, 3, 4)).level, "High Risk OSA"); // observed + pressure + BMI
+  assert.equal(stopBangRiskV1(ans(0, 3, 6)).level, "High Risk OSA"); // snoring + pressure + neck
+  // STOP ≥ 2 with age only stays intermediate; one STOP item with BMI, neck and male stays intermediate.
+  assert.equal(stopBangRiskV1(ans(0, 1, 5)).level, "Intermediate Risk");
+  assert.equal(stopBangRiskV1(ans(0, 4, 6, 7)).level, "Intermediate Risk");
+  assert.equal(stopBangRiskV1(ans(0, 1)).level, "Low Risk");
 });
