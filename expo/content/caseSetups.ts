@@ -13589,6 +13589,7 @@ export const caseSetups: CaseSetup[] = [
       "Pediatric inguinal hernia, hydrocele and umbilical hernia repair (including ex-premature infants): case setup",
     aliases: [
       "pediatric inguinal hernia",
+      "inguinal hernia",
       "herniorrhaphy child",
       "hydrocele repair",
       "umbilical hernia child",

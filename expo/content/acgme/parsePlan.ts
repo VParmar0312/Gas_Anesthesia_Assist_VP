@@ -111,22 +111,51 @@ function byAge(ids: string[], child: boolean | undefined): string[] {
   return kept.length ? kept : ids;
 }
 
+/** Approach words: when the plan names one, setups reached through that word are preferred (VATS lobectomy). */
+const APPROACHES = ["vats", "thoracoscopic", "laparoscopic", "robotic"];
+
+/**
+ * E-06e (rules-2026-12-06): every setup term in the text is a candidate, not only the longest. The age keeps adult or
+ * pediatric pages (byAge); an approach word keeps the setups it names; then the longest term wins, and a tie goes to
+ * the term mentioned first ("AVR on CPB" is an AVR).
+ */
 export function findProcedure(
   text: string,
   child?: boolean,
 ): { text: string; setupIds: string[] } | undefined {
   const low = text.toLowerCase();
-  for (const { term, ids: all } of procedureIndex()) {
-    const ids = byAge(all, child);
+  const hits: { term: string; ids: string[]; at: number; start: number }[] = [];
+  for (const { term, ids } of procedureIndex()) {
     const m = new RegExp(
       `(?:^|[^a-z0-9])(${escape(term)})(?=$|[^a-z0-9])`,
     ).exec(low);
     if (m) {
       const start = m.index + m[0].length - m[1].length;
-      return { text: text.slice(start, start + term.length), setupIds: ids };
+      hits.push({ term, ids, at: start, start });
     }
   }
-  return undefined;
+  if (!hits.length) return undefined;
+  let keep = new Set(byAge([...new Set(hits.flatMap((h) => h.ids))], child));
+  const named = APPROACHES.filter((a) =>
+    new RegExp(`(?:^|[^a-z0-9])${a}(?=$|[^a-z0-9])`).test(low),
+  );
+  if (named.length) {
+    const byApproach = new Set(
+      hits
+        .filter((h) => named.some((a) => h.term.includes(a)))
+        .flatMap((h) => h.ids)
+        .filter((id) => keep.has(id)),
+    );
+    if (byApproach.size) keep = byApproach;
+  }
+  const best = hits
+    .map((h) => ({ ...h, ids: h.ids.filter((id) => keep.has(id)) }))
+    .filter((h) => h.ids.length)
+    .sort((a, b) => b.term.length - a.term.length || a.at - b.at)[0];
+  return {
+    text: text.slice(best.start, best.start + best.term.length),
+    setupIds: best.ids,
+  };
 }
 
 /** The attending: one of the resident's own staff names that appears in the text, preferring one after a cue word. */

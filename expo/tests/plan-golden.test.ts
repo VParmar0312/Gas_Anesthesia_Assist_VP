@@ -9,6 +9,11 @@
  * E-06e (rules-2026-12-05b): "90+ year old" read as an age, and the age picks between adult and pediatric setups;
  * age band 51 → 52, setup 48 → 49, floors raised. Those two rules were written after seeing this set, so for them the
  * set is no longer a held-out measure.
+ *
+ * E-06e (rules-2026-12-06): every setup term in the plan is a candidate; age, then an approach word (VATS,
+ * laparoscopic, robotic), then the longest term, then the first mention decide; "inguinal hernia" added as a pediatric
+ * hernia alias. Setup 49 → 52. Also written after seeing this set, so setup needs fresh plans (row E-06f) to be
+ * measured again.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -96,7 +101,7 @@ test("E-09 rules baseline does not fall below the measured floors, and the repor
     category: 52,
     weightKg: 52,
     heightCm: 52,
-    setup: 49,
+    setup: 52,
     attending: 52,
   };
   for (const f of PLAN_FIELDS)
