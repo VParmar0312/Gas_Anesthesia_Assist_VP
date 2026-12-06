@@ -1,0 +1,398 @@
+{
+ "about": "E-06f (D-09): 24 synthetic plans written on 2026-12-06 before running the rules on them, to measure the rules written after reading plan-golden.json (age band from '90+', age picks adult or pediatric setup, setup choice by age, approach word, longest term, first mention). No real patients or staff. Same field meanings as plan-golden.json.",
+ "cases": [
+  {
+   "kind": "normal",
+   "text": "67 yo M robotic prostatectomy, GETA, a-line, ASA 2, 88 kg",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "≥65 years",
+   "asa": 2,
+   "emergency": false,
+   "category": null,
+   "weightKg": 88,
+   "heightCm": null,
+   "setupId": "setup-robotic-prostatectomy",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "45 yo F laparoscopic hysterectomy, GA, ASA 2, with Dr. Okafor",
+   "staff": [
+    "Okafor"
+   ],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 2,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-lap-hysterectomy",
+   "attending": "Okafor"
+  },
+  {
+   "kind": "normal",
+   "text": "8 year old for laparoscopic appendectomy, GETA, ASA 1, 25 kg",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "3 to <12 years",
+   "asa": 1,
+   "emergency": false,
+   "category": null,
+   "weightKg": 25,
+   "heightCm": null,
+   "setupId": "setup-lap-appendectomy",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "70 yo F left TKA under spinal with adductor canal block, ASA 3",
+   "staff": [],
+   "anesthesia": [
+    "Spinal",
+    "Peripheral nerve block, single shot"
+   ],
+   "ageBand": "≥65 years",
+   "asa": 3,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-total-knee-arthroplasty",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "60 yo M VATS wedge resection, DLT, ASA 3",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 3,
+   "emergency": false,
+   "category": "Intrathoracic, non-cardiac",
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-vats",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "58 yo M open right lower lobectomy via thoracotomy, DLT, thoracic epidural, ASA 3",
+   "staff": [],
+   "anesthesia": [
+    "Epidural",
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 3,
+   "emergency": false,
+   "category": "Intrathoracic, non-cardiac",
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-lung-resection",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "3 month old for pyloromyotomy, GETA, ASA 2, 5 kg",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "3 months to <3 years",
+   "asa": 2,
+   "emergency": false,
+   "category": null,
+   "weightKg": 5,
+   "heightCm": null,
+   "setupId": "setup-pyloromyotomy",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "6 week old ex-premie for inguinal hernia repair under spinal, ASA 2",
+   "staff": [],
+   "anesthesia": [
+    "Spinal"
+   ],
+   "ageBand": "<3 months",
+   "asa": 2,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-pediatric-hernia",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "48 yo M laparoscopic inguinal hernia repair (TEP), GA, ASA 1",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 1,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-lap-inguinal-hernia",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "80 yo F hip fracture ORIF under spinal, ASA 3",
+   "staff": [],
+   "anesthesia": [
+    "Spinal"
+   ],
+   "ageBand": "≥65 years",
+   "asa": 3,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-hip-fracture",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "55 yo F thyroidectomy, GETA with nerve monitoring tube, ASA 2, staff Dr. Ivanova",
+   "staff": [
+    "Ivanova"
+   ],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 2,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-thyroidectomy",
+   "attending": "Ivanova"
+  },
+  {
+   "kind": "normal",
+   "text": "34 yo F cesarean section under spinal, ASA 2, 90 kg",
+   "staff": [],
+   "anesthesia": [
+    "Spinal"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 2,
+   "emergency": false,
+   "category": "Cesarean section",
+   "weightKg": 90,
+   "heightCm": null,
+   "setupId": "setup-cesarean",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "59 yo M laparoscopic cholecystectomy converted to open, GA, ASA 2",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 2,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-lap-chole",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "66 yo F robotic-assisted laparoscopic hysterectomy for endometrial cancer, GETA, ASA 3",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "≥65 years",
+   "asa": 3,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-robotic-gyn-oncology",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "44 yo M lumbar laminectomy prone, GETA, ASA 2",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 2,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-lumbar-laminectomy",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "4 year old for tonsillectomy and adenoidectomy, GA, ASA 1",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "3 to <12 years",
+   "asa": 1,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-tonsillectomy",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "75 yo M carotid endarterectomy under cervical plexus block, ASA 3",
+   "staff": [],
+   "anesthesia": [
+    "Peripheral nerve block, single shot"
+   ],
+   "ageBand": "≥65 years",
+   "asa": 3,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-carotid-endarterectomy",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "39 yo F laparoscopic sleeve gastrectomy, GETA, ASA 3, 130 kg, 170 cm",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 3,
+   "emergency": false,
+   "category": null,
+   "weightKg": 130,
+   "heightCm": 170,
+   "setupId": "setup-lap-bariatric",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "50 yo M Whipple, GETA and epidural, ASA 3",
+   "staff": [],
+   "anesthesia": [
+    "Epidural",
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 3,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-whipple",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "28 yo M shoulder arthroscopy, interscalene block and GA, ASA 1",
+   "staff": [],
+   "anesthesia": [
+    "General",
+    "Peripheral nerve block, single shot"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 1,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-shoulder-arthroscopy",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "9 month old for cleft lip repair, GETA, ASA 1, 8 kg",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "3 months to <3 years",
+   "asa": 1,
+   "emergency": false,
+   "category": null,
+   "weightKg": 8,
+   "heightCm": null,
+   "setupId": "setup-cleft-lip-repair",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "57 yo M Ivor Lewis esophagectomy, DLT, thoracic epidural, ASA 3",
+   "staff": [],
+   "anesthesia": [
+    "Epidural",
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 3,
+   "emergency": false,
+   "category": "Intrathoracic, non-cardiac",
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-esophagectomy",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "68 yo F laparoscopic colectomy, GETA, ASA 3",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "≥65 years",
+   "asa": 3,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-lap-bowel-resection",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "35 yo M open appendectomy for perforated appendicitis, RSI, GETA, ASA 2E",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 2,
+   "emergency": true,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-open-appendectomy",
+   "attending": null
+  }
+ ]
+}
