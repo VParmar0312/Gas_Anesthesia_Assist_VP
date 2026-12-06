@@ -23,6 +23,8 @@ import {
 import { casesCsv, mergeCases } from "../../../content/cases";
 import { exportText } from "../../../services/export";
 import { contentVersion } from "../../../content/sources";
+import Constants from "expo-constants";
+import { buildLabel } from "../../../utils/buildInfo";
 import { attribution, imageCredits } from "../../../content/imageCredits";
 function SettingsForm() {
   const router = useRouter();
@@ -241,6 +243,13 @@ function SettingsForm() {
       {message && <Notice>{message}</Notice>}
       <Heading>About this build</Heading>
       <Txt>Gas Anesthesia • {contentVersion}</Txt>
+      <Txt>
+        {buildLabel(
+          Constants.expoConfig?.version,
+          Constants.expoConfig?.extra?.buildCommit,
+          Constants.expoConfig?.extra?.buildProfile,
+        )}
+      </Txt>
       <Txt>
         For trained anesthesia professionals. No clinical certification,
         regulatory clearance or institutional endorsement is implied.
