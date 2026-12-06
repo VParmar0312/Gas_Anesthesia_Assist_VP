@@ -26,6 +26,8 @@ Owner, 6 Dec 2026: EAS is done (D-42); the Anthropic back end (GAS2-20) is in pr
    use the web preview or "Gas (dev)" after sessions and TestFlight every 1–2 weeks. Builds show their commit under
    Today → Preferences, backups & about → About this build. Send feedback with the GitHub "App feedback" form.
 
+   **73rd run:** your answers are D-49 and D-50; the design audit (Phase Y, `ops/design/DESIGN-AUDIT.md`, with
+   tool recommendations) and the final review (Phase Z, prompt in `ops/prompts/FINAL-REVIEW.md` §3) are planned.
    **72nd run (plan only):** your feedback is now Phase W in the ledger and `ops/design/CASE-WORKSPACE.md`; two
    questions, GAS2-29 (filing) and GAS2-30 (ACGME password), were answered on 7 Dec (D-49, D-50).
    **Also new (71st run):** total knee arthroplasty has a written checklist (TestFlight review 125). Your Drive
