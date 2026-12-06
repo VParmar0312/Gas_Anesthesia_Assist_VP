@@ -26,6 +26,8 @@ Owner, 6 Dec 2026: EAS is done (D-42); the Anthropic back end (GAS2-20) is in pr
    use the web preview or "Gas (dev)" after sessions and TestFlight every 1–2 weeks. Builds show their commit under
    Today → Preferences, backups & about → About this build. Send feedback with the GitHub "App feedback" form.
 
+   **Also new (70th run):** tonight's board shows "Checklist: …" buttons on each planned case; laparoscopic
+   cholecystectomy has a written checklist (TestFlight review 124).
    **New since your test (69th run, 7 Dec):** case setups now open in Quick view (tools for the case, then a
    colour-coded checklist with highlighted doses) with an In-depth switch; Favorite checklist; Copy to my checklists
    (edit, tick, untick all); import a checklist by pasting (Today → Keep close → My checklists). Feedback on the

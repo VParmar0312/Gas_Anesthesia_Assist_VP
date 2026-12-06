@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-07, sixty-ninth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-07, seventieth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -30,6 +30,10 @@ H-39 blocked on the owner, K 1/18, M 60/64 with M-05 and M-08 in progress, V 98/
 **Branch:** `main` holds all work (D-33): fast-forwarded to `claude/zen-hamilton-kczdm1` at the end of the
 sixty-eighth run, after the checks in §3 passed. Start new branches from `main`.
 
+**Seventieth run (7 Dec; no owner input, no feedback issues):**
+- M-15: board cards show "Checklist: <setup>" buttons (`content/boardChecklists.ts`, reusing `findProcedure`); "EGD" finds nothing, logged as M-16.
+- M-08: laparoscopic cholecystectomy checklist (Jaffe 6e 7.7 + Barash 9e ch 44, read from scratch `txt/barash/ch44.txt`): 24 items, 1 difference (insufflation pressure); source `barash9-ch44`; TESTFLIGHT-REVIEW 124.
+
 **Sixty-ninth run (7 Dec; owner tested `main` and asked for less text, colour coding, a quick and an in-depth view, favourite and importable checklists):**
 - M-10: `content/sectionStyle.ts` gives each phase or section a colour, icon and tag; `utils/highlight.ts` bolds doses in the section colour; a colour key heads each checklist.
 - M-11: setup pages have View: Quick (summary, calculators and tools, checklist) or In-depth (item sources, source differences, every Jaffe section, colour-coded).
@@ -49,7 +53,7 @@ sixty-eighth run, after the checks in §3 passed. Start new branches from `main`
 
 **Open with partial sources:** G-03, G-28 (GAS2-25), G-39a. **Blocked:** G-31 (HQ-02), H-39 (GAS2-27), D-33a (GAS2-28).
 
-**Next rows:** M-15 (checklist on the board), M-08 next cases by volume (lap chole, TKA/THA, hip fracture, craniotomy, CABG, VATS, tonsillectomy), each from Jaffe plus the subspecialty text (GUIDE.md §5); H-28d (Hadzic 2e ch 3 in `61_`); D-32f; D-22; B-29c. M-09 as the owner's TestFlight feedback arrives. Phase C after GAS2-20.
+**Next rows:** M-08 next cases by volume (TKA/THA with Hadzic 2e ch 33E adductor canal in `593_`/`625_`, hip fracture, craniotomy, CABG, VATS, tonsillectomy), each from Jaffe plus the subspecialty text (GUIDE.md §5); H-28d (Hadzic 2e ch 3 in `61_`); D-32f; D-22; B-29c. M-09 as the owner's TestFlight feedback arrives. Phase C after GAS2-20.
 
 **Owner side, in progress:** GAS2-20 (Anthropic); GAS2-27 (unlabeled frames); the textbook upload. Do not ask.
 **Content review:** `ops/TESTFLIGHT-REVIEW.md` (122 items).
@@ -59,7 +63,7 @@ sixty-eighth run, after the checks in §3 passed. Start new branches from `main`
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 588 of 588 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 592 of 592 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
@@ -72,7 +76,7 @@ npm run eval:plans -- plan-heldout4.json   # 24 of 24 every field (tuned, E-06n;
 npm run eval:deid              # 252/252, covered 196/196, 0 false positives
 npm run eval:board             # 42/42 identifiers, 41/41 procedure words (set 1; set 2 34/34, 40/40 in tests/board-golden.test.ts)
 cd ..
-python3 scripts/ledger.py summary   # 366 / 599
+python3 scripts/ledger.py summary   # 367 / 600
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
