@@ -1,0 +1,393 @@
+{
+ "about": "E-06m (D-09): 24 synthetic plans written on 2026-12-06 before running rules-2026-12-09 on them; plan-heldout3.json was used to tune those rules. Built around words that are both anatomy and a block name, obstetric history, and setups no earlier set used. No real patients or staff. Same field meanings as plan-golden.json (null setupId: no Gas page for it).",
+ "cases": [
+  {
+   "kind": "normal",
+   "text": "68 yo M femoral-popliteal bypass under GA, a-line, ASA 4",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "≥65 years",
+   "asa": 4,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-infrainguinal-bypass",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "72 yo F left mastectomy with axillary node dissection under GA, ASA 3",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "≥65 years",
+   "asa": 3,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-mastectomy",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "64 yo M CABG x4 with saphenous vein harvest, GETA, TEE, ASA 4",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 4,
+   "emergency": false,
+   "category": "Cardiac with CPB",
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-cabg",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "38 yo F hysteroscopy under MAC, ASA 1",
+   "staff": [],
+   "anesthesia": [
+    "MAC / sedation"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 1,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-hysteroscopy",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "34 yo F oocyte retrieval under propofol sedation, ASA 1",
+   "staff": [],
+   "anesthesia": [
+    "MAC / sedation"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 1,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-oocyte-retrieval",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "19 yo F D&E at 16 weeks under MAC, ASA 1",
+   "staff": [],
+   "anesthesia": [
+    "MAC / sedation"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 1,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-dilation-evacuation",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "45 yo M ureteroscopy with laser lithotripsy, LMA, ASA 2",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 2,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-ureteroscopy",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "70 yo M radical cystectomy with ileal conduit, GETA and epidural, ASA 3",
+   "staff": [],
+   "anesthesia": [
+    "Epidural",
+    "General"
+   ],
+   "ageBand": "≥65 years",
+   "asa": 3,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-cystectomy",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "2 year old for pyeloplasty, GETA, ASA 1, 12 kg",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "3 months to <3 years",
+   "asa": 1,
+   "emergency": false,
+   "category": null,
+   "weightKg": 12,
+   "heightCm": null,
+   "setupId": "setup-pyeloplasty",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "55 yo F transsphenoidal pituitary resection, GETA, a-line, ASA 2",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 2,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-transsphenoidal-pituitary",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "48 yo M right pterional craniotomy for aneurysm clipping, GETA, a-line, ASA 3, attending Dr. Farouk",
+   "staff": [
+    "Farouk"
+   ],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 3,
+   "emergency": false,
+   "category": "Intracerebral, open vascular",
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-aneurysm-clipping",
+   "attending": "Farouk"
+  },
+  {
+   "kind": "normal",
+   "text": "8 month old for VP shunt revision, GETA, ASA 2, 8 kg",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "3 months to <3 years",
+   "asa": 2,
+   "emergency": false,
+   "category": null,
+   "weightKg": 8,
+   "heightCm": null,
+   "setupId": "setup-csf-shunt",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "65 yo M deep brain stimulator lead placement under MAC, ASA 2",
+   "staff": [],
+   "anesthesia": [
+    "MAC / sedation"
+   ],
+   "ageBand": "≥65 years",
+   "asa": 2,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-deep-brain-stimulation",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "6 year old for bilateral cochlear implants, GETA, ASA 1",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "3 to <12 years",
+   "asa": 1,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-cochlear-implant",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "50 yo F parotidectomy with facial nerve monitoring, GETA without paralysis, ASA 2",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 2,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-parotidectomy",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "29 yo F functional endoscopic sinus surgery, GETA, ASA 1",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 1,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-endoscopic-sinus",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "58 yo M mediastinoscopy, GETA, ASA 3",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 3,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-mediastinoscopy",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "16 yo M Nuss procedure for pectus excavatum, GETA and thoracic epidural, ASA 1",
+   "staff": [],
+   "anesthesia": [
+    "Epidural",
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 1,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-pectus-repair",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "82 yo F dual-chamber pacemaker insertion under MAC, ASA 4",
+   "staff": [],
+   "anesthesia": [
+    "MAC / sedation"
+   ],
+   "ageBand": "≥65 years",
+   "asa": 4,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-pacemaker-insertion",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "60 yo M left brachiocephalic AV fistula under supraclavicular block, ASA 3",
+   "staff": [],
+   "anesthesia": [
+    "Peripheral nerve block, single shot"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 3,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-av-fistula",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "30 yo M burn excision and split-thickness skin grafting, GETA, ASA 3, 75 kg",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 3,
+   "emergency": false,
+   "category": null,
+   "weightKg": 75,
+   "heightCm": null,
+   "setupId": "setup-burn-excision-grafting",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "4 month old for craniosynostosis repair, GETA, a-line, ASA 2, 6 kg",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "3 months to <3 years",
+   "asa": 2,
+   "emergency": false,
+   "category": null,
+   "weightKg": 6,
+   "heightCm": null,
+   "setupId": "setup-craniosynostosis",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "70 yo F vitrectomy for retinal detachment under MAC with topical, ASA 3",
+   "staff": [],
+   "anesthesia": [
+    "MAC / sedation"
+   ],
+   "ageBand": "≥65 years",
+   "asa": 3,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-retinal-surgery",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "25 yo F s/p cesarean two days ago, now for washout of a wound infection, GETA, ASA 2",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 2,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": null,
+   "attending": null
+  }
+ ]
+}
