@@ -162,3 +162,27 @@ test("nothing found: every required field is listed as missing", () => {
   ]);
   assert.deepEqual(p.fields, {});
 });
+
+test("E-06j: a delivery named only as history is not the case's category", () => {
+  const cat = (t: string) => parseCaseText(t).fields.category;
+  assert.equal(
+    cat("29 yo F postpartum hemorrhage after vaginal delivery, GA, ASA 3E"),
+    undefined,
+  );
+  assert.equal(
+    cat(
+      "D&C for retained products following an uncomplicated vaginal delivery",
+    ),
+    undefined,
+  );
+  assert.equal(cat("tubal ligation s/p cesarean last week"), undefined);
+  assert.equal(cat("status post C-section, now for wound washout"), undefined);
+  // The delivery itself still counts.
+  assert.equal(cat("repeat C-section under spinal"), "Cesarean section");
+  assert.equal(cat("labor epidural for G1P0"), "Vaginal delivery");
+  assert.equal(cat("NSVD with epidural"), "Vaginal delivery");
+  assert.equal(
+    cat("high risk C-section for accreta"),
+    "High-risk cesarean section",
+  );
+});

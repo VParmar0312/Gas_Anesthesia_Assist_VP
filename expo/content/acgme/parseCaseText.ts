@@ -143,18 +143,23 @@ const MAC =
 const BLOCK =
   /\b(?:interscalene|supraclavicular|infraclavicular|axillary|femoral|adductor canal|saphenous|sciatic|popliteal|fascia iliaca|peng|ipack|erector spinae|esp blocks?|paravertebral|pecs|serratus|quadratus lumborum|ql blocks?|tap blocks?|transversus abdominis|rectus sheath|ankle blocks?|cervical plexus|(?:peripheral )?nerve blocks?|regional blocks?)\b/gi;
 
+// E-06j: a delivery or cesarean named only as history ("PPH after vaginal delivery", "s/p cesarean") is not the case's
+// category; the obstetric rules skip a match preceded by after, following, s/p, status post or post.
 const CATEGORY: Rule<ProcedureCategory>[] = [
   [
     /\bhigh[- ]risk\s+(?:c[- ]?section|cesarean|caesarean)/i,
     "High-risk cesarean section",
   ],
-  [/\b(?:c[- ]?section|cesarean|caesarean)\b/i, "Cesarean section"],
+  [
+    /\b(?<!\b(?:after|following|s\/p|status post|post)\s+(?:(?:a|an|her|the|recent|prior|uncomplicated|spontaneous)\s+){0,2})(?:c[- ]?section|cesarean|caesarean)\b/i,
+    "Cesarean section",
+  ],
   [
     /\bhigh[- ]risk\s+(?:vaginal|labou?r|delivery)/i,
     "High-risk vaginal delivery",
   ],
   [
-    /\b(?:labou?r epidural|labou?r epi|lab epi|labou?r analgesia|vaginal delivery|n?svd|in labou?r|for labou?r)\b/i,
+    /\b(?<!\b(?:after|following|s\/p|status post|post)\s+(?:(?:a|an|her|the|recent|prior|uncomplicated|spontaneous)\s+){0,2})(?:labou?r epidural|labou?r epi|lab epi|labou?r analgesia|vaginal delivery|n?svd|in labou?r|for labou?r)\b/i,
     "Vaginal delivery",
   ],
   [/\b(?:off[- ]pump|opcab)\b/i, "Cardiac without CPB"],

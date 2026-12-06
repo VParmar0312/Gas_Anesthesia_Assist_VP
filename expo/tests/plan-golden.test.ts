@@ -158,16 +158,17 @@ test("E-06i second held-out set: measured once on rules-2026-12-07 with answers 
   const r = evaluatePlans(set2.cases, rulesExtractor);
   // First run (6 Dec 2026): setup 21 (awake craniotomy read as tumor craniotomy; open Nissen via laparotomy read as
   // laparoscopic; "below knee amputation" without a hyphen not read), category 23 (postpartum hemorrhage "after vaginal
-  // delivery" tagged as a vaginal delivery), every other field 24. Fixes are row E-06j.
+  // delivery" tagged as a vaginal delivery), every other field 24. E-06j (rules-2026-12-08) fixed them after seeing them:
+  // 24 of 24, so this set is no longer held out (E-06k writes the next one).
   const floors: Record<string, number> = {
     anesthesia: 24,
     ageBand: 24,
     asa: 24,
     emergency: 24,
-    category: 23,
+    category: 24,
     weightKg: 24,
     heightCm: 24,
-    setup: 21,
+    setup: 24,
     attending: 24,
   };
   for (const f of PLAN_FIELDS)

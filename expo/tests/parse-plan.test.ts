@@ -105,3 +105,19 @@ test("E-06e: '90+ year old' is an age, and the age picks pediatric or adult setu
     ["setup-orchiopexy"],
   );
 });
+
+test("E-06j: hyphens and the open or awake approach pick the right setup", () => {
+  const ids = (t: string) => findProcedure(t)?.setupIds;
+  assert.deepEqual(ids("71 yo M below knee amputation under spinal"), [
+    "setup-below-knee-amputation",
+  ]);
+  assert.deepEqual(ids("open Nissen fundoplication via laparotomy"), [
+    "setup-open-fundoplication",
+  ]);
+  assert.deepEqual(ids("laparoscopic Nissen fundoplication"), [
+    "setup-lap-fundoplication",
+  ]);
+  assert.deepEqual(ids("awake craniotomy for tumor under MAC"), [
+    "setup-awake-craniotomy",
+  ]);
+});

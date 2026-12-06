@@ -2700,6 +2700,9 @@ export const caseSetups: CaseSetup[] = [
       "Open or transthoracic fundoplication (Nissen, Toupet, Belsey): case setup",
     aliases: [
       "Nissen fundoplication open",
+      "open Nissen",
+      "open fundoplication",
+      "transthoracic fundoplication",
       "Belsey Mark IV",
       "Hill repair",
       "paraesophageal hernia repair open",

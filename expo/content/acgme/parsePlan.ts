@@ -78,7 +78,7 @@ export function procedureIndex(): Term[] {
       .replace(/\s*\([^)]*\)/g, "")
       .trim();
     for (const t of [title, ...s.aliases]) {
-      const term = t.trim().toLowerCase();
+      const term = t.trim().toLowerCase().replace(/-/g, " ");
       if (term.length < 3) continue;
       if (!map.has(term)) map.set(term, new Set());
       map.get(term)!.add(s.id);
@@ -123,7 +123,15 @@ const approachWords = (id: string) => {
   }
   return approachText.get(id)!;
 };
-const APPROACHES = ["vats", "thoracoscopic", "laparoscopic", "robotic"];
+const APPROACHES = [
+  "vats",
+  "thoracoscopic",
+  "laparoscopic",
+  "robotic",
+  // E-06j: "open" and "awake" pick between a laparoscopic and an open page, or an awake and an asleep one.
+  "open",
+  "awake",
+];
 
 /**
  * E-06e (rules-2026-12-06; approach scoring rules-2026-12-07): every setup term in the text is a candidate, not only the longest. The age keeps adult or
@@ -134,7 +142,8 @@ export function findProcedure(
   text: string,
   child?: boolean,
 ): { text: string; setupIds: string[] } | undefined {
-  const low = text.toLowerCase();
+  // E-06j: hyphens count as spaces on both sides ("below knee amputation" finds "Below-knee amputation").
+  const low = text.toLowerCase().replace(/-/g, " ");
   const hits: { term: string; ids: string[]; at: number; start: number }[] = [];
   for (const { term, ids } of procedureIndex()) {
     const m = new RegExp(

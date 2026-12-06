@@ -16,6 +16,8 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ## Owner priorities (ranked 6 Dec 2026, sixtieth run, by how much each one blocks)
 
+Owner, 6 Dec 2026: the EAS build (GAS2-15) and the Anthropic back end (GAS2-20) will be done on 7 Dec 2026, with the other tasks; sessions keep building meanwhile.
+
 1. **EAS build and first TestFlight upload (GAS2-15, B-03a).** Steps: `ops/guides/BUILD-MIGRATION.md` (about 2 h on the
    Mac); tell a session the build number. Unblocks: every TestFlight build (D-20), real-device checks (GAS-02), the
    background ACGME tab and live filing check (D-22, which needs a development client), native Siri (B-29c onward), the
