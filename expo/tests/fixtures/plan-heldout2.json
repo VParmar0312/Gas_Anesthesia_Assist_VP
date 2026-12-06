@@ -1,0 +1,397 @@
+{
+ "about": "E-06i (D-09): 24 synthetic plans written on 2026-12-06 before running rules-2026-12-07 on them; the first held-out set (plan-heldout.json) was used to tune those rules. No real patients or staff. Same field meanings as plan-golden.json.",
+ "cases": [
+  {
+   "kind": "normal",
+   "text": "63 yo M transhiatal esophagectomy, GETA and epidural, ASA 3",
+   "staff": [],
+   "anesthesia": [
+    "Epidural",
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 3,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-esophagectomy",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "72 yo M TURP under spinal, ASA 3",
+   "staff": [],
+   "anesthesia": [
+    "Spinal"
+   ],
+   "ageBand": "≥65 years",
+   "asa": 3,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-turp",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "55 yo M ACDF C5-6, GETA, neuromonitoring, ASA 2, attending Dr. Haddad",
+   "staff": [
+    "Haddad"
+   ],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 2,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-acdf",
+   "attending": "Haddad"
+  },
+  {
+   "kind": "normal",
+   "text": "47 yo F awake craniotomy for tumor under MAC, ASA 2",
+   "staff": [],
+   "anesthesia": [
+    "MAC / sedation"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 2,
+   "emergency": false,
+   "category": "Intracerebral, open nonvascular",
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-awake-craniotomy",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "78 yo F cataract surgery under MAC with topical, ASA 3",
+   "staff": [],
+   "anesthesia": [
+    "MAC / sedation"
+   ],
+   "ageBand": "≥65 years",
+   "asa": 3,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-cataract",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "60 yo M total laryngectomy with tracheostomy, GETA, ASA 3",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 3,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-laryngectomy",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "5 year old for strabismus repair, GA with LMA, ASA 1, 18 kg",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "3 to <12 years",
+   "asa": 1,
+   "emergency": false,
+   "category": null,
+   "weightKg": 18,
+   "heightCm": null,
+   "setupId": "setup-strabismus",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "2 week old for pyloromyotomy, GETA, ASA 2, 3.5 kg",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "<3 months",
+   "asa": 2,
+   "emergency": false,
+   "category": null,
+   "weightKg": 3.5,
+   "heightCm": null,
+   "setupId": "setup-pyloromyotomy",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "31 yo F laparoscopy for ruptured ectopic pregnancy, RSI, GETA, ASA 2E",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 2,
+   "emergency": true,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-ectopic-pregnancy",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "29 yo F postpartum hemorrhage after vaginal delivery, GA, ASA 3E",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 3,
+   "emergency": true,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-postpartum-hemorrhage",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "64 yo M percutaneous nephrolithotomy, prone, GETA, ASA 2",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 2,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-percutaneous-nephrolithotomy",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "73 yo F total shoulder arthroplasty, interscalene block plus GA, beach chair, ASA 3",
+   "staff": [],
+   "anesthesia": [
+    "General",
+    "Peripheral nerve block, single shot"
+   ],
+   "ageBand": "≥65 years",
+   "asa": 3,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-shoulder-arthroplasty",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "24 yo M ACL reconstruction with adductor canal block and GA, ASA 1",
+   "staff": [],
+   "anesthesia": [
+    "General",
+    "Peripheral nerve block, single shot"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 1,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-acl-reconstruction",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "69 yo M open AAA repair, GETA, epidural, a-line, ASA 4",
+   "staff": [],
+   "anesthesia": [
+    "Epidural",
+    "General"
+   ],
+   "ageBand": "≥65 years",
+   "asa": 4,
+   "emergency": false,
+   "category": "Major vessel, open",
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-abdominal-aorta",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "58 yo F mitral valve repair on CPB, GETA, TEE, ASA 3, staff Dr. Novak",
+   "staff": [
+    "Novak"
+   ],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 3,
+   "emergency": false,
+   "category": "Cardiac with CPB",
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-mitral-valve",
+   "attending": "Novak"
+  },
+  {
+   "kind": "normal",
+   "text": "45 yo M laparoscopic Nissen fundoplication, GETA, ASA 2",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 2,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-lap-fundoplication",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "62 yo F open Nissen fundoplication via laparotomy, GETA, ASA 3",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 3,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-open-fundoplication",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "55 yo M EBUS bronchoscopy under GA with LMA, ASA 3",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 3,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-ebus",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "67 yo F lumbar fusion L4-5, prone, GETA, ASA 3, 82 kg, 160 cm",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "≥65 years",
+   "asa": 3,
+   "emergency": false,
+   "category": null,
+   "weightKg": 82,
+   "heightCm": 160,
+   "setupId": "setup-lumbar-fusion",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "40 yo F mastectomy with sentinel node biopsy, GA, ASA 2",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 2,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-mastectomy",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "71 yo M below knee amputation under spinal, ASA 4",
+   "staff": [],
+   "anesthesia": [
+    "Spinal"
+   ],
+   "ageBand": "≥65 years",
+   "asa": 4,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-below-knee-amputation",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "26 yo F dilation and curettage under MAC, ASA 1",
+   "staff": [],
+   "anesthesia": [
+    "MAC / sedation"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 1,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-dilation-curettage",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "6 year old for myringotomy and tubes, mask GA, ASA 1",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "3 to <12 years",
+   "asa": 1,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-myringotomy",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "61 yo M robotic partial nephrectomy, GETA, ASA 2",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 2,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-lap-nephrectomy",
+   "attending": null
+  }
+ ]
+}
