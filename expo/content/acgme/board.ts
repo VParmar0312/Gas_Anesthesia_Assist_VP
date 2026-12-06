@@ -9,7 +9,7 @@
  *
  * Planned cases live in their own store and count toward nothing until they are logged.
  */
-import { deidentify, Finding } from "../../utils/deidentify";
+import { deidentify, findIdentifiers, Finding } from "../../utils/deidentify";
 import {
   AcgmeCase,
   AgeBand,
@@ -123,6 +123,92 @@ const anesthesiaHints: [RegExp, AnesthesiaType][] = [
   [/\b(ga|general|ett|lma)\b/i, "General"],
 ];
 
+/**
+ * D-32b: words that are never part of a patient's name on a board line: procedure suffixes, procedure and anatomy
+ * words, laterality, urgency, technique and common abbreviations. Lower case, without trailing periods.
+ */
+const CLINICAL_SUFFIX =
+  /(ectomy|otomy|ostomy|plasty|scopy|scope|pexy|rrhaphy|lysis|desis|tripsy|graphy|centesis|oscopy|ectomies|plasties)$/;
+const CLINICAL = new Set(
+  (
+    "lap laparoscopic robotic robot open elective add-on addon urgent emergent emergency stat right left bilateral " +
+    "bilat rt lt revision redo primary total partial diagnostic repair hernia fracture fx removal exploration " +
+    "excision biopsy washout debridement reduction fixation replacement closure placement insertion exchange " +
+    "drainage pinning release reconstruction resection amputation transplant graft bypass block spinal epidural " +
+    "general ga mac cse lma ett sedation chole appy whipple carotid tumor mass cyst abscess wound case pt patient " +
+    "for of with and the to in on hip knee shoulder ankle wrist hand foot spine neck back breast eye ear nose " +
+    "throat chest abdomen abdominal bowel colon liver kidney bladder prostate thyroid brain heart lung uterus " +
+    "ovary cervix inguinal umbilical ventral femoral tka tha orif turp turbt egd ercp cabg avr mvr vats tavr " +
+    "pci cath ir eus cysto hyst d&c t&a i&d c-section cesarean labor cerclage tonsil adenoid ex-lap"
+  ).split(" "),
+);
+const isClinical = (w: string) => {
+  const k = w.toLowerCase().replace(/\.$/, "");
+  return CLINICAL.has(k) || CLINICAL_SUFFIX.test(k);
+};
+const TITLE = /^[A-Z][a-z'’-]+\.?$/;
+const CAPS = /^[A-Z]{2,}(?:[-'’][A-Z]+)*$/;
+const INITIAL = /^[A-Z]\.?$/;
+const LOWER = /^[a-z][a-z'’-]+$/;
+
+/**
+ * D-32b: the patient's name on a board sits just before the age ("Jane Doe 81 yo", "DOE, JANE 81F",
+ * "| Ravi Tamsin | 54 yo", "Lena Vos DOB 03/14/1997 29F", "TKA (Otto Fenn, 67 M)"). Walk back from the age over
+ * separators and labelled identifiers, then take up to four name-shaped words joined by spaces or one comma,
+ * stopping at a clinical word. Title-case runs may be one word; ALL CAPS runs need two words; lower-case runs need two
+ * words and must open the line. Returns the span in `before`, or null.
+ */
+export function nameBeforeAge(
+  before: string,
+  attendings: string[],
+): { start: number; end: number } | null {
+  // Labelled identifiers between the name and the age count as separators; positions are kept.
+  let mask = before;
+  for (const f of findIdentifiers(before, attendings))
+    if (f.type !== "NAME")
+      mask =
+        mask.slice(0, f.start) +
+        " ".repeat(f.end - f.start) +
+        mask.slice(f.end);
+  const end = /[\s|,;:()\[\]–—-]*$/.exec(mask)!.index;
+  const words: { w: string; s: number }[] = [];
+  let i = end;
+  while (words.length < 4) {
+    const m = /([A-Za-z][A-Za-z'’&-]*\.?)$/.exec(mask.slice(0, i));
+    if (!m) break;
+    const w = m[1];
+    if (
+      isClinical(w) ||
+      !(TITLE.test(w) || CAPS.test(w) || INITIAL.test(w) || LOWER.test(w))
+    )
+      break;
+    const s = i - w.length;
+    words.unshift({ w, s });
+    const gap = /(?:\s*,\s*|\s+)$/.exec(mask.slice(0, s));
+    if (!gap || gap.index === 0) {
+      i = gap ? 0 : s;
+      break;
+    }
+    i = gap.index;
+  }
+  if (!words.length || words.every((x) => INITIAL.test(x.w))) return null;
+  const start = words[0].s;
+  const atLineStart = /^[\s|,;:()\[\]–—-]*$/.test(mask.slice(0, start));
+  const lower = words.filter((x) => LOWER.test(x.w)).length;
+  const caps = words.filter((x) => CAPS.test(x.w)).length;
+  if (lower && (lower !== words.length || words.length < 2 || !atLineStart))
+    return null;
+  if (caps && caps < 2 && words.length < 2) return null;
+  const text = before.slice(start, end);
+  if (
+    attendings.some(
+      (a) => a.trim() && text.toLowerCase().includes(a.toLowerCase()),
+    )
+  )
+    return null;
+  return { start, end };
+}
+
 export function parseBoardLine(
   line: string,
   attendings: string[],
@@ -131,26 +217,25 @@ export function parseBoardLine(
   const boardNames: Finding[] = [];
   const age = boardAge(rest);
   if (age) {
-    // Boards put the patient's name just before the age ("Jane Doe 81 yo M ..."): capitalized words that open the
-    // line and run up to the age are taken as a name and dropped. The resident sees every removal in the review.
+    // The resident sees every removal in the review.
     const at = rest.indexOf(age.text);
     const before = rest.slice(0, at);
-    const m = /^[\s|,;:-]*((?:[A-Z][a-z'’-]+[\s,]+){1,3})$/.exec(before);
-    if (m && !attendings.some((a) => m[1].includes(a))) {
-      const text = m[1].replace(/[\s,]+$/, "");
+    const n = nameBeforeAge(before, attendings);
+    if (n) {
       boardNames.push({
         type: "NAME",
-        text,
-        start: before.indexOf(text),
-        end: before.indexOf(text) + text.length,
+        text: before.slice(n.start, n.end),
+        start: n.start,
+        end: n.end,
       });
-      rest = " " + rest.slice(at);
+      rest =
+        before.slice(0, n.start) + " " + before.slice(n.end) + rest.slice(at);
     }
     rest = rest.replace(age.text, " ");
   }
   // "Lastname, Firstname" opening a line is a name.
   const comma = /^\s*([A-Z][a-z'’-]+,\s*[A-Z][a-z'’-]+)\b/.exec(rest);
-  if (comma) {
+  if (comma && !comma[1].split(/,\s*/).some(isClinical)) {
     boardNames.push({
       type: "NAME",
       text: comma[1],
@@ -174,12 +259,13 @@ export function parseBoardLine(
     .replace(/\[[A-Z>0-9]+\]/g, " ")
     .replace(/\b(dr\.?|with|w\/)\s*$/i, " ")
     .replace(/[|·\t]+/g, " ")
+    .replace(/\(\s*[,;:-]?\s*\)/g, " ")
     .replace(/\s*[,;:-]\s*(?=[,;:-]|$)/g, " ")
     .replace(/^[\s,;:-]+|[\s,;:-]+$/g, "")
     .replace(/\s{2,}/g, " ")
     .slice(0, 120)
     .trim();
-  if (!/[a-z]{3}/i.test(label)) return null;
+  if (!/[a-z]{3}/i.test(label) && !/\b[A-Z]&[A-Z]\b/.test(label)) return null;
   const category = categoryHints.find(([re]) => re.test(label))?.[1];
   const anesthesia = [
     ...new Set(

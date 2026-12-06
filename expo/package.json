@@ -16,7 +16,8 @@
     "release:check": "tsx scripts/release-check.ts",
     "content:check": "tsx scripts/content-check.ts",
     "eval:plans": "tsx scripts/eval-plans.ts",
-    "eval:deid": "tsx scripts/eval-deid.ts"
+    "eval:deid": "tsx scripts/eval-deid.ts",
+    "eval:board": "tsx scripts/eval-board.ts"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",
