@@ -112,10 +112,21 @@ function byAge(ids: string[], child: boolean | undefined): string[] {
 }
 
 /** Approach words: when the plan names one, setups reached through that word are preferred (VATS lobectomy). */
+const approachText = new Map<string, string>();
+const approachWords = (id: string) => {
+  if (!approachText.has(id)) {
+    const s = caseSetups.find((x) => x.id === id);
+    approachText.set(
+      id,
+      s ? [s.title, ...s.aliases].join(" ").toLowerCase() : "",
+    );
+  }
+  return approachText.get(id)!;
+};
 const APPROACHES = ["vats", "thoracoscopic", "laparoscopic", "robotic"];
 
 /**
- * E-06e (rules-2026-12-06): every setup term in the text is a candidate, not only the longest. The age keeps adult or
+ * E-06e (rules-2026-12-06; approach scoring rules-2026-12-07): every setup term in the text is a candidate, not only the longest. The age keeps adult or
  * pediatric pages (byAge); an approach word keeps the setups it names; then the longest term wins, and a tie goes to
  * the term mentioned first ("AVR on CPB" is an AVR).
  */
@@ -140,13 +151,14 @@ export function findProcedure(
     new RegExp(`(?:^|[^a-z0-9])${a}(?=$|[^a-z0-9])`).test(low),
   );
   if (named.length) {
-    const byApproach = new Set(
-      hits
-        .filter((h) => named.some((a) => h.term.includes(a)))
-        .flatMap((h) => h.ids)
-        .filter((id) => keep.has(id)),
-    );
-    if (byApproach.size) keep = byApproach;
+    // E-06h: score each candidate by how many of the named approaches its own title and aliases mention, so
+    // "robotic-assisted laparoscopic hysterectomy" prefers the page that covers both approaches.
+    const score = (id: string) => {
+      const words = approachWords(id);
+      return named.filter((a) => words.includes(a)).length;
+    };
+    const top = Math.max(...[...keep].map(score));
+    if (top > 0) keep = new Set([...keep].filter((id) => score(id) === top));
   }
   const best = hits
     .map((h) => ({ ...h, ids: h.ids.filter((id) => keep.has(id)) }))

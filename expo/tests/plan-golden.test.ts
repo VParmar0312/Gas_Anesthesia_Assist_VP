@@ -128,17 +128,19 @@ test("E-06f held-out set: measured once on rules-2026-12-06 with answers written
       g.setupId ?? "no setup",
     );
   const r = evaluatePlans(heldout.cases, rulesExtractor);
-  // First run (6 Dec 2026): setup 22 (robotic gyn-oncology hysterectomy read as laparoscopic hysterectomy; sleeve
-  // gastrectomy read as gastrectomy), category 23 (Ivor Lewis esophagectomy gave none), every other field 24.
+  // First run (6 Dec 2026, rules-2026-12-06): setup 22 (robotic gyn-oncology hysterectomy read as laparoscopic
+  // hysterectomy; sleeve gastrectomy read as gastrectomy), category 23 (Ivor Lewis esophagectomy gave none), every other
+  // field 24. E-06h (rules-2026-12-07) fixed those three after seeing them: 24 of 24 on every field, so this set is no
+  // longer held out either; plan-heldout2.json (E-06i) measures the current rules.
   const floors: Record<string, number> = {
     anesthesia: 24,
     ageBand: 24,
     asa: 24,
     emergency: 24,
-    category: 23,
+    category: 24,
     weightKg: 24,
     heightCm: 24,
-    setup: 22,
+    setup: 24,
     attending: 24,
   };
   for (const f of PLAN_FIELDS)

@@ -180,7 +180,7 @@ const CATEGORY: Rule<ProcedureCategory>[] = [
     "Major vessel, open",
   ],
   [
-    /\b(?:thoracotomy|vats|pneumonectomy|lung (?:lobectomy|resection|wedge))\b/i,
+    /\b(?:thoracotomy|vats|thoracoscop\w*|pneumonectomy|lung (?:lobectomy|resection|wedge)|ivor lewis|mckeown|three-field esophagectomy)\b/i,
     "Intrathoracic, non-cardiac",
   ],
 ];

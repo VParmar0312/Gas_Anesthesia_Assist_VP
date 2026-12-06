@@ -274,6 +274,8 @@ export const caseSetups: CaseSetup[] = [
     aliases: [
       "bariatric",
       "gastric bypass",
+      "sleeve gastrectomy",
+      "laparoscopic sleeve gastrectomy",
       "Roux-en-Y",
       "RYGB",
       "obesity surgery",
@@ -7594,6 +7596,7 @@ export const caseSetups: CaseSetup[] = [
       "Laparoscopic and robotic surgery in gynecologic oncology: case setup",
     aliases: [
       "robotic gynecologic oncology",
+      "endometrial cancer",
       "laparoscopic staging",
       "robotic lymphadenectomy",
       "minimally invasive gynecologic oncology",
