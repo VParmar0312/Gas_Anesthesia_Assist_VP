@@ -19,7 +19,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | E. Paste-to-plan | 23 | 51 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
 | G. Calculators | 43 | 46 | In progress; 1 blocked |
-| H. Regional anesthesia atlas | 37 | 48 | In progress |
+| H. Regional anesthesia atlas | 38 | 48 | In progress |
 | I. Program director side | 0 | 20 | Not started |
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
 | M. Case setup reference (Jaffe first) | 58 | 60 | In progress |
@@ -437,7 +437,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | H-31 Several example images per block | todo |  | Anatomy varies; openly licensed or original only (D-10) |
 | H-32 Perioperative ultrasound: airway, gastric antrum, vascular access, spine, lung, focused cardiac | todo |  | AnSo parity Split 6 Dec 2026 (64th): H-32a cardiac, IVC, lung, FAST and gastric (Miller's Basics 8e ch 21); H-32b airway and vascular access |
 | H-32a Perioperative POCUS page: basic cardiac views, IVC, lung, FAST, gastric antrum (with antral area calculator) | done | 3182dce; /library/pocus; /tool/gastric-antrum; tests/pocus.test.ts (2); browser 0 errors | Miller's Basics 8e ch 21 (Drive 389_ and 418_, scratch books/mb389.txt, mb418.txt) Miller's Basics 8e ch 21; airway and vascular access are H-32b |
-| H-32b Airway ultrasound and ultrasound-guided vascular access pages | todo |  | Needs Barash 9e ch 27 (Drive 2160_) or M&M 7e ch 19 airway ultrasound figures; atlas H-02 primer covers needle basics only |
+| H-32b Airway ultrasound and ultrasound-guided vascular access pages | done | a32a8bd; /library/pocus sections 'Vascular access' and 'Airway: cricothyroid membrane'; tests/pocus.test.ts "H-32b" | Needs Barash 9e ch 27 (Drive 2160_) or M&M 7e ch 19 airway ultrasound figures; atlas H-02 primer covers needle basics only Barash 9e ch 27 and 28, M&M 7e ch 19; no airway images yet (H-31/H-35) |
 | H-33 Block selection by surgery | done | commit 75f1115; content/blockSelection.ts; /tool/block-by-surgery; tests/block-selection.test.ts (3); Playwright foot or ankle -> 3 blocks | Links Jaffe procedure (Phase M) to suitable blocks Restates sourced indications; Phase M will link Jaffe procedures to it |
 | H-34 Block note and timeout checklist | done | commit 4405ce3; app/(tabs)/or/block-checklist.tsx; content/blockChecklist.ts; tests/block-checklist.test.ts (5); Playwright ropivacaine 0.5% 25 mL -> 125 mg, 2 of 13 confirmed | Side marking, consent, monitors, LA dose, LAST kit Barash 9e ch 36 and M&M 7e ch 46; no storage, no patient fields (D-07) |
 | H-35 Original image production pipeline | todo |  | How Gas makes its own labelled ultrasound and positioning images (owner-supplied scans with consent, or commissioned illustration); licence record per image |
