@@ -37,7 +37,8 @@ const patterns: [IdentifierType, RegExp][] = [
   ],
   [
     "ID",
-    /\b(?:MRN|MR#|FIN|CSN|Acct|Account|Encounter|SSN|Medicaid|Medicare|Policy|Member ID|NPI)\s*(?:no\.?|number|#)?\s*[:#]?\s*[A-Z0-9-]{3,}/gi,
+    // The cue must end its word: "finger" is not FIN, "encountered" is not Encounter; "MRN12345" still matches.
+    /\b(?:MRN|MR#|FIN|CSN|Acct|Account|Encounter|SSN|Medicaid|Medicare|Policy|Member ID|NPI)(?![a-z])\s*(?:no\.?|number|#)?\s*[:#]?\s*[A-Z0-9-]{3,}/gi,
   ],
   // Contacts
   ["CONTACT", /\b[\w.+-]+@[\w-]+\.[\w.-]+\b/g],

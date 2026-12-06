@@ -63,7 +63,8 @@ test("E-03b held-out set (labelled before the rules): every identifier caught, n
   assert.equal(r.falsePositives.length, 0, JSON.stringify(r.falsePositives));
 });
 
-test("E-03b false positives on Gas's own clinical text stay at or below the measured 128", () => {
+// 6 Dec 2026: identifier cues must end their word ("finger" is not FIN): 129 -> 77 on the library text.
+test("E-03b false positives on Gas's own clinical text stay at or below the measured 77", () => {
   let flagged = 0;
   for (const e of catalog)
     for (const t of [
@@ -72,5 +73,15 @@ test("E-03b false positives on Gas's own clinical text stay at or below the meas
       ...e.learn.map((l) => l.body),
     ])
       flagged += findIdentifiers(t).length;
-  assert.ok(flagged <= 128, `library text flagged ${flagged} spans`);
+  assert.ok(flagged <= 77, `library text flagged ${flagged} spans`);
+});
+
+test("identifier cues must end their word: 'finger' and 'encountered' are not identifiers, 'MRN12345' still is", () => {
+  assert.deepEqual(
+    findIdentifiers("1 to 1.5 fingerbreadths below the notch"),
+    [],
+  );
+  assert.deepEqual(findIdentifiers("resistance encountered at 4 cm"), []);
+  assert.equal(findIdentifiers("MRN12345678")[0]?.type, "ID");
+  assert.ok(findIdentifiers("FIN: 99887766").length === 1);
 });
