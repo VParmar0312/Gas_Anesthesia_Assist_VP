@@ -28,6 +28,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | R. Continuous improvement loop | 1 | 4 | In progress |
 | K. Further ideation (evaluate and rank) | 1 | 18 | In progress |
 | L. Hardening and release | 0 | 17 | Not started; 2 blocked |
+| W. Case workspace: one case from the first detail to filed | 0 | 15 | Not started |
 
 **Next row:** Phase B, row "B-29b Siri: verify the Apple platform facts in the memo" (in progress)
 
@@ -723,6 +724,30 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | V-crisis Intraoperative hypoxia | done | 7f79a39; tests/crisis-v1-textbook.test.ts "V-crisis hypoxia" | Added by V-protocol list check (5 Dec 2026, 58th): a v1 protocol with no V-crisis row. Cross-check against Gaba 3e Events 10 and 35 Gaba 3e Events 10 and 35 match; needle site 2nd ICS MCL is Gaba's alternative (4th-5th ICS preferred) |
 | V-crisis Difficult extubation | done | 7f79a39; tests/crisis-v1-textbook.test.ts "V-crisis difficult extubation" | Added by V-protocol list check (5 Dec 2026, 58th): a v1 protocol with no V-crisis row. Cross-check against M&M 7e ch 19 and the DAS extubation guideline M&M 7e ch 19: reversal, suction, 100% O2 match; dexamethasone 0.5 mg/kg vs M&M 0.2 mg/kg (max 12); AEC and cuff leak not in M&M (DAS 2012 not read) |
 | V-protocol list check | done | 7f79a39; tests/crisis-v1-textbook.test.ts "V-protocol list" | Confirm the 13 v1 protocol titles match the V-crisis rows; add rows for any that differ v1 has 13 protocols; Intraoperative hypoxia and Difficult extubation had no row (added and checked); laryngospasm and hyperkalemia rows had no v1 protocol |
+
+### Phase W. Case workspace: one case from the first detail to filed
+
+Owner feedback, 7 Dec 2026 (72nd run, with 32 Capnolog screens): serve residents as a tool (any one detail → checklist,
+to-do, calculators, attending preferences, plan, ACGME entry, filing) and learners equally; less prose. Design:
+`ops/design/CASE-WORKSPACE.md`.
+
+| Item | Status | Evidence | Notes |
+|---|---|---|---|
+| W-01 Case workspace design: users, the case record, inputs, filing, Capnolog comparison, text rules | todo |  | `ops/design/CASE-WORKSPACE.md` |
+| W-02 Case record: one on-device case joins board plan, paste-a-plan, pre-chart, checklist, to-do and ACGME draft | todo |  | Migrate `PlannedCase`, drafts and My checklists links with backup first; de-identified text only (D-07) |
+| W-03 Start a case from any one input | todo |  | Case name, attending, board line, pasted plan, dictation, saved or imported checklist, template |
+| W-04 Enrich a case from later inputs, with "what this added" and undo | todo |  | Never overwrite the resident's edits; ACGME fields never guessed (E-27) |
+| W-05 Merged case checklist and to-do | todo |  | Setup checklist + attending preferences + plan-derived items + personal items; ticks saved on the case |
+| W-06 Calculators and sizing pre-filled from the case | todo |  | Weight, height, age band from the plan → body weights, ETT, local anesthetic maximums (E-16) |
+| W-07 Plan form inside the case, Capnolog-style | todo |  | Sections with chips (intro, attending preferences, patient, PMH by system, induction/maintenance/emergence/pain/PONV drugs, destination, notes); drug sets and plan templates; "." to insert a saved checklist or phrase |
+| W-08 Dictation into the case | todo |  | "Say the whole plan" while reading the chart: on-device speech → de-identify → fields (rules now; Claude after GAS2-20) |
+| W-09 Today and quick log redesign | todo |  | Log a case + Repeat last, press-and-hold quick log, To finish with the owed fields named, chip sheet with a sticky "still owed" footer, Save incomplete |
+| W-10 Filing queue: weekly reminder and File all ready | todo |  | Uses D-26 batch and D-22 background tab; unattended filing is GAS2-29 |
+| W-11 ACGME sign-in with iOS Password AutoFill; Gas never stores the password | todo |  | GAS2-30; session stays on the device (D-13) |
+| W-12 ACGME-listed program search and saved hospitals | todo |  | Capnolog parity; location-based hospital switch optional, asks permission |
+| W-13 Use modes: Logger, Planner, Power user, Learner | todo |  | Onboarding question sets Today layout and Quick/In-depth defaults; nothing hidden |
+| W-14 Readability pass: Tool view first on every content page, measured | todo |  | Key points, bullets of two lines or less, number chips; a check flags Tool-view blocks over 40 words (with M-12, B-15) |
+| W-15 Weekly review | todo |  | Ready to file, owed fields, logged-but-not-filed, pace (Capnolog notices) |
 
 ### Phase R. Continuous improvement loop
 

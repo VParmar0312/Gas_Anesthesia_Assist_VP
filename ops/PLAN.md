@@ -60,6 +60,7 @@ Every table is in `ops/LEDGER.md` in full. Exit checks are what makes a phase do
 | R | Monthly improvement loop (D-19) | One month | Findings became rows |
 | K | Ideation, evaluated and ranked | One memo | Each idea ranked with ICE and a build/no-build line |
 | L | Hardening and release | One check | Release gate green with named reviewers; TestFlight feedback logged |
+| W | Case workspace: one case from the first detail to filed (D-48) | One flow or screen | A case started from any one input reaches a filed ACGME entry on the mock pages; Tool-view readability check passes |
 
 ## 5. Recommended build order
 
@@ -82,6 +83,11 @@ Every table is in `ops/LEDGER.md` in full. Exit checks are what makes a phase do
 11. **K** memos alongside, **R** monthly, **L** continuously; first TestFlight build as soon as B, D (local), G and the
     v1 content are re-skinned (EAS set-up: owner runs `ops/guides/BUILD-MIGRATION.md`, GAS2-15).
 
+12. **W** case workspace (D-48, owner feedback 7 Dec 2026), next after the current M-08 checklist in progress: the
+    on-device rows first (W-02 → W-03 → W-05 → W-09 → W-07 → W-08 → W-15 → W-14 → W-13), the Claude half as soon as
+    GAS2-20 and the phase C proxy exist, filing rows (W-10, W-11) after GAS2-29 and GAS2-30. Design:
+    `ops/design/CASE-WORKSPACE.md`.
+
 ## 6. Risks and open questions
 
 | Risk or question | Effect | Mitigation or owner item |
@@ -99,6 +105,9 @@ Every table is in `ops/LEDGER.md` in full. Exit checks are what makes a phase do
 | Capnolog keeps moving (it ships often) | Parity target moves | Re-read its changelog at the start of D and L |
 
 ## 7. Changelog
+
+- 2026-12-07 (72nd run): owner feedback with 32 Capnolog screens → Phase W (case workspace, 15 rows), D-48, owner
+  questions GAS2-29 (unattended filing) and GAS2-30 (ACGME password).
 
 - 2026-11-29 (second session): owner decisions D-21–D-26 (AI budgets and scope, evidence scale, pricing intent,
   names before launch, EAS); ADR-004 and ADR-005; IA in `ops/design/IA.md`; ledger 505 rows.
