@@ -42,7 +42,7 @@ function ToolContent({ id }: { id: string }) {
         <Choice
           key={c.id}
           label={c.label}
-          value={values[c.id] ?? ""}
+          value={values[c.id] ?? c.initial ?? ""}
           onChange={(v) => change(c.id, v)}
           options={c.values}
         />

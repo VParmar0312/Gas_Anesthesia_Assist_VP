@@ -118,7 +118,8 @@ export interface ToolDefinition {
   scope: string;
   formula: string;
   fields: ToolField[];
-  choices?: { id: string; label: string; values: string[] }[];
+  /** `initial` (H-28c) is the value a choice starts with, for optional choices such as a second block. */
+  choices?: { id: string; label: string; values: string[]; initial?: string }[];
   confirm?: string;
   sources: string[];
   calculate: (v: Record<string, string>) => { label: string; value: string }[];
@@ -1618,8 +1619,18 @@ export const toolDefinitions: ToolDefinition[] = [
     fields: [],
     choices: [
       { id: "a", label: "First block", values: BLOCK_NAMES },
-      { id: "b", label: "Second block", values: ["None", ...BLOCK_NAMES] },
-      { id: "c", label: "Third block", values: ["None", ...BLOCK_NAMES] },
+      {
+        id: "b",
+        label: "Second block",
+        values: ["None", ...BLOCK_NAMES],
+        initial: "None",
+      },
+      {
+        id: "c",
+        label: "Third block",
+        values: ["None", ...BLOCK_NAMES],
+        initial: "None",
+      },
     ],
     sources: ["mm7-ch46", "barash9-ch36"],
     calculate: (v) => {
@@ -1910,6 +1921,18 @@ export const toolDefinitions: ToolDefinition[] = [
     },
   },
 ];
+/** H-28c: a choice the user has not touched takes its `initial` value. */
+export function withInitialChoices(
+  tool: ToolDefinition,
+  values: Record<string, string>,
+): Record<string, string> {
+  const out = { ...values };
+  for (const c of tool.choices ?? [])
+    if (out[c.id] === undefined && c.initial !== undefined)
+      out[c.id] = c.initial;
+  return out;
+}
+
 export function calculateTool(
   tool: ToolDefinition,
   values: Record<string, string>,
@@ -1917,6 +1940,7 @@ export function calculateTool(
 ) {
   for (const f of tool.fields)
     if (!f.optional || (values[f.id] ?? "").trim()) read(values, f);
+  values = withInitialChoices(tool, values);
   for (const c of tool.choices ?? [])
     if (!c.values.includes(values[c.id]))
       throw Error(`Select ${c.label.toLowerCase()}.`);

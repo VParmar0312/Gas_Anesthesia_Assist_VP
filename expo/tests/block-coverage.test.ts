@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { blockCoverage, compareBlocks, GAPS } from "../content/blockCoverage";
 import { blocks } from "../content/regional";
 import { sources } from "../content/sources";
+import { calculateTool, toolDefinitions } from "../content/tools";
 
 test("every coverage entry is an atlas block with sources, and every gap and partner exists", () => {
   for (const c of blockCoverage) {
@@ -66,4 +67,13 @@ test("axillary's musculocutaneous and axillary-nerve gaps close only with infrac
 test("a gap with no sourced partner is never shown as closed", () => {
   const r = compareBlocks(["block-supraclavicular", "block-interscalene"]);
   assert.ok(r.open.some((o) => o.gap.id === "suprascapular"));
+});
+
+test("H-28c: untouched optional choices take their initial value, so one block is enough", () => {
+  const tool = toolDefinitions.find((t) => t.id === "block-compare")!;
+  const rows = calculateTool(tool, { a: "Interscalene" }, false);
+  assert.match(rows[0].value, /shoulder, upper arm/);
+  assert.ok(rows.some((r) => /Ulnar nerve/.test(r.label)));
+  // A required choice with no initial value still has to be picked.
+  assert.throws(() => calculateTool(tool, {}, false), /Select first block/);
 });
