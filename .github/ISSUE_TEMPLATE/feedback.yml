@@ -1,0 +1,75 @@
+name: App feedback
+description: Something you saw in a build of Gas (TestFlight, dev build, simulator or web preview). Synthetic data only.
+title: "[Feedback] "
+labels: ["feedback"]
+body:
+  - type: input
+    id: build
+    attributes:
+      label: Build commit
+      description: Today → Preferences, backups & about → About this build (for example "commit 037c362"). For a web or dev preview, the commit from `git log -1 --format=%h`.
+      placeholder: "037c362"
+    validations:
+      required: true
+  - type: dropdown
+    id: where_seen
+    attributes:
+      label: Seen on
+      options:
+        - TestFlight (iPhone)
+        - Development build (iPhone)
+        - iOS Simulator (Mac)
+        - Web preview (browser)
+    validations:
+      required: true
+  - type: input
+    id: screen
+    attributes:
+      label: Screen
+      description: The path you tapped, for example "Library → Cesarean section setup → Case checklist".
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - Bug (something broke or looks wrong)
+        - Clinical content (wrong, missing or too generic)
+        - Design or ease of use
+        - Missing feature or idea
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: How much it matters
+      options:
+        - Blocks me from using it
+        - Should fix soon
+        - Nice to have
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: One finding per issue works best.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected or want instead
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots or screen recording
+      description: Drag or paste images here.
+  - type: checkboxes
+    id: phi
+    attributes:
+      label: Privacy
+      options:
+        - label: No patient names, dates, MRNs or other identifiers in this issue or its screenshots (D-07).
+          required: true
