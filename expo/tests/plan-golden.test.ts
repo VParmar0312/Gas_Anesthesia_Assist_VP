@@ -146,3 +146,30 @@ test("E-06f held-out set: measured once on rules-2026-12-06 with answers written
   for (const f of PLAN_FIELDS)
     assert.ok(r.perField[f] >= floors[f], `${f}: ${r.perField[f]}`);
 });
+
+test("E-06i second held-out set: measured once on rules-2026-12-07 with answers written first", () => {
+  const set2: { cases: GoldenPlan[] } = JSON.parse(
+    fs.readFileSync(
+      path.join(__dirname, "fixtures", "plan-heldout2.json"),
+      "utf8",
+    ),
+  );
+  assert.equal(set2.cases.length, 24);
+  const r = evaluatePlans(set2.cases, rulesExtractor);
+  // First run (6 Dec 2026): setup 21 (awake craniotomy read as tumor craniotomy; open Nissen via laparotomy read as
+  // laparoscopic; "below knee amputation" without a hyphen not read), category 23 (postpartum hemorrhage "after vaginal
+  // delivery" tagged as a vaginal delivery), every other field 24. Fixes are row E-06j.
+  const floors: Record<string, number> = {
+    anesthesia: 24,
+    ageBand: 24,
+    asa: 24,
+    emergency: 24,
+    category: 23,
+    weightKg: 24,
+    heightCm: 24,
+    setup: 21,
+    attending: 24,
+  };
+  for (const f of PLAN_FIELDS)
+    assert.ok(r.perField[f] >= floors[f], `${f}: ${r.perField[f]}`);
+});
