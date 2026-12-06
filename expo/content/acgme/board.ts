@@ -39,12 +39,14 @@ export function boardAge(
   const forms: [RegExp, (n: number) => number][] = [
     [
       new RegExp(
-        pre + String.raw`(?:y\/o|yo|yrs?|years?|y)\b(?:\s*old)?(?:\s*[MF]\b)?`,
+        pre +
+          String.raw`(?:y\.o\.|y\/o|yo|yrs?|years?|y)(?![a-z])(?:\s*old)?(?:\s*[MF]\b)?`,
         "i",
       ),
       (n) => n * 12,
     ],
-    [new RegExp(pre + String.raw`[MF]\b`), (n) => n * 12],
+    // "37 f" in a lower-case row; "37 fr" (a catheter size) is not an age.
+    [new RegExp(pre + String.raw`[MFmf]\b(?![&/])`), (n) => n * 12],
     [
       new RegExp(pre + String.raw`(?:mos?|months?)\b(?:\s*old)?`, "i"),
       (n) => n,
@@ -67,7 +69,7 @@ export function boardAge(
 
 const ROOM = /\b(?:OR|Rm|Room|Suite)\s*#?\s*\d{1,3}[A-Z]?\b/gi;
 const TIME =
-  /\b(?:[01]?\d|2[0-3]):?[0-5]\d\s*(?:am|pm)?\b|\b(?:1[0-2]|0?[1-9])\s*(?:am|pm)\b/gi;
+  /\b(?:[01]?\d|2[0-3]):?[0-5]\d\s*(?:am|pm|a|p)?\b|\b(?:1[0-2]|0?[1-9])\s*(?:am|pm)\b/gi;
 
 /** ACGME procedure categories the label suggests; the resident confirms. Order matters: the first match wins. */
 const categoryHints: [RegExp, ProcedureCategory][] = [
@@ -124,10 +126,14 @@ const anesthesiaHints: [RegExp, AnesthesiaType][] = [
   [/\b(ga|general|ett|lma)\b/i, "General"],
 ];
 
-const TITLE = /^[A-Z][a-z'’-]+\.?$/;
+/** Title-case name word: "Doe", "O'Neill", "Marsh-Ortega", "McDonald", "Mr." (D-32d). */
+const TITLE = /^[A-Z][a-z]*(?:['’-]?[A-Z][a-z]+)*(?:-[a-z]+)?\.?$/;
 const CAPS = /^[A-Z]{2,}(?:[-'’][A-Z]+)*$/;
 const INITIAL = /^[A-Z]\.?$/;
 const LOWER = /^[a-z][a-z'’-]+$/;
+/** Surname particles inside a Title-case name ("Anouk de Vries", D-32d); never the first or last word. */
+const PARTICLE =
+  /^(?:de|da|del|della|di|du|dos|das|van|von|der|den|la|le|bin|ibn|al|el|ter|ten)$/;
 
 /**
  * D-32b: the patient's name on a board sits just before the age ("Jane Doe 81 yo", "DOE, JANE 81F",
@@ -155,9 +161,12 @@ export function nameBeforeAge(
     const m = /([A-Za-z][A-Za-z'’&-]*\.?)$/.exec(mask.slice(0, i));
     if (!m) break;
     const w = m[1];
+    const particle =
+      PARTICLE.test(w) && words.length > 0 && TITLE.test(words[0].w);
     if (
-      isClinical(w) ||
-      !(TITLE.test(w) || CAPS.test(w) || INITIAL.test(w) || LOWER.test(w))
+      !particle &&
+      (isClinical(w) ||
+        !(TITLE.test(w) || CAPS.test(w) || INITIAL.test(w) || LOWER.test(w)))
     )
       break;
     const s = i - w.length;
@@ -169,14 +178,21 @@ export function nameBeforeAge(
     }
     i = gap.index;
   }
+  // A run never starts on a particle ("lap chole de Vries" keeps "de" out of the name check below).
+  while (words.length && PARTICLE.test(words[0].w)) words.shift();
   if (!words.length || words.every((x) => INITIAL.test(x.w))) return null;
   const start = words[0].s;
   const atLineStart = /^[\s|,;:()\[\]–—-]*$/.test(mask.slice(0, start));
-  const lower = words.filter((x) => LOWER.test(x.w)).length;
+  const lower = words.filter(
+    (x) => LOWER.test(x.w) && !PARTICLE.test(x.w),
+  ).length;
   const caps = words.filter((x) => CAPS.test(x.w)).length;
+  const named = words.filter((x) => !INITIAL.test(x.w)).length;
   if (lower && (lower !== words.length || words.length < 2 || !atLineStart))
     return null;
-  if (caps && caps < 2 && words.length < 2) return null;
+  // ALL CAPS names come as a run of two or more ("DOE, JANE"); one CAPS word, or CAPS mixed with Title-case words,
+  // is an abbreviation beside a procedure ("AV Fistula", "Cataract Extraction OS", D-32d).
+  if (caps && (caps !== named || caps < 2)) return null;
   const text = before.slice(start, end);
   if (
     attendings.some(
@@ -243,7 +259,7 @@ export function parseBoardLine(
     .replace(/\s{2,}/g, " ")
     .slice(0, 120)
     .trim();
-  if (!/[a-z]{3}/i.test(label) && !/\b[A-Z]&[A-Z]\b/.test(label)) return null;
+  if (!/[a-z]{3}/i.test(label) && !/\b[a-z]&[a-z]\b/i.test(label)) return null;
   const category = categoryHints.find(([re]) => re.test(label))?.[1];
   const anesthesia = [
     ...new Set(

@@ -66,3 +66,21 @@ test("name shapes: Title Case, ALL CAPS pairs, initials, honorifics, mid-line, a
 test("an attending's name before the age is kept for the attending field", () => {
   assert.equal(nameBeforeAge("Dr Okafor ", ["Okafor"]), null);
 });
+
+/**
+ * D-32d: held-out set 2 (tests/fixtures/board-heldout.json, answers committed first). First run 2026-12-06:
+ * identifiers removed 26/34, procedure words kept 34/40. After general fixes (apostrophe, hyphen and Mc names,
+ * particles, "y.o." and lower-case sex, "7:30a", mixed CAPS-and-Title runs, clinical suffixes): 34/34 and 40/40.
+ * This set is now tuned too.
+ */
+test("held-out board set 2: every identifier removed, every procedure word kept", () => {
+  const held: { attendings: string[]; lines: BoardGoldenLine[] } = JSON.parse(
+    readFileSync(join(__dirname, "fixtures", "board-heldout.json"), "utf8"),
+  );
+  const e = evaluateBoard(held.lines, held.attendings);
+  assert.equal(e.ids.total, 34);
+  assert.deepEqual(
+    e.lines.filter((r) => r.leaked.length || r.lost.length),
+    [],
+  );
+});

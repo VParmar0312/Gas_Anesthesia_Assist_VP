@@ -3,7 +3,7 @@
  * utils/deidentify.ts): a word in this list or with one of these suffixes is clinical, not part of a name.
  */
 const CLINICAL_SUFFIX =
-  /(ectomy|otomy|ostomy|plasty|scopy|scope|pexy|rrhaphy|lysis|desis|tripsy|graphy|centesis|oscopy|ectomies|plasties)$/;
+  /(ectomy|otomy|ostomy|plasty|scopy|scope|pexy|rrhaphy|lysis|desis|tripsy|graphy|centesis|oscopy|ectomies|plasties|plication|[a-z]{3}(?:tion|sion))$/;
 const CLINICAL = new Set(
   (
     "lap laparoscopic robotic robot open elective add-on addon urgent emergent emergency stat right left bilateral " +
@@ -14,7 +14,9 @@ const CLINICAL = new Set(
     "for of with and the to in on hip knee shoulder ankle wrist hand foot spine neck back breast eye ear nose " +
     "throat chest abdomen abdominal bowel colon liver kidney bladder prostate thyroid brain heart lung uterus " +
     "ovary cervix inguinal umbilical ventral femoral tka tha orif turp turbt egd ercp cabg avr mvr vats tavr " +
-    "pci cath ir eus cysto hyst d&c t&a i&d c-section cesarean labor cerclage tonsil adenoid ex-lap"
+    "pci cath ir eus cysto hyst d&c t&a i&d c-section cesarean labor cerclage tonsil adenoid ex-lap " +
+    "fistula av burr hole port vac change repeat cataract fusion stent shunt catheter line pump implant device " +
+    "generator lead scope nissen os od ou"
   ).split(" "),
 );
 export const isClinical = (w: string) => {
