@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-06, fifty-ninth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-06, sixtieth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -23,14 +23,14 @@ studio-hq PORTFOLIO and OWNER-QUEUE, and tell me the next row.
 
 ## 2. Where things stand
 
-Run `python3 scripts/ledger.py summary` for the live table. On 6 December 2026 (end of the fifty-ninth run): **330
-of 564 rows done** (A 7/7, 0 8/8, B 27/61 with B-29b in progress, C 1/26, D 39/51, E 14/42 (E-06g blocked on TESTFLIGHT-REVIEW 108), G 43/46, H 34/43 with
+Run `python3 scripts/ledger.py summary` for the live table. On 6 December 2026 (end of the sixtieth run): **332
+of 566 rows done** (A 7/7, 0 8/8, B 27/61 with B-29b in progress, C 1/26, D 39/51, E 16/44 (E-06g blocked on TESTFLIGHT-REVIEW 108), G 43/46, H 34/43 with
 H-39 blocked on the owner, K 1/17, M 58/60 with M-05 in progress, V 98/101 (left: V-calc-b blocked on an attending; antibiotic prophylaxis and pediatric defibrillation need guidelines); the rest not started).
 
 **Branch:** `main` holds all work (D-33): fast-forwarded to `claude/zen-hamilton-kczdm1` at the end of the
-fifty-ninth run, after the checks in §3 passed. Start new branches from `main`.
+sixtieth run, after the checks in §3 passed. Start new branches from `main`.
 
-**This run (no new owner answers):** G-39a done: `/tool/teg-liver` applies Jaffe 6e Table 7.12-3 (classic TEG in liver transplantation; scope says so); ROTEM and kaolin/rapid TEG moved to G-39b (needs a guideline). E-06e done: the plan parser weighs every setup term (age, then approach word, then longest term, then first mention); golden-set setup 49 → 52, rules-2026-12-06. Because those rules were written after reading the golden set, E-06f wrote 24 fresh plans (answers committed first, 95f9083) and measured setup 22/24 and category 23/24; misses are E-06h. Caudal moved to E-06g (blocked on TESTFLIGHT-REVIEW 108). `npm run eval:plans -- <fixture>` runs any fixture.
+**This run (no new owner answers):** E-06h: approach scoring by each setup's own title and aliases, `sleeve gastrectomy` and `endometrial cancer` aliases, transthoracic esophagectomy and thoracoscopic approaches as intrathoracic (rules-2026-12-07; first held-out set now 24/24 and no longer held out). E-06i: a second held-out set (answers committed first, 43f4748) measured setup 21/24 and category 23/24; misses are E-06j (the category miss, a PPH "after vaginal delivery" pre-filled as Vaginal delivery, matters most). OWNER-REVIEW now opens with a ranked list of owner priorities.
 
 `content/caseSetups.ts` holds **455** setups. TESTFLIGHT-REVIEW has 122 items.
 
@@ -38,26 +38,27 @@ fifty-ninth run, after the checks in §3 passed. Start new branches from `main`.
 
 **Open with partial sources:** G-03, G-28 (GAS2-25), G-39a. **Blocked:** G-31 (HQ-02), H-39 (GAS2-27, owner this week).
 
-**Next rows:** E-06h (held-out misses: robotic gyn-oncology hysterectomy, sleeve gastrectomy, esophagectomy category; then write the next fresh set before claiming a new accuracy), E-06a (dictated pre-charting), H-01, H-28 to H-32, M-05 (waits on E-19). Waiting on guidelines (research environment): G-39b, G-28, V-calc antibiotic prophylaxis and pediatric defibrillation, plus the AHA/DAS/ASRA/MHAUS pass. Waiting on an attending: V-calc-b, E-06g. H-37 still needs a size decision. C waits on the owner (D-36). Filing needs D-22 → B-03c → EAS.
+**Next rows:** E-06j (second held-out misses; then a third fresh set before claiming accuracy), E-06a (dictated pre-charting), H-01, H-28 to H-32, M-05 (waits on E-19). Waiting on guidelines (research environment): G-39b, G-28, V-calc antibiotic prophylaxis and pediatric defibrillation, plus the AHA/DAS/ASRA/MHAUS pass. Waiting on an attending: V-calc-b, E-06g. H-37 needs a size decision. C waits on the owner (D-36). Filing needs D-22 → B-03c → EAS.
 
 **Owner side, in progress:** GAS2-15 (EAS), then GAS2-20 (Anthropic); GAS2-27 (unlabeled frames). Do not ask.
 **Content review:** `ops/TESTFLIGHT-REVIEW.md` (122 items).
 
-## 3. Starting checks (expected 2026-12-06, end of the fifty-ninth run)
+## 3. Starting checks (expected 2026-12-06, end of the sixtieth run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 520 of 520 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 521 of 521 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
 npm audit                      # 25 findings: 20 moderate, 5 high, 0 critical (B-06a needs Expo SDK upgrades; B-06e)
-npm run eval:plans             # rules-2026-12-06: anesthesia 49, others 52 of 52 (setup 52)
-npm run eval:plans -- plan-heldout.json   # 24 held-out plans: setup 22, category 23, others 24
+npm run eval:plans             # rules-2026-12-07: anesthesia 49, others 52 of 52
+npm run eval:plans -- plan-heldout.json    # 24 of 24 every field (tuned on it in E-06h)
+npm run eval:plans -- plan-heldout2.json   # held out: setup 21, category 23, others 24
 npm run eval:deid              # 252/252, covered 196/196, 0 false positives
 cd ..
-python3 scripts/ledger.py summary   # 330 / 564
+python3 scripts/ledger.py summary   # 332 / 566
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
@@ -99,6 +100,7 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
 
 ## 6. Lessons learned
 
+- 2026-12-06 (60th): each held-out set is honest once. The pattern that works: commit the answers, run once, pin floors at that measurement, log misses as a new row, fix with general rules, then write the next set (setup 22/24 → 24/24 on set 1 after tuning, then 21/24 on set 2). A category pre-fill that fires on a word mentioned in passing ("after vaginal delivery") is a worse error than a missing one, because it reaches the ACGME form.
 - 2026-12-06 (59th): once a rule is tuned on a golden set, that set no longer measures it; write the next set and commit its answers before the first run (E-06f: tuned 52/52, held-out 22/24). Record a held-out miss as a new row instead of fixing it against the same set. A textbook table with numbers for one device and one operation (Jaffe 7.12-3) can ship as a tool whose scope names both, with the general case left as its own row.
 - 2026-12-06 (58th): ledger rows written from memory can name things that do not exist (V-crisis laryngospasm and hyperkalemia had no v1 protocol): run the list-check row early and close such rows with the list as evidence. A source found for one row can unblock another (Miller's Basics Table 4.1 finished G-03): grep the ledger for 'needs a source' when a new chapter is read. Gaba 3e's events sit in chapters 5–12; the source check needs a chapter for each cited event.
 - 2026-12-05 (57th): record the expected test count from a full `npm run check` after the last commit of the run, not from a single test file. A v1 table that lives inside a screen file can be moved verbatim into `content/appstore/*.v1.ts` to test it (G-32 precedent); the screen then imports it. New sources without a URL must name the edition and a chapter (tests/content.test.ts); Gaba's events sit in chapters (MH ch 8, LAST ch 9). The Drive Gaba file is the 3rd edition (references to 2024), not the 2015 2nd edition. Earlier rows (G-33) may already hold the evidence for a V row: read the done rows before redoing work.

@@ -14,6 +14,31 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ---
 
+## Owner priorities (ranked 6 Dec 2026, sixtieth run, by how much each one blocks)
+
+1. **EAS build and first TestFlight upload (GAS2-15, B-03a).** Steps: `ops/guides/BUILD-MIGRATION.md` (about 2 h on the
+   Mac); tell a session the build number. Unblocks: every TestFlight build (D-20), real-device checks (GAS-02), the
+   background ACGME tab and live filing check (D-22, which needs a development client), native Siri (B-29c onward), the
+   resident and faculty beta (L-12), and the attending review of `ops/TESTFLIGHT-REVIEW.md`, which D-32 places in the
+   TestFlight build.
+2. **Backend and model accounts (C-02 Supabase dev and prod; GAS2-20 / C-24 Anthropic organization).** Unblocks phase C
+   (accounts, encrypted store C-09, which also closes GAS-05, sync, proxy) and through it the model half of paste-to-plan
+   (E), the guideline watch (N), the program side (I) and the shared knowledge base (F).
+3. **Three quick decisions:** GAS2-28 board defaults (recommended (a): ask on each card), GAS2-07 AI release thresholds
+   (unblocks E-24), GAS2-05 accept ADR-001 and ADR-002.
+4. **A named clinical reviewer and attending answers.** GAS2-14 names the reviewer (E-08 golden-set approval, L-08).
+   Answers that unblock rows now: TESTFLIGHT-REVIEW 108 (caudal: epidural or nerve block; E-06g), V-calc-b (blood volume
+   bands, item 119), GAS2-C2 (pediatric succinylcholine), GAS2-C4 (anticoagulation table). Then items 109–122: the
+   six drug corrections and the STOP-Bang change to confirm, and the textbook differences to rule on.
+5. **Guidelines the sandbox cannot reach.** Run a session in the research environment or put PDFs in the studio Drive:
+   AHA 2025 adult and pediatric resuscitation, ASHP/IDSA/SIS/SHEA surgical prophylaxis, DAS intubation (2015) and
+   extubation (2012), ASRA LAST checklist (2020), the MHAUS protocol, a ROTEM or kaolin-TEG algorithm (G-39b), ARISCAT
+   (G-28), DASI (Hlatky 1989) and the FDA labels for esmolol, clevidipine, nitroprusside and protamine.
+6. **Images:** unlabeled ultrasound frames (GAS2-27, H-39) and a size budget for cine clips (H-37).
+7. **ACGME national case log report (GAS2-13, D-17).**
+8. **Low urgency (defaults are safe):** GAS2-12 off-pump number, GAS2-17 name, GAS2-18 shared content (G-31), GAS2-08
+   regulatory counsel, GAS2-19 AHA figure licence; L-08 reviewer names at launch.
+
 ## A. Decide
 
 | ID | Raised | Item | Choices | If undecided | Evidence |
