@@ -203,3 +203,30 @@ test("E-06k third held-out set: measured once on rules-2026-12-08 with answers w
   for (const f of PLAN_FIELDS)
     assert.ok(r.perField[f] >= floors[f], `${f}: ${r.perField[f]}`);
 });
+
+test("E-06m fourth held-out set: measured once on rules-2026-12-09 with answers written first", () => {
+  const set4: { cases: GoldenPlan[] } = JSON.parse(
+    fs.readFileSync(
+      path.join(__dirname, "fixtures", "plan-heldout4.json"),
+      "utf8",
+    ),
+  );
+  assert.equal(set4.cases.length, 24);
+  const r = evaluatePlans(set4.cases, rulesExtractor);
+  // First run (6 Dec 2026): setup 23 ("bilateral cochlear implants", a plural, not read), every other field 24. The
+  // anatomy-or-block traps (fem-pop bypass, axillary node dissection, saphenous vein harvest) and the obstetric-history
+  // case all passed. Fix is row E-06n.
+  const floors: Record<string, number> = {
+    anesthesia: 24,
+    ageBand: 24,
+    asa: 24,
+    emergency: 24,
+    category: 24,
+    weightKg: 24,
+    heightCm: 24,
+    setup: 23,
+    attending: 24,
+  };
+  for (const f of PLAN_FIELDS)
+    assert.ok(r.perField[f] >= floors[f], `${f}: ${r.perField[f]}`);
+});
