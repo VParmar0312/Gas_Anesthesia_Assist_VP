@@ -4,7 +4,7 @@
 exists; populate a phase's whole table before starting it; commit and push the ledger at the end of every phase and
 before stopping. Recount with `python3 scripts/ledger.py`.
 
-**Last updated:** 2026-12-05, `claude/gas-2-0-plan-vpqc9l`. Owner decisions D-11–D-20 recorded; the app now builds on the
+**Last updated:** 2026-12-06, `claude/gas-2-0-plan-vpqc9l`. Owner decisions D-11–D-20 recorded; the app now builds on the
 refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carried in (B-26).
 
 ## Summary
@@ -18,7 +18,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | D. Case log and ACGME filing | 39 | 51 | In progress; 1 blocked |
 | E. Paste-to-plan | 12 | 39 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
-| G. Calculators | 42 | 45 | In progress; 1 blocked |
+| G. Calculators | 43 | 46 | In progress; 1 blocked |
 | H. Regional anesthesia atlas | 34 | 43 | In progress |
 | I. Program director side | 0 | 20 | Not started |
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
@@ -380,7 +380,8 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | G-37 Creatinine clearance (Cockcroft-Gault) | done | commit 37ad5a9; utils/electrolytes.ts cockcroftGault; tests/g37-g41.test.ts; Playwright 80 y, 60 kg, Cr 1.2 -> 41.67 mL/min | Weight basis shown M&M 7e ch 31; weight basis shown (lean body weight) |
 | G-38 Pediatric maintenance and deficit fluids | done | commit 37ad5a9; utils/blood.ts maintenanceAnyWeight/fastingDeficit; tests/g37-g41.test.ts (M&M 880 mL example); Playwright 15 kg, 6 h -> 50 mL/h, 300 mL | M&M 7e ch 51; no staged replacement (G-07 rule) |
 | G-39 Massive transfusion and TEG/ROTEM interpretation helper | done | commit e3ef748; expo/utils/transfusion.ts; /tool/mtp-tally; library massive-transfusion; tests/transfusion.test.ts (6); render check 0 errors | Vargo parity Barash 9e ch 17 and M&M 7e ch 51 read; numeric TEG/ROTEM interpretation split to G-39a (no thresholds in either book) |
-| G-39a Numeric TEG/ROTEM interpretation by device and activator | todo |  | D-19 (2026-12-01, 23rd): Barash 9e ch 17 and M&M 7e ch 51 name the parameters and what they reflect but give no thresholds; thresholds depend on the device and activator (kaolin TEG, rapid TEG, EXTEM, INTEM, FIBTEM). Needs a published algorithm with numbers (for example a trauma or cardiac viscoelastic guideline) |
+| G-39a Numeric TEG/ROTEM interpretation by device and activator | done | 257c117; /tool/teg-liver; utils/teg.ts; tests/teg.test.ts (5) | D-19 (2026-12-01, 23rd): Barash 9e ch 17 and M&M 7e ch 51 name the parameters and what they reflect but give no thresholds; thresholds depend on the device and activator (kaolin TEG, rapid TEG, EXTEM, INTEM, FIBTEM). Needs a published algorithm with numbers (for example a trauma or cardiac viscoelastic guideline) Classic TEG in liver transplantation per Jaffe 6e Table 7.12-3; ROTEM and kaolin/rapid TEG split to G-39b |
+| G-39b ROTEM (EXTEM, INTEM, FIBTEM) and kaolin or rapid TEG thresholds | todo |  | Split from G-39a (6 Dec 2026, 59th): G-39a covers classic TEG in liver transplantation (Jaffe 6e Table 7.12-3). Device- and activator-specific thresholds for ROTEM and kaolin/rapid TEG need a published cardiac or trauma viscoelastic algorithm (for example the European trauma guideline or a cardiac surgery society algorithm), reachable from the research environment |
 | G-40 Neuraxial dosing helpers (spinal by height, epidural test dose, labor epidural infusion) | done | commit 7dd66f1; utils/neuraxial.ts; /tool/labor-epidural, /tool/neuraxial-dose, library ob-neuraxial; tests/neuraxial.test.ts (5); render check 0 errors | Chestnut 6e, M&M 45 Chestnut 6e ch 23 and 26, M&M 7e ch 45. Spinal by height not built: Chestnut 6e ch 26 found height did not affect spread for 12-15 mg hyperbaric bupivacaine (stated in the topic instead) |
 | G-41 Nerve block volume planner | done | commit 37ad5a9; utils/localAnesthetic.ts blockPlan; tests/g37-g41.test.ts; Playwright lidocaine 1% 20 mL + bupivacaine 0.25% 30 mL at 70 kg -> 66.7% + 42.9% = 109.5% | Total volume across blocks against the LA maximum M&M 7e ch 16 (additive); maxima from G-12 |
 
