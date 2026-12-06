@@ -53,12 +53,15 @@ The last command should print 27.x or later (27.11.0 was current on 29 Nov 2026)
 
 ## Step 4. Get the code (5 minutes)
 
+Corrected 6 Dec 2026: build from `main` (it holds all work, D-33). An earlier version of this step named the old branch
+`claude/gas-2-0-plan-vpqc9l`, so the first TestFlight build was the 1 December state.
+
 ```bash
 git clone https://github.com/VParmar0312/Gas_Anesthesia_Assist_VP.git
 ```
 
 ```bash
-cd Gas_Anesthesia_Assist_VP && git checkout claude/gas-2-0-plan-vpqc9l && cd expo
+cd Gas_Anesthesia_Assist_VP && git checkout main && cd expo
 ```
 
 ```bash

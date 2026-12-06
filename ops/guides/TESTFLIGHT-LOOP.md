@@ -1,102 +1,210 @@
-# The TestFlight loop: from a session's work to your phone and back
+# Testing Gas between sessions, and sending feedback
 
-**For:** the owner. **Written:** 6 Dec 2026 (68th run). **Why:** so every TestFlight build you test is the newest
-work, and your feedback reaches the next session as ledger rows (D-45, M-09).
+**For:** the owner. **Updated:** 6 Dec 2026 (68th run, after the owner's questions). **Rows:** B-03e–B-03h, R-04, M-09.
 
-The loop has five steps: a session pushes `main` → you build on EAS → Apple processes it → you test on the phone →
-you paste feedback into the next session.
+There are three ways to see the newest work, from fastest to most realistic. Use the fast ones often and TestFlight
+now and then.
 
-## Once only (most of it is done)
+| Way | What it shows | Time per look | How often |
+|---|---|---|---|
+| **1. Web preview on the Mac** | All screens and content in a browser at phone size | 2–5 min | After every session |
+| **2. Dev build: "Gas (dev)" on the iPhone or the Mac's iOS Simulator** | The real iOS app with today's code, updated live from the Mac | 2 min (after a one-time build) | After every session, or whenever you have 10 minutes |
+| **3. TestFlight** | The exact App Store build, on the phone, no Mac needed | 30–60 min (mostly waiting) | About every 1–2 weeks, or when a session's final message says "TestFlight build recommended" |
 
-1. EAS works on your Mac and phone (D-42). The App Store record is set in `expo/eas.json`
-   (`submit.production.ios.ascAppId` = 6759681611), so `eas submit` will not ask which app.
-2. In App Store Connect → Gas → TestFlight → **Internal Testing**, make a group (for example "Me"), add yourself,
-   and turn on **automatic distribution**, so each processed build reaches your phone without a click.
-3. Install the **TestFlight** app on the iPhone and sign in with the same Apple ID.
-4. Optional, saves a question per build: Apple asks about export compliance (encryption) for every build unless the
-   app declares it. If you agree that Gas uses only standard HTTPS encryption, tell a session and it will add
-   `ITSAppUsesNonExemptEncryption: false` to `app.json`. This is your declaration to Apple, so a session will not add
-   it without your word.
+Every session's final message now ends with **build advice**: whether a TestFlight build is worth it, or whether
+the web preview or dev build is enough, and which screens to look at.
 
-## Every cycle
+---
 
-**1. Read the session's final message.** It ends with the commit `main` was fast-forwarded to (for example
-`main = a1b2c3d`). That commit is the build to test.
+## Step 0. Find the folder on your Mac (once)
 
-**2. Get that code on the Mac.**
+`~/path/to/…` in the earlier version of this guide was a placeholder, not a real folder. Find where your copy
+actually is:
 
 ```bash
-cd ~/path/to/Gas_Anesthesia_Assist_VP
+find ~ -maxdepth 4 -type d -name Gas_Anesthesia_Assist_VP 2>/dev/null
+```
+
+It prints a path such as `/Users/viren/Gas_Anesthesia_Assist_VP`. Use that path in every `cd` below. If it prints
+nothing, make a fresh copy in a Developer folder:
+
+```bash
+mkdir -p ~/Developer && git clone https://github.com/VParmar0312/Gas_Anesthesia_Assist_VP.git ~/Developer/Gas_Anesthesia_Assist_VP
+```
+
+The commands below assume `~/Developer/Gas_Anesthesia_Assist_VP`; replace it with your path if it differs.
+
+**Switch that copy to `main` (once).** Your copy is on the old branch `claude/gas-2-0-plan-vpqc9l`, which is why
+your first TestFlight build showed the 1 December app. Your EAS link commit is now on `main` as well, so nothing is
+lost:
+
+```bash
+cd ~/Developer/Gas_Anesthesia_Assist_VP
 ```
 
 ```bash
+git status
+```
+
+If `git status` says "nothing to commit", switch:
+
+```bash
 git checkout main && git pull
+```
+
+If it lists changed files, stop and paste the output into the next session.
+
+## Every time: get the newest code
+
+```bash
+cd ~/Developer/Gas_Anesthesia_Assist_VP && git checkout main && git pull && cd expo && npm ci
 ```
 
 ```bash
 git log -1 --format=%h
 ```
 
-The last command must print the commit from the final message. If it prints an older one, the session's push did not
-reach `main`: tell the next session; do not build.
+The second command prints the commit, for example `037c362`. It should match the commit at the end of the session's
+final message.
 
-**3. Build and send to TestFlight in one command** (about 15–30 min on EAS, then Apple processing):
+---
+
+## Way 1. Web preview (no Xcode, seconds)
+
+From the `expo` folder:
 
 ```bash
-cd expo && npm ci && eas build --platform ios --profile production --auto-submit
+npx expo start --web
 ```
 
-EAS gives the build the next build number by itself (`autoIncrement`), builds in the cloud, and uploads to App Store
-Connect. You can close the terminal once it says the build is queued; the EAS website shows progress.
+The browser opens the app at `http://localhost:8081`. To see it at phone size in Safari: Settings → Advanced → "Show
+features for web developers", then Develop → Enter Responsive Design Mode → iPhone. Stop with Ctrl+C.
 
-**4. Wait for Apple.** You get an email when the build has been processed (usually 10–30 min after upload). With
-automatic distribution it then appears in the TestFlight app; otherwise add it to your group in App Store Connect.
+Good for: content, checklists, layout, navigation, calculators, the case log. Not the same as the phone for:
+haptics, the iOS file picker, printing and sharing, Siri, and how big things feel under a thumb.
 
-**5. Install and check it is the right build.** TestFlight app → Gas → **Update**. Open Gas → Today tab → **Preferences, backups &
-about** (near the bottom) → **About this build**: it reads `Version 2.0.0 · commit a1b2c3d · production build`. The commit must match
-step 1. (Builds made before commit `d54655f` do not show a commit.)
+## Way 2. Dev build: the real app, updated live
 
-**6. Test and note feedback.** For each finding, one line is enough:
+The dev build is your own copy of Gas named **"Gas (dev)"** with its own bundle ID, so it installs **next to** the
+TestFlight app instead of replacing it. Build it once, then each session only needs one command on the Mac.
 
-- **Where:** the screen (for example "Library → Cesarean section setup → Case checklist").
-- **What happened** and **what you expected**.
-- A screenshot if useful. Synthetic data only: no patient names, dates or MRNs anywhere (D-07).
+### 2a. On the iPhone
 
-TestFlight's own "Send Beta Feedback" (screenshot + note) works too, but sessions cannot read App Store Connect, so
-copy those notes into the chat.
+Once (about 30 min, mostly waiting), from the `expo` folder:
 
-**7. Start the next session with the feedback.** Paste the usual prompt and add a section, for example:
-
-```text
-TestFlight feedback on commit a1b2c3d:
-1. Library → Cesarean setup → checklist: ...
-2. Log → Quick log: ...
+```bash
+eas device:create
 ```
 
-The session turns each item into a ledger row (M-09, D-19), works the rows, pushes, fast-forwards `main`, and its
-final message names the new commit. Back to step 1.
+Open the link it gives on the iPhone to register the phone. Then:
 
-## What not to do
+```bash
+eas build --platform ios --profile development
+```
 
-- Do not build from another branch or from a folder that has local edits: `git status` should say
-  "nothing to commit".
-- Do not run `eas update` (an over-the-air JavaScript update) to an older build: native modules added since then
-  (clipboard, print, file picker, file system) would be missing and the app could crash.
-- Do not paste API keys or real patient details into a session.
+Open the install link EAS prints on the iPhone. iOS asks you to turn on **Settings → Privacy & Security → Developer
+Mode** and restart. The first time, EAS may ask to create the new `.dev` app identifier; say yes.
 
-## Faster paths (optional)
+Each session (Mac and iPhone on the same Wi-Fi):
 
-- **Development build** (`ops/guides/BUILD-MIGRATION.md`, "Development build on your phone"): for quick looks at
-  JavaScript changes without TestFlight. Rebuild it only when native modules change.
-- **Builds from CI** (ledger B-03b): add an `EXPO_TOKEN` secret to the GitHub repo and a session can wire a
-  workflow that builds and submits whenever `main` moves, so step 2–3 happen without your Mac.
+```bash
+npx expo start --dev-client
+```
+
+Open "Gas (dev)" on the phone; it loads the code from the Mac (or scan the QR code in the terminal with the
+camera). Code changes appear without reinstalling. **Rebuild only when a final message says "native change"** (a new
+native module or an `app.json` change).
+
+### 2b. In the Mac's iOS Simulator (needs Xcode)
+
+Install **Xcode** from the Mac App Store once (large download). Then either:
+
+- **Cloud build, no local compiling:**
+
+  ```bash
+  eas build --platform ios --profile simulator
+  ```
+
+  ```bash
+  eas build:run --platform ios --latest
+  ```
+
+  The second command opens the Simulator and installs "Gas (dev)". Each session after that:
+  `npx expo start --dev-client`, then press `i`.
+
+- **Local build** (first build 10–20 min; needs CocoaPods: `brew install cocoapods`):
+
+  ```bash
+  APP_VARIANT=development npx expo run:ios
+  ```
+
+In the Simulator, Cmd+S saves a screenshot to the desktop for feedback.
+
+## Way 3. TestFlight (the real release build)
+
+**Once:** in App Store Connect → Gas → TestFlight → Internal Testing, create a group with yourself and turn on
+automatic distribution; install the TestFlight app on the iPhone.
+
+**Each time** (after "Every time: get the newest code"), from the `expo` folder:
+
+```bash
+eas build --platform ios --profile production --auto-submit
+```
+
+EAS numbers the build, builds it in the cloud and uploads it to Apple (15–30 min). Apple emails you when it has been
+processed (10–30 min more). Then: TestFlight app → Gas → Update. Check **Today → Preferences, backups & about → About
+this build**: it shows `Version 2.0.0 · commit 037c362 · production build`, matching the final message.
+
+When to do it: about every 1–2 weeks; when a final message says "TestFlight build recommended"; before showing the
+app to an attending; and at least every 90 days (TestFlight builds expire). Never send a JavaScript-only update
+(`eas update`) to an old build.
+
+---
+
+## Sending feedback: the GitHub "App feedback" form
+
+Feedback goes in as GitHub issues, so every session reads it automatically at the start, turns each one into a
+ledger row, and closes it with the commit that fixed it. You then see "fixed in abc1234" on the issue and can check
+it in the next build.
+
+**On the iPhone:** install the **GitHub** app → the Gas repository → Issues → New → **App feedback**. On the Mac:
+https://github.com/VParmar0312/Gas_Anesthesia_Assist_VP/issues/new/choose
+
+The form asks for:
+- the build commit (from About this build, or `git log -1 --format=%h` for web or dev);
+- where you saw it (TestFlight, dev build, Simulator, web);
+- the screen ("Library → Cesarean section setup → Case checklist");
+- the kind: bug, clinical content, design, or idea;
+- how much it matters;
+- what happened, and what you want instead;
+- screenshots (paste them in).
+
+**Tips:**
+- One finding per issue, so each one is tracked and closed on its own.
+- Screenshots on the iPhone: take one, tap the thumbnail to mark it up, then share it into the issue. Synthetic data
+  only; the form has a required privacy box (D-07).
+- To report a batch quickly, keep an Apple Note while testing and file the issues afterwards, or paste the note into
+  the next session's prompt. Sessions treat pasted feedback the same way.
+- TestFlight's own "Send Beta Feedback" goes to App Store Connect, which sessions cannot read; use the GitHub form
+  instead.
+
+**What a session does with it (AGENTS.md, R-04):**
+1. It lists open `feedback` issues that you opened.
+2. It adds a ledger row naming each issue.
+3. It works the rows.
+4. It comments the fixing commit and closes the issue.
+5. Its final message lists what was fixed and gives the build advice.
+
+---
 
 ## If something fails
 
 | Symptom | What to do |
 |---|---|
-| `git log -1` shows an older commit than the final message | Tell the next session; it checks the push to `main` |
-| `npm ci` fails | Make sure Node 22 is installed (`node -v`); paste the error into the next session |
-| EAS build fails | Open the build link EAS printed, copy the first red error, paste it into the next session |
-| Build never appears in TestFlight | App Store Connect → TestFlight: check whether Apple asked the export-compliance question or the build is still processing |
-| About this build shows "commit not recorded" | The build was made before `d54655f`, or outside git; rebuild from `main` |
+| `cd: no such file or directory` | Run the `find` command in Step 0 and use the path it prints |
+| `git log -1` shows an older commit than the final message | `git checkout main && git pull`; if it is still older, tell the next session |
+| `npm ci` fails | Check Node 22 (`node -v`); paste the error into the next session or a feedback issue |
+| An EAS build fails | Open the build link EAS printed, copy the first red error, paste it into the next session |
+| "Gas (dev)" opens but shows an error screen | Make sure `npx expo start --dev-client` is running and the phone is on the same Wi-Fi |
+| The build never appears in TestFlight | App Store Connect → TestFlight: Apple may be asking the export-compliance question, or still processing |
+| About this build says "commit not recorded" | The build is older than commit `d54655f`; rebuild from `main` |
