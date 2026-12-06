@@ -234,6 +234,12 @@ export const toolsCatalog: Entry[] = [
     ["millers-basics8-ch49"],
   ],
   [
+    "teg-liver",
+    "TEG-guided therapy in liver transplantation",
+    "R, MA, α and lysis time against Jaffe's Table 7.12-3 thresholds",
+    ["jaffe6-7.12"],
+  ],
+  [
     "mtp-tally",
     "Massive transfusion tally",
     "Plasma : RBC ratio, the 10-unit mark and the citrate rate",
@@ -482,7 +488,7 @@ export const topics: Entry[] = [
         body: "The commonest nonsurgical cause of bleeding after massive transfusion is dilutional thrombocytopenia. Viscoelastic tests are more useful than PT, aPTT and fibrinogen in resuscitation, liver transplantation and cardiac surgery, and should guide platelet and plasma use (M&M 7e ch 51).",
       },
     ],
-    related: ["mtp-tally", "hemorrhage"],
+    related: ["mtp-tally", "teg-liver", "hemorrhage"],
   },
   {
     id: "ultrasound-basics",

@@ -1183,6 +1183,7 @@ export const caseSetups: CaseSetup[] = [
     related: [
       "massive-transfusion",
       "mtp-tally",
+      "teg-liver",
       "corrected-calcium",
       "setup-donor-hepatectomy",
     ],

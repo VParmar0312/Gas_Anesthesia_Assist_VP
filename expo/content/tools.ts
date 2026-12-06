@@ -1,3 +1,4 @@
+import { TEG_NORMALS, tegLiverTransplant } from "../utils/teg";
 import {
   bodyMetrics,
   dilution,
@@ -1602,6 +1603,41 @@ export const toolDefinitions: ToolDefinition[] = [
         });
       }
       return out;
+    },
+  },
+  {
+    id: "teg-liver",
+    kind: "clinical",
+    title: "TEG-guided therapy in liver transplantation",
+    scope:
+      "Classic native-blood TEG during adult liver transplantation only, as published in Jaffe 6e Table 7.12-3. Thresholds differ by device and activator (kaolin or rapid TEG, ROTEM EXTEM, INTEM, FIBTEM): do not apply these numbers to other tests or operations. The table also lists protamine 50 mg for a severe heparin effect and heparin 1000–2000 U for a hypercoagulable state, judged by comparing native, protamine-treated and ε-aminocaproic acid-treated samples, which this tool does not read. Not a transfusion order.",
+    formula:
+      "R > 15 min → FFP 2 U. MA < 40 mm → platelets 10 U. α < 40° with a normal MA (50 mm or more) → cryoprecipitate 6–12 U. F (whole blood clot lysis time) < 60 min → ε-aminocaproic acid 1 g. Normal values (Figure 7.12-9): R 6–8 min; R + K 10–12 min; α > 50°; MA 50–70 mm; A60/MA > 85%; F > 300 min.",
+    fields: [
+      field("r", "R (reaction time)", "min", 0, 120, true),
+      field("ma", "MA (maximum amplitude)", "mm", 0, 100, true),
+      field("alpha", "α (clot formation rate)", "°", 0, 90, true),
+      field("f", "F (whole blood clot lysis time)", "min", 0, 600, true),
+    ],
+    sources: ["jaffe6-7.12"],
+    calculate: (v) => {
+      const r = tegLiverTransplant({
+        rMin: n(v, "r"),
+        maMm: n(v, "ma"),
+        alphaDeg: n(v, "alpha"),
+        lysisMin: n(v, "f"),
+      });
+      if (!r.length)
+        return [
+          {
+            label: "Table 7.12-3",
+            value: `No replacement threshold crossed. Normal values: ${TEG_NORMALS}.`,
+          },
+        ];
+      return r.map((x) => ({
+        label: x.finding,
+        value: `Table 7.12-3 lists: ${x.tableSays}`,
+      }));
     },
   },
   {
