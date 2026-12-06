@@ -29,7 +29,7 @@ test("app.config.ts only adds to app.json (bundle ID and everything else come th
   assert.match(s, /\.\.\.config,/);
   assert.match(s, /\.\.\.config\.extra,/);
   assert.match(s, /EAS_BUILD_GIT_COMMIT_HASH/);
-  assert.doesNotMatch(s, /bundleIdentifier/);
+  assert.doesNotMatch(s, /bundleIdentifier: "/);
 });
 
 test("the About screen shows the build line", () => {
@@ -38,4 +38,52 @@ test("the About screen shows the build line", () => {
     "utf8",
   );
   assert.match(s, /buildLabel\(\s*Constants\.expoConfig\?\.version/);
+});
+
+test("B-03h: production keeps the App Store bundle ID; only the development variant gets its own", async () => {
+  const appJson = JSON.parse(
+    readFileSync(join(__dirname, "..", "app.json"), "utf8"),
+  ).expo;
+  const make = (await import("../app.config")).default as unknown as (c: {
+    config: unknown;
+  }) => {
+    name: string;
+    ios: { bundleIdentifier: string };
+    extra: Record<string, unknown>;
+  };
+  const saved = process.env.APP_VARIANT;
+  try {
+    delete process.env.APP_VARIANT;
+    const prod = make({ config: appJson });
+    assert.equal(
+      prod.ios.bundleIdentifier,
+      "app.rork.anesthassist-medical-suite",
+    );
+    assert.equal(prod.name, appJson.name);
+    assert.equal(
+      (prod.extra.eas as { projectId: string }).projectId,
+      appJson.extra.eas.projectId,
+    );
+    process.env.APP_VARIANT = "development";
+    const dev = make({ config: appJson });
+    assert.equal(
+      dev.ios.bundleIdentifier,
+      "app.rork.anesthassist-medical-suite.dev",
+    );
+    assert.equal(dev.name, "Gas (dev)");
+  } finally {
+    if (saved === undefined) delete process.env.APP_VARIANT;
+    else process.env.APP_VARIANT = saved;
+  }
+});
+
+test("only the development and simulator profiles set APP_VARIANT", () => {
+  const eas = JSON.parse(
+    readFileSync(join(__dirname, "..", "eas.json"), "utf8"),
+  ).build;
+  assert.equal(eas.development.env.APP_VARIANT, "development");
+  assert.equal(eas.simulator.extends, "development");
+  assert.equal(eas.simulator.ios.simulator, true);
+  for (const p of ["base", "preview", "production"])
+    assert.equal(eas[p].env?.APP_VARIANT, undefined, p);
 });
