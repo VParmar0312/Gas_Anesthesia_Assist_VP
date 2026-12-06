@@ -27,7 +27,7 @@ Owner, 6 Dec 2026: EAS is done (D-42); the Anthropic back end (GAS2-20) is in pr
    Today → Preferences, backups & about → About this build. Send feedback with the GitHub "App feedback" form.
 
    **72nd run (plan only):** your feedback is now Phase W in the ledger and `ops/design/CASE-WORKSPACE.md`; two
-   questions for you, GAS2-29 (unattended weekly filing) and GAS2-30 (ACGME password), are in §A.
+   questions, GAS2-29 (filing) and GAS2-30 (ACGME password), were answered on 7 Dec (D-49, D-50).
    **Also new (71st run):** total knee arthroplasty has a written checklist (TestFlight review 125). Your Drive
    Knowledge Base is now the first route for textbook reading (D-47); suggestions for it are in the session's final
    message.
@@ -71,8 +71,6 @@ Owner, 6 Dec 2026: EAS is done (D-42); the Anthropic back end (GAS2-20) is in pr
 
 | ID | Raised | Item | Choices | If undecided | Evidence |
 |---|---|---|---|---|---|
-| GAS2-29 | 2026-12-07 | **Unattended weekly ACGME filing.** You asked Gas to file completed cases by itself about once a week. D-13 says the resident taps Submit; iOS also cannot run a web page in the background on a schedule (`ops/design/CASE-WORKSPACE.md` §6) | (a) weekly reminder + **File all ready** with one tap (recommended); (b) file automatically whenever the app is open and cases are ready, then show a summary (changes D-13); (c) one tap per case | (a) | `ops/design/CASE-WORKSPACE.md` §6; ledger W-10, W-11 |
-| GAS2-30 | 2026-12-07 | **ACGME password.** Sign in inside the in-app ACGME page with iOS Password AutoFill, Gas never sees the password (recommended), or Gas stores it in the iOS Keychain to sign in again by itself (more automatic; more risk; may conflict with ACGME's terms) | AutoFill only / Keychain | AutoFill only | `ops/design/CASE-WORKSPACE.md` §6; ledger W-10, W-11 |
 | GAS2-28 | 2026-12-05 | Tonight's board fills ASA 2 and age band "12 to <65 years" when a board line does not give them, and "Log all ready" logs those values without a confirm step (D-33a) | (a) leave them blank and ask on each board card before the case can be logged (recommended; Paste a plan already works this way); (b) keep "Log all ready" as it is but skip cases with unconfirmed defaults; (c) keep current behaviour | Current behaviour stays: a guessed ASA or age band can reach the ACGME log | `expo/content/acgme/board.ts` `planFromLines`, `readyToLog`; ledger D-33a |
 | GAS2-05 | 2026-11-28 | Accept ADR-001 (filing) and ADR-002 (privacy, de-identification) | Accept / change | They guide the build as proposals; changes later cost rework | `ops/adr/` |
 | GAS2-07 | 2026-11-28 | Release thresholds for AI features | Proposed: de-identification recall ≥ 99% overall and 100% for MRN and date of birth; extraction ≥ 95% per ACGME field, ≥ 90% for other fields; citation validity 100%  Measured 5 Dec 2026 (synthetic sets): de-identification 252/252 on the 200-snippet set and 27/27 on a 30-snippet held-out set, MRN and DOB 100%, 47 extra clinical words flagged in 287,384 words of Gas text; on-device extraction (no model yet) 94–100% per field on 52 plans (`npm run eval:deid`, `npm run eval:plans`) | E-24 blocked; nothing ships | ADR-002 §4; D-09 |

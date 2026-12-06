@@ -61,6 +61,8 @@ Every table is in `ops/LEDGER.md` in full. Exit checks are what makes a phase do
 | K | Ideation, evaluated and ranked | One memo | Each idea ranked with ICE and a build/no-build line |
 | L | Hardening and release | One check | Release gate green with named reviewers; TestFlight feedback logged |
 | W | Case workspace: one case from the first detail to filed (D-48) | One flow or screen | A case started from any one input reaches a filed ACGME entry on the mock pages; Tool-view readability check passes |
+| Y | Design audit and overhaul | One audit part or screen | Severity 3–4 findings fixed; flows within the IA §4 budgets; accessibility audit passes |
+| Z | Final comprehensive review (Claude Fable) | One pass or follow-through step | `ops/review/FINAL-REVIEW.md` written; every finding a row |
 
 ## 5. Recommended build order
 
@@ -88,6 +90,9 @@ Every table is in `ops/LEDGER.md` in full. Exit checks are what makes a phase do
     GAS2-20 and the phase C proxy exist, filing rows (W-10, W-11) after GAS2-29 and GAS2-30. Design:
     `ops/design/CASE-WORKSPACE.md`.
 
+13. **Y** design audit and overhaul once the W screens exist (`ops/design/DESIGN-AUDIT.md`), then **Z** the final
+    review (`ops/prompts/FINAL-REVIEW.md`: pack prepared the day before by an ordinary session), then **L**.
+
 ## 6. Risks and open questions
 
 | Risk or question | Effect | Mitigation or owner item |
@@ -105,6 +110,9 @@ Every table is in `ops/LEDGER.md` in full. Exit checks are what makes a phase do
 | Capnolog keeps moving (it ships often) | Parity target moves | Re-read its changelog at the start of D and L |
 
 ## 7. Changelog
+
+- 2026-12-07 (73rd run): GAS2-29 and GAS2-30 answered (D-49, D-50); Phases Y (design audit, 14 rows) and Z (final
+  review, 4 rows) added at the owner's request.
 
 - 2026-12-07 (72nd run): owner feedback with 32 Capnolog screens → Phase W (case workspace, 15 rows), D-48, owner
   questions GAS2-29 (unattended filing) and GAS2-30 (ACGME password).

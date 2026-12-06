@@ -29,6 +29,8 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | K. Further ideation (evaluate and rank) | 1 | 18 | In progress |
 | L. Hardening and release | 0 | 17 | Not started; 2 blocked |
 | W. Case workspace: one case from the first detail to filed | 1 | 15 | In progress |
+| Y. Design audit and overhaul | 0 | 14 | Not started |
+| Z. Final comprehensive review (Claude Fable) | 0 | 4 | Not started |
 
 **Next row:** Phase B, row "B-29b Siri: verify the Apple platform facts in the memo" (in progress)
 
@@ -742,12 +744,46 @@ to-do, calculators, attending preferences, plan, ACGME entry, filing) and learne
 | W-07 Plan form inside the case, Capnolog-style | todo |  | Sections with chips (intro, attending preferences, patient, PMH by system, induction/maintenance/emergence/pain/PONV drugs, destination, notes); drug sets and plan templates; "." to insert a saved checklist or phrase |
 | W-08 Dictation into the case | todo |  | "Say the whole plan" while reading the chart: on-device speech → de-identify → fields (rules now; Claude after GAS2-20) |
 | W-09 Today and quick log redesign | todo |  | Log a case + Repeat last, press-and-hold quick log, To finish with the owed fields named, chip sheet with a sticky "still owed" footer, Save incomplete |
-| W-10 Filing queue: weekly reminder and File all ready | todo |  | Uses D-26 batch and D-22 background tab; unattended filing is GAS2-29 |
-| W-11 ACGME sign-in with iOS Password AutoFill; Gas never stores the password | todo |  | GAS2-30; session stays on the device (D-13) |
+| W-10 Filing queue: File now after logging, weekly reminder and File all ready | todo |  | D-49 (owner, 7 Dec 2026): one tap after a case is logged, and a weekly reminder only when cases wait; Uses D-26 batch and D-22 background tab; unattended filing is GAS2-29 |
+| W-11 ACGME sign-in: persistent on-device session plus iOS Password AutoFill with Face ID | todo |  | D-50 (owner, 7 Dec 2026): as automatic as possible, Gas never sees the password; verify AutoFill in the WKWebView on a device; GAS2-30; session stays on the device (D-13) |
 | W-12 ACGME-listed program search and saved hospitals | todo |  | Capnolog parity; location-based hospital switch optional, asks permission |
 | W-13 Use modes: Logger, Planner, Power user, Learner | todo |  | Onboarding question sets Today layout and Quick/In-depth defaults; nothing hidden |
 | W-14 Readability pass: Tool view first on every content page, measured | todo |  | Key points, bullets of two lines or less, number chips; a check flags Tool-view blocks over 40 words (with M-12, B-15) |
 | W-15 Weekly review | todo |  | Ready to file, owed fields, logged-but-not-filed, pace (Capnolog notices) |
+
+### Phase Y. Design audit and overhaul
+
+Owner, 7 Dec 2026 (73rd run): a thorough design audit and overhaul to the standard of the best product designers.
+Plan, method and tools: `ops/design/DESIGN-AUDIT.md`. Runs after the Phase W screens exist.
+
+| Item | Status | Evidence | Notes |
+|---|---|---|---|
+| Y-01 Audit plan, method and recommended tools | todo |  | `ops/design/DESIGN-AUDIT.md` |
+| Y-02 Screen inventory at three sizes, light and dark, largest Dynamic Type | todo |  | Contact sheets; counts of distinct layouts, fonts, colours, spacings |
+| Y-03 Heuristic review (Apple HIG, Nielsen, clinical context) | todo |  | Findings with severity 0–4 → rows |
+| Y-04 Flow audit by user, timed | todo |  | Logger, Planner, Power user, Learner; taps and seconds vs IA §4 budgets (Maestro or Playwright) |
+| Y-05 Information density report | todo |  | Words per Tool-view block (≤ 40), lines per bullet (≤ 2); with W-14 |
+| Y-06 Accessibility audit | todo |  | VoiceOver, contrast AA in three themes, Dynamic Type AX5, reduced motion; with B-09, B-10, B-13, B-25 |
+| Y-07 Motion, haptics and feel spec | todo |  | Durations, curves, haptic events, loading and empty states |
+| Y-08 Microcopy pass | todo |  | Old → new list; product-copy test stays green |
+| Y-09 Design system v2 tokens | todo |  | Type scale on iOS text styles, spacing, colour (light, dark, increased contrast), section colours, radii, icons (SF Symbols considered) |
+| Y-10 Component library and catalogue page | todo |  | With B-15; states for every component |
+| Y-11 Native feel: tab bar, large titles, sheets, swipe and press-and-hold actions | todo |  | Verify Expo SDK support before use |
+| Y-12 Motion and haptics implementation | todo |  | Reduced motion respected |
+| Y-13 Re-skin every screen to v2 | todo |  | Before/after screenshots per tab |
+| Y-14 Usability sessions with 3–5 residents | todo |  | TestFlight; findings → rows |
+
+### Phase Z. Final comprehensive review (Claude Fable)
+
+Owner, 7 Dec 2026 (73rd run): a final high-effort review that improves design, flows, features and engineering once
+the original build is done. Prompt and preparation: `ops/prompts/FINAL-REVIEW.md`.
+
+| Item | Status | Evidence | Notes |
+|---|---|---|---|
+| Z-01 Final review prompt and preparation plan | todo |  | `ops/prompts/FINAL-REVIEW.md` |
+| Z-02 Review pack | todo |  | `ops/review-pack/`: inventory, screens, timed flows, metrics, decisions digest, feedback, audit, competitors; by an ordinary session the day before |
+| Z-03 The review run | todo |  | Owner runs the Fable session with the prompt in §3 |
+| Z-04 Follow-through | todo |  | Every finding a row; PLAN §5 updated; owner reviews the top-10 features and redesigns |
 
 ### Phase R. Continuous improvement loop
 
