@@ -1,5 +1,11 @@
-/** D-35: export the ACGME-shaped cases as CSV, a JSON backup, or a printable summary (Print > Save as PDF). */
+/**
+ * D-35: export the ACGME-shaped cases as CSV, a JSON backup, or the credentialing summary. On the phone the summary
+ * opens the iOS print sheet, where Share or Save to Files gives a PDF (expo-print, D-35a); on the web it downloads as
+ * printable HTML (Print > Save as PDF).
+ */
 import React, { useState } from "react";
+import { Platform } from "react-native";
+import * as Print from "expo-print";
 import { Accordion, AsyncButton, Check, Notice, Txt } from "../components/ui";
 import { acgmeCaseStore, preferencesStore, useStore } from "../services/data";
 import { exportText } from "../services/export";
@@ -60,7 +66,11 @@ export default function ExportCases() {
         }}
       />
       <AsyncButton
-        title="Printable summary (open, then Print > Save as PDF)"
+        title={
+          Platform.OS === "web"
+            ? "Printable summary (open, then Print > Save as PDF)"
+            : "Summary as PDF (print, share or save to Files)"
+        }
         action={async () => {
           if (!loaded) throw Error("Cases are still loading.");
           const html = credentialingHtml(
@@ -68,7 +78,14 @@ export default function ExportCases() {
             deriveRequirements([], cases),
             new Date(),
           );
-          await exportText(`gas-case-summary-${stamp}.html`, html, "text/html");
+          if (Platform.OS === "web")
+            await exportText(
+              `gas-case-summary-${stamp}.html`,
+              html,
+              "text/html",
+            );
+          // The print sheet renders the HTML on the device; its Share button saves or sends it as a PDF.
+          else await Print.printAsync({ html });
           await remember();
           setMessage("Summary exported. It has no private fields.");
         }}
