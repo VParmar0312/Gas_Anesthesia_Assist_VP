@@ -63,7 +63,7 @@ export const caseSetups: CaseSetup[] = [
     postop:
       "Usually discharged from PACU or within 24 h. PONV and shoulder-tip pain from the pneumoperitoneum are common (shoulder pain usually settles). Multimodal analgesia emphasizing non-opioids (acetaminophen, NSAIDs, gabapentin) with opioid as needed; early feeding and walking; consider DVT prophylaxis. Morbidity: bile leak about 1%, common duct injury 0.1–0.5%; mortality under 1 in 1000.",
     sources: ["jaffe6-7.7"],
-    related: ["lap-chole", "apfel", "block-by-surgery", "block-tap"],
+    related: ["apfel", "block-by-surgery", "block-tap"],
   },
   {
     id: "setup-lap-appendectomy",

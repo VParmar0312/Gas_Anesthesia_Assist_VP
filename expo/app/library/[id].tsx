@@ -6,13 +6,16 @@ import { Panel } from "../../components/ui/clinical";
 import Anticoagulation from "../../features/Anticoagulation";
 import React, { useState } from "react";
 import { useLocalSearchParams } from "expo-router";
-import { catalog, cheatSheets } from "../../content/catalog";
+import {
+  catalog,
+  cheatSheets,
+  procedureRedirects,
+} from "../../content/catalog";
 import {
   Screen,
   Txt,
   Heading,
   Choice,
-  Check,
   AsyncButton,
   CitationPanel,
 } from "../../components/ui";
@@ -25,12 +28,16 @@ import { EntryRow } from "../../features/Discovery";
 import BlockImages from "../../features/BlockImages";
 import { imagesForBlock } from "../../content/blockImages";
 import { blocksForSetup } from "../../content/setupBlocks";
+import { checklistFor } from "../../content/caseChecklists";
+import CaseChecklistView from "../../features/CaseChecklist";
 export default function Detail() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id: asked } = useLocalSearchParams<{ id: string }>();
+  // M-06: the six September procedure cards now open their Jaffe setups.
+  const id = procedureRedirects[asked] ?? asked;
   const entry = catalog.find((e) => e.id === id);
+  const checklist = checklistFor(id);
   const { data: p } = useStore(preferencesStore);
-  const [mode, setMode] = useState(p.mode),
-    [checked, setChecked] = useState<string[]>([]);
+  const [mode, setMode] = useState(p.mode);
   const drug = drugReferences.find((d) => `drug-${d.id}` === id);
   const images = imagesForBlock(id);
   const blocks = blocksForSetup(id);
@@ -88,6 +95,8 @@ export default function Detail() {
           ))}
         </Panel>
       )}
+      {checklist ? <CaseChecklistView key={id} list={checklist} /> : null}
+      {checklist ? <Heading>Case setup in detail</Heading> : null}
       {[
         ...(sheet ? [] : entry.quick),
         ...(mode === "learn" ? entry.learn : []),
@@ -119,34 +128,6 @@ export default function Detail() {
             surgeon and the patient. Sources are on each block page.
           </Txt>
         </Panel>
-      )}
-      {entry.kind === "procedure" && (
-        <>
-          <Heading>Personal preparation checklist</Heading>
-          <Txt muted>
-            Checks last only while this page is open. No patient details are
-            stored.
-          </Txt>
-          {[
-            "Discussed primary and rescue plans",
-            "Confirmed equipment and access",
-            "Reviewed relevant medications and references",
-            "Agreed on handoff and postoperative destination",
-          ].map((label) => (
-            <Check
-              key={label}
-              label={label}
-              checked={checked.includes(label)}
-              onPress={() =>
-                setChecked((v) =>
-                  v.includes(label)
-                    ? v.filter((x) => x !== label)
-                    : [...v, label],
-                )
-              }
-            />
-          ))}
-        </>
       )}
       <Heading>Related resources</Heading>
       {entry.related

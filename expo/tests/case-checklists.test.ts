@@ -1,0 +1,145 @@
+/** M-06, M-07, M-08: case checklists on setup pages, from owner feedback on 6 Dec 2026. */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { caseSetups } from "../content/caseSetups";
+import {
+  checklistFor,
+  clauses,
+  curatedChecklists,
+  listItems,
+  shortCite,
+} from "../content/caseChecklists";
+import { sources } from "../content/sources";
+import { catalog, procedureRedirects } from "../content/catalog";
+
+const GENERIC = [
+  "Discussed primary and rescue plans",
+  "Confirmed equipment and access",
+  "Reviewed relevant medications and references",
+  "Agreed on handoff and postoperative destination",
+  "Clarify urgency, airway concerns",
+];
+
+test("every setup page has a case checklist of at least 6 items drawn from its own text", () => {
+  const thin: string[] = [];
+  for (const s of caseSetups) {
+    const c = checklistFor(s.id)!;
+    const n = c.phases.reduce((k, p) => k + p.items.length, 0);
+    if (n < 6) thin.push(`${s.id}: ${n}`);
+  }
+  assert.deepEqual(thin, []);
+});
+
+test("no checklist and no library page carries the old generic items", () => {
+  for (const s of caseSetups)
+    for (const p of checklistFor(s.id)!.phases)
+      for (const it of p.items)
+        for (const g of GENERIC)
+          assert.ok(!it.text.includes(g), `${s.id}: ${g}`);
+  const page = readFileSync(
+    join(__dirname, "..", "app", "library", "[id].tsx"),
+    "utf8",
+  );
+  for (const g of GENERIC) assert.ok(!page.includes(g), g);
+});
+
+test("M-06: the six September cards are gone and their ids open real setups", () => {
+  assert.equal(Object.keys(procedureRedirects).length, 6);
+  for (const [from, to] of Object.entries(procedureRedirects)) {
+    assert.equal(
+      catalog.find((e) => e.id === from),
+      undefined,
+      from,
+    );
+    assert.ok(
+      caseSetups.some((s) => s.id === to),
+      to,
+    );
+  }
+});
+
+test("curated checklists: every item cites at least one registered source", () => {
+  for (const c of curatedChecklists)
+    for (const p of c.phases)
+      for (const it of p.items) {
+        assert.ok(it.sources.length > 0, it.text);
+        for (const id of it.sources)
+          assert.ok(sources[id], `${c.setupId}: unknown source ${id}`);
+      }
+});
+
+test("curated checklists: a number in an item cited to Jaffe alone appears in that Jaffe setup", () => {
+  for (const c of curatedChecklists) {
+    const s = caseSetups.find((x) => x.id === c.setupId)!;
+    const jaffe = [
+      s.preop,
+      s.room,
+      s.airway,
+      s.maintenance,
+      s.postop,
+      s.concerns,
+    ].join(" ");
+    for (const p of c.phases)
+      for (const it of p.items)
+        if (it.sources.every((x) => x.startsWith("jaffe")))
+          for (const num of it.text.match(/\d+(?:[.–]\d+)*/g) ?? [])
+            assert.ok(
+              jaffe.includes(num),
+              `${c.setupId}: "${num}" in "${it.text}"`,
+            );
+  }
+});
+
+test("cesarean checklist carries the case-specific details the owner asked for", () => {
+  const c = checklistFor("setup-cesarean")!;
+  assert.equal(c.curated, true);
+  const all = c.phases.flatMap((p) => p.items.map((i) => i.text)).join("\n");
+  for (const must of [
+    /bilateral T4/,
+    /bupivacaine 0\.75% 11–12 mg/,
+    /morphine 0\.1–0\.15 mg/,
+    /0\.3 units\/min without labor oxytocin, 0\.6 units\/min after/,
+    /cefazolin 2 g/,
+    /azithromycin 500 mg/,
+    /sodium citrate 0\.3 M 30 mL/,
+    /methylergonovine 0\.2 mg IM \(relatively contraindicated in hypertension, preeclampsia/,
+    /hourly for 12 h then every 2 h for 12 h/,
+    /6\.0 mm/,
+  ])
+    assert.match(all, must);
+  assert.ok(c.phases.length >= 5);
+});
+
+test("source differences are shown, each naming at least two sources", () => {
+  const c = checklistFor("setup-cesarean")!;
+  assert.ok(c.differences.length >= 4);
+  for (const d of c.differences)
+    assert.ok(new Set(d.sources).size >= 2, d.topic);
+  assert.ok(c.differences.some((d) => d.topic === "Tranexamic acid"));
+});
+
+test("clauses and list items never split inside parentheses", () => {
+  assert.deepEqual(
+    clauses(
+      "IV 16–18 gauge (more for hemorrhage; two lines); warmer. Arterial line.",
+    ),
+    [
+      "IV 16–18 gauge (more for hemorrhage; two lines)",
+      "Warmer",
+      "Arterial line",
+    ],
+  );
+  assert.deepEqual(
+    listItems("hypotension, failed intubation (rare, but fatal), and VTE."),
+    ["Hypotension", "Failed intubation (rare, but fatal)", "VTE"],
+  );
+  assert.deepEqual(clauses("Dose 0.5 mg. Next."), ["Dose 0.5 mg", "Next"]);
+});
+
+test("short citations read as book, edition and chapter", () => {
+  assert.equal(shortCite("jaffe6-8.3"), "Jaffe 6e 8.3");
+  assert.equal(shortCite("chestnut6-ch26-prep"), "Chestnut 6e ch 26");
+  assert.equal(shortCite("mm7-ch41"), "M&M 7e ch 41");
+});

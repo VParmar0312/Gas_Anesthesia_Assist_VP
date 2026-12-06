@@ -29,142 +29,18 @@ export interface Entry {
   learn: Section[];
   related: string[];
 }
-function procedure(
-  id: string,
-  title: string,
-  summary: string,
-  details: string[],
-  source: string,
-  related: string[],
-): Entry {
-  return {
-    id,
-    kind: "procedure",
-    title,
-    summary,
-    aliases: [],
-    sources: [source, "monitor"],
-    quick: [
-      { title: "Before the case", body: details[0] },
-      { title: "Equipment and access", body: details[1] },
-      { title: "Emergence and handoff", body: details[2] },
-    ],
-    learn: [
-      { title: "Discuss with the team", body: details[3] },
-      {
-        title: "Build your plan",
-        body: "Identify the patient-specific risks, alternatives, rescue plan and postoperative destination. These prompts do not prescribe a technique or dose. Confirm the plan with your supervisor or procedural team.",
-      },
-    ],
-    related,
-  };
-}
-export const procedures: Entry[] = [
-  procedure(
-    "lap-chole",
-    "Laparoscopic cholecystectomy",
-    "Pneumoperitoneum • positioning • recovery",
-    [
-      "Review aspiration considerations, cardiopulmonary reserve and anticipated surgical difficulty.",
-      "Plan access before positioning; discuss insufflation tolerance and an airway/ventilation response plan.",
-      "Discuss analgesia, nausea prevention and criteria for discharge or escalation.",
-      "How will pneumoperitoneum and positioning change your monitoring priorities?",
-    ],
-    "monitor",
-    ["setup-lap-chole", "body", "infusion", "airway"],
-  ),
-  procedure(
-    "hip",
-    "Hip arthroplasty",
-    "Regional options • blood loss • mobility",
-    [
-      "Review cardiopulmonary reserve, antithrombotics and proposed surgical approach.",
-      "Agree on positioning, access, blood availability and technique alternatives.",
-      "Discuss postoperative analgesia, mobilization, anticoagulant timing and destination.",
-      "If neuraxial or a deep block is considered, which drug, dose, renal function and procedural event determine the guideline branch?",
-    ],
-    "asra",
-    ["anticoag", "blood", "lidocaine"],
-  ),
-  procedure(
-    "cesarean",
-    "Cesarean delivery",
-    "Urgency • neuraxial assessment • hemorrhage",
-    [
-      "Clarify urgency, airway concerns, existing neuraxial function and hemorrhage risk.",
-      "Agree on the primary technique, assessment of block adequacy, backup airway and hemorrhage resources.",
-      "Plan pain control, maternal monitoring, neonatal handoff and follow-up of neuraxial complications.",
-      "How will inadequate anesthesia or pain during delivery be recognized, discussed and managed?",
-    ],
-    "ob",
-    ["airway", "anticoag", "hemorrhage"],
-  ),
-  procedure(
-    "robotic",
-    "Robotic pelvic surgery",
-    "Limited access • steep positioning • ventilation",
-    [
-      "Discuss expected duration, position, insufflation and cardiopulmonary reserve.",
-      "Check airway and line security, padding and access before docking; agree on an emergency undocking plan.",
-      "Reassess airway and respiratory status after returning supine; plan recovery monitoring.",
-      "How do positioning, insufflation and restricted patient access affect contingency planning?",
-    ],
-    "robotic",
-    ["body", "ventilation", "hypoxia"],
-  ),
-  procedure(
-    "craniotomy",
-    "Awake craniotomy",
-    "Mapping • cooperation • rescue planning",
-    [
-      "Clarify mapping goals, suitability for cooperation and the airway plan with the multidisciplinary team.",
-      "Discuss access, positioning, scalp analgesia, communication and conversion/rescue contingencies.",
-      "Agree on neurologic assessment, pain/nausea management and postoperative destination.",
-      "Which parts of the procedure require cooperation, and how will you rehearse communication?",
-    ],
-    "brain",
-    ["airway", "last", "lidocaine"],
-  ),
-  procedure(
-    "thoracic",
-    "Thoracic surgery preparation",
-    "Lung isolation • oxygenation • postoperative care",
-    [
-      "Review respiratory reserve, planned resection and the requested isolation technique.",
-      "Confirm device availability, verification equipment and a shared response plan for loss of oxygenation.",
-      "Discuss analgesia, ventilation needs and the monitored postoperative destination.",
-      "Which causes of oxygenation change will you assess first during lung isolation?",
-    ],
-    "monitor",
-    ["hypoxia", "ventilation", "blood"],
-  ),
-  procedure(
-    "spine",
-    "Spine surgery preparation",
-    "Prone position • monitoring • blood availability",
-    [
-      "Clarify neurologic baseline, planned monitoring, procedure extent and blood-loss risk.",
-      "Discuss positioning checks, airway access, pressure protection and rescue from the prone position.",
-      "Plan reassessment after repositioning, postoperative neurologic examination and destination.",
-      "How will monitoring requirements influence your anesthetic plan and communication?",
-    ],
-    "monitor",
-    ["blood", "infusion", "hypoxia"],
-  ),
-  procedure(
-    "cardiac",
-    "Cardiac surgery preparation",
-    "Procedure goals • bypass • team coordination",
-    [
-      "Clarify lesion physiology, procedure goals and perioperative support requirements with the cardiac team.",
-      "Confirm invasive monitoring, access, perfusion coordination and local anticoagulation/reversal protocols.",
-      "Agree on handoff, hemodynamic priorities, ventilation and the destination of care.",
-      "What are the patient-specific failure modes before, during and after the procedure?",
-    ],
-    "monitor",
-    ["hemodynamics", "infusion", "hemorrhage"],
-  ),
-];
+/**
+ * M-06 (owner feedback, 6 Dec 2026): the six September procedure cards held generic prompts ("Clarify urgency, airway
+ * concerns…") beside the specific Jaffe setups. Their ids now open the matching setup page (app/library/[id].tsx).
+ */
+export const procedureRedirects: Record<string, string> = {
+  "lap-chole": "setup-lap-chole",
+  hip: "setup-total-hip-arthroplasty",
+  cesarean: "setup-cesarean",
+  robotic: "setup-robotic-prostatectomy",
+  craniotomy: "setup-awake-craniotomy",
+  thoracic: "setup-vats",
+};
 export const toolsCatalog: Entry[] = [
   [
     "body",
@@ -854,7 +730,6 @@ export const assessmentEntries: Entry[] = [
   },
 ];
 export const catalog: Entry[] = [
-  ...procedures,
   ...toolsCatalog,
   {
     id: "percent",
@@ -893,3 +768,6 @@ export const catalog: Entry[] = [
   ...blockEntries,
   ...setupEntries,
 ];
+// M-06: links that named a retired September card now open its Jaffe setup.
+for (const e of catalog)
+  e.related = [...new Set(e.related.map((r) => procedureRedirects[r] ?? r))];

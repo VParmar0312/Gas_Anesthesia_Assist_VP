@@ -5,7 +5,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { caseSetups, SETUP_SECTIONS } from "../content/caseSetups";
-import { catalog } from "../content/catalog";
+import { catalog, procedureRedirects } from "../content/catalog";
 import { sources } from "../content/sources";
 
 test("every setup fills every section, cites Jaffe and links resolve", () => {
@@ -38,12 +38,10 @@ test("lap chole setup carries Jaffe 7.7's key numbers", () => {
   assert.match(s.postop, /bile leak about 1%/);
 });
 
-test("the existing lap-chole primer links to the setup", () => {
-  assert.ok(
-    catalog
-      .find((e) => e.id === "lap-chole")!
-      .related.includes("setup-lap-chole"),
-  );
+test("M-06: the old lap-chole card id opens the Jaffe setup instead of a generic card", () => {
+  assert.equal(procedureRedirects["lap-chole"], "setup-lap-chole");
+  assert.equal(catalog.find((e) => e.id === "lap-chole"), undefined);
+  assert.ok(catalog.find((e) => e.id === "setup-lap-chole"));
 });
 
 test("lap appendectomy setup carries Jaffe 7.7's induction, fluids and outcome numbers", () => {

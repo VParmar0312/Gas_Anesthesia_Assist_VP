@@ -1576,6 +1576,38 @@ Object.assign(sources, {
     scope:
       "Spinal and epidural drug dose ranges and durations for cesarean delivery; for 12–15 mg hyperbaric bupivacaine, age, height, weight, body mass and vertebral column length did not affect block spread",
   },
+  "chestnut6-ch26-prep": {
+    id: "chestnut6-ch26-prep",
+    title:
+      "Chestnut's Obstetric Anesthesia: Principles and Practice, 6th ed., chapter 26 (Anesthesia for Cesarean Delivery): preparation and general anesthesia",
+    version:
+      "Elsevier 2020; ch 26, Box 26.7 (steps for general anesthesia), Table 26.7 (epidural drugs), sections on aspiration prophylaxis, antibiotic prophylaxis, positioning, sensory level, hemorrhage preparation and hypothermia",
+    url: "",
+    checked: "2026-12-06",
+    scope:
+      "Cesarean preparation: aspiration and antibiotic prophylaxis, left uterine displacement, T4 level and how it is tested, blood bank preparation, warming; rapid-sequence induction and maintenance before and after delivery",
+  },
+  "chestnut6-ch37": {
+    id: "chestnut6-ch37",
+    title:
+      "Chestnut's Obstetric Anesthesia: Principles and Practice, 6th ed., chapter 37 (Antepartum and Postpartum Hemorrhage)",
+    version:
+      "Elsevier 2020; ch 37, Box 37.4 (postpartum oxytocin protocol), uterotonic agents, tranexamic acid, hemorrhage bundle",
+    url: "",
+    checked: "2026-12-06",
+    scope:
+      "Oxytocin infusion rates with and without labor oxytocin exposure; methylergonovine and carboprost doses and cautions; tranexamic acid dose limits; quantitative blood loss",
+  },
+  "mm7-ch41": {
+    id: "mm7-ch41",
+    title:
+      "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 41 (Obstetric Anesthesia)",
+    version: "McGraw Hill 2022; ch 41, anesthesia for cesarean section",
+    url: "",
+    checked: "2026-12-06",
+    scope:
+      "Aspiration prophylaxis before cesarean, T4 requirement for neuraxial anesthesia, hypotension definition and phenylephrine bolus range",
+  },
   "mm7-ch45": {
     id: "mm7-ch45",
     title:
