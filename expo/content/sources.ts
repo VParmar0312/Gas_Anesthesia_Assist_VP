@@ -1816,3 +1816,16 @@ sources["millers-basics8-ch21"] = {
   scope:
     "Parasternal long and short axis, apical four chamber, subcostal and IVC (21 mm, RAP thresholds); pneumothorax signs, B-lines, effusion; FAST; gastric antrum qualitative grades, antral area formula and the 1.5 mL/kg threshold",
 };
+
+// H-32b (read 6 December 2026).
+sources["barash9-ch27"] = {
+  id: "barash9-ch27",
+  title:
+    "Barash, Cullen, and Stoelting's Clinical Anesthesia, 9th ed., chapter 27 (Echocardiography and Point-of-Care Ultrasound)",
+  version:
+    "Cullen, Stock, Ortega, Sharar, Holt, Connor, Nathan; Wolters Kluwer 2024; ch 27, Ultrasound-Guided Vascular Cannulation",
+  url: "",
+  checked: "2026-12-06",
+  scope:
+    "Ultrasound as the standard of care for internal jugular cannulation; prescan, sterility, dynamic needle-tip tracking, manometry after central venous entry",
+};

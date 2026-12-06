@@ -473,7 +473,7 @@ export const topics: Entry[] = [
     kind: "topic",
     title: "Perioperative point-of-care ultrasound",
     summary:
-      "Basic heart views and the IVC, lung (pneumothorax, B-lines, effusion), FAST and the gastric antrum, as Miller's Basics describes them.",
+      "Basic heart views and the IVC, lung, FAST, gastric antrum, vascular access and the cricothyroid membrane, from Miller's Basics and Barash.",
     aliases: [
       "POCUS",
       "FoCUS",
@@ -484,8 +484,15 @@ export const topics: Entry[] = [
       "IVC",
       "B-lines",
       "pneumothorax ultrasound",
+      "vascular access ultrasound",
+      "cricothyroid membrane ultrasound",
     ],
-    sources: ["millers-basics8-ch21"],
+    sources: [
+      "millers-basics8-ch21",
+      "barash9-ch27",
+      "barash9-ch28",
+      "mm7-ch19",
+    ],
     quick: [
       {
         title: "Heart: four views and the IVC",
@@ -508,6 +515,14 @@ export const topics: Entry[] = [
       {
         title: "FAST views",
         body: "Right upper quadrant (midaxillary line near the xiphoid level): liver, right kidney and diaphragm; fluid collects first in the hepatorenal pouch. Left upper quadrant (further back, knuckles to the bed): spleen, left kidney, diaphragm; fluid collects first around the spleen. Pelvis (just above the pubis, long and short axis): fluid beside or behind the bladder (rectovesical pouch in men, rectouterine and vesicouterine pouches in women); a decompressed bladder makes it hard to read. Ascites is chronic free fluid, so read with the history (Miller's Basics 8e ch 21).",
+      },
+      {
+        title: "Vascular access",
+        body: "Ultrasound guidance is the standard of care for internal jugular cannulation and is widely used for subclavian, femoral, radial and other arterial lines, and difficult peripheral veins. Scan before prepping to find small or thrombosed vessels; keep the probe, gel and field sterile; after skin puncture, scan dynamically, staying ahead of the needle tip and following it a few millimeters into the lumen (a 'bull's eye' of the tip in the vessel). After a central venous needle or cannula enters, confirm by manometry that it is not arterial. Ultrasound is essential when there is no arterial pulse (mechanical circulatory support) (Barash 9e ch 27).",
+      },
+      {
+        title: "Airway: cricothyroid membrane",
+        body: "The cricothyroid membrane joins the thyroid and cricoid cartilages, 1 to 1.5 fingerbreadths below the thyroid notch; in adults about 8–12 mm wide and 10–14 mm high, with the vocal folds as little as 0.9 cm above it. Puncture or cut in its inferior third and aim posteriorly. Only about a third of trainees found it by palpation in one study; ultrasound makes identification easier, including in obesity, and marking it in at-risk patients follows from the ASA difficult airway guideline's advice to assess every patient for a difficult surgical airway (Barash 9e ch 28). Ultrasound can also help confirm tracheal tube placement (Morgan & Mikhail 7e ch 19).",
       },
       {
         title: "Probes",
