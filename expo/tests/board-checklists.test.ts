@@ -1,0 +1,39 @@
+/** M-15: planned board cases link to the matching setup checklists (synthetic labels). */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { checklistsForLabel } from "../content/boardChecklists";
+import { checklistFor } from "../content/caseChecklists";
+
+test("common board labels find their setup checklist", () => {
+  const cases: [string, string][] = [
+    ["Lap chole", "setup-lap-chole"],
+    ["Repeat C-section", "setup-cesarean"],
+    ["TKA spinal", "setup-total-knee-arthroplasty"],
+    ["VATS lobectomy", "setup-vats"],
+    ["Right THA", "setup-total-hip-arthroplasty"],
+    ["hip fracture ORIF", "setup-hip-fracture"],
+    ["tonsillectomy", "setup-tonsillectomy"],
+  ];
+  for (const [label, id] of cases) {
+    const found = checklistsForLabel(label);
+    assert.equal(found[0]?.setupId, id, label);
+    assert.ok(checklistFor(id), id);
+    assert.doesNotMatch(found[0].title, /case setup/);
+  }
+});
+
+test("no match gives no button, and at most two are offered", () => {
+  assert.deepEqual(checklistsForLabel("unknown thing"), []);
+  assert.ok(
+    checklistsForLabel("laparoscopic cholecystectomy and appendectomy")
+      .length <= 2,
+  );
+});
+
+test("each planned card shows its checklist buttons", () => {
+  const s = readFileSync(join(__dirname, "..", "app", "board.tsx"), "utf8");
+  assert.match(s, /checklistsForLabel\(c\.procedure \?\? ""\)/);
+  assert.match(s, /title=\{`Checklist: \$\{k\.title\}`\}/);
+});

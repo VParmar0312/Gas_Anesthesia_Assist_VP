@@ -4,6 +4,7 @@
  * kept, as planned cases. A planned case counts toward nothing until it is logged.
  */
 import React, { useMemo, useState } from "react";
+import { useRouter } from "expo-router";
 import {
   AsyncButton,
   Button,
@@ -18,6 +19,7 @@ import {
 } from "../components/ui";
 import { acgmeCaseStore, boardStore, useStore } from "../services/data";
 import { feel } from "../services/haptics";
+import { checklistsForLabel } from "../content/boardChecklists";
 import { localDate } from "../features/QuickLog";
 import TechniqueChips from "../features/TechniqueChips";
 import {
@@ -62,6 +64,7 @@ async function logPlanned(items: PlannedCase[], cases: AcgmeCase[]) {
 }
 
 export default function TonightsBoard() {
+  const router = useRouter();
   const today = localDate();
   const { data: cases } = useStore(acgmeCaseStore);
   const { data: planned } = useStore(boardStore);
@@ -211,6 +214,14 @@ export default function TonightsBoard() {
         return (
           <Card key={c.caseId} tone={missing.length ? undefined : "green"}>
             <Txt bold>{c.procedure ?? c.caseId}</Txt>
+            {checklistsForLabel(c.procedure ?? "").map((k) => (
+              <Button
+                key={k.setupId}
+                subtle
+                title={`Checklist: ${k.title}`}
+                onPress={() => router.push(`/library/${k.setupId}`)}
+              />
+            ))}
             <Txt muted size={13}>
               {[c.date, c.ageBand, c.attending || null, procedure?.category]
                 .filter(Boolean)
