@@ -13,7 +13,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 |---|---|---|---|
 | A. Adopt the studio kit | 7 | 7 | Complete |
 | 0. Plan (research and specification) | 8 | 8 | Complete |
-| B. Baseline, design system and UI/UX | 29 | 61 | In progress; 1 blocked |
+| B. Baseline, design system and UI/UX | 30 | 61 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 1 | 26 | In progress; 1 blocked |
 | D. Case log and ACGME filing | 43 | 52 | In progress; 1 blocked |
 | E. Paste-to-plan | 23 | 51 | In progress; 2 blocked |
@@ -142,7 +142,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | B-09 Dynamic Type to the largest accessibility size | todo |  | Every screen usable at AX5; screenshots as evidence |
 | B-10 VoiceOver labels, roles and states | todo |  | Every control; checked state, expanded state, values |
 | B-11 One-handed reach and 48-point targets | todo |  | Primary actions in the bottom third. Partial (30 Nov 2026, with B-28): v1 tabs, toggles and chips now at least 48 pt (calculators tabs 34 -> 48 px); sliders are still 36 px tall when glove mode is off |
-| B-12 Haptics on log, save and file | todo |  | expo-haptics; off when the system setting is off |
+| B-12 Haptics on log, save and file | done | commit f83aeee; expo/services/haptics.ts, expo/utils/hapticRules.ts; tests/haptics.test.ts (5) | expo-haptics; off when the system setting is off Log, import, confirm, undo, template and draft wired; file waits on D-22 (feel("caseFiled") after read-back). System Haptics behaviour is from Apple UIFeedbackGenerator documentation, not yet felt on a phone (next EAS build) |
 | B-13 Reduced motion everywhere | todo |  | Shared listener (refurb MotionStack) |
 | B-14 Face ID app lock on by default | todo |  | Parity with Capnolog; 5-minute default; turning off needs authentication |
 | B-15 Component library | todo |  | Buttons, rows, chips, steppers, numeric keypad, segmented control, cards, banners, sheets |
@@ -243,7 +243,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | D-19 Category explainer | done | commit 699ac98; expo/content/acgme/explain.ts; tests/explain.test.ts (2); rendered on /log | K64: which category a case type falls in, with the PR citation Derived from minimumsCountedBy; CSE counting pending D-02a |
 | D-20 Field map v1 | done | expo/content/acgme/fieldmap.v1.json, fieldmap.ts; tests/fieldmap.test.ts (8 tests incl. 30 synthetic cases) | ADR-001 §4 from ACGME-RULES §4 18 fields located by visible label; verified:false until the live-form check (D-31); optional unrecorded fields (neuraxial site, block site) left empty |
 | D-21 Mock ACGME pages for tests | done | expo/tests/mock-acgme/pages.ts, server.ts; tests/mock-acgme.test.ts (3 tests) | Built from the field map, never copied from ACGME HTML Generated from fieldmap.v1 only; no ACGME HTML used; 127.0.0.1 only; counts submits and sign-ins |
-| D-22 Background ACGME tab | todo |  | D-13: sign in once; the tab stays alive off-screen with ACGME's own session; host allowlist `*.acgme.org`; brought forward only to sign in again |
+| D-22 Background ACGME tab | todo |  | D-13: sign in once; the tab stays alive off-screen with ACGME's own session; host allowlist `*.acgme.org`; brought forward only to sign in again; on read-back call `feel("caseFiled")` (B-12, expo/services/haptics.ts) |
 | D-23 Fill script with URL allowlist | done | expo/content/acgme/fillScript.ts; tests/fill-policy.test.ts (5); tests/e2e/filing.e2e.ts (3, Chromium on the mock pages); CI step test:e2e | Never loaded on sign-in or account pages Fills by label, reads back, never submits; refuses non-entry paths and any page with a password field; live entryPaths empty until D-31 |
 | D-24 Read-back and match card | done | expo/content/acgme/matchCard.ts; features/filing/MatchCardView.tsx; tests/match-card.test.ts (7); rendered on web at 393x852 from a temporary route, 0 page errors | "All N match", "K to set", "K to check", "Show me" "All N match" / "K to set" / "K to check" with Show me; Submit only when all match |
 | D-25 Filed status from read-back only | done | expo/content/acgme/filingStatus.ts; tests/filing-status.test.ts (7, full transition table); tests/e2e/filing.e2e.ts "after Submit the list read finds the case" | State machine and tests (ADR-001 §6) filed only from a list read finding a submitted case; changed by fingerprint; list columns in the field map (unverified until D-31) |
