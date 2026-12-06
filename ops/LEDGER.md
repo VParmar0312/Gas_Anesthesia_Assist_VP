@@ -19,7 +19,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | E. Paste-to-plan | 23 | 51 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
 | G. Calculators | 43 | 46 | In progress; 1 blocked |
-| H. Regional anesthesia atlas | 38 | 49 | In progress |
+| H. Regional anesthesia atlas | 39 | 49 | In progress |
 | I. Program director side | 0 | 20 | Not started |
 | J. Knowledge features from textbook mining | 0 | 33 | Not started |
 | M. Case setup reference (Jaffe first) | 58 | 60 | In progress |
@@ -430,7 +430,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | H-27 Superficial cervical plexus | done | commit 72fca10; /library/block-cervical-plexus; tests/regional.test.ts; render check 0 errors | M&M 7e ch 46 (file 1676_); page covers superficial and deep |
 | H-28 Innervation maps: cutaneous, motor and bone, combinable | todo |  | AnSo parity: combine and compare blocks to choose one Split 6 Dec 2026 (63rd): H-28a limb-block coverage and comparison from the textbooks; H-28b bone (osteotome) coverage, trunk blocks and drawn maps |
 | H-28a Limb-block coverage and comparison (regions covered, nerves often spared, from M&M 7e ch 46 and Barash 9e ch 36) | done | ec803c7; content/blockCoverage.ts; /tool/block-compare; tests/block-coverage.test.ts (5); browser check 0 errors | Data per block with the sentence-level source; a compare tool shows what two blocks cover together and what one spares that the other covers, only where a source says so 10 limb blocks from M&M 7e ch 46 and Barash 9e ch 36; bone, trunk and drawn maps are H-28b |
-| H-28b Bone (osteotome) coverage, trunk-block dermatomes and drawn innervation maps | todo |  | Needs Hadzic (studio Drive) or another source with osteotome and dermatome maps, and original illustrations (D-10) |
+| H-28b Bone (osteotome) coverage, trunk-block dermatomes and drawn innervation maps | done | aa52240; content/blockCoverage.ts (6 trunk blocks); tests/block-coverage.test.ts "H-28b"; browser 0 errors | Needs Hadzic (studio Drive) or another source with osteotome and dermatome maps, and original illustrations (D-10) Trunk dermatomes from M&M 7e ch 46; bone coverage and drawn maps moved to H-28d |
 | H-28d Bone (osteotome) coverage and drawn innervation maps | todo |  | Split from H-28b (6 Dec 2026, 66th): the textbooks read so far give no osteotome map; needs Hadzic (studio Drive, chapters 31–32, files 187_, 208_, 212_) or another source, and original illustrations (D-10) |
 | H-28c Optional choices in tools default to None | done | 6c82ea6; content/tools.ts withInitialChoices; tests/block-coverage.test.ts "H-28c"; browser one-block calculation 0 errors | D-19 (6 Dec 2026, 63rd): /tool/block-compare needs the second and third block set to None by hand before Calculate runs; let a tool mark a choice optional with a default (shared tool screen, app/tool/[id].tsx) Choices may declare an initial value |
 | H-29 Left/right image flip | done | commit bc2aef7; expo/utils/imageFlip.ts; expo/features/BlockImages.tsx; tests/image-flip.test.ts; Playwright /library/block-interscalene: mirrored elements 0 -> 4 after Mirrored, back to 0 after As imaged, note shown, 0 page errors | AnSo parity Mirror is per page visit (not saved); labels burned into atlas images read backwards, so the page says so |
