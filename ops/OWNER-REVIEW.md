@@ -20,14 +20,24 @@ Owner, 6 Dec 2026: EAS is done (D-42); the Anthropic back end (GAS2-20) is in pr
 
 1. **Done 6 Dec 2026 (D-42): EAS build working on the owner's phone.** Still useful: tell a session the TestFlight
    build number (recorded under B-03a) and add an `EXPO_TOKEN` GitHub secret for CI builds (B-03b).
-   **New, 6 Dec (67th run): one more EAS build after pulling `main`.** Run 67 added native modules (clipboard, print,
-   file picker, file system, dev client), so the current phone build lacks them. Build from `expo/` with
-   `eas build --platform ios --profile production` (or `--profile development` for the debug build, steps in
-   `ops/guides/BUILD-MIGRATION.md`), then try on the phone: Log → copy-fields Copy (D-27a), Export → "Summary as PDF"
-   (D-35a), Rotations → "Choose an .ics file" (D-10a), Import a case list → "Choose a CSV file" (D-34a), and the haptic
-   on saving a case (B-12; Preferences → Haptics). Benefit: these five features are verified on iOS, not only on the
-   web build. If not done: they ship untested in the next TestFlight build. Do not push a JavaScript-only update
-   (EAS Update) to the current build first: it would call modules that build does not contain.
+   **Which build to test (D-45, updated 6 Dec 2026, 68th run).** Always build from `main` of the Gas repo: every
+   session ends by fast-forwarding `main` to its finished work. **Step by step: `ops/guides/TESTFLIGHT-LOOP.md`.** On your Mac: `git checkout main && git pull`, then
+   from `expo/`: `eas build --platform ios --profile production --auto-submit` (or build, then `eas submit`). Builds
+   from commit `d54655f` or later show **Today → Preferences, backups & about → About this build: "Version 2.0.0 · commit abc1234"**; compare that
+   commit with the one in the session's final message. Do not push a JavaScript-only update to an older build: run 67
+   added native modules (copy, PDF, file picker, haptics) that older builds lack.
+
+   **What is real in that build, and what is not yet (so feedback lands on real features):**
+   - Real: the library (drugs, calculators, 455 Jaffe case setups now with checklists, 28 block pages, crisis), the
+     case log (quick log, templates, rotations, import from CSV or .ics, export, minimums and pace), tonight's board,
+     Paste a plan (on-device rules, no AI call), Siri inbox (in-app), POCUS and block compare tools.
+   - Not yet: live ACGME filing (works only on mock pages until D-22 and the consenting-resident check, D-31); any
+     Claude/AI call (waits on GAS2-20 and phase C); accounts and sync (phase C); Siri voice commands (B-29c); program
+     director and attending features (phases F, I); guideline watch badges (phase N); curated checklists beyond
+     cesarean (M-08 continues; other setups show Jaffe's own text as a checklist).
+   - Feedback: send it in any form; each item becomes a ledger row (M-09, D-19). Naming the screen and the commit
+     helps.
+
 2. **Backend and model accounts (C-02 Supabase dev and prod; GAS2-20 / C-24 Anthropic organization).** Unblocks phase C
    (accounts, encrypted store C-09, which also closes GAS-05, sync, proxy) and through it the model half of paste-to-plan
    (E), the guideline watch (N), the program side (I) and the shared knowledge base (F).

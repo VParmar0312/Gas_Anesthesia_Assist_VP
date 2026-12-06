@@ -42,3 +42,7 @@ test("no native project folder is committed (continuous native generation)", () 
   const tracked = execFileSync("git", ["ls-files", "ios", "android"], { cwd: root, encoding: "utf8" });
   assert.equal(tracked.trim(), "");
 });
+
+test("submission targets the App Store record (App Store ID 6759681611) without asking (B-03f)", () => {
+  assert.equal(easJson.submit.production.ios.ascAppId, "6759681611");
+});

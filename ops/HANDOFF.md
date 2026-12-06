@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-06, sixty-seventh run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-06, sixty-eighth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -23,27 +23,27 @@ studio-hq PORTFOLIO and OWNER-QUEUE, and tell me the next row.
 
 ## 2. Where things stand
 
-Run `python3 scripts/ledger.py summary` for the live table. On 6 December 2026 (end of the sixty-seventh run): **355
-of 584 rows done** (A 7/7, 0 8/8, B 30/61 with B-29b in progress, C 1/26, D 47/56 (D-33a blocked on GAS2-28), E 23/51 (E-06g blocked on TESTFLIGHT-REVIEW 108; E-06a2 on phase C), G 43/46, H 39/49 with
-H-39 blocked on the owner, K 1/18, M 58/60 with M-05 in progress, V 98/101 (left: V-calc-b blocked on an attending; antibiotic prophylaxis and pediatric defibrillation need guidelines); the rest not started).
+Run `python3 scripts/ledger.py summary` for the live table. On 6 December 2026 (end of the sixty-eighth run): **358
+of 589 rows done** (A 7/7, 0 8/8, B 31/62 with B-29b in progress, C 1/26, D 47/56 (D-33a blocked on GAS2-28), E 23/51 (E-06g blocked on TESTFLIGHT-REVIEW 108; E-06a2 on phase C), G 43/46, H 39/49 with
+H-39 blocked on the owner, K 1/18, M 60/64 with M-05 and M-08 in progress, V 98/101; the rest not started).
 
 **Branch:** `main` holds all work (D-33): fast-forwarded to `claude/zen-hamilton-kczdm1` at the end of the
-sixty-seventh run, after the checks in §3 passed. Start new branches from `main`.
+sixty-eighth run, after the checks in §3 passed. Start new branches from `main`.
 
-**This run (owner, 6 Dec: EAS migration done and tested on the phone, D-42; Anthropic set-up in progress; new split textbooks coming in four Drive folders):**
-- B-03a done (owner report; no TestFlight build number yet). B-03c: `expo-dev-client` and a `development` EAS profile; phone steps in `ops/guides/BUILD-MIGRATION.md`.
-- Native modules added with it, all **untested on a phone until the next EAS build**: expo-clipboard (D-27a one-tap Copy in copy-fields), expo-print (D-35a summary as PDF through the iOS print sheet), expo-document-picker and expo-file-system (D-10a .ics file and D-34a CSV file import; the picker's cache copy is deleted in a `finally`). PDF case lists are D-34b.
-- B-12 haptics: `services/haptics.ts` (success on log, import, confirm; warning on undo), Preferences → Haptics switch; filing calls `feel("caseFiled")` once D-22 exists.
-- Board import (D-32b–e): `nameBeforeAge` in `content/acgme/board.ts` with the shared lexicon `utils/clinicalWords.ts` (also used by the de-identifier's shape rules, D-32c). Set 1 first run 25/42 identifiers, 33/41 procedure words; set 2 (held-out) first run 26/34, 34/40; both now 100%. `npm run eval:board`. Next set: D-32f.
-- studio-hq: `knowledge/anesthesia/GUIDE.md` (v2 guide: folder layout, retrieval and triangulation, topic-to-source map, wanted guidelines, lessons) and studio-hq Phase K (K-04..K-07 wait on the owner's upload).
+**This run (owner, 6 Dec: Drive reorganized into four collections with eleven new books, D-43; feedback that case checklists were generic, D-44; will test TestFlight builds from `main`, D-45):**
+- studio-hq knowledge v2.1: folder IDs for all collections and books (GUIDE.md §2), Hadzic 2e ingested (31 files, 104-row chapter map, book page = PDF page − 29), `collection` column in DRIVE-FILES.csv, Drive `_REFERENCE-INDEX.md` replaced (new ID `11_r_7ZStj4oj5k3mwoB7j6-7TiRrgD_X`). Ten other new books are folder-level only (studio-hq K-08).
+- M-06: the six September procedure cards are retired; their ids redirect to Jaffe setups (`procedureRedirects` in `content/catalog.ts`).
+- M-07: every setup page opens with a checklist built from its own Jaffe text (`content/caseChecklists.ts`, `features/CaseChecklist.tsx`).
+- M-08 (in progress): cesarean checklist written from Jaffe 6e 8.3, Chestnut 6e ch 26/37 and M&M 7e ch 41: 30 cited items, 5 source differences on the page (TESTFLIGHT-REVIEW 123). Scratch texts of those chapters were read with targeted searches; nothing committed.
+- B-03e: `expo/app.config.ts` stamps the commit; Today → Preferences, backups & about → About this build shows it.
 
-`content/caseSetups.ts` holds **455** setups. TESTFLIGHT-REVIEW has 122 items.
+`content/caseSetups.ts` holds **455** setups. TESTFLIGHT-REVIEW has 123 items.
 
-**Siri status:** TypeScript core done; B-29b in progress; B-29c (native App Intents module) is now possible (dev client exists) but needs a Mac with Xcode for the Swift side or an EAS development build to test.
+**Siri status:** TypeScript core done; B-29b in progress; B-29c (native App Intents) is possible now that the dev client exists.
 
 **Open with partial sources:** G-03, G-28 (GAS2-25), G-39a. **Blocked:** G-31 (HQ-02), H-39 (GAS2-27), D-33a (GAS2-28).
 
-**Next rows:** Once the owner's new Drive folders exist: studio-hq K-04 (ingest, list each new subfolder once), K-05 (full Hadzic chapter map) → H-28d here; K-07 (guide copy in the Drive). Once Anthropic and Supabase are set up (GAS2-20): C-02/C-24, then phase C in PLAN §5 order, which unblocks E-06a2 and the model half of E. Meanwhile: D-32f (board held-out set 3), D-22 (background ACGME tab, now buildable with the dev client), B-29c, H-30, H-31, M-05 (waits on E-19). Waiting on guidelines (research environment): G-39b, G-28, V-calc antibiotic prophylaxis and pediatric defibrillation. Waiting on an attending: V-calc-b, E-06g. H-37 needs a size decision.
+**Next rows:** M-08 next cases by volume (lap chole, TKA/THA, hip fracture, craniotomy, CABG, VATS, tonsillectomy), each from Jaffe plus the subspecialty text (GUIDE.md §5); H-28d (Hadzic 2e ch 3 in `61_`); D-32f; D-22; B-29c. M-09 as the owner's TestFlight feedback arrives. Phase C after GAS2-20.
 
 **Owner side, in progress:** GAS2-20 (Anthropic); GAS2-27 (unlabeled frames); the textbook upload. Do not ask.
 **Content review:** `ops/TESTFLIGHT-REVIEW.md` (122 items).
@@ -53,7 +53,7 @@ sixty-seventh run, after the checks in §3 passed. Start new branches from `main
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 565 of 565 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 577 of 577 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
@@ -66,7 +66,7 @@ npm run eval:plans -- plan-heldout4.json   # 24 of 24 every field (tuned, E-06n;
 npm run eval:deid              # 252/252, covered 196/196, 0 false positives
 npm run eval:board             # 42/42 identifiers, 41/41 procedure words (set 1; set 2 34/34, 40/40 in tests/board-golden.test.ts)
 cd ..
-python3 scripts/ledger.py summary   # 355 / 584
+python3 scripts/ledger.py summary   # 358 / 589
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
@@ -107,6 +107,8 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
   `scripts/ledger.py`.
 
 ## 6. Lessons learned
+
+- 2026-12-06 (68th): check what the owner actually sees, not what the data holds. The Jaffe pages were detailed, but every procedure page ended with the same four generic checks and six old generic cards ranked beside them, so the app read as generic. A checklist should come first on a setup page, be built from that case's own content, and cite each item; when sources disagree, show both. Long chapters (Chestnut ch 26 is ~50,000 words) are read by targeted searches for the checklist's items, then by reading those passages in full. For a large new book, download `1_` first and build the chapter map from its contents before listing the folder.
 
 - 2026-12-06 (67th): a second measurement on new data found what the first did not (board names: set 1 first run 25/42, set 2 first run 26/34 after set 1 was at 100%). Name rules work better as "name-shaped words that stop at a clinical word" than as "the shape of the whole line"; keep one clinical lexicon (`utils/clinicalWords.ts`) shared by every rule that guesses names. Native modules go in with a pure rules file (`utils/pickRules.ts`, `utils/hapticRules.ts`) so the Node tests never import react-native. A file picker's cache copy is data at rest: delete it in a `finally`.
 
