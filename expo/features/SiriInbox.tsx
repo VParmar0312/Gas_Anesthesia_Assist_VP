@@ -18,6 +18,7 @@ import {
 } from "../components/ui";
 import { Panel } from "../components/ui/clinical";
 import { acgmeCaseStore, siriInboxStore, useStore } from "../services/data";
+import { feel } from "../services/haptics";
 import { importSpoken, nativeSpokenSource } from "../services/siriBridge";
 import {
   AgeBand,
@@ -141,6 +142,7 @@ function InboxCard({ item }: { item: InboxItem }) {
             );
           await acgmeCaseStore.update((v) => [...v, r.case]);
           await siriInboxStore.update((v) => v.filter((i) => i.id !== item.id));
+          feel("caseSaved");
         }}
       />
       <AsyncButton

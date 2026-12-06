@@ -17,6 +17,7 @@ import {
   Txt,
 } from "../components/ui";
 import { acgmeCaseStore, boardStore, useStore } from "../services/data";
+import { feel } from "../services/haptics";
 import { localDate } from "../features/QuickLog";
 import TechniqueChips from "../features/TechniqueChips";
 import {
@@ -57,6 +58,7 @@ async function logPlanned(items: PlannedCase[], cases: AcgmeCase[]) {
   await boardStore.update((v) =>
     v.map((p) => (ids.has(p.draft.caseId) ? { ...p, loggedAt: now } : p)),
   );
+  feel("caseSaved");
 }
 
 export default function TonightsBoard() {

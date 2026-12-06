@@ -22,6 +22,7 @@ import {
   templateStore,
   useStore,
 } from "../services/data";
+import { feel } from "../services/haptics";
 import {
   rotationOn,
   templatesForService,
@@ -107,12 +108,14 @@ export default function QuickLog() {
     await templateStore.update((v) =>
       v.some((x) => x.id === t.id) ? v : [...v, t],
     );
+    feel("templateSaved");
     setNote(`Template saved: ${t.title}`);
   };
   const saveUnfinished = async () => {
     if (!draft) return;
     const clean = cleanPrivateFields(draft, staffNames(cases, draft)).case;
     await acgmeCaseStore.update((v) => [...v, asUnfinished(clean)]);
+    feel("draftSaved");
     setDraft(null);
     setNote("Saved to finish later (under To confirm)");
   };
@@ -145,6 +148,7 @@ export default function QuickLog() {
         await acgmeCaseStore.update((v) =>
           v.map((c) => (c.caseId === draftIn.caseId ? confirmed : c)),
         );
+        feel("caseSaved");
         setEditing(false);
         setSaved(null);
         setDraft(null);
@@ -152,6 +156,7 @@ export default function QuickLog() {
         return;
       }
       await acgmeCaseStore.update((v) => [...v, cleaned]);
+      feel("caseSaved");
       setSaved(cleaned);
       setDraft(null);
       setFailure("");
@@ -164,6 +169,7 @@ export default function QuickLog() {
     await acgmeCaseStore.update((v) =>
       v.filter((c) => c.caseId !== saved.caseId),
     );
+    feel("caseUndone");
     setSaved(null);
   };
 

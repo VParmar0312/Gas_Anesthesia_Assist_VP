@@ -91,6 +91,8 @@ export interface Preferences {
   /** D-16: residency start (YYYY-MM-DD) and length, for pace and forecast. Absent until the resident sets them. */
   residencyStart?: string;
   residencyYears?: "3" | "4";
+  /** B-12: haptics on log and save. Absent means on (iOS still silences them when System Haptics is off). */
+  haptics?: "on" | "off";
   /** D-36: when the resident last exported cases (ISO time). */
   lastExportAt?: string;
   role: "resident" | "attending";
@@ -129,6 +131,7 @@ export const preferencesStore = new Store<Preferences>(
         /^\d{4}-\d{2}-\d{2}$/.test(p.residencyStart)) &&
       (p.residencyYears === undefined ||
         ["3", "4"].includes(p.residencyYears)) &&
+      (p.haptics === undefined || ["on", "off"].includes(p.haptics)) &&
       (p.lastExportAt === undefined || typeof p.lastExportAt === "string") &&
       ["resident", "attending"].includes(p.role) &&
       ["quick", "learn"].includes(p.mode) &&

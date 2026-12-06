@@ -65,7 +65,15 @@ function SettingsForm() {
         value={p.sliderEntry ?? "slider"}
         onChange={(v) => update("sliderEntry", v)}
       />
+      <Choice
+        label="Haptics"
+        options={["on", "off"]}
+        value={p.haptics ?? "on"}
+        onChange={(v) => update("haptics", v)}
+      />
       <Txt muted size={13}>
+        Haptics confirm a saved, imported or filed case with a tap; iOS turns
+        them off when System Haptics is off in Settings → Sounds & Haptics.
         Glove mode makes every button at least 64 points tall and replaces
         sliders with large minus and plus buttons; hold a button to move faster.
         Slider input “keypad” lets you type each value instead of dragging; it

@@ -26,6 +26,7 @@ import {
 } from "../content/acgme/quickLog";
 import { describeFindings } from "../utils/deidentify";
 import { pickTextFile } from "../services/pickText";
+import { feel } from "../services/haptics";
 import { localDate } from "./QuickLog";
 
 export default function CaseImport() {
@@ -144,6 +145,7 @@ export default function CaseImport() {
                   ...v,
                   ...clean.filter((c) => !v.some((x) => x.caseId === c.caseId)),
                 ]);
+                feel("caseImported");
                 setRead(null);
                 setNote(`${clean.length} added under To confirm`);
               }}
