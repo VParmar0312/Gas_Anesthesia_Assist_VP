@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-06, sixty-sixth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-06, sixty-seventh run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -23,32 +23,37 @@ studio-hq PORTFOLIO and OWNER-QUEUE, and tell me the next row.
 
 ## 2. Where things stand
 
-Run `python3 scripts/ledger.py summary` for the live table. On 6 December 2026 (end of the sixty-sixth run): **344
-of 579 rows done** (A 7/7, 0 8/8, B 27/61 with B-29b in progress, C 1/26, D 39/51, E 23/51 (E-06g blocked on TESTFLIGHT-REVIEW 108; E-06a2 on phase C), G 43/46, H 39/49 with
-H-39 blocked on the owner, K 1/17, M 58/60 with M-05 in progress, V 98/101 (left: V-calc-b blocked on an attending; antibiotic prophylaxis and pediatric defibrillation need guidelines); the rest not started).
+Run `python3 scripts/ledger.py summary` for the live table. On 6 December 2026 (end of the sixty-seventh run): **355
+of 584 rows done** (A 7/7, 0 8/8, B 30/61 with B-29b in progress, C 1/26, D 47/56 (D-33a blocked on GAS2-28), E 23/51 (E-06g blocked on TESTFLIGHT-REVIEW 108; E-06a2 on phase C), G 43/46, H 39/49 with
+H-39 blocked on the owner, K 1/18, M 58/60 with M-05 in progress, V 98/101 (left: V-calc-b blocked on an attending; antibiotic prophylaxis and pediatric defibrillation need guidelines); the rest not started).
 
 **Branch:** `main` holds all work (D-33): fast-forwarded to `claude/zen-hamilton-kczdm1` at the end of the
-sixty-sixth run, after the checks in §3 passed. Start new branches from `main`.
+sixty-seventh run, after the checks in §3 passed. Start new branches from `main`.
 
-**This run (no new owner answers; EAS and Anthropic set-up still expected 7 Dec):** H-28b done for the trunk: six trunk blocks added to `content/blockCoverage.ts` from M&M 7e ch 46 (scratch `books/mm1676.txt`) with Barash 9e ch 36 for Pecs II (paravertebral levels, ESP, Pecs II/serratus, TAP with its visceral gap, rectus sheath T7–T12, QL); Pecs II now closes the intercostobrachial gap in `/tool/block-compare` (renamed 'Compare and combine blocks'). Bone (osteotome) coverage and drawn maps moved to new row H-28d (needs Hadzic chapters 31–32).
+**This run (owner, 6 Dec: EAS migration done and tested on the phone, D-42; Anthropic set-up in progress; new split textbooks coming in four Drive folders):**
+- B-03a done (owner report; no TestFlight build number yet). B-03c: `expo-dev-client` and a `development` EAS profile; phone steps in `ops/guides/BUILD-MIGRATION.md`.
+- Native modules added with it, all **untested on a phone until the next EAS build**: expo-clipboard (D-27a one-tap Copy in copy-fields), expo-print (D-35a summary as PDF through the iOS print sheet), expo-document-picker and expo-file-system (D-10a .ics file and D-34a CSV file import; the picker's cache copy is deleted in a `finally`). PDF case lists are D-34b.
+- B-12 haptics: `services/haptics.ts` (success on log, import, confirm; warning on undo), Preferences → Haptics switch; filing calls `feel("caseFiled")` once D-22 exists.
+- Board import (D-32b–e): `nameBeforeAge` in `content/acgme/board.ts` with the shared lexicon `utils/clinicalWords.ts` (also used by the de-identifier's shape rules, D-32c). Set 1 first run 25/42 identifiers, 33/41 procedure words; set 2 (held-out) first run 26/34, 34/40; both now 100%. `npm run eval:board`. Next set: D-32f.
+- studio-hq: `knowledge/anesthesia/GUIDE.md` (v2 guide: folder layout, retrieval and triangulation, topic-to-source map, wanted guidelines, lessons) and studio-hq Phase K (K-04..K-07 wait on the owner's upload).
 
 `content/caseSetups.ts` holds **455** setups. TESTFLIGHT-REVIEW has 122 items.
 
-**Siri status:** unchanged: TypeScript core done; B-29b in progress; B-29c onward waits on B-03c and EAS (GAS2-15).
+**Siri status:** TypeScript core done; B-29b in progress; B-29c (native App Intents module) is now possible (dev client exists) but needs a Mac with Xcode for the Swift side or an EAS development build to test.
 
-**Open with partial sources:** G-03, G-28 (GAS2-25), G-39a. **Blocked:** G-31 (HQ-02), H-39 (GAS2-27, owner this week).
+**Open with partial sources:** G-03, G-28 (GAS2-25), G-39a. **Blocked:** G-31 (HQ-02), H-39 (GAS2-27), D-33a (GAS2-28).
 
-**Next rows:** After the owner's 7 Dec set-up: record the TestFlight build (B-03a), C-02/C-24, then phase C in PLAN §5 order, which unblocks E-06a2 and the model half of E. Until then: H-28d (Hadzic 187_, 208_, 212_), H-30, H-31, H-01 (needs a program's block mix), M-05 (waits on E-19), and the remaining 77 library false positives from the de-identifier. Waiting on guidelines (research environment): G-39b, G-28, V-calc antibiotic prophylaxis and pediatric defibrillation, plus the AHA/DAS/ASRA/MHAUS pass. Waiting on an attending: V-calc-b, E-06g. H-37 needs a size decision. Filing needs D-22 → B-03c → EAS.
+**Next rows:** Once the owner's new Drive folders exist: studio-hq K-04 (ingest, list each new subfolder once), K-05 (full Hadzic chapter map) → H-28d here; K-07 (guide copy in the Drive). Once Anthropic and Supabase are set up (GAS2-20): C-02/C-24, then phase C in PLAN §5 order, which unblocks E-06a2 and the model half of E. Meanwhile: D-32f (board held-out set 3), D-22 (background ACGME tab, now buildable with the dev client), B-29c, H-30, H-31, M-05 (waits on E-19). Waiting on guidelines (research environment): G-39b, G-28, V-calc antibiotic prophylaxis and pediatric defibrillation. Waiting on an attending: V-calc-b, E-06g. H-37 needs a size decision.
 
-**Owner side, in progress:** GAS2-15 (EAS), then GAS2-20 (Anthropic); GAS2-27 (unlabeled frames). Do not ask.
+**Owner side, in progress:** GAS2-20 (Anthropic); GAS2-27 (unlabeled frames); the textbook upload. Do not ask.
 **Content review:** `ops/TESTFLIGHT-REVIEW.md` (122 items).
 
-## 3. Starting checks (expected 2026-12-06, end of the sixty-sixth run)
+## 3. Starting checks (expected 2026-12-06, end of the sixty-seventh run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 544 of 544 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 565 of 565 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
@@ -59,8 +64,9 @@ npm run eval:plans -- plan-heldout2.json   # 24 of 24 every field (tuned, E-06j)
 npm run eval:plans -- plan-heldout3.json   # 24 of 24 every field (tuned, E-06l)
 npm run eval:plans -- plan-heldout4.json   # 24 of 24 every field (tuned, E-06n; first run setup 23)
 npm run eval:deid              # 252/252, covered 196/196, 0 false positives
+npm run eval:board             # 42/42 identifiers, 41/41 procedure words (set 1; set 2 34/34, 40/40 in tests/board-golden.test.ts)
 cd ..
-python3 scripts/ledger.py summary   # 344 / 579
+python3 scripts/ledger.py summary   # 355 / 584
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
@@ -101,6 +107,8 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
   `scripts/ledger.py`.
 
 ## 6. Lessons learned
+
+- 2026-12-06 (67th): a second measurement on new data found what the first did not (board names: set 1 first run 25/42, set 2 first run 26/34 after set 1 was at 100%). Name rules work better as "name-shaped words that stop at a clinical word" than as "the shape of the whole line"; keep one clinical lexicon (`utils/clinicalWords.ts`) shared by every rule that guesses names. Native modules go in with a pure rules file (`utils/pickRules.ts`, `utils/hapticRules.ts`) so the Node tests never import react-native. A file picker's cache copy is data at rest: delete it in a `finally`.
 
 - 2026-12-06 (65th): the library false-positive test (tests/deid-golden.test.ts) is a useful tripwire when adding clinical text; when a new page trips it, look at the rule, not only the wording (one missing word end produced 52 false flags).
 - 2026-12-06 (63rd): coverage claims for blocks are easiest to source from M&M 7e ch 46, which states each block's indication and what it spares in one paragraph; Barash 9e ch 36 adds which approach reaches the musculocutaneous and axillary nerves. Keep 'covered by another block' to what a source names, and say so in the tool's scope. Tool choices start empty: give optional ones an `initial` value.

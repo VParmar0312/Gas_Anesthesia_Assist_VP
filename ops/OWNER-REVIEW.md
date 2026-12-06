@@ -20,6 +20,14 @@ Owner, 6 Dec 2026: EAS is done (D-42); the Anthropic back end (GAS2-20) is in pr
 
 1. **Done 6 Dec 2026 (D-42): EAS build working on the owner's phone.** Still useful: tell a session the TestFlight
    build number (recorded under B-03a) and add an `EXPO_TOKEN` GitHub secret for CI builds (B-03b).
+   **New, 6 Dec (67th run): one more EAS build after pulling `main`.** Run 67 added native modules (clipboard, print,
+   file picker, file system, dev client), so the current phone build lacks them. Build from `expo/` with
+   `eas build --platform ios --profile production` (or `--profile development` for the debug build, steps in
+   `ops/guides/BUILD-MIGRATION.md`), then try on the phone: Log → copy-fields Copy (D-27a), Export → "Summary as PDF"
+   (D-35a), Rotations → "Choose an .ics file" (D-10a), Import a case list → "Choose a CSV file" (D-34a), and the haptic
+   on saving a case (B-12; Preferences → Haptics). Benefit: these five features are verified on iOS, not only on the
+   web build. If not done: they ship untested in the next TestFlight build. Do not push a JavaScript-only update
+   (EAS Update) to the current build first: it would call modules that build does not contain.
 2. **Backend and model accounts (C-02 Supabase dev and prod; GAS2-20 / C-24 Anthropic organization).** Unblocks phase C
    (accounts, encrypted store C-09, which also closes GAS-05, sync, proxy) and through it the model half of paste-to-plan
    (E), the guideline watch (N), the program side (I) and the shared knowledge base (F).
