@@ -1609,6 +1609,26 @@ export const toolDefinitions: ToolDefinition[] = [
     },
   },
   {
+    id: "gastric-antrum",
+    kind: "arithmetic",
+    title: "Gastric antrum cross-sectional area",
+    scope:
+      "Antral area from two diameters measured serosa to serosa in the right lateral decubitus position. Miller's Basics gives the 1.5 mL/kg volume threshold but converts area to volume with age-stratified models it does not print, so this tool reports the area only; judge the grade (empty, clear fluid, solid) from the image.",
+    formula:
+      "Cross-sectional area (cm²) = anteroposterior diameter × craniocaudal diameter × π / 4 (area of an ellipse; Miller's Basics 8e ch 21).",
+    fields: [
+      field("ap", "Anteroposterior diameter", "cm", 0.1, 20),
+      field("cc", "Craniocaudal diameter", "cm", 0.1, 20),
+    ],
+    sources: ["millers-basics8-ch21"],
+    calculate: (v) => [
+      {
+        label: "Antral cross-sectional area",
+        value: fmt((n(v, "ap") * n(v, "cc") * Math.PI) / 4, "cm²"),
+      },
+    ],
+  },
+  {
     id: "block-compare",
     kind: "clinical",
     title: "Compare and combine limb blocks",

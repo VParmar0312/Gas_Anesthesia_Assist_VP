@@ -234,6 +234,12 @@ export const toolsCatalog: Entry[] = [
     ["millers-basics8-ch49"],
   ],
   [
+    "gastric-antrum",
+    "Gastric antrum cross-sectional area",
+    "Antral area from two diameters (right lateral decubitus)",
+    ["millers-basics8-ch21"],
+  ],
+  [
     "block-compare",
     "Compare and combine limb blocks",
     "Regions covered together, gaps a second block closes, gaps that stay open",
@@ -461,6 +467,54 @@ export const topics: Entry[] = [
       },
     ],
     related: ["hip", "cesarean"],
+  },
+  {
+    id: "pocus",
+    kind: "topic",
+    title: "Perioperative point-of-care ultrasound",
+    summary:
+      "Basic heart views and the IVC, lung (pneumothorax, B-lines, effusion), FAST and the gastric antrum, as Miller's Basics describes them.",
+    aliases: [
+      "POCUS",
+      "FoCUS",
+      "focused cardiac ultrasound",
+      "lung ultrasound",
+      "gastric ultrasound",
+      "FAST",
+      "IVC",
+      "B-lines",
+      "pneumothorax ultrasound",
+    ],
+    sources: ["millers-basics8-ch21"],
+    quick: [
+      {
+        title: "Heart: four views and the IVC",
+        body: "A basic exam answers yes-or-no questions (is there an effusion? is the LV squeezing?), not the advanced ones. Parasternal long axis (3rd–4th space left of the sternum): LV, LA, mitral and aortic valves, LVOT, RVOT; RVOT, LVOT and LA should be about the same size. Parasternal short axis (rotate about 90° clockwise): round LV at the papillary muscles; a D-shaped LV suggests RV pressure or volume overload; the RV is not fully seen, so do not judge its size here. Apical four chamber (near the point of maximal impulse, left side down): all four chambers; a foreshortened view makes the apex look round and thick. Subcostal: effusion and the IVC (Miller's Basics 8e ch 21).",
+      },
+      {
+        title: "IVC",
+        body: "Breathing spontaneously: an IVC under 21 mm that collapses well suggests a right atrial pressure under 3 mm Hg; over 21 mm and not collapsing suggests over 10 mm Hg. Positive-pressure ventilation changes the meaning, the evidence conflicts, and it is most useful at the extremes and when repeated (Miller's Basics 8e ch 21).",
+      },
+      {
+        title: "Lung",
+        body: "More sensitive than a chest film for pneumothorax; any probe works. Start at the 2nd intercostal space anteriorly (air rises; supine pneumothoraces sit anteriorly between the 2nd and 4th spaces) and image several spaces on both sides. Normal: pleural sliding ('sandy beach' on M-mode) and A-lines. Pneumothorax: no sliding ('bar code'), no B-lines, and a lung point where sliding begins. More than three B-lines in one space means interstitial disease (edema, pneumonia, fibrosis, contusion). Effusions sit posterolaterally; ultrasound finds as little as 20 mL, better than a chest film (Miller's Basics 8e ch 21).",
+      },
+      {
+        title: "Gastric antrum",
+        body: "For unknown fasting status or delayed emptying. Supine, then right lateral decubitus (better than semirecumbent); curvilinear probe in adults (linear in children), sagittal below the xiphoid, antrum in short axis beside the aorta, with liver, pancreas and superior mesenteric artery as landmarks. Empty: flat or a thick-walled 'bull's eye'. Clear fluid: anechoic, thin-walled, distended ('starry night' with bubbles). Solids: 'frosted glass' early, then heterogeneous. Antral area in right lateral decubitus = AP × CC × π / 4; a volume under 1.5 mL/kg (about 100 mL in an adult) is normal for a fasted patient and low risk; 1.5 mL/kg or more suggests a non-fasted state or delayed emptying (Miller's Basics 8e ch 21).",
+      },
+    ],
+    learn: [
+      {
+        title: "FAST views",
+        body: "Right upper quadrant (midaxillary line near the xiphoid level): liver, right kidney and diaphragm; fluid collects first in the hepatorenal pouch. Left upper quadrant (further back, knuckles to the bed): spleen, left kidney, diaphragm; fluid collects first around the spleen. Pelvis (just above the pubis, long and short axis): fluid beside or behind the bladder (rectovesical pouch in men, rectouterine and vesicouterine pouches in women); a decompressed bladder makes it hard to read. Ascites is chronic free fluid, so read with the history (Miller's Basics 8e ch 21).",
+      },
+      {
+        title: "Probes",
+        body: "Linear (high frequency, shallow): nerve blocks, pneumothorax, gastric in thin adults and children. Phased array (small footprint, low frequency): heart, lung, pleura. Curvilinear (low frequency, wide field): abdomen, gastric antrum, deeper lung (Miller's Basics 8e ch 21).",
+      },
+    ],
+    related: ["gastric-antrum", "ultrasound-basics"],
   },
   {
     id: "massive-transfusion",

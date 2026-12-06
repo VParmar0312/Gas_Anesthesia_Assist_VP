@@ -1803,3 +1803,16 @@ sources["gaba3e"] = {
   scope:
     "Recognition and management steps, drug doses and cognitive aids for perioperative critical events",
 };
+
+// H-32a (read 6 December 2026).
+sources["millers-basics8-ch21"] = {
+  id: "millers-basics8-ch21",
+  title:
+    "Miller's Basics of Anesthesia, 8th ed., chapter 21 (Point-of-Care Ultrasound)",
+  version:
+    "Pardo (ed.); Elsevier 2023; ch 21: probes (table), basic cardiac views and IVC, lung ultrasound (Box 21.4), FAST views, gastric ultrasound",
+  url: "",
+  checked: "2026-12-06",
+  scope:
+    "Parasternal long and short axis, apical four chamber, subcostal and IVC (21 mm, RAP thresholds); pneumothorax signs, B-lines, effusion; FAST; gastric antrum qualitative grades, antral area formula and the 1.5 mL/kg threshold",
+};
