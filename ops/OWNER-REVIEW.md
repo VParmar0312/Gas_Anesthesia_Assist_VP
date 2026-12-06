@@ -26,6 +26,9 @@ Owner, 6 Dec 2026: EAS is done (D-42); the Anthropic back end (GAS2-20) is in pr
    use the web preview or "Gas (dev)" after sessions and TestFlight every 1–2 weeks. Builds show their commit under
    Today → Preferences, backups & about → About this build. Send feedback with the GitHub "App feedback" form.
 
+   **Also new (71st run):** total knee arthroplasty has a written checklist (TestFlight review 125). Your Drive
+   Knowledge Base is now the first route for textbook reading (D-47); suggestions for it are in the session's final
+   message.
    **Also new (70th run):** tonight's board shows "Checklist: …" buttons on each planned case; laparoscopic
    cholecystectomy has a written checklist (TestFlight review 124).
    **New since your test (69th run, 7 Dec):** case setups now open in Quick view (tools for the case, then a

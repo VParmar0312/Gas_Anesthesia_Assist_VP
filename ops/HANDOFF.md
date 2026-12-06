@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-07, seventieth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-07, seventy-first run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -30,6 +30,10 @@ H-39 blocked on the owner, K 1/18, M 60/64 with M-05 and M-08 in progress, V 98/
 **Branch:** `main` holds all work (D-33): fast-forwarded to `claude/zen-hamilton-kczdm1` at the end of the
 sixty-eighth run, after the checks in §3 passed. Start new branches from `main`.
 
+**Seventy-first run (7 Dec; owner working on the Anthropic set-up; built a Drive "Knowledge Base", D-47):**
+- Textbook routing now starts from the owner's Drive Knowledge Base: studio-hq `knowledge/anesthesia/GUIDE.md` §2a, metadata mirror `drive-kb/`, `python3 knowledge/anesthesia/scripts/find_source.py '<topic or Table 26.7>' [--book KEY]` prints the Drive ID and page (run from studio-hq).
+- M-08: total knee arthroplasty checklist (Jaffe 6e 10.5 + Hadzic 2e ch 33E from `625_`): 23 items, 1 difference; source `hadzic2-ch33e`; TESTFLIGHT-REVIEW 125. Hand-written checklists now: cesarean, lap chole, TKA.
+
 **Seventieth run (7 Dec; no owner input, no feedback issues):**
 - M-15: board cards show "Checklist: <setup>" buttons (`content/boardChecklists.ts`, reusing `findProcedure`); "EGD" finds nothing, logged as M-16.
 - M-08: laparoscopic cholecystectomy checklist (Jaffe 6e 7.7 + Barash 9e ch 44, read from scratch `txt/barash/ch44.txt`): 24 items, 1 difference (insufflation pressure); source `barash9-ch44`; TESTFLIGHT-REVIEW 124.
@@ -53,7 +57,7 @@ sixty-eighth run, after the checks in §3 passed. Start new branches from `main`
 
 **Open with partial sources:** G-03, G-28 (GAS2-25), G-39a. **Blocked:** G-31 (HQ-02), H-39 (GAS2-27), D-33a (GAS2-28).
 
-**Next rows:** M-08 next cases by volume (TKA/THA with Hadzic 2e ch 33E adductor canal in `593_`/`625_`, hip fracture, craniotomy, CABG, VATS, tonsillectomy), each from Jaffe plus the subspecialty text (GUIDE.md §5); H-28d (Hadzic 2e ch 3 in `61_`); D-32f; D-22; B-29c. M-09 as the owner's TestFlight feedback arrives. Phase C after GAS2-20.
+**Next rows:** M-08 next cases by volume (THA, hip fracture, craniotomy, CABG, VATS, tonsillectomy), each from Jaffe plus the subspecialty text (GUIDE.md §5); H-28d (Hadzic 2e ch 3 in `61_`); D-32f; D-22; B-29c. M-09 as the owner's TestFlight feedback arrives. Phase C after GAS2-20.
 
 **Owner side, in progress:** GAS2-20 (Anthropic); GAS2-27 (unlabeled frames); the textbook upload. Do not ask.
 **Content review:** `ops/TESTFLIGHT-REVIEW.md` (122 items).
@@ -63,7 +67,7 @@ sixty-eighth run, after the checks in §3 passed. Start new branches from `main`
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 592 of 592 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 593 of 593 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
@@ -117,6 +121,8 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
   `scripts/ledger.py`.
 
 ## 6. Lessons learned
+
+- 2026-12-07 (71st): find sources with the owner's Knowledge Base before downloading (`find_source.py`): a table or figure label returns the split file and page directly, which replaces searching a 50,000-word chapter. Boxes are not indexed; search the chapter text for "BOX".
 
 - 2026-12-07 (69th): the owner reads the app at a glance first, then in depth. Lead with a checklist and the tools for the case, keep sources and long text one tap away (In-depth), and give every section a colour plus a word and an icon. Pure helpers (`sectionStyle`, `highlightParts`, `myChecklists`) keep the UI testable in Node.
 
