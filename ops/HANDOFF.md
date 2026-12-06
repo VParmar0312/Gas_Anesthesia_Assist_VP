@@ -53,7 +53,7 @@ sixty-eighth run, after the checks in §3 passed. Start new branches from `main`
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 578 of 578 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 580 of 580 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
@@ -66,7 +66,7 @@ npm run eval:plans -- plan-heldout4.json   # 24 of 24 every field (tuned, E-06n;
 npm run eval:deid              # 252/252, covered 196/196, 0 false positives
 npm run eval:board             # 42/42 identifiers, 41/41 procedure words (set 1; set 2 34/34, 40/40 in tests/board-golden.test.ts)
 cd ..
-python3 scripts/ledger.py summary   # 359 / 590
+python3 scripts/ledger.py summary   # 362 / 593
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```

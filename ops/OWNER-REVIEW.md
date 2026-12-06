@@ -20,12 +20,11 @@ Owner, 6 Dec 2026: EAS is done (D-42); the Anthropic back end (GAS2-20) is in pr
 
 1. **Done 6 Dec 2026 (D-42): EAS build working on the owner's phone.** Still useful: tell a session the TestFlight
    build number (recorded under B-03a) and add an `EXPO_TOKEN` GitHub secret for CI builds (B-03b).
-   **Which build to test (D-45, updated 6 Dec 2026, 68th run).** Always build from `main` of the Gas repo: every
-   session ends by fast-forwarding `main` to its finished work. **Step by step: `ops/guides/TESTFLIGHT-LOOP.md`.** On your Mac: `git checkout main && git pull`, then
-   from `expo/`: `eas build --platform ios --profile production --auto-submit` (or build, then `eas submit`). Builds
-   from commit `d54655f` or later show **Today → Preferences, backups & about → About this build: "Version 2.0.0 · commit abc1234"**; compare that
-   commit with the one in the session's final message. Do not push a JavaScript-only update to an older build: run 67
-   added native modules (copy, PDF, file picker, haptics) that older builds lack.
+   **Which build to test (D-45, D-46; updated 6 Dec 2026, 68th run).** Your first TestFlight build came from the old
+   branch `claude/gas-2-0-plan-vpqc9l` (the 1 December app) because the migration guide named it; your EAS link is
+   now on `main` too. Follow `ops/guides/TESTFLIGHT-LOOP.md`: find your folder (Step 0), switch to `main` once, then
+   use the web preview or "Gas (dev)" after sessions and TestFlight every 1–2 weeks. Builds show their commit under
+   Today → Preferences, backups & about → About this build. Send feedback with the GitHub "App feedback" form.
 
    **What is real in that build, and what is not yet (so feedback lands on real features):**
    - Real: the library (drugs, calculators, 455 Jaffe case setups now with checklists, 28 block pages, crisis), the
