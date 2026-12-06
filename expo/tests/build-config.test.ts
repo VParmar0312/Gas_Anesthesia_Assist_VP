@@ -27,6 +27,16 @@ test("preview builds are internal and never use the production update channel", 
   assert.notEqual(easJson.build.preview.channel, easJson.build.production.channel);
 });
 
+test("development builds use the dev client, stay internal and have their own update channel (B-03c)", () => {
+  const dev = easJson.build.development;
+  assert.equal(dev.developmentClient, true);
+  assert.equal(dev.distribution, "internal");
+  assert.notEqual(dev.channel, easJson.build.production.channel);
+  assert.notEqual(dev.channel, easJson.build.preview.channel);
+  const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+  assert.ok(pkg.dependencies["expo-dev-client"], "expo-dev-client must be a dependency for the development profile");
+});
+
 test("no native project folder is committed (continuous native generation)", () => {
   // git ls-files lists tracked paths only; a generated ios/ on a developer's Mac does not count.
   const tracked = execFileSync("git", ["ls-files", "ios", "android"], { cwd: root, encoding: "utf8" });

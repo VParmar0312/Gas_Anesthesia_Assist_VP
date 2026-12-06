@@ -165,6 +165,35 @@ is never committed (continuous native generation); delete it when done. EAS can 
 eas build --platform ios --profile production --local
 ```
 
+## Development build on your phone (B-03c)
+
+Expo Go cannot load native modules Gas will add (the background ACGME web view, SQLite, speech, Siri). A development
+build is your own copy of Gas with a developer menu that loads JavaScript from your Mac, so a change shows on the phone
+in seconds. It uses the same bundle ID as the App Store app, so installing it replaces the TestFlight or App Store copy
+on that phone until you reinstall from TestFlight; cases saved on the phone are kept, but export a backup first.
+
+1. Register the phone once (EAS asks for the device and gives a link to open on it):
+
+```bash
+eas device:create
+```
+
+2. Build it (the `development` profile in `expo/eas.json`, internal distribution):
+
+```bash
+eas build --platform ios --profile development
+```
+
+3. Open the install link EAS gives on the phone. On iOS 16 and later, turn on **Settings → Privacy & Security →
+   Developer Mode** when asked, and restart the phone.
+4. On the Mac, from `expo/`, start the server and open the app on the phone (same Wi-Fi):
+
+```bash
+npx expo start --dev-client
+```
+
+Rebuild only when a native module or `app.json` changes; JavaScript changes need only step 4.
+
 ## Later, only if you form a company (D-27: not planned now)
 
 1. Form the LLC, get a D-U-N-S number, a domain, a public website and a work email.
