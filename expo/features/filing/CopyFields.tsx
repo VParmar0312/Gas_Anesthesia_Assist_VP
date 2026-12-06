@@ -1,19 +1,13 @@
 /**
  * D-27: the copy-fields fallback (ADR-001 §7, option D). When ACGME's form no longer matches Gas's field map, Gas
- * fills nothing and shows every value as selectable text, in form order, so the resident can file by hand. On the
- * web a Copy button uses the browser clipboard; one-tap copy on the phone needs expo-clipboard (row D-27a).
+ * fills nothing and shows every value as selectable text, in form order, so the resident can file by hand. Each value
+ * has a one-tap Copy button (expo-clipboard on the phone, the browser clipboard on the web; D-27a).
  */
 import React, { useState } from "react";
-import { Platform, Text } from "react-native";
+import { Text } from "react-native";
+import * as Clipboard from "expo-clipboard";
 import { Button, Card, Notice, Txt, useTheme } from "../../components/ui";
 import { independence } from "../../content/acgme/independence";
-
-type Clip = { writeText: (s: string) => Promise<void> };
-const webClipboard = (): Clip | undefined =>
-  Platform.OS === "web"
-    ? (globalThis as unknown as { navigator?: { clipboard?: Clip } }).navigator
-        ?.clipboard
-    : undefined;
 
 export default function CopyFields({
   caseId,
@@ -25,7 +19,6 @@ export default function CopyFields({
   problems: string[];
 }) {
   const t = useTheme();
-  const clip = webClipboard();
   const [copied, setCopied] = useState<string | null>(null);
   return (
     <>
@@ -43,18 +36,15 @@ export default function CopyFields({
           >
             {f.text}
           </Text>
-          {clip ? (
-            <Button
-              subtle
-              title={copied === f.label ? "Copied" : "Copy"}
-              onPress={() =>
-                clip
-                  .writeText(f.text)
-                  .then(() => setCopied(f.label))
-                  .catch(() => setCopied(null))
-              }
-            />
-          ) : null}
+          <Button
+            subtle
+            title={copied === f.label ? "Copied" : `Copy ${f.label}`}
+            onPress={() =>
+              Clipboard.setStringAsync(f.text)
+                .then((ok) => setCopied(ok === false ? null : f.label))
+                .catch(() => setCopied(null))
+            }
+          />
         </Card>
       ))}
       <Txt muted size={13}>
