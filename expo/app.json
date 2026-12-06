@@ -43,6 +43,13 @@
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "46d77957-8900-4291-847b-b4d720cdf963"
+      }
+    },
+    "owner": "gas-studio"
   }
 }
