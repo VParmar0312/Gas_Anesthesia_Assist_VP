@@ -215,7 +215,7 @@ test("E-06m fourth held-out set: measured once on rules-2026-12-09 with answers 
   const r = evaluatePlans(set4.cases, rulesExtractor);
   // First run (6 Dec 2026): setup 23 ("bilateral cochlear implants", a plural, not read), every other field 24. The
   // anatomy-or-block traps (fem-pop bypass, axillary node dissection, saphenous vein harvest) and the obstetric-history
-  // case all passed. Fix is row E-06n.
+  // case all passed. E-06n (rules-2026-12-10) fixed the plural after seeing it: 24 of 24, so this set is tuned too.
   const floors: Record<string, number> = {
     anesthesia: 24,
     ageBand: 24,
@@ -224,7 +224,7 @@ test("E-06m fourth held-out set: measured once on rules-2026-12-09 with answers 
     category: 24,
     weightKg: 24,
     heightCm: 24,
-    setup: 23,
+    setup: 24,
     attending: 24,
   };
   for (const f of PLAN_FIELDS)

@@ -143,3 +143,13 @@ test("E-06l: conflicting approaches, robotic as laparoscopic, joined hyphens and
     "setup-laparotomy",
   ]);
 });
+
+test("E-06n: plural procedure names find their page", () => {
+  assert.deepEqual(findProcedure("bilateral cochlear implants")?.setupIds, [
+    "setup-cochlear-implant",
+  ]);
+  assert.equal(
+    findProcedure("bilateral cochlear implants")?.text,
+    "cochlear implant",
+  );
+});

@@ -149,7 +149,10 @@ export function findProcedure(
   const joined = text.toLowerCase().replace(/-/g, "");
   const hits: { term: string; ids: string[]; at: number; start: number }[] = [];
   for (const { term, ids } of procedureIndex()) {
-    const re = new RegExp(`(?:^|[^a-z0-9])(${escape(term)})(?=$|[^a-z0-9])`);
+    // E-06n: an optional plural ending ("bilateral cochlear implants"); the evidence keeps the term's own length.
+    const re = new RegExp(
+      `(?:^|[^a-z0-9])(${escape(term)})(?:e?s)?(?=$|[^a-z0-9])`,
+    );
     // Hyphens either way: "below knee" and "trans-metatarsal" both find their terms.
     const spaced = re.exec(low);
     const m = spaced ?? re.exec(joined);
