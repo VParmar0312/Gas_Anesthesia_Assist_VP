@@ -1,55 +1,196 @@
 /**
- * M-07, M-08: the case checklist on a setup page. Curated checklists cite each item and list where the sources
- * differ; others are built from the setup's own Jaffe text. Ticks last only while the page is open (no case data).
+ * M-07, M-08, M-10, M-11, M-13, M-14: the case checklist on a setup page.
+ * Each phase has a colour, icon and tag (content/sectionStyle.ts); doses and numbers stand out (utils/highlight.ts).
+ * Quick view shows the items alone; In-depth view adds each item's sources and where the sources differ.
+ * Ticks last only while the page is open; "Copy to my checklists" makes an editable, saved copy.
  */
 import React, { useState } from "react";
-import { Check, Heading, Txt } from "../components/ui";
+import { Text, View } from "react-native";
+import { useRouter } from "expo-router";
+import { AsyncButton, Check, Heading, Txt, useTheme } from "../components/ui";
 import { Panel } from "../components/ui/clinical";
 import { CaseChecklist, citeList } from "../content/caseChecklists";
+import { sectionStyle } from "../content/sectionStyle";
+import { highlightParts } from "../utils/highlight";
+import { fromCaseChecklist } from "../content/myChecklists";
+import {
+  myChecklistStore,
+  preferencesStore,
+  toggleFavorite,
+  useStore,
+} from "../services/data";
+import type { Tone } from "../constants/theme";
 
-export default function CaseChecklistView({ list }: { list: CaseChecklist }) {
+/** Text with doses and numbers in bold, in the phase's colour. */
+export function Highlighted({
+  text,
+  tone,
+  size = 16,
+}: {
+  text: string;
+  tone: Tone;
+  size?: number;
+}) {
+  const t = useTheme();
+  return (
+    <Text style={{ color: t.text, fontSize: size, lineHeight: size * 1.45 }}>
+      {highlightParts(text).map((p, i) =>
+        p.strong ? (
+          <Text key={i} style={{ fontWeight: "700", color: t.tones[tone].ink }}>
+            {p.text}
+          </Text>
+        ) : (
+          <Text key={i}>{p.text}</Text>
+        ),
+      )}
+    </Text>
+  );
+}
+
+/** A row of tags naming the colours used on this page (the tag carries the meaning, not the colour alone). */
+export function Legend({ titles }: { titles: string[] }) {
+  const t = useTheme();
+  const seen = [
+    ...new Map(
+      titles.map((x) => [sectionStyle(x).kind, sectionStyle(x)]),
+    ).values(),
+  ];
+  return (
+    <View
+      style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}
+      accessibilityLabel="Colour key"
+    >
+      {seen.map((s) => (
+        <View
+          key={s.kind}
+          style={{
+            borderRadius: 999,
+            borderWidth: 1,
+            borderColor: t.tones[s.tone].line,
+            backgroundColor: t.tones[s.tone].fill,
+            paddingHorizontal: 10,
+            paddingVertical: 4,
+          }}
+        >
+          <Text
+            style={{
+              color: t.tones[s.tone].ink,
+              fontSize: 13,
+              fontWeight: "600",
+            }}
+          >
+            {s.tag}
+          </Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+export default function CaseChecklistView({
+  list,
+  title,
+  mode,
+}: {
+  list: CaseChecklist;
+  title: string;
+  mode: "quick" | "learn";
+}) {
+  const router = useRouter();
+  const { data: p } = useStore(preferencesStore);
   const [done, setDone] = useState<string[]>([]);
-  const total = list.phases.reduce((n, p) => n + p.items.length, 0);
+  const total = list.phases.reduce((n, ph) => n + ph.items.length, 0);
   const toggle = (k: string) =>
     setDone((v) => (v.includes(k) ? v.filter((x) => x !== k) : [...v, k]));
+  const deep = mode === "learn";
   return (
     <>
       <Heading>{`Case checklist (${done.length}/${total})`}</Heading>
       <Txt muted size={13}>
         {list.curated
-          ? "Written for this case from several textbooks read together; each item shows its sources. Ticks last only while this page is open."
-          : `Built from this case's setup (${citeList(list.phases[0]?.items[0]?.sources ?? [])}). Ticks last only while this page is open.`}
+          ? `Written for this case from several textbooks read together${deep ? "; each item shows its sources" : ""}.`
+          : `Built from this case's setup (${citeList(list.phases[0]?.items[0]?.sources ?? [])}).`}
+        {" Ticks last only while this page is open; copy it to keep your own."}
       </Txt>
-      {list.phases.map((p) => (
-        <Panel key={p.phase} title={p.phase} tone="teal" icon="check">
-          {p.items.map((it, i) => {
-            const k = `${p.phase}|${i}`;
-            return (
-              <React.Fragment key={k}>
-                <Check
-                  label={it.text}
-                  checked={done.includes(k)}
-                  onPress={() => toggle(k)}
-                />
-                {list.curated ? (
-                  <Txt muted size={12}>
-                    {citeList(it.sources)}
-                  </Txt>
-                ) : null}
-              </React.Fragment>
-            );
-          })}
-        </Panel>
-      ))}
+      <Legend titles={list.phases.map((ph) => ph.phase)} />
+      <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
+        <View style={{ flexGrow: 1 }}>
+          <AsyncButton
+            title={
+              p.favorites.includes(list.setupId)
+                ? "★ Favorite checklist"
+                : "☆ Favorite checklist"
+            }
+            action={() => toggleFavorite(list.setupId)}
+          />
+        </View>
+        <View style={{ flexGrow: 1 }}>
+          <AsyncButton
+            title="Copy to my checklists"
+            action={async () => {
+              const id = `my-${Date.now()}`;
+              await myChecklistStore.update((v) => [
+                fromCaseChecklist(list, title, id, new Date()),
+                ...v,
+              ]);
+              router.push(`/my-checklists/${id}`);
+            }}
+          />
+        </View>
+      </View>
+      {list.phases.map((ph) => {
+        const st = sectionStyle(ph.phase);
+        return (
+          <Panel
+            key={ph.phase}
+            title={ph.phase}
+            subtitle={st.tag}
+            tone={st.tone}
+            icon={st.icon}
+          >
+            {ph.items.map((it, i) => {
+              const k = `${ph.phase}|${i}`;
+              return (
+                <React.Fragment key={k}>
+                  <Check
+                    label={it.text}
+                    labelNode={<Highlighted text={it.text} tone={st.tone} />}
+                    checked={done.includes(k)}
+                    onPress={() => toggle(k)}
+                  />
+                  {deep && list.curated ? (
+                    <Txt muted size={12}>
+                      {citeList(it.sources)}
+                    </Txt>
+                  ) : null}
+                </React.Fragment>
+              );
+            })}
+          </Panel>
+        );
+      })}
       {list.differences.length ? (
-        <Panel title="Where the sources differ" tone="amber" icon="book">
-          {list.differences.map((d) => (
-            <React.Fragment key={d.topic}>
-              <Txt bold>{d.topic}</Txt>
-              <Txt size={14}>{d.detail}</Txt>
-            </React.Fragment>
-          ))}
-        </Panel>
+        deep ? (
+          <Panel
+            title="Where the sources differ"
+            subtitle="Check before you rely on one number"
+            tone="amber"
+            icon="book"
+          >
+            {list.differences.map((d) => (
+              <React.Fragment key={d.topic}>
+                <Txt bold>{d.topic}</Txt>
+                <Highlighted text={d.detail} tone="amber" size={14} />
+              </React.Fragment>
+            ))}
+          </Panel>
+        ) : (
+          <Txt muted size={13}>
+            {`The sources differ on ${list.differences.length} points (${list.differences
+              .map((d) => d.topic.toLowerCase())
+              .join(", ")}); switch to In-depth to see them.`}
+          </Txt>
+        )
       ) : null}
     </>
   );

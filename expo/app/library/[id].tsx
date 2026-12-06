@@ -29,13 +29,17 @@ import BlockImages from "../../features/BlockImages";
 import { imagesForBlock } from "../../content/blockImages";
 import { blocksForSetup } from "../../content/setupBlocks";
 import { checklistFor } from "../../content/caseChecklists";
-import CaseChecklistView from "../../features/CaseChecklist";
+import CaseChecklistView, { Highlighted } from "../../features/CaseChecklist";
+import { sectionStyle } from "../../content/sectionStyle";
 export default function Detail() {
   const { id: asked } = useLocalSearchParams<{ id: string }>();
   // M-06: the six September procedure cards now open their Jaffe setups.
   const id = procedureRedirects[asked] ?? asked;
   const entry = catalog.find((e) => e.id === id);
   const checklist = checklistFor(id);
+  const tools = (entry?.related ?? [])
+    .map((r) => catalog.find((e) => e.id === r))
+    .filter((e): e is NonNullable<typeof e> => !!e && e.kind === "tool");
   const { data: p } = useStore(preferencesStore);
   const [mode, setMode] = useState(p.mode);
   const drug = drugReferences.find((d) => `drug-${d.id}` === id);
@@ -68,20 +72,32 @@ export default function Detail() {
     );
   return (
     <Screen title={entry.title} subtitle={entry.summary} back>
-      <AsyncButton
-        title={
-          p.favorites.includes(entry.id)
-            ? "★ Remove favorite"
-            : "☆ Save favorite"
-        }
-        action={() => toggleFavorite(entry.id)}
-      />
-      <Choice
-        label="Reading depth"
-        value={mode}
-        options={["quick", "learn"]}
-        onChange={(v) => setMode(v as "quick" | "learn")}
-      />
+      {checklist ? null : (
+        <AsyncButton
+          title={
+            p.favorites.includes(entry.id)
+              ? "★ Remove favorite"
+              : "☆ Save favorite"
+          }
+          action={() => toggleFavorite(entry.id)}
+        />
+      )}
+      {checklist ? (
+        // M-11: setup pages offer Quick (summary, checklist, tools) and In-depth (sources and every Jaffe section).
+        <Choice
+          label="View"
+          value={mode === "learn" ? "In-depth" : "Quick"}
+          options={["Quick", "In-depth"]}
+          onChange={(v) => setMode(v === "In-depth" ? "learn" : "quick")}
+        />
+      ) : (
+        <Choice
+          label="Reading depth"
+          value={mode}
+          options={["quick", "learn"]}
+          onChange={(v) => setMode(v as "quick" | "learn")}
+        />
+      )}
       {images && <BlockImages set={images} />}
       {sheet && (
         <Panel title="At a glance" tone="blue">
@@ -95,20 +111,57 @@ export default function Detail() {
           ))}
         </Panel>
       )}
-      {checklist ? <CaseChecklistView key={id} list={checklist} /> : null}
-      {checklist ? <Heading>Case setup in detail</Heading> : null}
-      {[
-        ...(sheet ? [] : entry.quick),
-        ...(mode === "learn" ? entry.learn : []),
-      ].map((s) => (
+      {checklist && tools.length ? (
         <Panel
-          key={s.title}
-          title={s.title}
-          tone={entry.kind === "procedure" ? "teal" : "blue"}
+          title="Calculators and tools for this case"
+          tone="blue"
+          icon="calculator"
         >
-          <Txt>{s.body}</Txt>
+          {tools.map((e) => (
+            <EntryRow key={e.id} entry={e} />
+          ))}
         </Panel>
-      ))}
+      ) : null}
+      {checklist ? (
+        <CaseChecklistView
+          key={id}
+          list={checklist}
+          title={entry.title.replace(/: case setup$/, "")}
+          mode={mode}
+        />
+      ) : null}
+      {checklist && mode === "learn" ? (
+        <Heading>Case setup in detail</Heading>
+      ) : null}
+      {checklist
+        ? mode === "learn"
+          ? [...entry.quick, ...entry.learn].map((s) => {
+              const st = sectionStyle(s.title);
+              return (
+                <Panel
+                  key={s.title}
+                  title={s.title}
+                  subtitle={st.tag}
+                  tone={st.tone}
+                  icon={st.icon}
+                >
+                  <Highlighted text={s.body} tone={st.tone} />
+                </Panel>
+              );
+            })
+          : null
+        : [
+            ...(sheet ? [] : entry.quick),
+            ...(mode === "learn" ? entry.learn : []),
+          ].map((s) => (
+            <Panel
+              key={s.title}
+              title={s.title}
+              tone={entry.kind === "procedure" ? "teal" : "blue"}
+            >
+              <Txt>{s.body}</Txt>
+            </Panel>
+          ))}
       {blocks && (
         <Panel
           title={`Blocks for this surgery: ${blocks.category}`}

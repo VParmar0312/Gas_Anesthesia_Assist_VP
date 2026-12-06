@@ -253,6 +253,10 @@ export default function Home() {
         </Txt>
       </Card>
       <Heading>Keep close</Heading>
+      <Button
+        title="My checklists (favourites, your own, import)"
+        onPress={() => router.push("/my-checklists")}
+      />
       {p.favorites.length ? (
         catalog
           .filter((e) => p.favorites.includes(e.id))

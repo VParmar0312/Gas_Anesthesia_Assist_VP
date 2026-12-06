@@ -310,11 +310,14 @@ export function Choice({
 }
 export function Check({
   label,
+  labelNode,
   checked,
   onPress,
   disabled = false,
 }: {
   label: string;
+  /** M-10: a richer rendering of the same text (for example highlighted doses); `label` stays the spoken label. */
+  labelNode?: React.ReactNode;
   checked: boolean;
   onPress: () => void;
   disabled?: boolean;
@@ -342,9 +345,7 @@ export function Check({
       <Text style={{ color: checked ? t.accent : t.muted, fontSize: 24 }}>
         {checked ? "☑" : "☐"}
       </Text>
-      <View style={{ flex: 1 }}>
-        <Txt>{label}</Txt>
-      </View>
+      <View style={{ flex: 1 }}>{labelNode ?? <Txt>{label}</Txt>}</View>
     </Pressable>
   );
 }
