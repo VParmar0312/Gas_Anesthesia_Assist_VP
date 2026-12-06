@@ -28,7 +28,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | R. Continuous improvement loop | 1 | 4 | In progress |
 | K. Further ideation (evaluate and rank) | 1 | 18 | In progress |
 | L. Hardening and release | 0 | 17 | Not started; 2 blocked |
-| W. Case workspace: one case from the first detail to filed | 0 | 15 | Not started |
+| W. Case workspace: one case from the first detail to filed | 1 | 15 | In progress |
 
 **Next row:** Phase B, row "B-29b Siri: verify the Apple platform facts in the memo" (in progress)
 
@@ -733,7 +733,7 @@ to-do, calculators, attending preferences, plan, ACGME entry, filing) and learne
 
 | Item | Status | Evidence | Notes |
 |---|---|---|---|
-| W-01 Case workspace design: users, the case record, inputs, filing, Capnolog comparison, text rules | todo |  | `ops/design/CASE-WORKSPACE.md` |
+| W-01 Case workspace design: users, the case record, inputs, filing, Capnolog comparison, text rules | done | commit 1242ac5; ops/design/CASE-WORKSPACE.md | `ops/design/CASE-WORKSPACE.md` From the owner feedback of 7 Dec 2026 and 32 Capnolog screens |
 | W-02 Case record: one on-device case joins board plan, paste-a-plan, pre-chart, checklist, to-do and ACGME draft | todo |  | Migrate `PlannedCase`, drafts and My checklists links with backup first; de-identified text only (D-07) |
 | W-03 Start a case from any one input | todo |  | Case name, attending, board line, pasted plan, dictation, saved or imported checklist, template |
 | W-04 Enrich a case from later inputs, with "what this added" and undo | todo |  | Never overwrite the resident's edits; ACGME fields never guessed (E-27) |
