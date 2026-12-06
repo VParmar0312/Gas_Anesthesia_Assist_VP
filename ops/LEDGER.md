@@ -29,8 +29,8 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | K. Further ideation (evaluate and rank) | 1 | 18 | In progress |
 | L. Hardening and release | 0 | 17 | Not started; 2 blocked |
 | W. Case workspace: one case from the first detail to filed | 1 | 15 | In progress |
-| Y. Design audit and overhaul | 0 | 14 | Not started |
-| Z. Final comprehensive review (Claude Fable) | 0 | 4 | Not started |
+| Y. Design audit and overhaul | 1 | 14 | In progress |
+| Z. Final comprehensive review (Claude Fable) | 1 | 4 | In progress |
 
 **Next row:** Phase B, row "B-29b Siri: verify the Apple platform facts in the memo" (in progress)
 
@@ -758,7 +758,7 @@ Plan, method and tools: `ops/design/DESIGN-AUDIT.md`. Runs after the Phase W scr
 
 | Item | Status | Evidence | Notes |
 |---|---|---|---|
-| Y-01 Audit plan, method and recommended tools | todo |  | `ops/design/DESIGN-AUDIT.md` |
+| Y-01 Audit plan, method and recommended tools | done | commit 7336994; ops/design/DESIGN-AUDIT.md | `ops/design/DESIGN-AUDIT.md` Method, order and tools; the audit itself runs after the W screens exist |
 | Y-02 Screen inventory at three sizes, light and dark, largest Dynamic Type | todo |  | Contact sheets; counts of distinct layouts, fonts, colours, spacings |
 | Y-03 Heuristic review (Apple HIG, Nielsen, clinical context) | todo |  | Findings with severity 0–4 → rows |
 | Y-04 Flow audit by user, timed | todo |  | Logger, Planner, Power user, Learner; taps and seconds vs IA §4 budgets (Maestro or Playwright) |
@@ -780,7 +780,7 @@ the original build is done. Prompt and preparation: `ops/prompts/FINAL-REVIEW.md
 
 | Item | Status | Evidence | Notes |
 |---|---|---|---|
-| Z-01 Final review prompt and preparation plan | todo |  | `ops/prompts/FINAL-REVIEW.md` |
+| Z-01 Final review prompt and preparation plan | done | commit 7336994; ops/prompts/FINAL-REVIEW.md | `ops/prompts/FINAL-REVIEW.md` Prompt in §3; review pack (Z-02) is prepared the day before the run |
 | Z-02 Review pack | todo |  | `ops/review-pack/`: inventory, screens, timed flows, metrics, decisions digest, feedback, audit, competitors; by an ordinary session the day before |
 | Z-03 The review run | todo |  | Owner runs the Fable session with the prompt in §3 |
 | Z-04 Follow-through | todo |  | Every finding a row; PLAN §5 updated; owner reviews the top-10 features and redesigns |
