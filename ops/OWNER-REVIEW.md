@@ -26,6 +26,8 @@ Owner, 6 Dec 2026: EAS is done (D-42); the Anthropic back end (GAS2-20) is in pr
    use the web preview or "Gas (dev)" after sessions and TestFlight every 1–2 weeks. Builds show their commit under
    Today → Preferences, backups & about → About this build. Send feedback with the GitHub "App feedback" form.
 
+   **72nd run (plan only):** your feedback is now Phase W in the ledger and `ops/design/CASE-WORKSPACE.md`; two
+   questions for you, GAS2-29 (unattended weekly filing) and GAS2-30 (ACGME password), are in §A.
    **Also new (71st run):** total knee arthroplasty has a written checklist (TestFlight review 125). Your Drive
    Knowledge Base is now the first route for textbook reading (D-47); suggestions for it are in the session's final
    message.

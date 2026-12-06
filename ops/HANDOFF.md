@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-07, seventy-first run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-07, seventy-second run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -30,6 +30,11 @@ H-39 blocked on the owner, K 1/18, M 60/64 with M-05 and M-08 in progress, V 98/
 **Branch:** `main` holds all work (D-33): fast-forwarded to `claude/zen-hamilton-kczdm1` at the end of the
 sixty-eighth run, after the checks in §3 passed. Start new branches from `main`.
 
+**Seventy-second run (7 Dec; plan session; owner feedback with 32 Capnolog screens, D-48):**
+- `ops/design/CASE-WORKSPACE.md` (W-01): users (Logger, Planner, Power user, Learner), one case record that any input starts and every later input enriches, done → filed, Capnolog adopt/improve table, text rules, build order. Phase W (15 rows) in the ledger; PLAN §5 step 12.
+- Owner questions GAS2-29 (unattended weekly filing: D-13 and iOS background limits; recommended weekly reminder + File all ready) and GAS2-30 (ACGME password: iOS AutoFill, Gas never stores it).
+- Capnolog screens were read from the owner's upload in scratch; not committed (third-party screenshots).
+
 **Seventy-first run (7 Dec; owner working on the Anthropic set-up; built a Drive "Knowledge Base", D-47):**
 - Textbook routing now starts from the owner's Drive Knowledge Base: studio-hq `knowledge/anesthesia/GUIDE.md` §2a, metadata mirror `drive-kb/`, `python3 knowledge/anesthesia/scripts/find_source.py '<topic or Table 26.7>' [--book KEY]` prints the Drive ID and page (run from studio-hq).
 - M-08: total knee arthroplasty checklist (Jaffe 6e 10.5 + Hadzic 2e ch 33E from `625_`): 23 items, 1 difference; source `hadzic2-ch33e`; TESTFLIGHT-REVIEW 125. Hand-written checklists now: cesarean, lap chole, TKA.
@@ -57,7 +62,7 @@ sixty-eighth run, after the checks in §3 passed. Start new branches from `main`
 
 **Open with partial sources:** G-03, G-28 (GAS2-25), G-39a. **Blocked:** G-31 (HQ-02), H-39 (GAS2-27), D-33a (GAS2-28).
 
-**Next rows:** M-08 next cases by volume (THA, hip fracture, craniotomy, CABG, VATS, tonsillectomy), each from Jaffe plus the subspecialty text (GUIDE.md §5); H-28d (Hadzic 2e ch 3 in `61_`); D-32f; D-22; B-29c. M-09 as the owner's TestFlight feedback arrives. Phase C after GAS2-20.
+**Next rows:** Phase W build, starting W-02 (case record) → W-03 → W-05 → W-09 (PLAN §5 step 12), and the Claude half once GAS2-20 is live; M-08 next cases by volume (THA, hip fracture, craniotomy, CABG, VATS, tonsillectomy), each from Jaffe plus the subspecialty text (GUIDE.md §5); H-28d (Hadzic 2e ch 3 in `61_`); D-32f; D-22; B-29c. M-09 as the owner's TestFlight feedback arrives. Phase C after GAS2-20.
 
 **Owner side, in progress:** GAS2-20 (Anthropic); GAS2-27 (unlabeled frames); the textbook upload. Do not ask.
 **Content review:** `ops/TESTFLIGHT-REVIEW.md` (122 items).
@@ -80,7 +85,7 @@ npm run eval:plans -- plan-heldout4.json   # 24 of 24 every field (tuned, E-06n;
 npm run eval:deid              # 252/252, covered 196/196, 0 false positives
 npm run eval:board             # 42/42 identifiers, 41/41 procedure words (set 1; set 2 34/34, 40/40 in tests/board-golden.test.ts)
 cd ..
-python3 scripts/ledger.py summary   # 367 / 600
+python3 scripts/ledger.py summary   # 368 / 615
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
