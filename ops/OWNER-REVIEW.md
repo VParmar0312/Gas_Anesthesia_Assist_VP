@@ -16,13 +16,10 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ## Owner priorities (ranked 6 Dec 2026, sixtieth run, by how much each one blocks)
 
-Owner, 6 Dec 2026: the EAS build (GAS2-15) and the Anthropic back end (GAS2-20) will be done on 7 Dec 2026, with the other tasks; sessions keep building meanwhile.
+Owner, 6 Dec 2026: EAS is done (D-42); the Anthropic back end (GAS2-20) is in progress; new split textbooks arrive by the next run.
 
-1. **EAS build and first TestFlight upload (GAS2-15, B-03a).** Steps: `ops/guides/BUILD-MIGRATION.md` (about 2 h on the
-   Mac); tell a session the build number. Unblocks: every TestFlight build (D-20), real-device checks (GAS-02), the
-   background ACGME tab and live filing check (D-22, which needs a development client), native Siri (B-29c onward), the
-   resident and faculty beta (L-12), and the attending review of `ops/TESTFLIGHT-REVIEW.md`, which D-32 places in the
-   TestFlight build.
+1. **Done 6 Dec 2026 (D-42): EAS build working on the owner's phone.** Still useful: tell a session the TestFlight
+   build number (recorded under B-03a) and add an `EXPO_TOKEN` GitHub secret for CI builds (B-03b).
 2. **Backend and model accounts (C-02 Supabase dev and prod; GAS2-20 / C-24 Anthropic organization).** Unblocks phase C
    (accounts, encrypted store C-09, which also closes GAS-05, sync, proxy) and through it the model half of paste-to-plan
    (E), the guideline watch (N), the program side (I) and the shared knowledge base (F).
@@ -58,8 +55,7 @@ Owner, 6 Dec 2026: the EAS build (GAS2-15) and the Anthropic back end (GAS2-20) 
 | ID | Raised | Item | Steps for the owner | If not done | Evidence |
 |---|---|---|---|---|---|
 | GAS2-27 | 2026-12-03 | **In progress (owner, this week; D-41: labeled-only is fine meanwhile).** Get unlabeled ultrasound frames. Regional images from The POCUS Atlas (D-40). (1) Unlabeled ultrasound frames: the atlas gives labeled-only images for adductor canal, PENG, TAP, lumbar ESP, stellate, clavipectoral, genicular and transgluteal sciatic, so the labeled/unlabeled slider works only on interscalene, supraclavicular, infraclavicular, median and radial until unlabeled frames exist (H-39). (2) Their licence is CC BY-NC 4.0: fine while Gas is free; any paid feature or ads later means replacing them | (1) Send unlabeled frames for those blocks (from the atlas authors, who list emails on thepocusatlas.com/about, or your own consented scans, H-35), or say "labeled only is fine". (2) Nothing to do now; say so if a paid tier is planned | (1) Those blocks show the labeled image with a structures list and no slider. (2) Images stay while Gas is free | `ops/DECISIONS.md` D-40; LEDGER H-03a, H-39 |
-| GAS2-15 | 2026-11-29 | Move the build to EAS (D-26). **In progress (owner, from 30 Nov 2026); he will say when it is done** | Follow `ops/guides/BUILD-MIGRATION.md` steps 1–10 on your Mac (about 2 hours); then tell a session the TestFlight build number | B-03a blocked; no TestFlight build | ADR-004 |
-| GAS2-20 | 2026-11-29 | Anthropic Console organization for Gas. **In progress (owner), after GAS2-15** | Create (or use) an Anthropic Console organization; make `gas-dev` and `gas-prod` workspaces; set spend limits (dev $50, prod per D-21); ask Anthropic for zero data retention on the prod workspace; keys go into the backend secret store only (a session can request them with the credential tool) | C-24 blocked; no model calls from the app | ADR-005 §5 |
+| GAS2-20 | 2026-11-29 | Anthropic Console organization for Gas. **In progress (owner, from 6 Dec 2026; EAS done, D-42)** | Create (or use) an Anthropic Console organization; make `gas-dev` and `gas-prod` workspaces; set spend limits (dev $50, prod per D-21); ask Anthropic for zero data retention on the prod workspace; keys go into the backend secret store only (a session can request them with the credential tool) | C-24 blocked; no model calls from the app | ADR-005 §5 |
 | GAS2-13 | 2026-11-28 | ACGME national Case Log report for anesthesiology (for "national average beside the minimum") | Find out whether it is public (ACGME "Case Log Graduate Statistics") or ask a program coordinator for the current report; give a session the file or URL | D-17 blocked; Gas shows minimums without national averages | `ops/ACGME-RULES.md` §6 |
 | GAS2-08 | 2026-11-28 | Regulatory check: FDA's mobile medical apps policy (not re-read) and, if you want certainty, a short regulatory counsel review of `ops/REGULATORY.md` | Say "re-read it" (a session) or name counsel | Memo stands as written | `ops/REGULATORY.md` |
 | GAS2-25 | 2026-12-01 | Optional: two journal hosts for source rows. ARISCAT's point weights (G-28) are in neither studio book; the paper is at pubs.asahq.org (refused by this environment's proxy) and journals.lww.com (answers 403 to scripts). Elsevier (linkinghub.elsevier.com) is also refused, which blocks the DASI → VO₂ equation (Hlatky 1989) | Either add pubs.asahq.org and www.sciencedirect.com to "Anesthesia studio research" in Settings → Environments, or drop the ARISCAT paper (Canet et al., Anesthesiology 2010;113:1338–50) and the DASI paper (Hlatky et al., Am J Cardiol 1989;64:651–4) into the studio Drive | G-28 stays todo; DASI shows the score, the 34 threshold and METs bands but no VO₂ estimate. Nothing else is affected | ledger G-28, G-29 |

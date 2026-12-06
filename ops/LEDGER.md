@@ -13,7 +13,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 |---|---|---|---|
 | A. Adopt the studio kit | 7 | 7 | Complete |
 | 0. Plan (research and specification) | 8 | 8 | Complete |
-| B. Baseline, design system and UI/UX | 27 | 61 | In progress; 1 blocked |
+| B. Baseline, design system and UI/UX | 28 | 61 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 1 | 26 | In progress; 1 blocked |
 | D. Case log and ACGME filing | 39 | 51 | In progress; 1 blocked |
 | E. Paste-to-plan | 23 | 51 | In progress; 2 blocked |
@@ -125,8 +125,8 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | B-01 Apply the baseline decision | done | commit 086a9d1 | D-11: app in `expo/` from `backup/pre-appstore-rollback` (f7e8916) |
 | B-02 Carry the store identity onto the chosen tree | done | `expo/app.json` (commit 086a9d1) | Name "Gas: Anesthesia Companion", bundle ID `app.rork.anesthassist-medical-suite`, version 2.0.0, icons, privacy and support URLs; never change the bundle ID (it is the App Store record) |
 | B-03 Remove Rork tooling; set up EAS build (repo side) | done | commit c9a8e36; expo/eas.json; tests/build-config.test.ts (4 tests); npm run check 41/41 | D-26: repo side only (ADR-004 §5): `expo/eas.json`, build-config test; owner steps are B-03a No Rork scripts remained; rork-app URL scheme kept for saved v1 links |
-| B-03a Owner: link the EAS project, signing, first EAS build and TestFlight upload | blocked |  | In progress on the owner's side from 30 Nov 2026; he reports when done. D-26; needs the owner's Apple and Expo accounts: `ops/guides/BUILD-MIGRATION.md` steps 1–10 |
-| B-03b Build and submit from CI on a release tag | blocked | needs B-03a | GitHub Actions with an `EXPO_TOKEN` secret the owner adds; non-interactive build with auto-submit Waits for the EAS project (B-03a) and an EXPO_TOKEN secret the owner adds in GitHub |
+| B-03a Owner: link the EAS project, signing, first EAS build and TestFlight upload | done | Owner report 6 Dec 2026 (D-42): EAS migration complete and the app tested on the owner's phone | In progress on the owner's side from 30 Nov 2026; he reports when done. D-26; needs the owner's Apple and Expo accounts: `ops/guides/BUILD-MIGRATION.md` steps 1–10 TestFlight build number not yet given; record it here when known |
+| B-03b Build and submit from CI on a release tag | blocked | needs B-03a | GitHub Actions with an `EXPO_TOKEN` secret the owner adds; non-interactive build with auto-submit Waits for the EAS project (B-03a) and an EXPO_TOKEN secret the owner adds in GitHub B-03a done 6 Dec 2026 (D-42); now waits only on the EXPO_TOKEN secret |
 | B-03c Expo development client for on-device debugging | todo |  | `expo-dev-client` and a `development` profile, once native modules arrive (web view, SQLite, speech) |
 | B-03d Move the app and accounts to the company | blocked |  | D-27: not now; only when the owner decides to form a company. Plan kept in ADR-004 §4: Apple organization enrolment, app transfer before Sign in with Apple launches, Expo and GitHub organizations (ADR-004 §4) |
 | B-04 One package manager, committed lockfile, green `npm run check` | done | commit 086a9d1: npm ci exit 0; check: tsc clean, eslint 0 warnings, 33/33 tests, content valid | Before (main): npm ci exit 1, tsc 1 error, lint 1 error, 0 tests |
@@ -750,7 +750,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | L-09 Copy check | todo |  | Banned endorsement phrases; judgment reminder; model-generated labels |
 | L-10 App Store review notes | todo |  | Audience, sources, withheld outputs, no PHI, 1.4.1 and 1.4.2 |
 | L-11 Re-read the App Review Guidelines at submission | todo |  |  |
-| L-12 TestFlight beta with residents and faculty | blocked |  | D-17; needs EAS and Apple signing (GAS2-15) |
+| L-12 TestFlight beta with residents and faculty | todo |  | D-17; needs EAS and Apple signing (GAS2-15) EAS done 6 Dec 2026 (D-42); needs the TestFlight build and testers |
 | L-13 Privacy label matches the code | todo |  |  |
 | L-14 Support URL check | todo |  |  |
 | L-15 LLM accuracy re-measured on the release model | todo |  |  |
