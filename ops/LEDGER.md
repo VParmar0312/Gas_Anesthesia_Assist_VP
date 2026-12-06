@@ -28,7 +28,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | R. Continuous improvement loop | 1 | 4 | In progress |
 | K. Further ideation (evaluate and rank) | 1 | 18 | In progress |
 | L. Hardening and release | 0 | 17 | Not started; 2 blocked |
-| W. Case workspace: one case from the first detail to filed | 1 | 15 | In progress |
+| W. Case workspace: one case from the first detail to filed | 2 | 15 | In progress |
 | Y. Design audit and overhaul | 1 | 14 | In progress |
 | Z. Final comprehensive review (Claude Fable) | 1 | 4 | In progress |
 
@@ -736,7 +736,7 @@ to-do, calculators, attending preferences, plan, ACGME entry, filing) and learne
 | Item | Status | Evidence | Notes |
 |---|---|---|---|
 | W-01 Case workspace design: users, the case record, inputs, filing, Capnolog comparison, text rules | done | commit 1242ac5; ops/design/CASE-WORKSPACE.md | `ops/design/CASE-WORKSPACE.md` From the owner feedback of 7 Dec 2026 and 32 Capnolog screens |
-| W-02 Case record: one on-device case joins board plan, paste-a-plan, pre-chart, checklist, to-do and ACGME draft | todo |  | Migrate `PlannedCase`, drafts and My checklists links with backup first; de-identified text only (D-07) |
+| W-02 Case record: one on-device case joins board plan, paste-a-plan, pre-chart, checklist, to-do and ACGME draft | done | commit 808c17d; expo/content/caseWorkspace.ts; workspaceStore; tests/case-workspace.test.ts (5) | Migrate `PlannedCase`, drafts and My checklists links with backup first; de-identified text only (D-07) Model, store, board migration, checklist merge and undo; screens come with W-03, W-05, W-09 |
 | W-03 Start a case from any one input | todo |  | Case name, attending, board line, pasted plan, dictation, saved or imported checklist, template |
 | W-04 Enrich a case from later inputs, with "what this added" and undo | todo |  | Never overwrite the resident's edits; ACGME fields never guessed (E-27) |
 | W-05 Merged case checklist and to-do | todo |  | Setup checklist + attending preferences + plan-derived items + personal items; ticks saved on the case |
