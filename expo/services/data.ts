@@ -7,6 +7,7 @@ import { isAcgmeCases, isTemplates, Template } from "../content/acgme/quickLog";
 import { InboxItem, isInbox } from "../content/acgme/siriInbox";
 import { AiConsent, isAiConsents } from "../content/aiConsent";
 import { isMyChecklists, MyChecklist } from "../content/myChecklists";
+import { GasCase, isGasCases } from "../content/caseWorkspace";
 import {
   PediatricSession,
   isPediatricSession,
@@ -81,6 +82,13 @@ export const templateStore = new Store<Template[]>(
   "gas:case-templates:v1",
   [],
   isTemplates,
+);
+/** W-02: case records (one per case, from the first detail to filed; de-identified text only). */
+export const workspaceStore = new Store<GasCase[]>(
+  AsyncStorage,
+  "gas:cases-workspace:v1",
+  [],
+  isGasCases,
 );
 /** M-14: the resident's own checklists (de-identified text only; never patient data). */
 export const myChecklistStore = new Store<MyChecklist[]>(
