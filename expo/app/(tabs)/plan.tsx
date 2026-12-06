@@ -20,6 +20,11 @@ export default function Prepare() {
             subtle
             onPress={() => router.push("/paste-plan")}
           />
+          <Button
+            title="Dictate a pre-chart"
+            subtle
+            onPress={() => router.push("/pre-chart")}
+          />
         </>
       }
     />

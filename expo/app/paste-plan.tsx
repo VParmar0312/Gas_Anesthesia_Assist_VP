@@ -8,7 +8,7 @@
  * Submit in Gas (D-13).
  */
 import React, { useMemo, useState } from "react";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import {
   AsyncButton,
   Button,
@@ -41,7 +41,9 @@ export default function PastePlan() {
   const router = useRouter();
   const { data: cases } = useStore(acgmeCaseStore);
   const staff = useMemo(() => staffNames(cases), [cases]);
-  const [text, setText] = useState("");
+  // E-06a1: the dictated pre-chart screen hands over its de-identified plan text; it is checked again here.
+  const { text: handed } = useLocalSearchParams<{ text?: string }>();
+  const [text, setText] = useState(typeof handed === "string" ? handed : "");
   const [reviewing, setReviewing] = useState(false);
   const [clean, setClean] = useState<string | null>(null);
   const [answers, setAnswers] = useState<PlanAnswers>({});
