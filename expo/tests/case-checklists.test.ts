@@ -142,6 +142,7 @@ test("short citations read as book, edition and chapter", () => {
   assert.equal(shortCite("jaffe6-8.3"), "Jaffe 6e 8.3");
   assert.equal(shortCite("chestnut6-ch26-prep"), "Chestnut 6e ch 26");
   assert.equal(shortCite("mm7-ch41"), "M&M 7e ch 41");
+  assert.equal(shortCite("hadzic2-ch33e"), "Hadzic 2e ch 33E");
 });
 
 test("lap chole checklist carries the laparoscopy-specific details (Jaffe 7.7, Barash 9e ch 44)", () => {
@@ -160,4 +161,20 @@ test("lap chole checklist carries the laparoscopy-specific details (Jaffe 7.7, B
   ])
     assert.match(all, must);
   assert.equal(c.differences[0].topic, "Insufflation pressure");
+});
+
+test("TKA checklist carries tourniquet, tranexamic acid and block details (Jaffe 10.5, Hadzic 2e ch 33E)", () => {
+  const c = checklistFor("setup-total-knee-arthroplasty")!;
+  assert.equal(c.curated, true);
+  const all = c.phases.flatMap((p) => p.items.map((i) => i.text)).join("\n");
+  for (const must of [
+    /Tranexamic acid 10–15 mg\/kg/,
+    /100 mm Hg above systolic, at most 2 h/,
+    /5–10 mL\/kg crystalloid/,
+    /quadriceps strength before the patient walks/,
+    /peroneal nerve palsy/,
+    /12\.5–15 mg with morphine 0\.2 mg/,
+  ])
+    assert.match(all, must);
+  assert.equal(c.differences[0].topic, "Adductor canal volume");
 });

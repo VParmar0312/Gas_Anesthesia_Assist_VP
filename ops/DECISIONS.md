@@ -57,6 +57,7 @@ them until they are.
 | D-44 | 2026-12-06 | Owner feedback: procedure checklists were generic. Case checklists must be case-specific and drawn from the textbooks read together, not generic prompts | M-06–M-08; every setup page now has its own checklist; cesarean written from four sources |
 | D-45 | 2026-12-06 | The owner will review TestFlight builds and send feedback; the build to test is `main` of the Gas repo, and the app shows the commit it was built from (Today → Preferences, backups & about → About this build) | B-03e, M-09; OWNER-REVIEW priority 1 |
 | D-46 | 2026-12-06 | Testing cadence and feedback: web preview or the dev build after sessions, TestFlight about every 1–2 weeks or when a final message recommends it; feedback through the GitHub "App feedback" issue form, read at every session start | `ops/guides/TESTFLIGHT-LOOP.md`; R-04; B-03h; AGENTS.md Part 1 |
+| D-47 | 2026-12-07 | The owner built a Drive "Knowledge Base" (topic router, 692-file manifest, figure and table labels, per-book indexes) for agents to route textbook reading | studio-hq `knowledge/anesthesia/GUIDE.md` §2a: first route; metadata mirrored in `drive-kb/`, searched with `scripts/find_source.py` (K-08, K-09) |
 
 Agent notes on D-12 to D-16, said once (studio rules §5), and followed:
 - D-13 is implemented on the resident's device (an in-app web view holding the resident's own ACGME session). A Gas

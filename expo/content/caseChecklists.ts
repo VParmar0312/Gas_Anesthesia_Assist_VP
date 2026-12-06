@@ -368,7 +368,148 @@ const lapChole: CaseChecklist = {
   ],
 };
 
-const curated: CaseChecklist[] = [cesarean, lapChole];
+const J105 = "jaffe6-10.5";
+const H33E = "hadzic2-ch33e";
+
+/** M-08: total knee arthroplasty, from Jaffe 6e 10.5 and Hadzic 2e ch 33E (read 7 Dec 2026). */
+const tka: CaseChecklist = {
+  setupId: "setup-total-knee-arthroplasty",
+  curated: true,
+  phases: [
+    {
+      phase: "Before you go in",
+      items: [
+        {
+          text: "Rheumatoid arthritis: examine the airway (cervical instability, cricoarytenoid narrowing, TMJ) and plan fiberoptic if needed; look for pericardial effusion, valve disease and conduction defects.",
+          sources: [J105],
+        },
+        {
+          text: "Hemophilia: factor replacement led by a hematologist before surgery (target activity about 40%).",
+          sources: [J105],
+        },
+        {
+          text: "ECG and Hct; poor exercise tolerance may need stress imaging first.",
+          sources: [J105],
+        },
+        {
+          text: "Anticoagulants: confirm timing for the spinal and for any catheter (Anticoagulation tool); LMWH restarts 2 h after an epidural catheter comes out.",
+          sources: [J105],
+        },
+        {
+          text: "Premedication: gabapentin 300 mg, celecoxib 200 mg and acetaminophen 1 g; aprepitant 40 mg with a history of severe PONV.",
+          sources: [J105],
+        },
+      ],
+    },
+    {
+      phase: "Room and drugs",
+      items: [
+        {
+          text: "IV 14–16 gauge; fluid warmer and forced-air warming.",
+          sources: [J105],
+        },
+        {
+          text: "Tourniquet and ultrasound for the blocks in the room.",
+          sources: [J105],
+        },
+        {
+          text: "Tranexamic acid 10–15 mg/kg drawn up for incision and again at closure (caution with coronary stents).",
+          sources: [J105],
+        },
+        {
+          text: "Ondansetron 4 mg and dexamethasone 4 mg IV.",
+          sources: [J105],
+        },
+      ],
+    },
+    {
+      phase: "Anesthetic and blocks",
+      items: [
+        {
+          text: "Spinal: 0.75% bupivacaine 12.5–15 mg with morphine 0.2 mg; or GA with local infiltration.",
+          sources: [J105],
+        },
+        {
+          text: "Adductor canal block under ultrasound at mid-thigh, local anesthetic deep to sartorius and lateral to the femoral artery; Jaffe's continuous block: 30 mL 0.5% ropivacaine with epinephrine, then 0.2% at 10 mL/h.",
+          sources: [H33E, J105],
+        },
+        {
+          text: "Large volumes can reach the quadriceps motor branches: test quadriceps strength before the patient walks.",
+          sources: [H33E],
+        },
+      ],
+    },
+    {
+      phase: "During the case",
+      items: [
+        {
+          text: "Tourniquet about 100 mm Hg above systolic, at most 2 h, then 30 min of reperfusion if more time is needed.",
+          sources: [J105],
+        },
+        {
+          text: "Before deflation give 5–10 mL/kg crystalloid; expect MAP to fall about 20% and 1–2 U of blood loss over the next hour.",
+          sources: [J105],
+        },
+        {
+          text: "Moderate to severe lung disease: keep ventilation controlled for 3–5 min after deflation.",
+          sources: [J105],
+        },
+        {
+          text: "Keep the patient warm.",
+          sources: [J105],
+        },
+      ],
+    },
+    {
+      phase: "Watch for",
+      items: [
+        {
+          text: "Drain output (posterior tibial artery injury) and hypotension after tourniquet release.",
+          sources: [J105],
+        },
+        {
+          text: "Foot drop from peroneal nerve palsy: examine and tell the surgeon.",
+          sources: [J105],
+        },
+        {
+          text: "Post-tourniquet syndrome (swollen, pale, weak limb), DVT and PE, rarely fat embolism.",
+          sources: [J105],
+        },
+      ],
+    },
+    {
+      phase: "After the case",
+      items: [
+        {
+          text: "Acetaminophen 1 g every 6 h, celecoxib 200 mg daily, oxycodone 5–20 mg PO every 2 h as needed.",
+          sources: [J105],
+        },
+        {
+          text: "Catheter: 0.125% bupivacaine at 6–10 mL/h; remove by day 2.",
+          sources: [J105],
+        },
+        {
+          text: "Intrathecal morphine 0.2–0.3 mg works up to 24 h: monitor breathing for that long.",
+          sources: [J105],
+        },
+        {
+          text: "Hct; with a coagulopathy, factor replacement continues for 6–10 days.",
+          sources: [J105],
+        },
+      ],
+    },
+  ],
+  differences: [
+    {
+      topic: "Adductor canal volume",
+      detail:
+        "Hadzic 2e ch 33E: 5–10 mL for a saphenous block; knee arthroplasty uses a more proximal approach and a larger volume, which can spread to the quadriceps branches and weaken the leg. Jaffe 6e 10.5: 30 mL 0.5% ropivacaine with epinephrine, then 0.2% at 10 mL/h.",
+      sources: [H33E, J105],
+    },
+  ],
+};
+
+const curated: CaseChecklist[] = [cesarean, lapChole, tka];
 
 /** Split text into clauses at semicolons and sentence ends, but never inside parentheses. */
 export function clauses(text: string): string[] {
@@ -456,9 +597,9 @@ const BOOKS: Record<string, string> = {
 
 /** "jaffe6-8.3" → "Jaffe 6e 8.3", "chestnut6-ch26-prep" → "Chestnut 6e ch 26", "mm7-ch41" → "M&M 7e ch 41". */
 export function shortCite(id: string): string {
-  const m = /^([a-z]+)(\d+)-(ch)?(\d+(?:\.\d+)?)/.exec(id);
+  const m = /^([a-z]+)(\d+)-(ch)?(\d+(?:\.\d+)?[a-z]?)/.exec(id);
   if (!m || !BOOKS[m[1]]) return id;
-  return `${BOOKS[m[1]]} ${m[2]}e ${m[3] ? "ch " : ""}${m[4]}`;
+  return `${BOOKS[m[1]]} ${m[2]}e ${m[3] ? "ch " : ""}${m[4].toUpperCase()}`;
 }
 
 export const citeList = (ids: string[]) =>

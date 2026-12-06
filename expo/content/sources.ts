@@ -1609,6 +1609,16 @@ Object.assign(sources, {
     scope:
       "Pneumoperitoneum physiology and limits (12–15 mm Hg), orogastric decompression before trocars, bradycardia on insufflation, endobronchial migration, capnothorax and CO₂ embolism recognition and treatment, positioning injuries",
   },
+  "hadzic2-ch33e": {
+    id: "hadzic2-ch33e",
+    title:
+      "Hadzic's Textbook of Regional Anesthesia and Acute Pain Management, 2nd ed., chapter 33E (Ultrasound-Guided Saphenous (Subsartorius/Adductor Canal) Nerve Block)",
+    version: "McGraw-Hill Education 2017; ch 33E (book pp 615–619)",
+    url: "",
+    checked: "2026-12-07",
+    scope:
+      "Indications including knee arthroplasty analgesia, transducer position, spread deep to sartorius lateral to the femoral artery, 5–10 mL for a saphenous block, larger proximal volumes for knee arthroplasty and the risk of partial quadriceps weakness",
+  },
   "mm7-ch41": {
     id: "mm7-ch41",
     title:
