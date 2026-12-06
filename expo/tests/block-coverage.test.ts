@@ -77,3 +77,20 @@ test("H-28c: untouched optional choices take their initial value, so one block i
   // A required choice with no initial value still has to be picked.
   assert.throws(() => calculateTool(tool, {}, false), /Select first block/);
 });
+
+test("H-28b: trunk blocks, and Pecs II closes the intercostobrachial gap every brachial plexus block leaves", () => {
+  const r = compareBlocks(["block-axillary", "block-pecs-serratus"]);
+  assert.ok(
+    r.closed.some(
+      (c) =>
+        c.gap.id === "intercostobrachial" &&
+        c.coveredBy === "Pecs II / serratus",
+    ),
+  );
+  const tap = compareBlocks(["block-tap"]);
+  assert.deepEqual(tap.together, ["lower abdominal wall", "groin"]);
+  assert.ok(tap.open.some((o) => o.gap.id === "visceral"));
+  const pvb = compareBlocks(["block-paravertebral"]);
+  assert.ok(pvb.together.includes("breast") && pvb.together.includes("groin"));
+  assert.equal(blockCoverage.length, 16);
+});

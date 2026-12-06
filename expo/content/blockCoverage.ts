@@ -1,5 +1,5 @@
 /**
- * H-28a: what each limb block covers and what it often spares, in original words from M&M 7e ch 46 (Peripheral
+ * H-28a (limbs) and H-28b (trunk): what each block covers and what it often spares, in original words from M&M 7e ch 46 (Peripheral
  * Nerve Blocks; source mm7-ch46) and Barash 9e ch 36 (Peripheral Nerve Blockade; barash9-ch36). Regions are the ones
  * the books name; a gap is "covered by" another block only where a source says that block reaches it. Nothing here
  * says what dose or volume to use, and real spread varies with volume, approach and anatomy.
@@ -17,7 +17,15 @@ export type Region =
   | "medial leg and ankle"
   | "lower leg"
   | "ankle"
-  | "foot";
+  | "foot"
+  | "chest wall"
+  | "breast"
+  | "axilla"
+  | "lateral chest wall"
+  | "abdominal wall"
+  | "lower abdominal wall"
+  | "midline abdominal wall"
+  | "groin";
 
 export const REGIONS: Region[] = [
   "shoulder",
@@ -33,6 +41,14 @@ export const REGIONS: Region[] = [
   "lower leg",
   "ankle",
   "foot",
+  "chest wall",
+  "breast",
+  "axilla",
+  "lateral chest wall",
+  "abdominal wall",
+  "lower abdominal wall",
+  "midline abdominal wall",
+  "groin",
 ];
 
 export type Gap = {
@@ -69,9 +85,9 @@ export const GAPS: Record<string, Gap> = {
   intercostobrachial: {
     id: "intercostobrachial",
     label: "Intercostobrachial nerve (T2): inner upper arm",
-    coveredBy: [],
+    coveredBy: ["block-pecs-serratus"],
     source:
-      "Spared by brachial plexus blocks; blocked separately by infiltration (M&M 7e ch 46; Barash 9e ch 36)",
+      "Spared by brachial plexus blocks and blocked separately (M&M 7e ch 46; Barash 9e ch 36); the Pecs II injection targets the intercostobrachial nerve (M&M 7e ch 46; Barash 9e ch 36)",
   },
   musculocutaneous: {
     id: "musculocutaneous",
@@ -100,6 +116,13 @@ export const GAPS: Record<string, Gap> = {
     coveredBy: ["block-femoral", "block-adductor-canal"],
     source:
       "No sciatic block covers the medial leg and ankle; a saphenous (adductor canal) or femoral block completes anesthesia below the knee (M&M 7e ch 46; Barash 9e ch 36)",
+  },
+  visceral: {
+    id: "visceral",
+    label: "Visceral pain (peritoneum and viscera)",
+    coveredBy: [],
+    source:
+      "A TAP block covers the abdominal wall; inguinal hernia repair may still need IV or local supplementation during peritoneal traction (M&M 7e ch 46)",
   },
   obturator: {
     id: "obturator",
@@ -204,6 +227,55 @@ export const blockCoverage: Coverage[] = [
     spares: [],
     note: "Five nerves (tibial, sural, saphenous, deep and superficial peroneal) for foot surgery; the foot is usually anesthetized within 15 minutes (M&M 7e ch 46; Barash 9e ch 36).",
     sources: ["mm7-ch46", "barash9-ch36"],
+  },
+  // Trunk blocks (H-28b), M&M 7e ch 46 and Barash 9e ch 36.
+  {
+    blockId: "block-paravertebral",
+    name: "Paravertebral",
+    covers: ["chest wall", "breast", "axilla", "abdominal wall", "groin"],
+    spares: [],
+    note: "Each injection usually covers one or two dermatomes above and below its level: a mastectomy needs T2–T6 (injections at T3 and T5), axillary dissection adds T2 (C7–T2), inguinal hernia T10–L2, ventral hernia bilateral injections at the surgical level; pneumothorax is the main risk (M&M 7e ch 46).",
+    sources: ["mm7-ch46"],
+  },
+  {
+    blockId: "block-erector-spinae",
+    name: "Erector spinae plane",
+    covers: ["chest wall", "abdominal wall"],
+    spares: [],
+    note: "An alternative to paravertebral for the thoracoabdominal wall and rib fractures; a large volume spreads over several levels; trials found it less effective than paravertebral, and pneumothorax has been reported (M&M 7e ch 46).",
+    sources: ["mm7-ch46"],
+  },
+  {
+    blockId: "block-pecs-serratus",
+    name: "Pecs II / serratus",
+    covers: ["breast", "axilla", "lateral chest wall"],
+    spares: [],
+    note: "Pecs I targets the medial and lateral pectoral nerves; Pecs II adds the intercostobrachial, T3–T6 intercostal and long thoracic nerves; the serratus plane block reaches the lateral cutaneous branches of the intercostal nerves over the hemithorax (M&M 7e ch 46; Barash 9e ch 36).",
+    sources: ["mm7-ch46", "barash9-ch36"],
+  },
+  {
+    blockId: "block-tap",
+    name: "Transversus abdominis plane",
+    covers: ["lower abdominal wall", "groin"],
+    spares: ["visceral"],
+    note: "Superficial lower abdominal wall surgery or analgesia below the umbilicus; ultrasound strongly advised (peritoneal and bowel puncture) (M&M 7e ch 46).",
+    sources: ["mm7-ch46"],
+  },
+  {
+    blockId: "block-rectus-sheath",
+    name: "Rectus sheath",
+    covers: ["midline abdominal wall"],
+    spares: ["visceral"],
+    note: "Bilateral injections reach the anterior cutaneous branches of T7–T12: an elliptical midline band from the xiphoid to the pubic symphysis, enough for superficial midline surgery (M&M 7e ch 46).",
+    sources: ["mm7-ch46"],
+  },
+  {
+    blockId: "block-quadratus-lumborum",
+    name: "Quadratus lumborum",
+    covers: ["abdominal wall"],
+    spares: [],
+    note: "Three approaches (lateral, posterior, transmuscular) aimed at the lower thoracic and lumbar regions; little comparative data; trials show benefit after cesarean delivery and laparoscopic gynecologic surgery (M&M 7e ch 46).",
+    sources: ["mm7-ch46"],
   },
 ];
 

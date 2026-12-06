@@ -241,7 +241,7 @@ export const toolsCatalog: Entry[] = [
   ],
   [
     "block-compare",
-    "Compare and combine limb blocks",
+    "Compare and combine blocks",
     "Regions covered together, gaps a second block closes, gaps that stay open",
     ["mm7-ch46", "barash9-ch36"],
   ],

@@ -1631,9 +1631,9 @@ export const toolDefinitions: ToolDefinition[] = [
   {
     id: "block-compare",
     kind: "clinical",
-    title: "Compare and combine limb blocks",
+    title: "Compare and combine blocks",
     scope:
-      "What each limb block covers and what it often spares, as Morgan & Mikhail 7e ch 46 and Barash 9e ch 36 describe them; real spread depends on approach, volume and anatomy. A gap counts as closed only when a source says the other block reaches it. No dose or volume is suggested.",
+      "What each limb or trunk block covers and what it often spares, as Morgan & Mikhail 7e ch 46 and Barash 9e ch 36 describe them; real spread depends on approach, volume and anatomy. A gap counts as closed only when a source says the other block reaches it. No dose or volume is suggested.",
     formula:
       "Covered together = every region either block covers. A gap one block spares is closed when the other block is named in the source as reaching it; otherwise it stays open.",
     fields: [],
