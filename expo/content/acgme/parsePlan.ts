@@ -151,13 +151,13 @@ export function findProcedure(
   for (const { term, ids } of procedureIndex()) {
     // E-06n: an optional plural ending ("bilateral cochlear implants"); the evidence keeps the term's own length.
     const re = new RegExp(
-      `(?:^|[^a-z0-9])(${escape(term)})(?:e?s)?(?=$|[^a-z0-9])`,
+      `(?:^|[^a-z0-9])(${escape(term)})(e?s)?(?=$|[^a-z0-9])`,
     );
     // Hyphens either way: "below knee" and "trans-metatarsal" both find their terms.
     const spaced = re.exec(low);
     const m = spaced ?? re.exec(joined);
     if (m) {
-      const start = m.index + m[0].length - m[1].length;
+      const start = m.index + m[0].length - m[1].length - (m[2]?.length ?? 0);
       // A match in the hyphen-joined text has no offset in the original; its evidence is the term itself.
       hits.push({ term, ids, at: start, start: spaced ? start : -1 });
     }
