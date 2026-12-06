@@ -223,7 +223,152 @@ const cesarean: CaseChecklist = {
   ],
 };
 
-const curated: CaseChecklist[] = [cesarean];
+const J77 = "jaffe6-7.7";
+const B44 = "barash9-ch44";
+
+/** M-08: laparoscopic cholecystectomy, from Jaffe 6e 7.7 and Barash 9e ch 44 (read 7 Dec 2026). */
+const lapChole: CaseChecklist = {
+  setupId: "setup-lap-chole",
+  curated: true,
+  phases: [
+    {
+      phase: "Before you go in",
+      items: [
+        {
+          text: "Acute cholecystitis can be septic (fever, tachycardia, hypotension): resuscitate before induction; expect basal atelectasis from splinting.",
+          sources: [J77],
+        },
+        {
+          text: "Severe cardiac or respiratory disease, severe COPD or uncorrectable coagulopathy may rule out laparoscopy; agree the open plan with the surgeon.",
+          sources: [J77],
+        },
+        {
+          text: "CBC; type and screen for recurrent or chronic disease (adhesions, bleeding when acutely inflamed).",
+          sources: [J77],
+        },
+        {
+          text: "ERAS: fasting confirmed, acetaminophen 1000 mg PO; aprepitant 40 mg PO with a history of severe PONV.",
+          sources: [J77],
+        },
+        {
+          text: "Reflux or other high aspiration risk: plan a rapid-sequence induction.",
+          sources: [J77],
+        },
+      ],
+    },
+    {
+      phase: "Room and drugs",
+      items: [
+        {
+          text: "One 16–18 G IV with a fluid warmer; forced-air warming on.",
+          sources: [J77],
+        },
+        {
+          text: "Cefazolin 2 g IV before incision (weight-based).",
+          sources: [J77],
+        },
+        {
+          text: "Orogastric tube ready to empty the stomach before the left-upper-quadrant trocars go in (gastric injury).",
+          sources: [J77, B44],
+        },
+        {
+          text: "Glycopyrrolate or atropine at hand: insufflation can cause vagal bradycardia, even asystole.",
+          sources: [B44],
+        },
+        {
+          text: "PONV prophylaxis drawn up: dexamethasone, and ondansetron 4 mg IV for the end of the case.",
+          sources: [J77],
+        },
+        {
+          text: "Fluoroscopy and choledochoscope in the room if cholangiography or duct exploration is planned.",
+          sources: [J77],
+        },
+      ],
+    },
+    {
+      phase: "Induction and ventilation",
+      items: [
+        {
+          text: "General endotracheal anesthesia; etomidate may suit an acutely unwell patient, who can be sensitive to drugs and positive pressure even after resuscitation.",
+          sources: [J77],
+        },
+        {
+          text: "Keep the patient paralysed until the end (it also helps close the 10 mm port).",
+          sources: [J77],
+        },
+        {
+          text: "Raise minute ventilation as CO₂ is absorbed; use PEEP and watch peak pressure as compliance falls.",
+          sources: [J77, B44],
+        },
+        {
+          text: "Agree the insufflation pressure with the surgeon: 12–15 mm Hg, never above 15 (see where the sources differ).",
+          sources: [B44, J77],
+        },
+      ],
+    },
+    {
+      phase: "Positioning",
+      items: [
+        {
+          text: "Head-down for the trocars, then reverse Trendelenburg rotated left; listen and check the tube after every change (the carina rises with insufflation: endobronchial intubation).",
+          sources: [J77, B44],
+        },
+        {
+          text: "Arms padded, pressure points and eyes checked; secure the patient so they cannot slide on a steep tilt.",
+          sources: [J77, B44],
+        },
+      ],
+    },
+    {
+      phase: "Watch for",
+      items: [
+        {
+          text: "Bradycardia on insufflation: ask the surgeon to stop and deflate, then reinsufflate slowly at a lower pressure.",
+          sources: [B44],
+        },
+        {
+          text: "Rising airway pressure, falling SpO₂, subcutaneous emphysema: capnothorax or capnomediastinum. Desufflate, hyperventilate, add PEEP; needle decompression or chest tube if unstable.",
+          sources: [B44, J77],
+        },
+        {
+          text: "Sudden hypotension, arrhythmia and a falling ETCO₂: CO₂ embolism. Stop insufflation and decompress, 100% oxygen, hyperventilate, give fluid, head-down and left side down; ACLS if the heart stops.",
+          sources: [B44, J77],
+        },
+        {
+          text: "Hypotension from reverse Trendelenburg and high pressure, or bleeding from a trocar injury: release the pneumoperitoneum and be ready to convert to open.",
+          sources: [J77],
+        },
+      ],
+    },
+    {
+      phase: "After the case",
+      items: [
+        {
+          text: "Usually home from PACU or within 24 h.",
+          sources: [J77],
+        },
+        {
+          text: "Shoulder-tip pain and PONV are common: acetaminophen and NSAIDs first, local infiltration with the surgeon, opioid only as needed.",
+          sources: [J77, B44],
+        },
+        {
+          text: "Early feeding and walking; consider DVT prophylaxis.",
+          sources: [J77],
+        },
+      ],
+    },
+  ],
+  differences: [
+    {
+      topic: "Insufflation pressure",
+      detail:
+        "Jaffe 6e 7.7: above 15 mm Hg venous return falls; keep it under 12 mm Hg to limit subcutaneous emphysema. Barash 9e ch 44: 12–15 mm Hg is the recommended range; avoid above 15. The checklist shows Barash's range and the shared ceiling.",
+      sources: [J77, B44],
+    },
+  ],
+};
+
+const curated: CaseChecklist[] = [cesarean, lapChole];
 
 /** Split text into clauses at semicolons and sentence ends, but never inside parentheses. */
 export function clauses(text: string): string[] {

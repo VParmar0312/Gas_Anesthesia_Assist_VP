@@ -1598,6 +1598,17 @@ Object.assign(sources, {
     scope:
       "Oxytocin infusion rates with and without labor oxytocin exposure; methylergonovine and carboprost doses and cautions; tranexamic acid dose limits; quantitative blood loss",
   },
+  "barash9-ch44": {
+    id: "barash9-ch44",
+    title:
+      "Barash, Cullen, and Stoelting's Clinical Anesthesia, 9th ed., chapter 44 (Anesthesia for Laparoscopic and Robotic Surgeries)",
+    version:
+      "Wolters Kluwer 2024; ch 44, Tables 44-6 and 44-7, sections on insufflation pressure, vagal response, capnothorax, venous CO₂ embolism, positioning and gastric decompression",
+    url: "",
+    checked: "2026-12-07",
+    scope:
+      "Pneumoperitoneum physiology and limits (12–15 mm Hg), orogastric decompression before trocars, bradycardia on insufflation, endobronchial migration, capnothorax and CO₂ embolism recognition and treatment, positioning injuries",
+  },
   "mm7-ch41": {
     id: "mm7-ch41",
     title:

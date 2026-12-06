@@ -143,3 +143,21 @@ test("short citations read as book, edition and chapter", () => {
   assert.equal(shortCite("chestnut6-ch26-prep"), "Chestnut 6e ch 26");
   assert.equal(shortCite("mm7-ch41"), "M&M 7e ch 41");
 });
+
+test("lap chole checklist carries the laparoscopy-specific details (Jaffe 7.7, Barash 9e ch 44)", () => {
+  const c = checklistFor("setup-lap-chole")!;
+  assert.equal(c.curated, true);
+  const all = c.phases.flatMap((p) => p.items.map((i) => i.text)).join("\n");
+  for (const must of [
+    /Orogastric tube/,
+    /12–15 mm Hg, never above 15/,
+    /vagal bradycardia/,
+    /CO₂ embolism\. Stop insufflation/,
+    /capnothorax/,
+    /check the tube after every change/,
+    /Cefazolin 2 g/,
+    /aprepitant 40 mg/,
+  ])
+    assert.match(all, must);
+  assert.equal(c.differences[0].topic, "Insufflation pressure");
+});
