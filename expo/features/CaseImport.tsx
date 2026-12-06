@@ -1,5 +1,5 @@
 /**
- * D-34: import a case list by pasting CSV or tab-separated text. The paste is held in memory only (ADR-002 P0);
+ * D-34: import a case list from a CSV file (D-34a) or by pasting CSV or tab-separated text. The paste is held in memory only (ADR-002 P0);
  * identifier columns are dropped unread, every row is shown with what Gas would add, and nothing is written until
  * "Add N". Added cases go to "To confirm" so the resident checks each one.
  */
@@ -25,6 +25,7 @@ import {
   staffNames,
 } from "../content/acgme/quickLog";
 import { describeFindings } from "../utils/deidentify";
+import { pickTextFile } from "../services/pickText";
 import { localDate } from "./QuickLog";
 
 export default function CaseImport() {
@@ -46,14 +47,26 @@ export default function CaseImport() {
       {!read ? (
         <Card>
           <Txt muted size={13}>
-            Paste a spreadsheet or another app’s export (CSV or tab-separated,
-            with a header row). It stays on this phone and is never saved:
+            Choose or paste a spreadsheet or another app’s export (CSV or
+            tab-separated, with a header row). It stays on this phone and is
+            never saved:
             columns such as name, MRN or date of birth are dropped without being
             read, and every other cell is checked for identifiers. You see every
             row before anything is added.
           </Txt>
+          <AsyncButton
+            title="Choose a CSV file"
+            action={async () => {
+              const f = await pickTextFile("caseList");
+              if (!f) return;
+              const d = defaultsFrom(cases, localDate());
+              setRead(readCaseList(f.text, cases, d));
+              setPasted("");
+              setNote("");
+            }}
+          />
           <Field
-            label="Case list"
+            label="Or paste the case list"
             value={pasted}
             onChange={setPasted}
             multiline

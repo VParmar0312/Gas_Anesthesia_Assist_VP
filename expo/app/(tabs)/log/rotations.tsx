@@ -1,5 +1,6 @@
 /**
- * D-10: rotation schedule. Thirteen four-week blocks, a pasted calendar export (.ics), or one rotation at a time.
+ * D-10: rotation schedule. Thirteen four-week blocks, a calendar export (.ics) chosen as a file (D-10a) or pasted, or
+ * one rotation at a time.
  * The current rotation orders the two-tap templates and offers the usual case (D-11, features/QuickLog.tsx).
  */
 import React, { useState } from "react";
@@ -13,6 +14,7 @@ import {
   Notice,
   Card,
   Heading,
+  AsyncButton,
 } from "../../../components/ui";
 import { rotationStore, useStore } from "../../../services/data";
 import {
@@ -25,6 +27,7 @@ import {
   Rotation,
 } from "../../../content/rotations";
 import { localDate } from "../../../features/QuickLog";
+import { pickTextFile } from "../../../services/pickText";
 
 const academicYearStart = (today: string) => {
   const y = Number(today.slice(0, 4));
@@ -47,6 +50,13 @@ export default function Rotations() {
       const seen = new Set(v.map((r) => `${r.start}|${r.name}`));
       return [...v, ...rows.filter((r) => !seen.has(`${r.start}|${r.name}`))];
     });
+  const importIcs = async (text: string) => {
+    const r = parseIcs(text);
+    await add(r.rotations);
+    setMessage(
+      `Imported ${r.rotations.length} rotation${r.rotations.length === 1 ? "" : "s"}${r.skipped ? `; skipped ${r.skipped} without dates` : ""}.`,
+    );
+  };
   return (
     <Screen
       title="Rotation schedule"
@@ -79,12 +89,23 @@ export default function Rotations() {
 
       <Heading>Import a calendar</Heading>
       <Txt muted size={13}>
-        Export your schedule as an .ics file, open it in a text app, copy all
-        and paste it here. Rotation names are checked for patient identifiers on
-        the way in.
+        Export your schedule as an .ics file and choose it, or open it in a text
+        app, copy all and paste it here. Rotation names are checked for patient
+        identifiers on the way in.
       </Txt>
+      <AsyncButton
+        title="Choose an .ics file"
+        action={async () => {
+          if (!loaded) throw Error("Rotations are still loading.");
+          const f = await pickTextFile("calendar");
+          if (!f) return;
+          if (!f.text.includes("BEGIN:VEVENT"))
+            throw Error(`${f.name} has no calendar events.`);
+          await importIcs(f.text);
+        }}
+      />
       <Field
-        label="Calendar text (.ics)"
+        label="Or paste the calendar text (.ics)"
         value={ics}
         onChange={setIcs}
         multiline
@@ -92,15 +113,7 @@ export default function Rotations() {
       <Button
         title="Import"
         disabled={!loaded || !ics.includes("BEGIN:VEVENT")}
-        onPress={() => {
-          const r = parseIcs(ics);
-          void add(r.rotations).then(() => {
-            setMessage(
-              `Imported ${r.rotations.length} rotation${r.rotations.length === 1 ? "" : "s"}${r.skipped ? `; skipped ${r.skipped} without dates` : ""}.`,
-            );
-            setIcs("");
-          });
-        }}
+        onPress={() => void importIcs(ics).then(() => setIcs(""))}
       />
 
       <Heading>Add one rotation</Heading>
