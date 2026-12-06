@@ -187,16 +187,17 @@ test("E-06k third held-out set: measured once on rules-2026-12-08 with answers w
   // First run (6 Dec 2026): setup 19 (cerclage and "trans-metatarsal" not read; lap hemicolectomy and robotic
   // myomectomy left between two pages; PPH return to the OR read as laparotomy), category 23 ("labor epidural already
   // in place" for a retained placenta tagged as a vaginal delivery), anesthesia 23 ("femoral neck fracture" read as a
-  // femoral nerve block), every other field 24. Fixes are row E-06l.
+  // femoral nerve block), every other field 24. E-06l (rules-2026-12-09) fixed them after seeing them: 24 of 24, so this
+  // set is no longer held out (E-06m writes the next one).
   const floors: Record<string, number> = {
-    anesthesia: 23,
+    anesthesia: 24,
     ageBand: 24,
     asa: 24,
     emergency: 24,
-    category: 23,
+    category: 24,
     weightKg: 24,
     heightCm: 24,
-    setup: 19,
+    setup: 24,
     attending: 24,
   };
   for (const f of PLAN_FIELDS)

@@ -186,3 +186,28 @@ test("E-06j: a delivery named only as history is not the case's category", () =>
     "High-risk cesarean section",
   );
 });
+
+test("E-06l: anatomic words are not blocks, and a postpartum procedure is not the delivery", () => {
+  const anes = (t: string) => parseCaseText(t).fields.anesthesia ?? [];
+  const pnb = (t: string) => anes(t).some((a) => a.startsWith("Peripheral"));
+  assert.equal(
+    pnb("hip hemiarthroplasty for femoral neck fracture under spinal"),
+    false,
+  );
+  assert.equal(pnb("CABG x3 with saphenous vein harvest, GETA"), false);
+  assert.equal(pnb("mastectomy with axillary node dissection, GA"), false);
+  assert.equal(pnb("popliteal artery bypass under GA"), false);
+  assert.equal(pnb("TKA under spinal with femoral block"), true);
+  assert.equal(pnb("ankle ORIF under popliteal and saphenous blocks"), true);
+  assert.equal(pnb("continuous popliteal sciatic catheter"), true);
+  const cat = (t: string) => parseCaseText(t).fields.category;
+  assert.equal(
+    cat("retained placenta, dosing the labor epidural already in place"),
+    undefined,
+  );
+  assert.equal(
+    cat("postpartum tubal ligation using the labor epidural"),
+    undefined,
+  );
+  assert.equal(cat("labor epidural for G2P1"), "Vaginal delivery");
+});

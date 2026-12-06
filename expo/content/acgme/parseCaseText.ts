@@ -140,8 +140,10 @@ const GENERAL =
   /\b(?:general(?! surg)(?: an(?:a)?esthe(?:tic|sia))?|ga|geta|tiva|intubat\w*|endotracheal|ett|lma|laryngeal mask|i-?gel|rapid[- ]sequence|rsi|double[- ]lumen|dlt|bronchial blocker)\b/gi;
 const MAC =
   /\b(?:mac(?![- ]?\d)|monitored an(?:a)?esthesia care|sedation|sedated)\b/gi;
+// E-06l: anatomic words that also name a block (femoral neck fracture, saphenous vein harvest, axillary node dissection,
+// popliteal bypass) count only when "block" or "catheter" follows within three words; the rest are block names only.
 const BLOCK =
-  /\b(?:interscalene|supraclavicular|infraclavicular|axillary|femoral|adductor canal|saphenous|sciatic|popliteal|fascia iliaca|peng|ipack|erector spinae|esp blocks?|paravertebral|pecs|serratus|quadratus lumborum|ql blocks?|tap blocks?|transversus abdominis|rectus sheath|ankle blocks?|cervical plexus|(?:peripheral )?nerve blocks?|regional blocks?)\b/gi;
+  /\b(?:interscalene|adductor canal|fascia iliaca|peng|ipack|erector spinae|esp blocks?|pecs|ql blocks?|tap blocks?|transversus abdominis(?: plane)?|rectus sheath|ankle blocks?|(?:peripheral )?nerve blocks?|regional blocks?|(?:supraclavicular|infraclavicular|axillary|femoral|saphenous|sciatic|popliteal|paravertebral|serratus|quadratus lumborum|cervical plexus)(?=(?:[\s,]+(?:and|or|\+|[a-z-]+)){0,3}?[\s,]+(?:blocks?|catheters?)\b))\b/gi;
 
 // E-06j: a delivery or cesarean named only as history ("PPH after vaginal delivery", "s/p cesarean") is not the case's
 // category; the obstetric rules skip a match preceded by after, following, s/p, status post or post.
@@ -355,7 +357,16 @@ export function parseCaseText(
 
   // Procedure category; TAVR is left out on purpose (transcatheter, no single ACGME category here).
   if (!/\b(?:tavr|tavi|transcatheter)\b/i.test(clean)) {
-    const cat = firstMatch(CATEGORY, clean);
+    let cat = firstMatch(CATEGORY, clean);
+    // E-06l: a postpartum procedure (retained placenta, PPH, tubal ligation, uterine inversion, laceration repair) is
+    // its own case, not the delivery, even when the labor epidural is mentioned or reused.
+    if (
+      cat?.[0] === "Vaginal delivery" &&
+      /\b(?:retained (?:placenta|products)|postpartum|pph|tubal ligation|uterine inversion|lacerations? repair|repair of (?:a |the )?\w*\s*laceration)\b/i.test(
+        clean,
+      )
+    )
+      cat = undefined;
     if (cat) {
       fields.category = cat[0];
       evidence.category = cat[1];

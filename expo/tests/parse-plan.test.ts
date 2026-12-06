@@ -121,3 +121,25 @@ test("E-06j: hyphens and the open or awake approach pick the right setup", () =>
     "setup-awake-craniotomy",
   ]);
 });
+
+test("E-06l: conflicting approaches, robotic as laparoscopic, joined hyphens and generic pages", () => {
+  const ids = (t: string) => findProcedure(t)?.setupIds;
+  assert.deepEqual(ids("laparoscopic right hemicolectomy"), [
+    "setup-lap-bowel-resection",
+  ]);
+  assert.deepEqual(ids("open sigmoid colectomy"), ["setup-colectomy"]);
+  assert.deepEqual(ids("robotic myomectomy"), ["setup-lap-myomectomy"]);
+  assert.deepEqual(ids("trans-metatarsal amputation"), [
+    "setup-transmetatarsal-amputation",
+  ]);
+  assert.deepEqual(ids("cerclage under spinal"), ["setup-cerclage"]);
+  assert.deepEqual(
+    ids(
+      "postpartum hemorrhage following C-section, back to the OR for exploratory laparotomy",
+    ),
+    ["setup-postpartum-hemorrhage"],
+  );
+  assert.deepEqual(ids("exploratory laparotomy for bowel obstruction"), [
+    "setup-laparotomy",
+  ]);
+});

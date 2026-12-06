@@ -8209,6 +8209,7 @@ export const caseSetups: CaseSetup[] = [
       "Cervical cerclage (McDonald, Shirodkar; elective and rescue): case setup",
     aliases: [
       "cervical cerclage",
+      "cerclage",
       "McDonald cerclage",
       "Shirodkar cerclage",
       "rescue cerclage",

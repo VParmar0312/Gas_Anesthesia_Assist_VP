@@ -112,6 +112,8 @@ function byAge(ids: string[], child: boolean | undefined): string[] {
 }
 
 /** Approach words: when the plan names one, setups reached through that word are preferred (VATS lobectomy). */
+/** Pages about a general operation or process, used only when nothing more specific matched. */
+const GENERIC = new Set(["setup-laparotomy", "setup-cpb"]);
 const approachText = new Map<string, string>();
 const approachWords = (id: string) => {
   if (!approachText.has(id)) {
@@ -144,14 +146,17 @@ export function findProcedure(
 ): { text: string; setupIds: string[] } | undefined {
   // E-06j: hyphens count as spaces on both sides ("below knee amputation" finds "Below-knee amputation").
   const low = text.toLowerCase().replace(/-/g, " ");
+  const joined = text.toLowerCase().replace(/-/g, "");
   const hits: { term: string; ids: string[]; at: number; start: number }[] = [];
   for (const { term, ids } of procedureIndex()) {
-    const m = new RegExp(
-      `(?:^|[^a-z0-9])(${escape(term)})(?=$|[^a-z0-9])`,
-    ).exec(low);
+    const re = new RegExp(`(?:^|[^a-z0-9])(${escape(term)})(?=$|[^a-z0-9])`);
+    // Hyphens either way: "below knee" and "trans-metatarsal" both find their terms.
+    const spaced = re.exec(low);
+    const m = spaced ?? re.exec(joined);
     if (m) {
       const start = m.index + m[0].length - m[1].length;
-      hits.push({ term, ids, at: start, start });
+      // A match in the hyphen-joined text has no offset in the original; its evidence is the term itself.
+      hits.push({ term, ids, at: start, start: spaced ? start : -1 });
     }
   }
   if (!hits.length) return undefined;
@@ -162,19 +167,39 @@ export function findProcedure(
   if (named.length) {
     // E-06h: score each candidate by how many of the named approaches its own title and aliases mention, so
     // "robotic-assisted laparoscopic hysterectomy" prefers the page that covers both approaches.
+    // E-06l: robotic surgery is laparoscopic; an approach the plan did not name but that contradicts one it did
+    // ("open" against laparoscopic) counts against a page that covers both.
+    if (named.includes("robotic") && !named.includes("laparoscopic"))
+      named.push("laparoscopic");
+    const minimal = ["laparoscopic", "robotic", "vats", "thoracoscopic"];
+    const conflicts = named.some((a) => minimal.includes(a))
+      ? ["open"]
+      : named.includes("open")
+        ? minimal
+        : [];
     const score = (id: string) => {
       const words = approachWords(id);
-      return named.filter((a) => words.includes(a)).length;
+      const has = (a: string) =>
+        new RegExp(`(?:^|[^a-z0-9])${a}(?=$|[^a-z0-9])`).test(words);
+      return named.filter(has).length - conflicts.filter(has).length;
     };
-    const top = Math.max(...[...keep].map(score));
-    if (top > 0) keep = new Set([...keep].filter((id) => score(id) === top));
+    const scores = [...keep].map(score);
+    const top = Math.max(...scores);
+    if (top > Math.min(...scores) || top > 0)
+      keep = new Set([...keep].filter((id) => score(id) === top));
   }
+  // E-06l: generic pages yield to a specific one that also matched ("PPH ... exploratory laparotomy").
+  const specific = [...keep].filter((id) => !GENERIC.has(id));
+  if (specific.length) keep = new Set(specific);
   const best = hits
     .map((h) => ({ ...h, ids: h.ids.filter((id) => keep.has(id)) }))
     .filter((h) => h.ids.length)
     .sort((a, b) => b.term.length - a.term.length || a.at - b.at)[0];
   return {
-    text: text.slice(best.start, best.start + best.term.length),
+    text:
+      best.start >= 0
+        ? text.slice(best.start, best.start + best.term.length)
+        : best.term,
     setupIds: best.ids,
   };
 }
