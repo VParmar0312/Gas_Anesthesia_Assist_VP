@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-06, sixty-fourth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-06, sixty-fifth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -23,14 +23,14 @@ studio-hq PORTFOLIO and OWNER-QUEUE, and tell me the next row.
 
 ## 2. Where things stand
 
-Run `python3 scripts/ledger.py summary` for the live table. On 6 December 2026 (end of the sixty-fourth run): **341
-of 577 rows done** (A 7/7, 0 8/8, B 27/61 with B-29b in progress, C 1/26, D 39/51, E 22/50 (E-06g blocked on TESTFLIGHT-REVIEW 108; E-06a2 on phase C), G 43/46, H 37/48 with
+Run `python3 scripts/ledger.py summary` for the live table. On 6 December 2026 (end of the sixty-fifth run): **343
+of 578 rows done** (A 7/7, 0 8/8, B 27/61 with B-29b in progress, C 1/26, D 39/51, E 23/51 (E-06g blocked on TESTFLIGHT-REVIEW 108; E-06a2 on phase C), G 43/46, H 38/48 with
 H-39 blocked on the owner, K 1/17, M 58/60 with M-05 in progress, V 98/101 (left: V-calc-b blocked on an attending; antibiotic prophylaxis and pediatric defibrillation need guidelines); the rest not started).
 
 **Branch:** `main` holds all work (D-33): fast-forwarded to `claude/zen-hamilton-kczdm1` at the end of the
-sixty-fourth run, after the checks in §3 passed. Start new branches from `main`.
+sixty-fifth run, after the checks in §3 passed. Start new branches from `main`.
 
-**This run (no new owner answers; EAS and Anthropic set-up still expected 7 Dec):** H-32 split into H-32a/b. H-32a done: library page `pocus` (basic heart views and IVC, lung, FAST, gastric antrum) and arithmetic tool `/tool/gastric-antrum` (AP × CC × π / 4; area only, because the chapter does not print the age-stratified volume model), from Miller's Basics 8e ch 21 (Drive 389_ and 418_; scratch `books/mb389.txt`, `books/mb418.txt`; source `millers-basics8-ch21`). H-32b (airway ultrasound, vascular access) needs Barash 9e ch 27 (Drive 2160_) or M&M 7e ch 19.
+**This run (no new owner answers; EAS and Anthropic set-up still expected 7 Dec):** H-32b done: the `pocus` page gains 'Vascular access' (Barash 9e ch 27, Drive 2253_, scratch `books/b2253.txt`; source `barash9-ch27` registered) and 'Airway: cricothyroid membrane' (Barash 9e ch 28, `books/b2282.txt`; M&M 7e ch 19). E-03d (new, done): the de-identifier's ID cues now must end their word, so 'finger', 'fingerbreadths' and 'encountered' are no longer flagged as FIN or Encounter numbers; recall 252/252 unchanged, false positives on library text 129 → 77 (ceiling lowered in `tests/deid-golden.test.ts`).
 
 `content/caseSetups.ts` holds **455** setups. TESTFLIGHT-REVIEW has 122 items.
 
@@ -38,17 +38,17 @@ sixty-fourth run, after the checks in §3 passed. Start new branches from `main`
 
 **Open with partial sources:** G-03, G-28 (GAS2-25), G-39a. **Blocked:** G-31 (HQ-02), H-39 (GAS2-27, owner this week).
 
-**Next rows:** After the owner's 7 Dec set-up: record the TestFlight build (B-03a), C-02/C-24, then phase C in PLAN §5 order, which unblocks E-06a2 and the model half of E. Until then: H-32b (Barash 9e ch 27, Drive 2160_), H-28b (Hadzic), H-30, H-31, H-01 (needs a program's block mix), M-05 (waits on E-19). Waiting on guidelines (research environment): G-39b, G-28, V-calc antibiotic prophylaxis and pediatric defibrillation, plus the AHA/DAS/ASRA/MHAUS pass. Waiting on an attending: V-calc-b, E-06g. H-37 needs a size decision. Filing needs D-22 → B-03c → EAS.
+**Next rows:** After the owner's 7 Dec set-up: record the TestFlight build (B-03a), C-02/C-24, then phase C in PLAN §5 order, which unblocks E-06a2 and the model half of E. Until then: H-28b (Hadzic, studio Drive), H-30, H-31, H-01 (needs a program's block mix), M-05 (waits on E-19), and the remaining library false positives from the de-identifier (77; names such as 'Doppler' and 'Volume' read as names). Waiting on guidelines (research environment): G-39b, G-28, V-calc antibiotic prophylaxis and pediatric defibrillation, plus the AHA/DAS/ASRA/MHAUS pass. Waiting on an attending: V-calc-b, E-06g. H-37 needs a size decision. Filing needs D-22 → B-03c → EAS.
 
 **Owner side, in progress:** GAS2-15 (EAS), then GAS2-20 (Anthropic); GAS2-27 (unlabeled frames). Do not ask.
 **Content review:** `ops/TESTFLIGHT-REVIEW.md` (122 items).
 
-## 3. Starting checks (expected 2026-12-06, end of the sixty-fourth run)
+## 3. Starting checks (expected 2026-12-06, end of the sixty-fifth run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 541 of 541 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 543 of 543 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
@@ -60,7 +60,7 @@ npm run eval:plans -- plan-heldout3.json   # 24 of 24 every field (tuned, E-06l)
 npm run eval:plans -- plan-heldout4.json   # 24 of 24 every field (tuned, E-06n; first run setup 23)
 npm run eval:deid              # 252/252, covered 196/196, 0 false positives
 cd ..
-python3 scripts/ledger.py summary   # 341 / 577
+python3 scripts/ledger.py summary   # 343 / 578
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
@@ -102,6 +102,7 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
 
 ## 6. Lessons learned
 
+- 2026-12-06 (65th): the library false-positive test (tests/deid-golden.test.ts) is a useful tripwire when adding clinical text; when a new page trips it, look at the rule, not only the wording (one missing word end produced 52 false flags).
 - 2026-12-06 (63rd): coverage claims for blocks are easiest to source from M&M 7e ch 46, which states each block's indication and what it spares in one paragraph; Barash 9e ch 36 adds which approach reaches the musculocutaneous and axillary nerves. Keep 'covered by another block' to what a source names, and say so in the tool's scope. Tool choices start empty: give optional ones an `initial` value.
 - 2026-12-06 (62nd): chain the full check with `&&` (or check its exit code) before any commit or `ledger.py done`; a `;` after the check let a failing test be committed and a row marked done (E-06n). When a screen is pushed over a tab in the web build, the tab's inputs stay in the DOM: browser scripts must target visible fields (`textarea:visible, input:visible`).
 - 2026-12-06 (61st): words that are both anatomy and a block name (femoral, saphenous, axillary, popliteal) are the parser's most harmful false positive, because they put a nerve block on the ACGME form; require the word 'block' or 'catheter' nearby. Each fresh set has found new phrasing (first-run setup 22, 21, 19 of 24), so treat the tuned 100% as a ceiling and the held-out first run as the real number.
