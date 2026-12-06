@@ -13,7 +13,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 |---|---|---|---|
 | A. Adopt the studio kit | 7 | 7 | Complete |
 | 0. Plan (research and specification) | 8 | 8 | Complete |
-| B. Baseline, design system and UI/UX | 28 | 61 | In progress; 1 blocked |
+| B. Baseline, design system and UI/UX | 29 | 61 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 1 | 26 | In progress; 1 blocked |
 | D. Case log and ACGME filing | 39 | 51 | In progress; 1 blocked |
 | E. Paste-to-plan | 23 | 51 | In progress; 2 blocked |
@@ -127,7 +127,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | B-03 Remove Rork tooling; set up EAS build (repo side) | done | commit c9a8e36; expo/eas.json; tests/build-config.test.ts (4 tests); npm run check 41/41 | D-26: repo side only (ADR-004 §5): `expo/eas.json`, build-config test; owner steps are B-03a No Rork scripts remained; rork-app URL scheme kept for saved v1 links |
 | B-03a Owner: link the EAS project, signing, first EAS build and TestFlight upload | done | Owner report 6 Dec 2026 (D-42): EAS migration complete and the app tested on the owner's phone | In progress on the owner's side from 30 Nov 2026; he reports when done. D-26; needs the owner's Apple and Expo accounts: `ops/guides/BUILD-MIGRATION.md` steps 1–10 TestFlight build number not yet given; record it here when known |
 | B-03b Build and submit from CI on a release tag | blocked | needs B-03a | GitHub Actions with an `EXPO_TOKEN` secret the owner adds; non-interactive build with auto-submit Waits for the EAS project (B-03a) and an EXPO_TOKEN secret the owner adds in GitHub B-03a done 6 Dec 2026 (D-42); now waits only on the EXPO_TOKEN secret |
-| B-03c Expo development client for on-device debugging | todo |  | `expo-dev-client` and a `development` profile, once native modules arrive (web view, SQLite, speech) |
+| B-03c Expo development client for on-device debugging | done | 0db6c57; tests/build-config.test.ts 'development builds use the dev client…' | `expo-dev-client` and a `development` profile, once native modules arrive (web view, SQLite, speech) Profile and dependency only; no development build has been run (needs the owner's Apple account and a registered phone; steps in ops/guides/BUILD-MIGRATION.md) |
 | B-03d Move the app and accounts to the company | blocked |  | D-27: not now; only when the owner decides to form a company. Plan kept in ADR-004 §4: Apple organization enrolment, app transfer before Sign in with Apple launches, Expo and GitHub organizations (ADR-004 §4) |
 | B-04 One package manager, committed lockfile, green `npm run check` | done | commit 086a9d1: npm ci exit 0; check: tsc clean, eslint 0 warnings, 33/33 tests, content valid | Before (main): npm ci exit 1, tsc 1 error, lint 1 error, 0 tests |
 | B-05 CI workflow | done | GitHub Actions "Verify app" runs 5 and 6 on claude/gas-2-0-plan-vpqc9l: success (npm ci, npm run check, expo export --platform all) | Workflow updated in commit 086a9d1 (runs on claude/** and checks the ledger); first green run on GitHub not yet seen. Type-check, lint, unit tests, content check, `scripts/ledger.py check` on every push https://github.com/VParmar0312/Gas_Anesthesia_Assist_VP/actions/runs/46290974559 |
