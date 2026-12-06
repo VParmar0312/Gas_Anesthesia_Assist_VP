@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-06, sixty-eighth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-07, sixty-ninth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -30,6 +30,12 @@ H-39 blocked on the owner, K 1/18, M 60/64 with M-05 and M-08 in progress, V 98/
 **Branch:** `main` holds all work (D-33): fast-forwarded to `claude/zen-hamilton-kczdm1` at the end of the
 sixty-eighth run, after the checks in §3 passed. Start new branches from `main`.
 
+**Sixty-ninth run (7 Dec; owner tested `main` and asked for less text, colour coding, a quick and an in-depth view, favourite and importable checklists):**
+- M-10: `content/sectionStyle.ts` gives each phase or section a colour, icon and tag; `utils/highlight.ts` bolds doses in the section colour; a colour key heads each checklist.
+- M-11: setup pages have View: Quick (summary, calculators and tools, checklist) or In-depth (item sources, source differences, every Jaffe section, colour-coded).
+- M-13, M-14: Favorite checklist; Copy to my checklists (`app/my-checklists/`, store `gas:my-checklists:v1`, `content/myChecklists.ts`); import by pasting, de-identified on the device. Today → Keep close → My checklists.
+- New rows M-12 (concise key points per section, needs writing per case) and M-15 (checklist on tonight's board and the to-do list).
+
 **This run (owner, 6 Dec: Drive reorganized into four collections with eleven new books, D-43; feedback that case checklists were generic, D-44; will test TestFlight builds from `main`, D-45):**
 - studio-hq knowledge v2.1: folder IDs for all collections and books (GUIDE.md §2), Hadzic 2e ingested (31 files, 104-row chapter map, book page = PDF page − 29), `collection` column in DRIVE-FILES.csv, Drive `_REFERENCE-INDEX.md` replaced (new ID `11_r_7ZStj4oj5k3mwoB7j6-7TiRrgD_X`). Ten other new books are folder-level only (studio-hq K-08).
 - M-06: the six September procedure cards are retired; their ids redirect to Jaffe setups (`procedureRedirects` in `content/catalog.ts`).
@@ -43,7 +49,7 @@ sixty-eighth run, after the checks in §3 passed. Start new branches from `main`
 
 **Open with partial sources:** G-03, G-28 (GAS2-25), G-39a. **Blocked:** G-31 (HQ-02), H-39 (GAS2-27), D-33a (GAS2-28).
 
-**Next rows:** M-08 next cases by volume (lap chole, TKA/THA, hip fracture, craniotomy, CABG, VATS, tonsillectomy), each from Jaffe plus the subspecialty text (GUIDE.md §5); H-28d (Hadzic 2e ch 3 in `61_`); D-32f; D-22; B-29c. M-09 as the owner's TestFlight feedback arrives. Phase C after GAS2-20.
+**Next rows:** M-15 (checklist on the board), M-08 next cases by volume (lap chole, TKA/THA, hip fracture, craniotomy, CABG, VATS, tonsillectomy), each from Jaffe plus the subspecialty text (GUIDE.md §5); H-28d (Hadzic 2e ch 3 in `61_`); D-32f; D-22; B-29c. M-09 as the owner's TestFlight feedback arrives. Phase C after GAS2-20.
 
 **Owner side, in progress:** GAS2-20 (Anthropic); GAS2-27 (unlabeled frames); the textbook upload. Do not ask.
 **Content review:** `ops/TESTFLIGHT-REVIEW.md` (122 items).
@@ -53,7 +59,7 @@ sixty-eighth run, after the checks in §3 passed. Start new branches from `main`
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 580 of 580 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 588 of 588 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
@@ -66,7 +72,7 @@ npm run eval:plans -- plan-heldout4.json   # 24 of 24 every field (tuned, E-06n;
 npm run eval:deid              # 252/252, covered 196/196, 0 false positives
 npm run eval:board             # 42/42 identifiers, 41/41 procedure words (set 1; set 2 34/34, 40/40 in tests/board-golden.test.ts)
 cd ..
-python3 scripts/ledger.py summary   # 362 / 593
+python3 scripts/ledger.py summary   # 366 / 599
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
@@ -107,6 +113,8 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
   `scripts/ledger.py`.
 
 ## 6. Lessons learned
+
+- 2026-12-07 (69th): the owner reads the app at a glance first, then in depth. Lead with a checklist and the tools for the case, keep sources and long text one tap away (In-depth), and give every section a colour plus a word and an icon. Pure helpers (`sectionStyle`, `highlightParts`, `myChecklists`) keep the UI testable in Node.
 
 - 2026-12-06 (68th): check what the owner actually sees, not what the data holds. The Jaffe pages were detailed, but every procedure page ended with the same four generic checks and six old generic cards ranked beside them, so the app read as generic. A checklist should come first on a setup page, be built from that case's own content, and cite each item; when sources disagree, show both. Long chapters (Chestnut ch 26 is ~50,000 words) are read by targeted searches for the checklist's items, then by reading those passages in full. For a large new book, download `1_` first and build the chapter map from its contents before listing the folder.
 

@@ -26,6 +26,11 @@ Owner, 6 Dec 2026: EAS is done (D-42); the Anthropic back end (GAS2-20) is in pr
    use the web preview or "Gas (dev)" after sessions and TestFlight every 1–2 weeks. Builds show their commit under
    Today → Preferences, backups & about → About this build. Send feedback with the GitHub "App feedback" form.
 
+   **New since your test (69th run, 7 Dec):** case setups now open in Quick view (tools for the case, then a
+   colour-coded checklist with highlighted doses) with an In-depth switch; Favorite checklist; Copy to my checklists
+   (edit, tick, untick all); import a checklist by pasting (Today → Keep close → My checklists). Feedback on the
+   colours and the Quick/In-depth split is most useful now (M-10, M-11).
+
    **What is real in that build, and what is not yet (so feedback lands on real features):**
    - Real: the library (drugs, calculators, 455 Jaffe case setups now with checklists, 28 block pages, crisis), the
      case log (quick log, templates, rotations, import from CSV or .ics, export, minimums and pace), tonight's board,
