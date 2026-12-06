@@ -234,6 +234,12 @@ export const toolsCatalog: Entry[] = [
     ["millers-basics8-ch49"],
   ],
   [
+    "block-compare",
+    "Compare and combine limb blocks",
+    "Regions covered together, gaps a second block closes, gaps that stay open",
+    ["mm7-ch46", "barash9-ch36"],
+  ],
+  [
     "teg-liver",
     "TEG-guided therapy in liver transplantation",
     "R, MA, α and lysis time against Jaffe's Table 7.12-3 thresholds",

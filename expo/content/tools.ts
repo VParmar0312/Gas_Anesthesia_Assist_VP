@@ -1,3 +1,4 @@
+import { blockCoverage, compareBlocks, coverageFor } from "./blockCoverage";
 import { TEG_NORMALS, tegLiverTransplant } from "../utils/teg";
 import {
   bodyMetrics,
@@ -136,6 +137,7 @@ const read = (v: Record<string, string>, f: ToolField) =>
 const n = (v: Record<string, string>, id: string) => Number(v[id]);
 const fmt = (value: number, unit: string) =>
   `${value.toLocaleString("en-US", { maximumSignificantDigits: 6, useGrouping: false })} ${unit}`;
+const BLOCK_NAMES = blockCoverage.map((c) => c.name);
 const dripPreset = (name: string | undefined) =>
   VASOACTIVE_DRUGS.find((d) => d.name === name);
 export const toolDefinitions: ToolDefinition[] = [
@@ -1603,6 +1605,44 @@ export const toolDefinitions: ToolDefinition[] = [
         });
       }
       return out;
+    },
+  },
+  {
+    id: "block-compare",
+    kind: "clinical",
+    title: "Compare and combine limb blocks",
+    scope:
+      "What each limb block covers and what it often spares, as Morgan & Mikhail 7e ch 46 and Barash 9e ch 36 describe them; real spread depends on approach, volume and anatomy. A gap counts as closed only when a source says the other block reaches it. No dose or volume is suggested.",
+    formula:
+      "Covered together = every region either block covers. A gap one block spares is closed when the other block is named in the source as reaching it; otherwise it stays open.",
+    fields: [],
+    choices: [
+      { id: "a", label: "First block", values: BLOCK_NAMES },
+      { id: "b", label: "Second block", values: ["None", ...BLOCK_NAMES] },
+      { id: "c", label: "Third block", values: ["None", ...BLOCK_NAMES] },
+    ],
+    sources: ["mm7-ch46", "barash9-ch36"],
+    calculate: (v) => {
+      const ids = [v.a, v.b, v.c]
+        .filter((x) => x && x !== "None")
+        .map((name) => blockCoverage.find((c) => c.name === name)!.blockId);
+      const r = compareBlocks([...new Set(ids)]);
+      const rows = [
+        { label: "Covered together", value: r.together.join(", ") },
+        ...r.closed.map((c) => ({
+          label: `${c.gap.label}: spared by ${c.sparedBy}`,
+          value: `Reached by ${c.coveredBy}. ${c.gap.source}.`,
+        })),
+        ...r.open.map((o) => ({
+          label: `${o.gap.label}: spared by ${o.sparedBy.join(" and ")}`,
+          value: `Not reached by the other choices. ${o.gap.source}.`,
+        })),
+        ...[...new Set(ids)].map((id) => {
+          const c = coverageFor(id)!;
+          return { label: `${c.name} block`, value: c.note };
+        }),
+      ];
+      return rows;
     },
   },
   {

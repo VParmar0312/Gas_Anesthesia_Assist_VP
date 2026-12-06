@@ -1,4 +1,5 @@
 import type { Entry } from "./catalog";
+import { coverageFor, GAPS } from "./blockCoverage";
 import {
   BlockDetail,
   blockDetails,
@@ -718,6 +719,7 @@ const detailSections = (d: BlockDetail) => [
 
 export const blockEntries: Entry[] = blocks.map((b) => {
   const d = blockDetails[b.id];
+  const cov = coverageFor(b.id);
   return {
     id: b.id,
     kind: "topic",
@@ -728,11 +730,21 @@ export const blockEntries: Entry[] = blocks.map((b) => {
       ...new Set([
         ...b.sources,
         ...(d?.sources ?? []),
+        ...(cov?.sources ?? []),
         ...LOCAL_ANESTHETIC_GUIDE_SOURCES,
       ]),
     ],
     quick: [
       { title: "Indications", body: b.indications },
+      // H-28a: regions covered and nerves often spared (M&M 7e ch 46, Barash 9e ch 36); compare in the tool.
+      ...(cov
+        ? [
+            {
+              title: "Covers and often spares",
+              body: `Covers: ${cov.covers.join(", ")}.${cov.spares.length ? ` Often spares: ${cov.spares.map((g) => GAPS[g].label).join("; ")}.` : ""} ${cov.note}`,
+            },
+          ]
+        : []),
       ...(d
         ? detailSections(d)
         : [{ title: "Ultrasound and needle", body: b.ultrasound }]),
@@ -756,6 +768,12 @@ export const blockEntries: Entry[] = blocks.map((b) => {
     ],
     // H-05, H-06: every block page links to the volume planner (agent, volume, fraction of the G-12 maximum), the
     // maximum by weight, and the LAST protocol.
-    related: [...new Set([...b.related, ...BLOCK_SAFETY_LINKS])],
+    related: [
+      ...new Set([
+        ...b.related,
+        ...BLOCK_SAFETY_LINKS,
+        ...(cov ? ["block-compare"] : []),
+      ]),
+    ],
   };
 });
