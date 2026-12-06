@@ -7,6 +7,8 @@
  * Not covered here, by design: photos and biometrics (text only), and free-text names without a cue word (no title,
  * "patient", "name:"); the native NLTagger person-name pass (ADR-002 §4) adds those on device later.
  */
+import { isClinical } from "./clinicalWords";
+
 export type IdentifierType =
   "NAME" | "ID" | "DATE" | "AGE>89" | "CONTACT" | "PLACE";
 export type Finding = {
@@ -15,6 +17,7 @@ export type Finding = {
   start: number;
   end: number;
 };
+
 
 const MONTHS =
   "(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)";
@@ -167,6 +170,9 @@ export function findIdentifiers(
       const end = start + m[0].length;
       if (found.some((f) => start < f.end && end > f.start)) continue;
       if (type === "NAME") {
+        // D-32c: a shape-rule match (no title or cue word) that holds a clinical word is a procedure, not a name
+        // ("Hernia Repair, Bilateral 55 yo").
+        if (!CUE.test(m[0]) && m[0].split(/[\s,]+/).some(isClinical)) continue;
         const bare = m[0].replace(CUE, "").trim().toLowerCase();
         // Kept only on whole words of a staff name: the full name, its first name(s) or its surname ("Dr Okafor" or
         // "Dr Ada" for "Ada Okafor"); "Jon" never matches "Jonathan Smith".

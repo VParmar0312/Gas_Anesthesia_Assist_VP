@@ -1,7 +1,8 @@
 /**
  * D-32b: the board name rule measured on tests/fixtures/board-golden.json (30 synthetic lines).
  * First run (answers committed first, 2026-12-06): identifiers removed 25/42, procedure words kept 33/41.
- * After the general rule (nameBeforeAge): 42/42 and 40/41. Floors are pinned there; the set is now tuned, so a fresh
+ * After the general rule (nameBeforeAge): 42/42 and 40/41; after D-32c (clinical words never form a de-identifier shape
+ * name): 42/42 and 41/41. Floors are pinned there; the set is now tuned, so a fresh
  * held-out set is the next measurement (ledger D-32d).
  */
 import { test } from "node:test";
@@ -24,10 +25,10 @@ test("every identifier on the board golden set is removed from the card label", 
   );
 });
 
-test("procedure words survive (floor 40/41; the one loss is D-32c, the de-identifier's Last, First rule)", () => {
+test("procedure words survive (41/41 since D-32c)", () => {
   const e = evaluateBoard(golden.lines, golden.attendings);
-  assert.ok(e.keep.kept >= 40, `${e.keep.kept}/${e.keep.total}`);
-  assert.ok(e.overRemoved <= 1, String(e.overRemoved));
+  assert.equal(e.keep.kept, e.keep.total, `${e.keep.kept}/${e.keep.total}`);
+  assert.equal(e.overRemoved, 0);
 });
 
 test("capitalized procedure words before the age are never taken as a name", () => {

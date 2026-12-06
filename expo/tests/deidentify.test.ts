@@ -121,3 +121,18 @@ test("E-03b: names with no cue word and cue-based month/day dates; clinical look
       clinical,
     );
 });
+
+test("D-32c: a shape-rule name made of clinical words is a procedure, while real names in the same shapes are still caught", () => {
+  assert.deepEqual(findIdentifiers("Hernia Repair, Bilateral 55 yo M"), []);
+  assert.deepEqual(findIdentifiers("Carotid Endarterectomy 74 yo M"), []);
+  assert.equal(
+    findIdentifiers("Whitaker, Ellen - lap chole")[0]?.text,
+    "Whitaker, Ellen",
+  );
+  assert.equal(findIdentifiers("Delgado, 54F")[0]?.text, "Delgado");
+  assert.equal(
+    findIdentifiers("Pt Right Knee")[0]?.type,
+    "NAME",
+    "a cue word still wins",
+  );
+});
