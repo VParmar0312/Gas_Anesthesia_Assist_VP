@@ -1,0 +1,395 @@
+{
+ "about": "E-06k (D-09): 24 synthetic plans written on 2026-12-06 before running rules-2026-12-08 on them; plan-heldout2.json was used to tune those rules. No real patients or staff. Same field meanings as plan-golden.json.",
+ "cases": [
+  {
+   "kind": "normal",
+   "text": "33 yo F postpartum tubal ligation under spinal, s/p vaginal delivery yesterday, ASA 2",
+   "staff": [],
+   "anesthesia": [
+    "Spinal"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 2,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-postpartum-tubal-ligation",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "30 yo F cerclage under spinal, ASA 2",
+   "staff": [],
+   "anesthesia": [
+    "Spinal"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 2,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-cerclage",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "28 yo F retained placenta after vaginal delivery, dosing the labor epidural already in place, ASA 2",
+   "staff": [],
+   "anesthesia": [
+    "Epidural"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 2,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-retained-placenta",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "35 yo F C-section under CSE, ASA 2",
+   "staff": [],
+   "anesthesia": [
+    "Combined spinal-epidural"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 2,
+   "emergency": false,
+   "category": "Cesarean section",
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-cesarean",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "52 yo M open cholecystectomy, GETA, ASA 3",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 3,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-open-cholecystectomy",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "48 yo F laparoscopic splenectomy, GETA, ASA 2",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 2,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-lap-splenectomy",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "57 yo M open splenectomy, GETA, ASA 3",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 3,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-splenectomy",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "65 yo M open radical prostatectomy, GETA and epidural, ASA 2",
+   "staff": [],
+   "anesthesia": [
+    "Epidural",
+    "General"
+   ],
+   "ageBand": "≥65 years",
+   "asa": 2,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-open-prostatectomy",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "59 yo M open partial nephrectomy, GETA, ASA 2",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 2,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-nephrectomy",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "70 yo F above-knee amputation under GA, ASA 4",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "≥65 years",
+   "asa": 4,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-above-knee-amputation",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "66 yo M trans-metatarsal amputation under popliteal block and MAC, ASA 3",
+   "staff": [],
+   "anesthesia": [
+    "MAC / sedation",
+    "Peripheral nerve block, single shot"
+   ],
+   "ageBand": "≥65 years",
+   "asa": 3,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-transmetatarsal-amputation",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "45 yo M awake fiberoptic intubation then ACDF C4-5, GETA, ASA 3",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 3,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-acdf",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "50 yo F carpal tunnel release under MAC with local, ASA 2, attending Dr. Mbeki",
+   "staff": [
+    "Mbeki"
+   ],
+   "anesthesia": [
+    "MAC / sedation"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 2,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-carpal-tunnel-release",
+   "attending": "Mbeki"
+  },
+  {
+   "kind": "normal",
+   "text": "62 yo M open thoracoabdominal aneurysm repair, GETA, lumbar drain, ASA 4",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 4,
+   "emergency": false,
+   "category": "Major vessel, open",
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-thoracoabdominal-aneurysm",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "74 yo M EVAR, GA, ASA 3",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "≥65 years",
+   "asa": 3,
+   "emergency": false,
+   "category": "Major vessel, endovascular",
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-endovascular-aortic",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "60 yo M laparoscopic right hemicolectomy, GETA, ASA 2",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 2,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-lap-bowel-resection",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "63 yo F open sigmoid colectomy, GETA and epidural, ASA 3",
+   "staff": [],
+   "anesthesia": [
+    "Epidural",
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 3,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-colectomy",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "38 yo F robotic myomectomy, GETA, ASA 2",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 2,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-lap-myomectomy",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "44 yo F total abdominal hysterectomy, GETA, ASA 2",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 2,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-gyn-hysterectomy",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "7 year old s/p tonsillectomy, now for post-tonsillectomy bleed, RSI, ASA 2E",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "3 to <12 years",
+   "asa": 2,
+   "emergency": true,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-tonsillectomy",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "36 yo F postpartum hemorrhage following C-section, back to the OR for exploratory laparotomy, GETA, ASA 3E",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 3,
+   "emergency": true,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-postpartum-hemorrhage",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "80 yo M hip hemiarthroplasty for femoral neck fracture under spinal, ASA 3",
+   "staff": [],
+   "anesthesia": [
+    "Spinal"
+   ],
+   "ageBand": "≥65 years",
+   "asa": 3,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-hip-fracture",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "41 yo M laparoscopic adrenalectomy for pheochromocytoma, GETA, a-line, ASA 3",
+   "staff": [],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 3,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-lap-adrenalectomy",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "25 yo M ankle ORIF under popliteal block and GA, ASA 1",
+   "staff": [],
+   "anesthesia": [
+    "General",
+    "Peripheral nerve block, single shot"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 1,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-ankle-orif",
+   "attending": null
+  }
+ ]
+}
