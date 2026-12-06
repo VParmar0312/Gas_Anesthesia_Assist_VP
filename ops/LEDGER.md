@@ -13,7 +13,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 |---|---|---|---|
 | A. Adopt the studio kit | 7 | 7 | Complete |
 | 0. Plan (research and specification) | 8 | 8 | Complete |
-| B. Baseline, design system and UI/UX | 31 | 62 | In progress; 1 blocked |
+| B. Baseline, design system and UI/UX | 32 | 63 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 1 | 26 | In progress; 1 blocked |
 | D. Case log and ACGME filing | 47 | 56 | In progress; 1 blocked |
 | E. Paste-to-plan | 23 | 51 | In progress; 2 blocked |
@@ -130,7 +130,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | B-03c Expo development client for on-device debugging | done | 0db6c57; tests/build-config.test.ts 'development builds use the dev client…' | `expo-dev-client` and a `development` profile, once native modules arrive (web view, SQLite, speech) Profile and dependency only; no development build has been run (needs the owner's Apple account and a registered phone; steps in ops/guides/BUILD-MIGRATION.md) |
 | B-03d Move the app and accounts to the company | blocked |  | D-27: not now; only when the owner decides to form a company. Plan kept in ADR-004 §4: Apple organization enrolment, app transfer before Sign in with Apple launches, Expo and GitHub organizations (ADR-004 §4) |
 | B-03e Build stamp: the About screen names the commit a build came from | done | commit d54655f; tests/build-info.test.ts (3); npx expo config shows buildCommit and the unchanged bundle ID | Owner, 6 Dec 2026 (D-19): wants to be sure the TestFlight build is the newest work before giving feedback; app.config.ts adds the commit (EAS_BUILD_GIT_COMMIT_HASH, else git) to the config and Preferences → About this build shows it Not yet seen on a phone: the first EAS build from this commit will show it |
-| B-03f TestFlight loop guide and submit target | todo |  | Owner, 6 Dec 2026 (D-19): step-by-step workflow for build → TestFlight → feedback → next session; `submit.production.ios.ascAppId` so `eas submit` does not ask |
+| B-03f TestFlight loop guide and submit target | done | commit d2ac75f; ops/guides/TESTFLIGHT-LOOP.md; tests/build-config.test.ts 'submission targets the App Store record…' | Owner, 6 Dec 2026 (D-19): step-by-step workflow for build → TestFlight → feedback → next session; `submit.production.ios.ascAppId` so `eas submit` does not ask Not yet run by the owner |
 | B-04 One package manager, committed lockfile, green `npm run check` | done | commit 086a9d1: npm ci exit 0; check: tsc clean, eslint 0 warnings, 33/33 tests, content valid | Before (main): npm ci exit 1, tsc 1 error, lint 1 error, 0 tests |
 | B-05 CI workflow | done | GitHub Actions "Verify app" runs 5 and 6 on claude/gas-2-0-plan-vpqc9l: success (npm ci, npm run check, expo export --platform all) | Workflow updated in commit 086a9d1 (runs on claude/** and checks the ledger); first green run on GitHub not yet seen. Type-check, lint, unit tests, content check, `scripts/ledger.py check` on every push https://github.com/VParmar0312/Gas_Anesthesia_Assist_VP/actions/runs/46290974559 |
 | B-06 Dependency remediation | done | commit 6ec80e8; npm audit 29 -> 19 (critical 1 -> 0, high 7 -> 4, moderate 21 -> 15); check 41/41; render check 9 routes 0 errors | GAS-03; refurb audit 26 Sep 2026: 17 findings (16 moderate, 1 high in Metro image-size); before/after counts Remaining 19 need Expo SDK majors (B-06a) or have no upstream fix |
