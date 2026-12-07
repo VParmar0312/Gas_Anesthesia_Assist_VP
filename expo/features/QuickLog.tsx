@@ -13,6 +13,7 @@ import {
   Choice,
   Field,
   Notice,
+  ScreenFooter,
   Txt,
 } from "../components/ui";
 import { Panel } from "../components/ui/clinical";
@@ -520,12 +521,15 @@ export default function QuickLog() {
               </>
             )}
           </Accordion>
-          <Txt bold>{requiredStatus(draft)}</Txt>
-          <Button
-            title="Save case"
-            disabled={!canSave(draft)}
-            onPress={() => void save()}
-          />
+          {/* W-09a: what is still owed and Save stay pinned below the screen while the chips scroll. */}
+          <ScreenFooter>
+            <Txt bold>{requiredStatus(draft)}</Txt>
+            <Button
+              title="Save case"
+              disabled={!canSave(draft)}
+              onPress={() => void save()}
+            />
+          </ScreenFooter>
           {!editing && !canSave(draft) && (
             <Button
               title="Save and finish later"

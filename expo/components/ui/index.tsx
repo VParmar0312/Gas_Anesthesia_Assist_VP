@@ -1,4 +1,9 @@
-import React, { PropsWithChildren, useState } from "react";
+import React, {
+  PropsWithChildren,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 import {
   View,
   Text,
@@ -60,6 +65,23 @@ export function Txt({
     </Text>
   );
 }
+/**
+ * W-09a: a footer pinned below the screen's scroll view. A child anywhere on the screen renders <ScreenFooter> with
+ * the content; Screen draws it outside the ScrollView so it stays in view. Only one footer is shown (the last set).
+ */
+const FooterContext = React.createContext<
+  ((node: React.ReactNode) => void) | null
+>(null);
+export function ScreenFooter({ children }: PropsWithChildren) {
+  const set = useContext(FooterContext);
+  // Runs after every render of the owner so the pinned copy shows its current state; Screen's own re-render does not
+  // re-render the owner (same children element), so this cannot loop.
+  useEffect(() => {
+    set?.(children);
+  });
+  useEffect(() => () => set?.(null), [set]);
+  return set ? null : <>{children}</>;
+}
 export function Screen({
   title,
   subtitle,
@@ -73,6 +95,7 @@ export function Screen({
 }) {
   const t = useTheme(),
     router = useRouter();
+  const [footer, setFooter] = useState<React.ReactNode>(null);
   return (
     <SafeAreaView
       edges={["top", "left", "right"]}
@@ -82,62 +105,78 @@ export function Screen({
         style={{ flex: 1 }}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
-        <ScrollView
-          keyboardDismissMode={Platform.OS === "web" ? "none" : "on-drag"}
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={s.screen}
-        >
-          <View
-            style={{
-              flexDirection: "row",
-              justifyContent: "space-between",
-              alignItems: "center",
-              gap: 12,
-            }}
+        <FooterContext.Provider value={setFooter}>
+          <ScrollView
+            keyboardDismissMode={Platform.OS === "web" ? "none" : "on-drag"}
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={s.screen}
           >
-            <Text
+            <View
               style={{
-                color: t.accent,
-                fontSize: 13,
-                fontWeight: "800",
-                letterSpacing: 3,
+                flexDirection: "row",
+                justifyContent: "space-between",
+                alignItems: "center",
+                gap: 12,
               }}
             >
-              GAS / COMPANION
-            </Text>
+              <Text
+                style={{
+                  color: t.accent,
+                  fontSize: 13,
+                  fontWeight: "800",
+                  letterSpacing: 3,
+                }}
+              >
+                GAS / COMPANION
+              </Text>
+              {back && (
+                <Button
+                  title="Crisis"
+                  danger
+                  onPress={() => router.push("/(tabs)/or")}
+                />
+              )}
+            </View>
             {back && (
               <Button
-                title="Crisis"
-                danger
-                onPress={() => router.push("/(tabs)/or")}
+                title="‹ Back"
+                onPress={() =>
+                  router.canGoBack() ? router.back() : router.replace("/")
+                }
+                subtle
               />
             )}
-          </View>
-          {back && (
-            <Button
-              title="‹ Back"
-              onPress={() =>
-                router.canGoBack() ? router.back() : router.replace("/")
-              }
-              subtle
-            />
-          )}
-          <Text
-            accessibilityRole="header"
+            <Text
+              accessibilityRole="header"
+              style={{
+                fontSize: 30,
+                lineHeight: 38,
+                color: t.text,
+                fontWeight: "700",
+                letterSpacing: -0.7,
+              }}
+            >
+              {title}
+            </Text>
+            {subtitle && <Txt muted>{subtitle}</Txt>}
+            {children}
+            <View style={{ height: 24 }} />
+          </ScrollView>
+        </FooterContext.Provider>
+        {footer ? (
+          <View
             style={{
-              fontSize: 30,
-              lineHeight: 38,
-              color: t.text,
-              fontWeight: "700",
-              letterSpacing: -0.7,
+              borderTopWidth: 1,
+              borderColor: t.line,
+              backgroundColor: t.surface,
+              paddingHorizontal: 20,
+              paddingVertical: 10,
+              gap: 8,
             }}
           >
-            {title}
-          </Text>
-          {subtitle && <Txt muted>{subtitle}</Txt>}
-          {children}
-          <View style={{ height: 24 }} />
-        </ScrollView>
+            {footer}
+          </View>
+        ) : null}
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
