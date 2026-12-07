@@ -1,0 +1,72 @@
+/** W-09: Today's case block (synthetic data only). */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { loggedThisWeek, toFinish, upcoming } from "../content/todayCases";
+import { startFromText, toggleCaseItem } from "../content/caseWorkspace";
+import { checklistFor } from "../content/caseChecklists";
+import { checklistsForLabel } from "../content/boardChecklists";
+import { draftFromTemplate, starterTemplates } from "../content/acgme/quickLog";
+
+const now = new Date("2026-12-07T18:00:00Z");
+const mk = (text: string, date: string, id: string) =>
+  startFromText(
+    text,
+    date,
+    { yearInProgram: 1, site: "Main OR" },
+    [],
+    id,
+    now,
+    checklistFor,
+    (s) => s,
+    (l) => checklistsForLabel(l).map((k) => k.setupId),
+  )!.case;
+const ctx = { yearInProgram: 2 as const, site: "Main OR", attending: "Okafor" };
+const logged = (date: string, r: number) =>
+  draftFromTemplate(starterTemplates[1], { ...ctx, today: date }, () => r);
+
+test("upcoming: today's and tomorrow's cases that are not logged, today first, with checklist progress", () => {
+  const a = toggleCaseItem(mk("lap chole", "2026-12-08", "a"), 0, now);
+  const b = mk("repeat C-section", "2026-12-07", "b");
+  const old = mk("lap chole", "2026-12-01", "c");
+  const done = {
+    ...mk("lap chole", "2026-12-07", "d"),
+    loggedAt: now.toISOString(),
+  };
+  const u = upcoming([a, b, old, done], "2026-12-07");
+  assert.deepEqual(
+    u.map((x) => x.id),
+    ["b", "a"],
+  );
+  assert.equal(u[1].done, 1);
+  assert.equal(u[1].total, 24);
+});
+
+test("to finish: owed fields are named for logged cases and for drafts saved to finish later", () => {
+  const c = {
+    ...mk("lap chole", "2026-12-07", "a"),
+    loggedAt: now.toISOString(),
+  };
+  const draft = { ...logged("2026-12-07", 0.1), attending: "" };
+  const ok = logged("2026-12-07", 0.5);
+  const confirm = {
+    ...logged("2026-12-06", 0.7),
+    reconcile: ["Check the technique"],
+  };
+  const f = toFinish([c], [draft, ok, confirm]);
+  assert.equal(f.length, 3);
+  assert.equal(f[0].kind, "case");
+  assert.ok(f[0].owed.includes("Attending"), f[0].owed.join(", "));
+  assert.deepEqual(f[1].owed, ["Attending"]);
+  assert.deepEqual(f[2].owed, ["check what was done"]);
+});
+
+test("logged this week counts Monday to today", () => {
+  // 2026-12-07 is a Monday.
+  const log = [
+    logged("2026-12-06", 0.1),
+    logged("2026-12-07", 0.2),
+    logged("2026-12-09", 0.3),
+  ];
+  assert.equal(loggedThisWeek(log, "2026-12-07"), 1);
+  assert.equal(loggedThisWeek(log, "2026-12-13"), 2);
+});

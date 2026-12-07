@@ -24,12 +24,83 @@ import {
   checklistStore,
   preferencesStore,
   useStore,
+  workspaceStore,
 } from "../../../services/data";
 import { deriveRequirements } from "../../../content/cases";
 import { checklistProgress } from "../../../content/preparation";
 import { catalog } from "../../../content/catalog";
 import { EntryRow } from "../../../features/Discovery";
 import { SiriInboxBanner } from "../../../features/SiriInbox";
+import {
+  loggedThisWeek,
+  toFinish,
+  upcoming,
+} from "../../../content/todayCases";
+import { mostRecent } from "../../../content/acgme/quickLog";
+import { localDate, summary } from "../../../features/QuickLog";
+
+/**
+ * W-09 (first part): the resident's cases at the top of Today — log or repeat the last case in one tap, start a case,
+ * today's and tomorrow's cases with checklist progress, and "To finish" with the owed fields named.
+ */
+function YourCases() {
+  const router = useRouter();
+  const { data: log, loaded } = useStore(acgmeCaseStore);
+  const { data: work } = useStore(workspaceStore);
+  const today = localDate();
+  const last = mostRecent(log);
+  const next = upcoming(work, today);
+  const finish = toFinish(work, log).slice(0, 5);
+  const week = loggedThisWeek(log, today);
+  return (
+    <Card tone="green">
+      <Txt bold size={20}>
+        {loaded ? `${week} logged this week` : "Loading your cases…"}
+      </Txt>
+      <Button title="Log a case" onPress={() => router.push("/new-case")} />
+      {last ? (
+        <Button
+          subtle
+          title={`Repeat last · ${summary(last)}`}
+          onPress={() =>
+            router.push({
+              pathname: "/(tabs)/log/new-case",
+              params: { repeat: "last" },
+            })
+          }
+        />
+      ) : null}
+      <Button
+        subtle
+        title="Start a case (plan, checklist, log)"
+        onPress={() => router.push("/case/new")}
+      />
+      {next.map((c) => (
+        <Button
+          key={c.id}
+          subtle
+          title={`${c.date === today ? "Today" : "Tomorrow"} · ${c.title}${c.total ? ` · ${c.done}/${c.total} checked` : ""}`}
+          onPress={() => router.push(`/case/${c.id}`)}
+        />
+      ))}
+      {finish.length ? (
+        <>
+          <Txt bold>To finish</Txt>
+          {finish.map((f) => (
+            <Button
+              key={`${f.kind}-${f.id}`}
+              subtle
+              title={`${f.title} · ${f.owed.join(", ").toLowerCase()} still owed`}
+              onPress={() =>
+                router.push(f.kind === "case" ? `/case/${f.id}` : "/(tabs)/log")
+              }
+            />
+          ))}
+        </>
+      ) : null}
+    </Card>
+  );
+}
 export default function Home() {
   const router = useRouter(),
     t = useTheme();
@@ -47,6 +118,7 @@ export default function Home() {
       subtitle="Anesthesia reference, thoughtfully within reach."
     >
       <SiriInboxBanner />
+      <YourCases />
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Search the whole library"

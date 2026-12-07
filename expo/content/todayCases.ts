@@ -1,0 +1,75 @@
+/**
+ * W-09 (first part): what Today shows about the resident's cases, Capnolog-style (ops/design/CASE-WORKSPACE.md §4):
+ * the cases planned for today and tomorrow with checklist progress, "To finish" with the owed fields named in words,
+ * and how many cases were logged this week. Pure functions over the stores; no clinical content.
+ */
+import { AcgmeCase, caseProblems } from "./acgme/caseModel";
+import { deriveStatus, GasCase } from "./caseWorkspace";
+
+export interface UpcomingCase {
+  id: string;
+  date: string;
+  title: string;
+  done: number;
+  total: number;
+}
+
+export interface ToFinish {
+  /** "case" opens /case/[id]; "log" opens the case log, where unfinished drafts wait under To confirm. */
+  kind: "case" | "log";
+  id: string;
+  title: string;
+  owed: string[];
+}
+
+const addDays = (d: string, n: number) => {
+  const t = new Date(`${d}T12:00:00Z`);
+  t.setUTCDate(t.getUTCDate() + n);
+  return t.toISOString().slice(0, 10);
+};
+
+/** Cases dated today or tomorrow that are not logged yet, today first. */
+export function upcoming(cases: GasCase[], today: string): UpcomingCase[] {
+  const days = [today, addDays(today, 1)];
+  return cases
+    .filter((c) => days.includes(c.draft.date) && !c.loggedAt && !c.filedAt)
+    .sort((a, b) => a.draft.date.localeCompare(b.draft.date))
+    .map((c) => ({
+      id: c.id,
+      date: c.draft.date,
+      title: c.draft.procedure ?? "Case",
+      done: c.checklist.filter((i) => i.done).length,
+      total: c.checklist.length,
+    }));
+}
+
+/**
+ * "To finish": case records logged with fields still owed, and case-log drafts saved to finish later (their reconcile
+ * notes or the fields ACGME still needs). Owed fields are named, never just counted.
+ */
+export function toFinish(cases: GasCase[], log: AcgmeCase[]): ToFinish[] {
+  const fromCases: ToFinish[] = cases
+    .filter((c) => deriveStatus(c) === "done")
+    .map((c) => ({
+      kind: "case",
+      id: c.id,
+      title: `${c.draft.date} · ${c.draft.procedure ?? "Case"}`,
+      owed: caseProblems(c.draft),
+    }));
+  const fromLog: ToFinish[] = log
+    .filter((c) => (c.reconcile ?? []).length > 0 || caseProblems(c).length > 0)
+    .map((c) => ({
+      kind: "log",
+      id: c.caseId,
+      title: `${c.date} · ${c.procedure ?? c.caseId}`,
+      owed: caseProblems(c).length ? caseProblems(c) : ["check what was done"],
+    }));
+  return [...fromCases, ...fromLog];
+}
+
+/** Cases logged from Monday of this week to today (local dates as YYYY-MM-DD). */
+export function loggedThisWeek(log: AcgmeCase[], today: string): number {
+  const d = new Date(`${today}T12:00:00Z`);
+  const monday = addDays(today, -((d.getUTCDay() + 6) % 7));
+  return log.filter((c) => c.date >= monday && c.date <= today).length;
+}

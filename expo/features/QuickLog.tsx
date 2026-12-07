@@ -3,8 +3,9 @@
  * Tap 1: "Same as last case" or a template builds a draft. Tap 2: "Save case" on the confirm card.
  * Everything the ACGME form needs is visible on the card; details open only if something must change.
  */
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
+import { useLocalSearchParams } from "expo-router";
 import {
   Accordion,
   Button,
@@ -97,6 +98,15 @@ export default function QuickLog() {
     ...starterTemplates.filter((t) => first.includes(t.id)),
     ...starterTemplates.filter((t) => !first.includes(t.id)),
   ];
+  // W-09: Today's "Repeat last" opens this screen with the last case copied (D-08), still one tap from saved.
+  const { repeat } = useLocalSearchParams<{ repeat?: string }>();
+  const repeated = useRef(false);
+  useEffect(() => {
+    if (repeat === "last" && loaded && last && !repeated.current) {
+      repeated.current = true;
+      setDraft(draftFromCase(last, today));
+    }
+  }, [repeat, loaded, last, today]);
   const set = (patch: Partial<AcgmeCase>) =>
     setDraft((d) => (d ? ({ ...d, ...patch } as AcgmeCase) : d));
 
