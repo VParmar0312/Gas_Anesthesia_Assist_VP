@@ -52,6 +52,8 @@ import {
 } from "../content/caseWorkspace";
 import { staffNames } from "../content/acgme/quickLog";
 import { describeFindings, Finding } from "../utils/deidentify";
+import { applyFill, fillFromPlanText } from "../content/planFormFill";
+import { prefsFor } from "../content/attendingPrefs";
 
 export default function CasePlan() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -78,6 +80,7 @@ export default function CasePlan() {
       </Screen>
     );
   const f = form ?? c.planForm ?? emptyPlanForm(new Date());
+  const theirs = prefsFor(prefs, c.draft.attending);
   const typed = notes ?? { ...(c.planForm?.notes ?? {}) };
   const staff = [...staffNames(logged, c.draft), ...caseStaff(cases, prefs)];
   const saveCase = (g: (x: GasCase) => GasCase) =>
@@ -251,6 +254,33 @@ export default function CasePlan() {
         No names, dates of birth or record numbers; anything that looks like one
         is removed on this phone when you save.
       </Txt>
+      {theirs ? (
+        <Card>
+          <Heading>{`${theirs.name} asks`}</Heading>
+          {theirs.items.map((i, k) => (
+            <Txt key={k}>{`• ${i}`}</Txt>
+          ))}
+        </Card>
+      ) : null}
+      {c.planText ? (
+        <Button
+          subtle
+          title="Fill from your pasted or dictated plan"
+          onPress={() => {
+            // W-07: on-device rules (content/planFormFill.ts); the text was de-identified when it was pasted.
+            const r = applyFill(f, fillFromPlanText(c.planText!), new Date());
+            const said = PLAN_SECTIONS.filter((s) => r.added[s.id]?.length)
+              .map((s) => `${s.title}: ${r.added[s.id]!.join(", ")}`)
+              .join("; ");
+            setForm(r.form);
+            setMessage(
+              said
+                ? `Filled from your plan: ${said}. Check them, then save.`
+                : "Your plan names no library drug or destination that is not already here.",
+            );
+          }}
+        />
+      ) : null}
       {templates.length ? <Heading>Start from my template</Heading> : null}
       {templates.map((tpl) => (
         <Button

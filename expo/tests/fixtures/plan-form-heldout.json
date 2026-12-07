@@ -1,0 +1,29 @@
+{
+  "about": "W-07 held-out set: written after the rules, answers first, measured once before any change. Same fields and conventions as plan-form.json.",
+  "cases": [
+    { "text": "Induction w/ propofol 150, lido, fent 100, roc 50.\nMaint: sevo 1 MAC.\nEmergence: sugammadex 200.\nPain: hydromorphone, APAP.\nDispo: PACU -> floor",
+      "want": { "induction": ["Propofol", "Fentanyl", "Rocuronium"], "maintenance": ["Sevoflurane"], "emergence": ["Sugammadex"], "pain": [], "destination": ["PACU", "Floor"] } },
+    { "text": "Standard GETA. Diprivan, Zemuron. Volatile: Ultane. Reverse w Bridion. To recovery then home.",
+      "want": { "induction": ["Propofol", "Rocuronium"], "maintenance": ["Sevoflurane"], "emergence": ["Sugammadex"], "pain": [], "destination": ["Home same day"] } },
+    { "text": "Cardiac: etomidate/sufentanil/roc induction. Maintain iso + sufent gtt. Levophed and vaso on standby. Straight to CVICU.",
+      "want": { "induction": ["Etomidate", "Sufentanil", "Rocuronium"], "maintenance": ["Isoflurane", "Sufentanil", "Norepinephrine", "Vasopressin"], "emergence": [], "pain": [], "destination": ["ICU"] } },
+    { "text": "Peds: inhalational induction sevo/N2O, PIV, then prop for LMA. Emergence awake. PACU, home with parents.",
+      "want": { "induction": ["Sevoflurane", "Nitrous oxide", "Propofol"], "maintenance": [], "emergence": [], "pain": [], "destination": ["PACU", "Home same day"] } },
+    { "text": "Ketamine induction (hypotensive), succinylcholine. Neo and epi drips. Not extubating, keep intubated to TICU.",
+      "want": { "induction": ["Ketamine", "Succinylcholine"], "maintenance": ["Phenylephrine", "Epinephrine"], "emergence": [], "pain": [], "destination": ["ICU"] } },
+    { "text": "MAC: midaz 2 mg, propofol gtt 50 mcg/kg/min, fentanyl prn. Patient on home CPAP. Discharge same day.",
+      "want": { "induction": ["Midazolam"], "maintenance": ["Propofol"], "emergence": [], "pain": [], "destination": ["Home same day"] } },
+    { "text": "Avoid sux - burn patient. Roc 1.2 RSI. Des. Neostigmine/glyco. Step down unit post-op.",
+      "want": { "induction": ["Rocuronium"], "maintenance": ["Desflurane"], "emergence": ["Neostigmine"], "pain": [], "destination": ["Step-down"] } },
+    { "text": "Remi infusion with propofol TIVA for neuromonitoring, no paralytic after intubation with cisatracurium? Actually no NMB. Pain: remi then fentanyl at end. Neuro ICU.",
+      "want": { "induction": [], "maintenance": ["Remifentanil", "Propofol"], "emergence": [], "pain": ["Remifentanil", "Fentanyl"], "destination": ["ICU"] } },
+    { "text": "Spinal; sedation with propofol. Ephedrine/phenylephrine for hypotension. PACU bypass, phase 2.",
+      "want": { "induction": ["Propofol"], "maintenance": ["Ephedrine sulfate", "Phenylephrine"], "emergence": [], "pain": [], "destination": ["PACU"] } },
+    { "text": "Pelvic floor repair. GA with propofol and roc, sevo. PONV ppx. Home after PACU.",
+      "want": { "induction": ["Propofol", "Rocuronium"], "maintenance": ["Sevoflurane"], "emergence": [], "pain": [], "destination": ["Home same day", "PACU"] } },
+    { "text": "Narcan at bedside. Opioid-sparing: ketamine and dexmedetomidine for analgesia. Isoflurane. Floor bed.",
+      "want": { "induction": [], "maintenance": ["Isoflurane"], "emergence": ["Naloxone"], "pain": ["Ketamine"], "destination": ["Floor"] } },
+    { "text": "Plan per attending: induce with propofol, fentanyl and rocuronium; maintain with desflurane; reverse with neostigmine; admit ICU (no PACU).",
+      "want": { "induction": ["Propofol", "Fentanyl", "Rocuronium"], "maintenance": ["Desflurane"], "emergence": ["Neostigmine"], "pain": [], "destination": ["ICU"] } }
+  ]
+}
