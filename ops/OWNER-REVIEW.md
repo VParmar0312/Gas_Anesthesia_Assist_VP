@@ -22,6 +22,15 @@ add expo, supabase, Cloudflare, Security Guidance, typescript-lsp, DeepEval and 
 studio-hq `standards/CLAUDE-PLUGINS.md` §2. If not done: sessions work as before without the skills; Phase P stays
 blocked. Then run `ops/prompts/PLUGIN-AUDIT.md` once.
 
+**Checked 7 Dec 2026 (plugin-audit session): not done yet.** The session's plugin list was empty and none of the
+expected skills (expo, Callstack, app-intents, widgets, swiftui-pro, swift-concurrency-pro, supabase, DeepEval,
+Security Guidance) were present. The audit ran only its parts that need no plugin (performance baseline, manual
+security pass: `ops/audits/2026-12-07-plugin-audit.md`). After adding the plugins, start a **new** session and run
+`ops/prompts/PLUGIN-AUDIT.md` again; it picks up P-03, P-05, P-06, P-08, P-09 and the skill halves of P-04 and P-07.
+If you added them already: they may be on a different account than the one this session runs under, or the session
+was started before they synced. Nothing in the security pass is critical; the two high items (L-18, L-20) are
+build rows, not questions for you.
+
 ## Owner priorities (ranked 6 Dec 2026, sixtieth run, by how much each one blocks)
 
 Owner, 6 Dec 2026: EAS is done (D-42); the Anthropic back end (GAS2-20) is in progress; new split textbooks arrive by the next run.

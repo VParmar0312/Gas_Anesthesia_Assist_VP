@@ -38,6 +38,14 @@ sixty-eighth run, after the checks in §3 passed. Start new branches from `main`
 `ops/prompts/PLUGIN-AUDIT.md` (one-time plan session) and a revised `ops/NEXT-SESSION-PROMPT.md` (D-01–D-51, phases W,
 Y, Z, P, feedback inbox, build advice, plugin use per row). P-01 is blocked on the owner adding the plugins (HQ-11).
 
+**Plugins (7 Dec, plugin-audit session, branch `claude/exciting-clarke-4wp4ea`, plan only, no app code):** none of
+the studio plugins were in the session (`ListPlugins` empty; no expo, Callstack, app-intents, widgets, swiftui-pro,
+swift-concurrency-pro, supabase, DeepEval or Security Guidance skill), so no skill helped and none can be judged
+unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured baseline and P-07 manual security pass
+(`ops/audits/2026-12-07-plugin-audit.md`). New rows: B-37–B-42 (performance; before numbers in each row), L-18–L-26
+(security; high: L-18 de-identifier name shapes, L-20 app lock before the persistent ACGME session). Review notes in
+`ops/THREAT-MODEL.md` §5. Rerun `ops/prompts/PLUGIN-AUDIT.md` in a new session once the plugins show.
+
 **Seventy-fourth run (7 Dec; owner asked for a Claude integration guide):**
 - C-27: `ops/guides/CLAUDE-INTEGRATION.md` (Anthropic Console, Supabase projects and CLI, key as a Supabase secret, what sessions build, deploy, EAS public variables). D-51: no model names on everyday screens, a "Suggested" marker, disclosure in consent, privacy policy and E-23 (Apple 5.1.2, Anthropic's usage policy). C-28 added.
 - W-03 (in progress): Plan → Start a case (`app/case/new.tsx`, `startFromText`) from a case name, board line or attending; `app/case/[id].tsx` shows owed fields, the merged checklist with saved ticks, setups, history. W-05 in progress.
@@ -84,7 +92,7 @@ Y, Z, P, feedback inbox, build advice, plugin use per row). P-01 is blocked on t
 **Owner side, in progress:** GAS2-20 (Anthropic); GAS2-27 (unlabeled frames); the textbook upload. Do not ask.
 **Content review:** `ops/TESTFLIGHT-REVIEW.md` (122 items).
 
-## 3. Starting checks (expected 2026-12-06, end of the sixty-seventh run)
+## 3. Starting checks (expected 2026-12-06, end of the sixty-seventh run; re-run unchanged 2026-12-07, plugin audit)
 
 ```sh
 cd expo
@@ -102,7 +110,7 @@ npm run eval:plans -- plan-heldout4.json   # 24 of 24 every field (tuned, E-06n;
 npm run eval:deid              # 252/252, covered 196/196, 0 false positives
 npm run eval:board             # 42/42 identifiers, 41/41 procedure words (set 1; set 2 34/34, 40/40 in tests/board-golden.test.ts)
 cd ..
-python3 scripts/ledger.py summary   # 372 / 635
+python3 scripts/ledger.py summary   # 372 / 659 (7 Dec, plugin audit)
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
@@ -143,6 +151,8 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
   `scripts/ledger.py`.
 
 ## 6. Lessons learned
+
+- 2026-12-07 (plugin audit): check the session's plugins with `ListPlugins` / `ListSkills` before planning skill work; an empty list means the account has none, whatever the docs say. Seed web-build measurements through `localStorage` with the Store envelope and valid values (case techniques are lower-case `general`, `spinal`, `epidural`, `sedation`, `block`; anything else makes the whole store read as damaged). Fields are found by label (`getByLabel`), not placeholder.
 
 - 2026-12-07 (71st): find sources with the owner's Knowledge Base before downloading (`find_source.py`): a table or figure label returns the split file and page directly, which replaces searching a 50,000-word chapter. Boxes are not indexed; search the chapter text for "BOX".
 
