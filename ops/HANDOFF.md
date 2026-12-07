@@ -18,8 +18,12 @@ pull request unless I ask. Read AGENTS.md, ops/HANDOFF.md, ops/LEDGER.md, ops/DE
 and ops/OWNER-REVIEW.md. Run the starting checks in HANDOFF §3, print `python3 scripts/ledger.py summary`, and work
 rows in the build order of ops/PLAN.md §5. Every new idea, finding or piece of my feedback becomes a ledger row
 (D-19). Before you stop: run the checks, update the ledger, this handoff and OWNER-REVIEW, push both repos, update
-studio-hq PORTFOLIO and OWNER-QUEUE, and tell me the next row.
+studio-hq PORTFOLIO and OWNER-QUEUE, and tell me the next row. Use the installed Claude Code plugins where a row
+matches them (NEXT-SESSION-PROMPT §3); skills are advice, DECISIONS and cited sources win.
 ```
+
+**Plugins (7 Dec 2026):** once the owner adds them on claude.ai (studio-hq HQ-11, ledger P-01), run the one-time plan
+session `ops/prompts/PLUGIN-AUDIT.md` before the next build run; its findings become rows in B, C, E, K and L.
 
 ## 2. Where things stand
 
@@ -29,6 +33,10 @@ H-39 blocked on the owner, K 1/18, M 60/64 with M-05 and M-08 in progress, V 98/
 
 **Branch:** `main` holds all work (D-33): fast-forwarded to `claude/zen-hamilton-kczdm1` at the end of the
 sixty-eighth run, after the checks in §3 passed. Start new branches from `main`.
+
+**Plugin set-up (7 Dec; studio-hq session, no app code changed):** Phase P (9 rows, plugin-assisted audits) added;
+`ops/prompts/PLUGIN-AUDIT.md` (one-time plan session) and a revised `ops/NEXT-SESSION-PROMPT.md` (D-01–D-51, phases W,
+Y, Z, P, feedback inbox, build advice, plugin use per row). P-01 is blocked on the owner adding the plugins (HQ-11).
 
 **Seventy-fourth run (7 Dec; owner asked for a Claude integration guide):**
 - C-27: `ops/guides/CLAUDE-INTEGRATION.md` (Anthropic Console, Supabase projects and CLI, key as a Supabase secret, what sessions build, deploy, EAS public variables). D-51: no model names on everyday screens, a "Suggested" marker, disclosure in consent, privacy policy and E-23 (Apple 5.1.2, Anthropic's usage policy). C-28 added.

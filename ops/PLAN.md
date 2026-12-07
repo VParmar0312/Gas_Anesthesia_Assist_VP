@@ -93,6 +93,10 @@ Every table is in `ops/LEDGER.md` in full. Exit checks are what makes a phase do
 13. **Y** design audit and overhaul once the W screens exist (`ops/design/DESIGN-AUDIT.md`), then **Z** the final
     review (`ops/prompts/FINAL-REVIEW.md`: pack prepared the day before by an ordinary session), then **L**.
 
+14. **P** plugin-assisted audits (owner request, 7 Dec 2026): one plan session with `ops/prompts/PLUGIN-AUDIT.md` as
+    soon as the plugins are on the owner's account (P-01, studio-hq HQ-11); its rows join the phases above in this
+    order.
+
 ## 6. Risks and open questions
 
 | Risk or question | Effect | Mitigation or owner item |

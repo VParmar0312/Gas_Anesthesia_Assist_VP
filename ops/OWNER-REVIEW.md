@@ -14,6 +14,14 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ---
 
+## New, 7 December 2026: Claude Code plugins (5 minutes)
+
+**HQ-11 (studio-hq OWNER-QUEUE)** — add the studio's plugins to your claude.ai account: Customize → Plugins → Add
+marketplace `VParmar0312/studio-hq` (grant the Claude GitHub App access to studio-hq when asked), add its plugins, and
+add expo, supabase, Cloudflare, Security Guidance, typescript-lsp, DeepEval and context7 from the directory. Steps:
+studio-hq `standards/CLAUDE-PLUGINS.md` §2. If not done: sessions work as before without the skills; Phase P stays
+blocked. Then run `ops/prompts/PLUGIN-AUDIT.md` once.
+
 ## Owner priorities (ranked 6 Dec 2026, sixtieth run, by how much each one blocks)
 
 Owner, 6 Dec 2026: EAS is done (D-42); the Anthropic back end (GAS2-20) is in progress; new split textbooks arrive by the next run.

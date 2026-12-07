@@ -31,6 +31,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | W. Case workspace: one case from the first detail to filed | 2 | 15 | In progress |
 | Y. Design audit and overhaul | 1 | 14 | In progress |
 | Z. Final comprehensive review (Claude Fable) | 1 | 4 | In progress |
+| P. Plugin-assisted audits (Claude Code plugins) | 0 | 9 | Not started; 1 blocked |
 
 **Next row:** Phase B, row "B-29b Siri: verify the Apple platform facts in the memo" (in progress)
 
@@ -786,6 +787,26 @@ the original build is done. Prompt and preparation: `ops/prompts/FINAL-REVIEW.md
 | Z-02 Review pack | todo |  | `ops/review-pack/`: inventory, screens, timed flows, metrics, decisions digest, feedback, audit, competitors; by an ordinary session the day before |
 | Z-03 The review run | todo |  | Owner runs the Fable session with the prompt in §3 |
 | Z-04 Follow-through | todo |  | Every finding a row; PLAN §5 updated; owner reviews the top-10 features and redesigns |
+
+### Phase P. Plugin-assisted audits (Claude Code plugins)
+
+Added 2026-12-07 at the owner's request: the studio's Claude Code plugins (studio-hq `standards/CLAUDE-PLUGINS.md`)
+give sessions expert skills for Expo, React Native, Swift (App Intents, widgets), Supabase, security and LLM
+evaluation. Each row below is an audit that turns a skill's advice into measured findings and new rows in the phase
+that owns the work. Skills are advice, not sources: clinical content still needs a textbook or guideline, and no
+skill overrides `ops/DECISIONS.md`. Prompt for the first run: `ops/prompts/PLUGIN-AUDIT.md`.
+
+| Item | Status | Evidence | Notes |
+|---|---|---|---|
+| P-01 Plugins available in Gas sessions | blocked |  | Owner step HQ-11 (studio-hq OWNER-QUEUE): add the `vparmar-studio` marketplace and the directory plugins on claude.ai. Check at session start: the skill list shows `expo`, `react-native-best-practices`, `app-intents` |
+| P-02 Plugin audit plan session | todo |  | Run `ops/prompts/PLUGIN-AUDIT.md` once P-01 is done. Plan only (studio rules §8): fills P-03–P-09 evidence with findings and adds build rows to B, C, E, K, L; no app code changes |
+| P-03 Expo audit: SDK upgrade path, EAS workflows, dev client | todo |  | expo plugin (expo-upgrade, eas-workflows, expo-dev-client, eas-update). Feeds B-06a (SDK 54 to current; 25 audit findings wait on it), B-03b (CI builds), B-29c |
+| P-04 React Native performance baseline and audit | todo |  | Callstack react-native-best-practices and react-navigation. Measure first (JS bundle size from `npx expo export`, cold start on the dev build, list re-renders on the Plan and Log tabs), then list fixes with expected gain; each fix becomes a B row with before and after numbers |
+| P-05 Native Siri design check before B-29c | todo |  | app-intents, swift-concurrency-pro, swiftui-pro skills against `ops/design/SIRI.md`: intent shape, App Group hand-off, Swift 6 concurrency, AppIntentsTesting. Output: changes to SIRI.md and B-29c sub-rows |
+| P-06 Widgets and Live Activity evaluation | todo |  | widgets skill: K-01 (today's cases widget, no PHI on the lock screen) and K-03 (case timer Live Activity); effort and privacy memo for each, then rank (Phase K) |
+| P-07 Security review | todo |  | Security Guidance plugin plus a manual pass over the de-identifier (E-02, E-03), the ACGME web view and read-back (D-13, D-50), local storage, the planned Claude proxy (C rows); compare with `ops/THREAT-MODEL.md`; each finding becomes an L row with severity |
+| P-08 Supabase schema and row-level security review | todo |  | supabase plugin (Postgres best practices) against ADR-003 §4 before C-03 is built: RLS on every table, indexes, migrations; no live project is touched (C-02 is the owner's) |
+| P-09 LLM evaluation harness review | todo |  | DeepEval skills against `npm run eval:plans`, the spoken-case and plan golden sets (D-09): decide adopt, adapt or keep; memo in `ops/adr/`; no synthetic data leaves the repo unless the memo says how |
 
 ### Phase R. Continuous improvement loop
 
