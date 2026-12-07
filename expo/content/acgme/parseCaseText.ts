@@ -222,6 +222,40 @@ const MONITORING: Rule<string>[] = [
   [/\beeg\b/i, "EEG"],
 ];
 
+/**
+ * E-06o: a mention the text rules out does not fill a field ("no a-line", "A-line not needed", "without an arterial
+ * line", "declined a femoral nerve block", "patient refused epidural"). The negating word must stand in the same clause,
+ * at most two words before the mention, or a "not needed / not placed / declined" must follow it. A missing field is
+ * asked for on the screen; a false one reaches the ACGME form, so this errs toward leaving a field out.
+ */
+const NEG_BEFORE =
+  /\b(?:no|not|without|declined?|refused?|refuses|avoid(?:ing)?)\s+(?:[\w/+-]+\s+){0,2}$/i;
+const NEG_AFTER =
+  /^\s*(?:(?:is|was|were|are)\s+)?(?:not\s+(?:needed|required|indicated|planned|necessary|placed|used|available|done)|declined|refused|unavailable|deferred)\b/i;
+
+export function negated(text: string, start: number, end: number): boolean {
+  const clause =
+    text
+      .slice(0, start)
+      .split(/[.;:,\n!?(]/)
+      .pop() ?? "";
+  if (NEG_BEFORE.test(clause)) return true;
+  return NEG_AFTER.test(text.slice(end).split(/[.;:,\n!?)]/)[0]);
+}
+
+/** The first match of `re` in `text` that the text does not rule out (E-06o). */
+function live(re: RegExp, text: string): RegExpExecArray | null {
+  const g = new RegExp(
+    re.source,
+    re.flags.includes("g") ? re.flags : `${re.flags}g`,
+  );
+  for (let m = g.exec(text); m; m = g.exec(text)) {
+    if (!negated(text, m.index, m.index + m[0].length)) return m;
+    if (m[0] === "") g.lastIndex++;
+  }
+  return null;
+}
+
 function firstMatch<T>(
   rules: Rule<T>[],
   text: string,
@@ -237,7 +271,7 @@ function allMatches(rules: Rule<string>[], text: string): [string[], string[]] {
   const values: string[] = [];
   const words: string[] = [];
   for (const [re, value] of rules) {
-    const m = re.exec(text);
+    const m = live(re, text);
     if (m && !values.includes(value)) {
       values.push(value);
       words.push(m[0]);
@@ -263,34 +297,33 @@ export function parseCaseText(
   let rest = clean;
   const anesthesia: AnesthesiaType[] = [];
   const words: string[] = [];
-  const cse = clean.match(CSE);
+  const cse = live(CSE, clean);
   if (cse) {
     anesthesia.push("Combined spinal-epidural");
     words.push(cse[0]);
     rest = blank(blank(blank(rest, CSE), EPIDURAL), SPINAL);
   }
-  const epidural = rest.match(EPIDURAL);
+  const epidural = live(EPIDURAL, rest);
   if (epidural) {
     anesthesia.push("Epidural");
     words.push(epidural[0]);
   }
-  const spinal = rest.match(SPINAL);
+  const spinal = live(SPINAL, rest);
   if (spinal) {
     anesthesia.push("Spinal");
     words.push(spinal[0]);
   }
-  const general = rest.match(GENERAL);
+  const general = live(GENERAL, rest);
   if (general) {
     anesthesia.push("General");
     words.push(general[0]);
   }
-  const mac = rest.match(MAC);
+  const mac = live(MAC, rest);
   if (mac) {
     anesthesia.push("MAC / sedation");
     words.push(mac[0]);
   }
-  BLOCK.lastIndex = 0;
-  const block = BLOCK.exec(rest);
+  const block = live(BLOCK, rest);
   if (block) {
     const after = rest.slice(block.index, block.index + block[0].length + 40);
     const before = rest.slice(Math.max(0, block.index - 25), block.index);
