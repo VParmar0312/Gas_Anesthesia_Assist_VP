@@ -4,7 +4,7 @@
 exists; populate a phase's whole table before starting it; commit and push the ledger at the end of every phase and
 before stopping. Recount with `python3 scripts/ledger.py`.
 
-**Last updated:** 2026-12-06, `claude/gas-2-0-plan-vpqc9l`. Owner decisions D-11–D-20 recorded; the app now builds on the
+**Last updated:** 2026-12-07, `claude/gas-2-0-plan-vpqc9l`. Owner decisions D-11–D-20 recorded; the app now builds on the
 refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carried in (B-26).
 
 ## Summary
@@ -14,7 +14,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | A. Adopt the studio kit | 7 | 7 | Complete |
 | 0. Plan (research and specification) | 8 | 8 | Complete |
 | B. Baseline, design system and UI/UX | 34 | 65 | In progress; 1 blocked |
-| C. Accounts, sync and backend | 1 | 26 | In progress; 1 blocked |
+| C. Accounts, sync and backend | 2 | 28 | In progress; 1 blocked |
 | D. Case log and ACGME filing | 47 | 56 | In progress; 1 blocked |
 | E. Paste-to-plan | 23 | 51 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
@@ -221,7 +221,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | C-24 Anthropic organization set-up: dev and prod workspaces, spend limits, zero-data-retention request | blocked |  | GAS2-20, in progress on the owner's side after GAS2-15: the owner's Anthropic Console account; keys go only in the backend's secret store |
 | C-25 Prompt caching for the shared instructions and content context | todo |  | ADR-005 §5; cache hit rate measured from `usage.cache_read_input_tokens` before and after |
 | C-26 Account identity independent of the Apple team | todo |  | D-27, ADR-004 §4a: users keyed by the backend's own user ID; Sign in with Apple, email and Google stored as linked identities; the Apple `sub` is never a primary or foreign key; a documented path for Apple's transfer identifiers if the app ever moves teams; test |
-| C-27 Owner guide: adding Claude to Gas step by step | todo |  | Owner, 7 Dec 2026: accounts, key in Supabase secrets, what sessions build, deploy, how the AI appears to users |
+| C-27 Owner guide: adding Claude to Gas step by step | done | commit d042b27; ops/guides/CLAUDE-INTEGRATION.md | Owner, 7 Dec 2026: accounts, key in Supabase secrets, what sessions build, deploy, how the AI appears to users Owner steps in Parts 1, 2 and 4; sessions build Part 3 |
 | C-28 How the AI appears: no model names in everyday screens, a consistent "Suggested" marker, honest disclosure in consent, privacy policy and E-23 | todo |  | D-51; Apple 5.1.2 and Anthropic's usage policy for healthcare; product-copy test extended to forbid model names outside consent, privacy and E-23 |
 
 ### Phase D. Case log and ACGME filing
