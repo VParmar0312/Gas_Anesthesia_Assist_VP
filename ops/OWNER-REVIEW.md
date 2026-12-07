@@ -43,6 +43,11 @@ Owner, 6 Dec 2026: EAS is done (D-42); the Anthropic back end (GAS2-20) is in pr
    use the web preview or "Gas (dev)" after sessions and TestFlight every 1–2 weeks. Builds show their commit under
    Today → Preferences, backups & about → About this build. Send feedback with the GitHub "App feedback" form.
 
+   **77th run:** the plan form on a case can fill itself from your pasted or dictated plan (drugs into their sections,
+   destination; "No sux" stays off), and a dictated plan added to a case goes straight on to that. Typing "." in a
+   note also offers your saved phrases. The quick log keeps "N of 7 required fields set" and Save pinned at the bottom
+   of the screen. Today → "Weekly review" shows this week against last, what is owed, what is ready to file, minimums
+   behind pace and the next seven days. Nothing here needs a decision.
    **76th run:** Today → Repeat last now opens the quick log with a copy of your last case (last run it opened the
    old long form; that was my mistake). Press and hold Repeat last to log the copy at once, with Undo. On a case,
    "Write the plan (form)" opens a Capnolog-style plan: sections with drug chips, your own drugs, saved drug sets and

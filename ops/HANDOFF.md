@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-07, seventy-sixth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-07, seventy-seventh run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -45,6 +45,13 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 (`ops/audits/2026-12-07-plugin-audit.md`). New rows: B-37–B-42 (performance; before numbers in each row), L-18–L-26
 (security; high: L-18 de-identifier name shapes, L-20 app lock before the persistent ACGME session). Review notes in
 `ops/THREAT-MODEL.md` §5. Rerun `ops/prompts/PLUGIN-AUDIT.md` in a new session once the plugins show.
+
+**Seventy-seventh run (7 Dec; no owner input, no feedback issues; studio plugins still absent):**
+- W-07 done: "Fill from your pasted or dictated plan" on the plan form (`content/planFormFill.ts`, planform-2026-12-07: library drugs with aliases and short forms, section by clause word else library category, negation as E-06o, destinations). Golden sets `tests/fixtures/plan-form.json` 16/16 (shaped the rules) and `plan-form-heldout.json` 8/12 every field on its one untuned run, 9/12 after three general fixes; it is tuned now, fresh set = W-07b. Attending preferences show on the form. Saved phrases for "." (`gas:phrases:v1`, in the backup).
+- W-09a done: `ScreenFooter` (components/ui) pins content below a Screen's ScrollView; the quick log's required-fields line and Save sit there. 393x852: line y 1231 → 691, Save 1264 → 722; stays in view while scrolling; updates live.
+- W-08 in progress: after "Add to this case", Paste a plan offers "Fill the plan form from it" (`/case-plan?id=…&fill=1`). Walk: dictate with an MRN → checked twice → case → form filled → saved, MRN nowhere. Left: one-tap native speech (W-08a, TestFlight build).
+- W-15 in progress: `content/weeklyReview.ts`, `app/weekly-review.tsx` (Today → "Weekly review · N this week"). Left: logged-but-not-filed needs W-10's filing store.
+- New rows: W-07b (fresh held-out set), W-07c (plan sentences and form lines both on the checklist), W-08a (native on-device speech).
 
 **Seventy-sixth run (7 Dec; no owner input, no feedback issues; studio plugins still absent from the session; worker restarted once mid-run, nothing lost):**
 - Correction of the 75th run: Today's "Repeat last" pushed `/(tabs)/log/new-case?repeat=last` (the old detailed form), not the quick log; the 75th walk read "Save case" on that form as success. Now Log a case and Repeat last open `/(tabs)/log` (QuickLog reads `repeat=last`).
@@ -103,17 +110,17 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 
 **Open with partial sources:** G-03, G-28 (GAS2-25), G-39a. **Blocked:** G-31 (HQ-02), H-39 (GAS2-27), D-33a (GAS2-28).
 
-**Next rows:** W-07 (saved phrases for "."; paste, dictation and board fill the form's sections) → W-09a → W-08 (dictation into the case: mostly done through `into`; add on-device speech) → W-15 (weekly review) → W-14 → W-13 (PLAN §5 step 12); E-06p (held-out negation set, conditionals); M-08 next cases by volume (THA, hip fracture, craniotomy, CABG, VATS, tonsillectomy), each from Jaffe plus the subspecialty text (GUIDE.md §5); M-17; H-28d; D-32f; D-22; B-29c. M-09 as the owner's TestFlight feedback arrives. Phase C after GAS2-20.
+**Next rows:** W-07b (fresh held-out set) → W-07c → W-14 (readability pass) → W-13 (modes); W-08a and W-15's not-filed part wait on a TestFlight build and W-10; then W-08 (dictation into the case: mostly done through `into`; add on-device speech) → W-15 (weekly review) → W-14 → W-13 (PLAN §5 step 12); E-06p (held-out negation set, conditionals); M-08 next cases by volume (THA, hip fracture, craniotomy, CABG, VATS, tonsillectomy), each from Jaffe plus the subspecialty text (GUIDE.md §5); M-17; H-28d; D-32f; D-22; B-29c. M-09 as the owner's TestFlight feedback arrives. Phase C after GAS2-20.
 
 **Owner side, in progress:** GAS2-20 (Anthropic); GAS2-27 (unlabeled frames); the textbook upload. Do not ask.
 **Content review:** `ops/TESTFLIGHT-REVIEW.md` (126 items).
 
-## 3. Starting checks (expected 2026-12-07, end of the seventy-sixth run)
+## 3. Starting checks (expected 2026-12-07, end of the seventy-seventh run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 627 of 627 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 636 of 636 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
@@ -126,8 +133,9 @@ npm run eval:plans -- plan-heldout4.json   # 24 of 24 every field (tuned, E-06n;
 npm run eval:deid              # 252/252, covered 196/196, 0 false positives
 npm run eval:board             # 42/42 identifiers, 41/41 procedure words (set 1; set 2 34/34, 40/40 in tests/board-golden.test.ts)
 # negation set (E-06o): tests/negation-golden.test.ts, 23 of 24 all fields (tuned; first run 6 of 24)
+# plan-form fill (W-07): tests/plan-form-golden.test.ts, set 1 16/16, held-out 9/12 (first run 8/12; tuned, W-07b)
 cd ..
-python3 scripts/ledger.py summary   # 380 / 667 (7 Dec, 76th run)
+python3 scripts/ledger.py summary   # 382 / 670 (7 Dec, 77th run)
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
@@ -168,6 +176,8 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
   `scripts/ledger.py`.
 
 ## 6. Lessons learned
+
+- 2026-12-07 (77th): when the rules are written in the same sitting as the golden answers, a perfect first score (16/16) only shows the rules fit that set; write the held-out set after the rules and report its one untuned run (8/12). Walk whole flows, not single screens: the dictation walk showed Paste a plan runs its own identifier check (by design) and that the plan's sentences and the form's lines both reach the checklist (W-07c). A pinned footer belongs outside the ScrollView (`ScreenFooter`); measure its y before and after at 393x852.
 
 - 2026-12-07 (76th): a walk must check where a button lands, not only that a button with the expected words appears: the 75th walk accepted "Save case" on the old long form as the quick log. Assert the URL and a marker unique to the target screen. A new store needs three more edits to be safe: `services/data.ts`, the backup format (`content/workspaceBackup.ts`, optional field so older files still restore) and the export/restore in `about.tsx`. Anything saved for reuse across cases (templates, sets) must drop per-patient sections; the walk caught a template carrying a weight to the next case.
 

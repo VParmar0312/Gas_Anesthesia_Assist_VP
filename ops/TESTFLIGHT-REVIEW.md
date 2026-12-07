@@ -11,6 +11,9 @@ the source, and write the result in the last column. Answers move to `ops/DECISI
 **Status on 3 December 2026 (fortieth run):** 67 items. Phase V (verification of every v1 drug, calculator and protocol against the
 textbooks, 98 ledger rows) adds items here as each row is done.
 
+**77th run (7 December 2026):** no clinical content changed. The plan-form fill reads drug names (library names,
+aliases and short forms such as roc, sux, sevo) out of the resident's own plan; it adds no dose or advice.
+
 **76th run (7 December 2026):** no clinical wording or value changed. New: the plan form on a case (item 126)
 groups the drug library's own names into plan sections; please judge the grouping.
 
