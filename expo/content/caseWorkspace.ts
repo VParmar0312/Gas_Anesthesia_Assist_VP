@@ -8,7 +8,7 @@
  */
 import { AcgmeCase, caseProblems } from "./acgme/caseModel";
 import { isAcgmeCases } from "./acgme/quickLog";
-import type { PlannedCase } from "./acgme/board";
+import { parseBoardLine, planFromLines, PlannedCase } from "./acgme/board";
 import { CaseChecklist } from "./caseChecklists";
 
 export type CaseStatus = "planned" | "prepared" | "done" | "ready" | "filed";
@@ -221,4 +221,40 @@ export function isGasCases(v: unknown): v is GasCase[] {
         Array.isArray(c.history),
     )
   );
+}
+
+/**
+ * W-03: start a case from one short input: a case name ("lap chole"), a board line ("0730 TKA spinal Dr. A") or text
+ * that names an attending. The text is read with the board parser (names before the age and identifiers are dropped,
+ * D-32b), and every setup it matches adds its checklist. Returns null when nothing usable remains.
+ */
+export function startFromText(
+  text: string,
+  date: string,
+  defaults: { yearInProgram: 1 | 2 | 3 | 4; site: string },
+  attendings: string[],
+  id: string,
+  now: Date,
+  checklistFor: (setupId: string) => CaseChecklist | undefined,
+  setupTitle: (setupId: string) => string,
+  matchSetups: (label: string) => string[],
+): { case: GasCase; removed: number } | null {
+  const line = parseBoardLine(text, attendings);
+  if (!line) return null;
+  const [planned] = planFromLines([line], date, defaults);
+  let c = newCase(
+    id,
+    planned.draft,
+    line.attending ? "attending" : "name",
+    `started from "${line.label}"`,
+    now,
+  );
+  for (const setupId of matchSetups(line.label)) {
+    const list = checklistFor(setupId);
+    if (list) c = addChecklist(c, list, setupTitle(setupId), now).case;
+  }
+  return {
+    case: { ...c, status: deriveStatus(c) },
+    removed: line.findings.length,
+  };
 }

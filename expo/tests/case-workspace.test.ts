@@ -10,10 +10,12 @@ import {
   newCase,
   owed,
   removeSource,
+  startFromText,
   toggleCaseItem,
 } from "../content/caseWorkspace";
 import { planFromLines, parseBoard } from "../content/acgme/board";
 import { checklistFor } from "../content/caseChecklists";
+import { checklistsForLabel } from "../content/boardChecklists";
 
 const now = new Date("2026-12-07T18:00:00Z");
 const planned = planFromLines(
@@ -106,5 +108,44 @@ test("the validator rejects damaged records", () => {
         checklist: [{ text: "x", done: "no", phase: "p", from: "setup" }],
       },
     ]),
+  );
+});
+
+test("W-03: a case name, a board line or an attending starts a case with its checklists; identifiers are dropped", () => {
+  const deps = [
+    (id: string) => checklistFor(id),
+    (id: string) => id.replace("setup-", ""),
+    (label: string) => checklistsForLabel(label).map((k) => k.setupId),
+  ] as const;
+  const d = { yearInProgram: 1 as const, site: "Main OR" };
+  const a = startFromText(
+    "Repeat C-section",
+    "2026-12-08",
+    d,
+    [],
+    "case-1",
+    now,
+    ...deps,
+  )!;
+  assert.deepEqual(a.case.setupIds, ["setup-cesarean"]);
+  assert.equal(a.case.checklist.length, 30);
+  assert.equal(a.case.status, "prepared");
+  const b = startFromText(
+    "0730 Jane Doe 67 yo F TKA spinal Okafor",
+    "2026-12-08",
+    d,
+    ["Okafor"],
+    "case-2",
+    now,
+    ...deps,
+  )!;
+  assert.equal(b.case.draft.attending, "Okafor");
+  assert.equal(b.case.history[0].input, "attending");
+  assert.ok(b.removed >= 1);
+  assert.ok(!JSON.stringify(b.case).includes("Jane"));
+  assert.ok(b.case.setupIds.includes("setup-total-knee-arthroplasty"));
+  assert.equal(
+    startFromText("   ", "2026-12-08", d, [], "case-3", now, ...deps),
+    null,
   );
 });
