@@ -1,7 +1,7 @@
 /**
  * W-03, W-04, W-05: one case. Tool view first: what it is, what is still owed for ACGME, then the merged checklist
  * (setups, the resident's plan, attending preferences, their own items) grouped by phase in the M-10 colours, with
- * ticks saved on the case. "Add to this case" takes a pasted plan, a dictation, one of My checklists, the attending's
+ * ticks saved on the case. W-07: the plan form opens from here (app/case-plan.tsx). "Add to this case" takes a pasted plan, a dictation, one of My checklists, the attending's
  * preferences or a typed item; each input says what it added and can be undone from "What was added".
  */
 import React, { useState } from "react";
@@ -163,6 +163,12 @@ export default function CaseScreen() {
       ))}
 
       <Heading>Add to this case</Heading>
+      <Button
+        title={c.planForm ? "Open the plan form" : "Write the plan (form)"}
+        onPress={() =>
+          router.push({ pathname: "/case-plan", params: { id: c.id } })
+        }
+      />
       <Field label="An item of your own" value={item} onChange={setItem} />
       {attending ? (
         <Choice

@@ -1,0 +1,259 @@
+/**
+ * W-07: the plan form inside a case. Sections in the Capnolog order with chips and notes; drug chips come from Gas's
+ * drug library and the resident's own; a section's drugs can be saved as a set and reused. Typing "." and a word in a
+ * note offers one of My checklists and adds it to the case. Saving keeps the case's "Your plan" items in step with the
+ * form. Typed text is de-identified on this phone before it is kept (D-07).
+ */
+import React, { useState } from "react";
+import { View } from "react-native";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import {
+  AsyncButton,
+  Button,
+  Card,
+  Field,
+  Heading,
+  Notice,
+  Screen,
+  Txt,
+} from "../components/ui";
+import {
+  acgmeCaseStore,
+  attendingPrefsStore,
+  drugSetStore,
+  myChecklistStore,
+  useStore,
+  workspaceStore,
+} from "../services/data";
+import {
+  addCustomChip,
+  applyDrugSet,
+  dotMatches,
+  dotQuery,
+  emptyPlanForm,
+  PLAN_SECTIONS,
+  PlanForm,
+  PlanSection,
+  PlanSectionId,
+  saveDrugSet,
+  sectionChips,
+  setNote,
+  stripDot,
+  toggleChip,
+} from "../content/planForm";
+import {
+  addMyChecklist,
+  applyPlanForm,
+  caseStaff,
+  GasCase,
+} from "../content/caseWorkspace";
+import { staffNames } from "../content/acgme/quickLog";
+import { describeFindings, Finding } from "../utils/deidentify";
+
+export default function CasePlan() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const router = useRouter();
+  const { data: cases, loaded } = useStore(workspaceStore);
+  const { data: logged } = useStore(acgmeCaseStore);
+  const { data: prefs } = useStore(attendingPrefsStore);
+  const { data: lists } = useStore(myChecklistStore);
+  const { data: sets } = useStore(drugSetStore);
+  const c = cases.find((x) => x.id === id);
+  const [form, setForm] = useState<PlanForm>();
+  const [notes, setNotes] = useState<Partial<Record<PlanSectionId, string>>>();
+  const [own, setOwn] = useState<Partial<Record<PlanSectionId, string>>>({});
+  const [setName, setSetName] = useState<
+    Partial<Record<PlanSectionId, string>>
+  >({});
+  const [message, setMessage] = useState("");
+  if (!c)
+    return (
+      <Screen title="Plan" back>
+        <Txt>{loaded ? "This case is no longer saved." : "Loading…"}</Txt>
+      </Screen>
+    );
+  const f = form ?? c.planForm ?? emptyPlanForm(new Date());
+  const typed = notes ?? { ...(c.planForm?.notes ?? {}) };
+  const staff = [...staffNames(logged, c.draft), ...caseStaff(cases, prefs)];
+  const saveCase = (g: (x: GasCase) => GasCase) =>
+    workspaceStore.update((v) => v.map((x) => (x.id === c.id ? g(x) : x)));
+  const removedLine = (found: Finding[]) =>
+    found.length ? ` Removed on this phone: ${describeFindings(found)}.` : "";
+
+  const section = (s: PlanSection) => {
+    const on = new Set((f.chips[s.id] ?? []).map((x) => x.toLowerCase()));
+    const note = typed[s.id] ?? "";
+    const q = dotQuery(note);
+    const offers = q ? dotMatches(q, lists) : [];
+    const mySets = sets.filter((x) => x.section === s.id);
+    return (
+      <Card key={s.id}>
+        <Heading>{s.title}</Heading>
+        <Txt muted size={13}>
+          {s.hint}
+        </Txt>
+        {sectionChips(f, s.id).length ? (
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+            {sectionChips(f, s.id).map((chip) => (
+              <Button
+                key={chip}
+                subtle
+                title={chip}
+                label={`${s.title}: ${chip}`}
+                selected={on.has(chip.toLowerCase())}
+                onPress={() => setForm(toggleChip(f, s.id, chip, new Date()))}
+              />
+            ))}
+          </View>
+        ) : null}
+        {s.drugs ? (
+          <>
+            {mySets.map((set) => (
+              <Button
+                key={set.id}
+                subtle
+                title={`Use my set: ${set.name}`}
+                onPress={() => setForm(applyDrugSet(f, set, new Date()))}
+              />
+            ))}
+            <Field
+              label={`Add a drug to ${s.title}`}
+              value={own[s.id] ?? ""}
+              onChange={(v) => setOwn({ ...own, [s.id]: v })}
+            />
+            <Button
+              subtle
+              title="Add"
+              label={`Add to ${s.title}`}
+              onPress={() => {
+                const r = addCustomChip(
+                  f,
+                  s.id,
+                  own[s.id] ?? "",
+                  staff,
+                  new Date(),
+                );
+                setForm(r.form);
+                setOwn({ ...own, [s.id]: "" });
+                setMessage(removedLine(r.removed).trim());
+              }}
+            />
+            {(f.chips[s.id] ?? []).length ? (
+              <>
+                <Field
+                  label="Save these as a set named"
+                  value={setName[s.id] ?? ""}
+                  onChange={(v) => setSetName({ ...setName, [s.id]: v })}
+                />
+                <AsyncButton
+                  title="Save the set"
+                  action={async () => {
+                    let ok = false;
+                    await drugSetStore.update((all) => {
+                      const r = saveDrugSet(
+                        all,
+                        setName[s.id] ?? "",
+                        s.id,
+                        f.chips[s.id] ?? [],
+                        staff,
+                        `set-${Date.now()}`,
+                        new Date(),
+                      );
+                      ok = r.saved;
+                      return r.all;
+                    });
+                    if (!ok) throw Error("Name the set first.");
+                    setSetName({ ...setName, [s.id]: "" });
+                    setMessage(`Saved the ${s.title} set.`);
+                  }}
+                />
+              </>
+            ) : null}
+          </>
+        ) : (
+          <Field
+            label={s.id === "notes" ? "Your notes" : `${s.title} note`}
+            value={note}
+            onChange={(v) => setNotes({ ...typed, [s.id]: v })}
+            multiline
+          />
+        )}
+        {offers.map((l) => (
+          <AsyncButton
+            key={l.id}
+            title={`Add my checklist “${l.title}”`}
+            action={async () => {
+              let n = 0;
+              await saveCase((x) => {
+                const r = addMyChecklist(x, l, new Date());
+                n = r.added;
+                return r.case;
+              });
+              setNotes({ ...typed, [s.id]: stripDot(note) });
+              setMessage(
+                n
+                  ? `Added ${n} items from “${l.title}” to the case.`
+                  : `Everything in “${l.title}” is already on the case.`,
+              );
+            }}
+          />
+        ))}
+      </Card>
+    );
+  };
+
+  const save = async () => {
+    const now = new Date();
+    let next = f;
+    const found: Finding[] = [];
+    for (const s of PLAN_SECTIONS) {
+      if (s.drugs) continue;
+      const r = setNote(next, s.id, typed[s.id] ?? "", staff, now);
+      next = r.form;
+      found.push(...r.removed);
+    }
+    let added = 0;
+    let removed = 0;
+    await saveCase((x) => {
+      const r = applyPlanForm(x, next, now);
+      added = r.added;
+      removed = r.removed;
+      return r.case;
+    });
+    setForm(next);
+    setNotes({ ...next.notes });
+    setMessage(
+      `Plan saved: ${added} added to the checklist${removed ? `, ${removed} removed` : ""}.${removedLine(found)}`,
+    );
+  };
+
+  // Unsaved edits are named above Save so leaving the screen is never a silent loss.
+  const dirty =
+    JSON.stringify(f.chips) !== JSON.stringify(c.planForm?.chips ?? {}) ||
+    PLAN_SECTIONS.some(
+      (s) =>
+        !s.drugs &&
+        (typed[s.id] ?? "").trim() !== (c.planForm?.notes[s.id] ?? ""),
+    );
+  return (
+    <Screen
+      title="Plan"
+      subtitle={`${c.draft.procedure ?? "Case"} · ${c.draft.date}`}
+      back
+    >
+      {message ? <Notice>{message}</Notice> : null}
+      <Txt muted size={13}>
+        No names, dates of birth or record numbers; anything that looks like one
+        is removed on this phone when you save.
+      </Txt>
+      {PLAN_SECTIONS.map(section)}
+      {dirty ? <Txt bold>Not saved yet</Txt> : null}
+      <AsyncButton title="Save the plan" action={save} />
+      <Button
+        subtle
+        title="Back to the case"
+        onPress={() => router.replace(`/case/${c.id}`)}
+      />
+    </Screen>
+  );
+}
