@@ -15,7 +15,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | 0. Plan (research and specification) | 8 | 8 | Complete |
 | B. Baseline, design system and UI/UX | 34 | 71 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 2 | 28 | In progress; 1 blocked |
-| D. Case log and ACGME filing | 47 | 56 | In progress; 1 blocked |
+| D. Case log and ACGME filing | 48 | 57 | In progress; 1 blocked |
 | E. Paste-to-plan | 24 | 53 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
 | G. Calculators | 43 | 46 | In progress; 1 blocked |
@@ -28,7 +28,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | R. Continuous improvement loop | 1 | 4 | In progress |
 | K. Further ideation (evaluate and rank) | 1 | 18 | In progress |
 | L. Hardening and release | 0 | 26 | Not started; 2 blocked |
-| W. Case workspace: one case from the first detail to filed | 5 | 16 | In progress |
+| W. Case workspace: one case from the first detail to filed | 6 | 16 | In progress |
 | Y. Design audit and overhaul | 1 | 14 | In progress |
 | Z. Final comprehensive review (Claude Fable) | 1 | 4 | In progress |
 | P. Plugin-assisted audits (Claude Code plugins) | 0 | 9 | In progress; 1 blocked |
@@ -283,7 +283,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | D-34a Case-list import from a file or PDF | done | commit a28c78d; expo/features/CaseImport.tsx; Playwright on the web export: synthetic 2-row CSV chosen → "2 to add · 0 skipped"; .ics refused "not a CSV" | D-19 (2026-12-01): paste import works today; picking a CSV or PDF needs expo-document-picker and on-device PDF text extraction (development client, B-03c) CSV and TSV only; PDF split to D-34b (D-19) |
 | D-34b Case-list import from a PDF | todo |  | D-19 (2026-12-06, 67th): split from D-34a, which reads CSV and tab-separated files; a PDF needs on-device text extraction (PDFKit through a local Expo module, or pdf.js on the web) and a table-shape golden set before it is offered; the picker refuses PDFs with what to do instead |
 | D-35 Export: CSV, JSON and credentialing PDF | done | commit ca12d06; expo/content/acgme/exportCases.ts; tests/export-cases.test.ts (4); Playwright downloads checked | CSV formula escaping kept from refurb PDF via printable HTML; native PDF is D-35a |
-| D-35a Restore the case log from its JSON backup | todo |  | D-19 (2026-12-07, 75th): Log → Export writes a full JSON backup (`gas-acgme-cases` v1) but nothing in the app reads it back |
+| D-35a Restore the case log from its JSON backup | done | commit 27a85c3; readBackup accepts gas-acgme-cases v1; tests/workspace-backup.test.ts "the case log backup" | D-19 (2026-12-07, 75th): Log → Export writes a full JSON backup (`gas-acgme-cases` v1) but nothing in the app reads it back Merged by caseId; existing cases kept. 75th run |
 | D-35a Native PDF of the credentialing summary | done | commit 78e56f3; expo/features/ExportCases.tsx; tests/pick-text.test.ts "the credentialing summary prints natively…" | expo-print is a native module: add with the development client (B-03c); the printable HTML works today Native print sheet not yet run on a phone (needs the next EAS build with expo-print); web path unchanged, e2e 12/12 |
 | D-36 Graduation export prompt | done | commit e55a1ab; graduationPrompt (tests/graduation.test.ts); Playwright: reminder at 60 days, cleared by export | ACGME logs become view-only after archival |
 | D-37 Desktop extension specification | done | `ops/adr/ADR-001-acgme-filing.md` §8 | Build decision is row K-09 |
@@ -763,7 +763,7 @@ to-do, calculators, attending preferences, plan, ACGME entry, filing) and learne
 | W-13 Use modes: Logger, Planner, Power user, Learner | todo |  | Onboarding question sets Today layout and Quick/In-depth defaults; nothing hidden |
 | W-14 Readability pass: Tool view first on every content page, measured | todo |  | Key points, bullets of two lines or less, number chips; a check flags Tool-view blocks over 40 words (with M-12, B-15) |
 | W-15 Weekly review | todo |  | Ready to file, owed fields, logged-but-not-filed, pace (Capnolog notices) |
-| W-16 Case records, My checklists and attending preferences in the backup export and import | todo |  | D-19 (2026-12-07, 75th): Today → Preferences, backups & about exports and imports the case log only; `gas:cases-workspace:v1`, `gas:my-checklists:v1` and `gas:attending-prefs:v1` are lost with the phone (delete-all already clears them) |
+| W-16 Case records, My checklists and attending preferences in the backup export and import | done | commit 27a85c3; expo/content/workspaceBackup.ts; tests/workspace-backup.test.ts (3); Today → Preferences, backups & about; web walk: export, wipe, restore 1 added, again 0 added | D-19 (2026-12-07, 75th): Today → Preferences, backups & about exports and imports the case log only; `gas:cases-workspace:v1`, `gas:my-checklists:v1` and `gas:attending-prefs:v1` are lost with the phone (delete-all already clears them) gas-workspace v1; merge by id, never overwrites. 75th run |
 
 ### Phase Y. Design audit and overhaul
 
