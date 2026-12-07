@@ -1,0 +1,29 @@
+/**
+ * W-14: Tool-view readability, measured (npm run readability). Baseline on 7 Dec 2026 (78th run), counted as
+ * app/library/[id].tsx renders Quick view: 643 pages, 12,614 blocks, 251 over 40 words on 132 pages (summary 76,
+ * quick 124, glance 10, checklist 41). The ceilings below may only go down.
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  readabilityReport,
+  toolViewBlocks,
+  words,
+  WORD_LIMIT,
+} from "../content/readability";
+
+test("word count ignores punctuation and counts numbers with units as words", () => {
+  assert.equal(words("Propofol 2 mg/kg — titrate."), 4);
+  assert.equal(words("  "), 0);
+  assert.equal(WORD_LIMIT, 40);
+});
+
+test("Tool-view blocks over 40 words do not increase", () => {
+  const r = readabilityReport(toolViewBlocks());
+  assert.ok(r.pages >= 643, `pages ${r.pages}`);
+  assert.ok(r.over <= 251, `over ${r.over}`);
+  assert.ok(r.byKind.summary.over <= 76);
+  assert.ok(r.byKind.quick.over <= 124);
+  assert.ok(r.byKind.glance.over <= 10);
+  assert.ok(r.byKind.checklist.over <= 41);
+});
