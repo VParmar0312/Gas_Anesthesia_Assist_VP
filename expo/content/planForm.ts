@@ -337,3 +337,96 @@ export function isDrugSets(v: unknown): v is DrugSet[] {
     )
   );
 }
+
+/** W-07: a whole plan form saved under a name ("Lap chole, Okafor"), to start the next case's plan from. */
+export interface PlanTemplate {
+  id: string;
+  name: string;
+  chips: PlanForm["chips"];
+  notes: PlanForm["notes"];
+  updatedAt: string;
+}
+
+export const MAX_TEMPLATES = 50;
+
+/** Sections that describe one patient; a template never keeps them, so one patient's facts never reach the next case. */
+export const PATIENT_SECTIONS: PlanSectionId[] = ["patient", "history"];
+
+const withoutPatient = <T>(r: Partial<Record<PlanSectionId, T>>) =>
+  Object.fromEntries(
+    Object.entries(r).filter(
+      ([k]) => !PATIENT_SECTIONS.includes(k as PlanSectionId),
+    ),
+  ) as Partial<Record<PlanSectionId, T>>;
+
+/**
+ * Saves the form as a template without its patient sections; the same name replaces the old one. A name or form with
+ * nothing to keep saves nothing.
+ */
+export function savePlanTemplate(
+  all: PlanTemplate[],
+  name: string,
+  form: PlanForm,
+  staff: string[],
+  id: string,
+  now: Date,
+): { all: PlanTemplate[]; saved: boolean } {
+  const n = deidentify(name.trim().slice(0, MAX_CHIP), staff).clean.trim();
+  const chips = withoutPatient(form.chips);
+  const notes = withoutPatient(form.notes);
+  const empty =
+    !Object.values(chips).some((c) => c?.length) &&
+    !Object.values(notes).some((t) => t?.trim());
+  if (!n || empty) return { all, saved: false };
+  const have = all.find((t) => t.name.toLowerCase() === n.toLowerCase());
+  const tpl: PlanTemplate = {
+    id: have?.id ?? id,
+    name: have?.name ?? n,
+    chips,
+    notes,
+    updatedAt: iso(now),
+  };
+  if (have) return { all: all.map((t) => (t === have ? tpl : t)), saved: true };
+  if (all.length >= MAX_TEMPLATES) return { all, saved: false };
+  return { all: [...all, tpl], saved: true };
+}
+
+/**
+ * Starts from a template: its chips are switched on alongside any already on, and its notes fill only the sections
+ * whose note is still blank (nothing the resident typed is overwritten).
+ */
+export function applyPlanTemplate(
+  form: PlanForm,
+  tpl: PlanTemplate,
+  now: Date,
+): PlanForm {
+  const chips = { ...form.chips };
+  for (const [k, add] of Object.entries(tpl.chips)) {
+    const id = k as PlanSectionId;
+    const have = chips[id] ?? [];
+    const lower = new Set(have.map((c) => c.toLowerCase()));
+    chips[id] = [
+      ...have,
+      ...(add ?? []).filter((c) => !lower.has(c.toLowerCase())),
+    ].slice(0, MAX_CHIPS);
+  }
+  const notes = { ...form.notes };
+  for (const [k, t] of Object.entries(tpl.notes)) {
+    const id = k as PlanSectionId;
+    if (!notes[id]?.trim() && t) notes[id] = t;
+  }
+  return { chips, notes, updatedAt: iso(now) };
+}
+
+export function isPlanTemplates(v: unknown): v is PlanTemplate[] {
+  return (
+    Array.isArray(v) &&
+    v.every(
+      (t) =>
+        t &&
+        typeof t.id === "string" &&
+        typeof t.name === "string" &&
+        isPlanForm({ chips: t.chips, notes: t.notes, updatedAt: t.updatedAt }),
+    )
+  );
+}

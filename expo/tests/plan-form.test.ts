@@ -185,3 +185,43 @@ test("drug sets save per section, replace by name, and switch their chips on", (
   f = applyDrugSet(f, all[0], now);
   assert.deepEqual(f.chips.induction, ["Ketamine", "Rocuronium"]);
 });
+
+test("plan templates save the whole form and never overwrite a typed note", async () => {
+  const { savePlanTemplate, applyPlanTemplate, isPlanTemplates } =
+    await import("../content/planForm");
+  let f = toggleChip(emptyPlanForm(now), "induction", "Propofol", now);
+  f = setNote(f, "intro", "Lap chole, healthy adult", [], now).form;
+  f = setNote(f, "notes", "Okafor likes a 6.5 tube", ["Okafor"], now).form;
+  f = setNote(f, "patient", "80 kg", [], now).form;
+  f = toggleChip(f, "history", "Cardiac", now);
+  assert.equal(
+    savePlanTemplate(
+      [],
+      "Only patient",
+      setNote(emptyPlanForm(now), "patient", "80 kg", [], now).form,
+      [],
+      "tp",
+      now,
+    ).saved,
+    false,
+  );
+  assert.equal(
+    savePlanTemplate([], "Empty", emptyPlanForm(now), [], "t0", now).saved,
+    false,
+  );
+  const { all } = savePlanTemplate([], "Lap chole", f, [], "t1", now);
+  assert.equal(all.length, 1);
+  assert.ok(isPlanTemplates(all));
+  // One patient's facts never reach the next case.
+  assert.equal(all[0].notes.patient, undefined);
+  assert.equal(all[0].chips.history, undefined);
+  let g = toggleChip(emptyPlanForm(now), "induction", "Etomidate", now);
+  g = setNote(g, "intro", "Lap chole, OSA", [], now).form;
+  g = applyPlanTemplate(g, all[0], now);
+  assert.deepEqual(g.chips.induction, ["Etomidate", "Propofol"]);
+  assert.equal(g.notes.intro, "Lap chole, OSA");
+  assert.equal(g.notes.notes, "Okafor likes a 6.5 tube");
+  const again = savePlanTemplate(all, "lap chole", g, [], "t2", now);
+  assert.equal(again.all.length, 1);
+  assert.equal(again.all[0].id, "t1");
+});

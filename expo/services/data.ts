@@ -9,7 +9,12 @@ import { InboxItem, isInbox } from "../content/acgme/siriInbox";
 import { AiConsent, isAiConsents } from "../content/aiConsent";
 import { isMyChecklists, MyChecklist } from "../content/myChecklists";
 import { GasCase, isGasCases } from "../content/caseWorkspace";
-import { DrugSet, isDrugSets } from "../content/planForm";
+import {
+  DrugSet,
+  isDrugSets,
+  isPlanTemplates,
+  PlanTemplate,
+} from "../content/planForm";
 import {
   PediatricSession,
   isPediatricSession,
@@ -105,6 +110,13 @@ export const drugSetStore = new Store<DrugSet[]>(
   "gas:drug-sets:v1",
   [],
   isDrugSets,
+);
+/** W-07: whole plan forms saved as templates (de-identified). */
+export const planTemplateStore = new Store<PlanTemplate[]>(
+  AsyncStorage,
+  "gas:plan-templates:v1",
+  [],
+  isPlanTemplates,
 );
 /** M-14: the resident's own checklists (de-identified text only; never patient data). */
 export const myChecklistStore = new Store<MyChecklist[]>(

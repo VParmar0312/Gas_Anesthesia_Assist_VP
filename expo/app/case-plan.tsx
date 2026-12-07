@@ -22,12 +22,14 @@ import {
   attendingPrefsStore,
   drugSetStore,
   myChecklistStore,
+  planTemplateStore,
   useStore,
   workspaceStore,
 } from "../services/data";
 import {
   addCustomChip,
   applyDrugSet,
+  applyPlanTemplate,
   dotMatches,
   dotQuery,
   emptyPlanForm,
@@ -36,6 +38,7 @@ import {
   PlanSection,
   PlanSectionId,
   saveDrugSet,
+  savePlanTemplate,
   sectionChips,
   setNote,
   stripDot,
@@ -58,6 +61,8 @@ export default function CasePlan() {
   const { data: prefs } = useStore(attendingPrefsStore);
   const { data: lists } = useStore(myChecklistStore);
   const { data: sets } = useStore(drugSetStore);
+  const { data: templates } = useStore(planTemplateStore);
+  const [tplName, setTplName] = useState("");
   const c = cases.find((x) => x.id === id);
   const [form, setForm] = useState<PlanForm>();
   const [notes, setNotes] = useState<Partial<Record<PlanSectionId, string>>>();
@@ -246,9 +251,67 @@ export default function CasePlan() {
         No names, dates of birth or record numbers; anything that looks like one
         is removed on this phone when you save.
       </Txt>
+      {templates.length ? <Heading>Start from my template</Heading> : null}
+      {templates.map((tpl) => (
+        <Button
+          key={tpl.id}
+          subtle
+          title={tpl.name}
+          label={`Start from my template ${tpl.name}`}
+          onPress={() => {
+            // Typed notes not saved yet count as the resident's own and are kept.
+            const merged = applyPlanTemplate(
+              { ...f, notes: { ...f.notes, ...typed } },
+              tpl,
+              new Date(),
+            );
+            setForm(merged);
+            setNotes({ ...merged.notes });
+            setMessage(`Added “${tpl.name}”. Notes you had typed were kept.`);
+          }}
+        />
+      ))}
       {PLAN_SECTIONS.map(section)}
       {dirty ? <Txt bold>Not saved yet</Txt> : null}
       <AsyncButton title="Save the plan" action={save} />
+      <Field
+        label="Save this plan as a template named"
+        value={tplName}
+        onChange={setTplName}
+      />
+      <AsyncButton
+        title="Save the template"
+        action={async () => {
+          const now = new Date();
+          // Notes are de-identified exactly as "Save the plan" does before the template keeps them.
+          const form = PLAN_SECTIONS.reduce(
+            (g, s) =>
+              s.drugs
+                ? g
+                : setNote(g, s.id, typed[s.id] ?? "", staff, now).form,
+            f,
+          );
+          let ok = false;
+          await planTemplateStore.update((all) => {
+            const r = savePlanTemplate(
+              all,
+              tplName,
+              form,
+              staff,
+              `tpl-${Date.now()}`,
+              now,
+            );
+            ok = r.saved;
+            return r.all;
+          });
+          if (!ok)
+            throw Error("Name the template and fill at least one section.");
+          setTplName("");
+          setMessage(
+            "Template saved without the patient and history sections. It is offered at the top of every plan.",
+          );
+        }}
+      />
       <Button
         subtle
         title="Back to the case"

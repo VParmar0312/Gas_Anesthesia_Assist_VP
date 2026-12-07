@@ -128,3 +128,19 @@ test("W-07: drug sets travel in the workspace backup; an old backup without them
   bad.drugSets[0].section = "nope";
   assert.throws(() => readBackup(JSON.stringify(bad)), /drug sets/);
 });
+
+test("W-07: plan templates travel in the workspace backup", () => {
+  const now = new Date("2026-12-07T12:00:00Z");
+  const tpl = {
+    id: "t1",
+    name: "Lap chole",
+    chips: { induction: ["Propofol"] },
+    notes: { intro: "Lap chole" },
+    updatedAt: now.toISOString(),
+  };
+  const back = readBackup(workspaceJson([], [], [], now, [], [tpl]));
+  if (back.kind === "workspace") assert.deepEqual(back.planTemplates, [tpl]);
+  const bad = JSON.parse(workspaceJson([], [], [], now, [], [tpl]));
+  bad.planTemplates[0].chips = { nope: ["x"] };
+  assert.throws(() => readBackup(JSON.stringify(bad)), /plan templates/);
+});
