@@ -43,6 +43,10 @@ Owner, 6 Dec 2026: EAS is done (D-42); the Anthropic back end (GAS2-20) is in pr
    use the web preview or "Gas (dev)" after sessions and TestFlight every 1–2 weeks. Builds show their commit under
    Today → Preferences, backups & about → About this build. Send feedback with the GitHub "App feedback" form.
 
+   **78th run:** on a case whose plan form is saved, "Keep only the form's lines" drops the plan sentences the form
+   already says (Undo puts them back). Block pages show the shared "Choosing the local anesthetic" panel as five
+   bullets, same words. A new check counts long text blocks (208 left over 40 words); shortening them is next, with
+   sources. Nothing here needs a decision.
    **77th run:** the plan form on a case can fill itself from your pasted or dictated plan (drugs into their sections,
    destination; "No sux" stays off), and a dictated plan added to a case goes straight on to that. Typing "." in a
    note also offers your saved phrases. The quick log keeps "N of 7 required fields set" and Save pinned at the bottom

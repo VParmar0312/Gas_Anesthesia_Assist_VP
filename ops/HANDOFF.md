@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-07, seventy-seventh run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-07, seventy-eighth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -45,6 +45,11 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 (`ops/audits/2026-12-07-plugin-audit.md`). New rows: B-37–B-42 (performance; before numbers in each row), L-18–L-26
 (security; high: L-18 de-identifier name shapes, L-20 app lock before the persistent ACGME session). Review notes in
 `ops/THREAT-MODEL.md` §5. Rerun `ops/prompts/PLUGIN-AUDIT.md` in a new session once the plugins show.
+
+**Seventy-eighth run (7 Dec; no owner input, no feedback issues; studio plugins still absent):**
+- W-07b done: fresh held-out plan-form set 2 (`tests/fixtures/plan-form-heldout2.json`, 16 plans written before any rule change): 13/16 untuned, 15/16 after general rules (heading lines carry to bullets under them; "keep … on" is maintenance; "same day" destination; vasopressin "vaso"). Floors in `tests/plan-form-golden.test.ts`.
+- W-07c done: on a saved plan form, "N of your plan's sentences repeat the form" offers "Keep only the form's lines" (`sentenceRedundant` in `content/planFormFill.ts`; `removeItems` in `content/caseWorkspace.ts`, one history entry, Undo puts them back in place; ticked items stay). Walk: 11 items → 7 → Undo → 11.
+- W-14 in progress: `npm run readability` (`content/readability.ts`) counts words per Tool-view block as Quick view renders, one block per rendered line. Baseline 251 over 40 words (per section) → 236 (per line) → 208 on 128 pages after the shared block-page "Choosing the local anesthetic" paragraph became its five sentences as bullets, word for word. The library panel draws a multi-line body as spaced lines (CABG steps too). Ratchet in `tests/readability.test.ts`. W-14a holds the rest (rewording needs sources). Y-05 in progress (words done; lines per bullet not measured).
 
 **Seventy-seventh run (7 Dec; no owner input, no feedback issues; studio plugins still absent):**
 - W-07 done: "Fill from your pasted or dictated plan" on the plan form (`content/planFormFill.ts`, planform-2026-12-07: library drugs with aliases and short forms, section by clause word else library category, negation as E-06o, destinations). Golden sets `tests/fixtures/plan-form.json` 16/16 (shaped the rules) and `plan-form-heldout.json` 8/12 every field on its one untuned run, 9/12 after three general fixes; it is tuned now, fresh set = W-07b. Attending preferences show on the form. Saved phrases for "." (`gas:phrases:v1`, in the backup).
@@ -104,23 +109,23 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 - M-08 (in progress): cesarean checklist written from Jaffe 6e 8.3, Chestnut 6e ch 26/37 and M&M 7e ch 41: 30 cited items, 5 source differences on the page (TESTFLIGHT-REVIEW 123). Scratch texts of those chapters were read with targeted searches; nothing committed.
 - B-03e: `expo/app.config.ts` stamps the commit; Today → Preferences, backups & about → About this build shows it.
 
-`content/caseSetups.ts` holds **455** setups. TESTFLIGHT-REVIEW has 126 items.
+`content/caseSetups.ts` holds **455** setups. TESTFLIGHT-REVIEW has 127 items.
 
 **Siri status:** TypeScript core done; B-29b in progress; B-29c (native App Intents) is possible now that the dev client exists.
 
 **Open with partial sources:** G-03, G-28 (GAS2-25), G-39a. **Blocked:** G-31 (HQ-02), H-39 (GAS2-27), D-33a (GAS2-28).
 
-**Next rows:** W-07b (fresh held-out set) → W-07c → W-14 (readability pass) → W-13 (modes); W-08a and W-15's not-filed part wait on a TestFlight build and W-10; then W-08 (dictation into the case: mostly done through `into`; add on-device speech) → W-15 (weekly review) → W-14 → W-13 (PLAN §5 step 12); E-06p (held-out negation set, conditionals); M-08 next cases by volume (THA, hip fracture, craniotomy, CABG, VATS, tonsillectomy), each from Jaffe plus the subspecialty text (GUIDE.md §5); M-17; H-28d; D-32f; D-22; B-29c. M-09 as the owner's TestFlight feedback arrives. Phase C after GAS2-20.
+**Next rows:** W-14a (split the remaining long blocks into bullets word for word first: anticoagulant table rows, POCUS views; reword only with sources) → W-13 (modes); W-08a and W-15's not-filed part wait on a TestFlight build and W-10; then W-08 (dictation into the case: mostly done through `into`; add on-device speech) → W-15 (weekly review) → W-14 → W-13 (PLAN §5 step 12); E-06p (held-out negation set, conditionals); M-08 next cases by volume (THA, hip fracture, craniotomy, CABG, VATS, tonsillectomy), each from Jaffe plus the subspecialty text (GUIDE.md §5); M-17; H-28d; D-32f; D-22; B-29c. M-09 as the owner's TestFlight feedback arrives. Phase C after GAS2-20.
 
 **Owner side, in progress:** GAS2-20 (Anthropic); GAS2-27 (unlabeled frames); the textbook upload. Do not ask.
-**Content review:** `ops/TESTFLIGHT-REVIEW.md` (126 items).
+**Content review:** `ops/TESTFLIGHT-REVIEW.md` (127 items).
 
-## 3. Starting checks (expected 2026-12-07, end of the seventy-seventh run)
+## 3. Starting checks (expected 2026-12-07, end of the seventy-eighth run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 636 of 636 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 643 of 643 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
@@ -133,9 +138,10 @@ npm run eval:plans -- plan-heldout4.json   # 24 of 24 every field (tuned, E-06n;
 npm run eval:deid              # 252/252, covered 196/196, 0 false positives
 npm run eval:board             # 42/42 identifiers, 41/41 procedure words (set 1; set 2 34/34, 40/40 in tests/board-golden.test.ts)
 # negation set (E-06o): tests/negation-golden.test.ts, 23 of 24 all fields (tuned; first run 6 of 24)
-# plan-form fill (W-07): tests/plan-form-golden.test.ts, set 1 16/16, held-out 9/12 (first run 8/12; tuned, W-07b)
+# plan-form fill (W-07): tests/plan-form-golden.test.ts, set 1 16/16, held-out 9/12 (first run 8/12), held-out 2 15/16 (first run 13/16)
+npm run readability            # W-14: 643 pages, 12840 blocks, 208 over 40 words on 128 pages (ceiling in tests/readability.test.ts)
 cd ..
-python3 scripts/ledger.py summary   # 382 / 670 (7 Dec, 77th run)
+python3 scripts/ledger.py summary   # 384 / 671 (7 Dec, 78th run)
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
@@ -176,6 +182,8 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
   `scripts/ledger.py`.
 
 ## 6. Lessons learned
+
+- 2026-12-07 (78th): before measuring a screen, check what it actually renders in the mode measured: setup pages show their quick sections only in In-depth, and a body's newlines are separate lines. Screenshot after a presentation change: plain line breaks inside one Text still read as one block, so the 8 px gap per line was needed. Splitting a paragraph into its own sentences is not a wording change; anything shorter is.
 
 - 2026-12-07 (77th): when the rules are written in the same sitting as the golden answers, a perfect first score (16/16) only shows the rules fit that set; write the held-out set after the rules and report its one untuned run (8/12). Walk whole flows, not single screens: the dictation walk showed Paste a plan runs its own identifier check (by design) and that the plan's sentences and the form's lines both reach the checklist (W-07c). A pinned footer belongs outside the ScrollView (`ScreenFooter`); measure its y before and after at 393x852.
 
