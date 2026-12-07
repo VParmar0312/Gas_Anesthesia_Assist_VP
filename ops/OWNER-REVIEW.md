@@ -43,6 +43,10 @@ Owner, 6 Dec 2026: EAS is done (D-42); the Anthropic back end (GAS2-20) is in pr
    use the web preview or "Gas (dev)" after sessions and TestFlight every 1–2 weeks. Builds show their commit under
    Today → Preferences, backups & about → About this build. Send feedback with the GitHub "App feedback" form.
 
+   **75th run:** a case now starts from anything (Plan → Start a case: a name, board line, pasted plan, dictation,
+   template or one of your checklists) and later details add to it with Undo ("What was added" on the case). Today
+   opens with your cases (Repeat last, To finish with what is owed). Backups now include plans, checklists and attending
+   notes, and both backups can be restored (Today → Preferences, backups & about).
    **74th run:** the Claude set-up guide is `ops/guides/CLAUDE-INTEGRATION.md` (Parts 1, 2 and 4 are yours). New
    in the app: Plan → **Start a case** (type "lap chole" or a board line) opens a case with its checklist.
    **73rd run:** your answers are D-49 and D-50; the design audit (Phase Y, `ops/design/DESIGN-AUDIT.md`, with

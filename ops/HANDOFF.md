@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-07, seventy-fourth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-07, seventy-fifth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -46,6 +46,15 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 (security; high: L-18 de-identifier name shapes, L-20 app lock before the persistent ACGME session). Review notes in
 `ops/THREAT-MODEL.md` §5. Rerun `ops/prompts/PLUGIN-AUDIT.md` in a new session once the plugins show.
 
+**Seventy-fifth run (7 Dec; no owner input, no feedback issues; studio plugins still absent from the session):**
+- W-03 done: a case starts from a pasted plan or dictated pre-chart (Paste a plan → "Start a case from this plan"; the pre-chart passes `from=dictation`), a log template, or one of My checklists, besides a case name, board line or attending (`app/case/new.tsx`).
+- W-04 done: Paste a plan and the pre-chart open with `into=<case id>` from a case ("Add a pasted plan", "Dictate into this case"); `enrichFromPlan` fills only blank draft fields (never age band or ASA, GAS2-28), adds plan items and named setups, and the screen says what it added. Every input is one history entry with Undo (`undoEvent`: restores fields unless edited since, keeps ticked items).
+- W-05 done: case checklist = setups + "Your plan" (the resident's own sentences, `planItems`) + "Attending preferences" (new local store `gas:attending-prefs:v1`, `content/attendingPrefs.ts`) + "My items" (typed, de-identified). Attendings on case records and saved preferences count as known staff (`caseStaff`).
+- E-06o done: negated mentions ("A-line not needed", "no a-line or central line", "declined a femoral nerve block") no longer fill ACGME fields (`negated` in `parseCaseText.ts`, rules-2026-12-11). Negation set `tests/fixtures/negation.json`: 6/24 → 23/24 all fields; other sets unchanged. E-06p added (conditionals, held-out set).
+- W-16 and D-35a done: "Export plans and checklists (JSON)" and "Restore a Gas backup" (both formats, merge by id, never overwrite) in Today → Preferences, backups & about (`content/workspaceBackup.ts`). The case log JSON backup had no restore before.
+- W-09 in progress: Today opens with "Your cases" (logged this week, Log a case, Repeat last, Start a case, today's and tomorrow's cases with checklist progress, To finish with owed fields named; `content/todayCases.ts`). Next: press-and-hold quick log, chip sheet with sticky "still owed" footer.
+- New rows: E-06o, E-06p, W-16, D-35a, M-17 (labor epidural setup; the template matches none).
+
 **Seventy-fourth run (7 Dec; owner asked for a Claude integration guide):**
 - C-27: `ops/guides/CLAUDE-INTEGRATION.md` (Anthropic Console, Supabase projects and CLI, key as a Supabase secret, what sessions build, deploy, EAS public variables). D-51: no model names on everyday screens, a "Suggested" marker, disclosure in consent, privacy policy and E-23 (Apple 5.1.2, Anthropic's usage policy). C-28 added.
 - W-03 (in progress): Plan → Start a case (`app/case/new.tsx`, `startFromText`) from a case name, board line or attending; `app/case/[id].tsx` shows owed fields, the merged checklist with saved ticks, setups, history. W-05 in progress.
@@ -87,30 +96,31 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 
 **Open with partial sources:** G-03, G-28 (GAS2-25), G-39a. **Blocked:** G-31 (HQ-02), H-39 (GAS2-27), D-33a (GAS2-28).
 
-**Next rows:** Phase W build: finish W-03 (pasted plan via `planToCase`, dictation via pre-chart, saved checklist from My checklists into a case) → W-04 (enrich with undo; `removeSource` exists) → W-05 (attending and personal items) → W-09 (PLAN §5 step 12), and the Claude half once GAS2-20 is live; M-08 next cases by volume (THA, hip fracture, craniotomy, CABG, VATS, tonsillectomy), each from Jaffe plus the subspecialty text (GUIDE.md §5); H-28d (Hadzic 2e ch 3 in `61_`); D-32f; D-22; B-29c. M-09 as the owner's TestFlight feedback arrives. Phase C after GAS2-20.
+**Next rows:** W-09 (press-and-hold quick log; chip sheet with a sticky "still owed" footer) → W-07 (plan form inside the case) → W-08 (dictation into the case: mostly done through `into`; add on-device speech) → W-15 (weekly review) → W-14 → W-13 (PLAN §5 step 12); E-06p (held-out negation set, conditionals); M-08 next cases by volume (THA, hip fracture, craniotomy, CABG, VATS, tonsillectomy), each from Jaffe plus the subspecialty text (GUIDE.md §5); M-17; H-28d; D-32f; D-22; B-29c. M-09 as the owner's TestFlight feedback arrives. Phase C after GAS2-20.
 
 **Owner side, in progress:** GAS2-20 (Anthropic); GAS2-27 (unlabeled frames); the textbook upload. Do not ask.
 **Content review:** `ops/TESTFLIGHT-REVIEW.md` (122 items).
 
-## 3. Starting checks (expected 2026-12-06, end of the sixty-seventh run; re-run unchanged 2026-12-07, plugin audit)
+## 3. Starting checks (expected 2026-12-07, end of the seventy-fifth run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 599 of 599 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 616 of 616 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
 npm audit                      # 25 findings: 20 moderate, 5 high, 0 critical (B-06a needs Expo SDK upgrades; B-06e)
-npm run eval:plans             # rules-2026-12-10: anesthesia 49, others 52 of 52
+npm run eval:plans             # rules-2026-12-11: anesthesia 49, others 52 of 52
 npm run eval:plans -- plan-heldout.json    # 24 of 24 every field (tuned, E-06h)
 npm run eval:plans -- plan-heldout2.json   # 24 of 24 every field (tuned, E-06j)
 npm run eval:plans -- plan-heldout3.json   # 24 of 24 every field (tuned, E-06l)
 npm run eval:plans -- plan-heldout4.json   # 24 of 24 every field (tuned, E-06n; first run setup 23)
 npm run eval:deid              # 252/252, covered 196/196, 0 false positives
 npm run eval:board             # 42/42 identifiers, 41/41 procedure words (set 1; set 2 34/34, 40/40 in tests/board-golden.test.ts)
+# negation set (E-06o): tests/negation-golden.test.ts, 23 of 24 all fields (tuned; first run 6 of 24)
 cd ..
-python3 scripts/ledger.py summary   # 372 / 659 (7 Dec, plugin audit)
+python3 scripts/ledger.py summary   # 378 / 664 (7 Dec, 75th run)
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
@@ -151,6 +161,8 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
   `scripts/ledger.py`.
 
 ## 6. Lessons learned
+
+- 2026-12-07 (75th): walk every new flow in the browser with realistic text, not only the unit tests: the W-04 walk found that "A-line not needed" put an arterial line on the ACGME draft (E-06o) and that an attending known only from case records was dropped as a name (`caseStaff`). In Playwright, a heading and a button with the same words ("Add to this case") collide on `text=`; use `getByRole('button', …)`. `ledger.py todo '<item>' '' '<note>'` sets a row back to todo; to keep a row in progress with a note, use `ledger.py start '<item>' '<evidence>'` after it.
 
 - 2026-12-07 (plugin audit): check the session's plugins with `ListPlugins` / `ListSkills` before planning skill work; an empty list means the account has none, whatever the docs say. Seed web-build measurements through `localStorage` with the Store envelope and valid values (case techniques are lower-case `general`, `spinal`, `epidural`, `sedation`, `block`; anything else makes the whole store read as damaged). Fields are found by label (`getByLabel`), not placeholder.
 

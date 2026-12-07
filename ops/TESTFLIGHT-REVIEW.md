@@ -11,6 +11,9 @@ the source, and write the result in the last column. Answers move to `ops/DECISI
 **Status on 3 December 2026 (fortieth run):** 67 items. Phase V (verification of every v1 drug, calculator and protocol against the
 textbooks, 98 ledger rows) adds items here as each row is done.
 
+**75th run (7 December 2026):** no clinical content changed. The case workspace (Plan → Start a case; Today → Your
+cases) shows only the resident's own words, setup checklists already listed above and their own attending notes.
+
 | # | Area and where in the app | What to check | Source used | Logged in | Attending result |
 |---|---|---|---|---|---|
 | 1 | **Anticoagulation table, 22 agents.** OR → Tools → Drug reference → Anticoag tab; Library → "Anticoagulants and neuraxial timing"; Library → Anticoagulation checklist (choose an agent) | Hold, restart, catheter rules and lab checks for each agent; the 15 v1 agents were corrected and 7 added; DOAC high/low dose defined by indication | ASRA Pain Medicine antithrombotic guideline, 5th ed. (Kopp et al., Reg Anesth Pain Med 2026;51:1233–1261), PDF in the studio Drive | Ledger Corrections (17 rows); GAS2-C4; D-29, D-31 | |
