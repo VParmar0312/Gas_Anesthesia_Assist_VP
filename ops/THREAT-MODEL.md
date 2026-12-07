@@ -50,3 +50,20 @@ defined in ADR-002 §2.
 
 Re-read this file at the start of Phases C, D, E, F and I, and before the release in L. Add a row for every new entry
 point before it is built.
+
+## 5. Review notes, 7 December 2026 (P-07 manual pass)
+
+Recorded by the plugin-audit session (`ops/audits/2026-12-07-plugin-audit.md` §3); the rows in §2 are unchanged until
+the L rows below are built.
+
+- **T6 is out of date with D-50.** The ACGME session now persists on the device by design (D-50), so the control
+  "ACGME session not persisted by default" no longer holds. The app lock (B-14) carries that control instead and
+  must ship with or before W-11 (L-20).
+- **T3/T4:** the injected scripts should also check `location.hostname` in the page (L-21), and every message from
+  the web view should carry a per-injection nonce and be checked against the sender URL's host (L-22).
+- **T1:** the de-identifier misses "Last, First", all-capital and lower-case names, and some date and place shapes
+  (L-18, L-19); E-03's recall does not cover them.
+- **New entry points without a row:** Siri App Group hand-off (raw spoken text at rest until import; expiry L-24),
+  the case workspace store `gas:cases-workspace:v1`, My checklists import, and the persistent ACGME session (L-26).
+- **T2:** add a global daily spend ceiling and sign-up limits to the proxy (L-25).
+- **Residual risk "AsyncStorage unencrypted":** it also reaches iCloud and computer backups by default (L-23).

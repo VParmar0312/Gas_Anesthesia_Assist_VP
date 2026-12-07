@@ -13,7 +13,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 |---|---|---|---|
 | A. Adopt the studio kit | 7 | 7 | Complete |
 | 0. Plan (research and specification) | 8 | 8 | Complete |
-| B. Baseline, design system and UI/UX | 34 | 65 | In progress; 1 blocked |
+| B. Baseline, design system and UI/UX | 34 | 71 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 2 | 28 | In progress; 1 blocked |
 | D. Case log and ACGME filing | 47 | 56 | In progress; 1 blocked |
 | E. Paste-to-plan | 23 | 51 | In progress; 2 blocked |
@@ -27,11 +27,11 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | V. Verification of v1 content against the textbooks | 98 | 101 | In progress |
 | R. Continuous improvement loop | 1 | 4 | In progress |
 | K. Further ideation (evaluate and rank) | 1 | 18 | In progress |
-| L. Hardening and release | 0 | 17 | Not started; 2 blocked |
+| L. Hardening and release | 0 | 26 | Not started; 2 blocked |
 | W. Case workspace: one case from the first detail to filed | 2 | 15 | In progress |
 | Y. Design audit and overhaul | 1 | 14 | In progress |
 | Z. Final comprehensive review (Claude Fable) | 1 | 4 | In progress |
-| P. Plugin-assisted audits (Claude Code plugins) | 0 | 9 | Not started; 1 blocked |
+| P. Plugin-assisted audits (Claude Code plugins) | 0 | 9 | In progress; 1 blocked |
 
 **Next row:** Phase B, row "B-29b Siri: verify the Apple platform facts in the memo" (in progress)
 
@@ -152,7 +152,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | B-11 One-handed reach and 48-point targets | todo |  | Primary actions in the bottom third. Partial (30 Nov 2026, with B-28): v1 tabs, toggles and chips now at least 48 pt (calculators tabs 34 -> 48 px); sliders are still 36 px tall when glove mode is off |
 | B-12 Haptics on log, save and file | done | commit f83aeee; expo/services/haptics.ts, expo/utils/hapticRules.ts; tests/haptics.test.ts (5) | expo-haptics; off when the system setting is off Log, import, confirm, undo, template and draft wired; file waits on D-22 (feel("caseFiled") after read-back). System Haptics behaviour is from Apple UIFeedbackGenerator documentation, not yet felt on a phone (next EAS build) |
 | B-13 Reduced motion everywhere | todo |  | Shared listener (refurb MotionStack) |
-| B-14 Face ID app lock on by default | todo |  | Parity with Capnolog; 5-minute default; turning off needs authentication |
+| B-14 Face ID app lock on by default | todo |  | Parity with Capnolog; 5-minute default; turning off needs authentication P-07 (7 Dec 2026): ship with or before W-11, because D-50 keeps the ACGME session on the device (L-20) |
 | B-15 Component library | todo |  | Buttons, rows, chips, steppers, numeric keypad, segmented control, cards, banners, sheets |
 | B-16 Navigation shell per the IA | done | commit 399667e; tests/content.test.ts (B-16 redirects); 16 routes render, crisis 2 taps from 3 tabs | Stable deep links; legacy routes redirect Today screen content is B-17; Plan content arrives with Phase E |
 | B-17 Today screen | todo |  | Tonight's prep, today's planned cases, unfiled count, pace hint |
@@ -191,6 +191,12 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | B-35 Merge the refurbishment screens that still withhold outputs with the v1 outputs | done | commits 6529201, 9c46a95; tests/pediatric-v1.test.ts (6), appstore-parity B-35 test; web build checks (60 mo/20 kg values, Enoxaparin rows) | D-12: the refurb pediatric workspace and anticoagulation checklist now point to the v1 screens; next, show the v1 values inside them (with B-27) Findings for an attending: GAS2-C2, GAS2-C3 |
 | B-36 Remove review-status text from the sources panel and About | done | commit fdeaf64; tests/product-copy.test.ts 4 new patterns (found 2 more instances); render check /tool/blood /about /appstore/crisis/malignant-hyperthermia /or 0 page errors; visible-text scan of 6 routes: 0 hits | D-19 (2026-12-02): CitationPanel ("Sources & review status", "This build is for review", "Independent review and named clinical ownership are pending") and About show `reviewStatus` ("independent clinical review pending"); the product-copy test missed the word order Status text only; logged in Corrections |
 | B-36a Remove "withheld" and "incomplete reference" notices from product text | done | commit b0fd5a9; tests/product-copy.test.ts (withheld, incomplete reference); content check valid | D-35 and D-19 (2026-12-01): found while reading the catalog: anticoagulation topic section "Timing table withheld" (the 22-row table is in the app), CBC and hepatic lab entries "intentionally withheld" / "remain withheld. This is an incomplete reference." Status text only; product-copy test extended 3 Corrections rows, status text only |
+| B-37 Import lucide icons one by one, not from the barrel | todo |  | P-04 (7 Dec 2026): 22 icons used, whole library bundled. Before: lucide 1,391 kB of 9,479 kB source (14.7%) in the iOS bundle; `entry-*.hbc` 6,859,436 bytes; web JS 6,221,581 bytes. Measure after with the same export. Audit `ops/audits/2026-12-07-plugin-audit.md` §2 |
+| B-38 Virtualize the Log history list | todo |  | P-04: no FlatList anywhere; `app/(tabs)/log/index.tsx` maps every case into a ScrollView. Before (web, 4x CPU throttle, synthetic cases): 1,000 cases 3,776 ms to first case, one filter change 2,341 ms, 8,229 DOM nodes; 3,000 cases 9,718 ms, filter 20,280 ms. FlatList (no native change), memoized rows, useMemo for derived counts, debounced filter. Audit `ops/audits/2026-12-07-plugin-audit.md` §2b |
+| B-39 Virtualize the Plan/Discovery catalog list | todo |  | P-04: Plan tab renders all 643 catalog entries. Before (web, 4x throttle): 3,666 ms to first content, 5,638 DOM nodes, 63.2 MB JS heap. Audit `ops/audits/2026-12-07-plugin-audit.md` §2b |
+| B-40 Load case setups lazily | todo |  | P-04: `content/caseSetups.ts` (455 setups) is 2,087 kB of source in the start-up bundle via `content/catalog.ts`. Split a small search index from the setup bodies and load bodies on open; before 2,087 kB, measure after from the iOS source map. Audit `ops/audits/2026-12-07-plugin-audit.md` §2a |
+| B-41 Web preview: split routes | todo |  | P-04: the web export is one 6,221,581-byte JS file (1,304,651 bytes gzip). Try expo-router async routes for web; check render-check routes and e2e still pass. Audit `ops/audits/2026-12-07-plugin-audit.md` §2a |
+| B-42 Performance check script | todo |  | P-04: commit the audit's screen measurement as `scripts/perf-check.js` (web build, 393x852, 4x CPU throttle, synthetic cases) so B-37 to B-41 and L-04 measure after numbers the same way |
 
 ### Phase C. Accounts, sync and backend
 
@@ -748,7 +754,7 @@ to-do, calculators, attending preferences, plan, ACGME entry, filing) and learne
 | W-08 Dictation into the case | todo |  | "Say the whole plan" while reading the chart: on-device speech → de-identify → fields (rules now; Claude after GAS2-20) |
 | W-09 Today and quick log redesign | todo |  | Log a case + Repeat last, press-and-hold quick log, To finish with the owed fields named, chip sheet with a sticky "still owed" footer, Save incomplete |
 | W-10 Filing queue: File now after logging, weekly reminder and File all ready | todo |  | D-49 (owner, 7 Dec 2026): one tap after a case is logged, and a weekly reminder only when cases wait; Uses D-26 batch and D-22 background tab; unattended filing is GAS2-29 |
-| W-11 ACGME sign-in: persistent on-device session plus iOS Password AutoFill with Face ID | todo |  | D-50 (owner, 7 Dec 2026): as automatic as possible, Gas never sees the password; verify AutoFill in the WKWebView on a device; GAS2-30; session stays on the device (D-13) |
+| W-11 ACGME sign-in: persistent on-device session plus iOS Password AutoFill with Face ID | todo |  | D-50 (owner, 7 Dec 2026): as automatic as possible, Gas never sees the password; verify AutoFill in the WKWebView on a device; GAS2-30; session stays on the device (D-13) Depends on B-14 app lock (L-20, P-07); add the host check and message nonce (L-21, L-22) when the web view screen is built |
 | W-12 ACGME-listed program search and saved hospitals | todo |  | Capnolog parity; location-based hospital switch optional, asks permission |
 | W-13 Use modes: Logger, Planner, Power user, Learner | todo |  | Onboarding question sets Today layout and Quick/In-depth defaults; nothing hidden |
 | W-14 Readability pass: Tool view first on every content page, measured | todo |  | Key points, bullets of two lines or less, number chips; a check flags Tool-view blocks over 40 words (with M-12, B-15) |
@@ -798,13 +804,13 @@ skill overrides `ops/DECISIONS.md`. Prompt for the first run: `ops/prompts/PLUGI
 
 | Item | Status | Evidence | Notes |
 |---|---|---|---|
-| P-01 Plugins available in Gas sessions | blocked |  | Owner step HQ-11 (studio-hq OWNER-QUEUE): add the `vparmar-studio` marketplace and the directory plugins on claude.ai. Check at session start: the skill list shows `expo`, `react-native-best-practices`, `app-intents` |
-| P-02 Plugin audit plan session | todo |  | Run `ops/prompts/PLUGIN-AUDIT.md` once P-01 is done. Plan only (studio rules §8): fills P-03–P-09 evidence with findings and adds build rows to B, C, E, K, L; no app code changes |
+| P-01 Plugins available in Gas sessions | blocked |  | Owner step HQ-11 (studio-hq OWNER-QUEUE): add the `vparmar-studio` marketplace and the directory plugins on claude.ai. Check at session start: the skill list shows `expo`, `react-native-best-practices`, `app-intents` 2026-12-07 check: ListPlugins returned none; ListSkills has no expo, Callstack, app-intents, widgets, swiftui-pro, swift-concurrency-pro, supabase, DeepEval or Security Guidance (ops/audits/2026-12-07-plugin-audit.md §1). Still HQ-11 |
+| P-02 Plugin audit plan session | in progress |  | Run `ops/prompts/PLUGIN-AUDIT.md` once P-01 is done. Plan only (studio rules §8): fills P-03–P-09 evidence with findings and adds build rows to B, C, E, K, L; no app code changes 2026-12-07 first run with no plugins: P-04 baseline and P-07 manual pass done; P-03, P-05, P-06, P-08, P-09 wait for P-01. Rerun this prompt once the plugins show |
 | P-03 Expo audit: SDK upgrade path, EAS workflows, dev client | todo |  | expo plugin (expo-upgrade, eas-workflows, expo-dev-client, eas-update). Feeds B-06a (SDK 54 to current; 25 audit findings wait on it), B-03b (CI builds), B-29c |
-| P-04 React Native performance baseline and audit | todo |  | Callstack react-native-best-practices and react-navigation. Measure first (JS bundle size from `npx expo export`, cold start on the dev build, list re-renders on the Plan and Log tabs), then list fixes with expected gain; each fix becomes a B row with before and after numbers |
+| P-04 React Native performance baseline and audit | in progress |  | Callstack react-native-best-practices and react-navigation. Measure first (JS bundle size from `npx expo export`, cold start on the dev build, list re-renders on the Plan and Log tabs), then list fixes with expected gain; each fix becomes a B row with before and after numbers 2026-12-07: measured baseline done without the skill (ops/audits/2026-12-07-plugin-audit.md §2): .hbc 6,859,436 B; web JS 6,221,581 B; Log 1,000 cases 3,776 ms; Plan 3,666 ms. Fixes B-37 to B-42. Skill half (Callstack checklist) waits for P-01 |
 | P-05 Native Siri design check before B-29c | todo |  | app-intents, swift-concurrency-pro, swiftui-pro skills against `ops/design/SIRI.md`: intent shape, App Group hand-off, Swift 6 concurrency, AppIntentsTesting. Output: changes to SIRI.md and B-29c sub-rows |
 | P-06 Widgets and Live Activity evaluation | todo |  | widgets skill: K-01 (today's cases widget, no PHI on the lock screen) and K-03 (case timer Live Activity); effort and privacy memo for each, then rank (Phase K) |
-| P-07 Security review | todo |  | Security Guidance plugin plus a manual pass over the de-identifier (E-02, E-03), the ACGME web view and read-back (D-13, D-50), local storage, the planned Claude proxy (C rows); compare with `ops/THREAT-MODEL.md`; each finding becomes an L row with severity |
+| P-07 Security review | in progress |  | Security Guidance plugin plus a manual pass over the de-identifier (E-02, E-03), the ACGME web view and read-back (D-13, D-50), local storage, the planned Claude proxy (C rows); compare with `ops/THREAT-MODEL.md`; each finding becomes an L row with severity 2026-12-07: manual pass done (ops/audits/2026-12-07-plugin-audit.md §3), no critical; high: L-18, L-20; medium: L-19, L-21, L-22, L-23, L-25; low: L-24, L-26. Security Guidance hooks did not run (plugin absent) |
 | P-08 Supabase schema and row-level security review | todo |  | supabase plugin (Postgres best practices) against ADR-003 §4 before C-03 is built: RLS on every table, indexes, migrations; no live project is touched (C-02 is the owner's) |
 | P-09 LLM evaluation harness review | todo |  | DeepEval skills against `npm run eval:plans`, the spoken-case and plan golden sets (D-09): decide adopt, adapt or keep; memo in `ops/adr/`; no synthetic data leaves the repo unless the memo says how |
 
@@ -861,4 +867,13 @@ skill overrides `ops/DECISIONS.md`. Prompt for the first run: `ops/prompts/PLUGI
 | L-15 LLM accuracy re-measured on the release model | todo |  |  |
 | L-16 Release and rollback plan | todo |  |  |
 | L-17 App Store listing record for id6759681611 | todo |  | D-19 (2026-12-05, 51st): owner shared the listing URL (https://apps.apple.com/us/app/gas-anesthesia-companion/id6759681611). Read it from the research environment (Apple hosts are blocked in the default one): live version, ratings and reviews, screenshots, description, privacy label, age rating; save to ops/ and compare with what 2.0 will ship (listing copy, screenshots and privacy label must match the 2.0 build before release) |
+| L-18 De-identifier: "Last, First", all-capital and lower-case names | todo |  | P-07, severity **high** (before any network feature): synthetic probes "Smith, John 45M" flag only "John"; "JOHN SMITH 45M" and "pt john smith, 45 yo" flag nothing. E-03 is 252/252 because its set has no such lines. Write a held-out set with these shapes first (answers committed), measure, then fix (E-06 method). Audit `ops/audits/2026-12-07-plugin-audit.md` §3 |
+| L-19 De-identifier: dates without a year, month-year, places, initials, vehicle identifiers | todo |  | P-07, severity medium: "DOS 3/4", "seen 12/2026", "Springfield General Hospital", "J.S. 45M" and a licence plate pass. Safe Harbor removes every date element but the year and places smaller than a state. Held-out set first. Audit `ops/audits/2026-12-07-plugin-audit.md` §3 |
+| L-20 App lock before the persistent ACGME session ships | todo |  | P-07, severity **high** (design): D-50 keeps the ACGME session on the device, but B-14 (Face ID lock) is not built and THREAT-MODEL T6 still says the session is not persisted. B-14 ships with or before W-11; opening the ACGME tab or Submit asks for Face ID once the lock has timed out. Audit `ops/audits/2026-12-07-plugin-audit.md` §3 |
+| L-21 ACGME scripts check the host inside the page | todo |  | P-07, severity medium: the in-page guard (`content/acgme/fillScript.ts:152-155`, submit guard in `submitGate.ts`) checks the path and password fields but not `location.hostname`; `canInjectFill` runs before injection only. Add the host to the guard and re-check the URL on load end; extend `tests/filing-safety.test.ts` |
+| L-22 Authenticate web view messages | todo |  | P-07, severity medium: any script on the ACGME page can post a well-formed `submitClicked` or list-read message. Add a per-injection nonce to every message, reject messages whose `nativeEvent.url` host is not allowed; tests for forged messages |
+| L-23 Private log in device backups until C-09 | todo |  | P-07, severity medium: 16 AsyncStorage stores (private notes, dates) are unencrypted and included in iCloud and computer backups by default. Until C-09: exclude from backup or state it in the privacy policy (C-19) |
+| L-24 Siri App Group entries expire | todo |  | P-07, severity low: raw spoken text waits in the App Group file until Gas next opens, with no limit. Add an expiry (for example 7 days) in B-29c and a test; input to P-05 |
+| L-25 Proxy: global daily spend ceiling and sign-up rate limit | todo |  | P-07, severity medium: anyone can make an email-code account and call the proxy with the public anon key; C-22 meters per user only. Add a global daily ceiling and per-IP/per-account sign-up limits in C-14 |
+| L-26 Threat model rows for the new entry points | todo |  | P-07, severity low: no rows for the Siri App Group, the case workspace store, My checklists import, or the persistent ACGME session (D-50). Review notes added to `ops/THREAT-MODEL.md` §5 this session; fold them into §2 when the rows above are built |
 
