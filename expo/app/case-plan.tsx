@@ -22,6 +22,7 @@ import {
   attendingPrefsStore,
   drugSetStore,
   myChecklistStore,
+  phraseStore,
   planTemplateStore,
   useStore,
   workspaceStore,
@@ -33,6 +34,9 @@ import {
   dotMatches,
   dotQuery,
   emptyPlanForm,
+  insertPhrase,
+  phraseMatches,
+  savePhrase,
   PLAN_SECTIONS,
   PlanForm,
   PlanSection,
@@ -64,6 +68,9 @@ export default function CasePlan() {
   const { data: lists } = useStore(myChecklistStore);
   const { data: sets } = useStore(drugSetStore);
   const { data: templates } = useStore(planTemplateStore);
+  const { data: phrases } = useStore(phraseStore);
+  const [phName, setPhName] = useState("");
+  const [phText, setPhText] = useState("");
   const [tplName, setTplName] = useState("");
   const c = cases.find((x) => x.id === id);
   const [form, setForm] = useState<PlanForm>();
@@ -93,6 +100,7 @@ export default function CasePlan() {
     const note = typed[s.id] ?? "";
     const q = dotQuery(note);
     const offers = q ? dotMatches(q, lists) : [];
+    const said = q ? phraseMatches(q, phrases) : [];
     const mySets = sets.filter((x) => x.section === s.id);
     return (
       <Card key={s.id}>
@@ -186,6 +194,16 @@ export default function CasePlan() {
             multiline
           />
         )}
+        {said.map((p) => (
+          <Button
+            key={p.id}
+            subtle
+            title={`Insert .${p.key}: ${p.text.slice(0, 40)}${p.text.length > 40 ? "…" : ""}`}
+            onPress={() =>
+              setNotes({ ...typed, [s.id]: insertPhrase(note, p) })
+            }
+          />
+        ))}
         {offers.map((l) => (
           <AsyncButton
             key={l.id}
@@ -304,6 +322,65 @@ export default function CasePlan() {
       {PLAN_SECTIONS.map(section)}
       {dirty ? <Txt bold>Not saved yet</Txt> : null}
       <AsyncButton title="Save the plan" action={save} />
+      <Card>
+        <Heading>My phrases</Heading>
+        <Txt muted size={13}>
+          Type . and the name in any note to insert the text. One of your
+          checklists with a matching title is offered too.
+        </Txt>
+        {phrases.map((p) => (
+          <React.Fragment key={p.id}>
+            <Txt>{`.${p.key} — ${p.text}`}</Txt>
+            <Button
+              subtle
+              title={`Remove .${p.key}`}
+              onPress={() =>
+                void phraseStore.update((all) =>
+                  all.filter((x) => x.id !== p.id),
+                )
+              }
+            />
+          </React.Fragment>
+        ))}
+        <Field
+          label="Phrase name (after the dot)"
+          value={phName}
+          onChange={setPhName}
+        />
+        <Field
+          label="Phrase text"
+          value={phText}
+          onChange={setPhText}
+          multiline
+        />
+        <AsyncButton
+          title="Save the phrase"
+          action={async () => {
+            let ok = false;
+            let found: Finding[] = [];
+            await phraseStore.update((all) => {
+              const r = savePhrase(
+                all,
+                phName,
+                phText,
+                staff,
+                `phrase-${Date.now()}`,
+                new Date(),
+              );
+              ok = r.saved;
+              found = r.removed;
+              return r.all;
+            });
+            if (!ok)
+              throw Error(
+                "Give the phrase a name that starts with a letter, and some text.",
+              );
+            setPhName("");
+            setPhText("");
+            setMessage(`Phrase saved.${removedLine(found)}`);
+          }}
+        />
+      </Card>
       <Field
         label="Save this plan as a template named"
         value={tplName}

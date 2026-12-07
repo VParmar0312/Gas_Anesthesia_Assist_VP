@@ -12,7 +12,9 @@ import { GasCase, isGasCases } from "../content/caseWorkspace";
 import {
   DrugSet,
   isDrugSets,
+  isPhrases,
   isPlanTemplates,
+  Phrase,
   PlanTemplate,
 } from "../content/planForm";
 import {
@@ -117,6 +119,13 @@ export const planTemplateStore = new Store<PlanTemplate[]>(
   "gas:plan-templates:v1",
   [],
   isPlanTemplates,
+);
+/** W-07: saved phrases inserted with "." in plan notes (de-identified). */
+export const phraseStore = new Store<Phrase[]>(
+  AsyncStorage,
+  "gas:phrases:v1",
+  [],
+  isPhrases,
 );
 /** M-14: the resident's own checklists (de-identified text only; never patient data). */
 export const myChecklistStore = new Store<MyChecklist[]>(

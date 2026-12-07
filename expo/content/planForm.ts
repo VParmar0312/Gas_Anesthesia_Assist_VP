@@ -430,3 +430,81 @@ export function isPlanTemplates(v: unknown): v is PlanTemplate[] {
     )
   );
 }
+
+/** W-07: a saved phrase the resident inserts by typing "." and its name in a plan note (Capnolog dotphrases). */
+export interface Phrase {
+  id: string;
+  /** Lower-case name typed after the dot: "rsi", "peds-mask". */
+  key: string;
+  text: string;
+  updatedAt: string;
+}
+
+export const MAX_PHRASES = 100;
+
+/** The name as typed after the dot: lower case, spaces as hyphens, no leading dot. Empty when not usable. */
+export function phraseKey(s: string): string {
+  const k = s.trim().toLowerCase().replace(/^\.+/, "").replace(/\s+/g, "-");
+  return /^[a-z][\w-]{0,30}$/.test(k) ? k : "";
+}
+
+/** Saves a phrase (de-identified); the same name replaces the old text. */
+export function savePhrase(
+  all: Phrase[],
+  name: string,
+  text: string,
+  staff: string[],
+  id: string,
+  now: Date,
+): { all: Phrase[]; saved: boolean; removed: Finding[] } {
+  const key = phraseKey(name);
+  const r = deidentify(text.trim().slice(0, MAX_NOTE), staff);
+  const clean = r.clean.trim();
+  if (!key || !clean) return { all, saved: false, removed: r.findings };
+  const have = all.find((p) => p.key === key);
+  const phrase: Phrase = {
+    id: have?.id ?? id,
+    key,
+    text: clean,
+    updatedAt: iso(now),
+  };
+  if (have)
+    return {
+      all: all.map((p) => (p === have ? phrase : p)),
+      saved: true,
+      removed: r.findings,
+    };
+  if (all.length >= MAX_PHRASES)
+    return { all, saved: false, removed: r.findings };
+  return { all: [...all, phrase], saved: true, removed: r.findings };
+}
+
+/** Phrases whose name starts with the dot word, then those that contain it; at most six. */
+export function phraseMatches(query: string, phrases: Phrase[]): Phrase[] {
+  const q = query.toLowerCase();
+  return [
+    ...phrases.filter((p) => p.key.startsWith(q)),
+    ...phrases.filter((p) => !p.key.startsWith(q) && p.key.includes(q)),
+  ].slice(0, 6);
+}
+
+/** Replaces the trailing ".word" with the phrase's text. */
+export function insertPhrase(note: string, phrase: Phrase): string {
+  const before = stripDot(note);
+  return before ? `${before} ${phrase.text}` : phrase.text;
+}
+
+export function isPhrases(v: unknown): v is Phrase[] {
+  return (
+    Array.isArray(v) &&
+    v.every(
+      (p) =>
+        p &&
+        typeof p.id === "string" &&
+        typeof p.key === "string" &&
+        phraseKey(p.key) === p.key &&
+        typeof p.text === "string" &&
+        typeof p.updatedAt === "string",
+    )
+  );
+}

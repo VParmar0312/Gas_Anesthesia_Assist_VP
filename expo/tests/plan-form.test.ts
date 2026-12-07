@@ -225,3 +225,47 @@ test("plan templates save the whole form and never overwrite a typed note", asyn
   assert.equal(again.all.length, 1);
   assert.equal(again.all[0].id, "t1");
 });
+
+test("phrases: saved by name, de-identified, offered by the dot word and inserted in place", async () => {
+  const { savePhrase, phraseMatches, insertPhrase, isPhrases, phraseKey } =
+    await import("../content/planForm");
+  assert.equal(phraseKey(".Peds mask"), "peds-mask");
+  assert.equal(phraseKey("9 lives"), "");
+  let r = savePhrase(
+    [],
+    "rsi",
+    "Suction on, cricoid per attending",
+    [],
+    "p1",
+    now,
+  );
+  assert.ok(r.saved);
+  r = savePhrase(r.all, "peds-mask", "Mask induction, then IV", [], "p2", now);
+  r = savePhrase(
+    r.all,
+    ".RSI",
+    "Suction on; video laryngoscope ready",
+    [],
+    "p3",
+    now,
+  );
+  assert.equal(r.all.length, 2);
+  assert.equal(r.all[0].text, "Suction on; video laryngoscope ready");
+  const bad = savePhrase(r.all, "mrn", "MRN 12345678 note", [], "p4", now);
+  assert.ok(bad.removed.length > 0);
+  assert.ok(!JSON.stringify(bad.all).includes("12345678"));
+  assert.ok(isPhrases(r.all));
+  assert.deepEqual(
+    phraseMatches("p", r.all).map((p) => p.key),
+    ["peds-mask"],
+  );
+  assert.deepEqual(
+    phraseMatches("mask", r.all).map((p) => p.key),
+    ["peds-mask"],
+  );
+  assert.equal(
+    insertPhrase("GA, then .rsi", r.all[0]),
+    "GA, then Suction on; video laryngoscope ready",
+  );
+  assert.equal(insertPhrase(".rsi", r.all[0]), r.all[0].text);
+});

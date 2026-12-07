@@ -1,6 +1,6 @@
 /**
  * W-16, D-35a: backups the resident can restore. "gas-workspace" holds the case records (W-02), My checklists (M-14) and
- * attending preferences (W-05), drug sets and plan templates (W-07); "gas-acgme-cases" is the case log backup that Log → Export already writes (D-35).
+ * attending preferences (W-05), drug sets, plan templates and phrases (W-07); "gas-acgme-cases" is the case log backup that Log → Export already writes (D-35).
  * Restoring merges and never overwrites: a record whose id is already on the phone is kept as it is on the phone, and
  * the count of such records is reported. Every record is checked by the same validators the stores use, so a damaged
  * or edited file is refused whole. All of it is de-identified text already (D-07); nothing here leaves the phone.
@@ -10,7 +10,14 @@ import { isAcgmeCases } from "./acgme/quickLog";
 import { GasCase, isGasCases } from "./caseWorkspace";
 import { isMyChecklists, MyChecklist } from "./myChecklists";
 import { AttendingPrefs, isAttendingPrefs, MAX_PREFS } from "./attendingPrefs";
-import { DrugSet, isDrugSets, isPlanTemplates, PlanTemplate } from "./planForm";
+import {
+  DrugSet,
+  isDrugSets,
+  isPhrases,
+  isPlanTemplates,
+  Phrase,
+  PlanTemplate,
+} from "./planForm";
 
 export const WORKSPACE_FORMAT = "gas-workspace";
 
@@ -21,6 +28,7 @@ export function workspaceJson(
   now: Date,
   drugSets: DrugSet[] = [],
   planTemplates: PlanTemplate[] = [],
+  phrases: Phrase[] = [],
 ): string {
   return JSON.stringify(
     {
@@ -32,6 +40,7 @@ export function workspaceJson(
       attendingPreferences: prefs,
       drugSets,
       planTemplates,
+      phrases,
     },
     null,
     2,
@@ -46,6 +55,7 @@ export type Backup =
       prefs: AttendingPrefs[];
       drugSets: DrugSet[];
       planTemplates: PlanTemplate[];
+      phrases: Phrase[];
     }
   | { kind: "acgme"; cases: AcgmeCase[] };
 
@@ -65,6 +75,7 @@ export function readBackup(text: string): Backup {
     const prefs = v.attendingPreferences ?? [];
     const drugSets = v.drugSets ?? [];
     const planTemplates = v.planTemplates ?? [];
+    const phrases = v.phrases ?? [];
     if (!isGasCases(cases))
       throw Error("The cases in this backup are damaged.");
     if (!isMyChecklists(checklists))
@@ -75,6 +86,8 @@ export function readBackup(text: string): Backup {
       throw Error("The drug sets in this backup are damaged.");
     if (!isPlanTemplates(planTemplates))
       throw Error("The plan templates in this backup are damaged.");
+    if (!isPhrases(phrases))
+      throw Error("The phrases in this backup are damaged.");
     return {
       kind: "workspace",
       cases,
@@ -82,6 +95,7 @@ export function readBackup(text: string): Backup {
       prefs,
       drugSets,
       planTemplates,
+      phrases,
     };
   }
   if (v.format === "gas-acgme-cases" && v.version === 1) {
