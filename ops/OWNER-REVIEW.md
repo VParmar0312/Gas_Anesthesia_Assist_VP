@@ -43,6 +43,11 @@ Owner, 6 Dec 2026: EAS is done (D-42); the Anthropic back end (GAS2-20) is in pr
    use the web preview or "Gas (dev)" after sessions and TestFlight every 1–2 weeks. Builds show their commit under
    Today → Preferences, backups & about → About this build. Send feedback with the GitHub "App feedback" form.
 
+   **76th run:** Today → Repeat last now opens the quick log with a copy of your last case (last run it opened the
+   old long form; that was my mistake). Press and hold Repeat last to log the copy at once, with Undo. On a case,
+   "Write the plan (form)" opens a Capnolog-style plan: sections with drug chips, your own drugs, saved drug sets and
+   plan templates (templates never keep the patient or history sections), and typing "." plus a word adds one of your
+   checklists. Nothing here needs a decision.
    **75th run:** a case now starts from anything (Plan → Start a case: a name, board line, pasted plan, dictation,
    template or one of your checklists) and later details add to it with Undo ("What was added" on the case). Today
    opens with your cases (Repeat last, To finish with what is owed). Backups now include plans, checklists and attending

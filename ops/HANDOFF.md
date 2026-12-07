@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-07, seventy-fifth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-07, seventy-sixth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -46,6 +46,13 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 (security; high: L-18 de-identifier name shapes, L-20 app lock before the persistent ACGME session). Review notes in
 `ops/THREAT-MODEL.md` §5. Rerun `ops/prompts/PLUGIN-AUDIT.md` in a new session once the plugins show.
 
+**Seventy-sixth run (7 Dec; no owner input, no feedback issues; studio plugins still absent from the session; worker restarted once mid-run, nothing lost):**
+- Correction of the 75th run: Today's "Repeat last" pushed `/(tabs)/log/new-case?repeat=last` (the old detailed form), not the quick log; the 75th walk read "Save case" on that form as success. Now Log a case and Repeat last open `/(tabs)/log` (QuickLog reads `repeat=last`).
+- W-09 done: press and hold Repeat last logs a complete copy at once (`quickRepeat`: new case ID, today) with a Logged notice and Undo; an incomplete copy opens the confirm card. ASA, emergency and technique chips moved onto the quick-log card; "To finish" became `requiredStatus` ("5 of 7 required fields set · site, attending still blank"). Taps for same-as-last with ASA 3 and Spinal: 6 → 5. The line is above Save but scrolls; pinning it is W-09a.
+- B-43 done: Choice options are announced "group: option" (Year "3" and ASA "3" were indistinguishable to VoiceOver and to Playwright).
+- W-07 in progress: `content/planForm.ts` and `app/case-plan.tsx` ("Write the plan (form)" on a case). Ten sections; drug chips are `content/drugs.ts` names by the library's category; own chips; drug sets (`gas:drug-sets:v1`); plan templates (`gas:plan-templates:v1`, never the patient or history sections); "." + word in a note offers My checklists; `applyPlanForm` keeps "Your plan" items in step (ticked items stay). Both new stores travel in the plans-and-checklists backup. Next: saved phrases for ".", paste/dictation/board filling the form, attending preferences in the form.
+- New rows: B-43, W-09a, J-K35a (no antiemetics in the drug library, so PONV has no library chips). TESTFLIGHT-REVIEW 126 (plan form grouping).
+
 **Seventy-fifth run (7 Dec; no owner input, no feedback issues; studio plugins still absent from the session):**
 - W-03 done: a case starts from a pasted plan or dictated pre-chart (Paste a plan → "Start a case from this plan"; the pre-chart passes `from=dictation`), a log template, or one of My checklists, besides a case name, board line or attending (`app/case/new.tsx`).
 - W-04 done: Paste a plan and the pre-chart open with `into=<case id>` from a case ("Add a pasted plan", "Dictate into this case"); `enrichFromPlan` fills only blank draft fields (never age band or ASA, GAS2-28), adds plan items and named setups, and the screen says what it added. Every input is one history entry with Undo (`undoEvent`: restores fields unless edited since, keeps ticked items).
@@ -90,23 +97,23 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 - M-08 (in progress): cesarean checklist written from Jaffe 6e 8.3, Chestnut 6e ch 26/37 and M&M 7e ch 41: 30 cited items, 5 source differences on the page (TESTFLIGHT-REVIEW 123). Scratch texts of those chapters were read with targeted searches; nothing committed.
 - B-03e: `expo/app.config.ts` stamps the commit; Today → Preferences, backups & about → About this build shows it.
 
-`content/caseSetups.ts` holds **455** setups. TESTFLIGHT-REVIEW has 123 items.
+`content/caseSetups.ts` holds **455** setups. TESTFLIGHT-REVIEW has 126 items.
 
 **Siri status:** TypeScript core done; B-29b in progress; B-29c (native App Intents) is possible now that the dev client exists.
 
 **Open with partial sources:** G-03, G-28 (GAS2-25), G-39a. **Blocked:** G-31 (HQ-02), H-39 (GAS2-27), D-33a (GAS2-28).
 
-**Next rows:** W-09 (press-and-hold quick log; chip sheet with a sticky "still owed" footer) → W-07 (plan form inside the case) → W-08 (dictation into the case: mostly done through `into`; add on-device speech) → W-15 (weekly review) → W-14 → W-13 (PLAN §5 step 12); E-06p (held-out negation set, conditionals); M-08 next cases by volume (THA, hip fracture, craniotomy, CABG, VATS, tonsillectomy), each from Jaffe plus the subspecialty text (GUIDE.md §5); M-17; H-28d; D-32f; D-22; B-29c. M-09 as the owner's TestFlight feedback arrives. Phase C after GAS2-20.
+**Next rows:** W-07 (saved phrases for "."; paste, dictation and board fill the form's sections) → W-09a → W-08 (dictation into the case: mostly done through `into`; add on-device speech) → W-15 (weekly review) → W-14 → W-13 (PLAN §5 step 12); E-06p (held-out negation set, conditionals); M-08 next cases by volume (THA, hip fracture, craniotomy, CABG, VATS, tonsillectomy), each from Jaffe plus the subspecialty text (GUIDE.md §5); M-17; H-28d; D-32f; D-22; B-29c. M-09 as the owner's TestFlight feedback arrives. Phase C after GAS2-20.
 
 **Owner side, in progress:** GAS2-20 (Anthropic); GAS2-27 (unlabeled frames); the textbook upload. Do not ask.
-**Content review:** `ops/TESTFLIGHT-REVIEW.md` (122 items).
+**Content review:** `ops/TESTFLIGHT-REVIEW.md` (126 items).
 
-## 3. Starting checks (expected 2026-12-07, end of the seventy-fifth run)
+## 3. Starting checks (expected 2026-12-07, end of the seventy-sixth run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 616 of 616 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 627 of 627 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
@@ -120,7 +127,7 @@ npm run eval:deid              # 252/252, covered 196/196, 0 false positives
 npm run eval:board             # 42/42 identifiers, 41/41 procedure words (set 1; set 2 34/34, 40/40 in tests/board-golden.test.ts)
 # negation set (E-06o): tests/negation-golden.test.ts, 23 of 24 all fields (tuned; first run 6 of 24)
 cd ..
-python3 scripts/ledger.py summary   # 378 / 664 (7 Dec, 75th run)
+python3 scripts/ledger.py summary   # 380 / 667 (7 Dec, 76th run)
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
@@ -161,6 +168,8 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
   `scripts/ledger.py`.
 
 ## 6. Lessons learned
+
+- 2026-12-07 (76th): a walk must check where a button lands, not only that a button with the expected words appears: the 75th walk accepted "Save case" on the old long form as the quick log. Assert the URL and a marker unique to the target screen. A new store needs three more edits to be safe: `services/data.ts`, the backup format (`content/workspaceBackup.ts`, optional field so older files still restore) and the export/restore in `about.tsx`. Anything saved for reuse across cases (templates, sets) must drop per-patient sections; the walk caught a template carrying a weight to the next case.
 
 - 2026-12-07 (75th): walk every new flow in the browser with realistic text, not only the unit tests: the W-04 walk found that "A-line not needed" put an arterial line on the ACGME draft (E-06o) and that an attending known only from case records was dropped as a name (`caseStaff`). In Playwright, a heading and a button with the same words ("Add to this case") collide on `text=`; use `getByRole('button', …)`. `ledger.py todo '<item>' '' '<note>'` sets a row back to todo; to keep a row in progress with a note, use `ledger.py start '<item>' '<evidence>'` after it.
 
