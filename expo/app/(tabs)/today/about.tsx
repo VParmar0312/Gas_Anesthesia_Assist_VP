@@ -19,7 +19,17 @@ import {
   caseStore,
   useStore,
   Preferences,
+  workspaceStore,
+  myChecklistStore,
+  attendingPrefsStore,
+  acgmeCaseStore,
 } from "../../../services/data";
+import {
+  mergeById,
+  mergePrefs,
+  readBackup,
+  workspaceJson,
+} from "../../../content/workspaceBackup";
 import { casesCsv, mergeCases } from "../../../content/cases";
 import { exportText } from "../../../services/export";
 import { contentVersion } from "../../../content/sources";
@@ -33,6 +43,7 @@ function SettingsForm() {
     [contact, setContact] = useState(p.emergencyContact),
     [concentrations, setConcentrations] = useState(p.concentrations),
     [backup, setBackup] = useState(""),
+    [restore, setRestore] = useState(""),
     [message, setMessage] = useState(""),
     [failure, setFailure] = useState("");
   const update = (key: keyof Preferences, value: string) => {
@@ -173,6 +184,86 @@ function SettingsForm() {
           );
         }}
       />
+      <AsyncButton
+        title="Export plans and checklists (JSON)"
+        action={async () => {
+          // W-16: case records, My checklists and attending preferences; the case log has its own backup under Log.
+          await Promise.all([
+            workspaceStore.load(),
+            myChecklistStore.load(),
+            attendingPrefsStore.load(),
+          ]);
+          for (const st of [
+            workspaceStore,
+            myChecklistStore,
+            attendingPrefsStore,
+          ])
+            if (st.snapshot().error)
+              throw Error(
+                "Use raw recovery export while storage has an error.",
+              );
+          await exportText(
+            "gas-plans-and-checklists.json",
+            workspaceJson(
+              workspaceStore.snapshot().data,
+              myChecklistStore.snapshot().data,
+              attendingPrefsStore.snapshot().data,
+              new Date(),
+            ),
+          );
+        }}
+      />
+      <Accordion title="Restore a Gas backup">
+        <Txt>
+          Paste a plans-and-checklists backup or a case log backup (Log → Export
+          → full backup). Records already on this phone stay as they are; only
+          missing ones are added.
+        </Txt>
+        <Field
+          label="Backup JSON"
+          value={restore}
+          onChange={setRestore}
+          multiline
+        />
+        <AsyncButton
+          title="Check and restore"
+          action={async () => {
+            const b = readBackup(restore);
+            if (b.kind === "acgme") {
+              let r = { added: 0, kept: 0 };
+              await acgmeCaseStore.update((v) => {
+                const m = mergeById(v, b.cases, (c) => c.caseId);
+                r = m;
+                return m.merged;
+              });
+              setMessage(`Case log: added ${r.added}, already here ${r.kept}.`);
+            } else {
+              let c = { added: 0, kept: 0 };
+              let l = { added: 0, kept: 0 };
+              let p = 0;
+              await workspaceStore.update((v) => {
+                const m = mergeById(v, b.cases, (x) => x.id);
+                c = m;
+                return m.merged;
+              });
+              await myChecklistStore.update((v) => {
+                const m = mergeById(v, b.checklists, (x) => x.id);
+                l = m;
+                return m.merged;
+              });
+              await attendingPrefsStore.update((v) => {
+                const m = mergePrefs(v, b.prefs);
+                p = m.added;
+                return m.merged;
+              });
+              setMessage(
+                `Cases: added ${c.added}, already here ${c.kept}. Checklists: added ${l.added}, already here ${l.kept}. Attending preferences: added ${p}.`,
+              );
+            }
+            setRestore("");
+          }}
+        />
+      </Accordion>
       <AsyncButton
         title="Export case history (CSV)"
         action={async () => {

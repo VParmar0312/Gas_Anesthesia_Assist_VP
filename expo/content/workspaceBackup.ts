@@ -1,0 +1,122 @@
+/**
+ * W-16, D-35a: backups the resident can restore. "gas-workspace" holds the case records (W-02), My checklists (M-14) and
+ * attending preferences (W-05); "gas-acgme-cases" is the case log backup that Log → Export already writes (D-35).
+ * Restoring merges and never overwrites: a record whose id is already on the phone is kept as it is on the phone, and
+ * the count of such records is reported. Every record is checked by the same validators the stores use, so a damaged
+ * or edited file is refused whole. All of it is de-identified text already (D-07); nothing here leaves the phone.
+ */
+import { AcgmeCase } from "./acgme/caseModel";
+import { isAcgmeCases } from "./acgme/quickLog";
+import { GasCase, isGasCases } from "./caseWorkspace";
+import { isMyChecklists, MyChecklist } from "./myChecklists";
+import { AttendingPrefs, isAttendingPrefs, MAX_PREFS } from "./attendingPrefs";
+
+export const WORKSPACE_FORMAT = "gas-workspace";
+
+export function workspaceJson(
+  cases: GasCase[],
+  lists: MyChecklist[],
+  prefs: AttendingPrefs[],
+  now: Date,
+): string {
+  return JSON.stringify(
+    {
+      format: WORKSPACE_FORMAT,
+      version: 1,
+      exportedAt: now.toISOString(),
+      cases,
+      checklists: lists,
+      attendingPreferences: prefs,
+    },
+    null,
+    2,
+  );
+}
+
+export type Backup =
+  | {
+      kind: "workspace";
+      cases: GasCase[];
+      checklists: MyChecklist[];
+      prefs: AttendingPrefs[];
+    }
+  | { kind: "acgme"; cases: AcgmeCase[] };
+
+/** Reads a pasted or opened backup; throws a plain-language error when the file is not one Gas can restore. */
+export function readBackup(text: string): Backup {
+  let v: Record<string, unknown>;
+  try {
+    v = JSON.parse(text);
+  } catch {
+    throw Error("This is not a Gas backup file (it is not JSON).");
+  }
+  if (!v || typeof v !== "object")
+    throw Error("This is not a Gas backup file.");
+  if (v.format === WORKSPACE_FORMAT && v.version === 1) {
+    const cases = v.cases ?? [];
+    const checklists = v.checklists ?? [];
+    const prefs = v.attendingPreferences ?? [];
+    if (!isGasCases(cases))
+      throw Error("The cases in this backup are damaged.");
+    if (!isMyChecklists(checklists))
+      throw Error("The checklists in this backup are damaged.");
+    if (!isAttendingPrefs(prefs))
+      throw Error("The attending preferences in this backup are damaged.");
+    return { kind: "workspace", cases, checklists, prefs };
+  }
+  if (v.format === "gas-acgme-cases" && v.version === 1) {
+    if (!isAcgmeCases(v.cases))
+      throw Error("The case log in this backup is damaged.");
+    return { kind: "acgme", cases: v.cases };
+  }
+  throw Error(
+    "Unsupported backup. Gas restores its plans-and-checklists backup and its case log backup (JSON).",
+  );
+}
+
+/** Adds the records whose id is not on the phone yet; records already here stay exactly as they are. */
+export function mergeById<T>(
+  have: T[],
+  incoming: T[],
+  id: (t: T) => string,
+): { merged: T[]; added: number; kept: number } {
+  const ids = new Set(have.map(id));
+  const fresh = incoming.filter((t) => {
+    const k = id(t);
+    if (ids.has(k)) return false;
+    ids.add(k);
+    return true;
+  });
+  return {
+    merged: [...have, ...fresh],
+    added: fresh.length,
+    kept: incoming.length - fresh.length,
+  };
+}
+
+/** Attending preferences merge item by item (same attending, case-insensitive; no duplicate items). */
+export function mergePrefs(
+  have: AttendingPrefs[],
+  incoming: AttendingPrefs[],
+): { merged: AttendingPrefs[]; added: number } {
+  let added = 0;
+  const merged = have.map((p) => ({ ...p, items: [...p.items] }));
+  for (const p of incoming) {
+    const mine = merged.find(
+      (m) => m.name.trim().toLowerCase() === p.name.trim().toLowerCase(),
+    );
+    if (!mine) {
+      const items = [...new Set(p.items)].slice(0, MAX_PREFS);
+      merged.push({ ...p, items });
+      added += items.length;
+      continue;
+    }
+    for (const i of p.items) {
+      if (mine.items.length >= MAX_PREFS) break;
+      if (mine.items.some((x) => x.toLowerCase() === i.toLowerCase())) continue;
+      mine.items.push(i);
+      added++;
+    }
+  }
+  return { merged, added };
+}
