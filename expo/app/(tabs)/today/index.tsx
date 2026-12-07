@@ -74,6 +74,11 @@ function YourCases() {
         {loaded ? `${week} logged this week` : "Loading your cases…"}
       </Txt>
       <Button title="Log a case" onPress={() => router.push("/(tabs)/log")} />
+      <Button
+        subtle
+        title={`Weekly review · ${week} this week`}
+        onPress={() => router.push("/weekly-review")}
+      />
       {last ? (
         <Button
           subtle

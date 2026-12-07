@@ -1,0 +1,169 @@
+/**
+ * W-15: the weekly review. This week's cases against last week, day by day; what is still owed, named; complete cases
+ * waiting to be filed; minimums behind pace with what each needs per month; and the cases planned for the next seven
+ * days. Opens from Today. Everything is read from this phone's stores (content/weeklyReview.ts).
+ */
+import React from "react";
+import { View } from "react-native";
+import { useRouter } from "expo-router";
+import { Button, Card, Heading, Screen, Txt, useTheme } from "../components/ui";
+import {
+  acgmeCaseStore,
+  caseStore,
+  preferencesStore,
+  targetStore,
+  useStore,
+  workspaceStore,
+} from "../services/data";
+import { deriveRequirements } from "../content/cases";
+import { applyTargets } from "../content/acgme/targets";
+import { paceRows, Residency } from "../content/acgme/pace";
+import { weeklyReview } from "../content/weeklyReview";
+import { localDate } from "../features/QuickLog";
+
+const DAY = ["M", "T", "W", "T", "F", "S", "S"];
+
+export default function WeeklyReviewScreen() {
+  const router = useRouter();
+  const t = useTheme();
+  const { data: legacy } = useStore(caseStore);
+  const { data: log } = useStore(acgmeCaseStore);
+  const { data: targets } = useStore(targetStore);
+  const { data: prefs } = useStore(preferencesStore);
+  const { data: workspace } = useStore(workspaceStore);
+  const today = localDate();
+  const residency: Residency | null = prefs.residencyStart
+    ? {
+        start: prefs.residencyStart,
+        years: prefs.residencyYears === "4" ? 4 : 3,
+      }
+    : null;
+  const requirements = applyTargets(deriveRequirements(legacy, log), targets);
+  const r = weeklyReview(
+    log,
+    workspace,
+    residency ? paceRows(requirements, residency, today) : null,
+    today,
+  );
+  const most = Math.max(1, ...r.byDay.map((d) => d.n));
+  const diff = r.logged - r.lastWeek;
+  return (
+    <Screen
+      title="Weekly review"
+      subtitle={`Week of ${r.week.start} to ${r.week.end}`}
+      back
+    >
+      <Card tone="green">
+        <Heading>{`${r.logged} logged this week`}</Heading>
+        <Txt muted>
+          {`${r.lastWeek} last week${diff ? ` (${diff > 0 ? "+" : ""}${diff})` : ""}`}
+        </Txt>
+        <View
+          accessible
+          accessibilityLabel={r.byDay
+            .map((d, i) => `${DAY[i]} ${d.n}`)
+            .join(", ")}
+          style={{
+            flexDirection: "row",
+            alignItems: "flex-end",
+            gap: 6,
+            height: 72,
+          }}
+        >
+          {r.byDay.map((d, i) => (
+            <View
+              key={d.date}
+              style={{ flex: 1, alignItems: "center", gap: 4 }}
+            >
+              <View
+                style={{
+                  width: "70%",
+                  height: Math.max(2, (d.n / most) * 44),
+                  borderRadius: 4,
+                  backgroundColor: d.n ? t.accent : t.line,
+                }}
+              />
+              <Txt size={12} muted>
+                {DAY[i]}
+              </Txt>
+            </View>
+          ))}
+        </View>
+      </Card>
+
+      <Card>
+        <Heading>{`Ready to file: ${r.readyToFile}`}</Heading>
+        <Txt muted size={13}>
+          Complete cases in your log. Filing them on ACGME from Gas is in Log →
+          Submit.
+        </Txt>
+        <Button
+          subtle
+          title="Open the case log"
+          onPress={() => router.push("/(tabs)/log")}
+        />
+      </Card>
+
+      <Card>
+        <Heading>{`To finish: ${r.toFinish.length}`}</Heading>
+        {r.toFinish.length ? (
+          r.toFinish
+            .slice(0, 10)
+            .map((t) => (
+              <Button
+                key={`${t.kind}-${t.id}`}
+                subtle
+                title={`${t.title} · ${t.owed.join(", ")}`}
+                onPress={() =>
+                  t.kind === "case"
+                    ? router.push(`/case/${t.id}`)
+                    : router.push("/(tabs)/log")
+                }
+              />
+            ))
+        ) : (
+          <Txt muted>Nothing owed.</Txt>
+        )}
+      </Card>
+
+      <Card>
+        <Heading>Minimums behind pace</Heading>
+        {!residency ? (
+          <Txt muted>
+            Set when your residency started (Log → Pace and forecast) to see
+            which minimums are behind.
+          </Txt>
+        ) : r.behind.length ? (
+          r.behind.map((b) => (
+            <Txt key={b.title}>
+              {`${b.title}: ${b.behindBy} behind${b.perMonth !== null ? ` · ${b.perMonth} a month to finish` : ""}`}
+            </Txt>
+          ))
+        ) : (
+          <Txt muted>Every minimum is on pace or met.</Txt>
+        )}
+      </Card>
+
+      <Card>
+        <Heading>Next seven days</Heading>
+        {r.upcoming.length ? (
+          r.upcoming.map((u) => (
+            <Button
+              key={u.id}
+              subtle
+              title={`${u.date} · ${u.title}`}
+              onPress={() => router.push(`/case/${u.id}`)}
+            />
+          ))
+        ) : (
+          <Txt muted>No cases planned yet.</Txt>
+        )}
+        <Button
+          subtle
+          title="Start a case"
+          onPress={() => router.push("/case/new")}
+        />
+      </Card>
+    </Screen>
+  );
+}
