@@ -26,6 +26,8 @@ Owner, 6 Dec 2026: EAS is done (D-42); the Anthropic back end (GAS2-20) is in pr
    use the web preview or "Gas (dev)" after sessions and TestFlight every 1–2 weeks. Builds show their commit under
    Today → Preferences, backups & about → About this build. Send feedback with the GitHub "App feedback" form.
 
+   **74th run:** the Claude set-up guide is `ops/guides/CLAUDE-INTEGRATION.md` (Parts 1, 2 and 4 are yours). New
+   in the app: Plan → **Start a case** (type "lap chole" or a board line) opens a case with its checklist.
    **73rd run:** your answers are D-49 and D-50; the design audit (Phase Y, `ops/design/DESIGN-AUDIT.md`, with
    tool recommendations) and the final review (Phase Z, prompt in `ops/prompts/FINAL-REVIEW.md` §3) are planned.
    **72nd run (plan only):** your feedback is now Phase W in the ledger and `ops/design/CASE-WORKSPACE.md`; two

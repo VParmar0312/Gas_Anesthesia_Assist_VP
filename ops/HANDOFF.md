@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-07, seventy-third run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-07, seventy-fourth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -29,6 +29,10 @@ H-39 blocked on the owner, K 1/18, M 60/64 with M-05 and M-08 in progress, V 98/
 
 **Branch:** `main` holds all work (D-33): fast-forwarded to `claude/zen-hamilton-kczdm1` at the end of the
 sixty-eighth run, after the checks in §3 passed. Start new branches from `main`.
+
+**Seventy-fourth run (7 Dec; owner asked for a Claude integration guide):**
+- C-27: `ops/guides/CLAUDE-INTEGRATION.md` (Anthropic Console, Supabase projects and CLI, key as a Supabase secret, what sessions build, deploy, EAS public variables). D-51: no model names on everyday screens, a "Suggested" marker, disclosure in consent, privacy policy and E-23 (Apple 5.1.2, Anthropic's usage policy). C-28 added.
+- W-03 (in progress): Plan → Start a case (`app/case/new.tsx`, `startFromText`) from a case name, board line or attending; `app/case/[id].tsx` shows owed fields, the merged checklist with saved ticks, setups, history. W-05 in progress.
 
 **Seventy-third run (7 Dec; owner answered GAS2-29 and GAS2-30, asked for a design audit and a final review):**
 - D-49: File now after logging plus a weekly reminder with File all ready (one tap each; the tap is the Submit). D-50: persistent on-device ACGME session plus iOS Password AutoFill with Face ID; Gas never sees the password; a Gas-held Keychain password is not built (it would put the password in Gas's code).
@@ -67,7 +71,7 @@ sixty-eighth run, after the checks in §3 passed. Start new branches from `main`
 
 **Open with partial sources:** G-03, G-28 (GAS2-25), G-39a. **Blocked:** G-31 (HQ-02), H-39 (GAS2-27), D-33a (GAS2-28).
 
-**Next rows:** Phase W build: W-03 (start a case from any input: a case screen at `/case/[id]` and a Plan-tab entry) → W-05 (merged checklist on the case screen, using `addChecklist`) → W-09 (PLAN §5 step 12), and the Claude half once GAS2-20 is live; M-08 next cases by volume (THA, hip fracture, craniotomy, CABG, VATS, tonsillectomy), each from Jaffe plus the subspecialty text (GUIDE.md §5); H-28d (Hadzic 2e ch 3 in `61_`); D-32f; D-22; B-29c. M-09 as the owner's TestFlight feedback arrives. Phase C after GAS2-20.
+**Next rows:** Phase W build: finish W-03 (pasted plan via `planToCase`, dictation via pre-chart, saved checklist from My checklists into a case) → W-04 (enrich with undo; `removeSource` exists) → W-05 (attending and personal items) → W-09 (PLAN §5 step 12), and the Claude half once GAS2-20 is live; M-08 next cases by volume (THA, hip fracture, craniotomy, CABG, VATS, tonsillectomy), each from Jaffe plus the subspecialty text (GUIDE.md §5); H-28d (Hadzic 2e ch 3 in `61_`); D-32f; D-22; B-29c. M-09 as the owner's TestFlight feedback arrives. Phase C after GAS2-20.
 
 **Owner side, in progress:** GAS2-20 (Anthropic); GAS2-27 (unlabeled frames); the textbook upload. Do not ask.
 **Content review:** `ops/TESTFLIGHT-REVIEW.md` (122 items).
@@ -77,7 +81,7 @@ sixty-eighth run, after the checks in §3 passed. Start new branches from `main`
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 598 of 598 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 599 of 599 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
@@ -90,7 +94,7 @@ npm run eval:plans -- plan-heldout4.json   # 24 of 24 every field (tuned, E-06n;
 npm run eval:deid              # 252/252, covered 196/196, 0 false positives
 npm run eval:board             # 42/42 identifiers, 41/41 procedure words (set 1; set 2 34/34, 40/40 in tests/board-golden.test.ts)
 cd ..
-python3 scripts/ledger.py summary   # 371 / 633
+python3 scripts/ledger.py summary   # 372 / 635
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
