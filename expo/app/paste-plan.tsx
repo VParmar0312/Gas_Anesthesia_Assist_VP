@@ -200,6 +200,18 @@ export default function PastePlan() {
               )}
               {added ? (
                 <Button
+                  title="Fill the plan form from it"
+                  onPress={() =>
+                    router.replace({
+                      pathname: "/case-plan",
+                      params: { id: target.id, fill: "1" },
+                    })
+                  }
+                />
+              ) : null}
+              {added ? (
+                <Button
+                  subtle
                   title="Back to the case"
                   onPress={() => router.replace(`/case/${target.id}`)}
                 />

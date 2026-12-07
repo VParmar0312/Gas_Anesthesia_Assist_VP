@@ -4,7 +4,7 @@
  * note offers one of My checklists and adds it to the case. Saving keeps the case's "Your plan" items in step with the
  * form. Typed text is de-identified on this phone before it is kept (D-07).
  */
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import {
@@ -59,8 +59,19 @@ import { describeFindings, Finding } from "../utils/deidentify";
 import { applyFill, fillFromPlanText } from "../content/planFormFill";
 import { prefsFor } from "../content/attendingPrefs";
 
+/** What a fill switched on, in words ("Induction: Propofol, Rocuronium; Destination: PACU"). */
+function fillNote(added: Partial<Record<PlanSectionId, string[]>>): string {
+  const said = PLAN_SECTIONS.filter((s) => added[s.id]?.length)
+    .map((s) => `${s.title}: ${added[s.id]!.join(", ")}`)
+    .join("; ");
+  return said
+    ? `Filled from your plan: ${said}. Check them, then save.`
+    : "Your plan names no library drug or destination that is not already here.";
+}
+
 export default function CasePlan() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  // W-08: `fill=1` arrives from a pasted or dictated plan just added to the case; the form fills once, unsaved.
+  const { id, fill } = useLocalSearchParams<{ id: string; fill?: string }>();
   const router = useRouter();
   const { data: cases, loaded } = useStore(workspaceStore);
   const { data: logged } = useStore(acgmeCaseStore);
@@ -80,6 +91,18 @@ export default function CasePlan() {
     Partial<Record<PlanSectionId, string>>
   >({});
   const [message, setMessage] = useState("");
+  const filled = useRef(false);
+  useEffect(() => {
+    if (fill !== "1" || filled.current || !c?.planText) return;
+    filled.current = true;
+    const r = applyFill(
+      c.planForm ?? emptyPlanForm(new Date()),
+      fillFromPlanText(c.planText),
+      new Date(),
+    );
+    setForm(r.form);
+    setMessage(fillNote(r.added));
+  }, [fill, c]);
   if (!c)
     return (
       <Screen title="Plan" back>
@@ -88,6 +111,12 @@ export default function CasePlan() {
     );
   const f = form ?? c.planForm ?? emptyPlanForm(new Date());
   const theirs = prefsFor(prefs, c.draft.attending);
+  const fillFromPlan = () => {
+    // W-07: on-device rules (content/planFormFill.ts); the text was de-identified when it was pasted or dictated.
+    const r = applyFill(f, fillFromPlanText(c.planText ?? ""), new Date());
+    setForm(r.form);
+    setMessage(fillNote(r.added));
+  };
   const typed = notes ?? { ...(c.planForm?.notes ?? {}) };
   const staff = [...staffNames(logged, c.draft), ...caseStaff(cases, prefs)];
   const saveCase = (g: (x: GasCase) => GasCase) =>
@@ -284,19 +313,7 @@ export default function CasePlan() {
         <Button
           subtle
           title="Fill from your pasted or dictated plan"
-          onPress={() => {
-            // W-07: on-device rules (content/planFormFill.ts); the text was de-identified when it was pasted.
-            const r = applyFill(f, fillFromPlanText(c.planText!), new Date());
-            const said = PLAN_SECTIONS.filter((s) => r.added[s.id]?.length)
-              .map((s) => `${s.title}: ${r.added[s.id]!.join(", ")}`)
-              .join("; ");
-            setForm(r.form);
-            setMessage(
-              said
-                ? `Filled from your plan: ${said}. Check them, then save.`
-                : "Your plan names no library drug or destination that is not already here.",
-            );
-          }}
+          onPress={fillFromPlan}
         />
       ) : null}
       {templates.length ? <Heading>Start from my template</Heading> : null}
