@@ -44,12 +44,15 @@ export function toolViewBlocks(): Block[] {
     // Pages with a checklist (case setups) show their sections only in In-depth view.
     else if (!list)
       for (const s of e.quick)
-        out.push({
-          page: e.id,
-          kind: "quick",
-          label: s.title,
-          words: words(s.body),
-        });
+        // A body's lines render as separate lines (CABG steps, bullet lists), so each line is one block.
+        for (const [i, ln] of s.body.split("\n").entries())
+          if (words(ln) > 0)
+            out.push({
+              page: e.id,
+              kind: "quick",
+              label: i ? `${s.title} · line ${i + 1}` : s.title,
+              words: words(ln),
+            });
     for (const ph of list?.phases ?? [])
       for (const it of ph.items)
         out.push({

@@ -31,6 +31,21 @@ import { blocksForSetup } from "../../content/setupBlocks";
 import { checklistFor } from "../../content/caseChecklists";
 import CaseChecklistView, { Highlighted } from "../../features/CaseChecklist";
 import { sectionStyle } from "../../content/sectionStyle";
+import { View } from "react-native";
+
+/** W-14: a body written as lines (bullets, steps) shows each line with a gap, so no line runs into the next. */
+function BodyText({ body }: { body: string }) {
+  const lines = body.split("\n").filter((l) => l.trim());
+  if (lines.length < 2) return <Txt>{body}</Txt>;
+  return (
+    <View style={{ gap: 8 }}>
+      {lines.map((l, i) => (
+        <Txt key={i}>{l}</Txt>
+      ))}
+    </View>
+  );
+}
+
 export default function Detail() {
   const { id: asked } = useLocalSearchParams<{ id: string }>();
   // M-06: the six September procedure cards now open their Jaffe setups.
@@ -159,7 +174,7 @@ export default function Detail() {
               title={s.title}
               tone={entry.kind === "procedure" ? "teal" : "blue"}
             >
-              <Txt>{s.body}</Txt>
+              <BodyText body={s.body} />
             </Panel>
           ))}
       {blocks && (

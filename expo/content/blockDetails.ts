@@ -13,8 +13,15 @@ export interface BlockDetail {
 }
 
 /** Shown on every block page (Barash 9e ch 36 "Local Anesthetic Drug Selection"; M&M 7e ch 16). */
-export const LOCAL_ANESTHETIC_GUIDE =
-  "Peripheral nerves need lower concentrations than epidurals, for example lidocaine 1–1.5% or bupivacaine 0.125–0.5%; lower concentrations also keep the total dose down when a large volume or several nerves are needed. The same dose lasts about 3–4 h in the epidural space, 12–14 h at the brachial plexus and 24–36 h on the sciatic nerve. Epinephrine 1:200,000–1:400,000 lowers blood levels and prolongs the block, much more for lidocaine (at least 50% longer) than for bupivacaine; leave it out near end arteries (digits, penis, ear) and in intravenous regional anesthesia. Dexamethasone or other steroids mixed with the local anesthetic can prolong a block by up to 50%, and clonidine adds analgesia; a mixture such as ropivacaine with mepivacaine has onset and duration between the two. Blood levels are highest after intercostal blocks, then caudal, epidural and brachial plexus blocks; doses of different local anesthetics add up, so check the total in the volume planner.";
+export const LOCAL_ANESTHETIC_GUIDE = [
+  "Peripheral nerves need lower concentrations than epidurals, for example lidocaine 1–1.5% or bupivacaine 0.125–0.5%; lower concentrations also keep the total dose down when a large volume or several nerves are needed.",
+  "The same dose lasts about 3–4 h in the epidural space, 12–14 h at the brachial plexus and 24–36 h on the sciatic nerve.",
+  "Epinephrine 1:200,000–1:400,000 lowers blood levels and prolongs the block, much more for lidocaine (at least 50% longer) than for bupivacaine; leave it out near end arteries (digits, penis, ear) and in intravenous regional anesthesia.",
+  "Dexamethasone or other steroids mixed with the local anesthetic can prolong a block by up to 50%, and clonidine adds analgesia; a mixture such as ropivacaine with mepivacaine has onset and duration between the two.",
+  "Blood levels are highest after intercostal blocks, then caudal, epidural and brachial plexus blocks; doses of different local anesthetics add up, so check the total in the volume planner.",
+]
+  .map((l) => `• ${l}`)
+  .join("\n");
 export const LOCAL_ANESTHETIC_GUIDE_SOURCES = ["barash9-ch36", "mm7-ch16"];
 
 const B = ["barash9-ch36"];
