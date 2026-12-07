@@ -52,11 +52,17 @@ import {
   addMyChecklist,
   applyPlanForm,
   caseStaff,
+  PLAN_FORM_SOURCE,
+  removeItems,
   GasCase,
 } from "../content/caseWorkspace";
 import { staffNames } from "../content/acgme/quickLog";
 import { describeFindings, Finding } from "../utils/deidentify";
-import { applyFill, fillFromPlanText } from "../content/planFormFill";
+import {
+  applyFill,
+  fillFromPlanText,
+  sentenceRedundant,
+} from "../content/planFormFill";
 import { prefsFor } from "../content/attendingPrefs";
 
 /** What a fill switched on, in words ("Induction: Propofol, Rocuronium; Destination: PACU"). */
@@ -111,6 +117,19 @@ export default function CasePlan() {
     );
   const f = form ?? c.planForm ?? emptyPlanForm(new Date());
   const theirs = prefsFor(prefs, c.draft.attending);
+  // W-07c: the plan's own sentences that the saved form now says in full (ticked ones are never offered).
+  const saved = c.planForm;
+  const repeats = saved
+    ? c.checklist
+        .map((it, k) => ({ it, k }))
+        .filter(
+          ({ it }) =>
+            it.from === "plan" &&
+            it.source !== PLAN_FORM_SOURCE &&
+            !it.done &&
+            sentenceRedundant(it.text, saved),
+        )
+    : [];
   const fillFromPlan = () => {
     // W-07: on-device rules (content/planFormFill.ts); the text was de-identified when it was pasted or dictated.
     const r = applyFill(f, fillFromPlanText(c.planText ?? ""), new Date());
@@ -337,6 +356,37 @@ export default function CasePlan() {
         />
       ))}
       {PLAN_SECTIONS.map(section)}
+      {repeats.length && !dirty ? (
+        <Card>
+          <Heading>{`${repeats.length} of your plan's sentences repeat the form`}</Heading>
+          {repeats.map(({ it, k }) => (
+            <Txt key={k}>{`• ${it.text}`}</Txt>
+          ))}
+          <Txt muted size={13}>
+            Sentences with anything the form cannot hold (No sux, GA ETT,
+            history) stay. You can undo this on the case.
+          </Txt>
+          <AsyncButton
+            title="Keep only the form's lines"
+            action={async () => {
+              let n = 0;
+              await saveCase((x) => {
+                const r = removeItems(
+                  x,
+                  repeats.map((p) => p.k),
+                  `removed ${repeats.length} plan sentences the form covers`,
+                  new Date(),
+                );
+                n = r.removed;
+                return r.case;
+              });
+              setMessage(
+                `Removed ${n} repeated sentence${n === 1 ? "" : "s"}. Undo is on the case under What was added.`,
+              );
+            }}
+          />
+        </Card>
+      ) : null}
       {dirty ? <Txt bold>Not saved yet</Txt> : null}
       <AsyncButton title="Save the plan" action={save} />
       <Card>

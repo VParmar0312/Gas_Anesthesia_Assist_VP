@@ -110,3 +110,29 @@ test("applying a fill keeps chips already on and reports only what it added", ()
     destination: ["PACU"],
   });
 });
+
+test("W-07c: only sentences the form fully covers are redundant; facts the form cannot hold stay", async () => {
+  const { sentenceRedundant } = await import("../content/planFormFill");
+  const { planItems } = await import("../content/caseWorkspace");
+  const text =
+    "History: OSA, [ID]. GA ETT. Induction propofol, fentanyl, roc. Maintenance sevo. No sux. Reverse with sugammadex. PACU then home.";
+  const now = new Date("2026-12-08T12:00:00Z");
+  const form = applyFill(emptyPlanForm(now), fillFromPlanText(text), now).form;
+  const verdict = planItems(text).map((t) => [t, sentenceRedundant(t, form)]);
+  assert.deepEqual(verdict, [
+    ["History: OSA, [ID]", false],
+    ["GA ETT", false],
+    ["Induction propofol, fentanyl, roc", true],
+    ["Maintenance sevo", true],
+    ["No sux", false],
+    ["Reverse with sugammadex", true],
+    ["PACU then home", true],
+  ]);
+  // A drug the form does not have keeps the sentence; so does extra content.
+  assert.equal(sentenceRedundant("Induction etomidate", form), false);
+  assert.equal(
+    sentenceRedundant("Induction propofol, then video laryngoscope", form),
+    false,
+  );
+  assert.equal(sentenceRedundant("Propofol 2 mg/kg", form), true);
+});

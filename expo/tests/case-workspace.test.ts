@@ -19,6 +19,7 @@ import {
   enrichFromPlan,
   planItems,
   removeCaseItem,
+  removeItems,
   startFromPlan,
   startFromTemplate,
   undoable,
@@ -437,4 +438,27 @@ test("W-05: attendings on case records and saved preferences count as known staf
   assert.deepEqual(caseStaff([c], savePref([], "okafor", "x", [], now).all), [
     "Okafor",
   ]);
+});
+
+test("W-07c: removeItems drops unticked items as one undoable entry and undo puts them back in place", () => {
+  const now = new Date("2026-12-08T12:00:00Z");
+  let c = newCase("case-r", planned[0].draft, "name", "from a case name", now);
+  c = addPersonalItem(c, "First", [], now).case;
+  c = addPersonalItem(c, "Second", [], now).case;
+  c = addPersonalItem(c, "Third", [], now).case;
+  c = toggleCaseItem(c, 2, now);
+  const r = removeItems(c, [0, 2], "dropped plan sentences", now);
+  assert.equal(r.removed, 1); // the ticked "Third" stays
+  assert.deepEqual(
+    r.case.checklist.map((i) => i.text),
+    ["Second", "Third"],
+  );
+  assert.ok(isGasCases([r.case]));
+  const k = undoable(r.case)[0];
+  const back = undoEvent(r.case, k, now);
+  assert.deepEqual(
+    back.checklist.map((i) => i.text),
+    ["First", "Second", "Third"],
+  );
+  assert.equal(undoable(back).includes(k), false);
 });

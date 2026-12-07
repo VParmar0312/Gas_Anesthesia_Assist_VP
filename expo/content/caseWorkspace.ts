@@ -57,6 +57,8 @@ export interface CaseEvent {
   fields?: FieldChange[];
   /** Set once the input has been undone. */
   undone?: boolean;
+  /** W-07c: items this entry removed, with their places, so undo can put them back. */
+  removedItems?: { index: number; item: CaseItem }[];
 }
 
 export interface GasCase {
@@ -247,7 +249,16 @@ export function isGasCases(v: unknown): v is GasCase[] {
             typeof h.at === "string" &&
             typeof h.added === "string" &&
             (h.source === undefined || typeof h.source === "string") &&
-            (h.fields === undefined || Array.isArray(h.fields)),
+            (h.fields === undefined || Array.isArray(h.fields)) &&
+            (h.removedItems === undefined ||
+              (Array.isArray(h.removedItems) &&
+                h.removedItems.every(
+                  (x) =>
+                    x &&
+                    typeof x.index === "number" &&
+                    x.item &&
+                    typeof x.item.text === "string",
+                ))),
         ),
     )
   );
@@ -565,8 +576,49 @@ const FIELD_WORDS: Record<EnrichField, string> = {
  * W-04: undo one input. Its unticked items go (ticked ones stay: the resident acted on them), and each field it filled
  * goes back to what it was, unless the resident has changed that field since.
  */
+/**
+ * W-07c: removes unticked items by index as one history entry the resident can undo (the items go back in their
+ * places). Ticked items are never removed.
+ */
+export function removeItems(
+  c: GasCase,
+  indexes: number[],
+  label: string,
+  now: Date,
+): { case: GasCase; removed: number } {
+  const drop = new Set(
+    indexes.filter((k) => c.checklist[k] && !c.checklist[k].done),
+  );
+  if (!drop.size) return { case: c, removed: 0 };
+  const removedItems = [...drop]
+    .sort((a, b) => a - b)
+    .map((index) => ({ index, item: c.checklist[index] }));
+  const next = event(
+    { ...c, checklist: c.checklist.filter((_, k) => !drop.has(k)) },
+    { input: "manual", added: label, removedItems },
+    now,
+  );
+  return { case: { ...next, status: deriveStatus(next) }, removed: drop.size };
+}
+
 export function undoEvent(c: GasCase, index: number, now: Date): GasCase {
   const e = c.history[index];
+  if (e && !e.undone && e.removedItems?.length) {
+    const checklist = [...c.checklist];
+    for (const { index: at, item } of e.removedItems)
+      checklist.splice(Math.min(at, checklist.length), 0, item);
+    const back: GasCase = {
+      ...c,
+      checklist,
+      history: c.history.map((h, k) =>
+        k === index ? { ...h, undone: true } : h,
+      ),
+    };
+    return {
+      ...event(back, { input: "manual", added: `undid: ${e.added}` }, now),
+      status: deriveStatus(back),
+    };
+  }
   if (!e || e.undone || (!e.source && !e.fields?.length)) return c;
   const draft: Record<string, unknown> = { ...c.draft };
   for (const f of e.fields ?? [])
@@ -596,7 +648,11 @@ export function undoEvent(c: GasCase, index: number, now: Date): GasCase {
 /** W-04: entries the case screen offers to undo (newest first). */
 export function undoable(c: GasCase): number[] {
   return c.history
-    .map((h, k) => (!h.undone && (h.source || h.fields?.length) ? k : -1))
+    .map((h, k) =>
+      !h.undone && (h.source || h.fields?.length || h.removedItems?.length)
+        ? k
+        : -1,
+    )
     .filter((k) => k >= 0)
     .reverse();
 }

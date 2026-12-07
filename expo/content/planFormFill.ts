@@ -208,3 +208,45 @@ export function applyFill(
     added,
   };
 }
+
+const FILLER =
+  /\b(?:with|w|and|then|to|for|on|of|the|a|an|plan|dispo|disposition|induce|induced|prn|as|needed|infusions?|drips?|gtts?|post-?op|after|via|iv|bolus|start|use|give|keep|them|him|her|patient|pt)\b/gi;
+const AMOUNT =
+  /\b\d+(?:\.\d+)?\s*(?:mg\/kg|mcg\/kg(?:\/min)?|mg|mcg|g|ml|units?|%|mac)?(?![\w])/gi;
+
+/**
+ * W-07c: whether one of the plan's own sentences says nothing the plan form does not already hold, so the resident
+ * can drop it in favour of the form's line. A sentence is redundant only when it names at least one library drug or
+ * destination, every one of them is on in the form, none is negated (a "No sux" sentence carries what the form cannot
+ * show), and nothing else of substance is left once drug words, section words, destinations, doses and filler words
+ * are taken out ("GA ETT", "History: OSA" are kept).
+ */
+export function sentenceRedundant(text: string, form: PlanForm): boolean {
+  const filled = fillFromPlanText(text).chips;
+  const named = Object.values(filled).flat();
+  if (!named.length) return false;
+  for (const [k, list] of Object.entries(filled)) {
+    const on = new Set(
+      (form.chips[k as PlanSectionId] ?? []).map((c) => c.toLowerCase()),
+    );
+    if ((list ?? []).some((c) => !on.has(c.toLowerCase()))) return false;
+  }
+  let rest = text;
+  let mentions = 0;
+  for (const d of DRUGS)
+    rest = rest.replace(new RegExp(d.re.source, "gi"), () => {
+      mentions++;
+      return " ";
+    });
+  for (const [, re] of DESTINATIONS)
+    rest = rest.replace(new RegExp(re.source, re.flags), () => {
+      mentions++;
+      return " ";
+    });
+  // A mention the fill dropped was negated or ruled out: keep the sentence.
+  if (mentions > named.length) return false;
+  for (const [, re] of SECTION_WORDS)
+    rest = rest.replace(new RegExp(re.source, "gi"), " ");
+  rest = rest.replace(AMOUNT, " ").replace(FILLER, " ");
+  return !/[a-z0-9]{2,}/i.test(rest);
+}
