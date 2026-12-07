@@ -5,7 +5,12 @@ import { loggedThisWeek, toFinish, upcoming } from "../content/todayCases";
 import { startFromText, toggleCaseItem } from "../content/caseWorkspace";
 import { checklistFor } from "../content/caseChecklists";
 import { checklistsForLabel } from "../content/boardChecklists";
-import { draftFromTemplate, starterTemplates } from "../content/acgme/quickLog";
+import {
+  draftFromTemplate,
+  quickRepeat,
+  requiredStatus,
+  starterTemplates,
+} from "../content/acgme/quickLog";
 
 const now = new Date("2026-12-07T18:00:00Z");
 const mk = (text: string, date: string, id: string) =>
@@ -69,4 +74,28 @@ test("logged this week counts Monday to today", () => {
   ];
   assert.equal(loggedThisWeek(log, "2026-12-07"), 1);
   assert.equal(loggedThisWeek(log, "2026-12-13"), 2);
+});
+
+test("W-09: press and hold repeats the last case for today only when the copy is complete", () => {
+  const a = logged("2026-12-01", 0.1);
+  const r = quickRepeat([a], "2026-12-07", () => 0.1)!;
+  assert.equal(r.date, "2026-12-07");
+  assert.notEqual(
+    r.caseId,
+    a.caseId,
+    "a fixed random source still gets a new label",
+  );
+  assert.equal(r.attending, "Okafor");
+  assert.equal(r.note, undefined, "private fields are not copied");
+  assert.equal(quickRepeat([{ ...a, attending: "" }], "2026-12-07"), undefined);
+  assert.equal(quickRepeat([], "2026-12-07"), undefined);
+});
+
+test("W-09: the confirm card footer names what is still blank", () => {
+  const a = logged("2026-12-01", 0.1);
+  assert.equal(requiredStatus(a), "All 7 required fields set");
+  assert.equal(
+    requiredStatus({ ...a, attending: "", site: " " }),
+    "5 of 7 required fields set · site, attending still blank",
+  );
 });

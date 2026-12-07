@@ -36,7 +36,6 @@ import {
   AgeBand,
   caseTags,
   complications,
-  caseProblems,
   minimumsCountedBy,
   procedureCategories,
   ProcedureCategory,
@@ -46,6 +45,7 @@ import {
   canSave,
   defaultsFrom,
   draftFromCase,
+  requiredStatus,
   draftFromTemplate,
   mostRecent,
   starterTemplates,
@@ -375,6 +375,29 @@ export default function QuickLog() {
             value={draft.ageBand}
             onChange={(v) => set({ ageBand: v as AgeBand })}
           />
+          {/* W-09: the fields most often changed sit on the card, as chips; the rest stay under Change details. */}
+          {draft.kind === "procedure" && (
+            <>
+              <Choice
+                label="ASA"
+                options={["1", "2", "3", "4", "5", "6"]}
+                value={String(draft.asa)}
+                onChange={(v) =>
+                  set({ asa: Number(v) as 1 | 2 | 3 | 4 | 5 | 6 })
+                }
+              />
+              <Check
+                label="Emergency (E)"
+                checked={draft.emergency}
+                onPress={() => set({ emergency: !draft.emergency })}
+              />
+              <Txt bold>Anesthesia</Txt>
+              <TechniqueChips
+                value={draft.anesthesia}
+                onChange={(anesthesia) => set({ anesthesia })}
+              />
+            </>
+          )}
           <Accordion title="Change details" tone="green">
             <Field
               label="Case date (YYYY-MM-DD)"
@@ -461,24 +484,6 @@ export default function QuickLog() {
             {draft.kind === "procedure" && (
               <>
                 <Choice
-                  label="ASA"
-                  options={["1", "2", "3", "4", "5", "6"]}
-                  value={String(draft.asa)}
-                  onChange={(v) =>
-                    set({ asa: Number(v) as 1 | 2 | 3 | 4 | 5 | 6 })
-                  }
-                />
-                <Check
-                  label="Emergency (E)"
-                  checked={draft.emergency}
-                  onPress={() => set({ emergency: !draft.emergency })}
-                />
-                <Txt bold>Anesthesia</Txt>
-                <TechniqueChips
-                  value={draft.anesthesia}
-                  onChange={(anesthesia) => set({ anesthesia })}
-                />
-                <Choice
                   label="Procedure category"
                   options={[NO_CATEGORY, ...procedureCategories]}
                   value={draft.category ?? NO_CATEGORY}
@@ -515,9 +520,7 @@ export default function QuickLog() {
               </>
             )}
           </Accordion>
-          {caseProblems(draft).length > 0 && (
-            <Notice>{`To finish: ${caseProblems(draft).join(", ")}`}</Notice>
-          )}
+          <Txt bold>{requiredStatus(draft)}</Txt>
           <Button
             title="Save case"
             disabled={!canSave(draft)}

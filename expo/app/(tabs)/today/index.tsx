@@ -36,7 +36,8 @@ import {
   toFinish,
   upcoming,
 } from "../../../content/todayCases";
-import { mostRecent } from "../../../content/acgme/quickLog";
+import { mostRecent, quickRepeat } from "../../../content/acgme/quickLog";
+import { feel } from "../../../services/haptics";
 import { localDate, summary } from "../../../features/QuickLog";
 
 /**
@@ -52,23 +53,53 @@ function YourCases() {
   const next = upcoming(work, today);
   const finish = toFinish(work, log).slice(0, 5);
   const week = loggedThisWeek(log, today);
+  const [held, setHeld] = React.useState<{ id: string; text: string }>();
+  // W-09: a hold logs a complete copy at once; an incomplete one opens the confirm card instead.
+  const holdRepeat = async () => {
+    const copy = quickRepeat(log, today);
+    if (!copy) {
+      router.push({ pathname: "/(tabs)/log", params: { repeat: "last" } });
+      return;
+    }
+    await acgmeCaseStore.update((v) => [...v, copy]);
+    feel("caseSaved");
+    setHeld({
+      id: copy.caseId,
+      text: `Logged ${copy.caseId} · ${summary(copy)}`,
+    });
+  };
   return (
     <Card tone="green">
       <Txt bold size={20}>
         {loaded ? `${week} logged this week` : "Loading your cases…"}
       </Txt>
-      <Button title="Log a case" onPress={() => router.push("/new-case")} />
+      <Button title="Log a case" onPress={() => router.push("/(tabs)/log")} />
       {last ? (
         <Button
           subtle
           title={`Repeat last · ${summary(last)}`}
+          hint="Tap to check the copy before saving; press and hold to log it now."
           onPress={() =>
-            router.push({
-              pathname: "/(tabs)/log/new-case",
-              params: { repeat: "last" },
-            })
+            router.push({ pathname: "/(tabs)/log", params: { repeat: "last" } })
           }
+          onLongPress={() => void holdRepeat()}
         />
+      ) : null}
+      {held ? (
+        <>
+          <Notice>{held.text}</Notice>
+          <Button
+            subtle
+            title="Undo"
+            onPress={() => {
+              void acgmeCaseStore.update((v) =>
+                v.filter((c) => c.caseId !== held.id),
+              );
+              feel("caseUndone");
+              setHeld(undefined);
+            }}
+          />
+        </>
       ) : null}
       <Button
         subtle

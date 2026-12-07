@@ -179,6 +179,9 @@ export function Heading({ children }: PropsWithChildren) {
 export function Button({
   title,
   onPress,
+  onLongPress,
+  label,
+  hint,
   subtle = false,
   danger = false,
   disabled = false,
@@ -186,6 +189,11 @@ export function Button({
 }: {
   title: string;
   onPress: () => void;
+  /** W-09: a deliberate hold (for example "Repeat last" logs at once); the tap keeps its own action. */
+  onLongPress?: () => void;
+  /** B-43: the spoken name when the visible title alone is ambiguous ("ASA: 3" for a chip showing "3"). */
+  label?: string;
+  hint?: string;
   subtle?: boolean;
   danger?: boolean;
   disabled?: boolean;
@@ -197,10 +205,14 @@ export function Button({
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ disabled, selected }}
+      accessibilityLabel={label}
+      accessibilityHint={hint}
       aria-pressed={selected}
       aria-disabled={disabled}
       disabled={disabled}
       onPress={onPress}
+      onLongPress={onLongPress}
+      delayLongPress={onLongPress ? 600 : undefined}
       style={({ pressed }) => [
         s.button,
         glove && { minHeight: metrics.gloveTarget, paddingVertical: 16 },
@@ -299,6 +311,7 @@ export function Choice({
           <Button
             key={option}
             title={option}
+            label={`${label}: ${option}`}
             subtle
             selected={value === option}
             onPress={() => onChange(option)}

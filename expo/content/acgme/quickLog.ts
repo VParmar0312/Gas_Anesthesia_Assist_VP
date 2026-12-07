@@ -13,6 +13,7 @@ import {
   caseTags,
   complications,
   newCaseId,
+  uniqueCaseId,
   procedureCategories,
   ProcedureCase,
   PainCase,
@@ -344,4 +345,33 @@ export function knownValues(
     if (value && !seen.has(k)) seen.set(k, value);
   }
   return [...seen.values()].slice(0, limit);
+}
+
+/**
+ * W-09: press and hold "Repeat last" on Today logs a copy of the last case dated today at once (D-08: everything but
+ * the case ID, the date and the private fields). Only when the copy is complete; otherwise the caller opens the
+ * confirm card instead. The resident can undo it from the notice that follows.
+ */
+export function quickRepeat(
+  cases: AcgmeCase[],
+  today: string,
+  random?: () => number,
+): AcgmeCase | undefined {
+  const last = mostRecent(cases);
+  if (!last) return undefined;
+  const copy = draftFromCase(last, today, random);
+  copy.caseId = uniqueCaseId(new Set(cases.map((c) => c.caseId)), random);
+  return canSave(copy) ? copy : undefined;
+}
+
+const REQUIRED: Record<AcgmeCase["kind"], number> = { procedure: 7, pain: 5 };
+
+/** W-09: the confirm card's footer, Capnolog-style: "6 of 7 required fields set · attending still blank". */
+export function requiredStatus(draft: AcgmeCase): string {
+  const total = REQUIRED[draft.kind];
+  const owed = caseProblems(draft).filter((p) => !p.startsWith("Case ID"));
+  if (!owed.length) return `All ${total} required fields set`;
+  return `${total - owed.length} of ${total} required fields set · ${owed
+    .join(", ")
+    .toLowerCase()} still blank`;
 }
