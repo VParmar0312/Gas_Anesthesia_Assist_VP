@@ -1,8 +1,12 @@
 /**
  * W-07: plan text -> plan-form chips, measured on synthetic golden sets (answers written first). Set 1 shaped the
  * rules (16/16). The held-out set was measured once before tuning: 8/12 plans with every field right (induction 12,
- * maintenance 8, emergence 12, pain 11, destination 11); after three general fixes 9/12. It is now tuned; a fresh
- * held-out set is ledger row W-07b. Floors below stop a rule change from losing ground.
+ * maintenance 8, emergence 12, pain 11, destination 11); after three general fixes 9/12. W-07b (78th run): a fresh
+ * held-out set (plan-form-heldout2.json, 16 plans) measured once before any change: 13/16 every field (induction 13,
+ * maintenance 15, emergence 15, pain 16, destination 16); after three general fixes (a heading line carries to its
+ * bullets, each drug takes the nearest section word, "no paralytic" rules out blockers, "keep on" means maintenance)
+ * 15/16, with held-out 1 maintenance 9 -> 10. Both held-out sets are tuned now: measure the next rule change on a new
+ * set first. Floors below stop a rule change from losing ground.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -59,10 +63,30 @@ test("plan-form fill: held-out set floors (tuned once; see W-07b)", () => {
   assert.equal(r.n, 12);
   assert.ok(r.all >= 9, `all fields ${r.all}/12`);
   assert.ok(r.per.induction >= 12);
-  assert.ok(r.per.maintenance >= 9);
+  assert.ok(r.per.maintenance >= 10);
   assert.ok(r.per.emergence >= 12);
   assert.ok(r.per.pain >= 11);
   assert.ok(r.per.destination >= 12);
+});
+
+test("plan-form fill: held-out set 2 floors (W-07b; first run 13/16, tuned 15/16)", () => {
+  const r = score("plan-form-heldout2.json");
+  assert.equal(r.n, 16);
+  assert.ok(r.all >= 15, `all fields ${r.all}/16`);
+  assert.ok(r.per.induction >= 15);
+  for (const f of ["maintenance", "emergence", "pain", "destination"] as const)
+    assert.ok(r.per[f] >= 16, f);
+});
+
+test("a heading line places its bullets; no paralytic rules out blockers", () => {
+  assert.deepEqual(
+    fillFromPlanText("Maintenance:\n- sevoflurane\n- remifentanil\nPACU").chips,
+    { maintenance: ["Sevoflurane", "Remifentanil"], destination: ["PACU"] },
+  );
+  assert.deepEqual(
+    fillFromPlanText("TIVA for MEPs, no paralytic: propofol, remi, roc").chips,
+    { maintenance: ["Propofol", "Remifentanil"] },
+  );
 });
 
 test("negated drugs and non-destination 'home' fill nothing", () => {

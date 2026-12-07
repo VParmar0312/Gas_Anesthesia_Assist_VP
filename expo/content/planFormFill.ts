@@ -5,17 +5,19 @@
  *
  * Rules (golden set tests/fixtures/plan-form.json, answers written first):
  * - The text is split into clauses at sentence ends (. ? !), semicolons, line breaks and "then".
- * - A clause that names a section ("induction", "RSI", "maintenance", "TIVA", "reverse", "pain", "PONV" …) puts its
- *   drugs there. Otherwise each drug goes by the library's own category: induction agents, sedatives and blockers to
+ * - A section word ("induction", "RSI", "maintenance", "TIVA", "reverse", "pain", "PONV" …) places the drugs of its
+ *   clause: each drug takes the nearest section word before it, else the first one after it. A heading on its own line
+ *   ("Induction:") places the bullet lines under it. Otherwise each drug goes by the library's own category: induction agents, sedatives and blockers to
  *   induction, volatiles, nitrous and pressors to maintenance, reversal agents to emergence; a drug written as an
  *   infusion or drip goes to maintenance; an opioid goes with the nearest other drug in its clause, or nowhere.
- * - A negated mention ("no sux", "avoid nitrous", "fentanyl declined") fills nothing (the E-06o negation rule).
+ * - A negated mention ("no sux", "avoid nitrous", "fentanyl declined") fills nothing (the E-06o negation rule);
+ *   "no paralytic" or "no NMB" rules out every blocker in its clause.
  */
 import { drugReferences } from "./drugs";
 import { negated } from "./acgme/parseCaseText";
 import { MAX_CHIPS, PlanForm, PlanSectionId } from "./planForm";
 
-export const FILL_RULES_VERSION = "planform-2026-12-07";
+export const FILL_RULES_VERSION = "planform-2026-12-08";
 
 type DrugSection = "induction" | "maintenance" | "emergence" | "pain" | "ponv";
 
@@ -57,7 +59,7 @@ const DRUGS = drugReferences.map((d) => {
 
 const SECTION_WORDS: [DrugSection, RegExp][] = [
   ["induction", /\binduc\w*|\bRSI\b|\bintubat\w*|\bfiberoptic\b/i],
-  ["maintenance", /\bmaint\w*|\bTIVA\b/i],
+  ["maintenance", /\bmaint\w*|\bTIVA\b|\bkeep\s+(?:\w+\s+)?on\b/i],
   ["emergence", /\bemergen\w*|\brevers\w*|\bextubat\w*/i],
   ["pain", /\bpain\b|\banalges\w*/i],
   ["ponv", /\bPONV\b|\bantiemetic\w*/i],
@@ -110,13 +112,35 @@ export function fillFromPlanText(clean: string): FormFill {
     const have = (chips[s] ??= []);
     if (!have.includes(chip)) have.push(chip);
   };
+  // W-07b: a heading on its own line ("Induction:") carries to the bullet lines under it.
+  let heading: DrugSection | undefined;
   for (const c of clauses(clean)) {
-    const named = SECTION_WORDS.map(([s, re]) => ({ s, i: c.text.search(re) }))
-      .filter((x) => x.i >= 0)
-      .sort((a, b) => a.i - b.i)[0]?.s;
+    const marks = SECTION_WORDS.flatMap(([s, re]) =>
+      [...c.text.matchAll(new RegExp(re.source, "gi"))].map((m) => ({
+        s,
+        i: m.index,
+      })),
+    ).sort((a, b) => a.i - b.i);
+    if (marks.length && /^\s*[\w /-]{0,30}:\s*$/.test(c.text)) {
+      heading = marks[0].s;
+      continue;
+    }
+    if (!/^\s*(?:[-*•▪]|\d+[.)])\s/.test(c.text)) heading = undefined;
+    // W-07b: each drug takes the nearest section word before it in the clause, else the first one after it
+    // ("induce with propofol and sux, keep them on sevo, reverse with neostigmine"; "propofol, roc to induce").
+    const sectionAt = (at: number): DrugSection | undefined =>
+      [...marks].reverse().find((m) => m.i < at)?.s ??
+      marks.find((m) => m.i > at)?.s ??
+      heading;
     const found: { name: string; category: string; at: number; end: number }[] =
       [];
+    // "No paralytic" (neuromonitoring) rules out every blocker in the clause, however it is named.
+    const noBlocker =
+      /\bno\s+(?:paralytics?|paralysis|NMBDs?|NMBs?|(?:muscle\s+)?relaxants?)\b/i.test(
+        c.text,
+      );
     for (const d of DRUGS) {
+      if (noBlocker && /^Neuromuscular/.test(d.category)) continue;
       d.re.lastIndex = 0;
       for (const m of c.text.matchAll(d.re)) {
         const at = c.start + m.index;
@@ -132,6 +156,7 @@ export function fillFromPlanText(clean: string): FormFill {
     }
     found.sort((a, b) => a.at - b.at);
     const placed = found.map((f) => {
+      const named = sectionAt(f.at);
       if (named) return named;
       if (/^\s*(?:infusions?|drips?|gtts?)\b/i.test(c.text.slice(f.end)))
         return "maintenance";
