@@ -221,6 +221,8 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | C-24 Anthropic organization set-up: dev and prod workspaces, spend limits, zero-data-retention request | blocked |  | GAS2-20, in progress on the owner's side after GAS2-15: the owner's Anthropic Console account; keys go only in the backend's secret store |
 | C-25 Prompt caching for the shared instructions and content context | todo |  | ADR-005 §5; cache hit rate measured from `usage.cache_read_input_tokens` before and after |
 | C-26 Account identity independent of the Apple team | todo |  | D-27, ADR-004 §4a: users keyed by the backend's own user ID; Sign in with Apple, email and Google stored as linked identities; the Apple `sub` is never a primary or foreign key; a documented path for Apple's transfer identifiers if the app ever moves teams; test |
+| C-27 Owner guide: adding Claude to Gas step by step | todo |  | Owner, 7 Dec 2026: accounts, key in Supabase secrets, what sessions build, deploy, how the AI appears to users |
+| C-28 How the AI appears: no model names in everyday screens, a consistent "Suggested" marker, honest disclosure in consent, privacy policy and E-23 | todo |  | D-51; Apple 5.1.2 and Anthropic's usage policy for healthcare; product-copy test extended to forbid model names outside consent, privacy and E-23 |
 
 ### Phase D. Case log and ACGME filing
 
@@ -328,7 +330,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | E-20 Curated society guideline index | todo |  | Guideline, body, year, URL; link check test |
 | E-21 Output 6: live literature (PubMed) through the proxy | todo |  | 2–5 items with real links; failure says so |
 | E-22 Citation validity test | todo |  | Every PMID resolves; no invented citation (100%) |
-| E-23 "About this result" sheet | todo |  | Model, prompt version, measured accuracy, date (REGULATORY §3) |
+| E-23 "About this result" sheet | todo |  | Model, prompt version, measured accuracy, date (REGULATORY §3); D-51: one tap away, not on the main screens |
 | E-24 Accuracy report and release threshold | blocked |  | GAS2-07: thresholds per field |
 | E-25 Offline behavior | todo |  | Rules outputs offline; model and literature queue |
 | E-26 Cost per plan measured | todo |  | Tokens and dollars per plan on the golden set; compare with the ADR-005 §4 estimate and the D-21 ceiling |
