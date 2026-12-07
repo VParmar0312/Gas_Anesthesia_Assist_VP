@@ -22,6 +22,7 @@ import {
   workspaceStore,
   myChecklistStore,
   attendingPrefsStore,
+  drugSetStore,
   acgmeCaseStore,
 } from "../../../services/data";
 import {
@@ -192,11 +193,13 @@ function SettingsForm() {
             workspaceStore.load(),
             myChecklistStore.load(),
             attendingPrefsStore.load(),
+            drugSetStore.load(),
           ]);
           for (const st of [
             workspaceStore,
             myChecklistStore,
             attendingPrefsStore,
+            drugSetStore,
           ])
             if (st.snapshot().error)
               throw Error(
@@ -209,6 +212,7 @@ function SettingsForm() {
               myChecklistStore.snapshot().data,
               attendingPrefsStore.snapshot().data,
               new Date(),
+              drugSetStore.snapshot().data,
             ),
           );
         }}
@@ -256,8 +260,14 @@ function SettingsForm() {
                 p = m.added;
                 return m.merged;
               });
+              let d = { added: 0, kept: 0 };
+              await drugSetStore.update((v) => {
+                const m = mergeById(v, b.drugSets, (x) => x.id);
+                d = m;
+                return m.merged;
+              });
               setMessage(
-                `Cases: added ${c.added}, already here ${c.kept}. Checklists: added ${l.added}, already here ${l.kept}. Attending preferences: added ${p}.`,
+                `Cases: added ${c.added}, already here ${c.kept}. Checklists: added ${l.added}, already here ${l.kept}. Attending preferences: added ${p}. Drug sets: added ${d.added}, already here ${d.kept}.`,
               );
             }
             setRestore("");

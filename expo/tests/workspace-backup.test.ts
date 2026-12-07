@@ -107,3 +107,24 @@ test("damaged or foreign files are refused whole, with a plain reason", () => {
     /case log in this backup is damaged/,
   );
 });
+
+test("W-07: drug sets travel in the workspace backup; an old backup without them still restores", () => {
+  const now = new Date("2026-12-07T12:00:00Z");
+  const set = {
+    id: "s1",
+    name: "My RSI",
+    section: "induction" as const,
+    chips: ["Propofol", "Rocuronium"],
+    updatedAt: now.toISOString(),
+  };
+  const back = readBackup(workspaceJson([], [], [], now, [set]));
+  assert.equal(back.kind, "workspace");
+  if (back.kind === "workspace") assert.deepEqual(back.drugSets, [set]);
+  const old = JSON.parse(workspaceJson([], [], [], now));
+  delete old.drugSets;
+  const r = readBackup(JSON.stringify(old));
+  if (r.kind === "workspace") assert.deepEqual(r.drugSets, []);
+  const bad = JSON.parse(workspaceJson([], [], [], now, [set]));
+  bad.drugSets[0].section = "nope";
+  assert.throws(() => readBackup(JSON.stringify(bad)), /drug sets/);
+});

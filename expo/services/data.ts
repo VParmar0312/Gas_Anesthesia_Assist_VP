@@ -9,6 +9,7 @@ import { InboxItem, isInbox } from "../content/acgme/siriInbox";
 import { AiConsent, isAiConsents } from "../content/aiConsent";
 import { isMyChecklists, MyChecklist } from "../content/myChecklists";
 import { GasCase, isGasCases } from "../content/caseWorkspace";
+import { DrugSet, isDrugSets } from "../content/planForm";
 import {
   PediatricSession,
   isPediatricSession,
@@ -97,6 +98,13 @@ export const attendingPrefsStore = new Store<AttendingPrefs[]>(
   "gas:attending-prefs:v1",
   [],
   isAttendingPrefs,
+);
+/** W-07: drug sets saved from the plan form (drug names and the resident's own chips; de-identified). */
+export const drugSetStore = new Store<DrugSet[]>(
+  AsyncStorage,
+  "gas:drug-sets:v1",
+  [],
+  isDrugSets,
 );
 /** M-14: the resident's own checklists (de-identified text only; never patient data). */
 export const myChecklistStore = new Store<MyChecklist[]>(

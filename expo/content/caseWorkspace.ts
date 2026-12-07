@@ -14,6 +14,7 @@ import { MyChecklist } from "./myChecklists";
 import { AttendingPrefs } from "./attendingPrefs";
 import { ParsedPlan } from "./acgme/parsePlan";
 import { deidentify, Finding } from "../utils/deidentify";
+import { isPlanForm, PlanForm, planFormLines } from "./planForm";
 
 export type CaseStatus = "planned" | "prepared" | "done" | "ready" | "filed";
 export type InputKind =
@@ -68,6 +69,8 @@ export interface GasCase {
   draft: AcgmeCase;
   /** De-identified plan text, if any was pasted or dictated. */
   planText?: string;
+  /** W-07: the plan form (sections with chips and notes), de-identified. */
+  planForm?: PlanForm;
   checklist: CaseItem[];
   status: CaseStatus;
   /** Set when the draft has been saved to the case log (acgmeCaseStore) and when it was filed after read-back. */
@@ -224,6 +227,7 @@ export function isGasCases(v: unknown): v is GasCase[] {
         c.setupIds.every((s: unknown) => typeof s === "string") &&
         isAcgmeCases([c.draft]) &&
         (c.planText === undefined || typeof c.planText === "string") &&
+        (c.planForm === undefined || isPlanForm(c.planForm)) &&
         Array.isArray(c.checklist) &&
         c.checklist.every(
           (i: CaseItem) =>
@@ -667,4 +671,56 @@ export function caseStaff(cases: GasCase[], prefs: AttendingPrefs[]): string[] {
     }
   }
   return out;
+}
+
+export const PLAN_FORM_SOURCE = "plan-form";
+
+/**
+ * W-07: saves the plan form on the case and keeps its "Your plan" items in step with it. Items the form no longer has
+ * are removed unless ticked; ticked items stay ticked; new lines are added. Other inputs' items are never touched.
+ */
+export function applyPlanForm(
+  c: GasCase,
+  form: PlanForm,
+  now: Date,
+): { case: GasCase; added: number; removed: number } {
+  const lines = planFormLines(form);
+  const want = new Set(lines.map((l) => l.toLowerCase()));
+  const before = c.checklist.length;
+  const kept = c.checklist.filter(
+    (i) =>
+      i.source !== PLAN_FORM_SOURCE || i.done || want.has(i.text.toLowerCase()),
+  );
+  const removed = before - kept.length;
+  const r = addItems(
+    { ...c, checklist: kept },
+    lines.map((text) => ({
+      text,
+      from: "plan" as const,
+      phase: "Your plan",
+      source: PLAN_FORM_SOURCE,
+    })),
+  );
+  if (!r.added && !removed && c.planForm)
+    return {
+      case: { ...c, planForm: form, updatedAt: iso(now) },
+      added: 0,
+      removed: 0,
+    };
+  const parts = [r.added ? `+${r.added}` : "", removed ? `−${removed}` : ""]
+    .filter(Boolean)
+    .join(" ");
+  const next = event(
+    { ...r.case, planForm: form },
+    {
+      input: "manual",
+      added: `plan form saved${parts ? ` (${parts} items)` : ""}`,
+    },
+    now,
+  );
+  return {
+    case: { ...next, status: deriveStatus(next) },
+    added: r.added,
+    removed,
+  };
 }

@@ -1,0 +1,187 @@
+/** W-07: the plan form inside a case (synthetic data only). */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  addCustomChip,
+  applyDrugSet,
+  dotMatches,
+  dotQuery,
+  emptyPlanForm,
+  isDrugSets,
+  isPlanForm,
+  PLAN_SECTIONS,
+  planFormLines,
+  saveDrugSet,
+  sectionChips,
+  setNote,
+  stripDot,
+  toggleChip,
+} from "../content/planForm";
+import { drugReferences } from "../content/drugs";
+import {
+  applyPlanForm,
+  isGasCases,
+  newCase,
+  toggleCaseItem,
+} from "../content/caseWorkspace";
+import { AcgmeCase } from "../content/acgme/caseModel";
+import { MyChecklist } from "../content/myChecklists";
+
+const now = new Date("2026-12-07T12:00:00Z");
+const draft: AcgmeCase = {
+  kind: "procedure",
+  caseId: "G-7K3Q9",
+  date: "2026-12-08",
+  yearInProgram: 2,
+  site: "Main OR",
+  attending: "Okafor",
+  ageBand: "12 to <65 years",
+  asa: 2,
+  emergency: false,
+  anesthesia: ["General"],
+  lifeThreatening: "None",
+  difficultAirway: "None",
+  airwayTechniques: [],
+  vascularAccess: [],
+  monitoring: [],
+};
+
+test("drug chips are drug-library names only, grouped by the library's own category", () => {
+  const library = new Set(drugReferences.map((d) => d.name));
+  for (const s of PLAN_SECTIONS.filter((x) => x.drugs))
+    for (const c of s.chips) assert.ok(library.has(c), `${s.id}: ${c}`);
+  const chips = (id: string) => PLAN_SECTIONS.find((s) => s.id === id)!.chips;
+  assert.ok(chips("induction").includes("Propofol"));
+  assert.ok(chips("induction").includes("Rocuronium"));
+  assert.ok(chips("maintenance").includes("Sevoflurane"));
+  assert.deepEqual(chips("emergence").sort(), [
+    "Flumazenil",
+    "Naloxone",
+    "Neostigmine",
+    "Sugammadex",
+  ]);
+  assert.deepEqual(chips("ponv"), []);
+  assert.equal(PLAN_SECTIONS.length, 10);
+});
+
+test("chips toggle, custom chips are de-identified, and lines read as the plan", () => {
+  let f = emptyPlanForm(now);
+  f = toggleChip(f, "induction", "Propofol", now);
+  f = toggleChip(f, "induction", "Rocuronium", now);
+  f = toggleChip(f, "induction", "Rocuronium", now);
+  f = addCustomChip(f, "ponv", "Ondansetron", [], now).form;
+  const r = addCustomChip(f, "ponv", "MRN 12345678", [], now);
+  assert.ok(r.removed.length > 0);
+  assert.ok(!JSON.stringify(r.form).includes("12345678"));
+  f = setNote(f, "history", "OSA on CPAP\nGERD", [], now).form;
+  f = setNote(f, "notes", "Call Okafor before induction", ["Okafor"], now).form;
+  assert.ok(sectionChips(f, "ponv").includes("Ondansetron"));
+  assert.deepEqual(planFormLines(f), [
+    "History by system: OSA on CPAP",
+    "History by system: GERD",
+    "Induction: Propofol",
+    "PONV: Ondansetron",
+    "Call Okafor before induction",
+  ]);
+  assert.ok(isPlanForm(f));
+  assert.ok(!isPlanForm({ chips: { nope: [] }, notes: {}, updatedAt: "x" }));
+});
+
+test("a note with a patient name or number keeps neither", () => {
+  const f = setNote(
+    emptyPlanForm(now),
+    "patient",
+    "MRN 87654321, 80 kg",
+    [],
+    now,
+  );
+  assert.ok(f.removed.length > 0);
+  assert.ok(!f.form.notes.patient?.includes("87654321"));
+  assert.ok(f.form.notes.patient?.includes("80 kg"));
+});
+
+test("saving the form keeps its plan items in step and never drops a ticked item", () => {
+  let c = newCase("case-1", draft, "name", "from a case name", now);
+  let f = toggleChip(emptyPlanForm(now), "induction", "Propofol", now);
+  f = toggleChip(f, "destination", "PACU", now);
+  let r = applyPlanForm(c, f, now);
+  assert.equal(r.added, 2);
+  c = r.case;
+  assert.deepEqual(
+    c.checklist.map((i) => [i.text, i.phase]),
+    [
+      ["Induction: Propofol", "Your plan"],
+      ["Destination: PACU", "Your plan"],
+    ],
+  );
+  c = toggleCaseItem(c, 1, now); // tick "Destination: PACU"
+  f = toggleChip(f, "destination", "PACU", now);
+  f = toggleChip(f, "induction", "Etomidate", now);
+  r = applyPlanForm(c, f, now);
+  assert.deepEqual(
+    r.case.checklist.map((i) => i.text),
+    ["Destination: PACU", "Induction: Propofol, Etomidate"],
+  );
+  assert.equal(r.removed, 1);
+  assert.equal(r.added, 1);
+  assert.match(
+    r.case.history.at(-1)!.added,
+    /plan form saved \(\+1 −1 items\)/,
+  );
+  assert.ok(isGasCases([r.case]));
+  // Saving the same form again adds no history entry.
+  const again = applyPlanForm(r.case, f, now);
+  assert.equal(again.case.history.length, r.case.history.length);
+});
+
+test(". and a word offers My checklists; choosing one strips the word", () => {
+  const lists: MyChecklist[] = [
+    { id: "l1", title: "RSI", phases: [], updatedAt: "x" },
+    { id: "l2", title: "Peds mask induction", phases: [], updatedAt: "x" },
+  ];
+  assert.equal(dotQuery("Plan GA then .rsi"), "rsi");
+  assert.equal(dotQuery("Dr. Okafor"), undefined);
+  assert.equal(dotQuery("e.g. this"), undefined);
+  assert.equal(dotQuery(".peds"), "peds");
+  assert.deepEqual(
+    dotMatches("rsi", lists).map((l) => l.id),
+    ["l1"],
+  );
+  assert.deepEqual(
+    dotMatches("maskind", lists).map((l) => l.id),
+    ["l2"],
+  );
+  assert.equal(stripDot("Plan GA then .rsi"), "Plan GA then");
+});
+
+test("drug sets save per section, replace by name, and switch their chips on", () => {
+  let { all, saved } = saveDrugSet(
+    [],
+    "My RSI",
+    "induction",
+    ["Propofol", "Succinylcholine"],
+    [],
+    "s1",
+    now,
+  );
+  assert.ok(saved);
+  ({ all } = saveDrugSet(
+    all,
+    "my rsi",
+    "induction",
+    ["Ketamine", "Rocuronium"],
+    [],
+    "s2",
+    now,
+  ));
+  assert.equal(all.length, 1);
+  assert.deepEqual(all[0].chips, ["Ketamine", "Rocuronium"]);
+  assert.equal(
+    saveDrugSet(all, "Empty", "pain", [], [], "s3", now).saved,
+    false,
+  );
+  assert.ok(isDrugSets(all));
+  let f = toggleChip(emptyPlanForm(now), "induction", "Ketamine", now);
+  f = applyDrugSet(f, all[0], now);
+  assert.deepEqual(f.chips.induction, ["Ketamine", "Rocuronium"]);
+});
