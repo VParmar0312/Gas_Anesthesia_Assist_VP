@@ -28,7 +28,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | R. Continuous improvement loop | 1 | 4 | In progress |
 | K. Further ideation (evaluate and rank) | 1 | 18 | In progress |
 | L. Hardening and release | 0 | 26 | Not started; 2 blocked |
-| W. Case workspace: one case from the first detail to filed | 11 | 20 | In progress |
+| W. Case workspace: one case from the first detail to filed | 11 | 21 | In progress |
 | Y. Design audit and overhaul | 1 | 14 | In progress |
 | Z. Final comprehensive review (Claude Fable) | 1 | 4 | In progress |
 | P. Plugin-assisted audits (Claude Code plugins) | 0 | 9 | In progress; 1 blocked |
@@ -767,7 +767,8 @@ to-do, calculators, attending preferences, plan, ACGME entry, filing) and learne
 | W-11 ACGME sign-in: persistent on-device session plus iOS Password AutoFill with Face ID | todo |  | D-50 (owner, 7 Dec 2026): as automatic as possible, Gas never sees the password; verify AutoFill in the WKWebView on a device; GAS2-30; session stays on the device (D-13) Depends on B-14 app lock (L-20, P-07); add the host check and message nonce (L-21, L-22) when the web view screen is built |
 | W-12 ACGME-listed program search and saved hospitals | todo |  | Capnolog parity; location-based hospital switch optional, asks permission |
 | W-13 Use modes: Logger, Planner, Power user, Learner | todo |  | Onboarding question sets Today layout and Quick/In-depth defaults; nothing hidden |
-| W-14 Readability pass: Tool view first on every content page, measured | todo |  | Key points, bullets of two lines or less, number chips; a check flags Tool-view blocks over 40 words (with M-12, B-15) |
+| W-14 Readability pass: Tool view first on every content page, measured | in progress | commits 2d68499, 9f4698b; expo/content/readability.ts; npm run readability; tests/readability.test.ts (ratchet) | Key points, bullets of two lines or less, number chips; a check flags Tool-view blocks over 40 words (with M-12, B-15) Measured as Quick view renders: 251 of 12,614 blocks over 40 words on 132 pages (per section); per rendered line 236 on 132; after the shared local anesthetic panel became five bullets word for word, 208 on 128 (summary 76, quick 81, glance 10, checklist 41). Multi-line bodies draw as spaced lines. Left: shortening the other 208 is clinical rewording, W-14a |
+| W-14a Shorten the remaining Tool-view blocks over 40 words, with cited sources | todo |  | 208 blocks on 128 pages (npm run readability --top N). Splitting into bullets word for word needs no source; any rewording follows the additive rule with a Corrections row. Largest: anticoagulant table rows (101-152 words), POCUS views (110-115), 76 page summaries |
 | W-15 Weekly review | in progress | commit cf5c709; expo/content/weeklyReview.ts; expo/app/weekly-review.tsx; tests/weekly-review.test.ts (3) | Ready to file, owed fields, logged-but-not-filed, pace (Capnolog notices) Ready to file, owed fields, logged-but-not-filed, pace (Capnolog notices). 77th run: this week vs last by day, to finish, ready to file, behind pace, next seven days, linked from Today. Left: logged-but-not-filed needs W-10's filing store (D-31) |
 | W-16 Case records, My checklists and attending preferences in the backup export and import | done | commit 27a85c3; expo/content/workspaceBackup.ts; tests/workspace-backup.test.ts (3); Today → Preferences, backups & about; web walk: export, wipe, restore 1 added, again 0 added | D-19 (2026-12-07, 75th): Today → Preferences, backups & about exports and imports the case log only; `gas:cases-workspace:v1`, `gas:my-checklists:v1` and `gas:attending-prefs:v1` are lost with the phone (delete-all already clears them) gas-workspace v1; merge by id, never overwrites. 75th run |
 
@@ -782,7 +783,7 @@ Plan, method and tools: `ops/design/DESIGN-AUDIT.md`. Runs after the Phase W scr
 | Y-02 Screen inventory at three sizes, light and dark, largest Dynamic Type | todo |  | Contact sheets; counts of distinct layouts, fonts, colours, spacings |
 | Y-03 Heuristic review (Apple HIG, Nielsen, clinical context) | todo |  | Findings with severity 0–4 → rows |
 | Y-04 Flow audit by user, timed | todo |  | Logger, Planner, Power user, Learner; taps and seconds vs IA §4 budgets (Maestro or Playwright) |
-| Y-05 Information density report | todo |  | Words per Tool-view block (≤ 40), lines per bullet (≤ 2); with W-14 |
+| Y-05 Information density report | in progress | commit 9f4698b; npm run readability (words per Tool-view block) | Words per Tool-view block (≤ 40), lines per bullet (≤ 2); with W-14 Words per block done with W-14 (208 over 40). Left: lines per bullet at phone width, which needs a render measure |
 | Y-06 Accessibility audit | todo |  | VoiceOver, contrast AA in three themes, Dynamic Type AX5, reduced motion; with B-09, B-10, B-13, B-25 |
 | Y-07 Motion, haptics and feel spec | todo |  | Durations, curves, haptic events, loading and empty states |
 | Y-08 Microcopy pass | todo |  | Old → new list; product-copy test stays green |
