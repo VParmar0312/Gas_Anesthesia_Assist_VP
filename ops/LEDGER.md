@@ -13,7 +13,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 |---|---|---|---|
 | A. Adopt the studio kit | 7 | 7 | Complete |
 | 0. Plan (research and specification) | 8 | 8 | Complete |
-| B. Baseline, design system and UI/UX | 34 | 71 | In progress; 1 blocked |
+| B. Baseline, design system and UI/UX | 35 | 72 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 2 | 28 | In progress; 1 blocked |
 | D. Case log and ACGME filing | 48 | 57 | In progress; 1 blocked |
 | E. Paste-to-plan | 24 | 53 | In progress; 2 blocked |
@@ -28,7 +28,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | R. Continuous improvement loop | 1 | 4 | In progress |
 | K. Further ideation (evaluate and rank) | 1 | 18 | In progress |
 | L. Hardening and release | 0 | 26 | Not started; 2 blocked |
-| W. Case workspace: one case from the first detail to filed | 6 | 16 | In progress |
+| W. Case workspace: one case from the first detail to filed | 7 | 17 | In progress |
 | Y. Design audit and overhaul | 1 | 14 | In progress |
 | Z. Final comprehensive review (Claude Fable) | 1 | 4 | In progress |
 | P. Plugin-assisted audits (Claude Code plugins) | 0 | 9 | In progress; 1 blocked |
@@ -197,6 +197,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | B-40 Load case setups lazily | todo |  | P-04: `content/caseSetups.ts` (455 setups) is 2,087 kB of source in the start-up bundle via `content/catalog.ts`. Split a small search index from the setup bodies and load bodies on open; before 2,087 kB, measure after from the iOS source map. Audit `ops/audits/2026-12-07-plugin-audit.md` §2a |
 | B-41 Web preview: split routes | todo |  | P-04: the web export is one 6,221,581-byte JS file (1,304,651 bytes gzip). Try expo-router async routes for web; check render-check routes and e2e still pass. Audit `ops/audits/2026-12-07-plugin-audit.md` §2a |
 | B-42 Performance check script | todo |  | P-04: commit the audit's screen measurement as `scripts/perf-check.js` (web build, 393x852, 4x CPU throttle, synthetic cases) so B-37 to B-41 and L-04 measure after numbers the same way |
+| B-43 Choice buttons name their group for screen readers | done | commit 9727b41; expo/components/ui/index.tsx Choice label "group: option" | Found by the W-09 tap script: Year "3" and ASA "3" had the same accessible name; VoiceOver now reads "ASA: 3" |
 
 ### Phase C. Accounts, sync and backend
 
@@ -756,7 +757,8 @@ to-do, calculators, attending preferences, plan, ACGME entry, filing) and learne
 | W-06 Calculators and sizing pre-filled from the case | todo |  | Weight, height, age band from the plan → body weights, ETT, local anesthetic maximums (E-16) |
 | W-07 Plan form inside the case, Capnolog-style | todo |  | Sections with chips (intro, attending preferences, patient, PMH by system, induction/maintenance/emergence/pain/PONV drugs, destination, notes); drug sets and plan templates; "." to insert a saved checklist or phrase |
 | W-08 Dictation into the case | todo |  | "Say the whole plan" while reading the chart: on-device speech → de-identify → fields (rules now; Claude after GAS2-20) |
-| W-09 Today and quick log redesign | in progress | commit 99dfc07; expo/content/todayCases.ts; tests/today-cases.test.ts (3); Today "Your cases" card | Log a case + Repeat last, press-and-hold quick log, To finish with the owed fields named, chip sheet with a sticky "still owed" footer, Save incomplete Done (75th, commit see git log "Today: your cases first"): Today opens with logged this week, Log a case, Repeat last, Start a case, upcoming cases with checklist progress, To finish with owed fields named (content/todayCases.ts). Next: press-and-hold quick log, chip sheet with a sticky still-owed footer |
+| W-09 Today and quick log redesign | done | commit 9727b41; expo/content/acgme/quickLog.ts quickRepeat, requiredStatus; tests/today-cases.test.ts (5); taps 6 -> 5 (scratchpad taps.js, web build) | Log a case + Repeat last, press-and-hold quick log, To finish with the owed fields named, chip sheet with a sticky "still owed" footer, Save incomplete Done (75th, commit see git log "Today: your cases first"): Today opens with logged this week, Log a case, Repeat last, Start a case, upcoming cases with checklist progress, To finish with owed fields named (content/todayCases.ts). Next: press-and-hold quick log, chip sheet with a sticky still-owed footer Log a case + Repeat last, press-and-hold quick log, To finish with the owed fields named, chip sheet with a sticky "still owed" footer, Save incomplete. 75th: Today Your cases card (commit 99dfc07). 76th: Repeat last and Log a case now open the quick log (75th pointed at the old form, a wrong claim corrected here); hold logs a complete copy at once with Undo; ASA, emergency and technique chips on the card; required-fields line above Save; Save and finish later already there. Pinned footer split to W-09a |
+| W-09a Pin the still-owed line while the quick log card scrolls | todo |  | From W-09 (76th run): the required-fields line sits above Save but scrolls away with the chips on a 393x852 screen; pin it as a footer and measure |
 | W-10 Filing queue: File now after logging, weekly reminder and File all ready | todo |  | D-49 (owner, 7 Dec 2026): one tap after a case is logged, and a weekly reminder only when cases wait; Uses D-26 batch and D-22 background tab; unattended filing is GAS2-29 |
 | W-11 ACGME sign-in: persistent on-device session plus iOS Password AutoFill with Face ID | todo |  | D-50 (owner, 7 Dec 2026): as automatic as possible, Gas never sees the password; verify AutoFill in the WKWebView on a device; GAS2-30; session stays on the device (D-13) Depends on B-14 app lock (L-20, P-07); add the host check and message nonce (L-21, L-22) when the web view screen is built |
 | W-12 ACGME-listed program search and saved hospitals | todo |  | Capnolog parity; location-based hospital switch optional, asks permission |
