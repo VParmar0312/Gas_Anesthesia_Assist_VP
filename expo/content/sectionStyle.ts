@@ -12,12 +12,23 @@ export type SectionKind =
   | "intraop"
   | "position"
   | "watch"
-  | "after";
+  | "after"
+  | "plan"
+  | "attending"
+  | "mine";
 
 export interface SectionStyle {
   kind: SectionKind;
   tone: Tone;
-  icon: "clock" | "book" | "layers" | "airway" | "activity" | "crisis" | "done";
+  icon:
+    | "clock"
+    | "book"
+    | "layers"
+    | "airway"
+    | "activity"
+    | "crisis"
+    | "done"
+    | "check";
   tag: string;
 }
 
@@ -45,10 +56,22 @@ export const SECTION_STYLES: Record<SectionKind, SectionStyle> = {
   },
   watch: { kind: "watch", tone: "rose", icon: "crisis", tag: "Watch for" },
   after: { kind: "after", tone: "green", icon: "done", tag: "After the case" },
+  // W-05: the case's own phases, named by where the items came from.
+  plan: { kind: "plan", tone: "blue", icon: "book", tag: "Your plan" },
+  attending: {
+    kind: "attending",
+    tone: "amber",
+    icon: "airway",
+    tag: "Attending asks",
+  },
+  mine: { kind: "mine", tone: "green", icon: "check", tag: "Yours" },
 };
 
 /** Order matters: the first pattern that matches the section or phase title wins. */
 const RULES: [RegExp, SectionKind][] = [
+  [/^your plan$/i, "plan"],
+  [/^attending preferences$/i, "attending"],
+  [/^my items$/i, "mine"],
   [/watch|concern|risk|complication|crisis|hemorrhage|bleeding/i, "watch"],
   [/after the case|before you leave|post-?op|pacu|recovery/i, "after"],
   [/before you go in|before the case|pre-?op|prepare/i, "prepare"],

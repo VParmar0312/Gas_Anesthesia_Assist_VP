@@ -10,6 +10,10 @@ import { AcgmeCase, caseProblems } from "./acgme/caseModel";
 import { isAcgmeCases } from "./acgme/quickLog";
 import { parseBoardLine, planFromLines, PlannedCase } from "./acgme/board";
 import { CaseChecklist } from "./caseChecklists";
+import { MyChecklist } from "./myChecklists";
+import { AttendingPrefs } from "./attendingPrefs";
+import { ParsedPlan } from "./acgme/parsePlan";
+import { deidentify, Finding } from "../utils/deidentify";
 
 export type CaseStatus = "planned" | "prepared" | "done" | "ready" | "filed";
 export type InputKind =
@@ -34,11 +38,24 @@ export interface CaseItem {
   source?: string;
 }
 
+/** W-04: one draft field an input filled, so undo can put it back if the resident has not changed it since. */
+export interface FieldChange {
+  field: EnrichField;
+  before: unknown;
+  after: unknown;
+}
+
 export interface CaseEvent {
   at: string;
   input: InputKind;
   /** Short, de-identified description: "+30 items from Cesarean section", "attending set". */
   added: string;
+  /** W-04: the item source this input added (undo removes its unticked items). */
+  source?: string;
+  /** W-04: draft fields this input filled. */
+  fields?: FieldChange[];
+  /** Set once the input has been undone. */
+  undone?: boolean;
 }
 
 export interface GasCase {
@@ -145,6 +162,7 @@ export function addChecklist(
           at: iso(now),
           input: "checklist",
           added: `+${items.length} items from ${label}`,
+          source: list.setupId,
         },
       ],
     },
@@ -218,7 +236,15 @@ export function isGasCases(v: unknown): v is GasCase[] {
         ["planned", "prepared", "done", "ready", "filed"].includes(c.status) &&
         (c.loggedAt === undefined || typeof c.loggedAt === "string") &&
         (c.filedAt === undefined || typeof c.filedAt === "string") &&
-        Array.isArray(c.history),
+        Array.isArray(c.history) &&
+        c.history.every(
+          (h: CaseEvent) =>
+            h &&
+            typeof h.at === "string" &&
+            typeof h.added === "string" &&
+            (h.source === undefined || typeof h.source === "string") &&
+            (h.fields === undefined || Array.isArray(h.fields)),
+        ),
     )
   );
 }
@@ -257,4 +283,388 @@ export function startFromText(
     case: { ...c, status: deriveStatus(c) },
     removed: line.findings.length,
   };
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// W-03 (more inputs), W-04 (enrich with "what this added" and undo), W-05 (plan, attending and personal items).
+
+const event = (c: GasCase, e: Omit<CaseEvent, "at">, now: Date): GasCase => ({
+  ...c,
+  updatedAt: iso(now),
+  history: [...c.history, { at: iso(now), ...e }],
+});
+
+/** Adds items under one source; items already on the case (same text) are skipped. */
+function addItems(
+  c: GasCase,
+  items: Omit<CaseItem, "done">[],
+): { case: GasCase; added: number } {
+  const have = new Set(c.checklist.map((i) => i.text.toLowerCase()));
+  const fresh: CaseItem[] = [];
+  for (const i of items) {
+    const k = i.text.toLowerCase();
+    if (!i.text.trim() || have.has(k)) continue;
+    have.add(k);
+    fresh.push({ ...i, done: false });
+  }
+  return {
+    case: { ...c, checklist: [...c.checklist, ...fresh] },
+    added: fresh.length,
+  };
+}
+
+export const MAX_PLAN_ITEMS = 20;
+const PLAN_ITEM_MAX = 160;
+
+/**
+ * W-05: the resident's own plan as tickable items, in their words: one item per line, bullet or sentence ("GA/ETT,
+ * RSI. Art line pre-induction. PONV: dex + ondansetron"). Gas adds no clinical advice here; the text has already been
+ * de-identified (D-07). Fragments under three characters are dropped; at most 20 items.
+ */
+export function planItems(clean: string): string[] {
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const raw of clean.split(
+    /\r?\n|;|•|(?<!\b(?:Dr|Drs|Mr|Mrs|Ms|vs|St|approx|e\.g|i\.e)\.)(?<=[.!?])\s+(?=[A-Z0-9])/,
+  )) {
+    const t = raw
+      .trim()
+      .replace(/^(?:[-*▪◦]|\d+[.)])\s*/, "")
+      .replace(/[.]+$/, "")
+      .trim();
+    if (t.length < 3 || seen.has(t.toLowerCase())) continue;
+    seen.add(t.toLowerCase());
+    out.push(
+      t.length > PLAN_ITEM_MAX ? `${t.slice(0, PLAN_ITEM_MAX - 1)}…` : t,
+    );
+    if (out.length >= MAX_PLAN_ITEMS) break;
+  }
+  return out;
+}
+
+/** W-05: a de-identified plan's items on the case, under one source so the input can be undone (W-04). */
+export function addPlanText(
+  c: GasCase,
+  clean: string,
+  input: "plan" | "dictation",
+  now: Date,
+): { case: GasCase; added: number } {
+  const source = `plan-${c.history.length}`;
+  const r = addItems(
+    c,
+    planItems(clean).map((text) => ({
+      text,
+      from: "plan" as const,
+      phase: "Your plan",
+      source,
+    })),
+  );
+  const planText = c.planText
+    ? `${c.planText}\n\n${clean.trim()}`
+    : clean.trim();
+  const what = input === "dictation" ? "dictated pre-chart" : "pasted plan";
+  return {
+    case: event(
+      { ...r.case, planText },
+      {
+        input,
+        added: r.added
+          ? `+${r.added} plan item${r.added === 1 ? "" : "s"} from the ${what}`
+          : `${what} kept on the case`,
+        source,
+      },
+      now,
+    ),
+    added: r.added,
+  };
+}
+
+/** W-03, W-05: one of My checklists merged into the case (items keep their own phases). */
+export function addMyChecklist(
+  c: GasCase,
+  list: MyChecklist,
+  now: Date,
+): { case: GasCase; added: number } {
+  const source = `my:${list.id}`;
+  const r = addItems(
+    c,
+    list.phases.flatMap((p) =>
+      p.items.map((i) => ({
+        text: i.text,
+        from: "mine" as const,
+        phase: p.phase,
+        source,
+      })),
+    ),
+  );
+  if (!r.added) return { case: c, added: 0 };
+  return {
+    case: event(
+      r.case,
+      {
+        input: "checklist",
+        added: `+${r.added} items from “${list.title}”`,
+        source,
+      },
+      now,
+    ),
+    added: r.added,
+  };
+}
+
+/** W-05: the attending's saved preferences (content/attendingPrefs.ts) as items on the case. */
+export function addAttendingPrefs(
+  c: GasCase,
+  prefs: AttendingPrefs,
+  now: Date,
+): { case: GasCase; added: number } {
+  const source = `attending:${prefs.name.toLowerCase()}`;
+  const r = addItems(
+    c,
+    prefs.items.map((text) => ({
+      text,
+      from: "attending" as const,
+      phase: "Attending preferences",
+      source,
+    })),
+  );
+  if (!r.added) return { case: c, added: 0 };
+  return {
+    case: event(
+      r.case,
+      {
+        input: "attending",
+        added: `+${r.added} item${r.added === 1 ? "" : "s"} from ${prefs.name}'s preferences`,
+        source,
+      },
+      now,
+    ),
+    added: r.added,
+  };
+}
+
+/** W-05: one item the resident types, de-identified on the device first (D-07). */
+export function addPersonalItem(
+  c: GasCase,
+  text: string,
+  keepNames: string[],
+  now: Date,
+): { case: GasCase; added: boolean; removed: Finding[] } {
+  const r = deidentify(text.trim().slice(0, 300), keepNames);
+  const added = addItems(c, [
+    { text: r.clean.trim(), from: "mine", phase: "My items", source: "mine" },
+  ]);
+  return {
+    case: added.added ? { ...added.case, updatedAt: iso(now) } : c,
+    added: added.added > 0,
+    removed: r.findings,
+  };
+}
+
+/** W-05: a personal item can be taken off; items from an input go with that input's undo. */
+export function removeCaseItem(c: GasCase, index: number, now: Date): GasCase {
+  return {
+    ...c,
+    checklist: c.checklist.filter((_, k) => k !== index),
+    updatedAt: iso(now),
+  };
+}
+
+export type EnrichField =
+  | "procedure"
+  | "attending"
+  | "site"
+  | "category"
+  | "anesthesia"
+  | "airwayTechniques"
+  | "vascularAccess"
+  | "monitoring";
+
+const same = (a: unknown, b: unknown) =>
+  JSON.stringify(a) === JSON.stringify(b);
+const blank = (v: unknown) =>
+  v === undefined ||
+  v === "" ||
+  (Array.isArray(v) && v.length === 0) ||
+  (typeof v === "string" && !v.trim());
+
+/**
+ * W-04: a later pasted plan or dictation enriches the case. Only fields that are still blank are filled, and only
+ * from words in the plan (the evidence the paste screen shows); nothing the resident set is overwritten and no ACGME
+ * field is guessed (E-27). Age band and ASA are never changed here: a board line may have filled them (GAS2-28) and
+ * the plan's value goes to the resident instead. Then the plan's own items and every setup it names are added. Each
+ * part is one entry in the history with its own undo. Returns the lines for "what this added".
+ */
+export function enrichFromPlan(
+  c: GasCase,
+  parsed: ParsedPlan,
+  input: "plan" | "dictation",
+  now: Date,
+  checklistFor: (setupId: string) => CaseChecklist | undefined,
+  setupTitle: (setupId: string) => string,
+): { case: GasCase; added: string[] } {
+  const d: Record<string, unknown> = { ...c.draft };
+  const want: Partial<Record<EnrichField, unknown>> = {
+    procedure: parsed.plan.procedure?.text,
+    attending: parsed.plan.attending,
+  };
+  if (c.draft.kind === "procedure") {
+    want.category = parsed.fields.category;
+    want.anesthesia = parsed.fields.anesthesia;
+    want.airwayTechniques = parsed.fields.airwayTechniques;
+    want.vascularAccess = parsed.fields.vascularAccess;
+    want.monitoring = parsed.fields.monitoring;
+  }
+  const fields: FieldChange[] = [];
+  const draft = { ...d };
+  for (const [k, v] of Object.entries(want) as [EnrichField, unknown][]) {
+    if (blank(v) || !blank(d[k])) continue;
+    fields.push({ field: k, before: d[k], after: v });
+    draft[k] = Array.isArray(v) ? [...v] : v;
+  }
+  const added: string[] = [];
+  let next: GasCase = c;
+  if (fields.length) {
+    const words = fields.map((f) => FIELD_WORDS[f.field]).join(", ");
+    next = event(
+      { ...c, draft: draft as unknown as AcgmeCase },
+      { input, added: `filled ${words} from the plan`, fields },
+      now,
+    );
+    added.push(`Filled ${words}`);
+  }
+  const p = addPlanText(next, parsed.clean, input, now);
+  next = p.case;
+  if (p.added) added.push(`+${p.added} plan item${p.added === 1 ? "" : "s"}`);
+  for (const id of parsed.plan.procedure?.setupIds ?? []) {
+    const list = checklistFor(id);
+    if (!list) continue;
+    const r = addChecklist(next, list, setupTitle(id), now);
+    next = r.case;
+    if (r.added) added.push(`+${r.added} items from ${setupTitle(id)}`);
+  }
+  return { case: { ...next, status: deriveStatus(next) }, added };
+}
+
+const FIELD_WORDS: Record<EnrichField, string> = {
+  procedure: "procedure",
+  attending: "attending",
+  site: "site",
+  category: "ACGME category",
+  anesthesia: "anesthesia type",
+  airwayTechniques: "airway",
+  vascularAccess: "lines",
+  monitoring: "monitoring",
+};
+
+/**
+ * W-04: undo one input. Its unticked items go (ticked ones stay: the resident acted on them), and each field it filled
+ * goes back to what it was, unless the resident has changed that field since.
+ */
+export function undoEvent(c: GasCase, index: number, now: Date): GasCase {
+  const e = c.history[index];
+  if (!e || e.undone || (!e.source && !e.fields?.length)) return c;
+  const draft: Record<string, unknown> = { ...c.draft };
+  for (const f of e.fields ?? [])
+    if (same(draft[f.field], f.after)) {
+      if (f.before === undefined) delete draft[f.field];
+      else draft[f.field] = f.before;
+    }
+  const checklist = e.source
+    ? c.checklist.filter((i) => i.source !== e.source || i.done)
+    : c.checklist;
+  const stillThere = (s: string) => checklist.some((i) => i.source === s);
+  const next: GasCase = {
+    ...c,
+    draft: draft as unknown as AcgmeCase,
+    checklist,
+    setupIds: c.setupIds.filter((s) => s !== e.source || stillThere(s)),
+    history: c.history.map((h, k) =>
+      k === index ? { ...h, undone: true } : h,
+    ),
+  };
+  return {
+    ...event(next, { input: "manual", added: `undid: ${e.added}` }, now),
+    status: deriveStatus(next),
+  };
+}
+
+/** W-04: entries the case screen offers to undo (newest first). */
+export function undoable(c: GasCase): number[] {
+  return c.history
+    .map((h, k) => (!h.undone && (h.source || h.fields?.length) ? k : -1))
+    .filter((k) => k >= 0)
+    .reverse();
+}
+
+/**
+ * W-03: a case from a pasted plan or a dictated pre-chart. The draft comes from `plannedFromPlan`, which asks for any
+ * required field the plan did not give (never a default); then the plan's items and every matched setup's checklist.
+ */
+export function startFromPlan(
+  draft: AcgmeCase,
+  parsed: ParsedPlan,
+  input: "plan" | "dictation",
+  id: string,
+  now: Date,
+  checklistFor: (setupId: string) => CaseChecklist | undefined,
+  setupTitle: (setupId: string) => string,
+): GasCase {
+  let c = newCase(
+    id,
+    draft,
+    input,
+    `started from a ${input === "dictation" ? "dictated pre-chart" : "pasted plan"}`,
+    now,
+  );
+  c = addPlanText(c, parsed.clean, input, now).case;
+  for (const s of parsed.plan.procedure?.setupIds ?? []) {
+    const list = checklistFor(s);
+    if (list) c = addChecklist(c, list, setupTitle(s), now).case;
+  }
+  return { ...c, status: deriveStatus(c) };
+}
+
+/** W-03: a case from a log template (its ACGME fields) plus the checklist of any setup its title names. */
+export function startFromTemplate(
+  draft: AcgmeCase,
+  title: string,
+  id: string,
+  now: Date,
+  checklistFor: (setupId: string) => CaseChecklist | undefined,
+  setupTitle: (setupId: string) => string,
+  matchSetups: (label: string) => string[],
+): GasCase {
+  let c = newCase(
+    id,
+    draft,
+    "template",
+    `started from the template “${title}”`,
+    now,
+  );
+  for (const s of matchSetups(title)) {
+    const list = checklistFor(s);
+    if (list) c = addChecklist(c, list, setupTitle(s), now).case;
+  }
+  return { ...c, status: deriveStatus(c) };
+}
+
+/**
+ * W-05: attendings the resident already works with, beyond the case log: those on case records and those with saved
+ * preferences. The text readers keep these names (staff, ADR-002 §4) instead of removing them as possible identifiers.
+ */
+export function caseStaff(cases: GasCase[], prefs: AttendingPrefs[]): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const n of [
+    ...cases.map((c) => c.draft.attending),
+    ...prefs.map((p) => p.name),
+  ]) {
+    const t = n.trim();
+    if (t && !seen.has(t.toLowerCase())) {
+      seen.add(t.toLowerCase());
+      out.push(t);
+    }
+  }
+  return out;
 }

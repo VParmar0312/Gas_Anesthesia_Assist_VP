@@ -1,27 +1,47 @@
 /**
- * W-03, W-05 (first part): one case. Tool view first: what it is, what is still owed for ACGME, then the merged
- * checklist grouped by phase in the M-10 colours, with ticks saved on the case.
+ * W-03, W-04, W-05: one case. Tool view first: what it is, what is still owed for ACGME, then the merged checklist
+ * (setups, the resident's plan, attending preferences, their own items) grouped by phase in the M-10 colours, with
+ * ticks saved on the case. "Add to this case" takes a pasted plan, a dictation, one of My checklists, the attending's
+ * preferences or a typed item; each input says what it added and can be undone from "What was added".
  */
-import React from "react";
+import React, { useState } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import {
   AsyncButton,
   Button,
   Check,
+  Choice,
+  Field,
   Heading,
   Notice,
   Screen,
   Txt,
 } from "../../components/ui";
 import { Panel } from "../../components/ui/clinical";
-import { useStore, workspaceStore } from "../../services/data";
 import {
+  acgmeCaseStore,
+  attendingPrefsStore,
+  myChecklistStore,
+  useStore,
+  workspaceStore,
+} from "../../services/data";
+import {
+  addAttendingPrefs,
+  addMyChecklist,
+  addPersonalItem,
+  caseStaff,
   deriveStatus,
   owed,
+  removeCaseItem,
   toggleCaseItem,
+  undoable,
+  undoEvent,
   GasCase,
 } from "../../content/caseWorkspace";
+import { prefsFor, savePref } from "../../content/attendingPrefs";
+import { staffNames } from "../../content/acgme/quickLog";
 import { sectionStyle } from "../../content/sectionStyle";
+import { describeFindings } from "../../utils/deidentify";
 import { Highlighted, Legend } from "../../features/CaseChecklist";
 
 const STATUS: Record<string, string> = {
@@ -36,6 +56,13 @@ export default function CaseScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { data: cases, loaded } = useStore(workspaceStore);
+  const { data: lists } = useStore(myChecklistStore);
+  const { data: prefs } = useStore(attendingPrefsStore);
+  const { data: logged } = useStore(acgmeCaseStore);
+  const [item, setItem] = useState("");
+  const [alsoPref, setAlsoPref] = useState("Only this case");
+  const [note, setNote] = useState("");
+  const [picking, setPicking] = useState(false);
   const c = cases.find((x) => x.id === id);
   if (!c)
     return (
@@ -48,22 +75,46 @@ export default function CaseScreen() {
   const phases = [...new Set(c.checklist.map((i) => i.phase))];
   const done = c.checklist.filter((i) => i.done).length;
   const missing = owed(c);
+  const attending = c.draft.attending.trim();
+  const theirs = prefsFor(prefs, attending);
+  const prefsOnCase =
+    !!theirs &&
+    c.checklist.some(
+      (i) => i.source === `attending:${theirs.name.toLowerCase()}`,
+    );
+  const staff = [...staffNames(logged, c.draft), ...caseStaff(cases, prefs)];
+  const undo = undoable(c);
   return (
     <Screen
       title={c.draft.procedure ?? "Case"}
-      subtitle={`${c.draft.date} · ${STATUS[deriveStatus(c)]}${c.draft.attending ? ` · ${c.draft.attending}` : ""}`}
+      subtitle={`${c.draft.date} · ${STATUS[deriveStatus(c)]}${attending ? ` · ${attending}` : ""}`}
       back
     >
+      {note ? <Notice>{note}</Notice> : null}
       {missing.length ? (
         <Notice>{`Still owed for ACGME: ${missing.join(", ")}`}</Notice>
+      ) : null}
+      {theirs && !prefsOnCase ? (
+        <AsyncButton
+          title={`Add ${theirs.name}'s preferences (${theirs.items.length})`}
+          action={async () => {
+            let n = 0;
+            await save((x) => {
+              const r = addAttendingPrefs(x, theirs, new Date());
+              n = r.added;
+              return r.case;
+            });
+            setNote(`Added ${n} from ${theirs.name}'s preferences.`);
+          }}
+        />
       ) : null}
       <Heading>{`Checklist (${done}/${c.checklist.length})`}</Heading>
       {c.checklist.length ? (
         <Legend titles={phases} />
       ) : (
         <Txt muted>
-          No setup matched yet. Open a case setup in the library to add its
-          checklist.
+          No setup matched yet. Add a plan or a checklist below, or open a case
+          setup in the library.
         </Txt>
       )}
       {phases.map((ph) => {
@@ -78,15 +129,25 @@ export default function CaseScreen() {
           >
             {c.checklist.map((it, k) =>
               it.phase !== ph ? null : (
-                <Check
-                  key={k}
-                  label={it.text}
-                  labelNode={<Highlighted text={it.text} tone={st.tone} />}
-                  checked={it.done}
-                  onPress={() =>
-                    void save((x) => toggleCaseItem(x, k, new Date()))
-                  }
-                />
+                <React.Fragment key={k}>
+                  <Check
+                    label={it.text}
+                    labelNode={<Highlighted text={it.text} tone={st.tone} />}
+                    checked={it.done}
+                    onPress={() =>
+                      void save((x) => toggleCaseItem(x, k, new Date()))
+                    }
+                  />
+                  {it.source === "mine" ? (
+                    <Button
+                      subtle
+                      title={`Remove “${it.text.slice(0, 40)}”`}
+                      onPress={() =>
+                        void save((x) => removeCaseItem(x, k, new Date()))
+                      }
+                    />
+                  ) : null}
+                </React.Fragment>
               ),
             )}
           </Panel>
@@ -100,13 +161,100 @@ export default function CaseScreen() {
           onPress={() => router.push(`/library/${s}`)}
         />
       ))}
-      <Heading>History</Heading>
+
+      <Heading>Add to this case</Heading>
+      <Field label="An item of your own" value={item} onChange={setItem} />
+      {attending ? (
+        <Choice
+          label="Keep it for"
+          options={["Only this case", `Every ${attending} case`]}
+          value={alsoPref}
+          onChange={setAlsoPref}
+        />
+      ) : null}
+      <AsyncButton
+        title="Add the item"
+        action={async () => {
+          if (!item.trim()) throw Error("Type an item first.");
+          const now = new Date();
+          let removed = "";
+          await save((x) => {
+            const r = addPersonalItem(x, item, staff, now);
+            if (r.removed.length) removed = describeFindings(r.removed);
+            return r.case;
+          });
+          let pref = "";
+          if (attending && alsoPref !== "Only this case") {
+            await attendingPrefsStore.update((all) => {
+              const r = savePref(all, attending, item, staff, now);
+              if (r.added) pref = ` Saved to ${attending}'s preferences.`;
+              return r.all;
+            });
+          }
+          setItem("");
+          setNote(
+            `Added.${pref}${removed ? ` Removed on this phone: ${removed}.` : ""}`,
+          );
+        }}
+      />
+      <Button
+        subtle
+        title="Add a pasted plan"
+        onPress={() =>
+          router.push({ pathname: "/paste-plan", params: { into: c.id } })
+        }
+      />
+      <Button
+        subtle
+        title="Dictate into this case"
+        onPress={() =>
+          router.push({ pathname: "/pre-chart", params: { into: c.id } })
+        }
+      />
+      {lists.length ? (
+        <Button
+          subtle
+          title={picking ? "Hide my checklists" : "Add one of my checklists"}
+          onPress={() => setPicking((p) => !p)}
+        />
+      ) : null}
+      {picking &&
+        lists.map((l) => (
+          <AsyncButton
+            key={l.id}
+            title={l.title}
+            action={async () => {
+              let n = 0;
+              await save((x) => {
+                const r = addMyChecklist(x, l, new Date());
+                n = r.added;
+                return r.case;
+              });
+              setPicking(false);
+              setNote(
+                n
+                  ? `Added ${n} items from “${l.title}”.`
+                  : `Everything in “${l.title}” is already on the case.`,
+              );
+            }}
+          />
+        ))}
+
+      <Heading>What was added</Heading>
       {c.history.map((h, k) => (
-        <Txt
-          key={k}
-          muted
-          size={13}
-        >{`${h.at.slice(0, 16).replace("T", " ")} · ${h.added}`}</Txt>
+        <React.Fragment key={k}>
+          <Txt
+            muted
+            size={13}
+          >{`${h.at.slice(0, 16).replace("T", " ")} · ${h.added}${h.undone ? " (undone)" : ""}`}</Txt>
+          {undo.includes(k) ? (
+            <Button
+              subtle
+              title={`Undo: ${h.added}`}
+              onPress={() => void save((x) => undoEvent(x, k, new Date()))}
+            />
+          ) : null}
+        </React.Fragment>
       ))}
       <AsyncButton
         danger

@@ -6,6 +6,9 @@
  * E-06b: "Add to tonight's board" keeps the reviewed plan as a planned case (de-identified text and fields only), after
  * the resident answers any required field the plan did not give. After the case: Tonight's board → Log all ready, then
  * Submit in Gas (D-13).
+ *
+ * W-03, W-04: "Start a case from this plan" makes a case record (plan items and the matched setup checklists); opened
+ * from a case (`into`), "Add to this case" fills only blank fields and says what it added, each part undoable there.
  */
 import React, { useMemo, useState } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -25,7 +28,19 @@ import { localDate } from "../features/QuickLog";
 import { ageBands, ProcedureCase } from "../content/acgme/caseModel";
 import { PlanAnswers, plannedFromPlan } from "../content/acgme/planToCase";
 import DeidReview from "../features/DeidReview";
-import { acgmeCaseStore, boardStore, useStore } from "../services/data";
+import {
+  acgmeCaseStore,
+  attendingPrefsStore,
+  boardStore,
+  useStore,
+  workspaceStore,
+} from "../services/data";
+import {
+  caseStaff,
+  enrichFromPlan,
+  startFromPlan,
+} from "../content/caseWorkspace";
+import { checklistFor } from "../content/caseChecklists";
 import { defaultsFrom, staffNames } from "../content/acgme/quickLog";
 import { parsePlanText } from "../content/acgme/parsePlan";
 import { devicePlanOutput } from "../content/acgme/planOutput";
@@ -37,12 +52,30 @@ const addDay = (d: string) => {
   return t.toISOString().slice(0, 10);
 };
 
+const setupName = (id: string) =>
+  (caseSetups.find((x) => x.id === id)?.title ?? id).replace(
+    /: case setup$/,
+    "",
+  );
+
 export default function PastePlan() {
   const router = useRouter();
   const { data: cases } = useStore(acgmeCaseStore);
-  const staff = useMemo(() => staffNames(cases), [cases]);
   // E-06a1: the dictated pre-chart screen hands over its de-identified plan text; it is checked again here.
-  const { text: handed } = useLocalSearchParams<{ text?: string }>();
+  const {
+    text: handed,
+    into,
+    from,
+  } = useLocalSearchParams<{ text?: string; into?: string; from?: string }>();
+  const input = from === "dictation" ? "dictation" : "plan";
+  const { data: workspace } = useStore(workspaceStore);
+  const { data: prefs } = useStore(attendingPrefsStore);
+  const staff = useMemo(
+    () => [...staffNames(cases), ...caseStaff(workspace, prefs)],
+    [cases, workspace, prefs],
+  );
+  const target =
+    typeof into === "string" ? workspace.find((c) => c.id === into) : undefined;
   const [text, setText] = useState(typeof handed === "string" ? handed : "");
   const [reviewing, setReviewing] = useState(false);
   const [clean, setClean] = useState<string | null>(null);
@@ -129,65 +162,116 @@ export default function PastePlan() {
                 >{`${label}: ${value}  ·  from “${evidence}”`}</Txt>
               ))}
           </Card>
-          <Heading>{"Add to tonight's board"}</Heading>
-          {out.questions.length > 0 && (
-            <Txt size={14} muted>
-              Not in the plan; choose before adding:
-            </Txt>
+          {target ? (
+            <>
+              <Heading>Add to this case</Heading>
+              <Txt size={14} muted>
+                {`Fills only what “${target.draft.procedure ?? "the case"}” does not have yet; you can undo it on the case.`}
+              </Txt>
+              {added ? (
+                <Notice>{added}</Notice>
+              ) : (
+                <AsyncButton
+                  title="Add to this case"
+                  action={async () => {
+                    let lines: string[] = [];
+                    await workspaceStore.update((v) =>
+                      v.map((c) => {
+                        if (c.id !== target.id) return c;
+                        const r = enrichFromPlan(
+                          c,
+                          parsed!,
+                          input,
+                          new Date(),
+                          checklistFor,
+                          setupName,
+                        );
+                        lines = r.added;
+                        return r.case;
+                      }),
+                    );
+                    setAdded(
+                      lines.length
+                        ? `Added: ${lines.join("; ")}.`
+                        : "Nothing new in this plan for the case.",
+                    );
+                  }}
+                />
+              )}
+              {added ? (
+                <Button
+                  title="Back to the case"
+                  onPress={() => router.replace(`/case/${target.id}`)}
+                />
+              ) : null}
+            </>
+          ) : null}
+          {target ? null : (
+            <>
+              <Heading>Keep this plan</Heading>
+              {out.questions.length > 0 && (
+                <Txt size={14} muted>
+                  Not in the plan; choose before adding:
+                </Txt>
+              )}
+              {out.questions.some((q) => q.field === "anesthesia") && (
+                <TechniqueChips
+                  value={answers.anesthesia ?? []}
+                  onChange={(v) => setAnswers((x) => ({ ...x, anesthesia: v }))}
+                />
+              )}
+              {out.questions.some((q) => q.field === "ageBand") && (
+                <Choice
+                  label="Patient age band"
+                  value={answers.ageBand ?? ""}
+                  options={[...ageBands]}
+                  onChange={(v) =>
+                    setAnswers((x) => ({
+                      ...x,
+                      ageBand: v as PlanAnswers["ageBand"],
+                    }))
+                  }
+                />
+              )}
+              {out.questions.some((q) => q.field === "asa") && (
+                <Choice
+                  label="ASA class"
+                  value={answers.asa ? String(answers.asa) : ""}
+                  options={["1", "2", "3", "4", "5", "6"]}
+                  onChange={(v) =>
+                    setAnswers((x) => ({
+                      ...x,
+                      asa: Number(v) as ProcedureCase["asa"],
+                    }))
+                  }
+                />
+              )}
+              {!defaultsFrom(cases, today).site && (
+                <Field
+                  label="Site (as the ACGME form spells it)"
+                  value={answers.site ?? ""}
+                  onChange={(v) => setAnswers((x) => ({ ...x, site: v }))}
+                />
+              )}
+              {!out.acgme.attending &&
+                !defaultsFrom(cases, today).attending && (
+                  <Field
+                    label="Attending (as the ACGME form spells it)"
+                    value={answers.attending ?? ""}
+                    onChange={(v) =>
+                      setAnswers((x) => ({ ...x, attending: v }))
+                    }
+                  />
+                )}
+              <Choice
+                label="Case day"
+                value={when}
+                options={["Today", "Tomorrow"]}
+                onChange={(v) => setWhen(v as "Today" | "Tomorrow")}
+              />
+            </>
           )}
-          {out.questions.some((q) => q.field === "anesthesia") && (
-            <TechniqueChips
-              value={answers.anesthesia ?? []}
-              onChange={(v) => setAnswers((x) => ({ ...x, anesthesia: v }))}
-            />
-          )}
-          {out.questions.some((q) => q.field === "ageBand") && (
-            <Choice
-              label="Patient age band"
-              value={answers.ageBand ?? ""}
-              options={[...ageBands]}
-              onChange={(v) =>
-                setAnswers((x) => ({
-                  ...x,
-                  ageBand: v as PlanAnswers["ageBand"],
-                }))
-              }
-            />
-          )}
-          {out.questions.some((q) => q.field === "asa") && (
-            <Choice
-              label="ASA class"
-              value={answers.asa ? String(answers.asa) : ""}
-              options={["1", "2", "3", "4", "5", "6"]}
-              onChange={(v) =>
-                setAnswers((x) => ({
-                  ...x,
-                  asa: Number(v) as ProcedureCase["asa"],
-                }))
-              }
-            />
-          )}
-          {!defaultsFrom(cases, today).site && (
-            <Field
-              label="Site (as the ACGME form spells it)"
-              value={answers.site ?? ""}
-              onChange={(v) => setAnswers((x) => ({ ...x, site: v }))}
-            />
-          )}
-          {!out.acgme.attending && !defaultsFrom(cases, today).attending && (
-            <Field
-              label="Attending (as the ACGME form spells it)"
-              value={answers.attending ?? ""}
-              onChange={(v) => setAnswers((x) => ({ ...x, attending: v }))}
-            />
-          )}
-          <Choice
-            label="Case day"
-            value={when}
-            options={["Today", "Tomorrow"]}
-            onChange={(v) => setWhen(v as "Today" | "Tomorrow")}
-          />
-          {added ? (
+          {target ? null : added ? (
             <Notice>{added}</Notice>
           ) : (
             <AsyncButton
@@ -211,6 +295,40 @@ export default function PastePlan() {
                 setAdded(
                   `Added for ${when.toLowerCase()} (${r.planned.draft.caseId}). After the case: Tonight's board → Log all ready, then Submit in the log.`,
                 );
+              }}
+            />
+          )}
+          {!target && !added && (
+            <AsyncButton
+              title="Start a case from this plan"
+              action={async () => {
+                const r = plannedFromPlan(
+                  parsed!,
+                  answers,
+                  defaultsFrom(cases, today),
+                  date,
+                  new Set([
+                    ...cases.map((c) => c.caseId),
+                    ...board.map((b) => b.draft.caseId),
+                    ...workspace.map((w) => w.draft.caseId),
+                  ]),
+                );
+                if ("problems" in r) {
+                  setAdded(`Still needed: ${r.problems.join(", ")}`);
+                  return;
+                }
+                const id = `case-${Date.now()}`;
+                const c = startFromPlan(
+                  r.planned.draft,
+                  parsed!,
+                  input,
+                  id,
+                  new Date(),
+                  checklistFor,
+                  setupName,
+                );
+                await workspaceStore.update((v) => [c, ...v]);
+                router.replace(`/case/${id}`);
               }}
             />
           )}

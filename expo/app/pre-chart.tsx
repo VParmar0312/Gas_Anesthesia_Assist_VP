@@ -5,10 +5,16 @@
  * de-identified plan text to Paste a plan, where it can be added to tonight's board.
  */
 import React, { useMemo, useState } from "react";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { Button, Card, Field, Heading, Screen, Txt } from "../components/ui";
 import DeidReview from "../features/DeidReview";
-import { acgmeCaseStore, useStore } from "../services/data";
+import {
+  acgmeCaseStore,
+  attendingPrefsStore,
+  useStore,
+  workspaceStore,
+} from "../services/data";
+import { caseStaff } from "../content/caseWorkspace";
 import { staffNames } from "../content/acgme/quickLog";
 import { parsePlanText } from "../content/acgme/parsePlan";
 import { devicePlanOutput } from "../content/acgme/planOutput";
@@ -16,8 +22,15 @@ import { planTextFrom, splitPreChart } from "../content/acgme/preChart";
 
 export default function PreChart() {
   const router = useRouter();
+  // W-03, W-04: opened from a case, the plan goes on to that case; otherwise it can start one.
+  const { into } = useLocalSearchParams<{ into?: string }>();
   const { data: cases } = useStore(acgmeCaseStore);
-  const staff = useMemo(() => staffNames(cases), [cases]);
+  const { data: workspace } = useStore(workspaceStore);
+  const { data: prefs } = useStore(attendingPrefsStore);
+  const staff = useMemo(
+    () => [...staffNames(cases), ...caseStaff(workspace, prefs)],
+    [cases, workspace, prefs],
+  );
   const [text, setText] = useState("");
   const [reviewing, setReviewing] = useState(false);
   const [clean, setClean] = useState<string | null>(null);
@@ -110,7 +123,11 @@ export default function PreChart() {
               onPress={() =>
                 router.push({
                   pathname: "/paste-plan",
-                  params: { text: planText },
+                  params: {
+                    text: planText,
+                    from: "dictation",
+                    ...(typeof into === "string" ? { into } : {}),
+                  },
                 })
               }
             />

@@ -1,3 +1,4 @@
+import { AttendingPrefs, isAttendingPrefs } from "../content/attendingPrefs";
 import { isTrash, Trashed } from "../content/acgme/trash";
 import { isTargets, Targets } from "../content/acgme/targets";
 import { isPlanned, PlannedCase } from "../content/acgme/board";
@@ -89,6 +90,13 @@ export const workspaceStore = new Store<GasCase[]>(
   "gas:cases-workspace:v1",
   [],
   isGasCases,
+);
+/** W-05: the resident's own notes on what each attending asks for (de-identified; this phone only, phase F shares). */
+export const attendingPrefsStore = new Store<AttendingPrefs[]>(
+  AsyncStorage,
+  "gas:attending-prefs:v1",
+  [],
+  isAttendingPrefs,
 );
 /** M-14: the resident's own checklists (de-identified text only; never patient data). */
 export const myChecklistStore = new Store<MyChecklist[]>(
