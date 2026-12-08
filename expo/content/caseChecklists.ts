@@ -883,7 +883,226 @@ const hipFracture: CaseChecklist = {
   ],
 };
 
-const curated: CaseChecklist[] = [cesarean, lapChole, tka, tha, hipFracture];
+const J11 = "jaffe6-1.1";
+const MM27 = "mm7-ch27";
+
+/**
+ * M-08: craniotomy for brain tumor, from Jaffe 6e 1.1 (Craniotomy for Tumor and its anesthetic considerations) and
+ * M&M 7e ch 27 (craniotomy for mass lesions, posterior fossa, venous air embolism), read 8 Dec 2026. Not copied:
+ * M&M's esmolol dose for intubation ("0.5–1.0 mcg/kg"; an esmolol bolus is usually given in mg/kg), see
+ * ops/TESTFLIGHT-REVIEW.md item 134.
+ */
+const craniotomy: CaseChecklist = {
+  setupId: "setup-craniotomy-tumor",
+  curated: true,
+  phases: [
+    {
+      phase: "Before you go in",
+      items: [
+        {
+          text: "Look for raised ICP on imaging (edema, midline shift over 0.5 cm, compressed ventricles, effaced cisterns, hydrocephalus); document mental status and deficits.",
+          sources: [MM27, J11],
+        },
+        {
+          text: "Ask the surgeon about position, tumor type and blood loss: meningiomas and renal cell metastases bleed.",
+          sources: [J11],
+        },
+        {
+          text: "Continue steroids and anticonvulsants up to surgery; check glucose (steroid hyperglycemia) and electrolytes (diuretics, abnormal ADH secretion).",
+          sources: [MM27],
+        },
+        {
+          text: "No sedative or opioid premedication when ICP may be raised: hypercapnia from respiratory depression raises ICP.",
+          sources: [MM27, J11],
+        },
+        {
+          text: "A Cushing triad (hypertension, bradycardia, irregular breathing) resolves when ICP falls; do not chase the BP beforehand.",
+          sources: [J11],
+        },
+        {
+          text: "Oral 5-aminolevulinic acid 3 h before induction: limit light exposure for 24 h; hypersensitivity, lactic acidosis and nausea can follow.",
+          sources: [J11],
+        },
+        {
+          text: "Acetaminophen 1000 mg PO; aprepitant 40–80 mg PO for posterior fossa surgery or severe PONV.",
+          sources: [J11],
+        },
+        {
+          text: "Posterior fossa mass with obstructive hydrocephalus: a ventriculostomy under local anesthesia before induction may lower ICP.",
+          sources: [MM27],
+        },
+      ],
+    },
+    {
+      phase: "Room and drugs",
+      items: [
+        {
+          text: "Arterial line zeroed at the head (external auditory meatus) to read CPP; ABGs to set the PaCO₂, because end-tidal CO₂ alone misleads.",
+          sources: [MM27, J11],
+        },
+        {
+          text: "Urinary catheter (diuretics, long case, fluid guide, temperature); CVP if vasoactive drugs are likely.",
+          sources: [MM27, J11],
+        },
+        {
+          text: "Two 16–18 G IVs; type and screen or cross; glucose-free isotonic crystalloid.",
+          sources: [J11, MM27],
+        },
+        {
+          text: "Precordial Doppler (or TEE) when the head is up 30° or more or the patient sits: venous air embolism.",
+          sources: [J11, MM27],
+        },
+        {
+          text: "Reinforced or RAE tube taped where the surgeon wants it; recheck the tube and every circuit connection after positioning, because the table turns 90–180° away.",
+          sources: [J11, MM27],
+        },
+        {
+          text: "Drawn up: mannitol, furosemide, dexamethasone; labetalol, esmolol, clevidipine or SNP; phenylephrine for hypotension.",
+          sources: [J11, MM27],
+        },
+        {
+          text: "Hemiparesis: monitor neuromuscular function on the unaffected side (the affected side resists twitch).",
+          sources: [MM27],
+        },
+      ],
+    },
+    {
+      phase: "Anesthetic",
+      items: [
+        {
+          text: "Stereotactic frame or expected difficult airway: awake fiberoptic intubation first, with good topical anesthesia.",
+          sources: [J11],
+        },
+        {
+          text: "Induction: propofol 1–3 mg/kg, fentanyl 5 mcg/kg, rocuronium 0.6 mg/kg or vecuronium 0.1 mg/kg; deep and fully paralyzed before laryngoscopy.",
+          sources: [J11],
+        },
+        {
+          text: "Raised ICP: add hyperventilation and remifentanil 2–3 mcg/kg at induction. Treat hypertension with a β-blocker or more propofol, hypotension with phenylephrine; avoid vasodilators until the dura is open.",
+          sources: [J11, MM27],
+        },
+        {
+          text: "Succinylcholine stays the choice for rapid sequence or a difficult airway: hypoxemia and hypercarbia do more harm than its small ICP effect.",
+          sources: [MM27],
+        },
+        {
+          text: "Maintenance: volatile ≤1 MAC (≤½ MAC with evoked potentials) or propofol 50–100 mcg/kg/min, with remifentanil 0.05–0.2 mcg/kg/min; sevoflurane best preserves autoregulation.",
+          sources: [J11, MM27],
+        },
+        {
+          text: "Head up 15–30° for venous and CSF drainage; in Mayfield pins any bucking or movement risks neck or cranial injury.",
+          sources: [MM27, J11],
+        },
+      ],
+    },
+    {
+      phase: "During the case",
+      items: [
+        {
+          text: "Brain relaxation on request: mannitol 0.5–1.0 g/kg given slowly (fast infusion drops BP) ± furosemide 10–20 mg, watching K⁺; propofol in place of N₂O; lumbar drain opened as asked, reporting the volume.",
+          sources: [J11],
+        },
+        {
+          text: "Osmotic therapy aims at serum osmolality 300–315 mOsm/L; 3% saline is an alternative, with sodium checks (osmotic demyelination risk if hyponatremic).",
+          sources: [MM27],
+        },
+        {
+          text: "Euvolemia with glucose-free fluids: balanced salt ≤3 mL/kg/h plus urine output, albumin 5% if volume is needed. Blood loss hides under the drapes.",
+          sources: [J11, MM27],
+        },
+        {
+          text: "Lung-protective ventilation (tidal volume ≤6 mL/kg); avoid high mean airway pressure, which raises ICP.",
+          sources: [MM27],
+        },
+        {
+          text: "After resection the surgeon may ask for MAP 90–100 mm Hg to test hemostasis.",
+          sources: [J11],
+        },
+      ],
+    },
+    {
+      phase: "Watch for",
+      items: [
+        {
+          text: "Venous air embolism (20–40% when sitting): falling end-tidal CO₂ or SpO₂, Doppler roar. Surgeon floods the field; stop N₂O, 100% O₂, aspirate the CVP, fluids and pressors.",
+          sources: [MM27],
+        },
+        {
+          text: "Posterior fossa: a sudden change in BP, heart rate or rhythm can mean brainstem injury; tell the surgeon.",
+          sources: [MM27],
+        },
+        {
+          text: "Sitting position: quadriplegia from neck flexion and tension pneumocephalus.",
+          sources: [J11, MM27],
+        },
+        {
+          text: "Seizures (levetiracetam 1 g or phenytoin 1 g, not with dextrose); anaphylaxis to fluorescein or 5-ALA.",
+          sources: [J11],
+        },
+      ],
+    },
+    {
+      phase: "After the case",
+      items: [
+        {
+          text: "Smooth emergence: stop propofol at dural closure, keep remifentanil 0.05 mcg/kg/min, reverse, and extubate when breathing, without bucking.",
+          sources: [J11, MM27],
+        },
+        {
+          text: "Control BP at emergence (labetalol, esmolol, clevidipine or SNP) to protect the resection bed.",
+          sources: [J11],
+        },
+        {
+          text: "Metoclopramide 10–20 mg and ondansetron 4 mg 30 min before extubation; scalp block with 0.5% bupivacaine with epinephrine; acetaminophen 1 g IV.",
+          sources: [J11],
+        },
+        {
+          text: "Slow to wake: residual volatile over 0.2 MAC, opioid, metabolic cause or new injury; go to CT (tension pneumocephalus after sitting cases), re-exploration may follow.",
+          sources: [MM27, J11],
+        },
+        {
+          text: "20–30° head up, ICU or step-down for 1–3 days.",
+          sources: [J11],
+        },
+      ],
+    },
+  ],
+  differences: [
+    {
+      topic: "PaCO₂ target",
+      detail:
+        "Jaffe 6e 1.1 lists PaCO₂ 25–30 mm Hg among the measures to control ICP. M&M 7e ch 27 keeps normocarbia during craniotomy: a lower PaCO₂ gives little benefit and may cause cerebral ischemia; moderate hyperventilation (30–33 mm Hg) is an acute measure for impending herniation.",
+      sources: [J11, MM27],
+    },
+    {
+      topic: "Mannitol dose",
+      detail:
+        "Jaffe 6e 1.1: 0.5–1.0 g/kg. M&M 7e ch 27: 0.25–1 g/kg, aiming at serum osmolality 300–315 mOsm/L.",
+      sources: [J11, MM27],
+    },
+    {
+      topic: "Head elevation",
+      detail:
+        "Jaffe 6e 1.1: 20–30° head up. M&M 7e ch 27: 15–30° for supine craniotomies.",
+      sources: [J11, MM27],
+    },
+    {
+      topic: "Nitrous oxide",
+      detail:
+        "Jaffe 6e 1.1 maintains with a volatile in 50:50 O₂/N₂O, replacing N₂O with propofol when more ICP control is needed. M&M 7e ch 27: N₂O enlarges entrained air and pneumocephalus and is rarely used for sitting craniotomies.",
+      sources: [J11, MM27],
+    },
+  ],
+};
+
+const curated: CaseChecklist[] = [
+  cesarean,
+  lapChole,
+  tka,
+  tha,
+  hipFracture,
+  craniotomy,
+];
 
 /** Split text into clauses at semicolons and sentence ends, but never inside parentheses. */
 export function clauses(text: string): string[] {

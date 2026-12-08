@@ -243,3 +243,31 @@ test("M-08: hip fracture checklist reads Jaffe 10.4 and 10.6, M&M ch 38 and Hadz
   );
   for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
 });
+
+test("M-08: craniotomy for tumor checklist reads Jaffe 1.1 with M&M ch 27 and shows where they differ", () => {
+  const c = checklistFor("setup-craniotomy-tumor")!;
+  assert.equal(c.curated, true);
+  const items = c.phases.flatMap((p) => p.items);
+  assert.equal(items.length, 35);
+  const all = items.map((i) => i.text).join("\n");
+  for (const must of [
+    /external auditory meatus/,
+    /Cushing triad/,
+    /awake fiberoptic/,
+    /Venous air embolism/,
+    /brainstem injury/,
+    /300–315 mOsm\/L/,
+    /90–100 mm Hg/,
+    /0\.2 MAC/,
+  ])
+    assert.match(all, must);
+  const cited = new Set(items.flatMap((i) => i.sources));
+  for (const id of ["jaffe6-1.1", "mm7-ch27"]) assert.ok(cited.has(id), id);
+  assert.deepEqual(
+    c.differences.map((d) => d.topic),
+    ["PaCO₂ target", "Mannitol dose", "Head elevation", "Nitrous oxide"],
+  );
+  // M&M prints the esmolol intubation dose as 0.5–1.0 mcg/kg (TESTFLIGHT-REVIEW 134): not copied.
+  assert.ok(!/mcg\/kg[^.;]*esmolol|esmolol[^.;]*mcg\/kg/.test(all));
+  for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
+});

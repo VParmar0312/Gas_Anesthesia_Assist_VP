@@ -1629,6 +1629,17 @@ Object.assign(sources, {
     scope:
       "Indications including analgesia after hip and knee procedures, transducer position lateral to the femoral artery, spread under the fascia iliaca, 20–40 mL in adults (30–40 mL in the tips), femoral nerve always and lateral femoral cutaneous nerve usually blocked, obturator nerve not blocked, suprainguinal approach without published data",
   },
+  "mm7-ch27": {
+    id: "mm7-ch27",
+    title:
+      "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 27 (Anesthesia for Neurosurgery)",
+    version:
+      "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 27: intracranial hypertension, craniotomy for mass lesions, posterior fossa surgery, venous air embolism, stereotactic surgery",
+    url: "",
+    checked: "2026-12-08",
+    scope:
+      "Preoperative signs of raised ICP, no sedative premedication, arterial transducer at the head, ABG-guided ventilation, induction without ICP rise, succinylcholine for rapid sequence, vasodilators avoided until the dura is open, head up 15–30°, normocarbia and lung-protective ventilation, glucose-free fluids, mannitol 0.25–1 g/kg and osmolality 300–315 mOsm/L, emergence and delayed awakening, obstructive hydrocephalus, brainstem injury, venous air embolism detection and treatment",
+  },
   "mm7-ch38": {
     id: "mm7-ch38",
     title:
