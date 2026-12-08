@@ -43,6 +43,9 @@ Owner, 6 Dec 2026: EAS is done (D-42); the Anthropic back end (GAS2-20) is in pr
    use the web preview or "Gas (dev)" after sessions and TestFlight every 1–2 weeks. Builds show their commit under
    Today → Preferences, backups & about → About this build. Send feedback with the GitHub "App feedback" form.
 
+   **81st run:** no library block is now longer than 40 words (long sentences split at their list joints; every value
+   kept; TestFlight review 133). A plan that says "LMA if needed" or "a-line only if hypotensive" no longer fills those
+   ACGME fields (question GAS2-31 below, default: fill nothing).
    **80th run:** total hip arthroplasty and hip fracture now have written checklists with the places the books differ
    (TestFlight review 130 and 131; 130 asks which epidural bupivacaine strength your service uses, since Jaffe prints
    0.0125%). A case whose plan gives an age under 18 lists Pediatric preparation first, filled in (review 132).
@@ -118,6 +121,7 @@ Owner, 6 Dec 2026: EAS is done (D-42); the Anthropic back end (GAS2-20) is in pr
 | ID | Raised | Item | Choices | If undecided | Evidence |
 |---|---|---|---|---|---|
 | GAS2-28 | 2026-12-05 | Tonight's board fills ASA 2 and age band "12 to <65 years" when a board line does not give them, and "Log all ready" logs those values without a confirm step (D-33a) | (a) leave them blank and ask on each board card before the case can be logged (recommended; Paste a plan already works this way); (b) keep "Log all ready" as it is but skip cases with unconfirmed defaults; (c) keep current behaviour | Current behaviour stays: a guessed ASA or age band can reach the ACGME log | `expo/content/acgme/board.ts` `planFromLines`, `readyToLog`; ledger D-33a |
+| GAS2-31 | 2026-12-08 | A plan that mentions something only conditionally ("LMA if needed", "a-line only if hypotensive", "TEE on standby", "convert to GA if the block fails") now fills no ACGME field (E-06p, rules-2026-12-12) | (a) fill nothing; the resident adds it if it happened (current, recommended: it usually does not happen, and a false entry reaches the ACGME form); (b) fill it as planned, as Gas did before; (c) fill nothing but show "mentioned if needed: LMA" on the case so one tap adds it (ledger E-06q) | (a) stays | `expo/content/acgme/parseCaseText.ts` `conditional`; `expo/tests/fixtures/negation-heldout.json`; ledger E-06p, E-06q |
 | GAS2-05 | 2026-11-28 | Accept ADR-001 (filing) and ADR-002 (privacy, de-identification) | Accept / change | They guide the build as proposals; changes later cost rework | `ops/adr/` |
 | GAS2-07 | 2026-11-28 | Release thresholds for AI features | Proposed: de-identification recall ≥ 99% overall and 100% for MRN and date of birth; extraction ≥ 95% per ACGME field, ≥ 90% for other fields; citation validity 100%  Measured 5 Dec 2026 (synthetic sets): de-identification 252/252 on the 200-snippet set and 27/27 on a 30-snippet held-out set, MRN and DOB 100%, 47 extra clinical words flagged in 287,384 words of Gas text; on-device extraction (no model yet) 94–100% per field on 52 plans (`npm run eval:deid`, `npm run eval:plans`) | E-24 blocked; nothing ships | ADR-002 §4; D-09 |
 | GAS2-12 | 2026-11-28 | Off-pump cardiac minimum | Capnolog shows "off-pump (no CPB) 10"; the 2026 PR text states 20 cardiac with 10 on bypass and no off-pump number. Gas shows only what the PR states, unless you know a Review Committee document that says otherwise | Gas shows 20 / 10 only | `ops/ACGME-RULES.md` §2 |
