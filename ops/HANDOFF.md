@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-08, eighty-fourth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-08, eighty-fifth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -45,6 +45,11 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 (`ops/audits/2026-12-07-plugin-audit.md`). New rows: B-37–B-42 (performance; before numbers in each row), L-18–L-26
 (security; high: L-18 de-identifier name shapes, L-20 app lock before the persistent ACGME session). Review notes in
 `ops/THREAT-MODEL.md` §5. Rerun `ops/prompts/PLUGIN-AUDIT.md` in a new session once the plugins show.
+
+**Eighty-fifth run (8 Dec; no owner input, no feedback issues):**
+- M-08a still in progress: curated checklists for TURP (33 items, 6 differences: sensory level, spinal or epidural, blood for the case, blood loss, TURP syndrome rate, regional or general; Jaffe 6e 9.0, M&M 7e ch 32 (Drive file `1033_`), registered as `mm7-ch32`; ff9d297) and pediatric inguinal hernia (30 items, 4 differences: apnea age and monitoring, caudal volume, block for one side, awake spinal; Jaffe 6e 12.5, M&M 7e ch 42; b519066). Thirteen curated checklists in all. TESTFLIGHT-REVIEW 144–145. Next: laparoscopic colectomy (Jaffe 7.x with M&M 7e ch 48, enhanced recovery; not yet downloaded), then hysterectomy.
+- Correction to the 84th handoff: its readability line said 13,403 blocks; the count at the end of that run was 13,396 (13,403 was measured before the lumbar fusion checklist was trimmed). Now 13,402.
+- No existing clinical wording changed. Checks: 682/682 tests, e2e 12/12, render check of both pages 0 errors with the checklist and the "sources differ" line present.
 
 **Eighty-fourth run (8 Dec; no owner input, no feedback issues):**
 - M-08a in progress: curated checklists for carotid endarterectomy (32 items, 5 differences: heparin dose, stump pressure, cervical plexus depth, carotid sinus bradycardia, indications and mortality; Jaffe 6e 1.4, M&M 7e ch 22; 23a5c11) and posterior lumbar fusion (31 items, 4 differences: BP goal, visual-loss risk factors, wake-up test, spinal anesthesia; Jaffe 6e 1.3, M&M 7e ch 27 and 45; 0daff6b). Eleven curated checklists in all. TESTFLIGHT-REVIEW 142–143. Next case TURP: M&M's TURP section is in the Drive file before `1145_` (not yet downloaded).
@@ -154,12 +159,12 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 **Owner side, in progress:** GAS2-20 (Anthropic); GAS2-27 (unlabeled frames); the textbook upload. Do not ask.
 **Content review:** `ops/TESTFLIGHT-REVIEW.md` (137 items).
 
-## 3. Starting checks (expected 2026-12-08, end of the eighty-fourth run)
+## 3. Starting checks (expected 2026-12-08, end of the eighty-fifth run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 680 of 680 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 682 of 682 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
@@ -174,10 +179,10 @@ npm run eval:board             # 42/42 identifiers, 41/41 procedure words (set 1
 # negation set (E-06o): tests/negation-golden.test.ts, 24 of 24 all fields (tuned; first run 6 of 24; one answer changed by E-06p)
 # negation held-out set (E-06p): tests/fixtures/negation-heldout.json, 24 of 24 (tuned; first run 6 of 24)
 # plan-form fill (W-07): tests/plan-form-golden.test.ts, set 1 16/16, held-out 9/12 (first run 8/12), held-out 2 15/16 (first run 13/16)
-npm run readability            # W-14: 645 pages, 13403 blocks, 0 over 40 words (the test fails on any); Y-05 FK grade all 10.5
+npm run readability            # W-14: 645 pages, 13402 blocks, 0 over 40 words (the test fails on any); Y-05 FK grade all 10.5
 # Y-05 lines (repo root, after export; slow, run in the background): node scripts/line-audit.js expo/dist <blocks.json from npm run readability -- --json> <out.json>  # 643 pages: 5,009 of 13,338 over 2 lines
 cd ..
-python3 scripts/ledger.py summary   # 395 / 677 (8 Dec, 84th run; M-08a in progress)
+python3 scripts/ledger.py summary   # 395 / 677 (8 Dec, 85th run; M-08a in progress)
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
