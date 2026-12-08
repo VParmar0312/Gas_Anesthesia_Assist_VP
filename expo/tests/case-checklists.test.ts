@@ -271,3 +271,39 @@ test("M-08: craniotomy for tumor checklist reads Jaffe 1.1 with M&M ch 27 and sh
   assert.ok(!/mcg\/kg[^.;]*esmolol|esmolol[^.;]*mcg\/kg/.test(all));
   for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
 });
+
+test("M-08: CABG checklist reads Jaffe 6.1 with M&M ch 22 and shows where they differ", () => {
+  const c = checklistFor("setup-cabg")!;
+  assert.equal(c.curated, true);
+  const items = c.phases.flatMap((p) => p.items);
+  assert.equal(items.length, 46);
+  const all = items.map((i) => i.text).join("\n");
+  for (const must of [
+    /one vasoconstrictor and one vasodilator infusion/,
+    /Heparin 3 mg\/kg \(about 300 U\/kg\)/,
+    /antithrombin III/,
+    /MAP about 70 or SBP under 100 mm Hg/,
+    /pull the PA catheter back 4–5 cm/,
+    /core at least 36 °C/,
+    /Protamine 1–1\.3 mg per 100 U heparin/,
+    /250–300 mL\/h/,
+  ])
+    assert.match(all, must);
+  const cited = new Set(items.flatMap((i) => i.sources));
+  for (const id of ["jaffe6-6.1", "mm7-ch22"]) assert.ok(cited.has(id), id);
+  assert.deepEqual(
+    c.differences.map((d) => d.topic),
+    [
+      "Bypass flow and pressure",
+      "Heparin and ACT",
+      "Hematocrit",
+      "Temperature to wean",
+      "Systolic pressure after bypass",
+      "Protamine",
+      "PA catheter on bypass",
+    ],
+  );
+  // M&M's high-dose opioid technique (fentanyl 50–100 mcg/kg) is described as historical: not copied.
+  assert.ok(!/50–100 mcg\/kg/.test(all));
+  for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
+});

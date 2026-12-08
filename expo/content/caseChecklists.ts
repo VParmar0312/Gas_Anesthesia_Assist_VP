@@ -1095,6 +1095,284 @@ const craniotomy: CaseChecklist = {
   ],
 };
 
+const J61 = "jaffe6-6.1";
+const MM22 = "mm7-ch22";
+
+/**
+ * M-08: coronary artery bypass grafting on pump, from Jaffe 6e 6.1 (CABG, its anesthetic considerations, and the
+ * cardiopulmonary bypass segment at the start of the section) and M&M 7e ch 22 (Anesthesia for Cardiovascular Surgery:
+ * preinduction, induction, prebypass, bypass, termination, postbypass and postoperative periods), read 8 Dec 2026.
+ * Not copied: M&M's high-dose opioid technique (fentanyl 50–100 mcg/kg), described there as a historical technique.
+ */
+const cabg: CaseChecklist = {
+  setupId: "setup-cabg",
+  curated: true,
+  phases: [
+    {
+      phase: "Before you go in",
+      items: [
+        {
+          text: "High risk: EF under 40%, LVEDP over 18 mm Hg, CI under 2.0, left main or three-vessel disease, recent MI, valve disease, postinfarction VSD, old age.",
+          sources: [J61],
+        },
+        {
+          text: "Ask about angina pattern, exercise tolerance, heart failure, MI within 6 months, arrhythmias, carotid and aortic disease and previous stroke; read the catheterization, echo and stress test.",
+          sources: [J61, MM22],
+        },
+        {
+          text: "Assess lung, neurological and kidney function: impairment before surgery predisposes to complications after it.",
+          sources: [MM22],
+        },
+        {
+          text: "Continue nitrates, beta-blockers, calcium channel blockers, antiarrhythmics and antihypertensives on the day of surgery; hold ACE inhibitors, ARBs and diuretics.",
+          sources: [J61],
+        },
+        {
+          text: "Heparin usually stops 6–8 h before (sometimes continued into the OR); recent fibrinolytics or glycoprotein IIb/IIIa inhibitors raise bleeding risk.",
+          sources: [J61, MM22],
+        },
+        {
+          text: "Labs: Hb/Hct, platelets and PTT as indicated, creatinine, BUN, K⁺, glucose; type and cross 2–4 units, with blood in the room for a redo sternotomy.",
+          sources: [J61, MM22],
+        },
+        {
+          text: "Premedication: small IV midazolam doses before the OR (1–5 mg, less for very sick patients); avoid longer-acting agents such as lorazepam to allow fast-tracking.",
+          sources: [J61, MM22],
+        },
+        {
+          text: "Emergency revascularization: full stomach (rapid sequence despite ischemia), recent fibrinolytics, inotropes, and often an IABP before induction.",
+          sources: [J61],
+        },
+        {
+          text: "Acetaminophen 1000 mg PO; plan parasternal, paravertebral or chest wall blocks with the surgeon.",
+          sources: [J61],
+        },
+      ],
+    },
+    {
+      phase: "Room and drugs",
+      items: [
+        {
+          text: "Check machine, monitors, infusion pumps and blood warmer before the patient arrives; have one vasoconstrictor and one vasodilator infusion ready before the start.",
+          sources: [MM22],
+        },
+        {
+          text: "Two or more large-bore IVs (M&M 16 gauge or larger; Jaffe 14 gauge × 1–2), one central; keep one port for infusions and give boluses elsewhere.",
+          sources: [J61, MM22],
+        },
+        {
+          text: "Arterial line before induction under generous local; not in the arm of a radial artery harvest or a previous brachial cutdown; keep a backup cuff.",
+          sources: [J61, MM22],
+        },
+        {
+          text: "Five-lead ECG with leads II and V5; TEE; CVP for good LV function, PA catheter for poor LV function, pulmonary hypertension or complex surgery.",
+          sources: [J61, MM22],
+        },
+        {
+          text: "Temperatures: bladder or rectal, esophageal and PA blood; urinary catheter after induction. Red urine suggests hemolysis or a transfusion reaction.",
+          sources: [MM22],
+        },
+        {
+          text: "Antifibrinolytic: aminocaproic acid 5–10 g then 1 g/h, or tranexamic acid 10–30 mg/kg then 1–10 mg/kg/h.",
+          sources: [J61],
+        },
+        {
+          text: "CPB team ready; defibrillator and epicardial pacing; IABP available for high-risk patients; blood gases, Hb, K⁺, ionized calcium, glucose and ACT at hand.",
+          sources: [J61, MM22],
+        },
+      ],
+    },
+    {
+      phase: "Induction",
+      items: [
+        {
+          text: "Smooth, controlled induction titrated to cardiac function; treat a fall in BP over 20% with a vasopressor (phenylephrine 25–100 mcg, ephedrine 5–10 mg).",
+          sources: [MM22],
+        },
+        {
+          text: "Fentanyl 100–500 mcg or sufentanil 10–50 mcg, with propofol 0.5–1.5 mg/kg, etomidate 0.1–0.3 mg/kg or midazolam 50–350 mcg/kg.",
+          sources: [J61],
+        },
+        {
+          text: "Rocuronium 0.6–1 mg/kg; vecuronium with large opioid doses or beta-blockade can cause bradycardia.",
+          sources: [J61, MM22],
+        },
+        {
+          text: "Blunt laryngoscopy with opioid, esmolol 100–500 mcg/kg then 40–100 mcg/kg/min, nitroprusside 0.5–3 mcg/kg/min or lidocaine 1–2 mg/kg.",
+          sources: [J61],
+        },
+        {
+          text: "BP drifts down after intubation before incision: use small vasopressor doses rather than large fluid volumes, which add to hemodilution on bypass.",
+          sources: [MM22],
+        },
+        {
+          text: "After intubation: ABG, Hct, K⁺ and glucose; baseline ACT (normal 90–130 s), best measured after skin incision.",
+          sources: [J61, MM22],
+        },
+      ],
+    },
+    {
+      phase: "Before bypass",
+      items: [
+        {
+          text: "Deepen anesthesia ahead of incision, sternotomy, sternal retraction and pericardial opening; watch for vagal bradycardia at retraction, especially with beta-blockers.",
+          sources: [MM22],
+        },
+        {
+          text: "Ischemia (ST change in II and V5, new V wave, new wall motion abnormality on TEE): treat its cause (rate, pressure, preload); NTG 0.5–2 mcg/kg/min.",
+          sources: [J61],
+        },
+        {
+          text: "Total fentanyl 10–20 mcg/kg or sufentanil 2–5 mcg/kg with midazolam; low-dose volatile with good LV function; no nitrous oxide (it expands air bubbles).",
+          sources: [J61, MM22],
+        },
+        {
+          text: "Heparin 3 mg/kg (about 300 U/kg), preferably by the surgeon into the atrium; ACT at 3 min, 400–500 s before bypass.",
+          sources: [J61],
+        },
+        {
+          text: "ACT stays low after heparin: think of antithrombin III deficiency (give antithrombin III or FFP); with a history of HIT, check antibodies before heparin.",
+          sources: [MM22],
+        },
+        {
+          text: "Aortic cannulation: MAP about 70 or SBP under 100 mm Hg so the aortotomy does not extend.",
+          sources: [J61],
+        },
+        {
+          text: "Venous cannulation can cause atrial arrhythmias and brisk blood loss: have volume ready.",
+          sources: [J61],
+        },
+      ],
+    },
+    {
+      phase: "On bypass",
+      items: [
+        {
+          text: "Once there is no pulmonary flow: stop ventilation, pull the PA catheter back 4–5 cm, stop unneeded infusions; ABG within 5 min.",
+          sources: [J61],
+        },
+        {
+          text: "Check pupils (one dilated pupil: inflow into the innominate artery); redose relaxant and amnestic against movement, shivering and awareness.",
+          sources: [J61],
+        },
+        {
+          text: "Flow 1.2–3 L/min/m², MAP 50–60 mm Hg, alpha-stat; ACT over 400 s every 20–30 min.",
+          sources: [J61],
+        },
+        {
+          text: "MAP under 30 mm Hg that persists: look for aortic dissection, poor venous return, pump failure or transducer error; arterial inflow pressure stays under 300 mm Hg.",
+          sources: [MM22],
+        },
+        {
+          text: "Hct over 25, K⁺ about 4.5, glucose hourly with insulin over 160 mg/dL, urine over 1 mL/kg/h.",
+          sources: [J61],
+        },
+      ],
+    },
+    {
+      phase: "Coming off bypass",
+      items: [
+        {
+          text: "Before weaning: core at least 36 °C, sinus rhythm or AV pacing, K⁺ 4.5–5.5, normal ionized calcium, Hct 24 or more, ventilation resumed.",
+          sources: [J61],
+        },
+        {
+          text: "Lidocaine 100–200 mg and magnesium sulfate 1–2 g before cross-clamp removal may lower fibrillation; internal defibrillation 5–10 J if needed.",
+          sources: [MM22],
+        },
+        {
+          text: "Radial pressure can read low after bypass (hand shunts open on rewarming); compare with central aortic pressure.",
+          sources: [MM22],
+        },
+        {
+          text: "Protamine 1–1.3 mg per 100 U heparin, 10 mg test dose then slowly; ACT back to baseline. Fast protamine drops BP; rarely, pulmonary hypertension or anaphylaxis.",
+          sources: [J61, MM22],
+        },
+        {
+          text: "Ventricular ectopy after bypass: correct K⁺ and magnesium, think of residual ischemia, treat with amiodarone.",
+          sources: [MM22],
+        },
+        {
+          text: "Keep systolic pressure down after bypass to protect the aortotomy and limit bleeding; lifting the heart to check grafts can drop BP abruptly.",
+          sources: [J61, MM22],
+        },
+      ],
+    },
+    {
+      phase: "After the case",
+      items: [
+        {
+          text: "Transport with ECG, arterial line and pulse oximetry, full O₂ cylinder and bag, spare tube, laryngoscope, succinylcholine and resuscitation drugs; structured ICU handoff.",
+          sources: [MM22],
+        },
+        {
+          text: "Fast-track extubation, often within 6 h with a lower-dose opioid technique; extubate only when strength has returned and hemodynamics are stable.",
+          sources: [J61, MM22],
+        },
+        {
+          text: "Chest tube drainage over 250–300 mL/h (10 mL/kg/h) in the first 2 h without a coagulopathy may need re-exploration; over 100 mL/h later is worrisome.",
+          sources: [MM22],
+        },
+        {
+          text: "Bleeding: rule out a surgical cause and residual heparin (ACT), then platelets; check PT, PTT, fibrinogen and TEG. Watch for tamponade.",
+          sources: [J61, MM22],
+        },
+        {
+          text: "Treat hypertension promptly (vasodilator or esmolol); replace potassium and magnesium; expect relative hypovolemia for several hours.",
+          sources: [MM22],
+        },
+        {
+          text: "Sedation: dexmedetomidine preferred over propofol; multimodal analgesia with a chest wall catheter or local infiltration; dexamethasone and ondansetron.",
+          sources: [J61],
+        },
+      ],
+    },
+  ],
+  differences: [
+    {
+      topic: "Bypass flow and pressure",
+      detail:
+        "Jaffe 6e 6.1: flows of 1.2–3 L/min/m² with pressures of 30–80 mm Hg; a MAP of 50–60 mm Hg is generally accepted. M&M 7e ch 22: most centers aim for 2–2.5 L/min/m² (50–60 mL/kg/min) and a MAP of 65–80 mm Hg in adults.",
+      sources: [J61, MM22],
+    },
+    {
+      topic: "Heparin and ACT",
+      detail:
+        "Jaffe 6e 6.1: heparin 3 mg/kg (about 300 U/kg), ACT 400–500 s, 5000–10,000 U more on bypass if needed. M&M 7e ch 22: 300–400 U/kg, ACT over 400–480 s, 100 U/kg more if the ACT is under 400 s.",
+      sources: [J61, MM22],
+    },
+    {
+      topic: "Hematocrit",
+      detail:
+        "Jaffe 6e 6.1: acceptable on bypass unless under 25, 24 or more to wean, optimal about 30 for O₂ supply. M&M 7e ch 22: not much below 20% on bypass; over 22% ideally at weaning, though under 22% is not by itself a transfusion trigger; 25% or more at the end.",
+      sources: [J61, MM22],
+    },
+    {
+      topic: "Temperature to wean",
+      detail: "Jaffe 6e 6.1: core temperature at least 36 °C. M&M 7e ch 22: at least 37 °C.",
+      sources: [J61, MM22],
+    },
+    {
+      topic: "Systolic pressure after bypass",
+      detail:
+        "Jaffe 6e 6.1: limit SBP to 120 mm Hg. M&M 7e ch 22: keep systolic pressure under 140 mm Hg to minimize bleeding.",
+      sources: [J61, MM22],
+    },
+    {
+      topic: "Protamine",
+      detail:
+        "Both give 1–1.3 mg per 100 U heparin. Jaffe 6e 6.1: 10 mg test dose, then over 10–20 min. M&M 7e ch 22: over 5–10 min, or a set 3–4 mg/kg; recheck the ACT 3–5 min after.",
+      sources: [J61, MM22],
+    },
+    {
+      topic: "PA catheter on bypass",
+      detail:
+        "Jaffe 6e 6.1: withdraw 4–5 cm. M&M 7e ch 22: retract 2–3 cm, inflate the balloon slowly afterward, and withdraw further if it wedges with under 1.5 mL of air.",
+      sources: [J61, MM22],
+    },
+  ],
+};
+
 const curated: CaseChecklist[] = [
   cesarean,
   lapChole,
@@ -1102,6 +1380,7 @@ const curated: CaseChecklist[] = [
   tha,
   hipFracture,
   craniotomy,
+  cabg,
 ];
 
 /** Split text into clauses at semicolons and sentence ends, but never inside parentheses. */
