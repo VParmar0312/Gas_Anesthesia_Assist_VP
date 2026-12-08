@@ -45,8 +45,9 @@ export function boardAge(
       ),
       (n) => n * 12,
     ],
-    // "37 f" in a lower-case row; "37 fr" (a catheter size) is not an age.
-    [new RegExp(pre + String.raw`[MFmf]\b(?![&/])`), (n) => n * 12],
+    // "37 f" in a lower-case row; "37 fr" (a catheter size) is not an age. "80 | F" and "33, F" in a column board
+    // (D-32g).
+    [new RegExp(pre + String.raw`(?:[|,]\s*)?[MFmf]\b(?![&/])`), (n) => n * 12],
     [
       new RegExp(pre + String.raw`(?:mos?|months?)\b(?:\s*old)?`, "i"),
       (n) => n,
@@ -126,11 +127,13 @@ const anesthesiaHints: [RegExp, AnesthesiaType][] = [
   [/\b(ga|general|ett|lma)\b/i, "General"],
 ];
 
-/** Title-case name word: "Doe", "O'Neill", "Marsh-Ortega", "McDonald", "Mr." (D-32d). */
-const TITLE = /^[A-Z][a-z]*(?:['’-]?[A-Z][a-z]+)*(?:-[a-z]+)?\.?$/;
-const CAPS = /^[A-Z]{2,}(?:[-'’][A-Z]+)*$/;
-const INITIAL = /^[A-Z]\.?$/;
-const LOWER = /^[a-z][a-z'’-]+$/;
+/** Title-case name word: "Doe", "O'Neill", "Marsh-Ortega", "McDonald", "Mr.", "José" (D-32d; any letter, D-32g). */
+const TITLE = /^\p{Lu}\p{Ll}*(?:['’-]?\p{Lu}\p{Ll}+)*(?:-\p{Ll}+)?\.?$/u;
+const CAPS = /^\p{Lu}{2,}(?:[-'’]\p{Lu}+)*$/u;
+const INITIAL = /^\p{Lu}\.?$/u;
+const LOWER = /^\p{Ll}[\p{Ll}'’-]+$/u;
+/** A generational suffix just before the age belongs to the name ("Ezekiel Moore III 59 M", D-32g). */
+const SUFFIX = /^(?:Jr\.?|Sr\.?|II|III|IV)$/;
 /** Surname particles inside a Title-case name ("Anouk de Vries", D-32d); never the first or last word. */
 const PARTICLE =
   /^(?:de|da|del|della|di|du|dos|das|van|von|der|den|la|le|bin|ibn|al|el|ter|ten)$/;
@@ -154,17 +157,21 @@ export function nameBeforeAge(
         mask.slice(0, f.start) +
         " ".repeat(f.end - f.start) +
         mask.slice(f.end);
+  // A nickname in quotes ("Robert \"Bobby\" Kessler") reads as one more name word (D-32g).
+  mask = mask.replace(/["“”]/g, " ");
   const end = /[\s|,;:()\[\]–—-]*$/.exec(mask)!.index;
   const words: { w: string; s: number }[] = [];
   let i = end;
   while (words.length < 4) {
-    const m = /([A-Za-z][A-Za-z'’&-]*\.?)$/.exec(mask.slice(0, i));
+    const m = /(\p{L}[\p{L}'’&-]*\.?)$/u.exec(mask.slice(0, i));
     if (!m) break;
     const w = m[1];
     const particle =
       PARTICLE.test(w) && words.length > 0 && TITLE.test(words[0].w);
+    const suffix = SUFFIX.test(w) && words.length === 0;
     if (
       !particle &&
+      !suffix &&
       (isClinical(w) ||
         !(TITLE.test(w) || CAPS.test(w) || INITIAL.test(w) || LOWER.test(w)))
     )
@@ -180,15 +187,16 @@ export function nameBeforeAge(
   }
   // A run never starts on a particle ("lap chole de Vries" keeps "de" out of the name check below).
   while (words.length && PARTICLE.test(words[0].w)) words.shift();
-  if (!words.length || words.every((x) => INITIAL.test(x.w))) return null;
+  const core = words.filter((x) => !SUFFIX.test(x.w) || x !== words.at(-1));
+  if (!core.length || core.every((x) => INITIAL.test(x.w))) return null;
   const start = words[0].s;
   const atLineStart = /^[\s|,;:()\[\]–—-]*$/.test(mask.slice(0, start));
-  const lower = words.filter(
+  const lower = core.filter(
     (x) => LOWER.test(x.w) && !PARTICLE.test(x.w),
   ).length;
-  const caps = words.filter((x) => CAPS.test(x.w)).length;
-  const named = words.filter((x) => !INITIAL.test(x.w)).length;
-  if (lower && (lower !== words.length || words.length < 2 || !atLineStart))
+  const caps = core.filter((x) => CAPS.test(x.w)).length;
+  const named = core.filter((x) => !INITIAL.test(x.w)).length;
+  if (lower && (lower !== core.length || core.length < 2 || !atLineStart))
     return null;
   // ALL CAPS names come as a run of two or more ("DOE, JANE"); one CAPS word, or CAPS mixed with Title-case words,
   // is an abbreviation beside a procedure ("AV Fistula", "Cataract Extraction OS", D-32d).

@@ -84,3 +84,36 @@ test("held-out board set 2: every identifier removed, every procedure word kept"
     [],
   );
 });
+
+/**
+ * D-32f: held-out set 3 (tests/fixtures/board-heldout3.json, answers committed first in 0c74c6f). First run
+ * 2026-12-08: identifiers removed 46/56, procedure words kept 47/47, 0 lines over-removed. Leaks: accented names,
+ * a nickname in quotes, a generational suffix, and ages written "80 | F" or "33, F". After D-32g's general fixes
+ * (any letter in a name word, quotes as spaces, Jr/Sr/II/III/IV, an age with "| F" or ", F"): 56/56 and 47/47.
+ * This set is now tuned too.
+ */
+test("held-out board set 3: every identifier removed, every procedure word kept", () => {
+  const held: { attendings: string[]; lines: BoardGoldenLine[] } = JSON.parse(
+    readFileSync(join(__dirname, "fixtures", "board-heldout3.json"), "utf8"),
+  );
+  const e = evaluateBoard(held.lines, held.attendings);
+  assert.equal(e.ids.total, 56);
+  assert.equal(e.keep.total, 47);
+  assert.deepEqual(
+    e.lines.filter((r) => r.leaked.length || r.lost.length),
+    [],
+  );
+  assert.equal(e.overRemoved, 0);
+});
+
+test("D-32g name shapes: accented letters, nicknames in quotes, generational suffixes", () => {
+  const span = (b: string) => {
+    const n = nameBeforeAge(b, []);
+    return n ? b.slice(n.start, n.end) : null;
+  };
+  assert.equal(span("José Ibarra-Luna "), "José Ibarra-Luna");
+  assert.equal(span("Zoë Brandt "), "Zoë Brandt");
+  assert.equal(span('Robert "Bobby" Kessler '), 'Robert "Bobby" Kessler');
+  assert.equal(span("Ezekiel Moore III "), "Ezekiel Moore III");
+  assert.equal(span("lap chole III "), null, "a suffix alone is no name");
+});
