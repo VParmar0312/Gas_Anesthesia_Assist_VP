@@ -2014,6 +2014,205 @@ const cea: CaseChecklist = {
   ],
 };
 
+const J13 = "jaffe6-1.3";
+const MM45 = "mm7-ch45";
+
+/**
+ * M-08a: posterior lumbar fusion, from Jaffe 6e 1.3 and M&M 7e ch 27 (anesthesia for surgery on the spine: positioning,
+ * vision loss, monitoring) and ch 45 (spinal anesthesia for lumbar surgery), read 8 Dec 2026.
+ */
+const lumbarFusion: CaseChecklist = {
+  setupId: "setup-lumbar-fusion",
+  curated: true,
+  phases: [
+    {
+      phase: "Before you go in",
+      items: [
+        {
+          text: "Document leg weakness, sensory loss and bowel or bladder dysfunction.",
+          sources: [J13, MM27],
+        },
+        {
+          text: "Check neck mobility: a diseased neck goes in its collar before turning prone.",
+          sources: [MM27, J13],
+        },
+        {
+          text: "Chronic pain and opioid tolerance are common; pain can be worse after stopping NSAIDs or skipping morning medications.",
+          sources: [J13],
+        },
+        {
+          text: "Baseline Hct, platelets and coagulation; two units available for instrumented decompression; consider cell salvage.",
+          sources: [J13, MM27],
+        },
+        {
+          text: "Midazolam 2–4 mg IV as needed; acetaminophen 1000 mg PO; gabapentin 600 mg PO only with chronic pain.",
+          sources: [J13],
+        },
+        {
+          text: "Note risks for postoperative visual loss: long surgery, large blood loss, obesity, diabetes (lists differ: see differences).",
+          sources: [J13, MM27],
+        },
+      ],
+    },
+    {
+      phase: "Room and drugs",
+      items: [
+        {
+          text: "Access by class: minor 18–20 G; major 16 G plus 18–20 G; complex two 14–16 G or a central introducer.",
+          sources: [J13],
+        },
+        {
+          text: "Arterial line for major or complex surgery or heart disease, placed before turning prone.",
+          sources: [J13, MM27],
+        },
+        {
+          text: "Urinary catheter for long cases; urine output falls prone, so do not chase it with crystalloid.",
+          sources: [J13],
+        },
+        {
+          text: "SSEP and MEP if the cord is at risk; BIS with TIVA.",
+          sources: [J13, MM27],
+        },
+        {
+          text: "Crystalloid 3–5 mL/kg/h and no more than 40 mL/kg in prone cases (then albumin 5% or blood); no hetastarch.",
+          sources: [J13],
+        },
+        {
+          text: "Tranexamic acid 10 mg/kg bolus to discuss for major spine surgery (caution with prior thrombosis or malignancy).",
+          sources: [J13],
+        },
+      ],
+    },
+    {
+      phase: "Induction",
+      items: [
+        {
+          text: "Standard induction without neuromonitoring. With MEPs: succinylcholine, rocuronium 0.5 mg/kg, or deep anesthesia with a remifentanil bolus of 1.5 mcg/kg.",
+          sources: [J13],
+        },
+        {
+          text: "EMG monitoring (XLIF, MIS TLIF): succinylcholine only.",
+          sources: [J13],
+        },
+        {
+          text: "Record baseline potentials before turning prone.",
+          sources: [J13],
+        },
+      ],
+    },
+    {
+      phase: "Turning prone",
+      items: [
+        {
+          text: "Turn with the neck neutral; turning is a critical step and can drop the BP.",
+          sources: [MM27, J13],
+        },
+        {
+          text: "Abdomen free on a Jackson table, frame or chest rolls: compression engorges epidural veins and adds bleeding.",
+          sources: [J13, MM27],
+        },
+        {
+          text: "Head in a cutout foam pillow, pins or tongs, at or above heart level; check eyes, nose, ears and chin often.",
+          sources: [J13, MM27],
+        },
+        {
+          text: "Shoulders abducted under 90° and elbows flexed; pad breasts and genitals; support the circuit so the tube is not strained.",
+          sources: [J13, MM27],
+        },
+      ],
+    },
+    {
+      phase: "During the case",
+      items: [
+        {
+          text: "With MEPs and SSEPs: no relaxant after intubation; about 0.5 MAC volatile with under 50% N₂O plus remifentanil, or TIVA.",
+          sources: [J13, MM27],
+        },
+        {
+          text: "Tell the monitoring team about changes in depth, agent, BP, PaCO₂ and PaO₂.",
+          sources: [J13],
+        },
+        {
+          text: "Avoid MAP falls over 20% from baseline; 80–90 mm Hg may be needed with myelopathy or spinal trauma.",
+          sources: [J13],
+        },
+        {
+          text: "Major surgery or chronic pain: ketamine 0.5 mg/kg then 0.25 mg/kg/h (stop 30–45 min before the end); lidocaine 100 mg then 1–2 mg/kg/h.",
+          sources: [J13],
+        },
+        {
+          text: "A sudden fall in BP is vascular injury until proved otherwise: tell the surgeon and prepare for massive bleeding.",
+          sources: [J13, MM27],
+        },
+      ],
+    },
+    {
+      phase: "Emergence",
+      items: [
+        {
+          text: "Turn supine onto the bed, then a standard emergence; hydromorphone 0.2–0.6 mg IV before emergence.",
+          sources: [J13],
+        },
+        {
+          text: "Keep the tube after a difficult intubation or a long case with airway or facial edema: reintubation would be harder.",
+          sources: [J13, MM27],
+        },
+        {
+          text: "Document neurologic status on waking.",
+          sources: [J13],
+        },
+      ],
+    },
+    {
+      phase: "After the case",
+      items: [
+        {
+          text: "Acetaminophen 1 g; fentanyl 25–50 mcg as needed or PCA; NSAIDs are usually avoided after fusion (ask the surgeon).",
+          sources: [J13],
+        },
+        {
+          text: "Watch drain output, vital signs and serial Hct; an evolving deficit suggests epidural hematoma.",
+          sources: [J13],
+        },
+        {
+          text: "Postoperative visual loss is rare (under 1 in 1000) but usually permanent.",
+          sources: [J13, MM27],
+        },
+        {
+          text: "Ondansetron 4 mg ± metoclopramide 10–20 mg.",
+          sources: [J13],
+        },
+      ],
+    },
+  ],
+  differences: [
+    {
+      topic: "Blood pressure goal",
+      detail:
+        "Jaffe 6e 1.3: avoid MAP falls of more than 20% from baseline, and 80–90 mm Hg may be needed with myelopathy or spinal trauma. M&M 7e ch 27: deliberate hypotension was used to reduce bleeding, but only with full understanding that it may raise the risk of postoperative visual loss.",
+      sources: [J13, MM27],
+    },
+    {
+      topic: "Visual loss risk factors",
+      detail:
+        "Jaffe 6e 1.3: male sex, obesity, diabetes, long surgery, large blood loss and the Wilson frame. M&M 7e ch 27: long head-down positioning, major blood loss, relative hypotension, diabetes, obesity and smoking.",
+      sources: [J13, MM27],
+    },
+    {
+      topic: "Testing the cord",
+      detail:
+        "Jaffe 6e 1.3: SSEP and MEP monitoring when the cord is at risk. M&M 7e ch 27: a wake-up test under nitrous oxide-opioid or TIVA after distraction is an alternative; continuous SSEP and MEP avoid the need to wake the patient.",
+      sources: [J13, MM27],
+    },
+    {
+      topic: "Spinal anesthesia",
+      detail:
+        "Jaffe 6e 1.3: spinal or epidural would suit a simple lumbar discectomy but are seldom used, and do not suit long fusions. M&M 7e ch 45: lumbar spinal surgery may be performed under spinal anesthesia.",
+      sources: [J13, MM45],
+    },
+  ],
+};
+
 const curated: CaseChecklist[] = [
   cesarean,
   lapChole,
@@ -2025,6 +2224,7 @@ const curated: CaseChecklist[] = [
   vats,
   tonsillectomy,
   cea,
+  lumbarFusion,
 ];
 
 /** Split text into clauses at semicolons and sentence ends, but never inside parentheses. */

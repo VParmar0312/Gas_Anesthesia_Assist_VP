@@ -400,3 +400,32 @@ test("M-08a: carotid endarterectomy checklist reads Jaffe 1.4 with M&M ch 22 and
   );
   for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
 });
+
+test("M-08a: lumbar fusion checklist reads Jaffe 1.3 with M&M ch 27 and 45 and shows where they differ", () => {
+  const c = checklistFor("setup-lumbar-fusion")!;
+  assert.equal(c.curated, true);
+  const items = c.phases.flatMap((p) => p.items);
+  assert.equal(items.length, 31);
+  const all = items.map((i) => i.text).join("\n");
+  for (const must of [
+    /no more than 40 mL\/kg in prone cases/,
+    /succinylcholine only/,
+    /Record baseline potentials before turning prone/,
+    /Abdomen free/,
+    /vascular injury until proved otherwise/,
+    /under 1 in 1000/,
+  ])
+    assert.match(all, must);
+  const cited = new Set(items.flatMap((i) => i.sources));
+  for (const id of ["jaffe6-1.3", "mm7-ch27"]) assert.ok(cited.has(id), id);
+  assert.deepEqual(
+    c.differences.map((d) => d.topic),
+    [
+      "Blood pressure goal",
+      "Visual loss risk factors",
+      "Testing the cord",
+      "Spinal anesthesia",
+    ],
+  );
+  for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
+});

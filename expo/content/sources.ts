@@ -1691,7 +1691,7 @@ Object.assign(sources, {
     url: "",
     checked: "2026-12-01",
     scope:
-      "Factors affecting spinal spread: baricity, position, dose and site most important; age, height, volume and pregnancy among the others; vertebral and meningeal anatomy, cord and dural sac levels, landmarks, midline and paramedian approaches",
+      "Factors affecting spinal spread: baricity, position, dose and site most important; age, height, volume and pregnancy among the others; vertebral and meningeal anatomy, cord and dural sac levels, landmarks, midline and paramedian approaches; indications include lumbar spinal surgery under spinal anesthesia",
   },
 });
 
