@@ -8,6 +8,7 @@ import { caseSetups, SETUP_SECTIONS } from "../content/caseSetups";
 import { catalog, procedureRedirects } from "../content/catalog";
 import { sources } from "../content/sources";
 import { findProcedure } from "../content/acgme/parsePlan";
+import { checklistFor } from "../content/caseChecklists";
 
 /** Setups no Jaffe 6e section covers (ledger row and its sources in the setup). */
 const NO_JAFFE = new Set(["setup-labor-epidural"]);
@@ -1421,4 +1422,10 @@ test("M-17: the labor epidural setup carries Chestnut 23 and M&M 41's doses and 
     "no Jaffe alias",
   );
   assert.deepEqual(findProcedure("Labor epidural")?.setupIds, [s.id]);
+  // The generated checklist splits concerns at top-level commas: each treatment stays with its problem.
+  const watch = checklistFor(s.id)!.phases.find(
+    (p) => p.phase === "Watch for",
+  )!;
+  assert.equal(watch.items.length, 9);
+  assert.ok(watch.items[0].text.includes("phenylephrine or ephedrine 5–10 mg"));
 });
