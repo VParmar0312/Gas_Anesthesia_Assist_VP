@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-08, seventy-ninth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-08, eightieth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -45,6 +45,11 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 (`ops/audits/2026-12-07-plugin-audit.md`). New rows: B-37–B-42 (performance; before numbers in each row), L-18–L-26
 (security; high: L-18 de-identifier name shapes, L-20 app lock before the persistent ACGME session). Review notes in
 `ops/THREAT-MODEL.md` §5. Rerun `ops/prompts/PLUGIN-AUDIT.md` in a new session once the plugins show.
+
+**Eightieth run (8 Dec; no owner input, no feedback issues; studio plugins still absent):**
+- W-06 done: a case's age (read from the de-identified plan text; ages over 89 are removed and never read) and weight fill the calculators. Under 18 years, "Pediatric preparation" is listed first and opens with age and weight filled in, nothing kept until Save (`pediatricPrefill` in `content/caseSizing.ts`); from 18 years the adult tube size tool is listed. Walks: adult 82 kg / 178 cm filled Adult body size; infant 6 months / 7.5 kg filled Pediatric preparation; 0 page errors. TESTFLIGHT-REVIEW 132.
+- M-08: total hip arthroplasty (27 items, 4 differences; Jaffe 6e 10.4, Hadzic 2e ch 33B and 39; TESTFLIGHT-REVIEW 130) and hip fracture (29 items, 5 differences; Jaffe 6e 10.4 and its lower-extremity considerations, M&M 7e ch 38, Hadzic 2e ch 33B; TESTFLIGHT-REVIEW 131). New sources `hadzic2-ch33b`, `hadzic2-ch39`, `mm7-ch38`. Not copied: Jaffe 10.4's epidural bupivacaine 0.0125% (looks a tenfold misprint; TESTFLIGHT-REVIEW 130).
+- Lessons: (1) the existing guard requires every number in a Jaffe-only checklist item to appear in the setup's preop, room, airway, maintenance, postop or concerns text (not the summary or procedure); put blood-loss and time figures in another source's item or leave them to the summary. (2) For lower-extremity cases, Jaffe's shared "Anesthetic considerations" section (10.6) carries the doses; the procedure pages carry times and blood loss. (3) M&M ch 38's hip fracture text continues into the next Drive file (`1302_`). (4) studio-hq GUIDE.md and `find_source.py` are only on studio-hq branch `claude/zen-hamilton-kczdm1`, not on its `main`; read them with `git show origin/claude/zen-hamilton-kczdm1:knowledge/anesthesia/GUIDE.md`.
 
 **Seventy-ninth run (8 Dec; no owner input, no feedback issues; studio plugins still absent):**
 - W-14a in progress: `content/bodyLines.ts`. Long one-paragraph section bodies and At a glance rows show as their own sentences, one bullet each (a sentence of 8 words or fewer stays with the one before, so "Low dose: …" stays with "Hold: …"); long page summaries show as a Key points panel by clause instead of the subtitle. Word for word: `tests/body-lines.test.ts` joins every page's lines back and compares. Tool-view blocks over 40 words: 208 → 81 on 65 pages (summary 25, quick 15, glance 0, checklist 41 = 17 distinct texts). What is left is single long sentences; shortening them is rewording (source + Corrections row each).
@@ -115,23 +120,23 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 - M-08 (in progress): cesarean checklist written from Jaffe 6e 8.3, Chestnut 6e ch 26/37 and M&M 7e ch 41: 30 cited items, 5 source differences on the page (TESTFLIGHT-REVIEW 123). Scratch texts of those chapters were read with targeted searches; nothing committed.
 - B-03e: `expo/app.config.ts` stamps the commit; Today → Preferences, backups & about → About this build shows it.
 
-`content/caseSetups.ts` holds **455** setups. TESTFLIGHT-REVIEW has 129 items.
+`content/caseSetups.ts` holds **455** setups. TESTFLIGHT-REVIEW has 132 items.
 
 **Siri status:** TypeScript core done; B-29b in progress; B-29c (native App Intents) is possible now that the dev client exists.
 
 **Open with partial sources:** G-03, G-28 (GAS2-25), G-39a. **Blocked:** G-31 (HQ-02), H-39 (GAS2-27), D-33a (GAS2-28).
 
-**Next rows:** W-14a rewording of the 81 single long sentences, each with a source and a Corrections row (17 distinct checklist texts first: one NORA item is on about 20 pages) → W-06 age band (needs an age finder in the plan parser) → W-10 filing queue when the dev build allows; W-08a and W-15's not-filed part wait on a TestFlight build and W-10; then W-08 (dictation into the case: mostly done through `into`; add on-device speech) → W-15 (weekly review) → W-14 → W-13 (PLAN §5 step 12); E-06p (held-out negation set, conditionals); M-08 next cases by volume (THA, hip fracture, craniotomy, CABG, VATS, tonsillectomy), each from Jaffe plus the subspecialty text (GUIDE.md §5); M-17; H-28d; D-32f; D-22; B-29c. M-09 as the owner's TestFlight feedback arrives. Phase C after GAS2-20.
+**Next rows:** W-14a rewording of the 81 single long sentences, each with a source and a Corrections row (17 distinct checklist texts first: one NORA item is on about 20 pages) → W-10 filing queue when the dev build allows; W-08a and W-15's not-filed part wait on a TestFlight build and W-10; then W-08 (dictation into the case: mostly done through `into`; add on-device speech) → W-15 (weekly review) → W-14 → W-13 (PLAN §5 step 12); E-06p (held-out negation set, conditionals); M-08 next cases by volume (craniotomy, CABG, VATS, tonsillectomy), each from Jaffe plus the subspecialty text (GUIDE.md §5); M-17; H-28d; D-32f; D-22; B-29c. M-09 as the owner's TestFlight feedback arrives. Phase C after GAS2-20.
 
 **Owner side, in progress:** GAS2-20 (Anthropic); GAS2-27 (unlabeled frames); the textbook upload. Do not ask.
-**Content review:** `ops/TESTFLIGHT-REVIEW.md` (129 items).
+**Content review:** `ops/TESTFLIGHT-REVIEW.md` (132 items).
 
-## 3. Starting checks (expected 2026-12-08, end of the seventy-ninth run)
+## 3. Starting checks (expected 2026-12-08, end of the eightieth run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 657 of 657 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 661 of 661 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
@@ -145,9 +150,9 @@ npm run eval:deid              # 252/252, covered 196/196, 0 false positives
 npm run eval:board             # 42/42 identifiers, 41/41 procedure words (set 1; set 2 34/34, 40/40 in tests/board-golden.test.ts)
 # negation set (E-06o): tests/negation-golden.test.ts, 23 of 24 all fields (tuned; first run 6 of 24)
 # plan-form fill (W-07): tests/plan-form-golden.test.ts, set 1 16/16, held-out 9/12 (first run 8/12), held-out 2 15/16 (first run 13/16)
-npm run readability            # W-14: 643 pages, 13130 blocks, 81 over 40 words on 65 pages (ceiling in tests/readability.test.ts)
+npm run readability            # W-14: 643 pages, 13127 blocks, 81 over 40 words on 65 pages (ceiling in tests/readability.test.ts)
 cd ..
-python3 scripts/ledger.py summary   # 386 / 673 (8 Dec, 79th run)
+python3 scripts/ledger.py summary   # 387 / 673 (8 Dec, 80th run)
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```

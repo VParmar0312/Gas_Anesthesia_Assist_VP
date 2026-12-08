@@ -43,6 +43,9 @@ Owner, 6 Dec 2026: EAS is done (D-42); the Anthropic back end (GAS2-20) is in pr
    use the web preview or "Gas (dev)" after sessions and TestFlight every 1–2 weeks. Builds show their commit under
    Today → Preferences, backups & about → About this build. Send feedback with the GitHub "App feedback" form.
 
+   **80th run:** total hip arthroplasty and hip fracture now have written checklists with the places the books differ
+   (TestFlight review 130 and 131; 130 asks which epidural bupivacaine strength your service uses, since Jaffe prints
+   0.0125%). A case whose plan gives an age under 18 lists Pediatric preparation first, filled in (review 132).
    **79th run:** Today asks once "How will you use Gas?" (log fast, prepare tomorrow, read and learn, all of it, or
    Skip); it only changes what comes first and whether pages open Quick or In-depth (Preferences changes it). Long
    paragraphs in the library now show as bullets and long setup summaries as Key points, same words. On a case, a
