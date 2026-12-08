@@ -607,3 +607,25 @@ test("M-08b: bariatric checklist reads Jaffe 7.7 with Barash ch 45 and shows whe
   );
   for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
 });
+
+test("M-08b: shoulder arthroplasty checklist reads Jaffe 10.2 with M&M ch 38 and shows where they differ", () => {
+  const c = checklistFor("setup-shoulder-arthroplasty")!;
+  assert.equal(c.curated, true);
+  const items = c.phases.flatMap((p) => p.items);
+  assert.equal(items.length, 31);
+  const all = items.map((i) => i.text).join("\n");
+  for (const must of [
+    /hemidiaphragmatic paralysis is inevitable/,
+    /never the calf/,
+    /bone cement implantation syndrome/,
+    /sling and swathe/,
+  ])
+    assert.match(all, must);
+  const cited = new Set(items.flatMap((i) => i.sources));
+  for (const id of ["jaffe6-10.2", "mm7-ch38"]) assert.ok(cited.has(id), id);
+  assert.deepEqual(
+    c.differences.map((d) => d.topic),
+    ["Block choice", "Lowering blood pressure"],
+  );
+  for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
+});

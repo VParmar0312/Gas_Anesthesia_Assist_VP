@@ -3522,6 +3522,186 @@ const bariatric: CaseChecklist = {
   ],
 };
 
+const J102 = "jaffe6-10.2";
+
+/**
+ * M-08b: shoulder arthroplasty, from Jaffe 6e 10.2 and M&M 7e ch 38 (shoulder surgery, bone cement), read 8 Dec 2026.
+ */
+const shoulderArthroplasty: CaseChecklist = {
+  setupId: "setup-shoulder-arthroplasty",
+  curated: true,
+  phases: [
+    {
+      phase: "Before you go in",
+      items: [
+        {
+          text: "Rheumatoid: hoarseness (cricoarytenoid disease), limited neck and jaw motion (plan fiberoptic), cervical radiculopathy (C-spine films for neck symptoms).",
+          sources: [J102],
+        },
+        {
+          text: "Rheumatoid: look for pericardial effusion and valve or conduction disease (ECG; echo when severe).",
+          sources: [J102],
+        },
+        {
+          text: "Chronic steroids: hydrocortisone 100 mg IV every 8 h is an option; routine stress dosing is questioned.",
+          sources: [J102],
+        },
+        {
+          text: "Document any axillary nerve palsy (up to 15% after dislocation).",
+          sources: [J102],
+        },
+        {
+          text: "Contralateral phrenic or recurrent laryngeal palsy rules out interscalene block: hemidiaphragmatic paralysis is inevitable.",
+          sources: [J102],
+        },
+        {
+          text: "Stop NSAIDs 5 days and aspirin 7 days before if possible; Hb/Hct.",
+          sources: [J102],
+        },
+        {
+          text: "Acetaminophen 1000 mg ± celecoxib 200 mg ± gabapentin 300 mg PO; aprepitant 40 mg for severe PONV history.",
+          sources: [J102],
+        },
+      ],
+    },
+    {
+      phase: "Room and drugs",
+      items: [
+        {
+          text: "BP cuff on the upper arm, never the calf: calf systolic can read 40 mm Hg higher.",
+          sources: [MM38, J102],
+        },
+        {
+          text: "Arterial line for controlled hypotension or high-risk patients, transducer at the ear (brainstem level).",
+          sources: [MM38, J102],
+        },
+        {
+          text: "IV 16 gauge in the opposite arm; cell saver if a large loss is expected (up to 1000 mL).",
+          sources: [J102],
+        },
+        {
+          text: "Precordial Doppler for venous air embolism in the semisitting position.",
+          sources: [J102],
+        },
+        {
+          text: "Tranexamic acid 10–15 mg/kg before incision if the surgeon asks.",
+          sources: [J102],
+        },
+      ],
+    },
+    {
+      phase: "Block and induction",
+      items: [
+        {
+          text: "Interscalene single shot: 0.5% bupivacaine or ropivacaine 20 mL (onset within 30 min, lasts up to 10–12 h).",
+          sources: [J102],
+        },
+        {
+          text: "Or a catheter tunneled away from the field: 0.2% at 6–8 mL/h; disposable pumps give 48–72 h of analgesia.",
+          sources: [J102, MM38],
+        },
+        {
+          text: "The top of the shoulder (C3–C4) and medial arm (T2) may need separate field blocks.",
+          sources: [J102],
+        },
+        {
+          text: "Distal alternatives: superior trunk, supraclavicular, or suprascapular with axillary nerve blocks.",
+          sources: [MM38],
+        },
+        {
+          text: "Sedation for the block: midazolam 0.5–1 mg boluses, propofol 25–100 mcg/kg/min.",
+          sources: [J102],
+        },
+        {
+          text: "Rheumatoid airway: awake fiberoptic intubation; otherwise standard induction. Tape the tube to the opposite side.",
+          sources: [J102],
+        },
+      ],
+    },
+    {
+      phase: "During the case",
+      items: [
+        {
+          text: "Beach chair: sit up gradually with stockings and preloaded fluid; postural hypotension is the commonest complication.",
+          sources: [J102],
+        },
+        {
+          text: "If asked to lower BP, keep cerebral perfusion: blindness, stroke and brain death are reported in beach chair.",
+          sources: [MM38, J102],
+        },
+        {
+          text: "Prep hypotension: about 0.5 MAC, moderate relaxation, hydration.",
+          sources: [J102],
+        },
+        {
+          text: "Cement: raise FiO₂ beforehand; watch for sudden hypotension, hypoxia, arrhythmias or arrest (bone cement implantation syndrome).",
+          sources: [MM38, J102],
+        },
+        {
+          text: "Stop N₂O for humeral component placement (air embolism); avoid N₂O with methotrexate.",
+          sources: [J102],
+        },
+        {
+          text: "Long cases: sufentanil 0.25–1 mcg/kg/h.",
+          sources: [J102],
+        },
+        {
+          text: "Lateral position: check that traction is not pulling the patient off the table; watch for brachial plexus stretch.",
+          sources: [J102],
+        },
+      ],
+    },
+    {
+      phase: "Emergence",
+      items: [
+        {
+          text: "Do not wake the patient until the shoulder is secured in the sling and swathe.",
+          sources: [J102],
+        },
+        {
+          text: "Awake extubation for difficult airways; ondansetron and dexamethasone.",
+          sources: [J102],
+        },
+      ],
+    },
+    {
+      phase: "After the case",
+      items: [
+        {
+          text: "Block plus multimodal analgesia (NSAIDs, acetaminophen, local anesthetic infusion); bolus or PCA opioid for the rest.",
+          sources: [J102, MM38],
+        },
+        {
+          text: "No intra-articular bupivacaine infusion: it is linked to glenohumeral chondrolysis.",
+          sources: [MM38],
+        },
+        {
+          text: "From the interscalene block expect Horner syndrome, hoarseness and a weak hemidiaphragm.",
+          sources: [J102],
+        },
+        {
+          text: "Antibiotics for 48 h; immediate passive motion.",
+          sources: [J102],
+        },
+      ],
+    },
+  ],
+  differences: [
+    {
+      topic: "Block choice",
+      detail:
+        "Jaffe 6e 10.2: interscalene single shot or catheter, with field blocks over the top of the shoulder and medial arm. M&M 7e ch 38: interscalene is ideal; superior trunk, supraclavicular or suprascapular with axillary blocks are alternatives, or a surgeon-placed subacromial catheter.",
+      sources: [J102, MM38],
+    },
+    {
+      topic: "Lowering blood pressure",
+      detail:
+        "Jaffe 6e 10.2: if asked to lower BP, keep cerebral perfusion pressure. M&M 7e ch 38: controlled hypotension needs an arterial line with the transducer at the ear.",
+      sources: [J102, MM38],
+    },
+  ],
+};
+
 const curated: CaseChecklist[] = [
   cesarean,
   lapChole,
@@ -3541,6 +3721,7 @@ const curated: CaseChecklist[] = [
   cystoscopy,
   hysterectomy,
   bariatric,
+  shoulderArthroplasty,
 ];
 
 /** Split text into clauses at semicolons and sentence ends, but never inside parentheses. */

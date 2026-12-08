@@ -1660,7 +1660,7 @@ Object.assign(sources, {
     url: "",
     checked: "2026-12-08",
     scope:
-      "Bone cement implantation syndrome and its prevention, fat embolism within 72 h, DVT and PE risk, ASRA 4th edition neuraxial timing with heparin, LMWH and warfarin, hip fracture mortality, occult blood loss by fracture site, preoperative hypoxia, regional versus general anesthesia trials, hypobaric or isobaric spinal positioning, fascia iliaca catheter",
+      "Bone cement implantation syndrome and its prevention, fat embolism within 72 h, DVT and PE risk, ASRA 4th edition neuraxial timing with heparin, LMWH and warfarin, hip fracture mortality, occult blood loss by fracture site, preoperative hypoxia, regional versus general anesthesia trials, hypobaric or isobaric spinal positioning, fascia iliaca catheter; shoulder surgery: beach chair cerebral perfusion, arm cuff, arterial transducer at the ear, interscalene and distal blocks, no intra-articular bupivacaine infusion (read 8 Dec 2026)",
   },
   "hadzic2-ch39": {
     id: "hadzic2-ch39",
