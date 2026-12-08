@@ -43,6 +43,9 @@ Owner, 6 Dec 2026: EAS is done (D-42); the Anthropic back end (GAS2-20) is in pr
    use the web preview or "Gas (dev)" after sessions and TestFlight every 1–2 weeks. Builds show their commit under
    Today → Preferences, backups & about → About this build. Send feedback with the GitHub "App feedback" form.
 
+   **86th run:** written checklists for colectomy and laparoscopic hysterectomy (fifteen cases now; M-08a done, more
+   cases in M-08b). TestFlight review 146–147 list where the books disagree (thoracic epidural after laparoscopy,
+   chewing gum, insufflation pressure 14–22 vs 15 mm Hg). No new questions; the web preview is enough.
    **85th run:** written checklists for TURP and pediatric inguinal hernia (thirteen cases now). TestFlight review
    144–145 list where Jaffe and Morgan & Mikhail disagree (spinal level T9 vs T10, TURP syndrome 2–5% vs under 1%,
    ex-premature apnea monitoring to 60 vs 50 weeks). No new questions; the web preview is enough.
