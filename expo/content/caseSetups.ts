@@ -9,7 +9,7 @@ export interface CaseSetup {
   title: string;
   aliases: string[];
   summary: string;
-  /** Jaffe 6e section, e.g. "7.7". */
+  /** Jaffe 6e section, e.g. "7.7"; "" only where no Jaffe section covers the case (M-17 labor epidural). */
   jaffeSection: string;
   procedure: string;
   preop: string;
@@ -8029,6 +8029,50 @@ export const caseSetups: CaseSetup[] = [
       "Rapid change to oral analgesia; regional analgesia, IV opioids or ketorolac; dexamethasone and ondansetron. Early feeding, catheter plan, mobilization; DVT prophylaxis.",
     sources: ["jaffe6-8.2"],
     related: ["setup-prolapse-repair", "setup-gyn-hysterectomy"],
+  },
+  {
+    id: "setup-labor-epidural",
+    title:
+      "Labor epidural (neuraxial labor analgesia: epidural, CSE, DPE): case setup",
+    aliases: [
+      "labor epidural",
+      "labour epidural",
+      "epidural for labor",
+      "labor analgesia",
+      "neuraxial labor analgesia",
+      "CSE for labor",
+      "combined spinal epidural for labor",
+      "dural puncture epidural",
+      "vaginal delivery",
+      "walking epidural",
+    ],
+    summary:
+      "Lumbar epidural, CSE or DPE with dilute local anesthetic plus opioid (bupivacaine 0.0625–0.125% or ropivacaine 0.08–0.2% with fentanyl). Test dose just after a contraction, then 5–15 mL in 5 mL steps with BP every 2–3 min. Maintain by PIEB, PCEA or infusion; watch for hypotension, a failing block, LAST and a high block.",
+    jaffeSection: "",
+    procedure:
+      "Lumbar epidural catheter at L3–4 or L4–5; the epidural space is about 6 cm from the skin on average in parturients. Thread a multi-orifice catheter 4–6 cm into the space (single-orifice 3–5 cm); shorter dislodges with obesity, longer gives one-sided blocks. CSE: needle-through-needle with a 24–27 gauge pencil-point spinal needle, for fast relief with severe early pain or close to delivery. DPE: the same dural puncture with no intrathecal drug, for better spread with fewer side effects. Unintended dural puncture: thread the catheter intrathecally as a continuous spinal, or resite at another level.",
+    preop:
+      "Talk with the obstetric provider; focused history and examination (airway, back, bleeding history); consent. Contraindications: refusal or inability to cooperate, raised ICP from a mass, infection at the site, frank coagulopathy, recent anticoagulation (timing on the anticoagulant page), uncorrected hypovolemia, or no trained provider. A routine platelet count is not needed; order one when history or examination suggests a bleeding risk. Consider a type and screen by bleeding risk. Place it early: positioning is easier, and a working catheter can avoid GA for an urgent cesarean. Dilute epidural analgesia does not raise the operative delivery rate.",
+    room: "Resuscitation drugs and equipment for hypotension, total spinal and local anesthetic toxicity at hand; check the airway equipment before the block. IV 18 gauge or larger; about 500 mL lactated Ringer's without dextrose before or during initiation. Give fluids judiciously in preeclampsia with severe features, and no dextrose boluses. Continuous pulse oximetry; FHR before and after the block. A dedicated epidural pump for maintenance.",
+    airway:
+      "No airway intervention for labor analgesia. Sitting or lateral for placement. Test dose (3 mL with epinephrine 1:200,000, e.g., lidocaine 45–60 mg) just after a contraction ends. Intravascular: HR up 20–30 beats/min within 30–60 s. Intrathecal: sensory block in 2–3 min, motor in 3–5 min. If negative, give 5–15 mL in 5 mL increments, aspirating before each. Epidural start: bupivacaine 0.0625–0.125% or ropivacaine 0.08–0.2% with fentanyl 50–100 mcg or sufentanil 5–10 mcg, 10–15 mL total. CSE start: bupivacaine 1.25–2.5 mg with fentanyl 15–25 mcg or sufentanil 1.5–5 mcg.",
+    maintenance:
+      "Maintenance solution: bupivacaine 0.05–0.125% or ropivacaine 0.08–0.2% with fentanyl 1.5–3 mcg/mL or sufentanil 0.2–0.4 mcg/mL. Infusion 8–15 mL/h; or PIEB 5–10 mL every 30–60 min; or PCEA 5–10 mL with a 10–15 min lockout. BP every 2–3 min for 15–20 min after initiation, then every 15–30 min. Check sensory level (cephalad and sacral), motor block and pain at regular intervals; treat each bolus as a test dose. Delivery: 5–10 mL of 1–2% lidocaine or 2–3% 2-chloroprocaine, extending the block to S2–4. Saddle block for delivery without a catheter: hyperbaric bupivacaine 6–8 mg or lidocaine 25–50 mg.",
+    positioning:
+      "Sitting (easier midline in obesity) or lateral for placement. Afterwards lateral for 15–30 min, then avoid supine without uterine displacement. Ambulation only with reassuring fetal status, stable orthostatic signs, straight-leg raises against resistance, and a companion at all times.",
+    concerns:
+      "Hypotension (SBP down more than 20% or under 100 mm Hg): lateral position, fluid, phenylephrine or ephedrine 5–10 mg; act sooner if the FHR changes. Fetal bradycardia is more common after intrathecal opioid (OR 1.8), without more cesareans for FHR changes. Pruritus: nalbuphine 2.5–5 mg IV or naloxone 40–80 mcg IV. Inadequate block: rule out a full bladder or uterine rupture; check that it reaches T10–S4. Then give 5–15 mL dilute solution, put the less-blocked side down, or replace the catheter. Unintended dural puncture and headache; intravascular or intrathecal catheter migration; LAST; high or total spinal. Fever of 38 °C or more in 20–30% with epidural analgesia versus 5–7% without.",
+    postop:
+      "Headache after a known or suspected dural puncture: bed rest, hydration, oral analgesics and caffeine for mild cases; epidural blood patch (10–20 mL) for moderate to severe. Prophylactic blood patches are not recommended, and waiting 24 h makes a patch more effective. Rarely, an intracranial subdural hematoma follows 1–6 weeks after dural puncture. Erosion into the intrathecal space shows as slowly rising motor and sensory block.",
+    sources: ["chestnut6-ch23", "mm7-ch41"],
+    related: [
+      "labor-epidural",
+      "ob-neuraxial",
+      "setup-cesarean",
+      "last",
+      "gas-anticoag-table",
+      "neuraxial-anatomy",
+    ],
   },
   {
     id: "setup-cesarean",
@@ -16123,7 +16167,12 @@ export const setupEntries: Entry[] = caseSetups.map((s) => ({
   kind: "procedure",
   title: s.title,
   summary: s.summary,
-  aliases: [...s.aliases, "case setup", `Jaffe ${s.jaffeSection}`],
+  aliases: [
+    ...s.aliases,
+    "case setup",
+    // M-17: a setup with no Jaffe section (labor epidural, sourced to Chestnut) gets no "Jaffe " alias.
+    ...(s.jaffeSection ? [`Jaffe ${s.jaffeSection}`] : []),
+  ],
   sources: s.sources,
   quick: SETUP_SECTIONS.slice(0, 5).map(([k, title]) => ({
     title,

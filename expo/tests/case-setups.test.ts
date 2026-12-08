@@ -7,16 +7,25 @@ import assert from "node:assert/strict";
 import { caseSetups, SETUP_SECTIONS } from "../content/caseSetups";
 import { catalog, procedureRedirects } from "../content/catalog";
 import { sources } from "../content/sources";
+import { findProcedure } from "../content/acgme/parsePlan";
+
+/** Setups no Jaffe 6e section covers (ledger row and its sources in the setup). */
+const NO_JAFFE = new Set(["setup-labor-epidural"]);
 
 test("every setup fills every section, cites Jaffe and links resolve", () => {
   const ids = new Set(catalog.map((e) => e.id));
   for (const s of caseSetups) {
     for (const [k] of SETUP_SECTIONS)
       assert.ok(s[k].length > 100, `${s.id}.${k}`);
-    assert.ok(
-      s.sources.some((id) => id.startsWith("jaffe6-")),
-      `${s.id}: Jaffe source`,
-    );
+    // M-17: only the listed setups have no Jaffe section; each of them cites at least two other textbooks.
+    if (NO_JAFFE.has(s.id)) {
+      assert.equal(s.jaffeSection, "", `${s.id}: no Jaffe section`);
+      assert.ok(s.sources.length >= 2, `${s.id}: two sources`);
+    } else
+      assert.ok(
+        s.jaffeSection && s.sources.some((id) => id.startsWith("jaffe6-")),
+        `${s.id}: Jaffe source`,
+      );
     for (const id of s.sources) assert.ok(sources[id], `${s.id}: ${id}`);
     for (const id of s.related) assert.ok(ids.has(id), `${s.id} → ${id}`);
     const entry = catalog.find((e) => e.id === s.id)!;
@@ -40,7 +49,10 @@ test("lap chole setup carries Jaffe 7.7's key numbers", () => {
 
 test("M-06: the old lap-chole card id opens the Jaffe setup instead of a generic card", () => {
   assert.equal(procedureRedirects["lap-chole"], "setup-lap-chole");
-  assert.equal(catalog.find((e) => e.id === "lap-chole"), undefined);
+  assert.equal(
+    catalog.find((e) => e.id === "lap-chole"),
+    undefined,
+  );
   assert.ok(catalog.find((e) => e.id === "setup-lap-chole"));
 });
 
@@ -1381,4 +1393,32 @@ test("M-J15.0 emergency procedure cards carry Jaffe's key facts", () => {
   assert.match(g("setup-emergency-thoracostomy").preop, /auto-PEEP/);
   assert.match(g("setup-emergency-intraosseous").procedure, /three of/);
   assert.equal(caseSetups.filter((x) => x.jaffeSection === "15.0").length, 4);
+});
+
+test("M-17: the labor epidural setup carries Chestnut 23 and M&M 41's doses and matches the Labor epidural template", () => {
+  const s = caseSetups.find((x) => x.id === "setup-labor-epidural")!;
+  assert.deepEqual(s.sources, ["chestnut6-ch23", "mm7-ch41"]);
+  const all = SETUP_SECTIONS.map(([k]) => s[k]).join(" ");
+  for (const fact of [
+    "bupivacaine 0.0625–0.125%",
+    "ropivacaine 0.08–0.2%",
+    "fentanyl 50–100 mcg",
+    "5–15 mL in 5 mL increments",
+    "every 2–3 min for 15–20 min",
+    "fentanyl 1.5–3 mcg/mL",
+    "PIEB 5–10 mL every 30–60 min",
+    "10–15 min lockout",
+    "bupivacaine 1.25–2.5 mg",
+    "HR up 20–30 beats/min",
+    "T10–S4",
+    "nalbuphine 2.5–5 mg",
+    "blood patch (10–20 mL)",
+  ])
+    assert.ok(all.includes(fact), fact);
+  const entry = catalog.find((e) => e.id === s.id)!;
+  assert.ok(
+    !entry.aliases?.some((a) => a.startsWith("Jaffe")),
+    "no Jaffe alias",
+  );
+  assert.deepEqual(findProcedure("Labor epidural")?.setupIds, [s.id]);
 });

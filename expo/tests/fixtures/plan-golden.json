@@ -1,5 +1,5 @@
 {
- "about": "E-07 (D-09): synthetic anesthetic plans with the fields a resident would record from them; no real patients or staff. Written on 2026-12-05 before running the E-06 parser on them, so the first measurement is honest; null means the text does not say or Gas has no setup page for it. setupId is the right Gas case setup; staff is the resident's own list of attending names (the only names the parser may return). Kinds: normal 32, boundary 10, invalid 5, out-of-scope 5. Clinician approval is E-08 (blocked on GAS2-14). Corrected on 2026-12-05 after the first run: the two plans with a caudal expected a peripheral nerve block; a caudal is a sacral epidural (Morgan & Mikhail 7e ch 45), so they now expect Epidural. How programs log caudals in ACGME is asked in ops/TESTFLIGHT-REVIEW.md item 108.",
+ "about": "E-07 (D-09): synthetic anesthetic plans with the fields a resident would record from them; no real patients or staff. Written on 2026-12-05 before running the E-06 parser on them, so the first measurement is honest; null means the text does not say or Gas has no setup page for it. setupId is the right Gas case setup; staff is the resident's own list of attending names (the only names the parser may return). Kinds: normal 32, boundary 10, invalid 5, out-of-scope 5. Clinician approval is E-08 (blocked on GAS2-14). Corrected on 2026-12-05 after the first run: the two plans with a caudal expected a peripheral nerve block; a caudal is a sacral epidural (Morgan & Mikhail 7e ch 45), so they now expect Epidural. How programs log caudals in ACGME is asked in ops/TESTFLIGHT-REVIEW.md item 108. Updated on 2026-12-08 (M-17): the labor epidural plan expected no setup because Gas had no labor epidural page; it now expects setup-labor-epidural, the page M-17 added.",
  "cases": [
   {
    "kind": "normal",
@@ -510,7 +510,7 @@
    "category": "Vaginal delivery",
    "weightKg": null,
    "heightCm": null,
-   "setupId": null,
+   "setupId": "setup-labor-epidural",
    "attending": null
   },
   {
