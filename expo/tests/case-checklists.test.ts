@@ -739,3 +739,25 @@ test("M-08c: inguinal hernia checklist reads Jaffe 7.9 with M&M ch 45 and 46 and
   );
   for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
 });
+
+test("M-08c: thyroidectomy checklist reads Jaffe 7.11 with M&M ch 35 and shows where they differ", () => {
+  const c = checklistFor("setup-thyroidectomy")!;
+  assert.equal(c.curated, true);
+  const items = c.phases.flatMap((p) => p.items);
+  assert.equal(items.length, 27);
+  const all = items.map((i) => i.text).join("\n");
+  for (const must of [
+    /only when euthyroid/,
+    /open the wound and evacuate the clot/,
+    /Hypocalcemia \(3–5%\)/,
+    /mimic MH/,
+  ])
+    assert.match(all, must);
+  const cited = new Set(items.flatMap((i) => i.sources));
+  for (const id of ["jaffe6-7.11", "mm7-ch35"]) assert.ok(cited.has(id), id);
+  assert.deepEqual(
+    c.differences.map((d) => d.topic),
+    ["Thyroid storm drugs", "Checking the cords"],
+  );
+  for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
+});

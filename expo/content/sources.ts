@@ -336,7 +336,7 @@ Object.assign(sources, {
     url: "",
     checked: "2026-12-03",
     scope:
-      "Each 100 mg/dL rise in glucose lowers plasma sodium by about 1.6 mEq/L",
+      "Each 100 mg/dL rise in glucose lowers plasma sodium by about 1.6 mEq/L; hyperthyroidism and hypothyroidism: preoperative euthyroid state, drugs to avoid, thyroid storm treatment, thyroidectomy complications (nerve palsy, hematoma, hypocalcemia within 12–72 h) (read 8 Dec 2026)",
   },
   "mm7-ch49": {
     id: "mm7-ch49",

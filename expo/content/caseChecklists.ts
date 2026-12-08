@@ -4472,6 +4472,171 @@ const inguinalHernia: CaseChecklist = {
   ],
 };
 
+/**
+ * M-08c: thyroidectomy, from Jaffe 6e 7.11 with M&M 7e ch 35 (thyroid disease), read 8 Dec 2026.
+ */
+const J711 = "jaffe6-7.11";
+const MM35 = "mm7-ch35";
+
+const thyroidectomy: CaseChecklist = {
+  setupId: "setup-thyroidectomy",
+  curated: true,
+  phases: [
+    {
+      phase: "Before you go in",
+      items: [
+        {
+          text: "Elective surgery only when euthyroid: normal T3 and T4 and no resting tachycardia.",
+          sources: [J711, MM35],
+        },
+        {
+          text: "Continue antithyroid drugs and β-blockers through the morning of surgery (propylthiouracil and methimazole have short half-lives).",
+          sources: [J711, MM35],
+        },
+        {
+          text: "Hyperthyroid: atrial fibrillation (10–40%), heart failure, weakness and relaxant sensitivity; ECG, echo if indicated, CBC, BMP.",
+          sources: [J711],
+        },
+        {
+          text: "Large goiter: imaging for tracheal compression and mediastinal extension (which may need sternotomy).",
+          sources: [J711, MM35],
+        },
+        {
+          text: "Hypothyroid: no elective surgery if severe; look for low sodium, pericardial effusion and adrenal insufficiency (stress steroids).",
+          sources: [MM35, J711],
+        },
+        {
+          text: "Vitamin D and calcium before surgery reduce symptomatic hypocalcemia.",
+          sources: [J711],
+        },
+        {
+          text: "Midazolam 1–2 mg IV; minimal or no sedation if clinically hypothyroid.",
+          sources: [J711, MM35],
+        },
+      ],
+    },
+    {
+      phase: "Room and drugs",
+      items: [
+        {
+          text: "One 18 G IV; balanced salt 5–8 mL/kg/h.",
+          sources: [J711],
+        },
+        {
+          text: "Nerve monitoring: EMG tube and video laryngoscope; fiberoptic scope for a compressing goiter.",
+          sources: [J711],
+        },
+        {
+          text: "Poorly controlled hyperthyroidism: thyroid storm drugs and an esmolol infusion at hand.",
+          sources: [J711, MM35],
+        },
+      ],
+    },
+    {
+      phase: "Anesthetic",
+      items: [
+        {
+          text: "Large goiter compromising the airway: awake fiberoptic intubation.",
+          sources: [J711],
+        },
+        {
+          text: "Place the EMG tube under video laryngoscopy so both teams confirm the electrodes sit on the cords; short-acting relaxant for intubation only.",
+          sources: [J711],
+        },
+        {
+          text: "Hyperthyroid: deep anesthesia before laryngoscopy and incision; avoid ketamine, ephedrine, pancuronium and meperidine.",
+          sources: [J711, MM35],
+        },
+        {
+          text: "Hypothyroid: very sensitive to anesthetics and relaxants; ketamine or etomidate for induction; think of adrenal insufficiency if hypotension is refractory.",
+          sources: [MM35, J711],
+        },
+        {
+          text: "Protect the eyes: Graves exophthalmos raises the risk of corneal injury.",
+          sources: [MM35],
+        },
+      ],
+    },
+    {
+      phase: "During the case",
+      items: [
+        {
+          text: "Head of the table up with the neck slightly extended for a dry field; pad pressure points.",
+          sources: [J711],
+        },
+        {
+          text: "No further relaxant while the nerve is monitored; otherwise guide it with a nerve stimulator.",
+          sources: [J711],
+        },
+        {
+          text: "Watch temperature and heart rate in anyone with a history of hyperthyroidism.",
+          sources: [MM35],
+        },
+        {
+          text: "Thyroid storm can mimic MH (fever, tachycardia, delirium, hypotension) but without rigidity, CK rise or marked acidosis: cool, fluid, β-blocker, then antithyroid drugs and steroids (see differences).",
+          sources: [MM35, J711],
+        },
+      ],
+    },
+    {
+      phase: "Emergence",
+      items: [
+        {
+          text: "Minimize coughing at emergence; dexamethasone and ondansetron for PONV.",
+          sources: [J711],
+        },
+        {
+          text: "Check cord movement around extubation if nerve injury is a concern (see differences).",
+          sources: [J711, MM35],
+        },
+      ],
+    },
+    {
+      phase: "After the case",
+      items: [
+        {
+          text: "Neck hematoma compressing the airway: open the wound and evacuate the clot, then reintubate if still obstructed; be ready to do it yourself if the surgeon is away.",
+          sources: [J711, MM35],
+        },
+        {
+          text: "Hoarseness means one recurrent laryngeal nerve; aphonia and stridor mean both: reintubate and explore.",
+          sources: [J711, MM35],
+        },
+        {
+          text: "Hypocalcemia (3–5%): tingling of fingers and lips, stridor, tetany, seizures; check calcium that night and next morning; calcium gluconate IV.",
+          sources: [J711, MM35],
+        },
+        {
+          text: "Thyroid storm usually starts 6–24 h after surgery but can begin in the operating room.",
+          sources: [MM35],
+        },
+        {
+          text: "Hypothyroid: slow waking from hypothermia and slow drug clearance; multimodal analgesia rather than opioids alone.",
+          sources: [MM35, J711],
+        },
+        {
+          text: "Usually admitted 24 h; a delayed hematoma can appear around 16 h.",
+          sources: [J711],
+        },
+      ],
+    },
+  ],
+  differences: [
+    {
+      topic: "Thyroid storm drugs",
+      detail:
+        "Jaffe 6e 7.11: propylthiouracil 200–250 mg every 4 h, then sodium iodide 1–2.5 g IV at least 1 h later; hydrocortisone 100 mg IV every 8 h; propranolol 0.25–1 mg IV every 5 min or esmolol 50–300 mcg/kg/min. M&M 7e ch 35: esmolol infusion to a heart rate under 100/min; propylthiouracil 250–500 mg every 6 h by mouth or tube, then sodium iodide 1 g IV over 12 h; hydrocortisone 100–200 mg every 8 h.",
+      sources: [J711, MM35],
+    },
+    {
+      topic: "Checking the cords",
+      detail:
+        "Jaffe 6e 7.11: consider checking cord movement before extubation; a spoken “e” shows the cords still move. M&M 7e ch 35: the cords can be seen by laryngoscopy just after a deep extubation, but this is rarely necessary.",
+      sources: [J711, MM35],
+    },
+  ],
+};
+
 const curated: CaseChecklist[] = [
   cesarean,
   lapChole,
@@ -4497,6 +4662,7 @@ const curated: CaseChecklist[] = [
   retinalSurgery,
   lapAppendectomy,
   inguinalHernia,
+  thyroidectomy,
 ];
 
 /** Split text into clauses at semicolons and sentence ends, but never inside parentheses. */
