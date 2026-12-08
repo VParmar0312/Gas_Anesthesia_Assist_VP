@@ -672,3 +672,24 @@ test("M-08b: cataract checklist reads Jaffe 2.0 with M&M ch 36 and shows where t
   );
   for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
 });
+
+test("M-08b: retinal surgery checklist reads Jaffe 2.0 with M&M ch 36 and shows where they differ", () => {
+  const c = checklistFor("setup-retinal-surgery")!;
+  assert.equal(c.curated, true);
+  const items = c.phases.flatMap((p) => p.items);
+  assert.equal(items.length, 25);
+  const all = items.map((i) => i.text).join("\n");
+  for (const must of [
+    /Stop N₂O at least 15 min before/,
+    /central retinal artery occlusion/,
+    /no N₂O at any later anesthetic/,
+  ])
+    assert.match(all, must);
+  const cited = new Set(items.flatMap((i) => i.sources));
+  for (const id of ["jaffe6-2.0", "mm7-ch36"]) assert.ok(cited.has(id), id);
+  assert.deepEqual(
+    c.differences.map((d) => d.topic),
+    ["N₂O after gas injection"],
+  );
+  for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
+});

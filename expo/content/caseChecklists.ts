@@ -3995,6 +3995,155 @@ const cataract: CaseChecklist = {
   ],
 };
 
+/**
+ * M-08b: retinal surgery (scleral buckle, vitrectomy), from Jaffe 6e 2.0 and M&M 7e ch 36 (intraocular gas, eye blocks,
+ * oculocardiac reflex), read 8 Dec 2026.
+ */
+const retinalSurgery: CaseChecklist = {
+  setupId: "setup-retinal-surgery",
+  curated: true,
+  phases: [
+    {
+      phase: "Before you go in",
+      items: [
+        {
+          text: "Usually adults with diabetes, myopia, trauma or prior cataract surgery; sometimes premature infants or children.",
+          sources: [J20],
+        },
+        {
+          text: "Ask about claustrophobia, positional pain and breathlessness lying flat; explaining the procedure reduces the need for anxiolytics.",
+          sources: [J20],
+        },
+        {
+          text: "Acetazolamide causes acidosis, hypokalemia and hyponatremia: check electrolytes.",
+          sources: [J20],
+        },
+        {
+          text: "Mannitol to lower IOP: no more than 1.5–2 g/kg over 30–60 min; fast large doses cause hypotension and heart failure.",
+          sources: [J20],
+        },
+        {
+          text: "Sickle cell disease: hydrate and transfuse to HbA above 40%; avoid oversedation.",
+          sources: [J20],
+        },
+        {
+          text: "Midazolam 1–2 mg IV increments in adults (0.5 mg/kg PO in children); acetaminophen 1000 mg PO.",
+          sources: [J20],
+        },
+      ],
+    },
+    {
+      phase: "Room and drugs",
+      items: [
+        {
+          text: "One 18–20 G IV (20 G in children); NS or LR 4–6 mL/kg/h.",
+          sources: [J20],
+        },
+        {
+          text: "FiO₂ under 0.3 with open oxygen if cautery may be used; blow unheated air under the drapes to clear CO₂.",
+          sources: [J20],
+        },
+        {
+          text: "Processed EEG can guide sedation.",
+          sources: [J20],
+        },
+      ],
+    },
+    {
+      phase: "Anesthetic",
+      items: [
+        {
+          text: "Most cases: retrobulbar, peribulbar or sub-Tenon block with MAC, for a still, comfortable patient who does not fall asleep (sudden waking means movement).",
+          sources: [J20, MM36],
+        },
+        {
+          text: "GA for cases over about 2 h or patients who cannot cooperate: standard induction without pressing the mask on the eye.",
+          sources: [J20],
+        },
+        {
+          text: "After a retrobulbar block, watch breathing: apnea from brainstem spread starts within 20 min.",
+          sources: [MM36],
+        },
+        {
+          text: "Decide on N₂O before you start: avoiding it entirely is the simplest course in retinal surgery.",
+          sources: [MM36],
+        },
+      ],
+    },
+    {
+      phase: "During the case",
+      items: [
+        {
+          text: "Stop N₂O at least 15 min before air or gas is injected: it expands the bubble and raises IOP.",
+          sources: [J20, MM36],
+        },
+        {
+          text: "Nondepolarizing relaxation helps keep the eye still under GA.",
+          sources: [J20],
+        },
+        {
+          text: "Scleral buckle placement can hurt under a block: short-acting analgesics.",
+          sources: [J20],
+        },
+        {
+          text: "Oculocardiac reflex: stop manipulation, check depth and oxygenation, atropine 10 mcg/kg if it persists.",
+          sources: [MM36, J20],
+        },
+        {
+          text: "Avoid persistently low blood pressure: it can cause retinal ischemia and central retinal artery occlusion.",
+          sources: [J20],
+        },
+        {
+          text: "Long MAC cases: allow short breaks for the patient to shift.",
+          sources: [J20],
+        },
+      ],
+    },
+    {
+      phase: "Emergence",
+      items: [
+        {
+          text: "Smooth emergence: opioids and lidocaine 1–1.5 mg/kg IV 5 min before extubation; no coughing or bucking.",
+          sources: [J20],
+        },
+        {
+          text: "PONV prophylaxis: metoclopramide 10–20 mg and ondansetron 4–8 mg 30 min before the end.",
+          sources: [J20],
+        },
+      ],
+    },
+    {
+      phase: "After the case",
+      items: [
+        {
+          text: "Gas bubble in the eye: no N₂O at any later anesthetic until it is absorbed (see differences).",
+          sources: [J20, MM36],
+        },
+        {
+          text: "Head position as the surgeon orders (face down after gas injection).",
+          sources: [J20],
+        },
+        {
+          text: "Treat eye pain (a corneal abrasion also causes vomiting); watch for vitreous hemorrhage, raised IOP, diplopia and loss of vision.",
+          sources: [J20],
+        },
+        {
+          text: "Acetaminophen 1 g; oral opioids may be needed, especially without a retrobulbar block.",
+          sources: [J20],
+        },
+      ],
+    },
+  ],
+  differences: [
+    {
+      topic: "N₂O after gas injection",
+      detail:
+        "Jaffe 6e 2.0: avoid N₂O for 14 days after air, 30 days after SF₆ and 90 days after C₃F₈. M&M 7e ch 36: avoid it for 5 days after air and 10 days after SF₆, and avoiding N₂O entirely is simplest.",
+      sources: [J20, MM36],
+    },
+  ],
+};
+
 const curated: CaseChecklist[] = [
   cesarean,
   lapChole,
@@ -4017,6 +4166,7 @@ const curated: CaseChecklist[] = [
   shoulderArthroplasty,
   ureteroscopy,
   cataract,
+  retinalSurgery,
 ];
 
 /** Split text into clauses at semicolons and sentence ends, but never inside parentheses. */
