@@ -2011,3 +2011,16 @@ sources["barash9-ch45"] = {
   scope:
     "Neck circumference of 40 cm or more and OSA; dosing by lean, ideal or total body weight; sugammadex by actual weight; tables about 200 kg; head-up preoxygenation; ramped position; two-hand mask grip; three laryngoscopy attempts; rapid sequence individualized; pneumoperitoneum no higher than 15 mm Hg; gastric tubes out before stapling; tidal volume 6–8 mL/kg PBW with PEEP and recruitment; thromboprophylaxis",
 };
+
+// M-08b (read 8 December 2026): cataract checklist.
+sources["mm7-ch36"] = {
+  id: "mm7-ch36",
+  title:
+    "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 36 (Anesthesia for Ophthalmic Surgery)",
+  version:
+    "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 36, oculocardiac reflex, systemic effects of eye drugs, regional anesthesia, topical anesthesia, intravenous sedation",
+  url: "",
+  checked: "2026-12-08",
+  scope:
+    "Oculocardiac reflex and its management (atropine 10 mcg/kg if bradycardia persists); echothiophate and timolol; retrobulbar (2–5 mL), peribulbar (5 mL, a second 5 mL nasally) and sub-Tenon (3–4 mL) blocks and their complications, including post-retrobulbar apnea within 20 min; when not to do a retrobulbar block; topical anesthesia for anterior chamber surgery; light sedation",
+};

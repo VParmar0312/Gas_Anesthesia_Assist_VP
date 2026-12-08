@@ -3837,6 +3837,164 @@ const ureteroscopy: CaseChecklist = {
   ],
 };
 
+const J20 = "jaffe6-2.0";
+const MM36 = "mm7-ch36";
+
+/**
+ * M-08b: cataract extraction, from Jaffe 6e 2.0 and M&M 7e ch 36 (ophthalmic surgery), read 8 Dec 2026.
+ */
+const cataract: CaseChecklist = {
+  setupId: "setup-cataract",
+  curated: true,
+  phases: [
+    {
+      phase: "Before you go in",
+      items: [
+        {
+          text: "Usually elderly with heart disease, hypertension and diabetes: full history and examination even for MAC; ECG.",
+          sources: [J20],
+        },
+        {
+          text: "Block or MAC is unsuitable with a movement disorder, bleeding diathesis, open eye, claustrophobia, chronic cough or reflux, or inability to lie flat or cooperate.",
+          sources: [J20, MM36],
+        },
+        {
+          text: "Antiplatelets and anticoagulants are generally continued (especially with INR ≤ 1.5); any stop is decided with the surgeon and prescriber.",
+          sources: [J20],
+        },
+        {
+          text: "Diabetes: two-thirds of the usual insulin the evening before, half the NPH dose in the morning; D5 LR if glucose under 90 mg/dL.",
+          sources: [J20],
+        },
+        {
+          text: "Review eye drops: echothiophate prolongs succinylcholine 20–30 min; timolol can cause bradycardia and bronchospasm.",
+          sources: [J20, MM36],
+        },
+        {
+          text: "Explain every step (IV, monitors, block, prep, drape, oxygen); midazolam 0.5–1 mg IV often helps.",
+          sources: [J20],
+        },
+      ],
+    },
+    {
+      phase: "Room and drugs",
+      items: [
+        {
+          text: "One 18–20 G IV; NS or LR 1.5–3 mL/kg/h (a full bladder causes hypertension and agitation).",
+          sources: [J20],
+        },
+        {
+          text: "Oxygen under the drape, FiO₂ under 0.3 if cautery may be used (fire risk).",
+          sources: [J20],
+        },
+        {
+          text: "Labetalol, hydralazine and atropine ready; everything for GA at hand.",
+          sources: [J20, MM36],
+        },
+      ],
+    },
+    {
+      phase: "Anesthetic",
+      items: [
+        {
+          text: "Topical: preservative-free tetracaine 0.5% or lidocaine 2–4%, intracameral 1% lidocaine for some; expect some eye and lid movement.",
+          sources: [J20],
+        },
+        {
+          text: "Topical suits anterior chamber surgery by a fast, gentle surgeon, not posterior chamber work.",
+          sources: [MM36],
+        },
+        {
+          text: "Block if the eye cannot stay still: retrobulbar 3–5 mL, peribulbar 6–8 mL, or sub-Tenon 3–5 mL (fewest serious complications).",
+          sources: [J20, MM36],
+        },
+        {
+          text: "No retrobulbar block with anticoagulation, extreme myopia (long globe) or an open eye injury.",
+          sources: [MM36],
+        },
+        {
+          text: "Aspirate before injecting: forceful injection into the ophthalmic artery can cause an instant seizure.",
+          sources: [MM36, J20],
+        },
+        {
+          text: "Cover a painful block briefly: remifentanil 0.25–1 mcg/kg, alfentanil 5–7 mcg/kg or propofol 30–50 mg; be ready for apnea.",
+          sources: [J20],
+        },
+      ],
+    },
+    {
+      phase: "During the case",
+      items: [
+        {
+          text: "Keep sedation light: deep sedation brings snoring, head movement, apnea and aspiration risk.",
+          sources: [J20, MM36],
+        },
+        {
+          text: "After a retrobulbar block, watch breathing: spread to the brainstem causes apnea within 20 min; ventilate until it resolves.",
+          sources: [MM36],
+        },
+        {
+          text: "Oculocardiac reflex (bradycardia, ectopy, asystole): stop manipulation, check depth and oxygenation, atropine 10 mcg/kg if it persists.",
+          sources: [MM36, J20],
+        },
+        {
+          text: "Hypertension from anxiety, pain or phenylephrine drops: reassurance, more local, labetalol 5 mg or hydralazine 2.5 mg increments.",
+          sources: [J20],
+        },
+        {
+          text: "No coughing or Valsalva; remifentanil 0.025–0.05 mcg/kg/min helps patients with arthritic pain lying flat.",
+          sources: [J20],
+        },
+        {
+          text: "Keep air flowing under the drape and keep talking to the patient.",
+          sources: [J20],
+        },
+      ],
+    },
+    {
+      phase: "After the case",
+      items: [
+        {
+          text: "Retrobulbar hemorrhage (1–3%): pressure bandage; the case is usually cancelled.",
+          sources: [J20],
+        },
+        {
+          text: "Cyclopentolate or atropine drops can cause central anticholinergic syndrome: physostigmine 0.01–0.03 mg/kg.",
+          sources: [J20],
+        },
+        {
+          text: "Watch for myocardial ischemia, corneal abrasion, nausea (ondansetron 4 mg) and diplopia after blocks.",
+          sources: [J20],
+        },
+        {
+          text: "Acetaminophen 325–1000 mg PO and NSAIDs if not contraindicated; patch or shield for 24 h.",
+          sources: [J20],
+        },
+      ],
+    },
+  ],
+  differences: [
+    {
+      topic: "Retrobulbar volume",
+      detail:
+        "Jaffe 6e 2.0: 3–5 mL plus a 4–8 mL facial nerve block. M&M 7e ch 36: 2–5 mL of lidocaine 2% or bupivacaine or ropivacaine 0.75%.",
+      sources: [J20, MM36],
+    },
+    {
+      topic: "Peribulbar technique",
+      detail:
+        "Jaffe 6e 2.0: 6–8 mL just above the inferior rim, then orbital compression. M&M 7e ch 36: 5 mL inferotemporally, with a second 5 mL nasal injection if needed for akinesia.",
+      sources: [J20, MM36],
+    },
+    {
+      topic: "Topical regimen",
+      detail:
+        "Jaffe 6e 2.0: tetracaine 0.5% or lidocaine 2–4%, ± intracameral 1% lidocaine. M&M 7e ch 36: proparacaine 0.5% every 5 min five times, then lidocaine gel to the conjunctival sacs; tetracaine 0.5% is an option.",
+      sources: [J20, MM36],
+    },
+  ],
+};
+
 const curated: CaseChecklist[] = [
   cesarean,
   lapChole,
@@ -3858,6 +4016,7 @@ const curated: CaseChecklist[] = [
   bariatric,
   shoulderArthroplasty,
   ureteroscopy,
+  cataract,
 ];
 
 /** Split text into clauses at semicolons and sentence ends, but never inside parentheses. */
