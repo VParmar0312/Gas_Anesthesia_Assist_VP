@@ -4144,6 +4144,194 @@ const retinalSurgery: CaseChecklist = {
   ],
 };
 
+/**
+ * M-08c: laparoscopic appendectomy, from Jaffe 6e 7.7 with Barash 9e ch 44 (laparoscopy) and M&M 7e ch 41 (case
+ * discussion: appendicitis in pregnancy), read 8 Dec 2026.
+ */
+const lapAppendectomy: CaseChecklist = {
+  setupId: "setup-lap-appendectomy",
+  curated: true,
+  phases: [
+    {
+      phase: "Before you go in",
+      items: [
+        {
+          text: "Usually young and healthy, but treat as a full stomach; fever, vomiting and poor intake mean dehydration: hydrate before induction.",
+          sources: [J77],
+        },
+        {
+          text: "Leukocytosis (10,000–18,000) and hemoconcentration are common: CBC and renal panel.",
+          sources: [J77],
+        },
+        {
+          text: "Pregnancy test in women of childbearing age; a positive test changes the plan (see the next phase).",
+          sources: [J77, MM],
+        },
+        {
+          text: "Ask which opioids were given in the emergency department; midazolam 1–2 mg IV if needed.",
+          sources: [J77],
+        },
+        {
+          text: "History of severe PONV: acetaminophen 1000 mg and aprepitant 40 mg PO before surgery.",
+          sources: [J77],
+        },
+      ],
+    },
+    {
+      phase: "If she is pregnant",
+      items: [
+        {
+          text: "Appendectomy is the commonest general surgical operation in pregnancy (about 1 in 1500); diagnosis is harder, so disease is often advanced.",
+          sources: [MM],
+        },
+        {
+          text: "From 24 weeks: fetal heart rate and uterine activity monitored before surgery and in recovery; tocolysis if contractions start.",
+          sources: [MM],
+        },
+        {
+          text: "Left uterine displacement when supine; avoid maternal hypotension, hypovolemia, hypoxemia and anemia.",
+          sources: [MM],
+        },
+        {
+          text: "Laparoscopy is safe: mild hyperventilation and limiting insufflation pressure and duration reduce fetal acidosis.",
+          sources: [MM],
+        },
+        {
+          text: "Keep drug exposure to what is needed; general anesthesia suits the laparoscopic approach.",
+          sources: [MM],
+        },
+      ],
+    },
+    {
+      phase: "Room and drugs",
+      items: [
+        {
+          text: "One 16–18 G IV, balanced salt 3–5 mL/kg/h, active warming, urinary catheter.",
+          sources: [J77],
+        },
+        {
+          text: "Antibiotic before incision, for example cefotaxime 1–2 g IV or piperacillin–tazobactam.",
+          sources: [J77],
+        },
+        {
+          text: "Orogastric or nasogastric tube to empty the stomach before the trocars go in.",
+          sources: [J77, B44],
+        },
+        {
+          text: "Glycopyrrolate or atropine at hand: insufflation can cause vagal bradycardia, even asystole.",
+          sources: [B44],
+        },
+      ],
+    },
+    {
+      phase: "Anesthetic",
+      items: [
+        {
+          text: "Rapid sequence: preoxygenate, cricoid pressure, etomidate 0.1–0.4 mg/kg or propofol 1.5–3 mg/kg, succinylcholine 1.5 mg/kg.",
+          sources: [J77],
+        },
+        {
+          text: "Maintenance without nitrous oxide (see differences).",
+          sources: [J77, B44],
+        },
+        {
+          text: "Muscle relaxation helps umbilical closure.",
+          sources: [J77],
+        },
+        {
+          text: "Consider a truncal block before incision as part of ERAS (see differences).",
+          sources: [J77, B44],
+        },
+      ],
+    },
+    {
+      phase: "During the case",
+      items: [
+        {
+          text: "Pneumoperitoneum lowers venous return and cardiac output and raises SVR; urine output may fall.",
+          sources: [J77, B44],
+        },
+        {
+          text: "Raise minute ventilation as CO₂ is absorbed; use PEEP and watch peak pressure as compliance falls.",
+          sources: [J77, B44],
+        },
+        {
+          text: "Table rolled left and tilted to expose the appendix; listen and check the tube after every change (endobronchial intubation).",
+          sources: [J77, B44],
+        },
+        {
+          text: "Bradycardia on insufflation: ask the surgeon to stop and deflate, then reinsufflate slowly at a lower pressure.",
+          sources: [B44],
+        },
+        {
+          text: "Rising airway pressure, falling SpO₂, subcutaneous emphysema: capnothorax. Desufflate, hyperventilate, add PEEP; decompress if unstable.",
+          sources: [B44, J77],
+        },
+        {
+          text: "Sudden hypotension, arrhythmia and a falling ETCO₂: CO₂ embolism. Stop insufflation, 100% oxygen, fluid, head-down and left side down.",
+          sources: [B44, J77],
+        },
+        {
+          text: "Unexpected pathology may need conversion to laparotomy.",
+          sources: [J77],
+        },
+      ],
+    },
+    {
+      phase: "Emergence",
+      items: [
+        {
+          text: "Extubate awake with active laryngeal reflexes.",
+          sources: [J77],
+        },
+        {
+          text: "PONV prophylaxis (dexamethasone and ondansetron): laparoscopy carries a higher PONV risk.",
+          sources: [J77, B44],
+        },
+        {
+          text: "Local wound infiltration agreed with the surgeon.",
+          sources: [J77, B44],
+        },
+      ],
+    },
+    {
+      phase: "After the case",
+      items: [
+        {
+          text: "Acetaminophen and NSAIDs first (ketorolac 30 mg IV), opioids only as needed.",
+          sources: [J77, B44],
+        },
+        {
+          text: "PONV and urinary retention (straight catheterization) are the main early problems.",
+          sources: [J77],
+        },
+        {
+          text: "Many go home from PACU or within 24 h; early feeding and walking; consider DVT prophylaxis.",
+          sources: [J77],
+        },
+        {
+          text: "Perforation raises morbidity from about 3% to 20–50% (abscess, hematoma, ileus).",
+          sources: [J77],
+        },
+      ],
+    },
+  ],
+  differences: [
+    {
+      topic: "Nitrous oxide",
+      detail:
+        "Jaffe 6e 7.7: standard maintenance without N₂O. Barash 9e ch 44: N₂O in laparoscopy is controversial; it does not appear to distend the bowel or spoil the view, its extra PONV risk is offset by prophylaxis or propofol, and although it can reach combustible levels in the abdomen within 30 min, fires are exceedingly rare.",
+      sources: [J77, B44],
+    },
+    {
+      topic: "Truncal blocks",
+      detail:
+        "Jaffe 6e 7.7: consider nerve blocks before incision as part of ERAS. Barash 9e ch 44: the role of the transversus abdominis plane block is unclear, though it remains a viable option; neuraxial analgesia is not routine unless conversion to laparotomy is likely.",
+      sources: [J77, B44],
+    },
+  ],
+};
+
 const curated: CaseChecklist[] = [
   cesarean,
   lapChole,
@@ -4167,6 +4355,7 @@ const curated: CaseChecklist[] = [
   ureteroscopy,
   cataract,
   retinalSurgery,
+  lapAppendectomy,
 ];
 
 /** Split text into clauses at semicolons and sentence ends, but never inside parentheses. */

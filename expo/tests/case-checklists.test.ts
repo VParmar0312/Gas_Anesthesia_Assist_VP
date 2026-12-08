@@ -693,3 +693,26 @@ test("M-08b: retinal surgery checklist reads Jaffe 2.0 with M&M ch 36 and shows 
   );
   for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
 });
+
+test("M-08c: laparoscopic appendectomy checklist reads Jaffe 7.7 with Barash ch 44 and M&M ch 41", () => {
+  const c = checklistFor("setup-lap-appendectomy")!;
+  assert.equal(c.curated, true);
+  const items = c.phases.flatMap((p) => p.items);
+  assert.equal(items.length, 32);
+  const all = items.map((i) => i.text).join("\n");
+  for (const must of [
+    /treat as a full stomach/,
+    /Rapid sequence/,
+    /From 24 weeks: fetal heart rate and uterine activity/,
+    /CO₂ embolism/,
+  ])
+    assert.match(all, must);
+  const cited = new Set(items.flatMap((i) => i.sources));
+  for (const id of ["jaffe6-7.7", "barash9-ch44", "mm7-ch41"])
+    assert.ok(cited.has(id), id);
+  assert.deepEqual(
+    c.differences.map((d) => d.topic),
+    ["Nitrous oxide", "Truncal blocks"],
+  );
+  for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
+});

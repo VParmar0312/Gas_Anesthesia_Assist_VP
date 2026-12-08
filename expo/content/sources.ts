@@ -1607,7 +1607,7 @@ Object.assign(sources, {
     url: "",
     checked: "2026-12-07",
     scope:
-      "Pneumoperitoneum physiology and limits (12–15 mm Hg), orogastric decompression before trocars, bradycardia on insufflation, endobronchial migration, capnothorax and CO₂ embolism recognition and treatment, positioning injuries; robotic surgery access and undocking, steep Trendelenburg compliance and intraocular pressure, ventilation modes and PEEP, subcutaneous emphysema (read 8 Dec 2026)",
+      "Pneumoperitoneum physiology and limits (12–15 mm Hg), orogastric decompression before trocars, bradycardia on insufflation, endobronchial migration, capnothorax and CO₂ embolism recognition and treatment, positioning injuries; robotic surgery access and undocking, steep Trendelenburg compliance and intraocular pressure, ventilation modes and PEEP, subcutaneous emphysema (read 8 Dec 2026); nitrous oxide in laparoscopy, transversus abdominis plane block and neuraxial analgesia, PONV risk (read 8 Dec 2026, 90th run)",
   },
   "hadzic2-ch33e": {
     id: "hadzic2-ch33e",
@@ -1680,7 +1680,7 @@ Object.assign(sources, {
     url: "",
     checked: "2026-12-06",
     scope:
-      "Aspiration prophylaxis before cesarean, T4 requirement for neuraxial anesthesia, hypotension definition and phenylephrine bolus range",
+      "Aspiration prophylaxis before cesarean, T4 requirement for neuraxial anesthesia, hypotension definition and phenylephrine bolus range; case discussion on appendicitis in pregnancy (fetal effects, technique, fetal heart rate and uterine monitoring from 24 weeks; read 8 Dec 2026)",
   },
   "mm7-ch45": {
     id: "mm7-ch45",
