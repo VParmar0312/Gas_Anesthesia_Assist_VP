@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-08, ninetieth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-08, ninety-first run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -45,6 +45,14 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 (`ops/audits/2026-12-07-plugin-audit.md`). New rows: B-37–B-42 (performance; before numbers in each row), L-18–L-26
 (security; high: L-18 de-identifier name shapes, L-20 app lock before the persistent ACGME session). Review notes in
 `ops/THREAT-MODEL.md` §5. Rerun `ops/prompts/PLUGIN-AUDIT.md` in a new session once the plugins show.
+
+**Ninety-first run (8 Dec; owner input D-52, no feedback issues):**
+- Owner decision D-52 recorded (78ae99e): where textbooks differ, search contemporary literature, adopt the textbook view it supports (equivocal: the more specialized book), show it in the app with citations, list it for the pre-publication attending review, and block nothing on it. Rows D-33a, E-24, E-06g, V-calc-b and Y-05a moved from blocked to todo with D-52 notes; new rows M-18 and V-D52.
+- Ranked owner items: `ops/OWNER-REVIEW.md` "Ranked owner items (8 December 2026, 91st run)" (10 rows, each with what it blocks).
+- M-18 in progress (ce34585, b38d211): `SourceDifference.adopted` {text, why, sources}; the In-depth differences panel shows "Gas follows", the reason and the citations; literature sources are `lit-<author><year>` entries in `content/sources.ts` (short citation in `version`, DOI in `url`, PMID in the title). 14 of 81 differences resolved with 19 PubMed-checked papers; the test "M-18 (D-52)…" holds a floor (now 14) to raise with each batch.
+- Corrections (logged in the ledger's Corrections table): cesarean oxytocin (Chestnut fixed rates → Jaffe bolus and titrated infusion, Heesen 2019), bariatric tidal volume (6–8 mL/kg PBW, PROBESE), CABG protamine (1–1.3 → about 1 mg per 100 U, Meesters 2016). Two existing tests' regexes followed the new wording.
+- Lesson: PubMed metadata for several PMIDs is too large to read inline; get_article_metadata in groups of 4–8 and read the abstracts directly. Guidelines often have no abstract or PMC full text (STS/SCA/AmSECT 2018 CPB anticoagulation, Kinsella 2018 phenylephrine consensus, ASRA LAST 2020): those differences stay unresolved until a full text is readable.
+- Checks: 695/695 tests, e2e 12/12, readability 645 pages 13407 blocks 0 over 40 words, render check of craniotomy, TURP, CABG, colectomy and cesarean with the new citations, 0 errors.
 
 **Ninetieth run (8 Dec; no owner input, no feedback issues):**
 - M-08c in progress: laparoscopic appendectomy (32 items, 2 differences: nitrous oxide, truncal blocks; Jaffe 6e 7.7, Barash 9e ch 44, and M&M 7e ch 41's case on appendicitis in pregnancy as its own phase; d9460fd), open inguinal hernia (22 items, 1 difference: field and ilioinguinal blocks vs ultrasound TAP or paravertebral T10–L2; Jaffe 6e 7.9, M&M 7e ch 45 and ch 46, registered as `mm7-ch46`; truncal blocks are in Drive file `1676_`, spinal complications in `1579_`; a9f4eca) and thyroidectomy (27 items, 2 differences: thyroid storm doses, checking the cords; Jaffe 6e 7.11, M&M 7e ch 35 thyroid section in `1145_`; 30e1a86). Twenty-five curated checklists. TESTFLIGHT-REVIEW 155–157.
@@ -177,12 +185,12 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 **Owner side, in progress:** GAS2-20 (Anthropic); GAS2-27 (unlabeled frames); the textbook upload. Do not ask.
 **Content review:** `ops/TESTFLIGHT-REVIEW.md` (157 items).
 
-## 3. Starting checks (expected 2026-12-08, end of the ninetieth run)
+## 3. Starting checks (expected 2026-12-08, end of the ninety-first run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 694 of 694 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 695 of 695 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
@@ -200,7 +208,7 @@ npm run eval:board             # 42/42 identifiers, 41/41 procedure words (set 1
 npm run readability            # W-14: 645 pages, 13407 blocks, 0 over 40 words (the test fails on any); Y-05 FK grade all 10.5
 # Y-05 lines (repo root, after export; slow, run in the background): node scripts/line-audit.js expo/dist <blocks.json from npm run readability -- --json> <out.json>  # 643 pages: 5,009 of 13,338 over 2 lines
 cd ..
-python3 scripts/ledger.py summary   # 397 / 679 (8 Dec, 90th run; M-08c in progress)
+python3 scripts/ledger.py summary   # 397 / 681 (8 Dec, 91st run; M-08c and M-18 in progress)
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
