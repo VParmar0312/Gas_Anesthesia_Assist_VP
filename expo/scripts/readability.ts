@@ -5,6 +5,10 @@ import {
   WORD_LIMIT,
 } from "../content/readability";
 
+import { writeFileSync } from "node:fs";
+
+// Y-05: `--json <file>` also writes every block with its rendered text, for scripts/line-audit.js (repo root).
+const jsonAt = process.argv.indexOf("--json");
 const top = Number(process.argv[process.argv.indexOf("--top") + 1]) || 15;
 const blocks = toolViewBlocks();
 const r = readabilityReport(blocks);
@@ -16,3 +20,7 @@ for (const [k, v] of Object.entries(r.byKind))
 console.log(`Longest ${top}:`);
 for (const b of [...blocks].sort((a, b) => b.words - a.words).slice(0, top))
   console.log(`  ${b.words} words · ${b.page} · ${b.kind} · ${b.label}`);
+if (jsonAt > 0) {
+  writeFileSync(process.argv[jsonAt + 1], JSON.stringify(blocks));
+  console.log(`Wrote ${blocks.length} blocks to ${process.argv[jsonAt + 1]}`);
+}

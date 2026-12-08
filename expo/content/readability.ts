@@ -7,7 +7,7 @@
  */
 import { catalog, cheatSheets } from "./catalog";
 import { checklistFor } from "./caseChecklists";
-import { bodyLines, keyPoints, words, WORD_LIMIT } from "./bodyLines";
+import { asPoint, bodyLines, keyPoints, words, WORD_LIMIT } from "./bodyLines";
 
 export { words, WORD_LIMIT };
 
@@ -18,6 +18,8 @@ export interface Block {
   kind: BlockKind;
   label: string;
   words: number;
+  /** The text as the screen shows it (Y-05 measures its rendered lines; scripts/line-audit.js). */
+  text: string;
 }
 
 export function toolViewBlocks(): Block[] {
@@ -26,12 +28,14 @@ export function toolViewBlocks(): Block[] {
     const sheet = cheatSheets.find((c) => c.id === e.id);
     const list = checklistFor(e.id);
     // A long summary shows as key points (content/bodyLines.ts keyPoints), one block per point.
-    for (const [i, ln] of (keyPoints(e.summary) ?? [e.summary]).entries())
+    const points = keyPoints(e.summary);
+    for (const [i, ln] of (points ?? [e.summary]).entries())
       out.push({
         page: e.id,
         kind: "summary",
         label: i ? `summary · point ${i + 1}` : "summary",
         words: words(ln),
+        text: points ? `• ${asPoint(ln)}` : ln,
       });
     if (sheet)
       for (const r of sheet.rows)
@@ -41,6 +45,7 @@ export function toolViewBlocks(): Block[] {
             kind: "glance",
             label: i ? `${r.label} · line ${i + 1}` : r.label,
             words: words(ln),
+            text: ln,
           });
     // Pages with a checklist (case setups) show their sections only in In-depth view.
     else if (!list)
@@ -53,6 +58,7 @@ export function toolViewBlocks(): Block[] {
               kind: "quick",
               label: i ? `${s.title} · line ${i + 1}` : s.title,
               words: words(ln),
+              text: ln,
             });
     for (const ph of list?.phases ?? [])
       for (const it of ph.items)
@@ -61,6 +67,7 @@ export function toolViewBlocks(): Block[] {
           kind: "checklist",
           label: `${ph.phase}: ${it.text.slice(0, 40)}`,
           words: words(it.text),
+          text: it.text,
         });
   }
   return out;
