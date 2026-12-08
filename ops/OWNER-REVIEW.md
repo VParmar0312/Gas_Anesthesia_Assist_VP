@@ -43,6 +43,10 @@ Owner, 6 Dec 2026: EAS is done (D-42); the Anthropic back end (GAS2-20) is in pr
    use the web preview or "Gas (dev)" after sessions and TestFlight every 1–2 weeks. Builds show their commit under
    Today → Preferences, backups & about → About this build. Send feedback with the GitHub "App feedback" form.
 
+   **79th run:** Today asks once "How will you use Gas?" (log fast, prepare tomorrow, read and learn, all of it, or
+   Skip); it only changes what comes first and whether pages open Quick or In-depth (Preferences changes it). Long
+   paragraphs in the library now show as bullets and long setup summaries as Key points, same words. On a case, a
+   weight and height in the plan open the calculators filled in. Nothing here needs a decision.
    **78th run:** on a case whose plan form is saved, "Keep only the form's lines" drops the plan sentences the form
    already says (Undo puts them back). Block pages show the shared "Choosing the local anesthetic" panel as five
    bullets, same words. A new check counts long text blocks (208 left over 40 words); shortening them is next, with
