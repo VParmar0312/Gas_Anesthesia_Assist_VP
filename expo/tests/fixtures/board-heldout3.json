@@ -1,0 +1,320 @@
+{
+ "about": "D-32f held-out board set 3 (8 Dec 2026, 83rd run): 30 synthetic lines with invented names; answers written before the first run. New shapes: accented letters, generational suffixes, nicknames in quotes, 'pt:' prefix, 'van der' and 'St.' names, three-part names, ages as y/o, wk and 2y, names after the procedure, parenthesized age, en-dash separators, lines with no name.",
+ "attendings": [
+  "Achterberg",
+  "Nakamura",
+  "Ferreira"
+ ],
+ "lines": [
+  {
+   "line": "José Ibarra-Luna 47 yo M lap appendectomy Achterberg",
+   "ids": [
+    "José",
+    "Ibarra-Luna"
+   ],
+   "keep": [
+    "appendectomy"
+   ]
+  },
+  {
+   "line": "Zoë Brandt 29 F D&C MAC",
+   "ids": [
+    "Zoë",
+    "Brandt"
+   ],
+   "keep": [
+    "D&C",
+    "MAC"
+   ]
+  },
+  {
+   "line": "Okonkwo, Chidi Jr. 66 M TURBT spinal",
+   "ids": [
+    "Okonkwo",
+    "Chidi"
+   ],
+   "keep": [
+    "TURBT",
+    "spinal"
+   ]
+  },
+  {
+   "line": "pt: Marisol Vega 52F total thyroidectomy",
+   "ids": [
+    "Marisol",
+    "Vega"
+   ],
+   "keep": [
+    "thyroidectomy"
+   ]
+  },
+  {
+   "line": "Robert \"Bobby\" Kessler 74 M TAVR MAC",
+   "ids": [
+    "Robert",
+    "Bobby",
+    "Kessler"
+   ],
+   "keep": [
+    "TAVR",
+    "MAC"
+   ]
+  },
+  {
+   "line": "Bed 9 Annelies van der Berg 61 F right TKA adductor canal",
+   "ids": [
+    "Annelies",
+    "Berg"
+   ],
+   "keep": [
+    "TKA",
+    "adductor"
+   ]
+  },
+  {
+   "line": "Ines Carvalho 31 y/o F cesarean CSE",
+   "ids": [
+    "Ines",
+    "Carvalho"
+   ],
+   "keep": [
+    "cesarean",
+    "CSE"
+   ]
+  },
+  {
+   "line": "Theo Marchetti 6 wk M pyloromyotomy",
+   "ids": [
+    "Theo",
+    "Marchetti"
+   ],
+   "keep": [
+    "pyloromyotomy"
+   ]
+  },
+  {
+   "line": "Lucia Ferrante 2y F tonsillectomy",
+   "ids": [
+    "Lucia",
+    "Ferrante"
+   ],
+   "keep": [
+    "tonsillectomy"
+   ]
+  },
+  {
+   "line": "lap chole Wendell Haskins 55 M Nakamura",
+   "ids": [
+    "Wendell",
+    "Haskins"
+   ],
+   "keep": [
+    "chole"
+   ]
+  },
+  {
+   "line": "OR 3 | DUBOIS, MARGUERITE | 80 | F | hip hemiarthroplasty | spinal",
+   "ids": [
+    "DUBOIS",
+    "MARGUERITE"
+   ],
+   "keep": [
+    "hemiarthroplasty",
+    "spinal"
+   ]
+  },
+  {
+   "line": "Arjun Venkataraman 43M ORIF ankle popliteal block",
+   "ids": [
+    "Arjun",
+    "Venkataraman"
+   ],
+   "keep": [
+    "ORIF",
+    "popliteal"
+   ]
+  },
+  {
+   "line": "Freya Lindqvist (68 F) VATS wedge",
+   "ids": [
+    "Freya",
+    "Lindqvist"
+   ],
+   "keep": [
+    "VATS",
+    "wedge"
+   ]
+  },
+  {
+   "line": "Ezekiel Moore III 59 M CEA",
+   "ids": [
+    "Ezekiel",
+    "Moore"
+   ],
+   "keep": [
+    "CEA"
+   ]
+  },
+  {
+   "line": "58 M lap Nissen GA",
+   "ids": [],
+   "keep": [
+    "Nissen"
+   ]
+  },
+  {
+   "line": "Add-on: 34 F ex lap for SBO",
+   "ids": [],
+   "keep": [
+    "SBO"
+   ]
+  },
+  {
+   "line": "Nkechi Adeyemi 37 F myomectomy Ferreira",
+   "ids": [
+    "Nkechi",
+    "Adeyemi"
+   ],
+   "keep": [
+    "myomectomy"
+   ]
+  },
+  {
+   "line": "O'Brien-Walsh, Siobhan 45 F lumbar fusion L4-5",
+   "ids": [
+    "O'Brien-Walsh",
+    "Siobhan"
+   ],
+   "keep": [
+    "fusion"
+   ]
+  },
+  {
+   "line": "Dmitri Volkov 70 M AAA open repair",
+   "ids": [
+    "Dmitri",
+    "Volkov"
+   ],
+   "keep": [
+    "AAA",
+    "repair"
+   ]
+  },
+  {
+   "line": "Hye-jin Park 26 F rhinoplasty",
+   "ids": [
+    "Hye-jin",
+    "Park"
+   ],
+   "keep": [
+    "rhinoplasty"
+   ]
+  },
+  {
+   "line": "Mateo Ruiz 4 yo M circumcision caudal",
+   "ids": [
+    "Mateo",
+    "Ruiz"
+   ],
+   "keep": [
+    "circumcision",
+    "caudal"
+   ]
+  },
+  {
+   "line": "Callum McAllister 39 M septoplasty Achterberg",
+   "ids": [
+    "Callum",
+    "McAllister"
+   ],
+   "keep": [
+    "septoplasty"
+   ]
+  },
+  {
+   "line": "Ana Paula Souza 50 F mastectomy PECS",
+   "ids": [
+    "Ana",
+    "Paula",
+    "Souza"
+   ],
+   "keep": [
+    "mastectomy",
+    "PECS"
+   ]
+  },
+  {
+   "line": "cysto stent 72 M MAC",
+   "ids": [],
+   "keep": [
+    "cysto",
+    "stent"
+   ]
+  },
+  {
+   "line": "Eleanor St. Clair 84 F cataract MAC topical",
+   "ids": [
+    "Eleanor",
+    "Clair"
+   ],
+   "keep": [
+    "cataract",
+    "topical"
+   ]
+  },
+  {
+   "line": "Yusuf Demir 63M craniotomy for tumor",
+   "ids": [
+    "Yusuf",
+    "Demir"
+   ],
+   "keep": [
+    "craniotomy",
+    "tumor"
+   ]
+  },
+  {
+   "line": "Room 11 – Priya Natarajan, 33, F – ERCP",
+   "ids": [
+    "Priya",
+    "Natarajan"
+   ],
+   "keep": [
+    "ERCP"
+   ]
+  },
+  {
+   "line": "Gustavo Pereira 48 M shoulder scope ISB Nakamura",
+   "ids": [
+    "Gustavo",
+    "Pereira"
+   ],
+   "keep": [
+    "shoulder",
+    "ISB"
+   ]
+  },
+  {
+   "line": "Mae Whitfield 91 F ORIF hip fascia iliaca",
+   "ids": [
+    "Mae",
+    "Whitfield"
+   ],
+   "keep": [
+    "ORIF",
+    "fascia"
+   ]
+  },
+  {
+   "line": "Kaito Mori 17 M ACL reconstruction",
+   "ids": [
+    "Kaito",
+    "Mori"
+   ],
+   "keep": [
+    "ACL",
+    "reconstruction"
+   ]
+  }
+ ]
+}
