@@ -1,0 +1,311 @@
+{
+ "about": "E-06p (D-09): 24 synthetic plan sentences written on 2026-12-08 (81st run) with their answers before any rule for conditionals or the new negation phrasings was written. Convention: a conditional or standby mention ('LMA if needed', 'a-line only if hypotensive', 'TEE on standby', 'convert to GA if the block fails', 'prn', 'possible conversion') fills nothing, because it usually does not happen and a false entry reaches the ACGME form; 'conditional' lists those mentions so the other convention (count them as planned) can be scored too (ops/OWNER-REVIEW GAS2-31). New negation phrasings: 'no need for', \"won't need\", 'skip', 'hold off on'. Fields: anesthesia, vascularAccess, airwayTechniques, monitoring. No real patients or staff.",
+ "cases": [
+  {
+   "text": "Hysteroscopy under MAC with propofol; LMA if needed. ASA 2",
+   "anesthesia": [
+    "MAC / sedation"
+   ],
+   "vascularAccess": [],
+   "airwayTechniques": [],
+   "monitoring": [],
+   "conditional": [
+    "Supraglottic airway"
+   ]
+  },
+  {
+   "text": "Lap chole GA ETT; a-line only if hypotensive after induction. ASA 3",
+   "anesthesia": [
+    "General"
+   ],
+   "vascularAccess": [],
+   "airwayTechniques": [],
+   "monitoring": [],
+   "conditional": [
+    "Arterial line"
+   ]
+  },
+  {
+   "text": "Carotid endarterectomy under GA with ETT and a-line; central line if access is poor. ASA 3",
+   "anesthesia": [
+    "General"
+   ],
+   "vascularAccess": [
+    "Arterial line"
+   ],
+   "airwayTechniques": [],
+   "monitoring": [],
+   "conditional": [
+    "Central venous catheter"
+   ]
+  },
+  {
+   "text": "TKA under spinal, convert to GA if the block fails, adductor canal block. ASA 2",
+   "anesthesia": [
+    "Spinal",
+    "Peripheral nerve block, single shot"
+   ],
+   "vascularAccess": [],
+   "airwayTechniques": [],
+   "monitoring": [],
+   "conditional": [
+    "General"
+   ]
+  },
+  {
+   "text": "Thyroidectomy GA with NIM tube, video laryngoscope as backup. ASA 2",
+   "anesthesia": [
+    "General"
+   ],
+   "vascularAccess": [],
+   "airwayTechniques": [],
+   "monitoring": [],
+   "conditional": [
+    "Video laryngoscope"
+   ]
+  },
+  {
+   "text": "Shoulder arthroscopy, interscalene block plus GA with LMA. ASA 1",
+   "anesthesia": [
+    "General",
+    "Peripheral nerve block, single shot"
+   ],
+   "vascularAccess": [],
+   "airwayTechniques": [
+    "Supraglottic airway"
+   ],
+   "monitoring": [],
+   "conditional": []
+  },
+  {
+   "text": "Known difficult airway: awake fiberoptic intubation, then GA. Glidescope available in the room.",
+   "anesthesia": [
+    "General"
+   ],
+   "vascularAccess": [],
+   "airwayTechniques": [
+    "Fiberoptic intubation"
+   ],
+   "monitoring": [],
+   "conditional": [
+    "Video laryngoscope"
+   ]
+  },
+  {
+   "text": "Whipple GA ETT, a-line and central line, TEE on standby. ASA 3",
+   "anesthesia": [
+    "General"
+   ],
+   "vascularAccess": [
+    "Arterial line",
+    "Central venous catheter"
+   ],
+   "airwayTechniques": [],
+   "monitoring": [],
+   "conditional": [
+    "TEE"
+   ]
+  },
+  {
+   "text": "Spine fusion GA TIVA, SSEP and MEP monitoring, a-line. ASA 2",
+   "anesthesia": [
+    "General"
+   ],
+   "vascularAccess": [
+    "Arterial line"
+   ],
+   "airwayTechniques": [],
+   "monitoring": [
+    "Evoked potentials"
+   ],
+   "conditional": []
+  },
+  {
+   "text": "Cesarean under spinal; epidural only if the spinal is inadequate. ASA 2",
+   "anesthesia": [
+    "Spinal"
+   ],
+   "vascularAccess": [],
+   "airwayTechniques": [],
+   "monitoring": [],
+   "conditional": [
+    "Epidural"
+   ]
+  },
+  {
+   "text": "Hip fracture under spinal, no need for an arterial line. ASA 3",
+   "anesthesia": [
+    "Spinal"
+   ],
+   "vascularAccess": [],
+   "airwayTechniques": [],
+   "monitoring": [],
+   "conditional": []
+  },
+  {
+   "text": "Cysto under MAC, won't need an LMA. ASA 2",
+   "anesthesia": [
+    "MAC / sedation"
+   ],
+   "vascularAccess": [],
+   "airwayTechniques": [],
+   "monitoring": [],
+   "conditional": []
+  },
+  {
+   "text": "VATS lobectomy: DLT, a-line; skip the central line. ASA 3",
+   "anesthesia": [
+    "General"
+   ],
+   "vascularAccess": [
+    "Arterial line"
+   ],
+   "airwayTechniques": [
+    "Double-lumen tube"
+   ],
+   "monitoring": [],
+   "conditional": []
+  },
+  {
+   "text": "Craniotomy GA, a-line; hold off on the central line unless pressors are needed. ASA 3",
+   "anesthesia": [
+    "General"
+   ],
+   "vascularAccess": [
+    "Arterial line"
+   ],
+   "airwayTechniques": [],
+   "monitoring": [],
+   "conditional": [
+    "Central venous catheter"
+   ]
+  },
+  {
+   "text": "Lap appy GA RSI, consider an a-line if MAP stays low. ASA 2",
+   "anesthesia": [
+    "General"
+   ],
+   "vascularAccess": [],
+   "airwayTechniques": [],
+   "monitoring": [],
+   "conditional": [
+    "Arterial line"
+   ]
+  },
+  {
+   "text": "TAVR under MAC with possible conversion to GA; TEE as needed. ASA 4",
+   "anesthesia": [
+    "MAC / sedation"
+   ],
+   "vascularAccess": [],
+   "airwayTechniques": [],
+   "monitoring": [],
+   "conditional": [
+    "General",
+    "TEE"
+   ]
+  },
+  {
+   "text": "Labor epidural, ASA 2, no spinal component",
+   "anesthesia": [
+    "Epidural"
+   ],
+   "vascularAccess": [],
+   "airwayTechniques": [],
+   "monitoring": [],
+   "conditional": []
+  },
+  {
+   "text": "Femur ORIF under GA, femoral nerve block for pain if the patient agrees. ASA 2",
+   "anesthesia": [
+    "General"
+   ],
+   "vascularAccess": [],
+   "airwayTechniques": [],
+   "monitoring": [],
+   "conditional": [
+    "Peripheral nerve block, single shot"
+   ]
+  },
+  {
+   "text": "AAA open repair GA, a-line, central line, PA catheter if EF is low. ASA 4",
+   "anesthesia": [
+    "General"
+   ],
+   "vascularAccess": [
+    "Arterial line",
+    "Central venous catheter"
+   ],
+   "airwayTechniques": [],
+   "monitoring": [],
+   "conditional": [
+    "PA catheter"
+   ]
+  },
+  {
+   "text": "Breast lumpectomy GA LMA, pecs block, no a-line. ASA 1",
+   "anesthesia": [
+    "General",
+    "Peripheral nerve block, single shot"
+   ],
+   "vascularAccess": [],
+   "airwayTechniques": [
+    "Supraglottic airway"
+   ],
+   "monitoring": [],
+   "conditional": []
+  },
+  {
+   "text": "ERCP under deep sedation; intubate if aspiration risk is high. ASA 3",
+   "anesthesia": [
+    "MAC / sedation"
+   ],
+   "vascularAccess": [],
+   "airwayTechniques": [],
+   "monitoring": [],
+   "conditional": [
+    "General"
+   ]
+  },
+  {
+   "text": "Ankle ORIF, popliteal and saphenous blocks with GA via LMA, a-line not indicated. ASA 2",
+   "anesthesia": [
+    "General",
+    "Peripheral nerve block, single shot"
+   ],
+   "vascularAccess": [],
+   "airwayTechniques": [
+    "Supraglottic airway"
+   ],
+   "monitoring": [],
+   "conditional": []
+  },
+  {
+   "text": "CABG on pump, GA ETT, TEE, a-line, PA catheter. Epidural declined by surgeon. ASA 4",
+   "anesthesia": [
+    "General"
+   ],
+   "vascularAccess": [
+    "Arterial line",
+    "PA catheter"
+   ],
+   "airwayTechniques": [],
+   "monitoring": [
+    "TEE"
+   ],
+   "conditional": []
+  },
+  {
+   "text": "Pediatric tonsillectomy inhalational induction, GA ETT; IV after induction; video laryngoscope prn. ASA 1",
+   "anesthesia": [
+    "General"
+   ],
+   "vascularAccess": [],
+   "airwayTechniques": [],
+   "monitoring": [],
+   "conditional": [
+    "Video laryngoscope"
+   ]
+  }
+ ]
+}
