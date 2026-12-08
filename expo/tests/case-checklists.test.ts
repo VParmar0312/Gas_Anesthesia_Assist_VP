@@ -307,3 +307,29 @@ test("M-08: CABG checklist reads Jaffe 6.1 with M&M ch 22 and shows where they d
   assert.ok(!/50–100 mcg\/kg/.test(all));
   for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
 });
+
+test("M-08: VATS checklist reads Jaffe 5.0 with M&M ch 25 and shows where they differ", () => {
+  const c = checklistFor("setup-vats")!;
+  assert.equal(c.curated, true);
+  const items = c.phases.flatMap((p) => p.items);
+  assert.equal(items.length, 40);
+  const all = items.map((i) => i.text).join("\n");
+  for (const must of [
+    /tube exchanger/,
+    /about 29 cm at the teeth/,
+    /inflate \(4–8 mL\)/,
+    /trocars open to air for 30–60 s/,
+    /plateau under 25 and peak under 35 cm H₂O/,
+    /pneumothorax on the ventilated side/,
+    /1:200,000 epinephrine 0\.5 mL\/kg/,
+    /over 200 mL\/h/,
+  ])
+    assert.match(all, must);
+  const cited = new Set(items.flatMap((i) => i.sources));
+  for (const id of ["jaffe6-5.0", "mm7-ch25"]) assert.ok(cited.has(id), id);
+  assert.deepEqual(
+    c.differences.map((d) => d.topic),
+    ["Oxygen during one-lung ventilation", "Venous access", "Regional analgesia"],
+  );
+  for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
+});

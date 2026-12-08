@@ -1373,6 +1373,237 @@ const cabg: CaseChecklist = {
   ],
 };
 
+const J50 = "jaffe6-5.0";
+const MM25 = "mm7-ch25";
+
+/**
+ * M-08: video-assisted thoracoscopic surgery, from Jaffe 6e 5.0 (VATS and robotic thoracic surgery and its
+ * anesthetic considerations) and M&M 7e ch 25 (Anesthesia for Thoracic Surgery: lung separation, double-lumen tube
+ * placement and checks, bronchial blockers, intraoperative management, one-lung ventilation and hypoxemia, VATS,
+ * postoperative care), read 8 Dec 2026.
+ */
+const vats: CaseChecklist = {
+  setupId: "setup-vats",
+  curated: true,
+  phases: [
+    {
+      phase: "Before you go in",
+      items: [
+        {
+          text: "Judge tolerance of one-lung ventilation: dyspnea, cough, smoking, cyanosis, clubbing, wheeze; PFTs, ABG and CXR.",
+          sources: [J50],
+        },
+        {
+          text: "Read the chest CT for airway anomalies that could hinder a double-lumen tube, and note bullae, abscesses and effusions.",
+          sources: [J50, MM25],
+        },
+        {
+          text: "Treat infection and bronchospasm and stop smoking before surgery; avoid heavy sedation.",
+          sources: [J50],
+        },
+        {
+          text: "Supraventricular arrhythmias are common after thoracic surgery and rise with age and the amount of lung resected.",
+          sources: [MM25],
+        },
+        {
+          text: "Plan analgesia with the surgeon (paravertebral, epidural or intercostal); antiplatelet and anticoagulant drugs may rule out an epidural.",
+          sources: [J50, MM25],
+        },
+        {
+          text: "Acetaminophen 1000 mg PO; aprepitant 40–80 mg PO for a history of severe PONV.",
+          sources: [J50],
+        },
+        {
+          text: "Confirm the operative side on recent imaging in the OR.",
+          sources: [J50],
+        },
+      ],
+    },
+    {
+      phase: "Room and drugs",
+      items: [
+        {
+          text: "Single- and double-lumen tubes in several sizes, a fiberoptic bronchoscope, a tube exchanger long enough for a double-lumen tube, a CPAP system and a bronchodilator adapter.",
+          sources: [MM25],
+        },
+        {
+          text: "Lubricate the bronchoscope with a glycol or silicone ointment, not aqueous jelly.",
+          sources: [J50],
+        },
+        {
+          text: "Standard monitors; arterial line for limited pulmonary reserve, significant cardiovascular disease or a large tumor.",
+          sources: [J50, MM25],
+        },
+        {
+          text: "IV 16–18 gauge × 1; blood warmer and rapid infuser when major blood loss is possible; conversion to thoracotomy is about 4%.",
+          sources: [J50, MM25],
+        },
+        {
+          text: "Restrictive fluids (balanced salt about 2 mL/kg/h): excess fluid promotes lung injury and dependent-lung edema during one-lung ventilation.",
+          sources: [J50, MM25],
+        },
+        {
+          text: "Robotic cases: extend lines and the circuit; access to the patient is limited once the robot is in place.",
+          sources: [J50],
+        },
+      ],
+    },
+    {
+      phase: "Induction and lung isolation",
+      items: [
+        {
+          text: "Preoxygenate; deepen anesthesia before laryngoscopy (opioid, more induction agent or a volatile) to prevent reflex bronchospasm and a pressor response.",
+          sources: [MM25],
+        },
+        {
+          text: "Double-lumen tube or bronchial blocker to collapse the operative lung; double-lumen tubes are used most, left-sided for nearly every case.",
+          sources: [J50, MM25],
+        },
+        {
+          text: "Left double-lumen tube: turn it 90° toward the bronchus once past the cords; average depth about 29 cm at the teeth; confirm with the bronchoscope.",
+          sources: [MM25],
+        },
+        {
+          text: "Through the tracheal lumen: carina in view, blue bronchial cuff just below it; inflate the bronchial cuff (1–2 mL) only until the leak stops.",
+          sources: [MM25],
+        },
+        {
+          text: "Bronchial blocker: place and inflate (4–8 mL) under direct vision; the lung collapses more slowly and the blocker dislodges more often than a double-lumen tube.",
+          sources: [MM25],
+        },
+        {
+          text: "Double-lumen tube will not pass: intubate with a single-lumen tube, then exchange over a tube exchanger.",
+          sources: [MM25],
+        },
+        {
+          text: "Children: lung isolation may not be achievable; CO₂ chest insufflation is described but risky.",
+          sources: [J50],
+        },
+      ],
+    },
+    {
+      phase: "Positioning",
+      items: [
+        {
+          text: "Recheck tube position with the bronchoscope after turning lateral: the tube moves relative to the carina.",
+          sources: [MM25],
+        },
+        {
+          text: "Axillary roll (check the radial pulse; oximeter on the down arm), head and neck neutral, arms padded, pillows between the legs, no pressure on the eyes or down ear.",
+          sources: [J50, MM25],
+        },
+      ],
+    },
+    {
+      phase: "During the case",
+      items: [
+        {
+          text: "Speed collapse: start one-lung ventilation early with FiO₂ 1.0, gentle suction on the operative lung, trocars open to air for 30–60 s.",
+          sources: [J50],
+        },
+        {
+          text: "Protective one-lung ventilation: tidal volume under 6 mL/kg, plateau under 25 and peak under 35 cm H₂O, PEEP and recruitment; accept hypercapnia if saturation is good.",
+          sources: [MM25],
+        },
+        {
+          text: "Volatile 0.6–1 MAC (little effect on hypoxic pulmonary vasoconstriction below 1 MAC), no N₂O; short-acting relaxant; remifentanil 0.1–0.2 mcg/kg/min is an option.",
+          sources: [J50, MM25],
+        },
+        {
+          text: "CO₂ insufflation: a sudden rise in intrathoracic pressure causes hypotension, bradycardia and hypoxemia; absorbed CO₂ raises PaCO₂; gas embolism is possible.",
+          sources: [J50],
+        },
+        {
+          text: "End-tidal CO₂ can misread PaCO₂ during one-lung ventilation: check arterial gases.",
+          sources: [MM25],
+        },
+        {
+          text: "Before closure: stump leak test at 30 cm H₂O; reinflate the operative lung gradually, peak under 30 cm H₂O.",
+          sources: [MM25],
+        },
+      ],
+    },
+    {
+      phase: "Hypoxemia on one-lung ventilation",
+      items: [
+        {
+          text: "Check tube or blocker position with the bronchoscope and suction both lumens.",
+          sources: [MM25],
+        },
+        {
+          text: "FiO₂ 1.0; recruit the ventilated lung and give it enough, not excessive, PEEP.",
+          sources: [MM25],
+        },
+        {
+          text: "CPAP or oxygen to the operative lung, carefully during VATS: inflation blocks the surgeon's view.",
+          sources: [MM25],
+        },
+        {
+          text: "Severe hypoxemia: return to two-lung ventilation.",
+          sources: [MM25],
+        },
+        {
+          text: "COPD with sudden severe hypoxemia: suspect pneumothorax on the ventilated side; stop surgery, reexpand the operative lung and place a chest tube on the other side.",
+          sources: [MM25],
+        },
+      ],
+    },
+    {
+      phase: "After the case",
+      items: [
+        {
+          text: "Extubate in the OR once standard criteria are met; for postoperative ventilation, change the double-lumen tube to a single-lumen tube over an exchanger.",
+          sources: [J50, MM25],
+        },
+        {
+          text: "Ketorolac 30 mg with IV or PCA opioid; intercostal blocks or local infiltration (repeat blocks placed more than 4 h before).",
+          sources: [J50],
+        },
+        {
+          text: "Intrapleural 0.25% bupivacaine with 1:200,000 epinephrine 0.5 mL/kg through the chest tube after reexpansion, before suction.",
+          sources: [J50],
+        },
+        {
+          text: "Bleeding: chest tube drainage over 200 mL/h, hypotension, tachycardia, falling hematocrit; treat new supraventricular tachycardia promptly.",
+          sources: [MM25],
+        },
+        {
+          text: "Semi-upright over 30°, oxygen, incentive spirometry, ECG monitoring and a CXR for tube position and lung expansion.",
+          sources: [MM25, J50],
+        },
+        {
+          text: "Air leak without a chest tube can become tension pneumothorax: 14-gauge catheter in the 2nd intercostal space, midclavicular line, then a chest tube.",
+          sources: [J50],
+        },
+        {
+          text: "Dexamethasone and ondansetron; pain can be moderate to severe, and chronic pain is not uncommon.",
+          sources: [J50],
+        },
+      ],
+    },
+  ],
+  differences: [
+    {
+      topic: "Oxygen during one-lung ventilation",
+      detail:
+        "Jaffe 6e 5.0: FiO₂ 1.0 at the start of one-lung ventilation to speed collapse, O₂ 60–100% for maintenance. M&M 7e ch 25: a lower FiO₂ (50–80%) as part of protective ventilation, given growing evidence of oxygen toxicity; FiO₂ 1.0 is a step for hypoxemia.",
+      sources: [J50, MM25],
+    },
+    {
+      topic: "Venous access",
+      detail:
+        "Jaffe 6e 5.0, for VATS: one 16–18 gauge IV. M&M 7e ch 25, for all open thoracic procedures: at least one 14- or 16-gauge line, with a blood warmer and rapid infuser when extensive blood loss is expected.",
+      sources: [J50, MM25],
+    },
+    {
+      topic: "Regional analgesia",
+      detail:
+        "Jaffe 6e 5.0: intercostal or multilevel paravertebral blocks, paravertebral or epidural catheters for compromised patients, likely conversion or decortication, and intrapleural bupivacaine. M&M 7e ch 25 adds erector spinae blocks, liposomal bupivacaine and wound catheters, and notes that antithrombotic drugs increasingly rule out epidurals.",
+      sources: [J50, MM25],
+    },
+  ],
+};
+
 const curated: CaseChecklist[] = [
   cesarean,
   lapChole,
@@ -1381,6 +1612,7 @@ const curated: CaseChecklist[] = [
   hipFracture,
   craniotomy,
   cabg,
+  vats,
 ];
 
 /** Split text into clauses at semicolons and sentence ends, but never inside parentheses. */

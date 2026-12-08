@@ -1629,6 +1629,17 @@ Object.assign(sources, {
     scope:
       "Indications including analgesia after hip and knee procedures, transducer position lateral to the femoral artery, spread under the fascia iliaca, 20–40 mL in adults (30–40 mL in the tips), femoral nerve always and lateral femoral cutaneous nerve usually blocked, obturator nerve not blocked, suprainguinal approach without published data",
   },
+  "mm7-ch25": {
+    id: "mm7-ch25",
+    title:
+      "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 25 (Anesthesia for Thoracic Surgery)",
+    version:
+      "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 25: lung separation, intraoperative and postoperative management of lung resection, one-lung ventilation, VATS",
+    url: "",
+    checked: "2026-12-08",
+    scope:
+      "Preoperative assessment for thoracic surgery, airway equipment, venous access and monitoring, induction, lateral decubitus positioning, double-lumen tube placement and checks, bronchial blockers, protective one-lung ventilation, management of hypoxemia, VATS, extubation and tube exchange, postoperative bleeding and arrhythmias, analgesia",
+  },
   "mm7-ch27": {
     id: "mm7-ch27",
     title:
