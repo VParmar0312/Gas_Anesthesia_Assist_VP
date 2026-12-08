@@ -629,3 +629,24 @@ test("M-08b: shoulder arthroplasty checklist reads Jaffe 10.2 with M&M ch 38 and
   );
   for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
 });
+
+test("M-08b: ureteroscopy checklist reads Jaffe 9.0 with M&M ch 32 and shows where they differ", () => {
+  const c = checklistFor("setup-ureteroscopy")!;
+  assert.equal(c.curated, true);
+  const items = c.phases.flatMap((p) => p.items);
+  assert.equal(items.length, 20);
+  const all = items.map((i) => i.text).join("\n");
+  for (const must of [
+    /up to T8/,
+    /Ureteral perforation/,
+    /autonomic hyperreflexia/,
+  ])
+    assert.match(all, must);
+  const cited = new Set(items.flatMap((i) => i.sources));
+  for (const id of ["jaffe6-9.0", "mm7-ch32"]) assert.ok(cited.has(id), id);
+  assert.deepEqual(
+    c.differences.map((d) => d.topic),
+    ["Block level", "Spinal or epidural"],
+  );
+  for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
+});

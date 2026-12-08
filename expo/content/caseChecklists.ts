@@ -3702,6 +3702,141 @@ const shoulderArthroplasty: CaseChecklist = {
   ],
 };
 
+/**
+ * M-08b: ureteroscopy and nephroscopy, from Jaffe 6e 9.0 and M&M 7e ch 32 (lithotomy, cystoscopy; ureteroscopy is
+ * managed like cystoscopy), read 8 Dec 2026.
+ */
+const ureteroscopy: CaseChecklist = {
+  setupId: "setup-ureteroscopy",
+  curated: true,
+  phases: [
+    {
+      phase: "Before you go in",
+      items: [
+        {
+          text: "Paraplegic and quadriplegic stone formers return often: ask about autonomic hyperreflexia; contractures and pressure sores complicate positioning.",
+          sources: [J90],
+        },
+        {
+          text: "Older tumor patients: look for CAD, CHF, PVD, cerebrovascular disease, COPD and renal impairment.",
+          sources: [J90, MM32],
+        },
+        {
+          text: "Tests per history; lorazepam 1–2 mg PO 1–2 h before, or midazolam 1–2 mg IV.",
+          sources: [J90],
+        },
+      ],
+    },
+    {
+      phase: "Room and drugs",
+      items: [
+        {
+          text: "IV 18 gauge × 1; balanced salt 1–3 mL/kg/h (zero-balance approach).",
+          sources: [J90],
+        },
+        {
+          text: "Fluoroscopy with lead protection; holmium or pulsed-dye laser lithotrite when stones need fragmenting.",
+          sources: [J90],
+        },
+        {
+          text: "With a cord injury, antihypertensives ready: nitroprusside 0.5–5 mcg/kg/min, labetalol 5–10 mg or phentolamine 2–5 mg.",
+          sources: [J90],
+        },
+      ],
+    },
+    {
+      phase: "Anesthetic",
+      items: [
+        {
+          text: "Spinal or epidural up to T8 for ureteral work (see differences).",
+          sources: [J90, MM32],
+        },
+        {
+          text: "Spinal 0.75% bupivacaine 10–12 mg; under 1 h, 7.5 mg or 1.5% mepivacaine 45 mg; avoid lidocaine in lithotomy (transient neurologic symptoms about 30%).",
+          sources: [J90],
+        },
+        {
+          text: "GA: standard induction; intubation often unnecessary (consider an LMA).",
+          sources: [J90, MM32],
+        },
+        {
+          text: "No succinylcholine in paraplegic or quadriplegic patients (hyperkalemia).",
+          sources: [J90],
+        },
+        {
+          text: "Two people raise the legs together; pad the supports and keep the lateral knee off the strap.",
+          sources: [MM32, J90],
+        },
+      ],
+    },
+    {
+      phase: "During the case",
+      items: [
+        {
+          text: "Relaxation is not essential; pain is usually minimal, so no long-acting opioids.",
+          sources: [J90],
+        },
+        {
+          text: "Autonomic hyperreflexia: severe hypertension, bradycardia, arrhythmias; deepen the anesthetic and treat the pressure.",
+          sources: [J90],
+        },
+        {
+          text: "Ureteral perforation: shoulder pain when awake; under GA unexplained hypertension, tachycardia, rarely hypotension.",
+          sources: [J90],
+        },
+        {
+          text: "Watch saturation in obese, older or marginal-lung patients in lithotomy.",
+          sources: [MM32],
+        },
+      ],
+    },
+    {
+      phase: "Emergence",
+      items: [
+        {
+          text: "Lower the legs together and slowly, then take a BP at once.",
+          sources: [MM32, J90],
+        },
+        {
+          text: "After lithotomy, check for foot drop (peroneal) or medial calf numbness (saphenous).",
+          sources: [MM32, J90],
+        },
+      ],
+    },
+    {
+      phase: "After the case",
+      items: [
+        {
+          text: "Pain is mild: acetaminophen 1000 mg, fentanyl 25–50 mcg IV, ketorolac 15–30 mg IM or IV.",
+          sources: [J90],
+        },
+        {
+          text: "Fever after stone work: think bacteremia.",
+          sources: [J90],
+        },
+        {
+          text: "Irrigate tubes and catheters to clear clots; usually home from PACU.",
+          sources: [J90],
+        },
+      ],
+    },
+  ],
+  differences: [
+    {
+      topic: "Block level",
+      detail:
+        "Jaffe 6e 9.0: up to T8 for the ureters. M&M 7e ch 32: a T10 level suffices for all cystoscopic procedures, and ureteroscopy is managed like cystoscopy; renal innervation runs from T10 to L2.",
+      sources: [J90, MM32],
+    },
+    {
+      topic: "Spinal or epidural",
+      detail:
+        "Jaffe 6e 9.0: spinal or a continuous lumbar epidural with IV sedation. M&M 7e ch 32: most prefer spinal for its faster, denser block.",
+      sources: [J90, MM32],
+    },
+  ],
+};
+
 const curated: CaseChecklist[] = [
   cesarean,
   lapChole,
@@ -3722,6 +3857,7 @@ const curated: CaseChecklist[] = [
   hysterectomy,
   bariatric,
   shoulderArthroplasty,
+  ureteroscopy,
 ];
 
 /** Split text into clauses at semicolons and sentence ends, but never inside parentheses. */
