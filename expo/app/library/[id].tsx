@@ -30,20 +30,31 @@ import { imagesForBlock } from "../../content/blockImages";
 import { blocksForSetup } from "../../content/setupBlocks";
 import { checklistFor } from "../../content/caseChecklists";
 import CaseChecklistView, { Highlighted } from "../../features/CaseChecklist";
+import type { Tone } from "../../constants/theme";
 import { sectionStyle } from "../../content/sectionStyle";
 import { View } from "react-native";
 import { asPoint, bodyLines, keyPoints } from "../../content/bodyLines";
 
-/** W-14: a body shows as its lines (content/bodyLines.ts), each with a gap, so no line runs into the next. */
-function BodyText({ body, size }: { body: string; size?: number }) {
+/**
+ * W-14: a body shows as its lines (content/bodyLines.ts), each with a gap, so no line runs into the next; doses and
+ * numbers with units stand out in the panel's colour (number chips, utils/highlight.ts), as on case checklists.
+ */
+function BodyText({
+  body,
+  size = 16,
+  tone,
+}: {
+  body: string;
+  size?: number;
+  tone: Tone;
+}) {
   const lines = bodyLines(body);
-  if (lines.length < 2) return <Txt size={size}>{body}</Txt>;
+  if (lines.length < 2)
+    return <Highlighted text={body} tone={tone} size={size} />;
   return (
     <View style={{ gap: 8 }}>
       {lines.map((l, i) => (
-        <Txt key={i} size={size}>
-          {l}
-        </Txt>
+        <Highlighted key={i} text={l} tone={tone} size={size} />
       ))}
     </View>
   );
@@ -99,7 +110,10 @@ export default function Detail() {
     >
       {points && (
         <Panel title="Key points" tone="blue">
-          <BodyText body={points.map((l) => `• ${asPoint(l)}`).join("\n")} />
+          <BodyText
+            body={points.map((l) => `• ${asPoint(l)}`).join("\n")}
+            tone="blue"
+          />
         </Panel>
       )}
       {checklist ? null : (
@@ -136,7 +150,7 @@ export default function Detail() {
               <Txt bold size={15}>
                 {r.label}
               </Txt>
-              <BodyText body={r.value} size={15} />
+              <BodyText body={r.value} size={15} tone="blue" />
             </React.Fragment>
           ))}
         </Panel>
@@ -189,7 +203,10 @@ export default function Detail() {
               title={s.title}
               tone={entry.kind === "procedure" ? "teal" : "blue"}
             >
-              <BodyText body={s.body} />
+              <BodyText
+                body={s.body}
+                tone={entry.kind === "procedure" ? "teal" : "blue"}
+              />
             </Panel>
           ))}
       {blocks && (
