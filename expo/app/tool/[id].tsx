@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useLocalSearchParams } from "expo-router";
 import { toolDefinitions, calculateTool } from "../../content/tools";
+import { prefillFromParams } from "../../content/caseSizing";
 import {
   Screen,
   Txt,
@@ -14,12 +15,21 @@ import {
   Accordion,
 } from "../../components/ui";
 export default function Tool() {
-  const { id } = useLocalSearchParams<{ id: string }>();
-  return <ToolContent key={id} id={id} />;
+  const params = useLocalSearchParams<{ id: string }>();
+  const tool = toolDefinitions.find((t) => t.id === params.id);
+  // W-06: a link from a case may carry its weight and height; only this tool's fields, in range, are taken.
+  const prefill = tool ? prefillFromParams(tool, params) : {};
+  return <ToolContent key={params.id} id={params.id} prefill={prefill} />;
 }
-function ToolContent({ id }: { id: string }) {
+function ToolContent({
+  id,
+  prefill,
+}: {
+  id: string;
+  prefill: Record<string, string>;
+}) {
   const tool = toolDefinitions.find((t) => t.id === id);
-  const [values, setValues] = useState<Record<string, string>>({}),
+  const [values, setValues] = useState<Record<string, string>>(prefill),
     [confirmed, setConfirmed] = useState(false),
     [error, setError] = useState(""),
     [results, setResults] = useState<{ label: string; value: string }[]>([]);
@@ -38,6 +48,13 @@ function ToolContent({ id }: { id: string }) {
   return (
     <Screen title={tool.title} back>
       <Notice>{tool.scope}</Notice>
+      {Object.keys(prefill).length ? (
+        <Notice>
+          {`From the case: ${Object.entries(prefill)
+            .map(([k, v]) => `${k} ${v} ${k === "weight" ? "kg" : "cm"}`)
+            .join(", ")}. Check against the chart before you calculate.`}
+        </Notice>
+      ) : null}
       {tool.choices?.map((c) => (
         <Choice
           key={c.id}

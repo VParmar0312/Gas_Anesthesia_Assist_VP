@@ -4,6 +4,7 @@
  * ticks saved on the case. W-07: the plan form opens from here (app/case-plan.tsx). "Add to this case" takes a pasted plan, a dictation, one of My checklists, the attending's
  * preferences or a typed item; each input says what it added and can be undone from "What was added".
  */
+import { caseMeasures, caseToolLinks } from "../../content/caseSizing";
 import React, { useState } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import {
@@ -162,6 +163,8 @@ export default function CaseScreen() {
         />
       ))}
 
+      <CaseCalculators c={c} />
+
       <Heading>Add to this case</Heading>
       <Button
         title={c.planForm ? "Open the plan form" : "Write the plan (form)"}
@@ -271,5 +274,43 @@ export default function CaseScreen() {
         }}
       />
     </Screen>
+  );
+}
+
+/** W-06: calculators that take this case's weight or height, opened with them filled in. */
+function CaseCalculators({ c }: { c: GasCase }) {
+  const router = useRouter();
+  const m = caseMeasures(c);
+  const links = caseToolLinks(m);
+  return (
+    <>
+      <Heading>Calculators for this case</Heading>
+      {links.length ? (
+        <>
+          <Txt muted size={14}>
+            {`From the plan: ${m.evidence.join(", ")}. Each calculator opens with it filled in.`}
+          </Txt>
+          {links.map((l) => (
+            <Button
+              key={l.toolId}
+              subtle
+              title={l.title}
+              onPress={() =>
+                router.push({
+                  pathname: "/tool/[id]",
+                  params: { id: l.toolId, ...l.params },
+                })
+              }
+            />
+          ))}
+        </>
+      ) : (
+        <Txt muted size={14}>
+          {
+            "Add a weight (with kg or lb) or a height to the plan form’s patient note, and the calculators here open with it filled in."
+          }
+        </Txt>
+      )}
+    </>
   );
 }
