@@ -31,7 +31,26 @@ If you added them already: they may be on a different account than the one this 
 was started before they synced. Nothing in the security pass is critical; the two high items (L-18, L-20) are
 build rows, not questions for you.
 
-## Owner priorities (ranked 6 Dec 2026, sixtieth run, by how much each one blocks)
+## Ranked owner items (8 December 2026, 91st run), most important to the roadmap first
+
+Under D-52 no content question blocks building: sessions research the literature, build the supported textbook view
+with an in-app citation, and keep the item on the review list for your attending panel before publishing. What is
+left below needs your accounts, files, builds or people.
+
+| Rank | Item | What you do | What it blocks now |
+|---|---|---|---|
+| 1 | **GAS2-20 Anthropic organization and C-02 Supabase projects** | Create the Anthropic Console organization (gas-dev, gas-prod, spend limits, zero data retention) and the Supabase dev and prod projects; a session then asks for keys with the credential tool | All of phase C (26 open rows: accounts, encrypted store C-09, sync, the model proxy); through C, the Claude half of paste-to-plan and dictation (E-06a2 and the E model rows), the case workspace's Claude half (W), the attending knowledge base (F, 14 rows), the program director side (I, 20 rows) and the guideline watch (N, 14 rows). This is most of the unbuilt roadmap |
+| 2 | **A TestFlight build from `main`, and the `EXPO_TOKEN` secret** | Run the EAS build from `main` (`ops/guides/TESTFLIGHT-LOOP.md`), tell a session the build number; add `EXPO_TOKEN` as a GitHub secret | W-08 and W-15 (on-device dictation and weekly review checks), GAS-02 real-device verification, B-03b builds from CI |
+| 3 | **HQ-11 studio plugins on your claude.ai account** | Customize → Plugins → add the `VParmar0312/studio-hq` marketplace and the directory plugins (studio-hq `standards/CLAUDE-PLUGINS.md` §2), then start a new session | Phase P (P-01–P-09: Expo, React Native performance, Swift, Supabase, security and evaluation audits with the expert skills) |
+| 4 | **Attending panel review before publishing (D-52)** | Go through `ops/TESTFLIGHT-REVIEW.md` (157 items), ledger M-18 (the view Gas follows on each of the 81 checklist differences) and V-D52 (drug and value rulings) with your anesthesiologists; record reviewer names (D-25) | Launch only: L-08 reviewer names, E-08 golden-set approval (GAS2-14). Nothing in the build waits for it |
+| 5 | **Sources a session cannot reach** | Add pubs.asahq.org, www.sciencedirect.com, www.apple.com and developer.apple.com to the research environment, or drop the PDFs into the studio Drive: ARISCAT (Canet 2010), DASI (Hlatky 1989), AHA 2025 resuscitation, ASHP/IDSA/SIS/SHEA prophylaxis, DAS 2015 and 2012, ASRA LAST 2020, MHAUS, a ROTEM or TEG algorithm, FDA labels for esmolol, clevidipine, nitroprusside, protamine | G-28 ARISCAT, G-29 DASI VO₂, G-39b viscoelastic algorithm, V-calc antibiotic prophylaxis cross-check, B-29b Siri platform facts (then B-29c onward on the Mac). Sessions now also have a PubMed connector and will use it for whatever PubMed Central holds |
+| 6 | **GAS2-27 unlabeled ultrasound frames** | Send unlabeled frames for adductor canal, PENG, TAP, lumbar ESP, stellate, clavipectoral, genicular and transgluteal sciatic (atlas authors or your own consented scans) | H-39: the labeled/unlabeled slider on those eight blocks (labeled images show meanwhile, D-41) |
+| 7 | **GAS2-13 ACGME national Case Log report** | Find the public "Case Log Graduate Statistics" report or ask a coordinator for it | D-17: national averages beside the minimums |
+| 8 | **GAS2-18 shared content with lag-anesthesia-subi (studio HQ-02)** | Decide studio proposal D2 in studio-hq | G-31 shared calculator package (Gas keeps its own calculators meanwhile) |
+| 9 | **Built as recommended under D-52; reverse any if you disagree** | Nothing, unless you want a different choice | GAS2-28 (a) board cards ask for ASA and age band before logging (D-33a); GAS2-31 (a) conditional mentions fill no ACGME field; GAS2-32 (b) three-line target for checklist and Quick lines (Y-05a); GAS2-07 thresholds as proposed (E-24); GAS2-05 ADR-001 and ADR-002 as written; GAS2-12 shows 20 cardiac / 10 on bypass; GAS2-17 keeps the name |
+| 10 | **Low urgency** | When convenient | GAS2-08 regulatory counsel read of `ops/REGULATORY.md`; GAS2-19 AHA figure licence (link and summarize meanwhile); B-03d company move (D-27: not now) |
+
+## Earlier ranking and run notes (6 Dec 2026, sixtieth run)
 
 Owner, 6 Dec 2026: EAS is done (D-42); the Anthropic back end (GAS2-20) is in progress; new split textbooks arrive by the next run.
 
