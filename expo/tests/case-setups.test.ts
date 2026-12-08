@@ -11,7 +11,7 @@ import { findProcedure } from "../content/acgme/parsePlan";
 import { checklistFor } from "../content/caseChecklists";
 
 /** Setups no Jaffe 6e section covers (ledger row and its sources in the setup). */
-const NO_JAFFE = new Set(["setup-labor-epidural"]);
+const NO_JAFFE = new Set(["setup-labor-epidural", "setup-gi-endoscopy"]);
 
 test("every setup fills every section, cites Jaffe and links resolve", () => {
   const ids = new Set(catalog.map((e) => e.id));
@@ -1428,4 +1428,31 @@ test("M-17: the labor epidural setup carries Chestnut 23 and M&M 41's doses and 
   )!;
   assert.equal(watch.items.length, 9);
   assert.ok(watch.items[0].text.includes("phenylephrine or ephedrine 5–10 mg"));
+});
+
+test("M-16: the adult EGD and colonoscopy setup carries M&M 44 and Barash 32-33's facts, and EGD MAC finds it", () => {
+  const s = caseSetups.find((x) => x.id === "setup-gi-endoscopy")!;
+  assert.deepEqual(s.sources, ["mm7-ch44", "barash9-ch32", "barash9-ch33"]);
+  const all = SETUP_SECTIONS.map(([k]) => s[k]).join(" ");
+  for (const fact of [
+    "10–30 min",
+    "at least 90% oxygen",
+    "capnography for every depth from moderate sedation to GA",
+    "bite block",
+    "benzocaine",
+    "48–80 min",
+    "prone or semiprone",
+    "at least 3 h",
+  ])
+    assert.ok(all.includes(fact), fact);
+  // An adult (12 or older) gets this page; with no age both GI endoscopy pages are offered.
+  assert.deepEqual(findProcedure("EGD MAC", false)?.setupIds, [s.id]);
+  assert.deepEqual(findProcedure("screening colonoscopy", false)?.setupIds, [
+    s.id,
+  ]);
+  assert.ok(findProcedure("EGD MAC")?.setupIds.includes(s.id));
+  // A child's EGD keeps the pediatric page.
+  assert.deepEqual(findProcedure("EGD", true)?.setupIds, [
+    "setup-pediatric-gi-endoscopy",
+  ]);
 });

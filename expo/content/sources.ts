@@ -1935,3 +1935,40 @@ sources["barash9-ch27"] = {
   scope:
     "Ultrasound as the standard of care for internal jugular cannulation; prescan, sterility, dynamic needle-tip tracking, manometry after central venous entry",
 };
+
+// M-16 (read 8 December 2026): adult GI endoscopy outside the operating room.
+Object.assign(sources, {
+  "mm7-ch44": {
+    id: "mm7-ch44",
+    title:
+      "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 44 (Ambulatory, Nonoperating Room & Office-Based Anesthesia)",
+    version:
+      "McGraw Hill 2022; ch 44, non-operating room anesthesia, Tables 44–9 to 44–12",
+    url: "",
+    checked: "2026-12-08",
+    scope:
+      "Operating-room standards apply outside the OR; NORA closed claims are more severe, many from inadequate oxygenation during endoscopy under MAC; sedation complications; endoscopy patients range from screening to cholangitis, sepsis and bleeding",
+  },
+  "barash9-ch32": {
+    id: "barash9-ch32",
+    title:
+      "Barash, Cullen, and Stoelting's Clinical Anesthesia, 9th ed., chapter 32 (Office-Based Anesthesia)",
+    version:
+      "Cullen et al.; Wolters Kluwer 2024; ch 32, gastrointestinal endoscopy, monitoring, OSA and discharge",
+    url: "",
+    checked: "2026-12-08",
+    scope:
+      "EGD under small doses of propofol with or without midazolam; colonoscopy discomfort and cardiovascular effects; opioid with midazolam; remifentanil-propofol discharge readiness; capnography from moderate sedation through GA; OSA observation; discharge criteria",
+  },
+  "barash9-ch33": {
+    id: "barash9-ch33",
+    title:
+      "Barash, Cullen, and Stoelting's Clinical Anesthesia, 9th ed., chapter 33 (Nonoperating Room Anesthesia)",
+    version:
+      "Cullen et al.; Wolters Kluwer 2024; ch 33, Tables 33-3 and 33-4, gastroenterology",
+    url: "",
+    checked: "2026-12-08",
+    scope:
+      "ASA standards for non-operating room locations; oversedation the most common closed-claims event; capnography recommended; upper GI endoscopy airway (tube or LMA, bite block, topical benzocaine), prone or semiprone position, 10 to 30 minutes",
+  },
+});

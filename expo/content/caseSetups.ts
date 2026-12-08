@@ -15509,6 +15509,45 @@ export const caseSetups: CaseSetup[] = [
     related: ["setup-ercp", "setup-liver-transplant", "hemorrhage"],
   },
   {
+    id: "setup-gi-endoscopy",
+    title: "Adult upper endoscopy (EGD) and colonoscopy: case setup",
+    aliases: [
+      "EGD",
+      "esophagogastroduodenoscopy",
+      "upper endoscopy",
+      "upper GI endoscopy",
+      "colonoscopy",
+      "GI endoscopy",
+      "EGD and colonoscopy",
+      "endoscopy suite",
+    ],
+    summary:
+      "Mostly sedation or MAC in the endoscopy suite, held to operating-room standards. Capnography from moderate sedation on. Respiratory depression from oversedation is the most common adverse event in closed claims. GA with a tube (or LMA) when the airway or the procedure needs it.",
+    jaffeSection: "",
+    procedure:
+      "EGD: diagnostic biopsy, or therapy such as foreign body retrieval, variceal banding or sclerotherapy, stricture dilation and PEG placement. Most EGDs last 10–30 min and are not painful. Colonoscopy is uncomfortable while the scope is passed and moved. The American Gastroenterological Association reports sedation for about 98% of upper and lower endoscopies.",
+    preop:
+      "Patients range from healthy people having screening to sick inpatients with cholangitis, sepsis, bleeding or obstruction. Endoscopy patients tend to be older with more comorbidity; look for reflux, liver disease, coagulopathy and ascites. Gastroenterology guidelines call for an anesthesiologist for ASA III or IV, complex procedures, or a past poor response to sedation. OSA: plan for aspiration risk (PPI, antacid or H2 blocker if indicated), dose by ideal body weight, and bring the patient's CPAP.",
+    room: "Same standards as an operating room. Reliable oxygen (piped, with a full backup E-cylinder), working suction, and a self-inflating bag that can deliver at least 90% oxygen. Standard monitors with capnography for every depth from moderate sedation to GA. Difficult airway kit, resuscitation drugs and defibrillator at hand, plus reversal agents (naloxone, flumazenil). Check the machine and a standard cart before use. Have trained help and a reliable way to call for it.",
+    airway:
+      "Agree on sedation or GA with the endoscopist. EGD: small doses of propofol with or without midazolam keep the patient able to swallow when asked. A bite block protects the teeth and the scope. Topical benzocaine blunts the gag reflex and may raise aspiration risk. GA for upper endoscopy: a tracheal tube is the gold standard, and an LMA is an alternative. Colonoscopy: an opioid with midazolam improves tolerance without more respiratory events. Remifentanil with propofol allowed discharge readiness in about 15 min, against 48–80 min after meperidine with midazolam.",
+    maintenance:
+      "Watch the depth of sedation: it can slip from moderate to deep or GA, and the provider must be able to rescue it. Capnography gives early warning of respiratory depression. Colonoscopy can cause arrhythmias, bradycardia, hypotension or hypertension, likely from autonomic stimulation by pain and anxiety. Glucagon or hyoscyamine to slow the bowel can cause sinus tachycardia.",
+    positioning:
+      "Upper endoscopy is done prone or semiprone with the head turned to the side, so the airway is hard to reach. Protect the eyes, lips and teeth, and avoid extreme neck rotation.",
+    concerns:
+      "Oversedation and respiratory depression (the most common event in closed claims), airway obstruction, aspiration, hypoxemia and hypercarbia, hypotension and arrhythmias, unintended awareness (a major complication reported for GI locations), patient movement, unplanned admission.",
+    postop:
+      "A member of the anesthesia team takes the patient to recovery and gives a full verbal report; the recovery area meets PACU standards. Use ambulatory discharge criteria. OSA: head up, own CPAP, and longer observation after a respiratory event in recovery; the ASA advises at least 3 h of observation for OSA after ambulatory surgery. Discharge without an escort after colonoscopy is allowed in some states, without data on its safety.",
+    sources: ["mm7-ch44", "barash9-ch32", "barash9-ch33"],
+    related: [
+      "setup-ercp",
+      "setup-pediatric-gi-endoscopy",
+      "setup-panendoscopy",
+      "failed-airway",
+    ],
+  },
+  {
     id: "setup-ercp",
     title: "Endoscopic retrograde cholangiopancreatography (ERCP): case setup",
     aliases: [
@@ -15813,6 +15852,10 @@ export const caseSetups: CaseSetup[] = [
     aliases: [
       "pediatric EGD",
       "pediatric colonoscopy",
+      // M-16: the plain terms too, so a child's "EGD" keeps this page (byAge) and an adult's finds the adult page.
+      "EGD",
+      "colonoscopy",
+      "upper endoscopy",
       "endoscopy sedation child",
       "PEG placement child",
       "variceal banding child",
