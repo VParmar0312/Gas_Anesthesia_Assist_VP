@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-08, eighty-sixth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-08, eighty-eighth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -45,6 +45,10 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 (`ops/audits/2026-12-07-plugin-audit.md`). New rows: B-37–B-42 (performance; before numbers in each row), L-18–L-26
 (security; high: L-18 de-identifier name shapes, L-20 app lock before the persistent ACGME session). Review notes in
 `ops/THREAT-MODEL.md` §5. Rerun `ops/prompts/PLUGIN-AUDIT.md` in a new session once the plugins show.
+
+**Eighty-seventh and eighty-eighth runs (8 Dec, one session; the 87th prompt was followed by the 88th before its records were written; no owner input, no feedback issues):**
+- M-08b in progress: curated checklists for cystoscopy (25 items, 3 differences; Jaffe 6e 9.0, M&M 7e ch 32; a50cdab), hysterectomy for benign disease (28 items, 2 differences: which epidural, gabapentin; Jaffe 6e 8.2, M&M 7e ch 48 and 32; 88c210a), laparoscopic bariatric surgery (31 items, 2 differences: rapid sequence, tidal volume 10–12 mL/kg IBW vs 6–8 mL/kg PBW; Jaffe 6e 7.7, Barash 9e ch 45 registered as `barash9-ch45`, pages 69–120 of Drive file `3775_`; ce7bc02) and shoulder arthroplasty (31 items, 2 differences: block choice, lowering blood pressure; Jaffe 6e 10.2, M&M 7e ch 38, whose shoulder section is at the start of Drive file `1302_`, not in `1145_`; 5b35612). Nineteen curated checklists. TESTFLIGHT-REVIEW 148–151. Left in M-08b: ureteroscopy, cataract and vitrectomy.
+- No existing clinical wording changed. Checks: npm ci exit 0; 688/688 tests, e2e 12/12, render check of the four pages 0 errors with the checklist and the "sources differ" line present.
 
 **Eighty-sixth run (8 Dec; no owner input, no feedback issues):**
 - M-08a done: curated checklists for open or laparoscopic colectomy (34 items, 4 differences: thoracic epidural after laparoscopy, NSAIDs and the anastomosis, chewing gum, fluids; Jaffe 6e 7.4, M&M 7e ch 48 (Drive file `1790_`), registered as `mm7-ch48`; 4e78420) and laparoscopic hysterectomy (32 items, 3 differences: insufflation pressure, preventing bradycardia, anesthetic and PONV; Jaffe 6e 8.4, Barash 9e ch 44 (Drive file `3775_`, pages 23–68); dcdfbb6). Fifteen curated checklists in all. TESTFLIGHT-REVIEW 146–147.
@@ -164,12 +168,12 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 **Owner side, in progress:** GAS2-20 (Anthropic); GAS2-27 (unlabeled frames); the textbook upload. Do not ask.
 **Content review:** `ops/TESTFLIGHT-REVIEW.md` (137 items).
 
-## 3. Starting checks (expected 2026-12-08, end of the eighty-sixth run)
+## 3. Starting checks (expected 2026-12-08, end of the eighty-eighth run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 684 of 684 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 688 of 688 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
@@ -184,10 +188,10 @@ npm run eval:board             # 42/42 identifiers, 41/41 procedure words (set 1
 # negation set (E-06o): tests/negation-golden.test.ts, 24 of 24 all fields (tuned; first run 6 of 24; one answer changed by E-06p)
 # negation held-out set (E-06p): tests/fixtures/negation-heldout.json, 24 of 24 (tuned; first run 6 of 24)
 # plan-form fill (W-07): tests/plan-form-golden.test.ts, set 1 16/16, held-out 9/12 (first run 8/12), held-out 2 15/16 (first run 13/16)
-npm run readability            # W-14: 645 pages, 13408 blocks, 0 over 40 words (the test fails on any); Y-05 FK grade all 10.5
+npm run readability            # W-14: 645 pages, 13406 blocks, 0 over 40 words (the test fails on any); Y-05 FK grade all 10.5
 # Y-05 lines (repo root, after export; slow, run in the background): node scripts/line-audit.js expo/dist <blocks.json from npm run readability -- --json> <out.json>  # 643 pages: 5,009 of 13,338 over 2 lines
 cd ..
-python3 scripts/ledger.py summary   # 396 / 678 (8 Dec, 86th run; M-08a done, M-08b next in M)
+python3 scripts/ledger.py summary   # 396 / 678 (8 Dec, 88th run; M-08b in progress)
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```

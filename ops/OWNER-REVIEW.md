@@ -43,6 +43,10 @@ Owner, 6 Dec 2026: EAS is done (D-42); the Anthropic back end (GAS2-20) is in pr
    use the web preview or "Gas (dev)" after sessions and TestFlight every 1–2 weeks. Builds show their commit under
    Today → Preferences, backups & about → About this build. Send feedback with the GitHub "App feedback" form.
 
+   **87th–88th runs:** written checklists for cystoscopy, hysterectomy, laparoscopic bariatric surgery and shoulder
+   arthroplasty (nineteen cases now). TestFlight review 148–151 list where the books disagree (bariatric tidal volume
+   10–12 mL/kg ideal weight vs 6–8 mL/kg predicted weight, rapid sequence for every obese patient or case by case,
+   lumbar vs thoracic epidural for abdominal hysterectomy). No new questions; the web preview is enough.
    **86th run:** written checklists for colectomy and laparoscopic hysterectomy (fifteen cases now; M-08a done, more
    cases in M-08b). TestFlight review 146–147 list where the books disagree (thoracic epidural after laparoscopy,
    chewing gum, insufflation pressure 14–22 vs 15 mm Hg). No new questions; the web preview is enough.
