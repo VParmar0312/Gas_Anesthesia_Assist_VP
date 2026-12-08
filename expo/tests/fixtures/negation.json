@@ -1,5 +1,5 @@
 {
- "about": "E-06o (D-09): 24 synthetic plan sentences written on 2026-12-07 (75th run) with their answers before any negation rule was written, to measure whether a negated mention (no, not needed, without, declined, refused) fills an ACGME field. Fields: anesthesia, vascularAccess, airwayTechniques, monitoring. No real patients or staff. 'LMA if needed' counts as planned (the resident plans for it).",
+ "about": "E-06o (D-09): 24 synthetic plan sentences written on 2026-12-07 (75th run) with their answers before any negation rule was written, to measure whether a negated mention (no, not needed, without, declined, refused) fills an ACGME field. Fields: anesthesia, vascularAccess, airwayTechniques, monitoring. No real patients or staff. 'LMA if needed' was answered as planned when the set was written; since E-06p (2026-12-08, 81st run) a conditional fills nothing, so that one answer changed (airway empty), see negation-heldout.json and ops/OWNER-REVIEW GAS2-31.",
  "cases": [
   {
    "text": "TKA under spinal with adductor canal block. A-line not needed. 70 yo ASA 3.",
@@ -232,9 +232,7 @@
     "MAC / sedation"
    ],
    "vascularAccess": [],
-   "airwayTechniques": [
-    "Supraglottic airway"
-   ],
+   "airwayTechniques": [],
    "monitoring": []
   },
   {

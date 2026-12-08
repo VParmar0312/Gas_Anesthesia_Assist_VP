@@ -143,7 +143,7 @@ const MAC =
 // E-06l: anatomic words that also name a block (femoral neck fracture, saphenous vein harvest, axillary node dissection,
 // popliteal bypass) count only when "block" or "catheter" follows within three words; the rest are block names only.
 const BLOCK =
-  /\b(?:interscalene|adductor canal|fascia iliaca|peng|ipack|erector spinae|esp blocks?|pecs|ql blocks?|tap blocks?|transversus abdominis(?: plane)?|rectus sheath|ankle blocks?|(?:peripheral )?nerve blocks?|regional blocks?|(?:supraclavicular|infraclavicular|axillary|femoral|saphenous|sciatic|popliteal|paravertebral|serratus|quadratus lumborum|cervical plexus)(?=(?:[\s,]+(?:and|or|\+|[a-z-]+)){0,3}?[\s,]+(?:blocks?|catheters?)\b))\b/gi;
+  /\b(?:interscalene|adductor canal|fascia iliaca|peng|ipack|erector spinae|esp blocks?|pecs|ql blocks?|tap blocks?|transversus abdominis(?: plane)?|rectus sheath|ankle blocks?|(?:peripheral )?nerve blocks?|regional blocks?|(?:supraclavicular|infraclavicular|axillary|femoral|saphenous|sciatic|popliteal|paravertebral|serratus|quadratus lumborum|cervical plexus)(?:(?:[\s,]+(?:and|or|\+|[a-z-]+)){0,3}?[\s,]+(?:blocks?|catheters?)\b))\b/gi;
 
 // E-06j: a delivery or cesarean named only as history ("PPH after vaginal delivery", "s/p cesarean") is not the case's
 // category; the obstetric rules skip a match preceded by after, following, s/p, status post or post.
@@ -229,7 +229,7 @@ const MONITORING: Rule<string>[] = [
  * asked for on the screen; a false one reaches the ACGME form, so this errs toward leaving a field out.
  */
 const NEG_BEFORE =
-  /\b(?:no|not|without|declined?|refused?|refuses|avoid(?:ing)?)\s+(?:[\w/+-]+\s+){0,2}$/i;
+  /\b(?:no|not|without|declined?|refused?|refuses|avoid(?:ing)?|no need for|(?:won't|will not|don't|do not|doesn't|does not) need|skip(?:ping)?|hold(?:ing)? off on|forgo(?:ing)?|omit(?:ting)?)\s+(?:[\w/+-]+\s+){0,2}$/i;
 const NEG_AFTER =
   /^\s*(?:(?:is|was|were|are)\s+)?(?:not\s+(?:needed|required|indicated|planned|necessary|placed|used|available|done)|declined|refused|unavailable|deferred)\b/i;
 
@@ -243,14 +243,38 @@ export function negated(text: string, start: number, end: number): boolean {
   return NEG_AFTER.test(text.slice(end).split(/[.;:,\n!?)]/)[0]);
 }
 
-/** The first match of `re` in `text` that the text does not rule out (E-06o). */
+/**
+ * E-06p: a conditional or standby mention ("LMA if needed", "a-line only if hypotensive", "TEE on standby", "video
+ * laryngoscope prn", "convert to GA if the block fails", "consider an a-line") does not fill an ACGME field: it usually
+ * does not happen, and a false entry reaches the form (ops/OWNER-REVIEW.md GAS2-31). Read in the mention's own clause:
+ * the condition follows within two words, or a hedge stands at most three words before. Only the ACGME fields use
+ * this; the plan form keeps "phenylephrine prn" as part of the plan.
+ */
+const COND_AFTER =
+  /^\s*(?:[\w/-]+\s+){0,2}?(?:(?:only\s+)?(?:if|unless|when needed)\b|as (?:a )?back-?up\b|as needed\b|prn\b|on standby\b|standby\b|in reserve\b|available\b|ready\b)/i;
+const COND_BEFORE =
+  /\b(?:consider(?:ing)?|possible|possibly|potential(?:ly)?|may need|might need|back-?up|standby|convert(?:ing)? to|conversion to)\s+(?:[\w/+-]+\s+){0,3}$/i;
+
+export function conditional(text: string, start: number, end: number): boolean {
+  const before =
+    text
+      .slice(0, start)
+      .split(/[.;:,\n!?(]/)
+      .pop() ?? "";
+  if (COND_BEFORE.test(before)) return true;
+  return COND_AFTER.test(text.slice(end).split(/[.;:,\n!?)]/)[0]);
+}
+
+/** The first match of `re` in `text` that the text does not rule out (E-06o) or make conditional (E-06p). */
 function live(re: RegExp, text: string): RegExpExecArray | null {
   const g = new RegExp(
     re.source,
     re.flags.includes("g") ? re.flags : `${re.flags}g`,
   );
   for (let m = g.exec(text); m; m = g.exec(text)) {
-    if (!negated(text, m.index, m.index + m[0].length)) return m;
+    const end = m.index + m[0].length;
+    if (!negated(text, m.index, end) && !conditional(text, m.index, end))
+      return m;
     if (m[0] === "") g.lastIndex++;
   }
   return null;
