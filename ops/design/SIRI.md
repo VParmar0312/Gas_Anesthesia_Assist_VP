@@ -91,8 +91,23 @@ Effect on the design: Gas needs 4 App Shortcuts (log, repeat, open, ask; §1–�
 example phrase in §2 already says "in Gas" and has at most one parameter (the entry or block name). The free-text case
 description is not a phrase parameter: the intent asks for it with an `IntentDialog` after the shortcut starts.
 
-**Still to verify:** the file protection class for the App Group file the intent writes (complete protection, §3;
-the Data Protection pages were not read); and which parts of a Siri request Apple processes on its servers. Apple's Siri privacy page is on www.apple.com, which this cloud environment's
+**Locked phone (confirmed 2026-12-08):**
+
+| Fact | Source |
+|---|---|
+| `authenticationPolicy` defaults to `alwaysAllowed`: the intent runs without authentication, including when the device is locked; `requiresLocalDeviceAuthentication` requires the person to unlock the device | https://developer.apple.com/documentation/appintents/appintent/authenticationpolicy ; https://developer.apple.com/documentation/appintents/intentauthenticationpolicy |
+| `FileProtectionType.complete`: the file cannot be read from or written to while the device is locked or booting | https://developer.apple.com/documentation/foundation/fileprotectiontype/complete |
+| `completeUnlessOpen`: can be created while locked, but once closed cannot be opened again until the device is unlocked | https://developer.apple.com/documentation/foundation/fileprotectiontype/completeunlessopen |
+
+Effect on the design: with the default policy, "Log a case in Gas" said to a locked phone would fail to write the
+complete-protection file of §3. The log, repeat and count intents (B-29d, B-29e, B-29g) therefore set
+`authenticationPolicy = .requiresLocalDeviceAuthentication`: Siri asks the resident to unlock, the file keeps complete
+protection, and case counts are never spoken from a locked phone. "Open … in Gas" (B-29f) opens the app, which
+unlocks anyway. (`completeUnlessOpen` would allow a locked write, but leaves raw case text on a device someone else
+may be holding; not chosen.)
+
+**Still to verify:** which parts of a Siri request Apple processes on its servers (Apple's Siri privacy page is on
+www.apple.com, refused in this environment). Apple's Siri privacy page is on www.apple.com, which this cloud environment's
 proxy refuses; it needs that host in the research environment or a session on the owner's Mac.
 
 ## 7. Risks
