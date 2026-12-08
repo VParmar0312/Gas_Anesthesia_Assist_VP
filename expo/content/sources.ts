@@ -1607,7 +1607,7 @@ Object.assign(sources, {
     url: "",
     checked: "2026-12-07",
     scope:
-      "Pneumoperitoneum physiology and limits (12–15 mm Hg), orogastric decompression before trocars, bradycardia on insufflation, endobronchial migration, capnothorax and CO₂ embolism recognition and treatment, positioning injuries",
+      "Pneumoperitoneum physiology and limits (12–15 mm Hg), orogastric decompression before trocars, bradycardia on insufflation, endobronchial migration, capnothorax and CO₂ embolism recognition and treatment, positioning injuries; robotic surgery access and undocking, steep Trendelenburg compliance and intraocular pressure, ventilation modes and PEEP, subcutaneous emphysema (read 8 Dec 2026)",
   },
   "hadzic2-ch33e": {
     id: "hadzic2-ch33e",

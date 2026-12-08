@@ -2821,6 +2821,197 @@ const colectomy: CaseChecklist = {
   ],
 };
 
+const J84 = "jaffe6-8.4";
+
+/**
+ * M-08a: laparoscopic hysterectomy, from Jaffe 6e 8.4 and Barash 9e ch 44 (laparoscopic and robotic surgery),
+ * read 8 Dec 2026.
+ */
+const lapHysterectomy: CaseChecklist = {
+  setupId: "setup-lap-hysterectomy",
+  curated: true,
+  phases: [
+    {
+      phase: "Before you go in",
+      items: [
+        {
+          text: "Abnormal bleeding can cause severe anemia: Hb/Hct, electrolytes, type and screen or cross (especially if anemic).",
+          sources: [J84],
+        },
+        {
+          text: "Advanced lung or heart disease and diaphragmatic hernia tolerate pneumoperitoneum and steep tilt poorly; high BMI makes steep Trendelenburg harder.",
+          sources: [J84, B44],
+        },
+        {
+          text: "Glaucoma, diabetes, atherosclerosis, cerebrovascular disease or intracranial tumor: long steep head-down raises intraocular pressure and can cause cerebral edema.",
+          sources: [B44],
+        },
+        {
+          text: "Prior pelvic or abdominal surgery, endometriosis or PID may force conversion to laparotomy.",
+          sources: [J84],
+        },
+        {
+          text: "Midazolam 1–2 mg IV; acetaminophen 650–1000 mg, gabapentin 300–600 mg and/or celecoxib 400 mg PO; aprepitant 40 mg for severe PONV history.",
+          sources: [J84],
+        },
+        {
+          text: "Normal fasting rules; mechanical bowel prep is not advised.",
+          sources: [J84],
+        },
+      ],
+    },
+    {
+      phase: "Room and drugs",
+      items: [
+        {
+          text: "IV 18–16 gauge × 1–2, placed before the arms are tucked; balanced salt 2–6 mL/kg/h.",
+          sources: [J84],
+        },
+        {
+          text: "Foley catheter; OG or NG tube to empty the stomach before the first trocar.",
+          sources: [J84, B44],
+        },
+        {
+          text: "Atropine 0.5 mg and glycopyrrolate 0.2–0.4 mg ready for insufflation bradycardia.",
+          sources: [J84],
+        },
+        {
+          text: "Invasive monitoring only for significant heart or lung disease; CVP is unreliable in steep Trendelenburg.",
+          sources: [B44],
+        },
+        {
+          text: "Ask the surgeon about expected blood loss: usually small, but it can be large.",
+          sources: [J84],
+        },
+      ],
+    },
+    {
+      phase: "Induction",
+      items: [
+        {
+          text: "GETA with full relaxation for the first trocar.",
+          sources: [J84, B44],
+        },
+        {
+          text: "Tape the tube securely and pad the face: robotic arms sit above the head.",
+          sources: [B44],
+        },
+        {
+          text: "Lithotomy in stirrups: limit hip abduction and external rotation; pad knees, heels and tucked hands.",
+          sources: [J84],
+        },
+        {
+          text: "After tilt and insufflation, recheck the tube: the carina moves up and the tube can go endobronchial.",
+          sources: [B44],
+        },
+        {
+          text: "Entry is the riskiest step: over half of bowel and major vessel injuries happen at the first port.",
+          sources: [J84],
+        },
+      ],
+    },
+    {
+      phase: "During the case",
+      items: [
+        {
+          text: "Insufflation can cause profound vagal bradycardia or asystole: stop, release the pneumoperitoneum, and give atropine or glycopyrrolate if it persists.",
+          sources: [J84, B44],
+        },
+        {
+          text: "Steep tilt with pneumoperitoneum can nearly halve compliance: peak pressure rises on volume control, tidal volume falls on pressure control; add PEEP.",
+          sources: [B44],
+        },
+        {
+          text: "Rising ETCO₂: raise minute ventilation; sudden unexplained hypercarbia suggests subcutaneous emphysema.",
+          sources: [B44],
+        },
+        {
+          text: "High airway pressure, hypoxia and hypotension: think tension capnothorax; desufflate, PEEP; needle or chest tube if severe.",
+          sources: [B44],
+        },
+        {
+          text: "Refractory hypotension: desufflate, level the table, and look for bleeding or capnothorax.",
+          sources: [B44],
+        },
+        {
+          text: "Count irrigation and hydrodissection fluid in and out: absorbed volume can cause overload.",
+          sources: [J84],
+        },
+        {
+          text: "Deep block needs train-of-four monitoring even with the arms tucked; reverse fully.",
+          sources: [B44],
+        },
+        {
+          text: "Chronic pain: ketamine 0.5 mg/kg then 5 mcg/kg/min.",
+          sources: [J84],
+        },
+        {
+          text: "In a crisis, undock the robotic arms from the trocars before moving the patient.",
+          sources: [B44],
+        },
+      ],
+    },
+    {
+      phase: "Emergence",
+      items: [
+        {
+          text: "Standard emergence; dexamethasone and ondansetron, because PONV risk is very high.",
+          sources: [J84],
+        },
+        {
+          text: "Obese or COPD patients clear CO₂ slowly: keep ventilating if hypercarbia persists.",
+          sources: [B44],
+        },
+        {
+          text: "Phenazopyridine before culdoplasty shows ureteral jets at cystoscopy.",
+          sources: [J84],
+        },
+      ],
+    },
+    {
+      phase: "After the case",
+      items: [
+        {
+          text: "Ketorolac 15–30 mg IV at closing ± local anesthetic in the wounds; acetaminophen 1000 mg every 8 h.",
+          sources: [J84],
+        },
+        {
+          text: "Ibuprofen 200–800 mg every 6 h; hydromorphone 0.2–0.5 mg IV for breakthrough pain.",
+          sources: [J84],
+        },
+        {
+          text: "Shoulder pain from diaphragmatic irritation is common.",
+          sources: [J84],
+        },
+        {
+          text: "Bowel or bladder injury may show only after surgery; VTE prophylaxis; early feeding, Foley out and walking.",
+          sources: [J84],
+        },
+      ],
+    },
+  ],
+  differences: [
+    {
+      topic: "Insufflation pressure",
+      detail:
+        "Jaffe 6e 8.4 quotes 14–22 mm Hg. Barash 9e ch 44: at 15 mm Hg the IVC is compressed and cardiac output falls; pressure over 15 mm Hg is a risk factor for subcutaneous emphysema.",
+      sources: [J84, B44],
+    },
+    {
+      topic: "Preventing bradycardia",
+      detail:
+        "Jaffe 6e 8.4: treat persistent or severe bradycardia with atropine 0.5 mg or glycopyrrolate 0.2–0.4 mg. Barash 9e ch 44: slower insufflation, lower pressure and glycopyrrolate beforehand can prevent it.",
+      sources: [J84, B44],
+    },
+    {
+      topic: "Anesthetic and PONV",
+      detail:
+        "Jaffe 6e 8.4: standard maintenance with dexamethasone, ondansetron and aprepitant for a severe history. Barash 9e ch 44: propofol TIVA is an alternative with a PONV history, though not proven better than volatiles.",
+      sources: [J84, B44],
+    },
+  ],
+};
+
 const curated: CaseChecklist[] = [
   cesarean,
   lapChole,
@@ -2836,6 +3027,7 @@ const curated: CaseChecklist[] = [
   turp,
   pediatricHernia,
   colectomy,
+  lapHysterectomy,
 ];
 
 /** Split text into clauses at semicolons and sentence ends, but never inside parentheses. */

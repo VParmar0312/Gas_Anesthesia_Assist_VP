@@ -517,3 +517,26 @@ test("M-08a: colectomy checklist reads Jaffe 7.4 with M&M ch 48 and shows where 
   );
   for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
 });
+
+test("M-08a: laparoscopic hysterectomy checklist reads Jaffe 8.4 with Barash ch 44 and shows where they differ", () => {
+  const c = checklistFor("setup-lap-hysterectomy")!;
+  assert.equal(c.curated, true);
+  const items = c.phases.flatMap((p) => p.items);
+  assert.equal(items.length, 32);
+  const all = items.map((i) => i.text).join("\n");
+  for (const must of [
+    /empty the stomach before the first trocar/,
+    /endobronchial/,
+    /tension capnothorax/,
+    /undock the robotic arms/,
+    /Shoulder pain/,
+  ])
+    assert.match(all, must);
+  const cited = new Set(items.flatMap((i) => i.sources));
+  for (const id of ["jaffe6-8.4", "barash9-ch44"]) assert.ok(cited.has(id), id);
+  assert.deepEqual(
+    c.differences.map((d) => d.topic),
+    ["Insufflation pressure", "Preventing bradycardia", "Anesthetic and PONV"],
+  );
+  for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
+});
