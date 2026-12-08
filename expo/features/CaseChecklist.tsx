@@ -173,7 +173,11 @@ export default function CaseChecklistView({
         deep ? (
           <Panel
             title="Where the sources differ"
-            subtitle="Check before you rely on one number"
+            subtitle={
+              list.differences.some((d) => d.adopted)
+                ? "What Gas follows, and the evidence for it"
+                : "Check before you rely on one number"
+            }
             tone="amber"
             icon="book"
           >
@@ -181,6 +185,20 @@ export default function CaseChecklistView({
               <React.Fragment key={d.topic}>
                 <Txt bold>{d.topic}</Txt>
                 <Highlighted text={d.detail} tone="amber" size={14} />
+                {d.adopted ? (
+                  <>
+                    <Txt bold size={14}>
+                      Gas follows
+                    </Txt>
+                    <Highlighted text={d.adopted.text} tone="green" size={14} />
+                    <Txt muted size={13}>
+                      {d.adopted.why}
+                    </Txt>
+                    <Txt muted size={12}>
+                      {citeList(d.adopted.sources)}
+                    </Txt>
+                  </>
+                ) : null}
               </React.Fragment>
             ))}
           </Panel>
@@ -188,7 +206,11 @@ export default function CaseChecklistView({
           <Txt muted size={13}>
             {`The sources differ on ${list.differences.length} points (${list.differences
               .map((d) => d.topic.toLowerCase())
-              .join(", ")}); switch to In-depth to see them.`}
+              .join(", ")}); switch to In-depth to see them${
+              list.differences.some((d) => d.adopted)
+                ? " and the view Gas follows"
+                : ""
+            }.`}
           </Txt>
         )
       ) : null}

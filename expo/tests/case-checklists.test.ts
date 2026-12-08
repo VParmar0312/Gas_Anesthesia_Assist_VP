@@ -100,7 +100,7 @@ test("cesarean checklist carries the case-specific details the owner asked for",
     /bilateral T4/,
     /bupivacaine 0\.75% 11–12 mg/,
     /morphine 0\.1–0\.15 mg/,
-    /0\.3 units\/min without labor oxytocin, 0\.6 units\/min after/,
+    /1–2 unit bolus, then about 0\.13–0\.25 units\/min titrated to uterine tone; more after labor oxytocin/,
     /cefazolin 2 g/,
     /azithromycin 500 mg/,
     /sodium citrate 0\.3 M 30 mL/,
@@ -760,4 +760,30 @@ test("M-08c: thyroidectomy checklist reads Jaffe 7.11 with M&M ch 35 and shows w
     ["Thyroid storm drugs", "Checking the cords"],
   );
   for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
+});
+
+test("M-18 (D-52): adopted views on checklist differences are sourced, and their number only grows", () => {
+  const all = curatedChecklists.flatMap((c) => c.differences);
+  const adopted = all.filter((d) => d.adopted);
+  // Ratchet: raise this floor as batches land; the target is every difference (81 on 8 Dec 2026).
+  assert.ok(adopted.length >= 9, `adopted ${adopted.length}`);
+  for (const d of adopted) {
+    const a = d.adopted!;
+    assert.ok(a.text.length > 0 && a.why.length > 0, d.topic);
+    // The adopted view names one of the books that differ, and every citation is registered.
+    assert.ok(
+      a.sources.some((s) => d.sources.includes(s)),
+      `${d.topic}: adopted view cites neither book`,
+    );
+    for (const s of a.sources)
+      assert.ok(sources[s], `${d.topic}: ${s} not registered`);
+    // At least one piece of literature beyond the textbooks supports the choice.
+    assert.ok(
+      a.sources.some(
+        (s) => s.startsWith("lit-") && /doi\.org|pubmed/.test(sources[s].url),
+      ),
+      d.topic,
+    );
+    for (const t of [a.text, a.why]) assert.ok(t.split(/\s+/).length <= 45, t);
+  }
 });

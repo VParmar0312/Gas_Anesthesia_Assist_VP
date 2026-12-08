@@ -2035,3 +2035,93 @@ sources["mm7-ch46"] = {
   scope:
     "Paravertebral coverage T10–L2 for inguinal hernia repair and its complications; transversus abdominis plane block (subcostal, ilioinguinal and iliohypogastric nerves, about 30 mL under ultrasound, supplementation for peritoneal traction, peritoneal and bowel puncture); rectus sheath block for umbilical hernia",
 };
+sources["lit-ross2016"] = {
+  id: "lit-ross2016",
+  title:
+    "Ross DS, Burch HB, Cooper DS, et al. 2016 American Thyroid Association guidelines for diagnosis and management of hyperthyroidism and other causes of thyrotoxicosis. Thyroid 2016;26(10):1343–1421. PMID 27521067",
+  version: "Ross et al., Thyroid 2016",
+  url: "https://doi.org/10.1089/thy.2016.0229",
+  checked: "2026-12-08",
+  scope:
+    "Specialty guideline for thyrotoxicosis, including thyroid storm; cited for the adopted thyroid storm regimen (M-18, D-52)",
+};
+sources["lit-fu2002"] = {
+  id: "lit-fu2002",
+  title:
+    "Fu AD, McDonald HR, Eliott D, et al. Complications of general anesthesia using nitrous oxide in eyes with preexisting gas bubbles. Retina 2002;22(5):569–574. PMID 12441721",
+  version: "Fu et al., Retina 2002",
+  url: "https://doi.org/10.1097/00006982-200210000-00006",
+  checked: "2026-12-08",
+  scope:
+    "Five eyes given N₂O with a gas bubble of 40–90%: four ended 20/200 or worse, three with no light perception (M-18, D-52)",
+};
+sources["lit-probese2019"] = {
+  id: "lit-probese2019",
+  title:
+    "Writing Committee for the PROBESE Collaborative Group. Effect of intraoperative high PEEP with recruitment maneuvers vs low PEEP on postoperative pulmonary complications in obese patients: a randomized clinical trial. JAMA 2019;321(23):2292–2305. PMID 31157366",
+  version: "PROBESE, JAMA 2019",
+  url: "https://doi.org/10.1001/jama.2019.7505",
+  checked: "2026-12-08",
+  scope:
+    "2,013 patients with BMI ≥ 35, all ventilated at 7 mL/kg predicted body weight; high PEEP with recruitment did not reduce pulmonary complications but halved intraoperative hypoxemia (5.0% vs 13.6%) (M-18, D-52)",
+};
+sources["lit-lederman2019"] = {
+  id: "lit-lederman2019",
+  title:
+    "Lederman D, Easwar J, Feldman J, Shapiro V. Anesthetic considerations for lung resection: preoperative assessment, intraoperative challenges and postoperative analgesia. Ann Transl Med 2019;7(15):356. PMID 31516902",
+  version: "Lederman et al., Ann Transl Med 2019",
+  url: "https://doi.org/10.21037/atm.2019.03.67",
+  checked: "2026-12-08",
+  scope:
+    "Review: protective one-lung ventilation uses small tidal volumes, PEEP, low peak and plateau pressures and a low inspired oxygen fraction (M-18, D-52)",
+};
+sources["lit-relief2018"] = {
+  id: "lit-relief2018",
+  title:
+    "Myles PS, Bellomo R, Corcoran T, et al. Restrictive versus liberal fluid therapy for major abdominal surgery. N Engl J Med 2018;378(24):2263–2274. PMID 29742967",
+  version: "RELIEF, N Engl J Med 2018",
+  url: "https://doi.org/10.1056/NEJMoa1801601",
+  checked: "2026-12-08",
+  scope:
+    "3,000 high-risk patients: restrictive fluid gave no better disability-free survival at 1 year and more acute kidney injury (8.6% vs 5.0%) (M-18, D-52)",
+};
+sources["lit-regain2021"] = {
+  id: "lit-regain2021",
+  title:
+    "Neuman MD, Feng R, Carson JL, et al. Spinal anesthesia or general anesthesia for hip surgery in older adults. N Engl J Med 2021;385(22):2025–2035. PMID 34623788",
+  version: "REGAIN, N Engl J Med 2021",
+  url: "https://doi.org/10.1056/NEJMoa2113514",
+  checked: "2026-12-08",
+  scope:
+    "1,600 patients aged 50 or older: death or inability to walk at 60 days 18.5% spinal vs 18.0% general; delirium 20.5% vs 19.7% (M-18, D-52)",
+};
+sources["lit-cote1995"] = {
+  id: "lit-cote1995",
+  title:
+    "Coté CJ, Zaslavsky A, Downes JJ, et al. Postoperative apnea in former preterm infants after inguinal herniorrhaphy: a combined analysis. Anesthesiology 1995;82(4):809–822. PMID 7717551",
+  version: "Coté et al., Anesthesiology 1995",
+  url: "https://doi.org/10.1097/00000542-199504000-00002",
+  checked: "2026-12-08",
+  scope:
+    "Apnea risk not below 1% (95% confidence) until 56 weeks postconceptual age at 32 weeks' gestation or 54 weeks at 35 weeks; anemia a risk factor (M-18, D-52)",
+};
+sources["lit-heesen2019"] = {
+  id: "lit-heesen2019",
+  title:
+    "Heesen M, Carvalho B, Carvalho JCA, et al. International consensus statement on the use of uterotonic agents during caesarean section. Anaesthesia 2019;74(10):1305–1319. PMID 31347151",
+  version: "Heesen et al., Anaesthesia 2019",
+  url: "https://doi.org/10.1111/anae.14757",
+  checked: "2026-12-08",
+  scope:
+    "Small initial oxytocin bolus then a titrated infusion; standard doses are higher than required; intrapartum cesarean needs more (M-18, D-52)",
+};
+sources["lit-woman2017"] = {
+  id: "lit-woman2017",
+  title:
+    "WOMAN Trial Collaborators. Effect of early tranexamic acid administration on mortality, hysterectomy, and other morbidities in women with post-partum haemorrhage (WOMAN): an international, randomised, double-blind, placebo-controlled trial. Lancet 2017;389(10084):2105–2116. PMID 28456509",
+  version: "WOMAN trial, Lancet 2017",
+  url: "https://doi.org/10.1016/S0140-6736(17)30638-4",
+  checked: "2026-12-08",
+  scope:
+    "1 g IV tranexamic acid, a second 1 g if bleeding continued after 30 min or restarted within 24 h; death from bleeding 1.5% vs 1.9% (M-18, D-52)",
+};

@@ -7,6 +7,7 @@
  * back to generic prompts.
  */
 import { CaseSetup, caseSetups } from "./caseSetups";
+import { sources } from "./sources";
 
 export interface ChecklistItem {
   text: string;
@@ -16,10 +17,23 @@ export interface ChecklistPhase {
   phase: string;
   items: ChecklistItem[];
 }
+/**
+ * M-18 (D-52): the view Gas follows where the textbooks differ, chosen because contemporary literature supports it
+ * (or, where the evidence is equivocal, because it is the more specialized book). Shown with its citations.
+ */
+export interface AdoptedView {
+  /** What Gas follows, in one sentence. */
+  text: string;
+  /** The evidence for it, in one sentence. */
+  why: string;
+  /** The adopted book first, then the literature. Every id is registered in content/sources.ts. */
+  sources: string[];
+}
 export interface SourceDifference {
   topic: string;
   detail: string;
   sources: string[];
+  adopted?: AdoptedView;
 }
 export interface CaseChecklist {
   setupId: string;
@@ -151,8 +165,8 @@ const cesarean: CaseChecklist = {
       phase: "After delivery",
       items: [
         {
-          text: "Oxytocin infusion: 0.3 units/min without labor oxytocin, 0.6 units/min after labor oxytocin, up to 0.9 units/min for atony; avoid large boluses (hypotension).",
-          sources: [C37, J],
+          text: "Oxytocin: 1–2 unit bolus, then about 0.13–0.25 units/min titrated to uterine tone; more after labor oxytocin or for atony; avoid large boluses (hypotension).",
+          sources: [J, C37, "lit-heesen2019"],
         },
         {
           text: "Atony: methylergonovine 0.2 mg IM (relatively contraindicated in hypertension, preeclampsia, vascular and ischemic heart disease); carboprost 0.25 mg IM, repeat every 15–90 min up to 8 doses (can cause bronchospasm).",
@@ -202,12 +216,22 @@ const cesarean: CaseChecklist = {
       detail:
         "Jaffe 6e: 1–2 unit bolus and 30 units/L at 250–500 mL/h (about 0.13–0.25 units/min). Chestnut 6e Box 37.4: 0.3 units/min, 0.6 after labor oxytocin, up to 0.9. The checklist shows Chestnut's protocol.",
       sources: [J, C37],
+      adopted: {
+        text: "Jaffe: 1–2 unit bolus, then about 0.13–0.25 units/min titrated to uterine tone; more after labor oxytocin or if tone stays poor.",
+        why: "The international consensus on uterotonics at cesarean recommends a small bolus and a titrated infusion, notes that standard doses are higher than needed, and says intrapartum cesareans need more.",
+        sources: ["jaffe6-8.3", "lit-heesen2019", "chestnut6-ch37"],
+      },
     },
     {
       topic: "Tranexamic acid",
       detail:
         "Jaffe 6e: 10 mg/kg when blood loss exceeds 1000 mL. Chestnut 6e: 1 g over 10 min, repeated once after 30 min if bleeding continues; no continuous infusion and no higher doses.",
       sources: [J, C37],
+      adopted: {
+        text: "Chestnut: 1 g IV over 10 min, then a second 1 g after 30 min if bleeding continues.",
+        why: "This is the WOMAN trial regimen (20,060 women): death from bleeding fell from 1.9% to 1.5%, most when tranexamic acid was given within 3 h of birth.",
+        sources: ["chestnut6-ch37", "lit-woman2017"],
+      },
     },
     {
       topic: "Phenylephrine boluses",
@@ -861,6 +885,11 @@ const hipFracture: CaseChecklist = {
       detail:
         "M&M 7e ch 38: a meta-analysis of 15 trials found less DVT and lower 1-month mortality with regional anesthesia, gone by 3 months; a New York database of over 50,000 patients found no 30-day mortality difference but a slightly shorter stay; a multicenter study found no difference in 60-day mortality or delirium between spinal and GA. Jaffe 6e (lower-extremity considerations) favors regional in trauma to follow mental status, keep airway reflexes and lower blood loss, and GA for combative patients, several procedures or cases over 2 h.",
       sources: [MM38, J106],
+      adopted: {
+        text: "M&M: spinal or general anesthesia, chosen for the patient; outcomes are the same.",
+        why: "In REGAIN (1,600 patients aged 50 or older), spinal was not superior to general anesthesia for death or inability to walk at 60 days (18.5% vs 18.0%) or for delirium (20.5% vs 19.7%).",
+        sources: ["mm7-ch38", "lit-regain2021"],
+      },
     },
     {
       topic: "Continuous fascia iliaca block",
@@ -1589,6 +1618,11 @@ const vats: CaseChecklist = {
       detail:
         "Jaffe 6e 5.0: FiO₂ 1.0 at the start of one-lung ventilation to speed collapse, O₂ 60–100% for maintenance. M&M 7e ch 25: a lower FiO₂ (50–80%) as part of protective ventilation, given growing evidence of oxygen toxicity; FiO₂ 1.0 is a step for hypoxemia.",
       sources: [J50, MM25],
+      adopted: {
+        text: "M&M: FiO₂ 50–80% during one-lung ventilation; FiO₂ 1.0 only briefly to speed collapse (Jaffe) and again for hypoxemia.",
+        why: "Reviews of lung-protective one-lung ventilation list a low inspired oxygen fraction alongside small tidal volumes, PEEP and low airway pressures.",
+        sources: ["mm7-ch25", "jaffe6-5.0", "lit-lederman2019"],
+      },
     },
     {
       topic: "Venous access",
@@ -2594,6 +2628,11 @@ const pediatricHernia: CaseChecklist = {
       detail:
         "Jaffe 6e 12.5: monitor 12–18 h for premature infants up to 60 weeks and term infants up to 44 weeks postconceptual age. M&M 7e ch 42: defer elective surgery until at least 50 weeks (some say 60); under 50 weeks, oximetry for 12–24 h; 50–60 weeks, at least 2 h of close PACU observation.",
       sources: [J125, MM42],
+      adopted: {
+        text: "Jaffe: monitor 12–18 h after surgery for former premature infants up to 60 weeks and term infants up to 44 weeks postconceptual age.",
+        why: "A combined analysis of 8 studies found apnea risk stays at 1% or more until 54–56 weeks postconceptual age, and later with anemia, so stopping monitoring at 50 weeks is too early.",
+        sources: ["jaffe6-12.5", "lit-cote1995"],
+      },
     },
     {
       topic: "Caudal volume",
@@ -2817,6 +2856,11 @@ const colectomy: CaseChecklist = {
       detail:
         "Jaffe 6e 7.4: balanced salt 5–10 mL/kg/h guided by goal-directed measures. M&M 7e ch 48: excess and restriction both worsen ileus; goal-directed therapy helps most with large fluid shifts or high risk.",
       sources: [J74, MM48],
+      adopted: {
+        text: "M&M: goal-directed, moderately liberal fluid, avoiding both excess and restriction; Jaffe's 5–10 mL/kg/h is a starting range.",
+        why: "In the RELIEF trial (3,000 high-risk abdominal surgery patients), a restrictive regimen gave no better disability-free survival and more acute kidney injury (8.6% vs 5.0%).",
+        sources: ["mm7-ch48", "jaffe6-7.4", "lit-relief2018"],
+      },
     },
   ],
 };
@@ -3446,8 +3490,8 @@ const bariatric: CaseChecklist = {
           sources: [B45, J77],
         },
         {
-          text: "Tidal volume by predicted or ideal body weight (see differences); PEEP with recruitment maneuvers prevents atelectasis.",
-          sources: [J77, B45],
+          text: "Tidal volume 6–8 mL/kg predicted body weight; PEEP with recruitment maneuvers prevents atelectasis (see differences).",
+          sources: [B45, J77, "lit-probese2019"],
         },
         {
           text: "Short-acting opioids (fentanyl, remifentanil 0.05–0.2 mcg/kg/min); dexmedetomidine spares opioid; avoid morphine and hydromorphone.",
@@ -3518,6 +3562,11 @@ const bariatric: CaseChecklist = {
       detail:
         "Jaffe 6e 7.7: 10–12 mL/kg ideal body weight in reverse Trendelenburg. Barash 9e ch 45: 6–8 mL/kg predicted body weight, with PEEP and recruitment maneuvers; larger volumes add pressure without better oxygenation.",
       sources: [J77, B45],
+      adopted: {
+        text: "Barash: 6–8 mL/kg predicted body weight, with PEEP and recruitment maneuvers.",
+        why: "Lung-protective ventilation by predicted weight is the current standard; the largest trial in obese patients (PROBESE, 2,013 patients) ventilated every patient at 7 mL/kg predicted body weight.",
+        sources: ["barash9-ch45", "lit-probese2019"],
+      },
     },
   ],
 };
@@ -4140,6 +4189,11 @@ const retinalSurgery: CaseChecklist = {
       detail:
         "Jaffe 6e 2.0: avoid N₂O for 14 days after air, 30 days after SF₆ and 90 days after C₃F₈. M&M 7e ch 36: avoid it for 5 days after air and 10 days after SF₆, and avoiding N₂O entirely is simplest.",
       sources: [J20, MM36],
+      adopted: {
+        text: "Jaffe: no N₂O for 14 days after air, 30 days after SF₆ and 90 days after C₃F₈, and none while any bubble remains.",
+        why: "Reports of N₂O given with gas still in the eye describe blindness from bubble expansion and high eye pressure; Jaffe also covers C₃F₈, the longest-lasting gas, which M&M omits.",
+        sources: ["jaffe6-2.0", "lit-fu2002"],
+      },
     },
   ],
 };
@@ -4627,6 +4681,11 @@ const thyroidectomy: CaseChecklist = {
       detail:
         "Jaffe 6e 7.11: propylthiouracil 200–250 mg every 4 h, then sodium iodide 1–2.5 g IV at least 1 h later; hydrocortisone 100 mg IV every 8 h; propranolol 0.25–1 mg IV every 5 min or esmolol 50–300 mcg/kg/min. M&M 7e ch 35: esmolol infusion to a heart rate under 100/min; propylthiouracil 250–500 mg every 6 h by mouth or tube, then sodium iodide 1 g IV over 12 h; hydrocortisone 100–200 mg every 8 h.",
       sources: [J711, MM35],
+      adopted: {
+        text: "Jaffe: propylthiouracil 200–250 mg every 4 h, sodium iodide at least 1 h later, hydrocortisone 100 mg IV every 8 h, propranolol or esmolol.",
+        why: "Jaffe's chapter cites the 2016 American Thyroid Association guideline, the current specialty guideline for thyrotoxicosis; both books give iodide only after the synthesis blocker.",
+        sources: ["jaffe6-7.11", "lit-ross2016"],
+      },
     },
     {
       topic: "Checking the cords",
@@ -4752,7 +4811,9 @@ const BOOKS: Record<string, string> = {
 /** "jaffe6-8.3" → "Jaffe 6e 8.3", "chestnut6-ch26-prep" → "Chestnut 6e ch 26", "mm7-ch41" → "M&M 7e ch 41". */
 export function shortCite(id: string): string {
   const m = /^([a-z]+)(\d+)-(ch)?(\d+(?:\.\d+)?[a-z]?)/.exec(id);
-  if (!m || !BOOKS[m[1]]) return id;
+  // M-18: literature sources ("lit-…") carry their short citation, e.g. "Ross et al., Thyroid 2016", in `version`.
+  if (!m || !BOOKS[m[1]])
+    return id.startsWith("lit-") ? (sources[id]?.version ?? id) : id;
   return `${BOOKS[m[1]]} ${m[2]}e ${m[3] ? "ch " : ""}${m[4].toUpperCase()}`;
 }
 
