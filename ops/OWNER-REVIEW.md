@@ -45,7 +45,8 @@ Owner, 6 Dec 2026: EAS is done (D-42); the Anthropic back end (GAS2-20) is in pr
 
    **81st run:** no library block is now longer than 40 words (long sentences split at their list joints; every value
    kept; TestFlight review 133). A plan that says "LMA if needed" or "a-line only if hypotensive" no longer fills those
-   ACGME fields (question GAS2-31 below, default: fill nothing).
+   ACGME fields (question GAS2-31 below, default: fill nothing). Craniotomy for tumor has a written checklist (TestFlight
+   review 134 asks about PaCO₂ targets and an esmolol dose).
    **80th run:** total hip arthroplasty and hip fracture now have written checklists with the places the books differ
    (TestFlight review 130 and 131; 130 asks which epidural bupivacaine strength your service uses, since Jaffe prints
    0.0125%). A case whose plan gives an age under 18 lists Pediatric preparation first, filled in (review 132).
