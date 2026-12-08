@@ -13,7 +13,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  fkGrade,
+  gradeCounts,
   readabilityReport,
+  syllables,
   toolViewBlocks,
   words,
   WORD_LIMIT,
@@ -41,4 +44,14 @@ test("no Tool-view block is over 40 words", () => {
     over.map((b) => `${b.page} · ${b.kind} · ${b.label} (${b.words} words)`),
     [],
   );
+});
+
+test("Y-05 reading level: syllable estimate and Flesch-Kincaid grade", () => {
+  assert.deepEqual(
+    ["cat", "make", "table", "the", "anesthesia", "mg"].map(syllables),
+    [1, 1, 2, 1, 4, 1],
+  );
+  const c = gradeCounts("The cat sat on the mat.");
+  assert.deepEqual(c, { words: 6, sentences: 1, syllables: 6 });
+  assert.equal(Math.round(fkGrade(c) * 100) / 100, -1.45);
 });

@@ -26,6 +26,32 @@ before and after (studio rules §2).
 
 Each finding becomes a ledger row (D-19) with its severity; severity 3–4 are fixed before Phase Z.
 
+### Y-05 report: information density (8 December 2026, 83rd run)
+
+Measured on the web export at 393 × 852 px (iPhone 15 width) by `scripts/line-audit.js`, which renders every library
+page in Tool view, finds each block's text on screen and counts its rendered lines; words and reading level by
+`npm run readability`. Per-page numbers: `ops/design/Y-05-LINES.csv` (blocks, blocks over 2 lines, most lines, most
+words). Measured before the labor epidural page (M-17) was added: 643 pages, 13,346 blocks, 13,338 found on screen.
+
+| Measure | Target | Now |
+|---|---|---|
+| Words per block | ≤ 40 | 0 of 13,380 over (W-14a) |
+| Lines per block at 393 px | ≤ 2 | 5,009 of 13,338 over, on 542 pages: summary key points 478 of 794, Quick lines 601 of 918, At a glance rows 61 of 82, checklist items 3,869 of 11,544 |
+| Reading level (Flesch-Kincaid grade) | none set | 10.5 for all Tool-view text (summary 13.0, Quick 10.5, glance 9.4, checklist 10.6); median block 12.3 |
+
+Lines per block: 1 line 4,617; 2 lines 3,712; 3 lines 2,020; 4 lines 1,237; 5 lines 859; 6 or more 893 (most 10).
+A block that fits in 2 lines has a median of 7 words and 9 words at the 90th centile; the longest 2-line block has 21
+words. So "2 lines or less" at this width means about 9–12 words a bullet, against the 40-word limit. Over 3 lines:
+2,989 blocks; over 4 lines: 1,752. Most over 2 lines: `gas-anticoag-table` (58), `cabg-step-by-step` (57),
+`setup-cabg` (47), `setup-vats` (39), `setup-craniotomy-tumor` (35).
+
+Reading level is reported, not targeted: drug names, units and abbreviations raise the syllable estimate, so the grade
+reads high for any clinical text. It is a trend to watch after rewording.
+
+What it means: every block is short enough to scan, but 38% wrap past two lines on a phone. Bringing them to two lines
+is rewording about 5,000 clinical lines (each with a source and a Corrections row under the additive rule), or a
+different target; the choice is the owner's (ops/OWNER-REVIEW.md, Y-05a).
+
 ## 3. The overhaul (Y-09 to Y-13)
 
 - **Design system v2** (Y-09): type scale (iOS text styles so Dynamic Type works), spacing scale, colour tokens for

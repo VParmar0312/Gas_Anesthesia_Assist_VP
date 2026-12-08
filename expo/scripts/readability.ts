@@ -1,5 +1,6 @@
 /** W-14: prints the Tool-view readability report and the longest blocks (npm run readability [-- --top N]). */
 import {
+  gradeReport,
   readabilityReport,
   toolViewBlocks,
   WORD_LIMIT,
@@ -17,6 +18,9 @@ console.log(
 );
 for (const [k, v] of Object.entries(r.byKind))
   console.log(`  ${k}: ${v.over} of ${v.blocks} over`);
+// Y-05: Flesch-Kincaid grade (pooled text, then the median block); clinical words read high, so watch the trend.
+for (const [k, v] of Object.entries(gradeReport(blocks)))
+  console.log(`  grade level ${k}: ${v.grade} (median block ${v.median})`);
 console.log(`Longest ${top}:`);
 for (const b of [...blocks].sort((a, b) => b.words - a.words).slice(0, top))
   console.log(`  ${b.words} words · ${b.page} · ${b.kind} · ${b.label}`);

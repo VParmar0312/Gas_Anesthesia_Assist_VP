@@ -7,7 +7,14 @@
  */
 import { catalog, cheatSheets } from "./catalog";
 import { checklistFor } from "./caseChecklists";
-import { asPoint, bodyLines, keyPoints, words, WORD_LIMIT } from "./bodyLines";
+import {
+  asPoint,
+  bodyLines,
+  keyPoints,
+  sentences,
+  words,
+  WORD_LIMIT,
+} from "./bodyLines";
 
 export { words, WORD_LIMIT };
 
@@ -102,5 +109,72 @@ export function readabilityReport(blocks: Block[]): ReadabilityReport {
     over: overBlocks.length,
     byKind,
     pagesWithOver: new Set(overBlocks.map((b) => b.page)).size,
+  };
+}
+
+/**
+ * Y-05: reading level. Syllables by vowel groups (a trailing silent "e" drops one; every word has at least one), the
+ * usual estimate for English text. Clinical words and abbreviations make it read high, so it is a trend measure for
+ * Tool view, not a target a clinical page has to meet.
+ */
+export function syllables(word: string): number {
+  const w = word.toLowerCase().replace(/[^a-z]/g, "");
+  if (!w) return 1;
+  const groups = w.match(/[aeiouy]+/g)?.length ?? 0;
+  const silentE = /[^aeiouy]e$/.test(w) && !/[^aeiouy]le$/.test(w) ? 1 : 0;
+  return Math.max(1, groups - silentE);
+}
+
+/** Flesch-Kincaid grade level of a text: 0.39 × words per sentence + 11.8 × syllables per word − 15.59. */
+export function gradeCounts(text: string): {
+  words: number;
+  sentences: number;
+  syllables: number;
+} {
+  const ws = text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w));
+  return {
+    words: ws.length,
+    sentences: Math.max(1, sentences(text).length),
+    syllables: ws.reduce((n, w) => n + syllables(w), 0),
+  };
+}
+
+export function fkGrade(c: {
+  words: number;
+  sentences: number;
+  syllables: number;
+}): number {
+  if (!c.words) return 0;
+  return (
+    0.39 * (c.words / c.sentences) + 11.8 * (c.syllables / c.words) - 15.59
+  );
+}
+
+/** Y-05: the grade level of all Tool-view text of each kind (pooled counts) and the median block. */
+export function gradeReport(
+  blocks: Block[],
+): Record<BlockKind | "all", { grade: number; median: number }> {
+  const one = (bs: Block[]) => {
+    const cs = bs.map((b) => gradeCounts(b.text));
+    const sum = cs.reduce(
+      (a, c) => ({
+        words: a.words + c.words,
+        sentences: a.sentences + c.sentences,
+        syllables: a.syllables + c.syllables,
+      }),
+      { words: 0, sentences: 0, syllables: 0 },
+    );
+    const gs = cs.map(fkGrade).sort((a, b) => a - b);
+    return {
+      grade: Math.round(fkGrade(sum) * 10) / 10,
+      median: Math.round((gs[Math.floor(gs.length / 2)] ?? 0) * 10) / 10,
+    };
+  };
+  const kinds: BlockKind[] = ["summary", "quick", "glance", "checklist"];
+  return {
+    ...(Object.fromEntries(
+      kinds.map((k) => [k, one(blocks.filter((b) => b.kind === k))]),
+    ) as Record<BlockKind, { grade: number; median: number }>),
+    all: one(blocks),
   };
 }
