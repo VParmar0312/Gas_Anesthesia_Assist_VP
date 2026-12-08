@@ -716,3 +716,26 @@ test("M-08c: laparoscopic appendectomy checklist reads Jaffe 7.7 with Barash ch 
   );
   for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
 });
+
+test("M-08c: inguinal hernia checklist reads Jaffe 7.9 with M&M ch 45 and 46 and shows where they differ", () => {
+  const c = checklistFor("setup-inguinal-hernia")!;
+  assert.equal(c.curated, true);
+  const items = c.phases.flatMap((p) => p.items);
+  assert.equal(items.length, 22);
+  const all = items.map((i) => i.text).join("\n");
+  for (const must of [
+    /Spinal to T4–T6/,
+    /deep extubation/,
+    /not peritoneal traction/,
+    /Urinary retention/,
+  ])
+    assert.match(all, must);
+  const cited = new Set(items.flatMap((i) => i.sources));
+  for (const id of ["jaffe6-7.9", "mm7-ch45", "mm7-ch46"])
+    assert.ok(cited.has(id), id);
+  assert.deepEqual(
+    c.differences.map((d) => d.topic),
+    ["Block for a local technique"],
+  );
+  for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
+});

@@ -1691,7 +1691,7 @@ Object.assign(sources, {
     url: "",
     checked: "2026-12-01",
     scope:
-      "Factors affecting spinal spread: baricity, position, dose and site most important; age, height, volume and pregnancy among the others; vertebral and meningeal anatomy, cord and dural sac levels, landmarks, midline and paramedian approaches; indications include lumbar spinal surgery under spinal anesthesia",
+      "Factors affecting spinal spread: baricity, position, dose and site most important; age, height, volume and pregnancy among the others; vertebral and meningeal anatomy, cord and dural sac levels, landmarks, midline and paramedian approaches; indications include lumbar spinal surgery under spinal anesthesia; complications: bradycardia and cardiac arrest after spinal anesthesia, urinary retention from S2–S4 block and epidural opioids (Drive file 1579_, read 8 Dec 2026)",
   },
 });
 
@@ -2023,4 +2023,15 @@ sources["mm7-ch36"] = {
   checked: "2026-12-08",
   scope:
     "Oculocardiac reflex and its management (atropine 10 mcg/kg if bradycardia persists); echothiophate and timolol; retrobulbar (2–5 mL), peribulbar (5 mL, a second 5 mL nasally) and sub-Tenon (3–4 mL) blocks and their complications, including post-retrobulbar apnea within 20 min; when not to do a retrobulbar block; topical anesthesia for anterior chamber surgery; light sedation",
+};
+sources["mm7-ch46"] = {
+  id: "mm7-ch46",
+  title:
+    "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 46 (Peripheral Nerve Blocks)",
+  version:
+    "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 46, truncal blocks: paravertebral, transversus abdominis plane and rectus sheath blocks (Drive file 1676_)",
+  url: "",
+  checked: "2026-12-08",
+  scope:
+    "Paravertebral coverage T10–L2 for inguinal hernia repair and its complications; transversus abdominis plane block (subcostal, ilioinguinal and iliohypogastric nerves, about 30 mL under ultrasound, supplementation for peritoneal traction, peritoneal and bowel puncture); rectus sheath block for umbilical hernia",
 };

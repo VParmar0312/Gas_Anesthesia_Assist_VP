@@ -4332,6 +4332,146 @@ const lapAppendectomy: CaseChecklist = {
   ],
 };
 
+/**
+ * M-08c: open inguinal hernia repair, from Jaffe 6e 7.9 with M&M 7e ch 45 (complications) and ch 46 (truncal
+ * blocks), read 8 Dec 2026.
+ */
+const J79 = "jaffe6-7.9";
+const MM46 = "mm7-ch46";
+
+const inguinalHernia: CaseChecklist = {
+  setupId: "setup-inguinal-hernia",
+  curated: true,
+  phases: [
+    {
+      phase: "Before you go in",
+      items: [
+        {
+          text: "Look for what raised abdominal pressure (chronic cough, bladder outlet obstruction, constipation, heavy effort) and treat it to lower recurrence.",
+          sources: [J79],
+        },
+        {
+          text: "Neuraxial planned: examine the back and check coagulation if indicated.",
+          sources: [J79],
+        },
+        {
+          text: "Incarcerated or strangulated hernia: emergency surgery, full stomach, fluid and electrolyte loss, possible bowel resection.",
+          sources: [J79],
+        },
+        {
+          text: "Acetaminophen 1000 mg PO; aprepitant 40 mg PO with a history of severe PONV.",
+          sources: [J79],
+        },
+      ],
+    },
+    {
+      phase: "Room and drugs",
+      items: [
+        {
+          text: "One 16–18 G IV; balanced salt 2–4 mL/kg/h; blood loss is minimal.",
+          sources: [J79],
+        },
+        {
+          text: "Expect vagal bradycardia and hypotension from traction on the sac or bowel.",
+          sources: [J79],
+        },
+        {
+          text: "Spinal or epidural kit if chosen; ultrasound for a TAP block.",
+          sources: [J79, MM46],
+        },
+      ],
+    },
+    {
+      phase: "Anesthetic",
+      items: [
+        {
+          text: "Local, neuraxial or general all suit an uncomplicated hernia.",
+          sources: [J79],
+        },
+        {
+          text: "Spinal to T4–T6: hyperbaric bupivacaine 0.75% 10–15 mg or tetracaine 0.5% 12–16 mg, ± fentanyl 10–20 mcg or morphine 100–200 mcg.",
+          sources: [J79],
+        },
+        {
+          text: "Epidural: test dose 3 mL of 1.5% lidocaine with 1:200,000 epinephrine, then 5–7 mL increments to about 20 mL.",
+          sources: [J79],
+        },
+        {
+          text: "Local: field block plus ilioinguinal and iliohypogastric blocks with 0.5% bupivacaine and epinephrine, often by the surgeon, with a gentle technique (see differences).",
+          sources: [J79, MM46],
+        },
+        {
+          text: "A TAP block covers the lower abdominal wall but not peritoneal traction: add IV or local supplementation.",
+          sources: [MM46],
+        },
+        {
+          text: "General: LMA for an uncomplicated chronic hernia; obstruction, incarceration or strangulation need rapid sequence and a tube.",
+          sources: [J79],
+        },
+      ],
+    },
+    {
+      phase: "During the case",
+      items: [
+        {
+          text: "Relaxant only if the surgeon needs it for the repair.",
+          sources: [J79],
+        },
+        {
+          text: "After a spinal, bradycardia can precede cardiac arrest, even in young healthy patients: treat hypovolemia, hypotension and bradycardia promptly.",
+          sources: [MM45],
+        },
+      ],
+    },
+    {
+      phase: "Emergence",
+      items: [
+        {
+          text: "Consider deep extubation so the patient does not cough and strain against the repair; not after rapid sequence or awake intubation.",
+          sources: [J79],
+        },
+        {
+          text: "PONV prophylaxis with dexamethasone and ondansetron.",
+          sources: [J79],
+        },
+      ],
+    },
+    {
+      phase: "After the case",
+      items: [
+        {
+          text: "Urinary retention is common after neuraxial anesthesia (S2–S4 block, epidural opioids): catheterize if needed.",
+          sources: [J79, MM45],
+        },
+        {
+          text: "Post-dural puncture headache is possible after neuraxial anesthesia.",
+          sources: [J79],
+        },
+        {
+          text: "Coughing or straining can disrupt the repair.",
+          sources: [J79],
+        },
+        {
+          text: "The block usually covers early pain; then oral acetaminophen, alone or with codeine or oxycodone.",
+          sources: [J79],
+        },
+        {
+          text: "Early feeding and walking; wound abscess under 3%, hematoma under 2%.",
+          sources: [J79],
+        },
+      ],
+    },
+  ],
+  differences: [
+    {
+      topic: "Block for a local technique",
+      detail:
+        "Jaffe 6e 7.9: field block with ilioinguinal and iliohypogastric blocks (0.5% bupivacaine with 1:200,000 epinephrine), often by the surgeon; a TAP block is discussed for analgesia. M&M 7e ch 46: an ultrasound-guided TAP block (about 30 mL) for lower abdominal wall surgery, supplemented for peritoneal traction, or paravertebral blocks covering T10–L2.",
+      sources: [J79, MM46],
+    },
+  ],
+};
+
 const curated: CaseChecklist[] = [
   cesarean,
   lapChole,
@@ -4356,6 +4496,7 @@ const curated: CaseChecklist[] = [
   cataract,
   retinalSurgery,
   lapAppendectomy,
+  inguinalHernia,
 ];
 
 /** Split text into clauses at semicolons and sentence ends, but never inside parentheses. */
