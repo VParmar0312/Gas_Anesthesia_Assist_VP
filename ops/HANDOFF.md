@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-08, eighty-ninth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-08, ninetieth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -45,6 +45,10 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 (`ops/audits/2026-12-07-plugin-audit.md`). New rows: B-37–B-42 (performance; before numbers in each row), L-18–L-26
 (security; high: L-18 de-identifier name shapes, L-20 app lock before the persistent ACGME session). Review notes in
 `ops/THREAT-MODEL.md` §5. Rerun `ops/prompts/PLUGIN-AUDIT.md` in a new session once the plugins show.
+
+**Ninetieth run (8 Dec; no owner input, no feedback issues):**
+- M-08c in progress: laparoscopic appendectomy (32 items, 2 differences: nitrous oxide, truncal blocks; Jaffe 6e 7.7, Barash 9e ch 44, and M&M 7e ch 41's case on appendicitis in pregnancy as its own phase; d9460fd), open inguinal hernia (22 items, 1 difference: field and ilioinguinal blocks vs ultrasound TAP or paravertebral T10–L2; Jaffe 6e 7.9, M&M 7e ch 45 and ch 46, registered as `mm7-ch46`; truncal blocks are in Drive file `1676_`, spinal complications in `1579_`; a9f4eca) and thyroidectomy (27 items, 2 differences: thyroid storm doses, checking the cords; Jaffe 6e 7.11, M&M 7e ch 35 thyroid section in `1145_`; 30e1a86). Twenty-five curated checklists. TESTFLIGHT-REVIEW 155–157.
+- No existing clinical wording changed. Checks: npm ci exit 0; 694/694 tests, e2e 12/12, render check of the three pages 0 errors with the checklist and the right "sources differ" line.
 
 **Eighty-ninth run (8 Dec; no owner input, no feedback issues):**
 - M-08b done: ureteroscopy (20 items, 2 differences: block level, spinal or epidural; Jaffe 6e 9.0, M&M 7e ch 32; e519201), cataract (25 items, 3 differences: retrobulbar volume, peribulbar technique, topical regimen; Jaffe 6e 2.0, M&M 7e ch 36 registered as `mm7-ch36`, pages 103–125 of Drive file `1145_`; 2b6f161) and retinal surgery (25 items, 1 difference: how long to avoid N₂O after intraocular gas, Jaffe 14/30/90 days for air/SF₆/C₃F₈ vs M&M 5/10 days or avoid it entirely; 884263d). Twenty-two curated checklists. TESTFLIGHT-REVIEW 152–154.
@@ -171,14 +175,14 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 **Next rows:** W-14 remainder (lines per bullet at phone width, with Y-05; number chips) → E-06q after GAS2-31 → W-10 filing queue when the dev build allows; W-08a and W-15's not-filed part wait on a TestFlight build and W-10; then W-08 (dictation into the case: mostly done through `into`; add on-device speech) → W-15 (weekly review) → W-14 → W-13 (PLAN §5 step 12), each from Jaffe plus the subspecialty text (GUIDE.md §5); M-08a (next checklists by ACGME volume); M-17; H-28d; D-32f; D-22; B-29c. M-09 as the owner's TestFlight feedback arrives. Phase C after GAS2-20.
 
 **Owner side, in progress:** GAS2-20 (Anthropic); GAS2-27 (unlabeled frames); the textbook upload. Do not ask.
-**Content review:** `ops/TESTFLIGHT-REVIEW.md` (154 items).
+**Content review:** `ops/TESTFLIGHT-REVIEW.md` (157 items).
 
-## 3. Starting checks (expected 2026-12-08, end of the eighty-ninth run)
+## 3. Starting checks (expected 2026-12-08, end of the ninetieth run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 691 of 691 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 694 of 694 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
@@ -193,10 +197,10 @@ npm run eval:board             # 42/42 identifiers, 41/41 procedure words (set 1
 # negation set (E-06o): tests/negation-golden.test.ts, 24 of 24 all fields (tuned; first run 6 of 24; one answer changed by E-06p)
 # negation held-out set (E-06p): tests/fixtures/negation-heldout.json, 24 of 24 (tuned; first run 6 of 24)
 # plan-form fill (W-07): tests/plan-form-golden.test.ts, set 1 16/16, held-out 9/12 (first run 8/12), held-out 2 15/16 (first run 13/16)
-npm run readability            # W-14: 645 pages, 13403 blocks, 0 over 40 words (the test fails on any); Y-05 FK grade all 10.5
+npm run readability            # W-14: 645 pages, 13407 blocks, 0 over 40 words (the test fails on any); Y-05 FK grade all 10.5
 # Y-05 lines (repo root, after export; slow, run in the background): node scripts/line-audit.js expo/dist <blocks.json from npm run readability -- --json> <out.json>  # 643 pages: 5,009 of 13,338 over 2 lines
 cd ..
-python3 scripts/ledger.py summary   # 397 / 679 (8 Dec, 89th run; M-08b done, M-08c todo)
+python3 scripts/ledger.py summary   # 397 / 679 (8 Dec, 90th run; M-08c in progress)
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```

@@ -43,6 +43,10 @@ Owner, 6 Dec 2026: EAS is done (D-42); the Anthropic back end (GAS2-20) is in pr
    use the web preview or "Gas (dev)" after sessions and TestFlight every 1–2 weeks. Builds show their commit under
    Today → Preferences, backups & about → About this build. Send feedback with the GitHub "App feedback" form.
 
+   **90th run:** written checklists for laparoscopic appendectomy (with a phase for the pregnant patient), open
+   inguinal hernia and thyroidectomy (twenty-five cases now). TestFlight review 155–157 list where the books disagree
+   (nitrous oxide in laparoscopy, which block for a hernia under local, thyroid storm doses, whether to look at the
+   cords after extubation). No new questions; the web preview is enough.
    **89th run:** written checklists for ureteroscopy, cataract and retinal surgery (twenty-two cases now; M-08b done,
    more cases in M-08c). TestFlight review 152–154 list where the books disagree (how long to avoid nitrous oxide after
    an intraocular gas bubble: Jaffe 14, 30 and 90 days for air, SF₆ and C₃F₈ vs M&M 5 and 10 days or never; eye block
