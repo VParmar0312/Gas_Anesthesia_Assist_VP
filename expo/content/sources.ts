@@ -1998,3 +1998,16 @@ sources["mm7-ch48"] = {
   scope:
     "Clear fluids to 2 h and carbohydrate drinks; antibiotic timing; thoracic epidural for open but not clearly for laparoscopic abdominal surgery; multimodal analgesia (NSAIDs, acetaminophen, gabapentinoids, ketamine, IV lidocaine 100 mg or 1.5–2 mg/kg then 1.5–3 mg/kg/h); ileus: no routine nasogastric tube, goal-directed fluid, chewing gum not supported within a program; early mobilization",
 };
+
+// M-08b (read 8 December 2026): bariatric checklist.
+sources["barash9-ch45"] = {
+  id: "barash9-ch45",
+  title:
+    "Barash, Cullen, and Stoelting's Clinical Anesthesia, 9th ed., chapter 45 (Anesthesia and Obesity)",
+  version:
+    "Cullen et al.; Wolters Kluwer 2024; ch 45, drug dosing by weight, preoperative evaluation, equipment, airway, induction and maintenance, mechanical ventilation",
+  url: "",
+  checked: "2026-12-08",
+  scope:
+    "Neck circumference of 40 cm or more and OSA; dosing by lean, ideal or total body weight; sugammadex by actual weight; tables about 200 kg; head-up preoxygenation; ramped position; two-hand mask grip; three laryngoscopy attempts; rapid sequence individualized; pneumoperitoneum no higher than 15 mm Hg; gastric tubes out before stapling; tidal volume 6–8 mL/kg PBW with PEEP and recruitment; thromboprophylaxis",
+};

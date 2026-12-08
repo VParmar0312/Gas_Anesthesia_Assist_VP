@@ -585,3 +585,25 @@ test("M-08b: hysterectomy checklist reads Jaffe 8.2 with M&M ch 48 and 32 and sh
   );
   for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
 });
+
+test("M-08b: bariatric checklist reads Jaffe 7.7 with Barash ch 45 and shows where they differ", () => {
+  const c = checklistFor("setup-lap-bariatric")!;
+  assert.equal(c.curated, true);
+  const items = c.phases.flatMap((p) => p.items);
+  assert.equal(items.length, 31);
+  const all = items.map((i) => i.text).join("\n");
+  for (const must of [
+    /ear is level with the sternum/,
+    /three attempts/,
+    /before the pouch is stapled/,
+    /first 72 h/,
+  ])
+    assert.match(all, must);
+  const cited = new Set(items.flatMap((i) => i.sources));
+  for (const id of ["jaffe6-7.7", "barash9-ch45"]) assert.ok(cited.has(id), id);
+  assert.deepEqual(
+    c.differences.map((d) => d.topic),
+    ["Rapid sequence", "Tidal volume"],
+  );
+  for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
+});

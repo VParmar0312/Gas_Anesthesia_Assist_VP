@@ -3342,6 +3342,186 @@ const hysterectomy: CaseChecklist = {
   ],
 };
 
+const B45 = "barash9-ch45";
+
+/**
+ * M-08b: laparoscopic bariatric surgery, from Jaffe 6e 7.7 and Barash 9e ch 45 (anesthesia and obesity), read 8 Dec 2026.
+ */
+const bariatric: CaseChecklist = {
+  setupId: "setup-lap-bariatric",
+  curated: true,
+  phases: [
+    {
+      phase: "Before you go in",
+      items: [
+        {
+          text: "Airway: neck circumference (40 cm or more predicts difficulty), Mallampati and old anesthetic records.",
+          sources: [J77, B45],
+        },
+        {
+          text: "OSA is often undiagnosed: STOP-Bang 5–8 suggests moderate or severe OSA; patients bring their CPAP.",
+          sources: [J77, B45],
+        },
+        {
+          text: "Look for pulmonary hypertension and heart failure, which adiposity hides: ECG, and echo if symptomatic.",
+          sources: [J77, B45],
+        },
+        {
+          text: "After earlier bariatric surgery: protein, vitamin, iron and calcium deficiency.",
+          sources: [J77, B45],
+        },
+        {
+          text: "Hold diabetic drugs that morning and check glucose; stop ACE inhibitors and ARBs; H₂ blocker the night before and that morning.",
+          sources: [J77],
+        },
+        {
+          text: "Avoid sedative premedication (midazolam 1–2 mg IV only if very anxious).",
+          sources: [J77],
+        },
+        {
+          text: "Venous thromboembolism risk is high: compression devices with heparin, as the surgeon plans.",
+          sources: [B45, J77],
+        },
+      ],
+    },
+    {
+      phase: "Room and drugs",
+      items: [
+        {
+          text: "A table rated for the weight (standard tables hold about 200 kg), with a beanbag and straps.",
+          sources: [B45],
+        },
+        {
+          text: "Forearm or ankle cuff if the upper arm cuff does not fit; one 16–18 G IV with a fluid warmer.",
+          sources: [J77],
+        },
+        {
+          text: "Balanced salt 8–12 mL/kg/h, usually 2–3 L in total, to protect the kidneys and avoid rhabdomyolysis.",
+          sources: [J77],
+        },
+        {
+          text: "Difficult airway set: ramp, short handle, video laryngoscope, bougie, supraglottic airway, fiberoptic scope, front-of-neck kit; a second operator.",
+          sources: [J77, B45],
+        },
+      ],
+    },
+    {
+      phase: "Induction",
+      items: [
+        {
+          text: "Ramp until the ear is level with the sternum; preoxygenate head-up until SpO₂ has been 100% for several minutes.",
+          sources: [J77, B45],
+        },
+        {
+          text: "Head-up gives the longest safe apnea time; still expect fast desaturation.",
+          sources: [B45, J77],
+        },
+        {
+          text: "Rapid sequence for most (Jaffe): propofol 2–2.5 mg/kg lean weight and succinylcholine 1 mg/kg total weight (see differences).",
+          sources: [J77, B45],
+        },
+        {
+          text: "Succinylcholine needs a larger dose (more pseudocholinesterase); dose rocuronium by lean weight, or it lasts longer.",
+          sources: [B45],
+        },
+        {
+          text: "Mask with two hands (thumbs along the mask, fingers behind the jaw angle); limit laryngoscopy to three attempts, then change plan.",
+          sources: [B45],
+        },
+        {
+          text: "Expected difficulty: awake fiberoptic or video laryngoscopic intubation; dexmedetomidine sedates without depressing breathing.",
+          sources: [J77, B45],
+        },
+      ],
+    },
+    {
+      phase: "During the case",
+      items: [
+        {
+          text: "Pneumoperitoneum no higher than 15 mm Hg: 20 mm Hg or more compresses the cava and lowers cardiac output.",
+          sources: [B45],
+        },
+        {
+          text: "Recheck the tube after insufflation: the carina moves up and the tube can go endobronchial.",
+          sources: [B45, J77],
+        },
+        {
+          text: "Tidal volume by predicted or ideal body weight (see differences); PEEP with recruitment maneuvers prevents atelectasis.",
+          sources: [J77, B45],
+        },
+        {
+          text: "Short-acting opioids (fentanyl, remifentanil 0.05–0.2 mcg/kg/min); dexmedetomidine spares opioid; avoid morphine and hydromorphone.",
+          sources: [J77],
+        },
+        {
+          text: "Profound relaxation; loss of pneumoperitoneum or tight port sites means the block is wearing off.",
+          sources: [J77, B45],
+        },
+        {
+          text: "Leak test through the gastric tube: keep the cuff sealed so saline or dye is not aspirated.",
+          sources: [B45],
+        },
+        {
+          text: "Withdraw every gastric tube and esophageal probe completely before the pouch is stapled.",
+          sources: [J77, B45],
+        },
+        {
+          text: "Dexamethasone 4–8 mg as part of multimodal PONV prophylaxis.",
+          sources: [J77],
+        },
+      ],
+    },
+    {
+      phase: "Emergence",
+      items: [
+        {
+          text: "Reverse fully: sugammadex dosed by actual weight; counsel on oral contraceptives after sugammadex.",
+          sources: [B45, J77],
+        },
+        {
+          text: "Extubate fully awake, upper body up 30–45°, often with a nasal airway.",
+          sources: [J77],
+        },
+      ],
+    },
+    {
+      phase: "After the case",
+      items: [
+        {
+          text: "Recover semi-upright on oxygen; resume home CPAP or BiPAP.",
+          sources: [J77, B45],
+        },
+        {
+          text: "Continuous pulse oximetry with known or suspected OSA; hypoxic respiratory failure risk is highest in the first 72 h.",
+          sources: [J77],
+        },
+        {
+          text: "PCA dosed by lean weight; NSAIDs only for a day or two because of ulcer risk.",
+          sources: [J77],
+        },
+        {
+          text: "VTE prophylaxis and early walking; most go home within 48 h.",
+          sources: [J77],
+        },
+      ],
+    },
+  ],
+  differences: [
+    {
+      topic: "Rapid sequence",
+      detail:
+        "Jaffe 6e 7.7: rapid sequence with cricoid pressure for most patients. Barash 9e ch 45: decide case by case; fasted nondiabetic obese patients without reflux disease are unlikely to have large acidic gastric volumes, and normal fasting rules may be safe.",
+      sources: [J77, B45],
+    },
+    {
+      topic: "Tidal volume",
+      detail:
+        "Jaffe 6e 7.7: 10–12 mL/kg ideal body weight in reverse Trendelenburg. Barash 9e ch 45: 6–8 mL/kg predicted body weight, with PEEP and recruitment maneuvers; larger volumes add pressure without better oxygenation.",
+      sources: [J77, B45],
+    },
+  ],
+};
+
 const curated: CaseChecklist[] = [
   cesarean,
   lapChole,
@@ -3360,6 +3540,7 @@ const curated: CaseChecklist[] = [
   lapHysterectomy,
   cystoscopy,
   hysterectomy,
+  bariatric,
 ];
 
 /** Split text into clauses at semicolons and sentence ends, but never inside parentheses. */
