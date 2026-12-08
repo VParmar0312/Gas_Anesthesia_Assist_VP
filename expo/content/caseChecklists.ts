@@ -2427,6 +2427,195 @@ const turp: CaseChecklist = {
   ],
 };
 
+const J125 = "jaffe6-12.5";
+
+/**
+ * M-08a: pediatric inguinal hernia, from Jaffe 6e 12.5 and M&M 7e ch 42 (pediatric anesthesia: inhalation induction,
+ * laryngospasm, recent URI, caudal and TAP blocks, spinal, postanesthetic apnea in premature infants), read 8 Dec 2026.
+ */
+const pediatricHernia: CaseChecklist = {
+  setupId: "setup-pediatric-hernia",
+  curated: true,
+  phases: [
+    {
+      phase: "Before you go in",
+      items: [
+        {
+          text: "Born before 37 weeks? Work out postconceptual age: postoperative apnea risk lasts to about 60 weeks (see differences); plan overnight admission.",
+          sources: [J125, MM42],
+        },
+        {
+          text: "NICU history: BPD, tracheomalacia, subglottic stenosis, home O₂, apnea-bradycardia, PDA ligation, diuretics, seizures.",
+          sources: [J125],
+        },
+        {
+          text: "Apnea risk rises with anemia, hypothermia, sepsis and neurologic disease (M&M: Hct under 30%).",
+          sources: [MM42, J125],
+        },
+        {
+          text: "Viral URI within 2–4 weeks raises wheezing and laryngospasm risk: weigh symptoms and urgency; avoid a tube if feasible.",
+          sources: [MM42],
+        },
+        {
+          text: "CXR, electrolytes, Hct and coagulation only as indicated.",
+          sources: [J125],
+        },
+        {
+          text: "Over 9 months: midazolam 0.5 mg/kg PO (max 20 mg) 30 min before.",
+          sources: [J125],
+        },
+      ],
+    },
+    {
+      phase: "Room and drugs",
+      items: [
+        {
+          text: "OR at 24–27°C with a forced-air warmer; keep small infants warm during the block.",
+          sources: [J125],
+        },
+        {
+          text: "IV 22–24 gauge; under 1 month, dextrose maintenance (e.g., D10W) and glucose checks in premature infants.",
+          sources: [J125],
+        },
+        {
+          text: "Infants on diuretics: 10–20 mL/kg before volatiles to avoid hypotension.",
+          sources: [J125],
+        },
+        {
+          text: "Caudal kit and caffeine 10 mg/kg IV ready.",
+          sources: [J125, MM42],
+        },
+        {
+          text: "Until an IV is in: IM succinylcholine 4 mg/kg (max 150 mg) and atropine 0.02 mg/kg (max 0.4 mg) ready for laryngospasm or bradycardia.",
+          sources: [MM42],
+        },
+      ],
+    },
+    {
+      phase: "Induction",
+      items: [
+        {
+          text: "Mask induction with sevoflurane, N₂O and O₂, then the IV.",
+          sources: [J125, MM42],
+        },
+        {
+          text: "Laryngospasm during the excitement stage: steady 10 cm H₂O PEEP usually breaks it; tell it apart from breath-holding.",
+          sources: [MM42],
+        },
+        {
+          text: "LMA for healthy children over 18 months; otherwise intubate (premature: atropine 0.02 mg/kg first).",
+          sources: [J125],
+        },
+        {
+          text: "Relaxant if needed: rocuronium 0.6–1.2 mg/kg; succinylcholine is avoided for routine intubation in children.",
+          sources: [J125, MM42],
+        },
+        {
+          text: "Block: caudal for a bilateral repair; ilioinguinal/iliohypogastric or TAP for one side.",
+          sources: [J125, MM42],
+        },
+        {
+          text: "Caudal: lateral, short-bevel 22 G needle, saline (not air) for loss of resistance, aspirate, then a 2 mL test dose with epinephrine 1:200,000.",
+          sources: [MM42],
+        },
+        {
+          text: "Caudal dose: ropivacaine 0.2% or bupivacaine 0.25%, 1 mL/kg (Jaffe: max 10 mL); onset 10–15 min.",
+          sources: [J125],
+        },
+      ],
+    },
+    {
+      phase: "During the case",
+      items: [
+        {
+          text: "With a working block: less volatile and little or no opioid.",
+          sources: [J125],
+        },
+        {
+          text: "LMA with spontaneous breathing: deepen to about 2 MAC at incision to prevent laryngospasm.",
+          sources: [J125],
+        },
+        {
+          text: "Bronchospasm: albuterol and deepen.",
+          sources: [J125],
+        },
+        {
+          text: "Fentanyl 1–1.5 mcg/kg or dexmedetomidine 0.5 mcg/kg 15–20 min before the end reduces emergence delirium when pain is expected.",
+          sources: [MM42],
+        },
+        {
+          text: "Watch for local anesthetic toxicity (seizures, hypotension, arrhythmias), hypothermia and hypoglycemia.",
+          sources: [J125, MM42],
+        },
+      ],
+    },
+    {
+      phase: "Emergence",
+      items: [
+        {
+          text: "Reverse with sugammadex 2–4 mg/kg, or neostigmine 0.07 mg/kg with glycopyrrolate 0.01 mg/kg once the first twitch has returned.",
+          sources: [J125],
+        },
+        {
+          text: "Extubate fully awake or deep (LMA out deep with an oral airway); the stage in between is when laryngospasm happens.",
+          sources: [J125, MM42],
+        },
+        {
+          text: "A single-shot caudal lasts 4–12 h and does not cause urinary retention.",
+          sources: [MM42],
+        },
+      ],
+    },
+    {
+      phase: "After the case",
+      items: [
+        {
+          text: "Apnea monitor and pulse oximetry for 12–18 h: premature infants up to 60 weeks, term infants up to 44 weeks postconceptual age.",
+          sources: [J125],
+        },
+        {
+          text: "Caffeine 10 mg/kg IV lowers apnea risk but does not replace monitoring.",
+          sources: [J125, MM42],
+        },
+        {
+          text: "Without a caudal: the surgeon's field block (bupivacaine 0.25% 2–3 mL).",
+          sources: [J125],
+        },
+        {
+          text: "Ketorolac 0.5 mg/kg IV every 6 h; acetaminophen 10 mg/kg PO or IV, or 20 mg/kg PR, every 6 h as needed.",
+          sources: [J125],
+        },
+      ],
+    },
+  ],
+  differences: [
+    {
+      topic: "Apnea age and monitoring",
+      detail:
+        "Jaffe 6e 12.5: monitor 12–18 h for premature infants up to 60 weeks and term infants up to 44 weeks postconceptual age. M&M 7e ch 42: defer elective surgery until at least 50 weeks (some say 60); under 50 weeks, oximetry for 12–24 h; 50–60 weeks, at least 2 h of close PACU observation.",
+      sources: [J125, MM42],
+    },
+    {
+      topic: "Caudal volume",
+      detail:
+        "Jaffe 6e 12.5: 1 mL/kg, max 10 mL. M&M 7e ch 42: volume by level, from 0.5 mL/kg for a sacral block to 1.25 mL/kg for a midthoracic block; bupivacaine 0.125–0.25% or ropivacaine 0.2%.",
+      sources: [J125, MM42],
+    },
+    {
+      topic: "Block for one side",
+      detail:
+        "Jaffe 6e 12.5: ilioinguinal/iliohypogastric block, or the surgeon's field block. M&M 7e ch 42: a unilateral TAP block is commonly used after hernia repair.",
+      sources: [J125, MM42],
+    },
+    {
+      topic: "Spinal without GA",
+      detail:
+        "Jaffe 6e 12.5: awake spinal is a rarer option for ex-preterm infants at high apnea risk. M&M 7e ch 42: used in some centers for infraumbilical surgery in neonates and infants; little hypotension, and the IV can go in the foot after the block.",
+      sources: [J125, MM42],
+    },
+  ],
+};
+
 const curated: CaseChecklist[] = [
   cesarean,
   lapChole,
@@ -2440,6 +2629,7 @@ const curated: CaseChecklist[] = [
   cea,
   lumbarFusion,
   turp,
+  pediatricHernia,
 ];
 
 /** Split text into clauses at semicolons and sentence ends, but never inside parentheses. */

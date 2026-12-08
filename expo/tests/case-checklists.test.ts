@@ -461,3 +461,31 @@ test("M-08a: TURP checklist reads Jaffe 9.0 with M&M ch 32 and shows where they 
   );
   for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
 });
+
+test("M-08a: pediatric hernia checklist reads Jaffe 12.5 with M&M ch 42 and shows where they differ", () => {
+  const c = checklistFor("setup-pediatric-hernia")!;
+  assert.equal(c.curated, true);
+  const items = c.phases.flatMap((p) => p.items);
+  assert.equal(items.length, 30);
+  const all = items.map((i) => i.text).join("\n");
+  for (const must of [
+    /postconceptual age/,
+    /10 cm H₂O PEEP/,
+    /saline \(not air\)/,
+    /about 2 MAC at incision/,
+    /does not replace monitoring/,
+  ])
+    assert.match(all, must);
+  const cited = new Set(items.flatMap((i) => i.sources));
+  for (const id of ["jaffe6-12.5", "mm7-ch42"]) assert.ok(cited.has(id), id);
+  assert.deepEqual(
+    c.differences.map((d) => d.topic),
+    [
+      "Apnea age and monitoring",
+      "Caudal volume",
+      "Block for one side",
+      "Spinal without GA",
+    ],
+  );
+  for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
+});

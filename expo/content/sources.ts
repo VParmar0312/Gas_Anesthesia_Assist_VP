@@ -1524,7 +1524,7 @@ sources["mm7-ch42"] = {
   url: "",
   checked: "2026-12-03",
   scope:
-    "Pediatric tube size and depth, airway equipment by age group, per-kg drug doses",
+    "Pediatric tube size and depth, airway equipment by age group, per-kg drug doses; inhalation induction and laryngospasm, recent URI, succinylcholine and rocuronium, emergence delirium, caudal, TAP and spinal blocks, postanesthetic apnea in premature infants (read 8 Dec 2026)",
 };
 
 // G-16 (read 1 December 2026: both papers via their PubMed abstracts; M&M 7e ch 57-58 text).
