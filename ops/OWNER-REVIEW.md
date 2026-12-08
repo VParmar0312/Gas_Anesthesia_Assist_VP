@@ -43,6 +43,10 @@ Owner, 6 Dec 2026: EAS is done (D-42); the Anthropic back end (GAS2-20) is in pr
    use the web preview or "Gas (dev)" after sessions and TestFlight every 1–2 weeks. Builds show their commit under
    Today → Preferences, backups & about → About this build. Send feedback with the GitHub "App feedback" form.
 
+   **89th run:** written checklists for ureteroscopy, cataract and retinal surgery (twenty-two cases now; M-08b done,
+   more cases in M-08c). TestFlight review 152–154 list where the books disagree (how long to avoid nitrous oxide after
+   an intraocular gas bubble: Jaffe 14, 30 and 90 days for air, SF₆ and C₃F₈ vs M&M 5 and 10 days or never; eye block
+   volumes; T8 vs T10 for ureteroscopy). No new questions; the web preview is enough.
    **87th–88th runs:** written checklists for cystoscopy, hysterectomy, laparoscopic bariatric surgery and shoulder
    arthroplasty (nineteen cases now). TestFlight review 148–151 list where the books disagree (bariatric tidal volume
    10–12 mL/kg ideal weight vs 6–8 mL/kg predicted weight, rapid sequence for every obese patient or case by case,
