@@ -43,6 +43,9 @@ Owner, 6 Dec 2026: EAS is done (D-42); the Anthropic back end (GAS2-20) is in pr
    use the web preview or "Gas (dev)" after sessions and TestFlight every 1–2 weeks. Builds show their commit under
    Today → Preferences, backups & about → About this build. Send feedback with the GitHub "App feedback" form.
 
+   **82nd run:** CABG, VATS and tonsillectomy now have written checklists, which completes the first list of nine
+   cases (TestFlight review 135–137 list where Jaffe and Morgan & Mikhail disagree: bypass flow and MAP, heparin and
+   ACT, FiO₂ on one-lung ventilation, deep or awake extubation, URI timing and others). The web preview is enough.
    **81st run:** no library block is now longer than 40 words (long sentences split at their list joints; every value
    kept; TestFlight review 133). A plan that says "LMA if needed" or "a-line only if hypotensive" no longer fills those
    ACGME fields (question GAS2-31 below, default: fill nothing). Craniotomy for tumor has a written checklist (TestFlight

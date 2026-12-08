@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-08, eighty-first run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-08, eighty-second run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -45,6 +45,11 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 (`ops/audits/2026-12-07-plugin-audit.md`). New rows: B-37–B-42 (performance; before numbers in each row), L-18–L-26
 (security; high: L-18 de-identifier name shapes, L-20 app lock before the persistent ACGME session). Review notes in
 `ops/THREAT-MODEL.md` §5. Rerun `ops/prompts/PLUGIN-AUDIT.md` in a new session once the plugins show.
+
+**Eighty-second run (8 Dec; no owner input, no feedback issues):**
+- M-08 done: curated checklists for CABG (46 items, 7 differences; Jaffe 6e 6.1, M&M 7e ch 22; 65b8b1c), VATS (40 items, 3 differences; Jaffe 6e 5.0, M&M 7e ch 25; ef10469; new source `mm7-ch25`) and tonsillectomy (32 items, 5 differences; Jaffe 6e 3.0 and 12.3, M&M 7e ch 42; f2d9899). Nine curated checklists in all; TESTFLIGHT-REVIEW 135–137. New row M-08a: the next cases by ACGME volume, same method.
+- No existing clinical wording changed (checklists are new content). M&M chapter files used: `706_` (ch 22), `813_` and `907_` (ch 25), `1431_` (ch 42); Jaffe `751_` (6.1); scratch only.
+- Checks: 670/670 tests, e2e 12/12, readability 643 pages, 13,346 blocks, 0 over 40 words; render check of the three setup pages 0 errors; evals unchanged.
 
 **Eighty-first run (8 Dec; no owner input, no feedback issues; studio plugins still absent):**
 - W-14a done: 0 of 13,318 Tool-view blocks over 40 words (81 at the start of the run). 17 long source sentences behind generated checklist items, 25 summaries and 12 Quick bodies were split at their list joints; every number kept (token check against the old text), a few linking words changed (14 Corrections rows, b505bda; TESTFLIGHT-REVIEW 133). `bodyLines`: a lone lower-case letter ("6 h.") ends a sentence; long lines in bodies written with their own lines split too. Key points start with a capital on screen (`asPoint`). The readability test now fails on any block over 40 words.
@@ -126,23 +131,23 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 - M-08 (in progress): cesarean checklist written from Jaffe 6e 8.3, Chestnut 6e ch 26/37 and M&M 7e ch 41: 30 cited items, 5 source differences on the page (TESTFLIGHT-REVIEW 123). Scratch texts of those chapters were read with targeted searches; nothing committed.
 - B-03e: `expo/app.config.ts` stamps the commit; Today → Preferences, backups & about → About this build shows it.
 
-`content/caseSetups.ts` holds **455** setups. TESTFLIGHT-REVIEW has 134 items.
+`content/caseSetups.ts` holds **455** setups. TESTFLIGHT-REVIEW has 137 items.
 
 **Siri status:** TypeScript core done; B-29b in progress; B-29c (native App Intents) is possible now that the dev client exists.
 
 **Open with partial sources:** G-03, G-28 (GAS2-25), G-39a. **Blocked:** G-31 (HQ-02), H-39 (GAS2-27), D-33a (GAS2-28).
 
-**Next rows:** M-08 next cases (CABG, VATS, tonsillectomy) → W-14 remainder (lines per bullet at phone width, with Y-05; number chips) → E-06q after GAS2-31 → W-10 filing queue when the dev build allows; W-08a and W-15's not-filed part wait on a TestFlight build and W-10; then W-08 (dictation into the case: mostly done through `into`; add on-device speech) → W-15 (weekly review) → W-14 → W-13 (PLAN §5 step 12), each from Jaffe plus the subspecialty text (GUIDE.md §5); M-17; H-28d; D-32f; D-22; B-29c. M-09 as the owner's TestFlight feedback arrives. Phase C after GAS2-20.
+**Next rows:** W-14 remainder (lines per bullet at phone width, with Y-05; number chips) → E-06q after GAS2-31 → W-10 filing queue when the dev build allows; W-08a and W-15's not-filed part wait on a TestFlight build and W-10; then W-08 (dictation into the case: mostly done through `into`; add on-device speech) → W-15 (weekly review) → W-14 → W-13 (PLAN §5 step 12), each from Jaffe plus the subspecialty text (GUIDE.md §5); M-08a (next checklists by ACGME volume); M-17; H-28d; D-32f; D-22; B-29c. M-09 as the owner's TestFlight feedback arrives. Phase C after GAS2-20.
 
 **Owner side, in progress:** GAS2-20 (Anthropic); GAS2-27 (unlabeled frames); the textbook upload. Do not ask.
-**Content review:** `ops/TESTFLIGHT-REVIEW.md` (134 items).
+**Content review:** `ops/TESTFLIGHT-REVIEW.md` (137 items).
 
-## 3. Starting checks (expected 2026-12-08, end of the eighty-first run)
+## 3. Starting checks (expected 2026-12-08, end of the eighty-second run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 667 of 667 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 670 of 670 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
@@ -157,9 +162,9 @@ npm run eval:board             # 42/42 identifiers, 41/41 procedure words (set 1
 # negation set (E-06o): tests/negation-golden.test.ts, 24 of 24 all fields (tuned; first run 6 of 24; one answer changed by E-06p)
 # negation held-out set (E-06p): tests/fixtures/negation-heldout.json, 24 of 24 (tuned; first run 6 of 24)
 # plan-form fill (W-07): tests/plan-form-golden.test.ts, set 1 16/16, held-out 9/12 (first run 8/12), held-out 2 15/16 (first run 13/16)
-npm run readability            # W-14: 643 pages, 13318 blocks, 0 over 40 words (the test fails on any) (ceiling in tests/readability.test.ts)
+npm run readability            # W-14: 643 pages, 13346 blocks, 0 over 40 words (the test fails on any) (ceiling in tests/readability.test.ts)
 cd ..
-python3 scripts/ledger.py summary   # 389 / 674 (8 Dec, 81st run)
+python3 scripts/ledger.py summary   # 390 / 675 (8 Dec, 82nd run)
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
