@@ -58,3 +58,47 @@ export function bodyLines(body: string): string[] {
   }
   return lines.length < 2 ? [body] : lines.map((l) => `• ${l}`);
 }
+
+/** Split at semicolons outside brackets; joined with "; " the parts give the text back. */
+export function clauses(text: string): string[] {
+  const out: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === "(" || ch === "[") depth++;
+    else if ((ch === ")" || ch === "]") && depth > 0) depth--;
+    else if (ch === ";" && depth === 0) {
+      out.push(text.slice(start, i).trim());
+      start = i + 1;
+    }
+  }
+  out.push(text.slice(start).trim());
+  return out.filter(Boolean);
+}
+
+/**
+ * W-14a: a page summary over WORD_LIMIT words is shown as key points instead of a long subtitle: its sentences and,
+ * within them, its semicolon clauses, one bullet each, word for word (a clause of SHORT_CLAUSE words or fewer stays with the one before it,
+ * joined by "; " as written). Returns null when the summary is short enough to stay a subtitle.
+ */
+/** Key points keep each clause as its own bullet unless it is a fragment of this many words or fewer. */
+export const SHORT_CLAUSE = 3;
+
+export function keyPoints(summary: string): string[] | null {
+  if (words(summary) <= WORD_LIMIT) return null;
+  const lines: string[] = [];
+  for (const sentence of sentences(summary))
+    for (const [i, c] of clauses(sentence).entries()) {
+      const prev = lines.at(-1);
+      if (
+        i > 0 &&
+        prev &&
+        words(c) <= SHORT_CLAUSE &&
+        words(prev) + words(c) <= WORD_LIMIT
+      )
+        lines[lines.length - 1] = `${prev}; ${c}`;
+      else lines.push(c);
+    }
+  return lines.length < 2 ? null : lines;
+}

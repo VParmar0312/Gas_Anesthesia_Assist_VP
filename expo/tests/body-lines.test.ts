@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { catalog, cheatSheets } from "../content/catalog";
-import { bodyLines, sentences } from "../content/bodyLines";
+import { bodyLines, clauses, keyPoints, sentences } from "../content/bodyLines";
 
 const norm = (s: string) => s.replace(/\s+/g, " ").trim();
 
@@ -76,4 +76,22 @@ test("every At a glance row joins back to its exact words", () => {
         .join(" ");
       assert.equal(norm(back), norm(r.value), `${c.id} · ${r.label}`);
     }
+});
+
+test("clauses split at semicolons outside brackets", () => {
+  assert.deepEqual(clauses("A; B (c; d); E"), ["A", "B (c; d)", "E"]);
+});
+
+test("a long summary becomes key points that join back to its exact words; a short one stays a subtitle", () => {
+  assert.equal(keyPoints("Heparin 3 mg/kg; protamine after."), null);
+  let pages = 0;
+  for (const e of catalog) {
+    const k = keyPoints(e.summary);
+    if (!k) continue;
+    pages++;
+    // Points are joined back with "; " except where a sentence ended, so compare with the separators removed.
+    const strip = (t: string) => norm(t.replace(/[;.](?=\s|;|$)/g, " "));
+    assert.equal(strip(k.join("; ")), strip(e.summary), e.id);
+  }
+  assert.ok(pages >= 53, `pages with key points ${pages}`);
 });

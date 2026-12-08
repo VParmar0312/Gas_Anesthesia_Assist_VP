@@ -7,7 +7,7 @@
  */
 import { catalog, cheatSheets } from "./catalog";
 import { checklistFor } from "./caseChecklists";
-import { bodyLines, words, WORD_LIMIT } from "./bodyLines";
+import { bodyLines, keyPoints, words, WORD_LIMIT } from "./bodyLines";
 
 export { words, WORD_LIMIT };
 
@@ -25,12 +25,14 @@ export function toolViewBlocks(): Block[] {
   for (const e of catalog) {
     const sheet = cheatSheets.find((c) => c.id === e.id);
     const list = checklistFor(e.id);
-    out.push({
-      page: e.id,
-      kind: "summary",
-      label: "summary",
-      words: words(e.summary),
-    });
+    // A long summary shows as key points (content/bodyLines.ts keyPoints), one block per point.
+    for (const [i, ln] of (keyPoints(e.summary) ?? [e.summary]).entries())
+      out.push({
+        page: e.id,
+        kind: "summary",
+        label: i ? `summary · point ${i + 1}` : "summary",
+        words: words(ln),
+      });
     if (sheet)
       for (const r of sheet.rows)
         for (const [i, ln] of bodyLines(r.value).entries())

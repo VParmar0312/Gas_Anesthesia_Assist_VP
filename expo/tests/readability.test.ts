@@ -4,7 +4,8 @@
  * line of a body as its own block (as it renders): 236 on 132 pages. After the shared block-page paragraph was split
  * into its five sentences, word for word: 208 on 128 pages (summary 76, quick 81, glance 10, checklist 41). The
  * W-14a (79th run): long one-paragraph bodies show as their own sentences (content/bodyLines.ts): 142 on 106 pages
- * (quick 15); At a glance rows too: 132 on 103 pages (glance 0). The ceilings below may only go down.
+ * (quick 15); At a glance rows too: 132 on 103 pages (glance 0); long
+ * summaries as Key points: 81 on 65 pages (summary 25). The ceilings below may only go down.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -31,8 +32,8 @@ test("the shared local anesthetic panel is one sentence per line, each 40 words 
 test("Tool-view blocks over 40 words do not increase", () => {
   const r = readabilityReport(toolViewBlocks());
   assert.ok(r.pages >= 643, `pages ${r.pages}`);
-  assert.ok(r.over <= 132, `over ${r.over}`);
-  assert.ok(r.byKind.summary.over <= 76);
+  assert.ok(r.over <= 81, `over ${r.over}`);
+  assert.ok(r.byKind.summary.over <= 25);
   assert.ok(r.byKind.quick.over <= 15);
   assert.ok(r.byKind.glance.over <= 0);
   assert.ok(r.byKind.checklist.over <= 41);
