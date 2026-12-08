@@ -33,12 +33,13 @@ export function toolViewBlocks(): Block[] {
     });
     if (sheet)
       for (const r of sheet.rows)
-        out.push({
-          page: e.id,
-          kind: "glance",
-          label: r.label,
-          words: words(r.value),
-        });
+        for (const [i, ln] of bodyLines(r.value).entries())
+          out.push({
+            page: e.id,
+            kind: "glance",
+            label: i ? `${r.label} · line ${i + 1}` : r.label,
+            words: words(ln),
+          });
     // Pages with a checklist (case setups) show their sections only in In-depth view.
     else if (!list)
       for (const s of e.quick)

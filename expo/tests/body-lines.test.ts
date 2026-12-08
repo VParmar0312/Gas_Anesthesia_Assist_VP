@@ -1,7 +1,7 @@
 /** W-14a: long section bodies show as their own sentences, word for word, on every library page. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { catalog } from "../content/catalog";
+import { catalog, cheatSheets } from "../content/catalog";
 import { bodyLines, sentences } from "../content/bodyLines";
 
 const norm = (s: string) => s.replace(/\s+/g, " ").trim();
@@ -66,4 +66,14 @@ test("every library section body joins back to its exact words", () => {
         );
     }
   assert.ok(split > 50, `sections split ${split}`);
+});
+
+test("every At a glance row joins back to its exact words", () => {
+  for (const c of cheatSheets)
+    for (const r of c.rows) {
+      const back = bodyLines(r.value)
+        .map((l) => l.replace(/^• /, ""))
+        .join(" ");
+      assert.equal(norm(back), norm(r.value), `${c.id} · ${r.label}`);
+    }
 });

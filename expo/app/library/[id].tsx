@@ -35,13 +35,15 @@ import { View } from "react-native";
 import { bodyLines } from "../../content/bodyLines";
 
 /** W-14: a body shows as its lines (content/bodyLines.ts), each with a gap, so no line runs into the next. */
-function BodyText({ body }: { body: string }) {
+function BodyText({ body, size }: { body: string; size?: number }) {
   const lines = bodyLines(body);
-  if (lines.length < 2) return <Txt>{body}</Txt>;
+  if (lines.length < 2) return <Txt size={size}>{body}</Txt>;
   return (
     <View style={{ gap: 8 }}>
       {lines.map((l, i) => (
-        <Txt key={i}>{l}</Txt>
+        <Txt key={i} size={size}>
+          {l}
+        </Txt>
       ))}
     </View>
   );
@@ -122,7 +124,7 @@ export default function Detail() {
               <Txt bold size={15}>
                 {r.label}
               </Txt>
-              <Txt size={15}>{r.value}</Txt>
+              <BodyText body={r.value} size={15} />
             </React.Fragment>
           ))}
         </Panel>
