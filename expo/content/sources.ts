@@ -1629,6 +1629,17 @@ Object.assign(sources, {
     scope:
       "Indications including analgesia after hip and knee procedures, transducer position lateral to the femoral artery, spread under the fascia iliaca, 20–40 mL in adults (30–40 mL in the tips), femoral nerve always and lateral femoral cutaneous nerve usually blocked, obturator nerve not blocked, suprainguinal approach without published data",
   },
+  "mm7-ch38": {
+    id: "mm7-ch38",
+    title:
+      "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 38 (Anesthesia for Orthopedic Surgery)",
+    version:
+      "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 38 (Mariano and Leng): bone cement, thromboembolism, neuraxial anesthesia and anticoagulation, fracture of the proximal femur",
+    url: "",
+    checked: "2026-12-08",
+    scope:
+      "Bone cement implantation syndrome and its prevention, fat embolism within 72 h, DVT and PE risk, ASRA 4th edition neuraxial timing with heparin, LMWH and warfarin, hip fracture mortality, occult blood loss by fracture site, preoperative hypoxia, regional versus general anesthesia trials, hypobaric or isobaric spinal positioning, fascia iliaca catheter",
+  },
   "hadzic2-ch39": {
     id: "hadzic2-ch39",
     title:

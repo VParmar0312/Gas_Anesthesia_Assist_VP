@@ -209,3 +209,37 @@ test("M-08: total hip arthroplasty checklist reads Jaffe 10.4 with Hadzic's two 
   // The postoperative table's 0.0125% epidural bupivacaine looks misprinted (TESTFLIGHT-REVIEW 130): not copied.
   assert.ok(!/0\.0125/.test(all));
 });
+
+test("M-08: hip fracture checklist reads Jaffe 10.4 and 10.6, M&M ch 38 and Hadzic 33B and shows where they differ", () => {
+  const c = checklistFor("setup-hip-fracture")!;
+  assert.equal(c.curated, true);
+  const items = c.phases.flatMap((p) => p.items);
+  assert.equal(items.length, 29);
+  const all = items.map((i) => i.text).join("\n");
+  for (const must of [
+    /hemoconcentration/,
+    /Extracapsular/,
+    /hypobaric or isobaric/,
+    /fascia iliaca/i,
+    /obturator/,
+    /cementing/,
+    /72 h/,
+    /INR 1\.5 or lower/,
+    /TIA, stroke, MI or arrhythmia/,
+  ])
+    assert.match(all, must);
+  const cited = new Set(items.flatMap((i) => i.sources));
+  for (const id of ["jaffe6-10.4", "jaffe6-10.6", "mm7-ch38", "hadzic2-ch33b"])
+    assert.ok(cited.has(id), id);
+  assert.deepEqual(
+    c.differences.map((d) => d.topic),
+    [
+      "Mortality",
+      "Regional or general anesthesia",
+      "Continuous fascia iliaca block",
+      "Fascia iliaca volume",
+      "Intrathecal morphine dose",
+    ],
+  );
+  for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
+});

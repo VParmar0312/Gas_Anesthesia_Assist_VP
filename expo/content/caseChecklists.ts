@@ -690,7 +690,200 @@ const tha: CaseChecklist = {
   ],
 };
 
-const curated: CaseChecklist[] = [cesarean, lapChole, tka, tha];
+const J106 = "jaffe6-10.6";
+const MM38 = "mm7-ch38";
+
+/**
+ * M-08: hip fracture fixation, from Jaffe 6e 10.4 (ORIF of proximal femoral fractures) and the lower-extremity
+ * anesthetic considerations it shares with 10.6, M&M 7e ch 38 (fracture of the proximal femur, bone cement,
+ * thromboembolism and anticoagulation) and Hadzic 2e ch 33B (fascia iliaca), read 8 Dec 2026.
+ */
+const hipFracture: CaseChecklist = {
+  setupId: "setup-hip-fracture",
+  curated: true,
+  phases: [
+    {
+      phase: "Before you go in",
+      items: [
+        {
+          text: "Most patients are frail older adults with coronary or cerebrovascular disease, COPD or diabetes; mortality reaches 10% in hospital and over 20% at 1 year.",
+          sources: [MM38],
+        },
+        {
+          text: "Ask why they fell: a TIA, stroke, MI or arrhythmia may have caused it and changes the work-up. Prompt fixation allows early mobilization.",
+          sources: [J104],
+        },
+        {
+          text: "Expect hypovolemia from hidden bleeding and poor intake. Extracapsular fractures (base of neck, intertrochanteric, subtrochanteric) bleed more than intracapsular ones, where the capsule acts as a tourniquet.",
+          sources: [MM38],
+        },
+        {
+          text: "A normal Hct can mislead when hemoconcentration hides the loss. Tachycardia, orthostasis or hypotension: crystalloid 10–40 mL/kg, or blood if Hct is under 24%.",
+          sources: [MM38, J106],
+        },
+        {
+          text: "Look for hypoxemia before you start: fat embolism, atelectasis from immobility, heart failure with effusion, pneumonia or COPD.",
+          sources: [MM38],
+        },
+        {
+          text: "Anticoagulants set neuraxial timing (ASRA 4th edition): prophylactic LMWH at least 12 h, therapeutic LMWH 24 h, heparin 5000 units 4–6 h; warfarin only with a normal INR (Anticoagulation tool).",
+          sources: [MM38],
+        },
+        {
+          text: "Minimal premedication; for pain with movement, morphine 1–2 mg IV every 10 min; acetaminophen 1000 mg PO.",
+          sources: [J106],
+        },
+      ],
+    },
+    {
+      phase: "Room and drugs",
+      items: [
+        {
+          text: "Know the repair: pinning a nondisplaced neck fracture is short (possible under local), a hip screw or nail fixes intertrochanteric and subtrochanteric fractures, and a displaced neck fracture often gets an arthroplasty, which bleeds more.",
+          sources: [J104, MM38],
+        },
+        {
+          text: "Two 14–16 gauge IVs; access that can transfuse fast if the plan is a hemiarthroplasty or THA.",
+          sources: [J106, MM38],
+        },
+        {
+          text: "Cefazolin 2 g IV before incision (vancomycin or clindamycin with a penicillin allergy).",
+          sources: [J104],
+        },
+        {
+          text: "Balanced salt 4–8 mL/kg/h guided by vital signs and serial Hct (fractures can hide 30 mL/kg); warm the fluids and humidify gases.",
+          sources: [J106],
+        },
+        {
+          text: "Arterial line (with or without a CVP) for hypotension that crystalloid does not correct, loss over one blood volume or planned postop ventilation.",
+          sources: [J106],
+        },
+        {
+          text: "Fracture or radiolucent table with fluoroscopy, supine (lateral for an arthroplasty); patients often arrive in traction: pad pressure points, protect the eyes.",
+          sources: [J104, MM38],
+        },
+      ],
+    },
+    {
+      phase: "Anesthetic and blocks",
+      items: [
+        {
+          text: "Spinal: T12 to S2 with full motor block, 0.5% bupivacaine 12.5–15 mg with morphine 0.2 mg.",
+          sources: [J106],
+        },
+        {
+          text: "A hypobaric or isobaric spinal lets the patient stay in one position for both the block and the surgery.",
+          sources: [MM38],
+        },
+        {
+          text: "Lumbar epidural instead: 2% lidocaine with epinephrine 1:200,000, 12–15 mL in divided doses; the catheter carries postop analgesia.",
+          sources: [J106],
+        },
+        {
+          text: "GA: rapid sequence with cricoid pressure after trauma; otherwise standard induction with a normal airway. A regional technique on top adds postop pain control.",
+          sources: [J106, MM38],
+        },
+        {
+          text: "Fascia iliaca block: lateral to the femoral artery, under the fascia iliaca, 30–40 mL dilute local anesthetic. Always blocks the femoral nerve, usually the lateral femoral cutaneous, never the obturator.",
+          sources: [H33B],
+        },
+        {
+          text: "Intrathecal morphine extends analgesia but needs monitoring for delayed respiratory depression; a fascia iliaca catheter gives long analgesia without that risk.",
+          sources: [MM38],
+        },
+      ],
+    },
+    {
+      phase: "During the case",
+      items: [
+        {
+          text: "Cemented hemiarthroplasty or THA: raise the inspired O₂ and be euvolemic before cementing. Cement can cause hypoxia, hypotension, heart block or sinus arrest, pulmonary hypertension and low cardiac output.",
+          sources: [MM38],
+        },
+        {
+          text: "Actively warm below 35°C (forced air, humidifier); warming can unmask hypovolemia.",
+          sources: [J106],
+        },
+        {
+          text: "Extubate with full airway reflexes and adequate oxygenation on 50% O₂ (fat embolism).",
+          sources: [J106],
+        },
+      ],
+    },
+    {
+      phase: "Watch for",
+      items: [
+        {
+          text: "Fat embolism: dyspnea, confusion and petechiae, classically within 72 h of the fracture, with hypoxemia and tachycardia; O₂, ventilation as needed and careful fluids.",
+          sources: [MM38, J106],
+        },
+        {
+          text: "DVT and PE: hip surgery carries 40–80% DVT without prophylaxis; consider compression devices for everyone, and weigh anticoagulants against bleeding.",
+          sources: [MM38],
+        },
+        {
+          text: "Common after fixation in the elderly: dysrhythmias, MI, respiratory failure, urinary retention and urinary infection.",
+          sources: [J104],
+        },
+      ],
+    },
+    {
+      phase: "After the case",
+      items: [
+        {
+          text: "Intrathecal morphine 0.2–0.3 mg lasts up to 24 h: monitor breathing for that long.",
+          sources: [J106],
+        },
+        {
+          text: "Epidural hydromorphone 50 mcg/mL at 100–250 mcg/h or a continuous nerve block, with nonopioids; bolus or PCA opioids as needed.",
+          sources: [J106],
+        },
+        {
+          text: "Neuraxial catheter out only with INR 1.5 or lower; with once-daily prophylactic LMWH, at least 12 h after a dose, and the next dose 4 h after removal.",
+          sources: [MM38],
+        },
+        {
+          text: "Hct; chest film if a central line went in or oxygenation is poor.",
+          sources: [J106],
+        },
+      ],
+    },
+  ],
+  differences: [
+    {
+      topic: "Mortality",
+      detail:
+        "Jaffe 6e 10.4: 10–30% at 12 months in the elderly. M&M 7e ch 38: up to 10% during the hospital stay and over 20% within 1 year.",
+      sources: [J104, MM38],
+    },
+    {
+      topic: "Regional or general anesthesia",
+      detail:
+        "M&M 7e ch 38: a meta-analysis of 15 trials found less DVT and lower 1-month mortality with regional anesthesia, gone by 3 months; a New York database of over 50,000 patients found no 30-day mortality difference but a slightly shorter stay; a multicenter study found no difference in 60-day mortality or delirium between spinal and GA. Jaffe 6e (lower-extremity considerations) favors regional in trauma to follow mental status, keep airway reflexes and lower blood loss, and GA for combative patients, several procedures or cases over 2 h.",
+      sources: [MM38, J106],
+    },
+    {
+      topic: "Continuous fascia iliaca block",
+      detail:
+        "M&M 7e ch 38 offers a fascia iliaca catheter for long analgesia without the respiratory risk of intrathecal opioids. Hadzic 2e ch 33B says no published data yet support a continuous fascia iliaca block, and none support the suprainguinal approach for hip surgery.",
+      sources: [MM38, H33B],
+    },
+    {
+      topic: "Fascia iliaca volume",
+      detail:
+        "Hadzic 2e ch 33B: 20–40 mL in the summary and technique, 30–40 mL in the tips (a large-volume block that depends on spread under the fascia).",
+      sources: [H33B],
+    },
+    {
+      topic: "Intrathecal morphine dose",
+      detail:
+        "Jaffe 6e (lower-extremity considerations): 0.2 mg with the spinal in the regional text and 0.2–0.3 mg in the postoperative pain text. M&M 7e ch 38 gives no dose and asks for monitoring for delayed respiratory depression.",
+      sources: [J106, MM38],
+    },
+  ],
+};
+
+const curated: CaseChecklist[] = [cesarean, lapChole, tka, tha, hipFracture];
 
 /** Split text into clauses at semicolons and sentence ends, but never inside parentheses. */
 export function clauses(text: string): string[] {
