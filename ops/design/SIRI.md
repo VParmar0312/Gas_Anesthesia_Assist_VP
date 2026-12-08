@@ -77,10 +77,22 @@ case before and after) → B-29j help and Siri tips. B-29b can be done any time.
 | `IntentParameter` (an intent's input argument): iOS 16.0 | https://developer.apple.com/documentation/appintents/intentparameter |
 | `openAppWhenRun` (whether running the intent opens the app): iOS 16.0 | https://developer.apple.com/documentation/appintents/appintent/openappwhenrun |
 
-**Still to verify:** the per-app App Shortcuts limit and the rule that phrases include the app name (not in those
-pages' text; check the Human Interface Guidelines or WWDC sessions); how Siri asks for a missing string value (the
-`requestValueDialog` page did not load); App Group sharing and file protection for intents; and which parts of a Siri
-request Apple processes on its servers. Apple's Siri privacy page is on www.apple.com, which this cloud environment's
+**Confirmed 2026-12-08** (83rd run), same method (documentation data JSON on developer.apple.com):
+
+| Fact | Source |
+|---|---|
+| Each app can include up to 10 App Shortcuts | https://developer.apple.com/design/human-interface-guidelines/app-shortcuts |
+| An App Shortcut phrase has to include the app name ("you can be creative with it"); phrases should be brief, with natural variants | https://developer.apple.com/design/human-interface-guidelines/app-shortcuts |
+| An App Shortcut can include a single optional parameter; a phrase that seems to need two should be split or simplified | https://developer.apple.com/design/human-interface-guidelines/app-shortcuts |
+| `IntentDialog`: the text the system displays or speaks when requesting a value, asking for disambiguation or confirming an action (how Siri asks for the missing case text) | https://developer.apple.com/documentation/appintents/intentdialog |
+| App Groups: apps (and extensions) from one development team share a group container; `containerURL(forSecurityApplicationGroupIdentifier:)` returns the group's shared directory | https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.security.application-groups ; https://developer.apple.com/documentation/foundation/filemanager/containerurl(forsecurityapplicationgroupidentifier:) |
+
+Effect on the design: Gas needs 4 App Shortcuts (log, repeat, open, ask; §1–§2), well under the limit of 10; every
+example phrase in §2 already says "in Gas" and has at most one parameter (the entry or block name). The free-text case
+description is not a phrase parameter: the intent asks for it with an `IntentDialog` after the shortcut starts.
+
+**Still to verify:** the file protection class for the App Group file the intent writes (complete protection, §3;
+the Data Protection pages were not read); and which parts of a Siri request Apple processes on its servers. Apple's Siri privacy page is on www.apple.com, which this cloud environment's
 proxy refuses; it needs that host in the research environment or a session on the owner's Mac.
 
 ## 7. Risks
