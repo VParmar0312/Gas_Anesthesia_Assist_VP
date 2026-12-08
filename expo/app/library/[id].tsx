@@ -59,7 +59,9 @@ export default function Detail() {
     .map((r) => catalog.find((e) => e.id === r))
     .filter((e): e is NonNullable<typeof e> => !!e && e.kind === "tool");
   const { data: p } = useStore(preferencesStore);
-  const [mode, setMode] = useState(p.mode);
+  // W-13: follow the saved depth (which loads after the first render) until the reader picks a view on this page.
+  const [picked, setMode] = useState<"quick" | "learn">();
+  const mode = picked ?? p.mode;
   const drug = drugReferences.find((d) => `drug-${d.id}` === id);
   const images = imagesForBlock(id);
   const blocks = blocksForSetup(id);

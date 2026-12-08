@@ -1,4 +1,5 @@
 import { AttendingPrefs, isAttendingPrefs } from "../content/attendingPrefs";
+import { isUseMode, type UseMode } from "../content/useModes";
 import { isTrash, Trashed } from "../content/acgme/trash";
 import { isTargets, Targets } from "../content/acgme/targets";
 import { isPlanned, PlannedCase } from "../content/acgme/board";
@@ -150,6 +151,8 @@ export interface Preferences {
   lastExportAt?: string;
   role: "resident" | "attending";
   mode: "quick" | "learn";
+  /** W-13: how the resident uses Gas; sets Today's order and the default depth. Absent until asked. */
+  use?: UseMode;
   favorites: string[];
   recents: string[];
   institution: string;
@@ -188,6 +191,7 @@ export const preferencesStore = new Store<Preferences>(
       (p.lastExportAt === undefined || typeof p.lastExportAt === "string") &&
       ["resident", "attending"].includes(p.role) &&
       ["quick", "learn"].includes(p.mode) &&
+      (p.use === undefined || isUseMode(p.use)) &&
       Array.isArray(p.favorites) &&
       p.favorites.every((x) => typeof x === "string") &&
       Array.isArray(p.recents) &&

@@ -39,12 +39,19 @@ import {
 import { mostRecent, quickRepeat } from "../../../content/acgme/quickLog";
 import { feel } from "../../../services/haptics";
 import { localDate, summary } from "../../../features/QuickLog";
+import {
+  casesOrder,
+  chooseUse,
+  todayOrder,
+  USE_MODES,
+  type UseMode,
+} from "../../../content/useModes";
 
 /**
  * W-09 (first part): the resident's cases at the top of Today — log or repeat the last case in one tap, start a case,
  * today's and tomorrow's cases with checklist progress, and "To finish" with the owed fields named.
  */
-function YourCases() {
+function YourCases({ use }: { use?: UseMode }) {
   const router = useRouter();
   const { data: log, loaded } = useStore(acgmeCaseStore);
   const { data: work } = useStore(workspaceStore);
@@ -73,52 +80,68 @@ function YourCases() {
       <Txt bold size={20}>
         {loaded ? `${week} logged this week` : "Loading your cases…"}
       </Txt>
-      <Button title="Log a case" onPress={() => router.push("/(tabs)/log")} />
-      <Button
-        subtle
-        title={`Weekly review · ${week} this week`}
-        onPress={() => router.push("/weekly-review")}
-      />
-      {last ? (
-        <Button
-          subtle
-          title={`Repeat last · ${summary(last)}`}
-          hint="Tap to check the copy before saving; press and hold to log it now."
-          onPress={() =>
-            router.push({ pathname: "/(tabs)/log", params: { repeat: "last" } })
-          }
-          onLongPress={() => void holdRepeat()}
-        />
-      ) : null}
-      {held ? (
-        <>
-          <Notice>{held.text}</Notice>
-          <Button
-            subtle
-            title="Undo"
-            onPress={() => {
-              void acgmeCaseStore.update((v) =>
-                v.filter((c) => c.caseId !== held.id),
-              );
-              feel("caseUndone");
-              setHeld(undefined);
-            }}
-          />
-        </>
-      ) : null}
-      <Button
-        subtle
-        title="Start a case (plan, checklist, log)"
-        onPress={() => router.push("/case/new")}
-      />
-      {next.map((c) => (
-        <Button
-          key={c.id}
-          subtle
-          title={`${c.date === today ? "Today" : "Tomorrow"} · ${c.title}${c.total ? ` · ${c.done}/${c.total} checked` : ""}`}
-          onPress={() => router.push(`/case/${c.id}`)}
-        />
-      ))}
+      {casesOrder(use).map((g) =>
+        g === "log" ? (
+          <React.Fragment key="log">
+            <Button
+              subtle={g !== casesOrder(use)[0]}
+              title="Log a case"
+              onPress={() => router.push("/(tabs)/log")}
+            />
+            <Button
+              subtle
+              title={`Weekly review · ${week} this week`}
+              onPress={() => router.push("/weekly-review")}
+            />
+            {last ? (
+              <Button
+                subtle
+                title={`Repeat last · ${summary(last)}`}
+                hint="Tap to check the copy before saving; press and hold to log it now."
+                onPress={() =>
+                  router.push({
+                    pathname: "/(tabs)/log",
+                    params: { repeat: "last" },
+                  })
+                }
+                onLongPress={() => void holdRepeat()}
+              />
+            ) : null}
+            {held ? (
+              <>
+                <Notice>{held.text}</Notice>
+                <Button
+                  subtle
+                  title="Undo"
+                  onPress={() => {
+                    void acgmeCaseStore.update((v) =>
+                      v.filter((c) => c.caseId !== held.id),
+                    );
+                    feel("caseUndone");
+                    setHeld(undefined);
+                  }}
+                />
+              </>
+            ) : null}
+          </React.Fragment>
+        ) : (
+          <React.Fragment key="plan">
+            <Button
+              subtle={g !== casesOrder(use)[0]}
+              title="Start a case (plan, checklist, log)"
+              onPress={() => router.push("/case/new")}
+            />
+            {next.map((c) => (
+              <Button
+                key={c.id}
+                subtle
+                title={`${c.date === today ? "Today" : "Tomorrow"} · ${c.title}${c.total ? ` · ${c.done}/${c.total} checked` : ""}`}
+                onPress={() => router.push(`/case/${c.id}`)}
+              />
+            ))}
+          </React.Fragment>
+        ),
+      )}
       {finish.length ? (
         <>
           <Txt bold>To finish</Txt>
@@ -137,10 +160,43 @@ function YourCases() {
     </Card>
   );
 }
+/** W-13: asked once; the answer only changes what comes first and the library's default depth. */
+function UseQuestion() {
+  const choose = (use: UseMode) =>
+    void preferencesStore.update((v) => chooseUse(v, use));
+  return (
+    <Card tone="blue">
+      <Txt bold size={18}>
+        How will you use Gas?
+      </Txt>
+      <Txt muted size={14}>
+        This only changes what comes first. Everything stays one tap away, and
+        Preferences changes it later.
+      </Txt>
+      {USE_MODES.map((m) => (
+        <Button
+          key={m.id}
+          subtle
+          title={`${m.label} · ${m.firsts}`}
+          onPress={() => choose(m.id)}
+        />
+      ))}
+      <Button
+        subtle
+        title="Skip"
+        hint="Keeps the current order and reading depth."
+        onPress={() =>
+          void preferencesStore.update((v) => ({ ...v, use: "power" }))
+        }
+      />
+    </Card>
+  );
+}
+
 export default function Home() {
   const router = useRouter(),
     t = useTheme();
-  const { data: p, error } = useStore(preferencesStore),
+  const { data: p, error, loaded } = useStore(preferencesStore),
     cases = useStore(caseStore),
     acgmeCases = useStore(acgmeCaseStore),
     setup = useStore(checklistStore);
@@ -154,29 +210,36 @@ export default function Home() {
       subtitle="Anesthesia reference, thoughtfully within reach."
     >
       <SiriInboxBanner />
-      <YourCases />
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Search the whole library"
-        onPress={() => router.push("/(tabs)/library")}
-        style={({ pressed }) => ({
-          flexDirection: "row",
-          alignItems: "center",
-          gap: 12,
-          borderWidth: 1,
-          borderColor: t.line,
-          borderRadius: 18,
-          padding: 17,
-          backgroundColor: t.surface,
-          opacity: pressed ? 0.7 : 1,
-        })}
-      >
-        <Search color={t.muted} size={22} />
-        <View style={{ flex: 1 }}>
-          <Txt muted>Search drugs, tools, labs…</Txt>
-        </View>
-        <ChevronRight size={18} color={t.muted} />
-      </Pressable>
+      {loaded && !p.use ? <UseQuestion /> : null}
+      {todayOrder(p.use).map((section) =>
+        section === "cases" ? (
+          <YourCases key="cases" use={p.use} />
+        ) : (
+          <Pressable
+            key="search"
+            accessibilityRole="button"
+            accessibilityLabel="Search the whole library"
+            onPress={() => router.push("/(tabs)/library")}
+            style={({ pressed }) => ({
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 12,
+              borderWidth: 1,
+              borderColor: t.line,
+              borderRadius: 18,
+              padding: 17,
+              backgroundColor: t.surface,
+              opacity: pressed ? 0.7 : 1,
+            })}
+          >
+            <Search color={t.muted} size={22} />
+            <View style={{ flex: 1 }}>
+              <Txt muted>Search drugs, tools, labs…</Txt>
+            </View>
+            <ChevronRight size={18} color={t.muted} />
+          </Pressable>
+        ),
+      )}
       <View
         style={{
           padding: 22,

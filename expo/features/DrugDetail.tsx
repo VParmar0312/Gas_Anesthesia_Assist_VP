@@ -68,7 +68,9 @@ const sections: {
 ];
 export default function DrugDetail({ drug }: { drug: DrugReference }) {
   const { data: p } = useStore(preferencesStore),
-    [mode, setMode] = useState(p.mode);
+    // W-13: follow the saved depth (loaded after the first render) until the reader picks a view.
+    [picked, setMode] = useState<"quick" | "learn">(),
+    mode = picked ?? p.mode;
   const id = `drug-${drug.id}`,
     tone = categoryTone(drug.category),
     facts = drugDetails[drug.id] ?? {},

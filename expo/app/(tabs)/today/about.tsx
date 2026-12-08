@@ -39,6 +39,7 @@ import { contentVersion } from "../../../content/sources";
 import Constants from "expo-constants";
 import { buildLabel } from "../../../utils/buildInfo";
 import { attribution, imageCredits } from "../../../content/imageCredits";
+import { chooseUse, USE_MODES } from "../../../content/useModes";
 function SettingsForm() {
   const router = useRouter();
   const { data: p, loaded, error } = useStore(preferencesStore);
@@ -105,6 +106,22 @@ function SettingsForm() {
         value={p.role}
         onChange={(v) => update("role", v)}
       />
+      <Choice
+        label="How you use Gas"
+        options={USE_MODES.map((m) => m.label)}
+        value={USE_MODES.find((m) => m.id === p.use)?.label ?? ""}
+        onChange={(label) => {
+          const m = USE_MODES.find((x) => x.label === label);
+          if (m)
+            void preferencesStore
+              .update((v) => chooseUse(v, m.id))
+              .catch((e) => setFailure(e.message));
+        }}
+      />
+      <Txt muted size={13}>
+        {USE_MODES.find((m) => m.id === p.use)?.firsts ??
+          "Choose one to set what comes first on Today and the reading depth below."}
+      </Txt>
       <Choice
         label="Default reading depth"
         options={["quick", "learn"]}
