@@ -329,7 +329,11 @@ test("M-08: VATS checklist reads Jaffe 5.0 with M&M ch 25 and shows where they d
   for (const id of ["jaffe6-5.0", "mm7-ch25"]) assert.ok(cited.has(id), id);
   assert.deepEqual(
     c.differences.map((d) => d.topic),
-    ["Oxygen during one-lung ventilation", "Venous access", "Regional analgesia"],
+    [
+      "Oxygen during one-lung ventilation",
+      "Venous access",
+      "Regional analgesia",
+    ],
   );
   for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
 });
@@ -351,7 +355,8 @@ test("M-08: tonsillectomy checklist reads Jaffe 3.0 and 12.3 with M&M ch 42 and 
   ])
     assert.match(all, must);
   const cited = new Set(items.flatMap((i) => i.sources));
-  for (const id of ["jaffe6-3.0", "jaffe6-12.3", "mm7-ch42"]) assert.ok(cited.has(id), id);
+  for (const id of ["jaffe6-3.0", "jaffe6-12.3", "mm7-ch42"])
+    assert.ok(cited.has(id), id);
   assert.deepEqual(
     c.differences.map((d) => d.topic),
     [
@@ -360,6 +365,37 @@ test("M-08: tonsillectomy checklist reads Jaffe 3.0 and 12.3 with M&M ch 42 and 
       "Overnight admission",
       "Recent URI",
       "Tube or LMA",
+    ],
+  );
+  for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
+});
+
+test("M-08a: carotid endarterectomy checklist reads Jaffe 1.4 with M&M ch 22 and shows where they differ", () => {
+  const c = checklistFor("setup-carotid-endarterectomy")!;
+  assert.equal(c.curated, true);
+  const items = c.phases.flatMap((p) => p.items);
+  assert.equal(items.length, 32);
+  const all = items.map((i) => i.text).join("\n");
+  for (const must of [
+    /both arms and use the higher arm/,
+    /never test by compressing the carotid/,
+    /transducer at the tragus/,
+    /about 90–110 mm Hg during clamping/,
+    /Record total occlusion time/,
+    /MAP 80–100 mm Hg/,
+    /denervated carotid body/,
+  ])
+    assert.match(all, must);
+  const cited = new Set(items.flatMap((i) => i.sources));
+  for (const id of ["jaffe6-1.4", "mm7-ch22"]) assert.ok(cited.has(id), id);
+  assert.deepEqual(
+    c.differences.map((d) => d.topic),
+    [
+      "Heparin dose",
+      "Stump pressure",
+      "Cervical plexus block",
+      "Carotid sinus bradycardia",
+      "Indications and risk",
     ],
   );
   for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);

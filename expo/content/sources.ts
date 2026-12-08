@@ -1701,11 +1701,11 @@ sources["mm7-ch22"] = {
   title:
     "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 22 (Anesthesia for Cardiovascular Surgery)",
   version:
-    "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 22, Anesthetic Management of Cardiac Surgery, adult patients (preinduction to postoperative period, off-pump CABG)",
+    "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 22, Anesthetic Management of Cardiac Surgery, adult patients (preinduction to postoperative period, off-pump CABG); Anesthesia for Carotid Artery Surgery (read 8 Dec 2026)",
   url: "",
   checked: "2026-12-05",
   scope:
-    "Preparation, access, monitoring, induction, anticoagulation, antifibrinolytics, cannulation, bypass flow and pressure, rewarming, separation criteria, weaning, protamine, bleeding, transport",
+    "Preparation, access, monitoring, induction, anticoagulation, antifibrinolytics, cannulation, bypass flow and pressure, rewarming, separation criteria, weaning, protamine, bleeding, transport; carotid surgery: blood pressure, CO2, heparin, cerebral monitoring and shunting, cervical plexus block, emergence",
 };
 sources["barash9-ch39"] = {
   id: "barash9-ch39",

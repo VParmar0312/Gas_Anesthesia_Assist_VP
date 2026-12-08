@@ -1349,7 +1349,8 @@ const cabg: CaseChecklist = {
     },
     {
       topic: "Temperature to wean",
-      detail: "Jaffe 6e 6.1: core temperature at least 36 °C. M&M 7e ch 22: at least 37 °C.",
+      detail:
+        "Jaffe 6e 6.1: core temperature at least 36 °C. M&M 7e ch 22: at least 37 °C.",
       sources: [J61, MM22],
     },
     {
@@ -1810,6 +1811,209 @@ const tonsillectomy: CaseChecklist = {
   ],
 };
 
+const J14 = "jaffe6-1.4";
+
+/**
+ * M-08a: carotid endarterectomy, from Jaffe 6e 1.4 and M&M 7e ch 22 (anesthesia for carotid artery surgery: general and
+ * regional anesthesia, cerebral monitoring), read 8 Dec 2026.
+ */
+const cea: CaseChecklist = {
+  setupId: "setup-carotid-endarterectomy",
+  curated: true,
+  phases: [
+    {
+      phase: "Before you go in",
+      items: [
+        {
+          text: "Look for coronary disease, hypertension, diabetes and lung disease: myocardial infarction is the most common major complication.",
+          sources: [J14, MM22],
+        },
+        {
+          text: "Document any existing neurologic deficit so a new one can be recognized after surgery.",
+          sources: [MM22],
+        },
+        {
+          text: "Postpone for severe uncontrolled hypertension, uncontrolled diabetes or recent MI unless it is an emergency; angina stable, no overt heart failure.",
+          sources: [J14, MM22],
+        },
+        {
+          text: "Measure BP in both arms and use the higher arm.",
+          sources: [J14],
+        },
+        {
+          text: "Continue antihypertensives, other cardiac drugs and aspirin on schedule.",
+          sources: [J14, MM22],
+        },
+        {
+          text: "Rehearse the operative head position: dizziness or diplopia means vertebrobasilar compromise; never test by compressing the carotid.",
+          sources: [J14],
+        },
+        {
+          text: "Light premedication only (reassurance, or midazolam 1–3 mg rather than opioids): older patients are sensitive, and sedation blurs a new deficit.",
+          sources: [J14, MM22],
+        },
+      ],
+    },
+    {
+      phase: "Room and drugs",
+      items: [
+        {
+          text: "Arterial line (before induction if symptomatic), transducer at the tragus; ECG with a V4 or V5 lead and ST analysis.",
+          sources: [J14, MM22],
+        },
+        {
+          text: "Cerebral monitoring by local practice (EEG, stump pressure, cerebral oximetry, SSEP, transcranial Doppler); none reliably predicts the need for a shunt.",
+          sources: [J14, MM22],
+        },
+        {
+          text: "Two 16 G IVs; glucose-free NS or LR 5–10 mL/kg/h; treat glucose over 180 mg/dL.",
+          sources: [J14, MM22],
+        },
+        {
+          text: "Phenylephrine and nitroglycerin infusions, esmolol, labetalol, clevidipine or nicardipine, atropine, heparin and protamine.",
+          sources: [J14, MM22],
+        },
+      ],
+    },
+    {
+      phase: "Induction",
+      items: [
+        {
+          text: "Propofol 1–2 mg/kg titrated (etomidate 0.1–0.4 mg/kg if unstable); fentanyl 2–5 mcg/kg, remifentanil 1–3 mcg/kg or a small β-blocker dose to blunt intubation.",
+          sources: [J14, MM22],
+        },
+        {
+          text: "Vecuronium 0.15 mg/kg or rocuronium 0.6 mg/kg.",
+          sources: [J14],
+        },
+        {
+          text: "Cuff at the lowest pressure that seals: the recurrent laryngeal nerve can be trapped between cuff and retractor.",
+          sources: [J14],
+        },
+        {
+          text: "Awake alternative: cervical plexus block with local infiltration and minimal sedation; test consciousness, speech and contralateral grip during clamping.",
+          sources: [J14, MM22],
+        },
+      ],
+    },
+    {
+      phase: "During the case",
+      items: [
+        {
+          text: "MAP at or slightly above the usual awake value (about 90–110 mm Hg during clamping); phenylephrine in small increments.",
+          sources: [J14, MM22],
+        },
+        {
+          text: "Avoid tachycardia; nitroglycerin for mild to moderate hypertension; nicardipine, nitroprusside or clevidipine when marked.",
+          sources: [MM22],
+        },
+        {
+          text: "Normocapnia (hypercapnia can steal flow, marked hypocapnia lowers cerebral perfusion) and steady depth so the EEG stays readable.",
+          sources: [MM22, J14],
+        },
+        {
+          text: "Heparin before clamping, ACT about twice baseline (dose: see differences).",
+          sources: [J14, MM22],
+        },
+        {
+          text: "Bradycardia or heart block from carotid sinus traction: atropine; lidocaine at the bulb can prevent it, though the injection itself can slow the heart.",
+          sources: [MM22, J14],
+        },
+        {
+          text: "Shunt if monitoring shows ischemia on clamping; EEG changes lasting over 10 min may mean a new deficit.",
+          sources: [MM22, J14],
+        },
+        {
+          text: "Record total occlusion time.",
+          sources: [J14],
+        },
+        {
+          text: "Dexamethasone 4 mg; no long-acting opioids or scopolamine patches, which cloud the neurologic exam.",
+          sources: [J14],
+        },
+        {
+          text: "Protamine (about 0.5 mg per 100 U heparin) slowly, once the artery is reopened and bleeding is controlled.",
+          sources: [J14, MM22],
+        },
+      ],
+    },
+    {
+      phase: "Emergence",
+      items: [
+        {
+          text: "Fast, smooth emergence for an early neurologic exam; wean vasopressors and be ready for hypertension and tachycardia (labetalol, or esmolol with nitroglycerin).",
+          sources: [J14, MM22],
+        },
+        {
+          text: "Ondansetron 4 mg 30 min before the end; acetaminophen 1 g.",
+          sources: [J14],
+        },
+        {
+          text: "A new deficit on waking: immediate re-exploration or angiography.",
+          sources: [J14],
+        },
+      ],
+    },
+    {
+      phase: "After the case",
+      items: [
+        {
+          text: "Keep MAP 80–100 mm Hg: hypertension risks bleeding, MI and hyperperfusion; the denervated baroreceptor makes BP labile.",
+          sources: [J14, MM22],
+        },
+        {
+          text: "Give oxygen: the denervated carotid body blunts the response to hypoxemia.",
+          sources: [J14, MM22],
+        },
+        {
+          text: "Watch the neck: a hematoma threatening the airway may need the wound opened, before reintubation if possible.",
+          sources: [J14, MM22],
+        },
+        {
+          text: "Hoarseness or tongue deviation to the operated side: recurrent laryngeal or hypoglossal nerve retraction, usually transient.",
+          sources: [MM22, J14],
+        },
+        {
+          text: "Monitored bed 3–24 h; aspirin from day 1; fentanyl 25–50 mcg as needed.",
+          sources: [J14],
+        },
+      ],
+    },
+  ],
+  differences: [
+    {
+      topic: "Heparin dose",
+      detail:
+        "Jaffe 6e 1.4: heparin 100 U/kg IV before clamping, ACT about twice baseline. M&M 7e ch 22: heparin 5000–7500 units IV before carotid occlusion.",
+      sources: [J14, MM22],
+    },
+    {
+      topic: "Stump pressure",
+      detail:
+        "Jaffe 6e 1.4: ischemia is rare with a stump pressure above 40 mm Hg (its procedure summary uses 50). M&M 7e ch 22: consider a shunt below 50 mm Hg.",
+      sources: [J14, MM22],
+    },
+    {
+      topic: "Cervical plexus block",
+      detail:
+        "Jaffe 6e 1.4: superficial and deep cervical plexus blocks plus a field block. M&M 7e ch 22: the superficial block is enough and the deep block is not required; many patients need local anesthetic from the surgeon into the carotid sheath.",
+      sources: [J14, MM22],
+    },
+    {
+      topic: "Carotid sinus bradycardia",
+      detail:
+        "Jaffe 6e 1.4: the surgeon infiltrates 2–3 mL of 1% plain lidocaine at the bulb. M&M 7e ch 22: treat with atropine; lidocaine infiltration can prevent it, but the infiltration itself can cause bradycardia.",
+      sources: [J14, MM22],
+    },
+    {
+      topic: "Indications and risk",
+      detail:
+        "Jaffe 6e 1.4: symptomatic stenosis of 50–99% and asymptomatic of 60% or more; mortality 0.3–1.1%. M&M 7e ch 22: stenting is now recommended for asymptomatic stenosis; operative mortality 1–4%, mainly cardiac.",
+      sources: [J14, MM22],
+    },
+  ],
+};
+
 const curated: CaseChecklist[] = [
   cesarean,
   lapChole,
@@ -1820,6 +2024,7 @@ const curated: CaseChecklist[] = [
   cabg,
   vats,
   tonsillectomy,
+  cea,
 ];
 
 /** Split text into clauses at semicolons and sentence ends, but never inside parentheses. */
