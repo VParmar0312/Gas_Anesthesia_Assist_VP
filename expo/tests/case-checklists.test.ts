@@ -540,3 +540,25 @@ test("M-08a: laparoscopic hysterectomy checklist reads Jaffe 8.4 with Barash ch 
   );
   for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
 });
+
+test("M-08b: cystoscopy checklist reads Jaffe 9.0 with M&M ch 32 and shows where they differ", () => {
+  const c = checklistFor("setup-cystoscopy")!;
+  assert.equal(c.curated, true);
+  const items = c.phases.flatMap((p) => p.items);
+  assert.equal(items.length, 25);
+  const all = items.map((i) => i.text).join("\n");
+  for (const must of [
+    /autonomic hyperreflexia/,
+    /No succinylcholine in paraplegic/,
+    /transient neurologic symptoms/,
+    /take a BP at once/,
+  ])
+    assert.match(all, must);
+  const cited = new Set(items.flatMap((i) => i.sources));
+  for (const id of ["jaffe6-9.0", "mm7-ch32"]) assert.ok(cited.has(id), id);
+  assert.deepEqual(
+    c.differences.map((d) => d.topic),
+    ["Block level", "Spinal or epidural", "Who needs more than topical"],
+  );
+  for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
+});

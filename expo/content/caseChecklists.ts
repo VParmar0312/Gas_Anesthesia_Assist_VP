@@ -3012,6 +3012,167 @@ const lapHysterectomy: CaseChecklist = {
   ],
 };
 
+/**
+ * M-08b: cystoscopy and transurethral bladder procedures, from Jaffe 6e 9.0 and M&M 7e ch 32 (lithotomy position,
+ * cystoscopy), read 8 Dec 2026.
+ */
+const cystoscopy: CaseChecklist = {
+  setupId: "setup-cystoscopy",
+  curated: true,
+  phases: [
+    {
+      phase: "Before you go in",
+      items: [
+        {
+          text: "Bladder tumor patients are usually older with CAD, CHF, PVD, cerebrovascular disease, COPD or renal impairment: find and treat these first.",
+          sources: [J90, MM32],
+        },
+        {
+          text: "Spinal cord injury: ask about autonomic hyperreflexia (flushing, headache, nasal stuffiness with voiding or stimuli below the injury).",
+          sources: [J90],
+        },
+        {
+          text: "Contractures and pressure sores complicate positioning; record any neuropathy before lithotomy.",
+          sources: [J90, MM32],
+        },
+        {
+          text: "Tests per history; lorazepam 1–2 mg PO 1–2 h before, or midazolam 1–2 mg IV.",
+          sources: [J90],
+        },
+        {
+          text: "Children usually need GA; biopsy, cautery or stent work needs regional or GA at any age.",
+          sources: [MM32],
+        },
+      ],
+    },
+    {
+      phase: "Room and drugs",
+      items: [
+        {
+          text: "IV 18 gauge × 1; balanced salt 1–3 mL/kg/h (zero-balance approach).",
+          sources: [J90],
+        },
+        {
+          text: "Fluoroscopy with lead protection; electrocautery.",
+          sources: [J90],
+        },
+        {
+          text: "With a cord injury, have antihypertensives ready: nitroprusside 0.5–5 mcg/kg/min, labetalol 5–10 mg or phentolamine 2–5 mg.",
+          sources: [J90],
+        },
+        {
+          text: "Water irrigation is kept to bladder tumor resection: it is hypotonic, and large absorption causes water intoxication.",
+          sources: [MM32],
+        },
+      ],
+    },
+    {
+      phase: "Anesthetic",
+      items: [
+        {
+          text: "Simple cystoscopy: topical 2% lidocaine jelly.",
+          sources: [J90],
+        },
+        {
+          text: "Block level: sacral for urethral work, T9–T10 for the bladder, up to T8 for the ureters (see differences).",
+          sources: [J90, MM32],
+        },
+        {
+          text: "Spinal 0.75% bupivacaine 10–12 mg; for cases under 1 h, 7.5 mg, or 1.5% mepivacaine 45 mg.",
+          sources: [J90],
+        },
+        {
+          text: "Avoid spinal lidocaine in lithotomy: transient neurologic symptoms reach about 30%.",
+          sources: [J90],
+        },
+        {
+          text: "GA: standard induction, often with an LMA; watch saturation in obese, older or marginal-lung patients in lithotomy or head-down.",
+          sources: [J90, MM32],
+        },
+        {
+          text: "No succinylcholine in paraplegic or quadriplegic patients: hyperkalemia can cause VF or asystole.",
+          sources: [J90],
+        },
+        {
+          text: "Two people raise the legs together; pad the supports and keep the lateral knee off the strap (peroneal nerve).",
+          sources: [MM32, J90],
+        },
+      ],
+    },
+    {
+      phase: "During the case",
+      items: [
+        {
+          text: "Relaxation is not essential and long-acting opioids are unnecessary: pain is usually minimal.",
+          sources: [J90],
+        },
+        {
+          text: "Autonomic hyperreflexia (injury above T10, milder below T5): severe hypertension, bradycardia, arrhythmias; deepen the anesthetic and treat the pressure.",
+          sources: [J90],
+        },
+        {
+          text: "Bladder perforation: shoulder pain when awake; under GA unexplained hypertension, tachycardia, rarely hypotension.",
+          sources: [J90, MM32],
+        },
+      ],
+    },
+    {
+      phase: "Emergence",
+      items: [
+        {
+          text: "Lower the legs together and slowly, then take a BP at once; treat hypotension with fluid or ephedrine.",
+          sources: [MM32, J90],
+        },
+        {
+          text: "After long lithotomy, check for foot drop (peroneal), medial calf numbness (saphenous) or thigh weakness (obturator, femoral).",
+          sources: [MM32, J90],
+        },
+      ],
+    },
+    {
+      phase: "After the case",
+      items: [
+        {
+          text: "Pain is mild: acetaminophen 1000 mg, fentanyl 25–50 mcg IV, ketorolac 15–30 mg IM or IV.",
+          sources: [J90],
+        },
+        {
+          text: "Irrigate tubes and catheters to clear clots.",
+          sources: [J90],
+        },
+        {
+          text: "Fever after stone or stent work: think bacteremia.",
+          sources: [J90],
+        },
+        {
+          text: "PONV protocol; early feeding, catheter removal and walking.",
+          sources: [J90],
+        },
+      ],
+    },
+  ],
+  differences: [
+    {
+      topic: "Block level",
+      detail:
+        "Jaffe 6e 9.0: level by site, sacral for the urethra, T9–T10 for the bladder, up to T8 for the ureters. M&M 7e ch 32: a T10 sensory level gives excellent anesthesia for all cystoscopic procedures.",
+      sources: [J90, MM32],
+    },
+    {
+      topic: "Spinal or epidural",
+      detail:
+        "Jaffe 6e 9.0: spinal or a continuous lumbar epidural with IV sedation. M&M 7e ch 32: most prefer spinal for its faster, denser block.",
+      sources: [J90, MM32],
+    },
+    {
+      topic: "Who needs more than topical",
+      detail:
+        "Jaffe 6e 9.0: topical lidocaine jelly suits simple cystoscopy. M&M 7e ch 32: children usually need GA, and any biopsy, cautery or stent work needs regional or GA.",
+      sources: [J90, MM32],
+    },
+  ],
+};
+
 const curated: CaseChecklist[] = [
   cesarean,
   lapChole,
@@ -3028,6 +3189,7 @@ const curated: CaseChecklist[] = [
   pediatricHernia,
   colectomy,
   lapHysterectomy,
+  cystoscopy,
 ];
 
 /** Split text into clauses at semicolons and sentence ends, but never inside parentheses. */
