@@ -2616,6 +2616,211 @@ const pediatricHernia: CaseChecklist = {
   ],
 };
 
+const J74 = "jaffe6-7.4";
+const MM48 = "mm7-ch48";
+
+/**
+ * M-08a: open or laparoscopic colectomy, from Jaffe 6e 7.4 and M&M 7e ch 48 (enhanced recovery), read 8 Dec 2026.
+ */
+const colectomy: CaseChecklist = {
+  setupId: "setup-colectomy",
+  curated: true,
+  phases: [
+    {
+      phase: "Before you go in",
+      items: [
+        {
+          text: "Elective or emergency? Obstruction, perforation or peritonitis means fast desaturation, sepsis, acidosis and a rapid sequence induction.",
+          sources: [J74],
+        },
+        {
+          text: "Even elective patients may be dry (poor intake, vomiting, diarrhea, bowel prep, ACE inhibitors); vomiting gives alkalosis, diarrhea and prep acidosis.",
+          sources: [J74],
+        },
+        {
+          text: "Look for anemia from chronic loss (often right-sided cancers), low albumin and coagulopathy; IBD may involve lungs, liver and a stiff neck.",
+          sources: [J74],
+        },
+        {
+          text: "CBC, platelets, INR, BMP and ECG (ABG if septic); type and screen or cross.",
+          sources: [J74],
+        },
+        {
+          text: "Chronic steroids: keep the daily dose; full stress dosing may be needed.",
+          sources: [J74],
+        },
+        {
+          text: "Elective enhanced recovery: clear fluids up to 2 h before; a carbohydrate drink (e.g., 50 g maltodextrin 2–3 h before), drunk quickly, not sipped.",
+          sources: [MM48],
+        },
+        {
+          text: "Keep beta-blockers and statins going.",
+          sources: [MM48],
+        },
+        {
+          text: "Acetaminophen 1000 mg PO ± gabapentin 300 mg and/or celecoxib 200 mg; aprepitant 40 mg with a history of severe PONV.",
+          sources: [J74],
+        },
+        {
+          text: "Open surgery: discuss a thoracic epidural (for laparoscopy see differences).",
+          sources: [J74, MM48],
+        },
+      ],
+    },
+    {
+      phase: "Room and drugs",
+      items: [
+        {
+          text: "One 18 G IV for elective cases, more and larger for emergencies or instability; check access before the arms are tucked.",
+          sources: [J74],
+        },
+        {
+          text: "Arterial line and CVP as the patient's status requires; follow urine output.",
+          sources: [J74],
+        },
+        {
+          text: "Goal-directed fluid: too much and too little both worsen ileus (Jaffe: balanced salt 5–10 mL/kg/h guided by goal-directed measures).",
+          sources: [MM48, J74],
+        },
+        {
+          text: "Forced-air warming, warm room and warm fluids: hypothermia slows healing and raises infection risk.",
+          sources: [J74, MM48],
+        },
+        {
+          text: "Antibiotic within 1 h before incision, repeated in long cases: cefazolin 2 g with metronidazole 500 mg, or cefotetan 2 g IV.",
+          sources: [MM48, J74],
+        },
+        {
+          text: "Beanbag and straps: the patient must stay secure in steep Trendelenburg and reverse Trendelenburg.",
+          sources: [J74],
+        },
+      ],
+    },
+    {
+      phase: "Induction",
+      items: [
+        {
+          text: "Acute abdomen: preoxygenate well and use rapid sequence with cricoid pressure; restore volume first.",
+          sources: [J74],
+        },
+        {
+          text: "Elderly or septic patients may still need vasopressors to offset the induction drugs.",
+          sources: [J74],
+        },
+        {
+          text: "An NG tube may stay (suctioned) or come out just before induction.",
+          sources: [J74],
+        },
+        {
+          text: "Elective fasted patients without another reason do not need a rapid sequence.",
+          sources: [J74],
+        },
+      ],
+    },
+    {
+      phase: "During the case",
+      items: [
+        {
+          text: "No nitrous oxide.",
+          sources: [J74],
+        },
+        {
+          text: "Pneumoperitoneum and steep tilt push the diaphragm up and cut venous return: expect atelectasis, hypoxemia and hypercarbia.",
+          sources: [J74],
+        },
+        {
+          text: "Epidural: 0.125% bupivacaine 4–8 mL/h, or 3–5 mL every 45–60 min.",
+          sources: [J74],
+        },
+        {
+          text: "Epidural hydromorphone 0.4–0.8 mg 1–2 h before the end; keep systemic sedatives low (delayed respiratory depression).",
+          sources: [J74],
+        },
+        {
+          text: "Without an epidural: IV lidocaine 100 mg or 1.5–2 mg/kg, then 1.5–3 mg/kg/h; low-dose ketamine also spares opioids.",
+          sources: [MM48],
+        },
+        {
+          text: "Work at the splenic or hepatic flexure: be ready for sudden hemorrhage.",
+          sources: [J74],
+        },
+        {
+          text: "Avoid long-acting anticholinergics.",
+          sources: [J74],
+        },
+      ],
+    },
+    {
+      phase: "Emergence",
+      items: [
+        {
+          text: "Remove gastric tubes placed in the OR at the end; keep an NG only for obstruction.",
+          sources: [J74, MM48],
+        },
+        {
+          text: "Extubate when stable, warm, alert, cooperative, fully reversed and breathing adequately.",
+          sources: [J74],
+        },
+        {
+          text: "PONV prophylaxis with dexamethasone and ondansetron.",
+          sources: [J74],
+        },
+      ],
+    },
+    {
+      phase: "After the case",
+      items: [
+        {
+          text: "Multimodal analgesia: acetaminophen, NSAID (leak risk debated: see differences), ketamine, gabapentin, epidural or PCA, nerve blocks.",
+          sources: [J74, MM48],
+        },
+        {
+          text: "Early feeding and catheter removal; sit in a chair that evening and walk the same or next day.",
+          sources: [MM48, J74],
+        },
+        {
+          text: "DVT prophylaxis, timed around any epidural catheter.",
+          sources: [J74, MM48],
+        },
+        {
+          text: "Septic patients: invasive monitoring, ICU and vasopressors as needed.",
+          sources: [J74],
+        },
+        {
+          text: "CBC, electrolytes and glucose; CXR if a central line was placed.",
+          sources: [J74],
+        },
+      ],
+    },
+  ],
+  differences: [
+    {
+      topic: "Thoracic epidural",
+      detail:
+        "Jaffe 6e 7.4: general anesthesia with or without a thoracic epidural for open procedures. M&M 7e ch 48: recommended for open abdominal surgery; benefit unclear after laparoscopy, where it may delay recovery; lumbar epidurals are discouraged.",
+      sources: [J74, MM48],
+    },
+    {
+      topic: "NSAIDs and the anastomosis",
+      detail:
+        "Jaffe 6e 7.4: NSAID and celecoxib in the multimodal plan. M&M 7e ch 48: whether NSAIDs raise anastomotic leak risk is controversial; they may also impair kidney function and wound healing.",
+      sources: [J74, MM48],
+    },
+    {
+      topic: "Chewing gum",
+      detail:
+        "Jaffe 6e 7.4: chewing gum may help bowel function. M&M 7e ch 48: a recent multicenter trial does not support it within an enhanced recovery program.",
+      sources: [J74, MM48],
+    },
+    {
+      topic: "Fluids",
+      detail:
+        "Jaffe 6e 7.4: balanced salt 5–10 mL/kg/h guided by goal-directed measures. M&M 7e ch 48: excess and restriction both worsen ileus; goal-directed therapy helps most with large fluid shifts or high risk.",
+      sources: [J74, MM48],
+    },
+  ],
+};
+
 const curated: CaseChecklist[] = [
   cesarean,
   lapChole,
@@ -2630,6 +2835,7 @@ const curated: CaseChecklist[] = [
   lumbarFusion,
   turp,
   pediatricHernia,
+  colectomy,
 ];
 
 /** Split text into clauses at semicolons and sentence ends, but never inside parentheses. */

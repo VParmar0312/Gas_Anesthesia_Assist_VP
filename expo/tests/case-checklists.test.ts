@@ -489,3 +489,31 @@ test("M-08a: pediatric hernia checklist reads Jaffe 12.5 with M&M ch 42 and show
   );
   for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
 });
+
+test("M-08a: colectomy checklist reads Jaffe 7.4 with M&M ch 48 and shows where they differ", () => {
+  const c = checklistFor("setup-colectomy")!;
+  assert.equal(c.curated, true);
+  const items = c.phases.flatMap((p) => p.items);
+  assert.equal(items.length, 34);
+  const all = items.map((i) => i.text).join("\n");
+  for (const must of [
+    /rapid sequence with cricoid pressure/,
+    /clear fluids up to 2 h before/,
+    /No nitrous oxide/,
+    /IV lidocaine 100 mg/,
+    /keep an NG only for obstruction/,
+  ])
+    assert.match(all, must);
+  const cited = new Set(items.flatMap((i) => i.sources));
+  for (const id of ["jaffe6-7.4", "mm7-ch48"]) assert.ok(cited.has(id), id);
+  assert.deepEqual(
+    c.differences.map((d) => d.topic),
+    [
+      "Thoracic epidural",
+      "NSAIDs and the anastomosis",
+      "Chewing gum",
+      "Fluids",
+    ],
+  );
+  for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
+});

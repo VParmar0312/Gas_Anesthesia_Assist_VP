@@ -1985,3 +1985,16 @@ sources["mm7-ch32"] = {
   scope:
     "Lithotomy nerve injuries and blood pressure on lowering the legs; TURP complications, irrigating fluids, TURP syndrome and its treatment, hypothermia, bladder perforation, coagulopathy, bacteremia, choice of anesthesia (T10 level), monitoring and blood loss",
 };
+
+// M-08a (read 8 December 2026): colectomy checklist.
+sources["mm7-ch48"] = {
+  id: "mm7-ch48",
+  title:
+    "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 48 (Enhanced Recovery Protocols & Optimization of Perioperative Outcomes)",
+  version:
+    "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 48, preoperative, intraoperative and surgical-unit elements of enhanced recovery programs",
+  url: "",
+  checked: "2026-12-08",
+  scope:
+    "Clear fluids to 2 h and carbohydrate drinks; antibiotic timing; thoracic epidural for open but not clearly for laparoscopic abdominal surgery; multimodal analgesia (NSAIDs, acetaminophen, gabapentinoids, ketamine, IV lidocaine 100 mg or 1.5–2 mg/kg then 1.5–3 mg/kg/h); ileus: no routine nasogastric tube, goal-directed fluid, chewing gum not supported within a program; early mobilization",
+};
