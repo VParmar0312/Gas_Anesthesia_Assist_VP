@@ -207,7 +207,7 @@ export const blocks: Block[] = [
     summary:
       "Unilateral chest or abdominal wall; 1–2 dermatomes each way per level.",
     indications:
-      "Surgical anesthesia or analgesia for the thoracic or abdominal wall: mastectomy, inguinal or abdominal hernia, and unilateral open procedures such as nephrectomy or cholecystectomy. Each injection covers about 1–2 dermatomes above and below, so several levels may be needed: simple mastectomy T2–T6 (inject at T3 and T5; add T2 for axillary dissection to cover C7–T2); inguinal hernia T10–L2; ventral hernia bilateral at the incision level. Long-acting local anesthetic lasts nearly 24 h; catheters are possible, but spread to several levels from one catheter varies.",
+      "Surgical anesthesia or analgesia for the thoracic or abdominal wall: mastectomy, inguinal or abdominal hernia, and unilateral open procedures such as nephrectomy or cholecystectomy. Each injection covers about 1–2 dermatomes above and below, so several levels may be needed. Simple mastectomy T2–T6 (inject at T3 and T5; add T2 for axillary dissection to cover C7–T2); inguinal hernia T10–L2; ventral hernia bilateral at the incision level. Long-acting local anesthetic lasts nearly 24 h; catheters are possible, but spread to several levels from one catheter varies.",
     ultrasound:
       "Large curvilinear probe, parasagittal or transverse. Identify transverse process, rib head, costotransverse ligament and pleura. Approach caudad to cephalad (parasagittal) or lateral to medial (transverse) in-plane through the costotransverse ligament; the pleura should be pushed down as you inject. Count levels down from the first rib or up from the twelfth. Landmark method: seated and flexed, 2.5 cm lateral to the top of the spinous process (in the thorax the nerve lies lateral to the spinous process above), contact the transverse process, then walk 1 cm caudad; depth is estimated, so pneumothorax risk is higher.",
     volume:
@@ -432,7 +432,7 @@ export const blocks: Block[] = [
     summary:
       "Posterior knee analgesia after knee arthroplasty; evidence of added benefit is mixed.",
     indications:
-      "Posterior knee pain after total knee arthroplasty, usually added to an adductor canal block, aiming to spare motor function below the knee. A systematic review of 8 RCTs (777 patients) found similar opioid use with or without iPACK (moderate-quality evidence), lower movement pain in recovery in some trials but similar or higher pain at 24 h (low quality), and no difference in walking distance or complications; it does not support routine use.",
+      "Posterior knee pain after total knee arthroplasty, usually added to an adductor canal block, aiming to spare motor function below the knee. A systematic review of 8 RCTs (777 patients) found similar opioid use with or without iPACK (moderate-quality evidence) and no difference in walking distance or complications. Movement pain in recovery was lower in some trials but pain at 24 h was similar or higher (low quality); the review does not support routine use.",
     ultrasound:
       "Ultrasound-guided infiltration in the interspace between the popliteal artery and the posterior capsule of the knee. Proximal site: the distal femoral shaft about one to two fingerbreadths above the base of the patella. Distal site: the upper femoral condyle. In cadavers the proximal site spread more anteromedially (superior medial genicular nerve) and the distal site more anterolaterally (superior lateral genicular nerve and the anterior branch of the common fibular nerve).",
     volume:
@@ -457,7 +457,7 @@ export const blocks: Block[] = [
     summary:
       "Lateral palm and palmar thumb to half the ring finger; rescue for a patchy plexus block.",
     indications:
-      "Minor procedures on the lateral palm or the palmar side of the thumb, index, middle and half of the ring finger; combined with the ulnar and radial blocks for more of the hand; or as a rescue when a brachial plexus block misses this area.",
+      "Minor procedures on the lateral palm or the palmar side of the thumb, index, middle and half of the ring finger. Also combined with the ulnar and radial blocks for more of the hand, or used as a rescue when a brachial plexus block misses this area.",
     ultrasound:
       "Arm by the side or slightly out, hand free. High-frequency linear probe across the mid-forearm, where the nerve sits between flexor digitorum superficialis and profundus; the tendons can look like the nerve, but scanning upward the tendons turn into muscle while the nerve stays the same. At the elbow it lies 1–2 cm deep, medial to the brachial artery. Short 22 G needle in-plane from the ulnar side of the probe, ulnar to radial, to ring the nerve without touching it.",
     volume:
@@ -551,7 +551,7 @@ export const blocks: Block[] = [
     summary:
       "Sympathetic block of the head, neck and arm at C6; Horner syndrome and a warm arm mean success.",
     indications:
-      "Pain of the head, neck, arm and upper chest with a sympathetic component (complex regional pain syndrome, acute herpes zoster and postherpetic pain, vasospastic and peripheral vascular disease of the arm), and also post-traumatic stress disorder, severe menopausal vasomotor symptoms and refractory ventricular tachycardia. It blocks all cervical and the upper thoracic ganglia; larger volumes reach T5.",
+      "Pain of the head, neck, arm and upper chest with a sympathetic component (complex regional pain syndrome, acute herpes zoster and postherpetic pain, vasospastic and peripheral vascular disease of the arm). Also post-traumatic stress disorder, severe menopausal vasomotor symptoms and refractory ventricular tachycardia. It blocks all cervical and the upper thoracic ganglia; larger volumes reach T5.",
     ultrasound:
       "Supine, neck extended and turned away. Linear probe across the neck at the cricoid, moved laterally until the C6 transverse process (Chassaignac tubercle), carotid artery, internal jugular vein and longus colli are in view. 4–5 cm, 22 G needle in-plane from lateral to medial, aiming just medial to the tubercle and in front of the prevertebral fascia. C6 is preferred because the vertebral artery can be hit at C7. Landmark (paratracheal) technique: head extended, push sternocleidomastoid and the carotid sheath aside, enter at the medial edge of the muscle at C6 (or C7, 3–5 cm above the clavicle), touch the transverse process, then withdraw 2–3 mm.",
     volume:
@@ -622,7 +622,7 @@ export const blocks: Block[] = [
     summary:
       "Uncommon rescue block of the lateral leg and dorsum of the foot where the nerve wraps the fibular head.",
     indications:
-      "Supplies the lateral lower leg and, through the deep and superficial peroneal nerves, the dorsum of the foot and the first web space. Described mainly in case reports as a rescue: when a popliteal block has failed or the sciatic nerve cannot be found (for example in severe obesity), the tibial nerve can be blocked in the popliteal fossa and the common peroneal nerve here.",
+      "Supplies the lateral lower leg and, through the deep and superficial peroneal nerves, the dorsum of the foot and the first web space. Described mainly in case reports as a rescue. When a popliteal block has failed or the sciatic nerve cannot be found (for example in severe obesity), the tibial nerve can be blocked in the popliteal fossa and the common peroneal nerve here.",
     ultrasound:
       "Linear probe across the lateral knee, scanned down from the level of the patella toward the fibular head. The nerve sits just posterior and lateral to the fibular head and is superficial; the fibular head is the landmark. Needle in-plane to place local anesthetic around the nerve. There are no major vessels at this level, because the popliteal artery runs medially below the knee.",
     volume:
@@ -680,7 +680,7 @@ export const blocks: Block[] = [
     summary:
       "Sacral epidural through the sacral hiatus; mostly in children under general anesthesia, and in adults for anorectal surgery.",
     indications:
-      "Children: usually placed after induction and combined with general anesthesia for intraoperative supplementation and postoperative analgesia in surgery below the diaphragm (urogenital, rectal, inguinal, lower extremity); increasingly used as the surgical anesthetic in infants. Adults: anorectal surgery, giving dense sacral block with little cephalad spread, placed in the same prone jackknife position used for surgery. Threaded catheters (Jaffe 12.4–12.5): in infants (Jaffe gives under 8–10 kg, under 1 year) a caudal catheter advanced to thoracic levels (T8–T10) serves thoracotomy and upper abdominal surgery, with the tip confirmed by ultrasound, Doppler or fluoroscopy; single-shot caudal suits minor cases (Jaffe 12.6).",
+      "Children: usually placed after induction and combined with general anesthesia for intraoperative supplementation and postoperative analgesia in surgery below the diaphragm (urogenital, rectal, inguinal, lower extremity); increasingly used as the surgical anesthetic in infants. Adults: anorectal surgery, giving dense sacral block with little cephalad spread, placed in the same prone jackknife position used for surgery. Threaded catheters (Jaffe 12.4–12.5): in infants (Jaffe gives under 8–10 kg, under 1 year) a caudal catheter advanced to thoracic levels (T8–T10) serves thoracotomy and upper abdominal surgery, with the tip confirmed by ultrasound, Doppler or fluoroscopy. Single-shot caudal suits minor cases (Jaffe 12.6).",
     ultrasound:
       "Lateral or prone with one or both hips flexed. Feel the hiatus as a groove above the coccyx between the two sacral cornua; with the posterior superior iliac spines it forms an equilateral triangle. After sterile preparation, advance an 18–23 G needle or IV catheter at 45° cephalad until a pop marks the sacrococcygeal ligament, then flatten the angle and advance a little. Aspirate for blood and CSF; inject in increments with frequent aspiration (some also give a test dose). Ultrasound has also been used to guide the block.",
     volume:

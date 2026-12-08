@@ -32,7 +32,7 @@ import { checklistFor } from "../../content/caseChecklists";
 import CaseChecklistView, { Highlighted } from "../../features/CaseChecklist";
 import { sectionStyle } from "../../content/sectionStyle";
 import { View } from "react-native";
-import { bodyLines, keyPoints } from "../../content/bodyLines";
+import { asPoint, bodyLines, keyPoints } from "../../content/bodyLines";
 
 /** W-14: a body shows as its lines (content/bodyLines.ts), each with a gap, so no line runs into the next. */
 function BodyText({ body, size }: { body: string; size?: number }) {
@@ -99,7 +99,7 @@ export default function Detail() {
     >
       {points && (
         <Panel title="Key points" tone="blue">
-          <BodyText body={points.map((l) => `• ${l}`).join("\n")} />
+          <BodyText body={points.map((l) => `• ${asPoint(l)}`).join("\n")} />
         </Panel>
       )}
       {checklist ? null : (

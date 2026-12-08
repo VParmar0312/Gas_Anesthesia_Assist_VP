@@ -222,7 +222,7 @@ export const blockDetails: Record<string, BlockDetail> = {
     needle:
       "36–50 mm. Tibial: out-of-plane from caudal or in-plane from anterior. Deep peroneal: out-of-plane from caudal, because tendons flank the nerve.",
     localAnesthetic:
-      "About 5 mL per nerve: tibial 5 mL (or a 10 mL fan between artery, Achilles tendon and tibia if no paresthesia); deep peroneal 4–5 mL lateral to the nerve, away from the artery; sural 5 mL behind the lateral malleolus; saphenous 5 mL around the saphenous vein in front of the medial malleolus; superficial peroneal a subcutaneous ridge of 5–10 mL. No epinephrine.",
+      "About 5 mL per nerve: tibial 5 mL (or a 10 mL fan between artery, Achilles tendon and tibia if no paresthesia); deep peroneal 4–5 mL lateral to the nerve, away from the artery. Sural 5 mL behind the lateral malleolus; saphenous 5 mL around the saphenous vein in front of the medial malleolus; superficial peroneal a subcutaneous ridge of 5–10 mL. No epinephrine.",
     sources: B,
   },
   "block-median": {

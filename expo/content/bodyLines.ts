@@ -4,7 +4,9 @@
  * dropped or reworded (tests/body-lines.test.ts joins the lines back and compares with the original on every page).
  * A sentence of SHORT words or fewer stays on the line before it.
  * A sentence ends at . ! or ? followed by a space and a capital letter, a digit or an opening bracket, outside
- * brackets, and not after a known abbreviation or a single initial.
+ * brackets, and not after a known abbreviation or a single capital initial ("J. Smith"; a unit such as "6 h." ends a
+ * sentence). A body written with its own lines keeps them, and a line over WORD_LIMIT words is split into its
+ * sentences the same way (a bulleted line gives bullets).
  */
 export const WORD_LIMIT = 40;
 /** A sentence of this many words or fewer joins the line before it when both fit in WORD_LIMIT. */
@@ -14,7 +16,9 @@ export const words = (s: string): number =>
   s.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 
 const ABBREVIATIONS =
-  /(?:^|[\s(])(?:e\.g|i\.e|vs|approx|cf|fig|figs|al|st|dr|mr|ms|mrs|no|nos|ch|chs|p|pp|ed|eds|vol|ref|refs|inc|ltd|co|etc|[A-Z])\.$/i;
+  /(?:^|[\s(])(?:e\.g|i\.e|vs|approx|cf|fig|figs|al|st|dr|mr|ms|mrs|no|nos|ch|chs|p|pp|ed|eds|vol|ref|refs|inc|ltd|co|etc)\.$/i;
+/** A single capital initial ("J. Smith"); a lone lower-case letter is a unit ("6 h.", "1 g.") and can end a sentence. */
+const INITIAL = /(?:^|[\s(])[A-Z]\.$/;
 
 /** The sentences of one paragraph, each trimmed; joined with single spaces they give the paragraph back. */
 export function sentences(text: string): string[] {
@@ -34,7 +38,8 @@ export function sentences(text: string): string[] {
     while (next < text.length && /\s/.test(text[next])) next++;
     if (next >= text.length || !/[A-Z0-9(['"‘“]/.test(text[next])) continue;
     const piece = text.slice(start, end);
-    if (ch === "." && ABBREVIATIONS.test(piece)) continue;
+    if (ch === "." && (ABBREVIATIONS.test(piece) || INITIAL.test(piece)))
+      continue;
     out.push(piece.trim());
     start = next;
   }
@@ -45,18 +50,36 @@ export function sentences(text: string): string[] {
 
 /** The lines a section body is drawn as. Sentence lines get a bullet; a body's own lines are kept as written. */
 export function bodyLines(body: string): string[] {
-  if (body.includes("\n")) return body.split("\n").filter((l) => l.trim());
+  if (body.includes("\n"))
+    return body
+      .split("\n")
+      .filter((l) => l.trim())
+      .flatMap((line) => {
+        if (words(line) <= WORD_LIMIT) return [line];
+        const bullet = line.startsWith("• ");
+        const parts = sentenceLines(bullet ? line.slice(2) : line);
+        if (parts.length < 2) return [line];
+        return bullet ? parts.map((l) => `• ${l}`) : parts;
+      });
   if (words(body) <= WORD_LIMIT) return [body];
-  // A short sentence stays with the one before it ("Hold: High dose: at least 72 hours. Low dose: at least 36
-  // hours."), so a bullet never strands a fragment away from what it qualifies, while the line stays in the limit.
+  const lines = sentenceLines(body);
+  return lines.length < 2 ? [body] : lines.map((l) => `• ${l}`);
+}
+
+/**
+ * A paragraph as lines of whole sentences. A short sentence stays with the one before it ("Hold: High dose: at least
+ * 72 hours. Low dose: at least 36 hours."), so a bullet never strands a fragment away from what it qualifies, while the
+ * line stays in the limit.
+ */
+function sentenceLines(text: string): string[] {
   const lines: string[] = [];
-  for (const s of sentences(body)) {
+  for (const s of sentences(text)) {
     const prev = lines.at(-1);
     if (prev && words(s) <= SHORT && words(prev) + words(s) <= WORD_LIMIT)
       lines[lines.length - 1] = `${prev} ${s}`;
     else lines.push(s);
   }
-  return lines.length < 2 ? [body] : lines.map((l) => `• ${l}`);
+  return lines;
 }
 
 /** Split at semicolons outside brackets; joined with "; " the parts give the text back. */
@@ -101,4 +124,14 @@ export function keyPoints(summary: string): string[] | null {
       else lines.push(c);
     }
   return lines.length < 2 ? null : lines;
+}
+
+/**
+ * A key point as shown: its first letter capitalized when its first word is all lower case ("large-bore access" →
+ * "Large-bore access"), so a clause reads as a bullet; mixed-case words such as "pH" or "iPACK" stay as written.
+ */
+export function asPoint(clause: string): string {
+  return /^[a-z]+(?=[\s,:;()–-]|$)/.test(clause)
+    ? clause.charAt(0).toUpperCase() + clause.slice(1)
+    : clause;
 }

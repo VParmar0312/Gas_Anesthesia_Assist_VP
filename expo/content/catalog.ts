@@ -384,7 +384,7 @@ export const topics: Entry[] = [
       },
       {
         title: "Gastric antrum",
-        body: "For unknown fasting status or delayed emptying. Supine, then right lateral decubitus (better than semirecumbent); curvilinear probe in adults (linear in children), sagittal below the xiphoid, antrum in short axis beside the aorta, with liver, pancreas and superior mesenteric artery as landmarks. Empty: flat or a thick-walled 'bull's eye'. Clear fluid: anechoic, thin-walled, distended ('starry night' with bubbles). Solids: 'frosted glass' early, then heterogeneous. Antral area in right lateral decubitus = AP × CC × π / 4; a volume under 1.5 mL/kg (about 100 mL in an adult) is normal for a fasted patient and low risk; 1.5 mL/kg or more suggests a non-fasted state or delayed emptying (Miller's Basics 8e ch 21).",
+        body: "For unknown fasting status or delayed emptying. Supine, then right lateral decubitus (better than semirecumbent); curvilinear probe in adults (linear in children), sagittal below the xiphoid, antrum in short axis beside the aorta, with liver, pancreas and superior mesenteric artery as landmarks. Empty: flat or a thick-walled 'bull's eye'. Clear fluid: anechoic, thin-walled, distended ('starry night' with bubbles). Solids: 'frosted glass' early, then heterogeneous. Antral area in right lateral decubitus = AP × CC × π / 4. A volume under 1.5 mL/kg (about 100 mL in an adult) is normal for a fasted patient and low risk; 1.5 mL/kg or more suggests a non-fasted state or delayed emptying (Miller's Basics 8e ch 21).",
       },
     ],
     learn: [

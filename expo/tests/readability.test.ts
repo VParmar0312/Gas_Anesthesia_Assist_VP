@@ -5,7 +5,10 @@
  * into its five sentences, word for word: 208 on 128 pages (summary 76, quick 81, glance 10, checklist 41). The
  * W-14a (79th run): long one-paragraph bodies show as their own sentences (content/bodyLines.ts): 142 on 106 pages
  * (quick 15); At a glance rows too: 132 on 103 pages (glance 0); long
- * summaries as Key points: 81 on 65 pages (summary 25). The ceilings below may only go down.
+ * summaries as Key points: 81 on 65 pages (summary 25). 81st run: the 17 long source sentences behind generated
+ * checklist items and the 37 long summaries and Quick bodies split at their list joints (every value kept, Corrections
+ * table), a unit such as "6 h." ends a sentence, and long lines in bodies with their own lines split too: 0 of 13,311.
+ * No Tool-view block may be over 40 words.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -29,12 +32,13 @@ test("the shared local anesthetic panel is one sentence per line, each 40 words 
   for (const l of lines) assert.ok(words(l) <= WORD_LIMIT, l);
 });
 
-test("Tool-view blocks over 40 words do not increase", () => {
-  const r = readabilityReport(toolViewBlocks());
+test("no Tool-view block is over 40 words", () => {
+  const blocks = toolViewBlocks();
+  const r = readabilityReport(blocks);
   assert.ok(r.pages >= 643, `pages ${r.pages}`);
-  assert.ok(r.over <= 81, `over ${r.over}`);
-  assert.ok(r.byKind.summary.over <= 25);
-  assert.ok(r.byKind.quick.over <= 15);
-  assert.ok(r.byKind.glance.over <= 0);
-  assert.ok(r.byKind.checklist.over <= 41);
+  const over = blocks.filter((b) => b.words > WORD_LIMIT);
+  assert.deepEqual(
+    over.map((b) => `${b.page} · ${b.kind} · ${b.label} (${b.words} words)`),
+    [],
+  );
 });

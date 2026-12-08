@@ -2,7 +2,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { catalog, cheatSheets } from "../content/catalog";
-import { bodyLines, clauses, keyPoints, sentences } from "../content/bodyLines";
+import {
+  asPoint,
+  bodyLines,
+  clauses,
+  keyPoints,
+  sentences,
+} from "../content/bodyLines";
 
 const norm = (s: string) => s.replace(/\s+/g, " ").trim();
 
@@ -30,6 +36,21 @@ test("sentences split at a stop followed by a capital, not after abbreviations, 
   assert.deepEqual(sentences("J. Smith said so. Yes."), [
     "J. Smith said so.",
     "Yes.",
+  ]);
+  // A unit is not an initial: "6 h." ends the sentence.
+  assert.deepEqual(sentences("Fewer died by 6 h. The guideline differs."), [
+    "Fewer died by 6 h.",
+    "The guideline differs.",
+  ]);
+});
+
+test("a long line in a body with its own lines splits into sentences; a bulleted line gives bullets", () => {
+  const long =
+    "• MAP of 30–40 mm Hg at the start is common with hemodilution and settles as flow is adjusted by the perfusionist. Target MAP 65–80 mm Hg in one book or 50–80 mm Hg in another, which says the best target is unknown. Persistent MAP under 30: look for dissection.";
+  assert.deepEqual(bodyLines(`• short\n${long}`), [
+    "• short",
+    "• MAP of 30–40 mm Hg at the start is common with hemodilution and settles as flow is adjusted by the perfusionist.",
+    "• Target MAP 65–80 mm Hg in one book or 50–80 mm Hg in another, which says the best target is unknown. Persistent MAP under 30: look for dissection.",
   ]);
 });
 
@@ -68,6 +89,21 @@ test("every library section body joins back to its exact words", () => {
   assert.ok(split > 50, `sections split ${split}`);
 });
 
+test("every library body written with its own lines joins back to its exact words", () => {
+  for (const e of catalog)
+    for (const s of [...e.quick, ...e.learn]) {
+      if (!s.body.includes("\n")) continue;
+      const strip = (l: string) => l.replace(/^• /, "");
+      const back = bodyLines(s.body).map(strip).join(" ");
+      const orig = s.body
+        .split("\n")
+        .filter((l) => l.trim())
+        .map(strip)
+        .join(" ");
+      assert.equal(norm(back), norm(orig), `${e.id} · ${s.title}`);
+    }
+});
+
 test("every At a glance row joins back to its exact words", () => {
   for (const c of cheatSheets)
     for (const r of c.rows) {
@@ -94,4 +130,15 @@ test("a long summary becomes key points that join back to its exact words; a sho
     assert.equal(strip(k.join("; ")), strip(e.summary), e.id);
   }
   assert.ok(pages >= 53, `pages with key points ${pages}`);
+});
+
+test("a key point starts with a capital unless its first word is written in mixed case", () => {
+  assert.equal(
+    asPoint("large-bore access and blood"),
+    "Large-bore access and blood",
+  );
+  assert.equal(asPoint("watch for rupture"), "Watch for rupture");
+  assert.equal(asPoint("pH over 7.3"), "pH over 7.3");
+  assert.equal(asPoint("iPACK adds coverage"), "iPACK adds coverage");
+  assert.equal(asPoint("Already capital"), "Already capital");
 });

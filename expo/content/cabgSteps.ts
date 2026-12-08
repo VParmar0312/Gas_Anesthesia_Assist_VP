@@ -204,7 +204,7 @@ export const cabgPhases: CabgPhase[] = [
         "M&M",
       ],
       [
-        "Barash A–H: Anesthesia depth and audible alarms, transducers re-zeroed; Breathe (recruit, lung-protective ventilation); Circulation (heart rate 70–100, DDD pacing preferred); De-airing complete; Electrolytes (ionized calcium 1.09–1.3 mmol/L, K⁺ 4–5.5 mEq/L, pH > 7.3); Foster warmth (37 °C nasopharyngeal, 35.5 °C bladder, 35 °C rectal); Go over issues with the surgeon and perfusionist; Hemoglobin ≥ 7 g/dL.",
+        "Barash A–H: Anesthesia depth and audible alarms, transducers re-zeroed. Breathe (recruit, lung-protective ventilation). Circulation (heart rate 70–100, DDD pacing preferred). De-airing complete. Electrolytes (ionized calcium 1.09–1.3 mmol/L, K⁺ 4–5.5 mEq/L, pH > 7.3). Foster warmth (37 °C nasopharyngeal, 35.5 °C bladder, 35 °C rectal). Go over issues with the surgeon and perfusionist. Hemoglobin ≥ 7 g/dL.",
         "Barash",
       ],
     ],
@@ -217,7 +217,7 @@ export const cabgPhases: CabgPhase[] = [
         "both",
       ],
       [
-        "Four usual pictures (M&M): good function (come off); hyperdynamic with low SVR (vasoconstrictor, diuresis, red cells); hypovolemic (volume through the aortic cannula); failing ventricle (inotrope such as epinephrine, dobutamine or dopamine, add milrinone, return to bypass if unstable, then IABP or a ventricular assist device).",
+        "Four usual pictures (M&M): good function (come off); hyperdynamic with low SVR (vasoconstrictor, diuresis, red cells); hypovolemic (volume through the aortic cannula). Failing ventricle: inotrope such as epinephrine, dobutamine or dopamine, add milrinone, return to bypass if unstable, then IABP or a ventricular assist device.",
         "M&M",
       ],
       [

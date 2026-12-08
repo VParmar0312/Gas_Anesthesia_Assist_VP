@@ -234,7 +234,7 @@ export const blockCoverage: Coverage[] = [
     name: "Paravertebral",
     covers: ["chest wall", "breast", "axilla", "abdominal wall", "groin"],
     spares: [],
-    note: "Each injection usually covers one or two dermatomes above and below its level: a mastectomy needs T2–T6 (injections at T3 and T5), axillary dissection adds T2 (C7–T2), inguinal hernia T10–L2, ventral hernia bilateral injections at the surgical level; pneumothorax is the main risk (M&M 7e ch 46).",
+    note: "Each injection usually covers one or two dermatomes above and below its level: a mastectomy needs T2–T6 (injections at T3 and T5), axillary dissection adds T2 (C7–T2), inguinal hernia T10–L2, ventral hernia bilateral injections at the surgical level. Pneumothorax is the main risk (M&M 7e ch 46).",
     sources: ["mm7-ch46"],
   },
   {
@@ -250,7 +250,7 @@ export const blockCoverage: Coverage[] = [
     name: "Pecs II / serratus",
     covers: ["breast", "axilla", "lateral chest wall"],
     spares: [],
-    note: "Pecs I targets the medial and lateral pectoral nerves; Pecs II adds the intercostobrachial, T3–T6 intercostal and long thoracic nerves; the serratus plane block reaches the lateral cutaneous branches of the intercostal nerves over the hemithorax (M&M 7e ch 46; Barash 9e ch 36).",
+    note: "Pecs I targets the medial and lateral pectoral nerves; Pecs II adds the intercostobrachial, T3–T6 intercostal and long thoracic nerves. The serratus plane block reaches the lateral cutaneous branches of the intercostal nerves over the hemithorax (M&M 7e ch 46; Barash 9e ch 36).",
     sources: ["mm7-ch46", "barash9-ch36"],
   },
   {
