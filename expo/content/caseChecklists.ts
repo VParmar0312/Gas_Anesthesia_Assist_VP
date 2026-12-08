@@ -1604,6 +1604,212 @@ const vats: CaseChecklist = {
   ],
 };
 
+const J30 = "jaffe6-3.0";
+const J123 = "jaffe6-12.3";
+const MM42 = "mm7-ch42";
+
+/**
+ * M-08: tonsillectomy and adenoidectomy, from Jaffe 6e 3.0 (adult tonsillectomy and its anesthetic considerations)
+ * and 12.3 (pediatric), and M&M 7e ch 42 (tonsillectomy and adenoidectomy, recent URI, extubation, Down syndrome),
+ * read 8 Dec 2026.
+ */
+const tonsillectomy: CaseChecklist = {
+  setupId: "setup-tonsillectomy",
+  curated: true,
+  phases: [
+    {
+      phase: "Before you go in",
+      items: [
+        {
+          text: "Ask about snoring and sleep apnea (difficult mask ventilation and intubation), pulmonary hypertension or right heart failure, and family anesthetic problems.",
+          sources: [J30, J123],
+        },
+        {
+          text: "Postpone for an acute URI (purulent secretions, fever) or a suspected clotting problem.",
+          sources: [J30, MM42],
+        },
+        {
+          text: "Bleeding history guides labs: CBC, platelets, PT, INR and PTT only if positive; ask about aspirin.",
+          sources: [J30, J123],
+        },
+        {
+          text: "Document loose teeth and warn parents: the mouth gag can dislodge them.",
+          sources: [J30, J123],
+        },
+        {
+          text: "Down syndrome or skeletal dysplasia: atlantoaxial instability (avoid neck extension), heart disease, a difficult airway and a smaller tube than age predicts.",
+          sources: [J30, J123, MM42],
+        },
+        {
+          text: "Admit severe OSA, children under 2 and those with comorbidity overnight.",
+          sources: [J123],
+        },
+        {
+          text: "Severe OSA: reduced-dose oral midazolam under monitoring, or intranasal dexmedetomidine 1–2 mcg/kg 45–60 min before; watch SpO₂ after premedication.",
+          sources: [J123],
+        },
+        {
+          text: "Adults: acetaminophen 500–1000 mg PO; aprepitant 40–80 mg PO for a history of severe PONV.",
+          sources: [J30],
+        },
+      ],
+    },
+    {
+      phase: "Room and drugs",
+      items: [
+        {
+          text: "IV 18 gauge in adults, 20 gauge in children; balanced salt 2–4 mL/kg/h in adults.",
+          sources: [J30],
+        },
+        {
+          text: "6.0 mm reinforced tube (resists gag compression better than an oral RAE), other sizes, rubber-tipped suction.",
+          sources: [J30],
+        },
+        {
+          text: "An anticholinergic decreases pharyngeal secretions; some surgeons ask for one.",
+          sources: [MM42, J30],
+        },
+      ],
+    },
+    {
+      phase: "Induction",
+      items: [
+        {
+          text: "Adults: propofol 2 mg/kg and fentanyl 2–3 mcg/kg suit most; relax for exposure and to stop swallowing.",
+          sources: [J30],
+        },
+        {
+          text: "Airway obstruction or apnea: inhalational induction without relaxant until positive-pressure ventilation is shown to work.",
+          sources: [MM42],
+        },
+        {
+          text: "Hard mask ventilation: an oral, not nasal, airway (large adenoids bleed); CPAP 10–20 cm H₂O relieves obstruction.",
+          sources: [J30, J123],
+        },
+        {
+          text: "Peritonsillar abscess: trismus usually resolves after induction and relaxation; place the blade gently to avoid rupture or bleeding; no lightwand.",
+          sources: [J30],
+        },
+        {
+          text: "Tape the tube midline to the lower lip, deep enough for the cuff to clear the cords.",
+          sources: [J30, J123],
+        },
+      ],
+    },
+    {
+      phase: "During the case",
+      items: [
+        {
+          text: "Check the tube (chest movement, equal breath sounds, normal peak pressure) before and after every gag placement or move: it can kink, block, slip into a bronchus or come out.",
+          sources: [J30, J123, MM42],
+        },
+        {
+          text: "Keep relaxation until the gag is out: movement against it can injure the neck.",
+          sources: [J30],
+        },
+        {
+          text: "Gag opening and dissection are very stimulating: keep anesthesia deep enough, treating moderate hypotension with vasoactive drugs rather than very deep anesthesia.",
+          sources: [J30],
+        },
+        {
+          text: "FiO₂ 30% or less with cautery near open oxygen.",
+          sources: [J123],
+        },
+        {
+          text: "Dexamethasone (4–12 mg in adults, 0.5 mg/kg in children) and ondansetron 0.1 mg/kg up to 4 mg.",
+          sources: [J30, J123],
+        },
+        {
+          text: "Children: fentanyl 1–2 mcg/kg, hydromorphone 2–5 mcg/kg or morphine 0.05–0.1 mg/kg, titrated carefully in OSA; dexmedetomidine spares opioids.",
+          sources: [J123],
+        },
+        {
+          text: "Watch for hidden blood loss: swallowed blood goes unseen, so follow the suction canister and talk to the surgeon.",
+          sources: [J30, MM42],
+        },
+      ],
+    },
+    {
+      phase: "Emergence",
+      items: [
+        {
+          text: "Remove the throat pack; gently inspect and suction the pharynx, and suction the stomach.",
+          sources: [J30, J123, MM42],
+        },
+        {
+          text: "Extubate awake (less aspiration) or deep in the tonsillar position (lateral, head down; less laryngospasm and coughing); the stage in between is the most hazardous.",
+          sources: [J30, MM42],
+        },
+        {
+          text: "Laryngospasm: 100% O₂, jaw thrust and CPAP, then rapid sequence intubation if it persists.",
+          sources: [J30],
+        },
+      ],
+    },
+    {
+      phase: "After the case",
+      items: [
+        {
+          text: "Bleeding: restlessness, pallor, tachycardia, hypotension and frequent swallowing; hypovolemia can come before visible blood.",
+          sources: [MM42, J30],
+        },
+        {
+          text: "Return for bleeding: restore volume first unless the airway is threatened; empty the stomach, then rapid sequence induction with strong suction and blood ready.",
+          sources: [MM42, J123],
+        },
+        {
+          text: "Obstruction is commoner under 2 years (CPAP, oral airway, PICU, rarely reintubation); a retained throat pack obstructs (Magill forceps).",
+          sources: [J123],
+        },
+        {
+          text: "Reduced opioid doses in OSA (respiratory depression risk for 24 h); acetaminophen 10 mg/kg alternating with ibuprofen 7.5 mg/kg; never codeine.",
+          sources: [J123],
+        },
+        {
+          text: "Adults: fentanyl in PACU, then morphine or hydromorphone; ibuprofen works as well as acetaminophen-opioid combinations; ice water or lidocaine mouth rinse.",
+          sources: [J30],
+        },
+        {
+          text: "Postoperative vomiting is common; postobstructive pulmonary edema is rare.",
+          sources: [MM42, J30],
+        },
+      ],
+    },
+  ],
+  differences: [
+    {
+      topic: "Induction with obstruction",
+      detail:
+        "Jaffe 6e 12.3: IV propofol induction can be faster and safer with severe OSA. M&M 7e ch 42: a history of obstruction or apnea suggests an inhalational induction without paralysis until positive-pressure ventilation is established.",
+      sources: [J123, MM42],
+    },
+    {
+      topic: "Awake or deep extubation",
+      detail:
+        "Jaffe 6e 3.0: awake once following commands; deep in the tonsillar position for small children, not routine in adults. Jaffe 6e 12.3: awake or deep. M&M 7e ch 42: deep lowers laryngospasm and coughing, but awake is generally preferred to reduce aspiration.",
+      sources: [J30, J123, MM42],
+    },
+    {
+      topic: "Overnight admission",
+      detail:
+        "Jaffe 6e 12.3: severe OSA, children under 2 and those with comorbidity. M&M 7e ch 42: children under 3 may be admitted; sleep apnea and recent infection may call for admission.",
+      sources: [J123, MM42],
+    },
+    {
+      topic: "Recent URI",
+      detail:
+        "Jaffe 6e 3.0: postpone elective surgery for an acute URI (purulent secretions, fever) for 7–14 days. M&M 7e ch 42: a viral infection within 2–4 weeks raises the risk of wheezing about 10-fold and laryngospasm 5-fold; whether to proceed depends on severity, urgency and other illness.",
+      sources: [J30, MM42],
+    },
+    {
+      topic: "Tube or LMA",
+      detail:
+        "Jaffe 6e 3.0: a flexible LMA is a safe alternative, used more outside the United States. Jaffe 6e 12.3 prefers a tube. M&M 7e ch 42: a reinforced or preformed tube to resist kinking by the mouth gag.",
+      sources: [J30, J123, MM42],
+    },
+  ],
+};
+
 const curated: CaseChecklist[] = [
   cesarean,
   lapChole,
@@ -1613,6 +1819,7 @@ const curated: CaseChecklist[] = [
   craniotomy,
   cabg,
   vats,
+  tonsillectomy,
 ];
 
 /** Split text into clauses at semicolons and sentence ends, but never inside parentheses. */

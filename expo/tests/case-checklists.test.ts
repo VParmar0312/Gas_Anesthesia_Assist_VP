@@ -333,3 +333,34 @@ test("M-08: VATS checklist reads Jaffe 5.0 with M&M ch 25 and shows where they d
   );
   for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
 });
+
+test("M-08: tonsillectomy checklist reads Jaffe 3.0 and 12.3 with M&M ch 42 and shows where they differ", () => {
+  const c = checklistFor("setup-tonsillectomy")!;
+  assert.equal(c.curated, true);
+  const items = c.phases.flatMap((p) => p.items);
+  assert.equal(items.length, 32);
+  const all = items.map((i) => i.text).join("\n");
+  for (const must of [
+    /6\.0 mm reinforced tube/,
+    /before and after every gag placement or move/,
+    /inhalational induction without relaxant/,
+    /tonsillar position/,
+    /restore volume first unless the airway is threatened/,
+    /never codeine/,
+    /FiO₂ 30% or less/,
+  ])
+    assert.match(all, must);
+  const cited = new Set(items.flatMap((i) => i.sources));
+  for (const id of ["jaffe6-3.0", "jaffe6-12.3", "mm7-ch42"]) assert.ok(cited.has(id), id);
+  assert.deepEqual(
+    c.differences.map((d) => d.topic),
+    [
+      "Induction with obstruction",
+      "Awake or deep extubation",
+      "Overnight admission",
+      "Recent URI",
+      "Tube or LMA",
+    ],
+  );
+  for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
+});
