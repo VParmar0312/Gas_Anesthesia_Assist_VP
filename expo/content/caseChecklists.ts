@@ -3173,6 +3173,175 @@ const cystoscopy: CaseChecklist = {
   ],
 };
 
+const J82 = "jaffe6-8.2";
+
+/**
+ * M-08b: hysterectomy for benign disease (vaginal, abdominal), from Jaffe 6e 8.2, M&M 7e ch 48 (enhanced recovery) and
+ * ch 32 (lithotomy position), read 8 Dec 2026.
+ */
+const hysterectomy: CaseChecklist = {
+  setupId: "setup-gyn-hysterectomy",
+  curated: true,
+  phases: [
+    {
+      phase: "Before you go in",
+      items: [
+        {
+          text: "Usually healthy; with advanced cancer get a CXR for effusion, and an ABG ± PFTs with lung involvement.",
+          sources: [J82],
+        },
+        {
+          text: "Blood loss from the primary problem and bowel prep (dehydration, electrolytes): Hb/Hct, type and screen or cross, pregnancy test.",
+          sources: [J82],
+        },
+        {
+          text: "Clear fluids up to 2 h before; a carbohydrate drink 2–3 h before helps most in open abdominal surgery.",
+          sources: [MM48],
+        },
+        {
+          text: "Midazolam 1–2 mg IV; acetaminophen 1000 mg, gabapentin 600 mg, celecoxib 200 mg PO; aprepitant 40 mg for severe PONV history.",
+          sources: [J82],
+        },
+        {
+          text: "Gabapentin can cause sedation and dizziness in older patients, raising fall risk.",
+          sources: [MM48],
+        },
+        {
+          text: "Plan analgesia: TAP block or epidural.",
+          sources: [J82],
+        },
+      ],
+    },
+    {
+      phase: "Room and drugs",
+      items: [
+        {
+          text: "IV 18 gauge × 1–2 with warm fluids; type and screen or cross for higher bleeding risk (cancer, prior radiation or surgery).",
+          sources: [J82],
+        },
+        {
+          text: "Abdominal: Foley ± arterial line and CVP for expected bleeding or major comorbidity. Vaginal: standard monitors ± Foley.",
+          sources: [J82],
+        },
+        {
+          text: "Antibiotic within 1 h before incision: cefoxitin or cefotetan 2 g + clindamycin 600 mg.",
+          sources: [MM48, J82],
+        },
+        {
+          text: "Be ready for vagal bradycardia with cervical or peritoneal traction.",
+          sources: [J82],
+        },
+      ],
+    },
+    {
+      phase: "Anesthetic",
+      items: [
+        {
+          text: "Laparoscopic and robotic cases: GA with standard induction.",
+          sources: [J82],
+        },
+        {
+          text: "Pfannenstiel or vaginal in a normovolemic patient: spinal, epidural or CSE to T4–T6 with a pencil-point needle (see differences).",
+          sources: [J82, MM48],
+        },
+        {
+          text: "Spinal 0.75% hyperbaric bupivacaine 10–15 mg ± fentanyl 10–20 mcg, with IV sedation.",
+          sources: [J82],
+        },
+        {
+          text: "Epidural 1.5–2.0% lidocaine with epinephrine 1:200,000, 15–20 mL, then 3–5 mL as needed; test dose before using a CSE catheter.",
+          sources: [J82],
+        },
+        {
+          text: "Open abdominal surgery: a thoracic epidural gives the best analgesia and less ileus.",
+          sources: [MM48],
+        },
+        {
+          text: "Lithotomy: cushion the leg against the stirrup, avoid hip hyperflexion, keep shoulder abduction under 90°, protect fingers.",
+          sources: [J82, MM32],
+        },
+      ],
+    },
+    {
+      phase: "During the case",
+      items: [
+        {
+          text: "Relaxation for abdominal procedures.",
+          sources: [J82],
+        },
+        {
+          text: "Cervical or peritoneal manipulation can cause vagal bradycardia.",
+          sources: [J82],
+        },
+        {
+          text: "Epinephrine or vasopressin injected for cuff bleeding can cause hypertension and brady- or tachyarrhythmias.",
+          sources: [J82],
+        },
+        {
+          text: "Ketamine 0.5 mg/kg then 5 mcg/kg/min; low-dose ketamine also lowers opioid use and PONV.",
+          sources: [J82, MM48],
+        },
+        {
+          text: "Goal-directed fluid: too much and too little both worsen ileus.",
+          sources: [MM48],
+        },
+        {
+          text: "Laparoscopic or robotic: pneumoperitoneum and steep Trendelenburg precautions (see the laparoscopic hysterectomy setup).",
+          sources: [J82],
+        },
+      ],
+    },
+    {
+      phase: "Emergence",
+      items: [
+        {
+          text: "Dexamethasone and ondansetron: PONV incidence is high.",
+          sources: [J82],
+        },
+        {
+          text: "From lithotomy, lower the legs together and slowly, then take a BP at once.",
+          sources: [MM32],
+        },
+      ],
+    },
+    {
+      phase: "After the case",
+      items: [
+        {
+          text: "Nonopioid-first analgesia; epidural opioid if a catheter is in, otherwise PCA.",
+          sources: [J82, MM48],
+        },
+        {
+          text: "Hct; CXR if a central line was placed.",
+          sources: [J82],
+        },
+        {
+          text: "Early feeding, Foley removal and walking; DVT prophylaxis timed around any epidural.",
+          sources: [J82, MM48],
+        },
+        {
+          text: "Watch for bladder, bowel or ureteral injury.",
+          sources: [J82],
+        },
+      ],
+    },
+  ],
+  differences: [
+    {
+      topic: "Which epidural",
+      detail:
+        "Jaffe 6e 8.2: spinal, epidural or CSE to T4–T6 for a Pfannenstiel or vaginal hysterectomy. M&M 7e ch 48: thoracic epidural for open abdominal surgery; lumbar epidurals are discouraged for abdominal incisions (patchy segmental analgesia, urinary retention, leg weakness, falls).",
+      sources: [J82, MM48],
+    },
+    {
+      topic: "Gabapentin",
+      detail:
+        "Jaffe 6e 8.2: gabapentin 600 mg PO before surgery. M&M 7e ch 48: a single preoperative dose may cut pain and opioid use for 24 h, but the dose is debated, and sedation and dizziness raise fall risk in older patients.",
+      sources: [J82, MM48],
+    },
+  ],
+};
+
 const curated: CaseChecklist[] = [
   cesarean,
   lapChole,
@@ -3190,6 +3359,7 @@ const curated: CaseChecklist[] = [
   colectomy,
   lapHysterectomy,
   cystoscopy,
+  hysterectomy,
 ];
 
 /** Split text into clauses at semicolons and sentence ends, but never inside parentheses. */

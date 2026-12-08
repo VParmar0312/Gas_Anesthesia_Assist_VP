@@ -562,3 +562,26 @@ test("M-08b: cystoscopy checklist reads Jaffe 9.0 with M&M ch 32 and shows where
   );
   for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
 });
+
+test("M-08b: hysterectomy checklist reads Jaffe 8.2 with M&M ch 48 and 32 and shows where they differ", () => {
+  const c = checklistFor("setup-gyn-hysterectomy")!;
+  assert.equal(c.curated, true);
+  const items = c.phases.flatMap((p) => p.items);
+  assert.equal(items.length, 28);
+  const all = items.map((i) => i.text).join("\n");
+  for (const must of [
+    /to T4–T6 with a pencil-point needle/,
+    /vagal bradycardia/,
+    /thoracic epidural/,
+    /vasopressin injected/,
+  ])
+    assert.match(all, must);
+  const cited = new Set(items.flatMap((i) => i.sources));
+  for (const id of ["jaffe6-8.2", "mm7-ch48", "mm7-ch32"])
+    assert.ok(cited.has(id), id);
+  assert.deepEqual(
+    c.differences.map((d) => d.topic),
+    ["Which epidural", "Gabapentin"],
+  );
+  for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
+});
