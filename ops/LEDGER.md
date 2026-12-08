@@ -4,7 +4,7 @@
 exists; populate a phase's whole table before starting it; commit and push the ledger at the end of every phase and
 before stopping. Recount with `python3 scripts/ledger.py`.
 
-**Last updated:** 2026-12-07, `claude/gas-2-0-plan-vpqc9l`. Owner decisions D-11–D-20 recorded; the app now builds on the
+**Last updated:** 2026-12-08, `claude/gas-2-0-plan-vpqc9l`. Owner decisions D-11–D-20 recorded; the app now builds on the
 refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carried in (B-26).
 
 ## Summary
@@ -13,7 +13,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 |---|---|---|---|
 | A. Adopt the studio kit | 7 | 7 | Complete |
 | 0. Plan (research and specification) | 8 | 8 | Complete |
-| B. Baseline, design system and UI/UX | 35 | 72 | In progress; 1 blocked |
+| B. Baseline, design system and UI/UX | 36 | 73 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 2 | 28 | In progress; 1 blocked |
 | D. Case log and ACGME filing | 48 | 57 | In progress; 1 blocked |
 | E. Paste-to-plan | 24 | 53 | In progress; 2 blocked |
@@ -28,7 +28,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | R. Continuous improvement loop | 1 | 4 | In progress |
 | K. Further ideation (evaluate and rank) | 1 | 18 | In progress |
 | L. Hardening and release | 0 | 26 | Not started; 2 blocked |
-| W. Case workspace: one case from the first detail to filed | 11 | 21 | In progress |
+| W. Case workspace: one case from the first detail to filed | 12 | 22 | In progress |
 | Y. Design audit and overhaul | 1 | 14 | In progress |
 | Z. Final comprehensive review (Claude Fable) | 1 | 4 | In progress |
 | P. Plugin-assisted audits (Claude Code plugins) | 0 | 9 | In progress; 1 blocked |
@@ -198,6 +198,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | B-41 Web preview: split routes | todo |  | P-04: the web export is one 6,221,581-byte JS file (1,304,651 bytes gzip). Try expo-router async routes for web; check render-check routes and e2e still pass. Audit `ops/audits/2026-12-07-plugin-audit.md` §2a |
 | B-42 Performance check script | todo |  | P-04: commit the audit's screen measurement as `scripts/perf-check.js` (web build, 393x852, 4x CPU throttle, synthetic cases) so B-37 to B-41 and L-04 measure after numbers the same way |
 | B-43 Choice buttons name their group for screen readers | done | commit 9727b41; expo/components/ui/index.tsx Choice label "group: option" | Found by the W-09 tap script: Year "3" and ASA "3" had the same accessible name; VoiceOver now reads "ASA: 3" |
+| B-44 Saved reading depth ignored on a cold load of a library or drug page | done | commit 33a3792; expo/app/library/[id].tsx, expo/features/DrugDetail.tsx; walk depth.js: cold load with depth In-depth showed the In-depth heading 0 -> 1 | Found in the W-13 walk: useState(p.mode) ran before preferences loaded, so a cold load always opened Quick The page follows the saved depth until the reader picks a view |
 
 ### Phase C. Accounts, sync and backend
 
@@ -766,9 +767,10 @@ to-do, calculators, attending preferences, plan, ACGME entry, filing) and learne
 | W-10 Filing queue: File now after logging, weekly reminder and File all ready | todo |  | D-49 (owner, 7 Dec 2026): one tap after a case is logged, and a weekly reminder only when cases wait; Uses D-26 batch and D-22 background tab; unattended filing is GAS2-29 |
 | W-11 ACGME sign-in: persistent on-device session plus iOS Password AutoFill with Face ID | todo |  | D-50 (owner, 7 Dec 2026): as automatic as possible, Gas never sees the password; verify AutoFill in the WKWebView on a device; GAS2-30; session stays on the device (D-13) Depends on B-14 app lock (L-20, P-07); add the host check and message nonce (L-21, L-22) when the web view screen is built |
 | W-12 ACGME-listed program search and saved hospitals | todo |  | Capnolog parity; location-based hospital switch optional, asks permission |
-| W-13 Use modes: Logger, Planner, Power user, Learner | todo |  | Onboarding question sets Today layout and Quick/In-depth defaults; nothing hidden |
+| W-13 Use modes: Logger, Planner, Power user, Learner | done | commit 33a3792; expo/content/useModes.ts; tests/use-modes.test.ts (3); Today "How will you use Gas?"; Preferences "How you use Gas" | Onboarding question sets Today layout and Quick/In-depth defaults; nothing hidden Order and depth only, nothing hidden. 393x852: Learner search y 168 before cases 263; Planner Start a case 228 before Log a case 288; Skip stores power, depth unchanged. Rest (Plan tab start, student personal log) is W-13a with B-18 |
+| W-13a Use modes, the rest: Planner starts on the Plan tab; Learner (student without an ACGME account) sees a personal log | todo |  | From CASE-WORKSPACE §2 and IA §6; needs B-18 onboarding (students). W-13 covered Today order and reading depth |
 | W-14 Readability pass: Tool view first on every content page, measured | in progress | commits 2d68499, 9f4698b; expo/content/readability.ts; npm run readability; tests/readability.test.ts (ratchet) | Key points, bullets of two lines or less, number chips; a check flags Tool-view blocks over 40 words (with M-12, B-15) Measured as Quick view renders: 251 of 12,614 blocks over 40 words on 132 pages (per section); per rendered line 236 on 132; after the shared local anesthetic panel became five bullets word for word, 208 on 128 (summary 76, quick 81, glance 10, checklist 41). Multi-line bodies draw as spaced lines. Left: shortening the other 208 is clinical rewording, W-14a |
-| W-14a Shorten the remaining Tool-view blocks over 40 words, with cited sources | todo |  | 208 blocks on 128 pages (npm run readability --top N). Splitting into bullets word for word needs no source; any rewording follows the additive rule with a Corrections row. Largest: anticoagulant table rows (101-152 words), POCUS views (110-115), 76 page summaries |
+| W-14a Shorten the remaining Tool-view blocks over 40 words, with cited sources | in progress | commits 149b00b, d41ce86, f9bead8; expo/content/bodyLines.ts; tests/body-lines.test.ts (word-for-word join on every page); tests/readability.test.ts ceiling 81 | 208 blocks on 128 pages (npm run readability --top N). Splitting into bullets word for word needs no source; any rewording follows the additive rule with a Corrections row. Largest: anticoagulant table rows (101-152 words), POCUS views (110-115), 76 page summaries 79th run, word for word only: long bodies and glance rows show as their sentences (a sentence of 8 words or fewer stays with the one before), long summaries as Key points by clause. 208 -> 81 over 40 words on 65 pages (summary 25, quick 15, glance 0, checklist 41 = 17 distinct texts). Left: the 81 are single long sentences; shortening them is rewording (source + Corrections row each) |
 | W-15 Weekly review | in progress | commit cf5c709; expo/content/weeklyReview.ts; expo/app/weekly-review.tsx; tests/weekly-review.test.ts (3) | Ready to file, owed fields, logged-but-not-filed, pace (Capnolog notices) Ready to file, owed fields, logged-but-not-filed, pace (Capnolog notices). 77th run: this week vs last by day, to finish, ready to file, behind pace, next seven days, linked from Today. Left: logged-but-not-filed needs W-10's filing store (D-31) |
 | W-16 Case records, My checklists and attending preferences in the backup export and import | done | commit 27a85c3; expo/content/workspaceBackup.ts; tests/workspace-backup.test.ts (3); Today → Preferences, backups & about; web walk: export, wipe, restore 1 added, again 0 added | D-19 (2026-12-07, 75th): Today → Preferences, backups & about exports and imports the case log only; `gas:cases-workspace:v1`, `gas:my-checklists:v1` and `gas:attending-prefs:v1` are lost with the phone (delete-all already clears them) gas-workspace v1; merge by id, never overwrites. 75th run |
 
