@@ -285,7 +285,7 @@ test("M-08: CABG checklist reads Jaffe 6.1 with M&M ch 22 and shows where they d
     /MAP about 70 or SBP under 100 mm Hg/,
     /pull the PA catheter back 4–5 cm/,
     /core at least 36 °C/,
-    /Protamine 1–1\.3 mg per 100 U heparin/,
+    /Protamine about 1 mg per 100 U heparin \(more adds bleeding\)/,
     /250–300 mL\/h/,
   ])
     assert.match(all, must);
@@ -766,7 +766,7 @@ test("M-18 (D-52): adopted views on checklist differences are sourced, and their
   const all = curatedChecklists.flatMap((c) => c.differences);
   const adopted = all.filter((d) => d.adopted);
   // Ratchet: raise this floor as batches land; the target is every difference (81 on 8 Dec 2026).
-  assert.ok(adopted.length >= 9, `adopted ${adopted.length}`);
+  assert.ok(adopted.length >= 14, `adopted ${adopted.length}`);
   for (const d of adopted) {
     const a = d.adopted!;
     assert.ok(a.text.length > 0 && a.why.length > 0, d.topic);

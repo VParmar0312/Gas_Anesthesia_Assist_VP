@@ -210,6 +210,16 @@ const cesarean: CaseChecklist = {
       detail:
         "Jaffe 6e gives 2 g, weight-based; Chestnut 6e lists 1 g as appropriate and notes that standard doses may be too low in obesity. The checklist shows Jaffe's dose.",
       sources: [J, C26],
+      adopted: {
+        text: "Cefazolin 2 g IV within 60 min before incision, as Jaffe gives; trials in obese women found no added benefit from 3 g.",
+        why: "In obese women, 2 g kept adipose levels above the MIC by closure in one trial, and 3 g did not raise adipose levels in another; the trials studied 2 g, not 1 g.",
+        sources: [
+          "jaffe6-8.3",
+          "chestnut6-ch26-prep",
+          "lit-maggio2015",
+          "lit-young2015",
+        ],
+      },
     },
     {
       topic: "Oxytocin infusion",
@@ -1102,6 +1112,11 @@ const craniotomy: CaseChecklist = {
       detail:
         "Jaffe 6e 1.1 lists PaCO₂ 25–30 mm Hg among the measures to control ICP. M&M 7e ch 27 keeps normocarbia during craniotomy: a lower PaCO₂ gives little benefit and may cause cerebral ischemia; moderate hyperventilation (30–33 mm Hg) is an acute measure for impending herniation.",
       sources: [J11, MM27],
+      adopted: {
+        text: "Normocarbia (PaCO₂ about 35–40 mm Hg) by default; if the brain is tight, brief hyperventilation to about 25–30 mm Hg, then back to normal once it relaxes.",
+        why: "In 275 adults with supratentorial tumors, PaCO₂ 25 mm Hg cut the risk of a tight brain by 45% (number needed to treat 8); in children with posterior fossa tumors it lowered cerebral oxygenation without relaxing the brain.",
+        sources: ["mm7-ch27", "jaffe6-1.1", "lit-gelb2008", "lit-sarhan2023"],
+      },
     },
     {
       topic: "Mannitol dose",
@@ -1314,8 +1329,8 @@ const cabg: CaseChecklist = {
           sources: [MM22],
         },
         {
-          text: "Protamine 1–1.3 mg per 100 U heparin, 10 mg test dose then slowly; ACT back to baseline. Fast protamine drops BP; rarely, pulmonary hypertension or anaphylaxis.",
-          sources: [J61, MM22],
+          text: "Protamine about 1 mg per 100 U heparin (more adds bleeding), 10 mg test dose then slowly; ACT back to baseline. Fast protamine drops BP; rarely, pulmonary hypertension or anaphylaxis.",
+          sources: [J61, MM22, "lit-meesters2016"],
         },
         {
           text: "Ventricular ectopy after bypass: correct K⁺ and magnesium, think of residual ischemia, treat with amiodarone.",
@@ -1393,6 +1408,16 @@ const cabg: CaseChecklist = {
       detail:
         "Both give 1–1.3 mg per 100 U heparin. Jaffe 6e 6.1: 10 mg test dose, then over 10–20 min. M&M 7e ch 22: over 5–10 min, or a set 3–4 mg/kg; recheck the ACT 3–5 min after.",
       sources: [J61, MM22],
+      adopted: {
+        text: "About 1 mg per 100 U of heparin, the low end of both books' range: 10 mg test dose, then over 10 min or more; recheck the ACT 3–5 min after.",
+        why: "In on-pump CABG, a 0.8 ratio gave the same ACT as 1.3 with less 24-h blood loss (470 vs 615 mL) and fewer transfusions; model-based dosing below 1:1 gave better TEG clotting times.",
+        sources: [
+          "jaffe6-6.1",
+          "mm7-ch22",
+          "lit-meesters2016",
+          "lit-miles2021",
+        ],
+      },
     },
     {
       topic: "PA catheter on bypass",
@@ -2451,6 +2476,16 @@ const turp: CaseChecklist = {
       detail:
         "Jaffe 6e 9.0: irrigant absorption with hyponatremia, confusion and heart failure in 2–5%. M&M 7e ch 32: under 1%, and bipolar resection with saline avoids it apart from fluid overload.",
       sources: [J90, MM32],
+      adopted: {
+        text: "It depends on the scope: about 2% with monopolar resection in hypotonic irrigant; bipolar resection in saline cuts it by about 80%, but absorbed saline can still overload the circulation.",
+        why: "A Cochrane review of 44 trials (6745 men) found a risk ratio of 0.17 with bipolar resection, about 20 fewer cases per 1000; an earlier meta-analysis put the monopolar excess at 2.0%.",
+        sources: [
+          "mm7-ch32",
+          "jaffe6-9.0",
+          "lit-alexander2019",
+          "lit-mamoulakis2009",
+        ],
+      },
     },
     {
       topic: "Regional or general",
@@ -2844,6 +2879,11 @@ const colectomy: CaseChecklist = {
       detail:
         "Jaffe 6e 7.4: NSAID and celecoxib in the multimodal plan. M&M 7e ch 48: whether NSAIDs raise anastomotic leak risk is controversial; they may also impair kidney function and wound healing.",
       sources: [J74, MM48],
+      adopted: {
+        text: "Keep an NSAID in the plan, preferring celecoxib or ketorolac over diclofenac; agree on it with the surgeon, and skip it with kidney risk.",
+        why: "Meta-analyses conflict: one found non-selective NSAIDs, mainly diclofenac, raised leak odds about 1.6–1.8-fold while selective drugs and ketorolac did not; another of 10,868 cancer resections found no increase.",
+        sources: ["jaffe6-7.4", "mm7-ch48", "lit-modasi2019", "lit-arron2020"],
+      },
     },
     {
       topic: "Chewing gum",

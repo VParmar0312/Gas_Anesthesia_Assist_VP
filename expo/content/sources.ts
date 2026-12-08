@@ -2125,3 +2125,103 @@ sources["lit-woman2017"] = {
   scope:
     "1 g IV tranexamic acid, a second 1 g if bleeding continued after 30 min or restarted within 24 h; death from bleeding 1.5% vs 1.9% (M-18, D-52)",
 };
+sources["lit-gelb2008"] = {
+  id: "lit-gelb2008",
+  title:
+    "Gelb AW, Craen RA, Rao GSU, et al. Does hyperventilation improve operating condition during supratentorial craniotomy? A multicenter randomized crossover trial. Anesth Analg 2008;106(2):585–594. PMID 18227320",
+  version: "Gelb et al., Anesth Analg 2008",
+  url: "https://doi.org/10.1213/01.ane.0000295804.41688.8a",
+  checked: "2026-12-08",
+  scope:
+    "275 adults with supratentorial tumors: PaCO₂ 25 vs 37 mm Hg for 20 min; hyperventilation cut the risk of increased brain bulk by 45% (NNT 8) and lowered subdural ICP (M-18, D-52)",
+};
+sources["lit-sarhan2023"] = {
+  id: "lit-sarhan2023",
+  title:
+    "Sarhan KA, Emad R, Mahmoud D, et al. The effect of hyperventilation versus normoventilation on cerebral oxygenation using near infrared spectroscopy in children undergoing posterior fossa tumor resection: a randomized controlled cross-over trial. Anaesth Crit Care Pain Med 2023;42(3):101190. PMID 36565745",
+  version: "Sarhan et al., Anaesth Crit Care Pain Med 2023",
+  url: "https://doi.org/10.1016/j.accpm.2022.101190",
+  checked: "2026-12-08",
+  scope:
+    "42 children, posterior fossa craniotomy: moderate hyperventilation lowered cerebral oxygen saturation without improving brain relaxation or ICP (M-18, D-52)",
+};
+sources["lit-alexander2019"] = {
+  id: "lit-alexander2019",
+  title:
+    "Alexander CE, Scullion MMF, Omar MI, et al. Bipolar versus monopolar transurethral resection of the prostate for lower urinary tract symptoms secondary to benign prostatic obstruction. Cochrane Database Syst Rev 2019;12(12):CD009629. PMID 31792928",
+  version: "Cochrane review, 2019",
+  url: "https://doi.org/10.1002/14651858.CD009629.pub4",
+  checked: "2026-12-08",
+  scope:
+    "59 trials, 8924 men: bipolar TURP reduces TUR syndrome (RR 0.17, 44 trials, 6745 men; about 20 fewer per 1000) and transfusion (RR 0.42) with similar symptom relief (M-18, D-52)",
+};
+sources["lit-mamoulakis2009"] = {
+  id: "lit-mamoulakis2009",
+  title:
+    "Mamoulakis C, Ubbink DT, de la Rosette JJ. Bipolar versus monopolar transurethral resection of the prostate: a systematic review and meta-analysis of randomized controlled trials. Eur Urol 2009;56(5):798–809. PMID 19595501",
+  version: "Mamoulakis et al., Eur Urol 2009",
+  url: "https://doi.org/10.1016/j.eururo.2009.06.037",
+  checked: "2026-12-08",
+  scope:
+    "16 trials, 1406 patients: bipolar TURP gives one fewer TUR syndrome per 50 treated (risk difference 2.0%) (M-18, D-52)",
+};
+sources["lit-meesters2016"] = {
+  id: "lit-meesters2016",
+  title:
+    "Meesters MI, Veerhoek D, de Lange F, et al. Effect of high or low protamine dosing on postoperative bleeding following heparin anticoagulation in cardiac surgery: a randomised clinical trial. Thromb Haemost 2016;116(2):251–261. PMID 27277211",
+  version: "Meesters et al., Thromb Haemost 2016",
+  url: "https://doi.org/10.1160/TH16-02-0117",
+  checked: "2026-12-08",
+  scope:
+    "96 on-pump CABG patients: protamine-to-heparin ratio 0.8 vs 1.3 gave similar post-protamine ACT, less 24-h blood loss (470 vs 615 mL) and fewer plasma and platelet transfusions (M-18, D-52)",
+};
+sources["lit-miles2021"] = {
+  id: "lit-miles2021",
+  title:
+    "Miles LF, Burt C, Arrowsmith J, et al. Optimal protamine dosing after cardiopulmonary bypass: the PRODOSE adaptive randomised controlled trial. PLoS Med 2021;18(6):e1003658. PMID 34097705",
+  version: "PRODOSE trial, PLoS Med 2021",
+  url: "https://doi.org/10.1371/journal.pmed.1003658",
+  checked: "2026-12-08",
+  scope:
+    "228 patients: model-based protamine (median 180 mg) vs a fixed 1 mg per 100 U (280 mg) gave a shorter kaolin TEG r-time, with no difference in drainage or transfusion (M-18, D-52)",
+};
+sources["lit-modasi2019"] = {
+  id: "lit-modasi2019",
+  title:
+    "Modasi A, Pace D, Godwin M, et al. NSAID administration post colorectal surgery increases anastomotic leak rate: systematic review/meta-analysis. Surg Endosc 2019;33(3):879–885. PMID 29998389",
+  version: "Modasi et al., Surg Endosc 2019",
+  url: "https://doi.org/10.1007/s00464-018-6355-1",
+  checked: "2026-12-08",
+  scope:
+    "7 studies: postoperative NSAIDs OR 1.58 for anastomotic leak; non-selective OR 1.79, diclofenac OR 2.79; selective NSAIDs and ketorolac not significant (M-18, D-52)",
+};
+sources["lit-arron2020"] = {
+  id: "lit-arron2020",
+  title:
+    "Arron MNN, Lier EJ, de Wilt JHW, et al. Postoperative administration of non-steroidal anti-inflammatory drugs in colorectal cancer surgery does not increase anastomotic leak rate; a systematic review and meta-analysis. Eur J Surg Oncol 2020;46(12):2167–2173. PMID 32792221",
+  version: "Arron et al., Eur J Surg Oncol 2020",
+  url: "https://doi.org/10.1016/j.ejso.2020.07.017",
+  checked: "2026-12-08",
+  scope:
+    "9 studies, 10,868 colorectal cancer resections: NSAIDs did not raise the leak rate (RR 1.23, 95% CI 0.81–1.86), selective or not (M-18, D-52)",
+};
+sources["lit-maggio2015"] = {
+  id: "lit-maggio2015",
+  title:
+    "Maggio L, Nicolau DP, DaCosta M, et al. Cefazolin prophylaxis in obese women undergoing cesarean delivery: a randomized controlled trial. Obstet Gynecol 2015;125(5):1205–1210. PMID 25932849",
+  version: "Maggio et al., Obstet Gynecol 2015",
+  url: "https://doi.org/10.1097/AOG.0000000000000789",
+  checked: "2026-12-08",
+  scope:
+    "57 women with BMI 30 or more: 3 g did not raise adipose cefazolin concentration over 2 g (M-18, D-52)",
+};
+sources["lit-young2015"] = {
+  id: "lit-young2015",
+  title:
+    "Young OM, Shaik IH, Twedt R, et al. Pharmacokinetics of cefazolin prophylaxis in obese gravidae at time of cesarean delivery. Am J Obstet Gynecol 2015;213(4):541.e1–7. PMID 26103528",
+  version: "Young et al., Am J Obstet Gynecol 2015",
+  url: "https://doi.org/10.1016/j.ajog.2015.06.034",
+  checked: "2026-12-08",
+  scope:
+    "26 obese women: with 2 g or 3 g, adipose cefazolin stayed above the MIC through fascial closure; plasma levels fall as BMI rises (M-18, D-52)",
+};
