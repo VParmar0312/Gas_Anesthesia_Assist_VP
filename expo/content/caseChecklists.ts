@@ -509,7 +509,188 @@ const tka: CaseChecklist = {
   ],
 };
 
-const curated: CaseChecklist[] = [cesarean, lapChole, tka];
+const J104 = "jaffe6-10.4";
+const H33B = "hadzic2-ch33b";
+const H39 = "hadzic2-ch39";
+
+/**
+ * M-08: total hip arthroplasty, from Jaffe 6e 10.4 (Arthroplasty of the Hip and Anesthetic Considerations for Hip
+ * Procedures) with Hadzic 2e ch 33B (fascia iliaca) and ch 39 (lumbar plexus), read 8 Dec 2026. Not copied: Jaffe's
+ * epidural bupivacaine concentration in the postoperative table (0.0125%, ten times weaker than the knee section's
+ * 0.125%); see ops/TESTFLIGHT-REVIEW.md item 130.
+ */
+const tha: CaseChecklist = {
+  setupId: "setup-total-hip-arthroplasty",
+  curated: true,
+  phases: [
+    {
+      phase: "Before you go in",
+      items: [
+        {
+          text: "Rheumatoid arthritis airway: neck films for atlanto-occipital stability when the cervical spine is involved, hoarseness from cricoarytenoid arthritis (smaller tube), limited mouth opening from the TMJ; plan fiberoptic or video laryngoscopy.",
+          sources: [J104],
+        },
+        {
+          text: "Rheumatoid arthritis heart: ECG for every patient; echo with signs of tamponade or heart disease (effusion, valve fibrosis, aortic regurgitation, conduction defects).",
+          sources: [J104],
+        },
+        {
+          text: "Arthritis hides poor exercise tolerance: stress imaging may be needed for the cardiac work-up.",
+          sources: [J104],
+        },
+        {
+          text: "Anemia is common (rheumatoid arthritis, NSAID gastritis); NSAID coagulopathy or anticoagulants may rule out a neuraxial block (Anticoagulation tool).",
+          sources: [J104],
+        },
+        {
+          text: "Premedication: acetaminophen 1 g, celecoxib 200 mg and gabapentin; aprepitant 40 mg with a history of severe PONV.",
+          sources: [J104],
+        },
+      ],
+    },
+    {
+      phase: "Room and drugs",
+      items: [
+        {
+          text: "Two 14–16 gauge IVs, fluid warmer, forced-air warming; cell saver, with cells well washed so reinfusion does not drop the BP.",
+          sources: [J104],
+        },
+        {
+          text: "Lateral position: beanbag and axillary roll, pad pressure points, protect the eyes, keep the neck neutral.",
+          sources: [J104],
+        },
+        {
+          text: "Cefazolin 2 g IV before incision (vancomycin or clindamycin with a penicillin allergy).",
+          sources: [J104],
+        },
+        {
+          text: "Tranexamic acid 10–15 mg/kg IV before incision if the surgeon asks for it.",
+          sources: [J104],
+        },
+        {
+          text: "For cementing: ephedrine 5–20 mg and epinephrine 10–100 mcg drawn up.",
+          sources: [J104],
+        },
+      ],
+    },
+    {
+      phase: "Anesthetic and blocks",
+      items: [
+        {
+          text: "Spinal: bupivacaine 12.5–15 mg to T10, with fentanyl 10–25 mcg and intrathecal morphine; full motor block helps place the prosthesis. Offer sedation or GA on top.",
+          sources: [J104],
+        },
+        {
+          text: "Lumbar epidural instead: 10–15 mL 2% lidocaine with epinephrine 1:200,000 over 10 min; the slower onset gives time to treat the BP.",
+          sources: [J104],
+        },
+        {
+          text: "GA in the lateral position usually means a tube (cuffed 6–7 mm with cricoarytenoid arthritis); neuromuscular blockade helps place and test the prosthesis.",
+          sources: [J104],
+        },
+        {
+          text: "Fascia iliaca block: in plane, lateral to the femoral artery at the femoral crease, under the fascia iliaca; 20–40 mL dilute local anesthetic (e.g., 0.2% ropivacaine) spreading to the femoral nerve and under sartorius. Misses the obturator nerve.",
+          sources: [H33B],
+        },
+        {
+          text: "Lumbar plexus (psoas compartment) block: femoral, lateral femoral cutaneous and obturator nerves; analgesia with less hypotension and urinary retention than neuraxial, but not enough alone for surgery. Deep block: kidney and vessel injury and epidural spread are reported.",
+          sources: [J104, H39],
+        },
+        {
+          text: "Opioid-tolerant: consider a continuous epidural and ketamine about 250 mcg/kg/h during the case.",
+          sources: [J104],
+        },
+      ],
+    },
+    {
+      phase: "During the case",
+      items: [
+        {
+          text: "Crystalloid 4–8 mL/kg/h; keep normovolemia and normothermia. A revision bleeds more than a primary hip (blood loss in the summary above).",
+          sources: [J104],
+        },
+        {
+          text: "Controlled hypotension (about 20% lower) can reduce bleeding in a healthy patient, but never go into cementing hypovolemic.",
+          sources: [J104],
+        },
+        {
+          text: "Cementing: embolized air, fat, marrow and cement can drop BP and oxygenation, raise pulmonary pressures and cause collapse; fill first, then ephedrine or epinephrine, escalating as needed.",
+          sources: [J104],
+        },
+        {
+          text: "Arterial line, with or without a CVP, when heart or lung disease limits exercise.",
+          sources: [J104],
+        },
+      ],
+    },
+    {
+      phase: "Watch for",
+      items: [
+        {
+          text: "Sciatic nerve injury: foot drop and weak knee flexion; examine and tell the surgeon.",
+          sources: [J104],
+        },
+        {
+          text: "DVT and PE (prophylaxis with SCDs and anticoagulation), ongoing bleeding, dislocation (abduction pillow between the legs).",
+          sources: [J104],
+        },
+      ],
+    },
+    {
+      phase: "After the case",
+      items: [
+        {
+          text: "Acetaminophen 1 g every 6 h and celecoxib 200 mg daily from the start; PCA instead of, or on top of, a block.",
+          sources: [J104],
+        },
+        {
+          text: "Intrathecal morphine lasts up to 24 h: monitor breathing for that long.",
+          sources: [J104],
+        },
+        {
+          text: "Epidural: hydromorphone 50 mcg/mL at 100–250 mcg/h with dilute bupivacaine; catheter out on the morning of day 2; LMWH 2 h after it comes out.",
+          sources: [J104],
+        },
+        {
+          text: "Lumbar plexus catheter: 15–20 mL bolus of 0.125% bupivacaine or 0.2% ropivacaine, then 6–12 mL/h.",
+          sources: [J104],
+        },
+        {
+          text: "Hct; chest film if a central line went in; urine output.",
+          sources: [J104],
+        },
+      ],
+    },
+  ],
+  differences: [
+    {
+      topic: "Gabapentin before surgery",
+      detail:
+        "Jaffe 6e 10.4 gives 600 mg in its preoperative text and 300 mg in its ERAS line for the same premedication.",
+      sources: [J104],
+    },
+    {
+      topic: "Intrathecal morphine dose",
+      detail:
+        "Jaffe 6e 10.4: 100–200 mcg added to the spinal in the regional anesthesia text; 0.2–0.3 mg in the postoperative pain table.",
+      sources: [J104],
+    },
+    {
+      topic: "Fascia iliaca volume",
+      detail:
+        "Hadzic 2e ch 33B: 20–40 mL in the summary and technique, 30–40 mL in the tips; 0.7 mL/kg in children.",
+      sources: [H33B],
+    },
+    {
+      topic: "Which block for the hip",
+      detail:
+        "Jaffe 6e 10.4 names the lumbar plexus (psoas compartment) block for analgesia. Hadzic 2e ch 33B presents fascia iliaca as an alternative to a femoral or lumbar plexus block, without obturator coverage; ch 39 notes the lumbar plexus block reaches the obturator nerve but is deep, with kidney and vessel injury and epidural spread reported. Neither book compares them for hip arthroplasty outcomes.",
+      sources: [J104, H33B, H39],
+    },
+  ],
+};
+
+const curated: CaseChecklist[] = [cesarean, lapChole, tka, tha];
 
 /** Split text into clauses at semicolons and sentence ends, but never inside parentheses. */
 export function clauses(text: string): string[] {

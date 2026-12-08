@@ -178,3 +178,34 @@ test("TKA checklist carries tourniquet, tranexamic acid and block details (Jaffe
     assert.match(all, must);
   assert.equal(c.differences[0].topic, "Adductor canal volume");
 });
+
+test("M-08: total hip arthroplasty checklist reads Jaffe 10.4 with Hadzic's two hip blocks and shows where they differ", () => {
+  const c = checklistFor("setup-total-hip-arthroplasty")!;
+  assert.equal(c.curated, true);
+  const items = c.phases.flatMap((p) => p.items);
+  assert.equal(items.length, 27);
+  const all = items.map((i) => i.text).join("\n");
+  for (const must of [
+    /cementing/i,
+    /fascia iliaca/i,
+    /lumbar plexus/i,
+    /obturator/i,
+    /sciatic/i,
+    /beanbag/i,
+  ])
+    assert.match(all, must);
+  const cited = new Set(items.flatMap((i) => i.sources));
+  for (const id of ["jaffe6-10.4", "hadzic2-ch33b", "hadzic2-ch39"])
+    assert.ok(cited.has(id), id);
+  assert.deepEqual(
+    c.differences.map((d) => d.topic),
+    [
+      "Gabapentin before surgery",
+      "Intrathecal morphine dose",
+      "Fascia iliaca volume",
+      "Which block for the hip",
+    ],
+  );
+  // The postoperative table's 0.0125% epidural bupivacaine looks misprinted (TESTFLIGHT-REVIEW 130): not copied.
+  assert.ok(!/0\.0125/.test(all));
+});

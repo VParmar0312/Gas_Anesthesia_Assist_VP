@@ -1619,6 +1619,26 @@ Object.assign(sources, {
     scope:
       "Indications including knee arthroplasty analgesia, transducer position, spread deep to sartorius lateral to the femoral artery, 5–10 mL for a saphenous block, larger proximal volumes for knee arthroplasty and the risk of partial quadriceps weakness",
   },
+  "hadzic2-ch33b": {
+    id: "hadzic2-ch33b",
+    title:
+      "Hadzic's Textbook of Regional Anesthesia and Acute Pain Management, 2nd ed., chapter 33B (Ultrasound-Guided Fascia Iliaca Block)",
+    version: "McGraw-Hill Education 2017; ch 33B (book pp 602–606)",
+    url: "",
+    checked: "2026-12-08",
+    scope:
+      "Indications including analgesia after hip and knee procedures, transducer position lateral to the femoral artery, spread under the fascia iliaca, 20–40 mL in adults (30–40 mL in the tips), femoral nerve always and lateral femoral cutaneous nerve usually blocked, obturator nerve not blocked, suprainguinal approach without published data",
+  },
+  "hadzic2-ch39": {
+    id: "hadzic2-ch39",
+    title:
+      "Hadzic's Textbook of Regional Anesthesia and Acute Pain Management, 2nd ed., chapter 39 (Lumbar Paravertebral Sonography and Considerations for Ultrasound-Guided Lumbar Plexus Block)",
+    version: "McGraw-Hill Education 2017; ch 39 (book pp 721–739)",
+    url: "",
+    checked: "2026-12-08",
+    scope:
+      "Lumbar plexus (psoas compartment) block covers the femoral, lateral femoral cutaneous and obturator nerves, used for hip surgery; deep block with renal and vascular injury and epidural spread reported",
+  },
   "mm7-ch41": {
     id: "mm7-ch41",
     title:
