@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { pediatricPrefill } from "../../../content/caseSizing";
 import {
   Screen,
   Txt,
@@ -48,7 +49,11 @@ const sizeRows: { key: keyof PediatricV1; label: string; unit: string }[][] = [
   ],
   [
     { key: "defibInitial", label: "Defibrillation, first shock", unit: "J" },
-    { key: "defibSubsequent", label: "Defibrillation, later shocks", unit: "J" },
+    {
+      key: "defibSubsequent",
+      label: "Defibrillation, later shocks",
+      unit: "J",
+    },
     { key: "epiACLS", label: "Epinephrine (arrest)", unit: "mg" },
     { key: "fluidBolus10", label: "Fluid bolus 10 mL/kg", unit: "mL" },
     { key: "fluidBolus20", label: "Fluid bolus 20 mL/kg", unit: "mL" },
@@ -78,9 +83,14 @@ function SizesAndDoses({ age, weight }: { age: string; weight: string }) {
           <Txt bold>{sizeHeadings[i]}</Txt>
           {rows.map((row) => (
             <Txt key={row.key}>
-              {row.label}: <Txt bold>{`${out[row.key]}${row.unit ? ` ${row.unit}` : ""}`}</Txt>
+              {row.label}:{" "}
+              <Txt
+                bold
+              >{`${out[row.key]}${row.unit ? ` ${row.unit}` : ""}`}</Txt>
               {"\n"}
-              <Txt muted size={13}>{pediatricV1Formulas[row.key]}</Txt>
+              <Txt muted size={13}>
+                {pediatricV1Formulas[row.key]}
+              </Txt>
             </Txt>
           ))}
         </React.Fragment>
@@ -88,18 +98,27 @@ function SizesAndDoses({ age, weight }: { age: string; weight: string }) {
     </>
   );
 }
-function PediatricForm({ session }: { session: PediatricSession }) {
+function PediatricForm({
+  session,
+  prefill,
+}: {
+  session: PediatricSession;
+  prefill: { age?: string; weight?: string };
+}) {
   const router = useRouter(),
     { data, error } = useStore(pediatricStore);
+  const fromCase = !!(prefill.age || prefill.weight);
   const [age, setAge] = useState(
-      session.ageMonths === null ? "" : String(session.ageMonths),
+      prefill.age ??
+        (session.ageMonths === null ? "" : String(session.ageMonths)),
     ),
     [weight, setWeight] = useState(
-      session.weightKg === null ? "" : String(session.weightKg),
+      prefill.weight ??
+        (session.weightKg === null ? "" : String(session.weightKg)),
     ),
     [checks, setChecks] = useState(session.checked),
     [reset, setReset] = useState(false),
-    [dirty, setDirty] = useState(false),
+    [dirty, setDirty] = useState(fromCase),
     [saved, setSaved] = useState(false);
   const change = (set: (s: string) => void) => (value: string) => {
     set(value);
@@ -116,15 +135,20 @@ function PediatricForm({ session }: { session: PediatricSession }) {
       back
     >
       <Notice>
-        This workspace records the measurements for one case and shows the
-        sizes and doses for them below. The pediatric sizing screen adds normal
-        vital signs by age.
+        This workspace records the measurements for one case and shows the sizes
+        and doses for them below. The pediatric sizing screen adds normal vital
+        signs by age.
       </Notice>
       <Button
         title="Open pediatric sizing and doses"
         onPress={() => router.push("/appstore/pediatric")}
       />
       {error && <Notice error>{error}</Notice>}
+      {fromCase && (
+        <Notice>
+          {`From the case: ${[prefill.age && `age ${prefill.age} months`, prefill.weight && `weight ${prefill.weight} kg`].filter(Boolean).join(", ")}. Check them against the chart; they are kept only when you save.`}
+        </Notice>
+      )}
       {stale && (
         <Notice>
           Previous-day session. Start a new session before preparing for another
@@ -270,8 +294,13 @@ function PediatricForm({ session }: { session: PediatricSession }) {
 }
 export default function Pediatrics() {
   const { data, loaded } = useStore(pediatricStore);
+  const params = useLocalSearchParams<{ age?: string; weight?: string }>();
   return loaded ? (
-    <PediatricForm key={data.startedAt} session={data} />
+    <PediatricForm
+      key={data.startedAt}
+      session={data}
+      prefill={pediatricPrefill(params)}
+    />
   ) : (
     <Screen title="Pediatric preparation" back>
       <Txt>Loading local preparation session…</Txt>

@@ -7,11 +7,15 @@
  */
 import type { GasCase } from "./caseWorkspace";
 import { findHeightCm, findWeightKg } from "./acgme/parsePlan";
+import { boardAge } from "./acgme/board";
 import { toolDefinitions, type ToolDefinition } from "./tools";
 
 export interface CaseMeasures {
   weightKg?: number;
   heightCm?: number;
+  /** Age in completed months, from an age written with its unit ("67 yo", "6 mo", "3 wk"); ages over 89 are removed
+   * by de-identification before they reach the case. */
+  ageMonths?: number;
   /** The words each value was read from, e.g. "82 kg". */
   evidence: string[];
 }
@@ -37,6 +41,13 @@ export function caseMeasures(c: GasCase): CaseMeasures {
         m.evidence.push(w[1]);
       }
     }
+    if (m.ageMonths === undefined) {
+      const a = boardAge(t);
+      if (a) {
+        m.ageMonths = a.months;
+        m.evidence.push(a.text.trim());
+      }
+    }
     if (m.heightCm === undefined) {
       const h = findHeightCm(t);
       if (h) {
@@ -60,11 +71,22 @@ export const CASE_TOOL_ORDER = [
   "drip",
   "infusion",
   "fresh-gas",
+  "mac-age",
+  "crcl",
 ] as const;
 
 const MEASURE_FIELDS: Record<string, keyof CaseMeasures> = {
   weight: "weightKg",
   height: "heightCm",
+  age: "ageMonths",
+};
+
+/** Tool age fields are in years: whole completed years, and only from one year up. */
+const fieldValue = (id: string, m: CaseMeasures): number | undefined => {
+  const key = MEASURE_FIELDS[id];
+  const v = key ? (m[key] as number | undefined) : undefined;
+  if (v === undefined || id !== "age") return v;
+  return v >= 12 ? Math.floor(v / 12) : undefined;
 };
 
 const inRange = (f: ToolDefinition["fields"][number], v: number) =>
@@ -77,8 +99,7 @@ export function prefillFor(
 ): Record<string, string> {
   const out: Record<string, string> = {};
   for (const f of tool.fields) {
-    const key = MEASURE_FIELDS[f.id];
-    const v = key ? (m[key] as number | undefined) : undefined;
+    const v = fieldValue(f.id, m);
     if (v !== undefined && inRange(f, v)) out[f.id] = String(v);
   }
   return out;
@@ -88,16 +109,36 @@ export interface CaseToolLink {
   toolId: string;
   title: string;
   params: Record<string, string>;
+  /** Route to open; a calculator when absent. */
+  pathname?: string;
 }
+
+const ADULT_MONTHS = 18 * 12;
 
 export function caseToolLinks(m: CaseMeasures): CaseToolLink[] {
   const out: CaseToolLink[] = [];
+  // Under 18: the pediatric preparation workspace (sizes and doses by age and weight) comes first.
+  if (m.ageMonths !== undefined && m.ageMonths < ADULT_MONTHS) {
+    const params: Record<string, string> = { age: String(m.ageMonths) };
+    if (m.weightKg !== undefined) params.weight = String(m.weightKg);
+    out.push({
+      toolId: "pediatric-setup",
+      title: "Pediatric preparation (sizes and doses)",
+      params,
+      pathname: "/(tabs)/today/pediatric-setup",
+    });
+  }
   for (const id of CASE_TOOL_ORDER) {
     const tool = toolDefinitions.find((t) => t.id === id);
     if (!tool) continue;
     const params = prefillFor(tool, m);
     if (Object.keys(params).length)
       out.push({ toolId: id, title: tool.title, params });
+  }
+  // 18 and over: the adult tube size and depth (it takes only sex, so nothing is filled in).
+  if (m.ageMonths !== undefined && m.ageMonths >= ADULT_MONTHS) {
+    const ett = toolDefinitions.find((t) => t.id === "adult-ett");
+    if (ett) out.splice(1, 0, { toolId: ett.id, title: ett.title, params: {} });
   }
   return out;
 }
@@ -116,7 +157,25 @@ export function prefillFromParams(
     const raw = params[f.id];
     const s = Array.isArray(raw) ? raw[0] : raw;
     if (!s || !/^\d{1,3}(?:\.\d{1,2})?$/.test(s)) continue;
+    if (f.id === "age" && !/^\d+$/.test(s)) continue;
     if (inRange(f, Number(s))) out[f.id] = s;
   }
+  return out;
+}
+
+/** W-06: a link from a case may carry its age (completed months, 0–215) and weight (kg); anything else is ignored. */
+export function pediatricPrefill(p: { age?: string; weight?: string }): {
+  age?: string;
+  weight?: string;
+} {
+  const out: { age?: string; weight?: string } = {};
+  if (p.age && /^\d{1,3}$/.test(p.age) && Number(p.age) < 216) out.age = p.age;
+  if (
+    p.weight &&
+    /^\d{1,3}(?:\.\d{1,2})?$/.test(p.weight) &&
+    Number(p.weight) >= 0.3 &&
+    Number(p.weight) <= 300
+  )
+    out.weight = p.weight;
   return out;
 }

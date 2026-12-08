@@ -9,6 +9,7 @@ import {
   caseToolLinks,
   prefillFor,
   prefillFromParams,
+  pediatricPrefill,
 } from "../content/caseSizing";
 import { toolDefinitions } from "../content/tools";
 
@@ -74,4 +75,45 @@ test("a tool link takes only weight and height, plain numbers, in range", () => 
   assert.deepEqual(prefillFromParams(tool("body"), { weight: "8e2" }), {});
   assert.deepEqual(prefillFromParams(tool("body"), { weight: "900" }), {});
   assert.deepEqual(prefillFromParams(tool("local-max"), { percent: "2" }), {});
+});
+
+test("W-06 age: a written age gives pediatric preparation under 18, the adult tube from 18; age tools get whole years", () => {
+  const child = base();
+  child.planText = "6 mo old, 7.5 kg, inguinal hernia";
+  const m = caseMeasures(child);
+  assert.equal(m.ageMonths, 6);
+  const links = caseToolLinks(m);
+  assert.equal(links[0].toolId, "pediatric-setup");
+  assert.deepEqual(links[0].params, { age: "6", weight: "7.5" });
+  assert.ok(!links.some((l) => l.toolId === "adult-ett"));
+  // Under one year no age is put into an age-in-years field.
+  assert.deepEqual(prefillFor(tool("mac-age"), m), {});
+
+  const adult = base();
+  adult.planText = "67 yo F lap chole 70 kg";
+  const a = caseMeasures(adult);
+  assert.equal(a.ageMonths, 804);
+  const al = caseToolLinks(a);
+  assert.ok(!al.some((l) => l.toolId === "pediatric-setup"));
+  assert.equal(al[1].toolId, "adult-ett");
+  assert.deepEqual(prefillFor(tool("mac-age"), a), { age: "67" });
+  assert.deepEqual(prefillFor(tool("crcl"), a), { age: "67", weight: "70" });
+
+  // Ages over 89 never reach the case: de-identification replaces them first.
+  const old = base();
+  old.planText = "[AGE>89] M hip fracture";
+  assert.equal(caseMeasures(old).ageMonths, undefined);
+});
+
+test("pediatric preparation takes only an age in months under 216 and a weight in range from a link", () => {
+  assert.deepEqual(pediatricPrefill({ age: "6", weight: "7.5" }), {
+    age: "6",
+    weight: "7.5",
+  });
+  assert.deepEqual(pediatricPrefill({ age: "216", weight: "0.1" }), {});
+  assert.deepEqual(pediatricPrefill({ age: "6.5", weight: "abc" }), {});
+  assert.deepEqual(prefillFromParams(tool("mac-age"), { age: "67.5" }), {});
+  assert.deepEqual(prefillFromParams(tool("mac-age"), { age: "67" }), {
+    age: "67",
+  });
 });

@@ -288,7 +288,7 @@ function CaseCalculators({ c }: { c: GasCase }) {
       {links.length ? (
         <>
           <Txt muted size={14}>
-            {`From the plan: ${m.evidence.join(", ")}. Each calculator opens with it filled in.`}
+            {`From the plan: ${m.evidence.join(", ")}. Calculators that use these open with them filled in.`}
           </Txt>
           {links.map((l) => (
             <Button
@@ -296,10 +296,15 @@ function CaseCalculators({ c }: { c: GasCase }) {
               subtle
               title={l.title}
               onPress={() =>
-                router.push({
-                  pathname: "/tool/[id]",
-                  params: { id: l.toolId, ...l.params },
-                })
+                l.pathname
+                  ? router.push({
+                      pathname: l.pathname as never,
+                      params: l.params,
+                    })
+                  : router.push({
+                      pathname: "/tool/[id]",
+                      params: { id: l.toolId, ...l.params },
+                    })
               }
             />
           ))}
