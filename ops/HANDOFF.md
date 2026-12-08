@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-08, eighty-second run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-08, eighty-third run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -45,6 +45,14 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 (`ops/audits/2026-12-07-plugin-audit.md`). New rows: B-37–B-42 (performance; before numbers in each row), L-18–L-26
 (security; high: L-18 de-identifier name shapes, L-20 app lock before the persistent ACGME session). Review notes in
 `ops/THREAT-MODEL.md` §5. Rerun `ops/prompts/PLUGIN-AUDIT.md` in a new session once the plugins show.
+
+**Eighty-third run (8 Dec; no owner input, no feedback issues):**
+- M-17 done: labor epidural setup `setup-labor-epidural` (Chestnut 6e ch 23, M&M 7e ch 41; f4109bb, 983b64e). M-16 done: adult EGD and colonoscopy `setup-gi-endoscopy` (M&M 7e ch 44, Barash 9e ch 32–33; 3216f58; new sources `mm7-ch44`, `barash9-ch32`, `barash9-ch33`). Both have `jaffeSection: ""`: no "Jaffe " alias, and `tests/case-setups.test.ts` lists them in `NO_JAFFE` (two or more other sources required). The pediatric GI page gained the plain aliases EGD, colonoscopy, upper endoscopy so age decides between the two pages (no age: both offered). Plan golden #30 relabelled from null to the labor epidural page (null meant "no page"; noted in the set's about text). TESTFLIGHT-REVIEW 138–139.
+- W-14: number chips on Key points, Quick sections and glance rows (29d5aac; 517 more Tool-view blocks; `utils/highlight.ts` now matches compound units, longest first). Contrast min 5.43:1 light, 6.58:1 dark. W-14 stays in progress only for the two-line target.
+- Y-05 done (765222e, 5bf80f4): `scripts/line-audit.js` measured 5,009 of 13,338 Tool-view blocks over 2 lines at 393 px (on 542 pages); a 2-line block holds about 9–12 words; FK grade 10.5 (`npm run readability`). Report in `ops/design/DESIGN-AUDIT.md`, per-page `ops/design/Y-05-LINES.csv`. Y-05a (meet the target) blocked on GAS2-32.
+- D-32f, D-32g done: board held-out set 3 (`tests/fixtures/board-heldout3.json`, answers first) 46/56 → 56/56 names removed, 47/47 procedure words kept; Unicode names, quoted nicknames, suffixes, column ages (1ddc1ed). TESTFLIGHT-REVIEW 141.
+- B-29b: Apple facts added to `ops/design/SIRI.md` §6 (App Shortcuts limits, IntentDialog, App Groups, authenticationPolicy, file protection); the log intents need unlock. Blocked on Siri server processing (www.apple.com refused by the proxy).
+- No existing clinical wording changed. Books used from scratch: Chestnut `389_` (ch 23), M&M `1302_` (ch 41), `1513_` (ch 44), Barash `2559_` (ch 32–33).
 
 **Eighty-second run (8 Dec; no owner input, no feedback issues):**
 - M-08 done: curated checklists for CABG (46 items, 7 differences; Jaffe 6e 6.1, M&M 7e ch 22; 65b8b1c), VATS (40 items, 3 differences; Jaffe 6e 5.0, M&M 7e ch 25; ef10469; new source `mm7-ch25`) and tonsillectomy (32 items, 5 differences; Jaffe 6e 3.0 and 12.3, M&M 7e ch 42; f2d9899). Nine curated checklists in all; TESTFLIGHT-REVIEW 135–137. New row M-08a: the next cases by ACGME volume, same method.
@@ -142,12 +150,12 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 **Owner side, in progress:** GAS2-20 (Anthropic); GAS2-27 (unlabeled frames); the textbook upload. Do not ask.
 **Content review:** `ops/TESTFLIGHT-REVIEW.md` (137 items).
 
-## 3. Starting checks (expected 2026-12-08, end of the eighty-second run)
+## 3. Starting checks (expected 2026-12-08, end of the eighty-third run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 670 of 670 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 678 of 678 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
@@ -158,13 +166,14 @@ npm run eval:plans -- plan-heldout2.json   # 24 of 24 every field (tuned, E-06j)
 npm run eval:plans -- plan-heldout3.json   # 24 of 24 every field (tuned, E-06l)
 npm run eval:plans -- plan-heldout4.json   # 24 of 24 every field (tuned, E-06n; first run setup 23)
 npm run eval:deid              # 252/252, covered 196/196, 0 false positives
-npm run eval:board             # 42/42 identifiers, 41/41 procedure words (set 1; set 2 34/34, 40/40 in tests/board-golden.test.ts)
+npm run eval:board             # 42/42 identifiers, 41/41 procedure words (set 1; set 2 34/34, 40/40; set 3 56/56, 47/47 in tests/board-golden.test.ts)
 # negation set (E-06o): tests/negation-golden.test.ts, 24 of 24 all fields (tuned; first run 6 of 24; one answer changed by E-06p)
 # negation held-out set (E-06p): tests/fixtures/negation-heldout.json, 24 of 24 (tuned; first run 6 of 24)
 # plan-form fill (W-07): tests/plan-form-golden.test.ts, set 1 16/16, held-out 9/12 (first run 8/12), held-out 2 15/16 (first run 13/16)
-npm run readability            # W-14: 643 pages, 13346 blocks, 0 over 40 words (the test fails on any) (ceiling in tests/readability.test.ts)
+npm run readability            # W-14: 645 pages, 13411 blocks, 0 over 40 words (the test fails on any); Y-05 FK grade all 10.5
+# Y-05 lines (repo root, after export; slow, run in the background): node scripts/line-audit.js expo/dist <blocks.json from npm run readability -- --json> <out.json>  # 643 pages: 5,009 of 13,338 over 2 lines
 cd ..
-python3 scripts/ledger.py summary   # 390 / 675 (8 Dec, 82nd run)
+python3 scripts/ledger.py summary   # 395 / 677 (8 Dec, 83rd run)
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
@@ -205,6 +214,8 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
   `scripts/ledger.py`.
 
 ## 6. Lessons learned
+
+- 2026-12-08 (83rd): (1) Generated checklists split Key concerns at top-level commas (`listItems`) but other sections at semicolons and sentence ends (`clauses`); write concerns as a comma list with each treatment in parentheses, then print `checklistFor(id)` before committing. (2) A golden label of null that means "no page exists" must change when the page is added; say so in the set's about text. (3) Adding a plain alias ("EGD") to an adult page can take a child's plan from the pediatric page when that page only has "pediatric EGD"; give both pages the plain term so byAge decides. (4) The full line audit of 643 pages is slow (its start time was not recorded; it ran in the background for much of the run); run it in the background and do not re-export `expo/dist` until it ends.
 
 - 2026-12-08 (79th): a word-for-word split can still change meaning by grouping: "Low dose: at least 36 hours" on its own bullet lost its "Hold:"; keep short sentences with the one before, and screenshot real pages before trusting a count. Guard any automatic text transform with a test that joins the output back to the source on every page. A `useState(prefs.x)` reads the default before the store loads; derive from the store until the user picks (B-44).
 
@@ -419,7 +430,7 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
 
 In `ops/OWNER-REVIEW.md`. None blocks building. Owner set-up steps: GAS2-15 (run `ops/guides/BUILD-MIGRATION.md` for
 the first EAS and TestFlight build), GAS2-20 (Anthropic Console organization, workspaces, spend limits, zero data
-retention). Decide: GAS2-21 (when to form the company and transfer the app), GAS2-05, GAS2-07, GAS2-12, GAS2-17,
+retention). Decide: GAS2-32 (line target for library text, Y-05a), GAS2-21 (when to form the company and transfer the app), GAS2-05, GAS2-07, GAS2-12, GAS2-17,
 GAS2-18. Also GAS2-13, GAS2-08, GAS2-19. Names come before launch (D-25): do not ask for them.
 
 ## 8. Files to know
