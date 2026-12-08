@@ -1,0 +1,69 @@
+/** W-14a: long section bodies show as their own sentences, word for word, on every library page. */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { catalog } from "../content/catalog";
+import { bodyLines, sentences } from "../content/bodyLines";
+
+const norm = (s: string) => s.replace(/\s+/g, " ").trim();
+
+test("sentences split at a stop followed by a capital, not after abbreviations, initials or inside brackets", () => {
+  assert.deepEqual(sentences("Hold 72 hours. Restart after 24 hours."), [
+    "Hold 72 hours.",
+    "Restart after 24 hours.",
+  ]);
+  assert.deepEqual(sentences("Use a low dose, e.g. 2 mg. Then stop."), [
+    "Use a low dose, e.g. 2 mg.",
+    "Then stop.",
+  ]);
+  assert.deepEqual(sentences("See M&M 7e ch. 16 here. Done."), [
+    "See M&M 7e ch. 16 here.",
+    "Done.",
+  ]);
+  assert.deepEqual(sentences("Give it (not here. Or there) now. Next."), [
+    "Give it (not here. Or there) now.",
+    "Next.",
+  ]);
+  assert.deepEqual(sentences("A dose of 0.5 mg. 2 doses max."), [
+    "A dose of 0.5 mg.",
+    "2 doses max.",
+  ]);
+  assert.deepEqual(sentences("J. Smith said so. Yes."), [
+    "J. Smith said so.",
+    "Yes.",
+  ]);
+});
+
+test("a short sentence stays with the one before it", () => {
+  const body =
+    "Hold: High dose: at least 72 hours. Low dose: at least 36 hours. Restart: First dose at least 24 hours (high dose) or 6 hours (low dose) after needle placement or catheter removal. Lab: a level if under 72 hours. Reversal agents are not advised just to allow a neuraxial procedure in this setting.";
+  assert.deepEqual(bodyLines(body), [
+    "• Hold: High dose: at least 72 hours. Low dose: at least 36 hours.",
+    "• Restart: First dose at least 24 hours (high dose) or 6 hours (low dose) after needle placement or catheter removal. Lab: a level if under 72 hours.",
+    "• Reversal agents are not advised just to allow a neuraxial procedure in this setting.",
+  ]);
+});
+
+test("short bodies and bodies with their own lines are left as written", () => {
+  assert.deepEqual(bodyLines("One short sentence. Another."), [
+    "One short sentence. Another.",
+  ]);
+  assert.deepEqual(bodyLines("• a\n• b"), ["• a", "• b"]);
+});
+
+test("every library section body joins back to its exact words", () => {
+  let split = 0;
+  for (const e of catalog)
+    for (const s of [...e.quick, ...e.learn]) {
+      const lines = bodyLines(s.body);
+      if (s.body.includes("\n")) continue;
+      if (lines.length > 1) split++;
+      const back = lines.map((l) => l.replace(/^• /, "")).join(" ");
+      assert.equal(norm(back), norm(s.body), `${e.id} · ${s.title}`);
+      for (const l of lines.slice(1))
+        assert.ok(
+          !/^• [a-z]/.test(l),
+          `${e.id} · ${s.title}: a line starts in lower case: ${l.slice(0, 40)}`,
+        );
+    }
+  assert.ok(split > 50, `sections split ${split}`);
+});

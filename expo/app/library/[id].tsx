@@ -32,10 +32,11 @@ import { checklistFor } from "../../content/caseChecklists";
 import CaseChecklistView, { Highlighted } from "../../features/CaseChecklist";
 import { sectionStyle } from "../../content/sectionStyle";
 import { View } from "react-native";
+import { bodyLines } from "../../content/bodyLines";
 
-/** W-14: a body written as lines (bullets, steps) shows each line with a gap, so no line runs into the next. */
+/** W-14: a body shows as its lines (content/bodyLines.ts), each with a gap, so no line runs into the next. */
 function BodyText({ body }: { body: string }) {
-  const lines = body.split("\n").filter((l) => l.trim());
+  const lines = bodyLines(body);
   if (lines.length < 2) return <Txt>{body}</Txt>;
   return (
     <View style={{ gap: 8 }}>

@@ -7,8 +7,9 @@
  */
 import { catalog, cheatSheets } from "./catalog";
 import { checklistFor } from "./caseChecklists";
+import { bodyLines, words, WORD_LIMIT } from "./bodyLines";
 
-export const WORD_LIMIT = 40;
+export { words, WORD_LIMIT };
 
 export type BlockKind = "summary" | "quick" | "glance" | "checklist";
 
@@ -18,9 +19,6 @@ export interface Block {
   label: string;
   words: number;
 }
-
-export const words = (s: string): number =>
-  s.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 
 export function toolViewBlocks(): Block[] {
   const out: Block[] = [];
@@ -45,7 +43,7 @@ export function toolViewBlocks(): Block[] {
     else if (!list)
       for (const s of e.quick)
         // A body's lines render as separate lines (CABG steps, bullet lists), so each line is one block.
-        for (const [i, ln] of s.body.split("\n").entries())
+        for (const [i, ln] of bodyLines(s.body).entries())
           if (words(ln) > 0)
             out.push({
               page: e.id,

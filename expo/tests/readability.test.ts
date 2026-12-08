@@ -3,7 +3,8 @@
  * app/library/[id].tsx renders Quick view: 643 pages, 12,614 blocks, 251 over 40 words on 132 pages. Counting each
  * line of a body as its own block (as it renders): 236 on 132 pages. After the shared block-page paragraph was split
  * into its five sentences, word for word: 208 on 128 pages (summary 76, quick 81, glance 10, checklist 41). The
- * ceilings below may only go down.
+ * W-14a (79th run): long one-paragraph bodies show as their own sentences (content/bodyLines.ts): 142 on 106 pages
+ * (quick 15). The ceilings below may only go down.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -30,9 +31,9 @@ test("the shared local anesthetic panel is one sentence per line, each 40 words 
 test("Tool-view blocks over 40 words do not increase", () => {
   const r = readabilityReport(toolViewBlocks());
   assert.ok(r.pages >= 643, `pages ${r.pages}`);
-  assert.ok(r.over <= 208, `over ${r.over}`);
+  assert.ok(r.over <= 142, `over ${r.over}`);
   assert.ok(r.byKind.summary.over <= 76);
-  assert.ok(r.byKind.quick.over <= 81);
+  assert.ok(r.byKind.quick.over <= 15);
   assert.ok(r.byKind.glance.over <= 10);
   assert.ok(r.byKind.checklist.over <= 41);
 });

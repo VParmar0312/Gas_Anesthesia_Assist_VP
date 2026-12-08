@@ -1,0 +1,60 @@
+/**
+ * W-14a: how a section body is shown as lines. A body written with line breaks keeps its lines. A one-paragraph body
+ * longer than WORD_LIMIT words is shown as its own sentences, one bullet each, word for word: nothing is added,
+ * dropped or reworded (tests/body-lines.test.ts joins the lines back and compares with the original on every page).
+ * A sentence of SHORT words or fewer stays on the line before it.
+ * A sentence ends at . ! or ? followed by a space and a capital letter, a digit or an opening bracket, outside
+ * brackets, and not after a known abbreviation or a single initial.
+ */
+export const WORD_LIMIT = 40;
+/** A sentence of this many words or fewer joins the line before it when both fit in WORD_LIMIT. */
+export const SHORT = 8;
+
+export const words = (s: string): number =>
+  s.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+
+const ABBREVIATIONS =
+  /(?:^|[\s(])(?:e\.g|i\.e|vs|approx|cf|fig|figs|al|st|dr|mr|ms|mrs|no|nos|ch|chs|p|pp|ed|eds|vol|ref|refs|inc|ltd|co|etc|[A-Z])\.$/i;
+
+/** The sentences of one paragraph, each trimmed; joined with single spaces they give the paragraph back. */
+export function sentences(text: string): string[] {
+  const out: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === "(" || ch === "[") depth++;
+    else if ((ch === ")" || ch === "]") && depth > 0) depth--;
+    if (depth > 0 || !".!?".includes(ch)) continue;
+    // Allow a closing quote right after the stop.
+    let end = i + 1;
+    while (end < text.length && "'\"’”".includes(text[end])) end++;
+    if (end >= text.length || !/\s/.test(text[end])) continue;
+    let next = end;
+    while (next < text.length && /\s/.test(text[next])) next++;
+    if (next >= text.length || !/[A-Z0-9(['"‘“]/.test(text[next])) continue;
+    const piece = text.slice(start, end);
+    if (ch === "." && ABBREVIATIONS.test(piece)) continue;
+    out.push(piece.trim());
+    start = next;
+  }
+  const rest = text.slice(start).trim();
+  if (rest) out.push(rest);
+  return out;
+}
+
+/** The lines a section body is drawn as. Sentence lines get a bullet; a body's own lines are kept as written. */
+export function bodyLines(body: string): string[] {
+  if (body.includes("\n")) return body.split("\n").filter((l) => l.trim());
+  if (words(body) <= WORD_LIMIT) return [body];
+  // A short sentence stays with the one before it ("Hold: High dose: at least 72 hours. Low dose: at least 36
+  // hours."), so a bullet never strands a fragment away from what it qualifies, while the line stays in the limit.
+  const lines: string[] = [];
+  for (const s of sentences(body)) {
+    const prev = lines.at(-1);
+    if (prev && words(s) <= SHORT && words(prev) + words(s) <= WORD_LIMIT)
+      lines[lines.length - 1] = `${prev} ${s}`;
+    else lines.push(s);
+  }
+  return lines.length < 2 ? [body] : lines.map((l) => `• ${l}`);
+}
