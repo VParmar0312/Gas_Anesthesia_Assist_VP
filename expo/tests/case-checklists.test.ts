@@ -429,3 +429,35 @@ test("M-08a: lumbar fusion checklist reads Jaffe 1.3 with M&M ch 27 and 45 and s
   );
   for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
 });
+
+test("M-08a: TURP checklist reads Jaffe 9.0 with M&M ch 32 and shows where they differ", () => {
+  const c = checklistFor("setup-turp")!;
+  assert.equal(c.curated, true);
+  const items = c.phases.flatMap((p) => p.items);
+  assert.equal(items.length, 33);
+  const all = items.map((i) => i.text).join("\n");
+  for (const must of [
+    /Record baseline mental status/,
+    /Spinal to T9/,
+    /Warm the irrigant/,
+    /suspect bladder perforation/,
+    /below 120 mmol\/L/,
+    /3% saline/,
+    /take a BP at once/,
+  ])
+    assert.match(all, must);
+  const cited = new Set(items.flatMap((i) => i.sources));
+  for (const id of ["jaffe6-9.0", "mm7-ch32"]) assert.ok(cited.has(id), id);
+  assert.deepEqual(
+    c.differences.map((d) => d.topic),
+    [
+      "Sensory level",
+      "Spinal or epidural",
+      "Blood for the case",
+      "Blood loss",
+      "How often TURP syndrome occurs",
+      "Regional or general",
+    ],
+  );
+  for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
+});

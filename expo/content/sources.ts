@@ -1972,3 +1972,16 @@ Object.assign(sources, {
       "ASA standards for non-operating room locations; oversedation the most common closed-claims event; capnography recommended; upper GI endoscopy airway (tube or LMA, bite block, topical benzocaine), prone or semiprone position, 10 to 30 minutes",
   },
 });
+
+// M-08a (read 8 December 2026): TURP checklist.
+sources["mm7-ch32"] = {
+  id: "mm7-ch32",
+  title:
+    "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 32 (Anesthesia for Genitourinary Surgery)",
+  version:
+    "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 32, lithotomy position, cystoscopy, transurethral resection of the prostate (Tables 32–1 and 32–2)",
+  url: "",
+  checked: "2026-12-08",
+  scope:
+    "Lithotomy nerve injuries and blood pressure on lowering the legs; TURP complications, irrigating fluids, TURP syndrome and its treatment, hypothermia, bladder perforation, coagulopathy, bacteremia, choice of anesthesia (T10 level), monitoring and blood loss",
+};

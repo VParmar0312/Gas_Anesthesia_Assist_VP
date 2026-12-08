@@ -2213,6 +2213,220 @@ const lumbarFusion: CaseChecklist = {
   ],
 };
 
+const J90 = "jaffe6-9.0";
+const MM32 = "mm7-ch32";
+
+/**
+ * M-08a: transurethral resection of the prostate, from Jaffe 6e 9.0 and M&M 7e ch 32 (anesthesia for genitourinary
+ * surgery: lithotomy position, TURP), read 8 Dec 2026.
+ */
+const turp: CaseChecklist = {
+  setupId: "setup-turp",
+  curated: true,
+  phases: [
+    {
+      phase: "Before you go in",
+      items: [
+        {
+          text: "Mostly men in their 70s–80s with CAD, CHF, PVD, cerebrovascular disease, COPD and renal impairment from chronic obstruction.",
+          sources: [J90, MM32],
+        },
+        {
+          text: "Record baseline mental status: in an awake patient it is the best monitor for TURP syndrome.",
+          sources: [J90, MM32],
+        },
+        {
+          text: "Exercise tolerance (a flight of stairs without dyspnea) and an ECG; PFTs for over 50 pack-years or respiratory symptoms.",
+          sources: [J90],
+        },
+        {
+          text: "BUN, creatinine, electrolytes and Hct; continue digitalis, beta-blockers, diuretics and nitrates.",
+          sources: [J90],
+        },
+        {
+          text: "Type and screen for most; crossmatch for anemia or a large gland with extensive resection (see differences).",
+          sources: [MM32, J90],
+        },
+        {
+          text: "Prostate cancer: 1–2% carry subclinical DIC that can become clinical after surgery.",
+          sources: [J90],
+        },
+        {
+          text: "Prophylactic antibiotic before resection: the prostate is often colonized and bacteremia is common (cefazolin 2 g IV; M&M also lists gentamicin or levofloxacin).",
+          sources: [J90, MM32],
+        },
+      ],
+    },
+    {
+      phase: "Room and drugs",
+      items: [
+        {
+          text: "IV 16–18 gauge × 1; balanced salt 1–3 mL/kg/h with zero-balance fluid management.",
+          sources: [J90],
+        },
+        {
+          text: "Know the irrigant: glycine 1.5% or sorbitol 2.7% with mannitol 0.54% (hypotonic) with monopolar scopes; saline with bipolar scopes.",
+          sources: [J90, MM32],
+        },
+        {
+          text: "Warm the irrigant to body temperature: large volumes at room temperature cool the patient.",
+          sources: [MM32],
+        },
+        {
+          text: "Furosemide and 3% saline available; plan serum sodium checks.",
+          sources: [J90],
+        },
+        {
+          text: "Laser eye protection for everyone in laser cases.",
+          sources: [J90],
+        },
+      ],
+    },
+    {
+      phase: "Induction",
+      items: [
+        {
+          text: "Regional is often chosen: an awake patient shows TURP syndrome and bladder perforation earliest.",
+          sources: [J90, MM32],
+        },
+        {
+          text: "Spinal to T9: 0.75% bupivacaine 12 mg in 7.5% dextrose (1.6 mL); extra doses are rarely needed.",
+          sources: [J90],
+        },
+        {
+          text: "Postdural puncture headache is under 1% at this age.",
+          sources: [J90],
+        },
+        {
+          text: "GA: standard induction; TURP syndrome and perforation may then show only as hypertension and tachycardia, occasionally hypotension.",
+          sources: [J90],
+        },
+        {
+          text: "Two people raise the legs together; pad the supports and keep the lateral knee off the strap (peroneal nerve, foot drop).",
+          sources: [MM32, J90],
+        },
+      ],
+    },
+    {
+      phase: "During the case",
+      items: [
+        {
+          text: "Ask the awake patient often about headache, nausea, visual change, restlessness or confusion.",
+          sources: [MM32, J90],
+        },
+        {
+          text: "Absorption rises with resection time, irrigant bag height and opened venous sinuses; Jaffe keeps resection ideally to 1 h, never over 2 h.",
+          sources: [J90, MM32],
+        },
+        {
+          text: "Absorbing 2 L or more gives volume overload and hyponatremia; glycine adds solute toxicity (transient blindness, raised ammonia).",
+          sources: [MM32],
+        },
+        {
+          text: "Blood loss hides in the irrigant: judge it by clinical signs of hypovolemia (amounts in differences).",
+          sources: [MM32, J90],
+        },
+        {
+          text: "Sudden hypotension or hypertension, vagal bradycardia, poor irrigant return, or abdominal or shoulder pain: suspect bladder perforation.",
+          sources: [MM32, J90],
+        },
+        {
+          text: "Check sodium with any symptom; severe symptoms usually start below 120 mmol/L, and below 100 hemolysis can follow.",
+          sources: [MM32, J90],
+        },
+        {
+          text: "Mild TURP syndrome: water restriction and furosemide 5–20 mg IV; treat hypoxemia and hypoperfusion.",
+          sources: [J90, MM32],
+        },
+        {
+          text: "Seizures or coma: 3% saline (Jaffe: 100 mL over 1–2 h, to above 120 mmol/L); midazolam 2–4 mg for seizures; consider intubation.",
+          sources: [J90, MM32],
+        },
+        {
+          text: "Diffuse bleeding: send coagulation tests; DIC from prostatic thromboplastins, or primary fibrinolysis with metastatic cancer (tranexamic or aminocaproic acid).",
+          sources: [MM32],
+        },
+      ],
+    },
+    {
+      phase: "Emergence",
+      items: [
+        {
+          text: "Lower the legs together and slowly, then take a BP at once: venous return falls and anesthetic vasodilation adds to it.",
+          sources: [MM32, J90],
+        },
+        {
+          text: "Slow emergence after GA may be acute hyponatremia: check sodium.",
+          sources: [MM32],
+        },
+        {
+          text: "Prevent shivering: it can dislodge clots and restart bleeding.",
+          sources: [MM32],
+        },
+      ],
+    },
+    {
+      phase: "After the case",
+      items: [
+        {
+          text: "Pain is minimal: acetaminophen 1 g is often enough; ondansetron for PONV.",
+          sources: [J90],
+        },
+        {
+          text: "Irrigate the Foley to keep it clear of clots.",
+          sources: [J90],
+        },
+        {
+          text: "Hct and serum sodium; a fall in Hct may be dilution from absorbed irrigant rather than bleeding.",
+          sources: [J90, MM32],
+        },
+        {
+          text: "Fever: blood cultures. Suspected TURP syndrome: serum osmolality, CXR and ECG.",
+          sources: [J90],
+        },
+      ],
+    },
+  ],
+  differences: [
+    {
+      topic: "Sensory level",
+      detail:
+        "Jaffe 6e 9.0: spinal to T9. M&M 7e ch 32: spinal or epidural with a T10 sensory level.",
+      sources: [J90, MM32],
+    },
+    {
+      topic: "Spinal or epidural",
+      detail:
+        "Jaffe 6e 9.0: a continuous epidural offers no advantage and may be less reliable. M&M 7e ch 32: either spinal or epidural to T10 gives excellent conditions.",
+      sources: [J90, MM32],
+    },
+    {
+      topic: "Blood for the case",
+      detail:
+        "Jaffe 6e 9.0: no crossmatch for glands under 80 g. M&M 7e ch 32: type and screen for most; crossmatched blood for anemic patients and large glands with extensive resection.",
+      sources: [J90, MM32],
+    },
+    {
+      topic: "Blood loss",
+      detail:
+        "Jaffe 6e 9.0: about 500 mL, significant bleeding in 10%. M&M 7e ch 32: about 3–5 mL per minute of resection (usually 200–300 mL); very few patients need transfusion.",
+      sources: [J90, MM32],
+    },
+    {
+      topic: "How often TURP syndrome occurs",
+      detail:
+        "Jaffe 6e 9.0: irrigant absorption with hyponatremia, confusion and heart failure in 2–5%. M&M 7e ch 32: under 1%, and bipolar resection with saline avoids it apart from fluid overload.",
+      sources: [J90, MM32],
+    },
+    {
+      topic: "Regional or general",
+      detail:
+        "Jaffe 6e 9.0: choose by comorbidity and preference. M&M 7e ch 32: regional may lower postoperative venous thrombosis; studies show no difference in blood loss, postoperative cognition or mortality.",
+      sources: [J90, MM32],
+    },
+  ],
+};
+
 const curated: CaseChecklist[] = [
   cesarean,
   lapChole,
@@ -2225,6 +2439,7 @@ const curated: CaseChecklist[] = [
   tonsillectomy,
   cea,
   lumbarFusion,
+  turp,
 ];
 
 /** Split text into clauses at semicolons and sentence ends, but never inside parentheses. */
