@@ -475,8 +475,8 @@ const tka: CaseChecklist = {
       phase: "Anesthetic and blocks",
       items: [
         {
-          text: "Spinal: 0.75% bupivacaine 12.5–15 mg with morphine 0.2 mg; or GA with local infiltration.",
-          sources: [J105],
+          text: "Spinal: 0.75% bupivacaine 12.5–15 mg with morphine about 0.1 mg (more adds nausea, not analgesia); or GA with local infiltration.",
+          sources: [J105, "lit-gonvers2021"],
         },
         {
           text: "Adductor canal block under ultrasound at mid-thigh, local anesthetic deep to sartorius and lateral to the femoral artery; Jaffe's continuous block: 30 mL 0.5% ropivacaine with epinephrine, then 0.2% at 10 mL/h.",
@@ -538,8 +538,8 @@ const tka: CaseChecklist = {
           sources: [J105],
         },
         {
-          text: "Intrathecal morphine 0.2–0.3 mg works up to 24 h: monitor breathing for that long.",
-          sources: [J105],
+          text: "Intrathecal morphine (about 0.1 mg) works up to 24 h: monitor breathing for that long.",
+          sources: [J105, "lit-gonvers2021"],
         },
         {
           text: "Hct; with a coagulopathy, factor replacement continues for 6–10 days.",
@@ -733,6 +733,11 @@ const tha: CaseChecklist = {
       detail:
         "Jaffe 6e 10.4: 100–200 mcg added to the spinal in the regional anesthesia text; 0.2–0.3 mg in the postoperative pain table.",
       sources: [J104],
+      adopted: {
+        text: "About 100 mcg, the low end of Jaffe's 100–200 mcg; higher doses add nausea without better analgesia.",
+        why: "A meta-analysis of 29 trials (1814 hip and knee arthroplasties) found 100 mcg the ceiling for analgesia and the threshold for more PONV, with no rise in respiratory depression; PROSPECT 2021 allows 0.1 mg.",
+        sources: ["jaffe6-10.4", "lit-gonvers2021", "lit-anger2021"],
+      },
     },
     {
       topic: "Fascia iliaca volume",
@@ -745,6 +750,11 @@ const tha: CaseChecklist = {
       detail:
         "Jaffe 6e 10.4 names the lumbar plexus (psoas compartment) block for analgesia. Hadzic 2e ch 33B presents fascia iliaca as an alternative to a femoral or lumbar plexus block, without obturator coverage; ch 39 notes the lumbar plexus block reaches the obturator nerve but is deep, with kidney and vessel injury and epidural spread reported. Neither book compares them for hip arthroplasty outcomes.",
       sources: [J104, H33B, H39],
+      adopted: {
+        text: "Fascia iliaca block or local infiltration analgesia (Hadzic); a lumbar plexus block is not recommended, as its risks outweigh the benefit.",
+        why: "PROSPECT 2021 (108 RCTs, 21 meta-analyses) recommends fascia iliaca block or local infiltration and advises against lumbar plexus, femoral and epidural analgesia for total hip arthroplasty.",
+        sources: ["hadzic2-ch33b", "hadzic2-ch39", "lit-anger2021"],
+      },
     },
   ],
 };
@@ -827,8 +837,8 @@ const hipFracture: CaseChecklist = {
       phase: "Anesthetic and blocks",
       items: [
         {
-          text: "Spinal: T12 to S2 with full motor block, 0.5% bupivacaine 12.5–15 mg with morphine 0.2 mg.",
-          sources: [J106],
+          text: "Spinal: T12 to S2 with full motor block, 0.5% bupivacaine 12.5–15 mg with morphine about 0.1 mg (more adds nausea, not analgesia; see differences).",
+          sources: [J106, "lit-gonvers2021"],
         },
         {
           text: "A hypobaric or isobaric spinal lets the patient stay in one position for both the block and the surgery.",
@@ -890,8 +900,8 @@ const hipFracture: CaseChecklist = {
       phase: "After the case",
       items: [
         {
-          text: "Intrathecal morphine 0.2–0.3 mg lasts up to 24 h: monitor breathing for that long.",
-          sources: [J106],
+          text: "Intrathecal morphine (about 0.1 mg) lasts up to 24 h: monitor breathing for that long.",
+          sources: [J106, "lit-gonvers2021"],
         },
         {
           text: "Epidural hydromorphone 50 mcg/mL at 100–250 mcg/h or a continuous nerve block, with nonopioids; bolus or PCA opioids as needed.",
@@ -948,6 +958,11 @@ const hipFracture: CaseChecklist = {
       detail:
         "Jaffe 6e (lower-extremity considerations): 0.2 mg with the spinal in the regional text and 0.2–0.3 mg in the postoperative pain text. M&M 7e ch 38 gives no dose and asks for monitoring for delayed respiratory depression.",
       sources: [J106, MM38],
+      adopted: {
+        text: "About 0.1 mg with the spinal, and monitoring for delayed respiratory depression for up to 24 h (M&M).",
+        why: "In 29 arthroplasty trials, 100 mcg was the ceiling for analgesia and larger doses added nausea; no trial supports a higher dose in frail hip fracture patients.",
+        sources: ["mm7-ch38", "lit-gonvers2021"],
+      },
     },
   ],
 };
@@ -1931,6 +1946,11 @@ const tonsillectomy: CaseChecklist = {
       detail:
         "Jaffe 6e 3.0: a flexible LMA is a safe alternative, used more outside the United States. Jaffe 6e 12.3 prefers a tube. M&M 7e ch 42: a reinforced or preformed tube to resist kinking by the mouth gag.",
       sources: [J30, J123, MM42],
+      adopted: {
+        text: "A reinforced or preformed tube is the default (M&M, Jaffe 12.3); a flexible LMA is a safe alternative in selected patients with an experienced team (Jaffe 3.0).",
+        why: "A meta-analysis of 12 studies (4176 patients) found no more respiratory events with an LMA and shorter surgery and emergence, but 8% needed conversion to a tube.",
+        sources: ["jaffe6-3.0", "mm7-ch42", "lit-khoury2024"],
+      },
     },
   ],
 };
@@ -2144,6 +2164,11 @@ const cea: CaseChecklist = {
       detail:
         "Jaffe 6e 1.4: symptomatic stenosis of 50–99% and asymptomatic of 60% or more; mortality 0.3–1.1%. M&M 7e ch 22: stenting is now recommended for asymptomatic stenosis; operative mortality 1–4%, mainly cardiac.",
       sources: [J14, MM22],
+      adopted: {
+        text: "Symptomatic stenosis of 50–99% remains the main indication (Jaffe). For asymptomatic stenosis of 70% or more, stenting now has the stronger trial evidence (M&M). Perioperative deaths are mostly cardiac.",
+        why: "CREST-2 (2485 patients, 2026): added to intensive medical therapy, stenting cut 4-year stroke or death (2.8 vs 6.0%); endarterectomy's 3.7 vs 5.3% was not significant.",
+        sources: ["jaffe6-1.4", "mm7-ch22", "lit-brott2026"],
+      },
     },
   ],
 };

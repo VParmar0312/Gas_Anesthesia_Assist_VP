@@ -173,7 +173,7 @@ test("TKA checklist carries tourniquet, tranexamic acid and block details (Jaffe
     /5–10 mL\/kg crystalloid/,
     /quadriceps strength before the patient walks/,
     /peroneal nerve palsy/,
-    /12\.5–15 mg with morphine 0\.2 mg/,
+    /12\.5–15 mg with morphine about 0\.1 mg \(more adds nausea, not analgesia\)/,
   ])
     assert.match(all, must);
   assert.equal(c.differences[0].topic, "Adductor canal volume");
@@ -766,7 +766,7 @@ test("M-18 (D-52): adopted views on checklist differences are sourced, and their
   const all = curatedChecklists.flatMap((c) => c.differences);
   const adopted = all.filter((d) => d.adopted);
   // Ratchet: raise this floor as batches land; the target is every difference (81 on 8 Dec 2026).
-  assert.ok(adopted.length >= 42, `adopted ${adopted.length}`);
+  assert.ok(adopted.length >= 47, `adopted ${adopted.length}`);
   for (const d of adopted) {
     const a = d.adopted!;
     assert.ok(a.text.length > 0 && a.why.length > 0, d.topic);

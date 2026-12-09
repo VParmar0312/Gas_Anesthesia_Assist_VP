@@ -2545,3 +2545,43 @@ sources["lit-marjanovic2017"] = {
   scope:
     "40 children aged 1–7 years randomized to 0.6, 0.8 or 1.0 mL/kg of 0.25% levobupivacaine: same intra- and postoperative analgesia (M-18, D-52)",
 };
+sources["lit-gonvers2021"] = {
+  id: "lit-gonvers2021",
+  title:
+    "Gonvers E, El-Boghdadly K, Grape S, Albrecht E. Efficacy and safety of intrathecal morphine for analgesia after lower joint arthroplasty: a systematic review and meta-analysis with meta-regression and trial sequential analysis. Anaesthesia 2021;76(12):1648–1658. PMID 34448492",
+  version: "Gonvers et al., Anaesthesia 2021",
+  url: "https://doi.org/10.1111/anae.15569",
+  checked: "2026-12-09",
+  scope:
+    "29 RCTs, 1814 hip or knee arthroplasties under spinal: intrathecal morphine cut rest pain at 8–12 h by 1.7/10 with no dose difference; PONV rose above 100 mcg; no more respiratory depression. 100 mcg is the analgesic ceiling (M-18, D-52)",
+};
+sources["lit-anger2021"] = {
+  id: "lit-anger2021",
+  title:
+    "Anger M, Valovska T, Beloeil H, et al.; PROSPECT Working Group and ESRA. PROSPECT guideline for total hip arthroplasty: a systematic review and procedure-specific postoperative pain management recommendations. Anaesthesia 2021;76(8):1082–1097. PMID 34015859",
+  version: "PROSPECT THA, Anaesthesia 2021",
+  url: "https://doi.org/10.1111/anae.15498",
+  checked: "2026-12-09",
+  scope:
+    "108 RCTs and 21 meta-analyses: paracetamol, NSAID or COX-2 inhibitor and dexamethasone 8–10 mg; fascia iliaca block or local infiltration recommended; epidural, femoral and lumbar plexus blocks and gabapentinoids not recommended; intrathecal morphine 0.1 mg may be used (M-18, D-52)",
+};
+sources["lit-khoury2024"] = {
+  id: "lit-khoury2024",
+  title:
+    "Khoury S, Zabihi-Pour D, Davidson J, et al. The safety of the laryngeal mask airway in adenotonsillectomy: a systematic review and meta-analysis. J Otolaryngol Head Neck Surg 2024;53:19160216241263851. PMID 38899617",
+  version: "Khoury et al., J Otolaryngol Head Neck Surg 2024",
+  url: "https://doi.org/10.1177/19160216241263851",
+  checked: "2026-12-09",
+  scope:
+    "12 studies, 4176 patients: LMA vs tube in adenotonsillectomy showed no difference in respiratory adverse events or desaturation; shorter surgery and emergence; 8% converted to a tube (M-18, D-52)",
+};
+sources["lit-brott2026"] = {
+  id: "lit-brott2026",
+  title:
+    "Brott TG, Howard G, Lal BK, et al.; CREST-2 Investigators. Medical management and revascularization for asymptomatic carotid stenosis. N Engl J Med 2026;394(3):219–231. PMID 41269206",
+  version: "CREST-2, N Engl J Med 2026",
+  url: "https://doi.org/10.1056/NEJMoa2508800",
+  checked: "2026-12-09",
+  scope:
+    "Two parallel RCTs in asymptomatic stenosis of 70% or more (2485 patients): stenting plus intensive medical therapy lowered 4-year stroke or death vs medical therapy alone (2.8 vs 6.0%); endarterectomy did not (3.7 vs 5.3%, P = 0.24) (M-18, D-52)",
+};
