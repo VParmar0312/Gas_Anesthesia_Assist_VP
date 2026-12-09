@@ -1,0 +1,614 @@
+/**
+ * W-03, W-04, W-05: one case. Tool view first: what it is, what is still owed for ACGME, then the merged checklist
+ * (setups, the resident's plan, attending preferences, their own items) grouped by phase in the M-10 colours, with
+ * ticks saved on the case. W-07: the plan form opens from here (app/case-plan.tsx). "Add to this case" takes a pasted
+ * plan, a dictation, one of My checklists, the attending's preferences or a typed item; each input says what it added
+ * and can be undone from "What was added".
+ * D-55: the same body is the middle tab when a case is current (app/(tabs)/or/index.tsx), with the drugs and reading
+ * the case names (W-21), notes (W-19) and "Case done · log it" with the owed fields asked in place (W-18).
+ */
+import { caseMeasures, caseToolLinks } from "../content/caseSizing";
+import React, { useState } from "react";
+import { useRouter } from "expo-router";
+import {
+  AsyncButton,
+  Button,
+  Check,
+  Choice,
+  Field,
+  Heading,
+  Notice,
+  Txt,
+} from "../components/ui";
+import { Panel } from "../components/ui/clinical";
+import {
+  acgmeCaseStore,
+  attendingPrefsStore,
+  myChecklistStore,
+  useStore,
+  workspaceStore,
+} from "../services/data";
+import {
+  addAttendingPrefs,
+  addMyChecklist,
+  addPersonalItem,
+  caseStaff,
+  deriveStatus,
+  owed,
+  removeCaseItem,
+  toggleCaseItem,
+  undoable,
+  undoEvent,
+  GasCase,
+} from "../content/caseWorkspace";
+import { prefsFor, savePref } from "../content/attendingPrefs";
+import { knownValues, staffNames } from "../content/acgme/quickLog";
+import { AcgmeCase, AgeBand, ageBands } from "../content/acgme/caseModel";
+import { sectionStyle } from "../content/sectionStyle";
+import { describeFindings } from "../utils/deidentify";
+import { Highlighted, Legend } from "./CaseChecklist";
+import TechniqueChips from "./TechniqueChips";
+import { catalog } from "../content/catalog";
+import { caseSetups } from "../content/caseSetups";
+import {
+  caseDrugs,
+  caseReading,
+  logCases,
+  setCaseNotes,
+  toLogThroughToday,
+} from "../content/caseNow";
+import { EntryRow } from "./Discovery";
+import { feel } from "../services/haptics";
+import { localDate } from "./QuickLog";
+
+export const CASE_STATUS: Record<string, string> = {
+  planned: "Planned",
+  prepared: "Prepared",
+  done: "Done · fields owed",
+  ready: "Ready to file",
+  filed: "Filed",
+};
+
+/** "Today · Planned · Dr A" under the case title. */
+export function caseSubtitle(c: GasCase): string {
+  const attending = c.draft.attending.trim();
+  return `${c.draft.date} · ${CASE_STATUS[deriveStatus(c)]}${attending ? ` · ${attending}` : ""}`;
+}
+
+const saveCase = (id: string, f: (x: GasCase) => GasCase) =>
+  workspaceStore.update((v) => v.map((x) => (x.id === id ? f(x) : x)));
+
+/** The case page's body, shared by /case/[id] and the middle tab (D-55). */
+export function CaseBody({
+  c,
+  onDeleted,
+}: {
+  c: GasCase;
+  onDeleted?: () => void;
+}) {
+  const router = useRouter();
+  const { data: cases } = useStore(workspaceStore);
+  const { data: lists } = useStore(myChecklistStore);
+  const { data: prefs } = useStore(attendingPrefsStore);
+  const { data: logged } = useStore(acgmeCaseStore);
+  const [item, setItem] = useState("");
+  const [alsoPref, setAlsoPref] = useState("Only this case");
+  const [note, setNote] = useState("");
+  const [picking, setPicking] = useState(false);
+  const save = (f: (x: GasCase) => GasCase) => saveCase(c.id, f);
+  const phases = [...new Set(c.checklist.map((i) => i.phase))];
+  const done = c.checklist.filter((i) => i.done).length;
+  const missing = owed(c);
+  const attending = c.draft.attending.trim();
+  const theirs = prefsFor(prefs, attending);
+  const prefsOnCase =
+    !!theirs &&
+    c.checklist.some(
+      (i) => i.source === `attending:${theirs.name.toLowerCase()}`,
+    );
+  const staff = [...staffNames(logged, c.draft), ...caseStaff(cases, prefs)];
+  const undo = undoable(c);
+  return (
+    <>
+      {note ? <Notice>{note}</Notice> : null}
+      {missing.length ? (
+        <Notice>{`Still owed for ACGME: ${missing.join(", ")}`}</Notice>
+      ) : null}
+      {theirs && !prefsOnCase ? (
+        <AsyncButton
+          title={`Add ${theirs.name}'s preferences (${theirs.items.length})`}
+          action={async () => {
+            let n = 0;
+            await save((x) => {
+              const r = addAttendingPrefs(x, theirs, new Date());
+              n = r.added;
+              return r.case;
+            });
+            setNote(`Added ${n} from ${theirs.name}'s preferences.`);
+          }}
+        />
+      ) : null}
+      <Heading>{`Checklist (${done}/${c.checklist.length})`}</Heading>
+      {c.checklist.length ? (
+        <Legend titles={phases} />
+      ) : (
+        <Txt muted>
+          No setup matched yet. Add a plan or a checklist below, or open a case
+          setup in the library.
+        </Txt>
+      )}
+      {phases.map((ph) => {
+        const st = sectionStyle(ph);
+        return (
+          <Panel
+            key={ph}
+            title={ph}
+            subtitle={st.tag}
+            tone={st.tone}
+            icon={st.icon}
+          >
+            {c.checklist.map((it, k) =>
+              it.phase !== ph ? null : (
+                <React.Fragment key={k}>
+                  <Check
+                    label={it.text}
+                    labelNode={<Highlighted text={it.text} tone={st.tone} />}
+                    checked={it.done}
+                    onPress={() =>
+                      void save((x) => toggleCaseItem(x, k, new Date()))
+                    }
+                  />
+                  {it.source === "mine" ? (
+                    <Button
+                      subtle
+                      title={`Remove “${it.text.slice(0, 40)}”`}
+                      onPress={() =>
+                        void save((x) => removeCaseItem(x, k, new Date()))
+                      }
+                    />
+                  ) : null}
+                </React.Fragment>
+              ),
+            )}
+          </Panel>
+        );
+      })}
+      {c.setupIds.map((s) => (
+        <Button
+          key={s}
+          subtle
+          title="Open the full case setup"
+          onPress={() => router.push(`/library/${s}`)}
+        />
+      ))}
+
+      <CaseDrugsAndReading c={c} />
+      <CaseCalculators c={c} />
+      <CaseNotes key={`notes-${c.id}`} c={c} staff={staff} />
+      <FinishCase c={c} />
+
+      <Heading>Add to this case</Heading>
+      <Button
+        title={c.planForm ? "Open the plan form" : "Write the plan (form)"}
+        onPress={() =>
+          router.push({ pathname: "/case-plan", params: { id: c.id } })
+        }
+      />
+      <Field label="An item of your own" value={item} onChange={setItem} />
+      {attending ? (
+        <Choice
+          label="Keep it for"
+          options={["Only this case", `Every ${attending} case`]}
+          value={alsoPref}
+          onChange={setAlsoPref}
+        />
+      ) : null}
+      <AsyncButton
+        title="Add the item"
+        action={async () => {
+          if (!item.trim()) throw Error("Type an item first.");
+          const now = new Date();
+          let removed = "";
+          await save((x) => {
+            const r = addPersonalItem(x, item, staff, now);
+            if (r.removed.length) removed = describeFindings(r.removed);
+            return r.case;
+          });
+          let pref = "";
+          if (attending && alsoPref !== "Only this case") {
+            await attendingPrefsStore.update((all) => {
+              const r = savePref(all, attending, item, staff, now);
+              if (r.added) pref = ` Saved to ${attending}'s preferences.`;
+              return r.all;
+            });
+          }
+          setItem("");
+          setNote(
+            `Added.${pref}${removed ? ` Removed on this phone: ${removed}.` : ""}`,
+          );
+        }}
+      />
+      <Button
+        subtle
+        title="Add a pasted plan"
+        onPress={() =>
+          router.push({ pathname: "/paste-plan", params: { into: c.id } })
+        }
+      />
+      <Button
+        subtle
+        title="Dictate into this case"
+        onPress={() =>
+          router.push({ pathname: "/pre-chart", params: { into: c.id } })
+        }
+      />
+      {lists.length ? (
+        <Button
+          subtle
+          title={picking ? "Hide my checklists" : "Add one of my checklists"}
+          onPress={() => setPicking((p) => !p)}
+        />
+      ) : null}
+      {picking &&
+        lists.map((l) => (
+          <AsyncButton
+            key={l.id}
+            title={l.title}
+            action={async () => {
+              let n = 0;
+              await save((x) => {
+                const r = addMyChecklist(x, l, new Date());
+                n = r.added;
+                return r.case;
+              });
+              setPicking(false);
+              setNote(
+                n
+                  ? `Added ${n} items from “${l.title}”.`
+                  : `Everything in “${l.title}” is already on the case.`,
+              );
+            }}
+          />
+        ))}
+
+      <Heading>What was added</Heading>
+      {c.history.map((h, k) => (
+        <React.Fragment key={k}>
+          <Txt
+            muted
+            size={13}
+          >{`${h.at.slice(0, 16).replace("T", " ")} · ${h.added}${h.undone ? " (undone)" : ""}`}</Txt>
+          {undo.includes(k) ? (
+            <Button
+              subtle
+              title={`Undo: ${h.added}`}
+              onPress={() => void save((x) => undoEvent(x, k, new Date()))}
+            />
+          ) : null}
+        </React.Fragment>
+      ))}
+      <AsyncButton
+        danger
+        title="Delete this case"
+        action={async () => {
+          await workspaceStore.update((v) => v.filter((x) => x.id !== c.id));
+          onDeleted?.();
+        }}
+      />
+    </>
+  );
+}
+
+/** W-06: calculators that take this case's weight or height, opened with them filled in. */
+function CaseCalculators({ c }: { c: GasCase }) {
+  const router = useRouter();
+  const m = caseMeasures(c);
+  const links = caseToolLinks(m);
+  return (
+    <>
+      <Heading>Calculators for this case</Heading>
+      {links.length ? (
+        <>
+          <Txt muted size={14}>
+            {`From the plan: ${m.evidence.join(", ")}. Calculators that use these open with them filled in.`}
+          </Txt>
+          {links.map((l) => (
+            <Button
+              key={l.toolId}
+              subtle
+              title={l.title}
+              onPress={() =>
+                l.pathname
+                  ? router.push({
+                      pathname: l.pathname as never,
+                      params: l.params,
+                    })
+                  : router.push({
+                      pathname: "/tool/[id]",
+                      params: { id: l.toolId, ...l.params },
+                    })
+              }
+            />
+          ))}
+        </>
+      ) : (
+        <Txt muted size={14}>
+          {
+            "Add a weight (with kg or lb) or a height to the plan form’s patient note, and the calculators here open with it filled in."
+          }
+        </Txt>
+      )}
+    </>
+  );
+}
+
+/** W-21: the drugs the case names and the pages its setups link to, Gas's own pages only. */
+function CaseDrugsAndReading({ c }: { c: GasCase }) {
+  const drugs = caseDrugs(c, catalog);
+  const reading = caseReading(
+    c,
+    catalog,
+    (id) => caseSetups.find((s) => s.id === id)?.related ?? [],
+  );
+  if (!drugs.length && !reading.length) return null;
+  return (
+    <>
+      {drugs.length ? (
+        <>
+          <Heading>Drugs on this case</Heading>
+          {drugs.map((e) => (
+            <EntryRow key={e.id} entry={e} />
+          ))}
+        </>
+      ) : null}
+      {reading.length ? (
+        <>
+          <Heading>Blocks, tools and reading for this case</Heading>
+          {reading.map((e) => (
+            <EntryRow key={e.id} entry={e} />
+          ))}
+        </>
+      ) : null}
+    </>
+  );
+}
+
+/** W-19: notes for the case, de-identified on this phone before they are kept (D-07). */
+function CaseNotes({ c, staff }: { c: GasCase; staff: string[] }) {
+  const [text, setText] = useState(c.notes ?? "");
+  const [said, setSaid] = useState("");
+  return (
+    <>
+      <Heading>Notes</Heading>
+      <Field
+        label="Notes for this case (no patient identifiers)"
+        value={text}
+        onChange={setText}
+        multiline
+      />
+      {said ? <Notice>{said}</Notice> : null}
+      {text !== (c.notes ?? "") ? (
+        <AsyncButton
+          title="Save notes"
+          action={async () => {
+            let removed = "";
+            let kept = "";
+            await saveCase(c.id, (x) => {
+              const r = setCaseNotes(x, text, staff, new Date());
+              if (r.removed.length) removed = describeFindings(r.removed);
+              kept = r.case.notes ?? "";
+              return r.case;
+            });
+            setText(kept);
+            setSaid(
+              removed ? `Saved. Removed on this phone: ${removed}.` : "Saved.",
+            );
+          }}
+        />
+      ) : null}
+    </>
+  );
+}
+
+/**
+ * W-18: finish the case where it was worked. The ACGME fields it still owes are asked here as choices (age band, ASA,
+ * anesthesia) or typed with the resident's known values as chips (site, attending), then one tap logs it. A logged
+ * case waits in the background for File all ready (W-10); an owed field fixed here also fixes the logged copy.
+ */
+function FinishCase({ c }: { c: GasCase }) {
+  const router = useRouter();
+  const { data: log } = useStore(acgmeCaseStore);
+  const [said, setSaid] = useState("");
+  const d = c.draft;
+  const missing = owed(c);
+  const status = deriveStatus(c);
+  const patch = async (p: Partial<AcgmeCase>) => {
+    const at = new Date().toISOString();
+    await saveCase(c.id, (x) => ({
+      ...x,
+      draft: { ...x.draft, ...p } as AcgmeCase,
+      updatedAt: at,
+    }));
+    if (c.loggedAt && !c.filedAt)
+      await acgmeCaseStore.update((v) =>
+        v.map((x) =>
+          x.caseId === d.caseId ? ({ ...x, ...p } as AcgmeCase) : x,
+        ),
+      );
+  };
+  if (status === "filed") return null;
+  const sites = knownValues(log, "site");
+  const attendings = knownValues(log, "attending");
+  return (
+    <>
+      <Heading>{c.loggedAt ? "Logged" : "Done with this case?"}</Heading>
+      {missing.includes("Patient age band") ? (
+        <Choice
+          label="Patient age"
+          options={ageBands}
+          value={d.ageBand}
+          onChange={(v) => void patch({ ageBand: v as AgeBand })}
+        />
+      ) : null}
+      {d.kind === "procedure" && missing.includes("ASA class") ? (
+        <Choice
+          label="ASA"
+          options={["1", "2", "3", "4", "5", "6"]}
+          value={String(d.asa)}
+          onChange={(v) =>
+            void patch({ asa: Number(v) as 1 | 2 | 3 | 4 | 5 | 6 })
+          }
+        />
+      ) : null}
+      {d.kind === "procedure" && missing.includes("Anesthesia type") ? (
+        <>
+          <Txt bold>Anesthesia</Txt>
+          <TechniqueChips
+            value={d.anesthesia}
+            onChange={(anesthesia) => void patch({ anesthesia })}
+          />
+        </>
+      ) : null}
+      {missing.includes("Year in program") ? (
+        <Choice
+          label="Year in program"
+          options={["1", "2", "3", "4"]}
+          value={String(d.yearInProgram)}
+          onChange={(v) =>
+            void patch({ yearInProgram: Number(v) as 1 | 2 | 3 | 4 })
+          }
+        />
+      ) : null}
+      {missing.includes("Attending") ? (
+        <TypedField
+          label="Attending (as on your ACGME list)"
+          known={attendings}
+          onSave={(attending) => patch({ attending })}
+        />
+      ) : null}
+      {missing.includes("Site") ? (
+        <TypedField
+          label="Site (as on your ACGME list)"
+          known={sites}
+          onSave={(site) => patch({ site })}
+        />
+      ) : null}
+      {said ? <Notice>{said}</Notice> : null}
+      {c.loggedAt ? (
+        <>
+          <Txt muted size={14}>
+            {missing.length
+              ? `In your case log; ${missing.join(", ").toLowerCase()} still owed before it can be filed.`
+              : "In your case log and ready to file. It waits under Log until you tap File all ready."}
+          </Txt>
+          <Button
+            subtle
+            title="Open the case log and filing"
+            onPress={() => router.push("/(tabs)/log")}
+          />
+        </>
+      ) : (
+        <AsyncButton
+          title={
+            missing.length
+              ? `Case done · log it (${missing.length} still owed)`
+              : "Case done · log it"
+          }
+          action={async () => {
+            let r: ReturnType<typeof logCases> | undefined;
+            await workspaceStore.update((all) => {
+              r = logCases(all, log, [c.id], new Date());
+              return r.cases;
+            });
+            if (r) {
+              const next = r.log;
+              await acgmeCaseStore.update(() => next);
+            }
+            feel("caseSaved");
+            setSaid(
+              missing.length
+                ? `Logged. Still owed: ${missing.join(", ").toLowerCase()}.`
+                : "Logged. Ready to file with File all ready.",
+            );
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+/** A typed field with the resident's known values as one-tap chips; saves on tap, never on each keystroke. */
+function TypedField({
+  label,
+  known,
+  onSave,
+}: {
+  label: string;
+  known: string[];
+  onSave: (v: string) => Promise<void>;
+}) {
+  const [v, setV] = useState("");
+  return (
+    <>
+      {known.length ? (
+        <Choice
+          label={label}
+          options={known}
+          value=""
+          onChange={(x) => void onSave(x)}
+        />
+      ) : null}
+      <Field
+        label={known.length ? "Or type it" : label}
+        value={v}
+        onChange={setV}
+      />
+      {v.trim() ? (
+        <AsyncButton
+          title="Save"
+          action={() => onSave(v.trim().slice(0, 120))}
+        />
+      ) : null}
+    </>
+  );
+}
+
+/**
+ * W-20 (D-55): at the end of the day, one tap puts every unlogged case through today into the case log. Incomplete
+ * cases are logged with what they owe (they show under To finish); filing stays File all ready (W-10, D-13).
+ */
+export function LogTodayButton({ min = 1 }: { min?: number }) {
+  const { data: cases } = useStore(workspaceStore);
+  const { data: log } = useStore(acgmeCaseStore);
+  const [said, setSaid] = useState("");
+  const today = localDate();
+  const waiting = toLogThroughToday(cases, today);
+  if (said) return <Notice>{said}</Notice>;
+  if (waiting.length < min) return null;
+  return (
+    <AsyncButton
+      title={`Log all of today's cases (${waiting.length})`}
+      action={async () => {
+        let r: ReturnType<typeof logCases> | undefined;
+        await workspaceStore.update((all) => {
+          r = logCases(
+            all,
+            log,
+            waiting.map((c) => c.id),
+            new Date(),
+          );
+          return r.cases;
+        });
+        if (!r) return;
+        const next = r.log;
+        await acgmeCaseStore.update(() => next);
+        feel("caseSaved");
+        setSaid(
+          r.owed.length
+            ? `Logged ${waiting.length}. ${r.owed.length} still owe fields: they are under To finish on Today.`
+            : `Logged ${waiting.length}. All ready to file with File all ready.`,
+        );
+      }}
+    />
+  );
+}

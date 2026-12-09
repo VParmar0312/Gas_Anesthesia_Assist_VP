@@ -39,6 +39,7 @@ import {
 import { mostRecent, quickRepeat } from "../../../content/acgme/quickLog";
 import { feel } from "../../../services/haptics";
 import { localDate, summary } from "../../../features/QuickLog";
+import { LogTodayButton } from "../../../features/CaseWorkspace";
 import {
   casesOrder,
   chooseUse,
@@ -142,6 +143,7 @@ function YourCases({ use }: { use?: UseMode }) {
           </React.Fragment>
         ),
       )}
+      <LogTodayButton min={2} />
       {finish.length ? (
         <>
           <Txt bold>To finish</Txt>

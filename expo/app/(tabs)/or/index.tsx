@@ -1,65 +1,65 @@
-import { Panel, Badge, Grid, Tile } from "../../../components/ui/clinical";
+import { Badge, Grid, Panel, Tile } from "../../../components/ui/clinical";
 import { useRouter } from "expo-router";
 import React from "react";
-import { Screen, Notice, Txt, Button } from "../../../components/ui";
+import { View } from "react-native";
+import { Button, Notice, Screen, Txt } from "../../../components/ui";
 import { crisisEntries } from "../../../content/catalog";
-import { EntryRow } from "../../../features/Discovery";
+import { currentCase } from "../../../content/caseNow";
+import { EntryRow, entryRoute } from "../../../features/Discovery";
 import {
-  preferencesStore,
+  CaseBody,
+  caseSubtitle,
+  LogTodayButton,
+} from "../../../features/CaseWorkspace";
+import { localDate } from "../../../features/QuickLog";
+import {
   crisisStore,
+  preferencesStore,
   useStore,
+  workspaceStore,
 } from "../../../services/data";
+
 /**
- * B-16: the OR tab (ops/design/IA.md). Crisis protocols come first; the tools used in the room follow; glove mode
- * has a one-tap switch here (B-28).
+ * B-16 and D-55: the middle tab. When the resident has a case today (or tomorrow, the evening before), the tab is
+ * that case: checklist, drugs, calculators, notes and "Case done · log it" (W-17). Crisis protocols stay one tap away
+ * as chips at the top, so any protocol is two taps from anywhere (IA §4). With no case, the tab is the OR toolkit:
+ * Start a case, the crisis list, then the tools used in the room. Glove mode keeps its one-tap switch (B-28).
  */
 export default function OperatingRoom() {
   const router = useRouter();
   const { data: p } = useStore(preferencesStore);
   const { data: events, error } = useStore(crisisStore);
-  return (
-    <Screen
-      title="In the OR"
-      subtitle="Crisis references first. Call for help. Use the locally adopted emergency pathway."
-    >
-      <Button
-        title={
-          p.glove === "on"
-            ? "Glove mode on · tap to turn off"
-            : "Glove mode off · tap to turn on"
-        }
-        subtle
-        selected={p.glove === "on"}
-        onPress={() =>
-          void preferencesStore.update((v) => ({
-            ...v,
-            glove: v.glove === "on" ? "off" : "on",
-          }))
-        }
-      />
-      <Badge label="CRISIS WORKSPACE" tone="rose" />
-      {!!events.length && (
-        <Panel title="Active events" tone="rose" icon="clock">
-          <Txt>
-            Resume progress below. Elapsed time is not a medication alarm.
-          </Txt>
-          {events.map((event) => {
-            const entry = crisisEntries.find((e) => e.id === event.protocol);
-            return entry ? <EntryRow key={entry.id} entry={entry} /> : null;
-          })}
-        </Panel>
-      )}
-      {error && <Notice error>{error}</Notice>}
-      <Notice>
-        Source-reconciled summaries are not a substitute for complete
-        algorithms, training or the emergency team.
-      </Notice>
-      {p.emergencyContact && (
-        <Txt bold>Local emergency contact: {p.emergencyContact}</Txt>
-      )}
-      {crisisEntries.map((entry) => (
-        <EntryRow entry={entry} key={entry.id} />
-      ))}
+  const { data: cases } = useStore(workspaceStore);
+  const today = localDate();
+  const { current, others } = currentCase(cases, today);
+  const glove = (
+    <Button
+      title={
+        p.glove === "on"
+          ? "Glove mode on · tap to turn off"
+          : "Glove mode off · tap to turn on"
+      }
+      subtle
+      selected={p.glove === "on"}
+      onPress={() =>
+        void preferencesStore.update((v) => ({
+          ...v,
+          glove: v.glove === "on" ? "off" : "on",
+        }))
+      }
+    />
+  );
+  const activeEvents = events.length ? (
+    <Panel title="Active events" tone="rose" icon="clock">
+      <Txt>Resume progress below. Elapsed time is not a medication alarm.</Txt>
+      {events.map((event) => {
+        const entry = crisisEntries.find((e) => e.id === event.protocol);
+        return entry ? <EntryRow key={entry.id} entry={entry} /> : null;
+      })}
+    </Panel>
+  ) : null;
+  const tools = (
+    <>
       <Txt bold>Tools in the room</Txt>
       <Grid>
         <Tile
@@ -98,6 +98,89 @@ export default function OperatingRoom() {
           onPress={() => router.push("/(tabs)/or/tools")}
         />
       </Grid>
+    </>
+  );
+
+  if (current)
+    return (
+      <Screen
+        title={current.draft.procedure ?? "Your case"}
+        subtitle={`${current.draft.date === today ? "Today" : "Tomorrow"} · ${caseSubtitle(current)}`}
+      >
+        <CrisisChips onOpen={(href) => router.push(href)} />
+        {activeEvents}
+        {error && <Notice error>{error}</Notice>}
+        {others.map((c) => (
+          <Button
+            key={c.id}
+            subtle
+            title={`Switch to ${c.draft.date === today ? "today" : "tomorrow"} · ${c.draft.procedure ?? "Case"}`}
+            onPress={() => router.push(`/case/${c.id}`)}
+          />
+        ))}
+        <LogTodayButton min={2} />
+        <CaseBody key={current.id} c={current} />
+        <Button
+          subtle
+          title="Start another case"
+          onPress={() => router.push("/case/new")}
+        />
+        {glove}
+        {tools}
+      </Screen>
+    );
+
+  return (
+    <Screen
+      title="In the OR"
+      subtitle="Crisis references first. Call for help. Use the locally adopted emergency pathway."
+    >
+      {glove}
+      <Button
+        title="Start a case (plan, checklist, log)"
+        hint="Your case opens here: checklist, drugs, calculators, notes and logging."
+        onPress={() => router.push("/case/new")}
+      />
+      <LogTodayButton />
+      <Badge label="CRISIS WORKSPACE" tone="rose" />
+      {activeEvents}
+      {error && <Notice error>{error}</Notice>}
+      <Notice>
+        Source-reconciled summaries are not a substitute for complete
+        algorithms, training or the emergency team.
+      </Notice>
+      {p.emergencyContact && (
+        <Txt bold>Local emergency contact: {p.emergencyContact}</Txt>
+      )}
+      {crisisEntries.map((entry) => (
+        <EntryRow entry={entry} key={entry.id} />
+      ))}
+      {tools}
     </Screen>
+  );
+}
+
+/** W-17: every crisis protocol as a one-tap chip above the case, so a protocol stays two taps from anywhere. */
+function CrisisChips({
+  onOpen,
+}: {
+  onOpen: (href: ReturnType<typeof entryRoute>) => void;
+}) {
+  return (
+    <View style={{ gap: 6 }}>
+      <Txt bold>Crisis</Txt>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+        {crisisEntries.map((e) => (
+          <Button
+            key={e.id}
+            subtle
+            danger
+            title={e.title}
+            label={`Crisis: ${e.title}`}
+            onPress={() => onOpen(entryRoute(e))}
+          />
+        ))}
+      </View>
+    </View>
   );
 }

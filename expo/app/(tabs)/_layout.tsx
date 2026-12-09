@@ -12,7 +12,7 @@ import { useGlove, useTheme } from "../../components/ui";
 /**
  * B-16: tabs in the order of a resident's day (ops/design/IA.md §2): Today, Plan, OR, Log, Library.
  * Crisis protocols open first on the OR tab, so any protocol is two taps from anywhere; detail screens also keep
- * their header Crisis button.
+ * their header Crisis button. D-55: when a case is current, the OR tab is that case, with the crisis chips above it.
  */
 export default function Layout() {
   const t = useTheme();
@@ -57,7 +57,7 @@ export default function Layout() {
         name="or"
         options={{
           title: "OR",
-          tabBarAccessibilityLabel: "OR: crisis protocols and tools",
+          tabBarAccessibilityLabel: "OR: your case now, crisis protocols and tools",
           tabBarIcon: ({ size }) => <HeartPulse color={t.danger} size={size} />,
         }}
       />
