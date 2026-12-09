@@ -13,6 +13,7 @@ import { CaseChecklist } from "./caseChecklists";
 import { MyChecklist } from "./myChecklists";
 import { AttendingPrefs } from "./attendingPrefs";
 import { ParsedPlan } from "./acgme/parsePlan";
+import type { MergedBuild } from "./ai/caseBuild";
 import { deidentify, Finding } from "../utils/deidentify";
 import { isPlanForm, PlanForm, planFormLines } from "./planForm";
 
@@ -37,6 +38,8 @@ export interface CaseItem {
   phase: string;
   /** Setup id or source label when the item came from a checklist. */
   source?: string;
+  /** E-33b (D-16, D-51): placed by the AI case builder from the resident's plan; shown with the "Suggested" marker. */
+  suggested?: boolean;
 }
 
 /** W-04: one draft field an input filled, so undo can put it back if the resident has not changed it since. */
@@ -44,6 +47,8 @@ export interface FieldChange {
   field: EnrichField;
   before: unknown;
   after: unknown;
+  /** E-33b: the value came from the AI case builder, not the on-device rules. */
+  suggested?: boolean;
 }
 
 export interface CaseEvent {
@@ -237,6 +242,7 @@ export function isGasCases(v: unknown): v is GasCase[] {
             typeof i.text === "string" &&
             typeof i.done === "boolean" &&
             typeof i.phase === "string" &&
+            (i.suggested === undefined || typeof i.suggested === "boolean") &&
             ["setup", "attending", "plan", "mine"].includes(i.from),
         ) &&
         ["planned", "prepared", "done", "ready", "filed"].includes(c.status) &&
@@ -779,4 +785,165 @@ export function applyPlanForm(
     added: r.added,
     removed,
   };
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// E-33b (D-53): the AI case build applied to a case.
+
+const BUILD_TO_DRAFT = [
+  "procedure",
+  "attending",
+  "category",
+  "anesthesia",
+  "airwayTechniques",
+  "vascularAccess",
+  "monitoring",
+] as const satisfies readonly EnrichField[];
+
+export type AppliedBuild = {
+  case: GasCase;
+  /** Lines for "what this added". */
+  added: string[];
+  /** Preferences the plan attributes to the attending; nothing is saved until the resident confirms (F-09). */
+  attendingProposals: string[];
+  calculators: MergedBuild["calculators"];
+  /** Questions from the build, plus any where the build disagrees with a value already on the case. */
+  questions: MergedBuild["questions"];
+};
+
+/**
+ * Applies a merged build (content/ai/caseBuild.ts) to a case. Same rules as W-04: only blank draft fields are filled,
+ * nothing the resident set is overwritten, and each part is its own history entry with its own undo. The rules' fields
+ * and the model's suggested fields are separate entries, so the resident can drop the suggestions alone. Age band and
+ * ASA are never written here (a board line or the resident may have set them); a different value becomes a question.
+ * Plan items keep the resident's words and carry `suggested`. Setups add their curated checklists.
+ */
+export function applyCaseBuild(
+  c: GasCase,
+  m: MergedBuild,
+  input: "plan" | "dictation",
+  now: Date,
+  checklistFor: (setupId: string) => CaseChecklist | undefined,
+  setupTitle: (setupId: string) => string,
+): AppliedBuild {
+  const added: string[] = [];
+  const questions = [...m.questions];
+  let next = c;
+  if (c.draft.kind === "procedure") {
+    const d = c.draft;
+    const check = (k: "ageBand" | "asa", label: string) => {
+      const v = m.fields[k]?.value;
+      if (v === undefined || String(v) === String(d[k])) return;
+      if (!questions.some((q) => q.field === k))
+        questions.push({
+          field: k,
+          question: label,
+          options: [String(d[k]), String(v)],
+        });
+    };
+    check("ageBand", "Patient age band?");
+    check("asa", "ASA class?");
+  }
+  for (const from of ["rules", "suggested"] as const) {
+    const draft: Record<string, unknown> = { ...next.draft };
+    const fields: FieldChange[] = [];
+    for (const k of BUILD_TO_DRAFT) {
+      const f = m.fields[k];
+      if (!f || f.from !== from) continue;
+      if (
+        next.draft.kind !== "procedure" &&
+        k !== "procedure" &&
+        k !== "attending"
+      )
+        continue;
+      const v = LIST_DRAFT.has(k) ? [f.value].flat() : [f.value].flat()[0];
+      if (blank(v) || !blank(draft[k])) continue;
+      fields.push({
+        field: k,
+        before: draft[k],
+        after: v,
+        ...(from === "suggested" ? { suggested: true } : {}),
+      });
+      draft[k] = v;
+    }
+    if (!fields.length) continue;
+    const words = fields.map((f) => FIELD_WORDS[f.field]).join(", ");
+    next = event(
+      { ...next, draft: draft as unknown as AcgmeCase },
+      {
+        input,
+        added:
+          from === "suggested"
+            ? `suggested ${words} from the plan`
+            : `filled ${words} from the plan`,
+        fields,
+      },
+      now,
+    );
+    added.push(from === "suggested" ? `Suggested ${words}` : `Filled ${words}`);
+  }
+  if (m.prepare.length) {
+    const source = `suggested-${next.history.length}`;
+    const r = addItems(
+      next,
+      m.prepare.map((p) => ({
+        text: p.item,
+        from: "plan" as const,
+        phase: p.phase,
+        source,
+        suggested: true,
+      })),
+    );
+    if (r.added) {
+      next = event(
+        r.case,
+        {
+          input,
+          added: `+${r.added} suggested item${r.added === 1 ? "" : "s"} from the plan`,
+          source,
+        },
+        now,
+      );
+      added.push(`+${r.added} suggested item${r.added === 1 ? "" : "s"}`);
+    }
+  }
+  for (const id of m.setupIds) {
+    if (next.setupIds.includes(id)) continue;
+    const list = checklistFor(id);
+    if (!list) continue;
+    const r = addChecklist(next, list, setupTitle(id), now);
+    next = r.case;
+    if (r.added) added.push(`+${r.added} items from ${setupTitle(id)}`);
+  }
+  const attendingProposals = m.fields.attending
+    ? m.attendingPrefs.map((p) => p.item)
+    : [];
+  return {
+    case: { ...next, status: deriveStatus(next) },
+    added,
+    attendingProposals,
+    calculators: m.calculators,
+    questions,
+  };
+}
+
+const LIST_DRAFT = new Set<EnrichField>([
+  "anesthesia",
+  "airwayTechniques",
+  "vascularAccess",
+  "monitoring",
+]);
+
+/** E-33b: draft fields that still hold a suggested value the resident has not changed or undone. */
+export function suggestedFields(c: GasCase): EnrichField[] {
+  const out = new Set<EnrichField>();
+  const d = c.draft as unknown as Record<string, unknown>;
+  for (const h of c.history) {
+    if (h.undone) continue;
+    for (const f of h.fields ?? []) {
+      if (f.suggested && same(d[f.field], f.after)) out.add(f.field);
+      else out.delete(f.field);
+    }
+  }
+  return [...out];
 }
