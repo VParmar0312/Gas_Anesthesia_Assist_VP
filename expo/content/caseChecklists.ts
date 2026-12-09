@@ -2107,6 +2107,11 @@ const cea: CaseChecklist = {
       detail:
         "Jaffe 6e 1.4: superficial and deep cervical plexus blocks plus a field block. M&M 7e ch 22: the superficial block is enough and the deep block is not required; many patients need local anesthetic from the surgeon into the carotid sheath.",
       sources: [J14, MM22],
+      adopted: {
+        text: "Superficial (or intermediate) cervical plexus block, as M&M gives, with the surgeon adding local anesthetic in the carotid sheath as needed; skip the deep injection.",
+        why: "A review of 69 papers (about 10,000 blocks) found deep or combined blocks had more needle-related serious complications (odds ratio 2.13) and more conversions to GA (5.15) than superficial or intermediate blocks.",
+        sources: ["mm7-ch22", "jaffe6-1.4", "lit-pandit2007"],
+      },
     },
     {
       topic: "Carotid sinus bradycardia",
@@ -3172,6 +3177,11 @@ const lapHysterectomy: CaseChecklist = {
       detail:
         "Jaffe 6e 8.4: standard maintenance with dexamethasone, ondansetron and aprepitant for a severe history. Barash 9e ch 44: propofol TIVA is an alternative with a PONV history, though not proven better than volatiles.",
       sources: [J84, B44],
+      adopted: {
+        text: "With a PONV history, propofol TIVA, as Barash offers, plus dexamethasone and ondansetron (aprepitant for a severe history), as Jaffe gives.",
+        why: "A meta-analysis of 229 trials (20,991 patients) found PONV less common with propofol maintenance than with inhaled agents (relative risk 0.61), with slightly higher patient satisfaction.",
+        sources: ["barash9-ch44", "jaffe6-8.4", "lit-schraag2018"],
+      },
     },
   ],
 };
@@ -3871,6 +3881,11 @@ const shoulderArthroplasty: CaseChecklist = {
       detail:
         "Jaffe 6e 10.2: interscalene single shot or catheter, with field blocks over the top of the shoulder and medial arm. M&M 7e ch 38: interscalene is ideal; superior trunk, supraclavicular or suprascapular with axillary blocks are alternatives, or a surgeon-placed subacromial catheter.",
       sources: [J102, MM38],
+      adopted: {
+        text: "Interscalene, as both books give; supraclavicular when the patient cannot afford a phrenic block, since pain relief is similar and diaphragm paresis less common, though not absent.",
+        why: "A meta-analysis of 12 trials found similar 24-h pain and morphine use with a supraclavicular block, and less hemidiaphragmatic paresis (risk ratio 0.56) and Horner syndrome (0.29).",
+        sources: ["mm7-ch38", "jaffe6-10.2", "lit-schubert2019"],
+      },
     },
     {
       topic: "Lowering blood pressure",
@@ -4512,6 +4527,16 @@ const lapAppendectomy: CaseChecklist = {
       detail:
         "Jaffe 6e 7.7: consider nerve blocks before incision as part of ERAS. Barash 9e ch 44: the role of the transversus abdominis plane block is unclear, though it remains a viable option; neuraxial analgesia is not routine unless conversion to laparotomy is likely.",
       sources: [J77, B44],
+      adopted: {
+        text: "Offer a TAP block, by ultrasound or placed laparoscopically by the surgeon, as Jaffe suggests: it eases the first 12 h better than port-site infiltration.",
+        why: "In a three-center trial of 167 adults, a laparoscopic-assisted TAP block lowered pain at 6 and 12 h (not 24 h) and oxycodone use against port-site infiltration; an earlier review found benefit after appendectomy too.",
+        sources: [
+          "jaffe6-7.7",
+          "barash9-ch44",
+          "lit-daly2025",
+          "lit-abdallah2012",
+        ],
+      },
     },
   ],
 };

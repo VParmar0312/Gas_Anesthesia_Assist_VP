@@ -2375,3 +2375,53 @@ sources["lit-davidson2015"] = {
   scope:
     "722 infants up to 60 weeks postmenstrual age, inguinal herniorrhaphy: apnea 0–12 h 3% regional vs 4% GA; 0–30 min 1% vs 3%; prematurity the strongest predictor (96% of apneas); monitor all ex-premature infants (M-18, D-52)",
 };
+sources["lit-pandit2007"] = {
+  id: "lit-pandit2007",
+  title:
+    "Pandit JJ, Satya-Krishna R, Gration P. Superficial or deep cervical plexus block for carotid endarterectomy: a systematic review of complications. Br J Anaesth 2007;99(2):159–169. PMID 17576970",
+  version: "Pandit et al., Br J Anaesth 2007",
+  url: "https://doi.org/10.1093/bja/aem160",
+  checked: "2026-12-09",
+  scope:
+    "69 papers, 7558 deep or combined and 2533 superficial or intermediate blocks: deep injection had more needle-related serious complications (OR 2.13) and conversions to GA (OR 5.15); systemic complications equal (M-18, D-52)",
+};
+sources["lit-schubert2019"] = {
+  id: "lit-schubert2019",
+  title:
+    "Schubert AK, Dinges HC, Wulf H, Wiesmann T. Interscalene versus supraclavicular plexus block for the prevention of postoperative pain after shoulder surgery: a systematic review and meta-analysis. Eur J Anaesthesiol 2019;36(6):427–435. PMID 31045699",
+  version: "Schubert et al., Eur J Anaesthesiol 2019",
+  url: "https://doi.org/10.1097/EJA.0000000000000988",
+  checked: "2026-12-09",
+  scope:
+    "12 RCTs: supraclavicular vs interscalene gave comparable 24-h pain and morphine use, less hemidiaphragmatic paresis (RR 0.56) and Horner syndrome (RR 0.29); evidence called inadequate for a firm conclusion (M-18, D-52)",
+};
+sources["lit-schraag2018"] = {
+  id: "lit-schraag2018",
+  title:
+    "Schraag S, Pradelli L, Alsaleh AJO, et al. Propofol vs. inhalational agents to maintain general anaesthesia in ambulatory and in-patient surgery: a systematic review and meta-analysis. BMC Anesthesiol 2018;18(1):162. PMID 30409186",
+  version: "Schraag et al., BMC Anesthesiol 2018",
+  url: "https://doi.org/10.1186/s12871-018-0632-3",
+  checked: "2026-12-09",
+  scope:
+    "229 RCTs, 20,991 patients: PONV lower with propofol maintenance (RR 0.61); slightly shorter PACU stay and higher satisfaction; extubation about 0.7 min later. Two authors were employed by a propofol maker (M-18, D-52)",
+};
+sources["lit-daly2025"] = {
+  id: "lit-daly2025",
+  title:
+    "Daly GR, Dowling GP, Hembrecht S, et al. Laparoscopic-assisted transversus abdominis plane block versus port-site infiltration in appendicectomy: multicentre randomized clinical trial. Br J Surg 2025;113(1). PMID 41511871",
+  version: "Daly et al., Br J Surg 2025",
+  url: "https://doi.org/10.1093/bjs/znaf257",
+  checked: "2026-12-09",
+  scope:
+    "167 adults, three hospitals: laparoscopic-assisted TAP block lowered pain at 6 and 12 h (not 24 h) and oxycodone use vs port-site infiltration (M-18, D-52)",
+};
+sources["lit-abdallah2012"] = {
+  id: "lit-abdallah2012",
+  title:
+    "Abdallah FW, Chan VW, Brull R. Transversus abdominis plane block: a systematic review. Reg Anesth Pain Med 2012;37(2):193–209. PMID 22286518",
+  version: "Abdallah et al., Reg Anesth Pain Med 2012",
+  url: "https://doi.org/10.1097/AAP.0b013e3182429531",
+  checked: "2026-12-09",
+  scope:
+    "18 RCTs: TAP block improved analgesia after colorectal laparotomy, laparoscopic cholecystectomy and open and laparoscopic appendectomy; 15 mL or more per side and pre-incision placement trended better (M-18, D-52)",
+};
