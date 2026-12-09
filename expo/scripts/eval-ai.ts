@@ -6,6 +6,9 @@
  *   npm run eval:ai -- --limit 3                 smoke test (Haiku, effort low)
  *   npm run eval:ai -- --limit 52 --max-usd 0.50 full set
  *   flags: --model claude-sonnet-5-5, --effort medium, --url <function url>, --offset N
+ *   --fixture plan-heldout.json                  another synthetic set in tests/fixtures (default plan-golden.json)
+ *   --save <file>                                keep the raw answers (outside the repository: they hold plan text)
+ *   --replay <file>                              re-score saved answers with today's validation and merge; no calls
  *
  * The cloud session's proxy adds the gas-dev evaluation token to requests for that host; elsewhere set
  * GAS_EVAL_TOKEN. The function's prompt fingerprint must match this repository or the run stops before scoring.
@@ -45,6 +48,9 @@ const effort = arg("effort", "low");
 const limit = Number(arg("limit", "3"));
 const offset = Number(arg("offset", "0"));
 const maxUsd = Number(arg("max-usd", "1.00"));
+const fixture = arg("fixture", "plan-golden.json");
+const savePath = arg("save", "");
+const replayPath = arg("replay", "");
 const url = arg(
   "url",
   "https://ahcrfvhhxblbvpfqkjov.supabase.co/functions/v1/case-build",
@@ -57,7 +63,7 @@ const localHash = createHash("sha256")
 
 const all: GoldenPlan[] = JSON.parse(
   fs.readFileSync(
-    path.join(__dirname, "..", "tests", "fixtures", "plan-golden.json"),
+    path.join(__dirname, "..", "tests", "fixtures", path.basename(fixture)),
     "utf8",
   ),
 ).cases;
@@ -69,6 +75,36 @@ type Answer = {
   stop_reason?: string;
   text?: string;
   usage?: Usage;
+};
+type Saved = {
+  fixture: string;
+  model: string;
+  effort: string;
+  promptHash: string;
+  answers: Record<string, Answer>;
+};
+
+// A replay scores answers saved by an earlier run, so a change to validation or the merge costs nothing to measure.
+// The answers must come from the same fixture and the same prompt, or the comparison means nothing.
+const replay: Saved | undefined = replayPath
+  ? JSON.parse(fs.readFileSync(replayPath, "utf8"))
+  : undefined;
+if (replay && replay.fixture !== path.basename(fixture)) {
+  console.error(
+    `${replayPath} holds answers for ${replay.fixture}, not ${fixture}`,
+  );
+  process.exit(1);
+}
+if (replay && replay.promptHash !== localHash)
+  console.log(
+    `Note: saved answers came from prompt ${replay.promptHash}; this repository's is ${localHash}.`,
+  );
+const saved: Saved = {
+  fixture: path.basename(fixture),
+  model: replay?.model ?? model,
+  effort: replay?.effort ?? effort,
+  promptHash: localHash,
+  answers: {},
 };
 
 async function main() {
@@ -86,34 +122,44 @@ async function main() {
     }
     const p = parsePlanText(g.text, g.staff);
     const candidates = setupCandidates(p.clean, p);
-    const res = await fetch(url, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        "x-gas-eval-token": process.env.GAS_EVAL_TOKEN ?? "proxy-injected",
-      },
-      body: JSON.stringify({
-        clean: p.clean,
-        staff: g.staff,
-        candidates: candidates.map((id) => ({ id, title: setupTitle(id) })),
-        model,
-        effort,
-      }),
-    });
-    const body = (await res.json()) as Answer;
-    if (!res.ok) {
+    const old = replay?.answers[String(n)];
+    if (replay && !old) {
+      failures.push(`plan ${n}: no saved answer`);
+      continue;
+    }
+    const res = old
+      ? undefined
+      : await fetch(url, {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            "x-gas-eval-token": process.env.GAS_EVAL_TOKEN ?? "proxy-injected",
+          },
+          body: JSON.stringify({
+            clean: p.clean,
+            staff: g.staff,
+            candidates: candidates.map((id) => ({ id, title: setupTitle(id) })),
+            model,
+            effort,
+          }),
+        });
+    const body = old ?? ((await res!.json()) as Answer);
+    if (res && !res.ok) {
       failures.push(`plan ${n}: HTTP ${res.status} ${body.error ?? ""}`);
       if (res.status === 401 || res.status === 503) break;
       continue;
     }
-    calls++;
-    const u = body.usage ?? {};
-    spent += callCost(model, u);
-    totals.input += u.input_tokens ?? 0;
-    totals.output += u.output_tokens ?? 0;
-    totals.cacheRead += u.cache_read_input_tokens ?? 0;
-    totals.cacheWrite += u.cache_creation_input_tokens ?? 0;
-    if (body.promptHash !== localHash) {
+    if (res) {
+      calls++;
+      const u = body.usage ?? {};
+      spent += callCost(model, u);
+      totals.input += u.input_tokens ?? 0;
+      totals.output += u.output_tokens ?? 0;
+      totals.cacheRead += u.cache_read_input_tokens ?? 0;
+      totals.cacheWrite += u.cache_creation_input_tokens ?? 0;
+      saved.answers[String(n)] = body;
+    }
+    if (res && body.promptHash !== localHash) {
       failures.push(
         `deployed prompt ${body.promptHash} differs from this repository's ${localHash}; redeploy before scoring`,
       );
@@ -133,7 +179,11 @@ async function main() {
   }
 
   const scored = cases.filter((g) => predictions.has(g.text));
-  const version = `${model} ${effort} ${CASE_BUILD_PROMPT_VERSION}`;
+  if (savePath && calls) {
+    fs.writeFileSync(savePath, JSON.stringify(saved));
+    console.log(`Saved ${calls} answers to ${savePath}`);
+  }
+  const version = `${saved.model} ${saved.effort} ${CASE_BUILD_PROMPT_VERSION}${replay ? " (replay)" : ""}`;
   if (scored.length) {
     console.log(formatReport(evaluatePlans(scored, rulesExtractor)));
     console.log("");
@@ -169,7 +219,7 @@ async function main() {
       : 0;
     const running = last + spent;
     const when = new Date().toISOString().slice(0, 16).replace("T", " ");
-    const row = `| ${when} | eval:ai plans ${offset}–${offset + cases.length - 1} | ${model} | ${effort} | ${calls} | ${totals.input} | ${totals.cacheRead} | ${totals.cacheWrite} | ${totals.output} | ${spent.toFixed(4)} | ${running.toFixed(4)} |\n`;
+    const row = `| ${when} | eval:ai ${saved.fixture} ${offset}–${offset + cases.length - 1} | ${model} | ${effort} | ${calls} | ${totals.input} | ${totals.cacheRead} | ${totals.cacheWrite} | ${totals.output} | ${spent.toFixed(4)} | ${running.toFixed(4)} |\n`;
     fs.appendFileSync(log, row);
     console.log(
       `Logged to ops/evals/ai-spend.md (running total $${running.toFixed(4)}).`,
