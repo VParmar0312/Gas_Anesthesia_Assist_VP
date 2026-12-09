@@ -5817,6 +5817,319 @@ const lapInguinalHernia: CaseChecklist = {
   ],
 };
 
+const MM21 = "mm7-ch21";
+
+/**
+ * M-08c: surgical aortic valve replacement, from Jaffe 6e 6.1 (AVR and its anesthetic considerations, with the
+ * section's CPB segment) and M&M 7e ch 21 (aortic stenosis and aortic regurgitation: objectives, monitoring, choice
+ * of agents), read 9 Dec 2026. Bypass details stay in the CABG checklist.
+ */
+const avr: CaseChecklist = {
+  setupId: "setup-avr",
+  curated: true,
+  phases: [
+    {
+      phase: "Before you go in",
+      items: [
+        {
+          text: "AS: angina, syncope and heart failure; severe at a valve area of 0.7–0.9 cm², critical at 0.5 cm² or less (see differences).",
+          sources: [J61],
+        },
+        {
+          text: "AS: the stiff, hypertrophied LV fills late and depends on the atrial kick; with a fixed stroke volume, output becomes rate dependent.",
+          sources: [J61, MM21],
+        },
+        {
+          text: "AR: dyspnea and orthopnea; acute AR is poorly tolerated and often needs IV inotropes and vasodilators before surgery.",
+          sources: [J61, MM21],
+        },
+        {
+          text: "ECG, echo, angiography; LFTs and coagulation (congestion), renal function, digoxin level and electrolytes; type and cross 4 units.",
+          sources: [J61],
+        },
+        {
+          text: "Drain significant pleural effusions; document any deficit from syncope.",
+          sources: [J61],
+        },
+        {
+          text: "Continue digoxin and diuretics; light anxiolysis only, because hypotension is dangerous in AS; acetaminophen 1000 mg PO.",
+          sources: [J61],
+        },
+      ],
+    },
+    {
+      phase: "Room and drugs",
+      items: [
+        {
+          text: "Arterial line before induction under local; CVP or PA catheter after intubation; V5; TEE; urinary catheter.",
+          sources: [J61, MM21],
+        },
+        {
+          text: "IV 14 gauge × 1–2; balanced salt 6–8 mL/kg/h; warm fluids.",
+          sources: [J61],
+        },
+        {
+          text: "Phenylephrine 50–100 mcg boluses and an infusion of 0.1–0.75 mcg/kg/min ready; defibrillator for cardioversion; bypass and surgeons ready at induction.",
+          sources: [J61],
+        },
+      ],
+    },
+    {
+      phase: "Anesthetic",
+      items: [
+        {
+          text: "AS: fentanyl 5–10 mcg/kg with etomidate 0.1–0.3 mg/kg or midazolam 50–350 mcg/kg, then vecuronium or rocuronium; avoid sufentanil (hypotension).",
+          sources: [J61],
+        },
+        {
+          text: "AS: treat hypotension at once with fluid and phenylephrine; even brief hypotension starts a spiral of ischemia and falling output.",
+          sources: [J61, MM21],
+        },
+        {
+          text: "AS: keep sinus rhythm and a rate of about 60–90; under 50 is poorly tolerated. AF with a rapid response needs cardioversion at once.",
+          sources: [MM21, J61],
+        },
+        {
+          text: "AS: be wary of vasodilators, NTG included; vasopressin or norepinephrine are alternatives to phenylephrine. Tachycardia: see differences.",
+          sources: [J61, MM21],
+        },
+        {
+          text: "AS: treat ventricular irritability early; VF may not respond to defibrillation.",
+          sources: [J61],
+        },
+        {
+          text: "AR: fentanyl 5–10 mcg/kg or sufentanil 2.5–10 mcg/kg, etomidate or midazolam, rocuronium 0.6 mg/kg or vecuronium 0.1 mg/kg.",
+          sources: [J61],
+        },
+        {
+          text: "AR: keep the rate at 80–100 (Jaffe: about 90), the LV filled without overload, and afterload low (nitroprusside 0.25–2 mcg/kg/min).",
+          sources: [J61, MM21],
+        },
+        {
+          text: "AR: bradycardia and a rise in SVR increase the regurgitant volume; large doses of phenylephrine can worsen it.",
+          sources: [MM21, J61],
+        },
+      ],
+    },
+    {
+      phase: "During the case",
+      items: [
+        {
+          text: "Opioid to a total fentanyl of 10–20 mcg/kg, low-dose volatile in air/O₂, relaxant and an antifibrinolytic.",
+          sources: [J61],
+        },
+        {
+          text: "Heparin 3 mg/kg by the surgeon, ACT 400–500 s before bypass; MAP about 70 or SBP under 100 for aortic cannulation.",
+          sources: [J61],
+        },
+        {
+          text: "Head down while the surgeon de-airs the left heart and aorta before the clamp comes off; wean at 36 °C or more with sinus rhythm or AV pacing.",
+          sources: [J61],
+        },
+      ],
+    },
+    {
+      phase: "After the case",
+      items: [
+        {
+          text: "AS: often hyperdynamic after bypass (vasodilators), but the stiff LV still needs a higher filling pressure; inotropes are sometimes needed.",
+          sources: [J61],
+        },
+        {
+          text: "AR: inotropes (dopamine 3–10 or dobutamine 5–10 mcg/kg/min, epinephrine 25–100 ng/kg/min); keep the LV filled; IABP if needed.",
+          sources: [J61],
+        },
+        {
+          text: "Watch for bleeding, tamponade, ischemia, arrhythmias, stroke, paravalvular leak and coronary ostial impingement.",
+          sources: [J61],
+        },
+        {
+          text: "Fast-track extubation, often within 6 h; dexmedetomidine preferred over propofol for sedation; multimodal analgesia limiting opioids.",
+          sources: [J61],
+        },
+      ],
+    },
+  ],
+  differences: [
+    {
+      topic: "Grading aortic stenosis",
+      detail:
+        "Jaffe 6e 6.1: severe at a valve area of 0.7–0.9 cm², critical at 0.5 cm² or less or a gradient of 70 mm Hg or more. M&M 7e ch 21: critical at 0.5–0.7 cm² (normal 2.5–3.5), with a resting gradient of about 50 mm Hg.",
+      sources: [J61, MM21],
+    },
+    {
+      topic: "Beta-blockers in aortic stenosis",
+      detail:
+        "Jaffe 6e 6.1: avoid tachycardia and cardiovert AF or SVT, but give no beta-blockers or other negative inotropes. M&M 7e ch 21: treat significant tachycardia or severe hypertension at once by deepening anesthesia or with a β-blocker.",
+      sources: [J61, MM21],
+    },
+    {
+      topic: "Wedge pressure in acute aortic regurgitation",
+      detail:
+        "Jaffe 6e 6.1: in acute AR, PCWP underestimates LVEDP. M&M 7e ch 21: premature mitral closure in acute AR may make PCWP give a falsely high estimate of LVEDP.",
+      sources: [J61, MM21],
+      adopted: {
+        text: "In acute AR, PCWP underestimates LVEDP (Jaffe): a normal wedge does not mean a normally filled LV.",
+        why: "In acute AR, LV pressure rises above left atrial pressure in late diastole and closes the mitral valve early, so the wedge, an atrial pressure, reads below LVEDP (catheter study of 9 patients, NEJM 1975).",
+        sources: [J61, MM21, "lit-mann1975"],
+      },
+    },
+  ],
+};
+
+/**
+ * M-08c: mitral valve repair or replacement, from Jaffe 6e 6.1 (mitral valve surgery, its minimally invasive variant
+ * and anesthetic considerations) and M&M 7e ch 21 (mitral stenosis and mitral regurgitation: objectives, monitoring,
+ * choice of agents), read 9 Dec 2026. Bypass details stay in the CABG checklist.
+ */
+const mitralValve: CaseChecklist = {
+  setupId: "setup-mitral-valve",
+  curated: true,
+  phases: [
+    {
+      phase: "Before you go in",
+      items: [
+        {
+          text: "Look for pulmonary congestion and effusions (drain if significant); a large left atrium can paralyze the left vocal cord.",
+          sources: [J61],
+        },
+        {
+          text: "MS: dyspnea, AF, hemoptysis, emboli in 15%; severe at a valve area under 1.0 cm². New AF often starts the decline.",
+          sources: [J61],
+        },
+        {
+          text: "MR: regurgitant fraction under 30% mild, 30–60% moderate, over 60% severe; acute MR (MI, endocarditis) brings sudden low output and pulmonary edema.",
+          sources: [J61, MM21],
+        },
+        {
+          text: "Document neurologic deficits (atrial thrombus); LFTs, PT and PTT for hepatic congestion; renal function; type and cross 2–4 units.",
+          sources: [J61],
+        },
+        {
+          text: "Anticoagulants may run to the day before; reverse warfarin with FFP and vitamin K.",
+          sources: [J61],
+        },
+        {
+          text: "Premedicate by status: lorazepam 1–2 mg PO or midazolam 0.05–0.2 mg/kg IM, ± morphine 0.1–0.2 mg/kg; acetaminophen 1000 mg PO.",
+          sources: [J61],
+        },
+      ],
+    },
+    {
+      phase: "Room and drugs",
+      items: [
+        {
+          text: "Arterial line before induction under generous local; CVP or PA catheter after intubation; TEE; urinary catheter.",
+          sources: [J61, MM21],
+        },
+        {
+          text: "Float the PA catheter with care: a dilated PA can rupture. In MS the wedge reflects the valve gradient and overestimates LV filling.",
+          sources: [J61, MM21],
+        },
+        {
+          text: "IV 14 gauge × 1–2; balanced salt 6–8 mL/kg/h, aiming for urine 0.5–1 mL/kg/h; warm fluids and humidified gases.",
+          sources: [J61],
+        },
+        {
+          text: "Antifibrinolytic; defibrillator and pacing; bypass ready.",
+          sources: [J61],
+        },
+      ],
+    },
+    {
+      phase: "Anesthetic",
+      items: [
+        {
+          text: "Fentanyl 5–10 mcg/kg or sufentanil 2.5–20 mcg/kg with midazolam 50–350 mcg/kg or etomidate 0.1–0.3 mg/kg; rocuronium or vecuronium.",
+          sources: [J61],
+        },
+        {
+          text: "MS: slow rate, sinus rhythm, and a ventricle full but not flooded; overzealous fluid brings on pulmonary edema.",
+          sources: [J61, MM21],
+        },
+        {
+          text: "MS: phenylephrine keeps SVR without the β effect of ephedrine; vasopressin or norepinephrine also work. Tachycardia and new AF: see differences.",
+          sources: [J61, MM21],
+        },
+        {
+          text: "MR: keep the rate at 80–100 and avoid bradycardia; preload by response; afterload down with nitroprusside 0.5–4 mcg/kg/min (NTG for ischemic MR).",
+          sources: [J61, MM21],
+        },
+        {
+          text: "MR with poor LV function: inotropes, or an inodilator such as milrinone, favor forward flow; IABP for acute MR after MI.",
+          sources: [J61, MM21],
+        },
+        {
+          text: "Both: avoid a rise in PVR, so no N₂O, acidosis, hypoxia or hypercarbia.",
+          sources: [J61],
+        },
+      ],
+    },
+    {
+      phase: "During the case",
+      items: [
+        {
+          text: "Opioid to a total fentanyl of 10–20 mcg/kg or sufentanil 5–20 mcg/kg, low-dose isoflurane, O₂/air, antifibrinolytic.",
+          sources: [J61],
+        },
+        {
+          text: "Heparin 3 mg/kg by the surgeon, ACT 400–500 s before bypass; wean at 36 °C or more with sinus rhythm or AV pacing.",
+          sources: [J61],
+        },
+        {
+          text: "TEE guides volume, wall motion and the repair: an annuloplasty ring can cause SAM with regurgitation; exclude it before the case ends.",
+          sources: [J61],
+        },
+        {
+          text: "Right thoracotomy approach: lung isolation (double-lumen tube or right blocker), slight left-side-down position, often femoral bypass.",
+          sources: [J61],
+        },
+      ],
+    },
+    {
+      phase: "After the case",
+      items: [
+        {
+          text: "MS usually does well after replacement; late disease may need dopamine or dobutamine, and vasodilators for pulmonary hypertension.",
+          sources: [J61],
+        },
+        {
+          text: "Watch for pulmonary hypertension with RV failure, AV disruption, conduction defects, bleeding and tamponade.",
+          sources: [J61],
+        },
+        {
+          text: "Fast-track extubation, often within 6 h; dexmedetomidine preferred over propofol; multimodal analgesia; dexamethasone and ondansetron.",
+          sources: [J61],
+        },
+      ],
+    },
+  ],
+  differences: [
+    {
+      topic: "Rate control in mitral stenosis",
+      detail:
+        "Jaffe 6e 6.1: treat tachycardia by deepening anesthesia, with esmolol if LV function is preserved. M&M 7e ch 21: deepen anesthesia with an opioid (not meperidine) or give a β-blocker (esmolol or metoprolol).",
+      sources: [J61, MM21],
+      adopted: {
+        text: "Deepen anesthesia with an opioid first; then a β-blocker, as both books allow: esmolol, titrated, if LV function is preserved (Jaffe).",
+        why: "In a randomized trial of 80 patients with MS in sinus rhythm, IV metoprolol 5 mg lowered the transmitral gradient and diltiazem did not. No surgical trial was found, so Jaffe's limit to a preserved LV stays.",
+        sources: [J61, MM21, "lit-alan2002"],
+      },
+    },
+    {
+      topic: "New atrial fibrillation in mitral stenosis",
+      detail:
+        "Jaffe 6e 6.1: cardiovert new AF or flutter, ideally after TEE excludes atrial thrombus. M&M 7e ch 21: control the ventricular rate in AF; marked deterioration from sudden SVT needs cardioversion.",
+      sources: [J61, MM21],
+      adopted: {
+        text: "Unstable: cardiovert at once (M&M). Stable: control the rate and look for left atrial thrombus on TEE before cardioversion (Jaffe).",
+        why: "In 1222 patients with AF over 2 days, cardioversion once TEE showed no atrial thrombus had the same embolic rate as 3 weeks of warfarin first (0.8% vs 0.5%); TEE is already in place for the case.",
+        sources: [J61, MM21, "lit-klein2001"],
+      },
+    },
+  ],
+};
+
 const curated: CaseChecklist[] = [
   cesarean,
   lapChole,
@@ -5850,6 +6163,8 @@ const curated: CaseChecklist[] = [
   mastectomy,
   tracheostomy,
   lapInguinalHernia,
+  avr,
+  mitralValve,
 ];
 
 /** Split text into clauses at semicolons and sentence ends, but never inside parentheses. */

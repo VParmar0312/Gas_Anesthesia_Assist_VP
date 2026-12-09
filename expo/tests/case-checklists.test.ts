@@ -766,7 +766,7 @@ test("M-18 (D-52): adopted views on checklist differences are sourced, and their
   const all = curatedChecklists.flatMap((c) => c.differences);
   const adopted = all.filter((d) => d.adopted);
   // Ratchet: raise this floor as batches land; the target is every difference (81 on 8 Dec 2026).
-  assert.ok(adopted.length >= 59, `adopted ${adopted.length}`);
+  assert.ok(adopted.length >= 62, `adopted ${adopted.length}`);
   for (const d of adopted) {
     const a = d.adopted!;
     assert.ok(a.text.length > 0 && a.why.length > 0, d.topic);
@@ -948,6 +948,54 @@ test("M-08c: laparoscopic inguinal hernia checklist reads Jaffe 7.7 with Barash 
   assert.deepEqual(
     c.differences.map((d) => d.topic),
     ["General or regional anesthesia", "Antibiotic for laparoscopic repair"],
+  );
+  for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
+});
+
+test("M-08c: aortic valve replacement checklist reads Jaffe 6.1 with M&M ch 21 and shows where they differ", () => {
+  const c = checklistFor("setup-avr")!;
+  assert.equal(c.curated, true);
+  const items = c.phases.flatMap((p) => p.items);
+  assert.equal(items.length, 24);
+  const all = items.map((i) => i.text).join("\n");
+  for (const must of [
+    /spiral of ischemia and falling output/,
+    /under 50 is poorly tolerated/,
+    /VF may not respond to defibrillation/,
+    /rate at 80–100 \(Jaffe: about 90\)/,
+  ])
+    assert.match(all, must);
+  const cited = new Set(items.flatMap((i) => i.sources));
+  for (const id of ["jaffe6-6.1", "mm7-ch21"]) assert.ok(cited.has(id), id);
+  assert.deepEqual(
+    c.differences.map((d) => d.topic),
+    [
+      "Grading aortic stenosis",
+      "Beta-blockers in aortic stenosis",
+      "Wedge pressure in acute aortic regurgitation",
+    ],
+  );
+  for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
+});
+
+test("M-08c: mitral valve checklist reads Jaffe 6.1 with M&M ch 21 and shows where they differ", () => {
+  const c = checklistFor("setup-mitral-valve")!;
+  assert.equal(c.curated, true);
+  const items = c.phases.flatMap((p) => p.items);
+  assert.equal(items.length, 23);
+  const all = items.map((i) => i.text).join("\n");
+  for (const must of [
+    /wedge reflects the valve gradient/,
+    /annuloplasty ring can cause SAM/,
+    /inodilator such as milrinone/,
+    /no N₂O, acidosis, hypoxia or hypercarbia/,
+  ])
+    assert.match(all, must);
+  const cited = new Set(items.flatMap((i) => i.sources));
+  for (const id of ["jaffe6-6.1", "mm7-ch21"]) assert.ok(cited.has(id), id);
+  assert.deepEqual(
+    c.differences.map((d) => d.topic),
+    ["Rate control in mitral stenosis", "New atrial fibrillation in mitral stenosis"],
   );
   for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
 });

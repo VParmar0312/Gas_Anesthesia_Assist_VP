@@ -2816,3 +2816,33 @@ sources["lit-donmez2024"] = {
   scope:
     "Retrospective, 81 TEP repairs: combined spinal-epidural gave lower pain scores and analgesic need than GA, the same surgical time, longer anesthesia time (80 vs 60 min) and post-dural puncture headache in 15% (M-08c, D-52)",
 };
+sources["lit-mann1975"] = {
+  id: "lit-mann1975",
+  title:
+    "Mann T, McLaurin L, Grossman W, Craige E. Assessing the hemodynamic severity of acute aortic regurgitation due to infective endocarditis. N Engl J Med 1975;293(3):108–113. PMID 1134517",
+  version: "Mann et al., N Engl J Med 1975",
+  url: "https://doi.org/10.1056/NEJM197507172930302",
+  checked: "2026-12-09",
+  scope:
+    "Nine patients with acute AR from endocarditis: LV pressure exceeded left atrial pressure in late diastole and closed the mitral valve early, the degree of early closure tracking the rise in LVEDP (M-08c, D-52)",
+};
+sources["lit-alan2002"] = {
+  id: "lit-alan2002",
+  title:
+    "Alan S, Ulgen MS, Ozdemir K, Keles T, Toprak N. Reliability and efficacy of metoprolol and diltiazem in patients having mild to moderate mitral stenosis with sinus rhythm. Angiology 2002;53(5):575–581. PMID 12365866",
+  version: "Alan et al., Angiology 2002",
+  url: "https://doi.org/10.1177/000331970205300512",
+  checked: "2026-12-09",
+  scope:
+    "Randomized, 80 outpatients with mild to moderate MS in sinus rhythm: IV metoprolol 5 mg then oral metoprolol lowered peak and mean transmitral gradients and relieved dyspnea; diltiazem did neither (M-08c, D-52). Not a surgical population",
+};
+sources["lit-klein2001"] = {
+  id: "lit-klein2001",
+  title:
+    "Klein AL, Grimm RA, Murray RD, et al. Use of transesophageal echocardiography to guide cardioversion in patients with atrial fibrillation. N Engl J Med 2001;344(19):1411–1420. PMID 11346805",
+  version: "ACUTE trial, N Engl J Med 2001",
+  url: "https://doi.org/10.1056/NEJM200105103441901",
+  checked: "2026-12-09",
+  scope:
+    "Randomized, 1222 patients with AF over 2 days: TEE-guided cardioversion after a short period of anticoagulation had the same embolic rate as 3 weeks of warfarin first (0.8% vs 0.5%), less bleeding and earlier cardioversion (M-08c, D-52)",
+};
