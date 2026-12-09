@@ -16,13 +16,15 @@ export type CaseBuildData = {
   candidates: number;
   system: string;
   schema: unknown;
-  setups: Record<string, string>;
 };
+
+/** A setup the device offers: its id and title. The device rejects any id it did not offer, so the server checks form. */
+export type Candidate = { id: string; title: string };
 
 export type CaseBuildCall = {
   clean: string;
   staff: string[];
-  candidates: string[];
+  candidates: Candidate[];
   model: string;
   effort: "low" | "medium";
 };
@@ -33,6 +35,7 @@ export type InputCheck =
 
 const MAX_STAFF = 40;
 const MAX_NAME = 60;
+const MAX_TITLE = 200;
 
 export function checkInput(data: CaseBuildData, body: unknown): InputCheck {
   const b = (body && typeof body === "object" ? body : {}) as Record<string, unknown>;
@@ -50,7 +53,16 @@ export function checkInput(data: CaseBuildData, body: unknown): InputCheck {
   const candidates = Array.isArray(b.candidates) ? b.candidates : [];
   if (
     candidates.length > data.candidates ||
-    !candidates.every((id) => typeof id === "string" && id in data.setups)
+    !candidates.every(
+      (c) =>
+        c &&
+        typeof c.id === "string" &&
+        /^setup-[a-z0-9-]{1,60}$/.test(c.id) &&
+        typeof c.title === "string" &&
+        c.title.trim() &&
+        c.title.length <= MAX_TITLE &&
+        !/[<>\n]/.test(c.title),
+    )
   )
     return { ok: false, status: 400, error: "bad candidate list" };
   const model = b.model === undefined ? data.models[0] : b.model;
@@ -59,14 +71,15 @@ export function checkInput(data: CaseBuildData, body: unknown): InputCheck {
   const effort = b.effort === undefined ? "low" : b.effort;
   if (effort !== "low" && effort !== "medium")
     return { ok: false, status: 400, error: "effort not allowed" };
-  if (findIdentifiers(clean, staff as string[]).length)
+  const titles = (candidates as Candidate[]).map((c) => c.title).join("\n");
+  if (findIdentifiers(`${clean}\n${titles}`, staff as string[]).length)
     return { ok: false, status: 422, error: "identifiers found; de-identify on the device first" };
   return {
     ok: true,
     call: {
       clean,
       staff: staff as string[],
-      candidates: candidates as string[],
+      candidates: (candidates as Candidate[]).map(({ id, title }) => ({ id, title })),
       model,
       effort,
     },
@@ -79,7 +92,7 @@ const planForModel = (clean: string, max: number) =>
 export function buildRequest(data: CaseBuildData, c: CaseBuildCall) {
   const staff = c.staff.length ? c.staff.join(", ") : "none";
   const setups = c.candidates.length
-    ? c.candidates.map((id) => `- ${id}: ${data.setups[id]}`).join("\n")
+    ? c.candidates.map((x) => `- ${x.id}: ${x.title}`).join("\n")
     : "- none";
   return {
     model: c.model,
