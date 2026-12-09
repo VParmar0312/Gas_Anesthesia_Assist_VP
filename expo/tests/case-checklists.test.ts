@@ -766,7 +766,7 @@ test("M-18 (D-52): adopted views on checklist differences are sourced, and their
   const all = curatedChecklists.flatMap((c) => c.differences);
   const adopted = all.filter((d) => d.adopted);
   // Ratchet: raise this floor as batches land; the target is every difference (81 on 8 Dec 2026).
-  assert.ok(adopted.length >= 57, `adopted ${adopted.length}`);
+  assert.ok(adopted.length >= 59, `adopted ${adopted.length}`);
   for (const d of adopted) {
     const a = d.adopted!;
     assert.ok(a.text.length > 0 && a.why.length > 0, d.topic);
@@ -926,6 +926,28 @@ test("M-08c: tracheostomy checklist reads Jaffe 3.0 with M&M ch 37 and ch 44 and
   assert.deepEqual(
     c.differences.map((d) => d.topic),
     ["Oxygen when the trachea is opened"],
+  );
+  for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
+});
+
+test("M-08c: laparoscopic inguinal hernia checklist reads Jaffe 7.7 with Barash ch 44 and shows where they differ", () => {
+  const c = checklistFor("setup-lap-inguinal-hernia")!;
+  assert.equal(c.curated, true);
+  const items = c.phases.flatMap((p) => p.items);
+  assert.equal(items.length, 17);
+  const all = items.map((i) => i.text).join("\n");
+  for (const must of [
+    /TEP puts CO₂ outside the peritoneum/,
+    /Avoid coughing at emergence/,
+    /urinary retention/,
+    /secure IV access and monitoring lines before tucking/,
+  ])
+    assert.match(all, must);
+  const cited = new Set(items.flatMap((i) => i.sources));
+  for (const id of ["jaffe6-7.7", "barash9-ch44"]) assert.ok(cited.has(id), id);
+  assert.deepEqual(
+    c.differences.map((d) => d.topic),
+    ["General or regional anesthesia", "Antibiotic for laparoscopic repair"],
   );
   for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
 });

@@ -2796,3 +2796,23 @@ sources["lit-ho2007"] = {
   scope:
     "Pigs ventilated with pure oxygen (cuff deflated): diathermy through the trachea caused fire 5 of 5 times without CO₂ flooding of the field and 0 of 5 with it (M-08c, D-52)",
 };
+sources["lit-herniasurge2018"] = {
+  id: "lit-herniasurge2018",
+  title:
+    "HerniaSurge Group. International guidelines for groin hernia management. Hernia 2018;22(1):1–165. PMID 29330835",
+  version: "HerniaSurge international guideline, 2018",
+  url: "https://doi.org/10.1007/s10029-017-1668-x",
+  checked: "2026-12-09",
+  scope:
+    "Endorsed by the five continental hernia societies, the International Endo Hernia Society and the EAES: no antibiotic prophylaxis for average-risk open repair and never in laparo-endoscopic repair; local anesthesia recommended for open repair by experienced surgeons; GA suggested over regional at 65 or older; day surgery for most (M-08c, D-52). The 2023 update (Stabilini et al., BJS Open, doi 10.1093/bjsopen/zrad080) was not read in full",
+};
+sources["lit-donmez2024"] = {
+  id: "lit-donmez2024",
+  title:
+    "Donmez T, Tulubas EK, Bostanci I. Laparoscopic totally extraperitoneal inguinal hernia repair under combined spinal epidural anesthesia versus general anesthesia. Surg Laparosc Endosc Percutan Tech 2024;34(6):566–570. PMID 39632424",
+  version: "Donmez et al., Surg Laparosc Endosc Percutan Tech 2024",
+  url: "https://doi.org/10.1097/SLE.0000000000001314",
+  checked: "2026-12-09",
+  scope:
+    "Retrospective, 81 TEP repairs: combined spinal-epidural gave lower pain scores and analgesic need than GA, the same surgical time, longer anesthesia time (80 vs 60 min) and post-dural puncture headache in 15% (M-08c, D-52)",
+};

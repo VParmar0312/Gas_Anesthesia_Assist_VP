@@ -5684,6 +5684,139 @@ const tracheostomy: CaseChecklist = {
   ],
 };
 
+/**
+ * M-08c: laparoscopic inguinal hernia (TEP, TAPP), from Jaffe 6e 7.7 with Barash 9e ch 44 (laparoscopy:
+ * extraperitoneal CO₂, subcutaneous emphysema, technique), read 9 Dec 2026.
+ */
+const lapInguinalHernia: CaseChecklist = {
+  setupId: "setup-lap-inguinal-hernia",
+  curated: true,
+  phases: [
+    {
+      phase: "Before you go in",
+      items: [
+        {
+          text: "Usually healthy adults, more often men; look for what raised abdominal pressure (chronic cough, obesity).",
+          sources: [J77],
+        },
+        {
+          text: "Laparoscopy is preferred for recurrent or bilateral hernias; an incarcerated or strangulated hernia usually goes to an emergency open repair.",
+          sources: [J77],
+        },
+        {
+          text: "Hemoglobin or hematocrit, other tests as the history indicates; consider acetaminophen 1000 mg PO, and aprepitant 40 mg with a history of severe PONV.",
+          sources: [J77],
+        },
+      ],
+    },
+    {
+      phase: "Room and drugs",
+      items: [
+        {
+          text: "Standard monitors with capnography; one 18 G IV; balanced salt 3–5 mL/kg/h; active warming.",
+          sources: [J77, B44],
+        },
+        {
+          text: "Both arms tucked: secure IV access and monitoring lines before tucking, with extra access if needed.",
+          sources: [J77],
+        },
+        {
+          text: "Antibiotic only if the surgeon or local protocol asks, or infection risk is high (see differences).",
+          sources: [J77, "lit-herniasurge2018"],
+        },
+      ],
+    },
+    {
+      phase: "Anesthetic",
+      items: [
+        {
+          text: "GA with a tube and standard induction; orogastric tube before incision to decompress the stomach.",
+          sources: [J77, B44],
+        },
+        {
+          text: "Spinal or combined spinal-epidural is possible for TEP in selected patients (see differences).",
+          sources: [B44, "lit-donmez2024"],
+        },
+        {
+          text: "Desflurane, sevoflurane or propofol TIVA (helpful with a PONV history); relaxation may help closure.",
+          sources: [B44, J77],
+        },
+      ],
+    },
+    {
+      phase: "During the case",
+      items: [
+        {
+          text: "Pneumoperitoneum lowers venous return and cardiac output and raises SVR; high pressure can reduce splanchnic and renal flow.",
+          sources: [J77],
+        },
+        {
+          text: "TEP puts CO₂ outside the peritoneum: absorption is less predictable and can be larger, with a steady state in about 30 min.",
+          sources: [B44],
+        },
+        {
+          text: "Subcutaneous emphysema can spread to the neck, face, chest and mediastinum; risk rises with pressure over 15 mm Hg, ETCO₂ over 50 and long cases.",
+          sources: [B44, J77],
+        },
+        {
+          text: "Laparoscopy complications: hypercarbia, hypoxemia, pneumothorax, endobronchial intubation, hypotension, CO₂ embolism; bleeding from trocars, rarely bladder injury.",
+          sources: [J77, B44],
+        },
+      ],
+    },
+    {
+      phase: "Emergence",
+      items: [
+        {
+          text: "Avoid coughing at emergence (consider lidocaine 1 mg/kg IV); dexamethasone and ondansetron; local wound infiltration.",
+          sources: [J77],
+        },
+      ],
+    },
+    {
+      phase: "After the case",
+      items: [
+        {
+          text: "1–2 h in PACU, then home. PONV and urinary retention (straight catheter) are the main early problems.",
+          sources: [J77],
+        },
+        {
+          text: "Acetaminophen and NSAIDs first; gabapentin, IV ketamine or IV lidocaine to consider; opioids as needed; early walking.",
+          sources: [J77],
+        },
+        {
+          text: "Morbidity about 2% (groin or testicular pain, recurrence, bowel obstruction); mortality under 0.1%.",
+          sources: [J77],
+        },
+      ],
+    },
+  ],
+  differences: [
+    {
+      topic: "General or regional anesthesia",
+      detail:
+        "Jaffe 6e 7.7 uses GA with a tube. Barash 9e ch 44: GA with a tube, relaxation and controlled ventilation remains the preferred technique for laparoscopy, but regional anesthesia might suit brief procedures with little change of position.",
+      sources: [J77, B44],
+      adopted: {
+        text: "GA with a tube (Jaffe, Barash); spinal or combined spinal-epidural for TEP only in selected patients with a team used to it.",
+        why: "A 2024 series of 81 TEP repairs found less pain with combined spinal-epidural but longer anesthesia time (80 vs 60 min) and headache in 15%; the hernia guideline suggests GA over regional at 65 or older.",
+        sources: [J77, B44, "lit-donmez2024", "lit-herniasurge2018"],
+      },
+    },
+    {
+      topic: "Antibiotic for laparoscopic repair",
+      detail:
+        "Jaffe 6e 7.7 gives cefazolin 2 g IV before incision. The international groin hernia guideline (HerniaSurge 2018) does not recommend prophylaxis for average-risk open repair and never for laparo-endoscopic repair.",
+      sources: [J77, "lit-herniasurge2018"],
+      adopted: {
+        text: "No routine prophylaxis for laparoscopic repair in an average-risk patient (HerniaSurge); Jaffe's cefazolin 2 g IV when the surgeon or local protocol asks or infection risk is high.",
+        why: "The guideline, endorsed by all five continental hernia societies, the International Endo Hernia Society and the European Association for Endoscopic Surgery, recommends against prophylaxis in laparo-endoscopic repair.",
+        sources: ["lit-herniasurge2018", J77],
+      },
+    },
+  ],
+};
+
 const curated: CaseChecklist[] = [
   cesarean,
   lapChole,
@@ -5716,6 +5849,7 @@ const curated: CaseChecklist[] = [
   ercp,
   mastectomy,
   tracheostomy,
+  lapInguinalHernia,
 ];
 
 /** Split text into clauses at semicolons and sentence ends, but never inside parentheses. */
