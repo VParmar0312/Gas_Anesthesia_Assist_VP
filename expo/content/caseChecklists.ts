@@ -5425,6 +5425,142 @@ const ercp: CaseChecklist = {
   ],
 };
 
+/**
+ * M-08c: mastectomy (with sentinel node mapping), from Jaffe 6e 7.10 with M&M 7e ch 46 (paravertebral, erector
+ * spinae, Pecs I/II and serratus plane blocks), read 9 Dec 2026.
+ */
+const J710 = "jaffe6-7.10";
+
+const mastectomy: CaseChecklist = {
+  setupId: "setup-mastectomy",
+  curated: true,
+  phases: [
+    {
+      phase: "Before you go in",
+      items: [
+        {
+          text: "Review neoadjuvant treatment: anthracycline cardiomyopathy (doxorubicin above 550 mg/m², often irreversible), trastuzumab LV dysfunction (usually reversible; echo if at risk or symptomatic), chest radiation.",
+          sources: [J710],
+        },
+        {
+          text: "CBC for anemia and low platelets after chemotherapy; metastases to lung, brain, liver or bone in under 5%; ECG if over 65 or with heart disease.",
+          sources: [J710],
+        },
+        {
+          text: "Premedication: midazolam 1–2 mg IV; consider acetaminophen 1000 mg, gabapentin 300–600 mg and celecoxib 400 mg PO; aprepitant 40–80 mg with a history of severe PONV.",
+          sources: [J710, "lit-jacobs2020"],
+        },
+        {
+          text: "Flap reconstruction: agree TAP or thoracic epidural analgesia for the donor site with the surgeon.",
+          sources: [J710],
+        },
+      ],
+    },
+    {
+      phase: "Room and drugs",
+      items: [
+        {
+          text: "One or two 18 G IVs and the BP cuff on the opposite arm or a leg; balanced salt 3–5 mL/kg/h.",
+          sources: [J710],
+        },
+        {
+          text: "Block supplies and ultrasound: bupivacaine or ropivacaine 0.5% with epinephrine 1:400,000.",
+          sources: [J710, MM46],
+        },
+        {
+          text: "If blue dye is injected for sentinel nodes: diphenhydramine and epinephrine at hand, and expect SpO₂ to read falsely low for a while.",
+          sources: [J710],
+        },
+      ],
+    },
+    {
+      phase: "Anesthetic",
+      items: [
+        {
+          text: "GA with a tube or supraglottic airway and standard induction.",
+          sources: [J710],
+        },
+        {
+          text: "Add a paravertebral or Pecs II block (see differences); paravertebral cuts pain, PONV and chronic incisional pain.",
+          sources: [J710, MM46, "lit-jacobs2020"],
+        },
+        {
+          text: "Paravertebral T1–T6 at 4–5 mL per level can be the anesthetic for a modified radical mastectomy, with sedation.",
+          sources: [J710],
+        },
+        {
+          text: "Paravertebral risks: failure about 10%, pleural puncture, pneumothorax, Horner syndrome, epidural spread.",
+          sources: [J710],
+        },
+        {
+          text: "Pecs II: 10–15 mL between pectoralis major and minor, then 10–15 mL between pectoralis minor and serratus anterior over the third and fourth ribs.",
+          sources: [MM46],
+        },
+        {
+          text: "Serratus plane (20–30 mL) and erector spinae (30–50 mL) are alternatives; erector spinae gave less analgesia than paravertebral in trials.",
+          sources: [MM46],
+        },
+      ],
+    },
+    {
+      phase: "During the case",
+      items: [
+        {
+          text: "No relaxant during the axillary dissection: the surgeon stimulates nerves to find them.",
+          sources: [J710],
+        },
+        {
+          text: "Arm on the operative side abducted without stretching the brachial plexus; pad pressure points and check the eyes.",
+          sources: [J710],
+        },
+        {
+          text: "Pneumothorax from deep dissection: rising airway pressure, hypoxemia, asymmetric breath sounds, instability; chest radiograph, chest tube, high FiO₂.",
+          sources: [J710],
+        },
+        {
+          text: "PONV prophylaxis by risk: ondansetron 4–8 mg, dexamethasone 4–8 mg, propofol infusion, scopolamine patch.",
+          sources: [J710],
+        },
+      ],
+    },
+    {
+      phase: "Emergence",
+      items: [
+        {
+          text: "A pressure dressing may go on with the patient anesthetized and sitting up: agree the timing of emergence with the surgeon.",
+          sources: [J710],
+        },
+      ],
+    },
+    {
+      phase: "After the case",
+      items: [
+        {
+          text: "Acetaminophen 1000 mg every 6 h, an NSAID, gabapentin, and the block or PCA; opioids for breakthrough only.",
+          sources: [J710, "lit-jacobs2020"],
+        },
+        {
+          text: "Lymphedema 5–30% depending on axillary surgery; seroma 25%; infection 2–10%; flap necrosis and hematoma each under 5%.",
+          sources: [J710],
+        },
+      ],
+    },
+  ],
+  differences: [
+    {
+      topic: "Paravertebral or Pecs block",
+      detail:
+        "Jaffe 6e 7.10 uses the paravertebral block (T1–T6, 4–5 mL per level): less PONV, pain and chronic pain, and it can be the anesthetic. M&M 7e ch 46 offers Pecs I/II as a less invasive alternative, plus serratus plane and erector spinae blocks; erector spinae gave less analgesia than paravertebral, and the newer blocks still need head-to-head trials.",
+      sources: [J710, MM46],
+      adopted: {
+        text: "Either Pecs II or paravertebral, by the operator's skill (M&M); paravertebral when the block is to be the anesthetic (Jaffe).",
+        why: "A meta-analysis of 10 RCTs (502 patients) found equal 24 h opioid use and time to rescue; PROSPECT 2020 recommends either for major breast surgery, with paracetamol, an NSAID, gabapentin and dexamethasone.",
+        sources: [J710, MM46, "lit-jin2020", "lit-jacobs2020"],
+      },
+    },
+  ],
+};
+
 const curated: CaseChecklist[] = [
   cesarean,
   lapChole,
@@ -5455,6 +5591,7 @@ const curated: CaseChecklist[] = [
   aclReconstruction,
   giEndoscopy,
   ercp,
+  mastectomy,
 ];
 
 /** Split text into clauses at semicolons and sentence ends, but never inside parentheses. */

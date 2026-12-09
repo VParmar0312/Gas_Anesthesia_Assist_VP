@@ -2746,3 +2746,23 @@ sources["lit-bheemreddy2006"] = {
   scope:
     "Topical benzocaine for oropharyngeal anesthesia can cause methemoglobinemia (65 reported cases by 2006); untreated it can cause cardiopulmonary compromise, neurologic injury and death; dose, recognition and treatment matter (M-08c)",
 };
+sources["lit-jacobs2020"] = {
+  id: "lit-jacobs2020",
+  title:
+    "Jacobs A, Lemoine A, Joshi GP, Van de Velde M, Bonnet F; PROSPECT Working Group. PROSPECT guideline for oncological breast surgery: a systematic review and procedure-specific postoperative pain management recommendations. Anaesthesia 2020;75(5):664–673. PMID 31984479",
+  version: "PROSPECT breast surgery, Anaesthesia 2020",
+  url: "https://doi.org/10.1111/anae.14964",
+  checked: "2026-12-09",
+  scope:
+    "53 RCTs and 9 meta-analyses: paracetamol and NSAID, preoperative gabapentin and dexamethasone; for major breast surgery a paravertebral or Pecs block and/or wound infiltration; opioids as rescue (M-08c, D-52)",
+};
+sources["lit-jin2020"] = {
+  id: "lit-jin2020",
+  title:
+    "Jin Z, Durrands T, Li R, Gan TJ, Lin J. Pectoral block versus paravertebral block: a systematic review, meta-analysis and trial sequential analysis. Reg Anesth Pain Med 2020;45(9):727–732. PMID 32727818",
+  version: "Jin et al., Reg Anesth Pain Med 2020",
+  url: "https://doi.org/10.1136/rapm-2020-101512",
+  checked: "2026-12-09",
+  scope:
+    "10 RCTs (252 Pecs, 250 paravertebral): no difference in 24 h opioid use or time to rescue analgesia for mastectomy; choose by skill and institutional practice (M-08c, D-52)",
+};
