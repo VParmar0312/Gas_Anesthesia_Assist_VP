@@ -3,11 +3,17 @@
  * calls Claude with the server's own prompt and schema, and returns the model's JSON, its stop reason and token use.
  * The app validates and merges the result (expo/content/ai/caseBuild.ts).
  *
- * Secrets (Supabase dashboard, Edge Functions > Secrets): ANTHROPIC_API_KEY (this project's workspace key) and, on
- * gas-dev only, GAS_EVAL_TOKEN for the capped evaluation. Resident sign-in (C-03) and the per-user meter (C-22)
- * replace the token before any build reaches users. Request and response bodies are never logged.
+ * Callers (C-22b): a signed-in resident sends their Supabase access token (`Authorization: Bearer …`, which
+ * supabase.functions.invoke adds); the call is checked against the monthly budget (D-21) and charged to public.ai_usage.
+ * The capped evaluation sends `x-gas-eval-token` instead and is not metered; GAS_EVAL_TOKEN is set on gas-dev only and
+ * never on gas-prod (C-31 removes the path before release builds).
+ *
+ * Secrets (Supabase dashboard, Edge Functions > Secrets): ANTHROPIC_API_KEY (this project's workspace key), GAS_EVAL_TOKEN
+ * (gas-dev only). SUPABASE_URL and the project's keys are Supabase's own defaults. Deployed with JWT verification off,
+ * because this file verifies the token itself. Request and response bodies are never logged.
  */
 import Anthropic from "npm:@anthropic-ai/sdk@1.18.0";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import data from "../_shared/caseBuild.json" with { type: "json" };
 import {
   buildRequest,
@@ -15,6 +21,13 @@ import {
   checkInput,
   sameToken,
 } from "../_shared/request.ts";
+import {
+  type ChargeDeps,
+  identify,
+  meterAfter,
+  reserve,
+  usageRow,
+} from "../_shared/charge.ts";
 
 const MAX_BODY = 20_000;
 const json = (body: unknown, status = 200) =>
@@ -34,14 +47,65 @@ const promptHash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", byte
 
 const client = new Anthropic({ apiKey: Deno.env.get("ANTHROPIC_API_KEY") ?? "" });
 
+// Supabase's default secrets: the new key sets (JSON, name -> key) when present, else the legacy single keys.
+const key = (set: string, legacy: string) => {
+  try {
+    const v = JSON.parse(Deno.env.get(set) ?? "{}").default;
+    if (typeof v === "string" && v) return v;
+  } catch {
+    // fall through to the legacy key
+  }
+  return Deno.env.get(legacy) ?? "";
+};
+const url = Deno.env.get("SUPABASE_URL") ?? "";
+const publishable = key("SUPABASE_PUBLISHABLE_KEYS", "SUPABASE_ANON_KEY");
+const secret = key("SUPABASE_SECRET_KEYS", "SUPABASE_SERVICE_ROLE_KEY");
+const noSession = { persistSession: false, autoRefreshToken: false };
+const admin = url && secret ? createClient(url, secret, { auth: noSession }) : null;
+
+const deps: ChargeDeps = {
+  verify: async (jwt) => {
+    if (!admin) return null;
+    const { data, error } = await admin.auth.getUser(jwt);
+    return error || !data.user ? null : data.user.id;
+  },
+  // Run as the resident, so ai_usage's own read policy decides which rows count.
+  spent: async (jwt) => {
+    const asUser = createClient(url, publishable, {
+      auth: noSession,
+      global: { headers: { Authorization: `Bearer ${jwt}` } },
+    });
+    const { data, error } = await asUser.rpc("ai_month_spend");
+    if (error) throw new Error(error.code ?? "rpc failed");
+    return Number(data ?? 0);
+  },
+  record: async (row) => {
+    if (!admin) throw new Error("no admin client");
+    const { error } = await admin.from("ai_usage").insert(row);
+    if (error) throw new Error(error.code ?? "insert failed");
+  },
+};
+
 Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return json({ error: "POST only" }, 405);
-  const token = Deno.env.get("GAS_EVAL_TOKEN");
-  const given = req.headers.get("x-gas-eval-token");
-  if (!token || !given || !sameToken(token, given))
-    return json({ error: "unauthorized" }, 401);
   if (!Deno.env.get("ANTHROPIC_API_KEY"))
     return json({ error: "server not configured" }, 503);
+
+  // Who is calling: the evaluation (gas-dev only, unmetered) or a signed-in resident.
+  const evalToken = Deno.env.get("GAS_EVAL_TOKEN");
+  const given = req.headers.get("x-gas-eval-token");
+  let caller: { userId: string; jwt: string } | null = null;
+  if (given !== null) {
+    if (!evalToken || !sameToken(evalToken, given))
+      return json({ error: "unauthorized" }, 401);
+  } else {
+    if (!url || !publishable || !admin)
+      return json({ error: "server not configured" }, 503);
+    const who = await identify(deps, req.headers.get("Authorization"));
+    if (!who.ok) return json(who.body, who.status);
+    caller = { userId: who.userId, jwt: who.jwt };
+  }
+
   const raw = await req.text();
   if (raw.length > MAX_BODY) return json({ error: "body too large" }, 413);
   let body: unknown;
@@ -52,10 +116,34 @@ Deno.serve(async (req: Request) => {
   }
   const input = checkInput(d, body);
   if (!input.ok) return json({ error: input.error }, input.status);
+  const model = input.call.model;
+  const price = d.prices?.[model];
+
+  let spentBefore = 0;
+  if (caller) {
+    const inputChars = d.system.length + JSON.stringify(d.schema).length + raw.length;
+    const r = await reserve(deps, caller.jwt, price, inputChars, d.maxTokens, new Date());
+    if (!r.ok) return json(r.body, r.status);
+    spentBefore = r.decision.spentUsd;
+  }
+
   try {
     // deno-lint-ignore no-explicit-any
     const msg = await client.messages.create(buildRequest(d, input.call) as any);
     const text = msg.content.find((b) => b.type === "text");
+    let meter: { level: string; remainingUsd: number; charged: boolean } | undefined;
+    if (caller && price) {
+      // Charged at the requested model's price; the row is written before the answer goes back. Nothing is logged
+      // (E-33c), so a failed write is reported in the answer instead and the paid-for answer is still returned.
+      const row = usageRow(caller.userId, "case-build", model, price, msg.usage);
+      let charged = true;
+      try {
+        await deps.record(row);
+      } catch {
+        charged = false;
+      }
+      meter = { ...meterAfter(spentBefore, row.cost_usd, new Date()), charged };
+    }
     return json({
       version: d.version,
       promptHash,
@@ -63,6 +151,7 @@ Deno.serve(async (req: Request) => {
       stop_reason: msg.stop_reason,
       text: text && text.type === "text" ? text.text : "",
       usage: msg.usage,
+      ...(meter ? { meter } : {}),
     });
   } catch (e) {
     if (e instanceof Anthropic.APIError)

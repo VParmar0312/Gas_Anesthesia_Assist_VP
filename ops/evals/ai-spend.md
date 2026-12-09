@@ -12,3 +12,4 @@ ADR-005 §1 (per million tokens). The workspace limit is $20.
 | 2026-12-09 18:22 | eval:ai plan-golden.json 0–2 | claude-haiku-5-5 | low | 3 | 762 | 11364 | 5682 | 1569 | 0.0017 | 0.0514 |
 | 2026-12-09 18:25 | eval:ai plan-golden.json 0–51 | claude-haiku-5-5 | low | 52 | 11832 | 295464 | 0 | 25741 | 0.0170 | 0.0684 |
 | 2026-12-09 18:26 | eval:ai plan-heldout.json 0–23 | claude-haiku-5-5 | low | 24 | 9424 | 136368 | 0 | 9730 | 0.0072 | 0.0756 |
+| 2026-12-09 21:16 | C-22b deploy probe (one call, proxy-added eval token) | claude-haiku-5-5 | low | 1 | 42 | 5682 | 0 | 205 | 0.0002 | 0.0758 |

@@ -11,6 +11,11 @@ import { findIdentifiers } from "./deidentify.ts";
 export type CaseBuildData = {
   version: string;
   models: string[];
+  /** C-22b: dollars per million tokens for each model in `models` (generated from expo/content/ai/pricing.ts). */
+  prices?: Record<
+    string,
+    { input: number; output: number; cacheRead: number; cacheWrite: number }
+  >;
   maxTokens: number;
   planChars: number;
   candidates: number;
