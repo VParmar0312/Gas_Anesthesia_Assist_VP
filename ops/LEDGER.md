@@ -14,9 +14,9 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | A. Adopt the studio kit | 7 | 7 | Complete |
 | 0. Plan (research and specification) | 8 | 8 | Complete |
 | B. Baseline, design system and UI/UX | 36 | 73 | In progress; 1 blocked |
-| C. Accounts, sync and backend | 2 | 28 | In progress; 1 blocked |
+| C. Accounts, sync and backend | 2 | 29 | In progress; 1 blocked |
 | D. Case log and ACGME filing | 50 | 58 | In progress; 1 blocked |
-| E. Paste-to-plan | 25 | 54 | In progress; 2 blocked |
+| E. Paste-to-plan | 25 | 60 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
 | G. Calculators | 43 | 46 | In progress; 1 blocked |
 | H. Regional anesthesia atlas | 39 | 49 | In progress |
@@ -26,14 +26,14 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | N. Guideline watch and content updates | 0 | 14 | Not started |
 | V. Verification of v1 content against the textbooks | 98 | 102 | In progress |
 | R. Continuous improvement loop | 1 | 4 | In progress |
-| K. Further ideation (evaluate and rank) | 1 | 18 | In progress |
+| K. Further ideation (evaluate and rank) | 1 | 22 | In progress |
 | L. Hardening and release | 0 | 26 | Not started; 2 blocked |
 | W. Case workspace: one case from the first detail to filed | 14 | 22 | In progress |
 | Y. Design audit and overhaul | 2 | 15 | In progress |
 | Z. Final comprehensive review (Claude Fable) | 1 | 4 | In progress |
 | P. Plugin-assisted audits (Claude Code plugins) | 0 | 9 | In progress; 1 blocked |
 
-**Next row:** Phase M, row "M-05 Link setups to paste-to-plan, procedure primers and blocks" (in progress)
+**Next row:** Phase E, row "E-33 AI case builder: any input (paste, dictation, pre-chart, plan form) becomes one complete case" (in progress)
 
 **Working notes for the next run**
 
