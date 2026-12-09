@@ -5,6 +5,7 @@ import {
   boardAge,
   isPlanned,
   parseBoard,
+  parseBoardLine,
   planFromLines,
   readyToLog,
 } from "../content/acgme/board";
@@ -114,4 +115,67 @@ test("a planned case is unfinished until confirmed, and only complete ones for t
     readyToLog(planned, "2027-03-05").map((p) => p.draft.procedure),
     [],
   );
+});
+
+test("W-03b: a titled name is the attending; a titled name where a patient's would be is still removed", () => {
+  const read = (t: string) => {
+    const r = parseBoardLine(t, [])!;
+    return {
+      label: r.label,
+      attending: r.attending,
+      removed: r.findings.map((f) => f.text),
+    };
+  };
+  assert.deepEqual(read("lap chole Dr. Okafor"), {
+    label: "lap chole",
+    attending: "Okafor",
+    removed: [],
+  });
+  assert.deepEqual(read("0730 OR 4 TKA spinal Dr Okafor"), {
+    label: "TKA spinal",
+    attending: "Okafor",
+    removed: [],
+  });
+  assert.deepEqual(read("lap chole with Dr. Ada Okafor"), {
+    label: "lap chole",
+    attending: "Ada Okafor",
+    removed: [],
+  });
+  assert.deepEqual(read("lap chole, attending: Ada Okafor"), {
+    label: "lap chole",
+    attending: "Ada Okafor",
+    removed: [],
+  });
+  assert.deepEqual(read("Dr. Okafor Lap chole"), {
+    label: "Lap chole",
+    attending: "Okafor",
+    removed: [],
+  });
+  assert.deepEqual(read("CABG Dr. O'Brien-Lee"), {
+    label: "CABG",
+    attending: "O'Brien-Lee",
+    removed: [],
+  });
+  // Patient positions: before an age and sex, after a patient cue, or "Lastname, Firstname" opening the line.
+  for (const t of [
+    "Dr. Smith 54 M lap chole",
+    "Dr. Smith, 54F lap chole",
+    "patient Dr. Smith lap chole",
+    "pt: Dr Smith lap chole",
+  ]) {
+    const r = read(t);
+    assert.equal(r.attending, undefined, t);
+    assert.ok(!r.label.includes("Smith"), t);
+    assert.ok(
+      r.removed.some((x) => x.includes("Smith")),
+      t,
+    );
+  }
+  const both = read("Smith, John 54M lap chole Dr. Okafor");
+  assert.equal(both.attending, "Okafor");
+  assert.deepEqual(both.removed, ["Smith, John"]);
+  // Only the first titled name is the attending; a second is removed, never kept in the label.
+  const two = read("lap chole Dr. Okafor and Dr. Patel");
+  assert.equal(two.attending, "Okafor");
+  assert.ok(!two.label.includes("Patel"));
 });

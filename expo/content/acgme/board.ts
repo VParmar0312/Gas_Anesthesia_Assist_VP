@@ -9,7 +9,12 @@
  *
  * Planned cases live in their own store and count toward nothing until they are logged.
  */
-import { deidentify, findIdentifiers, Finding } from "../../utils/deidentify";
+import {
+  deidentify,
+  findIdentifiers,
+  Finding,
+  NAME_WORD,
+} from "../../utils/deidentify";
 import { isClinical } from "../../utils/clinicalWords";
 import {
   AcgmeCase,
@@ -211,6 +216,13 @@ export function nameBeforeAge(
   return { start, end };
 }
 
+const COMMA_NAME = new RegExp(`^\\s*(${NAME_WORD},\\s*${NAME_WORD})\\b`);
+/** W-03b: "Dr. Okafor", "Dr Ada Okafor", "attending: Okafor"; the name is one or two name words. */
+const STAFF_TITLE = new RegExp(
+  `\\b(?:Dr\\.?|[Aa]ttending:?)\\s+(${NAME_WORD}(?:\\s+${NAME_WORD})?)\\b`,
+);
+const PATIENT_CUE = /\b(?:patient|pt|name)\s*[:=-]?\s*$/i;
+
 export function parseBoardLine(
   line: string,
   attendings: string[],
@@ -236,7 +248,7 @@ export function parseBoardLine(
     rest = rest.replace(age.text, " ");
   }
   // "Lastname, Firstname" opening a line is a name.
-  const comma = /^\s*([A-Z][a-z'’-]+,\s*[A-Z][a-z'’-]+)\b/.exec(rest);
+  const comma = COMMA_NAME.exec(rest);
   if (comma && !comma[1].split(/,\s*/).some(isClinical)) {
     boardNames.push({
       type: "NAME",
@@ -253,6 +265,21 @@ export function parseBoardLine(
       attending = a;
       rest = rest.slice(0, at) + " " + rest.slice(at + a.length);
       break;
+    }
+  }
+  // W-03b: a titled name ("Dr. Okafor", "attending Ada Okafor") is staff, not a patient (ADR-002 §4): it becomes the
+  // attending. Not when a patient cue comes right before it ("patient Dr. Smith"); a titled name right before an age
+  // and sex, or in "Lastname, Firstname" form, was already removed above as the patient's.
+  if (!attending) {
+    const t = STAFF_TITLE.exec(rest);
+    // "Dr. Okafor Lap chole": a clinical word after the surname is the case, not the name.
+    const words = t ? t[1].split(/\s+/) : [];
+    while (words.length && isClinical(words[words.length - 1])) words.pop();
+    if (t && words.length && !PATIENT_CUE.test(rest.slice(0, t.index))) {
+      const name = words.join(" ");
+      attending = name;
+      const end = t.index + t[0].indexOf(name) + name.length;
+      rest = rest.slice(0, t.index) + " " + rest.slice(end);
     }
   }
   const { clean, findings: found } = deidentify(rest, attendings);

@@ -97,9 +97,9 @@ export default function NewCase() {
         onChange={setText}
       />
       <Txt muted size={13}>
-        For example “lap chole”, “0730 TKA spinal Okafor” or “repeat C-section”.
-        Leave out patient names and numbers; anything that looks like one is
-        removed on this phone.
+        For example “lap chole”, “0730 TKA spinal Dr. Okafor” or “repeat
+        C-section”. Leave out patient names and numbers; anything that looks
+        like one is removed on this phone.
       </Txt>
       <Choice
         label="When"
