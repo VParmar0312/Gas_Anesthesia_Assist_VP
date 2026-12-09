@@ -766,7 +766,7 @@ test("M-18 (D-52): adopted views on checklist differences are sourced, and their
   const all = curatedChecklists.flatMap((c) => c.differences);
   const adopted = all.filter((d) => d.adopted);
   // Ratchet: raise this floor as batches land; the target is every difference (81 on 8 Dec 2026).
-  assert.ok(adopted.length >= 52, `adopted ${adopted.length}`);
+  assert.ok(adopted.length >= 55, `adopted ${adopted.length}`);
   for (const d of adopted) {
     const a = d.adopted!;
     assert.ok(a.text.length > 0 && a.why.length > 0, d.topic);
@@ -835,5 +835,52 @@ test("M-08c: ACL reconstruction checklist reads Jaffe 10.5 with Barash ch 51 and
     c.differences.map((d) => d.topic),
     ["Femoral or adductor canal block"],
   );
+  for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
+});
+
+test("M-08c: GI endoscopy checklist reads Barash ch 32 and 33 with M&M ch 44 and shows where they differ", () => {
+  const c = checklistFor("setup-gi-endoscopy")!;
+  assert.equal(c.curated, true);
+  const items = c.phases.flatMap((p) => p.items);
+  assert.equal(items.length, 17);
+  const all = items.map((i) => i.text).join("\n");
+  for (const must of [
+    /Capnography for every depth from moderate sedation to GA/,
+    /benzocaine blunts the gag reflex but may raise aspiration risk/,
+    /methemoglobinemia/,
+    /at least 3 h of observation/,
+  ])
+    assert.match(all, must);
+  const cited = new Set(items.flatMap((i) => i.sources));
+  for (const id of ["barash9-ch32", "barash9-ch33", "mm7-ch44"])
+    assert.ok(cited.has(id), id);
+  assert.deepEqual(
+    c.differences.map((d) => d.topic),
+    ["Who gives propofol for endoscopy"],
+  );
+  for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
+});
+
+test("M-08c: ERCP checklist reads Jaffe 13.1 with Barash ch 33 and shows where they differ", () => {
+  const c = checklistFor("setup-ercp")!;
+  assert.equal(c.curated, true);
+  const items = c.phases.flatMap((p) => p.items);
+  assert.equal(items.length, 18);
+  const all = items.map((i) => i.text).join("\n");
+  for (const must of [
+    /Sphincter of Oddi manometry/,
+    /etomidate 0\.1–0\.3 mg\/kg if unstable/,
+    /endoscopist decompresses the stomach and duodenum/,
+    /not for valve disease alone/,
+  ])
+    assert.match(all, must);
+  const cited = new Set(items.flatMap((i) => i.sources));
+  for (const id of ["jaffe6-13.1", "barash9-ch33"])
+    assert.ok(cited.has(id), id);
+  assert.deepEqual(
+    c.differences.map((d) => d.topic),
+    ["Antibiotics before ERCP", "Deep sedation or a tube"],
+  );
+  for (const d of c.differences) assert.ok(d.adopted, d.topic);
   for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
 });

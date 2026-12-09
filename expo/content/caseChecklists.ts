@@ -5169,6 +5169,262 @@ const aclReconstruction: CaseChecklist = {
   ],
 };
 
+/**
+ * M-08c: adult EGD and colonoscopy, from Barash 9e ch 32 (office-based: endoscopy, OSA, discharge) and ch 33 (NORA
+ * standards, gastroenterology) with M&M 7e ch 44 (NORA closed claims, sedation by non-anesthesia providers); no Jaffe
+ * section covers it. ERCP, from Jaffe 6e 13.1 with Barash 9e ch 33. Read 9 Dec 2026.
+ */
+const J131 = "jaffe6-13.1";
+const M44 = "mm7-ch44";
+const B32 = "barash9-ch32";
+const B33 = "barash9-ch33";
+
+const giEndoscopy: CaseChecklist = {
+  setupId: "setup-gi-endoscopy",
+  curated: true,
+  phases: [
+    {
+      phase: "Before you go in",
+      items: [
+        {
+          text: "Patients range from healthy screening patients to inpatients with cholangitis, sepsis, bleeding or obstruction; look for reflux, liver disease, coagulopathy and ascites.",
+          sources: [M44, B33],
+        },
+        {
+          text: "An anesthesia team for ASA III–IV, complex procedures or a past poor response to sedation (see differences).",
+          sources: [B33],
+        },
+        {
+          text: "OSA: plan for aspiration risk (PPI, antacid or H2 blocker if indicated), dose by ideal body weight and bring the patient's CPAP.",
+          sources: [B32],
+        },
+        {
+          text: "Agree with the endoscopist on sedation or GA, and on whether the patient must swallow on request.",
+          sources: [B32, B33],
+        },
+      ],
+    },
+    {
+      phase: "Room and drugs",
+      items: [
+        {
+          text: "Operating-room standards: piped oxygen with a full backup E-cylinder, reliable suction, a self-inflating bag delivering at least 90% oxygen, and a checked machine.",
+          sources: [B33, M44],
+        },
+        {
+          text: "Capnography for every depth from moderate sedation to GA: it gives early warning of respiratory depression.",
+          sources: [B33],
+        },
+        {
+          text: "Difficult airway kit, resuscitation drugs, defibrillator and reversal agents (naloxone, flumazenil) at hand; trained help and a reliable way to call for it.",
+          sources: [B32, B33],
+        },
+      ],
+    },
+    {
+      phase: "Anesthetic",
+      items: [
+        {
+          text: "EGD: small doses of propofol with or without midazolam keep the patient able to swallow when asked.",
+          sources: [B32],
+        },
+        {
+          text: "Bite block for the teeth and the scope; topical benzocaine blunts the gag reflex but may raise aspiration risk.",
+          sources: [B33],
+        },
+        {
+          text: "Benzocaine spray can cause methemoglobinemia, rare but dangerous if missed: use the smallest effective dose and think of it with unexplained cyanosis or desaturation.",
+          sources: [B33, "lit-bheemreddy2006"],
+        },
+        {
+          text: "GA for upper endoscopy: a tracheal tube is the gold standard; an LMA is an alternative.",
+          sources: [B33],
+        },
+        {
+          text: "Colonoscopy: an opioid with midazolam improves tolerance without more respiratory events; remifentanil with propofol allowed discharge readiness within about 15 min.",
+          sources: [B32],
+        },
+      ],
+    },
+    {
+      phase: "During the case",
+      items: [
+        {
+          text: "Sedation can slip from moderate to deep or GA; whoever gives it must be able to rescue the airway. Oversedation is the most common closed-claims event.",
+          sources: [B33, M44],
+        },
+        {
+          text: "Prone or semiprone with the head turned: the airway is hard to reach; protect the eyes, lips and teeth and avoid extreme neck rotation.",
+          sources: [B33],
+        },
+        {
+          text: "Colonoscopy can cause arrhythmias, bradycardia, hypotension or hypertension; glucagon or hyoscyamine to slow the bowel can cause sinus tachycardia.",
+          sources: [B32, B33],
+        },
+      ],
+    },
+    {
+      phase: "After the case",
+      items: [
+        {
+          text: "A member of the anesthesia team takes the patient to recovery and gives a full verbal report; the recovery area meets PACU standards.",
+          sources: [B33],
+        },
+        {
+          text: "OSA: head up and on the patient's own CPAP; the ASA advises at least 3 h of observation after ambulatory surgery, longer after a respiratory event in recovery.",
+          sources: [B32],
+        },
+      ],
+    },
+  ],
+  differences: [
+    {
+      topic: "Who gives propofol for endoscopy",
+      detail:
+        "Barash 9e ch 32: propofol is for an anesthesiologist, per the package insert and the ASA statement on safe use. Barash 9e ch 33: gastroenterologists advocate non-anesthesiologist propofol, but agree that ASA III–IV patients, complex procedures and past poor responses need an anesthesiologist. M&M 7e ch 44: non-anesthesia providers sedate about 40% of US procedures; anesthesiologists write the policies and must be able to rescue.",
+      sources: [B32, B33, M44],
+      adopted: {
+        text: "Barash ch 33: anesthesia care for ASA III–IV, complex procedures or a past poor response; endoscopist-directed propofol for ASA I–II only under a local policy with rescue skills.",
+        why: "A meta-analysis (5 studies, mostly ASA I–II) found no more airway interventions or hypotension with endoscopist propofol but more bradycardia and recall; a 2025 Cochrane review found similar completion and satisfaction.",
+        sources: [B33, "lit-daza2018", "lit-johnson2025"],
+      },
+    },
+  ],
+};
+
+const ercp: CaseChecklist = {
+  setupId: "setup-ercp",
+  curated: true,
+  phases: [
+    {
+      phase: "Before you go in",
+      items: [
+        {
+          text: "Usually frail, with little reserve, and obstructed bile or pancreatic ducts: jaundice, liver dysfunction (coagulopathy, confusion), ascites or pleural effusions.",
+          sources: [J131],
+        },
+        {
+          text: "Some come with cholangitis and sepsis, bleeding varices and hypovolemia, or a stricture after liver transplant.",
+          sources: [B33],
+        },
+        {
+          text: "Acute pancreatitis: fluid deficits can be severe, so resuscitate first. Treat glucose over 180 mg/dL before the procedure.",
+          sources: [J131],
+        },
+        {
+          text: "Premedication: midazolam 1–2 mg IV if anxious; sodium citrate 30 mL for aspiration risk (avoid metoclopramide); avoid morphine.",
+          sources: [J131],
+        },
+        {
+          text: "Antibiotics when drainage may be incomplete or cholangitis is present, not for valve disease alone (see differences).",
+          sources: [J131, B33, "lit-wilson2007"],
+        },
+      ],
+    },
+    {
+      phase: "Room and drugs",
+      items: [
+        {
+          text: "Out-of-OR standards: piped oxygen and a full E-cylinder, suction, a self-inflating bag, standard monitors with capnography, and an emergency cart with defibrillator.",
+          sources: [J131, B33],
+        },
+        {
+          text: "18 G IV; balanced salt 3–5 mL/kg/h; glucose checks if glucagon is given; mouth guard; lead protection.",
+          sources: [J131],
+        },
+        {
+          text: "Glucagon (Jaffe: 0.25–2 mg IV) or hyoscyamine slows the duodenum; expect sinus tachycardia, nausea or hypotension; no glucagon with pheochromocytoma or insulinoma.",
+          sources: [J131, B33],
+        },
+        {
+          text: "Sphincter of Oddi manometry: avoid drugs that change sphincter pressure (atropine, glycopyrrolate, glucagon, opioids).",
+          sources: [B33],
+        },
+      ],
+    },
+    {
+      phase: "Anesthetic",
+      items: [
+        {
+          text: "Propofol deep sedation with topical oropharyngeal anesthesia for many; a tube for complex cases, aspiration risk, poor cooperation or high sedation risk (see differences).",
+          sources: [J131, "lit-smith2019"],
+        },
+        {
+          text: "GA: rapid sequence with gastroparesis or a distended abdomen, otherwise standard induction; etomidate 0.1–0.3 mg/kg if unstable.",
+          sources: [J131],
+        },
+      ],
+    },
+    {
+      phase: "During the case",
+      items: [
+        {
+          text: "Left lateral, rotating to prone: pad pressure points, protect the eyes and keep the airway reachable.",
+          sources: [J131],
+        },
+        {
+          text: "Scope movement can push the tube into a mainstem bronchus or pull it out: tape well and recheck.",
+          sources: [J131],
+        },
+        {
+          text: "ECG changes in about 25% of patients over 65; hypotension is common. An immobile patient helps the endoscopist.",
+          sources: [J131],
+        },
+        {
+          text: "Fluoroscopy: distance is the best protection; wear lead.",
+          sources: [J131],
+        },
+      ],
+    },
+    {
+      phase: "Emergence",
+      items: [
+        {
+          text: "Before extubation, the endoscopist decompresses the stomach and duodenum.",
+          sources: [J131],
+        },
+      ],
+    },
+    {
+      phase: "After the case",
+      items: [
+        {
+          text: "Usually PACU and home; oral analgesics, no morphine (it raises sphincter of Oddi tone).",
+          sources: [J131],
+        },
+        {
+          text: "Complications 5–10% (Barash: mortality 0.1–1%); watch for pancreatitis, the most common, plus hypoxemia, bleeding and perforation.",
+          sources: [J131, B33],
+        },
+      ],
+    },
+  ],
+  differences: [
+    {
+      topic: "Antibiotics before ERCP",
+      detail:
+        "Jaffe 6e 13.1: ciprofloxacin 500 mg PO 30–60 min before is common. Barash 9e ch 33: transient bacteremia occurs, and prophylaxis is recommended for patients with cardiac valve abnormalities.",
+      sources: [J131, B33],
+      adopted: {
+        text: "Jaffe's ciprofloxacin, given selectively: when the obstruction may not be fully drained or cholangitis is present; not routinely, and not for valve disease alone.",
+        why: "The AHA advises against antibiotics solely to prevent endocarditis for GI procedures. For elective ERCP, prophylaxis cut bacteremia but not cholangitis, sepsis or death (10 RCTs, 1757 patients); Cochrane found no benefit once drainage succeeded.",
+        sources: [J131, "lit-wilson2007", "lit-merchan2022", "lit-brand2010"],
+      },
+    },
+    {
+      topic: "Deep sedation or a tube",
+      detail:
+        "Jaffe 6e 13.1: propofol deep sedation with topical oropharyngeal anesthesia is enough for many; a tube (higher success rate) for complex cases, high aspiration risk or poor cooperation. Barash 9e ch 33: GA or deep sedation is recommended, without criteria.",
+      sources: [J131, B33],
+      adopted: {
+        text: "Jaffe's selective approach, adding a tube for high sedation risk: STOP-BANG 3 or more, BMI 35 or more, ascites, chronic lung disease, ASA over 3, Mallampati 4 or heavy alcohol use.",
+        why: "In an RCT of 200 such patients, sedation-related events occurred in 51.5% under propofol MAC vs 9.9% with a tube, and 10% of MAC cases converted; cannulation and procedure times did not differ.",
+        sources: [J131, "lit-smith2019"],
+      },
+    },
+  ],
+};
+
 const curated: CaseChecklist[] = [
   cesarean,
   lapChole,
@@ -5197,6 +5453,8 @@ const curated: CaseChecklist[] = [
   thyroidectomy,
   kneeArthroscopy,
   aclReconstruction,
+  giEndoscopy,
+  ercp,
 ];
 
 /** Split text into clauses at semicolons and sentence ends, but never inside parentheses. */

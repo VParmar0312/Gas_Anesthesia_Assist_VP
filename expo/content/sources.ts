@@ -2676,3 +2676,73 @@ sources["lit-fernandez2025"] = {
   scope:
     "Eight RCTs: long-acting local infiltration matched regional nerve blocks for pain at 0, 24 and 48 h and for opioid use after ACL reconstruction, without motor weakness (M-08c, D-52)",
 };
+sources["lit-smith2019"] = {
+  id: "lit-smith2019",
+  title:
+    "Smith ZL, Mullady DK, Lang GD, et al. A randomized controlled trial evaluating general endotracheal anesthesia versus monitored anesthesia care and the incidence of sedation-related adverse events during ERCP in high-risk patients. Gastrointest Endosc 2019;89(4):855–862. PMID 30217726",
+  version: "Smith et al., Gastrointest Endosc 2019",
+  url: "https://doi.org/10.1016/j.gie.2018.09.001",
+  checked: "2026-12-09",
+  scope:
+    "200 ERCP patients at high risk (STOP-BANG 3 or more, ascites, BMI 35 or more, chronic lung disease, ASA over 3, Mallampati 4, heavy alcohol use): sedation-related events 51.5% with propofol MAC vs 9.9% with a tube; 10.1% of MAC cases converted; no difference in cannulation or times (M-08c, D-52)",
+};
+sources["lit-wilson2007"] = {
+  id: "lit-wilson2007",
+  title:
+    "Wilson W, Taubert KA, Gewitz M, et al. Prevention of infective endocarditis: guidelines from the American Heart Association. J Am Dent Assoc 2007;138(6):739–760 (also Circulation 2007). PMID 17545263",
+  version: "AHA infective endocarditis guideline, 2007",
+  url: "https://doi.org/10.14219/jada.archive.2007.0262",
+  checked: "2026-12-09",
+  scope:
+    "Antibiotics solely to prevent endocarditis are not recommended for gastrointestinal or genitourinary procedures (M-08c, D-52)",
+};
+sources["lit-brand2010"] = {
+  id: "lit-brand2010",
+  title:
+    "Brand M, Bizos D, O'Farrell P. Antibiotic prophylaxis for patients undergoing elective endoscopic retrograde cholangiopancreatography. Cochrane Database Syst Rev 2010;(10):CD007345. PMID 20927758",
+  version: "Brand et al., Cochrane review 2010",
+  url: "https://doi.org/10.1002/14651858.CD007345.pub2",
+  checked: "2026-12-09",
+  scope:
+    "Nine RCTs, 1573 patients: prophylaxis reduced bacteremia; cholangitis and sepsis effects held only in fixed-effect models; no benefit for cholangitis when the first ERCP relieved the obstruction (M-08c, D-52)",
+};
+sources["lit-merchan2022"] = {
+  id: "lit-merchan2022",
+  title:
+    "Merchan MFS, de Moura DTH, de Oliveira GHP, et al. Antibiotic prophylaxis to prevent complications in endoscopic retrograde cholangiopancreatography: a systematic review and meta-analysis of randomized controlled trials. World J Gastrointest Endosc 2022;14(11):718–730. PMID 36438881",
+  version: "Merchan et al., World J Gastrointest Endosc 2022",
+  url: "https://doi.org/10.4253/wjge.v14.i11.718",
+  checked: "2026-12-09",
+  scope:
+    "Ten RCTs, 1757 elective ERCP patients: prophylaxis cut bacteremia by 7% but not cholangitis, sepsis, pancreatitis or mortality (M-08c, D-52)",
+};
+sources["lit-daza2018"] = {
+  id: "lit-daza2018",
+  title:
+    "Daza JF, Tan CM, Fielding RJ, Brown A, Farrokhyar F, Yang I. Propofol administration by endoscopists versus anesthesiologists in gastrointestinal endoscopy: a systematic review and meta-analysis of patient safety outcomes. Can J Surg 2018;61(4):226–236. PMID 30067180",
+  version: "Daza et al., Can J Surg 2018",
+  url: "https://doi.org/10.1503/cjs.008117",
+  checked: "2026-12-09",
+  scope:
+    "Five studies, mostly ASA I–II: endoscopist propofol did not raise airway interventions or hypotension but raised bradycardia (OR 3.7) and awareness with recall (OR 20) (M-08c, D-52)",
+};
+sources["lit-johnson2025"] = {
+  id: "lit-johnson2025",
+  title:
+    "Johnson G, Okoli GN, Askin N, Abou-Setta AM, Singh H. Propofol for sedation during colonoscopy. Cochrane Database Syst Rev 2025;10:CD006268. PMID 41147535",
+  version: "Johnson et al., Cochrane review 2025",
+  url: "https://doi.org/10.1002/14651858.CD006268.pub3",
+  checked: "2026-12-09",
+  scope:
+    "33 RCTs, 12,485 participants: propofol may shorten recovery and improve satisfaction vs opioid-benzodiazepine sedation; non-anesthesiologist vs anesthesiologist propofol made little difference to completion or satisfaction (3 RCTs) (M-08c, D-52)",
+};
+sources["lit-bheemreddy2006"] = {
+  id: "lit-bheemreddy2006",
+  title:
+    "BheemReddy S, Messineo F, Roychoudhury D. Methemoglobinemia following transesophageal echocardiography: a case report and review. Echocardiography 2006;23(4):319–321. PMID 16640711",
+  version: "BheemReddy et al., Echocardiography 2006",
+  url: "https://doi.org/10.1111/j.1540-8175.2006.00159.x",
+  checked: "2026-12-09",
+  scope:
+    "Topical benzocaine for oropharyngeal anesthesia can cause methemoglobinemia (65 reported cases by 2006); untreated it can cause cardiopulmonary compromise, neurologic injury and death; dose, recognition and treatment matter (M-08c)",
+};
