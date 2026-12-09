@@ -51,6 +51,7 @@ import { parsePlanText } from "../content/acgme/parsePlan";
 import { devicePlanOutput } from "../content/acgme/planOutput";
 import { caseSetups } from "../content/caseSetups";
 import { buildInBackground } from "../services/caseBuild";
+import AiAsk from "../features/AiAsk";
 
 const addDay = (d: string) => {
   const t = new Date(`${d}T12:00:00Z`);
@@ -142,6 +143,7 @@ export default function PastePlan() {
     >
       {clean === null && !reviewing && (
         <>
+          <AiAsk feature={input} />
           <Field
             label="Plan (as you would text it)"
             value={text}

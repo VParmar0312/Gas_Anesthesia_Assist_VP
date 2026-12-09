@@ -14,25 +14,19 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ---
 
-## New, 9 December 2026 (99th run): sign-in is built; three switches to turn on (GAS2-34)
+## New, 9 December 2026 (100th run): AI suggestions are on in TestFlight; one switch left for sign-in (GAS2-34)
 
-Preferences → Account now signs a resident in with a code sent by email (C-06). To try it on your phone:
+Recorded as D-57: zero data retention is confirmed, and TestFlight ships every built feature. The build now carries the
+gas-dev address and key itself (`expo/eas.json`), so the EAS variables step is gone. Left for you, step by step in
+`ops/guides/SIGN-IN-SETUP.md`:
 
-1. **Supabase gas-dev → Authentication → Emails → Templates → Magic Link:** add the code to the message, for
-   example `<p>Your Gas sign-in code: {{ .Token }}</p>`. Without it the email carries a link, not a code.
-2. **EAS variables** (public values, not secrets), for each environment you build from (development, and preview or
-   production for TestFlight):
-   `eas env:create --name EXPO_PUBLIC_SUPABASE_URL --value https://ahcrfvhhxblbvpfqkjov.supabase.co --environment development --visibility plaintext`
-   and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` with the gas-dev publishable key (Supabase → Project Settings → API
-   Keys, the `sb_publishable_…` one). Then a new build: this run added a native module (expo-secure-store).
-3. **Before testers (C-32):** a custom SMTP provider for Auth email. Supabase's own sender mails only your team's
-   addresses, 2 an hour.
+1. **Supabase gas-dev → Authentication → Emails → Magic Link** (and **Confirm signup**): put `{{ .Token }}` in the
+   email body so it carries a 6-digit code instead of a link.
+2. Sign in with the email you use for Supabase (the default sender delivers only to your organization's members, about
+   2 emails an hour, until C-32's custom sender).
+3. `eas build --platform ios --profile production`, then `eas submit --platform ios --latest`.
 
-If not done: the Account screen says sign-in is not set up in this build; everything else works.
-
-The server copy of the new name rules (E-03e) did not deploy this run (the Supabase connector returned Bad Gateway,
-then disconnected); the next session redeploys it (C-22d). Nothing for you to do unless the connector stays
-disconnected: then reconnect Supabase on claude.ai.
+If not done: Account still opens, but no code arrives; everything that runs on the phone works.
 
 ## New, 9 December 2026 (98th run): the middle tab is your case (D-55)
 

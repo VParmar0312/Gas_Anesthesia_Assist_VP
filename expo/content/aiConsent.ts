@@ -4,9 +4,10 @@
  * to one version of that disclosure, so rewording it asks again. Nothing is on by default.
  *
  * `canSend` is the only gate the network layer may use. It is false unless the feature is live in this build, the
- * provider facts in the disclosure have been verified (PROVIDER_FACTS.verifiedOn, set by row C-16 once GAS2-20 is
- * done), and the resident said yes to this exact disclosure version. In this build no feature is live, so nothing can be
- * sent, and the Preferences screen says so.
+ * provider facts in the disclosure have been verified (PROVIDER_FACTS.verifiedOn, row C-16), and the resident said yes
+ * to this exact disclosure version. D-57 (9 Dec 2026): the case builder ships live in TestFlight (plan and dictation);
+ * the resident is asked once, on the screen where the plan is entered (features/AiAsk.tsx), and can withdraw in
+ * Preferences.
  */
 export type AiFeatureId = "plan" | "dictation" | "attending" | "literature";
 
@@ -29,12 +30,14 @@ export type AiFeature = {
 /** Facts about the AI provider that the disclosures rely on; verifiedOn stays empty until row C-16 records them. */
 export const PROVIDER_FACTS = {
   provider: "Anthropic (Claude API)",
-  retention: "",
-  verifiedOn: "",
+  // D-57: Anthropic confirmed zero data retention for the studio's organization (owner, 9 Dec 2026).
+  retention:
+    "Anthropic keeps no copy of the request or the answer (zero data retention).",
+  verifiedOn: "2026-12-09",
 };
 
 const SERVER =
-  "Gas's server passes it to Anthropic's Claude API and keeps no copy of the text: only the request time, model, size and error code.";
+  "Gas's server passes it to Anthropic's Claude API and keeps no copy of the text: only the request time, model, size and cost. Anthropic keeps no copy either (zero data retention).";
 
 export const AI_FEATURES: AiFeature[] = [
   {
@@ -44,8 +47,8 @@ export const AI_FEATURES: AiFeature[] = [
       "The plan text after the identifier check, as you accepted it on the review screen. Never the original text, your name or any record number.",
     to: `${SERVER} Claude fills the case-log fields, the checklist and the questions for anything missing.`,
     kept: "The filled fields stay on this phone until you log the case.",
-    version: 1,
-    live: false,
+    version: 2,
+    live: true,
     rows: ["E-06b", "E-12", "E-13"],
   },
   {
@@ -55,8 +58,8 @@ export const AI_FEATURES: AiFeature[] = [
       "The transcript of what you dictated, after the identifier check and your review. The audio is transcribed on this phone and never sent.",
     to: `${SERVER} Claude turns the transcript into a structured plan.`,
     kept: "The structured plan stays on this phone.",
-    version: 1,
-    live: false,
+    version: 2,
+    live: true,
     rows: ["E-06a"],
   },
   {
@@ -66,7 +69,7 @@ export const AI_FEATURES: AiFeature[] = [
       "The attending's name you chose and the preference wording from your plan, after the identifier check.",
     to: `${SERVER} Claude suggests changes to that attending's preference page; you confirm before anything is shared.`,
     kept: "Only the preferences you confirm are kept, on this phone and in your program's shared copy.",
-    version: 1,
+    version: 2,
     live: false,
     rows: ["F-09a"],
   },

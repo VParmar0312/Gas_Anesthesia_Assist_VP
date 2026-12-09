@@ -14,16 +14,32 @@ import {
 
 const live = (f: AiFeature): AiFeature => ({ ...f, live: true });
 
-test("in this build nothing can be sent: no feature is live and the provider facts are unverified", () => {
-  assert.ok(AI_FEATURES.every((f) => !f.live));
-  assert.equal(providerVerified(), false);
-  assert.deepEqual(askableFeatures(), []);
+test("D-57: the case builder ships live (plan, dictation) with verified provider facts, and still sends only with consent", () => {
+  assert.deepEqual(
+    AI_FEATURES.filter((f) => f.live).map((f) => f.id),
+    ["plan", "dictation"],
+    "attending updates and literature are not built yet, so they are not live",
+  );
+  assert.equal(providerVerified(), true);
+  assert.deepEqual(
+    askableFeatures().map((f) => f.id),
+    ["plan", "dictation"],
+  );
+  for (const f of AI_FEATURES) assert.equal(canSend(f.id, []), false, f.id);
   const all = AI_FEATURES.map((f) => ({
     feature: f.id,
     version: f.version,
-    grantedAt: "2026-12-05T00:00:00Z",
+    grantedAt: "2026-12-09T00:00:00Z",
   }));
-  for (const f of AI_FEATURES) assert.equal(canSend(f.id, all), false, f.id);
+  assert.equal(canSend("plan", all), true);
+  assert.equal(canSend("dictation", all), true);
+  assert.equal(canSend("attending", all), false);
+  assert.equal(canSend("literature", all), false);
+  // Consent given to the first wording (before zero data retention was added) no longer counts.
+  assert.equal(
+    canSend("plan", [{ feature: "plan", version: 1, grantedAt: "2026-12-05T00:00:00Z" }]),
+    false,
+  );
 });
 
 test("a live feature sends only with explicit consent to its current disclosure version, and stops when withdrawn", () => {
@@ -43,7 +59,7 @@ test("a live feature sends only with explicit consent to its current disclosure 
     "unverified provider facts block sending",
   );
   const reworded = features.map((f) =>
-    f.id === "plan" ? { ...f, version: 2 } : f,
+    f.id === "plan" ? { ...f, version: f.version + 1 } : f,
   );
   assert.equal(
     canSend("plan", c, reworded, true),

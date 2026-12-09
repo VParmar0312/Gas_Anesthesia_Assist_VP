@@ -62,6 +62,7 @@ import { staffNames } from "../content/acgme/quickLog";
 import { parsePlanText } from "../content/acgme/parsePlan";
 import { canSend } from "../content/aiConsent";
 import { buildInBackground, setupTitleOf } from "../services/caseBuild";
+import AiAsk from "../features/AiAsk";
 import { describeFindings, Finding } from "../utils/deidentify";
 import {
   applyFill,
@@ -337,6 +338,7 @@ export default function CasePlan() {
           ? "No names, dates of birth or record numbers; anything that looks like one is removed on this phone when you save, before the plan is sent for suggestions."
           : "No names, dates of birth or record numbers; anything that looks like one is removed on this phone when you save."}
       </Txt>
+      <AiAsk feature="plan" />
       {theirs ? (
         <Card>
           <Heading>{`${theirs.name} asks`}</Heading>
