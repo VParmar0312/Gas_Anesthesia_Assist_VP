@@ -23,6 +23,15 @@ const json = (body: unknown, status = 200) =>
     headers: { "Content-Type": "application/json" },
   });
 
+// Fingerprint of the prompt and schema, returned with every answer so the evaluation can confirm the deployed copy
+// matches the repository (expo/scripts/eval-ai.ts computes the same).
+const d = data as CaseBuildData;
+const bytes = new TextEncoder().encode(d.system + JSON.stringify(d.schema));
+const promptHash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))]
+  .map((b) => b.toString(16).padStart(2, "0"))
+  .join("")
+  .slice(0, 16);
+
 const client = new Anthropic({ apiKey: Deno.env.get("ANTHROPIC_API_KEY") ?? "" });
 
 Deno.serve(async (req: Request) => {
@@ -41,7 +50,6 @@ Deno.serve(async (req: Request) => {
   } catch {
     return json({ error: "body must be JSON" }, 400);
   }
-  const d = data as CaseBuildData;
   const input = checkInput(d, body);
   if (!input.ok) return json({ error: input.error }, input.status);
   try {
@@ -50,6 +58,7 @@ Deno.serve(async (req: Request) => {
     const text = msg.content.find((b) => b.type === "text");
     return json({
       version: d.version,
+      promptHash,
       model: msg.model,
       stop_reason: msg.stop_reason,
       text: text && text.type === "text" ? text.text : "",
