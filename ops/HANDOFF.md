@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-09, ninety-seventh run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-09, ninety-eighth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -45,6 +45,13 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 (`ops/audits/2026-12-07-plugin-audit.md`). New rows: B-37–B-42 (performance; before numbers in each row), L-18–L-26
 (security; high: L-18 de-identifier name shapes, L-20 app lock before the persistent ACGME session). Review notes in
 `ops/THREAT-MODEL.md` §5. Rerun `ops/prompts/PLUGIN-AUDIT.md` in a new session once the plugins show.
+
+**Ninety-eighth run (9 Dec; owner input: status of the Claude features, and the middle tab should open the generated case (D-55); no feedback issues):**
+- D-55 recorded. W-17–W-21 done: the OR tab is the current case (today's unlogged case touched last, else tomorrow's) with the crisis protocols as short chips on top (MH, LAST, Anaphylaxis, Failed airway, Hemorrhage, Hypoxia, Arrest; full names as spoken labels), a switcher for the other cases, "Logged today" with what each still owes, and the old toolkit below; with no case it is the old OR screen plus Start a case. The case page body moved to `expo/features/CaseWorkspace.tsx` (shared by `/case/[id]` and the tab) and gained Drugs on this case and Blocks, tools and reading (W-21, Gas pages only), Notes (W-19, de-identified), and "Case done · log it" with owed fields asked in place (W-18; fixing a field after logging also fixes the case-log copy until filed). "Log all of today's cases (N)" on Today and the tab (W-20). Pure functions in `expo/content/caseNow.ts`, 7 tests.
+- Measured (web build, 393x852): taps to the case in progress 2 → 1; crisis protocol 2 → 2 (MH chip y 174); checklist header y 460; logging N finished cases N x 2 taps → 1. Walk script: scratchpad `walk-or.js` (empty tab, start case, notes with an MRN, owed fields, log, fix after logging, two cases logged in one tap).
+- New rows: K-23–K-28 (Claude ideas, evaluate), W-03b (an attending typed as "Dr. Okafor" in the first input is removed as an identifier and the attending stays blank), Y-15 (crisis chips not in the crisis colour: Button ignores `danger` with `subtle`).
+- No clinical content changed. Checks: 745/745 tests, e2e 12/12, web export, readability 645 pages 13309 blocks 0 over 40 words, eval:deid 196/196 0 false positives, plans 49/52 anesthesia and held-out sets 24/24, board 42/42 and 41/41, npm audit 25 (20 moderate, 5 high), all unchanged except tests (738 → 745).
+**Next rows (from run 98):** unchanged from run 97: C-06 email one-time-code sign-in on gas-dev → C-22b wire meter.ts into case-build → C-31 → E-33e (the paste, dictation and plan-form screens call the case builder; its questions become the W-18 choices, E-27). Then W-03b, Y-15, W-10 (File all ready), W-11 with B-14.
 
 **Ninety-seventh run (9 Dec; owner input: the pasted key is revoked and deleted (C-29 done); keep connector deploys (C-30), both D-54; then the standing run prompt; no feedback issues):**
 - E-33f done: the case-builder prompt maps caudal to Epidural (a Gas convention with M&M 7e ch 45; ACGME publishes no caudal rule, `ops/ACGME-RULES.md` §4 note, TESTFLIGHT-REVIEW 168), named blocks to PNB, GA wording to General, and asks only about anesthesia, age band and ASA. Prompt `case-build-2026-12-09b`, gas-dev function v3 (fingerprint matched). Golden 52/52 every field (was 51/52 anesthesia), plan-heldout.json 24/24, empty questions 0 (was 6 of 76). Left, harmless: the model still sends emergency "false" and invents age bands; validation drops both.
@@ -225,14 +232,14 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 **Next rows:** W-14 remainder (lines per bullet at phone width, with Y-05; number chips) → E-06q after GAS2-31 → W-10 filing queue when the dev build allows; W-08a and W-15's not-filed part wait on a TestFlight build and W-10; then W-08 (dictation into the case: mostly done through `into`; add on-device speech) → W-15 (weekly review) → W-14 → W-13 (PLAN §5 step 12), each from Jaffe plus the subspecialty text (GUIDE.md §5); M-08a (next checklists by ACGME volume); M-17; H-28d; D-32f; D-22; B-29c. M-09 as the owner's TestFlight feedback arrives. Phase C after GAS2-20.
 
 **Owner side, in progress:** GAS2-20 (Anthropic); GAS2-27 (unlabeled frames); the textbook upload. Do not ask.
-**Content review:** `ops/TESTFLIGHT-REVIEW.md` (167 items).
+**Content review:** `ops/TESTFLIGHT-REVIEW.md` (169 items).
 
-## 3. Starting checks (expected 2026-12-09, end of the ninety-seventh run)
+## 3. Starting checks (expected 2026-12-09, end of the ninety-eighth run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 738 of 738 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 745 of 745 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
@@ -251,7 +258,7 @@ npm run eval:board             # 42/42 identifiers, 41/41 procedure words (set 1
 npm run readability            # W-14: 645 pages, 13309 blocks, 0 over 40 words (the test fails on any); Y-05 FK grade all 10.5
 # Y-05 lines (repo root, after export; slow, run in the background): node scripts/line-audit.js expo/dist <blocks.json from npm run readability -- --json> <out.json>  # 643 pages: 5,009 of 13,338 over 2 lines
 cd ..
-python3 scripts/ledger.py summary   # 409 / 698 (9 Dec, 97th run; E-33f, C-03a, C-04a, C-22a, C-29 done)
+python3 scripts/ledger.py summary   # 414 / 711 (9 Dec, 98th run; W-17–W-21 done)
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
@@ -293,6 +300,7 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
 
 ## 6. Lessons learned
 
+- 2026-12-09 (98th): a status notice inside a component that a store change unmounts (the case leaves "now" once it is logged, so the middle tab swaps the case for the toolkit) disappears at once; show the result as a list derived from the stores ("Logged today") rather than as component state. `Button` drops `danger` styling when `subtle` is set (Y-15). New cases default to When: Tomorrow, so a walk that expects today's cases must tap When: Today.
 - 2026-12-09 (97th): RLS tests can run through the connector's `execute_sql`: one transaction that inserts two synthetic `auth.users` rows, `set local role authenticated` and `request.jwt.claims`, asserts in DO blocks, then rolls back; check `plpgsql.check_asserts` is on and that a false assert fails. Grant columns, not tables, to keep `role` out of the resident's reach. A prompt-only change still costs a full connector redeploy (about 30 KB of tool input) plus about $0.025 to re-measure both plan sets.
 - 2026-12-09 (96th): an Edge Function that checks identifiers must check each text separately; joining the plan and setup titles with newlines made "Dr. Patel\nLaparoscopic" read as a name and refused golden plan 0 (fixed, test added). Node's fetch needs `NODE_USE_ENV_PROXY=1` to use the session proxy (`npm run eval:ai` sets it). Save model answers (`--save`) on every paid run: changes to validation or the merge can then be re-scored with `--replay` at no cost. A merge rule tuned on the golden set must be scored on a held-out set too.
 - 2026-12-08 (89th): the W-14 block count moves both ways when a curated checklist replaces a generated one (ureteroscopy −2, cataract −4, retinal +3: 13406 → 13403); check each commit with a worktree before calling a changed count an error.
