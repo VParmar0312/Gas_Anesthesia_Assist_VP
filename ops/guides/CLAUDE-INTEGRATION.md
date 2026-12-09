@@ -26,54 +26,67 @@ text pasted or dictated            Edge Function "llm" (the proxy):         Clau
 
 ## Part 1. Accounts (you, once; about 45 minutes)
 
-**1. Anthropic Console** (GAS2-20, already in progress)
-1. Go to https://console.anthropic.com and sign in with the account you want to own Gas's API use.
-2. Create (or confirm) an organization for Gas; turn on two-factor authentication.
-3. Create two workspaces: **gas-dev** (testing) and **gas-prod** (real users).
-4. Set spend limits per workspace: gas-dev $50 a month; gas-prod sized to D-21 ($5–15 per active user a month; start
-   at $100 a month and raise it as users arrive).
-5. Billing: add a payment method and buy starting credit.
-6. Ask Anthropic (support or sales) for **zero data retention** on gas-prod, saying it is a clinical tool that sends
-   only de-identified text. If it is not available to you, record the standard retention terms in C-16; the design
-   does not depend on it.
-7. Create one API key in **each** workspace. Copy each once into your password manager. Do not paste keys into a
-   chat, an email, a file in the repository or the app.
+Checked against Anthropic's and Supabase's documentation on 9 December 2026 (94th run). Screens move; if a menu name
+differs, the page addresses below still work.
 
-**2. Supabase** (C-02; D-15)
-1. Go to https://supabase.com, sign in, turn on two-factor authentication.
-2. Create two projects: **gas-dev** and **gas-prod** (region close to your users, for example US East).
-3. In each project, Settings → API: note the **Project URL** and the **anon public key** (these two are meant to be
-   public and go into the app). Never copy the **service_role** key anywhere outside Supabase.
-4. Authentication → Providers: turn on Email (one-time code). Sign in with Apple comes with C-05.
+**1. Claude Console (Anthropic; GAS2-20, C-24)**
+1. Go to https://platform.claude.com (the Console's address in Anthropic's current documentation) and sign in
+   with the account that will own Gas's API use. Turn on two-factor authentication.
+2. **Organization.** One Console organization holds Gas. Zero data retention (step 7) is switched on for a whole
+   organization, not a workspace, so keep unrelated projects in a different organization.
+3. **Workspaces** (Settings → Workspaces, platform.claude.com/settings/workspaces → Create workspace): two, named
+   **gas-dev** (sessions' tests and the golden sets) and **gas-prod** (real users). If you already made one "Gas"
+   workspace, rename it to gas-prod or gas-dev and create the other.
+4. **Money.** Settings → Billing: add a card and buy prepaid credit. $25–50 is plenty to start (the dev budget is $50 a
+   month); turn on auto-reload only when users arrive. A new organization starts in the Start tier, whose monthly cap
+   is $500; it rises as you spend.
+5. **Spend limits** (Spend limits, platform.claude.com/spending/spend-limits → Workspace limits → pick the workspace →
+   Set limit): gas-dev $50 a month; gas-prod $100 a month to start (D-21: $5–15 per active user a month; raise it as
+   users arrive). Add an email notification at 80% for each.
+6. **API keys** (API keys page, with the workspace selected): create one key in gas-dev named `gas-dev-proxy` and, when
+   you go live, one in gas-prod named `gas-prod-proxy`. A key is shown once: put it in your password manager. Never
+   paste a key into a chat, an email, a GitHub issue, a file in the repository or the app.
+7. **Zero data retention:** contact Anthropic's sales team (from the Console's help menu or the sales page) and ask
+   for ZDR on the Gas organization: a free clinical education and case-logging app that sends only text
+   de-identified on the device. A HIPAA business associate agreement is not needed, because no PHI is sent (D-07);
+   mention that you may want one later. If ZDR is not offered, write the standard terms into C-16; the design works
+   either way.
 
-**3. Supabase command line on your Mac**
+**2. Supabase (C-02; D-15)**
+1. Go to https://supabase.com/dashboard, sign in, turn on two-factor authentication (Account → Security).
+2. **Organization:** one free organization named Gas is enough for now.
+3. **Projects:** New project → **gas-dev**, then **gas-prod**. Region: East US (North Virginia). Generate a strong
+   database password and keep it in your password manager (sessions do not need it).
+4. **Keys:** each project's Connect dialog (or Project Settings → API Keys) shows a **publishable key**
+   (`sb_publishable_…`) and a **secret key** (`sb_secret_…`). Use these, not the older `anon` and `service_role` keys,
+   which Supabase is retiring in early 2027. The publishable key and the Project URL are public: they go into the app.
+   The secret key never leaves Supabase.
+5. **Sign-in:** Authentication → Sign In / Providers → Email: on, with email one-time codes. Sign in with Apple comes
+   with C-05.
+6. **The Anthropic key, inside Supabase:** Edge Functions → Secrets (in gas-dev): Name `ANTHROPIC_API_KEY`, Value the
+   gas-dev key → Save. Later, the same in gas-prod with the gas-prod key. The proxy (C-14) reads it there; nothing else
+   ever sees it.
 
-```bash
-brew install supabase/tap/supabase
-```
+## Part 2. What to send to a session (you; 5 minutes)
 
-```bash
-supabase login
-```
+**In chat (these are not secrets):**
+- "Anthropic done": the workspace names, the spend limits you set, and whether ZDR was requested or granted.
+- For each Supabase project: the **project ref** (the word in its URL, `https://<ref>.supabase.co`), the **Project
+  URL** and the **publishable key**.
 
-## Part 2. Store the key where only the proxy can read it (you; 5 minutes)
+**Through the session's secure credential form (never in chat):** ask the session to open it; you paste the value
+into the form, and the session never sees it.
+- **Anthropic gas-dev key, for host `api.anthropic.com`.** Lets sessions run the golden test sets and measure accuracy
+  and cost (E-26, E-31) before any AI feature is on. Never the gas-prod key.
+- **Supabase personal access token, for host `api.supabase.com`** (Account → Access Tokens → Generate new token, named
+  `claude-sessions`). Lets sessions create tables, deploy the proxy and check logs on gas-dev. It reaches every project
+  in your Supabase account, so revoke it any time on that page; if you would rather keep prod changes to yourself,
+  deploy to gas-prod from your Mac (Part 4).
 
-From the repository folder on your Mac (after a session has added `supabase/` to the repo, row C-14):
+The form stores each value on the cloud environment, which sends it only to that host. Both keys can be revoked and
+replaced at any time without a code change.
 
-```bash
-cd ~/Developer/Gas_Anesthesia_Assist_VP
-```
-
-```bash
-supabase link --project-ref <your gas-dev project ref>
-```
-
-```bash
-supabase secrets set ANTHROPIC_API_KEY=<paste the gas-dev key here, in your own terminal only>
-```
-
-Repeat with the gas-prod project and the gas-prod key when you are ready for real users. (Alternative: in the cloud
-session, a session can ask for the key through its secure credential form; it never sees the value.)
+**Optional, on your Mac** (only if you deploy yourself): `brew install supabase/tap/supabase`, then `supabase login`.
 
 ## Part 3. What sessions build (no action from you)
 
@@ -93,20 +106,21 @@ back to the on-device rules offline or when the proxy is unavailable.
 
 ## Part 4. Deploy and connect the app (you; 15 minutes)
 
-1. Deploy the proxy (after C-14 lands on `main`):
+1. Deploy the proxy (after C-14 lands on `main`). A session with the access token from Part 2 does this for gas-dev;
+   from your Mac:
 
 ```bash
 supabase functions deploy llm --project-ref <gas-dev ref>
 ```
 
-2. Give the app the project's public URL and anon key through EAS (public values, not secrets):
+2. Give the app the project's public URL and publishable key through EAS (public values, not secrets):
 
 ```bash
 eas env:create --name EXPO_PUBLIC_SUPABASE_URL --value <gas-dev Project URL> --environment development --visibility plaintext
 ```
 
 ```bash
-eas env:create --name EXPO_PUBLIC_SUPABASE_ANON_KEY --value <gas-dev anon key> --environment development --visibility plaintext
+eas env:create --name EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY --value <gas-dev publishable key> --environment development --visibility plaintext
 ```
 
    Repeat for `preview` and `production` with the gas-prod values when you go live.
@@ -140,9 +154,11 @@ repeated input cost. The Console's usage page and the spend limits are your safe
 
 ## Checklist
 
-- [ ] Anthropic: organization, 2FA, gas-dev and gas-prod workspaces, spend limits, keys in your password manager,
-      zero-data-retention request sent (GAS2-20)
-- [ ] Supabase: gas-dev and gas-prod projects, 2FA, Email sign-in on (C-02)
-- [ ] Supabase CLI installed and logged in
-- [ ] `ANTHROPIC_API_KEY` set as a Supabase secret in gas-dev (after C-14)
+- [ ] Anthropic: organization, 2FA, gas-dev and gas-prod workspaces, credit bought, spend limits, keys in your
+      password manager, zero-data-retention request sent (GAS2-20)
+- [ ] Supabase: gas-dev and gas-prod projects, 2FA, Email one-time codes on (C-02)
+- [ ] `ANTHROPIC_API_KEY` saved in gas-dev's Edge Function secrets
+- [ ] Sent in chat: workspace names, limits, ZDR status; each project's ref, URL and publishable key
+- [ ] Through the credential form: the gas-dev Anthropic key (api.anthropic.com) and a Supabase access token
+      (api.supabase.com)
 - [ ] Proxy deployed; EAS environment variables set; a build signed in and tested with a synthetic plan

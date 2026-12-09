@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-09, ninety-third run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-09, ninety-fourth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -45,6 +45,13 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 (`ops/audits/2026-12-07-plugin-audit.md`). New rows: B-37–B-42 (performance; before numbers in each row), L-18–L-26
 (security; high: L-18 de-identifier name shapes, L-20 app lock before the persistent ACGME session). Review notes in
 `ops/THREAT-MODEL.md` §5. Rerun `ops/prompts/PLUGIN-AUDIT.md` in a new session once the plugins show.
+
+**Ninety-fourth run (9 Dec; owner input "please continue", then a request for exact Claude Console and Supabase steps; no feedback issues):**
+- M-08c: knee arthroscopy and ACL reconstruction curated (17 items each; Jaffe 6e 10.5 with Barash 9e ch 51, registered as `barash9-ch51`; c2ad39c). Each has one difference with an adopted view: a short-acting chloroprocaine spinal for outpatient arthroscopy (Gebhardt 2018, Wesselink 2022) and the adductor canal block for ACL (Smith 2020, Fernandez 2025). 27 curated checklists; M-18 at 52 of 83; floor 52.
+- C-27 guide rechecked against Anthropic and Supabase docs (9 Dec 2026) and made more specific: Console at platform.claude.com; ZDR is per organization; Start tier capped at $500 a month; Supabase publishable and secret keys replace anon and service_role (retired early 2027), so the EAS variable is now `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`; the Anthropic key goes into the dashboard's Edge Function secrets; new Part 2 says what the owner sends in chat (non-secret values) and what through the credential form (gas-dev key for api.anthropic.com, a Supabase access token for api.supabase.com). C-14 should read the publishable key name.
+- Lesson: the guard test reads only preop, room, airway, maintenance, postop and concerns; a Jaffe number that lives only in `procedure` or `positioning` (pain score, table angle) fails it. Rephrase without the number rather than widen the test.
+- Readability fell 13407 → 13377 blocks because a curated list replaces the longer generated checklist in the count.
+- Checks: 697/697 tests, e2e 12/12, readability 645 pages 13377 blocks 0 over 40 words, web export, render check of knee arthroscopy and ACL with every new citation, 0 errors; npm audit 25 (20 moderate, 5 high), unchanged.
 
 **Ninety-third run (9 Dec; owner input "please continue", no feedback issues):**
 - M-18 at 50 of 81 (be8df71, 66212c3, 27c25d6): eight more adopted views with nine more PubMed-checked papers: intrathecal morphine dose for THA and hip fracture (Gonvers 2021), which hip block (PROSPECT THA 2021), tube or LMA for tonsillectomy (Khoury 2024), CEA indications (CREST-2, 2026), induction with airway risk (Ramgolam 2018, Porter 2020), cord monitoring (Velur 2026), cystoscopy topical vs regional (Aaronson 2009). Test floor 50.
@@ -197,12 +204,12 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 **Owner side, in progress:** GAS2-20 (Anthropic); GAS2-27 (unlabeled frames); the textbook upload. Do not ask.
 **Content review:** `ops/TESTFLIGHT-REVIEW.md` (157 items).
 
-## 3. Starting checks (expected 2026-12-08, end of the ninety-first run)
+## 3. Starting checks (expected 2026-12-09, end of the ninety-fourth run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 695 of 695 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 697 of 697 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
@@ -217,10 +224,10 @@ npm run eval:board             # 42/42 identifiers, 41/41 procedure words (set 1
 # negation set (E-06o): tests/negation-golden.test.ts, 24 of 24 all fields (tuned; first run 6 of 24; one answer changed by E-06p)
 # negation held-out set (E-06p): tests/fixtures/negation-heldout.json, 24 of 24 (tuned; first run 6 of 24)
 # plan-form fill (W-07): tests/plan-form-golden.test.ts, set 1 16/16, held-out 9/12 (first run 8/12), held-out 2 15/16 (first run 13/16)
-npm run readability            # W-14: 645 pages, 13407 blocks, 0 over 40 words (the test fails on any); Y-05 FK grade all 10.5
+npm run readability            # W-14: 645 pages, 13377 blocks, 0 over 40 words (the test fails on any); Y-05 FK grade all 10.5
 # Y-05 lines (repo root, after export; slow, run in the background): node scripts/line-audit.js expo/dist <blocks.json from npm run readability -- --json> <out.json>  # 643 pages: 5,009 of 13,338 over 2 lines
 cd ..
-python3 scripts/ledger.py summary   # 397 / 681 (9 Dec, 93rd run; M-08c and M-18 in progress)
+python3 scripts/ledger.py summary   # 397 / 681 (9 Dec, 94th run; M-08c and M-18 in progress)
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
