@@ -504,7 +504,22 @@ export type MergedBuild = {
   calculators: CaseBuild["calculators"];
   attendingPrefs: CaseBuild["attendingPrefs"];
   questions: CaseBuild["questions"];
+  /** Where the model disagreed with a value the rules read from an explicit number or word (kept for evaluation). */
+  conflicts: {
+    field: BuildField;
+    rules: string | string[];
+    model: string | string[];
+  }[];
 };
+
+/** Fields the rules read from an explicit number or word; the model never overrides them. */
+const RULES_READ = new Set<BuildField>([
+  "ageBand",
+  "asa",
+  "emergency",
+  "weightKg",
+  "heightCm",
+]);
 
 const LIST_FIELDS = new Set<BuildField>([
   "anesthesia",
@@ -552,13 +567,16 @@ const QUESTION: Partial<Record<BuildField, string>> = {
 };
 
 /**
- * Rules win. The model fills only what the rules left empty; where both found a different value for a field that
- * decides the log (anesthesia, age band, ASA, category, weight, height, attending), the resident gets a question with
- * both answers instead of either one being applied.
+ * Rules win. The model fills only what the rules left empty. Where both found a value: for a list (anesthesia, airway,
+ * lines, monitoring) a model subset keeps the rules' list and a model superset adds the extras as suggested; a value
+ * the rules read from an explicit number or word (age band, ASA, emergency, weight, height) stands, and the model's
+ * other answer is recorded in `conflicts`; for category, attending and any other list that overlaps neither way, the
+ * resident gets a question with both answers. (Changed in run 96 after the first golden run, ops/evals/ai-spend.md.)
  */
 export function mergeWithRules(p: ParsedPlan, b: CaseBuild): MergedBuild {
   const fields = rulesFields(p);
   const questions: CaseBuild["questions"] = [];
+  const conflicts: MergedBuild["conflicts"] = [];
   const byField = new Map<BuildField, CaseBuild["fields"]>();
   for (const f of b.fields)
     byField.set(f.field, [...(byField.get(f.field) ?? []), f]);
@@ -575,9 +593,33 @@ export function mergeWithRules(p: ParsedPlan, b: CaseBuild): MergedBuild {
       fields[k] = model;
       continue;
     }
-    const a = [have.value].flat().map(norm).sort().join("|");
-    const c = [model.value].flat().map(norm).sort().join("|");
-    if (a !== c && QUESTION[k]) {
+    const a = [have.value].flat().map(norm);
+    const c = [model.value].flat().map(norm);
+    if (a.length === c.length && a.every((x) => c.includes(x))) continue;
+    if (LIST_FIELDS.has(k)) {
+      // The model leaving out a technique the rules found in the plan's words is not a disagreement.
+      if (c.every((x) => a.includes(x))) continue;
+      // The model found more: the rules' values stand and the extras are added as suggested.
+      if (a.every((x) => c.includes(x))) {
+        const extra = [model.value].flat().filter((x) => !a.includes(norm(x)));
+        fields[k] = {
+          value: [...[have.value].flat(), ...extra],
+          evidence: `${have.evidence}; ${model.evidence}`,
+          from: "suggested",
+        };
+        continue;
+      }
+    }
+    if (RULES_READ.has(k)) {
+      // Read by the rules from an explicit number or word ("64 yo", "ASA 3", "82 kg"): the rules stand.
+      conflicts.push({
+        field: k,
+        rules: have.value,
+        model: model.value,
+      });
+      continue;
+    }
+    if (QUESTION[k]) {
       delete fields[k];
       questions.push({
         field: k,
@@ -615,6 +657,7 @@ export function mergeWithRules(p: ParsedPlan, b: CaseBuild): MergedBuild {
     calculators: b.calculators,
     attendingPrefs: b.attendingPrefs,
     questions: questions.slice(0, LIMITS.questions),
+    conflicts,
   };
 }
 

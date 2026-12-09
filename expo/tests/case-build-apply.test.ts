@@ -50,6 +50,7 @@ const build = (over: Partial<MergedBuild> = {}): MergedBuild => ({
     },
   ],
   questions: [],
+  conflicts: [],
   ...over,
 });
 

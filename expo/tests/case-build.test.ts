@@ -269,15 +269,57 @@ test("E-33a: the rules win; the model fills blanks, marked suggested", () => {
   });
 });
 
-test("E-33a: a disagreement on a log field becomes a question with both answers", () => {
+test("E-33a: a value the rules read from the plan stands; the model's other answer is only recorded", () => {
   const m = mergeWithRules(parsed, {
     ...good,
     fields: [{ field: "asa", value: "3", evidence: "ASA 2" }],
   });
-  assert.equal(m.fields.asa, undefined);
-  assert.deepEqual(m.questions, [
-    { field: "asa", question: "ASA class?", options: ["2", "3"] },
+  assert.equal(m.fields.asa?.value, "2");
+  assert.equal(m.fields.asa?.from, "rules");
+  assert.deepEqual(m.questions, []);
+  assert.deepEqual(m.conflicts, [{ field: "asa", rules: "2", model: "3" }]);
+});
+
+test("E-33a: anesthesia: a model subset keeps the rules, a superset adds, a different set asks", () => {
+  // Synthetic: the rules find spinal and the block.
+  const p = parsePlanText(
+    "hip fracture, fascia iliaca block then spinal, ASA 3",
+    [],
+  );
+  assert.deepEqual(p.fields.anesthesia, [
+    "Spinal",
+    "Peripheral nerve block, single shot",
   ]);
+  const one = (value: string, evidence: string) => ({
+    field: "anesthesia" as const,
+    value,
+    evidence,
+  });
+  const subset = mergeWithRules(p, {
+    ...good,
+    fields: [one("Spinal", "spinal")],
+  });
+  assert.deepEqual(subset.fields.anesthesia?.value, p.fields.anesthesia);
+  assert.equal(subset.fields.anesthesia?.from, "rules");
+  const superset = mergeWithRules(p, {
+    ...good,
+    fields: [
+      one("Spinal", "spinal"),
+      one("Peripheral nerve block, single shot", "fascia iliaca block"),
+      one("MAC / sedation", "then"),
+    ],
+  });
+  assert.deepEqual(superset.fields.anesthesia?.value, [
+    ...p.fields.anesthesia!,
+    "MAC / sedation",
+  ]);
+  assert.equal(superset.fields.anesthesia?.from, "suggested");
+  const other = mergeWithRules(p, {
+    ...good,
+    fields: [one("General", "hip fracture")],
+  });
+  assert.equal(other.fields.anesthesia, undefined);
+  assert.deepEqual(other.questions[0].field, "anesthesia");
 });
 
 test("E-33a: the model can narrow the rules' setups but not replace a single match", () => {
