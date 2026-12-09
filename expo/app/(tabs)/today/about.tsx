@@ -175,6 +175,12 @@ function SettingsForm() {
           setMessage("Local notes saved.");
         }}
       />
+      <Heading>Account</Heading>
+      <Button
+        subtle
+        title="Account (optional): sign in with an email code"
+        onPress={() => router.push("/account")}
+      />
       <Heading>Export & recovery</Heading>
       <Notice>
         Exports may contain sensitive information entered by the user. Review
