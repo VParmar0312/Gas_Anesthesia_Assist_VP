@@ -1,0 +1,205 @@
+/**
+ * D-55 (owner, 9 Dec 2026): the middle tab opens the case the resident is working now, and the case page carries what
+ * the room needs. Pure functions over the stores, no clinical content of their own:
+ * - W-17 which case is "now" (today's unlogged case touched last; else tomorrow's, for the night-before prep);
+ * - W-18 and W-20 logging one case, or every unlogged case through today, into the case log in one tap;
+ * - W-19 case notes, de-identified on the device before they are kept (D-07);
+ * - W-21 the drugs a case names and the library pages its setups link to (Gas's own pages only).
+ */
+import { AcgmeCase, caseProblems } from "./acgme/caseModel";
+import { cleanPrivateFields, staffNames } from "./acgme/quickLog";
+import type { Entry } from "./catalog";
+import type { GasCase } from "./caseWorkspace";
+import { deidentify, Finding } from "../utils/deidentify";
+
+const addDays = (d: string, n: number) => {
+  const t = new Date(`${d}T12:00:00Z`);
+  t.setUTCDate(t.getUTCDate() + n);
+  return t.toISOString().slice(0, 10);
+};
+
+const open = (c: GasCase) => !c.loggedAt && !c.filedAt;
+const byTouched = (a: GasCase, b: GasCase) =>
+  b.updatedAt.localeCompare(a.updatedAt);
+
+/**
+ * W-17: the case the middle tab opens. Today's unlogged cases come first, the one touched last on top (the case in
+ * the room is the one being ticked); with none left today, tomorrow's (the evening before). `others` are the rest of
+ * today's and tomorrow's unlogged cases for a one-tap switch.
+ */
+export function currentCase(
+  cases: GasCase[],
+  today: string,
+): { current?: GasCase; others: GasCase[] } {
+  const tomorrow = addDays(today, 1);
+  const todays = cases
+    .filter((c) => open(c) && c.draft.date === today)
+    .sort(byTouched);
+  const tomorrows = cases
+    .filter((c) => open(c) && c.draft.date === tomorrow)
+    .sort(byTouched);
+  const all = [...todays, ...tomorrows];
+  return { current: all[0], others: all.slice(1) };
+}
+
+/** W-20: cases dated today or earlier that are not in the case log yet, oldest first. */
+export function toLogThroughToday(cases: GasCase[], today: string): GasCase[] {
+  return cases
+    .filter((c) => open(c) && c.draft.date <= today)
+    .sort(
+      (a, b) =>
+        a.draft.date.localeCompare(b.draft.date) ||
+        a.createdAt.localeCompare(b.createdAt),
+    );
+}
+
+export interface LogResult {
+  cases: GasCase[];
+  log: AcgmeCase[];
+  /** Cases added to the log by this call (a case already in the log by caseId is marked logged, not added twice). */
+  logged: number;
+  /** Logged cases that still owe ACGME fields, named in words (Capnolog's "To finish"). */
+  owed: { id: string; title: string; owed: string[] }[];
+}
+
+/**
+ * W-18, W-20: put cases into the case log. The private label and note are de-identified again (D-07, as the board
+ * does), the case keeps its draft, and `loggedAt` marks it so it waits in the background for File all ready (W-10).
+ * Incomplete cases are logged too, with what they owe, exactly as Save incomplete does on the quick log.
+ */
+export function logCases(
+  cases: GasCase[],
+  log: AcgmeCase[],
+  ids: string[],
+  now: Date,
+): LogResult {
+  const want = new Set(ids);
+  const at = now.toISOString();
+  const nextLog = [...log];
+  const owed: LogResult["owed"] = [];
+  let logged = 0;
+  const nextCases = cases.map((c) => {
+    if (!want.has(c.id) || !open(c)) return c;
+    const draft = { ...c.draft } as AcgmeCase;
+    delete draft.reconcile;
+    const clean = cleanPrivateFields(draft, staffNames(nextLog, draft)).case;
+    if (!nextLog.some((x) => x.caseId === clean.caseId)) {
+      nextLog.push(clean);
+      logged += 1;
+    }
+    const missing = caseProblems(clean);
+    if (missing.length)
+      owed.push({
+        id: c.id,
+        title: c.draft.procedure ?? "Case",
+        owed: missing,
+      });
+    return {
+      ...c,
+      draft: clean,
+      loggedAt: at,
+      updatedAt: at,
+      history: [
+        ...c.history,
+        {
+          at,
+          input: "manual" as const,
+          added: missing.length
+            ? `logged; still owed: ${missing.join(", ").toLowerCase()}`
+            : "logged; ready to file",
+        },
+      ],
+    };
+  });
+  return { cases: nextCases, log: nextLog, logged, owed };
+}
+
+/** Notes are kept short enough to read on the case page; longer text belongs in the plan. */
+export const MAX_NOTES = 2000;
+
+/** W-19: the resident's notes on the case, de-identified on the device before they are kept (D-07). */
+export function setCaseNotes(
+  c: GasCase,
+  text: string,
+  keepNames: string[],
+  now: Date,
+): { case: GasCase; removed: Finding[] } {
+  const r = deidentify(text.slice(0, MAX_NOTES), keepNames);
+  const notes = r.clean.trim();
+  return {
+    case: {
+      ...c,
+      notes: notes || undefined,
+      updatedAt: now.toISOString(),
+    },
+    removed: r.findings,
+  };
+}
+
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** Drug names to look for: the title without its parenthesis, and brand or short names of four letters or more. */
+function drugNames(e: Entry): string[] {
+  const title = e.title.replace(/\s*\(.*\)\s*/g, " ").trim();
+  return [title, ...e.aliases].filter((n) => n.length >= 4);
+}
+
+/**
+ * W-21: the drugs this case's checklist, plan and notes name, matched as whole words against Gas's drug pages, in the
+ * order they first appear. A drug with both a 2.0 card and a v1 monograph shows once (the first in the catalog).
+ */
+export function caseDrugs(c: GasCase, entries: Entry[], limit = 12): Entry[] {
+  const text = [
+    ...c.checklist.map((i) => i.text),
+    c.planText ?? "",
+    c.notes ?? "",
+  ].join("\n");
+  const found: { at: number; e: Entry; key: string }[] = [];
+  const seen = new Set<string>();
+  for (const e of entries) {
+    if (e.kind !== "drug") continue;
+    let at = -1;
+    for (const n of drugNames(e)) {
+      const m = new RegExp(`\\b${escape(n)}\\b`, "i").exec(text);
+      if (m && (at < 0 || m.index < at)) at = m.index;
+    }
+    const key = e.title
+      .replace(/\s*\(.*\)\s*/g, "")
+      .trim()
+      .toLowerCase();
+    if (at >= 0 && !seen.has(key)) {
+      seen.add(key);
+      found.push({ at, e, key });
+    }
+  }
+  return found
+    .sort((a, b) => a.at - b.at)
+    .slice(0, limit)
+    .map((f) => f.e);
+}
+
+/**
+ * W-21: pages the case's setups link to (blocks, tools, scores, physiology, other setups), in the setups' own order,
+ * without drugs (caseDrugs lists those) and without the setups themselves.
+ */
+export function caseReading(
+  c: GasCase,
+  entries: Entry[],
+  related: (setupId: string) => string[],
+  limit = 10,
+): Entry[] {
+  const byId = new Map(entries.map((e) => [e.id, e]));
+  const out: Entry[] = [];
+  for (const s of c.setupIds)
+    for (const id of related(s)) {
+      const e = byId.get(id);
+      if (
+        e &&
+        e.kind !== "drug" &&
+        !c.setupIds.includes(id) &&
+        !out.includes(e)
+      )
+        out.push(e);
+    }
+  return out.slice(0, limit);
+}

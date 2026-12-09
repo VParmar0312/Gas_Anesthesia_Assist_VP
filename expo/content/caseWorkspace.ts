@@ -78,6 +78,8 @@ export interface GasCase {
   planText?: string;
   /** W-07: the plan form (sections with chips and notes), de-identified. */
   planForm?: PlanForm;
+  /** W-19 (D-55): the resident's own notes on the case, de-identified on the device before they are kept. */
+  notes?: string;
   checklist: CaseItem[];
   status: CaseStatus;
   /** Set when the draft has been saved to the case log (acgmeCaseStore) and when it was filed after read-back. */
@@ -235,6 +237,7 @@ export function isGasCases(v: unknown): v is GasCase[] {
         isAcgmeCases([c.draft]) &&
         (c.planText === undefined || typeof c.planText === "string") &&
         (c.planForm === undefined || isPlanForm(c.planForm)) &&
+        (c.notes === undefined || typeof c.notes === "string") &&
         Array.isArray(c.checklist) &&
         c.checklist.every(
           (i: CaseItem) =>
