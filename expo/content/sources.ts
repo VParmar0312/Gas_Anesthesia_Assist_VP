@@ -2335,3 +2335,43 @@ sources["lit-harter1998"] = {
   scope:
     "256 fasted surgical patients without gastroesophageal disease: high-volume, low-pH gastric contents in 27% of obese vs 42% of lean patients (M-18, D-52)",
 };
+sources["lit-pivetta2026"] = {
+  id: "lit-pivetta2026",
+  title:
+    "Pivetta HB, Almeida AO, Miranda RL, et al. Awake versus deep airway device removal in pediatric tonsillectomy: a systematic review and meta-analysis. Braz J Anesthesiol 2026;76(6):844840. PMID 42855124",
+  version: "Pivetta et al., Braz J Anesthesiol 2026",
+  url: "https://doi.org/10.1016/j.bjane.2026.844840",
+  checked: "2026-12-09",
+  scope:
+    "7 studies (6 RCTs), 1571 children: deep removal raised airway obstruction (RR 1.82) and lowered cough (RR 0.57); laryngospasm no different (RR 0.99); LMA and tube alike (M-18, D-52)",
+};
+sources["lit-feray2022"] = {
+  id: "lit-feray2022",
+  title:
+    "Feray S, Lubach J, Joshi GP, Bonnet F, Van de Velde M; PROSPECT Working Group of the European Society of Regional Anaesthesia and Pain Therapy. PROSPECT guidelines for video-assisted thoracoscopic surgery: a systematic review and procedure-specific postoperative pain management recommendations. Anaesthesia 2022;77(3):311–325. PMID 34739134",
+  version: "PROSPECT VATS, Anaesthesia 2022",
+  url: "https://doi.org/10.1111/anae.15609",
+  checked: "2026-12-09",
+  scope:
+    "69 RCTs: acetaminophen and NSAID or COX-2 inhibitor; paravertebral or erector spinae plane block first choice, serratus anterior second; dexmedetomidine when blocks cannot be given; opioids as rescue (M-18, D-52)",
+};
+sources["lit-tong2018"] = {
+  id: "lit-tong2018",
+  title:
+    "Tong QJ, Lim YC, Tham HM. Comparing adductor canal block with local infiltration analgesia in total knee arthroplasty: a prospective, blinded and randomized clinical trial. J Clin Anesth 2018;46:39–43. PMID 29414612",
+  version: "Tong et al., J Clin Anesth 2018",
+  url: "https://doi.org/10.1016/j.jclinane.2018.01.014",
+  checked: "2026-12-09",
+  scope:
+    "40 knee arthroplasties under spinal: adductor canal block with 30 mL 0.5% ropivacaine vs local infiltration; 24-h morphine median 6 vs 17.5 mg; no difference in quadriceps strength or function tests (M-18, D-52)",
+};
+sources["lit-davidson2015"] = {
+  id: "lit-davidson2015",
+  title:
+    "Davidson AJ, Morton NS, Arnup SJ, et al. Apnea after awake regional and general anesthesia in infants: the General Anesthesia compared to Spinal anesthesia study—comparing apnea and neurodevelopmental outcomes, a randomized controlled trial. Anesthesiology 2015;123(1):38–54. PMID 26001033",
+  version: "GAS trial, Anesthesiology 2015",
+  url: "https://doi.org/10.1097/ALN.0000000000000709",
+  checked: "2026-12-09",
+  scope:
+    "722 infants up to 60 weeks postmenstrual age, inguinal herniorrhaphy: apnea 0–12 h 3% regional vs 4% GA; 0–30 min 1% vs 3%; prematurity the strongest predictor (96% of apneas); monitor all ex-premature infants (M-18, D-52)",
+};

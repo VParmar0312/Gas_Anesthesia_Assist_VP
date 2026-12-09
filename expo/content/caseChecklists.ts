@@ -549,6 +549,11 @@ const tka: CaseChecklist = {
       detail:
         "Hadzic 2e ch 33E: 5–10 mL for a saphenous block; knee arthroplasty uses a more proximal approach and a larger volume, which can spread to the quadriceps branches and weaken the leg. Jaffe 6e 10.5: 30 mL 0.5% ropivacaine with epinephrine, then 0.2% at 10 mL/h.",
       sources: [H33E, J105],
+      adopted: {
+        text: "About 30 mL 0.5% ropivacaine, as Jaffe gives; check quadriceps strength before walking, since a large proximal injection can reach its nerves.",
+        why: "In a blinded trial of 40 knee arthroplasties, 30 mL 0.5% ropivacaine in the adductor canal cut 24-h morphine against local infiltration (median 6 vs 17.5 mg) with no difference in quadriceps strength or mobility tests.",
+        sources: ["jaffe6-10.5", "hadzic2-ch33e", "lit-tong2018"],
+      },
     },
   ],
 };
@@ -1690,6 +1695,11 @@ const vats: CaseChecklist = {
       detail:
         "Jaffe 6e 5.0: intercostal or multilevel paravertebral blocks, paravertebral or epidural catheters for compromised patients, likely conversion or decortication, and intrapleural bupivacaine. M&M 7e ch 25 adds erector spinae blocks, liposomal bupivacaine and wound catheters, and notes that antithrombotic drugs increasingly rule out epidurals.",
       sources: [J50, MM25],
+      adopted: {
+        text: "Paravertebral or erector spinae plane block first, serratus anterior plane block second, on top of acetaminophen and an NSAID; opioids for rescue only.",
+        why: "The PROSPECT review of 69 trials after VATS recommends basic analgesia plus a paravertebral or erector spinae plane block as first choice and a serratus anterior block as second.",
+        sources: ["mm7-ch25", "jaffe6-5.0", "lit-feray2022"],
+      },
     },
   ],
 };
@@ -1878,6 +1888,11 @@ const tonsillectomy: CaseChecklist = {
       detail:
         "Jaffe 6e 3.0: awake once following commands; deep in the tonsillar position for small children, not routine in adults. Jaffe 6e 12.3: awake or deep. M&M 7e ch 42: deep lowers laryngospasm and coughing, but awake is generally preferred to reduce aspiration.",
       sources: [J30, J123, MM42],
+      adopted: {
+        text: "Either is acceptable, as Jaffe gives: deep removal means less coughing but more airway obstruction afterward, and no difference in laryngospasm.",
+        why: "A 2026 meta-analysis of seven studies (1571 children, mostly tonsillectomy) found deep removal cut cough (RR 0.57) and raised airway obstruction (RR 1.82), with laryngospasm unchanged (RR 0.99).",
+        sources: ["jaffe6-12.3", "mm7-ch42", "lit-pivetta2026"],
+      },
     },
     {
       topic: "Overnight admission",
@@ -2726,6 +2741,11 @@ const pediatricHernia: CaseChecklist = {
       detail:
         "Jaffe 6e 12.5: awake spinal is a rarer option for ex-preterm infants at high apnea risk. M&M 7e ch 42: used in some centers for infraumbilical surgery in neonates and infants; little hypotension, and the IV can go in the foot after the block.",
       sources: [J125, MM42],
+      adopted: {
+        text: "An awake spinal is a reasonable option for infant hernia repair: it lowers early apnea, but ex-premature infants still need monitoring afterward.",
+        why: "In the GAS trial (722 infants), apnea in the first 30 min was 1% after awake regional vs 3% after GA; by 12 h rates were similar (3% vs 4%), and 96% of apneas were in premature infants.",
+        sources: ["mm7-ch42", "jaffe6-12.5", "lit-davidson2015"],
+      },
     },
   ],
 };
