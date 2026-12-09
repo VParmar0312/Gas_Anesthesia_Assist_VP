@@ -15,6 +15,7 @@ import {
 } from "../content/ai/caseBuild";
 import { parsePlanText } from "../content/acgme/parsePlan";
 import { toolDefinitions } from "../content/tools";
+import { callCost } from "../content/ai/pricing";
 
 // Synthetic plan (no real patient).
 const TEXT =
@@ -325,4 +326,16 @@ test("E-33a: the merged build scores as an E-09 prediction", () => {
     setupIds: ["setup-lap-chole"],
     attending: "Patel",
   });
+});
+
+test("E-33d: call cost follows ADR-005 prices, and an unknown model is priced high", () => {
+  const u = {
+    input_tokens: 1_000_000,
+    output_tokens: 1_000_000,
+    cache_read_input_tokens: 1_000_000,
+    cache_creation_input_tokens: 1_000_000,
+  };
+  assert.equal(callCost("claude-haiku-5-5", u).toFixed(3), "0.735");
+  assert.equal(callCost("claude-sonnet-5-5", u).toFixed(3), "14.600");
+  assert.equal(callCost("some-new-model", u).toFixed(3), "14.600");
 });

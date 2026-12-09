@@ -71,8 +71,9 @@ export function checkInput(data: CaseBuildData, body: unknown): InputCheck {
   const effort = b.effort === undefined ? "low" : b.effort;
   if (effort !== "low" && effort !== "medium")
     return { ok: false, status: 400, error: "effort not allowed" };
-  const titles = (candidates as Candidate[]).map((c) => c.title).join("\n");
-  if (findIdentifiers(`${clean}\n${titles}`, staff as string[]).length)
+  // Each text is checked on its own: joined, a name at the end of the plan runs into the first title.
+  const texts = [clean, ...(candidates as Candidate[]).map((c) => c.title)];
+  if (texts.some((t) => findIdentifiers(t, staff as string[]).length))
     return { ok: false, status: 422, error: "identifiers found; de-identify on the device first" };
   return {
     ok: true,

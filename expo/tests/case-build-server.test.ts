@@ -85,6 +85,18 @@ test("E-33c: the server refuses identifiers, unknown setups and models, and over
   }
 });
 
+test("E-33c: a staff name at the end of the plan does not run into the first title", async () => {
+  const { checkInput } = await server();
+  const r = checkInput(data, {
+    clean: "lap chole, GETA with Dr. Patel",
+    staff: ["Patel"],
+    candidates: [
+      { id: "setup-lap-chole", title: "Laparoscopic cholecystectomy" },
+    ],
+  });
+  assert.equal(r.ok, true);
+});
+
 test("E-33c: every setup title fits the server's candidate rules", async () => {
   const { checkInput } = await server();
   for (const s of caseSetups) {

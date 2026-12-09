@@ -1,0 +1,183 @@
+/**
+ * E-33d (D-09, D-53): scores the AI case builder on the plan golden set through the gas-dev Edge Function, with a
+ * dollar cap. Every call's tokens and cost are added up; the run stops before a call once the cap is reached, and one
+ * row is appended to ops/evals/ai-spend.md. Golden plans are synthetic (tests/fixtures/plan-golden.json).
+ *
+ *   npm run eval:ai -- --limit 3                 smoke test (Haiku, effort low)
+ *   npm run eval:ai -- --limit 52 --max-usd 0.50 full set
+ *   flags: --model claude-sonnet-5-5, --effort medium, --url <function url>, --offset N
+ *
+ * The cloud session's proxy adds the gas-dev evaluation token to requests for that host; elsewhere set
+ * GAS_EVAL_TOKEN. The function's prompt fingerprint must match this repository or the run stops before scoring.
+ */
+import { createHash } from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import {
+  buildPrediction,
+  CASE_BUILD_MODELS,
+  CASE_BUILD_PROMPT_VERSION,
+  caseBuildSchema,
+  mergeWithRules,
+  readResponse,
+  setupCandidates,
+  setupTitle,
+  systemPrompt,
+  validateCaseBuild,
+  type Dropped,
+} from "../content/ai/caseBuild";
+import { callCost, type Usage } from "../content/ai/pricing";
+import { parsePlanText } from "../content/acgme/parsePlan";
+import {
+  evaluatePlans,
+  formatReport,
+  GoldenPlan,
+  PlanPrediction,
+} from "../content/acgme/planEval";
+import { rulesExtractor } from "../content/acgme/planExtractors";
+
+const arg = (name: string, fallback: string) => {
+  const i = process.argv.indexOf(`--${name}`);
+  return i > 0 && process.argv[i + 1] ? process.argv[i + 1] : fallback;
+};
+const model = arg("model", CASE_BUILD_MODELS.first);
+const effort = arg("effort", "low");
+const limit = Number(arg("limit", "3"));
+const offset = Number(arg("offset", "0"));
+const maxUsd = Number(arg("max-usd", "1.00"));
+const url = arg(
+  "url",
+  "https://ahcrfvhhxblbvpfqkjov.supabase.co/functions/v1/case-build",
+);
+
+const localHash = createHash("sha256")
+  .update(systemPrompt() + JSON.stringify(caseBuildSchema))
+  .digest("hex")
+  .slice(0, 16);
+
+const all: GoldenPlan[] = JSON.parse(
+  fs.readFileSync(
+    path.join(__dirname, "..", "tests", "fixtures", "plan-golden.json"),
+    "utf8",
+  ),
+).cases;
+const cases = all.slice(offset, offset + limit);
+
+type Answer = {
+  error?: string;
+  promptHash?: string;
+  stop_reason?: string;
+  text?: string;
+  usage?: Usage;
+};
+
+async function main() {
+  const predictions = new Map<string, PlanPrediction>();
+  const totals = { input: 0, cacheRead: 0, cacheWrite: 0, output: 0 };
+  const dropped: Dropped[] = [];
+  const failures: string[] = [];
+  let spent = 0;
+  let calls = 0;
+  for (const [k, g] of cases.entries()) {
+    const n = offset + k;
+    if (spent >= maxUsd) {
+      failures.push(`stopped at the $${maxUsd} cap before plan ${n}`);
+      break;
+    }
+    const p = parsePlanText(g.text, g.staff);
+    const candidates = setupCandidates(p.clean, p);
+    const res = await fetch(url, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-gas-eval-token": process.env.GAS_EVAL_TOKEN ?? "proxy-injected",
+      },
+      body: JSON.stringify({
+        clean: p.clean,
+        staff: g.staff,
+        candidates: candidates.map((id) => ({ id, title: setupTitle(id) })),
+        model,
+        effort,
+      }),
+    });
+    const body = (await res.json()) as Answer;
+    if (!res.ok) {
+      failures.push(`plan ${n}: HTTP ${res.status} ${body.error ?? ""}`);
+      if (res.status === 401 || res.status === 503) break;
+      continue;
+    }
+    calls++;
+    const u = body.usage ?? {};
+    spent += callCost(model, u);
+    totals.input += u.input_tokens ?? 0;
+    totals.output += u.output_tokens ?? 0;
+    totals.cacheRead += u.cache_read_input_tokens ?? 0;
+    totals.cacheWrite += u.cache_creation_input_tokens ?? 0;
+    if (body.promptHash !== localHash) {
+      failures.push(
+        `deployed prompt ${body.promptHash} differs from this repository's ${localHash}; redeploy before scoring`,
+      );
+      break;
+    }
+    const read = readResponse({
+      stop_reason: body.stop_reason,
+      content: [{ type: "text", text: body.text ?? "" }],
+    });
+    if (!read.ok) {
+      failures.push(`plan ${n}: ${read.reason}`);
+      continue;
+    }
+    const v = validateCaseBuild(read.raw, p.clean, g.staff, candidates);
+    dropped.push(...v.dropped.map((d) => ({ ...d, path: `#${n} ${d.path}` })));
+    predictions.set(g.text, buildPrediction(mergeWithRules(p, v.build)));
+  }
+
+  const scored = cases.filter((g) => predictions.has(g.text));
+  const version = `${model} ${effort} ${CASE_BUILD_PROMPT_VERSION}`;
+  if (scored.length) {
+    console.log(formatReport(evaluatePlans(scored, rulesExtractor)));
+    console.log("");
+    console.log(
+      formatReport(
+        evaluatePlans(scored, {
+          name: "E-33 case builder (rules + model)",
+          version,
+          run: (text) => predictions.get(text) ?? {},
+        }),
+      ),
+    );
+  }
+  const reasons = new Map<string, number>();
+  for (const d of dropped)
+    reasons.set(d.reason, (reasons.get(d.reason) ?? 0) + 1);
+  const why = [...reasons].map(([r, c]) => `${r} ${c}`).join(", ");
+  console.log(`\nDropped by validation: ${why || "none"}`);
+  for (const d of dropped) console.log(`  ${d.path}: ${d.reason}`);
+  if (failures.length) console.log(`Not scored:\n  ${failures.join("\n  ")}`);
+  console.log(
+    `\n${calls} calls; tokens: ${totals.input} input, ${totals.cacheRead} cache read, ${totals.cacheWrite} cache write, ${totals.output} output; $${spent.toFixed(4)}`,
+  );
+
+  if (calls) {
+    const log = path.join(__dirname, "..", "..", "ops", "evals", "ai-spend.md");
+    const rows = fs
+      .readFileSync(log, "utf8")
+      .split("\n")
+      .filter((l) => /^\| \d{4}-/.test(l));
+    const last = rows.length
+      ? Number(rows[rows.length - 1].split("|").slice(-2, -1)[0])
+      : 0;
+    const running = last + spent;
+    const when = new Date().toISOString().slice(0, 16).replace("T", " ");
+    const row = `| ${when} | eval:ai plans ${offset}–${offset + cases.length - 1} | ${model} | ${effort} | ${calls} | ${totals.input} | ${totals.cacheRead} | ${totals.cacheWrite} | ${totals.output} | ${spent.toFixed(4)} | ${running.toFixed(4)} |\n`;
+    fs.appendFileSync(log, row);
+    console.log(
+      `Logged to ops/evals/ai-spend.md (running total $${running.toFixed(4)}).`,
+    );
+  }
+}
+
+main().catch((e) => {
+  console.error(e instanceof Error ? e.message : e);
+  process.exit(1);
+});
