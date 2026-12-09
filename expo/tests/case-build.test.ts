@@ -381,3 +381,12 @@ test("E-33d: call cost follows ADR-005 prices, and an unknown model is priced hi
   assert.equal(callCost("claude-sonnet-5-5", u).toFixed(3), "14.600");
   assert.equal(callCost("some-new-model", u).toFixed(3), "14.600");
 });
+
+test("E-33f: the prompt maps caudal to Epidural, named blocks to PNB, and asks only about anesthesia, age band and ASA", () => {
+  const s = systemPrompt();
+  // Gas convention (ops/ACGME-RULES.md): a caudal is an epidural through the sacral hiatus (M&M 7e ch 45).
+  assert.match(s, /caudal[^.]*Epidural/);
+  assert.match(s, /Peripheral nerve block, single shot/);
+  assert.match(s, /questions: only about anesthesia, ageBand or asa/);
+  assert.match(s, /Never ask about any other field/);
+});

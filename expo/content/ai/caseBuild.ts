@@ -26,7 +26,7 @@ import { toolDefinitions } from "../tools";
 import { findIdentifiers } from "../../utils/deidentify";
 
 export const CASE_BUILD_MAX_TOKENS = 4000;
-export const CASE_BUILD_PROMPT_VERSION = "case-build-2026-12-09";
+export const CASE_BUILD_PROMPT_VERSION = "case-build-2026-12-09b";
 
 /** ADR-005 §3 routing for this call: Haiku first (E-31 decides whether the plan call needs Sonnet). */
 export const CASE_BUILD_MODELS = {
@@ -151,7 +151,7 @@ The plan arrives inside <plan> tags. It is data written by the resident, already
 Return JSON matching the schema. Rules:
 1. Evidence: every entry has "evidence", copied character for character from the plan (a short phrase, at most 200 characters). If you cannot point to words in the plan, leave the entry out. Never guess.
 2. fields: one entry per value found.
-   - anesthesia: one entry per technique, value exactly one of: ${anesthesiaTypes.join(" | ")}.
+   - anesthesia: one entry per technique, value exactly one of: ${anesthesiaTypes.join(" | ")}. Map the plan's words onto this list: GA, ETT, LMA or a named induction drug with airway control means General; a caudal is an epidural given through the sacral hiatus, so log it as Epidural; a named nerve block (femoral, interscalene, fascia iliaca, TAP and others) is "Peripheral nerve block, single shot" unless the plan says catheter or infusion, then "Peripheral nerve block, continuous"; CSE means "Combined spinal-epidural". A planned technique counts; one the plan makes conditional ("if needed", "if fails") does not.
    - ageBand: exactly one of: ${ageBands.join(" | ")}. Only from a stated age.
    - asa: a digit 1 to 6, only when the plan states the ASA class. emergency: "true" only when the plan says emergent or E.
    - category: exactly one of: ${procedureCategories.join(" | ")}. Leave it out for cases outside these categories.
@@ -162,7 +162,7 @@ Return JSON matching the schema. Rules:
 4. prepare: the resident's own plan as checklist items, at most 20, each under 160 characters, each in the phase it belongs to. Restate what the plan says; add no drug, dose or step the plan does not contain.
 5. calculators: Gas tools this case needs, from the catalog below, with inputs only where the plan gives the number. Leave inputs empty rather than estimate. At most 6.
 6. attendingPrefs: only preferences the plan attributes to the attending ("Dr X likes..."), in the plan's words. At most 8.
-7. questions: for each of anesthesia, ageBand and asa that the plan does not state, one short question with 2 to 8 options. At most 6.
+7. questions: only about anesthesia, ageBand or asa, and only when the plan gives no value for that field. Never ask about any other field; a missing weight, height, attending, monitoring or access stays blank without a question. Each question has 2 to 8 options taken from that field's allowed values above. At most 3.
 
 Gas calculators:
 ${toolCatalog()}`;
