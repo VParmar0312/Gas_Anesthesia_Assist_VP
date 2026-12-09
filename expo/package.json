@@ -18,7 +18,9 @@
     "eval:plans": "tsx scripts/eval-plans.ts",
     "eval:deid": "tsx scripts/eval-deid.ts",
     "eval:board": "tsx scripts/eval-board.ts",
-    "readability": "tsx scripts/readability.ts"
+    "readability": "tsx scripts/readability.ts",
+    "gen:case-build": "tsx scripts/gen-case-build.ts",
+    "eval:ai": "NODE_USE_ENV_PROXY=1 tsx scripts/eval-ai.ts"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",

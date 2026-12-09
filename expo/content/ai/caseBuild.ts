@@ -25,6 +25,7 @@ import { caseSetups } from "../caseSetups";
 import { toolDefinitions } from "../tools";
 import { findIdentifiers } from "../../utils/deidentify";
 
+export const CASE_BUILD_MAX_TOKENS = 4000;
 export const CASE_BUILD_PROMPT_VERSION = "case-build-2026-12-09";
 
 /** ADR-005 §3 routing for this call: Haiku first (E-31 decides whether the plan call needs Sonnet). */
@@ -206,7 +207,7 @@ export function setupCandidates(clean: string, parsed?: ParsedPlan): string[] {
   return out.slice(0, LIMITS.candidates);
 }
 
-const setupTitle = (id: string) =>
+export const setupTitle = (id: string) =>
   caseSetups
     .find((s) => s.id === id)
     ?.title.replace(/:.*$/, "")
@@ -217,12 +218,15 @@ export type CaseBuildInput = {
   clean: string;
   staff: string[];
   parsed?: ParsedPlan;
+  /** Setup ids to offer; computed from the plan when absent (the server is sent the device's list). */
+  candidates?: string[];
   model?: CaseBuildModel;
   effort?: "low" | "medium" | "high";
 };
 
 export function userMessage(input: CaseBuildInput): string {
-  const candidates = setupCandidates(input.clean, input.parsed);
+  const candidates =
+    input.candidates ?? setupCandidates(input.clean, input.parsed);
   const staff = input.staff.length ? input.staff.join(", ") : "none";
   const setups = candidates.length
     ? candidates.map((id) => `- ${id}: ${setupTitle(id)}`).join("\n")
@@ -230,11 +234,11 @@ export function userMessage(input: CaseBuildInput): string {
   return `Staff names: ${staff}\nCandidate setups:\n${setups}\n<plan>\n${planForModel(input.clean)}\n</plan>`;
 }
 
-/** Request body for the Messages API (SDK-shaped; the server function adds nothing but the key). */
+/** Messages API request body. The server builds the same body from the generated JSON (tests/case-build-server.test.ts). */
 export function assembleRequest(input: CaseBuildInput) {
   return {
     model: input.model ?? CASE_BUILD_MODELS.first,
-    max_tokens: 4000,
+    max_tokens: CASE_BUILD_MAX_TOKENS,
     system: [
       {
         type: "text" as const,

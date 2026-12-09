@@ -1,0 +1,85 @@
+/** E-33c: the case-build server's generated files stay in step with the app, and its checks hold (synthetic data). */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { caseSharedFiles } from "../scripts/caseBuildShared";
+import { assembleRequest, setupCandidates } from "../content/ai/caseBuild";
+import { parsePlanText } from "../content/acgme/parsePlan";
+
+const shared = join(__dirname, "..", "..", "supabase", "functions", "_shared");
+// A computed path keeps the Deno file out of the app's type check; tsx runs it as plain TypeScript.
+const server = () => import(join(shared, "request.ts"));
+const data = JSON.parse(readFileSync(join(shared, "caseBuild.json"), "utf8"));
+
+test("E-33c: the generated server files match the app (run npm run gen:case-build if this fails)", () => {
+  for (const [name, text] of Object.entries(caseSharedFiles(readFileSync)))
+    assert.equal(readFileSync(join(shared, name), "utf8"), text, name);
+});
+
+test("E-33c: the server builds the same request body as the app", async () => {
+  const { buildRequest } = await server();
+  const text = "62 yo M, 90 kg, lap chole, ASA 3, GETA with Dr. Patel";
+  const p = parsePlanText(text, ["Patel"]);
+  const candidates = setupCandidates(p.clean, p);
+  for (const model of data.models)
+    assert.deepEqual(
+      buildRequest(data, {
+        clean: p.clean,
+        staff: ["Patel"],
+        candidates,
+        model,
+        effort: "low",
+      }),
+      assembleRequest({ clean: p.clean, staff: ["Patel"], candidates, model }),
+    );
+});
+
+test("E-33c: the server refuses identifiers, unknown setups and models, and oversize plans", async () => {
+  const { checkInput } = await server();
+  const ok = checkInput(data, {
+    clean: "lap chole, GETA",
+    staff: [],
+    candidates: ["setup-lap-chole"],
+  });
+  assert.equal(ok.ok, true);
+  assert.equal(ok.call.model, data.models[0]);
+  assert.equal(ok.call.effort, "low");
+  const cases: [unknown, number][] = [
+    [{ clean: "MRN 4829104 lap chole" }, 422],
+    [{ clean: "Call 555-123-4567 re lap chole" }, 422],
+    [{ clean: "lap chole", candidates: ["setup-made-up"] }, 400],
+    [{ clean: "lap chole", model: "claude-opus-5-5" }, 400],
+    [{ clean: "lap chole", effort: "max" }, 400],
+    [{ clean: "x".repeat(data.planChars + 1) }, 400],
+    [{ clean: "" }, 400],
+    [{ clean: "lap chole", staff: [42] }, 400],
+    [null, 400],
+  ];
+  for (const [body, status] of cases) {
+    const r = checkInput(data, body);
+    assert.equal(r.ok, false, JSON.stringify(body)?.slice(0, 60));
+    assert.equal(r.status, status, JSON.stringify(body)?.slice(0, 60));
+  }
+});
+
+test("E-33c: the token comparison needs an exact match", async () => {
+  const { sameToken } = await server();
+  assert.equal(sameToken("abc123", "abc123"), true);
+  assert.equal(sameToken("abc123", "abc124"), false);
+  assert.equal(sameToken("abc123", "abc1234"), false);
+  assert.equal(sameToken("", "a"), false);
+});
+
+test("E-33c: the function logs nothing and sends no prompt from the client", () => {
+  const src = readFileSync(
+    join(shared, "..", "case-build", "index.ts"),
+    "utf8",
+  );
+  assert.ok(!/console\./.test(src), "no logging in the function");
+  const req = readFileSync(join(shared, "request.ts"), "utf8");
+  assert.ok(
+    !/b\.(system|prompt|messages)/.test(req),
+    "client fields are clean, staff, candidates, model, effort only",
+  );
+});
