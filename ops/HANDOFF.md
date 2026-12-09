@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-09, ninety-eighth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-09, ninety-ninth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -45,6 +45,16 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 (`ops/audits/2026-12-07-plugin-audit.md`). New rows: B-37–B-42 (performance; before numbers in each row), L-18–L-26
 (security; high: L-18 de-identifier name shapes, L-20 app lock before the persistent ACGME session). Review notes in
 `ops/THREAT-MODEL.md` §5. Rerun `ops/prompts/PLUGIN-AUDIT.md` in a new session once the plugins show.
+
+**Ninety-ninth run (9 Dec; owner input: the middle tab keeps the name OR, the zero-data-retention request is emailed (D-56); add a weekly or monthly "Gas Wrapped" (K-29, PLAN §5 step 15); no feedback issues):**
+- C-06 done: email one-time-code sign-in on Preferences → Account (supabase-js, session in expo-secure-store, a native module, so a new build). Owner switches in OWNER-REVIEW GAS2-34.
+- C-22b done: case-build checks the resident's sign-in and the D-21 monthly budget before the model call and writes one `ai_usage` row after (`supabase/functions/_shared/charge.ts`, 6 tests); deployed to gas-dev as v4. The cloud proxy adds the eval token to every gas-dev request from this container, so the metered path is checked live only from a device (C-22c).
+- E-33e and E-33g done: paste, dictation and plan-form saves ask the case builder for suggestions in the background (`expo/services/caseBuild.ts`); the case page shows "Suggested from the plan" (suggested fields, one-tap answers to its questions, suggested calculators) and marks suggested checklist items. Nothing is sent: the gate (`canSend`) stays closed until C-16. E-33h (first detail) waits on a golden set.
+- E-03e done: names with an inner capital or apostrophe (McDonald, O'Brien, DeShawn) are removed whole; held-out 0/14 → 14/14, 0 false positives. W-03b done: "Dr. Okafor" in the first detail becomes the attending. Y-15 done: crisis chips in the crisis rose (5.57:1 light, 7.72:1 dark).
+- Not done: C-22d. The v5 redeploy of case-build (E-03e de-identifier) returned Bad Gateway twice, then the Supabase connector disconnected; a probe showed gas-dev still on v4. The device removes these names before sending, so only the server's recheck lags.
+- Spend: $0.0760 of the $20 gas-dev limit (two probes this run, `ops/evals/ai-spend.md`).
+- No clinical content changed. Checks: 767/767 tests, e2e 12/12, web export, readability 645 pages 0 over 40 words, eval:deid 0 missed 0 false positives, plans 49/52 anesthesia and held-out sets 24/24, board 42/42 and 41/41, npm audit 25 (20 moderate, 5 high).
+**Next rows (from run 99):** C-22d redeploy (connector) → C-31 remove the eval-token path before release builds → C-22c live metered check from a dev build → W-10 (File all ready) → W-11 with B-14 → E-33h.
 
 **Ninety-eighth run (9 Dec; owner input: status of the Claude features, and the middle tab should open the generated case (D-55); no feedback issues):**
 - D-55 recorded. W-17–W-21 done: the OR tab is the current case (today's unlogged case touched last, else tomorrow's) with the crisis protocols as short chips on top (MH, LAST, Anaphylaxis, Failed airway, Hemorrhage, Hypoxia, Arrest; full names as spoken labels), a switcher for the other cases, "Logged today" with what each still owes, and the old toolkit below; with no case it is the old OR screen plus Start a case. The case page body moved to `expo/features/CaseWorkspace.tsx` (shared by `/case/[id]` and the tab) and gained Drugs on this case and Blocks, tools and reading (W-21, Gas pages only), Notes (W-19, de-identified), and "Case done · log it" with owed fields asked in place (W-18; fixing a field after logging also fixes the case-log copy until filed). "Log all of today's cases (N)" on Today and the tab (W-20). Pure functions in `expo/content/caseNow.ts`, 7 tests.
@@ -234,12 +244,12 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 **Owner side, in progress:** GAS2-20 (Anthropic); GAS2-27 (unlabeled frames); the textbook upload. Do not ask.
 **Content review:** `ops/TESTFLIGHT-REVIEW.md` (169 items).
 
-## 3. Starting checks (expected 2026-12-09, end of the ninety-eighth run)
+## 3. Starting checks (expected 2026-12-09, end of the ninety-ninth run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 745 of 745 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 767 of 767 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
@@ -258,7 +268,7 @@ npm run eval:board             # 42/42 identifiers, 41/41 procedure words (set 1
 npm run readability            # W-14: 645 pages, 13309 blocks, 0 over 40 words (the test fails on any); Y-05 FK grade all 10.5
 # Y-05 lines (repo root, after export; slow, run in the background): node scripts/line-audit.js expo/dist <blocks.json from npm run readability -- --json> <out.json>  # 643 pages: 5,009 of 13,338 over 2 lines
 cd ..
-python3 scripts/ledger.py summary   # 414 / 711 (9 Dec, 98th run; W-17–W-21 done)
+python3 scripts/ledger.py summary   # 421 / 720 (9 Dec, 99th run)
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
@@ -300,6 +310,7 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
 
 ## 6. Lessons learned
 
+- 2026-12-09 (99th): the cloud proxy adds `x-gas-eval-token` to every gas-dev request from this container, so any curl to case-build takes the unmetered eval path and costs money (log it); check a refusal path with a body the new rules refuse (422 costs nothing) and expect a 200 to mean the old code. The Edge Function must not log (E-33c test), so a failed `ai_usage` write is reported as `meter.charged=false`. A capital inside a name ("McDonald") ended the old name patterns; shared `NAME_WORD` now allows one after a lowercase letter or apostrophe, and new clinical words with inner capitals (CrCl, GlideScope, Shirodkar) go in clinicalWords. The connector deploy resends every file; a Bad Gateway leaves the outcome unknown, so check the deployed behaviour before resending. Ledger ids: grep before reusing one (E-33f was used twice).
 - 2026-12-09 (98th): a status notice inside a component that a store change unmounts (the case leaves "now" once it is logged, so the middle tab swaps the case for the toolkit) disappears at once; show the result as a list derived from the stores ("Logged today") rather than as component state. `Button` drops `danger` styling when `subtle` is set (Y-15). New cases default to When: Tomorrow, so a walk that expects today's cases must tap When: Today.
 - 2026-12-09 (97th): RLS tests can run through the connector's `execute_sql`: one transaction that inserts two synthetic `auth.users` rows, `set local role authenticated` and `request.jwt.claims`, asserts in DO blocks, then rolls back; check `plpgsql.check_asserts` is on and that a false assert fails. Grant columns, not tables, to keep `role` out of the resident's reach. A prompt-only change still costs a full connector redeploy (about 30 KB of tool input) plus about $0.025 to re-measure both plan sets.
 - 2026-12-09 (96th): an Edge Function that checks identifiers must check each text separately; joining the plan and setup titles with newlines made "Dr. Patel\nLaparoscopic" read as a name and refused golden plan 0 (fixed, test added). Node's fetch needs `NODE_USE_ENV_PROXY=1` to use the session proxy (`npm run eval:ai` sets it). Save model answers (`--save`) on every paid run: changes to validation or the merge can then be re-scored with `--replay` at no cost. A merge rule tuned on the golden set must be scored on a held-out set too.

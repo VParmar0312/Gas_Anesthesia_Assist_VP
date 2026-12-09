@@ -29,7 +29,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | K. Further ideation (evaluate and rank) | 1 | 29 | In progress |
 | L. Hardening and release | 0 | 26 | Not started; 2 blocked |
 | W. Case workspace: one case from the first detail to filed | 20 | 28 | In progress |
-| Y. Design audit and overhaul | 2 | 16 | In progress |
+| Y. Design audit and overhaul | 3 | 16 | In progress |
 | Z. Final comprehensive review (Claude Fable) | 1 | 4 | In progress |
 | P. Plugin-assisted audits (Claude Code plugins) | 0 | 9 | In progress; 1 blocked |
 
@@ -854,7 +854,7 @@ Plan, method and tools: `ops/design/DESIGN-AUDIT.md`. Runs after the Phase W scr
 | Y-12 Motion and haptics implementation | todo |  | Reduced motion respected |
 | Y-13 Re-skin every screen to v2 | todo |  | Before/after screenshots per tab |
 | Y-14 Usability sessions with 3–5 residents | todo |  | TestFlight; findings → rows |
-| Y-15 Crisis chips on the middle tab in the crisis colour | todo |  | D-19 (98th run): Button ignores `danger` when `subtle` is set, so the W-17 crisis chips look like every other chip; give them the rose tone (word, icon and colour together, IA §3) and check contrast with scripts/contrast-audit.js |
+| Y-15 Crisis chips on the middle tab in the crisis colour | done | commit 83be8b3; components/ui/index.tsx Button subtle+danger; scripts/contrast-audit.js /or 0 failures of 43 (min 5.57 light, 7.72 dark); screenshot of the chips above an open case, light and dark, 0 page errors | D-19 (98th run): Button ignores `danger` when `subtle` is set, so the W-17 crisis chips look like every other chip; give them the rose tone (word, icon and colour together, IA §3) and check contrast with scripts/contrast-audit.js Before: the chips used the neutral subtle style (no crisis tone). After: rose fill, line and ink (#B22943 on #FDEBF0, 5.57:1; dark #FFABBB on #402532, 7.72:1) |
 
 ### Phase Z. Final comprehensive review (Claude Fable)
 

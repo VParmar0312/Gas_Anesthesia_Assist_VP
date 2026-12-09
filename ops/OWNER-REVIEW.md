@@ -30,6 +30,10 @@ Preferences → Account now signs a resident in with a code sent by email (C-06)
 
 If not done: the Account screen says sign-in is not set up in this build; everything else works.
 
+The server copy of the new name rules (E-03e) did not deploy this run (the Supabase connector returned Bad Gateway,
+then disconnected); the next session redeploys it (C-22d). Nothing for you to do unless the connector stays
+disconnected: then reconnect Supabase on claude.ai.
+
 ## New, 9 December 2026 (98th run): the middle tab is your case (D-55)
 
 Built from your message: the OR tab opens today's case (or tomorrow's the night before) with crisis chips on top,
