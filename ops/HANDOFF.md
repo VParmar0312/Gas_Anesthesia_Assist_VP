@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-08, ninety-first run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-09, ninety-second run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -45,6 +45,12 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 (`ops/audits/2026-12-07-plugin-audit.md`). New rows: B-37–B-42 (performance; before numbers in each row), L-18–L-26
 (security; high: L-18 de-identifier name shapes, L-20 app lock before the persistent ACGME session). Review notes in
 `ops/THREAT-MODEL.md` §5. Rerun `ops/prompts/PLUGIN-AUDIT.md` in a new session once the plugins show.
+
+**Ninety-second run (9 Dec; owner input "please continue", no feedback issues):**
+- M-18 at 42 of 81 (1238c6a, 9a7aee0, 68e0eef, 9ad8f37, b520cd5, 3f1a5c6; ledger evidence lists them): 28 more adopted views with 32 more PubMed-checked papers, among them bypass flow and MAP (Vedel 2018), gabapentin (Verret 2020), rapid sequence in obesity (Harter 1998), spine visual loss (POVL Study Group 2012), stump pressure (Findlay 2017), bypass hematocrit (Barbu 2024, TRICS III), cesarean phenylephrine (Heesen 2014), fascia iliaca catheter (James 2022), N₂O in laparoscopy (Brodsky 2005), beach-chair BP (Pant 2014), caudal volume (Marjanovic 2017). Test floor 42.
+- Corrections (ledger Corrections table): CABG bypass flow 1.2–3 → about 2–2.5 L/min/m² (Vedel 2018); hysterectomy premedication drops routine gabapentin 600 mg (Verret 2020); bariatric rapid sequence "for most" → "when indicated" (Harter 1998).
+- Lesson: when a guideline has no abstract, look for the trial or registry study behind it (the POVL case-control study stood in for the ASA advisory; Heesen 2014 for the Kinsella consensus). Abstracts of narrative reviews support "reasonable option" wording only, never a number.
+- Checks: 695/695 tests, e2e 12/12, readability 645 pages 13407 blocks 0 over 40 words, web export, render check of CABG, cesarean, lumbar fusion, CEA, hip fracture, lap appendectomy, shoulder and pediatric hernia with every new citation, 0 errors; npm audit 25 (20 moderate, 5 high), unchanged.
 
 **Ninety-first run (8 Dec; owner input D-52, no feedback issues):**
 - Owner decision D-52 recorded (78ae99e): where textbooks differ, search contemporary literature, adopt the textbook view it supports (equivocal: the more specialized book), show it in the app with citations, list it for the pre-publication attending review, and block nothing on it. Rows D-33a, E-24, E-06g, V-calc-b and Y-05a moved from blocked to todo with D-52 notes; new rows M-18 and V-D52.
@@ -208,7 +214,7 @@ npm run eval:board             # 42/42 identifiers, 41/41 procedure words (set 1
 npm run readability            # W-14: 645 pages, 13407 blocks, 0 over 40 words (the test fails on any); Y-05 FK grade all 10.5
 # Y-05 lines (repo root, after export; slow, run in the background): node scripts/line-audit.js expo/dist <blocks.json from npm run readability -- --json> <out.json>  # 643 pages: 5,009 of 13,338 over 2 lines
 cd ..
-python3 scripts/ledger.py summary   # 397 / 681 (8 Dec, 91st run; M-08c and M-18 in progress)
+python3 scripts/ledger.py summary   # 397 / 681 (9 Dec, 92nd run; M-08c and M-18 in progress)
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
