@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-09, ninety-sixth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-09, ninety-seventh run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -46,6 +46,12 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 (security; high: L-18 de-identifier name shapes, L-20 app lock before the persistent ACGME session). Review notes in
 `ops/THREAT-MODEL.md` §5. Rerun `ops/prompts/PLUGIN-AUDIT.md` in a new session once the plugins show.
 
+**Ninety-seventh run (9 Dec; owner input: the pasted key is revoked and deleted (C-29 done); keep connector deploys (C-30), both D-54; then the standing run prompt; no feedback issues):**
+- E-33f done: the case-builder prompt maps caudal to Epidural (a Gas convention with M&M 7e ch 45; ACGME publishes no caudal rule, `ops/ACGME-RULES.md` §4 note, TESTFLIGHT-REVIEW 168), named blocks to PNB, GA wording to General, and asks only about anesthesia, age band and ASA. Prompt `case-build-2026-12-09b`, gas-dev function v3 (fingerprint matched). Golden 52/52 every field (was 51/52 anesthesia), plan-heldout.json 24/24, empty questions 0 (was 6 of 76). Left, harmless: the model still sends emergency "false" and invents age bands; validation drops both.
+- C-03a, C-04a, C-22a done: first migration on gas-dev (`supabase/migrations/20261209190000_profiles_ai_usage.sql`: `profiles`, `ai_usage`, `ai_month_spend()`), 12 RLS checks pass (`supabase/tests/policies_profiles_ai_usage.sql`, rolled back), advisors clean; the D-21 budget rule in `supabase/functions/_shared/meter.ts` with 6 tests. Not yet wired into case-build (needs C-06 sign-in).
+- Spend: $0.0756 of the $20 gas-dev limit (`ops/evals/ai-spend.md`).
+- Checks: 738/738 tests, e2e 12/12, web export, readability 645 pages 13309 blocks 0 over 40 words, eval:deid 252/252, plans 49/52 anesthesia (rules) and held-out sets 24/24, npm audit 25 (20 moderate, 5 high). Stopped before C-06 because the owner hit a usage limit mid-run.
+
 **Ninety-sixth run (9 Dec; owner input: a gas-dev Anthropic workspace with a $20 limit, "use this sparingly", the AI case builder goal (D-53), then a request for Console and Supabase set-up steps; no feedback issues):**
 - E-33a–d done: the AI case builder. Device side `expo/content/ai/caseBuild.ts` (request, schema, validation, merge with the rules), `applyCaseBuild` in `expo/content/caseWorkspace.ts` (fills blanks only, "Suggested" marker, attending preferences as proposals). Server side `supabase/functions/case-build` deployed to gas-dev (ref `ahcrfvhhxblbvpfqkjov`, v2, verify_jwt off, guarded by `x-gas-eval-token`); the prompt, schema and de-identifier are generated into `supabase/functions/_shared/` by `npm run gen:case-build`, and `tests/case-build-server.test.ts` fails if they drift. The function returns a prompt fingerprint; `npm run eval:ai` stops if it differs from the repository's.
 - Measured (Haiku 5.5, effort low, cached system prompt): golden 52 plans, anesthesia 51/52 against the rules' 49/52, every other field 52/52; plan-heldout.json 24/24 on every field for both (held-out was already 24/24 on the rules, so this shows no harm, not a gain). $0.00037 per plan, about 5x under ADR-005 §4's estimate (E-26). Spend log `ops/evals/ai-spend.md`: $0.0497 of the $20 limit. The first full run scored 47/52 because the merge turned a model subset into a question; the merge was changed (a4e4449) and re-measured.
@@ -53,7 +59,7 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 - Deploys go through the Supabase connector's `deploy_edge_function`, resending index.ts and the four `_shared` files each time (about 25 KB); C-30 would let a script do it with a scoped token.
 - New rows: C-30, C-31, E-33f. E-33e (the input screens) is blocked on resident sign-in and the meter (C-03, C-22); `aiConsent` stays `live:false`.
 - Checks: 731/731 tests, e2e 12/12, web export, readability 645 pages 13309 blocks 0 over 40 words, eval:deid 252/252, plans 49/52 anesthesia and held-out sets 24/24, npm audit 25 (20 moderate, 5 high), all unchanged except tests (704 → 731).
-**Next rows:** E-33f (prompt conventions; about $0.03 to measure) → C-30 if the owner chooses it → the rows below. E-33e waits on C-03 and C-22.
+**Next rows (from run 97):** C-06 email one-time-code sign-in on gas-dev (adds `@supabase/supabase-js`, pinned; publishable key and URL as `EXPO_PUBLIC_SUPABASE_*`) → C-22b wire meter.ts into case-build (verify the user JWT, charge `ai_usage` with the secret key, keep the eval-token path for gas-dev only) → C-31 → E-33e. Then the rows below.
 
 **Ninety-fifth run (9 Dec; owner input: the full "continue Gas 2.0" prompt; no feedback issues):**
 - M-08c done (every listed case built): GI endoscopy (17 items) and ERCP (18), 44e8568, Jaffe 13.1 with Barash ch 32–33 and M&M ch 44; mastectomy (20), c1e1609, Jaffe 7.10 with M&M ch 46; tracheostomy (18), f0a3d6e, Jaffe 3.0 with M&M ch 37 and ch 44 (`mm7-ch37` registered); laparoscopic inguinal hernia (17), 4e0a3f4, Jaffe 7.7 with Barash ch 44; aortic valve replacement (24) and mitral valve surgery (23), 9ee1a7d, Jaffe 6.1 with M&M ch 21. 34 curated checklists.
@@ -221,12 +227,12 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 **Owner side, in progress:** GAS2-20 (Anthropic); GAS2-27 (unlabeled frames); the textbook upload. Do not ask.
 **Content review:** `ops/TESTFLIGHT-REVIEW.md` (167 items).
 
-## 3. Starting checks (expected 2026-12-09, end of the ninety-sixth run)
+## 3. Starting checks (expected 2026-12-09, end of the ninety-seventh run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 731 of 731 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 738 of 738 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
@@ -236,7 +242,7 @@ npm run eval:plans -- plan-heldout.json    # 24 of 24 every field (tuned, E-06h)
 npm run eval:plans -- plan-heldout2.json   # 24 of 24 every field (tuned, E-06j)
 npm run eval:plans -- plan-heldout3.json   # 24 of 24 every field (tuned, E-06l)
 npm run eval:plans -- plan-heldout4.json   # 24 of 24 every field (tuned, E-06n; first run setup 23)
-npm run eval:ai -- --fixture plan-golden.json --limit 52 --replay <saved.json>   # free re-score; a live run costs about $0.02 (D-53: cap with --max-usd, logged in ops/evals/ai-spend.md); case builder 51/52 anesthesia, else 52/52; plan-heldout.json 24/24
+npm run eval:ai -- --fixture plan-golden.json --limit 52 --replay <saved.json>   # free re-score; a live run costs about $0.02 (D-53: cap with --max-usd, logged in ops/evals/ai-spend.md); case builder (prompt 2026-12-09b) 52/52 every field; plan-heldout.json 24/24
 npm run eval:deid              # 252/252, covered 196/196, 0 false positives
 npm run eval:board             # 42/42 identifiers, 41/41 procedure words (set 1; set 2 34/34, 40/40; set 3 56/56, 47/47 in tests/board-golden.test.ts)
 # negation set (E-06o): tests/negation-golden.test.ts, 24 of 24 all fields (tuned; first run 6 of 24; one answer changed by E-06p)
@@ -245,7 +251,7 @@ npm run eval:board             # 42/42 identifiers, 41/41 procedure words (set 1
 npm run readability            # W-14: 645 pages, 13309 blocks, 0 over 40 words (the test fails on any); Y-05 FK grade all 10.5
 # Y-05 lines (repo root, after export; slow, run in the background): node scripts/line-audit.js expo/dist <blocks.json from npm run readability -- --json> <out.json>  # 643 pages: 5,009 of 13,338 over 2 lines
 cd ..
-python3 scripts/ledger.py summary   # 404 / 695 (9 Dec, 96th run; E-33a–d done, E-33e blocked)
+python3 scripts/ledger.py summary   # 409 / 698 (9 Dec, 97th run; E-33f, C-03a, C-04a, C-22a, C-29 done)
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
@@ -287,6 +293,7 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
 
 ## 6. Lessons learned
 
+- 2026-12-09 (97th): RLS tests can run through the connector's `execute_sql`: one transaction that inserts two synthetic `auth.users` rows, `set local role authenticated` and `request.jwt.claims`, asserts in DO blocks, then rolls back; check `plpgsql.check_asserts` is on and that a false assert fails. Grant columns, not tables, to keep `role` out of the resident's reach. A prompt-only change still costs a full connector redeploy (about 30 KB of tool input) plus about $0.025 to re-measure both plan sets.
 - 2026-12-09 (96th): an Edge Function that checks identifiers must check each text separately; joining the plan and setup titles with newlines made "Dr. Patel\nLaparoscopic" read as a name and refused golden plan 0 (fixed, test added). Node's fetch needs `NODE_USE_ENV_PROXY=1` to use the session proxy (`npm run eval:ai` sets it). Save model answers (`--save`) on every paid run: changes to validation or the merge can then be re-scored with `--replay` at no cost. A merge rule tuned on the golden set must be scored on a held-out set too.
 - 2026-12-08 (89th): the W-14 block count moves both ways when a curated checklist replaces a generated one (ureteroscopy −2, cataract −4, retinal +3: 13406 → 13403); check each commit with a worktree before calling a changed count an error.
 

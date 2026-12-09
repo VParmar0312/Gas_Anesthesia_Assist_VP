@@ -14,7 +14,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | A. Adopt the studio kit | 7 | 7 | Complete |
 | 0. Plan (research and specification) | 8 | 8 | Complete |
 | B. Baseline, design system and UI/UX | 36 | 73 | In progress; 1 blocked |
-| C. Accounts, sync and backend | 4 | 31 | In progress; 1 blocked |
+| C. Accounts, sync and backend | 7 | 34 | In progress; 1 blocked |
 | D. Case log and ACGME filing | 50 | 58 | In progress; 1 blocked |
 | E. Paste-to-plan | 31 | 61 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
@@ -231,7 +231,9 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | C-01 Apply the backend decision | done | `ops/DECISIONS.md` D-15 | Supabase |
 | C-02 Create dev and prod projects | done | Supabase list_projects 9 Dec 2026: gas-dev ahcrfvhhxblbvpfqkjov and gas-prod jglsmskaeioeqpwlpmmf, us-west-2, ACTIVE_HEALTHY | Owner creates the accounts (2FA on); agents never create accounts (PRIVACY-SECURITY §3) Owner created both projects (run 96); refs recorded in supabase/README.md |
 | C-03 Schema migrations | todo |  | ADR-003 §4 tables |
+| C-03a First migration: `profiles` and `ai_usage` (what the case builder needs) | done | commit aee6b8f; supabase/migrations/20261209190000_profiles_ai_usage.sql applied to gas-dev 9 Dec 2026 (list_tables: profiles, ai_usage) | Run 97: the rest of ADR-003 §4 (programs, rosters, cases_deid, vault, kb_entries, fieldmap_health, audit) waits for the features that use them; no patient field in either table (D-07) No patient field; cascade on account deletion (C-08 later). The other ADR-003 §4 tables wait for their features |
 | C-04 Row-level security and policy tests | todo |  | Every table; cross-program and cross-user denial tests |
+| C-04a Row-level security and policy tests for `profiles` and `ai_usage` | done | commit aee6b8f; supabase/tests/policies_profiles_ai_usage.sql: 12 checks passed on gas-dev 9 Dec 2026 (asserts on; rollback left 0 rows); get_advisors security and performance: 0 lints | Run 97: own rows only; role and spend not writable by the resident; tests run as the `authenticated` role with set JWT claims, in a rolled-back transaction Own rows only; role and spend not writable from the app; anon reaches nothing |
 | C-05 Sign in with Apple (native) | todo |  | App Store 4.8 |
 | C-06 Email one-time code sign-in | todo |  | Personal address advised (hospital mail ends with training) |
 | C-07 Google sign-in | todo |  | Only alongside Sign in with Apple |
@@ -250,6 +252,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | C-20 Backend security review | todo |  | PRIVACY-SECURITY §7 checklist |
 | C-21 Separate environments and server backups | todo |  | Preview never uses production data |
 | C-22 Per-user AI budget meter and enforcement | todo |  | D-21: tokens and dollars per user per month in the proxy; target under $5, hard ceiling $15; at the ceiling, on-device outputs continue and the screen says model features resume next month (ADR-005 §4) |
+| C-22a Budget rule (D-21) as a tested pure function shared by the server | done | commit aee6b8f; supabase/functions/_shared/meter.ts; expo/tests/meter.test.ts (6 tests) | Run 97: month spend from `ai_usage`; under $5 normal, warning to the studio at $10, refuse at $15 with "model features resume on the 1st"; the call's worst-case cost counts before the call Not yet wired into case-build: needs resident sign-in (C-06) to know whose budget; worst case per Haiku call about $0.0026 |
 | C-23 Server-side model router | todo |  | ADR-005 §3: task → model and effort table on the server, changeable without an app release |
 | C-24 Anthropic organization set-up: dev and prod workspaces, spend limits, zero-data-retention request | in progress |  | GAS2-20, in progress on the owner's side after GAS2-15: the owner's Anthropic Console account; keys go only in the backend's secret store Run 96: owner created gas-dev and gas-prod workspaces; gas-dev limit $20; gas-dev key works through the Supabase secret (eval calls succeed). Zero-data-retention request for gas-prod still open |
 | C-25 Prompt caching for the shared instructions and content context | todo |  | ADR-005 §5; cache hit rate measured from `usage.cache_read_input_tokens` before and after |

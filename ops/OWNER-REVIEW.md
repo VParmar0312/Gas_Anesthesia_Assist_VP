@@ -20,7 +20,7 @@ The case builder works end to end on gas-dev: on anesthesia technique it scores 
 the rules alone, and every other field 52/52. It costs $0.00037 per plan; total spend so far is $0.0497 of the $20
 limit (`ops/evals/ai-spend.md`). What needs you:
 
-Answered 9 Dec 2026 (D-54): C-29 the pasted key is revoked and deleted; C-30 keep connector deploys.
+Answered 9 Dec 2026 (D-54): C-29 the pasted key is revoked and deleted; C-30 keep connector deploys. Run 97: the first database tables (`profiles`, `ai_usage`, with row-level security) are on gas-dev only; they go to gas-prod when you say so. Nothing new needs you.
 
 1. **C-24 / GAS2-20, when you are ready for production:** ask Anthropic for zero data retention for the organization
    (Console → Settings, or your account contact). Put a gas-prod key only in Supabase gas-prod's Edge Function secrets.
