@@ -766,7 +766,7 @@ test("M-18 (D-52): adopted views on checklist differences are sourced, and their
   const all = curatedChecklists.flatMap((c) => c.differences);
   const adopted = all.filter((d) => d.adopted);
   // Ratchet: raise this floor as batches land; the target is every difference (81 on 8 Dec 2026).
-  assert.ok(adopted.length >= 40, `adopted ${adopted.length}`);
+  assert.ok(adopted.length >= 42, `adopted ${adopted.length}`);
   for (const d of adopted) {
     const a = d.adopted!;
     assert.ok(a.text.length > 0 && a.why.length > 0, d.topic);

@@ -2525,3 +2525,23 @@ sources["lit-brodsky2005"] = {
   scope:
     "50 patients randomized to N₂O or air: surgeons could not tell which was used at 30, 60 or 90 min, so no noticeable bowel distension in shorter laparoscopic cases (M-18, D-52)",
 };
+sources["lit-pant2014"] = {
+  id: "lit-pant2014",
+  title:
+    "Pant S, Bokor DJ, Low AK. Cerebral oxygenation using near-infrared spectroscopy in the beach-chair position during shoulder arthroscopy under general anesthesia. Arthroscopy 2014;30(11):1520–1527. PMID 25108906",
+  version: "Pant et al., Arthroscopy 2014",
+  url: "https://doi.org/10.1016/j.arthro.2014.05.042",
+  checked: "2026-12-09",
+  scope:
+    "Systematic review, 9 studies (339 patients, level III–IV): cerebral desaturation in 28.8% of beach-chair cases, rising with head elevation; MAP must be measured correctly to protect cerebral perfusion (M-18, D-52)",
+};
+sources["lit-marjanovic2017"] = {
+  id: "lit-marjanovic2017",
+  title:
+    "Marjanovic V, Budic I, Stevic M, Simic D. A comparison of three different volumes of levobupivacaine for caudal block in children undergoing orchidopexy and inguinal hernia repair. Med Princ Pract 2017;26(4):331–336. PMID 28437787",
+  version: "Marjanovic et al., Med Princ Pract 2017",
+  url: "https://doi.org/10.1159/000475936",
+  checked: "2026-12-09",
+  scope:
+    "40 children aged 1–7 years randomized to 0.6, 0.8 or 1.0 mL/kg of 0.25% levobupivacaine: same intra- and postoperative analgesia (M-18, D-52)",
+};

@@ -2754,6 +2754,11 @@ const pediatricHernia: CaseChecklist = {
       detail:
         "Jaffe 6e 12.5: 1 mL/kg, max 10 mL. M&M 7e ch 42: volume by level, from 0.5 mL/kg for a sacral block to 1.25 mL/kg for a midthoracic block; bupivacaine 0.125–0.25% or ropivacaine 0.2%.",
       sources: [J125, MM42],
+      adopted: {
+        text: "For an inguinal hernia, 1 mL/kg (Jaffe; M&M's lumbar level) of bupivacaine 0.125–0.25% or ropivacaine 0.2%; smaller volumes from 0.6 mL/kg also work.",
+        why: "In a randomized trial of 40 children having hernia repair or orchidopexy, 0.6, 0.8 and 1.0 mL/kg of 0.25% levobupivacaine gave the same analgesia during and after surgery.",
+        sources: ["jaffe6-12.5", "mm7-ch42", "lit-marjanovic2017"],
+      },
     },
     {
       topic: "Block for one side",
@@ -3917,6 +3922,11 @@ const shoulderArthroplasty: CaseChecklist = {
       detail:
         "Jaffe 6e 10.2: if asked to lower BP, keep cerebral perfusion pressure. M&M 7e ch 38: controlled hypotension needs an arterial line with the transducer at the ear.",
       sources: [J102, MM38],
+      adopted: {
+        text: "Before lowering BP in the beach chair, place an arterial line zeroed at the ear (M&M) and keep cerebral perfusion pressure (Jaffe); cerebral oximetry helps when available.",
+        why: "A systematic review of 9 studies found cerebral desaturation in about 29% of beach-chair cases, more with greater head elevation, and stressed measuring MAP at the right level.",
+        sources: ["mm7-ch38", "jaffe6-10.2", "lit-pant2014"],
+      },
     },
   ],
 };
