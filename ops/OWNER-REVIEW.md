@@ -14,6 +14,22 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ---
 
+## New, 9 December 2026 (99th run): sign-in is built; three switches to turn on (GAS2-34)
+
+Preferences → Account now signs a resident in with a code sent by email (C-06). To try it on your phone:
+
+1. **Supabase gas-dev → Authentication → Emails → Templates → Magic Link:** add the code to the message, for
+   example `<p>Your Gas sign-in code: {{ .Token }}</p>`. Without it the email carries a link, not a code.
+2. **EAS variables** (public values, not secrets), for each environment you build from (development, and preview or
+   production for TestFlight):
+   `eas env:create --name EXPO_PUBLIC_SUPABASE_URL --value https://ahcrfvhhxblbvpfqkjov.supabase.co --environment development --visibility plaintext`
+   and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` with the gas-dev publishable key (Supabase → Project Settings → API
+   Keys, the `sb_publishable_…` one). Then a new build: this run added a native module (expo-secure-store).
+3. **Before testers (C-32):** a custom SMTP provider for Auth email. Supabase's own sender mails only your team's
+   addresses, 2 an hour.
+
+If not done: the Account screen says sign-in is not set up in this build; everything else works.
+
 ## New, 9 December 2026 (98th run): the middle tab is your case (D-55)
 
 Built from your message: the OR tab opens today's case (or tomorrow's the night before) with crisis chips on top,
