@@ -20,18 +20,12 @@ The case builder works end to end on gas-dev: on anesthesia technique it scores 
 the rules alone, and every other field 52/52. It costs $0.00037 per plan; total spend so far is $0.0497 of the $20
 limit (`ops/evals/ai-spend.md`). What needs you:
 
-1. **C-29, do first: revoke the key you pasted in chat on 9 Dec.** Console → gas-dev → API keys → revoke it. Then
-   create a new gas-dev key and paste it only into Supabase gas-dev → Edge Functions → Secrets as
-   `ANTHROPIC_API_KEY`. Do not send it to a session. If not done: the exposed key keeps working against your $20
-   limit. Nothing in the repository holds it.
-2. **C-30, choose: scripted deploys or connector deploys.** Choice (a): create a Supabase personal access token
-   limited to gas-dev and enter it in a session's credential form for host `api.supabase.com`, so a script deploys
-   the function. Choice (b): keep deploying through the Supabase connector, which resends about 25 KB of source per
-   deploy. If nothing is decided: (b), which works today.
-3. **C-24 / GAS2-20, when you are ready for production:** ask Anthropic for zero data retention for the organization
+Answered 9 Dec 2026 (D-54): C-29 the pasted key is revoked and deleted; C-30 keep connector deploys.
+
+1. **C-24 / GAS2-20, when you are ready for production:** ask Anthropic for zero data retention for the organization
    (Console → Settings, or your account contact). Put a gas-prod key only in Supabase gas-prod's Edge Function secrets.
    Never give gas-prod a `GAS_EVAL_TOKEN`. If not done: nothing breaks now; release (L rows) waits on it.
-4. **HQ-11, partly done:** the Supabase plugin is now in sessions. The Expo, Callstack React Native, App Intents,
+2. **HQ-11, partly done:** the Supabase plugin is now in sessions. The Expo, Callstack React Native, App Intents,
    widgets, Swift, Security Guidance and DeepEval skills are still missing (Customize → Plugins). If not done: Phase P
    stays blocked; building continues.
 
