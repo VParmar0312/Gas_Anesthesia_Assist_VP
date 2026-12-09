@@ -14,9 +14,9 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | A. Adopt the studio kit | 7 | 7 | Complete |
 | 0. Plan (research and specification) | 8 | 8 | Complete |
 | B. Baseline, design system and UI/UX | 36 | 73 | In progress; 1 blocked |
-| C. Accounts, sync and backend | 2 | 29 | In progress; 1 blocked |
+| C. Accounts, sync and backend | 3 | 31 | In progress; 1 blocked |
 | D. Case log and ACGME filing | 50 | 58 | In progress; 1 blocked |
-| E. Paste-to-plan | 25 | 60 | In progress; 2 blocked |
+| E. Paste-to-plan | 28 | 60 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
 | G. Calculators | 43 | 46 | In progress; 1 blocked |
 | H. Regional anesthesia atlas | 39 | 49 | In progress |
@@ -33,7 +33,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | Z. Final comprehensive review (Claude Fable) | 1 | 4 | In progress |
 | P. Plugin-assisted audits (Claude Code plugins) | 0 | 9 | In progress; 1 blocked |
 
-**Next row:** Phase E, row "E-33 AI case builder: any input (paste, dictation, pre-chart, plan form) becomes one complete case" (in progress)
+**Next row:** Phase C, row "C-24 Anthropic organization set-up: dev and prod workspaces, spend limits, zero-data-retention request" (in progress)
 
 **Working notes for the next run**
 
@@ -229,7 +229,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | Item | Status | Evidence | Notes |
 |---|---|---|---|
 | C-01 Apply the backend decision | done | `ops/DECISIONS.md` D-15 | Supabase |
-| C-02 Create dev and prod projects | blocked |  | Owner creates the accounts (2FA on); agents never create accounts (PRIVACY-SECURITY §3) |
+| C-02 Create dev and prod projects | done | Supabase list_projects 9 Dec 2026: gas-dev ahcrfvhhxblbvpfqkjov and gas-prod jglsmskaeioeqpwlpmmf, us-west-2, ACTIVE_HEALTHY | Owner creates the accounts (2FA on); agents never create accounts (PRIVACY-SECURITY §3) Owner created both projects (run 96); refs recorded in supabase/README.md |
 | C-03 Schema migrations | todo |  | ADR-003 §4 tables |
 | C-04 Row-level security and policy tests | todo |  | Every table; cross-program and cross-user denial tests |
 | C-05 Sign in with Apple (native) | todo |  | App Store 4.8 |
@@ -251,12 +251,14 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | C-21 Separate environments and server backups | todo |  | Preview never uses production data |
 | C-22 Per-user AI budget meter and enforcement | todo |  | D-21: tokens and dollars per user per month in the proxy; target under $5, hard ceiling $15; at the ceiling, on-device outputs continue and the screen says model features resume next month (ADR-005 §4) |
 | C-23 Server-side model router | todo |  | ADR-005 §3: task → model and effort table on the server, changeable without an app release |
-| C-24 Anthropic organization set-up: dev and prod workspaces, spend limits, zero-data-retention request | blocked |  | GAS2-20, in progress on the owner's side after GAS2-15: the owner's Anthropic Console account; keys go only in the backend's secret store |
+| C-24 Anthropic organization set-up: dev and prod workspaces, spend limits, zero-data-retention request | in progress |  | GAS2-20, in progress on the owner's side after GAS2-15: the owner's Anthropic Console account; keys go only in the backend's secret store Run 96: owner created gas-dev and gas-prod workspaces; gas-dev limit $20; gas-dev key works through the Supabase secret (eval calls succeed). Zero-data-retention request for gas-prod still open |
 | C-25 Prompt caching for the shared instructions and content context | todo |  | ADR-005 §5; cache hit rate measured from `usage.cache_read_input_tokens` before and after |
 | C-26 Account identity independent of the Apple team | todo |  | D-27, ADR-004 §4a: users keyed by the backend's own user ID; Sign in with Apple, email and Google stored as linked identities; the Apple `sub` is never a primary or foreign key; a documented path for Apple's transfer identifiers if the app ever moves teams; test |
 | C-27 Owner guide: adding Claude to Gas step by step | done | commit d042b27; ops/guides/CLAUDE-INTEGRATION.md | Owner, 7 Dec 2026: accounts, key in Supabase secrets, what sessions build, deploy, how the AI appears to users Owner steps in Parts 1, 2 and 4; sessions build Part 3. 94th run (owner asked for exact Console and Supabase steps): rechecked against Anthropic and Supabase docs on 9 Dec 2026: Console at platform.claude.com, ZDR is per organization (not per workspace), Start tier cap $500 a month, spend limits per workspace, Supabase publishable and secret keys replace anon and service_role (retired early 2027), the Anthropic key goes in the dashboard's Edge Function secrets (no CLI needed); new Part 2 lists what to send in chat and what through the credential form |
 | C-28 How the AI appears: no model names in everyday screens, a consistent "Suggested" marker, honest disclosure in consent, privacy policy and E-23 | todo |  | D-51; Apple 5.1.2 and Anthropic's usage policy for healthcare; product-copy test extended to forbid model names outside consent, privacy and E-23 |
 | C-29 Key hygiene: the key pasted in chat is revoked and replaced through the credential form | blocked |  | D-53 (9 Dec 2026): the owner pasted a gas-dev key in the session chat; it is treated as exposed. Owner revokes it in the Console and enters a new one only in the session credential form and later the Supabase secret store. Sessions never write a key to a file, commit or message |
+| C-30 Scripted Edge Function deploys with a scoped Supabase token | todo |  | Run 96: the connector deploy resends every file's text through the session (about 25 KB per deploy). A scoped personal access token for gas-dev only, saved through the credential form for api.supabase.com, lets `npx supabase functions deploy` send the files from disk; owner's choice (OWNER-REVIEW) |
+| C-31 Remove the dev evaluation token path before any release build calls case-build | todo |  | Run 96: `x-gas-eval-token` is the only auth on gas-dev's case-build; replace with resident sign-in (C-03) plus the meter (C-22, L-25); gas-prod never gets GAS_EVAL_TOKEN |
 
 ### Phase D. Case log and ACGME filing
 
@@ -380,9 +382,9 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | E-31 Model tier per output | todo |  | ADR-005 §3: each output run on Haiku 5.5, Sonnet 5.5 and Opus 5.5 at low and medium effort; the cheapest that meets the GAS2-07 thresholds wins; cost recorded (E-26) |
 | E-32 Grounding on the Gas content database | todo |  | D-22: Gas's own drugs, calculators, setups, guidelines and attending profiles retrieved into the request, so a smaller model maps rather than recalls |
 | E-33 AI case builder: any input (paste, dictation, pre-chart, plan form) becomes one complete case | in progress |  | D-53 (owner, 9 Dec 2026); design `ops/design/AI-CASE-BUILDER.md`; sub-rows E-33a–E-33e |
-| E-33a Case-builder request, schema, validation and merge on the device | todo |  | Grounded on Gas's setups and tools (E-32); every value quotes its words; unknown ids, out-of-range numbers and flagged text dropped; rules win and disagreements become questions (E-27) |
-| E-33b Apply a case build to the case record with the "Suggested" marker and one undo | todo |  | D-51; fields fill only when blank; attending preferences are proposals the resident confirms (F-09a) |
-| E-33c Server function source (Supabase Edge Function) with generated shared prompt, schema and de-identifier | todo |  | C-14, C-15, C-23: the client sends no prompt; deployment waits on C-02 |
+| E-33a Case-builder request, schema, validation and merge on the device | done | commit 1c57417; expo/content/ai/caseBuild.ts; tests/case-build.test.ts (13 tests) | Grounded on Gas's setups and tools (E-32); every value quotes its words; unknown ids, out-of-range numbers and flagged text dropped; rules win and disagreements become questions (E-27) Run 96: closed schema, setup candidates, grounding validator (evidence must be in the plan; ids, enums, ranges, identifier check), merge where rules win and disagreements become questions |
+| E-33b Apply a case build to the case record with the "Suggested" marker and one undo | done | commit a5a4cef; applyCaseBuild, suggestedFields in expo/content/caseWorkspace.ts; tests/case-build-apply.test.ts (6 tests) | D-51; fields fill only when blank; attending preferences are proposals the resident confirms (F-09a) Run 96: rules and suggested fields are separate undoable entries; age band and ASA never written (questions instead); plan items carry suggested: true; attending preferences returned as proposals |
+| E-33c Server function source (Supabase Edge Function) with generated shared prompt, schema and de-identifier | done | commits a506f8f, 01b7e28; supabase/functions/case-build deployed to gas-dev (v2, 9 Dec 2026); tests/case-build-server.test.ts (7 tests) | C-14, C-15, C-23: the client sends no prompt; deployment waits on C-02 Run 96: prompt and schema generated into supabase/functions/_shared (npm run gen:case-build), sync test, server rechecks identifiers (422), no body logging, fingerprint returned; dev-only token auth until C-03 and C-22 |
 | E-33d Evaluation against the golden set with a dollar cap and a spend log | todo |  | D-53: `--max-usd` default 1.00, prices from ADR-005 §1, every run appended to `ops/evals/ai-spend.md`; feeds E-26 and E-31 |
 | E-33e The input screens call the case builder (paste, dictation, pre-chart, plan form) | todo |  | After E-33c is deployed (C-02, C-14); offline and out-of-budget fall back to the rules (E-25) |
 
