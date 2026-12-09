@@ -26,7 +26,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | N. Guideline watch and content updates | 0 | 14 | Not started |
 | V. Verification of v1 content against the textbooks | 98 | 102 | In progress |
 | R. Continuous improvement loop | 1 | 4 | In progress |
-| K. Further ideation (evaluate and rank) | 1 | 28 | In progress |
+| K. Further ideation (evaluate and rank) | 1 | 29 | In progress |
 | L. Hardening and release | 0 | 26 | Not started; 2 blocked |
 | W. Case workspace: one case from the first detail to filed | 19 | 28 | In progress |
 | Y. Design audit and overhaul | 2 | 16 | In progress |
@@ -921,6 +921,7 @@ skill overrides `ops/DECISIONS.md`. Prompt for the first run: `ops/prompts/PLUGI
 | K-26 Voice in the room: "tick antibiotics", "note: 2 of midazolam" (evaluate) | todo |  | D-19 (98th): on-device speech (W-08a) and the de-identifier, then a short intent parse that ticks checklist items or adds a case note; rules first, Claude only for what the rules miss; never a dose calculation |
 | K-27 Ask your case log in plain words (evaluate) | todo |  | D-19 (98th): "how many pediatric spinals with Dr A this year" becomes a filter that runs on the device; only the question (de-identified) goes to the model, never the log; answers count from rules.v1 |
 | K-28 Scan the OR board with the camera (evaluate) | todo |  | D-19 (98th): on-device text recognition of the printed schedule into the board parser (E-06, D-32 name rule), de-identified before it is kept; needs a native module and a TestFlight build |
+| K-29 Gas Wrapped: a weekly and monthly one-page recap to share (design memo, then build) | todo |  | Owner, 9 Dec 2026 (99th run): a well-designed generated visualization of the week or month (cases logged, techniques, airways, lines, blocks, pages read, progress toward the ACGME minimums) that residents share by text or on Instagram, as a reward for logging. Memo first (owner: "more thoroughly think through the idea"). Points to settle: (1) privacy: counts only, made on the phone, never a date, site, attending or case label; rare categories at a small site can point to a patient (one pediatric heart transplant in a week), so small counts are grouped or dropped and the resident sees the card before sharing; (2) what counts: logged cases and techniques from `rules.v1`, minimums progress and pace (D-16), streaks, pages read (`recordRecent` already keeps library opens), blocks and lines; (3) formats: 1080x1920 story, square post, plain text; dark and light; (4) moments: weekly, monthly, end of rotation, academic-year "year in review" in June, milestone cards (100th case, a minimum met); (5) opt-in reminder only, never a streak that pushes unsafe or false logging (counts come only from logged cases); (6) studio: Residency Wrapped (https://github.com/VParmar0312/Residency-Wrapped) already makes case-log recaps with local PNG sharing; reuse its card design or export a format it reads rather than build twice (studio rule: propose in studio-hq, do not change that repo from here); (7) App Store 5.1 and the privacy label: nothing leaves the phone unless the resident shares; (8) optional comparisons with program or national averages only after I-phase data and D-17 |
 
 ### Phase L. Hardening and release
 

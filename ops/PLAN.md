@@ -93,6 +93,10 @@ Every table is in `ops/LEDGER.md` in full. Exit checks are what makes a phase do
 13. **Y** design audit and overhaul once the W screens exist (`ops/design/DESIGN-AUDIT.md`), then **Z** the final
     review (`ops/prompts/FINAL-REVIEW.md`: pack prepared the day before by an ordinary session), then **L**.
 
+15. **K-29 Gas Wrapped** (owner, 9 Dec 2026): a weekly and monthly shareable recap of logged work, as a reward for
+    logging. A design memo first, after the W filing rows (W-10, W-11) so the counts it shows are the filed ones;
+    shares Residency Wrapped's design where it can.
+
 14. **P** plugin-assisted audits (owner request, 7 Dec 2026): one plan session with `ops/prompts/PLUGIN-AUDIT.md` as
     soon as the plugins are on the owner's account (P-01, studio-hq HQ-11); its rows join the phases above in this
     order.
