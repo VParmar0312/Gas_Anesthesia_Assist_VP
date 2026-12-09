@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-09, ninety-fourth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-09, ninety-fifth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -45,6 +45,14 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 (`ops/audits/2026-12-07-plugin-audit.md`). New rows: B-37–B-42 (performance; before numbers in each row), L-18–L-26
 (security; high: L-18 de-identifier name shapes, L-20 app lock before the persistent ACGME session). Review notes in
 `ops/THREAT-MODEL.md` §5. Rerun `ops/prompts/PLUGIN-AUDIT.md` in a new session once the plugins show.
+
+**Ninety-fifth run (9 Dec; owner input: the full "continue Gas 2.0" prompt; no feedback issues):**
+- M-08c done (every listed case built): GI endoscopy (17 items) and ERCP (18), 44e8568, Jaffe 13.1 with Barash ch 32–33 and M&M ch 44; mastectomy (20), c1e1609, Jaffe 7.10 with M&M ch 46; tracheostomy (18), f0a3d6e, Jaffe 3.0 with M&M ch 37 and ch 44 (`mm7-ch37` registered); laparoscopic inguinal hernia (17), 4e0a3f4, Jaffe 7.7 with Barash ch 44; aortic valve replacement (24) and mitral valve surgery (23), 9ee1a7d, Jaffe 6.1 with M&M ch 21. 34 curated checklists.
+- M-18 at 62 of 95 differences (floor 62); 16 literature sources registered this run. Two valve differences have no adopted view because no literature settled them (grading AS; beta-blockers in AS): the test rightly refuses an adopted view without a `lit-` source, so a book-only "Gas follows" cannot be added. The 2020 ACC/AHA valve guideline has no abstract or PMC text, and ahajournals.org is blocked here.
+- For the attending panel: M&M 7e ch 21 says premature mitral closure in acute AR makes PCWP give a falsely high estimate of LVEDP; Jaffe says it underestimates. Gas follows Jaffe with Mann 1975 (LV pressure exceeds LA pressure in late diastole).
+- Lesson: an item whose only number comes from the setup's `summary` field (ERCP "ASA 3–4") fails the guard too; rephrase.
+- Readability fell 13377 → 13309 blocks (curated lists replace generated ones in the count).
+- Checks: 704/704 tests, e2e 12/12, readability 645 pages 13309 blocks 0 over 40 words, web export, render check of AVR, mitral, ERCP, tracheostomy and laparoscopic inguinal hernia with their new citations, 0 errors; npm audit 25 (20 moderate, 5 high), plans anesthesia 49/52, both unchanged.
 
 **Ninety-fourth run (9 Dec; owner input "please continue", then a request for exact Claude Console and Supabase steps; no feedback issues):**
 - M-08c: knee arthroscopy and ACL reconstruction curated (17 items each; Jaffe 6e 10.5 with Barash 9e ch 51, registered as `barash9-ch51`; c2ad39c). Each has one difference with an adopted view: a short-acting chloroprocaine spinal for outpatient arthroscopy (Gebhardt 2018, Wesselink 2022) and the adductor canal block for ACL (Smith 2020, Fernandez 2025). 27 curated checklists; M-18 at 52 of 83; floor 52.
@@ -202,14 +210,14 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 **Next rows:** W-14 remainder (lines per bullet at phone width, with Y-05; number chips) → E-06q after GAS2-31 → W-10 filing queue when the dev build allows; W-08a and W-15's not-filed part wait on a TestFlight build and W-10; then W-08 (dictation into the case: mostly done through `into`; add on-device speech) → W-15 (weekly review) → W-14 → W-13 (PLAN §5 step 12), each from Jaffe plus the subspecialty text (GUIDE.md §5); M-08a (next checklists by ACGME volume); M-17; H-28d; D-32f; D-22; B-29c. M-09 as the owner's TestFlight feedback arrives. Phase C after GAS2-20.
 
 **Owner side, in progress:** GAS2-20 (Anthropic); GAS2-27 (unlabeled frames); the textbook upload. Do not ask.
-**Content review:** `ops/TESTFLIGHT-REVIEW.md` (157 items).
+**Content review:** `ops/TESTFLIGHT-REVIEW.md` (167 items).
 
-## 3. Starting checks (expected 2026-12-09, end of the ninety-fourth run)
+## 3. Starting checks (expected 2026-12-09, end of the ninety-fifth run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 697 of 697 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 704 of 704 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
@@ -224,10 +232,10 @@ npm run eval:board             # 42/42 identifiers, 41/41 procedure words (set 1
 # negation set (E-06o): tests/negation-golden.test.ts, 24 of 24 all fields (tuned; first run 6 of 24; one answer changed by E-06p)
 # negation held-out set (E-06p): tests/fixtures/negation-heldout.json, 24 of 24 (tuned; first run 6 of 24)
 # plan-form fill (W-07): tests/plan-form-golden.test.ts, set 1 16/16, held-out 9/12 (first run 8/12), held-out 2 15/16 (first run 13/16)
-npm run readability            # W-14: 645 pages, 13377 blocks, 0 over 40 words (the test fails on any); Y-05 FK grade all 10.5
+npm run readability            # W-14: 645 pages, 13309 blocks, 0 over 40 words (the test fails on any); Y-05 FK grade all 10.5
 # Y-05 lines (repo root, after export; slow, run in the background): node scripts/line-audit.js expo/dist <blocks.json from npm run readability -- --json> <out.json>  # 643 pages: 5,009 of 13,338 over 2 lines
 cd ..
-python3 scripts/ledger.py summary   # 397 / 681 (9 Dec, 94th run; M-08c and M-18 in progress)
+python3 scripts/ledger.py summary   # 398 / 681 (9 Dec, 95th run; M-08c done, M-18 in progress)
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
