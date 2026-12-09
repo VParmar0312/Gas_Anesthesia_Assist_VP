@@ -10,6 +10,7 @@ import {
   isDrugSets,
   isPlanForm,
   PLAN_SECTIONS,
+  planFormBuildText,
   planFormLines,
   saveDrugSet,
   sectionChips,
@@ -268,4 +269,19 @@ test("phrases: saved by name, de-identified, offered by the dot word and inserte
     "GA, then Suction on; video laryngoscope ready",
   );
   assert.equal(insertPhrase(".rsi", r.all[0]), r.all[0].text);
+});
+
+test("E-33g: the saved plan form becomes builder text only when it says enough, in whole lines under the limit", () => {
+  const now = new Date("2026-12-09T12:00:00Z");
+  let f = emptyPlanForm(now);
+  assert.equal(planFormBuildText(f), null);
+  f = toggleChip(f, "induction", "Propofol", now);
+  assert.equal(planFormBuildText(f), null, "one line is not worth a call");
+  f = setNote(f, "maintenance", "Sevoflurane, BIS 40-60", [], now).form;
+  const text = planFormBuildText(f)!;
+  assert.deepEqual(text.split("\n"), planFormLines(f));
+  // Whole lines only: a limit that fits the first line and part of the second keeps one line, so nothing is sent.
+  const first = planFormLines(f)[0];
+  assert.equal(planFormBuildText(f, first.length + 3), null);
+  assert.ok(planFormBuildText(f, 6000)!.length <= 6000);
 });

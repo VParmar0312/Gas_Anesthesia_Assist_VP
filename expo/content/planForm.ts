@@ -235,6 +235,28 @@ export function planFormLines(form: PlanForm): string[] {
   return out;
 }
 
+/**
+ * E-33g: the saved form as plan text for the case builder, or null when it says too little to be worth a call (fewer
+ * than two lines). Notes were de-identified by setNote when the form was saved; chips come from Gas's own lists. Whole
+ * lines are kept up to `maxChars` (the server refuses a longer plan).
+ */
+export function planFormBuildText(
+  form: PlanForm,
+  maxChars = 6000,
+): string | null {
+  const lines = planFormLines(form);
+  if (lines.length < 2) return null;
+  const kept: string[] = [];
+  let size = 0;
+  for (const l of lines) {
+    const add = l.length + (kept.length ? 1 : 0);
+    if (size + add > maxChars) break;
+    kept.push(l);
+    size += add;
+  }
+  return kept.length >= 2 ? kept.join("\n") : null;
+}
+
 /** "Capnolog .rsi": the word after a "." that starts the last word of a note, if any ("… then .rsi" → "rsi"). */
 export function dotQuery(note: string): string | undefined {
   const m = /(?:^|\s)\.([a-z][\w-]{0,30})$/i.exec(note);

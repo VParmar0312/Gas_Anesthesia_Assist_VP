@@ -8,10 +8,18 @@ import { canSend } from "../content/aiConsent";
 import type { ParsedPlan } from "../content/acgme/parsePlan";
 import { runCaseBuild } from "../content/ai/caseBuildCall";
 import { checklistFor } from "../content/caseChecklists";
+import { caseSetups } from "../content/caseSetups";
 import { withBuild } from "../content/caseWorkspace";
 import { aiConsentStore, workspaceStore } from "./data";
 import { supabase } from "./supabase";
 import { functionInvoker } from "./supabaseCore";
+
+/** A setup's title without the " : case setup" suffix, for the history line a build adds. */
+export const setupTitleOf = (id: string) =>
+  (caseSetups.find((x) => x.id === id)?.title ?? id).replace(
+    /: case setup$/,
+    "",
+  );
 
 export async function mayBuild(input: "plan" | "dictation"): Promise<boolean> {
   await aiConsentStore.load();

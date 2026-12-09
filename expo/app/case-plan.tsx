@@ -19,6 +19,7 @@ import {
 } from "../components/ui";
 import {
   acgmeCaseStore,
+  aiConsentStore,
   attendingPrefsStore,
   drugSetStore,
   myChecklistStore,
@@ -36,6 +37,7 @@ import {
   emptyPlanForm,
   insertPhrase,
   phraseMatches,
+  planFormBuildText,
   savePhrase,
   PLAN_SECTIONS,
   PlanForm,
@@ -57,6 +59,9 @@ import {
   GasCase,
 } from "../content/caseWorkspace";
 import { staffNames } from "../content/acgme/quickLog";
+import { parsePlanText } from "../content/acgme/parsePlan";
+import { canSend } from "../content/aiConsent";
+import { buildInBackground, setupTitleOf } from "../services/caseBuild";
 import { describeFindings, Finding } from "../utils/deidentify";
 import {
   applyFill,
@@ -86,6 +91,7 @@ export default function CasePlan() {
   const { data: sets } = useStore(drugSetStore);
   const { data: templates } = useStore(planTemplateStore);
   const { data: phrases } = useStore(phraseStore);
+  const { data: consents } = useStore(aiConsentStore);
   const [phName, setPhName] = useState("");
   const [phText, setPhText] = useState("");
   const [tplName, setTplName] = useState("");
@@ -294,6 +300,16 @@ export default function CasePlan() {
       removed = r.removed;
       return r.case;
     });
+    // E-33g: a changed plan asks the case builder for suggestions in the background, as a pasted plan does (E-33e);
+    // nothing is sent unless the resident allowed it (mayBuild), and an unchanged save sends nothing.
+    const text = added || removed ? planFormBuildText(next) : null;
+    if (text)
+      buildInBackground(
+        c.id,
+        "plan",
+        { clean: text, staff, parsed: parsePlanText(text, staff) },
+        setupTitleOf,
+      );
     setForm(next);
     setNotes({ ...next.notes });
     setMessage(
@@ -317,8 +333,9 @@ export default function CasePlan() {
     >
       {message ? <Notice>{message}</Notice> : null}
       <Txt muted size={13}>
-        No names, dates of birth or record numbers; anything that looks like one
-        is removed on this phone when you save.
+        {canSend("plan", consents)
+          ? "No names, dates of birth or record numbers; anything that looks like one is removed on this phone when you save, before the plan is sent for suggestions."
+          : "No names, dates of birth or record numbers; anything that looks like one is removed on this phone when you save."}
       </Txt>
       {theirs ? (
         <Card>
