@@ -4,7 +4,8 @@ import React from "react";
 import { View } from "react-native";
 import { Button, Notice, Screen, Txt } from "../../../components/ui";
 import { crisisEntries } from "../../../content/catalog";
-import { currentCase } from "../../../content/caseNow";
+import { currentCase, loggedToday } from "../../../content/caseNow";
+import { owed } from "../../../content/caseWorkspace";
 import { EntryRow, entryRoute } from "../../../features/Discovery";
 import {
   CaseBody,
@@ -32,6 +33,23 @@ export default function OperatingRoom() {
   const { data: cases } = useStore(workspaceStore);
   const today = localDate();
   const { current, others } = currentCase(cases, today);
+  const doneToday = loggedToday(cases, today);
+  const loggedList = doneToday.length ? (
+    <>
+      <Txt bold>{`Logged today (${doneToday.length})`}</Txt>
+      {doneToday.map((c) => {
+        const o = owed(c);
+        return (
+          <Button
+            key={c.id}
+            subtle
+            title={`${c.draft.procedure ?? "Case"} · ${o.length ? `${o.join(", ").toLowerCase()} still owed` : "ready to file"}`}
+            onPress={() => router.push(`/case/${c.id}`)}
+          />
+        );
+      })}
+    </>
+  ) : null;
   const glove = (
     <Button
       title={
@@ -105,7 +123,7 @@ export default function OperatingRoom() {
     return (
       <Screen
         title={current.draft.procedure ?? "Your case"}
-        subtitle={`${current.draft.date === today ? "Today" : "Tomorrow"} · ${caseSubtitle(current)}`}
+        subtitle={`${current.draft.date === today ? "Today" : "Tomorrow"} · ${caseSubtitle(current).split(" · ").slice(1).join(" · ")}`}
       >
         <CrisisChips onOpen={(href) => router.push(href)} />
         {activeEvents}
@@ -120,6 +138,7 @@ export default function OperatingRoom() {
         ))}
         <LogTodayButton min={2} />
         <CaseBody key={current.id} c={current} />
+        {loggedList}
         <Button
           subtle
           title="Start another case"
@@ -142,6 +161,7 @@ export default function OperatingRoom() {
         onPress={() => router.push("/case/new")}
       />
       <LogTodayButton />
+      {loggedList}
       <Badge label="CRISIS WORKSPACE" tone="rose" />
       {activeEvents}
       {error && <Notice error>{error}</Notice>}
@@ -160,6 +180,17 @@ export default function OperatingRoom() {
   );
 }
 
+/** Short chip names residents use; the spoken label keeps the full protocol name. */
+const SHORT: Record<string, string> = {
+  mh: "MH",
+  last: "LAST",
+  anaphylaxis: "Anaphylaxis",
+  "failed-airway": "Failed airway",
+  hemorrhage: "Hemorrhage",
+  hypoxia: "Hypoxia",
+  arrest: "Arrest",
+};
+
 /** W-17: every crisis protocol as a one-tap chip above the case, so a protocol stays two taps from anywhere. */
 function CrisisChips({
   onOpen,
@@ -175,7 +206,7 @@ function CrisisChips({
             key={e.id}
             subtle
             danger
-            title={e.title}
+            title={SHORT[e.id] ?? e.title}
             label={`Crisis: ${e.title}`}
             onPress={() => onOpen(entryRoute(e))}
           />

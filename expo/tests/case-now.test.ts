@@ -6,6 +6,7 @@ import {
   caseReading,
   currentCase,
   logCases,
+  loggedToday,
   setCaseNotes,
   toLogThroughToday,
 } from "../content/caseNow";
@@ -60,6 +61,12 @@ test("W-17: today's unlogged case touched last is current; tomorrow's only when 
   const night = currentCase([t, done, old], "2026-12-09");
   assert.equal(night.current?.id, "t");
   assert.equal(currentCase([old, done], "2026-12-09").current, undefined);
+  // After "log it" the case leaves "now" but stays listed for the day until it is filed.
+  const filed = { ...done, id: "f", filedAt: now.toISOString() };
+  assert.deepEqual(
+    loggedToday([a, done, filed, old], "2026-12-09").map((c) => c.id),
+    ["d"],
+  );
 });
 
 test("W-20: every unlogged case through today, oldest first; logged, filed and future cases are left", () => {

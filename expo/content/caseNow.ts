@@ -42,6 +42,13 @@ export function currentCase(
   return { current: all[0], others: all.slice(1) };
 }
 
+/** W-17: today's cases already in the case log and not yet filed, so the tab still shows them after "log it". */
+export function loggedToday(cases: GasCase[], today: string): GasCase[] {
+  return cases
+    .filter((c) => c.loggedAt && !c.filedAt && c.draft.date === today)
+    .sort((a, b) => (b.loggedAt ?? "").localeCompare(a.loggedAt ?? ""));
+}
+
 /** W-20: cases dated today or earlier that are not in the case log yet, oldest first. */
 export function toLogThroughToday(cases: GasCase[], today: string): GasCase[] {
   return cases
