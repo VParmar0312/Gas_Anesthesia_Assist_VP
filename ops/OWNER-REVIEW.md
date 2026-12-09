@@ -14,6 +14,27 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ---
 
+## New, 9 December 2026 (96th run): AI case builder is live on gas-dev
+
+The case builder works end to end on gas-dev: on anesthesia technique it scores 51 of 52 golden plans, against 49 for
+the rules alone, and every other field 52/52. It costs $0.00037 per plan; total spend so far is $0.0497 of the $20
+limit (`ops/evals/ai-spend.md`). What needs you:
+
+1. **C-29, do first: revoke the key you pasted in chat on 9 Dec.** Console → gas-dev → API keys → revoke it. Then
+   create a new gas-dev key and paste it only into Supabase gas-dev → Edge Functions → Secrets as
+   `ANTHROPIC_API_KEY`. Do not send it to a session. If not done: the exposed key keeps working against your $20
+   limit. Nothing in the repository holds it.
+2. **C-30, choose: scripted deploys or connector deploys.** Choice (a): create a Supabase personal access token
+   limited to gas-dev and enter it in a session's credential form for host `api.supabase.com`, so a script deploys
+   the function. Choice (b): keep deploying through the Supabase connector, which resends about 25 KB of source per
+   deploy. If nothing is decided: (b), which works today.
+3. **C-24 / GAS2-20, when you are ready for production:** ask Anthropic for zero data retention for the organization
+   (Console → Settings, or your account contact). Put a gas-prod key only in Supabase gas-prod's Edge Function secrets.
+   Never give gas-prod a `GAS_EVAL_TOKEN`. If not done: nothing breaks now; release (L rows) waits on it.
+4. **HQ-11, partly done:** the Supabase plugin is now in sessions. The Expo, Callstack React Native, App Intents,
+   widgets, Swift, Security Guidance and DeepEval skills are still missing (Customize → Plugins). If not done: Phase P
+   stays blocked; building continues.
+
 ## New, 7 December 2026: Claude Code plugins (5 minutes)
 
 **HQ-11 (studio-hq OWNER-QUEUE)** — add the studio's plugins to your claude.ai account: Customize → Plugins → Add
@@ -209,7 +230,7 @@ Owner, 6 Dec 2026: EAS is done (D-42); the Anthropic back end (GAS2-20) is in pr
 | ID | Raised | Item | Steps for the owner | If not done | Evidence |
 |---|---|---|---|---|---|
 | GAS2-27 | 2026-12-03 | **In progress (owner, this week; D-41: labeled-only is fine meanwhile).** Get unlabeled ultrasound frames. Regional images from The POCUS Atlas (D-40). (1) Unlabeled ultrasound frames: the atlas gives labeled-only images for adductor canal, PENG, TAP, lumbar ESP, stellate, clavipectoral, genicular and transgluteal sciatic, so the labeled/unlabeled slider works only on interscalene, supraclavicular, infraclavicular, median and radial until unlabeled frames exist (H-39). (2) Their licence is CC BY-NC 4.0: fine while Gas is free; any paid feature or ads later means replacing them | (1) Send unlabeled frames for those blocks (from the atlas authors, who list emails on thepocusatlas.com/about, or your own consented scans, H-35), or say "labeled only is fine". (2) Nothing to do now; say so if a paid tier is planned | (1) Those blocks show the labeled image with a structures list and no slider. (2) Images stay while Gas is free | `ops/DECISIONS.md` D-40; LEDGER H-03a, H-39 |
-| GAS2-20 | 2026-11-29 | Anthropic Console organization for Gas. **In progress (owner, from 6 Dec 2026; EAS done, D-42)** | Create (or use) an Anthropic Console organization; make `gas-dev` and `gas-prod` workspaces; set spend limits (dev $50, prod per D-21); ask Anthropic for zero data retention on the prod workspace; keys go into the backend secret store only (a session can request them with the credential tool) | C-24 blocked; no model calls from the app | ADR-005 §5 |
+| GAS2-20 | 2026-11-29 | Anthropic Console organization for Gas. **Partly done (9 Dec 2026, D-53): gas-dev works through Supabase; left: revoke the pasted key (C-29), gas-prod key, zero data retention** | Create (or use) an Anthropic Console organization; make `gas-dev` and `gas-prod` workspaces; set spend limits (dev $50, prod per D-21); ask Anthropic for zero data retention on the prod workspace; keys go into the backend secret store only (a session can request them with the credential tool) | C-24 blocked; no model calls from the app | ADR-005 §5 |
 | GAS2-13 | 2026-11-28 | ACGME national Case Log report for anesthesiology (for "national average beside the minimum") | Find out whether it is public (ACGME "Case Log Graduate Statistics") or ask a program coordinator for the current report; give a session the file or URL | D-17 blocked; Gas shows minimums without national averages | `ops/ACGME-RULES.md` §6 |
 | GAS2-08 | 2026-11-28 | Regulatory check: FDA's mobile medical apps policy (not re-read) and, if you want certainty, a short regulatory counsel review of `ops/REGULATORY.md` | Say "re-read it" (a session) or name counsel | Memo stands as written | `ops/REGULATORY.md` |
 | GAS2-25 | 2026-12-01 | Optional: two journal hosts for source rows. ARISCAT's point weights (G-28) are in neither studio book; the paper is at pubs.asahq.org (refused by this environment's proxy) and journals.lww.com (answers 403 to scripts). Elsevier (linkinghub.elsevier.com) is also refused, which blocks the DASI → VO₂ equation (Hlatky 1989) | Either add pubs.asahq.org and www.sciencedirect.com to "Anesthesia studio research" in Settings → Environments, or drop the ARISCAT paper (Canet et al., Anesthesiology 2010;113:1338–50) and the DASI paper (Hlatky et al., Am J Cardiol 1989;64:651–4) into the studio Drive | G-28 stays todo; DASI shows the score, the 34 threshold and METs bands but no VO₂ estimate. Nothing else is affected | ledger G-28, G-29 |

@@ -11,6 +11,10 @@ the source, and write the result in the last column. Answers move to `ops/DECISI
 **Status on 3 December 2026 (fortieth run):** 67 items. Phase V (verification of every v1 drug, calculator and protocol against the
 textbooks, 98 ledger rows) adds items here as each row is done.
 
+**96th run (9 December 2026):** no clinical content changed and no screen changed. The AI case builder runs only on
+the development server and is not yet called by the app (ledger E-33e). When it is, its values carry the "Suggested"
+marker; please judge then whether its checklist picks and calculator choices are sensible.
+
 **77th run (7 December 2026):** no clinical content changed. The plan-form fill reads drug names (library names,
 aliases and short forms such as roc, sux, sevo) out of the resident's own plan; it adds no dose or advice.
 
