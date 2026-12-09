@@ -9,6 +9,9 @@
  *
  * W-03, W-04: "Start a case from this plan" makes a case record (plan items and the matched setup checklists); opened
  * from a case (`into`), "Add to this case" fills only blank fields and says what it added, each part undoable there.
+ *
+ * E-33e: both then ask the case builder for suggestions in the background, only when the resident allowed it in
+ * Preferences and is signed in; the subtitle says "nothing is sent" until then.
  */
 import React, { useMemo, useState } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -28,8 +31,10 @@ import { localDate } from "../features/QuickLog";
 import { ageBands, ProcedureCase } from "../content/acgme/caseModel";
 import { PlanAnswers, plannedFromPlan } from "../content/acgme/planToCase";
 import DeidReview from "../features/DeidReview";
+import { canSend } from "../content/aiConsent";
 import {
   acgmeCaseStore,
+  aiConsentStore,
   attendingPrefsStore,
   boardStore,
   useStore,
@@ -45,6 +50,7 @@ import { defaultsFrom, staffNames } from "../content/acgme/quickLog";
 import { parsePlanText } from "../content/acgme/parsePlan";
 import { devicePlanOutput } from "../content/acgme/planOutput";
 import { caseSetups } from "../content/caseSetups";
+import { buildInBackground } from "../services/caseBuild";
 
 const addDay = (d: string) => {
   const t = new Date(`${d}T12:00:00Z`);
@@ -83,6 +89,8 @@ export default function PastePlan() {
   const [when, setWhen] = useState<"Today" | "Tomorrow">("Tomorrow");
   const [added, setAdded] = useState("");
   const { data: board } = useStore(boardStore);
+  const { data: consents } = useStore(aiConsentStore);
+  const sends = canSend(input, consents);
   const parsed = useMemo(
     () => (clean === null ? null : parsePlanText(clean, staff)),
     [clean, staff],
@@ -125,7 +133,11 @@ export default function PastePlan() {
   return (
     <Screen
       title="Paste a plan"
-      subtitle="Read on this phone; nothing is sent"
+      subtitle={
+        sends
+          ? "Read on this phone; after the identifier check, sent for suggestions"
+          : "Read on this phone; nothing is sent"
+      }
       back
     >
       {clean === null && !reviewing && (
@@ -194,6 +206,13 @@ export default function PastePlan() {
                       lines.length
                         ? `Added: ${lines.join("; ")}.`
                         : "Nothing new in this plan for the case.",
+                    );
+                    // E-33e: suggestions follow in the background when allowed; the rules' additions stand either way.
+                    buildInBackground(
+                      target.id,
+                      input,
+                      { clean: clean!, staff, parsed: parsed! },
+                      setupName,
                     );
                   }}
                 />
@@ -340,6 +359,12 @@ export default function PastePlan() {
                   setupName,
                 );
                 await workspaceStore.update((v) => [c, ...v]);
+                buildInBackground(
+                  id,
+                  input,
+                  { clean: clean!, staff, parsed: parsed! },
+                  setupName,
+                );
                 router.replace(`/case/${id}`);
               }}
             />

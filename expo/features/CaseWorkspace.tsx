@@ -7,7 +7,8 @@
  * D-55: the same body is the middle tab when a case is current (app/(tabs)/or/index.tsx), with the drugs and reading
  * the case names (W-21), notes (W-19) and "Case done · log it" with the owed fields asked in place (W-18).
  */
-import { caseMeasures, caseToolLinks } from "../content/caseSizing";
+import { caseMeasures, caseToolLinks, prefillFor } from "../content/caseSizing";
+import { toolDefinitions } from "../content/tools";
 import React, { useState } from "react";
 import { useRouter } from "expo-router";
 import {
@@ -32,7 +33,10 @@ import {
   addAttendingPrefs,
   addMyChecklist,
   addPersonalItem,
+  answerAsk,
   caseStaff,
+  FIELD_WORDS,
+  suggestedFields,
   deriveStatus,
   owed,
   removeCaseItem,
@@ -151,8 +155,13 @@ export function CaseBody({
               it.phase !== ph ? null : (
                 <React.Fragment key={k}>
                   <Check
-                    label={it.text}
-                    labelNode={<Highlighted text={it.text} tone={st.tone} />}
+                    label={it.suggested ? `${it.text}, suggested` : it.text}
+                    labelNode={
+                      <Highlighted
+                        text={it.suggested ? `${it.text} · Suggested` : it.text}
+                        tone={st.tone}
+                      />
+                    }
                     checked={it.done}
                     onPress={() =>
                       void save((x) => toggleCaseItem(x, k, new Date()))
@@ -183,6 +192,7 @@ export function CaseBody({
       ))}
 
       <CaseDrugsAndReading c={c} />
+      <CaseSuggestions c={c} />
       <CaseCalculators c={c} />
       <CaseNotes key={`notes-${c.id}`} c={c} staff={staff} />
       <FinishCase c={c} />
@@ -295,6 +305,58 @@ export function CaseBody({
           onDeleted?.();
         }}
       />
+    </>
+  );
+}
+
+/**
+ * E-33e (D-16, D-51): what the case builder suggested, marked as suggested: fields it filled that the resident has not
+ * changed, its questions (one tap answers), and calculators with its reason. Nothing shows without a build.
+ */
+function CaseSuggestions({ c }: { c: GasCase }) {
+  const router = useRouter();
+  const fields = suggestedFields(c);
+  const asks = c.asks ?? [];
+  const tools = (c.suggestedTools ?? [])
+    .map((t) => ({
+      ...t,
+      tool: toolDefinitions.find((d) => d.id === t.toolId),
+    }))
+    .filter((t) => t.tool);
+  if (!fields.length && !asks.length && !tools.length) return null;
+  const m = caseMeasures(c);
+  return (
+    <>
+      <Heading>Suggested from the plan</Heading>
+      {fields.length ? (
+        <Notice>
+          {`Suggested: ${fields.map((f) => FIELD_WORDS[f]).join(", ")}. Check before you log; undo is in this case's history.`}
+        </Notice>
+      ) : null}
+      {asks.map((a) => (
+        <Choice
+          key={a.field}
+          label={a.question}
+          options={a.options}
+          value=""
+          onChange={(v) =>
+            void saveCase(c.id, (x) => answerAsk(x, a.field, v, new Date()))
+          }
+        />
+      ))}
+      {tools.map(({ toolId, why, tool }) => (
+        <Button
+          key={toolId}
+          subtle
+          title={`${tool!.title} · Suggested${why ? `: ${why}` : ""}`}
+          onPress={() =>
+            router.push({
+              pathname: "/tool/[id]",
+              params: { id: toolId, ...prefillFor(tool!, m) },
+            })
+          }
+        />
+      ))}
     </>
   );
 }

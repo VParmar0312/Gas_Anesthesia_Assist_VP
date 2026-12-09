@@ -6,7 +6,12 @@
  * Pure functions only; the store is `workspaceStore` in services/data.ts. Text that reaches a case has already passed the
  * on-device de-identifier (D-07); this module never sees raw pasted or spoken text.
  */
-import { AcgmeCase, caseProblems } from "./acgme/caseModel";
+import {
+  AcgmeCase,
+  ageBands,
+  caseProblems,
+  procedureCategories,
+} from "./acgme/caseModel";
 import { isAcgmeCases } from "./acgme/quickLog";
 import { parseBoardLine, planFromLines, PlannedCase } from "./acgme/board";
 import { CaseChecklist } from "./caseChecklists";
@@ -14,6 +19,7 @@ import { MyChecklist } from "./myChecklists";
 import { AttendingPrefs } from "./attendingPrefs";
 import { ParsedPlan } from "./acgme/parsePlan";
 import type { MergedBuild } from "./ai/caseBuild";
+import { type BuildOutcome, outcomeNote } from "./ai/caseBuildCall";
 import { deidentify, Finding } from "../utils/deidentify";
 import { isPlanForm, PlanForm, planFormLines } from "./planForm";
 
@@ -66,6 +72,14 @@ export interface CaseEvent {
   removedItems?: { index: number; item: CaseItem }[];
 }
 
+/** E-33e: one question the case builder left for the resident, answered by one tap. */
+export type CaseAsk = {
+  field: "ageBand" | "asa" | "category" | "attending";
+  question: string;
+  options: string[];
+};
+const ASK_FIELDS = new Set<string>(["ageBand", "asa", "category", "attending"]);
+
 export interface GasCase {
   id: string;
   createdAt: string;
@@ -80,6 +94,10 @@ export interface GasCase {
   planForm?: PlanForm;
   /** W-19 (D-55): the resident's own notes on the case, de-identified on the device before they are kept. */
   notes?: string;
+  /** E-33e: calculators the case builder suggested for this case, with its reason (marked "Suggested"). */
+  suggestedTools?: { toolId: string; why: string }[];
+  /** E-33e: where the builder's reading differs from a value on the case, the choices that settle it. */
+  asks?: CaseAsk[];
   checklist: CaseItem[];
   status: CaseStatus;
   /** Set when the draft has been saved to the case log (acgmeCaseStore) and when it was filed after read-back. */
@@ -238,6 +256,22 @@ export function isGasCases(v: unknown): v is GasCase[] {
         (c.planText === undefined || typeof c.planText === "string") &&
         (c.planForm === undefined || isPlanForm(c.planForm)) &&
         (c.notes === undefined || typeof c.notes === "string") &&
+        (c.suggestedTools === undefined ||
+          (Array.isArray(c.suggestedTools) &&
+            c.suggestedTools.every(
+              (t: { toolId: unknown; why: unknown }) =>
+                t && typeof t.toolId === "string" && typeof t.why === "string",
+            ))) &&
+        (c.asks === undefined ||
+          (Array.isArray(c.asks) &&
+            c.asks.every(
+              (a: CaseAsk) =>
+                a &&
+                ASK_FIELDS.has(a.field) &&
+                typeof a.question === "string" &&
+                Array.isArray(a.options) &&
+                a.options.every((o) => typeof o === "string"),
+            ))) &&
         Array.isArray(c.checklist) &&
         c.checklist.every(
           (i: CaseItem) =>
@@ -570,7 +604,7 @@ export function enrichFromPlan(
   return { case: { ...next, status: deriveStatus(next) }, added };
 }
 
-const FIELD_WORDS: Record<EnrichField, string> = {
+export const FIELD_WORDS: Record<EnrichField, string> = {
   procedure: "procedure",
   attending: "attending",
   site: "site",
@@ -928,6 +962,80 @@ export function applyCaseBuild(
     calculators: m.calculators,
     questions,
   };
+}
+
+/**
+ * E-33e: a finished case-builder call applied to the case the rules already filled. Suggestions fill only blanks
+ * (applyCaseBuild); suggested calculators and the questions on single-value fields are kept on the case for the case
+ * page; a call that ended on the rules leaves at most one history line saying why.
+ */
+export function withBuild(
+  c: GasCase,
+  o: BuildOutcome,
+  input: "plan" | "dictation",
+  now: Date,
+  checklistFor: (setupId: string) => CaseChecklist | undefined,
+  setupTitle: (setupId: string) => string,
+): GasCase {
+  if (o.kind === "rules") {
+    const note = outcomeNote(o);
+    return note ? event(c, { input, added: note }, now) : c;
+  }
+  const r = applyCaseBuild(c, o.merged, input, now, checklistFor, setupTitle);
+  const tools = [
+    ...(r.case.suggestedTools ?? []),
+    ...r.calculators
+      .filter(
+        (t) =>
+          !(r.case.suggestedTools ?? []).some((x) => x.toolId === t.toolId),
+      )
+      .map((t) => ({ toolId: t.toolId, why: t.why })),
+  ];
+  const asks: CaseAsk[] = r.questions
+    .filter((q) => ASK_FIELDS.has(q.field) && q.options.length >= 2)
+    .map((q) => ({
+      field: q.field as CaseAsk["field"],
+      question: q.question,
+      options: [...new Set(q.options)].slice(0, 8),
+    }));
+  return {
+    ...r.case,
+    ...(tools.length ? { suggestedTools: tools } : {}),
+    ...(asks.length ? { asks } : {}),
+  };
+}
+
+/** E-33e: the resident answered one of the case builder's questions; the answer goes on the draft and the ask closes. */
+export function answerAsk(
+  c: GasCase,
+  field: CaseAsk["field"],
+  value: string,
+  now: Date,
+): GasCase {
+  const ask = (c.asks ?? []).find((a) => a.field === field);
+  // Only an option Gas offered, and only a value the ACGME form accepts for that field.
+  if (!ask || !ask.options.includes(value)) return c;
+  const procedureOnly = field === "asa" || field === "category";
+  if (procedureOnly && c.draft.kind !== "procedure") return c;
+  const v = field === "asa" ? Number(value) : value.trim();
+  const valid =
+    field === "ageBand"
+      ? (ageBands as readonly string[]).includes(value)
+      : field === "asa"
+        ? [1, 2, 3, 4, 5, 6].includes(v as number)
+        : field === "category"
+          ? (procedureCategories as readonly string[]).includes(value)
+          : typeof v === "string" && v.length > 0 && v.length <= 60;
+  if (!valid) return c;
+  const asks = (c.asks ?? []).filter((a) => a.field !== field);
+  const next: GasCase = {
+    ...c,
+    draft: { ...c.draft, [field]: v } as AcgmeCase,
+    updatedAt: iso(now),
+  };
+  if (asks.length) next.asks = asks;
+  else delete next.asks;
+  return { ...next, status: deriveStatus(next) };
 }
 
 const LIST_DRAFT = new Set<EnrichField>([

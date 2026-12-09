@@ -4,6 +4,7 @@
  */
 import {
   createClient,
+  FunctionsHttpError,
   processLock,
   SupabaseClient,
 } from "@supabase/supabase-js";
@@ -91,4 +92,31 @@ export function makeClient(
     },
     ...(fetchImpl ? { global: { fetch: fetchImpl } } : {}),
   });
+}
+
+/**
+ * E-33e: an Edge Function call as `{ status, body }`, so callers can tell a refusal (401, 422, 429) from an outage.
+ * Status 0 means the function could not be reached. Calls only with a signed-in session: supabase-js would otherwise
+ * send the publishable key in its place, which the function refuses anyway, so no request is made.
+ */
+export function functionInvoker(client: SupabaseClient, name: string) {
+  return async (
+    body: Record<string, unknown>,
+  ): Promise<{ status: number; body: unknown }> => {
+    const { data: s } = await client.auth.getSession();
+    if (!s.session) return { status: 401, body: null };
+    const { data, error } = await client.functions.invoke(name, { body });
+    if (!error) return { status: 200, body: data };
+    if (error instanceof FunctionsHttpError) {
+      const res = error.context as Response;
+      let parsed: unknown = null;
+      try {
+        parsed = await res.json();
+      } catch {
+        parsed = null;
+      }
+      return { status: res.status, body: parsed };
+    }
+    return { status: 0, body: null };
+  };
 }

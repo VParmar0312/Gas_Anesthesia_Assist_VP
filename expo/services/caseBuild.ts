@@ -1,0 +1,48 @@
+/**
+ * E-33e: after the rules have filled a case on the phone, ask the case builder for suggestions in the background and
+ * apply them to that case when they arrive. Runs only when the resident allowed this feature (E-05 canSend, which
+ * also needs the feature live and the provider facts verified, C-16) and is signed in (C-06); otherwise nothing is
+ * sent and the case keeps what the rules gave it (E-25).
+ */
+import { canSend } from "../content/aiConsent";
+import type { ParsedPlan } from "../content/acgme/parsePlan";
+import { runCaseBuild } from "../content/ai/caseBuildCall";
+import { checklistFor } from "../content/caseChecklists";
+import { withBuild } from "../content/caseWorkspace";
+import { aiConsentStore, workspaceStore } from "./data";
+import { supabase } from "./supabase";
+import { functionInvoker } from "./supabaseCore";
+
+export async function mayBuild(input: "plan" | "dictation"): Promise<boolean> {
+  await aiConsentStore.load();
+  if (!canSend(input, aiConsentStore.snapshot().data)) return false;
+  const client = supabase();
+  if (!client) return false;
+  const { data } = await client.auth.getSession();
+  return !!data.session;
+}
+
+/** Fire and forget: the case page shows what arrives; a failure leaves the case as the rules made it. */
+export function buildInBackground(
+  caseId: string,
+  input: "plan" | "dictation",
+  plan: { clean: string; staff: string[]; parsed: ParsedPlan },
+  setupTitle: (id: string) => string,
+): void {
+  void (async () => {
+    if (!(await mayBuild(input))) return;
+    const client = supabase();
+    if (!client) return;
+    const outcome = await runCaseBuild(
+      functionInvoker(client, "case-build"),
+      plan,
+    );
+    await workspaceStore.update((v) =>
+      v.map((c) =>
+        c.id === caseId
+          ? withBuild(c, outcome, input, new Date(), checklistFor, setupTitle)
+          : c,
+      ),
+    );
+  })().catch(() => undefined);
+}
