@@ -127,6 +127,13 @@ against the live form by the resident-run health check before the field map is t
 | Body: Procedures | ASA 1–6 with E; anesthesia type (general, MAC/sedation, spinal, epidural, CSE, PNB single shot, PNB continuous); airway technique; procedure category (12: cardiac with/without CPB, cesarean, high-risk cesarean, vaginal delivery, high-risk vaginal delivery, intracerebral endovascular / open vascular / open nonvascular, intrathoracic non-cardiac, major vessel open / endovascular); specialized vascular access; specialized monitoring; neuraxial site and block site (optional) |
 | Body: Pain | New patient evaluation, post-operative evaluation, pain procedures (a case with both an anesthetic and a pain evaluation needs two entries) |
 
+**Gas mapping conventions (not ACGME rules; 9 Dec 2026, E-33f).** The form's anesthesia types have no caudal entry,
+and ACGME publishes no rule for assigning credit to one (a JEPM review notes ACGME gives no case-credit guidelines in
+anesthesiology; ACGME pediatric fellowship minimums group caudal with epidural and neuraxial cases). Gas logs a caudal
+as **Epidural**, because a caudal is an epidural injection through the sacral hiatus (Morgan & Mikhail 7e ch 45), and
+shows it with the "Suggested" marker so the resident can change it. A named peripheral block is "PNB single shot"
+unless the plan says catheter or infusion. Confirm with a program coordinator (TESTFLIGHT-REVIEW 168).
+
 ## 5. Data and identifiers
 
 - The ACGME Case Log app describes itself as a "secure, HIPAA compliant app" for logging "patient encounters". Gas

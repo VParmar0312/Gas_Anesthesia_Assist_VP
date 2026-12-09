@@ -9,3 +9,6 @@ ADR-005 §1 (per million tokens). The workspace limit is $20.
 | 2026-12-09 17:40 | eval:ai plans 0–51 | claude-haiku-5-5 | low | 52 | 11832 | 282984 | 0 | 31324 | 0.0197 | 0.0215 |
 | 2026-12-09 17:47 | eval:ai plan-golden.json 0–51 | claude-haiku-5-5 | low | 52 | 11832 | 282984 | 0 | 30767 | 0.0194 | 0.0409 |
 | 2026-12-09 17:48 | eval:ai plan-heldout.json 0–23 | claude-haiku-5-5 | low | 24 | 9424 | 130608 | 0 | 13082 | 0.0088 | 0.0497 |
+| 2026-12-09 18:22 | eval:ai plan-golden.json 0–2 | claude-haiku-5-5 | low | 3 | 762 | 11364 | 5682 | 1569 | 0.0017 | 0.0514 |
+| 2026-12-09 18:25 | eval:ai plan-golden.json 0–51 | claude-haiku-5-5 | low | 52 | 11832 | 295464 | 0 | 25741 | 0.0170 | 0.0684 |
+| 2026-12-09 18:26 | eval:ai plan-heldout.json 0–23 | claude-haiku-5-5 | low | 24 | 9424 | 136368 | 0 | 9730 | 0.0072 | 0.0756 |
