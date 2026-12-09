@@ -18,12 +18,18 @@ export type Finding = {
   end: number;
 };
 
-
 const MONTHS =
   "(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)";
-const NAME = "[A-Z][a-z'’-]+(?:\\s+[A-Z][a-z'’-]+){0,2}";
+/**
+ * One capitalised name word. E-03e: an inner capital counts when it follows a lowercase letter or an apostrophe
+ * ("McDonald", "DeShawn", "O’Brien", "D'Angelo", "MacNeil-Ortiz"), so the whole surname is removed; one after a
+ * capital does not, so "IVs" or "ETTs" are not names. Shared with the board's own name rules (content/acgme/board.ts).
+ */
+export const NAME_WORD =
+  "[A-Z](?:[a-z]+|(?=['’][A-Za-z]))(?:['’][A-Z]?[a-z]+|(?<=[a-z])[A-Z][a-z]+)*(?:-[A-Z]?[a-z]+(?:['’][A-Z]?[a-z]+|(?<=[a-z])[A-Z][a-z]+)*)*";
+const NAME = `${NAME_WORD}(?:\\s+${NAME_WORD}){0,2}`;
 /** E-03b: one capitalised word ("Delgado", "Nguyen-Tran", "O’Brien"). */
-const NW = "[A-Z][a-z'’]+(?:-[A-Z][a-z'’]+)?";
+const NW = NAME_WORD;
 /** Titles are handled by the cue rule above; a shape rule must not start on one. */
 const NOT_TITLE = "(?!(?:Mr|Mrs|Ms|Miss|Mx|Dr)\\b)";
 const PERSON_CUES =
@@ -117,11 +123,12 @@ const patterns: [IdentifierType, RegExp][] = [
       "g",
     ),
   ],
-  // "Priya is a 45-year-old": a name before an age description (pronouns excluded).
+  // "Priya is a 45-year-old", "Kayleigh D'Angelo is a 34-year-old": a name (up to three words, E-03e) before an age
+  // description (pronouns excluded).
   [
     "NAME",
     new RegExp(
-      `\\b(?!(?:She|He|They|It|This|That|Patient|Pt|Who)\\b)${NW}(?=\\s+(?:is|was)\\s+an?\\s+\\d{1,3}[- ](?:years?|months?|weeks?|days?)[- ]old)`,
+      `\\b(?!(?:She|He|They|It|This|That|Patient|Pt|Who)\\b)${NW}(?:\\s+${NW}){0,2}(?=\\s+(?:is|was)\\s+an?\\s+\\d{1,3}[- ](?:years?|months?|weeks?|days?)[- ]old)`,
       "g",
     ),
   ],

@@ -17,7 +17,9 @@ const CLINICAL = new Set(
     "ovary cervix inguinal umbilical ventral femoral tka tha orif turp turbt egd ercp cabg avr mvr vats tavr " +
     "pci cath ir eus cysto hyst d&c t&a i&d c-section cesarean labor cerclage tonsil adenoid ex-lap " +
     "fistula av burr hole port vac change repeat cataract fusion stent shunt catheter line pump implant device " +
-    "generator lead scope nissen os od ou"
+    "generator lead scope nissen os od ou " +
+    // E-03e: clinical words with an inner capital, now that inner capitals count in name words.
+    "crcl glidescope mcgrath airtraq c-mac shirodkar"
   ).split(" "),
 );
 export const isClinical = (w: string) => {

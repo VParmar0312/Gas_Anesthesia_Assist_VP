@@ -63,6 +63,22 @@ test("E-03b held-out set (labelled before the rules): every identifier caught, n
   assert.equal(r.falsePositives.length, 0, JSON.stringify(r.falsePositives));
 });
 
+// E-03e (99th run): names with an inner capital or apostrophe, labelled before the rule change: 0 -> 14 of 14.
+test("E-03e inner-capital names (McDonald, O'Brien, DeShawn, McKenzie, D'Angelo) are removed whole", () => {
+  const set: { keepNames: string[]; snippets: DeidSnippet[] } = JSON.parse(
+    fs.readFileSync(
+      path.join(__dirname, "fixtures", "deid-innercaps.json"),
+      "utf8",
+    ),
+  );
+  const r = evaluateDeid(set.snippets, set.keepNames);
+  assert.equal(r.identifiers, 14);
+  assert.equal(r.caught, 14, JSON.stringify(r.missed));
+  assert.equal(r.falsePositives.length, 0, JSON.stringify(r.falsePositives));
+  // An inner capital after a capital is not a name word ("IVs", "ETTs").
+  assert.deepEqual(findIdentifiers("Saw IVs and ETTs in the cart"), []);
+});
+
 // 6 Dec 2026: identifier cues must end their word ("finger" is not FIN): 129 -> 77 on the library text.
 test("E-03b false positives on Gas's own clinical text stay at or below the measured 77", () => {
   let flagged = 0;

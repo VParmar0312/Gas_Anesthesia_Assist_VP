@@ -1,0 +1,215 @@
+{
+ "about": "E-03e (99th run, D-07): 19 synthetic snippets written before the rule change: 14 names with an inner capital or apostrophe after every kind of cue Gas uses, and 5 clinical lines with inner-capital device or lab words that must not be flagged. Invented names only.",
+ "keepNames": [
+  "Ada Okafor"
+ ],
+ "snippets": [
+  {
+   "text": "Mr. McDonald for lap chole",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "inner-caps",
+     "text": "McDonald",
+     "start": 4,
+     "end": 12
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Pt: Ruth O'Brien, TKA under spinal",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "inner-caps",
+     "text": "Ruth O'Brien",
+     "start": 4,
+     "end": 16
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Mrs. MacArthur 54 F for hysteroscopy",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "inner-caps",
+     "text": "MacArthur",
+     "start": 5,
+     "end": 14
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "patient DeShawn Lewis, ASA 2",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "inner-caps",
+     "text": "DeShawn Lewis",
+     "start": 8,
+     "end": 21
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Saw LeBlanc in preop, NPO since midnight",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "inner-caps",
+     "text": "LeBlanc",
+     "start": 4,
+     "end": 11
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Ms. DiMaggio, lap chole under GA",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "inner-caps",
+     "text": "DiMaggio",
+     "start": 4,
+     "end": 12
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "McKenzie, Ann - lap chole, GA",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "inner-caps",
+     "text": "McKenzie, Ann",
+     "start": 0,
+     "end": 13
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "O'Neil 72 M, TURP under spinal",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "inner-caps",
+     "text": "O'Neil",
+     "start": 0,
+     "end": 6
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Name: Siobhan MacNeil-Ortiz",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "inner-caps",
+     "text": "Siobhan MacNeil-Ortiz",
+     "start": 6,
+     "end": 27
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Kayleigh D'Angelo is a 34-year-old for cesarean",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "inner-caps",
+     "text": "Kayleigh D'Angelo",
+     "start": 0,
+     "end": 17
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Fitzpatrick-McCoy, Liam | 6 yo | T&A",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "inner-caps",
+     "text": "Fitzpatrick-McCoy, Liam",
+     "start": 0,
+     "end": 23
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "spoke with daughter LaToya about consent",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "inner-caps",
+     "text": "LaToya",
+     "start": 20,
+     "end": 26
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Mr. DuBois, ASA 3, for TAVR",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "inner-caps",
+     "text": "DuBois",
+     "start": 4,
+     "end": 10
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Pt McAllister 61 M, ex-lap",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "inner-caps",
+     "text": "McAllister",
+     "start": 3,
+     "end": 13
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Intubated with GlideScope, grade 1 view",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "McGrath video laryngoscope in the room",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "PaCO2 42, SpO2 99% on room air",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Check pH and HCO3 after the bolus",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Ventilated with a McCoy blade available",
+   "identifiers": [],
+   "expectedByRules": true
+  }
+ ]
+}
