@@ -766,7 +766,7 @@ test("M-18 (D-52): adopted views on checklist differences are sourced, and their
   const all = curatedChecklists.flatMap((c) => c.differences);
   const adopted = all.filter((d) => d.adopted);
   // Ratchet: raise this floor as batches land; the target is every difference (81 on 8 Dec 2026).
-  assert.ok(adopted.length >= 56, `adopted ${adopted.length}`);
+  assert.ok(adopted.length >= 57, `adopted ${adopted.length}`);
   for (const d of adopted) {
     const a = d.adopted!;
     assert.ok(a.text.length > 0 && a.why.length > 0, d.topic);
@@ -903,6 +903,29 @@ test("M-08c: mastectomy checklist reads Jaffe 7.10 with M&M ch 46 and shows wher
   assert.deepEqual(
     c.differences.map((d) => d.topic),
     ["Paravertebral or Pecs block"],
+  );
+  for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
+});
+
+test("M-08c: tracheostomy checklist reads Jaffe 3.0 with M&M ch 37 and ch 44 and shows where they differ", () => {
+  const c = checklistFor("setup-tracheostomy")!;
+  assert.equal(c.curated, true);
+  const items = c.phases.flatMap((p) => p.items);
+  assert.equal(items.length, 18);
+  const all = items.map((i) => i.text).join("\n");
+  for (const must of [
+    /pull the tube back slowly under the surgeon's view; never take it out/,
+    /only then remove the oral tube/,
+    /The tube stays 5–7 days/,
+    /no cautery into the trachea/,
+  ])
+    assert.match(all, must);
+  const cited = new Set(items.flatMap((i) => i.sources));
+  for (const id of ["jaffe6-3.0", "mm7-ch37", "mm7-ch44"])
+    assert.ok(cited.has(id), id);
+  assert.deepEqual(
+    c.differences.map((d) => d.topic),
+    ["Oxygen when the trachea is opened"],
   );
   for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
 });

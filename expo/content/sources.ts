@@ -2766,3 +2766,33 @@ sources["lit-jin2020"] = {
   scope:
     "10 RCTs (252 Pecs, 250 paravertebral): no difference in 24 h opioid use or time to rescue analgesia for mastectomy; choose by skill and institutional practice (M-08c, D-52)",
 };
+sources["mm7-ch37"] = {
+  id: "mm7-ch37",
+  title:
+    "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 37 (Anesthesia for Otolaryngology–Head & Neck Surgery)",
+  version: "McGraw Hill 2022; ch 37, key concepts",
+  url: "",
+  checked: "2026-12-09",
+  scope:
+    "Airway fire is the greatest concern of laser airway surgery: FiO₂ under 30% if tolerated and no combustible material in the airway; with serious airway concern, awake or spontaneously breathing intubation with equipment and people for an emergency tracheostomy immediately available (read 9 Dec 2026, M-08c)",
+};
+sources["lit-gorphe2014"] = {
+  id: "lit-gorphe2014",
+  title:
+    "Gorphe P, Sarfati B, Janot F, et al. Airway fire during tracheostomy. Eur Ann Otorhinolaryngol Head Neck Dis 2014;131(3):197–199. PMID 24703002",
+  version: "Gorphe et al., Eur Ann Otorhinolaryngol Head Neck Dis 2014",
+  url: "https://doi.org/10.1016/j.anorl.2013.07.001",
+  checked: "2026-12-09",
+  scope:
+    "25 airway fires during tracheostomy reported in the literature, plus a case: 100% oxygen in the tube ignited when monopolar diathermy opened the trachea, with severe respiratory failure and multiple laryngotracheal stenoses (M-08c, D-52)",
+};
+sources["lit-ho2007"] = {
+  id: "lit-ho2007",
+  title:
+    "Ho AM-H, Wan S, Karmakar MK. Flooding with carbon dioxide prevents airway fire induced by diathermy during open tracheostomy. J Trauma 2007;63(1):228–231. PMID 17622897",
+  version: "Ho et al., J Trauma 2007",
+  url: "https://doi.org/10.1097/TA.0b013e31805f7011",
+  checked: "2026-12-09",
+  scope:
+    "Pigs ventilated with pure oxygen (cuff deflated): diathermy through the trachea caused fire 5 of 5 times without CO₂ flooding of the field and 0 of 5 with it (M-08c, D-52)",
+};

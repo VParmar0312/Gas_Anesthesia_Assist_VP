@@ -5561,6 +5561,129 @@ const mastectomy: CaseChecklist = {
   ],
 };
 
+/**
+ * M-08c: tracheostomy, from Jaffe 6e 3.0 with M&M 7e ch 37 (airway fire, readiness for an emergency surgical airway)
+ * and ch 44 (bedside tracheostomy: keep the oral tube until CO₂ returns from the new tube), read 9 Dec 2026.
+ */
+const MM37 = "mm7-ch37";
+
+const tracheostomy: CaseChecklist = {
+  setupId: "setup-tracheostomy",
+  curated: true,
+  phases: [
+    {
+      phase: "Before you go in",
+      items: [
+        {
+          text: "Three groups: intubated ICU patients (keep PEEP going during transport), tracheostomy within larger head and neck surgery, and impending or complete upper airway obstruction.",
+          sources: [J30],
+        },
+        {
+          text: "Most are debilitated with heart, lung, neurologic and metabolic disease: look for recurrent aspiration, document neurologic deficits, check CBC and coagulation.",
+          sources: [J30],
+        },
+        {
+          text: "No premedication when critically ill or obstructed; discuss superficial cervical plexus blocks with the surgeon.",
+          sources: [J30],
+        },
+        {
+          text: "Threatened airway: awake fiberoptic intubation or tracheostomy under local, with the surgeon scrubbed and emergency surgical airway equipment and people ready.",
+          sources: [J30, MM37],
+        },
+      ],
+    },
+    {
+      phase: "Room and drugs",
+      items: [
+        {
+          text: "One 18 G IV; balanced salt 2–3 mL/kg/h; no ECG pads in the prepped neck.",
+          sources: [J30],
+        },
+        {
+          text: "Spare tubes, a sterile circuit and gas-sampling line for the stoma, a rigid bronchoscope, an airway exchange catheter and high-flow nasal oxygen.",
+          sources: [J30],
+        },
+      ],
+    },
+    {
+      phase: "Anesthetic",
+      items: [
+        {
+          text: "Already intubated: turn ICU sedation into anesthesia with a titrated volatile. Not intubated with a normal airway: standard IV induction. Full relaxation.",
+          sources: [J30],
+        },
+        {
+          text: "High-flow nasal oxygen during intubation attempts, and even during conversion to a surgical airway, prolongs the safe apnea time.",
+          sources: [J30],
+        },
+      ],
+    },
+    {
+      phase: "During the case",
+      items: [
+        {
+          text: "The shoulder roll and neck extension can pull the cuff toward the incision: check depth and tape firmly.",
+          sources: [J30],
+        },
+        {
+          text: "Fire: before the trachea is opened, the lowest FiO₂ the patient tolerates, cuff up, and no cautery into the trachea (see differences).",
+          sources: [J30, MM37, "lit-gorphe2014"],
+        },
+        {
+          text: "Advance the tube toward the carina before the trachea is opened, so the cuff is out of the surgeon's way.",
+          sources: [J30],
+        },
+        {
+          text: "Once the trachea is open above the cuff, pull the tube back slowly under the surgeon's view; never take it out.",
+          sources: [J30],
+        },
+        {
+          text: "Tracheostomy tube in: suction, connect, confirm the ETCO₂ trace and inflation pressures; only then remove the oral tube.",
+          sources: [J30, M44],
+        },
+        {
+          text: "False passage (no CO₂, high airway pressure, no breath sounds): reinsert the oral tube from above; rigid bronchoscope or jet ventilation through the trachea below the stoma if that fails.",
+          sources: [J30],
+        },
+        {
+          text: "Airway fire: disconnect, pour saline, ventilate with room air by self-inflating bag; the tube usually stays.",
+          sources: [J30],
+        },
+      ],
+    },
+    {
+      phase: "After the case",
+      items: [
+        {
+          text: "ICU patients stay ventilated; suction and humidify; opioid sedation blunts the reaction to suctioning.",
+          sources: [J30],
+        },
+        {
+          text: "The tube stays 5–7 days until a tract forms; if it blocks or comes out before then, reintubate orally or through the stoma.",
+          sources: [J30],
+        },
+        {
+          text: "CXR for tube position, pneumothorax and air leak. Infiltration or cervical plexus block, acetaminophen, opioid PCA, dexamethasone and ondansetron.",
+          sources: [J30],
+        },
+      ],
+    },
+  ],
+  differences: [
+    {
+      topic: "Oxygen when the trachea is opened",
+      detail:
+        "Jaffe 6e 3.0: FiO₂ 1.0 is usually needed before the tracheostomy tube goes in, which with cautery can start a fire; keep the cuff up. M&M 7e ch 37: the greatest concern in airway surgery near an ignition source is fire, so keep FiO₂ under 30% if the patient tolerates it and remove combustible material from the airway.",
+      sources: [J30, MM37],
+      adopted: {
+        text: "M&M: the lowest FiO₂ that keeps saturation safe (under 30% if tolerated) before the trachea is opened, cuff up, and a cold knife or scissors into the trachea; FiO₂ 1.0 only if the patient cannot manage with less.",
+        why: "About 25 airway fires during tracheostomy were reported by 2014, typically 100% oxygen ignited by diathermy opening the trachea; in pigs ventilated with pure oxygen, diathermy through the trachea started a fire every time (5 of 5).",
+        sources: [MM37, "lit-gorphe2014", "lit-ho2007"],
+      },
+    },
+  ],
+};
+
 const curated: CaseChecklist[] = [
   cesarean,
   lapChole,
@@ -5592,6 +5715,7 @@ const curated: CaseChecklist[] = [
   giEndoscopy,
   ercp,
   mastectomy,
+  tracheostomy,
 ];
 
 /** Split text into clauses at semicolons and sentence ends, but never inside parentheses. */
