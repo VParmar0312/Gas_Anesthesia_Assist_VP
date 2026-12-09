@@ -248,6 +248,11 @@ const cesarean: CaseChecklist = {
       detail:
         "Jaffe 6e: 50–100 mcg with a 25–50 mcg/min infusion. M&M 7e: 40–120 mcg boluses for hypotension (a fall of more than 20% or systolic under 100 mm Hg).",
       sources: [J, MM],
+      adopted: {
+        text: "Start a prophylactic phenylephrine infusion (25–50 mcg/min) with the spinal and give 50–100 mcg boluses for hypotension (Jaffe), titrated to baseline pressure.",
+        why: "A meta-analysis of 21 RCTs (1504 women) found a prophylactic phenylephrine infusion cut hypotension and nausea before delivery without affecting the newborn.",
+        sources: ["jaffe6-8.3", "lit-heesen2014"],
+      },
     },
     {
       topic: "Propofol induction dose",
@@ -926,6 +931,11 @@ const hipFracture: CaseChecklist = {
       detail:
         "M&M 7e ch 38 offers a fascia iliaca catheter for long analgesia without the respiratory risk of intrathecal opioids. Hadzic 2e ch 33B says no published data yet support a continuous fascia iliaca block, and none support the suprainguinal approach for hip surgery.",
       sources: [MM38, H33B],
+      adopted: {
+        text: "A fascia iliaca catheter is a reasonable choice when the wait for surgery is long or the patient cannot have intrathecal morphine (M&M).",
+        why: "In 915 suprainguinal catheters there were no serious complications, though outcomes matched single shots and 17% were removed unplanned; a 2026 review favours catheters for long preoperative waits.",
+        sources: ["mm7-ch38", "lit-james2022", "lit-link2026"],
+      },
     },
     {
       topic: "Fascia iliaca volume",
@@ -1420,6 +1430,11 @@ const cabg: CaseChecklist = {
       detail:
         "Jaffe 6e 6.1: acceptable on bypass unless under 25, 24 or more to wean, optimal about 30 for O₂ supply. M&M 7e ch 22: not much below 20% on bypass; over 22% ideally at weaning, though under 22% is not by itself a transfusion trigger; 25% or more at the end.",
       sources: [J61, MM22],
+      adopted: {
+        text: "Limit hemodilution so Hct stays about 24–25% or more on bypass and at weaning (Jaffe), but do not transfuse to reach it: transfuse below hemoglobin 7.5 g/dL.",
+        why: "A lower nadir Hct on bypass was linked to kidney injury in 2661 patients, yet in TRICS III (5243 patients) a restrictive trigger of 7.5 g/dL was as safe as a liberal one with less blood.",
+        sources: ["jaffe6-6.1", "mm7-ch22", "lit-barbu2024", "lit-mazer2017"],
+      },
     },
     {
       topic: "Temperature to wean",
@@ -2101,6 +2116,11 @@ const cea: CaseChecklist = {
       detail:
         "Jaffe 6e 1.4: ischemia is rare with a stump pressure above 40 mm Hg (its procedure summary uses 50). M&M 7e ch 22: consider a shunt below 50 mm Hg.",
       sources: [J14, MM22],
+      adopted: {
+        text: "Treat a mean stump pressure under 40 mm Hg (some centres use 50) as a shunt indication, ideally combined with a second monitor such as cerebral oximetry or EEG.",
+        why: "A 300-patient series shunting for stump pressure under 40 or a 10% oximetry drop almost eliminated clamp ischemia; reviews note stump pressure alone has a wide range and no monitor is clearly best.",
+        sources: ["jaffe6-1.4", "lit-findlay2017", "lit-bozzani2022"],
+      },
     },
     {
       topic: "Cervical plexus block",
@@ -2311,6 +2331,11 @@ const lumbarFusion: CaseChecklist = {
       detail:
         "Jaffe 6e 1.3: male sex, obesity, diabetes, long surgery, large blood loss and the Wilson frame. M&M 7e ch 27: long head-down positioning, major blood loss, relative hypotension, diabetes, obesity and smoking.",
       sources: [J13, MM27],
+      adopted: {
+        text: "Male sex, obesity, Wilson frame, long anesthesia, large blood loss and a low colloid share of non-blood fluid. Discuss visual loss when consenting high-risk patients.",
+        why: "The largest multicenter case-control study (80 cases, 315 controls) found these six independent factors, closest to Jaffe's list; a later review advises consent discussion for high-risk patients.",
+        sources: ["jaffe6-1.3", "lit-povl2012", "lit-kla2016"],
+      },
     },
     {
       topic: "Testing the cord",
@@ -4521,6 +4546,11 @@ const lapAppendectomy: CaseChecklist = {
       detail:
         "Jaffe 6e 7.7: standard maintenance without N₂O. Barash 9e ch 44: N₂O in laparoscopy is controversial; it does not appear to distend the bowel or spoil the view, its extra PONV risk is offset by prophylaxis or propofol, and although it can reach combustible levels in the abdomen within 30 min, fires are exceedingly rare.",
       sources: [J77, B44],
+      adopted: {
+        text: "N₂O is optional: maintenance without it is the default (Jaffe), but it may be used in short cases with PONV prophylaxis (Barash).",
+        why: "In a randomized trial of laparoscopic bariatric cases, surgeons could not tell when N₂O was used; Barash 9e finds its added PONV offset by prophylaxis.",
+        sources: ["jaffe6-7.7", "barash9-ch44", "lit-brodsky2005"],
+      },
     },
     {
       topic: "Truncal blocks",

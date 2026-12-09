@@ -2425,3 +2425,103 @@ sources["lit-abdallah2012"] = {
   scope:
     "18 RCTs: TAP block improved analgesia after colorectal laparotomy, laparoscopic cholecystectomy and open and laparoscopic appendectomy; 15 mL or more per side and pre-incision placement trended better (M-18, D-52)",
 };
+sources["lit-povl2012"] = {
+  id: "lit-povl2012",
+  title:
+    "Postoperative Visual Loss Study Group. Risk factors associated with ischemic optic neuropathy after spinal fusion surgery. Anesthesiology 2012;116(1):15–24. PMID 22185873",
+  version: "POVL Study Group, Anesthesiology 2012",
+  url: "https://doi.org/10.1097/ALN.0b013e31823d012a",
+  checked: "2026-12-09",
+  scope:
+    "80 cases from the ASA registry vs 315 controls: male sex, obesity, Wilson frame, anesthesia duration, blood loss and a lower colloid share of non-blood fluid were independent risk factors (M-18, D-52)",
+};
+sources["lit-kla2016"] = {
+  id: "lit-kla2016",
+  title:
+    "Kla KM, Lee LA. Perioperative visual loss. Best Pract Res Clin Anaesthesiol 2016;30(1):69–77. PMID 27036604",
+  version: "Kla and Lee, Best Pract Res Clin Anaesthesiol 2016",
+  url: "https://doi.org/10.1016/j.bpa.2015.11.004",
+  checked: "2026-12-09",
+  scope:
+    "Review: visual loss after spine surgery is mostly ischemic optic neuropathy; avoid large hemodynamic swings; consider consent for high-risk patients (M-18, D-52)",
+};
+sources["lit-findlay2017"] = {
+  id: "lit-findlay2017",
+  title:
+    "Findlay JM, Kesarwani R, Jacka M, Marchak BE. Combined stump pressure and oximetry for shunt use during carotid endarterectomy. Can J Neurol Sci 2017;44(6):692–696. PMID 28829010",
+  version: "Findlay et al., Can J Neurol Sci 2017",
+  url: "https://doi.org/10.1017/cjn.2017.210",
+  checked: "2026-12-09",
+  scope:
+    "300 consecutive CEAs under GA: shunt for a 10% or greater oximetry drop or mean stump pressure under 40 mm Hg; 25% shunted, one watershed infarct (M-18, D-52)",
+};
+sources["lit-bozzani2022"] = {
+  id: "lit-bozzani2022",
+  title:
+    "Bozzani A, Arici V, Ticozzelli G, et al. Intraoperative cerebral monitoring during carotid surgery: a narrative review. Ann Vasc Surg 2022;78:36–44. PMID 34537350",
+  version: "Bozzani et al., Ann Vasc Surg 2022",
+  url: "https://doi.org/10.1016/j.avsg.2021.06.044",
+  checked: "2026-12-09",
+  scope:
+    "Narrative review: every cerebral monitor during CEA has limits; stump pressure has a wide operative range; no consensus, so choose by local expertise (M-18, D-52)",
+};
+sources["lit-barbu2024"] = {
+  id: "lit-barbu2024",
+  title:
+    "Barbu M, Hjärpe A, Martinsson A, et al. Cardiopulmonary bypass management and acute kidney injury in cardiac surgery patients. Acta Anaesthesiol Scand 2024;68(3):328–336. PMID 38069475",
+  version: "Barbu et al., Acta Anaesthesiol Scand 2024",
+  url: "https://doi.org/10.1111/aas.14357",
+  checked: "2026-12-09",
+  scope:
+    "2661 CABG or valve patients, observational: longer bypass and clamp time, compromised flow and lower nadir hematocrit were associated with acute kidney injury (M-18, D-52)",
+};
+sources["lit-mazer2017"] = {
+  id: "lit-mazer2017",
+  title:
+    "Mazer CD, Whitlock RP, Fergusson DA, et al. Restrictive or liberal red-cell transfusion for cardiac surgery (TRICS III). N Engl J Med 2017;377(22):2133–2144. PMID 29130845",
+  version: "Mazer et al. (TRICS III), N Engl J Med 2017",
+  url: "https://doi.org/10.1056/NEJMoa1711818",
+  checked: "2026-12-09",
+  scope:
+    "5243 moderate-to-high-risk cardiac surgery patients: transfusing below hemoglobin 7.5 g/dL from induction was noninferior to a liberal trigger for death, MI, stroke or dialysis, with less blood given (M-18, D-52)",
+};
+sources["lit-heesen2014"] = {
+  id: "lit-heesen2014",
+  title:
+    "Heesen M, Kölhr S, Rossaint R, Straube S. Prophylactic phenylephrine for caesarean section under spinal anaesthesia: systematic review and meta-analysis. Anaesthesia 2014;69(2):143–165. PMID 24588024",
+  version: "Heesen et al., Anaesthesia 2014",
+  url: "https://doi.org/10.1111/anae.12445",
+  checked: "2026-12-09",
+  scope:
+    "21 RCTs, 1504 women: a prophylactic phenylephrine infusion reduced hypotension (RR 0.36 vs placebo) and nausea and vomiting, with no effect on neonatal endpoints (M-18, D-52)",
+};
+sources["lit-james2022"] = {
+  id: "lit-james2022",
+  title:
+    "James M, Bentley RA, Womack J, Goodman BA. Safety profile and outcome after ultrasound-guided suprainguinal fascia iliaca catheters for hip fracture: a single-centre propensity-matched historical cohort study. Can J Anaesth 2022;69(9):1139–1150. PMID 35819630",
+  version: "James et al., Can J Anaesth 2022",
+  url: "https://doi.org/10.1007/s12630-022-02279-0",
+  checked: "2026-12-09",
+  scope:
+    "915 suprainguinal fascia iliaca catheters for hip fracture: no serious complications, 17% unplanned removal, no difference in 30-day mortality or length of stay vs single shot (M-18, D-52)",
+};
+sources["lit-link2026"] = {
+  id: "lit-link2026",
+  title:
+    "Link BC, Haefeli PC, Rohner-Spengler M, van de Wall B, Beeres FJP. Perioperative management of trochanteric femoral fractures: fasting, fluid therapy and multimodal pain management (in German). Unfallchirurgie 2026;129(10):675–683. PMID 42545487",
+  version: "Link et al., Unfallchirurgie 2026",
+  url: "https://doi.org/10.1007/s00113-026-01732-9",
+  checked: "2026-12-09",
+  scope:
+    "Narrative review (English abstract read): nerve blocks reduce pain, opioid use and delirium; continuous catheters are attractive when the wait for surgery is long (M-18, D-52)",
+};
+sources["lit-brodsky2005"] = {
+  id: "lit-brodsky2005",
+  title:
+    "Brodsky JB, Lemmens HJM, Collins JS, et al. Nitrous oxide and laparoscopic bariatric surgery. Obes Surg 2005;15(4):494–496. PMID 15946427",
+  version: "Brodsky et al., Obes Surg 2005",
+  url: "https://doi.org/10.1381/0960892053723286",
+  checked: "2026-12-09",
+  scope:
+    "50 patients randomized to N₂O or air: surgeons could not tell which was used at 30, 60 or 90 min, so no noticeable bowel distension in shorter laparoscopic cases (M-18, D-52)",
+};
