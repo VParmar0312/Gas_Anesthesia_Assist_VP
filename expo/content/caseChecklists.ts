@@ -1912,6 +1912,16 @@ const tonsillectomy: CaseChecklist = {
       detail:
         "Jaffe 6e 12.3: IV propofol induction can be faster and safer with severe OSA. M&M 7e ch 42: a history of obstruction or apnea suggests an inhalational induction without paralysis until positive-pressure ventilation is established.",
       sources: [J123, MM42],
+      adopted: {
+        text: "Children at high respiratory risk (recent URI, wheeze, smoke exposure): IV propofol induction (Jaffe). Known airway obstruction: keep spontaneous breathing and give no relaxant until mask ventilation works, whichever induction (M&M).",
+        why: "In an RCT of 300 high-risk children, IV propofol cut respiratory events against sevoflurane (26 vs 43%; at induction 11 vs 32%); a meta-analysis of four trials pointed the same way without reaching significance.",
+        sources: [
+          "jaffe6-12.3",
+          "mm7-ch42",
+          "lit-ramgolam2018",
+          "lit-porter2020",
+        ],
+      },
     },
     {
       topic: "Awake or deep extubation",
@@ -2367,6 +2377,11 @@ const lumbarFusion: CaseChecklist = {
       detail:
         "Jaffe 6e 1.3: SSEP and MEP monitoring when the cord is at risk. M&M 7e ch 27: a wake-up test under nitrous oxide-opioid or TIVA after distraction is an alternative; continuous SSEP and MEP avoid the need to wake the patient.",
       sources: [J13, MM27],
+      adopted: {
+        text: "Continuous SSEP and MEP (with EMG for roots) when the cord or roots are at risk (Jaffe); keep the wake-up test as a backup when signals are lost or cannot be recorded (M&M).",
+        why: "In lumbar surgery SSEP alone caught only 36% of new deficits (specificity 92%), so a 2026 meta-analysis recommends adding MEP and EMG where motor pathways are at risk.",
+        sources: ["jaffe6-1.3", "mm7-ch27", "lit-velur2026"],
+      },
     },
     {
       topic: "Spinal anesthesia",

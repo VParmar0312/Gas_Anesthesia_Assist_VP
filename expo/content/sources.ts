@@ -2585,3 +2585,33 @@ sources["lit-brott2026"] = {
   scope:
     "Two parallel RCTs in asymptomatic stenosis of 70% or more (2485 patients): stenting plus intensive medical therapy lowered 4-year stroke or death vs medical therapy alone (2.8 vs 6.0%); endarterectomy did not (3.7 vs 5.3%, P = 0.24) (M-18, D-52)",
 };
+sources["lit-ramgolam2018"] = {
+  id: "lit-ramgolam2018",
+  title:
+    "Ramgolam A, Hall GL, Zhang G, Hegarty M, von Ungern-Sternberg BS. Inhalational versus intravenous induction of anesthesia in children with a high risk of perioperative respiratory adverse events: a randomized controlled trial. Anesthesiology 2018;128(6):1065–1074. PMID 29498948",
+  version: "Ramgolam et al., Anesthesiology 2018",
+  url: "https://doi.org/10.1097/ALN.0000000000002152",
+  checked: "2026-12-09",
+  scope:
+    "300 children aged 0–8 years with two or more respiratory risk factors: IV propofol induction had fewer perioperative respiratory adverse events than sevoflurane (26 vs 43%; at induction 11 vs 32%) (M-18, D-52)",
+};
+sources["lit-porter2020"] = {
+  id: "lit-porter2020",
+  title:
+    "Porter LL, Blaauwendraad SM, Pieters BM. Respiratory and hemodynamic perioperative adverse events in intravenous versus inhalational induction in pediatric anesthesia: a systematic review and meta-analysis. Paediatr Anaesth 2020;30(8):859–866. PMID 32358815",
+  version: "Porter et al., Paediatr Anaesth 2020",
+  url: "https://doi.org/10.1111/pan.13904",
+  checked: "2026-12-09",
+  scope:
+    "Four RCTs: more respiratory events with inhalational induction, especially with several risk factors, but the pooled difference was not significant and data were heterogeneous (M-18, D-52)",
+};
+sources["lit-velur2026"] = {
+  id: "lit-velur2026",
+  title:
+    "Velur PL, Velur V, Gong M. Diagnostic accuracy of somatosensory evoked potentials in lumbar spine surgery: a systematic review and meta-analysis. Clin Neurophysiol Pract 2026;11:579–588. PMID 42518974",
+  version: "Velur et al., Clin Neurophysiol Pract 2026",
+  url: "https://doi.org/10.1016/j.cnp.2026.07.005",
+  checked: "2026-12-09",
+  scope:
+    "Five studies, 1017 lumbar spine patients: SSEP sensitivity 36% and specificity 92% for new deficits; irreversible changes carry the weight; adding MEP and EMG recommended where motor roots are at risk (M-18, D-52)",
+};
