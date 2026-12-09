@@ -18,8 +18,7 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 Built from your message: the OR tab opens today's case (or tomorrow's the night before) with crisis chips on top,
 the case's drugs, reading, calculators, notes, and "Case done · log it", which asks for any missing ACGME field in
-place; "Log all of today's cases" logs the day in one tap. One small choice, GAS2-33 under A: the tab's name.
-Nothing else new needs you.
+place; "Log all of today's cases" logs the day in one tap. The tab keeps the name "OR" (D-56).
 
 ## New, 9 December 2026 (96th run): AI case builder is live on gas-dev
 
@@ -29,8 +28,8 @@ limit (`ops/evals/ai-spend.md`). What needs you:
 
 Answered 9 Dec 2026 (D-54): C-29 the pasted key is revoked and deleted; C-30 keep connector deploys. Run 97: the first database tables (`profiles`, `ai_usage`, with row-level security) are on gas-dev only; they go to gas-prod when you say so. Nothing new needs you.
 
-1. **C-24 / GAS2-20, when you are ready for production:** ask Anthropic for zero data retention for the organization
-   (Console → Settings, or your account contact). Put a gas-prod key only in Supabase gas-prod's Edge Function secrets.
+1. **C-24 / GAS2-20, when you are ready for production:** zero data retention requested by email on 9 Dec 2026 (D-56);
+   waiting on Anthropic's answer. Put a gas-prod key only in Supabase gas-prod's Edge Function secrets.
    Never give gas-prod a `GAS_EVAL_TOKEN`. If not done: nothing breaks now; release (L rows) waits on it.
 2. **HQ-11, partly done:** the Supabase plugin is now in sessions. The Expo, Callstack React Native, App Intents,
    widgets, Swift, Security Guidance and DeepEval skills are still missing (Customize → Plugins). If not done: Phase P
@@ -219,7 +218,6 @@ Owner, 6 Dec 2026: EAS is done (D-42); the Anthropic back end (GAS2-20) is in pr
 | GAS2-28 | 2026-12-05 | Tonight's board fills ASA 2 and age band "12 to <65 years" when a board line does not give them, and "Log all ready" logs those values without a confirm step (D-33a) | (a) leave them blank and ask on each board card before the case can be logged (recommended; Paste a plan already works this way); (b) keep "Log all ready" as it is but skip cases with unconfirmed defaults; (c) keep current behaviour | Current behaviour stays: a guessed ASA or age band can reach the ACGME log | `expo/content/acgme/board.ts` `planFromLines`, `readyToLog`; ledger D-33a |
 | GAS2-31 | 2026-12-08 | A plan that mentions something only conditionally ("LMA if needed", "a-line only if hypotensive", "TEE on standby", "convert to GA if the block fails") now fills no ACGME field (E-06p, rules-2026-12-12) | (a) fill nothing; the resident adds it if it happened (current, recommended: it usually does not happen, and a false entry reaches the ACGME form); (b) fill it as planned, as Gas did before; (c) fill nothing but show "mentioned if needed: LMA" on the case so one tap adds it (ledger E-06q) | (a) stays | `expo/content/acgme/parseCaseText.ts` `conditional`; `expo/tests/fixtures/negation-heldout.json`; ledger E-06p, E-06q |
 | GAS2-32 | 2026-12-08 | Y-05 measured how library lines wrap on an iPhone 15 (393 px): 5,009 of 13,338 Tool-view lines run past two lines (checklist items 3,869, Quick lines 601, Key points 478, At a glance 61); two lines hold about 9–12 words. The design audit's target is two lines or less | (a) keep two lines and reword in batches, each line with a source and a Corrections row (about 5,000 lines, many runs); (b) a looser target, e.g. three lines for checklist items and Quick lines (2,989 over three lines); (c) keep the 40-word rule and report lines only | Nothing is reworded; the report is rerun after design changes (Y-05a stays blocked) | `ops/design/DESIGN-AUDIT.md` "Y-05 report", `ops/design/Y-05-LINES.csv` |
-| GAS2-33 | 2026-12-09 | The middle tab now opens the current case (D-55); its label is still "OR" with the red heart icon | (a) keep "OR" (current: it still holds crisis and the room tools, and residents know where crisis lives); (b) rename it "Case"; (c) "Now" | "OR" stays; a rename is a one-line change in `expo/app/(tabs)/_layout.tsx` | W-17, `ops/design/IA.md` §2 |
 | GAS2-05 | 2026-11-28 | Accept ADR-001 (filing) and ADR-002 (privacy, de-identification) | Accept / change | They guide the build as proposals; changes later cost rework | `ops/adr/` |
 | GAS2-07 | 2026-11-28 | Release thresholds for AI features | Proposed: de-identification recall ≥ 99% overall and 100% for MRN and date of birth; extraction ≥ 95% per ACGME field, ≥ 90% for other fields; citation validity 100%  Measured 5 Dec 2026 (synthetic sets): de-identification 252/252 on the 200-snippet set and 27/27 on a 30-snippet held-out set, MRN and DOB 100%, 47 extra clinical words flagged in 287,384 words of Gas text; on-device extraction (no model yet) 94–100% per field on 52 plans (`npm run eval:deid`, `npm run eval:plans`) | E-24 blocked; nothing ships | ADR-002 §4; D-09 |
 | GAS2-12 | 2026-11-28 | Off-pump cardiac minimum | Capnolog shows "off-pump (no CPB) 10"; the 2026 PR text states 20 cardiac with 10 on bypass and no off-pump number. Gas shows only what the PR states, unless you know a Review Committee document that says otherwise | Gas shows 20 / 10 only | `ops/ACGME-RULES.md` §2 |
