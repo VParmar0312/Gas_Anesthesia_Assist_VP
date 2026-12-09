@@ -257,21 +257,37 @@ export function Button({
         glove && { minHeight: metrics.gloveTarget, paddingVertical: 16 },
         {
           opacity: disabled ? 0.5 : pressed ? 0.75 : 1,
+          // Y-15: a subtle danger button (the OR tab's crisis chips) keeps the crisis tone instead of looking like
+          // every other chip.
           backgroundColor: subtle
             ? selected
               ? t.tones.teal.fill
-              : t.surface
+              : danger
+                ? t.tones.rose.fill
+                : t.surface
             : danger
               ? t.danger
               : t.accent,
-          borderColor: selected ? t.accent : subtle ? t.line : "transparent",
+          borderColor: selected
+            ? t.accent
+            : subtle
+              ? danger
+                ? t.tones.rose.line
+                : t.line
+              : "transparent",
           borderWidth: selected ? 2 : 1,
         },
       ]}
     >
       <Text
         style={{
-          color: subtle ? t.text : danger ? t.bg : t.onAccent,
+          color: subtle
+            ? danger && !selected
+              ? t.tones.rose.ink
+              : t.text
+            : danger
+              ? t.bg
+              : t.onAccent,
           fontSize: glove ? 18 : 16,
           fontWeight: "600",
           textAlign: "center",
