@@ -1,0 +1,102 @@
+/**
+ * C-22a (D-21, ADR-005 §4): the per-resident monthly AI budget, as pure functions the Edge Function calls before and
+ * after each model call. Hand-written; the app's tests run it (expo/tests/meter.test.ts).
+ *
+ * Month spend comes from public.ai_usage (one row per call, written only by the server). Before a call, the call's
+ * worst case (all input new, every output token used) must fit under the ceiling, so one call cannot jump past it.
+ * At the ceiling, model features stop until the 1st of the next month (UTC); every on-device feature keeps working.
+ */
+
+/** D-21: target under $5, warning to the studio at $10, hard ceiling $15 per resident per month. */
+export const BUDGET = { targetUsd: 5, warnUsd: 10, ceilingUsd: 15 } as const;
+
+export type Price = {
+  input: number;
+  output: number;
+  cacheRead: number;
+  cacheWrite: number;
+};
+
+export type UsageBlock = {
+  input_tokens?: number;
+  output_tokens?: number;
+  cache_read_input_tokens?: number | null;
+  cache_creation_input_tokens?: number | null;
+};
+
+export type MeterLevel = "normal" | "over-target" | "warn" | "ceiling";
+
+export type MeterDecision = {
+  allow: boolean;
+  level: MeterLevel;
+  spentUsd: number;
+  remainingUsd: number;
+  /** First day of next month, UTC, as YYYY-MM-DD; set only when the call is refused. */
+  resumes?: string;
+};
+
+/** Dollars for one call from its usage block; prices are per million tokens (ADR-005 §1). */
+export function costOf(p: Price, u: UsageBlock): number {
+  return (
+    ((u.input_tokens ?? 0) * p.input +
+      (u.output_tokens ?? 0) * p.output +
+      (u.cache_read_input_tokens ?? 0) * p.cacheRead +
+      (u.cache_creation_input_tokens ?? 0) * p.cacheWrite) /
+    1e6
+  );
+}
+
+/**
+ * The most one call can cost: every input token billed as new input (a cache miss), plus `maxTokens` of output.
+ * Input tokens are over-estimated from characters (about 3 characters a token for English clinical text).
+ */
+export function worstCaseUsd(
+  p: Price,
+  inputChars: number,
+  maxTokens: number,
+): number {
+  const inputTokens = Math.ceil(Math.max(0, inputChars) / 3);
+  return costOf(p, {
+    input_tokens: inputTokens,
+    output_tokens: Math.max(0, maxTokens),
+  });
+}
+
+/** Start of the current month, UTC, as an ISO timestamp (the ai_usage query's lower bound). */
+export function monthStart(now: Date): string {
+  return new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1),
+  ).toISOString();
+}
+
+const nextMonth = (now: Date) =>
+  new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1))
+    .toISOString()
+    .slice(0, 10);
+
+/** Whether a call may run, given this month's spend so far and the call's worst-case cost. */
+export function meterDecision(
+  spentUsd: number,
+  reserveUsd: number,
+  now: Date,
+): MeterDecision {
+  const spent = Number.isFinite(spentUsd) && spentUsd > 0 ? spentUsd : 0;
+  const reserve =
+    Number.isFinite(reserveUsd) && reserveUsd > 0 ? reserveUsd : 0;
+  const remainingUsd = Math.max(0, BUDGET.ceilingUsd - spent);
+  if (spent + reserve > BUDGET.ceilingUsd)
+    return {
+      allow: false,
+      level: "ceiling",
+      spentUsd: spent,
+      remainingUsd,
+      resumes: nextMonth(now),
+    };
+  const level: MeterLevel =
+    spent >= BUDGET.warnUsd
+      ? "warn"
+      : spent >= BUDGET.targetUsd
+        ? "over-target"
+        : "normal";
+  return { allow: true, level, spentUsd: spent, remainingUsd };
+}
