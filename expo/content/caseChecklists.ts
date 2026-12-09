@@ -398,6 +398,16 @@ const lapChole: CaseChecklist = {
       detail:
         "Jaffe 6e 7.7: above 15 mm Hg venous return falls; keep it under 12 mm Hg to limit subcutaneous emphysema. Barash 9e ch 44: 12–15 mm Hg is the recommended range; avoid above 15. The checklist shows Barash's range and the shared ceiling.",
       sources: [J77, B44],
+      adopted: {
+        text: "12–15 mm Hg, never above 15; a lower pressure, where the view allows, means less pain with no more conversions or complications.",
+        why: "Meta-analyses of 21 and 44 trials found low-pressure pneumoperitoneum cut pain and analgesic use with similar conversion and complication rates; about 90% of cholecystectomies can be finished at low pressure.",
+        sources: [
+          "barash9-ch44",
+          "jaffe6-7.7",
+          "lit-gurusamy2014",
+          "lit-ortenzi2022",
+        ],
+      },
     },
   ],
 };
@@ -1300,8 +1310,8 @@ const cabg: CaseChecklist = {
           sources: [J61],
         },
         {
-          text: "Flow 1.2–3 L/min/m², MAP 50–60 mm Hg, alpha-stat; ACT over 400 s every 20–30 min.",
-          sources: [J61],
+          text: "Flow about 2–2.5 L/min/m² (Jaffe allows 1.2–3), MAP 50–60 mm Hg, alpha-stat; ACT over 400 s every 20–30 min.",
+          sources: [J61, MM22, "lit-vedel2018"],
         },
         {
           text: "MAP under 30 mm Hg that persists: look for aortic dissection, poor venous return, pump failure or transducer error; arterial inflow pressure stays under 300 mm Hg.",
@@ -1378,6 +1388,11 @@ const cabg: CaseChecklist = {
       detail:
         "Jaffe 6e 6.1: flows of 1.2–3 L/min/m² with pressures of 30–80 mm Hg; a MAP of 50–60 mm Hg is generally accepted. M&M 7e ch 22: most centers aim for 2–2.5 L/min/m² (50–60 mL/kg/min) and a MAP of 65–80 mm Hg in adults.",
       sources: [J61, MM22],
+      adopted: {
+        text: "Flow about 2–2.5 L/min/m², as M&M gives; a MAP of 50–60 mm Hg, as Jaffe gives, is acceptable.",
+        why: "With flow fixed at 2.4 L/min/m², a blinded trial of 197 patients found a MAP target of 70–80 vs 40–50 mm Hg made no difference to new brain infarcts on MRI (56% vs 53%).",
+        sources: ["mm7-ch22", "jaffe6-6.1", "lit-vedel2018"],
+      },
     },
     {
       topic: "Heparin and ACT",
@@ -1396,6 +1411,11 @@ const cabg: CaseChecklist = {
       detail:
         "Jaffe 6e 6.1: core temperature at least 36 °C. M&M 7e ch 22: at least 37 °C.",
       sources: [J61, MM22],
+      adopted: {
+        text: "Wean at a nasopharyngeal or PA temperature of at least 36 °C; rewarm no faster than 0.5 °C/min and keep arterial outlet blood under 37 °C.",
+        why: "The STS/SCA/AmSECT guideline finds too little evidence to set a weaning temperature, but warns that outlet temperature underestimates brain temperature and caps it below 37 °C to avoid cerebral hyperthermia.",
+        sources: ["jaffe6-6.1", "mm7-ch22", "lit-engelman2015"],
+      },
     },
     {
       topic: "Systolic pressure after bypass",
@@ -1860,6 +1880,11 @@ const tonsillectomy: CaseChecklist = {
       detail:
         "Jaffe 6e 3.0: postpone elective surgery for an acute URI (purulent secretions, fever) for 7–14 days. M&M 7e ch 42: a viral infection within 2–4 weeks raises the risk of wheezing about 10-fold and laryngospasm 5-fold; whether to proceed depends on severity, urgency and other illness.",
       sources: [J30, MM42],
+      adopted: {
+        text: "Postpone elective surgery about 2 weeks after a URI with fever or purulent secretions; symptoms 2–4 weeks earlier do not raise the risk.",
+        why: "In 9297 children, URI symptoms on the day or within 2 weeks doubled perioperative respiratory events (relative risk 2.05 and 2.34); symptoms 2–4 weeks before did not (0.66).",
+        sources: ["jaffe6-3.0", "mm7-ch42", "lit-vonungern2010"],
+      },
     },
     {
       topic: "Tube or LMA",
@@ -2890,6 +2915,11 @@ const colectomy: CaseChecklist = {
       detail:
         "Jaffe 6e 7.4: chewing gum may help bowel function. M&M 7e ch 48: a recent multicenter trial does not support it within an enhanced recovery program.",
       sources: [J74, MM48],
+      adopted: {
+        text: "Not needed within an enhanced recovery program: it is harmless but does not speed bowel recovery or discharge.",
+        why: "In a 12-hospital trial of 2000 patients on enhanced recovery pathways, gum three times a day left length of stay (7 days in both groups), time to flatus and complications unchanged.",
+        sources: ["mm7-ch48", "jaffe6-7.4", "lit-deleede2018"],
+      },
     },
     {
       topic: "Fluids",
@@ -3080,6 +3110,16 @@ const lapHysterectomy: CaseChecklist = {
       detail:
         "Jaffe 6e 8.4 quotes 14–22 mm Hg. Barash 9e ch 44: at 15 mm Hg the IVC is compressed and cardiac output falls; pressure over 15 mm Hg is a risk factor for subcutaneous emphysema.",
       sources: [J84, B44],
+      adopted: {
+        text: "Keep it at 15 mm Hg or less, as Barash gives; above that, venous return falls and subcutaneous emphysema is more likely.",
+        why: "Trials of laparoscopic surgery use 12–16 mm Hg as standard, and 44 trials found lower pressures cut pain without more complications; the 14–22 mm Hg Jaffe quotes runs above that range.",
+        sources: [
+          "barash9-ch44",
+          "jaffe6-8.4",
+          "lit-gurusamy2014",
+          "lit-ortenzi2022",
+        ],
+      },
     },
     {
       topic: "Preventing bradycardia",

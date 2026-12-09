@@ -2225,3 +2225,63 @@ sources["lit-young2015"] = {
   scope:
     "26 obese women: with 2 g or 3 g, adipose cefazolin stayed above the MIC through fascial closure; plasma levels fall as BMI rises (M-18, D-52)",
 };
+sources["lit-deleede2018"] = {
+  id: "lit-deleede2018",
+  title:
+    "de Leede EM, van Leersum NJ, Kroon HM, et al. Multicentre randomized clinical trial of the effect of chewing gum after abdominal surgery. Br J Surg 2018;105(7):820–828. PMID 29469944",
+  version: "de Leede et al., Br J Surg 2018",
+  url: "https://doi.org/10.1002/bjs.10828",
+  checked: "2026-12-09",
+  scope:
+    "2000 patients in 12 hospitals on enhanced recovery pathways: chewing gum did not change length of stay, time to flatus or defecation, or 30-day complications (M-18, D-52)",
+};
+sources["lit-vonungern2010"] = {
+  id: "lit-vonungern2010",
+  title:
+    "von Ungern-Sternberg BS, Boda K, Chambers NA, et al. Risk assessment for respiratory complications in paediatric anaesthesia: a prospective cohort study. Lancet 2010;376(9743):773–783. PMID 20816545",
+  version: "von Ungern-Sternberg et al., Lancet 2010",
+  url: "https://doi.org/10.1016/S0140-6736(10)61193-2",
+  checked: "2026-12-09",
+  scope:
+    "9297 children: URI symptoms present or within 2 weeks raised perioperative respiratory adverse events (RR 2.05, 2.34); symptoms 2–4 weeks before did not (RR 0.66); positive respiratory history and inhalational induction raised risk (M-18, D-52)",
+};
+sources["lit-engelman2015"] = {
+  id: "lit-engelman2015",
+  title:
+    "Engelman R, Baker RA, Likosky DS, et al. The Society of Thoracic Surgeons, the Society of Cardiovascular Anesthesiologists, and the American Society of ExtraCorporeal Technology: clinical practice guidelines for cardiopulmonary bypass—temperature management during cardiopulmonary bypass. J Cardiothorac Vasc Anesth 2015;29(4):1104–1113. PMID 26279227",
+  version: "STS/SCA/AmSECT temperature guideline 2015",
+  url: "https://doi.org/10.1053/j.jvca.2015.07.011",
+  checked: "2026-12-09",
+  scope:
+    "Arterial outlet temperature under 37 °C; gradients no more than 10 °C on cooling and rewarming, 4 °C and 0.5 °C/min once rewarming above 30 °C; PA or nasopharyngeal temperature for weaning; no recommendation on weaning temperature (M-18, D-52)",
+};
+sources["lit-vedel2018"] = {
+  id: "lit-vedel2018",
+  title:
+    "Vedel AG, Holmgaard F, Rasmussen LS, et al. High-target versus low-target blood pressure management during cardiopulmonary bypass to prevent cerebral injury in cardiac surgery patients: a randomized controlled trial. Circulation 2018;137(17):1770–1780. PMID 29339351",
+  version: "Vedel et al., Circulation 2018",
+  url: "https://doi.org/10.1161/CIRCULATIONAHA.117.030308",
+  checked: "2026-12-09",
+  scope:
+    "197 patients, pump flow fixed at 2.4 L/min/m²: MAP target 70–80 vs 40–50 mm Hg on bypass did not change the volume or number of new cerebral infarcts on diffusion MRI (M-18, D-52)",
+};
+sources["lit-gurusamy2014"] = {
+  id: "lit-gurusamy2014",
+  title:
+    "Gurusamy KS, Vaughan J, Davidson BR. Low pressure versus standard pressure pneumoperitoneum in laparoscopic cholecystectomy. Cochrane Database Syst Rev 2014;(3):CD006930. PMID 24639018",
+  version: "Cochrane review, 2014",
+  url: "https://doi.org/10.1002/14651858.CD006930.pub3",
+  checked: "2026-12-09",
+  scope:
+    "21 trials, 1092 participants: standard pneumoperitoneum 12–16 mm Hg; low pressure completes about 90% of cholecystectomies; conversion and stay similar; low-quality evidence (M-18, D-52)",
+};
+sources["lit-ortenzi2022"] = {
+  id: "lit-ortenzi2022",
+  title:
+    "Ortenzi M, Montori G, Sartori A, et al. Low-pressure versus standard-pressure pneumoperitoneum in laparoscopic cholecystectomy: a systematic review and meta-analysis of randomized controlled trials. Surg Endosc 2022;36(10):7092–7113. PMID 35437642",
+  version: "Ortenzi et al., Surg Endosc 2022",
+  url: "https://doi.org/10.1007/s00464-022-09201-1",
+  checked: "2026-12-09",
+  scope:
+    "44 trials: low-pressure pneumoperitoneum lowered postoperative pain and analgesic use; stay, conversion and complications did not differ (M-18, D-52)",
+};
