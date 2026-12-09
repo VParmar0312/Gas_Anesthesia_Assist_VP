@@ -2615,3 +2615,13 @@ sources["lit-velur2026"] = {
   scope:
     "Five studies, 1017 lumbar spine patients: SSEP sensitivity 36% and specificity 92% for new deficits; irreversible changes carry the weight; adding MEP and EMG recommended where motor roots are at risk (M-18, D-52)",
 };
+sources["lit-aaronson2009"] = {
+  id: "lit-aaronson2009",
+  title:
+    "Aaronson DS, Walsh TJ, Smith JF, Davies BJ, Hsieh MH, Konety BR. Meta-analysis: does lidocaine gel before flexible cystoscopy provide pain relief? BJU Int 2009;104(4):506–509. PMID 19239453",
+  version: "Aaronson et al., BJU Int 2009",
+  url: "https://doi.org/10.1111/j.1464-410X.2009.08417.x",
+  checked: "2026-12-09",
+  scope:
+    "Four RCTs, 411 men: intraurethral lidocaine gel vs plain lubricant made moderate-to-severe pain during flexible cystoscopy less likely (OR 1.7 for no such pain) (M-18, D-52)",
+};

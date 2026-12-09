@@ -3413,6 +3413,11 @@ const cystoscopy: CaseChecklist = {
       detail:
         "Jaffe 6e 9.0: topical lidocaine jelly suits simple cystoscopy. M&M 7e ch 32: children usually need GA, and any biopsy, cautery or stent work needs regional or GA.",
       sources: [J90, MM32],
+      adopted: {
+        text: "Adults having simple flexible cystoscopy: intraurethral lidocaine gel (Jaffe). Children, and any biopsy, cautery or stent work: regional or GA (M&M).",
+        why: "A meta-analysis of four RCTs (411 men) found lidocaine gel made moderate-to-severe pain during flexible cystoscopy less likely than plain gel (odds ratio 1.7 for no such pain).",
+        sources: ["jaffe6-9.0", "mm7-ch32", "lit-aaronson2009"],
+      },
     },
   ],
 };
