@@ -256,6 +256,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | C-26 Account identity independent of the Apple team | todo |  | D-27, ADR-004 §4a: users keyed by the backend's own user ID; Sign in with Apple, email and Google stored as linked identities; the Apple `sub` is never a primary or foreign key; a documented path for Apple's transfer identifiers if the app ever moves teams; test |
 | C-27 Owner guide: adding Claude to Gas step by step | done | commit d042b27; ops/guides/CLAUDE-INTEGRATION.md | Owner, 7 Dec 2026: accounts, key in Supabase secrets, what sessions build, deploy, how the AI appears to users Owner steps in Parts 1, 2 and 4; sessions build Part 3. 94th run (owner asked for exact Console and Supabase steps): rechecked against Anthropic and Supabase docs on 9 Dec 2026: Console at platform.claude.com, ZDR is per organization (not per workspace), Start tier cap $500 a month, spend limits per workspace, Supabase publishable and secret keys replace anon and service_role (retired early 2027), the Anthropic key goes in the dashboard's Edge Function secrets (no CLI needed); new Part 2 lists what to send in chat and what through the credential form |
 | C-28 How the AI appears: no model names in everyday screens, a consistent "Suggested" marker, honest disclosure in consent, privacy policy and E-23 | todo |  | D-51; Apple 5.1.2 and Anthropic's usage policy for healthcare; product-copy test extended to forbid model names outside consent, privacy and E-23 |
+| C-29 Key hygiene: the key pasted in chat is revoked and replaced through the credential form | blocked |  | D-53 (9 Dec 2026): the owner pasted a gas-dev key in the session chat; it is treated as exposed. Owner revokes it in the Console and enters a new one only in the session credential form and later the Supabase secret store. Sessions never write a key to a file, commit or message |
 
 ### Phase D. Case log and ACGME filing
 
@@ -378,6 +379,12 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | E-30 Preparation page | todo |  | D-22: one screen per case assembling the to-do (E-14), calculators (E-16), scores (E-17), checklist (E-18), values, tools and attending preferences (E-15) |
 | E-31 Model tier per output | todo |  | ADR-005 §3: each output run on Haiku 5.5, Sonnet 5.5 and Opus 5.5 at low and medium effort; the cheapest that meets the GAS2-07 thresholds wins; cost recorded (E-26) |
 | E-32 Grounding on the Gas content database | todo |  | D-22: Gas's own drugs, calculators, setups, guidelines and attending profiles retrieved into the request, so a smaller model maps rather than recalls |
+| E-33 AI case builder: any input (paste, dictation, pre-chart, plan form) becomes one complete case | in progress |  | D-53 (owner, 9 Dec 2026); design `ops/design/AI-CASE-BUILDER.md`; sub-rows E-33a–E-33e |
+| E-33a Case-builder request, schema, validation and merge on the device | todo |  | Grounded on Gas's setups and tools (E-32); every value quotes its words; unknown ids, out-of-range numbers and flagged text dropped; rules win and disagreements become questions (E-27) |
+| E-33b Apply a case build to the case record with the "Suggested" marker and one undo | todo |  | D-51; fields fill only when blank; attending preferences are proposals the resident confirms (F-09a) |
+| E-33c Server function source (Supabase Edge Function) with generated shared prompt, schema and de-identifier | todo |  | C-14, C-15, C-23: the client sends no prompt; deployment waits on C-02 |
+| E-33d Evaluation against the golden set with a dollar cap and a spend log | todo |  | D-53: `--max-usd` default 1.00, prices from ADR-005 §1, every run appended to `ops/evals/ai-spend.md`; feeds E-26 and E-31 |
+| E-33e The input screens call the case builder (paste, dictation, pre-chart, plan form) | todo |  | After E-33c is deployed (C-02, C-14); offline and out-of-budget fall back to the rules (E-25) |
 
 ### Phase F. Shared attending knowledge base
 
@@ -891,6 +898,10 @@ skill overrides `ops/DECISIONS.md`. Prompt for the first run: `ops/prompts/PLUGI
 | K-16 MELD and PELD calculators (evaluate) | todo |  | D-19 (4 Dec 2026, 48th): Jaffe 13.1 (TIPS) and 12.9 (pediatric liver transplant) use MELD and PELD for risk and allocation; the app has neither. Evaluate value for residents and cite UNOS formulas before building; asked in TESTFLIGHT-REVIEW item 101 |
 | K-17 Emergency procedure cards on the OR tab (evaluate) | todo |  | D-19 (4 Dec 2026, 48th): the four Jaffe 15.0 cards (cricothyrotomy, pericardiocentesis, needle thoracostomy, IO) sit in the case setup library; owner asked in TESTFLIGHT-REVIEW item 104 whether they belong beside the crisis cards |
 | K-18 Laryngospasm and hyperkalemia crisis cards for 2.0 | todo |  | D-19 (5 Dec 2026, 58th): the ledger had V-crisis rows for laryngospasm and hyperkalemia, but neither v1 nor the 2.0 crisis set has such a card. Gaba 3e Event 41 (hyperkalemia) and its laryngospasm event are in scratch `books/gaba83.txt`; evaluate and rank against the other K ideas |
+| K-19 Post-case debrief by voice: "what actually happened" corrects the log before filing (evaluate) | todo |  | D-19 (9 Dec 2026, 96th, from D-53): the plan says LMA, the case needed a tube; one dictated sentence after the case updates airway, lines and blocks through the case builder, so the filed entry matches what was done |
+| K-20 PACU handoff card from the case record (evaluate) | todo |  | D-19 (9 Dec 2026, 96th): an I-PASS style handoff built from the confirmed case fields, de-identified, for the resident to read aloud; no new data |
+| K-21 "Text my attending" plan draft from the case (evaluate) | todo |  | D-19 (9 Dec 2026, 96th): the confirmed plan as the short message residents send the night before, in the attending's preferred order from their profile |
+| K-22 Learner tie-in: three high-yield facts for the case from Gas's own pages (evaluate) | todo |  | D-19 (9 Dec 2026, 96th): Learner mode (W-13) shows the case's setup key points and one block or physiology page, all existing content, no model text |
 
 ### Phase L. Hardening and release
 
