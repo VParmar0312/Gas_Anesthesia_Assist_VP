@@ -766,7 +766,7 @@ test("M-18 (D-52): adopted views on checklist differences are sourced, and their
   const all = curatedChecklists.flatMap((c) => c.differences);
   const adopted = all.filter((d) => d.adopted);
   // Ratchet: raise this floor as batches land; the target is every difference (81 on 8 Dec 2026).
-  assert.ok(adopted.length >= 50, `adopted ${adopted.length}`);
+  assert.ok(adopted.length >= 52, `adopted ${adopted.length}`);
   for (const d of adopted) {
     const a = d.adopted!;
     assert.ok(a.text.length > 0 && a.why.length > 0, d.topic);
@@ -786,4 +786,54 @@ test("M-18 (D-52): adopted views on checklist differences are sourced, and their
     );
     for (const t of [a.text, a.why]) assert.ok(t.split(/\s+/).length <= 45, t);
   }
+});
+
+test("M-08c: knee arthroscopy checklist reads Jaffe 10.5 with Barash ch 51 and shows where they differ", () => {
+  const c = checklistFor("setup-knee-arthroscopy")!;
+  assert.equal(c.curated, true);
+  const items = c.phases.flatMap((p) => p.items);
+  assert.equal(items.length, 17);
+  const all = items.map((i) => i.text).join("\n");
+  for (const must of [
+    /foot of the table dropped so the knee hangs flexed/,
+    /lidocaine causes transient neurologic symptoms/,
+    /Hemarthrosis in 5–20%/,
+    /surgeon injects local anesthetic into the joint/,
+  ])
+    assert.match(all, must);
+  const cited = new Set(items.flatMap((i) => i.sources));
+  for (const id of ["jaffe6-10.5", "barash9-ch51"])
+    assert.ok(cited.has(id), id);
+  assert.deepEqual(
+    c.differences.map((d) => d.topic),
+    ["Spinal drug for an outpatient knee"],
+  );
+  assert.match(
+    c.differences[0].adopted!.text,
+    /chloroprocaine 1%, about 28–40 mg/,
+  );
+  for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
+});
+
+test("M-08c: ACL reconstruction checklist reads Jaffe 10.5 with Barash ch 51 and shows where they differ", () => {
+  const c = checklistFor("setup-acl-reconstruction")!;
+  assert.equal(c.curated, true);
+  const items = c.phases.flatMap((p) => p.items);
+  assert.equal(items.length, 17);
+  const all = items.map((i) => i.text).join("\n");
+  for (const must of [
+    /a nerve block alone is not enough/,
+    /Adductor canal block for analgesia/,
+    /femoral block can hide it/,
+    /Blood loss about 100 mL/,
+  ])
+    assert.match(all, must);
+  const cited = new Set(items.flatMap((i) => i.sources));
+  for (const id of ["jaffe6-10.5", "barash9-ch51"])
+    assert.ok(cited.has(id), id);
+  assert.deepEqual(
+    c.differences.map((d) => d.topic),
+    ["Femoral or adductor canal block"],
+  );
+  for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
 });

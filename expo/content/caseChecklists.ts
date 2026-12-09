@@ -4936,6 +4936,239 @@ const thyroidectomy: CaseChecklist = {
   ],
 };
 
+/**
+ * M-08c: knee arthroscopy and knee ligament (ACL) reconstruction, from Jaffe 6e 10.5 with Barash 9e ch 51 (anesthesia
+ * for orthopedic surgery: knee positioning, Table 51-4 blocks, ambulatory knee surgery, ACL, tourniquets), read 9 Dec
+ * 2026.
+ */
+const B51 = "barash9-ch51";
+
+const kneeArthroscopy: CaseChecklist = {
+  setupId: "setup-knee-arthroscopy",
+  curated: true,
+  phases: [
+    {
+      phase: "Before you go in",
+      items: [
+        {
+          text: "Mostly healthy outpatients with sports injuries; older patients with osteoarthritis need a workup tailored to their comorbidity.",
+          sources: [J105],
+        },
+        {
+          text: "Rheumatoid arthritis: check the airway (cervical instability, cricoarytenoid narrowing, TMJ) before choosing GA.",
+          sources: [J105],
+        },
+        {
+          text: "Plan for home from PACU: a short-acting anesthetic, PONV prophylaxis and oral analgesics to take home.",
+          sources: [J105, B51],
+        },
+        {
+          text: "Premedication: acetaminophen 1 g and celecoxib 200 mg; aprepitant 40 mg with a history of severe PONV.",
+          sources: [J105],
+        },
+      ],
+    },
+    {
+      phase: "Room and drugs",
+      items: [
+        {
+          text: "Cefazolin 2 g IV (vancomycin or clindamycin if truly penicillin-allergic).",
+          sources: [J105],
+        },
+        {
+          text: "Thigh holder with the foot of the table dropped so the knee hangs flexed; tourniquet if the surgeon uses one.",
+          sources: [J105],
+        },
+        {
+          text: "Ondansetron 4 mg and dexamethasone 4 mg IV.",
+          sources: [J105],
+        },
+      ],
+    },
+    {
+      phase: "Anesthetic",
+      items: [
+        {
+          text: "GA or neuraxial: neuraxial gives less PONV and earlier readiness for discharge, but waiting for the block to wear off may not suit fast turnover.",
+          sources: [J105, B51],
+        },
+        {
+          text: "Outpatient spinal: a short-acting drug such as chloroprocaine; lidocaine causes transient neurologic symptoms and bupivacaine may outlast the case (see differences).",
+          sources: [B51],
+        },
+        {
+          text: "GA: standard induction with a normal airway, then standard maintenance.",
+          sources: [J105],
+        },
+      ],
+    },
+    {
+      phase: "During the case",
+      items: [
+        {
+          text: "Tourniquet about 100 mm Hg above systolic, at most 2 h; tourniquet pain grows with time and eases with opioid, hypnotic or deflation.",
+          sources: [J105, B51],
+        },
+        {
+          text: "Tourniquet deflation: transient acidosis, a rise in CO₂ and a fall in BP; take extra care with significant comorbidity.",
+          sources: [B51],
+        },
+        {
+          text: "Copious irrigation at the end; the surgeon injects local anesthetic into the joint.",
+          sources: [J105],
+        },
+      ],
+    },
+    {
+      phase: "After the case",
+      items: [
+        {
+          text: "Home from PACU with moderate pain: acetaminophen 1 g every 6 h and celecoxib 200 mg daily, with oxycodone for breakthrough.",
+          sources: [J105],
+        },
+        {
+          text: "Hemarthrosis in 5–20%; thrombophlebitis under 2%; infection 0.1%.",
+          sources: [J105],
+        },
+        {
+          text: "Before discharge, check for foot drop (peroneal nerve palsy) and a weak, pale, swollen limb after the tourniquet.",
+          sources: [J105],
+        },
+        {
+          text: "After a spinal, discharge once motor block has resolved and the patient can walk unassisted.",
+          sources: [B51, "lit-wesselink2022"],
+        },
+      ],
+    },
+  ],
+  differences: [
+    {
+      topic: "Spinal drug for an outpatient knee",
+      detail:
+        "Jaffe 6e 10.5 gives one knee plan for all knee cases: spinal 0.75% bupivacaine 12.5–15 mg (with morphine). Barash 9e ch 51, for ambulatory knee surgery: a short-to-intermediate drug; 2% chloroprocaine causes little transient neurologic symptoms, mepivacaine 1.5% is now acceptable, lidocaine is rarely used, and bupivacaine may last too long for discharge.",
+      sources: [J105, B51],
+      adopted: {
+        text: "For outpatient arthroscopy, a short-acting spinal such as chloroprocaine 1%, about 28–40 mg (Barash); keep Jaffe's bupivacaine dose for knee replacement.",
+        why: "In an RCT of 50 outpatients, a 40 mg chloroprocaine spinal reached discharge criteria sooner than TIVA (117 vs 142 min); a dose-finding trial put the ED90 for cases up to 45 min at about 28 mg.",
+        sources: [B51, "lit-gebhardt2018", "lit-wesselink2022"],
+      },
+    },
+  ],
+};
+
+const aclReconstruction: CaseChecklist = {
+  setupId: "setup-acl-reconstruction",
+  curated: true,
+  phases: [
+    {
+      phase: "Before you go in",
+      items: [
+        {
+          text: "Usually young, healthy patients with sports injuries; about 2 h under tourniquet; home or one night.",
+          sources: [J105],
+        },
+        {
+          text: "Ask the graft source: patellar tendon and hamstring autografts cause more pain than allograft.",
+          sources: [B51],
+        },
+        {
+          text: "Premedication: acetaminophen 1 g and celecoxib 200 mg; aprepitant 40 mg with a history of severe PONV.",
+          sources: [J105],
+        },
+      ],
+    },
+    {
+      phase: "Room and drugs",
+      items: [
+        {
+          text: "Cefazolin 2 g IV (vancomycin or clindamycin if truly penicillin-allergic).",
+          sources: [J105],
+        },
+        {
+          text: "Tourniquet and ultrasound for the block in the room.",
+          sources: [J105],
+        },
+        {
+          text: "Ondansetron 4 mg and dexamethasone 4 mg IV.",
+          sources: [J105],
+        },
+      ],
+    },
+    {
+      phase: "Anesthetic",
+      items: [
+        {
+          text: "GA or spinal for the surgery; a nerve block alone is not enough.",
+          sources: [J105, B51],
+        },
+        {
+          text: "Adductor canal block for analgesia: pain relief like a femoral block with better quadriceps strength (see differences).",
+          sources: [B51, "lit-smith2020"],
+        },
+        {
+          text: "IPACK added to the adductor canal block may help posterior knee pain; trials in ACL surgery are still few.",
+          sources: [B51],
+        },
+        {
+          text: "Outpatient spinal: a short-acting drug such as chloroprocaine; bupivacaine may delay discharge.",
+          sources: [B51],
+        },
+      ],
+    },
+    {
+      phase: "During the case",
+      items: [
+        {
+          text: "Tourniquet about 100 mm Hg above systolic, at most 2 h.",
+          sources: [J105, B51],
+        },
+        {
+          text: "Tourniquet deflation: transient acidosis, a rise in CO₂ and a fall in BP; take extra care with significant comorbidity.",
+          sources: [B51],
+        },
+        {
+          text: "Blood loss about 100 mL; the splint or cast goes on while the patient is anesthetized.",
+          sources: [J105],
+        },
+      ],
+    },
+    {
+      phase: "After the case",
+      items: [
+        {
+          text: "Pain score up to 7: acetaminophen 1 g every 6 h, celecoxib 200 mg daily and oxycodone as needed.",
+          sources: [J105],
+        },
+        {
+          text: "Quadriceps weakness is common after ACL surgery from the injury itself; a femoral block can hide it, so note strength before discharge.",
+          sources: [B51],
+        },
+        {
+          text: "Check for foot drop (peroneal nerve palsy) and a weak, pale, swollen limb after the tourniquet.",
+          sources: [J105],
+        },
+        {
+          text: "Thrombophlebitis under 5%; infection under 1%.",
+          sources: [J105],
+        },
+      ],
+    },
+  ],
+  differences: [
+    {
+      topic: "Femoral or adductor canal block",
+      detail:
+        "Jaffe 6e 10.5 names an adductor canal or femoral block (femoral plus sciatic beats femoral alone for 36 h in its knee plan). Barash 9e ch 51 prefers the adductor canal block: a femoral block is no better than multimodal analgesia, may prolong discharge and clouds the quadriceps weakness that follows ACL surgery.",
+      sources: [J105, B51],
+      adopted: {
+        text: "Adductor canal block (Barash), with the surgeon's local infiltration as a reasonable alternative; keep the femoral block for rescue.",
+        why: "Five level I RCTs (442 patients) found similar analgesic needs and better quadriceps function at 24–48 h with the adductor canal; eight RCTs found infiltration matched nerve blocks for pain and opioid use.",
+        sources: [B51, "lit-smith2020", "lit-fernandez2025"],
+      },
+    },
+  ],
+};
+
 const curated: CaseChecklist[] = [
   cesarean,
   lapChole,
@@ -4962,6 +5195,8 @@ const curated: CaseChecklist[] = [
   lapAppendectomy,
   inguinalHernia,
   thyroidectomy,
+  kneeArthroscopy,
+  aclReconstruction,
 ];
 
 /** Split text into clauses at semicolons and sentence ends, but never inside parentheses. */

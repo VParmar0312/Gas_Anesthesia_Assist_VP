@@ -2625,3 +2625,54 @@ sources["lit-aaronson2009"] = {
   scope:
     "Four RCTs, 411 men: intraurethral lidocaine gel vs plain lubricant made moderate-to-severe pain during flexible cystoscopy less likely (OR 1.7 for no such pain) (M-18, D-52)",
 };
+sources["barash9-ch51"] = {
+  id: "barash9-ch51",
+  title:
+    "Barash, Cullen, and Stoelting's Clinical Anesthesia, 9th ed., chapter 51 (Anesthesia for Orthopedic Surgery)",
+  version:
+    "Wolters Kluwer 2024; ch 51, knee positioning and blood loss, analgesia for total knee arthroplasty, Table 51-4, ambulatory knee surgery, ACL reconstruction, tourniquets",
+  url: "",
+  checked: "2026-12-09",
+  scope:
+    "Knee arthroscopy and ACL reconstruction: neuraxial vs GA for ambulatory knee surgery, short-acting spinal drugs and transient neurologic symptoms, adductor canal block preferred over femoral for ACL, IPACK, tourniquet pressure (100 mm Hg above systolic for the thigh, 50 for the arm), 2 h limit and deflation effects (read 9 Dec 2026, M-08c)",
+};
+sources["lit-gebhardt2018"] = {
+  id: "lit-gebhardt2018",
+  title:
+    "Gebhardt V, Zawierucha V, Schöffski O, Schwarz A, Weiss C, Schmittner MD. Spinal anaesthesia with chloroprocaine 1% versus total intravenous anaesthesia for outpatient knee arthroscopy: a randomised controlled trial. Eur J Anaesthesiol 2018;35(10):774–781. PMID 29521661",
+  version: "Gebhardt et al., Eur J Anaesthesiol 2018",
+  url: "https://doi.org/10.1097/EJA.0000000000000794",
+  checked: "2026-12-09",
+  scope:
+    "50 outpatients: spinal chloroprocaine 1% 40 mg reached discharge criteria sooner than propofol-sufentanil TIVA with an LMA (117 vs 142 min), cost less and left patients more comfortable (M-08c, D-52)",
+};
+sources["lit-wesselink2022"] = {
+  id: "lit-wesselink2022",
+  title:
+    "Wesselink EJ, Koopman SJ, van der Vegt R, et al. ED90 of spinal 2-chloroprocaine 1% in ambulatory knee arthroscopy up to 45 min: a randomized biased-coin up-and-down sequential allocation trial. Reg Anesth Pain Med 2022;47(4):212–216. PMID 35027477",
+  version: "Wesselink et al., Reg Anesth Pain Med 2022",
+  url: "https://doi.org/10.1136/rapm-2021-103089",
+  checked: "2026-12-09",
+  scope:
+    "ED90 of plain 2-chloroprocaine 1% for knee arthroscopy up to 45 min: 27.8 mg; 28 mg worked in 49 of 50; motor recovery median 60 min, discharge about 2.9 h (M-08c, D-52)",
+};
+sources["lit-smith2020"] = {
+  id: "lit-smith2020",
+  title:
+    "Smith JH, Belk JW, Kraeutler MJ, Houck DA, Scillia AJ, McCarty EC. Adductor canal versus femoral nerve block after anterior cruciate ligament reconstruction: a systematic review of level I randomized controlled trials. Arthroscopy 2020;36(7):1973–1980. PMID 32315764",
+  version: "Smith et al., Arthroscopy 2020",
+  url: "https://doi.org/10.1016/j.arthro.2020.03.040",
+  checked: "2026-12-09",
+  scope:
+    "Five level I RCTs, 442 patients: similar analgesic use in the first 24 h; three trials found better quadriceps function at 24–48 h with the adductor canal block (M-08c, D-52)",
+};
+sources["lit-fernandez2025"] = {
+  id: "lit-fernandez2025",
+  title:
+    "Fernandez CF, Angeles BS. Comparison of analgesic efficiency between local infiltration of a long-acting analgesic and regional nerve block among patients undergoing arthroscopic anterior cruciate ligament reconstruction: meta-analysis of randomized controlled trials. Clin Orthop Surg 2025;17(2):228–237. PMID 40170781",
+  version: "Fernandez and Angeles, Clin Orthop Surg 2025",
+  url: "https://doi.org/10.4055/cios23149",
+  checked: "2026-12-09",
+  scope:
+    "Eight RCTs: long-acting local infiltration matched regional nerve blocks for pain at 0, 24 and 48 h and for opioid use after ACL reconstruction, without motor weakness (M-08c, D-52)",
+};
