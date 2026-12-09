@@ -712,6 +712,11 @@ const tha: CaseChecklist = {
       detail:
         "Jaffe 6e 10.4 gives 600 mg in its preoperative text and 300 mg in its ERAS line for the same premedication.",
       sources: [J104],
+      adopted: {
+        text: "Not routine; if your pathway uses it, the lower dose, 300 mg, as Jaffe's ERAS line gives.",
+        why: "A meta-analysis of 281 trials (24,682 adults) found pain reductions below the clinically important difference and more dizziness and visual disturbance, so the smaller dose carries less harm for little lost benefit.",
+        sources: ["jaffe6-10.4", "lit-verret2020"],
+      },
     },
     {
       topic: "Intrathecal morphine dose",
@@ -1133,6 +1138,11 @@ const craniotomy: CaseChecklist = {
       detail:
         "Jaffe 6e 1.1: 0.5–1.0 g/kg. M&M 7e ch 27: 0.25–1 g/kg, aiming at serum osmolality 300–315 mOsm/L.",
       sources: [J11, MM27],
+      adopted: {
+        text: "0.5–1 g/kg, as Jaffe gives; 1 g/kg relaxes the brain most reliably, and doses above that add hyponatremia and hyperkalemia.",
+        why: "In 124 patients with supratentorial tumors, satisfactory relaxation was 68% with 1 g/kg vs 32% with 0.25 g/kg; 1.5 g/kg added moderate hyponatremia (39%) and hyperkalemia (13%).",
+        sources: ["jaffe6-1.1", "mm7-ch27", "lit-seo2017"],
+      },
     },
     {
       topic: "Head elevation",
@@ -2705,6 +2715,11 @@ const pediatricHernia: CaseChecklist = {
       detail:
         "Jaffe 6e 12.5: ilioinguinal/iliohypogastric block, or the surgeon's field block. M&M 7e ch 42: a unilateral TAP block is commonly used after hernia repair.",
       sources: [J125, MM42],
+      adopted: {
+        text: "Either an ilioinguinal/iliohypogastric block or a unilateral TAP block: they give similar analgesia, so use the one you do best.",
+        why: "In a trial of 60 children having open hernia repair, time to first analgesic was similar after TAP (median 6 h) and ilioinguinal/iliohypogastric blocks (8 h); a quadratus lumborum block lasted longest (12 h).",
+        sources: ["jaffe6-12.5", "mm7-ch42", "lit-priyadarshini2022"],
+      },
     },
     {
       topic: "Spinal without GA",
@@ -2898,6 +2913,11 @@ const colectomy: CaseChecklist = {
       detail:
         "Jaffe 6e 7.4: general anesthesia with or without a thoracic epidural for open procedures. M&M 7e ch 48: recommended for open abdominal surgery; benefit unclear after laparoscopy, where it may delay recovery; lumbar epidurals are discouraged.",
       sources: [J74, MM48],
+      adopted: {
+        text: "Thoracic epidural for open colectomy, as both books give; after laparoscopy it is optional: it eases early pain but does not shorten the stay.",
+        why: "Six trials in laparoscopic colorectal surgery found a thoracic epidural lowered pain scores and brought bowel function back slightly sooner, with no change in length of stay.",
+        sources: ["mm7-ch48", "jaffe6-7.4", "lit-khan2013"],
+      },
     },
     {
       topic: "NSAIDs and the anastomosis",
@@ -3323,8 +3343,8 @@ const hysterectomy: CaseChecklist = {
           sources: [MM48],
         },
         {
-          text: "Midazolam 1–2 mg IV; acetaminophen 1000 mg, gabapentin 600 mg, celecoxib 200 mg PO; aprepitant 40 mg for severe PONV history.",
-          sources: [J82],
+          text: "Midazolam 1–2 mg IV; acetaminophen 1000 mg, celecoxib 200 mg PO (gabapentin is not routine: see differences); aprepitant 40 mg for severe PONV history.",
+          sources: [J82, "mm7-ch48", "lit-verret2020"],
         },
         {
           text: "Gabapentin can cause sedation and dizziness in older patients, raising fall risk.",
@@ -3462,6 +3482,11 @@ const hysterectomy: CaseChecklist = {
       detail:
         "Jaffe 6e 8.2: gabapentin 600 mg PO before surgery. M&M 7e ch 48: a single preoperative dose may cut pain and opioid use for 24 h, but the dose is debated, and sedation and dizziness raise fall risk in older patients.",
       sources: [J82, MM48],
+      adopted: {
+        text: "Not routine: its pain benefit is below what patients notice, and dizziness and sedation raise fall risk; if your pathway uses it, give a single preoperative dose.",
+        why: "A meta-analysis of 281 trials (24,682 adults) found pain reductions below the clinically important difference, no effect on chronic pain, and more dizziness and visual disturbance.",
+        sources: ["mm7-ch48", "jaffe6-8.2", "lit-verret2020"],
+      },
     },
   ],
 };
@@ -3541,8 +3566,8 @@ const bariatric: CaseChecklist = {
           sources: [B45, J77],
         },
         {
-          text: "Rapid sequence for most (Jaffe): propofol 2–2.5 mg/kg lean weight and succinylcholine 1 mg/kg total weight (see differences).",
-          sources: [J77, B45],
+          text: "Rapid sequence when indicated (reflux, diabetes, full stomach; see differences): propofol 2–2.5 mg/kg lean weight and succinylcholine 1 mg/kg total weight.",
+          sources: [J77, B45, "lit-harter1998"],
         },
         {
           text: "Succinylcholine needs a larger dose (more pseudocholinesterase); dose rocuronium by lean weight, or it lasts longer.",
@@ -3636,6 +3661,11 @@ const bariatric: CaseChecklist = {
       detail:
         "Jaffe 6e 7.7: rapid sequence with cricoid pressure for most patients. Barash 9e ch 45: decide case by case; fasted nondiabetic obese patients without reflux disease are unlikely to have large acidic gastric volumes, and normal fasting rules may be safe.",
       sources: [J77, B45],
+      adopted: {
+        text: "Decide case by case, as Barash gives: rapid sequence for reflux, diabetes or a full stomach; otherwise a standard induction after full preoxygenation.",
+        why: "In 256 fasted surgical patients without gastrointestinal disease, high-volume acidic gastric contents were less common in obese than lean patients (27% vs 42%).",
+        sources: ["barash9-ch45", "jaffe6-7.7", "lit-harter1998"],
+      },
     },
     {
       topic: "Tidal volume",

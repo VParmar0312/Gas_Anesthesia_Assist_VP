@@ -2285,3 +2285,53 @@ sources["lit-ortenzi2022"] = {
   scope:
     "44 trials: low-pressure pneumoperitoneum lowered postoperative pain and analgesic use; stay, conversion and complications did not differ (M-18, D-52)",
 };
+sources["lit-khan2013"] = {
+  id: "lit-khan2013",
+  title:
+    "Khan SA, Khokhar HA, Nasr ARH, et al. Effect of epidural analgesia on bowel function in laparoscopic colorectal surgery: a systematic review and meta-analysis. Surg Endosc 2013;27(7):2581–2591. PMID 23389071",
+  version: "Khan et al., Surg Endosc 2013",
+  url: "https://doi.org/10.1007/s00464-013-2794-x",
+  checked: "2026-12-09",
+  scope:
+    "6 trials, laparoscopic colorectal surgery: thoracic epidural improved pain scores and time to first bowel motion; no change in length of stay, operative time or side effects (M-18, D-52)",
+};
+sources["lit-verret2020"] = {
+  id: "lit-verret2020",
+  title:
+    "Verret M, Lauzier F, Zarychanski R, et al. Perioperative use of gabapentinoids for the management of postoperative acute pain: a systematic review and meta-analysis. Anesthesiology 2020;133(2):265–279. PMID 32667154",
+  version: "Verret et al., Anesthesiology 2020",
+  url: "https://doi.org/10.1097/ALN.0000000000003428",
+  checked: "2026-12-09",
+  scope:
+    "281 trials, 24,682 adults: gabapentinoids lowered pain by less than the minimally important difference, did not prevent chronic pain, reduced PONV, and caused more dizziness and visual disturbance; routine use not supported (M-18, D-52)",
+};
+sources["lit-priyadarshini2022"] = {
+  id: "lit-priyadarshini2022",
+  title:
+    "Priyadarshini K, Behera BK, Tripathy BB, Misra S. Ultrasound-guided transverse abdominis plane block, ilioinguinal/iliohypogastric nerve block, and quadratus lumborum block for elective open inguinal hernia repair in children: a randomized controlled trial. Reg Anesth Pain Med 2022;47(4):217–221. PMID 35039439",
+  version: "Priyadarshini et al., Reg Anesth Pain Med 2022",
+  url: "https://doi.org/10.1136/rapm-2021-103201",
+  checked: "2026-12-09",
+  scope:
+    "60 children, open inguinal hernia repair: median time to first analgesia TAP 360, II/IH 480, QL 720 min; TAP and II/IH not different; QL used least tramadol (M-18, D-52)",
+};
+sources["lit-seo2017"] = {
+  id: "lit-seo2017",
+  title:
+    "Seo H, Kim E, Jung H, et al. A prospective randomized trial of the optimal dose of mannitol for intraoperative brain relaxation in patients undergoing craniotomy for supratentorial brain tumor resection. J Neurosurg 2017;126(6):1839–1846. PMID 27540904",
+  version: "Seo et al., J Neurosurg 2017",
+  url: "https://doi.org/10.3171/2016.6.JNS16537",
+  checked: "2026-12-09",
+  scope:
+    "124 patients: mannitol 0.25, 0.5, 1.0 or 1.5 g/kg; satisfactory relaxation 32% at 0.25 vs 68% at 1.0 g/kg; 1.5 g/kg added moderate hyponatremia (39%) and hyperkalemia (13%); authors suggest 1.0 g/kg (M-18, D-52)",
+};
+sources["lit-harter1998"] = {
+  id: "lit-harter1998",
+  title:
+    "Harter RL, Kelly WB, Kramer MG, Perez CE, Dzwonczyk RR. A comparison of the volume and pH of gastric contents of obese and lean surgical patients. Anesth Analg 1998;86(1):147–152. PMID 9428870",
+  version: "Harter et al., Anesth Analg 1998",
+  url: "https://doi.org/10.1097/00000539-199801000-00030",
+  checked: "2026-12-09",
+  scope:
+    "256 fasted surgical patients without gastroesophageal disease: high-volume, low-pH gastric contents in 27% of obese vs 42% of lean patients (M-18, D-52)",
+};
