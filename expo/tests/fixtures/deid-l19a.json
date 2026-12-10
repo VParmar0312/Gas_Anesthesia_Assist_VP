@@ -1,0 +1,368 @@
+{
+ "about": "L-19a (104th run): 20 synthetic towns, counties and townships named with no 'Hospital' or address (after a cue such as 'lives in', 'drove in from', 'near', or as 'City, ST'), and 20 clinical lines with capitalised units, services, positions, books and drugs after 'in' or 'from' that must stay. Written and committed before the rule change. Invented or common place names only; no patient data. 'works at the mill in Corwin' (bare 'in') is expected to be missed by rules.",
+ "keepNames": [
+  "Ada Okafor"
+ ],
+ "snippets": [
+  {
+   "text": "drove in from Marshfield this morning for lap chole",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "town",
+     "text": "Marshfield",
+     "start": 14,
+     "end": 24
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "lives in Brackenridge, NPO since midnight",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "town",
+     "text": "Brackenridge",
+     "start": 9,
+     "end": 21
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "transferred from Oak Hollow for TKA",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "town",
+     "text": "Oak Hollow",
+     "start": 17,
+     "end": 27
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Kessler Falls, WI resident, ASA 3",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "city-state",
+     "text": "Kessler Falls",
+     "start": 0,
+     "end": 13
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "from Dunmore County, ASA 2, GERD",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "county",
+     "text": "Dunmore County",
+     "start": 5,
+     "end": 19
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Harlan County EMS brought pt in after MVC",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "county",
+     "text": "Harlan County",
+     "start": 0,
+     "end": 13
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "resides in Port Calder with daughter",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "town",
+     "text": "Port Calder",
+     "start": 11,
+     "end": 22
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "home in Westbury, PA; lives alone",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "town",
+     "text": "Westbury",
+     "start": 8,
+     "end": 16
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "flew in from Teller Springs last night, ate at 2200",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "town",
+     "text": "Teller Springs",
+     "start": 13,
+     "end": 27
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "visiting from Ashgrove, MN, ankle ORIF",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "city-state",
+     "text": "Ashgrove",
+     "start": 14,
+     "end": 22
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "works at the mill in Corwin, heavy smoker",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "town",
+     "text": "Corwin",
+     "start": 21,
+     "end": 27
+    }
+   ],
+   "expectedByRules": false
+  },
+  {
+   "text": "MVC on Route 9 near Halston, GCS 14",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "town",
+     "text": "Halston",
+     "start": 20,
+     "end": 27
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "lives outside Birchwood on a farm",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "town",
+     "text": "Birchwood",
+     "start": 14,
+     "end": 23
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "came down from Saint Albans for the block",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "town",
+     "text": "Saint Albans",
+     "start": 15,
+     "end": 27
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "from the town of Millbrook, 2 hr drive",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "town",
+     "text": "Millbrook",
+     "start": 17,
+     "end": 26
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "city of Rowan Heights, uses a walker",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "town",
+     "text": "Rowan Heights",
+     "start": 8,
+     "end": 21
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "pt from Elkton, MD, here for hernia repair",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "city-state",
+     "text": "Elkton",
+     "start": 8,
+     "end": 14
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "EMS from Garrison Township, intubated in field",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "county",
+     "text": "Garrison Township",
+     "start": 9,
+     "end": 26
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "lives in rural Pell County, poor access",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "county",
+     "text": "Pell County",
+     "start": 15,
+     "end": 26
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "moved here from Tallow Creek, KY last year",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "town",
+     "text": "Tallow Creek",
+     "start": 16,
+     "end": 28
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "transferred from ICU for trach",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "in PACU, extubated, stable",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "from OR 4 to PACU on 2 L NC",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "positioned in Trendelenburg for the lap case",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "per Barash 9e chapter 32",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "dosing from Miller's Anesthesia, chapter 45",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "in Fowler position for the shoulder",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "converted from MAC to GA at 0900",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "came from Labor and Delivery for the section",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "lives in assisted living",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "from home, ambulatory",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "transferred from Cath Lab after PCI",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "came from the ED with sepsis",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "consult from Cardiology before AVR",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "moved from Ohio last year",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "switched from Zofran to Decadron for PONV",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "St. John's wort held 2 weeks",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "lives with Ada Okafor's team on call",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "near Mallampati 4, plan awake FOI",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "EF 35%, NYHA class III per Cardiology",
+   "identifiers": [],
+   "expectedByRules": true
+  }
+ ]
+}
