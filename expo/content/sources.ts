@@ -2967,3 +2967,25 @@ sources["lit-rajjoub2024"] = {
   scope:
     "38 studies, 7820 patients, mostly single-level lumbar: spinal anesthesia had shorter stay and operations, fewer complications, less PONV and urinary retention (M-18, D-52)",
 };
+
+sources["lit-tankisi2007"] = {
+  id: "lit-tankisi2007",
+  title:
+    "Tankisi A, Cold GE. Optimal reverse Trendelenburg position in patients undergoing craniotomy for cerebral tumors. J Neurosurg 2007;106(2):239–244. PMID 17410706",
+  version: "Tankisi and Cold, J Neurosurg 2007",
+  url: "https://doi.org/10.3171/jns.2007.106.2.239",
+  checked: "2026-12-10",
+  scope:
+    "53 supine supratentorial craniotomies: subdural ICP, MAP and jugular pressure fell with each 5 degrees of reverse Trendelenburg to 15; dural tension improved up to 10 degrees; CPP fell at 10 and 15; 15 degrees optimal for most (ICP lowest with CPP 60 mm Hg or more) (M-18, D-52)",
+};
+
+sources["lit-haure2003"] = {
+  id: "lit-haure2003",
+  title:
+    "Haure P, Cold GE, Hansen TM, Larsen JR. The ICP-lowering effect of 10 degrees reverse Trendelenburg position during craniotomy is stable during a 10-minute period. J Neurosurg Anesthesiol 2003;15(4):297–301. PMID 14508169",
+  version: "Haure et al., J Neurosurg Anesthesiol 2003",
+  url: "https://doi.org/10.1097/00008506-200310000-00001",
+  checked: "2026-12-10",
+  scope:
+    "15 supratentorial craniotomies: 10 degrees reverse Trendelenburg lowered subdural pressure (10.9 to 7.3 mm Hg) and dural tension within 1 minute without lowering CPP, stable over 10 minutes (M-18, D-52)",
+};

@@ -1189,6 +1189,11 @@ const craniotomy: CaseChecklist = {
       detail:
         "Jaffe 6e 1.1: 20–30° head up. M&M 7e ch 27: 15–30° for supine craniotomies.",
       sources: [J11, MM27],
+      adopted: {
+        text: "About 15° head up, M&M's lower bound, going higher only while cerebral perfusion pressure stays at 60 mm Hg or more.",
+        why: "In supine craniotomies, each 5° of head-up tilt to 15° lowered ICP and MAP; dural tension stopped improving after 10°, CPP fell at 10–15°, and 15° was optimal for most patients.",
+        sources: ["mm7-ch27", "lit-tankisi2007", "lit-haure2003"],
+      },
     },
     {
       topic: "Nitrous oxide",
