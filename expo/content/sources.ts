@@ -2934,3 +2934,36 @@ sources["lit-minakaran2020"] = {
   scope:
     "13 RCTs, 2388 eyes: intracameral lidocaine 0.5-1% added to topical drops lowered intraoperative pain (odds of any pain 0.40); no change in endothelial cell loss or postoperative pain (M-18, D-52)",
 };
+
+sources["lit-asa-povl2019"] = {
+  id: "lit-asa-povl2019",
+  title:
+    "American Society of Anesthesiologists Task Force on Perioperative Visual Loss, North American Neuro-Ophthalmology Society, Society for Neuroscience in Anesthesiology and Critical Care. Practice advisory for perioperative visual loss associated with spine surgery 2019. Anesthesiology 2019;130(1):12–30. PMID 30531555",
+  version: "ASA practice advisory, 2019",
+  url: "https://doi.org/10.1097/ALN.0000000000002503",
+  checked: "2026-12-10",
+  scope:
+    "Evidence on hypotension and ischemic optic neuropathy is equivocal; decide deliberate hypotension case by case in high-risk patients, only when anesthesiologist and surgeon agree it is essential; treat prolonged significant decreases in blood pressure (M-18, D-52)",
+};
+
+sources["lit-urick2022"] = {
+  id: "lit-urick2022",
+  title:
+    "Urick D, Sciavolino B, Wang TY, et al. Perioperative outcomes of general versus spinal anesthesia in the lumbar spine surgery population: a systematic review and meta-analysis of data from 2005 through 2021. J Clin Orthop Trauma 2022;30:101923. PMID 35755932",
+  version: "Urick et al., J Clin Orthop Trauma 2022",
+  url: "https://doi.org/10.1016/j.jcot.2022.101923",
+  checked: "2026-12-10",
+  scope:
+    "12 studies, 2796 patients, one- to three-level lumbar decompression or fusion: spinal anesthesia had shorter operative time, less blood loss, less PONV and shorter stay; a viable alternative to general anesthesia (M-18, D-52)",
+};
+
+sources["lit-rajjoub2024"] = {
+  id: "lit-rajjoub2024",
+  title:
+    "Rajjoub R, Ghaith AK, El-Hajj VG, et al. Comparative outcomes of awake spine surgery under spinal versus general anesthesia: a comprehensive systematic review and meta-analysis. Eur Spine J 2024;33(3):985–1000. PMID 38110776",
+  version: "Rajjoub et al., Eur Spine J 2024",
+  url: "https://doi.org/10.1007/s00586-023-08071-y",
+  checked: "2026-12-10",
+  scope:
+    "38 studies, 7820 patients, mostly single-level lumbar: spinal anesthesia had shorter stay and operations, fewer complications, less PONV and urinary retention (M-18, D-52)",
+};

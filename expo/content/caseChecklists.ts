@@ -2380,6 +2380,11 @@ const lumbarFusion: CaseChecklist = {
       detail:
         "Jaffe 6e 1.3: avoid MAP falls of more than 20% from baseline, and 80–90 mm Hg may be needed with myelopathy or spinal trauma. M&M 7e ch 27: deliberate hypotension was used to reduce bleeding, but only with full understanding that it may raise the risk of postoperative visual loss.",
       sources: [J13, MM27],
+      adopted: {
+        text: "Avoid MAP falls of more than 20% from baseline, as Jaffe gives; use deliberate hypotension in high-risk patients only when surgeon and anesthesiologist agree it is essential.",
+        why: "The 2019 ASA advisory on visual loss after spine surgery finds the evidence on hypotension equivocal, asks for case-by-case use of deliberate hypotension, and for treatment of prolonged significant falls in pressure.",
+        sources: ["jaffe6-1.3", "lit-asa-povl2019"],
+      },
     },
     {
       topic: "Visual loss risk factors",
@@ -2408,6 +2413,11 @@ const lumbarFusion: CaseChecklist = {
       detail:
         "Jaffe 6e 1.3: spinal or epidural would suit a simple lumbar discectomy but are seldom used, and do not suit long fusions. M&M 7e ch 45: lumbar spinal surgery may be performed under spinal anesthesia.",
       sources: [J13, MM45],
+      adopted: {
+        text: "Spinal anesthesia is a reasonable choice for one- to three-level lumbar surgery, including short fusions, as M&M allows; general anesthesia for long fusions, as Jaffe gives.",
+        why: "Two meta-analyses (2796 and 7820 patients, mostly single-level and not randomized) found shorter surgery and hospital stay and less nausea with spinal than general anesthesia.",
+        sources: ["mm7-ch45", "jaffe6-1.3", "lit-urick2022", "lit-rajjoub2024"],
+      },
     },
   ],
 };
