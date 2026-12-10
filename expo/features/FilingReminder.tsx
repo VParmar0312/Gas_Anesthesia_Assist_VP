@@ -28,7 +28,9 @@ const native = Platform.OS === "ios" || Platform.OS === "android";
 
 async function reschedule(reminder: Reminder | null, weekly: boolean) {
   if (!native) return;
-  await Notifications.cancelScheduledNotificationAsync(ID).catch(() => undefined);
+  await Notifications.cancelScheduledNotificationAsync(ID).catch(
+    () => undefined,
+  );
   if (!weekly || !reminder) return;
   await Notifications.scheduleNotificationAsync({
     identifier: ID,
@@ -49,7 +51,8 @@ export function useFilingReminder() {
   const router = useRouter();
   const { data: cases, loaded } = useStore(acgmeCaseStore);
   const { data: states, loaded: statesLoaded } = useStore(filingStore);
-  const { data: setting, loaded: settingLoaded } = useStore(filingReminderStore);
+  const { data: setting, loaded: settingLoaded } =
+    useStore(filingReminderStore);
   const reminder = filingReminder(cases, states);
   const key = reminder ? `${reminder.ready}:${reminder.firstCaseId}` : "none";
   React.useEffect(() => {
@@ -64,7 +67,10 @@ export function useFilingReminder() {
       const to = reminderRoute(r?.notification.request.content.data);
       if (to) router.push(to as never);
     };
-    void Notifications.getLastNotificationResponseAsync().then(open, () => undefined);
+    void Notifications.getLastNotificationResponseAsync().then(
+      open,
+      () => undefined,
+    );
     const sub = Notifications.addNotificationResponseReceivedListener(open);
     return () => sub.remove();
   }, [router]);
@@ -80,9 +86,13 @@ export function ReadyToFileCard() {
   const reminder = filingReminder(cases, states);
   if (!reminder || !showOnToday(cases, states, new Date())) return null;
   const turnOn = async () => {
-    const asked = await Notifications.requestPermissionsAsync().catch(() => null);
+    const asked = await Notifications.requestPermissionsAsync().catch(
+      () => null,
+    );
     if (!asked?.granted) {
-      setNote("Notifications for Gas are off. You can turn them on in the phone's Settings.");
+      setNote(
+        "Notifications for Gas are off. You can turn them on in the phone's Settings.",
+      );
       return;
     }
     await filingReminderStore.update(() => ({ weekly: true }));
@@ -93,13 +103,20 @@ export function ReadyToFileCard() {
       <Txt bold size={18}>
         {reminder.title}
       </Txt>
-      <Txt muted>You check each case on ACGME and tap Submit; Gas marks it filed once it is on your list.</Txt>
+      <Txt muted>
+        You check each case on ACGME and tap Submit; Gas marks it filed once it
+        is on your list.
+      </Txt>
       <Button
         title={`File all ready (${reminder.ready})`}
         onPress={() => router.push(`/file/${reminder.firstCaseId}`)}
       />
       {native && !setting.weekly ? (
-        <Button subtle title="Remind me on Sundays" onPress={() => void turnOn()} />
+        <Button
+          subtle
+          title="Remind me on Sundays"
+          onPress={() => void turnOn()}
+        />
       ) : null}
       {note ? <Notice>{note}</Notice> : null}
     </Card>

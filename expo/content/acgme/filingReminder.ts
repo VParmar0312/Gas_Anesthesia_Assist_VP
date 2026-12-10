@@ -37,13 +37,16 @@ export function filingReminder(
   };
 }
 
-const dayStart = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const dayStart = (d: Date) =>
+  new Date(d.getFullYear(), d.getMonth(), d.getDate());
 
 /** Whole days between a case date (YYYY-MM-DD, the phone's calendar) and now. */
 function daysSince(date: string, now: Date): number {
   const [y, m, d] = date.split("-").map(Number);
   if (!y || !m || !d) return 0;
-  return Math.floor((dayStart(now).getTime() - new Date(y, m - 1, d).getTime()) / 86_400_000);
+  return Math.floor(
+    (dayStart(now).getTime() - new Date(y, m - 1, d).getTime()) / 86_400_000,
+  );
 }
 
 /** Show the Today card: cases wait, and it is the reminder day or the oldest ready case is a week old or more. */
@@ -54,7 +57,10 @@ export function showOnToday(
 ): boolean {
   const ready = readyToFile(cases, states);
   if (!ready.length) return false;
-  return now.getDay() === REMINDER_TIME.weekday || daysSince(ready[0].date, now) >= WAITING_DAYS;
+  return (
+    now.getDay() === REMINDER_TIME.weekday ||
+    daysSince(ready[0].date, now) >= WAITING_DAYS
+  );
 }
 
 /** The next reminder time after `now`, on the phone's clock: the coming Sunday 18:00 (today if it is still ahead). */
@@ -84,5 +90,7 @@ export const isReminderSetting = (v: unknown): v is ReminderSetting =>
 /** Where a tapped reminder may go: only the filing screen of a Gas case label, nothing else from a notification. */
 export function reminderRoute(data: unknown): string | null {
   const url = (data as { url?: unknown } | null)?.url;
-  return typeof url === "string" && /^\/file\/[A-Za-z0-9_-]{1,64}$/.test(url) ? url : null;
+  return typeof url === "string" && /^\/file\/[A-Za-z0-9_-]{1,64}$/.test(url)
+    ? url
+    : null;
 }
