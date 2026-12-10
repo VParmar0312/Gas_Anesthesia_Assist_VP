@@ -44,6 +44,13 @@ import {
   confirmationFor,
 } from "../../content/acgme/submitGate";
 import { readyToFile } from "../../content/acgme/batch";
+import {
+  acceptMessage,
+  expectReply,
+  newNonce,
+  postsReply,
+  stampScript,
+} from "../../content/acgme/messageGuard";
 import { copyFields } from "../../content/acgme/structure";
 import MatchCardView from "../../features/filing/MatchCardView";
 import CopyFields from "../../features/filing/CopyFields";
@@ -68,6 +75,9 @@ export default function FileCase() {
   const { data: states } = useStore(filingStore);
   const { data: learned } = useStore(acgmeSiteStore);
   const tab = useRef<AcgmeTabHandle>(null);
+  // L-22: nonces handed to injected scripts that have not replied yet. Kept in a ref so a reply arriving before the
+  // next render is still matched.
+  const waiting = useRef<string[]>([]);
   const [flow, setFlow] = useState<Flow>(startFlow());
   const [url, setUrl] = useState("");
   const [showPage, setShowPage] = useState(true);
@@ -92,11 +102,25 @@ export default function FileCase() {
       ...s,
       [c.caseId]: nextFiling(s[c.caseId] ?? initialFiling(complete), event),
     }));
+  // L-22: every script that can reply gets a fresh nonce; only its reply moves the filing on, and only once.
+  const inject = (script: string) => {
+    if (!postsReply(script)) return tab.current?.inject(script);
+    const nonce = newNonce();
+    waiting.current = expectReply(waiting.current, nonce);
+    tab.current?.inject(stampScript(script, nonce));
+  };
+  const hear = (data: string) => {
+    const r = acceptMessage(waiting.current, data);
+    waiting.current = r.outstanding;
+    if (r.data) run(onTabMessage(ctx, flow, r.data));
+  };
+
   const run = ({ flow: next, effects }: { flow: Flow; effects: Effect[] }) => {
     setFlow(next);
     for (const e of effects) {
-      if (e.type === "inject") tab.current?.inject(e.script);
-      else if (e.type === "learned") void acgmeSiteStore.update(() => e.learned);
+      if (e.type === "inject") inject(e.script);
+      else if (e.type === "learned")
+        void acgmeSiteStore.update(() => e.learned);
       else {
         void record(e.event);
         // B-12: the wrist tap is the confirmation that ACGME has the case (read back from the list).
@@ -126,7 +150,7 @@ export default function FileCase() {
         ...flow,
         note: "Gas did not press Submit: the form is not open or the card is not ready. Read it again.",
       });
-    tab.current?.inject(script);
+    inject(script);
   };
 
   const copyList = (
@@ -165,8 +189,8 @@ export default function FileCase() {
           <Txt bold>First time: show Gas the case entry form</Txt>
           <Txt size={14}>
             Sign in on ACGME&apos;s page below and open the form for adding a
-            case. Then tap the button: Gas checks the form against its field
-            map (labels and options only) and remembers the page on this phone.
+            case. Then tap the button: Gas checks the form against its field map
+            (labels and options only) and remembers the page on this phone.
           </Txt>
           <Button
             title="This is the case entry form"
@@ -198,7 +222,7 @@ export default function FileCase() {
           caseId={c.caseId}
           onShowMe={(row) => {
             setShowPage(true);
-            tab.current?.inject(buildShowScript(row.label, site));
+            inject(buildShowScript(row.label, site));
           }}
           onReadAgain={() => run(readAgain(ctx))}
           onSubmit={submit}
@@ -239,7 +263,9 @@ export default function FileCase() {
               onPress={() => router.replace(`/file/${next[0].caseId}`)}
             />
           ) : (
-            <Txt muted size={13}>No other cases are ready to file.</Txt>
+            <Txt muted size={13}>
+              No other cases are ready to file.
+            </Txt>
           )}
         </Card>
       ) : null}
@@ -260,7 +286,7 @@ export default function FileCase() {
               setUrl(u);
               run(onPageLoaded(ctx, flow, u));
             }}
-            onMessage={(d) => run(onTabMessage(ctx, flow, d))}
+            onMessage={hear}
             fallback={null}
           />
           <Accordion title="Copy the values instead">{copyList}</Accordion>
