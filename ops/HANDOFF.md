@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-10, 105th run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-10, 106th run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -45,6 +45,8 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 (`ops/audits/2026-12-07-plugin-audit.md`). New rows: B-37–B-42 (performance; before numbers in each row), L-18–L-26
 (security; high: L-18 de-identifier name shapes, L-20 app lock before the persistent ACGME session). Review notes in
 `ops/THREAT-MODEL.md` §5. Rerun `ops/prompts/PLUGIN-AUDIT.md` in a new session once the plugins show.
+
+**106th run (10 Dec; no owner input, no feedback issues; branch `claude/kind-galileo-r1lt00` = `main` d44aad3; starting checks as at the end of the 105th run, same commit):** M-18 (in progress) moved from 62 to 69 of 95 checklist differences with an adopted view (da1a5b9, b3a5c26), each citing the book it follows and PubMed papers: fascia iliaca volume for hip arthroplasty and hip fracture (30–40 mL; about 40 mL above the ligament to reach the obturator nerve; Vermeylen 2018, Cho 2024 cadaver studies), tonsillectomy admission (under 3 or severe OSA, AAO-HNS 2019), carotid sinus bradycardia (atropine; routine lidocaine infiltration did not help in two RCTs), checking the cords after thyroidectomy (examine when the voice changes, AAO-HNS 2013), hernia block (ilioinguinal/iliohypogastric; Zhou 2019 meta-analysis) and the cataract topical regimen (intracameral lidocaine, Cochrane 2020). No checklist item text changed, so no Corrections rows. Searched without an answer: TURP regional or general (PubMed finds only embolisation trials), bradycardia prophylaxis at insufflation, peribulbar volume. 26 differences remain; the list prints with `npx tsx` over `curatedChecklists` (differences without `adopted`). **Lesson:** guideline abstracts (AAO-HNS) settle admission and follow-up questions; dose and volume questions need cadaver or dose-finding studies, and technique questions often have no trial.
 
 **105th run (10 Dec; no owner input, no feedback issues; branch `claude/kind-galileo-r1lt00` = `main` 7cd3e3e):** D-15 done (da7a695): Preferences has "Remind me to log the day's cases" (Off, 4 pm to 9 pm; off by default). With a time picked, one local notification is scheduled for that hour only while cases dated that day or earlier are unlogged (`content/shiftReminder.ts`, reusing `toLogThroughToday`); it shows a count and no case detail (D-07), and a tap opens the OR tab (`reminderRoute` allows `/or` only, besides `/file/G-…`). It shares the Sunday reminder's stored setting (`shiftHour`); turning on the Sunday reminder used to replace the whole setting and now keeps the hour. Tests 806 → 809. Still blocked: C-22e (owner's Mac command), E-06q (GAS2-31 (c)). **Lesson:** when two features share one stored setting, check every writer uses a merge, not a replace.
 
@@ -272,7 +274,7 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 **Owner side, in progress:** GAS2-20 (Anthropic); GAS2-27 (unlabeled frames); the textbook upload. Do not ask.
 **Content review:** `ops/TESTFLIGHT-REVIEW.md` (169 items).
 
-## 3. Starting checks (expected 2026-12-10, end of the 105th run)
+## 3. Starting checks (expected 2026-12-10, end of the 106th run)
 
 ```sh
 cd expo
