@@ -14,6 +14,18 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ---
 
+## New, 11 December 2026 (102nd run): Face ID lock is on by default; two things to judge on the phone
+
+Gas now opens with Face ID and locks again after 5 minutes in the background, because your case log and your ACGME
+sign-in stay on the phone (D-50). It needs the next build (a new native module). Steps: `ops/TESTFLIGHT-REVIEW.md`
+183-188.
+
+1. **The 5-minute default.** Choices are immediately, 1, 5 or 15 minutes (Preferences → App lock). If nothing is
+   said, 5 minutes stays (Capnolog's default).
+2. **Names the de-identifier now removes:** names in capitals, "pt john smith" and "Smith, John 45M" (L-18). Paste a
+   few made-up shapes you see on real schedules and say which slip through (row 188). If nothing is said, the
+   measured set stands; L-19 (dates without a year, places, initials) is next.
+
 ## New, 10 December 2026 (101st run): the Sunday reminder needs the next build (W-10)
 
 - **What changed:** a "N cases are ready to file" card on Today (works in the current build), and an opt-in phone

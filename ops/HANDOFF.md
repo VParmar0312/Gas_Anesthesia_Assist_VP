@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-10, 101st run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-11, 102nd run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -45,6 +45,13 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 (`ops/audits/2026-12-07-plugin-audit.md`). New rows: B-37–B-42 (performance; before numbers in each row), L-18–L-26
 (security; high: L-18 de-identifier name shapes, L-20 app lock before the persistent ACGME session). Review notes in
 `ops/THREAT-MODEL.md` §5. Rerun `ops/prompts/PLUGIN-AUDIT.md` in a new session once the plugins show.
+
+**102nd run (11 Dec; no owner input, no feedback issues; started from `main` at 6fb963c, which the 101st run had pushed after this session's 100th run):**
+- **B-14 and L-20 done (P-07 high):** Face ID app lock, on by default: Gas opens locked, relocks after 5 minutes in the background (immediately, 1, 5, 15 min), covers the app-switcher snapshot; turning it off or waiting longer asks for Face ID first; with it off, File to ACGME hides ACGME's page and Submit behind one Face ID check per 5 minutes. `content/appLock.ts` (pure), `features/AppLock.tsx` (root layout, screens stay mounted), `services/deviceAuth.ts`. **expo-local-authentication ~17.0.9 is a new native module**; `app.json` carries the Face ID usage text (tested). THREAT-MODEL T6 updated.
+- **W-15 done:** the weekly review never received the filing store, so filed cases still counted as ready. It now shows logged-but-not-filed, submitted (Confirm), changed since filing and filed this week, with File ready cases.
+- **L-18 done (P-07 high, now that suggestions send text):** names in capitals, in lower case after a cue and as "Last, First" before an age. Held-out set committed first (4b68286): 0 → 24 of 24, 0 false positives; every other measure unchanged, including the same 77 library spans. Server copy regenerated, **not deployed** (C-22e: deploy with the next function change, probe "JOHN SMITH 45M for TKA").
+- W-11 in progress: the code side is in the build; AutoFill and cookie life need the phone (TESTFLIGHT-REVIEW 186).
+- Spend: no paid model calls (total $0.0760).
 
 **101st run (10 Dec; no owner input, no feedback issues; branch fast-forwarded from `main` at 419843f):**
 - Starting checks matched except `npm audit` 25 → 29: a new upstream css-what advisory (via react-native-svg → css-select), recorded as B-06f. `npm audit fix --dry-run` would add React Native 0.89 packages, an SDK-level change for B-06a, so it was not run.
@@ -258,12 +265,12 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 **Owner side, in progress:** GAS2-20 (Anthropic); GAS2-27 (unlabeled frames); the textbook upload. Do not ask.
 **Content review:** `ops/TESTFLIGHT-REVIEW.md` (169 items).
 
-## 3. Starting checks (expected 2026-12-10, end of the 101st run)
+## 3. Starting checks (expected 2026-12-11, end of the 102nd run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 790 of 790 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 798 of 798 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 15 of 15 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
@@ -275,6 +282,7 @@ npm run eval:plans -- plan-heldout3.json   # 24 of 24 every field (tuned, E-06l)
 npm run eval:plans -- plan-heldout4.json   # 24 of 24 every field (tuned, E-06n; first run setup 23)
 npm run eval:ai -- --fixture plan-golden.json --limit 52 --replay <saved.json>   # free re-score; a live run costs about $0.02 (D-53: cap with --max-usd, logged in ops/evals/ai-spend.md); case builder (prompt 2026-12-09b) 52/52 every field; plan-heldout.json 24/24
 npm run eval:deid              # 252/252, covered 196/196, 0 false positives
+# L-18 set (tests/fixtures/deid-l18.json, in npm run check): 24 of 24 names, 0 false positives (first run 0 of 24); library text 77 spans
 npm run eval:board             # 42/42 identifiers, 41/41 procedure words (set 1; set 2 34/34, 40/40; set 3 56/56, 47/47 in tests/board-golden.test.ts)
 # negation set (E-06o): tests/negation-golden.test.ts, 24 of 24 all fields (tuned; first run 6 of 24; one answer changed by E-06p)
 # negation held-out set (E-06p): tests/fixtures/negation-heldout.json, 24 of 24 (tuned; first run 6 of 24)
@@ -282,7 +290,7 @@ npm run eval:board             # 42/42 identifiers, 41/41 procedure words (set 1
 npm run readability            # W-14: 645 pages, 13309 blocks, 0 over 40 words (the test fails on any); Y-05 FK grade all 10.5
 # Y-05 lines (repo root, after export; slow, run in the background): node scripts/line-audit.js expo/dist <blocks.json from npm run readability -- --json> <out.json>  # 643 pages: 5,009 of 13,338 over 2 lines
 cd ..
-python3 scripts/ledger.py summary   # 429 / 724 (10 Dec, 101st run)
+python3 scripts/ledger.py summary   # 433 / 725 (11 Dec, 102nd run)
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
@@ -323,6 +331,11 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
   `scripts/ledger.py`.
 
 ## 6. Lessons learned
+
+- (Run 102) Check `git log origin/main` before building: another session had run (101st) on `main` after this branch's last push. Fast-forward first.
+- (Run 102) `isClinical` holds function words ("the", "for", "with") for the board rule; a "next word is a procedure" test needs `isClinical(w) && !NOT_NAME.has(w)`.
+- (Run 102) Diff the library false-positive list before and after a de-identifier change (`findIdentifiers` over the catalog, sorted), not only the count: it showed every new span, and that the final 77 are the same 77.
+- (Run 102) In capitals, "MS:" and "MR:" are valve lesions; a title in capitals counts only before a name in capitals.
 
 - (Run 101) An injected script can be checked without a browser: run the string in `node:vm` with a stand-in `location`, `document` and `window.ReactNativeWebView`, and count what it reads and posts (tests/filing-safety.test.ts `runAt`).
 - (Run 101) Stamp only scripts that reply: the "Show me" script posts nothing, so `stampScript` throws on it by design; inject it unstamped (`postsReply`).
