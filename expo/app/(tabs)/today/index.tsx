@@ -40,6 +40,7 @@ import { mostRecent, quickRepeat } from "../../../content/acgme/quickLog";
 import { feel } from "../../../services/haptics";
 import { localDate, summary } from "../../../features/QuickLog";
 import { LogTodayButton } from "../../../features/CaseWorkspace";
+import { ReadyToFileCard } from "../../../features/FilingReminder";
 import {
   casesOrder,
   chooseUse,
@@ -212,6 +213,7 @@ export default function Home() {
       subtitle="Anesthesia reference, thoughtfully within reach."
     >
       <SiriInboxBanner />
+      <ReadyToFileCard />
       {loaded && !p.use ? <UseQuestion /> : null}
       {todayOrder(p.use).map((section) =>
         section === "cases" ? (

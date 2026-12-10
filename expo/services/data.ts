@@ -10,6 +10,10 @@ import { InboxItem, isInbox } from "../content/acgme/siriInbox";
 import { AiConsent, isAiConsents } from "../content/aiConsent";
 import { FilingState, isFilingStates } from "../content/acgme/filingStatus";
 import { isLearnedSite, LearnedSite } from "../content/acgme/learnedSite";
+import {
+  isReminderSetting,
+  ReminderSetting,
+} from "../content/acgme/filingReminder";
 import { isMyChecklists, MyChecklist } from "../content/myChecklists";
 import { GasCase, isGasCases } from "../content/caseWorkspace";
 import {
@@ -94,6 +98,13 @@ export const filingStore = new Store<Record<string, FilingState>>(
   "gas:acgme-filing:v1",
   {},
   isFilingStates,
+);
+/** W-10 (D-49): whether the resident turned on the Sunday reminder when cases wait. */
+export const filingReminderStore = new Store<ReminderSetting>(
+  AsyncStorage,
+  "gas:filing-reminder:v1",
+  { weekly: false },
+  isReminderSetting,
 );
 /** D-22, D-31: where this phone found ACGME's case entry form and case list (paths only). */
 export const acgmeSiteStore = new Store<LearnedSite>(
