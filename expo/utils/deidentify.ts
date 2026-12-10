@@ -290,6 +290,9 @@ function extraNames(text: string): Span[] {
       // it is in capitals too ("MR. OYELARAN").
       if (title === title.toUpperCase() && words[0] !== words[0].toUpperCase())
         continue;
+      // "ms" and "mr" in lower case need their point ("ms. ingrid solberg"): bare, they are multiple sclerosis and mitral
+      // regurgitation ("hx ms flare"). "mrs okafor" needs none.
+      if (/^m[rs]$/.test(title) && !/\./.test(m[0])) continue;
       add(spans);
       continue;
     }

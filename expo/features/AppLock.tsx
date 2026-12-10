@@ -1,123 +1,228 @@
 /**
- * B-14, L-20: the Face ID app lock over the whole app (rule in content/appLock.ts).
- *
- * Gas opens locked and locks again after the chosen time in the background. While Gas is in the app switcher a plain
- * cover hides the screen, so the last case or ACGME's page never shows in the snapshot. The screens underneath stay
- * mounted (the ACGME tab keeps its page), hidden from VoiceOver while locked. A phone without a passcode, the web
- * preview, and a binary built before the lock existed run unlocked.
+ * B-14, L-20: the app lock (rules in content/appLock.ts). Gas asks for Face ID, or the phone's passcode, before it shows
+ * the resident's own record when it starts and when it returns after the timeout; the ACGME tab's sign-in stays on the
+ * phone (D-50), so the lock is its guard. Reference, calculators and crisis checklists stay open while locked. While
+ * Gas is not in front, private screens are covered so the app switcher's snapshot shows nothing personal.
+ * iOS and Android only: the web preview has no lock.
  */
-import React, { PropsWithChildren, useEffect, useRef, useState } from "react";
-import { AppState, StyleSheet, View } from "react-native";
-import { Button, Txt, useTheme } from "../components/ui";
-import { preferencesStore, useStore } from "../services/data";
-import { authenticate, deviceCanLock } from "../services/deviceAuth";
-import { lockSetting, shouldLock } from "../content/appLock";
+import React from "react";
+import { AppState, Platform, StyleSheet, View } from "react-native";
+import { useRouter, useSegments } from "expo-router";
+import * as LocalAuthentication from "expo-local-authentication";
+import { Button, Card, Choice, Heading, Txt, useTheme } from "../components/ui";
+import { appLockStore, useStore } from "../services/data";
+import {
+  isPrivateRoute,
+  lockedOnReturn,
+  needsCheck,
+  TIMEOUTS,
+  type LockSetting,
+} from "../content/appLock";
 
-export default function AppLock({ children }: PropsWithChildren) {
-  const t = useTheme();
-  const { data: p, loaded } = useStore(preferencesStore);
-  const setting = lockSetting(p);
-  const [canLock, setCanLock] = useState<boolean | null>(null);
-  const [locked, setLocked] = useState(false);
-  const [cover, setCover] = useState(false);
-  const hiddenAt = useRef<number | undefined>(undefined);
-  const started = useRef(false);
-  const asking = useRef(false);
-  const live = useRef({ setting, canLock });
-  live.current = { setting, canLock };
+const native = Platform.OS === "ios" || Platform.OS === "android";
 
-  const unlock = async () => {
-    if (asking.current) return;
-    asking.current = true;
-    const ok = await authenticate("Unlock Gas");
-    asking.current = false;
-    if (ok) setLocked(false);
+type LockState = { locked: boolean; hidden: boolean; canLock: boolean };
+let state: LockState = { locked: native, hidden: false, canLock: native };
+const listeners = new Set<() => void>();
+const set = (s: Partial<LockState>) => {
+  state = { ...state, ...s };
+  listeners.forEach((f) => f());
+};
+const subscribe = (f: () => void) => {
+  listeners.add(f);
+  return () => {
+    listeners.delete(f);
   };
+};
+const snapshot = () => state;
 
-  useEffect(() => {
-    void deviceCanLock().then(setCanLock);
-  }, []);
+export const useLock = () =>
+  React.useSyncExternalStore(subscribe, snapshot, snapshot);
 
-  // Cold start: once the preference and the device are known, lock if the lock is on.
-  useEffect(() => {
-    if (!loaded || canLock === null || started.current) return;
-    started.current = true;
-    if (
-      shouldLock({ setting, deviceCanLock: canLock, coldStart: true, now: Date.now() })
-    ) {
-      setLocked(true);
-      void unlock();
-    }
-    // Runs once, when both answers are in.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loaded, canLock]);
+/** Face ID, Touch ID or the passcode. True when it passed. */
+export async function checkOwner(reason: string): Promise<boolean> {
+  if (!native) return true;
+  const r = await LocalAuthentication.authenticateAsync({
+    promptMessage: reason,
+    cancelLabel: "Cancel",
+    disableDeviceFallback: false,
+  }).catch(() => null);
+  return !!r?.success;
+}
 
-  useEffect(() => {
-    const sub = AppState.addEventListener("change", (state) => {
-      const { setting: s, canLock: c } = live.current;
-      if (state === "background") hiddenAt.current = Date.now();
-      // iOS takes the app-switcher snapshot as Gas leaves, so cover on "inactive" too. The Face ID sheet also makes
-      // Gas "inactive": that covers for a moment but never relocks, because only "background" sets hiddenAt.
-      if (state !== "active") {
-        if (s.on && c) setCover(true);
-        return;
+let asking = false;
+export async function unlock() {
+  if (asking) return;
+  asking = true;
+  try {
+    if (await checkOwner("Unlock your cases in Gas")) set({ locked: false });
+  } finally {
+    asking = false;
+  }
+}
+
+/** Change the lock; turning it off or lengthening the timeout asks for Face ID or the passcode first. */
+export async function changeLock(from: LockSetting, to: LockSetting) {
+  if (needsCheck(from, to) && !(await checkOwner("Change the app lock")))
+    return false;
+  await appLockStore.update(() => to);
+  return true;
+}
+
+/** Root layout: track the lock and the background cover. */
+export function useAppLock() {
+  const { data: setting, loaded } = useStore(appLockStore);
+  const settingRef = React.useRef(setting);
+  settingRef.current = setting;
+  React.useEffect(() => {
+    if (!native || !loaded) return;
+    let leftAt: number | null = null;
+    let cancelled = false;
+    void LocalAuthentication.getEnrolledLevelAsync()
+      .then((level) => level > LocalAuthentication.SecurityLevel.NONE)
+      .catch(() => false)
+      .then((canLock) => {
+        if (cancelled) return;
+        // A cold start always locks (leftAt null) when the lock is on and the phone can check the owner.
+        const locked = lockedOnReturn(
+          settingRef.current,
+          canLock,
+          null,
+          Date.now(),
+        );
+        set({ canLock, locked });
+      });
+    const sub = AppState.addEventListener("change", (s) => {
+      const on = settingRef.current.enabled && state.canLock;
+      if (s === "active") {
+        const locked =
+          state.locked ||
+          lockedOnReturn(settingRef.current, state.canLock, leftAt, Date.now());
+        set({ hidden: false, locked });
+      } else {
+        if (s === "background" && leftAt === null) leftAt = Date.now();
+        set({ hidden: on });
       }
-      setCover(false);
-      if (
-        shouldLock({
-          setting: s,
-          deviceCanLock: !!c,
-          coldStart: false,
-          hiddenAt: hiddenAt.current,
-          now: Date.now(),
-        })
-      ) {
-        setLocked(true);
-        void unlock();
-      }
-      hiddenAt.current = undefined;
+      if (s === "active") leftAt = null;
     });
-    return () => sub.remove();
-  }, []);
+    return () => {
+      cancelled = true;
+      sub.remove();
+    };
+  }, [loaded]);
+  // Turning the lock off in Preferences unlocks at once.
+  React.useEffect(() => {
+    if (loaded && !setting.enabled) set({ locked: false });
+  }, [loaded, setting.enabled]);
+}
 
-  const hide = locked || cover;
+/** The unlock card shown in place of anything personal. */
+export function UnlockCard() {
   return (
-    <View style={{ flex: 1 }}>
-      <View
-        style={{ flex: 1 }}
-        accessibilityElementsHidden={hide}
-        importantForAccessibility={hide ? "no-hide-descendants" : "auto"}
-      >
-        {children}
-      </View>
-      {hide && (
-        <View
-          style={[
-            StyleSheet.absoluteFill,
-            {
-              backgroundColor: t.bg,
-              alignItems: "center",
-              justifyContent: "center",
-              padding: 32,
-              gap: 16,
-            },
-          ]}
-          accessibilityViewIsModal
-        >
-          <Txt bold size={22}>
-            Gas is locked
-          </Txt>
-          {locked && (
-            <>
-              <Txt muted>
-                Your case log and ACGME sign-in stay on this phone. Unlock with
-                Face ID or your passcode.
-              </Txt>
-              <Button title="Unlock" onPress={() => void unlock()} />
-            </>
-          )}
-        </View>
+    <Card tone="slate">
+      <Heading>Your cases are locked</Heading>
+      <Txt muted>Crisis checklists, calculators and the library stay open.</Txt>
+      <Button title="Unlock" onPress={() => void unlock()} />
+    </Card>
+  );
+}
+
+/** Personal parts of Today, Plan and the OR tab: hidden while locked. */
+export function Private({
+  children,
+  fallback = <UnlockCard />,
+}: React.PropsWithChildren<{ fallback?: React.ReactNode }>) {
+  const { locked } = useLock();
+  return <>{locked ? fallback : children}</>;
+}
+
+/**
+ * Root layout, over the navigator: covers private screens while locked, and every private screen in the background.
+ * The cover hides the tab bar too, so it carries its own way to the crisis protocols and tools.
+ */
+export function AppLockCover() {
+  const t = useTheme();
+  const router = useRouter();
+  const segments = useSegments();
+  const { locked, hidden } = useLock();
+  const show = native && isPrivateRoute(segments) && (locked || hidden);
+  // Ask at once when a locked private screen comes into view (not while Gas is in the background).
+  React.useEffect(() => {
+    if (show && locked && !hidden) void unlock();
+  }, [show, locked, hidden]);
+  if (!show) return null;
+  return (
+    <View
+      style={[
+        StyleSheet.absoluteFill,
+        { backgroundColor: t.bg, justifyContent: "center", padding: 20 },
+      ]}
+    >
+      {hidden && !locked ? null : (
+        <>
+          <UnlockCard />
+          <Button
+            danger
+            title="Crisis protocols and tools"
+            onPress={() => router.navigate("/(tabs)/or")}
+          />
+        </>
       )}
     </View>
+  );
+}
+
+/** Preferences: the lock on or off and its timeout; weakening it asks for Face ID or the passcode. */
+export function AppLockSettings() {
+  const { data: setting } = useStore(appLockStore);
+  const { canLock } = useLock();
+  const [note, setNote] = React.useState<string>();
+  if (!native)
+    return (
+      <Txt muted size={13}>
+        App lock: on the phone, Gas asks for Face ID or the passcode before it
+        shows your cases.
+      </Txt>
+    );
+  const change = async (to: LockSetting) => {
+    const ok = await changeLock(setting, to);
+    setNote(
+      ok ? undefined : "Not changed: Face ID or the passcode did not pass.",
+    );
+  };
+  return (
+    <>
+      <Choice
+        label="App lock (Face ID or passcode)"
+        options={["on", "off"]}
+        value={setting.enabled ? "on" : "off"}
+        onChange={(v) => void change({ ...setting, enabled: v === "on" })}
+      />
+      {setting.enabled ? (
+        <Choice
+          label="Lock after"
+          options={TIMEOUTS.map((m) => `${m} min`)}
+          value={`${setting.timeoutMinutes} min`}
+          onChange={(v) =>
+            void change({
+              ...setting,
+              timeoutMinutes: Number(
+                v.split(" ")[0],
+              ) as LockSetting["timeoutMinutes"],
+            })
+          }
+        />
+      ) : null}
+      <Txt muted size={13}>
+        {canLock
+          ? "Gas asks before it shows your case log, case pages and the ACGME tab, where your ACGME sign-in stays. Crisis protocols, calculators and the library stay open."
+          : "This phone has no Face ID, Touch ID or passcode, so Gas cannot lock. Set a passcode in Settings → Face ID & Passcode."}
+      </Txt>
+      {note ? (
+        <Txt muted size={13}>
+          {note}
+        </Txt>
+      ) : null}
+    </>
   );
 }

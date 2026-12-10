@@ -25,7 +25,7 @@ defined in ADR-002 §2.
 | T3 | Embedded ACGME web view | Credential theft by Gas's own script; Submit without the resident | Script allowlisted to case-entry URLs; no access to password inputs; no programmatic submit | ADR-001 §10 tests |
 | T4 | Embedded ACGME web view | Spoofed ACGME page (phishing) | Web view pinned to `*.acgme.org` over HTTPS; navigation to other hosts opens in Safari; host shown | Navigation allowlist unit test |
 | T5 | Field map | Tampering: a bad map files wrong values | Map ships inside the signed app binary (no remote code); structure hash check; read-back before Submit | Map fixtures; health-check tests |
-| T6 | Lost or shared phone | Disclosure of P2; use of the resident's ACGME session | Encryption at rest; Face ID app lock on by default (B-14: opens locked, relocks after 5 minutes in the background, the app-switcher snapshot is covered, turning it off or waiting longer needs Face ID); the ACGME session persists on the device by design (D-50) behind that lock; with the lock off, ACGME's page and Submit ask for Face ID (L-20) | `tests/app-lock.test.ts`; device test on a signed build (TESTFLIGHT-REVIEW 183-185) |
+| T6 | Lost or shared phone | Disclosure of P2; use of the ACGME session kept on the phone (D-50) | Encryption at rest (C-09); app lock on by default (B-14, built 10 Dec 2026: Face ID or passcode on every start and after 1, 5 or 15 minutes away, over the case log, case pages, filing tab, weekly review, board, pre-chart, pasted plans and account; turning it off or lengthening it needs the same check; private screens covered in the app switcher); reference, calculators and crisis protocols stay open | `tests/app-lock.test.ts`; device test on a signed build (TESTFLIGHT-REVIEW 183-185) |
 | T7 | Sync backend | Server breach | P2 end-to-end encrypted; P3 de-identified; row-level security per user and program | RLS policy tests; ciphertext-only check |
 | T8 | Program dashboard | Re-identification of a resident or patient from small counts; PD over-reach | Month-level dates only; counts per resident are the resident's own training data (shown to their PD, as in ACGME ADS); no case notes; aggregate views suppress cells under 3 | Query tests; suppression unit test |
 | T9 | Knowledge base | Defamation, patient stories, harassment | Tone and PHI check, attending claim/correct/hide, report button, moderation queue, no contributor names | Moderation tests; golden set of bad entries |
@@ -58,7 +58,7 @@ the L rows below are built.
 
 - **T6 is out of date with D-50.** The ACGME session now persists on the device by design (D-50), so the control
   "ACGME session not persisted by default" no longer holds. The app lock (B-14) carries that control instead and
-  must ship with or before W-11 (L-20). *Resolved 11 Dec 2026 (102nd run): B-14 and L-20 built; T6 row updated.*
+  must ship with or before W-11 (L-20).
 - **T3/T4:** the injected scripts should also check `location.hostname` in the page (L-21), and every message from
   the web view should carry a per-injection nonce and be checked against the sender URL's host (L-22).
 - **T1:** the de-identifier misses "Last, First", all-capital and lower-case names, and some date and place shapes

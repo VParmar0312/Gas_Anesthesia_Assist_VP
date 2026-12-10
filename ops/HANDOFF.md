@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-11, 102nd run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-10, 102nd run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -46,11 +46,12 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 (security; high: L-18 de-identifier name shapes, L-20 app lock before the persistent ACGME session). Review notes in
 `ops/THREAT-MODEL.md` §5. Rerun `ops/prompts/PLUGIN-AUDIT.md` in a new session once the plugins show.
 
-**102nd run (11 Dec; no owner input, no feedback issues; started from `main` at 6fb963c, which the 101st run had pushed after this session's 100th run):**
-- **B-14 and L-20 done (P-07 high):** Face ID app lock, on by default: Gas opens locked, relocks after 5 minutes in the background (immediately, 1, 5, 15 min), covers the app-switcher snapshot; turning it off or waiting longer asks for Face ID first; with it off, File to ACGME hides ACGME's page and Submit behind one Face ID check per 5 minutes. `content/appLock.ts` (pure), `features/AppLock.tsx` (root layout, screens stay mounted), `services/deviceAuth.ts`. **expo-local-authentication ~17.0.9 is a new native module**; `app.json` carries the Face ID usage text (tested). THREAT-MODEL T6 updated.
-- **W-15 done:** the weekly review never received the filing store, so filed cases still counted as ready. It now shows logged-but-not-filed, submitted (Confirm), changed since filing and filed this week, with File ready cases.
-- **L-18 done (P-07 high, now that suggestions send text):** names in capitals, in lower case after a cue and as "Last, First" before an age. Held-out set committed first (4b68286): 0 → 24 of 24, 0 false positives; every other measure unchanged, including the same 77 library spans. Server copy regenerated, **not deployed** (C-22e: deploy with the next function change, probe "JOHN SMITH 45M for TKA").
-- W-11 in progress: the code side is in the build; AutoFill and cookie life need the phone (TESTFLIGHT-REVIEW 186).
+**102nd run, second session (10-11 Dec, branch `claude/kind-galileo-r1lt00`):** two sessions ran the same prompt at once and both built B-14, L-20, W-15 and L-18. This one merged `main` (02d9844) and kept `main`'s lock, weekly review and documents. It kept one thing of its own: its de-identifier rules. Its L-18 set (`tests/fixtures/deid-l18-b.json`, 24 names, 14 clinical lines) was written without sight of `main`'s rules, which scored 18 of 24 with 1 false positive on it. They missed "Lindgren, Sofia" after "Pt:", "Mr. OYELARAN", "Mrs. HALVORSEN", "patient maria garcia", "pt kofi mensah is NPO" and "ms. ingrid solberg", and flagged "patient states nausea". The kept rules score 18/18, 12/12 and 24/24 on the three L-18 sets with 0 false positives; everything else is unchanged (E-03 252/252, board 42/41, the same 77 library spans, plan and spoken evals). Bare "ms" and "mr" in lower case are not titles (multiple sclerosis, mitral regurgitation). The server copy is regenerated; C-22e still deploys it. W-11 is in progress: its code side is in the build and the rest needs the phone (TESTFLIGHT-REVIEW 188).
+
+**102nd run (10 Dec; no owner input, no feedback issues; branch equal to `main` at 6fb963c; starting checks all matched):**
+- **W-15 done:** the weekly review now reads the filing states (it passed none, so filed cases still counted as ready): logged but not filed (ready, submitted and waiting for the list read, missing a field), filed on ACGME this week, changed since filing, File all ready.
+- **B-14 and L-20 done:** Face ID or passcode app lock, on by default (5 min; 1 and 15 offered), over the resident's own record only: Log, case pages, File to ACGME, weekly review, board, pre-chart, paste-plan, account. Today, Plan and OR hide only their personal cards; crisis, calculators and library never lock (D-12; Face ID fails through a mask). The cover on a private screen has its own button to the crisis protocols because it hides the tab bar. Turning it off or lengthening it needs the check. The risk was live: `AcgmeTab.tsx` sets `sharedCookiesEnabled`. **expo-local-authentication ~17.0.9 is a new native module** and `app.json` gained its Face ID wording. THREAT-MODEL T6 updated. A test fails if a new top-level route is not classified as private or open.
+- **L-18 done (app):** capital, lower-case and "Last, First" names. Set 1 (labelled first) 2/18 → 18/18; set 2 first run 11/12, 12/12 after a rule-order fix; both tuned; 0 false positives; earlier sets unchanged. **C-22e added:** gas-dev still runs case-build v5, so the server recheck lags until the redeploy.
 - Spend: no paid model calls (total $0.0760).
 
 **101st run (10 Dec; no owner input, no feedback issues; branch fast-forwarded from `main` at 419843f):**
@@ -265,12 +266,12 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 **Owner side, in progress:** GAS2-20 (Anthropic); GAS2-27 (unlabeled frames); the textbook upload. Do not ask.
 **Content review:** `ops/TESTFLIGHT-REVIEW.md` (169 items).
 
-## 3. Starting checks (expected 2026-12-11, end of the 102nd run)
+## 3. Starting checks (expected 2026-12-10, end of the 102nd run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 798 of 798 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 802 of 802 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 15 of 15 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
@@ -282,7 +283,6 @@ npm run eval:plans -- plan-heldout3.json   # 24 of 24 every field (tuned, E-06l)
 npm run eval:plans -- plan-heldout4.json   # 24 of 24 every field (tuned, E-06n; first run setup 23)
 npm run eval:ai -- --fixture plan-golden.json --limit 52 --replay <saved.json>   # free re-score; a live run costs about $0.02 (D-53: cap with --max-usd, logged in ops/evals/ai-spend.md); case builder (prompt 2026-12-09b) 52/52 every field; plan-heldout.json 24/24
 npm run eval:deid              # 252/252, covered 196/196, 0 false positives
-# L-18 set (tests/fixtures/deid-l18.json, in npm run check): 24 of 24 names, 0 false positives (first run 0 of 24); library text 77 spans
 npm run eval:board             # 42/42 identifiers, 41/41 procedure words (set 1; set 2 34/34, 40/40; set 3 56/56, 47/47 in tests/board-golden.test.ts)
 # negation set (E-06o): tests/negation-golden.test.ts, 24 of 24 all fields (tuned; first run 6 of 24; one answer changed by E-06p)
 # negation held-out set (E-06p): tests/fixtures/negation-heldout.json, 24 of 24 (tuned; first run 6 of 24)
@@ -290,7 +290,7 @@ npm run eval:board             # 42/42 identifiers, 41/41 procedure words (set 1
 npm run readability            # W-14: 645 pages, 13309 blocks, 0 over 40 words (the test fails on any); Y-05 FK grade all 10.5
 # Y-05 lines (repo root, after export; slow, run in the background): node scripts/line-audit.js expo/dist <blocks.json from npm run readability -- --json> <out.json>  # 643 pages: 5,009 of 13,338 over 2 lines
 cd ..
-python3 scripts/ledger.py summary   # 433 / 725 (11 Dec, 102nd run)
+python3 scripts/ledger.py summary   # 433 / 725 (10 Dec, 102nd run)
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
@@ -332,11 +332,12 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
 
 ## 6. Lessons learned
 
-- (Run 102) Check `git log origin/main` before building: another session had run (101st) on `main` after this branch's last push. Fast-forward first.
-- (Run 102) `isClinical` holds function words ("the", "for", "with") for the board rule; a "next word is a procedure" test needs `isClinical(w) && !NOT_NAME.has(w)`.
-- (Run 102) Diff the library false-positive list before and after a de-identifier change (`findIdentifiers` over the catalog, sorted), not only the count: it showed every new span, and that the final 77 are the same 77.
-- (Run 102) In capitals, "MS:" and "MR:" are valve lesions; a title in capitals counts only before a name in capitals.
+- (Run 102, second session) Two sessions can run the same prompt at once. Fetch `main` again before each new row, not only at the start; when `main` moves, merge it and keep one version of each row (here `main`'s), carrying over only what is measurably better.
 
+- (Run 102) Lower-case and all-capital name rules collide with clinical shorthand: the existing library false-positive budget (77) and the spoken-case floors caught two over-wide drafts ("CVP, NIRS"; "high risk, preeclampsia, 35 year old"). Run `npm run check` before calling a de-identifier change measured, and diff the library spans before and after (`findIdentifiers` over catalog summary, quick and learn).
+- (Run 102) Rule order matters in the de-identifier: an earlier rule that matches part of a name ("Pt: D" from "Pt: D'ARCY") blocks a later rule that would take the whole name.
+- (Run 102) A whole-app lock would gate crisis checklists behind Face ID; lock private routes only (`isPrivateRoute`), and give the cover its own way out, since it hides the tab bar.
+- (Run 102) The connector deploy of case-build means pasting all seven files (46 KB); copy them from disk in one go in a run that has room for it, then probe with a capital name for a 422.
 - (Run 101) An injected script can be checked without a browser: run the string in `node:vm` with a stand-in `location`, `document` and `window.ReactNativeWebView`, and count what it reads and posts (tests/filing-safety.test.ts `runAt`).
 - (Run 101) Stamp only scripts that reply: the "Show me" script posts nothing, so `stampScript` throws on it by design; inject it unstamped (`postsReply`).
 - (Run 101) Prebuild auto-applies the expo-notifications plugin even when app.json does not list it, and that adds the push entitlement; installing it changes the native project, so it needs a new build.

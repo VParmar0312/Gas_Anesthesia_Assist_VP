@@ -1,5 +1,6 @@
 import Recovery from "../../../features/Recovery";
 import AiConsent from "../../../features/AiConsent";
+import { AppLockSettings } from "../../../features/AppLock";
 import React, { useState } from "react";
 import {
   Screen,
@@ -40,13 +41,6 @@ import Constants from "expo-constants";
 import { buildLabel } from "../../../utils/buildInfo";
 import { attribution, imageCredits } from "../../../content/imageCredits";
 import { chooseUse, USE_MODES } from "../../../content/useModes";
-import {
-  LOCK_AFTER,
-  LockSetting,
-  lockSetting,
-  weakens,
-} from "../../../content/appLock";
-import { authenticate, deviceCanLock } from "../../../services/deviceAuth";
 function SettingsForm() {
   const router = useRouter();
   const { data: p, loaded, error } = useStore(preferencesStore);
@@ -57,23 +51,6 @@ function SettingsForm() {
     [restore, setRestore] = useState(""),
     [message, setMessage] = useState(""),
     [failure, setFailure] = useState("");
-  const [canLock, setCanLock] = useState<boolean | null>(null);
-  React.useEffect(() => {
-    void deviceCanLock().then(setCanLock);
-  }, []);
-  const lock = lockSetting(p);
-  // B-14: turning the lock off or making it wait longer needs Face ID (or the passcode) first.
-  const setLock = async (next: LockSetting) => {
-    if (canLock && weakens(lock, next) && !(await authenticate("Change the app lock")))
-      return;
-    void preferencesStore
-      .update((v) => ({
-        ...v,
-        appLock: next.on ? "on" : "off",
-        lockAfter: next.after,
-      }))
-      .catch((e) => setFailure(e.message));
-  };
   const update = (key: keyof Preferences, value: string) => {
     void preferencesStore
       .update((v) => ({ ...v, [key]: value }))
@@ -106,33 +83,13 @@ function SettingsForm() {
         value={p.sliderEntry ?? "slider"}
         onChange={(v) => update("sliderEntry", v)}
       />
+      <AppLockSettings />
       <Choice
         label="Haptics"
         options={["on", "off"]}
         value={p.haptics ?? "on"}
         onChange={(v) => update("haptics", v)}
       />
-      <Choice
-        label="App lock"
-        options={["on", "off"]}
-        value={lock.on ? "on" : "off"}
-        onChange={(v) => void setLock({ ...lock, on: v === "on" })}
-      />
-      {lock.on && (
-        <Choice
-          label="Lock after"
-          options={[...LOCK_AFTER]}
-          value={lock.after}
-          onChange={(v) =>
-            void setLock({ ...lock, after: v as LockSetting["after"] })
-          }
-        />
-      )}
-      <Txt muted size={13}>
-        {canLock === false
-          ? "The app lock needs a passcode or Face ID on this phone (iOS Settings → Face ID & Passcode). Until then Gas opens unlocked."
-          : "Gas opens with Face ID or your passcode, and again after the time above in the background, because your case log and ACGME sign-in stay on this phone. Turning it off or waiting longer asks first. With it off, filing asks before ACGME's page opens."}
-      </Txt>
       <Txt muted size={13}>
         Haptics confirm a saved, imported or filed case with a tap; iOS turns
         them off when System Haptics is off in Settings → Sounds & Haptics.

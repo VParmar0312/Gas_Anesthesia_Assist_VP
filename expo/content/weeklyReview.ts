@@ -3,11 +3,11 @@
  * this week against last week, day by day; what is still owed, named; how many complete cases wait to be filed; the
  * minimums behind pace and what each needs per month; and the cases planned for the next seven days.
  *
- * "Logged here but not filed on ACGME" reads the filing states that File to ACGME keeps (D-22, D-25): ready, submitted
- * and waiting for the list, changed in Gas since filing, and filed this week (confirmed on the resident's list). A case
- * with no state counts as ready, as in the batch logic. Pure functions over the stores; no clinical content.
+ * "Logged but not filed" reads the filing states kept by File to ACGME (D-22, D-25): a case counts as filed only once a
+ * read of the resident's ACGME list found it. A case with no state counts as ready when it is complete, which is what
+ * the batch logic does. Pure functions over the stores; no clinical content.
  */
-import { AcgmeCase } from "./acgme/caseModel";
+import { AcgmeCase, caseProblems } from "./acgme/caseModel";
 import { readyToFile } from "./acgme/batch";
 import { FilingState } from "./acgme/filingStatus";
 import { PaceRow } from "./acgme/pace";
@@ -22,18 +22,72 @@ export interface WeeklyReview {
   byDay: { date: string; n: number }[];
   toFinish: ToFinish[];
   readyToFile: number;
-  /** The oldest ready case, where File ready cases starts. */
-  firstReady?: string;
-  /** Logged here, not yet on ACGME: everything not filed (owed, ready, submitted, changed since filing). */
-  notFiled: number;
-  /** Submitted from Gas, not yet seen on the resident's ACGME list. */
-  submitted: string[];
-  /** Edited in Gas after filing; the resident updates the ACGME entry themselves. */
-  changed: string[];
-  /** Confirmed on the ACGME list during this week. */
+  /** The oldest ready case, which File all ready opens first. */
+  firstReady: string | null;
+  /** Filed this week: found on the resident's ACGME list (filedAt) between Monday and Sunday. */
   filedThisWeek: number;
+  notFiled: NotFiled;
   behind: { title: string; behindBy: number; perMonth: number | null }[];
   upcoming: { id: string; date: string; title: string }[];
+}
+
+/** Logged in Gas but not on the resident's ACGME list, by why. */
+export interface NotFiled {
+  total: number;
+  /** Complete, not yet submitted: File all ready takes these. */
+  ready: number;
+  /** Submitted in Gas, not yet seen on the ACGME list (the list read decides). */
+  submitted: number;
+  /** Missing a field ACGME requires; named under To finish. */
+  incomplete: number;
+}
+
+/** Filed on ACGME but edited in Gas since: the resident changes the ACGME entry themselves (D-25). */
+export const changedSinceFiling = (
+  log: AcgmeCase[],
+  filing: Record<string, FilingState>,
+) => log.filter((c) => filing[c.caseId]?.status === "changed").length;
+
+/** The phone's calendar day (YYYY-MM-DD) of an ISO time. */
+const localDay = (iso: string) => {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+};
+
+export function notFiled(
+  log: AcgmeCase[],
+  filing: Record<string, FilingState>,
+): NotFiled {
+  let ready = 0,
+    submitted = 0,
+    incomplete = 0;
+  for (const c of log) {
+    const s = filing[c.caseId]?.status ?? "ready";
+    if (s === "filed" || s === "changed") continue;
+    if (s === "submitted") submitted++;
+    else if (caseProblems(c).length) incomplete++;
+    else ready++;
+  }
+  return {
+    total: ready + submitted + incomplete,
+    ready,
+    submitted,
+    incomplete,
+  };
+}
+
+export function filedBetween(
+  filing: Record<string, FilingState>,
+  start: string,
+  end: string,
+): number {
+  return Object.values(filing).filter((s) => {
+    if (s.status !== "filed" && s.status !== "changed") return false;
+    const day = localDay(s.filedAt);
+    return day >= start && day <= end;
+  }).length;
 }
 
 const addDays = (d: string, n: number) => {
@@ -65,9 +119,6 @@ export function weeklyReview(
   });
   const horizon = addDays(today, 7);
   const ready = readyToFile(log, filing);
-  const status = (c: AcgmeCase) => filing[c.caseId]?.status ?? "ready";
-  const ids = (st: string) =>
-    log.filter((c) => status(c) === st).map((c) => c.caseId);
   return {
     week: { start, end },
     logged: log.filter((c) => inRange(c, start, end)).length,
@@ -76,16 +127,9 @@ export function weeklyReview(
     byDay,
     toFinish: toFinish(workspace, log),
     readyToFile: ready.length,
-    firstReady: ready[0]?.caseId,
-    notFiled: log.filter((c) => status(c) !== "filed").length,
-    submitted: ids("submitted"),
-    changed: ids("changed"),
-    filedThisWeek: log.filter((c) => {
-      const f = filing[c.caseId];
-      if (f?.status !== "filed") return false;
-      const d = f.filedAt.slice(0, 10);
-      return d >= start && d <= end;
-    }).length,
+    firstReady: ready[0]?.caseId ?? null,
+    filedThisWeek: filedBetween(filing, start, end),
+    notFiled: notFiled(log, filing),
     behind: (pace ?? [])
       .filter((p) => p.status === "behind")
       .slice(0, 5)

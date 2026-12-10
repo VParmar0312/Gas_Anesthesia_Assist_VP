@@ -1,7 +1,13 @@
 /** W-15: the weekly review (synthetic data only). */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mondayOf, weeklyReview } from "../content/weeklyReview";
+import {
+  changedSinceFiling,
+  filedBetween,
+  mondayOf,
+  notFiled,
+  weeklyReview,
+} from "../content/weeklyReview";
 import { startFromText } from "../content/caseWorkspace";
 import { checklistFor } from "../content/caseChecklists";
 import { checklistsForLabel } from "../content/boardChecklists";
@@ -108,25 +114,80 @@ test("a filed case is no longer ready to file", () => {
   assert.deepEqual(r.behind, []);
 });
 
-test("W-15: logged but not filed, waiting for the list, changed since filing, filed this week", () => {
-  const [a, b, c, d, e] = [0.11, 0.21, 0.31, 0.41, 0.51].map((r) => logged("2026-12-07", r));
-  const filed = (at: string, fp = "x") => ({
-    status: "filed" as const,
-    acgmeCaseNumber: "9",
-    filedAt: at,
+test("logged but not filed: ready, submitted and incomplete counted apart; filed and changed are not counted", () => {
+  const [ready, sub, filed, changed, noState] = [
+    0.11, 0.22, 0.33, 0.44, 0.55,
+  ].map((r) => logged("2026-12-08", r));
+  const incomplete = { ...logged("2026-12-08", 0.66), site: "" };
+  const log = [ready, sub, filed, changed, noState, incomplete];
+  assert.equal(
+    new Set(log.map((c) => c.caseId)).size,
+    6,
+    "distinct synthetic labels",
+  );
+  const done = (filedAt: string) => ({
+    acgmeCaseNumber: "1",
+    filedAt,
     mapVersion: 1,
-    fingerprint: fp,
+    fingerprint: "x",
   });
-  const r = weeklyReview([a, b, c, d, e], [], null, "2026-12-09", {
-    [a.caseId]: filed("2026-12-08T20:00:00Z"),
-    [b.caseId]: filed("2026-12-01T20:00:00Z"),
-    [c.caseId]: { status: "submitted", submittedAt: "2026-12-09T08:00:00Z", mapVersion: 1, fingerprint: "y" },
-    [d.caseId]: { ...filed("2026-12-08T09:00:00Z"), status: "changed" },
+  const filing = {
+    [ready.caseId]: { status: "ready" as const },
+    [sub.caseId]: {
+      status: "submitted" as const,
+      submittedAt: "2026-12-08T20:00:00",
+      mapVersion: 1,
+      fingerprint: "x",
+    },
+    [filed.caseId]: {
+      status: "filed" as const,
+      ...done("2026-12-08T21:00:00"),
+    },
+    [changed.caseId]: {
+      status: "changed" as const,
+      ...done("2026-12-01T21:00:00"),
+    },
+  };
+  assert.deepEqual(notFiled(log, filing), {
+    total: 4,
+    ready: 2,
+    submitted: 1,
+    incomplete: 1,
   });
-  assert.equal(r.readyToFile, 1);
-  assert.equal(r.firstReady, e.caseId);
-  assert.equal(r.notFiled, 3); // submitted, changed and ready; the two filed cases are on ACGME
-  assert.deepEqual(r.submitted, [c.caseId]);
-  assert.deepEqual(r.changed, [d.caseId]);
-  assert.equal(r.filedThisWeek, 1); // a's confirmation is this week; b's was last week
+  assert.equal(changedSinceFiling(log, filing), 1);
+  const r = weeklyReview(log, [], null, "2026-12-09", filing);
+  assert.deepEqual(r.notFiled, notFiled(log, filing));
+  assert.equal(r.readyToFile, 2);
+  assert.equal(
+    r.firstReady,
+    ready.caseId,
+    "the oldest ready case, in save order",
+  );
+  // Only the filing found on the list this week (Monday 7 to Sunday 13 December) counts.
+  assert.equal(r.filedThisWeek, 1);
+});
+
+test("filed this week uses the phone's calendar and ignores anything not found on the ACGME list", () => {
+  const f = (status: "filed" | "changed", filedAt: string) => ({
+    status,
+    acgmeCaseNumber: "1",
+    filedAt,
+    mapVersion: 1,
+    fingerprint: "x",
+  });
+  const filing = {
+    a: f("filed", "2026-12-07T00:30:00"), // Monday, local
+    b: f("changed", "2026-12-13T23:30:00"), // Sunday, local
+    c: f("filed", "2026-12-06T23:59:00"), // the Sunday before
+    d: f("filed", "2026-12-14T00:01:00"), // the Monday after
+    e: f("filed", "not a time"),
+    g: {
+      status: "submitted" as const,
+      submittedAt: "2026-12-08T10:00:00",
+      mapVersion: 1,
+      fingerprint: "x",
+    },
+    h: { status: "ready" as const },
+  };
+  assert.equal(filedBetween(filing, "2026-12-07", "2026-12-13"), 2);
 });

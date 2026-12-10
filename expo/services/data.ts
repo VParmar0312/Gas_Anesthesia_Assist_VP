@@ -1,5 +1,4 @@
 import { AttendingPrefs, isAttendingPrefs } from "../content/attendingPrefs";
-import { isLockAfter, LockAfter } from "../content/appLock";
 import { isUseMode, type UseMode } from "../content/useModes";
 import { isTrash, Trashed } from "../content/acgme/trash";
 import { isTargets, Targets } from "../content/acgme/targets";
@@ -11,6 +10,7 @@ import { InboxItem, isInbox } from "../content/acgme/siriInbox";
 import { AiConsent, isAiConsents } from "../content/aiConsent";
 import { FilingState, isFilingStates } from "../content/acgme/filingStatus";
 import { isLearnedSite, LearnedSite } from "../content/acgme/learnedSite";
+import { DEFAULT_LOCK, isLockSetting, LockSetting } from "../content/appLock";
 import {
   isReminderSetting,
   ReminderSetting,
@@ -100,6 +100,13 @@ export const filingStore = new Store<Record<string, FilingState>>(
   {},
   isFilingStates,
 );
+/** B-14, L-20: the app lock; on by default, five minutes. */
+export const appLockStore = new Store<LockSetting>(
+  AsyncStorage,
+  "gas:app-lock:v1",
+  DEFAULT_LOCK,
+  isLockSetting,
+);
 /** W-10 (D-49): whether the resident turned on the Sunday reminder when cases wait. */
 export const filingReminderStore = new Store<ReminderSetting>(
   AsyncStorage,
@@ -175,10 +182,6 @@ export interface Preferences {
   residencyYears?: "3" | "4";
   /** B-12: haptics on log and save. Absent means on (iOS still silences them when System Haptics is off). */
   haptics?: "on" | "off";
-  /** B-14: Face ID app lock. Absent means on (content/appLock.ts). */
-  appLock?: "on" | "off";
-  /** B-14: how long Gas may stay in the background before it locks. Absent means 5 minutes. */
-  lockAfter?: LockAfter;
   /** D-36: when the resident last exported cases (ISO time). */
   lastExportAt?: string;
   role: "resident" | "attending";
@@ -220,8 +223,6 @@ export const preferencesStore = new Store<Preferences>(
       (p.residencyYears === undefined ||
         ["3", "4"].includes(p.residencyYears)) &&
       (p.haptics === undefined || ["on", "off"].includes(p.haptics)) &&
-      (p.appLock === undefined || ["on", "off"].includes(p.appLock)) &&
-      (p.lockAfter === undefined || isLockAfter(p.lockAfter)) &&
       (p.lastExportAt === undefined || typeof p.lastExportAt === "string") &&
       ["resident", "attending"].includes(p.role) &&
       ["quick", "learn"].includes(p.mode) &&

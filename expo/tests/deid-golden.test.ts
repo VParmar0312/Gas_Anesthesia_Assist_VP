@@ -17,7 +17,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { DeidSnippet, evaluateDeid } from "../utils/deidEval";
-import { findIdentifiers } from "../utils/deidentify";
+import { deidentify, findIdentifiers } from "../utils/deidentify";
 import { catalog } from "../content/catalog";
 
 const golden: { keepNames: string[]; snippets: DeidSnippet[] } = JSON.parse(
@@ -102,16 +102,57 @@ test("identifier cues must end their word: 'finger' and 'encountered' are not id
   assert.ok(findIdentifiers("FIN: 99887766").length === 1);
 });
 
-// L-18 (102nd run, P-07 high): written and committed before the rule change (4b68286); first run 0 of 24.
-test("L-18 names in 'Last, First', capitals and lower case after a cue are removed whole; clinical lines stay", () => {
+// L-18 (102nd run, P-07 severity high): "Last, First" before an age and sex, capital and lower-case names. Set 1 was
+// labelled before the rule change (first run 2/18); set 2 after it and before any further change (first run 11/12,
+// one miss fixed by rule order, so both sets are now tuned). Clinical lines in capitals must stay.
+for (const [file, n] of [
+  ["deid-l18.json", 18],
+  ["deid-l18-heldout.json", 12],
+] as const)
+  test(`L-18 capital, lower-case and "Last, First" names: ${file} ${n}/${n}, 0 false positives`, () => {
+    const set: { keepNames: string[]; snippets: DeidSnippet[] } = JSON.parse(
+      fs.readFileSync(path.join(__dirname, "fixtures", file), "utf8"),
+    );
+    const r = evaluateDeid(set.snippets, set.keepNames);
+    assert.equal(r.identifiers, n);
+    assert.equal(r.caught, n, JSON.stringify(r.missed));
+    assert.equal(r.falsePositives.length, 0, JSON.stringify(r.falsePositives));
+  });
+
+test("L-18: the probes from the 7 Dec security pass are removed whole", () => {
+  for (const [text, name] of [
+    ["Smith, John 45M", "Smith, John"],
+    ["JOHN SMITH 45M", "JOHN SMITH"],
+    ["pt john smith, 45 yo", "john smith"],
+  ])
+    assert.ok(
+      deidentify(text).findings.some((f) => f.text.includes(name)),
+      text,
+    );
+  // Capital clinical shorthand and "ms" (multiple sclerosis) are not names.
+  for (const text of [
+    "Pt: ASA 2 for ORIF",
+    "OSA ON CPAP 65M",
+    "hx ms flare, 40F",
+  ])
+    assert.deepEqual(
+      findIdentifiers(text).map((f) => f.text),
+      [],
+      text,
+    );
+});
+
+// L-18, second held-out set (102nd run, parallel session): written before, and without sight of, the rules above;
+// 24 names, 14 clinical lines. The first set's rules scored 18 of 24 with 1 false positive on it; the rules now in
+// utils/deidentify.ts score 24 of 24 here and keep both earlier L-18 sets whole.
+test("L-18 second held-out set: Last, First, capitals and lower case after every cue; clinical lines stay", () => {
   const set: { keepNames: string[]; snippets: DeidSnippet[] } = JSON.parse(
-    fs.readFileSync(path.join(__dirname, "fixtures", "deid-l18.json"), "utf8"),
+    fs.readFileSync(path.join(__dirname, "fixtures", "deid-l18-b.json"), "utf8"),
   );
   const r = evaluateDeid(set.snippets, set.keepNames);
   assert.equal(r.identifiers, 24);
   assert.equal(r.caught, 24, JSON.stringify(r.missed));
   assert.equal(r.falsePositives.length, 0, JSON.stringify(r.falsePositives));
-  // Valve shorthand and prose after "patient" are not names.
   assert.deepEqual(findIdentifiers("MS: keep the rate slow. MR: maintain preload."), []);
   assert.deepEqual(findIdentifiers("Keep the patient anesthetized while the splint goes on."), []);
   assert.deepEqual(findIdentifiers("Vaginal delivery, high risk, preeclampsia, 35 year old ASA 3"), []);

@@ -43,7 +43,7 @@
       [
         "expo-local-authentication",
         {
-          "faceIDPermission": "Gas uses Face ID to unlock your case log and your ACGME sign-in."
+          "faceIDPermission": "Gas uses Face ID to unlock your case log and the ACGME tab."
         }
       ]
     ],

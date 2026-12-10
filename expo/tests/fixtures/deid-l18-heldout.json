@@ -1,0 +1,202 @@
+{
+ "about": "L-18 second held-out set (102nd run), written after the rules were tuned on deid-l18.json and before any further change: 12 synthetic names in the same three shapes with new wording, and 8 clinical lines in capitals or lower case. Invented names only. First run recorded in the ledger as measured.",
+ "keepNames": [],
+ "snippets": [
+  {
+   "text": "Abernathy, Corin 39F ex lap",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "last-first",
+     "text": "Abernathy, Corin",
+     "start": 0,
+     "end": 16
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "FITZGERALD, ROWAN, 54 yo, TURBT",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "caps",
+     "text": "FITZGERALD, ROWAN",
+     "start": 0,
+     "end": 17
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Bed 12 - QUILLEN, HARPER 27M appy",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "caps",
+     "text": "QUILLEN, HARPER",
+     "start": 9,
+     "end": 24
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "SOLVEIG ANDERSEN 61F hyst",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "caps",
+     "text": "SOLVEIG ANDERSEN",
+     "start": 0,
+     "end": 16
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Name: PRZYBYLSKI, MAREK",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "caps",
+     "text": "PRZYBYLSKI, MAREK",
+     "start": 6,
+     "end": 23
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "pt: ezekiel montgomery, 70 yo, for AAA",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "lower",
+     "text": "ezekiel montgomery",
+     "start": 4,
+     "end": 22
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "patient yusuf demir 49m for cysto",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "lower",
+     "text": "yusuf demir",
+     "start": 8,
+     "end": 19
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "dr. hollis said ok to proceed",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "lower",
+     "text": "hollis",
+     "start": 4,
+     "end": 10
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "name - beatriz salgado-reyes",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "lower",
+     "text": "beatriz salgado-reyes",
+     "start": 7,
+     "end": 28
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "mcallister, june 66 f",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "lower",
+     "text": "mcallister, june",
+     "start": 0,
+     "end": 16
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "KOWALCZYK-BELL, ANYA 38F",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "caps",
+     "text": "KOWALCZYK-BELL, ANYA",
+     "start": 0,
+     "end": 20
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Rm 2 Pt: D'ARCY, LEON for ORIF",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "caps",
+     "text": "D'ARCY, LEON",
+     "start": 9,
+     "end": 21
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "AAA REPAIR 78M, A-line and CVC",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "TURBT 70M spinal",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "pt was NPO after midnight, 66 yo",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "HTN, DM2, CAD s/p PCI, 71M",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "BILAT TKA 68F, adductor canal blocks",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "pt for lap appy, 22 yo, RSI",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "PONV hx, scop patch, 35F",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "EF 35%, severe AS, TAVR 84M",
+   "identifiers": [],
+   "expectedByRules": true
+  }
+ ]
+}

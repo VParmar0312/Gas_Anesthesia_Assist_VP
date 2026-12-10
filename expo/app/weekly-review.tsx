@@ -19,7 +19,7 @@ import {
 import { deriveRequirements } from "../content/cases";
 import { applyTargets } from "../content/acgme/targets";
 import { paceRows, Residency } from "../content/acgme/pace";
-import { weeklyReview } from "../content/weeklyReview";
+import { changedSinceFiling, weeklyReview } from "../content/weeklyReview";
 import { localDate } from "../features/QuickLog";
 
 const DAY = ["M", "T", "W", "T", "F", "S", "S"];
@@ -48,6 +48,7 @@ export default function WeeklyReviewScreen() {
     today,
     filing,
   );
+  const changed = changedSinceFiling(log, filing);
   const most = Math.max(1, ...r.byDay.map((d) => d.n));
   const diff = r.logged - r.lastWeek;
   return (
@@ -95,32 +96,27 @@ export default function WeeklyReviewScreen() {
       </Card>
 
       <Card>
-        <Heading>{`Ready to file: ${r.readyToFile}`}</Heading>
+        <Heading>{`Logged but not filed: ${r.notFiled.total}`}</Heading>
+        <Txt>{`Filed on ACGME this week: ${r.filedThisWeek}`}</Txt>
+        <Txt>{`Ready to file: ${r.notFiled.ready}`}</Txt>
+        {r.notFiled.submitted ? (
+          <Txt>{`Submitted, waiting to show on your ACGME list: ${r.notFiled.submitted}`}</Txt>
+        ) : null}
+        {r.notFiled.incomplete ? (
+          <Txt>{`Missing a field ACGME needs: ${r.notFiled.incomplete} (under To finish)`}</Txt>
+        ) : null}
+        {changed ? (
+          <Txt>{`Changed in Gas after filing: ${changed}. Change these on ACGME yourself.`}</Txt>
+        ) : null}
         <Txt muted size={13}>
-          {`${r.notFiled} logged in Gas and not yet on ACGME · ${r.filedThisWeek} confirmed on your ACGME list this week`}
+          A case counts as filed once Gas finds it on your ACGME case list.
         </Txt>
         {r.firstReady ? (
           <Button
-            title={`File ready cases on ACGME (${r.readyToFile})`}
+            title={`File all ready (${r.notFiled.ready})`}
             onPress={() => router.push(`/file/${r.firstReady}`)}
           />
         ) : null}
-        {r.submitted.map((id) => (
-          <Button
-            key={id}
-            subtle
-            title={`Confirm ${id} on ACGME (submitted, not yet on your list)`}
-            onPress={() => router.push(`/file/${id}`)}
-          />
-        ))}
-        {r.changed.map((id) => (
-          <Button
-            key={id}
-            subtle
-            title={`${id} changed in Gas after filing: update it on ACGME`}
-            onPress={() => router.push(`/file/${id}`)}
-          />
-        ))}
         <Button
           subtle
           title="Open the case log"

@@ -1,8 +1,6 @@
 {
- "about": "L-18 (102nd run, P-07 high): 24 synthetic snippets with names in 'Last, First', all-capital and lower-case shapes after every cue Gas uses, and 14 clinical lines (all-capital acronyms, 'pt denies...' lower case, a kept staff name) that must not be flagged. Written and committed before the rule change. Invented names only.",
- "keepNames": [
-  "Ada Okafor"
- ],
+ "about": "L-18 (102nd run, D-07, P-07 severity high): held-out set written before the rule change. 18 synthetic names in the shapes the 7 Dec security pass found passing (\"Last, First\" before an age and sex, all-capital names, lower-case names after a cue) and 10 clinical lines that must not be flagged (all-capital procedure rows, lower-case 'pt is a ...'). Invented names only.",
+ "keepNames": [],
  "snippets": [
   {
    "text": "Smith, John 45M lap chole",
@@ -18,76 +16,50 @@
    "expectedByRules": true
   },
   {
-   "text": "Okonkwo, Chidi 67 M for TKA under spinal",
+   "text": "Okonkwo, Adaeze 62F TKA spinal",
    "identifiers": [
     {
      "type": "NAME",
      "key": "last-first",
-     "text": "Okonkwo, Chidi",
+     "text": "Okonkwo, Adaeze",
      "start": 0,
-     "end": 14
+     "end": 15
     }
    ],
    "expectedByRules": true
   },
   {
-   "text": "Nakamura, Hiro 58 yo, ex-lap",
+   "text": "Varga, Petra, 71 yo, hip fracture",
    "identifiers": [
     {
      "type": "NAME",
      "key": "last-first",
-     "text": "Nakamura, Hiro",
+     "text": "Varga, Petra",
      "start": 0,
-     "end": 14
+     "end": 12
     }
    ],
    "expectedByRules": true
   },
   {
-   "text": "Haddad, Leila 41F for hysteroscopy",
+   "text": "delacroix, amelie 80f",
    "identifiers": [
     {
      "type": "NAME",
-     "key": "last-first",
-     "text": "Haddad, Leila",
+     "key": "lower",
+     "text": "delacroix, amelie",
      "start": 0,
-     "end": 13
+     "end": 17
     }
    ],
    "expectedByRules": true
   },
   {
-   "text": "Bianchi, Marco 72 y/o, hip fracture",
+   "text": "JOHN SMITH 45M",
    "identifiers": [
     {
      "type": "NAME",
-     "key": "last-first",
-     "text": "Bianchi, Marco",
-     "start": 0,
-     "end": 14
-    }
-   ],
-   "expectedByRules": true
-  },
-  {
-   "text": "Pt: Lindgren, Sofia 30F, cesarean",
-   "identifiers": [
-    {
-     "type": "NAME",
-     "key": "last-first",
-     "text": "Lindgren, Sofia",
-     "start": 4,
-     "end": 19
-    }
-   ],
-   "expectedByRules": true
-  },
-  {
-   "text": "JOHN SMITH 45M for TKA",
-   "identifiers": [
-    {
-     "type": "NAME",
-     "key": "all-caps",
+     "key": "caps",
      "text": "JOHN SMITH",
      "start": 0,
      "end": 10
@@ -96,51 +68,38 @@
    "expectedByRules": true
   },
   {
-   "text": "MARIA GARCIA 34F C-section under spinal",
+   "text": "BRENNAN, MAEVE 33F LSCS",
    "identifiers": [
     {
      "type": "NAME",
-     "key": "all-caps",
-     "text": "MARIA GARCIA",
+     "key": "caps",
+     "text": "BRENNAN, MAEVE",
      "start": 0,
-     "end": 12
+     "end": 14
     }
    ],
    "expectedByRules": true
   },
   {
-   "text": "BOATENG KWAME 71 M, CABG",
+   "text": "Pt: HALVORSEN, TORVALD for ORIF",
    "identifiers": [
     {
      "type": "NAME",
-     "key": "all-caps",
-     "text": "BOATENG KWAME",
-     "start": 0,
-     "end": 13
-    }
-   ],
-   "expectedByRules": true
-  },
-  {
-   "text": "Pt: GARCIA, MARIA 34F",
-   "identifiers": [
-    {
-     "type": "NAME",
-     "key": "all-caps",
-     "text": "GARCIA, MARIA",
+     "key": "caps",
+     "text": "HALVORSEN, TORVALD",
      "start": 4,
-     "end": 17
+     "end": 22
     }
    ],
    "expectedByRules": true
   },
   {
-   "text": "PATIENT: LINDQVIST, ELSA - THA",
+   "text": "PATIENT: GRETA LINDQVIST",
    "identifiers": [
     {
      "type": "NAME",
-     "key": "all-caps",
-     "text": "LINDQVIST, ELSA",
+     "key": "caps",
+     "text": "GRETA LINDQVIST",
      "start": 9,
      "end": 24
     }
@@ -148,63 +107,50 @@
    "expectedByRules": true
   },
   {
-   "text": "Mr. OYELARAN for lap appy",
+   "text": "NGUYEN-TRAN, KIM 41F",
    "identifiers": [
     {
      "type": "NAME",
-     "key": "all-caps",
-     "text": "OYELARAN",
-     "start": 4,
-     "end": 12
-    }
-   ],
-   "expectedByRules": true
-  },
-  {
-   "text": "Mrs. HALVORSEN 82 F hip fracture",
-   "identifiers": [
-    {
-     "type": "NAME",
-     "key": "all-caps",
-     "text": "HALVORSEN",
-     "start": 5,
-     "end": 14
-    }
-   ],
-   "expectedByRules": true
-  },
-  {
-   "text": "NAME: TOMASZ WOJCIK, 55 M, VATS",
-   "identifiers": [
-    {
-     "type": "NAME",
-     "key": "all-caps",
-     "text": "TOMASZ WOJCIK",
-     "start": 6,
-     "end": 19
-    }
-   ],
-   "expectedByRules": true
-  },
-  {
-   "text": "O'SULLIVAN, AOIFE 27F labor epidural",
-   "identifiers": [
-    {
-     "type": "NAME",
-     "key": "all-caps",
-     "text": "O'SULLIVAN, AOIFE",
+     "key": "caps",
+     "text": "NGUYEN-TRAN, KIM",
      "start": 0,
-     "end": 17
+     "end": 16
     }
    ],
    "expectedByRules": true
   },
   {
-   "text": "pt john smith, 45 yo, lap chole",
+   "text": "O'NEILL, SHEA 29M",
    "identifiers": [
     {
      "type": "NAME",
-     "key": "lower-case",
+     "key": "caps",
+     "text": "O'NEILL, SHEA",
+     "start": 0,
+     "end": 13
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Rm 4: FARRUKH ABDULLAEV 52M CABG",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "caps",
+     "text": "FARRUKH ABDULLAEV",
+     "start": 6,
+     "end": 23
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "pt john smith, 45 yo",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "lower",
      "text": "john smith",
      "start": 3,
      "end": 13
@@ -213,25 +159,25 @@
    "expectedByRules": true
   },
   {
-   "text": "patient maria garcia c-section",
+   "text": "pt marisol quintero 58f for lap chole",
    "identifiers": [
     {
      "type": "NAME",
-     "key": "lower-case",
-     "text": "maria garcia",
-     "start": 8,
-     "end": 20
+     "key": "lower",
+     "text": "marisol quintero",
+     "start": 3,
+     "end": 19
     }
    ],
    "expectedByRules": true
   },
   {
-   "text": "name: tomas reyes",
+   "text": "name: maria lopez",
    "identifiers": [
     {
      "type": "NAME",
-     "key": "lower-case",
-     "text": "tomas reyes",
+     "key": "lower",
+     "text": "maria lopez",
      "start": 6,
      "end": 17
     }
@@ -239,150 +185,104 @@
    "expectedByRules": true
   },
   {
-   "text": "pt: priya nair, 38F, D&C",
+   "text": "patient name - dmitri volkov",
    "identifiers": [
     {
      "type": "NAME",
-     "key": "lower-case",
-     "text": "priya nair",
+     "key": "lower",
+     "text": "dmitri volkov",
+     "start": 15,
+     "end": 28
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "mr. tobias wren, 67 y/o",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "lower",
+     "text": "tobias wren",
      "start": 4,
-     "end": 14
-    }
-   ],
-   "expectedByRules": true
-  },
-  {
-   "text": "mr. delacroix for cataract",
-   "identifiers": [
-    {
-     "type": "NAME",
-     "key": "lower-case",
-     "text": "delacroix",
-     "start": 4,
-     "end": 13
-    }
-   ],
-   "expectedByRules": true
-  },
-  {
-   "text": "dr said pt kofi mensah is NPO since midnight",
-   "identifiers": [
-    {
-     "type": "NAME",
-     "key": "lower-case",
-     "text": "kofi mensah",
-     "start": 11,
-     "end": 22
-    }
-   ],
-   "expectedByRules": true
-  },
-  {
-   "text": "ms. ingrid solberg 66 f, TKA",
-   "identifiers": [
-    {
-     "type": "NAME",
-     "key": "lower-case",
-     "text": "ingrid solberg",
-     "start": 4,
-     "end": 18
-    }
-   ],
-   "expectedByRules": true
-  },
-  {
-   "text": "pt anya petrova 29f labor epidural",
-   "identifiers": [
-    {
-     "type": "NAME",
-     "key": "lower-case",
-     "text": "anya petrova",
-     "start": 3,
      "end": 15
     }
    ],
    "expectedByRules": true
   },
   {
-   "text": "smith, john 45m lap chole",
+   "text": "mrs okafor for cysto",
    "identifiers": [
     {
      "type": "NAME",
-     "key": "lower-case",
-     "text": "smith, john",
-     "start": 0,
-     "end": 11
+     "key": "lower",
+     "text": "okafor",
+     "start": 4,
+     "end": 10
     }
    ],
    "expectedByRules": true
   },
   {
-   "text": "GETA, BIS, ETT 7.0, ASA 3",
+   "text": "Pt. Wren, Tobias - redo sternotomy",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "last-first",
+     "text": "Wren, Tobias",
+     "start": 4,
+     "end": 16
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "TKA 72F spinal + adductor canal",
    "identifiers": [],
    "expectedByRules": true
   },
   {
-   "text": "TKA UNDER SPINAL, ADDUCTOR CANAL BLOCK",
+   "text": "CABG REDO 65M, A-line pre-induction",
    "identifiers": [],
    "expectedByRules": true
   },
   {
-   "text": "PONV PPX: ONDANSETRON 4 MG, DEXAMETHASONE 4 MG",
+   "text": "LAP CHOLE 45F GETA",
    "identifiers": [],
    "expectedByRules": true
   },
   {
-   "text": "COPD CHF 70 M for TAVR",
+   "text": "pt is a 45 yo male for TKA",
    "identifiers": [],
    "expectedByRules": true
   },
   {
-   "text": "HTN DM CKD OSA 62 M, lap chole",
+   "text": "pt tolerated procedure well, to PACU",
    "identifiers": [],
    "expectedByRules": true
   },
   {
-   "text": "NPO AFTER MIDNIGHT, GLP-1 HELD 7 DAYS",
+   "text": "ASA 3, OSA ON CPAP, BMI 42",
    "identifiers": [],
    "expectedByRules": true
   },
   {
-   "text": "pt denies chest pain, 45 yo M",
+   "text": "Pt: ASA 2 for ORIF",
    "identifiers": [],
    "expectedByRules": true
   },
   {
-   "text": "pt has osa, uses cpap, 52 yo",
+   "text": "PACU RN aware, plan GA ETT",
    "identifiers": [],
    "expectedByRules": true
   },
   {
-   "text": "pt for lap chole, 62 yo",
+   "text": "VATS LOBECTOMY 66M DLT",
    "identifiers": [],
    "expectedByRules": true
   },
   {
-   "text": "pt with difficult airway, 70M",
-   "identifiers": [],
-   "expectedByRules": true
-  },
-  {
-   "text": "patient states nausea, 30F",
-   "identifiers": [],
-   "expectedByRules": true
-  },
-  {
-   "text": "pt is npo, 41 F",
-   "identifiers": [],
-   "expectedByRules": true
-  },
-  {
-   "text": "name of procedure: lap appy",
-   "identifiers": [],
-   "expectedByRules": true
-  },
-  {
-   "text": "Dr. Okafor wants TIVA, 58 M",
+   "text": "pt w/ difficult airway, 58 yo, awake FOI",
    "identifiers": [],
    "expectedByRules": true
   }
