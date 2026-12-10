@@ -10,6 +10,7 @@ import { Button, Card, Heading, Screen, Txt, useTheme } from "../components/ui";
 import {
   acgmeCaseStore,
   caseStore,
+  filingStore,
   preferencesStore,
   targetStore,
   useStore,
@@ -18,7 +19,7 @@ import {
 import { deriveRequirements } from "../content/cases";
 import { applyTargets } from "../content/acgme/targets";
 import { paceRows, Residency } from "../content/acgme/pace";
-import { weeklyReview } from "../content/weeklyReview";
+import { changedSinceFiling, weeklyReview } from "../content/weeklyReview";
 import { localDate } from "../features/QuickLog";
 
 const DAY = ["M", "T", "W", "T", "F", "S", "S"];
@@ -31,6 +32,7 @@ export default function WeeklyReviewScreen() {
   const { data: targets } = useStore(targetStore);
   const { data: prefs } = useStore(preferencesStore);
   const { data: workspace } = useStore(workspaceStore);
+  const { data: filing } = useStore(filingStore);
   const today = localDate();
   const residency: Residency | null = prefs.residencyStart
     ? {
@@ -44,7 +46,9 @@ export default function WeeklyReviewScreen() {
     workspace,
     residency ? paceRows(requirements, residency, today) : null,
     today,
+    filing,
   );
+  const changed = changedSinceFiling(log, filing);
   const most = Math.max(1, ...r.byDay.map((d) => d.n));
   const diff = r.logged - r.lastWeek;
   return (
@@ -92,11 +96,27 @@ export default function WeeklyReviewScreen() {
       </Card>
 
       <Card>
-        <Heading>{`Ready to file: ${r.readyToFile}`}</Heading>
+        <Heading>{`Logged but not filed: ${r.notFiled.total}`}</Heading>
+        <Txt>{`Filed on ACGME this week: ${r.filedThisWeek}`}</Txt>
+        <Txt>{`Ready to file: ${r.notFiled.ready}`}</Txt>
+        {r.notFiled.submitted ? (
+          <Txt>{`Submitted, waiting to show on your ACGME list: ${r.notFiled.submitted}`}</Txt>
+        ) : null}
+        {r.notFiled.incomplete ? (
+          <Txt>{`Missing a field ACGME needs: ${r.notFiled.incomplete} (under To finish)`}</Txt>
+        ) : null}
+        {changed ? (
+          <Txt>{`Changed in Gas after filing: ${changed}. Change these on ACGME yourself.`}</Txt>
+        ) : null}
         <Txt muted size={13}>
-          Complete cases in your log. Filing them on ACGME from Gas is in Log →
-          Submit.
+          A case counts as filed once Gas finds it on your ACGME case list.
         </Txt>
+        {r.firstReady ? (
+          <Button
+            title={`File all ready (${r.notFiled.ready})`}
+            onPress={() => router.push(`/file/${r.firstReady}`)}
+          />
+        ) : null}
         <Button
           subtle
           title="Open the case log"
