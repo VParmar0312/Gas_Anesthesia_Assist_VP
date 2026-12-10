@@ -83,7 +83,10 @@ const AcgmeTab = forwardRef<AcgmeTabHandle, Props>(function AcgmeTab(
         }}
         onNavigationStateChange={(n) => onUrl(n.url)}
         onLoadEnd={(e) => onLoaded(e.nativeEvent.url)}
-        onMessage={(e) => onMessage(e.nativeEvent.data)}
+        onMessage={(e) => {
+          // L-22 (part): a message counts only when the page that sent it is ACGME's own.
+          if (isAcgmeHost(e.nativeEvent.url)) onMessage(e.nativeEvent.data);
+        }}
       />
     </View>
   );

@@ -47,6 +47,7 @@ import { readyToFile } from "../../content/acgme/batch";
 import { copyFields } from "../../content/acgme/structure";
 import MatchCardView from "../../features/filing/MatchCardView";
 import CopyFields from "../../features/filing/CopyFields";
+import { feel } from "../../services/haptics";
 import AcgmeTab, {
   AcgmeTabHandle,
   webViewAvailable,
@@ -96,7 +97,11 @@ export default function FileCase() {
     for (const e of effects) {
       if (e.type === "inject") tab.current?.inject(e.script);
       else if (e.type === "learned") void acgmeSiteStore.update(() => e.learned);
-      else void record(e.event);
+      else {
+        void record(e.event);
+        // B-12: the wrist tap is the confirmation that ACGME has the case (read back from the list).
+        if (e.event.type === "listRead" && e.event.found) feel("caseFiled");
+      }
     }
   };
 
