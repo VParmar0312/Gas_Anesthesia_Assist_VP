@@ -14,6 +14,11 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ---
 
+## New, 10 December 2026 (105th run): end-of-shift reminder (D-15)
+
+- **Built, off by default.** Preferences → "Remind me to log the day's cases": Off, or 4 pm to 9 pm. It fires only on days with unlogged cases, shows a count and no case detail, and opens the OR tab. Nothing for you to decide; to check it, see `ops/TESTFLIGHT-REVIEW.md` row 192. If you want a different range of times (for example night-shift hours), say which; until then 4 pm to 9 pm stands.
+- **Still waiting on you:** C-22e (run the deploy command in the 103rd-run section on your Mac) and GAS2-31 (c) (104th-run section). Nothing else new.
+
 ## New, 10 December 2026 (104th run): board cases ask ASA before logging; towns removed (D-33a, L-19a)
 
 - **Board (D-33a, your GAS2-28 (a) as recommended):** a case planned from tonight's board used to log ASA 2 and "12 to <65 years" when the board did not say. Now the card asks, and the case waits until you answer. Cases started from a board line ask the same two questions on the case page, under "Set before logging". TestFlight review row 190.

@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-10, 104th run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-10, 105th run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -45,6 +45,8 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 (`ops/audits/2026-12-07-plugin-audit.md`). New rows: B-37–B-42 (performance; before numbers in each row), L-18–L-26
 (security; high: L-18 de-identifier name shapes, L-20 app lock before the persistent ACGME session). Review notes in
 `ops/THREAT-MODEL.md` §5. Rerun `ops/prompts/PLUGIN-AUDIT.md` in a new session once the plugins show.
+
+**105th run (10 Dec; no owner input, no feedback issues; branch `claude/kind-galileo-r1lt00` = `main` 7cd3e3e):** D-15 done (da7a695): Preferences has "Remind me to log the day's cases" (Off, 4 pm to 9 pm; off by default). With a time picked, one local notification is scheduled for that hour only while cases dated that day or earlier are unlogged (`content/shiftReminder.ts`, reusing `toLogThroughToday`); it shows a count and no case detail (D-07), and a tap opens the OR tab (`reminderRoute` allows `/or` only, besides `/file/G-…`). It shares the Sunday reminder's stored setting (`shiftHour`); turning on the Sunday reminder used to replace the whole setting and now keeps the hour. Tests 806 → 809. Still blocked: C-22e (owner's Mac command), E-06q (GAS2-31 (c)). **Lesson:** when two features share one stored setting, check every writer uses a merge, not a replace.
 
 **104th run (10 Dec; no owner input, no feedback issues; branch `claude/kind-galileo-r1lt00` = `main` abb1044; starting checks as at the end of the 103rd run):** L-19a done: a held-out set of 20 places and 20 clinical lines (`tests/fixtures/deid-l19a.json`) was committed first (119c531) and scored 0 of 20 with 1 false positive ("Ada Okafor's", a kept staff name in the possessive). The rules (8f7235a) take a cue ("lives in", "drove in from", "near", "town of"), "X County/Township" or "City, ST", and now score 19/20 with 0 false positives; bare "in Corwin" is left to L-19b (NLTagger or a place list). State codes that are also clinical abbreviations (GA, OR, MD, PA…) need punctuation after them: the first version flagged "Regional, GA or both" on 6 library pages, measured and fixed before commit (library spans stay 82). D-33a done (GAS2-28 (a), b065bd2): a board case no longer logs a placeholder ASA 2 or age band. The card asks, the case stays out of Log all ready until answered, and a workspace case started from a board line shows the same two questions under "Set before logging"; open, they count as owed, so the case is not ready to file. Four tests were changed to the new rule, each keeping its old purpose (see the commit message). E-06q is now blocked on GAS2-31: (a) "fill nothing" is the recorded default, and (c) is the owner's choice to make. C-22e is still blocked (owner's Mac command, OWNER-REVIEW 103rd run). **Lesson:** a session-built default under D-52 is still the owner's decision; a row that builds another choice of the same question waits for him.
 
@@ -270,12 +272,12 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 **Owner side, in progress:** GAS2-20 (Anthropic); GAS2-27 (unlabeled frames); the textbook upload. Do not ask.
 **Content review:** `ops/TESTFLIGHT-REVIEW.md` (169 items).
 
-## 3. Starting checks (expected 2026-12-10, end of the 104th run)
+## 3. Starting checks (expected 2026-12-10, end of the 105th run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 806 of 806 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 809 of 809 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 15 of 15 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
@@ -294,7 +296,7 @@ npm run eval:board             # 42/42 identifiers, 41/41 procedure words (set 1
 npm run readability            # W-14: 645 pages, 13309 blocks, 0 over 40 words (the test fails on any); Y-05 FK grade all 10.5
 # Y-05 lines (repo root, after export; slow, run in the background): node scripts/line-audit.js expo/dist <blocks.json from npm run readability -- --json> <out.json>  # 643 pages: 5,009 of 13,338 over 2 lines
 cd ..
-python3 scripts/ledger.py summary   # 436 / 727 (10 Dec, 104th run)
+python3 scripts/ledger.py summary   # 437 / 727 (10 Dec, 105th run)
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```

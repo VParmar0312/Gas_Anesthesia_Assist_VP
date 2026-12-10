@@ -15,7 +15,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | 0. Plan (research and specification) | 8 | 8 | Complete |
 | B. Baseline, design system and UI/UX | 38 | 74 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 11 | 40 | In progress; 1 blocked |
-| D. Case log and ACGME filing | 52 | 59 | In progress; 1 blocked |
+| D. Case log and ACGME filing | 53 | 59 | In progress; 1 blocked |
 | E. Paste-to-plan | 35 | 65 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
 | G. Calculators | 43 | 46 | In progress; 1 blocked |
@@ -291,7 +291,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | D-12 Private note with identifier check | done | commit 0498c6d; cleanPrivateFields (tests/quick-log.test.ts), migration cleaning (tests/migrate.test.ts); Playwright: raw identifiers absent from storage | ADR-002 §4 rules before save All save paths, including the older form and migration |
 | D-13 Private complications and tags | done | commit 99e649e; tests/quick-log.test.ts (D-13); Playwright: tags stored, not copied, filter 1 of 2 | K48; M&M, research, case report, teaching; never sent to ACGME |
 | D-14 Undo and 30-day trash | done | commit e3a080f; expo/content/acgme/trash.ts; tests/trash.test.ts (3); Playwright: purge, delete/undo, restore |  |
-| D-15 End-of-shift reminders | todo |  | Off until turned on |
+| D-15 End-of-shift reminders | done | da7a695; expo/content/shiftReminder.ts, features/FilingReminder.tsx ShiftReminderSettings; tests/shift-reminder.test.ts (3) | Off until turned on Off until a time is picked (4-9 pm); fires only with unlogged cases dated that day or earlier; count only, no case detail; opens the OR tab |
 | D-16 Progress against minimums with pace and forecast | done | commit e3e88fd; expo/content/acgme/pace.ts; tests/pace.test.ts (4); Playwright: 5 cases, 1 year in -> behind by 8, forecast 15, 1.5/month | Residency and this year; deficits first; citation per row Residency start and length asked once in the progress section (onboarding B-18 can take it over) |
 | D-17 National averages beside minimums | blocked |  | GAS2-13: the ACGME national Case Log report for anesthesiology (source and access) |
 | D-18 Edited targets badged as differing | done | expo/content/acgme/targets.ts; features/TargetControl.tsx; tests/targets.test.ts (5); Playwright on /log: below-floor refused, 150 saved and badged, kept after reload, reset clears storage, 0 page errors | Floor is the ACGME minimum; exports and credentialing summary use ACGME minimums |
