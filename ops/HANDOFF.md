@@ -260,7 +260,7 @@ npm run check                  # exit 0: tsc clean, eslint 0 warnings, 776 of 77
 npm run test:e2e               # exit 0: 14 of 14 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
-npm audit                      # 25 findings: 20 moderate, 5 high, 0 critical (B-06a needs Expo SDK upgrades; B-06e)
+npm audit                      # 29 findings: 24 moderate, 5 high, 0 critical (B-06a needs Expo SDK upgrades; B-06f: css-what via react-native-svg, 10 Dec)
 npm run eval:plans             # rules-2026-12-12: anesthesia 49, others 52 of 52
 npm run eval:plans -- plan-heldout.json    # 24 of 24 every field (tuned, E-06h)
 npm run eval:plans -- plan-heldout2.json   # 24 of 24 every field (tuned, E-06j)
