@@ -14,6 +14,17 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ---
 
+## New, 10 December 2026 (101st run): the Sunday reminder needs the next build (W-10)
+
+- **What changed:** a "N cases are ready to file" card on Today (works in the current build), and an opt-in phone
+  reminder on Sundays at 6 pm when cases wait (needs a new build: expo-notifications is a native module).
+- **One thing to watch on the next EAS build:** the notifications module adds Apple's push capability to the app's
+  entitlements, although Gas sends only local notifications. EAS normally turns the capability on for the App ID by
+  itself. If the build stops at a capabilities or provisioning step, allow EAS to update the App ID when it asks (or
+  enable Push Notifications for `app.rork.anesthassist-medical-suite` in the Apple developer account). Nothing to
+  decide; if nothing is done, the build either passes as usual or stops at that step.
+- TestFlight review rows 180-182.
+
 ## New, 10 December 2026 (100th run): File to ACGME is in the build; two things only your phone can check (D-22b)
 
 Log → a case → **File to ACGME** opens ACGME's own site inside Gas. The first time, sign in as usual and tap "This is

@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-10, hundredth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-10, 101st run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -45,6 +45,13 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 (`ops/audits/2026-12-07-plugin-audit.md`). New rows: B-37–B-42 (performance; before numbers in each row), L-18–L-26
 (security; high: L-18 de-identifier name shapes, L-20 app lock before the persistent ACGME session). Review notes in
 `ops/THREAT-MODEL.md` §5. Rerun `ops/prompts/PLUGIN-AUDIT.md` in a new session once the plugins show.
+
+**101st run (10 Dec; no owner input, no feedback issues; branch fast-forwarded from `main` at 419843f):**
+- Starting checks matched except `npm audit` 25 → 29: a new upstream css-what advisory (via react-native-svg → css-select), recorded as B-06f. `npm audit fix --dry-run` would add React Native 0.89 packages, an SDK-level change for B-06a, so it was not run.
+- **L-22 done:** every ACGME script that posts a reply now carries a one-time 16-byte nonce (`content/acgme/messageGuard.ts`); the filing screen accepts a message only with a nonce it is waiting for (newest 4), once. Forged and replayed messages are dropped (unit and Chromium tests). Residual risk recorded in the file: a page script that hooks JSON.stringify needs ACGME itself compromised.
+- **L-21 done:** fill, structure, list, submit and show check `location.hostname` and the scheme inside the page (refusal reason `host`, with its own note on the filing screen). Tested in a Node vm stand-in page.
+- **W-10 done:** the weekly reminder when cases wait. Today shows "N cases are ready to file · File all ready" on Sundays or once the oldest ready case is 7 days old (checked in the web build with a synthetic case). Phone reminder: one local notification for the coming Sunday 18:00, off until the resident taps "Remind me on Sundays", count only, cancelled when nothing waits; a tapped one may open only `/file/<Gas label>`. **expo-notifications ~0.32.17 is a new native module**; prebuild applies its plugin automatically and adds the push entitlement (aps-environment) although only local notifications are used. Not yet seen on a device.
+- Spend: no paid model calls (total $0.0760).
 
 **Hundredth run (9-10 Dec; owner input: Anthropic confirmed zero data retention; TestFlight ships every built feature, AI included, with a review list instead of gates (D-57); a step-by-step guide for GAS2-34; no feedback issues):**
 - D-57 recorded. `content/aiConsent.ts`: provider facts verified (C-16 done), plan and dictation suggestions live (version 2); attending (needs F) and literature (not built) stay off because they do not exist yet, not as a gate. One-tap ask in the flow (`features/AiAsk.tsx`) on Paste a plan and the plan form (E-33i). `eas.json` base env points every build at gas-dev; L-27 moves production to gas-prod before App Store release.
@@ -251,13 +258,13 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 **Owner side, in progress:** GAS2-20 (Anthropic); GAS2-27 (unlabeled frames); the textbook upload. Do not ask.
 **Content review:** `ops/TESTFLIGHT-REVIEW.md` (169 items).
 
-## 3. Starting checks (expected 2026-12-10, end of the hundredth run)
+## 3. Starting checks (expected 2026-12-10, end of the 101st run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 776 of 776 tests, "Content structure valid"
-npm run test:e2e               # exit 0: 14 of 14 (Chromium on the mock ACGME pages; Playwright 1.63.0)
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 790 of 790 tests, "Content structure valid"
+npm run test:e2e               # exit 0: 15 of 15 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
 npm audit                      # 29 findings: 24 moderate, 5 high, 0 critical (B-06a needs Expo SDK upgrades; B-06f: css-what via react-native-svg, 10 Dec)
@@ -275,7 +282,7 @@ npm run eval:board             # 42/42 identifiers, 41/41 procedure words (set 1
 npm run readability            # W-14: 645 pages, 13309 blocks, 0 over 40 words (the test fails on any); Y-05 FK grade all 10.5
 # Y-05 lines (repo root, after export; slow, run in the background): node scripts/line-audit.js expo/dist <blocks.json from npm run readability -- --json> <out.json>  # 643 pages: 5,009 of 13,338 over 2 lines
 cd ..
-python3 scripts/ledger.py summary   # 425 / 723 (10 Dec, 100th run)
+python3 scripts/ledger.py summary   # 429 / 724 (10 Dec, 101st run)
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
@@ -317,6 +324,11 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
 
 ## 6. Lessons learned
 
+- (Run 101) An injected script can be checked without a browser: run the string in `node:vm` with a stand-in `location`, `document` and `window.ReactNativeWebView`, and count what it reads and posts (tests/filing-safety.test.ts `runAt`).
+- (Run 101) Stamp only scripts that reply: the "Show me" script posts nothing, so `stampScript` throws on it by design; inject it unstamped (`postsReply`).
+- (Run 101) Prebuild auto-applies the expo-notifications plugin even when app.json does not list it, and that adds the push entitlement; installing it changes the native project, so it needs a new build.
+- (Run 101) The web build stores data as `{ "version": 1, "data": ... }` under the store key in localStorage; seed that shape to check a Today card in Playwright.
+- (Run 101) `npm audit fix --dry-run` can pull a newer React Native minor through a dev dependency; read its add/change list before running it.
 - (Run 100) Search for built-but-unmounted features before calling a build complete: the whole ACGME filing workflow had tests and no screen. `grep -rL` the feature's components against `app/` is enough.
 - (Run 100) A probe that the Edge Function refuses (422) costs nothing; use one to prove a deploy before any paid call.
 - (Run 100) Drive a screen's logic as a pure step function (`filingFlow.ts`) so the e2e can run the same steps against the mock pages without a native web view.
