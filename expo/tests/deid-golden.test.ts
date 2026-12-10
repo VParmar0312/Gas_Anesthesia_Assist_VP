@@ -17,7 +17,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { DeidSnippet, evaluateDeid } from "../utils/deidEval";
-import { findIdentifiers } from "../utils/deidentify";
+import { deidentify, findIdentifiers } from "../utils/deidentify";
 import { catalog } from "../content/catalog";
 
 const golden: { keepNames: string[]; snippets: DeidSnippet[] } = JSON.parse(
@@ -100,4 +100,44 @@ test("identifier cues must end their word: 'finger' and 'encountered' are not id
   assert.deepEqual(findIdentifiers("resistance encountered at 4 cm"), []);
   assert.equal(findIdentifiers("MRN12345678")[0]?.type, "ID");
   assert.ok(findIdentifiers("FIN: 99887766").length === 1);
+});
+
+// L-18 (102nd run, P-07 severity high): "Last, First" before an age and sex, capital and lower-case names. Set 1 was
+// labelled before the rule change (first run 2/18); set 2 after it and before any further change (first run 11/12,
+// one miss fixed by rule order, so both sets are now tuned). Clinical lines in capitals must stay.
+for (const [file, n] of [
+  ["deid-l18.json", 18],
+  ["deid-l18-heldout.json", 12],
+] as const)
+  test(`L-18 capital, lower-case and "Last, First" names: ${file} ${n}/${n}, 0 false positives`, () => {
+    const set: { keepNames: string[]; snippets: DeidSnippet[] } = JSON.parse(
+      fs.readFileSync(path.join(__dirname, "fixtures", file), "utf8"),
+    );
+    const r = evaluateDeid(set.snippets, set.keepNames);
+    assert.equal(r.identifiers, n);
+    assert.equal(r.caught, n, JSON.stringify(r.missed));
+    assert.equal(r.falsePositives.length, 0, JSON.stringify(r.falsePositives));
+  });
+
+test("L-18: the probes from the 7 Dec security pass are removed whole", () => {
+  for (const [text, name] of [
+    ["Smith, John 45M", "Smith, John"],
+    ["JOHN SMITH 45M", "JOHN SMITH"],
+    ["pt john smith, 45 yo", "john smith"],
+  ])
+    assert.ok(
+      deidentify(text).findings.some((f) => f.text.includes(name)),
+      text,
+    );
+  // Capital clinical shorthand and "ms" (multiple sclerosis) are not names.
+  for (const text of [
+    "Pt: ASA 2 for ORIF",
+    "OSA ON CPAP 65M",
+    "hx ms flare, 40F",
+  ])
+    assert.deepEqual(
+      findIdentifiers(text).map((f) => f.text),
+      [],
+      text,
+    );
 });

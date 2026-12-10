@@ -31,6 +31,21 @@ export const NAME_WORD =
 const NAME = `${NAME_WORD}(?:\\s+${NAME_WORD}){0,2}`;
 /** E-03b: one capitalised word ("Delgado", "Nguyen-Tran", "O’Brien"). */
 const NW = NAME_WORD;
+/**
+ * L-18: names typed in capitals ("BRENNAN", "O'NEILL", "NGUYEN-TRAN") or in lower case ("john smith"). Common short
+ * words are never name words (STOP), so "pt is a 45 yo" or "OSA ON CPAP" stay; every rule that uses these words also
+ * skips a match holding a clinical word ("CABG REDO 65M", "Pt: ASA 2"), even after a cue.
+ */
+const STOP_WORDS =
+  "is|was|has|had|a|an|the|and|or|of|with|w|for|to|in|on|at|by|as|s|p|who|now|here|then|also|not|no|will|be|being|been|presents|presenting|scheduled|tolerated|well|aware|stable|doing|ready|noted|known|worse|better|severe|moderate|mild|trace|male|female|man|woman|boy|girl|bed|room|rm|y|yo|old|year|years|m|f";
+const STOP_UP = STOP_WORDS.toUpperCase();
+const CAPS_WORD = `(?!(?:${STOP_UP})\\b)[A-Z](?:[A-Z]+|(?=['’][A-Z]))(?:['’][A-Z]+)*(?:-[A-Z]+(?:['’][A-Z]+)*)*\\b`;
+const LOW_WORD = `(?!(?:${STOP_WORDS})\\b)[a-z]{2,}(?:['’][a-z]+)*(?:-[a-z]+)*\\b`;
+/** A capitalised or all-capital name word. */
+const CAP_WORD = `(?:${NAME_WORD}|${CAPS_WORD})`;
+/** An age and sex right after a name: "45M", ", 71 yo", "80f", "58 y/o". */
+const AGE_SEX =
+  ",?\\s+\\d{1,3}\\s?(?:[MmFf]|yo|y\\/o|y\\.o\\.|years?[- ]old|-year-old)\\b";
 /** Titles are handled by the cue rule above; a shape rule must not start on one. */
 const NOT_TITLE = "(?!(?:Mr|Mrs|Ms|Miss|Mx|Dr)\\b)";
 const PERSON_CUES =
@@ -89,6 +104,15 @@ const patterns: [IdentifierType, RegExp][] = [
     "PLACE",
     /\b(?:[A-Z]{2}\s+|ZIP\s*:?\s*|zip code\s*:?\s*)\d{5}(?:-\d{4})?\b/g,
   ],
+  // L-18: "Pt: HALVORSEN, TORVALD", "PATIENT: GRETA LINDQVIST": capitals after a patient cue. Ahead of the cue rule
+  // below, which would otherwise take "Pt: D" from "Pt: D'ARCY".
+  [
+    "NAME",
+    new RegExp(
+      `\\b(?:PATIENT NAME|PATIENT|PT|NAME|[Pp]atient [Nn]ame|[Pp]atient|[Pp]t|[Nn]ame)\\.?\\s*[:=-]?\\s+${CAPS_WORD}(?:,?\\s+${CAPS_WORD}){0,2}`,
+      "g",
+    ),
+  ],
   // Names after a cue
   ["NAME", new RegExp(`\\b(?:Mr|Mrs|Ms|Miss|Mx|Dr)\\.?\\s+${NAME}`, "g")],
   [
@@ -105,6 +129,64 @@ const patterns: [IdentifierType, RegExp][] = [
     "NAME",
     new RegExp(
       `\\b${NW}(?:\\s+${NW})?,\\s+${NW}\\b(?=\\s+[-–—]\\s|\\s*[|;(]|,\\s*\\d|\\s*$)`,
+      "g",
+    ),
+  ],
+  // L-18: "Smith, John 45M", "BRENNAN, MAEVE 33F": "Last, First" before an age and sex.
+  [
+    "NAME",
+    new RegExp(
+      `\\b${CAP_WORD}(?:\\s+${CAP_WORD})?,\\s+${CAP_WORD}(?=${AGE_SEX})`,
+      "g",
+    ),
+  ],
+  // L-18: "delacroix, amelie 80f": lower case only as one word each side before a compact age and sex ("80f",
+  // "66 f"); spoken text ("high risk, preeclampsia, 35 year old") is not a list row.
+  [
+    "NAME",
+    new RegExp(
+      `\\b${LOW_WORD},\\s+${LOW_WORD}(?=\\s+\\d{1,3}\\s?[MmFf]\\b)`,
+      "g",
+    ),
+  ],
+  // L-18: "SMITH, JOHN -", "O'NEILL, SHEA |": the case-list row rule above, in capitals; one word has five letters
+  // or more, so abbreviation pairs ("CVP, NIRS", "PT, PTT", "VSD, PDA") are not rows.
+  [
+    "NAME",
+    new RegExp(
+      `\\b(?=[A-Z'’ ,-]*[A-Z]{5})${CAPS_WORD}(?:\\s+${CAPS_WORD})?,\\s+${CAPS_WORD}(?=\\s+[-–—]\\s|\\s*[|;(]|,\\s*\\d|\\s*$)`,
+      "g",
+    ),
+  ],
+  // L-18: "JOHN SMITH 45M", "FARRUKH ABDULLAEV 52M": two or three capital words before an age and sex.
+  [
+    "NAME",
+    new RegExp(
+      `\\b${NOT_TITLE}${CAPS_WORD}(?:\\s+${CAPS_WORD}){1,2}(?=${AGE_SEX})`,
+      "g",
+    ),
+  ],
+  // L-18: "name: maria lopez", "patient name - dmitri volkov": lower case after an explicit name label.
+  [
+    "NAME",
+    new RegExp(
+      `\\b(?:[Pp]atient [Nn]ame|[Nn]ame)\\s*[:=-]\\s*${LOW_WORD}(?:\\s+${LOW_WORD}){0,2}`,
+      "g",
+    ),
+  ],
+  // L-18: "mr. tobias wren", "mrs okafor": lower case after a title ("ms" is left out: multiple sclerosis).
+  [
+    "NAME",
+    new RegExp(
+      `\\b(?:mr|mrs|dr)\\.?\\s+${LOW_WORD}(?:\\s+${LOW_WORD}){0,2}`,
+      "g",
+    ),
+  ],
+  // L-18: "pt john smith, 45 yo", "pt marisol quintero 58f": lower case after "pt" only right before an age.
+  [
+    "NAME",
+    new RegExp(
+      `\\b(?:[Pp]t|[Pp]atient)\\.?\\s*[:=-]?\\s+${LOW_WORD}(?:\\s+${LOW_WORD}){0,2}(?=${AGE_SEX})`,
       "g",
     ),
   ],
@@ -158,6 +240,17 @@ const patterns: [IdentifierType, RegExp][] = [
   ],
 ];
 
+/** The L-18 rules (capital and lower-case names), by their source text. */
+const L18 = new Set(
+  patterns
+    .map(([, re]) => re)
+    .filter(
+      (re) =>
+        re.source.includes("[A-Z](?:[A-Z]+|") ||
+        re.source.includes("[a-z]{2,}"),
+    ),
+);
+
 const CUE =
   /^(?:Mr|Mrs|Ms|Miss|Mx|Dr|patient name|patient|pt|name)\.?\s*[:=-]?\s*/i;
 
@@ -180,8 +273,10 @@ export function findIdentifiers(
       if (type === "NAME") {
         // D-32c: a shape-rule match (no title or cue word) that holds a clinical word is a procedure, not a name
         // ("Hernia Repair, Bilateral 55 yo").
-        if (!CUE.test(m[0]) && m[0].split(/[\s,]+/).some(isClinical)) continue;
         const bare = m[0].replace(CUE, "").trim().toLowerCase();
+        // L-18: the capital and lower-case rules check the words after the cue too ("Pt: ASA 2", "mr worse").
+        const checked = L18.has(re) ? bare : CUE.test(m[0]) ? "" : m[0];
+        if (checked.split(/[\s,]+/).some(isClinical)) continue;
         // Kept only on whole words of a staff name: the full name, its first name(s) or its surname ("Dr Okafor" or
         // "Dr Ada" for "Ada Okafor"); "Jon" never matches "Jonathan Smith".
         if (
