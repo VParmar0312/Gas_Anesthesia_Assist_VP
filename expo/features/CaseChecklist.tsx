@@ -188,7 +188,7 @@ export default function CaseChecklistView({
                 {d.adopted ? (
                   <>
                     <Txt bold size={14}>
-                      Gas follows
+                      {d.adopted.basis === "book" ? "Gas follows (book-based)" : "Gas follows"}
                     </Txt>
                     <Highlighted text={d.adopted.text} tone="green" size={14} />
                     <Txt muted size={13}>

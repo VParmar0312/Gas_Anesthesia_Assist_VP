@@ -764,7 +764,8 @@ test("M-08c: thyroidectomy checklist reads Jaffe 7.11 with M&M ch 35 and shows w
 
 test("M-18 (D-52): adopted views on checklist differences are sourced, and their number only grows", () => {
   const all = curatedChecklists.flatMap((c) => c.differences);
-  const adopted = all.filter((d) => d.adopted);
+  // Literature-based views only; book-based views (M-18a) have their own test below.
+  const adopted = all.filter((d) => d.adopted && d.adopted.basis !== "book");
   // Ratchet: raise this floor as batches land; the target is every difference (81 on 8 Dec 2026).
   assert.ok(adopted.length >= 72, `adopted ${adopted.length}`);
   for (const d of adopted) {
@@ -786,6 +787,28 @@ test("M-18 (D-52): adopted views on checklist differences are sourced, and their
     );
     for (const t of [a.text, a.why]) assert.ok(t.split(/\s+/).length <= 45, t);
   }
+});
+
+test("M-18a (D-52): where no literature settles a difference, Gas follows the more specialized book and says so", () => {
+  const all = curatedChecklists.flatMap((c) => c.differences);
+  const book = all.filter((d) => d.adopted?.basis === "book");
+  // Ratchet: 18 on 10 Dec 2026 (Jaffe for procedure items, Chestnut for obstetrics).
+  assert.ok(book.length >= 18, `book-based ${book.length}`);
+  for (const d of book) {
+    const a = d.adopted!;
+    // Cites only the book it follows, which is one of the books that differ.
+    assert.equal(a.sources.length, 1, d.topic);
+    assert.ok(d.sources.includes(a.sources[0]), `${d.topic}: adopted book is not one of the books that differ`);
+    assert.ok(sources[a.sources[0]], `${d.topic}: ${a.sources[0]} not registered`);
+    // Says plainly that no literature settles it and names the book; the text says which book it follows.
+    assert.match(a.why, /^No trial/, d.topic);
+    assert.match(a.why, /Gas follows (Jaffe|Chestnut)/, d.topic);
+    assert.match(a.text, /as (Jaffe|Chestnut) gives/, d.topic);
+    for (const t of [a.text, a.why]) assert.ok(t.split(/\s+/).length <= 45, t);
+  }
+  // Every difference is either adopted (literature or book) or one of the few left for an attending.
+  const open = all.filter((d) => !d.adopted).map((d) => d.topic);
+  assert.ok(open.length <= 5, `open: ${open.join(", ")}`);
 });
 
 test("M-08c: knee arthroscopy checklist reads Jaffe 10.5 with Barash ch 51 and shows where they differ", () => {

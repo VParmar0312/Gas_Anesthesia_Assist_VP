@@ -28,6 +28,11 @@ export interface AdoptedView {
   why: string;
   /** The adopted book first, then the literature. Every id is registered in content/sources.ts. */
   sources: string[];
+  /**
+   * M-18a (D-52): "book" when no trial or guideline settles the difference and Gas follows the more specialized book
+   * (Jaffe for procedure items, Chestnut for obstetrics). Such a view cites only that book. Absent means literature.
+   */
+  basis?: "book";
 }
 export interface SourceDifference {
   topic: string;
@@ -258,6 +263,12 @@ const cesarean: CaseChecklist = {
       topic: "Propofol induction dose",
       detail: "Jaffe 6e: 2–3 mg/kg. Chestnut 6e Box 26.7: 2–2.8 mg/kg.",
       sources: [J, C26],
+      adopted: {
+        text: "Propofol 2–2.8 mg/kg for induction, as Chestnut gives.",
+        why: "No trial settles this (only case series), so Gas follows Chestnut, the obstetric anesthesia text.",
+        sources: ["chestnut6-ch26-prep"],
+        basis: "book",
+      },
     },
   ],
 };
@@ -1454,6 +1465,12 @@ const cabg: CaseChecklist = {
       detail:
         "Jaffe 6e 6.1: heparin 3 mg/kg (about 300 U/kg), ACT 400–500 s, 5000–10,000 U more on bypass if needed. M&M 7e ch 22: 300–400 U/kg, ACT over 400–480 s, 100 U/kg more if the ACT is under 400 s.",
       sources: [J61, MM22],
+      adopted: {
+        text: "Heparin about 300 U/kg (3 mg/kg) for an ACT of 400–500 s, with 5000–10,000 U more on bypass if needed, as Jaffe gives.",
+        why: "No trial or guideline found settles this, so Gas follows Jaffe, the procedure-specific manual.",
+        sources: ["jaffe6-6.1"],
+        basis: "book",
+      },
     },
     {
       topic: "Hematocrit",
@@ -1482,6 +1499,12 @@ const cabg: CaseChecklist = {
       detail:
         "Jaffe 6e 6.1: limit SBP to 120 mm Hg. M&M 7e ch 22: keep systolic pressure under 140 mm Hg to minimize bleeding.",
       sources: [J61, MM22],
+      adopted: {
+        text: "Limit systolic pressure to 120 mm Hg after bypass, as Jaffe gives.",
+        why: "No trial or guideline found settles this, so Gas follows Jaffe, the procedure-specific manual.",
+        sources: ["jaffe6-6.1"],
+        basis: "book",
+      },
     },
     {
       topic: "Protamine",
@@ -1504,6 +1527,12 @@ const cabg: CaseChecklist = {
       detail:
         "Jaffe 6e 6.1: withdraw 4–5 cm. M&M 7e ch 22: retract 2–3 cm, inflate the balloon slowly afterward, and withdraw further if it wedges with under 1.5 mL of air.",
       sources: [J61, MM22],
+      adopted: {
+        text: "Withdraw the PA catheter 4–5 cm on bypass, as Jaffe gives.",
+        why: "No trial or guideline found settles this, so Gas follows Jaffe, the procedure-specific manual.",
+        sources: ["jaffe6-6.1"],
+        basis: "book",
+      },
     },
   ],
 };
@@ -1734,6 +1763,12 @@ const vats: CaseChecklist = {
       detail:
         "Jaffe 6e 5.0, for VATS: one 16–18 gauge IV. M&M 7e ch 25, for all open thoracic procedures: at least one 14- or 16-gauge line, with a blood warmer and rapid infuser when extensive blood loss is expected.",
       sources: [J50, MM25],
+      adopted: {
+        text: "One 16–18 gauge IV for VATS, as Jaffe gives; open thoracic cases need more.",
+        why: "No trial or guideline found settles this, so Gas follows Jaffe, the procedure-specific manual.",
+        sources: ["jaffe6-5.0"],
+        basis: "book",
+      },
     },
     {
       topic: "Regional analgesia",
@@ -2160,6 +2195,12 @@ const cea: CaseChecklist = {
       detail:
         "Jaffe 6e 1.4: heparin 100 U/kg IV before clamping, ACT about twice baseline. M&M 7e ch 22: heparin 5000–7500 units IV before carotid occlusion.",
       sources: [J14, MM22],
+      adopted: {
+        text: "Heparin 100 U/kg IV before clamping, aiming for an ACT about twice baseline, as Jaffe gives.",
+        why: "No trial or guideline found settles this, so Gas follows Jaffe, the procedure-specific manual.",
+        sources: ["jaffe6-1.4"],
+        basis: "book",
+      },
     },
     {
       topic: "Stump pressure",
@@ -2607,18 +2648,36 @@ const turp: CaseChecklist = {
       detail:
         "Jaffe 6e 9.0: spinal to T9. M&M 7e ch 32: spinal or epidural with a T10 sensory level.",
       sources: [J90, MM32],
+      adopted: {
+        text: "Spinal to a T9 sensory level, as Jaffe gives.",
+        why: "No trial or guideline found settles this, so Gas follows Jaffe, the procedure-specific manual.",
+        sources: ["jaffe6-9.0"],
+        basis: "book",
+      },
     },
     {
       topic: "Spinal or epidural",
       detail:
         "Jaffe 6e 9.0: a continuous epidural offers no advantage and may be less reliable. M&M 7e ch 32: either spinal or epidural to T10 gives excellent conditions.",
       sources: [J90, MM32],
+      adopted: {
+        text: "Spinal; a continuous epidural offers no advantage and may be less reliable, as Jaffe gives.",
+        why: "No trial or guideline found settles this, so Gas follows Jaffe, the procedure-specific manual.",
+        sources: ["jaffe6-9.0"],
+        basis: "book",
+      },
     },
     {
       topic: "Blood for the case",
       detail:
         "Jaffe 6e 9.0: no crossmatch for glands under 80 g. M&M 7e ch 32: type and screen for most; crossmatched blood for anemic patients and large glands with extensive resection.",
       sources: [J90, MM32],
+      adopted: {
+        text: "No crossmatch for glands under 80 g, as Jaffe gives.",
+        why: "No trial or guideline found settles this, so Gas follows Jaffe, the procedure-specific manual.",
+        sources: ["jaffe6-9.0"],
+        basis: "book",
+      },
     },
     {
       topic: "Blood loss",
@@ -2647,6 +2706,12 @@ const turp: CaseChecklist = {
       detail:
         "Jaffe 6e 9.0: choose by comorbidity and preference. M&M 7e ch 32: regional may lower postoperative venous thrombosis; studies show no difference in blood loss, postoperative cognition or mortality.",
       sources: [J90, MM32],
+      adopted: {
+        text: "Choose regional or general by comorbidity and preference, as Jaffe gives.",
+        why: "No trial or guideline found settles this, so Gas follows Jaffe, the procedure-specific manual.",
+        sources: ["jaffe6-9.0"],
+        basis: "book",
+      },
     },
   ],
 };
@@ -3276,6 +3341,12 @@ const lapHysterectomy: CaseChecklist = {
       detail:
         "Jaffe 6e 8.4: treat persistent or severe bradycardia with atropine 0.5 mg or glycopyrrolate 0.2–0.4 mg. Barash 9e ch 44: slower insufflation, lower pressure and glycopyrrolate beforehand can prevent it.",
       sources: [J84, B44],
+      adopted: {
+        text: "Treat persistent or severe bradycardia with atropine 0.5 mg or glycopyrrolate 0.2–0.4 mg, as Jaffe gives.",
+        why: "No trial or guideline found settles this, so Gas follows Jaffe, the procedure-specific manual.",
+        sources: ["jaffe6-8.4"],
+        basis: "book",
+      },
     },
     {
       topic: "Anesthetic and PONV",
@@ -3436,12 +3507,24 @@ const cystoscopy: CaseChecklist = {
       detail:
         "Jaffe 6e 9.0: level by site, sacral for the urethra, T9–T10 for the bladder, up to T8 for the ureters. M&M 7e ch 32: a T10 sensory level gives excellent anesthesia for all cystoscopic procedures.",
       sources: [J90, MM32],
+      adopted: {
+        text: "Set the level by site: sacral for the urethra, T9–T10 for the bladder, up to T8 for the ureters, as Jaffe gives.",
+        why: "No trial or guideline found settles this, so Gas follows Jaffe, the procedure-specific manual.",
+        sources: ["jaffe6-9.0"],
+        basis: "book",
+      },
     },
     {
       topic: "Spinal or epidural",
       detail:
         "Jaffe 6e 9.0: spinal or a continuous lumbar epidural with IV sedation. M&M 7e ch 32: most prefer spinal for its faster, denser block.",
       sources: [J90, MM32],
+      adopted: {
+        text: "Spinal or a continuous lumbar epidural with IV sedation, as Jaffe gives.",
+        why: "No trial or guideline found settles this, so Gas follows Jaffe, the procedure-specific manual.",
+        sources: ["jaffe6-9.0"],
+        basis: "book",
+      },
     },
     {
       topic: "Who needs more than topical",
@@ -3616,6 +3699,12 @@ const hysterectomy: CaseChecklist = {
       detail:
         "Jaffe 6e 8.2: spinal, epidural or CSE to T4–T6 for a Pfannenstiel or vaginal hysterectomy. M&M 7e ch 48: thoracic epidural for open abdominal surgery; lumbar epidurals are discouraged for abdominal incisions (patchy segmental analgesia, urinary retention, leg weakness, falls).",
       sources: [J82, MM48],
+      adopted: {
+        text: "Spinal, epidural or CSE to T4–T6 for a Pfannenstiel or vaginal hysterectomy, as Jaffe gives.",
+        why: "No trial or guideline found settles this, so Gas follows Jaffe, the procedure-specific manual.",
+        sources: ["jaffe6-8.2"],
+        basis: "book",
+      },
     },
     {
       topic: "Gabapentin",
@@ -4136,12 +4225,24 @@ const ureteroscopy: CaseChecklist = {
       detail:
         "Jaffe 6e 9.0: up to T8 for the ureters. M&M 7e ch 32: a T10 level suffices for all cystoscopic procedures, and ureteroscopy is managed like cystoscopy; renal innervation runs from T10 to L2.",
       sources: [J90, MM32],
+      adopted: {
+        text: "A level up to T8 for the ureters, as Jaffe gives.",
+        why: "No trial or guideline found settles this, so Gas follows Jaffe, the procedure-specific manual.",
+        sources: ["jaffe6-9.0"],
+        basis: "book",
+      },
     },
     {
       topic: "Spinal or epidural",
       detail:
         "Jaffe 6e 9.0: spinal or a continuous lumbar epidural with IV sedation. M&M 7e ch 32: most prefer spinal for its faster, denser block.",
       sources: [J90, MM32],
+      adopted: {
+        text: "Spinal or a continuous lumbar epidural with IV sedation, as Jaffe gives.",
+        why: "No trial or guideline found settles this, so Gas follows Jaffe, the procedure-specific manual.",
+        sources: ["jaffe6-9.0"],
+        basis: "book",
+      },
     },
   ],
 };
@@ -4288,12 +4389,24 @@ const cataract: CaseChecklist = {
       detail:
         "Jaffe 6e 2.0: 3–5 mL plus a 4–8 mL facial nerve block. M&M 7e ch 36: 2–5 mL of lidocaine 2% or bupivacaine or ropivacaine 0.75%.",
       sources: [J20, MM36],
+      adopted: {
+        text: "Retrobulbar 3–5 mL plus a 4–8 mL facial nerve block, as Jaffe gives.",
+        why: "No trial or guideline found settles this, so Gas follows Jaffe, the procedure-specific manual.",
+        sources: ["jaffe6-2.0"],
+        basis: "book",
+      },
     },
     {
       topic: "Peribulbar technique",
       detail:
         "Jaffe 6e 2.0: 6–8 mL just above the inferior rim, then orbital compression. M&M 7e ch 36: 5 mL inferotemporally, with a second 5 mL nasal injection if needed for akinesia.",
       sources: [J20, MM36],
+      adopted: {
+        text: "Peribulbar 6–8 mL just above the inferior rim, then orbital compression, as Jaffe gives.",
+        why: "No trial or guideline found settles this, so Gas follows Jaffe, the procedure-specific manual.",
+        sources: ["jaffe6-2.0"],
+        basis: "book",
+      },
     },
     {
       topic: "Topical regimen",
