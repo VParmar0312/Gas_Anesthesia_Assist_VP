@@ -5,7 +5,12 @@
  * cannot be taken back. Measured on a golden set in E-03 before any network feature ships (D-09).
  *
  * Not covered here, by design: photos and biometrics (text only), and free-text names without a cue word (no title,
- * "patient", "name:"); the native NLTagger person-name pass (ADR-002 §4) adds those on device later.
+ * "patient", "name:") or a shape (an age and sex after it, a "Last, First" row); the native NLTagger person-name pass
+ * (ADR-002 §4) adds those on device later.
+ *
+ * L-18 (P-07, high): names typed in capitals ("JOHN SMITH 45M"), in lower case after a cue ("pt john smith, 45 yo")
+ * and as "Last, First" before an age ("Smith, John 45M") are found by a word-by-word pass after the patterns
+ * (`extraNames`), measured on tests/fixtures/deid-l18.json written before the change.
  */
 import { isClinical } from "./clinicalWords";
 
@@ -157,6 +162,175 @@ const patterns: [IdentifierType, RegExp][] = [
   ],
 ];
 
+/**
+ * L-18: words that are never part of a name in these shapes: everyday and clinical words that follow "pt" ("pt denies",
+ * "pt has osa") and common anaesthesia acronyms written in capitals ("COPD CHF 70 M", "GETA, BIS"). With isClinical
+ * (procedures and sites) they keep the capital and lower-case rules off ordinary clinical text.
+ */
+const NOT_NAME = new Set(
+  (
+    "a an the and or of for with without w/o to in on at by from as is was are were has had have be been being " +
+    "denies denied reports reported states stated says said presents presented complains here there this that these " +
+    "those now no not none yes wants needs needed takes taking took scheduled underwent status post who which will " +
+    "would should can could may might also very well alert awake anxious stable unstable obese morbidly female male " +
+    "woman man boy girl infant child baby neonate pregnant elderly young old healthy sick sedated intubated extubated " +
+    "comfortable pain nausea vomiting uses using used on off due after before since until today tonight tomorrow " +
+    "yesterday morning evening night midnight days day weeks week months month years year hours hour mins minutes " +
+    "procedure surgery operation plan type date number history hx allergies allergy nka nkda meds medications weight " +
+    "height age sex airway difficult easy first last next same other unknown none redacted private room bed " +
+    "floor unit ward clinic hospital service team attending resident fellow crna surgeon anesthesia anesthesiologist " +
+    "held hold continue continued stopped start started given give gets got received receive " +
+    "during under while so if when once quickly still most must becomes become follows follow sits sit speaks stays " +
+    "stay movement moving moves factors little positioned positioning reporting breathing spontaneously " +
+    "anesthetized supine prone lateral sitting standing lying awake asleep " +
+    // Acronyms that appear in capitals next to an age or after "pt" in a plan.
+    "asa geta tiva ponv ppx bis ett lma npo prn iv io art cvc picc ng og ekg ecg cxr ct mri echo tee tte copd chf " +
+    "htn dm dm1 dm2 t1dm t2dm ckd esrd osa gerd cad afib pe dvt mi cva tia ards aki icu pacu or er ed bmi mg mcg ml " +
+    "kg cm ns lr prbc ffp plt cryo inr ptt hgb hct bmp cbc abg vbg map sbp dbp hr rr gcs glp sglt2 ace arb ssri nsaid " +
+    "pca tap esp ql peng ipack ra us hiv hcv hbv mrsa vre covid uri pna uti sepsis nsr stemi nstemi cabg pmh psh " +
+    "dnr dni full code ssi sob cp lbp ivf ngt foley art-line a-line nerve opioid opioids"
+  ).split(" "),
+);
+const TITLE = /^(?:mr|mrs|ms|miss|mx|dr)$/i;
+type WordClass = "lower" | "upper";
+const wordClass = (w: string): WordClass =>
+  /^[a-z]/.test(w) ? "lower" : "upper";
+/** A word that may be part of a name here: letters (with ' or -), two or more, not clinical, not a title. */
+function nameCandidate(w: string): boolean {
+  if (!/^[A-Za-z][A-Za-z'’-]*[A-Za-z]$/.test(w)) return false;
+  const k = w.toLowerCase();
+  if (NOT_NAME.has(k) || isClinical(k) || TITLE.test(k)) return false;
+  // Capitals with no vowel are acronyms ("CHF", "HTN"), not names.
+  if (w === w.toUpperCase() && !/[AEIOUY]/.test(w)) return false;
+  return true;
+}
+const WORD = /[A-Za-z][A-Za-z'’-]*/y;
+/** A title ("Mr.", "mrs", "MR.") takes an abbreviation point; "pt", "patient" and "name" take a colon or dash. */
+const CUE_ANY =
+  /\b(?:(?<title>mr|mrs|ms|miss|mx|dr)\b(?:\.\s*|\s+)|(?<cue>patient name|patient|pt|name)\b(?:\s*[:=-]\s*|\s+))/gi;
+const AGE_SEX =
+  /,?\s+\d{1,3}\s?(?:[MFmf]|yo|y\/o|y\.o\.|years?[- ]old|-year-old)\b/g;
+
+type Span = [number, number];
+
+/** Words forward from `at`: up to three of one class, with at most one comma after the first ("Lindgren, Sofia"). */
+function wordsForward(
+  text: string,
+  at: number,
+): { spans: Span[]; comma: boolean } {
+  const spans: Span[] = [];
+  let i = at;
+  let cls: WordClass | null = null;
+  let comma = false;
+  while (spans.length < 3) {
+    WORD.lastIndex = i;
+    const m = WORD.exec(text);
+    if (!m || !nameCandidate(m[0])) break;
+    const c = wordClass(m[0]);
+    if (cls && c !== cls) break;
+    cls = c;
+    spans.push([m.index, m.index + m[0].length]);
+    const gap = /^(\s*,\s*|\s+)/.exec(text.slice(m.index + m[0].length));
+    if (!gap) break;
+    if (gap[0].includes(",")) {
+      if (comma || spans.length !== 1) break;
+      comma = true;
+    }
+    i = m.index + m[0].length + gap[0].length;
+  }
+  // A trailing comma that led to no second word does not count.
+  if (comma && spans.length < 2) comma = false;
+  return { spans, comma };
+}
+
+/** Words backward from `end`: the same shapes as wordsForward, read right to left. */
+function wordsBackward(
+  text: string,
+  end: number,
+): { spans: Span[]; comma: boolean } {
+  const spans: Span[] = [];
+  let j = end;
+  let cls: WordClass | null = null;
+  let comma = false;
+  while (spans.length < 3) {
+    const m = /[A-Za-z][A-Za-z'’-]*$/.exec(text.slice(0, j));
+    if (!m || !nameCandidate(m[0])) break;
+    const c = wordClass(m[0]);
+    if (cls && c !== cls) break;
+    cls = c;
+    spans.unshift([m.index, m.index + m[0].length]);
+    const gap = /(\s*,\s*|\s+)$/.exec(text.slice(0, m.index));
+    if (!gap) break;
+    if (gap[0].includes(",")) {
+      if (comma || spans.length !== 1) break;
+      comma = true;
+    }
+    j = m.index - gap[0].length;
+  }
+  if (comma && spans.length < 2) comma = false;
+  return { spans, comma };
+}
+
+/** L-18: names in capitals, in lower case after a cue, and as "Last, First" before an age and sex. */
+function extraNames(text: string): Span[] {
+  const out: Span[] = [];
+  const add = (spans: Span[]) => {
+    if (spans.length) out.push([spans[0][0], spans[spans.length - 1][1]]);
+  };
+  CUE_ANY.lastIndex = 0;
+  for (let m = CUE_ANY.exec(text); m; m = CUE_ANY.exec(text)) {
+    const { spans } = wordsForward(text, m.index + m[0].length);
+    if (!spans.length) continue;
+    const title = m.groups?.title;
+    const cue = m.groups?.cue?.toLowerCase();
+    const words = spans.map(([a, b]) => text.slice(a, b));
+    const lower = wordClass(words[0]) === "lower";
+    if (title) {
+      // "MS: keep the rate slow", "MR guidance": in capitals a title is a valve lesion or a scan unless the name after
+      // it is in capitals too ("MR. OYELARAN").
+      if (title === title.toUpperCase() && words[0] !== words[0].toUpperCase())
+        continue;
+      add(spans);
+      continue;
+    }
+    if (!lower) {
+      add(spans);
+      continue;
+    }
+    // Lower case after "pt", "patient" or "name": two words at least ("pt anxious" is not a name).
+    if (spans.length < 2) continue;
+    // After the full word "patient" in prose the words are nearly always a verb phrase ("the patient sits up during",
+    // "patient kept covered until"): count them only when what follows ends a name (a comma, an age or number, the end
+    // of the line, or a procedure word), as in "patient maria garcia c-section".
+    if (cue === "patient") {
+      if (/,/.test(text.slice(spans[0][0], spans[spans.length - 1][1])))
+        continue;
+      const after = text.slice(spans[spans.length - 1][1]);
+      const next = /^\s*([A-Za-z][A-Za-z&-]*)/.exec(after)?.[1]?.toLowerCase();
+      const ends =
+        /^\s*(?:$|,|\d)/.test(after) ||
+        (next !== undefined && isClinical(next) && !NOT_NAME.has(next));
+      if (!ends) continue;
+    }
+    add(spans);
+  }
+  AGE_SEX.lastIndex = 0;
+  for (let m = AGE_SEX.exec(text); m; m = AGE_SEX.exec(text)) {
+    const { spans, comma } = wordsBackward(text, m.index);
+    if (!spans.length) continue;
+    const words = spans.map(([a, b]) => text.slice(a, b));
+    const lower = wordClass(words[0]) === "lower";
+    const allCaps = words.every((w) => w === w.toUpperCase());
+    // "Smith, John" before an age, or two or more words in capitals ("JOHN SMITH 45M"). In lower case only the
+    // schedule shape "smith, john 45m" (one word each side, then a sex letter): "high risk, preeclampsia, 35 year
+    // old" is a history, not a name.
+    if (lower) {
+      if (comma && words.length === 2 && /\d\s?[MFmf]$/.test(m[0])) add(spans);
+    } else if (comma || (allCaps && words.length >= 2)) add(spans);
+  }
+  return out;
+}
+
 const CUE =
   /^(?:Mr|Mrs|Ms|Miss|Mx|Dr|patient name|patient|pt|name)\.?\s*[:=-]?\s*/i;
 
@@ -193,6 +367,30 @@ export function findIdentifiers(
       }
       found.push({ type, text: m[0], start, end });
     }
+  }
+  // L-18: join each extra name with any NAME finding it overlaps ("John" grows to "Smith, John"); never across
+  // another kind of identifier.
+  for (const [s0, e0] of extraNames(text)) {
+    let start = s0,
+      end = e0;
+    if (found.some((f) => f.type !== "NAME" && start < f.end && end > f.start))
+      continue;
+    const bare = text.slice(start, end).trim().toLowerCase();
+    if (
+      keep.some(
+        (k) => k === bare || k.startsWith(`${bare} `) || k.endsWith(` ${bare}`),
+      )
+    )
+      continue;
+    for (let i = found.length - 1; i >= 0; i--) {
+      const f = found[i];
+      if (f.type === "NAME" && start < f.end && end > f.start) {
+        start = Math.min(start, f.start);
+        end = Math.max(end, f.end);
+        found.splice(i, 1);
+      }
+    }
+    found.push({ type: "NAME", text: text.slice(start, end), start, end });
   }
   return found.sort((a, b) => a.start - b.start);
 }

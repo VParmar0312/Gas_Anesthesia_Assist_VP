@@ -101,3 +101,18 @@ test("identifier cues must end their word: 'finger' and 'encountered' are not id
   assert.equal(findIdentifiers("MRN12345678")[0]?.type, "ID");
   assert.ok(findIdentifiers("FIN: 99887766").length === 1);
 });
+
+// L-18 (102nd run, P-07 high): written and committed before the rule change (4b68286); first run 0 of 24.
+test("L-18 names in 'Last, First', capitals and lower case after a cue are removed whole; clinical lines stay", () => {
+  const set: { keepNames: string[]; snippets: DeidSnippet[] } = JSON.parse(
+    fs.readFileSync(path.join(__dirname, "fixtures", "deid-l18.json"), "utf8"),
+  );
+  const r = evaluateDeid(set.snippets, set.keepNames);
+  assert.equal(r.identifiers, 24);
+  assert.equal(r.caught, 24, JSON.stringify(r.missed));
+  assert.equal(r.falsePositives.length, 0, JSON.stringify(r.falsePositives));
+  // Valve shorthand and prose after "patient" are not names.
+  assert.deepEqual(findIdentifiers("MS: keep the rate slow. MR: maintain preload."), []);
+  assert.deepEqual(findIdentifiers("Keep the patient anesthetized while the splint goes on."), []);
+  assert.deepEqual(findIdentifiers("Vaginal delivery, high risk, preeclampsia, 35 year old ASA 3"), []);
+});
