@@ -4285,6 +4285,11 @@ const cataract: CaseChecklist = {
       detail:
         "Jaffe 6e 2.0: tetracaine 0.5% or lidocaine 2–4%, ± intracameral 1% lidocaine. M&M 7e ch 36: proparacaine 0.5% every 5 min five times, then lidocaine gel to the conjunctival sacs; tetracaine 0.5% is an option.",
       sources: [J20, MM36],
+      adopted: {
+        text: "Topical drops (tetracaine 0.5% or lidocaine 2–4%), as Jaffe gives, adding intracameral 0.5–1% lidocaine to lower intraoperative pain.",
+        why: "A Cochrane review of 13 trials (2388 eyes) found intracameral lidocaine lowered the odds of any intraoperative pain by 60%, with no loss of corneal endothelial cells.",
+        sources: ["jaffe6-2.0", "lit-minakaran2020"],
+      },
     },
   ],
 };
@@ -4782,6 +4787,11 @@ const inguinalHernia: CaseChecklist = {
       detail:
         "Jaffe 6e 7.9: field block with ilioinguinal and iliohypogastric blocks (0.5% bupivacaine with 1:200,000 epinephrine), often by the surgeon; a TAP block is discussed for analgesia. M&M 7e ch 46: an ultrasound-guided TAP block (about 30 mL) for lower abdominal wall surgery, supplemented for peritoneal traction, or paravertebral blocks covering T10–L2.",
       sources: [J79, MM46],
+      adopted: {
+        text: "Ilioinguinal and iliohypogastric blocks, as Jaffe gives, with local infiltration; a TAP block is a reasonable alternative for analgesia.",
+        why: "A meta-analysis of six randomized trials (632 patients) found the same opioid use with either block and lower pain 6–8 h after surgery with the ilioinguinal and iliohypogastric blocks.",
+        sources: ["jaffe6-7.9", "lit-zhou2019"],
+      },
     },
   ],
 };

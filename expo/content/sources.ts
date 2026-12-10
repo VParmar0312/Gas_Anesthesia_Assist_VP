@@ -2912,3 +2912,25 @@ sources["lit-chandrasekhar2013"] = {
   scope:
     "Examine vocal fold mobility before surgery for impaired voice, invasive cancer or prior neck surgery, and after surgery when the voice changes; tell the anesthesiologist of an abnormal preoperative exam (M-18, D-52)",
 };
+
+sources["lit-zhou2019"] = {
+  id: "lit-zhou2019",
+  title:
+    "Zhou Y, Chen M, Zhang Y, et al. Ilioinguinal/iliohypogastric nerve block versus transversus abdominis plane block for pain management following inguinal hernia repair surgery: a systematic review and meta-analysis of randomized controlled trials. Medicine (Baltimore) 2019;98(42):e17545. PMID 31626118",
+  version: "Zhou et al., Medicine 2019",
+  url: "https://doi.org/10.1097/MD.0000000000017545",
+  checked: "2026-12-10",
+  scope:
+    "Six RCTs, 632 adults: same opioid use, rescue timing, PONV and complications; lower pain at 6 and 8 h with ilioinguinal/iliohypogastric block than TAP (M-18, D-52)",
+};
+
+sources["lit-minakaran2020"] = {
+  id: "lit-minakaran2020",
+  title:
+    "Minakaran N, Ezra DG, Allan BD. Topical anaesthesia plus intracameral lidocaine versus topical anaesthesia alone for phacoemulsification cataract surgery in adults. Cochrane Database Syst Rev 2020;7:CD005276. PMID 35658539",
+  version: "Cochrane review, 2020",
+  url: "https://doi.org/10.1002/14651858.CD005276.pub4",
+  checked: "2026-12-10",
+  scope:
+    "13 RCTs, 2388 eyes: intracameral lidocaine 0.5-1% added to topical drops lowered intraoperative pain (odds of any pain 0.40); no change in endothelial cell loss or postoperative pain (M-18, D-52)",
+};
