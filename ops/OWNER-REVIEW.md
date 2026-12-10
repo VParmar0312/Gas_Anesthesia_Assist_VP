@@ -14,6 +14,12 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ---
 
+## New, 10 December 2026 (104th run): board cases ask ASA before logging; towns removed (D-33a, L-19a)
+
+- **Board (D-33a, your GAS2-28 (a) as recommended):** a case planned from tonight's board used to log ASA 2 and "12 to <65 years" when the board did not say. Now the card asks, and the case waits until you answer. Cases started from a board line ask the same two questions on the case page, under "Set before logging". TestFlight review row 190.
+- **Towns (L-19a):** before anything leaves the phone, Gas now also removes a town or county named after words like "lives in", "drove in from" or "near", "Harlan County", and "Elkton, MD" (the state stays). Measured: 0 of 20, then 19 of 20, with no clinical line flagged. Row 191.
+- **Still your call (GAS2-31):** conditional mentions ("LMA if needed") fill nothing, as recommended. Choice (c) would also show them on the case with one tap to add (ledger E-06q). Say "(c)" and it gets built; if nothing is decided, (a) stays.
+
 ## New, 10 December 2026 (103rd run): more kinds of identifier removed; one command for the server (L-19, C-22e)
 
 - **What changed:** before anything leaves the phone, Gas now also removes dates without a year after a date word ("DOS 3/4"), month and year ("12/2026"), named hospitals and clinics, initials ("J.S. 45M") and plate or serial numbers. Clinical fractions stay ("TOF 3/4", "BP 120/80"). Measured on a new set written before the change: 5 of 22, then 22 of 22, with no clinical line flagged. TestFlight review row 189.
