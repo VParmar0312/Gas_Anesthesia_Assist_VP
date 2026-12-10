@@ -212,9 +212,10 @@ test("E-33e: a build adds suggested items, calculators and one-tap questions to 
     c.checklist.some((i) => i.suggested && /Dexamethasone/.test(i.text)),
   );
   assert.deepEqual(c.suggestedTools, [{ toolId: "body", why: "Weight given" }]);
+  // The board's own ASA question (D-33a) stays open beside the build's category question.
   assert.deepEqual(
     c.asks?.map((a) => a.field),
-    ["category"],
+    ["asa", "category"],
   );
   assert.ok(isGasCases([c]));
   // A second build adds no duplicate calculator.
@@ -269,13 +270,16 @@ test("E-33e: an answer must be one of the options and a value the ACGME form tak
     base,
     "not offered",
   );
-  assert.equal(answerAsk(base, "asa", "3", now), base, "no such ask");
+  assert.equal(answerAsk(base, "attending", "Lee", now), base, "no such ask");
   const done = answerAsk(base, "category", "Major vessel, open", now);
   assert.equal(
     (done.draft as { category?: string }).category,
     "Major vessel, open",
   );
-  assert.equal(done.asks, undefined);
+  // Only the board's ASA question (D-33a) is left; answering it closes the last one.
+  assert.deepEqual(done.asks?.map((a) => a.field), ["asa"]);
+  assert.equal(answerAsk(done, "asa", "7", now), done, "not an ASA class");
+  assert.equal(answerAsk(done, "asa", "3", now).asks, undefined);
   assert.ok(isGasCases([done]));
   // An offered option that is not a real category is still refused.
   const odd = {

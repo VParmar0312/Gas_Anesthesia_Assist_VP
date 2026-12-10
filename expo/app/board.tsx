@@ -24,10 +24,12 @@ import { localDate } from "../features/QuickLog";
 import TechniqueChips from "../features/TechniqueChips";
 import {
   BoardLine,
+  confirmPlanned,
   parseBoard,
   planFromLines,
   PlannedCase,
   readyToLog,
+  unconfirmedLabels,
 } from "../content/acgme/board";
 import { describeFindings } from "../utils/deidentify";
 import {
@@ -36,7 +38,12 @@ import {
   knownValues,
   staffNames,
 } from "../content/acgme/quickLog";
-import { AcgmeCase, caseProblems } from "../content/acgme/caseModel";
+import {
+  AcgmeCase,
+  AgeBand,
+  ageBands,
+  caseProblems,
+} from "../content/acgme/caseModel";
 
 const addDays = (d: string, n: number) => {
   const t = new Date(`${d}T12:00:00Z`);
@@ -86,7 +93,7 @@ export default function TonightsBoard() {
     boardStore.update((v) =>
       v.map((p) =>
         p.draft.caseId === caseId
-          ? { ...p, draft: { ...p.draft, ...patch } as AcgmeCase }
+          ? confirmPlanned(p, patch)
           : p,
       ),
     );
@@ -209,7 +216,8 @@ export default function TonightsBoard() {
       ) : null}
       {open.map((p) => {
         const c = p.draft;
-        const missing = caseProblems(c);
+        const ask = new Set(p.unconfirmed ?? []);
+        const missing = [...caseProblems(c), ...unconfirmedLabels(p)];
         const procedure = c.kind === "procedure" ? c : null;
         return (
           <Card key={c.caseId} tone={missing.length ? undefined : "green"}>
@@ -223,7 +231,12 @@ export default function TonightsBoard() {
               />
             ))}
             <Txt muted size={13}>
-              {[c.date, c.ageBand, c.attending || null, procedure?.category]
+              {[
+                c.date,
+                ask.has("ageBand") ? null : c.ageBand,
+                c.attending || null,
+                procedure?.category,
+              ]
                 .filter(Boolean)
                 .join(" · ")}
             </Txt>
@@ -238,7 +251,7 @@ export default function TonightsBoard() {
                 <Choice
                   label="ASA"
                   options={["1", "2", "3", "4", "5", "6"]}
-                  value={String(procedure.asa)}
+                  value={ask.has("asa") ? "" : String(procedure.asa)}
                   onChange={(v) =>
                     void update(c.caseId, {
                       asa: Number(v) as 1 | 2 | 3 | 4 | 5 | 6,
@@ -246,6 +259,16 @@ export default function TonightsBoard() {
                   }
                 />
               </>
+            ) : null}
+            {ask.has("ageBand") ? (
+              <Choice
+                label="Age band"
+                options={[...ageBands]}
+                value=""
+                onChange={(v) =>
+                  void update(c.caseId, { ageBand: v as AgeBand })
+                }
+              />
             ) : null}
             {attendings.length && !c.attending ? (
               <Choice

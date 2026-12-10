@@ -3,11 +3,13 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   boardAge,
+  confirmPlanned,
   isPlanned,
   parseBoard,
   parseBoardLine,
   planFromLines,
   readyToLog,
+  unconfirmedLabels,
 } from "../content/acgme/board";
 import { caseProblems } from "../content/acgme/caseModel";
 
@@ -105,6 +107,11 @@ test("a planned case is unfinished until confirmed, and only complete ones for t
   assert.ok(caseProblems(planned[0].draft).includes("Anesthesia type"));
   assert.match(planned[0].draft.reconcile![0], /^Planned from tonight's board/);
   assert.deepEqual(readyToLog(planned, "2027-03-04"), [], "not on another day");
+  // D-33a (GAS2-28 (a)): the board gives no ASA, so even the complete case waits until the resident sets it.
+  assert.ok(planned[1].unconfirmed?.includes("asa"));
+  assert.deepEqual(readyToLog(planned, "2027-03-05"), [], "ASA not yet confirmed");
+  planned[1] = confirmPlanned(planned[1], { asa: 2, ageBand: planned[1].draft.ageBand });
+  assert.equal(planned[1].unconfirmed, undefined);
   const ready = readyToLog(planned, "2027-03-05");
   assert.deepEqual(
     ready.map((p) => p.draft.procedure),
@@ -178,4 +185,23 @@ test("W-03b: a titled name is the attending; a titled name where a patient's wou
   const two = read("lap chole Dr. Okafor and Dr. Patel");
   assert.equal(two.attending, "Okafor");
   assert.ok(!two.label.includes("Patel"));
+});
+
+test("D-33a: ASA and a missing age band are asked on the card, never logged as the board's placeholder", () => {
+  const [withAge, noAge] = planFromLines(
+    parseBoard("OR 1 | 0730 | lap chole | 45M\nOR 2 | 0900 | lap chole", []),
+    "2027-03-05",
+    { yearInProgram: 2, site: "Main OR" },
+  );
+  assert.deepEqual(withAge.unconfirmed, ["asa"]);
+  assert.deepEqual(noAge.unconfirmed, ["asa", "ageBand"]);
+  assert.deepEqual(unconfirmedLabels(noAge), ["ASA class", "Patient age band"]);
+  // Setting one field confirms only that field.
+  const asaSet = confirmPlanned(noAge, { asa: 3 });
+  assert.deepEqual(asaSet.unconfirmed, ["ageBand"]);
+  assert.equal(asaSet.draft.kind === "procedure" && asaSet.draft.asa, 3);
+  assert.ok(isPlanned([withAge, noAge, asaSet]));
+  assert.equal(isPlanned([{ ...withAge, unconfirmed: ["weight"] }]), false);
+  // A plan saved before D-33a (no list) reads as confirmed, as it was.
+  assert.ok(isPlanned([{ draft: withAge.draft }]));
 });

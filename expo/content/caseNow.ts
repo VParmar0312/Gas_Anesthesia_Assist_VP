@@ -9,7 +9,7 @@
 import { AcgmeCase, caseProblems } from "./acgme/caseModel";
 import { cleanPrivateFields, staffNames } from "./acgme/quickLog";
 import type { Entry } from "./catalog";
-import type { GasCase } from "./caseWorkspace";
+import { type GasCase, openRequiredAsks } from "./caseWorkspace";
 import { deidentify, Finding } from "../utils/deidentify";
 
 const addDays = (d: string, n: number) => {
@@ -94,7 +94,11 @@ export function logCases(
       nextLog.push(clean);
       logged += 1;
     }
-    const missing = caseProblems(clean);
+    const problems = caseProblems(clean);
+    const missing = [
+      ...problems,
+      ...openRequiredAsks(c).filter((x) => !problems.includes(x)),
+    ];
     if (missing.length)
       owed.push({
         id: c.id,

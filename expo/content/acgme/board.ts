@@ -326,7 +326,29 @@ export function parseBoard(text: string, attendings: string[]): BoardLine[] {
     .filter((x): x is BoardLine => x !== null);
 }
 
-export type PlannedCase = { draft: AcgmeCase; loggedAt?: string };
+/**
+ * D-33a (GAS2-28 (a)): fields the draft holds only as a placeholder because the board line did not give them. A planned
+ * case with any of these is asked on its card and stays out of "Log all ready" until the resident answers.
+ */
+export type Unconfirmed = "asa" | "ageBand";
+export type PlannedCase = {
+  draft: AcgmeCase;
+  loggedAt?: string;
+  unconfirmed?: Unconfirmed[];
+};
+
+/** The unconfirmed fields in the words the case card uses for what is still to set. */
+export const unconfirmedLabels = (p: { unconfirmed?: Unconfirmed[] }): string[] =>
+  (p.unconfirmed ?? []).map((f) => (f === "asa" ? "ASA class" : "Patient age band"));
+
+/** The planned case after the resident set some fields: those fields are confirmed. */
+export function confirmPlanned(p: PlannedCase, patch: Partial<AcgmeCase>): PlannedCase {
+  const left = (p.unconfirmed ?? []).filter((f) => !(f in patch));
+  const next: PlannedCase = { ...p, draft: { ...p.draft, ...patch } as AcgmeCase };
+  if (left.length) next.unconfirmed = left;
+  else delete next.unconfirmed;
+  return next;
+}
 
 /** One planned case per reviewed line, for the board's date. Unknown fields stay blank for the resident. */
 export function planFromLines(
@@ -361,11 +383,13 @@ export function planFromLines(
         `Planned from tonight's board: confirm ASA${l.ageBand ? "" : ", age band"}${l.anesthesia.length ? "" : ", anesthesia type"} and the rest after the case`,
       ],
     };
-    return { draft };
+    // ASA and an age band the line did not give are placeholders the form requires, never values to log (D-33a).
+    const unconfirmed: Unconfirmed[] = l.ageBand ? ["asa"] : ["asa", "ageBand"];
+    return { draft, unconfirmed };
   });
 }
 
-/** D-33: planned cases for today that are complete and not yet logged. */
+/** D-33: planned cases for today that are complete, confirmed and not yet logged. */
 export function readyToLog(
   planned: PlannedCase[],
   today: string,
@@ -373,6 +397,7 @@ export function readyToLog(
   return planned.filter(
     (p) =>
       !p.loggedAt &&
+      !p.unconfirmed?.length &&
       p.draft.date === today &&
       caseProblems(p.draft).length === 0,
   );
@@ -388,7 +413,10 @@ export function isPlanned(value: unknown): value is PlannedCase[] {
         p.draft &&
         typeof p.draft.caseId === "string" &&
         typeof p.draft.date === "string" &&
-        (p.loggedAt === undefined || typeof p.loggedAt === "string"),
+        (p.loggedAt === undefined || typeof p.loggedAt === "string") &&
+        (p.unconfirmed === undefined ||
+          (Array.isArray(p.unconfirmed) &&
+            p.unconfirmed.every((f: unknown) => f === "asa" || f === "ageBand"))),
     )
   );
 }

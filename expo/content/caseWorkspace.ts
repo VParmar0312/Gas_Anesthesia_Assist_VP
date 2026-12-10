@@ -77,8 +77,26 @@ export type CaseAsk = {
   field: "ageBand" | "asa" | "category" | "attending";
   question: string;
   options: string[];
+  /** D-33a: Gas asks because a board line did not give the value; not a suggestion from the case builder. */
+  board?: true;
 };
 const ASK_FIELDS = new Set<string>(["ageBand", "asa", "category", "attending"]);
+
+/** D-33a: one-tap questions for ASA or an age band that a board line did not give (every value the form accepts). */
+export function confirmAsks(fields: readonly ("asa" | "ageBand")[] = []): CaseAsk[] {
+  return fields.map((f) =>
+    f === "asa"
+      ? { field: "asa", question: "ASA class?", options: ["1", "2", "3", "4", "5", "6"], board: true }
+      : { field: "ageBand", question: "Patient age band?", options: [...ageBands], board: true },
+  );
+}
+
+/** D-33a: an open question about ASA or the age band means the draft's value is not the resident's yet. */
+export function openRequiredAsks(c: { asks?: CaseAsk[] }): string[] {
+  return (c.asks ?? [])
+    .filter((a) => a.field === "asa" || a.field === "ageBand")
+    .map((a) => (a.field === "asa" ? "ASA class" : "Patient age band"));
+}
 
 export interface GasCase {
   id: string;
@@ -136,6 +154,7 @@ export function fromPlanned(p: PlannedCase, now: Date): GasCase {
     "from tonight's board",
     now,
   );
+  if (p.unconfirmed?.length) c.asks = confirmAsks(p.unconfirmed);
   if (p.loggedAt) {
     c.loggedAt = p.loggedAt;
     c.status = "done";
@@ -231,14 +250,15 @@ export function toggleCaseItem(c: GasCase, index: number, now: Date): GasCase {
  */
 export function deriveStatus(c: GasCase): CaseStatus {
   if (c.filedAt) return "filed";
-  if (c.loggedAt) return caseProblems(c.draft).length ? "done" : "ready";
+  if (c.loggedAt) return owed(c).length ? "done" : "ready";
   if (c.checklist.length) return "prepared";
   return "planned";
 }
 
 /** Capnolog's "To finish": what the ACGME draft still needs, in words. */
 export function owed(c: GasCase): string[] {
-  return caseProblems(c.draft);
+  const p = caseProblems(c.draft);
+  return [...p, ...openRequiredAsks(c).filter((x) => !p.includes(x))];
 }
 
 export function isGasCases(v: unknown): v is GasCase[] {
@@ -269,6 +289,7 @@ export function isGasCases(v: unknown): v is GasCase[] {
                 a &&
                 ASK_FIELDS.has(a.field) &&
                 typeof a.question === "string" &&
+                (a.board === undefined || a.board === true) &&
                 Array.isArray(a.options) &&
                 a.options.every((o) => typeof o === "string"),
             ))) &&
@@ -333,6 +354,8 @@ export function startFromText(
     `started from "${line.label}"`,
     now,
   );
+  if (planned.unconfirmed?.length)
+    c = { ...c, asks: confirmAsks(planned.unconfirmed) };
   for (const setupId of matchSetups(line.label)) {
     const list = checklistFor(setupId);
     if (list) c = addChecklist(c, list, setupTitle(setupId), now).case;
@@ -871,6 +894,8 @@ export function applyCaseBuild(
     const check = (k: "ageBand" | "asa", label: string) => {
       const v = m.fields[k]?.value;
       if (v === undefined || String(v) === String(d[k])) return;
+      // An open board question (D-33a) already offers every value; the draft's value there is only a placeholder.
+      if ((c.asks ?? []).some((a) => a.field === k)) return;
       if (!questions.some((q) => q.field === k))
         questions.push({
           field: k,
@@ -998,10 +1023,15 @@ export function withBuild(
       question: q.question,
       options: [...new Set(q.options)].slice(0, 8),
     }));
+  // Questions still open on the case stay unless this build asks about the same field again.
+  const kept = (r.case.asks ?? []).filter(
+    (a) => !asks.some((q) => q.field === a.field),
+  );
+  const allAsks = [...kept, ...asks];
   return {
     ...r.case,
     ...(tools.length ? { suggestedTools: tools } : {}),
-    ...(asks.length ? { asks } : {}),
+    ...(allAsks.length ? { asks: allAsks } : {}),
   };
 }
 

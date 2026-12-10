@@ -12,7 +12,10 @@ import {
 } from "../content/caseNow";
 import {
   addPersonalItem,
+  answerAsk,
+  deriveStatus,
   isGasCases,
+  openRequiredAsks,
   startFromText,
   GasCase,
 } from "../content/caseWorkspace";
@@ -92,6 +95,8 @@ test("W-18, W-20: logging puts each case in the log once, marks it logged and na
     asa: 2,
     anesthesia: ["General"],
   };
+  // The resident answered the board's questions (D-33a), so nothing is left to confirm.
+  delete full.asks;
   const part = mk("cesarean", "2026-12-09", "part");
   assert.ok(caseProblems(part.draft).length > 0, "fixture owes fields");
   const already = mk("total knee", "2026-12-09", "dup");
@@ -183,4 +188,24 @@ test("W-21: reading for the case comes from its setups' links, real catalog page
   const ids = new Set(catalog.map((e) => e.id));
   assert.ok(pages.every((e) => ids.has(e.id) && e.kind !== "drug"));
   assert.ok(pages.every((e) => !c.setupIds.includes(e.id)));
+});
+
+test("D-33a: a case started from a board line asks ASA and the age band; open, they are owed and block ready", () => {
+  const c = mk("lap chole", "2026-12-09", "q");
+  assert.deepEqual(
+    c.asks?.map((a) => [a.field, a.options.length]),
+    [
+      ["asa", 6],
+      ["ageBand", 5],
+    ],
+  );
+  assert.deepEqual(openRequiredAsks(c), ["ASA class", "Patient age band"]);
+  const r = logCases([c], [], ["q"], now);
+  assert.ok(r.owed[0].owed.includes("ASA class"));
+  assert.equal(deriveStatus(r.cases[0]), "done", "logged but not ready to file");
+  // Answered, they leave what is owed.
+  const answered = answerAsk(answerAsk(c, "asa", "3", now), "ageBand", "≥65 years", now);
+  assert.deepEqual(openRequiredAsks(answered), []);
+  assert.equal(answered.draft.kind === "procedure" && answered.draft.asa, 3);
+  assert.equal(answered.draft.ageBand, "≥65 years");
 });

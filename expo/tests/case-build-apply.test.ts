@@ -2,6 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  answerAsk,
   applyCaseBuild,
   fromPlanned,
   isGasCases,
@@ -89,7 +90,20 @@ test("E-33b: plan items carry the Suggested marker and the resident's words", ()
 });
 
 test("E-33b: nothing the case already holds is overwritten; age band and ASA differences become questions", () => {
-  const base = fromPlanned(planned, now);
+  // D-33a: the board's ASA is a placeholder until the resident answers its question; answered here with the same value.
+  const fromBoard = fromPlanned(planned, now);
+  const open = applyCaseBuild(fromBoard, build(), "plan", now, checklistFor, title);
+  assert.ok(
+    !open.questions.some((q) => q.field === "asa"),
+    "the open board question already offers every ASA class",
+  );
+  const base = answerAsk(
+    fromBoard,
+    "asa",
+    String(fromBoard.draft.kind === "procedure" && fromBoard.draft.asa),
+    now,
+  );
+  assert.ok(!(base.asks ?? []).some((a) => a.field === "asa"));
   const set = { ...base, draft: { ...base.draft, attending: "Lee" } };
   const r = applyCaseBuild(set, build(), "plan", now, checklistFor, title);
   assert.equal(r.case.draft.attending, "Lee");

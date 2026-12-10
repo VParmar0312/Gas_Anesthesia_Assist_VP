@@ -192,6 +192,7 @@ export function CaseBody({
       ))}
 
       <CaseDrugsAndReading c={c} />
+      <BoardAsks c={c} />
       <CaseSuggestions c={c} />
       <CaseCalculators c={c} />
       <CaseNotes key={`notes-${c.id}`} c={c} staff={staff} />
@@ -313,10 +314,32 @@ export function CaseBody({
  * E-33e (D-16, D-51): what the case builder suggested, marked as suggested: fields it filled that the resident has not
  * changed, its questions (one tap answers), and calculators with its reason. Nothing shows without a build.
  */
+/** D-33a: ASA and the age band a board line did not give, asked before the case is logged. */
+function BoardAsks({ c }: { c: GasCase }) {
+  const asks = (c.asks ?? []).filter((a) => a.board);
+  if (!asks.length) return null;
+  return (
+    <>
+      <Heading>Set before logging</Heading>
+      {asks.map((a) => (
+        <Choice
+          key={a.field}
+          label={a.question}
+          options={a.options}
+          value=""
+          onChange={(v) =>
+            void saveCase(c.id, (x) => answerAsk(x, a.field, v, new Date()))
+          }
+        />
+      ))}
+    </>
+  );
+}
+
 function CaseSuggestions({ c }: { c: GasCase }) {
   const router = useRouter();
   const fields = suggestedFields(c);
-  const asks = c.asks ?? [];
+  const asks = (c.asks ?? []).filter((a) => !a.board);
   const tools = (c.suggestedTools ?? [])
     .map((t) => ({
       ...t,
