@@ -201,3 +201,23 @@ test("L-19 dates without a year, month-year, facilities, initials, vehicle and d
     ["DOB 06/02/1977"],
   );
 });
+
+// L-19a (104th run): written and committed before the rule change (119c531); first run 0 of 20 with 1 false positive
+// (a kept staff name in the possessive). "works at the mill in Corwin" (bare "in") stays a known miss.
+test("L-19a towns, counties and City, ST names; units, services, books and drugs after 'in' or 'from' stay", () => {
+  const set: { keepNames: string[]; snippets: DeidSnippet[] } = JSON.parse(
+    fs.readFileSync(path.join(__dirname, "fixtures", "deid-l19a.json"), "utf8"),
+  );
+  const r = evaluateDeid(set.snippets, set.keepNames);
+  assert.equal(r.identifiers, 20);
+  assert.equal(r.caught, 19, JSON.stringify(r.missed));
+  assert.equal(r.falsePositives.length, 0, JSON.stringify(r.falsePositives));
+  // A state code that is also a clinical abbreviation needs punctuation after it; the state itself stays.
+  assert.deepEqual(findIdentifiers("Regional, GA or both"), []);
+  assert.deepEqual(
+    findIdentifiers("from Elkton, MD, for hernia").map((f) => f.text),
+    ["Elkton"],
+  );
+  // A kept staff name stays in the possessive.
+  assert.deepEqual(findIdentifiers("with Ada Okafor's team", ["Ada Okafor"]), []);
+});

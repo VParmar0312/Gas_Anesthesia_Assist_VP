@@ -364,6 +364,104 @@ function extraNames(text: string): Span[] {
   return out;
 }
 
+/**
+ * L-19a: towns, counties and townships named with no "Hospital" or street address, which Safe Harbor removes as places
+ * smaller than a state. Found by a cue before them ("lives in", "drove in from", "near", "town of"), a place word after
+ * them ("Harlan County", "Garrison Township") or a state code after a comma ("Elkton, MD", whose state stays). Bare "in"
+ * and "from" are not cues: they precede units, services, books and drugs ("in PACU", "from Miller's"). Measured on
+ * tests/fixtures/deid-l19a.json, written before the change.
+ */
+const PLACE_STOP = new Set(
+  (
+    "cardiology pediatrics medicine surgery oncology neurology neurosurgery urology orthopedics ortho radiology " +
+    "obstetrics gynecology psychiatry nephrology pulmonology anesthesiology emergency trauma interventional " +
+    "regional general local lab laboratory delivery recovery preop postop holding endoscopy dialysis rehab hospice home " +
+    "trendelenburg fowler lithotomy beach chair mallampati cormack lehane " +
+    "january february march april may june july august september october november december " +
+    "monday tuesday wednesday thursday friday saturday sunday " +
+    "alabama alaska arizona arkansas california colorado connecticut delaware florida georgia hawaii idaho illinois " +
+    "indiana iowa kansas kentucky louisiana maine maryland massachusetts michigan minnesota mississippi missouri " +
+    "montana nebraska nevada ohio oklahoma oregon pennsylvania tennessee texas utah vermont virginia washington " +
+    "wisconsin wyoming new york jersey hampshire mexico north south carolina dakota west rhode island columbia"
+  ).split(" "),
+);
+const STATE_CODES =
+  "AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC";
+const PLACE_CUE =
+  /\b(?:(?:lives?|living|lived|resides?|residing|home|grew up|born and raised)\s+(?:in|near|outside(?:\s+of)?)|(?:drove|flew|came|walked|traveled|travelled|commuted|transferred|transported|moved|relocated|visiting|visited|airlifted|flown|EMS|ambulance)(?:\s+(?:in|down|up|over|here|back))?\s+from|near|outside(?:\s+of)?|(?:town|city|village|township|borough)\s+of)\s+(?:(?:rural|downtown|the\s+(?:town|city|village)\s+of)\s+)?/gi;
+const PLACE_AFTER = /\s+(?:County|Township|Parish|Borough)\b/y;
+/**
+ * A state code after a comma. Codes that are also clinical abbreviations ("Regional, GA or both", "Smith, MD"; OR, IN, CO,
+ * LA, MS) count only when punctuation, the line end or a ZIP follows them.
+ */
+const AMBIGUOUS_CODES = /^(?:GA|OR|IN|MD|PA|CO|LA|MS|ME|DE|MA|HI|OK|ID|SC|ND|AL|NE|MO|MT|VA)$/;
+const CITY_STATE = new RegExp(`^,\\s+(${STATE_CODES})\\b(?![a-z])(\\s*(?:[,.;)]|$|\\d{5}))?`);
+/** A capitalised word that may be part of a place name: not clinical, a service, a position, a month or a state. */
+function placeCandidate(w: string): boolean {
+  if (!/^[A-Z][a-z]/.test(w)) return false;
+  const k = w.toLowerCase().replace(/['’]s$/, "");
+  return !(NOT_NAME.has(k) || isClinical(k) || PLACE_STOP.has(k) || TITLE.test(k));
+}
+/** "Port Calder", "West Haven": a word that starts a place name only when a place word follows it. */
+const PLACE_PREFIX = /^(?:Port|Mount|Mt|Fort|Ft|Lake|Glen|East|West|North|South|New)$/;
+/** Up to three place words forward from `at` (one run of spaces between them), as a span. */
+function placeWords(text: string, at: number): Span | null {
+  const re = /[A-Za-z][A-Za-z'’.-]*/y;
+  let end = -1;
+  let i = at;
+  for (let n = 0; n < 3; n++) {
+    re.lastIndex = i;
+    const m = re.exec(text);
+    if (!m) break;
+    if (n === 0 && PLACE_PREFIX.test(m[0])) {
+      const next = /^ +([A-Za-z][A-Za-z'’.-]*)/.exec(text.slice(m.index + m[0].length));
+      if (!next || !placeCandidate(next[1])) break;
+    } else if (!placeCandidate(m[0])) break;
+    end = m.index + m[0].length;
+    const gap = /^ +/.exec(text.slice(end));
+    if (!gap) break;
+    i = end + gap[0].length;
+  }
+  return end < 0 ? null : [at, end];
+}
+/** Up to three place words ending at `end`, read right to left. */
+function placeWordsBack(text: string, end: number): Span | null {
+  let start = -1;
+  let j = end;
+  for (let n = 0; n < 3; n++) {
+    const m = /[A-Za-z][A-Za-z'’.-]*$/.exec(text.slice(0, j));
+    if (!m || !placeCandidate(m[0])) break;
+    start = m.index;
+    const gap = / +$/.exec(text.slice(0, m.index));
+    if (!gap) break;
+    j = m.index - gap[0].length;
+  }
+  return start < 0 ? null : [start, end];
+}
+function extraPlaces(text: string): Span[] {
+  const out: Span[] = [];
+  PLACE_CUE.lastIndex = 0;
+  for (let m = PLACE_CUE.exec(text); m; m = PLACE_CUE.exec(text)) {
+    const s = placeWords(text, m.index + m[0].length);
+    if (!s) continue;
+    // "Harlan County": the place word joins the name.
+    PLACE_AFTER.lastIndex = s[1];
+    const after = PLACE_AFTER.exec(text);
+    out.push([s[0], after ? s[1] + after[0].length : s[1]]);
+  }
+  for (const m of text.matchAll(/\s+(?:County|Township|Parish|Borough)\b/g)) {
+    const s = placeWordsBack(text, m.index);
+    if (s) out.push([s[0], m.index + m[0].length]);
+  }
+  for (const m of text.matchAll(new RegExp(`,\\s+(?:${STATE_CODES})\\b(?![a-z])`, "g"))) {
+    const cs = CITY_STATE.exec(text.slice(m.index));
+    if (!cs || (AMBIGUOUS_CODES.test(cs[1]) && cs[2] === undefined)) continue;
+    const s = placeWordsBack(text, m.index);
+    if (s) out.push(s);
+  }
+  return out;
+}
+
 const CUE =
   /^(?:Mr|Mrs|Ms|Miss|Mx|Dr|patient name|patient|pt|name)\.?\s*[:=-]?\s*/i;
 
@@ -387,7 +485,7 @@ export function findIdentifiers(
         // D-32c: a shape-rule match (no title or cue word) that holds a clinical word is a procedure, not a name
         // ("Hernia Repair, Bilateral 55 yo").
         if (!CUE.test(m[0]) && m[0].split(/[\s,]+/).some(isClinical)) continue;
-        const bare = m[0].replace(CUE, "").trim().toLowerCase();
+        const bare = m[0].replace(CUE, "").trim().toLowerCase().replace(/['’]s$/, "");
         // Kept only on whole words of a staff name: the full name, its first name(s) or its surname ("Dr Okafor" or
         // "Dr Ada" for "Ada Okafor"); "Jon" never matches "Jonathan Smith".
         if (
@@ -401,6 +499,15 @@ export function findIdentifiers(
       found.push({ type, text: m[0], start, end });
     }
   }
+  // L-19a: places with no address; never over another finding, never a kept staff name ("Okafor, MD").
+  for (const [start, end] of extraPlaces(text)) {
+    if (found.some((f) => start < f.end && end > f.start)) continue;
+    const bare = text.slice(start, end).trim().toLowerCase();
+    if (keep.some((k) => k === bare || k.endsWith(` ${bare}`) || k.startsWith(`${bare} `)))
+      continue;
+    if (found.some((f) => f.start === start && f.end === end)) continue;
+    found.push({ type: "PLACE", text: text.slice(start, end), start, end });
+  }
   // L-18: join each extra name with any NAME finding it overlaps ("John" grows to "Smith, John"); never across
   // another kind of identifier.
   for (const [s0, e0] of extraNames(text)) {
@@ -408,7 +515,7 @@ export function findIdentifiers(
       end = e0;
     if (found.some((f) => f.type !== "NAME" && start < f.end && end > f.start))
       continue;
-    const bare = text.slice(start, end).trim().toLowerCase();
+    const bare = text.slice(start, end).trim().toLowerCase().replace(/['’]s$/, "");
     if (
       keep.some(
         (k) => k === bare || k.startsWith(`${bare} `) || k.endsWith(` ${bare}`),
