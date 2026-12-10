@@ -14,6 +14,18 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ---
 
+## New, 10 December 2026 (100th run): File to ACGME is in the build; two things only your phone can check (D-22b)
+
+Log → a case → **File to ACGME** opens ACGME's own site inside Gas. The first time, sign in as usual and tap "This is
+the case entry form" on the anesthesia case entry page, then "This page is my case list" after Submit; Gas remembers
+both on the phone. Steps: `ops/TESTFLIGHT-REVIEW.md` 176-179.
+
+1. **Start page:** Gas opens `https://apps.acgme.org/ads/`. If that is not where you sign in, tell me the address
+   you use. If nothing is said, the tab stays on that address and you navigate from there.
+2. **Sign-in hosts:** if your sign-in passes through a site that is not acgme.org (university single sign-on), tell
+   me its host. If nothing is said, such a sign-in opens in Safari and filing inside Gas cannot see that session;
+   Copy the values still works.
+
 ## New, 9 December 2026 (100th run): AI suggestions are on in TestFlight; one switch left for sign-in (GAS2-34)
 
 Recorded as D-57: zero data retention is confirmed, and TestFlight ships every built feature. The build now carries the

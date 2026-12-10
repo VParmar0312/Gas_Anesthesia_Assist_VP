@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-09, ninety-ninth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-10, hundredth run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -45,6 +45,13 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 (`ops/audits/2026-12-07-plugin-audit.md`). New rows: B-37–B-42 (performance; before numbers in each row), L-18–L-26
 (security; high: L-18 de-identifier name shapes, L-20 app lock before the persistent ACGME session). Review notes in
 `ops/THREAT-MODEL.md` §5. Rerun `ops/prompts/PLUGIN-AUDIT.md` in a new session once the plugins show.
+
+**Hundredth run (9-10 Dec; owner input: Anthropic confirmed zero data retention; TestFlight ships every built feature, AI included, with a review list instead of gates (D-57); a step-by-step guide for GAS2-34; no feedback issues):**
+- D-57 recorded. `content/aiConsent.ts`: provider facts verified (C-16 done), plan and dictation suggestions live (version 2); attending (needs F) and literature (not built) stay off because they do not exist yet, not as a gate. One-tap ask in the flow (`features/AiAsk.tsx`) on Paste a plan and the plan form (E-33i). `eas.json` base env points every build at gas-dev; L-27 moves production to gas-prod before App Store release.
+- C-22d done: `case-build` v5 on gas-dev (the connector deploy worked on retry); the identifier probe returns 422.
+- **D-22 done:** the filing pieces were tested but mounted on no screen. `app/file/[id].tsx` (File to ACGME), `features/filing/AcgmeTab.tsx` (WKWebView kept mounted off-screen, *.acgme.org only, other links to Safari, messages dropped unless sent from an ACGME page), `content/acgme/learnedSite.ts` (entry and list paths learned on the phone after a read-only check: D-31's missing paths), `content/acgme/filingFlow.ts` (pure steps), Log buttons (File ready cases; per-case File / Confirm / Filed). react-native-webview 13.15.0 is a new native module. W-10 (weekly reminder left), L-22 (nonce left), D-31 (owner names the pages once) in progress; D-22b added (start URL and sign-in hosts unchecked).
+- Guide for GAS2-34: `ops/guides/SIGN-IN-SETUP.md`. TestFlight review rows 173-179.
+- Spend: no paid model calls this run (total $0.0760).
 
 **Ninety-ninth run (9 Dec; owner input: the middle tab keeps the name OR, the zero-data-retention request is emailed (D-56); add a weekly or monthly "Gas Wrapped" (K-29, PLAN §5 step 15); no feedback issues):**
 - C-06 done: email one-time-code sign-in on Preferences → Account (supabase-js, session in expo-secure-store, a native module, so a new build). Owner switches in OWNER-REVIEW GAS2-34.
@@ -244,13 +251,13 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 **Owner side, in progress:** GAS2-20 (Anthropic); GAS2-27 (unlabeled frames); the textbook upload. Do not ask.
 **Content review:** `ops/TESTFLIGHT-REVIEW.md` (169 items).
 
-## 3. Starting checks (expected 2026-12-09, end of the ninety-ninth run)
+## 3. Starting checks (expected 2026-12-10, end of the hundredth run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 767 of 767 tests, "Content structure valid"
-npm run test:e2e               # exit 0: 12 of 12 (Chromium on the mock ACGME pages; Playwright 1.63.0)
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 776 of 776 tests, "Content structure valid"
+npm run test:e2e               # exit 0: 14 of 14 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
 npm audit                      # 25 findings: 20 moderate, 5 high, 0 critical (B-06a needs Expo SDK upgrades; B-06e)
@@ -268,7 +275,7 @@ npm run eval:board             # 42/42 identifiers, 41/41 procedure words (set 1
 npm run readability            # W-14: 645 pages, 13309 blocks, 0 over 40 words (the test fails on any); Y-05 FK grade all 10.5
 # Y-05 lines (repo root, after export; slow, run in the background): node scripts/line-audit.js expo/dist <blocks.json from npm run readability -- --json> <out.json>  # 643 pages: 5,009 of 13,338 over 2 lines
 cd ..
-python3 scripts/ledger.py summary   # 421 / 720 (9 Dec, 99th run)
+python3 scripts/ledger.py summary   # 425 / 723 (10 Dec, 100th run)
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
@@ -309,6 +316,10 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
   `scripts/ledger.py`.
 
 ## 6. Lessons learned
+
+- (Run 100) Search for built-but-unmounted features before calling a build complete: the whole ACGME filing workflow had tests and no screen. `grep -rL` the feature's components against `app/` is enough.
+- (Run 100) A probe that the Edge Function refuses (422) costs nothing; use one to prove a deploy before any paid call.
+- (Run 100) Drive a screen's logic as a pure step function (`filingFlow.ts`) so the e2e can run the same steps against the mock pages without a native web view.
 
 - 2026-12-09 (99th): the cloud proxy adds `x-gas-eval-token` to every gas-dev request from this container, so any curl to case-build takes the unmetered eval path and costs money (log it); check a refusal path with a body the new rules refuse (422 costs nothing) and expect a 200 to mean the old code. The Edge Function must not log (E-33c test), so a failed `ai_usage` write is reported as `meter.charged=false`. A capital inside a name ("McDonald") ended the old name patterns; shared `NAME_WORD` now allows one after a lowercase letter or apostrophe, and new clinical words with inner capitals (CrCl, GlideScope, Shirodkar) go in clinicalWords. The connector deploy resends every file; a Bad Gateway leaves the outcome unknown, so check the deployed behaviour before resending. Ledger ids: grep before reusing one (E-33f was used twice).
 - 2026-12-09 (98th): a status notice inside a component that a store change unmounts (the case leaves "now" once it is logged, so the middle tab swaps the case for the toolkit) disappears at once; show the result as a list derived from the stores ("Logged today") rather than as component state. `Button` drops `danger` styling when `subtle` is set (Y-15). New cases default to When: Tomorrow, so a walk that expects today's cases must tap When: Today.
