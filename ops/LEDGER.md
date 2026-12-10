@@ -22,7 +22,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | H. Regional anesthesia atlas | 39 | 49 | In progress |
 | I. Program director side | 0 | 20 | Not started |
 | J. Knowledge features from textbook mining | 0 | 34 | Not started |
-| M. Case setup reference (Jaffe first) | 71 | 76 | In progress |
+| M. Case setup reference (Jaffe first) | 71 | 77 | In progress |
 | N. Guideline watch and content updates | 0 | 14 | Not started |
 | V. Verification of v1 content against the textbooks | 98 | 102 | In progress |
 | R. Continuous improvement loop | 1 | 4 | In progress |
