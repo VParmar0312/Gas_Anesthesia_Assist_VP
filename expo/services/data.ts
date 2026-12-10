@@ -8,6 +8,8 @@ import { AcgmeCase } from "../content/acgme/caseModel";
 import { isAcgmeCases, isTemplates, Template } from "../content/acgme/quickLog";
 import { InboxItem, isInbox } from "../content/acgme/siriInbox";
 import { AiConsent, isAiConsents } from "../content/aiConsent";
+import { FilingState, isFilingStates } from "../content/acgme/filingStatus";
+import { isLearnedSite, LearnedSite } from "../content/acgme/learnedSite";
 import { isMyChecklists, MyChecklist } from "../content/myChecklists";
 import { GasCase, isGasCases } from "../content/caseWorkspace";
 import {
@@ -85,6 +87,20 @@ export const aiConsentStore = new Store<AiConsent[]>(
   "gas:ai-consent:v1",
   [],
   isAiConsents,
+);
+/** D-25: ACGME filing status per Gas case label; `filed` is set only from a read of the resident's ACGME list. */
+export const filingStore = new Store<Record<string, FilingState>>(
+  AsyncStorage,
+  "gas:acgme-filing:v1",
+  {},
+  isFilingStates,
+);
+/** D-22, D-31: where this phone found ACGME's case entry form and case list (paths only). */
+export const acgmeSiteStore = new Store<LearnedSite>(
+  AsyncStorage,
+  "gas:acgme-site:v1",
+  {},
+  isLearnedSite,
 );
 /** D-07: the resident's own case templates. */
 export const templateStore = new Store<Template[]>(

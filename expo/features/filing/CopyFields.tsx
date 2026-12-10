@@ -13,17 +13,21 @@ export default function CopyFields({
   caseId,
   fields,
   problems,
+  intro,
 }: {
   caseId: string;
   fields: { label: string; text: string }[];
   problems: string[];
+  /** Replaces the "form has changed" notice when the list is offered for another reason (D-22). */
+  intro?: string;
 }) {
   const t = useTheme();
   const [copied, setCopied] = useState<string | null>(null);
   return (
     <>
       <Notice>
-        {`ACGME's form has changed since Gas's field map was made, so Gas will not fill it. Copy each value below into the form for ${caseId}. What changed: ${problems.join("; ")}.`}
+        {intro ??
+          `ACGME's form has changed since Gas's field map was made, so Gas will not fill it. Copy each value below into the form for ${caseId}. What changed: ${problems.join("; ")}.`}
       </Notice>
       {fields.map((f) => (
         <Card key={f.label}>

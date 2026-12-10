@@ -1,0 +1,222 @@
+/**
+ * D-22, D-39, D-25 (ADR-001 §3): the filing screen's steps as one pure function. The screen passes each message from
+ * the ACGME tab and each page load here and carries out the effects it returns (inject a script, save the learned
+ * paths, record a filing event). Every message is parsed strictly; anything else is ignored, so a page can never move
+ * a case forward on its own. `filed` comes only from a list read that finds the case (filingStatus.ts).
+ */
+import { AcgmeCase } from "./caseModel";
+import { FieldMap, Intended } from "./fieldmap";
+import {
+  buildFillScript,
+  buildListReadScript,
+  buildStructureScript,
+  canInjectFill,
+  FillSite,
+  parseFillMessage,
+  parseListMessage,
+  parseStructureMessage,
+} from "./fillScript";
+import { FilingEvent, findOnList, fingerprint } from "./filingStatus";
+import {
+  LearnedSite,
+  learnEntry,
+  learnList,
+  siteWith,
+  trialSite,
+} from "./learnedSite";
+import { MatchCard, matchCard } from "./matchCard";
+import { parseSubmitMessage } from "./submitGate";
+import { structureProblems } from "./structure";
+
+export type FlowStep =
+  | "open"
+  | "checking"
+  | "unhealthy"
+  | "filled"
+  | "submitted"
+  | "filed";
+
+export type Flow = {
+  step: FlowStep;
+  card?: MatchCard;
+  problems?: string[];
+  /** Plain words for the resident about the last thing that happened. */
+  note?: string;
+  /** Set while Gas checks a page the resident named, before its path is saved. */
+  learning?: { kind: "entry" | "list"; path: string };
+  acgmeCaseNumber?: string;
+};
+
+export type Effect =
+  | { type: "inject"; script: string }
+  | { type: "learned"; learned: LearnedSite }
+  | { type: "filing"; event: FilingEvent };
+
+export type FlowContext = {
+  map: FieldMap;
+  c: AcgmeCase;
+  intended: Intended[];
+  learned: LearnedSite;
+  now: Date;
+  /** The ACGME site; the live one unless a test points at the mock pages. */
+  base?: FillSite;
+};
+
+export const startFlow = (): Flow => ({ step: "open" });
+
+const out = (flow: Flow, effects: Effect[] = []) => ({ flow, effects });
+
+/** A page finished loading in the ACGME tab: check a known form, or read a known list after Submit. */
+export function onPageLoaded(ctx: FlowContext, flow: Flow, url: string) {
+  const site = siteWith(ctx.learned, ctx.base);
+  if ((flow.step === "open" || flow.step === "filled") && canInjectFill(url, site, "entry"))
+    return out({ step: "checking" }, [
+      { type: "inject", script: buildStructureScript(ctx.map, site) },
+    ]);
+  if (flow.step === "submitted" && canInjectFill(url, site, "list"))
+    return out(flow, [
+      { type: "inject", script: buildListReadScript(ctx.map, site) },
+    ]);
+  return out(flow);
+}
+
+/** The resident named the page on screen as the case entry form or as their case list. */
+export function learnPage(
+  ctx: FlowContext,
+  flow: Flow,
+  kind: "entry" | "list",
+  path: string,
+) {
+  const trial = trialSite(path, kind, ctx.base);
+  const script =
+    kind === "entry"
+      ? buildStructureScript(ctx.map, trial)
+      : buildListReadScript(ctx.map, trial);
+  return out(
+    { ...flow, step: kind === "entry" ? "checking" : flow.step, learning: { kind, path }, note: undefined },
+    [{ type: "inject", script }],
+  );
+}
+
+/** "Read it again" on the match card: run the structure check and fill once more on the current page. */
+export function readAgain(ctx: FlowContext) {
+  const site = siteWith(ctx.learned, ctx.base);
+  return out({ step: "checking" }, [
+    { type: "inject", script: buildStructureScript(ctx.map, site) },
+  ]);
+}
+
+const refusedNote = (reason: "path" | "password-field") =>
+  reason === "password-field"
+    ? "This page has a password field, so Gas does nothing on it. Sign in, then open the case entry form."
+    : "This is not the case entry form Gas knows. Open the form, then tap \"This is the case entry form\".";
+
+/** A message from the ACGME tab. */
+export function onTabMessage(ctx: FlowContext, flow: Flow, data: string) {
+  const structure = parseStructureMessage(data);
+  if (structure) {
+    if (structure.type === "refused")
+      return out({ step: "open", note: refusedNote(structure.reason) });
+    if (flow.learning?.kind === "entry") {
+      const r = learnEntry(
+        ctx.learned,
+        flow.learning.path,
+        ctx.map,
+        ctx.c.kind,
+        structure.fields,
+        ctx.now,
+      );
+      if (!r.ok) return out({ step: "unhealthy", problems: r.problems });
+      return out({ step: "checking", note: "Gas will fill this form from now on." }, [
+        { type: "learned", learned: r.learned },
+        {
+          type: "inject",
+          script: buildFillScript(ctx.map, ctx.intended, siteWith(r.learned, ctx.base)),
+        },
+      ]);
+    }
+    const problems = structureProblems(ctx.map, ctx.c.kind, structure.fields);
+    if (problems.length) return out({ step: "unhealthy", problems });
+    return out({ step: "checking" }, [
+      {
+        type: "inject",
+        script: buildFillScript(ctx.map, ctx.intended, siteWith(ctx.learned, ctx.base)),
+      },
+    ]);
+  }
+
+  const fill = parseFillMessage(data);
+  if (fill) {
+    if (fill.type === "refused")
+      return out({ step: "open", note: refusedNote(fill.reason) });
+    return out({ step: "filled", card: matchCard(ctx.intended, fill) });
+  }
+
+  const submit = parseSubmitMessage(data);
+  if (submit) {
+    if (submit.type === "refused")
+      return out({ ...flow, note: refusedNote(submit.reason) });
+    if (submit.type === "submitStopped")
+      return out({
+        ...flow,
+        step: "filled",
+        note:
+          submit.reason === "button"
+            ? "Gas could not find one Submit button on the form, so it pressed nothing. Submit on ACGME's page yourself, then open your case list."
+            : `Gas pressed nothing: these fields changed after you checked them: ${submit.differs.join(", ")}. Read it again.`,
+      });
+    return out(
+      {
+        step: "submitted",
+        note: "Submitted. Open your ACGME case list so Gas can confirm the case is there.",
+      },
+      [
+        {
+          type: "filing",
+          event: {
+            type: "submitted",
+            at: ctx.now.toISOString(),
+            mapVersion: submit.mapVersion,
+            fingerprint: fingerprint(ctx.intended),
+          },
+        },
+      ],
+    );
+  }
+
+  const list = parseListMessage(data);
+  if (list) {
+    const effects: Effect[] = [];
+    let flowNext: Flow = { ...flow, learning: undefined };
+    if (list.type === "refused")
+      return out({ ...flowNext, note: refusedNote(list.reason) });
+    if (flow.learning?.kind === "list") {
+      const l = learnList(ctx.learned, flow.learning.path, list.tableFound, ctx.now);
+      if (!l)
+        return out({
+          ...flowNext,
+          note: "Gas found no case table on this page. Open the page that lists your cases.",
+        });
+      effects.push({ type: "learned", learned: l });
+    }
+    const found = findOnList(ctx.c.caseId, ctx.c.date, list.rows, ctx.map);
+    if (flow.step === "submitted" || flow.learning?.kind === "list")
+      effects.push({
+        type: "filing",
+        event: {
+          type: "listRead",
+          at: ctx.now.toISOString(),
+          found,
+          mapVersion: list.mapVersion,
+        },
+      });
+    flowNext = found
+      ? { step: "filed", acgmeCaseNumber: found, note: `Filed: ACGME case ${found}.` }
+      : {
+          ...flowNext,
+          note: `${ctx.c.caseId} is not on this list yet. Wait a moment, then tap Check again.`,
+        };
+    return out(flowNext, effects);
+  }
+  return out(flow);
+}

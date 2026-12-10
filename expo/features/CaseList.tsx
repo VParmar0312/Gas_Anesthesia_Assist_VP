@@ -5,8 +5,15 @@
  */
 import React, { useEffect, useState } from "react";
 import { Accordion, Button, Card, Choice, Notice, Txt } from "../components/ui";
-import { caseTags } from "../content/acgme/caseModel";
-import { acgmeCaseStore, trashStore, useStore } from "../services/data";
+import { useRouter } from "expo-router";
+import { caseProblems, caseTags } from "../content/acgme/caseModel";
+import { readyToFile } from "../content/acgme/batch";
+import {
+  acgmeCaseStore,
+  filingStore,
+  trashStore,
+  useStore,
+} from "../services/data";
 import {
   CaseFilter,
   daysLeft,
@@ -18,6 +25,10 @@ import { summary } from "./QuickLog";
 export default function CaseList() {
   const cases = useStore(acgmeCaseStore);
   const trash = useStore(trashStore);
+  const filing = useStore(filingStore);
+  const router = useRouter();
+  // W-10 (D-49): every complete case not yet submitted or filed, oldest first.
+  const ready = readyToFile(cases.data, filing.data);
   const [removed, setRemoved] = useState<string | null>(null);
   const [show, setShow] = useState<CaseFilter>("All");
   const now = new Date();
@@ -61,6 +72,12 @@ export default function CaseList() {
           <Button title="Undo" subtle onPress={() => void restore(removed)} />
         </Card>
       )}
+      {ready.length > 0 && (
+        <Button
+          title={`File ready cases on ACGME (${ready.length})`}
+          onPress={() => router.push(`/file/${ready[0].caseId}`)}
+        />
+      )}
       <Accordion title={`Your cases (${cases.data.length})`} tone="green">
         <Choice
           label="Show"
@@ -88,6 +105,26 @@ export default function CaseList() {
             <Txt
               muted
             >{`${c.site || "Site not set"} · ${c.attending || "Attending not set"}`}</Txt>
+            {(() => {
+              const st = filing.data[c.caseId]?.status;
+              if (st === "filed")
+                return <Txt muted size={13}>Filed on ACGME</Txt>;
+              return (
+                <Button
+                  title={
+                    st === "submitted"
+                      ? `Confirm ${c.caseId} on ACGME`
+                      : `File ${c.caseId} to ACGME`
+                  }
+                  label={
+                    caseProblems(c).length
+                      ? `File ${c.caseId} to ACGME; still missing ${caseProblems(c).length} field(s)`
+                      : undefined
+                  }
+                  onPress={() => router.push(`/file/${c.caseId}`)}
+                />
+              );
+            })()}
             <Button
               title={`Delete ${c.caseId}`}
               subtle
