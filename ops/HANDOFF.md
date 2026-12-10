@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-10, 101st run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-10, 102nd run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -45,6 +45,12 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 (`ops/audits/2026-12-07-plugin-audit.md`). New rows: B-37–B-42 (performance; before numbers in each row), L-18–L-26
 (security; high: L-18 de-identifier name shapes, L-20 app lock before the persistent ACGME session). Review notes in
 `ops/THREAT-MODEL.md` §5. Rerun `ops/prompts/PLUGIN-AUDIT.md` in a new session once the plugins show.
+
+**102nd run (10 Dec; no owner input, no feedback issues; branch equal to `main` at 6fb963c; starting checks all matched):**
+- **W-15 done:** the weekly review now reads the filing states (it passed none, so filed cases still counted as ready): logged but not filed (ready, submitted and waiting for the list read, missing a field), filed on ACGME this week, changed since filing, File all ready.
+- **B-14 and L-20 done:** Face ID or passcode app lock, on by default (5 min; 1 and 15 offered), over the resident's own record only: Log, case pages, File to ACGME, weekly review, board, pre-chart, paste-plan, account. Today, Plan and OR hide only their personal cards; crisis, calculators and library never lock (D-12; Face ID fails through a mask). The cover on a private screen has its own button to the crisis protocols because it hides the tab bar. Turning it off or lengthening it needs the check. The risk was live: `AcgmeTab.tsx` sets `sharedCookiesEnabled`. **expo-local-authentication ~17.0.9 is a new native module** and `app.json` gained its Face ID wording. THREAT-MODEL T6 updated. A test fails if a new top-level route is not classified as private or open.
+- **L-18 done (app):** capital, lower-case and "Last, First" names. Set 1 (labelled first) 2/18 → 18/18; set 2 first run 11/12, 12/12 after a rule-order fix; both tuned; 0 false positives; earlier sets unchanged. **C-22e added:** gas-dev still runs case-build v5, so the server recheck lags until the redeploy.
+- Spend: no paid model calls (total $0.0760).
 
 **101st run (10 Dec; no owner input, no feedback issues; branch fast-forwarded from `main` at 419843f):**
 - Starting checks matched except `npm audit` 25 → 29: a new upstream css-what advisory (via react-native-svg → css-select), recorded as B-06f. `npm audit fix --dry-run` would add React Native 0.89 packages, an SDK-level change for B-06a, so it was not run.
@@ -258,12 +264,12 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 **Owner side, in progress:** GAS2-20 (Anthropic); GAS2-27 (unlabeled frames); the textbook upload. Do not ask.
 **Content review:** `ops/TESTFLIGHT-REVIEW.md` (169 items).
 
-## 3. Starting checks (expected 2026-12-10, end of the 101st run)
+## 3. Starting checks (expected 2026-12-10, end of the 102nd run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 790 of 790 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 801 of 801 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 15 of 15 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
@@ -282,7 +288,7 @@ npm run eval:board             # 42/42 identifiers, 41/41 procedure words (set 1
 npm run readability            # W-14: 645 pages, 13309 blocks, 0 over 40 words (the test fails on any); Y-05 FK grade all 10.5
 # Y-05 lines (repo root, after export; slow, run in the background): node scripts/line-audit.js expo/dist <blocks.json from npm run readability -- --json> <out.json>  # 643 pages: 5,009 of 13,338 over 2 lines
 cd ..
-python3 scripts/ledger.py summary   # 429 / 724 (10 Dec, 101st run)
+python3 scripts/ledger.py summary   # 433 / 725 (10 Dec, 102nd run)
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
@@ -324,6 +330,10 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
 
 ## 6. Lessons learned
 
+- (Run 102) Lower-case and all-capital name rules collide with clinical shorthand: the existing library false-positive budget (77) and the spoken-case floors caught two over-wide drafts ("CVP, NIRS"; "high risk, preeclampsia, 35 year old"). Run `npm run check` before calling a de-identifier change measured, and diff the library spans before and after (`findIdentifiers` over catalog summary, quick and learn).
+- (Run 102) Rule order matters in the de-identifier: an earlier rule that matches part of a name ("Pt: D" from "Pt: D'ARCY") blocks a later rule that would take the whole name.
+- (Run 102) A whole-app lock would gate crisis checklists behind Face ID; lock private routes only (`isPrivateRoute`), and give the cover its own way out, since it hides the tab bar.
+- (Run 102) The connector deploy of case-build means pasting all seven files (46 KB); copy them from disk in one go in a run that has room for it, then probe with a capital name for a 422.
 - (Run 101) An injected script can be checked without a browser: run the string in `node:vm` with a stand-in `location`, `document` and `window.ReactNativeWebView`, and count what it reads and posts (tests/filing-safety.test.ts `runAt`).
 - (Run 101) Stamp only scripts that reply: the "Show me" script posts nothing, so `stampScript` throws on it by design; inject it unstamped (`postsReply`).
 - (Run 101) Prebuild auto-applies the expo-notifications plugin even when app.json does not list it, and that adds the push entitlement; installing it changes the native project, so it needs a new build.

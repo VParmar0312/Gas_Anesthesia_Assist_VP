@@ -14,6 +14,14 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ---
 
+## New, 10 December 2026 (102nd run): Gas now locks your cases with Face ID (B-14)
+
+- **What changed:** an app lock, on by default (5 minutes), because the ACGME sign-in stays on the phone (D-50). It
+  covers only your own record (case log, case pages, File to ACGME, weekly review, board, pre-chart, pasted plans,
+  account). Crisis protocols, calculators and the library never lock: in an emergency, Face ID fails through a mask.
+- **Nothing to decide.** If you would rather lock the whole app, say so; the default stays as built. Needs the next
+  build (a native module, like the Sunday reminder). TestFlight review rows 183-187.
+
 ## New, 10 December 2026 (101st run): the Sunday reminder needs the next build (W-10)
 
 - **What changed:** a "N cases are ready to file" card on Today (works in the current build), and an opt-in phone
