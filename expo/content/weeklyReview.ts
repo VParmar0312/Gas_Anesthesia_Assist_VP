@@ -3,9 +3,9 @@
  * this week against last week, day by day; what is still owed, named; how many complete cases wait to be filed; the
  * minimums behind pace and what each needs per month; and the cases planned for the next seven days.
  *
- * "Logged here but not filed on ACGME" needs the filing states that the filing queue will keep (W-10, after the live
- * form check, D-31); until then every complete case counts as ready, which is what the batch logic does for a case
- * with no state. Pure functions over the stores; no clinical content.
+ * "Logged here but not filed on ACGME" reads the filing states that File to ACGME keeps (D-22, D-25): ready, submitted
+ * and waiting for the list, changed in Gas since filing, and filed this week (confirmed on the resident's list). A case
+ * with no state counts as ready, as in the batch logic. Pure functions over the stores; no clinical content.
  */
 import { AcgmeCase } from "./acgme/caseModel";
 import { readyToFile } from "./acgme/batch";
@@ -22,6 +22,16 @@ export interface WeeklyReview {
   byDay: { date: string; n: number }[];
   toFinish: ToFinish[];
   readyToFile: number;
+  /** The oldest ready case, where File ready cases starts. */
+  firstReady?: string;
+  /** Logged here, not yet on ACGME: everything not filed (owed, ready, submitted, changed since filing). */
+  notFiled: number;
+  /** Submitted from Gas, not yet seen on the resident's ACGME list. */
+  submitted: string[];
+  /** Edited in Gas after filing; the resident updates the ACGME entry themselves. */
+  changed: string[];
+  /** Confirmed on the ACGME list during this week. */
+  filedThisWeek: number;
   behind: { title: string; behindBy: number; perMonth: number | null }[];
   upcoming: { id: string; date: string; title: string }[];
 }
@@ -54,6 +64,10 @@ export function weeklyReview(
     return { date, n: log.filter((c) => c.date === date).length };
   });
   const horizon = addDays(today, 7);
+  const ready = readyToFile(log, filing);
+  const status = (c: AcgmeCase) => filing[c.caseId]?.status ?? "ready";
+  const ids = (st: string) =>
+    log.filter((c) => status(c) === st).map((c) => c.caseId);
   return {
     week: { start, end },
     logged: log.filter((c) => inRange(c, start, end)).length,
@@ -61,7 +75,17 @@ export function weeklyReview(
       .length,
     byDay,
     toFinish: toFinish(workspace, log),
-    readyToFile: readyToFile(log, filing).length,
+    readyToFile: ready.length,
+    firstReady: ready[0]?.caseId,
+    notFiled: log.filter((c) => status(c) !== "filed").length,
+    submitted: ids("submitted"),
+    changed: ids("changed"),
+    filedThisWeek: log.filter((c) => {
+      const f = filing[c.caseId];
+      if (f?.status !== "filed") return false;
+      const d = f.filedAt.slice(0, 10);
+      return d >= start && d <= end;
+    }).length,
     behind: (pace ?? [])
       .filter((p) => p.status === "behind")
       .slice(0, 5)

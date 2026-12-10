@@ -107,3 +107,26 @@ test("a filed case is no longer ready to file", () => {
   assert.equal(r.readyToFile, 0);
   assert.deepEqual(r.behind, []);
 });
+
+test("W-15: logged but not filed, waiting for the list, changed since filing, filed this week", () => {
+  const [a, b, c, d, e] = [0.11, 0.21, 0.31, 0.41, 0.51].map((r) => logged("2026-12-07", r));
+  const filed = (at: string, fp = "x") => ({
+    status: "filed" as const,
+    acgmeCaseNumber: "9",
+    filedAt: at,
+    mapVersion: 1,
+    fingerprint: fp,
+  });
+  const r = weeklyReview([a, b, c, d, e], [], null, "2026-12-09", {
+    [a.caseId]: filed("2026-12-08T20:00:00Z"),
+    [b.caseId]: filed("2026-12-01T20:00:00Z"),
+    [c.caseId]: { status: "submitted", submittedAt: "2026-12-09T08:00:00Z", mapVersion: 1, fingerprint: "y" },
+    [d.caseId]: { ...filed("2026-12-08T09:00:00Z"), status: "changed" },
+  });
+  assert.equal(r.readyToFile, 1);
+  assert.equal(r.firstReady, e.caseId);
+  assert.equal(r.notFiled, 3); // submitted, changed and ready; the two filed cases are on ACGME
+  assert.deepEqual(r.submitted, [c.caseId]);
+  assert.deepEqual(r.changed, [d.caseId]);
+  assert.equal(r.filedThisWeek, 1); // a's confirmation is this week; b's was last week
+});
