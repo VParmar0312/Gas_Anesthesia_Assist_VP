@@ -6,6 +6,7 @@
 import { AcgmeCase } from "./caseModel";
 import { FilingState } from "./filingStatus";
 import { readyToFile } from "./batch";
+import { isShiftHour, type ShiftHour, SHIFT_ROUTE } from "../shiftReminder";
 
 /** Sunday at 18:00 on the phone's clock: the end of most residents' week, outside OR hours. */
 export const REMINDER_TIME = { weekday: 0, hour: 18, minute: 0 } as const;
@@ -78,19 +79,28 @@ export function nextReminderAt(now: Date): Date {
   return t;
 }
 
-/** The resident's choice: a phone reminder on Sundays when cases wait. Off until they turn it on (iOS asks first). */
-export type ReminderSetting = { weekly: boolean };
+/**
+ * The resident's choices: a phone reminder on Sundays when cases wait (W-10), and an end-of-shift reminder to log the
+ * day's cases at one of the offered hours (D-15; absent means off). Both off until turned on (iOS asks first).
+ */
+export type ReminderSetting = { weekly: boolean; shiftHour?: ShiftHour };
 
 export const isReminderSetting = (v: unknown): v is ReminderSetting =>
   typeof v === "object" &&
   v !== null &&
   !Array.isArray(v) &&
-  typeof (v as ReminderSetting).weekly === "boolean";
+  typeof (v as ReminderSetting).weekly === "boolean" &&
+  ((v as ReminderSetting).shiftHour === undefined ||
+    isShiftHour((v as ReminderSetting).shiftHour));
 
-/** Where a tapped reminder may go: only the filing screen of a Gas case label, nothing else from a notification. */
+/**
+ * Where a tapped reminder may go: the filing screen of a Gas case label (W-10) or the OR tab (D-15), nothing else from a
+ * notification.
+ */
 export function reminderRoute(data: unknown): string | null {
   const url = (data as { url?: unknown } | null)?.url;
-  return typeof url === "string" && /^\/file\/[A-Za-z0-9_-]{1,64}$/.test(url)
+  return typeof url === "string" &&
+    (/^\/file\/[A-Za-z0-9_-]{1,64}$/.test(url) || url === SHIFT_ROUTE)
     ? url
     : null;
 }

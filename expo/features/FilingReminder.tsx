@@ -8,13 +8,23 @@ import React from "react";
 import { Platform } from "react-native";
 import { useRouter } from "expo-router";
 import * as Notifications from "expo-notifications";
-import { Button, Card, Notice, Txt } from "../components/ui";
+import { Button, Card, Choice, Notice, Txt } from "../components/ui";
 import {
   acgmeCaseStore,
   filingReminderStore,
   filingStore,
   useStore,
+  workspaceStore,
 } from "../services/data";
+import {
+  isShiftHour,
+  SHIFT_HOURS,
+  SHIFT_ROUTE,
+  shiftLabel,
+  shiftReminder,
+  type ShiftHour,
+  type ShiftReminder,
+} from "../content/shiftReminder";
 import {
   filingReminder,
   nextReminderAt,
@@ -46,8 +56,43 @@ async function reschedule(reminder: Reminder | null, weekly: boolean) {
   });
 }
 
-/** Root layout: keep the one scheduled reminder in step with the log, and open File all ready when it is tapped. */
+const SHIFT_ID = "gas-shift-reminder";
+
+async function rescheduleShift(r: ShiftReminder | null) {
+  if (!native) return;
+  await Notifications.cancelScheduledNotificationAsync(SHIFT_ID).catch(
+    () => undefined,
+  );
+  if (!r) return;
+  await Notifications.scheduleNotificationAsync({
+    identifier: SHIFT_ID,
+    content: { title: r.title, body: r.body, data: { url: SHIFT_ROUTE } },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: r.at },
+  });
+}
+
+/**
+ * D-15: keep the one end-of-shift reminder in step with the cases. It is rebuilt whenever the cases or the chosen hour
+ * change and each time Gas opens, so a day with nothing unlogged gets no notification.
+ */
+function useShiftReminder() {
+  const { data: cases, loaded } = useStore(workspaceStore);
+  const { data: setting, loaded: settingLoaded } =
+    useStore(filingReminderStore);
+  const hour = setting.shiftHour;
+  const r = hour && loaded ? shiftReminder(cases, new Date(), hour) : null;
+  const key = r ? `${r.count}:${r.at.toISOString()}` : "none";
+  React.useEffect(() => {
+    if (!loaded || !settingLoaded) return;
+    void rescheduleShift(r).catch(() => undefined);
+    // The key holds what the notification shows and when; rescheduling on every render would reset it needlessly.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, loaded, settingLoaded]);
+}
+
+/** Root layout: keep the scheduled reminders in step with the log, and open the right screen when one is tapped. */
 export function useFilingReminder() {
+  useShiftReminder();
   const router = useRouter();
   const { data: cases, loaded } = useStore(acgmeCaseStore);
   const { data: states, loaded: statesLoaded } = useStore(filingStore);
@@ -95,7 +140,7 @@ export function ReadyToFileCard() {
       );
       return;
     }
-    await filingReminderStore.update(() => ({ weekly: true }));
+    await filingReminderStore.update((s) => ({ ...s, weekly: true }));
     setNote("Gas will remind you on Sundays at 6 pm when cases are waiting.");
   };
   return (
@@ -120,5 +165,66 @@ export function ReadyToFileCard() {
       ) : null}
       {note ? <Notice>{note}</Notice> : null}
     </Card>
+  );
+}
+
+/** Preferences (D-15): the end-of-shift reminder to log the day's cases; off until a time is picked. */
+export function ShiftReminderSettings() {
+  const { data: setting } = useStore(filingReminderStore);
+  const [note, setNote] = React.useState<string>();
+  if (!native)
+    return (
+      <Txt muted size={13}>
+        End-of-shift reminder: on the phone, Gas can remind you to log the
+        day&apos;s cases at a time you pick.
+      </Txt>
+    );
+  const pick = async (v: string) => {
+    const hour = SHIFT_HOURS.find((h) => shiftLabel(h) === v);
+    if (!hour) {
+      await filingReminderStore.update((s) => {
+        const next = { ...s };
+        delete next.shiftHour;
+        return next;
+      });
+      setNote(undefined);
+      return;
+    }
+    const asked = await Notifications.requestPermissionsAsync().catch(
+      () => null,
+    );
+    if (!asked?.granted) {
+      setNote(
+        "Notifications for Gas are off. You can turn them on in the phone's Settings.",
+      );
+      return;
+    }
+    await filingReminderStore.update((s) => ({
+      ...s,
+      shiftHour: hour as ShiftHour,
+    }));
+    setNote(undefined);
+  };
+  const value = isShiftHour(setting.shiftHour)
+    ? shiftLabel(setting.shiftHour)
+    : "off";
+  return (
+    <>
+      <Choice
+        label="Remind me to log the day's cases"
+        options={["off", ...SHIFT_HOURS.map(shiftLabel)]}
+        value={value}
+        onChange={(v) => void pick(v)}
+      />
+      <Txt muted size={13}>
+        Only on days with cases still to log; it says how many and nothing
+        else.
+      </Txt>
+      {note ? (
+        <Txt muted size={13}>
+          {note}
+        </Txt>
+      ) : null}
+    </>
   );
 }

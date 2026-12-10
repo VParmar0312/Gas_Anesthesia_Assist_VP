@@ -1,6 +1,7 @@
 import Recovery from "../../../features/Recovery";
 import AiConsent from "../../../features/AiConsent";
 import { AppLockSettings } from "../../../features/AppLock";
+import { ShiftReminderSettings } from "../../../features/FilingReminder";
 import React, { useState } from "react";
 import {
   Screen,
@@ -84,6 +85,7 @@ function SettingsForm() {
         onChange={(v) => update("sliderEntry", v)}
       />
       <AppLockSettings />
+      <ShiftReminderSettings />
       <Choice
         label="Haptics"
         options={["on", "off"]}
