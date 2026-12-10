@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-10, 107th run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-10, 108th run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -45,6 +45,8 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 (`ops/audits/2026-12-07-plugin-audit.md`). New rows: B-37–B-42 (performance; before numbers in each row), L-18–L-26
 (security; high: L-18 de-identifier name shapes, L-20 app lock before the persistent ACGME session). Review notes in
 `ops/THREAT-MODEL.md` §5. Rerun `ops/prompts/PLUGIN-AUDIT.md` in a new session once the plugins show.
+
+**108th run (10 Dec; no owner input, no feedback issues; `main` e6daf0b, same commit as the end of the 107th run):** M-18 at 72 of 95 (40e8f4f): craniotomy head elevation (about 15° head up while CPP stays at 60 mm Hg or more; Tankisi 2007, Haure 2003). Searched without a usable answer: hip fracture mortality, beta-blockers in aortic stenosis, cesarean propofol dose. New row M-18a: apply D-52's fallback (the more specialized book) where no literature exists, as a separate, clearly marked kind of adopted view with its own test. 23 differences remain. **Lesson:** M-18 has reached the differences the literature does not settle; continuing PubMed searches costs a run for one result. Take M-18a next, or a Phase W or L row.
 
 **107th run (10 Dec; no owner input, no feedback issues; `main` e11ba86, same commit as the end of the 106th run):** M-18 at 71 of 95 (ae2c9a9): lumbar fusion blood pressure goal (avoid MAP falls over 20%; deliberate hypotension in high-risk patients only when surgeon and anesthesiologist agree it is essential; ASA visual loss advisory 2019) and spinal anesthesia for one- to three-level lumbar surgery (Urick 2022, Rajjoub 2024 meta-analyses). No checklist item text changed. 24 differences remain. **Lesson:** a guideline with no PubMed abstract may still have PMC full text (`get_full_text_article`); save the result to a file and pull the sentences with a regex rather than reading 70 KB.
 
@@ -276,7 +278,7 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 **Owner side, in progress:** GAS2-20 (Anthropic); GAS2-27 (unlabeled frames); the textbook upload. Do not ask.
 **Content review:** `ops/TESTFLIGHT-REVIEW.md` (169 items).
 
-## 3. Starting checks (expected 2026-12-10, end of the 107th run)
+## 3. Starting checks (expected 2026-12-10, end of the 108th run)
 
 ```sh
 cd expo

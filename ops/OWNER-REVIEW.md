@@ -14,6 +14,12 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ---
 
+## New, 10 December 2026 (108th run): one more checklist difference settled; the rest mostly have no literature (M-18, M-18a)
+
+- **Built:** craniotomy head elevation now shows the view Gas follows (about 15° head up while CPP stays at 60 mm Hg or more), 72 of 95 differences. Row 195.
+- **Coming, no decision needed:** most of the 23 left (for example heparin dose for carotid endarterectomy, PA catheter withdrawal on bypass, TURP sensory level) have no trial or guideline that settles them. Your D-52 already says to follow the more specialized book when the literature is equivocal, so the next session applies that rule (row M-18a) and marks those views as book-based. If you would rather leave such differences open, say so; until then M-18a goes ahead.
+- **Still waiting on you:** C-22e (Mac deploy command, 103rd-run section) and GAS2-31 (c) (104th-run section).
+
 ## New, 10 December 2026 (107th run): two more checklist differences settled (M-18)
 
 - **No decision needed.** Lumbar fusion now shows the view Gas follows on blood pressure (avoid MAP falls over 20%; deliberate hypotension only when essential, ASA 2019 advisory) and on spinal anesthesia (reasonable for one- to three-level lumbar surgery; two meta-analyses, mostly nonrandomized). 71 of 95 differences settled. Row 194 of `ops/TESTFLIGHT-REVIEW.md`.
