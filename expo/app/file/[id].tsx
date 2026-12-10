@@ -19,6 +19,7 @@ import {
   acgmeCaseStore,
   acgmeSiteStore,
   filingStore,
+  preferencesStore,
   useStore,
 } from "../../services/data";
 import { caseProblems } from "../../content/acgme/caseModel";
@@ -55,6 +56,12 @@ import { copyFields } from "../../content/acgme/structure";
 import MatchCardView from "../../features/filing/MatchCardView";
 import CopyFields from "../../features/filing/CopyFields";
 import { feel } from "../../services/haptics";
+import {
+  authenticate,
+  deviceCanLock,
+  lastDeviceAuthAt,
+} from "../../services/deviceAuth";
+import { filingNeedsAuth, lockSetting } from "../../content/appLock";
 import AcgmeTab, {
   AcgmeTabHandle,
   webViewAvailable,
@@ -81,6 +88,28 @@ export default function FileCase() {
   const [flow, setFlow] = useState<Flow>(startFlow());
   const [url, setUrl] = useState("");
   const [showPage, setShowPage] = useState(true);
+  // L-20: with the app lock off, ACGME's page and Submit ask for Face ID (or the passcode) first.
+  const { data: prefs } = useStore(preferencesStore);
+  const lock = lockSetting(prefs);
+  const [canLock, setCanLock] = useState<boolean | null>(null);
+  const [authAt, setAuthAt] = useState(lastDeviceAuthAt());
+  React.useEffect(() => {
+    void deviceCanLock().then(setCanLock);
+  }, []);
+  const guarded = () =>
+    !lock.on &&
+    (canLock === null ||
+      filingNeedsAuth({
+        setting: lock,
+        deviceCanLock: canLock,
+        lastAuthAt: authAt,
+        now: Date.now(),
+      }));
+  const confirmIdentity = async () => {
+    const ok = await authenticate("File to ACGME");
+    if (ok) setAuthAt(lastDeviceAuthAt());
+    return ok;
+  };
   const c = cases.find((x) => x.caseId === id);
   const intended = useMemo(() => (c ? intendedValues(c) : []), [c]);
 
@@ -134,8 +163,9 @@ export default function FileCase() {
   const onList = canInjectFill(url, site, "list");
   const next = readyToFile(cases, states).filter((x) => x.caseId !== c.caseId);
 
-  const submit = () => {
+  const submit = async () => {
     if (!flow.card) return;
+    if (guarded() && !(await confirmIdentity())) return;
     const confirmation = confirmationFor(c.caseId, intended, flow.card);
     const script = buildSubmitScript(
       fieldMap,
@@ -277,9 +307,21 @@ export default function FileCase() {
             title={showPage ? "Hide ACGME's page" : "Show ACGME's page"}
             onPress={() => setShowPage(!showPage)}
           />
+          {guarded() ? (
+            <Card tone="blue">
+              <Txt size={14}>
+                The app lock is off, so Gas asks before it shows your ACGME
+                account.
+              </Txt>
+              <Button
+                title="Confirm with Face ID"
+                onPress={() => void confirmIdentity()}
+              />
+            </Card>
+          ) : null}
           <AcgmeTab
             ref={tab}
-            visible={showPage}
+            visible={showPage && !guarded()}
             height={560}
             onUrl={setUrl}
             onLoaded={(u) => {

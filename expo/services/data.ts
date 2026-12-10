@@ -1,4 +1,5 @@
 import { AttendingPrefs, isAttendingPrefs } from "../content/attendingPrefs";
+import { isLockAfter, LockAfter } from "../content/appLock";
 import { isUseMode, type UseMode } from "../content/useModes";
 import { isTrash, Trashed } from "../content/acgme/trash";
 import { isTargets, Targets } from "../content/acgme/targets";
@@ -174,6 +175,10 @@ export interface Preferences {
   residencyYears?: "3" | "4";
   /** B-12: haptics on log and save. Absent means on (iOS still silences them when System Haptics is off). */
   haptics?: "on" | "off";
+  /** B-14: Face ID app lock. Absent means on (content/appLock.ts). */
+  appLock?: "on" | "off";
+  /** B-14: how long Gas may stay in the background before it locks. Absent means 5 minutes. */
+  lockAfter?: LockAfter;
   /** D-36: when the resident last exported cases (ISO time). */
   lastExportAt?: string;
   role: "resident" | "attending";
@@ -215,6 +220,8 @@ export const preferencesStore = new Store<Preferences>(
       (p.residencyYears === undefined ||
         ["3", "4"].includes(p.residencyYears)) &&
       (p.haptics === undefined || ["on", "off"].includes(p.haptics)) &&
+      (p.appLock === undefined || ["on", "off"].includes(p.appLock)) &&
+      (p.lockAfter === undefined || isLockAfter(p.lockAfter)) &&
       (p.lastExportAt === undefined || typeof p.lastExportAt === "string") &&
       ["resident", "attending"].includes(p.role) &&
       ["quick", "learn"].includes(p.mode) &&
