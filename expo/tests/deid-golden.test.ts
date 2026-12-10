@@ -80,16 +80,30 @@ test("E-03e inner-capital names (McDonald, O'Brien, DeShawn, McKenzie, D'Angelo)
 });
 
 // 6 Dec 2026: identifier cues must end their word ("finger" is not FIN): 129 -> 77 on the library text.
-test("E-03b false positives on Gas's own clinical text stay at or below the measured 77", () => {
-  let flagged = 0;
+// L-19 (103rd run): 77 -> 82. The 5 new spans are month-year dates in citation lines ("label revised June 2026",
+// "March 2026", "to August 2010"), which Safe Harbor counts as date elements; names and every other kind stay at 77.
+test("E-03b false positives on Gas's own clinical text stay at or below the measured 82, and no new kind", () => {
+  let flagged = 0,
+    monthYear = 0;
   for (const e of catalog)
     for (const t of [
       e.summary,
       ...e.quick.map((q) => q.body),
       ...e.learn.map((l) => l.body),
     ])
-      flagged += findIdentifiers(t).length;
-  assert.ok(flagged <= 77, `library text flagged ${flagged} spans`);
+      for (const f of findIdentifiers(t)) {
+        flagged++;
+        if (
+          f.type === "DATE" &&
+          /^[A-Z][a-z]+\.?,?\s+(?:19|20)\d{2}$/.test(f.text)
+        )
+          monthYear++;
+      }
+  assert.ok(flagged <= 82, `library text flagged ${flagged} spans`);
+  assert.ok(
+    flagged - monthYear <= 77,
+    `library text flagged ${flagged - monthYear} spans that are not month-year`,
+  );
 });
 
 test("identifier cues must end their word: 'finger' and 'encountered' are not identifiers, 'MRN12345' still is", () => {
@@ -147,13 +161,43 @@ test("L-18: the probes from the 7 Dec security pass are removed whole", () => {
 // utils/deidentify.ts score 24 of 24 here and keep both earlier L-18 sets whole.
 test("L-18 second held-out set: Last, First, capitals and lower case after every cue; clinical lines stay", () => {
   const set: { keepNames: string[]; snippets: DeidSnippet[] } = JSON.parse(
-    fs.readFileSync(path.join(__dirname, "fixtures", "deid-l18-b.json"), "utf8"),
+    fs.readFileSync(
+      path.join(__dirname, "fixtures", "deid-l18-b.json"),
+      "utf8",
+    ),
   );
   const r = evaluateDeid(set.snippets, set.keepNames);
   assert.equal(r.identifiers, 24);
   assert.equal(r.caught, 24, JSON.stringify(r.missed));
   assert.equal(r.falsePositives.length, 0, JSON.stringify(r.falsePositives));
-  assert.deepEqual(findIdentifiers("MS: keep the rate slow. MR: maintain preload."), []);
-  assert.deepEqual(findIdentifiers("Keep the patient anesthetized while the splint goes on."), []);
-  assert.deepEqual(findIdentifiers("Vaginal delivery, high risk, preeclampsia, 35 year old ASA 3"), []);
+  assert.deepEqual(
+    findIdentifiers("MS: keep the rate slow. MR: maintain preload."),
+    [],
+  );
+  assert.deepEqual(
+    findIdentifiers("Keep the patient anesthetized while the splint goes on."),
+    [],
+  );
+  assert.deepEqual(
+    findIdentifiers(
+      "Vaginal delivery, high risk, preeclampsia, 35 year old ASA 3",
+    ),
+    [],
+  );
+});
+
+// L-19 (103rd run, P-07 medium): written and committed before the rule change (73729c6); first run 5 of 22.
+test("L-19 dates without a year, month-year, facilities, initials, vehicle and device numbers; clinical fractions stay", () => {
+  const set: { keepNames: string[]; snippets: DeidSnippet[] } = JSON.parse(
+    fs.readFileSync(path.join(__dirname, "fixtures", "deid-l19.json"), "utf8"),
+  );
+  const r = evaluateDeid(set.snippets, set.keepNames);
+  assert.equal(r.identifiers, 22);
+  assert.equal(r.caught, 22, JSON.stringify(r.missed));
+  assert.equal(r.falsePositives.length, 0, JSON.stringify(r.falsePositives));
+  // A full date stays one finding (the month-year rule must not take its tail).
+  assert.deepEqual(
+    findIdentifiers("DOB 06/02/1977").map((f) => f.text),
+    ["DOB 06/02/1977"],
+  );
 });

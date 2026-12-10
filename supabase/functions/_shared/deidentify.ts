@@ -55,12 +55,21 @@ const patterns: [IdentifierType, RegExp][] = [
     // The cue must end its word: "finger" is not FIN, "encountered" is not Encounter; "MRN12345" still matches.
     /\b(?:MRN|MR#|FIN|CSN|Acct|Account|Encounter|SSN|Medicaid|Medicare|Policy|Member ID|NPI)(?![a-z])\s*(?:no\.?|number|#)?\s*[:#]?\s*[A-Z0-9-]{3,}/gi,
   ],
+  // L-19: vehicle plates and device serial numbers after their label, which stays ("license plate [ID]", "SN: [ID]").
+  [
+    "ID",
+    /(?<=\b(?:(?:licen[cs]e\s+)?plate|serial|S\/N|SN)(?:\s+(?:no\.?|number|#))?\s*[:#]?\s*)(?=[A-Z0-9-]*\d)[A-Z0-9][A-Z0-9-]{3,}\b/g,
+  ],
   // Contacts
   ["CONTACT", /\b[\w.+-]+@[\w-]+\.[\w.-]+\b/g],
   ["CONTACT", /\bhttps?:\/\/\S+|\bwww\.\S+/gi],
   ["CONTACT", /\b(?:\d{1,3}\.){3}\d{1,3}\b/g],
   ["CONTACT", /(?:\+?1[\s.-]?)?\(?\b\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b/g],
   // Dates (every element except a year alone)
+  // L-19: month and year ("12/2026", "03/2025", "Dec 2024", "March 2026"); a year alone stays.
+  // Not the tail of a full date ("06/02/1977" is matched whole below).
+  ["DATE", /(?<![\d/])\b(?:0?[1-9]|1[0-2])\/(?:19|20)\d{2}\b(?!\/)/g],
+  ["DATE", new RegExp(`\\b${MONTHS}\\.?,?\\s+(?:19|20)\\d{2}\\b`, "g")],
   [
     "DATE",
     /\b(?:0?[1-9]|1[0-2])[/-](?:0?[1-9]|[12]\d|3[01])[/-](?:\d{4}|\d{2})\b/g,
@@ -84,6 +93,12 @@ const patterns: [IdentifierType, RegExp][] = [
   [
     "AGE>89",
     /\b(?:9\d|1[0-4]\d)\s*(?:-?\s*(?:years?|yrs?|y)\s*-?\s*old|y\/?o|yo)\b/gi,
+  ],
+  // L-19: a named hospital or clinic ("Springfield General Hospital", "St. Agnes Hospital", "Lakeview Health Clinic");
+  // the town in its name is a place smaller than a state.
+  [
+    "PLACE",
+    /\b(?:St\.?\s+)?(?:[A-Z][a-z]+(?:['’]s)?\s+){1,4}(?:Hospital|Medical Cent(?:er|re)|Health Cent(?:er|re)|Clinic|Infirmary|Health System)\b/g,
   ],
   // Places: street addresses, ZIP after a state or label
   [
@@ -145,6 +160,21 @@ const patterns: [IdentifierType, RegExp][] = [
       `\\b${NOT_TITLE}${NW}(?:\\s+${NW}){0,2}(?=\\s*\\((?:DOB|D\\.O\\.B|MRN))`,
       "g",
     ),
+  ],
+  // L-19: initials before an age and sex ("J.S. 45M", "pt K.M., 62F") or after a title or "pt" ("Mr. T. 80M",
+  // "patient JS 45M"); "M.D." in a sentence stays.
+  [
+    "NAME",
+    /\b(?:[A-Z]\.\s?){1,3}(?=,?\s+\d{1,3}\s?(?:[MFmf]|yo|y\/o|years?[- ]old)\b)/g,
+  ],
+  [
+    "NAME",
+    /(?<=\b(?:[Pp]t|[Pp]atient|[Nn]ame|Mr|Mrs|Ms|Miss|Mx|Dr)\.?\s*[:=-]?\s*)(?:(?:[A-Z]\.\s?){1,3}|[A-Z]{2,3}(?=,?\s+\d{1,3}\s?(?:[MFmf]|yo|y\/o)\b))/g,
+  ],
+  // L-19: the date words in any letter case ("DOS 3/4", "Surgery date 6/9").
+  [
+    "DATE",
+    /(?<=\b(?:dos|date of surgery|surgery date|date|surgery|op|scheduled|admitted|discharged|seen)\s*:?\s+)(?:0?[1-9]|1[0-2])\/(?:0?[1-9]|[12]\d|3[01])\b(?!\/)/gi,
   ],
   // Month/day without a year after an event word ("on 3/14", "moved to 4/15", "Admitted 10/02"); a bare "4/4" or "1/2"
   // stays, since those are usually clinical (train-of-four, half-normal saline).
