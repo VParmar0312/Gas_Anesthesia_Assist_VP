@@ -29,12 +29,7 @@ import { parseSubmitMessage } from "./submitGate";
 import { structureProblems } from "./structure";
 
 export type FlowStep =
-  | "open"
-  | "checking"
-  | "unhealthy"
-  | "filled"
-  | "submitted"
-  | "filed";
+  "open" | "checking" | "unhealthy" | "filled" | "submitted" | "filed";
 
 export type Flow = {
   step: FlowStep;
@@ -69,7 +64,10 @@ const out = (flow: Flow, effects: Effect[] = []) => ({ flow, effects });
 /** A page finished loading in the ACGME tab: check a known form, or read a known list after Submit. */
 export function onPageLoaded(ctx: FlowContext, flow: Flow, url: string) {
   const site = siteWith(ctx.learned, ctx.base);
-  if ((flow.step === "open" || flow.step === "filled") && canInjectFill(url, site, "entry"))
+  if (
+    (flow.step === "open" || flow.step === "filled") &&
+    canInjectFill(url, site, "entry")
+  )
     return out({ step: "checking" }, [
       { type: "inject", script: buildStructureScript(ctx.map, site) },
     ]);
@@ -93,7 +91,12 @@ export function learnPage(
       ? buildStructureScript(ctx.map, trial)
       : buildListReadScript(ctx.map, trial);
   return out(
-    { ...flow, step: kind === "entry" ? "checking" : flow.step, learning: { kind, path }, note: undefined },
+    {
+      ...flow,
+      step: kind === "entry" ? "checking" : flow.step,
+      learning: { kind, path },
+      note: undefined,
+    },
     [{ type: "inject", script }],
   );
 }
@@ -106,10 +109,12 @@ export function readAgain(ctx: FlowContext) {
   ]);
 }
 
-const refusedNote = (reason: "path" | "password-field") =>
-  reason === "password-field"
-    ? "This page has a password field, so Gas does nothing on it. Sign in, then open the case entry form."
-    : "This is not the case entry form Gas knows. Open the form, then tap \"This is the case entry form\".";
+const refusedNote = (reason: "host" | "path" | "password-field") =>
+  reason === "host"
+    ? "This page is not on the ACGME site, so Gas does nothing on it. Open the case entry form on ACGME."
+    : reason === "password-field"
+      ? "This page has a password field, so Gas does nothing on it. Sign in, then open the case entry form."
+      : 'This is not the case entry form Gas knows. Open the form, then tap "This is the case entry form".';
 
 /** A message from the ACGME tab. */
 export function onTabMessage(ctx: FlowContext, flow: Flow, data: string) {
@@ -127,20 +132,31 @@ export function onTabMessage(ctx: FlowContext, flow: Flow, data: string) {
         ctx.now,
       );
       if (!r.ok) return out({ step: "unhealthy", problems: r.problems });
-      return out({ step: "checking", note: "Gas will fill this form from now on." }, [
-        { type: "learned", learned: r.learned },
-        {
-          type: "inject",
-          script: buildFillScript(ctx.map, ctx.intended, siteWith(r.learned, ctx.base)),
-        },
-      ]);
+      return out(
+        { step: "checking", note: "Gas will fill this form from now on." },
+        [
+          { type: "learned", learned: r.learned },
+          {
+            type: "inject",
+            script: buildFillScript(
+              ctx.map,
+              ctx.intended,
+              siteWith(r.learned, ctx.base),
+            ),
+          },
+        ],
+      );
     }
     const problems = structureProblems(ctx.map, ctx.c.kind, structure.fields);
     if (problems.length) return out({ step: "unhealthy", problems });
     return out({ step: "checking" }, [
       {
         type: "inject",
-        script: buildFillScript(ctx.map, ctx.intended, siteWith(ctx.learned, ctx.base)),
+        script: buildFillScript(
+          ctx.map,
+          ctx.intended,
+          siteWith(ctx.learned, ctx.base),
+        ),
       },
     ]);
   }
@@ -191,7 +207,12 @@ export function onTabMessage(ctx: FlowContext, flow: Flow, data: string) {
     if (list.type === "refused")
       return out({ ...flowNext, note: refusedNote(list.reason) });
     if (flow.learning?.kind === "list") {
-      const l = learnList(ctx.learned, flow.learning.path, list.tableFound, ctx.now);
+      const l = learnList(
+        ctx.learned,
+        flow.learning.path,
+        list.tableFound,
+        ctx.now,
+      );
       if (!l)
         return out({
           ...flowNext,
@@ -211,7 +232,11 @@ export function onTabMessage(ctx: FlowContext, flow: Flow, data: string) {
         },
       });
     flowNext = found
-      ? { step: "filed", acgmeCaseNumber: found, note: `Filed: ACGME case ${found}.` }
+      ? {
+          step: "filed",
+          acgmeCaseNumber: found,
+          note: `Filed: ACGME case ${found}.`,
+        }
       : {
           ...flowNext,
           note: `${ctx.c.caseId} is not on this list yet. Wait a moment, then tap Check again.`,

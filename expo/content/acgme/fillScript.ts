@@ -58,7 +58,7 @@ export function canInjectFill(
 
 /** What the script posts back to Gas. */
 export type FillMessage =
-  | { type: "refused"; reason: "path" | "password-field" }
+  | { type: "refused"; reason: "host" | "path" | "password-field" }
   | {
       type: "filled";
       mapVersion: number;
@@ -76,7 +76,9 @@ export function parseFillMessage(data: string): FillMessage | null {
     const m = JSON.parse(data);
     if (
       m?.type === "refused" &&
-      (m.reason === "path" || m.reason === "password-field")
+      (m.reason === "host" ||
+        m.reason === "path" ||
+        m.reason === "password-field")
     )
       return m;
     if (
@@ -149,15 +151,32 @@ export const HELPERS = String.raw`
   };
 `;
 
-/** The guard every injected script starts with: right path, and never a page with a password field. */
-const GUARDS = String.raw`
+/**
+ * L-21: the host and scheme, checked inside the page as well as by `canInjectFill` before injection, so a script that
+ * reaches another page (a redirect between the check and the injection) does nothing there. Every script takes this
+ * as its last argument (`whereArg`).
+ */
+const OFF_SITE = String.raw`(!where || where.hosts.indexOf(String(location.hostname).toLowerCase()) < 0 || !(location.protocol === "https:" || (where.http === true && location.protocol === "http:")))`;
+export const HOST_GUARD = `\n  if ${OFF_SITE} return post({ type: "refused", reason: "host" });`;
+
+/** The page an injected script may act on: the site's hosts, lower case, and whether plain http is allowed (tests). */
+export const whereArg = (site: FillSite) =>
+  JSON.stringify({
+    hosts: site.hosts.map((h) => h.toLowerCase()),
+    http: site.allowHttp === true,
+  });
+
+/** The guard every injected script starts with: right host, right path, and never a page with a password field. */
+const GUARDS =
+  HOST_GUARD +
+  String.raw`
   if (entryPaths.indexOf(location.pathname) < 0) return post({ type: "refused", reason: "path" });
   if (document.querySelector('input[type="password"]')) return post({ type: "refused", reason: "password-field" });
 `;
 
 const SCRIPT =
   String.raw`
-(function (payload, entryPaths) {` +
+(function (payload, entryPaths, where) {` +
   HELPERS +
   GUARDS +
   String.raw`
@@ -219,11 +238,15 @@ export function buildFillScript(
       action,
     })),
   };
-  return `${SCRIPT}(${JSON.stringify(payload)}, ${JSON.stringify(site.entryPaths)});\ntrue;`;
+  return `${SCRIPT}(${JSON.stringify(payload)}, ${JSON.stringify(site.entryPaths)}, ${whereArg(site)});\ntrue;`;
 }
 
-const SHOW = String.raw`
-(function (label, entryPaths) {
+const SHOW =
+  String.raw`
+(function (label, entryPaths, where) {
+  if ` +
+  OFF_SITE +
+  String.raw` return;
   if (entryPaths.indexOf(location.pathname) < 0) return;
   if (document.querySelector('input[type="password"]')) return;
   var norm = function (s) { return (s || "").replace(/\s+/g, " ").trim(); };
@@ -241,22 +264,25 @@ const SHOW = String.raw`
 
 /** D-24 "Show me": scroll the ACGME page to one field and outline it. Same path and password guards as the fill. */
 export function buildShowScript(label: string, site: FillSite): string {
-  return `${SHOW}(${JSON.stringify(label)}, ${JSON.stringify(site.entryPaths)});\ntrue;`;
+  return `${SHOW}(${JSON.stringify(label)}, ${JSON.stringify(site.entryPaths)}, ${whereArg(site)});\ntrue;`;
 }
 
 /** D-25: one row of the resident's ACGME case list, by column header. */
 export type ListRow = { caseNumber: string; cells: Record<string, string> };
 export type ListMessage =
-  | { type: "refused"; reason: "path" | "password-field" }
+  | { type: "refused"; reason: "host" | "path" | "password-field" }
   | { type: "list"; mapVersion: number; rows: ListRow[]; tableFound: boolean };
 
-const LIST = String.raw`
-(function (cols, listPaths, mapVersion) {
+const LIST =
+  String.raw`
+(function (cols, listPaths, mapVersion, where) {
   var post = function (m) {
     var s = JSON.stringify(m);
     if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(s);
     else if (window.__gasBridge) window.__gasBridge(s);
-  };
+  };` +
+  HOST_GUARD +
+  String.raw`
   if (listPaths.indexOf(location.pathname) < 0) return post({ type: "refused", reason: "path" });
   if (document.querySelector('input[type="password"]')) return post({ type: "refused", reason: "password-field" });
   var norm = function (s) { return (s || "").replace(/\s+/g, " ").trim(); };
@@ -282,7 +308,7 @@ const LIST = String.raw`
 
 /** D-25: the script that reads the resident's case list after Submit. Read only; same guards as the fill. */
 export function buildListReadScript(map: FieldMap, site: FillSite): string {
-  return `${LIST}(${JSON.stringify(map.list)}, ${JSON.stringify(site.listPaths ?? [])}, ${map.version});\ntrue;`;
+  return `${LIST}(${JSON.stringify(map.list)}, ${JSON.stringify(site.listPaths ?? [])}, ${map.version}, ${whereArg(site)});\ntrue;`;
 }
 
 /** Parse a list message strictly; rows with anything but strings are dropped. */
@@ -291,7 +317,9 @@ export function parseListMessage(data: string): ListMessage | null {
     const m = JSON.parse(data);
     if (
       m?.type === "refused" &&
-      (m.reason === "path" || m.reason === "password-field")
+      (m.reason === "host" ||
+        m.reason === "path" ||
+        m.reason === "password-field")
     )
       return m;
     if (
@@ -329,7 +357,7 @@ export type FieldShape = {
   options: string[] | null;
 };
 export type StructureMessage =
-  | { type: "refused"; reason: "path" | "password-field" }
+  | { type: "refused"; reason: "host" | "path" | "password-field" }
   | {
       type: "structure";
       mapVersion: number;
@@ -338,7 +366,7 @@ export type StructureMessage =
 
 const STRUCTURE =
   String.raw`
-(function (fields, entryPaths, mapVersion) {` +
+(function (fields, entryPaths, mapVersion, where) {` +
   HELPERS +
   GUARDS +
   String.raw`
@@ -368,7 +396,7 @@ const STRUCTURE =
 /** D-27: the read-only structure check, run before any fill (ADR-001 §3.4, §5). Same guards as the fill. */
 export function buildStructureScript(map: FieldMap, site: FillSite): string {
   const fields = map.fields.map(({ id, label, type }) => ({ id, label, type }));
-  return `${STRUCTURE}(${JSON.stringify(fields)}, ${JSON.stringify(site.entryPaths)}, ${map.version});\ntrue;`;
+  return `${STRUCTURE}(${JSON.stringify(fields)}, ${JSON.stringify(site.entryPaths)}, ${map.version}, ${whereArg(site)});\ntrue;`;
 }
 
 export function parseStructureMessage(data: string): StructureMessage | null {
@@ -376,7 +404,9 @@ export function parseStructureMessage(data: string): StructureMessage | null {
     const m = JSON.parse(data);
     if (
       m?.type === "refused" &&
-      (m.reason === "path" || m.reason === "password-field")
+      (m.reason === "host" ||
+        m.reason === "path" ||
+        m.reason === "password-field")
     )
       return m;
     if (

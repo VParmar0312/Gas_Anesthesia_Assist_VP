@@ -5,7 +5,7 @@
  * it on the match card; otherwise it stops and reports which fields changed.
  */
 import { FieldMap, Intended } from "./fieldmap";
-import { HELPERS, FillSite } from "./fillScript";
+import { HELPERS, HOST_GUARD, FillSite, whereArg } from "./fillScript";
 import { fingerprint } from "./filingStatus";
 import { MatchCard } from "./matchCard";
 
@@ -28,14 +28,15 @@ export const confirmationFor = (
 });
 
 export type SubmitMessage =
-  | { type: "refused"; reason: "path" | "password-field" }
+  | { type: "refused"; reason: "host" | "path" | "password-field" }
   | { type: "submitClicked"; mapVersion: number }
   | { type: "submitStopped"; differs: string[]; reason: "changed" | "button" };
 
 const SUBMIT =
   String.raw`
-(function (expected, entryPaths, mapVersion) {` +
+(function (expected, entryPaths, mapVersion, where) {` +
   HELPERS +
+  HOST_GUARD +
   String.raw`
   if (entryPaths.indexOf(location.pathname) < 0) return post({ type: "refused", reason: "path" });
   if (document.querySelector('input[type="password"]')) return post({ type: "refused", reason: "password-field" });
@@ -81,7 +82,7 @@ export function buildSubmitScript(
     type,
     value: seen.get(id) ?? null,
   }));
-  return `${SUBMIT}(${JSON.stringify(expected)}, ${JSON.stringify(site.entryPaths)}, ${map.version});\ntrue;`;
+  return `${SUBMIT}(${JSON.stringify(expected)}, ${JSON.stringify(site.entryPaths)}, ${map.version}, ${whereArg(site)});\ntrue;`;
 }
 
 export function parseSubmitMessage(data: string): SubmitMessage | null {
@@ -89,7 +90,9 @@ export function parseSubmitMessage(data: string): SubmitMessage | null {
     const m = JSON.parse(data);
     if (
       m?.type === "refused" &&
-      (m.reason === "path" || m.reason === "password-field")
+      (m.reason === "host" ||
+        m.reason === "path" ||
+        m.reason === "password-field")
     )
       return m;
     if (m?.type === "submitClicked" && typeof m.mapVersion === "number")

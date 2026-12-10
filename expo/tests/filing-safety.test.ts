@@ -4,6 +4,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import vm from "node:vm";
 import { fieldMap, intendedValues } from "../content/acgme/fieldmap";
 import {
   buildFillScript,
@@ -11,10 +12,14 @@ import {
   buildShowScript,
   canInjectFill,
   liveSite,
+  parseFillMessage,
+  parseListMessage,
+  parseStructureMessage,
 } from "../content/acgme/fillScript";
 import {
   buildSubmitScript,
   confirmationFor,
+  parseSubmitMessage,
 } from "../content/acgme/submitGate";
 import { matchCard } from "../content/acgme/matchCard";
 import { AcgmeCase } from "../content/acgme/caseModel";
@@ -107,4 +112,76 @@ test("only form values reach the page: no private label, note, tag or complicati
     "Awareness",
   ])
     assert.ok(!s.includes(secret), secret);
+});
+
+/**
+ * L-21: run each script against a stand-in page (Node vm, no browser) at a URL of our choosing. The page has the
+ * right path and no password field, so only the host and scheme decide. Synthetic page only.
+ */
+function runAt(script: string, url: string) {
+  const u = new URL(url);
+  const posted: unknown[] = [];
+  let touched = 0;
+  const page = {
+    location: {
+      hostname: u.hostname,
+      protocol: u.protocol,
+      pathname: u.pathname,
+    },
+    document: {
+      querySelector: () => null,
+      querySelectorAll: () => {
+        touched++;
+        return [];
+      },
+    },
+    window: {
+      ReactNativeWebView: {
+        postMessage: (s: string) => posted.push(JSON.parse(s)),
+      },
+    },
+    setTimeout: () => 0,
+  };
+  vm.runInNewContext(script, page);
+  return { posted, touched };
+}
+
+test("L-21: every script refuses, before touching the page, when the page is on another host or scheme", () => {
+  for (const [name, s] of Object.entries(scripts)) {
+    const path = name === "list" ? "/list" : "/entry";
+    for (const url of [
+      `https://evil.test${path}`,
+      `https://x.test.evil.test${path}`,
+      `http://x.test${path}`,
+    ]) {
+      const r = runAt(s, url);
+      assert.equal(r.touched, 0, `${name} read the page at ${url}`);
+      assert.deepEqual(
+        r.posted,
+        name === "show" ? [] : [{ type: "refused", reason: "host" }],
+        `${name} at ${url}`,
+      );
+    }
+    // The same script on its own host and path gets past the host guard (it reads the page or reports on it).
+    const ok = runAt(s, `https://X.TEST${path}`);
+    assert.ok(
+      !ok.posted.some((m) => (m as { reason?: string }).reason === "host"),
+      `${name} refused its own host`,
+    );
+  }
+});
+
+test("L-21: the host refusal is understood by every parser and the screen explains it", () => {
+  const m = JSON.stringify({ type: "refused", reason: "host" });
+  assert.deepEqual(parseFillMessage(m), { type: "refused", reason: "host" });
+  assert.deepEqual(parseListMessage(m), { type: "refused", reason: "host" });
+  assert.deepEqual(parseStructureMessage(m), {
+    type: "refused",
+    reason: "host",
+  });
+  assert.deepEqual(parseSubmitMessage(m), { type: "refused", reason: "host" });
+  assert.equal(
+    parseFillMessage(JSON.stringify({ type: "refused", reason: "other" })),
+    null,
+  );
 });
