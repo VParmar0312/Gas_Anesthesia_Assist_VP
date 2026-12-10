@@ -14,6 +14,11 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ---
 
+## New, 10 December 2026 (107th run): two more checklist differences settled (M-18)
+
+- **No decision needed.** Lumbar fusion now shows the view Gas follows on blood pressure (avoid MAP falls over 20%; deliberate hypotension only when essential, ASA 2019 advisory) and on spinal anesthesia (reasonable for one- to three-level lumbar surgery; two meta-analyses, mostly nonrandomized). 71 of 95 differences settled. Row 194 of `ops/TESTFLIGHT-REVIEW.md`.
+- **Still waiting on you:** C-22e (Mac deploy command, 103rd-run section) and GAS2-31 (c) (104th-run section).
+
 ## New, 10 December 2026 (106th run): seven more checklist differences settled (M-18)
 
 - **No decision needed.** Under D-52 the app now shows the view Gas follows on 69 of 95 differences (was 62): fascia iliaca volume (two checklists), tonsillectomy admission, carotid sinus bradycardia, checking the cords after thyroidectomy, the block for a local hernia repair, and the cataract topical regimen. Each cites the book it follows and PubMed papers; checklist items are unchanged. An attending may want to look at the fascia iliaca view, which rests on two cadaver studies, not a clinical trial (`ops/TESTFLIGHT-REVIEW.md` row 193).
