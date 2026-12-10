@@ -14,6 +14,11 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ---
 
+## New, 10 December 2026 (103rd run): more kinds of identifier removed; one command for the server (L-19, C-22e)
+
+- **What changed:** before anything leaves the phone, Gas now also removes dates without a year after a date word ("DOS 3/4"), month and year ("12/2026"), named hospitals and clinics, initials ("J.S. 45M") and plate or serial numbers. Clinical fractions stay ("TOF 3/4", "BP 120/80"). Measured on a new set written before the change: 5 of 22, then 22 of 22, with no clinical line flagged. TestFlight review row 189.
+- **One command, when you are at the Mac (optional, about 1 minute):** the gas-dev server's own second check still runs the older rules, because the connector deploy failed from the cloud session. From the repository root, run `supabase functions deploy case-build --project-ref ahcrfvhhxblbvpfqkjov --no-verify-jwt`. If you do nothing, the phone still removes identifiers first, and a later session retries the deploy.
+
 ## New, 10 December 2026 (102nd run): Gas now locks your cases with Face ID (B-14)
 
 - **What changed:** an app lock, on by default (5 minutes), because the ACGME sign-in stays on the phone (D-50). It

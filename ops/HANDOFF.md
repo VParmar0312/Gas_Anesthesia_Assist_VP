@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-10, 102nd run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-10, 103rd run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -45,6 +45,8 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 (`ops/audits/2026-12-07-plugin-audit.md`). New rows: B-37–B-42 (performance; before numbers in each row), L-18–L-26
 (security; high: L-18 de-identifier name shapes, L-20 app lock before the persistent ACGME session). Review notes in
 `ops/THREAT-MODEL.md` §5. Rerun `ops/prompts/PLUGIN-AUDIT.md` in a new session once the plugins show.
+
+**103rd run (10 Dec; no owner input, no feedback issues; branch `claude/kind-galileo-r1lt00` from `main` 3cebeec; starting checks all matched):** L-19 done. A held-out set (`tests/fixtures/deid-l19.json`, 22 identifiers, 18 clinical lines) was committed before any rule (73729c6) and scored 5 of 22. The new rules (f4fb6b9) cover: dates without a year after a date word in any case ("DOS 3/4"), month and year ("12/2026", "March 2026"), named hospitals and clinics, initials before an age or after a cue ("J.S. 45M", "pt K.M."), and plate and serial numbers after their label. They now score 22/22 with 0 false positives. "TOF 3/4", "1/2 NS", "BP 120/80", "Strength 5/5" and "M.D." stay. E-03 is 252/252, board 42/41, plans and held-out sets unchanged. Library spans went from 77 to 82: the 5 new ones are month-year dates in citations ("June 2026", "August 2010"), allowed in tests/deid-golden.test.ts, with everything else held at 77. L-19a added: bare town and county names need a place list or NLTagger. C-22e is blocked: the connector deploy failed three times because the tool call arrived as unparsable JSON. gas-dev still runs v5, so its server recheck lacks L-18 and L-19; the device still removes identifiers first. **Lesson:** a connector call carrying more than about 30 KB of escaped code fails from this session. To shrink one, bundle with `expo/node_modules/.bin/esbuild supabase/functions/case-build/index.ts --bundle --format=esm --platform=neutral --minify-whitespace --minify-syntax --external:'npm:*'`, which gives 31 KB with identical findings. Otherwise deploy from the Mac with the CLI.
 
 **102nd run, second session (10-11 Dec, branch `claude/kind-galileo-r1lt00`):** two sessions ran the same prompt at once and both built B-14, L-20, W-15 and L-18. This one merged `main` (02d9844) and kept `main`'s lock, weekly review and documents. It kept one thing of its own: its de-identifier rules. Its L-18 set (`tests/fixtures/deid-l18-b.json`, 24 names, 14 clinical lines) was written without sight of `main`'s rules, which scored 18 of 24 with 1 false positive on it. They missed "Lindgren, Sofia" after "Pt:", "Mr. OYELARAN", "Mrs. HALVORSEN", "patient maria garcia", "pt kofi mensah is NPO" and "ms. ingrid solberg", and flagged "patient states nausea". The kept rules score 18/18, 12/12 and 24/24 on the three L-18 sets with 0 false positives; everything else is unchanged (E-03 252/252, board 42/41, the same 77 library spans, plan and spoken evals). Bare "ms" and "mr" in lower case are not titles (multiple sclerosis, mitral regurgitation). The server copy is regenerated; C-22e still deploys it. W-11 is in progress: its code side is in the build and the rest needs the phone (TESTFLIGHT-REVIEW 188).
 
@@ -266,12 +268,12 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 **Owner side, in progress:** GAS2-20 (Anthropic); GAS2-27 (unlabeled frames); the textbook upload. Do not ask.
 **Content review:** `ops/TESTFLIGHT-REVIEW.md` (169 items).
 
-## 3. Starting checks (expected 2026-12-10, end of the 102nd run)
+## 3. Starting checks (expected 2026-12-10, end of the 103rd run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 802 of 802 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 803 of 803 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 15 of 15 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
@@ -282,7 +284,7 @@ npm run eval:plans -- plan-heldout2.json   # 24 of 24 every field (tuned, E-06j)
 npm run eval:plans -- plan-heldout3.json   # 24 of 24 every field (tuned, E-06l)
 npm run eval:plans -- plan-heldout4.json   # 24 of 24 every field (tuned, E-06n; first run setup 23)
 npm run eval:ai -- --fixture plan-golden.json --limit 52 --replay <saved.json>   # free re-score; a live run costs about $0.02 (D-53: cap with --max-usd, logged in ops/evals/ai-spend.md); case builder (prompt 2026-12-09b) 52/52 every field; plan-heldout.json 24/24
-npm run eval:deid              # 252/252, covered 196/196, 0 false positives
+npm run eval:deid              # 252/252, covered 196/196, 0 false positives (L-19 set tests/fixtures/deid-l19.json 22/22, 0 FP; library spans at most 82, 77 apart from month-year citation dates)
 npm run eval:board             # 42/42 identifiers, 41/41 procedure words (set 1; set 2 34/34, 40/40; set 3 56/56, 47/47 in tests/board-golden.test.ts)
 # negation set (E-06o): tests/negation-golden.test.ts, 24 of 24 all fields (tuned; first run 6 of 24; one answer changed by E-06p)
 # negation held-out set (E-06p): tests/fixtures/negation-heldout.json, 24 of 24 (tuned; first run 6 of 24)
@@ -290,7 +292,7 @@ npm run eval:board             # 42/42 identifiers, 41/41 procedure words (set 1
 npm run readability            # W-14: 645 pages, 13309 blocks, 0 over 40 words (the test fails on any); Y-05 FK grade all 10.5
 # Y-05 lines (repo root, after export; slow, run in the background): node scripts/line-audit.js expo/dist <blocks.json from npm run readability -- --json> <out.json>  # 643 pages: 5,009 of 13,338 over 2 lines
 cd ..
-python3 scripts/ledger.py summary   # 433 / 725 (10 Dec, 102nd run)
+python3 scripts/ledger.py summary   # 434 / 726 (10 Dec, 103rd run)
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
