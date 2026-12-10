@@ -2846,3 +2846,69 @@ sources["lit-klein2001"] = {
   scope:
     "Randomized, 1222 patients with AF over 2 days: TEE-guided cardioversion after a short period of anticoagulation had the same embolic rate as 3 weeks of warfarin first (0.8% vs 0.5%), less bleeding and earlier cardioversion (M-08c, D-52)",
 };
+
+sources["lit-vermeylen2018"] = {
+  id: "lit-vermeylen2018",
+  title:
+    "Vermeylen K, Soetens F, Leunen I, et al. The effect of the volume of supra-inguinal injected solution on the spread of the injectate under the fascia iliaca: a preliminary study. J Anesth 2018;32(6):908–913. PMID 30250982",
+  version: "Vermeylen et al., J Anesth 2018",
+  url: "https://doi.org/10.1007/s00540-018-2558-9",
+  checked: "2026-12-10",
+  scope:
+    "Cadaver CT and dissection, 7 sides: about 40 mL above the inguinal ligament reached the femoral, obturator and lateral femoral cutaneous nerves (M-18, D-52)",
+};
+
+sources["lit-cho2024"] = {
+  id: "lit-cho2024",
+  title:
+    "Cho TH, Jun B, Yang HM, Kim SH. Comparison of dye spread pattern and nerve involvement between suprainguinal and infrainguinal fascia iliaca blocks with different injectate volumes: a cadaveric evaluation. Medicina (Kaunas) 2024;60(9):1391. PMID 39336432",
+  version: "Cho et al., Medicina 2024",
+  url: "https://doi.org/10.3390/medicina60091391",
+  checked: "2026-12-10",
+  scope:
+    "Cadaver, 12 injections: at 30 mL neither approach stained the obturator nerve; 60 mL did so only above the ligament; below it more volume spread only distally (M-18, D-52)",
+};
+
+sources["lit-mitchell2019"] = {
+  id: "lit-mitchell2019",
+  title:
+    "Mitchell RB, Archer SM, Ishman SL, et al. Clinical practice guideline: tonsillectomy in children (update). Otolaryngol Head Neck Surg 2019;160(1 suppl):S1–S42. PMID 30798778",
+  version: "AAO-HNS guideline, 2019",
+  url: "https://doi.org/10.1177/0194599818801757",
+  checked: "2026-12-10",
+  scope:
+    "Overnight inpatient monitoring after tonsillectomy for children under 3 years or with severe OSA (AHI 10 or more, SpO2 nadir under 80%, or both) (M-18, D-52)",
+};
+
+sources["lit-fearn2002"] = {
+  id: "lit-fearn2002",
+  title:
+    "Fearn SJ, Mortimer AJ, Faragher EB, McCollum CN. Carotid sinus nerve blockade during carotid surgery: a randomised controlled trial. Eur J Vasc Endovasc Surg 2002;24(6):480–484. PMID 12443741",
+  version: "Fearn et al., Eur J Vasc Endovasc Surg 2002",
+  url: "https://doi.org/10.1053/ejvs.2002.1779",
+  checked: "2026-12-10",
+  scope:
+    "Double-blind RCT, 80 patients: 5 mL 1% lidocaine at the carotid sinus nerve gave no benefit in treated hypertensives and marginal effects in normotensives (M-18, D-52)",
+};
+
+sources["lit-ajduk2011"] = {
+  id: "lit-ajduk2011",
+  title:
+    "Ajduk M, Tudorić I, Sarlija M, et al. Effect of carotid sinus nerve blockade on hemodynamic stability during carotid endarterectomy under local anesthesia. J Vasc Surg 2011;54(2):386–393. PMID 21658884",
+  version: "Ajduk et al., J Vasc Surg 2011",
+  url: "https://doi.org/10.1016/j.jvs.2011.02.036",
+  checked: "2026-12-10",
+  scope:
+    "RCT, 120 patients: 2 mL 1% lidocaine at the carotid sinus vs saline vs nothing; no difference in blood pressure, heart rate or vasoactive drug use for 12 h (M-18, D-52)",
+};
+
+sources["lit-chandrasekhar2013"] = {
+  id: "lit-chandrasekhar2013",
+  title:
+    "Chandrasekhar SS, Randolph GW, Seidman MD, et al. Clinical practice guideline: improving voice outcomes after thyroid surgery. Otolaryngol Head Neck Surg 2013;148(6 suppl):S1–S37. PMID 23733893",
+  version: "AAO-HNS guideline, 2013",
+  url: "https://doi.org/10.1177/0194599813487301",
+  checked: "2026-12-10",
+  scope:
+    "Examine vocal fold mobility before surgery for impaired voice, invasive cancer or prior neck surgery, and after surgery when the voice changes; tell the anesthesiologist of an abnormal preoperative exam (M-18, D-52)",
+};

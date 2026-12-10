@@ -744,6 +744,11 @@ const tha: CaseChecklist = {
       detail:
         "Hadzic 2e ch 33B: 20–40 mL in the summary and technique, 30–40 mL in the tips; 0.7 mL/kg in children.",
       sources: [H33B],
+      adopted: {
+        text: "30–40 mL, the range in Hadzic's tips; more volume helps only above the inguinal ligament, where about 40 mL is needed to reach the obturator nerve.",
+        why: "Cadaver studies: 40 mL above the ligament reached the femoral, obturator and lateral femoral cutaneous nerves; below it, doubling the volume spread only distally and never stained the obturator nerve.",
+        sources: ["hadzic2-ch33b", "lit-vermeylen2018", "lit-cho2024"],
+      },
     },
     {
       topic: "Which block for the hip",
@@ -952,6 +957,11 @@ const hipFracture: CaseChecklist = {
       detail:
         "Hadzic 2e ch 33B: 20–40 mL in the summary and technique, 30–40 mL in the tips (a large-volume block that depends on spread under the fascia).",
       sources: [H33B],
+      adopted: {
+        text: "30–40 mL, the range in Hadzic's tips; more volume helps only above the inguinal ligament, where about 40 mL is needed to reach the obturator nerve.",
+        why: "Cadaver studies: 40 mL above the ligament reached the femoral, obturator and lateral femoral cutaneous nerves; below it, doubling the volume spread only distally and never stained the obturator nerve.",
+        sources: ["hadzic2-ch33b", "lit-vermeylen2018", "lit-cho2024"],
+      },
     },
     {
       topic: "Intrathecal morphine dose",
@@ -1939,6 +1949,11 @@ const tonsillectomy: CaseChecklist = {
       detail:
         "Jaffe 6e 12.3: severe OSA, children under 2 and those with comorbidity. M&M 7e ch 42: children under 3 may be admitted; sleep apnea and recent infection may call for admission.",
       sources: [J123, MM42],
+      adopted: {
+        text: "Admit for overnight monitoring children under 3, as M&M gives, and those with severe OSA (AHI 10 or more, or an SpO₂ nadir under 80%).",
+        why: "The 2019 AAO-HNS tonsillectomy guideline recommends overnight inpatient monitoring after tonsillectomy for children under 3 years or with severe OSA defined by those polysomnography thresholds.",
+        sources: ["mm7-ch42", "lit-mitchell2019"],
+      },
     },
     {
       topic: "Recent URI",
@@ -2168,6 +2183,11 @@ const cea: CaseChecklist = {
       detail:
         "Jaffe 6e 1.4: the surgeon infiltrates 2–3 mL of 1% plain lidocaine at the bulb. M&M 7e ch 22: treat with atropine; lidocaine infiltration can prevent it, but the infiltration itself can cause bradycardia.",
       sources: [J14, MM22],
+      adopted: {
+        text: "Treat reflex bradycardia with atropine, as M&M gives; routine lidocaine infiltration at the carotid bulb is optional, as it does not steady blood pressure or heart rate.",
+        why: "Two randomized trials (80 and 120 patients) found routine carotid sinus infiltration with 1% lidocaine did not change blood pressure, heart rate or vasoactive drug use during or after endarterectomy.",
+        sources: ["mm7-ch22", "lit-fearn2002", "lit-ajduk2011"],
+      },
     },
     {
       topic: "Indications and risk",
@@ -4932,6 +4952,11 @@ const thyroidectomy: CaseChecklist = {
       detail:
         "Jaffe 6e 7.11: consider checking cord movement before extubation; a spoken “e” shows the cords still move. M&M 7e ch 35: the cords can be seen by laryngoscopy just after a deep extubation, but this is rarely necessary.",
       sources: [J711, MM35],
+      adopted: {
+        text: "Routine laryngoscopy at extubation is rarely needed, as M&M gives; listen to the voice after extubation and have the cords examined if it has changed.",
+        why: "The 2013 AAO-HNS voice guideline asks for a vocal fold examination when the voice changes after thyroid surgery, and before surgery for impaired voice, invasive cancer or prior neck surgery, not routinely.",
+        sources: ["mm7-ch35", "lit-chandrasekhar2013"],
+      },
     },
   ],
 };
