@@ -1,0 +1,384 @@
+{
+ "about": "L-19 (103rd run, P-07 medium): 22 synthetic identifiers (month/day without a year after a date word, month-year, facilities, a city, initials, vehicle and device numbers) and 18 clinical lines with fractions, scores and abbreviations that must stay. Written and committed before the rule change. Invented names and places only.",
+ "keepNames": [
+  "Ada Okafor"
+ ],
+ "snippets": [
+  {
+   "text": "DOS 3/4, lap chole under GETA",
+   "identifiers": [
+    {
+     "type": "DATE",
+     "key": "month-day",
+     "text": "3/4",
+     "start": 4,
+     "end": 7
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "dos 11/22 for TKA",
+   "identifiers": [
+    {
+     "type": "DATE",
+     "key": "month-day",
+     "text": "11/22",
+     "start": 4,
+     "end": 9
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Surgery date 6/9, ASA 2",
+   "identifiers": [
+    {
+     "type": "DATE",
+     "key": "month-day",
+     "text": "6/9",
+     "start": 13,
+     "end": 16
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "seen 12/2026 in preop clinic",
+   "identifiers": [
+    {
+     "type": "DATE",
+     "key": "month-year",
+     "text": "12/2026",
+     "start": 5,
+     "end": 12
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "last cath 03/2025, EF 40%",
+   "identifiers": [
+    {
+     "type": "DATE",
+     "key": "month-year",
+     "text": "03/2025",
+     "start": 10,
+     "end": 17
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "CABG in Dec 2024, now for AVR",
+   "identifiers": [
+    {
+     "type": "DATE",
+     "key": "month-year",
+     "text": "Dec 2024",
+     "start": 8,
+     "end": 16
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "admitted March 2026 with sepsis",
+   "identifiers": [
+    {
+     "type": "DATE",
+     "key": "month-year",
+     "text": "March 2026",
+     "start": 9,
+     "end": 19
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Transferred from Springfield General Hospital for ex-lap",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "facility",
+     "text": "Springfield General Hospital",
+     "start": 17,
+     "end": 45
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "OSH: Riverside Medical Center, intubated en route",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "facility",
+     "text": "Riverside Medical Center",
+     "start": 5,
+     "end": 29
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "came from St. Agnes Hospital ED",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "facility",
+     "text": "St. Agnes Hospital",
+     "start": 10,
+     "end": 28
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "follows at Lakeview Health Clinic for HTN",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "facility",
+     "text": "Lakeview Health Clinic",
+     "start": 11,
+     "end": 33
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "lives in Marshfield, Wisconsin, 50 miles away",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "city",
+     "text": "Marshfield",
+     "start": 9,
+     "end": 19
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "J.S. 45M for lap appy",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "initials",
+     "text": "J.S.",
+     "start": 0,
+     "end": 4
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "pt K.M., 62F, TKA",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "initials",
+     "text": "K.M.",
+     "start": 3,
+     "end": 7
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Pt: R.T.B. 71 M, CABG",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "initials",
+     "text": "R.T.B.",
+     "start": 4,
+     "end": 10
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "patient JS 45M for lap chole",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "initials",
+     "text": "JS",
+     "start": 8,
+     "end": 10
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Mr. T. 80M hip fracture",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "initials",
+     "text": "T.",
+     "start": 4,
+     "end": 6
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "MVC, license plate 7XKD492 noted by EMS",
+   "identifiers": [
+    {
+     "type": "ID",
+     "key": "vehicle",
+     "text": "7XKD492",
+     "start": 19,
+     "end": 26
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "plate ABC-1234, driver of the car",
+   "identifiers": [
+    {
+     "type": "ID",
+     "key": "vehicle",
+     "text": "ABC-1234",
+     "start": 6,
+     "end": 14
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "VIN 1HGCM82633A004352 per police",
+   "identifiers": [
+    {
+     "type": "ID",
+     "key": "vehicle",
+     "text": "1HGCM82633A004352",
+     "start": 4,
+     "end": 21
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "pacemaker serial PJN482913, interrogated",
+   "identifiers": [
+    {
+     "type": "ID",
+     "key": "device",
+     "text": "PJN482913",
+     "start": 17,
+     "end": 26
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "ICD SN: 7731KX, magnet available",
+   "identifiers": [
+    {
+     "type": "ID",
+     "key": "device",
+     "text": "7731KX",
+     "start": 8,
+     "end": 14
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "TOF 3/4 after rocuronium, give sugammadex",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "1/2 NS at 100 mL/h",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "4/4 twitches, extubate",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "BP 120/80, HR 72",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "2/6 systolic murmur at RUSB",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Strength 5/5 in all extremities",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Mallampati 3, TMD 3 FB",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Cormack-Lehane grade 2a, MAC 3",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Main OR room 7, PACU bed 4",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "hospital day 3, ICU since admission",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "ASA 3, EF 55%, BMI 41",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "b.i.d. metoprolol, q.d. aspirin",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "ondansetron 4 mg q6h prn",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "ED physician placed an A-line",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "plan per M.D. note: GETA",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "follow up in 2 weeks",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Year 2026 total joint volume",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "GCS 15, A&O x3",
+   "identifiers": [],
+   "expectedByRules": true
+  }
+ ]
+}
