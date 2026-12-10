@@ -14,6 +14,13 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ---
 
+## New, 10 December 2026 (109th run): server recheck live; book-based views; five differences for an attending
+
+- **Done, thanks to your deploy:** gas-dev runs case-build v6. The server now refuses all-capital and lower-case names, dates without a year and towns before any AI call (C-22e).
+- **Built under your D-52 (M-18a):** where no trial or guideline settles a textbook difference, the app now follows the more specialized book (Jaffe, the procedure-specific manual; Chestnut for obstetrics) and labels it "Gas follows (book-based)". 18 differences, 90 of 95 in all. Row 196.
+- **For an attending (no app change waits on it):** five differences still show both books with no adopted view: hip fracture mortality (Jaffe 10–30% at 1 year vs M&M over 20%), TURP blood loss (about 500 mL vs 200–300 mL), grading aortic stenosis (both books' cutoffs differ from the current ACC/AHA valve guideline, which Gas could not read here), beta-blockers in aortic stenosis (Jaffe none vs M&M for tachycardia), and nitrous oxide for craniotomy (Jaffe uses 50:50 N₂O; M&M warns about air and pneumocephalus). Choices: an attending rules on each, or a later session adopts the specialized book for them too. If nothing is decided they stay shown as two views.
+- **Still waiting on you:** GAS2-31 (c) (104th-run section).
+
 ## New, 10 December 2026 (108th run): one more checklist difference settled; the rest mostly have no literature (M-18, M-18a)
 
 - **Built:** craniotomy head elevation now shows the view Gas follows (about 15° head up while CPP stays at 60 mm Hg or more), 72 of 95 differences. Row 195.

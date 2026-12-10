@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-10, 108th run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-10, 109th run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -45,6 +45,8 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 (`ops/audits/2026-12-07-plugin-audit.md`). New rows: B-37–B-42 (performance; before numbers in each row), L-18–L-26
 (security; high: L-18 de-identifier name shapes, L-20 app lock before the persistent ACGME session). Review notes in
 `ops/THREAT-MODEL.md` §5. Rerun `ops/prompts/PLUGIN-AUDIT.md` in a new session once the plugins show.
+
+**109th run (10 Dec; owner deployed case-build v6 from the Mac; no feedback issues; `main` e6ee797):** C-22e done (973be55): gas-dev runs case-build v6 (verify_jwt off); four synthetic probes (L-18 all-capital and lower-case names, L-19 date without a year, L-19a town after "lives in") were refused with 422 before any model call, $0. M-18a done (bef04d4): `AdoptedView.basis: "book"` marks views that follow the more specialized book where no literature settles a difference (D-52); the screen labels them "Gas follows (book-based)". 18 added (Jaffe for procedure items, Chestnut for the cesarean propofol dose), so 90 of 95 differences have an adopted view (72 literature, 18 book). Five are left for an attending: hip fracture mortality and TURP blood loss (estimates, not choices), grading aortic stenosis (both books differ from current valve guidelines), beta-blockers in AS and N2O for craniotomy. Tests 809 → 810. **Lesson:** the owner's CLI deploy needs the real repository path and `supabase login`; give those steps with the command, not just the command.
 
 **108th run (10 Dec; no owner input, no feedback issues; `main` e6daf0b, same commit as the end of the 107th run):** M-18 at 72 of 95 (40e8f4f): craniotomy head elevation (about 15° head up while CPP stays at 60 mm Hg or more; Tankisi 2007, Haure 2003). Searched without a usable answer: hip fracture mortality, beta-blockers in aortic stenosis, cesarean propofol dose. New row M-18a: apply D-52's fallback (the more specialized book) where no literature exists, as a separate, clearly marked kind of adopted view with its own test. 23 differences remain. **Lesson:** M-18 has reached the differences the literature does not settle; continuing PubMed searches costs a run for one result. Take M-18a next, or a Phase W or L row.
 
@@ -278,12 +280,12 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 **Owner side, in progress:** GAS2-20 (Anthropic); GAS2-27 (unlabeled frames); the textbook upload. Do not ask.
 **Content review:** `ops/TESTFLIGHT-REVIEW.md` (169 items).
 
-## 3. Starting checks (expected 2026-12-10, end of the 108th run)
+## 3. Starting checks (expected 2026-12-10, end of the 109th run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 809 of 809 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 810 of 810 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 15 of 15 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
@@ -302,7 +304,7 @@ npm run eval:board             # 42/42 identifiers, 41/41 procedure words (set 1
 npm run readability            # W-14: 645 pages, 13309 blocks, 0 over 40 words (the test fails on any); Y-05 FK grade all 10.5
 # Y-05 lines (repo root, after export; slow, run in the background): node scripts/line-audit.js expo/dist <blocks.json from npm run readability -- --json> <out.json>  # 643 pages: 5,009 of 13,338 over 2 lines
 cd ..
-python3 scripts/ledger.py summary   # 437 / 728 (10 Dec, 108th run)
+python3 scripts/ledger.py summary   # 439 / 728 (10 Dec, 109th run)
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
