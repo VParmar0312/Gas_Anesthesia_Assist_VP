@@ -10,6 +10,7 @@ import { InboxItem, isInbox } from "../content/acgme/siriInbox";
 import { AiConsent, isAiConsents } from "../content/aiConsent";
 import { FilingState, isFilingStates } from "../content/acgme/filingStatus";
 import { isLearnedSite, LearnedSite } from "../content/acgme/learnedSite";
+import { DEFAULT_LOCK, isLockSetting, LockSetting } from "../content/appLock";
 import {
   isReminderSetting,
   ReminderSetting,
@@ -98,6 +99,13 @@ export const filingStore = new Store<Record<string, FilingState>>(
   "gas:acgme-filing:v1",
   {},
   isFilingStates,
+);
+/** B-14, L-20: the app lock; on by default, five minutes. */
+export const appLockStore = new Store<LockSetting>(
+  AsyncStorage,
+  "gas:app-lock:v1",
+  DEFAULT_LOCK,
+  isLockSetting,
 );
 /** W-10 (D-49): whether the resident turned on the Sunday reminder when cases wait. */
 export const filingReminderStore = new Store<ReminderSetting>(

@@ -13,6 +13,7 @@ import {
   LogTodayButton,
 } from "../../../features/CaseWorkspace";
 import { localDate } from "../../../features/QuickLog";
+import { UnlockCard, useLock } from "../../../features/AppLock";
 import {
   crisisStore,
   preferencesStore,
@@ -32,8 +33,12 @@ export default function OperatingRoom() {
   const { data: events, error } = useStore(crisisStore);
   const { data: cases } = useStore(workspaceStore);
   const today = localDate();
-  const { current, others } = currentCase(cases, today);
-  const doneToday = loggedToday(cases, today);
+  // B-14: while locked the OR tab shows crisis-first, with no case details; protocols and tools stay open.
+  const { locked } = useLock();
+  const cc = currentCase(cases, today);
+  const current = locked ? undefined : cc.current;
+  const others = cc.others;
+  const doneToday = locked ? [] : loggedToday(cases, today);
   const loggedList = doneToday.length ? (
     <>
       <Txt bold>{`Logged today (${doneToday.length})`}</Txt>
@@ -160,7 +165,7 @@ export default function OperatingRoom() {
         hint="Your case opens here: checklist, drugs, calculators, notes and logging."
         onPress={() => router.push("/case/new")}
       />
-      <LogTodayButton />
+      {locked ? <UnlockCard /> : <LogTodayButton />}
       {loggedList}
       <Badge label="CRISIS WORKSPACE" tone="rose" />
       {activeEvents}

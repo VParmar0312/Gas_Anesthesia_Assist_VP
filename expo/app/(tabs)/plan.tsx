@@ -4,6 +4,8 @@ import Discovery from "../../features/Discovery";
 import { Button } from "../../components/ui";
 import { useStore, workspaceStore } from "../../services/data";
 
+import { Private } from "../../features/AppLock";
+
 export default function Prepare() {
   const router = useRouter();
   const { data: cases } = useStore(workspaceStore);
@@ -17,14 +19,16 @@ export default function Prepare() {
             title="Start a case"
             onPress={() => router.push("/case/new")}
           />
-          {cases.map((c) => (
-            <Button
-              key={c.id}
-              subtle
-              title={`${c.draft.date} · ${c.draft.procedure ?? "Case"} · ${c.checklist.filter((i) => i.done).length}/${c.checklist.length}`}
-              onPress={() => router.push(`/case/${c.id}`)}
-            />
-          ))}
+          <Private>
+            {cases.map((c) => (
+              <Button
+                key={c.id}
+                subtle
+                title={`${c.draft.date} · ${c.draft.procedure ?? "Case"} · ${c.checklist.filter((i) => i.done).length}/${c.checklist.length}`}
+                onPress={() => router.push(`/case/${c.id}`)}
+              />
+            ))}
+          </Private>
           <Button
             title="Tonight's board"
             subtle

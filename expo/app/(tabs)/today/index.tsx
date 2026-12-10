@@ -41,6 +41,7 @@ import { feel } from "../../../services/haptics";
 import { localDate, summary } from "../../../features/QuickLog";
 import { LogTodayButton } from "../../../features/CaseWorkspace";
 import { ReadyToFileCard } from "../../../features/FilingReminder";
+import { Private } from "../../../features/AppLock";
 import {
   casesOrder,
   chooseUse,
@@ -212,12 +213,16 @@ export default function Home() {
       title="Your day, prepared."
       subtitle="Anesthesia reference, thoughtfully within reach."
     >
-      <SiriInboxBanner />
-      <ReadyToFileCard />
+      <Private fallback={null}>
+        <SiriInboxBanner />
+        <ReadyToFileCard />
+      </Private>
       {loaded && !p.use ? <UseQuestion /> : null}
       {todayOrder(p.use).map((section) =>
         section === "cases" ? (
-          <YourCases key="cases" use={p.use} />
+          <Private key="cases">
+            <YourCases use={p.use} />
+          </Private>
         ) : (
           <Pressable
             key="search"

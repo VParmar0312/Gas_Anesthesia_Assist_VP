@@ -1,5 +1,6 @@
 import Recovery from "../../../features/Recovery";
 import AiConsent from "../../../features/AiConsent";
+import { AppLockSettings } from "../../../features/AppLock";
 import React, { useState } from "react";
 import {
   Screen,
@@ -82,6 +83,7 @@ function SettingsForm() {
         value={p.sliderEntry ?? "slider"}
         onChange={(v) => update("sliderEntry", v)}
       />
+      <AppLockSettings />
       <Choice
         label="Haptics"
         options={["on", "off"]}

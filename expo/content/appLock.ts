@@ -1,0 +1,72 @@
+/**
+ * B-14, L-20 (THREAT-MODEL T6): the app lock. The ACGME tab keeps its sign-in on the phone (D-50; the web view shares
+ * cookies with the system store), so the lock is on by default: Gas asks for Face ID, or the phone's passcode, when it
+ * starts and when it returns after the timeout. Turning the lock off, or lengthening the timeout, needs the same check.
+ * On a phone with no Face ID, Touch ID or passcode, Gas cannot lock and says so in Preferences.
+ *
+ * Pure rules; features/AppLock.tsx holds the screen and the calls to iOS.
+ */
+
+export const TIMEOUTS = [1, 5, 15] as const;
+export type TimeoutMinutes = (typeof TIMEOUTS)[number];
+
+export type LockSetting = { enabled: boolean; timeoutMinutes: TimeoutMinutes };
+
+/** Capnolog parity: on, five minutes. */
+export const DEFAULT_LOCK: LockSetting = { enabled: true, timeoutMinutes: 5 };
+
+export const isLockSetting = (v: unknown): v is LockSetting =>
+  typeof v === "object" &&
+  v !== null &&
+  !Array.isArray(v) &&
+  typeof (v as LockSetting).enabled === "boolean" &&
+  (TIMEOUTS as readonly number[]).includes((v as LockSetting).timeoutMinutes);
+
+/**
+ * Locked on return? `leftAt` is when Gas last went to the background (ms), null on a cold start, which always locks.
+ * A clock that went backwards (time zone or manual change) locks too, rather than trusting it.
+ */
+export function lockedOnReturn(
+  setting: LockSetting,
+  canLock: boolean,
+  leftAt: number | null,
+  now: number,
+): boolean {
+  if (!setting.enabled || !canLock) return false;
+  if (leftAt === null) return true;
+  const away = now - leftAt;
+  return away < 0 || away >= setting.timeoutMinutes * 60_000;
+}
+
+/** A change that weakens the lock (off, or a longer timeout) needs Face ID or the passcode first. */
+export function needsCheck(from: LockSetting, to: LockSetting): boolean {
+  // Turning the lock on, with any timeout, only makes it stronger.
+  if (!from.enabled) return false;
+  if (!to.enabled) return true;
+  return to.timeoutMinutes > from.timeoutMinutes;
+}
+
+/**
+ * Screens that are the resident's own record (case log, case pages, filing, weekly review, tonight's board, pre-chart,
+ * pasted plans, account): covered whole while locked. Reference, calculators and crisis checklists never are (D-12; a
+ * crisis must not wait on Face ID through a mask). Today, Plan and the OR tab hide only their personal cards
+ * (features/AppLock.tsx `Private`).
+ */
+const PRIVATE = new Set([
+  "log",
+  "case",
+  "case-plan",
+  "file",
+  "weekly-review",
+  "board",
+  "pre-chart",
+  "paste-plan",
+  "new-case",
+  "account",
+]);
+
+/** `segments` as expo-router's useSegments gives them; route groups such as "(tabs)" are ignored. */
+export function isPrivateRoute(segments: readonly string[]): boolean {
+  const top = segments.find((s) => !/^\(.*\)$/.test(s));
+  return top !== undefined && PRIVATE.has(top);
+}
