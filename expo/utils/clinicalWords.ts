@@ -24,7 +24,9 @@ const CLINICAL = new Set(
     "ecg cxr ct mri tee cvc prbc ffp ponv gerd nkda dnr " +
     // L-19c: an eponymous repair named at a sentence start ("Extracardiac Fontan has replaced"); "Glenn" and "Norwood"
     // are left out because they are also personal names.
-    "fontan extracardiac intracardiac"
+    "fontan extracardiac intracardiac " +
+    // W-03g: vital-sign abbreviations at a line start ("Tmax 101 F" read as a name).
+    "tmax tcurrent spo2 etco2 map hr rr bp"
   ).split(" "),
 );
 export const isClinical = (w: string) => {

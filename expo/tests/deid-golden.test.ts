@@ -260,6 +260,8 @@ test("L-19c: untitled names in prose are removed; Title Case clinical phrases mo
   for (const [file, caught, maxFp] of [
     ["deid-l19c.json", 20, 0],
     ["deid-l19c-fresh.json", 15, 1],
+    // W-03g: board-form ages over 89; temperatures, vitals and younger ages stay (set committed first: 1/20, 1 FP).
+    ["deid-w03g.json", 20, 0],
   ] as const) {
     const set = JSON.parse(
       fs.readFileSync(path.join(__dirname, "fixtures", file), "utf8"),
