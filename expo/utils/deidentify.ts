@@ -361,6 +361,38 @@ function extraNames(text: string): Span[] {
       if (comma && words.length === 2 && /\d\s?[MFmf]$/.test(m[0])) add(spans);
     } else if (comma || (allCaps && words.length >= 2)) add(spans);
   }
+  for (const span of proseNames(text)) out.push(span);
+  return out;
+}
+
+/**
+ * L-19c: an untitled first-and-last name opening a sentence and followed by what only a person does ("John Smith is the
+ * patient", "Ellen Whitaker presents for", "Ravi Menon reports"), or after a case-list cue ("first case: Grace
+ * Holloway"). Title Case clinical phrases open sentences the same way ("Code Blue was called", "Cell Saver is set up"),
+ * so "is" and "was" count only before a person's state (scheduled, seen, NPO, intubated, the patient), and every word
+ * must pass nameCandidate. Measured on tests/fixtures/deid-l19c.json, written before the change.
+ */
+const PROSE_START = /(?:^|[.!?;:]\s+|\n\s*|[-•*]\s+)$/;
+const CASE_CUE = /\b(?:first|second|third|next|last|add-on|addon)\s+case\s*[:-]\s*$/i;
+const PERSON_VERB =
+  /^\s+(?:presents|presented|here|has|had|reports|reported|needs|states|stated|will|would like|denies|denied|arrived|arrives|takes|took|wants|underwent|refuses|refused|prefers|agrees|agreed|requests|requested|consented|endorses|endorsed|complains|uses)\b/;
+const PERSON_STATE =
+  /^\s+(?:is|was)\s+(?:the patient|a patient|scheduled|seen|admitted|transferred|intubated|extubated|NPO|npo|allergic|pregnant|diabetic|anxious|consented|sedated|post-?op|s\/p|status post|in preop|in pre-op|ready|here|on (?:the )?(?:schedule|list|board)|a \d|an \d|\d{1,3}[- ]?(?:yo|y\/o|years?))\b/;
+function proseNames(text: string): Span[] {
+  const out: Span[] = [];
+  const re = new RegExp(`${NW}(?:[ \\t]+${NW}){1,2}`, "g");
+  for (let m = re.exec(text); m; m = re.exec(text)) {
+    const before = text.slice(0, m.index);
+    // Never on a title's name ("Dr. Patel Okafor is"): titles have their own rules and kept staff names.
+    if (/\b(?:Mr|Mrs|Ms|Miss|Mx|Dr|Doctor)\.?\s*$/i.test(before)) continue;
+    const words = m[0].split(/[ \t]+/);
+    if (!words.every(nameCandidate)) continue;
+    const after = text.slice(m.index + m[0].length);
+    const cue = CASE_CUE.test(before);
+    if (!cue && !PROSE_START.test(before)) continue;
+    if (!cue && !PERSON_VERB.test(after) && !PERSON_STATE.test(after)) continue;
+    out.push([m.index, m.index + m[0].length]);
+  }
   return out;
 }
 

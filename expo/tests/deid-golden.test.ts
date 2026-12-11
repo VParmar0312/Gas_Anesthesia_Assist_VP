@@ -252,3 +252,28 @@ test("L-19b a town after bare 'in' or 'from'; drugs, services, positions, books,
     ["Hadley Ridge"],
   );
 });
+
+// L-19c (116th run): untitled first-and-last names opening a sentence before a person's verb or state. The held-out
+// set was committed before the rule (1/20 caught, 0 false positives); after: 20/20, 0. The rule was then measured once
+// on a fresh set it was never tuned on: 15/15 names, 1/15 false positives ("Blood Bank has two units ready").
+test("L-19c: untitled names in prose are removed; Title Case clinical phrases mostly stay", () => {
+  for (const [file, caught, maxFp] of [
+    ["deid-l19c.json", 20, 0],
+    ["deid-l19c-fresh.json", 15, 1],
+  ] as const) {
+    const set = JSON.parse(
+      fs.readFileSync(path.join(__dirname, "fixtures", file), "utf8"),
+    );
+    const r = evaluateDeid(set.snippets, set.keepNames);
+    assert.equal(r.caught, caught, `${file}: ${JSON.stringify(r.missed)}`);
+    assert.ok(
+      r.falsePositives.length <= maxFp,
+      `${file}: ${JSON.stringify(r.falsePositives)}`,
+    );
+  }
+  // A titled staff name stays; the rule never starts on a title.
+  assert.deepEqual(
+    findIdentifiers("Dr. Patel is the attending today", ["Patel"]),
+    [],
+  );
+});

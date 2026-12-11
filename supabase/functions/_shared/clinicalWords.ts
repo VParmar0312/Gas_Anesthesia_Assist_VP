@@ -22,7 +22,10 @@ const CLINICAL = new Set(
     "crcl glidescope mcgrath airtraq c-mac shirodkar " +
     // L-18: abbreviations residents type in capitals, now that capital words can be names ("Ed" and "Or" left out).
     "asa osa cpap bipap bmi pacu icu rn crna npo dlt foi geta gett iv hx htn dm cad chf copd ckd esrd afib ef ekg " +
-    "ecg cxr ct mri tee cvc prbc ffp ponv gerd nkda dnr"
+    "ecg cxr ct mri tee cvc prbc ffp ponv gerd nkda dnr " +
+    // L-19c: an eponymous repair named at a sentence start ("Extracardiac Fontan has replaced"); "Glenn" and "Norwood"
+    // are left out because they are also personal names.
+    "fontan extracardiac intracardiac"
   ).split(" "),
 );
 export const isClinical = (w: string) => {

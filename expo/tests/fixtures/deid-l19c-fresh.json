@@ -1,0 +1,278 @@
+{
+  "about": "L-19c fresh set, written after the rule and never used to tune it: 15 untitled names in prose, 15 Title Case clinical phrases. Synthetic.",
+  "keepNames": [
+    "Patel"
+  ],
+  "snippets": [
+    {
+      "text": "Natalia Brennan is scheduled for a right TKA",
+      "identifiers": [
+        {
+          "type": "NAME",
+          "key": "full",
+          "text": "Natalia Brennan",
+          "start": 0,
+          "end": 15
+        }
+      ],
+      "expectedByRules": true
+    },
+    {
+      "text": "Okonkwo Eze had a reaction to succinylcholine in 2019",
+      "identifiers": [
+        {
+          "type": "NAME",
+          "key": "full",
+          "text": "Okonkwo Eze",
+          "start": 0,
+          "end": 11
+        }
+      ],
+      "expectedByRules": true
+    },
+    {
+      "text": "Seen in clinic. Harriet Lomax denies chest pain or syncope",
+      "identifiers": [
+        {
+          "type": "NAME",
+          "key": "full",
+          "text": "Harriet Lomax",
+          "start": 16,
+          "end": 29
+        }
+      ],
+      "expectedByRules": true
+    },
+    {
+      "text": "Jasper Whitcombe needs a cardiology note before surgery",
+      "identifiers": [
+        {
+          "type": "NAME",
+          "key": "full",
+          "text": "Jasper Whitcombe",
+          "start": 0,
+          "end": 16
+        }
+      ],
+      "expectedByRules": true
+    },
+    {
+      "text": "Yusuf Rahimi presents with a strangulated hernia",
+      "identifiers": [
+        {
+          "type": "NAME",
+          "key": "full",
+          "text": "Yusuf Rahimi",
+          "start": 0,
+          "end": 12
+        }
+      ],
+      "expectedByRules": true
+    },
+    {
+      "text": "next case: Leonora Pike, cysto stent",
+      "identifiers": [
+        {
+          "type": "NAME",
+          "key": "full",
+          "text": "Leonora Pike",
+          "start": 11,
+          "end": 23
+        }
+      ],
+      "expectedByRules": true
+    },
+    {
+      "text": "Bram Vandermeer states his last meal was at 2200",
+      "identifiers": [
+        {
+          "type": "NAME",
+          "key": "full",
+          "text": "Bram Vandermeer",
+          "start": 0,
+          "end": 15
+        }
+      ],
+      "expectedByRules": true
+    },
+    {
+      "text": "Camille Desrosiers wants to stay awake for the block",
+      "identifiers": [
+        {
+          "type": "NAME",
+          "key": "full",
+          "text": "Camille Desrosiers",
+          "start": 0,
+          "end": 18
+        }
+      ],
+      "expectedByRules": true
+    },
+    {
+      "text": "Teodoro Batista was admitted from the ED with SBO",
+      "identifiers": [
+        {
+          "type": "NAME",
+          "key": "full",
+          "text": "Teodoro Batista",
+          "start": 0,
+          "end": 15
+        }
+      ],
+      "expectedByRules": true
+    },
+    {
+      "text": "Rosalind Achebe reports loose teeth on the upper left",
+      "identifiers": [
+        {
+          "type": "NAME",
+          "key": "full",
+          "text": "Rosalind Achebe",
+          "start": 0,
+          "end": 15
+        }
+      ],
+      "expectedByRules": true
+    },
+    {
+      "text": "Kwame Mensah takes metformin and lisinopril",
+      "identifiers": [
+        {
+          "type": "NAME",
+          "key": "full",
+          "text": "Kwame Mensah",
+          "start": 0,
+          "end": 12
+        }
+      ],
+      "expectedByRules": true
+    },
+    {
+      "text": "Pilar Echeverria is NPO after midnight",
+      "identifiers": [
+        {
+          "type": "NAME",
+          "key": "full",
+          "text": "Pilar Echeverria",
+          "start": 0,
+          "end": 16
+        }
+      ],
+      "expectedByRules": true
+    },
+    {
+      "text": "Svetlana Orlova underwent a lap band in 2015",
+      "identifiers": [
+        {
+          "type": "NAME",
+          "key": "full",
+          "text": "Svetlana Orlova",
+          "start": 0,
+          "end": 15
+        }
+      ],
+      "expectedByRules": true
+    },
+    {
+      "text": "Ezekiel Thorne arrived on 4 L nasal cannula",
+      "identifiers": [
+        {
+          "type": "NAME",
+          "key": "full",
+          "text": "Ezekiel Thorne",
+          "start": 0,
+          "end": 14
+        }
+      ],
+      "expectedByRules": true
+    },
+    {
+      "text": "Imogen Fairweather refuses blood products",
+      "identifiers": [
+        {
+          "type": "NAME",
+          "key": "full",
+          "text": "Imogen Fairweather",
+          "start": 0,
+          "end": 18
+        }
+      ],
+      "expectedByRules": true
+    },
+    {
+      "text": "Ketamine Infusion was started at 0.5",
+      "identifiers": [],
+      "expectedByRules": true
+    },
+    {
+      "text": "Bispectral Index stayed near 45",
+      "identifiers": [],
+      "expectedByRules": true
+    },
+    {
+      "text": "Sevoflurane Induction was smooth",
+      "identifiers": [],
+      "expectedByRules": true
+    },
+    {
+      "text": "Rapid Response was called to bed 12",
+      "identifiers": [],
+      "expectedByRules": true
+    },
+    {
+      "text": "Train Of Four was 4 of 4",
+      "identifiers": [],
+      "expectedByRules": true
+    },
+    {
+      "text": "Cormack Lehane grade 1 view",
+      "identifiers": [],
+      "expectedByRules": true
+    },
+    {
+      "text": "Jackson Rees circuit was used",
+      "identifiers": [],
+      "expectedByRules": true
+    },
+    {
+      "text": "Magill Forceps were needed",
+      "identifiers": [],
+      "expectedByRules": true
+    },
+    {
+      "text": "Hunt Hess grade 3 on arrival",
+      "identifiers": [],
+      "expectedByRules": true
+    },
+    {
+      "text": "Dr. Patel has the case after lunch",
+      "identifiers": [],
+      "expectedByRules": true
+    },
+    {
+      "text": "Post Op Nausea was treated with ondansetron",
+      "identifiers": [],
+      "expectedByRules": true
+    },
+    {
+      "text": "Malignant Hyperthermia cart is in the hall",
+      "identifiers": [],
+      "expectedByRules": true
+    },
+    {
+      "text": "Blood Bank has two units ready",
+      "identifiers": [],
+      "expectedByRules": true
+    },
+    {
+      "text": "Cardiac Anesthesia will take the next case",
+      "identifiers": [],
+      "expectedByRules": true
+    },
+    {
+      "text": "Day Surgery has three add-ons",
+      "identifiers": [],
+      "expectedByRules": true
+    }
+  ]
+}
