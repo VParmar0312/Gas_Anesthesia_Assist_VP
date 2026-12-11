@@ -245,7 +245,7 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
   inputLabel: { fontSize: 16, fontWeight: '600' as const, color: Colors.textPrimary },
   inputValue: { fontSize: 26, fontWeight: '800' as const, color: Colors.textPrimary },
   inputUnit: { fontSize: 14, fontWeight: '500' as const, color: Colors.textSecondary },
-  aplsHint: { fontSize: 11, color: Colors.textTertiary, textAlign: 'right' as const, marginTop: 2 },
+  aplsHint: { fontSize: 12, color: Colors.textTertiary, textAlign: 'right' as const, marginTop: 2 },
   slider: { width: '100%', height: 40 },
   sectionTabRow: { flexDirection: 'row', gap: 8, marginBottom: 16 },
   sectionTab: {
@@ -283,9 +283,9 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
   vitalsAgeLabel: { fontSize: 15, fontWeight: '700' as const, color: Colors.accent, marginBottom: 14 },
   vitalsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   vitalsCell: { flex: 1, minWidth: '40%', backgroundColor: Colors.surface, borderRadius: 12, padding: 12, alignItems: 'center' },
-  vitalsLabel: { fontSize: 11, color: Colors.textTertiary, fontWeight: '600' as const, textTransform: 'uppercase', marginBottom: 4 },
+  vitalsLabel: { fontSize: 12, color: Colors.textTertiary, fontWeight: '600' as const, textTransform: 'uppercase', marginBottom: 4 },
   vitalsValue: { fontSize: 22, fontWeight: '800' as const },
-  vitalsUnit: { fontSize: 10, color: Colors.textTertiary, marginTop: 2 },
+  vitalsUnit: { fontSize: 12, color: Colors.textTertiary, marginTop: 2 },
   vitalsAgeRow: {
     backgroundColor: Colors.card, borderRadius: 10, padding: 12, marginBottom: 6,
     borderWidth: 1, borderColor: Colors.border,

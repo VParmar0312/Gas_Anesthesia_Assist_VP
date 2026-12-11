@@ -394,7 +394,7 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     borderWidth: 1.5,
   },
   riskText: { fontSize: 18, fontWeight: '800' as const },
-  riskSubtext: { fontSize: 11, color: Colors.textTertiary, marginTop: 2 },
+  riskSubtext: { fontSize: 12, color: Colors.textTertiary, marginTop: 2 },
   sectionTabRow: { flexDirection: 'row', gap: 6, marginBottom: 18 },
   sectionTab: {
     flex: 1,
@@ -455,7 +455,7 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
   },
   toggleBtnActive: { backgroundColor: Colors.accentMuted, borderColor: Colors.accent },
   toggleBtnAbnormal: { backgroundColor: Colors.orangeMuted, borderColor: Colors.orange },
-  toggleBtnText: { fontSize: 11, fontWeight: '600' as const, color: Colors.textSecondary, textAlign: 'center' as const },
+  toggleBtnText: { fontSize: 12, fontWeight: '600' as const, color: Colors.textSecondary, textAlign: 'center' as const },
   toggleBtnTextActive: { color: Colors.accent },
   toggleBtnTextAbnormal: { color: Colors.orange },
   rowDivider: { height: 1, backgroundColor: Colors.border, marginVertical: 4 },

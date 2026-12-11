@@ -624,6 +624,7 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     borderColor: Colors.border,
   },
   tabBtnActive: { backgroundColor: Colors.accent, borderColor: Colors.accent },
+  // Y-02b: 11 px (Apple's minimum) only here: four tabs across have no room for 12 px "Antibiotic" on iPhone SE.
   tabBtnText: { fontSize: 11, fontWeight: '700' as const, color: Colors.textSecondary },
   tabBtnTextActive: { color: Colors.textInverse },
   inputSection: {
@@ -639,7 +640,7 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
   inputValue: { fontSize: 24, fontWeight: '800' as const, color: Colors.textPrimary },
   inputUnit: { fontSize: 12, fontWeight: '500' as const, color: Colors.textSecondary },
   slider: { width: '100%', height: 36 },
-  sliderHint: { fontSize: 11, color: Colors.textTertiary, marginTop: 2 },
+  sliderHint: { fontSize: 12, color: Colors.textTertiary, marginTop: 2 },
   genderRow: { flexDirection: 'row', gap: 10, marginBottom: 12 },
   genderBtn: {
     flex: 1,
@@ -665,7 +666,7 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
   resultLabel: { fontSize: 13, color: Colors.textSecondary, fontWeight: '500' as const, flex: 1 },
   resultRight: { flexDirection: 'row', alignItems: 'baseline', gap: 4 },
   resultValue: { fontSize: 20, fontWeight: '800' as const, color: Colors.textPrimary },
-  resultUnit: { fontSize: 11, color: Colors.textTertiary, fontWeight: '500' as const, maxWidth: 120 },
+  resultUnit: { fontSize: 12, color: Colors.textTertiary, fontWeight: '500' as const, maxWidth: 120 },
   divider: { height: 1, backgroundColor: Colors.border, marginVertical: 4 },
   formulaCard: {
     backgroundColor: Colors.card,
@@ -746,7 +747,7 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
   recommendText: { fontSize: 14, color: Colors.textPrimary, lineHeight: 20 },
   // Antibiotic
   abxRow: { paddingVertical: 7 },
-  abxLabel: { fontSize: 11, color: Colors.textTertiary, fontWeight: '600' as const, textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 2 },
+  abxLabel: { fontSize: 12, color: Colors.textTertiary, fontWeight: '600' as const, textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 2 },
   abxValue: { fontSize: 14, fontWeight: '600' as const, color: Colors.textPrimary },
   bottomSpacer: { height: 20 },
 });

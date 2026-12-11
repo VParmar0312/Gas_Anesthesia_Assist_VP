@@ -231,7 +231,7 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     alignItems: 'center',
   },
   dantroleneResultLabel: {
-    fontSize: 11,
+    fontSize: 12,
     color: Colors.textSecondary,
     marginBottom: 4,
   },
