@@ -36,6 +36,10 @@ defined in ADR-002 §2.
 | T14 | Dependencies | Supply chain | Lockfile; one package manager; `npm audit` in CI; no remote code loading | CI log |
 | T15 | Screenshots, bug reports, demo data | PHI in support artefacts | Synthetic data only; support report redacts free text | Support-report test |
 | T16 | Program side: photo of the OR board or schedule (Phase I) | Disclosure: boards often show patient names, MRNs and ages | OCR on the device (Apple Vision; web: in-browser OCR); ADR-002 §4 de-identification and review before upload; the photo itself never leaves the device | Golden set of synthetic board photos with planted names; network spy test |
+| T17 | Siri App Group hand-off (B-29) | Information disclosure: raw spoken text, which may hold a name, waits in a file shared by the intent and the app | Complete file protection; the intent requires the device to be unlocked (SIRI.md §6); de-identified before Gas keeps anything, raw text deleted when taken; entries over 7 days old deleted unread (L-24; native side in B-29c) | tests/siri-inbox.test.ts (no raw text stored; "L-24: …"); native test due with B-29c |
+| T18 | Case workspace store `gas:cases-workspace:v1` (W-02) | Information disclosure of P2-level records on a lost phone or in a backup; tampering with a stored record | Every text that enters a case is de-identified first (W-03, W-05); the store's validator refuses damaged records; app lock (B-14); encryption at rest and backup exclusion open (C-09, L-23) | tests/case-workspace.test.ts "the validator rejects damaged records", "W-03 … identifiers are dropped", "W-05: personal items are de-identified …" |
+| T19 | My checklists import by paste (M-14) | Information disclosure: a pasted list may carry patient details | De-identified on the device before it is kept; the paste itself is not stored; nothing leaves the phone | tests/my-checklists.test.ts "import and added items are de-identified before they are kept (D-07)" |
+| T20 | Backup file restore (W-07, Log → Export) | Tampering: a damaged or crafted file overwrites or corrupts the resident's data | Restore validates the whole file and refuses it whole with a plain reason; merges without overwriting | tests/workspace-backup.test.ts "damaged or foreign files are refused whole …", "… merges without overwriting" |
 
 ## 3. Residual risks (accepted or open)
 
@@ -65,5 +69,7 @@ the L rows below are built.
   (L-18, L-19); E-03's recall does not cover them.
 - **New entry points without a row:** Siri App Group hand-off (raw spoken text at rest until import; expiry L-24),
   the case workspace store `gas:cases-workspace:v1`, My checklists import, and the persistent ACGME session (L-26).
+  *11 Dec 2026 (110th run):* folded into §2 as T17 to T20 (T20 adds backup restore, which had no row either); the
+  persistent ACGME session is covered by T6.
 - **T2:** add a global daily spend ceiling and sign-up limits to the proxy (L-25).
 - **Residual risk "AsyncStorage unencrypted":** it also reaches iCloud and computer backups by default (L-23).

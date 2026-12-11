@@ -4,7 +4,7 @@
 exists; populate a phase's whole table before starting it; commit and push the ledger at the end of every phase and
 before stopping. Recount with `python3 scripts/ledger.py`.
 
-**Last updated:** 2026-12-10, `claude/gas-2-0-plan-vpqc9l`. Owner decisions D-11–D-20 recorded; the app now builds on the
+**Last updated:** 2026-12-11, `claude/gas-2-0-plan-vpqc9l`. Owner decisions D-11–D-20 recorded; the app now builds on the
 refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carried in (B-26).
 
 ## Summary
@@ -27,7 +27,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | V. Verification of v1 content against the textbooks | 98 | 102 | In progress |
 | R. Continuous improvement loop | 1 | 4 | In progress |
 | K. Further ideation (evaluate and rank) | 1 | 29 | In progress |
-| L. Hardening and release | 6 | 31 | In progress; 1 blocked |
+| L. Hardening and release | 7 | 31 | In progress; 1 blocked |
 | W. Case workspace: one case from the first detail to filed | 22 | 28 | In progress |
 | Y. Design audit and overhaul | 3 | 16 | In progress |
 | Z. Final comprehensive review (Claude Fable) | 1 | 4 | In progress |
@@ -969,6 +969,6 @@ skill overrides `ops/DECISIONS.md`. Prompt for the first run: `ops/prompts/PLUGI
 | L-25 Proxy: global daily spend ceiling and sign-up rate limit | in progress | split into L-25a and L-25b (110th run) | P-07, severity medium: anyone can make an email-code account and call the proxy with the public anon key; C-22 meters per user only. Add a global daily ceiling and per-IP/per-account sign-up limits in C-14 |
 | L-25a Proxy: a ceiling on the whole project's model spend per UTC day | in progress | commit 0fffb48; tests/charge.test.ts "L-25: …" (2 tests), tests/case-build-call.test.ts day-limit case; migration 20261210200000_ai_day_spend_all.sql applied to gas-dev 11 Dec 2026 (anon and authenticated cannot execute it, service_role can; security advisor: no lints) | Done when the owner has redeployed case-build (v7) and a probe confirms it. | D-19 (110th run), split from L-25: case-build refuses with 429 (scope "day") when today's spend across every account plus this call's worst case would pass GAS_DAILY_CEILING_USD (default $10); fails closed (503) when the total cannot be read. Database function public.ai_day_spend_all, executable by service_role only. The app says "paused for the rest of today" rather than the monthly wording. Live after the owner redeploys case-build |
 | L-25b Supabase Auth: sign-up and email rate limits on gas-dev and gas-prod | todo |  | D-19 (110th run), split from L-25: a dashboard setting (Authentication > Rate limits), not code. The owner sets or confirms the limits for sign-ups and email codes per hour on both projects and records the numbers here; no session can read or change them with the tools it has |
-| L-26 Threat model rows for the new entry points | todo |  | P-07, severity low: no rows for the Siri App Group, the case workspace store, My checklists import, or the persistent ACGME session (D-50). Review notes added to `ops/THREAT-MODEL.md` §5 this session; fold them into §2 when the rows above are built |
+| L-26 Threat model rows for the new entry points | done | ops/THREAT-MODEL.md §2 rows T17-T20 (110th run); each names the test that proves its control | P-07, severity low: no rows for the Siri App Group, the case workspace store, My checklists import, or the persistent ACGME session (D-50). Review notes added to `ops/THREAT-MODEL.md` §5 this session; fold them into §2 when the rows above are built Persistent ACGME session stays under T6 (D-50). T17 native expiry test is due with B-29c |
 | L-27 Point the production build at gas-prod before App Store release | todo |  | D-57 (100th run): `expo/eas.json` gives every profile the gas-dev URL and publishable key so TestFlight works now; before the store release the production profile gets gas-prod's, gas-prod gets the case-build function, its migration and Anthropic key, and C-31 removes the eval-token path |
 
