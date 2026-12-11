@@ -126,22 +126,14 @@ export default function Detail() {
           action={() => toggleFavorite(entry.id)}
         />
       )}
-      {checklist ? (
-        // M-11: setup pages offer Quick (summary, checklist, tools) and In-depth (sources and every Jaffe section).
-        <Choice
-          label="View"
-          value={mode === "learn" ? "In-depth" : "Quick"}
-          options={["Quick", "In-depth"]}
-          onChange={(v) => setMode(v === "In-depth" ? "learn" : "quick")}
-        />
-      ) : (
-        <Choice
-          label="Reading depth"
-          value={mode}
-          options={["quick", "learn"]}
-          onChange={(v) => setMode(v as "quick" | "learn")}
-        />
-      )}
+      {/* M-11: setup pages offer Quick (summary, checklist, tools) and In-depth (sources and every Jaffe section);
+          Y-03: every library page uses the same name and words. */}
+      <Choice
+        label="View"
+        value={mode === "learn" ? "In-depth" : "Quick"}
+        options={["Quick", "In-depth"]}
+        onChange={(v) => setMode(v === "In-depth" ? "learn" : "quick")}
+      />
       {images && <BlockImages set={images} />}
       {sheet && (
         <Panel title="At a glance" tone="blue">

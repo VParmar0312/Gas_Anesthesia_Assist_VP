@@ -170,7 +170,7 @@ export default function Discovery({
       subtitle={
         title === "Tools"
           ? "See the inputs. Understand the result."
-          : title === "Prepare"
+          : title === "Plan"
             ? "Equipment, context and a shared plan."
             : "Clinical context, a little easier to find."
       }

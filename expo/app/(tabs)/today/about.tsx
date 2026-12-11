@@ -125,13 +125,13 @@ function SettingsForm() {
       />
       <Txt muted size={13}>
         {USE_MODES.find((m) => m.id === p.use)?.firsts ??
-          "Choose one to set what comes first on Today and the reading depth below."}
+          "Choose one to set what comes first on Today and the default view below."}
       </Txt>
       <Choice
-        label="Default reading depth"
-        options={["quick", "learn"]}
-        value={p.mode}
-        onChange={(v) => update("mode", v)}
+        label="Default view"
+        options={["Quick", "In-depth"]}
+        value={p.mode === "learn" ? "In-depth" : "Quick"}
+        onChange={(v) => update("mode", v === "In-depth" ? "learn" : "quick")}
       />
       <Button
         title="Open case log (all roles)"

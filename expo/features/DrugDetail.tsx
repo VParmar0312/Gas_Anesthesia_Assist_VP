@@ -96,11 +96,12 @@ export default function DrugDetail({ drug }: { drug: DrugReference }) {
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
         <Badge label={drug.category} tone={tone} />
       </View>
+      {/* Y-03: the same name and words as the setup pages' View choice (M-11). */}
       <Choice
-        label="Reading depth"
-        options={["quick", "learn"]}
-        value={mode}
-        onChange={(v) => setMode(v as "quick" | "learn")}
+        label="View"
+        options={["Quick", "In-depth"]}
+        value={mode === "learn" ? "In-depth" : "Quick"}
+        onChange={(v) => setMode(v === "In-depth" ? "learn" : "quick")}
       />
       <Panel
         title="Dosing context"

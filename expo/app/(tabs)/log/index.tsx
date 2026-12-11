@@ -133,7 +133,6 @@ export default function Cases() {
     <Screen
       title="Resident case log"
       subtitle="All locally stored records • derived experience counts"
-      back
     >
       <StoreHealth />
       {error && <Notice error>{error}</Notice>}

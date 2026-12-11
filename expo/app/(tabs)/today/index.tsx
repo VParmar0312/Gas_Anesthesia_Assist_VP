@@ -233,7 +233,7 @@ function UseQuestion() {
       <Button
         subtle
         title="Skip"
-        hint="Keeps the current order and reading depth."
+        hint="Keeps the current order and default view."
         onPress={() =>
           void preferencesStore.update((v) => ({ ...v, use: "power" }))
         }
