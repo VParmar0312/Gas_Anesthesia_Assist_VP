@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { View, Pressable, ScrollView } from "react-native";
 import { useRouter, useLocalSearchParams, Href } from "expo-router";
 import { ChevronRight } from "../components/ui/icons";
@@ -109,6 +109,9 @@ export function EntryRow({
     </Pressable>
   );
 }
+/** How many catalog entries render at a time (B-39). */
+const CATALOG_PAGE = 40;
+
 export default function Discovery({
   initialKind = "all",
   title = "Library",
@@ -135,10 +138,22 @@ export default function Discovery({
   }, [initialKind, params.kind]);
   const { data: p } = useStore(preferencesStore);
   const { data: searches } = useStore(searchStore);
-  const entries = searchEntries(catalog, query, kind).filter(
-    (e) =>
-      kind !== "drug" || category === "All classes" || e.summary === category,
+  // B-39: the search text is deferred so typing stays responsive, and the list shows CATALOG_PAGE entries at a time
+  // (best matches first), so rendering is bound by the page, not the catalog's 643 entries. Screen is a ScrollView,
+  // where a nested FlatList would not virtualize, hence pages.
+  const deferredQuery = useDeferredValue(query);
+  const entries = useMemo(
+    () =>
+      searchEntries(catalog, deferredQuery, kind).filter(
+        (e) =>
+          kind !== "drug" ||
+          category === "All classes" ||
+          e.summary === category,
+      ),
+    [deferredQuery, kind, category],
   );
+  const [shown, setShown] = useState(CATALOG_PAGE);
+  useEffect(() => setShown(CATALOG_PAGE), [deferredQuery, kind, category]);
   const categories = [
     "All classes",
     ...new Set(catalog.filter((e) => e.kind === "drug").map((e) => e.summary)),
@@ -333,7 +348,7 @@ export default function Discovery({
         <Txt muted>{entries.length} references</Txt>
         <Badge label="OFFLINE COLLECTION" />
       </View>
-      {entries.map((e) => (
+      {entries.slice(0, shown).map((e) => (
         <EntryRow
           key={e.id}
           entry={e}
@@ -342,6 +357,13 @@ export default function Discovery({
           }}
         />
       ))}
+      {entries.length > shown && (
+        <Button
+          title={`Show ${Math.min(CATALOG_PAGE, entries.length - shown)} more (${shown} of ${entries.length} shown)`}
+          subtle
+          onPress={() => setShown((n) => n + CATALOG_PAGE)}
+        />
+      )}
       {!entries.length && (
         <>
           <EmptyState
