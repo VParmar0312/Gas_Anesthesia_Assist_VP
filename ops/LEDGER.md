@@ -13,7 +13,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 |---|---|---|---|
 | A. Adopt the studio kit | 7 | 7 | Complete |
 | 0. Plan (research and specification) | 8 | 8 | Complete |
-| B. Baseline, design system and UI/UX | 49 | 75 | In progress; 1 blocked |
+| B. Baseline, design system and UI/UX | 50 | 75 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 12 | 40 | In progress; 1 blocked |
 | D. Case log and ACGME filing | 53 | 59 | In progress; 1 blocked |
 | E. Paste-to-plan | 35 | 65 | In progress; 2 blocked |
@@ -29,7 +29,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | K. Further ideation (evaluate and rank) | 1 | 30 | In progress |
 | L. Hardening and release | 10 | 32 | In progress; 1 blocked |
 | W. Case workspace: one case from the first detail to filed | 22 | 28 | In progress |
-| Y. Design audit and overhaul | 3 | 16 | In progress |
+| Y. Design audit and overhaul | 3 | 17 | In progress |
 | Z. Final comprehensive review (Claude Fable) | 1 | 4 | In progress |
 | P. Plugin-assisted audits (Claude Code plugins) | 2 | 9 | In progress; 1 blocked |
 
@@ -188,7 +188,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | B-19 Settings | todo |  | Appearance, units, input style (keypad or slider), lock, data and privacy, sources and about |
 | B-20 Empty, loading, error and offline states | todo |  | Every screen |
 | B-21 Screenshot harness at three iPhone sizes | done | commit 13771f4; scripts/screenshots.js; first run 126 shots (21 routes x 3 sizes x 2 schemes): page errors 0, sideways overflow 0, cut off 0 | iPhone SE (3rd gen) 375×667 pt, iPhone 15 393×852 pt, iPhone 15 Pro Max 430×932 pt; light and dark; synthetic data only Web export through Chromium, not the iOS simulator (no Xcode here): native headers, safe areas and SF fonts differ on a device. Synthetic cases seeded as gas:cases:v1. Detector checked with an injected fault. |
-| B-22 Screenshot review and fixes | todo |  | Before and after captures for each finding |
+| B-22 Screenshot review and fixes | done | commit 7b7ac2e; ops/audits/2026-12-11-screenshot-review.md; ops/audits/shots/b22-library-se-before.png and -after.png; tests/text-fit.test.ts | Before and after captures for each finding Shots with a word broken mid-word 2 -> 0 (126 shots); page errors, overflow, cut-off 0 before and after. One finding left as a layout decision: Y-03a (OR on SE). |
 | B-23 Support and privacy pages current | todo |  | Guideline 1.5 (the earlier support-URL rejection): contact on the page; page live |
 | B-24 Independence and judgment copy | done | commit 884a8a6; tests/product-copy.test.ts (4 new patterns); tests/acgme-copy.test.ts (independence statement, D-40); render /today/pediatric-setup and /library/drug-1: 0 errors, no pending/unavailable text | REGULATORY §3; ACGME-RULES §1.1 wording; no "needs review" text in the product Independence wording was already in place (D-40, content/acgme/independence.ts on minimums, export, filing card, how cases count). This run removed the last review-status copy: pediatric preparation badge and four module texts, Discovery MONOGRAPH PENDING, propofol status sentence (Corrections: 2 rows). REGULATORY §3.4 annotated as superseded by D-12/D-35. |
 | B-25 Accessibility baseline audit | done | scripts/a11y-audit.js; ops/audits/2026-12-11-a11y-baseline.md; axe 24 -> 0 nodes, targets <44 px 7 -> 0 on 20 routes | Automated pass on the web export plus a VoiceOver checklist; counts before Phase L Automated pass done (axe-core 4.14.1 on the web export). VoiceOver checklist written (8 steps) and queued as TestFlight review row 204; not yet run on a device. |
