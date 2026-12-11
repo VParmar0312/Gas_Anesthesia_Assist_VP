@@ -13,7 +13,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 |---|---|---|---|
 | A. Adopt the studio kit | 7 | 7 | Complete |
 | 0. Plan (research and specification) | 8 | 8 | Complete |
-| B. Baseline, design system and UI/UX | 47 | 75 | In progress; 1 blocked |
+| B. Baseline, design system and UI/UX | 48 | 75 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 12 | 40 | In progress; 1 blocked |
 | D. Case log and ACGME filing | 53 | 59 | In progress; 1 blocked |
 | E. Paste-to-plan | 35 | 65 | In progress; 2 blocked |
@@ -179,7 +179,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | B-10 VoiceOver labels, roles and states | todo |  | Every control; checked state, expanded state, values. Partial (11 Dec 2026, B-25): all sliders named and valued; cards named by their visible text; axe finds 0 naming faults on 20 routes. Not yet checked: expanded state on collapsibles, VoiceOver on device |
 | B-11 One-handed reach and 48-point targets | todo |  | Primary actions in the bottom third. Partial (30 Nov 2026, with B-28): v1 tabs, toggles and chips now at least 48 pt (calculators tabs 34 -> 48 px); sliders are still 36 px tall when glove mode is off. 11 Dec 2026 (B-25): every slider is at least 48 pt tall and every button at least 48 pt wide (ASA chips 41 -> 48 px); 0 targets under 44 px on the 20 audited routes. Bottom-third placement not yet reviewed |
 | B-12 Haptics on log, save and file | done | commit f83aeee; expo/services/haptics.ts, expo/utils/hapticRules.ts; tests/haptics.test.ts (5) | expo-haptics; off when the system setting is off Log, import, confirm, undo, template and draft wired; file waits on D-22 (feel("caseFiled") after read-back). System Haptics behaviour is from Apple UIFeedbackGenerator documentation, not yet felt on a phone (next EAS build) |
-| B-13 Reduced motion everywhere | todo |  | Shared listener (refurb MotionStack) |
+| B-13 Reduced motion everywhere | done | commit 001da1b; tests/reduced-motion.test.ts (3); web check: crisis card scale while pressed 0.96 with no preference, 1.0 with prefers-reduced-motion | Shared listener (refurb MotionStack) Motion that ignored the setting: 2 before (v1 appstore stack push animation, v1 crisis card press shrink), 0 after. Tabs have no animation (default none). Device check: TestFlight row 206. |
 | B-14 Face ID app lock on by default | done | commit 2d4af86; expo/content/appLock.ts; expo/features/AppLock.tsx; tests/app-lock.test.ts (6); web render of /, /plan, /or, /log, /about, /weekly-review with 0 page errors | Parity with Capnolog; 5-minute default; turning off needs authentication P-07 (7 Dec 2026): ship with or before W-11, because D-50 keeps the ACGME session on the device (L-20) Face ID or passcode on start and after 1/5/15 min (default 5) over private screens only; crisis, calculators and library never lock (D-12). Off or longer timeout needs the check. Native module expo-local-authentication ~17.0.9: lock not yet seen on a device (TESTFLIGHT-REVIEW 183-185) |
 | B-15 Component library | todo |  | Buttons, rows, chips, steppers, numeric keypad, segmented control, cards, banners, sheets |
 | B-16 Navigation shell per the IA | done | commit 399667e; tests/content.test.ts (B-16 redirects); 16 routes render, crisis 2 taps from 3 tabs | Stable deep links; legacy routes redirect Today screen content is B-17; Plan content arrives with Phase E |
