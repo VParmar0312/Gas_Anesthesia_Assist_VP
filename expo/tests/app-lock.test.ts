@@ -122,6 +122,7 @@ test("every top-level route is classified on purpose (a new private screen must 
     "about",
     "airway-assessment",
     "appstore",
+    "catalogue", // Y-10: sample components only, no resident data
     "library",
     "my-checklists",
     "pediatric-setup",

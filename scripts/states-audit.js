@@ -24,7 +24,7 @@ const ROUTES = [
   "/today", "/today/about", "/plan", "/or", "/or/tools", "/or/block-checklist", "/or/crisis/malignant-hyperthermia",
   "/log", "/log/new-case", "/log/rotations", "/library", "/library/setup-lap-chole", "/library/drug-1", "/tool/apfel",
   "/case/new", "/case/missing-case", "/file/missing-case", "/case-plan", "/paste-plan", "/pre-chart", "/board",
-  "/weekly-review", "/my-checklists", "/my-checklists/missing-list", "/account", "/airway-assessment",
+  "/weekly-review", "/my-checklists", "/my-checklists/missing-list", "/account", "/catalogue", "/airway-assessment",
   "/pediatric-setup", "/preflight", "/new-case", "/appstore/calculators", "/appstore/pediatric", "/appstore/airway",
   "/appstore/references", "/appstore/crisis", "/appstore/crisis/malignant-hyperthermia", "/no-such-page",
 ];

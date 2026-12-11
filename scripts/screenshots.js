@@ -50,6 +50,7 @@ const DEFAULT_ROUTES = [
   "/paste-plan",
   "/today/pediatric-setup",
   "/account",
+  "/catalogue", // Y-10
   "/appstore/calculators",
   "/appstore/pediatric",
   "/appstore/airway",

@@ -1,0 +1,27 @@
+/** Y-10 / B-15: the component catalogue (app/catalogue.tsx) shows every shared component the UI kit exports. */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+const root = join(__dirname, "..");
+const read = (p: string) => readFileSync(join(root, p), "utf8");
+// Layout plumbing, hooks and helpers are not components to show on their own.
+const NOT_SHOWN = new Set(["Screen", "ScreenFooter", "Txt", "CitationPanel"]);
+
+test("every exported UI component appears in the catalogue", () => {
+  const page = read("app/catalogue.tsx");
+  const exported = ["components/ui/index.tsx", "components/ui/clinical.tsx"].flatMap((f) =>
+    [...read(f).matchAll(/^export function ([A-Z]\w*)/gm)].map((m) => m[1]),
+  );
+  const missing = exported.filter((n) => !NOT_SHOWN.has(n) && !new RegExp(`<${n}[\\s>]`).test(page));
+  assert.deepEqual(missing, []);
+  assert.match(page, /<AdaptiveSlider[\s>]/);
+  assert.match(page, /<EntryRow[\s>]/);
+});
+
+test("the catalogue shows each component's states", () => {
+  const page = read("app/catalogue.tsx");
+  for (const state of [" subtle ", " danger ", " selected ", " disabled ", " fill ", "Notice error", " checked="])
+    assert.ok(page.includes(state), `catalogue lacks ${state.trim()}`);
+});

@@ -43,6 +43,7 @@ const ROUTES = (
     "/case/new",
     "/paste-plan",
     "/account",
+    "/catalogue", // Y-10: every shared component and state
     "/appstore/calculators",
     "/appstore/pediatric",
     "/appstore/airway",

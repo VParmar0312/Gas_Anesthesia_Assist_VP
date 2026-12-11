@@ -44,8 +44,8 @@ Gas 2.0 routes are all palette tokens (page, surface, raised, chrome, accent, he
 
 ## Icons
 
-Lucide line icons through `components/ui/icons.ts` (`SymbolName`), named after the SF Symbol each stands for. SF
-Symbols themselves (`expo-symbols`) draw only on iOS; the web preview and the audits would lose every icon, so the
+Lucide line icons, imported one by one in `components/ui/icons.ts` and named by meaning in `symbols`
+(`components/ui/clinical.tsx`, type `SymbolName`: activity, baby, book and so on). SF Symbols (`expo-symbols`) draw only on iOS; the web preview and the audits would lose every icon, so the
 switch waits for Y-11 and a device check.
 
 ## Measured (`node scripts/style-inventory.js expo/dist`, 393 × 852, light; dark is the same)
@@ -62,3 +62,13 @@ set. What is left on all routes is on the five v1 screens (Y-13).
 
 Today's template shortcuts (Y-03 finding 11): heights at 375 px wide 66 and 86 px → 86 and 86 px (Button `fill`);
 at 393 px 66 and 66 px both before and after (`scripts/flow-audit.js` prints the heights).
+
+## Catalogue (Y-10, B-15)
+
+`expo/app/catalogue.tsx` (route `/catalogue`, not linked from the tabs; open it in the web preview): the type scale,
+colours and corners, then every shared component in its states: buttons (primary, secondary, danger, crisis chip,
+selected, disabled, async success and failure, equal-height pair), segmented choice, checks, fields, search, the
+slider / keypad / stepper (follows Preferences), notices, empty state, list rows, cards, panel, accordion, tiles,
+progress, result and the icon set. `tests/catalogue.test.ts` fails when a component exported from `components/ui` is
+missing from it. The a11y, screenshot and states audits visit it (21 routes in a11y: axe 0, small targets 0).
+Not in the kit yet: a sheet (bottom sheet or modal), left for Y-11 with the native feel work.
