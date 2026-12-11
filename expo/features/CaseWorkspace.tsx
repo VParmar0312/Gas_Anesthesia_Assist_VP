@@ -8,6 +8,7 @@
  * the case names (W-21), notes (W-19) and "Case done · log it" with the owed fields asked in place (W-18).
  */
 import { caseMeasures, caseToolLinks, prefillFor } from "../content/caseSizing";
+import { itemBasis } from "../content/caseBasis";
 import { caseRiskScores, caseToolExtras } from "../content/caseRisk";
 import {
   caseRoomChecklist,
@@ -178,9 +179,22 @@ export function CaseBody({
             tone={st.tone}
             icon={st.icon}
           >
-            {c.checklist.map((it, k) =>
-              it.phase !== ph ? null : (
+            {c.checklist.map((it, k) => {
+              if (it.phase !== ph) return null;
+              // E-14: why the items below are here, printed once per run of items that share it.
+              const basis = itemBasis(c, it);
+              const prev = c.checklist
+                .slice(0, k)
+                .filter((x) => x.phase === ph)
+                .pop();
+              const showBasis = !prev || itemBasis(c, prev) !== basis;
+              return (
                 <React.Fragment key={k}>
+                  {showBasis ? (
+                    <Txt muted size={13}>
+                      {basis}
+                    </Txt>
+                  ) : null}
                   <Check
                     label={it.suggested ? `${it.text}, suggested` : it.text}
                     labelNode={
@@ -204,8 +218,8 @@ export function CaseBody({
                     />
                   ) : null}
                 </React.Fragment>
-              ),
-            )}
+              );
+            })}
           </Panel>
         );
       })}

@@ -64,6 +64,8 @@ export interface CaseEvent {
   added: string;
   /** W-04: the item source this input added (undo removes its unticked items). */
   source?: string;
+  /** E-14: the words that brought this source in: the plan's procedure phrase or the case name ("CABG x3"). */
+  trigger?: string;
   /** W-04: draft fields this input filled. */
   fields?: FieldChange[];
   /** Set once the input has been undone. */
@@ -195,6 +197,7 @@ export function addChecklist(
   list: CaseChecklist,
   label: string,
   now: Date,
+  trigger?: string,
 ): { case: GasCase; added: number } {
   const have = new Set(c.checklist.map((i) => i.text));
   const items: CaseItem[] = list.phases.flatMap((p) =>
@@ -224,6 +227,7 @@ export function addChecklist(
           input: "checklist",
           added: `+${items.length} items from ${label}`,
           source: list.setupId,
+          ...(trigger?.trim() ? { trigger: trigger.trim().slice(0, 80) } : {}),
         },
       ],
     },
@@ -325,6 +329,7 @@ export function isGasCases(v: unknown): v is GasCase[] {
             typeof h.at === "string" &&
             typeof h.added === "string" &&
             (h.source === undefined || typeof h.source === "string") &&
+            (h.trigger === undefined || typeof h.trigger === "string") &&
             (h.fields === undefined || Array.isArray(h.fields)) &&
             (h.removedItems === undefined ||
               (Array.isArray(h.removedItems) &&
@@ -370,7 +375,8 @@ export function startFromText(
     c = { ...c, asks: confirmAsks(planned.unconfirmed) };
   for (const setupId of matchSetups(line.label)) {
     const list = checklistFor(setupId);
-    if (list) c = addChecklist(c, list, setupTitle(setupId), now).case;
+    if (list)
+      c = addChecklist(c, list, setupTitle(setupId), now, line.label).case;
   }
   return {
     case: { ...c, status: deriveStatus(c) },
@@ -667,7 +673,13 @@ export function enrichFromPlan(
   for (const id of parsed.plan.procedure?.setupIds ?? []) {
     const list = checklistFor(id);
     if (!list) continue;
-    const r = addChecklist(next, list, setupTitle(id), now);
+    const r = addChecklist(
+      next,
+      list,
+      setupTitle(id),
+      now,
+      parsed.plan.procedure?.text,
+    );
     next = r.case;
     if (r.added) added.push(`+${r.added} items from ${setupTitle(id)}`);
   }
@@ -793,7 +805,14 @@ export function startFromPlan(
   c = addPlanText(c, parsed.clean, input, now).case;
   for (const s of parsed.plan.procedure?.setupIds ?? []) {
     const list = checklistFor(s);
-    if (list) c = addChecklist(c, list, setupTitle(s), now).case;
+    if (list)
+      c = addChecklist(
+        c,
+        list,
+        setupTitle(s),
+        now,
+        parsed.plan.procedure?.text,
+      ).case;
   }
   return { ...c, status: deriveStatus(c) };
 }
@@ -817,7 +836,7 @@ export function startFromTemplate(
   );
   for (const s of matchSetups(title)) {
     const list = checklistFor(s);
-    if (list) c = addChecklist(c, list, setupTitle(s), now).case;
+    if (list) c = addChecklist(c, list, setupTitle(s), now, title).case;
   }
   return { ...c, status: deriveStatus(c) };
 }
@@ -1020,7 +1039,14 @@ export function applyCaseBuild(
     if (next.setupIds.includes(id)) continue;
     const list = checklistFor(id);
     if (!list) continue;
-    const r = addChecklist(next, list, setupTitle(id), now);
+    const proc = m.fields.procedure;
+    const r = addChecklist(
+      next,
+      list,
+      setupTitle(id),
+      now,
+      proc ? proc.evidence || [proc.value].flat()[0] : undefined,
+    );
     next = r.case;
     if (r.added) added.push(`+${r.added} items from ${setupTitle(id)}`);
   }
