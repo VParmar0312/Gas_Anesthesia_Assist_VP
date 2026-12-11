@@ -386,7 +386,7 @@ export function startFromText(
   now: Date,
   checklistFor: (setupId: string) => CaseChecklist | undefined,
   setupTitle: (setupId: string) => string,
-  matchSetups: (label: string) => string[],
+  matchSetups: (label: string, ageBand?: string) => string[],
 ): { case: GasCase; removed: number } | null {
   const line = parseBoardLine(text, attendings);
   if (!line) return null;
@@ -400,7 +400,7 @@ export function startFromText(
   );
   if (planned.unconfirmed?.length)
     c = { ...c, asks: confirmAsks(planned.unconfirmed) };
-  for (const setupId of matchSetups(line.label)) {
+  for (const setupId of matchSetups(line.label, line.ageBand)) {
     const list = checklistFor(setupId);
     if (list)
       c = addChecklist(c, list, setupTitle(setupId), now, line.label).case;
@@ -852,7 +852,7 @@ export function startFromTemplate(
   now: Date,
   checklistFor: (setupId: string) => CaseChecklist | undefined,
   setupTitle: (setupId: string) => string,
-  matchSetups: (label: string) => string[],
+  matchSetups: (label: string, ageBand?: string) => string[],
 ): GasCase {
   let c = newCase(
     id,

@@ -36,7 +36,7 @@ export function boardPrediction(text: string, staff: string[]): PlanPrediction {
   const d = planned.draft as unknown as Record<string, unknown>;
   const asks = new Set(planned.unconfirmed ?? []);
   const anesthesia = (d.anesthesia as string[] | undefined) ?? [];
-  const setupIds = checklistsForLabel(line.label).map((k) => k.setupId);
+  const setupIds = checklistsForLabel(line.label, 2, line.ageBand).map((k) => k.setupId);
   return {
     anesthesia: anesthesia.length ? anesthesia : undefined,
     ageBand: asks.has("ageBand") ? undefined : (d.ageBand as string),

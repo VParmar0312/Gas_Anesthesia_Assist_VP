@@ -34,6 +34,7 @@ test("no match gives no button, and at most two are offered", () => {
 
 test("each planned card shows its checklist buttons", () => {
   const s = readFileSync(join(__dirname, "..", "app", "board.tsx"), "utf8");
-  assert.match(s, /checklistsForLabel\(c\.procedure \?\? ""\)/);
+  // W-03f: the card passes the line's age band, so an adult line does not also offer the pediatric page.
+  assert.match(s, /checklistsForLabel\(c\.procedure \?\? "", 2, procedure\?\.ageBand\)/);
   assert.match(s, /title=\{`Checklist: \$\{k\.title\}`\}/);
 });

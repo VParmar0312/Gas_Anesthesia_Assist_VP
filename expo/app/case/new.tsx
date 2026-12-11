@@ -52,8 +52,8 @@ const tomorrow = (today: string) => {
 };
 const setupName = (s: string) =>
   (caseSetups.find((x) => x.id === s)?.title ?? s).replace(/: case setup$/, "");
-const matchSetups = (label: string) =>
-  checklistsForLabel(label).map((k) => k.setupId);
+const matchSetups = (label: string, ageBand?: string) =>
+  checklistsForLabel(label, 2, ageBand).map((k) => k.setupId);
 
 export default function NewCase() {
   const router = useRouter();

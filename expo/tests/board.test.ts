@@ -12,6 +12,7 @@ import {
   unconfirmedLabels,
 } from "../content/acgme/board";
 import { caseProblems } from "../content/acgme/caseModel";
+import { checklistsForLabel } from "../content/boardChecklists";
 
 test("board ages become months, never kept as text", () => {
   assert.deepEqual(boardAge("72M lap chole"), { months: 864, text: "72M" });
@@ -204,4 +205,32 @@ test("D-33a: ASA and a missing age band are asked on the card, never logged as t
   assert.equal(isPlanned([{ ...withAge, unconfirmed: ["weight"] }]), false);
   // A plan saved before D-33a (no list) reads as confirmed, as it was.
   assert.ok(isPlanned([{ draft: withAge.draft }]));
+});
+
+test("W-03c: a block with 'catheter' after it is continuous, not also single shot", () => {
+  const acl = parseBoardLine("ACL recon GA + adductor canal catheter", [])!;
+  assert.deepEqual([...acl.anesthesia].sort(), ["General", "Peripheral nerve block, continuous"]);
+  const two = parseBoardLine("TKA spinal, femoral catheter and popliteal block", [])!;
+  assert.ok(two.anesthesia.includes("Peripheral nerve block, continuous"));
+  assert.ok(two.anesthesia.includes("Peripheral nerve block, single shot"), "the popliteal block is a single shot");
+  // An arterial or Foley catheter is not a block.
+  const art = parseBoardLine("CEA under GA, art line catheter", [])!;
+  assert.ok(!art.anesthesia.includes("Peripheral nerve block, continuous"));
+});
+
+test("W-03d: C/S finds the cesarean setup", () => {
+  assert.deepEqual(
+    checklistsForLabel("CSE for C/S, twins").map((k) => k.setupId),
+    ["setup-cesarean"],
+  );
+});
+
+test("W-03f: a board line's age decides between the adult and the pediatric page; no age is an adult", () => {
+  assert.deepEqual(checklistsForLabel("EGD/colonoscopy MAC").map((k) => k.setupId), ["setup-gi-endoscopy"]);
+  assert.deepEqual(
+    checklistsForLabel("EGD MAC", 2, "3 to <12 years").map((k) => k.setupId),
+    ["setup-pediatric-gi-endoscopy"],
+  );
+  // Only a pediatric page matches: it stays.
+  assert.ok(checklistsForLabel("pyloromyotomy").length > 0);
 });

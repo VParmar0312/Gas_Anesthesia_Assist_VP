@@ -116,6 +116,13 @@ const categoryHints: [RegExp, ProcedureCategory][] = [
   ],
 ];
 
+/**
+ * W-03c: a block named with "catheter" after it ("adductor canal catheter", "ISB catheter") is a continuous block. The
+ * same block word does not also count as a single shot; another block on the line still does.
+ */
+const BLOCK_CATHETER =
+  /\b(?:block|isb|interscalene|supraclavicular|infraclavicular|adductor(?: canal)?|femoral(?: nerve)?|popliteal|sciatic|paravertebral|fascia iliaca|tap|esp)\s+(?:block\s+)?catheter\b/i;
+
 const anesthesiaHints: [RegExp, AnesthesiaType][] = [
   [/\b(cse|combined spinal)/i, "Combined spinal-epidural"],
   [/\bspinal\b/i, "Spinal"],
@@ -124,6 +131,7 @@ const anesthesiaHints: [RegExp, AnesthesiaType][] = [
     /\b(catheter|continuous) (block|nerve)/i,
     "Peripheral nerve block, continuous",
   ],
+  [BLOCK_CATHETER, "Peripheral nerve block, continuous"],
   [
     /\b(block|isb|interscalene|supraclavicular|adductor|femoral nerve|popliteal|tap block|esp block)\b/i,
     "Peripheral nerve block, single shot",
@@ -298,7 +306,15 @@ export function parseBoardLine(
   const category = categoryHints.find(([re]) => re.test(label))?.[1];
   const anesthesia = [
     ...new Set(
-      anesthesiaHints.filter(([re]) => re.test(label)).map(([, a]) => a),
+      anesthesiaHints
+        .filter(([re, a]) =>
+          re.test(
+            a === "Peripheral nerve block, single shot"
+              ? label.replace(new RegExp(BLOCK_CATHETER, "gi"), " ")
+              : label,
+          ),
+        )
+        .map(([, a]) => a),
     ),
   ];
   // A labor epidural is an epidural for a vaginal delivery.

@@ -4625,6 +4625,7 @@ export const caseSetupIndex: CaseSetupSummary[] = [
     aliases: [
       "cesarean section",
       "C-section",
+      "C/S",
       "cesarean delivery",
       "CS",
       "stat cesarean",

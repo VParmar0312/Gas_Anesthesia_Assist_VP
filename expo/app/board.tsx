@@ -222,7 +222,7 @@ export default function TonightsBoard() {
         return (
           <Card key={c.caseId} tone={missing.length ? undefined : "green"}>
             <Txt bold>{c.procedure ?? c.caseId}</Txt>
-            {checklistsForLabel(c.procedure ?? "").map((k) => (
+            {checklistsForLabel(c.procedure ?? "", 2, procedure?.ageBand).map((k) => (
               <Button
                 key={k.setupId}
                 subtle

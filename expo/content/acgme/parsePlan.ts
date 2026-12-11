@@ -140,6 +140,13 @@ const APPROACHES = [
  * pediatric pages (byAge); an approach word keeps the setups it names; then the longest term wins, and a tie goes to
  * the term mentioned first ("AVR on CPB" is an AVR).
  */
+/** A child for setup choice: any band under 12 years; unknown when the plan gives no age. */
+export function childFromBand(band: string | undefined): boolean | undefined {
+  return band === undefined
+    ? undefined
+    : band !== "12 to <65 years" && band !== "≥65 years";
+}
+
 export function findProcedure(
   text: string,
   child?: boolean,
@@ -245,12 +252,9 @@ export function parsePlanText(
   if (weight) [plan.weightKg, planEvidence.weightKg] = weight;
   const height = findHeightCm(parsed.clean);
   if (height) [plan.heightCm, planEvidence.heightCm] = height;
-  const band = parsed.fields.ageBand;
   const procedure = findProcedure(
     parsed.clean,
-    band === undefined
-      ? undefined
-      : band !== "12 to <65 years" && band !== "≥65 years",
+    childFromBand(parsed.fields.ageBand),
   );
   if (procedure) {
     plan.procedure = procedure;
