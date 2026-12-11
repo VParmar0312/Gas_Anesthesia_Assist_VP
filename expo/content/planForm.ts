@@ -108,8 +108,8 @@ export const PLAN_SECTIONS: PlanSection[] = [
   {
     id: "ponv",
     title: "PONV",
-    hint: "The drug library has no antiemetics yet; add your own.",
-    chips: [],
+    hint: "From the drug library; add your own.",
+    chips: names(/^Antiemetic/),
     drugs: true,
   },
   {

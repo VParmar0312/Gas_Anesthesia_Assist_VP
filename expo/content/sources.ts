@@ -1847,6 +1847,18 @@ sources["esaic-nmb-2023"] = {
   scope:
     "Ulnar-nerve quantitative monitoring at the adductor pollicis to exclude residual paralysis; sugammadex for deep, moderate and shallow aminosteroid block; start neostigmine only after spontaneous recovery past a train-of-four ratio of 0.2 and monitor to more than 0.9. Metadata confirmed on PubMed",
 };
+// J-K35a: the antiemetic drug-library entries cite this consensus guideline (metadata confirmed on PubMed).
+sources["ponv-2020"] = {
+  id: "ponv-2020",
+  title:
+    "Fourth Consensus Guidelines for the Management of Postoperative Nausea and Vomiting (Gan et al.)",
+  version:
+    "Anesth Analg 2020;131(2):411–448. American Society of Enhanced Recovery and Society for Ambulatory Anesthesia. doi 10.1213/ANE.0000000000004833",
+  url: "https://doi.org/10.1213/ANE.0000000000004833",
+  checked: "2026-12-12",
+  scope:
+    "Adult and pediatric PONV risk, prophylaxis and rescue; first-line agent doses and timing (5-HT3 antagonists, dexamethasone, droperidol, NK1 antagonists) and multimodal combinations. Dosing reconciliation only, not complete prescribing information",
+};
 sources["mm7-ch14"] = {
   id: "mm7-ch14",
   title:

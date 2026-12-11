@@ -19,6 +19,7 @@ import {
   toggleChip,
 } from "../content/planForm";
 import { drugReferences } from "../content/drugs";
+import { sources } from "../content/sources";
 import {
   applyPlanForm,
   isGasCases,
@@ -61,8 +62,30 @@ test("drug chips are drug-library names only, grouped by the library's own categ
     "Neostigmine",
     "Sugammadex",
   ]);
-  assert.deepEqual(chips("ponv"), []);
+  // J-K35a: the PONV section now shows the antiemetic library (W-07 gap closed).
+  assert.deepEqual(chips("ponv"), [
+    "Ondansetron",
+    "Dexamethasone",
+    "Droperidol",
+    "Aprepitant",
+  ]);
   assert.equal(PLAN_SECTIONS.length, 10);
+});
+
+test("J-K35a: antiemetics are in the drug library, categorised and cited", () => {
+  const anti = drugReferences.filter((d) => d.category === "Antiemetic");
+  assert.deepEqual(
+    anti.map((d) => d.name),
+    ["Ondansetron", "Dexamethasone", "Droperidol", "Aprepitant"],
+  );
+  for (const d of anti) {
+    assert.equal(d.source, "ponv-2020", d.name);
+    assert.ok(sources[d.source], `source ${d.source} registered`);
+    assert.ok(/consensus guidelines \(2020\)/.test(d.dose), d.name);
+  }
+  // The PONV hint no longer says the library is empty.
+  const ponv = PLAN_SECTIONS.find((s) => s.id === "ponv")!;
+  assert.ok(!/no antiemetics/.test(ponv.hint));
 });
 
 test("chips toggle, custom chips are de-identified, and lines read as the plan", () => {

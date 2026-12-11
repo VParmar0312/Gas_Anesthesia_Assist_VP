@@ -7,7 +7,7 @@ import { anticoagulantTable } from "../content/anticoagulants";
 import { crises } from "../content/crises";
 
 test("M-03 every cheat sheet is a catalog entry with sources and resolvable links", () => {
-  assert.equal(cheatSheets.length, 9);
+  assert.equal(cheatSheets.length, 10);
   const ids = new Set(catalog.map((e) => e.id));
   for (const sheet of cheatSheets) {
     assert.ok(ids.has(sheet.id), sheet.id);
@@ -28,6 +28,7 @@ test("M-03 rows are taken from the cited data, not retyped", () => {
     "cheat-nmb-reversal",
     "cheat-vasopressors",
     "cheat-inhaled",
+    "cheat-antiemetics",
   ].flatMap((id) => sheet(id).rows.map((r) => r.link));
   // Every reconciled drug card with a category appears on exactly one drug sheet.
   const categorized = drugReferences.filter((d) => d.category.trim());

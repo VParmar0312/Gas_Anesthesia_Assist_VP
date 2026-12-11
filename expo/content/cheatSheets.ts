@@ -85,6 +85,12 @@ export function buildCheatSheets(crisisTitles: CrisisTitle[]): CheatSheet[] {
       ["volatiles", "sevoflurane", "desflurane", "MAC"],
       (c) => c.startsWith("Inhaled"),
     ),
+    drugSheet(
+      "cheat-antiemetics",
+      "Cheat sheet: antiemetics (PONV)",
+      ["PONV", "antiemetics", "ondansetron", "dexamethasone", "droperidol"],
+      (c) => c === "Antiemetic",
+    ),
     {
       id: "cheat-local-max",
       title: "Cheat sheet: local anesthetic maximum doses",

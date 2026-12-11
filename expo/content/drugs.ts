@@ -364,4 +364,62 @@ export const drugReferences: DrugReference[] = [
       "This entry is a safety reference. The current local medical-gas monograph must supply additional contraindications, administration and occupational precautions.",
     related: ["ventilation"],
   },
+  // J-K35a: antiemetics for the plan form's PONV section (W-07 found the library had none). Dosing reconciled from the
+  // 4th consensus PONV guideline (Gan 2020), not complete prescribing information; each cites ponv-2020.
+  {
+    id: "24",
+    name: "Ondansetron",
+    category: "Antiemetic",
+    aliases: ["Zofran", "5-HT3 antagonist"],
+    source: "ponv-2020",
+    scope: "Adult PONV prophylaxis and rescue; a first-generation 5-HT3 receptor antagonist.",
+    dose: "4th consensus guidelines (2020): 4 mg IV for prophylaxis, given near the end of surgery; 4 mg IV is also a rescue dose if none was given. Oral 8 mg is an alternative for prophylaxis.",
+    warning:
+      "Dose-dependent QT prolongation; the single IV dose should not exceed 16 mg. Use caution with other QT-prolonging drugs and in congenital long-QT syndrome.",
+    learn:
+      "Antiemetics are chosen by baseline risk and combined across drug classes; a 5-HT3 antagonist, dexamethasone and a third agent are common partners. This card does not set the regimen.",
+    related: [],
+  },
+  {
+    id: "25",
+    name: "Dexamethasone",
+    category: "Antiemetic",
+    aliases: ["Decadron", "corticosteroid antiemetic"],
+    source: "ponv-2020",
+    scope: "Adult PONV prophylaxis; a corticosteroid used for its antiemetic effect.",
+    dose: "4th consensus guidelines (2020): 4–8 mg IV for prophylaxis, given after induction rather than at the end of surgery so the onset matches emergence.",
+    warning:
+      "A single dose transiently raises blood glucose; weigh this in diabetes. Perioperative single-dose use has not been shown to raise wound-infection rates in the guideline review, but confirm local policy.",
+    learn:
+      "Given early because its antiemetic onset is slow. It pairs well with a 5-HT3 antagonist; the combination outperforms either alone. This card does not set the regimen.",
+    related: [],
+  },
+  {
+    id: "26",
+    name: "Droperidol",
+    category: "Antiemetic",
+    aliases: ["Inapsine", "butyrophenone"],
+    source: "ponv-2020",
+    scope: "Adult PONV prophylaxis and rescue; a butyrophenone dopamine (D2) antagonist.",
+    dose: "4th consensus guidelines (2020): 0.625–1.25 mg IV for prophylaxis, usually near the end of surgery.",
+    warning:
+      "FDA boxed warning for QT prolongation and torsades de pointes; the guideline notes the warning is debated at antiemetic doses. Review the ECG and other QT-prolonging drugs; haloperidol is an alternative.",
+    learn:
+      "A dopamine antagonist, effective at low antiemetic doses and additive with agents of other classes. This card does not set the regimen.",
+    related: [],
+  },
+  {
+    id: "27",
+    name: "Aprepitant",
+    category: "Antiemetic",
+    aliases: ["Emend", "NK1 antagonist"],
+    source: "ponv-2020",
+    scope: "Adult PONV prophylaxis, especially higher-risk or longer cases; a neurokinin-1 (NK1) receptor antagonist.",
+    dose: "4th consensus guidelines (2020): 40 mg orally within about 3 hours before induction. Its long action helps cover vomiting over the first 24–48 hours.",
+    warning:
+      "A CYP3A4 substrate and moderate inhibitor; check interactions (for example with some chemotherapy and dexamethasone exposure). It is more effective against vomiting than nausea.",
+    learn:
+      "An NK1 antagonist added to a 5-HT3 antagonist and dexamethasone for multimodal prophylaxis in high-risk patients. This card does not set the regimen.",
+    related: [],
+  },
 ];
