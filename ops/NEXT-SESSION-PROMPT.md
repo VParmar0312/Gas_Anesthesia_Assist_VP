@@ -8,6 +8,10 @@ from the ledger. The owner's original Gas 2.0 prompt (28 Nov 2026) is the specif
 adds the plugins (studio-hq HQ-11) should be the one-time plan session in `ops/prompts/PLUGIN-AUDIT.md`; this prompt
 is for every run after it.
 
+**Any tool (120th run, Phase X):** the prompt works unchanged in Claude Code, Codex and Gemini CLI; each reads
+`AGENTS.md` (Claude through `CLAUDE.md`, Gemini through `GEMINI.md`). To continue mid-run after a model switch, use
+the shorter pick-up prompt in `ops/guides/MULTI-MODEL.md` instead. To plan Gas 3.0, use `ops/prompts/V3-PLAN.md`.
+
 **Session set-up:** repositories `VParmar0312/Gas_Anesthesia_Assist_VP` and `VParmar0312/studio-hq`; environment
 "Anesthesia studio (research access)" when a row needs a research host, otherwise Default. Attach the Mac (Remote
 Control) only for rows that need Xcode (B-29c and other native work).
@@ -22,7 +26,8 @@ must leave the app building, tested and pushed, and the ledger updated.
 =====================================================================
 0. READ FIRST (before any change)
 =====================================================================
-AGENTS.md (all), ops/HANDOFF.md, ops/LEDGER.md, ops/PLAN.md, ops/DECISIONS.md (D-01..D-51; never re-ask),
+AGENTS.md (all), ops/BATON.md (then python3 scripts/pickup.py: review the commits since its "Last reviewed
+commit" before building), ops/HANDOFF.md, ops/LEDGER.md, ops/PLAN.md, ops/DECISIONS.md (D-01..D-51; never re-ask),
 ops/OWNER-REVIEW.md. For the row you take, also the document it names (ops/PARITY.md, ops/ACGME-RULES.md, ops/adr/*,
 ops/THREAT-MODEL.md, ops/REGULATORY.md, ops/design/*.md, ops/guides/*.md). Follow AGENTS.md Part 2 §1: sync, branch
 from main (D-33) unless HANDOFF §2 names a newer branch, run the starting checks in HANDOFF §3 and compare; if
