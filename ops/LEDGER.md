@@ -13,7 +13,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 |---|---|---|---|
 | A. Adopt the studio kit | 7 | 7 | Complete |
 | 0. Plan (research and specification) | 8 | 8 | Complete |
-| B. Baseline, design system and UI/UX | 54 | 81 | In progress; 1 blocked |
+| B. Baseline, design system and UI/UX | 55 | 81 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 12 | 40 | In progress; 1 blocked |
 | D. Case log and ACGME filing | 53 | 59 | In progress; 1 blocked |
 | E. Paste-to-plan | 46 | 67 | In progress; 2 blocked |
@@ -190,7 +190,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | B-19 Settings | todo |  | Appearance, units, input style (keypad or slider), lock, data and privacy, sources and about |
 | B-20 Empty, loading, error and offline states | in progress |  | Every screen. Split in the 117th run into B-20a to B-20d |
 | B-20a A store on the phone that cannot be read is shown, and every store can be restored or reset | done | commit d868296; expo/features/StoreHealth.tsx; expo/content/storeHealth.ts; allStores in expo/services/data.ts; tests/store-health.test.ts (3); ops/audits/shots/b20a-storage-notice.png; TestFlight row 215 | Found in the 117th run: only 3 screens showed a store error and Recovery covered 6 of 24 stores; a damaged Gas 2.0 store showed an empty screen Web walk: clean no notice; damaged cases store shows the notice on Today and Log, recovery lists it first, 24 stores, 0 page errors. Today first content 5 alternating runs: without 1,810 ms, with 1,760 ms median (no measurable cost) |
-| B-20b No empty state before a store has loaded ("No cases yet" for a moment on a phone with cases) | todo |  | Every screen that reads a store: show nothing or a quiet placeholder until loaded; walk each with slow storage |
+| B-20b No empty state before a store has loaded ("No cases yet" for a moment on a phone with cases) | done | commit 09a1534; tests/store-health.test.ts B-20b (fails on the old code for all 6 screens) | Every screen that reads a store: show nothing or a quiet placeholder until loaded; walk each with slow storage board, weekly review, Log tab v1 list, Today favourites, My checklists, case list. Not walked with slow storage on a phone (the web store reads too fast to show the flash); TestFlight row 215 covers a look |
 | B-20c Network features say plainly when the phone is offline (sign in, AI suggestions, sync, ACGME filing) | todo |  | E-25 covers the case builder; check the others and word them the same way |
 | B-20d Route-by-route record of empty, loading, error and offline states (41 routes) | todo |  | ops/audits/ record with a screenshot per state; rows for anything missing |
 | B-21 Screenshot harness at three iPhone sizes | done | commit 13771f4; scripts/screenshots.js; first run 126 shots (21 routes x 3 sizes x 2 schemes): page errors 0, sideways overflow 0, cut off 0 | iPhone SE (3rd gen) 375×667 pt, iPhone 15 393×852 pt, iPhone 15 Pro Max 430×932 pt; light and dark; synthetic data only Web export through Chromium, not the iOS simulator (no Xcode here): native headers, safe areas and SF fonts differ on a device. Synthetic cases seeded as gas:cases:v1. Detector checked with an injected fault. |
