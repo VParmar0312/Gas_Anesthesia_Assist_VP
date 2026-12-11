@@ -1824,6 +1824,29 @@ sources["barash9-ch21"] = {
   scope:
     "Succinylcholine use and risks; neostigmine and sugammadex dosing by depth of block; residual paralysis and quantitative monitoring",
 };
+// J-K33 (read 11 December 2026 via Barash 9e ch 21, which summarizes these guidelines; metadata confirmed on PubMed).
+sources["asa-nmb-2023"] = {
+  id: "asa-nmb-2023",
+  title:
+    "2023 American Society of Anesthesiologists practice guidelines for monitoring and antagonism of neuromuscular blockade (Thilen et al.)",
+  version:
+    "Anesthesiology 2023;138(1):13–41. Report of the ASA Task Force on Neuromuscular Blockade. doi 10.1097/ALN.0000000000004379",
+  url: "https://doi.org/10.1097/ALN.0000000000004379",
+  checked: "2026-12-12",
+  scope:
+    "Quantitative monitoring at the adductor pollicis; train-of-four ratio at least 0.9 before extubation; sugammadex for deep, moderate and shallow block; neostigmine only at minimal depth. As summarized in Barash 9e ch 21; the full guideline host was not reachable from this environment",
+};
+sources["esaic-nmb-2023"] = {
+  id: "esaic-nmb-2023",
+  title:
+    "Peri-operative management of neuromuscular blockade: a guideline from the European Society of Anaesthesiology and Intensive Care (Fuchs-Buder et al.)",
+  version:
+    "Eur J Anaesthesiol 2023;40(2):82–94. doi 10.1097/EJA.0000000000001769",
+  url: "https://doi.org/10.1097/EJA.0000000000001769",
+  checked: "2026-12-12",
+  scope:
+    "Ulnar-nerve quantitative monitoring at the adductor pollicis to exclude residual paralysis; sugammadex for deep, moderate and shallow aminosteroid block; start neostigmine only after spontaneous recovery past a train-of-four ratio of 0.2 and monitor to more than 0.9. Metadata confirmed on PubMed",
+};
 sources["mm7-ch14"] = {
   id: "mm7-ch14",
   title:

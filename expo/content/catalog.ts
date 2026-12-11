@@ -603,8 +603,20 @@ export const topics: Entry[] = [
     kind: "topic",
     title: "Neuromuscular reversal",
     summary: "Use measured block depth and product-specific context.",
-    aliases: ["sugammadex", "TOF", "neostigmine"],
-    sources: ["bridion"],
+    aliases: [
+      "sugammadex",
+      "TOF",
+      "neostigmine",
+      "neuromuscular monitoring",
+      "train-of-four",
+      "train of four ratio",
+      "residual paralysis",
+      "quantitative monitoring",
+      "adductor pollicis",
+      "depth of block",
+      "extubation criteria",
+    ],
+    sources: ["bridion", "barash9-ch21", "asa-nmb-2023", "esaic-nmb-2023"],
     quick: [
       {
         title: "Sugammadex label context",
@@ -614,11 +626,84 @@ export const topics: Entry[] = [
         title: "Before selecting a regimen",
         body: "Verify quantitative neuromuscular monitoring, the blocking agent, timing, renal function and contraindications. The label does not recommend use in severe renal impairment. Counsel about additional nonhormonal contraception for 7 days when applicable.",
       },
+      {
+        // J-K33: the six depths of block (Barash 9e ch 21, Table 21-7).
+        title: "Depth of block by twitch count",
+        body: [
+          "• Complete: no response, not even to a post-tetanic count (PTC 0).",
+          "• Deep: no train-of-four twitches, but post-tetanic count 1 or more.",
+          "• Moderate: 1 to 3 train-of-four twitches.",
+          "• Shallow: 4 twitches, train-of-four ratio under 0.4.",
+          "• Minimal: 4 twitches, ratio 0.4 to 0.9.",
+          "• Recovered: 4 twitches, ratio 0.9 or more.",
+        ].join("\n"),
+      },
+      {
+        // J-K33: reversal agent by depth (Barash 9e ch 21, Table 21-8; ASA 2023, ESAIC 2023).
+        title: "Which agent suits which depth",
+        body: [
+          "• Sugammadex reverses deep, moderate or shallow aminosteroid block (rocuronium, vecuronium).",
+          "• Neostigmine is reliable only at minimal depth; with quantitative monitoring it is acceptable at shallow depth.",
+          "• Neither agent proves recovery: a ratio of 0.9 or more at the adductor pollicis does.",
+        ].join("\n"),
+      },
     ],
     learn: [
       {
         title: "Recovery assessment",
         body: "A drug administration does not establish recovery. Continue ventilation and quantitative monitoring through documented recovery under the locally adopted guideline.",
+      },
+      {
+        // J-K33: the subjective blind zone and the role of quantitative monitoring (Barash 9e ch 21).
+        title: "Quantitative monitoring",
+        body: [
+          "• Subjective fade can be absent while the train-of-four ratio is as low as 0.3 to 0.4, leaving a 0.4-to-0.9 blind zone.",
+          "• Only a quantitative monitor measures the ratio; guidelines advise one whenever a nondepolarizer is given.",
+          "• Clinical signs (head lift, grip, vital capacity) are insensitive and fail to detect residual paralysis.",
+        ].join("\n"),
+      },
+      {
+        // J-K33: monitoring site (Barash 9e ch 21; ASA 2023; ESAIC 2023).
+        title: "Where to monitor",
+        body: [
+          "• The adductor pollicis (thumb, ulnar nerve) is the reference site; the first dorsal interosseous is close.",
+          "• Avoid eye-muscle sites: they resist block and overread recovery, with far more residual paralysis reported.",
+          "• If the eye was used during surgery, switch to ulnar stimulation before giving reversal.",
+        ].join("\n"),
+      },
+      {
+        // J-K33: AMG bias and normalization worked example (Barash 9e ch 21).
+        title: "Acceleromyography and normalization",
+        body: [
+          "• Acceleromyography (AMG) reads higher than the mechanomyography reference, so aim for an AMG ratio of 0.95 to 1.0.",
+          "• Normalizing divides each reading by the pre-block baseline: a reading of 0.95 against a 1.1 baseline becomes 0.85, below goal.",
+        ].join("\n"),
+      },
+      {
+        // J-K33: neostigmine dosing by depth (Barash 9e ch 21, Table 21-8).
+        title: "Neostigmine dosing (Barash 9e)",
+        body: [
+          "• Reserve for minimal block (4 twitches, no fade): 15 to 30 mcg/kg.",
+          "• Shallow block (ratio under 0.4) with quantitative monitoring: 40 to 50 mcg/kg; no added benefit above 50 mcg/kg.",
+          "• Pair with glycopyrrolate about 0.2 mg per 1 mg neostigmine; peak effect is near 10 minutes.",
+        ].join("\n"),
+      },
+      {
+        // J-K33: sugammadex dosing by depth (Barash 9e ch 21; US label).
+        title: "Sugammadex dosing (Barash 9e, label)",
+        body: [
+          "• Train-of-four count 2 or more: 2 mg/kg, recovering most patients to a ratio of 0.9 in 2 to 4 minutes.",
+          "• Deep block (count 0 down to a post-tetanic count of 1 to 2): 4 mg/kg.",
+          "• Immediate reversal about 3 minutes after 1.2 mg/kg rocuronium: 16 mg/kg. The elderly and renal failure may take longer.",
+        ].join("\n"),
+      },
+      {
+        // J-K33: guideline alignment (ASA 2023; ESAIC 2023).
+        title: "What the guidelines agree on",
+        body: [
+          "• US (ASA 2023) and European (ESAIC 2023) guidelines both advise quantitative monitoring at the adductor pollicis and a ratio of 0.9 before extubation.",
+          "• Both favour sugammadex for deep-to-shallow aminosteroid block and limit neostigmine to light block.",
+        ].join("\n"),
       },
     ],
     related: ["infusion"],
