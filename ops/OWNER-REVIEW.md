@@ -14,6 +14,13 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ---
 
+## New, 11 December 2026 (111th run): database review; towns after "in" and "from" removed
+
+- **Your redeploy now carries two changes (same command as the 110th-run section):** the daily spend ceiling (L-25a) and the server's copy of the improved name-and-place remover (L-19b). gas-dev still runs v6.
+- **Built, no decision needed:** the database review (P-08) found nothing open to the public. It added an index so the daily total stays fast, and made the server, not the app, set a profile's "updated" time. Both were applied to gas-dev only; gas-prod gets them with the other migrations at your word. One finding is a new row: requests sent at the same moment can each pass the budget check, so a limit can be overshot by about $0.05 per request in flight (L-29, low).
+- **Built, no decision needed (L-19b):** a town after a plain "in" or "from" ("they farm in Elsmere") is now removed on the phone: 19 of 20 in a test set written first, nothing of Gas's own text flagged. Towns that share a word with a medical term or a book author (for example Allen, Davis, Junction) can still pass.
+- **Still waiting on you:** the redeploy and L-25b rate limits (110th-run section), GAS2-31 (c) (104th-run section).
+
 ## New, 11 December 2026 (110th run): a daily spend ceiling for the AI function; Siri entries expire; threat model rows
 
 - **One command from your Mac (L-25a).** The case builder now also stops for everyone once the whole project's AI spend today (UTC) would pass a ceiling, so a burst of new accounts cannot run up a bill before any one of them reaches its $15 monthly limit. The database part is already on gas-dev; the function needs your redeploy, from the same folder as last time:

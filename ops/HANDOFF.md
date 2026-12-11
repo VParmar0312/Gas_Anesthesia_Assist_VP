@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-11, 110th run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-11, 111th run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -45,6 +45,8 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 (`ops/audits/2026-12-07-plugin-audit.md`). New rows: B-37–B-42 (performance; before numbers in each row), L-18–L-26
 (security; high: L-18 de-identifier name shapes, L-20 app lock before the persistent ACGME session). Review notes in
 `ops/THREAT-MODEL.md` §5. Rerun `ops/prompts/PLUGIN-AUDIT.md` in a new session once the plugins show.
+
+**111th run (11 Dec; no feedback issues; `main` 969b539 at start; gas-dev case-build still v6, so L-25a waits on the owner's redeploy):** P-08 done (eeb8c48): Supabase review memo `ops/audits/2026-12-11-supabase-review.md`; advisors 0 lints; built an index on `ai_usage(created_at)` for the day total and a trigger that sets `profiles.updated_at` (the resident's write on it revoked), both applied to gas-dev; `tests/supabase-schema.test.ts` checks every migration (RLS, no anon grants, `(select auth.uid())`, invoker functions with a fixed search path). New row L-29: parallel requests can pass the budget check together. L-19b done (8e858c6, set first b359615): a town after a bare lower-case "in"/"from" is removed; held-out 0 → 19 of 20, 0 FP; L-19a 19 → 20; E-03 252/252; library spans unchanged. The server copy of the de-identifier was regenerated, so the next case-build deploy carries both L-25a and L-19b. Tests 813 → 819. **Lesson:** the owner refused a check that inserted a synthetic user into gas-dev's `auth.users`, even inside a rolled-back block. Verify on gas-dev with read-only queries (catalogue, `has_*_privilege`, advisors); schema changes only through `apply_migration`; no data writes.
 
 **110th run (11 Dec; no feedback issues; `main` cc391d0 at start):** L-25 split into L-25a and L-25b. L-25a built (0fffb48), in progress until deployed: `reserve()` in `supabase/functions/_shared/charge.ts` also refuses with 429 `{error:"daily AI limit reached", scope:"day", resumes}` when today's spend across all accounts plus the call's worst case would pass `GAS_DAILY_CEILING_USD` (default $10, `meter.ts` `dailyCeiling`), and fails closed with 503 when the total cannot be read. `public.ai_day_spend_all()` (migration 20261210200000) is applied to gas-dev: service_role can execute it, anon and authenticated cannot, security advisor clean. The app maps scope "day" to reason `day-limit` ("paused for the rest of today", no "month"). The owner must redeploy case-build (OWNER-REVIEW 110th run); then probe it and mark L-25a done. L-25b is the Auth rate-limit dashboard setting (owner). L-24 app side (30808f3): `SPOKEN_ENTRY_MAX_DAYS` 7, `importSpoken` drops older entries; the native prune is now in B-29c's notes and SIRI.md. L-26 done (0e5bd1b): THREAT-MODEL §2 rows T17–T20. Found: `docs/privacy-policy.html` is still v1.0.0 text; noted on L-23 and for C-19. Tests 810 → 813. **Lesson:** running prettier on `supabase/functions/` reflows code the source-order test in `tests/charge.test.ts` reads (`reserve(deps`); format only the app's files, or keep calls on one line.
 
@@ -282,12 +284,12 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 **Owner side, in progress:** GAS2-20 (Anthropic); GAS2-27 (unlabeled frames); the textbook upload. Do not ask.
 **Content review:** `ops/TESTFLIGHT-REVIEW.md` (169 items).
 
-## 3. Starting checks (expected 2026-12-11, end of the 110th run)
+## 3. Starting checks (expected 2026-12-11, end of the 111th run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 813 of 813 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 819 of 819 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 15 of 15 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
@@ -298,7 +300,7 @@ npm run eval:plans -- plan-heldout2.json   # 24 of 24 every field (tuned, E-06j)
 npm run eval:plans -- plan-heldout3.json   # 24 of 24 every field (tuned, E-06l)
 npm run eval:plans -- plan-heldout4.json   # 24 of 24 every field (tuned, E-06n; first run setup 23)
 npm run eval:ai -- --fixture plan-golden.json --limit 52 --replay <saved.json>   # free re-score; a live run costs about $0.02 (D-53: cap with --max-usd, logged in ops/evals/ai-spend.md); case builder (prompt 2026-12-09b) 52/52 every field; plan-heldout.json 24/24
-npm run eval:deid              # 252/252, covered 196/196, 0 false positives (L-19 set tests/fixtures/deid-l19.json 22/22, 0 FP; L-19a set deid-l19a.json 19/20, 0 FP; library spans at most 82, 77 apart from month-year citation dates)
+npm run eval:deid              # 252/252, covered 196/196, 0 false positives (L-19 set tests/fixtures/deid-l19.json 22/22, 0 FP; L-19a set deid-l19a.json 20/20, 0 FP; L-19b set deid-l19b.json 19/20, 0 FP; library spans at most 82, 77 apart from month-year citation dates)
 npm run eval:board             # 42/42 identifiers, 41/41 procedure words (set 1; set 2 34/34, 40/40; set 3 56/56, 47/47 in tests/board-golden.test.ts)
 # negation set (E-06o): tests/negation-golden.test.ts, 24 of 24 all fields (tuned; first run 6 of 24; one answer changed by E-06p)
 # negation held-out set (E-06p): tests/fixtures/negation-heldout.json, 24 of 24 (tuned; first run 6 of 24)
@@ -306,7 +308,7 @@ npm run eval:board             # 42/42 identifiers, 41/41 procedure words (set 1
 npm run readability            # W-14: 645 pages, 13309 blocks, 0 over 40 words (the test fails on any); Y-05 FK grade all 10.5
 # Y-05 lines (repo root, after export; slow, run in the background): node scripts/line-audit.js expo/dist <blocks.json from npm run readability -- --json> <out.json>  # 643 pages: 5,009 of 13,338 over 2 lines
 cd ..
-python3 scripts/ledger.py summary   # 440 / 730 (11 Dec, 110th run)
+python3 scripts/ledger.py summary   # 442 / 731 (11 Dec, 111th run)
 python3 scripts/ledger.py check     # exit 0
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 ```
