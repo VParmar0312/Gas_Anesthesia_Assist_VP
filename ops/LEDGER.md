@@ -21,7 +21,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | G. Calculators | 44 | 46 | In progress; 1 blocked |
 | H. Regional anesthesia atlas | 39 | 49 | In progress |
 | I. Program director side | 0 | 20 | Not started |
-| J. Knowledge features from textbook mining | 6 | 34 | In progress |
+| J. Knowledge features from textbook mining | 7 | 34 | In progress |
 | M. Case setup reference (Jaffe first) | 72 | 77 | In progress |
 | N. Guideline watch and content updates | 0 | 14 | Not started |
 | V. Verification of v1 content against the textbooks | 98 | 102 | In progress |
@@ -584,7 +584,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | J-K11 Lung-protective and one-lung ventilation helper | todo |  | ICE 6.7; 4 chapter rows in FEATURE-MINING |
 | J-K26 PACU card | todo |  | ICE 6.7; 3 chapter rows in FEATURE-MINING |
 | J-K35 Drug library card | todo |  | ICE 6.7; 20 chapter rows in FEATURE-MINING |
-| J-K35a Antiemetics in the drug library | todo |  | Found by W-07 (76th run): content/drugs.ts has no antiemetic, so the plan form's PONV section has no library chips. Add the common PONV drugs as DrugReference entries with US label (DailyMed) sources and Apfel/consensus-guideline citations; additive only (D-12), cited per CLINICAL-CONTENT |
+| J-K35a Antiemetics in the drug library | done | commit 2c9b920; content/drugs.ts +4 antiemetics; content/planForm.ts ponv chips; content/cheatSheets.ts cheat-antiemetics; source ponv-2020; tests plan-form + cheat-sheets | Found by W-07 (76th run): content/drugs.ts has no antiemetic, so the plan form's PONV section has no library chips. Add the common PONV drugs as DrugReference entries with US label (DailyMed) sources and Apfel/consensus-guideline citations; additive only (D-12), cited per CLINICAL-CONTENT W-07 gap closed; dosing from 4th consensus PONV guideline (Gan 2020, PubMed). npm run check 960/960 |
 | J-K37 Cardiac surgery pathway | todo |  | ICE 6.7; 6 chapter rows in FEATURE-MINING |
 | J-K38 Thoracic pathway | todo |  | ICE 6.7; 3 chapter rows in FEATURE-MINING |
 | J-K42 Trauma and burns | todo |  | ICE 6.7; 3 chapter rows in FEATURE-MINING |
