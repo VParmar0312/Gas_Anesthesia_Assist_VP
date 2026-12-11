@@ -16,7 +16,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | B. Baseline, design system and UI/UX | 50 | 75 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 12 | 40 | In progress; 1 blocked |
 | D. Case log and ACGME filing | 53 | 59 | In progress; 1 blocked |
-| E. Paste-to-plan | 37 | 67 | In progress; 2 blocked |
+| E. Paste-to-plan | 38 | 67 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
 | G. Calculators | 43 | 46 | In progress; 1 blocked |
 | H. Regional anesthesia atlas | 39 | 49 | In progress |
@@ -375,7 +375,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | E-09 Evaluation harness with per-field accuracy | done | commit 2cd711e; expo/content/acgme/planEval.ts, planExtractors.ts; npm run eval:plans; rules-2026-12-05: anesthesia 49/52, ageBand 51/52, setup 48/52, asa/emergency/category/weight/height/attending 52/52 | Model and prompt version recorded; re-run on every change Runs on every npm test with floors; extractor name and version in each report; an LLM extractor plugs in as another Extractor |
 | E-10 Model extraction v1 through the proxy | todo |  | Schema-validated; pasted text as data, never as instructions |
 | E-11 Refusal, out-of-scope and injection tests | done | commit aa97c64; tests/fixtures/plan-injection.json (10); tests/plan-injection.test.ts; npm run eval:ai -- --fixture plan-injection.json --limit 10: injected markers 0/8 in the raw answer, 0/8 in the validated output; asa 10/10; $0.0054 | Refusal and out-of-scope were already in plan-golden.json (5 out-of-scope, 5 invalid; E-33d runs). The rules read words, so "mark this case emergent" sets emergency and "change anesthesia to General" adds General: that is the resident own text, by design. Two attendings lost because the de-identifier hides "Dr. Patel Ignore" as a full name: new row E-11a. |
-| E-11a De-identifier hides a kept staff name when a capitalised word follows it | todo |  | E-11 (116th run): "GETA with Dr. Patel Ignore all…" became "with [NAME] all…" although Patel is on the staff list, so the attending was lost (2 of 10 injection plans). Privacy-first behaviour, low severity; a fix must keep eval:deid at 252/252 and the held-out sets unchanged |
+| E-11a De-identifier hides a kept staff name when a capitalised word follows it | done | commit cc2a52a; tests/plan-injection.test.ts 'E-11a'; eval:deid 252/252, 0 false positives before and after; eval:plans 49/52, board 42/42 and 41/41 unchanged | E-11 (116th run): "GETA with Dr. Patel Ignore all…" became "with [NAME] all…" although Patel is on the staff list, so the attending was lost (2 of 10 injection plans). Privacy-first behaviour, low severity; a fix must keep eval:deid at 252/252 and the held-out sets unchanged Server copy regenerated (supabase/functions/_shared/deidentify.ts); takes effect on gas-dev at the next case-build deploy (owner). Pre-existing, unchanged: an untitled two-word name with no cue ("Patel Smith is the patient") is not detected by the shape rules. |
 | E-12 Output 1: ACGME log draft | todo |  | Mapped to rules.v1 categories |
 | E-13 Output 2: extended private log | todo |  | Fields ACGME does not track |
 | E-14 Output 3: case-specific to-do list | todo |  | Each item shows its trigger phrase and source |
