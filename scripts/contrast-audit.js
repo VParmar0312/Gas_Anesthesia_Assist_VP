@@ -3,6 +3,7 @@
  * against the nearest opaque background, in light and dark. Prints count, failures under 4.5:1 and the worst case,
  * and saves a screenshot per route and scheme to $OUT (default .). CLICK="Tab label" taps a tab first.
  *   node scripts/contrast-audit.js expo/dist after /appstore/references
+ *   PREFS='{"contrast":"increased"}' node scripts/contrast-audit.js expo/dist increased /today   (Y-06)
  */
 const http=require('http'),fs=require('fs'),path=require('path');const {chromium}=require('playwright');
 const [dist,label,...routes]=process.argv.slice(2);
@@ -11,6 +12,8 @@ const ty={'.js':'application/javascript','.html':'text/html','.css':'text/css','
 const b=await chromium.launch();
 for (const scheme of ['light','dark']) for (const route of routes) {
  const pg=await b.newPage({viewport:{width:393,height:852},colorScheme:scheme,deviceScaleFactor:2});
+ // Y-06: PREFS='{"contrast":"increased"}' stores those preferences first (the third theme: increased contrast).
+ if(process.env.PREFS)await pg.addInitScript(p=>localStorage.setItem('gas:preferences:v1',JSON.stringify({version:1,data:{theme:'system',role:'resident',mode:'quick',favorites:[],recents:[],institution:'',emergencyContact:'',concentrations:'',...JSON.parse(p)}})),process.env.PREFS);
  await pg.goto('http://localhost:8098'+route,{waitUntil:'networkidle'});await pg.waitForTimeout(600);if(process.env.CLICK){await pg.getByText(process.env.CLICK,{exact:true}).first().click();await pg.waitForTimeout(500);}
  const res=await pg.evaluate(()=>{
   const parse=c=>{const m=c.match(/[\d.]+/g);return m?m.map(Number):[0,0,0,0];};
