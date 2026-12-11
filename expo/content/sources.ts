@@ -3045,3 +3045,16 @@ sources["barash9-ch5"] = {
   scope:
     "Four time-out questions, 3 or more high risk; alcohol prep dries at least 3 minutes; oxygen at the field 30% or less, or secure the airway; 7 air to 1 oxygen gives about 30%; electrosurgery ignited 90% of closed-claims fires, 81% under MAC or regional, 85% head, neck or upper chest",
 };
+
+// J-K31 (read 12 December 2026).
+sources["millers-basics8-ch19"] = {
+  id: "millers-basics8-ch19",
+  title:
+    "Miller's Basics of Anesthesia, 8th ed., chapter 19 (Patient Positioning and Associated Risks)",
+  version:
+    "Pardo (ed.); Elsevier 2023; ch 19 (Breyer), Boxes 19.1–19.4 quoting the ASA Practice Advisory for the Prevention of Perioperative Peripheral Neuropathies 2018 (Anesthesiology 2018;128:11–26)",
+  url: "",
+  checked: "2026-12-12",
+  scope:
+    "Supine, lithotomy, lateral, prone, sitting and robotic positioning checks; arm abduction under 90°; axillary roll caudal to the axilla; two fingerbreadths chin to sternum; ulnar neuropathy 0.04–0.5%; lithotomy nerve injury with cases over 2 hours; pressure injuries mostly after 3 hours; Tc-MEP bite injury 0.14%; visual loss up to 0.09% after prone spine surgery",
+};
