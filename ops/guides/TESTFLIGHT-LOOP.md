@@ -1,6 +1,41 @@
+# Quick redeploy to TestFlight (copy-paste)
+
+**The short version the owner asked for (119th run).** Four steps: 1–2 update the app, 3 updates the AI features, 4
+installs it. The rest of this file is the fuller explanation. First time only, run `eas login` and `supabase login`
+once before these.
+
+**1. Pull the latest `main` into your Mac copy** (replace the path with yours from Step 0 below if it differs):
+
+```bash
+cd ~/Developer/Gas_Anesthesia_Assist_VP && git checkout main && git pull && cd expo && npm ci
+```
+
+**2. Build and submit to TestFlight** (~30–45 min, mostly waiting; Apple processes the build after it uploads):
+
+```bash
+eas build --platform ios --profile production --auto-submit
+```
+
+**3. Update the AI case-builder** — only if you want the newest AI behaviour; the `production` build calls the
+`ahcrfvhhxblbvpfqkjov` (gas-dev) project, so deploy there:
+
+```bash
+supabase functions deploy case-build --project-ref ahcrfvhhxblbvpfqkjov --no-verify-jwt
+```
+
+**4. Install it.** On the iPhone: TestFlight → Gas → **Update**, then open Gas. Confirm you have the new build under
+**Today → Preferences, backups & about → About this build** (the commit there matches the latest on `main`; each
+session's final message names that commit).
+
+If the build stops on **export compliance**, answer in App Store Connect that the app uses only standard/exempt
+encryption. The current new screens to look at after updating are named in the latest session's build advice.
+
+---
+
 # Testing Gas between sessions, and sending feedback
 
-**For:** the owner. **Updated:** 6 Dec 2026 (68th run, after the owner's questions). **Rows:** B-03e–B-03h, R-04, M-09.
+**For:** the owner. **Updated:** 11 Dec 2026 (119th run: added the copy-paste quick-redeploy block at the top).
+Earlier: 6 Dec 2026 (68th run). **Rows:** B-03e–B-03h, R-04, M-09.
 
 There are three ways to see the newest work, from fastest to most realistic. Use the fast ones often and TestFlight
 now and then.
