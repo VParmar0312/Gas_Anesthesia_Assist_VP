@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useCallback } from 'react';
 import { View, Text, ScrollView, Pressable, StyleSheet, Platform } from 'react-native';
-import { AlertCircle, CheckCircle2, AlertTriangle, ShieldAlert } from 'lucide-react-native';
+import { AlertCircle, CheckCircle2, AlertTriangle, ShieldAlert } from '../../components/ui/icons';
 import * as Haptics from 'expo-haptics';
 import { airwayRiskV1, stopBangRiskV1 } from '@/utils/calculatorsV1';
 import { useLegacyStyles, LegacyColors } from '@/components/ui/legacyPalette';

@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { View, Text, ScrollView, TextInput, Pressable, StyleSheet, Platform } from 'react-native';
-import { Search, ChevronDown, ChevronUp, Clock, Pill, AlertTriangle, Zap, Info, Activity } from 'lucide-react-native';
+import { Search, ChevronDown, ChevronUp, Clock, Pill, AlertTriangle, Zap, Info, Activity } from '../../components/ui/icons';
 import * as Haptics from 'expo-haptics';
 import { useLegacyStyles, LegacyColors } from '@/components/ui/legacyPalette';
 // Phase V: v1 monographs with checked corrections applied (content/drugChecks.ts).

@@ -6,7 +6,7 @@ import {
   HeartPulse,
   NotebookPen,
   BookOpen,
-} from "lucide-react-native";
+} from "../../components/ui/icons";
 import { useGlove, useTheme } from "../../components/ui";
 
 /**

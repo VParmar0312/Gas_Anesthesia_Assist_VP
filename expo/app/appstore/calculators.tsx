@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { View, Text, ScrollView, Pressable, StyleSheet, Platform } from 'react-native';
 import Slider from '@/components/ui/AdaptiveSlider';
-import { Scale, Droplets, Heart, Syringe, Wind, Activity, FlaskConical, Pill } from 'lucide-react-native';
+import { Scale, Droplets, Heart, Syringe, Wind, Activity, FlaskConical, Pill } from '../../components/ui/icons';
 import * as Haptics from 'expo-haptics';
 import { useLegacyStyles, LegacyColors } from '@/components/ui/legacyPalette';
 import { localAnesthetics } from '@/content/appstore/drugs.v1';

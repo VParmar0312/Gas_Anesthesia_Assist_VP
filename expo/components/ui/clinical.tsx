@@ -26,7 +26,7 @@ import {
   TrendingUp,
   Zap,
   LucideIcon,
-} from "lucide-react-native";
+} from "./icons";
 import { useTheme, Txt } from ".";
 import { Tone } from "../../constants/theme";
 export const symbols = {

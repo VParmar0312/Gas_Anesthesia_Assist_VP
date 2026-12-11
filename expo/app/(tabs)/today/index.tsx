@@ -1,7 +1,11 @@
 import React from "react";
 import { View, Text, Pressable } from "react-native";
 import { useRouter } from "expo-router";
-import { Search, ChevronRight, ShieldAlert } from "lucide-react-native";
+import {
+  Search,
+  ChevronRight,
+  ShieldAlert,
+} from "../../../components/ui/icons";
 import {
   Screen,
   Txt,

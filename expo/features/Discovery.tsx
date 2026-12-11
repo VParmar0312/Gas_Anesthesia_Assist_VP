@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { View, Pressable, ScrollView } from "react-native";
 import { useRouter, useLocalSearchParams, Href } from "expo-router";
-import { ChevronRight } from "lucide-react-native";
+import { ChevronRight } from "../components/ui/icons";
 import { catalog, Entry } from "../content/catalog";
 import { categoryTone } from "../constants/theme";
 import { searchEntries } from "../services/search";

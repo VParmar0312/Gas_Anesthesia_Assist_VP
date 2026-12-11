@@ -1,0 +1,38 @@
+/**
+ * B-37 (P-04): the lucide icons Gas uses, each imported from its own module. Importing from "lucide-react-native"
+ * itself bundles all of its icons (about 1.4 MB of source); add an icon here, never from the package root.
+ * tests/icons-import.test.ts keeps it that way.
+ */
+export type { LucideIcon } from "lucide-react-native";
+export { default as Activity } from "lucide-react-native/dist/esm/icons/activity";
+export { default as AlertCircle } from "lucide-react-native/dist/esm/icons/circle-alert";
+export { default as AlertTriangle } from "lucide-react-native/dist/esm/icons/triangle-alert";
+export { default as Baby } from "lucide-react-native/dist/esm/icons/baby";
+export { default as BookOpen } from "lucide-react-native/dist/esm/icons/book-open";
+export { default as Calculator } from "lucide-react-native/dist/esm/icons/calculator";
+export { default as CalendarDays } from "lucide-react-native/dist/esm/icons/calendar-days";
+export { default as CheckCircle2 } from "lucide-react-native/dist/esm/icons/circle-check";
+export { default as ChevronDown } from "lucide-react-native/dist/esm/icons/chevron-down";
+export { default as ChevronRight } from "lucide-react-native/dist/esm/icons/chevron-right";
+export { default as ChevronUp } from "lucide-react-native/dist/esm/icons/chevron-up";
+export { default as ClipboardCheck } from "lucide-react-native/dist/esm/icons/clipboard-check";
+export { default as ClipboardList } from "lucide-react-native/dist/esm/icons/clipboard-list";
+export { default as Clock } from "lucide-react-native/dist/esm/icons/clock";
+export { default as Droplets } from "lucide-react-native/dist/esm/icons/droplets";
+export { default as Flame } from "lucide-react-native/dist/esm/icons/flame";
+export { default as FlaskConical } from "lucide-react-native/dist/esm/icons/flask-conical";
+export { default as Heart } from "lucide-react-native/dist/esm/icons/heart";
+export { default as HeartPulse } from "lucide-react-native/dist/esm/icons/heart-pulse";
+export { default as Info } from "lucide-react-native/dist/esm/icons/info";
+export { default as Layers } from "lucide-react-native/dist/esm/icons/layers";
+export { default as NotebookPen } from "lucide-react-native/dist/esm/icons/notebook-pen";
+export { default as Phone } from "lucide-react-native/dist/esm/icons/phone";
+export { default as Pill } from "lucide-react-native/dist/esm/icons/pill";
+export { default as Scale } from "lucide-react-native/dist/esm/icons/scale";
+export { default as Search } from "lucide-react-native/dist/esm/icons/search";
+export { default as ShieldAlert } from "lucide-react-native/dist/esm/icons/shield-alert";
+export { default as Stethoscope } from "lucide-react-native/dist/esm/icons/stethoscope";
+export { default as Syringe } from "lucide-react-native/dist/esm/icons/syringe";
+export { default as TrendingUp } from "lucide-react-native/dist/esm/icons/trending-up";
+export { default as Wind } from "lucide-react-native/dist/esm/icons/wind";
+export { default as Zap } from "lucide-react-native/dist/esm/icons/zap";
