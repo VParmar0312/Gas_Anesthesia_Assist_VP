@@ -59,6 +59,7 @@ import AcgmeTab, {
   AcgmeTabHandle,
   webViewAvailable,
 } from "../../features/filing/AcgmeTab";
+import { StoreHealth } from "../../features/StoreHealth";
 
 const STATUS: Record<string, string> = {
   draft: "Missing an ACGME field",
@@ -71,7 +72,7 @@ const STATUS: Record<string, string> = {
 export default function FileCase() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const { data: cases, loaded } = useStore(acgmeCaseStore);
+  const { data: cases, loaded, error } = useStore(acgmeCaseStore);
   const { data: states } = useStore(filingStore);
   const { data: learned } = useStore(acgmeSiteStore);
   const tab = useRef<AcgmeTabHandle>(null);
@@ -87,7 +88,11 @@ export default function FileCase() {
   if (!c)
     return (
       <Screen title="File to ACGME" back>
-        <Txt>{loaded ? "This case is no longer saved." : "Loading…"}</Txt>
+        {error ? (
+          <StoreHealth />
+        ) : (
+          <Txt>{loaded ? "This case is no longer saved." : "Loading…"}</Txt>
+        )}
       </Screen>
     );
 

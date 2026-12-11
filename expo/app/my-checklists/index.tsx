@@ -24,12 +24,13 @@ import {
   useStore,
 } from "../../services/data";
 import { EntryRow } from "../../features/Discovery";
+import { StoreHealth } from "../../features/StoreHealth";
 
 const count = (n: number) => `${n} item${n === 1 ? "" : "s"}`;
 
 export default function MyChecklists() {
   const router = useRouter();
-  const { data: lists, loaded } = useStore(myChecklistStore);
+  const { data: lists, loaded, error } = useStore(myChecklistStore);
   const { data: p } = useStore(preferencesStore);
   const [title, setTitle] = useState("");
   const [pasted, setPasted] = useState("");
@@ -43,6 +44,7 @@ export default function MyChecklists() {
       subtitle="Favourites, your own lists and imports"
       back
     >
+      <StoreHealth />
       {note ? <Notice>{note}</Notice> : null}
       <Heading>Your lists</Heading>
       {lists.length ? (
@@ -61,7 +63,7 @@ export default function MyChecklists() {
             />
           );
         })
-      ) : loaded ? (
+      ) : loaded && !error ? (
         <EmptyState
           title="No lists yet"
           detail="Open any case setup and tap “Copy to my checklists”, or paste a list below."

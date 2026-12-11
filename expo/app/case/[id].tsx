@@ -7,16 +7,21 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { Screen, Txt } from "../../components/ui";
 import { useStore, workspaceStore } from "../../services/data";
 import { CaseBody, caseSubtitle } from "../../features/CaseWorkspace";
+import { StoreHealth } from "../../features/StoreHealth";
 
 export default function CaseScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const { data: cases, loaded } = useStore(workspaceStore);
+  const { data: cases, loaded, error } = useStore(workspaceStore);
   const c = cases.find((x) => x.id === id);
   if (!c)
     return (
       <Screen title="Case" back>
-        <Txt>{loaded ? "This case is no longer saved." : "Loading…"}</Txt>
+        {error ? (
+          <StoreHealth />
+        ) : (
+          <Txt>{loaded ? "This case is no longer saved." : "Loading…"}</Txt>
+        )}
       </Screen>
     );
   return (

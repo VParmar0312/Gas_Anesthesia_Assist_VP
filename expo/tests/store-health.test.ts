@@ -57,3 +57,25 @@ test("B-20b: an empty message shows only after its store has loaded", () => {
     assert.match(src.slice(at - 260, at), /[lL]oaded/, `${file}: "${text}" waits for its store`);
   }
 });
+
+test("B-20d: with a store that cannot be read, no screen says its data is empty or gone; the notice shows instead", () => {
+  const empty: [string, string][] = [
+    ["app/board.tsx", "Nothing planned. Paste a board above."],
+    ["app/weekly-review.tsx", "No cases planned yet."],
+    ["app/(tabs)/log/index.tsx", "No cases recorded yet."],
+    ["app/(tabs)/today/index.tsx", "Your favorites belong here"],
+    ["app/my-checklists/index.tsx", "No lists yet"],
+    ["features/CaseList.tsx", "No cases yet."],
+  ];
+  for (const [file, text] of empty) {
+    const src = read(file);
+    const at = src.indexOf(text);
+    assert.match(src.slice(at - 260, at), /![\w.]*[eE]rror/, `${file}: "${text}" not shown on a store error`);
+  }
+  for (const file of ["app/case/[id].tsx", "app/file/[id].tsx", "app/case-plan.tsx", "app/my-checklists/[id].tsx"]) {
+    const src = read(file);
+    assert.match(src, /\{error \? \(\s*<StoreHealth \/>/, `${file} shows the notice, not "no longer saved"`);
+  }
+  for (const file of ["app/board.tsx", "app/weekly-review.tsx", "app/my-checklists/index.tsx"])
+    assert.match(read(file), /<StoreHealth \/>/, file);
+});

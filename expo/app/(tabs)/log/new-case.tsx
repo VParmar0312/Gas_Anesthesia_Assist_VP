@@ -15,6 +15,7 @@ import { caseStore, useStore } from "../../../services/data";
 import { CaseRecord, creditOptions, isCases } from "../../../content/cases";
 import { numberInput } from "../../../utils/calculations";
 import { deidentify, describeFindings } from "../../../utils/deidentify";
+import { StoreHealth } from "../../../features/StoreHealth";
 function Form({ existing }: { existing?: CaseRecord }) {
   const router = useRouter();
   const [month, setMonth] = useState(
@@ -220,7 +221,7 @@ export default function NewCase() {
   if (error)
     return (
       <Screen title="Case log needs recovery" back>
-        <Notice error>{error}</Notice>
+        <StoreHealth />
       </Screen>
     );
   const existing = data.find((c) => c.id === id);

@@ -70,6 +70,7 @@ import {
   sentenceRedundant,
 } from "../content/planFormFill";
 import { prefsFor } from "../content/attendingPrefs";
+import { StoreHealth } from "../features/StoreHealth";
 
 /** What a fill switched on, in words ("Induction: Propofol, Rocuronium; Destination: PACU"). */
 function fillNote(added: Partial<Record<PlanSectionId, string[]>>): string {
@@ -85,7 +86,7 @@ export default function CasePlan() {
   // W-08: `fill=1` arrives from a pasted or dictated plan just added to the case; the form fills once, unsaved.
   const { id, fill } = useLocalSearchParams<{ id: string; fill?: string }>();
   const router = useRouter();
-  const { data: cases, loaded } = useStore(workspaceStore);
+  const { data: cases, loaded, error } = useStore(workspaceStore);
   const { data: logged } = useStore(acgmeCaseStore);
   const { data: prefs } = useStore(attendingPrefsStore);
   const { data: lists } = useStore(myChecklistStore);
@@ -119,7 +120,11 @@ export default function CasePlan() {
   if (!c)
     return (
       <Screen title="Plan" back>
-        <Txt>{loaded ? "This case is no longer saved." : "Loading…"}</Txt>
+        {error ? (
+          <StoreHealth />
+        ) : (
+          <Txt>{loaded ? "This case is no longer saved." : "Loading…"}</Txt>
+        )}
       </Screen>
     );
   const f = form ?? c.planForm ?? emptyPlanForm(new Date());

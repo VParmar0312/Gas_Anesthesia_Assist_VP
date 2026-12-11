@@ -44,6 +44,7 @@ import {
   ageBands,
   caseProblems,
 } from "../content/acgme/caseModel";
+import { StoreHealth } from "../features/StoreHealth";
 
 const addDays = (d: string, n: number) => {
   const t = new Date(`${d}T12:00:00Z`);
@@ -74,7 +75,7 @@ export default function TonightsBoard() {
   const router = useRouter();
   const today = localDate();
   const { data: cases } = useStore(acgmeCaseStore);
-  const { data: planned, loaded: boardLoaded } = useStore(boardStore);
+  const { data: planned, loaded: boardLoaded, error: boardError } = useStore(boardStore);
   const attendings = useMemo(
     () => knownValues(cases, "attending", 50),
     [cases],
@@ -104,6 +105,7 @@ export default function TonightsBoard() {
       subtitle="Plan tonight, log after the case"
       back
     >
+      <StoreHealth />
       {ready.length ? (
         <Card tone="green">
           <Txt
@@ -211,7 +213,7 @@ export default function TonightsBoard() {
       )}
 
       <Heading>{`Planned (${open.length})`}</Heading>
-      {boardLoaded && !open.length ? (
+      {boardLoaded && !boardError && !open.length ? (
         <Txt muted>Nothing planned. Paste a board above.</Txt>
       ) : null}
       {open.map((p) => {

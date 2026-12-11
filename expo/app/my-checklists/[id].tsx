@@ -24,11 +24,12 @@ import { describeFindings } from "../../utils/deidentify";
 import { myChecklistStore, useStore } from "../../services/data";
 import { Highlighted, Legend } from "../../features/CaseChecklist";
 import { catalog } from "../../content/catalog";
+import { StoreHealth } from "../../features/StoreHealth";
 
 export default function MyChecklistScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const { data: lists, loaded } = useStore(myChecklistStore);
+  const { data: lists, loaded, error } = useStore(myChecklistStore);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<Record<number, string>>({});
   const [note, setNote] = useState("");
@@ -36,7 +37,11 @@ export default function MyChecklistScreen() {
   if (!list)
     return (
       <Screen title="Checklist" back>
-        <Txt>{loaded ? "This checklist is no longer saved." : "Loading…"}</Txt>
+        {error ? (
+          <StoreHealth />
+        ) : (
+          <Txt>{loaded ? "This checklist is no longer saved." : "Loading…"}</Txt>
+        )}
       </Screen>
     );
   const save = (f: (l: MyChecklist) => MyChecklist) =>

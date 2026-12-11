@@ -21,6 +21,7 @@ import { applyTargets } from "../content/acgme/targets";
 import { paceRows, Residency } from "../content/acgme/pace";
 import { changedSinceFiling, weeklyReview } from "../content/weeklyReview";
 import { localDate } from "../features/QuickLog";
+import { StoreHealth } from "../features/StoreHealth";
 
 const DAY = ["M", "T", "W", "T", "F", "S", "S"];
 
@@ -31,7 +32,7 @@ export default function WeeklyReviewScreen() {
   const { data: log } = useStore(acgmeCaseStore);
   const { data: targets } = useStore(targetStore);
   const { data: prefs } = useStore(preferencesStore);
-  const { data: workspace, loaded: workspaceLoaded } = useStore(workspaceStore);
+  const { data: workspace, loaded: workspaceLoaded, error: workspaceError } = useStore(workspaceStore);
   const { data: filing } = useStore(filingStore);
   const today = localDate();
   const residency: Residency | null = prefs.residencyStart
@@ -57,6 +58,7 @@ export default function WeeklyReviewScreen() {
       subtitle={`Week of ${r.week.start} to ${r.week.end}`}
       back
     >
+      <StoreHealth />
       <Card tone="green">
         <Heading>{`${r.logged} logged this week`}</Heading>
         <Txt muted>
@@ -175,7 +177,7 @@ export default function WeeklyReviewScreen() {
               onPress={() => router.push(`/case/${u.id}`)}
             />
           ))
-        ) : workspaceLoaded ? (
+        ) : workspaceLoaded && !workspaceError ? (
           <Txt muted>No cases planned yet.</Txt>
         ) : null}
         <Button

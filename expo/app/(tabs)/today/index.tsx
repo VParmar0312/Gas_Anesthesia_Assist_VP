@@ -447,7 +447,7 @@ export default function Home() {
         catalog
           .filter((e) => p.favorites.includes(e.id))
           .map((e) => <EntryRow entry={e} key={e.id} />)
-      ) : loaded ? (
+      ) : loaded && !error ? (
         <EmptyState
           title="Your favorites belong here"
           detail="Save a reference from its detail page to reach it faster next time."
