@@ -335,3 +335,34 @@ export function recordSearch(query: string) {
       )
     : Promise.resolve();
 }
+
+/**
+ * B-20a: every store on the device, with the name a resident would use. StoreHealth shows a store that could not be
+ * read; Recovery offers restore and reset for each. tests/store-health.test.ts checks every Store here is listed.
+ */
+export const allStores: { name: string; store: Store<unknown> }[] = [
+  { name: "case log", store: acgmeCaseStore },
+  { name: "cases", store: workspaceStore },
+  { name: "planned cases (board)", store: boardStore },
+  { name: "deleted cases", store: trashStore },
+  { name: "ACGME filing status", store: filingStore },
+  { name: "case templates", store: templateStore },
+  { name: "rotations", store: rotationStore },
+  { name: "case targets", store: targetStore },
+  { name: "Siri inbox", store: siriInboxStore },
+  { name: "My checklists", store: myChecklistStore },
+  { name: "attending preferences", store: attendingPrefsStore },
+  { name: "drug sets", store: drugSetStore },
+  { name: "plan templates", store: planTemplateStore },
+  { name: "saved phrases", store: phraseStore },
+  { name: "AI suggestion consent", store: aiConsentStore },
+  { name: "app lock", store: appLockStore },
+  { name: "filing reminder", store: filingReminderStore },
+  { name: "ACGME site", store: acgmeSiteStore },
+  { name: "preferences", store: preferencesStore },
+  { name: "v1 case log", store: caseStore },
+  { name: "preparation session", store: checklistStore },
+  { name: "crisis progress", store: crisisStore },
+  { name: "pediatric preparation", store: pediatricStore },
+  { name: "recent searches", store: searchStore },
+] as { name: string; store: Store<unknown> }[];

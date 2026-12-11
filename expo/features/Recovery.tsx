@@ -1,13 +1,6 @@
 import React, { useState } from "react";
 import { Accordion, Txt, Button, AsyncButton, Notice } from "../components/ui";
-import {
-  caseStore,
-  preferencesStore,
-  checklistStore,
-  crisisStore,
-  pediatricStore,
-  searchStore,
-} from "../services/data";
+import { allStores } from "../services/data";
 export default function Recovery() {
   const [pending, setPending] = useState<{
       label: string;
@@ -22,13 +15,10 @@ export default function Recovery() {
         recovery copy included in raw export. Export first if you need an
         independent copy.
       </Txt>
+      {/* B-20a: every store; one that could not be read comes first. */}
       {[
-        { name: "case log", store: caseStore },
-        { name: "preferences", store: preferencesStore },
-        { name: "preparation session", store: checklistStore },
-        { name: "crisis progress", store: crisisStore },
-        { name: "pediatric preparation", store: pediatricStore },
-        { name: "recent searches", store: searchStore },
+        ...allStores.filter(({ store }) => store.snapshot().error),
+        ...allStores.filter(({ store }) => !store.snapshot().error),
       ].map(({ name, store }) => (
         <React.Fragment key={name}>
           <Button

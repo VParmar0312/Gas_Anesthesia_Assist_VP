@@ -35,6 +35,7 @@ import { checklistProgress } from "../../../content/preparation";
 import { catalog } from "../../../content/catalog";
 import { EntryRow } from "../../../features/Discovery";
 import { SiriInboxBanner } from "../../../features/SiriInbox";
+import { StoreHealth } from "../../../features/StoreHealth";
 import {
   loggedThisWeek,
   toFinish,
@@ -217,6 +218,7 @@ export default function Home() {
       title="Your day, prepared."
       subtitle="Anesthesia reference, thoughtfully within reach."
     >
+      <StoreHealth />
       <Private fallback={null}>
         <SiriInboxBanner />
         <ReadyToFileCard />

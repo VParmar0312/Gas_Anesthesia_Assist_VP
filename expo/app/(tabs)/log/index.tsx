@@ -7,6 +7,7 @@ import React, {
   useState,
 } from "react";
 import { useRouter } from "expo-router";
+import { StoreHealth } from "../../../features/StoreHealth";
 import { usePagedCount } from "../../../components/ui/usePagedCount";
 import {
   Screen,
@@ -134,6 +135,7 @@ export default function Cases() {
       subtitle="All locally stored records • derived experience counts"
       back
     >
+      <StoreHealth />
       {error && <Notice error>{error}</Notice>}
       <LogNotices />
       <SiriInbox />
