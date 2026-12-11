@@ -2,7 +2,20 @@ export interface KeyValue {
   getItem(key: string): Promise<string | null>;
   setItem(key: string, value: string): Promise<void>;
 }
-export type Snapshot<T> = { data: T; loaded: boolean; error: string | null };
+/**
+ * `error`: the saved data could not be read or recovered (the store blocks writes until recovery). `writeError`
+ * (Y-07b): the last change was not saved; the data shown is what was saved before, and the next change is tried
+ * normally. Kept apart so a full disk is not reported as unreadable data.
+ */
+export type Snapshot<T> = {
+  data: T;
+  loaded: boolean;
+  error: string | null;
+  writeError?: string | null;
+};
+/** Y-07b: what a resident reads when the phone refused a write (full disk, storage unavailable). */
+export const NOT_SAVED =
+  "This phone did not save the change. What was saved before is kept; try again, and if it keeps failing, free some storage on the phone.";
 /** One serialized writer per key. Never replaces invalid raw data automatically. */
 export class Store<T> {
   private current: Snapshot<T>;
@@ -27,8 +40,21 @@ export class Store<T> {
     };
   };
   private publish(data: T, error: string | null = null) {
-    this.current = { data, error, loaded: true };
+    this.current = { data, error, loaded: true, writeError: null };
     this.listeners.forEach((f) => f());
+  }
+  /** Y-07b: a refused change leaves the data and its read state as they were and records why it was not saved. */
+  private publishWriteError(message: string) {
+    this.current = { ...this.current, writeError: message };
+    this.listeners.forEach((f) => f());
+  }
+  /** Y-07b: the device's own write errors ("QuotaExceededError", "disk full") become one plain sentence. */
+  private async write(key: string, value: string) {
+    try {
+      await this.kv.setItem(key, value);
+    } catch {
+      throw new Error(NOT_SAVED);
+    }
   }
   load = () =>
     (this.loading ??= (async () => {
@@ -72,18 +98,13 @@ export class Store<T> {
       if (!this.validate(next))
         throw new Error("Invalid data; nothing was saved.");
       const previous = await this.kv.getItem(this.key);
-      if (previous !== null)
-        await this.kv.setItem(`${this.key}:previous`, previous);
-      await this.kv.setItem(
-        this.key,
-        JSON.stringify({ version: 1, data: next }),
-      );
+      if (previous !== null) await this.write(`${this.key}:previous`, previous);
+      await this.write(this.key, JSON.stringify({ version: 1, data: next }));
       this.publish(next);
     });
     this.queue = run.catch((error) =>
-      this.publish(
-        this.current.data,
-        error instanceof Error ? error.message : "Save failed",
+      this.publishWriteError(
+        error instanceof Error ? error.message : NOT_SAVED,
       ),
     );
     return run;

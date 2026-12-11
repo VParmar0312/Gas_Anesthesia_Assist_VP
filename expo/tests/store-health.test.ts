@@ -2,7 +2,12 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import { storeProblemText, storeProblems } from "../content/storeHealth";
+import {
+  storeProblemText,
+  storeProblems,
+  storeWriteProblems,
+  storeWriteText,
+} from "../content/storeHealth";
 
 const root = path.join(__dirname, "..");
 const read = (f: string) => fs.readFileSync(path.join(root, f), "utf8");
@@ -78,4 +83,18 @@ test("B-20d: with a store that cannot be read, no screen says its data is empty 
   }
   for (const file of ["app/board.tsx", "app/weekly-review.tsx", "app/my-checklists/index.tsx"])
     assert.match(read(file), /<StoreHealth \/>/, file);
+});
+
+test("Y-07b: a refused change gets its own plain notice, not the unreadable-data one", () => {
+  const states = [
+    { name: "case log", loaded: true, error: null, writeError: "x" },
+    { name: "cases", loaded: true, error: "damaged", writeError: "x" },
+    { name: "board", loaded: true, error: null, writeError: null },
+  ];
+  assert.deepEqual(storeWriteProblems(states), ["case log"], "a damaged store is reported once, as damaged");
+  assert.deepEqual(storeProblems(states), ["cases"]);
+  const text = storeWriteText(["case log"])!;
+  assert.match(text, /^Your last change to your case log was not saved on this phone\. What was saved before is kept/);
+  assert.doesNotMatch(text, /could not read|recovery/i);
+  assert.equal(storeWriteText([]), null);
 });

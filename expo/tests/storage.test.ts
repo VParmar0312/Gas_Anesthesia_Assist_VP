@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { Store } from "../services/store";
+import { NOT_SAVED, Store } from "../services/store";
 import {
   caseCredits,
   deriveRequirements,
@@ -61,6 +61,33 @@ test("failed disk write never publishes unsaved result; queue can retry", async 
   fail = false;
   await s.update(() => [2]);
   assert.deepEqual(s.snapshot().data, [2]);
+});
+test("Y-07b: a refused write is reported in plain words and is not a read error; the next save clears it", async () => {
+  const kv = memory();
+  let fail = false;
+  const s = new Store(
+    {
+      ...kv,
+      setItem: async (k, v) => {
+        if (fail) throw Error("QuotaExceededError");
+        await kv.setItem(k, v);
+      },
+    },
+    "x",
+    [],
+    valid,
+  );
+  await s.update(() => [1]);
+  fail = true;
+  await assert.rejects(s.update((v) => [...v, 2]), { message: NOT_SAVED });
+  assert.deepEqual(s.snapshot().data, [1], "what was saved before is shown");
+  assert.equal(s.snapshot().error, null, "the saved data still reads normally");
+  assert.equal(s.snapshot().writeError, NOT_SAVED);
+  assert.doesNotMatch(NOT_SAVED, /Quota|Error/);
+  fail = false;
+  await s.update((v) => [...v, 3]);
+  assert.deepEqual(s.snapshot().data, [1, 3]);
+  assert.equal(s.snapshot().writeError, null);
 });
 test("restoring backup preserves damaged data", async () => {
   const kv = memory();
