@@ -42,6 +42,7 @@ import Constants from "expo-constants";
 import { buildLabel } from "../../../utils/buildInfo";
 import { attribution, imageCredits } from "../../../content/imageCredits";
 import { chooseUse, USE_MODES } from "../../../content/useModes";
+import { judgmentReminder } from "../../../content/judgment";
 function SettingsForm() {
   const router = useRouter();
   const { data: p, loaded, error } = useStore(preferencesStore);
@@ -402,6 +403,7 @@ function SettingsForm() {
         For trained anesthesia professionals. No clinical certification,
         regulatory clearance or institutional endorsement is implied.
       </Txt>
+      <Txt>{judgmentReminder}</Txt>
       <AiConsent />
       <Heading>Image credits</Heading>
       {imageCredits.length === 0 ? (
