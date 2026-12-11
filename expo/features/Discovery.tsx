@@ -5,13 +5,17 @@ import { useRouter, useLocalSearchParams, Href } from "expo-router";
 import { ChevronRight } from "../components/ui/icons";
 import { catalog, Entry } from "../content/catalog";
 import { categoryTone } from "../constants/theme";
-import { searchEntries } from "../services/search";
+import { searchCases, searchEntries } from "../services/search";
+import type { AcgmeCase } from "../content/acgme/caseModel";
+import { summary as caseSummary } from "./QuickLog";
 import {
   preferencesStore,
   recordRecent,
   useStore,
   searchStore,
   recordSearch,
+  acgmeCaseStore,
+  workspaceStore,
 } from "../services/data";
 import {
   Screen,
@@ -109,6 +113,53 @@ export function EntryRow({
     </Pressable>
   );
 }
+/** One of the resident's own cases in the search results (B-30). */
+function CaseHit({
+  title,
+  detail,
+  onOpen,
+}: {
+  title: string;
+  detail: string;
+  onOpen: () => void;
+}) {
+  const t = useTheme(),
+    tone = "green" as const;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onOpen}
+      style={({ pressed }) => ({
+        borderWidth: 1,
+        borderLeftWidth: 4,
+        borderColor: t.tones[tone].line,
+        backgroundColor: pressed ? t.tones[tone].fill : t.surface,
+        borderRadius: 22,
+        padding: 16,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 12,
+        minHeight: 82,
+      })}
+    >
+      <IconBox icon="check" tone={tone} />
+      <View style={{ flex: 1, gap: 4 }}>
+        <Txt size={12} muted>
+          YOUR CASE
+        </Txt>
+        <Txt size={17} bold>
+          {title}
+        </Txt>
+        <Txt size={13} muted>
+          {detail}
+        </Txt>
+      </View>
+      <ChevronRight size={18} color={t.tones[tone].ink} />
+    </Pressable>
+  );
+}
+/** How many of the resident's cases show above the references (B-30). */
+const CASE_HITS = 5;
 /** How many catalog entries render at a time (B-39). */
 const CATALOG_PAGE = 40;
 
@@ -157,6 +208,39 @@ export default function Discovery({
       ),
     [deferredQuery, kind, category],
   );
+  // B-30: prepared cases (with their notes and plan) and logged cases match the same search. A logged case that came
+  // from a prepared case (same random label) shows once, as the prepared case, which has its own page.
+  const { data: prepared } = useStore(workspaceStore);
+  const { data: logged } = useStore(acgmeCaseStore);
+  const caseHits = useMemo(() => {
+    if (kind !== "all") return [];
+    const ids = new Set(prepared.map((w) => w.draft.caseId));
+    type Hit = {
+      key: string;
+      c: AcgmeCase;
+      title: string;
+      more?: string;
+      open: Href;
+    };
+    const all: Hit[] = [
+      ...prepared.map((w) => ({
+        key: `w-${w.id}`,
+        c: w.draft,
+        title: w.draft.procedure || caseSummary(w.draft),
+        more: `${w.notes ?? ""} ${w.planText ?? ""}`,
+        open: `/case/${w.id}` as Href,
+      })),
+      ...logged
+        .filter((c) => !ids.has(c.caseId))
+        .map((c) => ({
+          key: `l-${c.caseId}`,
+          c,
+          title: c.procedure || caseSummary(c),
+          open: `/file/${c.caseId}` as Href,
+        })),
+    ];
+    return searchCases(all, deferredQuery, (h) => h);
+  }, [prepared, logged, deferredQuery, kind]);
   const [shown, showMore] = usePagedCount(
     `${deferredQuery}\n${kind}\n${category}`,
     CATALOG_PAGE,
@@ -342,6 +426,26 @@ export default function Discovery({
             <Txt muted size={15}>
               Save useful references from their detail pages.
             </Txt>
+          )}
+        </>
+      )}
+      {caseHits.length > 0 && (
+        <>
+          <Heading>{`Your cases (${caseHits.length})`}</Heading>
+          {caseHits.slice(0, CASE_HITS).map((h) => (
+            <CaseHit
+              key={h.key}
+              title={h.title}
+              detail={`${h.c.date} · ${h.c.caseId}${h.c.procedure ? ` · ${caseSummary(h.c)}` : ""}`}
+              onOpen={() => router.push(h.open)}
+            />
+          ))}
+          {caseHits.length > CASE_HITS && (
+            <Button
+              title={`See all ${caseHits.length} in the case log`}
+              subtle
+              onPress={() => router.push("/(tabs)/log")}
+            />
           )}
         </>
       )}
