@@ -83,6 +83,9 @@ export default function PediatricSetupScreen() {
         {sectionTabs.map(t => (
           <Pressable
             key={t.key}
+            accessibilityRole="button"
+            accessibilityState={{ selected: activeSection === t.key }}
+            aria-pressed={activeSection === t.key}
             style={[styles.sectionTab, activeSection === t.key && styles.sectionTabActive]}
             onPress={() => {
               if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);

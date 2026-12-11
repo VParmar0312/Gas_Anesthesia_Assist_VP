@@ -63,6 +63,9 @@ function SegmentedControl({ options, selected, onChange, color }: {
       {options.map((opt, idx) => (
         <Pressable
           key={opt}
+          accessibilityRole="button"
+          accessibilityState={{ selected: idx === selected }}
+          aria-pressed={idx === selected}
           style={[styles.segmentItem, idx === selected && { backgroundColor: color }]}
           onPress={() => {
             if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -94,6 +97,9 @@ function ToggleRow({ label, options, selected, onChange, abnormalIndex = 1 }: {
           return (
             <Pressable
               key={opt}
+              accessibilityRole="button"
+              accessibilityState={{ selected: idx === selected }}
+              aria-pressed={idx === selected}
               style={[
                 styles.toggleBtn,
                 idx === selected && (isAbnormalOption ? styles.toggleBtnAbnormal : styles.toggleBtnActive),
@@ -222,6 +228,9 @@ export default function AirwayAssessmentScreen() {
         {tabs.map(t => (
           <Pressable
             key={t.key}
+            accessibilityRole="button"
+            accessibilityState={{ selected: activeSection === t.key }}
+            aria-pressed={activeSection === t.key}
             style={[styles.sectionTab, activeSection === t.key && styles.sectionTabActive]}
             onPress={() => setActiveSection(t.key)}
           >
@@ -289,6 +298,9 @@ export default function AirwayAssessmentScreen() {
           {LEMON_CRITERIA.map((item, idx) => (
             <Pressable
               key={item.key}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: !!(lemon[idx]) }}
+              aria-checked={!!(lemon[idx])}
               style={[styles.lemonItem, lemon[idx] && styles.lemonItemActive]}
               onPress={() => toggleLemon(idx)}
             >
@@ -326,6 +338,9 @@ export default function AirwayAssessmentScreen() {
           {STOP_BANG_QUESTIONS.map((q, idx) => (
             <Pressable
               key={idx}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: !!(stopBang[idx]) }}
+              aria-checked={!!(stopBang[idx])}
               style={[styles.stopBangItem, stopBang[idx] && styles.stopBangItemActive]}
               onPress={() => toggleStopBang(idx)}
             >
@@ -429,6 +444,8 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
   toggleOptions: { flexDirection: 'row', gap: 8 },
   toggleBtn: {
     flex: 1,
+    minHeight: 44,
+    justifyContent: 'center',
     paddingVertical: 9,
     borderRadius: 10,
     backgroundColor: Colors.surface,

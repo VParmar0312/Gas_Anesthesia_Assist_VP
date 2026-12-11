@@ -309,6 +309,7 @@ export function CaseBody({
         <Button
           subtle
           title={picking ? "Hide my checklists" : "Add one of my checklists"}
+          expanded={picking}
           onPress={() => setPicking((p) => !p)}
         />
       ) : null}

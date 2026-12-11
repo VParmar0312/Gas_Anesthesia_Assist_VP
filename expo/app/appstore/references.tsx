@@ -67,6 +67,9 @@ function DrugCard({ drug, expanded, onToggle }: { drug: Drug; expanded: boolean;
 
   return (
     <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ expanded }}
+      aria-expanded={expanded}
       style={[styles.drugCard, { borderLeftColor: catColor }]}
       onPress={() => {
         if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -270,6 +273,9 @@ function LabsContent() {
     <View>
       {/* ABG Interpretation */}
       <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: expandedABG }}
+        aria-expanded={expandedABG}
         style={styles.labSectionHeader}
         onPress={() => setExpandedABG(v => !v)}
       >
@@ -306,6 +312,9 @@ function LabsContent() {
       {LAB_SECTIONS.map((section, sIdx) => (
         <View key={sIdx}>
           <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ expanded: expandedSection === sIdx }}
+            aria-expanded={expandedSection === sIdx}
             style={[styles.labSectionHeader, { borderLeftColor: section.color, borderLeftWidth: 3 }]}
             onPress={() => setExpandedSection(prev => prev === sIdx ? null : sIdx)}
           >
@@ -379,7 +388,7 @@ export default function ReferencesScreen() {
           placeholderTextColor={Colors.textTertiary}
         />
         {search.length > 0 && (
-          <Pressable onPress={() => setSearch('')}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Clear search" onPress={() => setSearch('')}>
             <Text style={styles.clearBtn}>✕</Text>
           </Pressable>
         )}
@@ -387,6 +396,9 @@ export default function ReferencesScreen() {
 
       <View style={styles.tabRow}>
         <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ selected: activeTab === 'drugs' }}
+          aria-pressed={activeTab === 'drugs'}
           style={[styles.tabBtn, activeTab === 'drugs' && styles.tabBtnActive]}
           onPress={() => setActiveTab('drugs')}
         >
@@ -397,6 +409,9 @@ export default function ReferencesScreen() {
           </View>
         </Pressable>
         <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ selected: activeTab === 'anticoag' }}
+          aria-pressed={activeTab === 'anticoag'}
           style={[styles.tabBtn, activeTab === 'anticoag' && styles.tabBtnActive]}
           onPress={() => setActiveTab('anticoag')}
         >
@@ -404,6 +419,9 @@ export default function ReferencesScreen() {
           <Text style={[styles.tabBtnText, activeTab === 'anticoag' && styles.tabBtnTextActive]}>Anticoag</Text>
         </Pressable>
         <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ selected: activeTab === 'labs' }}
+          aria-pressed={activeTab === 'labs'}
           style={[styles.tabBtn, activeTab === 'labs' && styles.tabBtnActive]}
           onPress={() => setActiveTab('labs')}
         >

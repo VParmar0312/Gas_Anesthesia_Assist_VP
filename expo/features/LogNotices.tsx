@@ -77,6 +77,7 @@ export default function LogNotices() {
           <Button
             title={showMismatches ? "Hide the cases" : "See the cases"}
             subtle
+            expanded={showMismatches}
             onPress={() => setShowMismatches((v) => !v)}
           />
           {showMismatches &&

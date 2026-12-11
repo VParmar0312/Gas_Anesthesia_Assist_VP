@@ -275,6 +275,7 @@ export default function FileCase() {
           <Button
             subtle
             title={showPage ? "Hide ACGME's page" : "Show ACGME's page"}
+            expanded={showPage}
             onPress={() => setShowPage(!showPage)}
           />
           <AcgmeTab

@@ -15,6 +15,9 @@ function TabButton({ label, active, onPress, icon }: { label: string; active: bo
   const { styles } = useLegacyStyles(makeStyles, CONTROLS);
   return (
     <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected: active }}
+      aria-pressed={active}
       style={[styles.tabBtn, active && styles.tabBtnActive]}
       onPress={() => {
         if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -145,10 +148,10 @@ export default function CalculatorsScreen() {
         <Slider accessibilityLabel="Height (cm)" style={styles.slider} minimumValue={100} maximumValue={220} step={1} value={height} onValueChange={setHeight} minimumTrackTintColor={Colors.blue} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.blue} />
       </View>
       <View style={styles.genderRow}>
-        <Pressable style={[styles.genderBtn, gender === 'male' && styles.genderBtnActive]} onPress={() => setGender('male')}>
+        <Pressable accessibilityRole="button" accessibilityState={{ selected: gender === 'male' }} aria-pressed={gender === 'male'} style={[styles.genderBtn, gender === 'male' && styles.genderBtnActive]} onPress={() => setGender('male')}>
           <Text style={[styles.genderText, gender === 'male' && styles.genderTextActive]}>Male</Text>
         </Pressable>
-        <Pressable style={[styles.genderBtn, gender === 'female' && styles.genderBtnActive]} onPress={() => setGender('female')}>
+        <Pressable accessibilityRole="button" accessibilityState={{ selected: gender === 'female' }} aria-pressed={gender === 'female'} style={[styles.genderBtn, gender === 'female' && styles.genderBtnActive]} onPress={() => setGender('female')}>
           <Text style={[styles.genderText, gender === 'female' && styles.genderTextActive]}>Female</Text>
         </Pressable>
       </View>
@@ -221,10 +224,10 @@ export default function CalculatorsScreen() {
         <Slider accessibilityLabel="Age (yr)" style={styles.slider} minimumValue={0} maximumValue={90} step={1} value={age} onValueChange={setAge} minimumTrackTintColor={Colors.purple} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.purple} />
       </View>
       <View style={styles.genderRow}>
-        <Pressable style={[styles.genderBtn, gender === 'male' && styles.genderBtnActive]} onPress={() => setGender('male')}>
+        <Pressable accessibilityRole="button" accessibilityState={{ selected: gender === 'male' }} aria-pressed={gender === 'male'} style={[styles.genderBtn, gender === 'male' && styles.genderBtnActive]} onPress={() => setGender('male')}>
           <Text style={[styles.genderText, gender === 'male' && styles.genderTextActive]}>Male</Text>
         </Pressable>
-        <Pressable style={[styles.genderBtn, gender === 'female' && styles.genderBtnActive]} onPress={() => setGender('female')}>
+        <Pressable accessibilityRole="button" accessibilityState={{ selected: gender === 'female' }} aria-pressed={gender === 'female'} style={[styles.genderBtn, gender === 'female' && styles.genderBtnActive]} onPress={() => setGender('female')}>
           <Text style={[styles.genderText, gender === 'female' && styles.genderTextActive]}>Female</Text>
         </Pressable>
       </View>
@@ -270,16 +273,16 @@ export default function CalculatorsScreen() {
       <Text style={styles.subSectionTitle}>Select Agent</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipScroll}>
         {localAnesthetics.map((la, idx) => (
-          <Pressable key={la.name} style={[styles.chip, idx === selectedLA && styles.chipActive]} onPress={() => setSelectedLA(idx)}>
+          <Pressable key={la.name} accessibilityRole="button" accessibilityState={{ selected: idx === selectedLA }} aria-pressed={idx === selectedLA} style={[styles.chip, idx === selectedLA && styles.chipActive]} onPress={() => setSelectedLA(idx)}>
             <Text style={[styles.chipText, idx === selectedLA && styles.chipTextActive]}>{la.name}</Text>
           </Pressable>
         ))}
       </ScrollView>
       <View style={styles.genderRow}>
-        <Pressable style={[styles.genderBtn, !useEpi && styles.genderBtnActive]} onPress={() => setUseEpi(false)}>
+        <Pressable accessibilityRole="button" accessibilityState={{ selected: !useEpi }} aria-pressed={!useEpi} style={[styles.genderBtn, !useEpi && styles.genderBtnActive]} onPress={() => setUseEpi(false)}>
           <Text style={[styles.genderText, !useEpi && styles.genderTextActive]}>Without Epi</Text>
         </Pressable>
-        <Pressable style={[styles.genderBtn, useEpi && styles.genderBtnActive]} onPress={() => setUseEpi(true)}>
+        <Pressable accessibilityRole="button" accessibilityState={{ selected: useEpi }} aria-pressed={useEpi} style={[styles.genderBtn, useEpi && styles.genderBtnActive]} onPress={() => setUseEpi(true)}>
           <Text style={[styles.genderText, useEpi && styles.genderTextActive]}>With Epi</Text>
         </Pressable>
       </View>
@@ -310,7 +313,7 @@ export default function CalculatorsScreen() {
       <SectionHeader title="Volatile Agent" />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipScroll}>
         {VOLATILE_AGENTS.map((a, idx) => (
-          <Pressable key={a.name} style={[styles.chip, idx === selectedAgent && styles.chipActive]} onPress={() => setSelectedAgent(idx)}>
+          <Pressable key={a.name} accessibilityRole="button" accessibilityState={{ selected: idx === selectedAgent }} aria-pressed={idx === selectedAgent} style={[styles.chip, idx === selectedAgent && styles.chipActive]} onPress={() => setSelectedAgent(idx)}>
             <Text style={[styles.chipText, idx === selectedAgent && styles.chipTextActive]}>{a.name}</Text>
           </Pressable>
         ))}
@@ -377,6 +380,9 @@ export default function CalculatorsScreen() {
         {factors.map(f => (
           <Pressable
             key={f.label}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: !!(f.value) }}
+            aria-checked={!!(f.value)}
             style={[styles.checkRow, f.value && styles.checkRowActive]}
             onPress={() => {
               if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -422,6 +428,9 @@ export default function CalculatorsScreen() {
           {VASOACTIVE_DRUGS.map((d, idx) => (
             <Pressable
               key={d.name}
+              accessibilityRole="button"
+              accessibilityState={{ selected: idx === selectedDrip }}
+              aria-pressed={idx === selectedDrip}
               style={[styles.chip, idx === selectedDrip && styles.chipActive]}
               onPress={() => {
                 setSelectedDrip(idx);
@@ -490,7 +499,7 @@ export default function CalculatorsScreen() {
         <SectionHeader title="Procedure Type" />
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipScroll}>
           {ANTIBIOTIC_PROCEDURES.map((p, idx) => (
-            <Pressable key={idx} style={[styles.chip, idx === selectedProcedure && styles.chipActive]} onPress={() => setSelectedProcedure(idx)}>
+            <Pressable key={idx} accessibilityRole="button" accessibilityState={{ selected: idx === selectedProcedure }} aria-pressed={idx === selectedProcedure} style={[styles.chip, idx === selectedProcedure && styles.chipActive]} onPress={() => setSelectedProcedure(idx)}>
               <Text style={[styles.chipText, idx === selectedProcedure && styles.chipTextActive]}>{p.label}</Text>
             </Pressable>
           ))}
@@ -505,10 +514,10 @@ export default function CalculatorsScreen() {
         </View>
 
         <View style={styles.genderRow}>
-          <Pressable style={[styles.genderBtn, !hasPCNAllergy && styles.genderBtnActive]} onPress={() => setHasPCNAllergy(false)}>
+          <Pressable accessibilityRole="button" accessibilityState={{ selected: !hasPCNAllergy }} aria-pressed={!hasPCNAllergy} style={[styles.genderBtn, !hasPCNAllergy && styles.genderBtnActive]} onPress={() => setHasPCNAllergy(false)}>
             <Text style={[styles.genderText, !hasPCNAllergy && styles.genderTextActive]}>No PCN Allergy</Text>
           </Pressable>
-          <Pressable style={[styles.genderBtn, hasPCNAllergy && { ...styles.genderBtnActive, backgroundColor: Colors.emergencyMuted, borderColor: Colors.emergency }]} onPress={() => setHasPCNAllergy(true)}>
+          <Pressable accessibilityRole="button" accessibilityState={{ selected: hasPCNAllergy }} aria-pressed={hasPCNAllergy} style={[styles.genderBtn, hasPCNAllergy && { ...styles.genderBtnActive, backgroundColor: Colors.emergencyMuted, borderColor: Colors.emergency }]} onPress={() => setHasPCNAllergy(true)}>
             <Text style={[styles.genderText, hasPCNAllergy && { color: Colors.emergency }]}>PCN Allergy</Text>
           </Pressable>
         </View>

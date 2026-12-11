@@ -45,6 +45,7 @@ function CrisisCard({ id, title, subtitle, color, icon, onPress }: {
   return (
     <Animated.View style={{ transform: [{ scale }] }}>
       <Pressable
+        accessibilityRole="button"
         style={[styles.crisisCard, { borderLeftColor: color, borderLeftWidth: 4 }]}
         onPress={() => {
           if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);

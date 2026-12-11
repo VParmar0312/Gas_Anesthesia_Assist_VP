@@ -106,6 +106,9 @@ export default function ProtocolDetailScreen() {
           return (
             <Pressable
               key={step.id}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: isDone }}
+              aria-checked={isDone}
               style={[
                 styles.stepCard,
                 step.isCritical && styles.stepCardCritical,

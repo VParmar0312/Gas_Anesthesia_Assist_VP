@@ -225,6 +225,7 @@ export function Button({
   danger = false,
   disabled = false,
   selected,
+  expanded,
 }: {
   title: string;
   onPress: () => void;
@@ -237,13 +238,16 @@ export function Button({
   danger?: boolean;
   disabled?: boolean;
   selected?: boolean;
+  /** B-10: for a Show/Hide button, whether what it shows is open (VoiceOver says "expanded" or "collapsed"). */
+  expanded?: boolean;
 }) {
   const t = useTheme();
   const glove = useGlove();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled, selected }}
+      accessibilityState={{ disabled, selected, expanded }}
+      aria-expanded={expanded}
       accessibilityLabel={label}
       accessibilityHint={hint}
       aria-pressed={selected}
