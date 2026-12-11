@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-11, 114th run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-11, 115th run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -45,6 +45,8 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 (`ops/audits/2026-12-07-plugin-audit.md`). New rows: B-37–B-42 (performance; before numbers in each row), L-18–L-26
 (security; high: L-18 de-identifier name shapes, L-20 app lock before the persistent ACGME session). Review notes in
 `ops/THREAT-MODEL.md` §5. Rerun `ops/prompts/PLUGIN-AUDIT.md` in a new session once the plugins show.
+
+**115th run (11 Dec; no owner input, no feedback issues; `main` a15e2dc at start):** **P-03 done** (f1b1412): `ops/audits/2026-12-11-expo-upgrade-audit.md`. The latest Expo SDK is 58 (58.1.2, React Native 0.88.2; 59.0.0 is tagged `next`). Trial upgrades of throwaway git worktrees: SDK 55 and 58 both install, type-check and pass 826/826; SDK 58 also passes e2e 15/15, exports web and iOS, renders 16 routes with 0 errors, and lowers `npm audit` from 29 (5 high) to 9 (0 high). It grows the iOS bytecode by 1.9 MB (expo-router 58 brings reanimated and worklets) and moves react-native-webview to 14 (the ACGME tab) and gesture-handler to 3, which only a device can check. Plan: one SDK per commit, 54 → 58 (B-06a, notes updated), then a TestFlight build. **B-06h done** (569a931): the SDK 58 lint rules (eslint-plugin-react-hooks 7.1.1, now an npm override) found 12 errors in 8 files; all fixed with behaviour unchanged (new `components/ui/usePagedCount.ts` for the Log and catalog pages; state adjusted during render instead of in effects; lazy `Date.now()`; latest-value refs in layout effects). New rows B-06h, K-30 (EAS Update, evaluate). Owner question added: should B-06a land on `main` before a TestFlight check (OWNER-REVIEW 115th run). Tests stay at 826. **Lessons:** (1) `npx expo install --check` and `--fix` call api.expo.dev, which this environment blocks; pin versions from the target SDK's `node_modules/expo/bundledNativeModules.json` (`npm pack expo@<version>`). (2) Trial an upgrade in `git worktree add --detach <scratch> HEAD`, not in a copy of `expo/`: tests read `supabase/`, root files and git. Remove the worktree at the end. (3) perf-check times depend on the machine: this run's container (restarted mid-session) ran Today at 1,400–1,600 ms against 939 ms last run, with the commit before and after B-06h equal. Compare builds only within one run, back to back. (4) Synthetic Log cases need lowercase techniques ("general"); anything else reads as damaged data and the Log shows the recovery notice.
 
 **114th run (11 Dec; no owner input, no feedback issues; `main` 00dc002 at start):** **B-40 done** (c86d15f): the setup data is split into `expo/content/caseSetupIndex.ts` (320,315 bytes: id, title, aliases, summary, Jaffe section, sources, related; the start-up path imports this) and `expo/content/caseSetupBodies.ts` (1,809,759 bytes of section text, keyed by id). `caseSetups.ts` now only joins the two and is loaded the first time a setup page or a generated checklist needs it, through `setupById` and the lazy `quick`/`learn` getters in `content/setupEntries.ts`. **A new setup is now one record in `caseSetupIndex.ts` plus one body in `caseSetupBodies.ts` with the same id** (tests/setup-split.test.ts fails otherwise, and fails if app code imports `caseSetups` or `caseSetupBodies` as a value). Data checked deep-equal to the old file (457 setups). perf-check medians of 3, before → after: Today 1,063 → 939 ms, Plan 1,235 → 1,079 ms, Log 995 → 904 ms, heap Today 22 → 18.4–19.6 MB; bundle size unchanged by design. **B-41 tried and not adopted:** expo-router async routes for web split the export into 50 files but made every screen about 20% slower (Today 939 → 1,158 ms, Plan 1,079 → 1,306 ms), so `app.json` is unchanged. Tests 822 → 826. P-04's build rows (B-37–B-42) are all done; P-04 stays in progress for the dev-build cold-start measure on a device. **Lessons:** (1) Measure the most a refactor can gain before building it: emptying the setup bodies in a scratch export showed the ceiling (Today about 5–12%, heap −3.6 MB) in one export. (2) `Object.defineProperties` getters on catalog entries keep every consumer unchanged; spreading an entry (`{...e}`) would call them, so keep entries unspread on start-up paths. (3) Prettier moves `require(...)` onto its own line; put the `eslint-disable-next-line` comment directly above the `require` line, as in `services/supabase.ts`. (4) In bash, `cd x && ( … ) &` puts the `cd` in the background too; the next foreground command runs in the old directory.
 
@@ -290,7 +292,7 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 **Owner side, in progress:** GAS2-20 (Anthropic); GAS2-27 (unlabeled frames); the textbook upload. Do not ask.
 **Content review:** `ops/TESTFLIGHT-REVIEW.md` (169 items).
 
-## 3. Starting checks (expected 2026-12-11, end of the 114th run)
+## 3. Starting checks (expected 2026-12-11, end of the 115th run)
 
 ```sh
 cd expo
@@ -314,11 +316,11 @@ npm run eval:board             # 42/42 identifiers, 41/41 procedure words (set 1
 npm run readability            # W-14: 645 pages, 13309 blocks, 0 over 40 words (the test fails on any); Y-05 FK grade all 10.5
 # Y-05 lines (repo root, after export; slow, run in the background): node scripts/line-audit.js expo/dist <blocks.json from npm run readability -- --json> <out.json>  # 643 pages: 5,009 of 13,338 over 2 lines
 cd ..
-python3 scripts/ledger.py summary   # 450 / 731 (11 Dec, 114th run)
+python3 scripts/ledger.py summary   # 452 / 733 (11 Dec, 115th run)
 python3 scripts/ledger.py check     # exit 0
 python3 scripts/pg-migration-check.py   # all checks passed (16; throwaway local Postgres 16, touches no project)
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
-node scripts/perf-check.js expo/dist --cases 0,300,1000   # after the web export; 11 Dec (114th, medians of 3): Today 939 ms; Log 0 cases 904 ms; Plan 1,079 ms, DOM 648; Log 1,000 cases about 1,500 ms, DOM 631, filter about 120 ms; 0 page errors
+node scripts/perf-check.js expo/dist --cases 0,300,1000   # after the web export; times depend on the machine (115th: Today 1,400-1,600 ms on a slower container, 939 ms in the 114th); compare builds in the same run. Stable: DOM Today 305, Log 0 cases 226, Log 1,000 cases 631, Plan 648; 0 page errors
 ```
 
 Render and contrast checks are now scripts: `node scripts/render-check.js expo/dist <routes>` and
