@@ -11,6 +11,8 @@ the source, and write the result in the last column. Answers move to `ops/DECISI
 **Status on 3 December 2026 (fortieth run):** 67 items. Phase V (verification of every v1 drug, calculator and protocol against the
 textbooks, 98 ledger rows) adds items here as each row is done.
 
+**114th run (11 December 2026):** no clinical content changed. Row 202 checks that setup text still appears now that it loads on first open.
+
 **113th run (11 December 2026):** no clinical content changed. Rows 199–201 check the paged lists and the icons after the performance work.
 
 **97th run (9 December 2026):** no screen changed and no existing clinical wording changed. New item 168: the case
@@ -232,3 +234,4 @@ cases) shows only the resident's own words, setup checklists already listed abov
 | 199 | **Log history shows 50 at a time (B-38).** Log tab with more than 50 cases (or seed synthetic cases); scroll to the history | The first 50 show, then "Show 50 more (50 of N shown)"; filters and search narrow the list and start again at 50; edit, ask and delete with undo still work |
 | 200 | **Plan, Library and OR tools lists show 40 at a time (B-39).** Open Plan, Library and OR → Tools; scroll to the bottom; search "malignant hyperthermia" | The first 40 show with "Show 40 more (40 of N shown)" (Tools: "Show 14 more"); search finds entries beyond the first 40; no entry is missing once all are shown |
 | 201 | **Icons unchanged after the import change (B-37).** Tab bar, Today, OR crisis list, the v1 Airway, References and Calculators screens | Every icon that showed before still shows, same shape and colour; no blank squares |
+| 202 | **Case setup text loads when a setup is opened (B-40).** From Plan or Library open three setups (for example laparoscopic cholecystectomy, labor epidural, pediatric GI endoscopy); switch Quick and In-depth; build a case from a pasted plan and open its checklist | Every section (Procedure at a glance to After the case) shows its text on the first open, with no blank page or delay you notice; the case checklist fills as before |

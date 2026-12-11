@@ -14,6 +14,13 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ---
 
+## New, 11 December 2026 (114th run): start-up work trimmed; one idea tried and dropped
+
+- **Built, no decision needed (B-40):** the text of the 457 case setups (1.8 MB) no longer loads when the app opens; it loads the first time a setup page or checklist is opened. On a slowed phone profile, Today opens in 0.94 s instead of 1.06 s and Plan in 1.08 s instead of 1.24 s, using less memory. Nothing in the content changed (checked setup by setup).
+- **Tried and dropped (B-41):** loading the web preview screen by screen made every screen about 20% slower, so it was not kept.
+- **Worth a look on the next build (TestFlight row 202):** open a few case setups from Plan and Library, in Quick and In-depth.
+- **Still waiting on you:** L-25b rate limits (110th-run section), GAS2-31 (c) (104th-run section).
+
 ## New, 11 December 2026 (113th run): your deploy verified; long lists and start-up made faster
 
 - **Verified:** gas-dev runs case-build v8; requests sent at the same moment can no longer pass the monthly or daily limit together (L-29 done; the check was a synthetic text refused before any AI call, $0).

@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-11, 113th run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-11, 114th run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -45,6 +45,8 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 (`ops/audits/2026-12-07-plugin-audit.md`). New rows: B-37–B-42 (performance; before numbers in each row), L-18–L-26
 (security; high: L-18 de-identifier name shapes, L-20 app lock before the persistent ACGME session). Review notes in
 `ops/THREAT-MODEL.md` §5. Rerun `ops/prompts/PLUGIN-AUDIT.md` in a new session once the plugins show.
+
+**114th run (11 Dec; no owner input, no feedback issues; `main` 00dc002 at start):** **B-40 done** (c86d15f): the setup data is split into `expo/content/caseSetupIndex.ts` (320,315 bytes: id, title, aliases, summary, Jaffe section, sources, related; the start-up path imports this) and `expo/content/caseSetupBodies.ts` (1,809,759 bytes of section text, keyed by id). `caseSetups.ts` now only joins the two and is loaded the first time a setup page or a generated checklist needs it, through `setupById` and the lazy `quick`/`learn` getters in `content/setupEntries.ts`. **A new setup is now one record in `caseSetupIndex.ts` plus one body in `caseSetupBodies.ts` with the same id** (tests/setup-split.test.ts fails otherwise, and fails if app code imports `caseSetups` or `caseSetupBodies` as a value). Data checked deep-equal to the old file (457 setups). perf-check medians of 3, before → after: Today 1,063 → 939 ms, Plan 1,235 → 1,079 ms, Log 995 → 904 ms, heap Today 22 → 18.4–19.6 MB; bundle size unchanged by design. **B-41 tried and not adopted:** expo-router async routes for web split the export into 50 files but made every screen about 20% slower (Today 939 → 1,158 ms, Plan 1,079 → 1,306 ms), so `app.json` is unchanged. Tests 822 → 826. P-04's build rows (B-37–B-42) are all done; P-04 stays in progress for the dev-build cold-start measure on a device. **Lessons:** (1) Measure the most a refactor can gain before building it: emptying the setup bodies in a scratch export showed the ceiling (Today about 5–12%, heap −3.6 MB) in one export. (2) `Object.defineProperties` getters on catalog entries keep every consumer unchanged; spreading an entry (`{...e}`) would call them, so keep entries unspread on start-up paths. (3) Prettier moves `require(...)` onto its own line; put the `eslint-disable-next-line` comment directly above the `require` line, as in `services/supabase.ts`. (4) In bash, `cd x && ( … ) &` puts the `cd` in the background too; the next foreground command runs in the old directory.
 
 **113th run (11 Dec; owner deployed case-build v8; no feedback issues; `main` 5dda2c6 at start):** L-29 done: v8 is listed on gas-dev and a synthetic "retired coal miner from Big Laurel…" was refused 422 ($0). Performance rows from the P-04 audit, each measured before and after with the new `scripts/perf-check.js` (B-42, cd5e5dd; web export, 393×852, 4× CPU throttle, synthetic cases seeded as `gas:cases:v1`): **B-38** Log history in pages of 50 with a memoized card and a deferred search: 1,000 cases 4,222 → 1,772 ms, DOM 8,229 → 631, filter 1,185 → 136 ms (3,000 cases 1,905 ms, DOM 631). **B-37** lucide icons imported one file each through `components/ui/icons.ts`: iOS bytecode 8,046,444 → 6,788,348 bytes, modules 3,313 → 1,707, web JS 7,099,145 → 5,230,549 bytes. **B-39** Plan/Library/Tools catalog in pages of 40: Plan 2,566 → 1,262 ms, DOM 5,662 → 648, heap 51 → 23.4 MB. Tests 820 → 822. B-40 (lazy case setups) not started: `content/caseSetups.ts` (2,113,804 bytes) is read synchronously by 11 modules (catalog, caseChecklists, boardChecklists, caseWorkspace, acgme/parsePlan, acgme/planOutput, ai/caseBuild, services/caseBuild, CaseWorkspace, paste-plan, case/new, today/preflight); a split needs a small index module (id, title, category, aliases) for search and parsePlan and a loader for bodies, with every consumer moved to it. **Lessons:** (1) `Screen` is a ScrollView, so long lists page with a "Show N more" button plus `useDeferredValue`/`useMemo` rather than FlatList; reset the page count in an effect on the filter inputs. (2) lucide-react-native's root import pulls all 1,600 icons into the Hermes bundle; deep paths `lucide-react-native/dist/esm/icons/<name>` need a module wildcard declaration (`types/lucide-icons.d.ts`). (3) perf-check times move between runs by about 10%; compare DOM counts and heap for structure, times for direction, and take before and after from the same script in the same run.
 
@@ -288,12 +290,12 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 **Owner side, in progress:** GAS2-20 (Anthropic); GAS2-27 (unlabeled frames); the textbook upload. Do not ask.
 **Content review:** `ops/TESTFLIGHT-REVIEW.md` (169 items).
 
-## 3. Starting checks (expected 2026-12-11, end of the 113th run)
+## 3. Starting checks (expected 2026-12-11, end of the 114th run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 822 of 822 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 826 of 826 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 15 of 15 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
@@ -312,11 +314,11 @@ npm run eval:board             # 42/42 identifiers, 41/41 procedure words (set 1
 npm run readability            # W-14: 645 pages, 13309 blocks, 0 over 40 words (the test fails on any); Y-05 FK grade all 10.5
 # Y-05 lines (repo root, after export; slow, run in the background): node scripts/line-audit.js expo/dist <blocks.json from npm run readability -- --json> <out.json>  # 643 pages: 5,009 of 13,338 over 2 lines
 cd ..
-python3 scripts/ledger.py summary   # 448 / 731 (11 Dec, 113th run)
+python3 scripts/ledger.py summary   # 450 / 731 (11 Dec, 114th run)
 python3 scripts/ledger.py check     # exit 0
 python3 scripts/pg-migration-check.py   # all checks passed (16; throwaway local Postgres 16, touches no project)
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
-node scripts/perf-check.js expo/dist --cases 0,300,1000   # after the web export; 11 Dec (113th): Today 1,018 ms; Log 1,000 cases 1,474 ms, DOM 631, filter 147 ms; Plan 1,262 ms, DOM 648; 0 page errors
+node scripts/perf-check.js expo/dist --cases 0,300,1000   # after the web export; 11 Dec (114th, medians of 3): Today 939 ms; Log 0 cases 904 ms; Plan 1,079 ms, DOM 648; Log 1,000 cases about 1,500 ms, DOM 631, filter about 120 ms; 0 page errors
 ```
 
 Render and contrast checks are now scripts: `node scripts/render-check.js expo/dist <routes>` and
