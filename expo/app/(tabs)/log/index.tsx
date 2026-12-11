@@ -3,11 +3,11 @@ import React, {
   memo,
   useCallback,
   useDeferredValue,
-  useEffect,
   useMemo,
   useState,
 } from "react";
 import { useRouter } from "expo-router";
+import { usePagedCount } from "../../../components/ui/usePagedCount";
 import {
   Screen,
   Txt,
@@ -114,8 +114,10 @@ export default function Cases() {
       )
       .sort((a, b) => b.month.localeCompare(a.month));
   }, [data, filter, deferredQuery]);
-  const [shown, setShown] = useState(HISTORY_PAGE);
-  useEffect(() => setShown(HISTORY_PAGE), [filter, deferredQuery]);
+  const [shown, showMore] = usePagedCount(
+    `${filter}\n${deferredQuery}`,
+    HISTORY_PAGE,
+  );
   const onEdit = useCallback(
     (id: string) =>
       router.push({ pathname: "/(tabs)/log/new-case", params: { id } }),
@@ -301,7 +303,7 @@ export default function Cases() {
         <Button
           title={`Show ${Math.min(HISTORY_PAGE, filtered.length - shown)} more (${shown} of ${filtered.length} shown)`}
           subtle
-          onPress={() => setShown((n) => n + HISTORY_PAGE)}
+          onPress={showMore}
         />
       )}
     </Screen>

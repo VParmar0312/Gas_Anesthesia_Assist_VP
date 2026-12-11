@@ -7,7 +7,7 @@
  * use, so a screen swaps the component name and nothing else. The stepper reaches exactly the values the slider can
  * (utils/stepper.ts), is an "adjustable" control for VoiceOver, and repeats while held.
  */
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -42,8 +42,11 @@ const FAST_AFTER_REPEATS = 10; // after about a second of holding, move ten step
 export default function AdaptiveSlider(props: Props) {
   const glove = useGlove();
   const t = useTheme();
+  // The hold-to-repeat timer reads the latest value; kept current after each render, not during it.
   const current = useRef(props.value);
-  current.current = props.value;
+  useLayoutEffect(() => {
+    current.current = props.value;
+  });
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const stop = () => {
     if (timer.current) clearTimeout(timer.current);
@@ -161,12 +164,15 @@ function KeypadEntry(props: Props) {
   const { minimumValue: min, maximumValue: max, value, onValueChange } = props;
   const [text, setText] = useState(String(value));
   const [error, setError] = useState("");
-  // Follow changes made elsewhere (for example a preset that resets the dose) unless the text already says the same.
-  useEffect(() => {
+  // Follow changes made elsewhere (for example a preset that resets the dose) unless the text already says the same;
+  // adjusted during render when the value changes, not in an effect after it.
+  const [lastValue, setLastValue] = useState(value);
+  if (value !== lastValue) {
+    setLastValue(value);
     setText((current) =>
       Number(current.replace(",", ".")) === value ? current : String(value),
     );
-  }, [value]);
+  }
   return (
     <View style={{ gap: 4, marginTop: 8 }}>
       <TextInput

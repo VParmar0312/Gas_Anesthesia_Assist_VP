@@ -42,7 +42,7 @@ export default function Protocol() {
     entry = crisisEntries.find((c) => c.id === id);
   const { data, loaded, error } = useStore(crisisStore),
     { data: p } = useStore(preferencesStore);
-  const [now, setNow] = useState(Date.now()),
+  const [now, setNow] = useState(() => Date.now()),
     [reset, setReset] = useState(false),
     [starting, setStarting] = useState(false),
     [ending, setEnding] = useState(false),

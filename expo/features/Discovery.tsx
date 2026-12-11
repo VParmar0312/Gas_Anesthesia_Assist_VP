@@ -1,4 +1,5 @@
-import React, { useDeferredValue, useEffect, useMemo, useState } from "react";
+import React, { useDeferredValue, useMemo, useState } from "react";
+import { usePagedCount } from "../components/ui/usePagedCount";
 import { View, Pressable, ScrollView } from "react-native";
 import { useRouter, useLocalSearchParams, Href } from "expo-router";
 import { ChevronRight } from "../components/ui/icons";
@@ -129,13 +130,18 @@ export default function Discovery({
       initialKind === "all" && params.kind === "drug" ? "drug" : initialKind,
     ),
     [category, setCategory] = useState("All classes");
-  useEffect(() => {
-    if (initialKind === "all" && params.kind === "drug") {
+  // A link to the drug list (?kind=drug) opens it with no class filter and an empty search, also when Library is
+  // already open; adjusted during render when the link changes (React: "adjusting state when a prop changes").
+  const drugLink = initialKind === "all" && params.kind === "drug";
+  const [lastDrugLink, setLastDrugLink] = useState(drugLink);
+  if (drugLink !== lastDrugLink) {
+    setLastDrugLink(drugLink);
+    if (drugLink) {
       setKind("drug");
       setCategory("All classes");
       setQuery("");
     }
-  }, [initialKind, params.kind]);
+  }
   const { data: p } = useStore(preferencesStore);
   const { data: searches } = useStore(searchStore);
   // B-39: the search text is deferred so typing stays responsive, and the list shows CATALOG_PAGE entries at a time
@@ -152,8 +158,10 @@ export default function Discovery({
       ),
     [deferredQuery, kind, category],
   );
-  const [shown, setShown] = useState(CATALOG_PAGE);
-  useEffect(() => setShown(CATALOG_PAGE), [deferredQuery, kind, category]);
+  const [shown, showMore] = usePagedCount(
+    `${deferredQuery}\n${kind}\n${category}`,
+    CATALOG_PAGE,
+  );
   const categories = [
     "All classes",
     ...new Set(catalog.filter((e) => e.kind === "drug").map((e) => e.summary)),
@@ -361,7 +369,7 @@ export default function Discovery({
         <Button
           title={`Show ${Math.min(CATALOG_PAGE, entries.length - shown)} more (${shown} of ${entries.length} shown)`}
           subtle
-          onPress={() => setShown((n) => n + CATALOG_PAGE)}
+          onPress={showMore}
         />
       )}
       {!entries.length && (

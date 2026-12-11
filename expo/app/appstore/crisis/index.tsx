@@ -1,4 +1,4 @@
-import React, { useRef, useCallback } from 'react';
+import React, { useState, useCallback } from 'react';
 import { View, Text, ScrollView, Pressable, StyleSheet, Animated, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Flame, ShieldAlert, Wind, Droplets, AlertTriangle, Syringe, Phone, Zap, HeartPulse } from '../../../components/ui/icons';
@@ -27,7 +27,7 @@ function CrisisCard({ id, title, subtitle, color, icon, onPress }: {
   onPress: () => void;
 }) {
   const { styles } = useLegacyStyles(makeStyles);
-  const scale = useRef(new Animated.Value(1)).current;
+  const [scale] = useState(() => new Animated.Value(1));
   const IconComponent = iconMap[icon] || AlertTriangle;
 
   const handlePressIn = useCallback(() => {

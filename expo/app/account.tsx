@@ -30,7 +30,7 @@ export default function AccountScreen() {
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [said, setSaid] = useState("");
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     if (step.step !== "code") return;
     const t = setInterval(() => setNow(Date.now()), 1000);

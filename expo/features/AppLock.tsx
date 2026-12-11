@@ -72,8 +72,11 @@ export async function changeLock(from: LockSetting, to: LockSetting) {
 /** Root layout: track the lock and the background cover. */
 export function useAppLock() {
   const { data: setting, loaded } = useStore(appLockStore);
+  // Read by the AppState listener below; kept current after each render (layout effects run before that effect).
   const settingRef = React.useRef(setting);
-  settingRef.current = setting;
+  React.useLayoutEffect(() => {
+    settingRef.current = setting;
+  });
   React.useEffect(() => {
     if (!native || !loaded) return;
     let leftAt: number | null = null;
