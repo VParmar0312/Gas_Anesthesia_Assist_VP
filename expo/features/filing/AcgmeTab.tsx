@@ -12,6 +12,8 @@
  */
 import React, { forwardRef, useImperativeHandle, useRef } from "react";
 import { Linking, Platform, UIManager, View } from "react-native";
+import { Button, Txt } from "../../components/ui";
+import { acgmeLoadErrorText } from "../../content/acgme/webError";
 
 export type AcgmeTabHandle = { inject: (script: string) => void; reload: () => void };
 
@@ -83,6 +85,13 @@ const AcgmeTab = forwardRef<AcgmeTabHandle, Props>(function AcgmeTab(
         }}
         onNavigationStateChange={(n) => onUrl(n.url)}
         onLoadEnd={(e) => onLoaded(e.nativeEvent.url)}
+        // B-20c: offline or a failed load shows plain words and a retry instead of a blank page.
+        renderError={(_domain, code) => (
+          <View style={{ padding: 20, gap: 12 }}>
+            <Txt>{acgmeLoadErrorText(code)}</Txt>
+            <Button title="Try again" onPress={() => view.current?.reload()} />
+          </View>
+        )}
         onMessage={(e) => {
           // L-22 (part): a message counts only when the page that sent it is ACGME's own.
           if (isAcgmeHost(e.nativeEvent.url)) onMessage(e.nativeEvent.data);
