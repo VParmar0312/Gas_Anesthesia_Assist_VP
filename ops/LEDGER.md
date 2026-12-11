@@ -13,7 +13,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 |---|---|---|---|
 | A. Adopt the studio kit | 7 | 7 | Complete |
 | 0. Plan (research and specification) | 8 | 8 | Complete |
-| B. Baseline, design system and UI/UX | 63 | 84 | In progress; 1 blocked |
+| B. Baseline, design system and UI/UX | 64 | 84 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 12 | 40 | In progress; 1 blocked |
 | D. Case log and ACGME filing | 53 | 59 | In progress; 1 blocked |
 | E. Paste-to-plan | 46 | 67 | In progress; 2 blocked |
@@ -221,7 +221,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | B-30a Search: a typo-tolerant match in the title ranks above one in the summary | done | commit cc56efa; expo/services/search.ts; tests/content.test.ts 'search ranks exact aliases, handles a typo and filters content type' | D-19 (2026-12-03, 32nd run): the new open bariatric setup summary mentions propofol, so "propfol" ranked it above the Propofol drug page (both scored 30; alphabetical tie-break); found by tests/content.test.ts Before: 'propfol' → setup-open-bariatric first; after: drug-1 (Propofol) first |
 | B-30b Search: a query found inside a title ranks above one found only in a summary | done | commit 450ad93; expo/services/search.ts; tests/content.test.ts 'B-30b: a query found in a title ranks above one found only in a summary' | D-19 (2026-12-03, 35th run): 'aneurysm' returned the cerebral embolectomy setup (summary mentions aneurysm clipping) before the aneurysm clipping setup (alphabetical tie-break at score 60) Before: 'aneurysm' → setup-cerebral-embolectomy first; after: setup-aneurysm-clipping first |
 | B-30c Voice search: on a phone, check that keyboard dictation fills the Library search and finds the spoken drug or case; add a microphone button only if dictation falls short | todo |  | D-19 (2026-12-12, 118th run): split from B-30; needs a phone (the web preview has no dictation) |
-| B-31 Personal notes on any entry | todo |  | Vargo parity; on device, synced end-to-end encrypted |
+| B-31 Personal notes on any entry | done | commit 40c3276; expo/content/entryNotes.ts; expo/features/EntryNote.tsx; tests/entry-notes.test.ts (7 tests) | Vargo parity; on device, synced end-to-end encrypted On device only; encrypted sync is Phase C (C rows). Notes appear on Gas 2.0 Library pages (library/[id]); v1 screens (drug cards, appstore routes) are untouched under D-12. Web walk (393 px): Add a note on the lap chole setup, typed a name and an MRN: the notice named 1 name and 1 ID; the saved text has [NAME] and [ID]; Library search for a word only in the note returns that page; 0 page errors |
 | B-32 "Recently updated" badges and change view | todo |  | Colour badge on any entry changed in the last 30 days; tap to see old → new and the source (Phase N) |
 | B-33 Remove the stray `expo/Untitled.swift` | done | commit 8526b0c | Empty Xcode template (header comment only, 22 Feb 2026); not part of the build |
 | B-34 Remove review-status labels left in the refurbishment screens | done | commit 2f450c7; tests/product-copy.test.ts; check 42/42; 6 routes rendered, 0 errors | D-12 and studio rules §5: found 29 Nov 2026 (home "CLINICAL REVIEW BUILD" badge, pediatric "PENDING REVIEW" badge and "no sizes published" notice, crisis "Review build", anticoagulation and labs "pending review"); test `tests/product-copy.test.ts` keeps them out Corrections table: 4 rows |
