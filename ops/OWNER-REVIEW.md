@@ -16,7 +16,13 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ## New, 12 December 2026 (118th run): clearer wording, one type scale, a component catalogue
 
-- **No new decisions needed.** This run did design rows only (Y-08, Y-09, Y-03f, Y-10); no clinical content changed.
+- **One small question, GAS2-38 (B-19a): should Gas accept pounds and inches?** Gas is metric only: every dose is per
+  kg and the v1 calculators take kg and cm. The settings row (B-19) listed "units".
+  - **Choice A:** keep metric only and close B-19a (a pound entry adds a conversion where a slip is a dosing error).
+  - **Choice B:** add lb and in entry that converts at the field and shows both values.
+  - **If nothing is decided:** Gas stays metric only; B-19a stays blocked and nothing else waits on it.
+- Otherwise this run did design rows only (Y-08, Y-09, Y-03f, Y-10, Y-12, Y-13) and closed B-17 and B-19 by audit; no
+  clinical content changed.
 - **Wording (Y-08):** Preferences' privacy paragraph used to say there was no account and no patient-specific AI; both
   stopped being true with sign-in and suggestions. It now says what leaves the phone. Developer wording ("not set up in
   this build", "About this build") is gone from 9 screens; option chips read in sentence case. Full old → new list:
