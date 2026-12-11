@@ -1,5 +1,12 @@
 import { Progress, Panel } from "../../../components/ui/clinical";
-import React, { useState } from "react";
+import React, {
+  memo,
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import { useRouter } from "expo-router";
 import {
   Screen,
@@ -51,9 +58,9 @@ export default function Cases() {
   const { data: acgmeCases } = useStore(acgmeCaseStore);
   const { data: targets } = useStore(targetStore);
   // D-18: the resident's own targets (never below the ACGME minimum) drive progress and pace.
-  const requirements = applyTargets(
-    deriveRequirements(data, acgmeCases),
-    targets,
+  const requirements = useMemo(
+    () => applyTargets(deriveRequirements(data, acgmeCases), targets),
+    [data, acgmeCases, targets],
   );
   const [editing, setEditing] = useState("");
   const [targetInput, setTargetInput] = useState("");
@@ -66,37 +73,59 @@ export default function Cases() {
         years: prefs.residencyYears === "4" ? 4 : 3,
       }
     : null;
-  const year = academicYear(today);
-  const thisYear = Object.fromEntries(
-    deriveRequirements(
-      data.filter(
-        (c) =>
-          c.month >= year.start.slice(0, 7) && c.month <= year.end.slice(0, 7),
-      ),
-      acgmeCases.filter((c) => c.date >= year.start && c.date <= year.end),
-    ).map((r) => [r.id, r.completed]),
-  );
+  const thisYear = useMemo(() => {
+    const year = academicYear(today);
+    return Object.fromEntries(
+      deriveRequirements(
+        data.filter(
+          (c) =>
+            c.month >= year.start.slice(0, 7) &&
+            c.month <= year.end.slice(0, 7),
+        ),
+        acgmeCases.filter((c) => c.date >= year.start && c.date <= year.end),
+      ).map((r) => [r.id, r.completed]),
+    );
+  }, [data, acgmeCases, today]);
   const rows: (PaceRow | (typeof requirements)[number])[] = residency
     ? paceRows(requirements, residency, today)
     : requirements;
   const [startInput, setStartInput] = useState("");
   const [yearsInput, setYearsInput] = useState("3 years");
-  const filtered = data
-    .filter(
-      (c) =>
-        filter === "all" ||
-        (filter === "emergency"
-          ? c.emergency
-          : filter === "imported"
-            ? c.legacy
-            : c.techniques.includes(filter)),
-    )
-    .filter((c) =>
-      `${c.month} ${c.procedure} ${c.techniques.join(" ")}`
-        .toLowerCase()
-        .includes(query.toLowerCase()),
-    )
-    .sort((a, b) => b.month.localeCompare(a.month));
+  // B-38: the filter text is deferred so typing stays responsive, and the history shows HISTORY_PAGE cases at a time,
+  // so rendering is bound by the page, not by a residency's thousand-odd cases. Screen is a ScrollView, where a nested
+  // FlatList would not virtualize, hence pages.
+  const deferredQuery = useDeferredValue(query);
+  const filtered = useMemo(() => {
+    const q = deferredQuery.toLowerCase();
+    return data
+      .filter(
+        (c) =>
+          filter === "all" ||
+          (filter === "emergency"
+            ? c.emergency
+            : filter === "imported"
+              ? c.legacy
+              : c.techniques.includes(filter)),
+      )
+      .filter((c) =>
+        `${c.month} ${c.procedure} ${c.techniques.join(" ")}`
+          .toLowerCase()
+          .includes(q),
+      )
+      .sort((a, b) => b.month.localeCompare(a.month));
+  }, [data, filter, deferredQuery]);
+  const [shown, setShown] = useState(HISTORY_PAGE);
+  useEffect(() => setShown(HISTORY_PAGE), [filter, deferredQuery]);
+  const onEdit = useCallback(
+    (id: string) =>
+      router.push({ pathname: "/(tabs)/log/new-case", params: { id } }),
+    [router],
+  );
+  const onDelete = useCallback(async (c: CaseRecord) => {
+    await caseStore.update((v) => v.filter((x) => x.id !== c.id));
+    setDeleted(c);
+    setPending("");
+  }, []);
   return (
     <Screen
       title="Resident case log"
@@ -258,56 +287,75 @@ export default function Cases() {
             : "No cases recorded yet. Add your first case to begin."}
         </Txt>
       )}
-      {filtered.map((c) => (
-        <Card key={c.id}>
-          <Txt bold>{c.procedure}</Txt>
-          <Txt>
-            {c.month} • {c.ageMonths} months • ASA {c.asa}
-            {c.emergency ? " E" : ""}
-          </Txt>
-          <Txt muted>{c.techniques.join(", ") || "No techniques recorded"}</Txt>
-          {c.legacy && (
-            <Notice>
-              Legacy record needs reconciliation before credits are assigned.
-            </Notice>
-          )}
-          {c.note && <Txt>{c.note}</Txt>}
-          <Button
-            title="Edit record"
-            subtle
-            onPress={() =>
-              router.push({
-                pathname: "/(tabs)/log/new-case",
-                params: { id: c.id },
-              })
-            }
-          />
-          {pending !== c.id ? (
-            <Button
-              title="Delete record"
-              subtle
-              onPress={() => setPending(c.id)}
-            />
-          ) : (
-            <>
-              <Txt>Delete this record and recompute its credits?</Txt>
-              <AsyncButton
-                title="Confirm deletion"
-                danger
-                action={async () => {
-                  await caseStore.update((v) => v.filter((x) => x.id !== c.id));
-                  setDeleted(c);
-                  setPending("");
-                }}
-              />
-              <Button title="Cancel" subtle onPress={() => setPending("")} />
-            </>
-          )}
-        </Card>
+      {filtered.slice(0, shown).map((c) => (
+        <CaseCard
+          key={c.id}
+          c={c}
+          confirming={pending === c.id}
+          onEdit={onEdit}
+          onAsk={setPending}
+          onDelete={onDelete}
+        />
       ))}
+      {filtered.length > shown && (
+        <Button
+          title={`Show ${Math.min(HISTORY_PAGE, filtered.length - shown)} more (${shown} of ${filtered.length} shown)`}
+          subtle
+          onPress={() => setShown((n) => n + HISTORY_PAGE)}
+        />
+      )}
     </Screen>
   );
 }
+
+/** How many history cases render at a time (B-38). */
+const HISTORY_PAGE = 50;
+
+/** One history case; memoized so a filter change or a delete prompt re-renders only the cards that changed. */
+const CaseCard = memo(function CaseCard({
+  c,
+  confirming,
+  onEdit,
+  onAsk,
+  onDelete,
+}: {
+  c: CaseRecord;
+  confirming: boolean;
+  onEdit: (id: string) => void;
+  onAsk: (id: string) => void;
+  onDelete: (c: CaseRecord) => Promise<void>;
+}) {
+  return (
+    <Card>
+      <Txt bold>{c.procedure}</Txt>
+      <Txt>
+        {c.month} • {c.ageMonths} months • ASA {c.asa}
+        {c.emergency ? " E" : ""}
+      </Txt>
+      <Txt muted>{c.techniques.join(", ") || "No techniques recorded"}</Txt>
+      {c.legacy && (
+        <Notice>
+          Legacy record needs reconciliation before credits are assigned.
+        </Notice>
+      )}
+      {c.note && <Txt>{c.note}</Txt>}
+      <Button title="Edit record" subtle onPress={() => onEdit(c.id)} />
+      {!confirming ? (
+        <Button title="Delete record" subtle onPress={() => onAsk(c.id)} />
+      ) : (
+        <>
+          <Txt>Delete this record and recompute its credits?</Txt>
+          <AsyncButton
+            title="Confirm deletion"
+            danger
+            action={() => onDelete(c)}
+          />
+          <Button title="Cancel" subtle onPress={() => onAsk("")} />
+        </>
+      )}
+    </Card>
+  );
+});
 
 /** One line under each progress bar: pace when the residency dates are set, and always this year and the PR section. */
 function paceLine(
