@@ -1,0 +1,366 @@
+{
+ "about": "L-19b (111th run): held-out set written and committed before any rule change. 20 synthetic towns after a bare 'in' or 'from' (no 'lives in'-style cue), and 20 lines in Gas's own style with capitalised drugs, services, positions, books, rooms, languages, months, rhythms and a country after 'in' or 'from' that must stay. Invented or common place names only; no patient data.",
+ "keepNames": [],
+ "snippets": [
+  {
+   "text": "grandson drove her here, they farm in Elsmere",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "town",
+     "text": "Elsmere",
+     "start": 38,
+     "end": 45
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "teaches 3rd grade in Hadley Ridge, ASA 2",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "town",
+     "text": "Hadley Ridge",
+     "start": 21,
+     "end": 33
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "fell off a ladder in Calloway yesterday",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "town",
+     "text": "Calloway",
+     "start": 21,
+     "end": 29
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "airlift from Pinecrest after MVC",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "town",
+     "text": "Pinecrest",
+     "start": 13,
+     "end": 22
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "referred from Dorrance for a second opinion",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "town",
+     "text": "Dorrance",
+     "start": 14,
+     "end": 22
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "retired coal miner from Big Laurel, COPD",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "town",
+     "text": "Big Laurel",
+     "start": 24,
+     "end": 34
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "pt is a nurse in Wexford, here for hernia",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "town",
+     "text": "Wexford",
+     "start": 17,
+     "end": 24
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "accident in Fennimore, splenic lac",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "town",
+     "text": "Fennimore",
+     "start": 12,
+     "end": 21
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "daughter is in Marlow, will pick up",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "town",
+     "text": "Marlow",
+     "start": 15,
+     "end": 21
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "recently back from Shelbourne, travel hx",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "town",
+     "text": "Shelbourne",
+     "start": 19,
+     "end": 29
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "owns a diner in Kittredge, NPO after 2200",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "town",
+     "text": "Kittredge",
+     "start": 16,
+     "end": 25
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "volunteer firefighter in Ashby Falls",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "town",
+     "text": "Ashby Falls",
+     "start": 25,
+     "end": 36
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "injured at work in Lorain Junction",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "town",
+     "text": "Lorain Junction",
+     "start": 19,
+     "end": 34
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "interpreter needed, family from Vellmar",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "town",
+     "text": "Vellmar",
+     "start": 32,
+     "end": 39
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "OSH records from Brockway pending",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "town",
+     "text": "Brockway",
+     "start": 17,
+     "end": 25
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "plays hockey in Thornbury, ACL tear",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "town",
+     "text": "Thornbury",
+     "start": 16,
+     "end": 25
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "recent cruise from Galveston, r/o flu",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "town",
+     "text": "Galveston",
+     "start": 19,
+     "end": 28
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "baptized at a church in Rosedale, wants no blood",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "town",
+     "text": "Rosedale",
+     "start": 24,
+     "end": 32
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "trucker based in Hollins, OSA untreated",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "town",
+     "text": "Hollins",
+     "start": 17,
+     "end": 24
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "MVC in Darby Creek, c-collar on",
+   "identifiers": [
+    {
+     "type": "PLACE",
+     "key": "town",
+     "text": "Darby Creek",
+     "start": 7,
+     "end": 18
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "switched from Toradol to acetaminophen",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "patient in Sims position for the block",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "recovered in Phase II, discharged home",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "from Glidescope to fiberoptic after grade 4 view",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "in Radiology for IR drain under MAC",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "back from Endoscopy, sedated",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "dose from Stoelting's, chapter 7",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "in Bay 3 of PACU",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "values from Jaffe 8e",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "interpreter in Spanish requested",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "transfer from Main OR to Hybrid OR",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "in Room 12, monitor on",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "from Neurology, seizure plan noted",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "in Pre-op holding, IV placed",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "moved from Mexico in 2019",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "in March, repeat echo",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "from Ancef to vanco for allergy",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "ventilated in PRVC after induction",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "came off pump in Sinus rhythm",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "from Pitocin infusion, uterine tone better",
+   "identifiers": [],
+   "expectedByRules": true
+  }
+ ]
+}
