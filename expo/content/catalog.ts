@@ -140,6 +140,12 @@ export const toolsCatalog: Entry[] = [
     ["millers-basics8-ch13", "barash9-ch23-mets"],
   ],
   [
+    "ariscat",
+    "Postoperative pulmonary complications (ARISCAT)",
+    "Seven factors to points and a risk band",
+    ["canet-ariscat", "gupta-2020-ppc", "chikkala-2025-ariscat"],
+  ],
+  [
     "periscope",
     "Postoperative respiratory failure (PERISCOPE)",
     "Seven factors to points and a risk band",

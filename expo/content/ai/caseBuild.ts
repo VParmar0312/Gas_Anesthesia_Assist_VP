@@ -26,7 +26,8 @@ import { toolDefinitions } from "../tools";
 import { findIdentifiers } from "../../utils/deidentify";
 
 export const CASE_BUILD_MAX_TOKENS = 4000;
-export const CASE_BUILD_PROMPT_VERSION = "case-build-2026-12-09b";
+// 2026-12-12: the tool list gained ARISCAT (G-28); no rule changed.
+export const CASE_BUILD_PROMPT_VERSION = "case-build-2026-12-12";
 
 /** ADR-005 §3 routing for this call: Haiku first (E-31 decides whether the plan call needs Sonnet). */
 export const CASE_BUILD_MODELS = {

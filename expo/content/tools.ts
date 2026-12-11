@@ -58,7 +58,9 @@ import {
   urineTarget,
 } from "../utils/burns";
 import {
+  ARISCAT_POINTS,
   apfel,
+  ariscat,
   dasi,
   DASI_ITEMS,
   PERISCOPE_POINTS,
@@ -1405,6 +1407,62 @@ export const toolDefinitions: ToolDefinition[] = [
             : "34 or below: not reassuring; continue the cardiac risk assessment",
         },
         { label: "Activity level", value: r.mets },
+      ];
+    },
+  },
+  {
+    id: "ariscat",
+    kind: "clinical",
+    title: "Postoperative pulmonary complications (ARISCAT)",
+    scope:
+      "Adults having surgery. Predicts any postoperative pulmonary complication (respiratory failure, infection, effusion, atelectasis, pneumothorax, bronchospasm or aspiration pneumonitis) in hospital. Derived in 2,464 patients in Catalonia; in a later series of 501 laparotomies it did not separate low from high risk (AUC 0.567). For respiratory failure alone, use PERISCOPE.",
+    formula:
+      "Points: age ≤50 0, 51–80 3, >80 16; SpO₂ ≥96% 0, 91–95% 8, ≤90% 24; respiratory infection in the last month 17; hemoglobin < 10 g/dL 11; incision peripheral 0, upper abdominal 15, intrathoracic 24; duration < 2 h 0, 2–3 h 16, > 3 h 23; emergency 8. Low < 26, intermediate 26–44, high ≥ 45.",
+    fields: [],
+    choices: [
+      { id: "age", label: "Age", values: Object.keys(ARISCAT_POINTS.age) },
+      {
+        id: "spo2",
+        label: "Preoperative SpO₂ (room air)",
+        values: Object.keys(ARISCAT_POINTS.spo2),
+      },
+      {
+        id: "infection",
+        label: "Respiratory infection in the last month",
+        values: ["Yes", "No"],
+      },
+      {
+        id: "anemia",
+        label: "Preoperative hemoglobin below 10 g/dL",
+        values: ["Yes", "No"],
+      },
+      {
+        id: "incision",
+        label: "Surgical incision",
+        values: Object.keys(ARISCAT_POINTS.incision),
+      },
+      {
+        id: "duration",
+        label: "Expected duration of surgery",
+        values: Object.keys(ARISCAT_POINTS.duration),
+      },
+      { id: "emergency", label: "Emergency procedure", values: ["Yes", "No"] },
+    ],
+    sources: ["canet-ariscat", "gupta-2020-ppc", "chikkala-2025-ariscat"],
+    calculate: (v) => {
+      const r = ariscat({
+        age: v.age,
+        spo2: v.spo2,
+        infection: v.infection,
+        anemia: v.anemia,
+        incision: v.incision,
+        duration: v.duration,
+        emergency: v.emergency,
+      });
+      if (!r) throw Error("Answer every factor.");
+      return [
+        { label: "Points", value: `${r.points}` },
+        { label: "Risk band", value: r.level },
       ];
     },
   },

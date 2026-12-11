@@ -1424,6 +1424,36 @@ Object.assign(sources, {
 
 // G-29, G-28b (read 1 December 2026).
 Object.assign(sources, {
+  "canet-ariscat": {
+    id: "canet-ariscat",
+    title:
+      "Canet et al. • Prediction of postoperative pulmonary complications in a population-based surgical cohort (ARISCAT)",
+    version: "Anesthesiology 2010;113(6):1338–1350. PMID 21045639",
+    url: "https://doi.org/10.1097/ALN.0b013e3181fc6e0a",
+    checked: "2026-12-12",
+    scope:
+      "The seven ARISCAT factors and the derivation cohort (abstract; the full text was not reachable from this environment)",
+  },
+  "gupta-2020-ppc": {
+    id: "gupta-2020-ppc",
+    title:
+      "Gupta et al. • Perioperative risk factors for pulmonary complications after non-cardiac surgery",
+    version:
+      "J Anaesthesiol Clin Pharmacol 2020;36(1):88–93. PMID 32174665, PMC7047701",
+    url: "https://doi.org/10.4103/joacp.JOACP_54_19",
+    checked: "2026-12-12",
+    scope: "Table 1: the ARISCAT points for every factor level",
+  },
+  "chikkala-2025-ariscat": {
+    id: "chikkala-2025-ariscat",
+    title:
+      "Chikkala et al. • Validation of the ARISCAT score after laparotomy in an Indian population",
+    version: "Cureus 2025;17(9):e92743. PMID 41122551, PMC12535847",
+    url: "https://doi.org/10.7759/cureus.92743",
+    checked: "2026-12-12",
+    scope:
+      "Table 1: SpO₂ points and the risk bands (low < 26, intermediate 26–44, high ≥ 45); AUC 0.567 in 501 laparotomies",
+  },
   "millers-basics8-ch13": {
     id: "millers-basics8-ch13",
     title:

@@ -112,6 +112,42 @@ export function dasi(answers: (boolean | null)[]) {
 }
 
 /**
+ * G-28: ARISCAT score for any postoperative pulmonary complication (Canet et al., Anesthesiology 2010;113:1338–1350,
+ * PMID 21045639: seven factors from 2,464 surgical patients in Catalonia). Points as printed in Gupta et al., J
+ * Anaesthesiol Clin Pharmacol 2020;36:88–93, Table 1 (PMC7047701); the SpO₂ points and the bands (low < 26,
+ * intermediate 26–44, high ≥ 45) also in Chikkala et al., Cureus 2025;17:e92743, Table 1 (PMC12535847). A 2024 review
+ * (J Clin Med 13:5083, Table 1) prints 15 points for a peripheral incision, the upper-abdominal value; Gupta et al. print
+ * 0, the reference level, which is what Gas uses.
+ */
+export const ARISCAT_POINTS = {
+  age: { "≤50 years": 0, "51–80 years": 3, ">80 years": 16 },
+  spo2: { "≥96%": 0, "91–95%": 8, "≤90%": 24 },
+  infection: { Yes: 17, No: 0 },
+  anemia: { Yes: 11, No: 0 },
+  incision: { Peripheral: 0, "Upper abdominal": 15, Intrathoracic: 24 },
+  duration: { "<2 h": 0, "2–3 h": 16, ">3 h": 23 },
+  emergency: { Yes: 8, No: 0 },
+} as const;
+
+export type AriscatInput = {
+  [K in keyof typeof ARISCAT_POINTS]: string | undefined;
+};
+
+export function ariscat(v: AriscatInput) {
+  let points = 0;
+  for (const k of Object.keys(
+    ARISCAT_POINTS,
+  ) as (keyof typeof ARISCAT_POINTS)[]) {
+    const table = ARISCAT_POINTS[k] as Record<string, number>;
+    const answer = v[k];
+    if (answer === undefined || !(answer in table)) return null;
+    points += table[answer];
+  }
+  const level = points < 26 ? "Low" : points <= 44 ? "Intermediate" : "High";
+  return { points, level };
+}
+
+/**
  * G-28b: PERISCOPE score for postoperative respiratory failure (new hypoxemia within 5 days), Canet et al., Eur J
  * Anaesthesiol 2015;32:458–470, Table 3, as printed in Miller's Basics 8e Table 13.10. Incidence (95% CI) by points:
  * low < 12: 1.1% (0.7–1.5); intermediate 12–22: 4.6% (3.4–5.6); high ≥ 23: 18.8% (15.8–21.8).
