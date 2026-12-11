@@ -31,7 +31,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | W. Case workspace: one case from the first detail to filed | 22 | 28 | In progress |
 | Y. Design audit and overhaul | 3 | 16 | In progress |
 | Z. Final comprehensive review (Claude Fable) | 1 | 4 | In progress |
-| P. Plugin-assisted audits (Claude Code plugins) | 1 | 9 | In progress; 1 blocked |
+| P. Plugin-assisted audits (Claude Code plugins) | 2 | 9 | In progress; 1 blocked |
 
 **Next row:** Phase C, row "C-24 Anthropic organization set-up: dev and prod workspaces, spend limits, zero-data-retention request" (in progress)
 
@@ -886,7 +886,7 @@ skill overrides `ops/DECISIONS.md`. Prompt for the first run: `ops/prompts/PLUGI
 |---|---|---|---|
 | P-01 Plugins available in Gas sessions | blocked |  | Owner step HQ-11 (studio-hq OWNER-QUEUE): add the `vparmar-studio` marketplace and the directory plugins on claude.ai. Check at session start: the skill list shows `expo`, `react-native-best-practices`, `app-intents` 2026-12-07 check: ListPlugins returned none; ListSkills has no expo, Callstack, app-intents, widgets, swiftui-pro, swift-concurrency-pro, supabase, DeepEval or Security Guidance (ops/audits/2026-12-07-plugin-audit.md §1). Still HQ-11 |
 | P-02 Plugin audit plan session | in progress |  | Run `ops/prompts/PLUGIN-AUDIT.md` once P-01 is done. Plan only (studio rules §8): fills P-03–P-09 evidence with findings and adds build rows to B, C, E, K, L; no app code changes 2026-12-07 first run with no plugins: P-04 baseline and P-07 manual pass done; P-03, P-05, P-06, P-08, P-09 wait for P-01. Rerun this prompt once the plugins show |
-| P-03 Expo audit: SDK upgrade path, EAS workflows, dev client | todo |  | expo plugin (expo-upgrade, eas-workflows, expo-dev-client, eas-update). Feeds B-06a (SDK 54 to current; 25 audit findings wait on it), B-03b (CI builds), B-29c |
+| P-03 Expo audit: SDK upgrade path, EAS workflows, dev client | done | commit f1b1412; ops/audits/2026-12-11-expo-upgrade-audit.md | expo plugin (expo-upgrade, eas-workflows, expo-dev-client, eas-update). Feeds B-06a (SDK 54 to current; 25 audit findings wait on it), B-03b (CI builds), B-29c No expo skill in the session; evidence from trial upgrades, not skill advice. Native builds, SDK 56/57 and changelogs not checked (no Mac, EAS or expo.dev access here). |
 | P-04 React Native performance baseline and audit | in progress |  | Callstack react-native-best-practices and react-navigation. Measure first (JS bundle size from `npx expo export`, cold start on the dev build, list re-renders on the Plan and Log tabs), then list fixes with expected gain; each fix becomes a B row with before and after numbers 2026-12-07: measured baseline done without the skill (ops/audits/2026-12-07-plugin-audit.md §2): .hbc 6,859,436 B; web JS 6,221,581 B; Log 1,000 cases 3,776 ms; Plan 3,666 ms. Fixes B-37 to B-42. Skill half (Callstack checklist) waits for P-01 |
 | P-05 Native Siri design check before B-29c | todo |  | app-intents, swift-concurrency-pro, swiftui-pro skills against `ops/design/SIRI.md`: intent shape, App Group hand-off, Swift 6 concurrency, AppIntentsTesting. Output: changes to SIRI.md and B-29c sub-rows |
 | P-06 Widgets and Live Activity evaluation | todo |  | widgets skill: K-01 (today's cases widget, no PHI on the lock screen) and K-03 (case timer Live Activity); effort and privacy memo for each, then rank (Phase K) |
