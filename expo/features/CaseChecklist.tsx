@@ -19,7 +19,7 @@ import {
   toggleFavorite,
   useStore,
 } from "../services/data";
-import type { Tone } from "../constants/theme";
+import { lineFor, type Tone, type TypeSize } from "../constants/theme";
 
 /** Text with doses and numbers in bold, in the phase's colour. */
 export function Highlighted({
@@ -29,11 +29,11 @@ export function Highlighted({
 }: {
   text: string;
   tone: Tone;
-  size?: number;
+  size?: TypeSize;
 }) {
   const t = useTheme();
   return (
-    <Text style={{ color: t.text, fontSize: size, lineHeight: size * 1.45 }}>
+    <Text style={{ color: t.text, fontSize: size, lineHeight: lineFor(size) }}>
       {highlightParts(text).map((p, i) =>
         p.strong ? (
           <Text key={i} style={{ fontWeight: "700", color: t.tones[tone].ink }}>
@@ -68,7 +68,7 @@ export function Legend({ titles }: { titles: string[] }) {
             borderWidth: 1,
             borderColor: t.tones[s.tone].line,
             backgroundColor: t.tones[s.tone].fill,
-            paddingHorizontal: 10,
+            paddingHorizontal: 8,
             paddingVertical: 4,
           }}
         >
@@ -184,13 +184,13 @@ export default function CaseChecklistView({
             {list.differences.map((d) => (
               <React.Fragment key={d.topic}>
                 <Txt bold>{d.topic}</Txt>
-                <Highlighted text={d.detail} tone="amber" size={14} />
+                <Highlighted text={d.detail} tone="amber" size={15} />
                 {d.adopted ? (
                   <>
-                    <Txt bold size={14}>
+                    <Txt bold size={15}>
                       {d.adopted.basis === "book" ? "Gas follows (book-based)" : "Gas follows"}
                     </Txt>
-                    <Highlighted text={d.adopted.text} tone="green" size={14} />
+                    <Highlighted text={d.adopted.text} tone="green" size={15} />
                     <Txt muted size={13}>
                       {d.adopted.why}
                     </Txt>

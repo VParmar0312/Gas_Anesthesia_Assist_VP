@@ -192,7 +192,7 @@ export default function FileCase() {
       {native && flow.step === "open" && !learned.entryPath ? (
         <Card tone="blue">
           <Txt bold>First time: show Gas the case entry form</Txt>
-          <Txt size={14}>
+          <Txt size={15}>
             Sign in on ACGME&apos;s page below and open the form for adding a
             case. Then tap the button: Gas checks the form against its field map
             (labels and options only) and remembers the page on this phone.
@@ -237,7 +237,7 @@ export default function FileCase() {
       {flow.step === "submitted" ? (
         <Card tone="amber">
           <Txt bold>Submitted; confirming</Txt>
-          <Txt size={14}>
+          <Txt size={15}>
             {learned.listPath
               ? "Open your ACGME case list below. Gas reads it and marks the case filed when it finds it."
               : "Open the page that lists your ACGME cases, then tap the button so Gas can confirm the case is there."}
@@ -261,7 +261,7 @@ export default function FileCase() {
       {flow.step === "filed" ? (
         <Card tone="green">
           <Txt bold>{`Filed · ACGME case ${flow.acgmeCaseNumber ?? ""}`}</Txt>
-          <Txt size={14}>Gas found this case on your ACGME list.</Txt>
+          <Txt size={15}>Gas found this case on your ACGME list.</Txt>
           {next.length ? (
             <Button
               title={`Next ready case (${next.length} left)`}

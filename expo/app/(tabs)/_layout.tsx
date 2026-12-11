@@ -30,9 +30,9 @@ export default function Layout() {
           borderTopColor: t.line,
           height: glove ? 88 : 72,
           paddingBottom: 12,
-          paddingTop: 6,
+          paddingTop: 8,
         },
-        tabBarLabelStyle: { fontSize: glove ? 14 : 12, fontWeight: "600" },
+        tabBarLabelStyle: { fontSize: glove ? 15 : 12, fontWeight: "600" },
       }}
     >
       <Tabs.Screen

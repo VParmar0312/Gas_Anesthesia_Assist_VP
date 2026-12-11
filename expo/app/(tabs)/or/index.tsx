@@ -218,9 +218,9 @@ function CrisisChips({
   onOpen: (href: ReturnType<typeof entryRoute>) => void;
 }) {
   return (
-    <View style={{ gap: 6 }}>
+    <View style={{ gap: 8 }}>
       <Txt bold>Crisis</Txt>
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
         {crisisEntries.map((e) => (
           <Button
             key={e.id}

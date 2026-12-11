@@ -20,9 +20,9 @@ export default function ReconcileView({
 }) {
   const { inLog, newFromAcgme, needsResolution } = result;
   return (
-    <View style={{ gap: 10 }}>
+    <View style={{ gap: 8 }}>
       <Card tone={needsResolution.length ? "amber" : "green"}>
-        <Txt bold size={18}>
+        <Txt bold size={17}>
           {`${inLog.length} already in your log · ${newFromAcgme.length} new from ACGME · ${needsResolution.length} to resolve`}
         </Txt>
       </Card>
@@ -30,7 +30,7 @@ export default function ReconcileView({
         <Card key={`${n.caseId}-${n.caseNumber}`} tone="amber">
           <Txt bold>{`${n.caseId} ↔ ACGME ${n.caseNumber}`}</Txt>
           {n.differences.map((d) => (
-            <Txt key={d.label} size={14}>
+            <Txt key={d.label} size={15}>
               {`${d.label}: Gas ${d.gas} · ACGME ${d.acgme}`}
             </Txt>
           ))}
@@ -50,7 +50,7 @@ export default function ReconcileView({
             is never copied.
           </Txt>
           {newFromAcgme.map((r) => (
-            <Txt key={r.caseNumber} size={14}>
+            <Txt key={r.caseNumber} size={15}>
               {`ACGME ${r.caseNumber}`}
             </Txt>
           ))}
@@ -62,7 +62,7 @@ export default function ReconcileView({
           {inLog.map((x) => (
             <Txt
               key={x.caseNumber}
-              size={14}
+              size={15}
             >{`${x.caseId} · ACGME ${x.caseNumber}`}</Txt>
           ))}
         </Accordion>

@@ -161,6 +161,7 @@ function YourCases({ use }: { use?: UseMode }) {
                   <View key={t.id} style={{ flex: 1 }}>
                     <Button
                       subtle
+                      fill
                       title={`Log ${t.title}`}
                       hint="Opens the case ready to check; Save case logs it."
                       onPress={() =>
@@ -228,10 +229,10 @@ function UseQuestion() {
     void preferencesStore.update((v) => chooseUse(v, use));
   return (
     <Card tone="blue">
-      <Txt bold size={18}>
+      <Txt bold size={17}>
         How will you use Gas?
       </Txt>
-      <Txt muted size={14}>
+      <Txt muted size={15}>
         This only changes what comes first. Everything stays one tap away, and
         Preferences changes it later.
       </Txt>
@@ -294,8 +295,8 @@ export default function Home() {
               gap: 12,
               borderWidth: 1,
               borderColor: t.line,
-              borderRadius: 18,
-              padding: 17,
+              borderRadius: 12,
+              padding: 16,
               backgroundColor: t.surface,
               opacity: pressed ? 0.7 : 1,
             })}
@@ -310,9 +311,9 @@ export default function Home() {
       )}
       <View
         style={{
-          padding: 22,
-          gap: 18,
-          borderRadius: 26,
+          padding: 20,
+          gap: 16,
+          borderRadius: 22,
           backgroundColor: t.hero,
         }}
       >
@@ -332,16 +333,16 @@ export default function Home() {
             flexWrap: "wrap",
             alignItems: "center",
             justifyContent: "space-between",
-            gap: 14,
+            gap: 16,
           }}
         >
-          <View style={{ flex: 1, minWidth: 170, gap: 6 }}>
+          <View style={{ flex: 1, minWidth: 170, gap: 8 }}>
             <Text
               style={{
                 color: t.onHero,
                 fontWeight: "700",
-                fontSize: 25,
-                lineHeight: 32,
+                fontSize: 22,
+                lineHeight: 28,
               }}
             >
               {!setup.loaded
@@ -354,7 +355,7 @@ export default function Home() {
                       ? "Your checks are complete"
                       : "Make room for a good start"}
             </Text>
-            <Text style={{ color: t.heroMuted, fontSize: 14, lineHeight: 21 }}>
+            <Text style={{ color: t.heroMuted, fontSize: 15, lineHeight: 22 }}>
               {setup.loaded && !setup.error
                 ? `${progress.done} of ${progress.total} checks · ${new Date(setup.data.startedAt).toLocaleDateString()}`
                 : "Stored locally on this device"}
@@ -365,7 +366,7 @@ export default function Home() {
             onPress={() => router.push("/preflight")}
           />
         </View>
-        <Text style={{ color: t.heroMuted, fontSize: 12, lineHeight: 18 }}>
+        <Text style={{ color: t.heroMuted, fontSize: 12, lineHeight: 17 }}>
           Checklist completion records your checks; it does not certify
           readiness.
         </Text>
@@ -434,11 +435,11 @@ export default function Home() {
           backgroundColor: t.tones.rose.fill,
           borderColor: t.tones.rose.line,
           borderWidth: 1,
-          padding: 18,
-          borderRadius: 20,
+          padding: 16,
+          borderRadius: 22,
           flexDirection: "row",
           alignItems: "center",
-          gap: 14,
+          gap: 16,
           opacity: pressed ? 0.75 : 1,
         })}
       >
@@ -459,7 +460,7 @@ export default function Home() {
           : "Your case workspace"}
       </Heading>
       <Card tone="green">
-        <Txt bold size={24}>
+        <Txt bold size={22}>
           {!cases.loaded
             ? "Loading records…"
             : cases.error

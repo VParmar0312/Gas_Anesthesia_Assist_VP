@@ -65,8 +65,8 @@ function BigButton({
       style={{
         minHeight: 56,
         minWidth: 96,
-        paddingHorizontal: 18,
-        borderRadius: 14,
+        paddingHorizontal: 16,
+        borderRadius: 12,
         alignItems: "center",
         justifyContent: "center",
         backgroundColor: selected ? "#FFFFFF" : "#2A2A2A",
@@ -200,7 +200,7 @@ function Photo({ photo }: { photo: BlockPhoto }) {
   const open = useContext(OpenZoom);
   const side = useContext(SideContext);
   return (
-    <View style={{ width: 220, gap: 6 }}>
+    <View style={{ width: 220, gap: 8 }}>
       <Pressable
         accessibilityRole="imagebutton"
         accessibilityLabel={flipLabel(`${photo.title}. ${photo.caption}`, side)}
@@ -213,7 +213,7 @@ function Photo({ photo }: { photo: BlockPhoto }) {
             width: 220,
             aspectRatio: sizeOf(photo.file),
             maxHeight: 300,
-            borderRadius: 14,
+            borderRadius: 12,
             backgroundColor: t.line,
             transform: flipTransform(side),
           }}
@@ -239,7 +239,7 @@ function Scan({ scan }: { scan: BlockScan }) {
     side,
   );
   return (
-    <View style={{ gap: 10 }}>
+    <View style={{ gap: 8 }}>
       <Txt bold>{scan.title}</Txt>
       <Pressable
         accessibilityRole="imagebutton"
@@ -251,7 +251,7 @@ function Scan({ scan }: { scan: BlockScan }) {
         style={{
           width: "100%",
           aspectRatio: ratio,
-          borderRadius: 14,
+          borderRadius: 12,
           overflow: "hidden",
           backgroundColor: "#000",
           transform: flipTransform(side),
@@ -296,11 +296,11 @@ function Scan({ scan }: { scan: BlockScan }) {
       ) : null}
       <Txt size={13}>{scan.caption}</Txt>
       <View style={{ gap: 2 }}>
-        <Txt size={14} bold>
+        <Txt size={15} bold>
           Find on the screen
         </Txt>
         {scan.structures.map((s) => (
-          <Txt key={s} size={14}>
+          <Txt key={s} size={15}>
             • {s}
           </Txt>
         ))}

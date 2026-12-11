@@ -23,7 +23,7 @@ Save, nothing is hidden behind a paywall or account.
 | 8 | Pediatric preparation subtitle "An explicit context. A carefully prepared workspace." says nothing about the page | #2; #8 | 1 | Y-08 | fixed (118th run, `ops/design/MICROCOPY.md`) |
 | 9 | "Browse by type" chips are lower case ("all", "procedure", "drug") where every other chip is sentence case | #4 consistency | 1 | Y-08 | fixed (118th run, `ops/design/MICROCOPY.md`) |
 | 10 | OR tab: "Source-reconciled summaries are not a substitute for complete algorithms…" uses an internal term | #2 | 1 | Y-08 | fixed with the same meaning (118th run, `ops/design/MICROCOPY.md`) |
-| 11 | Today's two template buttons (Y-04a) differ in height when one label wraps to three lines on SE | #8 | 1 | Y-09 | open (equal-height row in the token pass) |
+| 11 | Today’s two template buttons (Y-04a) differ in height when one label wraps to three lines on SE | #8 | 1 | Y-09 | fixed (Y-09: Button `fill`; 66 and 86 px → 86 and 86 px at 375 px) |
 | 12 | v1 screens opened by deep link on the web have no back control (no stack history); on the phone they are always pushed | — (web only) | 0 | — | not a problem on the phone |
 
 ## Measurements

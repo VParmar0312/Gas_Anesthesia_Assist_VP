@@ -61,9 +61,9 @@ export function Badge({
     <View
       style={{
         alignSelf: "flex-start",
-        paddingHorizontal: 10,
-        paddingVertical: 5,
-        borderRadius: 9,
+        paddingHorizontal: 8,
+        paddingVertical: 4,
+        borderRadius: 8,
         backgroundColor: c.fill,
       }}
     >
@@ -72,7 +72,7 @@ export function Badge({
           color: c.ink,
           fontSize: 12,
           fontWeight: "700",
-          lineHeight: 18,
+          lineHeight: 17,
         }}
       >
         {label}
@@ -98,7 +98,7 @@ export function IconBox({
       style={{
         width: small ? 36 : 46,
         height: small ? 36 : 46,
-        borderRadius: small ? 11 : 15,
+        borderRadius: small ? 8 : 12,
         backgroundColor: c.fill,
         alignItems: "center",
         justifyContent: "center",
@@ -142,12 +142,12 @@ export function Panel({
         }}
       >
         <IconBox icon={icon} tone={tone} small />
-        <View style={{ flex: 1, gap: 3 }}>
+        <View style={{ flex: 1, gap: 4 }}>
           <Text
             accessibilityRole="header"
             style={{
               color: t.text,
-              fontSize: 18,
+              fontSize: 17,
               lineHeight: 25,
               fontWeight: "700",
             }}
@@ -161,7 +161,7 @@ export function Panel({
           )}
         </View>
       </View>
-      <View style={{ padding: 18, gap: 12 }}>{children}</View>
+      <View style={{ padding: 16, gap: 12 }}>{children}</View>
     </View>
   );
 }
@@ -189,10 +189,10 @@ export function Tile({
         flexGrow: 1,
         flexBasis: 145,
         minWidth: 140,
-        // B-22: 14 (was 17) gives the title 6 pt more on an iPhone SE.
-        padding: 14,
+        // B-22: 14 (was 17) gave the title 6 pt more on an iPhone SE; Y-09 puts it on the 4 pt grid at 12.
+        padding: 12,
         borderRadius: 22,
-        gap: 10,
+        gap: 8,
         borderWidth: 1,
         borderColor: c.line,
         backgroundColor: pressed ? c.fill : t.surface,
@@ -271,14 +271,14 @@ export function Progress({
         }}
       >
         <View style={{ flexShrink: 1 }}>
-          <Txt size={14} bold>
+          <Txt size={15} bold>
             {label}
           </Txt>
         </View>
         <Text
           style={{
             color: t.tones[tone].ink,
-            fontSize: 14,
+            fontSize: 15,
             fontWeight: "700",
             fontVariant: ["tabular-nums"],
           }}
@@ -290,7 +290,7 @@ export function Progress({
         style={{
           height: 7,
           backgroundColor: t.raised,
-          borderRadius: 9,
+          borderRadius: 8,
           overflow: "hidden",
         }}
       >
@@ -299,7 +299,7 @@ export function Progress({
             height: 7,
             width: `${pct * 100}%`,
             backgroundColor: t.tones[tone].ink,
-            borderRadius: 9,
+            borderRadius: 8,
           }}
         />
       </View>
@@ -320,7 +320,7 @@ export function SearchField({
         backgroundColor: t.surface,
         borderWidth: 1,
         borderColor: t.line,
-        borderRadius: 18,
+        borderRadius: 12,
         flexDirection: "row",
         alignItems: "center",
         gap: 12,
@@ -342,7 +342,7 @@ export function SearchField({
           minHeight: 56,
           fontSize: 17,
           color: t.text,
-          paddingVertical: 14,
+          paddingVertical: 16,
         }}
       />
     </View>
@@ -358,10 +358,10 @@ export function EmptyState({
   icon?: SymbolName;
 }) {
   return (
-    <View style={{ padding: 20, gap: 10, alignItems: "flex-start" }}>
+    <View style={{ padding: 20, gap: 8, alignItems: "flex-start" }}>
       <IconBox icon={icon} tone="blue" />
       <Txt bold>{title}</Txt>
-      <Txt muted size={14}>
+      <Txt muted size={15}>
         {detail}
       </Txt>
     </View>

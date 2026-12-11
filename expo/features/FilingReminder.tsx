@@ -152,7 +152,7 @@ export function ReadyToFileCard() {
   };
   return (
     <Card tone="amber">
-      <Txt bold size={18}>
+      <Txt bold size={17}>
         {reminder.title}
       </Txt>
       <Txt muted>

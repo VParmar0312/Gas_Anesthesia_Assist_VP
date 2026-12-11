@@ -21,7 +21,7 @@ import { useRouter } from "expo-router";
 import { useStore, preferencesStore } from "../../services/data";
 import { feel } from "../../services/haptics";
 import { sources, contentVersion } from "../../content/sources";
-import { palettes, metrics, Tone, increasedContrast } from "../../constants/theme";
+import { palettes, metrics, Tone, increasedContrast, lineFor, TypeSize } from "../../constants/theme";
 export function useTheme() {
   const { data } = useStore(preferencesStore);
   const system = useColorScheme();
@@ -48,7 +48,8 @@ export function Txt({
 }: {
   children: React.ReactNode;
   muted?: boolean;
-  size?: number;
+  /** Y-09: an iOS text-style size from typeScale (16 = callout, the running-text size). */
+  size?: TypeSize;
   bold?: boolean;
 }) {
   const t = useTheme();
@@ -57,7 +58,7 @@ export function Txt({
       style={{
         color: muted ? t.muted : t.text,
         fontSize: size,
-        lineHeight: size * 1.45,
+        lineHeight: lineFor(size),
         fontWeight: bold ? "700" : "400",
       }}
     >
@@ -156,8 +157,8 @@ export function Screen({
             <Text
               accessibilityRole="header"
               style={{
-                fontSize: 30,
-                lineHeight: 38,
+                fontSize: 28,
+                lineHeight: 34,
                 color: t.text,
                 fontWeight: "700",
                 letterSpacing: -0.7,
@@ -177,7 +178,7 @@ export function Screen({
               borderColor: t.line,
               backgroundColor: t.surface,
               paddingHorizontal: 20,
-              paddingVertical: 10,
+              paddingVertical: 8,
               gap: 8,
             }}
           >
@@ -212,7 +213,7 @@ export function Heading({ children }: PropsWithChildren) {
       accessibilityRole="header"
       style={{
         fontSize: 20,
-        lineHeight: 28,
+        lineHeight: 26,
         fontWeight: "700",
         color: t.text,
         marginTop: 12,
@@ -233,6 +234,7 @@ export function Button({
   disabled = false,
   selected,
   expanded,
+  fill = false,
 }: {
   title: string;
   onPress: () => void;
@@ -247,6 +249,8 @@ export function Button({
   selected?: boolean;
   /** B-10: for a Show/Hide button, whether what it shows is open (VoiceOver says "expanded" or "collapsed"). */
   expanded?: boolean;
+  /** Y-09 (Y-03 finding 12): grow to the parent's height, so buttons side by side are the same height. */
+  fill?: boolean;
 }) {
   const t = useTheme();
   const glove = useGlove();
@@ -265,6 +269,7 @@ export function Button({
       delayLongPress={onLongPress ? 600 : undefined}
       style={({ pressed }) => [
         s.button,
+        fill && { flexGrow: 1 },
         glove && { minHeight: metrics.gloveTarget, paddingVertical: 16 },
         {
           opacity: disabled ? 0.5 : pressed ? 0.75 : 1,
@@ -299,7 +304,7 @@ export function Button({
             : danger
               ? t.bg
               : t.onAccent,
-          fontSize: glove ? 18 : 16,
+          fontSize: glove ? 17 : 16,
           fontWeight: "600",
           textAlign: "center",
         }}
@@ -328,7 +333,7 @@ export function Field({
   const glove = useGlove();
   const [focused, setFocused] = useState(false);
   return (
-    <View style={{ gap: 6 }}>
+    <View style={{ gap: 8 }}>
       <Txt bold>
         {label}
         {unit ? ` (${unit})` : ""}
@@ -428,7 +433,7 @@ export function Check({
         },
       ]}
     >
-      <Text style={{ color: checked ? t.accent : t.muted, fontSize: 24 }}>
+      <Text style={{ color: checked ? t.accent : t.muted, fontSize: 22 }}>
         {checked ? "☑" : "☐"}
       </Text>
       <View style={{ flex: 1 }}>{labelNode ?? <Txt>{label}</Txt>}</View>
@@ -446,9 +451,9 @@ export function Notice({
       style={{
         borderLeftWidth: 3,
         borderLeftColor: error ? t.danger : t.warning,
-        padding: 14,
-        borderRadius: 14,
-        gap: 10,
+        padding: 16,
+        borderRadius: 12,
+        gap: 8,
         backgroundColor: error ? t.tones.rose.fill : t.tones.amber.fill,
       }}
     >
@@ -478,7 +483,7 @@ export function Result({
         style={{
           color: t.accent,
           fontSize: 28,
-          lineHeight: 38,
+          lineHeight: 34,
           fontWeight: "700",
           fontVariant: ["tabular-nums"],
         }}
@@ -497,7 +502,7 @@ export function Accordion({
   const [open, setOpen] = useState(false);
   const t = useTheme();
   return (
-    <View style={{ gap: 10 }}>
+    <View style={{ gap: 8 }}>
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
@@ -591,7 +596,7 @@ const s = StyleSheet.create({
     alignSelf: "center",
   },
   card: {
-    padding: 18,
+    padding: 16,
     gap: 12,
     borderRadius: metrics.radius.card,
     borderWidth: 1,
@@ -605,14 +610,14 @@ const s = StyleSheet.create({
     borderRadius: 12,
     justifyContent: "center",
   },
-  input: { borderWidth: 1, borderRadius: 12, padding: 14, fontSize: 18 },
+  input: { borderWidth: 1, borderRadius: 12, padding: 16, fontSize: 17 },
   wrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   check: {
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
     minHeight: 56,
-    padding: 14,
+    padding: 16,
     borderWidth: 1,
     borderRadius: 12,
   },

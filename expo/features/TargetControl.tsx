@@ -31,7 +31,7 @@ export default function TargetControl({
   const problem = editing ? targetProblem(row.ruleId, input) : null;
   if (!editing)
     return (
-      <View style={{ gap: 6 }}>
+      <View style={{ gap: 8 }}>
         {badge ? (
           <Txt bold size={13}>
             {badge}

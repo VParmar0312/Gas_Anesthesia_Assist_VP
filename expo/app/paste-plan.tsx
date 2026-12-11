@@ -179,7 +179,7 @@ export default function PastePlan() {
           {target ? (
             <>
               <Heading>Add to this case</Heading>
-              <Txt size={14} muted>
+              <Txt size={15} muted>
                 {`Fills only what “${target.draft.procedure ?? "the case"}” does not have yet; you can undo it on the case.`}
               </Txt>
               {added ? (
@@ -243,7 +243,7 @@ export default function PastePlan() {
             <>
               <Heading>Keep this plan</Heading>
               {out.questions.length > 0 && (
-                <Txt size={14} muted>
+                <Txt size={15} muted>
                   Not in the plan; choose before adding:
                 </Txt>
               )}

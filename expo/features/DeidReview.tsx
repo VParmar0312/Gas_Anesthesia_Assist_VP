@@ -45,7 +45,7 @@ export default function DeidReview({
       </Txt>
       <Text
         accessibilityLabel="Original text with hidden words highlighted"
-        style={{ color: t.text, fontSize: 16, lineHeight: 24 }}
+        style={{ color: t.text, fontSize: 16, lineHeight: 23 }}
       >
         {review.segments.map((s, i) =>
           s.kind === "plain" ? (
@@ -78,10 +78,10 @@ export default function DeidReview({
         )}
       </Text>
       <View style={{ gap: 4 }}>
-        <Txt bold size={14}>
+        <Txt bold size={15}>
           What Gas will use
         </Txt>
-        <Txt size={14}>{review.clean}</Txt>
+        <Txt size={15}>{review.clean}</Txt>
       </View>
       <Field
         label="Hide something the check missed"

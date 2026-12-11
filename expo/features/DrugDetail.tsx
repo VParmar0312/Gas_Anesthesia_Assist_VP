@@ -111,12 +111,12 @@ export default function DrugDetail({ drug }: { drug: DrugReference }) {
       >
         {drug.id === "1" ? (
           propofolDoses.map((d) => (
-            <View key={d.population} style={{ gap: 6 }}>
+            <View key={d.population} style={{ gap: 8 }}>
               <Txt bold>{d.text}</Txt>
-              <Txt bold size={23}>
+              <Txt bold size={22}>
                 {d.amount} {d.unit} · {d.route}
               </Txt>
-              <Txt size={14}>{d.titration}</Txt>
+              <Txt size={15}>{d.titration}</Txt>
               {mode === "learn" && (
                 <Txt muted size={13}>
                   {d.formulation} · {d.indication} · Weight basis:{" "}
@@ -131,7 +131,7 @@ export default function DrugDetail({ drug }: { drug: DrugReference }) {
         {v1 && (
           <View style={{ gap: 4 }}>
             <Txt bold>{v1.dose}</Txt>
-            {v1.maxDose && <Txt size={14}>Maximum: {v1.maxDose}</Txt>}
+            {v1.maxDose && <Txt size={15}>Maximum: {v1.maxDose}</Txt>}
           </View>
         )}
         {drug.id === "1" && (
@@ -177,10 +177,10 @@ export default function DrugDetail({ drug }: { drug: DrugReference }) {
         <Accordion title="What the textbooks say" tone="blue">
           {check.textbook.map((t) => (
             <View key={t.title} style={{ gap: 2 }}>
-              <Txt bold size={14}>
+              <Txt bold size={15}>
                 {t.title}
               </Txt>
-              <Txt size={14}>{t.body}</Txt>
+              <Txt size={15}>{t.body}</Txt>
             </View>
           ))}
         </Accordion>

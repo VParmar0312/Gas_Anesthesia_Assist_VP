@@ -1,8 +1,39 @@
 /** Semantic material tokens. Clinical text always uses opaque surfaces. */
 export type Tone = "teal" | "blue" | "purple" | "amber" | "rose" | "green" | "slate";
+/**
+ * Y-09 (design system v2): every text size is one of the iOS text styles at the default Large setting (Apple HIG,
+ * Typography). Running text uses callout (16 pt) rather than body (17 pt) because clinical pages are dense and must fit an
+ * iPhone SE; titles keep the iOS leading, reading styles keep 1.45 leading. `Txt` and every raw fontSize in the Gas 2.0
+ * screens take only these sizes (tests/design-tokens.test.ts); v1 App Store screens move with the re-skin (Y-13).
+ */
+export const typeScale = {
+  caption2: { size: 11, line: 16 },
+  caption: { size: 12, line: 17 },
+  footnote: { size: 13, line: 19 },
+  subhead: { size: 15, line: 22 },
+  callout: { size: 16, line: 23 },
+  body: { size: 17, line: 25 },
+  title3: { size: 20, line: 26 },
+  title2: { size: 22, line: 28 },
+  title1: { size: 28, line: 34 },
+  largeTitle: { size: 34, line: 41 },
+} as const;
+export type TypeStyle = keyof typeof typeScale;
+export type TypeSize = (typeof typeScale)[TypeStyle]["size"];
+export const typeSizes: readonly number[] = Object.values(typeScale).map((v) => v.size);
+/** Leading for a scale size: the style's own line height. */
+export function lineFor(size: TypeSize): number {
+  return Object.values(typeScale).find((v) => v.size === size)!.line;
+}
+/** Y-09: spacing on a 4 pt grid (2 for hairline offsets). */
+export const space = { xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, xxxl: 28, huge: 36 } as const;
+export const spaceSteps: readonly number[] = [0, ...Object.values(space), 32, 40, 48];
+/** Y-09: four corner radii (badge, control, card, pill) instead of the sixteen Y-02 counted. */
+export const radius = { badge: 8, control: 12, card: 22, pill: 999 } as const;
+export const radiusSteps: readonly number[] = Object.values(radius);
 export const metrics = {
-  space: { xs: 4, sm: 8, md: 12, lg: 20, xl: 28, xxl: 36 },
-  radius: { control: 14, card: 22, pill: 999 },
+  space,
+  radius,
   target: 48,
   /** Glove mode (B-28): every primary control at least this tall, in points. */
   gloveTarget: 64,

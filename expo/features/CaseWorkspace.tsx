@@ -383,7 +383,7 @@ function CasePrep({ c, prefs }: { c: GasCase; prefs: AttendingPrefs[] }) {
         {left ? `Before the case (${left} to do)` : "Before the case: ready"}
       </Heading>
       {lines.map((l) => (
-        <Txt key={l.id} size={14} muted={l.done}>
+        <Txt key={l.id} size={15} muted={l.done}>
           {`${l.done ? "✓ Done" : "○ To do"} · ${l.text}`}
         </Txt>
       ))}
@@ -461,7 +461,7 @@ function CasePlanNote({ c }: { c: GasCase }) {
   return (
     <>
       <Heading>Plan note</Heading>
-      <Txt muted size={14}>
+      <Txt muted size={15}>
         {
           "From this case’s plan and ACGME fields. Edit it, then copy it where you need it."
         }
@@ -553,7 +553,7 @@ function CaseRiskScores({ c }: { c: GasCase }) {
       <Heading>Risk scores for this case</Heading>
       {scores.map((s) => (
         <React.Fragment key={s.toolId}>
-          <Txt muted size={14}>
+          <Txt muted size={15}>
             {`${s.title}: ${Object.keys(s.answers).length} answered from the plan (${Object.values(
               s.answers,
             )
@@ -591,7 +591,7 @@ function CaseCalculators({ c }: { c: GasCase }) {
       <Heading>Calculators for this case</Heading>
       {links.length ? (
         <>
-          <Txt muted size={14}>
+          <Txt muted size={15}>
             {`From the plan: ${evidence.join(", ")}. Calculators that use these open with them filled in.`}
           </Txt>
           {links.map((l) => (
@@ -614,7 +614,7 @@ function CaseCalculators({ c }: { c: GasCase }) {
           ))}
         </>
       ) : (
-        <Txt muted size={14}>
+        <Txt muted size={15}>
           {
             "Add a weight (with kg or lb) or a height to the plan form’s patient note, and the calculators here open with it filled in."
           }
@@ -778,7 +778,7 @@ function FinishCase({ c }: { c: GasCase }) {
       {said ? <Notice>{said}</Notice> : null}
       {c.loggedAt ? (
         <>
-          <Txt muted size={14}>
+          <Txt muted size={15}>
             {missing.length
               ? `In your case log; ${missing.join(", ").toLowerCase()} still owed before it can be filed.`
               : "In your case log and ready to file. It waits under Log until you tap File all ready."}

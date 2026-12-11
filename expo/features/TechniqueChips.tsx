@@ -26,7 +26,7 @@ export default function TechniqueChips({
   onChange: (next: AnesthesiaType[]) => void;
 }) {
   return (
-    <View style={{ gap: 6 }}>
+    <View style={{ gap: 8 }}>
       <Txt size={13}>Technique</Txt>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
         {anesthesiaTypes.map((a) => {

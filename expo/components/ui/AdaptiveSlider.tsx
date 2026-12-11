@@ -86,7 +86,7 @@ export default function AdaptiveSlider(props: Props) {
             alignSelf: "flex-start",
           }}
         >
-          <Text style={{ color: t.accent, fontSize: 14, fontWeight: "600" }}>
+          <Text style={{ color: t.accent, fontSize: 15, fontWeight: "600" }}>
             {entry === "keypad" ? "Use slider" : "Type a value"}
           </Text>
         </Pressable>
@@ -133,7 +133,7 @@ export default function AdaptiveSlider(props: Props) {
         style={({ pressed }) => ({
           flex: 1,
           minHeight: metrics.gloveTarget,
-          borderRadius: 16,
+          borderRadius: 12,
           borderWidth: 2,
           borderColor: accent,
           backgroundColor: pressed ? t.raised : t.surface,
@@ -142,7 +142,7 @@ export default function AdaptiveSlider(props: Props) {
           opacity: atEnd ? 0.4 : 1,
         })}
       >
-        <Text style={{ color: t.text, fontSize: 26, fontWeight: "700" }}>
+        <Text style={{ color: t.text, fontSize: 28, fontWeight: "700" }}>
           {label(direction)}
         </Text>
       </Pressable>
@@ -201,13 +201,13 @@ function KeypadEntry(props: Props) {
         }}
         style={{
           minHeight: metrics.target,
-          borderRadius: 14,
+          borderRadius: 12,
           borderWidth: error ? 2 : 1,
           borderColor: error ? t.danger : t.line,
           backgroundColor: t.surface,
           color: t.text,
-          fontSize: 18,
-          paddingHorizontal: 14,
+          fontSize: 17,
+          paddingHorizontal: 16,
         }}
       />
       {error ? (

@@ -29,14 +29,14 @@ export default function AiAsk({ feature }: { feature: AiFeatureId }) {
     return (
       <Card tone="blue">
         <Txt bold>Suggestions for this case</Txt>
-        <Txt size={14}>
+        <Txt size={15}>
           Gas can suggest checklist items, missing log fields and calculators
           from your plan. Your call: nothing is sent unless you allow it.
         </Txt>
         <View style={{ gap: 4 }}>
-          <Txt size={14}>{`What is sent: ${f.sends}`}</Txt>
-          <Txt size={14}>{`Where it goes: ${f.to}`}</Txt>
-          <Txt size={14}>{`What is kept: ${f.kept}`}</Txt>
+          <Txt size={15}>{`What is sent: ${f.sends}`}</Txt>
+          <Txt size={15}>{`Where it goes: ${f.to}`}</Txt>
+          <Txt size={15}>{`What is kept: ${f.kept}`}</Txt>
         </View>
         <Button
           title="Allow suggestions"

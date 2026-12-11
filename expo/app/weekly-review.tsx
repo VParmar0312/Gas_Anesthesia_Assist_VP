@@ -72,7 +72,7 @@ export default function WeeklyReviewScreen() {
           style={{
             flexDirection: "row",
             alignItems: "flex-end",
-            gap: 6,
+            gap: 8,
             height: 72,
           }}
         >
@@ -85,7 +85,7 @@ export default function WeeklyReviewScreen() {
                 style={{
                   width: "70%",
                   height: Math.max(2, (d.n / most) * 44),
-                  borderRadius: 4,
+                  borderRadius: 8,
                   backgroundColor: d.n ? t.accent : t.line,
                 }}
               />

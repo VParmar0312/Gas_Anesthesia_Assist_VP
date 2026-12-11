@@ -36,7 +36,7 @@ export default function CopyFields({
           </Txt>
           <Text
             selectable
-            style={{ color: t.text, fontSize: 18, fontWeight: "600" }}
+            style={{ color: t.text, fontSize: 17, fontWeight: "600" }}
           >
             {f.text}
           </Text>

@@ -135,7 +135,7 @@ export default function AcidBase() {
       {error && <Notice error>{error}</Notice>}
       {results.map((r) => (
         <Panel key={r.title} title={r.title} tone="blue" icon="lab">
-          <Txt size={23} bold>
+          <Txt size={22} bold>
             {r.value}
           </Txt>
           <Txt>{r.explanation}</Txt>

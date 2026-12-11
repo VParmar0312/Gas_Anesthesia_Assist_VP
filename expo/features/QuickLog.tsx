@@ -337,7 +337,7 @@ export default function QuickLog() {
         </>
       )}
       {draft && (
-        <View style={{ gap: 10 }} accessibilityLabel="Confirm case">
+        <View style={{ gap: 8 }} accessibilityLabel="Confirm case">
           <Txt
             bold
           >{`${draft.caseId} · ${draft.date} · year ${draft.yearInProgram}`}</Txt>

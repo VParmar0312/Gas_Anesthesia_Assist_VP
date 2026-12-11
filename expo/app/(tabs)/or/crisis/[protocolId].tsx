@@ -121,7 +121,7 @@ export default function Protocol() {
               Recorded event started{" "}
               {new Date(session.startedAt).toLocaleString()}
             </Txt>
-            <Txt size={26}>
+            <Txt size={28}>
               Elapsed {Math.floor(elapsed / 60)}:
               {String(elapsed % 60).padStart(2, "0")}
             </Txt>

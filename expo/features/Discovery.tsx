@@ -85,7 +85,7 @@ export function EntryRow({
         borderLeftWidth: 4,
         borderColor: t.tones[tone].line,
         backgroundColor: pressed ? t.tones[tone].fill : t.surface,
-        borderRadius: 19,
+        borderRadius: 22,
         padding: 16,
         flexDirection: "row",
         alignItems: "center",
@@ -98,7 +98,7 @@ export function EntryRow({
         <Txt size={12} muted>
           {entry.kind.toUpperCase()}
         </Txt>
-        <Txt size={18} bold>
+        <Txt size={17} bold>
           {entry.title}
         </Txt>
         <Txt size={13} muted>
@@ -217,7 +217,7 @@ export default function Discovery({
       />
       {kind === "drug" && (
         <>
-          <Txt bold size={14}>
+          <Txt bold size={15}>
             Drug class
           </Txt>
           <ScrollView
@@ -339,7 +339,7 @@ export default function Discovery({
               .filter((e) => p.favorites.includes(e.id))
               .map((e) => <EntryRow entry={e} key={e.id} />)
           ) : (
-            <Txt muted size={14}>
+            <Txt muted size={15}>
               Save useful references from their detail pages.
             </Txt>
           )}

@@ -64,9 +64,9 @@ export default function MatchCardView({
   const open = card.rows.filter((r) => r.status !== "match");
   const matches = card.rows.filter((r) => r.status === "match");
   return (
-    <View style={{ gap: 10 }} accessibilityLabel={`Match card for ${caseId}`}>
+    <View style={{ gap: 8 }} accessibilityLabel={`Match card for ${caseId}`}>
       <Card tone={card.ready ? "green" : "amber"}>
-        <Txt bold size={18}>
+        <Txt bold size={17}>
           {card.summary}
         </Txt>
         <Txt muted size={13}>

@@ -65,7 +65,7 @@ export default function PreChart() {
     >
       {clean === null && !reviewing && (
         <>
-          <Txt size={14} muted>
+          <Txt size={15} muted>
             Use the keyboard microphone and say each heading before its part:
             past medical history, surgical history, meds, allergies, social,
             prior anesthetics, airway, labs, plan. Start with age and procedure.
@@ -101,7 +101,7 @@ export default function PreChart() {
             </React.Fragment>
           ))}
           {!chart.sections.length && (
-            <Txt size={14} muted>
+            <Txt size={15} muted>
               No headings found; the whole note is shown above.
             </Txt>
           )}

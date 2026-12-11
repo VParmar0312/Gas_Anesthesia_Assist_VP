@@ -30,7 +30,7 @@ import { imagesForBlock } from "../../content/blockImages";
 import { blocksForSetup } from "../../content/setupBlocks";
 import { checklistFor } from "../../content/caseChecklists";
 import CaseChecklistView, { Highlighted } from "../../features/CaseChecklist";
-import type { Tone } from "../../constants/theme";
+import type { Tone, TypeSize } from "../../constants/theme";
 import { sectionStyle } from "../../content/sectionStyle";
 import { View } from "react-native";
 import { asPoint, bodyLines, keyPoints } from "../../content/bodyLines";
@@ -45,7 +45,7 @@ function BodyText({
   tone,
 }: {
   body: string;
-  size?: number;
+  size?: TypeSize;
   tone: Tone;
 }) {
   const lines = bodyLines(body);
