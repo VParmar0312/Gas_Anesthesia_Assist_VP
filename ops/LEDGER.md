@@ -29,11 +29,11 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | K. Further ideation (evaluate and rank) | 1 | 30 | In progress |
 | L. Hardening and release | 12 | 33 | In progress; 1 blocked |
 | W. Case workspace: one case from the first detail to filed | 26 | 33 | In progress |
-| Y. Design audit and overhaul | 22 | 29 | In progress |
+| Y. Design audit and overhaul | 23 | 29 | In progress |
 | Z. Final comprehensive review (Claude Fable) | 1 | 4 | In progress |
 | P. Plugin-assisted audits (Claude Code plugins) | 2 | 9 | In progress; 1 blocked |
 
-**Next row:** Phase C, row "C-24 Anthropic organization set-up: dev and prod workspaces, spend limits, zero-data-retention request" (in progress)
+**Next row:** Phase B, row "B-15 Component library" (in progress)
 
 **Working notes for the next run**
 
@@ -183,7 +183,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | B-12 Haptics on log, save and file | done | commit f83aeee; expo/services/haptics.ts, expo/utils/hapticRules.ts; tests/haptics.test.ts (5) | expo-haptics; off when the system setting is off Log, import, confirm, undo, template and draft wired; file waits on D-22 (feel("caseFiled") after read-back). System Haptics behaviour is from Apple UIFeedbackGenerator documentation, not yet felt on a phone (next EAS build) |
 | B-13 Reduced motion everywhere | done | commit 001da1b; tests/reduced-motion.test.ts (3); web check: crisis card scale while pressed 0.96 with no preference, 1.0 with prefers-reduced-motion | Shared listener (refurb MotionStack) Motion that ignored the setting: 2 before (v1 appstore stack push animation, v1 crisis card press shrink), 0 after. Tabs have no animation (default none). Device check: TestFlight row 206. |
 | B-14 Face ID app lock on by default | done | commit 2d4af86; expo/content/appLock.ts; expo/features/AppLock.tsx; tests/app-lock.test.ts (6); web render of /, /plan, /or, /log, /about, /weekly-review with 0 page errors | Parity with Capnolog; 5-minute default; turning off needs authentication P-07 (7 Dec 2026): ship with or before W-11, because D-50 keeps the ACGME session on the device (L-20) Face ID or passcode on start and after 1/5/15 min (default 5) over private screens only; crisis, calculators and library never lock (D-12). Off or longer timeout needs the check. Native module expo-local-authentication ~17.0.9: lock not yet seen on a device (TESTFLIGHT-REVIEW 183-185) |
-| B-15 Component library | todo |  | Buttons, rows, chips, steppers, numeric keypad, segmented control, cards, banners, sheets |
+| B-15 Component library | in progress | commit 2a1d53c; expo/app/catalogue.tsx | Buttons, rows, chips, steppers, numeric keypad, segmented control, cards, banners, sheets With Y-10 (118th run): buttons, list rows, chips, stepper and keypad (AdaptiveSlider), segmented control (Choice), cards and banners (Notice) are in the kit and on /catalogue. Left: sheets (with Y-11) |
 | B-16 Navigation shell per the IA | done | commit 399667e; tests/content.test.ts (B-16 redirects); 16 routes render, crisis 2 taps from 3 tabs | Stable deep links; legacy routes redirect Today screen content is B-17; Plan content arrives with Phase E |
 | B-17 Today screen | todo |  | Tonight's prep, today's planned cases, unfiled count, pace hint |
 | B-18 Onboarding | todo |  | Role, program, training year, rotation schedule; every step skippable |
@@ -883,7 +883,7 @@ Plan, method and tools: `ops/design/DESIGN-AUDIT.md`. Runs after the Phase W scr
 | Y-07b A refused write is not reported as unreadable data | done | commit c8b4ff9; expo/services/store.ts NOT_SAVED, writeError; tests/storage.test.ts; tests/store-health.test.ts | Y-07 (117th run): a write the phone refused (full storage) set the store's read error, so Today said "Gas could not read your case log" with a recovery button although the log read normally, and the resident saw the raw "QuotaExceededError" Web walk, every write refused: before nothing visible, then "could not read your case log" with recovery and raw QuotaExceededError; after one plain not-saved notice, store still readable and writable, 0 page errors |
 | Y-08 Microcopy pass | done | commit 3ad4289; ops/design/MICROCOPY.md; tests/microcopy.test.ts | Old → new list; product-copy test stays green. Y-03 (117th run) items for the list: Account "Sign-in is not set up in this build."; Pediatric preparation subtitle "An explicit context. A carefully prepared workspace."; lower-case Browse by type chips; OR tab "Source-reconciled summaries…" (safety wording, change with care) 14 old -> new lines; retired internal or developer phrases on Gas 2.0 screens 10 -> 0; privacy paragraph corrected (said no account and no patient-specific AI); 8 option groups in sentence case; product-copy test green; TestFlight row 222 |
 | Y-09 Design system v2 tokens | done | commit d6004a4; expo/constants/theme.ts typeScale, space, radius; tests/design-tokens.test.ts (4); ops/design/TOKENS.md | Type scale on iOS text styles, spacing, colour (light, dark, increased contrast), section colours, radii, icons (SF Symbols considered) Gas 2.0 routes (style-inventory, 393x852): font sizes 11 -> 8, radii 11 -> 4, paddings 13 -> 8, gaps 9 -> 4; all 21 routes 15 -> 13, 16 -> 10, 28 -> 26, 9 -> 6 (rest is v1, Y-13). Today template shortcuts at 375 px 66/86 -> 86/86 px. Colours unchanged (already tokens); SF Symbols wait for Y-11 |
-| Y-10 Component library and catalogue page | todo |  | With B-15; states for every component |
+| Y-10 Component library and catalogue page | done | commit 2a1d53c; expo/app/catalogue.tsx; tests/catalogue.test.ts (2); ops/design/TOKENS.md Catalogue | With B-15; states for every component Every exported UI component in its states on /catalogue; a11y 21 routes axe 0, small targets 0; screenshots /catalogue at SE, 15, Pro Max x light, dark: 6 shots 0 faults. No sheet component yet (Y-11) |
 | Y-11 Native feel: tab bar, large titles, sheets, swipe and press-and-hold actions | todo |  | Verify Expo SDK support before use |
 | Y-12 Motion and haptics implementation | todo |  | Reduced motion respected |
 | Y-13 Re-skin every screen to v2 | todo |  | Before/after screenshots per tab |
