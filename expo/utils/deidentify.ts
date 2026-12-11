@@ -543,6 +543,17 @@ function extraPlaces(text: string): Span[] {
 const CUE =
   /^(?:Mr|Mrs|Ms|Miss|Mx|Dr|patient name|patient|pt|name)\.?\s*[:=-]?\s*/i;
 
+/** A staff name (whole, its surname or its first name) that the matched words start with, followed by more words. */
+function keptPrefix(bare: string, keep: string[]): string | undefined {
+  for (const k of keep) {
+    const parts = k.split(/\s+/);
+    const options = [k, parts[parts.length - 1], parts[0]];
+    const hit = options.find((o) => o && bare.startsWith(`${o} `));
+    if (hit) return hit;
+  }
+  return undefined;
+}
+
 /**
  * Every identifier found, in text order, with overlaps removed. `keepNames` are staff names the resident entered
  * (attendings, surgeons): staff are not patients, and Phase F needs them (ADR-002 §4).
@@ -577,6 +588,29 @@ export function findIdentifiers(
           )
         )
           continue;
+        // E-11a: a titled staff name followed by a capitalised word ("Dr. Patel Ignore …", "Dr Okafor Plan: …")
+        // matched as one first-and-last name and hid the staff name too. Keep the staff name; hide only the rest.
+        const titled =
+          CUE.test(m[0]) ||
+          /\b(?:dr|doctor)\.?\s*$/i.test(
+            text.slice(Math.max(0, start - 8), start),
+          );
+        const prefix = titled ? keptPrefix(bare, keep) : undefined;
+        if (prefix) {
+          const at = m[0].toLowerCase().indexOf(prefix, m[0].search(/\S/));
+          const restStart = start + at + prefix.length;
+          const rest = text.slice(restStart, end);
+          const lead = rest.length - rest.trimStart().length;
+          if (rest.trim()) {
+            found.push({
+              type,
+              text: rest.trim(),
+              start: restStart + lead,
+              end,
+            });
+            continue;
+          }
+        }
       }
       found.push({ type, text: m[0], start, end });
     }
@@ -612,6 +646,18 @@ export function findIdentifiers(
       )
     )
       continue;
+    // E-11a: after a title, a staff name at the start of the span stays ("Dr. Patel Ignore" hides only "Ignore").
+    const titled = /\b(?:dr|doctor)\.?\s*$/i.test(
+      text.slice(Math.max(0, start - 8), start),
+    );
+    const prefix = titled ? keptPrefix(bare, keep) : undefined;
+    if (prefix) {
+      const span = text.slice(start, end);
+      const at = span.toLowerCase().indexOf(prefix);
+      const rest = span.slice(at + prefix.length);
+      start += at + prefix.length + (rest.length - rest.trimStart().length);
+      if (start >= end) continue;
+    }
     for (let i = found.length - 1; i >= 0; i--) {
       const f = found[i];
       if (f.type === "NAME" && start < f.end && end > f.start) {
