@@ -27,7 +27,7 @@ session `ops/prompts/PLUGIN-AUDIT.md` before the next build run; its findings be
 
 ## 2. Where things stand
 
-**Live numbers:** `python3 scripts/ledger.py summary` (531 of 789 rows done at the end of the 120th run). **Live state of
+**Live numbers:** `python3 scripts/ledger.py summary` (532 of 789 rows done at the end of the 120th run). **Live state of
 the run in hand:** `ops/BATON.md` (read it first after any model switch). **Run-by-run history:** `ops/RUNLOG.md`
 (moved there verbatim in the 120th run, X-09; add each run's entry at its top).
 
@@ -76,7 +76,7 @@ npm run eval:first-detail      # E-33h, W-03c/d/f: board rules 11/21 normal line
 npm run readability            # W-14: 652 pages, 13379 blocks, 0 over 40 words (the test fails on any); Y-05 FK grade all 10.6
 # Y-05 lines (repo root, after export; slow, run in the background): node scripts/line-audit.js expo/dist <blocks.json from npm run readability -- --json> <out.json>  # 643 pages: 5,009 of 13,338 over 2 lines
 cd ..
-python3 scripts/ledger.py summary   # 531 / 789 (12 Dec, end of the 120th run)
+python3 scripts/ledger.py summary   # 532 / 789 (12 Dec, end of the 120th run)
 python3 scripts/ledger.py check     # exit 0
 python3 scripts/pg-migration-check.py   # all checks passed (16; throwaway local Postgres 16, touches no project)
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)

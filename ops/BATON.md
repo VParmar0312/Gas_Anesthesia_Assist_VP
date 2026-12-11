@@ -19,7 +19,7 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Last reviewed commit | 123bd0c (the next model reviews everything the 120th run pushed after it) |
 | Starting checks | matched HANDOFF §3 at start of the 120th run: 964/964 tests, `npm ci` exit 0 |
 | Row in hand | none |
-| Next step | J-K01 procedure primers (Jaffe 6e, one per procedure group); or X-10 once the owner picks A or B |
+| Next step | J-K01 procedure primers (Jaffe 6e, one per procedure group); act on the owner's X-10 choice when given |
 | Uncommitted intentions | none |
 | Owner items waiting | redeploy `case-build` from the repository root (TESTFLIGHT-LOOP step 3); J-K33a choice A/B; X-10 choice A/B |
 | Do not touch | gas-prod; `apps.acgme.org`; the bundle ID; v1 content without a cited Corrections row |
