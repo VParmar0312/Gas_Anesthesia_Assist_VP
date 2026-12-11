@@ -73,7 +73,7 @@ export function EntryRow({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Open ${entry.title}`}
+      // B-25: named by its visible text (kind, title, summary) so the spoken name contains what is on screen.
       onPress={() => {
         onOpen?.();
         void recordRecent(entry.id).catch(() => {});

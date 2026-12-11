@@ -135,14 +135,14 @@ export default function CalculatorsScreen() {
           <Text style={styles.inputLabel}>Weight</Text>
           <Text style={styles.inputValue}>{weight} <Text style={styles.inputUnit}>kg</Text></Text>
         </View>
-        <Slider style={styles.slider} minimumValue={20} maximumValue={200} step={1} value={weight} onValueChange={setWeight} minimumTrackTintColor={Colors.accent} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.accent} />
+        <Slider accessibilityLabel="Weight (kg)" style={styles.slider} minimumValue={20} maximumValue={200} step={1} value={weight} onValueChange={setWeight} minimumTrackTintColor={Colors.accent} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.accent} />
       </View>
       <View style={styles.inputSection}>
         <View style={styles.inputRow}>
           <Text style={styles.inputLabel}>Height</Text>
           <Text style={styles.inputValue}>{height} <Text style={styles.inputUnit}>cm</Text></Text>
         </View>
-        <Slider style={styles.slider} minimumValue={100} maximumValue={220} step={1} value={height} onValueChange={setHeight} minimumTrackTintColor={Colors.blue} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.blue} />
+        <Slider accessibilityLabel="Height (cm)" style={styles.slider} minimumValue={100} maximumValue={220} step={1} value={height} onValueChange={setHeight} minimumTrackTintColor={Colors.blue} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.blue} />
       </View>
       <View style={styles.genderRow}>
         <Pressable style={[styles.genderBtn, gender === 'male' && styles.genderBtnActive]} onPress={() => setGender('male')}>
@@ -177,14 +177,14 @@ export default function CalculatorsScreen() {
           <Text style={styles.inputLabel}>Weight</Text>
           <Text style={styles.inputValue}>{weight} <Text style={styles.inputUnit}>kg</Text></Text>
         </View>
-        <Slider style={styles.slider} minimumValue={5} maximumValue={200} step={1} value={weight} onValueChange={setWeight} minimumTrackTintColor={Colors.accent} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.accent} />
+        <Slider accessibilityLabel="Weight (kg)" style={styles.slider} minimumValue={5} maximumValue={200} step={1} value={weight} onValueChange={setWeight} minimumTrackTintColor={Colors.accent} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.accent} />
       </View>
       <View style={styles.inputSection}>
         <View style={styles.inputRow}>
           <Text style={styles.inputLabel}>NPO Duration</Text>
           <Text style={styles.inputValue}>{npoHours} <Text style={styles.inputUnit}>hours</Text></Text>
         </View>
-        <Slider style={styles.slider} minimumValue={1} maximumValue={24} step={1} value={npoHours} onValueChange={setNpoHours} minimumTrackTintColor={Colors.blue} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.blue} />
+        <Slider accessibilityLabel="NPO Duration (hours)" style={styles.slider} minimumValue={1} maximumValue={24} step={1} value={npoHours} onValueChange={setNpoHours} minimumTrackTintColor={Colors.blue} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.blue} />
       </View>
       <View style={styles.resultsCard}>
         <ResultRow label="Maintenance Rate (4-2-1)" value={String(fluidCalcs.hourlyRate)} unit="mL/hr" color={Colors.accent} />
@@ -211,14 +211,14 @@ export default function CalculatorsScreen() {
           <Text style={styles.inputLabel}>Weight</Text>
           <Text style={styles.inputValue}>{weight} <Text style={styles.inputUnit}>kg</Text></Text>
         </View>
-        <Slider style={styles.slider} minimumValue={5} maximumValue={200} step={1} value={weight} onValueChange={setWeight} minimumTrackTintColor={Colors.accent} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.accent} />
+        <Slider accessibilityLabel="Weight (kg)" style={styles.slider} minimumValue={5} maximumValue={200} step={1} value={weight} onValueChange={setWeight} minimumTrackTintColor={Colors.accent} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.accent} />
       </View>
       <View style={styles.inputSection}>
         <View style={styles.inputRow}>
           <Text style={styles.inputLabel}>Age</Text>
           <Text style={styles.inputValue}>{age < 1 ? '<1' : age} <Text style={styles.inputUnit}>yr</Text></Text>
         </View>
-        <Slider style={styles.slider} minimumValue={0} maximumValue={90} step={1} value={age} onValueChange={setAge} minimumTrackTintColor={Colors.purple} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.purple} />
+        <Slider accessibilityLabel="Age (yr)" style={styles.slider} minimumValue={0} maximumValue={90} step={1} value={age} onValueChange={setAge} minimumTrackTintColor={Colors.purple} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.purple} />
       </View>
       <View style={styles.genderRow}>
         <Pressable style={[styles.genderBtn, gender === 'male' && styles.genderBtnActive]} onPress={() => setGender('male')}>
@@ -233,14 +233,14 @@ export default function CalculatorsScreen() {
           <Text style={styles.inputLabel}>Initial Hct</Text>
           <Text style={styles.inputValue}>{hctInitial}<Text style={styles.inputUnit}>%</Text></Text>
         </View>
-        <Slider style={styles.slider} minimumValue={15} maximumValue={60} step={1} value={hctInitial} onValueChange={setHctInitial} minimumTrackTintColor={Colors.emergency} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.emergency} />
+        <Slider accessibilityLabel="Initial Hct (%)" style={styles.slider} minimumValue={15} maximumValue={60} step={1} value={hctInitial} onValueChange={setHctInitial} minimumTrackTintColor={Colors.emergency} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.emergency} />
       </View>
       <View style={styles.inputSection}>
         <View style={styles.inputRow}>
           <Text style={styles.inputLabel}>Min Acceptable Hct</Text>
           <Text style={styles.inputValue}>{hctMinimum}<Text style={styles.inputUnit}>%</Text></Text>
         </View>
-        <Slider style={styles.slider} minimumValue={15} maximumValue={40} step={1} value={hctMinimum} onValueChange={setHctMinimum} minimumTrackTintColor={Colors.orange} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.orange} />
+        <Slider accessibilityLabel="Min Acceptable Hct (%)" style={styles.slider} minimumValue={15} maximumValue={40} step={1} value={hctMinimum} onValueChange={setHctMinimum} minimumTrackTintColor={Colors.orange} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.orange} />
       </View>
       <View style={styles.resultsCard}>
         <ResultRow label="Estimated Blood Volume" value={String(bloodCalcs.ebv)} unit="mL" color={Colors.emergency} />
@@ -265,7 +265,7 @@ export default function CalculatorsScreen() {
           <Text style={styles.inputLabel}>Weight</Text>
           <Text style={styles.inputValue}>{weight} <Text style={styles.inputUnit}>kg</Text></Text>
         </View>
-        <Slider style={styles.slider} minimumValue={5} maximumValue={200} step={1} value={weight} onValueChange={setWeight} minimumTrackTintColor={Colors.accent} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.accent} />
+        <Slider accessibilityLabel="Weight (kg)" style={styles.slider} minimumValue={5} maximumValue={200} step={1} value={weight} onValueChange={setWeight} minimumTrackTintColor={Colors.accent} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.accent} />
       </View>
       <Text style={styles.subSectionTitle}>Select Agent</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipScroll}>
@@ -321,7 +321,7 @@ export default function CalculatorsScreen() {
           <Text style={styles.inputLabel}>Patient Age</Text>
           <Text style={styles.inputValue}>{age} <Text style={styles.inputUnit}>yr</Text></Text>
         </View>
-        <Slider style={styles.slider} minimumValue={0} maximumValue={90} step={1} value={age} onValueChange={setAge} minimumTrackTintColor={Colors.accent} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.accent} />
+        <Slider accessibilityLabel="Patient Age (yr)" style={styles.slider} minimumValue={0} maximumValue={90} step={1} value={age} onValueChange={setAge} minimumTrackTintColor={Colors.accent} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.accent} />
       </View>
 
       <View style={styles.inputSection}>
@@ -329,7 +329,7 @@ export default function CalculatorsScreen() {
           <Text style={styles.inputLabel}>N₂O adjunct</Text>
           <Text style={styles.inputValue}>{n2oPercent}<Text style={styles.inputUnit}>%</Text></Text>
         </View>
-        <Slider style={styles.slider} minimumValue={0} maximumValue={70} step={5} value={n2oPercent} onValueChange={setN2oPercent} minimumTrackTintColor={Colors.blue} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.blue} />
+        <Slider accessibilityLabel="N₂O adjunct (%)" style={styles.slider} minimumValue={0} maximumValue={70} step={5} value={n2oPercent} onValueChange={setN2oPercent} minimumTrackTintColor={Colors.blue} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.blue} />
       </View>
 
       <View style={styles.inputSection}>
@@ -337,7 +337,7 @@ export default function CalculatorsScreen() {
           <Text style={styles.inputLabel}>Opioid MAC savings</Text>
           <Text style={styles.inputValue}>{opioidMACSavings}<Text style={styles.inputUnit}>%</Text></Text>
         </View>
-        <Slider style={styles.slider} minimumValue={0} maximumValue={50} step={5} value={opioidMACSavings} onValueChange={setOpioidMACSavings} minimumTrackTintColor={Colors.orange} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.orange} />
+        <Slider accessibilityLabel="Opioid MAC savings (%)" style={styles.slider} minimumValue={0} maximumValue={50} step={5} value={opioidMACSavings} onValueChange={setOpioidMACSavings} minimumTrackTintColor={Colors.orange} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.orange} />
         <Text style={styles.sliderHint}>Typical opioid infusion reduces MAC by 10–30%</Text>
       </View>
 
@@ -438,7 +438,7 @@ export default function CalculatorsScreen() {
             <Text style={styles.inputLabel}>Weight</Text>
             <Text style={styles.inputValue}>{weight} <Text style={styles.inputUnit}>kg</Text></Text>
           </View>
-          <Slider style={styles.slider} minimumValue={20} maximumValue={200} step={1} value={weight} onValueChange={setWeight} minimumTrackTintColor={Colors.accent} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.accent} />
+          <Slider accessibilityLabel="Weight (kg)" style={styles.slider} minimumValue={20} maximumValue={200} step={1} value={weight} onValueChange={setWeight} minimumTrackTintColor={Colors.accent} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.accent} />
         </View>
 
         <View style={styles.inputSection}>
@@ -446,7 +446,7 @@ export default function CalculatorsScreen() {
             <Text style={styles.inputLabel}>Dose</Text>
             <Text style={styles.inputValue}>{dripDose.toFixed(3).replace(/\.?0+$/, '')} <Text style={styles.inputUnit}>{drug.unit}</Text></Text>
           </View>
-          <Slider
+          <Slider accessibilityLabel={`Dose (${drug.unit})`}
             style={styles.slider}
             minimumValue={drug.minDose}
             maximumValue={drug.maxDose}
@@ -501,7 +501,7 @@ export default function CalculatorsScreen() {
             <Text style={styles.inputLabel}>Weight</Text>
             <Text style={styles.inputValue}>{weight} <Text style={styles.inputUnit}>kg</Text></Text>
           </View>
-          <Slider style={styles.slider} minimumValue={20} maximumValue={200} step={1} value={weight} onValueChange={setWeight} minimumTrackTintColor={Colors.accent} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.accent} />
+          <Slider accessibilityLabel="Weight (kg)" style={styles.slider} minimumValue={20} maximumValue={200} step={1} value={weight} onValueChange={setWeight} minimumTrackTintColor={Colors.accent} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.accent} />
         </View>
 
         <View style={styles.genderRow}>

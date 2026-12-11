@@ -69,7 +69,7 @@ export default function ProtocolDetailScreen() {
               <Text style={styles.dantroleneLabel}>Patient Weight</Text>
               <Text style={styles.dantroleneWeight}>{dantroleneWeight} kg</Text>
             </View>
-            <Slider
+            <Slider accessibilityLabel="Patient Weight (kg)"
               style={styles.slider}
               minimumValue={20}
               maximumValue={180}

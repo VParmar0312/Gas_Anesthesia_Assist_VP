@@ -60,7 +60,7 @@ export default function PediatricSetupScreen() {
           <Text style={styles.inputLabel}>Age</Text>
           <Text style={styles.inputValue}>{age === 0 ? 'Neonate' : `${age} yr`}</Text>
         </View>
-        <Slider style={styles.slider} minimumValue={0} maximumValue={16} step={1} value={age}
+        <Slider accessibilityLabel="Age (yr)" style={styles.slider} minimumValue={0} maximumValue={16} step={1} value={age}
           onValueChange={(v) => setAge(Math.round(v))}
           minimumTrackTintColor={Colors.accent} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.accent} />
       </View>
@@ -73,7 +73,7 @@ export default function PediatricSetupScreen() {
             <Text style={styles.aplsHint}>APLS est. ≈ {calculations.aplsWeight} kg</Text>
           </View>
         </View>
-        <Slider style={styles.slider} minimumValue={1} maximumValue={80} step={0.5} value={weight}
+        <Slider accessibilityLabel="Weight (kg)" style={styles.slider} minimumValue={1} maximumValue={80} step={0.5} value={weight}
           onValueChange={(v) => setWeight(Math.round(v * 2) / 2)}
           minimumTrackTintColor={Colors.blue} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.blue} />
       </View>

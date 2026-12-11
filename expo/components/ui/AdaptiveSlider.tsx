@@ -67,7 +67,14 @@ export default function AdaptiveSlider(props: Props) {
         {entry === "keypad" ? (
           <KeypadEntry {...props} />
         ) : (
-          <Slider {...props} />
+          // B-25: VoiceOver and the web read the number, not a percentage; the touch band is at least 48 pt (B-11).
+          <Slider
+            {...props}
+            aria-valuemin={props.minimumValue}
+            aria-valuemax={props.maximumValue}
+            aria-valuenow={props.value}
+            style={[props.style, { minHeight: metrics.target }]}
+          />
         )}
         <Pressable
           accessibilityRole="button"
@@ -146,7 +153,9 @@ export default function AdaptiveSlider(props: Props) {
       accessible
       accessibilityRole="adjustable"
       accessibilityLabel={props.accessibilityLabel}
-      accessibilityValue={{ min, max, now: props.value }}
+      aria-valuemin={min}
+      aria-valuemax={max}
+      aria-valuenow={props.value}
       accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
       onAccessibilityAction={(e) =>
         move(e.nativeEvent.actionName === "increment" ? 1 : -1)

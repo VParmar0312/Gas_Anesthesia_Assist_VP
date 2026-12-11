@@ -182,7 +182,7 @@ export function Tile({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${title}. ${subtitle}`}
+      // B-25: no separate label: the name is the visible title and subtitle, so Voice Control matches what is shown.
       onPress={onPress}
       style={({ pressed }) => ({
         flexGrow: 1,

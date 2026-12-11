@@ -578,6 +578,8 @@ const s = StyleSheet.create({
   },
   button: {
     minHeight: 48,
+    // B-25: one-character chips (ASA 1-6) were 41-44 px wide; every button is now at least a 48 pt square (B-11).
+    minWidth: 48,
     paddingVertical: 12,
     paddingHorizontal: 16,
     borderRadius: 12,
