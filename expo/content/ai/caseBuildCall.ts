@@ -39,11 +39,12 @@ export type BuildOutcome =
       reason:
         | "signed-out"
         | "budget"
+        | "day-limit"
         | "offline"
         | "server"
         | "refused"
         | "unreadable";
-      /** For "budget": the first day the builder works again (YYYY-MM-DD). */
+      /** For "budget" and "day-limit": the first day the builder works again (YYYY-MM-DD). */
       resumes?: string;
     };
 
@@ -68,10 +69,11 @@ export async function runCaseBuild(
   const b = rec(res.body);
   if (res.status === 0) return { kind: "rules", reason: "offline" };
   if (res.status === 401) return { kind: "rules", reason: "signed-out" };
+  // 429 is the resident's monthly ceiling (D-21), or with scope "day" the ceiling on all of Gas's spend today (L-25).
   if (res.status === 429)
     return {
       kind: "rules",
-      reason: "budget",
+      reason: b.scope === "day" ? "day-limit" : "budget",
       ...(typeof b.resumes === "string" && /^\d{4}-\d{2}-\d{2}$/.test(b.resumes)
         ? { resumes: b.resumes }
         : {}),
@@ -135,6 +137,8 @@ export function outcomeNote(o: BuildOutcome): string | null {
         ? `Suggestions paused for this month; they resume ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}. Everything on the phone still works.`
         : "Suggestions paused for this month. Everything on the phone still works.";
     }
+    case "day-limit":
+      return "Suggestions from the plan are paused for the rest of today (UTC) for everyone using Gas; they resume tomorrow. Everything on the phone still works.";
     case "signed-out":
       return "Sign in again (Preferences → Account) for suggestions from the plan.";
     case "refused":

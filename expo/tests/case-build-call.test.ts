@@ -111,6 +111,15 @@ test("E-33e: every failure ends on the rules, with a reason", async () => {
       "2027-01-01",
     ],
     [answering(429, { resumes: "soon" }), "budget", undefined],
+    [
+      answering(429, {
+        error: "daily AI limit reached",
+        scope: "day",
+        resumes: "2026-12-12",
+      }),
+      "day-limit",
+      "2026-12-12",
+    ],
     [answering(422, { error: "identifiers found" }), "refused", undefined],
     [answering(400, { error: "bad staff list" }), "refused", undefined],
     [answering(503, { error: "meter unavailable" }), "server", undefined],
@@ -154,7 +163,11 @@ test("E-33e: the notes say why there are no suggestions, without naming a model"
   );
   assert.equal(outcomeNote({ kind: "rules", reason: "offline" }), null);
   assert.equal(outcomeNote({ kind: "rules", reason: "server" }), null);
-  for (const r of ["budget", "signed-out", "refused"] as const)
+  // L-25: the all-accounts day ceiling must not read as the resident's own monthly budget.
+  const day = outcomeNote({ kind: "rules", reason: "day-limit" }) ?? "";
+  assert.match(day, /rest of today/);
+  assert.doesNotMatch(day, /month/);
+  for (const r of ["budget", "day-limit", "signed-out", "refused"] as const)
     assert.doesNotMatch(
       outcomeNote({ kind: "rules", reason: r }) ?? "",
       /claude|haiku|sonnet|anthropic|model/i,
@@ -277,7 +290,10 @@ test("E-33e: an answer must be one of the options and a value the ACGME form tak
     "Major vessel, open",
   );
   // Only the board's ASA question (D-33a) is left; answering it closes the last one.
-  assert.deepEqual(done.asks?.map((a) => a.field), ["asa"]);
+  assert.deepEqual(
+    done.asks?.map((a) => a.field),
+    ["asa"],
+  );
   assert.equal(answerAsk(done, "asa", "7", now), done, "not an ASA class");
   assert.equal(answerAsk(done, "asa", "3", now).asks, undefined);
   assert.ok(isGasCases([done]));

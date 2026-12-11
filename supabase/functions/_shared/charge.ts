@@ -9,6 +9,8 @@
  */
 import {
   costOf,
+  DAILY_CEILING_USD,
+  dayDecision,
   meterDecision,
   type MeterDecision,
   type MeterLevel,
@@ -33,6 +35,8 @@ export type ChargeDeps = {
   verify(jwt: string): Promise<string | null>;
   /** This month's spend in dollars for the token's user (public.ai_month_spend, run as that user). */
   spent(jwt: string): Promise<number>;
+  /** Today's spend in dollars across every account (public.ai_day_spend_all, server key only; L-25). */
+  spentToday(): Promise<number>;
   /** Writes one ai_usage row with the server's secret key. */
   record(row: UsageRow): Promise<void>;
 };
@@ -68,7 +72,10 @@ export async function identify(
   return { ok: true, userId, jwt };
 }
 
-/** Step 2: whether the call's worst case fits under this month's ceiling. */
+/**
+ * Step 2: whether the call's worst case fits under this month's ceiling for the resident and under today's ceiling for
+ * the whole project (L-25). Both fail closed.
+ */
 export async function reserve(
   deps: ChargeDeps,
   jwt: string,
@@ -76,6 +83,7 @@ export async function reserve(
   inputChars: number,
   maxTokens: number,
   now: Date,
+  dailyCeilingUsd: number = DAILY_CEILING_USD,
 ): Promise<{ ok: true; decision: MeterDecision } | Refusal> {
   // A model with no price could not be charged, so it is refused rather than run free.
   if (!price)
@@ -88,11 +96,8 @@ export async function reserve(
   }
   if (!Number.isFinite(spent))
     return { ok: false, status: 503, body: { error: "meter unavailable" } };
-  const decision = meterDecision(
-    spent,
-    worstCaseUsd(price, inputChars, maxTokens),
-    now,
-  );
+  const worst = worstCaseUsd(price, inputChars, maxTokens);
+  const decision = meterDecision(spent, worst, now);
   if (!decision.allow)
     return {
       ok: false,
@@ -101,6 +106,25 @@ export async function reserve(
         error: "monthly AI budget reached",
         level: decision.level,
         resumes: decision.resumes,
+      },
+    };
+  let today: number;
+  try {
+    today = Number(await deps.spentToday());
+  } catch {
+    return { ok: false, status: 503, body: { error: "meter unavailable" } };
+  }
+  if (!Number.isFinite(today))
+    return { ok: false, status: 503, body: { error: "meter unavailable" } };
+  const day = dayDecision(today, worst, dailyCeilingUsd, now);
+  if (!day.allow)
+    return {
+      ok: false,
+      status: 429,
+      body: {
+        error: "daily AI limit reached",
+        scope: "day",
+        resumes: day.resumes,
       },
     };
   return { ok: true, decision };

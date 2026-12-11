@@ -25,6 +25,7 @@ type Decision = {
 type Deps = {
   verify(jwt: string): Promise<string | null>;
   spent(jwt: string): Promise<number>;
+  spentToday(): Promise<number>;
   record(row: unknown): Promise<void>;
 };
 type Price = (typeof PRICES)[string];
@@ -51,6 +52,7 @@ type Charge = {
     chars: number,
     maxTokens: number,
     now: Date,
+    dailyCeilingUsd?: number,
   ): Promise<{ ok: true; decision: Decision } | Refusal>;
   usageRow(
     u: string,
@@ -76,7 +78,13 @@ const haiku = PRICES["claude-haiku-5-5"];
 const sonnet = PRICES["claude-sonnet-5-5"];
 
 function fakes(
-  opts: { spent?: number; spentThrows?: boolean; good?: string } = {},
+  opts: {
+    spent?: number;
+    spentThrows?: boolean;
+    today?: number;
+    todayThrows?: boolean;
+    good?: string;
+  } = {},
 ) {
   const rows: unknown[] = [];
   const seen: string[] = [];
@@ -88,6 +96,10 @@ function fakes(
     spent: async () => {
       if (opts.spentThrows) throw new Error("PGRST");
       return opts.spent ?? 0;
+    },
+    spentToday: async () => {
+      if (opts.todayThrows) throw new Error("PGRST");
+      return opts.today ?? 0;
     },
     record: async (row: unknown) => {
       rows.push(row);
@@ -190,6 +202,98 @@ test("C-22b: the budget check refuses at the ceiling, fails closed, and names th
     now,
   );
   assert.ok(!unpriced.ok && unpriced.status === 500);
+});
+
+test("L-25: a ceiling on every account's spend today refuses new calls, fails closed, and names tomorrow", async () => {
+  // Synthetic: $9.99 spent across all accounts today, a $10 day ceiling, a Sonnet call (worst case about $0.05).
+  const full = await charge.reserve(
+    fakes({ today: 9.99 }).deps,
+    "t",
+    sonnet,
+    4_000,
+    CASE_BUILD_MAX_TOKENS,
+    now,
+    10,
+  );
+  assert.ok(!full.ok);
+  assert.equal(full.status, 429);
+  assert.deepEqual(full.body, {
+    error: "daily AI limit reached",
+    scope: "day",
+    resumes: "2026-12-10",
+  });
+  // The same spend under a $20 ceiling (the owner's GAS_DAILY_CEILING_USD) leaves room.
+  const room = await charge.reserve(
+    fakes({ today: 9.99 }).deps,
+    "t",
+    sonnet,
+    4_000,
+    CASE_BUILD_MAX_TOKENS,
+    now,
+    20,
+  );
+  assert.ok(room.ok);
+  // Without a value passed, the default ($10) applies.
+  const dflt = await charge.reserve(
+    fakes({ today: 9.99 }).deps,
+    "t",
+    sonnet,
+    4_000,
+    CASE_BUILD_MAX_TOKENS,
+    now,
+  );
+  assert.ok(!dflt.ok && dflt.status === 429);
+  // An unreadable or non-numeric day total refuses rather than letting the call through.
+  for (const deps of [
+    fakes({ todayThrows: true }).deps,
+    { ...fakes().deps, spentToday: async () => NaN },
+  ]) {
+    const r = await charge.reserve(deps, "t", haiku, 1, 1, now, 10);
+    assert.ok(!r.ok && r.status === 503);
+  }
+  // The resident's own monthly ceiling is checked first: at $15 that refusal wins, whatever today's total.
+  const month = await charge.reserve(
+    fakes({ spent: 15, today: 50 }).deps,
+    "t",
+    haiku,
+    1,
+    1,
+    now,
+    10,
+  );
+  assert.ok(!month.ok && month.status === 429);
+  assert.equal(month.body.error, "monthly AI budget reached");
+});
+
+test("L-25: the day ceiling comes from GAS_DAILY_CEILING_USD, or $10 when unset or not a positive number", async () => {
+  const meter = (await import(join(shared, "meter.ts"))) as {
+    dailyCeiling(v: string | undefined | null): number;
+    dayStart(now: Date): string;
+  };
+  assert.equal(meter.dailyCeiling("25"), 25);
+  for (const v of [undefined, null, "", "0", "-3", "ten"])
+    assert.equal(meter.dailyCeiling(v), 10, String(v));
+  assert.equal(meter.dayStart(now), "2026-12-09T00:00:00.000Z");
+  // The server reads the all-accounts total with the server key, and the database function is closed to residents.
+  const sql = readFileSync(
+    join(
+      shared,
+      "..",
+      "..",
+      "migrations",
+      "20261210200000_ai_day_spend_all.sql",
+    ),
+    "utf8",
+  );
+  assert.match(sql, /security invoker/);
+  assert.match(
+    sql,
+    /revoke execute on function public\.ai_day_spend_all\(\) from public, anon, authenticated/,
+  );
+  assert.match(
+    sql,
+    /grant execute on function public\.ai_day_spend_all\(\) to service_role/,
+  );
 });
 
 test("C-22b: the usage row matches the app's price table and never undercounts", () => {

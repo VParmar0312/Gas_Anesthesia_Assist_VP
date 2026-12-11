@@ -9,8 +9,9 @@
  * never on gas-prod (C-31 removes the path before release builds).
  *
  * Secrets (Supabase dashboard, Edge Functions > Secrets): ANTHROPIC_API_KEY (this project's workspace key), GAS_EVAL_TOKEN
- * (gas-dev only). SUPABASE_URL and the project's keys are Supabase's own defaults. Deployed with JWT verification off,
- * because this file verifies the token itself. Request and response bodies are never logged.
+ * (gas-dev only), GAS_DAILY_CEILING_USD (optional: the whole project's model spend per UTC day, default $10, L-25).
+ * SUPABASE_URL and the project's keys are Supabase's own defaults. Deployed with JWT verification off, because this file
+ * verifies the token itself. Request and response bodies are never logged.
  */
 import Anthropic from "npm:@anthropic-ai/sdk@1.18.0";
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
@@ -21,6 +22,7 @@ import {
   checkInput,
   sameToken,
 } from "../_shared/request.ts";
+import { dailyCeiling } from "../_shared/meter.ts";
 import {
   type ChargeDeps,
   identify,
@@ -79,6 +81,13 @@ const deps: ChargeDeps = {
     if (error) throw new Error(error.code ?? "rpc failed");
     return Number(data ?? 0);
   },
+  // L-25: every account's spend today, read with the server key (the function is not executable by residents).
+  spentToday: async () => {
+    if (!admin) throw new Error("no admin client");
+    const { data, error } = await admin.rpc("ai_day_spend_all");
+    if (error) throw new Error(error.code ?? "rpc failed");
+    return Number(data ?? 0);
+  },
   record: async (row) => {
     if (!admin) throw new Error("no admin client");
     const { error } = await admin.from("ai_usage").insert(row);
@@ -122,7 +131,8 @@ Deno.serve(async (req: Request) => {
   let spentBefore = 0;
   if (caller) {
     const inputChars = d.system.length + JSON.stringify(d.schema).length + raw.length;
-    const r = await reserve(deps, caller.jwt, price, inputChars, d.maxTokens, new Date());
+    const dayCap = dailyCeiling(Deno.env.get("GAS_DAILY_CEILING_USD"));
+    const r = await reserve(deps, caller.jwt, price, inputChars, d.maxTokens, new Date(), dayCap);
     if (!r.ok) return json(r.body, r.status);
     spentBefore = r.decision.spentUsd;
   }

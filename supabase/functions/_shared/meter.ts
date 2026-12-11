@@ -10,6 +10,49 @@
 /** D-21: target under $5, warning to the studio at $10, hard ceiling $15 per resident per month. */
 export const BUDGET = { targetUsd: 5, warnUsd: 10, ceilingUsd: 15 } as const;
 
+/**
+ * L-25: a ceiling on the whole project's model spend per UTC day, across every account, so a run of new sign-ups cannot
+ * spend without limit before any one of them reaches the monthly ceiling. The function reads GAS_DAILY_CEILING_USD;
+ * this default applies when it is unset or not a positive number. Set the value on each project (OWNER-REVIEW, 110th run).
+ */
+export const DAILY_CEILING_USD = 10;
+
+/** The day ceiling from the environment value, or the default. */
+export function dailyCeiling(envValue: string | undefined | null): number {
+  const n = Number(envValue);
+  return envValue && Number.isFinite(n) && n > 0 ? n : DAILY_CEILING_USD;
+}
+
+/** Start of the current day, UTC, as an ISO timestamp (the all-accounts spend query's lower bound). */
+export function dayStart(now: Date): string {
+  return new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
+  ).toISOString();
+}
+
+const nextDay = (now: Date) =>
+  new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1),
+  )
+    .toISOString()
+    .slice(0, 10);
+
+/** Whether today's spend across all accounts leaves room for this call's worst case; the day it resumes if not. */
+export function dayDecision(
+  spentTodayUsd: number,
+  reserveUsd: number,
+  ceilingUsd: number,
+  now: Date,
+): { allow: true } | { allow: false; resumes: string } {
+  const spent =
+    Number.isFinite(spentTodayUsd) && spentTodayUsd > 0 ? spentTodayUsd : 0;
+  const reserve =
+    Number.isFinite(reserveUsd) && reserveUsd > 0 ? reserveUsd : 0;
+  return spent + reserve > ceilingUsd
+    ? { allow: false, resumes: nextDay(now) }
+    : { allow: true };
+}
+
 export type Price = {
   input: number;
   output: number;
