@@ -4,14 +4,18 @@
  * the Edge Function supplies the real Supabase calls.
  *
  * Fails closed: no token, a token Supabase does not recognise, or a meter that cannot be read all stop the call before
- * any model is reached. Concurrent calls from one resident can each pass the check; one call's worst case is under
- * $0.06 (Sonnet, full output), so the ceiling can be passed by at most that much per call in flight.
+ * any model is reached. L-29: the last step before the model is a hold (public.ai_hold), which re-checks both ceilings
+ * and writes a row at the call's worst case in one locked transaction, so calls in flight cannot pass a ceiling
+ * together; the row is corrected to the real cost after the answer.
  */
 import {
+  BUDGET,
   costOf,
   DAILY_CEILING_USD,
   dayDecision,
   meterDecision,
+  nextDay,
+  nextMonth,
   type MeterDecision,
   type MeterLevel,
   type Price,
@@ -37,8 +41,25 @@ export type ChargeDeps = {
   spent(jwt: string): Promise<number>;
   /** Today's spend in dollars across every account (public.ai_day_spend_all, server key only; L-25). */
   spentToday(): Promise<number>;
-  /** Writes one ai_usage row with the server's secret key. */
-  record(row: UsageRow): Promise<void>;
+  /**
+   * public.ai_hold with the server's secret key: under one lock, checks this month's spend for the user and today's for
+   * everyone (holds in flight included) and, when both fit, writes a row at the worst case and returns its id.
+   */
+  hold(args: {
+    userId: string;
+    task: string;
+    model: string;
+    worstUsd: number;
+    monthCeilingUsd: number;
+    dayCeilingUsd: number;
+  }): Promise<{
+    allowed: boolean;
+    scope: "month" | "day" | null;
+    monthSpentUsd: number;
+    holdId: number | null;
+  }>;
+  /** Corrects a hold to the finished call's tokens and cost, with the server's secret key. */
+  settle(holdId: number, row: UsageRow): Promise<void>;
 };
 
 export type Refusal = {
@@ -84,7 +105,7 @@ export async function reserve(
   maxTokens: number,
   now: Date,
   dailyCeilingUsd: number = DAILY_CEILING_USD,
-): Promise<{ ok: true; decision: MeterDecision } | Refusal> {
+): Promise<{ ok: true; decision: MeterDecision; worstUsd: number } | Refusal> {
   // A model with no price could not be charged, so it is refused rather than run free.
   if (!price)
     return { ok: false, status: 500, body: { error: "model not priced" } };
@@ -127,13 +148,74 @@ export async function reserve(
         resumes: day.resumes,
       },
     };
-  return { ok: true, decision };
+  return { ok: true, decision, worstUsd: worst };
+}
+
+const meterDown: Refusal = {
+  ok: false,
+  status: 503,
+  body: { error: "meter unavailable" },
+};
+
+/**
+ * Step 3 (L-29): hold the worst case, atomically with both ceilings. The checks in step 2 refuse early and cheaply;
+ * this one is the one that holds when calls arrive together. Refusals read as step 2's; anything unreadable fails
+ * closed.
+ */
+export async function hold(
+  deps: ChargeDeps,
+  userId: string,
+  task: string,
+  model: string,
+  worstUsd: number,
+  now: Date,
+  dailyCeilingUsd: number = DAILY_CEILING_USD,
+): Promise<{ ok: true; holdId: number; spentUsd: number } | Refusal> {
+  let h: Awaited<ReturnType<ChargeDeps["hold"]>>;
+  try {
+    h = await deps.hold({
+      userId,
+      task: task.slice(0, 40),
+      model: model.slice(0, 60),
+      worstUsd,
+      monthCeilingUsd: BUDGET.ceilingUsd,
+      dayCeilingUsd: dailyCeilingUsd,
+    });
+  } catch {
+    return meterDown;
+  }
+  const spent = Number(h?.monthSpentUsd);
+  if (!h || !Number.isFinite(spent)) return meterDown;
+  if (!h.allowed) {
+    if (h.scope === "day")
+      return {
+        ok: false,
+        status: 429,
+        body: {
+          error: "daily AI limit reached",
+          scope: "day",
+          resumes: nextDay(now),
+        },
+      };
+    return {
+      ok: false,
+      status: 429,
+      body: {
+        error: "monthly AI budget reached",
+        level: "ceiling",
+        resumes: nextMonth(now),
+      },
+    };
+  }
+  const id = Number(h.holdId);
+  if (!Number.isSafeInteger(id) || id <= 0) return meterDown;
+  return { ok: true, holdId: id, spentUsd: spent };
 }
 
 const count = (n: number | null | undefined) =>
   Number.isFinite(n) && (n as number) > 0 ? Math.floor(n as number) : 0;
 
-/** Step 3: the row that charges one finished call. Cost rounds up to the column's 6 places, so it never undercounts. */
+/** Step 4: the row that charges one finished call (it replaces the hold's worst case). Cost rounds up to the column's 6 places, so it never undercounts. */
 export function usageRow(
   userId: string,
   task: string,

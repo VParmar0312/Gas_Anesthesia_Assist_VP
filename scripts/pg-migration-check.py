@@ -1,0 +1,153 @@
+#!/usr/bin/env python3
+"""Apply every Supabase migration to a throwaway local Postgres and check what the migrations promise.
+
+P-08 and L-29 (111th and 112th runs). Nothing here touches gas-dev or gas-prod: the database lives in a temporary
+directory, listens only on a Unix socket, and is deleted at the end. Needs the PostgreSQL 16 binaries (installed in
+the cloud image) and a `postgres` system user; run as root from the repository root:
+
+    python3 scripts/pg-migration-check.py
+
+Checks, all with synthetic ids:
+  1. Ten concurrent ai_hold calls, each keeping its transaction open for 0.3 s, never pass the monthly ceiling.
+  2. The same for the all-accounts daily ceiling.
+  3. Residents (authenticated) and anon cannot run ai_hold or ai_day_spend_all, or write ai_usage.
+  4. service_role may correct a hold's tokens and cost, not its user.
+  5. profiles.updated_at is set by the server on update and cannot be written by the resident.
+"""
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
+
+BIN = "/usr/lib/postgresql/16/bin"
+MIGRATIONS = os.path.join("supabase", "migrations")
+PORT = "54329"
+USER_A = "00000000-0000-4000-8000-00000000a001"
+USER_B = "00000000-0000-4000-8000-00000000b002"
+
+# The parts of Supabase the migrations rely on: its three API roles, auth.users and auth.uid().
+SUPABASE_STUB = """
+create role anon nologin;
+create role authenticated nologin;
+create role service_role nologin bypassrls;
+create schema auth;
+create table auth.users (id uuid primary key);
+create function auth.uid() returns uuid language sql stable as
+  $$ select (nullif(current_setting('request.jwt.claims', true), '')::json->>'sub')::uuid $$;
+grant usage on schema public, auth to anon, authenticated, service_role;
+grant execute on function auth.uid() to anon, authenticated, service_role;
+"""
+
+
+def run(args, **kw):
+    return subprocess.run(["runuser", "-u", "postgres", "--", *args], capture_output=True, text=True, **kw)
+
+
+def main() -> int:
+    if not os.path.isdir(BIN):
+        print(f"skipped: no PostgreSQL 16 binaries at {BIN}")
+        return 0
+    tmp = tempfile.mkdtemp(prefix="gas-pg-")
+    shutil.chown(tmp, "postgres", "postgres")
+    data, sock = os.path.join(tmp, "data"), tmp
+    failures: list[str] = []
+
+    def psql(sql: str, check: bool = True) -> subprocess.CompletedProcess:
+        r = run([f"{BIN}/psql", "-h", sock, "-p", PORT, "-d", "postgres", "-X", "-q", "-t", "-A",
+                 "-v", "ON_ERROR_STOP=1", "-c", sql])
+        if check and r.returncode != 0:
+            raise RuntimeError(r.stderr.strip())
+        return r
+
+    def expect(name: str, ok: bool, detail: str = "") -> None:
+        print(f"{'ok  ' if ok else 'FAIL'} {name}{(': ' + detail) if detail else ''}")
+        if not ok:
+            failures.append(name)
+
+    try:
+        r = run([f"{BIN}/initdb", "-D", data, "-A", "trust", "-U", "postgres"])
+        if r.returncode != 0:
+            print(r.stderr)
+            return 1
+        r = run([f"{BIN}/pg_ctl", "-D", data, "-w", "-l", os.path.join(tmp, "log"),
+                 "-o", f"-k {sock} -p {PORT} -c listen_addresses=''", "start"])
+        if r.returncode != 0:
+            print(r.stderr)
+            return 1
+        psql(SUPABASE_STUB)
+        files = sorted(f for f in os.listdir(MIGRATIONS) if f.endswith(".sql"))
+        for f in files:
+            with open(os.path.join(MIGRATIONS, f), encoding="utf8") as fh:
+                psql(fh.read())
+        print(f"applied {len(files)} migrations: {', '.join(files)}")
+
+        psql(f"insert into auth.users values ('{USER_A}'), ('{USER_B}');")
+        # 1. Monthly ceiling: $14.80 already spent; each hold is $0.05 against $15, so exactly 4 fit.
+        psql(f"insert into public.ai_usage (user_id, task, model, cost_usd) values ('{USER_A}', 'seed', 'm', 14.80);")
+        hold_a = (f"begin; set local role service_role; "
+                  f"select allowed from public.ai_hold('{USER_A}', 'case-build', 'm', 0.05, 15, 1000); "
+                  f"select pg_sleep(0.3); commit;")
+        with ThreadPoolExecutor(max_workers=10) as ex:
+            outs = list(ex.map(lambda _: psql(hold_a).stdout, range(10)))
+        allowed = sum(1 for o in outs if o.splitlines() and o.splitlines()[0] == "t")
+        total = psql(f"select sum(cost_usd) from public.ai_usage where user_id = '{USER_A}';").stdout.strip()
+        expect("1. ten concurrent holds against the monthly ceiling: 4 allowed, total $15.00", allowed == 4 and
+               float(total) <= 15.0, f"{allowed} allowed, total ${total}")
+
+        # 2. Daily ceiling across accounts: today's total is now $15.00; a $15.10 ceiling leaves room for 2 holds.
+        hold_b = (f"begin; set local role service_role; "
+                  f"select allowed from public.ai_hold('{USER_B}', 'case-build', 'm', 0.05, 15, 15.10); "
+                  f"select pg_sleep(0.3); commit;")
+        with ThreadPoolExecutor(max_workers=10) as ex:
+            outs = list(ex.map(lambda _: psql(hold_b).stdout, range(10)))
+        allowed = sum(1 for o in outs if o.splitlines() and o.splitlines()[0] == "t")
+        day = psql("select sum(cost_usd) from public.ai_usage;").stdout.strip()
+        expect("2. ten concurrent holds against the daily ceiling: 2 allowed, day total $15.10", allowed == 2 and
+               float(day) <= 15.10 + 1e-9, f"{allowed} allowed, day ${day}")
+        scope = psql(f"set role service_role; select scope from public.ai_hold('{USER_B}', 'x', 'm', 0.05, 15, 15.10);")
+        expect("2b. the refusal names the day", scope.stdout.strip().splitlines()[-1] == "day", scope.stdout.strip())
+
+        # 3. Residents and anon cannot hold, read the day total, or write ai_usage.
+        for role in ("authenticated", "anon"):
+            for sql in (f"select * from public.ai_hold('{USER_A}', 'x', 'm', 0, 15, 15)",
+                        "select public.ai_day_spend_all()",
+                        f"insert into public.ai_usage (user_id, task, model, cost_usd) values ('{USER_A}', 'x', 'm', 0)",
+                        "update public.ai_usage set cost_usd = 0"):
+                r = psql(f"set role {role}; {sql};", check=False)
+                expect(f"3. {role} refused: {sql.split(' public.')[0]} {sql.split('public.')[1][:14]}",
+                       r.returncode != 0 and "permission denied" in r.stderr, r.stderr.strip()[:80])
+
+        # 4. service_role corrects a hold's cost, not its user.
+        r = psql(f"set role service_role; update public.ai_usage set cost_usd = 0.01, output_tokens = 5 "
+                 f"where user_id = '{USER_B}' and task = 'case-build' and id = (select max(id) from public.ai_usage);",
+                 check=False)
+        expect("4. service_role may correct a hold's tokens and cost", r.returncode == 0, r.stderr.strip()[:80])
+        r = psql(f"set role service_role; update public.ai_usage set user_id = '{USER_A}';", check=False)
+        expect("4b. service_role may not move a row to another user", r.returncode != 0 and
+               "permission denied" in r.stderr, r.stderr.strip()[:80])
+
+        # 5. profiles.updated_at: set by the server, not writable by the resident.
+        psql(f"insert into public.profiles (id, updated_at) values ('{USER_A}', '2000-01-01');")
+        claims = f"set request.jwt.claims = '{{\"sub\": \"{USER_A}\", \"role\": \"authenticated\"}}'; set role authenticated;"
+        psql(f"{claims} update public.profiles set training_year = 2 where id = '{USER_A}';")
+        after = psql(f"select updated_at > now() - interval '1 minute', training_year from public.profiles "
+                     f"where id = '{USER_A}';").stdout.strip()
+        expect("5. a resident's update sets updated_at on the server", after == "t|2", after)
+        r = psql(f"{claims} update public.profiles set updated_at = '1999-01-01' where id = '{USER_A}';", check=False)
+        expect("5b. a resident cannot write updated_at", r.returncode != 0 and "permission denied" in r.stderr,
+               r.stderr.strip()[:80])
+        r = psql(f"{claims} update public.profiles set role = 'pd' where id = '{USER_A}';", check=False)
+        expect("5c. a resident cannot change their role", r.returncode != 0 and "permission denied" in r.stderr,
+               r.stderr.strip()[:80])
+    finally:
+        run([f"{BIN}/pg_ctl", "-D", data, "-m", "immediate", "stop"])
+        shutil.rmtree(tmp, ignore_errors=True)
+
+    print(f"{'all checks passed' if not failures else str(len(failures)) + ' failed: ' + '; '.join(failures)}")
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

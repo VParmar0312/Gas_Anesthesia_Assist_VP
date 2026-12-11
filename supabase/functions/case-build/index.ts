@@ -25,6 +25,7 @@ import {
 import { dailyCeiling } from "../_shared/meter.ts";
 import {
   type ChargeDeps,
+  hold,
   identify,
   meterAfter,
   reserve,
@@ -88,10 +89,41 @@ const deps: ChargeDeps = {
     if (error) throw new Error(error.code ?? "rpc failed");
     return Number(data ?? 0);
   },
-  record: async (row) => {
+  // L-29: the check and a worst-case row in one locked transaction (public.ai_hold), then the real cost after.
+  hold: async (a) => {
     if (!admin) throw new Error("no admin client");
-    const { error } = await admin.from("ai_usage").insert(row);
-    if (error) throw new Error(error.code ?? "insert failed");
+    const { data, error } = await admin.rpc("ai_hold", {
+      p_user: a.userId,
+      p_task: a.task,
+      p_model: a.model,
+      p_worst: a.worstUsd,
+      p_month_ceiling: a.monthCeilingUsd,
+      p_day_ceiling: a.dayCeilingUsd,
+    });
+    if (error) throw new Error(error.code ?? "rpc failed");
+    const r = Array.isArray(data) ? data[0] : data;
+    if (!r) throw new Error("no hold");
+    return {
+      allowed: r.allowed === true,
+      scope: r.scope === "day" ? "day" : r.scope === "month" ? "month" : null,
+      monthSpentUsd: Number(r.month_spent),
+      holdId: r.hold_id === null ? null : Number(r.hold_id),
+    };
+  },
+  settle: async (holdId, row) => {
+    if (!admin) throw new Error("no admin client");
+    const { error } = await admin
+      .from("ai_usage")
+      .update({
+        input_tokens: row.input_tokens,
+        cache_read_tokens: row.cache_read_tokens,
+        cache_write_tokens: row.cache_write_tokens,
+        output_tokens: row.output_tokens,
+        cost_usd: row.cost_usd,
+      })
+      .eq("id", holdId)
+      .eq("user_id", row.user_id);
+    if (error) throw new Error(error.code ?? "update failed");
   },
 };
 
@@ -129,12 +161,18 @@ Deno.serve(async (req: Request) => {
   const price = d.prices?.[model];
 
   let spentBefore = 0;
+  let holdId: number | null = null;
+  let heldUsd = 0;
   if (caller) {
     const inputChars = d.system.length + JSON.stringify(d.schema).length + raw.length;
     const dayCap = dailyCeiling(Deno.env.get("GAS_DAILY_CEILING_USD"));
     const r = await reserve(deps, caller.jwt, price, inputChars, d.maxTokens, new Date(), dayCap);
     if (!r.ok) return json(r.body, r.status);
-    spentBefore = r.decision.spentUsd;
+    const h = await hold(deps, caller.userId, "case-build", model, r.worstUsd, new Date(), dayCap);
+    if (!h.ok) return json(h.body, h.status);
+    spentBefore = h.spentUsd;
+    holdId = h.holdId;
+    heldUsd = r.worstUsd;
   }
 
   try {
@@ -142,17 +180,18 @@ Deno.serve(async (req: Request) => {
     const msg = await client.messages.create(buildRequest(d, input.call) as any);
     const text = msg.content.find((b) => b.type === "text");
     let meter: { level: string; remainingUsd: number; charged: boolean } | undefined;
-    if (caller && price) {
-      // Charged at the requested model's price; the row is written before the answer goes back. Nothing is logged
-      // (E-33c), so a failed write is reported in the answer instead and the paid-for answer is still returned.
+    if (caller && price && holdId !== null) {
+      // Charged at the requested model's price: the hold is corrected to the real cost before the answer goes back.
+      // Nothing is logged (E-33c). If the correction fails the hold keeps the worst case, so the call is still
+      // charged (over, never under) and the paid-for answer is returned.
       const row = usageRow(caller.userId, "case-build", model, price, msg.usage);
-      let charged = true;
+      let chargedUsd = row.cost_usd;
       try {
-        await deps.record(row);
+        await deps.settle(holdId, row);
       } catch {
-        charged = false;
+        chargedUsd = Math.max(heldUsd, row.cost_usd);
       }
-      meter = { ...meterAfter(spentBefore, row.cost_usd, new Date()), charged };
+      meter = { ...meterAfter(spentBefore, chargedUsd, new Date()), charged: true };
     }
     return json({
       version: d.version,
@@ -164,8 +203,19 @@ Deno.serve(async (req: Request) => {
       ...(meter ? { meter } : {}),
     });
   } catch (e) {
-    if (e instanceof Anthropic.APIError)
+    if (e instanceof Anthropic.APIError) {
+      // The model refused the request (no answer, nothing billed): release the hold. Any other failure keeps the hold
+      // at the worst case, since the request may have been served.
+      if (caller && holdId !== null) {
+        try {
+          const zero = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };
+          await deps.settle(holdId, usageRow(caller.userId, "case-build", model, zero, {}));
+        } catch {
+          // Left at the worst case: overcounts, never undercounts.
+        }
+      }
       return json({ error: "model call failed", status: e.status ?? 0 }, 502);
+    }
     return json({ error: "model call failed" }, 502);
   }
 });

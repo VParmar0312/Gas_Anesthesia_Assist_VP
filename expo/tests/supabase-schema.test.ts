@@ -61,7 +61,7 @@ test("P-08: functions run as the caller with a fixed search path and are closed 
     assert.match(
       sql,
       new RegExp(
-        `revoke execute on function public\\.${f}\\(\\) from public, anon`,
+        `revoke execute on function public\\.${f}\\([^)]*\\) from public, anon`,
       ),
       f,
     );

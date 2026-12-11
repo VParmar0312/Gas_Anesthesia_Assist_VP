@@ -30,7 +30,8 @@ export function dayStart(now: Date): string {
   ).toISOString();
 }
 
-const nextDay = (now: Date) =>
+/** The next UTC day, YYYY-MM-DD: when a day refusal lifts. */
+export const nextDay = (now: Date) =>
   new Date(
     Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1),
   )
@@ -112,7 +113,7 @@ export function monthStart(now: Date): string {
   ).toISOString();
 }
 
-const nextMonth = (now: Date) =>
+export const nextMonth = (now: Date) =>
   new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1))
     .toISOString()
     .slice(0, 10);

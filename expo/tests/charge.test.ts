@@ -26,7 +26,20 @@ type Deps = {
   verify(jwt: string): Promise<string | null>;
   spent(jwt: string): Promise<number>;
   spentToday(): Promise<number>;
-  record(row: unknown): Promise<void>;
+  hold(a: {
+    userId: string;
+    task: string;
+    model: string;
+    worstUsd: number;
+    monthCeilingUsd: number;
+    dayCeilingUsd: number;
+  }): Promise<{
+    allowed: boolean;
+    scope: "month" | "day" | null;
+    monthSpentUsd: number;
+    holdId: number | null;
+  }>;
+  settle(id: number, row: unknown): Promise<void>;
 };
 type Price = (typeof PRICES)[string];
 type Row = {
@@ -53,7 +66,16 @@ type Charge = {
     maxTokens: number,
     now: Date,
     dailyCeilingUsd?: number,
-  ): Promise<{ ok: true; decision: Decision } | Refusal>;
+  ): Promise<{ ok: true; decision: Decision; worstUsd: number } | Refusal>;
+  hold(
+    d: Deps,
+    userId: string,
+    task: string,
+    model: string,
+    worstUsd: number,
+    now: Date,
+    dailyCeilingUsd?: number,
+  ): Promise<{ ok: true; holdId: number; spentUsd: number } | Refusal>;
   usageRow(
     u: string,
     task: string,
@@ -83,11 +105,13 @@ function fakes(
     spentThrows?: boolean;
     today?: number;
     todayThrows?: boolean;
+    holdThrows?: boolean;
     good?: string;
   } = {},
 ) {
   const rows: unknown[] = [];
   const seen: string[] = [];
+  const held: { id: number; usd: number }[] = [];
   const deps = {
     verify: async (jwt: string) => {
       seen.push(jwt);
@@ -101,11 +125,39 @@ function fakes(
       if (opts.todayThrows) throw new Error("PGRST");
       return opts.today ?? 0;
     },
-    record: async (row: unknown) => {
-      rows.push(row);
+    // A fake ai_hold with the database's rule: under both ceilings, a row at the worst case. JavaScript runs one
+    // callback at a time, so this fake is atomic the way the locked database function is.
+    hold: async (a: Parameters<Deps["hold"]>[0]) => {
+      if (opts.holdThrows) throw new Error("PGRST");
+      const month = (opts.spent ?? 0) + held.reduce((x, h) => x + h.usd, 0);
+      const day = (opts.today ?? 0) + held.reduce((x, h) => x + h.usd, 0);
+      if (month + a.worstUsd > a.monthCeilingUsd)
+        return {
+          allowed: false,
+          scope: "month" as const,
+          monthSpentUsd: month,
+          holdId: null,
+        };
+      if (day + a.worstUsd > a.dayCeilingUsd)
+        return {
+          allowed: false,
+          scope: "day" as const,
+          monthSpentUsd: month,
+          holdId: null,
+        };
+      held.push({ id: held.length + 1, usd: a.worstUsd });
+      return {
+        allowed: true,
+        scope: null,
+        monthSpentUsd: month,
+        holdId: held.length,
+      };
+    },
+    settle: async (id: number, row: unknown) => {
+      rows.push({ id, row });
     },
   };
-  return { deps, rows, seen };
+  return { deps, rows, seen, held };
 }
 
 test("C-22b: only a Bearer token Supabase recognises gets through", async () => {
@@ -366,12 +418,127 @@ test("C-22b: the Edge Function asks for a resident before it reads the body, and
   };
   assert.ok(at("identify(deps") < at("await req.text()"));
   assert.ok(at("await req.text()") < at("reserve(deps"));
-  assert.ok(at("reserve(deps") < at("client.messages.create"));
-  assert.ok(at("client.messages.create") < at("deps.record(row)"));
+  assert.ok(at("reserve(deps") < at("hold(deps"));
+  assert.ok(at("hold(deps") < at("client.messages.create"));
+  assert.ok(at("client.messages.create") < at("deps.settle(holdId, row)"));
   // The evaluation path is the only unmetered one, and it needs the exact token.
   assert.ok(src.includes('req.headers.get("x-gas-eval-token")'));
   assert.ok(src.includes("sameToken(evalToken, given)"));
   // Nothing from the request or the answer is logged.
   assert.equal((src.match(/console\./g) ?? []).length, 0);
-  assert.ok(src.includes("charged = false"));
+  // L-29: a failed correction leaves the hold at the worst case, and the meter the app sees says so.
+  assert.ok(src.includes("Math.max(heldUsd, row.cost_usd)"));
+});
+
+test("L-29: requests in flight cannot pass the ceilings together; the hold refuses and fails closed", async () => {
+  // Synthetic: $14.80 spent this month; 10 Sonnet requests at once (worst case about $0.05 each) under a $15 ceiling.
+  const { deps, held } = fakes({ spent: 14.8 });
+  const one = async () => {
+    const r = await charge.reserve(
+      deps,
+      "good-token",
+      sonnet,
+      4_000,
+      CASE_BUILD_MAX_TOKENS,
+      now,
+      100,
+    );
+    if (!r.ok) return r.status;
+    const h = await charge.hold(
+      deps,
+      USER,
+      "case-build",
+      "claude-sonnet-5-5",
+      r.worstUsd,
+      now,
+      100,
+    );
+    return h.ok ? 200 : h.status;
+  };
+  const results = await Promise.all(Array.from({ length: 10 }, one));
+  const allowed = results.filter((x) => x === 200).length;
+  // Each step-2 check saw $14.80 and passed; only as many holds as fit under $15 went through.
+  assert.equal(results.filter((x) => x === 429).length, 10 - allowed);
+  assert.ok(allowed >= 1 && allowed < 10, `${allowed} allowed`);
+  assert.ok(14.8 + held.reduce((a, h) => a + h.usd, 0) <= 15 + 1e-9);
+
+  // The same across accounts: today's ceiling, refused with the day wording.
+  const day = fakes({ today: 9.99 });
+  const d = await charge.hold(
+    day.deps,
+    USER,
+    "case-build",
+    "claude-sonnet-5-5",
+    0.05,
+    now,
+    10,
+  );
+  assert.ok(!d.ok);
+  assert.equal(d.status, 429);
+  assert.deepEqual(d.body, {
+    error: "daily AI limit reached",
+    scope: "day",
+    resumes: "2026-12-10",
+  });
+  const m = await charge.hold(
+    fakes({ spent: 14.99 }).deps,
+    USER,
+    "case-build",
+    "m",
+    0.05,
+    now,
+    10,
+  );
+  assert.ok(!m.ok);
+  assert.deepEqual(m.body, {
+    error: "monthly AI budget reached",
+    level: "ceiling",
+    resumes: "2027-01-01",
+  });
+
+  // Unreadable answers refuse rather than let the call through.
+  const broken = [
+    fakes({ holdThrows: true }).deps,
+    {
+      ...fakes().deps,
+      hold: async () => ({
+        allowed: true,
+        scope: null,
+        monthSpentUsd: NaN,
+        holdId: 1,
+      }),
+    },
+    {
+      ...fakes().deps,
+      hold: async () => ({
+        allowed: true,
+        scope: null,
+        monthSpentUsd: 0,
+        holdId: null,
+      }),
+    },
+    {
+      ...fakes().deps,
+      hold: async () => ({
+        allowed: true,
+        scope: null,
+        monthSpentUsd: 0,
+        holdId: 0,
+      }),
+    },
+  ] as Deps[];
+  for (const b of broken) {
+    const r = await charge.hold(b, USER, "case-build", "m", 0.01, now, 10);
+    assert.ok(!r.ok && r.status === 503);
+  }
+  const ok = await charge.hold(
+    fakes({ spent: 2 }).deps,
+    USER,
+    "case-build",
+    "m",
+    0.01,
+    now,
+    10,
+  );
+  assert.ok(ok.ok && ok.holdId === 1 && ok.spentUsd === 2);
 });
