@@ -86,11 +86,14 @@ export function Screen({
   subtitle,
   children,
   back = false,
+  crisis = true,
 }: {
   title: string;
   subtitle?: string;
   children: React.ReactNode;
   back?: boolean;
+  /** Y-03: false on a crisis protocol itself, where a Crisis button would only lead away from it. */
+  crisis?: boolean;
 }) {
   const t = useTheme(),
     router = useRouter();
@@ -110,6 +113,9 @@ export function Screen({
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={s.screen}
           >
+            {/* Y-03: a stack screen's top row is Back on the left and Crisis on the right (Apple HIG: back at the top
+                leading edge); the brand label stays on the tab roots. The title starts 64 px higher than with a
+                full-width Back button under the brand row. */}
             <View
               style={{
                 flexDirection: "row",
@@ -118,17 +124,27 @@ export function Screen({
                 gap: 12,
               }}
             >
-              <Text
-                style={{
-                  color: t.accent,
-                  fontSize: 13,
-                  fontWeight: "800",
-                  letterSpacing: 3,
-                }}
-              >
-                GAS / COMPANION
-              </Text>
-              {back && (
+              {back ? (
+                <Button
+                  title="‹ Back"
+                  onPress={() =>
+                    router.canGoBack() ? router.back() : router.replace("/")
+                  }
+                  subtle
+                />
+              ) : (
+                <Text
+                  style={{
+                    color: t.accent,
+                    fontSize: 13,
+                    fontWeight: "800",
+                    letterSpacing: 3,
+                  }}
+                >
+                  GAS / COMPANION
+                </Text>
+              )}
+              {back && crisis && (
                 <Button
                   title="Crisis"
                   danger
@@ -136,15 +152,6 @@ export function Screen({
                 />
               )}
             </View>
-            {back && (
-              <Button
-                title="‹ Back"
-                onPress={() =>
-                  router.canGoBack() ? router.back() : router.replace("/")
-                }
-                subtle
-              />
-            )}
             <Text
               accessibilityRole="header"
               style={{

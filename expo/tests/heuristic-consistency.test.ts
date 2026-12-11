@@ -38,3 +38,11 @@ test("one name for the reading view: View, Quick or In-depth, on every page", ()
     assert.doesNotMatch(read(f), /options=\{\["quick", "learn"\]\}/, f);
   }
 });
+
+test("stack screens: Back and Crisis share the top row; a crisis protocol has no Crisis button", () => {
+  const ui = read("components/ui/index.tsx");
+  const row = ui.slice(ui.indexOf("{back ? ("), ui.indexOf('accessibilityRole="header"'));
+  assert.match(row, /title="‹ Back"[\s\S]*GAS \/ COMPANION[\s\S]*back && crisis && \([\s\S]*title="Crisis"/);
+  assert.equal((ui.match(/title="‹ Back"/g) ?? []).length, 1, "one Back button, in the top row");
+  assert.match(read("app/(tabs)/or/crisis/[protocolId].tsx"), /<Screen title=\{entry\.title\} back crisis=\{false\}>/);
+});

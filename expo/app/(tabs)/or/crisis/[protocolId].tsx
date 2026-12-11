@@ -86,7 +86,7 @@ export default function Protocol() {
       .catch((e) => setFailure(e.message));
   };
   return (
-    <Screen title={entry.title} back>
+    <Screen title={entry.title} back crisis={false}>
       <Badge label="CRISIS REFERENCE · CALL FOR HELP" tone="rose" />
       <Notice>{guide.scope}</Notice>
       {p.emergencyContact && (
