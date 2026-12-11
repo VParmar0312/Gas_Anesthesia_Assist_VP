@@ -48,6 +48,7 @@ import {
   draftFromCase,
   requiredStatus,
   draftFromTemplate,
+  templateById,
   mostRecent,
   starterTemplates,
   templateFromCase,
@@ -100,7 +101,11 @@ export default function QuickLog() {
     ...starterTemplates.filter((t) => !first.includes(t.id)),
   ];
   // W-09: Today's "Repeat last" opens this screen with the last case copied (D-08), still one tap from saved.
-  const { repeat } = useLocalSearchParams<{ repeat?: string }>();
+  const { repeat, template } = useLocalSearchParams<{
+    repeat?: string;
+    template?: string;
+  }>();
+  const own = useStore(templateStore);
   const repeated = useRef(false);
   useEffect(() => {
     if (repeat === "last" && loaded && last && !repeated.current) {
@@ -108,11 +113,20 @@ export default function QuickLog() {
       setDraft(draftFromCase(last, today));
     }
   }, [repeat, loaded, last, today]);
+  // Y-04a: Today's template shortcuts open this screen with that template drafted, one tap from saved.
+  const templated = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    const t = templateById(own.data, template);
+    if (t && loaded && own.loaded && templated.current !== template) {
+      templated.current = template;
+      setSaved(null);
+      setDraft(draftFromTemplate(t, defaultsFrom(cases, today)));
+    }
+  }, [template, loaded, own.loaded, own.data, cases, today]);
   const set = (patch: Partial<AcgmeCase>) =>
     setDraft((d) => (d ? ({ ...d, ...patch } as AcgmeCase) : d));
 
   const older = useStore(caseStore);
-  const own = useStore(templateStore);
   const [note, setNote] = useState("");
   const saveTemplate = async (c: AcgmeCase) => {
     const t = templateFromCase(c);

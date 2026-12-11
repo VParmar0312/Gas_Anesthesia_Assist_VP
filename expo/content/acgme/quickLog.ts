@@ -125,6 +125,30 @@ export function mostRecent(cases: AcgmeCase[]): AcgmeCase | undefined {
   return best;
 }
 
+/**
+ * Y-04a: the template shortcuts Today shows once a case is logged, so a routine case is 2 taps from Today (shortcut,
+ * then Save case) as IA §4 budgets. The resident's own templates come first, newest first, then the starters with
+ * today's rotation's first, as the quick log orders them; at most `max`, no id twice.
+ */
+export function todayTemplates(
+  own: Template[],
+  starters: Template[],
+  rotationFirst: string[],
+  max = 3,
+): Template[] {
+  const ordered = [
+    ...[...own].reverse(),
+    ...starters.filter((t) => rotationFirst.includes(t.id)),
+    ...starters.filter((t) => !rotationFirst.includes(t.id)),
+  ];
+  const seen = new Set<string>();
+  return ordered.filter((t) => !seen.has(t.id) && seen.add(t.id)).slice(0, max);
+}
+
+/** Y-04a: the template a shortcut names, among the resident's own and the starters. */
+export const templateById = (own: Template[], id: string | undefined) =>
+  id ? (own.find((t) => t.id === id) ?? starterTemplates.find((t) => t.id === id)) : undefined;
+
 /** Tap 1: a draft from a template. */
 export function draftFromTemplate(
   t: Template,

@@ -27,6 +27,8 @@ import {
   caseStore,
   checklistStore,
   preferencesStore,
+  rotationStore,
+  templateStore,
   useStore,
   workspaceStore,
 } from "../../../services/data";
@@ -41,7 +43,13 @@ import {
   toFinish,
   upcoming,
 } from "../../../content/todayCases";
-import { mostRecent, quickRepeat } from "../../../content/acgme/quickLog";
+import {
+  mostRecent,
+  quickRepeat,
+  starterTemplates,
+  todayTemplates,
+} from "../../../content/acgme/quickLog";
+import { rotationOn, templatesForService } from "../../../content/rotations";
 import { feel } from "../../../services/haptics";
 import { localDate, summary } from "../../../features/QuickLog";
 import { LogTodayButton } from "../../../features/CaseWorkspace";
@@ -68,6 +76,16 @@ function YourCases({ use }: { use?: UseMode }) {
   const next = upcoming(work, today);
   const finish = toFinish(work, log).slice(0, 5);
   const week = loggedThisWeek(log, today);
+  const { data: own } = useStore(templateStore);
+  const rotation = rotationOn(useStore(rotationStore).data, today);
+  const shortcuts = last
+    ? todayTemplates(
+        own,
+        starterTemplates,
+        rotation ? templatesForService[rotation.service] : [],
+        2,
+      )
+    : [];
   const [held, setHeld] = React.useState<{ id: string; text: string }>();
   // W-09: a hold logs a complete copy at once; an incomplete one opens the confirm card instead.
   const holdRepeat = async () => {
@@ -115,6 +133,28 @@ function YourCases({ use }: { use?: UseMode }) {
                 onLongPress={() => void holdRepeat()}
               />
             ) : null}
+            {/* Y-04a: a routine case in 2 taps from Today (IA §4): the shortcut drafts it, Save case is tap 2. Shown
+                once a case is logged, so site and attending are already known. */}
+            {shortcuts.length > 0 && (
+              // Two side by side keep the card one row taller, so Start a case stays above the fold on an SE.
+              <View style={{ flexDirection: "row", gap: 8 }}>
+                {shortcuts.map((t) => (
+                  <View key={t.id} style={{ flex: 1 }}>
+                    <Button
+                      subtle
+                      title={`Log ${t.title}`}
+                      hint="Opens the case ready to check; Save case logs it."
+                      onPress={() =>
+                        router.push({
+                          pathname: "/(tabs)/log",
+                          params: { template: t.id },
+                        })
+                      }
+                    />
+                  </View>
+                ))}
+              </View>
+            )}
             {held ? (
               <>
                 <Notice>{held.text}</Notice>
