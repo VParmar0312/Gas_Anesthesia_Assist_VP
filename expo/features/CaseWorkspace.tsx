@@ -8,7 +8,7 @@
  * the case names (W-21), notes (W-19) and "Case done · log it" with the owed fields asked in place (W-18).
  */
 import { caseMeasures, caseToolLinks, prefillFor } from "../content/caseSizing";
-import { caseRiskScores } from "../content/caseRisk";
+import { caseRiskScores, caseToolExtras } from "../content/caseRisk";
 import { toolDefinitions } from "../content/tools";
 import React, { useState } from "react";
 import { useRouter } from "expo-router";
@@ -431,14 +431,32 @@ function CaseRiskScores({ c }: { c: GasCase }) {
 function CaseCalculators({ c }: { c: GasCase }) {
   const router = useRouter();
   const m = caseMeasures(c);
-  const links = caseToolLinks(m);
+  // E-16: some tools also take the sex, creatinine, hemoglobin or hematocrit the plan states.
+  const extras = caseToolExtras(c);
+  const links = caseToolLinks(m).map((l) => {
+    const x = extras[l.toolId as keyof typeof extras];
+    return x ? { ...l, params: { ...l.params, ...x.params } } : l;
+  });
+  for (const [id, x] of Object.entries(extras)) {
+    const tool = toolDefinitions.find((t) => t.id === id);
+    if (tool && x && !links.some((l) => l.toolId === id))
+      links.push({ toolId: id, title: tool.title, params: x.params });
+  }
+  const evidence = [
+    ...m.evidence,
+    ...Object.values(extras).flatMap((x) => x.evidence),
+  ].filter(
+    // One quote per phrase: "67 yo F" is dropped when "67 yo F for lap chole" is also quoted.
+    (e, i, all) =>
+      all.indexOf(e) === i && !all.some((o) => o !== e && o.includes(e)),
+  );
   return (
     <>
       <Heading>Calculators for this case</Heading>
       {links.length ? (
         <>
           <Txt muted size={14}>
-            {`From the plan: ${m.evidence.join(", ")}. Calculators that use these open with them filled in.`}
+            {`From the plan: ${evidence.join(", ")}. Calculators that use these open with them filled in.`}
           </Txt>
           {links.map((l) => (
             <Button

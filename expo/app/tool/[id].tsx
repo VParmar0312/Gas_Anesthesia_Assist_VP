@@ -64,8 +64,9 @@ function ToolContent({
       <Notice>{tool.scope}</Notice>
       {Object.keys(prefill).length ? (
         <Notice>
-          {`From the case: ${Object.entries(prefill)
-            .map(([k, v]) => `${k} ${v} ${k === "weight" ? "kg" : "cm"}`)
+          {`From the case: ${tool.fields
+            .filter((f) => prefill[f.id])
+            .map((f) => `${f.label.toLowerCase()} ${prefill[f.id]} ${f.unit}`)
             .join(", ")}. Check against the chart before you calculate.`}
         </Notice>
       ) : null}

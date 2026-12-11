@@ -198,6 +198,130 @@ export function readCreatinine(texts: string[]): Hit | undefined {
   return agree(list);
 }
 
+/** E-16: the creatinine in mg/dL, only when every mention in the case gives the same number. */
+export function creatinineMgDl(texts: string[]): Hit | undefined {
+  const nums: { v: number; evidence: string }[] = [];
+  for (const t of texts)
+    for (const m of t.matchAll(
+      /\b(?:cr|creat|creatinine)\s*(?:of|:|=|is|was)?\s*(\d{1,2}(?:\.\d{1,2})?)\b/gi,
+    )) {
+      const v = Number(m[1]);
+      if (v >= 0.2 && v <= 15) nums.push({ v, evidence: m[0] });
+    }
+  if (!nums.length || nums.some((n) => n.v !== nums[0].v)) return undefined;
+  return { value: "Yes", evidence: nums[0].evidence };
+}
+
+export interface ToolExtra {
+  /** Link parameters: field values and choices, as the tool's own ids and values. */
+  params: Record<string, string>;
+  /** The words each value was read from. */
+  evidence: string[];
+}
+
+/** One lab value only when every mention in the case gives the same number, inside a plausible range. */
+function agreeingNumber(
+  texts: string[],
+  re: RegExp,
+  lo: number,
+  hi: number,
+  more: { v: number; evidence: string }[] = [],
+): { v: string; evidence: string } | undefined {
+  const nums = more.filter((n) => n.v >= lo && n.v <= hi);
+  for (const t of texts)
+    for (const m of t.matchAll(re)) {
+      const v = Number(m[1]);
+      if (v >= lo && v <= hi) nums.push({ v, evidence: m[0] });
+    }
+  if (!nums.length || nums.some((n) => n.v !== nums[0].v)) return undefined;
+  return { v: String(nums[0].v), evidence: nums[0].evidence };
+}
+
+/** E-16: hemoglobin (g/dL) and hematocrit (%) stated in the case: "Hgb 12.1", "Hct 36", "H/H 12.1/36". */
+export function caseLabs(texts: string[]): {
+  hb?: { v: string; evidence: string };
+  hct?: { v: string; evidence: string };
+} {
+  // "H/H 12.1/36" is read as its two parts; the evidence stays the plan's own words.
+  const HH =
+    /\bH\/H\s*:?\s*(\d{1,2}(?:\.\d)?)\s*\/\s*(\d{2}(?:\.\d)?)(?!\.?\d)/gi;
+  const pairs = texts.flatMap((t) => [...t.matchAll(HH)]);
+  const rest = texts.map((t) => t.replace(HH, " "));
+  const hb = agreeingNumber(
+    rest,
+    /\b(?:hgb|hb|hemoglobin|haemoglobin)\s*(?:of|:|=|is|was)?\s*(\d{1,2}(?:\.\d)?)(?!\.?\d)(?!\s*(?:%|g\/L|mmol))/gi,
+    3,
+    25,
+    pairs.map((m) => ({ v: Number(m[1]), evidence: m[0] })),
+  );
+  const hct = agreeingNumber(
+    rest,
+    /\b(?:hct|hematocrit|haematocrit)\s*(?:of|:|=|is|was)?\s*(\d{2}(?:\.\d)?)(?!\.?\d)/gi,
+    10,
+    70,
+    pairs.map((m) => ({ v: Number(m[2]), evidence: m[0] })),
+  );
+  return { ...(hb && { hb }), ...(hct && { hct }) };
+}
+
+export type ExtraToolId = "adult-ett" | "crcl" | "blood" | "transfusion";
+
+/**
+ * E-16: what the case states beyond weight, height and age, for the tools that take it: the patient's sex (when only
+ * one sex is stated) for the adult tube tool and creatinine clearance; the creatinine (when every mention agrees) for
+ * creatinine clearance; the hematocrit for the allowable blood loss model (any age; its blood volume stays the
+ * clinician's estimate); hemoglobin and hematocrit for the expected rise after red cells (adults, as its scope says).
+ */
+export function caseToolExtras(
+  c: GasCase,
+): Partial<Record<ExtraToolId, ToolExtra>> {
+  const texts = caseTexts(c);
+  const m = caseMeasures(c);
+  const out: Partial<Record<ExtraToolId, ToolExtra>> = {};
+  const labs = caseLabs(texts);
+  if (labs.hct)
+    out.blood = {
+      params: { initial: labs.hct.v },
+      evidence: [labs.hct.evidence],
+    };
+  if (m.ageMonths !== undefined && m.ageMonths < ADULT_MONTHS) return out;
+  if (labs.hb || labs.hct) {
+    const t: ToolExtra = { params: {}, evidence: [] };
+    for (const [k, lab] of [
+      ["hb", labs.hb],
+      ["hct", labs.hct],
+    ] as const)
+      if (lab) {
+        t.params[k] = lab.v;
+        t.evidence.push(lab.evidence);
+      }
+    out.transfusion = t;
+  }
+  const f = readFindings(texts);
+  const sex = f.female
+    ? { word: "female", evidence: f.female.evidence }
+    : f.male
+      ? { word: "male", evidence: f.male.evidence }
+      : undefined;
+  const cr = creatinineMgDl(texts);
+  if (sex)
+    out["adult-ett"] = {
+      params: { sex: sex.word === "female" ? "Female" : "Male" },
+      evidence: [sex.evidence],
+    };
+  const crcl: ToolExtra = { params: {}, evidence: [] };
+  if (sex) {
+    crcl.params.sex = sex.word;
+    crcl.evidence.push(sex.evidence);
+  }
+  if (cr) {
+    crcl.params.cr = cr.evidence.match(/\d{1,2}(?:\.\d{1,2})?$/)![0];
+    crcl.evidence.push(cr.evidence);
+  }
+  if (Object.keys(crcl.params).length) out.crcl = crcl;
+  return out;
+}
+
 /** BMI from an explicit "BMI 42" or from the case's weight and height. */
 function bmiOver35(texts: string[], m: CaseMeasures): Hit | undefined {
   for (const t of texts) {

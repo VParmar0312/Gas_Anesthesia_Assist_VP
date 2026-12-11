@@ -93,12 +93,16 @@ const inRange = (f: ToolDefinition["fields"][number], v: number) =>
   (f.min === undefined || v >= f.min) && (f.max === undefined || v <= f.max);
 
 /** The fields of one tool that this case can fill, as strings ready for the tool's inputs. */
+/** E-16: a weight field that asks for another basis ("Lean body weight") never takes the measured weight. */
+const OTHER_WEIGHT = /\b(?:lean|ideal|predicted|adjusted)\b/i;
+
 export function prefillFor(
   tool: ToolDefinition,
   m: CaseMeasures,
 ): Record<string, string> {
   const out: Record<string, string> = {};
   for (const f of tool.fields) {
+    if (f.id === "weight" && OTHER_WEIGHT.test(f.label)) continue;
     const v = fieldValue(f.id, m);
     if (v !== undefined && inRange(f, v)) out[f.id] = String(v);
   }
@@ -143,8 +147,12 @@ export function caseToolLinks(m: CaseMeasures): CaseToolLink[] {
   return out;
 }
 
+/** E-16: fields a case link may also carry, read by caseToolExtras (content/caseRisk.ts): plasma creatinine (mg/dL),
+ * hemoglobin (g/dL) and hematocrit (%, "hct" and the blood loss model's "initial"). */
+const LINK_ONLY_FIELDS = new Set(["cr", "hb", "hct", "initial"]);
+
 /**
- * Values passed to a tool screen in its link. Only that tool's weight and height fields, only plain numbers inside the
+ * Values passed to a tool screen in its link. Only that tool's weight, height, age and creatinine fields, only plain numbers inside the
  * field's range; anything else in the link is ignored.
  */
 export function prefillFromParams(
@@ -153,7 +161,7 @@ export function prefillFromParams(
 ): Record<string, string> {
   const out: Record<string, string> = {};
   for (const f of tool.fields) {
-    if (!(f.id in MEASURE_FIELDS)) continue;
+    if (!(f.id in MEASURE_FIELDS) && !LINK_ONLY_FIELDS.has(f.id)) continue;
     const raw = params[f.id];
     const s = Array.isArray(raw) ? raw[0] : raw;
     if (!s || !/^\d{1,3}(?:\.\d{1,2})?$/.test(s)) continue;

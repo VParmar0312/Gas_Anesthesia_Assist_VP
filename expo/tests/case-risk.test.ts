@@ -9,6 +9,9 @@ import { newCase, type GasCase } from "../content/caseWorkspace";
 import type { AcgmeCase } from "../content/acgme/caseModel";
 import {
   caseRiskScores,
+  caseLabs,
+  caseToolExtras,
+  creatinineMgDl,
   readFindings,
   readCreatinine,
 } from "../content/caseRisk";
@@ -187,4 +190,50 @@ test("a carried denial shows the whole sentence as its evidence", () => {
   const chf = score("58 yo M. Denies CAD, CHF or stroke", "rcri")!.answers.chf;
   assert.equal(chf.evidence, "Denies CAD, CHF or stroke");
   assert.equal(chf.label, "History of congestive heart failure");
+});
+
+test("E-16: the adult tube tool and creatinine clearance take the stated sex and an agreeing creatinine", () => {
+  const x = caseToolExtras(
+    withPlan("67 yo F for lap chole, 98 kg, 160 cm. PMH: HTN, Cr 1.4."),
+  );
+  assert.deepEqual(x["adult-ett"]?.params, { sex: "Female" });
+  assert.deepEqual(x.crcl?.params, { sex: "female", cr: "1.4" });
+  assert.deepEqual(x.crcl?.evidence, ["67 yo F for lap chole", "Cr 1.4"]);
+  // The values are the tools' own choice values and in the creatinine field's range.
+  assert.deepEqual(
+    caseToolExtras(withPlan("54M, cr 0.9"))["adult-ett"]?.params,
+    { sex: "Male" },
+  );
+  // Disagreeing creatinines, both sexes, a child: nothing.
+  assert.equal(
+    creatinineMgDl(["Cr 1.4 on admission, Cr 2.1 today"]),
+    undefined,
+  );
+  assert.equal(creatinineMgDl(["creat 177"]), undefined, "µmol/L is not read");
+  assert.equal(
+    caseToolExtras(withPlan("twins: 34 yo F and 36 yo M")).crcl,
+    undefined,
+  );
+  assert.deepEqual(caseToolExtras(withPlan("6 yo M for T&A, Cr 0.4")), {});
+});
+
+test("E-16: hemoglobin and hematocrit fill the blood loss model (any age) and the expected rise (adults)", () => {
+  assert.deepEqual(caseLabs(["H/H 12.1/36"]), {
+    hb: { v: "12.1", evidence: "H/H 12.1/36" },
+    hct: { v: "36", evidence: "H/H 12.1/36" },
+  });
+  assert.deepEqual(caseLabs(["Hgb 11 on admission, Hgb 9.2 today"]), {});
+  assert.deepEqual(caseLabs(["Hb 120 g/L"]), {}, "g/L is not read as g/dL");
+  assert.deepEqual(caseLabs(["HbA1c 7.2%"]), {}, "HbA1c is not hemoglobin");
+  assert.deepEqual(caseLabs(["Hb 120"]), {}, "120 is not read as 12");
+  const adult = caseToolExtras(
+    withPlan("58 yo M, Hgb 13.5, Hct 40. Plan GETA"),
+  );
+  assert.deepEqual(adult.blood?.params, { initial: "40" });
+  assert.deepEqual(adult.transfusion?.params, { hb: "13.5", hct: "40" });
+  const child = caseToolExtras(
+    withPlan("4 yo F, 16 kg, Hct 35, for craniofacial"),
+  );
+  assert.deepEqual(child.blood?.params, { initial: "35" });
+  assert.equal(child.transfusion, undefined, "adult rules of thumb only");
 });

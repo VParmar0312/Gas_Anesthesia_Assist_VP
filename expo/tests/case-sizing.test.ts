@@ -97,7 +97,13 @@ test("W-06 age: a written age gives pediatric preparation under 18, the adult tu
   assert.ok(!al.some((l) => l.toolId === "pediatric-setup"));
   assert.equal(al[1].toolId, "adult-ett");
   assert.deepEqual(prefillFor(tool("mac-age"), a), { age: "67" });
-  assert.deepEqual(prefillFor(tool("crcl"), a), { age: "67", weight: "70" });
+  // E-16 (116th run): Cockcroft-Gault's weight field asks for lean body weight, so the measured 70 kg is not put in it
+  // (W-06 filled it); the resident takes the lean weight from Adult body size.
+  assert.deepEqual(prefillFor(tool("crcl"), a), { age: "67" });
+  for (const t of toolDefinitions)
+    for (const f of t.fields)
+      if (f.id === "weight" && /lean|ideal|predicted|adjusted/i.test(f.label))
+        assert.equal(prefillFor(t, a).weight, undefined, t.id);
 
   // Ages over 89 never reach the case: de-identification replaces them first.
   const old = base();
