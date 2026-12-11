@@ -16,7 +16,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | B. Baseline, design system and UI/UX | 50 | 75 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 12 | 40 | In progress; 1 blocked |
 | D. Case log and ACGME filing | 53 | 59 | In progress; 1 blocked |
-| E. Paste-to-plan | 35 | 65 | In progress; 2 blocked |
+| E. Paste-to-plan | 36 | 66 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
 | G. Calculators | 43 | 46 | In progress; 1 blocked |
 | H. Regional anesthesia atlas | 39 | 49 | In progress |
@@ -380,7 +380,8 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | E-14 Output 3: case-specific to-do list | todo |  | Each item shows its trigger phrase and source |
 | E-15 Attending preferences in the to-do list | todo |  | Needs Phase F |
 | E-16 Output 4: calculators pre-filled | todo |  | Ideal, adjusted, lean body weight; ETT size and depth (adult); MABL; dilutions; infusion rate; dose arithmetic and LA maximums per GAS2-09 |
-| E-17 Output 4: risk scores pre-filled | todo |  | RCRI, STOP-Bang, Apfel, ARISCAT; missing inputs shown, never assumed |
+| E-17 Output 4: risk scores pre-filled | done | commit aaeab50; content/caseRisk.ts; tests/case-risk.test.ts (13 golden cases incl. negation, doubt, conflict, catheter sizes); web walk: paste plan -> case page -> Apfel opens with 3 of 4 answered, Calculate refuses until the 4th | RCRI, STOP-Bang, Apfel, ARISCAT; missing inputs shown, never assumed Rules on the phone, not the model (the planOutput riskScores field stays unused). ARISCAT split to E-17a (no tool until G-28 has sourced weights). Device check: TestFlight row 207. |
+| E-17a ARISCAT pre-filled from the case | blocked | needs G-28 | Split from E-17 (116th run): Gas has no ARISCAT tool until G-28 finds a source for the point weights; then add it to content/caseRisk.ts (age, SpO2, respiratory infection, anemia, incision site, duration, emergency) |
 | E-18 Output 5: case-specific MS MAIDS checklist | todo |  | Machine, Suction, Monitors, Airway, IV, Drugs, Special |
 | E-19 Procedure primer attached | todo |  | Needs J-K01 |
 | E-20 Curated society guideline index | todo |  | Guideline, body, year, URL; link check test |
