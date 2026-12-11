@@ -5,6 +5,7 @@ import React, {
   useState,
 } from "react";
 import {
+  Animated,
   View,
   Text,
   ScrollView,
@@ -20,6 +21,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { useStore, preferencesStore } from "../../services/data";
 import { feel } from "../../services/haptics";
+import { useReducedMotion } from "./useReducedMotion";
 import { sources, contentVersion } from "../../content/sources";
 import { palettes, metrics, Tone, increasedContrast, lineFor, TypeSize } from "../../constants/theme";
 export function useTheme() {
@@ -440,10 +442,43 @@ export function Check({
     </Pressable>
   );
 }
+/**
+ * Y-12 (ops/design/MOTION-HAPTICS.md): content that appears after a tap (a saved or failed notice, an opened accordion)
+ * fades in over metrics.motion.settleMs (160 ms, under the spec's 200 ms); with Reduce Motion it is simply there.
+ * Opacity only: nothing moves, and the text can be read from the first frame by VoiceOver.
+ */
+export function Appear({ children }: PropsWithChildren) {
+  const reduced = useReducedMotion();
+  const [opacity] = useState(() => new Animated.Value(reduced ? 1 : 0));
+  useEffect(() => {
+    if (reduced) {
+      opacity.setValue(1);
+      return;
+    }
+    Animated.timing(opacity, {
+      toValue: 1,
+      duration: metrics.motion.settleMs,
+      useNativeDriver: Platform.OS !== "web",
+    }).start();
+  }, [opacity, reduced]);
+  return <Animated.View style={{ opacity }}>{children}</Animated.View>;
+}
 export function Notice({
   children,
   error = false,
-}: PropsWithChildren<{ error?: boolean }>) {
+  appear = false,
+}: PropsWithChildren<{
+  error?: boolean;
+  /** Y-12: the notice answers a tap (saved, undone, failed); it fades in. Notices present when a screen opens do not. */
+  appear?: boolean;
+}>) {
+  const body = <NoticeBody error={error}>{children}</NoticeBody>;
+  return appear ? <Appear>{body}</Appear> : body;
+}
+function NoticeBody({
+  children,
+  error,
+}: PropsWithChildren<{ error: boolean }>) {
   const t = useTheme();
   return (
     <View
@@ -521,7 +556,7 @@ export function Accordion({
           {open ? "−" : "+"} {title}
         </Txt>
       </Pressable>
-      {open && children}
+      {open && <Appear>{children}</Appear>}
     </View>
   );
 }
@@ -567,7 +602,11 @@ export function AsyncButton({
     [error, setError] = useState("");
   return (
     <>
-      {error && <Notice error>{error}</Notice>}
+      {error && (
+        <Notice error appear>
+          {error}
+        </Notice>
+      )}
       <Button
         title={busy ? "Saving…" : title}
         danger={danger}

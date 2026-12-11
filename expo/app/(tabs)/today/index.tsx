@@ -177,7 +177,7 @@ function YourCases({ use }: { use?: UseMode }) {
             )}
             {held ? (
               <>
-                <Notice>{held.text}</Notice>
+                <Notice appear>{held.text}</Notice>
                 <Button
                   subtle
                   title="Undo"

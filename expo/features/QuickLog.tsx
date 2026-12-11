@@ -212,10 +212,14 @@ export default function QuickLog() {
       tone="green"
       icon="check"
     >
-      {(error || failure) && <Notice error>{error || failure}</Notice>}
+      {(error || failure) && (
+        <Notice error appear>
+          {error || failure}
+        </Notice>
+      )}
       {saved && !draft && (
         <View style={{ gap: 8 }}>
-          <Notice>{`Saved ${saved.caseId} · ${summary(saved)}`}</Notice>
+          <Notice appear>{`Saved ${saved.caseId} · ${summary(saved)}`}</Notice>
           <Button title="Undo" subtle onPress={() => void undo()} />
           <Button
             title="Save as template"

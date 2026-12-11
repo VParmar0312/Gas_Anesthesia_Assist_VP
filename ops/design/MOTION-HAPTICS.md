@@ -24,6 +24,7 @@ clinical context of `ops/design/IA.md` §1 (gloved hands, interruptions, a crisi
 | Any Gas 2.0 button press | Opacity 1 → 0.75 while pressed | immediate, no animation | same (not movement) | `components/ui/index.tsx` Button |
 | v1 crisis card press (D-12, kept) | Scale 1 → 0.96 → 1 | 60 ms in, 100 ms out, linear timing, native driver | none | `app/appstore/crisis/index.tsx` |
 | Sliders (weight, age) | The thumb follows the finger | live | live (it is the input, not an animation) | `components/ui/AdaptiveSlider.tsx` |
+| A notice that answers a tap (Saved, Logged with Undo, a failed save) and an opened accordion (Y-12) | Opacity 0 → 1 | 160 ms (`metrics.motion.settleMs`), React Native Animated timing, native driver on iOS | none: shown at once | `components/ui/index.tsx` `Appear`, `Notice appear` |
 
 Rules for new work: no animation longer than 200 ms outside navigation; no looping or auto-playing motion; no
 parallax; anything that moves reads `useReducedMotion()` and has a no-motion path (tests/reduced-motion.test.ts holds
@@ -62,6 +63,13 @@ Measured on the web export, synthetic case, with every storage write refused aft
 case log" with a recovery button, while the case log was readable. After: the error haptic plays (on a phone), and
 Today shows "Your last change to your case log was not saved on this phone. What was saved before is kept; try again,
 and if it keeps failing, free some storage on the phone." The case log stays readable and writable. 0 page errors.
+
+Y-12 (118th run) used React Native's own Animated, already in the bundle, not Reanimated, which nothing imports yet and
+which would add to the start-up bundle for one fade. Measured on the web export (Playwright, synthetic case): the
+Saved notice's opacity at first sight 0.11 and 1 after 400 ms with motion on; 1 and 1 with Reduce Motion (before Y-12:
+1 at first sight, no fade). `useReducedMotion` now remembers the answer, so a component mounted after the first one
+starts with the known setting (before, every new component started at "reduced", so an entrance could never animate).
+Notices already on a screen when it opens do not fade (principle 1).
 
 ## 5. Open
 

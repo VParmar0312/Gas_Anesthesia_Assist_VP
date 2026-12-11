@@ -8,6 +8,7 @@ import React, { useState } from "react";
 import { Text, View } from "react-native";
 import {
   Accordion,
+  Appear,
   AsyncButton,
   Button,
   Card,
@@ -50,6 +51,7 @@ export default function Catalogue() {
   const [number, setNumber] = useState("12");
   const [query, setQuery] = useState("");
   const [slider, setSlider] = useState(5);
+  const [shown, setShown] = useState(false);
   return (
     <Screen
       title="Components"
@@ -174,6 +176,22 @@ export default function Catalogue() {
       <Notice>A notice: something to know before going on.</Notice>
       <Notice error>An error notice: what went wrong and what to do next.</Notice>
       <EmptyState title="Nothing here yet" detail="An empty state says what will appear and how to add it." />
+      <Button
+        title={shown ? "Hide the tap answers" : "Show the tap answers"}
+        subtle
+        expanded={shown}
+        onPress={() => setShown(!shown)}
+      />
+      {shown && (
+        <>
+          <Notice appear>A notice that answers a tap fades in over 160 ms (not with Reduce Motion).</Notice>
+          <Appear>
+            <Card>
+              <Txt>Any content that appears after a tap can use the same fade.</Txt>
+            </Card>
+          </Appear>
+        </>
+      )}
 
       <Heading>Rows</Heading>
       {(["tool", "drug"] as const).map((kind) => {
