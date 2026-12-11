@@ -46,3 +46,8 @@ test("stack screens: Back and Crisis share the top row; a crisis protocol has no
   assert.equal((ui.match(/title="‹ Back"/g) ?? []).length, 1, "one Back button, in the top row");
   assert.match(read("app/(tabs)/or/crisis/[protocolId].tsx"), /<Screen title=\{entry\.title\} back crisis=\{false\}>/);
 });
+
+test("Y-03f: Today's tagline shows only while the first-run question is open", () => {
+  const today = read("app/(tabs)/today/index.tsx");
+  assert.match(today, /subtitle=\{loaded && !p\.use \? "Anesthesia reference, thoughtfully within reach\." : undefined\}/);
+});
