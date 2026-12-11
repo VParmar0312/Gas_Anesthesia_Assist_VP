@@ -1,0 +1,52 @@
+CPU throttle 4x, 393x852, clean phone, synthetic cases; page errors: 0
+PASS  Crisis (MH) from /today: 2 taps (budget 2), app 390 ms, human ≈ 5.1 s · /or/crisis/mh
+      "OR: your case now, crisis protocols and tools" → "MH, crisis: Malignant hyperthermia"
+PASS  Crisis (MH) from /plan: 2 taps (budget 2), app 494 ms, human ≈ 5.1 s · /or/crisis/mh
+      "OR: your case now, crisis protocols and tools" → "MH, crisis: Malignant hyperthermia"
+PASS  Crisis (MH) from /log: 2 taps (budget 2), app 315 ms, human ≈ 5.1 s · /or/crisis/mh
+      "OR: your case now, crisis protocols and tools" → "MH, crisis: Malignant hyperthermia"
+PASS  Crisis (MH) from /library: 2 taps (budget 2), app 519 ms, human ≈ 5.1 s · /or/crisis/mh
+      "OR: your case now, crisis protocols and tools" → "MH, crisis: Malignant hyperthermia"
+PASS  Crisis (MH) from /or/tools: 2 taps (budget 2), app 351 ms, human ≈ 5.1 s · /or/crisis/mh
+      "OR: your case now, crisis protocols and tools" → "MH, crisis: Malignant hyperthermia"
+PASS  Crisis (MH) from /case/new: 2 taps (budget 2), app 335 ms, human ≈ 5.1 s · /or/crisis/mh
+      "Crisis" → "MH, crisis: Malignant hyperthermia"
+PASS  Crisis (MH) from /library/drug-1: 2 taps (budget 2), app 397 ms, human ≈ 5.1 s · /or/crisis/mh
+      "Crisis" → "MH, crisis: Malignant hyperthermia"
+PASS  Crisis (MH) from /library/setup-lap-chole: 2 taps (budget 2), app 308 ms, human ≈ 5.1 s · /or/crisis/mh
+      "Crisis" → "MH, crisis: Malignant hyperthermia"
+PASS  Crisis (MH) from /tool/apfel: 2 taps (budget 2), app 378 ms, human ≈ 5.1 s · /or/crisis/mh
+      "Crisis" → "MH, crisis: Malignant hyperthermia"
+PASS  Crisis (MH) from /board: 2 taps (budget 2), app 311 ms, human ≈ 5.1 s · /or/crisis/mh
+      "Crisis" → "MH, crisis: Malignant hyperthermia"
+PASS  Crisis (MH) from /weekly-review: 2 taps (budget 2), app 331 ms, human ≈ 5.1 s · /or/crisis/mh
+      "Crisis" → "MH, crisis: Malignant hyperthermia"
+PASS  Crisis (MH) from /my-checklists: 2 taps (budget 2), app 307 ms, human ≈ 5.1 s · /or/crisis/mh
+      "Crisis" → "MH, crisis: Malignant hyperthermia"
+PASS  Crisis (MH) from /account: 2 taps (budget 2), app 334 ms, human ≈ 5.1 s · /or/crisis/mh
+      "Crisis" → "MH, crisis: Malignant hyperthermia"
+PASS  Crisis (MH) from /log/new-case: 2 taps (budget 2), app 358 ms, human ≈ 5.1 s · /or/crisis/mh
+      "OR: your case now, crisis protocols and tools" → "MH, crisis: Malignant hyperthermia"
+PASS  Crisis (MH) from v1 Calculators (from OR): 2 taps (budget 2), app 391 ms, human ≈ 5.1 s · /or/crisis/mh
+      "Go back" → "MH, crisis: Malignant hyperthermia"
+PASS  Crisis (MH) from v1 Pediatric sizing (from OR): 2 taps (budget 2), app 391 ms, human ≈ 5.1 s · /or/crisis/mh
+      "Go back" → "MH, crisis: Malignant hyperthermia"
+PASS  Crisis (MH) from v1 Airway assessment (from OR): 2 taps (budget 2), app 319 ms, human ≈ 5.1 s · /or/crisis/mh
+      "Go back" → "MH, crisis: Malignant hyperthermia"
+PASS  Crisis (MH) from v1 Crisis protocols (from OR): 2 taps (budget 2), app 332 ms, human ≈ 5.1 s · /or/crisis/mh
+      "Go back" → "MH, crisis: Malignant hyperthermia"
+MISS  Crisis (MH) from v1 Drug reference (from OR, All tools): 3 taps (budget 2), app 837 ms, human ≈ 7.7 s · /or/crisis/mh
+      "Go back" → "OR: your case now, crisis protocols and tools" → "MH, crisis: Malignant hyperthermia"
+MISS  Log from a template (first case) from Today: 5 taps (budget 2) + 18 chars, app 1073 ms, human ≈ 17.8 s · Saved notice shown
+      "Log a case" → "Labor epidural" → type 7 chars → type 11 chars → "Save case"
+MISS  Log from a template (second case) from Today: 3 taps (budget 2), app 962 ms, human ≈ 7.7 s · Saved notice shown
+      "Log a case" → "Labor epidural" → "Save case"
+PASS  Repeat last (tap, check, Save) from Today: 2 taps (budget 2), app 732 ms, human ≈ 5.1 s · Saved notice shown
+      "Repeat last" → "Save case"
+PASS  Repeat last (press and hold) from Today: 1 taps (budget 2), app 946 ms, human ≈ 2.6 s · Logged notice with Undo
+      hold "Repeat last"
+PASS  Next case's preparation page from Today: 1 taps (budget 1), app 192 ms, human ≈ 2.6 s · /case/<id>
+      "Tomorrow · Laparoscopic cholecystectomy"
+PASS  Pediatric sizing for 14 kg from Today: 3 taps (budget 2) + 2 chars, app 1596 ms, human ≈ 8.2 s · 2 taps to the screen, then 1 tap and 2 characters for the weight
+      "OR: your case now, crisis protocols and tools" → "Pediatric sizing" → "Type a value" → type 2 chars
+25 flows, 22 within budget, 3 over

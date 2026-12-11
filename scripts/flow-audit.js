@@ -1,0 +1,220 @@
+#!/usr/bin/env node
+/**
+ * Y-04: walk the IA §4 tap budgets (ops/design/IA.md) on the web export and count the taps and the time each flow
+ * takes, as a resident would do it, from a clean phone. Every tap goes through `tap()`, which counts it; typing a value
+ * is counted apart. Time is the app's own response time from the first tap to the result on screen (CPU throttled), and
+ * a human estimate from the keystroke-level model (Card, Moran and Newell 1980: point and tap 1.2 s, think 1.35 s per
+ * decision, typing 0.28 s per character for an average typist), so "≤ 10 s" can be checked without a stopwatch.
+ *
+ * Synthetic only: the case titles are made-up procedure names; nothing leaves the browser.
+ * Filing on ACGME (2 taps after the match card) needs the ACGME web view and is device-only (D-13).
+ *
+ *   node scripts/flow-audit.js expo/dist [--throttle 4] [--json out.json]
+ */
+const { chromium } = require("playwright");
+const http = require("http");
+const fs = require("fs");
+const path = require("path");
+
+const dist = process.argv[2] || "expo/dist";
+const opt = (k, d) => {
+  const i = process.argv.indexOf(`--${k}`);
+  return i > 0 ? process.argv[i + 1] : d;
+};
+const throttle = Number(opt("throttle", "4"));
+const jsonOut = opt("json", null);
+
+const KLM = { tap: 1.2, think: 1.35, char: 0.28 };
+const TAB_OR = "OR: your case now, crisis protocols and tools";
+
+/**
+ * Screens a crisis can start from: the five tabs and the stack screens a resident sits on during a case. `via` taps
+ * (not counted) reach a screen the way the app does, so the stack and its back button are as on the phone; a deep link
+ * straight into a stack screen has no history behind it.
+ */
+const CRISIS_FROM = [
+  { route: "/today" }, { route: "/plan" }, { route: "/log" }, { route: "/library" },
+  { route: "/or", via: ["All tools"], name: "/or/tools" },
+  { route: "/case/new" }, { route: "/library/drug-1" }, { route: "/library/setup-lap-chole" }, { route: "/tool/apfel" },
+  { route: "/board" }, { route: "/weekly-review" }, { route: "/my-checklists" }, { route: "/account" },
+  { route: "/log/new-case" },
+  { route: "/or", via: ["Calculators"], name: "v1 Calculators (from OR)" },
+  { route: "/or", via: ["Pediatric sizing"], name: "v1 Pediatric sizing (from OR)" },
+  { route: "/or", via: ["Airway assessment"], name: "v1 Airway assessment (from OR)" },
+  { route: "/or", via: ["Crisis protocols (v1)"], name: "v1 Crisis protocols (from OR)" },
+  { route: "/or", via: ["All tools", "Drug reference"], name: "v1 Drug reference (from OR, All tools)" },
+];
+
+const server = http
+  .createServer((q, r) => {
+    let f = path.join(dist, decodeURIComponent(q.url.split("?")[0]));
+    if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) {
+      const h = f + ".html";
+      f = fs.existsSync(h) ? h : path.join(dist, "index.html");
+    }
+    fs.createReadStream(f).pipe(r);
+  })
+  .listen(0, async () => {
+    const base = `http://localhost:${server.address().port}`;
+    const browser = await chromium.launch();
+    const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 1 });
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message.slice(0, 120)));
+    const cdp = await ctx.newCDPSession(page);
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: throttle });
+
+    let flow;
+    const start = (name, budget) => (flow = { name, budget, taps: 0, typed: 0, decisions: 0, path: [], t0: 0, waited: 0 });
+    /** One counted tap on the first visible control with this accessible name (or text). */
+    const tap = async (name, { exact = true, hold = false } = {}) => {
+      // Any visible control with this name (screens left in the stack stay in the DOM, hidden); waiting on the union
+      // lets a screen that is still opening finish before the tap.
+      const el = ["button", "tab", "link"]
+        .map((role) => page.getByRole(role, { name, exact }))
+        .concat([page.getByLabel(name, { exact }), page.getByText(name, { exact })])
+        .reduce((a, b) => a.or(b))
+        .filter({ visible: true })
+        .first();
+      await el.waitFor({ state: "visible", timeout: 8000 });
+      if (!flow.t0) flow.t0 = Date.now();
+      if (hold) {
+        const box = await el.boundingBox();
+        await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+        await page.mouse.down();
+        await page.waitForTimeout(800);
+        await page.mouse.up();
+      } else await el.click();
+      flow.taps += 1;
+      flow.decisions += 1;
+      flow.path.push(hold ? `hold "${name}"` : `"${name}"`);
+    };
+    const type = async (label, text) => {
+      let el = page.getByLabel(label, { exact: true });
+      if (!(await el.first().isVisible().catch(() => false))) el = page.getByPlaceholder(label);
+      el = el.first();
+      await el.fill(text);
+      flow.typed += text.length;
+      flow.path.push(`type ${text.length} chars`);
+    };
+    const results = [];
+    const finish = async (ok, detail) => {
+      const ms = flow.t0 ? Date.now() - flow.t0 - flow.waited : 0; // the script's own pauses taken out
+      const human = flow.taps * KLM.tap + flow.decisions * KLM.think + flow.typed * KLM.char;
+      results.push({
+        flow: flow.name, budget: flow.budget, taps: flow.taps, typedChars: flow.typed, appMs: ms,
+        humanS: Math.round(human * 10) / 10, ok, detail, path: flow.path.join(" → "),
+      });
+    };
+    const go = async (route) => {
+      await page.goto(base + route, { waitUntil: "networkidle" });
+      await page.waitForTimeout(300);
+    };
+    const visible = (text) =>
+      page.getByText(text, { exact: false }).filter({ visible: true }).first().isVisible().catch(() => false);
+
+    // One-time question on a clean phone ("How will you use Gas?"): answered before the flows, not counted.
+    await go("/today");
+    if (await visible("How will you use Gas?")) await page.getByText("Skip", { exact: true }).click();
+
+    // 1. Crisis protocol from any screen: OR tab or the header's Crisis button, then the protocol.
+    const MH = "MH, crisis: Malignant hyperthermia";
+    const seen = (n) =>
+      page.getByLabel(n, { exact: false }).or(page.getByRole("button", { name: n, exact: true }))
+        .filter({ visible: true }).first().isVisible().catch(() => false);
+    for (const from of CRISIS_FROM) {
+      await go(from.route);
+      for (const v of from.via ?? []) {
+        await page.getByText(v, { exact: false }).filter({ visible: true }).first().click();
+        await page.waitForTimeout(600);
+      }
+      start(`Crisis (MH) from ${from.name ?? from.route}`, 2);
+      try {
+        // The shortest visible way, one tap at a time: the MH chip, the OR tab, the header's Crisis button, or back.
+        while (flow.taps < 4 && !/crisis\/(mh|malignant-hyperthermia)$/.test(page.url())) {
+          await page.getByLabel(TAB_OR).or(page.getByRole("button", { name: "Crisis", exact: true }))
+            .or(page.getByLabel("Go back")).or(page.getByLabel(MH, { exact: false })).filter({ visible: true }).first()
+            .waitFor({ timeout: 8000 }).catch(() => {});
+          if (await seen(MH)) await tap(MH, { exact: false });
+          else if (await seen(TAB_OR)) await tap(TAB_OR);
+          else if (await seen("Crisis")) await tap("Crisis");
+          else await tap("Go back");
+          await page.waitForTimeout(400);
+          flow.waited += 400;
+        }
+        await page.waitForURL(/crisis\/(mh|malignant-hyperthermia)$/, { timeout: 8000 });
+        await finish(flow.taps <= 2, page.url().replace(base, ""));
+      } catch (e) {
+        await finish(false, `no route: ${String(e.message).split("\n")[0].slice(0, 80)}`);
+      }
+    }
+
+    // 2. Log a routine case from a template, from Today. First case of a clean phone, then a second one.
+    for (const n of ["first case", "second case"]) {
+      await go("/today");
+      start(`Log from a template (${n}) from Today`, 2);
+      await tap("Log a case");
+      await tap("Labor epidural");
+      // A clean phone asks for site and attending once (typed, as on the resident's ACGME list).
+      for (const [label, value] of [["Site (as on your ACGME list)", "Main OR"], ["Attending (as on your ACGME list)", "Attending A"]])
+        if (await page.getByLabel(label, { exact: true }).first().isVisible().catch(() => false)) {
+          flow.taps += 1;
+          flow.decisions += 1;
+          await type(label, value);
+        }
+      await tap("Save case");
+      const ok = await page.getByText(/^Saved /).filter({ visible: true }).first().waitFor({ timeout: 8000 }).then(() => true, () => false);
+      await finish(ok && flow.taps <= 2, ok ? "Saved notice shown" : "no Saved notice");
+    }
+
+    // 3. Log the last case again from Today: tap (check the copy, Save) and press-and-hold (logs at once).
+    await go("/today");
+    start("Repeat last (tap, check, Save) from Today", 2);
+    await tap("Repeat last", { exact: false });
+    await tap("Save case");
+    let ok = await page.getByText(/^Saved /).filter({ visible: true }).first().waitFor({ timeout: 8000 }).then(() => true, () => false);
+    await finish(ok && flow.taps <= 2, ok ? "Saved notice shown" : "no Saved notice");
+    await go("/today");
+    start("Repeat last (press and hold) from Today", 2);
+    await tap("Repeat last", { exact: false, hold: true });
+    ok = await page.getByText(/^Logged /).filter({ visible: true }).first().waitFor({ timeout: 8000 }).then(() => true, () => false);
+    await finish(ok && flow.taps <= 2, ok ? "Logged notice with Undo" : "no Logged notice");
+
+    // 4. Preparation page for the next case, from Today (a case started for tomorrow first, not counted).
+    await go("/case/new");
+    await page.getByLabel("Case, board line or attending").or(page.getByPlaceholder("Case, board line or attending")).first().fill("Laparoscopic cholecystectomy");
+    await page.getByRole("button", { name: "When: Tomorrow" }).click();
+    await page.getByRole("button", { name: "Start the case" }).click();
+    await page.waitForURL(/\/case\/[^n]/, { timeout: 8000 }).catch(() => {});
+    await go("/today");
+    start("Next case's preparation page from Today", 1);
+    try {
+      await tap("Tomorrow · Laparoscopic cholecystectomy", { exact: false });
+      await page.waitForURL(/\/case\//, { timeout: 8000 });
+      await finish(flow.taps <= 1, page.url().replace(base, "").replace(/case\/.+/, "case/<id>"));
+    } catch (e) {
+      await finish(false, `no route: ${String(e.message).split("\n")[0].slice(0, 80)}`);
+    }
+
+    // 5. Pediatric sizing for a weight: OR tab, Pediatric sizing, then the weight (typed: one tap on "Type a value").
+    await go("/today");
+    start("Pediatric sizing for 14 kg from Today", 2);
+    await tap(TAB_OR);
+    await tap("Pediatric sizing", { exact: false });
+    const navTaps = flow.taps;
+    await tap("Type a value");
+    await type("Weight (kg)", "14");
+    ok = await visible("ETT Cuffed");
+    await finish(ok && navTaps <= 2, `${navTaps} taps to the screen, then 1 tap and 2 characters for the weight`);
+
+    console.log(`CPU throttle ${throttle}x, 393x852, clean phone, synthetic cases; page errors: ${errors.length}`);
+    for (const r of results)
+      console.log(
+        `${r.ok ? "PASS" : "MISS"}  ${r.flow}: ${r.taps} taps (budget ${r.budget})${r.typedChars ? ` + ${r.typedChars} chars` : ""}, app ${r.appMs} ms, human ≈ ${r.humanS} s · ${r.detail}\n      ${r.path}`,
+      );
+    const miss = results.filter((r) => !r.ok).length;
+    console.log(`${results.length} flows, ${results.length - miss} within budget, ${miss} over`);
+    if (jsonOut) fs.writeFileSync(jsonOut, JSON.stringify({ throttle, errors, results }, null, 1));
+    await browser.close();
+    server.close();
+  });
