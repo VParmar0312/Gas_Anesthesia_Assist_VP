@@ -17,11 +17,18 @@ eas build --platform ios --profile production --auto-submit
 ```
 
 **3. Update the AI case-builder** — only if you want the newest AI behaviour; the `production` build calls the
-`ahcrfvhhxblbvpfqkjov` (gas-dev) project, so deploy there:
+`ahcrfvhhxblbvpfqkjov` (gas-dev) project, so deploy there. Run it from the **repository root**, not from `expo/`: the
+function lives in `supabase/functions/case-build/` at the root. The first part of the line moves you there from
+anywhere inside the repository:
 
 ```bash
-supabase functions deploy case-build --project-ref ahcrfvhhxblbvpfqkjov --no-verify-jwt
+cd "$(git rev-parse --show-toplevel)" && supabase functions deploy case-build --project-ref ahcrfvhhxblbvpfqkjov --no-verify-jwt
 ```
+
+Two warnings are harmless: "`--project-ref` is deprecated" (it still works in this CLI version) and "Docker is not
+running" (the CLI then bundles the function on Supabase's servers). If you see "Entrypoint path does not exist", you
+were still in `expo/`. To confirm it worked: in the Supabase dashboard, gas-dev → Edge Functions → case-build, the
+version number goes up by one (it was 8 on 11 Dec 2026, carrying an older prompt than the repository's).
 
 **4. Install it.** On the iPhone: TestFlight → Gas → **Update**, then open Gas. Confirm you have the new build under
 **Today → Preferences, backups & about → About this build** (the commit there matches the latest on `main`; each
@@ -34,7 +41,7 @@ encryption. The current new screens to look at after updating are named in the l
 
 # Testing Gas between sessions, and sending feedback
 
-**For:** the owner. **Updated:** 11 Dec 2026 (119th run: added the copy-paste quick-redeploy block at the top).
+**For:** the owner. **Updated:** 11 Dec 2026 (120th run: step 3 runs from the repository root, X-01; 119th run: added the copy-paste quick-redeploy block at the top).
 Earlier: 6 Dec 2026 (68th run). **Rows:** B-03e–B-03h, R-04, M-09.
 
 There are three ways to see the newest work, from fastest to most realistic. Use the fast ones often and TestFlight

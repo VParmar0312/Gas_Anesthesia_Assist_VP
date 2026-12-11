@@ -32,6 +32,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | Y. Design audit and overhaul | 25 | 41 | In progress |
 | Z. Final comprehensive review (Claude Fable) | 1 | 4 | In progress |
 | P. Plugin-assisted audits (Claude Code plugins) | 2 | 9 | In progress; 1 blocked |
+| X. Multi-model workflow and 3.0 planning | 1 | 10 | In progress |
 
 **Next row:** Phase B, row "B-15 Component library" (in progress)
 
@@ -948,6 +949,26 @@ skill overrides `ops/DECISIONS.md`. Prompt for the first run: `ops/prompts/PLUGI
 | R-2027-01 Monthly loop | todo |  | As above |
 | R-2027-02 Monthly loop | todo |  | As above |
 | R-04 Owner feedback inbox: GitHub issue form, read at every session start | done | 1811fd3; .github/ISSUE_TEMPLATE/feedback.yml; label 'feedback' created; AGENTS.md Part 1 rule | Owner, 6 Dec 2026: wants a high-quality feedback system between sessions. Issue form `.github/ISSUE_TEMPLATE/feedback.yml` (screen, build commit, what happened, expected, priority, screenshot), label `feedback`; sessions read open feedback issues opened by the owner at start, turn each into a ledger row, and close it with the commit The form appears on GitHub once main holds it (fast-forwarded this run) |
+
+### Phase X. Multi-model workflow and 3.0 planning
+
+Owner, 11 Dec 2026 (120th run): Gas 3.0 will be planned and built by two strong coding models used in turn (Claude,
+Codex or Gemini): when one service hits its rate limit the owner switches to the other, and each model picks the work
+it suits. These rows make a switch cost minutes, not a re-read, and give a 3.0 plan a defined way into this ledger.
+Guide: `ops/guides/MULTI-MODEL.md`.
+
+| Item | Status | Evidence | Notes |
+|---|---|---|---|
+| X-01 Redeploy step in the TestFlight guide runs from the right folder | done | ops/guides/TESTFLIGHT-LOOP.md step 3; gas-dev case-build v8 checked with the connector: index.ts, request.ts, meter.ts, charge.ts match the repository, caseBuild.json, deidentify.ts and clinicalWords.ts are older | Owner, 11 Dec: `supabase functions deploy case-build` failed with "Entrypoint path does not exist … supabase/functions/case-build/index.ts" because the guide left the shell in `expo/`; the function lives at the repository root. Also say the `--project-ref` deprecation and "Docker is not running" warnings are harmless Owner reruns step 3 from the repository root |
+| X-02 Pointer files for every agent tool | todo |  | Codex and Cursor read `AGENTS.md` directly; Claude reads `CLAUDE.md`; Gemini CLI reads `GEMINI.md`. Add `GEMINI.md` (one pointer line plus Gemini-only notes, AGENTS.md §7) |
+| X-03 Baton file: one screen of live state for a mid-run switch | todo |  | `ops/BATON.md`: who holds it, branch and last pushed commit, the row in hand and its next step, uncommitted intentions, last commit the next model has reviewed. Updated before every push; read first after a switch. Rule in AGENTS.md Part 1 |
+| X-04 Owner's switching guide with a copy-paste prompt per tool | todo |  | `ops/guides/MULTI-MODEL.md`: when to switch, the hand-over and pick-up prompts for Claude Code, Codex and Gemini CLI, how work is divided, what never changes between tools |
+| X-05 Cross-model review on every pick-up | todo |  | The incoming model first reviews the outgoing model's commits since the baton's "last reviewed" commit (diff only, bounded); findings become rows. A second model catching the first's errors is the main gain of two models |
+| X-06 3.0 planning folder and intake format | todo |  | `ops/v3/`: README (how a plan becomes ledger rows and decisions), `PLAN-INBOX/` (one file per plan, named date-model-topic), `ROADMAP.md` (the merged roadmap the owner approves) |
+| X-07 Planner brief generated from the repository | todo |  | `scripts/state_brief.py` writes `ops/v3/STATE-OF-2.0.md`: phase totals, open, in-progress and blocked rows, owner items, routes and content counts, test count. A planner starts from facts, not from the 600-line handoff |
+| X-08 Intake prompt: a plan in the inbox becomes ledger rows | todo |  | `ops/prompts/V3-INTAKE.md`: checks a plan against DECISIONS (never re-ask), turns accepted items into a new phase table per LEDGER-SPEC, owner questions into OWNER-REVIEW; plan session only, no code (studio rules §8) |
+| X-09 Shorter handoff: run history moves to a run log | todo |  | `ops/HANDOFF.md` is 644 lines, about 270 of them per-run history; move that history verbatim to `ops/RUNLOG.md` so a switching model reads the state, checks and lessons only. Measure lines before and after |
+| X-10 Studio kit proposal: GEMINI.md and BATON.md for every repository | todo |  | studio-hq `standards/` changes are owner decisions; write the proposal in studio-hq OWNER-QUEUE (this repository's OWNER-REVIEW too) |
 
 ### Phase K. Further ideation (evaluate and rank)
 
