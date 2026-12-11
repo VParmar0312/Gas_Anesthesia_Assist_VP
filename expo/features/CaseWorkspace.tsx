@@ -8,7 +8,9 @@
  * the case names (W-21), notes (W-19) and "Case done · log it" with the owed fields asked in place (W-18).
  */
 import { caseMeasures, caseToolLinks, prefillFor } from "../content/caseSizing";
+import * as Clipboard from "expo-clipboard";
 import { itemBasis } from "../content/caseBasis";
+import { planNote } from "../content/planNote";
 import {
   caseRiskScores,
   caseToolExtras,
@@ -244,6 +246,7 @@ export function CaseBody({
       <CaseSuggestions c={c} />
       <CaseCalculators c={c} />
       <CaseRiskScores c={c} />
+      <CasePlanNote key={`plannote-${c.id}`} c={c} />
       <CaseNotes key={`notes-${c.id}`} c={c} staff={staff} />
       <FinishCase c={c} />
 
@@ -418,6 +421,54 @@ function CaseSuggestions({ c }: { c: GasCase }) {
           }
         />
       ))}
+    </>
+  );
+}
+
+/**
+ * E-28: the anesthetic plan note from the case's own entries, edited here before it is copied. Edits are not stored:
+ * the case keeps its plan, and "Start over" rebuilds the note from it.
+ */
+function CasePlanNote({ c }: { c: GasCase }) {
+  const built = planNote(c);
+  const [text, setText] = useState(built);
+  const [copied, setCopied] = useState(false);
+  if (!built) return null;
+  return (
+    <>
+      <Heading>Plan note</Heading>
+      <Txt muted size={14}>
+        {
+          "From this case’s plan and ACGME fields. Edit it, then copy it where you need it."
+        }
+      </Txt>
+      <Field
+        label="Plan note"
+        value={text}
+        onChange={(v) => {
+          setText(v);
+          setCopied(false);
+        }}
+        multiline
+      />
+      <Button
+        title={copied ? "Copied" : "Copy note"}
+        onPress={() =>
+          void Clipboard.setStringAsync(text)
+            .then(() => setCopied(true))
+            .catch(() => setCopied(false))
+        }
+      />
+      {text !== built ? (
+        <Button
+          subtle
+          title="Start over from the case"
+          onPress={() => {
+            setText(built);
+            setCopied(false);
+          }}
+        />
+      ) : null}
     </>
   );
 }

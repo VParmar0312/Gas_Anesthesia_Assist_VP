@@ -1,0 +1,80 @@
+/**
+ * E-28 (D-22): an anesthetic plan note from what the case already holds, on the phone, by rules: the ACGME draft
+ * (procedure, age band, ASA, anesthetic, airway, access, monitoring) and the plan form's sections (induction,
+ * maintenance, emergence, pain, PONV, destination). Every line restates the resident's own entries; Gas adds no clinical
+ * advice, and a line with nothing behind it is left out. The resident edits it before copying it anywhere. The case's
+ * text is de-identified before it is kept (D-07), so the note holds no identifier unless the resident types one in.
+ */
+import type { GasCase } from "./caseWorkspace";
+import type { PlanSectionId } from "./planForm";
+
+const joinNonEmpty = (xs: (string | undefined | null | false)[], sep = "; ") =>
+  xs
+    .filter((x): x is string => typeof x === "string" && x.trim().length > 0)
+    .map((x) => x.trim())
+    .join(sep);
+
+/** A plan-form section as one phrase: its chips, then its typed lines. */
+function section(c: GasCase, id: PlanSectionId): string {
+  const f = c.planForm;
+  if (!f) return "";
+  const lines = (f.notes[id] ?? "")
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l.length >= 2);
+  // The chips the resident chose (form.chips), as planFormLines reads them, then their typed lines.
+  return joinNonEmpty([(f.chips[id] ?? []).join(", "), ...lines]);
+}
+
+export function planNote(c: GasCase): string {
+  const d = c.draft;
+  const p = d.kind === "procedure" ? d : undefined;
+  const asa = p ? `ASA ${p.asa}${p.emergency ? "E" : ""}` : "";
+  const out: [string, string][] = [
+    [
+      "Summary",
+      joinNonEmpty([d.procedure, d.ageBand, asa, section(c, "patient")]),
+    ],
+    [
+      "Plan",
+      joinNonEmpty([
+        p?.anesthesia.join(" + "),
+        section(c, "induction") && `induction: ${section(c, "induction")}`,
+        section(c, "maintenance") &&
+          `maintenance: ${section(c, "maintenance")}`,
+      ]),
+    ],
+    [
+      "Airway",
+      joinNonEmpty([
+        p?.airwayTechniques.join(", "),
+        p && p.difficultAirway !== "None"
+          ? `difficult airway ${p.difficultAirway.toLowerCase()}`
+          : "",
+      ]),
+    ],
+    [
+      "Lines and monitoring",
+      joinNonEmpty([p?.vascularAccess.join(", "), p?.monitoring.join(", ")]),
+    ],
+    ["Analgesia", section(c, "pain")],
+    ["PONV", section(c, "ponv")],
+    ["Emergence", section(c, "emergence")],
+    ["Disposition", section(c, "destination")],
+    // A pasted or dictated plan has no sections: its own lines, as the case keeps them, close the note.
+    [
+      "As written",
+      c.planForm
+        ? ""
+        : joinNonEmpty(
+            c.checklist
+              .filter((i) => i.from === "plan" && !i.suggested)
+              .map((i) => i.text),
+          ),
+    ],
+  ];
+  return out
+    .filter(([, v]) => v)
+    .map(([k, v]) => `${k}: ${v}`)
+    .join("\n");
+}
