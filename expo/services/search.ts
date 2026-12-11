@@ -55,7 +55,13 @@ function score(q: string, title: string, aliases: string[], text: string) {
               ? 30
               : 0;
 }
-export function searchEntries(entries: Entry[], query: string, kind = "all") {
+/** `notes` (B-31): the resident's own note text by entry id, searched with the summary. */
+export function searchEntries(
+  entries: Entry[],
+  query: string,
+  kind = "all",
+  notes: Record<string, string> = {},
+) {
   const q = normalize(query);
   return entries
     .filter((e) => kind === "all" || e.kind === kind)
@@ -65,7 +71,9 @@ export function searchEntries(entries: Entry[], query: string, kind = "all") {
         q,
         normalize(e.title),
         e.aliases.map(normalize),
-        normalize(`${e.title} ${e.summary} ${e.aliases.join(" ")}`),
+        normalize(
+          `${e.title} ${e.summary} ${e.aliases.join(" ")} ${notes[e.id] ?? ""}`,
+        ),
       ),
     }))
     .filter((x) => x.score > 0)

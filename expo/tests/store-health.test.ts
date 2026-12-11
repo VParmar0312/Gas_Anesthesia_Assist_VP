@@ -17,7 +17,7 @@ test("B-20a: every Store in services/data.ts is listed once in allStores", () =>
   const made = [...src.matchAll(/export const (\w+) = new Store</g)].map((m) => m[1]).sort();
   const list = src.slice(src.indexOf("export const allStores"));
   const listed = [...list.matchAll(/store: (\w+) \}/g)].map((m) => m[1]).sort();
-  assert.equal(made.length, 24);
+  assert.equal(made.length, 25); // 25th: entryNoteStore (B-31)
   assert.deepEqual(listed, made);
   const names = [...list.matchAll(/name: "([^"]+)"/g)].map((m) => m[1]);
   assert.equal(new Set(names).size, names.length, "names are unique");

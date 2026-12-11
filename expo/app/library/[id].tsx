@@ -34,6 +34,7 @@ import type { Tone, TypeSize } from "../../constants/theme";
 import { sectionStyle } from "../../content/sectionStyle";
 import { View } from "react-native";
 import { asPoint, bodyLines, keyPoints } from "../../content/bodyLines";
+import { EntryNoteCard } from "../../features/EntryNote";
 
 /**
  * W-14: a body shows as its lines (content/bodyLines.ts), each with a gap, so no line runs into the next; doses and
@@ -126,6 +127,8 @@ export default function Detail() {
           action={() => toggleFavorite(entry.id)}
         />
       )}
+      {/* B-31: the resident's own note on this page. */}
+      <EntryNoteCard key={`note-${entry.id}`} entryId={entry.id} />
       {/* M-11: setup pages offer Quick (summary, checklist, tools) and In-depth (sources and every Jaffe section);
           Y-03: every library page uses the same name and words. */}
       <Choice

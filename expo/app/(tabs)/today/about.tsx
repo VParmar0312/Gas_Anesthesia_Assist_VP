@@ -24,6 +24,7 @@ import {
   Preferences,
   workspaceStore,
   myChecklistStore,
+  entryNoteStore,
   attendingPrefsStore,
   drugSetStore,
   planTemplateStore,
@@ -233,6 +234,7 @@ function SettingsForm() {
             drugSetStore.load(),
             planTemplateStore.load(),
             phraseStore.load(),
+            entryNoteStore.load(),
           ]);
           for (const st of [
             workspaceStore,
@@ -241,6 +243,7 @@ function SettingsForm() {
             drugSetStore,
             planTemplateStore,
             phraseStore,
+            entryNoteStore,
           ])
             if (st.snapshot().error)
               throw Error(
@@ -256,6 +259,7 @@ function SettingsForm() {
               drugSetStore.snapshot().data,
               planTemplateStore.snapshot().data,
               phraseStore.snapshot().data,
+              entryNoteStore.snapshot().data,
             ),
           );
         }}
@@ -321,8 +325,14 @@ function SettingsForm() {
                 ph = m;
                 return m.merged;
               });
+              let n = { added: 0, kept: 0 };
+              await entryNoteStore.update((v) => {
+                const m = mergeById(v, b.entryNotes, (x) => x.entryId);
+                n = m;
+                return m.merged;
+              });
               setMessage(
-                `Cases: added ${c.added}, already here ${c.kept}. Checklists: added ${l.added}, already here ${l.kept}. Attending preferences: added ${p}. Drug sets: added ${d.added}, already here ${d.kept}. Plan templates: added ${t.added}, already here ${t.kept}. Phrases: added ${ph.added}, already here ${ph.kept}.`,
+                `Cases: added ${c.added}, already here ${c.kept}. Checklists: added ${l.added}, already here ${l.kept}. Attending preferences: added ${p}. Drug sets: added ${d.added}, already here ${d.kept}. Plan templates: added ${t.added}, already here ${t.kept}. Phrases: added ${ph.added}, already here ${ph.kept}. Notes: added ${n.added}, already here ${n.kept}.`,
               );
             }
             setRestore("");

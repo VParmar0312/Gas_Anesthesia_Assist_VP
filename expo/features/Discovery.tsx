@@ -16,7 +16,9 @@ import {
   recordSearch,
   acgmeCaseStore,
   workspaceStore,
+  entryNoteStore,
 } from "../services/data";
+import { noteText } from "../content/entryNotes";
 import {
   Screen,
   Choice,
@@ -198,15 +200,17 @@ export default function Discovery({
   // (best matches first), so rendering is bound by the page, not the catalog's 643 entries. Screen is a ScrollView,
   // where a nested FlatList would not virtualize, hence pages.
   const deferredQuery = useDeferredValue(query);
+  const { data: notes } = useStore(entryNoteStore);
+  const notesById = useMemo(() => noteText(notes), [notes]);
   const entries = useMemo(
     () =>
-      searchEntries(catalog, deferredQuery, kind).filter(
+      searchEntries(catalog, deferredQuery, kind, notesById).filter(
         (e) =>
           kind !== "drug" ||
           category === "All classes" ||
           e.summary === category,
       ),
-    [deferredQuery, kind, category],
+    [deferredQuery, kind, category, notesById],
   );
   // B-30: prepared cases (with their notes and plan) and logged cases match the same search. A logged case that came
   // from a prepared case (same random label) shows once, as the prepared case, which has its own page.
@@ -457,7 +461,9 @@ export default function Discovery({
           gap: 8,
         }}
       >
-        <Txt muted>{entries.length} references</Txt>
+        <Txt
+          muted
+        >{`${entries.length} reference${entries.length === 1 ? "" : "s"}`}</Txt>
         <Badge label="OFFLINE COLLECTION" />
       </View>
       {entries.slice(0, shown).map((e) => (

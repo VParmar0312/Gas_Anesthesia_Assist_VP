@@ -1,5 +1,6 @@
 import { AttendingPrefs, isAttendingPrefs } from "../content/attendingPrefs";
 import { isUseMode, type UseMode } from "../content/useModes";
+import { isEntryNotes, type EntryNote } from "../content/entryNotes";
 import { isTrash, Trashed } from "../content/acgme/trash";
 import { isTargets, Targets } from "../content/acgme/targets";
 import { isPlanned, PlannedCase } from "../content/acgme/board";
@@ -162,6 +163,13 @@ export const phraseStore = new Store<Phrase[]>(
   "gas:phrases:v1",
   [],
   isPhrases,
+);
+/** B-31: the resident's own notes on Library entries (de-identified; this phone only until Phase C sync). */
+export const entryNoteStore = new Store<EntryNote[]>(
+  AsyncStorage,
+  "gas:entry-notes:v1",
+  [],
+  isEntryNotes,
 );
 /** M-14: the resident's own checklists (de-identified text only; never patient data). */
 export const myChecklistStore = new Store<MyChecklist[]>(
@@ -359,6 +367,7 @@ export const allStores: { name: string; store: Store<unknown> }[] = [
   { name: "drug sets", store: drugSetStore },
   { name: "plan templates", store: planTemplateStore },
   { name: "saved phrases", store: phraseStore },
+  { name: "notes on references", store: entryNoteStore },
   { name: "AI suggestion consent", store: aiConsentStore },
   { name: "app lock", store: appLockStore },
   { name: "filing reminder", store: filingReminderStore },
