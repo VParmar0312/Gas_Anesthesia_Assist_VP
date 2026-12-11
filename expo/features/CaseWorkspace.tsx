@@ -7,9 +7,10 @@
  * D-55: the same body is the middle tab when a case is current (app/(tabs)/or/index.tsx), with the drugs and reading
  * the case names (W-21), notes (W-19) and "Case done · log it" with the owed fields asked in place (W-18).
  */
-import { caseMeasures, caseToolLinks, prefillFor } from "../content/caseSizing";
+import { caseMeasures, prefillFor } from "../content/caseSizing";
 import * as Clipboard from "expo-clipboard";
 import { itemBasis } from "../content/caseBasis";
+import { caseCalculatorLinks, casePrep } from "../content/casePrep";
 import { planNote } from "../content/planNote";
 import {
   caseRiskScores,
@@ -62,7 +63,11 @@ import {
   undoEvent,
   GasCase,
 } from "../content/caseWorkspace";
-import { prefsFor, savePref } from "../content/attendingPrefs";
+import {
+  prefsFor,
+  savePref,
+  type AttendingPrefs,
+} from "../content/attendingPrefs";
 import { knownValues, staffNames } from "../content/acgme/quickLog";
 import { AcgmeCase, AgeBand, ageBands } from "../content/acgme/caseModel";
 import { sectionStyle } from "../content/sectionStyle";
@@ -119,7 +124,6 @@ export function CaseBody({
   const save = (f: (x: GasCase) => GasCase) => saveCase(c.id, f);
   const phases = [...new Set(c.checklist.map((i) => i.phase))];
   const done = c.checklist.filter((i) => i.done).length;
-  const missing = owed(c);
   const attending = c.draft.attending.trim();
   const theirs = prefsFor(prefs, attending);
   const prefsOnCase =
@@ -132,9 +136,7 @@ export function CaseBody({
   return (
     <>
       {note ? <Notice>{note}</Notice> : null}
-      {missing.length ? (
-        <Notice>{`Still owed for ACGME: ${missing.join(", ")}`}</Notice>
-      ) : null}
+      <CasePrep c={c} prefs={prefs} />
       {theirs && !prefsOnCase ? (
         <AsyncButton
           title={`Add ${theirs.name}'s preferences (${theirs.items.length})`}
@@ -368,6 +370,27 @@ export function CaseBody({
  * changed, its questions (one tap answers), and calculators with its reason. Nothing shows without a build.
  */
 /** D-33a: ASA and the age band a board line did not give, asked before the case is logged. */
+/**
+ * E-30 (D-22): what is ready and what is left before the case, one line per part, from what is on the case now. Each
+ * line says "Done" or "To do" in words, not by colour alone (B-10).
+ */
+function CasePrep({ c, prefs }: { c: GasCase; prefs: AttendingPrefs[] }) {
+  const lines = casePrep(c, prefs);
+  const left = lines.filter((l) => !l.done).length;
+  return (
+    <>
+      <Heading>
+        {left ? `Before the case (${left} to do)` : "Before the case: ready"}
+      </Heading>
+      {lines.map((l) => (
+        <Txt key={l.id} size={14} muted={l.done}>
+          {`${l.done ? "✓ Done" : "○ To do"} · ${l.text}`}
+        </Txt>
+      ))}
+    </>
+  );
+}
+
 function BoardAsks({ c }: { c: GasCase }) {
   const asks = (c.asks ?? []).filter((a) => a.board);
   if (!asks.length) return null;
@@ -561,26 +584,8 @@ function CaseRiskScores({ c }: { c: GasCase }) {
 /** W-06: calculators that take this case's weight or height, opened with them filled in. */
 function CaseCalculators({ c }: { c: GasCase }) {
   const router = useRouter();
-  const m = caseMeasures(c);
-  // E-16: some tools also take the sex, creatinine, hemoglobin or hematocrit the plan states.
-  const extras = caseToolExtras(c);
-  const links = caseToolLinks(m).map((l) => {
-    const x = extras[l.toolId as keyof typeof extras];
-    return x ? { ...l, params: { ...l.params, ...x.params } } : l;
-  });
-  for (const [id, x] of Object.entries(extras)) {
-    const tool = toolDefinitions.find((t) => t.id === id);
-    if (tool && x && !links.some((l) => l.toolId === id))
-      links.push({ toolId: id, title: tool.title, params: x.params });
-  }
-  const evidence = [
-    ...m.evidence,
-    ...Object.values(extras).flatMap((x) => x.evidence),
-  ].filter(
-    // One quote per phrase: "67 yo F" is dropped when "67 yo F for lap chole" is also quoted.
-    (e, i, all) =>
-      all.indexOf(e) === i && !all.some((o) => o !== e && o.includes(e)),
-  );
+  // W-06, E-16: weight, height, sex, creatinine, hemoglobin and hematocrit from the case (content/casePrep.ts).
+  const { links, evidence } = caseCalculatorLinks(c);
   return (
     <>
       <Heading>Calculators for this case</Heading>
