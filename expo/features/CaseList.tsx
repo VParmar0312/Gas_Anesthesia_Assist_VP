@@ -22,7 +22,8 @@ import {
 } from "../content/acgme/trash";
 import { summary } from "./QuickLog";
 
-export default function CaseList() {
+/** `acgme` false (a student, B-18a): no filing buttons; the cases stay a personal log. */
+export default function CaseList({ acgme = true }: { acgme?: boolean }) {
   const cases = useStore(acgmeCaseStore);
   const trash = useStore(trashStore);
   const filing = useStore(filingStore);
@@ -72,7 +73,7 @@ export default function CaseList() {
           <Button title="Undo" subtle onPress={() => void restore(removed)} />
         </Card>
       )}
-      {ready.length > 0 && (
+      {acgme && ready.length > 0 && (
         <Button
           title={`File ready cases on ACGME (${ready.length})`}
           onPress={() => router.push(`/file/${ready[0].caseId}`)}
@@ -107,8 +108,13 @@ export default function CaseList() {
             >{`${c.site || "Site not set"} · ${c.attending || "Attending not set"}`}</Txt>
             {(() => {
               const st = filing.data[c.caseId]?.status;
+              if (!acgme) return null;
               if (st === "filed")
-                return <Txt muted size={13}>Filed on ACGME</Txt>;
+                return (
+                  <Txt muted size={13}>
+                    Filed on ACGME
+                  </Txt>
+                );
               return (
                 <Button
                   title={

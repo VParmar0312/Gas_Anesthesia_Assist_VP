@@ -4,27 +4,51 @@
  */
 import React, { useState } from "react";
 import { useRouter } from "expo-router";
-import { AsyncButton, Button, Card, Choice, Field, Txt } from "../components/ui";
+import {
+  AsyncButton,
+  Button,
+  Card,
+  Choice,
+  Field,
+  Txt,
+} from "../components/ui";
 import { preferencesStore, useStore } from "../services/data";
-import { residencyAnswer, validResidencyStart } from "../content/onboarding";
+import {
+  residencyAnswer,
+  roleLabel,
+  validResidencyStart,
+} from "../content/onboarding";
 
 export function ResidencyForm({ onSaved }: { onSaved?: () => void }) {
   const [start, setStart] = useState("");
   const [length, setLength] = useState("3 years");
   return (
     <>
-      <Field label="Residency start (YYYY-MM-DD)" value={start} onChange={setStart} />
-      <Choice label="Program length" options={["3 years", "4 years"]} value={length} onChange={setLength} />
+      <Field
+        label="Residency start (YYYY-MM-DD)"
+        value={start}
+        onChange={setStart}
+      />
+      <Choice
+        label="Program length"
+        options={["3 years", "4 years"]}
+        value={length}
+        onChange={setLength}
+      />
       {start.trim() !== "" && !validResidencyStart(start) && (
         <Txt muted size={13}>
-          Use a real date that has already passed, written as year-month-day, for example 2026-07-01.
+          Use a real date that has already passed, written as year-month-day,
+          for example 2026-07-01.
         </Txt>
       )}
       {validResidencyStart(start) ? (
         <AsyncButton
           title="Save"
           action={async () => {
-            await preferencesStore.update((v) => ({ ...v, ...residencyAnswer(start, length) }));
+            await preferencesStore.update((v) => ({
+              ...v,
+              ...residencyAnswer(start, length),
+            }));
             onSaved?.();
           }}
         />
@@ -38,30 +62,47 @@ export function ResidencyForm({ onSaved }: { onSaved?: () => void }) {
 export function TrainingQuestion() {
   const router = useRouter();
   const { data: p } = useStore(preferencesStore);
-  const done = () => void preferencesStore.update((v) => ({ ...v, trainingAsked: true }));
+  const done = () =>
+    void preferencesStore.update((v) => ({ ...v, trainingAsked: true }));
   return (
     <Card tone="purple">
       <Txt bold size={17}>
         About your training
       </Txt>
       <Txt muted size={15}>
-        Optional. It sets your pace on the Log tab and in the weekly review; the Log tab and Preferences change it later.
+        Optional. It sets your pace on the Log tab and in the weekly review; the
+        Log tab and Preferences change it later.
       </Txt>
       <Choice
         label="I am"
-        options={["resident", "attending"]}
+        options={["resident", "attending", "student"]}
         value={p.role}
-        onChange={(role) => void preferencesStore.update((v) => ({ ...v, role: role as typeof v.role }))}
-        display={(o) => (o === "resident" ? "A resident" : "An attending")}
+        onChange={(role) =>
+          void preferencesStore.update((v) => ({
+            ...v,
+            role: role as typeof v.role,
+          }))
+        }
+        display={roleLabel}
       />
       {p.role === "resident" && <ResidencyForm onSaved={done} />}
+      {p.role === "student" && (
+        <Txt muted size={15}>
+          The Log tab keeps a personal log of the cases you take part in,
+          without ACGME filing or minimums.
+        </Txt>
+      )}
       <Button
         subtle
         title="Set this rotation"
         hint="Opens Rotations, where the current service suggests templates when you log."
         onPress={() => router.push("/(tabs)/log/rotations")}
       />
-      <Button subtle title={p.role === "resident" ? "Skip" : "Done"} onPress={done} />
+      <Button
+        subtle
+        title={p.role === "resident" ? "Skip" : "Done"}
+        onPress={done}
+      />
       <Txt muted size={12}>
         Nothing here is required, and every screen works without it.
       </Txt>

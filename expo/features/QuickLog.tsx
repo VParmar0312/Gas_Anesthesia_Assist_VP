@@ -85,7 +85,8 @@ export function countsToward(c: AcgmeCase): string[] {
   return rules.minimums.filter((m) => ids.includes(m.id)).map((m) => m.label);
 }
 
-export default function QuickLog() {
+/** `acgme` false (a student, B-18a): the card does not show which ACGME minimums a case counts toward. */
+export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
   const { data: cases, loaded, error } = useStore(acgmeCaseStore);
   const [draft, setDraft] = useState<AcgmeCase | null>(null);
   const [saved, setSaved] = useState<AcgmeCase | null>(null);
@@ -359,11 +360,15 @@ export default function QuickLog() {
               <Notice>{`Possible patient identifiers in the private label or note (${describeFindings(check.findings)}). Saving replaces them: ${[check.case.procedure, check.case.note].filter(Boolean).join(" · ")}`}</Notice>
             ) : null;
           })()}
-          <Txt bold>Counts toward</Txt>
-          <Txt muted>
-            {countsToward(draft).join("; ") ||
-              "No ACGME minimum (still logged)"}
-          </Txt>
+          {acgme && (
+            <>
+              <Txt bold>Counts toward</Txt>
+              <Txt muted>
+                {countsToward(draft).join("; ") ||
+                  "No ACGME minimum (still logged)"}
+              </Txt>
+            </>
+          )}
           {(!draft.site.trim() || !draft.attending.trim()) && (
             <>
               {!draft.site.trim() && knownValues(cases, "site").length > 0 && (
@@ -384,12 +389,14 @@ export default function QuickLog() {
                   />
                 )}
               <Field
-                label="Site (as on your ACGME list)"
+                label={acgme ? "Site (as on your ACGME list)" : "Site"}
                 value={draft.site}
                 onChange={(v) => set({ site: v })}
               />
               <Field
-                label="Attending (as on your ACGME list)"
+                label={
+                  acgme ? "Attending (as on your ACGME list)" : "Attending"
+                }
                 value={draft.attending}
                 onChange={(v) => set({ attending: v })}
               />

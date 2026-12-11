@@ -184,7 +184,8 @@ export interface Preferences {
   haptics?: "on" | "off";
   /** D-36: when the resident last exported cases (ISO time). */
   lastExportAt?: string;
-  role: "resident" | "attending";
+  /** B-18a: a student keeps a personal log only (no ACGME filing or pace, IA §6). */
+  role: "resident" | "attending" | "student";
   mode: "quick" | "learn";
   /** W-13: how the resident uses Gas; sets Today's order and the default depth. Absent until asked. */
   use?: UseMode;
@@ -226,7 +227,7 @@ export const preferencesStore = new Store<Preferences>(
         ["3", "4"].includes(p.residencyYears)) &&
       (p.haptics === undefined || ["on", "off"].includes(p.haptics)) &&
       (p.lastExportAt === undefined || typeof p.lastExportAt === "string") &&
-      ["resident", "attending"].includes(p.role) &&
+      ["resident", "attending", "student"].includes(p.role) &&
       ["quick", "learn"].includes(p.mode) &&
       (p.use === undefined || isUseMode(p.use)) &&
       (p.trainingAsked === undefined || typeof p.trainingAsked === "boolean") &&

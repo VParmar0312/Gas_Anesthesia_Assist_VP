@@ -3,7 +3,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { residencyAnswer, showTrainingQuestion, validResidencyStart } from "../content/onboarding";
+import { logView, residencyAnswer, roleLabel, showTrainingQuestion, validResidencyStart } from "../content/onboarding";
+import { preferencesStore } from "../services/data";
 
 const read = (p: string) => readFileSync(join(__dirname, "..", p), "utf8");
 
@@ -36,4 +37,32 @@ test("every onboarding step can be skipped, and the Log tab shares the same form
   assert.match(card, /title=\{p\.role === "resident" \? "Skip" : "Done"\}/);
   assert.match(read("app/(tabs)/today/index.tsx"), /title="Skip"/, "the first question");
   assert.match(read("app/(tabs)/log/index.tsx"), /<ResidencyForm \/>/);
+});
+
+test("B-18a: a student's Log tab is a personal log, without ACGME filing, minimums or pace (IA §6)", () => {
+  assert.equal(logView("student").acgme, false);
+  assert.equal(logView("resident").acgme, true);
+  assert.equal(logView("attending").acgme, true);
+  assert.doesNotMatch(logView("student").title + logView("student").subtitle, /ACGME|resident|count toward/i);
+  assert.deepEqual(["resident", "attending", "student"].map(roleLabel), ["A resident", "An attending", "A student"]);
+  const log = read("app/(tabs)/log/index.tsx");
+  assert.match(log, /<QuickLog acgme=\{view\.acgme\} \/>/);
+  assert.match(log, /<CaseList acgme=\{view\.acgme\} \/>/);
+  // The ACGME notice, the progress and pace accordion and How cases count sit inside one view.acgme block.
+  const block = log.slice(log.indexOf("{view.acgme && ("), log.indexOf("<Heading>History"));
+  for (const part of ["US ACGME minimum experiences", "Experience progress & requirements", "<HowCasesCount />"])
+    assert.ok(block.includes(part), part);
+  const list = read("features/CaseList.tsx");
+  assert.match(list, /acgme && ready\.length > 0/);
+  assert.match(list, /if \(!acgme\) return null;/);
+  assert.match(read("features/QuickLog.tsx"), /\{acgme && \(\s*<>\s*<Txt bold>Counts toward/);
+});
+
+test("B-18a: the student role is a valid saved preference and is offered in the card and in Preferences", () => {
+  const base = { theme: "system", mode: "quick", favorites: [], recents: [], institution: "", emergencyContact: "", concentrations: "" };
+  const valid = (preferencesStore as unknown as { validate: (v: unknown) => boolean }).validate;
+  assert.equal(valid({ ...base, role: "student" }), true);
+  assert.equal(valid({ ...base, role: "fellow" }), false);
+  assert.match(read("features/TrainingSetup.tsx"), /options=\{\["resident", "attending", "student"\]\}/);
+  assert.match(read("app/(tabs)/today/about.tsx"), /options=\{\["resident", "attending", "student"\]\}/);
 });

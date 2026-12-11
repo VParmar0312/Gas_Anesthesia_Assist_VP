@@ -114,7 +114,7 @@ function SettingsForm() {
       <Choice
         label="Home workspace"
         display={sentence}
-        options={["resident", "attending"]}
+        options={["resident", "attending", "student"]}
         value={p.role}
         onChange={(v) => update("role", v)}
       />

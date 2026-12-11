@@ -7,7 +7,9 @@
 import type { Preferences } from "../services/data";
 
 /** The second card shows once, after the first question, until it is answered or skipped. */
-export function showTrainingQuestion(p: Pick<Preferences, "use" | "trainingAsked" | "residencyStart">): boolean {
+export function showTrainingQuestion(
+  p: Pick<Preferences, "use" | "trainingAsked" | "residencyStart">,
+): boolean {
   return p.use !== undefined && !p.trainingAsked && !p.residencyStart;
 }
 
@@ -17,12 +19,54 @@ export function validResidencyStart(text: string, today = new Date()): boolean {
   if (!m) return false;
   const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
   const date = new Date(Date.UTC(y, mo - 1, d));
-  if (date.getUTCFullYear() !== y || date.getUTCMonth() !== mo - 1 || date.getUTCDate() !== d) return false;
+  if (
+    date.getUTCFullYear() !== y ||
+    date.getUTCMonth() !== mo - 1 ||
+    date.getUTCDate() !== d
+  )
+    return false;
   const end = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
   return y >= 1990 && date.getTime() <= end;
 }
 
 /** What a saved residency form writes to the preferences. */
-export function residencyAnswer(start: string, length: string): Pick<Preferences, "residencyStart" | "residencyYears"> {
-  return { residencyStart: start.trim(), residencyYears: length.startsWith("4") ? "4" : "3" };
+export function residencyAnswer(
+  start: string,
+  length: string,
+): Pick<Preferences, "residencyStart" | "residencyYears"> {
+  return {
+    residencyStart: start.trim(),
+    residencyYears: length.startsWith("4") ? "4" : "3",
+  };
 }
+
+/**
+ * B-18a (IA §6, CASE-WORKSPACE §2 Learner): what the Log tab shows for a role. A student has no ACGME account, so the
+ * Log tab is a personal log: no ACGME filing buttons, no minimums, pace or forecast. The role changes in Preferences.
+ */
+export function logView(role: Preferences["role"]): {
+  title: string;
+  subtitle: string;
+  acgme: boolean;
+} {
+  return role === "student"
+    ? {
+        title: "Your case log",
+        subtitle:
+          "Cases you took part in, on this phone, for your own learning",
+        acgme: false,
+      }
+    : {
+        title: "Resident case log",
+        subtitle: "Your cases on this phone and what they count toward",
+        acgme: true,
+      };
+}
+
+/** The training card's role answer, as the card and Preferences show it. */
+export const roleLabel = (role: string): string =>
+  role === "resident"
+    ? "A resident"
+    : role === "student"
+      ? "A student"
+      : "An attending";

@@ -48,6 +48,7 @@ import LogNotices from "../../../features/LogNotices";
 import SiriInbox from "../../../features/SiriInbox";
 import TargetControl from "../../../features/TargetControl";
 import { ResidencyForm } from "../../../features/TrainingSetup";
+import { logView } from "../../../content/onboarding";
 import { applyTargets } from "../../../content/acgme/targets";
 import { independence } from "../../../content/acgme/independence";
 import { CaseRecord, deriveRequirements } from "../../../content/cases";
@@ -69,6 +70,8 @@ export default function Cases() {
   const [targetInput, setTargetInput] = useState("");
   // D-16: pace, forecast and this academic year's count for each minimum.
   const { data: prefs } = useStore(preferencesStore);
+  // B-18a: a student sees a personal log only (IA §6).
+  const view = logView(prefs.role);
   const today = localDate();
   const residency: Residency | null = prefs.residencyStart
     ? {
@@ -130,16 +133,13 @@ export default function Cases() {
     setPending("");
   }, []);
   return (
-    <Screen
-      title="Resident case log"
-      subtitle="Your cases on this phone and what they count toward"
-    >
+    <Screen title={view.title} subtitle={view.subtitle}>
       <StoreHealth />
       {error && <Notice error>{error}</Notice>}
       <LogNotices />
       <SiriInbox />
-      <QuickLog />
-      <CaseList />
+      <QuickLog acgme={view.acgme} />
+      <CaseList acgme={view.acgme} />
       <ExportCases />
       <CaseImport />
       <Button
@@ -169,63 +169,67 @@ export default function Cases() {
           onPress={() => router.push("/about")}
         />
       </Panel>
-      <Notice>
-        {`US ACGME minimum experiences, effective July 2026. Program verification is required. This is not the official ACGME log or a competency score. ${independence} No “600 total cases” requirement is asserted. Intracerebral experience must also meet the majority-open condition; months of ICU training are tracked by your program.`}
-      </Notice>
-      <Accordion title="Experience progress & requirements">
-        {!residency && (
-          <Card>
-            <Txt bold>Pace and forecast</Txt>
+      {view.acgme && (
+        <>
+          <Notice>
+            {`US ACGME minimum experiences, effective July 2026. Program verification is required. This is not the official ACGME log or a competency score. ${independence} No “600 total cases” requirement is asserted. Intracerebral experience must also meet the majority-open condition; months of ICU training are tracked by your program.`}
+          </Notice>
+          <Accordion title="Experience progress & requirements">
+            {!residency && (
+              <Card>
+                <Txt bold>Pace and forecast</Txt>
+                <Txt muted>
+                  Set when your residency started to see whether each minimum is
+                  on pace.
+                </Txt>
+                <ResidencyForm />
+              </Card>
+            )}
+            {residency && (
+              <Txt
+                muted
+              >{`Residency ${residency.start} to ${residencyEnd(residency)} · ${Math.round(elapsed(residency, today) * 100)}% through · deficits first`}</Txt>
+            )}
+            {rows.map((r) => (
+              <Card key={r.id}>
+                <Progress
+                  label={r.title}
+                  value={r.completed}
+                  total={r.minimum}
+                  tone="purple"
+                />
+                <Txt muted size={13}>
+                  {paceLine(r, thisYear[r.id] ?? 0)}
+                </Txt>
+                <TargetControl
+                  row={requirements.find((x) => x.id === r.id)!}
+                  editing={editing === r.ruleId}
+                  input={targetInput}
+                  onInput={setTargetInput}
+                  onEdit={() => {
+                    setEditing(r.ruleId);
+                    setTargetInput(String(r.minimum));
+                  }}
+                  onDone={() => setEditing("")}
+                />
+              </Card>
+            ))}
             <Txt muted>
-              Set when your residency started to see whether each minimum is on
-              pace.
+              Open intracerebral procedures:{" "}
+              {
+                data.filter(
+                  (c) => c.credits.includes("brain") && c.intracerebralOpen,
+                ).length
+              }{" "}
+              / {data.filter((c) => c.credits.includes("brain")).length}.
+              Confirm the majority-open requirement and any unclassified
+              imported cases with your program.
             </Txt>
-            <ResidencyForm />
-          </Card>
-        )}
-        {residency && (
-          <Txt
-            muted
-          >{`Residency ${residency.start} to ${residencyEnd(residency)} · ${Math.round(elapsed(residency, today) * 100)}% through · deficits first`}</Txt>
-        )}
-        {rows.map((r) => (
-          <Card key={r.id}>
-            <Progress
-              label={r.title}
-              value={r.completed}
-              total={r.minimum}
-              tone="purple"
-            />
-            <Txt muted size={13}>
-              {paceLine(r, thisYear[r.id] ?? 0)}
-            </Txt>
-            <TargetControl
-              row={requirements.find((x) => x.id === r.id)!}
-              editing={editing === r.ruleId}
-              input={targetInput}
-              onInput={setTargetInput}
-              onEdit={() => {
-                setEditing(r.ruleId);
-                setTargetInput(String(r.minimum));
-              }}
-              onDone={() => setEditing("")}
-            />
-          </Card>
-        ))}
-        <Txt muted>
-          Open intracerebral procedures:{" "}
-          {
-            data.filter(
-              (c) => c.credits.includes("brain") && c.intracerebralOpen,
-            ).length
-          }{" "}
-          / {data.filter((c) => c.credits.includes("brain")).length}. Confirm
-          the majority-open requirement and any unclassified imported cases with
-          your program.
-        </Txt>
-        <CitationPanel ids={["acgme"]} />
-      </Accordion>
-      <HowCasesCount />
+            <CitationPanel ids={["acgme"]} />
+          </Accordion>
+          <HowCasesCount />
+        </>
+      )}
       <Heading>History ({data.length})</Heading>
       <Field
         label="Filter by month, procedure or technique"
