@@ -29,7 +29,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | K. Further ideation (evaluate and rank) | 1 | 30 | In progress |
 | L. Hardening and release | 12 | 33 | In progress; 1 blocked |
 | W. Case workspace: one case from the first detail to filed | 26 | 33 | In progress |
-| Y. Design audit and overhaul | 4 | 17 | In progress |
+| Y. Design audit and overhaul | 5 | 19 | In progress |
 | Z. Final comprehensive review (Claude Fable) | 1 | 4 | In progress |
 | P. Plugin-assisted audits (Claude Code plugins) | 2 | 9 | In progress; 1 blocked |
 
@@ -861,7 +861,9 @@ Plan, method and tools: `ops/design/DESIGN-AUDIT.md`. Runs after the Phase W scr
 | Item | Status | Evidence | Notes |
 |---|---|---|---|
 | Y-01 Audit plan, method and recommended tools | done | commit 7336994; ops/design/DESIGN-AUDIT.md | `ops/design/DESIGN-AUDIT.md` Method, order and tools; the audit itself runs after the W screens exist |
-| Y-02 Screen inventory at three sizes, light and dark, largest Dynamic Type | todo |  | Contact sheets; counts of distinct layouts, fonts, colours, spacing. Tool: `scripts/screenshots.js` (B-21) makes the three sizes and both schemes with a contact sheet; Dynamic Type still needs a device or simulators |
+| Y-02 Screen inventory at three sizes, light and dark, largest Dynamic Type | done | commit a184cc0 (dark-mode navigation theme fix); scripts/style-inventory.js; scripts/screenshots.js 126 shots 0 faults; ops/audits/2026-12-11-style-inventory.md | Contact sheets; counts of distinct layouts, fonts, colours, spacing. Tool: `scripts/screenshots.js` (B-21) makes the three sizes and both schemes with a contact sheet; Dynamic Type still needs a device or simulators Web part done: 16 font sizes, 5 weights, 22 backgrounds, 16 radii, 28 paddings, 9 gaps (before numbers for Y-09); dark-mode light grey 44 -> 0. Dynamic Type moved to Y-02a (device); v1 small text Y-02b |
+| Y-02a Largest Dynamic Type pass on a device or simulator (AX5) | todo |  | Split from Y-02 (117th run): the web preview cannot set Dynamic Type. Screens to check first: Today, OR tab crisis cards, case page, Log tab |
+| Y-02b v1 screens: text at 10–11 px up to the Gas 2.0 minimum (12 px) | todo |  | Y-02 (117th run): 113 elements at 10–11 px on References (85), Calculators (12), Airway (9), MH protocol (3), Pediatric (1). Code-only style change, allowed under D-12; with Y-13 |
 | Y-03 Heuristic review (Apple HIG, Nielsen, clinical context) | todo |  | Findings with severity 0–4 → rows |
 | Y-03a OR tab on iPhone SE: first crisis card half under the tab bar | done | expo/app/(tabs)/or/index.tsx; tests/or-tab.test.ts (2 tests); ops/audits/shots/y03a-or-se-after.png | B-22 (116th run): glove-mode button and "Start a case" sit above the crisis cards; at 375×667 only the top 140 px of the MH card shows. Options: glove toggle below the cards or into the header; decide with D-55 and B-16. `ops/audits/2026-12-11-screenshot-review.md` finding 2 No-case OR tab: the crisis chips (as in the case view) now open the tab and the glove switch moved down beside the tools. Top of the first crisis control 454 px -> 198 px at 375x667, 393x852 and 430x932; all 7 protocols above the tab bar on SE (before: 1 card). The chips entered the a11y audit and failed WCAG 2.5.3 Label in Name twice ("MH" spoken as "Crisis: Malignant hyperthermia"); spoken name now starts with the visible words; axe 2 -> 0. Screenshots /or 6 shots: 0 errors, overflow, cut or broken words. |
 | Y-04 Flow audit by user, timed | todo |  | Logger, Planner, Power user, Learner; taps and seconds vs IA §4 budgets (Maestro or Playwright) |
