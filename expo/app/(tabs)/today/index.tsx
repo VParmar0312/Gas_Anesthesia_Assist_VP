@@ -54,6 +54,8 @@ import { feel } from "../../../services/haptics";
 import { localDate, summary } from "../../../features/QuickLog";
 import { LogTodayButton } from "../../../features/CaseWorkspace";
 import { ReadyToFileCard } from "../../../features/FilingReminder";
+import { TrainingQuestion } from "../../../features/TrainingSetup";
+import { showTrainingQuestion } from "../../../content/onboarding";
 import { Private } from "../../../features/AppLock";
 import {
   casesOrder,
@@ -280,6 +282,7 @@ export default function Home() {
         <ReadyToFileCard />
       </Private>
       {loaded && !p.use ? <UseQuestion /> : null}
+      {loaded && showTrainingQuestion(p) ? <TrainingQuestion /> : null}
       {todayOrder(p.use).map((section) =>
         section === "cases" ? (
           <Private key="cases">

@@ -188,6 +188,8 @@ export interface Preferences {
   mode: "quick" | "learn";
   /** W-13: how the resident uses Gas; sets Today's order and the default depth. Absent until asked. */
   use?: UseMode;
+  /** B-18: the "About your training" card was answered or skipped. Absent until then. */
+  trainingAsked?: boolean;
   favorites: string[];
   recents: string[];
   institution: string;
@@ -227,6 +229,7 @@ export const preferencesStore = new Store<Preferences>(
       ["resident", "attending"].includes(p.role) &&
       ["quick", "learn"].includes(p.mode) &&
       (p.use === undefined || isUseMode(p.use)) &&
+      (p.trainingAsked === undefined || typeof p.trainingAsked === "boolean") &&
       Array.isArray(p.favorites) &&
       p.favorites.every((x) => typeof x === "string") &&
       Array.isArray(p.recents) &&

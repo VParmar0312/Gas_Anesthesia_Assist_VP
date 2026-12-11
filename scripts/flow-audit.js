@@ -123,6 +123,12 @@ const server = http
       await page.getByText("Skip", { exact: true }).filter({ visible: true }).first().click();
       await question.waitFor({ state: "hidden", timeout: 6000 });
     }
+    // B-18: the optional "About your training" card follows; skipped too, so the flows start from the same Today.
+    const training = page.getByText("About your training").filter({ visible: true }).first();
+    if (await training.waitFor({ timeout: 4000 }).then(() => true, () => false)) {
+      await page.getByRole("button", { name: "Skip", exact: true }).filter({ visible: true }).first().click();
+      await training.waitFor({ state: "hidden", timeout: 6000 });
+    }
 
     // 1. Crisis protocol from any screen: OR tab or the header's Crisis button, then the protocol.
     const MH = "MH, crisis: Malignant hyperthermia";

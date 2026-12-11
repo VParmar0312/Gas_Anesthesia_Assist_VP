@@ -47,6 +47,7 @@ import CaseImport from "../../../features/CaseImport";
 import LogNotices from "../../../features/LogNotices";
 import SiriInbox from "../../../features/SiriInbox";
 import TargetControl from "../../../features/TargetControl";
+import { ResidencyForm } from "../../../features/TrainingSetup";
 import { applyTargets } from "../../../content/acgme/targets";
 import { independence } from "../../../content/acgme/independence";
 import { CaseRecord, deriveRequirements } from "../../../content/cases";
@@ -91,8 +92,6 @@ export default function Cases() {
   const rows: (PaceRow | (typeof requirements)[number])[] = residency
     ? paceRows(requirements, residency, today)
     : requirements;
-  const [startInput, setStartInput] = useState("");
-  const [yearsInput, setYearsInput] = useState("3 years");
   // B-38: the filter text is deferred so typing stays responsive, and the history shows HISTORY_PAGE cases at a time,
   // so rendering is bound by the page, not by a residency's thousand-odd cases. Screen is a ScrollView, where a nested
   // FlatList would not virtualize, hence pages.
@@ -181,28 +180,7 @@ export default function Cases() {
               Set when your residency started to see whether each minimum is on
               pace.
             </Txt>
-            <Field
-              label="Residency start (YYYY-MM-DD)"
-              value={startInput}
-              onChange={setStartInput}
-            />
-            <Choice
-              label="Program length"
-              options={["3 years", "4 years"]}
-              value={yearsInput}
-              onChange={setYearsInput}
-            />
-            <Button
-              title="Save"
-              disabled={!/^\d{4}-\d{2}-\d{2}$/.test(startInput)}
-              onPress={() =>
-                void preferencesStore.update((v) => ({
-                  ...v,
-                  residencyStart: startInput,
-                  residencyYears: yearsInput.startsWith("4") ? "4" : "3",
-                }))
-              }
-            />
+            <ResidencyForm />
           </Card>
         )}
         {residency && (
