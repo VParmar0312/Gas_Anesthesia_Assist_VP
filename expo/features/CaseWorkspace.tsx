@@ -8,6 +8,7 @@
  * the case names (W-21), notes (W-19) and "Case done · log it" with the owed fields asked in place (W-18).
  */
 import { caseMeasures, caseToolLinks, prefillFor } from "../content/caseSizing";
+import { caseRiskScores } from "../content/caseRisk";
 import { toolDefinitions } from "../content/tools";
 import React, { useState } from "react";
 import { useRouter } from "expo-router";
@@ -195,6 +196,7 @@ export function CaseBody({
       <BoardAsks c={c} />
       <CaseSuggestions c={c} />
       <CaseCalculators c={c} />
+      <CaseRiskScores c={c} />
       <CaseNotes key={`notes-${c.id}`} c={c} staff={staff} />
       <FinishCase c={c} />
 
@@ -379,6 +381,47 @@ function CaseSuggestions({ c }: { c: GasCase }) {
             })
           }
         />
+      ))}
+    </>
+  );
+}
+
+/**
+ * E-17: STOP-Bang, Apfel and RCRI with the answers the case states, each with the words it came from, and what is
+ * still to ask. Nothing is scored here; the tool screen scores once every question is answered.
+ */
+function CaseRiskScores({ c }: { c: GasCase }) {
+  const router = useRouter();
+  const scores = caseRiskScores(c);
+  if (!scores.length) return null;
+  return (
+    <>
+      <Heading>Risk scores for this case</Heading>
+      {scores.map((s) => (
+        <React.Fragment key={s.toolId}>
+          <Txt muted size={14}>
+            {`${s.title}: ${Object.keys(s.answers).length} answered from the plan (${Object.values(
+              s.answers,
+            )
+              .map(
+                (a) =>
+                  `${a.label}: ${a.value.toLowerCase()}, from “${a.evidence}”`,
+              )
+              .join(
+                "; ",
+              )}). Still to ask: ${s.missing.join("; ") || "nothing"}.`}
+          </Txt>
+          <Button
+            subtle
+            title={`Open ${s.title}`}
+            onPress={() =>
+              router.push({
+                pathname: "/tool/[id]",
+                params: { id: s.toolId, ...s.params },
+              })
+            }
+          />
+        </React.Fragment>
       ))}
     </>
   );

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useLocalSearchParams } from "expo-router";
 import { toolDefinitions, calculateTool } from "../../content/tools";
-import { prefillFromParams } from "../../content/caseSizing";
+import { choicesFromParams, prefillFromParams } from "../../content/caseSizing";
 import {
   Screen,
   Txt,
@@ -19,17 +19,31 @@ export default function Tool() {
   const tool = toolDefinitions.find((t) => t.id === params.id);
   // W-06: a link from a case may carry its weight and height; only this tool's fields, in range, are taken.
   const prefill = tool ? prefillFromParams(tool, params) : {};
-  return <ToolContent key={params.id} id={params.id} prefill={prefill} />;
+  // E-17: and a risk score's yes/no answers that the case states; the rest stay unanswered.
+  const answered = tool ? choicesFromParams(tool, params) : {};
+  return (
+    <ToolContent
+      key={params.id}
+      id={params.id}
+      prefill={prefill}
+      answered={answered}
+    />
+  );
 }
 function ToolContent({
   id,
   prefill,
+  answered,
 }: {
   id: string;
   prefill: Record<string, string>;
+  answered: Record<string, string>;
 }) {
   const tool = toolDefinitions.find((t) => t.id === id);
-  const [values, setValues] = useState<Record<string, string>>(prefill),
+  const [values, setValues] = useState<Record<string, string>>(() => ({
+      ...prefill,
+      ...answered,
+    })),
     [confirmed, setConfirmed] = useState(false),
     [error, setError] = useState(""),
     [results, setResults] = useState<{ label: string; value: string }[]>([]);
@@ -53,6 +67,16 @@ function ToolContent({
           {`From the case: ${Object.entries(prefill)
             .map(([k, v]) => `${k} ${v} ${k === "weight" ? "kg" : "cm"}`)
             .join(", ")}. Check against the chart before you calculate.`}
+        </Notice>
+      ) : null}
+      {Object.keys(answered).length ? (
+        <Notice>
+          {`From the case: ${tool.choices
+            ?.filter((c) => answered[c.id])
+            .map((c) => `${c.label}: ${answered[c.id].toLowerCase()}`)
+            .join(
+              "; ",
+            )}. Check each against the chart and answer the rest before you calculate.`}
         </Notice>
       ) : null}
       {tool.choices?.map((c) => (

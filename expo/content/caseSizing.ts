@@ -21,7 +21,7 @@ export interface CaseMeasures {
 }
 
 /** Where a case keeps text that may carry a weight or height, most specific first. */
-function caseTexts(c: GasCase): string[] {
+export function caseTexts(c: GasCase): string[] {
   const out: string[] = [];
   const f = c.planForm;
   if (f) out.push(f.notes.patient ?? "", f.notes.history ?? "");
@@ -177,5 +177,22 @@ export function pediatricPrefill(p: { age?: string; weight?: string }): {
     Number(p.weight) <= 300
   )
     out.weight = p.weight;
+  return out;
+}
+
+/**
+ * E-17: a link from a case may also answer a risk score's yes/no questions. Only that tool's own choices, and only a
+ * value the choice offers, are taken; anything else in the link is ignored.
+ */
+export function choicesFromParams(
+  tool: ToolDefinition,
+  params: Record<string, string | string[] | undefined>,
+): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const c of tool.choices ?? []) {
+    const raw = params[c.id];
+    const s = Array.isArray(raw) ? raw[0] : raw;
+    if (s && c.values.includes(s)) out[c.id] = s;
+  }
   return out;
 }
