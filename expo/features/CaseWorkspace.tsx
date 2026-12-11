@@ -9,7 +9,11 @@
  */
 import { caseMeasures, caseToolLinks, prefillFor } from "../content/caseSizing";
 import { itemBasis } from "../content/caseBasis";
-import { caseRiskScores, caseToolExtras } from "../content/caseRisk";
+import {
+  caseRiskScores,
+  caseToolExtras,
+  type ExtraToolId,
+} from "../content/caseRisk";
 import {
   caseRoomChecklist,
   caseRoomTypes,
@@ -417,7 +421,12 @@ function CaseSuggestions({ c }: { c: GasCase }) {
           onPress={() =>
             router.push({
               pathname: "/tool/[id]",
-              params: { id: toolId, ...prefillFor(tool!, m) },
+              params: {
+                id: toolId,
+                ...prefillFor(tool!, m),
+                // E-16: the same sex, creatinine and blood counts the case's own calculator links carry.
+                ...caseToolExtras(c)[toolId as ExtraToolId]?.params,
+              },
             })
           }
         />
