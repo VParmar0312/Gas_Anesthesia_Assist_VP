@@ -14,6 +14,34 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ---
 
+## New, 12 December 2026 (120th run): your deploy fix, two-model workflow, airway assessment
+
+- **Why your `case-build` deploy failed, and the fix:** step 3 of the guide ran inside `expo/`, but the function lives
+  at the repository root (`supabase/functions/case-build/`). Step 3 now starts with
+  `cd "$(git rev-parse --show-toplevel)"`. Paste it again from the top of `ops/guides/TESTFLIGHT-LOOP.md`. gas-dev
+  still runs version 8, which carries older generated files than the repository; after your deploy it carries
+  `case-build-2026-12-12c` (this run added the airway assessment to the tool list). The `--project-ref` deprecation
+  and "Docker is not running" warnings are harmless.
+- **Working with two models (Phase X):** your guide is `ops/guides/MULTI-MODEL.md`. It has a hand-over prompt for
+  the model about to hit its limit and a pick-up prompt that works in Claude Code, Codex and Gemini CLI. It also
+  lists which work needs which tool: live AI evaluation and the Drive and PubMed connectors are Claude cloud only;
+  Xcode work needs any tool on the Mac.
+  - `ops/BATON.md` is one screen of live state; `python3 scripts/pickup.py` shows what changed since the last review
+    and flags removed test lines, clinical files changed without a correction row, and secret-like strings.
+  - `GEMINI.md` points Gemini to `AGENTS.md`; Codex reads `AGENTS.md` itself.
+  - The handoff fell from 644 to about 400 lines; the run history is in `ops/RUNLOG.md`.
+- **Planning 3.0:** run `python3 scripts/state_brief.py`, then paste `ops/prompts/V3-PLAN.md` into each planning
+  model. Each writes one file in `ops/v3/PLAN-INBOX/`; `ops/prompts/V3-INTAKE.md` merges them into
+  `ops/v3/ROADMAP.md` and your questions. Themes you approve become decisions and ledger phases. Nothing in 2.0
+  waits on this.
+- **Studio kit proposal (X-10):** give every studio repository `GEMINI.md`, `ops/BATON.md` and the pick-up script.
+  Choices: **A** copy them into studio-hq `standards/REPO-KIT/` now; **B** keep them in Gas until 3.0 has tried them
+  for a few weeks. **If nothing is decided:** B.
+- **New, all additive (no existing clinical wording changed):** the airway assessment tool (Barash 9e ch 28, Tables
+  28-7 and 28-8B), prefilled from the case's plan when it states an airway finding; and "Add the airway plan
+  (Plans A–D)" on each case. TestFlight rows 237–239.
+- **New TestFlight build recommended:** rows 211–239.
+
 ## New, 12 December 2026 (119th run): machine checkout, fire risk, positioning, reversal guide, antiemetics, airway plan
 
 - **Your TestFlight guide is in:** the copy-paste version is at the top of `ops/guides/TESTFLIGHT-LOOP.md`. `main` is

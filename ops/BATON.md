@@ -12,18 +12,19 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | Claude Code (Opus), 120th run |
+| Held by | Nobody: the 120th run ended cleanly (Claude Code) |
 | Updated | 2026-12-11 |
 | Branch | `claude/kind-galileo-r1lt00` (from `main` 123bd0c) |
 | Last pushed commit | see `git log -1 origin/claude/kind-galileo-r1lt00` (the commit that changed this file) |
-| Last reviewed commit | 123bd0c (end of the 119th run; reviewed by the 120th run at start) |
+| Last reviewed commit | 123bd0c (the next model reviews everything the 120th run pushed after it) |
 | Starting checks | matched HANDOFF §3 at start of the 120th run: 964/964 tests, `npm ci` exit 0 |
-| Row in hand | Phase X, two-model workflow (X-02 to X-10) |
-| Next step | Finish X-02–X-10, then J-K30b (airway exam fields and per-case Plan A–D builder) |
+| Row in hand | none |
+| Next step | J-K01 procedure primers (Jaffe 6e, one per procedure group); or X-10 once the owner picks A or B |
 | Uncommitted intentions | none |
-| Owner items waiting | redeploy `case-build` from the repository root (TESTFLIGHT-LOOP step 3); J-K33a choice A/B |
+| Owner items waiting | redeploy `case-build` from the repository root (TESTFLIGHT-LOOP step 3); J-K33a choice A/B; X-10 choice A/B |
 | Do not touch | gas-prod; `apps.acgme.org`; the bundle ID; v1 content without a cited Corrections row |
 
 ## Hand-over note (free text, at most 10 lines)
 
 - The 120th run moved the per-run history out of `ops/HANDOFF.md` into `ops/RUNLOG.md` (X-09).
+- It ended with every check in HANDOFF §3 matching (970 tests) and `main` fast-forwarded.

@@ -6,6 +6,8 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
 
 ## Runs
 
+**120th run (12 Dec; owner input: the `case-build` deploy failed from `expo/`, and a request to set the repository up for two coding models in turn and for 3.0 planning; no feedback issues; `main` 123bd0c at start):** starting checks matched (964/964). **X-01 done** (f0a5852): the deploy step starts at the repository root. **Phase X added and X-02–X-09 done** (e26d2b2): `GEMINI.md`, `ops/BATON.md`, `scripts/pickup.py`, `ops/guides/MULTI-MODEL.md`, `ops/v3/` with `scripts/state_brief.py`, the V3-PLAN and V3-INTAKE prompts, and the run history moved here from the handoff (644 → 398 lines). **J-K30b done** (9749982): airway assessment tool (Barash 9e ch 28 Tables 28-7, 28-8B), prefilled from the case; prompt `case-build-2026-12-12c`. **J-K30d done** (37465a0): Plans A–D as case checklist items. Ledger 520 → 531 of 789. No existing clinical wording changed.
+
 
 Run `python3 scripts/ledger.py summary` for the live table. On 6 December 2026 (end of the sixty-eighth run): **358
 of 589 rows done** (A 7/7, 0 8/8, B 31/62 with B-29b in progress, C 1/26, D 47/56 (D-33a blocked on GAS2-28), E 23/51 (E-06g blocked on TESTFLIGHT-REVIEW 108; E-06a2 on phase C), G 43/46, H 39/49 with

@@ -32,7 +32,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | Y. Design audit and overhaul | 25 | 41 | In progress |
 | Z. Final comprehensive review (Claude Fable) | 1 | 4 | In progress |
 | P. Plugin-assisted audits (Claude Code plugins) | 2 | 9 | In progress; 1 blocked |
-| X. Multi-model workflow and 3.0 planning | 9 | 10 | In progress |
+| X. Multi-model workflow and 3.0 planning | 10 | 10 | Complete |
 
 **Next row:** Phase B, row "B-15 Component library" (in progress)
 
@@ -969,7 +969,7 @@ Guide: `ops/guides/MULTI-MODEL.md`.
 | X-07 Planner brief generated from the repository | done | scripts/state_brief.py -> ops/v3/STATE-OF-2.0.md (168 lines: sizes, phases, blocked, in progress, todo titles, 57 decisions) | `scripts/state_brief.py` writes `ops/v3/STATE-OF-2.0.md`: phase totals, open, in-progress and blocked rows, owner items, routes and content counts, test count. A planner starts from facts, not from the 600-line handoff Runs on Python 3.8+ (no expressions in f-strings) |
 | X-08 Intake prompt: a plan in the inbox becomes ledger rows | done | ops/prompts/V3-INTAKE.md (two passes: roadmap and questions; then ledger tables after approval) | `ops/prompts/V3-INTAKE.md`: checks a plan against DECISIONS (never re-ask), turns accepted items into a new phase table per LEDGER-SPEC, owner questions into OWNER-REVIEW; plan session only, no code (studio rules §8) |
 | X-09 Shorter handoff: run history moves to a run log | done | ops/HANDOFF.md 644 -> 398 lines; ops/RUNLOG.md 281 lines (history verbatim) | `ops/HANDOFF.md` is 644 lines, about 270 of them per-run history; move that history verbatim to `ops/RUNLOG.md` so a switching model reads the state, checks and lessons only. Measure lines before and after Lessons (§6, ~240 lines) stay in the handoff |
-| X-10 Studio kit proposal: GEMINI.md and BATON.md for every repository | todo |  | studio-hq `standards/` changes are owner decisions; write the proposal in studio-hq OWNER-QUEUE (this repository's OWNER-REVIEW too) |
+| X-10 Studio kit proposal: GEMINI.md and BATON.md for every repository | done | ops/OWNER-REVIEW.md 120th-run section; studio-hq OWNER-QUEUE.md Gas section (same commit day) | studio-hq `standards/` changes are owner decisions; write the proposal in studio-hq OWNER-QUEUE (this repository's OWNER-REVIEW too) Owner choice A (copy into REPO-KIT now) or B (default: wait for 3.0 to try them) |
 
 ### Phase K. Further ideation (evaluate and rank)
 

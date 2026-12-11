@@ -1,6 +1,6 @@
 # State of Gas 2.0 (generated for 3.0 planning)
 
-**Generated:** 2026-12-11 from commit `f0a5852` by `python3 scripts/state_brief.py`. Do not edit by hand; regenerate before each planning session.
+**Generated:** 2026-12-11 from commit `d195ce3` by `python3 scripts/state_brief.py`. Do not edit by hand; regenerate before each planning session.
 
 **Read with:** `AGENTS.md` (rules), `ops/PLAN.md` (2.0 goals and build order), `ops/DECISIONS.md` (full text of
 the decisions listed below), `ops/OWNER-REVIEW.md` (open owner questions), `ops/PARITY.md` (competitors).
@@ -11,8 +11,8 @@ the decisions listed below), `ops/OWNER-REVIEW.md` (open owner questions), `ops/
 |---|---|---|
 | Route files | 49 | `.tsx` files under `expo/app/` |
 | Content modules | 115 | `.ts`/`.json` under `expo/content/` |
-| Test files | 158 | `expo/tests/*.test.ts` |
-| Test cases (static count) | 962 | `test(` or `it(` at line start; `npm test` reports the run count |
+| Test files | 159 | `expo/tests/*.test.ts` |
+| Test cases (static count) | 968 | `test(` or `it(` at line start; `npm test` reports the run count |
 | Supabase migrations | 5 | `supabase/migrations/*.sql` |
 | Edge functions | 1 | `supabase/functions/*` |
 
@@ -30,7 +30,7 @@ the decisions listed below), `ops/OWNER-REVIEW.md` (open owner questions), `ops/
 | G. Calculators | 44 | 46 | 0 | 1 | 1 |
 | H. Regional anesthesia atlas | 39 | 49 | 0 | 1 | 9 |
 | I. Program director side | 0 | 20 | 0 | 0 | 20 |
-| J. Knowledge features from textbook mining | 8 | 37 | 0 | 1 | 28 |
+| J. Knowledge features from textbook mining | 10 | 38 | 0 | 1 | 27 |
 | M. Case setup reference (Jaffe first) | 72 | 77 | 2 | 0 | 3 |
 | N. Guideline watch and content updates | 0 | 14 | 0 | 0 | 14 |
 | V. Verification of v1 content against the textbooks | 98 | 102 | 0 | 0 | 4 |
@@ -39,11 +39,11 @@ the decisions listed below), `ops/OWNER-REVIEW.md` (open owner questions), `ops/
 | Z. Final comprehensive review (Claude Fable) | 1 | 4 | 0 | 0 | 3 |
 | P. Plugin-assisted audits (Claude Code plugins) | 2 | 9 | 3 | 1 | 3 |
 | R. Continuous improvement loop | 1 | 4 | 0 | 0 | 3 |
-| X. Multi-model workflow and 3.0 planning | 1 | 10 | 0 | 0 | 9 |
+| X. Multi-model workflow and 3.0 planning | 10 | 10 | 0 | 0 | 0 |
 | K. Further ideation (evaluate and rank) | 1 | 30 | 0 | 0 | 29 |
 | L. Hardening and release | 12 | 33 | 2 | 2 | 17 |
 
-All: 521 of 788 rows done.
+All: 532 of 789 rows done.
 
 ## 3. Blocked rows and why
 
@@ -92,7 +92,7 @@ All: 521 of 788 rows done.
 - **G. Calculators** (1): G-39b ROTEM (EXTEM, INTEM, FIBTEM) and kaolin or rapid TEG thresholds
 - **H. Regional anesthesia atlas** (9): H-01 Block priority by CA-1/CA-2 frequency; H-28 Innervation maps: cutaneous, motor and bone, combinable; H-28d Bone (osteotome) coverage and drawn innervation maps; H-30 Ergonomics: patient, screen and operator positions; H-31 Several example images per block; H-32 Perioperative ultrasound: airway, gastric antrum, vascular acces…; H-35 Original image production pipeline; H-03b Still images for the 8 blocks without any (axillary, femoral, p…; H-37 Ultrasound cine clips per block (atlas GIFs, each credited to it…
 - **I. Program director side** (20): I-01 Program director pain ranking; I-02 Web dashboard stack; I-03 Program staff sign-in and roles; I-04 Resident to program linking; I-05 Class grid against minimums and pace; I-06 Resident detail; I-07 Gaps and suggested case types; I-08 OR board photo to rooms and cases; I-09 Constraint model; I-10 Placement proposal with reasons; I-11 PD approves and exports; I-12 CCC and milestone preparation packet; I-13 Case-mix heatmaps; I-14 Rotation balancing; I-15 Education requests from residents; I-16 Chase list and one-reminder rule; I-17 Small-cell suppression tests; I-18 Audit trail; I-19 Assistant connection evaluation; I-20 Program onboarding guide
-- **J. Knowledge features from textbook mining** (28): J-K30b Airway plan builder: exam fields and a per-case Plan A–D form; J-K30c Check the airway plan page against the current DAS intubation…; J-K01 Procedure primer for each surgical procedure; J-K02 Comorbidity card per disease; J-K05 Crisis card for this event; J-K08 Obstetric pathway; J-K11 Lung-protective and one-lung ventilation helper; J-K26 PACU card; J-K35 Drug library card; J-K37 Cardiac surgery pathway; J-K38 Thoracic pathway; J-K42 Trauma and burns; J-K43 Endocrine perioperative card; J-K04 Context-sensitive half-time explorer; J-K09 Neuroanesthesia pathway; J-K17 Monitoring waveform atlas; J-K24 Electrolyte disorder cards; J-K40 Non-operating-room anesthesia guide; J-K41 Ambulatory and office-based card; J-K51 Antibiotic prophylaxis by procedure; J-K52 Temperature management card; J-K54 Equipment fault finder; J-K06 ACLS / PALS / neonatal flow viewer; J-K28 Older-patient card; J-K44 Renal and hepatic disease cards with drug cautions; J-K53 Pediatric crisis cards; J-NEURAXIAL Neuraxial and antithrombotic timing guide; J-FEEDBACK In-app feedback button
+- **J. Knowledge features from textbook mining** (27): J-K30c Check the airway plan page against the current DAS intubation…; J-K01 Procedure primer for each surgical procedure; J-K02 Comorbidity card per disease; J-K05 Crisis card for this event; J-K08 Obstetric pathway; J-K11 Lung-protective and one-lung ventilation helper; J-K26 PACU card; J-K35 Drug library card; J-K37 Cardiac surgery pathway; J-K38 Thoracic pathway; J-K42 Trauma and burns; J-K43 Endocrine perioperative card; J-K04 Context-sensitive half-time explorer; J-K09 Neuroanesthesia pathway; J-K17 Monitoring waveform atlas; J-K24 Electrolyte disorder cards; J-K40 Non-operating-room anesthesia guide; J-K41 Ambulatory and office-based card; J-K51 Antibiotic prophylaxis by procedure; J-K52 Temperature management card; J-K54 Equipment fault finder; J-K06 ACLS / PALS / neonatal flow viewer; J-K28 Older-patient card; J-K44 Renal and hepatic disease cards with drug cautions; J-K53 Pediatric crisis cards; J-NEURAXIAL Neuraxial and antithrombotic timing guide; J-FEEDBACK In-app feedback button
 - **M. Case setup reference (Jaffe first)** (3): M-03a More cheat sheets: antiemetics, antibiotic prophylaxis, pediatr…; M-09 Owner feedback pass on a TestFlight build from `main`; M-12 Concise "key points" for each setup section
 - **N. Guideline watch and content updates** (14): N-01 Guideline registry; N-02 Guideline-watch agent (development side); N-03 Content versioning and change log per entry; N-04 Over-the-air content updates; N-05 In-app "recently updated" badge and change view; N-06 Update notifications; N-07 Monthly guideline review report; N-08 Evidence-strength scale; N-09 Evidence level on every entry and change; N-10 Agent budget cap and run accounting; N-11 Watch sources: society registry and PubMed queries; N-12 Triage and analysis pipeline; N-13 Major-guideline fast lane with one-tap approval; N-14 Feedback and usage watch
 - **V. Verification of v1 content against the textbooks** (4): V-calc-b EBV bands per M&M Table 51–5 (men 75, full-term neonates 85,…; V-calc Antibiotic prophylaxis; V-calc Pediatric defibrillation and epinephrine; V-D52 Resolve the content rulings in TESTFLIGHT-REVIEW under D-52
@@ -101,7 +101,6 @@ All: 521 of 788 rows done.
 - **Z. Final comprehensive review (Claude Fable)** (3): Z-02 Review pack; Z-03 The review run; Z-04 Follow-through
 - **P. Plugin-assisted audits (Claude Code plugins)** (3): P-05 Native Siri design check before B-29c; P-06 Widgets and Live Activity evaluation; P-09 LLM evaluation harness review
 - **R. Continuous improvement loop** (3): R-2026-12 Monthly loop: research, feedback and new ideas; R-2027-01 Monthly loop; R-2027-02 Monthly loop
-- **X. Multi-model workflow and 3.0 planning** (9): X-02 Pointer files for every agent tool; X-03 Baton file: one screen of live state for a mid-run switch; X-04 Owner's switching guide with a copy-paste prompt per tool; X-05 Cross-model review on every pick-up; X-06 3.0 planning folder and intake format; X-07 Planner brief generated from the repository; X-08 Intake prompt: a plan in the inbox becomes ledger rows; X-09 Shorter handoff: run history moves to a run log; X-10 Studio kit proposal: GEMINI.md and BATON.md for every repository
 - **K. Further ideation (evaluate and rank)** (29): K-01 Home Screen widget for today's cases; K-03 Live Activity case timer; K-04 Attending mode; K-05 CA-1 orientation path; K-06 Board-prep spaced repetition with Anki export; K-07 Preop METs-transfer app integration; K-08 Co-resident plan and case sharing; K-09 Desktop extension build decision; K-10 Fellowship minimum tables; K-11 Android release; K-12 Apple Watch quick log and timers; K-13 iPad layout; K-14 Case videos for blocks; K-15 Pricing and packaging memo; K-16 MELD and PELD calculators (evaluate); K-17 Emergency procedure cards on the OR tab (evaluate); K-18 Laryngospasm and hyperkalemia crisis cards for 2.0; K-19 Post-case debrief by voice: "what actually happened" corrects th…; K-20 PACU handoff card from the case record (evaluate); K-21 "Text my attending" plan draft from the case (evaluate); K-22 Learner tie-in: three high-yield facts for the case from Gas's o…; K-23 Day wrap-up: one request for all of today's cases at end-of-day…; K-24 Attending digest at the top of the case (evaluate); K-25 Questions your attending may ask, answered from Gas's pages (eva…; K-26 Voice in the room: "tick antibiotics", "note: 2 of midazolam" (e…; K-27 Ask your case log in plain words (evaluate); K-28 Scan the OR board with the camera (evaluate); K-29 Gas Wrapped: a weekly and monthly one-page recap to share (desig…; K-30 EAS Update for JavaScript-only fixes between store builds (evalu…
 - **L. Hardening and release** (17): L-01 End-to-end framework and first flow; L-02 End-to-end flows for every core task; L-03 Accessibility audit on devices; L-04 Performance budgets; L-05 Offline device test; L-06 Interruption, background and kill tests; L-07 Security and privacy release checklist; L-10 App Store review notes; L-11 Re-read the App Review Guidelines at submission; L-12 TestFlight beta with residents and faculty; L-14 Support URL check; L-15 LLM accuracy re-measured on the release model; L-16 Release and rollback plan; L-17 App Store listing record for id6759681611; L-23 Private log in device backups until C-09; L-25b Supabase Auth: sign-up and email rate limits on gas-dev and gas…; L-27 Point the production build at gas-prod before App Store release
 

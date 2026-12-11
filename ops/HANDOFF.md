@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-12, 119th run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-12, 120th run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -27,7 +27,7 @@ session `ops/prompts/PLUGIN-AUDIT.md` before the next build run; its findings be
 
 ## 2. Where things stand
 
-**Live numbers:** `python3 scripts/ledger.py summary` (521 of 788 rows done on 11 Dec 2026, 120th run). **Live state of
+**Live numbers:** `python3 scripts/ledger.py summary` (531 of 789 rows done at the end of the 120th run). **Live state of
 the run in hand:** `ops/BATON.md` (read it first after any model switch). **Run-by-run history:** `ops/RUNLOG.md`
 (moved there verbatim in the 120th run, X-09; add each run's entry at its top).
 
@@ -38,25 +38,25 @@ the run in hand:** `ops/BATON.md` (read it first after any model switch). **Run-
 - App Store v1.0.0 (root-level source at commit e2ff2c7, content in `expo/content/appstore/`). TestFlight carries Gas 2.0
   from `expo/` (EAS `production` profile; the owner built and uploaded the 119th run's `main` on 11 Dec 2026).
 - gas-dev (`ahcrfvhhxblbvpfqkjov`): `case-build` v8, older generated files than the repository (prompt
-  `case-build-2026-12-12c` not yet deployed); the owner redeploys with step 3 of `ops/guides/TESTFLIGHT-LOOP.md`.
+  `case-build-2026-12-12c` not yet deployed; checked with the connector in the 120th run); the owner redeploys with step 3 of `ops/guides/TESTFLIGHT-LOOP.md`.
   gas-prod (`jglsmskaeioeqpwlpmmf`): never touched by sessions.
 
 **Where the work is (11 Dec 2026):**
-- Phase J (knowledge features): 8 of 37; next J-K30b (airway exam fields and per-case Plan A–D builder), J-K01
-  (procedure primers); J-K33a blocked on the owner (neostigmine 0.07 mg/kg in 5 Jaffe case texts).
-- Phase X (two-model workflow, 3.0 planning): started in the 120th run.
+- Phase J (knowledge features): 10 of 38; next J-K01 (procedure primers), J-K30c (airway page against the current
+  DAS guideline, needs das.uk.com); J-K33a blocked on the owner (neostigmine 0.07 mg/kg in 5 Jaffe case texts).
+- Phase X (two-model workflow, 3.0 planning): 9 of 10; X-10 (studio kit proposal) waits on the owner's A/B.
 - The ledger's "Next row" pointer names B-15 Component library, which needs a phone; on-device W rows wait on a
   TestFlight build and the owner's testing.
 - Siri: TypeScript core done; B-29b in progress; B-29c (native App Intents) needs the Mac.
 - Open with partial sources: G-03, G-28 (GAS2-25), G-39a. Blocked: G-31 (HQ-02), H-39 (GAS2-27), D-33a (GAS2-28).
 - Content review list for the attending panel: `ops/TESTFLIGHT-REVIEW.md`.
 
-## 3. Starting checks (expected 2026-12-12, end of the 119th run, after J-K30)
+## 3. Starting checks (expected 2026-12-12, end of the 120th run, after J-K30d)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 964 of 964 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 970 of 970 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 15 of 15 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
@@ -66,17 +66,17 @@ npm run eval:plans -- plan-heldout.json    # 24 of 24 every field (tuned, E-06h)
 npm run eval:plans -- plan-heldout2.json   # 24 of 24 every field (tuned, E-06j)
 npm run eval:plans -- plan-heldout3.json   # 24 of 24 every field (tuned, E-06l)
 npm run eval:plans -- plan-heldout4.json   # 24 of 24 every field (tuned, E-06n; first run setup 23)
-npm run eval:ai -- --fixture plan-golden.json --limit 52 --replay <saved.json>   # free re-score; a live run costs about $0.02 (D-53: cap with --max-usd, logged in ops/evals/ai-spend.md); case builder (measured on prompt 2026-12-09b) 52/52 every field; the prompt is now 2026-12-12b (tool list gained ARISCAT and the OR fire risk tool), not re-measured; plan-heldout.json 24/24
+npm run eval:ai -- --fixture plan-golden.json --limit 52 --replay <saved.json>   # free re-score; a live run costs about $0.02 (D-53: cap with --max-usd, logged in ops/evals/ai-spend.md); case builder (measured on prompt 2026-12-09b) 52/52 every field; the prompt is now 2026-12-12c (tool list gained ARISCAT, the OR fire risk tool and the airway assessment), not re-measured; plan-heldout.json 24/24
 npm run eval:deid              # 252/252, covered 196/196, 0 false positives (L-19 set tests/fixtures/deid-l19.json 22/22, 0 FP; L-19a set deid-l19a.json 20/20, 0 FP; L-19b set deid-l19b.json 19/20, 0 FP; L-19c set deid-l19c.json 20/20, 0 FP and fresh set deid-l19c-fresh.json 15/15, 1 FP, both in tests/deid-golden.test.ts; library spans at most 82, 77 apart from month-year citation dates)
 npm run eval:board             # 42/42 identifiers, 41/41 procedure words (set 1; set 2 34/34, 40/40; set 3 56/56, 47/47 in tests/board-golden.test.ts)
 npm run eval:first-detail      # E-33h, W-03c/d/f: board rules 11/21 normal lines every field right (tuned); add -- --replay <saved.json> to score with the case builder (17/21 before W-03c/d/f)
 # negation set (E-06o): tests/negation-golden.test.ts, 24 of 24 all fields (tuned; first run 6 of 24; one answer changed by E-06p)
 # negation held-out set (E-06p): tests/fixtures/negation-heldout.json, 24 of 24 (tuned; first run 6 of 24)
 # plan-form fill (W-07): tests/plan-form-golden.test.ts, set 1 16/16, held-out 9/12 (first run 8/12), held-out 2 15/16 (first run 13/16)
-npm run readability            # W-14: 650 pages, 13359 blocks, 0 over 40 words (the test fails on any); Y-05 FK grade all 10.6
+npm run readability            # W-14: 652 pages, 13379 blocks, 0 over 40 words (the test fails on any); Y-05 FK grade all 10.6
 # Y-05 lines (repo root, after export; slow, run in the background): node scripts/line-audit.js expo/dist <blocks.json from npm run readability -- --json> <out.json>  # 643 pages: 5,009 of 13,338 over 2 lines
 cd ..
-python3 scripts/ledger.py summary   # 520 / 778 (12 Dec, end of the 119th run)
+python3 scripts/ledger.py summary   # 531 / 789 (12 Dec, end of the 120th run)
 python3 scripts/ledger.py check     # exit 0
 python3 scripts/pg-migration-check.py   # all checks passed (16; throwaway local Postgres 16, touches no project)
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
@@ -86,7 +86,7 @@ node scripts/perf-check.js expo/dist --cases 0,300,1000   # after the web export
 node scripts/states-audit.js expo/dist        # B-20d: 37 routes (with /catalogue) x clean/damaged storage, 0 page errors; storage notice on the 11 screens that read cases or lists
 node scripts/style-inventory.js expo/dist     # Y-09 after: 21 routes 13 font sizes, 5 weights, 22 backgrounds, 10 radii, 26 paddings, 6 gaps (Y-02 before: 15/16 sizes, 16 radii, 28, 9); Gas 2.0 routes only (--routes, the first 15): 8 sizes, 4 radii, 8 paddings, 4 gaps; no rgb(242,242,242) in dark
 node scripts/flow-audit.js expo/dist          # Y-04: 24 budgeted flows, 24 within budget, 2 for information, 0 page errors (exit 1 on any miss); Today shortcut heights 86, 86 px at 375 wide
-OUT=<scratch dir> node scripts/contrast-audit.js expo/dist standard <the 21 B-21 routes> /catalogue   # Y-06: 2,768 text elements, 0 under 4.5:1 (min 5.42); end of the 118th run, the 21 routes plus /tool/ariscat: 2,690 elements, 0 under 4.5:1 (min 5.42); 119th run, the 7 new or changed routes (/library/reversal, /library/airway-plan, /library/drug-24, /library/cheat-antiemetics, /tool/fire-risk, /library/positioning, /today/preflight): 568 elements, 0 under 4.5:1 (min 5.56); add PREFS='{"contrast":"increased"}' for the third theme: 0 under 7:1 (min 7.02)
+OUT=<scratch dir> node scripts/contrast-audit.js expo/dist standard <the 21 B-21 routes> /catalogue   # Y-06: 2,768 text elements, 0 under 4.5:1 (min 5.42); end of the 118th run, the 21 routes plus /tool/ariscat: 2,690 elements, 0 under 4.5:1 (min 5.42); 119th run, the 7 new or changed routes (/library/reversal, /library/airway-plan, /library/drug-24, /library/cheat-antiemetics, /tool/fire-risk, /library/positioning, /today/preflight): 568 elements, 0 under 4.5:1 (min 5.56); 120th run, /tool/airway-assessment and /library/airway-plan: 78 elements, 0 under 4.5:1 (min 5.83); add PREFS='{"contrast":"increased"}' for the third theme: 0 under 7:1 (min 7.02)
 ```
 
 Render and contrast checks are now scripts: `node scripts/render-check.js expo/dist <routes>` and
@@ -126,6 +126,10 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
 
 ## 6. Lessons learned
 
+- (Run 120) The Supabase CLI resolves `supabase/functions/<name>/index.ts` from the current folder; a deploy from `expo/` fails with "Entrypoint path does not exist". Owner commands that touch `supabase/` start with `cd "$(git rev-parse --show-toplevel)"`.
+- (Run 120) A Python heredoc that writes TypeScript must use raw strings: `'\b'` in a plain Python string becomes a backspace character in the file (tsc does not complain; the regex silently stops matching). `grep -c $'\b' file` finds it.
+- (Run 120) `scripts/state_brief.py` avoids expressions with backslashes inside f-strings so it runs on the Mac's older Python (3.8+); keep new scripts to that.
+- (Run 120) A tool prefill that is not Yes/No (Mallampati "III") must keep its case where the case and tool screens print answers; both lower-cased every value before.
 - (Run 119) The de-identifier's honorific rule reads "miss" as "Miss": "insensitive and miss residual paralysis" flagged "residual" as a name and broke the library budget (82 → 83). Probe a flagged span with `findIdentifiers` on short strings, then reword ("fail to detect") rather than raise the budget.
 - (Run 119) Every drug with a category must sit on exactly one drug cheat sheet (tests/cheat-sheets.test.ts); a new drug category needs a new `drugSheet` and the sheet count in the test.
 - (Run 119) Phase J has duplicates of earlier G rows (J-K60 = G-30, J-K15 = G-35); grep the tools and crises before building a J row.
