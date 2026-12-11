@@ -25,7 +25,8 @@ import {
  * B-16 and D-55: the middle tab. When the resident has a case today (or tomorrow, the evening before), the tab is
  * that case: checklist, drugs, calculators, notes and "Case done · log it" (W-17). Crisis protocols stay one tap away
  * as chips at the top, so any protocol is two taps from anywhere (IA §4). With no case, the tab is the OR toolkit:
- * Start a case, the crisis list, then the tools used in the room. Glove mode keeps its one-tap switch (B-28).
+ * the crisis chips, Start a case, the crisis list, then the tools used in the room. Glove mode keeps its one-tap switch
+ * (B-28), beside the tools in both views (Y-03a).
  */
 export default function OperatingRoom() {
   const router = useRouter();
@@ -159,7 +160,9 @@ export default function OperatingRoom() {
       title="In the OR"
       subtitle="Crisis references first. Call for help. Use the locally adopted emergency pathway."
     >
-      {glove}
+      {/* Y-03a: the crisis chips open the tab, as in the case view, so every protocol is one tap from the top on an
+          iPhone SE; the glove switch moves down beside the tools. */}
+      <CrisisChips onOpen={(href) => router.push(href)} />
       <Button
         title="Start a case (plan, checklist, log)"
         hint="Your case opens here: checklist, drugs, calculators, notes and logging."
@@ -180,6 +183,7 @@ export default function OperatingRoom() {
       {crisisEntries.map((entry) => (
         <EntryRow entry={entry} key={entry.id} />
       ))}
+      {glove}
       {tools}
     </Screen>
   );
@@ -195,6 +199,17 @@ const SHORT: Record<string, string> = {
   hypoxia: "Hypoxia",
   arrest: "Arrest",
 };
+
+/**
+ * Y-03a, WCAG 2.5.3 (Label in Name): the spoken name starts with the chip's visible words ("MH, crisis: Malignant
+ * hyperthermia"), so a voice-control user can say what they see.
+ */
+function chipLabel(id: string, title: string): string {
+  const short = SHORT[id] ?? title;
+  return title.toLowerCase().startsWith(short.toLowerCase())
+    ? `${title}, crisis protocol`
+    : `${short}, crisis: ${title}`;
+}
 
 /** W-17: every crisis protocol as a one-tap chip above the case, so a protocol stays two taps from anywhere. */
 function CrisisChips({
@@ -212,7 +227,7 @@ function CrisisChips({
             subtle
             danger
             title={SHORT[e.id] ?? e.title}
-            label={`Crisis: ${e.title}`}
+            label={chipLabel(e.id, e.title)}
             onPress={() => onOpen(entryRoute(e))}
           />
         ))}
