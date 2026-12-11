@@ -29,7 +29,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | K. Further ideation (evaluate and rank) | 1 | 30 | In progress |
 | L. Hardening and release | 12 | 33 | In progress; 1 blocked |
 | W. Case workspace: one case from the first detail to filed | 26 | 33 | In progress |
-| Y. Design audit and overhaul | 19 | 29 | In progress |
+| Y. Design audit and overhaul | 20 | 29 | In progress |
 | Z. Final comprehensive review (Claude Fable) | 1 | 4 | In progress |
 | P. Plugin-assisted audits (Claude Code plugins) | 2 | 9 | In progress; 1 blocked |
 
@@ -881,7 +881,7 @@ Plan, method and tools: `ops/design/DESIGN-AUDIT.md`. Runs after the Phase W scr
 | Y-07 Motion, haptics and feel spec | done | commit ef515e8; ops/design/MOTION-HAPTICS.md | Durations, curves, haptic events, loading and empty states Spec from the code: motion table, 6 haptic events + saveFailed, 5 state rules; gaps fixed as Y-07a and Y-07b |
 | Y-07a A failed save is felt and shown where it happened | done | commit fb216a6; expo/utils/hapticRules.ts saveFailed; tests/haptics.test.ts | Y-07 (117th run): Today's press-and-hold Repeat last and its Undo ran unawaited (a failed save showed nothing; a failed Undo still played the undo haptic and cleared the notice); the quick log's Undo had no handler; no error haptic existed Silent failed-save paths on Today and in the quick log 3 -> 0; error haptic on every AsyncButton failure; TestFlight row 221 |
 | Y-07b A refused write is not reported as unreadable data | done | commit c8b4ff9; expo/services/store.ts NOT_SAVED, writeError; tests/storage.test.ts; tests/store-health.test.ts | Y-07 (117th run): a write the phone refused (full storage) set the store's read error, so Today said "Gas could not read your case log" with a recovery button although the log read normally, and the resident saw the raw "QuotaExceededError" Web walk, every write refused: before nothing visible, then "could not read your case log" with recovery and raw QuotaExceededError; after one plain not-saved notice, store still readable and writable, 0 page errors |
-| Y-08 Microcopy pass | todo |  | Old → new list; product-copy test stays green. Y-03 (117th run) items for the list: Account "Sign-in is not set up in this build."; Pediatric preparation subtitle "An explicit context. A carefully prepared workspace."; lower-case Browse by type chips; OR tab "Source-reconciled summaries…" (safety wording, change with care) |
+| Y-08 Microcopy pass | done | commit 3ad4289; ops/design/MICROCOPY.md; tests/microcopy.test.ts | Old → new list; product-copy test stays green. Y-03 (117th run) items for the list: Account "Sign-in is not set up in this build."; Pediatric preparation subtitle "An explicit context. A carefully prepared workspace."; lower-case Browse by type chips; OR tab "Source-reconciled summaries…" (safety wording, change with care) 14 old -> new lines; retired internal or developer phrases on Gas 2.0 screens 10 -> 0; privacy paragraph corrected (said no account and no patient-specific AI); 8 option groups in sentence case; product-copy test green; TestFlight row 222 |
 | Y-09 Design system v2 tokens | todo |  | Type scale on iOS text styles, spacing, colour (light, dark, increased contrast), section colours, radii, icons (SF Symbols considered) |
 | Y-10 Component library and catalogue page | todo |  | With B-15; states for every component |
 | Y-11 Native feel: tab bar, large titles, sheets, swipe and press-and-hold actions | todo |  | Verify Expo SDK support before use |
