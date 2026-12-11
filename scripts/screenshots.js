@@ -1,0 +1,205 @@
+/**
+ * B-21: screenshots of the web export at three iPhone sizes, light and dark, with synthetic data only.
+ *
+ * Run from the repo root after `cd expo && npx expo export --platform web`:
+ *   node scripts/screenshots.js expo/dist --out <dir> [--routes /today,/log] [--sizes se,15,promax]
+ *        [--schemes light,dark] [--scale 2] [--json report.json]
+ *
+ * Sizes (CSS points = iOS points): iPhone SE (3rd gen) 375x667, iPhone 15 393x852, iPhone 15 Pro Max 430x932.
+ * Each shot is the first screen a resident sees (viewport, not full page: Gas screens scroll inside a ScrollView).
+ * Alongside the PNGs it writes index.html (a contact sheet) and prints, per shot, the findings B-22 reviews:
+ * page errors, horizontal overflow (content wider than the screen) and elements cut off at the right edge.
+ * Uses the Playwright and Chromium the cloud image provides. Output belongs in a scratch directory, not the repo.
+ */
+const http = require("http");
+const fs = require("fs");
+const path = require("path");
+const { chromium } = require("playwright");
+
+const args = process.argv.slice(2);
+const dist = args[0];
+const opt = (name, dflt) => {
+  const i = args.indexOf(`--${name}`);
+  return i >= 0 ? args[i + 1] : dflt;
+};
+const out = opt("out", null);
+if (!dist || !out || !fs.existsSync(path.join(dist, "index.html"))) {
+  console.error("usage: node scripts/screenshots.js expo/dist --out <dir> [--routes /a,/b] [--sizes se,15,promax] [--schemes light,dark] [--scale 2] [--json out.json]");
+  process.exit(2);
+}
+
+const SIZES = {
+  se: { label: "iPhone SE 3", width: 375, height: 667 },
+  15: { label: "iPhone 15", width: 393, height: 852 },
+  promax: { label: "iPhone 15 Pro Max", width: 430, height: 932 },
+};
+const DEFAULT_ROUTES = [
+  "/today",
+  "/plan",
+  "/or",
+  "/or/tools",
+  "/or/crisis/malignant-hyperthermia",
+  "/log",
+  "/log/new-case",
+  "/library",
+  "/library/setup-lap-chole",
+  "/library/drug-1",
+  "/tool/ponv",
+  "/case/new",
+  "/paste-plan",
+  "/today/pediatric-setup",
+  "/account",
+  "/appstore/calculators",
+  "/appstore/pediatric",
+  "/appstore/airway",
+  "/appstore/references",
+  "/appstore/crisis",
+  "/appstore/crisis/malignant-hyperthermia",
+];
+const routes = opt("routes", DEFAULT_ROUTES.join(",")).split(",");
+const sizes = opt("sizes", "se,15,promax").split(",").map((k) => {
+  if (!SIZES[k]) throw Error(`unknown size ${k}; use se, 15 or promax`);
+  return { key: k, ...SIZES[k] };
+});
+const schemes = opt("schemes", "light,dark").split(",");
+const scale = Number(opt("scale", "2"));
+const jsonOut = opt("json", null);
+
+/** Twelve synthetic cases in the stored shape (content/cases.ts isCases); no patient data. */
+function syntheticCases() {
+  const procs = ["Lap chole", "TKA", "Cesarean", "Hernia repair", "Craniotomy", "Tonsillectomy"];
+  const tech = ["general", "spinal", "epidural", "sedation"];
+  return {
+    version: 1,
+    data: Array.from({ length: 12 }, (_, i) => ({
+      id: `shot-${String(i).padStart(3, "0")}`,
+      month: `2026-${String((i % 11) + 1).padStart(2, "0")}`,
+      ageMonths: 12 * (20 + i * 4),
+      asa: 1 + (i % 4),
+      emergency: i % 5 === 0,
+      procedure: `${procs[i % procs.length]} (synthetic)`,
+      techniques: [tech[i % tech.length]],
+      credits: [],
+      note: "",
+    })),
+  };
+}
+
+const types = {
+  ".js": "application/javascript",
+  ".html": "text/html",
+  ".css": "text/css",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".ttf": "font/ttf",
+  ".json": "application/json",
+};
+const server = http.createServer((q, r) => {
+  let f = path.join(dist, decodeURIComponent(q.url.split("?")[0]));
+  if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) {
+    const h = f.endsWith("/") ? f + "index.html" : f + ".html";
+    f = fs.existsSync(h) ? h : path.join(dist, "index.html");
+  }
+  r.setHeader("content-type", types[path.extname(f)] || "application/octet-stream");
+  fs.createReadStream(f).pipe(r);
+});
+
+const slug = (route) => route.replace(/^\//, "").replace(/[^a-z0-9]+/gi, "-") || "root";
+
+/** Layout faults visible in a still: the page scrolls sideways, or a visible element runs past the right edge. */
+const layoutFindings = (page) =>
+  page.evaluate(() => {
+    const w = document.documentElement.clientWidth;
+    const overflowX = document.documentElement.scrollWidth > w + 1;
+    const cut = [];
+    for (const el of document.querySelectorAll("body *")) {
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0 || r.bottom < 0 || r.top > window.innerHeight) continue;
+      if (r.right > w + 1 && r.left < w) {
+        const style = getComputedStyle(el);
+        if (style.visibility === "hidden" || style.opacity === "0") continue;
+        // Horizontal scrollers (chip rows) are meant to run past the edge.
+        let scroller = false;
+        for (let a = el.parentElement; a && !scroller; a = a.parentElement) {
+          const ox = getComputedStyle(a).overflowX;
+          scroller = (ox === "auto" || ox === "scroll") && a.scrollWidth > a.clientWidth;
+        }
+        if (scroller) continue;
+        // Report the innermost element only, by its text, so one fault is one line.
+        if (![...el.children].some((c) => c.getBoundingClientRect().right > w + 1)) {
+          const text = (el.innerText || el.getAttribute("aria-label") || el.tagName).replace(/\s+/g, " ").slice(0, 60);
+          cut.push({ text, right: Math.round(r.right) });
+        }
+      }
+    }
+    return { overflowX, cut: cut.slice(0, 8) };
+  });
+
+const settle = (page) =>
+  page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 150)))));
+
+server.listen(8099, async () => {
+  fs.mkdirSync(out, { recursive: true });
+  const browser = await chromium.launch();
+  const payload = JSON.stringify(syntheticCases());
+  const shots = [];
+  try {
+    for (const scheme of schemes) {
+      for (const size of sizes) {
+        const ctx = await browser.newContext({
+          viewport: { width: size.width, height: size.height },
+          deviceScaleFactor: scale,
+          colorScheme: scheme,
+          reducedMotion: "reduce",
+        });
+        await ctx.addInitScript((p) => {
+          if (!sessionStorage.getItem("shots-seeded")) {
+            localStorage.setItem("gas:cases:v1", p);
+            sessionStorage.setItem("shots-seeded", "1");
+          }
+        }, payload);
+        const page = await ctx.newPage();
+        for (const route of routes) {
+          const errors = [];
+          const onError = (e) => errors.push(e.message);
+          page.on("pageerror", onError);
+          await page.goto(`http://localhost:8099${route}`, { waitUntil: "networkidle" });
+          await settle(page);
+          const file = `${slug(route)}__${size.key}__${scheme}.png`;
+          await page.screenshot({ path: path.join(out, file) });
+          const found = await layoutFindings(page);
+          page.off("pageerror", onError);
+          const shot = { route, size: size.key, scheme, file, pageErrors: errors.length, ...found };
+          shots.push(shot);
+          const flag = errors.length || found.overflowX || found.cut.length ? "  <- check" : "";
+          console.log(`${route.padEnd(42)} ${size.key.padEnd(6)} ${scheme.padEnd(5)} errors ${errors.length} overflowX ${found.overflowX} cut ${found.cut.length}${flag}`);
+        }
+        await ctx.close();
+      }
+    }
+  } finally {
+    await browser.close();
+    server.close();
+  }
+  const rows = routes
+    .map((route) => {
+      const cells = shots
+        .filter((s) => s.route === route)
+        .map((s) => `<figure><img src="${s.file}" loading="lazy" width="${SIZES[s.size].width / 2}"><figcaption>${s.size} ${s.scheme}${s.pageErrors || s.overflowX || s.cut.length ? " ⚠" : ""}</figcaption></figure>`)
+        .join("");
+      return `<h2>${route}</h2><div class="row">${cells}</div>`;
+    })
+    .join("\n");
+  fs.writeFileSync(
+    path.join(out, "index.html"),
+    `<!DOCTYPE html><meta charset="utf-8"><title>Gas screenshots</title><style>body{font:14px system-ui;margin:16px}.row{display:flex;gap:12px;overflow-x:auto}figure{margin:0}img{border:1px solid #ccc}</style><h1>Gas screenshots (synthetic data)</h1>${rows}`,
+  );
+  const totals = {
+    shots: shots.length,
+    pageErrors: shots.reduce((n, s) => n + s.pageErrors, 0),
+    overflowX: shots.filter((s) => s.overflowX).length,
+    withCut: shots.filter((s) => s.cut.length).length,
+  };
+  console.log("TOTAL", JSON.stringify(totals));
+  if (jsonOut) fs.writeFileSync(jsonOut, JSON.stringify({ totals, shots }, null, 2));
+});
