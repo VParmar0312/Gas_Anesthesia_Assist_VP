@@ -394,16 +394,25 @@ const PLACE_AFTER = /\s+(?:County|Township|Parish|Borough)\b/y;
  * A state code after a comma. Codes that are also clinical abbreviations ("Regional, GA or both", "Smith, MD"; OR, IN, CO,
  * LA, MS) count only when punctuation, the line end or a ZIP follows them.
  */
-const AMBIGUOUS_CODES = /^(?:GA|OR|IN|MD|PA|CO|LA|MS|ME|DE|MA|HI|OK|ID|SC|ND|AL|NE|MO|MT|VA)$/;
-const CITY_STATE = new RegExp(`^,\\s+(${STATE_CODES})\\b(?![a-z])(\\s*(?:[,.;)]|$|\\d{5}))?`);
+const AMBIGUOUS_CODES =
+  /^(?:GA|OR|IN|MD|PA|CO|LA|MS|ME|DE|MA|HI|OK|ID|SC|ND|AL|NE|MO|MT|VA)$/;
+const CITY_STATE = new RegExp(
+  `^,\\s+(${STATE_CODES})\\b(?![a-z])(\\s*(?:[,.;)]|$|\\d{5}))?`,
+);
 /** A capitalised word that may be part of a place name: not clinical, a service, a position, a month or a state. */
 function placeCandidate(w: string): boolean {
   if (!/^[A-Z][a-z]/.test(w)) return false;
   const k = w.toLowerCase().replace(/['’]s$/, "");
-  return !(NOT_NAME.has(k) || isClinical(k) || PLACE_STOP.has(k) || TITLE.test(k));
+  return !(
+    NOT_NAME.has(k) ||
+    isClinical(k) ||
+    PLACE_STOP.has(k) ||
+    TITLE.test(k)
+  );
 }
 /** "Port Calder", "West Haven": a word that starts a place name only when a place word follows it. */
-const PLACE_PREFIX = /^(?:Port|Mount|Mt|Fort|Ft|Lake|Glen|East|West|North|South|New)$/;
+const PLACE_PREFIX =
+  /^(?:Port|Mount|Mt|Fort|Ft|Lake|Glen|East|West|North|South|New)$/;
 /** Up to three place words forward from `at` (one run of spaces between them), as a span. */
 function placeWords(text: string, at: number): Span | null {
   const re = /[A-Za-z][A-Za-z'’.-]*/y;
@@ -414,7 +423,9 @@ function placeWords(text: string, at: number): Span | null {
     const m = re.exec(text);
     if (!m) break;
     if (n === 0 && PLACE_PREFIX.test(m[0])) {
-      const next = /^ +([A-Za-z][A-Za-z'’.-]*)/.exec(text.slice(m.index + m[0].length));
+      const next = /^ +([A-Za-z][A-Za-z'’.-]*)/.exec(
+        text.slice(m.index + m[0].length),
+      );
       if (!next || !placeCandidate(next[1])) break;
     } else if (!placeCandidate(m[0])) break;
     end = m.index + m[0].length;
@@ -438,8 +449,73 @@ function placeWordsBack(text: string, end: number): Span | null {
   }
   return start < 0 ? null : [start, end];
 }
-function extraPlaces(text: string): Span[] {
+/**
+ * L-19b: a town after a bare, lower-case "in" or "from" ("they farm in Elsmere", "referred from Dorrance"). These
+ * words also precede Gas's own capitalised terms, so the place words are left alone when they are possessive (a book:
+ * "from Stoelting's"), when a number, Roman numeral or capitalised abbreviation follows ("Bay 3", "Phase II", "Main
+ * OR"), when "to" follows ("from Toradol to acetaminophen"), when a word for a non-place follows ("Sims position",
+ * "Sinus rhythm", "Pitocin infusion"), or when the word is a language. Measured on tests/fixtures/deid-l19b.json,
+ * written before the change (first run 0 of 20).
+ */
+const BARE_PLACE_CUE = /(?<![A-Za-z'’-])(?:in|from)\s+/g;
+const BARE_PLACE_NOT_AFTER =
+  /^(?:\s+(?:to|position|positions|rhythm|infusion|drip|block|test|sign|maneuver|manoeuvre|chapter|edition|ed|protocol|score|scale|criteria|classification|regimen|technique|approach|view|blade|mask|tube|catheter|needle|pump|unit|ward|wing|bay|room|floor|suite|lab|clinic|service|team|rotation|syndrome|disease|stirrups|pins|fascia|surgery|frame|holder|headrest|dressing|&)(?![A-Za-z])|['’]s\b)/i;
+/** A number, Roman numeral or capitalised abbreviation right after: "Bay 3", "Phase II", "Main OR" (case-sensitive). */
+const BARE_PLACE_NOT_BEFORE_CODE = /^\s+(?:\d|[IVX]+\b|[A-Z]{2,}\b)/;
+/**
+ * Words Gas's own text puts after "in" or "from" (books and their authors, the app and its tabs, eponyms, positioning
+ * devices, population descriptors), found by running the rule over the library text (111th run).
+ */
+const BARE_PLACE_STOP = new Set(
+  (
+    "gas tools today plan log library jaffe barash miller morgan mikhail butterworth stoelting chestnut hadzic hines " +
+    "williams smith cote coté davis gregory motoyama nelson harriet lane basics " +
+    "allen mayfield kees gerota webril mohs marfan charcot marie tooth ehlers danlos down turner noonan pierre robin " +
+    "asian black white hispanic latino latina caucasian african european indigenous"
+  ).split(" "),
+);
+const LANGUAGES = new Set(
+  (
+    "english spanish french portuguese mandarin cantonese chinese arabic russian vietnamese korean japanese haitian " +
+    "creole tagalog hindi urdu bengali punjabi somali amharic swahili polish italian german greek farsi persian " +
+    "hmong khmer nepali burmese ukrainian asl sign"
+  ).split(" "),
+);
+function barePlaces(text: string): Span[] {
   const out: Span[] = [];
+  BARE_PLACE_CUE.lastIndex = 0;
+  for (let m = BARE_PLACE_CUE.exec(text); m; m = BARE_PLACE_CUE.exec(text)) {
+    const s = placeWords(text, m.index + m[0].length);
+    if (!s) continue;
+    const words = text.slice(s[0], s[1]).split(/ +/);
+    if (words.some((w) => /['’]s$/.test(w))) continue;
+    const rest = text.slice(s[1]);
+    if (
+      BARE_PLACE_NOT_AFTER.test(rest) ||
+      BARE_PLACE_NOT_BEFORE_CODE.test(rest)
+    )
+      continue;
+    // "Pre-op" is checked joined ("preop") and in parts ("Charcot-Marie-Tooth": charcot, marie, tooth).
+    const plain = words.flatMap((w) => {
+      const k = w.toLowerCase();
+      return [k.replace(/[-.]/g, ""), ...k.split(/[-.]/)].filter(Boolean);
+    });
+    if (
+      plain.some(
+        (w) =>
+          LANGUAGES.has(w) ||
+          BARE_PLACE_STOP.has(w) ||
+          PLACE_STOP.has(w) ||
+          isClinical(w),
+      )
+    )
+      continue;
+    out.push(s);
+  }
+  return out;
+}
+function extraPlaces(text: string): Span[] {
+  const out: Span[] = [...barePlaces(text)];
   PLACE_CUE.lastIndex = 0;
   for (let m = PLACE_CUE.exec(text); m; m = PLACE_CUE.exec(text)) {
     const s = placeWords(text, m.index + m[0].length);
@@ -453,7 +529,9 @@ function extraPlaces(text: string): Span[] {
     const s = placeWordsBack(text, m.index);
     if (s) out.push([s[0], m.index + m[0].length]);
   }
-  for (const m of text.matchAll(new RegExp(`,\\s+(?:${STATE_CODES})\\b(?![a-z])`, "g"))) {
+  for (const m of text.matchAll(
+    new RegExp(`,\\s+(?:${STATE_CODES})\\b(?![a-z])`, "g"),
+  )) {
     const cs = CITY_STATE.exec(text.slice(m.index));
     if (!cs || (AMBIGUOUS_CODES.test(cs[1]) && cs[2] === undefined)) continue;
     const s = placeWordsBack(text, m.index);
@@ -485,7 +563,11 @@ export function findIdentifiers(
         // D-32c: a shape-rule match (no title or cue word) that holds a clinical word is a procedure, not a name
         // ("Hernia Repair, Bilateral 55 yo").
         if (!CUE.test(m[0]) && m[0].split(/[\s,]+/).some(isClinical)) continue;
-        const bare = m[0].replace(CUE, "").trim().toLowerCase().replace(/['’]s$/, "");
+        const bare = m[0]
+          .replace(CUE, "")
+          .trim()
+          .toLowerCase()
+          .replace(/['’]s$/, "");
         // Kept only on whole words of a staff name: the full name, its first name(s) or its surname ("Dr Okafor" or
         // "Dr Ada" for "Ada Okafor"); "Jon" never matches "Jonathan Smith".
         if (
@@ -503,7 +585,11 @@ export function findIdentifiers(
   for (const [start, end] of extraPlaces(text)) {
     if (found.some((f) => start < f.end && end > f.start)) continue;
     const bare = text.slice(start, end).trim().toLowerCase();
-    if (keep.some((k) => k === bare || k.endsWith(` ${bare}`) || k.startsWith(`${bare} `)))
+    if (
+      keep.some(
+        (k) => k === bare || k.endsWith(` ${bare}`) || k.startsWith(`${bare} `),
+      )
+    )
       continue;
     if (found.some((f) => f.start === start && f.end === end)) continue;
     found.push({ type: "PLACE", text: text.slice(start, end), start, end });
@@ -515,7 +601,11 @@ export function findIdentifiers(
       end = e0;
     if (found.some((f) => f.type !== "NAME" && start < f.end && end > f.start))
       continue;
-    const bare = text.slice(start, end).trim().toLowerCase().replace(/['’]s$/, "");
+    const bare = text
+      .slice(start, end)
+      .trim()
+      .toLowerCase()
+      .replace(/['’]s$/, "");
     if (
       keep.some(
         (k) => k === bare || k.startsWith(`${bare} `) || k.endsWith(` ${bare}`),

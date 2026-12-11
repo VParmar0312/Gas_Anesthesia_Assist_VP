@@ -203,14 +203,15 @@ test("L-19 dates without a year, month-year, facilities, initials, vehicle and d
 });
 
 // L-19a (104th run): written and committed before the rule change (119c531); first run 0 of 20 with 1 false positive
-// (a kept staff name in the possessive). "works at the mill in Corwin" (bare "in") stays a known miss.
+// (a kept staff name in the possessive). "works at the mill in Corwin" (bare "in") was a known miss until L-19b
+// (111th run): 19 -> 20 of 20.
 test("L-19a towns, counties and City, ST names; units, services, books and drugs after 'in' or 'from' stay", () => {
   const set: { keepNames: string[]; snippets: DeidSnippet[] } = JSON.parse(
     fs.readFileSync(path.join(__dirname, "fixtures", "deid-l19a.json"), "utf8"),
   );
   const r = evaluateDeid(set.snippets, set.keepNames);
   assert.equal(r.identifiers, 20);
-  assert.equal(r.caught, 19, JSON.stringify(r.missed));
+  assert.equal(r.caught, 20, JSON.stringify(r.missed));
   assert.equal(r.falsePositives.length, 0, JSON.stringify(r.falsePositives));
   // A state code that is also a clinical abbreviation needs punctuation after it; the state itself stays.
   assert.deepEqual(findIdentifiers("Regional, GA or both"), []);
@@ -219,5 +220,35 @@ test("L-19a towns, counties and City, ST names; units, services, books and drugs
     ["Elkton"],
   );
   // A kept staff name stays in the possessive.
-  assert.deepEqual(findIdentifiers("with Ada Okafor's team", ["Ada Okafor"]), []);
+  assert.deepEqual(
+    findIdentifiers("with Ada Okafor's team", ["Ada Okafor"]),
+    [],
+  );
+});
+
+// L-19b (111th run): written and committed before the rule change (b359615); first run 0 of 20, 0 false positives.
+// "Lorain Junction" stays a miss: "junction" is a clinical word. Library text: no place spans from this rule.
+test("L-19b a town after bare 'in' or 'from'; drugs, services, positions, books, rooms and languages stay", () => {
+  const set: { keepNames: string[]; snippets: DeidSnippet[] } = JSON.parse(
+    fs.readFileSync(path.join(__dirname, "fixtures", "deid-l19b.json"), "utf8"),
+  );
+  const r = evaluateDeid(set.snippets, set.keepNames);
+  assert.equal(r.identifiers, 20);
+  assert.equal(r.caught, 19, JSON.stringify(r.missed));
+  assert.equal(r.falsePositives.length, 0, JSON.stringify(r.falsePositives));
+  // Gas's own phrasing after "in" and "from" stays.
+  for (const t of [
+    "Lithotomy in Allen stirrups with padded heels",
+    "Prone in Mayfield pins",
+    "summarized from Morgan & Mikhail 7e",
+    "the live tool in Gas shows 6–8 mL/kg",
+    "Fowler position, head in Mayfield-Kees pins",
+    "kidney in Gerota fascia",
+  ])
+    assert.deepEqual(findIdentifiers(t), [], t);
+  // Only a lower-case "in" or "from" counts, and the town is removed whole.
+  assert.deepEqual(
+    findIdentifiers("they farm in Hadley Ridge, ASA 2").map((f) => f.text),
+    ["Hadley Ridge"],
+  );
 });
