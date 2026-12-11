@@ -9,6 +9,11 @@
  */
 import { caseMeasures, caseToolLinks, prefillFor } from "../content/caseSizing";
 import { caseRiskScores, caseToolExtras } from "../content/caseRisk";
+import {
+  caseRoomChecklist,
+  caseRoomTypes,
+  ROOM_SOURCE,
+} from "../content/caseRoom";
 import { toolDefinitions } from "../content/tools";
 import React, { useState } from "react";
 import { useRouter } from "expo-router";
@@ -32,6 +37,7 @@ import {
 } from "../services/data";
 import {
   addAttendingPrefs,
+  addRoomChecklist,
   addMyChecklist,
   addPersonalItem,
   answerAsk,
@@ -130,6 +136,26 @@ export function CaseBody({
               return r.case;
             });
             setNote(`Added ${n} from ${theirs.name}'s preferences.`);
+          }}
+        />
+      ) : null}
+      {!c.checklist.some((i) => i.source === ROOM_SOURCE) ? (
+        <AsyncButton
+          title={`Add room setup (MS MAIDS)${
+            caseRoomTypes(c).length
+              ? `: general and ${caseRoomTypes(c)
+                  .map((r) => r.label.toLowerCase())
+                  .join(", ")}`
+              : ""
+          }`}
+          action={async () => {
+            let n = 0;
+            await save((x) => {
+              const r = addRoomChecklist(x, caseRoomChecklist(x), new Date());
+              n = r.added;
+              return r.case;
+            });
+            setNote(`Added ${n} room setup items, Machine to Special.`);
           }}
         />
       ) : null}

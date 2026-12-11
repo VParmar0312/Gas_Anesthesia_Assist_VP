@@ -83,11 +83,23 @@ export type CaseAsk = {
 const ASK_FIELDS = new Set<string>(["ageBand", "asa", "category", "attending"]);
 
 /** D-33a: one-tap questions for ASA or an age band that a board line did not give (every value the form accepts). */
-export function confirmAsks(fields: readonly ("asa" | "ageBand")[] = []): CaseAsk[] {
+export function confirmAsks(
+  fields: readonly ("asa" | "ageBand")[] = [],
+): CaseAsk[] {
   return fields.map((f) =>
     f === "asa"
-      ? { field: "asa", question: "ASA class?", options: ["1", "2", "3", "4", "5", "6"], board: true }
-      : { field: "ageBand", question: "Patient age band?", options: [...ageBands], board: true },
+      ? {
+          field: "asa",
+          question: "ASA class?",
+          options: ["1", "2", "3", "4", "5", "6"],
+          board: true,
+        }
+      : {
+          field: "ageBand",
+          question: "Patient age band?",
+          options: [...ageBands],
+          board: true,
+        },
   );
 }
 
@@ -517,6 +529,41 @@ export function addAttendingPrefs(
         input: "attending",
         added: `+${r.added} item${r.added === 1 ? "" : "s"} from ${prefs.name}'s preferences`,
         source,
+      },
+      now,
+    ),
+    added: r.added,
+  };
+}
+
+/**
+ * E-18: the room setup as MS MAIDS items (content/caseRoom.ts builds the list). Like attending preferences, the items
+ * carry their own source and the case's setup ids are not touched, so no setup link appears for them.
+ */
+export function addRoomChecklist(
+  c: GasCase,
+  list: CaseChecklist,
+  now: Date,
+): { case: GasCase; added: number } {
+  const r = addItems(
+    c,
+    list.phases.flatMap((p) =>
+      p.items.map((i) => ({
+        text: i.text,
+        from: "setup" as const,
+        phase: p.phase,
+        source: list.setupId,
+      })),
+    ),
+  );
+  if (!r.added) return { case: c, added: 0 };
+  return {
+    case: event(
+      r.case,
+      {
+        input: "checklist",
+        added: `+${r.added} room setup item${r.added === 1 ? "" : "s"} (MS MAIDS)`,
+        source: list.setupId,
       },
       now,
     ),
