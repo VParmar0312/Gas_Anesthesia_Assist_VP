@@ -1,0 +1,366 @@
+{
+ "about": "W-03g (117th run): held-out set written and committed before any rule change. 20 synthetic plan or board lines with an age over 89 in the short forms boards use (94F, pt 91 M, 93 | F, Age 97, 95yoF), which HIPAA Safe Harbor counts as an identifier, and 20 lines that must keep their numbers: temperatures in Fahrenheit (T 99F, Tmax 101 F, febrile to 102F), vitals, weights and labs, and ages under 90. A whole-number temperature with no cue (\"101 F femur fracture\") is labelled an age. No patient data.",
+ "keepNames": [],
+ "snippets": [
+  {
+   "text": "94F hip fracture, spinal",
+   "identifiers": [
+    {
+     "type": "AGE>89",
+     "key": "AGE90",
+     "text": "94",
+     "start": 0,
+     "end": 2
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "pt 91 M for TURP under spinal",
+   "identifiers": [
+    {
+     "type": "AGE>89",
+     "key": "AGE90",
+     "text": "91",
+     "start": 3,
+     "end": 5
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "92M redo CABG, on pump",
+   "identifiers": [
+    {
+     "type": "AGE>89",
+     "key": "AGE90",
+     "text": "92",
+     "start": 0,
+     "end": 2
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "93 F, ASA 3, cataract under MAC",
+   "identifiers": [
+    {
+     "type": "AGE>89",
+     "key": "AGE90",
+     "text": "93",
+     "start": 0,
+     "end": 2
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "96F with afib for hip hemiarthroplasty",
+   "identifiers": [
+    {
+     "type": "AGE>89",
+     "key": "AGE90",
+     "text": "96",
+     "start": 0,
+     "end": 2
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "90M lap chole under GA",
+   "identifiers": [
+    {
+     "type": "AGE>89",
+     "key": "AGE90",
+     "text": "90",
+     "start": 0,
+     "end": 2
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "101 F femur fracture, fascia iliaca block",
+   "identifiers": [
+    {
+     "type": "AGE>89",
+     "key": "AGE90",
+     "text": "101",
+     "start": 0,
+     "end": 3
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "95yoF for hip pinning",
+   "identifiers": [
+    {
+     "type": "AGE>89",
+     "key": "AGE90",
+     "text": "95",
+     "start": 0,
+     "end": 2
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Age 97, M, TKA under spinal",
+   "identifiers": [
+    {
+     "type": "AGE>89",
+     "key": "AGE90",
+     "text": "97",
+     "start": 4,
+     "end": 6
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "OR 2 | 93 | F | ORIF wrist",
+   "identifiers": [
+    {
+     "type": "AGE>89",
+     "key": "AGE90",
+     "text": "93",
+     "start": 7,
+     "end": 9
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "91 M s/p fall, hip fx, ASA 3",
+   "identifiers": [
+    {
+     "type": "AGE>89",
+     "key": "AGE90",
+     "text": "91",
+     "start": 0,
+     "end": 2
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "99F for hip pinning, DNR rescinded for OR",
+   "identifiers": [
+    {
+     "type": "AGE>89",
+     "key": "AGE90",
+     "text": "99",
+     "start": 0,
+     "end": 2
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "94 y F, cataract, topical",
+   "identifiers": [
+    {
+     "type": "AGE>89",
+     "key": "AGE90",
+     "text": "94",
+     "start": 0,
+     "end": 2
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Room 5: 98 M cysto",
+   "identifiers": [
+    {
+     "type": "AGE>89",
+     "key": "AGE90",
+     "text": "98",
+     "start": 8,
+     "end": 10
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "pt is 93F, for G-tube under MAC",
+   "identifiers": [
+    {
+     "type": "AGE>89",
+     "key": "AGE90",
+     "text": "93",
+     "start": 6,
+     "end": 8
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "96 M, ASA 4E, ex lap",
+   "identifiers": [
+    {
+     "type": "AGE>89",
+     "key": "AGE90",
+     "text": "96",
+     "start": 0,
+     "end": 2
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "102 yo F for hip hemi",
+   "identifiers": [
+    {
+     "type": "AGE>89",
+     "key": "AGE90",
+     "text": "102",
+     "start": 0,
+     "end": 3
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "92 F | lap appy | GA",
+   "identifiers": [
+    {
+     "type": "AGE>89",
+     "key": "AGE90",
+     "text": "92",
+     "start": 0,
+     "end": 2
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "pt 90F, bowel obstruction, RSI",
+   "identifiers": [
+    {
+     "type": "AGE>89",
+     "key": "AGE90",
+     "text": "90",
+     "start": 3,
+     "end": 5
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "97M, aortic stenosis, TAVR under MAC",
+   "identifiers": [
+    {
+     "type": "AGE>89",
+     "key": "AGE90",
+     "text": "97",
+     "start": 0,
+     "end": 2
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "T 99F overnight, now afebrile",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Tmax 101 F, cultures sent",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "temp 100.4 F on arrival",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "febrile to 102F last night",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "98.6 F oral",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "SpO2 94% on RA",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "HR 92, BP 140/80",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "BMI 31, wt 94 kg",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "baseline MAP 92 mmHg",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Plt 95K, INR 1.1",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "glucose 99 mg/dL",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Bair Hugger set to 104 F",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "OR at 72F",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "EF 55%, 92 kg",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Na 135, K 4.1, Cr 0.9",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "74F hip fracture, spinal",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "88 M for TURP",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "T 99.1F, HR 95",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "fever 103 F yesterday",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "warmed fluids to 98 F",
+   "identifiers": [],
+   "expectedByRules": true
+  }
+ ]
+}
