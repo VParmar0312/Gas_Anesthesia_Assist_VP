@@ -92,3 +92,53 @@ export const evidenceLevels: Record<
   moderate: { label: "Moderate evidence", tone: "amber", bars: 2, spoken: "Evidence: moderate" },
   low: { label: "Limited evidence", tone: "slate", bars: 1, spoken: "Evidence: limited" },
 };
+
+// Y-06a: the increased-contrast palette. Every ink (accent, danger, warning and each tone's ink) is mixed towards
+// black (light scheme) or white (dark scheme) in 2% steps until it reaches 7:1 (WCAG 2.2 AAA, 1.4.6) against every
+// surface it can sit on: the page, cards, raised surfaces, the chrome and every tone fill. Lines take the muted colour
+// and muted text takes the body colour, as before. Pure and cached per palette.
+type Palette = (typeof palettes)["light"];
+const hexRgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const rgbHex = (c: number[]) => `#${c.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("").toUpperCase()}`;
+const luminance = (h: string) => {
+  const [r, g, b] = hexRgb(h).map((v) => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+export const contrastRatio = (a: string, b: string) => {
+  const [x, y] = [luminance(a), luminance(b)].sort((m, n) => n - m);
+  return (x + 0.05) / (y + 0.05);
+};
+const AAA = 7;
+function strengthen(ink: string, grounds: string[], towardsWhite: boolean): string {
+  const target = towardsWhite ? [255, 255, 255] : [0, 0, 0];
+  const start = hexRgb(ink);
+  for (let k = 0; k <= 50; k++) {
+    const c = rgbHex(start.map((v, i) => v + ((target[i] - v) * k) / 50));
+    if (grounds.every((g) => contrastRatio(c, g) >= AAA)) return c;
+  }
+  return rgbHex(target);
+}
+const increasedCache = new Map<Palette, Palette>();
+export function increasedContrast(p: Palette): Palette {
+  const hit = increasedCache.get(p);
+  if (hit) return hit;
+  const grounds = [p.bg, p.surface, p.raised, p.chrome, ...Object.values(p.tones).map((t) => t.fill)];
+  const up = (ink: string) => strengthen(ink, grounds, p.dark);
+  const tones = Object.fromEntries(
+    Object.entries(p.tones).map(([k, t]) => [k, { ...t, ink: up(t.ink) }]),
+  ) as Palette["tones"];
+  const out: Palette = {
+    ...p,
+    line: p.muted,
+    muted: p.text,
+    accent: up(p.accent),
+    danger: up(p.danger),
+    warning: up(p.warning),
+    tones,
+  };
+  increasedCache.set(p, out);
+  return out;
+}

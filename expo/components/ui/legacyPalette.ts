@@ -17,7 +17,7 @@ export function useLegacyStyles<T extends Record<string, object>>(
 ): { Colors: LegacyColors; styles: T } {
   const t = useTheme();
   const glove = useGlove();
-  const key = `${t.bg}|${t.text}|${t.muted}|${t.line}`;
+  const key = `${t.bg}|${t.text}|${t.muted}|${t.line}|${t.accent}|${t.danger}|${t.warning}|${Object.values(t.tones).map((x) => x.ink).join()}`;
   // eslint-disable-next-line react-hooks/exhaustive-deps -- the key captures every palette change (scheme, contrast)
   const Colors = useMemo(() => legacyColorsFor(t), [key]);
   const styles = useMemo(() => {

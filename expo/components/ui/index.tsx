@@ -20,7 +20,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { useStore, preferencesStore } from "../../services/data";
 import { sources, contentVersion } from "../../content/sources";
-import { palettes, metrics, Tone } from "../../constants/theme";
+import { palettes, metrics, Tone, increasedContrast } from "../../constants/theme";
 export function useTheme() {
   const { data } = useStore(preferencesStore);
   const system = useColorScheme();
@@ -32,9 +32,8 @@ export function useTheme() {
           : "light"
         : data.theme
     ];
-  return data.contrast === "increased"
-    ? { ...palette, line: palette.muted, muted: palette.text }
-    : palette;
+  // Y-06a: every ink reaches 7:1 on every surface with increased contrast (constants/theme.ts increasedContrast).
+  return data.contrast === "increased" ? increasedContrast(palette) : palette;
 }
 /** B-28: true when the resident has turned on glove mode (Preferences & data). */
 export function useGlove(): boolean {
