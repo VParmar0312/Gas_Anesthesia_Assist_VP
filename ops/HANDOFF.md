@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-11, 112th run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-11, 113th run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -45,6 +45,8 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 (`ops/audits/2026-12-07-plugin-audit.md`). New rows: B-37–B-42 (performance; before numbers in each row), L-18–L-26
 (security; high: L-18 de-identifier name shapes, L-20 app lock before the persistent ACGME session). Review notes in
 `ops/THREAT-MODEL.md` §5. Rerun `ops/prompts/PLUGIN-AUDIT.md` in a new session once the plugins show.
+
+**113th run (11 Dec; owner deployed case-build v8; no feedback issues; `main` 5dda2c6 at start):** L-29 done: v8 is listed on gas-dev and a synthetic "retired coal miner from Big Laurel…" was refused 422 ($0). Performance rows from the P-04 audit, each measured before and after with the new `scripts/perf-check.js` (B-42, cd5e5dd; web export, 393×852, 4× CPU throttle, synthetic cases seeded as `gas:cases:v1`): **B-38** Log history in pages of 50 with a memoized card and a deferred search: 1,000 cases 4,222 → 1,772 ms, DOM 8,229 → 631, filter 1,185 → 136 ms (3,000 cases 1,905 ms, DOM 631). **B-37** lucide icons imported one file each through `components/ui/icons.ts`: iOS bytecode 8,046,444 → 6,788,348 bytes, modules 3,313 → 1,707, web JS 7,099,145 → 5,230,549 bytes. **B-39** Plan/Library/Tools catalog in pages of 40: Plan 2,566 → 1,262 ms, DOM 5,662 → 648, heap 51 → 23.4 MB. Tests 820 → 822. B-40 (lazy case setups) not started: `content/caseSetups.ts` (2,113,804 bytes) is read synchronously by 11 modules (catalog, caseChecklists, boardChecklists, caseWorkspace, acgme/parsePlan, acgme/planOutput, ai/caseBuild, services/caseBuild, CaseWorkspace, paste-plan, case/new, today/preflight); a split needs a small index module (id, title, category, aliases) for search and parsePlan and a loader for bodies, with every consumer moved to it. **Lessons:** (1) `Screen` is a ScrollView, so long lists page with a "Show N more" button plus `useDeferredValue`/`useMemo` rather than FlatList; reset the page count in an effect on the filter inputs. (2) lucide-react-native's root import pulls all 1,600 icons into the Hermes bundle; deep paths `lucide-react-native/dist/esm/icons/<name>` need a module wildcard declaration (`types/lucide-icons.d.ts`). (3) perf-check times move between runs by about 10%; compare DOM counts and heap for structure, times for direction, and take before and after from the same script in the same run.
 
 **112th run (11 Dec; owner deployed case-build v7; no feedback issues; `main` d8a5007 at start):** L-25a done: a synthetic "they farm in Elsmere…" was refused 422 by v7, which only code from 8e858c6 on does, so v7 also carries the daily ceiling (the 429 path needs a signed-in resident, TestFlight row 197). L-29 built (80e5f07), in progress until the owner redeploys (v8): `public.ai_hold` (service_role only) locks, re-checks both ceilings with holds in flight, and writes a worst-case row; the function corrects it after the answer (`deps.settle`), zeroes it on a model API refusal, leaves it at the worst case otherwise. Applied to gas-dev. New `scripts/pg-migration-check.py`: every migration on a throwaway local Postgres 16, 16 checks (concurrency with the lock 4 of 10 allowed, without it 10 and $15.30; privileges; the updated_at trigger P-08 could not exercise on gas-dev). Tests 819 → 820. **Lessons:** (1) this sandbox's proxy adds the eval token to every request to gas-dev's case-build, so a "no sign-in" probe from here runs on the paid eval path; there is no way to test the anonymous path from the cloud (one call, $0.0008, logged). (2) Local Postgres 16 is in the image: test SQL behaviour there, not on gas-dev. (3) There is no Deno here: type-check `supabase/functions/case-build/index.ts` with `npx tsc --strict --noImplicitAny false --allowImportingTsExtensions --resolveJsonModule --moduleResolution bundler` plus a small `.d.ts` that declares `Deno.env.get`, `Deno.serve`, the `npm:@anthropic-ai/sdk` default export with `APIError`, and `createClient` from `npm:@supabase/supabase-js`.
 
@@ -286,12 +288,12 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 **Owner side, in progress:** GAS2-20 (Anthropic); GAS2-27 (unlabeled frames); the textbook upload. Do not ask.
 **Content review:** `ops/TESTFLIGHT-REVIEW.md` (169 items).
 
-## 3. Starting checks (expected 2026-12-11, end of the 112th run)
+## 3. Starting checks (expected 2026-12-11, end of the 113th run)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 820 of 820 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 822 of 822 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 15 of 15 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
@@ -310,10 +312,11 @@ npm run eval:board             # 42/42 identifiers, 41/41 procedure words (set 1
 npm run readability            # W-14: 645 pages, 13309 blocks, 0 over 40 words (the test fails on any); Y-05 FK grade all 10.5
 # Y-05 lines (repo root, after export; slow, run in the background): node scripts/line-audit.js expo/dist <blocks.json from npm run readability -- --json> <out.json>  # 643 pages: 5,009 of 13,338 over 2 lines
 cd ..
-python3 scripts/ledger.py summary   # 443 / 731 (11 Dec, 112th run)
+python3 scripts/ledger.py summary   # 448 / 731 (11 Dec, 113th run)
 python3 scripts/ledger.py check     # exit 0
 python3 scripts/pg-migration-check.py   # all checks passed (16; throwaway local Postgres 16, touches no project)
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
+node scripts/perf-check.js expo/dist --cases 0,300,1000   # after the web export; 11 Dec (113th): Today 1,018 ms; Log 1,000 cases 1,474 ms, DOM 631, filter 147 ms; Plan 1,262 ms, DOM 648; 0 page errors
 ```
 
 Render and contrast checks are now scripts: `node scripts/render-check.js expo/dist <routes>` and

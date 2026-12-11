@@ -11,6 +11,8 @@ the source, and write the result in the last column. Answers move to `ops/DECISI
 **Status on 3 December 2026 (fortieth run):** 67 items. Phase V (verification of every v1 drug, calculator and protocol against the
 textbooks, 98 ledger rows) adds items here as each row is done.
 
+**113th run (11 December 2026):** no clinical content changed. Rows 199–201 check the paged lists and the icons after the performance work.
+
 **97th run (9 December 2026):** no screen changed and no existing clinical wording changed. New item 168: the case
 builder logs a caudal block as Epidural (a Gas convention); ask the program coordinator.
 
@@ -227,3 +229,6 @@ cases) shows only the resident's own words, setup checklists already listed abov
 | 196 | **Book-based views where no trial settles a difference (M-18a).** Open the CABG, TURP, cystoscopy, ureteroscopy, cataract and cesarean setups (In-depth); scroll to "Where the sources differ" | Those differences read "Gas follows (book-based)", say no trial or guideline settles them, and cite Jaffe (Chestnut for the cesarean propofol dose); five differences still show both views with no adopted one (hip fracture mortality, TURP blood loss, grading aortic stenosis, beta-blockers in AS, nitrous oxide for craniotomy) |
 | 197 | **Day-wide pause of plan suggestions (L-25a).** Only after the owner redeploys case-build: set the secret GAS_DAILY_CEILING_USD on gas-dev to a tiny value (for example 0.0001), build a case from a pasted plan while signed in, then delete the secret | The case history says suggestions are paused for the rest of today for everyone and resume tomorrow, without "month"; the fields the phone filled are all there |
 | 198 | **Towns after "in" or "from" are removed (L-19b).** Paste a plan or dictate a case containing "they farm in Elsmere, lap chole, ASA 2" and "positioned in Allen stirrups" | "Elsmere" is removed before the text is kept; "Allen stirrups", PACU, drug names and book names stay |
+| 199 | **Log history shows 50 at a time (B-38).** Log tab with more than 50 cases (or seed synthetic cases); scroll to the history | The first 50 show, then "Show 50 more (50 of N shown)"; filters and search narrow the list and start again at 50; edit, ask and delete with undo still work |
+| 200 | **Plan, Library and OR tools lists show 40 at a time (B-39).** Open Plan, Library and OR → Tools; scroll to the bottom; search "malignant hyperthermia" | The first 40 show with "Show 40 more (40 of N shown)" (Tools: "Show 14 more"); search finds entries beyond the first 40; no entry is missing once all are shown |
+| 201 | **Icons unchanged after the import change (B-37).** Tab bar, Today, OR crisis list, the v1 Airway, References and Calculators screens | Every icon that showed before still shows, same shape and colour; no blank squares |

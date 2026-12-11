@@ -14,6 +14,13 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ---
 
+## New, 11 December 2026 (113th run): your deploy verified; long lists and start-up made faster
+
+- **Verified:** gas-dev runs case-build v8; requests sent at the same moment can no longer pass the monthly or daily limit together (L-29 done; the check was a synthetic text refused before any AI call, $0).
+- **Built, no decision needed:** the Log history, the Plan and Library lists and the OR tools list now show 50 (Log) or 40 (lists) at a time with a "Show N more" button, and search waits for a pause in typing. With 1,000 synthetic cases the Log opens in 1.8 s instead of 4.2 s on a slowed phone profile; Plan opens in 1.3 s instead of 2.6 s. Icons are now loaded one by one, which cut the iOS app's script by 1.26 MB (about 16%). Nothing changed in content or values.
+- **Worth a look on the next build (TestFlight rows 199–201):** Log history, Plan, Library and OR tools; tap "Show more" and search.
+- **Still waiting on you:** L-25b rate limits (110th-run section), GAS2-31 (c) (104th-run section).
+
 ## New, 11 December 2026 (112th run): your deploy verified; one more redeploy closes the budget race
 
 - **Verified:** gas-dev runs case-build v7 with the daily ceiling and the server-side place check (L-25a done; a synthetic "they farm in Elsmere" was refused before any AI call).
