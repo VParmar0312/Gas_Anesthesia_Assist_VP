@@ -18,6 +18,7 @@
     "eval:plans": "tsx scripts/eval-plans.ts",
     "eval:deid": "tsx scripts/eval-deid.ts",
     "eval:board": "tsx scripts/eval-board.ts",
+    "eval:first-detail": "tsx scripts/eval-first-detail.ts",
     "readability": "tsx scripts/readability.ts",
     "gen:case-build": "tsx scripts/gen-case-build.ts",
     "eval:ai": "NODE_USE_ENV_PROXY=1 tsx scripts/eval-ai.ts"

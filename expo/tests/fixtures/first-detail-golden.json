@@ -1,5 +1,5 @@
 {
- "about": "E-33h (D-09): synthetic first details as a resident types them into Start a case (one line, often a board line; staff names invented, no patients). Labels written on 2026-12-11 (117th run) before running the board rules or the case builder on them: null means the line does not say (a CABG line that does not say 'on pump' would leave the category null; here it does say). Conventions follow plan-golden.json: RSI or mask induction means General; a labor epidural is Vaginal delivery; a carotid endarterectomy has no ACGME category. Ear tubes (myringotomy) have no Gas case setup, so setupId is null. Kinds: normal 21, boundary 2, out-of-scope 1.",
+ "about": "E-33h (D-09): synthetic first details as a resident types them into Start a case (one line, often a board line; staff names invented, no patients). Labels written on 2026-12-11 (117th run) before running the board rules or the case builder on them: null means the line does not say (a CABG line that does not say 'on pump' would leave the category null; here it does say). Conventions follow plan-golden.json: RSI or mask induction means General; a labor epidural is Vaginal delivery; a carotid endarterectomy has no ACGME category. Ear tubes: setupId was first labelled null in the belief that Gas had no myringotomy setup; content/caseSetupIndex.ts has setup-myringotomy, so the label was corrected to it on 2026-12-11 after the first run (scores before and after are in ops/LEDGER.md E-33h). Kinds: normal 21, boundary 2, out-of-scope 1.",
  "cases": [
   {
    "kind": "normal",
@@ -410,7 +410,7 @@
    "category": null,
    "weightKg": null,
    "heightCm": null,
-   "setupId": null,
+   "setupId": "setup-myringotomy",
    "attending": null
   },
   {

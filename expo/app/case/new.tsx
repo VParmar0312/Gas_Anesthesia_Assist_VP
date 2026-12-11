@@ -39,6 +39,8 @@ import {
   startFromText,
 } from "../../content/caseWorkspace";
 import { checklistFor } from "../../content/caseChecklists";
+import { firstDetailBuildText } from "../../content/firstDetail";
+import { buildInBackground } from "../../services/caseBuild";
 import { checklistsForLabel } from "../../content/boardChecklists";
 import { caseSetupIndex as caseSetups } from "../../content/caseSetupIndex";
 import { localDate } from "../../features/QuickLog";
@@ -70,13 +72,14 @@ export default function NewCase() {
     await workspaceStore.update((v) => [c, ...v]);
     router.replace(`/case/${c.id}`);
   };
+  const staff = [...staffNames(cases, undefined), ...caseStaff(workspace, prefs)];
   // Text start, shared by the field and by My checklists (whose title names the case).
   const fromText = (t: string, id: string) =>
     startFromText(
       t,
       date,
       { yearInProgram: d.yearInProgram, site: d.site },
-      [...staffNames(cases, undefined), ...caseStaff(workspace, prefs)],
+      staff,
       id,
       new Date(),
       checklistFor,
@@ -118,6 +121,10 @@ export default function NewCase() {
               `Removed ${r.removed} possible identifier${r.removed === 1 ? "" : "s"}.`,
             );
           await keep(r.case);
+          // E-33h: suggestions follow in the background when allowed (measured first: ops/LEDGER.md E-33h); the
+          // rules' case stands either way, and only de-identified text is sent.
+          const send = firstDetailBuildText(text, staff);
+          if (send) buildInBackground(id, "plan", send, setupName);
         }}
       />
       <Heading>Or start from</Heading>
