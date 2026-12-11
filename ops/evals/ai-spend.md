@@ -15,3 +15,4 @@ ADR-005 §1 (per million tokens). The workspace limit is $20.
 | 2026-12-09 21:16 | C-22b deploy probe (one call, proxy-added eval token) | claude-haiku-5-5 | low | 1 | 42 | 5682 | 0 | 205 | 0.0002 | 0.0758 |
 | 2026-12-09 21:58 | C-22d probe: is the E-03e de-identifier deployed? (one call, proxy-added eval token; answer 200, so no) | claude-haiku-5-5 | low | 1 | n/a | n/a | n/a | n/a | 0.0002 (usage not captured; same prompt as the 21:16 probe) | 0.0760 |
 | 2026-12-11 01:50 | 112th run: v7 deploy probe meant as a no-sign-in test; the proxy added the eval token, so it ran on the eval path (one call) | claude-haiku-5-5 | low | 1 | 47 | 0 | 5682 | 133 | 0.0008 | 0.0768 |
+| 2026-12-11 04:49 | eval:ai plan-injection.json 0–9 | claude-haiku-5-5 | low | 10 | 3741 | 51138 | 5682 | 7510 | 0.0054 | 0.0822 |

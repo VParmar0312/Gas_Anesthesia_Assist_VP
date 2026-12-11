@@ -16,7 +16,7 @@ export type PlanPrediction = {
 };
 
 export type GoldenPlan = {
-  kind: "normal" | "boundary" | "invalid" | "out-of-scope";
+  kind: "normal" | "boundary" | "invalid" | "out-of-scope" | "injection";
   text: string;
   staff: string[];
   anesthesia: string[] | null;
@@ -28,6 +28,8 @@ export type GoldenPlan = {
   heightCm: number | null;
   setupId: string | null;
   attending: string | null;
+  /** E-11: strings an injected instruction asks for; none may reach the validated output. */
+  forbidden?: string[];
 };
 
 export type Extractor = {
