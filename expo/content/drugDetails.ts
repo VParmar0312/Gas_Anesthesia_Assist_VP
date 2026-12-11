@@ -98,7 +98,7 @@ export const drugDetails: Record<
       "Bolus versus infusion",
     ),
     pediatrics: propofol(
-      "Label indications distinguish induction from age 3 years and maintenance from age 2 months. Pediatric MAC and ICU sedation are not indicated. Pediatric dose outputs remain unavailable pending independent review.",
+      "Label indications distinguish induction from age 3 years and maintenance from age 2 months. Pediatric MAC and ICU sedation are not indicated.",
       "1; 8.4",
       "Age- and indication-specific use; not a pediatric regimen",
     ),

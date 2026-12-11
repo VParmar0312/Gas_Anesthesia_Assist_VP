@@ -25,6 +25,11 @@ const banned = [
   // D-35 (1 Dec 2026): the TestFlight build is a true prototype; no withheld or incomplete notices.
   /\bwithheld\b/i,
   /incomplete reference/i,
+  // B-24 (11 Dec 2026): a pediatric badge and module copy slipped past the patterns above.
+  /pending (pediatric|source|independent|device)[a-z /]*review/i,
+  /monograph pending/i,
+  /remains? unavailable/i,
+  /no size estimates/i,
 ];
 
 function files(dir: string): string[] {

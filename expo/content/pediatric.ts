@@ -65,25 +65,25 @@ export function ageContext(months: number | null) {
 export const pediatricModules = [
   {
     title: "Airway equipment",
-    text: "ETT cuffed/uncuffed size and depth, LMA, blade and suction catheter: exact device, age/gestation, measured weight and pediatric review required. No size estimates published.",
+    text: "The sizes panel gives cuffed and uncuffed tube size, tube depth, blade and LMA for the age and weight entered. Check them against the device in hand and have the next size up and down ready.",
     tone: "blue" as const,
     icon: "airway" as const,
   },
   {
     title: "Circuit & monitoring",
-    text: "Confirm circuit, ventilation, warming and age-specific vital-sign references using your approved pediatric resources. Values remain unavailable pending source review.",
+    text: "The sizes panel names the breathing circuit for the weight entered; normal vital signs by age are on the pediatric sizing screen. Confirm ventilation settings and warming before induction.",
     tone: "teal" as const,
     icon: "activity" as const,
   },
   {
     title: "Fluids & glucose",
-    text: "Pediatric fluid prescribing remains unavailable. The separate 4–2–1 tool is limited educational arithmetic, not a neonatal or perioperative fluid order.",
+    text: "The sizes panel gives the hourly maintenance rate by the 4–2–1 rule. Plan fasting deficit, glucose checks and any neonatal fluid with the pediatric team.",
     tone: "amber" as const,
     icon: "drop" as const,
   },
   {
     title: "Medication preparation",
-    text: "Anesthesia and resuscitation prescriptions require verified age/weight limits, route, formulation and independent pediatric acceptance. No drug output is generated from this session.",
+    text: "The sizes panel shows each drug dose with its formula for the weight entered. Check the concentration, route and syringe before drawing up.",
     tone: "purple" as const,
     icon: "pill" as const,
   },

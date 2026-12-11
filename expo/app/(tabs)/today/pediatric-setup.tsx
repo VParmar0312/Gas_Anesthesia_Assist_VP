@@ -245,7 +245,6 @@ function PediatricForm({
       </Panel>
       {pediatricModules.map((m) => (
         <Panel key={m.title} title={m.title} tone={m.tone} icon={m.icon}>
-          <Badge label="PENDING PEDIATRIC / DEVICE REVIEW" tone="amber" />
           <Txt>{m.text}</Txt>
         </Panel>
       ))}

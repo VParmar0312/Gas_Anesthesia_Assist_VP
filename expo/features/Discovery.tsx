@@ -95,9 +95,7 @@ export function EntryRow({
       <IconBox icon={icons[entry.kind] ?? "book"} tone={tone} />
       <View style={{ flex: 1, gap: 4 }}>
         <Txt size={12} muted>
-          {entry.id.startsWith("review-")
-            ? "DRUG · MONOGRAPH PENDING"
-            : entry.kind.toUpperCase()}
+          {entry.kind.toUpperCase()}
         </Txt>
         <Txt size={18} bold>
           {entry.title}
