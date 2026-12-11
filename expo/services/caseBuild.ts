@@ -9,7 +9,12 @@ import type { ParsedPlan } from "../content/acgme/parsePlan";
 import { runCaseBuild } from "../content/ai/caseBuildCall";
 import { checklistFor } from "../content/caseChecklists";
 import { caseSetupIndex as caseSetups } from "../content/caseSetupIndex";
-import { withBuild } from "../content/caseWorkspace";
+import {
+  pendingBuilds,
+  withBuild,
+  withPending,
+} from "../content/caseWorkspace";
+import { parsePlanText } from "../content/acgme/parsePlan";
 import { aiConsentStore, workspaceStore } from "./data";
 import { supabase } from "./supabase";
 import { functionInvoker } from "./supabaseCore";
@@ -48,9 +53,50 @@ export function buildInBackground(
     await workspaceStore.update((v) =>
       v.map((c) =>
         c.id === caseId
-          ? withBuild(c, outcome, input, new Date(), checklistFor, setupTitle)
+          ? withPending(
+              withBuild(
+                c,
+                outcome,
+                input,
+                new Date(),
+                checklistFor,
+                setupTitle,
+              ),
+              outcome,
+              input,
+              plan,
+              new Date(),
+            )
           : c,
       ),
     );
   })().catch(() => undefined);
+}
+
+let lastRetry = 0;
+/** E-25: at most this many waiting requests per retry, so a long offline stretch never sends a burst. */
+const RETRY_BATCH = 5;
+
+/**
+ * E-25: try the waiting case-builder requests again (Gas opened or came back to the foreground). Nothing is sent unless
+ * the resident still allows the feature and is signed in (mayBuild, inside buildInBackground); at most once a minute.
+ */
+export async function retryPendingBuilds(now = Date.now()): Promise<number> {
+  if (now - lastRetry < 60_000) return 0;
+  lastRetry = now;
+  await workspaceStore.load();
+  const waiting = pendingBuilds(workspaceStore.snapshot().data).slice(
+    0,
+    RETRY_BATCH,
+  );
+  for (const c of waiting) {
+    const p = c.buildPending!;
+    buildInBackground(
+      c.id,
+      p.input,
+      { clean: p.text, staff: p.staff, parsed: parsePlanText(p.text, p.staff) },
+      setupTitleOf,
+    );
+  }
+  return waiting.length;
 }

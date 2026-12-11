@@ -112,6 +112,14 @@ export function openRequiredAsks(c: { asks?: CaseAsk[] }): string[] {
     .map((a) => (a.field === "asa" ? "ASA class" : "Patient age band"));
 }
 
+export interface BuildPending {
+  input: "plan" | "dictation";
+  text: string;
+  staff: string[];
+  attempts: number;
+  since: string;
+}
+
 export interface GasCase {
   id: string;
   createdAt: string;
@@ -130,6 +138,11 @@ export interface GasCase {
   suggestedTools?: { toolId: string; why: string }[];
   /** E-33e: where the builder's reading differs from a value on the case, the choices that settle it. */
   asks?: CaseAsk[];
+  /**
+   * E-25: a case-builder request that could not reach the server (no connection or a server error), kept to try again
+   * when Gas next opens or comes back to the foreground. The text is the de-identified text that was to be sent.
+   */
+  buildPending?: BuildPending;
   checklist: CaseItem[];
   status: CaseStatus;
   /** Set when the draft has been saved to the case log (acgmeCaseStore) and when it was filed after read-back. */
@@ -277,6 +290,19 @@ export function owed(c: GasCase): string[] {
   return [...p, ...openRequiredAsks(c).filter((x) => !p.includes(x))];
 }
 
+function isBuildPending(p: unknown): p is BuildPending {
+  const b = p as BuildPending;
+  return (
+    !!b &&
+    (b.input === "plan" || b.input === "dictation") &&
+    typeof b.text === "string" &&
+    Array.isArray(b.staff) &&
+    b.staff.every((x) => typeof x === "string") &&
+    typeof b.attempts === "number" &&
+    typeof b.since === "string"
+  );
+}
+
 export function isGasCases(v: unknown): v is GasCase[] {
   return (
     Array.isArray(v) &&
@@ -309,6 +335,7 @@ export function isGasCases(v: unknown): v is GasCase[] {
                 Array.isArray(a.options) &&
                 a.options.every((o) => typeof o === "string"),
             ))) &&
+        (c.buildPending === undefined || isBuildPending(c.buildPending)) &&
         Array.isArray(c.checklist) &&
         c.checklist.every(
           (i: CaseItem) =>
@@ -1179,3 +1206,69 @@ export function suggestedFields(c: GasCase): EnrichField[] {
   }
   return [...out];
 }
+
+/** E-25: tries before Gas stops asking again, and how long a waiting request is kept. */
+export const PENDING_MAX_ATTEMPTS = 5;
+export const PENDING_MAX_DAYS = 7;
+
+/**
+ * E-25: after a case-builder call, keep, count or clear the request waiting on this case. Only "offline" and "server"
+ * are worth another try; every other outcome (built, signed out, budget, refused) ends the wait. The case always keeps
+ * what the rules filled.
+ */
+export function withPending(
+  c: GasCase,
+  o: BuildOutcome,
+  input: "plan" | "dictation",
+  plan: { clean: string; staff: string[] },
+  now: Date,
+): GasCase {
+  const retry =
+    o.kind === "rules" && (o.reason === "offline" || o.reason === "server");
+  if (!retry) {
+    if (!c.buildPending) return c;
+    const next = { ...c };
+    delete next.buildPending;
+    return next;
+  }
+  const prev = c.buildPending;
+  const attempts = (prev?.attempts ?? 0) + 1;
+  const since = prev?.since ?? iso(now);
+  const age = (now.getTime() - new Date(since).getTime()) / 86_400_000;
+  if (attempts >= PENDING_MAX_ATTEMPTS || age > PENDING_MAX_DAYS) {
+    const next = event(
+      c,
+      {
+        input,
+        added: `Suggestions from the plan could not be fetched after ${attempts} tries; the case keeps what Gas read on the phone.`,
+      },
+      now,
+    );
+    delete next.buildPending;
+    return next;
+  }
+  const pending: BuildPending = {
+    input,
+    text: plan.clean,
+    staff: plan.staff,
+    attempts,
+    since,
+  };
+  return prev
+    ? { ...c, buildPending: pending }
+    : event(
+        { ...c, buildPending: pending },
+        {
+          input,
+          added:
+            o.reason === "offline"
+              ? "No connection: Gas will ask for suggestions from the plan when the phone is back online. Everything on the phone works now."
+              : "The suggestion server did not answer: Gas will try again later. Everything on the phone works now.",
+        },
+        now,
+      );
+}
+
+/** E-25: cases whose case-builder request is still waiting. */
+export const pendingBuilds = (cases: GasCase[]) =>
+  cases.filter((c) => c.buildPending);
