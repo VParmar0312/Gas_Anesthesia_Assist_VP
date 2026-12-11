@@ -14,6 +14,25 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ---
 
+## New, 12 December 2026 (118th run): clearer wording, one type scale, a component catalogue
+
+- **No new decisions needed.** This run did design rows only (Y-08, Y-09, Y-03f, Y-10); no clinical content changed.
+- **Wording (Y-08):** Preferences' privacy paragraph used to say there was no account and no patient-specific AI; both
+  stopped being true with sign-in and suggestions. It now says what leaves the phone. Developer wording ("not set up in
+  this build", "About this build") is gone from 9 screens; option chips read in sentence case. Full old → new list:
+  `ops/design/MICROCOPY.md`.
+- **Type and spacing (Y-09):** every Gas 2.0 screen now uses the iOS text sizes, one 4-point spacing grid and four
+  corner roundings (`ops/design/TOKENS.md`). Screen titles are a little smaller (30 → 28 pt), small grey lines a little
+  larger (14 → 15 pt). Today shows its tagline only before the first question is answered, so the cases card starts
+  62 px higher afterwards. The five v1 screens move to the same sizes with the re-skin (Y-13).
+- **Component catalogue (Y-10):** open `/catalogue` in the web preview to see every shared control in each state, light
+  and dark. It is not linked from the tabs. The design plan said "hidden in production"; it ships unlinked instead,
+  because the audits run on the production web build. Say so if you want it removed from release builds.
+- **New TestFlight build still needed** (SDK 58). Rows 211–223; new this run: 219 (Today shortcuts), 220 (Back and
+  Crisis row), 221 (haptics), 222 (wording), 223 (type and spacing).
+- **Still waiting on you:** redeploy `case-build` on gas-dev (117th-run section), GAS2-37 privacy label, W-03e (carotid
+  category, research environment), L-25b rate limits, GAS2-31 (c).
+
 ## New, 11 December 2026 (117th run): Gas is on the latest Expo; suggestions for Start a case; clearer storage problems
 
 - **Done under GAS2-36's default (A):** `main` is on Expo SDK 58 (React Native 0.88). **The next build needs iOS 16.4 or later**; phones on iOS 15 keep the version they have. All checks pass; high-severity dependency warnings 6 → 0 (9 moderate left, all in build tools or the SVG library). The start-up bundle grew with the new navigation library; part of that was won back (B-06i), and the web preview's Today screen still opens about 0.3 s slower than on SDK 55 (B-06j: measure on your phone, TestFlight row 212). If you would rather keep iOS 15 users on updates, say so and the next session moves `main` back to SDK 55 (GAS2-36 Choice B), losing the security fixes.
