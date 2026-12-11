@@ -93,6 +93,12 @@ Every table is in `ops/LEDGER.md` in full. Exit checks are what makes a phase do
 13. **Y** design audit and overhaul once the W screens exist (`ops/design/DESIGN-AUDIT.md`), then **Z** the final
     review (`ops/prompts/FINAL-REVIEW.md`: pack prepared the day before by an ordinary session), then **L**.
 
+13a. **Welcome tour (Y-16–Y-22, owner request 12 Dec 2026):** Y-16 (design memo and storyboard) can start now as a
+    plan session; the owner reviews it. Y-17–Y-20 follow Y-11 (native feel) and the owner's first TestFlight pass
+    (M-09), because the clips are recorded from the real screens and would be redone if those screens still change;
+    they come before Z, so the final review sees the tour. Y-21 is measured in the Y-14 usability sessions; Y-22 keeps
+    the tour current with every later release.
+
 15. **K-29 Gas Wrapped** (owner, 9 Dec 2026): a weekly and monthly shareable recap of logged work, as a reward for
     logging. A design memo first, after the W filing rows (W-10, W-11) so the counts it shows are the filed ones;
     shares Residency Wrapped's design where it can.
@@ -118,6 +124,9 @@ Every table is in `ops/LEDGER.md` in full. Exit checks are what makes a phase do
 | Capnolog keeps moving (it ships often) | Parity target moves | Re-read its changelog at the start of D and L |
 
 ## 7. Changelog
+
+- 2026-12-12 (118th run): owner request for a high-quality first-run tour with animations → Phase Y rows Y-16–Y-22;
+  build order item 13a.
 
 - 2026-12-07 (73rd run): GAS2-29 and GAS2-30 answered (D-49, D-50); Phases Y (design audit, 14 rows) and Z (final
   review, 4 rows) added at the owner's request.
