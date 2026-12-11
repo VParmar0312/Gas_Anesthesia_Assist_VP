@@ -21,7 +21,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | G. Calculators | 44 | 46 | In progress; 1 blocked |
 | H. Regional anesthesia atlas | 39 | 49 | In progress |
 | I. Program director side | 0 | 20 | Not started |
-| J. Knowledge features from textbook mining | 3 | 34 | In progress |
+| J. Knowledge features from textbook mining | 4 | 34 | In progress |
 | M. Case setup reference (Jaffe first) | 72 | 77 | In progress |
 | N. Guideline watch and content updates | 0 | 14 | Not started |
 | V. Verification of v1 content against the textbooks | 98 | 102 | In progress |
@@ -575,7 +575,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | J-K07 Daily machine checkout checklist | done | commit b724e18; expo/content/machineCheckout.ts; app/(tabs)/today/preflight.tsx machine checkout panel; tests/machine-checkout.test.ts (4); web walk 23 checks daily, 16 before each case, 0 page errors | ICE 7.0; 4 chapter rows in FEATURE-MINING Ehrenwerth 2e ch 32 Table 32-1 (2008 ASA PAC), source ehrenwerth2-ch32; the machine manual and department checklist named first |
 | J-K30 Airway plan | todo |  | ICE 7.0; 9 chapter rows in FEATURE-MINING |
 | J-K31 Positioning injury checklist by position | todo |  | ICE 7.0; 2 chapter rows in FEATURE-MINING |
-| J-K32 OR fire risk assessment and prevention checklist | todo |  | ICE 7.0; 2 chapter rows in FEATURE-MINING |
+| J-K32 OR fire risk assessment and prevention checklist | done | commit 2528a0d; expo/utils/fireRisk.ts; /tool/fire-risk; tests/fire-risk.test.ts (4); web walk 4 of 4 High, 0.5 O2 + 3.5 air -> 30.9%, 0 page errors | ICE 7.0; 2 chapter rows in FEATURE-MINING Barash 9e ch 5 Table 5-5 and 5-6 (source barash9-ch5); Table 5-6 rounding is not uniform, Gas shows the arithmetic to one decimal; case-build prompt 2026-12-12b (tool list only) |
 | J-K33 Neuromuscular monitoring and reversal guide | todo |  | ICE 7.0; 7 chapter rows in FEATURE-MINING |
 | J-K01 Procedure primer for each surgical procedure | todo |  | ICE 6.7; 72 chapter rows in FEATURE-MINING; Jaffe 6e, one primer per procedure group, original words |
 | J-K02 Comorbidity card per disease | todo |  | ICE 6.7; 12 chapter rows in FEATURE-MINING |
