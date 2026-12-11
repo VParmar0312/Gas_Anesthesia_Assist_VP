@@ -1109,15 +1109,33 @@ export function withBuild(
 }
 
 /** E-33e: the resident answered one of the case builder's questions; the answer goes on the draft and the ask closes. */
+/**
+ * E-27 (D-22, D-55): every value the ACGME form accepts for an asked field, for the "Other" choice when the question
+ * offered only some of them; undefined for the attending, which is typed.
+ */
+export function askAllowed(field: CaseAsk["field"]): string[] | undefined {
+  if (field === "ageBand") return [...ageBands];
+  if (field === "asa") return ["1", "2", "3", "4", "5", "6"];
+  if (field === "category") return [...procedureCategories];
+  return undefined;
+}
+
+/** E-27: the question offers "Other" when the field takes values its options leave out. */
+export const askHasOther = (a: CaseAsk) => {
+  const all = askAllowed(a.field);
+  return !all || all.some((v) => !a.options.includes(v));
+};
+
 export function answerAsk(
   c: GasCase,
   field: CaseAsk["field"],
   value: string,
   now: Date,
+  other = false,
 ): GasCase {
   const ask = (c.asks ?? []).find((a) => a.field === field);
-  // Only an option Gas offered, and only a value the ACGME form accepts for that field.
-  if (!ask || !ask.options.includes(value)) return c;
+  // An option Gas offered, or, through "Other" (E-27), any value the ACGME form accepts for that field; never a guess.
+  if (!ask || (!other && !ask.options.includes(value))) return c;
   const procedureOnly = field === "asa" || field === "category";
   if (procedureOnly && c.draft.kind !== "procedure") return c;
   const v = field === "asa" ? Number(value) : value.trim();

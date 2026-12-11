@@ -46,6 +46,9 @@ import {
   addMyChecklist,
   addPersonalItem,
   answerAsk,
+  askAllowed,
+  askHasOther,
+  type CaseAsk,
   caseStaff,
   FIELD_WORDS,
   suggestedFields,
@@ -368,15 +371,7 @@ function BoardAsks({ c }: { c: GasCase }) {
     <>
       <Heading>Set before logging</Heading>
       {asks.map((a) => (
-        <Choice
-          key={a.field}
-          label={a.question}
-          options={a.options}
-          value=""
-          onChange={(v) =>
-            void saveCase(c.id, (x) => answerAsk(x, a.field, v, new Date()))
-          }
-        />
+        <AskChoice key={a.field} c={c} a={a} />
       ))}
     </>
   );
@@ -403,15 +398,7 @@ function CaseSuggestions({ c }: { c: GasCase }) {
         </Notice>
       ) : null}
       {asks.map((a) => (
-        <Choice
-          key={a.field}
-          label={a.question}
-          options={a.options}
-          value=""
-          onChange={(v) =>
-            void saveCase(c.id, (x) => answerAsk(x, a.field, v, new Date()))
-          }
-        />
+        <AskChoice key={a.field} c={c} a={a} />
       ))}
       {tools.map(({ toolId, why, tool }) => (
         <Button
@@ -431,6 +418,49 @@ function CaseSuggestions({ c }: { c: GasCase }) {
           }
         />
       ))}
+    </>
+  );
+}
+
+const OTHER = "Other";
+
+/** E-27: a question from the case builder: its options, plus "Other" for any value the form accepts (or a typed one). */
+function AskChoice({ c, a }: { c: GasCase; a: CaseAsk }) {
+  const [other, setOther] = useState(false);
+  const [typed, setTyped] = useState("");
+  const answer = (v: string, isOther: boolean) =>
+    void saveCase(c.id, (x) => answerAsk(x, a.field, v, new Date(), isOther));
+  const all = askAllowed(a.field);
+  return (
+    <>
+      <Choice
+        label={a.question}
+        options={askHasOther(a) ? [...a.options, OTHER] : a.options}
+        value={other ? OTHER : ""}
+        onChange={(v) => (v === OTHER ? setOther(true) : answer(v, false))}
+      />
+      {other && all ? (
+        <Choice
+          label={`${a.question} Every value the ACGME form takes:`}
+          options={all}
+          value=""
+          onChange={(v) => answer(v, true)}
+        />
+      ) : null}
+      {other && !all ? (
+        <>
+          <Field
+            label={`${a.question} Type it`}
+            value={typed}
+            onChange={setTyped}
+          />
+          <Button
+            title="Save"
+            disabled={!typed.trim()}
+            onPress={() => answer(typed.trim(), true)}
+          />
+        </>
+      ) : null}
     </>
   );
 }
