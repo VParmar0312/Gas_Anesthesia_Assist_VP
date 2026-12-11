@@ -30,6 +30,9 @@ The owner chose free text knowing that Siri, not Gas, turns the speech into text
 
 - **Gas never sends the Siri text anywhere.** The intent writes it to the App Group container with complete file
   protection; nothing leaves the phone through Gas.
+- **Raw entries expire after 7 days (L-24).** Each time the intent writes, it first deletes entries whose `capturedAt`
+  is more than 7 days old (or unreadable). Gas applies the same limit when it takes entries
+  (`SPOKEN_ENTRY_MAX_DAYS` in `expo/content/acgme/siriInbox.ts`), so raw text never waits longer than that.
 - **De-identify first, then parse, then delete.** On import Gas runs the de-identifier (`expo/utils/deidentify.ts`,
   E-02) before anything else, keeps only the de-identified text and the parsed fields, and deletes the raw text
   (B-29h, with a test).

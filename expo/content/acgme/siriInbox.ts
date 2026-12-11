@@ -37,6 +37,20 @@ export type InboxItem = {
   missing: ParsedCase["missing"];
 };
 
+/**
+ * L-24 (P-07): how long a raw spoken entry may wait in the App Group container before it is deleted unread. The native
+ * intent (B-29c) deletes older entries each time it writes; Gas drops any it still finds when it takes them, so raw
+ * text never waits longer than this whether or not Gas is opened.
+ */
+export const SPOKEN_ENTRY_MAX_DAYS = 7;
+
+/** Whether a raw entry is past the limit (or has no readable time, which is treated as expired). */
+export function spokenEntryExpired(e: SpokenEntry, now: Date): boolean {
+  const t = Date.parse(e.capturedAt);
+  if (!Number.isFinite(t)) return true;
+  return now.getTime() - t > SPOKEN_ENTRY_MAX_DAYS * 24 * 60 * 60 * 1000;
+}
+
 /** The private note on the case: the de-identified description, cut to a readable length. */
 export const NOTE_LIMIT = 280;
 

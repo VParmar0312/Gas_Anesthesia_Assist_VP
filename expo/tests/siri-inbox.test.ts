@@ -9,7 +9,9 @@ import {
   InboxItem,
   isInbox,
   NOTE_LIMIT,
+  SPOKEN_ENTRY_MAX_DAYS,
   SpokenEntry,
+  spokenEntryExpired,
   toInboxItems,
 } from "../content/acgme/siriInbox";
 import { caseProblems, minimumsCountedBy } from "../content/acgme/caseModel";
@@ -100,12 +102,49 @@ test("importSpoken stores no raw text, takes entries once, and adds only new ite
       return out;
     },
   };
-  assert.equal(await importSpoken(source, store), 2);
-  assert.equal(await importSpoken(source, store), 0);
+  // The fixtures are dated 3 Dec 2026; the clock is pinned to that afternoon so they are inside the 7-day limit.
+  const now = new Date("2026-12-03T15:00:00Z");
+  assert.equal(await importSpoken(source, store, [], now), 2);
+  assert.equal(await importSpoken(source, store, [], now), 0);
   const saved = [...kv.raw.values()].join("\n");
   assert.doesNotMatch(saved, /Bob Example|11223344/);
   assert.equal(store.snapshot().data.length, 2);
   assert.equal(await importSpoken(null, store), 0);
+});
+
+test("L-24: a raw spoken entry older than 7 days is dropped unread, and one with no readable time too", async () => {
+  const kv = memory();
+  const store = new Store<InboxItem[]>(kv, "gas:siri-inbox:v1", [], isInbox);
+  const at = (id: string, capturedAt: string): SpokenEntry => ({
+    ...entry(id, "labor epidural, 25 year old, ASA 2"),
+    capturedAt,
+  });
+  let waiting: SpokenEntry[] = [
+    at("fresh", "2026-12-03T14:05:00Z"),
+    at("six-days", "2026-11-27T15:00:00Z"),
+    at("eight-days", "2026-11-25T14:00:00Z"),
+    at("no-time", "sometime"),
+  ];
+  const source: SpokenSource = {
+    take: async () => {
+      const out = waiting;
+      waiting = [];
+      return out;
+    },
+  };
+  const now = new Date("2026-12-03T14:05:00Z");
+  assert.equal(SPOKEN_ENTRY_MAX_DAYS, 7);
+  assert.equal(await importSpoken(source, store, [], now), 2);
+  assert.deepEqual(
+    store.snapshot().data.map((i) => i.id),
+    ["fresh", "six-days"],
+  );
+  // Taken means gone from the container, expired or not: nothing waits to be read again.
+  assert.equal(waiting.length, 0);
+  assert.equal(
+    spokenEntryExpired(at("edge", "2026-11-26T14:05:00Z"), now),
+    false,
+  );
 });
 
 test("Yes turns a complete item into a valid case that counts toward the right minimums", () => {

@@ -6,6 +6,7 @@
 import {
   InboxItem,
   SpokenEntry,
+  spokenEntryExpired,
   toInboxItems,
 } from "../content/acgme/siriInbox";
 
@@ -23,15 +24,21 @@ interface InboxStore {
   update(change: (current: InboxItem[]) => InboxItem[]): Promise<void>;
 }
 
-/** Moves waiting entries into the inbox; returns how many new items were added. */
+/**
+ * Moves waiting entries into the inbox; returns how many new items were added. Entries older than
+ * SPOKEN_ENTRY_MAX_DAYS were taken out of the container with the rest and are dropped unread (L-24).
+ */
 export async function importSpoken(
   source: SpokenSource | null,
   store: InboxStore,
   keepNames: string[] = [],
+  now: Date = new Date(),
 ): Promise<number> {
   if (!source) return 0;
   await store.load();
-  const entries = await source.take();
+  const entries = (await source.take()).filter(
+    (e) => !spokenEntryExpired(e, now),
+  );
   if (!entries.length) return 0;
   let added = 0;
   await store.update((current) => {
