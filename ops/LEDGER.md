@@ -21,7 +21,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | G. Calculators | 44 | 46 | In progress; 1 blocked |
 | H. Regional anesthesia atlas | 39 | 49 | In progress |
 | I. Program director side | 0 | 20 | Not started |
-| J. Knowledge features from textbook mining | 8 | 35 | In progress |
+| J. Knowledge features from textbook mining | 8 | 37 | In progress |
 | M. Case setup reference (Jaffe first) | 72 | 77 | In progress |
 | N. Guideline watch and content updates | 0 | 14 | Not started |
 | V. Verification of v1 content against the textbooks | 98 | 102 | In progress |
@@ -575,9 +575,11 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | J-K07 Daily machine checkout checklist | done | commit b724e18; expo/content/machineCheckout.ts; app/(tabs)/today/preflight.tsx machine checkout panel; tests/machine-checkout.test.ts (4); web walk 23 checks daily, 16 before each case, 0 page errors | ICE 7.0; 4 chapter rows in FEATURE-MINING Ehrenwerth 2e ch 32 Table 32-1 (2008 ASA PAC), source ehrenwerth2-ch32; the machine manual and department checklist named first |
 | J-K30 Airway plan | done | commit 12d8ac0; expo/content/airwayPlan.ts; tests/airway-plan.test.ts (4); sources das-2015, asa-airway-2022 | ICE 7.0; 9 chapter rows in FEATURE-MINING Library part (DAS 2015 Plans A–D, view grading, VL). Exam fields and the interactive builder split to J-K30b |
 | J-K30b Airway plan builder: exam fields and a per-case Plan A–D form | todo |  | Split from J-K30 (119th run): the library page is done; this row adds the bedside exam fields and an interactive per-case plan, sourced to Barash 9e ch 28 (exam thresholds still to read: segment 2282_) and DAS 2015 |
+| J-K30c Check the airway plan page against the current DAS intubation guideline | todo | | Found in J-K30 (119th run): the das source points to DAS's current algorithm collection ("2025"); the page follows DAS 2015 (read in full). Needs das.uk.com (research environment) |
 | J-K31 Positioning injury checklist by position | done | commit 09ae59a; expo/content/positioning.ts; /library/positioning; tests/positioning.test.ts (3); web walk 7 sections, 0 sideways overflow, search 'axillary roll' finds it, 0 page errors | ICE 7.0; 2 chapter rows in FEATURE-MINING Miller's Basics 8e ch 19 with the ASA 2018 neuropathy advisory boxes (source millers-basics8-ch19); readability 648 pages, 0 of 13,340 blocks over 40 words |
 | J-K32 OR fire risk assessment and prevention checklist | done | commit 2528a0d; expo/utils/fireRisk.ts; /tool/fire-risk; tests/fire-risk.test.ts (4); web walk 4 of 4 High, 0.5 O2 + 3.5 air -> 30.9%, 0 page errors | ICE 7.0; 2 chapter rows in FEATURE-MINING Barash 9e ch 5 Table 5-5 and 5-6 (source barash9-ch5); Table 5-6 rounding is not uniform, Gas shows the arithmetic to one decimal; case-build prompt 2026-12-12b (tool list only) |
 | J-K33 Neuromuscular monitoring and reversal guide | done | commit e70aeac; expo/content/catalog.ts reversal entry +8 sections; expo/tests/reversal.test.ts 3 tests; sources asa-nmb-2023, esaic-nmb-2023 | ICE 7.0; 7 chapter rows in FEATURE-MINING Additive on the reversal topic (D-12). Barash 9e ch 21 Tables 21-7/21-8; ASA 2023 + ESAIC 2023 metadata via PubMed. npm run check 959/959 |
+| J-K33a Case setup reversal lines vs Barash 9e depth-based neostigmine guidance | blocked | | Found in J-K33 (119th run): caseChecklists.ts:2846 and caseSetupBodies.ts 3578, 3595, 3680, 3697 give neostigmine 0.07 mg/kg (Jaffe; inside the US label range); Barash 9e ch 21: reliable only at minimal block, no gain above 50 mcg/kg. Owner/attending choice in OWNER-REVIEW 119th run (default A: leave as printed) |
 | J-K01 Procedure primer for each surgical procedure | todo |  | ICE 6.7; 72 chapter rows in FEATURE-MINING; Jaffe 6e, one primer per procedure group, original words |
 | J-K02 Comorbidity card per disease | todo |  | ICE 6.7; 12 chapter rows in FEATURE-MINING |
 | J-K05 Crisis card for this event | todo |  | ICE 6.7; 78 chapter rows in FEATURE-MINING; Stanford Emergency Manual linked, not reproduced; sub-I simulator scenarios linked |

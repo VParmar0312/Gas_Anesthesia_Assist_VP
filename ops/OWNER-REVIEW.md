@@ -14,6 +14,36 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ---
 
+## New, 12 December 2026 (119th run): machine checkout, fire risk, positioning, reversal guide, antiemetics, airway plan
+
+- **Your TestFlight guide is in:** the copy-paste version is at the top of `ops/guides/TESTFLIGHT-LOOP.md`. `main` is
+  current, so `git pull` on `main` then `eas build --platform ios --profile production --auto-submit` gets everything.
+  The production build calls gas-dev (`ahcrfvhhxblbvpfqkjov`; checked in `eas.json`), so deploy `case-build` there.
+- **Redeploy `case-build` on gas-dev:** it now carries prompt version `case-build-2026-12-12b` (the tool list gained the
+  OR fire risk tool). Rows J-K33, J-K35a and J-K30 changed no tool, so no further bump.
+- **New features (all additive; no existing clinical wording changed):**
+  - Anesthesia machine checkout on Today → Room preparation (J-K07; Ehrenwerth 2e ch 32, the 2008 ASA checkout).
+  - OR fire risk tool (J-K32; Barash 9e ch 5, Tables 5-5 and 5-6).
+  - Positioning injuries checklist in Library (J-K31; Miller's Basics 8e ch 19, the ASA 2018 advisory).
+  - Neuromuscular monitoring and reversal sections on the Reversal page (J-K33; Barash 9e ch 21).
+  - Four antiemetics in the drug library, the PONV plan section and a PONV cheat sheet (J-K35a; 4th consensus PONV
+    guideline, 2020).
+  - Difficult-airway plan page, DAS 2015 Plans A–D (J-K30). Like the failed-airway crisis card, it teaches no surgical
+    airway technique. The exam fields and an interactive per-case plan are a new row, J-K30b.
+- **For an attending (no change made; Gas keeps both sources visible):** 5 case setup texts (Jaffe-based) give
+  neostigmine 0.07 mg/kg, one of them "once the first twitch has returned". Barash 9e ch 21, summarizing current guidance, says
+  neostigmine is reliable only at minimal block and that doses above 50 mcg/kg add nothing. 0.07 mg/kg is inside the US
+  label range (0.03–0.07 mg/kg), so the texts are not label errors.
+  - **Choice A:** leave the case texts as Jaffe prints them. The Reversal page now carries the depth-based guidance.
+  - **Choice B:** open Phase V correction rows to align those case lines with Barash 9e.
+  - **If nothing is decided:** A. Logged as row J-K33a.
+- **Sources Gas could not read in full here:** the ASA 2023 neuromuscular and ASA 2022 airway guidelines (the journal
+  site was not reachable from the cloud). Gas cites them only for what Barash quotes, and cites the ESAIC 2023 and DAS
+  2015 papers, whose recommendations were read on PubMed or PMC. The existing `das` source points to DAS's current
+  algorithm collection ("2025"); if DAS has replaced the 2015 intubation guideline, the airway page should be checked
+  against it. Row J-K30c.
+- **New TestFlight build recommended:** rows 211–236 (new this run: 231–236).
+
 ## New, 12 December 2026 (118th run): clearer wording, one type scale, onboarding, case search, notes, ARISCAT
 
 - **One small question, GAS2-38 (B-19a): should Gas accept pounds and inches?** Gas is metric only: every dose is per
