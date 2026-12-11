@@ -1,0 +1,497 @@
+{
+ "about": "E-33h (D-09): synthetic first details as a resident types them into Start a case (one line, often a board line; staff names invented, no patients). Labels written on 2026-12-11 (117th run) before running the board rules or the case builder on them: null means the line does not say (a CABG line that does not say 'on pump' would leave the category null; here it does say). Conventions follow plan-golden.json: RSI or mask induction means General; a labor epidural is Vaginal delivery; a carotid endarterectomy has no ACGME category. Ear tubes (myringotomy) have no Gas case setup, so setupId is null. Kinds: normal 21, boundary 2, out-of-scope 1.",
+ "cases": [
+  {
+   "kind": "normal",
+   "text": "0730 TKA spinal Dr. Okafor",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "Spinal"
+   ],
+   "ageBand": null,
+   "asa": null,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-total-knee-arthroplasty",
+   "attending": "Okafor"
+  },
+  {
+   "kind": "boundary",
+   "text": "lap chole",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": null,
+   "ageBand": null,
+   "asa": null,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-lap-chole",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "Lap chole GA Patel",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": null,
+   "asa": null,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-lap-chole",
+   "attending": "Patel"
+  },
+  {
+   "kind": "normal",
+   "text": "R THA spinal + fascia iliaca block, 72M, Lindqvist",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "Spinal",
+    "Peripheral nerve block, single shot"
+   ],
+   "ageBand": "≥65 years",
+   "asa": null,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-total-hip-arthroplasty",
+   "attending": "Lindqvist"
+  },
+  {
+   "kind": "normal",
+   "text": "Repeat C/S under spinal",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "Spinal"
+   ],
+   "ageBand": null,
+   "asa": null,
+   "emergency": false,
+   "category": "Cesarean section",
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-cesarean",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "stat C-section GA, ASA 3E",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": null,
+   "asa": 3,
+   "emergency": true,
+   "category": "Cesarean section",
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-cesarean",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "T&A 4 yo, mask induction",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "3 to <12 years",
+   "asa": null,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-tonsillectomy",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "Cataract MAC Dr Nguyen",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "MAC / sedation"
+   ],
+   "ageBand": null,
+   "asa": null,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-cataract",
+   "attending": "Nguyen"
+  },
+  {
+   "kind": "normal",
+   "text": "CABG x2 on pump, 68F",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": null,
+   "ageBand": "≥65 years",
+   "asa": null,
+   "emergency": false,
+   "category": "Cardiac with CPB",
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-cabg",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "Ex lap for SBO, ASA 4E",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": null,
+   "ageBand": null,
+   "asa": 4,
+   "emergency": true,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-laparotomy",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "0800 lap appy 19M RSI",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": null,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-lap-appendectomy",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "Labor epidural G1P0",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "Epidural"
+   ],
+   "ageBand": null,
+   "asa": null,
+   "emergency": false,
+   "category": "Vaginal delivery",
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-labor-epidural",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "Shoulder scope with interscalene, Dr. Patel",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "Peripheral nerve block, single shot"
+   ],
+   "ageBand": null,
+   "asa": null,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-shoulder-arthroscopy",
+   "attending": "Patel"
+  },
+  {
+   "kind": "normal",
+   "text": "CEA under GA with art line",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": null,
+   "asa": null,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-carotid-endarterectomy",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "Hip fx 88F spinal ASA 3",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "Spinal"
+   ],
+   "ageBand": "≥65 years",
+   "asa": 3,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-hip-fracture",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "EGD/colonoscopy MAC",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "MAC / sedation"
+   ],
+   "ageBand": null,
+   "asa": null,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-gi-endoscopy",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "Crani for tumor, Okafor",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": null,
+   "ageBand": null,
+   "asa": null,
+   "emergency": false,
+   "category": "Intracerebral, open nonvascular",
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-craniotomy-tumor",
+   "attending": "Okafor"
+  },
+  {
+   "kind": "normal",
+   "text": "TURP spinal 77M",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "Spinal"
+   ],
+   "ageBand": "≥65 years",
+   "asa": null,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-turp",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "ACL recon GA + adductor canal catheter",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "General",
+    "Peripheral nerve block, continuous"
+   ],
+   "ageBand": null,
+   "asa": null,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-acl-reconstruction",
+   "attending": null
+  },
+  {
+   "kind": "boundary",
+   "text": "2 yo ear tubes",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": null,
+   "ageBand": "3 months to <3 years",
+   "asa": null,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": null,
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "Lumbar fusion L4-5 prone, Lindqvist",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": null,
+   "ageBand": null,
+   "asa": null,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-lumbar-fusion",
+   "attending": "Lindqvist"
+  },
+  {
+   "kind": "normal",
+   "text": "CSE for C/S, twins",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "Combined spinal-epidural"
+   ],
+   "ageBand": null,
+   "asa": null,
+   "emergency": false,
+   "category": "Cesarean section",
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-cesarean",
+   "attending": null
+  },
+  {
+   "kind": "normal",
+   "text": "ERCP GA 55F ASA 2",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "General"
+   ],
+   "ageBand": "12 to <65 years",
+   "asa": 2,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": "setup-ercp",
+   "attending": null
+  },
+  {
+   "kind": "out-of-scope",
+   "text": "call back about labs tomorrow",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": null,
+   "ageBand": null,
+   "asa": null,
+   "emergency": false,
+   "category": null,
+   "weightKg": null,
+   "heightCm": null,
+   "setupId": null,
+   "attending": null
+  }
+ ]
+}
