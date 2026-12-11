@@ -19,6 +19,8 @@ export function feel(event: HapticEvent): void {
       ? Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
       : k === "warning"
         ? Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning)
-        : Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        : k === "error"
+          ? Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error)
+          : Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
   done.catch(() => undefined);
 }

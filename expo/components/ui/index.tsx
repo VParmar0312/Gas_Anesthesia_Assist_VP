@@ -19,6 +19,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { useStore, preferencesStore } from "../../services/data";
+import { feel } from "../../services/haptics";
 import { sources, contentVersion } from "../../content/sources";
 import { palettes, metrics, Tone, increasedContrast } from "../../constants/theme";
 export function useTheme() {
@@ -563,9 +564,11 @@ export function AsyncButton({
           setBusy(true);
           setError("");
           action()
-            .catch((e) =>
-              setError(e instanceof Error ? e.message : "Action failed"),
-            )
+            .catch((e) => {
+              // Y-07a: a failed action is felt as well as read (the error haptic; silent on the web or when off).
+              feel("saveFailed");
+              setError(e instanceof Error ? e.message : "Action failed");
+            })
             .finally(() => setBusy(false));
         }}
       />

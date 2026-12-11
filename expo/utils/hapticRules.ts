@@ -1,7 +1,8 @@
 /**
  * B-12: which events get which haptic. Pure, so tests/haptics.test.ts pins it. Success is kept for the events that
  * change the case log (a saved, imported or filed case), so the strong pattern keeps its meaning; undo and discard
- * warn; everything else is a light tap.
+ * warn; a save that failed plays the error pattern (Y-07a: Apple HIG, notification feedback); everything else is a
+ * light tap.
  */
 export type HapticEvent =
   | "caseSaved"
@@ -9,9 +10,10 @@ export type HapticEvent =
   | "caseFiled"
   | "caseUndone"
   | "templateSaved"
-  | "draftSaved";
+  | "draftSaved"
+  | "saveFailed";
 
-export type HapticKind = "success" | "warning" | "light";
+export type HapticKind = "success" | "warning" | "error" | "light";
 
 const KIND: Record<HapticEvent, HapticKind> = {
   caseSaved: "success",
@@ -20,6 +22,7 @@ const KIND: Record<HapticEvent, HapticKind> = {
   caseUndone: "warning",
   templateSaved: "light",
   draftSaved: "light",
+  saveFailed: "error",
 };
 
 export const hapticKind = (e: HapticEvent): HapticKind => KIND[e];

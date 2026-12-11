@@ -94,12 +94,31 @@ function YourCases({ use }: { use?: UseMode }) {
       router.push({ pathname: "/(tabs)/log", params: { repeat: "last" } });
       return;
     }
-    await acgmeCaseStore.update((v) => [...v, copy]);
+    try {
+      await acgmeCaseStore.update((v) => [...v, copy]);
+    } catch {
+      // Y-07a, Y-07b: a hold that could not be saved is felt, and Today's storage notice (above this card) says so;
+      // before, nothing happened at all.
+      feel("saveFailed");
+      return;
+    }
     feel("caseSaved");
     setHeld({
       id: copy.caseId,
       text: `Logged ${copy.caseId} · ${summary(copy)}`,
     });
+  };
+  const undoHeld = async (id: string) => {
+    try {
+      await acgmeCaseStore.update((v) => v.filter((c) => c.caseId !== id));
+    } catch {
+      // Y-07a: the undo haptic played and the notice cleared even when the undo was not saved; now the logged notice
+      // stays and the storage notice says the undo was not saved.
+      feel("saveFailed");
+      return;
+    }
+    feel("caseUndone");
+    setHeld(undefined);
   };
   return (
     <Card tone="green">
@@ -161,13 +180,7 @@ function YourCases({ use }: { use?: UseMode }) {
                 <Button
                   subtle
                   title="Undo"
-                  onPress={() => {
-                    void acgmeCaseStore.update((v) =>
-                      v.filter((c) => c.caseId !== held.id),
-                    );
-                    feel("caseUndone");
-                    setHeld(undefined);
-                  }}
+                  onPress={() => void undoHeld(held.id)}
                 />
               </>
             ) : null}

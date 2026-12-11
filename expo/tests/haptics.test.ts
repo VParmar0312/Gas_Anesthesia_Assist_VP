@@ -14,6 +14,21 @@ test("success is kept for changes to the case log; undo warns; the rest is a lig
   assert.equal(hapticKind("caseUndone"), "warning");
   assert.equal(hapticKind("templateSaved"), "light");
   assert.equal(hapticKind("draftSaved"), "light");
+  assert.equal(hapticKind("saveFailed"), "error");
+});
+
+test("Y-07a: a failed save is felt (error pattern) and shown where it happened", () => {
+  assert.match(src("services/haptics.ts"), /k === "error"\s*\?\s*Haptics\.notificationAsync\(Haptics\.NotificationFeedbackType\.Error\)/);
+  // AsyncButton carries most saves (board, Siri inbox, import, case page): its catch plays the error haptic.
+  const ui = src("components/ui/index.tsx");
+  const asyncButton = ui.slice(ui.indexOf("export function AsyncButton"));
+  assert.match(asyncButton, /\.catch\(\(e\) => \{\s*\/\/[^\n]*\n\s*feel\("saveFailed"\);/);
+  // Today's press-and-hold and its Undo, and the quick log's Save and Undo, catch and report.
+  const today = src("app/(tabs)/today/index.tsx");
+  assert.doesNotMatch(today, /void acgmeCaseStore\.update/, "no unawaited save on Today");
+  assert.equal((today.match(/feel\("saveFailed"\)/g) ?? []).length, 2);
+  assert.match(today, /<StoreHealth \/>/, "Today's storage notice says what was not saved (Y-07b)");
+  assert.equal((src("features/QuickLog.tsx").match(/feel\("saveFailed"\)/g) ?? []).length, 2);
 });
 
 test("the service is silent on the web and when the Haptics preference is off, and never surfaces a failure", () => {

@@ -186,16 +186,23 @@ export default function QuickLog() {
       setDraft(null);
       setFailure("");
     } catch (e) {
+      feel("saveFailed");
       setFailure((e as Error).message);
     }
   };
   const undo = async () => {
     if (!saved) return;
-    await acgmeCaseStore.update((v) =>
-      v.filter((c) => c.caseId !== saved.caseId),
-    );
-    feel("caseUndone");
-    setSaved(null);
+    try {
+      await acgmeCaseStore.update((v) =>
+        v.filter((c) => c.caseId !== saved.caseId),
+      );
+      feel("caseUndone");
+      setSaved(null);
+    } catch (e) {
+      // Y-07a: an undo that could not be saved says so; the case stays logged.
+      feel("saveFailed");
+      setFailure((e as Error).message);
+    }
   };
 
   return (
