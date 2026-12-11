@@ -1,0 +1,368 @@
+{
+ "about": "L-19c (116th run): held-out set written and committed before any rule change. 20 synthetic first-and-last names in prose with no title, age, comma-age or cue before them (followed by a verb such as is, was, presents, has, needs), and 20 Title Case clinical phrases before the same verbs that must stay (eponyms, devices, positions, services, a kept staff name after Dr.). Invented or common names only; no patient data.",
+ "keepNames": [
+  "Patel"
+ ],
+ "snippets": [
+  {
+   "text": "John Smith is the patient for room 4",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "full",
+     "text": "John Smith",
+     "start": 0,
+     "end": 10
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Ellen Whitaker presents for lap chole",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "full",
+     "text": "Ellen Whitaker",
+     "start": 0,
+     "end": 14
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Tomas Lindqvist was seen in preop this morning",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "full",
+     "text": "Tomas Lindqvist",
+     "start": 0,
+     "end": 15
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Aaliyah Brooks here for repeat C-section",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "full",
+     "text": "Aaliyah Brooks",
+     "start": 0,
+     "end": 14
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Derek Fong has a known difficult airway",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "full",
+     "text": "Derek Fong",
+     "start": 0,
+     "end": 10
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Marisol Ortega is scheduled for TKA tomorrow",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "full",
+     "text": "Marisol Ortega",
+     "start": 0,
+     "end": 14
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "first case: Grace Holloway, lap appy",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "full",
+     "text": "Grace Holloway",
+     "start": 12,
+     "end": 26
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Called Bettina Kraus about NPO status",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "full",
+     "text": "Bettina Kraus",
+     "start": 7,
+     "end": 20
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Ravi Menon reports a prior failed spinal",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "full",
+     "text": "Ravi Menon",
+     "start": 0,
+     "end": 10
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Olu Adebayo needs a type and screen",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "full",
+     "text": "Olu Adebayo",
+     "start": 0,
+     "end": 11
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Hannah Pierce states she ate at 6",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "full",
+     "text": "Hannah Pierce",
+     "start": 0,
+     "end": 13
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Wendell Ashby will need an awake fiberoptic",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "full",
+     "text": "Wendell Ashby",
+     "start": 0,
+     "end": 13
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "ASA 3. Ines Carvalho denies chest pain",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "full",
+     "text": "Ines Carvalho",
+     "start": 7,
+     "end": 20
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Barrett Quinlan arrived late to preop",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "full",
+     "text": "Barrett Quinlan",
+     "start": 0,
+     "end": 15
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Mei Tanaka had PONV after her last surgery",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "full",
+     "text": "Mei Tanaka",
+     "start": 0,
+     "end": 10
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Lucas Ferreira takes apixaban, last dose Monday",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "full",
+     "text": "Lucas Ferreira",
+     "start": 0,
+     "end": 14
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Dmitri Volkov is NPO since midnight",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "full",
+     "text": "Dmitri Volkov",
+     "start": 0,
+     "end": 13
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Fatima Haddad wants a spinal",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "full",
+     "text": "Fatima Haddad",
+     "start": 0,
+     "end": 13
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Connor Mahoney was intubated in the field",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "full",
+     "text": "Connor Mahoney",
+     "start": 0,
+     "end": 14
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Priscilla Dunmore-Hale was admitted overnight",
+   "identifiers": [
+    {
+     "type": "NAME",
+     "key": "full",
+     "text": "Priscilla Dunmore-Hale",
+     "start": 0,
+     "end": 22
+    }
+   ],
+   "expectedByRules": true
+  },
+  {
+   "text": "Nissen Fundoplication is planned for 0730",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Foley Catheter is in place",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Allen Test was normal on the left",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Mallampati Class is 3",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Trendelenburg Position was tolerated",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Whipple Procedure was booked for 8 hours",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Labor Epidural was placed at 4 cm",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Cell Saver is set up in room 6",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "General Anesthesia was induced uneventfully",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Arterial Line was placed after induction",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Bair Hugger is on the bed",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Valsalva Maneuver was performed",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Lactated Ringers is running at 100",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Dr. Patel is the attending today",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Sickle Cell trait is noted",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Pain Service was consulted",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Code Blue was called overnight",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Bowel Prep was completed",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Glucose Check was 142",
+   "identifiers": [],
+   "expectedByRules": true
+  },
+  {
+   "text": "Sugammadex Reversal was given at the end",
+   "identifiers": [],
+   "expectedByRules": true
+  }
+ ]
+}
