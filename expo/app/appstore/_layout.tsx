@@ -1,6 +1,6 @@
 import React from "react";
-import { Stack } from "expo-router";
-import { useTheme } from "../../components/ui";
+import { Stack, useRouter } from "expo-router";
+import { Button, useTheme } from "../../components/ui";
 import { useReducedMotion } from "../../components/ui/useReducedMotion";
 
 /** Stack for the screens carried from the App Store v1.0.0 build (D-12): native header with a back button. */
@@ -8,6 +8,16 @@ export default function AppStoreLayout() {
   const t = useTheme();
   // B-13: push and pop without sliding when Reduce Motion is on, as in every other stack.
   const reducedMotion = useReducedMotion();
+  const router = useRouter();
+  // Y-04b: the same Crisis button as every Gas 2.0 stack screen, so a protocol stays 2 taps away from a v1 screen
+  // however deep it was opened (IA §4). Navigation only: nothing on the v1 screens changes (D-12).
+  const crisis = () => (
+    <Button
+      title="Crisis"
+      danger
+      onPress={() => router.push("/(tabs)/or")}
+    />
+  );
   return (
     <Stack
       screenOptions={{
@@ -18,6 +28,7 @@ export default function AppStoreLayout() {
         headerTintColor: t.accent,
         headerTitleStyle: { color: t.text },
         contentStyle: { backgroundColor: t.bg },
+        headerRight: crisis,
       }}
     >
       <Stack.Screen
@@ -32,11 +43,11 @@ export default function AppStoreLayout() {
       <Stack.Screen name="airway" options={{ title: "Airway assessment" }} />
       <Stack.Screen
         name="crisis/index"
-        options={{ title: "Crisis protocols" }}
+        options={{ title: "Crisis protocols", headerRight: undefined }}
       />
       <Stack.Screen
         name="crisis/[protocolId]"
-        options={{ title: "Protocol" }}
+        options={{ title: "Protocol", headerRight: undefined }}
       />
     </Stack>
   );

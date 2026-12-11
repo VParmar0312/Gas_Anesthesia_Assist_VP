@@ -98,6 +98,7 @@ const server = http
       flow.path.push(`type ${text.length} chars`);
     };
     const results = [];
+    let ok;
     const finish = async (ok, detail) => {
       const ms = flow.t0 ? Date.now() - flow.t0 - flow.waited : 0; // the script's own pauses taken out
       const human = flow.taps * KLM.tap + flow.decisions * KLM.think + flow.typed * KLM.char;
@@ -150,9 +151,11 @@ const server = http
     }
 
     // 2. Log a routine case from a template, from Today. First case of a clean phone, then a second one.
+    // Through the Log tab (the route a clean phone has): the first case asks site and attending once, so both are
+    // recorded for information; the budgeted route is the Today shortcut below.
     for (const n of ["first case", "second case"]) {
       await go("/today");
-      start(`Log from a template (${n}) from Today`, 2);
+      start(`Log from a template via the Log tab (${n})`, null);
       await tap("Log a case");
       await tap("Labor epidural");
       // A clean phone asks for site and attending once (typed, as on the resident's ACGME list).
@@ -164,7 +167,18 @@ const server = http
         }
       await tap("Save case");
       const ok = await page.getByText(/^Saved /).filter({ visible: true }).first().waitFor({ timeout: 8000 }).then(() => true, () => false);
+      await finish(ok, ok ? "Saved notice shown" : "no Saved notice");
+    }
+    // Y-04a: once a case is logged, Today offers template shortcuts; the shortcut drafts the case, Save is tap 2.
+    await go("/today");
+    start("Log from a template shortcut on Today", 2);
+    try {
+      await tap("Log Labor epidural");
+      await tap("Save case");
+      ok = await page.getByText(/^Saved /).filter({ visible: true }).first().waitFor({ timeout: 8000 }).then(() => true, () => false);
       await finish(ok && flow.taps <= 2, ok ? "Saved notice shown" : "no Saved notice");
+    } catch (e) {
+      await finish(false, `no shortcut: ${String(e.message).split("\n")[0].slice(0, 80)}`);
     }
 
     // 3. Log the last case again from Today: tap (check the copy, Save) and press-and-hold (logs at once).
@@ -172,7 +186,7 @@ const server = http
     start("Repeat last (tap, check, Save) from Today", 2);
     await tap("Repeat last", { exact: false });
     await tap("Save case");
-    let ok = await page.getByText(/^Saved /).filter({ visible: true }).first().waitFor({ timeout: 8000 }).then(() => true, () => false);
+    ok = await page.getByText(/^Saved /).filter({ visible: true }).first().waitFor({ timeout: 8000 }).then(() => true, () => false);
     await finish(ok && flow.taps <= 2, ok ? "Saved notice shown" : "no Saved notice");
     await go("/today");
     start("Repeat last (press and hold) from Today", 2);
@@ -198,7 +212,7 @@ const server = http
 
     // 5. Pediatric sizing for a weight: OR tab, Pediatric sizing, then the weight (typed: one tap on "Type a value").
     await go("/today");
-    start("Pediatric sizing for 14 kg from Today", 2);
+    start("Pediatric sizing for 14 kg from Today", "2 plus the weight");
     await tap(TAB_OR);
     await tap("Pediatric sizing", { exact: false });
     const navTaps = flow.taps;
@@ -210,10 +224,15 @@ const server = http
     console.log(`CPU throttle ${throttle}x, 393x852, clean phone, synthetic cases; page errors: ${errors.length}`);
     for (const r of results)
       console.log(
-        `${r.ok ? "PASS" : "MISS"}  ${r.flow}: ${r.taps} taps (budget ${r.budget})${r.typedChars ? ` + ${r.typedChars} chars` : ""}, app ${r.appMs} ms, human ≈ ${r.humanS} s · ${r.detail}\n      ${r.path}`,
+        `${r.budget === null ? (r.ok ? "INFO" : "FAIL") : r.ok ? "PASS" : "MISS"}  ${r.flow}: ${r.taps} taps (budget ${r.budget ?? "none"})${r.typedChars ? ` + ${r.typedChars} chars` : ""}, app ${r.appMs} ms, human ≈ ${r.humanS} s · ${r.detail}\n      ${r.path}`,
       );
-    const miss = results.filter((r) => !r.ok).length;
-    console.log(`${results.length} flows, ${results.length - miss} within budget, ${miss} over`);
+    const budgeted = results.filter((r) => r.budget !== null);
+    const miss = budgeted.filter((r) => !r.ok).length;
+    const broken = results.filter((r) => r.budget === null && !r.ok).length;
+    console.log(
+      `${budgeted.length} budgeted flows, ${budgeted.length - miss} within budget, ${miss} over; ${results.length - budgeted.length} for information${broken ? `, ${broken} broken` : ""}`,
+    );
+    process.exitCode = miss || broken || errors.length ? 1 : 0;
     if (jsonOut) fs.writeFileSync(jsonOut, JSON.stringify({ throttle, errors, results }, null, 1));
     await browser.close();
     server.close();
