@@ -44,6 +44,12 @@ const DATE_CUES =
   "[Oo]n|[Tt]o|[Ff]rom|[Ss]ince|[Uu]ntil|[Tt]ill|[Bb]y|[Ss]cheduled|[Ss]urgery|[Aa]dmitted|[Dd]ischarged|[Ee]xtubated|[Ii]ntubated|[Ss]een|[Dd]ated|[Dd]ate|[Dd]os|[Oo]p";
 
 /** Ordered: earlier patterns win when matches overlap. */
+/** W-03g: short-form ages over 89; see the pattern list. */
+const SHORT_AGE =
+  /\b(?:(?:9\d|1[0-4]\d)\s*(?:y(?:o|rs?)?\.?\s*)?(?:\|\s*)?[MF]\b|age\s*:?\s*(?:9\d|1[0-4]\d)\b)/gi;
+/** A temperature cue just before a number: "T 99F", "Tmax 101 F", "febrile to 102F", "fever 103 F", "set to 104 F". */
+const TEMP_CUE = /\b(?:t|tmax|tcurrent|temp|temperature|febrile|fever|afebrile|to|of|at)\s*:?\s*$/i;
+
 const patterns: [IdentifierType, RegExp][] = [
   // Labelled identifiers and dates of birth
   [
@@ -94,6 +100,10 @@ const patterns: [IdentifierType, RegExp][] = [
     "AGE>89",
     /\b(?:9\d|1[0-4]\d)\s*(?:-?\s*(?:years?|yrs?|y)\s*-?\s*old|y\/?o|yo)\b/gi,
   ],
+  // W-03g: an age over 89 in a board's short forms ("94F", "pt 91 M", "95yoF", "94 y F", "93 | F", "Age 97"). A
+  // whole-number Fahrenheit temperature looks the same ("Tmax 101 F"), so a match right after a temperature cue is
+  // dropped in findIdentifiers (TEMP_CUE).
+  ["AGE>89", SHORT_AGE],
   // L-19: a named hospital or clinic ("Springfield General Hospital", "St. Agnes Hospital", "Lakeview Health Clinic");
   // the town in its name is a place smaller than a state.
   [
@@ -603,6 +613,8 @@ export function findIdentifiers(
       const start = m.index;
       const end = start + m[0].length;
       if (found.some((f) => start < f.end && end > f.start)) continue;
+      if (re === SHORT_AGE && TEMP_CUE.test(text.slice(Math.max(0, start - 16), start)))
+        continue;
       if (type === "NAME") {
         // D-32c: a shape-rule match (no title or cue word) that holds a clinical word is a procedure, not a name
         // ("Hernia Repair, Bilateral 55 yo").
