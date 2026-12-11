@@ -29,7 +29,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | K. Further ideation (evaluate and rank) | 1 | 30 | In progress |
 | L. Hardening and release | 12 | 33 | In progress; 1 blocked |
 | W. Case workspace: one case from the first detail to filed | 26 | 33 | In progress |
-| Y. Design audit and overhaul | 23 | 29 | In progress |
+| Y. Design audit and overhaul | 24 | 29 | In progress |
 | Z. Final comprehensive review (Claude Fable) | 1 | 4 | In progress |
 | P. Plugin-assisted audits (Claude Code plugins) | 2 | 9 | In progress; 1 blocked |
 
@@ -886,7 +886,7 @@ Plan, method and tools: `ops/design/DESIGN-AUDIT.md`. Runs after the Phase W scr
 | Y-10 Component library and catalogue page | done | commit 2a1d53c; expo/app/catalogue.tsx; tests/catalogue.test.ts (2); ops/design/TOKENS.md Catalogue | With B-15; states for every component Every exported UI component in its states on /catalogue; a11y 21 routes axe 0, small targets 0; screenshots /catalogue at SE, 15, Pro Max x light, dark: 6 shots 0 faults. No sheet component yet (Y-11) |
 | Y-11 Native feel: tab bar, large titles, sheets, swipe and press-and-hold actions | todo |  | Verify Expo SDK support before use |
 | Y-12 Motion and haptics implementation | todo |  | Reduced motion respected |
-| Y-13 Re-skin every screen to v2 | todo |  | Before/after screenshots per tab |
+| Y-13 Re-skin every screen to v2 | done | commit 647a0c8; ops/audits/shots/y13 (26 before/after, SE light); ops/design/TOKENS.md Y-13; tests/design-tokens.test.ts | Before/after screenshots per tab Style only under D-12. All 21 routes: font sizes 13 -> 9, radii 10 -> 6, paddings 26 -> 18, gaps 6 -> 4; v1 backgrounds 19 -> 17 (alpha tints -> opaque fills). Contrast 0 fails (min 5.42; increased 7.02); 36 v1 shots 0 faults; axe 0 |
 | Y-14 Usability sessions with 3–5 residents | todo |  | TestFlight; findings → rows |
 | Y-15 Crisis chips on the middle tab in the crisis colour | done | commit 83be8b3; components/ui/index.tsx Button subtle+danger; scripts/contrast-audit.js /or 0 failures of 43 (min 5.57 light, 7.72 dark); screenshot of the chips above an open case, light and dark, 0 page errors | D-19 (98th run): Button ignores `danger` when `subtle` is set, so the W-17 crisis chips look like every other chip; give them the rose tone (word, icon and colour together, IA §3) and check contrast with scripts/contrast-audit.js Before: the chips used the neutral subtle style (no crisis tone). After: rose fill, line and ink (#B22943 on #FDEBF0, 5.57:1; dark #FFABBB on #402532, 7.72:1) |
 
