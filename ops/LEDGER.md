@@ -13,7 +13,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 |---|---|---|---|
 | A. Adopt the studio kit | 7 | 7 | Complete |
 | 0. Plan (research and specification) | 8 | 8 | Complete |
-| B. Baseline, design system and UI/UX | 38 | 74 | In progress; 1 blocked |
+| B. Baseline, design system and UI/UX | 39 | 74 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 12 | 40 | In progress; 1 blocked |
 | D. Case log and ACGME filing | 53 | 59 | In progress; 1 blocked |
 | E. Paste-to-plan | 35 | 65 | In progress; 2 blocked |
@@ -221,7 +221,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | B-39 Virtualize the Plan/Discovery catalog list | todo |  | P-04: Plan tab renders all 643 catalog entries. Before (web, 4x throttle): 3,666 ms to first content, 5,638 DOM nodes, 63.2 MB JS heap. Audit `ops/audits/2026-12-07-plugin-audit.md` §2b |
 | B-40 Load case setups lazily | todo |  | P-04: `content/caseSetups.ts` (455 setups) is 2,087 kB of source in the start-up bundle via `content/catalog.ts`. Split a small search index from the setup bodies and load bodies on open; before 2,087 kB, measure after from the iOS source map. Audit `ops/audits/2026-12-07-plugin-audit.md` §2a |
 | B-41 Web preview: split routes | todo |  | P-04: the web export is one 6,221,581-byte JS file (1,304,651 bytes gzip). Try expo-router async routes for web; check render-check routes and e2e still pass. Audit `ops/audits/2026-12-07-plugin-audit.md` §2a |
-| B-42 Performance check script | todo |  | P-04: commit the audit's screen measurement as `scripts/perf-check.js` (web build, 393x852, 4x CPU throttle, synthetic cases) so B-37 to B-41 and L-04 measure after numbers the same way |
+| B-42 Performance check script | done | commit cd5e5dd; scripts/perf-check.js | P-04: commit the audit's screen measurement as `scripts/perf-check.js` (web build, 393x852, 4x CPU throttle, synthetic cases) so B-37 to B-41 and L-04 measure after numbers the same way First run 11 Dec, main 5dda2c6, 4x throttle: Today 2,110 ms; Log 0/300/1000 cases 1,498/2,710/4,222 ms, DOM 226/2,629/8,229, filter 456/1,185 ms (300/1000); Plan 3,070 ms, 5,662 DOM. DOM counts match the audit; times differ from its scratch script, so before and after must both come from this script |
 | B-43 Choice buttons name their group for screen readers | done | commit 9727b41; expo/components/ui/index.tsx Choice label "group: option" | Found by the W-09 tap script: Year "3" and ASA "3" had the same accessible name; VoiceOver now reads "ASA: 3" |
 | B-44 Saved reading depth ignored on a cold load of a library or drug page | done | commit 33a3792; expo/app/library/[id].tsx, expo/features/DrugDetail.tsx; walk depth.js: cold load with depth In-depth showed the In-depth heading 0 -> 1 | Found in the W-13 walk: useState(p.mode) ran before preferences loaded, so a cold load always opened Quick The page follows the saved depth until the reader picks a view |
 
