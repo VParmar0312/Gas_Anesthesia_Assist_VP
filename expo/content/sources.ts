@@ -1847,6 +1847,29 @@ sources["esaic-nmb-2023"] = {
   scope:
     "Ulnar-nerve quantitative monitoring at the adductor pollicis to exclude residual paralysis; sugammadex for deep, moderate and shallow aminosteroid block; start neostigmine only after spontaneous recovery past a train-of-four ratio of 0.2 and monitor to more than 0.9. Metadata confirmed on PubMed",
 };
+// J-K30 (read 11 December 2026): DAS 2015 read in full from PMC; ASA 2022 metadata confirmed on PubMed.
+sources["das-2015"] = {
+  id: "das-2015",
+  title:
+    "Difficult Airway Society 2015 guidelines for management of unanticipated difficult intubation in adults (Frerk et al.)",
+  version:
+    "Br J Anaesth 2015;115(6):827–848. doi 10.1093/bja/aev371; full text PMC4650961",
+  url: "https://doi.org/10.1093/bja/aev371",
+  checked: "2026-12-12",
+  scope:
+    "Plans A–D: at most 3 + 1 laryngoscopy attempts, at most three supraglottic airway insertions, a final face-mask attempt, then front-of-neck access when oxygenation fails; preoxygenation, apneic oxygenation and full neuromuscular block. DAS publishes later algorithm updates on its site (the das source)",
+};
+sources["asa-airway-2022"] = {
+  id: "asa-airway-2022",
+  title:
+    "2022 American Society of Anesthesiologists Practice Guidelines for Management of the Difficult Airway (Apfelbaum et al.)",
+  version:
+    "Anesthesiology 2022;136(1):31–81. doi 10.1097/ALN.0000000000004002",
+  url: "https://doi.org/10.1097/ALN.0000000000004002",
+  checked: "2026-12-12",
+  scope:
+    "Cited here only for its advice, as quoted in Barash 9e ch 28, that a videolaryngoscope be available as a first-attempt or rescue device for every intubation; the full guideline was not reachable from this environment",
+};
 // J-K35a: the antiemetic drug-library entries cite this consensus guideline (metadata confirmed on PubMed).
 sources["ponv-2020"] = {
   id: "ponv-2020",
