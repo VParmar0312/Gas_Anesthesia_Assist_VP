@@ -14,13 +14,17 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ---
 
-## New, 11 December 2026 (116th run): Expo upgrade under way; one question on the minimum iOS version
+## New, 11 December 2026 (116th run): Expo upgrade under way; questions on the minimum iOS version and the privacy label
 
 - **Done under GAS2-35's default (A):** `main` is on Expo SDK 55 (React Native 0.83). Every check passes; nothing visible should change. The minimum iOS version is still 15.1.
 - **Question GAS2-36 (B-06a): may the update require iOS 16.4 or later?** Expo SDK 56 and later need iOS 16.4 for every module (from Expo's own build files). iPhones that stop at iOS 15 (iPhone 6s, 7, first-generation SE) could no longer install updates of Gas; they keep the version they have. Every iPhone from the iPhone 8 on can run iOS 16.4 or newer.
   - **Choice A:** accept iOS 16.4; the upgrade continues to SDK 58, which clears all five high-severity dependency warnings.
   - **Choice B:** stay on SDK 55 (iOS 15.1) for now; the warnings stay until a later decision.
   - **If nothing is decided:** the next session takes Choice A and says so.
+- **Question GAS2-37 (L-13): does the App Store privacy label need updating?** Gas 2.0 sends an email address, an account ID and an AI-usage record (task, model, tokens, cost) to Supabase when a resident signs in or asks for suggestions. The proposed label is in `ops/audits/2026-12-11-privacy-inventory.md`. Please open App Store Connect → Gas → App Privacy and compare.
+  - **Choice A:** update the label to the proposal (email, user ID, other usage data; all linked, app functionality; no tracking) before the 2.0 store release.
+  - **Choice B:** also list the de-identified plan text as user content, though it is not kept.
+  - **If nothing is decided:** L-13 stays blocked; the release checklist (L-07) lists it, so 2.0 is not submitted with a label that says "Data Not Collected".
 - **Still waiting on you:** GAS2-35 (answered by its default for now), L-25b rate limits, GAS2-31 (c).
 
 ## New, 11 December 2026 (115th run): Expo upgrade planned; one question on when it lands
@@ -363,6 +367,7 @@ Owner, 6 Dec 2026: EAS is done (D-42); the Anthropic back end (GAS2-20) is in pr
 | GAS2-32 | 2026-12-08 | Y-05 measured how library lines wrap on an iPhone 15 (393 px): 5,009 of 13,338 Tool-view lines run past two lines (checklist items 3,869, Quick lines 601, Key points 478, At a glance 61); two lines hold about 9–12 words. The design audit's target is two lines or less | (a) keep two lines and reword in batches, each line with a source and a Corrections row (about 5,000 lines, many runs); (b) a looser target, e.g. three lines for checklist items and Quick lines (2,989 over three lines); (c) keep the 40-word rule and report lines only | Nothing is reworded; the report is rerun after design changes (Y-05a stays blocked) | `ops/design/DESIGN-AUDIT.md` "Y-05 report", `ops/design/Y-05-LINES.csv` |
 | GAS2-35 | 2026-12-11 | The Expo SDK 54 → 58 upgrade (B-06a) changes native code (ACGME web view 14, gesture-handler 3, Face ID, notifications); the cloud can check everything but the phone | (A) land on `main` step by step, test with the next TestFlight build; (B) keep on a branch until a TestFlight build of that branch is checked | The next session uses (A) and says so | `ops/audits/2026-12-11-expo-upgrade-audit.md` §4–5; 115th-run section above |
 | GAS2-36 | 2026-12-11 | Expo SDK 56+ requires iOS 16.4 (Expo podspecs; SDK 54/55 need 15.1). Phones that stop at iOS 15 (iPhone 6s, 7, SE 1st gen) would no longer get Gas updates | (A) accept 16.4, continue B-06a to SDK 58; (B) stay on SDK 55 | The next session takes (A) and says so | B-06a notes; 116th-run section above |
+| GAS2-37 | 2026-12-11 | App Store privacy label for Gas 2.0 (accounts and AI calls send email, user ID and usage records to Supabase); the current label is only visible in App Store Connect | (A) update to the proposal in ops/audits/2026-12-11-privacy-inventory.md; (B) also list the de-identified plan text | L-13 stays blocked; not submitted with "Data Not Collected" | L-13; 116th-run section above |
 | GAS2-05 | 2026-11-28 | Accept ADR-001 (filing) and ADR-002 (privacy, de-identification) | Accept / change | They guide the build as proposals; changes later cost rework | `ops/adr/` |
 | GAS2-07 | 2026-11-28 | Release thresholds for AI features | Proposed: de-identification recall ≥ 99% overall and 100% for MRN and date of birth; extraction ≥ 95% per ACGME field, ≥ 90% for other fields; citation validity 100%  Measured 5 Dec 2026 (synthetic sets): de-identification 252/252 on the 200-snippet set and 27/27 on a 30-snippet held-out set, MRN and DOB 100%, 47 extra clinical words flagged in 287,384 words of Gas text; on-device extraction (no model yet) 94–100% per field on 52 plans (`npm run eval:deid`, `npm run eval:plans`) | E-24 blocked; nothing ships | ADR-002 §4; D-09 |
 | GAS2-12 | 2026-11-28 | Off-pump cardiac minimum | Capnolog shows "off-pump (no CPB) 10"; the 2026 PR text states 20 cardiac with 10 on bypass and no off-pump number. Gas shows only what the PR states, unless you know a Review Committee document that says otherwise | Gas shows 20 / 10 only | `ops/ACGME-RULES.md` §2 |

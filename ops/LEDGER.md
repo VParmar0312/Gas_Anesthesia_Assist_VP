@@ -957,7 +957,7 @@ skill overrides `ops/DECISIONS.md`. Prompt for the first run: `ops/prompts/PLUGI
 | L-10 App Store review notes | todo |  | Audience, sources, withheld outputs, no PHI, 1.4.1 and 1.4.2 |
 | L-11 Re-read the App Review Guidelines at submission | todo |  |  |
 | L-12 TestFlight beta with residents and faculty | todo |  | D-17; needs EAS and Apple signing (GAS2-15) EAS done 6 Dec 2026 (D-42); needs the TestFlight build and testers |
-| L-13 Privacy label matches the code | todo |  |  |
+| L-13 Privacy label matches the code | blocked | ops/audits/2026-12-11-privacy-inventory.md | Inventory from the code done (email, user ID, AI usage record leave the phone; no analytics, ads, crash SDKs or push tokens). Blocked on GAS2-37: the current label is only visible in App Store Connect; the owner compares and updates it. |
 | L-14 Support URL check | todo |  |  |
 | L-15 LLM accuracy re-measured on the release model | todo |  |  |
 | L-16 Release and rollback plan | todo |  |  |
