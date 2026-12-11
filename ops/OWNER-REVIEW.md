@@ -14,6 +14,13 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ---
 
+## New, 11 December 2026 (112th run): your deploy verified; one more redeploy closes the budget race
+
+- **Verified:** gas-dev runs case-build v7 with the daily ceiling and the server-side place check (L-25a done; a synthetic "they farm in Elsmere" was refused before any AI call).
+- **One more redeploy, same command as before (L-29):** requests sent at the same moment can no longer pass the monthly or daily limit together. The database part is on gas-dev; the function needs your redeploy from `main` (`git checkout main && git pull`, then `supabase functions deploy case-build --project-ref ahcrfvhhxblbvpfqkjov --no-verify-jwt`). Until then v7 works as before.
+- **For your information:** a check meant to show that an unsigned request is refused ran on the evaluation path instead, because this cloud session's network adds the evaluation token for gas-dev automatically. One small AI call, $0.0008, logged in `ops/evals/ai-spend.md` (running total $0.0768).
+- **Still waiting on you:** L-25b rate limits (110th-run section), GAS2-31 (c) (104th-run section).
+
 ## New, 11 December 2026 (111th run): database review; towns after "in" and "from" removed
 
 - **Your redeploy now carries two changes (same command as the 110th-run section):** the daily spend ceiling (L-25a) and the server's copy of the improved name-and-place remover (L-19b). gas-dev still runs v6.
