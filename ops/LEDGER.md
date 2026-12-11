@@ -29,7 +29,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | K. Further ideation (evaluate and rank) | 1 | 30 | In progress |
 | L. Hardening and release | 12 | 33 | In progress; 1 blocked |
 | W. Case workspace: one case from the first detail to filed | 26 | 33 | In progress |
-| Y. Design audit and overhaul | 6 | 19 | In progress |
+| Y. Design audit and overhaul | 7 | 20 | In progress |
 | Z. Final comprehensive review (Claude Fable) | 1 | 4 | In progress |
 | P. Plugin-assisted audits (Claude Code plugins) | 2 | 9 | In progress; 1 blocked |
 
@@ -869,7 +869,8 @@ Plan, method and tools: `ops/design/DESIGN-AUDIT.md`. Runs after the Phase W scr
 | Y-04 Flow audit by user, timed | todo |  | Logger, Planner, Power user, Learner; taps and seconds vs IA §4 budgets (Maestro or Playwright) |
 | Y-05 Information density report | done | commits 765222e, 5bf80f4; scripts/line-audit.js; npm run readability; ops/design/DESIGN-AUDIT.md "Y-05 report"; ops/design/Y-05-LINES.csv; tests/readability.test.ts "Y-05 reading level" | Words per Tool-view block (≤ 40), lines per bullet (≤ 2); with W-14 Words per block done with W-14 (208 over 40). Left: lines per bullet at phone width, which needs a render measure Words: 0 of 13,380 over 40. Lines at 393 px: 5,009 of 13,338 over 2 on 542 pages (summary 478, quick 601, glance 61, checklist 3,869); a 2-line block holds about 9-12 words. Reading level FK 10.5 (median block 12.3). Meeting <= 2 lines is Y-05a (owner) |
 | Y-05a Bring Tool-view blocks to the line target at phone width | todo |  | Y-05 (83rd run): 5,009 of 13,338 blocks wrap past 2 lines at 393 px (over 3 lines 2,989; over 4 lines 1,752). Two lines is about 9-12 words, so meeting it means rewording about 5,000 clinical lines, each with a source and a Corrections row. Owner question (OWNER-REVIEW, 83rd run): keep 2 lines and reword in batches, set a looser target for checklist items, or keep 40 words as the rule and report lines only 91st run, 8 Dec 2026: unblocked by D-52 (owner: build the recommendation, keep the item on the review list). Adopt GAS2-32 choice (b): three lines at 393 px for checklist items and Quick lines, rewording in sourced batches. |
-| Y-06 Accessibility audit | todo |  | VoiceOver, contrast AA in three themes, Dynamic Type AX5, reduced motion; with B-09, B-10, B-13, B-25 |
+| Y-06 Accessibility audit | done | commit 81aa112; ops/audits/2026-12-11-y06-accessibility.md; scripts/contrast-audit.js PREFS | VoiceOver, contrast AA in three themes, Dynamic Type AX5, reduced motion; with B-09, B-10, B-13, B-25 Contrast 0 of 2,618 under 4.5:1 in light, dark and increased contrast; axe 0; device-only parts: TestFlight row 211 (VoiceOver), Y-02a (Dynamic Type AX5); AAA in increased contrast is Y-06a |
+| Y-06a Increased contrast reaches 7:1 (WCAG AAA 1.4.6) on every text element | todo |  | Y-06 (117th run): with Contrast: increased, light mode still has accent text on tinted surfaces at 5.42:1 (MH protocol "Type a value"); dark is 7.09:1 at the lowest. Darken the accent (light) and lighten it (dark) in the increased palette in constants/theme.ts; measure with PREFS='{"contrast":"increased"}' node scripts/contrast-audit.js |
 | Y-07 Motion, haptics and feel spec | todo |  | Durations, curves, haptic events, loading and empty states |
 | Y-08 Microcopy pass | todo |  | Old → new list; product-copy test stays green |
 | Y-09 Design system v2 tokens | todo |  | Type scale on iOS text styles, spacing, colour (light, dark, increased contrast), section colours, radii, icons (SF Symbols considered) |
