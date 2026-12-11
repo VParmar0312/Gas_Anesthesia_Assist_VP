@@ -9,6 +9,7 @@ import { Platform } from "react-native";
 import { useRouter } from "expo-router";
 import * as Notifications from "expo-notifications";
 import { Button, Card, Choice, Notice, Txt } from "../components/ui";
+import { FOREGROUND_NOTICE } from "../content/foregroundNotice";
 import {
   acgmeCaseStore,
   filingReminderStore,
@@ -35,6 +36,12 @@ import {
 
 const ID = "gas-filing-reminder";
 const native = Platform.OS === "ios" || Platform.OS === "android";
+
+// B-06a (SDK 58): keep reminders silent while Gas is open, as before; see content/foregroundNotice.ts.
+if (native)
+  Notifications.setNotificationHandler({
+    handleNotification: async () => FOREGROUND_NOTICE,
+  });
 
 async function reschedule(reminder: Reminder | null, weekly: boolean) {
   if (!native) return;
