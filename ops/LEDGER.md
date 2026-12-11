@@ -29,7 +29,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | K. Further ideation (evaluate and rank) | 1 | 30 | In progress |
 | L. Hardening and release | 12 | 33 | In progress; 1 blocked |
 | W. Case workspace: one case from the first detail to filed | 26 | 33 | In progress |
-| Y. Design audit and overhaul | 24 | 29 | In progress |
+| Y. Design audit and overhaul | 25 | 29 | In progress |
 | Z. Final comprehensive review (Claude Fable) | 1 | 4 | In progress |
 | P. Plugin-assisted audits (Claude Code plugins) | 2 | 9 | In progress; 1 blocked |
 
@@ -885,7 +885,7 @@ Plan, method and tools: `ops/design/DESIGN-AUDIT.md`. Runs after the Phase W scr
 | Y-09 Design system v2 tokens | done | commit d6004a4; expo/constants/theme.ts typeScale, space, radius; tests/design-tokens.test.ts (4); ops/design/TOKENS.md | Type scale on iOS text styles, spacing, colour (light, dark, increased contrast), section colours, radii, icons (SF Symbols considered) Gas 2.0 routes (style-inventory, 393x852): font sizes 11 -> 8, radii 11 -> 4, paddings 13 -> 8, gaps 9 -> 4; all 21 routes 15 -> 13, 16 -> 10, 28 -> 26, 9 -> 6 (rest is v1, Y-13). Today template shortcuts at 375 px 66/86 -> 86/86 px. Colours unchanged (already tokens); SF Symbols wait for Y-11 |
 | Y-10 Component library and catalogue page | done | commit 2a1d53c; expo/app/catalogue.tsx; tests/catalogue.test.ts (2); ops/design/TOKENS.md Catalogue | With B-15; states for every component Every exported UI component in its states on /catalogue; a11y 21 routes axe 0, small targets 0; screenshots /catalogue at SE, 15, Pro Max x light, dark: 6 shots 0 faults. No sheet component yet (Y-11) |
 | Y-11 Native feel: tab bar, large titles, sheets, swipe and press-and-hold actions | todo |  | Verify Expo SDK support before use |
-| Y-12 Motion and haptics implementation | todo |  | Reduced motion respected |
+| Y-12 Motion and haptics implementation | done | commit bbf79b8; expo/components/ui/index.tsx Appear; tests/reduced-motion.test.ts Y-12; ops/design/MOTION-HAPTICS.md | Reduced motion respected Saved notice opacity at first sight 1 (no fade) -> 0.11, 1 after 400 ms; with Reduce Motion 1 and 1. RN Animated, not Reanimated (no bundle growth; Today first content 1,326 ms in the same run). Haptics were done in Y-07a; feel on a phone: TestFlight 221 |
 | Y-13 Re-skin every screen to v2 | done | commit 647a0c8; ops/audits/shots/y13 (26 before/after, SE light); ops/design/TOKENS.md Y-13; tests/design-tokens.test.ts | Before/after screenshots per tab Style only under D-12. All 21 routes: font sizes 13 -> 9, radii 10 -> 6, paddings 26 -> 18, gaps 6 -> 4; v1 backgrounds 19 -> 17 (alpha tints -> opaque fills). Contrast 0 fails (min 5.42; increased 7.02); 36 v1 shots 0 faults; axe 0 |
 | Y-14 Usability sessions with 3–5 residents | todo |  | TestFlight; findings → rows |
 | Y-15 Crisis chips on the middle tab in the crisis colour | done | commit 83be8b3; components/ui/index.tsx Button subtle+danger; scripts/contrast-audit.js /or 0 failures of 43 (min 5.57 light, 7.72 dark); screenshot of the chips above an open case, light and dark, 0 page errors | D-19 (98th run): Button ignores `danger` when `subtle` is set, so the W-17 crisis chips look like every other chip; give them the rose tone (word, icon and colour together, IA §3) and check contrast with scripts/contrast-audit.js Before: the chips used the neutral subtle style (no crisis tone). After: rose fill, line and ink (#B22943 on #FDEBF0, 5.57:1; dark #FFABBB on #402532, 7.72:1) |

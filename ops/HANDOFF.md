@@ -333,7 +333,7 @@ node scripts/perf-check.js expo/dist --cases 0,300,1000   # after the web export
 node scripts/states-audit.js expo/dist        # B-20d: 37 routes (with /catalogue) x clean/damaged storage, 0 page errors; storage notice on the 11 screens that read cases or lists
 node scripts/style-inventory.js expo/dist     # Y-09 after: 21 routes 13 font sizes, 5 weights, 22 backgrounds, 10 radii, 26 paddings, 6 gaps (Y-02 before: 15/16 sizes, 16 radii, 28, 9); Gas 2.0 routes only (--routes, the first 15): 8 sizes, 4 radii, 8 paddings, 4 gaps; no rgb(242,242,242) in dark
 node scripts/flow-audit.js expo/dist          # Y-04: 24 budgeted flows, 24 within budget, 2 for information, 0 page errors (exit 1 on any miss); Today shortcut heights 86, 86 px at 375 wide
-node scripts/contrast-audit.js expo/dist standard <the 21 B-21 routes> /catalogue   # Y-06: 2,768 text elements, 0 under 4.5:1 (min 5.42); add PREFS='{"contrast":"increased"}' for the third theme: 0 under 7:1 (min 7.02)
+OUT=<scratch dir> node scripts/contrast-audit.js expo/dist standard <the 21 B-21 routes> /catalogue   # Y-06: 2,768 text elements, 0 under 4.5:1 (min 5.42); add PREFS='{"contrast":"increased"}' for the third theme: 0 under 7:1 (min 7.02)
 ```
 
 Render and contrast checks are now scripts: `node scripts/render-check.js expo/dist <routes>` and
