@@ -1,4 +1,5 @@
 import type { Entry } from "./catalog";
+import type { CaseChecklist } from "./caseChecklists";
 
 // J-K30 (library part): the airway plan made before induction, structured as the Difficult Airway Society's 2015
 // Plans A–D for unanticipated difficult intubation (Frerk 2015, read in full from PMC), with the view-grading systems
@@ -107,3 +108,70 @@ export const airwayPlanEntry: Entry = {
   ],
   related: ["airway", "reversal"],
 };
+
+/**
+ * J-K30d: the airway plan as items on a case, so the resident briefs and prepares Plans A–D for that patient. The
+ * items restate the page above (DAS 2015 with Barash 9e ch 28) as things to have ready; Plan D names the kit and the
+ * local protocol only, never a technique (App Store 1.4.1, as on the failed-airway card).
+ */
+export const AIRWAY_PLAN_SOURCE = "airway-plan";
+
+export function airwayPlanChecklist(): CaseChecklist {
+  const das = ["das-2015"];
+  const both = ["das-2015", "barash9-ch28"];
+  return {
+    setupId: AIRWAY_PLAN_SOURCE,
+    curated: true,
+    differences: [],
+    phases: [
+      {
+        phase: "Airway plan: before induction",
+        items: [
+          {
+            text: "Brief Plans A–D with the team before induction",
+            sources: das,
+          },
+          {
+            text: "Position for laryngoscopy (head-up or ramped where it helps); preoxygenate",
+            sources: both,
+          },
+          {
+            text: "Nasal oxygen during apnea if the patient is high risk",
+            sources: das,
+          },
+          { text: "Videolaryngoscope in the room", sources: both },
+        ],
+      },
+      {
+        phase: "Airway plan: A and B",
+        items: [
+          {
+            text: "Plan A: device and blade chosen; at most 3 + 1 attempts, change something each time",
+            sources: das,
+          },
+          {
+            text: "Plan B: second-generation supraglottic airway, size chosen, in the room",
+            sources: das,
+          },
+        ],
+      },
+      {
+        phase: "Airway plan: C and D",
+        items: [
+          {
+            text: "Plan C: face mask and oral airway ready for a final attempt",
+            sources: das,
+          },
+          {
+            text: "Plan D: front-of-neck kit checked, per the local protocol",
+            sources: das,
+          },
+          {
+            text: "If sugammadex will be given: a relaxant other than rocuronium or vecuronium at hand",
+            sources: das,
+          },
+        ],
+      },
+    ],
+  };
+}

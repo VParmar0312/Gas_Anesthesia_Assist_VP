@@ -30,7 +30,14 @@ export type AirwayAnswers = Partial<
 >;
 
 /** Table 28-7: incidence of difficult intubation by number of risk factors (4 and 5 share a row). */
-export const INTUBATION_INCIDENCE = ["0%", "2%", "4%", "8%", "17%", "17%"] as const;
+export const INTUBATION_INCIDENCE = [
+  "0%",
+  "2%",
+  "4%",
+  "8%",
+  "17%",
+  "17%",
+] as const;
 
 export const MASK_HIGH = 2;
 
@@ -50,12 +57,14 @@ export interface AirwayAssessment {
 export function airwayAssessment(a: AirwayAnswers): AirwayAssessment | null {
   const mp = MALLAMPATI.indexOf(a.mallampati as (typeof MALLAMPATI)[number]);
   if (mp < 0) return null;
-  for (const q of AIRWAY_QUESTIONS) if (a[q.id] !== "Yes" && a[q.id] !== "No") return null;
+  for (const q of AIRWAY_QUESTIONS)
+    if (a[q.id] !== "Yes" && a[q.id] !== "No") return null;
   const yes = (id: (typeof AIRWAY_QUESTIONS)[number]["id"]) => a[id] === "Yes";
 
   const intubationFactors: string[] = [];
   if (yes("teeth")) intubationFactors.push("Upper front teeth present");
-  if (yes("priorDifficult")) intubationFactors.push("History of difficult intubation");
+  if (yes("priorDifficult"))
+    intubationFactors.push("History of difficult intubation");
   if (mp >= 1) intubationFactors.push("Mallampati above I");
   if (mp === 3) intubationFactors.push("Mallampati IV");
   if (yes("mouth")) intubationFactors.push("Mouth opening under 4 cm");
@@ -68,7 +77,8 @@ export function airwayAssessment(a: AirwayAnswers): AirwayAssessment | null {
   if (yes("snoring")) maskFactors.push("Snoring");
 
   const videoFactors: string[] = [];
-  if (yes("neck")) videoFactors.push("Neck scarring, radiation, mass or thickness");
+  if (yes("neck"))
+    videoFactors.push("Neck scarring, radiation, mass or thickness");
   if (yes("tmd")) videoFactors.push("Thyromental distance under 6 cm");
   if (yes("movement")) videoFactors.push("Limited neck movement");
   if (yes("mouth")) videoFactors.push("Small mouth opening");

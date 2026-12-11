@@ -14,6 +14,9 @@ import {
   CitationPanel,
   Accordion,
 } from "../../components/ui";
+/** "Yes"/"No" read in a sentence; a class ("III") keeps its case. */
+const spoken = (v: string) => (/^(yes|no)$/i.test(v) ? v.toLowerCase() : v);
+
 export default function Tool() {
   const params = useLocalSearchParams<{ id: string }>();
   const tool = toolDefinitions.find((t) => t.id === params.id);
@@ -74,7 +77,7 @@ function ToolContent({
         <Notice>
           {`From the case: ${tool.choices
             ?.filter((c) => answered[c.id])
-            .map((c) => `${c.label}: ${answered[c.id].toLowerCase()}`)
+            .map((c) => `${c.label}: ${spoken(answered[c.id])}`)
             .join(
               "; ",
             )}. Check each against the chart and answer the rest before you calculate.`}

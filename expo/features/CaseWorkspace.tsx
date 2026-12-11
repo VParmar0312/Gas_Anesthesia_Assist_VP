@@ -75,6 +75,7 @@ import { describeFindings } from "../utils/deidentify";
 import { Highlighted, Legend } from "./CaseChecklist";
 import TechniqueChips from "./TechniqueChips";
 import { catalog } from "../content/catalog";
+import { AIRWAY_PLAN_SOURCE, airwayPlanChecklist } from "../content/airwayPlan";
 import { caseSetupIndex as caseSetups } from "../content/caseSetupIndex";
 import {
   caseDrugs,
@@ -148,6 +149,26 @@ export function CaseBody({
               return r.case;
             });
             setNote(`Added ${n} from ${theirs.name}'s preferences.`);
+          }}
+        />
+      ) : null}
+      {!c.checklist.some((i) => i.source === AIRWAY_PLAN_SOURCE) ? (
+        <AsyncButton
+          title="Add the airway plan (Plans A–D)"
+          action={async () => {
+            let n = 0;
+            await save((x) => {
+              const r = addRoomChecklist(
+                x,
+                airwayPlanChecklist(),
+                new Date(),
+                "airway plan item",
+                " (Plans A–D)",
+              );
+              n = r.added;
+              return r.case;
+            });
+            setNote(`Added ${n} airway plan items, Plans A–D.`);
           }}
         />
       ) : null}
@@ -559,7 +580,7 @@ function CaseRiskScores({ c }: { c: GasCase }) {
             )
               .map(
                 (a) =>
-                  `${a.label}: ${a.value.toLowerCase()}, from “${a.evidence}”`,
+                  `${a.label}: ${/^(yes|no)$/i.test(a.value) ? a.value.toLowerCase() : a.value}, from “${a.evidence}”`,
               )
               .join(
                 "; ",

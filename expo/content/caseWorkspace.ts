@@ -577,6 +577,9 @@ export function addRoomChecklist(
   c: GasCase,
   list: CaseChecklist,
   now: Date,
+  /** What the history line calls the items (J-K30d reuses this for the airway plan). */
+  what = "room setup item",
+  tag = " (MS MAIDS)",
 ): { case: GasCase; added: number } {
   const r = addItems(
     c,
@@ -595,7 +598,7 @@ export function addRoomChecklist(
       r.case,
       {
         input: "checklist",
-        added: `+${r.added} room setup item${r.added === 1 ? "" : "s"} (MS MAIDS)`,
+        added: `+${r.added} ${what}${r.added === 1 ? "" : "s"}${tag}`,
         source: list.setupId,
       },
       now,
