@@ -146,6 +146,13 @@ export const toolsCatalog: Entry[] = [
     ["canet-ariscat", "gupta-2020-ppc", "chikkala-2025-ariscat"],
   ],
   [
+    "fire-risk",
+    "Operating room fire risk",
+    "Four time-out questions, the delivered oxygen of an air and oxygen blend, and prevention steps",
+    ["barash9-ch5"],
+    ["OR fire", "surgical fire", "fire triad", "airway fire", "oxygen under drapes"],
+  ],
+  [
     "periscope",
     "Postoperative respiratory failure (PERISCOPE)",
     "Seven factors to points and a risk band",
@@ -313,13 +320,13 @@ export const toolsCatalog: Entry[] = [
     "VD/VT from arterial and mixed expired CO2",
     ["mm7-ch23", "barash9-app1"],
   ],
-].map(([id, title, summary, sources]) => ({
+].map(([id, title, summary, sources, aliases]) => ({
   id: id as string,
   title: title as string,
   summary: summary as string,
   sources: sources as string[],
   kind: "tool",
-  aliases: [],
+  aliases: (aliases as string[] | undefined) ?? [],
   quick: [],
   learn: [],
   related: [],

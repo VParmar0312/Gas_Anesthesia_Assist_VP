@@ -78,6 +78,12 @@ import {
   maintenanceO2,
 } from "../utils/freshGas";
 import {
+  FIRE_QUESTIONS,
+  blendedOxygen,
+  firePrevention,
+  fireRisk,
+} from "../utils/fireRisk";
+import {
   convertOpioid,
   formatRange,
   opioidByName,
@@ -1663,6 +1669,51 @@ export const toolDefinitions: ToolDefinition[] = [
           value: `${o2.returned} mL/min (${o2.notReturned} if sample gas is not returned); then lower in 50 mL/min steps until FiO₂ starts to fall`,
         });
       }
+      return out;
+    },
+  },
+  {
+    id: "fire-risk",
+    kind: "clinical",
+    title: "Operating room fire risk",
+    scope:
+      "Fire-risk questions for the time out, and the oxygen a blended open source delivers. Most OR fires happen under sedation or regional anesthesia, with oxygen by nasal cannula or face mask and cautery near the head, neck or upper chest; electrosurgery was the ignition source in 90% of closed claims. The OR fire response card is on the OR tab.",
+    formula:
+      "Score (Barash 9e Table 5-5): 1 point each for a procedure above the xiphoid, an alcohol-based prep, an open oxidizer source and an ignition source; 3 or more is high risk. Delivered oxygen % = (O₂ flow + 0.21 × air flow) ÷ total flow × 100 (Table 5-6 prints the same figures to the whole percent, within 1: 7 air to 1 O₂ about 30%). Keep oxygen at the field at 30% or less where there is a fire risk.",
+    fields: [
+      { ...field("o2", "Open source: oxygen flow (optional)", "L/min", 0, 15), optional: true },
+      { ...field("air", "Open source: air flow (optional)", "L/min", 0, 15), optional: true },
+    ],
+    choices: FIRE_QUESTIONS.map((q) => ({
+      id: q.id,
+      label: q.label,
+      values: ["Yes", "No"],
+    })),
+    sources: ["barash9-ch5"],
+    calculate: (v) => {
+      const r = fireRisk(v);
+      if (!r) throw Error("Answer all four questions.");
+      const out = [
+        { label: "Score", value: `${r.score} of 4` },
+        {
+          label: "Fire risk",
+          value: r.high ? "High (3 or more)" : "Lower (under 3)",
+        },
+      ];
+      const has = (id: string) => (v[id] ?? "").trim() !== "";
+      if (has("o2") || has("air")) {
+        const pct = blendedOxygen(
+          has("o2") ? n(v, "o2") : 0,
+          has("air") ? n(v, "air") : 0,
+        );
+        out.push({
+          label: "Delivered oxygen",
+          value: `${pct.toFixed(1)}%${pct > 30 ? ": above 30%" : ""}`,
+        });
+      }
+      firePrevention(v, r.high).forEach((step, i) =>
+        out.push({ label: `Prevention ${i + 1}`, value: step }),
+      );
       return out;
     },
   },

@@ -3032,3 +3032,16 @@ sources["ehrenwerth2-ch32"] = {
   scope:
     "15 daily checkout items, 8 of them repeated before each case; pipeline 50–55 psig; circuit leak test about 30 cm H2O held 10 s or more; oxygen monitor 21% in room air and over 90% after a flush; low-oxygen alarm 25–30%; a full E cylinder may last about 30 min with an oxygen-driven ventilator; the department adapts the list to its machines",
 };
+
+// J-K32 (read 12 December 2026).
+sources["barash9-ch5"] = {
+  id: "barash9-ch5",
+  title:
+    "Barash, Cullen, and Stoelting's Clinical Anesthesia, 9th ed., chapter 5 (Electrical Safety and Fires in the Operating Room)",
+  version:
+    "Wolters Kluwer 2024; ch 5, Table 5-5 (fire-risk assessment), Table 5-6 (air:oxygen ratio and delivered oxygen), the 2013 ASA fire advisory summary and the 2013 closed claims analysis",
+  url: "",
+  checked: "2026-12-12",
+  scope:
+    "Four time-out questions, 3 or more high risk; alcohol prep dries at least 3 minutes; oxygen at the field 30% or less, or secure the airway; 7 air to 1 oxygen gives about 30%; electrosurgery ignited 90% of closed-claims fires, 81% under MAC or regional, 85% head, neck or upper chest",
+};
