@@ -116,7 +116,13 @@ const server = http
 
     // One-time question on a clean phone ("How will you use Gas?"): answered before the flows, not counted.
     await go("/today");
-    if (await visible("How will you use Gas?")) await page.getByText("Skip", { exact: true }).click();
+    // Wait for it: under the 4x CPU throttle it can render after the 300 ms settle, and a one-shot check then missed
+    // it (Y-09 run: the question stayed on Today and "Repeat last" matched one of its answers).
+    const question = page.getByText("How will you use Gas?").filter({ visible: true }).first();
+    if (await question.waitFor({ timeout: 6000 }).then(() => true, () => false)) {
+      await page.getByText("Skip", { exact: true }).filter({ visible: true }).first().click();
+      await question.waitFor({ state: "hidden", timeout: 6000 });
+    }
 
     // 1. Crisis protocol from any screen: OR tab or the header's Crisis button, then the protocol.
     const MH = "MH, crisis: Malignant hyperthermia";
@@ -175,6 +181,16 @@ const server = http
     }
     // Y-04a: once a case is logged, Today offers template shortcuts; the shortcut drafts the case, Save is tap 2.
     await go("/today");
+    // Y-09 (Y-03 finding 12): the shortcuts sit side by side and should be the same height when one title wraps.
+    for (const [w, h] of [[375, 667], [393, 852]]) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.waitForTimeout(300);
+      const heights = await page
+        .getByRole("button", { name: /^Log (?!a case)/ })
+        .filter({ visible: true })
+        .evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().height)));
+      console.log(`INFO Today template shortcut heights at ${w} px wide: ${heights.join(", ")} px`);
+    }
     start("Log from a template shortcut on Today", 2);
     try {
       await tap("Log Labor epidural");
