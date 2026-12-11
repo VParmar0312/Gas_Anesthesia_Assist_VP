@@ -6,6 +6,7 @@ import * as Haptics from 'expo-haptics';
 import { useLegacyStyles, LegacyColors } from '@/components/ui/legacyPalette';
 import { resolveV1Color } from '@/constants/legacyPalette';
 import { crisisProtocols } from '@/content/appstore/crisisProtocols.v1';
+import { useReducedMotion } from '@/components/ui/useReducedMotion';
 
 const iconMap: Record<string, React.ComponentType<{ size: number; color: string }>> = {
   Flame,
@@ -29,10 +30,13 @@ function CrisisCard({ id, title, subtitle, color, icon, onPress }: {
   const { styles } = useLegacyStyles(makeStyles);
   const [scale] = useState(() => new Animated.Value(1));
   const IconComponent = iconMap[icon] || AlertTriangle;
+  // B-13: no press shrink when Reduce Motion is on; the haptic and the navigation still confirm the tap.
+  const reducedMotion = useReducedMotion();
 
   const handlePressIn = useCallback(() => {
+    if (reducedMotion) return;
     Animated.timing(scale, { toValue: 0.96, duration: 60, useNativeDriver: true }).start();
-  }, [scale]);
+  }, [scale, reducedMotion]);
 
   const handlePressOut = useCallback(() => {
     Animated.timing(scale, { toValue: 1, duration: 100, useNativeDriver: true }).start();

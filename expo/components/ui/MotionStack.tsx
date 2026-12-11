@@ -1,22 +1,12 @@
-import React, { useEffect, useState } from "react";
-import { AccessibilityInfo } from "react-native";
+import React from "react";
 import { Stack } from "expo-router";
 import { useTheme } from ".";
+import { useReducedMotion } from "./useReducedMotion";
 
-/** Every navigator observes the preference, including nested case/crisis stacks. */
+/** Every navigator observes the preference, including nested case/crisis stacks (B-13). */
 export default function MotionStack() {
   const t = useTheme();
-  const [reducedMotion, setReducedMotion] = useState(true);
-  useEffect(() => {
-    void AccessibilityInfo.isReduceMotionEnabled()
-      .then(setReducedMotion)
-      .catch(() => {});
-    const sub = AccessibilityInfo.addEventListener(
-      "reduceMotionChanged",
-      setReducedMotion,
-    );
-    return () => sub.remove();
-  }, []);
+  const reducedMotion = useReducedMotion();
   return (
     <Stack
       screenOptions={{
