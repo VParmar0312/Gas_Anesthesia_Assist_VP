@@ -136,10 +136,14 @@ const server = http
           await page.getByLabel(TAB_OR).or(page.getByRole("button", { name: "Crisis", exact: true }))
             .or(page.getByLabel("Go back")).or(page.getByLabel(MH, { exact: false })).filter({ visible: true }).first()
             .waitFor({ timeout: 8000 }).catch(() => {});
+          const before = page.url();
           if (await seen(MH)) await tap(MH, { exact: false });
           else if (await seen(TAB_OR)) await tap(TAB_OR);
           else if (await seen("Crisis")) await tap("Crisis");
           else await tap("Go back");
+          // Wait for the tap's navigation to land before choosing the next tap: the tab bar is visible before the
+          // OR screen has drawn its MH chip, and choosing then would count a tap a resident would not make.
+          await page.waitForURL((u) => u.toString() !== before, { timeout: 3000 }).catch(() => {});
           await page.waitForTimeout(400);
           flow.waited += 400;
         }
