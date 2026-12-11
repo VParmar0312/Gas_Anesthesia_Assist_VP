@@ -1,10 +1,13 @@
 /** W-13: use modes change order and default depth only. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import {
   casesOrder,
   chooseUse,
   isUseMode,
+  startRoute,
   todayOrder,
   USE_MODES,
   type UseMode,
@@ -53,4 +56,13 @@ test("the preference accepts a use mode, or none, and rejects anything else", ()
   assert.ok(valid(ok));
   assert.ok(valid({ ...ok, use: "learner" }));
   assert.ok(!valid({ ...ok, use: "admin" }));
+});
+
+test("W-13a: a Planner starts on the Plan tab; every other mode, and no answer yet, starts on Today", () => {
+  assert.equal(startRoute("planner"), "/(tabs)/plan");
+  for (const use of ["logger", "learner", "power", undefined] as const)
+    assert.equal(startRoute(use), "/(tabs)/today");
+  const index = readFileSync(join(__dirname, "..", "app", "index.tsx"), "utf8");
+  assert.match(index, /<Redirect href=\{startRoute\(p\.use\)\} \/>/);
+  assert.match(index, /if \(!loaded\) return null;/);
 });

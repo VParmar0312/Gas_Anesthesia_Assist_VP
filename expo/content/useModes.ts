@@ -64,3 +64,13 @@ export type CasesGroup = "log" | "plan";
 export function casesOrder(use: UseMode | undefined): CasesGroup[] {
   return use === "planner" ? ["plan", "log"] : ["log", "plan"];
 }
+
+/**
+ * W-13a: the tab Gas opens on. A Planner starts on the Plan tab (CASE-WORKSPACE §2); everyone else on Today. Only the
+ * app's own start ("/") follows this; a link or a notification still opens its own screen.
+ */
+export function startRoute(
+  use: UseMode | undefined,
+): "/(tabs)/plan" | "/(tabs)/today" {
+  return use === "planner" ? "/(tabs)/plan" : "/(tabs)/today";
+}
