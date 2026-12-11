@@ -21,7 +21,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | G. Calculators | 44 | 46 | In progress; 1 blocked |
 | H. Regional anesthesia atlas | 39 | 49 | In progress |
 | I. Program director side | 0 | 20 | Not started |
-| J. Knowledge features from textbook mining | 5 | 34 | In progress |
+| J. Knowledge features from textbook mining | 6 | 34 | In progress |
 | M. Case setup reference (Jaffe first) | 72 | 77 | In progress |
 | N. Guideline watch and content updates | 0 | 14 | Not started |
 | V. Verification of v1 content against the textbooks | 98 | 102 | In progress |
@@ -576,7 +576,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | J-K30 Airway plan | todo |  | ICE 7.0; 9 chapter rows in FEATURE-MINING |
 | J-K31 Positioning injury checklist by position | done | commit 09ae59a; expo/content/positioning.ts; /library/positioning; tests/positioning.test.ts (3); web walk 7 sections, 0 sideways overflow, search 'axillary roll' finds it, 0 page errors | ICE 7.0; 2 chapter rows in FEATURE-MINING Miller's Basics 8e ch 19 with the ASA 2018 neuropathy advisory boxes (source millers-basics8-ch19); readability 648 pages, 0 of 13,340 blocks over 40 words |
 | J-K32 OR fire risk assessment and prevention checklist | done | commit 2528a0d; expo/utils/fireRisk.ts; /tool/fire-risk; tests/fire-risk.test.ts (4); web walk 4 of 4 High, 0.5 O2 + 3.5 air -> 30.9%, 0 page errors | ICE 7.0; 2 chapter rows in FEATURE-MINING Barash 9e ch 5 Table 5-5 and 5-6 (source barash9-ch5); Table 5-6 rounding is not uniform, Gas shows the arithmetic to one decimal; case-build prompt 2026-12-12b (tool list only) |
-| J-K33 Neuromuscular monitoring and reversal guide | todo |  | ICE 7.0; 7 chapter rows in FEATURE-MINING |
+| J-K33 Neuromuscular monitoring and reversal guide | done | commit e70aeac; expo/content/catalog.ts reversal entry +8 sections; expo/tests/reversal.test.ts 3 tests; sources asa-nmb-2023, esaic-nmb-2023 | ICE 7.0; 7 chapter rows in FEATURE-MINING Additive on the reversal topic (D-12). Barash 9e ch 21 Tables 21-7/21-8; ASA 2023 + ESAIC 2023 metadata via PubMed. npm run check 959/959 |
 | J-K01 Procedure primer for each surgical procedure | todo |  | ICE 6.7; 72 chapter rows in FEATURE-MINING; Jaffe 6e, one primer per procedure group, original words |
 | J-K02 Comorbidity card per disease | todo |  | ICE 6.7; 12 chapter rows in FEATURE-MINING |
 | J-K05 Crisis card for this event | todo |  | ICE 6.7; 78 chapter rows in FEATURE-MINING; Stanford Emergency Manual linked, not reproduced; sub-I simulator scenarios linked |
