@@ -21,7 +21,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | G. Calculators | 44 | 46 | In progress; 1 blocked |
 | H. Regional anesthesia atlas | 39 | 49 | In progress |
 | I. Program director side | 0 | 20 | Not started |
-| J. Knowledge features from textbook mining | 0 | 34 | Not started |
+| J. Knowledge features from textbook mining | 3 | 34 | In progress |
 | M. Case setup reference (Jaffe first) | 72 | 77 | In progress |
 | N. Guideline watch and content updates | 0 | 14 | Not started |
 | V. Verification of v1 content against the textbooks | 98 | 102 | In progress |
@@ -571,8 +571,8 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 
 | Item | Status | Evidence | Notes |
 |---|---|---|---|
-| J-K15 Malignant hyperthermia reference with dantrolene formulation arithmeti | todo |  | ICE 7.7; 2 chapter rows in FEATURE-MINING; reference only, no time-critical directive (GAS2-10) |
-| J-K07 Daily machine checkout checklist | todo |  | ICE 7.0; 4 chapter rows in FEATURE-MINING |
+| J-K15 Malignant hyperthermia reference with dantrolene formulation arithmeti | done | G-35 commit 9233d51 (dantroleneBolus, both formulations, tests/calculations.test.ts); content/crises.ts mh card; content/drugChecks.ts Dantrolene (mm7-ch52) | ICE 7.7; 2 chapter rows in FEATURE-MINING; reference only, no time-critical directive (GAS2-10) Covered by G-35, the OR-tab MH crisis card and the dantrolene drug check, found in the 119th run; reference only as GAS2-10 asks |
+| J-K07 Daily machine checkout checklist | done | commit b724e18; expo/content/machineCheckout.ts; app/(tabs)/today/preflight.tsx machine checkout panel; tests/machine-checkout.test.ts (4); web walk 23 checks daily, 16 before each case, 0 page errors | ICE 7.0; 4 chapter rows in FEATURE-MINING Ehrenwerth 2e ch 32 Table 32-1 (2008 ASA PAC), source ehrenwerth2-ch32; the machine manual and department checklist named first |
 | J-K30 Airway plan | todo |  | ICE 7.0; 9 chapter rows in FEATURE-MINING |
 | J-K31 Positioning injury checklist by position | todo |  | ICE 7.0; 2 chapter rows in FEATURE-MINING |
 | J-K32 OR fire risk assessment and prevention checklist | todo |  | ICE 7.0; 2 chapter rows in FEATURE-MINING |
@@ -598,7 +598,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | J-K51 Antibiotic prophylaxis by procedure | todo |  | ICE 6.3; 4 chapter rows in FEATURE-MINING |
 | J-K52 Temperature management card | todo |  | ICE 6.3; 2 chapter rows in FEATURE-MINING |
 | J-K54 Equipment fault finder | todo |  | ICE 6.3; 19 chapter rows in FEATURE-MINING |
-| J-K60 Fresh gas flow and carbon footprint calculator | todo |  | ICE 6.3; 3 chapter rows in FEATURE-MINING |
+| J-K60 Fresh gas flow and carbon footprint calculator | done | G-30 commit 0e45686; expo/utils/freshGas.ts; /tool/fresh-gas; tests/fresh-gas.test.ts | ICE 6.3; 3 chapter rows in FEATURE-MINING Duplicate of G-30 (same K60 feature from FEATURE-MINING), found in the 119th run; nothing new to build |
 | J-K06 ACLS / PALS / neonatal flow viewer | todo |  | ICE 6.0; 26 chapter rows in FEATURE-MINING; AHA figures need a licence |
 | J-K28 Older-patient card | todo |  | ICE 6.0; 4 chapter rows in FEATURE-MINING |
 | J-K44 Renal and hepatic disease cards with drug cautions | todo |  | ICE 6.0; 8 chapter rows in FEATURE-MINING |
