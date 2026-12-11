@@ -448,7 +448,7 @@ export default function Home() {
             Crisis references
           </Txt>
           <Txt muted size={13}>
-            Immediate access · resumable events
+            Open at once · pick up where you left off
           </Txt>
         </View>
         <ChevronRight color={t.danger} size={20} />
@@ -467,7 +467,7 @@ export default function Home() {
               : `${cases.data.length} cases logged`}
         </Txt>
         <Txt muted size={13}>
-          Local case facts · educational experience tracking
+          Saved on this phone · for your own tracking
         </Txt>
         {cases.loaded &&
           !cases.error &&

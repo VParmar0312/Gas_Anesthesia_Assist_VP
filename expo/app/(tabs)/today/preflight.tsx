@@ -63,7 +63,7 @@ export default function Preparation() {
   return (
     <Screen
       title="Room preparation"
-      subtitle="Checklist state belongs to a preparation session."
+      subtitle="Checks are kept with this preparation session until you start a new one."
       back
     >
       {(error || failure) && <Notice error>{error || failure}</Notice>}

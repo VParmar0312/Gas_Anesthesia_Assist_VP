@@ -174,8 +174,8 @@ export default function OperatingRoom() {
       {activeEvents}
       {error && <Notice error>{error}</Notice>}
       <Notice>
-        Source-reconciled summaries are not a substitute for complete
-        algorithms, training or the emergency team.
+        These summaries are checked against their sources. They do not replace
+        the full algorithms, your training or the emergency team.
       </Notice>
       {p.emergencyContact && (
         <Txt bold>Local emergency contact: {p.emergencyContact}</Txt>

@@ -41,8 +41,8 @@ export default function AccountScreen() {
     return (
       <Screen title="Account" subtitle="Optional" back>
         <Txt>
-          Sign-in is not set up in this build. Everything on this phone works
-          without an account.
+          Sign-in is not available in this version. Everything on this phone
+          works without an account.
         </Txt>
       </Screen>
     );

@@ -8,6 +8,7 @@ import {
   Txt,
   Heading,
   Choice,
+  sentence,
   Field,
   AsyncButton,
   Notice,
@@ -63,24 +64,28 @@ function SettingsForm() {
       {(error || failure) && <Notice error>{error || failure}</Notice>}
       <Choice
         label="Appearance"
+        display={sentence}
         options={["system", "light", "dark"]}
         value={p.theme}
         onChange={(v) => update("theme", v)}
       />
       <Choice
         label="Contrast"
+        display={sentence}
         options={["standard", "increased"]}
         value={p.contrast ?? "standard"}
         onChange={(v) => update("contrast", v)}
       />
       <Choice
         label="Glove mode"
+        display={sentence}
         options={["off", "on"]}
         value={p.glove ?? "off"}
         onChange={(v) => update("glove", v)}
       />
       <Choice
         label="Slider input"
+        display={sentence}
         options={["slider", "keypad"]}
         value={p.sliderEntry ?? "slider"}
         onChange={(v) => update("sliderEntry", v)}
@@ -89,6 +94,7 @@ function SettingsForm() {
       <ShiftReminderSettings />
       <Choice
         label="Haptics"
+        display={sentence}
         options={["on", "off"]}
         value={p.haptics ?? "on"}
         onChange={(v) => update("haptics", v)}
@@ -98,15 +104,16 @@ function SettingsForm() {
         them off when System Haptics is off in Settings → Sounds & Haptics.
         Glove mode makes every button at least 64 points tall and replaces
         sliders with large minus and plus buttons; hold a button to move faster.
-        Slider input “keypad” lets you type each value instead of dragging; it
+        Slider input “Keypad” lets you type each value instead of dragging; it
         is remembered, and “Type a value” under any slider switches it too.
       </Txt>
       <Txt muted size={13}>
-        Clinical surfaces stay opaque. Controls use static feedback; screen
-        transitions respect reduced motion.
+        Screens slide only when you move between them, and not at all when
+        Reduce Motion is on in iOS Settings → Accessibility → Motion.
       </Txt>
       <Choice
         label="Home workspace"
+        display={sentence}
         options={["resident", "attending"]}
         value={p.role}
         onChange={(v) => update("role", v)}
@@ -390,7 +397,7 @@ function SettingsForm() {
       </Accordion>
       <Recovery />
       {message && <Notice>{message}</Notice>}
-      <Heading>About this build</Heading>
+      <Heading>About Gas</Heading>
       <Txt>Gas Anesthesia • {contentVersion}</Txt>
       <Txt>
         {buildLabel(
@@ -428,9 +435,11 @@ function SettingsForm() {
         promise zero transmission or PHI compliance.
       </Txt>
       <Txt>
-        No account or cloud sync is implemented. Offline references are bundled;
-        opening source links requires a connection. The app does not provide
-        patient-specific AI recommendations.
+        Without an account, nothing leaves this phone except the source links
+        you open. Sign-in is optional and sends your email address to Gas’s
+        server. The AI features above are off until you allow them; each then
+        sends only what it describes, after the identifier check, and Gas keeps
+        none of that text. Offline references are bundled.
       </Txt>
     </Screen>
   );

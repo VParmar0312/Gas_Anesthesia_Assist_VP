@@ -131,7 +131,7 @@ function PediatricForm({
   return (
     <Screen
       title="Pediatric preparation"
-      subtitle="An explicit context. A carefully prepared workspace."
+      subtitle="Age and measured weight for one case; sizes, doses and checks follow."
       back
     >
       <Notice>

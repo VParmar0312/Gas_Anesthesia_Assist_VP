@@ -50,7 +50,7 @@ export default function AiAsk({ feature }: { feature: AiFeatureId }) {
   if (!account.available)
     return (
       <Txt muted size={13}>
-        Suggestions need an account, and sign-in is not set up in this build.
+        Suggestions need an account, and sign-in is not available in this version.
         The plan is read on this phone as usual.
       </Txt>
     );

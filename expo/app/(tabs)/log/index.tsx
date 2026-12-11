@@ -19,6 +19,7 @@ import {
   Notice,
   Field,
   Choice,
+  sentence,
   CitationPanel,
   Accordion,
 } from "../../../components/ui";
@@ -132,7 +133,7 @@ export default function Cases() {
   return (
     <Screen
       title="Resident case log"
-      subtitle="All locally stored records • derived experience counts"
+      subtitle="Your cases on this phone and what they count toward"
     >
       <StoreHealth />
       {error && <Notice error>{error}</Notice>}
@@ -255,6 +256,7 @@ export default function Cases() {
       />
       <Choice
         label="History filter"
+        display={sentence}
         value={filter}
         onChange={setFilter}
         options={[

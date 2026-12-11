@@ -19,10 +19,10 @@ Save, nothing is hidden behind a paywall or account.
 | 4 | Plan and Library showed the same subtitle ("Clinical context, a little easier to find."): Discovery kept a "Prepare" branch after the tab was renamed Plan | #4 consistency; #6 recognition | 1 | Y-03e | fixed: Plan has its own subtitle again (the existing "Equipment, context and a shared plan.") |
 | 5 | A Gas 2.0 crisis protocol showed the Crisis button, which only leads away from the protocol | #8 minimalist; error prevention in a crisis (#5) | 1 | Y-03b | fixed: no Crisis button on a protocol (`crisis={false}`) |
 | 6 | Today opens with a tagline ("Your day, prepared." and a sentence) above the cases card on every visit; on SE the card starts at 170 px | #8 aesthetic and minimalist design | 1 | Y-03f | open (with Y-08 and Y-09) |
-| 7 | Account says "Sign-in is not set up in this build." ("build" is developer language) | #2 match with the real world | 1 | Y-08 | open (microcopy list) |
-| 8 | Pediatric preparation subtitle "An explicit context. A carefully prepared workspace." says nothing about the page | #2; #8 | 1 | Y-08 | open (microcopy list) |
-| 9 | "Browse by type" chips are lower case ("all", "procedure", "drug") where every other chip is sentence case | #4 consistency | 1 | Y-08 | open (microcopy list) |
-| 10 | OR tab: "Source-reconciled summaries are not a substitute for complete algorithms…" uses an internal term | #2 | 1 | Y-08 | open: safety wording changes only with care (Y-08) |
+| 7 | Account says "Sign-in is not set up in this build." ("build" is developer language) | #2 match with the real world | 1 | Y-08 | fixed (118th run, `ops/design/MICROCOPY.md`) |
+| 8 | Pediatric preparation subtitle "An explicit context. A carefully prepared workspace." says nothing about the page | #2; #8 | 1 | Y-08 | fixed (118th run, `ops/design/MICROCOPY.md`) |
+| 9 | "Browse by type" chips are lower case ("all", "procedure", "drug") where every other chip is sentence case | #4 consistency | 1 | Y-08 | fixed (118th run, `ops/design/MICROCOPY.md`) |
+| 10 | OR tab: "Source-reconciled summaries are not a substitute for complete algorithms…" uses an internal term | #2 | 1 | Y-08 | fixed with the same meaning (118th run, `ops/design/MICROCOPY.md`) |
 | 11 | Today's two template buttons (Y-04a) differ in height when one label wraps to three lines on SE | #8 | 1 | Y-09 | open (equal-height row in the token pass) |
 | 12 | v1 screens opened by deep link on the web have no back control (no stack history); on the phone they are always pushed | — (web only) | 0 | — | not a problem on the phone |
 

@@ -16,6 +16,7 @@ import {
 import {
   Screen,
   Choice,
+  sentence,
   Txt,
   Heading,
   useTheme,
@@ -206,6 +207,7 @@ export default function Discovery({
       )}
       <Choice
         label="Browse by type"
+        display={sentence}
         value={kind}
         onChange={(v) => {
           setKind(v);
