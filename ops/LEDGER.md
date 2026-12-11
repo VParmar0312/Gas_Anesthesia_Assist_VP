@@ -13,7 +13,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 |---|---|---|---|
 | A. Adopt the studio kit | 7 | 7 | Complete |
 | 0. Plan (research and specification) | 8 | 8 | Complete |
-| B. Baseline, design system and UI/UX | 48 | 75 | In progress; 1 blocked |
+| B. Baseline, design system and UI/UX | 49 | 75 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 12 | 40 | In progress; 1 blocked |
 | D. Case log and ACGME filing | 53 | 59 | In progress; 1 blocked |
 | E. Paste-to-plan | 35 | 65 | In progress; 2 blocked |
@@ -187,7 +187,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | B-18 Onboarding | todo |  | Role, program, training year, rotation schedule; every step skippable |
 | B-19 Settings | todo |  | Appearance, units, input style (keypad or slider), lock, data and privacy, sources and about |
 | B-20 Empty, loading, error and offline states | todo |  | Every screen |
-| B-21 Screenshot harness at three iPhone sizes | todo |  | iPhone SE (3rd gen) 375×667 pt, iPhone 15 393×852 pt, iPhone 15 Pro Max 430×932 pt; light and dark; synthetic data only |
+| B-21 Screenshot harness at three iPhone sizes | done | commit 13771f4; scripts/screenshots.js; first run 126 shots (21 routes x 3 sizes x 2 schemes): page errors 0, sideways overflow 0, cut off 0 | iPhone SE (3rd gen) 375×667 pt, iPhone 15 393×852 pt, iPhone 15 Pro Max 430×932 pt; light and dark; synthetic data only Web export through Chromium, not the iOS simulator (no Xcode here): native headers, safe areas and SF fonts differ on a device. Synthetic cases seeded as gas:cases:v1. Detector checked with an injected fault. |
 | B-22 Screenshot review and fixes | todo |  | Before and after captures for each finding |
 | B-23 Support and privacy pages current | todo |  | Guideline 1.5 (the earlier support-URL rejection): contact on the page; page live |
 | B-24 Independence and judgment copy | done | commit 884a8a6; tests/product-copy.test.ts (4 new patterns); tests/acgme-copy.test.ts (independence statement, D-40); render /today/pediatric-setup and /library/drug-1: 0 errors, no pending/unavailable text | REGULATORY §3; ACGME-RULES §1.1 wording; no "needs review" text in the product Independence wording was already in place (D-40, content/acgme/independence.ts on minimums, export, filing card, how cases count). This run removed the last review-status copy: pediatric preparation badge and four module texts, Discovery MONOGRAPH PENDING, propofol status sentence (Corrections: 2 rows). REGULATORY §3.4 annotated as superseded by D-12/D-35. |
@@ -848,8 +848,9 @@ Plan, method and tools: `ops/design/DESIGN-AUDIT.md`. Runs after the Phase W scr
 | Item | Status | Evidence | Notes |
 |---|---|---|---|
 | Y-01 Audit plan, method and recommended tools | done | commit 7336994; ops/design/DESIGN-AUDIT.md | `ops/design/DESIGN-AUDIT.md` Method, order and tools; the audit itself runs after the W screens exist |
-| Y-02 Screen inventory at three sizes, light and dark, largest Dynamic Type | todo |  | Contact sheets; counts of distinct layouts, fonts, colours, spacings |
+| Y-02 Screen inventory at three sizes, light and dark, largest Dynamic Type | todo |  | Contact sheets; counts of distinct layouts, fonts, colours, spacing. Tool: `scripts/screenshots.js` (B-21) makes the three sizes and both schemes with a contact sheet; Dynamic Type still needs a device or simulators |
 | Y-03 Heuristic review (Apple HIG, Nielsen, clinical context) | todo |  | Findings with severity 0–4 → rows |
+| Y-03a OR tab on iPhone SE: first crisis card half under the tab bar | todo |  | B-22 (116th run): glove-mode button and "Start a case" sit above the crisis cards; at 375×667 only the top 140 px of the MH card shows. Options: glove toggle below the cards or into the header; decide with D-55 and B-16. `ops/audits/2026-12-11-screenshot-review.md` finding 2 |
 | Y-04 Flow audit by user, timed | todo |  | Logger, Planner, Power user, Learner; taps and seconds vs IA §4 budgets (Maestro or Playwright) |
 | Y-05 Information density report | done | commits 765222e, 5bf80f4; scripts/line-audit.js; npm run readability; ops/design/DESIGN-AUDIT.md "Y-05 report"; ops/design/Y-05-LINES.csv; tests/readability.test.ts "Y-05 reading level" | Words per Tool-view block (≤ 40), lines per bullet (≤ 2); with W-14 Words per block done with W-14 (208 over 40). Left: lines per bullet at phone width, which needs a render measure Words: 0 of 13,380 over 40. Lines at 393 px: 5,009 of 13,338 over 2 on 542 pages (summary 478, quick 601, glance 61, checklist 3,869); a 2-line block holds about 9-12 words. Reading level FK 10.5 (median block 12.3). Meeting <= 2 lines is Y-05a (owner) |
 | Y-05a Bring Tool-view blocks to the line target at phone width | todo |  | Y-05 (83rd run): 5,009 of 13,338 blocks wrap past 2 lines at 393 px (over 3 lines 2,989; over 4 lines 1,752). Two lines is about 9-12 words, so meeting it means rewording about 5,000 clinical lines, each with a source and a Corrections row. Owner question (OWNER-REVIEW, 83rd run): keep 2 lines and reword in batches, set a looser target for checklist items, or keep 40 words as the rule and report lines only 91st run, 8 Dec 2026: unblocked by D-52 (owner: build the recommendation, keep the item on the review list). Adopt GAS2-32 choice (b): three lines at 393 px for checklist items and Quick lines, rewording in sourced batches. |

@@ -29,6 +29,7 @@ import {
 } from "./icons";
 import { useTheme, Txt } from ".";
 import { Tone } from "../../constants/theme";
+import { tileTitleSize } from "../../utils/textFit";
 export const symbols = {
   activity: Activity,
   baby: Baby,
@@ -188,7 +189,8 @@ export function Tile({
         flexGrow: 1,
         flexBasis: 145,
         minWidth: 140,
-        padding: 17,
+        // B-22: 14 (was 17) gives the title 6 pt more on an iPhone SE.
+        padding: 14,
         borderRadius: 22,
         gap: 10,
         borderWidth: 1,
@@ -208,7 +210,7 @@ export function Tile({
         <IconBox icon={icon} tone={tone} />
         <ChevronRight size={17} color={c.ink} />
       </View>
-      <Txt bold size={18}>
+      <Txt bold size={tileTitleSize(title)}>
         {title}
       </Txt>
       <Txt muted size={13}>

@@ -8,7 +8,8 @@
  * Sizes (CSS points = iOS points): iPhone SE (3rd gen) 375x667, iPhone 15 393x852, iPhone 15 Pro Max 430x932.
  * Each shot is the first screen a resident sees (viewport, not full page: Gas screens scroll inside a ScrollView).
  * Alongside the PNGs it writes index.html (a contact sheet) and prints, per shot, the findings B-22 reviews:
- * page errors, horizontal overflow (content wider than the screen) and elements cut off at the right edge.
+ * page errors, horizontal overflow (content wider than the screen), elements cut off at the right edge, and words
+ * wider than their box (they wrap mid-word).
  * Uses the Playwright and Chromium the cloud image provides. Output belongs in a scratch directory, not the repo.
  */
 const http = require("http");
@@ -44,7 +45,7 @@ const DEFAULT_ROUTES = [
   "/library",
   "/library/setup-lap-chole",
   "/library/drug-1",
-  "/tool/ponv",
+  "/tool/apfel",
   "/case/new",
   "/paste-plan",
   "/today/pediatric-setup",
@@ -132,7 +133,20 @@ const layoutFindings = (page) =>
         }
       }
     }
-    return { overflowX, cut: cut.slice(0, 8) };
+    // A word wider than its box wraps mid-word ("Pharmacolog / y"): measure each leaf text's longest word.
+    const broken = [];
+    const ctx = document.createElement("canvas").getContext("2d");
+    for (const el of document.querySelectorAll("body *")) {
+      if (el.children.length || !el.textContent.trim()) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 || r.bottom < 0 || r.top > window.innerHeight) continue;
+      const st = getComputedStyle(el);
+      ctx.font = `${st.fontStyle} ${st.fontWeight} ${st.fontSize} ${st.fontFamily}`;
+      const word = el.textContent.split(/\s+/).reduce((a, w) => (w.length > a.length ? w : a), "");
+      const box = el.clientWidth || r.width;
+      if (ctx.measureText(word).width > box + 1) broken.push({ word, box: Math.round(box) });
+    }
+    return { overflowX, cut: cut.slice(0, 8), broken: broken.slice(0, 8) };
   });
 
 const settle = (page) =>
@@ -171,8 +185,9 @@ server.listen(8099, async () => {
           page.off("pageerror", onError);
           const shot = { route, size: size.key, scheme, file, pageErrors: errors.length, ...found };
           shots.push(shot);
-          const flag = errors.length || found.overflowX || found.cut.length ? "  <- check" : "";
-          console.log(`${route.padEnd(42)} ${size.key.padEnd(6)} ${scheme.padEnd(5)} errors ${errors.length} overflowX ${found.overflowX} cut ${found.cut.length}${flag}`);
+          const flag = errors.length || found.overflowX || found.cut.length || found.broken.length ? "  <- check" : "";
+          const words = found.broken.map((b) => b.word).join(", ");
+          console.log(`${route.padEnd(42)} ${size.key.padEnd(6)} ${scheme.padEnd(5)} errors ${errors.length} overflowX ${found.overflowX} cut ${found.cut.length} broken ${found.broken.length}${flag}${words ? ` (${words})` : ""}`);
         }
         await ctx.close();
       }
@@ -185,7 +200,7 @@ server.listen(8099, async () => {
     .map((route) => {
       const cells = shots
         .filter((s) => s.route === route)
-        .map((s) => `<figure><img src="${s.file}" loading="lazy" width="${SIZES[s.size].width / 2}"><figcaption>${s.size} ${s.scheme}${s.pageErrors || s.overflowX || s.cut.length ? " ⚠" : ""}</figcaption></figure>`)
+        .map((s) => `<figure><img src="${s.file}" loading="lazy" width="${SIZES[s.size].width / 2}"><figcaption>${s.size} ${s.scheme}${s.pageErrors || s.overflowX || s.cut.length || s.broken.length ? " ⚠" : ""}</figcaption></figure>`)
         .join("");
       return `<h2>${route}</h2><div class="row">${cells}</div>`;
     })
@@ -199,6 +214,7 @@ server.listen(8099, async () => {
     pageErrors: shots.reduce((n, s) => n + s.pageErrors, 0),
     overflowX: shots.filter((s) => s.overflowX).length,
     withCut: shots.filter((s) => s.cut.length).length,
+    withBrokenWord: shots.filter((s) => s.broken.length).length,
   };
   console.log("TOTAL", JSON.stringify(totals));
   if (jsonOut) fs.writeFileSync(jsonOut, JSON.stringify({ totals, shots }, null, 2));
