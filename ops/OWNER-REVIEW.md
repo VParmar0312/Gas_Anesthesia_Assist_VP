@@ -14,6 +14,14 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ---
 
+## New, 11 December 2026 (117th run): Gas is on the latest Expo; suggestions for Start a case; clearer storage problems
+
+- **Done under GAS2-36's default (A):** `main` is on Expo SDK 58 (React Native 0.88). **The next build needs iOS 16.4 or later**; phones on iOS 15 keep the version they have. All checks pass; high-severity dependency warnings 6 → 0 (9 moderate left, all in build tools or the SVG library). The start-up bundle grew with the new navigation library; part of that was won back (B-06i), and the web preview's Today screen still opens about 0.3 s slower than on SDK 55 (B-06j: measure on your phone, TestFlight row 212). If you would rather keep iOS 15 users on updates, say so and the next session moves `main` back to SDK 55 (GAS2-36 Choice B), losing the security fixes.
+- **New TestFlight build needed** (SDK 58 is a native change). Rows 211–216: VoiceOver states, SDK 58 checks (ACGME tab, Face ID, the end-of-shift reminder must not pop up while Gas is open, sliders), "Before the case", Start a case suggestions, storage recovery list, ACGME tab offline.
+- **Start a case now asks for suggestions** (E-33h), like Paste a plan: measured first on 24 synthetic first details, the rules alone got every field right on 8 of 21, with suggestions on 17 of 21 (cost $0.008 for the 24). Three rule fixes from the misses (W-03c, W-03d, W-03f) bring the rules alone to 11 of 21.
+- **For an attending or you (W-03e):** Gas's board rules count a carotid endarterectomy as "Major vessel, open"; the plan rules and the case builder give it no category. The ACGME requirement text says "procedures on major vessels" without listing carotids. The next session with the research environment reads ACGME's Anesthesiology case log guidelines and settles it with a citation; if you know your program's practice, say so.
+- **Still waiting on you:** GAS2-37 (privacy label, 116th-run section), the case-build redeploy for E-11a and L-19c (116th-run section; unchanged this run), L-25b rate limits, GAS2-31 (c).
+
 ## New, 11 December 2026 (116th run): Expo upgrade under way; questions on the minimum iOS version and the privacy label
 
 - **Done under GAS2-35's default (A):** `main` is on Expo SDK 55 (React Native 0.83). Every check passes; nothing visible should change. The minimum iOS version is still 15.1.
