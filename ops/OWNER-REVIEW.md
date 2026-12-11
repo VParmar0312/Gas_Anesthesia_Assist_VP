@@ -14,15 +14,22 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ---
 
-## New, 12 December 2026 (118th run): clearer wording, one type scale, a component catalogue
+## New, 12 December 2026 (118th run): clearer wording, one type scale, onboarding, case search, notes, ARISCAT
 
 - **One small question, GAS2-38 (B-19a): should Gas accept pounds and inches?** Gas is metric only: every dose is per
   kg and the v1 calculators take kg and cm. The settings row (B-19) listed "units".
   - **Choice A:** keep metric only and close B-19a (a pound entry adds a conversion where a slip is a dosing error).
   - **Choice B:** add lb and in entry that converts at the field and shows both values.
   - **If nothing is decided:** Gas stays metric only; B-19a stays blocked and nothing else waits on it.
-- Otherwise this run did design rows only (Y-08, Y-09, Y-03f, Y-10, Y-12, Y-13) and closed B-17 and B-19 by audit; no
-  clinical content changed.
+- Design rows Y-08, Y-09, Y-03f, Y-10, Y-12 and Y-13; B-17 and B-19 closed by audit. No existing clinical content
+  changed.
+- **Later in the run, features:** a second onboarding card, "About your training" (B-18), now with a **student** role
+  whose Log tab is a personal log without ACGME filing or minimums (B-18a, as IA §6 says); a Planner now opens on the
+  Plan tab (W-13a); Library search also finds **your own cases** (B-30); **your own note on any Library page**, kept on
+  the phone and in the plans-and-checklists backup (B-31).
+- **New calculator, ARISCAT (G-28):** the weights come from two open-access papers read through PubMed Central (Gupta
+  2020, Chikkala 2025). One published table (J Clin Med 2024) gives 15 points for a peripheral incision; Gas uses 0, as
+  Gupta prints it and as the reference level implies. An attending may want to glance at the tool's formula line.
 - **Wording (Y-08):** Preferences' privacy paragraph used to say there was no account and no patient-specific AI; both
   stopped being true with sign-in and suggestions. It now says what leaves the phone. Developer wording ("not set up in
   this build", "About this build") is gone from 9 screens; option chips read in sentence case. Full old → new list:
@@ -34,10 +41,11 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 - **Component catalogue (Y-10):** open `/catalogue` in the web preview to see every shared control in each state, light
   and dark. It is not linked from the tabs. The design plan said "hidden in production"; it ships unlinked instead,
   because the audits run on the production web build. Say so if you want it removed from release builds.
-- **New TestFlight build still needed** (SDK 58). Rows 211–223; new this run: 219 (Today shortcuts), 220 (Back and
-  Crisis row), 221 (haptics), 222 (wording), 223 (type and spacing).
-- **Still waiting on you:** redeploy `case-build` on gas-dev (117th-run section), GAS2-37 privacy label, W-03e (carotid
-  category, research environment), L-25b rate limits, GAS2-31 (c).
+- **New TestFlight build still needed** (SDK 58). Rows 211–230; new this run: 219–226 (design, onboarding) and 227
+  (your cases in search), 228 (student role), 229 (Planner start), 230 (notes and ARISCAT).
+- **Still waiting on you:** redeploy `case-build` on gas-dev (117th-run section; it now also carries prompt version
+  2026-12-12, whose tool list adds ARISCAT), GAS2-37 privacy label, W-03e (carotid category, research environment),
+  L-25b rate limits, GAS2-31 (c).
 
 ## New, 11 December 2026 (117th run): Gas is on the latest Expo; suggestions for Start a case; clearer storage problems
 
