@@ -30,6 +30,12 @@ import {
   roomGroups,
 } from "../../../content/roomSetup";
 import { setupEntries } from "../../../content/setupEntries";
+import {
+  CHECKOUT_MODES,
+  CHECKOUT_SOURCES,
+  checkoutFor,
+  type CheckoutMode,
+} from "../../../content/machineCheckout";
 const GENERAL = "General only";
 const items = preparationItems.map((i) => [i.id, i.label]);
 export default function Preparation() {
@@ -38,14 +44,17 @@ export default function Preparation() {
   const [custom, setCustom] = useState(""),
     [failure, setFailure] = useState(""),
     [reset, setReset] = useState(false),
-    [typeLabel, setTypeLabel] = useState(GENERAL);
+    [typeLabel, setTypeLabel] = useState(GENERAL),
+    [mode, setMode] = useState<CheckoutMode>("daily");
   const router = useRouter();
   const room = caseTypeRooms.find((r) => r.label === typeLabel);
   const typeItems = room ? caseTypeItems(room.id) : [];
   const stale =
     new Date(s.startedAt).toDateString() !== new Date().toDateString();
+  const checkout = checkoutFor(mode);
   const all = [
     ...items,
+    ...checkout.map((i) => [i.id, i.task]),
     ...typeItems.map((i) => [i.id, i.label]),
     ...s.custom.map((label, i) => [`custom-${i}`, label]),
   ];
@@ -90,7 +99,7 @@ export default function Preparation() {
           checklistProgress(
             s,
             undefined,
-            typeItems.map((i) => i.id),
+            [...checkout, ...typeItems].map((i) => i.id),
           ).done
         }
         total={all.length}
@@ -116,6 +125,37 @@ export default function Preparation() {
           </Panel>
         );
       })}
+      <Panel title="Anesthesia machine checkout" tone="teal" icon="check">
+        <Txt muted>
+          The 2008 ASA checkout list. Your machine&apos;s manual and your
+          department&apos;s checklist come first; many machines run some of
+          these steps themselves.
+        </Txt>
+        <Choice
+          label="Checkout for"
+          options={CHECKOUT_MODES.map((m) => m.label)}
+          value={CHECKOUT_MODES.find((m) => m.id === mode)?.label ?? ""}
+          onChange={(label) =>
+            setMode(
+              CHECKOUT_MODES.find((m) => m.label === label)?.id ?? "daily",
+            )
+          }
+        />
+        {checkout.map((i) => (
+          <React.Fragment key={i.id}>
+            <Check
+              label={i.task}
+              checked={s.checked.includes(i.id)}
+              disabled={!loaded || stale || !!error}
+              onPress={() => toggle(i.id)}
+            />
+            <Txt muted>
+              {i.how} ({i.who})
+            </Txt>
+          </React.Fragment>
+        ))}
+        <CitationPanel ids={CHECKOUT_SOURCES} />
+      </Panel>
       <Choice
         label="Add room items for a case type"
         options={[GENERAL, ...caseTypeRooms.map((r) => r.label)]}

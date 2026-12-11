@@ -3019,3 +3019,16 @@ sources["lit-haure2003"] = {
   scope:
     "15 supratentorial craniotomies: 10 degrees reverse Trendelenburg lowered subdural pressure (10.9 to 7.3 mm Hg) and dural tension within 1 minute without lowering CPP, stable over 10 minutes (M-18, D-52)",
 };
+
+// J-K07 (read 12 December 2026).
+sources["ehrenwerth2-ch32"] = {
+  id: "ehrenwerth2-ch32",
+  title:
+    "Anesthesia Equipment: Principles and Applications, 2nd ed., chapter 32 (Machine Checkout and Quality Assurance)",
+  version:
+    "Ehrenwerth, Eisenkraft, Berry; Elsevier 2013; ch 32, Table 32-1 (summary of the 2008 ASA Recommendations for Pre-Anesthesia Checkout Procedures) and the rationale for items 1–15",
+  url: "",
+  checked: "2026-12-12",
+  scope:
+    "15 daily checkout items, 8 of them repeated before each case; pipeline 50–55 psig; circuit leak test about 30 cm H2O held 10 s or more; oxygen monitor 21% in room air and over 90% after a flush; low-oxygen alarm 25–30%; a full E cylinder may last about 30 min with an oxygen-driven ventilator; the department adapts the list to its machines",
+};
