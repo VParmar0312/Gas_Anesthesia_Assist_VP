@@ -17,12 +17,13 @@ import { caseMeasures, caseTexts, type CaseMeasures } from "./caseSizing";
 import { toolDefinitions } from "./tools";
 
 export type RiskAnswer = {
-  value: "Yes" | "No";
+  /** "Yes" or "No"; a class for a multiple-choice question (airway assessment: Mallampati "I"–"IV"). */
+  value: string;
   evidence: string;
   /** The tool's question, e.g. "Snoring loudly". */
   label: string;
 };
-export type RiskToolId = "stop-bang" | "apfel" | "rcri";
+export type RiskToolId = "stop-bang" | "apfel" | "rcri" | "airway-assessment";
 
 export interface RiskPrefill {
   toolId: RiskToolId;
@@ -31,7 +32,7 @@ export interface RiskPrefill {
   answers: Record<string, RiskAnswer>;
   /** Labels of the questions the case does not answer, in the tool's order. */
   missing: string[];
-  /** Link parameters for the tool screen: choice id → "Yes" or "No". */
+  /** Link parameters for the tool screen: choice id → "Yes", "No" or a class. */
   params: Record<string, string>;
 }
 
@@ -322,20 +323,24 @@ export function caseToolExtras(
   return out;
 }
 
-/** BMI from an explicit "BMI 42" or from the case's weight and height. */
-function bmiOver35(texts: string[], m: CaseMeasures): Hit | undefined {
+/** BMI over a threshold, from an explicit "BMI 42" or from the case's weight and height. */
+function bmiOver(
+  texts: string[],
+  m: CaseMeasures,
+  limit: number,
+): Hit | undefined {
   for (const t of texts) {
     const b = /\bbmi\s*(?:of|:|=|is)?\s*(\d{2}(?:\.\d)?)\b/i.exec(t);
     if (b) {
       const v = Number(b[1]);
       if (v >= 12 && v <= 90)
-        return { value: v > 35 ? "Yes" : "No", evidence: b[0] };
+        return { value: v > limit ? "Yes" : "No", evidence: b[0] };
     }
   }
   if (m.weightKg && m.heightCm) {
     const v = m.weightKg / (m.heightCm / 100) ** 2;
     return {
-      value: v > 35 ? "Yes" : "No",
+      value: v > limit ? "Yes" : "No",
       evidence: `BMI ${v.toFixed(1)} from ${m.evidence.filter((e) => /kg|lb|cm|in\b|'|"/i.test(e)).join(", ")}`,
     };
   }
@@ -344,9 +349,99 @@ function bmiOver35(texts: string[], m: CaseMeasures): Hit | undefined {
 
 const ADULT_MONTHS = 18 * 12;
 
+/**
+ * J-K30b: airway findings for the airway assessment tool (Barash 9e ch 28). Same reading rules as the scores above.
+ * Teeth present is never read: a plan that does not mention teeth says nothing about them.
+ */
+const AIRWAY_PATTERNS = {
+  beard: /\b(?:beard|bearded)\b/gi,
+  edentulous: /\b(?:edentulous|no teeth)\b/gi,
+  priorDifficult:
+    /\b(?:(?:h\/o|hx of|history of|prior|previous|known)\s+difficult (?:intubation|airway|laryngoscopy)|difficult airway (?:letter|history))\b/gi,
+  neck: /\b(?:(?:neck|head and neck)\s+(?:radiation|xrt|irradiation)|(?:radiation|xrt)\s+to\s+(?:the\s+)?neck|neck mass|goiter)\b/gi,
+  movement:
+    /\b(?:limited (?:neck|cervical) (?:rom|range of motion|extension|mobility|movement)|(?:c-?spine|cervical) (?:fusion|collar))\b/gi,
+} as const;
+
+const ROMAN: Record<string, string> = {
+  "1": "I",
+  "2": "II",
+  "3": "III",
+  "4": "IV",
+  i: "I",
+  ii: "II",
+  iii: "III",
+  iv: "IV",
+};
+
+/** "Mallampati 3", "MP III", "Mallampati class 2": one class when every mention agrees. */
+function readMallampati(
+  text: string,
+): { value: string; evidence: string } | undefined {
+  const re =
+    /\b(?:mallampati|mp)\s*(?:class|score|grade)?\s*(?:of|:|=|is)?\s*(iv|i{1,3}|[1-4])\b/gi;
+  const found = [...text.matchAll(re)].map((m) => ({
+    value: ROMAN[m[1].toLowerCase()],
+    evidence: m[0],
+  }));
+  if (!found.length) return undefined;
+  return found.every((f) => f.value === found[0].value)
+    ? { value: found[0].value, evidence: found[0].evidence }
+    : undefined;
+}
+
+/** A measurement in cm after one of the given names ("TMD 5 cm", "mouth opening 3.5 cm"), compared to a limit. */
+function readCmUnder(
+  text: string,
+  names: string,
+  limit: number,
+): Hit | undefined {
+  const re = new RegExp(
+    String.raw`\b(?:${names})\s*(?:of|:|=|is)?\s*(\d(?:\.\d)?)\s*cm\b`,
+    "i",
+  );
+  const m = re.exec(text);
+  if (!m) return undefined;
+  return { value: Number(m[1]) < limit ? "Yes" : "No", evidence: m[0] };
+}
+
+function caseAirway(
+  texts: string[],
+  m: CaseMeasures,
+  snoring: Hit | undefined,
+): Record<string, Answer | undefined> | undefined {
+  const text = texts.join("\n");
+  const read = (re: RegExp) => agree(hits(text, re));
+  const specific: Record<string, Answer | undefined> = {
+    mallampati: readMallampati(text),
+    priorDifficult: read(AIRWAY_PATTERNS.priorDifficult),
+    mouth: readCmUnder(text, "mouth opening|interincisor distance", 4),
+    beard: read(AIRWAY_PATTERNS.beard),
+    edentulous: read(AIRWAY_PATTERNS.edentulous),
+    tmd: readCmUnder(text, "tmd|thyromental distance", 6),
+    neck: read(AIRWAY_PATTERNS.neck),
+    movement: read(AIRWAY_PATTERNS.movement),
+  };
+  // Shown only when the plan says something about the airway itself; snoring, age and BMI alone do not open it.
+  if (!Object.values(specific).some(Boolean)) return undefined;
+  const age =
+    m.ageMonths === undefined
+      ? undefined
+      : ({
+          value: m.ageMonths / 12 > 55 ? "Yes" : "No",
+          evidence:
+            m.evidence.find((e) => /\d/.test(e) && !/kg|lb|cm|in\b/i.test(e)) ??
+            "age",
+        } as Hit);
+  return { ...specific, bmi: bmiOver(texts, m, 26), age, snoring };
+}
+
+/** An answer read from the case: "Yes"/"No" (a Hit) or a class. */
+type Answer = { value: string; evidence: string };
+
 function prefill(
   toolId: RiskToolId,
-  answers: Record<string, Hit | undefined>,
+  answers: Record<string, Answer | undefined>,
 ): RiskPrefill | undefined {
   const tool = toolDefinitions.find((t) => t.id === toolId);
   if (!tool?.choices) return undefined;
@@ -368,7 +463,8 @@ function prefill(
 }
 
 /** STOP-Bang, Apfel and RCRI with what the case states; a score appears only when the case answers at least one
- * question, and not for a case whose age is under 18 (all three were derived in adults). */
+ * question, and not for a case whose age is under 18 (all three were derived in adults). The airway assessment
+ * (J-K30b) appears only when the plan states an airway finding, with the same adult rule. */
 export function caseRiskScores(c: GasCase): RiskPrefill[] {
   const texts = caseTexts(c);
   const m = caseMeasures(c);
@@ -398,7 +494,7 @@ export function caseRiskScores(c: GasCase): RiskPrefill[] {
     prefill("stop-bang", {
       snoring: f.snoring,
       pressure: f.htn,
-      bmi: bmiOver35(texts, m),
+      bmi: bmiOver(texts, m, 35),
       age,
       male: sex("male"),
     }),
@@ -410,5 +506,9 @@ export function caseRiskScores(c: GasCase): RiskPrefill[] {
       insulin: f.insulin,
       creatinine: readCreatinine(texts),
     }),
+    ...(() => {
+      const airway = caseAirway(texts, m, f.snoring);
+      return airway ? [prefill("airway-assessment", airway)] : [];
+    })(),
   ].filter((x): x is RiskPrefill => !!x);
 }

@@ -155,6 +155,13 @@ export const toolsCatalog: Entry[] = [
     ["OR fire", "surgical fire", "fire triad", "airway fire", "oxygen under drapes"],
   ],
   [
+    "airway-assessment",
+    "Airway assessment before induction",
+    "Difficult intubation score, difficult mask ventilation factors and findings that make videolaryngoscopy harder",
+    ["barash9-ch28"],
+    ["airway exam", "Mallampati", "difficult intubation", "difficult mask ventilation", "thyromental distance"],
+  ],
+  [
     "periscope",
     "Postoperative respiratory failure (PERISCOPE)",
     "Seven factors to points and a risk band",

@@ -38,7 +38,7 @@ the run in hand:** `ops/BATON.md` (read it first after any model switch). **Run-
 - App Store v1.0.0 (root-level source at commit e2ff2c7, content in `expo/content/appstore/`). TestFlight carries Gas 2.0
   from `expo/` (EAS `production` profile; the owner built and uploaded the 119th run's `main` on 11 Dec 2026).
 - gas-dev (`ahcrfvhhxblbvpfqkjov`): `case-build` v8, older generated files than the repository (prompt
-  `case-build-2026-12-12b` not yet deployed); the owner redeploys with step 3 of `ops/guides/TESTFLIGHT-LOOP.md`.
+  `case-build-2026-12-12c` not yet deployed); the owner redeploys with step 3 of `ops/guides/TESTFLIGHT-LOOP.md`.
   gas-prod (`jglsmskaeioeqpwlpmmf`): never touched by sessions.
 
 **Where the work is (11 Dec 2026):**

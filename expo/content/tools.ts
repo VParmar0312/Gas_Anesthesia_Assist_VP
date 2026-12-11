@@ -84,6 +84,11 @@ import {
   fireRisk,
 } from "../utils/fireRisk";
 import {
+  AIRWAY_QUESTIONS,
+  MALLAMPATI,
+  airwayAssessment,
+} from "../utils/airwayRisk";
+import {
   convertOpioid,
   formatRange,
   opioidByName,
@@ -1715,6 +1720,54 @@ export const toolDefinitions: ToolDefinition[] = [
         out.push({ label: `Prevention ${i + 1}`, value: step }),
       );
       return out;
+    },
+  },
+  {
+    id: "airway-assessment",
+    kind: "clinical",
+    title: "Airway assessment before induction",
+    scope:
+      "The bedside airway examination Barash 9e ch 28 tabulates: a simplified difficult-intubation score, Langeron's difficult mask ventilation factors, and the findings that make videolaryngoscopy harder. Single bedside tests have modest power (pooled sensitivity 22% for mouth opening to 67% for the upper lip bite test; specificity 80–94%); combinations do better, and some difficulty shows only after induction. The Plans A–D page in Library is the plan to make with the result.",
+    formula:
+      "Difficult intubation (Table 28-7): 1 point each for upper front teeth present, a history of difficult intubation, Mallampati above I, Mallampati IV and mouth opening under 4 cm (Mallampati IV scores 2). Incidence: 0 points 0, 1 point 2%, 2 points 4%, 3 points 8%, 4 or 5 points 17%. Difficult mask ventilation (Table 28-8B, Langeron): beard, BMI over 26 kg/m², no teeth, age over 55, snoring; 2 or more means a high likelihood. Videolaryngoscopy is harder with neck scarring, radiation, mass or thickness, thyromental distance under 6 cm, limited neck movement or a small mouth opening (no score).",
+    fields: [],
+    choices: [
+      { id: "mallampati", label: "Mallampati class", values: [...MALLAMPATI] },
+      ...AIRWAY_QUESTIONS.map((q) => ({
+        id: q.id,
+        label: q.label,
+        values: ["Yes", "No"],
+      })),
+    ],
+    sources: ["barash9-ch28"],
+    calculate: (v) => {
+      const r = airwayAssessment(v);
+      if (!r) throw Error("Answer every question.");
+      const list = (xs: string[]) => (xs.length ? xs.join("; ") : "none");
+      return [
+        {
+          label: "Difficult intubation score",
+          value: `${r.intubationScore} of 5 (${list(r.intubationFactors)})`,
+        },
+        {
+          label: "Difficult intubation at that score",
+          value: `${r.intubationIncidence} in the derivation study`,
+        },
+        {
+          label: "Difficult mask ventilation factors",
+          value: `${r.maskScore} of 5 (${list(r.maskFactors)})`,
+        },
+        {
+          label: "Difficult mask ventilation",
+          value: r.maskHigh
+            ? "High likelihood (2 or more factors)"
+            : "Under 2 factors",
+        },
+        {
+          label: "Findings that make videolaryngoscopy harder",
+          value: list(r.videoFactors),
+        },
+      ];
     },
   },
   {
