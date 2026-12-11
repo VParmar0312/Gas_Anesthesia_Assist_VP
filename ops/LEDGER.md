@@ -27,7 +27,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | V. Verification of v1 content against the textbooks | 98 | 102 | In progress |
 | R. Continuous improvement loop | 1 | 4 | In progress |
 | K. Further ideation (evaluate and rank) | 1 | 30 | In progress |
-| L. Hardening and release | 10 | 32 | In progress; 1 blocked |
+| L. Hardening and release | 11 | 32 | In progress; 1 blocked |
 | W. Case workspace: one case from the first detail to filed | 22 | 28 | In progress |
 | Y. Design audit and overhaul | 3 | 17 | In progress |
 | Z. Final comprehensive review (Claude Fable) | 1 | 4 | In progress |
@@ -953,7 +953,7 @@ skill overrides `ops/DECISIONS.md`. Prompt for the first run: `ops/prompts/PLUGI
 | L-06 Interruption, background and kill tests | todo |  | GAS-02 |
 | L-07 Security and privacy release checklist | todo |  | PRIVACY-SECURITY §7 |
 | L-08 Record named reviewers | blocked |  | D-12: not a display gate; D-25: the owner records the names before launch; blocked until the launch checklist |
-| L-09 Copy check | todo |  | Banned endorsement phrases; judgment reminder; model-generated labels |
+| L-09 Copy check | done | commit fcc4b43; tests/copy-check.test.ts (4); tests/acgme-copy.test.ts (endorsement, D-40); content/judgment.ts shown in About | Banned endorsement phrases; judgment reminder; model-generated labels Endorsement scan already covered app source, app.json and docs/. New: judgment reminder in About; Suggested markers locked by test; 0 screen files name the model or vendor. Store listing text is not in the repo (L-17); check it there at submission (L-11). |
 | L-10 App Store review notes | todo |  | Audience, sources, withheld outputs, no PHI, 1.4.1 and 1.4.2 |
 | L-11 Re-read the App Review Guidelines at submission | todo |  |  |
 | L-12 TestFlight beta with residents and faculty | todo |  | D-17; needs EAS and Apple signing (GAS2-15) EAS done 6 Dec 2026 (D-42); needs the TestFlight build and testers |
