@@ -28,7 +28,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | R. Continuous improvement loop | 1 | 4 | In progress |
 | K. Further ideation (evaluate and rank) | 1 | 30 | In progress |
 | L. Hardening and release | 12 | 33 | In progress; 1 blocked |
-| W. Case workspace: one case from the first detail to filed | 25 | 33 | In progress |
+| W. Case workspace: one case from the first detail to filed | 26 | 33 | In progress |
 | Y. Design audit and overhaul | 4 | 17 | In progress |
 | Z. Final comprehensive review (Claude Fable) | 1 | 4 | In progress |
 | P. Plugin-assisted audits (Claude Code plugins) | 2 | 9 | In progress; 1 blocked |
@@ -851,7 +851,7 @@ to-do, calculators, attending preferences, plan, ACGME entry, filing) and learne
 | W-03d Board rules: "C/S" and "CSE for C/S" find the cesarean setup | done | commit 649d34b; expo/content/caseSetupIndex.ts setup-cesarean alias "C/S"; tests/board.test.ts "W-03d" | D-19, found by E-33h: first-detail-golden #21 "CSE for C/S, twins" gets no setup; the case builder did not fill it either. Add the abbreviation to the setup match with a test first-detail-golden #4 and #21 now find setup-cesarean; eval:plans setup 52/52 and held-out 4 x 24/24 unchanged |
 | W-03e Carotid endarterectomy: one ACGME category everywhere in Gas | todo |  | D-19, found by E-33h: expo/content/acgme/board.ts categoryHints counts CEA as "Major vessel, open"; plan-golden.json and the case builder leave it with no category. ACGME 4.4.c.4.a says "open or endovascular procedures on major vessels" and does not list carotids. Settle with the ACGME Anesthesiology case log guidelines (cite the document and year in ops/ACGME-RULES.md), then make board rules, labels and the prompt agree |
 | W-03f Board rules: an adult "EGD" line matches only the adult GI endoscopy setup | done | commit 649d34b; expo/content/boardChecklists.ts checklistsForLabel(label, max, ageBand); childFromBand in content/acgme/parsePlan.ts; tests/board.test.ts "W-03f" | D-19, found by E-33h: first-detail-golden #15 matches both setup-gi-endoscopy and setup-pediatric-gi-endoscopy for an adult line. Use the age band to drop the pediatric candidate when the patient is an adult, with a test A line with no age is taken as an adult; a page only for children is kept. first-detail-golden setup 17/24 to 20/24 with W-03d; board rules alone 8/21 to 11/21 normal lines every field right |
-| W-03g Plan de-identifier: board-form ages over 89 ("94F", "pt 91 M") in pasted plans | todo |  | D-19, D-07, found by E-33h: utils/deidentify.ts masks "92 yo" but not "94F"; the first-detail path masks it with boardAge (content/firstDetail.ts), the paste path does not. "99F" can also be a temperature, so measure on eval:deid before and after; add labelled lines first |
+| W-03g Plan de-identifier: board-form ages over 89 ("94F", "pt 91 M") in pasted plans | done | commits e7e56cd (labelled set first), 444f9ce, d00d1a5 (server copy); utils/deidentify.ts SHORT_AGE, TEMP_CUE; tests/fixtures/deid-w03g.json in tests/deid-golden.test.ts | D-19, D-07, found by E-33h: utils/deidentify.ts masks "92 yo" but not "94F"; the first-detail path masks it with boardAge (content/firstDetail.ts), the paste path does not. "99F" can also be a temperature, so measure on eval:deid before and after; add labelled lines first Set: 1/20 caught, 1 FP -> 20/20, 0 FP (tuned on it; the other de-id sets, library spans, board and plans unchanged). case-build needs a redeploy to carry it |
 
 ### Phase Y. Design audit and overhaul
 
