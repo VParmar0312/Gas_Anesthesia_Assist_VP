@@ -85,7 +85,7 @@ export default function CaseList() {
           value={show}
           onChange={(v) => setShow(v as CaseFilter)}
         />
-        {newest.length === 0 && (
+        {cases.loaded && newest.length === 0 && (
           <Txt muted>
             {show === "All" ? "No cases yet." : "No cases with this tag."}
           </Txt>

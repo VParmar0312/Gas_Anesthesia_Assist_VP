@@ -284,7 +284,7 @@ export default function Cases() {
           />
         </Card>
       )}
-      {!filtered.length && (
+      {loaded && !filtered.length && (
         <Txt muted>
           {data.length
             ? "No matching cases."

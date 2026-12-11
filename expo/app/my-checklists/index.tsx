@@ -61,13 +61,13 @@ export default function MyChecklists() {
             />
           );
         })
-      ) : (
+      ) : loaded ? (
         <EmptyState
           title="No lists yet"
           detail="Open any case setup and tap “Copy to my checklists”, or paste a list below."
           icon="check"
         />
-      )}
+      ) : null}
       <Heading>Favourite setup checklists</Heading>
       {favorites.length ? (
         favorites.map((e) => <EntryRow key={e.id} entry={e} />)

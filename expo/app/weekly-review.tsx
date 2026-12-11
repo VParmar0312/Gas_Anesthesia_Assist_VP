@@ -31,7 +31,7 @@ export default function WeeklyReviewScreen() {
   const { data: log } = useStore(acgmeCaseStore);
   const { data: targets } = useStore(targetStore);
   const { data: prefs } = useStore(preferencesStore);
-  const { data: workspace } = useStore(workspaceStore);
+  const { data: workspace, loaded: workspaceLoaded } = useStore(workspaceStore);
   const { data: filing } = useStore(filingStore);
   const today = localDate();
   const residency: Residency | null = prefs.residencyStart
@@ -175,9 +175,9 @@ export default function WeeklyReviewScreen() {
               onPress={() => router.push(`/case/${u.id}`)}
             />
           ))
-        ) : (
+        ) : workspaceLoaded ? (
           <Txt muted>No cases planned yet.</Txt>
-        )}
+        ) : null}
         <Button
           subtle
           title="Start a case"

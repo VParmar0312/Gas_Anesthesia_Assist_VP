@@ -74,7 +74,7 @@ export default function TonightsBoard() {
   const router = useRouter();
   const today = localDate();
   const { data: cases } = useStore(acgmeCaseStore);
-  const { data: planned } = useStore(boardStore);
+  const { data: planned, loaded: boardLoaded } = useStore(boardStore);
   const attendings = useMemo(
     () => knownValues(cases, "attending", 50),
     [cases],
@@ -211,7 +211,7 @@ export default function TonightsBoard() {
       )}
 
       <Heading>{`Planned (${open.length})`}</Heading>
-      {!open.length ? (
+      {boardLoaded && !open.length ? (
         <Txt muted>Nothing planned. Paste a board above.</Txt>
       ) : null}
       {open.map((p) => {

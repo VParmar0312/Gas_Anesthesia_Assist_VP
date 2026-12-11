@@ -40,3 +40,20 @@ test("B-20a: Today and the Log tab show the notice; Recovery offers every store"
   assert.match(read("app/(tabs)/log/index.tsx"), /<StoreHealth \/>/);
   assert.match(read("features/Recovery.tsx"), /allStores\.filter/);
 });
+
+test("B-20b: an empty message shows only after its store has loaded", () => {
+  const cases: [string, string][] = [
+    ["app/board.tsx", "Nothing planned. Paste a board above."],
+    ["app/weekly-review.tsx", "No cases planned yet."],
+    ["app/(tabs)/log/index.tsx", "No cases recorded yet."],
+    ["app/(tabs)/today/index.tsx", "Your favorites belong here"],
+    ["app/my-checklists/index.tsx", "No lists yet"],
+    ["features/CaseList.tsx", "No cases yet."],
+  ];
+  for (const [file, text] of cases) {
+    const src = read(file);
+    const at = src.indexOf(text);
+    assert.ok(at > 0, `${text} in ${file}`);
+    assert.match(src.slice(at - 260, at), /[lL]oaded/, `${file}: "${text}" waits for its store`);
+  }
+});
