@@ -6,7 +6,8 @@
  * silently. Setups without a curated checklist get one generated from their own Jaffe text (M-07), so no page falls
  * back to generic prompts.
  */
-import { CaseSetup, caseSetups } from "./caseSetups";
+import type { CaseSetup } from "./caseSetups";
+import { setupById } from "./setupEntries";
 import { sources } from "./sources";
 
 export interface ChecklistItem {
@@ -6397,7 +6398,7 @@ export function generatedChecklist(s: CaseSetup): CaseChecklist {
 export function checklistFor(setupId: string): CaseChecklist | undefined {
   const c = curated.find((x) => x.setupId === setupId);
   if (c) return c;
-  const s = caseSetups.find((x) => x.id === setupId);
+  const s = setupById(setupId);
   return s ? generatedChecklist(s) : undefined;
 }
 

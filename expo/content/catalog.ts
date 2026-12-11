@@ -3,7 +3,7 @@ import { cabgStepsEntry } from "./cabgSteps";
 import { labEntries } from "./labs";
 import { pendingTopics } from "./pending";
 import { blockEntries } from "./regional";
-import { setupEntries } from "./caseSetups";
+import { setupEntries } from "./setupEntries";
 import {
   appstoreDrugEntries,
   appstoreToolEntries,

@@ -21,7 +21,7 @@ import {
 import type { ParsedPlan } from "../acgme/parsePlan";
 import { procedureIndex } from "../acgme/parsePlan";
 import type { PlanPrediction } from "../acgme/planEval";
-import { caseSetups } from "../caseSetups";
+import { caseSetupIndex as caseSetups } from "../caseSetupIndex";
 import { toolDefinitions } from "../tools";
 import { findIdentifiers } from "../../utils/deidentify";
 

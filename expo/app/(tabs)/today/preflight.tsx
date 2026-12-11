@@ -29,7 +29,7 @@ import {
   caseTypeItems,
   roomGroups,
 } from "../../../content/roomSetup";
-import { setupEntries } from "../../../content/caseSetups";
+import { setupEntries } from "../../../content/setupEntries";
 const GENERAL = "General only";
 const items = preparationItems.map((i) => [i.id, i.label]);
 export default function Preparation() {

@@ -3,7 +3,7 @@
  * Jaffe setups with the plan parser's procedure index (E-06); each match opens that setup's checklist.
  */
 import { findProcedure } from "./acgme/parsePlan";
-import { caseSetups } from "./caseSetups";
+import { caseSetupIndex as caseSetups } from "./caseSetupIndex";
 
 export type BoardChecklist = { setupId: string; title: string };
 

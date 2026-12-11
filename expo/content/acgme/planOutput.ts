@@ -5,7 +5,7 @@
  * carries the words of the de-identified plan it came from. There is no field for a patient identifier.
  */
 import { ageBands, anesthesiaTypes, procedureCategories } from "./caseModel";
-import { caseSetups } from "../caseSetups";
+import { caseSetupIndex as caseSetups } from "../caseSetupIndex";
 import { toolDefinitions } from "../tools";
 import type { ParsedPlan } from "./parsePlan";
 

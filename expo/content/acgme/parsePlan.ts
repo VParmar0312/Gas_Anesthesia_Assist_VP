@@ -10,7 +10,7 @@
  *   any other name has already become [NAME];
  * - a procedure term shared by several setups returns every candidate, not one of them.
  */
-import { caseSetups } from "../caseSetups";
+import { caseSetupIndex as caseSetups } from "../caseSetupIndex";
 import { parseCaseText, ParsedCase } from "./parseCaseText";
 
 export type PlanFields = {

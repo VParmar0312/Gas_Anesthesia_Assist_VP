@@ -8,7 +8,7 @@ import { canSend } from "../content/aiConsent";
 import type { ParsedPlan } from "../content/acgme/parsePlan";
 import { runCaseBuild } from "../content/ai/caseBuildCall";
 import { checklistFor } from "../content/caseChecklists";
-import { caseSetups } from "../content/caseSetups";
+import { caseSetupIndex as caseSetups } from "../content/caseSetupIndex";
 import { withBuild } from "../content/caseWorkspace";
 import { aiConsentStore, workspaceStore } from "./data";
 import { supabase } from "./supabase";

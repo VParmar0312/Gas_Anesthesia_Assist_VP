@@ -40,7 +40,7 @@ import {
 } from "../../content/caseWorkspace";
 import { checklistFor } from "../../content/caseChecklists";
 import { checklistsForLabel } from "../../content/boardChecklists";
-import { caseSetups } from "../../content/caseSetups";
+import { caseSetupIndex as caseSetups } from "../../content/caseSetupIndex";
 import { localDate } from "../../features/QuickLog";
 
 const tomorrow = (today: string) => {

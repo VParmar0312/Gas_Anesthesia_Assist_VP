@@ -53,7 +53,7 @@ import { describeFindings } from "../utils/deidentify";
 import { Highlighted, Legend } from "./CaseChecklist";
 import TechniqueChips from "./TechniqueChips";
 import { catalog } from "../content/catalog";
-import { caseSetups } from "../content/caseSetups";
+import { caseSetupIndex as caseSetups } from "../content/caseSetupIndex";
 import {
   caseDrugs,
   caseReading,

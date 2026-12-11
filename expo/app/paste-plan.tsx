@@ -49,7 +49,7 @@ import { checklistFor } from "../content/caseChecklists";
 import { defaultsFrom, staffNames } from "../content/acgme/quickLog";
 import { parsePlanText } from "../content/acgme/parsePlan";
 import { devicePlanOutput } from "../content/acgme/planOutput";
-import { caseSetups } from "../content/caseSetups";
+import { caseSetupIndex as caseSetups } from "../content/caseSetupIndex";
 import { buildInBackground } from "../services/caseBuild";
 import AiAsk from "../features/AiAsk";
 
