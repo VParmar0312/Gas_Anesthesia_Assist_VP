@@ -1,6 +1,8 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { StatusBar } from "expo-status-bar";
+import { DarkTheme, DefaultTheme, ThemeProvider } from "expo-router";
+import { navTheme } from "../components/ui/navTheme";
 import { useTheme } from "../components/ui";
 import MotionStack from "../components/ui/MotionStack";
 import { useSiriImport } from "../features/SiriInbox";
@@ -9,6 +11,12 @@ import { AppLockCover, useAppLock } from "../features/AppLock";
 import { usePendingBuilds } from "../features/PendingBuilds";
 export default function Layout() {
   const t = useTheme();
+  // One theme object per palette, so the navigators do not re-render on every root render.
+  const theme = useMemo(
+    () => navTheme(t, t.dark ? DarkTheme : DefaultTheme),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the colours, not the object, decide the theme
+    [t.dark, t.bg, t.chrome, t.text, t.line, t.accent],
+  );
   // B-29k: waiting Siri cases are imported (de-identified, parsed) when Gas opens or returns to the foreground.
   useSiriImport();
   // W-10 (D-49): one Sunday reminder when cases wait to be filed; tapping it opens File all ready.
@@ -19,9 +27,11 @@ export default function Layout() {
   usePendingBuilds();
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: t.bg }}>
-      <StatusBar style={t.dark ? "light" : "dark"} />
-      <MotionStack />
-      <AppLockCover />
+      <ThemeProvider value={theme}>
+        <StatusBar style={t.dark ? "light" : "dark"} />
+        <MotionStack />
+        <AppLockCover />
+      </ThemeProvider>
     </GestureHandlerRootView>
   );
 }
