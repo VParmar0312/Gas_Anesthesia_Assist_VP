@@ -14,6 +14,18 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ---
 
+## New, 11 December 2026 (110th run): a daily spend ceiling for the AI function; Siri entries expire; threat model rows
+
+- **One command from your Mac (L-25a).** The case builder now also stops for everyone once the whole project's AI spend today (UTC) would pass a ceiling, so a burst of new accounts cannot run up a bill before any one of them reaches its $15 monthly limit. The database part is already on gas-dev; the function needs your redeploy, from the same folder as last time:
+  `cd` into your `Gas_Anesthesia_Assist_VP` folder, then `git checkout main && git pull`, then
+  `supabase functions deploy case-build --project-ref ahcrfvhhxblbvpfqkjov --no-verify-jwt`.
+  Until you do, gas-dev keeps running v6 (per-resident limit only). When case-build first goes to gas-prod, its two migrations go first, or the function refuses every call with 503.
+- **A value you can change:** the ceiling is $10 a day across all accounts, chosen by the session. To change it, add the secret `GAS_DAILY_CEILING_USD` (for example `20`) in the Supabase dashboard, Edge Functions → Secrets, or with `supabase secrets set GAS_DAILY_CEILING_USD=20 --project-ref ahcrfvhhxblbvpfqkjov`. If nothing is decided, $10 applies. Residents who hit it see "Suggestions from the plan are paused for the rest of today … Everything on the phone still works."
+- **A dashboard setting only you can check (L-25b):** Supabase → Authentication → Rate limits, on gas-dev and gas-prod: the limits on sign-ups and on email codes per hour. Choices: keep the defaults, or lower them (for example 30 sign-ups per hour per IP). Write the numbers in the L-25b row or tell the next session. If nothing is decided, the defaults apply and the daily ceiling above is the only limit on cost.
+- **A value you can change (L-24):** raw Siri entries now expire after 7 days unread (the app side is built; the Siri module itself is B-29c). If nothing is decided, 7 days stays.
+- **Found, for C-19 (no change made):** `docs/privacy-policy.html` is still the v1.0.0 text. It says nothing leaves the device and does not mention device backups, accounts, or the AI suggestions. It needs the C-19 rewrite before Gas 2.0 goes to the App Store; L-23 (private log in iCloud and computer backups) depends on it. The session did not edit the live policy, because it is legal text linked from the App Store.
+- **Still waiting on you:** GAS2-31 (c) (104th-run section).
+
 ## New, 10 December 2026 (109th run): server recheck live; book-based views; five differences for an attending
 
 - **Done, thanks to your deploy:** gas-dev runs case-build v6. The server now refuses all-capital and lower-case names, dates without a year and towns before any AI call (C-22e).
