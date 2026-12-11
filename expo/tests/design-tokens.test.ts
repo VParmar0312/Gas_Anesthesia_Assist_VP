@@ -4,8 +4,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { typeScale, typeSizes, spaceSteps, radiusSteps, lineFor } from "../constants/theme";
 
-// Y-09: the Gas 2.0 screens take every text size, corner radius and spacing value from the v2 tokens
-// (constants/theme.ts). v1 App Store screens (app/appstore) move with the re-skin (Y-13) and are not scanned here.
+// Y-09: every screen takes its text sizes, corner radii and spacing from the v2 tokens (constants/theme.ts); the v1
+// App Store screens (app/appstore) joined with the re-skin (Y-13, style only under D-12).
 const root = path.join(__dirname, "..");
 function gas2Files(): string[] {
   const out: string[] = [];
@@ -13,7 +13,7 @@ function gas2Files(): string[] {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
       const p = path.join(dir, e.name);
       if (e.isDirectory()) {
-        if (e.name !== "appstore") walk(p);
+        walk(p);
       } else if (p.endsWith(".tsx") && !/legacy/i.test(e.name)) out.push(p);
     }
   };
@@ -48,15 +48,15 @@ test("the type scale is the iOS text styles at the default size (Apple HIG, Typo
   }
 });
 
-test("Gas 2.0 screens use only scale font sizes", () => {
+test("screens use only scale font sizes", () => {
   assert.deepEqual(offScale(/fontSize: (?:glove \? )?(\d+)(?: : (\d+))?\b/g, typeSizes), []);
 });
 
-test("Gas 2.0 screens use only the four corner radii", () => {
+test("screens use only the four corner radii", () => {
   assert.deepEqual(offScale(/borderRadius: (?:small \? )?(\d+)(?: : (\d+))?\b/g, radiusSteps), []);
 });
 
-test("Gas 2.0 screens space on the 4 pt grid", () => {
+test("screens space on the 4 pt grid", () => {
   assert.deepEqual(
     offScale(
       /\b(?:padding|margin)(?:Vertical|Horizontal|Top|Bottom|Left|Right)?: (\d+)\b|\b(?:gap|rowGap|columnGap): (\d+)\b/g,
@@ -64,4 +64,18 @@ test("Gas 2.0 screens space on the 4 pt grid", () => {
     ),
     [],
   );
+});
+
+test("Y-13: v1 screens draw no alpha tints; each ink sits on its opaque tone fill", async () => {
+  const { legacyColorsFor, fillBehind } = await import("../constants/legacyPalette");
+  const { palettes } = await import("../constants/theme");
+  for (const p of [palettes.light, palettes.dark]) {
+    const c = legacyColorsFor(p);
+    assert.equal(fillBehind(c.emergency, c), p.tones.rose.fill);
+    assert.equal(fillBehind(c.orange, c), p.tones.amber.fill);
+    assert.equal(fillBehind(c.blue, c), p.tones.blue.fill);
+    assert.equal(fillBehind(c.success, c), p.tones.green.fill);
+  }
+  const tinted = gas2Files().filter((f) => /\+ ?['"][0-9A-Fa-f]{2}['"]/.test(fs.readFileSync(f, "utf8")));
+  assert.deepEqual(tinted.map((f) => path.relative(root, f)), []);
 });

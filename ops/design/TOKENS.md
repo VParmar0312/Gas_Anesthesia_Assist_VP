@@ -72,3 +72,26 @@ slider / keypad / stepper (follows Preferences), notices, empty state, list rows
 progress, result and the icon set. `tests/catalogue.test.ts` fails when a component exported from `components/ui` is
 missing from it. The a11y, screenshot and states audits visit it (21 routes in a11y: axe 0, small targets 0).
 Not in the kit yet: a sheet (bottom sheet or modal), left for Y-11 with the native feel work.
+
+## Re-skin of the v1 screens (Y-13)
+
+The five v1 App Store screens (`app/appstore`) take the same tokens; style only, no content change (D-12;
+`tests/appstore-parity.test.ts` unchanged and green). 156 style lines snapped with the same dry-run-first script as
+Y-09 (14 → 15 pt and 18 → 17 pt text, 10 and 14 pt radii → 8 and 12, off-grid spacing to the 4 pt grid); the stack
+header title is set to 17 pt (iOS headline; the web default was 18 px). Icon and GO-button backgrounds on the crisis
+list were the ink with a 13% alpha; they now use the opaque tone fill (`fillBehind`, `constants/legacyPalette.ts`), and
+the critical-step border uses the rose line. `tests/design-tokens.test.ts` now scans `app/appstore` too and fails on any
+`+ '22'`-style alpha tint.
+
+| Distinct values (393 × 852, light) | v1 routes (6) before → after | All 21 routes before → after |
+|---|---|---|
+| Font sizes | 12 → 9 | 13 → 9 (all on the scale; 11 pt only on the calculator tabs) |
+| Corner radii | 7 → 4 | 10 → 6 (2 and 10 px are the slider library's own track and thumb) |
+| Padding combinations | 20 → 13 | 26 → 18 |
+| Gaps | 5 → 3 | 6 → 4 |
+| Backgrounds | 19 → 17 | |
+
+Contrast after: v1 routes 852 text elements, 0 under 4.5:1 (min 5.42) and 0 under 7:1 with increased contrast (min
+7.02). Screenshots: 36 v1 shots (three sizes, two schemes), 0 faults; a11y 21 routes, axe 0, small targets 0.
+Before/after at iPhone SE, light, for every tab, a library page, Start a case and the six v1 routes:
+`ops/audits/shots/y13/` (before = commit 56e29cf, the last before Y-09).

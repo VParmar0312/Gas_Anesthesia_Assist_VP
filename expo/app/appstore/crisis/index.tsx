@@ -4,7 +4,7 @@ import { useRouter } from 'expo-router';
 import { Flame, ShieldAlert, Wind, Droplets, AlertTriangle, Syringe, Phone, Zap, HeartPulse } from '../../../components/ui/icons';
 import * as Haptics from 'expo-haptics';
 import { useLegacyStyles, LegacyColors } from '@/components/ui/legacyPalette';
-import { resolveV1Color } from '@/constants/legacyPalette';
+import { fillBehind, resolveV1Color } from '@/constants/legacyPalette';
 import { crisisProtocols } from '@/content/appstore/crisisProtocols.v1';
 import { useReducedMotion } from '@/components/ui/useReducedMotion';
 
@@ -27,7 +27,7 @@ function CrisisCard({ id, title, subtitle, color, icon, onPress }: {
   icon: string;
   onPress: () => void;
 }) {
-  const { styles } = useLegacyStyles(makeStyles);
+  const { Colors, styles } = useLegacyStyles(makeStyles);
   const [scale] = useState(() => new Animated.Value(1));
   const IconComponent = iconMap[icon] || AlertTriangle;
   // B-13: no press shrink when Reduce Motion is on; the haptic and the navigation still confirm the tap.
@@ -55,14 +55,14 @@ function CrisisCard({ id, title, subtitle, color, icon, onPress }: {
         onPressOut={handlePressOut}
         testID={`crisis-card-${id}`}
       >
-        <View style={[styles.crisisIcon, { backgroundColor: color + '22' }]}>
+        <View style={[styles.crisisIcon, { backgroundColor: fillBehind(color, Colors) }]}>
           <IconComponent size={28} color={color} />
         </View>
         <View style={styles.crisisContent}>
           <Text style={styles.crisisTitle}>{title}</Text>
           <Text style={styles.crisisSubtitle}>{subtitle}</Text>
         </View>
-        <View style={[styles.goBtn, { backgroundColor: color + '22' }]}>
+        <View style={[styles.goBtn, { backgroundColor: fillBehind(color, Colors) }]}>
           <Text style={[styles.goBtnText, { color }]}>GO</Text>
         </View>
       </Pressable>
@@ -125,11 +125,11 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
   warningBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 8,
     backgroundColor: Colors.warningMuted,
     borderRadius: 12,
-    padding: 14,
-    marginBottom: 14,
+    padding: 16,
+    marginBottom: 16,
     borderWidth: 1,
     borderColor: Colors.warning,
   },
@@ -145,8 +145,8 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     gap: 12,
     backgroundColor: Colors.emergencyMuted,
     borderRadius: 12,
-    padding: 14,
-    marginBottom: 18,
+    padding: 16,
+    marginBottom: 16,
     borderWidth: 1,
     borderColor: Colors.emergency,
   },
@@ -159,7 +159,7 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     fontWeight: '500' as const,
   },
   hotlineNumber: {
-    fontSize: 18,
+    fontSize: 17,
     fontWeight: '800' as const,
     color: Colors.emergency,
     letterSpacing: 1,
@@ -168,19 +168,19 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: Colors.card,
-    borderRadius: 14,
+    borderRadius: 12,
     padding: 16,
-    marginBottom: 10,
+    marginBottom: 8,
     borderWidth: 1,
     borderColor: Colors.border,
   },
   crisisIcon: {
     width: 52,
     height: 52,
-    borderRadius: 14,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 14,
+    marginRight: 16,
   },
   crisisContent: {
     flex: 1,
@@ -196,12 +196,12 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     marginTop: 2,
   },
   goBtn: {
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 10,
+    borderRadius: 8,
   },
   goBtnText: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '800' as const,
   },
   bottomSpacer: {

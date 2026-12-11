@@ -22,6 +22,8 @@ export type LegacyColors = {
   emergency: string;
   emergencyDim: string;
   emergencyMuted: string;
+  /** Y-13: the rose line, for borders v1 drew as a 27% tint of emergency. */
+  emergencyLine: string;
   warning: string;
   warningMuted: string;
   orange: string;
@@ -55,6 +57,7 @@ export function legacyColorsFor(p: Palette): LegacyColors {
     emergency: p.danger,
     emergencyDim: t.rose.ink,
     emergencyMuted: t.rose.fill,
+    emergencyLine: t.rose.line,
     warning: p.warning,
     warningMuted: t.amber.fill,
     orange: t.amber.ink,
@@ -92,4 +95,23 @@ export const v1HexToLegacy: Record<string, keyof LegacyColors> = {
 export function resolveV1Color(hex: string, c: LegacyColors): string {
   const key = v1HexToLegacy[hex.toUpperCase()];
   return key ? c[key] : c.textPrimary;
+}
+
+/**
+ * Y-13: the opaque tone fill behind a v1 ink. v1 drew icon and badge backgrounds as the ink plus a 13% alpha ("22");
+ * Gas 2.0 keeps text and icons on opaque surfaces, so each ink takes its tone's fill.
+ */
+export function fillBehind(ink: string, c: LegacyColors): string {
+  const pairs: [string, string][] = [
+    [c.emergency, c.emergencyMuted],
+    [c.emergencyDim, c.emergencyMuted],
+    [c.warning, c.warningMuted],
+    [c.orange, c.orangeMuted],
+    [c.blue, c.blueMuted],
+    [c.purple, c.purpleMuted],
+    [c.success, c.successMuted],
+    [c.accent, c.accentMuted],
+    [c.accentDim, c.accentMuted],
+  ];
+  return pairs.find(([i]) => i.toUpperCase() === ink.toUpperCase())?.[1] ?? c.cardElevated;
 }

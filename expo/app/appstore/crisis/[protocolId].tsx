@@ -174,8 +174,8 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
   },
   headerBanner: {
     backgroundColor: Colors.card,
-    borderRadius: 14,
-    padding: 18,
+    borderRadius: 12,
+    padding: 16,
     marginBottom: 16,
     borderWidth: 2,
   },
@@ -184,15 +184,15 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     fontWeight: '800' as const,
   },
   headerSubtitle: {
-    fontSize: 14,
+    fontSize: 15,
     color: Colors.textSecondary,
     marginTop: 4,
   },
   dantroleneCard: {
     backgroundColor: Colors.emergencyMuted,
-    borderRadius: 14,
+    borderRadius: 12,
     padding: 16,
-    marginBottom: 18,
+    marginBottom: 16,
     borderWidth: 1,
     borderColor: Colors.emergency,
   },
@@ -200,7 +200,7 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     fontSize: 15,
     fontWeight: '700' as const,
     color: Colors.emergency,
-    marginBottom: 10,
+    marginBottom: 8,
   },
   dantroleneRow: {
     flexDirection: 'row',
@@ -220,7 +220,7 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
   slider: {
     width: '100%',
     height: 36,
-    marginBottom: 10,
+    marginBottom: 8,
   },
   dantroleneResults: {
     flexDirection: 'row',
@@ -236,7 +236,7 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     marginBottom: 4,
   },
   dantroleneResultValue: {
-    fontSize: 18,
+    fontSize: 17,
     fontWeight: '800' as const,
     color: Colors.emergency,
   },
@@ -249,14 +249,14 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
   stepCard: {
     flexDirection: 'row',
     backgroundColor: Colors.card,
-    borderRadius: 14,
-    padding: 14,
+    borderRadius: 12,
+    padding: 16,
     marginBottom: 8,
     borderWidth: 1,
     borderColor: Colors.border,
   },
   stepCardCritical: {
-    borderColor: Colors.emergency + '44',
+    borderColor: Colors.emergencyLine,
     backgroundColor: Colors.emergencyMuted,
   },
   stepCardDone: {
@@ -269,13 +269,13 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
   stepNumber: {
     width: 30,
     height: 30,
-    borderRadius: 10,
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },
   stepNumberText: {
     color: Colors.textInverse,
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '800' as const,
   },
   stepContent: {
@@ -285,7 +285,7 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     fontSize: 15,
     fontWeight: '700' as const,
     color: Colors.textPrimary,
-    lineHeight: 20,
+    lineHeight: 22,
   },
   stepActionCritical: {
     color: Colors.emergency,
@@ -298,7 +298,7 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     fontSize: 13,
     color: Colors.textSecondary,
     marginTop: 4,
-    lineHeight: 18,
+    lineHeight: 19,
   },
   stepDetailDone: {
     color: Colors.textTertiary,

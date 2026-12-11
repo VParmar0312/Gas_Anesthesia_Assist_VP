@@ -26,7 +26,8 @@ export default function AppStoreLayout() {
         headerBackTitle: "Back",
         headerStyle: { backgroundColor: t.chrome },
         headerTintColor: t.accent,
-        headerTitleStyle: { color: t.text },
+        // Y-13: the iOS headline size (17 pt); the web header defaulted to 18 px.
+        headerTitleStyle: { color: t.text, fontSize: 17, fontWeight: "600" },
         contentStyle: { backgroundColor: t.bg },
         headerRight: crisis,
       }}

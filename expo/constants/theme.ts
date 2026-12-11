@@ -4,7 +4,7 @@ export type Tone = "teal" | "blue" | "purple" | "amber" | "rose" | "green" | "sl
  * Y-09 (design system v2): every text size is one of the iOS text styles at the default Large setting (Apple HIG,
  * Typography). Running text uses callout (16 pt) rather than body (17 pt) because clinical pages are dense and must fit an
  * iPhone SE; titles keep the iOS leading, reading styles keep 1.45 leading. `Txt` and every raw fontSize in the Gas 2.0
- * screens take only these sizes (tests/design-tokens.test.ts); v1 App Store screens move with the re-skin (Y-13).
+ * screens take only these sizes (tests/design-tokens.test.ts); the v1 App Store screens joined with Y-13.
  */
 export const typeScale = {
   caption2: { size: 11, line: 16 },
