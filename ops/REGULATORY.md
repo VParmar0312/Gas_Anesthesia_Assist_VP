@@ -67,7 +67,8 @@ medical calculators) and the January 2026 general wellness guidance; both are ow
 2. **Recommendations are options, not orders,** and never singular directives on a crisis screen.
 3. **AI features describe themselves:** model, prompt version, what the golden set measured (accuracy per field), and
    the date, on an "About this result" sheet.
-4. **Withheld means withheld:** no workaround that brings back a gated output under another name.
+4. **Withheld means withheld:** no workaround that brings back a gated output under another name. *(Superseded for the v1.0.0 content by D-12 and D-35, 1 Dec 2026: nothing in the app is withheld or gated; the
+   rule still applies to any output the owner later chooses to gate.)*
 5. **Store notes:** each submission's review notes explain the audience (residents and anesthesiologists), the
    sources, the withheld outputs and the absence of PHI (ledger row L-store-notes).
 
