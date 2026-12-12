@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-12 UTC, run 125; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-12 UTC, run 126; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -27,7 +27,7 @@ session `ops/prompts/PLUGIN-AUDIT.md` before the next build run; its findings be
 
 ## 2. Where things stand
 
-**Live numbers:** `python3 scripts/ledger.py summary` (555 of 808 rows done at the end of run 125). **Live state of
+**Live numbers:** `python3 scripts/ledger.py summary` (559 of 809 rows done at the end of run 126). **Live state of
 the run in hand:** `ops/BATON.md` (read it first after any model switch). **Run-by-run history:** `ops/RUNLOG.md`
 (moved there verbatim in the 120th run, X-09; add each run's entry at its top).
 
@@ -42,6 +42,7 @@ the run in hand:** `ops/BATON.md` (read it first after any model switch). **Run-
   gas-prod (`jglsmskaeioeqpwlpmmf`): never touched by sessions.
 
 **Where the work is after run 123**
+- Run 126: J-K24a (daily sodium cap), J-K51 (antibiotic prophylaxis page from the ASHP 2013 tables in Stoelting 6e ch 41), J-K51a (35 Jaffe pediatric cefazolin doses 25 → 30 mg/kg, two adult 1–2 g → 2 g, D-52), V-calc antibiotic (v1 clindamycin 600 → 900 mg, gentamicin 1.5 → 5 mg/kg), M-03a 3 of 4 cheat sheets (antibiotics and pediatric airway added; adult airway equipment left). Four Corrections rows. The case-build prompt did not change (still 12d to deploy).
 - B-14a stops the Face ID prompt from relocking cases. Build from current main and check TestFlight row 246 on iPhone. No backend change required for this fix.
 - The owner's installed app, separate coding checkout and TestFlight clone can have different commit IDs. Use the helper output for the source checkout and About this build for the installed version.
 - Plan groups, personal search, case logging, reminders and checkout are in the app. TestFlight review rows 240–245. No existing clinical text or thresholds changed.
@@ -56,12 +57,12 @@ the run in hand:** `ops/BATON.md` (read it first after any model switch). **Run-
 - Open with partial sources: G-03, G-28 (GAS2-25), G-39a. Blocked: G-31 (HQ-02), H-39 (GAS2-27), D-33a (GAS2-28).
 - Content review list for the attending panel: `ops/TESTFLIGHT-REVIEW.md`.
 
-## 3. Starting checks (expected 2026-12-12, end of run 125)
+## 3. Starting checks (expected 2026-12-12, end of run 126)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1000 of 1000 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1008 of 1008 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 15 of 15 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
@@ -78,10 +79,10 @@ npm run eval:first-detail      # E-33h, W-03c/d/f: board rules 11/21 normal line
 # negation set (E-06o): tests/negation-golden.test.ts, 24 of 24 all fields (tuned; first run 6 of 24; one answer changed by E-06p)
 # negation held-out set (E-06p): tests/fixtures/negation-heldout.json, 24 of 24 (tuned; first run 6 of 24)
 # plan-form fill (W-07): tests/plan-form-golden.test.ts, set 1 16/16, held-out 9/12 (first run 8/12), held-out 2 15/16 (first run 13/16)
-npm run readability            # W-14: 657 pages, 13453 blocks, 0 over 40 words (the test fails on any); grade level quick 10.7, glance 9.6 (run 125)
+npm run readability            # W-14: 661 pages, 13517 blocks, 0 over 40 words (the test fails on any); grade level quick 10.7, glance 8 (run 126; 9.6 in run 125)
 # Y-05 lines (repo root, after export; slow, run in the background): node scripts/line-audit.js expo/dist <blocks.json from npm run readability -- --json> <out.json>  # 643 pages: 5,009 of 13,338 over 2 lines
 cd ..
-python3 scripts/ledger.py summary   # 555 / 808 (run 125)
+python3 scripts/ledger.py summary   # 559 / 809 (run 126)
 python3 scripts/ledger.py check     # exit 0
 python3 -B scripts/test_testflight.py # 8 offline helper tests
 python3 scripts/pg-migration-check.py   # all checks passed (16; throwaway local Postgres 16, touches no project)
@@ -131,6 +132,8 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
   `scripts/ledger.py`.
 
 ## 6. Lessons learned
+
+- Run 126: a new alias can steal another page's search test (my "leak test" outranked the machine checkout). Make the alias specific; never edit the other page's test. Textbook tables printed as images (M&M Table 42-6) read fine after `pdftoppm -r 110` and the Read tool. A JavaScript regex with `[^a-z]{0,3}` and the `i` flag swallows digits: count dose strings with a plain `\(?(\d…)` instead.
 
 Run 123 • Face ID can send inactive → active around either side of the result. Keep the snapshot covered during inactivity. Only pass a null timestamp to the timeout rule at startup. Consume the single automatic prompt before opening the sheet. An actual trip to the background invalidates a pending result.
 

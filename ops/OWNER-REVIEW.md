@@ -14,6 +14,10 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ---
 
+## Run 126 • Antibiotic prophylaxis, two v1 dose corrections, two cheat sheets
+
+New pages: antibiotic prophylaxis by procedure and pediatric airway sizes, with their cheat sheets ([checks 253–257](TESTFLIGHT-REVIEW.md)). Four Corrections rows in the ledger: the v1 antibiotic calculator's allergy alternatives now give clindamycin 900 mg and gentamicin 5 mg/kg (ASHP 2013), and the case setups give pediatric cefazolin 30 mg/kg instead of Jaffe's 25 (D-52) and adult 2 g instead of 1–2 g. The case-build prompt did not change; the pending redeploy (prompt 12d) is unchanged. Nothing new to decide. For the attending panel, when convenient: the pediatric cefazolin ruling and the extra dose at bypass start for children (page only).
+
 ## Run 125 • New Library pages; the case-build redeploy now carries prompt 12d
 
 Four textbook rows: a PACU page with the modified Aldrete and PADS tools, a temperature page and an electrolyte page ([checks 249–252](TESTFLIGHT-REVIEW.md)). One de-identifier fix (L-31: lower-case "miss" no longer removes the next clinical words). Because the tool list and the de-identifier are copied to the server, the pending `case-build` redeploy (step 3 of the Mac guide, from the repository root) now deploys prompt `case-build-2026-12-12d`. Nothing new to decide. For an attending, when convenient: the calcium chloride volume for hyperkalemia differs between Morgan & Mikhail (3–5 mL of 10%) and the v1 drug page (5–10 mL); both are shown with their book, nothing was changed.
