@@ -24,7 +24,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | J. Knowledge features from textbook mining | 19 | 42 | In progress |
 | M. Case setup reference (Jaffe first) | 74 | 77 | In progress |
 | N. Guideline watch and content updates | 0 | 14 | Not started |
-| V. Verification of v1 content against the textbooks | 104 | 114 | In progress |
+| V. Verification of v1 content against the textbooks | 105 | 114 | In progress |
 | R. Continuous improvement loop | 1 | 4 | In progress |
 | K. Further ideation (evaluate and rank) | 1 | 30 | In progress |
 | L. Hardening and release | 14 | 35 | In progress; 1 blocked |
@@ -854,7 +854,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | V-D52i Item 108: how a caudal is logged (ACGME case log guidance) | todo |  | Run 128 split of V-D52; source is the ACGME anesthesiology case log guidelines (ops/ACGME-RULES.md), not a textbook |
 | V-D52j Item 116 remainder: protamine 'max 50 mg over 10 min' wording and sodium bicarbonate in cardiac arrest | todo |  | Run 128 split from V-D52a: the protamine product label (FDA/DailyMed) and the AHA 2025 adult ALS text are not readable from the default cloud environment (no PMC copy; publisher hosts 403); run in the research environment. M&M's view is already shown beside both |
 | V-D52k Item 122 remainder: PEEP in massive PE, bronchospasm epinephrine/magnesium/ketamine doses, extubation dexamethasone | todo |  | Run 128 split from V-D52c (D-19): no trial or guideline text readable here yet (ESC 2019 PE and GINA/BTS asthma are on publisher hosts); next: PubMed for PEEP in RV failure, IV magnesium infusion time, ketamine in bronchospasm, dexamethasone for postextubation stridor (Cochrane), then D-52 |
-| V-D52l The v1 crisis screens show their sources (protocol → source ids, CitationPanel footer) | todo |  | Run 128 finding (D-19): v1 crisis protocols cite nothing on screen while their values now rest on Gaba 3e, DAS 2015, the 2016 needle meta-analysis and others; additive, not directive (D-05) |
+| V-D52l The v1 crisis screens show their sources (protocol → source ids, CitationPanel footer) | done | e6452c7; tests/crisis-v1-sources.test.ts (3 tests); app/appstore/crisis/[protocolId].tsx CitationPanel | Run 128 finding (D-19): v1 crisis protocols cite nothing on screen while their values now rest on Gaba 3e, DAS 2015, the 2016 needle meta-analysis and others; additive, not directive (D-05) Map in content/crisisV1Sources.ts cites only sources the V rows read; panel collapsed under the steps (D-05) |
 
 ### Phase W. Case workspace: one case from the first detail to filed
 
