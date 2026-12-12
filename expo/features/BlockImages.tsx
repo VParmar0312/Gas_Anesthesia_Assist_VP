@@ -15,6 +15,7 @@ import React, { createContext, useContext, useState } from "react";
 import {
   Image,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   Text,
@@ -238,7 +239,7 @@ function Photo({ photo }: { photo: BlockPhoto }) {
   return (
     <View style={{ width: 220, gap: 8 }}>
       <Pressable
-        accessibilityRole="imagebutton"
+        accessibilityRole={Platform.OS === "web" ? "button" : "imagebutton"}
         accessibilityLabel={flipLabel(`${photo.title}. ${photo.caption}`, side)}
         accessibilityHint="Opens the image full screen"
         onPress={() => open({ title: photo.title, file: photo.file })}
@@ -312,7 +313,7 @@ function Scan({ scan }: { scan: BlockScan }) {
     <View style={{ gap: 8 }}>
       <Txt bold>{scan.title}</Txt>
       <Pressable
-        accessibilityRole="imagebutton"
+        accessibilityRole={Platform.OS === "web" ? "button" : "imagebutton"}
         accessibilityLabel={description}
         accessibilityHint="Opens the image full screen"
         onPress={() =>

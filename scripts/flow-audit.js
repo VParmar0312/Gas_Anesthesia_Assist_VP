@@ -150,7 +150,16 @@ const server = http
             .waitFor({ timeout: 8000 }).catch(() => {});
           const before = page.url();
           if (await seen(MH)) await tap(MH, { exact: false });
-          else if (await seen(TAB_OR)) await tap(TAB_OR);
+          else if (await seen(TAB_OR)) {
+            // The URL may change while the outgoing tab is still visible.
+            // Require one tap to reveal the crisis chip within the navigation
+            // deadline. A second tap cannot rescue a failed transition. Charge
+            // the entire wait to app time, without subtracting a fixed sleep.
+            await tap(TAB_OR);
+            await page.getByLabel(MH, { exact: false }).filter({ visible: true }).first()
+              .waitFor({ timeout: 3000 });
+            continue;
+          }
           else if (await seen("Crisis")) await tap("Crisis");
           else await tap("Go back");
           // Wait for the tap's navigation to land before choosing the next tap: the tab bar is visible before the

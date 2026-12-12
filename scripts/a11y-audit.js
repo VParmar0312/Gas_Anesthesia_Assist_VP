@@ -84,6 +84,7 @@ server.listen(8094, async () => {
   for (const route of ROUTES) {
     errors.length = 0;
     await page.goto(`http://localhost:8094${route}`, { waitUntil: "networkidle" });
+    await page.waitForFunction(() => document.body.innerText.trim().length > 0);
     await page.waitForTimeout(500);
     await page.addScriptTag({ content: axeSource });
     const axe = await page.evaluate(async () => {

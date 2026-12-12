@@ -162,8 +162,8 @@ async function audit(browser) {
   await go("/library/block-interscalene");
   await tap("Mirrored");
   await tap("Plain");
-  const scan = page.getByLabel(/^Interscalene block: ultrasound/).first();
-  await scan.click();
+  const scan = page.getByRole("button", { name: /^Interscalene block: ultrasound/ }).first();
+  await scan.press("Enter");
   await text("Mirrored · text reversed · Plain").waitFor();
   await tap("Labeled");
   await text("Mirrored · text reversed · Labeled").waitFor();
