@@ -27,32 +27,8 @@ if (!dist || !fs.existsSync(path.join(dist, "index.html"))) {
   console.error("usage: node scripts/a11y-audit.js expo/dist [--json out.json] [--routes /a,/b]");
   process.exit(2);
 }
-const ROUTES = (
-  opt("routes") ??
-  [
-    "/today",
-    "/plan",
-    "/log",
-    "/log/new-case",
-    "/library",
-    "/or",
-    "/or/tools",
-    "/or/crisis/malignant-hyperthermia",
-    "/library/setup-lap-chole",
-    "/library/rx-morphine",
-    "/tool/ponv",
-    "/case/new",
-    "/paste-plan",
-    "/account",
-    "/catalogue", // Y-10: every shared component and state
-    "/appstore/calculators",
-    "/appstore/pediatric",
-    "/appstore/airway",
-    "/appstore/references",
-    "/appstore/crisis",
-    "/appstore/crisis/malignant-hyperthermia",
-  ].join(",")
-).split(",");
+const { routes, unavailable } = require("./accessibility-routes");
+const ROUTES = opt("routes")?.split(",") ?? routes;
 const axeSource = fs.readFileSync(
   require.resolve("axe-core/axe.min.js", { paths: [path.join(__dirname, "..", "expo")] }),
   "utf8",
@@ -87,6 +63,10 @@ server.listen(8094, async () => {
     await page.goto(`http://localhost:8094${route}`, { waitUntil: "networkidle" });
     await waitForScreen(page, route);
     await page.waitForTimeout(500);
+    if (await unavailable(page)) {
+      console.error(`${route} returned an unavailable screen`);
+      errors.push("Unavailable screen");
+    }
     await page.addScriptTag({ content: axeSource });
     const axe = await page.evaluate(async () => {
       // eslint-disable-next-line no-undef
@@ -152,6 +132,7 @@ server.listen(8094, async () => {
   console.log("TOTAL", JSON.stringify(totals));
   console.log("BY RULE", JSON.stringify(byRule));
   if (opt("json")) fs.writeFileSync(opt("json"), JSON.stringify({ totals, byRule, report }, null, 2));
+  if (totals.pageErrors || totals.axeNodes || totals.smallTargets) process.exitCode = 1;
   await browser.close();
   server.close();
 });
