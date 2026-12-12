@@ -1,0 +1,87 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { catalog } from "../content/catalog";
+import { antibioticProphylaxisEntry as e } from "../content/antibioticProphylaxis";
+import { sources } from "../content/sources";
+import { bodyLines, words, WORD_LIMIT } from "../content/bodyLines";
+import { searchEntries } from "../services/search";
+import { findIdentifiers } from "../utils/deidentify";
+
+test("J-K51: the antibiotic prophylaxis page is cited, linked and findable", () => {
+  for (const id of e.sources) assert.ok(sources[id], id);
+  for (const id of e.related)
+    assert.ok(
+      catalog.some((x) => x.id === id),
+      id,
+    );
+  for (const q of [
+    "antibiotic prophylaxis",
+    "cefazolin dose",
+    "penicillin allergy",
+    "redosing antibiotics",
+  ])
+    assert.ok(
+      searchEntries(catalog, q, "all")
+        .slice(0, 3)
+        .some((x) => x.id === "antibiotic-prophylaxis"),
+      q,
+    );
+});
+
+test("J-K51: ASHP 2013 doses (Stoelting 6e Tables 41.1–41.2), within the word limit, no identifier flags", () => {
+  const sections = [...e.quick, ...e.learn];
+  for (const s of sections) {
+    for (const line of bodyLines(s.body))
+      assert.ok(words(line) <= WORD_LIMIT, `${s.title}: ${line}`);
+    assert.deepEqual(findIdentifiers(s.body), [], s.title);
+  }
+  const text = sections.map((s) => s.body).join("\n");
+  for (const must of [
+    /within 60 minutes before incision; vancomycin and fluoroquinolones within 120 minutes/,
+    /Cefazolin 2 g, 3 g at 120 kg or more; redose every 4 hours/,
+    /Cefoxitin 2 g, every 2 hours/,
+    /Clindamycin 900 mg, every 6 hours/,
+    /Gentamicin 5 mg\/kg once/,
+    /ideal \+ 0\.4 × \(actual − ideal\)/,
+    /Cefazolin 30 mg\/kg/,
+    /over 1,500 mL/,
+    /Stop within 24 hours/,
+    /about 1%/,
+    /at least 5 minutes before inflation/,
+    /HerniaSurge 2018/,
+  ])
+    assert.match(text, must);
+});
+
+// J-K51 reconciliation: every cefazolin dose the case setups and checklists state, counted. Adult doses agree
+// with ASHP 2013 (2 g, 3 g at 120 kg or more). The rest are Jaffe's own numbers, kept as written and listed in
+// row J-K51a for a D-52 ruling; a new dose form, or a change in a count, fails here so it is looked at.
+test("J-K51: cefazolin doses in the case setups and checklists are inventoried", () => {
+  const files = ["content/caseSetupBodies.ts", "content/caseChecklists.ts"];
+  const text = files
+    .map((f) => readFileSync(join(__dirname, "..", f), "utf8"))
+    .join("\n");
+  const counts: Record<string, number> = {};
+  const re =
+    /cefazolin\)?,?\s*\(?(\d[\d.,–-]*\s*(?:g|mg\/kg|mg))\b/gi;
+  for (const m of text.matchAll(re)) counts[m[1]] = (counts[m[1]] ?? 0) + 1;
+  const asGuideline = ["2 g", "3 g", "2–3 g"];
+  const adultAgree = asGuideline.reduce((n, k) => n + (counts[k] ?? 0), 0);
+  assert.ok(adultAgree >= 239, `adult doses that match ASHP: ${adultAgree}`);
+  assert.deepEqual(
+    Object.fromEntries(
+      Object.entries(counts).filter(([k]) => !asGuideline.includes(k)),
+    ),
+    {
+      "25 mg/kg": 33, // Jaffe pediatric; ASHP 30 mg/kg (J-K51a)
+      "30 mg/kg": 20,
+      "25–30 mg/kg": 2,
+      "20–40 mg/kg": 1, // Jaffe pediatric hand surgery, up to 2 g
+      "1–2 g": 2, // Jaffe: PEG, one thoracic setup (J-K51a)
+      "1 g": 1, // Jaffe: open globe, with gentamicin 80 mg (J-K51a)
+      "50–100 mg": 3, // subconjunctival (eye), not IV
+    },
+  );
+});

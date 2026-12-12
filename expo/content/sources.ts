@@ -3177,3 +3177,28 @@ sources["mgh1-ch19"] = {
   scope:
     "Room at 26 °C reduced hypothermia in at-risk patients; warmed blankets add comfort, not heat; prewarming 15–30 min with forced air; forced air average contact 46 °C, maximum 48 °C, burns from a hose without its blanket and over ischemic limbs; circulating water average 42 °C, maximum 43 °C, burns at pressure points; resistive blankets as effective as forced air; fluid warmers up to 41 °C",
 };
+
+// J-K51 (read 12 December 2026).
+sources["stoelting6-ch41"] = {
+  id: "stoelting6-ch41",
+  title:
+    "Stoelting's Pharmacology and Physiology in Anesthetic Practice, 6th ed., chapter 41 (Antimicrobials, Antiseptics, Disinfectants, and Management of Perioperative Infection)",
+  version:
+    "Flood, Rathmell, Urman (eds); Wolters Kluwer 2022; ch 41, Table 41.1 (doses and redosing intervals) and Table 41.2 (agents by procedure), both reproduced from Bratzler et al., ASHP/IDSA/SIS/SHEA clinical practice guidelines for antimicrobial prophylaxis in surgery, Am J Health Syst Pharm 2013;70(3):195-283 (doi:10.2146/ajhp120568)",
+  url: "",
+  checked: "2026-12-12",
+  scope:
+    "Timing within 60 min (120 for vancomycin and fluoroquinolones), adult and pediatric doses, redosing intervals and after 1,500 mL blood loss, stopping within 24 h, agents and beta-lactam-allergy alternatives by procedure, 1% cephalosporin cross-reactivity, 90% of reported penicillin allergies unconfirmed, vancomycin only for MRSA or true allergy",
+};
+
+sources["barash9-ch8"] = {
+  id: "barash9-ch8",
+  title:
+    "Barash, Cullen, and Stoelting's Clinical Anesthesia, 9th ed., chapter 8 (Inflammation, Wound Healing, and Infection)",
+  version:
+    "Wolters Kluwer 2024; ch 8, section on antibiotic prophylaxis and Table 8-5 (general recommendations)",
+  url: "",
+  checked: "2026-12-12",
+  scope:
+    "Bolus cefazolin 0-30 min before incision equally effective, vancomycin started within 120 min, dose finished 5 min before tourniquet inflation, redose after about half to one blood volume, penicillin allergy almost never a contraindication to cefazolin, record the reason when no antibiotic is given",
+};
