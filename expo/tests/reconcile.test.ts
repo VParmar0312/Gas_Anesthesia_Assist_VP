@@ -153,3 +153,19 @@ test("an imported case records its values at the first complete save, then edits
     "changed",
   );
 });
+
+test("D-31b: impossible dates cannot be imported or silently reconciled", () => {
+  assert.equal(listDate("2028-02-29"), "2028-02-29");
+  for (const date of ["2027-02-29", "02/29/2027", "13/01/2027", "2027-04-31"]) {
+    assert.equal(listDate(date), null, date);
+    const sample = row("M-1", "G-AAAA2", date);
+    assert.equal(importRow(sample, fieldMap, new Set(), "2027-03-10"), null);
+    const result = reconcile(
+      [pain("G-AAAA2", "2027-03-04")],
+      [sample],
+      fieldMap,
+    );
+    assert.equal(result.needsResolution.length, 1);
+    assert.deepEqual(result.inLog, []);
+  }
+});

@@ -212,7 +212,8 @@ test("list messages and stored states are validated strictly", () => {
 });
 
 test("D-31a: retrying status writes after list read-back never repeats or regresses a filing", () => {
-  const ack = events[2], read = events[4];
+  const ack = events[2],
+    read = events[4];
   for (const start of [ready, draft]) {
     assert.deepEqual(applyFilingEvents(start, [ack]), submitted);
     assert.deepEqual(applyFilingEvents(start, [ack, read]), filed);
@@ -222,4 +223,34 @@ test("D-31a: retrying status writes after list read-back never repeats or regres
   assert.deepEqual(applyFilingEvents(submitted, [ack, read]), filed);
   for (const final of [filed, changed])
     assert.deepEqual(applyFilingEvents(final, [ack, read]), final);
+});
+
+test("D-31b: a US date must agree and a malformed visible date never confirms a case", () => {
+  const lookup = (date?: string, caseNumber = "M-2") =>
+    findOnList(
+      "G-7K3Q9",
+      "2027-03-04",
+      [
+        {
+          caseNumber,
+          cells: {
+            "Case ID": "G-7K3Q9",
+            ...(date === undefined ? {} : { "Case Date": date }),
+          },
+        },
+      ],
+      fieldMap,
+    );
+  for (const wrong of [
+    "03/05/2027",
+    "3/5/2027",
+    "4/3/2027",
+    "02/29/2027",
+    "2027-02-30",
+    "tomorrow",
+  ])
+    assert.equal(lookup(wrong), null, wrong);
+  assert.equal(lookup(" 3/4/2027 "), "M-2");
+  assert.equal(lookup(), "M-2");
+  assert.equal(lookup("3/4/2027", "  "), null);
 });

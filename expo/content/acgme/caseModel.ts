@@ -1,3 +1,4 @@
+import { validCaseDate } from "./caseDate";
 /**
  * D-02: a case shaped like the ACGME anesthesiology Case Log entry form (ops/ACGME-RULES.md §4), plus the minimums
  * it counts toward (content/acgme/rules.v1.json). The field list comes from Capnolog's guide to the live form (July
@@ -136,11 +137,7 @@ export function caseProblems(c: AcgmeCase): string[] {
   const p: string[] = [];
   if (!/^G-[2-9A-HJ-NP-Z]{5}$/.test(c.caseId))
     p.push("Case ID must be a Gas label (G- and five characters)");
-  // Date.parse normalizes some impossible days into the following month.
-  const date = new Date(c.date);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(c.date) || !Number.isFinite(date.getTime()) ||
-      date.toISOString().slice(0, 10) !== c.date)
-    p.push("Case date");
+  if (!validCaseDate(c.date)) p.push("Case date");
   if (![1, 2, 3, 4].includes(c.yearInProgram)) p.push("Year in program");
   if (!ageBands.includes(c.ageBand)) p.push("Patient age band");
   if (!c.site.trim()) p.push("Site");

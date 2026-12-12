@@ -6,6 +6,7 @@
  * Pure transitions; the store and screens use them (D-26, D-39). An event that does not apply leaves the state as it
  * was, so a stray message from the page can never promote a case.
  */
+import { listDate } from "./caseDate";
 import { FieldMap, Intended } from "./fieldmap";
 import { ListRow } from "./fillScript";
 
@@ -96,7 +97,7 @@ export function fingerprint(intended: Intended[]): string {
 
 /**
  * Find a submitted case on the list: the row whose Case ID column is exactly the Gas label; when the list shows a
- * date in ISO form, it must agree too. Returns the ACGME case number, or null. Two rows with the same label and no
+ * date, it must be a valid US or ISO date and agree too. Returns the ACGME case number, or null. Two rows with the same label and no
  * way to tell them apart return null (the resident resolves it; reconciliation, D-28).
  */
 export function findOnList(
@@ -106,12 +107,12 @@ export function findOnList(
   map: FieldMap,
 ): string | null {
   const hits = rows.filter((r) => {
-    if (r.cells[map.list.caseIdColumn] !== caseId || !r.caseNumber)
+    if (r.cells[map.list.caseIdColumn] !== caseId || !r.caseNumber.trim())
       return false;
     const shown = map.list.dateColumn
       ? r.cells[map.list.dateColumn]
       : undefined;
-    return !shown || !/^\d{4}-\d{2}-\d{2}$/.test(shown) || shown === date;
+    return !shown?.trim() || listDate(shown) === date;
   });
   return hits.length === 1 ? hits[0].caseNumber : null;
 }

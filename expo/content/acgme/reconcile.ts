@@ -18,7 +18,9 @@ import {
 } from "./caseModel";
 import { FieldMap, intendedValues } from "./fieldmap";
 import { ListRow } from "./fillScript";
-import { FilingState } from "./filingStatus";
+import type { FilingState } from "./filingStatus";
+import { listDate } from "./caseDate";
+export { listDate } from "./caseDate";
 
 export type Difference = { label: string; gas: string; acgme: string };
 export type Reconciliation = {
@@ -32,14 +34,6 @@ export type Reconciliation = {
 };
 
 const GAS_LABEL = /^G-[2-9A-HJ-NP-Z]{5}$/;
-
-/** A list date as YYYY-MM-DD: ISO as is, US MM/DD/YYYY converted; anything else is not compared. */
-export function listDate(text: string | undefined): string | null {
-  if (!text) return null;
-  if (/^\d{4}-\d{2}-\d{2}$/.test(text)) return text;
-  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(text);
-  return m ? `${m[3]}-${m[1].padStart(2, "0")}-${m[2].padStart(2, "0")}` : null;
-}
 
 const asText = (v: string | string[] | null) =>
   v === null ? "" : Array.isArray(v) ? [...v].sort().join(", ") : v;
@@ -59,7 +53,7 @@ function differences(c: AcgmeCase, row: ListRow, map: FieldMap): Difference[] {
     if (cell === undefined || v.id === "caseId") continue;
     if (v.id === "caseDate") {
       const d = listDate(cell);
-      if (d && d !== c.date)
+      if (cell.trim() && d !== c.date)
         out.push({ label: v.label, gas: c.date, acgme: cell });
       continue;
     }

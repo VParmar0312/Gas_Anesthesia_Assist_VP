@@ -15,7 +15,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | 0. Plan (research and specification) | 8 | 8 | Complete |
 | B. Baseline, design system and UI/UX | 70 | 90 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 12 | 41 | In progress; 1 blocked |
-| D. Case log and ACGME filing | 57 | 65 | In progress; 1 blocked |
+| D. Case log and ACGME filing | 58 | 65 | In progress; 1 blocked |
 | E. Paste-to-plan | 51 | 70 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
 | G. Calculators | 44 | 46 | In progress; 1 blocked |
@@ -348,7 +348,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | D-30 Filing safety tests | done | expo/tests/filing-safety.test.ts (5); tests/e2e/filing-safety.e2e.ts (3: 30-case coverage, submits = confirmed, no foreign requests); CI runs test:e2e | ADR-001 §10: no submit, no credential access, allowlists Covers every ADR-001 §10 row on the mock; the live-form half is D-31 |
 | D-31 Live-form verification by a consenting resident | in progress |  | D-17: after the first TestFlight build Run 100: the phone now learns the entry and list paths itself (learnedSite.ts) after a read-only check; the owner names each page once in the TestFlight build (TESTFLIGHT-REVIEW) |
 | D-31a Resume filing at the saved step | done | scripts/shift-audit.js, 375x667 and 667x375 synthetic Chromium run | Reopening a submitted case starts at form entry. Wait for storage, exclude unconfirmed migrations, resume list-only confirmation and prevent re-entry after read-back. Handle persistence failures. Run 129. Passed on web. Native checks outstanding. |
-| D-31b Compare dates consistently before accepting an ACGME list match | todo |  | Run 129. findOnList accepts any US date, including a conflicting day. Normalize and validate US and ISO dates for list confirmation and reconciliation. Reject malformed dates when shown. Preserve label-only lists. |
+| D-31b Compare dates consistently before accepting an ACGME list match | done | expo/content/acgme/caseDate.ts, filing-status and reconcile regression tests, 37 targeted tests | Run 129. findOnList accepts any US date, including a conflicting day. Normalize and validate US and ISO dates for list confirmation and reconciliation. Reject malformed dates when shown. Preserve label-only lists. Before: wrong US date returned M-2, impossible 2027-02-29 imported as a valid date. Both now rejected. Mock forms only. |
 | D-31c Detect post-filing edits against the stored submitted values | todo |  | Run 129. The saved event exists only in tests. Check production edit paths, imports and recovery. A changed case must not re-enter the ready queue. |
 | D-32 Tonight's board: paste the OR board, one plan per case | done | expo/content/acgme/board.ts; app/board.tsx; boardStore; tests/board.test.ts (3); Playwright: 3 lines read, 1 ID and 1 name removed, no name/MRN/time/room in storage, 0 page errors | On-device parser; no patient fields kept (ADR-002) Paste never stored; resident ticks each line; category/technique suggested, confirmed by the resident |
 | D-33 Log all ready | done | readyToLog in expo/content/acgme/board.ts; tests/board.test.ts; Playwright: Log all ready (1) logged only the complete case for today | Only complete cases dated today Planning note dropped on logging; never logs a case twice |
