@@ -64,13 +64,11 @@ import {
 import { describeFindings } from "../utils/deidentify";
 import { rules } from "../content/acgme/rules";
 
-const NO_CATEGORY = "No listed category";
+import { localDate } from "../content/serviceDay";
+import { useLocalDay } from "../services/useServiceDay";
+export { localDate };
 
-/** Local calendar date, YYYY-MM-DD (the ACGME case date is a date of service, not a time). */
-export function localDate(d = new Date()): string {
-  const p = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-}
+const NO_CATEGORY = "No listed category";
 
 export function summary(c: AcgmeCase): string {
   if (c.kind === "pain") return `${c.pain} · ${c.ageBand}`;
@@ -117,7 +115,7 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
     reviews &&
     readyToFile([saved], filing.data, reviews).length === 1;
   const [failure, setFailure] = useState("");
-  const today = localDate();
+  const today = useLocalDay();
   const last = mostRecent(cases);
   // D-10, D-11: today's rotation puts its templates first and, after 3 cases, offers the usual case.
   const rotation = rotationOn(useStore(rotationStore).data, today);
@@ -342,7 +340,7 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
               disabled={!loaded}
               onPress={() => {
                 setSaved(null);
-                begin(draftFromCase(usual, today));
+                begin(draftFromCase(usual, localDate()));
               }}
             />
           )}
@@ -352,7 +350,7 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
               disabled={!loaded}
               onPress={() => {
                 setSaved(null);
-                begin(draftFromCase(last, today));
+                begin(draftFromCase(last, localDate()));
               }}
             />
           )}
@@ -372,7 +370,9 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
                     onPress={() => {
                       setSaved(null);
                       setNote("");
-                      begin(draftFromTemplate(t, defaultsFrom(cases, today)));
+                      begin(
+                        draftFromTemplate(t, defaultsFrom(cases, localDate())),
+                      );
                     }}
                   />
                 ))}
@@ -405,7 +405,7 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
                 disabled={!loaded}
                 onPress={() => {
                   setSaved(null);
-                  begin(draftFromTemplate(t, defaultsFrom(cases, today)));
+                  begin(draftFromTemplate(t, defaultsFrom(cases, localDate())));
                 }}
               />
             ))}

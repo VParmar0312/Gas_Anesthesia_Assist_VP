@@ -44,13 +44,8 @@ import { firstDetailBuildText } from "../../content/firstDetail";
 import { buildInBackground } from "../../services/caseBuild";
 import { checklistsForLabel } from "../../content/boardChecklists";
 import { caseSetupIndex as caseSetups } from "../../content/caseSetupIndex";
-import { localDate } from "../../features/QuickLog";
+import { useServiceDay } from "../../services/useServiceDay";
 
-const tomorrow = (today: string) => {
-  const d = new Date(`${today}T12:00:00`);
-  d.setDate(d.getDate() + 1);
-  return localDate(d);
-};
 const setupName = (s: string) =>
   (caseSetups.find((x) => x.id === s)?.title ?? s).replace(/: case setup$/, "");
 const matchSetups = (label: string, ageBand?: string) =>
@@ -64,10 +59,8 @@ export default function NewCase() {
   const { data: workspace } = useStore(workspaceStore);
   const { data: prefs } = useStore(attendingPrefsStore);
   const [text, setText] = useState("");
-  const [when, setWhen] = useState("Tomorrow");
+  const { today, date, choice, retain } = useServiceDay();
   const [note, setNote] = useState("");
-  const today = localDate();
-  const date = when === "Today" ? today : tomorrow(today);
   const d = defaultsFrom(cases, today);
   // All entry paths share this guard. A second tap can precede even the
   // first disabled render. Keep the guard until this route is replaced.
@@ -118,7 +111,7 @@ export default function NewCase() {
       title="Start a case"
       banner={<CaseDateBanner date={date} />}
       busy={busy}
-      dirty={!!text.trim() || when !== "Tomorrow"}
+      dirty={!!text.trim() || choice.value !== "Tomorrow"}
       onCancel={() => {
         if (starting.current) return;
         if (router.canGoBack()) router.back();
@@ -129,18 +122,16 @@ export default function NewCase() {
       <Field
         label="Case, board line or attending"
         value={text}
-        onChange={setText}
+        onChange={(value) => {
+          retain();
+          setText(value);
+        }}
       />
       <Txt muted size={13}>
         One detail is enough, like “lap chole” or “0730 TKA spinal”. Leave out
         patient names and identifiers.
       </Txt>
-      <Choice
-        label="When"
-        options={["Today", "Tomorrow"]}
-        value={when}
-        onChange={setWhen}
-      />
+      <Choice label="When" {...choice} />
       <AsyncButton
         title="Start the case"
         disabled={busy}

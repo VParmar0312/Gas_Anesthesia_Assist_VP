@@ -15,7 +15,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | 0. Plan (research and specification) | 8 | 8 | Complete |
 | B. Baseline, design system and UI/UX | 74 | 94 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 12 | 41 | In progress; 1 blocked |
-| D. Case log and ACGME filing | 63 | 69 | In progress; 1 blocked |
+| D. Case log and ACGME filing | 64 | 70 | In progress; 1 blocked |
 | E. Paste-to-plan | 51 | 70 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
 | G. Calculators | 44 | 46 | In progress; 1 blocked |
@@ -28,7 +28,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | R. Continuous improvement loop | 1 | 4 | In progress |
 | K. Further ideation (evaluate and rank) | 1 | 30 | In progress |
 | L. Hardening and release | 17 | 37 | In progress; 1 blocked |
-| W. Case workspace: one case from the first detail to filed | 41 | 47 | In progress |
+| W. Case workspace: one case from the first detail to filed | 43 | 49 | In progress |
 | Y. Design audit and overhaul | 35 | 50 | In progress |
 | Z. Final comprehensive review (Claude Fable) | 1 | 4 | In progress |
 | P. Plugin-assisted audits (Claude Code plugins) | 2 | 9 | In progress; 1 blocked |
@@ -325,6 +325,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | D-08 Copy last case and same block again | done | commit 4008f72; draftFromCase (tests/quick-log.test.ts); Playwright: same as last case saved in 2 taps | Private note never copied; age band confirmed No private note field exists in the case model; age band is on the confirm card |
 | D-08a Protect Quick Log against repeated saves and stale confirmations | done | scripts/shift-audit.js, 375x667 and 667x375 synthetic Chromium run | Two queued taps attempt two writes. The validator rejects the second, producing a false failure. Finish later and template writes lack retry feedback. Exercise failure and replay. Run 129. Passed on web. Native checks outstanding. |
 | D-08b Keep site and attending editable through the entire first save | done | scripts/editor-audit.js, firstCase in both orders | The second field unmounts on the first nonblank character. Reproduce key by key in both orders and verify the persisted strings. Run 130. On a clean log, typing Main OR then Attending A saved 7 and 1 characters. Now 7 and 11. Both orders retain focus. The location of the fields stays fixed until the draft closes. |
+| D-08c New log actions use the local day at the time of the tap | done | expo/content/serviceDay.ts, scripts/overnight-audit.js and expo/tests/service-day.test.ts | Compare a held Today repeat and a Log template across midnight. Never shift the date of an already open draft. Exercise a simulated clock change without a reload. Run 130. Two of two stale dates before (template and held repeat), zero after. Open log retains day through further edits. Two date tests passed in four time zones. |
 | D-09 Sites, attendings, surgeons and rooms lists | done | commit 1c73d0e; knownValues (tests/quick-log.test.ts); Playwright: recent attending picked in one tap | Attending carries the exact name the ACGME form expects Sites and attendings; surgeons and rooms are not ACGME form fields, moved to D-09a |
 | D-09a Surgeon and room lists for the private log | todo |  | Not ACGME form fields; belong with the extended private log (E-13), de-identified (D-12) |
 | D-10 Rotation schedule and calendar import | done | commit 069ff7d; expo/content/rotations.ts; tests/rotations.test.ts (5); Playwright: .ics paste imported 2 rotations | 13 blocks; ICS import Paste import; a file picker needs a native module (D-10a) |
@@ -935,6 +936,8 @@ to-do, calculators, attending preferences, plan, ACGME entry, filing) and learne
 | W-03i Recognize explicit procedure shorthand in first details | done | expo/tests/board-checklists.test.ts 5/5, eval:first-detail | Run 129. Start a case misses four setups in first-detail-golden.json (12, 14, 16, 18). Check clinical scope and require unambiguous matches. Avoid connecting uncertain history, revisions or pediatric cases. Setup agreement 20/24 to 24/24 and all fields right 11/21 to 14/21 normal lines on the same tuning set. No change to clinical text or draft. |
 | W-03j Review explicit ASA and emergency markers on the board | done | expo/tests/board.test.ts 10/10, scripts/shift-audit.js | Run 129. Start a case drops explicit ASA on four lines. Emergency also missing for 3E and 4E. Preserve D-33a confirmation and do not infer missing values. Four of four explicit markers offered, none committed before confirmation. Two emergency suffixes recognized. No extraction credit for resident taps. Reject ambiguous descriptions. TestFlight 272. |
 | W-03k Serialize the first-detail, template and checklist starts | done | scripts/editor-audit.js, start and tests/first-detail-build.test.ts | Separate saving controls can initiate independent writes before navigation. Share one guard, keep the input after a failed write, and preserve the de-identification and background-build order. Run 130. Same-turn double tap created 2 cases, now 1. A refused write leaves 0 and retains text. A successful retry and a competing template each create one case per start. |
+| W-03l Preserve the chosen date in an open Start a case across midnight | done | expo/tests/service-day.test.ts, scripts/overnight-audit.js | Keep the selected calendar day stable through typing and focus changes. After rollover show the actual date and let the resident deliberately choose a new one. Run 130. During typing across New Year the displayed and stored date moved from Jan 1 to Jan 2. Now both stay Jan 1. A pristine editor advances without input and an explicit change takes precedence. |
+| W-03m Retain case dates across midnight for Board and Paste | done | expo/services/useServiceDay.ts, scripts/overnight-audit.js | Review the same rollover behavior in Board and Paste to plan. Keep the entered day through review, then restore current defaults for the next intake. Run 130. Board and Paste both scheduled Jan 2 when review crossed midnight on Dec 31. Both now keep Jan 1. The next new board defaults to Jan 2. |
 
 ### Phase Y. Design audit and overhaul
 

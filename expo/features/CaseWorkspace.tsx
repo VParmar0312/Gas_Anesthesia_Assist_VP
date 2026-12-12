@@ -1,3 +1,4 @@
+import { useLocalDay } from "../services/useServiceDay";
 import { useCurrentFilings } from "./filing/useCurrentFilings";
 /**
  * W-03, W-04, W-05: one case. Tool view first: what it is, what is still owed for ACGME, then the merged checklist
@@ -94,7 +95,6 @@ import type { FilingState } from "../content/acgme/filingStatus";
 import { logView } from "../content/onboarding";
 import { EntryRow } from "./Discovery";
 import { feel } from "../services/haptics";
-import { localDate } from "./QuickLog";
 
 export const CASE_STATUS: Record<string, string> = {
   planned: "Planned",
@@ -1028,7 +1028,7 @@ export function LogTodayButton({ min = 1 }: { min?: number }) {
   const { data: cases } = useStore(workspaceStore);
   const { data: prefs } = useStore(preferencesStore);
   const [said, setSaid] = useState("");
-  const groups = logGroups(cases, localDate());
+  const groups = logGroups(cases, useLocalDay());
   const batch = (rows: GasCase[], label: string) => (
     <AsyncButton
       title={label}

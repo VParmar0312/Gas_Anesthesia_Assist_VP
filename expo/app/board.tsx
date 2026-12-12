@@ -32,7 +32,8 @@ import {
 import { feel } from "../services/haptics";
 import { boardAsa } from "../content/boardAsa";
 import { checklistsForLabel } from "../content/boardChecklists";
-import { localDate } from "../features/QuickLog";
+import { localDate } from "../content/serviceDay";
+import { useServiceDay } from "../services/useServiceDay";
 import TechniqueChips from "../features/TechniqueChips";
 import {
   BoardLine,
@@ -53,12 +54,6 @@ import {
 } from "../content/acgme/caseModel";
 import { StoreHealth } from "../features/StoreHealth";
 
-const addDays = (d: string, n: number) => {
-  const t = new Date(`${d}T12:00:00Z`);
-  t.setUTCDate(t.getUTCDate() + n);
-  return t.toISOString().slice(0, 10);
-};
-
 async function logPlanned(items: PlannedCase[]) {
   const now = new Date();
   await logFromBoard(
@@ -74,7 +69,7 @@ async function logPlanned(items: PlannedCase[]) {
 
 export default function TonightsBoard() {
   const router = useRouter();
-  const today = localDate();
+  const { today, date, choice, retain, reset } = useServiceDay();
   const { data: cases } = useStore(acgmeCaseStore);
   const {
     data: planned,
@@ -85,12 +80,10 @@ export default function TonightsBoard() {
     () => knownValues(cases, "attending", 50),
     [cases],
   );
-  const [day, setDay] = useState("Tomorrow");
   const [pasted, setPasted] = useState("");
   const [lines, setLines] = useState<BoardLine[] | null>(null);
   const [skip, setSkip] = useState<Set<number>>(new Set());
   const [note, setNote] = useState("");
-  const date = day === "Tomorrow" ? addDays(today, 1) : today;
   const { current, earlier } = boardGroups(planned, today);
   const workspace = useStore(workspaceStore);
   const moved = new Set(workspace.data.map((c) => c.draft.caseId));
@@ -289,14 +282,16 @@ export default function TonightsBoard() {
           </Txt>
           <Choice
             label="The board is for"
-            options={["Tomorrow", "Today"]}
-            value={day}
-            onChange={setDay}
+            {...choice}
+            options={choice.options.slice().reverse()}
           />
           <Field
             label="OR board"
             value={pasted}
-            onChange={setPasted}
+            onChange={(v) => {
+              retain();
+              setPasted(v);
+            }}
             multiline
           />
           <Button
@@ -360,11 +355,19 @@ export default function TonightsBoard() {
                 ...v.filter((p) => !p.loggedAt || p.draft.date >= today),
                 ...plans,
               ]);
+              reset();
               setLines(null);
               setNote(`${plans.length} planned for ${date}`);
             }}
           />
-          <Button subtle title="Discard" onPress={() => setLines(null)} />
+          <Button
+            subtle
+            title="Discard"
+            onPress={() => {
+              reset();
+              setLines(null);
+            }}
+          />
         </>
       )}
 

@@ -1,3 +1,4 @@
+import { useLocalDay } from "../../../services/useServiceDay";
 import { useCurrentFilings } from "../../../features/filing/useCurrentFilings";
 import { Badge, Grid, Panel, Tile } from "../../../components/ui/clinical";
 import { useRouter } from "expo-router";
@@ -19,7 +20,6 @@ import {
   caseSubtitle,
   LogTodayButton,
 } from "../../../features/CaseWorkspace";
-import { localDate } from "../../../features/QuickLog";
 import { UnlockCard, useLock } from "../../../features/AppLock";
 import {
   crisisStore,
@@ -41,7 +41,7 @@ export default function OperatingRoom() {
   const { data: events, error } = useStore(crisisStore);
   const { data: cases } = useStore(workspaceStore);
   const { data: filing } = useCurrentFilings();
-  const today = localDate();
+  const today = useLocalDay();
   // B-14: while locked the OR tab shows crisis-first, with no case details; protocols and tools stay open.
   const { locked } = useLock();
   const cc = currentCase(cases, today);

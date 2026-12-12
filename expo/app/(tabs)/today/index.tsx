@@ -52,6 +52,7 @@ import {
 } from "../../../content/acgme/quickLog";
 import { rotationOn, templatesForService } from "../../../content/rotations";
 import { feel } from "../../../services/haptics";
+import { useLocalDay } from "../../../services/useServiceDay";
 import { localDate, summary } from "../../../features/QuickLog";
 import { LogTodayButton } from "../../../features/CaseWorkspace";
 import { ReadyToFileCard } from "../../../features/FilingReminder";
@@ -74,7 +75,7 @@ function YourCases({ use }: { use?: UseMode }) {
   const router = useRouter();
   const { data: log, loaded } = useStore(acgmeCaseStore);
   const { data: work } = useStore(workspaceStore);
-  const today = localDate();
+  const today = useLocalDay();
   const last = mostRecent(log);
   const next = upcoming(work, today);
   const { data: filing } = useStore(filingStore);
@@ -96,7 +97,7 @@ function YourCases({ use }: { use?: UseMode }) {
   const [held, setHeld] = React.useState<{ id: string; text: string }>();
   // W-09: a hold logs a complete copy at once; an incomplete one opens the confirm card instead.
   const holdRepeat = async () => {
-    const copy = quickRepeat(log, today);
+    const copy = quickRepeat(log, localDate());
     if (!copy) {
       router.push({ pathname: "/(tabs)/log", params: { repeat: "last" } });
       return;

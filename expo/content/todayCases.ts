@@ -3,6 +3,7 @@
  * the cases planned for today and tomorrow with checklist progress, "To finish" with the owed fields named in words,
  * and how many cases were logged this week. Pure functions over the stores; no clinical content.
  */
+import { addDays } from "./serviceDay";
 import { AcgmeCase, caseProblems } from "./acgme/caseModel";
 import type { FilingState } from "./acgme/filingStatus";
 import { deriveStatus, GasCase, owed } from "./caseWorkspace";
@@ -24,12 +25,6 @@ export interface ToFinish {
   /** Answers already present in the draft that still need confirmation. */
   confirmations?: string[];
 }
-
-const addDays = (d: string, n: number) => {
-  const t = new Date(`${d}T12:00:00Z`);
-  t.setUTCDate(t.getUTCDate() + n);
-  return t.toISOString().slice(0, 10);
-};
 
 /** Cases dated today or tomorrow that are not logged yet, today first. */
 export function upcoming(cases: GasCase[], today: string): UpcomingCase[] {

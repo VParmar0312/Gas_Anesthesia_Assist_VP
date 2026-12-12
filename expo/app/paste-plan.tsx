@@ -27,7 +27,7 @@ import {
   Txt,
 } from "../components/ui";
 import TechniqueChips from "../features/TechniqueChips";
-import { localDate } from "../features/QuickLog";
+import { useServiceDay } from "../services/useServiceDay";
 import { ageBands, ProcedureCase } from "../content/acgme/caseModel";
 import { PlanAnswers, plannedFromPlan } from "../content/acgme/planToCase";
 import DeidReview from "../features/DeidReview";
@@ -52,12 +52,6 @@ import { devicePlanOutput } from "../content/acgme/planOutput";
 import { caseSetupIndex as caseSetups } from "../content/caseSetupIndex";
 import { buildInBackground } from "../services/caseBuild";
 import AiAsk from "../features/AiAsk";
-
-const addDay = (d: string) => {
-  const t = new Date(`${d}T12:00:00Z`);
-  t.setUTCDate(t.getUTCDate() + 1);
-  return t.toISOString().slice(0, 10);
-};
 
 const setupName = (id: string) =>
   (caseSetups.find((x) => x.id === id)?.title ?? id).replace(
@@ -87,7 +81,7 @@ export default function PastePlan() {
   const [reviewing, setReviewing] = useState(false);
   const [clean, setClean] = useState<string | null>(null);
   const [answers, setAnswers] = useState<PlanAnswers>({});
-  const [when, setWhen] = useState<"Today" | "Tomorrow">("Tomorrow");
+  const { today, date, choice, retain, reset } = useServiceDay();
   const [added, setAdded] = useState("");
   const { data: board } = useStore(boardStore);
   const { data: consents } = useStore(aiConsentStore);
@@ -100,8 +94,6 @@ export default function PastePlan() {
     () => (parsed ? devicePlanOutput(parsed) : null),
     [parsed],
   );
-  const today = localDate();
-  const date = when === "Today" ? today : addDay(today);
   const a = out?.acgme;
   const rows: [string, string | undefined, string | undefined][] = out
     ? [
@@ -147,13 +139,19 @@ export default function PastePlan() {
           <Field
             label="Plan (as you would text it)"
             value={text}
-            onChange={setText}
+            onChange={(v) => {
+              retain();
+              setText(v);
+            }}
             multiline
           />
           <Button
             title="Check for identifiers"
             disabled={!text.trim()}
-            onPress={() => setReviewing(true)}
+            onPress={() => {
+              retain();
+              setReviewing(true);
+            }}
           />
         </>
       )}
@@ -296,12 +294,7 @@ export default function PastePlan() {
                     }
                   />
                 )}
-              <Choice
-                label="Case day"
-                value={when}
-                options={["Today", "Tomorrow"]}
-                onChange={(v) => setWhen(v as "Today" | "Tomorrow")}
-              />
+              <Choice label="Case day" {...choice} />
             </>
           )}
           {target ? null : added ? (
@@ -326,7 +319,7 @@ export default function PastePlan() {
                 }
                 await boardStore.update((v) => [...v, r.planned]);
                 setAdded(
-                  `Added for ${when.toLowerCase()} (${r.planned.draft.caseId}). After the case: Tonight's board → Log all ready, then Submit in the log.`,
+                  `Added for ${date} (${r.planned.draft.caseId}). After the case: Tonight's board → Log all ready, then Submit in the log.`,
                 );
               }}
             />
@@ -389,6 +382,7 @@ export default function PastePlan() {
             title="Start over"
             subtle
             onPress={() => {
+              reset();
               setClean(null);
               setReviewing(false);
               setText("");

@@ -1,3 +1,4 @@
+import { useLocalDay } from "../../../services/useServiceDay";
 import { Progress, Panel } from "../../../components/ui/clinical";
 import React, {
   memo,
@@ -39,7 +40,7 @@ import {
   residencyEnd,
 } from "../../../content/acgme/pace";
 import { rules } from "../../../content/acgme/rules";
-import QuickLog, { localDate } from "../../../features/QuickLog";
+import QuickLog from "../../../features/QuickLog";
 import CaseList from "../../../features/CaseList";
 import HowCasesCount from "../../../features/HowCasesCount";
 import ExportCases from "../../../features/ExportCases";
@@ -72,7 +73,7 @@ export default function Cases() {
   const { data: prefs } = useStore(preferencesStore);
   // B-18a: a student sees a personal log only (IA §6).
   const view = logView(prefs.role);
-  const today = localDate();
+  const today = useLocalDay();
   const residency: Residency | null = prefs.residencyStart
     ? {
         start: prefs.residencyStart,

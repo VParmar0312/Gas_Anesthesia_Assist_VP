@@ -1,12 +1,6 @@
 import React, { useState } from "react";
-import {
-  AppState,
-  Pressable,
-  Text,
-  View,
-  useWindowDimensions,
-} from "react-native";
-import { useFocusEffect, useRouter } from "expo-router";
+import { Pressable, Text, View, useWindowDimensions } from "react-native";
+import { useRouter } from "expo-router";
 import Discovery from "../../features/Discovery";
 import { Appear, Button, Heading, Txt, useTheme } from "../../components/ui";
 import { ChevronRight } from "../../components/ui/icons";
@@ -15,7 +9,7 @@ import { Progress } from "../../components/ui/clinical";
 import { usePagedCount } from "../../components/ui/usePagedCount";
 import { useStore, workspaceStore } from "../../services/data";
 import { Private } from "../../features/AppLock";
-import { localDate } from "../../features/QuickLog";
+import { useLocalDay } from "../../services/useServiceDay";
 import { planGroups } from "../../content/todayCases";
 
 type Day = keyof ReturnType<typeof planGroups>;
@@ -23,19 +17,7 @@ function Preparations() {
   const router = useRouter(),
     t = useTheme();
   const { data: cases } = useStore(workspaceStore);
-  const [today, setToday] = useState(() => localDate());
-  useFocusEffect(
-    React.useCallback(() => {
-      const refresh = () => setToday(localDate());
-      refresh();
-      const sub = AppState.addEventListener("change", refresh);
-      const timer = setInterval(refresh, 60000);
-      return () => {
-        sub.remove();
-        clearInterval(timer);
-      };
-    }, []),
-  );
+  const today = useLocalDay();
   const groups = React.useMemo(() => planGroups(cases, today), [cases, today]);
   const [choice, setChoice] = useState<Day>();
   const days = (Object.keys(groups) as Day[]).filter(

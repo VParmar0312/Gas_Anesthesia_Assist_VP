@@ -1,4 +1,5 @@
 /** D-36 graduation export reminder and D-29 year-in-program mismatch warning, shown at the top of the Log tab. */
+import { useLocalDay } from "../services/useServiceDay";
 import React, { useState } from "react";
 import { AsyncButton, Button, Card, Notice, Txt } from "../components/ui";
 import { acgmeCaseStore, preferencesStore, useStore } from "../services/data";
@@ -14,18 +15,17 @@ import {
   expectedYear,
 } from "../content/acgme/graduation";
 import { deriveRequirements } from "../content/cases";
-import { localDate } from "./QuickLog";
 
 export default function LogNotices() {
   const { data: prefs } = useStore(preferencesStore);
   const { data: cases } = useStore(acgmeCaseStore);
   const [showMismatches, setShowMismatches] = useState(false);
+  const today = useLocalDay();
   if (!prefs.residencyStart) return null;
   const residency = {
     start: prefs.residencyStart,
     years: prefs.residencyYears === "4" ? (4 as const) : (3 as const),
   };
-  const today = localDate();
   const prompt = graduationPrompt(residency, today, prefs.lastExportAt);
   const mismatched = yearMismatches(cases, residency);
   const remember = () =>
