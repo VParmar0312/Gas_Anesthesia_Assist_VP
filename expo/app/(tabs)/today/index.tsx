@@ -430,8 +430,8 @@ export default function Home() {
           onPress={() => router.push("/library/labs")}
         />
         <Tile
-          title="Log a case"
-          subtitle="Your experience, recorded"
+          title="Detailed log"
+          subtitle="Month, techniques and credits"
           icon="progress"
           tone="green"
           onPress={() => router.push("/new-case")}

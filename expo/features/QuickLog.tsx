@@ -7,7 +7,7 @@ import { useFilingReviews } from "./filing/useFilingReviews";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import { readyToFile } from "../content/acgme/batch";
-import { useRouter, useLocalSearchParams } from "expo-router";
+import { useIsFocused, useRouter, useLocalSearchParams } from "expo-router";
 import {
   Accordion,
   Button,
@@ -133,26 +133,47 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
     template?: string;
   }>();
   const own = useStore(templateStore);
-  const repeated = useRef(false);
+  const focused = useIsFocused();
+  // The tab survives a switch to Today. Consume one incoming action, not
+  // one action per template over the lifetime of this mounted screen.
+  const consuming = useRef(false);
   useEffect(() => {
-    if (repeat === "last" && loaded && last && !repeated.current) {
-      repeated.current = true;
-      setEditing(null);
-      setSaved(null);
-      begin(draftFromCase(last, today));
+    if (repeat !== "last" && !template) {
+      consuming.current = false;
+      return;
     }
-  }, [begin, repeat, loaded, last, today]);
-  // Y-04a: Today's template shortcuts open this screen with that template drafted, one tap from saved.
-  const templated = useRef<string | undefined>(undefined);
-  useEffect(() => {
+    if (!focused || !loaded || (template && !own.loaded) || consuming.current)
+      return;
+    consuming.current = true;
+    router.setParams({ repeat: undefined, template: undefined });
+    // A crisis round trip or a second shortcut must never replace edits.
+    if (draft || writing.current || error) return;
     const t = templateById(own.data, template);
-    if (t && loaded && own.loaded && templated.current !== template) {
-      templated.current = template;
+    const next = t
+      ? draftFromTemplate(t, defaultsFrom(cases, today))
+      : repeat === "last" && last
+        ? draftFromCase(last, today)
+        : null;
+    if (next) {
       setEditing(null);
       setSaved(null);
-      begin(draftFromTemplate(t, defaultsFrom(cases, today)));
+      begin(next);
     }
-  }, [begin, template, loaded, own.loaded, own.data, cases, today]);
+  }, [
+    begin,
+    cases,
+    draft,
+    error,
+    focused,
+    last,
+    loaded,
+    own.data,
+    own.loaded,
+    repeat,
+    router,
+    template,
+    today,
+  ]);
   const set = (patch: Partial<AcgmeCase>) => {
     if (writing.current) return;
     setDirty(true);

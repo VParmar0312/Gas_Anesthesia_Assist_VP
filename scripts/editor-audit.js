@@ -196,6 +196,76 @@ async function interaction(browser) {
   await page.close();
 }
 
+async function shortcuts(browser) {
+  const { page, errors, go, tap, text } = await offlinePage(browser);
+  await go("/log");
+  await tap("Labor epidural");
+  for (const label of ["Site", "Attending"])
+    await page
+      .getByLabel(label + " (as on your ACGME list)", { exact: true })
+      .fill(label + " A");
+  await tap("Save case");
+  await text("Undo").waitFor();
+  await go("/today");
+  for (const title of ["How will you use Gas?", "About your training"]) {
+    if (await text(title).isVisible()) await tap("Skip");
+  }
+  let count = 1;
+  const dialog = page.getByRole("dialog", { name: "Confirm case" });
+  const today = async () => {
+    await text("Today").click();
+    await page.waitForURL(/\/today$/);
+  };
+  // No navigation reload or test-only state reset between any of these visits.
+  for (const name of [/^Log Labor epidural/, /^Repeat last ·/]) {
+    const shortcut = page
+      .getByRole("button", { name })
+      .filter({ visible: true })
+      .first();
+    for (let i = 0; i < 2; i++) {
+      await shortcut.click();
+      await dialog.waitFor();
+      await dialog
+        .getByRole("button", { name: "Save case", exact: true })
+        .click();
+      await dialog.waitFor({ state: "hidden" });
+      await text("Undo").waitFor();
+      const log = await rows(page, logKey);
+      assert.equal(log.length, ++count);
+      assert.equal(new Set(log.map((r) => r.caseId)).size, count);
+      await today();
+      await shortcut.waitFor();
+    }
+  }
+  // A cancelled request cannot reopen on a plain tab visit.
+  await page
+    .getByRole("button", { name: /^Repeat last ·/ })
+    .first()
+    .click();
+  await tap("Cancel");
+  await dialog.waitFor({ state: "hidden" });
+  await today();
+  assert.equal(
+    await page
+      .getByText("Log a case", { exact: true })
+      .filter({ visible: true })
+      .count(),
+    1,
+  );
+  await tap("Log a case");
+  await text("Labor epidural").waitFor();
+  assert.equal(await dialog.count(), 0);
+  assert.equal((await rows(page, logKey)).length, count);
+  await today();
+  await tap("Detailed log");
+  await page.waitForURL(/\/log\/new-case$/);
+  await page
+    .getByLabel(/Case month/)
+    .first()
+    .waitFor();
+  assert.deepEqual(errors, []);
+  await page.close();
+}
 (async () => {
   const browser = await chromium.launch();
   try {
@@ -211,6 +281,10 @@ async function interaction(browser) {
     await interaction(browser);
     console.log(
       "Editors: accessible dialogs, height, typing, keyboard escape, rotation, discard, date, Crisis return and catalogue",
+    );
+    await shortcuts(browser);
+    console.log(
+      "Today: repeated template, repeat last and plain tab return in a single session",
     );
   } finally {
     await browser.close();
