@@ -1,3 +1,4 @@
+import { useCurrentFilings } from "./filing/useCurrentFilings";
 import { useFilingReviews } from "./filing/useFilingReviews";
 import { usePagedCount } from "../components/ui/usePagedCount";
 /**
@@ -12,7 +13,6 @@ import { caseProblems, caseTags } from "../content/acgme/caseModel";
 import { readyToFile } from "../content/acgme/batch";
 import {
   acgmeCaseStore,
-  filingStore,
   trashStore,
   useStore,
 } from "../services/data";
@@ -28,7 +28,7 @@ import { summary } from "./QuickLog";
 export default function CaseList({ acgme = true }: { acgme?: boolean }) {
   const cases = useStore(acgmeCaseStore);
   const trash = useStore(trashStore);
-  const filing = useStore(filingStore);
+  const filing = useCurrentFilings();
   const router = useRouter();
   // W-10 (D-49): every complete case not yet submitted or filed, oldest first.
   const reviews = useFilingReviews();

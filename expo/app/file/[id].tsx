@@ -1,3 +1,4 @@
+import { useCurrentFilings } from "../../features/filing/useCurrentFilings";
 import { useFilingReviews } from "../../features/filing/useFilingReviews";
 /**
  * D-22, D-31, W-10 (D-13, D-49, D-57; ADR-001 §3): file one logged case on ACGME from inside Gas. ACGME's page opens
@@ -92,7 +93,7 @@ export default function FileCase() {
 function FilingSession({ id }: { id: string }) {
   const router = useRouter();
   const { data: cases, loaded, error } = useStore(acgmeCaseStore);
-  const { data: states } = useStore(filingStore);
+  const { data: states } = useCurrentFilings();
   const { data: learned } = useStore(acgmeSiteStore);
   const reviews = useFilingReviews();
   const tab = useRef<AcgmeTabHandle>(null);
@@ -373,11 +374,11 @@ function FilingSession({ id }: { id: string }) {
       ) : null}
 
       {flow.step === "filed" ? (
-        <Card tone="green">
-          <Txt bold>{`Filed · ACGME case ${flow.acgmeCaseNumber ?? ""}`}</Txt>
+        <Card tone={state.status === "changed" ? "amber" : "green"}>
+          <Txt bold>{`${state.status === "changed" ? "Changed since filing" : "Filed"} · ACGME case ${flow.acgmeCaseNumber ?? ""}`}</Txt>
           <Txt size={15}>
             {state.status === "changed"
-              ? "Changed since filing. Review the existing entry on ACGME."
+              ? "Review the existing entry on ACGME. Gas has not changed it."
               : "Gas found this case on your ACGME list."}
           </Txt>
           {unsaved ||

@@ -1,3 +1,4 @@
+import { useCurrentFilings } from "../../features/filing/useCurrentFilings";
 /**
  * W-03–W-05, D-55: one case, opened from Today, Plan or a link. The body is shared with the middle tab
  * (features/CaseWorkspace.tsx).
@@ -7,7 +8,6 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { Screen, Txt } from "../../components/ui";
 import { logView } from "../../content/onboarding";
 import {
-  filingStore,
   preferencesStore,
   useStore,
   workspaceStore,
@@ -19,7 +19,7 @@ export default function CaseScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { data: cases, loaded, error } = useStore(workspaceStore);
-  const { data: filing } = useStore(filingStore);
+  const { data: filing } = useCurrentFilings();
   const { data: prefs } = useStore(preferencesStore);
   const c = cases.find((x) => x.id === id);
   if (!c)

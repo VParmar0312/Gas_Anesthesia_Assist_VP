@@ -117,6 +117,17 @@ async function audit(browser) {
   });
   await go("/file/" + id);
   await text("Filed · ACGME case 123").waitFor();
+  // Simulate a saved receipt whose form values differ from the restored log.
+  await store(filingKey, {
+    [id]: {...pending, status:"filed", fingerprint:"12345678",filedAt:"2027-03-04",acgmeCaseNumber:"123"},
+  });
+  await go("/file/" + id);
+  await text("Changed since filing · ACGME case 123").waitFor();
+  assert.equal(await page.getByText(/Filing inside Gas needs/).count(),0);
+  await go("/log");
+  await page.getByText(/^\+ Your cases \(/).first().click();
+  await text("Changed since filing. Review the existing entry on ACGME.").waitFor();
+  assert.equal(await text("File " + id + " to ACGME").count(),0);
   await store(logKey, [{ ...cases[0], reconcile: ["Confirm"] }]);
   await go("/file/" + cases[0].caseId);
   await text("Open Log").waitFor();

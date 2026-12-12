@@ -1,3 +1,4 @@
+import { useCurrentFilings } from "../features/filing/useCurrentFilings";
 /**
  * W-15: the weekly review. This week's cases against last week, day by day; what is still owed, named; complete cases
  * waiting to be filed; minimums behind pace with what each needs per month; and the cases planned for the next seven
@@ -10,7 +11,6 @@ import { Button, Card, Heading, Screen, Txt, useTheme } from "../components/ui";
 import {
   acgmeCaseStore,
   caseStore,
-  filingStore,
   preferencesStore,
   targetStore,
   useStore,
@@ -42,7 +42,7 @@ export default function WeeklyReviewScreen() {
     data: filing,
     loaded: filingLoaded,
     error: filingError,
-  } = useStore(filingStore);
+  } = useCurrentFilings();
   const { acgme } = logView(prefs.role);
   const today = localDate();
   const residency: Residency | null = prefs.residencyStart

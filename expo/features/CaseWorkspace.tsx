@@ -1,3 +1,4 @@
+import { useCurrentFilings } from "./filing/useCurrentFilings";
 /**
  * W-03, W-04, W-05: one case. Tool view first: what it is, what is still owed for ACGME, then the merged checklist
  * (setups, the resident's plan, attending preferences, their own items) grouped by phase in the M-10 colours, with
@@ -847,7 +848,7 @@ function FinishCase({ c }: { c: GasCase }) {
   const [said, setSaid] = useState("");
   const d = c.draft;
   const missing = owed(c);
-  const { data: filing } = useStore(filingStore);
+  const { data: filing } = useCurrentFilings();
   const { data: prefs } = useStore(preferencesStore);
   const { acgme } = logView(prefs.role);
   const status = displayStatus(c, filing[d.caseId]?.status);
