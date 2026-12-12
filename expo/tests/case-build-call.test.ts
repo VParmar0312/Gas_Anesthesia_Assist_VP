@@ -10,6 +10,7 @@ import {
   type Invoke,
   outcomeNote,
   runCaseBuild,
+  mentionedStaff,
 } from "../content/ai/caseBuildCall";
 import type { MergedBuild } from "../content/ai/caseBuild";
 import { checklistFor } from "../content/caseChecklists";
@@ -399,4 +400,36 @@ test("E-33e: the function call carries the resident's session, and reads refusal
     kind: "rules",
     reason: "offline",
   });
+});
+
+test("E-33j: a long local roster sends only staff named in the reviewed text", async () => {
+  const roster = [
+    ...Array.from({ length: 82 }, (_, i) => "Synthetic" + i),
+    "Pat",
+    " Patel ",
+    "PATEL",
+    "",
+    ".*",
+  ];
+  const seen: unknown[] = [];
+  await runCaseBuild(
+    async (body) => {
+      seen.push(body.staff);
+      return { status: 0, body: null };
+    },
+    { ...plan, staff: roster },
+  );
+  assert.deepEqual(seen, [["Patel"]]);
+  assert.deepEqual(
+    mentionedStaff("Dr. O’Test and Dr. Lee-Jones", [
+      "Test",
+      "Lee",
+      "O’Test",
+      "Jones",
+    ]),
+    ["O’Test"],
+  );
+  const names = roster.slice(0, 82);
+  assert.deepEqual(mentionedStaff(names.join(", "), names), names.slice(0, 40));
+  assert.deepEqual(mentionedStaff("x".repeat(61), ["x".repeat(61)]), []);
 });

@@ -51,16 +51,43 @@ export type BuildOutcome =
 const rec = (v: unknown): Record<string, unknown> =>
   v && typeof v === "object" ? (v as Record<string, unknown>) : {};
 
+/** Keep the full roster on device. Match complete names in the reviewed text, including on retry.
+ * Limits match supabase/functions/_shared/request.ts. Never truncate a name into a different one. */
+export function mentionedStaff(clean: string, staff: string[]) {
+  const seen = new Set<string>();
+  const matches: string[] = [];
+  const text = clean.normalize("NFC").replace(/\s+/gu, " ");
+  for (const raw of staff) {
+    const name = raw.normalize("NFC").trim().replace(/\s+/gu, " ");
+    const key = name.toLowerCase();
+    if (!name || name.length > 60 || seen.has(key)) continue;
+    seen.add(key);
+    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const boundary = "[^\\p{L}\\p{M}\\p{N}_'’-]";
+    if (
+      new RegExp(
+        "(^|" + boundary + ")" + escaped + "(?=$|" + boundary + ")",
+        "iu",
+      ).test(text)
+    ) {
+      matches.push(name);
+      if (matches.length === 40) break;
+    }
+  }
+  return matches;
+}
+
 export async function runCaseBuild(
   invoke: Invoke,
   input: { clean: string; staff: string[]; parsed: ParsedPlan },
 ): Promise<BuildOutcome> {
+  const staff = mentionedStaff(input.clean, input.staff);
   const candidates = setupCandidates(input.clean, input.parsed);
   let res: { status: number; body: unknown };
   try {
     res = await invoke({
       clean: input.clean,
-      staff: input.staff,
+      staff,
       candidates: candidates.map((id) => ({ id, title: setupTitle(id) })),
     });
   } catch {
@@ -90,7 +117,7 @@ export async function runCaseBuild(
   const { build, dropped } = validateCaseBuild(
     read.raw,
     input.clean,
-    input.staff,
+    staff,
     candidates,
   );
   const m = rec(b.meter);
