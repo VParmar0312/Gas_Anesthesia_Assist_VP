@@ -14,6 +14,10 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ---
 
+## Run 125 • New Library pages; the case-build redeploy now carries prompt 12d
+
+Four textbook rows: a PACU page with the modified Aldrete and PADS tools, a temperature page and an electrolyte page ([checks 249–252](TESTFLIGHT-REVIEW.md)). One de-identifier fix (L-31: lower-case "miss" no longer removes the next clinical words). Because the tool list and the de-identifier are copied to the server, the pending `case-build` redeploy (step 3 of the Mac guide, from the repository root) now deploys prompt `case-build-2026-12-12d`. Nothing new to decide. For an attending, when convenient: the calcium chloride volume for hyperkalemia differs between Morgan & Mikhail (3–5 mL of 10%) and the v1 drug page (5–10 mL); both are shown with their book, nothing was changed.
+
 ## Run 124 • Two small changes to look at on the next build
 
 The case page now has "Procedure at a glance" under each matched case setup ([check 247](TESTFLIGHT-REVIEW.md)). The app lock no longer stays shut on a phone with no passcode (L-30; check 248 only on a spare phone). Both ride on the same build as check 246; no Supabase change. Nothing new to decide. Still open: redeploy `case-build` from the repository root (prompt 12c), J-K33a A/B, X-10 A/B.

@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-12 UTC, run 124; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-12 UTC, run 125; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -27,7 +27,7 @@ session `ops/prompts/PLUGIN-AUDIT.md` before the next build run; its findings be
 
 ## 2. Where things stand
 
-**Live numbers:** `python3 scripts/ledger.py summary` (551 of 806 rows done at the end of run 124). **Live state of
+**Live numbers:** `python3 scripts/ledger.py summary` (555 of 808 rows done at the end of run 125). **Live state of
 the run in hand:** `ops/BATON.md` (read it first after any model switch). **Run-by-run history:** `ops/RUNLOG.md`
 (moved there verbatim in the 120th run, X-09; add each run's entry at its top).
 
@@ -38,7 +38,7 @@ the run in hand:** `ops/BATON.md` (read it first after any model switch). **Run-
 - App Store v1.0.0 (root-level source at commit e2ff2c7, content in `expo/content/appstore/`). TestFlight carries Gas 2.0
   from `expo/` (EAS `production` profile; the owner built and uploaded the 119th run's `main` on 11 Dec 2026).
 - gas-dev (`ahcrfvhhxblbvpfqkjov`): `case-build` v8, older generated files than the repository (prompt
-  `case-build-2026-12-12c` not yet deployed; checked with the connector in the 120th run); the owner redeploys with step 2 of `ops/guides/TESTFLIGHT-LOOP.md`.
+  `case-build-2026-12-12d` not yet deployed (run 125 added the Aldrete and PADS tools and the L-31 de-identifier fix); checked with the connector in the 120th run); the owner redeploys with step 2 of `ops/guides/TESTFLIGHT-LOOP.md`.
   gas-prod (`jglsmskaeioeqpwlpmmf`): never touched by sessions.
 
 **Where the work is after run 123**
@@ -56,12 +56,12 @@ the run in hand:** `ops/BATON.md` (read it first after any model switch). **Run-
 - Open with partial sources: G-03, G-28 (GAS2-25), G-39a. Blocked: G-31 (HQ-02), H-39 (GAS2-27), D-33a (GAS2-28).
 - Content review list for the attending panel: `ops/TESTFLIGHT-REVIEW.md`.
 
-## 3. Starting checks (expected 2026-12-12, end of run 124)
+## 3. Starting checks (expected 2026-12-12, end of run 125)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 992 of 992 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1000 of 1000 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 15 of 15 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
@@ -71,17 +71,17 @@ npm run eval:plans -- plan-heldout.json    # 24 of 24 every field (tuned, E-06h)
 npm run eval:plans -- plan-heldout2.json   # 24 of 24 every field (tuned, E-06j)
 npm run eval:plans -- plan-heldout3.json   # 24 of 24 every field (tuned, E-06l)
 npm run eval:plans -- plan-heldout4.json   # 24 of 24 every field (tuned, E-06n; first run setup 23)
-npm run eval:ai -- --fixture plan-golden.json --limit 52 --replay <saved.json>   # free re-score; a live run costs about $0.02 (D-53: cap with --max-usd, logged in ops/evals/ai-spend.md); case builder (measured on prompt 2026-12-09b) 52/52 every field; the prompt is now 2026-12-12c (tool list gained ARISCAT, the OR fire risk tool and the airway assessment), not re-measured; plan-heldout.json 24/24
+npm run eval:ai -- --fixture plan-golden.json --limit 52 --replay <saved.json>   # free re-score; a live run costs about $0.02 (D-53: cap with --max-usd, logged in ops/evals/ai-spend.md); case builder (measured on prompt 2026-12-09b) 52/52 every field; the prompt is now 2026-12-12d (tool list gained ARISCAT, the OR fire risk tool, the airway assessment, and in run 125 the modified Aldrete score and PADS), not re-measured; plan-heldout.json 24/24
 npm run eval:deid              # 252/252, covered 196/196, 0 false positives (L-19 set tests/fixtures/deid-l19.json 22/22, 0 FP; L-19a set deid-l19a.json 20/20, 0 FP; L-19b set deid-l19b.json 19/20, 0 FP; L-19c set deid-l19c.json 20/20, 0 FP and fresh set deid-l19c-fresh.json 15/15, 1 FP, both in tests/deid-golden.test.ts; library spans at most 82, 77 apart from month-year citation dates)
 npm run eval:board             # 42/42 identifiers, 41/41 procedure words (set 1; set 2 34/34, 40/40; set 3 56/56, 47/47 in tests/board-golden.test.ts)
 npm run eval:first-detail      # E-33h, W-03c/d/f: board rules 11/21 normal lines every field right (tuned); add -- --replay <saved.json> to score with the case builder (17/21 before W-03c/d/f)
 # negation set (E-06o): tests/negation-golden.test.ts, 24 of 24 all fields (tuned; first run 6 of 24; one answer changed by E-06p)
 # negation held-out set (E-06p): tests/fixtures/negation-heldout.json, 24 of 24 (tuned; first run 6 of 24)
 # plan-form fill (W-07): tests/plan-form-golden.test.ts, set 1 16/16, held-out 9/12 (first run 8/12), held-out 2 15/16 (first run 13/16)
-npm run readability            # W-14: 652 pages, 13379 blocks, 0 over 40 words (the test fails on any); Y-05 FK grade all 10.6
+npm run readability            # W-14: 657 pages, 13453 blocks, 0 over 40 words (the test fails on any); grade level quick 10.7, glance 9.6 (run 125)
 # Y-05 lines (repo root, after export; slow, run in the background): node scripts/line-audit.js expo/dist <blocks.json from npm run readability -- --json> <out.json>  # 643 pages: 5,009 of 13,338 over 2 lines
 cd ..
-python3 scripts/ledger.py summary   # 551 / 806 (run 124)
+python3 scripts/ledger.py summary   # 555 / 808 (run 125)
 python3 scripts/ledger.py check     # exit 0
 python3 -B scripts/test_testflight.py # 8 offline helper tests
 python3 scripts/pg-migration-check.py   # all checks passed (16; throwaway local Postgres 16, touches no project)
