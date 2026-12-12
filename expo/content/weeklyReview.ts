@@ -8,7 +8,12 @@
  * the batch logic does. Pure functions over the stores; no clinical content.
  */
 import { AcgmeCase, caseProblems } from "./acgme/caseModel";
-import { readyToFile } from "./acgme/batch";
+import {
+  readyToFile,
+  requiredReviews,
+  needsReview,
+  type Reviews,
+} from "./acgme/batch";
 import { FilingState } from "./acgme/filingStatus";
 import { PaceRow } from "./acgme/pace";
 import { GasCase } from "./caseWorkspace";
@@ -59,6 +64,7 @@ const localDay = (iso: string) => {
 export function notFiled(
   log: AcgmeCase[],
   filing: Record<string, FilingState>,
+  reviews?: Reviews,
 ): NotFiled {
   let ready = 0,
     submitted = 0,
@@ -67,7 +73,7 @@ export function notFiled(
     const s = filing[c.caseId]?.status ?? "ready";
     if (s === "filed" || s === "changed") continue;
     if (s === "submitted") submitted++;
-    else if (caseProblems(c).length) incomplete++;
+    else if (needsReview(c, reviews) || caseProblems(c).length) incomplete++;
     else ready++;
   }
   return {
@@ -118,7 +124,8 @@ export function weeklyReview(
     return { date, n: log.filter((c) => c.date === date).length };
   });
   const horizon = addDays(today, 7);
-  const ready = readyToFile(log, filing);
+  const reviews = requiredReviews(workspace);
+  const ready = readyToFile(log, filing, reviews);
   return {
     week: { start, end },
     logged: log.filter((c) => inRange(c, start, end)).length,
@@ -133,7 +140,7 @@ export function weeklyReview(
     readyToFile: ready.length,
     firstReady: ready[0]?.caseId ?? null,
     filedThisWeek: filedBetween(filing, start, end),
-    notFiled: notFiled(log, filing),
+    notFiled: notFiled(log, filing, reviews),
     behind: (pace ?? [])
       .filter((p) => p.status === "behind")
       .slice(0, 5)

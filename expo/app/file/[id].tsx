@@ -1,3 +1,4 @@
+import { useFilingReviews } from "../../features/filing/useFilingReviews";
 /**
  * D-22, D-31, W-10 (D-13, D-49, D-57; ADR-001 §3): file one logged case on ACGME from inside Gas. ACGME's page opens
  * in a tab the resident can show or hide; the first time, the resident signs in there and tells Gas which page is the
@@ -93,6 +94,7 @@ function FilingSession({ id }: { id: string }) {
   const { data: cases, loaded, error } = useStore(acgmeCaseStore);
   const { data: states } = useStore(filingStore);
   const { data: learned } = useStore(acgmeSiteStore);
+  const reviews = useFilingReviews();
   const tab = useRef<AcgmeTabHandle>(null);
   // L-22: nonces handed to injected scripts that have not replied yet. Kept in a ref so a reply arriving before the
   // next render is still matched.
@@ -138,6 +140,27 @@ function FilingSession({ id }: { id: string }) {
         <Button title="Open Log" onPress={() => router.replace("/log")} />
       </Screen>
     );
+  const preparation = reviews?.get(c.caseId);
+  if (flow.step !== "submitted" && flow.step !== "filed") {
+    if (!reviews)
+      return (
+        <Screen title="Checking preparation" back>
+          <StoreHealth />
+        </Screen>
+      );
+    if (preparation)
+      return (
+        <Screen title="Review before filing" back>
+          <Notice>
+            Confirm the unanswered details in your preparation first.
+          </Notice>
+          <Button
+            title="Review preparation"
+            onPress={() => router.replace(`/case/${preparation}`)}
+          />
+        </Screen>
+      );
+  }
   const site = siteWith(learned);
   const ctx = { map: fieldMap, c, intended, learned, now: new Date() };
   const fields = copyFields(intended);
@@ -200,7 +223,9 @@ function FilingSession({ id }: { id: string }) {
   const path = candidatePath(url);
   const onEntry = canInjectFill(url, site, "entry");
   const onList = canInjectFill(url, site, "list");
-  const next = readyToFile(cases, states).filter((x) => x.caseId !== c.caseId);
+  const next = (reviews ? readyToFile(cases, states, reviews) : []).filter(
+    (x) => x.caseId !== c.caseId,
+  );
 
   const submit = () => {
     if (!flow.card || sending.current || !tab.current) return;

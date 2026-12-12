@@ -1,4 +1,7 @@
 /** D-55, W-17–W-21: the case-first middle tab and logging from the case (synthetic data only). */
+import { readyToFile, requiredReviews } from "../content/acgme/batch";
+import { filingReminder } from "../content/acgme/filingReminder";
+import { weeklyReview } from "../content/weeklyReview";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -320,4 +323,33 @@ test("W-22a: overlapping log actions and later answers preserve unrelated edits"
   assert.deepEqual(openRequiredAsks(workspace.snapshot().data[0]), [
     "Patient age band",
   ]);
+});
+
+test("W-22b: placeholders never make an unanswered preparation ready, even between writes", () => {
+  const c = mk("lap chole", "2026-12-09", "review");
+  c.draft = {
+    ...(c.draft as ProcedureCase),
+    attending: "Attending A",
+    anesthesia: ["General"],
+  };
+  const result = logCases([c], [], [c.id], now);
+  assert.deepEqual(caseProblems(result.log[0]), []);
+  const first = answerAsk(result.cases[0], "asa", "3", now);
+  for (const x of [c, result.cases[0], first]) {
+    const reviews = requiredReviews([x]);
+    assert.equal(reviews.get(c.draft.caseId), c.id);
+    assert.deepEqual(readyToFile(result.log, {}, reviews), []);
+    assert.equal(filingReminder(result.log, {}, reviews), null);
+    const r = weeklyReview(result.log, [x], null, "2026-12-09");
+    assert.equal(r.notFiled.incomplete, 1);
+    assert.equal(r.notFiled.ready, 0);
+    assert.equal(r.firstReady, null);
+  }
+  const done = answerAsk(first, "ageBand", "≥65 years", now);
+  const log = [done.draft];
+  assert.equal(
+    weeklyReview(log, [done], null, "2026-12-09").firstReady,
+    c.draft.caseId,
+  );
+  assert.equal(filingReminder(log, {}, requiredReviews([done]))?.ready, 1);
 });

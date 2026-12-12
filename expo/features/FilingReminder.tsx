@@ -1,3 +1,4 @@
+import { useFilingReviews } from "./filing/useFilingReviews";
 /**
  * W-10 (D-49): the weekly reminder to file, only when cases wait. The schedule is rebuilt from the case log and the
  * filing states whenever either changes: one local notification for the coming Sunday 18:00, none when nothing is
@@ -107,12 +108,20 @@ export function useFilingReminder() {
   useShiftReminder();
   const router = useRouter();
   const { data: cases, loaded } = useStore(acgmeCaseStore);
-  const { data: states, loaded: statesLoaded } = useStore(filingStore);
+  const reviews = useFilingReviews();
+  const {
+    data: states,
+    loaded: statesLoaded,
+    error: statesError,
+  } = useStore(filingStore);
   const { data: setting, loaded: settingLoaded } =
     useStore(filingReminderStore);
   const { data: prefs, loaded: roleLoaded } = useStore(preferencesStore);
   const { acgme } = logView(prefs.role);
-  const reminder = acgme ? filingReminder(cases, states) : null;
+  const reminder =
+    acgme && reviews && statesLoaded && !statesError
+      ? filingReminder(cases, states, reviews)
+      : null;
   const key = reminder ? `${reminder.ready}:${reminder.firstCaseId}` : "none";
   React.useEffect(() => {
     if (!loaded || !statesLoaded || !settingLoaded || !roleLoaded) return;
@@ -147,13 +156,25 @@ export function useFilingReminder() {
 export function ReadyToFileCard() {
   const router = useRouter();
   const { data: cases } = useStore(acgmeCaseStore);
-  const { data: states } = useStore(filingStore);
+  const reviews = useFilingReviews();
+  const {
+    data: states,
+    loaded: statesLoaded,
+    error: statesError,
+  } = useStore(filingStore);
   const { data: setting } = useStore(filingReminderStore);
   const [note, setNote] = React.useState<string>();
   const { data: prefs, loaded } = useStore(preferencesStore);
   const reminder =
-    loaded && logView(prefs.role).acgme ? filingReminder(cases, states) : null;
-  if (!reminder || !showOnToday(cases, states, new Date())) return null;
+    loaded &&
+    logView(prefs.role).acgme &&
+    reviews &&
+    statesLoaded &&
+    !statesError
+      ? filingReminder(cases, states, reviews)
+      : null;
+  if (!reminder || !reviews || !showOnToday(cases, states, new Date(), reviews))
+    return null;
   const turnOn = async () => {
     const asked = await Notifications.requestPermissionsAsync().catch(
       () => null,

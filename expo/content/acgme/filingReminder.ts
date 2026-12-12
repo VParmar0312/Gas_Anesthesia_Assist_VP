@@ -5,7 +5,7 @@
  */
 import { AcgmeCase } from "./caseModel";
 import { FilingState } from "./filingStatus";
-import { readyToFile } from "./batch";
+import { readyToFile, type Reviews } from "./batch";
 import { isShiftHour, type ShiftHour, SHIFT_ROUTE } from "../shiftReminder";
 
 /** Sunday at 18:00 on the phone's clock: the end of most residents' week, outside OR hours. */
@@ -26,8 +26,9 @@ export type Reminder = {
 export function filingReminder(
   cases: AcgmeCase[],
   states: Record<string, FilingState>,
+  reviews?: Reviews,
 ): Reminder | null {
-  const ready = readyToFile(cases, states);
+  const ready = readyToFile(cases, states, reviews);
   if (!ready.length) return null;
   const n = ready.length;
   return {
@@ -55,8 +56,9 @@ export function showOnToday(
   cases: AcgmeCase[],
   states: Record<string, FilingState>,
   now: Date,
+  reviews?: Reviews,
 ): boolean {
-  const ready = readyToFile(cases, states);
+  const ready = readyToFile(cases, states, reviews);
   if (!ready.length) return false;
   return (
     now.getDay() === REMINDER_TIME.weekday ||

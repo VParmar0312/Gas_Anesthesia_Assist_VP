@@ -1,3 +1,4 @@
+import { useFilingReviews } from "./filing/useFilingReviews";
 /**
  * D-05 two-tap case entry (with D-06 "counts toward", D-07 starter templates, D-08 same as last case).
  * Tap 1: "Same as last case" or a template builds a draft. Tap 2: "Save case" on the confirm card.
@@ -95,6 +96,7 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
   const [editing, setEditing] = useState<AcgmeCase | null>(null);
   const [saved, setSaved] = useState<AcgmeCase | null>(null);
   const router = useRouter();
+  const reviews = useFilingReviews();
   const filing = useStore(filingStore);
   // A local save still deserves a receipt when filing storage is unavailable.
   const currentReceipt = saved && cases.includes(saved);
@@ -102,7 +104,8 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
     currentReceipt &&
     filing.loaded &&
     !filing.error &&
-    readyToFile([saved], filing.data).length === 1;
+    reviews &&
+    readyToFile([saved], filing.data, reviews).length === 1;
   const [failure, setFailure] = useState("");
   const today = localDate();
   const last = mostRecent(cases);

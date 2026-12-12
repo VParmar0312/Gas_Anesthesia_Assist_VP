@@ -7,10 +7,27 @@
 import { AcgmeCase, caseProblems, needsConfirming } from "./caseModel";
 import { FilingState } from "./filingStatus";
 
+import { type GasCase, openRequiredAsks } from "../caseWorkspace";
+
+// Do not rely on loggedAt. The log can reach disk just before the workspace
+// marker. Even then, plausible ASA and age defaults still need confirmation.
+export type Reviews = ReadonlyMap<string, string>;
+export function requiredReviews(workspace: GasCase[]): Reviews {
+  const result = new Map<string, string>();
+  for (const c of workspace)
+    if (openRequiredAsks(c).length) result.set(c.draft.caseId, c.id);
+  return result;
+}
+
+export function needsReview(c: AcgmeCase, reviews?: Reviews) {
+  return needsConfirming(c).length > 0 || !!reviews?.has(c.caseId);
+}
+
 /** Ready to file: complete, and not submitted, filed or changed since filing; oldest first, then save order. */
 export function readyToFile(
   cases: AcgmeCase[],
   states: Record<string, FilingState>,
+  reviews?: Reviews,
 ): AcgmeCase[] {
   return cases
     .map((c, i) => ({ c, i }))
@@ -18,7 +35,7 @@ export function readyToFile(
       const s = states[c.caseId]?.status ?? "ready";
       return (
         (s === "ready" || s === "draft") &&
-        !needsConfirming(c).length &&
+        !needsReview(c, reviews) &&
         caseProblems(c).length === 0
       );
     })

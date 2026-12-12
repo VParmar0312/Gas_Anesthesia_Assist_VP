@@ -1,3 +1,4 @@
+import { useFilingReviews } from "./filing/useFilingReviews";
 import { usePagedCount } from "../components/ui/usePagedCount";
 /**
  * D-14: the resident's ACGME-shaped cases, newest first, each deletable to a 30-day trash with an immediate Undo;
@@ -30,7 +31,9 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
   const filing = useStore(filingStore);
   const router = useRouter();
   // W-10 (D-49): every complete case not yet submitted or filed, oldest first.
-  const ready = readyToFile(cases.data, filing.data);
+  const reviews = useFilingReviews();
+  const available = reviews && filing.loaded && !filing.error;
+  const ready = available ? readyToFile(cases.data, filing.data, reviews) : [];
   const [removed, setRemoved] = useState<string | null>(null);
   const [show, setShow] = useState<CaseFilter>("All");
   const now = new Date();
@@ -110,7 +113,7 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
             >{`${c.site || "Site not set"} · ${c.attending || "Attending not set"}`}</Txt>
             {(() => {
               const st = filing.data[c.caseId]?.status;
-              if (!acgme) return null;
+              if (!acgme || !available) return null;
               if (st === "changed")
                 return (
                   <Txt muted>
@@ -122,6 +125,14 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
                   <Txt muted size={13}>
                     Filed on ACGME
                   </Txt>
+                );
+              const preparation = reviews.get(c.caseId);
+              if (st !== "submitted" && preparation)
+                return (
+                  <Button
+                    title={`Finish ${c.caseId} in preparation`}
+                    onPress={() => router.push(`/case/${preparation}`)}
+                  />
                 );
               if (st !== "submitted" && c.reconcile?.length)
                 return (

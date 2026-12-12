@@ -38,7 +38,11 @@ export default function WeeklyReviewScreen() {
     loaded: workspaceLoaded,
     error: workspaceError,
   } = useStore(workspaceStore);
-  const { data: filing } = useStore(filingStore);
+  const {
+    data: filing,
+    loaded: filingLoaded,
+    error: filingError,
+  } = useStore(filingStore);
   const { acgme } = logView(prefs.role);
   const today = localDate();
   const residency: Residency | null = prefs.residencyStart
@@ -103,7 +107,11 @@ export default function WeeklyReviewScreen() {
         </View>
       </Card>
 
-      {acgme ? (
+      {acgme &&
+      workspaceLoaded &&
+      !workspaceError &&
+      filingLoaded &&
+      !filingError ? (
         <Card>
           <Heading>{`Logged but not filed: ${r.notFiled.total}`}</Heading>
           <Txt>{`Filed on ACGME this week: ${r.filedThisWeek}`}</Txt>
@@ -112,7 +120,7 @@ export default function WeeklyReviewScreen() {
             <Txt>{`Submitted, waiting to show on your ACGME list: ${r.notFiled.submitted}`}</Txt>
           ) : null}
           {r.notFiled.incomplete ? (
-            <Txt>{`Missing a field ACGME needs: ${r.notFiled.incomplete} (under To finish)`}</Txt>
+            <Txt>{`Still to complete or confirm: ${r.notFiled.incomplete} (under To finish)`}</Txt>
           ) : null}
           {changed ? (
             <Txt>{`Changed in Gas after filing: ${changed}. Change these on ACGME yourself.`}</Txt>
