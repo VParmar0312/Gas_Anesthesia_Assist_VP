@@ -33,7 +33,8 @@ import { setupEntries } from "../../../content/setupEntries";
 import {
   CHECKOUT_MODES,
   CHECKOUT_SOURCES,
-  checkoutFor,
+  checkoutSession,
+  resetCaseCheckout,
   type CheckoutMode,
 } from "../../../content/machineCheckout";
 const GENERAL = "General only";
@@ -51,7 +52,11 @@ export default function Preparation() {
   const typeItems = room ? caseTypeItems(room.id) : [];
   const stale =
     new Date(s.startedAt).toDateString() !== new Date().toDateString();
-  const checkout = checkoutFor(mode);
+  const checkout = checkoutSession(mode);
+  const [confirmNext, setConfirmNext] = useState(false);
+  const completed = checkout.filter((item) =>
+    s.checked.includes(item.id),
+  ).length;
   const all = [
     ...items,
     ...checkout.map((i) => [i.id, i.task]),
@@ -135,12 +140,50 @@ export default function Preparation() {
           label="Checkout for"
           options={CHECKOUT_MODES.map((m) => m.label)}
           value={CHECKOUT_MODES.find((m) => m.id === mode)?.label ?? ""}
-          onChange={(label) =>
+          onChange={(label) => {
+            setConfirmNext(false);
             setMode(
               CHECKOUT_MODES.find((m) => m.label === label)?.id ?? "daily",
-            )
-          }
+            );
+          }}
         />
+        <Txt
+          bold
+        >{`${mode === "case" ? "Before this case" : "Daily checkout"} · ${completed} of ${checkout.length} checked`}</Txt>
+        {mode === "case" && (
+          <>
+            <Txt muted>
+              Start the next case to clear these checks. Daily checks and room
+              items stay as they are.
+            </Txt>
+            {confirmNext && loaded && !stale && !error ? (
+              <>
+                <AsyncButton
+                  title="Clear these checks for the next case"
+                  action={async () => {
+                    await checklistStore.update((v) => ({
+                      ...v,
+                      checked: resetCaseCheckout(v.checked),
+                    }));
+                    setConfirmNext(false);
+                  }}
+                />
+                <Button
+                  subtle
+                  title="Keep these checks"
+                  onPress={() => setConfirmNext(false)}
+                />
+              </>
+            ) : (
+              <Button
+                subtle
+                title="Start the next case"
+                disabled={!completed || !loaded || stale || !!error}
+                onPress={() => setConfirmNext(true)}
+              />
+            )}
+          </>
+        )}
         {checkout.map((i) => (
           <React.Fragment key={i.id}>
             <Check

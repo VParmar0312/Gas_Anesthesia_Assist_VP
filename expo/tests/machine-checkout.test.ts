@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import {
   CHECKOUT_SOURCES,
   checkoutFor,
+  checkoutSession,
+  resetCaseCheckout,
   checkoutItems,
 } from "../content/machineCheckout";
 import { sources } from "../content/sources";
@@ -52,4 +54,17 @@ test("J-K07: cited, short and findable", () => {
   }
   for (const q of ["machine checkout", "leak test"])
     assert.equal(searchEntries(catalog, q, "all")[0]?.id, "preflight", q);
+});
+
+test("J-K07a: daily marks never complete the next case or get erased by a case reset", () => {
+  const daily = checkoutSession("daily").map((i) => i.id);
+  const each = checkoutSession("case").map((i) => i.id);
+  assert.equal(each.length, 8);
+  assert.deepEqual(
+    daily,
+    checkoutFor("daily").map((i) => i.id),
+  );
+  assert.ok(each.every((id) => !daily.includes(id)));
+  const other = [...daily, "custom-0", "room"];
+  assert.deepEqual(resetCaseCheckout([...other, ...each]), other);
 });

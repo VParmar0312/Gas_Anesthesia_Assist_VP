@@ -4,7 +4,8 @@
 // The ASA guideline is a template for a department's own checkout: the machine's manual and local policy come first,
 // which is why the screen says so above the list.
 
-export type CheckoutWho = "Provider" | "Provider and technician" | "Provider or technician";
+export type CheckoutWho =
+  "Provider" | "Provider and technician" | "Provider or technician";
 
 export interface CheckoutItem {
   id: string;
@@ -153,4 +154,15 @@ export function checkoutFor(mode: CheckoutMode): CheckoutItem[] {
   return mode === "daily"
     ? checkoutItems
     : checkoutItems.filter((i) => i.eachCase);
+}
+
+/** Daily keys predate the split. A new case must never inherit those marks. */
+export const checkoutSession = (mode: CheckoutMode) =>
+  checkoutFor(mode).map((item) =>
+    mode === "daily" ? item : { ...item, id: "case-" + item.id },
+  );
+
+export function resetCaseCheckout(checked: string[]) {
+  const keys = new Set(checkoutSession("case").map((item) => item.id));
+  return checked.filter((key) => !keys.has(key));
 }

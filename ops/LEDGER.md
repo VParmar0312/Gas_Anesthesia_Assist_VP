@@ -21,7 +21,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | G. Calculators | 44 | 46 | In progress; 1 blocked |
 | H. Regional anesthesia atlas | 39 | 49 | In progress |
 | I. Program director side | 0 | 20 | Not started |
-| J. Knowledge features from textbook mining | 10 | 40 | In progress |
+| J. Knowledge features from textbook mining | 11 | 40 | In progress |
 | M. Case setup reference (Jaffe first) | 72 | 77 | In progress |
 | N. Guideline watch and content updates | 0 | 14 | Not started |
 | V. Verification of v1 content against the textbooks | 98 | 102 | In progress |
@@ -579,7 +579,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 |---|---|---|---|
 | J-K15 Malignant hyperthermia reference with dantrolene formulation arithmeti | done | G-35 commit 9233d51 (dantroleneBolus, both formulations, tests/calculations.test.ts); content/crises.ts mh card; content/drugChecks.ts Dantrolene (mm7-ch52) | ICE 7.7; 2 chapter rows in FEATURE-MINING; reference only, no time-critical directive (GAS2-10) Covered by G-35, the OR-tab MH crisis card and the dantrolene drug check, found in the 119th run; reference only as GAS2-10 asks |
 | J-K07 Daily machine checkout checklist | done | commit b724e18; expo/content/machineCheckout.ts; app/(tabs)/today/preflight.tsx machine checkout panel; tests/machine-checkout.test.ts (4); web walk 23 checks daily, 16 before each case, 0 page errors | ICE 7.0; 4 chapter rows in FEATURE-MINING Ehrenwerth 2e ch 32 Table 32-1 (2008 ASA PAC), source ehrenwerth2-ch32; the machine manual and department checklist named first |
-| J-K07a Separate daily and each-case machine checks and progress | todo |  | Run 121, owner’s 2.0 plan and pickup review |
+| J-K07a Separate daily and each-case machine checks and progress | done | tests/machine-checkout.test.ts 5 passed, preflight.tsx | Run 121, owner’s 2.0 plan and pickup review Separate completion keys and explicit next-case reset. Legacy marks remain daily only. No checklist text changed. |
 | J-K30e Airway prefill: test contradictory cm readings and omitted units after the 120th run | todo |  | Run 121, owner’s 2.0 plan and pickup review |
 | J-K30 Airway plan | done | commit 12d8ac0; expo/content/airwayPlan.ts; tests/airway-plan.test.ts (4); sources das-2015, asa-airway-2022 | ICE 7.0; 9 chapter rows in FEATURE-MINING Library part (DAS 2015 Plans A–D, view grading, VL). Exam fields and the interactive builder split to J-K30b |
 | J-K30b Airway plan builder: exam fields and a per-case Plan A–D form | done | commit 9749982; expo/utils/airwayRisk.ts; tool airway-assessment in content/tools.ts; content/caseRisk.ts caseAirway; tests/airway-assessment.test.ts (5) | Split from J-K30 (119th run): the library page is done; this row adds the bedside exam fields and an interactive per-case plan, sourced to Barash 9e ch 28 (exam thresholds still to read: segment 2282_) and DAS 2015 Barash 9e ch 28 Tables 28-7 and 28-8B read in full (segment 2282_). Per-case Plan A–D choices split to J-K30d |
