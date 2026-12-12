@@ -18,8 +18,8 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Last pushed commit | git log -1 origin/codex/gas-121 |
 | Last reviewed commit | 908ccad |
 | Starting checks | 970 tests expected. Local generated Expo router types caused one lint warning (B-06k). |
-| Row in hand | W-23 |
-| Next step | Illustrated case board. Then W-22 logging, E-33j staff list. |
+| Row in hand | W-22 |
+| Next step | Make logging retryable and date-specific. Then checkout and staff minimization. |
 | Uncommitted intentions | none |
 | Owner items waiting | gas-dev deploy and signed TestFlight check. J-K33a and X-10 remain owner choices. |
 | Do not touch | gas-prod; `apps.acgme.org`; the bundle ID; v1 content without a cited Corrections row |

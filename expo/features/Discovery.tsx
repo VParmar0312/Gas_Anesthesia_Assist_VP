@@ -282,7 +282,11 @@ function SearchPage({
       }
     >
       {lead}
-      <SearchField value={query} onChange={setQuery} />
+      <SearchField
+        value={query}
+        onChange={setQuery}
+        placeholder={kind === "procedure" ? "Search procedures…" : undefined}
+      />
       {!locked && !query && searches.length > 0 && (
         <>
           <Txt muted size={13}>

@@ -28,7 +28,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | R. Continuous improvement loop | 1 | 4 | In progress |
 | K. Further ideation (evaluate and rank) | 1 | 30 | In progress |
 | L. Hardening and release | 12 | 33 | In progress; 1 blocked |
-| W. Case workspace: one case from the first detail to filed | 27 | 37 | In progress |
+| W. Case workspace: one case from the first detail to filed | 28 | 37 | In progress |
 | Y. Design audit and overhaul | 25 | 42 | In progress |
 | Z. Final comprehensive review (Claude Fable) | 1 | 4 | In progress |
 | P. Plugin-assisted audits (Claude Code plugins) | 2 | 9 | In progress; 1 blocked |
@@ -863,7 +863,7 @@ to-do, calculators, attending preferences, plan, ACGME entry, filing) and learne
 | W-21 Drugs and reading for this case on the case page | done | commit 2b446ee; features/CaseWorkspace.tsx CaseDrugsAndReading; content/caseNow.ts caseDrugs, caseReading; tests/case-now.test.ts W-21 x2; web walk: lap chole shows 'Blocks, tools and reading for this case' | D-55: the matched setups' related library entries (drugs, physiology, blocks, crisis) as one-tap links, Gas's own pages only, no model text Drugs matched as whole words (title and brand names of 4+ letters) against Gas's drug pages; reading from the setups' related links; no model text |
 | W-22 Consistent filing status, outstanding questions and date-specific batch logging | todo |  | Run 121, owner’s 2.0 plan and pickup review |
 | W-22a Recover an interrupted workspace-to-log save without duplicate or lost entries | todo |  | Run 121, owner’s 2.0 plan and pickup review |
-| W-23 Illustrated Plan board, dates, progress and direct case access | todo |  | Run 121, owner’s 2.0 plan and pickup review |
+| W-23 Illustrated Plan board, dates, progress and direct case access | done | app/(tabs)/plan.tsx, components/ui/PlanArt.tsx, today-cases.test.ts | Run 121, owner’s 2.0 plan and pickup review Run 121. Five groups, checklist progress, all input paths, reduced motion. Subtitle restored after consistency test. |
 | W-24 Student personal workflows across tabs and reminders | todo |  | Run 121, owner’s 2.0 plan and pickup review |
 | W-03b "Dr. Name" in the first input becomes the attending instead of being removed | done | commit bf38ab3; tests/board.test.ts "W-03b" | D-19 (98th run, found in the W-17 walk): Start a case with "lap chole Dr. Okafor" removes "Dr. Okafor" as a possible identifier and leaves the attending blank, so the case owes Attending; "0730 TKA spinal Okafor" (the screen's own example) keeps "Okafor" in the private label and also leaves the attending blank. A title (Dr., attending) marks staff, not a patient (ADR-002 §4 allows staff names); needs de-identifier tests so a patient name after "Dr." on a board line is still never kept Dr./attending + name becomes the attending unless a patient cue precedes it; eval:board 42/42 removed, 41/41 kept, 0/30 procedure words lost |
 | W-03c Board rules: "adductor canal catheter" (and other "catheter" blocks) count as a continuous block, not single shot | done | commit 649d34b; expo/content/acgme/board.ts BLOCK_CATHETER; tests/board.test.ts "W-03c" | D-19, found by E-33h (117th run): first-detail-golden #18 "ACL recon adductor canal catheter, GA" reads as Peripheral nerve block, single shot; the line says catheter. Fix the anesthesia hint in expo/content/acgme/board.ts with a test; re-run npm run eval:board and eval:first-detail first-detail-golden anesthesia 21/24 to 22/24 (board rules alone); eval:board 42/41 and eval:plans 49/52 unchanged |

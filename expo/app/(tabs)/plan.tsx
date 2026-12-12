@@ -1,49 +1,196 @@
-import React from "react";
-import { useRouter } from "expo-router";
+import React, { useState } from "react";
+import {
+  AppState,
+  Pressable,
+  Text,
+  View,
+  useWindowDimensions,
+} from "react-native";
+import { useFocusEffect, useRouter } from "expo-router";
 import Discovery from "../../features/Discovery";
-import { Button } from "../../components/ui";
+import { Appear, Button, Heading, Txt, useTheme } from "../../components/ui";
+import { ChevronRight } from "../../components/ui/icons";
+import PlanArt from "../../components/ui/PlanArt";
+import { Progress } from "../../components/ui/clinical";
+import { usePagedCount } from "../../components/ui/usePagedCount";
 import { useStore, workspaceStore } from "../../services/data";
-
 import { Private } from "../../features/AppLock";
+import { localDate } from "../../features/QuickLog";
+import { planGroups } from "../../content/todayCases";
+
+type Day = keyof ReturnType<typeof planGroups>;
+function Preparations() {
+  const router = useRouter(),
+    t = useTheme();
+  const { data: cases } = useStore(workspaceStore);
+  const [today, setToday] = useState(() => localDate());
+  useFocusEffect(
+    React.useCallback(() => {
+      const refresh = () => setToday(localDate());
+      refresh();
+      const sub = AppState.addEventListener("change", refresh);
+      const timer = setInterval(refresh, 60000);
+      return () => {
+        sub.remove();
+        clearInterval(timer);
+      };
+    }, []),
+  );
+  const groups = React.useMemo(() => planGroups(cases, today), [cases, today]);
+  const [choice, setChoice] = useState<Day>();
+  const days = (Object.keys(groups) as Day[]).filter(
+    (day) => groups[day].length,
+  );
+  const day = choice && groups[choice].length ? choice : days[0];
+  const [shown, more] = usePagedCount(today + day, 3);
+  if (!day) return null;
+  const rows = groups[day];
+  return (
+    <>
+      <Heading>Your plans</Heading>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+        {days.map((d) => (
+          <Button
+            key={d}
+            title={`${d} (${groups[d].length})`}
+            subtle
+            selected={day === d}
+            onPress={() => setChoice(d)}
+          />
+        ))}
+      </View>
+      <Appear key={day}>
+        <View style={{ gap: 8 }}>
+          {rows.slice(0, shown).map((c) => {
+            const done = c.checklist.filter((i) => i.done).length;
+            const title = c.draft.procedure || "Case";
+            const total = c.checklist.length;
+            const date = new Date(
+              c.draft.date + "T12:00:00",
+            ).toLocaleDateString(undefined, {
+              weekday: "short",
+              month: "short",
+              day: "numeric",
+              ...(today.slice(0, 4) !== c.draft.date.slice(0, 4)
+                ? { year: "numeric" }
+                : {}),
+            });
+            return (
+              <Pressable
+                key={c.id}
+                accessibilityRole="button"
+                accessibilityLabel={`${title}, ${date}, ${c.draft.caseId}, ${total ? done + " of " + total + " tasks done" : "No checklist yet"}`}
+                onPress={() => router.push(`/case/${c.id}`)}
+                style={({ pressed }) => ({
+                  padding: 16,
+                  gap: 12,
+                  borderRadius: 22,
+                  backgroundColor: pressed ? t.raised : t.surface,
+                  borderWidth: 1,
+                  borderColor: t.line,
+                })}
+              >
+                <View
+                  style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
+                >
+                  <View style={{ flex: 1, gap: 4 }}>
+                    <Txt size={13} muted>
+                      {date} · {c.draft.caseId}
+                    </Txt>
+                    <Txt bold size={17}>
+                      {title}
+                    </Txt>
+                  </View>
+                  <ChevronRight color={t.accent} size={20} />
+                </View>
+                {total ? (
+                  <Progress
+                    label={done === total ? "Checklist complete" : "Checklist"}
+                    value={done}
+                    total={total}
+                  />
+                ) : (
+                  <Txt muted size={15}>
+                    No checklist yet
+                  </Txt>
+                )}
+              </Pressable>
+            );
+          })}
+          {rows.length > shown && (
+            <Button
+              subtle
+              title={`Show more plans (${shown} of ${rows.length} shown)`}
+              onPress={more}
+            />
+          )}
+        </View>
+      </Appear>
+    </>
+  );
+}
 
 export default function Prepare() {
-  const router = useRouter();
-  const { data: cases } = useStore(workspaceStore);
+  const router = useRouter(),
+    t = useTheme();
+  const { fontScale, width } = useWindowDimensions();
   return (
     <Discovery
       initialKind="procedure"
       title="Plan"
       lead={
         <>
-          <Button
-            title="Start a case"
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Start a case"
+            accessibilityHint="Enter a procedure or a few details."
             onPress={() => router.push("/case/new")}
-          />
-          <Private>
-            {cases.map((c) => (
-              <Button
-                key={c.id}
-                subtle
-                title={`${c.draft.date} · ${c.draft.procedure ?? "Case"} · ${c.checklist.filter((i) => i.done).length}/${c.checklist.length}`}
-                onPress={() => router.push(`/case/${c.id}`)}
-              />
-            ))}
-          </Private>
+            style={({ pressed }) => ({
+              backgroundColor: t.hero,
+              borderRadius: 22,
+              padding: 16,
+              flexDirection: "row",
+              gap: 8,
+              alignItems: "center",
+              opacity: pressed ? 0.85 : 1,
+            })}
+          >
+            <View style={{ flex: 1, gap: 8 }}>
+              <Text
+                style={{ fontSize: 22, fontWeight: "700", color: t.onHero }}
+              >
+                Start a case ›
+              </Text>
+              <Text
+                style={{ fontSize: 15, lineHeight: 20, color: t.heroMuted }}
+              >
+                Begin with a procedure or a few details.
+              </Text>
+            </View>
+            {width >= 365 && fontScale <= 1.3 && <PlanArt />}
+          </Pressable>
           <Button
             title="Tonight's board"
-            subtle
             onPress={() => router.push("/board")}
           />
-          <Button
-            title="Paste a plan"
-            subtle
-            onPress={() => router.push("/paste-plan")}
-          />
-          <Button
-            title="Dictate a pre-chart"
-            subtle
-            onPress={() => router.push("/pre-chart")}
-          />
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+            <Button
+              title="Paste a plan"
+              fill
+              subtle
+              onPress={() => router.push("/paste-plan")}
+            />
+            <Button
+              title="Dictate a pre-chart"
+              fill
+              subtle
+              onPress={() => router.push("/pre-chart")}
+            />
+          </View>
+          <Private>
+            <Preparations />
+          </Private>
+          <Heading>Find a procedure</Heading>
         </>
       }
     />

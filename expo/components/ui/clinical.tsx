@@ -307,10 +307,12 @@ export function Progress({
   );
 }
 export function SearchField({
+  placeholder = "Search drugs, tools, labs…",
   value,
   onChange,
 }: {
   value: string;
+  placeholder?: string;
   onChange: (s: string) => void;
 }) {
   const t = useTheme();
@@ -330,7 +332,7 @@ export function SearchField({
       <Search color={t.muted} size={22} />
       <TextInput
         accessibilityLabel="Search names, aliases or topics"
-        placeholder="Search drugs, tools, labs…"
+        placeholder={placeholder}
         placeholderTextColor={t.muted}
         value={value}
         onChangeText={onChange}

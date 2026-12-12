@@ -1,7 +1,12 @@
 /** W-09: Today's case block (synthetic data only). */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { loggedThisWeek, toFinish, upcoming } from "../content/todayCases";
+import {
+  loggedThisWeek,
+  toFinish,
+  upcoming,
+  planGroups,
+} from "../content/todayCases";
 import { startFromText, toggleCaseItem } from "../content/caseWorkspace";
 import { checklistFor } from "../content/caseChecklists";
 import { checklistsForLabel } from "../content/boardChecklists";
@@ -97,5 +102,32 @@ test("W-09: the confirm card footer names what is still blank", () => {
   assert.equal(
     requiredStatus({ ...a, attending: "", site: " " }),
     "5 of 7 required fields set · site, attending still blank",
+  );
+});
+
+test("W-23: Plan keeps board order, crosses the year and shows each preparation only once", () => {
+  const date = "2026-12-31";
+  const c = mk("lap chole", date, "a");
+  const row = (id: string, date: string) => ({
+    ...c,
+    id,
+    draft: { ...c.draft, date },
+  });
+  const groups = planGroups(
+    [
+      c,
+      row("z", "2027-03-04"),
+      row("d", "2027-01-01"),
+      row("b", date),
+      row("c", "2026-12-29"),
+      row("e", "2027-01-10"),
+      { ...row("f", date), loggedAt: now.toISOString() },
+      { ...row("g", "2026-01-01"), filedAt: now.toISOString() },
+    ],
+    date,
+  );
+  assert.deepEqual(
+    Object.values(groups).map((group) => group.map((c) => c.id)),
+    [["a", "b"], ["d"], ["e", "z"], ["c"], ["f", "g"]],
   );
 });

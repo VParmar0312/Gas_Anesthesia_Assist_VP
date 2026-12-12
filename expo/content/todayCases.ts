@@ -73,3 +73,32 @@ export function loggedThisWeek(log: AcgmeCase[], today: string): number {
   const monday = addDays(today, -((d.getUTCDay() + 6) % 7));
   return log.filter((c) => c.date >= monday && c.date <= today).length;
 }
+
+/** W-23. One home per preparation, preserving board order within a day. */
+export function planGroups(cases: GasCase[], today: string) {
+  const tomorrow = addDays(today, 1);
+  const groups: Record<
+    "Today" | "Tomorrow" | "Later" | "Earlier" | "Logged",
+    GasCase[]
+  > = {
+    Today: [],
+    Tomorrow: [],
+    Later: [],
+    Earlier: [],
+    Logged: [],
+  };
+  for (const c of cases) {
+    const date = c.draft.date;
+    if (c.loggedAt || c.filedAt) groups.Logged.push(c);
+    else if (date === today) groups.Today.push(c);
+    else if (date === tomorrow) groups.Tomorrow.push(c);
+    else if (date < today) groups.Earlier.push(c);
+    else groups.Later.push(c);
+  }
+  const byDate = (a: GasCase, b: GasCase) =>
+    a.draft.date.localeCompare(b.draft.date);
+  groups.Later.sort(byDate);
+  for (const group of [groups.Earlier, groups.Logged])
+    group.sort((a, b) => byDate(b, a));
+  return groups;
+}
