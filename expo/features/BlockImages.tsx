@@ -11,10 +11,10 @@
  *
  * H-29: a Side choice mirrors every image on the page, and the full-screen view, left to right (utils/imageFlip.ts).
  */
+import { GuardedModal } from "./AppLock";
 import React, { createContext, useContext, useState } from "react";
 import {
   Image,
-  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -118,7 +118,8 @@ export function ZoomView({
         : `${labels}% labels`
     : "";
   return (
-    <Modal
+    <GuardedModal
+      accessibilityLabel={target.title}
       visible
       animationType={reduced ? "none" : "fade"}
       onRequestClose={onClose}
@@ -228,7 +229,7 @@ export function ZoomView({
           {CREDIT}
         </Text>
       </SafeAreaView>
-    </Modal>
+    </GuardedModal>
   );
 }
 

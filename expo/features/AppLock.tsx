@@ -6,8 +6,8 @@
  * iOS and Android only: the web preview has no lock.
  */
 import React from "react";
-import { AppState, Platform, StyleSheet, View } from "react-native";
-import { useRouter, useSegments } from "expo-router";
+import { AppState, Modal, Platform, StyleSheet, View } from "react-native";
+import { useIsFocused, useRouter, useSegments } from "expo-router";
 import * as LocalAuthentication from "expo-local-authentication";
 import { Button, Card, Choice, Heading, Txt, useTheme } from "../components/ui";
 import { LockSession } from "../services/lockSession";
@@ -127,6 +127,16 @@ export function useScreenCover() {
   const { locked, hidden } = useLock();
   return native && coverScreen(segments, locked, hidden);
 }
+/** Native modal windows can sit above AppLockCover. Keep their contents
+ * unmounted while covered and while the owning route is behind another one.
+ * Drafts and the user's place in the workflow belong to the parent screen. */
+export function GuardedModal(props: React.ComponentProps<typeof Modal>) {
+  const focused = useIsFocused();
+  const covered = useScreenCover();
+  if (!focused || covered) return null;
+  return <Modal {...props} />;
+}
+
 export function AppLockCover() {
   const t = useTheme();
   const router = useRouter();

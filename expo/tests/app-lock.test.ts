@@ -1,7 +1,7 @@
 /** B-14, L-20: app lock rules (content/appLock.ts). */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readdirSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import {
   coverScreen,
@@ -155,4 +155,29 @@ test("B-32a: cover every background snapshot but keep public tools open in front
     );
     assert.equal(coverScreen([top], false, false), false);
   }
+});
+
+test("B-14b: only the lock-aware host can present a native modal", () => {
+  const root = join(__dirname, "..");
+  const hosts: string[] = [];
+  function visit(folder: string) {
+    for (const item of readdirSync(join(root, folder), {
+      withFileTypes: true,
+    })) {
+      const file = join(folder, item.name);
+      if (item.isDirectory()) visit(file);
+      else if (
+        file.endsWith(".tsx") &&
+        /<Modal\b/.test(readFileSync(join(root, file), "utf8"))
+      )
+        hosts.push(file);
+    }
+  }
+  for (const name of ["app", "features", "components"]) visit(name);
+  assert.deepEqual(hosts, [join("features", "AppLock.tsx")]);
+  const host = readFileSync(join(root, hosts[0]), "utf8");
+  assert.match(
+    host,
+    /function GuardedModal[\s\S]*?useIsFocused\(\)[\s\S]*?useScreenCover\(\)[\s\S]*?if \(!focused \|\| covered\) return null;\s*return <Modal/,
+  );
 });

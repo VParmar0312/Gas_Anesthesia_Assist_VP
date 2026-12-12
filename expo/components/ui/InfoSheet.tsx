@@ -1,5 +1,6 @@
+import { GuardedModal } from "../../features/AppLock";
 import React, { type PropsWithChildren, useState } from "react";
-import { Modal, Platform, ScrollView, View } from "react-native";
+import { Platform, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button, Heading, useTheme } from "./index";
 import { useReducedMotion } from "./useReducedMotion";
@@ -18,7 +19,8 @@ export function InfoSheet({
     <>
       <Button subtle title={title} onPress={() => setOpen(true)} />
       {open ? (
-        <Modal
+        <GuardedModal
+          accessibilityLabel={title}
           visible
           presentationStyle="pageSheet"
           animationType={reduced ? "none" : "slide"}
@@ -52,7 +54,7 @@ export function InfoSheet({
               </View>
             </View>
           </SafeAreaView>
-        </Modal>
+        </GuardedModal>
       ) : null}
     </>
   );

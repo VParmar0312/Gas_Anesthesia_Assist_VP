@@ -18,8 +18,8 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Last pushed commit | git log -1 origin/codex/gas-v2-130 |
 | Last reviewed commit | b5cdf27 (Claude run 128. Codex continuing from fe2e5dc) |
 | Starting checks | 1053/1053 tests, 15/15 mock browser tests, 8/8 helper tests, audit 9 moderate in cloud |
-| Row in hand | W-09b/c. Final focus handling passed the repeated shortcut and cancellation replay. |
-| Next step | Checkpoint B-14b after the full test suite. Finish the device checklist and release audit. |
+| Row in hand | B-14b shared cover checks, B-15 and Y-11b remain open for iPhone. |
+| Next step | Check atlas files for hidden metadata before inventory refresh. Finish verification and the release record. |
 | Uncommitted intentions | none |
 | Owner items waiting | Signed build checks 265–275 plus 246–264 if skipped. Verify gas-dev prompt case-build-2026-12-12d. J-K33a, X-10, Y-16 and X-14 retain their defaults. |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |

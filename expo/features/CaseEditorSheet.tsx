@@ -2,7 +2,6 @@ import React, { type PropsWithChildren, useState } from "react";
 import {
   Keyboard,
   KeyboardAvoidingView,
-  Modal,
   Platform,
   ScrollView,
   Text,
@@ -10,12 +9,12 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useIsFocused, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { Button, Txt, useGlove, useTheme } from "../components/ui";
 import { useReducedMotion } from "../components/ui/useReducedMotion";
 import { metrics, radius, space } from "../constants/theme";
 import { editorLayout } from "../content/editorLayout";
-import { useScreenCover } from "./AppLock";
+import { GuardedModal } from "./AppLock";
 
 /** B-15b. A form with two explicit heights. Never dismiss a draft on a
  * backdrop tap. Keep the actual draft with its owner across lock and return. */
@@ -38,8 +37,6 @@ export function CaseEditorSheet({
   const theme = useTheme();
   const glove = useGlove();
   const reduced = useReducedMotion();
-  const focused = useIsFocused();
-  const covered = useScreenCover();
   const router = useRouter();
   const { fontScale, width, height } = useWindowDimensions();
   const [size, setSize] = useState({ width, height });
@@ -52,9 +49,6 @@ export function CaseEditorSheet({
     glove,
     expanded,
   );
-  // A native modal sits above the root AppLockCover. Remove it entirely
-  // before showing a lock, app-switcher snapshot or another route.
-  if (!focused || covered) return null;
   const cancel = () => {
     if (busy) return;
     Keyboard.dismiss();
@@ -139,7 +133,7 @@ export function CaseEditorSheet({
       </View>
     ) : null;
   return (
-    <Modal
+    <GuardedModal
       transparent
       visible
       accessibilityLabel={title}
@@ -244,6 +238,6 @@ export function CaseEditorSheet({
           </View>
         </KeyboardAvoidingView>
       </SafeAreaView>
-    </Modal>
+    </GuardedModal>
   );
 }
