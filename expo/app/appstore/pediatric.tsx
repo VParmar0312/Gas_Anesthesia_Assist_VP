@@ -144,13 +144,13 @@ export default function PediatricSetupScreen() {
 
           <SectionHeader title="Resuscitation" />
           <View style={styles.infoCard}>
-            <InfoRow label="Epinephrine (ACLS)" value={`${calculations.epiACLS} mg IV (0.01 mg/kg)`} color={Colors.emergency} />
+            <InfoRow label="Epinephrine (ACLS)" value={`${calculations.epiACLS} mg IV (0.01 mg/kg, max 1 mg)`} color={Colors.emergency} />
             <View style={styles.infoDivider} />
             <InfoRow label="Atropine" value={`${calculations.atropine} mg IV (min 0.1 mg)`} color={Colors.accent} />
             <View style={styles.infoDivider} />
             <InfoRow label="Fluid bolus" value={`${calculations.fluidBolus10}–${calculations.fluidBolus20} mL (10–20 mL/kg)`} color={Colors.blue} />
             <View style={styles.infoDivider} />
-            <InfoRow label="Defibrillation" value={`${calculations.defibInitial} J initial → ${calculations.defibSubsequent} J (2 J/kg → 4 J/kg)`} color={Colors.warning} />
+            <InfoRow label="Defibrillation" value={`${calculations.defibInitial} J initial → ${calculations.defibSubsequent} J (2 J/kg → 4 J/kg; later ≥ 4 J/kg, max 10 J/kg or adult dose)`} color={Colors.warning} />
           </View>
 
           <SectionHeader title="Analgesia" />

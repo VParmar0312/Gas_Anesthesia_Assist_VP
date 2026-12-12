@@ -102,7 +102,11 @@ export function pediatricV1(age: number, weight: number): PediatricV1 {
   };
 }
 
-/** The formula behind each output, shown beside the value (D-14). Written from the code above, not from a source. */
+/**
+ * The formula behind each output, shown beside the value (D-14). Written from the code above; the epinephrine and
+ * later-shock limits are from the 2025 AHA/AAP PALS cardiac arrest algorithm (source aha2025-pals). They are shown as
+ * text only: the arithmetic has no cap (D-14), so the reader applies the 1 mg and 10 J/kg limits.
+ */
 export const pediatricV1Formulas: Record<keyof PediatricV1, string> = {
   ettUncuffed: "age (y) ÷ 4 + 4 mm ID",
   ettCuffed: "age (y) ÷ 4 + 3.5 mm ID",
@@ -121,8 +125,8 @@ export const pediatricV1Formulas: Record<keyof PediatricV1, string> = {
   rocuronium: "0.6 mg/kg",
   morphine: "0.1 mg/kg",
   defibInitial: "2 J/kg",
-  defibSubsequent: "4 J/kg",
+  defibSubsequent: "4 J/kg; later shocks ≥ 4 J/kg, max 10 J/kg or the adult dose",
   fluidBolus10: "10 mL/kg",
   fluidBolus20: "20 mL/kg",
-  epiACLS: "0.01 mg/kg",
+  epiACLS: "0.01 mg/kg every 3–5 min, max 1 mg per dose",
 };

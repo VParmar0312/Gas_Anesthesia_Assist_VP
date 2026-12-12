@@ -71,3 +71,14 @@ test("D-30: the v1 succinylcholine rule is kept (2 mg/kg only when weight < 2 kg
 test("every output has its formula written out (D-14)", () => {
   assert.deepEqual(Object.keys(pediatricV1Formulas).sort(), Object.keys(pediatricV1(5, 20)).sort());
 });
+
+test("V-calc: pediatric shocks and epinephrine match the 2025 PALS algorithm; limits are shown, not applied (D-14)", () => {
+  const r = pediatricV1(5, 20);
+  assert.equal(r.defibInitial, "40"); // 2 J/kg
+  assert.equal(r.defibSubsequent, "80"); // 4 J/kg
+  assert.equal(r.epiACLS, "0.20"); // 0.01 mg/kg
+  assert.match(pediatricV1Formulas.epiACLS, /max 1 mg/);
+  assert.match(pediatricV1Formulas.defibSubsequent, /max 10 J\/kg or the adult dose/);
+  // No cap in the arithmetic: a 120 kg teenager still shows 1.20 mg, and the label carries the 1 mg limit.
+  assert.equal(pediatricV1(16, 120).epiACLS, "1.20");
+});

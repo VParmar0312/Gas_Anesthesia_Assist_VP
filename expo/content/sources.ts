@@ -3249,3 +3249,14 @@ sources["lit-hilberath2015"] = {
   scope:
     "Measured blood volume was smaller than the 70 mL/kg (men) and 65 mL/kg (women) estimates and correlated poorly with them: no support for raising the men's band to 75 mL/kg (V-calc-b, D-52)",
 };
+
+sources["aha2025-pals"] = {
+  id: "aha2025-pals",
+  title:
+    "Lasa JJ, et al. Part 8: Pediatric Advanced Life Support: 2025 American Heart Association and American Academy of Pediatrics Guidelines for Cardiopulmonary Resuscitation and Emergency Cardiovascular Care. Circulation 2025;152(16 Suppl 2):S479–S537. PMID 41122885",
+  version: "2025 guideline; numbers read from the 2025 AHA/AAP PALS cardiac arrest algorithm sheet",
+  url: "https://doi.org/10.1161/CIR.0000000000001368",
+  checked: "2026-12-12",
+  scope:
+    "Pediatric cardiac arrest: first shock 2 J/kg, second 4 J/kg, later shocks at least 4 J/kg up to 10 J/kg or the adult dose; epinephrine IV/IO 0.01 mg/kg every 3–5 min, maximum 1 mg per dose (V-calc pediatric defibrillation and epinephrine)",
+};
