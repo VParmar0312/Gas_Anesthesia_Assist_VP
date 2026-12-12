@@ -21,7 +21,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | G. Calculators | 44 | 46 | In progress; 1 blocked |
 | H. Regional anesthesia atlas | 39 | 49 | In progress |
 | I. Program director side | 0 | 20 | Not started |
-| J. Knowledge features from textbook mining | 16 | 41 | In progress |
+| J. Knowledge features from textbook mining | 17 | 41 | In progress |
 | M. Case setup reference (Jaffe first) | 73 | 77 | In progress |
 | N. Guideline watch and content updates | 0 | 14 | Not started |
 | V. Verification of v1 content against the textbooks | 98 | 102 | In progress |
@@ -606,7 +606,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | J-K09 Neuroanesthesia pathway | todo |  | ICE 6.3; 21 chapter rows in FEATURE-MINING |
 | J-K17 Monitoring waveform atlas | todo |  | ICE 6.3; 18 chapter rows in FEATURE-MINING |
 | J-K24 Electrolyte disorder cards | done | commit 56c39fe; content/electrolyteDisorders.ts (/library/electrolyte-disorders, 4 quick + 3 learn sections); source mm7-ch49 (scope widened), barash9-ch16; tests/electrolyte-disorders.test.ts (2); web walk: page renders, 0 overflow at 393 px, 0 page errors | ICE 6.3; 2 chapter rows in FEATURE-MINING Additive. Calcium chloride for hyperkalemia: M&M 3-5 mL of 10% vs v1 drug page 5-10 mL; both shown with the book named, v1 unchanged (D-12). Hyponatremia correction rates per M&M per hour; no 24-hour cap stated because no read source gives one |
-| J-K24a Daily limit for correcting low sodium | todo |  | Found in J-K24 (run 125): the card gives Morgan & Mikhail 7e ch 49 hourly rates (0.5, 1, 1.5 mEq/L per hour by symptoms); current practice also caps the rise per 24 hours. Read Barash 9e ch 16 (files 1145_, 1223_) and a current guideline (PubMed, DOI links) and add the daily cap with its source |
+| J-K24a Daily limit for correcting low sodium | done | commit ee7e00f; expo/content/electrolyteDisorders.ts learn 'Correcting potassium and sodium'; tests/electrolyte-disorders.test.ts 'J-K24a' | Found in J-K24 (run 125): the card gives Morgan & Mikhail 7e ch 49 hourly rates (0.5, 1, 1.5 mEq/L per hour by symptoms); current practice also caps the rise per 24 hours. Read Barash 9e ch 16 (files 1145_, 1223_) and a current guideline (PubMed, DOI links) and add the daily cap with its source Barash 9e ch 16 Table 16-17 (after Spasovski 2014, doi:10.1530/EJE-13-1020; full text not in PMC, so the guideline itself was not read); 1001/1001 tests |
 | J-K40 Non-operating-room anesthesia guide | todo |  | ICE 6.3; 9 chapter rows in FEATURE-MINING |
 | J-K41 Ambulatory and office-based card | todo |  | ICE 6.3; 4 chapter rows in FEATURE-MINING |
 | J-K51 Antibiotic prophylaxis by procedure | todo |  | ICE 6.3; 4 chapter rows in FEATURE-MINING |
