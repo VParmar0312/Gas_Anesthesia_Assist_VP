@@ -10,12 +10,14 @@ import { runCaseBuild } from "../content/ai/caseBuildCall";
 import { checklistFor } from "../content/caseChecklists";
 import { caseSetupIndex as caseSetups } from "../content/caseSetupIndex";
 import {
+  type BuildPending,
   pendingBuilds,
   withBuild,
   withPending,
 } from "../content/caseWorkspace";
 import { parsePlanText } from "../content/acgme/parsePlan";
 import { aiConsentStore, workspaceStore } from "./data";
+import { BuildQueue, retirePending } from "./buildQueue";
 import { supabase } from "./supabase";
 import { functionInvoker } from "./supabaseCore";
 
@@ -26,13 +28,15 @@ export const setupTitleOf = (id: string) =>
     "",
   );
 
-export async function mayBuild(input: "plan" | "dictation"): Promise<boolean> {
+const queue = new BuildQueue(workspaceStore);
+
+async function mayBuild(input: BuildPending["input"]) {
   await aiConsentStore.load();
-  if (!canSend(input, aiConsentStore.snapshot().data)) return false;
+  if (!canSend(input, aiConsentStore.snapshot().data)) return;
   const client = supabase();
-  if (!client) return false;
+  if (!client) return;
   const { data } = await client.auth.getSession();
-  return !!data.session;
+  return data.session?.user.id;
 }
 
 /** Fire and forget: the case page shows what arrives; a failure leaves the case as the rules made it. */
@@ -41,36 +45,27 @@ export function buildInBackground(
   input: "plan" | "dictation",
   plan: { clean: string; staff: string[]; parsed: ParsedPlan },
   setupTitle: (id: string) => string,
+  retry?: BuildPending,
 ): void {
-  void (async () => {
-    if (!(await mayBuild(input))) return;
-    const client = supabase();
-    if (!client) return;
-    const outcome = await runCaseBuild(
-      functionInvoker(client, "case-build"),
-      plan,
-    );
-    await workspaceStore.update((v) =>
-      v.map((c) =>
-        c.id === caseId
-          ? withPending(
-              withBuild(
-                c,
-                outcome,
-                input,
-                new Date(),
-                checklistFor,
-                setupTitle,
-              ),
-              outcome,
-              input,
-              plan,
-              new Date(),
-            )
-          : c,
-      ),
-    );
-  })().catch(() => undefined);
+  void queue
+    .run(
+      caseId,
+      retry,
+      () => mayBuild(input),
+      () => canSend(input, aiConsentStore.snapshot().data),
+      () => runCaseBuild(functionInvoker(supabase()!, "case-build"), plan),
+      (c, outcome) => {
+        const now = new Date();
+        return withPending(
+          withBuild(c, outcome, input, now, checklistFor, setupTitle),
+          outcome,
+          input,
+          plan,
+          now,
+        );
+      },
+    )
+    .catch(() => undefined);
 }
 
 let lastRetry = 0;
@@ -85,10 +80,10 @@ export async function retryPendingBuilds(now = Date.now()): Promise<number> {
   if (now - lastRetry < 60_000) return 0;
   lastRetry = now;
   await workspaceStore.load();
-  const waiting = pendingBuilds(workspaceStore.snapshot().data).slice(
-    0,
-    RETRY_BATCH,
-  );
+  await retirePending(workspaceStore, now);
+  const waiting = pendingBuilds(workspaceStore.snapshot().data)
+    .filter((c) => !queue.busy(c.id))
+    .slice(0, RETRY_BATCH);
   for (const c of waiting) {
     const p = c.buildPending!;
     buildInBackground(
@@ -96,6 +91,7 @@ export async function retryPendingBuilds(now = Date.now()): Promise<number> {
       p.input,
       { clean: p.text, staff: p.staff, parsed: parsePlanText(p.text, p.staff) },
       setupTitleOf,
+      p,
     );
   }
   return waiting.length;

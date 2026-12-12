@@ -81,3 +81,158 @@ test("E-25: any other outcome ends the wait; too many tries or too old gives up 
     ]),
   );
 });
+
+import { addPlanText, applyPlanForm } from "../content/caseWorkspace";
+import { Store } from "../services/store";
+import { BuildQueue, retirePending } from "../services/buildQueue";
+
+const saved = () => withPending(base(), offline, "plan", plan, t0);
+async function harness(c: GasCase = saved()) {
+  const store = new Store<GasCase[]>(
+    {
+      async getItem() {
+        return null;
+      },
+      async setItem() {},
+    },
+    "synthetic",
+    [c],
+    isGasCases,
+  );
+  await store.load();
+  const queue = new BuildQueue(store, () => +later(2));
+  const read = () => store.snapshot().data[0];
+  const state = { user: "a", allowed: true, calls: 0 };
+  const start = (sent: () => Promise<void>, clean = plan.clean) =>
+    queue.run(
+      c.id,
+      read()?.buildPending,
+      async () => state.user,
+      () => state.allowed,
+      async () => {
+        state.calls++;
+        await sent();
+        return offline;
+      },
+      (item, result) =>
+        withPending(item, result, "plan", { ...plan, clean }, later(2)),
+    );
+  return { store, queue, state, read, start };
+}
+
+test("E-25a: expired, invalid, exhausted and completed work is retired before dispatch", async () => {
+  for (const patch of [
+    { since: "?" },
+    { since: later(-24 * 8).toISOString() },
+    { attempts: 5 },
+    { attempts: -1 },
+  ]) {
+    const c = saved();
+    const h = await harness({
+      ...c,
+      buildPending: { ...c.buildPending!, ...patch },
+    });
+    await h.start(async () => {});
+    assert.equal(h.state.calls, 0);
+    await retirePending(h.store, +later(2));
+    assert.deepEqual(h.read().history.slice(0, -1), c.history);
+    assert.match(
+      h.read().history.at(-1)!.added,
+      /request for suggestions has closed/,
+    );
+    assert.equal(h.read().buildPending, undefined);
+  }
+  for (const patch of [
+    { loggedAt: t0.toISOString() },
+    { filedAt: t0.toISOString() },
+  ]) {
+    const h = await harness({ ...saved(), ...patch });
+    await h.start(async () => {});
+    assert.equal(h.state.calls, 0);
+  }
+});
+
+test("E-25a: one retry per case, a new paste wins even if the older request returns last", async () => {
+  const h = await harness();
+  let finish!: () => void;
+  const waiting = new Promise<void>((resolve) => {
+    finish = resolve;
+  });
+  const first = h.start(() => waiting);
+  await h.start(async () => {});
+  assert.equal(h.state.calls, 1);
+  await h.store.update(([c]) => [
+    addPlanText(c, "new plan", "plan", later(1)).case,
+  ]);
+  assert.equal(h.read().buildPending, undefined);
+  await h.start(async () => {}, "new plan");
+  finish();
+  await first;
+  assert.equal(h.state.calls, 2);
+  assert.equal(h.read().buildPending?.text, "new plan");
+  assert.equal(h.read().buildPending?.attempts, 1);
+  assert.equal(h.queue.busy(h.read().id), false);
+});
+
+test("E-25a: permission, session, deletion and case identity are checked across awaits", async () => {
+  const before = await harness();
+  const work = before.start(async () => {});
+  before.state.allowed = false;
+  await work;
+  assert.equal(before.state.calls, 0);
+  for (const change of [
+    "consent",
+    "user",
+    "delete",
+    "replace",
+    "logged",
+    "form",
+  ]) {
+    const h = await harness();
+    await h.start(async () => {
+      if (change === "consent") h.state.allowed = false;
+      if (change === "user") h.state.user = "b";
+      if (change === "delete") await h.store.update(() => []);
+      if (change === "replace")
+        await h.store.update(([c]) => [
+          { ...c, createdAt: later(1).toISOString() },
+        ]);
+      if (change === "logged")
+        await h.store.update(([c]) => [
+          { ...c, loggedAt: later(1).toISOString() },
+        ]);
+      if (change === "form")
+        await h.store.update(([c]) => [
+          applyPlanForm(
+            c,
+            {
+              chips: {},
+              notes: { intro: "new plan" },
+              updatedAt: t0.toISOString(),
+            },
+            later(1),
+          ).case,
+        ]);
+    });
+    assert.equal(h.state.calls, 1);
+    assert.equal(
+      h.read()?.buildPending?.attempts,
+      change === "form" || change === "delete" ? undefined : 1,
+      change,
+    );
+  }
+});
+
+test("E-25a: unrelated edits survive a successful retry and exceptions release the slot", async () => {
+  const h = await harness();
+  await assert.rejects(
+    h.start(async () => {
+      throw Error("interrupted");
+    }),
+  );
+  await h.start(async () => {
+    await h.store.update(([c]) => [{ ...c, notes: "local note" }]);
+  });
+  assert.equal(h.read().notes, "local note");
+  assert.equal(h.read().buildPending?.attempts, 2);
+});

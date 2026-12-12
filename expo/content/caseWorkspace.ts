@@ -488,10 +488,13 @@ export function addPlanText(
   const planText = c.planText
     ? `${c.planText}\n\n${clean.trim()}`
     : clean.trim();
+  // Supersede any queued text in the same saved change, even if this plan is local only.
+  const enriched = { ...r.case, planText };
+  delete enriched.buildPending;
   const what = input === "dictation" ? "dictated pre-chart" : "pasted plan";
   return {
     case: event(
-      { ...r.case, planText },
+      enriched,
       {
         input,
         added: r.added
@@ -903,6 +906,11 @@ export function applyPlanForm(
   now: Date,
 ): { case: GasCase; added: number; removed: number } {
   const lines = planFormLines(form);
+  if (!same(c.planForm ? planFormLines(c.planForm) : [], lines)) {
+    // An edit may leave too little to request again. Never retry the old plan.
+    c = { ...c };
+    delete c.buildPending;
+  }
   const want = new Set(lines.map((l) => l.toLowerCase()));
   const before = c.checklist.length;
   const kept = c.checklist.filter(
@@ -1213,6 +1221,17 @@ export function suggestedFields(c: GasCase): EnrichField[] {
 /** E-25: tries before Gas stops asking again, and how long a waiting request is kept. */
 export const PENDING_MAX_ATTEMPTS = 5;
 export const PENDING_MAX_DAYS = 7;
+
+/** Retire ineligible work before the next send. Keep a reason beside the original waiting notice. */
+export function retireBuild(c: GasCase, now: Date): GasCase {
+  if (!c.buildPending) return c;
+  const next = event(c, {
+    input: c.buildPending.input,
+    added: "The request for suggestions has closed. Your saved plan stays on this phone.",
+  }, now);
+  delete next.buildPending;
+  return next;
+}
 
 /**
  * E-25: after a case-builder call, keep, count or clear the request waiting on this case. Only "offline" and "server"
