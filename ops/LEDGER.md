@@ -32,7 +32,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | Y. Design audit and overhaul | 30 | 45 | In progress |
 | Z. Final comprehensive review (Claude Fable) | 1 | 4 | In progress |
 | P. Plugin-assisted audits (Claude Code plugins) | 2 | 9 | In progress; 1 blocked |
-| X. Multi-model workflow and 3.0 planning | 13 | 15 | In progress |
+| X. Multi-model workflow and 3.0 planning | 14 | 15 | In progress |
 
 **Next row:** Phase B, row "B-15 Component library" (in progress)
 
@@ -1042,7 +1042,7 @@ Guide: `ops/guides/MULTI-MODEL.md`.
 | X-12 Keep TestFlight builds clean after a Supabase deploy and explain local changes | done | scripts/test_testflight.py 8/8. Original helper reproduced both failures. Git ignores supabase/.temp/ only in that path. | Owner feedback, run 122. Test real Git with simulated deployment, keep all source checks. Run 122. Build after deploy passes with fake CLIs. Real changes stop before upload and show filenames. |
 | X-13 Same lockfile, two audit counts: cloud 9 moderate, Mac 43 | todo |  | Found in the run-124 pick-up (Claude): HANDOFF §3 expected 43 moderate from run 122 (Codex, Mac); the cloud image (npm 10.9.9, Node 22.23.5) reports 9 moderate on the same lockfile (css-what, minimatch, uuid). The next Mac run records `npm --version`, `node --version` and `npm audit --json` metadata so the two can be compared; HANDOFF §3 then names both |
 | X-14 First V3 intake | done | ops/v3/ROADMAP.md | Deduplicate companion plan against V2, rank outcomes under D-58. No V3 implementation approval inferred. Run 129. Five ranked themes. |
-| X-14a Refresh the V3 planning baseline with measured V2 results | todo |  | Identify which existing fixtures to extend, what remains unverified and the first experiment for each ranked proposal. Planning only. |
+| X-14a Refresh the V3 planning baseline with measured V2 results | done | ops/v3/ROADMAP.md, V2 evidence table and first experiments | Identify which existing fixtures to extend, what remains unverified and the first experiment for each ranked proposal. Planning only. Planning only. The five proposals link to V2 fixtures or state where evidence is missing. No implementation approvals assumed. |
 
 ### Phase K. Further ideation (evaluate and rank)
 

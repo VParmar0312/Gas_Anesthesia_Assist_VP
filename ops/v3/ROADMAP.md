@@ -1,6 +1,6 @@
 # Gas 3.0 roadmap
 
-First pass, 12 December 2026. D-58 sets the sequence. The approval column records a separate implementation decision. [Plan C](PLAN-INBOX/2026-12-12-codex-companion.md) is the only submission. [V2 baseline](STATE-OF-2.0.md) covers run 128.
+First pass, 12 December 2026. D-58 sets the sequence. The approval column records a separate implementation decision. [Plan C](PLAN-INBOX/2026-12-12-codex-companion.md) is the only submission. [V2 baseline](STATE-OF-2.0.md) covers the V2 implementation through run 129.
 
 | Rank | Theme | Outcome | Size | Depends on | From | Approved |
 |---|---|---|---|---|---|---|
@@ -29,6 +29,25 @@ V2 sync and deletion work stays in C. Test interrupted restore, conflicting edit
 ## 5. Test isolation before sharing
 
 Leave program setup to F and I. Exercise program changes, stale caches, removal, sharing preview and revocation. Suppress small cells and test inference across overlapping filters. Compare aggregates with synthetic source counts.
+
+## What to carry into the first prototype
+
+Run 129 established the following V2 baseline. Keep the original fixtures unchanged as regression tests. Make new synthetic cases for the proposed studies and record the expected answers before running them. Recheck every affected path in airplane mode.
+
+| Proposal | V2 evidence | Next experiment and failure condition |
+|---|---|---|
+| Shift continuity | [50-case replay](../../expo/tests/shift-recovery.test.ts) preserves IDs, dates and checklist state across simulated write failures. [Board transfer](../../expo/tests/board-transfer.test.ts) recovers the handoff from board to Plan. | Reschedule and undo across midnight with a time-zone change. Keep scheduled day separate from date of service. Interrupt each step on a phone. Stop on a duplicate label, lost tick, replaced service date or a task attached to the wrong case. |
+| Atlas | [Image inventory](../audits/atlas.tsv) binds 80 local assets to hashes and credits. [Browser replay](../../scripts/shift-audit.js) exercises mirrored and plain views. Six plain scans are available. | A faculty member chooses the landmark in advance. Compare the same three blocks on the same phone using V2 and a standalone prototype. Record taps, completion time, orientation errors and whether VoiceOver returns to the original case. Any invented frame, lost orientation warning or missing credit fails the study. |
+| Review queue | [Preparation report](../evals/accuracy.md), [pending requests](../../expo/tests/pending-build.test.ts) and [filing receipts](../../expo/tests/current-filings.test.ts) cover distinct parts of the journey. An explicit ASA shortcut still requires a tap. | Compare paste, dictation, board and repeat on fresh examples. Count wrong values separately from questions left open. Deliver the same intent twice and a deliberate repeat once. Expect exactly two local cases, no extra submit action and a visible pending state until list confirmation. |
+| Recovery | [Trash recovery](../../expo/tests/trash.test.ts) covers both destination and source failure, stale actions and label conflicts on one device. | Restore 1,000 synthetic cases twice into a separate empty store. Compare counts and hashes for logs, preparations, filing receipts and deletions. Reject any silent conflict resolution or automatic submission. Keep the V2 store readable throughout. |
+| Program tools | The existing private workflow and D-04 set boundaries. No multi-institution pilot has been performed. | Start with a local export allowlist and synthetic cohorts. Verify that changing programs and revoking access cannot expose another program's data through cached results or filters. Require explicit review before connecting any program. |
+
+### Durable decisions for a prototype
+
+- A workspace identifier, a Gas case label and an external case number serve different purposes. Link them explicitly. A repeated tap reuses its action identity. A deliberate repeat creates a new identity.
+- A successful local write and confirmation by an external list are separate events. Preserve the submitted form fingerprint. Local edits can change what the screen reports without modifying that receipt.
+- A queued suggestion belongs to one reviewed input. When the case is closed, the input changes or authorization is withdrawn, its result cannot update the new plan. A later retry must recheck eligibility.
+- Keep notes, patient characteristics and plan text out of reusable templates and study records. Use synthetic case IDs and record observable outcomes only.
 
 ## Decision boundaries
 
