@@ -1,3 +1,4 @@
+import { usePagedCount } from "../components/ui/usePagedCount";
 /**
  * D-14: the resident's ACGME-shaped cases, newest first, each deletable to a 30-day trash with an immediate Undo;
  * the trash lists what can be restored and for how many more days. Writes go to the trash first and to the log
@@ -62,9 +63,10 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
     if (removed === caseId) setRemoved(null);
   };
 
-  const newest = filterCases(cases.data, show)
-    .sort((a, b) => b.date.localeCompare(a.date))
-    .slice(0, 30);
+  const [shown, more] = usePagedCount(show, 30);
+  const newest = filterCases(cases.data, show).sort((a, b) =>
+    b.date.localeCompare(a.date),
+  );
   return (
     <>
       {removed && (
@@ -91,7 +93,7 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
             {show === "All" ? "No cases yet." : "No cases with this tag."}
           </Txt>
         )}
-        {newest.map((c) => (
+        {newest.slice(0, shown).map((c) => (
           <Card key={c.caseId}>
             <Txt
               bold
@@ -138,6 +140,13 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
             />
           </Card>
         ))}
+        {newest.length > shown && (
+          <Button
+            subtle
+            title={`Show more cases (${shown} of ${newest.length} shown)`}
+            onPress={more}
+          />
+        )}
       </Accordion>
       {trash.data.length > 0 && (
         <Accordion title={`Trash (${trash.data.length})`} tone="amber">

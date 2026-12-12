@@ -1,4 +1,5 @@
 import React, { useDeferredValue, useMemo, useState } from "react";
+import { useLock, Private } from "./AppLock";
 import { usePagedCount } from "../components/ui/usePagedCount";
 import { View, Pressable, ScrollView } from "react-native";
 import { useRouter, useLocalSearchParams, Href } from "expo-router";
@@ -68,6 +69,7 @@ export function EntryRow({
   entry: Entry;
   onOpen?: () => void;
 }) {
+  const { locked } = useLock();
   const router = useRouter(),
     t = useTheme(),
     tone = categoryTone(
@@ -83,7 +85,7 @@ export function EntryRow({
       // B-25: named by its visible text (kind, title, summary) so the spoken name contains what is on screen.
       onPress={() => {
         onOpen?.();
-        void recordRecent(entry.id).catch(() => {});
+        if (!locked) void recordRecent(entry.id).catch(() => {});
         router.push(entryRoute(entry));
       }}
       style={({ pressed }) => ({
@@ -165,7 +167,14 @@ const CASE_HITS = 5;
 /** How many catalog entries render at a time (B-39). */
 const CATALOG_PAGE = 40;
 
-export default function Discovery({
+// A lock transition discards both the typed and deferred queries, including any recent search.
+export default function Discovery(
+  props: React.ComponentProps<typeof SearchPage>,
+) {
+  const { locked } = useLock();
+  return <SearchPage key={locked ? "public" : "private"} {...props} />;
+}
+function SearchPage({
   initialKind = "all",
   title = "Library",
   lead,
@@ -175,6 +184,7 @@ export default function Discovery({
   /** Shown above the search (the Plan tab puts Tonight's board here). */
   lead?: React.ReactNode;
 }) {
+  const { locked } = useLock();
   const params = useLocalSearchParams<{ kind?: string }>(),
     router = useRouter();
   const [query, setQuery] = useState(""),
@@ -201,7 +211,10 @@ export default function Discovery({
   // where a nested FlatList would not virtualize, hence pages.
   const deferredQuery = useDeferredValue(query);
   const { data: notes } = useStore(entryNoteStore);
-  const notesById = useMemo(() => noteText(notes), [notes]);
+  const notesById = useMemo(
+    () => (locked ? {} : noteText(notes)),
+    [notes, locked],
+  );
   const entries = useMemo(
     () =>
       searchEntries(catalog, deferredQuery, kind, notesById).filter(
@@ -217,7 +230,7 @@ export default function Discovery({
   const { data: prepared } = useStore(workspaceStore);
   const { data: logged } = useStore(acgmeCaseStore);
   const caseHits = useMemo(() => {
-    if (kind !== "all") return [];
+    if (locked || kind !== "all") return [];
     const ids = new Set(prepared.map((w) => w.draft.caseId));
     type Hit = {
       key: string;
@@ -244,7 +257,11 @@ export default function Discovery({
         })),
     ];
     return searchCases(all, deferredQuery, (h) => h);
-  }, [prepared, logged, deferredQuery, kind]);
+  }, [prepared, logged, deferredQuery, kind, locked]);
+  const [caseCount, moreCases] = usePagedCount(
+    deferredQuery + "\n" + kind,
+    CASE_HITS,
+  );
   const [shown, showMore] = usePagedCount(
     `${deferredQuery}\n${kind}\n${category}`,
     CATALOG_PAGE,
@@ -266,7 +283,7 @@ export default function Discovery({
     >
       {lead}
       <SearchField value={query} onChange={setQuery} />
-      {!query && searches.length > 0 && (
+      {!locked && !query && searches.length > 0 && (
         <>
           <Txt muted size={13}>
             RECENT SEARCHES · NO PATIENT DETAILS
@@ -421,22 +438,24 @@ export default function Discovery({
               onPress={() => router.push("/library/cheat-sheets")}
             />
           </Grid>
-          <Heading>Favorites</Heading>
-          {p.favorites.length ? (
-            catalog
-              .filter((e) => p.favorites.includes(e.id))
-              .map((e) => <EntryRow entry={e} key={e.id} />)
-          ) : (
-            <Txt muted size={15}>
-              Save useful references from their detail pages.
-            </Txt>
-          )}
+          <Private fallback={null}>
+            <Heading>Favorites</Heading>
+            {p.favorites.length ? (
+              catalog
+                .filter((e) => p.favorites.includes(e.id))
+                .map((e) => <EntryRow entry={e} key={e.id} />)
+            ) : (
+              <Txt muted size={15}>
+                Save useful references from their detail pages.
+              </Txt>
+            )}
+          </Private>
         </>
       )}
       {caseHits.length > 0 && (
         <>
           <Heading>{`Your cases (${caseHits.length})`}</Heading>
-          {caseHits.slice(0, CASE_HITS).map((h) => (
+          {caseHits.slice(0, caseCount).map((h) => (
             <CaseHit
               key={h.key}
               title={h.title}
@@ -444,11 +463,11 @@ export default function Discovery({
               onOpen={() => router.push(h.open)}
             />
           ))}
-          {caseHits.length > CASE_HITS && (
+          {caseHits.length > caseCount && (
             <Button
-              title={`See all ${caseHits.length} in the case log`}
+              title={`Show more cases (${caseCount} of ${caseHits.length} shown)`}
               subtle
-              onPress={() => router.push("/(tabs)/log")}
+              onPress={moreCases}
             />
           )}
         </>
@@ -471,7 +490,7 @@ export default function Discovery({
           key={e.id}
           entry={e}
           onOpen={() => {
-            void recordSearch(query).catch(() => {});
+            if (!locked) void recordSearch(query).catch(() => {});
           }}
         />
       ))}

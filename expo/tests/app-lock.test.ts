@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import {
+  coverScreen,
   DEFAULT_LOCK,
   isLockSetting,
   isPrivateRoute,
@@ -142,4 +143,16 @@ test("every top-level route is classified on purpose (a new private screen must 
     ["log"],
     "Today, Plan and OR hide only their personal cards",
   );
+});
+
+test("B-32a: cover every background snapshot but keep public tools open in front", () => {
+  for (const top of ["library", "or", "plan", "today", "tool", "case", "log"]) {
+    assert.ok(coverScreen([top], false, true));
+    assert.ok(coverScreen([top], true, true));
+    assert.equal(
+      coverScreen([top], true, false),
+      ["case", "log"].includes(top),
+    );
+    assert.equal(coverScreen([top], false, false), false);
+  }
 });

@@ -21,6 +21,7 @@ import {
 import { staffNames } from "../content/acgme/quickLog";
 import { caseStaff } from "../content/caseWorkspace";
 import { cleanNote, MAX_NOTE, setNote } from "../content/entryNotes";
+import { useLock } from "./AppLock";
 import { describeFindings } from "../utils/deidentify";
 
 export function EntryNoteCard({ entryId }: { entryId: string }) {
@@ -31,7 +32,8 @@ export function EntryNoteCard({ entryId }: { entryId: string }) {
   const { data: logged } = useStore(acgmeCaseStore);
   const { data: prepared } = useStore(workspaceStore);
   const { data: prefs } = useStore(attendingPrefsStore);
-  if (!loaded || error) return null;
+  const { locked } = useLock();
+  if (locked || !loaded || error) return null;
   const staff = [...staffNames(logged), ...caseStaff(prepared, prefs)];
   if (draft === null)
     return note ? (

@@ -1,3 +1,4 @@
+import { findIdentifiers } from "../utils/deidentify";
 import { AttendingPrefs, isAttendingPrefs } from "../content/attendingPrefs";
 import { isUseMode, type UseMode } from "../content/useModes";
 import { isEntryNotes, type EntryNote } from "../content/entryNotes";
@@ -337,6 +338,7 @@ export const searchStore = new Store<string[]>(
     v.every((x) => typeof x === "string" && x.length > 0 && x.length <= 80),
 );
 export function recordSearch(query: string) {
+  if (findIdentifiers(query).length) return Promise.resolve();
   const q = query.trim().slice(0, 80);
   return q
     ? searchStore.update((v) =>

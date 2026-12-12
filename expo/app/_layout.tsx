@@ -7,7 +7,8 @@ import { useTheme } from "../components/ui";
 import MotionStack from "../components/ui/MotionStack";
 import { useSiriImport } from "../features/SiriInbox";
 import { useFilingReminder } from "../features/FilingReminder";
-import { AppLockCover, useAppLock } from "../features/AppLock";
+import { View } from "react-native";
+import { AppLockCover, useAppLock, useScreenCover } from "../features/AppLock";
 import { usePendingBuilds } from "../features/PendingBuilds";
 export default function Layout() {
   const t = useTheme();
@@ -23,13 +24,20 @@ export default function Layout() {
   useFilingReminder();
   // B-14, L-20: Face ID before the resident's own record; reference and crisis stay open.
   useAppLock();
+  const covered = useScreenCover();
   // E-25: case-builder requests that found no connection are tried again when Gas opens or comes back.
   usePendingBuilds();
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: t.bg }}>
       <ThemeProvider value={theme}>
         <StatusBar style={t.dark ? "light" : "dark"} />
-        <MotionStack />
+        <View
+          style={{ flex: 1 }}
+          accessibilityElementsHidden={covered}
+          importantForAccessibility={covered ? "no-hide-descendants" : "auto"}
+        >
+          <MotionStack />
+        </View>
         <AppLockCover />
       </ThemeProvider>
     </GestureHandlerRootView>

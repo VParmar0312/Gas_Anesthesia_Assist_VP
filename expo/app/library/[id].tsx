@@ -34,6 +34,7 @@ import type { Tone, TypeSize } from "../../constants/theme";
 import { sectionStyle } from "../../content/sectionStyle";
 import { View } from "react-native";
 import { asPoint, bodyLines, keyPoints } from "../../content/bodyLines";
+import { Private } from "../../features/AppLock";
 import { EntryNoteCard } from "../../features/EntryNote";
 
 /**
@@ -118,14 +119,16 @@ export default function Detail() {
         </Panel>
       )}
       {checklist ? null : (
-        <AsyncButton
-          title={
-            p.favorites.includes(entry.id)
-              ? "★ Remove favorite"
-              : "☆ Save favorite"
-          }
-          action={() => toggleFavorite(entry.id)}
-        />
+        <Private fallback={null}>
+          <AsyncButton
+            title={
+              p.favorites.includes(entry.id)
+                ? "★ Remove favorite"
+                : "☆ Save favorite"
+            }
+            action={() => toggleFavorite(entry.id)}
+          />
+        </Private>
       )}
       {/* B-31: the resident's own note on this page. */}
       <EntryNoteCard key={`note-${entry.id}`} entryId={entry.id} />

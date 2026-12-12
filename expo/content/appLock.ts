@@ -70,3 +70,12 @@ export function isPrivateRoute(segments: readonly string[]): boolean {
   const top = segments.find((s) => !/^\(.*\)$/.test(s));
   return top !== undefined && PRIVATE.has(top);
 }
+
+/** Public pages can contain personal cards too. Hide the whole snapshot while away. */
+export function coverScreen(
+  segments: readonly string[],
+  locked: boolean,
+  hidden: boolean,
+) {
+  return hidden || (locked && isPrivateRoute(segments));
+}

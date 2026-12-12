@@ -12,7 +12,7 @@ import * as LocalAuthentication from "expo-local-authentication";
 import { Button, Card, Choice, Heading, Txt, useTheme } from "../components/ui";
 import { appLockStore, useStore } from "../services/data";
 import {
-  isPrivateRoute,
+  coverScreen,
   lockedOnReturn,
   needsCheck,
   TIMEOUTS,
@@ -140,15 +140,19 @@ export function Private({
 }
 
 /**
- * Root layout, over the navigator: covers private screens while locked, and every private screen in the background.
+ * Root layout, over the navigator: covers private screens while locked, and every screen in the background.
  * The cover hides the tab bar too, so it carries its own way to the crisis protocols and tools.
  */
+export function useScreenCover() {
+  const segments = useSegments();
+  const { locked, hidden } = useLock();
+  return native && coverScreen(segments, locked, hidden);
+}
 export function AppLockCover() {
   const t = useTheme();
   const router = useRouter();
-  const segments = useSegments();
   const { locked, hidden } = useLock();
-  const show = native && isPrivateRoute(segments) && (locked || hidden);
+  const show = useScreenCover();
   // Ask at once when a locked private screen comes into view (not while Gas is in the background).
   React.useEffect(() => {
     if (show && locked && !hidden) void unlock();
@@ -161,7 +165,7 @@ export function AppLockCover() {
         { backgroundColor: t.bg, justifyContent: "center", padding: 20 },
       ]}
     >
-      {hidden && !locked ? null : (
+      {hidden ? null : (
         <>
           <UnlockCard />
           <Button
