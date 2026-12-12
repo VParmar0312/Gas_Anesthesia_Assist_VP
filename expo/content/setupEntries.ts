@@ -52,3 +52,23 @@ export const setupEntries: Entry[] = caseSetupIndex.map((s) => {
   });
   return entry;
 });
+
+/**
+ * E-19 (J-K01): the procedure primer for a case, from the setup's "Procedure at a glance" (Jaffe 6e: indication,
+ * position, duration, blood loss, pain score). Called only when the resident opens it, so the setup text still loads
+ * on first use rather than at start-up (B-40).
+ */
+export function procedurePrimer(
+  id: string,
+):
+  | { title: string; text: string; positioning: string; section: string }
+  | undefined {
+  const s = setupById(id);
+  if (!s?.procedure) return undefined;
+  return {
+    title: s.title.replace(/: case setup$/, ""),
+    text: s.procedure,
+    positioning: s.positioning ?? "",
+    section: s.jaffeSection ? `Jaffe 6e, section ${s.jaffeSection}` : "",
+  };
+}

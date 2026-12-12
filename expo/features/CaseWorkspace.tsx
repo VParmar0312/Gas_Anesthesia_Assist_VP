@@ -78,6 +78,7 @@ import TechniqueChips from "./TechniqueChips";
 import { catalog } from "../content/catalog";
 import { AIRWAY_PLAN_SOURCE, airwayPlanChecklist } from "../content/airwayPlan";
 import { caseSetupIndex as caseSetups } from "../content/caseSetupIndex";
+import { procedurePrimer } from "../content/setupEntries";
 import {
   caseDrugs,
   caseReading,
@@ -266,12 +267,14 @@ export function CaseBody({
         );
       })}
       {c.setupIds.map((s) => (
-        <Button
-          key={s}
-          subtle
-          title="Open the full case setup"
-          onPress={() => router.push(`/library/${s}`)}
-        />
+        <React.Fragment key={s}>
+          <ProcedurePrimer id={s} />
+          <Button
+            subtle
+            title="Open the full case setup"
+            onPress={() => router.push(`/library/${s}`)}
+          />
+        </React.Fragment>
       ))}
 
       <CaseDrugsAndReading c={c} />
@@ -673,6 +676,41 @@ function CaseCalculators({ c }: { c: GasCase }) {
           }
         </Txt>
       )}
+    </>
+  );
+}
+
+/** E-19 (J-K01): the setup's procedure at a glance, opened on tap so the setup text loads only when wanted (B-40). */
+function ProcedurePrimer({ id }: { id: string }) {
+  const [open, setOpen] = useState(false);
+  const title =
+    caseSetups.find((x) => x.id === id)?.title.replace(/: case setup$/, "") ??
+    "this procedure";
+  const primer = open ? procedurePrimer(id) : undefined;
+  return (
+    <>
+      <Button
+        subtle
+        title={
+          open
+            ? `Hide the procedure at a glance`
+            : `Procedure at a glance: ${title}`
+        }
+        onPress={() => setOpen((v) => !v)}
+      />
+      {primer ? (
+        <>
+          <Txt size={15}>{primer.text}</Txt>
+          {primer.positioning ? (
+            <Txt size={15}>{`Positioning: ${primer.positioning}`}</Txt>
+          ) : null}
+          {primer.section ? (
+            <Txt muted size={13}>
+              {primer.section}
+            </Txt>
+          ) : null}
+        </>
+      ) : null}
     </>
   );
 }
