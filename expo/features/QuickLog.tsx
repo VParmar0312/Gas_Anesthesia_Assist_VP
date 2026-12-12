@@ -4,7 +4,7 @@ import { useFilingReviews } from "./filing/useFilingReviews";
  * Tap 1: "Same as last case" or a template builds a draft. Tap 2: "Save case" on the confirm card.
  * Everything the ACGME form needs is visible on the card; details open only if something must change.
  */
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import { readyToFile } from "../content/acgme/batch";
 import { useRouter, useLocalSearchParams } from "expo-router";
@@ -93,6 +93,13 @@ export function countsToward(c: AcgmeCase): string[] {
 export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
   const { data: cases, loaded, error } = useStore(acgmeCaseStore);
   const [draft, setDraft] = useState<AcgmeCase | null>(null);
+  // Decide where the two fields live once per draft. Moving a focused input
+  // under Change details after its first character drops the rest of the name.
+  const [teamOnCard, setTeamOnCard] = useState(false);
+  const begin = useCallback((next: AcgmeCase) => {
+    setTeamOnCard(!next.site.trim() || !next.attending.trim());
+    setDraft(next);
+  }, []);
   const [editing, setEditing] = useState<AcgmeCase | null>(null);
   const [saved, setSaved] = useState<AcgmeCase | null>(null);
   const router = useRouter();
@@ -129,9 +136,9 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
       repeated.current = true;
       setEditing(null);
       setSaved(null);
-      setDraft(draftFromCase(last, today));
+      begin(draftFromCase(last, today));
     }
-  }, [repeat, loaded, last, today]);
+  }, [begin, repeat, loaded, last, today]);
   // Y-04a: Today's template shortcuts open this screen with that template drafted, one tap from saved.
   const templated = useRef<string | undefined>(undefined);
   useEffect(() => {
@@ -140,9 +147,9 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
       templated.current = template;
       setEditing(null);
       setSaved(null);
-      setDraft(draftFromTemplate(t, defaultsFrom(cases, today)));
+      begin(draftFromTemplate(t, defaultsFrom(cases, today)));
     }
-  }, [template, loaded, own.loaded, own.data, cases, today]);
+  }, [begin, template, loaded, own.loaded, own.data, cases, today]);
   const set = (patch: Partial<AcgmeCase>) =>
     setDraft((d) => (d ? ({ ...d, ...patch } as AcgmeCase) : d));
 
@@ -290,7 +297,7 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
               onPress={() => {
                 setSaved(null);
                 setEditing(c);
-                setDraft(c);
+                begin(c);
               }}
             />
           ))}
@@ -310,7 +317,7 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
               disabled={!loaded}
               onPress={() => {
                 setSaved(null);
-                setDraft(draftFromCase(usual, today));
+                begin(draftFromCase(usual, today));
               }}
             />
           )}
@@ -320,7 +327,7 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
               disabled={!loaded}
               onPress={() => {
                 setSaved(null);
-                setDraft(draftFromCase(last, today));
+                begin(draftFromCase(last, today));
               }}
             />
           )}
@@ -340,9 +347,7 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
                     onPress={() => {
                       setSaved(null);
                       setNote("");
-                      setDraft(
-                        draftFromTemplate(t, defaultsFrom(cases, today)),
-                      );
+                      begin(draftFromTemplate(t, defaultsFrom(cases, today)));
                     }}
                   />
                 ))}
@@ -375,7 +380,7 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
                 disabled={!loaded}
                 onPress={() => {
                   setSaved(null);
-                  setDraft(draftFromTemplate(t, defaultsFrom(cases, today)));
+                  begin(draftFromTemplate(t, defaultsFrom(cases, today)));
                 }}
               />
             ))}
@@ -410,9 +415,9 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
               </Txt>
             </>
           )}
-          {(!draft.site.trim() || !draft.attending.trim()) && (
+          {teamOnCard && (
             <>
-              {!draft.site.trim() && knownValues(cases, "site").length > 0 && (
+              {knownValues(cases, "site").length > 0 && (
                 <Choice
                   label="Site"
                   options={knownValues(cases, "site")}
@@ -420,15 +425,14 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
                   onChange={(v) => set({ site: v })}
                 />
               )}
-              {!draft.attending.trim() &&
-                knownValues(cases, "attending").length > 0 && (
-                  <Choice
-                    label="Attending"
-                    options={knownValues(cases, "attending")}
-                    value={draft.attending}
-                    onChange={(v) => set({ attending: v })}
-                  />
-                )}
+              {knownValues(cases, "attending").length > 0 && (
+                <Choice
+                  label="Attending"
+                  options={knownValues(cases, "attending")}
+                  value={draft.attending}
+                  onChange={(v) => set({ attending: v })}
+                />
+              )}
               <Field
                 label={acgme ? "Site (as on your ACGME list)" : "Site"}
                 value={draft.site}
@@ -529,32 +533,36 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
                 }}
               />
             ))}
-            {knownValues(cases, "site").length > 0 && (
-              <Choice
-                label="Recent sites"
-                options={knownValues(cases, "site")}
-                value={draft.site}
-                onChange={(v) => set({ site: v })}
-              />
+            {!teamOnCard && (
+              <>
+                {knownValues(cases, "site").length > 0 && (
+                  <Choice
+                    label="Recent sites"
+                    options={knownValues(cases, "site")}
+                    value={draft.site}
+                    onChange={(v) => set({ site: v })}
+                  />
+                )}
+                <Field
+                  label="Site"
+                  value={draft.site}
+                  onChange={(v) => set({ site: v })}
+                />
+                {knownValues(cases, "attending").length > 0 && (
+                  <Choice
+                    label="Recent attendings"
+                    options={knownValues(cases, "attending")}
+                    value={draft.attending}
+                    onChange={(v) => set({ attending: v })}
+                  />
+                )}
+                <Field
+                  label="Attending"
+                  value={draft.attending}
+                  onChange={(v) => set({ attending: v })}
+                />
+              </>
             )}
-            <Field
-              label="Site"
-              value={draft.site}
-              onChange={(v) => set({ site: v })}
-            />
-            {knownValues(cases, "attending").length > 0 && (
-              <Choice
-                label="Recent attendings"
-                options={knownValues(cases, "attending")}
-                value={draft.attending}
-                onChange={(v) => set({ attending: v })}
-              />
-            )}
-            <Field
-              label="Attending"
-              value={draft.attending}
-              onChange={(v) => set({ attending: v })}
-            />
             {draft.kind === "procedure" && (
               <>
                 <Choice

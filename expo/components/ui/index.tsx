@@ -593,10 +593,12 @@ export function AsyncButton({
   title,
   action,
   danger = false,
+  disabled = false,
 }: {
   title: string;
   action: () => Promise<void>;
   danger?: boolean;
+  disabled?: boolean;
 }) {
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
@@ -610,7 +612,7 @@ export function AsyncButton({
       <Button
         title={busy ? "Saving…" : title}
         danger={danger}
-        disabled={busy}
+        disabled={busy || disabled}
         onPress={() => {
           setBusy(true);
           setError("");

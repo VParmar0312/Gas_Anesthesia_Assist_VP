@@ -2,33 +2,9 @@
 // Intercept every request. No ACGME page or external host is contacted.
 const { chromium } = require("../expo/node_modules/playwright");
 const assert = require("node:assert/strict");
-const path = require("node:path");
-const fs = require("node:fs");
-const root = path.resolve(process.argv[2] || "expo/dist");
-const origin = "https://gas.invalid";
+const offlinePage = require("./offline-page");
 async function audit(browser) {
-  const page = await browser.newPage({
-    viewport: { width: 375, height: 667 },
-    reducedMotion: "reduce",
-  });
-  const errors = [];
-  page.on("pageerror", (e) => errors.push(e.message));
-  page.setDefaultTimeout(12000);
-  await page.route("**/*", async (route) => {
-    const url = new URL(route.request().url());
-    if (url.origin !== origin) return route.abort();
-    const file = path.resolve(root, "." + decodeURIComponent(url.pathname));
-    if (!file.startsWith(root + path.sep)) return route.abort();
-    return route.fulfill({
-      path: fs.statSync(file, { throwIfNoEntry: false })?.isFile()
-        ? file
-        : path.join(root, "index.html"),
-    });
-  });
-  const go = (route) => page.goto(origin + route);
-  const text = (value) =>
-    page.getByText(value, { exact: true }).filter({ visible: true }).last();
-  const tap = (value) => text(value).click();
+  const { page, errors, go, text, tap, origin } = await offlinePage(browser);
   const logKey = "gas:acgme-cases:v1";
   const filingKey = "gas:acgme-filing:v1";
   const rows = () =>

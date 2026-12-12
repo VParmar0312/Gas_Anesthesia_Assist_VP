@@ -4,7 +4,7 @@
 exists; populate a phase's whole table before starting it; commit and push the ledger at the end of every phase and
 before stopping. Recount with `python3 scripts/ledger.py`.
 
-**Last updated:** 2026-12-12, `codex/gas-v2-129`. Owner decisions through D-58 recorded; the app now builds on the
+**Last updated:** 2026-12-12, `codex/gas-v2-130`. Owner decisions through D-58 recorded; the app now builds on the
 refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carried in (B-26).
 
 ## Summary
@@ -13,9 +13,9 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 |---|---|---|---|
 | A. Adopt the studio kit | 7 | 7 | Complete |
 | 0. Plan (research and specification) | 8 | 8 | Complete |
-| B. Baseline, design system and UI/UX | 72 | 92 | In progress; 1 blocked |
+| B. Baseline, design system and UI/UX | 72 | 93 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 12 | 41 | In progress; 1 blocked |
-| D. Case log and ACGME filing | 62 | 68 | In progress; 1 blocked |
+| D. Case log and ACGME filing | 63 | 69 | In progress; 1 blocked |
 | E. Paste-to-plan | 51 | 70 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
 | G. Calculators | 44 | 46 | In progress; 1 blocked |
@@ -28,8 +28,8 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | R. Continuous improvement loop | 1 | 4 | In progress |
 | K. Further ideation (evaluate and rank) | 1 | 30 | In progress |
 | L. Hardening and release | 17 | 37 | In progress; 1 blocked |
-| W. Case workspace: one case from the first detail to filed | 38 | 44 | In progress |
-| Y. Design audit and overhaul | 30 | 45 | In progress |
+| W. Case workspace: one case from the first detail to filed | 39 | 45 | In progress |
+| Y. Design audit and overhaul | 30 | 46 | In progress |
 | Z. Final comprehensive review (Claude Fable) | 1 | 4 | In progress |
 | P. Plugin-assisted audits (Claude Code plugins) | 2 | 9 | In progress; 1 blocked |
 | X. Multi-model workflow and 3.0 planning | 14 | 15 | In progress |
@@ -205,6 +205,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | B-14a Stop repeated Face ID scans on Log and case screens | done | expo/services/lockSession.ts, expo/features/AppLock.tsx, expo/tests/lock-session.test.ts (8 tests) | Owner TestFlight report. Keep the passcode, privacy cover and existing timeout. Run 123. React cover replay with simulated iOS events at 16eaf82 reached prompt 4 and stayed locked after three successes or cancellations. Now one prompt opens cases on success or waits on cancel. Manual retry works. Physical check 246 pending. |
 | B-15 Component library | in progress | commit 2a1d53c; expo/app/catalogue.tsx | Buttons, rows, chips, steppers, numeric keypad, segmented control, cards, banners, sheets With Y-10 (118th run): buttons, list rows, chips, stepper and keypad (AdaptiveSlider), segmented control (Choice), cards and banners (Notice) are in the kit and on /catalogue. Left: sheets (with Y-11) |
 | B-15a Shared information sheet | done | expo/components/ui/InfoSheet.tsx, /catalogue, scripts/shift-audit.js | For E-23. Safe areas, pinned dismissal, scrolling, reduced motion, glove mode and catalogue. Create and edit detents remain Y-11b. Open sheet had one scrollable-region-focusable violation, now zero. Native dismissal and VoiceOver need TestFlight 271. |
+| B-15b Shared case editor surface | todo |  | Show a keyboard-aware editor with accessible actions, privacy cover, reduced motion, glove targets, a short-screen layout and crisis access. Add a catalogue example. Native detents and VoiceOver need an iPhone. |
 | B-16 Navigation shell per the IA | done | commit 399667e; tests/content.test.ts (B-16 redirects); 16 routes render, crisis 2 taps from 3 tabs | Stable deep links; legacy routes redirect Today screen content is B-17; Plan content arrives with Phase E |
 | B-17 Today screen | done | expo/app/(tabs)/today/index.tsx YourCases (W-09: today and tomorrow with checklist progress, To finish), ReadyToFileCard (features/FilingReminder.tsx, W-10 unfiled count), gaps Progress (three requirements furthest from their minimums); W-15 weekly review for pace | Tonight's prep, today's planned cases, unfiled count, pace hint Closed by audit (118th run): every part of the row exists from W-09, W-10 and W-15; no new code |
 | B-18 Onboarding | done | commit b0cc0ba; expo/features/TrainingSetup.tsx; expo/content/onboarding.ts; tests/onboarding.test.ts (4) | Role, program, training year, rotation schedule; every step skippable Two skippable cards on Today: How will you use Gas? (W-13) and About your training (role, residency start and length, Rotations link). Program name not asked (nothing on the phone uses it). Student role split to B-18a. Date check: 2026-02-30 and future dates now refused (old regex accepted them) |
@@ -322,6 +323,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | D-07 Templates | done | commit 834cd9b; templateFromCase, isTemplates (tests/quick-log.test.ts); Playwright: own template reused in 2 taps | Create from a case; starter templates (OB epidural, cesarean, peds, cardiac CPB, regional, GI) Part done (commit 4008f72): 7 starter templates in content/acgme/quickLog.ts; creating a template from a case is left 7 starters plus the resident's own |
 | D-08 Copy last case and same block again | done | commit 4008f72; draftFromCase (tests/quick-log.test.ts); Playwright: same as last case saved in 2 taps | Private note never copied; age band confirmed No private note field exists in the case model; age band is on the confirm card |
 | D-08a Protect Quick Log against repeated saves and stale confirmations | done | scripts/shift-audit.js, 375x667 and 667x375 synthetic Chromium run | Two queued taps attempt two writes. The validator rejects the second, producing a false failure. Finish later and template writes lack retry feedback. Exercise failure and replay. Run 129. Passed on web. Native checks outstanding. |
+| D-08b Keep site and attending editable through the entire first save | done | scripts/editor-audit.js, firstCase in both orders | The second field unmounts on the first nonblank character. Reproduce key by key in both orders and verify the persisted strings. Run 130. On a clean log, typing Main OR then Attending A saved 7 and 1 characters. Now 7 and 11. Both orders retain focus. The location of the fields stays fixed until the draft closes. |
 | D-09 Sites, attendings, surgeons and rooms lists | done | commit 1c73d0e; knownValues (tests/quick-log.test.ts); Playwright: recent attending picked in one tap | Attending carries the exact name the ACGME form expects Sites and attendings; surgeons and rooms are not ACGME form fields, moved to D-09a |
 | D-09a Surgeon and room lists for the private log | todo |  | Not ACGME form fields; belong with the extended private log (E-13), de-identified (D-12) |
 | D-10 Rotation schedule and calendar import | done | commit 069ff7d; expo/content/rotations.ts; tests/rotations.test.ts (5); Playwright: .ics paste imported 2 rotations | 13 blocks; ICS import Paste import; a file picker needs a native module (D-10a) |
@@ -928,6 +930,7 @@ to-do, calculators, attending preferences, plan, ACGME entry, filing) and learne
 | W-03h Match short board labels without guessing at history or revisions | done | expo/tests/board-checklists.test.ts | L-06a found Total knee GA did not attach a setup. Cesarean spinal also missing. Match only standalone shorthand. Do not change logged fields. Total knee GA and Cesarean spinal had 0 matches. Both now match one setup, with 5 positive and 5 negative examples. |
 | W-03i Recognize explicit procedure shorthand in first details | done | expo/tests/board-checklists.test.ts 5/5, eval:first-detail | Run 129. Start a case misses four setups in first-detail-golden.json (12, 14, 16, 18). Check clinical scope and require unambiguous matches. Avoid connecting uncertain history, revisions or pediatric cases. Setup agreement 20/24 to 24/24 and all fields right 11/21 to 14/21 normal lines on the same tuning set. No change to clinical text or draft. |
 | W-03j Review explicit ASA and emergency markers on the board | done | expo/tests/board.test.ts 10/10, scripts/shift-audit.js | Run 129. Start a case drops explicit ASA on four lines. Emergency also missing for 3E and 4E. Preserve D-33a confirmation and do not infer missing values. Four of four explicit markers offered, none committed before confirmation. Two emergency suffixes recognized. No extraction credit for resident taps. Reject ambiguous descriptions. TestFlight 272. |
+| W-03k Serialize the first-detail, template and checklist starts | done | scripts/editor-audit.js, start and tests/first-detail-build.test.ts | Separate saving controls can initiate independent writes before navigation. Share one guard, keep the input after a failed write, and preserve the de-identification and background-build order. Run 130. Same-turn double tap created 2 cases, now 1. A refused write leaves 0 and retains text. A successful retry and a competing template each create one case per start. |
 
 ### Phase Y. Design audit and overhaul
 
@@ -965,6 +968,7 @@ Plan, method and tools: `ops/design/DESIGN-AUDIT.md`. Runs after the Phase W scr
 | Y-11 Native feel: tab bar, large titles, sheets, swipe and press-and-hold actions | todo |  | Verify Expo SDK support before use SDK 58 check (118th run, from node_modules): `expo-router/unstable-native-tabs` still marked unstable and has no tab-bar height option (glove mode draws an 88 pt bar); react-native-screens 4.31 formSheet with `sheetAllowedDetents`; RNGH 3.3 `ReanimatedSwipeable` (first Reanimated import: measure the bundle); `expo-glass-effect` 58.0.6 only as a transitive package. Split into Y-11a–e, each needs a phone |
 | Y-11a Native tab bar (Liquid Glass on iOS 26) | todo |  | Y-11 (118th run): `unstable-native-tabs` has no height option, so glove mode (88 pt bar, B-28) and the OR tab's crisis tint must be checked on a phone first; adopt only when both hold or the owner accepts the loss |
 | Y-11b Bottom sheet for create and edit (Start a case, quick log) | todo |  | Y-11 (118th run): react-native-screens formSheet with detents; check keyboard, scroll inside the sheet and VoiceOver on a phone; B-15 sheets close with it. Web shows a modal |
+| Y-11b1 Exercise the shared editor on Start a case and Quick Log | todo |  | Test loading, typing, save, retry, cancellation, repeated taps and short-screen reachability in the export. Keep the parent row open for phone verification. |
 | Y-11c Swipe actions on Log history rows (Repeat, Delete with Undo) | todo |  | Y-11 (118th run): RNGH ReanimatedSwipeable; every swipe action also reachable by a tap (B-10); first Reanimated import, so measure bundle and Today start-up before and after (perf-check) |
 | Y-11d Large titles on stack screens | todo |  | Y-11 (118th run): Gas draws its own title (Screen); native large titles need the native header, which changes every stack screen's top (Y-03b Back and Crisis row). Decide on a phone with screenshots |
 | Y-11e Liquid Glass materials (iOS 26) | todo |  | Y-11 (118th run): expo-glass-effect would become a direct dependency; adopt only where text keeps 4.5:1 (7:1 with Contrast: increased) over moving content, measured on a phone |

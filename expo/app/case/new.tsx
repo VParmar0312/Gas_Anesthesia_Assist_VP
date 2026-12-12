@@ -3,7 +3,7 @@
  * pre-chart, a log template or one of My checklists. Text is read on this phone (identifiers dropped, D-07) and every
  * matched setup adds its checklist. Later details enrich the same case (W-04, on the case screen).
  */
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { useRouter } from "expo-router";
 import {
   AsyncButton,
@@ -68,11 +68,30 @@ export default function NewCase() {
   const today = localDate();
   const date = when === "Today" ? today : tomorrow(today);
   const d = defaultsFrom(cases, today);
+  // All entry paths share this guard. A second tap can precede even the
+  // first disabled render. Keep the guard until this route is replaced.
+  const starting = useRef(false);
+  const [busy, setBusy] = useState(false);
+  const start = async (action: () => Promise<void>) => {
+    if (starting.current) return;
+    starting.current = true;
+    setBusy(true);
+    try {
+      await action();
+    } catch (error) {
+      starting.current = false;
+      setBusy(false);
+      throw error;
+    }
+  };
   const keep = async (c: GasCase) => {
     await workspaceStore.update((v) => [c, ...v]);
     router.replace(`/case/${c.id}`);
   };
-  const staff = [...staffNames(cases, undefined), ...caseStaff(workspace, prefs)];
+  const staff = [
+    ...staffNames(cases, undefined),
+    ...caseStaff(workspace, prefs),
+  ];
   // Text start, shared by the field and by My checklists (whose title names the case).
   const fromText = (t: string, id: string) =>
     startFromText(
@@ -112,29 +131,34 @@ export default function NewCase() {
       />
       <AsyncButton
         title="Start the case"
-        action={async () => {
-          const id = `case-${Date.now()}`;
-          const r = fromText(text, id);
-          if (!r) throw Error("Type a case name, for example “lap chole”.");
-          if (r.removed)
-            setNote(
-              `Removed ${r.removed} possible identifier${r.removed === 1 ? "" : "s"}.`,
-            );
-          await keep(r.case);
-          // E-33h: suggestions follow in the background when allowed (measured first: ops/LEDGER.md E-33h); the
-          // rules' case stands either way, and only de-identified text is sent.
-          const send = firstDetailBuildText(text, staff);
-          if (send) buildInBackground(id, "plan", send, setupName);
-        }}
+        disabled={busy}
+        action={() =>
+          start(async () => {
+            const id = `case-${Date.now()}`;
+            const r = fromText(text, id);
+            if (!r) throw Error("Type a case name, for example “lap chole”.");
+            if (r.removed)
+              setNote(
+                `Removed ${r.removed} possible identifier${r.removed === 1 ? "" : "s"}.`,
+              );
+            await keep(r.case);
+            // E-33h: suggestions follow in the background when allowed (measured first: ops/LEDGER.md E-33h); the
+            // rules' case stands either way, and only de-identified text is sent.
+            const send = firstDetailBuildText(text, staff);
+            if (send) buildInBackground(id, "plan", send, setupName);
+          })
+        }
       />
       <Heading>Or start from</Heading>
       <Button
         subtle
+        disabled={busy}
         title="A pasted plan"
         onPress={() => router.push("/paste-plan")}
       />
       <Button
         subtle
+        disabled={busy}
         title="A dictated pre-chart"
         onPress={() => router.push("/pre-chart")}
       />
@@ -145,15 +169,18 @@ export default function NewCase() {
             <AsyncButton
               key={l.id}
               title={l.title}
-              action={async () => {
-                const id = `case-${Date.now()}`;
-                const r = fromText(l.title, id);
-                if (!r)
-                  throw Error(
-                    "This list's title names no case; start from the case name, then add the list on the case.",
-                  );
-                await keep(addMyChecklist(r.case, l, new Date()).case);
-              }}
+              disabled={busy}
+              action={() =>
+                start(async () => {
+                  const id = `case-${Date.now()}`;
+                  const r = fromText(l.title, id);
+                  if (!r)
+                    throw Error(
+                      "This list's title names no case; start from the case name, then add the list on the case.",
+                    );
+                  await keep(addMyChecklist(r.case, l, new Date()).case);
+                })
+              }
             />
           ))}
         </>
@@ -166,28 +193,31 @@ export default function NewCase() {
         <AsyncButton
           key={t.id}
           title={`${t.title} · ${t.detail}`}
-          action={async () => {
-            const draft = {
-              ...draftFromTemplate(t, { ...d, today: date }),
-              caseId: uniqueCaseId(
-                new Set([
-                  ...cases.map((c) => c.caseId),
-                  ...workspace.map((w) => w.draft.caseId),
-                ]),
-              ),
-            };
-            await keep(
-              startFromTemplate(
-                draft,
-                `${t.title} · ${t.detail}`,
-                `case-${Date.now()}`,
-                new Date(),
-                checklistFor,
-                setupName,
-                matchSetups,
-              ),
-            );
-          }}
+          disabled={busy}
+          action={() =>
+            start(async () => {
+              const draft = {
+                ...draftFromTemplate(t, { ...d, today: date }),
+                caseId: uniqueCaseId(
+                  new Set([
+                    ...cases.map((c) => c.caseId),
+                    ...workspace.map((w) => w.draft.caseId),
+                  ]),
+                ),
+              };
+              await keep(
+                startFromTemplate(
+                  draft,
+                  `${t.title} · ${t.detail}`,
+                  `case-${Date.now()}`,
+                  new Date(),
+                  checklistFor,
+                  setupName,
+                  matchSetups,
+                ),
+              );
+            })
+          }
         />
       ))}
     </Screen>
