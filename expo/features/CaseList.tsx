@@ -113,7 +113,8 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
             >{`${c.site || "Site not set"} · ${c.attending || "Attending not set"}`}</Txt>
             {(() => {
               const st = filing.data[c.caseId]?.status;
-              if (!acgme || !available) return null;
+              if (!acgme) return null;
+              if (!available) return null;
               if (st === "changed")
                 return (
                   <Txt muted>

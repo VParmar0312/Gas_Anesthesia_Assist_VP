@@ -149,7 +149,7 @@ export function ZoomView({
             <Text
               style={{
                 color: side === "Mirrored" ? "#FFD580" : "#BBBBBB",
-                fontSize: 14,
+                fontSize: 15,
               }}
             >
               {[side === "Mirrored" ? "Mirrored · text reversed" : side, status]
