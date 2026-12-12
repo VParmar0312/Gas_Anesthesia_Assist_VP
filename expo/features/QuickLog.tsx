@@ -44,6 +44,7 @@ import {
 import TechniqueChips from "./TechniqueChips";
 import {
   canSave,
+  confirmDraft,
   defaultsFrom,
   draftFromCase,
   requiredStatus,
@@ -111,6 +112,8 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
   useEffect(() => {
     if (repeat === "last" && loaded && last && !repeated.current) {
       repeated.current = true;
+      setEditing(null);
+      setSaved(null);
       setDraft(draftFromCase(last, today));
     }
   }, [repeat, loaded, last, today]);
@@ -120,6 +123,7 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
     const t = templateById(own.data, template);
     if (t && loaded && own.loaded && templated.current !== template) {
       templated.current = template;
+      setEditing(null);
       setSaved(null);
       setDraft(draftFromTemplate(t, defaultsFrom(cases, today)));
     }
@@ -137,17 +141,28 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
     feel("templateSaved");
     setNote(`Template saved: ${t.title}`);
   };
-  const saveUnfinished = async () => {
-    if (!draft) return;
-    const clean = cleanPrivateFields(draft, staffNames(cases, draft)).case;
-    await acgmeCaseStore.update((v) => [...v, asUnfinished(clean)]);
-    feel("draftSaved");
-    setDraft(null);
-    setNote("Saved to finish later (under To confirm)");
-  };
   const toMigrate = older.loaded ? unmigrated(older.data, cases) : [];
   const toConfirm = cases.filter((c) => (c.reconcile ?? []).length > 0);
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState<AcgmeCase | null>(null);
+  // A second press can arrive before React paints the disabled button.
+  const writing = useRef(false);
+  const [busy, setBusy] = useState(false);
+  const write = async (action: () => Promise<void>) => {
+    if (writing.current) return;
+    writing.current = true;
+    setBusy(true);
+    setFailure("");
+    setNote("");
+    try {
+      await action();
+    } catch (e) {
+      feel("saveFailed");
+      setFailure(e instanceof Error ? e.message : "Could not save. Try again.");
+    } finally {
+      writing.current = false;
+      setBusy(false);
+    }
+  };
   const migrate = async () => {
     try {
       // Recomputed inside the update, so a second tap cannot add the same record twice.
@@ -159,37 +174,36 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
       setFailure((e as Error).message);
     }
   };
-  const save = async () => {
-    if (!draft || !canSave(draft)) return;
+  const save = async (later = false) => {
+    if (!draft || (later ? editing || canSave(draft) : !canSave(draft))) return;
     // D-12: identifiers in the private label or note are replaced before anything is stored.
     const draftIn = draft;
     const cleaned = cleanPrivateFields(
       draftIn,
       staffNames(cases, draftIn),
     ).case;
-    try {
-      if (editing) {
-        // Saving a migrated case from the confirm card is the resident's confirmation: its flags clear (D-03).
-        const confirmed = { ...cleaned, reconcile: undefined } as AcgmeCase;
-        await acgmeCaseStore.update((v) =>
-          v.map((c) => (c.caseId === draftIn.caseId ? confirmed : c)),
-        );
-        feel("caseSaved");
-        setEditing(false);
-        setSaved(null);
-        setDraft(null);
-        setFailure("");
-        return;
-      }
-      await acgmeCaseStore.update((v) => [...v, cleaned]);
+    if (later) {
+      await acgmeCaseStore.update((v) => [...v, asUnfinished(cleaned)]);
+      feel("draftSaved");
+      setDraft(null);
+      setNote("Saved to finish later (under To confirm)");
+      return;
+    }
+    if (editing) {
+      // Saving a migrated case from the confirm card is the resident's confirmation: its flags clear (D-03).
+      await acgmeCaseStore.update((v) => confirmDraft(v, editing, cleaned));
       feel("caseSaved");
-      setSaved(cleaned);
+      setEditing(null);
+      setSaved(null);
       setDraft(null);
       setFailure("");
-    } catch (e) {
-      feel("saveFailed");
-      setFailure((e as Error).message);
+      return;
     }
+    await acgmeCaseStore.update((v) => [...v, cleaned]);
+    feel("caseSaved");
+    setSaved(cleaned);
+    setDraft(null);
+    setFailure("");
   };
   const undo = async () => {
     if (!saved) return;
@@ -225,7 +239,8 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
           <Button
             title="Save as template"
             subtle
-            onPress={() => void saveTemplate(saved)}
+            disabled={busy}
+            onPress={() => void write(() => saveTemplate(saved))}
           />
         </View>
       )}
@@ -248,7 +263,7 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
               subtle
               onPress={() => {
                 setSaved(null);
-                setEditing(true);
+                setEditing(c);
                 setDraft(c);
               }}
             />
@@ -558,23 +573,26 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
             <Txt bold>{requiredStatus(draft)}</Txt>
             <Button
               title="Save case"
-              disabled={!canSave(draft)}
-              onPress={() => void save()}
+              disabled={busy || !canSave(draft)}
+              onPress={() => void write(() => save())}
             />
           </ScreenFooter>
           {!editing && !canSave(draft) && (
             <Button
               title="Save and finish later"
               subtle
-              onPress={() => void saveUnfinished()}
+              disabled={busy}
+              onPress={() => void write(() => save(true))}
             />
           )}
           <Button
             title="Cancel"
+            disabled={busy}
             subtle
             onPress={() => {
               setDraft(null);
-              setEditing(false);
+              setEditing(null);
+              setFailure("");
             }}
           />
         </View>

@@ -147,7 +147,10 @@ export function todayTemplates(
 
 /** Y-04a: the template a shortcut names, among the resident's own and the starters. */
 export const templateById = (own: Template[], id: string | undefined) =>
-  id ? (own.find((t) => t.id === id) ?? starterTemplates.find((t) => t.id === id)) : undefined;
+  id
+    ? (own.find((t) => t.id === id) ??
+      starterTemplates.find((t) => t.id === id))
+    : undefined;
 
 /** Tap 1: a draft from a template. */
 export function draftFromTemplate(
@@ -398,4 +401,21 @@ export function requiredStatus(draft: AcgmeCase): string {
   return `${total - owed.length} of ${total} required fields set · ${owed
     .join(", ")
     .toLowerCase()} still blank`;
+}
+
+/** Run inside the log writer queue. An unchanged row keeps its object identity
+ * across unrelated appends. A replacement, restore or delete invalidates an
+ * open confirmation, even if the label was reused. */
+export function confirmDraft(
+  rows: AcgmeCase[],
+  original: AcgmeCase,
+  edited: AcgmeCase,
+): AcgmeCase[] {
+  if (original.caseId !== edited.caseId || !rows.includes(original))
+    throw new Error(
+      "This case changed or was removed. Cancel and reopen it from Log to review the latest details.",
+    );
+  return rows.map((c) =>
+    c === original ? { ...edited, reconcile: undefined } : c,
+  );
 }

@@ -3,6 +3,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   canSave,
+  confirmDraft,
+  asUnfinished,
   defaultsFrom,
   draftFromCase,
   draftFromTemplate,
@@ -229,4 +231,26 @@ test("D-13: tags and complications are private: validated, filterable, never cop
   const t = templateFromCase(tagged).body as Record<string, unknown>;
   assert.equal(t.tags, undefined);
   assert.equal(t.complications, undefined);
+});
+
+test("D-08a: confirmation preserves a concurrent append, refuses deletion or replacement", () => {
+  const edited = draftFromTemplate(starterTemplates[0], ctx);
+  const original = asUnfinished({ ...edited, site: "" });
+  const another = draftFromCase(edited, ctx.today);
+  const updated = confirmDraft([original, another], original, edited);
+  assert.equal(updated[1], another);
+  assert.equal(updated[0].site, ctx.site);
+  assert.equal(updated[0].reconcile, undefined);
+  assert.throws(
+    () => confirmDraft([], original, edited),
+    /changed or was removed/,
+  );
+  assert.throws(
+    () => confirmDraft([{ ...original }], original, edited),
+    /changed or was removed/,
+  );
+  assert.throws(
+    () => confirmDraft([original], original, { ...edited, caseId: "G-OTHER" }),
+    /changed or was removed/,
+  );
 });
