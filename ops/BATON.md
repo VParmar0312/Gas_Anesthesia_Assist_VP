@@ -12,14 +12,14 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | nobody (Claude Code ended run 124) |
+| Held by | Claude Code, run 125 |
 | Updated | 2026-12-12 |
-| Branch | `claude/kind-galileo-r1lt00`; `main` fast-forwarded to it at the end of run 124 |
+| Branch | `claude/kind-galileo-r1lt00` at `main` 4938e2c (start of run 125) |
 | Last pushed commit | git log -1 origin/claude/kind-galileo-r1lt00 |
-| Last reviewed commit | 1f743ec (B-14a reviewed in run 124: sound; findings L-30, X-13) |
-| Starting checks | 992/992 tests after run 124 work (988 at pick-up), 15/15 browser tests, 8/8 helper tests; npm audit 9 moderate in the cloud (HANDOFF said 43 from the Mac, X-13) |
-| Row in hand | none |
-| Next step | B-15 component library with Y-11b (PLAN §5 next row); X-13 on the next Mac run |
+| Last reviewed commit | 4938e2c (run 124 is this same model; no other model committed since) |
+| Starting checks | 992/992 tests at start of run 125; 995/995 after J-K26 |
+| Row in hand | J-K26 PACU card (library page, Aldrete and PADS tools) |
+| Next step | Mark J-K26 done; add L-31 (lower-case "miss" read as a title by the de-identifier) and fix it with golden-set numbers |
 | Uncommitted intentions | none |
 | Owner items waiting | Build TestFlight; checks 246 (Face ID), 247 (procedure at a glance), 248 (optional, spare phone). Verify prior gas-dev deployment separately. J-K33a and X-10 remain owner choices. |
 | Do not touch | gas-prod; `apps.acgme.org`; the bundle ID; v1 content without a cited Corrections row |

@@ -69,6 +69,13 @@ import {
 } from "../utils/riskScores";
 import { ratioLabel, transfusionTally } from "../utils/transfusion";
 import { qtc, Sex } from "../utils/qtc";
+import {
+  ALDRETE_ITEMS,
+  DISCHARGE_SCORE,
+  PADS_ITEMS,
+  scoreItems,
+  type ScoreItem,
+} from "../utils/pacuScores";
 import { blockSelection } from "./blockSelection";
 import { blocks } from "./regional";
 import {
@@ -1678,6 +1685,32 @@ export const toolDefinitions: ToolDefinition[] = [
     },
   },
   {
+    id: "aldrete",
+    kind: "clinical",
+    title: "PACU discharge: modified Aldrete score",
+    scope:
+      "Recovery from anesthesia before leaving the PACU for the ward or phase II recovery. Both textbooks say a score supports, and does not replace, the anesthesiologist's own assessment; a physician stays responsible for discharge. The PACU page in Library lists the other criteria (observation after the last opioid, oxygen off, block regression).",
+    formula:
+      "Five items, 0–2 points each, total out of 10; 9 or more meets the discharge score (Miller's Basics 8e Table 39.1, from Aldrete 1995; Barash 9e Table 54-2). Circulation uses the percent bands Aldrete published (within 20%, 20–49%, 50% or more from the preanesthetic blood pressure); Barash prints the same bands as ±20, ±20–50 and ±50 mm Hg.",
+    fields: [],
+    choices: scoreChoices(ALDRETE_ITEMS),
+    sources: ["millers-basics8-ch39", "barash9-ch54"],
+    calculate: (v) => scoreRows(ALDRETE_ITEMS, v),
+  },
+  {
+    id: "pads",
+    kind: "clinical",
+    title: "Home readiness: Postanesthesia Discharge Scoring System (PADS)",
+    scope:
+      "Release home after outpatient surgery, to a responsible adult. Voiding and drinking are not routine requirements, and there is no mandatory minimum stay (ASA 2013 guidelines, as summarized in Miller's Basics 8e Box 39.12); after spinal anesthesia, check block regression too.",
+    formula:
+      "Five items, total out of 10 (pain scores 2 or 1); 9 or more meets the discharge score (Miller's Basics 8e Table 39.2, from Marshall and Chung 1999; Barash 9e Table 54-2).",
+    fields: [],
+    choices: scoreChoices(PADS_ITEMS),
+    sources: ["millers-basics8-ch39", "barash9-ch54"],
+    calculate: (v) => scoreRows(PADS_ITEMS, v),
+  },
+  {
     id: "fire-risk",
     kind: "clinical",
     title: "Operating room fire risk",
@@ -1686,8 +1719,14 @@ export const toolDefinitions: ToolDefinition[] = [
     formula:
       "Score (Barash 9e Table 5-5): 1 point each for a procedure above the xiphoid, an alcohol-based prep, an open oxidizer source and an ignition source; 3 or more is high risk. Delivered oxygen % = (O₂ flow + 0.21 × air flow) ÷ total flow × 100 (Table 5-6 prints the same figures to the whole percent, within 1: 7 air to 1 O₂ about 30%). Keep oxygen at the field at 30% or less where there is a fire risk.",
     fields: [
-      { ...field("o2", "Open source: oxygen flow (optional)", "L/min", 0, 15), optional: true },
-      { ...field("air", "Open source: air flow (optional)", "L/min", 0, 15), optional: true },
+      {
+        ...field("o2", "Open source: oxygen flow (optional)", "L/min", 0, 15),
+        optional: true,
+      },
+      {
+        ...field("air", "Open source: air flow (optional)", "L/min", 0, 15),
+        optional: true,
+      },
     ],
     choices: FIRE_QUESTIONS.map((q) => ({
       id: q.id,
@@ -2132,4 +2171,31 @@ export function calculateTool(
   if (results.some((r) => /NaN|Infinity/.test(r.value)))
     throw Error("Calculation outside supported numeric range.");
   return results;
+}
+
+// J-K26: shared by the Aldrete and PADS tools.
+function scoreChoices(items: readonly ScoreItem[]) {
+  return items.map((item) => ({
+    id: item.id,
+    label: item.label,
+    values: item.options.map((o) => o.text),
+  }));
+}
+
+function scoreRows(items: readonly ScoreItem[], v: Record<string, string>) {
+  const r = scoreItems(items, v);
+  if (!r) throw Error("Answer all five items.");
+  const rows = [
+    { label: "Score", value: `${r.score} of 10` },
+    {
+      label: "Discharge score",
+      value:
+        r.score >= DISCHARGE_SCORE
+          ? `Met (${DISCHARGE_SCORE} or more)`
+          : `Not met (under ${DISCHARGE_SCORE})`,
+    },
+  ];
+  if (r.low.length)
+    rows.push({ label: "Under 2 points", value: r.low.join(", ") });
+  return rows;
 }

@@ -1863,8 +1863,7 @@ sources["asa-airway-2022"] = {
   id: "asa-airway-2022",
   title:
     "2022 American Society of Anesthesiologists Practice Guidelines for Management of the Difficult Airway (Apfelbaum et al.)",
-  version:
-    "Anesthesiology 2022;136(1):31–81. doi 10.1097/ALN.0000000000004002",
+  version: "Anesthesiology 2022;136(1):31–81. doi 10.1097/ALN.0000000000004002",
   url: "https://doi.org/10.1097/ALN.0000000000004002",
   checked: "2026-12-12",
   scope:
@@ -3115,4 +3114,41 @@ sources["millers-basics8-ch19"] = {
   checked: "2026-12-12",
   scope:
     "Supine, lithotomy, lateral, prone, sitting and robotic positioning checks; arm abduction under 90°; axillary roll caudal to the axilla; two fingerbreadths chin to sternum; ulnar neuropathy 0.04–0.5%; lithotomy nerve injury with cases over 2 hours; pressure injuries mostly after 3 hours; Tc-MEP bite injury 0.14%; visual loss up to 0.09% after prone spine surgery",
+};
+
+// J-K26 (read 12 December 2026).
+sources["barash9-ch54"] = {
+  id: "barash9-ch54",
+  title:
+    "Barash, Cullen, and Stoelting's Clinical Anesthesia, 9th ed., chapter 54 (Postanesthesia Recovery)",
+  version:
+    "Wolters Kluwer 2024; ch 54, Table 54-1 (components of the PACU admission report), Table 54-2 (modified Aldrete score and PADS), admission monitoring, discharge criteria, hypothermia and shivering",
+  url: "",
+  checked: "2026-12-12",
+  scope:
+    "Handoff report contents; vital signs every 5 min for 15 min, then every 15 min; pulse oximetry and at least one ECG lead; capnography for ventilated or at-risk patients; observe 15 min after the last IV opioid or sedative and 15 min off oxygen; vital signs steady 15 min; no mandatory minimum stay; temperature of at least 36 °C within 15 min of PACU admission (SCIP); hypothermia lengthens PACU stay 40–90 min; shivering raises oxygen consumption up to 200%",
+};
+
+sources["millers-basics8-ch39"] = {
+  id: "millers-basics8-ch39",
+  title:
+    "Miller's Basics of Anesthesia, 8th ed., chapter 39 (Postanesthesia Recovery)",
+  version:
+    "Pardo (ed.); Elsevier 2023; ch 39, Boxes 39.1–39.12 and Tables 39.1 (modified Aldrete score, from Aldrete 1995) and 39.2 (PADS, from Marshall and Chung 1999), the 2013 ASA Practice Guidelines for Postanesthetic Care",
+  url: "",
+  checked: "2026-12-12",
+  scope:
+    "PACU complications up to 24% (nausea and vomiting 10%, airway support 7%, hypotension 3%); residual block 20–40% (56% in a 2015 study); pharyngeal function needs a TOF ratio over 0.9; laryngospasm: jaw thrust with CPAP, then succinylcholine 0.1–1 mg/kg IV or 4 mg/kg IM; hypoxemia, hypotension, hypertension, arrhythmia, oliguria, delirium and delayed emergence differentials; response expected within 60–90 min; naloxone 40 mcg every 2 min to 200 mcg, flumazenil 0.1–0.2 mg every min to 1 mg, physostigmine 1–4 mg; discharge score 9 or more",
+};
+
+sources["mm7-ch56"] = {
+  id: "mm7-ch56",
+  title:
+    "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 56 (Postanesthesia Care)",
+  version:
+    "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 56, shivering and discharge criteria",
+  url: "",
+  checked: "2026-12-12",
+  scope:
+    "Observe 20–30 min after the last parenteral opioid; vital signs stable 15–30 min; meperidine 10–25 mg IV for shivering; a spinal or epidural block not resolving 6 h after the last local anesthetic dose needs prompt neurologic evaluation and imaging for hematoma; most patients meet discharge criteria within 60 min",
 };

@@ -1,6 +1,7 @@
 import { buildCheatSheets, cheatSheetEntry } from "./cheatSheets";
 import { cabgStepsEntry } from "./cabgSteps";
 import { positioningEntry } from "./positioning";
+import { pacuEntry } from "./pacu";
 import { airwayPlanEntry } from "./airwayPlan";
 import { labEntries } from "./labs";
 import { pendingTopics } from "./pending";
@@ -148,18 +149,55 @@ export const toolsCatalog: Entry[] = [
     ["canet-ariscat", "gupta-2020-ppc", "chikkala-2025-ariscat"],
   ],
   [
+    "aldrete",
+    "PACU discharge: modified Aldrete score",
+    "Five recovery items to a score out of 10; 9 or more meets the discharge score",
+    ["millers-basics8-ch39", "barash9-ch54"],
+    [
+      "Aldrete",
+      "PACU discharge",
+      "recovery score",
+      "post anesthesia recovery score",
+    ],
+  ],
+  [
+    "pads",
+    "Home readiness: PADS",
+    "Postanesthesia Discharge Scoring System: five items to a score out of 10 for release home",
+    ["millers-basics8-ch39", "barash9-ch54"],
+    [
+      "PADS",
+      "PADSS",
+      "home readiness",
+      "ambulatory discharge",
+      "same-day discharge",
+    ],
+  ],
+  [
     "fire-risk",
     "Operating room fire risk",
     "Four time-out questions, the delivered oxygen of an air and oxygen blend, and prevention steps",
     ["barash9-ch5"],
-    ["OR fire", "surgical fire", "fire triad", "airway fire", "oxygen under drapes"],
+    [
+      "OR fire",
+      "surgical fire",
+      "fire triad",
+      "airway fire",
+      "oxygen under drapes",
+    ],
   ],
   [
     "airway-assessment",
     "Airway assessment before induction",
     "Difficult intubation score, difficult mask ventilation factors and findings that make videolaryngoscopy harder",
     ["barash9-ch28"],
-    ["airway exam", "Mallampati", "difficult intubation", "difficult mask ventilation", "thyromental distance"],
+    [
+      "airway exam",
+      "Mallampati",
+      "difficult intubation",
+      "difficult mask ventilation",
+      "thyromental distance",
+    ],
   ],
   [
     "periscope",
@@ -874,6 +912,7 @@ export const catalog: Entry[] = [
   ...cheatSheetEntries,
   cabgStepsEntry,
   positioningEntry,
+  pacuEntry,
   airwayPlanEntry,
   ...assessmentEntries,
   ...appstoreDrugEntries(new Set(drugReferences.map((d) => agentKey(d.name)))),
