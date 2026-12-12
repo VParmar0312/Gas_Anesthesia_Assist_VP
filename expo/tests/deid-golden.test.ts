@@ -279,3 +279,24 @@ test("L-19c: untitled names in prose are removed; Title Case clinical phrases mo
     [],
   );
 });
+
+// L-31 (run 125): lower-case "miss" is also the verb. Synthetic lines, written for this row.
+test("L-31: lower-case 'miss' as a verb keeps the clinical words; as a title it still finds the name", () => {
+  for (const t of [
+    "the spinal may miss sacral roots",
+    "Easy to miss residual block",
+    "touch and tetanus miss residual block",
+  ])
+    assert.deepEqual(findIdentifiers(t), [], t);
+  for (const [t, name] of [
+    ["Miss Halvorsen, 34F", "Miss Halvorsen"],
+    ["miss halvorsen, 34f for lap chole", "halvorsen"],
+    ["miss halvorsen 34f", "halvorsen"],
+    ["pt seen. miss halvorsen to OR", "halvorsen"],
+    ["saw Miss Halvorsen today", "Miss Halvorsen"],
+  ] as const)
+    assert.ok(
+      findIdentifiers(t).some((f) => f.type === "NAME" && f.text === name),
+      t,
+    );
+});

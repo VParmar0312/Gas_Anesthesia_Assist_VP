@@ -48,7 +48,8 @@ const DATE_CUES =
 const SHORT_AGE =
   /\b(?:(?:9\d|1[0-4]\d)\s*(?:y(?:o|rs?)?\.?\s*)?(?:\|\s*)?[MF]\b|age\s*:?\s*(?:9\d|1[0-4]\d)\b)/gi;
 /** A temperature cue just before a number: "T 99F", "Tmax 101 F", "febrile to 102F", "fever 103 F", "set to 104 F". */
-const TEMP_CUE = /\b(?:t|tmax|tcurrent|temp|temperature|febrile|fever|afebrile|to|of|at)\s*:?\s*$/i;
+const TEMP_CUE =
+  /\b(?:t|tmax|tcurrent|temp|temperature|febrile|fever|afebrile|to|of|at)\s*:?\s*$/i;
 
 const patterns: [IdentifierType, RegExp][] = [
   // Labelled identifiers and dates of birth
@@ -334,6 +335,18 @@ function extraNames(text: string): Span[] {
       // "ms" and "mr" in lower case need their point ("ms. ingrid solberg"): bare, they are multiple sclerosis and mitral
       // regurgitation ("hx ms flare"). "mrs okafor" needs none.
       if (/^m[rs]$/.test(title) && !/\./.test(m[0])) continue;
+      // L-31: "miss" in lower case is also the verb ("the spinal may miss sacral roots", "tetanus miss residual block").
+      // Before lower-case words it counts as a title only where a name would stand: opening the text, a line or a
+      // sentence, or with the words ending at a comma or an age ("miss okafor, 34f").
+      if (title === "miss" && lower) {
+        const before = text.slice(0, m.index);
+        const opens = /(?:^|[\n.;:!?]\s*)$/.test(before);
+        const after = text.slice(spans[spans.length - 1][1]);
+        const ends =
+          /^\s*,/.test(after) ||
+          /^,?\s+\d{1,3}\s?(?:[MFmf]|yo|y\/o)\b/.test(after);
+        if (!opens && !ends) continue;
+      }
       add(spans);
       continue;
     }
@@ -384,7 +397,8 @@ function extraNames(text: string): Span[] {
  * must pass nameCandidate. Measured on tests/fixtures/deid-l19c.json, written before the change.
  */
 const PROSE_START = /(?:^|[.!?;:]\s+|\n\s*|[-•*]\s+)$/;
-const CASE_CUE = /\b(?:first|second|third|next|last|add-on|addon)\s+case\s*[:-]\s*$/i;
+const CASE_CUE =
+  /\b(?:first|second|third|next|last|add-on|addon)\s+case\s*[:-]\s*$/i;
 const PERSON_VERB =
   /^\s+(?:presents|presented|here|has|had|reports|reported|needs|states|stated|will|would like|denies|denied|arrived|arrives|takes|took|wants|underwent|refuses|refused|prefers|agrees|agreed|requests|requested|consented|endorses|endorsed|complains|uses)\b/;
 const PERSON_STATE =
@@ -613,7 +627,10 @@ export function findIdentifiers(
       const start = m.index;
       const end = start + m[0].length;
       if (found.some((f) => start < f.end && end > f.start)) continue;
-      if (re === SHORT_AGE && TEMP_CUE.test(text.slice(Math.max(0, start - 16), start)))
+      if (
+        re === SHORT_AGE &&
+        TEMP_CUE.test(text.slice(Math.max(0, start - 16), start))
+      )
         continue;
       if (type === "NAME") {
         // D-32c: a shape-rule match (no title or cue word) that holds a clinical word is a procedure, not a name
