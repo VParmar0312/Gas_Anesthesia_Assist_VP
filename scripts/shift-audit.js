@@ -121,6 +121,44 @@ async function audit(browser) {
   await go("/file/" + cases[0].caseId);
   await text("Open Log").waitFor();
   console.log("Filing: resumed submitted, filed and unconfirmed cases");
+  const boardKey = "gas:board:v1";
+  const planKey = "gas:cases-workspace:v1";
+  const earlier = {
+    ...cases[0],
+    caseId: "G-8H9G2",
+    procedure: "Lap chole",
+    date: "2025-01-04",
+    anesthesia: ["General"],
+  };
+  await store(boardKey, [{ draft: earlier, unconfirmed: ["asa", "ageBand"] }]);
+  await go("/board");
+  await page
+    .getByText(/Earlier · 1 still on the board/)
+    .first()
+    .click();
+  assert.equal(await page.getByRole("button", {name: /^Log all ready/}).count(), 0);
+  await tap("Move to Plan");
+  await page.waitForURL(origin + "/case/case-" + earlier.caseId);
+  await text("Lap chole").waitFor();
+  const data = (key) =>
+    page.evaluate((k) => JSON.parse(localStorage.getItem(k)).data, key);
+  assert.deepEqual(await data(boardKey), []);
+  const plans = await data(planKey);
+  assert.equal(plans.length, 1);
+  assert.equal(plans[0].draft.date, earlier.date);
+  assert.ok(plans[0].checklist.length);
+  assert.deepEqual(
+    plans[0].asks.map((a) => a.field),
+    ["asa", "ageBand"],
+  );
+  // Crash between writing the log and writing the workspace marker.
+  await store(logKey, [earlier]);
+  await go("/file/" + earlier.caseId);
+  await tap("Review preparation");
+  await page.waitForURL(origin + "/case/case-" + earlier.caseId);
+  console.log(
+    "Board: earlier case moved once with setup, open questions and direct review route",
+  );
   await go("/library/block-interscalene");
   await tap("Mirrored");
   await tap("Plain");

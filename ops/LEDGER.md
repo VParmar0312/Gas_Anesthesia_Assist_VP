@@ -15,7 +15,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | 0. Plan (research and specification) | 8 | 8 | Complete |
 | B. Baseline, design system and UI/UX | 69 | 89 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 12 | 40 | In progress; 1 blocked |
-| D. Case log and ACGME filing | 56 | 63 | In progress; 1 blocked |
+| D. Case log and ACGME filing | 57 | 63 | In progress; 1 blocked |
 | E. Paste-to-plan | 48 | 68 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
 | G. Calculators | 44 | 46 | In progress; 1 blocked |
@@ -27,8 +27,8 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | V. Verification of v1 content against the textbooks | 106 | 115 | In progress |
 | R. Continuous improvement loop | 1 | 4 | In progress |
 | K. Further ideation (evaluate and rank) | 1 | 30 | In progress |
-| L. Hardening and release | 14 | 35 | In progress; 1 blocked |
-| W. Case workspace: one case from the first detail to filed | 33 | 40 | In progress |
+| L. Hardening and release | 14 | 36 | In progress; 1 blocked |
+| W. Case workspace: one case from the first detail to filed | 34 | 40 | In progress |
 | Y. Design audit and overhaul | 28 | 45 | In progress |
 | Z. Final comprehensive review (Claude Fable) | 1 | 4 | In progress |
 | P. Plugin-assisted audits (Claude Code plugins) | 2 | 9 | In progress; 1 blocked |
@@ -356,7 +356,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | D-32e Board rule fixes from held-out set 2 | done | commit 1434819; tests/board-golden.test.ts 'held-out board set 2…' | D-19 (2026-12-06, 67th): misses on D-32d's first run (apostrophe and hyphenated surnames, particles, y.o., lower-case sex, 7:30a, AV Fistula-type runs, Fundoplication, Burr Hole); fix with general rules; then a third held-out set (D-32f) After: set 2 34/34 and 40/40; set 1 42/42 and 41/41; E-03 252/252; library false positives 77 before and after; plan evals identical |
 | D-32f Board held-out set 3 | done | tests/fixtures/board-heldout3.json (answers 0c74c6f); tests/board-golden.test.ts 'held-out board set 3' | D-19 (2026-12-06, 67th): sets 1 and 2 are tuned; 30 new lines, answers committed first, run once, pin floors First run 8 Dec 2026: identifiers removed 46/56, procedure words kept 47/47, 0 over-removed; floors pinned at 56/56 and 47/47 after D-32g. Set 3 is now tuned; a set 4 would be the next fresh measurement. |
 | D-32g Board name rule: fixes from held-out set 3 | done | commit 1ddc1ed; content/acgme/board.ts (SUFFIX, Unicode TITLE/CAPS/LOWER, quotes, column age); tests/board-golden.test.ts 'D-32g name shapes' | From D-32f (8 Dec 2026, 83rd run): accented names, nicknames in quotes, generational suffixes, ages written "80 \| F" or "33, F" leaked Set 3: 46/56 -> 56/56 identifiers, 47/47 kept; sets 1 and 2 unchanged; deid 252/252, 0 false positives |
-| D-32h Recover earlier unlogged board cases | todo |  | Board hides yesterday at midnight. Separate backlog from today, keep original date and today-only bulk log. |
+| D-32h Recover earlier unlogged board cases | done | expo/tests/board-transfer.test.ts 5/5, scripts/shift-audit.js | Board hides yesterday at midnight. Separate backlog from today, keep original date and today-only bulk log. Earlier case moved on web. Same date, label and both questions, setup items, direct route to answer. Today-only batch unchanged. |
 | D-32i Calendar validation for case dates and reminders | done | tests/acgme-case.test.ts, tests/filing-reminder.test.ts | JavaScript accepts February 30. A spring transition can delay a seven-day reminder. Keep stored cases readable. America/New_York before 2 failures, after 18/18. Existing backups still load. |
 | D-34 Case-list import with de-identification | done | expo/content/acgme/caseImport.ts; features/CaseImport.tsx; tests/case-import.test.ts (4); Playwright: 2 added, 1 duplicate skipped, name and MRN columns dropped, nothing identifying in storage, 0 page errors | Paste, CSV or PDF; every row shown; duplicates skipped; nothing written until "Add N" Paste only; file and PDF import is D-34a |
 | D-34a Case-list import from a file or PDF | done | commit a28c78d; expo/features/CaseImport.tsx; Playwright on the web export: synthetic 2-row CSV chosen → "2 to add · 0 skipped"; .ics refused "not a CSV" | D-19 (2026-12-01): paste import works today; picking a CSV or PDF needs expo-document-picker and on-device PDF text extraction (development client, B-03c) CSV and TSV only; PDF split to D-34b (D-19) |
@@ -874,7 +874,7 @@ to-do, calculators, attending preferences, plan, ACGME entry, filing) and learne
 |---|---|---|---|
 | W-01 Case workspace design: users, the case record, inputs, filing, Capnolog comparison, text rules | done | commit 1242ac5; ops/design/CASE-WORKSPACE.md | `ops/design/CASE-WORKSPACE.md` From the owner feedback of 7 Dec 2026 and 32 Capnolog screens |
 | W-02 Case record: one on-device case joins board plan, paste-a-plan, pre-chart, checklist, to-do and ACGME draft | done | commit 808c17d; expo/content/caseWorkspace.ts; workspaceStore; tests/case-workspace.test.ts (5) | Migrate `PlannedCase`, drafts and My checklists links with backup first; de-identified text only (D-07) Model, store, board migration, checklist merge and undo; screens come with W-03, W-05, W-09 |
-| W-02a Move a reviewed board line into Plan without retyping | todo |  | Run 129 finds fromPlanned has no production caller. Keep the ID, date and open asks. Attach existing setup checklists. Simulate interrupted move, replay, overlapping log and move. |
+| W-02a Move a reviewed board line into Plan without retyping | done | expo/tests/board-transfer.test.ts 5/5, scripts/shift-audit.js | Run 129 finds fromPlanned has no production caller. Keep the ID, date and open asks. Attach existing setup checklists. Simulate interrupted move, replay, overlapping log and move. Earlier case moved on web. Same date, label and both questions, setup items, direct route to answer. Today-only batch unchanged. |
 | W-03 Start a case from any one input | done | commit ffe231b; app/case/new.tsx; app/paste-plan.tsx ("Start a case from this plan"); startFromPlan, startFromTemplate, addMyChecklist (tests/case-workspace.test.ts); web walk-through 7 Dec | Case name, attending, board line, pasted plan, dictation, saved or imported checklist, template Done: case name, board line, attending. Next: pasted plan, dictation, saved or imported checklist, template All seven inputs: case name, attending, board line (74th), pasted plan, dictated pre-chart (via Paste a plan, from=dictation), My checklists (saved or imported), log template. 75th run |
 | W-04 Enrich a case from later inputs, with "what this added" and undo | done | commit ffe231b; enrichFromPlan, undoEvent, undoable (tests/case-workspace.test.ts "W-04" x2); app/case/[id].tsx "What was added"; web walk: "Added: Filled lines; +3 plan items" | Never overwrite the resident's edits; ACGME fields never guessed (E-27) Plan and dictation fill only blank fields; age band and ASA never (GAS2-28); undo restores a field unless edited since and keeps ticked items. 75th run |
 | W-05 Merged case checklist and to-do | done | commit ffe231b; planItems, addPersonalItem, addAttendingPrefs, caseStaff; content/attendingPrefs.ts (gas:attending-prefs:v1); tests/case-workspace.test.ts "W-05" x4 | Setup checklist + attending preferences + plan-derived items + personal items; ticks saved on the case Done: setup checklists merged, ticks saved. Next: attending preferences, plan-derived items, personal items Setup + plan (resident words) + attending preferences (local; shared knowledge base is phase F) + personal items, de-identified on the device. 75th run |
@@ -1076,6 +1076,7 @@ Guide: `ops/guides/MULTI-MODEL.md`.
 | L-04 Performance budgets | todo |  | Cold start and time-to-log a case, before and after |
 | L-05 Offline device test | todo |  | Signed build in airplane mode |
 | L-06 Interruption, background and kill tests | todo |  | GAS-02 |
+| L-06a Replay an offline synthetic week through the existing V2 stores | todo |  | Exercise 50 cases, interrupted board move and log saves, checklist identity, outstanding confirmations and read-back statuses on restart. Separate from native termination tests. |
 | L-07 Security and privacy release checklist | todo |  | PRIVACY-SECURITY §7 |
 | L-08 Record named reviewers | blocked |  | D-12: not a display gate; D-25: the owner records the names before launch; blocked until the launch checklist |
 | L-09 Copy check | done | commit fcc4b43; tests/copy-check.test.ts (4); tests/acgme-copy.test.ts (endorsement, D-40); content/judgment.ts shown in About | Banned endorsement phrases; judgment reminder; model-generated labels Endorsement scan already covered app source, app.json and docs/. New: judgment reminder in About; Suggested markers locked by test; 0 screen files name the model or vendor. Store listing text is not in the repo (L-17); check it there at submission (L-11). |
