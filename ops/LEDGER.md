@@ -15,7 +15,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | 0. Plan (research and specification) | 8 | 8 | Complete |
 | B. Baseline, design system and UI/UX | 69 | 89 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 12 | 40 | In progress; 1 blocked |
-| D. Case log and ACGME filing | 55 | 61 | In progress; 1 blocked |
+| D. Case log and ACGME filing | 56 | 63 | In progress; 1 blocked |
 | E. Paste-to-plan | 48 | 68 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
 | G. Calculators | 44 | 46 | In progress; 1 blocked |
@@ -28,8 +28,8 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | R. Continuous improvement loop | 1 | 4 | In progress |
 | K. Further ideation (evaluate and rank) | 1 | 30 | In progress |
 | L. Hardening and release | 14 | 35 | In progress; 1 blocked |
-| W. Case workspace: one case from the first detail to filed | 33 | 39 | In progress |
-| Y. Design audit and overhaul | 28 | 44 | In progress |
+| W. Case workspace: one case from the first detail to filed | 33 | 40 | In progress |
+| Y. Design audit and overhaul | 28 | 45 | In progress |
 | Z. Final comprehensive review (Claude Fable) | 1 | 4 | In progress |
 | P. Plugin-assisted audits (Claude Code plugins) | 2 | 9 | In progress; 1 blocked |
 | X. Multi-model workflow and 3.0 planning | 13 | 14 | In progress |
@@ -357,7 +357,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | D-32f Board held-out set 3 | done | tests/fixtures/board-heldout3.json (answers 0c74c6f); tests/board-golden.test.ts 'held-out board set 3' | D-19 (2026-12-06, 67th): sets 1 and 2 are tuned; 30 new lines, answers committed first, run once, pin floors First run 8 Dec 2026: identifiers removed 46/56, procedure words kept 47/47, 0 over-removed; floors pinned at 56/56 and 47/47 after D-32g. Set 3 is now tuned; a set 4 would be the next fresh measurement. |
 | D-32g Board name rule: fixes from held-out set 3 | done | commit 1ddc1ed; content/acgme/board.ts (SUFFIX, Unicode TITLE/CAPS/LOWER, quotes, column age); tests/board-golden.test.ts 'D-32g name shapes' | From D-32f (8 Dec 2026, 83rd run): accented names, nicknames in quotes, generational suffixes, ages written "80 \| F" or "33, F" leaked Set 3: 46/56 -> 56/56 identifiers, 47/47 kept; sets 1 and 2 unchanged; deid 252/252, 0 false positives |
 | D-32h Recover earlier unlogged board cases | todo |  | Board hides yesterday at midnight. Separate backlog from today, keep original date and today-only bulk log. |
-| D-32i Calendar validation for case dates and reminders | todo |  | JavaScript accepts February 30. A spring transition can delay a seven-day reminder. Keep stored cases readable. |
+| D-32i Calendar validation for case dates and reminders | done | tests/acgme-case.test.ts, tests/filing-reminder.test.ts | JavaScript accepts February 30. A spring transition can delay a seven-day reminder. Keep stored cases readable. America/New_York before 2 failures, after 18/18. Existing backups still load. |
 | D-34 Case-list import with de-identification | done | expo/content/acgme/caseImport.ts; features/CaseImport.tsx; tests/case-import.test.ts (4); Playwright: 2 added, 1 duplicate skipped, name and MRN columns dropped, nothing identifying in storage, 0 page errors | Paste, CSV or PDF; every row shown; duplicates skipped; nothing written until "Add N" Paste only; file and PDF import is D-34a |
 | D-34a Case-list import from a file or PDF | done | commit a28c78d; expo/features/CaseImport.tsx; Playwright on the web export: synthetic 2-row CSV chosen → "2 to add · 0 skipped"; .ics refused "not a CSV" | D-19 (2026-12-01): paste import works today; picking a CSV or PDF needs expo-document-picker and on-device PDF text extraction (development client, B-03c) CSV and TSV only; PDF split to D-34b (D-19) |
 | D-34b Case-list import from a PDF | todo |  | D-19 (2026-12-06, 67th): split from D-34a, which reads CSV and tab-separated files; a PDF needs on-device text extraction (PDFKit through a local Expo module, or pdf.js on the web) and a table-shape golden set before it is offered; the picker refuses PDFs with what to do instead |

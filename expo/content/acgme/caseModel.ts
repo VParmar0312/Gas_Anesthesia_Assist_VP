@@ -136,7 +136,10 @@ export function caseProblems(c: AcgmeCase): string[] {
   const p: string[] = [];
   if (!/^G-[2-9A-HJ-NP-Z]{5}$/.test(c.caseId))
     p.push("Case ID must be a Gas label (G- and five characters)");
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(c.date) || Number.isNaN(Date.parse(c.date)))
+  // Date.parse normalizes some impossible days into the following month.
+  const date = new Date(c.date);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(c.date) || !Number.isFinite(date.getTime()) ||
+      date.toISOString().slice(0, 10) !== c.date)
     p.push("Case date");
   if (![1, 2, 3, 4].includes(c.yearInProgram)) p.push("Year in program");
   if (!ageBands.includes(c.ageBand)) p.push("Patient age band");

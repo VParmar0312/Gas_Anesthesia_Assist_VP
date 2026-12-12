@@ -39,16 +39,10 @@ export function filingReminder(
   };
 }
 
-const dayStart = (d: Date) =>
-  new Date(d.getFullYear(), d.getMonth(), d.getDate());
-
-/** Whole days between a case date (YYYY-MM-DD, the phone's calendar) and now. */
+/** Compare calendar labels. Seven local midnights can span 167 or 169 hours. */
 function daysSince(date: string, now: Date): number {
-  const [y, m, d] = date.split("-").map(Number);
-  if (!y || !m || !d) return 0;
-  return Math.floor(
-    (dayStart(now).getTime() - new Date(y, m - 1, d).getTime()) / 86_400_000,
-  );
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  return (today - Date.parse(date)) / 86_400_000;
 }
 
 /** Show the Today card: cases wait, and it is the reminder day or the oldest ready case is a week old or more. */

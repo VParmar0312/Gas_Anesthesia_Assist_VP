@@ -82,3 +82,9 @@ test("uniqueCaseId never loops on a fixed random source", async () => {
   assert.ok(!taken.has(id));
   assert.match(id, /^G-[2-9A-HJ-NP-Z]{5}$/);
 });
+
+test("D-32i: reject calendar rollovers without refusing a real leap day", () => {
+  for (const date of ["2026-02-29", "2028-02-30", "2027-04-31", "2027-13-01", "2027-00-00"])
+    assert.deepEqual(caseProblems({ ...base, date }), ["Case date"], date);
+  assert.deepEqual(caseProblems({ ...base, date: "2028-02-29" }), []);
+});

@@ -152,3 +152,9 @@ test("W-24: a student can open shift reminders but a stale filing alert cannot o
   assert.equal(reminderRoute({ url: "/file/G-AB2CD" }, false), null);
   assert.equal(reminderRoute({ url: "/or" }, false), "/or");
 });
+
+test("D-32i: a week is seven local dates across a daylight saving transition", () => {
+  const c = syntheticCase("2027-03-09", 0.4);
+  assert.equal(showOnToday([c], {}, new Date(2027, 2, 15, 23, 59)), false);
+  assert.equal(showOnToday([c], {}, new Date(2027, 2, 16, 0, 1)), true);
+});
