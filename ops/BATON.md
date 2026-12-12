@@ -12,16 +12,16 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | nobody (Claude Code ended run 126) |
+| Held by | nobody (Claude Code ended run 127) |
 | Updated | 2026-12-12 |
-| Branch | `claude/kind-galileo-r1lt00`; `main` fast-forwarded to it at the end of run 126 |
+| Branch | `claude/kind-galileo-r1lt00`; `main` fast-forwarded to it at the end of run 127 |
 | Last pushed commit | git log -1 origin/claude/kind-galileo-r1lt00 |
-| Last reviewed commit | 5f682dd (run 125 is this same model; no other model committed since) |
-| Starting checks | 1008/1008 tests, 15/15 browser tests, 8/8 helper tests, audit 9 moderate (cloud) |
+| Last reviewed commit | 3b567b3 (run 126 is this same model; no other model committed since) |
+| Starting checks | 1012/1012 tests, 15/15 browser tests, 8/8 helper tests, audit 9 moderate (cloud) |
 | Row in hand | none |
-| Next step | B-15 component library with Y-11b (needs a phone); cloud-buildable: M-03a last sheet (adult airway equipment, from M&M 7e ch 19 or Barash 9e ch 28), V-calc-b (EBV bands), V-calc pediatric defibrillation and epinephrine |
+| Next step | B-15 component library with Y-11b (needs a phone); cloud-buildable: V-D52 (the D-52 rulings in TESTFLIGHT-REVIEW 108–122, 130, 134, GAS2-C2, GAS2-C4: literature search per item, adopted value with an in-app citation, Corrections row if v1 wording changes), then Phase J textbook rows |
 | Uncommitted intentions | none |
-| Owner items waiting | Build TestFlight; checks 246–257. Redeploy case-build from the repository root (prompt 2026-12-12d, unchanged in run 126). J-K33a and X-10 remain owner choices. |
+| Owner items waiting | Build TestFlight; checks 246–260. Redeploy case-build from the repository root (prompt 2026-12-12d, unchanged in runs 126–127). J-K33a and X-10 remain owner choices. |
 | Do not touch | gas-prod; `apps.acgme.org`; the bundle ID; v1 content without a cited Corrections row |
 
 ## Hand-over note
@@ -33,3 +33,4 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 - L-30 done: no-passcode phones drop the lock even if the capability query threw. Ledger 551/806.
 - Run 125: J-K26 (PACU page, Aldrete, PADS), L-31 (de-identifier "miss"), J-K52 (temperature), J-K24 (electrolytes). Ledger 555/808.
 - Run 126: J-K24a, J-K51, J-K51a, V-calc antibiotic, M-03a 3 of 4 (antibiotics and pediatric airway sheets). Four Corrections rows (v1 clindamycin and gentamicin; setup cefazolin). Ledger 559/809.
+- Run 127: V-calc-b (EBV card bands), V-calc pediatric defibrillation and epinephrine (PALS 2025 limits in the labels), M-03a done (adult airway). Three Corrections rows. Ledger 562/809.

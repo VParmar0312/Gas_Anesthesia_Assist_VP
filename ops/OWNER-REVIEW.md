@@ -14,6 +14,10 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ---
 
+## Run 127 • Three v1 calculator labels and the last cheat sheet
+
+Three Corrections rows to v1 labels, no change to any calculated number ([checks 258–260](TESTFLIGHT-REVIEW.md)). The blood volume card now names the neonatal bands (under 1 year 80 mL/kg; term neonate 85, premature 95); men stay at 70 mL/kg after a literature check (D-52). The pediatric epinephrine and defibrillation labels add the 2025 PALS limits (max 1 mg; later shocks up to 10 J/kg or the adult dose); the arithmetic stays uncapped (D-14). New Library page and cheat sheet: adult airway equipment (Morgan & Mikhail 7e ch 19). The case-build prompt did not change; the pending redeploy (prompt 12d) is unchanged. Nothing new to decide. For the attending panel, when convenient: the infant blood volume band (the v1 arithmetic still uses 80 mL/kg for every age under 1 year).
+
 ## Run 126 • Antibiotic prophylaxis, two v1 dose corrections, two cheat sheets
 
 New pages: antibiotic prophylaxis by procedure and pediatric airway sizes, with their cheat sheets ([checks 253–257](TESTFLIGHT-REVIEW.md)). Four Corrections rows in the ledger: the v1 antibiotic calculator's allergy alternatives now give clindamycin 900 mg and gentamicin 5 mg/kg (ASHP 2013), and the case setups give pediatric cefazolin 30 mg/kg instead of Jaffe's 25 (D-52) and adult 2 g instead of 1–2 g. The case-build prompt did not change; the pending redeploy (prompt 12d) is unchanged. Nothing new to decide. For the attending panel, when convenient: the pediatric cefazolin ruling and the extra dose at bypass start for children (page only).
