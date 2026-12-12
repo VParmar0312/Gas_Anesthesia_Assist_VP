@@ -27,12 +27,12 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | V. Verification of v1 content against the textbooks | 98 | 102 | In progress |
 | R. Continuous improvement loop | 1 | 4 | In progress |
 | K. Further ideation (evaluate and rank) | 1 | 30 | In progress |
-| L. Hardening and release | 12 | 33 | In progress; 1 blocked |
+| L. Hardening and release | 12 | 34 | In progress; 1 blocked |
 | W. Case workspace: one case from the first detail to filed | 31 | 37 | In progress |
 | Y. Design audit and overhaul | 26 | 42 | In progress |
 | Z. Final comprehensive review (Claude Fable) | 1 | 4 | In progress |
 | P. Plugin-assisted audits (Claude Code plugins) | 2 | 9 | In progress; 1 blocked |
-| X. Multi-model workflow and 3.0 planning | 12 | 12 | Complete |
+| X. Multi-model workflow and 3.0 planning | 12 | 13 | In progress |
 
 **Next row:** Phase B, row "B-15 Component library" (in progress)
 
@@ -985,6 +985,7 @@ Guide: `ops/guides/MULTI-MODEL.md`.
 | X-10 Studio kit proposal: GEMINI.md and BATON.md for every repository | done | ops/OWNER-REVIEW.md 120th-run section; studio-hq OWNER-QUEUE.md Gas section (same commit day) | studio-hq `standards/` changes are owner decisions; write the proposal in studio-hq OWNER-QUEUE (this repository's OWNER-REVIEW too) Owner choice A (copy into REPO-KIT now) or B (default: wait for 3.0 to try them) |
 | X-11 Mac TestFlight helper from home, repository checks before gas-dev deploy | done | scripts/testflight.py, scripts/test_testflight.py (5 offline tests), TESTFLIGHT-LOOP.md | Run 121, owner’s 2.0 plan and pickup review Run 121. Owner signs in and deploys. |
 | X-12 Keep TestFlight builds clean after a Supabase deploy and explain local changes | done | scripts/test_testflight.py 8/8. Original helper reproduced both failures. Git ignores supabase/.temp/ only in that path. | Owner feedback, run 122. Test real Git with simulated deployment, keep all source checks. Run 122. Build after deploy passes with fake CLIs. Real changes stop before upload and show filenames. |
+| X-13 Same lockfile, two audit counts: cloud 9 moderate, Mac 43 | todo |  | Found in the run-124 pick-up (Claude): HANDOFF §3 expected 43 moderate from run 122 (Codex, Mac); the cloud image (npm 10.9.9, Node 22.23.5) reports 9 moderate on the same lockfile (css-what, minimatch, uuid). The next Mac run records `npm --version`, `node --version` and `npm audit --json` metadata so the two can be compared; HANDOFF §3 then names both |
 
 ### Phase K. Further ideation (evaluate and rank)
 
@@ -1058,4 +1059,5 @@ Guide: `ops/guides/MULTI-MODEL.md`.
 | L-26 Threat model rows for the new entry points | done | ops/THREAT-MODEL.md §2 rows T17-T20 (110th run); each names the test that proves its control | P-07, severity low: no rows for the Siri App Group, the case workspace store, My checklists import, or the persistent ACGME session (D-50). Review notes added to `ops/THREAT-MODEL.md` §5 this session; fold them into §2 when the rows above are built Persistent ACGME session stays under T6 (D-50). T17 native expiry test is due with B-29c |
 | L-27 Point the production build at gas-prod before App Store release | todo |  | D-57 (100th run): `expo/eas.json` gives every profile the gas-dev URL and publishable key so TestFlight works now; before the store release the production profile gets gas-prod's, gas-prod gets the case-build function, its migration and Anthropic key, and C-31 removes the eval-token path |
 | L-29 Proxy: parallel requests can pass the budget check together | done | gas-dev case-build v8 (owner deploy from main 5dda2c6, which contains 80e5f07; list_edge_functions 113th run); v8 boots and answers (synthetic town refused 422, no model call); commit 80e5f07; migration 20261211120000_ai_hold.sql applied to gas-dev (service_role only; advisor 0 lints); scripts/pg-migration-check.py 16/16 on local Postgres 16 (10 concurrent holds: 4 allowed under $15 from $14.80, without the lock 10 and $15.30); tests/charge.test.ts "L-29: …" | P-08 F3 (111th run): reserve() checks, the model runs, then the charge is recorded, so requests in flight each pass the monthly and daily ceilings; overshoot about $0.05 (Sonnet worst case) per parallel request. Record a reservation row at the worst-case cost before the call and correct it after (needs a service_role update grant on ai_usage), or serialise per user; test with parallel fake calls. Owner redeploy needed after. Done when the owner has redeployed case-build (v8). 113th run: the hold path itself runs only for a signed-in resident, so its first live use is C-22c |
+| L-30 App lock when the Face ID capability query fails | todo |  | Found reviewing B-14a (1f743ec, run 124 pick-up): `getEnrolledLevelAsync` failing now means "can lock" (fail closed). On a phone with no passcode the owner check then fails too, so cases stay locked and the lock cannot be turned off (turning it off asks for the same check). Severity low (the query rarely throws). Choice: on a `passcode_not_set` or `not_enrolled` result, set canLock false and unlock, as a phone with no passcode gets today. Leave to the model holding B-14 work, with an iPhone check |
 

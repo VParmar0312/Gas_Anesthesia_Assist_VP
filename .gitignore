@@ -57,3 +57,6 @@ scratch/
 !.env.example
 *.keystore
 __pycache__/
+
+# Python bytecode (scripts/state_brief.py imports scripts/ledger.py)
+__pycache__/

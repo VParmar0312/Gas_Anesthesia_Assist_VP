@@ -12,20 +12,20 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | Nobody (run 123 finished) |
+| Held by | Claude Code, run 124 |
 | Updated | 2026-12-12 |
-| Branch | codex/face-id-123 from main 16eaf82 |
-| Last pushed commit | git log -1 origin/codex/face-id-123 |
-| Last reviewed commit | 16eaf82 |
-| Starting checks | 980 tests, 15 browser tests, 8 helper tests, clean web export, 43 moderate audit findings. |
-| Row in hand | none |
-| Next step | B-15 sheets with Y-11b. Device review 246 first, then 240–245. J-K01 for the next sourced primer. See 3.0 plan inbox. |
+| Branch | `claude/kind-galileo-r1lt00`, fast-forwarded to `main` 1f743ec |
+| Last pushed commit | git log -1 origin/claude/kind-galileo-r1lt00 |
+| Last reviewed commit | 1f743ec (B-14a reviewed in run 124: sound; findings L-30, X-13) |
+| Starting checks | 988/988 tests, 15/15 browser tests, 8/8 helper tests; npm audit 9 moderate in the cloud (HANDOFF said 43 from the Mac, X-13) |
+| Row in hand | J-K01 procedure primers (Jaffe 6e) |
+| Next step | Scope J-K01 into per-group sub-rows, then write the first primers from the Jaffe chapters |
 | Uncommitted intentions | none |
 | Owner items waiting | Build TestFlight and check Face ID on iPhone. Verify prior gas-dev deployment separately. J-K33a and X-10 remain owner choices. |
 | Do not touch | gas-prod; `apps.acgme.org`; the bundle ID; v1 content without a cited Corrections row |
 
 ## Hand-over note
 
-- Reviewed 543a38f..16eaf82. B-14a fixes the Face ID loop. Only a real background exit starts the timeout.
-- React replay with simulated iOS events passed for success, cancellation and manual retry. Check 246 still needs an iPhone.
-- 988 unit tests and 15 browser tests passed. Exported web and iOS bundles. No deployment or Apple upload.
+- Run 124 (Claude) picked up from Codex run 123. Review of 1f743ec: the lock session logic and tests are sound;
+  L-30 records the fail-closed edge when the capability query throws. X-13: the audit count differs by machine.
+- J-K01 is textbook work; this session has the Drive connector, so Claude takes it.
