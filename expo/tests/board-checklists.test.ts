@@ -35,6 +35,32 @@ test("no match gives no button, and at most two are offered", () => {
 test("each planned card shows its checklist buttons", () => {
   const s = readFileSync(join(__dirname, "..", "app", "board.tsx"), "utf8");
   // W-03f: the card passes the line's age band, so an adult line does not also offer the pediatric page.
-  assert.match(s, /checklistsForLabel\(c\.procedure \?\? "", 2, procedure\?\.ageBand\)/);
+  assert.match(
+    s,
+    /checklistsForLabel\(c\.procedure \?\? "", 2, procedure\?\.ageBand\)/,
+  );
   assert.match(s, /title=\{`Checklist: \$\{k\.title\}`\}/);
+});
+
+test("W-03h: short standalone board labels resolve, but an incidental mention never gains a setup", () => {
+  for (const [label, setup] of [
+    ["Total knee GA", "setup-total-knee-arthroplasty"],
+    ["right total knee", "setup-total-knee-arthroplasty"],
+    ["Left total hip spinal", "setup-total-hip-arthroplasty"],
+    ["Cesarean spinal", "setup-cesarean"],
+    ["Repeat cesarean", "setup-cesarean"],
+  ])
+    assert.deepEqual(
+      checklistsForLabel(label).map((m) => m.setupId),
+      [setup],
+      label,
+    );
+  for (const label of [
+    "no total knee",
+    "history of cesarean",
+    "prior total hip",
+    "total knee evaluation",
+    "total knee revision",
+  ])
+    assert.deepEqual(checklistsForLabel(label), [], label);
 });

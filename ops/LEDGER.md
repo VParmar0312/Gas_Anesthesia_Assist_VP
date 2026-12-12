@@ -27,8 +27,8 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | V. Verification of v1 content against the textbooks | 106 | 115 | In progress |
 | R. Continuous improvement loop | 1 | 4 | In progress |
 | K. Further ideation (evaluate and rank) | 1 | 30 | In progress |
-| L. Hardening and release | 14 | 36 | In progress; 1 blocked |
-| W. Case workspace: one case from the first detail to filed | 34 | 40 | In progress |
+| L. Hardening and release | 15 | 36 | In progress; 1 blocked |
+| W. Case workspace: one case from the first detail to filed | 35 | 41 | In progress |
 | Y. Design audit and overhaul | 28 | 45 | In progress |
 | Z. Final comprehensive review (Claude Fable) | 1 | 4 | In progress |
 | P. Plugin-assisted audits (Claude Code plugins) | 2 | 9 | In progress; 1 blocked |
@@ -912,6 +912,7 @@ to-do, calculators, attending preferences, plan, ACGME entry, filing) and learne
 | W-03e Carotid endarterectomy: one ACGME category everywhere in Gas | todo |  | D-19, found by E-33h: expo/content/acgme/board.ts categoryHints counts CEA as "Major vessel, open"; plan-golden.json and the case builder leave it with no category. ACGME 4.4.c.4.a says "open or endovascular procedures on major vessels" and does not list carotids. Settle with the ACGME Anesthesiology case log guidelines (cite the document and year in ops/ACGME-RULES.md), then make board rules, labels and the prompt agree |
 | W-03f Board rules: an adult "EGD" line matches only the adult GI endoscopy setup | done | commit 649d34b; expo/content/boardChecklists.ts checklistsForLabel(label, max, ageBand); childFromBand in content/acgme/parsePlan.ts; tests/board.test.ts "W-03f" | D-19, found by E-33h: first-detail-golden #15 matches both setup-gi-endoscopy and setup-pediatric-gi-endoscopy for an adult line. Use the age band to drop the pediatric candidate when the patient is an adult, with a test A line with no age is taken as an adult; a page only for children is kept. first-detail-golden setup 17/24 to 20/24 with W-03d; board rules alone 8/21 to 11/21 normal lines every field right |
 | W-03g Plan de-identifier: board-form ages over 89 ("94F", "pt 91 M") in pasted plans | done | commits e7e56cd (labelled set first), 444f9ce, d00d1a5 (server copy); utils/deidentify.ts SHORT_AGE, TEMP_CUE; tests/fixtures/deid-w03g.json in tests/deid-golden.test.ts | D-19, D-07, found by E-33h: utils/deidentify.ts masks "92 yo" but not "94F"; the first-detail path masks it with boardAge (content/firstDetail.ts), the paste path does not. "99F" can also be a temperature, so measure on eval:deid before and after; add labelled lines first Set: 1/20 caught, 1 FP -> 20/20, 0 FP (tuned on it; the other de-id sets, library spans, board and plans unchanged). case-build needs a redeploy to carry it |
+| W-03h Match short board labels without guessing at history or revisions | done | expo/tests/board-checklists.test.ts | L-06a found Total knee GA did not attach a setup. Cesarean spinal also missing. Match only standalone shorthand. Do not change logged fields. Total knee GA and Cesarean spinal had 0 matches. Both now match one setup, with 5 positive and 5 negative examples. |
 
 ### Phase Y. Design audit and overhaul
 
@@ -1076,7 +1077,7 @@ Guide: `ops/guides/MULTI-MODEL.md`.
 | L-04 Performance budgets | todo |  | Cold start and time-to-log a case, before and after |
 | L-05 Offline device test | todo |  | Signed build in airplane mode |
 | L-06 Interruption, background and kill tests | todo |  | GAS-02 |
-| L-06a Replay an offline synthetic week through the existing V2 stores | todo |  | Exercise 50 cases, interrupted board move and log saves, checklist identity, outstanding confirmations and read-back statuses on restart. Separate from native termination tests. |
+| L-06a Replay an offline synthetic week through the existing V2 stores | done | expo/tests/shift-recovery.test.ts | Exercise 50 cases, interrupted board move and log saves, checklist identity, outstanding confirmations and read-back statuses on restart. Separate from native termination tests. 50 entered, 50 unique on restart, 40 eligible before answers and 50 after. After simulated events 20 ready, 10 submitted, 20 confirmed. Native L-06 stays open. |
 | L-07 Security and privacy release checklist | todo |  | PRIVACY-SECURITY §7 |
 | L-08 Record named reviewers | blocked |  | D-12: not a display gate; D-25: the owner records the names before launch; blocked until the launch checklist |
 | L-09 Copy check | done | commit fcc4b43; tests/copy-check.test.ts (4); tests/acgme-copy.test.ts (endorsement, D-40); content/judgment.ts shown in About | Banned endorsement phrases; judgment reminder; model-generated labels Endorsement scan already covered app source, app.json and docs/. New: judgment reminder in About; Suggested markers locked by test; 0 screen files name the model or vendor. Store listing text is not in the repo (L-17); check it there at submission (L-11). |

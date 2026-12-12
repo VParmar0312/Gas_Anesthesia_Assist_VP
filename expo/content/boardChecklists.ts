@@ -12,8 +12,25 @@ export type BoardChecklist = { setupId: string; title: string };
  * and a line with no age is taken as an adult (a child's line nearly always carries an age). When only a pediatric
  * page matches ("pyloromyotomy"), it is kept.
  */
-export function checklistsForLabel(label: string, max = 2, ageBand?: string): BoardChecklist[] {
-  const hit = findProcedure(label, childFromBand(ageBand) ?? false);
+export function checklistsForLabel(
+  label: string,
+  max = 2,
+  ageBand?: string,
+): BoardChecklist[] {
+  // Expand only whole board labels. Leave plan prose, history, revisions,
+  // pediatric cases and the resident's original log fields alone.
+  const child = childFromBand(ageBand) ?? false;
+  let query = label;
+  if (!child) {
+    const short = label.toLowerCase().trim().replace(/\s+/g, " ");
+    const joint = /^(?:(?:left|right) )?total (knee|hip)(?: ga| spinal)?$/.exec(
+      short,
+    );
+    if (joint) query = `total ${joint[1]} arthroplasty`;
+    else if (/^(?:repeat )?cesarean(?: ga| spinal)?$/.test(short))
+      query = "cesarean section";
+  }
+  const hit = findProcedure(query, child);
   if (!hit) return [];
   return hit.setupIds.slice(0, max).map((id) => ({
     setupId: id,
