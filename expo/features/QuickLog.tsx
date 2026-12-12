@@ -4,10 +4,10 @@ import { useFilingReviews } from "./filing/useFilingReviews";
  * Tap 1: "Same as last case" or a template builds a draft. Tap 2: "Save case" on the confirm card.
  * Everything the ACGME form needs is visible on the card; details open only if something must change.
  */
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useRef, useState } from "react";
 import { View } from "react-native";
 import { readyToFile } from "../content/acgme/batch";
-import { useIsFocused, useRouter, useLocalSearchParams } from "expo-router";
+import { useFocusEffect, useRouter, useLocalSearchParams } from "expo-router";
 import {
   Accordion,
   Button,
@@ -133,47 +133,46 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
     template?: string;
   }>();
   const own = useStore(templateStore);
-  const focused = useIsFocused();
   // The tab survives a switch to Today. Consume one incoming action, not
   // one action per template over the lifetime of this mounted screen.
   const consuming = useRef(false);
-  useEffect(() => {
-    if (repeat !== "last" && !template) {
-      consuming.current = false;
-      return;
-    }
-    if (!focused || !loaded || (template && !own.loaded) || consuming.current)
-      return;
-    consuming.current = true;
-    router.setParams({ repeat: undefined, template: undefined });
-    // A crisis round trip or a second shortcut must never replace edits.
-    if (draft || writing.current || error) return;
-    const t = templateById(own.data, template);
-    const next = t
-      ? draftFromTemplate(t, defaultsFrom(cases, today))
-      : repeat === "last" && last
-        ? draftFromCase(last, today)
-        : null;
-    if (next) {
-      setEditing(null);
-      setSaved(null);
-      begin(next);
-    }
-  }, [
-    begin,
-    cases,
-    draft,
-    error,
-    focused,
-    last,
-    loaded,
-    own.data,
-    own.loaded,
-    repeat,
-    router,
-    template,
-    today,
-  ]);
+  useFocusEffect(
+    useCallback(() => {
+      if (repeat !== "last" && !template) {
+        consuming.current = false;
+        return;
+      }
+      if (!loaded || (template && !own.loaded) || consuming.current) return;
+      consuming.current = true;
+      router.setParams({ repeat: undefined, template: undefined });
+      // A crisis round trip or a second shortcut must never replace edits.
+      if (draft || writing.current || error) return;
+      const t = templateById(own.data, template);
+      const date = localDate();
+      const next = t
+        ? draftFromTemplate(t, defaultsFrom(cases, date))
+        : repeat === "last" && last
+          ? draftFromCase(last, date)
+          : null;
+      if (next) {
+        setEditing(null);
+        setSaved(null);
+        begin(next);
+      }
+    }, [
+      begin,
+      cases,
+      draft,
+      error,
+      last,
+      loaded,
+      own.data,
+      own.loaded,
+      repeat,
+      router,
+      template,
+    ]),
+  );
   const set = (patch: Partial<AcgmeCase>) => {
     if (writing.current) return;
     setDirty(true);
