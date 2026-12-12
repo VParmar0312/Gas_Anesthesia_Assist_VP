@@ -2,6 +2,7 @@ import { buildCheatSheets, cheatSheetEntry } from "./cheatSheets";
 import { cabgStepsEntry } from "./cabgSteps";
 import { positioningEntry } from "./positioning";
 import { pacuEntry } from "./pacu";
+import { temperatureEntry } from "./temperature";
 import { airwayPlanEntry } from "./airwayPlan";
 import { labEntries } from "./labs";
 import { pendingTopics } from "./pending";
@@ -913,6 +914,7 @@ export const catalog: Entry[] = [
   cabgStepsEntry,
   positioningEntry,
   pacuEntry,
+  temperatureEntry,
   airwayPlanEntry,
   ...assessmentEntries,
   ...appstoreDrugEntries(new Set(drugReferences.map((d) => agentKey(d.name)))),

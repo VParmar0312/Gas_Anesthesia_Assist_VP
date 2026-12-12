@@ -3152,3 +3152,28 @@ sources["mm7-ch56"] = {
   scope:
     "Observe 20–30 min after the last parenteral opioid; vital signs stable 15–30 min; meperidine 10–25 mg IV for shivering; a spinal or epidural block not resolving 6 h after the last local anesthetic dose needs prompt neurologic evaluation and imaging for hematoma; most patients meet discharge criteria within 60 min",
 };
+
+// J-K52 (read 12 December 2026).
+sources["ehrenwerth2-ch14"] = {
+  id: "ehrenwerth2-ch14",
+  title:
+    "Anesthesia Equipment: Principles and Applications, 2nd ed., chapter 14 (Temperature Monitoring)",
+  version:
+    "Ehrenwerth, Eisenkraft, Berry; Elsevier 2013; ch 14 (Parikh, Rosenberg): heat loss, effects of mild hypothermia, warming, monitoring sites, the Sessler guidelines endorsed by MHAUS, the ASA standard and the SCIP temperature measure",
+  url: "",
+  checked: "2026-12-12",
+  scope:
+    "Core drop 0.5–1.5 °C in 30 min, then about 0.3 °C/h; radiation then convection; under 1 °C cooling triples colon wound infection; vecuronium duration more than doubled by 2 °C; meperidine 12.5–25 mg IV for shivering; esophageal probe about 45 cm from the nose; core temperature in most general anesthetics over 30 min; keep above 36 °C; SCIP: 36 °C within 30 min before or 15 min after anesthesia end for cases of 60 min or more; 1 L room-temperature fluid or 1 cold unit lowers mean body temperature about 0.25 °C",
+};
+
+sources["mgh1-ch19"] = {
+  id: "mgh1-ch19",
+  title:
+    "The MGH Textbook of Anesthetic Equipment, 1st ed., chapter 19 (Patient Warming Devices)",
+  version:
+    "Sandberg, Urman, Ehrenfeld (eds.); Elsevier 2011; ch 19: passive and active warming, prewarming, airway heat loss, Table 19-2 thermal injuries from warming devices, ASTM surface temperature limits",
+  url: "",
+  checked: "2026-12-12",
+  scope:
+    "Room at 26 °C reduced hypothermia in at-risk patients; warmed blankets add comfort, not heat; prewarming 15–30 min with forced air; forced air average contact 46 °C, maximum 48 °C, burns from a hose without its blanket and over ischemic limbs; circulating water average 42 °C, maximum 43 °C, burns at pressure points; resistive blankets as effective as forced air; fluid warmers up to 41 °C",
+};
