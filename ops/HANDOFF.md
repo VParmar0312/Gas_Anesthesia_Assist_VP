@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-12 UTC, run 126; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-12 UTC, run 129; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -13,7 +13,7 @@ The full prompt is `ops/NEXT-SESSION-PROMPT.md` (any tool: Claude Code, Codex, G
 ```text
 You are continuing Gas 2.0 ("Gas: Anesthesia Companion"), an Expo / React Native anesthesia app on the App Store,
 being overhauled around effortless ACGME case logging. Repos: VParmar0312/Gas_Anesthesia_Assist_VP (app in expo/)
-and VParmar0312/studio-hq. Start from `main` (D-33) unless HANDOFF §2 names a newer branch. Commit per unit of work, push often, no
+and VParmar0312/studio-hq. Read ops/BATON.md first. Review b5cdf27..HEAD for the switch back from Codex. Start from `main` (D-33) unless HANDOFF §2 names a newer branch. Commit per unit of work, push often, no
 pull request unless I ask. Read AGENTS.md, ops/HANDOFF.md, ops/LEDGER.md, ops/DECISIONS.md (through D-58, never re-ask)
 and ops/OWNER-REVIEW.md. Run the starting checks in HANDOFF §3, print `python3 scripts/ledger.py summary`, and work
 rows in the build order of ops/PLAN.md §5. Every new idea, finding or piece of my feedback becomes a ledger row
@@ -27,48 +27,62 @@ session `ops/prompts/PLUGIN-AUDIT.md` before the next build run; its findings be
 
 ## 2. Where things stand
 
-**Live numbers:** `python3 scripts/ledger.py summary` (567 of 822 rows done at the end of run 128). **Live state of
+**Live numbers:** `python3 scripts/ledger.py summary` (601 of 854 rows done at the end of run 129). **Live state of
 the run in hand:** `ops/BATON.md` (read it first after any model switch). **Run-by-run history:** `ops/RUNLOG.md`
 (moved there verbatim in the 120th run, X-09; add each run's entry at its top).
 
 **Branch:** `main` holds all finished work (D-33); sessions branch from `main` (current session branch
-`claude/kind-galileo-r1lt00`) and fast-forward `main` at the end after the §3 checks pass.
+`codex/gas-v2-129`) and fast-forward `main` at the end after the §3 checks pass.
 
 **Released and deployed:**
 - App Store v1.0.0 (root-level source at commit e2ff2c7, content in `expo/content/appstore/`). TestFlight carries Gas 2.0
   from `expo/` (EAS `production` profile; the owner built and uploaded the 119th run's `main` on 11 Dec 2026).
-- gas-dev (`ahcrfvhhxblbvpfqkjov`): `case-build` v8, older generated files than the repository (prompt
-  `case-build-2026-12-12d` not yet deployed (run 125 added the Aldrete and PADS tools and the L-31 de-identifier fix); checked with the connector in the 120th run); the owner redeploys with step 2 of `ops/guides/TESTFLIGHT-LOOP.md`.
-  gas-prod (`jglsmskaeioeqpwlpmmf`): never touched by sessions.
+- The last reported gas-dev deployment was v8. This run did not query or deploy a backend. The repository contains
+  prompt `case-build-2026-12-12d`. The owner checks the actual deployment with [the Mac guide](guides/TESTFLIGHT-LOOP.md).
+  The EAS production profile inherits gas-dev (L-27). Verify the target independently before a public release.
+  No build was uploaded and gas-prod was untouched.
 
-**Where the work is after run 123**
+**Where the work is after run 129**
+
+- Codex reviewed Claude through b5cdf27 against ac45d19. No competing GitHub work or open feedback was found at pickup.
+  No clinical content or arithmetic changed in run 129. Keep the run 128 corrections on the TestFlight and faculty list.
+- Log a case once, move a reviewed board entry to Plan, finish missing fields in preparation and resume submitted cases
+  at list confirmation. The submitted date survives later edits. Older pending receipts lack that date and use the local date.
+  Changes after form review require a new comparison. See the [verification record](audits/run-129.md).
+  Read [TestFlight checks 265–275](TESTFLIGHT-REVIEW.md) for the device pass. Check 246 for Face ID
+  and 247–264 for earlier work if those builds were skipped. The live ACGME form remains unverified (D-31).
+- The case builder retires stale retries and shows version details behind About this result. [E-24](evals/accuracy.md)
+  distinguishes measured synthetic rules from the deployed model. No live model request or saved replay was used.
+- The atlas keeps label strength and orientation through zoom. [Image inventory](audits/atlas.tsv) records 80 files.
+  [Welcome study](design/welcome-study.html) is standalone and offline. [V3 roadmap](v3/ROADMAP.md) includes five
+  proposals and V2 experiments. No production tour or new image rights assumed.
+
 - Run 128: V-D52 split into V-D52a–m (D-19). Done: V-D52a (drug checks: lipid 2–3 min, TXA 8 h infusion, idarucizumab, MH calcium), V-D52b (LAST ventilation goal, midazolam increments), V-D52c (VAE monitor, needle site, ephedrine; DAS 3 + 1 and weight-based heparin kept), V-D52k (dexamethasone max 10 mg; magnesium kept), V-D52l (Sources panel on every v1 crisis screen, `content/crisisV1Sources.ts`). Nine Corrections rows. Open: V-D52d–i, V-D52j and V-D52m (both need the research environment).
 - Run 127: V-calc-b (v1 EBV card names the neonatal bands: under 1 yr 80, term 85, premature 95; arithmetic unchanged; D-52 with Bauer 1993 and Hilberath 2015), V-calc pediatric defibrillation and epinephrine (v1 matches the 2025 AHA/AAP PALS algorithm; labels add epinephrine max 1 mg and later shocks up to 10 J/kg or adult dose, not applied, D-14), M-03a done (adult airway page and sheet from M&M 7e Tables 19-3 and 19-5; 13 cheat sheets). Three Corrections rows. Phase V is 101/102: only V-D52 (the umbrella of D-52 rulings) is open.
 - Run 126: J-K24a (daily sodium cap), J-K51 (antibiotic prophylaxis page from the ASHP 2013 tables in Stoelting 6e ch 41), J-K51a (35 Jaffe pediatric cefazolin doses 25 → 30 mg/kg, two adult 1–2 g → 2 g, D-52), V-calc antibiotic (v1 clindamycin 600 → 900 mg, gentamicin 1.5 → 5 mg/kg), M-03a 3 of 4 cheat sheets (antibiotics and pediatric airway added; adult airway equipment left). Four Corrections rows. The case-build prompt did not change (still 12d to deploy).
-- B-14a stops the Face ID prompt from relocking cases. Build from current main and check TestFlight row 246 on iPhone. No backend change required for this fix.
-- The owner's installed app, separate coding checkout and TestFlight clone can have different commit IDs. Use the helper output for the source checkout and About this build for the installed version.
-- Plan groups, personal search, case logging, reminders and checkout are in the app. TestFlight review rows 240–245. No existing clinical text or thresholds changed.
-- D-58 calls for alternating tools at rate limits. Continue with B-15 on the phone, J-K01 for the next sourced content work, and 3.0 intake from the Codex companion proposal when planning.
-- Test the Mac helper from home with the guide. The function version above was last checked by the prior run. Live evaluation was unavailable here.
-- Phase J (knowledge features): 12 of 40; next J-K01 (procedure primers), J-K30c (airway page against the current
-  DAS guideline, needs das.uk.com); J-K33a blocked on the owner (neostigmine 0.07 mg/kg in 5 Jaffe case texts).
-- Phase X (two-model workflow, 3.0 planning): 12 of 12. Adoption of X-10 (studio kit proposal) waits on the owner's A/B.
-- The ledger's "Next row" pointer names B-15 Component library, which needs a phone; on-device W rows wait on a
-  TestFlight build and the owner's testing.
-- Siri: TypeScript core done; B-29b in progress; B-29c (native App Intents) needs the Mac.
-- Open with partial sources: G-03, G-28 (GAS2-25), G-39a. Blocked: G-31 (HQ-02), H-39 (GAS2-27), D-33a (GAS2-28).
-- Content review list for the attending panel: `ops/TESTFLIGHT-REVIEW.md`.
 
-## 3. Starting checks (expected 2026-12-12, end of run 128)
+**Next work**
+
+1. B-15 remains in progress with Y-11b. The information sheet is in the catalogue. Test Start a case and Quick Log
+   create/edit detents, keyboard, dismissal, scrolling and VoiceOver on iPhone. Keep glove mode and crisis access.
+2. Verify W-11, D-22b and D-31 with a consenting resident on device. A process exit between external acknowledgement
+   and the first successful status write remains an uncertainty. Always check the actual list before any retry.
+3. Without a phone, use the mock filing fixtures and offline recovery tests. X-13 needs the Mac audit. E-23a needs
+   matching deployment evidence. J-K01 and E-19 are already covered. J-K30c needs the current guideline. V-D52d–i,
+   j and m remain open. Preserve clinical material unless the owner explicitly authorizes sourced changes.
+4. Treat J-K33a and X-10 as pending decisions. Continue V2 before implementing V3. See [owner review](OWNER-REVIEW.md).
+
+## 3. Starting checks (expected 2026-12-12, end of run 129)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1015 of 1015 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1053 of 1053 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 15 of 15 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
-npm audit                      # 9 moderate in the cloud (npm 10.9.9, Node 22.23.5), 43 on the Mac in run 123 (X-13: record versions and `npm audit --json` on the next Mac run), 0 high, 0 critical (Expo SDK 58, B-06a: css-what via react-native-svg, minimatch via @expo/fingerprint, uuid via @expo/ngrok)
+npm audit                      # 9 moderate in the cloud (npm 11.19.1, Node 24.22.3), 43 on the Mac in run 123 (X-13: record versions and `npm audit --json` on the next Mac run), 0 high, 0 critical (Expo SDK 58, B-06a: css-what via react-native-svg, minimatch via @expo/fingerprint, uuid via @expo/ngrok)
+npm run eval:accuracy          # offline E-24 report. -- --strict exits 1 for four low scores and two evidence gaps
 npm run eval:plans             # rules-2026-12-12: anesthesia 49, others 52 of 52
 npm run eval:plans -- plan-heldout.json    # 24 of 24 every field (tuned, E-06h)
 npm run eval:plans -- plan-heldout2.json   # 24 of 24 every field (tuned, E-06j)
@@ -77,25 +91,26 @@ npm run eval:plans -- plan-heldout4.json   # 24 of 24 every field (tuned, E-06n;
 npm run eval:ai -- --fixture plan-golden.json --limit 52 --replay <saved.json>   # free re-score; a live run costs about $0.02 (D-53: cap with --max-usd, logged in ops/evals/ai-spend.md); case builder (measured on prompt 2026-12-09b) 52/52 every field; the prompt is now 2026-12-12d (tool list gained ARISCAT, the OR fire risk tool, the airway assessment, and in run 125 the modified Aldrete score and PADS), not re-measured; plan-heldout.json 24/24
 npm run eval:deid              # 252/252, covered 196/196, 0 false positives (L-19 set tests/fixtures/deid-l19.json 22/22, 0 FP; L-19a set deid-l19a.json 20/20, 0 FP; L-19b set deid-l19b.json 19/20, 0 FP; L-19c set deid-l19c.json 20/20, 0 FP and fresh set deid-l19c-fresh.json 15/15, 1 FP, both in tests/deid-golden.test.ts; library spans at most 82, 77 apart from month-year citation dates)
 npm run eval:board             # 42/42 identifiers, 41/41 procedure words (set 1; set 2 34/34, 40/40; set 3 56/56, 47/47 in tests/board-golden.test.ts)
-npm run eval:first-detail      # E-33h, W-03c/d/f: board rules 11/21 normal lines every field right (tuned); add -- --replay <saved.json> to score with the case builder (17/21 before W-03c/d/f)
+npm run eval:first-detail      # E-33h, W-03c/d/f: board rules 14/21 normal lines every field right (tuned); add -- --replay <saved.json> to score with the case builder (17/21 before W-03c/d/f)
 # negation set (E-06o): tests/negation-golden.test.ts, 24 of 24 all fields (tuned; first run 6 of 24; one answer changed by E-06p)
 # negation held-out set (E-06p): tests/fixtures/negation-heldout.json, 24 of 24 (tuned; first run 6 of 24)
 # plan-form fill (W-07): tests/plan-form-golden.test.ts, set 1 16/16, held-out 9/12 (first run 8/12), held-out 2 15/16 (first run 13/16)
 npm run readability            # W-14: 663 pages, 13540 blocks, 0 over 40 words (the test fails on any); grade level quick 10.7, glance 7.7 (run 127)
-# Y-05 lines (repo root, after export; slow, run in the background): node scripts/line-audit.js expo/dist <blocks.json from npm run readability -- --json> <out.json>  # 643 pages: 5,009 of 13,338 over 2 lines
+# Y-05 lines (repo root, after export; slow, run in the background): node scripts/line-audit.js expo/dist <blocks.json from npm run readability -- --json> <out.json>  # historical baseline on 643 pages: 5,009 of 13,338 over 2 lines
 cd ..
-python3 scripts/ledger.py summary   # 567 / 822 (run 128)
+python3 scripts/ledger.py summary   # 601 / 854 (run 129)
 python3 scripts/ledger.py check     # exit 0
 python3 -B scripts/test_testflight.py # 8 offline helper tests
-python3 scripts/pg-migration-check.py   # all checks passed (16; throwaway local Postgres 16, touches no project)
+python3 scripts/pg-migration-check.py   # skipped in run 129, no PostgreSQL 16 binaries at /usr/lib/postgresql/16/bin
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
-node scripts/a11y-audit.js expo/dist          # B-25: 21 routes (with /catalogue), axe 0 nodes, 0 targets under 44 px, 0 page errors
+node scripts/shift-audit.js expo/dist         # Quick Log, Trash, filing, earlier board, suggestions, ASA and atlas. Synthetic cases only
+node scripts/a11y-audit.js expo/dist          # B-25a: 26 routes (including Apfel and two blocks), axe 0 nodes, 0 targets under 44 px, 0 page errors
 node scripts/screenshots.js expo/dist --out <dir>   # B-21: 132 shots (22 routes with /catalogue), 0 page errors, 0 sideways overflow, 0 cut off, 0 words broken mid-word
-node scripts/perf-check.js expo/dist --cases 0,300,1000   # after the web export; times depend on the machine (117th, SDK 58: Today 1,462 ms, Log 1,000 cases 1,686 ms, Plan 1,688 ms; 116th SDK 55: Today 1,114 ms); compare builds in the same run. Stable: DOM Today 306, Log 0 cases 227, Log 1,000 cases 632, Plan 649; 0 page errors
-node scripts/states-audit.js expo/dist        # B-20d: 37 routes (with /catalogue) x clean/damaged storage, 0 page errors; storage notice on the 11 screens that read cases or lists
-node scripts/style-inventory.js expo/dist     # Y-09 after: 21 routes 13 font sizes, 5 weights, 22 backgrounds, 10 radii, 26 paddings, 6 gaps (Y-02 before: 15/16 sizes, 16 radii, 28, 9); Gas 2.0 routes only (--routes, the first 15): 8 sizes, 4 radii, 8 paddings, 4 gaps; no rgb(242,242,242) in dark
-node scripts/flow-audit.js expo/dist          # Y-04: 24 budgeted flows, 24 within budget, 2 for information, 0 page errors (exit 1 on any miss); Today shortcut heights 86, 86 px at 375 wide
-OUT=<scratch dir> node scripts/contrast-audit.js expo/dist standard <the 21 B-21 routes> /catalogue   # Y-06: 2,768 text elements, 0 under 4.5:1 (min 5.42); end of the 118th run, the 21 routes plus /tool/ariscat: 2,690 elements, 0 under 4.5:1 (min 5.42); 119th run, the 7 new or changed routes (/library/reversal, /library/airway-plan, /library/drug-24, /library/cheat-antiemetics, /tool/fire-risk, /library/positioning, /today/preflight): 568 elements, 0 under 4.5:1 (min 5.56); 120th run, /tool/airway-assessment and /library/airway-plan: 78 elements, 0 under 4.5:1 (min 5.83); add PREFS='{"contrast":"increased"}' for the third theme: 0 under 7:1 (min 7.02)
+node scripts/perf-check.js expo/dist --cases 0,300,1000   # after the web export; times depend on the machine (117th, SDK 58: Today 1,462 ms, Log 1,000 cases 1,686 ms, Plan 1,688 ms; 116th SDK 55: Today 1,114 ms); compare builds in the same run. Run 129 intermediate DOM Today 307, Log 0 cases 224, Log 1,000 cases 629, Plan 685, 0 page errors
+node scripts/states-audit.js expo/dist        # B-20e: 37 routes x clean/damaged storage, 0 empty samples, 0 errors, all 25 damaged keys preserved, 11 notices
+node scripts/style-inventory.js expo/dist     # 21 routes, light/dark: 9/9 sizes, 5/5 weights, 17/20 backgrounds, 6/6 radii, 15/18 paddings, 4/4 gaps
+node scripts/flow-audit.js expo/dist          # Y-04: 24 budgeted flows, 24 within budget, 2 for information, 0 page errors (exit 1 on any miss); Today shortcut heights 62, 62 px at 375 wide in run 129
+OUT=<scratch dir> node scripts/contrast-audit.js expo/dist standard   # 26 routes, 3182 text elements, 0 under 4.5, minimum 5.42. Add PREFS='{"contrast":"increased"}' to check increased contrast.
 ```
 
 Render and contrast checks are now scripts: `node scripts/render-check.js expo/dist <routes>` and
@@ -106,7 +121,7 @@ open `/appstore/pediatric`, `/appstore/calculators`, `/appstore/references`, `/a
 `/(tabs)/tools`, `/(tabs)/home`, `/pediatric-setup` and `/library/anticoag` in Playwright Chromium at 393×852: all 12
 rendered, 0 page errors (second session).
 
-Runs 121–123 used Node 24.22.3 and npm 11.19.1 on Linux. EAS pins Node 22.23.5. Run browser audits one at a time on a shared CPU. The contrast and performance scripts both use port 8098.
+Runs 121–123 and 129 used Node 24.22.3 and npm 11.19.1 on Linux. EAS pins Node 22.23.5. Run browser audits one at a time on a shared CPU. The line audit uses port 8098. Contrast uses a temporary port.
 
 ## 4. Ground rules and owner decisions
 
@@ -134,6 +149,19 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
   `scripts/ledger.py`.
 
 ## 6. Lessons learned
+
+- Run 129. The workspace, log, filing receipts and Trash are separate keys. Acquire board before workspace,
+  workspace before log and log before Trash. Never wait on the same writer from inside its own callback. Test a failure
+  after each destination write. Preserve both copies on conflicting labels. A successful local write alone cannot
+  mark a case filed. Legacy or imported receipts without comparable fingerprints retain their recorded state.
+- D-31d/e. Match the exact reviewed values before injection. The acknowledgement uses the snapshot from the card.
+  Keep the nonce and the ready-card checks together. A failed list read must retain the submitted date.
+  Compare a case edit to the original receipt with the original field map. Never repeat a web action to retry a local write.
+- Recheck queue age and eligibility before dispatch and again after authorization. Never use the installed prompt
+  version as evidence for a server response. Compare new rules to a fresh synthetic fixture before tuning it.
+- Run browser timing in isolation. Under contention the earlier test retried an OR tap. The current script sends
+  exactly one tap and waits for a visible crisis control. The contrast audit rejects an empty text sample. The cloud
+  used Playwright with system Chromium because the browser archive download returned HTTP 403.
 
 - Run 128: the de-identifier reads author surnames in on-screen text as names ("Lee" pushed library spans to 83 > 82); describe a paper by journal and year on screen and keep author names in `content/sources.ts`. The v1 crisis protocols are corrected in `content/appstore/crisisProtocols.v1.ts` itself, as calculators were in run 126, with a Corrections row each. An abstract that does not state the claim is not a source for it: the 2007 Anesthesiology air-embolism review was dropped for that reason. Check `content/sources.ts` for an existing id before adding one (`das-2015` already existed). Gaba 3e is Drive file 83_ (`1nug6ddayagsrqNPw82h0bC_pbUGySFmS`).
 - Run 127: Prettier is not applied to the v1 files (`app/appstore/*`, `utils/pediatricV1.ts`) or to `content/sources.ts` and older tests; running `prettier --write` on them reflowed 600 lines. Edit those files by hand and run Prettier only on new files. The AHA PALS algorithm sheet is in Drive (file 1xNI7nqG0Rgpnyl_-Azwm3_CpL8ntvGB4) because ahajournals.org and cpr.heart.org answer 403 here. M&M 7e Tables 19-3 and 19-5 are images: render pages 89 and 94 of the 422_ file.
@@ -390,8 +418,10 @@ Run 121 • [Audit and screenshots](audits/2026-12-12-run121.md). Run the Mac he
 
 ## 7. Open questions
 
-See `ops/OWNER-REVIEW.md`. Check the gas-dev deployment and complete one TestFlight build. Defaults for J-K33a and X-10 are unchanged. Decide: GAS2-32 (line target for library text, Y-05a), GAS2-21 (when to form the company and transfer the app), GAS2-05, GAS2-07, GAS2-12, GAS2-17,
-GAS2-18. Also GAS2-13, GAS2-08, GAS2-19. Names come before launch (D-25): do not ask for them.
+See [owner review](OWNER-REVIEW.md). The owner controls gas-dev deployment and the signed TestFlight run.
+Y-16 asks for comments on the six scenes. X-14 asks which V3 themes should advance. J-K33a and X-10 retain their
+defaults. Keep D-52 recommendations in place, including the GAS2-07 thresholds. Faculty review and names are due
+before public launch under D-25 and D-32. Free offline access, the App Store identity and v1 availability stay intact.
 
 ## 8. Files to know
 
@@ -400,7 +430,7 @@ GAS2-18. Also GAS2-13, GAS2-08, GAS2-19. Names come before launch (D-25): do not
 | `ops/BATON.md`, `scripts/pickup.py` | Live edge of the run in hand; pick-up report after a model switch (`ops/guides/MULTI-MODEL.md`) |
 | `ops/RUNLOG.md` | Per-run history (newest first) |
 | `ops/v3/`, `ops/prompts/V3-PLAN.md`, `ops/prompts/V3-INTAKE.md` | Gas 3.0 planning: brief, plan inbox, roadmap, prompts |
-| `ops/LEDGER.md` | Source of truth for remaining work (788 rows on 11 Dec 2026) |
+| `ops/LEDGER.md` | Source of truth for remaining work (854 rows on 12 Dec 2026) |
 | `ops/PLAN.md` | Goals, phases, build order, risks |
 | `ops/DECISIONS.md` | Owner decisions; never re-ask |
 | `ops/OWNER-REVIEW.md` | Open questions; §E paid-features list |

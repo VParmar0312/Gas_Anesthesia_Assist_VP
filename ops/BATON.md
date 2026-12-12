@@ -12,26 +12,26 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | Codex, run 129 |
-| Updated | 2026-12-12 |
-| Branch | codex/gas-v2-129 (from b5cdf27) |
-| Last pushed commit | git log -1 origin/codex/gas-v2-129 |
-| Last reviewed commit | b5cdf27 (Claude run 128, compared with ac45d19) |
-| Starting checks | 1015/1015 tests, 15/15 browser tests, 8/8 helper tests, audit 9 moderate (cloud) |
-| Row in hand | B-25a verified on 26 routes after D-31e. Final full suite running. |
-| Next step | Update V3 brief, handoff, run log and studio files. Recheck GitHub before fast-forwarding main. |
+| Held by | Nobody (Codex ended run 129) |
+| Updated | 2026-12-12 UTC |
+| Branch | `codex/gas-v2-129`, finished for fast-forward to `main` (D-33). Check both remote tips before pickup. |
+| Last pushed commit | `git log -1 origin/main` after fetch |
+| Last reviewed commit | b5cdf27 (Claude run 128, compared with ac45d19). Incoming model reviews b5cdf27..HEAD. |
+| Starting checks | 1053/1053 tests, 15/15 mock browser tests, 8/8 helper tests, audit 9 moderate in cloud |
+| Row in hand | None. Ledger 601/854. |
+| Next step | B-15 Component library with Y-11b on iPhone. Check D-31 only with a consenting resident. |
 | Uncommitted intentions | none |
-| Owner items waiting | Build TestFlight; checks 246–264. Redeploy case-build from the repository root (prompt 2026-12-12d, unchanged in runs 126–128). J-K33a and X-10 remain owner choices. |
-| Do not touch | gas-prod; `apps.acgme.org`; the bundle ID; v1 content without a cited Corrections row |
+| Owner items waiting | Signed build checks 265–275 plus 246–264 if skipped. Verify gas-dev prompt case-build-2026-12-12d. J-K33a, X-10, Y-16 and X-14 retain their defaults. |
+| Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 
 ## Hand-over note
 
-- Run 124 (Claude) picked up from Codex run 123. Review of 1f743ec: the lock session logic and tests are sound;
-  L-30 records the fail-closed edge when the capability query throws. X-13: the audit count differs by machine.
-- J-K01 turned out to be covered by the 457 Phase M setups (Jaffe 6e, original words): duration stated in 416,
-  blood loss in 388, position in all 457. E-19 shows that primer on the case page behind a tap (B-40 holds).
-- L-30 done: no-passcode phones drop the lock even if the capability query threw. Ledger 551/806.
-- Run 125: J-K26 (PACU page, Aldrete, PADS), L-31 (de-identifier "miss"), J-K52 (temperature), J-K24 (electrolytes). Ledger 555/808.
-- Run 126: J-K24a, J-K51, J-K51a, V-calc antibiotic, M-03a 3 of 4 (antibiotics and pediatric airway sheets). Four Corrections rows (v1 clindamycin and gentamicin; setup cefazolin). Ledger 559/809.
-- Run 127: V-calc-b (EBV card bands), V-calc pediatric defibrillation and epinephrine (PALS 2025 limits in the labels), M-03a done (adult airway). Three Corrections rows. Ledger 562/809.
-- Run 128: V-D52a, b, c, k, l (D-52 rulings on v1 drugs and crisis protocols; Sources panel on v1 crisis screens). Nine Corrections rows. Ledger 567/822.
+- Run 129 (Codex). See [the results and failure history](audits/run-129.md), [run log](RUNLOG.md) and [handoff](HANDOFF.md).
+  No clinical edits, live portal use, backend changes, native dependency changes or build uploads.
+- Test synthetic Quick Log, earlier board to Plan, missing details, Trash, repeated interruptions and filing resume.
+  Only a matching list read confirms filing. If acknowledgement may have preceded a failed local write, check the
+  actual list before any retry. The browser covers mock forms and local UI. It cannot verify a native session.
+- [Preparation](evals/accuracy.md) has four low scores and two evidence gaps. E-23a needs matching deployment evidence.
+  X-13 needs the Mac audit. L-27 and faculty review remain open for public launch.
+- Keep [the offline welcome study](design/welcome-study.html) and [five ranked V3 proposals](v3/ROADMAP.md) outside
+  the shipped experience pending owner review. V2 remains first. Do not redo J-K01 or E-19.

@@ -14,9 +14,12 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ---
 
-## Run 129 • Planning review, 12 December 2026
+## Run 129 • Device review and planning, 12 December 2026
 
-- Y-16. Review [the illustrated study](design/welcome-study.html). Approve [the six scenes](design/WELCOME-TOUR.md) or mark scenes to change. Default is to keep the storyboard on paper. Y-18 waits for review.
+- A new signed TestFlight build is worthwhile for [checks 265–275](TESTFLIGHT-REVIEW.md). Follow [the sequence](design/RELEASE-2.md) for device, mock and resident checks. No native dependency or app identity changed. Keep 246–264 on the list if missed.
+- Verify the deployed development prompt against `case-build-2026-12-12d`. [The offline report](evals/accuracy.md) shows four below-target fields and two evidence gaps. The public profile still inherits gas-dev. See [release recovery](guides/RELEASE-RECOVERY.md) before any release decision.
+
+- Y-16. Review [the illustrated study](design/welcome-study.html). Approve [the six scenes](design/WELCOME-TOUR.md) or mark scenes to change. The study stays outside the app until approval. Y-18 waits for review.
 - X-14. [V3 roadmap](v3/ROADMAP.md) follows D-58. Approve specific themes for phase tables or leave them proposed. Default is to keep building V2. No new cloud writes or pilots.
 
 ## Run 128 • D-52 rulings on v1 drugs and crisis protocols, and sources on the crisis screens

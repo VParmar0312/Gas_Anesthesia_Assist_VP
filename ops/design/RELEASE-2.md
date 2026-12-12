@@ -8,7 +8,13 @@ The two-week target is a TestFlight test window. Start the clock on the first si
 
 Use [the Mac guide](../guides/TESTFLIGHT-LOOP.md) and record the commit, build number, gas-dev function version and iOS version together. Compare the build shown on the phone with the helper's commit. Keep the last working TestFlight build available. A server rollback also needs its matching function source. A failed deploy is a stop for the deployment sequence only. Local features work without it.
 
-Use synthetic cases for [rows 240–245](../TESTFLIGHT-REVIEW.md). Include a small iPhone, a larger one, Dynamic Type, Reduce Motion, VoiceOver, an airplane-mode start, lock and return, and a day boundary. Prioritize data loss, privacy, crash, wrong-case selection and stale filing state ahead of cosmetic findings. Give each failure a ledger row with exact steps and expected result.
+Use [the TestFlight list](../TESTFLIGHT-REVIEW.md) against the last build actually installed.
+
+- Carry forward any skipped checks in 240–264, including the lock, clinical changes and crisis sources.
+- Start with 265, 267–269 and 272 using synthetic cases. Check 274 using disposable data. Use the approved development environment for 270–271 and keep earlier saved cases on the device for comparison.
+- Keep 275 on the local mock. Test interruption, a changed date and an outdated form there. The live steps in 266 and 273 belong only in the separately authorized resident check. Never enter synthetic records on the live service.
+
+Include a small iPhone, a larger one, Dynamic Type, Reduce Motion, VoiceOver, an airplane-mode start, lock and return, and a day boundary. Prioritize data loss, privacy, crash, wrong-case selection and stale filing state ahead of cosmetic findings. Give each failure a ledger row with exact steps and expected result.
 
 ## Days 4–9 • Follow a resident through one shift
 
