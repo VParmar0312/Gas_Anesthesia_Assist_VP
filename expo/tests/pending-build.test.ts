@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  addPlanText,
+  applyPlanForm,
   isGasCases,
   newCase,
   pendingBuilds,
@@ -10,6 +12,9 @@ import {
 } from "../content/caseWorkspace";
 import { parseBoard, planFromLines } from "../content/acgme/board";
 import type { BuildOutcome } from "../content/ai/caseBuildCall";
+
+import { Store } from "../services/store";
+import { BuildQueue, retirePending } from "../services/buildQueue";
 
 const t0 = new Date("2026-12-11T12:00:00Z");
 const later = (h: number) => new Date(t0.getTime() + h * 3_600_000);
@@ -81,10 +86,6 @@ test("E-25: any other outcome ends the wait; too many tries or too old gives up 
     ]),
   );
 });
-
-import { addPlanText, applyPlanForm } from "../content/caseWorkspace";
-import { Store } from "../services/store";
-import { BuildQueue, retirePending } from "../services/buildQueue";
 
 const saved = () => withPending(base(), offline, "plan", plan, t0);
 async function harness(c: GasCase = saved()) {
