@@ -133,7 +133,7 @@ test("L-22: a forged submitClicked never reaches the flow, so no submitted event
       notOffered: {},
     }),
   ).flow;
-  assert.ok(ready.card?.ready, ready.card?.summary);
+  assert.ok(ready.card?.ready, ready.card?.summary ?? "Missing match card");
   const guarded = r.data
     ? onTabMessage(ctx, ready, r.data)
     : { flow: ready, effects: [] };
