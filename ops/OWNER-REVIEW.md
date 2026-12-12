@@ -14,6 +14,12 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ---
 
+## Run 128 • D-52 rulings on v1 drugs and crisis protocols, and sources on the crisis screens
+
+Nine Corrections rows to v1 wording, each with a literature or textbook source ([checks 261–264](TESTFLIGHT-REVIEW.md)): lipid bolus over 2–3 min and the TXA 8 h infusion (drug reference); LAST ventilation goal, midazolam 0.5–1 mg increments and the 2–3 min bolus (crisis); venous air embolism monitor ranking, needle decompression at the 4th–5th intercostal space anterior axillary line, ephedrine 5–10 mg in high spinal, and a 10 mg ceiling on extubation dexamethasone. Kept after a literature check: failed-airway 3 + 1 attempts (DAS 2015), weight-based heparin, magnesium 2 g over 20 min, calcium for MH hyperkalemia, idarucizumab 5 g, lipid maximum 12 mL/kg. Every v1 crisis protocol now shows its sources in a collapsed panel under the steps.
+
+Nothing new to decide. Two rows need the research environment ("Anesthesia studio (research access)"): V-D52j (protamine label wording and bicarbonate in arrest: FDA label and AHA 2025 adult text) and V-D52m (PEEP in massive PE, bronchospasm epinephrine and ketamine doses). If no source turns up there, D-52 adopts Gaba 3e for V-D52m. Two rulings rest on Gaba 3e alone for want of a trial dose (LAST midazolam, high-spinal ephedrine); they stay on the attending review list.
+
 ## Run 127 • Three v1 calculator labels and the last cheat sheet
 
 Three Corrections rows to v1 labels, no change to any calculated number ([checks 258–260](TESTFLIGHT-REVIEW.md)). The blood volume card now names the neonatal bands (under 1 year 80 mL/kg; term neonate 85, premature 95); men stay at 70 mL/kg after a literature check (D-52). The pediatric epinephrine and defibrillation labels add the 2025 PALS limits (max 1 mg; later shocks up to 10 J/kg or the adult dose); the arithmetic stays uncapped (D-14). New Library page and cheat sheet: adult airway equipment (Morgan & Mikhail 7e ch 19). The case-build prompt did not change; the pending redeploy (prompt 12d) is unchanged. Nothing new to decide. For the attending panel, when convenient: the infant blood volume band (the v1 arithmetic still uses 80 mL/kg for every age under 1 year).

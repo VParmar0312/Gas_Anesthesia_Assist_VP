@@ -12,16 +12,16 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | nobody (Claude Code ended run 127) |
+| Held by | nobody (Claude Code ended run 128) |
 | Updated | 2026-12-12 |
-| Branch | `claude/kind-galileo-r1lt00`; `main` fast-forwarded to it at the end of run 127 |
+| Branch | `claude/kind-galileo-r1lt00`; `main` fast-forwarded to it at the end of run 128 |
 | Last pushed commit | git log -1 origin/claude/kind-galileo-r1lt00 |
-| Last reviewed commit | 3b567b3 (run 126 is this same model; no other model committed since) |
-| Starting checks | 1012/1012 tests, 15/15 browser tests, 8/8 helper tests, audit 9 moderate (cloud) |
+| Last reviewed commit | ac45d19 (run 127 is this same model; no other model committed since) |
+| Starting checks | 1015/1015 tests, 15/15 browser tests, 8/8 helper tests, audit 9 moderate (cloud) |
 | Row in hand | none |
-| Next step | B-15 component library with Y-11b (needs a phone); cloud-buildable: V-D52 (the D-52 rulings in TESTFLIGHT-REVIEW 108–122, 130, 134, GAS2-C2, GAS2-C4: literature search per item, adopted value with an in-app citation, Corrections row if v1 wording changes), then Phase J textbook rows |
+| Next step | B-15 component library with Y-11b (needs a phone); cloud-buildable: V-D52d (local anesthetic maximums, drips, MAC), V-D52e–i in order; V-D52j and V-D52m in the research environment; then Phase J textbook rows |
 | Uncommitted intentions | none |
-| Owner items waiting | Build TestFlight; checks 246–260. Redeploy case-build from the repository root (prompt 2026-12-12d, unchanged in runs 126–127). J-K33a and X-10 remain owner choices. |
+| Owner items waiting | Build TestFlight; checks 246–264. Redeploy case-build from the repository root (prompt 2026-12-12d, unchanged in runs 126–128). J-K33a and X-10 remain owner choices. |
 | Do not touch | gas-prod; `apps.acgme.org`; the bundle ID; v1 content without a cited Corrections row |
 
 ## Hand-over note
@@ -34,3 +34,4 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 - Run 125: J-K26 (PACU page, Aldrete, PADS), L-31 (de-identifier "miss"), J-K52 (temperature), J-K24 (electrolytes). Ledger 555/808.
 - Run 126: J-K24a, J-K51, J-K51a, V-calc antibiotic, M-03a 3 of 4 (antibiotics and pediatric airway sheets). Four Corrections rows (v1 clindamycin and gentamicin; setup cefazolin). Ledger 559/809.
 - Run 127: V-calc-b (EBV card bands), V-calc pediatric defibrillation and epinephrine (PALS 2025 limits in the labels), M-03a done (adult airway). Three Corrections rows. Ledger 562/809.
+- Run 128: V-D52a, b, c, k, l (D-52 rulings on v1 drugs and crisis protocols; Sources panel on v1 crisis screens). Nine Corrections rows. Ledger 567/822.

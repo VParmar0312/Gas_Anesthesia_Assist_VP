@@ -27,7 +27,7 @@ session `ops/prompts/PLUGIN-AUDIT.md` before the next build run; its findings be
 
 ## 2. Where things stand
 
-**Live numbers:** `python3 scripts/ledger.py summary` (559 of 809 rows done at the end of run 126). **Live state of
+**Live numbers:** `python3 scripts/ledger.py summary` (567 of 822 rows done at the end of run 128). **Live state of
 the run in hand:** `ops/BATON.md` (read it first after any model switch). **Run-by-run history:** `ops/RUNLOG.md`
 (moved there verbatim in the 120th run, X-09; add each run's entry at its top).
 
@@ -42,6 +42,7 @@ the run in hand:** `ops/BATON.md` (read it first after any model switch). **Run-
   gas-prod (`jglsmskaeioeqpwlpmmf`): never touched by sessions.
 
 **Where the work is after run 123**
+- Run 128: V-D52 split into V-D52a–m (D-19). Done: V-D52a (drug checks: lipid 2–3 min, TXA 8 h infusion, idarucizumab, MH calcium), V-D52b (LAST ventilation goal, midazolam increments), V-D52c (VAE monitor, needle site, ephedrine; DAS 3 + 1 and weight-based heparin kept), V-D52k (dexamethasone max 10 mg; magnesium kept), V-D52l (Sources panel on every v1 crisis screen, `content/crisisV1Sources.ts`). Nine Corrections rows. Open: V-D52d–i, V-D52j and V-D52m (both need the research environment).
 - Run 127: V-calc-b (v1 EBV card names the neonatal bands: under 1 yr 80, term 85, premature 95; arithmetic unchanged; D-52 with Bauer 1993 and Hilberath 2015), V-calc pediatric defibrillation and epinephrine (v1 matches the 2025 AHA/AAP PALS algorithm; labels add epinephrine max 1 mg and later shocks up to 10 J/kg or adult dose, not applied, D-14), M-03a done (adult airway page and sheet from M&M 7e Tables 19-3 and 19-5; 13 cheat sheets). Three Corrections rows. Phase V is 101/102: only V-D52 (the umbrella of D-52 rulings) is open.
 - Run 126: J-K24a (daily sodium cap), J-K51 (antibiotic prophylaxis page from the ASHP 2013 tables in Stoelting 6e ch 41), J-K51a (35 Jaffe pediatric cefazolin doses 25 → 30 mg/kg, two adult 1–2 g → 2 g, D-52), V-calc antibiotic (v1 clindamycin 600 → 900 mg, gentamicin 1.5 → 5 mg/kg), M-03a 3 of 4 cheat sheets (antibiotics and pediatric airway added; adult airway equipment left). Four Corrections rows. The case-build prompt did not change (still 12d to deploy).
 - B-14a stops the Face ID prompt from relocking cases. Build from current main and check TestFlight row 246 on iPhone. No backend change required for this fix.
@@ -58,12 +59,12 @@ the run in hand:** `ops/BATON.md` (read it first after any model switch). **Run-
 - Open with partial sources: G-03, G-28 (GAS2-25), G-39a. Blocked: G-31 (HQ-02), H-39 (GAS2-27), D-33a (GAS2-28).
 - Content review list for the attending panel: `ops/TESTFLIGHT-REVIEW.md`.
 
-## 3. Starting checks (expected 2026-12-12, end of run 127)
+## 3. Starting checks (expected 2026-12-12, end of run 128)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1012 of 1012 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1015 of 1015 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 15 of 15 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
@@ -83,7 +84,7 @@ npm run eval:first-detail      # E-33h, W-03c/d/f: board rules 11/21 normal line
 npm run readability            # W-14: 663 pages, 13540 blocks, 0 over 40 words (the test fails on any); grade level quick 10.7, glance 7.7 (run 127)
 # Y-05 lines (repo root, after export; slow, run in the background): node scripts/line-audit.js expo/dist <blocks.json from npm run readability -- --json> <out.json>  # 643 pages: 5,009 of 13,338 over 2 lines
 cd ..
-python3 scripts/ledger.py summary   # 562 / 809 (run 127)
+python3 scripts/ledger.py summary   # 567 / 822 (run 128)
 python3 scripts/ledger.py check     # exit 0
 python3 -B scripts/test_testflight.py # 8 offline helper tests
 python3 scripts/pg-migration-check.py   # all checks passed (16; throwaway local Postgres 16, touches no project)
@@ -134,6 +135,7 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
 
 ## 6. Lessons learned
 
+- Run 128: the de-identifier reads author surnames in on-screen text as names ("Lee" pushed library spans to 83 > 82); describe a paper by journal and year on screen and keep author names in `content/sources.ts`. The v1 crisis protocols are corrected in `content/appstore/crisisProtocols.v1.ts` itself, as calculators were in run 126, with a Corrections row each. An abstract that does not state the claim is not a source for it: the 2007 Anesthesiology air-embolism review was dropped for that reason. Check `content/sources.ts` for an existing id before adding one (`das-2015` already existed). Gaba 3e is Drive file 83_ (`1nug6ddayagsrqNPw82h0bC_pbUGySFmS`).
 - Run 127: Prettier is not applied to the v1 files (`app/appstore/*`, `utils/pediatricV1.ts`) or to `content/sources.ts` and older tests; running `prettier --write` on them reflowed 600 lines. Edit those files by hand and run Prettier only on new files. The AHA PALS algorithm sheet is in Drive (file 1xNI7nqG0Rgpnyl_-Azwm3_CpL8ntvGB4) because ahajournals.org and cpr.heart.org answer 403 here. M&M 7e Tables 19-3 and 19-5 are images: render pages 89 and 94 of the 422_ file.
 - Run 126: a new alias can steal another page's search test (my "leak test" outranked the machine checkout). Make the alias specific; never edit the other page's test. Textbook tables printed as images (M&M Table 42-6) read fine after `pdftoppm -r 110` and the Read tool. A JavaScript regex with `[^a-z]{0,3}` and the `i` flag swallows digits: count dose strings with a plain `\(?(\d…)` instead.
 
