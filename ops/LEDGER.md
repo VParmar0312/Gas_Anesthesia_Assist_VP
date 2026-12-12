@@ -21,7 +21,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | G. Calculators | 44 | 46 | In progress; 1 blocked |
 | H. Regional anesthesia atlas | 39 | 49 | In progress |
 | I. Program director side | 0 | 20 | Not started |
-| J. Knowledge features from textbook mining | 17 | 41 | In progress |
+| J. Knowledge features from textbook mining | 18 | 42 | In progress |
 | M. Case setup reference (Jaffe first) | 73 | 77 | In progress |
 | N. Guideline watch and content updates | 0 | 14 | Not started |
 | V. Verification of v1 content against the textbooks | 98 | 102 | In progress |
@@ -609,7 +609,8 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | J-K24a Daily limit for correcting low sodium | done | commit ee7e00f; expo/content/electrolyteDisorders.ts learn 'Correcting potassium and sodium'; tests/electrolyte-disorders.test.ts 'J-K24a' | Found in J-K24 (run 125): the card gives Morgan & Mikhail 7e ch 49 hourly rates (0.5, 1, 1.5 mEq/L per hour by symptoms); current practice also caps the rise per 24 hours. Read Barash 9e ch 16 (files 1145_, 1223_) and a current guideline (PubMed, DOI links) and add the daily cap with its source Barash 9e ch 16 Table 16-17 (after Spasovski 2014, doi:10.1530/EJE-13-1020; full text not in PMC, so the guideline itself was not read); 1001/1001 tests |
 | J-K40 Non-operating-room anesthesia guide | todo |  | ICE 6.3; 9 chapter rows in FEATURE-MINING |
 | J-K41 Ambulatory and office-based card | todo |  | ICE 6.3; 4 chapter rows in FEATURE-MINING |
-| J-K51 Antibiotic prophylaxis by procedure | todo |  | ICE 6.3; 4 chapter rows in FEATURE-MINING |
+| J-K51 Antibiotic prophylaxis by procedure | done | commit 0285e86; expo/content/antibioticProphylaxis.ts (/library/antibiotic-prophylaxis); tests/antibiotic-prophylaxis.test.ts (3) | ICE 6.3; 4 chapter rows in FEATURE-MINING Stoelting 6e ch 41 Tables 41.1-41.2 (ASHP/IDSA/SIS/SHEA 2013, doi:10.2146/ajhp120568) and Barash 9e ch 8; 1004/1004 tests; render 0 errors, contrast min 5.83 light, 8.64 dark; Jaffe differences in J-K51a |
+| J-K51a Jaffe cefazolin doses that differ from ASHP 2013 in the case setups | todo |  | Found in J-K51 (run 126): tests/antibiotic-prophylaxis.test.ts counts every cefazolin dose in content/caseSetupBodies.ts and caseChecklists.ts. 241 adult doses (2 g, 3 g at 120 kg or more) agree with ASHP 2013. Differ: pediatric 25 mg/kg in 33 places and 25-30 mg/kg in 2 (ASHP 30 mg/kg), 20-40 mg/kg in 1; adult 1-2 g in 2 (PEG, one thoracic setup) and 1 g in 1 (open globe). Rule under D-52 (ASHP is the guideline; Jaffe is the procedure book), change with Corrections rows, update the test counts |
 | J-K52 Temperature management card | done | commit b2642ce; content/temperature.ts (/library/temperature, 4 quick + 3 learn sections); sources ehrenwerth2-ch14, mgh1-ch19; tests/temperature.test.ts (2); web walk: page renders, 0 overflow at 393 px, 0 page errors | ICE 6.3; 2 chapter rows in FEATURE-MINING Additive. Shivering dose shown per book (Ehrenwerth 12.5-25 mg; PACU page shows M&M 10-25 mg); no existing wording changed |
 | J-K54 Equipment fault finder | todo |  | ICE 6.3; 19 chapter rows in FEATURE-MINING |
 | J-K60 Fresh gas flow and carbon footprint calculator | done | G-30 commit 0e45686; expo/utils/freshGas.ts; /tool/fresh-gas; tests/fresh-gas.test.ts | ICE 6.3; 3 chapter rows in FEATURE-MINING Duplicate of G-30 (same K60 feature from FEATURE-MINING), found in the 119th run; nothing new to build |
