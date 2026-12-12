@@ -53,3 +53,20 @@ test("J-K24: Morgan & Mikhail ch 49 thresholds and doses, within the word limit,
   ])
     assert.match(text, must);
 });
+
+test("J-K24a: the daily sodium correction cap from Barash 9e Table 16-17", () => {
+  assert.ok(e.sources.includes("barash9-ch16"));
+  assert.match(sources["barash9-ch16"].version, /16-17/);
+  const learn = e.learn.find(
+    (s) => s.title === "Correcting potassium and sodium",
+  );
+  assert.ok(learn);
+  for (const must of [
+    /4–8 mEq\/L per day, at most 8–10/,
+    /10–12 only when acute or severely symptomatic/,
+    /3% saline 100 mL over 10 minutes, up to 3 doses/,
+    /desmopressin 2–4 mcg IV every 6–8 hours/,
+    /less than 10 mEq\/L in 24 hours/,
+  ])
+    assert.match(learn.body, must);
+});

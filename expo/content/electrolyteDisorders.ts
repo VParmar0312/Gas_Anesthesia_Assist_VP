@@ -78,8 +78,12 @@ export const electrolyteDisordersEntry: Entry = {
       body: [
         "• Potassium: by mouth over days is safest (60–80 mEq/day). IV only for cardiac signs or severe weakness: up to 8 mEq/h peripherally, 10–20 mEq/h centrally with ECG, generally not over 240 mEq/day.",
         "• Low sodium: correct no faster than the symptoms demand (Morgan & Mikhail: 0.5, 1 or 1.5 mEq/L per hour for mild, moderate or severe); faster risks osmotic demyelination.",
+        "• Daily cap (Barash, after the 2014 European guideline): raise sodium 4–8 mEq/L per day, at most 8–10; 10–12 only when acute or severely symptomatic.",
+        "• Severe symptoms (Barash): 3% saline 100 mL over 10 minutes, up to 3 doses; a 4–6 mEq/L rise usually stops seizures. Check sodium every 4–6 hours the first day.",
+        "• Overcorrected: stop hypertonic saline and give hypotonic fluid; Barash adds desmopressin 2–4 mcg IV every 6–8 hours. Highest risk: sodium under 105, malnutrition, alcohol use, liver disease, low potassium.",
         "• Sodium deficit = total body water × (desired − present sodium); total body water about 60% of weight in men, 50% in women.",
         "• High sodium: correct water deficits over about 48 hours, sodium falling no faster than 0.5 mEq/L per hour.",
+        "• Barash: lower high sodium by less than 10 mEq/L in 24 hours, unless it rose within the last 48 hours.",
       ].join("\n"),
     },
     {

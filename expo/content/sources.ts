@@ -1952,11 +1952,11 @@ sources["barash9-ch16"] = {
   title:
     "Barash, Cullen, and Stoelting's Clinical Anesthesia, 9th ed., chapter 16 (Acid–Base, Fluids, and Electrolytes)",
   version:
-    "Cullen, Stock, Ortega, Sharar, Holt, Connor, Nathan; Wolters Kluwer 2024; ch 16, Tables 16-24 (hypocalcemia) and 16-27 (magnesium sulfate doses)",
+    "Cullen, Stock, Ortega, Sharar, Holt, Connor, Nathan; Wolters Kluwer 2024; ch 16, Tables 16-17 (hyponatremia treatment and correction rates, modified from the 2014 European guideline, doi:10.1530/EJE-13-1020), 16-24 (hypocalcemia) and 16-27 (magnesium sulfate doses)",
   url: "",
-  checked: "2026-12-05",
+  checked: "2026-12-12",
   scope:
-    "Calcium chloride versus gluconate and repletion; magnesium sulfate doses by indication, hypermagnesemia and its treatment",
+    "Hyponatremia treatment and daily correction limits, overcorrection and osmotic demyelination risk, pace of hypernatremia correction; calcium chloride versus gluconate and repletion; magnesium sulfate doses by indication, hypermagnesemia and its treatment",
 };
 
 // V-drug bronchodilators (read 5 December 2026).
