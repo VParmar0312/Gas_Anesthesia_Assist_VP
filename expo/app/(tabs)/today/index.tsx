@@ -56,7 +56,7 @@ import { localDate, summary } from "../../../features/QuickLog";
 import { LogTodayButton } from "../../../features/CaseWorkspace";
 import { ReadyToFileCard } from "../../../features/FilingReminder";
 import { TrainingQuestion } from "../../../features/TrainingSetup";
-import { showTrainingQuestion } from "../../../content/onboarding";
+import { logView, showTrainingQuestion } from "../../../content/onboarding";
 import { Private } from "../../../features/AppLock";
 import {
   casesOrder,
@@ -78,7 +78,10 @@ function YourCases({ use }: { use?: UseMode }) {
   const last = mostRecent(log);
   const next = upcoming(work, today);
   const { data: filing } = useStore(filingStore);
-  const finish = toFinish(work, log, filing).slice(0, 5);
+  const { data: prefs } = useStore(preferencesStore);
+  const finish = logView(prefs.role).acgme
+    ? toFinish(work, log, filing).slice(0, 5)
+    : [];
   const week = loggedThisWeek(log, today);
   const { data: own } = useStore(templateStore);
   const rotation = rotationOn(useStore(rotationStore).data, today);

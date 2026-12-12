@@ -125,7 +125,11 @@ export function weeklyReview(
     lastWeek: log.filter((c) => inRange(c, lastStart, addDays(start, -1)))
       .length,
     byDay,
-    toFinish: toFinish(workspace, log),
+    // Weekly review separates missing form fields from confirmations on the same case.
+    toFinish: toFinish(workspace, log, filing).map((item) => ({
+      ...item,
+      owed: item.owed.filter((word) => !item.confirmations?.includes(word)),
+    })),
     readyToFile: ready.length,
     firstReady: ready[0]?.caseId ?? null,
     filedThisWeek: filedBetween(filing, start, end),

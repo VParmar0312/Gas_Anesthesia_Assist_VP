@@ -17,6 +17,7 @@ import {
   workspaceStore,
 } from "../services/data";
 import { deriveRequirements } from "../content/cases";
+import { logView } from "../content/onboarding";
 import { applyTargets } from "../content/acgme/targets";
 import { paceRows, Residency } from "../content/acgme/pace";
 import { changedSinceFiling, weeklyReview } from "../content/weeklyReview";
@@ -32,8 +33,13 @@ export default function WeeklyReviewScreen() {
   const { data: log } = useStore(acgmeCaseStore);
   const { data: targets } = useStore(targetStore);
   const { data: prefs } = useStore(preferencesStore);
-  const { data: workspace, loaded: workspaceLoaded, error: workspaceError } = useStore(workspaceStore);
+  const {
+    data: workspace,
+    loaded: workspaceLoaded,
+    error: workspaceError,
+  } = useStore(workspaceStore);
   const { data: filing } = useStore(filingStore);
+  const { acgme } = logView(prefs.role);
   const today = localDate();
   const residency: Residency | null = prefs.residencyStart
     ? {
@@ -97,74 +103,94 @@ export default function WeeklyReviewScreen() {
         </View>
       </Card>
 
-      <Card>
-        <Heading>{`Logged but not filed: ${r.notFiled.total}`}</Heading>
-        <Txt>{`Filed on ACGME this week: ${r.filedThisWeek}`}</Txt>
-        <Txt>{`Ready to file: ${r.notFiled.ready}`}</Txt>
-        {r.notFiled.submitted ? (
-          <Txt>{`Submitted, waiting to show on your ACGME list: ${r.notFiled.submitted}`}</Txt>
-        ) : null}
-        {r.notFiled.incomplete ? (
-          <Txt>{`Missing a field ACGME needs: ${r.notFiled.incomplete} (under To finish)`}</Txt>
-        ) : null}
-        {changed ? (
-          <Txt>{`Changed in Gas after filing: ${changed}. Change these on ACGME yourself.`}</Txt>
-        ) : null}
-        <Txt muted size={13}>
-          A case counts as filed once Gas finds it on your ACGME case list.
-        </Txt>
-        {r.firstReady ? (
+      {acgme ? (
+        <Card>
+          <Heading>{`Logged but not filed: ${r.notFiled.total}`}</Heading>
+          <Txt>{`Filed on ACGME this week: ${r.filedThisWeek}`}</Txt>
+          <Txt>{`Ready to file: ${r.notFiled.ready}`}</Txt>
+          {r.notFiled.submitted ? (
+            <Txt>{`Submitted, waiting to show on your ACGME list: ${r.notFiled.submitted}`}</Txt>
+          ) : null}
+          {r.notFiled.incomplete ? (
+            <Txt>{`Missing a field ACGME needs: ${r.notFiled.incomplete} (under To finish)`}</Txt>
+          ) : null}
+          {changed ? (
+            <Txt>{`Changed in Gas after filing: ${changed}. Change these on ACGME yourself.`}</Txt>
+          ) : null}
+          <Txt muted size={13}>
+            A case counts as filed once Gas finds it on your ACGME case list.
+          </Txt>
+          {r.firstReady ? (
+            <Button
+              title={`File all ready (${r.notFiled.ready})`}
+              onPress={() => router.push(`/file/${r.firstReady}`)}
+            />
+          ) : null}
           <Button
-            title={`File all ready (${r.notFiled.ready})`}
-            onPress={() => router.push(`/file/${r.firstReady}`)}
+            subtle
+            title="Open the case log"
+            onPress={() => router.push("/(tabs)/log")}
           />
-        ) : null}
+        </Card>
+      ) : (
         <Button
           subtle
           title="Open the case log"
           onPress={() => router.push("/(tabs)/log")}
         />
-      </Card>
+      )}
 
-      <Card>
-        <Heading>{`To finish: ${r.toFinish.length}`}</Heading>
-        {r.toFinish.length ? (
-          r.toFinish
-            .slice(0, 10)
-            .map((t) => (
-              <Button
-                key={`${t.kind}-${t.id}`}
-                subtle
-                title={`${t.title} · ${t.owed.join(", ")}`}
-                onPress={() =>
-                  t.kind === "case"
-                    ? router.push(`/case/${t.id}`)
-                    : router.push("/(tabs)/log")
-                }
-              />
-            ))
-        ) : (
-          <Txt muted>Nothing owed.</Txt>
-        )}
-      </Card>
+      {acgme && (
+        <>
+          <Card>
+            <Heading>{`To finish: ${r.toFinish.length}`}</Heading>
+            {r.toFinish.length ? (
+              r.toFinish
+                .slice(0, 10)
+                .map((t) => (
+                  <Button
+                    key={`${t.kind}-${t.id}`}
+                    subtle
+                    title={[
+                      t.title,
+                      t.owed.join(", "),
+                      t.confirmations?.length
+                        ? "Confirm " + t.confirmations.join(", ")
+                        : "",
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                    onPress={() =>
+                      t.kind === "case"
+                        ? router.push(`/case/${t.id}`)
+                        : router.push("/(tabs)/log")
+                    }
+                  />
+                ))
+            ) : (
+              <Txt muted>Nothing owed.</Txt>
+            )}
+          </Card>
 
-      <Card>
-        <Heading>Minimums behind pace</Heading>
-        {!residency ? (
-          <Txt muted>
-            Set when your residency started (Log → Pace and forecast) to see
-            which minimums are behind.
-          </Txt>
-        ) : r.behind.length ? (
-          r.behind.map((b) => (
-            <Txt key={b.title}>
-              {`${b.title}: ${b.behindBy} behind${b.perMonth !== null ? ` · ${b.perMonth} a month to finish` : ""}`}
-            </Txt>
-          ))
-        ) : (
-          <Txt muted>Every minimum is on pace or met.</Txt>
-        )}
-      </Card>
+          <Card>
+            <Heading>Minimums behind pace</Heading>
+            {!residency ? (
+              <Txt muted>
+                Set when your residency started (Log → Pace and forecast) to see
+                which minimums are behind.
+              </Txt>
+            ) : r.behind.length ? (
+              r.behind.map((b) => (
+                <Txt key={b.title}>
+                  {`${b.title}: ${b.behindBy} behind${b.perMonth !== null ? ` · ${b.perMonth} a month to finish` : ""}`}
+                </Txt>
+              ))
+            ) : (
+              <Txt muted>Every minimum is on pace or met.</Txt>
+            )}
+          </Card>
+        </>
+      )}
 
       <Card>
         <Heading>Next seven days</Heading>

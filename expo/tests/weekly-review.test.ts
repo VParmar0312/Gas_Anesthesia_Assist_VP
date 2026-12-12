@@ -90,6 +90,7 @@ test("weekly review: this week against last, by day, ready to file, behind pace,
       ["log", "Site"],
     ],
   );
+  assert.deepEqual(r.toFinish[0].confirmations,["ASA class","Patient age band"]);
   assert.deepEqual(r.behind, [
     { title: "Cesarean", behindBy: 4, perMonth: 1.5 },
   ]);

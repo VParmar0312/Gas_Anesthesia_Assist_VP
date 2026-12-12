@@ -147,3 +147,8 @@ test("the reminder setting is validated before it is read", () => {
   for (const bad of [null, [], {}, { weekly: "yes" }, true])
     assert.ok(!isReminderSetting(bad));
 });
+
+test("W-24: a student can open shift reminders but a stale filing alert cannot open filing", () => {
+  assert.equal(reminderRoute({ url: "/file/G-AB2CD" }, false), null);
+  assert.equal(reminderRoute({ url: "/or" }, false), "/or");
+});

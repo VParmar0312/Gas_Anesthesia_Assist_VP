@@ -9,9 +9,11 @@ import { Platform } from "react-native";
 import { useRouter } from "expo-router";
 import * as Notifications from "expo-notifications";
 import { Button, Card, Choice, Notice, Txt } from "../components/ui";
+import { logView } from "../content/onboarding";
 import { FOREGROUND_NOTICE } from "../content/foregroundNotice";
 import {
   acgmeCaseStore,
+  preferencesStore,
   filingReminderStore,
   filingStore,
   useStore,
@@ -74,7 +76,10 @@ async function rescheduleShift(r: ShiftReminder | null) {
   await Notifications.scheduleNotificationAsync({
     identifier: SHIFT_ID,
     content: { title: r.title, body: r.body, data: { url: SHIFT_ROUTE } },
-    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: r.at },
+    trigger: {
+      type: Notifications.SchedulableTriggerInputTypes.DATE,
+      date: r.at,
+    },
   });
 }
 
@@ -105,18 +110,25 @@ export function useFilingReminder() {
   const { data: states, loaded: statesLoaded } = useStore(filingStore);
   const { data: setting, loaded: settingLoaded } =
     useStore(filingReminderStore);
-  const reminder = filingReminder(cases, states);
+  const { data: prefs, loaded: roleLoaded } = useStore(preferencesStore);
+  const { acgme } = logView(prefs.role);
+  const reminder = acgme ? filingReminder(cases, states) : null;
   const key = reminder ? `${reminder.ready}:${reminder.firstCaseId}` : "none";
   React.useEffect(() => {
-    if (!loaded || !statesLoaded || !settingLoaded) return;
+    if (!loaded || !statesLoaded || !settingLoaded || !roleLoaded) return;
     void reschedule(reminder, setting.weekly).catch(() => undefined);
     // The key holds what the notification shows; rescheduling on every render would reset the trigger needlessly.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, setting.weekly, loaded, statesLoaded, settingLoaded]);
+  }, [key, setting.weekly, loaded, statesLoaded, settingLoaded, roleLoaded]);
   React.useEffect(() => {
-    if (!native) return;
+    if (!native || !roleLoaded) return;
+    let active = true;
     const open = (r: Notifications.NotificationResponse | null) => {
-      const to = reminderRoute(r?.notification.request.content.data);
+      if (!active) return;
+      const to = reminderRoute(
+        r?.notification.request.content.data,
+        logView(preferencesStore.snapshot().data.role).acgme,
+      );
       if (to) router.push(to as never);
     };
     void Notifications.getLastNotificationResponseAsync().then(
@@ -124,8 +136,11 @@ export function useFilingReminder() {
       () => undefined,
     );
     const sub = Notifications.addNotificationResponseReceivedListener(open);
-    return () => sub.remove();
-  }, [router]);
+    return () => {
+      active = false;
+      sub.remove();
+    };
+  }, [router, roleLoaded]);
 }
 
 /** Today: "N cases are ready to file" on Sundays, or once the oldest ready case is a week old. */
@@ -135,7 +150,9 @@ export function ReadyToFileCard() {
   const { data: states } = useStore(filingStore);
   const { data: setting } = useStore(filingReminderStore);
   const [note, setNote] = React.useState<string>();
-  const reminder = filingReminder(cases, states);
+  const { data: prefs, loaded } = useStore(preferencesStore);
+  const reminder =
+    loaded && logView(prefs.role).acgme ? filingReminder(cases, states) : null;
   if (!reminder || !showOnToday(cases, states, new Date())) return null;
   const turnOn = async () => {
     const asked = await Notifications.requestPermissionsAsync().catch(
@@ -224,8 +241,7 @@ export function ShiftReminderSettings() {
         onChange={(v) => void pick(v)}
       />
       <Txt muted size={13}>
-        Only on days with cases still to log; it says how many and nothing
-        else.
+        Only on days with cases still to log; it says how many and nothing else.
       </Txt>
       {note ? (
         <Txt muted size={13}>

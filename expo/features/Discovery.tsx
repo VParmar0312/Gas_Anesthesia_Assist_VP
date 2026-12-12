@@ -1,4 +1,5 @@
 import React, { useDeferredValue, useMemo, useState } from "react";
+import { logView } from "../content/onboarding";
 import { useLock, Private } from "./AppLock";
 import { usePagedCount } from "../components/ui/usePagedCount";
 import { View, Pressable, ScrollView } from "react-native";
@@ -122,17 +123,21 @@ function CaseHit({
   title,
   detail,
   onOpen,
+  extra,
 }: {
   title: string;
   detail: string;
-  onOpen: () => void;
+  onOpen?: () => void;
+  extra?: string;
 }) {
+  const [expanded, setExpanded] = useState(false);
   const t = useTheme(),
     tone = "green" as const;
   return (
     <Pressable
       accessibilityRole="button"
-      onPress={onOpen}
+      onPress={onOpen ?? (() => setExpanded(!expanded))}
+      accessibilityState={onOpen ? undefined : { expanded }}
       style={({ pressed }) => ({
         borderWidth: 1,
         borderLeftWidth: 4,
@@ -157,6 +162,7 @@ function CaseHit({
         <Txt size={13} muted>
           {detail}
         </Txt>
+        {expanded && extra && <Txt size={15}>{extra}</Txt>}
       </View>
       <ChevronRight size={18} color={t.tones[tone].ink} />
     </Pressable>
@@ -237,7 +243,7 @@ function SearchPage({
       c: AcgmeCase;
       title: string;
       more?: string;
-      open: Href;
+      open?: Href;
     };
     const all: Hit[] = [
       ...prepared.map((w) => ({
@@ -253,11 +259,13 @@ function SearchPage({
           key: `l-${c.caseId}`,
           c,
           title: c.procedure || caseSummary(c),
-          open: `/file/${c.caseId}` as Href,
+          open: logView(p.role).acgme
+            ? (`/file/${c.caseId}` as Href)
+            : undefined,
         })),
     ];
     return searchCases(all, deferredQuery, (h) => h);
-  }, [prepared, logged, deferredQuery, kind, locked]);
+  }, [prepared, logged, deferredQuery, kind, locked, p.role]);
   const [caseCount, moreCases] = usePagedCount(
     deferredQuery + "\n" + kind,
     CASE_HITS,
@@ -464,7 +472,16 @@ function SearchPage({
               key={h.key}
               title={h.title}
               detail={`${h.c.date} · ${h.c.caseId}${h.c.procedure ? ` · ${caseSummary(h.c)}` : ""}`}
-              onOpen={() => router.push(h.open)}
+              extra={
+                h.open
+                  ? undefined
+                  : [
+                      h.c.site || "Site not set",
+                      h.c.attending || "Attending not set",
+                      ...(h.c.tags ?? []),
+                    ].join(" · ")
+              }
+              onOpen={h.open ? () => router.push(h.open!) : undefined}
             />
           ))}
           {caseHits.length > caseCount && (

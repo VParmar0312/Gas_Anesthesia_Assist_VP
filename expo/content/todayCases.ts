@@ -21,6 +21,8 @@ export interface ToFinish {
   id: string;
   title: string;
   owed: string[];
+  /** Answers already present in the draft that still need confirmation. */
+  confirmations?: string[];
 }
 
 const addDays = (d: string, n: number) => {
@@ -63,6 +65,9 @@ export function toFinish(
     id: c.id,
     title: `${c.draft.date} · ${c.draft.procedure ?? "Case"}`,
     owed: owed(c),
+    confirmations: owed(c).filter(
+      (word) => !caseProblems(c.draft).includes(word),
+    ),
   }));
   const linked = new Set(unfinished.map((c) => c.draft.caseId));
   const fromLog: ToFinish[] = log

@@ -97,10 +97,11 @@ export const isReminderSetting = (v: unknown): v is ReminderSetting =>
  * Where a tapped reminder may go: the filing screen of a Gas case label (W-10) or the OR tab (D-15), nothing else from a
  * notification.
  */
-export function reminderRoute(data: unknown): string | null {
+export function reminderRoute(data: unknown, acgme = true): string | null {
   const url = (data as { url?: unknown } | null)?.url;
   return typeof url === "string" &&
-    (/^\/file\/[A-Za-z0-9_-]{1,64}$/.test(url) || url === SHIFT_ROUTE)
+    ((acgme && /^\/file\/[A-Za-z0-9_-]{1,64}$/.test(url)) ||
+      url === SHIFT_ROUTE)
     ? url
     : null;
 }
