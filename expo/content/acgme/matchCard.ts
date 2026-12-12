@@ -21,6 +21,9 @@ export type MatchRow = {
   why?: string;
 };
 export type MatchCard = {
+  /** In-memory snapshot, including optional fields omitted from the visible rows. */
+  reviewed: Intended[];
+  mapVersion: number;
   rows: MatchRow[];
   matched: number;
   toSet: number;
@@ -37,6 +40,29 @@ const same = (a: string | string[] | null, b: string | string[] | null) => {
   const y = [...asList(b)].sort();
   return x.length === y.length && x.every((v, i) => v === y[i]);
 };
+
+// A resident can edit a case with its filing screen still mounted. Comparing
+// only a field count or a short hash could authorize a different case.
+export function cardMatches(
+  card: MatchCard,
+  intended: Intended[],
+  version: number,
+): boolean {
+  return (
+    card.mapVersion === version &&
+    card.reviewed.length === intended.length &&
+    card.reviewed.every((before, index) => {
+      const now = intended[index];
+      return (
+        now.id === before.id &&
+        now.label === before.label &&
+        now.action === before.action &&
+        now.type === before.type &&
+        same(now.value, before.value)
+      );
+    })
+  );
+}
 
 const show = (v: string | string[] | null) =>
   v === null ? "blank" : Array.isArray(v) ? v.join(", ") : v;
@@ -102,6 +128,12 @@ export function matchCard(
   if (toSet) parts.push(`${toSet} to set`);
   if (toCheck) parts.push(`${toCheck} to check`);
   return {
+    reviewed: intended.map((f) => ({
+      ...f,
+      value: Array.isArray(f.value) ? [...f.value] : f.value,
+      unlisted: [...f.unlisted],
+    })),
+    mapVersion: filled.mapVersion,
     rows,
     matched,
     toSet,

@@ -6,7 +6,7 @@
  * Pure transitions; the store and screens use them (D-26, D-39). An event that does not apply leaves the state as it
  * was, so a stray message from the page can never promote a case.
  */
-import { listDate } from "./caseDate";
+import { listDate, validCaseDate } from "./caseDate";
 import { FieldMap, Intended } from "./fieldmap";
 import { ListRow } from "./fillScript";
 
@@ -16,6 +16,8 @@ export type FilingState =
   | {
       status: "submitted";
       submittedAt: string;
+      /** Older receipts have no date. New ones retain the reviewed operative day until confirmation. */
+      caseDate?: string;
       mapVersion: number;
       fingerprint: string;
     }
@@ -32,7 +34,13 @@ export type FilingEvent =
   /** The case was saved in Gas; `complete` is `caseProblems(c).length === 0`. */
   | { type: "saved"; complete: boolean; fingerprint: string }
   /** Gas pressed Submit in the ACGME tab after the resident's tap in Gas (D-39). */
-  | { type: "submitted"; at: string; mapVersion: number; fingerprint: string }
+  | {
+      type: "submitted";
+      at: string;
+      caseDate?: string;
+      mapVersion: number;
+      fingerprint: string;
+    }
   /** A read of the resident's case list: the ACGME case number if this case is on it. */
   | { type: "listRead"; at: string; found: string | null; mapVersion: number };
 
@@ -60,6 +68,7 @@ export function nextFiling(s: FilingState, e: FilingEvent): FilingState {
         ? {
             status: "submitted",
             submittedAt: e.at,
+            ...(e.caseDate ? { caseDate: e.caseDate } : {}),
             mapVersion: e.mapVersion,
             fingerprint: e.fingerprint,
           }
@@ -128,7 +137,12 @@ export function isFilingStates(
     const common =
       typeof s.mapVersion === "number" && typeof s.fingerprint === "string";
     if (s.status === "submitted")
-      return common && typeof s.submittedAt === "string";
+      return (
+        common &&
+        typeof s.submittedAt === "string" &&
+        (s.caseDate === undefined ||
+          (typeof s.caseDate === "string" && validCaseDate(s.caseDate)))
+      );
     if (s.status === "filed" || s.status === "changed")
       return (
         common &&

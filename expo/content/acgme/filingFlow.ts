@@ -4,6 +4,7 @@
  * paths, record a filing event). Every message is parsed strictly; anything else is ignored, so a page can never move
  * a case forward on its own. `filed` comes only from a list read that finds the case (filingStatus.ts).
  */
+import { listDate } from "./caseDate";
 import { AcgmeCase } from "./caseModel";
 import { FieldMap, Intended } from "./fieldmap";
 import {
@@ -39,6 +40,8 @@ export type FlowStep =
 export type Flow = {
   step: FlowStep;
   card?: MatchCard;
+  /** The date reviewed at Submit. It may differ from a subsequent local edit. */
+  caseDate?: string;
   problems?: string[];
   /** Plain words for the resident about the last thing that happened. */
   note?: string;
@@ -64,7 +67,8 @@ export type FlowContext = {
 
 /** Never offer a fresh form for an existing submission, even on a cold start. */
 export function startFlow(state?: FilingState): Flow {
-  if (state?.status === "submitted") return { step: "submitted" };
+  if (state?.status === "submitted")
+    return { step: "submitted", caseDate: state.caseDate };
   if (state?.status === "filed" || state?.status === "changed")
     return { step: "filed", acgmeCaseNumber: state.acgmeCaseNumber };
   return { step: "open" };
@@ -138,11 +142,14 @@ export function onTabMessage(ctx: FlowContext, flow: Flow, data: string) {
     if (list.type === "refused")
       return out({
         step: "submitted",
+        caseDate: flow.caseDate,
         note: "Open your ACGME case list to confirm this submission.",
       });
+    if (list.mapVersion !== ctx.map.version) return out(flow);
     if (!list.tableFound)
       return out({
         step: "submitted",
+        caseDate: flow.caseDate,
         note: "No case table found. Open your ACGME case list and try again.",
       });
   } else if (list?.type === "list") return out(flow);
@@ -194,6 +201,7 @@ export function onTabMessage(ctx: FlowContext, flow: Flow, data: string) {
   if (fill) {
     if (fill.type === "refused")
       return out({ step: "open", note: refusedNote(fill.reason) });
+    if (fill.mapVersion !== ctx.map.version) return out(flow);
     return out({ step: "filled", card: matchCard(ctx.intended, fill) });
   }
 
@@ -210,9 +218,20 @@ export function onTabMessage(ctx: FlowContext, flow: Flow, data: string) {
             ? "Gas could not find one Submit button on the form, so it pressed nothing. Submit on ACGME's page yourself, then open your case list."
             : `Gas pressed nothing: these fields changed after you checked them: ${submit.differs.join(", ")}. Read it again.`,
       });
+    if (
+      flow.step !== "filled" ||
+      !flow.card?.ready ||
+      submit.mapVersion !== ctx.map.version ||
+      flow.card.mapVersion !== submit.mapVersion
+    )
+      return out(flow);
+    const date = flow.card.rows.find((row) => row.id === "caseDate")?.onPage;
+    const caseDate =
+      typeof date === "string" ? (listDate(date) ?? undefined) : undefined;
     return out(
       {
         step: "submitted",
+        caseDate,
         note: "Submitted. Open your ACGME case list so Gas can confirm the case is there.",
       },
       [
@@ -222,7 +241,8 @@ export function onTabMessage(ctx: FlowContext, flow: Flow, data: string) {
             type: "submitted",
             at: ctx.now.toISOString(),
             mapVersion: submit.mapVersion,
-            fingerprint: fingerprint(ctx.intended),
+            caseDate,
+            fingerprint: fingerprint(flow.card.reviewed),
           },
         },
       ],
@@ -248,7 +268,12 @@ export function onTabMessage(ctx: FlowContext, flow: Flow, data: string) {
         });
       effects.push({ type: "learned", learned: l });
     }
-    const found = findOnList(ctx.c.caseId, ctx.c.date, list.rows, ctx.map);
+    const found = findOnList(
+      ctx.c.caseId,
+      flow.caseDate ?? ctx.c.date,
+      list.rows,
+      ctx.map,
+    );
     if (flow.step === "submitted" || flow.learning?.kind === "list")
       effects.push({
         type: "filing",

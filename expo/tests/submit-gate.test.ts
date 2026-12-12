@@ -128,3 +128,32 @@ test("submit messages are parsed strictly", () => {
   );
   assert.equal(parseSubmitMessage('{"type":"submitClicked"}'), null);
 });
+
+test("D-31e: a fresh tap cannot authorize a stale card with the same match count", () => {
+  for (const change of [
+    { date: "2027-03-05" },
+    { asa: 3 as const },
+    { caseId: "G-7K3Q8" },
+    { attending: "Attending B" },
+  ]) {
+    const edited: AcgmeCase = { ...c, ...change };
+    const current = intendedValues(edited);
+    const tap = confirmationFor(edited.caseId, current, ready);
+    assert.ok(
+      !buildSubmitScript(fieldMap, edited.caseId, current, ready, tap, site),
+      Object.keys(change)[0],
+    );
+  }
+  const tap = confirmationFor(c.caseId, intended, ready);
+  assert.equal(
+    buildSubmitScript(
+      { ...fieldMap, version: 2 },
+      c.caseId,
+      intended,
+      ready,
+      tap,
+      site,
+    ),
+    null,
+  );
+});

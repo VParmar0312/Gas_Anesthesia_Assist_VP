@@ -54,6 +54,7 @@ import {
   stampScript,
 } from "../../content/acgme/messageGuard";
 import { copyFields } from "../../content/acgme/structure";
+import { cardMatches } from "../../content/acgme/matchCard";
 import MatchCardView from "../../features/filing/MatchCardView";
 import CopyFields from "../../features/filing/CopyFields";
 import { feel } from "../../services/haptics";
@@ -336,22 +337,43 @@ function FilingSession({ id }: { id: string }) {
       ) : null}
 
       {flow.step === "filled" && flow.card ? (
-        <MatchCardView
-          card={flow.card}
-          caseId={c.caseId}
-          onShowMe={(row) => {
-            setShowPage(true);
-            inject(buildShowScript(row.label, site));
-          }}
-          onReadAgain={() => run(readAgain(ctx))}
-          submitting={submitting}
-          onSubmit={submit}
-        />
+        !submitting && !cardMatches(flow.card, intended, fieldMap.version) ? (
+          <Card tone="amber">
+            <Txt bold>Case updated in Gas</Txt>
+            <Txt>
+              Review the updated values before submitting. Gas will fill the
+              form again.
+            </Txt>
+            <Button
+              title="Update form"
+              disabled={!onEntry}
+              onPress={() => !sending.current && run(readAgain(ctx))}
+            />
+          </Card>
+        ) : (
+          <MatchCardView
+            card={flow.card}
+            caseId={c.caseId}
+            onShowMe={(row) => {
+              setShowPage(true);
+              inject(buildShowScript(row.label, site));
+            }}
+            onReadAgain={() => !sending.current && run(readAgain(ctx))}
+            submitting={submitting}
+            onSubmit={submit}
+          />
+        )
       ) : null}
 
       {native && flow.step === "submitted" ? (
         <Card tone="amber">
           <Txt bold>Submitted; confirming</Txt>
+          {flow.caseDate && flow.caseDate !== c.date ? (
+            <Txt>
+              Gas is checking the submitted date ({flow.caseDate}). Your log now
+              shows {c.date}.
+            </Txt>
+          ) : null}
           <Txt size={15}>
             {learned.listPath
               ? "Open your ACGME case list below. Gas reads it and marks the case filed when it finds it."
@@ -375,7 +397,9 @@ function FilingSession({ id }: { id: string }) {
 
       {flow.step === "filed" ? (
         <Card tone={state.status === "changed" ? "amber" : "green"}>
-          <Txt bold>{`${state.status === "changed" ? "Changed since filing" : "Filed"} · ACGME case ${flow.acgmeCaseNumber ?? ""}`}</Txt>
+          <Txt
+            bold
+          >{`${state.status === "changed" ? "Changed since filing" : "Filed"} · ACGME case ${flow.acgmeCaseNumber ?? ""}`}</Txt>
           <Txt size={15}>
             {state.status === "changed"
               ? "Review the existing entry on ACGME. Gas has not changed it."

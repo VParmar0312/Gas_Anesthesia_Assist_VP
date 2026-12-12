@@ -18,8 +18,8 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Last pushed commit | git log -1 origin/codex/gas-v2-129 |
 | Last reviewed commit | b5cdf27 (Claude run 128, compared with ac45d19) |
 | Starting checks | 1015/1015 tests, 15/15 browser tests, 8/8 helper tests, audit 9 moderate (cloud) |
-| Row in hand | B-20e and new D-31d/e, B-25a findings |
-| Next step | Verify case date and reviewed form through confirmation. Correct obsolete accessibility targets. |
+| Row in hand | D-31d/e complete in mock. B-25a rerunning. |
+| Next step | Verify the full tests, contrast and real calculator target in the local export. Then update handoff and studio documents. |
 | Uncommitted intentions | none |
 | Owner items waiting | Build TestFlight; checks 246–264. Redeploy case-build from the repository root (prompt 2026-12-12d, unchanged in runs 126–128). J-K33a and X-10 remain owner choices. |
 | Do not touch | gas-prod; `apps.acgme.org`; the bundle ID; v1 content without a cited Corrections row |

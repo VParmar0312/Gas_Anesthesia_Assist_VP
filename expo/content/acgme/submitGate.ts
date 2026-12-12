@@ -7,7 +7,7 @@
 import { FieldMap, Intended } from "./fieldmap";
 import { HELPERS, HOST_GUARD, FillSite, whereArg } from "./fillScript";
 import { fingerprint } from "./filingStatus";
-import { MatchCard } from "./matchCard";
+import { cardMatches, MatchCard } from "./matchCard";
 
 /** Made only by the Submit in Gas button's handler, from the case and card on screen. */
 export type Confirmation = {
@@ -71,7 +71,10 @@ export function buildSubmitScript(
   confirmation: Confirmation | null,
   site: FillSite,
 ): string | null {
-  if (!card.ready || !confirmation) return null;
+  if (!card.ready || !confirmation || !cardMatches(card, intended, map.version))
+    return null;
+  if (card.rows.find((row) => row.id === "caseId")?.onPage !== caseId)
+    return null;
   if (confirmation.caseId !== caseId) return null;
   if (confirmation.fingerprint !== fingerprint(intended)) return null;
   if (confirmation.summary !== card.summary) return null;
