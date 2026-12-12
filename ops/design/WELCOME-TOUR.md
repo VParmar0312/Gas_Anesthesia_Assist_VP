@@ -22,3 +22,16 @@ Preferences → Show the welcome tour replays without changing answers. Begin wi
 Use the existing type and color tokens. Animate only the selected element, once, with a 180 ms fade or a short translation. Offer Replay. Stop when offscreen or backgrounded. Reduce Motion and VoiceOver start on the final still with an equivalent caption. Announce the heading and position after a manual advance. Hide decorative art from the accessibility tree. Reserve 56 pt controls for gloves. At AX5 let the caption scroll, keep Skip reachable and remove decorative art first.
 
 Y-17 starts after Y-11 and first TestFlight feedback. Prefer code drawing with no new runtime. Proposed ceiling is 100 KiB compressed per scene and 600 KiB total, lazy loaded. Record rights per asset in imageCredits.ts. Compare five cold starts per build on the same phone. Reject a median slowdown over 5%. Y-18 verifies every exit offline, relaunch, VoiceOver and uninterrupted crisis access. Y-21 times a first log and finding a block with and without the tour in Y-14. Record missteps manually. No analytics.
+
+## Review the visual direction
+
+Open [the standalone study](welcome-study.html) in a browser. Use Next, Back, Skip or the arrow keys. Still art suppresses motion. The study shows the six captions, pacing controls and a possible illustration style. It has no app storage, patient data, remote resources or navigation into Gas. The production interaction clips and mode-specific variants wait for Y-17 and Y-18.
+
+| Inline illustration | Creator and rights | Use |
+|---|---|---|
+| Theatre lamp | Original (Gas) | Today |
+| Checklist and pencil | Original (Gas) | Plan |
+| Layered case cards | Original (Gas) | Log |
+| Checklist display | Original (Gas) | OR |
+| Book and magnifier | Original (Gas) | Library |
+| Microphone | Original (Gas) | Voice |

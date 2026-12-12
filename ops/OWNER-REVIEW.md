@@ -16,7 +16,7 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ## Run 129 • Planning review, 12 December 2026
 
-- Y-16. Approve [the six scenes](design/WELCOME-TOUR.md) or mark scenes to change. Default is to keep the storyboard on paper. Y-18 waits for review.
+- Y-16. Review [the illustrated study](design/welcome-study.html). Approve [the six scenes](design/WELCOME-TOUR.md) or mark scenes to change. Default is to keep the storyboard on paper. Y-18 waits for review.
 - X-14. [V3 roadmap](v3/ROADMAP.md) follows D-58. Approve specific themes for phase tables or leave them proposed. Default is to keep building V2. No new cloud writes or pilots.
 
 ## Run 128 • D-52 rulings on v1 drugs and crisis protocols, and sources on the crisis screens
