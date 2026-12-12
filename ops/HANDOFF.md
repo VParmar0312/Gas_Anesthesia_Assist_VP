@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-12 UTC, 121st run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-12 UTC, 122nd run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -27,12 +27,12 @@ session `ops/prompts/PLUGIN-AUDIT.md` before the next build run; its findings be
 
 ## 2. Where things stand
 
-**Live numbers:** `python3 scripts/ledger.py summary` (545 of 802 rows done at the end of run 121). **Live state of
+**Live numbers:** `python3 scripts/ledger.py summary` (546 of 803 rows done at the end of run 122). **Live state of
 the run in hand:** `ops/BATON.md` (read it first after any model switch). **Run-by-run history:** `ops/RUNLOG.md`
 (moved there verbatim in the 120th run, X-09; add each run's entry at its top).
 
 **Branch:** `main` holds all finished work (D-33); sessions branch from `main` (current session branch
-`codex/gas-121`) and fast-forward `main` at the end after the §3 checks pass.
+`codex/testflight-122`) and fast-forward `main` at the end after the §3 checks pass.
 
 **Released and deployed:**
 - App Store v1.0.0 (root-level source at commit e2ff2c7, content in `expo/content/appstore/`). TestFlight carries Gas 2.0
@@ -41,20 +41,22 @@ the run in hand:** `ops/BATON.md` (read it first after any model switch). **Run-
   `case-build-2026-12-12c` not yet deployed; checked with the connector in the 120th run); the owner redeploys with step 2 of `ops/guides/TESTFLIGHT-LOOP.md`.
   gas-prod (`jglsmskaeioeqpwlpmmf`): never touched by sessions.
 
-**Where the work is after run 121**
+**Where the work is after run 122**
+- X-12 fixed the post-deploy checkout check. A signed build already started at 543a38f has the same app as this run. No new deployment or second build is required for this tooling change.
+- The owner's installed app, separate coding checkout and TestFlight clone can have different commit IDs. Use the helper output for the source checkout and About this build for the installed version.
 - Plan groups, personal search, case logging, reminders and checkout are in the app. TestFlight review rows 240–245. No existing clinical text or thresholds changed.
 - D-58 calls for alternating tools at rate limits. Continue with B-15 on the phone, J-K01 for the next sourced content work, and 3.0 intake from the Codex companion proposal when planning.
 - Test the Mac helper from home with the guide. The function version above was last checked by the prior run. Live evaluation was unavailable here.
 - Phase J (knowledge features): 12 of 40; next J-K01 (procedure primers), J-K30c (airway page against the current
   DAS guideline, needs das.uk.com); J-K33a blocked on the owner (neostigmine 0.07 mg/kg in 5 Jaffe case texts).
-- Phase X (two-model workflow, 3.0 planning): 11 of 11. Adoption of X-10 (studio kit proposal) waits on the owner's A/B.
+- Phase X (two-model workflow, 3.0 planning): 12 of 12. Adoption of X-10 (studio kit proposal) waits on the owner's A/B.
 - The ledger's "Next row" pointer names B-15 Component library, which needs a phone; on-device W rows wait on a
   TestFlight build and the owner's testing.
 - Siri: TypeScript core done; B-29b in progress; B-29c (native App Intents) needs the Mac.
 - Open with partial sources: G-03, G-28 (GAS2-25), G-39a. Blocked: G-31 (HQ-02), H-39 (GAS2-27), D-33a (GAS2-28).
 - Content review list for the attending panel: `ops/TESTFLIGHT-REVIEW.md`.
 
-## 3. Starting checks (expected 2026-12-12, end of run 121)
+## 3. Starting checks (expected 2026-12-12, end of run 122)
 
 ```sh
 cd expo
@@ -79,9 +81,9 @@ npm run eval:first-detail      # E-33h, W-03c/d/f: board rules 11/21 normal line
 npm run readability            # W-14: 652 pages, 13379 blocks, 0 over 40 words (the test fails on any); Y-05 FK grade all 10.6
 # Y-05 lines (repo root, after export; slow, run in the background): node scripts/line-audit.js expo/dist <blocks.json from npm run readability -- --json> <out.json>  # 643 pages: 5,009 of 13,338 over 2 lines
 cd ..
-python3 scripts/ledger.py summary   # 545 / 802 (run 121)
+python3 scripts/ledger.py summary   # 546 / 803 (run 122)
 python3 scripts/ledger.py check     # exit 0
-python3 -B scripts/test_testflight.py # 5 offline helper tests
+python3 -B scripts/test_testflight.py # 8 offline helper tests
 python3 scripts/pg-migration-check.py   # all checks passed (16; throwaway local Postgres 16, touches no project)
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 node scripts/a11y-audit.js expo/dist          # B-25: 21 routes (with /catalogue), axe 0 nodes, 0 targets under 44 px, 0 page errors
@@ -101,7 +103,7 @@ open `/appstore/pediatric`, `/appstore/calculators`, `/appstore/references`, `/a
 `/(tabs)/tools`, `/(tabs)/home`, `/pediatric-setup` and `/library/anticoag` in Playwright Chromium at 393×852: all 12
 rendered, 0 page errors (second session).
 
-Run 121 used Node 24.22.3 and npm 11.19.1 on Linux. EAS pins Node 22.23.5. Run browser audits one at a time on a shared CPU. The contrast and performance scripts both use port 8098.
+Runs 121–122 used Node 24.22.3 and npm 11.19.1 on Linux. EAS pins Node 22.23.5. Run browser audits one at a time on a shared CPU. The contrast and performance scripts both use port 8098.
 
 ## 4. Ground rules and owner decisions
 
@@ -129,6 +131,8 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
   `scripts/ledger.py`.
 
 ## 6. Lessons learned
+
+Run 122 • The Supabase CLI writes local project metadata under `supabase/.temp/`. X-12 ignores that directory in Git. Keep the check for all other local edits before a build and after npm. Verify the actual deployment in gas-dev before repeating a deploy. The helper's target and prompt line describes the local checkout.
 
 Run 121 • [Audit and screenshots](audits/2026-12-12-run121.md). Run the Mac helper by full path, since git cannot locate a checkout from home. Keep cross-store writes ordered workspace queue then log queue, with the log committed first. Verify switcher privacy and two-tap crisis access on the signed phone.
 
@@ -377,7 +381,7 @@ Run 121 • [Audit and screenshots](audits/2026-12-12-run121.md). Run the Mac he
 
 ## 7. Open questions
 
-See `ops/OWNER-REVIEW.md`. Deploy the matching case-build on gas-dev, then build TestFlight. Defaults for J-K33a and X-10 are unchanged. Decide: GAS2-32 (line target for library text, Y-05a), GAS2-21 (when to form the company and transfer the app), GAS2-05, GAS2-07, GAS2-12, GAS2-17,
+See `ops/OWNER-REVIEW.md`. Check the gas-dev deployment and complete one TestFlight build. Defaults for J-K33a and X-10 are unchanged. Decide: GAS2-32 (line target for library text, Y-05a), GAS2-21 (when to form the company and transfer the app), GAS2-05, GAS2-07, GAS2-12, GAS2-17,
 GAS2-18. Also GAS2-13, GAS2-08, GAS2-19. Names come before launch (D-25): do not ask for them.
 
 ## 8. Files to know

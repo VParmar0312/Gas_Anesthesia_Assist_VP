@@ -12,14 +12,14 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | Codex (run 122) |
+| Held by | Nobody (run 122 finished) |
 | Updated | 2026-12-12 |
 | Branch | codex/testflight-122 from main 543a38f |
 | Last pushed commit | git log -1 origin/codex/testflight-122 |
 | Last reviewed commit | 543a38f |
 | Starting checks | 980 tests, 15 browser tests, 5 helper tests, clean web export, 43 moderate audit findings. |
-| Row in hand | X-12 |
-| Next step | B-15 sheets with Y-11. Device review 240–245. J-K01 for the next sourced primer. See 3.0 plan inbox. |
+| Row in hand | none |
+| Next step | B-15 sheets with Y-11b. Device review 240–245. J-K01 for the next sourced primer. See 3.0 plan inbox. |
 | Uncommitted intentions | none |
 | Owner items waiting | Verify gas-dev deploy and complete signed TestFlight build. J-K33a and X-10 remain owner choices. |
 | Do not touch | gas-prod; `apps.acgme.org`; the bundle ID; v1 content without a cited Corrections row |
@@ -28,3 +28,4 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 - Reviewed 908ccad..543a38f. X-12 reproduces two generated Supabase files blocking a build.
 - Real Git checkout tests with simulated external commands. Eight checks pass. No cloud deployment or submission.
+- A shallow clone at 543a38f fast-forwarded with both files present. Real npm ci and all 980 app tests passed before mock EAS. Same app as 543a38f.

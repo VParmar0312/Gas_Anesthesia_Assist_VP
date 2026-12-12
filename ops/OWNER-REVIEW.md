@@ -14,6 +14,10 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ---
 
+## Run 122 • Resume a blocked TestFlight build
+
+The CLI wrote two untracked files under `supabase/.temp/`. The new helper ignores that cache and reports unrelated edits by name. If you already started the 543a38f build, let it finish. Otherwise update the separate TestFlight checkout using [the Mac guide](guides/TESTFLIGHT-LOOP.md). The project and version printed by the helper refer to local files. Check the gas-dev deployment in the dashboard and skip deployment if already successful. No change to the app, function or content in this run.
+
 ## Run 121 • Mac deployment and TestFlight
 
 The Terminal prompt showed the home directory. Git could not find the repository there. The empty substitution left the shell at home and Supabase could not find the function. Use [steps 1–4 from home](guides/TESTFLIGHT-LOOP.md). The clean checkout is separate from your coding folder. Confirm gas-dev and the prompt version before the build. This run made no live deployment or Apple upload.

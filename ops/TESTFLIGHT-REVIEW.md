@@ -5,6 +5,8 @@ TestFlight build is complete, not row by row during the build. Every session add
 adds or questions clinical content; nothing here blocks building. Each item says where it is in the app, what to look
 at, the source used and where the change is logged.
 
+**Run 122 (X-12)** changed release tooling only. Use rows 240–245 on the 543a38f build or its successor. One successful upload is enough.
+
 **How to use it in TestFlight:** open each route in the app (Library search finds every entry by name), compare with
 the source, and write the result in the last column. Answers move to `ops/DECISIONS.md` like any owner decision.
 
