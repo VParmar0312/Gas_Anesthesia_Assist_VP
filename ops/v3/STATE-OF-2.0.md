@@ -1,6 +1,6 @@
 # State of Gas 2.0 (generated for 3.0 planning)
 
-**Generated:** 2026-12-12 from commit `b916bfa` by `python3 scripts/state_brief.py`. Do not edit by hand; regenerate before each planning session.
+**Generated:** 2026-12-12 from commit `2b3c107` by `python3 scripts/state_brief.py`. Do not edit by hand; regenerate before each planning session.
 
 **Read with:** `AGENTS.md` (rules), `ops/PLAN.md` (2.0 goals and build order), `ops/DECISIONS.md` (full text of
 the decisions listed below), `ops/OWNER-REVIEW.md` (open owner questions), `ops/PARITY.md` (competitors).
@@ -10,9 +10,9 @@ the decisions listed below), `ops/OWNER-REVIEW.md` (open owner questions), `ops/
 | Measure | Count | How counted |
 |---|---|---|
 | Route files | 49 | `.tsx` files under `expo/app/` |
-| Content modules | 127 | `.ts`/`.json` under `expo/content/` |
-| Test files | 176 | `expo/tests/*.test.ts` |
-| Test cases (static count) | 1054 | `test(` or `it(` at line start; `npm test` reports the run count |
+| Content modules | 128 | `.ts`/`.json` under `expo/content/` |
+| Test files | 177 | `expo/tests/*.test.ts` |
+| Test cases (static count) | 1056 | `test(` or `it(` at line start; `npm test` reports the run count |
 | Supabase migrations | 5 | `supabase/migrations/*.sql` |
 | Edge functions | 1 | `supabase/functions/*` |
 
@@ -24,7 +24,7 @@ the decisions listed below), `ops/OWNER-REVIEW.md` (open owner questions), `ops/
 | 0. Plan (research and specification) | 8 | 8 | 0 | 0 | 0 |
 | B. Baseline, design system and UI/UX | 74 | 94 | 1 | 4 | 15 |
 | C. Accounts, sync and backend | 12 | 41 | 1 | 1 | 27 |
-| D. Case log and ACGME filing | 63 | 69 | 1 | 1 | 4 |
+| D. Case log and ACGME filing | 64 | 70 | 1 | 1 | 4 |
 | E. Paste-to-plan | 51 | 70 | 2 | 4 | 13 |
 | F. Shared attending knowledge base | 0 | 14 | 0 | 0 | 14 |
 | G. Calculators | 44 | 46 | 0 | 1 | 1 |
@@ -34,7 +34,7 @@ the decisions listed below), `ops/OWNER-REVIEW.md` (open owner questions), `ops/
 | M. Case setup reference (Jaffe first) | 74 | 77 | 1 | 0 | 2 |
 | N. Guideline watch and content updates | 0 | 14 | 0 | 0 | 14 |
 | V. Verification of v1 content against the textbooks | 106 | 115 | 0 | 0 | 9 |
-| W. Case workspace: one case from the first detail to filed | 41 | 47 | 3 | 0 | 3 |
+| W. Case workspace: one case from the first detail to filed | 43 | 49 | 3 | 0 | 3 |
 | Y. Design audit and overhaul | 35 | 50 | 1 | 0 | 14 |
 | Z. Final comprehensive review (Claude Fable) | 1 | 4 | 0 | 0 | 3 |
 | P. Plugin-assisted audits (Claude Code plugins) | 2 | 9 | 3 | 1 | 3 |
@@ -43,7 +43,7 @@ the decisions listed below), `ops/OWNER-REVIEW.md` (open owner questions), `ops/
 | K. Further ideation (evaluate and rank) | 1 | 30 | 0 | 0 | 29 |
 | L. Hardening and release | 17 | 37 | 2 | 2 | 16 |
 
-All: 613 of 866 rows done.
+All: 616 of 869 rows done.
 
 ## 3. Blocked rows and why
 

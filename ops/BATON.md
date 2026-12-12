@@ -12,16 +12,16 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | Codex, run 130 |
+| Held by | Nobody (Codex ended run 130) |
 | Updated | 2026-12-12 UTC |
-| Branch | codex/gas-v2-130 (from fe2e5dc) |
-| Last pushed commit | git log -1 origin/codex/gas-v2-130 |
-| Last reviewed commit | b5cdf27 (Claude run 128. Codex continuing from fe2e5dc) |
-| Starting checks | 1059/1059 tests, 15/15 mock browser tests, 8/8 helper tests, audit 9 moderate in cloud |
-| Row in hand | D-08c and W-03l/m. 1061 tests and New York overnight replay passed on the new export. |
-| Next step | Finish the post-midnight checks and refresh handoff and owner notes. |
+| Branch | `codex/gas-v2-130`, finished for fast-forward to `main` (D-33). Check both remote tips before pickup. |
+| Last pushed commit | `git log -1 origin/main` after fetch |
+| Last reviewed commit | b5cdf27 (Claude run 128). Codex runs 129–130. Incoming model reviews b5cdf27..HEAD. |
+| Starting checks | 1061/1061 tests, 15/15 mock browser tests, 8/8 helper tests, audit 9 moderate in cloud |
+| Row in hand | None. Ledger 616/869. |
+| Next step | B-15 Component library with Y-11b on iPhone. Check D-31 only with a consenting resident. |
 | Uncommitted intentions | none |
-| Owner items waiting | Signed build checks 276–279 plus 246–275 if skipped. Verify gas-dev prompt case-build-2026-12-12d. J-K33a, X-10, Y-16 and X-14 retain their defaults. |
+| Owner items waiting | Signed build checks 276–280 plus 246–275 if skipped. Verify gas-dev prompt case-build-2026-12-12d. J-K33a, X-10, Y-16 and X-14 retain their defaults. |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 
 ## Hand-over note
@@ -32,6 +32,8 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
   Start a case and Quick Log share explicit heights. Native detents remain open. Check the keyboard,
   focus, VoiceOver, switching apps, Face ID and returning from Crisis. All three modal surfaces check cover.
   Atlas exports have a local [metadata check](design/IMAGE-POLICY.md). Consent and pixel review remain manual.
+- 2b3c107 fixes the day boundary after af40a57. Run the overnight replay in HANDOFF §3. Fresh log
+  actions take the current local day. Do not move a selected service date when the displayed label changes.
 - Recheck earlier board to Plan, Trash, repeated interruptions and filing resume.
   Only a matching list read confirms filing. If acknowledgement may have preceded a failed local write, check the
   actual list before any retry. The browser covers mock forms and local UI. It cannot verify a native session.

@@ -27,7 +27,7 @@ session `ops/prompts/PLUGIN-AUDIT.md` before the next build run; its findings be
 
 ## 2. Where things stand
 
-**Live numbers:** `python3 scripts/ledger.py summary` (613 of 866 rows done at the end of run 130). **Live state of
+**Live numbers:** `python3 scripts/ledger.py summary` (616 of 869 rows done at the end of run 130). **Live state of
 the run in hand:** `ops/BATON.md` (read it first after any model switch). **Run-by-run history:** `ops/RUNLOG.md`
 (moved there verbatim in the 120th run, X-09; add each run's entry at its top).
 
@@ -46,10 +46,13 @@ the run in hand:** `ops/BATON.md` (read it first after any model switch). **Run-
 
 - Started at fe2e5dc. No later Claude commits, open PRs or feedback at pickup. No clinical edits or calculation changes.
   [Run 130 verification](audits/run-130.md) covers first-log typing, rapid taps, Today shortcuts, cancellation, route
-  focus and atlas files. The new [device checks 276–279](TESTFLIGHT-REVIEW.md) start offline with synthetic data.
+  focus and atlas files. The new [device checks 276–280](TESTFLIGHT-REVIEW.md) start offline with synthetic data.
 - Use real keystrokes in either order when checking Site and Attending. Pasting hides an input that unmounts
   mid-word. Repeat the same Today action twice without a reload. Test plain Log after cancellation. Detailed log
   opens the month form. Verify a single saved case after competing starts. Keep the focus guard around navigation.
+- Run 130 continued after af40a57. See 2b3c107 and the [overnight replay](../scripts/overnight-audit.js).
+  Fresh log actions read the local day at the tap. Keep an in-progress preparation or board tied to its
+  selected date. Relative labels can change across midnight. Do not migrate older records automatically.
 - CaseEditorSheet has explicit heights. Keep unsaved draft data in the parent while GuardedModal is hidden.
   Check [the image policy](design/IMAGE-POLICY.md) before adding new atlas art. The 80 assets are unchanged.
   [V3 planning](v3/ROADMAP.md) uses this replay to distinguish redelivery from deliberate repeat. No V3 approval assumed.
@@ -90,7 +93,7 @@ the run in hand:** `ops/BATON.md` (read it first after any model switch). **Run-
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1059 of 1059 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1061 of 1061 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 15 of 15 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
@@ -111,11 +114,12 @@ npm run eval:first-detail      # E-33h, W-03c/d/f: board rules 14/21 normal line
 npm run readability            # W-14: 663 pages, 13540 blocks, 0 over 40 words (the test fails on any); grade level quick 10.7, glance 7.7 (run 127)
 # Y-05 lines (repo root, after export; slow, run in the background): node scripts/line-audit.js expo/dist <blocks.json from npm run readability -- --json> <out.json>  # historical baseline on 643 pages: 5,009 of 13,338 over 2 lines
 cd ..
-python3 scripts/ledger.py summary   # 613 / 866 (run 130)
+python3 scripts/ledger.py summary   # 616 / 869 (run 130)
 python3 scripts/ledger.py check     # exit 0
 python3 -B scripts/test_testflight.py # 8 offline helper tests
 python3 scripts/pg-migration-check.py   # skipped in run 130, no PostgreSQL 16 binaries at /usr/lib/postgresql/16/bin
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
+TZ=America/New_York node scripts/overnight-audit.js expo/dist  # idle, editing, Board, Paste, Quick Log and long press across New Year
 node scripts/editor-audit.js expo/dist        # typing, rapid writes, height, discard, Crisis return, shortcuts and both logging routes
 (cd expo && node --import tsx scripts/measureAtlas.ts)  # H-35a/b, verify 80 local files without regenerating the inventory
 node scripts/shift-audit.js expo/dist         # Quick Log, Trash, filing, earlier board, suggestions, ASA and atlas. Synthetic cases only
@@ -448,7 +452,7 @@ before public launch under D-25 and D-32. Free offline access, the App Store ide
 | `ops/BATON.md`, `scripts/pickup.py` | Live edge of the run in hand; pick-up report after a model switch (`ops/guides/MULTI-MODEL.md`) |
 | `ops/RUNLOG.md` | Per-run history (newest first) |
 | `ops/v3/`, `ops/prompts/V3-PLAN.md`, `ops/prompts/V3-INTAKE.md` | Gas 3.0 planning: brief, plan inbox, roadmap, prompts |
-| `ops/LEDGER.md` | Source of truth for remaining work (866 rows on 12 Dec 2026) |
+| `ops/LEDGER.md` | Source of truth for remaining work (869 rows on 12 Dec 2026) |
 | `ops/PLAN.md` | Goals, phases, build order, risks |
 | `ops/DECISIONS.md` | Owner decisions; never re-ask |
 | `ops/OWNER-REVIEW.md` | Open questions; §E paid-features list |

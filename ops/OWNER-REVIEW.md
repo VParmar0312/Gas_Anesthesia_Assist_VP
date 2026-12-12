@@ -16,7 +16,7 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ## Run 130 • Typing, editor and privacy checks, 12 December 2026
 
-- A signed TestFlight build is worthwhile for [276–279](TESTFLIGHT-REVIEW.md) alongside any missed checks from 246–275. On a small iPhone, check first-time typing, repeated Today shortcuts, Start a case, Quick Log, Crisis and return, Face ID, the app switcher and VoiceOver. Try the result details and atlas zoom as well. Record whether the explicit height controls work with the keyboard.
+- A signed TestFlight build is worthwhile for [276–280](TESTFLIGHT-REVIEW.md) alongside any missed checks from 246–275. On a small iPhone, check first-time typing, repeated Today shortcuts, Start a case, Quick Log, Crisis and return, Face ID, the app switcher and VoiceOver. Try the result details and atlas zoom as well. Record whether the explicit height controls work with the keyboard. Check a day boundary with synthetic drafts. Earlier records are unchanged.
 - No new owner choice. Keep existing decisions and outstanding reviews below. [H-35b](design/IMAGE-POLICY.md) checks exported files on the owner's machine. It never grants rights or replaces consent and visual review. This run added no clinical images.
 
 ## Run 129 • Device review and planning, 12 December 2026

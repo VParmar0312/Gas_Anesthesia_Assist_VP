@@ -11,8 +11,9 @@ D-08b and W-03k fixed a name truncated during typing and two plans from a double
 added the shared editor and original calendar banner. W-09b/c covers repeated Today actions and distinguishes the
 month form. B-14b checks cover and route focus on all three modal surfaces. H-35b checks atlas exports for
 metadata before accepting new hashes. No clinical edits, deployment, upload or live filing. See
-[verification](audits/run-130.md) and [device checks 276–279](TESTFLIGHT-REVIEW.md).
-Y-04c/d checks both shortcut heights and the first Crisis tap. Ledger 613/866. Next B-15 with Y-11b on iPhone.
+[verification](audits/run-130.md) and [device checks 276–280](TESTFLIGHT-REVIEW.md).
+Y-04c/d checks both shortcut heights and the first Crisis tap. After af40a57, D-08c and W-03l/m fixed
+midnight date drift in active preparations and fresh log actions. Ledger 616/869. Next B-15 with Y-11b on iPhone.
 
 **Run 129, Codex, 12 December UTC.** Reviewed Claude runs 124–128 through b5cdf27. No open feedback or PRs.
 Quick Log saves, board transfer, checklist matching, unanswered fields, calendar days and Trash now have interruption
