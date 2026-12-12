@@ -24,7 +24,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | J. Knowledge features from textbook mining | 19 | 42 | In progress |
 | M. Case setup reference (Jaffe first) | 74 | 77 | In progress |
 | N. Guideline watch and content updates | 0 | 14 | Not started |
-| V. Verification of v1 content against the textbooks | 105 | 114 | In progress |
+| V. Verification of v1 content against the textbooks | 106 | 115 | In progress |
 | R. Continuous improvement loop | 1 | 4 | In progress |
 | K. Further ideation (evaluate and rank) | 1 | 30 | In progress |
 | L. Hardening and release | 14 | 35 | In progress; 1 blocked |
@@ -51,6 +51,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 
 | Page or unit | Old | New | Source | Commit |
 |---|---|---|---|---|
+| v1 Crisis → Difficult extubation, step 4 detail | "Consider IV dexamethasone 0.5 mg/kg and delay extubation." | "Consider IV dexamethasone 0.5 mg/kg (max 10 mg) and delay extubation." | Anene et al., Crit Care Med 1996 RCT (doi 10.1097/00003246-199610000-00011); Cochrane 2009 (doi 10.1002/14651858.CD001000.pub3); D-52 | e86fe9d |
 | v1 Crisis → Venous air embolism, step 1 detail | "Precordial Doppler is most sensitive (changes before ETCO2 drop). Transesophageal echo diagnostic." | "Transesophageal echo is most sensitive and diagnostic; precordial Doppler is the most sensitive noninvasive monitor (changes before ETCO2 drop)." | Gaba 3e Event 24 (TEE detects 0.02 mL/kg, precordial Doppler 0.05 mL/kg); D-52 | 20acd45 |
 | v1 Crisis → Hypoxia, step 7 detail | "14g needle, 2nd intercostal space, midclavicular line" | "14g needle, 4th–5th intercostal space at the anterior axillary line (fewest failures), or 2nd intercostal space, midclavicular line" | Laan et al., Injury 2016 meta-analysis (doi 10.1016/j.injury.2015.11.045: failure 13% vs 38%); Gaba 3e Event 35; D-52 | 20acd45 |
 | v1 Crisis → High spinal, step 4 detail | "Ephedrine 10–25 mg IV or phenylephrine …" | "Ephedrine 5–10 mg IV increments or phenylephrine …" (rest unchanged) | Gaba 3e Event 91 (crisis-specialised book; no trial or guideline dose found), D-52 | 20acd45 |
@@ -853,7 +854,8 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | V-D52h GAS2-C2 pediatric succinylcholine and GAS2-C4 anticoagulation table | todo |  | Run 128 split of V-D52 (D-30 keeps the v1 succinylcholine rule pending a pediatric anesthesiologist; D-52 asks for a literature-adopted view meanwhile) |
 | V-D52i Item 108: how a caudal is logged (ACGME case log guidance) | todo |  | Run 128 split of V-D52; source is the ACGME anesthesiology case log guidelines (ops/ACGME-RULES.md), not a textbook |
 | V-D52j Item 116 remainder: protamine 'max 50 mg over 10 min' wording and sodium bicarbonate in cardiac arrest | todo |  | Run 128 split from V-D52a: the protamine product label (FDA/DailyMed) and the AHA 2025 adult ALS text are not readable from the default cloud environment (no PMC copy; publisher hosts 403); run in the research environment. M&M's view is already shown beside both |
-| V-D52k Item 122 remainder: PEEP in massive PE, bronchospasm epinephrine/magnesium/ketamine doses, extubation dexamethasone | todo |  | Run 128 split from V-D52c (D-19): no trial or guideline text readable here yet (ESC 2019 PE and GINA/BTS asthma are on publisher hosts); next: PubMed for PEEP in RV failure, IV magnesium infusion time, ketamine in bronchospasm, dexamethasone for postextubation stridor (Cochrane), then D-52 |
+| V-D52k Item 122 remainder, part 1: extubation dexamethasone and bronchospasm magnesium | done | e86fe9d; tests/crisis-v1-textbook.test.ts 'V-crisis difficult extubation', 'V-crisis bronchospasm' | Run 128 split from V-D52c (D-19) Dexamethasone 0.5 mg/kg gets max 10 mg (Anene 1996 RCT); magnesium 2 g over 20 min kept (Cochrane 2014); 1 Corrections row; rest split to V-D52m |
+| V-D52m Item 122 remainder, part 2: PEEP in massive PE, bronchospasm epinephrine bolus/infusion and ketamine doses | todo |  | Run 128 split from V-D52k: no trial or guideline dose found on PubMed (ESC 2019 PE and GINA text are on publisher hosts); if none turns up in the research environment, D-52 adopts Gaba 3e Events 21 and 29 (consider PEEP; epinephrine 0.1 µg/kg, 5–20 ng/kg/min; ketamine 10 mg repeated) |
 | V-D52l The v1 crisis screens show their sources (protocol → source ids, CitationPanel footer) | done | e6452c7; tests/crisis-v1-sources.test.ts (3 tests); app/appstore/crisis/[protocolId].tsx CitationPanel | Run 128 finding (D-19): v1 crisis protocols cite nothing on screen while their values now rest on Gaba 3e, DAS 2015, the 2016 needle meta-analysis and others; additive, not directive (D-05) Map in content/crisisV1Sources.ts cites only sources the V rows read; panel collapsed under the steps (D-05) |
 
 ### Phase W. Case workspace: one case from the first detail to filed
