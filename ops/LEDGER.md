@@ -24,7 +24,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | J. Knowledge features from textbook mining | 19 | 42 | In progress |
 | M. Case setup reference (Jaffe first) | 74 | 77 | In progress |
 | N. Guideline watch and content updates | 0 | 14 | Not started |
-| V. Verification of v1 content against the textbooks | 101 | 102 | In progress |
+| V. Verification of v1 content against the textbooks | 101 | 111 | In progress |
 | R. Continuous improvement loop | 1 | 4 | In progress |
 | K. Further ideation (evaluate and rank) | 1 | 30 | In progress |
 | L. Hardening and release | 14 | 35 | In progress; 1 blocked |
@@ -835,6 +835,15 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | V-crisis Difficult extubation | done | 7f79a39; tests/crisis-v1-textbook.test.ts "V-crisis difficult extubation" | Added by V-protocol list check (5 Dec 2026, 58th): a v1 protocol with no V-crisis row. Cross-check against M&M 7e ch 19 and the DAS extubation guideline M&M 7e ch 19: reversal, suction, 100% O2 match; dexamethasone 0.5 mg/kg vs M&M 0.2 mg/kg (max 12); AEC and cuff leak not in M&M (DAS 2012 not read) |
 | V-protocol list check | done | 7f79a39; tests/crisis-v1-textbook.test.ts "V-protocol list" | Confirm the 13 v1 protocol titles match the V-crisis rows; add rows for any that differ v1 has 13 protocols; Intraoperative hypoxia and Difficult extubation had no row (added and checked); laryngospasm and hyperkalemia rows had no v1 protocol |
 | V-D52 Resolve the content rulings in TESTFLIGHT-REVIEW under D-52 | todo |  | 91st run: item 134's PaCO₂ question is answered by M-18 (Gelb 2008, Sarhan 2023); searched without a usable abstract: ASRA LAST checklist 2020 (PMID 33148630, values not in the abstract) for 116(3) and 121(2); esmolol for 134 (Figueredo 2001 meta-analysis, PMID 11576054, supports an infusion regimen, not the misprinted mcg/kg bolus). Owner, 8 Dec 2026 (91st run, D-52): every content item that asked an attending to rule (TESTFLIGHT-REVIEW 108 caudal logging, 109–122 drug corrections and textbook differences, 119 blood volume bands, 130 epidural bupivacaine strength, 134 crani PaCO₂ and esmolol, GAS2-C2 pediatric succinylcholine, GAS2-C4 anticoagulation table) gets a literature search, an adopted value with an in-app citation, and a Corrections row if v1 wording changes; nothing waits for the attending review, which happens before publishing. |
+| V-D52a Item 116: protamine maximum wording, calcium in MH hyperkalemia, lipid bolus rate, bicarbonate in arrest, TXA and idarucizumab | todo |  | Run 128 split of V-D52 (D-19): literature search per point; adopted view in drugChecks with citation; Corrections row if v1 wording changes |
+| V-D52b Item 121: LAST (hyperventilation, bolus rate, maximum lipid volume, midazolam) and MH calcium in the v1 crisis protocols | todo |  | Run 128 split of V-D52 |
+| V-D52c Item 122: seven crisis-protocol differences (high spinal ephedrine, PE, venous air embolism monitor, bronchospasm, failed-airway attempts, needle decompression site, extubation dexamethasone) | todo |  | Run 128 split of V-D52 |
+| V-D52d Item 120: local anesthetic maximums, drip ranges, MAC-BAR and isoflurane MAC, overweight BMI cut-off | todo |  | Run 128 split of V-D52 |
+| V-D52e Item 119 remainder: fasting-deficit replacement schedule and the allowable blood loss formula | todo |  | Run 128 split of V-D52 (blood volume bands done as V-calc-b) |
+| V-D52f Items 109–115, 117–118: the remaining 'please judge' points in the drug monograph checks | todo |  | Run 128 split of V-D52 |
+| V-D52g Items 130 and 134: epidural bupivacaine strength (hip) and the craniotomy esmolol dose | todo |  | Run 128 split of V-D52 (134's PaCO2 answered by M-18) |
+| V-D52h GAS2-C2 pediatric succinylcholine and GAS2-C4 anticoagulation table | todo |  | Run 128 split of V-D52 (D-30 keeps the v1 succinylcholine rule pending a pediatric anesthesiologist; D-52 asks for a literature-adopted view meanwhile) |
+| V-D52i Item 108: how a caudal is logged (ACGME case log guidance) | todo |  | Run 128 split of V-D52; source is the ACGME anesthesiology case log guidelines (ops/ACGME-RULES.md), not a textbook |
 
 ### Phase W. Case workspace: one case from the first detail to filed
 
