@@ -128,6 +128,13 @@ async function audit(browser) {
   await page.getByText(/^\+ Your cases \(/).first().click();
   await text("Changed since filing. Review the existing entry on ACGME.").waitFor();
   assert.equal(await text("File " + id + " to ACGME").count(),0);
+  await tap("Delete " + id);
+  await text("Moved " + id + " to the trash (kept 30 days).").waitFor();
+  assert.equal((await rows()).length,1);
+  await tap("Undo");
+  await text("Changed since filing. Review the existing entry on ACGME.").waitFor();
+  assert.deepEqual(await rows(),cases);
+  console.log("History: changed values kept out of filing, delete and Undo retain original data and receipt");
   await store(logKey, [{ ...cases[0], reconcile: ["Confirm"] }]);
   await go("/file/" + cases[0].caseId);
   await text("Open Log").waitFor();

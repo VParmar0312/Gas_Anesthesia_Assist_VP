@@ -15,7 +15,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | 0. Plan (research and specification) | 8 | 8 | Complete |
 | B. Baseline, design system and UI/UX | 70 | 90 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 12 | 41 | In progress; 1 blocked |
-| D. Case log and ACGME filing | 59 | 66 | In progress; 1 blocked |
+| D. Case log and ACGME filing | 60 | 66 | In progress; 1 blocked |
 | E. Paste-to-plan | 51 | 70 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
 | G. Calculators | 44 | 46 | In progress; 1 blocked |
@@ -32,7 +32,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | Y. Design audit and overhaul | 30 | 45 | In progress |
 | Z. Final comprehensive review (Claude Fable) | 1 | 4 | In progress |
 | P. Plugin-assisted audits (Claude Code plugins) | 2 | 9 | In progress; 1 blocked |
-| X. Multi-model workflow and 3.0 planning | 13 | 14 | In progress |
+| X. Multi-model workflow and 3.0 planning | 13 | 15 | In progress |
 
 **Next row:** Phase B, row "B-15 Component library" (in progress)
 
@@ -328,7 +328,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | D-12 Private note with identifier check | done | commit 0498c6d; cleanPrivateFields (tests/quick-log.test.ts), migration cleaning (tests/migrate.test.ts); Playwright: raw identifiers absent from storage | ADR-002 §4 rules before save All save paths, including the older form and migration |
 | D-13 Private complications and tags | done | commit 99e649e; tests/quick-log.test.ts (D-13); Playwright: tags stored, not copied, filter 1 of 2 | K48; M&M, research, case report, teaching; never sent to ACGME |
 | D-14 Undo and 30-day trash | done | commit e3a080f; expo/content/acgme/trash.ts; tests/trash.test.ts (3); Playwright: purge, delete/undo, restore |  |
-| D-14a Save the latest log row before removal and protect conflicting restores | todo |  | Run 129. Deleting from a stale render can copy an older case into Trash and remove the latest revision. Restore drops a differing case with the same ID. Test competing edits, duplicate actions, failed writes and restart. Keep the 30-day policy. |
+| D-14a Save the latest log row before removal and protect conflicting restores | done | expo/tests/trash.test.ts 6/6 and scripts/shift-audit.js including changed receipt | Run 129. Deleting from a stale render can copy an older case into Trash and remove the latest revision. Restore drops a differing case with the same ID. Test competing edits, duplicate actions, failed writes and restart. Keep the 30-day policy. Simulated interrupted delete and restore, stale edits, repeated taps and ID conflicts. Restore after restart retains the selected case. Conflicting versions remain separate under existing 30-day retention. |
 | D-15 End-of-shift reminders | done | da7a695; expo/content/shiftReminder.ts, features/FilingReminder.tsx ShiftReminderSettings; tests/shift-reminder.test.ts (3) | Off until turned on Off until a time is picked (4-9 pm); fires only with unlogged cases dated that day or earlier; count only, no case detail; opens the OR tab |
 | D-16 Progress against minimums with pace and forecast | done | commit e3e88fd; expo/content/acgme/pace.ts; tests/pace.test.ts (4); Playwright: 5 cases, 1 year in -> behind by 8, forecast 15, 1.5/month | Residency and this year; deficits first; citation per row Residency start and length asked once in the progress section (onboarding B-18 can take it over) |
 | D-17 National averages beside minimums | blocked |  | GAS2-13: the ACGME national Case Log report for anesthesiology (source and access) |
@@ -1042,6 +1042,7 @@ Guide: `ops/guides/MULTI-MODEL.md`.
 | X-12 Keep TestFlight builds clean after a Supabase deploy and explain local changes | done | scripts/test_testflight.py 8/8. Original helper reproduced both failures. Git ignores supabase/.temp/ only in that path. | Owner feedback, run 122. Test real Git with simulated deployment, keep all source checks. Run 122. Build after deploy passes with fake CLIs. Real changes stop before upload and show filenames. |
 | X-13 Same lockfile, two audit counts: cloud 9 moderate, Mac 43 | todo |  | Found in the run-124 pick-up (Claude): HANDOFF §3 expected 43 moderate from run 122 (Codex, Mac); the cloud image (npm 10.9.9, Node 22.23.5) reports 9 moderate on the same lockfile (css-what, minimatch, uuid). The next Mac run records `npm --version`, `node --version` and `npm audit --json` metadata so the two can be compared; HANDOFF §3 then names both |
 | X-14 First V3 intake | done | ops/v3/ROADMAP.md | Deduplicate companion plan against V2, rank outcomes under D-58. No V3 implementation approval inferred. Run 129. Five ranked themes. |
+| X-14a Refresh the V3 planning baseline with measured V2 results | todo |  | Identify which existing fixtures to extend, what remains unverified and the first experiment for each ranked proposal. Planning only. |
 
 ### Phase K. Further ideation (evaluate and rank)
 

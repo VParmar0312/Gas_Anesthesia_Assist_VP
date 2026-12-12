@@ -11,17 +11,16 @@ import { Accordion, Button, Card, Choice, Notice, Txt } from "../components/ui";
 import { useRouter } from "expo-router";
 import { caseProblems, caseTags } from "../content/acgme/caseModel";
 import { readyToFile } from "../content/acgme/batch";
-import {
-  acgmeCaseStore,
-  trashStore,
-  useStore,
-} from "../services/data";
+import { acgmeCaseStore, trashStore, useStore } from "../services/data";
 import {
   CaseFilter,
   daysLeft,
   filterCases,
   purgeTrash,
 } from "../content/acgme/trash";
+import { deleteLogged, restoreLogged } from "../services/logTrash";
+import type { AcgmeCase } from "../content/acgme/caseModel";
+import type { Trashed } from "../content/acgme/trash";
 import { summary } from "./QuickLog";
 
 /** `acgme` false (a student, B-18a): no filing buttons; the cases stay a personal log. */
@@ -34,7 +33,14 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
   const reviews = useFilingReviews();
   const available = reviews && filing.loaded && !filing.error;
   const ready = available ? readyToFile(cases.data, filing.data, reviews) : [];
-  const [removed, setRemoved] = useState<string | null>(null);
+  const [removed, setRemoved] = useState<Trashed | null>(null);
+  const [failure, setFailure] = useState("");
+  const failed = (error: unknown) =>
+    setFailure(
+      error instanceof Error
+        ? error.message
+        : "Unable to save the change. Try again.",
+    );
   const [show, setShow] = useState<CaseFilter>("All");
   const now = new Date();
 
@@ -43,27 +49,23 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
       trash.loaded &&
       purgeTrash(trash.data, new Date()).length !== trash.data.length
     )
-      void trashStore.update((v) => purgeTrash(v, new Date()));
+      void trashStore.update((v) => purgeTrash(v, new Date())).catch(failed);
   }, [trash.loaded, trash.data]);
 
-  const remove = async (caseId: string) => {
-    const target = cases.data.find((c) => c.caseId === caseId);
-    if (!target) return;
-    await trashStore.update((v) => [
-      { case: target, deletedAt: new Date().toISOString() },
-      ...v.filter((t) => t.case.caseId !== caseId),
-    ]);
-    await acgmeCaseStore.update((v) => v.filter((c) => c.caseId !== caseId));
-    setRemoved(caseId);
-  };
-  const restore = async (caseId: string) => {
-    const item = trash.data.find((t) => t.case.caseId === caseId);
-    if (!item) return;
-    await acgmeCaseStore.update((v) =>
-      v.some((c) => c.caseId === caseId) ? v : [...v, item.case],
+  const remove = async (selected: AcgmeCase) => {
+    setFailure("");
+    const entry = await deleteLogged(
+      acgmeCaseStore,
+      trashStore,
+      selected,
+      new Date(),
     );
-    await trashStore.update((v) => v.filter((t) => t.case.caseId !== caseId));
-    if (removed === caseId) setRemoved(null);
+    if (entry) setRemoved(entry);
+  };
+  const restore = async (item: Trashed) => {
+    setFailure("");
+    await restoreLogged(acgmeCaseStore, trashStore, item, new Date());
+    setRemoved((current) => (current === item ? null : current));
   };
 
   const [shown, more] = usePagedCount(show, 30);
@@ -72,10 +74,15 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
   );
   return (
     <>
-      {removed && (
+      {failure ? <Notice error>{failure}</Notice> : null}
+      {removed && trash.data.includes(removed) && (
         <Card>
-          <Txt>{`Moved ${removed} to the trash (kept 30 days).`}</Txt>
-          <Button title="Undo" subtle onPress={() => void restore(removed)} />
+          <Txt>{`Moved ${removed.case.caseId} to the trash (kept 30 days).`}</Txt>
+          <Button
+            title="Undo"
+            subtle
+            onPress={() => void restore(removed).catch(failed)}
+          />
         </Card>
       )}
       {acgme && ready.length > 0 && (
@@ -160,7 +167,7 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
             <Button
               title={`Delete ${c.caseId}`}
               subtle
-              onPress={() => void remove(c.caseId)}
+              onPress={() => void remove(c).catch(failed)}
             />
           </Card>
         ))}
@@ -182,7 +189,7 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
               <Button
                 title={`Restore ${t.case.caseId}`}
                 subtle
-                onPress={() => void restore(t.case.caseId)}
+                onPress={() => void restore(t).catch(failed)}
               />
             </Card>
           ))}

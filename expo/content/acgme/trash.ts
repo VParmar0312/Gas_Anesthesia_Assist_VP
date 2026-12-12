@@ -8,6 +8,14 @@ import { isAcgmeCases } from "./quickLog";
 export type Trashed = { case: AcgmeCase; deletedAt: string };
 export const TRASH_DAYS = 30;
 
+/** Duplicate copies after an interrupted write are safe to finish only when identical. */
+function checkCollision(a: AcgmeCase | undefined, b: AcgmeCase) {
+  if (a && JSON.stringify(a) !== JSON.stringify(b))
+    throw Error(
+      "The log and Trash have different cases with this label. Both copies were kept. Check both before continuing.",
+    );
+}
+
 export function moveToTrash(
   cases: AcgmeCase[],
   trash: Trashed[],
@@ -16,6 +24,7 @@ export function moveToTrash(
 ) {
   const target = cases.find((c) => c.caseId === caseId);
   if (!target) return { cases, trash };
+  checkCollision(trash.find((t) => t.case.caseId === caseId)?.case, target);
   return {
     cases: cases.filter((c) => c.caseId !== caseId),
     trash: [
@@ -25,7 +34,7 @@ export function moveToTrash(
   };
 }
 
-/** Restore puts the case back; if a case with the same ID exists (it should not), the trash copy is dropped. */
+/** Restore a missing case or finish the cleanup after a successful prior write. */
 export function restoreFromTrash(
   cases: AcgmeCase[],
   trash: Trashed[],
@@ -33,7 +42,8 @@ export function restoreFromTrash(
 ) {
   const item = trash.find((t) => t.case.caseId === caseId);
   if (!item) return { cases, trash };
-  const exists = cases.some((c) => c.caseId === caseId);
+  const exists = cases.find((c) => c.caseId === caseId);
+  checkCollision(exists, item.case);
   return {
     cases: exists ? cases : [...cases, item.case],
     trash: trash.filter((t) => t.case.caseId !== caseId),

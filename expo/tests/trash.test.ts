@@ -1,5 +1,7 @@
 /** D-14: undo and 30-day trash for ACGME-shaped cases. */
 import { test } from "node:test";
+import { Store } from "../services/store";
+import { deleteLogged, restoreLogged } from "../services/logTrash";
 import assert from "node:assert/strict";
 import {
   daysLeft,
@@ -8,7 +10,11 @@ import {
   purgeTrash,
   restoreFromTrash,
 } from "../content/acgme/trash";
-import { draftFromTemplate, starterTemplates } from "../content/acgme/quickLog";
+import {
+  draftFromTemplate,
+  starterTemplates,
+  isAcgmeCases,
+} from "../content/acgme/quickLog";
 
 const ctx = {
   today: "2027-08-14",
@@ -60,4 +66,91 @@ test("trash keeps items for 30 days, then purges them", () => {
   );
   assert.equal(daysLeft({ case: a, deletedAt: now.toISOString() }, now), 30);
   assert.equal(daysLeft(t[1], now), 0);
+});
+
+function disk() {
+  const contents = new Map<string, string>();
+  let fail = "";
+  const kv = {
+    async getItem(k: string) {
+      return contents.get(k) ?? null;
+    },
+    async setItem(k: string, v: string) {
+      if (k === fail) throw Error("simulated interruption");
+      contents.set(k, v);
+    },
+  };
+  return {
+    failAt(k: string) {
+      fail = k;
+    },
+    async open() {
+      const log = new Store(kv, "log", [a, b], isAcgmeCases);
+      const trash = new Store(kv, "trash", [], isTrash);
+      await Promise.all([log.load(), trash.load()]);
+      return {
+        log,
+        trash,
+        remove: () => deleteLogged(log, trash, log.snapshot().data[0], now),
+        restore: () => restoreLogged(log, trash, trash.snapshot().data[0], now),
+      };
+    },
+  };
+}
+
+test("D-14a: a queued change invalidates the rendered delete target", async () => {
+  const f = await disk().open();
+  const edit = f.log.update(([first, second]) => [
+    { ...first, note: "changed on phone" },
+    second,
+  ]);
+  await assert.rejects(f.remove(), /changed/);
+  await edit;
+  assert.equal(f.log.snapshot().data[0].note, "changed on phone");
+  assert.equal(f.trash.snapshot().data.length, 0);
+  await f.remove();
+  assert.equal(f.trash.snapshot().data[0].case.note, "changed on phone");
+});
+
+test("D-14a: a failed delete or restore can be retried after reopening either store", async () => {
+  for (const fail of ["trash", "log"]) {
+    const d = disk();
+    let f = await d.open();
+    d.failAt(fail);
+    await assert.rejects(f.remove(), /did not save/);
+    d.failAt("");
+    f = await d.open();
+    assert.deepEqual(f.log.snapshot().data, [a, b]);
+    await f.remove();
+    assert.equal(f.trash.snapshot().data.length, 1);
+    assert.deepEqual(f.log.snapshot().data, [b]);
+    d.failAt(fail);
+    await assert.rejects(f.restore(), /did not save/);
+    d.failAt("");
+    f = await d.open();
+    assert.equal(f.trash.snapshot().data.length, 1);
+    await f.restore();
+    assert.deepEqual(f.log.snapshot().data, [b, a]);
+    assert.deepEqual(f.trash.snapshot().data, []);
+  }
+});
+
+test("D-14a: conflicting copies survive either action and stale Undo never touches a later deletion", async () => {
+  const f = await disk().open();
+  await f.trash.update(() => [
+    { case: { ...a, site: "Different" }, deletedAt: now.toISOString() },
+  ]);
+  await assert.rejects(f.remove(), /Both copies/);
+  await assert.rejects(f.restore(), /Both copies/);
+  assert.equal(f.trash.snapshot().data[0].case.site, "Different");
+  assert.deepEqual(f.log.snapshot().data, [a, b]);
+  const g = await disk().open();
+  const [old] = await Promise.all([g.remove(), g.remove()]);
+  assert.ok(old);
+  await g.restore();
+  await deleteLogged(g.log, g.trash, old.case, now);
+  await assert.rejects(restoreLogged(g.log, g.trash, old, now), /no longer/);
+  assert.deepEqual(g.log.snapshot().data, [b]);
+  assert.equal(g.trash.snapshot().data.length, 1);
+  assert.notEqual(g.trash.snapshot().data[0], old);
 });
