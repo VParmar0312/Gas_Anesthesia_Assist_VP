@@ -29,15 +29,25 @@ def preflight():
     print(f"Gas {commit} · {ROOT}\nTestFlight → gas-dev ({DEV}) · {version}", flush=True)
 
 
+def require_clean():
+    # Include untracked sources even if the user's Git config normally hides them.
+    changes = run("git", "status", "--porcelain", "--untracked-files=all", capture=True).splitlines()
+    if not changes:
+        return
+    extra = f"\n... and {len(changes) - 10} more" if len(changes) > 10 else ""
+    sys.exit("Local changes found in the TestFlight checkout:\n" +
+             "\n".join(changes[:10]) + extra +
+             "\nKeep your edits. See ops/guides/TESTFLIGHT-LOOP.md for a separate clean checkout.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=["check", "deploy", "build"])
     action = parser.parse_args().action
     preflight()
+    require_clean()
     if action == "check":
         return
-    if run("git", "status", "--porcelain", capture=True).strip():
-        sys.exit("Local changes found. Use the clean TestFlight checkout in the guide.")
     for tool in (["supabase"] if action == "deploy" else ["npm", "eas"]):
         if not shutil.which(tool):
             sys.exit(f"Missing {tool}. See ops/guides/TESTFLIGHT-LOOP.md.")
@@ -49,6 +59,7 @@ def main():
     else:
         run("npm", "ci", cwd=ROOT / "expo")
         run("npm", "run", "check", cwd=ROOT / "expo")
+        require_clean()
         run("eas", "build", "--platform", "ios", "--profile", "production", "--auto-submit", cwd=ROOT / "expo")
 
 

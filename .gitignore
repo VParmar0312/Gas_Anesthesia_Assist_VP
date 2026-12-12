@@ -9,6 +9,9 @@ dist/
 web-build/
 expo-env.d.ts
 
+# Supabase CLI creates local project metadata during functions deploy.
+/supabase/.temp/
+
 # Native
 ios/
 android/

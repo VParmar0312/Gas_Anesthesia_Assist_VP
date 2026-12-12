@@ -12,19 +12,19 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | Nobody (run 121 finished) |
+| Held by | Codex (run 122) |
 | Updated | 2026-12-12 |
-| Branch | codex/gas-121 from main 908ccad |
-| Last pushed commit | git log -1 origin/codex/gas-121 |
-| Last reviewed commit | 908ccad |
-| Starting checks | 970 tests expected. Local generated Expo router types caused one lint warning (B-06k). |
-| Row in hand | none |
+| Branch | codex/testflight-122 from main 543a38f |
+| Last pushed commit | git log -1 origin/codex/testflight-122 |
+| Last reviewed commit | 543a38f |
+| Starting checks | 980 tests, 15 browser tests, 5 helper tests, clean web export, 43 moderate audit findings. |
+| Row in hand | X-12 |
 | Next step | B-15 sheets with Y-11. Device review 240–245. J-K01 for the next sourced primer. See 3.0 plan inbox. |
 | Uncommitted intentions | none |
-| Owner items waiting | gas-dev deploy and signed TestFlight check. J-K33a and X-10 remain owner choices. |
+| Owner items waiting | Verify gas-dev deploy and complete signed TestFlight build. J-K33a and X-10 remain owner choices. |
 | Do not touch | gas-prod; `apps.acgme.org`; the bundle ID; v1 content without a cited Corrections row |
 
 ## Hand-over note
 
-- Reviewed 123bd0c..908ccad. The airway additions are intact. See ops/LEDGER.md and ops/guides/TESTFLIGHT-LOOP.md.
-- 980/980 tests, 15 mock browser tests, 24/24 flows when run alone. Check native timing, lock and reminders on device. No live deploy or upload.
+- Reviewed 908ccad..543a38f. X-12 reproduces two generated Supabase files blocking a build.
+- Real Git checkout tests with simulated external commands. Eight checks pass. No cloud deployment or submission.

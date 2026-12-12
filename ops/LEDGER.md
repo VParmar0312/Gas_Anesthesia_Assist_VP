@@ -4,7 +4,7 @@
 exists; populate a phase's whole table before starting it; commit and push the ledger at the end of every phase and
 before stopping. Recount with `python3 scripts/ledger.py`.
 
-**Last updated:** 2026-12-11, `codex/gas-121`. Owner decisions through D-58 recorded; the app now builds on the
+**Last updated:** 2026-12-11, `codex/testflight-122`. Owner decisions through D-58 recorded; the app now builds on the
 refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carried in (B-26).
 
 ## Summary
@@ -32,7 +32,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | Y. Design audit and overhaul | 26 | 42 | In progress |
 | Z. Final comprehensive review (Claude Fable) | 1 | 4 | In progress |
 | P. Plugin-assisted audits (Claude Code plugins) | 2 | 9 | In progress; 1 blocked |
-| X. Multi-model workflow and 3.0 planning | 11 | 11 | Complete |
+| X. Multi-model workflow and 3.0 planning | 12 | 12 | Complete |
 
 **Next row:** Phase B, row "B-15 Component library" (in progress)
 
@@ -983,6 +983,7 @@ Guide: `ops/guides/MULTI-MODEL.md`.
 | X-09 Shorter handoff: run history moves to a run log | done | ops/HANDOFF.md 644 -> 398 lines; ops/RUNLOG.md 281 lines (history verbatim) | `ops/HANDOFF.md` is 644 lines, about 270 of them per-run history; move that history verbatim to `ops/RUNLOG.md` so a switching model reads the state, checks and lessons only. Measure lines before and after Lessons (§6, ~240 lines) stay in the handoff |
 | X-10 Studio kit proposal: GEMINI.md and BATON.md for every repository | done | ops/OWNER-REVIEW.md 120th-run section; studio-hq OWNER-QUEUE.md Gas section (same commit day) | studio-hq `standards/` changes are owner decisions; write the proposal in studio-hq OWNER-QUEUE (this repository's OWNER-REVIEW too) Owner choice A (copy into REPO-KIT now) or B (default: wait for 3.0 to try them) |
 | X-11 Mac TestFlight helper from home, repository checks before gas-dev deploy | done | scripts/testflight.py, scripts/test_testflight.py (5 offline tests), TESTFLIGHT-LOOP.md | Run 121, owner’s 2.0 plan and pickup review Run 121. Owner signs in and deploys. |
+| X-12 Keep TestFlight builds clean after a Supabase deploy and explain local changes | done | scripts/test_testflight.py 8/8. Original helper reproduced both failures. Git ignores supabase/.temp/ only in that path. | Owner feedback, run 122. Test real Git with simulated deployment, keep all source checks. Run 122. Build after deploy passes with fake CLIs. Real changes stop before upload and show filenames. |
 
 ### Phase K. Further ideation (evaluate and rank)
 
