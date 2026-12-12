@@ -24,7 +24,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | J. Knowledge features from textbook mining | 19 | 42 | In progress |
 | M. Case setup reference (Jaffe first) | 74 | 77 | In progress |
 | N. Guideline watch and content updates | 0 | 14 | Not started |
-| V. Verification of v1 content against the textbooks | 101 | 111 | In progress |
+| V. Verification of v1 content against the textbooks | 102 | 112 | In progress |
 | R. Continuous improvement loop | 1 | 4 | In progress |
 | K. Further ideation (evaluate and rank) | 1 | 30 | In progress |
 | L. Hardening and release | 14 | 35 | In progress; 1 blocked |
@@ -51,6 +51,9 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 
 | Page or unit | Old | New | Source | Commit |
 |---|---|---|---|---|
+| v1 Drug reference → Intralipid 20%, dose | "1.5 mL/kg IV bolus over 1 min" | "1.5 mL/kg IV bolus over 2–3 min" (rest unchanged) | ASRA regimen in Barash 9e Table 22-13; Lee & Sohn, Korean J Anesthesiol 2023 (doi 10.4097/kja.23031); D-52 | 0682cd4 |
+| v1 Crisis → LAST, step 4 detail | "Over 1 minute (~100 mL for 70kg adult)" | "Over 2–3 minutes (~100 mL for 70kg adult)" | same | 0682cd4 |
+| v1 Drug reference → Tranexamic acid, dose | "Trauma/MTP: 1 g IV over 10 min (within 3hr)" | "Trauma/MTP: 1 g IV over 10 min (within 3hr), then 1 g over 8 hr" | CRASH-2, Lancet 2010 (doi 10.1016/S0140-6736(10)60835-5); timing, Lancet 2011 (doi 10.1016/S0140-6736(11)60278-X) | 0682cd4 |
 | v1 Pediatric calculator → Resuscitation, epinephrine label | "0.01 mg/kg" | "0.01 mg/kg, max 1 mg" (2.0 formula: "0.01 mg/kg every 3–5 min, max 1 mg per dose"); dose arithmetic unchanged | 2025 AHA/AAP PALS guideline (Lasa 2025, doi 10.1161/CIR.0000000000001368), cardiac arrest algorithm | a429593 |
 | v1 Pediatric calculator → Resuscitation, defibrillation label | "2 J/kg → 4 J/kg" | "2 J/kg → 4 J/kg; later ≥ 4 J/kg, max 10 J/kg or adult dose"; energy arithmetic unchanged | 2025 AHA/AAP PALS guideline (Lasa 2025, doi 10.1161/CIR.0000000000001368), cardiac arrest algorithm | a429593 |
 | v1 Clinical calculators → Blood, EBV formula card | "Neonate: 80 \| Child: 75" | "Under 1 yr: 80 (term neonate 85, premature 95) \| Child: 75" (calculation unchanged: 80 mL/kg for every age under 1 year; men 70, women 65) | Morgan & Mikhail 7e Table 51-5 (`mm7-ch51`); Bauer 1993, Acta Paediatr, doi 10.1111/j.1651-2227.1993.tb12804.x (`lit-bauer1993`); men kept at 70: Barash 9e ch 17, Hilberath 2015, Perfusion, doi 10.1177/0267659114550230 (`lit-hilberath2015`); D-52 | 76e9cce |
@@ -835,7 +838,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | V-crisis Difficult extubation | done | 7f79a39; tests/crisis-v1-textbook.test.ts "V-crisis difficult extubation" | Added by V-protocol list check (5 Dec 2026, 58th): a v1 protocol with no V-crisis row. Cross-check against M&M 7e ch 19 and the DAS extubation guideline M&M 7e ch 19: reversal, suction, 100% O2 match; dexamethasone 0.5 mg/kg vs M&M 0.2 mg/kg (max 12); AEC and cuff leak not in M&M (DAS 2012 not read) |
 | V-protocol list check | done | 7f79a39; tests/crisis-v1-textbook.test.ts "V-protocol list" | Confirm the 13 v1 protocol titles match the V-crisis rows; add rows for any that differ v1 has 13 protocols; Intraoperative hypoxia and Difficult extubation had no row (added and checked); laryngospasm and hyperkalemia rows had no v1 protocol |
 | V-D52 Resolve the content rulings in TESTFLIGHT-REVIEW under D-52 | todo |  | 91st run: item 134's PaCO₂ question is answered by M-18 (Gelb 2008, Sarhan 2023); searched without a usable abstract: ASRA LAST checklist 2020 (PMID 33148630, values not in the abstract) for 116(3) and 121(2); esmolol for 134 (Figueredo 2001 meta-analysis, PMID 11576054, supports an infusion regimen, not the misprinted mcg/kg bolus). Owner, 8 Dec 2026 (91st run, D-52): every content item that asked an attending to rule (TESTFLIGHT-REVIEW 108 caudal logging, 109–122 drug corrections and textbook differences, 119 blood volume bands, 130 epidural bupivacaine strength, 134 crani PaCO₂ and esmolol, GAS2-C2 pediatric succinylcholine, GAS2-C4 anticoagulation table) gets a literature search, an adopted value with an in-app citation, and a Corrections row if v1 wording changes; nothing waits for the attending review, which happens before publishing. |
-| V-D52a Item 116: protamine maximum wording, calcium in MH hyperkalemia, lipid bolus rate, bicarbonate in arrest, TXA and idarucizumab | todo |  | Run 128 split of V-D52 (D-19): literature search per point; adopted view in drugChecks with citation; Corrections row if v1 wording changes |
+| V-D52a Item 116: protamine maximum wording, calcium in MH hyperkalemia, lipid bolus rate, bicarbonate in arrest, TXA and idarucizumab | done | 0682cd4; tests/drug-checks.test.ts 'only the contradicted v1 values change', tests/crisis-v1-textbook.test.ts 'V-crisis LAST' | Run 128 split of V-D52 (D-19): literature search per point; adopted view in drugChecks with citation; Corrections row if v1 wording changes Lipid bolus 1 -> 2-3 min (drug card and LAST step), TXA adds 1 g over 8 h, idarucizumab 5 g confirmed, calcium for MH hyperkalemia kept with citation; 3 Corrections rows. Protamine and bicarbonate moved to V-D52j (sources not readable here) |
 | V-D52b Item 121: LAST (hyperventilation, bolus rate, maximum lipid volume, midazolam) and MH calcium in the v1 crisis protocols | todo |  | Run 128 split of V-D52 |
 | V-D52c Item 122: seven crisis-protocol differences (high spinal ephedrine, PE, venous air embolism monitor, bronchospasm, failed-airway attempts, needle decompression site, extubation dexamethasone) | todo |  | Run 128 split of V-D52 |
 | V-D52d Item 120: local anesthetic maximums, drip ranges, MAC-BAR and isoflurane MAC, overweight BMI cut-off | todo |  | Run 128 split of V-D52 |
@@ -844,6 +847,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | V-D52g Items 130 and 134: epidural bupivacaine strength (hip) and the craniotomy esmolol dose | todo |  | Run 128 split of V-D52 (134's PaCO2 answered by M-18) |
 | V-D52h GAS2-C2 pediatric succinylcholine and GAS2-C4 anticoagulation table | todo |  | Run 128 split of V-D52 (D-30 keeps the v1 succinylcholine rule pending a pediatric anesthesiologist; D-52 asks for a literature-adopted view meanwhile) |
 | V-D52i Item 108: how a caudal is logged (ACGME case log guidance) | todo |  | Run 128 split of V-D52; source is the ACGME anesthesiology case log guidelines (ops/ACGME-RULES.md), not a textbook |
+| V-D52j Item 116 remainder: protamine 'max 50 mg over 10 min' wording and sodium bicarbonate in cardiac arrest | todo |  | Run 128 split from V-D52a: the protamine product label (FDA/DailyMed) and the AHA 2025 adult ALS text are not readable from the default cloud environment (no PMC copy; publisher hosts 403); run in the research environment. M&M's view is already shown beside both |
 
 ### Phase W. Case workspace: one case from the first detail to filed
 
