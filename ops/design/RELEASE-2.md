@@ -1,5 +1,7 @@
 # Gas 2.0 • release sequence
 
+See the [release and recovery plan](../guides/RELEASE-RECOVERY.md) for the build record, decision and incident response.
+
 The two-week target is a TestFlight test window. Start the clock on the first signed build with the matching gas-dev function. The owner controls the public release date.
 
 ## Days 1–3 • Fingerprint one build
