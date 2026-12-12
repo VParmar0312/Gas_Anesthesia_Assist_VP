@@ -9,6 +9,7 @@
  */
 import { caseMeasures, prefillFor } from "../content/caseSizing";
 import * as Clipboard from "expo-clipboard";
+import { boardAsa } from "../content/boardAsa";
 import { itemBasis } from "../content/caseBasis";
 import { caseCalculatorLinks, casePrep } from "../content/casePrep";
 import { planNote } from "../content/planNote";
@@ -426,12 +427,56 @@ function CasePrep({ c, prefs }: { c: GasCase; prefs: AttendingPrefs[] }) {
   );
 }
 
+function BoardClassConfirmation({ c }: { c: GasCase }) {
+  const { data: filing } = useStore(filingStore);
+  const hint = boardAsa(c.draft.procedure);
+  if (
+    !hint ||
+    !c.asks?.some((a) => a.board && a.field === "asa") ||
+    ["submitted", "filed", "changed"].includes(
+      displayStatus(c, filing[c.draft.caseId]?.status),
+    )
+  )
+    return null;
+  return (
+    <AsyncButton
+      title={hint.title}
+      action={() =>
+        editCaseFields(
+          workspaceStore,
+          acgmeCaseStore,
+          c.id,
+          (x) => {
+            if (
+              x.draft.kind !== "procedure" ||
+              x.draft.procedure !== c.draft.procedure ||
+              !x.asks?.some((a) => a.board && a.field === "asa") ||
+              x.filedAt
+            )
+              return x;
+            const answered = answerAsk(
+              x,
+              "asa",
+              String(hint.patch.asa),
+              new Date(),
+            );
+            if (answered === x || answered.draft.kind !== "procedure") return x;
+            return { ...answered, draft: { ...answered.draft, ...hint.patch } };
+          },
+          Object.keys(hint.patch),
+        )
+      }
+    />
+  );
+}
+
 function BoardAsks({ c }: { c: GasCase }) {
   const asks = (c.asks ?? []).filter((a) => a.board);
   if (!asks.length) return null;
   return (
     <>
       <Heading>Set before logging</Heading>
+      <BoardClassConfirmation c={c} />
       {asks.map((a) => (
         <AskChoice key={a.field} c={c} a={a} />
       ))}
@@ -449,7 +494,12 @@ function CaseSuggestions({ c }: { c: GasCase }) {
       tool: toolDefinitions.find((d) => d.id === t.toolId),
     }))
     .filter((t) => t.tool);
-  if (!fields.length && !asks.length && !tools.length && !c.checklist.some(i => i.suggested))
+  if (
+    !fields.length &&
+    !asks.length &&
+    !tools.length &&
+    !c.checklist.some((i) => i.suggested)
+  )
     return c.builds?.length ? <ResultDetails builds={c.builds} /> : null;
   const m = caseMeasures(c);
   return (
@@ -814,7 +864,7 @@ function FinishCase({ c }: { c: GasCase }) {
         asks: x.asks?.filter((a) => !Object.hasOwn(p, a.field)),
       }),
       Object.keys(p),
-    );
+    ).catch(() => setSaid("Could not save this change. Try again."));
   };
   if (status === "filed" || status === "submitted" || status === "changed")
     return (
@@ -837,18 +887,28 @@ function FinishCase({ c }: { c: GasCase }) {
         <Choice
           label="Patient age"
           options={ageBands}
-          value={d.ageBand}
+          value=""
           onChange={(v) => void patch({ ageBand: v as AgeBand })}
         />
       ) : null}
       {d.kind === "procedure" && missing.includes("ASA class") ? (
-        <Choice
-          label="ASA"
-          options={["1", "2", "3", "4", "5", "6"]}
-          value={String(d.asa)}
-          onChange={(v) =>
-            void patch({ asa: Number(v) as 1 | 2 | 3 | 4 | 5 | 6 })
-          }
+        <>
+          <BoardClassConfirmation c={c} />
+          <Choice
+            label="ASA"
+            options={["1", "2", "3", "4", "5", "6"]}
+            value=""
+            onChange={(v) =>
+              void patch({ asa: Number(v) as 1 | 2 | 3 | 4 | 5 | 6 })
+            }
+          />
+        </>
+      ) : null}
+      {d.kind === "procedure" ? (
+        <Check
+          label="Emergency"
+          checked={d.emergency}
+          onPress={() => void patch({ emergency: !d.emergency })}
         />
       ) : null}
       {d.kind === "procedure" && missing.includes("Anesthesia type") ? (

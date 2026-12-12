@@ -30,6 +30,7 @@ import {
   moveToPlan,
 } from "../services/boardTransfer";
 import { feel } from "../services/haptics";
+import { boardAsa } from "../content/boardAsa";
 import { checklistsForLabel } from "../content/boardChecklists";
 import { localDate } from "../features/QuickLog";
 import TechniqueChips from "../features/TechniqueChips";
@@ -135,6 +136,7 @@ export default function TonightsBoard() {
         </Card>
       );
     const ask = new Set(p.unconfirmed ?? []);
+    const hint = ask.has("asa") ? boardAsa(c.procedure) : undefined;
     const missing = [...caseProblems(c), ...unconfirmedLabels(p)];
     const procedure = c.kind === "procedure" ? c : null;
     return (
@@ -171,6 +173,23 @@ export default function TonightsBoard() {
               value={procedure.anesthesia}
               onChange={(anesthesia) => void update(c.caseId, { anesthesia })}
             />
+            {hint ? (
+              <AsyncButton
+                title={hint.title}
+                action={() =>
+                  boardStore.update((rows) =>
+                    rows.map((row) =>
+                      row.draft.caseId === c.caseId &&
+                      !row.loggedAt &&
+                      row.draft.procedure === c.procedure &&
+                      row.unconfirmed?.includes("asa")
+                        ? confirmPlanned(row, hint.patch)
+                        : row,
+                    ),
+                  )
+                }
+              />
+            ) : null}
             <Choice
               label="ASA"
               options={["1", "2", "3", "4", "5", "6"]}
@@ -179,6 +198,13 @@ export default function TonightsBoard() {
                 void update(c.caseId, {
                   asa: Number(v) as 1 | 2 | 3 | 4 | 5 | 6,
                 })
+              }
+            />
+            <Check
+              label="Emergency"
+              checked={procedure.emergency}
+              onPress={() =>
+                void update(c.caseId, { emergency: !procedure.emergency })
               }
             />
           </>

@@ -151,6 +151,9 @@ async function audit(browser) {
     plans[0].asks.map((a) => a.field),
     ["asa", "ageBand"],
   );
+  const defaults = page.getByRole("button", { name: /^(ASA: 2|Patient age: 12 to <65 years)$/ });
+  assert.equal(await defaults.count(), 2);
+  for (const chip of await defaults.all()) assert.equal(await chip.getAttribute("aria-pressed"), "false");
   // Crash between writing the log and writing the workspace marker.
   await store(logKey, [earlier]);
   await go("/file/" + earlier.caseId);
@@ -183,6 +186,21 @@ async function audit(browser) {
   await tap("Done");
   await text("Prompt · case-build-2026-12-09b").waitFor({state:"hidden"});
   console.log("Suggestions: older cases, reported model and prompt, separate on-device measurement");
+  const marked = { ...earlier, caseId: "G-5C4D3", procedure: "Ex lap for SBO, ASA 4E", emergency:false };
+  await store(boardKey, [{ draft: marked, unconfirmed: ["asa", "ageBand"] }]);
+  await go("/board");
+  await page.getByText(/Earlier · 1 still on the board/).first().click();
+  await text("Confirm ASA 4 · Emergency").waitFor();
+  assert.equal((await data(boardKey))[0].draft.emergency,false);
+  await tap("Move to Plan");
+  await page.waitForURL(origin + "/case/case-" + marked.caseId);
+  await tap("Confirm ASA 4 · Emergency");
+  await text("Confirm ASA 4 · Emergency").waitFor({state:"hidden"});
+  const markedPlan = (await data(planKey)).find(x => x.draft.caseId===marked.caseId);
+  assert.equal(markedPlan.draft.asa,4);
+  assert.equal(markedPlan.draft.emergency,true);
+  assert.deepEqual(markedPlan.asks.map(a => a.field),["ageBand"]);
+  console.log("Board: blank default chips, confirmed explicit ASA and emergency together, age still open");
   await go("/library/block-interscalene");
   await tap("Mirrored");
   await tap("Plain");

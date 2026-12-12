@@ -1,4 +1,5 @@
 /** D-32, D-33: tonight's board. Every board below is synthetic; names are invented placeholders. */
+import { boardAsa } from "../content/boardAsa";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -110,8 +111,15 @@ test("a planned case is unfinished until confirmed, and only complete ones for t
   assert.deepEqual(readyToLog(planned, "2027-03-04"), [], "not on another day");
   // D-33a (GAS2-28 (a)): the board gives no ASA, so even the complete case waits until the resident sets it.
   assert.ok(planned[1].unconfirmed?.includes("asa"));
-  assert.deepEqual(readyToLog(planned, "2027-03-05"), [], "ASA not yet confirmed");
-  planned[1] = confirmPlanned(planned[1], { asa: 2, ageBand: planned[1].draft.ageBand });
+  assert.deepEqual(
+    readyToLog(planned, "2027-03-05"),
+    [],
+    "ASA not yet confirmed",
+  );
+  planned[1] = confirmPlanned(planned[1], {
+    asa: 2,
+    ageBand: planned[1].draft.ageBand,
+  });
   assert.equal(planned[1].unconfirmed, undefined);
   const ready = readyToLog(planned, "2027-03-05");
   assert.deepEqual(
@@ -209,10 +217,19 @@ test("D-33a: ASA and a missing age band are asked on the card, never logged as t
 
 test("W-03c: a block with 'catheter' after it is continuous, not also single shot", () => {
   const acl = parseBoardLine("ACL recon GA + adductor canal catheter", [])!;
-  assert.deepEqual([...acl.anesthesia].sort(), ["General", "Peripheral nerve block, continuous"]);
-  const two = parseBoardLine("TKA spinal, femoral catheter and popliteal block", [])!;
+  assert.deepEqual([...acl.anesthesia].sort(), [
+    "General",
+    "Peripheral nerve block, continuous",
+  ]);
+  const two = parseBoardLine(
+    "TKA spinal, femoral catheter and popliteal block",
+    [],
+  )!;
   assert.ok(two.anesthesia.includes("Peripheral nerve block, continuous"));
-  assert.ok(two.anesthesia.includes("Peripheral nerve block, single shot"), "the popliteal block is a single shot");
+  assert.ok(
+    two.anesthesia.includes("Peripheral nerve block, single shot"),
+    "the popliteal block is a single shot",
+  );
   // An arterial or Foley catheter is not a block.
   const art = parseBoardLine("CEA under GA, art line catheter", [])!;
   assert.ok(!art.anesthesia.includes("Peripheral nerve block, continuous"));
@@ -226,11 +243,69 @@ test("W-03d: C/S finds the cesarean setup", () => {
 });
 
 test("W-03f: a board line's age decides between the adult and the pediatric page; no age is an adult", () => {
-  assert.deepEqual(checklistsForLabel("EGD/colonoscopy MAC").map((k) => k.setupId), ["setup-gi-endoscopy"]);
+  assert.deepEqual(
+    checklistsForLabel("EGD/colonoscopy MAC").map((k) => k.setupId),
+    ["setup-gi-endoscopy"],
+  );
   assert.deepEqual(
     checklistsForLabel("EGD MAC", 2, "3 to <12 years").map((k) => k.setupId),
     ["setup-pediatric-gi-endoscopy"],
   );
   // Only a pediatric page matches: it stays.
   assert.ok(checklistsForLabel("pyloromyotomy").length > 0);
+});
+
+test("W-03j: a written class is offered for explicit confirmation, never committed on parse", () => {
+  for (const [line, asa, emergency] of [
+    ["stat C-section GA, ASA 3E", 3, true],
+    ["Ex lap for SBO, ASA 4E", 4, true],
+    ["Hip fx 88F spinal ASA 3", 3, false],
+    ["ERCP GA 55F ASA 2", 2, false],
+  ] as const) {
+    const lines = parseBoard(line, []);
+    const [p] = planFromLines(lines, "2026-12-12", {
+      yearInProgram: 1,
+      site: "Main",
+    });
+    const hint = boardAsa(p.draft.procedure);
+    assert.ok(hint, line);
+    assert.ok(p.unconfirmed?.includes("asa"));
+    assert.deepEqual(readyToLog([p], "2026-12-12"), []);
+    assert.equal(p.draft.kind === "procedure" && p.draft.emergency, false);
+    const result = confirmPlanned(p, hint.patch);
+    assert.ok(result.draft.kind === "procedure");
+    assert.equal(result.draft.asa, asa);
+    assert.equal(result.draft.emergency, emergency);
+    assert.equal(result.unconfirmed?.includes("asa") ?? false, false);
+    assert.equal(
+      result.unconfirmed?.includes("ageBand") ?? false,
+      !lines[0].ageBand,
+    );
+  }
+});
+
+test("W-03j: no shortcut for ambiguous class, aspirin, doses, history or missing information", () => {
+  for (const label of [
+    "stat lap chole",
+    "ASA 3",
+    "lap ASA 81",
+    "hip fx ASA 3 mg",
+    "lap on ASA 3",
+    "prior ASA 2",
+    "Lap ASA 3?",
+    "CABG ASA 3 vs ASA 4",
+    "ERCP ASA 2/3",
+    "ERCP ASA 0",
+    "ERCP ASA 7",
+    "CABG no ASA 4E",
+    "lap ASA 4 E",
+    "lap ASA 2-3",
+  ]) {
+    assert.equal(boardAsa(label), undefined, label);
+  }
+  assert.deepEqual(
+    boardAsa("Lap ASA 3")?.patch,
+    { asa: 3 },
+    "class alone must not reset a confirmed emergency",
+  );
 });
