@@ -24,7 +24,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | J. Knowledge features from textbook mining | 19 | 42 | In progress |
 | M. Case setup reference (Jaffe first) | 74 | 77 | In progress |
 | N. Guideline watch and content updates | 0 | 14 | Not started |
-| V. Verification of v1 content against the textbooks | 102 | 112 | In progress |
+| V. Verification of v1 content against the textbooks | 103 | 112 | In progress |
 | R. Continuous improvement loop | 1 | 4 | In progress |
 | K. Further ideation (evaluate and rank) | 1 | 30 | In progress |
 | L. Hardening and release | 14 | 35 | In progress; 1 blocked |
@@ -51,6 +51,8 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 
 | Page or unit | Old | New | Source | Commit |
 |---|---|---|---|---|
+| v1 Crisis → LAST, step 2 detail | "Avoid hyperventilation" | "Avoid hyperventilation; prevent hypoxia, hypercarbia and acidosis" | ASRA advisory in Barash 9e Table 22-13; Lee & Sohn 2023 (doi 10.4097/kja.23031); Gaba 3e Event 54; D-52 | 3c67bf0 |
+| v1 Crisis → LAST, step 3 detail | "Midazolam 0.05 mg/kg IV. Avoid propofol in cardiovascular compromise." | "Midazolam IV in 0.5–1 mg increments; higher doses if seizures persist. Avoid propofol in cardiovascular compromise." | Gaba 3e Event 54 (crisis-specific book; no trial or guideline dose found), D-52 | 3c67bf0 |
 | v1 Drug reference → Intralipid 20%, dose | "1.5 mL/kg IV bolus over 1 min" | "1.5 mL/kg IV bolus over 2–3 min" (rest unchanged) | ASRA regimen in Barash 9e Table 22-13; Lee & Sohn, Korean J Anesthesiol 2023 (doi 10.4097/kja.23031); D-52 | 0682cd4 |
 | v1 Crisis → LAST, step 4 detail | "Over 1 minute (~100 mL for 70kg adult)" | "Over 2–3 minutes (~100 mL for 70kg adult)" | same | 0682cd4 |
 | v1 Drug reference → Tranexamic acid, dose | "Trauma/MTP: 1 g IV over 10 min (within 3hr)" | "Trauma/MTP: 1 g IV over 10 min (within 3hr), then 1 g over 8 hr" | CRASH-2, Lancet 2010 (doi 10.1016/S0140-6736(10)60835-5); timing, Lancet 2011 (doi 10.1016/S0140-6736(11)60278-X) | 0682cd4 |
@@ -839,7 +841,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | V-protocol list check | done | 7f79a39; tests/crisis-v1-textbook.test.ts "V-protocol list" | Confirm the 13 v1 protocol titles match the V-crisis rows; add rows for any that differ v1 has 13 protocols; Intraoperative hypoxia and Difficult extubation had no row (added and checked); laryngospasm and hyperkalemia rows had no v1 protocol |
 | V-D52 Resolve the content rulings in TESTFLIGHT-REVIEW under D-52 | todo |  | 91st run: item 134's PaCO₂ question is answered by M-18 (Gelb 2008, Sarhan 2023); searched without a usable abstract: ASRA LAST checklist 2020 (PMID 33148630, values not in the abstract) for 116(3) and 121(2); esmolol for 134 (Figueredo 2001 meta-analysis, PMID 11576054, supports an infusion regimen, not the misprinted mcg/kg bolus). Owner, 8 Dec 2026 (91st run, D-52): every content item that asked an attending to rule (TESTFLIGHT-REVIEW 108 caudal logging, 109–122 drug corrections and textbook differences, 119 blood volume bands, 130 epidural bupivacaine strength, 134 crani PaCO₂ and esmolol, GAS2-C2 pediatric succinylcholine, GAS2-C4 anticoagulation table) gets a literature search, an adopted value with an in-app citation, and a Corrections row if v1 wording changes; nothing waits for the attending review, which happens before publishing. |
 | V-D52a Item 116: protamine maximum wording, calcium in MH hyperkalemia, lipid bolus rate, bicarbonate in arrest, TXA and idarucizumab | done | 0682cd4; tests/drug-checks.test.ts 'only the contradicted v1 values change', tests/crisis-v1-textbook.test.ts 'V-crisis LAST' | Run 128 split of V-D52 (D-19): literature search per point; adopted view in drugChecks with citation; Corrections row if v1 wording changes Lipid bolus 1 -> 2-3 min (drug card and LAST step), TXA adds 1 g over 8 h, idarucizumab 5 g confirmed, calcium for MH hyperkalemia kept with citation; 3 Corrections rows. Protamine and bicarbonate moved to V-D52j (sources not readable here) |
-| V-D52b Item 121: LAST (hyperventilation, bolus rate, maximum lipid volume, midazolam) and MH calcium in the v1 crisis protocols | todo |  | Run 128 split of V-D52 |
+| V-D52b Item 121: LAST (hyperventilation, bolus rate, maximum lipid volume, midazolam) and MH calcium in the v1 crisis protocols | done | 3c67bf0; tests/crisis-v1-textbook.test.ts 'V-crisis LAST' | Run 128 split of V-D52 Ventilation goal added (ASRA, Gaba); midazolam 0.05 mg/kg -> 0.5-1 mg increments (Gaba 3e Event 54, D-52); bolus rate, 12 mL/kg and MH calcium settled in V-D52a; 2 Corrections rows |
 | V-D52c Item 122: seven crisis-protocol differences (high spinal ephedrine, PE, venous air embolism monitor, bronchospasm, failed-airway attempts, needle decompression site, extubation dexamethasone) | todo |  | Run 128 split of V-D52 |
 | V-D52d Item 120: local anesthetic maximums, drip ranges, MAC-BAR and isoflurane MAC, overweight BMI cut-off | todo |  | Run 128 split of V-D52 |
 | V-D52e Item 119 remainder: fasting-deficit replacement schedule and the allowable blood loss formula | todo |  | Run 128 split of V-D52 (blood volume bands done as V-calc-b) |
