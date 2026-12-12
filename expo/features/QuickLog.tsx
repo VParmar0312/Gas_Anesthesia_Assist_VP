@@ -5,7 +5,8 @@
  */
 import React, { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
-import { useLocalSearchParams } from "expo-router";
+import { readyToFile } from "../content/acgme/batch";
+import { useRouter, useLocalSearchParams } from "expo-router";
 import {
   Accordion,
   Button,
@@ -20,6 +21,7 @@ import { Panel } from "../components/ui/clinical";
 import {
   acgmeCaseStore,
   caseStore,
+  filingStore,
   rotationStore,
   templateStore,
   useStore,
@@ -91,6 +93,15 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
   const { data: cases, loaded, error } = useStore(acgmeCaseStore);
   const [draft, setDraft] = useState<AcgmeCase | null>(null);
   const [saved, setSaved] = useState<AcgmeCase | null>(null);
+  const router = useRouter();
+  const filing = useStore(filingStore);
+  // A local save still deserves a receipt when filing storage is unavailable.
+  const currentReceipt = saved && cases.includes(saved);
+  const actionable =
+    currentReceipt &&
+    filing.loaded &&
+    !filing.error &&
+    readyToFile([saved], filing.data).length === 1;
   const [failure, setFailure] = useState("");
   const today = localDate();
   const last = mostRecent(cases);
@@ -208,9 +219,7 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
   const undo = async () => {
     if (!saved) return;
     try {
-      await acgmeCaseStore.update((v) =>
-        v.filter((c) => c.caseId !== saved.caseId),
-      );
+      await acgmeCaseStore.update((v) => v.filter((c) => c !== saved));
       feel("caseUndone");
       setSaved(null);
     } catch (e) {
@@ -232,10 +241,24 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
           {error || failure}
         </Notice>
       )}
-      {saved && !draft && (
+      {saved && currentReceipt && !draft && (
         <View style={{ gap: 8 }}>
           <Notice appear>{`Saved ${saved.caseId} · ${summary(saved)}`}</Notice>
-          <Button title="Undo" subtle onPress={() => void undo()} />
+          {acgme && actionable && (
+            <Button
+              title="File now on ACGME"
+              hint="Opens this case for review before you submit."
+              onPress={() => router.push(`/file/${saved.caseId}`)}
+            />
+          )}
+          {actionable && (
+            <Button
+              disabled={busy}
+              title="Undo"
+              subtle
+              onPress={() => void undo()}
+            />
+          )}
           <Button
             title="Save as template"
             subtle

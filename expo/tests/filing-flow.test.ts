@@ -132,3 +132,28 @@ test("messages that are not Gas's own change nothing and record nothing", () => 
     assert.deepEqual(r.effects, [], junk);
   }
 });
+
+test("D-31a: reopen a submission at read-back, ignoring entry and late messages", () => {
+  const c = ctx({entryPath: "/entry", listPath: "/list"});
+  const s = startFlow({status:"submitted", submittedAt: NOW.toISOString(), mapVersion:1, fingerprint:"test"});
+  assert.equal(s.step,"submitted");
+  assert.deepEqual(onPageLoaded(c, s, "https://apps.acgme.org/entry").effects, []);
+  assert.equal(onPageLoaded(c, s, "https://apps.acgme.org/list").effects.length, 1);
+  const rows = [{caseNumber:"123", cells:{[fieldMap.list.caseIdColumn]:c.c.caseId}}];
+  const list = JSON.stringify({type:"list", mapVersion:1, tableFound:true, rows});
+  for (const data of [{type:"refused", reason:"password-field"}, {type:"submitClicked",mapVersion:1}, {type:"list",mapVersion:1,tableFound:false,rows}]) {
+    const r = onTabMessage(c,s,JSON.stringify(data));
+    assert.equal(r.flow.step,"submitted");
+    assert.deepEqual(r.effects,[]);
+  }
+  assert.equal(onTabMessage(c,startFlow(),list).flow.step,"open");
+  const result = onTabMessage(c,s,list);
+  assert.equal(result.flow.step,"filed");
+  assert.equal(result.flow.acgmeCaseNumber,"123");
+  assert.deepEqual(onTabMessage(c,result.flow,list).effects,[]);
+  for(const status of ["filed","changed"] as const) {
+    const f = startFlow({status, filedAt: NOW.toISOString(), acgmeCaseNumber:"123",mapVersion:1,fingerprint:"test"});
+    assert.equal(f.step,"filed");
+    assert.equal(onPageLoaded(c,f,"https://apps.acgme.org/entry").effects.length,0);
+  }
+});

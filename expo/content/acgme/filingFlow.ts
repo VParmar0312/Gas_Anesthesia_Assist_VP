@@ -16,7 +16,12 @@ import {
   parseListMessage,
   parseStructureMessage,
 } from "./fillScript";
-import { FilingEvent, findOnList, fingerprint } from "./filingStatus";
+import {
+  FilingState,
+  FilingEvent,
+  findOnList,
+  fingerprint,
+} from "./filingStatus";
 import {
   LearnedSite,
   learnEntry,
@@ -57,7 +62,13 @@ export type FlowContext = {
   base?: FillSite;
 };
 
-export const startFlow = (): Flow => ({ step: "open" });
+/** Never offer a fresh form for an existing submission, even on a cold start. */
+export function startFlow(state?: FilingState): Flow {
+  if (state?.status === "submitted") return { step: "submitted" };
+  if (state?.status === "filed" || state?.status === "changed")
+    return { step: "filed", acgmeCaseNumber: state.acgmeCaseNumber };
+  return { step: "open" };
+}
 
 const out = (flow: Flow, effects: Effect[] = []) => ({ flow, effects });
 
@@ -118,6 +129,24 @@ const refusedNote = (reason: "host" | "path" | "password-field") =>
 
 /** A message from the ACGME tab. */
 export function onTabMessage(ctx: FlowContext, flow: Flow, data: string) {
+  // Late form replies cannot reopen a submitted case. A refusal is shared
+  // by all scripts, so dispatch it according to the active step.
+  if (flow.step === "filed") return out(flow);
+  const list = parseListMessage(data);
+  if (flow.step === "submitted") {
+    if (!list) return out(flow);
+    if (list.type === "refused")
+      return out({
+        step: "submitted",
+        note: "Open your ACGME case list to confirm this submission.",
+      });
+    if (!list.tableFound)
+      return out({
+        step: "submitted",
+        note: "No case table found. Open your ACGME case list and try again.",
+      });
+  } else if (list?.type === "list") return out(flow);
+
   const structure = parseStructureMessage(data);
   if (structure) {
     if (structure.type === "refused")
@@ -200,7 +229,6 @@ export function onTabMessage(ctx: FlowContext, flow: Flow, data: string) {
     );
   }
 
-  const list = parseListMessage(data);
   if (list) {
     const effects: Effect[] = [];
     let flowNext: Flow = { ...flow, learning: undefined };

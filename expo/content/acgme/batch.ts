@@ -4,7 +4,7 @@
  * current one is confirmed on the list or skipped. A skipped case stays ready for the next batch. Pure logic; the
  * screen drives it with the fill, match card, submit and list-read messages.
  */
-import { AcgmeCase, caseProblems } from "./caseModel";
+import { AcgmeCase, caseProblems, needsConfirming } from "./caseModel";
 import { FilingState } from "./filingStatus";
 
 /** Ready to file: complete, and not submitted, filed or changed since filing; oldest first, then save order. */
@@ -16,7 +16,11 @@ export function readyToFile(
     .map((c, i) => ({ c, i }))
     .filter(({ c }) => {
       const s = states[c.caseId]?.status ?? "ready";
-      return (s === "ready" || s === "draft") && caseProblems(c).length === 0;
+      return (
+        (s === "ready" || s === "draft") &&
+        !needsConfirming(c).length &&
+        caseProblems(c).length === 0
+      );
     })
     .sort((a, b) => a.c.date.localeCompare(b.c.date) || a.i - b.i)
     .map(({ c }) => c);

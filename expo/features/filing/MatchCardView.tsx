@@ -92,7 +92,7 @@ export default function MatchCardView({
           onPress={onSubmit}
         />
       ) : null}
-      <Button subtle title="Read the page again" onPress={onReadAgain} />
+      <Button subtle disabled={submitting} title="Read the page again" onPress={onReadAgain} />
       <Txt muted size={13}>
         {independence}
       </Txt>

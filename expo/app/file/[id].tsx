@@ -26,7 +26,7 @@ import { fieldMap, intendedValues } from "../../content/acgme/fieldmap";
 import { buildShowScript, canInjectFill } from "../../content/acgme/fillScript";
 import {
   initialFiling,
-  nextFiling,
+  applyFilingEvents,
   type FilingEvent,
 } from "../../content/acgme/filingStatus";
 import { candidatePath, siteWith } from "../../content/acgme/learnedSite";
@@ -71,6 +71,24 @@ const STATUS: Record<string, string> = {
 
 export default function FileCase() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const filing = useStore(filingStore);
+  const site = useStore(acgmeSiteStore);
+  if (filing.error || site.error)
+    return (
+      <Screen title="File to ACGME" back>
+        <StoreHealth />
+      </Screen>
+    );
+  if (!filing.loaded || !site.loaded)
+    return (
+      <Screen title="File to ACGME" back>
+        <Txt>Loading…</Txt>
+      </Screen>
+    );
+  return <FilingSession key={id} id={id} />;
+}
+
+function FilingSession({ id }: { id: string }) {
   const router = useRouter();
   const { data: cases, loaded, error } = useStore(acgmeCaseStore);
   const { data: states } = useStore(filingStore);
@@ -79,7 +97,12 @@ export default function FileCase() {
   // L-22: nonces handed to injected scripts that have not replied yet. Kept in a ref so a reply arriving before the
   // next render is still matched.
   const waiting = useRef<string[]>([]);
-  const [flow, setFlow] = useState<Flow>(startFlow());
+  const [session, setFlow] = useState<Flow>(() => startFlow(states[id]));
+  const pending = useRef<FilingEvent[]>([]);
+  const [unsaved, setUnsaved] = useState(false);
+  const [siteError, setSiteError] = useState(false);
+  const sending = useRef(false);
+  const [submitting, setSubmitting] = useState(false);
   const [url, setUrl] = useState("");
   const [showPage, setShowPage] = useState(true);
   const c = cases.find((x) => x.caseId === id);
@@ -98,15 +121,53 @@ export default function FileCase() {
 
   const complete = caseProblems(c).length === 0;
   const state = states[c.caseId] ?? initialFiling(complete);
+  const savedFlow = startFlow(state);
+  const flow =
+    savedFlow.step === "filed" ||
+    (savedFlow.step === "submitted" &&
+      session.step !== "filed" &&
+      session.step !== "submitted")
+      ? savedFlow
+      : session;
+  if (flow.step !== "submitted" && flow.step !== "filed" && c.reconcile?.length)
+    return (
+      <Screen title="Review before filing" back>
+        <Notice>
+          Open To confirm in Log and check this case before filing.
+        </Notice>
+        <Button title="Open Log" onPress={() => router.replace("/log")} />
+      </Screen>
+    );
   const site = siteWith(learned);
   const ctx = { map: fieldMap, c, intended, learned, now: new Date() };
   const fields = copyFields(intended);
 
-  const record = (event: FilingEvent) =>
-    filingStore.update((s) => ({
-      ...s,
-      [c.caseId]: nextFiling(s[c.caseId] ?? initialFiling(complete), event),
-    }));
+  const persist = async () => {
+    const events = [...pending.current];
+    try {
+      await filingStore.update((s) => ({
+        ...s,
+        [c.caseId]: applyFilingEvents(
+          s[c.caseId] ?? initialFiling(complete),
+          events,
+        ),
+      }));
+      pending.current = pending.current.filter((e) => !events.includes(e));
+      setUnsaved(false);
+      if (events.some((e) => e.type === "listRead" && e.found))
+        feel("caseFiled");
+    } catch {
+      setUnsaved(true);
+    }
+  };
+  const saveSite = (value: typeof learned) => {
+    void acgmeSiteStore
+      .update(() => value)
+      .then(
+        () => setSiteError(false),
+        () => setSiteError(true),
+      );
+  };
   // L-22: every script that can reply gets a fresh nonce; only its reply moves the filing on, and only once.
   const inject = (script: string) => {
     if (!postsReply(script)) return tab.current?.inject(script);
@@ -117,19 +178,21 @@ export default function FileCase() {
   const hear = (data: string) => {
     const r = acceptMessage(waiting.current, data);
     waiting.current = r.outstanding;
-    if (r.data) run(onTabMessage(ctx, flow, r.data));
+    if (r.data) {
+      sending.current = false;
+      setSubmitting(false);
+      run(onTabMessage(ctx, flow, r.data));
+    }
   };
 
   const run = ({ flow: next, effects }: { flow: Flow; effects: Effect[] }) => {
     setFlow(next);
     for (const e of effects) {
       if (e.type === "inject") inject(e.script);
-      else if (e.type === "learned")
-        void acgmeSiteStore.update(() => e.learned);
+      else if (e.type === "learned") saveSite(e.learned);
       else {
-        void record(e.event);
-        // B-12: the wrist tap is the confirmation that ACGME has the case (read back from the list).
-        if (e.event.type === "listRead" && e.event.found) feel("caseFiled");
+        pending.current.push(e.event);
+        void persist();
       }
     }
   };
@@ -140,7 +203,7 @@ export default function FileCase() {
   const next = readyToFile(cases, states).filter((x) => x.caseId !== c.caseId);
 
   const submit = () => {
-    if (!flow.card) return;
+    if (!flow.card || sending.current || !tab.current) return;
     const confirmation = confirmationFor(c.caseId, intended, flow.card);
     const script = buildSubmitScript(
       fieldMap,
@@ -155,6 +218,10 @@ export default function FileCase() {
         ...flow,
         note: "Gas did not press Submit: the form is not open or the card is not ready. Read it again.",
       });
+    sending.current = true;
+    setSubmitting(true);
+    // Invalidate earlier form reads. Only this submission may now reply.
+    waiting.current = [];
     inject(script);
   };
 
@@ -174,12 +241,33 @@ export default function FileCase() {
       subtitle={`${c.caseId} · ${c.date} · ${STATUS[state.status] ?? state.status}`}
       back
     >
-      {!complete ? (
+      {siteError && (
+        <Notice error>
+          Could not remember this page. You may need to identify it again next
+          time.
+        </Notice>
+      )}
+      {unsaved && (
+        <>
+          <Notice error>
+            Filing status was not saved on this phone. Retry saving before
+            leaving. Check your ACGME list before any new submission.
+          </Notice>
+          <Button title="Retry saving status" onPress={() => void persist()} />
+        </>
+      )}
+      {flow.step === "open" && !complete ? (
         <Notice>{`Still missing for ACGME: ${caseProblems(c).join(", ")}. Gas fills what it has; set the rest on ACGME's page.`}</Notice>
       ) : null}
       {flow.note ? <Notice>{flow.note}</Notice> : null}
 
-      {!native ? (
+      {!native && flow.step === "submitted" && (
+        <Notice>
+          Check this case on your ACGME list in the iPhone app. Do not submit
+          again.
+        </Notice>
+      )}
+      {!native && flow.step === "open" ? (
         <>
           <Txt>
             Filing inside Gas needs the iPhone app. Here, copy each value into
@@ -230,11 +318,12 @@ export default function FileCase() {
             inject(buildShowScript(row.label, site));
           }}
           onReadAgain={() => run(readAgain(ctx))}
+          submitting={submitting}
           onSubmit={submit}
         />
       ) : null}
 
-      {flow.step === "submitted" ? (
+      {native && flow.step === "submitted" ? (
         <Card tone="amber">
           <Txt bold>Submitted; confirming</Txt>
           <Txt size={15}>
@@ -261,8 +350,15 @@ export default function FileCase() {
       {flow.step === "filed" ? (
         <Card tone="green">
           <Txt bold>{`Filed · ACGME case ${flow.acgmeCaseNumber ?? ""}`}</Txt>
-          <Txt size={15}>Gas found this case on your ACGME list.</Txt>
-          {next.length ? (
+          <Txt size={15}>
+            {state.status === "changed"
+              ? "Changed since filing. Review the existing entry on ACGME."
+              : "Gas found this case on your ACGME list."}
+          </Txt>
+          {unsaved ||
+          state.status === "submitted" ||
+          state.status === "ready" ||
+          state.status === "draft" ? null : next.length ? (
             <Button
               title={`Next ready case (${next.length} left)`}
               onPress={() => router.replace(`/file/${next[0].caseId}`)}
@@ -275,7 +371,7 @@ export default function FileCase() {
         </Card>
       ) : null}
 
-      {native ? (
+      {native && flow.step !== "filed" ? (
         <>
           <Button
             subtle
@@ -290,17 +386,19 @@ export default function FileCase() {
             onUrl={setUrl}
             onLoaded={(u) => {
               setUrl(u);
-              run(onPageLoaded(ctx, flow, u));
+              if (!sending.current) run(onPageLoaded(ctx, flow, u));
             }}
             onMessage={hear}
             fallback={null}
           />
-          <Accordion title="Copy the values instead">{copyList}</Accordion>
+          {flow.step !== "submitted" && (
+            <Accordion title="Copy the values instead">{copyList}</Accordion>
+          )}
           {learned.entryPath ? (
             <Button
               subtle
               title="Forget the ACGME pages Gas learned"
-              onPress={() => void acgmeSiteStore.update(() => ({}))}
+              onPress={() => saveSite({})}
             />
           ) : null}
         </>

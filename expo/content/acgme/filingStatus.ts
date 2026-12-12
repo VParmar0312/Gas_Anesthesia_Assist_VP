@@ -137,3 +137,17 @@ export function isFilingStates(
     return false;
   });
 }
+
+/** Apply the acknowledged events together. A failed local write may be
+ * retried after the list reply arrives. Never replay the web action. */
+export function applyFilingEvents(
+  state: FilingState,
+  events: FilingEvent[],
+): FilingState {
+  return events.reduce((s, e) => {
+    // A ready match card can include missing values completed on the page.
+    if (s.status === "draft" && e.type === "submitted")
+      return nextFiling({ status: "ready" }, e);
+    return nextFiling(s, e);
+  }, state);
+}

@@ -111,10 +111,22 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
             {(() => {
               const st = filing.data[c.caseId]?.status;
               if (!acgme) return null;
+              if (st === "changed")
+                return (
+                  <Txt muted>
+                    Changed since filing. Review the existing entry on ACGME.
+                  </Txt>
+                );
               if (st === "filed")
                 return (
                   <Txt muted size={13}>
                     Filed on ACGME
+                  </Txt>
+                );
+              if (st !== "submitted" && c.reconcile?.length)
+                return (
+                  <Txt muted>
+                    Review this case under To confirm before filing.
                   </Txt>
                 );
               return (

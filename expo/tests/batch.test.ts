@@ -89,3 +89,9 @@ test("a batch walks one case at a time and ends with a summary", () => {
 test("duplicates in the queue are filed once", () => {
   assert.deepEqual(startBatch(["G-AAAA2", "G-AAAA2"]).queue, ["G-AAAA2"]);
 });
+
+test("D-31a: a complete-looking migration waits for confirmation before filing", () => {
+  const c = mk("G-AAAA2", "2027-03-02");
+  assert.deepEqual(readyToFile([{...c, reconcile: ["Review imported fields"]}], {}), []);
+  assert.deepEqual(readyToFile([c], {}), [c]);
+});

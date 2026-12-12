@@ -3,6 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   FilingEvent,
+  applyFilingEvents,
   FilingState,
   findOnList,
   fingerprint,
@@ -208,4 +209,17 @@ test("list messages and stored states are validated strictly", () => {
   );
   assert.equal(isFilingStates({ x: { status: "approved" } }), false);
   assert.equal(isFilingStates([]), false);
+});
+
+test("D-31a: retrying status writes after list read-back never repeats or regresses a filing", () => {
+  const ack = events[2], read = events[4];
+  for (const start of [ready, draft]) {
+    assert.deepEqual(applyFilingEvents(start, [ack]), submitted);
+    assert.deepEqual(applyFilingEvents(start, [ack, read]), filed);
+    assert.deepEqual(applyFilingEvents(start, [read]), start);
+    assert.deepEqual(applyFilingEvents(start, [ack, events[3]]), submitted);
+  }
+  assert.deepEqual(applyFilingEvents(submitted, [ack, read]), filed);
+  for (const final of [filed, changed])
+    assert.deepEqual(applyFilingEvents(final, [ack, read]), final);
 });
