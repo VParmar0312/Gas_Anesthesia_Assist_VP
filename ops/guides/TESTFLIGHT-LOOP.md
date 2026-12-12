@@ -1,47 +1,58 @@
-# Quick redeploy to TestFlight (copy-paste)
+# Update Gas from any Mac Terminal window
 
-**The short version the owner asked for (119th run).** Four steps: 1–2 update the app, 3 updates the AI features, 4
-installs it. The rest of this file is the fuller explanation. First time only, run `eas login` and `supabase login`
-once before these.
+Run these in order. Each block works from your home folder. The first block uses a separate folder for TestFlight,
+leaves your working copy alone and refuses to overwrite local changes. Requires GitHub access, Python 3, Node 22.23.5,
+the Supabase CLI and EAS CLI. Sign in with `supabase login` and `eas login` once.
 
-**1. Pull the latest `main` into your Mac copy** (replace the path with yours from Step 0 below if it differs):
-
-```bash
-cd ~/Developer/Gas_Anesthesia_Assist_VP && git checkout main && git pull && cd expo && npm ci
-```
-
-**2. Build and submit to TestFlight** (~30–45 min, mostly waiting; Apple processes the build after it uploads):
+**1. Get a clean copy of main and verify the function, app and target**
 
 ```bash
-eas build --platform ios --profile production --auto-submit
+(
+  set -e
+  app="$HOME/Developer/Gas-TestFlight"
+  url=https://github.com/VParmar0312/Gas_Anesthesia_Assist_VP.git
+  mkdir -p "$HOME/Developer"
+  if [ ! -e "$app" ]; then git clone --branch main "$url" "$app"; fi
+  cd "$app"
+  [ "$(git remote get-url origin)" = "$url" ] && [ "$(git branch --show-current)" = main ] && [ -z "$(git status --porcelain)" ] || { echo "Expected a clean Gas-TestFlight checkout on main."; exit 1; }
+  git pull --ff-only origin main
+  test "$(git rev-parse HEAD)" = "$(git rev-parse FETCH_HEAD)" || { echo "Local main differs from GitHub."; exit 1; }
+  python3 scripts/testflight.py check
+)
 ```
 
-**3. Update the AI case-builder** — only if you want the newest AI behaviour; the `production` build calls the
-`ahcrfvhhxblbvpfqkjov` (gas-dev) project, so deploy there. Run it from the **repository root**, not from `expo/`: the
-function lives in `supabase/functions/case-build/` at the root. The first part of the line moves you there from
-anywhere inside the repository:
+Confirm the commit and prompt version. Stop if this fails. A prompt ending in `~ %` means you started at home.
+The old nested `cd "$(git rev-parse --show-toplevel)"` could fail there and still launch Supabase.
+
+**2. Deploy only case-build to gas-dev**
 
 ```bash
-cd "$(git rev-parse --show-toplevel)" && supabase functions deploy case-build --project-ref ahcrfvhhxblbvpfqkjov --no-verify-jwt
+python3 "$HOME/Developer/Gas-TestFlight/scripts/testflight.py" deploy
 ```
 
-Two warnings are harmless: "`--project-ref` is deprecated" (it still works in this CLI version) and "Docker is not
-running" (the CLI then bundles the function on Supabase's servers). If you see "Entrypoint path does not exist", you
-were still in `expo/`. To confirm it worked: in the Supabase dashboard, gas-dev → Edge Functions → case-build, the
-version number goes up by one (it was 8 on 11 Dec 2026, carrying an older prompt than the repository's).
+Confirm the project shown is gas-dev (`ahcrfvhhxblbvpfqkjov`). The helper selects the CLI's supported target flag
+and runs from the repository root. The function authenticates requests internally. Check the success message and
+the updated deployment in Supabase → Edge Functions → case-build. A Docker warning alone does not mean failure.
+A missing entrypoint or HTTP 400 means deployment failed. Stop and keep the error text without secrets.
 
-**4. Install it.** On the iPhone: TestFlight → Gas → **Update**, then open Gas. Confirm you have the new build under
-**Today → Preferences, backups & about → About this build** (the commit there matches the latest on `main`; each
-session's final message names that commit).
+**3. Build and upload the iPhone app to TestFlight**
 
-If the build stops on **export compliance**, answer in App Store Connect that the app uses only standard/exempt
-encryption. The current new screens to look at after updating are named in the latest session's build advice.
+```bash
+python3 "$HOME/Developer/Gas-TestFlight/scripts/testflight.py" build
+```
+
+This installs the locked dependencies and runs checks before EAS. It uploads to TestFlight, without submitting
+for public review. Step 2 alone updates server behavior. New app screens need this build.
+
+**4. Install and verify** — after Apple processes the upload, update Gas in TestFlight. Check the commit in
+Today → Preferences → build information. With a synthetic plan, verify local suggestions offline and, after
+sign-in and consent, the server-backed flow online. Check the case, tools, checklist, log and filing queue.
 
 ---
 
 # Testing Gas between sessions, and sending feedback
 
-**For:** the owner. **Updated:** 11 Dec 2026 (120th run: step 3 runs from the repository root, X-01; 119th run: added the copy-paste quick-redeploy block at the top).
+**For:** the owner. **Updated:** 12 Dec 2026. For a release build follow steps 1–4 above (X-11).
 Earlier: 6 Dec 2026 (68th run). **Rows:** B-03e–B-03h, R-04, M-09.
 
 There are three ways to see the newest work, from fastest to most realistic. Use the fast ones often and TestFlight

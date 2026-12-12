@@ -12,19 +12,18 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | Nobody: the 120th run ended cleanly (Claude Code) |
-| Updated | 2026-12-11 |
-| Branch | `claude/kind-galileo-r1lt00` (from `main` 123bd0c) |
-| Last pushed commit | see `git log -1 origin/claude/kind-galileo-r1lt00` (the commit that changed this file) |
-| Last reviewed commit | 123bd0c (the next model reviews everything the 120th run pushed after it) |
-| Starting checks | matched HANDOFF §3 at start of the 120th run: 964/964 tests, `npm ci` exit 0 |
-| Row in hand | none |
-| Next step | J-K01 procedure primers (Jaffe 6e, one per procedure group); act on the owner's X-10 choice when given |
+| Held by | Codex (run 121) |
+| Updated | 2026-12-12 |
+| Branch | codex/gas-121 from main 908ccad |
+| Last pushed commit | git log -1 origin/codex/gas-121 |
+| Last reviewed commit | 908ccad |
+| Starting checks | 970 tests expected. Local generated Expo router types caused one lint warning (B-06k). |
+| Row in hand | B-32a |
+| Next step | Protect personal search and open full case history. Then W-23 Plan. |
 | Uncommitted intentions | none |
-| Owner items waiting | redeploy `case-build` from the repository root (TESTFLIGHT-LOOP step 3); J-K33a choice A/B; X-10 choice A/B |
+| Owner items waiting | gas-dev deploy and signed TestFlight check. J-K33a and X-10 remain owner choices. |
 | Do not touch | gas-prod; `apps.acgme.org`; the bundle ID; v1 content without a cited Corrections row |
 
-## Hand-over note (free text, at most 10 lines)
+## Hand-over note
 
-- The 120th run moved the per-run history out of `ops/HANDOFF.md` into `ops/RUNLOG.md` (X-09).
-- It ended with every check in HANDOFF §3 matching (970 tests) and `main` fast-forwarded.
+- Reviewed 123bd0c..908ccad. The airway additions are intact. See ops/LEDGER.md and ops/guides/TESTFLIGHT-LOOP.md.
