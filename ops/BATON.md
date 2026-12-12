@@ -28,6 +28,7 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 - Run 129 (Codex). See [the results and failure history](audits/run-129.md), [run log](RUNLOG.md) and [handoff](HANDOFF.md).
   No clinical edits, live portal use, backend changes, native dependency changes or build uploads.
+- [GitHub verification](https://github.com/VParmar0312/Gas_Anesthesia_Assist_VP/actions/runs/49020800207) passed on c8e347a including all-platform export. B-05 records the checkout runtime warning.
 - Test synthetic Quick Log, earlier board to Plan, missing details, Trash, repeated interruptions and filing resume.
   Only a matching list read confirms filing. If acknowledgement may have preceded a failed local write, check the
   actual list before any retry. The browser covers mock forms and local UI. It cannot verify a native session.
