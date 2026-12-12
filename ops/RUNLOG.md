@@ -6,6 +6,8 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
 
 ## Runs
 
+**Run 121, Codex, 11 December in New York / 12 December UTC.** Reviewed 123bd0c..908ccad. D-58 records single-writer handoffs. 545/802 rows done. X-11 adds a helper for the owner's Mac. B-32a/b cover personal search and long case history. W-22/a makes logging retryable and date-specific. W-23 and Y-23 bring original equipment art and checklist progress to Plan. W-24 respects student log mode. J-K07a separates the machine checks. J-K30e handles conflicting measurements. E-33j limits staff sent with a reviewed plan. No v1 content edits or external deployment. See [audit](audits/2026-12-12-run121.md), [release guide](design/RELEASE-2.md) and [3.0 intake proposal](v3/PLAN-INBOX/2026-12-12-codex-companion.md). Next B-15 sheets with Y-11 and J-K01 primers for sourced content.
+
 **120th run (12 Dec; owner input: the `case-build` deploy failed from `expo/`, and a request to set the repository up for two coding models in turn and for 3.0 planning; no feedback issues; `main` 123bd0c at start):** starting checks matched (964/964). **X-01 done** (f0a5852): the deploy step starts at the repository root. **Phase X added and X-02–X-09 done** (e26d2b2): `GEMINI.md`, `ops/BATON.md`, `scripts/pickup.py`, `ops/guides/MULTI-MODEL.md`, `ops/v3/` with `scripts/state_brief.py`, the V3-PLAN and V3-INTAKE prompts, and the run history moved here from the handoff (644 → 398 lines). **J-K30b done** (9749982): airway assessment tool (Barash 9e ch 28 Tables 28-7, 28-8B), prefilled from the case; prompt `case-build-2026-12-12c`. **J-K30d done** (37465a0): Plans A–D as case checklist items. Ledger 520 → 532 of 789. No existing clinical wording changed.
 
 

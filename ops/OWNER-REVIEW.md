@@ -14,17 +14,17 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ---
 
-## New, 12 December 2026 (120th run): your deploy fix, two-model workflow, airway assessment
+## Run 121 • Mac deployment and TestFlight
 
-- **Why your `case-build` deploy failed, and the fix:** step 3 of the guide ran inside `expo/`, but the function lives
-  at the repository root (`supabase/functions/case-build/`). Step 3 now starts with
-  `cd "$(git rev-parse --show-toplevel)"`. Paste it again from the top of `ops/guides/TESTFLIGHT-LOOP.md`. gas-dev
-  still runs version 8, which carries older generated files than the repository; after your deploy it carries
-  `case-build-2026-12-12c` (this run added the airway assessment to the tool list). The `--project-ref` deprecation
-  and "Docker is not running" warnings are harmless.
+The Terminal prompt showed the home directory. Git could not find the repository there. The empty substitution left the shell at home and Supabase could not find the function. Use [steps 1–4 from home](guides/TESTFLIGHT-LOOP.md). The clean checkout is separate from your coding folder. Confirm gas-dev and the prompt version before the build. This run made no live deployment or Apple upload.
+
+Test [rows 240–245](TESTFLIGHT-REVIEW.md) and the previous airway additions on the next signed build. The [two-week checklist and store copy](design/RELEASE-2.md) and [3.0 proposal](v3/PLAN-INBOX/2026-12-12-codex-companion.md) are ready for review. Keep one model active at a time. Existing choices J-K33a and X-10 keep their defaults below.
+
+## Previous, 120th run • two-model workflow and airway assessment
+
 - **Working with two models (Phase X):** your guide is `ops/guides/MULTI-MODEL.md`. It has a hand-over prompt for
   the model about to hit its limit and a pick-up prompt that works in Claude Code, Codex and Gemini CLI. It also
-  lists which work needs which tool: live AI evaluation and the Drive and PubMed connectors are Claude cloud only;
+  lists which work needs which tool: live evaluation needs the gas-dev evaluation credential. Drive and PubMed depend on the connected tools.
   Xcode work needs any tool on the Mac.
   - `ops/BATON.md` is one screen of live state; `python3 scripts/pickup.py` shows what changed since the last review
     and flags removed test lines, clinical files changed without a correction row, and secret-like strings.

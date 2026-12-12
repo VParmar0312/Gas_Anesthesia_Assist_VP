@@ -1,6 +1,6 @@
 # State of Gas 2.0 (generated for 3.0 planning)
 
-**Generated:** 2026-12-11 from commit `d195ce3` by `python3 scripts/state_brief.py`. Do not edit by hand; regenerate before each planning session.
+**Generated:** 2026-12-11 from commit `ed73306` by `python3 scripts/state_brief.py`. Do not edit by hand; regenerate before each planning session.
 
 **Read with:** `AGENTS.md` (rules), `ops/PLAN.md` (2.0 goals and build order), `ops/DECISIONS.md` (full text of
 the decisions listed below), `ops/OWNER-REVIEW.md` (open owner questions), `ops/PARITY.md` (competitors).
@@ -12,7 +12,7 @@ the decisions listed below), `ops/OWNER-REVIEW.md` (open owner questions), `ops/
 | Route files | 49 | `.tsx` files under `expo/app/` |
 | Content modules | 115 | `.ts`/`.json` under `expo/content/` |
 | Test files | 159 | `expo/tests/*.test.ts` |
-| Test cases (static count) | 968 | `test(` or `it(` at line start; `npm test` reports the run count |
+| Test cases (static count) | 978 | `test(` or `it(` at line start; `npm test` reports the run count |
 | Supabase migrations | 5 | `supabase/migrations/*.sql` |
 | Edge functions | 1 | `supabase/functions/*` |
 
@@ -22,28 +22,28 @@ the decisions listed below), `ops/OWNER-REVIEW.md` (open owner questions), `ops/
 |---|---|---|---|---|---|
 | A. Adopt the studio kit | 7 | 7 | 0 | 0 | 0 |
 | 0. Plan (research and specification) | 8 | 8 | 0 | 0 | 0 |
-| B. Baseline, design system and UI/UX | 64 | 84 | 1 | 4 | 15 |
+| B. Baseline, design system and UI/UX | 68 | 88 | 1 | 4 | 15 |
 | C. Accounts, sync and backend | 12 | 40 | 1 | 1 | 26 |
 | D. Case log and ACGME filing | 53 | 59 | 1 | 1 | 4 |
-| E. Paste-to-plan | 46 | 67 | 2 | 4 | 15 |
+| E. Paste-to-plan | 47 | 68 | 2 | 4 | 15 |
 | F. Shared attending knowledge base | 0 | 14 | 0 | 0 | 14 |
 | G. Calculators | 44 | 46 | 0 | 1 | 1 |
 | H. Regional anesthesia atlas | 39 | 49 | 0 | 1 | 9 |
 | I. Program director side | 0 | 20 | 0 | 0 | 20 |
-| J. Knowledge features from textbook mining | 10 | 38 | 0 | 1 | 27 |
+| J. Knowledge features from textbook mining | 12 | 40 | 0 | 1 | 27 |
 | M. Case setup reference (Jaffe first) | 72 | 77 | 2 | 0 | 3 |
 | N. Guideline watch and content updates | 0 | 14 | 0 | 0 | 14 |
 | V. Verification of v1 content against the textbooks | 98 | 102 | 0 | 0 | 4 |
-| W. Case workspace: one case from the first detail to filed | 27 | 33 | 3 | 0 | 3 |
-| Y. Design audit and overhaul | 25 | 41 | 0 | 0 | 16 |
+| W. Case workspace: one case from the first detail to filed | 31 | 37 | 3 | 0 | 3 |
+| Y. Design audit and overhaul | 26 | 42 | 0 | 0 | 16 |
 | Z. Final comprehensive review (Claude Fable) | 1 | 4 | 0 | 0 | 3 |
 | P. Plugin-assisted audits (Claude Code plugins) | 2 | 9 | 3 | 1 | 3 |
 | R. Continuous improvement loop | 1 | 4 | 0 | 0 | 3 |
-| X. Multi-model workflow and 3.0 planning | 10 | 10 | 0 | 0 | 0 |
+| X. Multi-model workflow and 3.0 planning | 11 | 11 | 0 | 0 | 0 |
 | K. Further ideation (evaluate and rank) | 1 | 30 | 0 | 0 | 29 |
 | L. Hardening and release | 12 | 33 | 2 | 2 | 17 |
 
-All: 532 of 789 rows done.
+All: 545 of 802 rows done.
 
 ## 3. Blocked rows and why
 
@@ -165,3 +165,4 @@ All: 532 of 789 rows done.
 | D-55 | 2026-12-09 | The middle tab can take the resident straight to their generated case. The case page is where the resident works the case: room setup, intraoperative… |
 | D-56 | 2026-12-09 | (a) GAS2-33: the middle tab keeps the name "OR" for now. (b) C-24: the owner has emailed Anthropic to request zero data retention for the organizatio… |
 | D-57 | 2026-12-09 | (a) C-24/C-16: Anthropic has confirmed zero data retention for the organization. (b) TestFlight is a good-faith copy of the release: every built feat… |
+| D-58 | 2026-12-11 | Alternate Claude and Codex at limits, one writer at a time. Finish the 2.0 roadmap in stages. Prefer original illustration and purposeful motion. Pri… |
