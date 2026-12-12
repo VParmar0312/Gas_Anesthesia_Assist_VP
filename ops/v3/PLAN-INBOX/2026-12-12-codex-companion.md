@@ -1,6 +1,6 @@
 # Gas 3.0 • The resident's shift, proposed by Codex
 
-Status: new
+Status: taken in (7768eb0)
 Read before writing: STATE-OF-2.0.md at commit ed73306, DECISIONS through D-58
 
 ## Themes in recommended order

@@ -14,6 +14,11 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ---
 
+## Run 129 • Planning review, 12 December 2026
+
+- Y-16. Approve [the six scenes](design/WELCOME-TOUR.md) or mark scenes to change. Default is to keep the storyboard on paper. Y-18 waits for review.
+- X-14. [V3 roadmap](v3/ROADMAP.md) follows D-58. Approve specific themes for phase tables or leave them proposed. Default is to keep building V2. No new cloud writes or pilots.
+
 ## Run 128 • D-52 rulings on v1 drugs and crisis protocols, and sources on the crisis screens
 
 Nine Corrections rows to v1 wording, each with a literature or textbook source ([checks 261–264](TESTFLIGHT-REVIEW.md)): lipid bolus over 2–3 min and the TXA 8 h infusion (drug reference); LAST ventilation goal, midazolam 0.5–1 mg increments and the 2–3 min bolus (crisis); venous air embolism monitor ranking, needle decompression at the 4th–5th intercostal space anterior axillary line, ephedrine 5–10 mg in high spinal, and a 10 mg ceiling on extubation dexamethasone. Kept after a literature check: failed-airway 3 + 1 attempts (DAS 2015), weight-based heparin, magnesium 2 g over 20 min, calcium for MH hyperkalemia, idarucizumab 5 g, lipid maximum 12 mL/kg. Every v1 crisis protocol now shows its sources in a collapsed panel under the steps.
