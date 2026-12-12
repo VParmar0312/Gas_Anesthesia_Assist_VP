@@ -15,6 +15,7 @@
     "format": "prettier --write \"{app,components,content,features,services,tests,utils}/**/*.{ts,tsx}\"",
     "release:check": "tsx scripts/release-check.ts",
     "content:check": "tsx scripts/content-check.ts",
+    "eval:accuracy": "tsx scripts/eval-accuracy.ts",
     "eval:plans": "tsx scripts/eval-plans.ts",
     "eval:deid": "tsx scripts/eval-deid.ts",
     "eval:board": "tsx scripts/eval-board.ts",

@@ -9,7 +9,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { parseBoardLine, planFromLines } from "../content/acgme/board";
+import { boardPrediction } from "./board-prediction";
 import { parsePlanText } from "../content/acgme/parsePlan";
 import { evaluatePlans, formatReport, type GoldenPlan, type PlanPrediction } from "../content/acgme/planEval";
 import {
@@ -19,7 +19,6 @@ import {
   setupCandidates,
   validateCaseBuild,
 } from "../content/ai/caseBuild";
-import { checklistsForLabel } from "../content/boardChecklists";
 
 const fixture = "first-detail-golden.json";
 const cases: GoldenPlan[] = JSON.parse(
@@ -27,26 +26,6 @@ const cases: GoldenPlan[] = JSON.parse(
 ).cases;
 const i = process.argv.indexOf("--replay");
 const replayPath = i > 0 ? process.argv[i + 1] : "";
-
-/** What Start a case puts on the draft from one line; a field it asks about (ASA, age band) counts as not known. */
-export function boardPrediction(text: string, staff: string[]): PlanPrediction {
-  const line = parseBoardLine(text, staff);
-  if (!line) return {};
-  const [planned] = planFromLines([line], "2026-12-12", { yearInProgram: 1, site: "Main OR" });
-  const d = planned.draft as unknown as Record<string, unknown>;
-  const asks = new Set(planned.unconfirmed ?? []);
-  const anesthesia = (d.anesthesia as string[] | undefined) ?? [];
-  const setupIds = checklistsForLabel(line.label, 2, line.ageBand).map((k) => k.setupId);
-  return {
-    anesthesia: anesthesia.length ? anesthesia : undefined,
-    ageBand: asks.has("ageBand") ? undefined : (d.ageBand as string),
-    asa: asks.has("asa") ? undefined : (d.asa as number),
-    emergency: d.emergency as boolean,
-    category: (d.category as string) || undefined,
-    setupIds: setupIds.length ? setupIds : undefined,
-    attending: (d.attending as string) || undefined,
-  };
-}
 
 const board = new Map(cases.map((g) => [g.text, boardPrediction(g.text, g.staff)]));
 console.log(
