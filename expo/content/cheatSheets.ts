@@ -11,6 +11,7 @@ import { anticoagulantTable } from "./anticoagulants";
 import { labGroups } from "./labs";
 import { crises } from "./crises";
 import { prophylaxisAgents } from "./antibioticProphylaxis";
+import { pediatricAirwayBands } from "./pediatricAirway";
 
 export type CheatRow = { label: string; value: string; link?: string };
 export type CheatSheet = {
@@ -126,6 +127,24 @@ export function buildCheatSheets(crisisTitles: CrisisTitle[]): CheatSheet[] {
         label: a.agent,
         value: `Adult ${a.adult}. Child ${a.child}. Redose: ${a.redoseHours ? `every ${a.redoseHours} h` : "none in a usual case"}.`,
         link: "antibiotic-prophylaxis",
+      })),
+    },
+    {
+      id: "cheat-pediatric-airway",
+      title: "Cheat sheet: pediatric airway sizes",
+      summary: `${pediatricAirwayBands.length} age groups: tube, depth, blade, mask, oral airway, LMA, suction`,
+      aliases: [
+        "pediatric sizing",
+        "pediatric tube size",
+        "pediatric LMA",
+        "pediatric blade",
+      ],
+      sources: ["mm7-ch42"],
+      note: "Equipment by age group from Morgan & Mikhail 7e Table 42-6. Sizes are starting points: have the next size up and down, and confirm a tube by easy passage, a leak at 15-25 cm H2O and equal breath sounds. The full page gives the tube formulas.",
+      rows: pediatricAirwayBands.map((b) => ({
+        label: `${b.group} (${b.age}, ${b.weightKg} kg)`,
+        value: `Tube ${b.tubeMm} mm, ${b.depthCm} cm at the lips. Blade ${b.blade}. Mask ${b.mask}. Oral airway ${b.oralAirway}. LMA ${b.lma}. Suction ${b.suctionF} F.`,
+        link: "pediatric-airway",
       })),
     },
     {
