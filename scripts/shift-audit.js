@@ -1,0 +1,160 @@
+// Run after web export: node scripts/shift-audit.js expo/dist
+// Intercept every request. No ACGME page or external host is contacted.
+const { chromium } = require("../expo/node_modules/playwright");
+const assert = require("node:assert/strict");
+const path = require("node:path");
+const fs = require("node:fs");
+const root = path.resolve(process.argv[2] || "expo/dist");
+const origin = "https://gas.invalid";
+async function audit(browser) {
+  const page = await browser.newPage({
+    viewport: { width: 375, height: 667 },
+    reducedMotion: "reduce",
+  });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.setDefaultTimeout(12000);
+  await page.route("**/*", async (route) => {
+    const url = new URL(route.request().url());
+    if (url.origin !== origin) return route.abort();
+    const file = path.resolve(root, "." + decodeURIComponent(url.pathname));
+    if (!file.startsWith(root + path.sep)) return route.abort();
+    return route.fulfill({
+      path: fs.statSync(file, { throwIfNoEntry: false })?.isFile()
+        ? file
+        : path.join(root, "index.html"),
+    });
+  });
+  const go = (route) => page.goto(origin + route);
+  const text = (value) =>
+    page.getByText(value, { exact: true }).filter({ visible: true }).last();
+  const tap = (value) => text(value).click();
+  const logKey = "gas:acgme-cases:v1";
+  const filingKey = "gas:acgme-filing:v1";
+  const rows = () =>
+    page.evaluate(
+      (k) => JSON.parse(localStorage.getItem(k))?.data ?? [],
+      logKey,
+    );
+  const store = (key, data) =>
+    page.evaluate(
+      ([k, v]) =>
+        localStorage.setItem(k, JSON.stringify({ version: 1, data: v })),
+      [key, data],
+    );
+  await go("/log");
+  await tap("Labor epidural");
+  // One refused write, then two immediate taps in the same JS turn.
+  await page.evaluate((key) => {
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k, v) {
+      if (k === key) {
+        Storage.prototype.setItem = original;
+        throw new Error("Synthetic write failure");
+      }
+      return original.call(this, k, v);
+    };
+  }, logKey);
+  await tap("Save and finish later");
+  await page
+    .getByText(/This phone did not save/)
+    .first()
+    .waitFor();
+  assert.equal((await rows()).length, 0);
+  await text("Save and finish later").evaluate((el) => {
+    el.click();
+    el.click();
+  });
+  await text("To confirm (1)").waitFor();
+  assert.equal((await rows()).length, 1);
+  await page
+    .getByText(/^Confirm G-/)
+    .first()
+    .click();
+  for (const [label, value] of [
+    ["Site", "Main OR"],
+    ["Attending", "Attending A"],
+  ]) {
+    const name = label + " (as on your ACGME list)";
+    await page
+      .getByLabel(name, { exact: true })
+      .or(page.getByPlaceholder(name))
+      .first()
+      .fill(value);
+  }
+  await tap("Save case");
+  await tap("Labor epidural");
+  await text("Save case").evaluate((el) => {
+    el.click();
+    el.click();
+  });
+  await tap("File now on ACGME");
+  const cases = await rows();
+  assert.equal(cases.length, 2);
+  const id = cases[1].caseId;
+  await page.waitForURL(origin + "/file/" + id);
+  await page.getByText(/Filing inside Gas needs/).waitFor();
+  console.log(
+    "Quick Log: failed draft retained, retry and rapid saves, direct filing receipt",
+  );
+  const pending = {
+    status: "submitted",
+    submittedAt: "2027-03-04",
+    mapVersion: 1,
+    fingerprint: "test",
+  };
+  await store(filingKey, { [id]: pending });
+  await go("/file/" + id);
+  await page.getByText(/Do not submit again/).waitFor();
+  assert.equal(await page.getByText(/Filing inside Gas needs/).count(), 0);
+  await store(filingKey, {
+    [id]: {
+      ...pending,
+      status: "filed",
+      filedAt: "2027-03-04",
+      acgmeCaseNumber: "123",
+    },
+  });
+  await go("/file/" + id);
+  await text("Filed · ACGME case 123").waitFor();
+  await store(logKey, [{ ...cases[0], reconcile: ["Confirm"] }]);
+  await go("/file/" + cases[0].caseId);
+  await text("Open Log").waitFor();
+  console.log("Filing: resumed submitted, filed and unconfirmed cases");
+  await go("/library/block-interscalene");
+  await tap("Mirrored");
+  await tap("Plain");
+  const scan = page.getByLabel(/^Interscalene block: ultrasound/).first();
+  await scan.click();
+  await text("Mirrored · text reversed · Plain").waitFor();
+  await tap("Labeled");
+  await text("Mirrored · text reversed · Labeled").waitFor();
+  await tap("Close");
+  await scan.click();
+  await text("Mirrored · text reversed · Labeled").waitFor();
+  await page.setViewportSize({ width: 667, height: 375 });
+  await tap("Close");
+  await go("/library/block-peng");
+  await page
+    .getByLabel(/^PENG block: ultrasound/)
+    .first()
+    .click();
+  await text("Close").waitFor();
+  assert.equal(await text("Plain").count(), 0);
+  await tap("Close");
+  console.log(
+    "Atlas: mirror notice, label round trip, landscape and labeled-only scan",
+  );
+  assert.deepEqual(errors, []);
+}
+(async () => {
+  const browser = await chromium.launch();
+  try {
+    await audit(browser);
+  } finally {
+    await browser.close();
+  }
+})().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

@@ -18,9 +18,11 @@ import {
   Pressable,
   ScrollView,
   Text,
-  useWindowDimensions,
+  StyleSheet,
   View,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useReducedMotion } from "../components/ui/useReducedMotion";
 import { Panel } from "../components/ui/clinical";
 import { Choice, Txt, useTheme } from "../components/ui";
 import AdaptiveSlider from "../components/ui/AdaptiveSlider";
@@ -44,6 +46,8 @@ interface ZoomTarget {
   title: string;
   file: string;
   plain?: string;
+  labels?: number;
+  onLabels?: (percent: number) => void;
 }
 const OpenZoom = createContext<(z: ZoomTarget) => void>(() => {});
 const SideContext = createContext<Side>("As imaged");
@@ -93,42 +97,66 @@ export function ZoomView({
   target: ZoomTarget | null;
   onClose: () => void;
 }) {
-  const { width, height } = useWindowDimensions();
-  const [plain, setPlain] = useState(false);
+  const reduced = useReducedMotion();
+  const [viewport, setViewport] = useState({ width: 0, height: 0 });
+  const [override, setOverride] = useState<number>();
   const side = useContext(SideContext);
   if (!target) return null;
-  const file = plain && target.plain ? target.plain : target.file;
+  const labels = override ?? target.labels ?? 100;
+  const choose = (value: number) => {
+    setOverride(value);
+    target.onLabels?.(value);
+  };
   const ratio = sizeOf(target.file);
-  const w = Math.min(width, (height - 160) * ratio);
+  const w = Math.min(viewport.width, viewport.height * ratio);
+  const status = target.plain
+    ? labels === 0
+      ? "Plain"
+      : labels === 100
+        ? "Labeled"
+        : `${labels}% labels`
+    : "";
   return (
     <Modal
       visible
-      animationType="fade"
+      animationType={reduced ? "none" : "fade"}
       onRequestClose={onClose}
       supportedOrientations={["portrait", "landscape"]}
     >
-      <View style={{ flex: 1, backgroundColor: "#000000" }}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: "#000000" }}>
         <View
           style={{
             flexDirection: "row",
             alignItems: "center",
             gap: 12,
-            paddingTop: 48,
+            paddingTop: 8,
             paddingHorizontal: 16,
             paddingBottom: 12,
           }}
         >
-          <Text
-            accessibilityRole="header"
-            style={{
-              flex: 1,
-              color: "#FFFFFF",
-              fontSize: 17,
-              fontWeight: "700",
-            }}
-          >
-            {target.title}
-          </Text>
+          <View style={{ flex: 1, gap: 4 }}>
+            <Text
+              numberOfLines={2}
+              accessibilityRole="header"
+              style={{
+                color: "#FFFFFF",
+                fontSize: 17,
+                fontWeight: "700",
+              }}
+            >
+              {target.title}
+            </Text>
+            <Text
+              style={{
+                color: side === "Mirrored" ? "#FFD580" : "#BBBBBB",
+                fontSize: 14,
+              }}
+            >
+              {[side === "Mirrored" ? "Mirrored · text reversed" : side, status]
+                .filter(Boolean)
+                .join(" · ")}
+            </Text>
+          </View>
           <BigButton label="Close" onPress={onClose} />
         </View>
         <ScrollView
@@ -138,6 +166,9 @@ export function ZoomView({
             alignItems: "center",
             justifyContent: "center",
           }}
+          onLayout={({ nativeEvent: { layout } }) =>
+            setViewport({ width: layout.width, height: layout.height })
+          }
           maximumZoomScale={5}
           minimumZoomScale={1}
           centerContent
@@ -145,19 +176,23 @@ export function ZoomView({
           showsHorizontalScrollIndicator={false}
           showsVerticalScrollIndicator={false}
         >
-          <Image
-            source={blockImageSource[file]}
-            accessibilityLabel={flipLabel(
-              `${target.title}, full screen. Pinch to zoom.`,
-              side,
-            )}
-            style={{
-              width: w,
-              aspectRatio: ratio,
-              transform: flipTransform(side),
-            }}
-            resizeMode="contain"
-          />
+          {w > 0 && (
+            <View
+              accessible
+              accessibilityRole="image"
+              accessibilityLabel={flipLabel(
+                `${target.title}. ${status}. Pinch to zoom.`,
+                side,
+              )}
+              style={{
+                width: w,
+                height: w / ratio,
+                transform: flipTransform(side),
+              }}
+            >
+              <Frames file={target.file} plain={target.plain} labels={labels} />
+            </View>
+          )}
         </ScrollView>
         {target.plain && (
           <View
@@ -165,18 +200,19 @@ export function ZoomView({
               flexDirection: "row",
               gap: 12,
               justifyContent: "center",
-              paddingVertical: 20,
+              paddingVertical: 8,
+              flexWrap: "wrap",
             }}
           >
             <BigButton
               label="Plain"
-              selected={plain}
-              onPress={() => setPlain(true)}
+              selected={labels === 0}
+              onPress={() => choose(0)}
             />
             <BigButton
               label="Labeled"
-              selected={!plain}
-              onPress={() => setPlain(false)}
+              selected={labels === 100}
+              onPress={() => choose(100)}
             />
           </View>
         )}
@@ -185,12 +221,12 @@ export function ZoomView({
             color: "#BBBBBB",
             fontSize: 12,
             textAlign: "center",
-            paddingBottom: 28,
+            paddingBottom: 8,
           }}
         >
           {CREDIT}
         </Text>
-      </View>
+      </SafeAreaView>
     </Modal>
   );
 }
@@ -228,6 +264,40 @@ function Photo({ photo }: { photo: BlockPhoto }) {
   );
 }
 
+/** The same two mounted layers in both views keep partial opacity and
+ * avoid swapping the zoomed image source when labels change. */
+function Frames({
+  file,
+  plain,
+  labels,
+}: {
+  file: string;
+  plain?: string;
+  labels: number;
+}) {
+  return (
+    <>
+      {plain && (
+        <Image
+          accessible={false}
+          source={blockImageSource[plain]}
+          style={StyleSheet.absoluteFill}
+          resizeMode="contain"
+        />
+      )}
+      <Image
+        accessible={false}
+        source={blockImageSource[file]}
+        style={[
+          StyleSheet.absoluteFill,
+          { opacity: plain ? labels / 100 : 1 },
+        ]}
+        resizeMode="contain"
+      />
+    </>
+  );
+}
+
 function Scan({ scan }: { scan: BlockScan }) {
   const t = useTheme();
   const [labels, setLabels] = useState(100);
@@ -246,7 +316,13 @@ function Scan({ scan }: { scan: BlockScan }) {
         accessibilityLabel={description}
         accessibilityHint="Opens the image full screen"
         onPress={() =>
-          open({ title: scan.title, file: scan.labeled, plain: scan.plain })
+          open({
+            title: scan.title,
+            file: scan.labeled,
+            plain: scan.plain,
+            labels,
+            onLabels: setLabels,
+          })
         }
         style={{
           width: "100%",
@@ -257,23 +333,7 @@ function Scan({ scan }: { scan: BlockScan }) {
           transform: flipTransform(side),
         }}
       >
-        {scan.plain && (
-          <Image
-            source={blockImageSource[scan.plain]}
-            style={{ position: "absolute", width: "100%", height: "100%" }}
-            resizeMode="contain"
-          />
-        )}
-        <Image
-          source={blockImageSource[scan.labeled]}
-          style={{
-            position: "absolute",
-            width: "100%",
-            height: "100%",
-            opacity: scan.plain ? labels / 100 : 1,
-          }}
-          resizeMode="contain"
-        />
+        <Frames file={scan.labeled} plain={scan.plain} labels={labels} />
       </Pressable>
       {scan.plain ? (
         <>

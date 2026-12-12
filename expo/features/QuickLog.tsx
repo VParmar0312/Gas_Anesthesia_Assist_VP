@@ -92,6 +92,7 @@ export function countsToward(c: AcgmeCase): string[] {
 export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
   const { data: cases, loaded, error } = useStore(acgmeCaseStore);
   const [draft, setDraft] = useState<AcgmeCase | null>(null);
+  const [editing, setEditing] = useState<AcgmeCase | null>(null);
   const [saved, setSaved] = useState<AcgmeCase | null>(null);
   const router = useRouter();
   const filing = useStore(filingStore);
@@ -154,7 +155,6 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
   };
   const toMigrate = older.loaded ? unmigrated(older.data, cases) : [];
   const toConfirm = cases.filter((c) => (c.reconcile ?? []).length > 0);
-  const [editing, setEditing] = useState<AcgmeCase | null>(null);
   // A second press can arrive before React paints the disabled button.
   const writing = useRef(false);
   const [busy, setBusy] = useState(false);
