@@ -1,0 +1,53 @@
+import type { Store } from "./store";
+import { logCases, type LogResult } from "../content/caseNow";
+import type { GasCase } from "../content/caseWorkspace";
+import type { AcgmeCase } from "../content/acgme/caseModel";
+
+/**
+ * Acquire the workspace queue first, then the log queue. Never write a render snapshot.
+ * If the second disk write fails the preparation is still open. Retry finds the saved
+ * caseId in the log and finishes the marker without appending another copy.
+ */
+export async function saveToLog(
+  workspace: Store<GasCase[]>,
+  log: Store<AcgmeCase[]>,
+  ids: string[],
+  now: Date,
+) {
+  let result: LogResult | undefined;
+  await workspace.updateAfter(async (cases) => {
+    await log.update((current) => {
+      result = logCases(cases, current, ids, now);
+      return result.log;
+    });
+    return result!.cases;
+  });
+  return result!;
+}
+
+/** Only copy explicitly edited fields. A more recent unrelated log edit must survive. */
+export function editCaseFields(
+  workspace: Store<GasCase[]>,
+  log: Store<AcgmeCase[]>,
+  id: string,
+  change: (c: GasCase) => GasCase,
+  fields: string[],
+) {
+  return workspace.updateAfter(async (cases) => {
+    const c = cases.find((x) => x.id === id);
+    if (!c) return cases;
+    const next = change(c);
+    if (next === c) return cases;
+    if (c.loggedAt && !c.filedAt) {
+      const patch = Object.fromEntries(
+        Object.entries(next.draft).filter(([key]) => fields.includes(key)),
+      );
+      await log.update((rows) =>
+        rows.map((r) =>
+          r.caseId === c.draft.caseId ? ({ ...r, ...patch } as AcgmeCase) : r,
+        ),
+      );
+    }
+    return cases.map((x) => (x === c ? next : x));
+  });
+}

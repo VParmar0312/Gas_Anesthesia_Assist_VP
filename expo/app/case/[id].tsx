@@ -5,7 +5,13 @@
 import React from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Screen, Txt } from "../../components/ui";
-import { useStore, workspaceStore } from "../../services/data";
+import { logView } from "../../content/onboarding";
+import {
+  filingStore,
+  preferencesStore,
+  useStore,
+  workspaceStore,
+} from "../../services/data";
 import { CaseBody, caseSubtitle } from "../../features/CaseWorkspace";
 import { StoreHealth } from "../../features/StoreHealth";
 
@@ -13,6 +19,8 @@ export default function CaseScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { data: cases, loaded, error } = useStore(workspaceStore);
+  const { data: filing } = useStore(filingStore);
+  const { data: prefs } = useStore(preferencesStore);
   const c = cases.find((x) => x.id === id);
   if (!c)
     return (
@@ -25,7 +33,15 @@ export default function CaseScreen() {
       </Screen>
     );
   return (
-    <Screen title={c.draft.procedure ?? "Case"} subtitle={caseSubtitle(c)} back>
+    <Screen
+      title={c.draft.procedure ?? "Case"}
+      subtitle={caseSubtitle(
+        c,
+        filing[c.draft.caseId]?.status,
+        logView(prefs.role).acgme,
+      )}
+      back
+    >
       <CaseBody c={c} onDeleted={() => router.back()} />
     </Screen>
   );

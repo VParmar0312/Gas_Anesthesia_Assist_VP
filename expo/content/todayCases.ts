@@ -4,7 +4,8 @@
  * and how many cases were logged this week. Pure functions over the stores; no clinical content.
  */
 import { AcgmeCase, caseProblems } from "./acgme/caseModel";
-import { deriveStatus, GasCase } from "./caseWorkspace";
+import type { FilingState } from "./acgme/filingStatus";
+import { deriveStatus, GasCase, owed } from "./caseWorkspace";
 
 export interface UpcomingCase {
   id: string;
@@ -47,16 +48,26 @@ export function upcoming(cases: GasCase[], today: string): UpcomingCase[] {
  * "To finish": case records logged with fields still owed, and case-log drafts saved to finish later (their reconcile
  * notes or the fields ACGME still needs). Owed fields are named, never just counted.
  */
-export function toFinish(cases: GasCase[], log: AcgmeCase[]): ToFinish[] {
-  const fromCases: ToFinish[] = cases
-    .filter((c) => deriveStatus(c) === "done")
-    .map((c) => ({
-      kind: "case",
-      id: c.id,
-      title: `${c.draft.date} · ${c.draft.procedure ?? "Case"}`,
-      owed: caseProblems(c.draft),
-    }));
+export function toFinish(
+  cases: GasCase[],
+  log: AcgmeCase[],
+  states: Record<string, FilingState> = {},
+): ToFinish[] {
+  const actionable = (id: string) =>
+    !["filed", "submitted", "changed"].includes(states[id]?.status);
+  const unfinished = cases.filter(
+    (c) => deriveStatus(c) === "done" && actionable(c.draft.caseId),
+  );
+  const fromCases: ToFinish[] = unfinished.map((c) => ({
+    kind: "case",
+    id: c.id,
+    title: `${c.draft.date} · ${c.draft.procedure ?? "Case"}`,
+    owed: owed(c),
+  }));
+  const linked = new Set(unfinished.map((c) => c.draft.caseId));
   const fromLog: ToFinish[] = log
+    .filter((c) => actionable(c.caseId))
+    .filter((c) => !linked.has(c.caseId) || (c.reconcile ?? []).length > 0)
     .filter((c) => (c.reconcile ?? []).length > 0 || caseProblems(c).length > 0)
     .map((c) => ({
       kind: "log",

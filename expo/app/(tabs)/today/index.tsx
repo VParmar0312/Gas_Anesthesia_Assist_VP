@@ -27,6 +27,7 @@ import {
   caseStore,
   checklistStore,
   preferencesStore,
+  filingStore,
   rotationStore,
   templateStore,
   useStore,
@@ -76,7 +77,8 @@ function YourCases({ use }: { use?: UseMode }) {
   const today = localDate();
   const last = mostRecent(log);
   const next = upcoming(work, today);
-  const finish = toFinish(work, log).slice(0, 5);
+  const { data: filing } = useStore(filingStore);
+  const finish = toFinish(work, log, filing).slice(0, 5);
   const week = loggedThisWeek(log, today);
   const { data: own } = useStore(templateStore);
   const rotation = rotationOn(useStore(rotationStore).data, today);
@@ -274,7 +276,11 @@ export default function Home() {
       title="Your day, prepared."
       // Y-03f: the tagline introduces Gas on a clean phone; once the first question is answered it would only push
       // the cases card down on every visit.
-      subtitle={loaded && !p.use ? "Anesthesia reference, thoughtfully within reach." : undefined}
+      subtitle={
+        loaded && !p.use
+          ? "Anesthesia reference, thoughtfully within reach."
+          : undefined
+      }
     >
       <StoreHealth />
       <Private fallback={null}>

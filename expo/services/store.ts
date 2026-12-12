@@ -89,12 +89,15 @@ export class Store<T> {
         );
       }
     })());
-  update = (change: (current: T) => T): Promise<void> => {
+  update = (change: (current: T) => T): Promise<void> =>
+    this.updateAfter(change);
+  /** Wait inside this key's writer queue. A dependent write must never wait on this same key. */
+  updateAfter = (change: (current: T) => T | Promise<T>): Promise<void> => {
     const run = this.queue.then(async () => {
       await this.load();
       if (!this.valid)
         throw new Error("Storage is unavailable. Recover it before saving.");
-      const next = change(this.current.data);
+      const next = await change(this.current.data);
       if (!this.validate(next))
         throw new Error("Invalid data; nothing was saved.");
       const previous = await this.kv.getItem(this.key);

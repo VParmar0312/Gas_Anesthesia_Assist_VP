@@ -9,7 +9,8 @@
 import { AcgmeCase, caseProblems } from "./acgme/caseModel";
 import { cleanPrivateFields, staffNames } from "./acgme/quickLog";
 import type { Entry } from "./catalog";
-import { type GasCase, openRequiredAsks } from "./caseWorkspace";
+import type { FilingState } from "./acgme/filingStatus";
+import { type GasCase, openRequiredAsks, deriveStatus } from "./caseWorkspace";
 import { deidentify, Finding } from "../utils/deidentify";
 
 const addDays = (d: string, n: number) => {
@@ -58,6 +59,24 @@ export function toLogThroughToday(cases: GasCase[], today: string): GasCase[] {
         a.draft.date.localeCompare(b.draft.date) ||
         a.createdAt.localeCompare(b.createdAt),
     );
+}
+
+export function logGroups(cases: GasCase[], today: string) {
+  const due = toLogThroughToday(cases, today);
+  return {
+    today: due.filter((c) => c.draft.date === today),
+    earlier: due.filter((c) => c.draft.date < today),
+  };
+}
+
+/** Only a list read confirms filing. Keep the preparation's status separate from the filing record. */
+export function displayStatus(c: GasCase, status?: FilingState["status"]) {
+  if (
+    c.loggedAt &&
+    (status === "filed" || status === "submitted" || status === "changed")
+  )
+    return status;
+  return deriveStatus(c);
 }
 
 export interface LogResult {

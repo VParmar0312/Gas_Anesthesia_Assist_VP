@@ -39,6 +39,8 @@ import { Panel } from "../components/ui/clinical";
 import {
   acgmeCaseStore,
   attendingPrefsStore,
+  filingStore,
+  preferencesStore,
   myChecklistStore,
   useStore,
   workspaceStore,
@@ -55,7 +57,6 @@ import {
   caseStaff,
   FIELD_WORDS,
   suggestedFields,
-  deriveStatus,
   owed,
   removeCaseItem,
   toggleCaseItem,
@@ -80,10 +81,13 @@ import { caseSetupIndex as caseSetups } from "../content/caseSetupIndex";
 import {
   caseDrugs,
   caseReading,
-  logCases,
+  logGroups,
+  displayStatus,
   setCaseNotes,
-  toLogThroughToday,
 } from "../content/caseNow";
+import { editCaseFields, saveToLog } from "../services/workspaceLog";
+import type { FilingState } from "../content/acgme/filingStatus";
+import { logView } from "../content/onboarding";
 import { EntryRow } from "./Discovery";
 import { feel } from "../services/haptics";
 import { localDate } from "./QuickLog";
@@ -94,12 +98,18 @@ export const CASE_STATUS: Record<string, string> = {
   done: "Done · fields owed",
   ready: "Ready to file",
   filed: "Filed",
+  submitted: "Submitted · awaiting confirmation",
+  changed: "Changed since filing",
 };
 
 /** "Today · Planned · Dr A" under the case title. */
-export function caseSubtitle(c: GasCase): string {
+export function caseSubtitle(
+  c: GasCase,
+  status?: FilingState["status"],
+  acgme = true,
+): string {
   const attending = c.draft.attending.trim();
-  return `${c.draft.date} · ${CASE_STATUS[deriveStatus(c)]}${attending ? ` · ${attending}` : ""}`;
+  return `${c.draft.date} · ${!acgme && c.loggedAt ? "Logged" : CASE_STATUS[displayStatus(c, status)]}${attending ? ` · ${attending}` : ""}`;
 }
 
 const saveCase = (id: string, f: (x: GasCase) => GasCase) =>
@@ -524,11 +534,33 @@ const OTHER = "Other";
 function AskChoice({ c, a }: { c: GasCase; a: CaseAsk }) {
   const [other, setOther] = useState(false);
   const [typed, setTyped] = useState("");
-  const answer = (v: string, isOther: boolean) =>
-    void saveCase(c.id, (x) => answerAsk(x, a.field, v, new Date(), isOther));
+  const { data: filing } = useStore(filingStore);
+  const [failed, setFailed] = useState(false);
+  const answer = (v: string, isOther: boolean) => {
+    setFailed(false);
+    // Preserve the local answer without modifying a submitted or confirmed record.
+    if (
+      ["submitted", "filed", "changed"].includes(
+        displayStatus(c, filing[c.draft.caseId]?.status),
+      )
+    ) {
+      void saveCase(c.id, (x) =>
+        answerAsk(x, a.field, v, new Date(), isOther),
+      ).catch(() => setFailed(true));
+      return;
+    }
+    void editCaseFields(
+      workspaceStore,
+      acgmeCaseStore,
+      c.id,
+      (x) => answerAsk(x, a.field, v, new Date(), isOther),
+      [a.field],
+    ).catch(() => setFailed(true));
+  };
   const all = askAllowed(a.field);
   return (
     <>
+      {failed && <Notice error>Could not save this answer. Try again.</Notice>}
       <Choice
         label={a.question}
         options={askHasOther(a) ? [...a.options, OTHER] : a.options}
@@ -724,22 +756,37 @@ function FinishCase({ c }: { c: GasCase }) {
   const [said, setSaid] = useState("");
   const d = c.draft;
   const missing = owed(c);
-  const status = deriveStatus(c);
+  const { data: filing } = useStore(filingStore);
+  const { data: prefs } = useStore(preferencesStore);
+  const { acgme } = logView(prefs.role);
+  const status = displayStatus(c, filing[d.caseId]?.status);
   const patch = async (p: Partial<AcgmeCase>) => {
     const at = new Date().toISOString();
-    await saveCase(c.id, (x) => ({
-      ...x,
-      draft: { ...x.draft, ...p } as AcgmeCase,
-      updatedAt: at,
-    }));
-    if (c.loggedAt && !c.filedAt)
-      await acgmeCaseStore.update((v) =>
-        v.map((x) =>
-          x.caseId === d.caseId ? ({ ...x, ...p } as AcgmeCase) : x,
-        ),
-      );
+    await editCaseFields(
+      workspaceStore,
+      acgmeCaseStore,
+      c.id,
+      (x) => ({
+        ...x,
+        draft: { ...x.draft, ...p } as AcgmeCase,
+        updatedAt: at,
+        asks: x.asks?.filter((a) => !Object.hasOwn(p, a.field)),
+      }),
+      Object.keys(p),
+    );
   };
-  if (status === "filed") return null;
+  if (status === "filed" || status === "submitted" || status === "changed")
+    return (
+      <Button
+        subtle
+        title={
+          acgme
+            ? CASE_STATUS[status] + " · Open the case log"
+            : "Open the case log"
+        }
+        onPress={() => router.push("/(tabs)/log")}
+      />
+    );
   const sites = knownValues(log, "site");
   const attendings = knownValues(log, "attending");
   return (
@@ -800,13 +847,15 @@ function FinishCase({ c }: { c: GasCase }) {
       {c.loggedAt ? (
         <>
           <Txt muted size={15}>
-            {missing.length
-              ? `In your case log; ${missing.join(", ").toLowerCase()} still owed before it can be filed.`
-              : "In your case log and ready to file. It waits under Log until you tap File all ready."}
+            {!acgme
+              ? "In your case log."
+              : missing.length
+                ? `In your case log; ${missing.join(", ").toLowerCase()} still owed before it can be filed.`
+                : "In your case log and ready to file. It waits under Log until you tap File all ready."}
           </Txt>
           <Button
             subtle
-            title="Open the case log and filing"
+            title={acgme ? "Open the case log and filing" : "Open the case log"}
             onPress={() => router.push("/(tabs)/log")}
           />
         </>
@@ -818,20 +867,14 @@ function FinishCase({ c }: { c: GasCase }) {
               : "Case done · log it"
           }
           action={async () => {
-            let r: ReturnType<typeof logCases> | undefined;
-            await workspaceStore.update((all) => {
-              r = logCases(all, log, [c.id], new Date());
-              return r.cases;
-            });
-            if (r) {
-              const next = r.log;
-              await acgmeCaseStore.update(() => next);
-            }
+            await saveToLog(workspaceStore, acgmeCaseStore, [c.id], new Date());
             feel("caseSaved");
             setSaid(
-              missing.length
-                ? `Logged. Still owed: ${missing.join(", ").toLowerCase()}.`
-                : "Logged. Ready to file with File all ready.",
+              !acgme
+                ? "Logged."
+                : missing.length
+                  ? `Logged. Still owed: ${missing.join(", ").toLowerCase()}.`
+                  : "Logged. Ready to file with File all ready.",
             );
           }}
         />
@@ -877,41 +920,45 @@ function TypedField({
 }
 
 /**
- * W-20 (D-55): at the end of the day, one tap puts every unlogged case through today into the case log. Incomplete
- * cases are logged with what they owe (they show under To finish); filing stays File all ready (W-10, D-13).
+ * W-22. Older preparations get their own explicit action, even when today's group is empty.
  */
 export function LogTodayButton({ min = 1 }: { min?: number }) {
   const { data: cases } = useStore(workspaceStore);
-  const { data: log } = useStore(acgmeCaseStore);
+  const { data: prefs } = useStore(preferencesStore);
   const [said, setSaid] = useState("");
-  const today = localDate();
-  const waiting = toLogThroughToday(cases, today);
-  if (said) return <Notice>{said}</Notice>;
-  if (waiting.length < min) return null;
-  return (
+  const groups = logGroups(cases, localDate());
+  const batch = (rows: GasCase[], label: string) => (
     <AsyncButton
-      title={`Log all of today's cases (${waiting.length})`}
+      title={label}
       action={async () => {
-        let r: ReturnType<typeof logCases> | undefined;
-        await workspaceStore.update((all) => {
-          r = logCases(
-            all,
-            log,
-            waiting.map((c) => c.id),
-            new Date(),
-          );
-          return r.cases;
-        });
-        if (!r) return;
-        const next = r.log;
-        await acgmeCaseStore.update(() => next);
+        const result = await saveToLog(
+          workspaceStore,
+          acgmeCaseStore,
+          rows.map((c) => c.id),
+          new Date(),
+        );
         feel("caseSaved");
         setSaid(
-          r.owed.length
-            ? `Logged ${waiting.length}. ${r.owed.length} still owe fields: they are under To finish on Today.`
-            : `Logged ${waiting.length}. All ready to file with File all ready.`,
+          `Added ${result.logged} to your case log.` +
+            (logView(prefs.role).acgme && result.owed.length
+              ? ` ${result.owed.length} still need details. See To finish on Today.`
+              : ""),
         );
       }}
     />
+  );
+  return (
+    <>
+      {said ? <Notice appear>{said}</Notice> : null}
+      {groups.today.length >= min
+        ? batch(
+            groups.today,
+            `Log all of today's cases (${groups.today.length})`,
+          )
+        : null}
+      {groups.earlier.length
+        ? batch(groups.earlier, `Log earlier cases (${groups.earlier.length})`)
+        : null}
+    </>
   );
 }

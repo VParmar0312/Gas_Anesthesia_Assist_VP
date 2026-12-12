@@ -5,6 +5,8 @@ import {
   caseDrugs,
   caseReading,
   currentCase,
+  logGroups,
+  displayStatus,
   logCases,
   loggedToday,
   setCaseNotes,
@@ -19,6 +21,10 @@ import {
   startFromText,
   GasCase,
 } from "../content/caseWorkspace";
+import { Store } from "../services/store";
+import { saveToLog, editCaseFields } from "../services/workspaceLog";
+import { isAcgmeCases } from "../content/acgme/quickLog";
+import { toFinish } from "../content/todayCases";
 import { checklistFor } from "../content/caseChecklists";
 import { checklistsForLabel } from "../content/boardChecklists";
 import { caseProblems, ProcedureCase } from "../content/acgme/caseModel";
@@ -202,10 +208,116 @@ test("D-33a: a case started from a board line asks ASA and the age band; open, t
   assert.deepEqual(openRequiredAsks(c), ["ASA class", "Patient age band"]);
   const r = logCases([c], [], ["q"], now);
   assert.ok(r.owed[0].owed.includes("ASA class"));
-  assert.equal(deriveStatus(r.cases[0]), "done", "logged but not ready to file");
+  assert.equal(
+    deriveStatus(r.cases[0]),
+    "done",
+    "logged but not ready to file",
+  );
   // Answered, they leave what is owed.
-  const answered = answerAsk(answerAsk(c, "asa", "3", now), "ageBand", "≥65 years", now);
+  const answered = answerAsk(
+    answerAsk(c, "asa", "3", now),
+    "ageBand",
+    "≥65 years",
+    now,
+  );
   assert.deepEqual(openRequiredAsks(answered), []);
   assert.equal(answered.draft.kind === "procedure" && answered.draft.asa, 3);
   assert.equal(answered.draft.ageBand, "≥65 years");
+});
+
+test("W-22: today's batch excludes earlier and future cases, including across months", () => {
+  const a = mk("lap chole", "2026-11-30", "a");
+  const b = mk("lap chole", "2026-12-01", "b");
+  const c = mk("lap chole", "2026-12-02", "c");
+  assert.deepEqual(logGroups([a, c, b], "2026-12-01"), {
+    today: [b],
+    earlier: [a],
+  });
+});
+
+test("W-22: open questions have one destination until submission, distinct from confirmed filing", () => {
+  const c = mk("lap chole", "2026-12-09", "a");
+  const result = logCases([c], [], [c.id], now);
+  const list = toFinish(result.cases, result.log);
+  assert.equal(list.length, 1);
+  assert.ok(list[0].owed.includes("ASA class"));
+  for (const status of ["submitted", "filed", "changed"] as const)
+    assert.equal(displayStatus(result.cases[0], status), status);
+  assert.equal(
+    toFinish(result.cases, result.log, {
+      [c.draft.caseId]: {
+        status: "submitted",
+        submittedAt: now.toISOString(),
+        mapVersion: 1,
+        fingerprint: "test",
+      },
+    }).length,
+    0,
+  );
+});
+
+function stores(initial: GasCase[]) {
+  const disk = new Map<string, string>();
+  let rejectKey = "";
+  const storage = {
+    async getItem(k: string) {
+      return disk.get(k) ?? null;
+    },
+    async setItem(k: string, v: string) {
+      if (k === rejectKey) throw Error("full");
+      disk.set(k, v);
+    },
+  };
+  const open = () => ({
+    workspace: new Store(storage, "workspace", initial, isGasCases),
+    log: new Store<GasCase["draft"][]>(storage, "log", [], isAcgmeCases),
+  });
+  return {
+    open,
+    reject: (key: string) => {
+      rejectKey = key;
+    },
+  };
+}
+
+test("W-22a: a failed write to either store is retryable after relaunch, once per case", async () => {
+  for (const key of ["workspace", "log"]) {
+    const disk = stores([mk("lap chole", "2026-12-09", "case")]);
+    const { workspace, log } = disk.open();
+    disk.reject(key);
+    await assert.rejects(saveToLog(workspace, log, ["case"], now));
+    assert.ok(!workspace.snapshot().data[0].loggedAt);
+    assert.equal(log.snapshot().data.length, key === "log" ? 0 : 1);
+    disk.reject("");
+    const next = disk.open();
+    await saveToLog(next.workspace, next.log, ["case"], now);
+    assert.ok(next.workspace.snapshot().data[0].loggedAt);
+    assert.equal(next.log.snapshot().data.length, 1);
+  }
+});
+
+test("W-22a: overlapping log actions and later answers preserve unrelated edits", async () => {
+  const a = mk("lap chole", "2026-12-09", "a");
+  const b = mk("cesarean", "2026-12-09", "b");
+  const { workspace, log } = stores([a, b]).open();
+  await Promise.all([
+    saveToLog(workspace, log, ["a"], now),
+    saveToLog(workspace, log, ["a", "b"], now),
+    log.update((rows) => [...rows, mk("total knee", "2026-12-09", "c").draft]),
+  ]);
+  assert.equal(log.snapshot().data.length, 3);
+  await log.update((rows) => rows.map((r) => ({ ...r, site: "Other OR" })));
+  await editCaseFields(
+    workspace,
+    log,
+    "a",
+    (x) => answerAsk(x, "asa", "3", now),
+    ["asa"],
+  );
+  const saved = log.snapshot().data.find((c) => c.caseId === a.draft.caseId)!;
+  assert.equal((saved as ProcedureCase).asa, 3);
+  assert.equal(saved.site, "Other OR");
+  assert.deepEqual(openRequiredAsks(workspace.snapshot().data[0]), [
+    "Patient age band",
+  ]);
 });

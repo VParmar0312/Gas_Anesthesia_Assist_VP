@@ -4,11 +4,17 @@ import React from "react";
 import { View } from "react-native";
 import { Button, Notice, Screen, Txt } from "../../../components/ui";
 import { crisisEntries } from "../../../content/catalog";
-import { currentCase, loggedToday } from "../../../content/caseNow";
+import { logView } from "../../../content/onboarding";
+import {
+  displayStatus,
+  currentCase,
+  loggedToday,
+} from "../../../content/caseNow";
 import { owed } from "../../../content/caseWorkspace";
 import { EntryRow, entryRoute } from "../../../features/Discovery";
 import {
   CaseBody,
+  CASE_STATUS,
   caseSubtitle,
   LogTodayButton,
 } from "../../../features/CaseWorkspace";
@@ -16,6 +22,7 @@ import { localDate } from "../../../features/QuickLog";
 import { UnlockCard, useLock } from "../../../features/AppLock";
 import {
   crisisStore,
+  filingStore,
   preferencesStore,
   useStore,
   workspaceStore,
@@ -33,6 +40,7 @@ export default function OperatingRoom() {
   const { data: p } = useStore(preferencesStore);
   const { data: events, error } = useStore(crisisStore);
   const { data: cases } = useStore(workspaceStore);
+  const { data: filing } = useStore(filingStore);
   const today = localDate();
   // B-14: while locked the OR tab shows crisis-first, with no case details; protocols and tools stay open.
   const { locked } = useLock();
@@ -45,11 +53,12 @@ export default function OperatingRoom() {
       <Txt bold>{`Logged today (${doneToday.length})`}</Txt>
       {doneToday.map((c) => {
         const o = owed(c);
+        const status = displayStatus(c, filing[c.draft.caseId]?.status);
         return (
           <Button
             key={c.id}
             subtle
-            title={`${c.draft.procedure ?? "Case"} · ${o.length ? `${o.join(", ").toLowerCase()} still owed` : "ready to file"}`}
+            title={`${c.draft.procedure ?? "Case"} · ${!logView(p.role).acgme ? "Logged" : status === "done" && o.length ? `${o.join(", ").toLowerCase()} still owed` : CASE_STATUS[status]}`}
             onPress={() => router.push(`/case/${c.id}`)}
           />
         );
