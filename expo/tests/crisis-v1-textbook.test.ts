@@ -92,13 +92,15 @@ test("V-crisis cardiac arrest: v1 matches Gaba 3e Event 2", () => {
   assert.match(c, /Repeat 150 mg/);
 });
 
-test("V-crisis high spinal: v1 matches Gaba 3e Event 91 (ephedrine differs)", () => {
+test("V-crisis high spinal: v1 matches Gaba 3e Event 91 (ephedrine adopted from Gaba, V-D52c)", () => {
   const h = steps("high-spinal");
   assert.match(h, /phenylephrine 100–200 mcg/); // Gaba
   assert.match(h, /Atropine 0\.5–1 mg/); // Gaba 0.4–1 mg
   assert.match(h, /succinylcholine 1\.5 mg\/kg \+ ketamine 1 mg\/kg/); // Gaba 1–2 and 0.5–1 mg/kg
   assert.match(h, /ensure amnesia\/sedation/); // Gaba: sedation to prevent awareness
-  assert.match(h, /Ephedrine 10–25 mg/); // Gaba gives 5–10 mg (TestFlight 122)
+  // V-D52c: no trial dose found, so Gaba 3e (crisis-specialised) is adopted under D-52.
+  assert.match(h, /Ephedrine 5–10 mg IV increments/);
+  assert.doesNotMatch(h, /Ephedrine 10–25 mg/);
 });
 
 test("V-crisis pulmonary embolism: v1 matches Gaba 3e Event 21 (PEEP and heparin differ)", () => {
@@ -108,7 +110,9 @@ test("V-crisis pulmonary embolism: v1 matches Gaba 3e Event 21 (PEEP and heparin
   assert.match(p, /ECMO/); // Gaba: percutaneous CPB or ECMO
   assert.match(p, /embolectomy/); // Gaba
   assert.match(p, /Avoid PEEP if hemodynamically unstable/); // Gaba: consider PEEP (TestFlight 122)
-  assert.match(p, /UFH 80 units\/kg bolus then 18 units\/kg\/hr/); // Gaba: 5000 U then 1000 U/h
+  // Gaba: 5000 U then 1000 U/h. V-D52c keeps v1: the 1993 Ann Intern Med RCT found 80 U/kg + 18 U/kg/h reached
+  // the therapeutic range faster than 5000 U + 1000 U/h.
+  assert.match(p, /UFH 80 units\/kg bolus then 18 units\/kg\/hr/);
 });
 
 test("V-crisis OR fire: v1 matches Gaba 3e Event 11", () => {
@@ -121,14 +125,17 @@ test("V-crisis OR fire: v1 matches Gaba 3e Event 11", () => {
   assert.match(f, /Allow alcohol prep to dry fully/); // Gaba
 });
 
-test("V-crisis venous air embolism: v1 matches Gaba 3e Event 24", () => {
+test("V-crisis venous air embolism: v1 matches Gaba 3e Event 24 (monitor sensitivity corrected, V-D52c)", () => {
   const v = steps("venous-air-embolism");
   assert.match(v, /flood surgical field with saline/); // Gaba
   assert.match(v, /STOP nitrous oxide/); // Gaba
   assert.match(v, /Aspirate air from central venous catheter/); // Gaba: multiorifice CVP
   assert.match(v, /PEEP of 5–10 cmH2O/); // Gaba: consider 5 cm H2O
   assert.match(v, /CPR if cardiac arrest/); // Gaba
-  assert.match(v, /Precordial Doppler is most sensitive/); // Gaba lists TEE and Doppler (TestFlight 122)
+  // V-D52c: Gaba Event 24 gives TEE 0.02 mL/kg vs precordial Doppler 0.05 mL/kg of air detected.
+  assert.match(v, /Transesophageal echo is most sensitive and diagnostic/);
+  assert.match(v, /precordial Doppler is the most sensitive noninvasive monitor/);
+  assert.doesNotMatch(v, /Precordial Doppler is most sensitive/);
 });
 
 test("V-crisis bronchospasm: v1 matches Gaba 3e Event 29 (epinephrine, magnesium, ketamine differ)", () => {
@@ -151,7 +158,8 @@ test("V-crisis failed airway: v1 matches Gaba 3e Event 3 (attempt limit differs)
   assert.match(f, /supraglottic airway/); // Gaba: SGA as rescue
   assert.match(f, /2-person technique/); // Gaba: two-person mask ventilation
   assert.match(f, /Cricothyrotomy/); // Gaba: move early to cricothyrotomy
-  assert.match(f, /Max 3 intubation attempts \+ 1 by expert/); // Gaba: limit to 2 (TestFlight 122)
+  // Gaba: limit to 2. V-D52c keeps v1: DAS 2015 allows three attempts plus a fourth by a more experienced colleague.
+  assert.match(f, /Max 3 intubation attempts \+ 1 by expert/);
 });
 
 test("V-crisis massive hemorrhage: v1 matches Gaba 3e Event 1", () => {
@@ -163,14 +171,16 @@ test("V-crisis massive hemorrhage: v1 matches Gaba 3e Event 1", () => {
   assert.match(m, /CaCl 1g IV per 4 units/); // M&M/Barash: citrate binds calcium; dose not in Gaba
 });
 
-test("V-crisis hypoxia: v1 matches Gaba 3e Events 10 and 35 (needle site differs)", () => {
+test("V-crisis hypoxia: v1 matches Gaba 3e Events 10 and 35 (needle site corrected, V-D52c)", () => {
   const h = steps("hypoxia");
   assert.match(h, /Increase FiO2 to 100%/); // Gaba
   assert.match(h, /Check ETT position and patency/);
   assert.match(h, /backup O2 tank/);
   assert.match(h, /Epinephrine 10–100 mcg IV/);
   // Gaba Event 35: 4th–5th ICS anterior to midaxillary line preferred, or 2nd ICS midclavicular.
-  assert.match(h, /2nd intercostal space, midclavicular line/);
+  // V-D52c: Injury 2016 meta-analysis, failure 13% at 4th/5th ICS anterior axillary vs 38% at 2nd ICS MCL.
+  assert.match(h, /4th–5th intercostal space at the anterior axillary line/);
+  assert.match(h, /or 2nd intercostal space, midclavicular line/);
 });
 
 test("V-crisis difficult extubation: v1 against M&M 7e ch 19 (dexamethasone differs)", () => {

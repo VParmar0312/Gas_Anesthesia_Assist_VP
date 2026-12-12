@@ -99,7 +99,7 @@ export const crisisProtocols: CrisisProtocol[] = [
       { id: 'hyp4', order: 4, action: 'Check machine: O2 supply, flowmeter, APL valve', detail: 'Switch to backup O2 tank if pipeline issue', isCritical: false },
       { id: 'hyp5', order: 5, action: 'Consider: Bronchospasm, pneumothorax, aspiration', detail: 'Wheeze = bronchospasm. Absent breath sounds = pneumothorax.', isCritical: false },
       { id: 'hyp6', order: 6, action: 'Bronchospasm: deepen anesthesia, albuterol, epinephrine', detail: 'Epinephrine 10–100 mcg IV for severe bronchospasm', isCritical: false },
-      { id: 'hyp7', order: 7, action: 'Tension pneumothorax: needle decompression', detail: '14g needle, 2nd intercostal space, midclavicular line', isCritical: true },
+      { id: 'hyp7', order: 7, action: 'Tension pneumothorax: needle decompression', detail: '14g needle, 4th–5th intercostal space at the anterior axillary line (fewest failures), or 2nd intercostal space, midclavicular line', isCritical: true },
     ],
   },
   {
@@ -112,7 +112,7 @@ export const crisisProtocols: CrisisProtocol[] = [
       { id: 'hs1', order: 1, action: 'RECOGNIZE: sudden hypotension, bradycardia, dyspnea after neuraxial', detail: 'Block level above T4 = cardiovascular collapse. Apnea = total spinal.', isCritical: true },
       { id: 'hs2', order: 2, action: 'Call for help — secure/maintain airway immediately', detail: 'If apneic or SpO2 falling: RSI with succinylcholine 1.5 mg/kg + ketamine 1 mg/kg', isCritical: true },
       { id: 'hs3', order: 3, action: '100% O2 — ventilate if not breathing adequately', detail: 'Manual ventilation, ETCO2 confirmation of tube placement', isCritical: true },
-      { id: 'hs4', order: 4, action: 'Treat hypotension aggressively', detail: 'Ephedrine 10–25 mg IV or phenylephrine 100–200 mcg IV. Lay flat/Trendelenburg.', isCritical: true },
+      { id: 'hs4', order: 4, action: 'Treat hypotension aggressively', detail: 'Ephedrine 5–10 mg IV increments or phenylephrine 100–200 mcg IV. Lay flat/Trendelenburg.', isCritical: true },
       { id: 'hs5', order: 5, action: 'Treat bradycardia / cardiac arrest', detail: 'Atropine 0.5–1 mg IV. If cardiac arrest: epinephrine 1 mg IV (ACLS). Immediate CPR.', isCritical: true },
       { id: 'hs6', order: 6, action: 'Aggressive IV fluid resuscitation', detail: '1–2 L crystalloid bolus. Vasopressor infusion (phenylephrine or norepinephrine).', isCritical: false },
       { id: 'hs7', order: 7, action: 'If intubated: maintain anesthesia (block provides analgesia)', detail: 'Propofol infusion or low-dose volatile. Patient may be aware — ensure amnesia/sedation.', isCritical: false },
@@ -213,7 +213,7 @@ export const crisisProtocols: CrisisProtocol[] = [
     color: '#FF9500',
     icon: 'Droplets',
     steps: [
-      { id: 'vae1', order: 1, action: 'RECOGNIZE: sudden ↓ETCO2, "mill-wheel" murmur, ↑CVP, hemodynamic collapse', detail: 'Precordial Doppler is most sensitive (changes before ETCO2 drop). Transesophageal echo diagnostic.', isCritical: true },
+      { id: 'vae1', order: 1, action: 'RECOGNIZE: sudden ↓ETCO2, "mill-wheel" murmur, ↑CVP, hemodynamic collapse', detail: 'Transesophageal echo is most sensitive and diagnostic; precordial Doppler is the most sensitive noninvasive monitor (changes before ETCO2 drop).', isCritical: true },
       { id: 'vae2', order: 2, action: 'Notify surgeon IMMEDIATELY — flood surgical field with saline', detail: 'Surgeon covers wound with saline-soaked sponges. Identify and occlude air entry site.', isCritical: true },
       { id: 'vae3', order: 3, action: 'STOP nitrous oxide — 100% O2', detail: 'N2O expands air emboli significantly. Stop immediately. Maximum FiO2.', isCritical: true },
       { id: 'vae4', order: 4, action: 'Position: lower operative site, left lateral decubitus + Trendelenburg', detail: 'Reduces air entry into venous system. Traps air in RV apex (away from pulmonary outflow).', isCritical: true },

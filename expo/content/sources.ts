@@ -3314,3 +3314,36 @@ sources["lit-pollack2017"] = {
   scope:
     "Idarucizumab 5 g IV reversed dabigatran (median 100% within 4 h); thrombosis by 90 days 6.3–7.4% (V-D52a)",
 };
+
+sources["lit-das2015"] = {
+  id: "lit-das2015",
+  title:
+    "Frerk C, Mitchell VS, McNarry AF, et al. Difficult Airway Society 2015 guidelines for management of unanticipated difficult intubation in adults. Br J Anaesth 2015;115(6):827–848. PMID 26556848",
+  version: "DAS 2015 guideline; full text read in PMC (PMC4650961) 12 Dec 2026",
+  url: "https://doi.org/10.1093/bja/aev371",
+  checked: "2026-12-12",
+  scope:
+    "At most three intubation attempts, a fourth by a more experienced colleague; scalpel-bougie-tube front-of-neck access with a number 10 blade and a 6.0 mm cuffed tube (V-D52c)",
+};
+
+sources["lit-laan2016"] = {
+  id: "lit-laan2016",
+  title:
+    "Laan DV, Vu TDN, Thiels CA, et al. Chest wall thickness and decompression failure: a systematic review and meta-analysis comparing anatomic locations in needle thoracostomy. Injury 2016;47(4):797–804. PMID 26724173",
+  version: "Systematic review and meta-analysis of observational studies; abstract read 12 Dec 2026",
+  url: "https://doi.org/10.1016/j.injury.2015.11.045",
+  checked: "2026-12-12",
+  scope:
+    "Predicted failure of a 5 cm needle: 38% at the 2nd intercostal space midclavicular line, 31% at the 4th/5th space midaxillary line, 13% at the 4th/5th space anterior axillary line (V-D52c)",
+};
+
+sources["lit-raschke1993"] = {
+  id: "lit-raschke1993",
+  title:
+    "Raschke RA, Reilly BM, Guidry JR, Fontana JR, Srinivas S. The weight-based heparin dosing nomogram compared with a \"standard care\" nomogram: a randomized controlled trial. Ann Intern Med 1993;119(9):874–881. PMID 8214998",
+  version: "Randomised controlled trial, 115 patients; abstract read 12 Dec 2026",
+  url: "https://doi.org/10.7326/0003-4819-119-9-199311010-00002",
+  checked: "2026-12-12",
+  scope:
+    "Heparin 80 U/kg bolus then 18 U/kg/h reached the therapeutic aPTT faster than 5000 U then 1000 U/h (97% vs 77% within 24 h) with less recurrent thromboembolism (V-D52c)",
+};
