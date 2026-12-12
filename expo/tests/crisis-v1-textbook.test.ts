@@ -40,6 +40,12 @@ test("V-crisis LAST: v1 matches Gaba 3e Event 54, M&M 7e ch 16 and Barash 9e Tab
   assert.match(last, /cardiopulmonary bypass/); // all three
   // Books differ: Gaba says do not hyperventilate; M&M says hyperventilation raises the seizure threshold.
   assert.match(last, /Avoid hyperventilation/);
+  // V-D52b (D-52): the ASRA goal (Barash Table 22-13; Lee & Sohn 2023) and Gaba 3e Event 54: adequate ventilation
+  // without hyperventilation, because hypoxia, hypercarbia and acidosis worsen toxicity.
+  assert.match(last, /prevent hypoxia, hypercarbia and acidosis/);
+  // V-D52b (D-52): no trial or guideline gives a dose; Gaba 3e Event 54, the crisis-specific book, titrates 0.5–1 mg.
+  assert.match(last, /Midazolam IV in 0\.5–1 mg increments/);
+  assert.doesNotMatch(last, /Midazolam 0\.05 mg\/kg/);
 });
 
 test("V-protocol list: the 13 v1 protocols, and which rows check them", () => {

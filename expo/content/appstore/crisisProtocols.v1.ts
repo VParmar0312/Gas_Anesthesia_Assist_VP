@@ -27,8 +27,8 @@ export const crisisProtocols: CrisisProtocol[] = [
     icon: 'Syringe',
     steps: [
       { id: 'last1', order: 1, action: 'STOP local anesthetic injection', detail: 'Call for help immediately', isCritical: true },
-      { id: 'last2', order: 2, action: 'Manage airway - 100% O2', detail: 'Avoid hyperventilation', isCritical: true },
-      { id: 'last3', order: 3, action: 'Treat seizures with benzodiazepines', detail: 'Midazolam 0.05 mg/kg IV. Avoid propofol in cardiovascular compromise.', isCritical: true },
+      { id: 'last2', order: 2, action: 'Manage airway - 100% O2', detail: 'Avoid hyperventilation; prevent hypoxia, hypercarbia and acidosis', isCritical: true },
+      { id: 'last3', order: 3, action: 'Treat seizures with benzodiazepines', detail: 'Midazolam IV in 0.5–1 mg increments; higher doses if seizures persist. Avoid propofol in cardiovascular compromise.', isCritical: true },
       { id: 'last4', order: 4, action: '20% Lipid Emulsion (Intralipid) 1.5 mL/kg IV bolus', detail: 'Over 2–3 minutes (~100 mL for 70kg adult)', isCritical: true },
       { id: 'last5', order: 5, action: 'Start Lipid infusion 0.25 mL/kg/min', detail: 'Continue for at least 10 min after hemodynamic stability', isCritical: true },
       { id: 'last6', order: 6, action: 'Repeat Lipid bolus q3-5min (max 2 additional boluses)', detail: 'Double infusion rate if unstable. Max total dose: 12 mL/kg.', isCritical: false },
