@@ -14,6 +14,10 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ---
 
+## Run 123 • Check Face ID on the iPhone
+
+Build the updated app from a clean copy of main using steps 1 and 3 of [the Mac guide](guides/TESTFLIGHT-LOOP.md). Install over the existing TestFlight app to keep local cases. No Supabase change is needed for this fix. Try [check 246](TESTFLIGHT-REVIEW.md) first. The simulated prompt stopped repeating. A physical device still needs to confirm Face ID, passcode fallback and the app switcher.
+
 ## Run 122 • Resume a blocked TestFlight build
 
 The CLI wrote two untracked files under `supabase/.temp/`. The new helper ignores that cache and reports unrelated edits by name. If you already started the 543a38f build, let it finish. Otherwise update the separate TestFlight checkout using [the Mac guide](guides/TESTFLIGHT-LOOP.md). The project and version printed by the helper refer to local files. Check the gas-dev deployment in the dashboard and skip deployment if already successful. No change to the app, function or content in this run.

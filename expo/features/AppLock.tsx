@@ -10,10 +10,10 @@ import { AppState, Platform, StyleSheet, View } from "react-native";
 import { useRouter, useSegments } from "expo-router";
 import * as LocalAuthentication from "expo-local-authentication";
 import { Button, Card, Choice, Heading, Txt, useTheme } from "../components/ui";
+import { LockSession } from "../services/lockSession";
 import { appLockStore, useStore } from "../services/data";
 import {
   coverScreen,
-  lockedOnReturn,
   needsCheck,
   TIMEOUTS,
   type LockSetting,
@@ -21,23 +21,14 @@ import {
 
 const native = Platform.OS === "ios" || Platform.OS === "android";
 
-type LockState = { locked: boolean; hidden: boolean; canLock: boolean };
-let state: LockState = { locked: native, hidden: false, canLock: native };
-const listeners = new Set<() => void>();
-const set = (s: Partial<LockState>) => {
-  state = { ...state, ...s };
-  listeners.forEach((f) => f());
-};
-const subscribe = (f: () => void) => {
-  listeners.add(f);
-  return () => {
-    listeners.delete(f);
-  };
-};
-const snapshot = () => state;
+const session = new LockSession(native);
 
 export const useLock = () =>
-  React.useSyncExternalStore(subscribe, snapshot, snapshot);
+  React.useSyncExternalStore(
+    session.subscribe,
+    session.snapshot,
+    session.snapshot,
+  );
 
 /** Face ID, Touch ID or the passcode. True when it passed. */
 export async function checkOwner(reason: string): Promise<boolean> {
@@ -50,20 +41,20 @@ export async function checkOwner(reason: string): Promise<boolean> {
   return !!r?.success;
 }
 
-let asking = false;
-export async function unlock() {
-  if (asking) return;
-  asking = true;
-  try {
-    if (await checkOwner("Unlock your cases in Gas")) set({ locked: false });
-  } finally {
-    asking = false;
-  }
+export function unlock(purpose: "automatic" | "unlock" = "unlock") {
+  return session.authenticate(purpose, () =>
+    checkOwner("Unlock your cases in Gas"),
+  );
 }
 
 /** Change the lock; turning it off or lengthening the timeout asks for Face ID or the passcode first. */
 export async function changeLock(from: LockSetting, to: LockSetting) {
-  if (needsCheck(from, to) && !(await checkOwner("Change the app lock")))
+  if (
+    needsCheck(from, to) &&
+    !(await session.authenticate("settings", () =>
+      checkOwner("Change the app lock"),
+    ))
+  )
     return false;
   await appLockStore.update(() => to);
   return true;
@@ -79,35 +70,18 @@ export function useAppLock() {
   });
   React.useEffect(() => {
     if (!native || !loaded) return;
-    let leftAt: number | null = null;
     let cancelled = false;
+    const onChange = (status: string) =>
+      session.onAppState(status, settingRef.current, Date.now());
+    const sub = AppState.addEventListener("change", onChange);
+    if (AppState.currentState) onChange(AppState.currentState);
     void LocalAuthentication.getEnrolledLevelAsync()
       .then((level) => level > LocalAuthentication.SecurityLevel.NONE)
-      .catch(() => false)
+      // If the capability query fails, still require an actual owner check.
+      .catch(() => true)
       .then((canLock) => {
-        if (cancelled) return;
-        // A cold start always locks (leftAt null) when the lock is on and the phone can check the owner.
-        const locked = lockedOnReturn(
-          settingRef.current,
-          canLock,
-          null,
-          Date.now(),
-        );
-        set({ canLock, locked });
+        if (!cancelled) session.start(settingRef.current, canLock);
       });
-    const sub = AppState.addEventListener("change", (s) => {
-      const on = settingRef.current.enabled && state.canLock;
-      if (s === "active") {
-        const locked =
-          state.locked ||
-          lockedOnReturn(settingRef.current, state.canLock, leftAt, Date.now());
-        set({ hidden: false, locked });
-      } else {
-        if (s === "background" && leftAt === null) leftAt = Date.now();
-        set({ hidden: on });
-      }
-      if (s === "active") leftAt = null;
-    });
     return () => {
       cancelled = true;
       sub.remove();
@@ -115,17 +89,18 @@ export function useAppLock() {
   }, [loaded]);
   // Turning the lock off in Preferences unlocks at once.
   React.useEffect(() => {
-    if (loaded && !setting.enabled) set({ locked: false });
+    if (loaded && !setting.enabled) session.disable();
   }, [loaded, setting.enabled]);
 }
 
 /** The unlock card shown in place of anything personal. */
 export function UnlockCard() {
+  const { ready } = useLock();
   return (
     <Card tone="slate">
       <Heading>Your cases are locked</Heading>
       <Txt muted>Crisis checklists, calculators and the library stay open.</Txt>
-      <Button title="Unlock" onPress={() => void unlock()} />
+      <Button title="Unlock" disabled={!ready} onPress={() => void unlock()} />
     </Card>
   );
 }
@@ -151,12 +126,12 @@ export function useScreenCover() {
 export function AppLockCover() {
   const t = useTheme();
   const router = useRouter();
-  const { locked, hidden } = useLock();
+  const { locked, hidden, ready } = useLock();
   const show = useScreenCover();
   // Ask at once when a locked private screen comes into view (not while Gas is in the background).
   React.useEffect(() => {
-    if (show && locked && !hidden) void unlock();
-  }, [show, locked, hidden]);
+    if (ready && show && locked && !hidden) void unlock("automatic");
+  }, [ready, show, locked, hidden]);
   if (!show) return null;
   return (
     <View

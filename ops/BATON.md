@@ -12,20 +12,20 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | Nobody (run 122 finished) |
+| Held by | Nobody (run 123 finished) |
 | Updated | 2026-12-12 |
-| Branch | codex/testflight-122 from main 543a38f |
-| Last pushed commit | git log -1 origin/codex/testflight-122 |
-| Last reviewed commit | 543a38f |
-| Starting checks | 980 tests, 15 browser tests, 5 helper tests, clean web export, 43 moderate audit findings. |
+| Branch | codex/face-id-123 from main 16eaf82 |
+| Last pushed commit | git log -1 origin/codex/face-id-123 |
+| Last reviewed commit | 16eaf82 |
+| Starting checks | 980 tests, 15 browser tests, 8 helper tests, clean web export, 43 moderate audit findings. |
 | Row in hand | none |
-| Next step | B-15 sheets with Y-11b. Device review 240–245. J-K01 for the next sourced primer. See 3.0 plan inbox. |
+| Next step | B-15 sheets with Y-11b. Device review 246 first, then 240–245. J-K01 for the next sourced primer. See 3.0 plan inbox. |
 | Uncommitted intentions | none |
-| Owner items waiting | Verify gas-dev deploy and complete signed TestFlight build. J-K33a and X-10 remain owner choices. |
+| Owner items waiting | Build TestFlight and check Face ID on iPhone. Verify prior gas-dev deployment separately. J-K33a and X-10 remain owner choices. |
 | Do not touch | gas-prod; `apps.acgme.org`; the bundle ID; v1 content without a cited Corrections row |
 
 ## Hand-over note
 
-- Reviewed 908ccad..543a38f. X-12 reproduces two generated Supabase files blocking a build.
-- Real Git checkout tests with simulated external commands. Eight checks pass. No cloud deployment or submission.
-- A shallow clone at 543a38f fast-forwarded with both files present. Real npm ci and all 980 app tests passed before mock EAS. Same app as 543a38f.
+- Reviewed 543a38f..16eaf82. B-14a fixes the Face ID loop. Only a real background exit starts the timeout.
+- React replay with simulated iOS events passed for success, cancellation and manual retry. Check 246 still needs an iPhone.
+- 988 unit tests and 15 browser tests passed. Exported web and iOS bundles. No deployment or Apple upload.
