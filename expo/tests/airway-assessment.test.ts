@@ -162,3 +162,19 @@ test("J-K30b: negation, doubt, disagreement and the adult rule", () => {
   assert.equal(airway("6 yo M, 20 kg, Mallampati 2"), undefined);
   assert.equal(airway("Lap chole, GA with ETT"), undefined);
 });
+
+test("J-K30e: inconsistent, uncertain or unitless airway measurements leave the question open", () => {
+  assert.equal(
+    values("TMD 5 cm. Thyromental distance 7 cm. MP 2").tmd,
+    undefined,
+  );
+  assert.equal(
+    values("Interincisor distance 4 cm. Mouth opening 3 cm. MP 2").mouth,
+    undefined,
+  );
+  assert.equal(values("MP 2. TMD 5, mouth opening 3.").tmd, undefined);
+  assert.equal(values("MP 2. TMD 5, mouth opening 3.").mouth, undefined);
+  assert.equal(values("MP 2. Possible TMD 5 cm.").tmd, undefined);
+  assert.equal(values("MP 2. TMD 5 cm. TMD 5.0 cm.").tmd, "Yes");
+  assert.equal(values("TMD 6 cm. Mouth opening 4 cm.").mouth, "No");
+});

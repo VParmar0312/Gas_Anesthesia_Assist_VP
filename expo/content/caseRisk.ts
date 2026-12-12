@@ -398,11 +398,18 @@ function readCmUnder(
 ): Hit | undefined {
   const re = new RegExp(
     String.raw`\b(?:${names})\s*(?:of|:|=|is)?\s*(\d(?:\.\d)?)\s*cm\b`,
-    "i",
+    "gi",
   );
-  const m = re.exec(text);
-  if (!m) return undefined;
-  return { value: Number(m[1]) < limit ? "Yes" : "No", evidence: m[0] };
+  // A later measurement can contradict the first, including under a different name.
+  const readings = [...text.matchAll(re)].filter((m) => {
+    const start = m.index ?? 0;
+    const context = clause(text, start, start + m[0].length);
+    return !DOUBT.test(context.whole) && !NEGATION.test(context.before);
+  });
+  const first = readings[0];
+  if (!first || readings.some((m) => Number(m[1]) !== Number(first[1])))
+    return undefined;
+  return { value: Number(first[1]) < limit ? "Yes" : "No", evidence: first[0] };
 }
 
 function caseAirway(
