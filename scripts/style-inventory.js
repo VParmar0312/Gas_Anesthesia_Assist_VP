@@ -6,6 +6,7 @@
  *
  *   node scripts/style-inventory.js expo/dist [--json out.json] [--routes /a,/b]
  */
+const waitForScreen = require("./wait-for-screen");
 const { chromium } = require("playwright");
 const http = require("http");
 const fs = require("fs");
@@ -52,6 +53,7 @@ const server = http
       for (const route of ROUTES) {
         const page = await ctx.newPage();
         await page.goto(base + route, { waitUntil: "networkidle" });
+        await waitForScreen(page, route);
         await page.waitForTimeout(400);
         const rows = await page.evaluate(() => {
           const res = [];

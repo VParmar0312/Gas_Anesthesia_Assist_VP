@@ -15,6 +15,7 @@
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
+const waitForScreen = require("./wait-for-screen");
 const { chromium } = require("playwright");
 
 const args = process.argv.slice(2);
@@ -179,6 +180,7 @@ server.listen(8099, async () => {
           const onError = (e) => errors.push(e.message);
           page.on("pageerror", onError);
           await page.goto(`http://localhost:8099${route}`, { waitUntil: "networkidle" });
+          await waitForScreen(page, route);
           await settle(page);
           const file = `${slug(route)}__${size.key}__${scheme}.png`;
           await page.screenshot({ path: path.join(out, file) });

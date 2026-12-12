@@ -14,6 +14,7 @@
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
+const waitForScreen = require("./wait-for-screen");
 const { chromium } = require("playwright");
 
 const args = process.argv.slice(2);
@@ -84,7 +85,7 @@ server.listen(8094, async () => {
   for (const route of ROUTES) {
     errors.length = 0;
     await page.goto(`http://localhost:8094${route}`, { waitUntil: "networkidle" });
-    await page.waitForFunction(() => document.body.innerText.trim().length > 0);
+    await waitForScreen(page, route);
     await page.waitForTimeout(500);
     await page.addScriptTag({ content: axeSource });
     const axe = await page.evaluate(async () => {

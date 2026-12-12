@@ -7,6 +7,7 @@
  *
  *   node scripts/states-audit.js expo/dist [--json out.json] [--shots dir]
  */
+const waitForScreen = require("./wait-for-screen");
 const { chromium } = require("playwright");
 const http = require("http");
 const fs = require("fs");
@@ -32,7 +33,7 @@ const KEYS = [
   "gas:cases:v1", "gas:acgme-cases:v1", "gas:acgme-trash:v1", "gas:rotations:v1", "gas:board:v1", "gas:targets:v1",
   "gas:siri-inbox:v1", "gas:ai-consent:v1", "gas:acgme-filing:v1", "gas:app-lock:v1", "gas:filing-reminder:v1",
   "gas:acgme-site:v1", "gas:case-templates:v1", "gas:cases-workspace:v1", "gas:attending-prefs:v1", "gas:drug-sets:v1",
-  "gas:plan-templates:v1", "gas:phrases:v1", "gas:my-checklists:v1", "gas:preferences:v1", "gas:checklist:v1",
+  "gas:plan-templates:v1", "gas:phrases:v1", "gas:entry-notes:v1", "gas:my-checklists:v1", "gas:preferences:v1", "gas:checklist:v1",
   "gas:crisis:v1", "gas:pediatric:v1", "gas:searches:v1",
 ];
 const EMPTY = /No [a-z ]+ yet|Nothing planned|not found|could not find|No matching|belong here|No lists yet/i;
@@ -59,8 +60,15 @@ const server = http
         const errors = [];
         page.on("pageerror", (e) => errors.push(e.message.slice(0, 120)));
         await page.goto(base + route, { waitUntil: "networkidle" });
+        await waitForScreen(page, route);
         await page.waitForTimeout(500);
         const text = await page.evaluate(() => document.body.innerText);
+        if (!text.trim()) errors.push("Empty screen after initial render");
+        if (state === "damaged") {
+          const changed = await page.evaluate(keys =>
+            keys.filter(key => localStorage.getItem(key) !== "{not json"), KEYS);
+          if (changed.length) errors.push("Damaged keys changed: " + changed.join(", "));
+        }
         const row = {
           route,
           state,
