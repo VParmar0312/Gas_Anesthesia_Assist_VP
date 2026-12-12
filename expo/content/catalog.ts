@@ -5,6 +5,7 @@ import { pacuEntry } from "./pacu";
 import { temperatureEntry } from "./temperature";
 import { antibioticProphylaxisEntry } from "./antibioticProphylaxis";
 import { pediatricAirwayEntry } from "./pediatricAirway";
+import { adultAirwayEntry } from "./adultAirway";
 import { electrolyteDisordersEntry } from "./electrolyteDisorders";
 import { airwayPlanEntry } from "./airwayPlan";
 import { labEntries } from "./labs";
@@ -920,6 +921,7 @@ export const catalog: Entry[] = [
   temperatureEntry,
   antibioticProphylaxisEntry,
   pediatricAirwayEntry,
+  adultAirwayEntry,
   electrolyteDisordersEntry,
   airwayPlanEntry,
   ...assessmentEntries,

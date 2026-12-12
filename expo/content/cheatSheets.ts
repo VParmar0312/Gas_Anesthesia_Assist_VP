@@ -12,6 +12,7 @@ import { labGroups } from "./labs";
 import { crises } from "./crises";
 import { prophylaxisAgents } from "./antibioticProphylaxis";
 import { pediatricAirwayBands } from "./pediatricAirway";
+import { adultAirwayItems } from "./adultAirway";
 
 export type CheatRow = { label: string; value: string; link?: string };
 export type CheatSheet = {
@@ -145,6 +146,19 @@ export function buildCheatSheets(crisisTitles: CrisisTitle[]): CheatSheet[] {
         label: `${b.group} (${b.age}, ${b.weightKg} kg)`,
         value: `Tube ${b.tubeMm} mm, ${b.depthCm} cm at the lips. Blade ${b.blade}. Mask ${b.mask}. Oral airway ${b.oralAirway}. LMA ${b.lma}. Suction ${b.suctionF} F.`,
         link: "pediatric-airway",
+      })),
+    },
+    {
+      id: "cheat-adult-airway",
+      title: "Cheat sheet: adult airway equipment",
+      summary: `${adultAirwayItems.length} items: tube size and depth, laryngeal mask, oral and nasal airway`,
+      aliases: ["adult airway sizes", "adult LMA", "adult tube size", "Guedel"],
+      sources: ["mm7-ch19", "barash9-ch28"],
+      note: "Sizes from Morgan & Mikhail 7e Tables 19-3 and 19-5 and ch 19 text; tube depth from Barash 9e ch 28. Sizes are starting points: have the next size up and down, and confirm a tube by capnography and breath sounds. The full page lists the routine airway equipment.",
+      rows: adultAirwayItems.map((i) => ({
+        label: i.device,
+        value: `${i.size}. ${i.detail}.`,
+        link: "adult-airway",
       })),
     },
     {

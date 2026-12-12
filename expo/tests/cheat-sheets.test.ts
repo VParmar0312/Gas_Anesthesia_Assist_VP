@@ -7,7 +7,7 @@ import { anticoagulantTable } from "../content/anticoagulants";
 import { crises } from "../content/crises";
 
 test("M-03 every cheat sheet is a catalog entry with sources and resolvable links", () => {
-  assert.equal(cheatSheets.length, 12);
+  assert.equal(cheatSheets.length, 13);
   const ids = new Set(catalog.map((e) => e.id));
   for (const sheet of cheatSheets) {
     assert.ok(ids.has(sheet.id), sheet.id);

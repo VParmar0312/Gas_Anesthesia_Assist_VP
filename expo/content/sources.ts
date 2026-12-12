@@ -1385,11 +1385,11 @@ Object.assign(sources, {
     title:
       "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 19 (Airway Management)",
     version:
-      "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 19, Table 19–5 (oral tracheal tube size guidelines)",
+      "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 19, Table 19–3 (laryngeal mask sizes and cuff volumes) and Table 19–5 (oral tracheal tube size guidelines)",
     url: "",
-    checked: "2026-12-02",
+    checked: "2026-12-12",
     scope:
-      "Adult female 7.0–7.5 mm ID, adult male 7.5–9.0 mm ID; cut length 24 cm",
+      "Adult female 7.0–7.5 mm ID, adult male 7.5–9.0 mm ID; cut length 24 cm; laryngeal mask sizes 1–5 by weight with cuff volumes; Guedel 3–5 oral airway lengths; nasal airway length; routine airway equipment list",
   },
 });
 
