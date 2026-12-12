@@ -108,7 +108,7 @@ test("L-22: a forged submitClicked never reaches the flow, so no submitted event
   const forged = JSON.stringify({ type: "submitClicked", mapVersion: 1 });
   const r = acceptMessage(expectReply([], N1), forged);
   assert.equal(r.data, null);
-  // Without the guard the same text would have moved the flow to submitted:
+  // D-31e also refuses a premature acknowledgement even without the nonce check.
   const ctx: FlowContext = {
     map: fieldMap,
     c,
@@ -116,8 +116,32 @@ test("L-22: a forged submitClicked never reaches the flow, so no submitted event
     learned: {},
     now: new Date("2027-03-04T21:00:00Z"),
   };
-  const unguarded = onTabMessage(ctx, startFlow(), forged);
+  const early = onTabMessage(ctx, startFlow(), forged);
+  assert.equal(early.flow.step, "open");
+  assert.deepEqual(early.effects, []);
+
+  // Exercise the nonce guard where it matters. A ready match card would
+  // accept this exact payload if the screen bypassed acceptMessage.
+  const ready = onTabMessage(
+    ctx,
+    { step: "checking" },
+    JSON.stringify({
+      type: "filled",
+      mapVersion: fieldMap.version,
+      readBack: Object.fromEntries(ctx.intended.map((v) => [v.id, v.value])),
+      notFound: [],
+      notOffered: {},
+    }),
+  ).flow;
+  assert.ok(ready.card?.ready, ready.card?.summary);
+  const guarded = r.data
+    ? onTabMessage(ctx, ready, r.data)
+    : { flow: ready, effects: [] };
+  assert.equal(guarded.flow.step, "filled");
+  assert.deepEqual(guarded.effects, []);
+  const unguarded = onTabMessage(ctx, ready, forged);
   assert.equal(unguarded.flow.step, "submitted");
+  assert.equal(unguarded.effects.length, 1);
 });
 
 test("L-22: only the newest four injections wait for a reply", () => {
