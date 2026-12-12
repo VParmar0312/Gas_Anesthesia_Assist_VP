@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-12 UTC, 123rd run; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-12 UTC, run 124; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -27,12 +27,12 @@ session `ops/prompts/PLUGIN-AUDIT.md` before the next build run; its findings be
 
 ## 2. Where things stand
 
-**Live numbers:** `python3 scripts/ledger.py summary` (547 of 804 rows done at the end of run 123). **Live state of
+**Live numbers:** `python3 scripts/ledger.py summary` (551 of 806 rows done at the end of run 124). **Live state of
 the run in hand:** `ops/BATON.md` (read it first after any model switch). **Run-by-run history:** `ops/RUNLOG.md`
 (moved there verbatim in the 120th run, X-09; add each run's entry at its top).
 
 **Branch:** `main` holds all finished work (D-33); sessions branch from `main` (current session branch
-`codex/face-id-123`) and fast-forward `main` at the end after the §3 checks pass.
+`claude/kind-galileo-r1lt00`) and fast-forward `main` at the end after the §3 checks pass.
 
 **Released and deployed:**
 - App Store v1.0.0 (root-level source at commit e2ff2c7, content in `expo/content/appstore/`). TestFlight carries Gas 2.0
@@ -56,16 +56,16 @@ the run in hand:** `ops/BATON.md` (read it first after any model switch). **Run-
 - Open with partial sources: G-03, G-28 (GAS2-25), G-39a. Blocked: G-31 (HQ-02), H-39 (GAS2-27), D-33a (GAS2-28).
 - Content review list for the attending panel: `ops/TESTFLIGHT-REVIEW.md`.
 
-## 3. Starting checks (expected 2026-12-12, end of run 123)
+## 3. Starting checks (expected 2026-12-12, end of run 124)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 988 of 988 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 992 of 992 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 15 of 15 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
-npm audit                      # 43 moderate, 0 high, 0 critical (Expo SDK 58, B-06a: css-what via react-native-svg, minimatch via @expo/fingerprint, uuid via @expo/ngrok)
+npm audit                      # 9 moderate in the cloud (npm 10.9.9, Node 22.23.5), 43 on the Mac in run 123 (X-13: record versions and `npm audit --json` on the next Mac run), 0 high, 0 critical (Expo SDK 58, B-06a: css-what via react-native-svg, minimatch via @expo/fingerprint, uuid via @expo/ngrok)
 npm run eval:plans             # rules-2026-12-12: anesthesia 49, others 52 of 52
 npm run eval:plans -- plan-heldout.json    # 24 of 24 every field (tuned, E-06h)
 npm run eval:plans -- plan-heldout2.json   # 24 of 24 every field (tuned, E-06j)
@@ -81,7 +81,7 @@ npm run eval:first-detail      # E-33h, W-03c/d/f: board rules 11/21 normal line
 npm run readability            # W-14: 652 pages, 13379 blocks, 0 over 40 words (the test fails on any); Y-05 FK grade all 10.6
 # Y-05 lines (repo root, after export; slow, run in the background): node scripts/line-audit.js expo/dist <blocks.json from npm run readability -- --json> <out.json>  # 643 pages: 5,009 of 13,338 over 2 lines
 cd ..
-python3 scripts/ledger.py summary   # 547 / 804 (run 123)
+python3 scripts/ledger.py summary   # 551 / 806 (run 124)
 python3 scripts/ledger.py check     # exit 0
 python3 -B scripts/test_testflight.py # 8 offline helper tests
 python3 scripts/pg-migration-check.py   # all checks passed (16; throwaway local Postgres 16, touches no project)

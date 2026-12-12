@@ -14,6 +14,10 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ---
 
+## Run 124 • Two small changes to look at on the next build
+
+The case page now has "Procedure at a glance" under each matched case setup ([check 247](TESTFLIGHT-REVIEW.md)). The app lock no longer stays shut on a phone with no passcode (L-30; check 248 only on a spare phone). Both ride on the same build as check 246; no Supabase change. Nothing new to decide. Still open: redeploy `case-build` from the repository root (prompt 12c), J-K33a A/B, X-10 A/B.
+
 ## Run 123 • Check Face ID on the iPhone
 
 Build the updated app from a clean copy of main using steps 1 and 3 of [the Mac guide](guides/TESTFLIGHT-LOOP.md). Install over the existing TestFlight app to keep local cases. No Supabase change is needed for this fix. Try [check 246](TESTFLIGHT-REVIEW.md) first. The simulated prompt stopped repeating. A physical device still needs to confirm Face ID, passcode fallback and the app switcher.
