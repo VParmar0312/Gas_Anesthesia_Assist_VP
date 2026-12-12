@@ -3260,3 +3260,57 @@ sources["aha2025-pals"] = {
   scope:
     "Pediatric cardiac arrest: first shock 2 J/kg, second 4 J/kg, later shocks at least 4 J/kg up to 10 J/kg or the adult dose; epinephrine IV/IO 0.01 mg/kg every 3–5 min, maximum 1 mg per dose (V-calc pediatric defibrillation and epinephrine)",
 };
+
+sources["lit-rosenberg2015"] = {
+  id: "lit-rosenberg2015",
+  title:
+    "Rosenberg H, Pollock N, Schiemann A, Bulger T, Stowell K. Malignant hyperthermia: a review. Orphanet J Rare Dis 2015;10:93. PMID 26238698",
+  version: "Narrative review, open access (PMC4524368); read in full 12 Dec 2026",
+  url: "https://doi.org/10.1186/s13023-015-0310-1",
+  checked: "2026-12-12",
+  scope:
+    "Hyperkalemia in MH is managed in the standard way (calcium, bicarbonate, glucose and insulin, hyperventilation); avoid calcium channel blockers with dantrolene (V-D52a, D-52)",
+};
+
+sources["lit-leesohn2023"] = {
+  id: "lit-leesohn2023",
+  title:
+    "Lee SH, Sohn JT. Mechanisms underlying lipid emulsion resuscitation for drug toxicity: a narrative review. Korean J Anesthesiol 2023;76(3):171–182. PMID 36704816",
+  version: "Narrative review, open access (PMC10244607), restating the ASRA practice advisory; read in full 12 Dec 2026",
+  url: "https://doi.org/10.4097/kja.23031",
+  checked: "2026-12-12",
+  scope:
+    "LAST: 20% lipid 1.5 mL/kg over 2–3 min, then 0.25 mL/kg/min (0.5 if unstable), initial upper limit about 12 mL/kg; avoid hypoxia, hypercarbia and acidosis; monitor 4–6 h after recovery (V-D52a, D-52)",
+};
+
+sources["lit-crash2-2010"] = {
+  id: "lit-crash2-2010",
+  title:
+    "CRASH-2 trial collaborators. Effects of tranexamic acid on death, vascular occlusive events, and blood transfusion in trauma patients with significant haemorrhage (CRASH-2). Lancet 2010;376(9734):23–32. PMID 20554319",
+  version: "Randomised placebo-controlled trial, 20,211 adults; abstract read 12 Dec 2026",
+  url: "https://doi.org/10.1016/S0140-6736(10)60835-5",
+  checked: "2026-12-12",
+  scope: "Tranexamic acid 1 g over 10 min then 1 g over 8 h; all-cause death 14.5% vs 16.0% (V-D52a)",
+};
+
+sources["lit-crash2-2011"] = {
+  id: "lit-crash2-2011",
+  title:
+    "CRASH-2 collaborators. The importance of early treatment with tranexamic acid in bleeding trauma patients: an exploratory analysis of the CRASH-2 randomised controlled trial. Lancet 2011;377(9771):1096–1101. PMID 21439633",
+  version: "Exploratory analysis of CRASH-2; abstract read 12 Dec 2026",
+  url: "https://doi.org/10.1016/S0140-6736(11)60278-X",
+  checked: "2026-12-12",
+  scope:
+    "Death from bleeding fell when tranexamic acid was given within 1 h (RR 0.68) or at 1–3 h (RR 0.79) and rose when given after 3 h (RR 1.44) (V-D52a)",
+};
+
+sources["lit-pollack2017"] = {
+  id: "lit-pollack2017",
+  title:
+    "Pollack CV Jr, Reilly PA, van Ryn J, et al. Idarucizumab for dabigatran reversal: full cohort analysis. N Engl J Med 2017;377(5):431–441. PMID 28693366",
+  version: "RE-VERSE AD, prospective open-label cohort of 503 patients; abstract read 12 Dec 2026",
+  url: "https://doi.org/10.1056/NEJMoa1707278",
+  checked: "2026-12-12",
+  scope:
+    "Idarucizumab 5 g IV reversed dabigatran (median 100% within 4 h); thrombosis by 90 days 6.3–7.4% (V-D52a)",
+};

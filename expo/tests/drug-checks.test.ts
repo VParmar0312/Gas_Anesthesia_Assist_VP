@@ -110,8 +110,17 @@ test("only the contradicted v1 values change; the v1 file stays verbatim as hist
     "Neostigmine",
     "Ephedrine",
     "Atropine",
+    "Tranexamic Acid (TXA)",
+    "Intralipid 20%",
     "Gabapentin",
   ]);
+  // V-D52a (D-52): CRASH-2 regimen and the ASRA lipid bolus rate; v1 text stays verbatim beside them.
+  const txa = checkedDrugs.find((d) => d.name === "Tranexamic Acid (TXA)")!;
+  assert.match(txa.dose, /1 g IV over 10 min \(within 3hr\), then 1 g over 8 hr/);
+  const lipid = checkedDrugs.find((d) => d.name === "Intralipid 20%")!;
+  assert.match(lipid.dose, /bolus over 2–3 min/);
+  assert.match(lipid.dose, /max 12 mL\/kg/);
+  assert.match(allDrugs.find((d) => d.name === "Intralipid 20%")!.dose, /over 1 min/, "v1 text kept verbatim");
   const v1Propofol = allDrugs.find((d) => d.name === "Propofol")!;
   assert.match(
     v1Propofol.dose,

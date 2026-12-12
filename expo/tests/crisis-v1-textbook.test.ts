@@ -31,7 +31,7 @@ test("V-crisis MH: v1 matches Gaba 3e Event 46 and M&M 7e ch 52", () => {
 test("V-crisis LAST: v1 matches Gaba 3e Event 54, M&M 7e ch 16 and Barash 9e Table 22-13", () => {
   const last = steps("last");
   assert.match(last, /1\.5 mL\/kg IV bolus/); // Gaba, M&M; Barash gives 100 mL above 70 kg
-  assert.match(last, /Over 1 minute/); // Gaba; Barash (ASRA advisory) says 2–3 min
+  assert.match(last, /Over 2–3 minutes/); // V-D52a (D-52): ASRA via Barash Table 22-13 and Lee & Sohn 2023; Gaba said 1 min
   assert.match(last, /0\.25 mL\/kg\/min/); // all three
   assert.match(last, /Double infusion rate if unstable/); // Barash 0.5 mL/kg/min
   assert.match(last, /Max total dose: 12 mL\/kg/); // Barash about 12; Gaba and M&M 10 mL/kg

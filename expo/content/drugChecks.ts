@@ -1144,16 +1144,20 @@ drugChecks.push(
   {
     name: "Idarucizumab (Praxbind)",
     checkedOn: ON,
-    sources: ["barash9-ch17"],
+    sources: ["barash9-ch17", "lit-pollack2017"],
     textbook: [
       {
         title: "Use",
         body: "Barash 9e ch 17: a monoclonal antibody FDA-approved to reverse dabigatran (RE-VERSE AD); SCCM and Neurocritical Care Society guidance recommends idarucizumab for dabigatran and prothrombin complex concentrate for the factor Xa inhibitors; dabigatran can also be removed by dialysis. The chapter gives no dose.",
       },
+      {
+        title: "Dose in the trial (V-D52a)",
+        body: "RE-VERSE AD (Pollack, NEJM 2017; 503 patients with major bleeding or an urgent procedure) gave 5 g IV, the v1 dose (Barash 9e names the trial but gives no dose): median reversal of dabigatran 100% within 4 h, median time to the end of bleeding 2.5 h and to the procedure 1.6 h; thrombosis by 90 days in 6–7%.",
+      },
     ],
     corrections: {},
     notVerified: [
-      "Dose 5 g IV (2 × 2.5 g vials within 15 min)",
+      "Given as 2 × 2.5 g vials within 15 min (the trial abstract states 5 g IV only)",
       "Onset and 24 h duration",
       "Hereditary fructose intolerance (sorbitol vehicle)",
       "Hypercoagulable state after reversal",
@@ -1162,8 +1166,12 @@ drugChecks.push(
   {
     name: "Tranexamic Acid (TXA)",
     checkedOn: ON,
-    sources: hem,
+    sources: [...hem, "lit-crash2-2010", "lit-crash2-2011"],
     textbook: [
+      {
+        title: "Trauma regimen (V-D52a)",
+        body: "CRASH-2 (Lancet 2010; 20,211 bleeding trauma patients): 1 g over 10 min, then 1 g over 8 h, lowered all-cause death (14.5% vs 16.0%). Its timing analysis (Lancet 2011): given within 1 h or at 1–3 h it reduced death from bleeding; after 3 h it seemed to raise it. Barash 9e ch 17 cites CRASH-2 without the regimen. Gas adds the 8 h infusion to the v1 trauma dose.",
+      },
       {
         title: "Dose and use",
         body: "M&M 7e ch 22: in cardiac surgery often 10 mg/kg then 1 mg/kg/h, though pharmacokinetic studies suggest larger doses keep effective levels more reliably; does not affect the ACT; allergic reactions rare. M&M ch 51: given prophylactically in cardiac and orthopedic surgery and in trauma resuscitation. Barash 9e ch 17: a lysine analog that blocks plasminogen's lysine binding site; renally excreted; reduces blood loss in cardiac, liver transplant, orthopedic and spine surgery and improves survival after trauma (CRASH-2), traumatic brain injury (CRASH-3) and postpartum hemorrhage (WOMAN) when given early.",
@@ -1173,9 +1181,10 @@ drugChecks.push(
         body: "Barash: no reported increase in thrombosis or renal failure; the only documented adverse effect is seizures at high doses.",
       },
     ],
-    corrections: {},
+    corrections: {
+      dose: "Trauma/MTP: 1 g IV over 10 min (within 3hr), then 1 g over 8 hr; Cardiac surgery: 10–100 mg/kg; Orthopedic: 1–2 g IV",
+    },
     notVerified: [
-      "Trauma regimen 1 g over 10 min within 3 h (CRASH-2 dosing is not stated in the chapters read)",
       "Cardiac range 10–100 mg/kg and orthopedic 1–2 g",
       "Pediatric 10–15 mg/kg",
       "Subarachnoid hemorrhage as a relative contraindication; renal dose reduction (Barash states renal excretion only)",
@@ -1227,7 +1236,7 @@ drugChecks.push(
   {
     name: "Calcium Chloride",
     checkedOn: ON,
-    sources: [...lytes, "mm7-ch52"],
+    sources: [...lytes, "mm7-ch52", "lit-rosenberg2015", "mh"],
     textbook: [
       {
         title: "Dose",
@@ -1236,6 +1245,10 @@ drugChecks.push(
       {
         title: "Malignant hyperthermia",
         body: "M&M 7e ch 52 says IV calcium salts have no useful role in treating MH; v1 lists MH hyperkalemia as a use, as does the v1 MH crisis card (calcium chloride 10 mg/kg, the MHAUS protocol).",
+      },
+      {
+        title: "Gas follows (D-52): calcium for MH hyperkalemia",
+        body: "Kept. Rosenberg's MH review (Orphanet J Rare Dis 2015) says hyperkalemia in MH is treated in the standard way, naming calcium with bicarbonate, glucose and insulin, and hyperventilation; MHAUS and Gaba 3e also list calcium chloride. M&M's view that calcium has no role concerns MH itself, not the hyperkalemia that threatens the heart.",
       },
     ],
     corrections: {},
@@ -1313,17 +1326,21 @@ drugChecks.push(
   {
     name: "Intralipid 20%",
     checkedOn: ON,
-    sources: ["mm7-ch16", "barash9-ch22"],
+    sources: ["mm7-ch16", "barash9-ch22", "lit-leesohn2023"],
     textbook: [
+      {
+        title: "Gas follows (D-52): bolus over 2–3 min, up to about 12 mL/kg",
+        body: "The ASRA regimen, as restated in a 2023 Korean J Anesthesiol review and in Barash 9e Table 22-13: 20% lipid 1.5 mL/kg over 2–3 min, then 0.25 mL/kg/min, raised to 0.5 mL/kg/min if unstable; initial upper limit about 12 mL/kg. v1's 1 min bolus is changed to 2–3 min; its 12 mL/kg maximum is kept (M&M and Gaba give 10 mL/kg).",
+      },
       {
         title: "Dose",
         body: "M&M 7e ch 16: 20% lipid emulsion 1.5 mL/kg bolus, then 0.25 mL/kg/min; more can be given up to 10 mL/kg if cardiac function does not return; use epinephrine in 1 mcg/kg increments. Barash 9e ch 22 (Table 22-13, the ASRA advisory): bolus over 2–3 min (100 mL above 70 kg), infusion 200–250 mL over 15–20 min above 70 kg or 0.25 mL/kg/min below 70 kg; repeat the bolus and raise the infusion to 0.5 mL/kg/min if instability persists; continue at least 10 min after stability; upper limit about 12 mL/kg for initial dosing; start at the first sign of dysrhythmia. The table's printed bolus for patients under 70 kg reads 12 mL/kg, which equals its own upper limit; M&M gives 1.5 mL/kg.",
       },
     ],
-    corrections: {},
+    corrections: {
+      dose: "LAST: 1.5 mL/kg IV bolus over 2–3 min; then 0.25 mL/kg/min; repeat bolus x2 if unstable; max 12 mL/kg",
+    },
     notVerified: [
-      "Bolus over 1 min (Barash: over 2–3 min)",
-      "Maximum 12 mL/kg (M&M: up to 10 mL/kg)",
       "Egg or soy allergy; interference with ECMO",
     ],
   },
