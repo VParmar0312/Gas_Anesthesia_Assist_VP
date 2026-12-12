@@ -133,3 +133,30 @@ test("B-14a: no early prompt or late cold-start relock, and settings auth never 
     await other.authenticate("automatic", unexpected);
   }
 });
+
+test("L-30: a phone with no passcode, after a failed capability query, unlocks instead of staying locked", async () => {
+  const session = new LockSession(true);
+  // The capability query threw, so start() was told the phone can lock.
+  session.start(DEFAULT_LOCK, true);
+  assert.equal(session.snapshot().locked, true);
+  assert.ok(await session.authenticate("automatic", async () => "no-lock"));
+  assert.deepEqual(
+    { ...session.snapshot() },
+    { locked: false, hidden: false, canLock: false, ready: true },
+  );
+  // Leaving and coming back after the timeout does not lock again: there is nothing to check against.
+  session.onAppState("background", DEFAULT_LOCK, 0);
+  session.onAppState("active", DEFAULT_LOCK, 24 * 60 * 60 * 1000);
+  assert.equal(session.snapshot().locked, false);
+  assert.equal(session.snapshot().hidden, false);
+  // Turning the lock off is allowed too.
+  assert.ok(await session.authenticate("settings", async () => "no-lock"));
+});
+
+test("L-30: an ordinary failure still keeps the cases locked", async () => {
+  const session = new LockSession(true);
+  session.start(DEFAULT_LOCK, true);
+  assert.equal(await session.authenticate("unlock", async () => false), false);
+  assert.equal(session.snapshot().locked, true);
+  assert.equal(session.snapshot().canLock, true);
+});

@@ -70,9 +70,14 @@ export class LockSession {
     this.set({ hidden: false, locked: this.state.locked || relock });
   }
 
+  /**
+   * `check` answers true (passed), false (failed or cancelled) or "no-lock": the phone has no passcode, so there is
+   * nothing to check against (L-30). That happens when the capability query at start failed and fell back to locking;
+   * the phone then gets what a phone with no passcode gets at start: no lock.
+   */
   async authenticate(
     purpose: "automatic" | "unlock" | "settings",
-    check: () => Promise<boolean>,
+    check: () => Promise<boolean | "no-lock">,
   ): Promise<boolean> {
     if (!this.state.ready || this.state.hidden || this.asking) return false;
     if (purpose !== "settings") {
@@ -85,7 +90,12 @@ export class LockSession {
     const started = this.backgroundCount;
     this.asking = true;
     try {
-      if (!(await check()) || started !== this.backgroundCount) return false;
+      const result = await check();
+      if (result === "no-lock") {
+        this.set({ canLock: false, locked: false, hidden: false });
+        return true;
+      }
+      if (!result || started !== this.backgroundCount) return false;
       if (purpose !== "settings") this.set({ locked: false });
       return true;
     } finally {

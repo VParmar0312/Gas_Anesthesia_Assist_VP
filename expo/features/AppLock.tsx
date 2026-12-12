@@ -30,14 +30,18 @@ export const useLock = () =>
     session.snapshot,
   );
 
-/** Face ID, Touch ID or the passcode. True when it passed. */
-export async function checkOwner(reason: string): Promise<boolean> {
+// With the passcode fallback on, these mean the phone has nothing to check against. Every other failure stays locked.
+const NO_LOCK = new Set<string>(["passcode_not_set", "not_enrolled"]);
+
+/** Face ID, Touch ID or the passcode. True when it passed; "no-lock" when the phone has no passcode (L-30). */
+export async function checkOwner(reason: string): Promise<boolean | "no-lock"> {
   if (!native) return true;
   const r = await LocalAuthentication.authenticateAsync({
     promptMessage: reason,
     cancelLabel: "Cancel",
     disableDeviceFallback: false,
   }).catch(() => null);
+  if (r && !r.success && NO_LOCK.has(r.error)) return "no-lock";
   return !!r?.success;
 }
 

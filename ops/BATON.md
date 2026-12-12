@@ -17,9 +17,9 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Branch | `claude/kind-galileo-r1lt00`, fast-forwarded to `main` 1f743ec |
 | Last pushed commit | git log -1 origin/claude/kind-galileo-r1lt00 |
 | Last reviewed commit | 1f743ec (B-14a reviewed in run 124: sound; findings L-30, X-13) |
-| Starting checks | 988/988 tests, 15/15 browser tests, 8/8 helper tests; npm audit 9 moderate in the cloud (HANDOFF said 43 from the Mac, X-13) |
-| Row in hand | E-19 procedure primer on the case (closes J-K01, M-05) |
-| Next step | Mark E-19, J-K01 and M-05 done with this commit as evidence; then end-of-run checks and docs |
+| Starting checks | 992/992 tests after run 124 work (988 at pick-up), 15/15 browser tests, 8/8 helper tests; npm audit 9 moderate in the cloud (HANDOFF said 43 from the Mac, X-13) |
+| Row in hand | L-30 app lock on a phone with no passcode |
+| Next step | Mark L-30 done (iPhone check rides on TestFlight row 246); then end-of-run checks and docs |
 | Uncommitted intentions | none |
 | Owner items waiting | Build TestFlight and check Face ID on iPhone. Verify prior gas-dev deployment separately. J-K33a and X-10 remain owner choices. |
 | Do not touch | gas-prod; `apps.acgme.org`; the bundle ID; v1 content without a cited Corrections row |
