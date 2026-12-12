@@ -6,6 +6,7 @@
 import React, { useMemo, useState } from "react";
 import { useRouter } from "expo-router";
 import {
+  Accordion,
   AsyncButton,
   Button,
   Card,
@@ -17,7 +18,17 @@ import {
   Screen,
   Txt,
 } from "../components/ui";
-import { acgmeCaseStore, boardStore, useStore } from "../services/data";
+import {
+  acgmeCaseStore,
+  boardStore,
+  workspaceStore,
+  useStore,
+} from "../services/data";
+import {
+  boardGroups,
+  logFromBoard,
+  moveToPlan,
+} from "../services/boardTransfer";
 import { feel } from "../services/haptics";
 import { checklistsForLabel } from "../content/boardChecklists";
 import { localDate } from "../features/QuickLog";
@@ -32,12 +43,7 @@ import {
   unconfirmedLabels,
 } from "../content/acgme/board";
 import { describeFindings } from "../utils/deidentify";
-import {
-  defaultsFrom,
-  cleanPrivateFields,
-  knownValues,
-  staffNames,
-} from "../content/acgme/quickLog";
+import { defaultsFrom, knownValues } from "../content/acgme/quickLog";
 import {
   AcgmeCase,
   AgeBand,
@@ -52,21 +58,15 @@ const addDays = (d: string, n: number) => {
   return t.toISOString().slice(0, 10);
 };
 
-/** Store a planned case in the log: identifiers cleaned again, the planning note dropped, never twice. */
-async function logPlanned(items: PlannedCase[], cases: AcgmeCase[]) {
-  const now = new Date().toISOString();
-  const clean = items.map((p) => {
-    const c = { ...p.draft } as AcgmeCase;
-    delete c.reconcile;
-    return cleanPrivateFields(c, staffNames(cases, c)).case;
-  });
-  await acgmeCaseStore.update((v) => [
-    ...v,
-    ...clean.filter((c) => !v.some((x) => x.caseId === c.caseId)),
-  ]);
-  const ids = new Set(items.map((p) => p.draft.caseId));
-  await boardStore.update((v) =>
-    v.map((p) => (ids.has(p.draft.caseId) ? { ...p, loggedAt: now } : p)),
+async function logPlanned(items: PlannedCase[]) {
+  const now = new Date();
+  await logFromBoard(
+    boardStore,
+    workspaceStore,
+    acgmeCaseStore,
+    items.map((p) => p.draft.caseId),
+    now,
+    localDate(now),
   );
   feel("caseSaved");
 }
@@ -75,7 +75,11 @@ export default function TonightsBoard() {
   const router = useRouter();
   const today = localDate();
   const { data: cases } = useStore(acgmeCaseStore);
-  const { data: planned, loaded: boardLoaded, error: boardError } = useStore(boardStore);
+  const {
+    data: planned,
+    loaded: boardLoaded,
+    error: boardError,
+  } = useStore(boardStore);
   const attendings = useMemo(
     () => knownValues(cases, "attending", 50),
     [cases],
@@ -86,18 +90,144 @@ export default function TonightsBoard() {
   const [skip, setSkip] = useState<Set<number>>(new Set());
   const [note, setNote] = useState("");
   const date = day === "Tomorrow" ? addDays(today, 1) : today;
-  const open = planned.filter((p) => !p.loggedAt && p.draft.date >= today);
-  const ready = readyToLog(planned, today);
+  const { current, earlier } = boardGroups(planned, today);
+  const workspace = useStore(workspaceStore);
+  const moved = new Set(workspace.data.map((c) => c.draft.caseId));
+  const [writeError, setWriteError] = useState(false);
+  const ready = readyToLog(planned, today).filter(
+    (p) => !moved.has(p.draft.caseId),
+  );
   const removed = lines ? lines.flatMap((l) => l.findings) : [];
 
   const update = (caseId: string, patch: Partial<AcgmeCase>) =>
-    boardStore.update((v) =>
-      v.map((p) =>
-        p.draft.caseId === caseId
-          ? confirmPlanned(p, patch)
-          : p,
-      ),
+    boardStore
+      .update((v) =>
+        v.map((p) =>
+          p.draft.caseId === caseId ? confirmPlanned(p, patch) : p,
+        ),
+      )
+      .then(
+        () => setWriteError(false),
+        () => setWriteError(true),
+      );
+
+  function renderCase(p: PlannedCase) {
+    const c = p.draft;
+    const move = async () => {
+      const id = await moveToPlan(
+        boardStore,
+        workspaceStore,
+        acgmeCaseStore,
+        c.caseId,
+        new Date(),
+      );
+      router.push(`/case/${id}`);
+    };
+    if (moved.has(c.caseId))
+      return (
+        <Card key={c.caseId}>
+          <Txt bold>{c.procedure ?? c.caseId}</Txt>
+          <Txt>
+            This label is already in Plan. Check the saved case before
+            continuing.
+          </Txt>
+          <AsyncButton title="Finish moving to Plan" action={move} />
+        </Card>
+      );
+    const ask = new Set(p.unconfirmed ?? []);
+    const missing = [...caseProblems(c), ...unconfirmedLabels(p)];
+    const procedure = c.kind === "procedure" ? c : null;
+    return (
+      <Card key={c.caseId} tone={missing.length ? undefined : "green"}>
+        <Txt bold>{c.procedure ?? c.caseId}</Txt>
+        <AsyncButton title="Move to Plan" action={move} />
+        <Txt muted size={13}>
+          Continue there with the same date, details and any matching
+          checklists.
+        </Txt>
+        {checklistsForLabel(c.procedure ?? "", 2, procedure?.ageBand).map(
+          (k) => (
+            <Button
+              key={k.setupId}
+              subtle
+              title={`Checklist: ${k.title}`}
+              onPress={() => router.push(`/library/${k.setupId}`)}
+            />
+          ),
+        )}
+        <Txt muted size={13}>
+          {[
+            c.date,
+            ask.has("ageBand") ? null : c.ageBand,
+            c.attending || null,
+            procedure?.category,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </Txt>
+        {procedure ? (
+          <>
+            <TechniqueChips
+              value={procedure.anesthesia}
+              onChange={(anesthesia) => void update(c.caseId, { anesthesia })}
+            />
+            <Choice
+              label="ASA"
+              options={["1", "2", "3", "4", "5", "6"]}
+              value={ask.has("asa") ? "" : String(procedure.asa)}
+              onChange={(v) =>
+                void update(c.caseId, {
+                  asa: Number(v) as 1 | 2 | 3 | 4 | 5 | 6,
+                })
+              }
+            />
+          </>
+        ) : null}
+        {ask.has("ageBand") ? (
+          <Choice
+            label="Age band"
+            options={[...ageBands]}
+            value=""
+            onChange={(v) => void update(c.caseId, { ageBand: v as AgeBand })}
+          />
+        ) : null}
+        {attendings.length && !c.attending ? (
+          <Choice
+            label="Attending"
+            options={attendings}
+            value=""
+            onChange={(v) => void update(c.caseId, { attending: v })}
+          />
+        ) : null}
+        {!attendings.length ? (
+          <Field
+            label="Attending"
+            value={c.attending}
+            onChange={(v) => void update(c.caseId, { attending: v })}
+          />
+        ) : null}
+        <Field
+          label="Site"
+          value={c.site}
+          onChange={(v) => void update(c.caseId, { site: v })}
+        />
+        {missing.length ? (
+          <Txt muted size={13}>{`To set: ${missing.join(", ")}`}</Txt>
+        ) : null}
+        {!missing.length && c.date <= today ? (
+          <AsyncButton title="Log this case" action={() => logPlanned([p])} />
+        ) : null}
+        <AsyncButton
+          title="Remove"
+          action={() =>
+            boardStore.update((v) =>
+              v.filter((x) => x.draft.caseId !== c.caseId),
+            )
+          }
+        />
+      </Card>
     );
+  }
 
   return (
     <Screen
@@ -114,7 +244,7 @@ export default function TonightsBoard() {
           <AsyncButton
             title={`Log all ready (${ready.length})`}
             action={async () => {
-              await logPlanned(ready, cases);
+              await logPlanned(ready);
               setNote(`${ready.length} logged`);
             }}
           />
@@ -212,106 +342,26 @@ export default function TonightsBoard() {
         </>
       )}
 
-      <Heading>{`Planned (${open.length})`}</Heading>
-      {boardLoaded && !boardError && !open.length ? (
+      <Heading>{`Planned (${current.length})`}</Heading>
+      {boardLoaded && !boardError && !current.length && !earlier.length ? (
         <Txt muted>Nothing planned. Paste a board above.</Txt>
       ) : null}
-      {open.map((p) => {
-        const c = p.draft;
-        const ask = new Set(p.unconfirmed ?? []);
-        const missing = [...caseProblems(c), ...unconfirmedLabels(p)];
-        const procedure = c.kind === "procedure" ? c : null;
-        return (
-          <Card key={c.caseId} tone={missing.length ? undefined : "green"}>
-            <Txt bold>{c.procedure ?? c.caseId}</Txt>
-            {checklistsForLabel(c.procedure ?? "", 2, procedure?.ageBand).map((k) => (
-              <Button
-                key={k.setupId}
-                subtle
-                title={`Checklist: ${k.title}`}
-                onPress={() => router.push(`/library/${k.setupId}`)}
-              />
-            ))}
-            <Txt muted size={13}>
-              {[
-                c.date,
-                ask.has("ageBand") ? null : c.ageBand,
-                c.attending || null,
-                procedure?.category,
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            </Txt>
-            {procedure ? (
-              <>
-                <TechniqueChips
-                  value={procedure.anesthesia}
-                  onChange={(anesthesia) =>
-                    void update(c.caseId, { anesthesia })
-                  }
-                />
-                <Choice
-                  label="ASA"
-                  options={["1", "2", "3", "4", "5", "6"]}
-                  value={ask.has("asa") ? "" : String(procedure.asa)}
-                  onChange={(v) =>
-                    void update(c.caseId, {
-                      asa: Number(v) as 1 | 2 | 3 | 4 | 5 | 6,
-                    })
-                  }
-                />
-              </>
-            ) : null}
-            {ask.has("ageBand") ? (
-              <Choice
-                label="Age band"
-                options={[...ageBands]}
-                value=""
-                onChange={(v) =>
-                  void update(c.caseId, { ageBand: v as AgeBand })
-                }
-              />
-            ) : null}
-            {attendings.length && !c.attending ? (
-              <Choice
-                label="Attending"
-                options={attendings}
-                value=""
-                onChange={(v) => void update(c.caseId, { attending: v })}
-              />
-            ) : null}
-            {!attendings.length ? (
-              <Field
-                label="Attending"
-                value={c.attending}
-                onChange={(v) => void update(c.caseId, { attending: v })}
-              />
-            ) : null}
-            <Field
-              label="Site"
-              value={c.site}
-              onChange={(v) => void update(c.caseId, { site: v })}
-            />
-            {missing.length ? (
-              <Txt muted size={13}>{`To set: ${missing.join(", ")}`}</Txt>
-            ) : null}
-            {!missing.length && c.date <= today ? (
-              <AsyncButton
-                title="Log this case"
-                action={() => logPlanned([p], cases)}
-              />
-            ) : null}
-            <AsyncButton
-              title="Remove"
-              action={() =>
-                boardStore.update((v) =>
-                  v.filter((x) => x.draft.caseId !== c.caseId),
-                )
-              }
-            />
-          </Card>
-        );
-      })}
+      {writeError && (
+        <Notice error>
+          Could not save a board detail. Check the saved values before
+          continuing.
+        </Notice>
+      )}
+      {current.map(renderCase)}
+      {earlier.length > 0 && (
+        <Accordion title={`Earlier · ${earlier.length} still on the board`}>
+          <Txt muted>
+            Log these individually on their original dates. Log all ready covers
+            today only.
+          </Txt>
+          {earlier.map(renderCase)}
+        </Accordion>
+      )}
     </Screen>
   );
 }
