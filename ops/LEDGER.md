@@ -16,7 +16,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | B. Baseline, design system and UI/UX | 70 | 90 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 12 | 41 | In progress; 1 blocked |
 | D. Case log and ACGME filing | 57 | 63 | In progress; 1 blocked |
-| E. Paste-to-plan | 49 | 70 | In progress; 2 blocked |
+| E. Paste-to-plan | 50 | 70 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
 | G. Calculators | 44 | 46 | In progress; 1 blocked |
 | H. Regional anesthesia atlas | 42 | 52 | In progress |
@@ -425,7 +425,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | E-20 Curated society guideline index | todo |  | Guideline, body, year, URL; link check test |
 | E-21 Output 6: live literature (PubMed) through the proxy | todo |  | 2–5 items with real links; failure says so |
 | E-22 Citation validity test | todo |  | Every PMID resolves; no invented citation (100%) |
-| E-23 "About this result" sheet | todo |  | Model, prompt version, measured accuracy, date (REGULATORY §3); D-51: one tap away, not on the main screens |
+| E-23 "About this result" sheet | done | expo/features/ResultDetails.tsx, tests/case-build-call.test.ts, tests/plan-golden.test.ts, scripts/shift-audit.js | Model, prompt version, measured accuracy, date (REGULATORY §3); D-51: one tap away, not on the main screens Tested old and current cases. Only recognized server IDs retained. Golden set reports on-device agreement. E-23a tracks direct measurements of the deployed model. |
 | E-23a Measure field agreement on the exact deployed case builder and publish matching scores | todo |  | Extend E-23 after owner confirms the dev deployment and authorizes live evaluation. Tie the result to model, prompt fingerprint and local rules revision. Never transfer scores from a different build. |
 | E-24 Accuracy report and release threshold | todo |  | GAS2-07: thresholds per field 91st run, 8 Dec 2026: unblocked by D-52 (owner: build the recommendation, keep the item on the review list). Working thresholds are the ones proposed in GAS2-07 (de-identification recall ≥ 99%, 100% for MRN and DOB; extraction ≥ 95% per ACGME field, ≥ 90% other fields; citation validity 100%). |
 | E-25 Offline behavior | done | commit 58a199b; withPending, buildPending in expo/content/caseWorkspace.ts; retryPendingBuilds in expo/services/caseBuild.ts; expo/features/PendingBuilds.tsx; tests/pending-build.test.ts (2) | Rules outputs offline; model and literature queue Rules outputs never needed the network (E-06, E-14, E-16, E-17, E-18 all on the device). The model output now queues: offline or server error keeps the request on the case with one note, retried on open and foreground (once a minute, 5 cases a run, only with consent and sign-in), given up with a note after 5 tries or 7 days. Literature (E-21) is not built; it should use the same queue. Not run on a phone: TestFlight row 210 (airplane mode). |

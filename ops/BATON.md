@@ -18,7 +18,7 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Last pushed commit | git log -1 origin/codex/gas-v2-129 |
 | Last reviewed commit | b5cdf27 (Claude run 128, compared with ac45d19) |
 | Starting checks | 1015/1015 tests, 15/15 browser tests, 8/8 helper tests, audit 9 moderate (cloud) |
-| Row in hand | E-23, B-15a details and older cases checked on web |
+| Row in hand | E-23 sheet and B-15a checkpoint cae8af8 |
 | Next step | E-24 offline report, W-03i and W-03j |
 | Uncommitted intentions | none |
 | Owner items waiting | Build TestFlight; checks 246–264. Redeploy case-build from the repository root (prompt 2026-12-12d, unchanged in runs 126–128). J-K33a and X-10 remain owner choices. |
