@@ -12,14 +12,14 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | nobody (Claude Code ended run 128) |
+| Held by | Codex, run 129 |
 | Updated | 2026-12-12 |
-| Branch | `claude/kind-galileo-r1lt00`; `main` fast-forwarded to it at the end of run 128 |
-| Last pushed commit | git log -1 origin/claude/kind-galileo-r1lt00 |
-| Last reviewed commit | ac45d19 (run 127 is this same model; no other model committed since) |
+| Branch | codex/gas-v2-129 (from b5cdf27) |
+| Last pushed commit | git log -1 origin/codex/gas-v2-129 |
+| Last reviewed commit | b5cdf27 (Claude run 128, compared with ac45d19) |
 | Starting checks | 1015/1015 tests, 15/15 browser tests, 8/8 helper tests, audit 9 moderate (cloud) |
-| Row in hand | none |
-| Next step | B-15 component library with Y-11b (needs a phone); cloud-buildable: V-D52d (local anesthetic maximums, drips, MAC), V-D52e–i in order; V-D52j and V-D52m in the research environment; then Phase J textbook rows |
+| Row in hand | X-14 |
+| Next step | Y-16 storyboard, then V2 saves, filing and atlas |
 | Uncommitted intentions | none |
 | Owner items waiting | Build TestFlight; checks 246–264. Redeploy case-build from the repository root (prompt 2026-12-12d, unchanged in runs 126–128). J-K33a and X-10 remain owner choices. |
 | Do not touch | gas-prod; `apps.acgme.org`; the bundle ID; v1 content without a cited Corrections row |
