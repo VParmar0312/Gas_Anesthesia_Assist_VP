@@ -15,9 +15,9 @@ import {
   Choice,
   Field,
   Notice,
-  ScreenFooter,
   Txt,
 } from "../components/ui";
+import { CaseEditorSheet } from "./CaseEditorSheet";
 import { Panel } from "../components/ui/clinical";
 import {
   acgmeCaseStore,
@@ -95,8 +95,11 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
   const [draft, setDraft] = useState<AcgmeCase | null>(null);
   // Decide where the two fields live once per draft. Moving a focused input
   // under Change details after its first character drops the rest of the name.
+  const writing = useRef(false);
+  const [dirty, setDirty] = useState(false);
   const [teamOnCard, setTeamOnCard] = useState(false);
   const begin = useCallback((next: AcgmeCase) => {
+    setDirty(false);
     setTeamOnCard(!next.site.trim() || !next.attending.trim());
     setDraft(next);
   }, []);
@@ -150,8 +153,11 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
       begin(draftFromTemplate(t, defaultsFrom(cases, today)));
     }
   }, [begin, template, loaded, own.loaded, own.data, cases, today]);
-  const set = (patch: Partial<AcgmeCase>) =>
+  const set = (patch: Partial<AcgmeCase>) => {
+    if (writing.current) return;
+    setDirty(true);
     setDraft((d) => (d ? ({ ...d, ...patch } as AcgmeCase) : d));
+  };
 
   const older = useStore(caseStore);
   const [note, setNote] = useState("");
@@ -166,7 +172,6 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
   const toMigrate = older.loaded ? unmigrated(older.data, cases) : [];
   const toConfirm = cases.filter((c) => (c.reconcile ?? []).length > 0);
   // A second press can arrive before React paints the disabled button.
-  const writing = useRef(false);
   const [busy, setBusy] = useState(false);
   const write = async (action: () => Promise<void>) => {
     if (writing.current) return;
@@ -246,7 +251,7 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
       tone="green"
       icon="check"
     >
-      {(error || failure) && (
+      {!draft && (error || failure) && (
         <Notice error appear>
           {error || failure}
         </Notice>
@@ -388,12 +393,54 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
         </>
       )}
       {draft && (
-        <View style={{ gap: 8 }} accessibilityLabel="Confirm case">
+        <CaseEditorSheet
+          key={draft.caseId}
+          title={editing ? "Review saved case" : "Confirm case"}
+          busy={busy}
+          dirty={dirty}
+          onCancel={() => {
+            if (writing.current) return;
+            setDraft(null);
+            setEditing(null);
+            setFailure("");
+          }}
+          actions={
+            <>
+              {(error || failure) && (
+                <Notice error appear>
+                  {error || failure}
+                </Notice>
+              )}
+              <View accessibilityLiveRegion="polite">
+                <Txt bold size={15}>
+                  {requiredStatus(draft)}
+                </Txt>
+              </View>
+              {!editing && !canSave(draft) ? (
+                <Button
+                  title="Save and finish later"
+                  subtle
+                  disabled={busy}
+                  onPress={() => void write(() => save(true))}
+                />
+              ) : (
+                <Button
+                  title="Save case"
+                  disabled={busy || !canSave(draft)}
+                  onPress={() => void write(() => save())}
+                />
+              )}
+            </>
+          }
+        >
           <Txt
-            bold
+            muted
+            size={13}
           >{`${draft.caseId} · ${draft.date} · year ${draft.yearInProgram}`}</Txt>
-          <Txt>{summary(draft)}</Txt>
-          <Txt>{`${draft.site || "Site not set"} · ${draft.attending || "Attending not set"}`}</Txt>
+          <Txt bold>{summary(draft)}</Txt>
+          {!teamOnCard && (
+            <Txt>{`${draft.site || "Site not set"} · ${draft.attending || "Attending not set"}`}</Txt>
+          )}
           {(draft.reconcile ?? []).length > 0 && (
             <Notice>{`From your older log. Please check: ${(draft.reconcile ?? []).join("; ")}. Saving confirms these.`}</Notice>
           )}
@@ -406,15 +453,6 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
               <Notice>{`Possible patient identifiers in the private label or note (${describeFindings(check.findings)}). Saving replaces them: ${[check.case.procedure, check.case.note].filter(Boolean).join(" · ")}`}</Notice>
             ) : null;
           })()}
-          {acgme && (
-            <>
-              <Txt bold>Counts toward</Txt>
-              <Txt muted>
-                {countsToward(draft).join("; ") ||
-                  "No ACGME minimum (still logged)"}
-              </Txt>
-            </>
-          )}
           {teamOnCard && (
             <>
               {knownValues(cases, "site").length > 0 && (
@@ -445,6 +483,15 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
                 value={draft.attending}
                 onChange={(v) => set({ attending: v })}
               />
+            </>
+          )}
+          {acgme && (
+            <>
+              <Txt bold>Counts toward</Txt>
+              <Txt muted>
+                {countsToward(draft).join("; ") ||
+                  "No ACGME minimum (still logged)"}
+              </Txt>
             </>
           )}
           <Choice
@@ -602,34 +649,7 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
               </>
             )}
           </Accordion>
-          {/* W-09a: what is still owed and Save stay pinned below the screen while the chips scroll. */}
-          <ScreenFooter>
-            <Txt bold>{requiredStatus(draft)}</Txt>
-            <Button
-              title="Save case"
-              disabled={busy || !canSave(draft)}
-              onPress={() => void write(() => save())}
-            />
-          </ScreenFooter>
-          {!editing && !canSave(draft) && (
-            <Button
-              title="Save and finish later"
-              subtle
-              disabled={busy}
-              onPress={() => void write(() => save(true))}
-            />
-          )}
-          <Button
-            title="Cancel"
-            disabled={busy}
-            subtle
-            onPress={() => {
-              setDraft(null);
-              setEditing(null);
-              setFailure("");
-            }}
-          />
-        </View>
+        </CaseEditorSheet>
       )}
     </Panel>
   );

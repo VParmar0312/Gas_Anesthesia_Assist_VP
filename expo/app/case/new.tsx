@@ -3,8 +3,10 @@
  * pre-chart, a log template or one of My checklists. Text is read on this phone (identifiers dropped, D-07) and every
  * matched setup adds its checklist. Later details enrich the same case (W-04, on the case screen).
  */
-import React, { useRef, useState } from "react";
-import { useRouter } from "expo-router";
+import React, { useEffect, useRef, useState } from "react";
+import CaseDateBanner from "../../components/ui/CaseDateBanner";
+import { CaseEditorSheet } from "../../features/CaseEditorSheet";
+import { useIsFocused, useRouter } from "expo-router";
 import {
   AsyncButton,
   Button,
@@ -12,7 +14,6 @@ import {
   Field,
   Heading,
   Notice,
-  Screen,
   Txt,
 } from "../../components/ui";
 import {
@@ -84,9 +85,15 @@ export default function NewCase() {
       throw error;
     }
   };
+  const focused = useIsFocused();
+  const [destination, setDestination] = useState<string>();
+  // Never replace a crisis screen if storage settles after leaving the form.
+  useEffect(() => {
+    if (focused && destination) router.replace(`/case/${destination}`);
+  }, [destination, focused, router]);
   const keep = async (c: GasCase) => {
     await workspaceStore.update((v) => [c, ...v]);
-    router.replace(`/case/${c.id}`);
+    setDestination(c.id);
   };
   const staff = [
     ...staffNames(cases, undefined),
@@ -107,10 +114,16 @@ export default function NewCase() {
     );
   const templates: Template[] = [...saved, ...starterTemplates];
   return (
-    <Screen
+    <CaseEditorSheet
       title="Start a case"
-      subtitle="One detail is enough; add the rest later"
-      back
+      banner={<CaseDateBanner date={date} />}
+      busy={busy}
+      dirty={!!text.trim() || when !== "Tomorrow"}
+      onCancel={() => {
+        if (starting.current) return;
+        if (router.canGoBack()) router.back();
+        else router.replace("/(tabs)/plan");
+      }}
     >
       {note ? <Notice>{note}</Notice> : null}
       <Field
@@ -119,9 +132,8 @@ export default function NewCase() {
         onChange={setText}
       />
       <Txt muted size={13}>
-        For example “lap chole”, “0730 TKA spinal Dr. Okafor” or “repeat
-        C-section”. Leave out patient names and numbers; anything that looks
-        like one is removed on this phone.
+        One detail is enough, like “lap chole” or “0730 TKA spinal”. Leave out
+        patient names and identifiers.
       </Txt>
       <Choice
         label="When"
@@ -220,6 +232,6 @@ export default function NewCase() {
           }
         />
       ))}
-    </Screen>
+    </CaseEditorSheet>
   );
 }

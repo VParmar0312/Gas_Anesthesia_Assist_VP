@@ -35,6 +35,7 @@ import {
   symbols,
   type SymbolName,
 } from "../components/ui/clinical";
+import { CaseEditorSheet } from "../features/CaseEditorSheet";
 import { InfoSheet } from "../components/ui/InfoSheet";
 import AdaptiveSlider from "../components/ui/AdaptiveSlider";
 import { radius, typeScale, type Tone, type TypeStyle } from "../constants/theme";
@@ -46,6 +47,8 @@ const noop = () => {};
 
 export default function Catalogue() {
   const t = useTheme();
+  const [editor,setEditor] = useState(false);
+  const [sample,setSample] = useState("");
   const [choice, setChoice] = useState("first");
   const [checked, setChecked] = useState(true);
   const [text, setText] = useState("");
@@ -201,6 +204,14 @@ export default function Catalogue() {
       })}
 
       <Heading>Containers</Heading>
+      <Button title="Try the case editor" subtle onPress={() => { setSample(""); setEditor(true); }} />
+      {editor && (
+        <CaseEditorSheet title="Sample editor" dirty={!!sample} onCancel={() => setEditor(false)}
+          actions={<Button title="Done" onPress={() => setEditor(false)} />}>
+          <Field label="Example" value={sample} onChange={setSample} />
+          <Txt muted>This example stays on this screen. Closing it saves nothing.</Txt>
+        </CaseEditorSheet>
+      )}
       <InfoSheet title="View details">
         <Txt>Details open over the current page. Tap Done to return to the same place.</Txt>
       </InfoSheet>

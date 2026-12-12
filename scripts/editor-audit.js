@@ -96,6 +96,106 @@ async function start(browser) {
   await page.close();
 }
 
+async function inspectDialog(page, name) {
+  const dialog = page.getByRole("dialog", { name, exact: true });
+  await dialog.waitFor();
+  const targets = await dialog.evaluate((el) =>
+    Array.from(el.querySelectorAll('[role="button"],input,textarea'))
+      .filter(
+        (x) =>
+          x.getBoundingClientRect().height &&
+          (x.getBoundingClientRect().height < 44 ||
+            x.getBoundingClientRect().width < 44),
+      )
+      .map((x) => x.innerText || x.getAttribute("aria-label")),
+  );
+  assert.deepEqual(targets, [], "undersized controls");
+  await page.addScriptTag({
+    path: require.resolve("../expo/node_modules/axe-core/axe.min.js"),
+  });
+  const issues = await page.evaluate(async () => {
+    const axeReport = await window.axe.run('[role="dialog"]', {
+      runOnly: {
+        type: "tag",
+        values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"],
+      },
+    });
+    return axeReport.violations.map((v) => [v.id, v.nodes.length]);
+  });
+  assert.deepEqual(issues, [], name + " accessibility");
+  return dialog;
+}
+
+async function interaction(browser) {
+  const { page, errors, go, tap, text } = await offlinePage(browser);
+  await go("/log");
+  await tap("Labor epidural");
+  const dialog = await inspectDialog(page, "Confirm case");
+  const site = dialog.getByLabel("Site (as on your ACGME list)");
+  const footer = dialog.getByRole("button", { name: "Save and finish later" });
+  const before = (await site.boundingBox()).y;
+  await tap("Expand");
+  await text("Shrink").waitFor();
+  assert.ok((await site.boundingBox()).y < before);
+  await site.pressSequentially("Main OR");
+  await page.keyboard.press("Escape");
+  await text("Discard your changes?").waitFor();
+  await tap("Keep editing");
+  assert.equal(await site.inputValue(), "Main OR");
+  await dialog.getByRole("button", { name: /Change details/ }).click();
+  await dialog.getByLabel(/Private note/).fill("Example");
+  const box = await footer.boundingBox();
+  assert.ok(
+    box.y >= 0 && box.y + box.height <= 667,
+    "save control visible during editing",
+  );
+  await page.setViewportSize({ width: 667, height: 320 });
+  // The action moves from the pinned area into the scroll content after layout.
+  await dialog
+    .getByRole("button", { name: "Shrink", exact: true })
+    .waitFor({ state: "detached" });
+  await footer.scrollIntoViewIfNeeded();
+  assert.equal(await site.inputValue(), "Main OR");
+  assert.equal(await dialog.getByLabel(/Private note/).inputValue(), "Example");
+  await tap("Cancel");
+  await tap("Discard");
+  await dialog.waitFor({ state: "hidden" });
+  assert.equal((await rows(page, logKey)).length, 0);
+
+  await page.setViewportSize({ width: 393, height: 852 });
+  await go("/case/new");
+  const start = await inspectDialog(page, "Start a case");
+  const date = async () =>
+    text("CASE DATE").evaluate((el) => el.parentElement.innerText);
+  const tomorrow = await date();
+  await start.getByRole("button", { name: "When: Today" }).click();
+  assert.notEqual(await date(), tomorrow);
+  const field = start.getByLabel("Case, board line or attending");
+  await field.pressSequentially("TKA");
+  await start.getByRole("button", { name: "Crisis", exact: true }).click();
+  await page
+    .getByLabel("MH, crisis: Malignant hyperthermia", { exact: false })
+    .first()
+    .waitFor();
+  await start.waitFor({ state: "hidden" });
+  assert.equal((await rows(page, plansKey)).length, 0);
+  await page.goBack();
+  await start.waitFor();
+  assert.equal(await field.inputValue(), "TKA");
+  await tap("Cancel");
+  await tap("Discard");
+  await start.waitFor({ state: "hidden" });
+  assert.equal((await rows(page, plansKey)).length, 0);
+
+  await go("/catalogue");
+  await tap("Try the case editor");
+  const sample = await inspectDialog(page, "Sample editor");
+  await sample.getByRole("button", { name: "Done", exact: true }).click();
+  await sample.waitFor({ state: "hidden" });
+  assert.deepEqual(errors, []);
+  await page.close();
+}
+
 (async () => {
   const browser = await chromium.launch();
   try {
@@ -107,6 +207,10 @@ async function start(browser) {
     await start(browser);
     console.log(
       "Start: refused write, retry, double tap and simultaneous template",
+    );
+    await interaction(browser);
+    console.log(
+      "Editors: accessible dialogs, height, typing, keyboard escape, rotation, discard, date, Crisis return and catalogue",
     );
   } finally {
     await browser.close();

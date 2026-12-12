@@ -18,8 +18,8 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Last pushed commit | git log -1 origin/codex/gas-v2-130 |
 | Last reviewed commit | b5cdf27 (Claude run 128. Codex continuing from fe2e5dc) |
 | Starting checks | 1053/1053 tests, 15/15 mock browser tests, 8/8 helper tests, audit 9 moderate in cloud |
-| Row in hand | D-08b and W-03k. First-save typing and double taps fixed. |
-| Next step | B-15b and Y-11b1. Shared case editor with an explicit exit, keyboard handling, crisis and lock behavior. |
+| Row in hand | B-15b, Y-11b1–3. Adaptive editors in Start and Quick Log. 56 targeted tests. |
+| Next step | W-09b same shortcuts in one session and B-14b modal privacy. B-15 and Y-11b still need a phone. |
 | Uncommitted intentions | none |
 | Owner items waiting | Signed build checks 265–275 plus 246–264 if skipped. Verify gas-dev prompt case-build-2026-12-12d. J-K33a, X-10, Y-16 and X-14 retain their defaults. |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
