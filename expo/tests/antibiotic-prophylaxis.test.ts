@@ -8,6 +8,7 @@ import { sources } from "../content/sources";
 import { bodyLines, words, WORD_LIMIT } from "../content/bodyLines";
 import { searchEntries } from "../services/search";
 import { findIdentifiers } from "../utils/deidentify";
+import { ANTIBIOTIC_PROCEDURES } from "../content/appstore/calculators.v1";
 
 test("J-K51: the antibiotic prophylaxis page is cited, linked and findable", () => {
   for (const id of e.sources) assert.ok(sources[id], id);
@@ -64,8 +65,7 @@ test("J-K51: cefazolin doses in the case setups and checklists are inventoried",
     .map((f) => readFileSync(join(__dirname, "..", f), "utf8"))
     .join("\n");
   const counts: Record<string, number> = {};
-  const re =
-    /cefazolin\)?,?\s*\(?(\d[\d.,–-]*\s*(?:g|mg\/kg|mg))\b/gi;
+  const re = /cefazolin\)?,?\s*\(?(\d[\d.,–-]*\s*(?:g|mg\/kg|mg))\b/gi;
   for (const m of text.matchAll(re)) counts[m[1]] = (counts[m[1]] ?? 0) + 1;
   const asGuideline = ["2 g", "3 g", "2–3 g"];
   const adultAgree = asGuideline.reduce((n, k) => n + (counts[k] ?? 0), 0);
@@ -84,4 +84,19 @@ test("J-K51: cefazolin doses in the case setups and checklists are inventoried",
       "50–100 mg": 3, // subconjunctival (eye), not IV
     },
   );
+});
+
+// V-calc (run 126): the v1 antibiotic calculator's allergy alternatives use the ASHP 2013 prophylaxis doses
+// (Stoelting 6e Table 41.1): clindamycin 900 mg (was 600 mg) and gentamicin 5 mg/kg once (was 1.5 mg/kg in three
+// rows). Logged in the ledger's Corrections table.
+test("V-calc: v1 antibiotic alternatives carry ASHP 2013 clindamycin and gentamicin doses", () => {
+  const alts = ANTIBIOTIC_PROCEDURES.map((p) => p.altPCN).join("\n");
+  assert.doesNotMatch(alts, /Clindamycin 600 mg/);
+  assert.doesNotMatch(alts, /Gentamicin 1\.5 mg\/kg/);
+  assert.equal(alts.match(/Clindamycin 900 mg IV/g)?.length, 5);
+  assert.equal(alts.match(/Gentamicin 5 mg\/kg/g)?.length, 5);
+  for (const p of ANTIBIOTIC_PROCEDURES.filter(
+    (x) => x.firstLine === "Cefazolin",
+  ))
+    assert.match(p.dose, /2 g IV \(<120 kg\); 3 g IV \(≥120 kg\)/, p.label);
 });

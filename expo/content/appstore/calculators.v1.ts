@@ -116,16 +116,16 @@ export const VASOACTIVE_DRUGS: VasoactiveV1[] = [
 ];
 
 export const ANTIBIOTIC_PROCEDURES: { label: string; firstLine: string; dose: string; altPCN: string; redosing: string; timing: string }[] = [
-  { label: 'General / Incision (default)', firstLine: 'Cefazolin', dose: '2 g IV (<120 kg); 3 g IV (≥120 kg)', altPCN: 'Clindamycin 600 mg IV or Vancomycin 15 mg/kg IV', redosing: 'q4h (cefazolin); Vanco infusion start 60–120 min pre-incision', timing: 'Within 60 min before incision' },
-  { label: 'Cardiac / Open Heart', firstLine: 'Cefazolin', dose: '2 g IV (<120 kg); 3 g IV (≥120 kg)', altPCN: 'Vancomycin 15 mg/kg IV + Gentamicin 1.5 mg/kg', redosing: 'q4h (cefazolin); Vanco pre-CPB only', timing: 'Within 60 min before incision; before CPB' },
-  { label: 'Colorectal / Bowel', firstLine: 'Cefoxitin', dose: '2 g IV', altPCN: 'Clindamycin 600 mg IV + Gentamicin 5 mg/kg', redosing: 'q2h (cefoxitin); single dose adequate for most cases', timing: 'Within 60 min before incision' },
+  { label: 'General / Incision (default)', firstLine: 'Cefazolin', dose: '2 g IV (<120 kg); 3 g IV (≥120 kg)', altPCN: 'Clindamycin 900 mg IV or Vancomycin 15 mg/kg IV', redosing: 'q4h (cefazolin); Vanco infusion start 60–120 min pre-incision', timing: 'Within 60 min before incision' },
+  { label: 'Cardiac / Open Heart', firstLine: 'Cefazolin', dose: '2 g IV (<120 kg); 3 g IV (≥120 kg)', altPCN: 'Vancomycin 15 mg/kg IV + Gentamicin 5 mg/kg', redosing: 'q4h (cefazolin); Vanco pre-CPB only', timing: 'Within 60 min before incision; before CPB' },
+  { label: 'Colorectal / Bowel', firstLine: 'Cefoxitin', dose: '2 g IV', altPCN: 'Clindamycin 900 mg IV + Gentamicin 5 mg/kg', redosing: 'q2h (cefoxitin); single dose adequate for most cases', timing: 'Within 60 min before incision' },
   { label: 'Hip / Knee Arthroplasty', firstLine: 'Cefazolin', dose: '2 g IV (<120 kg); 3 g IV (≥120 kg)', altPCN: 'Vancomycin 15 mg/kg IV', redosing: 'q4h (cefazolin); Vanco pre-tourniquet if used', timing: 'Within 60 min before incision' },
   { label: 'Neurosurgery / Craniotomy', firstLine: 'Cefazolin', dose: '2 g IV (<120 kg); 3 g IV (≥120 kg)', altPCN: 'Vancomycin 15 mg/kg IV', redosing: 'q4h (cefazolin)', timing: 'Within 60 min before incision' },
   { label: 'Vascular (Arterial)', firstLine: 'Cefazolin', dose: '2 g IV (<120 kg); 3 g IV (≥120 kg)', altPCN: 'Vancomycin 15 mg/kg IV', redosing: 'q4h (cefazolin); Vanco single dose', timing: 'Within 60 min before incision' },
-  { label: 'Cesarean Section', firstLine: 'Cefazolin', dose: '2 g IV (<120 kg); 3 g IV (≥120 kg)', altPCN: 'Clindamycin 600 mg IV + Gentamicin 1.5 mg/kg', redosing: 'Single dose (most cases); q4h if prolonged', timing: 'Before skin incision (NOT at cord clamp per ACOG 2018)' },
-  { label: 'Appendectomy', firstLine: 'Cefoxitin', dose: '2 g IV', altPCN: 'Clindamycin 600 mg IV + Gentamicin 5 mg/kg', redosing: 'q2h or single dose if uncomplicated', timing: 'Within 60 min before incision' },
+  { label: 'Cesarean Section', firstLine: 'Cefazolin', dose: '2 g IV (<120 kg); 3 g IV (≥120 kg)', altPCN: 'Clindamycin 900 mg IV + Gentamicin 5 mg/kg', redosing: 'Single dose (most cases); q4h if prolonged', timing: 'Before skin incision (NOT at cord clamp per ACOG 2018)' },
+  { label: 'Appendectomy', firstLine: 'Cefoxitin', dose: '2 g IV', altPCN: 'Clindamycin 900 mg IV + Gentamicin 5 mg/kg', redosing: 'q2h or single dose if uncomplicated', timing: 'Within 60 min before incision' },
   { label: 'Urologic (No Bowel Prep)', firstLine: 'Cefazolin', dose: '2 g IV (<120 kg); 3 g IV (≥120 kg)', altPCN: 'Trimethoprim-sulfamethoxazole or Fluoroquinolone', redosing: 'q4h (cefazolin)', timing: 'Within 60 min before incision' },
-  { label: 'Head & Neck (Clean-Contaminated)', firstLine: 'Ampicillin-sulbactam', dose: '3 g IV', altPCN: 'Clindamycin 600 mg IV + Gentamicin 1.5 mg/kg', redosing: 'q2h (amp-sulbactam)', timing: 'Within 60 min before incision' },
+  { label: 'Head & Neck (Clean-Contaminated)', firstLine: 'Ampicillin-sulbactam', dose: '3 g IV', altPCN: 'Clindamycin 900 mg IV + Gentamicin 5 mg/kg', redosing: 'q2h (amp-sulbactam)', timing: 'Within 60 min before incision' },
 ];
 
 export const OPIOID_EQUIANALGESIC = [
