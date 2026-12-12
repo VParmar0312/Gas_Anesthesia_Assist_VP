@@ -1,9 +1,8 @@
 /** From expo: node --import tsx scripts/measureAtlas.ts [--write] */
 import { readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
 import { chromium } from "playwright";
 import { blockImageFiles } from "../content/blockImages";
-import { inventory, inventoryPath } from "./atlasInventory";
+import { inventory, inventoryPath, readAtlasFile } from "./atlasInventory";
 
 async function main() {
   const browser = await chromium.launch();
@@ -11,7 +10,7 @@ async function main() {
     const page = await browser.newPage({ offline: true });
     const dimensions = new Map<string, string>();
     for (const { file } of blockImageFiles) {
-      const bytes = readFileSync(join(__dirname, "..", file));
+      const bytes = readAtlasFile(file);
       const size = await page.evaluate(
         async (url) => {
           const img = new Image();

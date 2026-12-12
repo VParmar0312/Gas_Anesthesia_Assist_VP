@@ -48,3 +48,21 @@ Gas's own app icons are listed in `APP_ICON_FILES` and need no record.
 ### Verify bundled stills offline
 
 From `expo/` with Playwright Chromium installed run `node --import tsx scripts/measureAtlas.ts`. The browser decodes local bytes offline. It compares intrinsic dimensions, SHA-256, byte sizes, display roles, pairings, links and rights with [the inventory](../audits/atlas.tsv). The report is review evidence outside the app. Only after inspecting intentional asset or credit changes, regenerate with `--write`, review the TSV diff and run `npm run check`. The normal tests check the pinned bytes against both the catalog and the Metro aspect ratios without a browser. A matching hash carries no clinical or legal approval.
+
+### Check a candidate before adding it to Git
+
+H-35b checks only the container of an independently de-identified **distribution copy** on the owner's machine. Keep the original and permission records outside the repository. From `expo/`, use a local copy with a neutral filename.
+
+```sh
+node --import tsx scripts/checkAtlasExport.ts < /path/to/distribution-copy.jpg
+```
+
+The command reads standard input locally and reports no filename or metadata values. It accepts baseline or progressive JPEG with an optional thumbnail-free JFIF header, or PNG with only layout, palette, transparency, image data and end chunks. It rejects application metadata, comments, extra headers and trailing bytes. If it fails, inspect the source locally and export a new copy from the permitted master. Verify color, side and marker orientation after conversion. Never strip metadata from a master to pass a check.
+
+The inventory and offline decoder use the same checks. Only listed regular files belong under `assets/images/regional`. This check cannot establish consent, copyright, clinical accuracy, image registration or absence of identifying pixels. Keep the visual and source review above even when the container passes.
+
+### Original interface artwork
+
+| Work | Author and licence | Source and use |
+|---|---|---|
+| Calendar and checklist | Gas, Original (Gas) | [CaseDateBanner.tsx](../../expo/components/ui/CaseDateBanner.tsx), drawn in SVG for Start a case. Decorative. No scan or third-party artwork. |
