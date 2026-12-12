@@ -8,6 +8,8 @@ import { useLegacyStyles, LegacyColors } from '@/components/ui/legacyPalette';
 import { resolveV1Color } from '@/constants/legacyPalette';
 import { crisisProtocols } from '@/content/appstore/crisisProtocols.v1';
 import { dantroleneV1 } from '@/utils/calculatorsV1';
+import { CitationPanel } from '@/components/ui';
+import { crisisV1Sources } from '@/content/crisisV1Sources';
 
 export default function ProtocolDetailScreen() {
   const { Colors, styles } = useLegacyStyles(makeStyles);
@@ -149,6 +151,9 @@ export default function ProtocolDetailScreen() {
             </Pressable>
           );
         })}
+
+        {/* V-D52l: what these steps were checked against; collapsed, so the steps stay first. */}
+        <CitationPanel ids={crisisV1Sources[protocol.id] ?? []} />
 
         <View style={styles.bottomSpacer} />
       </ScrollView>

@@ -3315,17 +3315,6 @@ sources["lit-pollack2017"] = {
     "Idarucizumab 5 g IV reversed dabigatran (median 100% within 4 h); thrombosis by 90 days 6.3–7.4% (V-D52a)",
 };
 
-sources["lit-das2015"] = {
-  id: "lit-das2015",
-  title:
-    "Frerk C, Mitchell VS, McNarry AF, et al. Difficult Airway Society 2015 guidelines for management of unanticipated difficult intubation in adults. Br J Anaesth 2015;115(6):827–848. PMID 26556848",
-  version: "DAS 2015 guideline; full text read in PMC (PMC4650961) 12 Dec 2026",
-  url: "https://doi.org/10.1093/bja/aev371",
-  checked: "2026-12-12",
-  scope:
-    "At most three intubation attempts, a fourth by a more experienced colleague; scalpel-bougie-tube front-of-neck access with a number 10 blade and a 6.0 mm cuffed tube (V-D52c)",
-};
-
 sources["lit-laan2016"] = {
   id: "lit-laan2016",
   title:
