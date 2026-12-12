@@ -10,6 +10,7 @@ import { localProducts } from "../utils/localAnesthetic";
 import { anticoagulantTable } from "./anticoagulants";
 import { labGroups } from "./labs";
 import { crises } from "./crises";
+import { prophylaxisAgents } from "./antibioticProphylaxis";
 
 export type CheatRow = { label: string; value: string; link?: string };
 export type CheatSheet = {
@@ -107,6 +108,24 @@ export function buildCheatSheets(crisisTitles: CrisisTitle[]): CheatSheet[] {
         label: name,
         value: `${p.mgPerKg} mg/kg; maximum single dose ${p.capMg} mg`,
         link: "local-max",
+      })),
+    },
+    {
+      id: "cheat-antibiotics",
+      title: "Cheat sheet: antibiotic prophylaxis doses",
+      summary: `${prophylaxisAgents.length} agents: adult and pediatric dose, redosing interval (ASHP 2013)`,
+      aliases: [
+        "antibiotic doses",
+        "cefazolin",
+        "redosing",
+        "surgical prophylaxis",
+      ],
+      sources: ["stoelting6-ch41"],
+      note: "Doses and redosing intervals from the 2013 ASHP/IDSA/SIS/SHEA guideline as reproduced in Stoelting 6e Table 41.1. Children never get more than the adult dose. Count the interval from the start of the first dose; redose after 1,500 mL blood loss. The full page gives timing, allergy alternatives and the agent for each operation.",
+      rows: prophylaxisAgents.map((a) => ({
+        label: a.agent,
+        value: `Adult ${a.adult}. Child ${a.child}. Redose: ${a.redoseHours ? `every ${a.redoseHours} h` : "none in a usual case"}.`,
+        link: "antibiotic-prophylaxis",
       })),
     },
     {

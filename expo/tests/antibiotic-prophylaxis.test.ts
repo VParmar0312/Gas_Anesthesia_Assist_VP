@@ -2,8 +2,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { catalog } from "../content/catalog";
-import { antibioticProphylaxisEntry as e } from "../content/antibioticProphylaxis";
+import { catalog, cheatSheets } from "../content/catalog";
+import {
+  antibioticProphylaxisEntry as e,
+  prophylaxisAgents,
+} from "../content/antibioticProphylaxis";
 import { sources } from "../content/sources";
 import { bodyLines, words, WORD_LIMIT } from "../content/bodyLines";
 import { searchEntries } from "../services/search";
@@ -99,4 +102,39 @@ test("V-calc: v1 antibiotic alternatives carry ASHP 2013 clindamycin and gentami
     (x) => x.firstLine === "Cefazolin",
   ))
     assert.match(p.dose, /2 g IV \(<120 kg\); 3 g IV \(≥120 kg\)/, p.label);
+});
+
+test("M-03a: the antibiotic cheat sheet is built from the Table 41.1 data, and the page states the same numbers", () => {
+  const sheet = cheatSheets.find((c) => c.id === "cheat-antibiotics");
+  assert.ok(sheet);
+  assert.equal(sheet.rows.length, prophylaxisAgents.length);
+  assert.equal(
+    sheet.rows.find((r) => r.label === "Cefazolin")?.value,
+    "Adult 2 g; 3 g at 120 kg or more. Child 30 mg/kg. Redose: every 4 h.",
+  );
+  // The page's prose names the same dose and interval for the agents it lists.
+  const page = [...e.quick, ...e.learn].map((s) => s.body).join("\n");
+  for (const phrase of [
+    "Cefazolin 2 g, 3 g at 120 kg or more; redose every 4 hours",
+    "Cefoxitin 2 g, every 2 hours",
+    "Cefotetan 2 g, every 6 hours",
+    "Cefuroxime 1.5 g, every 4 hours",
+    "Ampicillin-sulbactam 3 g, every 2 hours",
+    "Clindamycin 900 mg, every 6 hours",
+    "Vancomycin 15 mg/kg and metronidazole 500 mg: no redose",
+    "Gentamicin 5 mg/kg once",
+  ]) {
+    assert.ok(page.includes(phrase), phrase);
+    const agent = prophylaxisAgents.find((a) =>
+      phrase.toLowerCase().startsWith(a.agent.toLowerCase() + " "),
+    )!;
+    assert.ok(phrase.includes(agent.adult.split(/[;,]/)[0]), agent.agent);
+    if (agent.redoseHours)
+      assert.ok(
+        phrase.includes(`every ${agent.redoseHours} hours`),
+        agent.agent,
+      );
+  }
+  const ids = new Set(catalog.map((x) => x.id));
+  assert.ok(ids.has("cheat-antibiotics"));
 });

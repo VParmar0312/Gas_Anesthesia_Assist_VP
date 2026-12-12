@@ -143,3 +143,72 @@ export const antibioticProphylaxisEntry: Entry = {
   ],
   related: ["antibiotics", "gas-calculators", "anaphylaxis", "setup-cesarean"],
 };
+
+// Stoelting 6e Table 41.1 (ASHP/IDSA/SIS/SHEA 2013): the prophylactic dose, the pediatric dose (never above the
+// adult dose) and the redosing interval counted from the start of the first dose. "none" is the guideline's "not
+// applicable": no redose in a case of usual length. The cheat sheet (M-03a) is built from this table, and a test
+// checks that the page above states the same numbers.
+export type ProphylaxisAgent = {
+  agent: string;
+  adult: string;
+  child: string;
+  redoseHours: number | null;
+};
+
+export const prophylaxisAgents: ProphylaxisAgent[] = [
+  {
+    agent: "Cefazolin",
+    adult: "2 g; 3 g at 120 kg or more",
+    child: "30 mg/kg",
+    redoseHours: 4,
+  },
+  { agent: "Cefoxitin", adult: "2 g", child: "40 mg/kg", redoseHours: 2 },
+  { agent: "Cefotetan", adult: "2 g", child: "40 mg/kg", redoseHours: 6 },
+  { agent: "Cefuroxime", adult: "1.5 g", child: "50 mg/kg", redoseHours: 4 },
+  {
+    agent: "Ampicillin-sulbactam",
+    adult: "3 g",
+    child: "50 mg/kg of ampicillin",
+    redoseHours: 2,
+  },
+  { agent: "Ampicillin", adult: "2 g", child: "50 mg/kg", redoseHours: 2 },
+  { agent: "Aztreonam", adult: "2 g", child: "30 mg/kg", redoseHours: 4 },
+  {
+    agent: "Ceftriaxone",
+    adult: "2 g",
+    child: "50–75 mg/kg",
+    redoseHours: null,
+  },
+  { agent: "Ertapenem", adult: "1 g", child: "15 mg/kg", redoseHours: null },
+  {
+    agent: "Piperacillin-tazobactam",
+    adult: "3.375 g",
+    child: "80–100 mg/kg of piperacillin",
+    redoseHours: 2,
+  },
+  { agent: "Clindamycin", adult: "900 mg", child: "10 mg/kg", redoseHours: 6 },
+  {
+    agent: "Vancomycin",
+    adult: "15 mg/kg",
+    child: "15 mg/kg",
+    redoseHours: null,
+  },
+  {
+    agent: "Metronidazole",
+    adult: "500 mg",
+    child: "15 mg/kg",
+    redoseHours: null,
+  },
+  {
+    agent: "Gentamicin",
+    adult: "5 mg/kg once, on dosing weight",
+    child: "2.5 mg/kg",
+    redoseHours: null,
+  },
+  {
+    agent: "Ciprofloxacin",
+    adult: "400 mg",
+    child: "10 mg/kg",
+    redoseHours: null,
+  },
+];
