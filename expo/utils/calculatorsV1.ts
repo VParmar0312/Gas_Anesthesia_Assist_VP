@@ -79,6 +79,18 @@ export function fluidsV1(weight: number, npoHours: number) {
  * (EBV × (Hct i − Hct min) × 3) and Barash uses EBV × (Hct i − Hct min) / mean Hct; v1's form is the most conservative
  * of the three. Unchanged pending attending review (TESTFLIGHT-REVIEW 119; ledger V-calc-b).
  */
+/**
+ * V-calc-b (D-52, run 127): the v1 formula card said "Neonate: 80", but 80 mL/kg is Morgan & Mikhail 7e Table 51-5's
+ * infant value; the same table gives full-term neonates 85 and premature neonates 95 (a measured preterm mean of
+ * 88 mL/kg, Bauer 1993, supports the higher neonatal bands). The age slider moves in whole years, so the arithmetic
+ * keeps 80 for every age under 1 and the card now names the neonatal values. Men stay at 70 mL/kg (Barash 9e ch 17;
+ * weight-based estimates already exceed measured volumes in cardiac surgery, Hilberath 2015), not M&M's 75.
+ */
+export const EBV_BANDS_V1 = [
+  "Under 1 yr: 80 (term neonate 85, premature 95) | Child: 75",
+  "Adult ♂: 70 | Adult ♀: 65",
+];
+
 export function bloodV1(
   weight: number,
   age: number,

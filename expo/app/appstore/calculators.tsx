@@ -7,7 +7,7 @@ import { useLegacyStyles, LegacyColors } from '@/components/ui/legacyPalette';
 import { localAnesthetics } from '@/content/appstore/drugs.v1';
 import { Gender } from '@/content/appstore/types';
 import { VOLATILE_AGENTS, VASOACTIVE_DRUGS, ANTIBIOTIC_PROCEDURES } from '@/content/appstore/calculators.v1';
-import { bodyWeightV1, fluidsV1, bloodV1, localAnestheticV1, localVolumeV1, macV1, ponvV1, dripV1, opioidV1 } from '@/utils/calculatorsV1';
+import { bodyWeightV1, fluidsV1, bloodV1, EBV_BANDS_V1, localAnestheticV1, localVolumeV1, macV1, ponvV1, dripV1, opioidV1 } from '@/utils/calculatorsV1';
 
 type CalcTab = 'weight' | 'fluids' | 'blood' | 'local' | 'mac' | 'ponv' | 'drip' | 'abx';
 
@@ -254,8 +254,7 @@ export default function CalculatorsScreen() {
       </View>
       <View style={styles.formulaCard}>
         <Text style={styles.formulaTitle}>EBV (mL/kg)</Text>
-        <Text style={styles.formulaText}>Neonate: 80 | Child: 75</Text>
-        <Text style={styles.formulaText}>Adult ♂: 70 | Adult ♀: 65</Text>
+        {EBV_BANDS_V1.map((line) => <Text key={line} style={styles.formulaText}>{line}</Text>)}
         <Text style={styles.formulaText}>ABL = EBV × (Hct_i − Hct_min) / Hct_i</Text>
       </View>
     </View>

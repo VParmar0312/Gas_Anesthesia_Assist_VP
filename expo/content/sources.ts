@@ -3227,3 +3227,25 @@ sources["lit-decock2017"] = {
   scope:
     "An extra cefazolin bolus at the start of bypass raised the probability of target attainment in a typical child from 59% to over 94%; long surgery and preserved kidney function lowered it (J-K51a)",
 };
+
+// V-calc-b (read 12 December 2026; PubMed abstracts).
+sources["lit-bauer1993"] = {
+  id: "lit-bauer1993",
+  title:
+    "Bauer K, Linderkamp O, Versmold HT. Short-term effects of blood transfusion on blood volume and resting peripheral blood flow in preterm infants. Acta Paediatr 1993;82(12):1029–1033. PMID 8155919",
+  version: "Evans blue dilution, 14 preterm infants (33 ± 3 weeks) in the first week",
+  url: "https://doi.org/10.1111/j.1651-2227.1993.tb12804.x",
+  checked: "2026-12-12",
+  scope: "Measured blood volume 88 ± 15 mL/kg in preterm infants: above the 80 mL/kg infant band (V-calc-b, D-52)",
+};
+
+sources["lit-hilberath2015"] = {
+  id: "lit-hilberath2015",
+  title:
+    "Hilberath JN, Smith T, Jara C, et al. Blood volumes in cardiac surgery with cardiopulmonary bypass. Perfusion 2015;30(5):395–399. PMID 25249518",
+  version: "Hematocrit dilution at the start of bypass, 101 adults",
+  url: "https://doi.org/10.1177/0267659114550230",
+  checked: "2026-12-12",
+  scope:
+    "Measured blood volume was smaller than the 70 mL/kg (men) and 65 mL/kg (women) estimates and correlated poorly with them: no support for raising the men's band to 75 mL/kg (V-calc-b, D-52)",
+};

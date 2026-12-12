@@ -8,6 +8,7 @@ import assert from "node:assert/strict";
 import {
   airwayRiskV1,
   bloodV1,
+  EBV_BANDS_V1,
   bodyWeightV1,
   dantroleneV1,
   dripV1,
@@ -417,4 +418,14 @@ test("V-calc STOP-Bang (Corrections): Chung 2016 combination rates STOP ≥ 2 wi
   assert.equal(stopBangRiskV1(ans(0, 1, 5)).level, "Intermediate Risk");
   assert.equal(stopBangRiskV1(ans(0, 4, 6, 7)).level, "Intermediate Risk");
   assert.equal(stopBangRiskV1(ans(0, 1)).level, "Low Risk");
+});
+
+test("V-calc-b: the EBV card names the neonatal bands; the arithmetic is unchanged (D-52)", () => {
+  assert.deepEqual(EBV_BANDS_V1, [
+    "Under 1 yr: 80 (term neonate 85, premature 95) | Child: 75",
+    "Adult ♂: 70 | Adult ♀: 65",
+  ]);
+  assert.equal(bloodV1(3, 0, "male", 45, 30).ebv, 240); // every age under 1 year: 80 mL/kg
+  assert.equal(bloodV1(70, 40, "male", 45, 30).ebv, 4900); // men stay 70 mL/kg (Barash 9e; Hilberath 2015)
+  assert.equal(bloodV1(60, 40, "female", 40, 30).ebv, 3900);
 });
