@@ -36,3 +36,15 @@ Gas's own app icons are listed in `APP_ICON_FILES` and need no record.
 3. Add the file under `expo/assets/images/` and its record to `imageCredits.ts` in the same commit.
 4. `npm test` must pass (`tests/image-licences.test.ts`).
 5. Note the image in `ops/TESTFLIGHT-REVIEW.md` if it shows anatomy that a clinician should check.
+
+## H-35 original atlas production
+
+1. Start with a block ID and an asset role. Choose area illustration, probe position, acquired still, or a label layer over a still. Record what the image should teach, its cited reference, the orientation and the features a clinician needs to check. For a commissioned illustration get written rights for offline redistribution, modification and attribution. Do not trace textbook figures.
+2. For an original ultrasound the owner must have the subject’s consent for the intended use. Keep the permission and original outside this repository. Never send a raw acquisition to a coding session. Work locally from an independently de-identified export. Inspect all edges, overlays, reflections and metadata. Reject anything identifiable, uncertain, or carrying a facility mark. Do not include consent paperwork in the app.
+3. Keep the master separate from distribution copies. Draw positioning art on separate layers for equipment, orientation and labels. Mark an illustration as such in its title. For a scan, record marker direction and side from the source. Keep the original pixels and field of view identical between plain and annotated versions. Never manufacture a plain frame by erasing existing labels. If orientation or registration is uncertain, withhold the new pairing and document the gap.
+4. At phone size and zoomed in, compare both frames against the permitted source. Check probe or marker direction, label endpoints, contrast, mirroring, caption, landmark reading order and the return to the case. Log the clinical review in TESTFLIGHT-REVIEW. Only the actual reviewer may supply review evidence. Pixel dimensions alone cannot prove registration.
+5. Before the first original enters the app, extend the POCUS-only credit mapping, viewer credit and associated tests to select the explicit record per asset. Reject any missing record. Never inherit the Atlas license for an original. Retain the existing D-40 checks on every Atlas file.
+
+### Verify bundled stills offline
+
+From `expo/` with Playwright Chromium installed run `node --import tsx scripts/measureAtlas.ts`. The browser decodes local bytes offline. It compares intrinsic dimensions, SHA-256, byte sizes, display roles, pairings, links and rights with [the inventory](../audits/atlas.tsv). The report is review evidence outside the app. Only after inspecting intentional asset or credit changes, regenerate with `--write`, review the TSV diff and run `npm run check`. The normal tests check the pinned bytes against both the catalog and the Metro aspect ratios without a browser. A matching hash carries no clinical or legal approval.

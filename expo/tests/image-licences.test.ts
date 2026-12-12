@@ -25,6 +25,15 @@ const walk = (dir: string): string[] =>
       })
     : [];
 
+function matchesHost(source: string, domain: string) {
+  try {
+    const url = new URL(source);
+    return url.protocol === "https:" && (url.hostname === domain || url.hostname.endsWith("."+domain));
+  } catch {
+    return false;
+  }
+}
+
 const problems = (credits: ImageCredit[], files: string[]) => {
   const out: string[] = [];
   const recorded = new Set(credits.map((c) => c.file));
@@ -38,7 +47,7 @@ const problems = (credits: ImageCredit[], files: string[]) => {
     else if (
       c.licence.includes("NC") &&
       !NC_ALLOWED_SOURCES.some((h) =>
-        new URL(c.sourceUrl || "https://x.invalid").hostname.endsWith(h),
+        matchesHost(c.sourceUrl, h),
       )
     )
       out.push(`${c.file}: licence ${c.licence}`);
@@ -135,4 +144,11 @@ test("attribution follows title, author, source, licence and changes", () => {
     }),
     "Brachial plexus by A. Author (https://commons.wikimedia.org/wiki/File:BP.png), CC BY 4.0. Changes: cropped.",
   );
+});
+
+test("D-40: reject lookalike hostnames and malformed sources for NC images", () => {
+  const c = imageCredits[0];
+  for(const sourceUrl of ["https://notthepocusatlas.com/x","https://thepocusatlas.com.invalid/x","https://","http://thepocusatlas.com/x"]){
+    assert.match(problems([{...c,licence:"CC BY-NC 4.0",sourceUrl}], [c.file])[0], /licence CC BY-NC/);
+  }
 });
