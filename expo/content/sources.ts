@@ -3202,3 +3202,28 @@ sources["barash9-ch8"] = {
   scope:
     "Bolus cefazolin 0-30 min before incision equally effective, vancomycin started within 120 min, dose finished 5 min before tourniquet inflation, redose after about half to one blood volume, penicillin allergy almost never a contraindication to cefazolin, record the reason when no antibiotic is given",
 };
+
+// J-K51a (read 12 December 2026; abstracts in PubMed, Himebauch full text in PMC).
+sources["lit-himebauch2016"] = {
+  id: "lit-himebauch2016",
+  title:
+    "Himebauch AS, Sankar WN, Flynn JM, et al. Skeletal muscle and plasma concentrations of cefazolin during complex paediatric spinal surgery. Br J Anaesth 2016;117(1):87–94. PMID 27317707",
+  version:
+    "Prospective pharmacokinetic study, 17 adolescents, posterior spinal fusion",
+  url: "https://doi.org/10.1093/bja/aew032",
+  checked: "2026-12-12",
+  scope:
+    "Cefazolin 30 mg/kg, repeated for long cases, kept unbound muscle levels above the MSSA target for 98.9% of operating time (58.3% for gram-negative targets): the guideline dose is not more than children need (J-K51a, D-52)",
+};
+
+sources["lit-decock2017"] = {
+  id: "lit-decock2017",
+  title:
+    "De Cock PAJG, Mulla H, Desmet S, et al. Population pharmacokinetics of cefazolin before, during and after cardiopulmonary bypass to optimize dosing regimens for children undergoing cardiac surgery. J Antimicrob Chemother 2017;72(3):791–800. PMID 27999040",
+  version:
+    "Population pharmacokinetic study, 56 children aged 6 days to 15 years",
+  url: "https://doi.org/10.1093/jac/dkw496",
+  checked: "2026-12-12",
+  scope:
+    "An extra cefazolin bolus at the start of bypass raised the probability of target attainment in a typical child from 59% to over 94%; long surgery and preserved kidney function lowered it (J-K51a)",
+};

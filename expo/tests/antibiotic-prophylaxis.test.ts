@@ -72,18 +72,15 @@ test("J-K51: cefazolin doses in the case setups and checklists are inventoried",
   for (const m of text.matchAll(re)) counts[m[1]] = (counts[m[1]] ?? 0) + 1;
   const asGuideline = ["2 g", "3 g", "2–3 g"];
   const adultAgree = asGuideline.reduce((n, k) => n + (counts[k] ?? 0), 0);
-  assert.ok(adultAgree >= 239, `adult doses that match ASHP: ${adultAgree}`);
+  assert.ok(adultAgree >= 241, `adult doses that match ASHP: ${adultAgree}`);
   assert.deepEqual(
     Object.fromEntries(
       Object.entries(counts).filter(([k]) => !asGuideline.includes(k)),
     ),
     {
-      "25 mg/kg": 33, // Jaffe pediatric; ASHP 30 mg/kg (J-K51a)
-      "30 mg/kg": 20,
-      "25–30 mg/kg": 2,
+      "30 mg/kg": 55, // ASHP 2013; Jaffe's 25 and 25-30 mg/kg moved to 30 (J-K51a, Corrections)
       "20–40 mg/kg": 1, // Jaffe pediatric hand surgery, up to 2 g
-      "1–2 g": 2, // Jaffe: PEG, one thoracic setup (J-K51a)
-      "1 g": 1, // Jaffe: open globe, with gentamicin 80 mg (J-K51a)
+      "1 g": 1, // Jaffe: open globe, IV gentamicin 80 mg with cefazolin 1 g: treatment of a contaminated wound, outside ASHP prophylaxis (J-K51a)
       "50–100 mg": 3, // subconjunctival (eye), not IV
     },
   );

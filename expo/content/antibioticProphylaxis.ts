@@ -30,7 +30,13 @@ export const antibioticProphylaxisEntry: Entry = {
     "clindamycin",
     "MRSA",
   ],
-  sources: ["stoelting6-ch41", "barash9-ch8", "lit-herniasurge2018"],
+  sources: [
+    "stoelting6-ch41",
+    "barash9-ch8",
+    "lit-herniasurge2018",
+    "lit-himebauch2016",
+    "lit-decock2017",
+  ],
   quick: [
     {
       title: "Timing",
@@ -60,6 +66,8 @@ export const antibioticProphylaxisEntry: Entry = {
         "• Cefazolin 30 mg/kg; cefoxitin and cefotetan 40 mg/kg; cefuroxime 50 mg/kg; ampicillin-sulbactam 50 mg/kg of ampicillin.",
         "• Clindamycin 10 mg/kg; vancomycin 15 mg/kg; metronidazole 15 mg/kg; gentamicin 2.5 mg/kg.",
         "• Fluoroquinolones are not first choice in children (more adverse events in trials).",
+        "• Gas's case setups use 30 mg/kg of cefazolin (ASHP; muscle levels covered S. aureus for 98.9% of spinal fusion time, Himebauch 2016).",
+        "• On bypass, cefazolin levels fall: one study's model added a dose at bypass start, raising target attainment from 59% to over 94% (De Cock 2017).",
       ].join("\n"),
     },
     {
