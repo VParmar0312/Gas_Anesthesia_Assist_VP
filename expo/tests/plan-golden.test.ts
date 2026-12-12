@@ -15,6 +15,7 @@
  * hernia alias. Setup 49 → 52. Also written after seeing this set, so setup needs fresh plans (row E-06f) to be
  * measured again.
  */
+import { measuredRules } from "../content/ai/resultDetails";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -229,4 +230,15 @@ test("E-06m fourth held-out set: measured once on rules-2026-12-09 with answers 
   };
   for (const f of PLAN_FIELDS)
     assert.ok(r.perField[f] >= floors[f], `${f}: ${r.perField[f]}`);
+});
+
+test("E-23: the on-device results shown for this version match every field on the frozen synthetic set", () => {
+  const r = evaluatePlans(golden.cases, rulesExtractor);
+  assert.equal(r.version, measuredRules.version);
+  assert.equal(r.total, measuredRules.total);
+  assert.deepEqual(r.perField, measuredRules.perField);
+  for (const field of PLAN_FIELDS) {
+    if (field !== "anesthesia")
+      assert.equal(r.perField[field], measuredRules.perField.ageBand);
+  }
 });

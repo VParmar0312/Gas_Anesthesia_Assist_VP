@@ -74,6 +74,7 @@ import { AcgmeCase, AgeBand, ageBands } from "../content/acgme/caseModel";
 import { sectionStyle } from "../content/sectionStyle";
 import { describeFindings } from "../utils/deidentify";
 import { Highlighted, Legend } from "./CaseChecklist";
+import { ResultDetails } from "./ResultDetails";
 import TechniqueChips from "./TechniqueChips";
 import { catalog } from "../content/catalog";
 import { AIRWAY_PLAN_SOURCE, airwayPlanChecklist } from "../content/airwayPlan";
@@ -448,11 +449,13 @@ function CaseSuggestions({ c }: { c: GasCase }) {
       tool: toolDefinitions.find((d) => d.id === t.toolId),
     }))
     .filter((t) => t.tool);
-  if (!fields.length && !asks.length && !tools.length) return null;
+  if (!fields.length && !asks.length && !tools.length && !c.checklist.some(i => i.suggested))
+    return c.builds?.length ? <ResultDetails builds={c.builds} /> : null;
   const m = caseMeasures(c);
   return (
     <>
       <Heading>Suggested from the plan</Heading>
+      <ResultDetails builds={c.builds} />
       {fields.length ? (
         <Notice>
           {`Suggested: ${fields.map((f) => FIELD_WORDS[f]).join(", ")}. Check before you log; undo is in this case's history.`}

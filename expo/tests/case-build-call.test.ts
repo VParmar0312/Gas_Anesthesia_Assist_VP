@@ -433,3 +433,42 @@ test("E-33j: a long local roster sends only staff named in the reviewed text", a
   assert.deepEqual(mentionedStaff(names.join(", "), names), names.slice(0, 40));
   assert.deepEqual(mentionedStaff("x".repeat(61), ["x".repeat(61)]), []);
 });
+
+test("E-23: save only reported version IDs and device time, keep earlier passes and read older cases", async () => {
+  const base = fromPlanned(planned, now);
+  const call = (model: string, version: string) =>
+    runCaseBuild(
+      answering(200, {
+        stop_reason: "end_turn",
+        text: modelText,
+        model,
+        version,
+        extra: "never saved",
+      }),
+      plan,
+    );
+  const result = await call("claude-haiku-5-5", "case-build-2026-12-09b");
+  assert.equal(result.kind, "built");
+  const first = withBuild(base, result, "plan", now, checklistFor, (id) => id);
+  assert.deepEqual(first.builds, [
+    {
+      at: now.toISOString(),
+      model: "claude-haiku-5-5",
+      prompt: "case-build-2026-12-09b",
+      rules: "rules-2026-12-12",
+    },
+  ]);
+  const bad = await call("not a model", "case-build-2026-12-09b extra text");
+  const second = withBuild(first, bad, "plan", now, checklistFor, (id) => id);
+  assert.deepEqual(second.builds?.[0], {
+    at: now.toISOString(),
+    rules: "rules-2026-12-12",
+  });
+  assert.deepEqual(second.builds?.[1], first.builds?.[0]);
+  assert.ok(isGasCases([base, first, second]));
+  assert.equal(isGasCases([{ ...base, builds: [null] }]), false);
+  assert.equal(
+    isGasCases([{ ...base, builds: [{ ...first.builds![0], at: "?" }] }]),
+    false,
+  );
+});

@@ -6,6 +6,7 @@
  * Nothing here decides whether a call may happen; the caller checks consent (content/aiConsent.ts canSend) and
  * sign-in first, and passes only text that has been through the identifier review (D-07).
  */
+import { buildSource, type BuildSource } from "./resultDetails";
 import type { ParsedPlan } from "../acgme/parsePlan";
 import {
   type Dropped,
@@ -33,6 +34,7 @@ export type BuildOutcome =
       merged: MergedBuild;
       dropped: Dropped[];
       meter?: Meter;
+      source?: BuildSource;
     }
   | {
       kind: "rules";
@@ -129,6 +131,7 @@ export async function runCaseBuild(
       : undefined;
   return {
     kind: "built",
+    source: buildSource(b.model, b.version),
     merged: mergeWithRules(input.parsed, build),
     dropped,
     ...(meter ? { meter } : {}),

@@ -18,6 +18,7 @@ import { CaseChecklist } from "./caseChecklists";
 import { MyChecklist } from "./myChecklists";
 import { AttendingPrefs } from "./attendingPrefs";
 import { ParsedPlan } from "./acgme/parsePlan";
+import { buildRecord, isBuildRecord, type BuildRecord } from "./ai/resultDetails";
 import type { MergedBuild } from "./ai/caseBuild";
 import { type BuildOutcome, outcomeNote } from "./ai/caseBuildCall";
 import { deidentify, Finding } from "../utils/deidentify";
@@ -143,6 +144,8 @@ export interface GasCase {
    * when Gas next opens or comes back to the foreground. The text is the de-identified text that was to be sent.
    */
   buildPending?: BuildPending;
+  /** Accepted builds, newest first. Older suggestions may have no recorded version. */
+  builds?: BuildRecord[];
   checklist: CaseItem[];
   status: CaseStatus;
   /** Set when the draft has been saved to the case log (acgmeCaseStore) and when it was filed after read-back. */
@@ -335,6 +338,7 @@ export function isGasCases(v: unknown): v is GasCase[] {
                 Array.isArray(a.options) &&
                 a.options.every((o) => typeof o === "string"),
             ))) &&
+        (c.builds === undefined || (Array.isArray(c.builds) && c.builds.every(isBuildRecord))) &&
         (c.buildPending === undefined || isBuildPending(c.buildPending)) &&
         Array.isArray(c.checklist) &&
         c.checklist.every(
@@ -1141,6 +1145,7 @@ export function withBuild(
   const allAsks = [...kept, ...asks];
   return {
     ...r.case,
+    builds: [buildRecord(o.source, now), ...(c.builds ?? [])],
     ...(tools.length ? { suggestedTools: tools } : {}),
     ...(allAsks.length ? { asks: allAsks } : {}),
   };

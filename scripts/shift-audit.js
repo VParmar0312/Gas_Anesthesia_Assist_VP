@@ -159,6 +159,30 @@ async function audit(browser) {
   console.log(
     "Board: earlier case moved once with setup, open questions and direct review route",
   );
+  const suggested = { ...plans[0], checklist: plans[0].checklist.map((item,i)=>i===0?{...item,suggested:true}:item) };
+  await store(planKey, [suggested]);
+  await go("/case/" + suggested.id);
+  await tap("About this result");
+  await text("Version details were not saved for these suggestions.").waitFor();
+  await tap("Done");
+  await store(planKey, [{...suggested, builds: [{at: "2026-12-12T12:00:00.000Z", model:"claude-haiku-5-5",prompt:"case-build-2026-12-09b",rules:"rules-2026-12-12"}]}]);
+  await go("/case/" + suggested.id);
+  await text("About this result").waitFor();
+  assert.equal(await page.getByText(/claude-haiku/).count(), 0);
+  await tap("About this result");
+  await text("Prompt · case-build-2026-12-09b").waitFor();
+  await page.getByText(/49 of 52/).waitFor();
+  await page.addScriptTag({path: require.resolve("../expo/node_modules/axe-core/axe.min.js")});
+  const issues = await page.evaluate(async () => {
+    const results = await window.axe.run({
+      runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] },
+    });
+    return results.violations.map(v => [v.id,v.nodes.map(n=>n.html.slice(0,180))]);
+  });
+  assert.deepEqual(issues, []);
+  await tap("Done");
+  await text("Prompt · case-build-2026-12-09b").waitFor({state:"hidden"});
+  console.log("Suggestions: older cases, reported model and prompt, separate on-device measurement");
   await go("/library/block-interscalene");
   await tap("Mirrored");
   await tap("Plain");

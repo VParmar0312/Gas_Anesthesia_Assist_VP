@@ -35,6 +35,7 @@ import {
   symbols,
   type SymbolName,
 } from "../components/ui/clinical";
+import { InfoSheet } from "../components/ui/InfoSheet";
 import AdaptiveSlider from "../components/ui/AdaptiveSlider";
 import { radius, typeScale, type Tone, type TypeStyle } from "../constants/theme";
 import { EntryRow } from "../features/Discovery";
@@ -200,6 +201,9 @@ export default function Catalogue() {
       })}
 
       <Heading>Containers</Heading>
+      <InfoSheet title="View details">
+        <Txt>Details open over the current page. Tap Done to return to the same place.</Txt>
+      </InfoSheet>
       <Card>
         <Txt>A plain card.</Txt>
       </Card>
