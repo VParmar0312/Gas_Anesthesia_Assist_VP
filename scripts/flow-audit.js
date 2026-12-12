@@ -98,6 +98,7 @@ const server = http
       flow.path.push(`type ${text.length} chars`);
     };
     const results = [];
+    const shortcutSizes = [];
     let ok;
     const finish = async (ok, detail) => {
       const ms = flow.t0 ? Date.now() - flow.t0 - flow.waited : 0; // the script's own pauses taken out
@@ -149,21 +150,20 @@ const server = http
             .or(page.getByLabel("Go back")).or(page.getByLabel(MH, { exact: false })).filter({ visible: true }).first()
             .waitFor({ timeout: 8000 }).catch(() => {});
           const before = page.url();
+          const orTab = await seen(TAB_OR);
           if (await seen(MH)) await tap(MH, { exact: false });
-          else if (await seen(TAB_OR)) {
+          else if (orTab || (await seen("Crisis"))) {
             // The URL may change while the outgoing tab is still visible.
             // Require one tap to reveal the crisis chip within the navigation
             // deadline. A second tap cannot rescue a failed transition. Charge
             // the entire wait to app time, without subtracting a fixed sleep.
-            await tap(TAB_OR);
+            await tap(orTab ? TAB_OR : "Crisis");
             await page.getByLabel(MH, { exact: false }).filter({ visible: true }).first()
               .waitFor({ timeout: 3000 });
             continue;
           }
-          else if (await seen("Crisis")) await tap("Crisis");
           else await tap("Go back");
-          // Wait for the tap's navigation to land before choosing the next tap: the tab bar is visible before the
-          // OR screen has drawn its MH chip, and choosing then would count a tap a resident would not make.
+          // A back or protocol tap changes the route.
           await page.waitForURL((u) => u.toString() !== before, { timeout: 3000 }).catch(() => {});
           await page.waitForTimeout(400);
           flow.waited += 400;
@@ -199,12 +199,21 @@ const server = http
     // Y-09 (Y-03 finding 12): the shortcuts sit side by side and should be the same height when one title wraps.
     for (const [w, h] of [[375, 667], [393, 852]]) {
       await page.setViewportSize({ width: w, height: h });
-      await page.waitForTimeout(300);
-      const heights = await page
-        .getByRole("button", { name: /^Log (?!a case)/ })
-        .filter({ visible: true })
-        .evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().height)));
-      console.log(`INFO Today template shortcut heights at ${w} px wide: ${heights.join(", ")} px`);
+      const shortcuts = page.getByRole("button", { name: /^Log (?!a case)/ }).filter({ visible: true });
+      // Storage hydration can finish after the resize. Require a complete
+      // pair, then sample the same paint, before timing the next interaction.
+      const pair = await shortcuts.nth(1).waitFor({ timeout: 8000 }).then(() => true, () => false);
+      const boxes = pair ? await shortcuts.evaluateAll(async (els) => {
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        return els.map((e) => {
+          const { y, height } = e.getBoundingClientRect();
+          return { top: Math.round(y), height: Math.round(height) };
+        });
+      }) : [];
+      const aligned = boxes.length === 2 && boxes[0].height >= 48 &&
+        boxes[0].height === boxes[1].height && boxes[0].top === boxes[1].top;
+      shortcutSizes.push({ width: w, boxes, aligned });
+      console.log(`${aligned ? "INFO" : "FAIL"} Today template shortcut heights at ${w} px wide: ${boxes.map(b => b.height).join(", ") || "missing"} px`);
     }
     start("Log from a template shortcut on Today", 2);
     try {
@@ -267,8 +276,8 @@ const server = http
     console.log(
       `${budgeted.length} budgeted flows, ${budgeted.length - miss} within budget, ${miss} over; ${results.length - budgeted.length} for information${broken ? `, ${broken} broken` : ""}`,
     );
-    process.exitCode = miss || broken || errors.length ? 1 : 0;
-    if (jsonOut) fs.writeFileSync(jsonOut, JSON.stringify({ throttle, errors, results }, null, 1));
+    process.exitCode = miss || broken || errors.length || shortcutSizes.some((s) => !s.aligned) ? 1 : 0;
+    if (jsonOut) fs.writeFileSync(jsonOut, JSON.stringify({ throttle, errors, results, shortcutSizes }, null, 1));
     await browser.close();
     server.close();
   });

@@ -18,8 +18,8 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Last pushed commit | git log -1 origin/codex/gas-v2-130 |
 | Last reviewed commit | b5cdf27 (Claude run 128. Codex continuing from fe2e5dc) |
 | Starting checks | 1053/1053 tests, 15/15 mock browser tests, 8/8 helper tests, audit 9 moderate in cloud |
-| Row in hand | H-35b offline metadata checks passed for the 80 shipped files and synthetic negatives. |
-| Next step | Finish the release checks and handoff. B-15 and Y-11b still require iPhone testing. |
+| Row in hand | Y-04c/d. Both pairs aligned and all 24 paths within budget in the isolated export. |
+| Next step | Finalize the run 130 handoff and verify main. B-15 and Y-11b still require iPhone testing. |
 | Uncommitted intentions | none |
 | Owner items waiting | Signed build checks 265–275 plus 246–264 if skipped. Verify gas-dev prompt case-build-2026-12-12d. J-K33a, X-10, Y-16 and X-14 retain their defaults. |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
