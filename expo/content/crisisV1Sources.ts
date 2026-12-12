@@ -12,7 +12,7 @@ export const crisisV1Sources: Record<string, string[]> = {
   "cardiac-arrest-or": ["gaba3e"],
   "pulmonary-embolism": ["gaba3e", "lit-raschke1993"],
   "or-fire": ["gaba3e"],
-  "bronchospasm-severe": ["gaba3e"],
-  "difficult-extubation": ["mm7-ch19"],
+  "bronchospasm-severe": ["gaba3e", "lit-kew2014"],
+  "difficult-extubation": ["mm7-ch19", "lit-anene1996", "lit-khemani2009"],
   "venous-air-embolism": ["gaba3e"],
 };

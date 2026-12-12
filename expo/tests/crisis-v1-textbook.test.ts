@@ -149,6 +149,7 @@ test("V-crisis bronchospasm: v1 matches Gaba 3e Event 29 (epinephrine, magnesium
   // Gaba: epinephrine 0.1 µg/kg bolus, 5–20 ng/kg/min; ketamine 10 mg repeated; Barash: Mg 2 g over 30–60 min.
   assert.match(b, /Epinephrine 0\.1–1 mcg\/kg IV/);
   assert.match(b, /0\.02–0\.1 mcg\/kg\/min/);
+  // V-D52k keeps v1: Cochrane 2014 trials gave 1.2 or 2 g over 15–30 min (Barash's 30–60 min is slower).
   assert.match(b, /Magnesium sulfate 2 g over 20 min/);
 });
 
@@ -183,11 +184,12 @@ test("V-crisis hypoxia: v1 matches Gaba 3e Events 10 and 35 (needle site correct
   assert.match(h, /or 2nd intercostal space, midclavicular line/);
 });
 
-test("V-crisis difficult extubation: v1 against M&M 7e ch 19 (dexamethasone differs)", () => {
+test("V-crisis difficult extubation: v1 against M&M 7e ch 19 (dexamethasone ceiling added, V-D52k)", () => {
   const d = steps("difficult-extubation");
   assert.match(d, /full reversal \(TOF ratio >0\.9\)/); // M&M: adequate recovery from NMBs first
   assert.match(d, /difficult airway cart/);
   // M&M: dexamethasone 0.2 mg/kg up to 12 mg for postextubation edema (efficacy controversial).
-  assert.match(d, /dexamethasone 0\.5 mg\/kg/);
+  // V-D52k: the 1996 Crit Care Med RCT used 0.5 mg/kg, maximum 10 mg; the ceiling is added.
+  assert.match(d, /dexamethasone 0\.5 mg\/kg \(max 10 mg\)/);
   assert.match(d, /dexamethasone 8–10 mg IV/);
 });

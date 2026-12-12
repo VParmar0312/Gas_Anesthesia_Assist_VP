@@ -3336,3 +3336,36 @@ sources["lit-raschke1993"] = {
   scope:
     "Heparin 80 U/kg bolus then 18 U/kg/h reached the therapeutic aPTT faster than 5000 U then 1000 U/h (97% vs 77% within 24 h) with less recurrent thromboembolism (V-D52c)",
 };
+
+sources["lit-anene1996"] = {
+  id: "lit-anene1996",
+  title:
+    "Anene O, Meert KL, Uy H, Simpson P, Sarnaik AP. Dexamethasone for the prevention of postextubation airway obstruction: a prospective, randomized, double-blind, placebo-controlled trial. Crit Care Med 1996;24(10):1666–1669. PMID 8874303",
+  version: "Randomised controlled trial, 66 children under 5 years; abstract read 12 Dec 2026",
+  url: "https://doi.org/10.1097/00003246-199610000-00011",
+  checked: "2026-12-12",
+  scope:
+    "Dexamethasone 0.5 mg/kg IV, maximum 10 mg, every 6 h for six doses from 6–12 h before extubation: less stridor and no reintubations (0/31 vs 7/32) (V-D52k)",
+};
+
+sources["lit-khemani2009"] = {
+  id: "lit-khemani2009",
+  title:
+    "Khemani RG, Randolph A, Markovitz B. Corticosteroids for the prevention and treatment of post-extubation stridor in neonates, children and adults. Cochrane Database Syst Rev 2009;(3):CD001000. PMID 19588321",
+  version: "Cochrane systematic review, 11 trials, 2301 people; abstract read 12 Dec 2026",
+  url: "https://doi.org/10.1002/14651858.CD001000.pub3",
+  checked: "2026-12-12",
+  scope:
+    "In adults at high risk of stridor, multiple doses begun 12–24 h before extubation reduce stridor; benefit in neonates and children not proven (V-D52k)",
+};
+
+sources["lit-kew2014"] = {
+  id: "lit-kew2014",
+  title:
+    "Kew KM, Kirtchuk L, Michell CI. Intravenous magnesium sulfate for treating adults with acute asthma in the emergency department. Cochrane Database Syst Rev 2014;(5):CD010909. PMID 24865567",
+  version: "Cochrane systematic review, 14 trials, 2313 adults; abstract read 12 Dec 2026",
+  url: "https://doi.org/10.1002/14651858.CD010909.pub2",
+  checked: "2026-12-12",
+  scope:
+    "A single infusion of 1.2 or 2 g magnesium sulfate over 15–30 min reduced admissions (OR 0.75) and improved lung function; hypotension among the side effects (V-D52k)",
+};
