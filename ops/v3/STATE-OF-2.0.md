@@ -1,6 +1,6 @@
 # State of Gas 2.0 (generated for 3.0 planning)
 
-**Generated:** 2026-12-12 from commit `2728ca8` by `python3 scripts/state_brief.py`. Do not edit by hand; regenerate before each planning session.
+**Generated:** 2026-12-12 from commit `b916bfa` by `python3 scripts/state_brief.py`. Do not edit by hand; regenerate before each planning session.
 
 **Read with:** `AGENTS.md` (rules), `ops/PLAN.md` (2.0 goals and build order), `ops/DECISIONS.md` (full text of
 the decisions listed below), `ops/OWNER-REVIEW.md` (open owner questions), `ops/PARITY.md` (competitors).
@@ -10,9 +10,9 @@ the decisions listed below), `ops/OWNER-REVIEW.md` (open owner questions), `ops/
 | Measure | Count | How counted |
 |---|---|---|
 | Route files | 49 | `.tsx` files under `expo/app/` |
-| Content modules | 126 | `.ts`/`.json` under `expo/content/` |
-| Test files | 174 | `expo/tests/*.test.ts` |
-| Test cases (static count) | 1048 | `test(` or `it(` at line start; `npm test` reports the run count |
+| Content modules | 127 | `.ts`/`.json` under `expo/content/` |
+| Test files | 176 | `expo/tests/*.test.ts` |
+| Test cases (static count) | 1054 | `test(` or `it(` at line start; `npm test` reports the run count |
 | Supabase migrations | 5 | `supabase/migrations/*.sql` |
 | Edge functions | 1 | `supabase/functions/*` |
 
@@ -22,20 +22,20 @@ the decisions listed below), `ops/OWNER-REVIEW.md` (open owner questions), `ops/
 |---|---|---|---|---|---|
 | A. Adopt the studio kit | 7 | 7 | 0 | 0 | 0 |
 | 0. Plan (research and specification) | 8 | 8 | 0 | 0 | 0 |
-| B. Baseline, design system and UI/UX | 72 | 92 | 1 | 4 | 15 |
+| B. Baseline, design system and UI/UX | 74 | 94 | 1 | 4 | 15 |
 | C. Accounts, sync and backend | 12 | 41 | 1 | 1 | 27 |
-| D. Case log and ACGME filing | 62 | 68 | 1 | 1 | 4 |
+| D. Case log and ACGME filing | 63 | 69 | 1 | 1 | 4 |
 | E. Paste-to-plan | 51 | 70 | 2 | 4 | 13 |
 | F. Shared attending knowledge base | 0 | 14 | 0 | 0 | 14 |
 | G. Calculators | 44 | 46 | 0 | 1 | 1 |
-| H. Regional anesthesia atlas | 42 | 52 | 0 | 1 | 9 |
+| H. Regional anesthesia atlas | 43 | 53 | 0 | 1 | 9 |
 | I. Program director side | 0 | 20 | 0 | 0 | 20 |
 | J. Knowledge features from textbook mining | 19 | 42 | 0 | 1 | 22 |
 | M. Case setup reference (Jaffe first) | 74 | 77 | 1 | 0 | 2 |
 | N. Guideline watch and content updates | 0 | 14 | 0 | 0 | 14 |
 | V. Verification of v1 content against the textbooks | 106 | 115 | 0 | 0 | 9 |
-| W. Case workspace: one case from the first detail to filed | 38 | 44 | 3 | 0 | 3 |
-| Y. Design audit and overhaul | 30 | 45 | 0 | 0 | 15 |
+| W. Case workspace: one case from the first detail to filed | 41 | 47 | 3 | 0 | 3 |
+| Y. Design audit and overhaul | 35 | 50 | 1 | 0 | 14 |
 | Z. Final comprehensive review (Claude Fable) | 1 | 4 | 0 | 0 | 3 |
 | P. Plugin-assisted audits (Claude Code plugins) | 2 | 9 | 3 | 1 | 3 |
 | R. Continuous improvement loop | 1 | 4 | 0 | 0 | 3 |
@@ -43,7 +43,7 @@ the decisions listed below), `ops/OWNER-REVIEW.md` (open owner questions), `ops/
 | K. Further ideation (evaluate and rank) | 1 | 30 | 0 | 0 | 29 |
 | L. Hardening and release | 17 | 37 | 2 | 2 | 16 |
 
-All: 601 of 854 rows done.
+All: 613 of 866 rows done.
 
 ## 3. Blocked rows and why
 
@@ -75,6 +75,7 @@ All: 601 of 854 rows done.
 - **W-08 Dictation into the case** (W): "Say the whole plan" while reading the chart: on-device speech → de-identify → fields (rules now; Claude after GAS2-20) "Say the whole plan" while reading the…
 - **W-11 ACGME sign-in: persistent on-device session plus iOS Password AutoFill wit…** (W): D-50 (owner, 7 Dec 2026): as automatic as possible, Gas never sees the password; verify AutoFill in the WKWebView on a device; GAS2-30; session stays on the de…
 - **W-14 Readability pass: Tool view first on every content page, measured** (W): Key points, bullets of two lines or less, number chips; a check flags Tool-view blocks over 40 words (with M-12, B-15) Measured as Quick view renders: 251 of 1…
+- **Y-11b Bottom sheet for create and edit (Start a case, quick log)** (Y): Run 130 uses a shared Modal with two explicit heights to protect unsaved edits. Check keyboard, scrolling, VoiceOver and dismissal on iPhone (276–279). Native…
 - **P-02 Plugin audit plan session** (P): Run `ops/prompts/PLUGIN-AUDIT.md` once P-01 is done. Plan only (studio rules §8): fills P-03–P-09 evidence with findings and adds build rows to B, C, E, K, L;…
 - **P-04 React Native performance baseline and audit** (P): Callstack react-native-best-practices and react-navigation. Measure first (JS bundle size from `npx expo export`, cold start on the dev build, list re-renders…
 - **P-07 Security review** (P): Security Guidance plugin plus a manual pass over the de-identifier (E-02, E-03), the ACGME web view and read-back (D-13, D-50), local storage, the planned Clau…
@@ -96,7 +97,7 @@ All: 601 of 854 rows done.
 - **N. Guideline watch and content updates** (14): N-01 Guideline registry; N-02 Guideline-watch agent (development side); N-03 Content versioning and change log per entry; N-04 Over-the-air content updates; N-05 In-app "recently updated" badge and change view; N-06 Update notifications; N-07 Monthly guideline review report; N-08 Evidence-strength scale; N-09 Evidence level on every entry and change; N-10 Agent budget cap and run accounting; N-11 Watch sources: society registry and PubMed queries; N-12 Triage and analysis pipeline; N-13 Major-guideline fast lane with one-tap approval; N-14 Feedback and usage watch
 - **V. Verification of v1 content against the textbooks** (9): V-D52 Resolve the content rulings in TESTFLIGHT-REVIEW under D-52; V-D52d Item 120: local anesthetic maximums, drip ranges, MAC-BAR and…; V-D52e Item 119 remainder: fasting-deficit replacement schedule and t…; V-D52f Items 109–115, 117–118: the remaining 'please judge' points in…; V-D52g Items 130 and 134: epidural bupivacaine strength (hip) and the…; V-D52h GAS2-C2 pediatric succinylcholine and GAS2-C4 anticoagulation…; V-D52i Item 108: how a caudal is logged (ACGME case log guidance); V-D52j Item 116 remainder: protamine 'max 50 mg over 10 min' wording…; V-D52m Item 122 remainder, part 2: PEEP in massive PE, bronchospasm e…
 - **W. Case workspace: one case from the first detail to filed** (3): W-08a One-tap on-device speech on the case ("Say the whole plan"); W-12 ACGME-listed program search and saved hospitals; W-03e Carotid endarterectomy: one ACGME category everywhere in Gas
-- **Y. Design audit and overhaul** (15): Y-02a Largest Dynamic Type pass on a device or simulator (AX5); Y-05a Bring Tool-view blocks to the line target at phone width; Y-11 Native feel: tab bar, large titles, sheets, swipe and press-and-…; Y-11a Native tab bar (Liquid Glass on iOS 26); Y-11b Bottom sheet for create and edit (Start a case, quick log); Y-11c Swipe actions on Log history rows (Repeat, Delete with Undo); Y-11d Large titles on stack screens; Y-11e Liquid Glass materials (iOS 26); Y-14 Usability sessions with 3–5 residents; Y-17 Tour animations: production pipeline and first clips; Y-18 Welcome tour screens; Y-19 First-use tips on key screens; Y-20 Workflow guides in Library; Y-21 Measure the tour; Y-22 Keep the tour current
+- **Y. Design audit and overhaul** (14): Y-02a Largest Dynamic Type pass on a device or simulator (AX5); Y-05a Bring Tool-view blocks to the line target at phone width; Y-11 Native feel: tab bar, large titles, sheets, swipe and press-and-…; Y-11a Native tab bar (Liquid Glass on iOS 26); Y-11c Swipe actions on Log history rows (Repeat, Delete with Undo); Y-11d Large titles on stack screens; Y-11e Liquid Glass materials (iOS 26); Y-14 Usability sessions with 3–5 residents; Y-17 Tour animations: production pipeline and first clips; Y-18 Welcome tour screens; Y-19 First-use tips on key screens; Y-20 Workflow guides in Library; Y-21 Measure the tour; Y-22 Keep the tour current
 - **Z. Final comprehensive review (Claude Fable)** (3): Z-02 Review pack; Z-03 The review run; Z-04 Follow-through
 - **P. Plugin-assisted audits (Claude Code plugins)** (3): P-05 Native Siri design check before B-29c; P-06 Widgets and Live Activity evaluation; P-09 LLM evaluation harness review
 - **R. Continuous improvement loop** (3): R-2026-12 Monthly loop: research, feedback and new ideas; R-2027-01 Monthly loop; R-2027-02 Monthly loop

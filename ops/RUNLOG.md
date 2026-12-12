@@ -6,6 +6,14 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
 
 ## Runs
 
+**Run 130, Codex, 12 December UTC.** From fe2e5dc, no new Claude work, open PR or feedback at pickup.
+D-08b and W-03k fixed a name truncated during typing and two plans from a double tap. B-15b and Y-11b1–3
+added the shared editor and original calendar banner. W-09b/c covers repeated Today actions and distinguishes the
+month form. B-14b checks cover and route focus on all three modal surfaces. H-35b checks atlas exports for
+metadata before accepting new hashes. No clinical edits, deployment, upload or live filing. See
+[verification](audits/run-130.md) and [device checks 276–279](TESTFLIGHT-REVIEW.md).
+Y-04c/d checks both shortcut heights and the first Crisis tap. Ledger 613/866. Next B-15 with Y-11b on iPhone.
+
 **Run 129, Codex, 12 December UTC.** Reviewed Claude runs 124–128 through b5cdf27. No open feedback or PRs.
 Quick Log saves, board transfer, checklist matching, unanswered fields, calendar days and Trash now have interruption
 and recovery tests. Filing resumes at list confirmation and checks the reviewed form, original date and later edits.

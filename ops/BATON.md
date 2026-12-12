@@ -12,24 +12,27 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | Codex, run 130 |
+| Held by | Nobody (Codex ended run 130) |
 | Updated | 2026-12-12 UTC |
-| Branch | codex/gas-v2-130 (from fe2e5dc) |
-| Last pushed commit | git log -1 origin/codex/gas-v2-130 |
-| Last reviewed commit | b5cdf27 (Claude run 128. Codex continuing from fe2e5dc) |
-| Starting checks | 1053/1053 tests, 15/15 mock browser tests, 8/8 helper tests, audit 9 moderate in cloud |
-| Row in hand | Y-04c/d. Both pairs aligned and all 24 paths within budget in the isolated export. |
-| Next step | Finalize the run 130 handoff and verify main. B-15 and Y-11b still require iPhone testing. |
+| Branch | `codex/gas-v2-130`, finished for fast-forward to `main` (D-33). Check both remote tips before pickup. |
+| Last pushed commit | `git log -1 origin/main` after fetch |
+| Last reviewed commit | b5cdf27 (Claude run 128). Codex runs 129–130. Incoming model reviews b5cdf27..HEAD. |
+| Starting checks | 1059/1059 tests, 15/15 mock browser tests, 8/8 helper tests, audit 9 moderate in cloud |
+| Row in hand | None. Ledger 613/866. |
+| Next step | B-15 Component library with Y-11b on iPhone. Check D-31 only with a consenting resident. |
 | Uncommitted intentions | none |
-| Owner items waiting | Signed build checks 265–275 plus 246–264 if skipped. Verify gas-dev prompt case-build-2026-12-12d. J-K33a, X-10, Y-16 and X-14 retain their defaults. |
+| Owner items waiting | Signed build checks 276–279 plus 246–275 if skipped. Verify gas-dev prompt case-build-2026-12-12d. J-K33a, X-10, Y-16 and X-14 retain their defaults. |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 
 ## Hand-over note
 
-- Run 129 (Codex). See [the results and failure history](audits/run-129.md), [run log](RUNLOG.md) and [handoff](HANDOFF.md).
-  No clinical edits, live portal use, backend changes, native dependency changes or build uploads.
-- [GitHub verification](https://github.com/VParmar0312/Gas_Anesthesia_Assist_VP/actions/runs/49020800207) passed on c8e347a including all-platform export. B-05 records the checkout runtime warning.
-- Test synthetic Quick Log, earlier board to Plan, missing details, Trash, repeated interruptions and filing resume.
+- See [run 130](audits/run-130.md) and [run 129](audits/run-129.md) for verification, failures and recovery.
+  No clinical edits, live portal use, deployments, native dependency changes or build uploads.
+- The editor replay types in both orders, injects failed writes and repeats shortcuts without a reload.
+  Start a case and Quick Log share explicit heights. Native detents remain open. Check the keyboard,
+  focus, VoiceOver, switching apps, Face ID and returning from Crisis. All three modal surfaces check cover.
+  Atlas exports have a local [metadata check](design/IMAGE-POLICY.md). Consent and pixel review remain manual.
+- Recheck earlier board to Plan, Trash, repeated interruptions and filing resume.
   Only a matching list read confirms filing. If acknowledgement may have preceded a failed local write, check the
   actual list before any retry. The browser covers mock forms and local UI. It cannot verify a native session.
 - [Preparation](evals/accuracy.md) has four low scores and two evidence gaps. E-23a needs matching deployment evidence.

@@ -10,6 +10,7 @@ Use [the Mac guide](../guides/TESTFLIGHT-LOOP.md) and record the commit, build n
 
 Use [the TestFlight list](../TESTFLIGHT-REVIEW.md) against the last build actually installed.
 
+- Start offline with 276–279. Type the names one character at a time. Repeat without restarting, check the switcher and interrupt both editors with Crisis.
 - Carry forward any skipped checks in 240–264, including the lock, clinical changes and crisis sources.
 - Start with 265, 267–269 and 272 using synthetic cases. Check 274 using disposable data. Use the approved development environment for 270–271 and keep earlier saved cases on the device for comparison.
 - Keep 275 on the local mock. Test interruption, a changed date and an outdated form there. The live steps in 266 and 273 belong only in the separately authorized resident check. Never enter synthetic records on the live service.

@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-12 UTC, run 129; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-12 UTC, run 130; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -27,12 +27,12 @@ session `ops/prompts/PLUGIN-AUDIT.md` before the next build run; its findings be
 
 ## 2. Where things stand
 
-**Live numbers:** `python3 scripts/ledger.py summary` (601 of 854 rows done at the end of run 129). **Live state of
+**Live numbers:** `python3 scripts/ledger.py summary` (613 of 866 rows done at the end of run 130). **Live state of
 the run in hand:** `ops/BATON.md` (read it first after any model switch). **Run-by-run history:** `ops/RUNLOG.md`
 (moved there verbatim in the 120th run, X-09; add each run's entry at its top).
 
 **Branch:** `main` holds all finished work (D-33); sessions branch from `main` (current session branch
-`codex/gas-v2-129`) and fast-forward `main` at the end after the §3 checks pass.
+`codex/gas-v2-130`) and fast-forward `main` at the end after the §3 checks pass.
 
 **Released and deployed:**
 - App Store v1.0.0 (root-level source at commit e2ff2c7, content in `expo/content/appstore/`). TestFlight carries Gas 2.0
@@ -42,7 +42,19 @@ the run in hand:** `ops/BATON.md` (read it first after any model switch). **Run-
   The EAS production profile inherits gas-dev (L-27). Verify the target independently before a public release.
   No build was uploaded and gas-prod was untouched.
 
-**Where the work is after run 129**
+**Where the work is after run 130**
+
+- Started at fe2e5dc. No later Claude commits, open PRs or feedback at pickup. No clinical edits or calculation changes.
+  [Run 130 verification](audits/run-130.md) covers first-log typing, rapid taps, Today shortcuts, cancellation, route
+  focus and atlas files. The new [device checks 276–279](TESTFLIGHT-REVIEW.md) start offline with synthetic data.
+- Use real keystrokes in either order when checking Site and Attending. Pasting hides an input that unmounts
+  mid-word. Repeat the same Today action twice without a reload. Test plain Log after cancellation. Detailed log
+  opens the month form. Verify a single saved case after competing starts. Keep the focus guard around navigation.
+- CaseEditorSheet has explicit heights. Keep unsaved draft data in the parent while GuardedModal is hidden.
+  Check [the image policy](design/IMAGE-POLICY.md) before adding new atlas art. The 80 assets are unchanged.
+  [V3 planning](v3/ROADMAP.md) uses this replay to distinguish redelivery from deliberate repeat. No V3 approval assumed.
+
+**Run 129 context**
 
 - Codex reviewed Claude through b5cdf27 against ac45d19. No competing GitHub work or open feedback was found at pickup.
   No clinical content or arithmetic changed in run 129. Keep the run 128 corrections on the TestFlight and faculty list.
@@ -63,8 +75,9 @@ the run in hand:** `ops/BATON.md` (read it first after any model switch). **Run-
 
 **Next work**
 
-1. B-15 remains in progress with Y-11b. The information sheet is in the catalogue. Test Start a case and Quick Log
-   create/edit detents, keyboard, dismissal, scrolling and VoiceOver on iPhone. Keep glove mode and crisis access.
+1. B-15 remains in progress with Y-11b. The information and editor sheets are in the catalogue. Test Start a case and
+   Quick Log on iPhone. Compare explicit heights with native detents, including keyboard, dismissal, scrolling,
+   VoiceOver, gloves, Crisis and the switcher. Protect unsaved drafts if changing presentation.
 2. Verify W-11, D-22b and D-31 with a consenting resident on device. A process exit between external acknowledgement
    and the first successful status write remains an uncertainty. Always check the actual list before any retry.
 3. Without a phone, use the mock filing fixtures and offline recovery tests. X-13 needs the Mac audit. E-23a needs
@@ -72,12 +85,12 @@ the run in hand:** `ops/BATON.md` (read it first after any model switch). **Run-
    j and m remain open. Preserve clinical material unless the owner explicitly authorizes sourced changes.
 4. Treat J-K33a and X-10 as pending decisions. Continue V2 before implementing V3. See [owner review](OWNER-REVIEW.md).
 
-## 3. Starting checks (expected 2026-12-12, end of run 129)
+## 3. Starting checks (expected 2026-12-12, end of run 130)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1053 of 1053 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1059 of 1059 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 15 of 15 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
@@ -98,19 +111,21 @@ npm run eval:first-detail      # E-33h, W-03c/d/f: board rules 14/21 normal line
 npm run readability            # W-14: 663 pages, 13540 blocks, 0 over 40 words (the test fails on any); grade level quick 10.7, glance 7.7 (run 127)
 # Y-05 lines (repo root, after export; slow, run in the background): node scripts/line-audit.js expo/dist <blocks.json from npm run readability -- --json> <out.json>  # historical baseline on 643 pages: 5,009 of 13,338 over 2 lines
 cd ..
-python3 scripts/ledger.py summary   # 601 / 854 (run 129)
+python3 scripts/ledger.py summary   # 613 / 866 (run 130)
 python3 scripts/ledger.py check     # exit 0
 python3 -B scripts/test_testflight.py # 8 offline helper tests
-python3 scripts/pg-migration-check.py   # skipped in run 129, no PostgreSQL 16 binaries at /usr/lib/postgresql/16/bin
+python3 scripts/pg-migration-check.py   # skipped in run 130, no PostgreSQL 16 binaries at /usr/lib/postgresql/16/bin
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
+node scripts/editor-audit.js expo/dist        # typing, rapid writes, height, discard, Crisis return, shortcuts and both logging routes
+(cd expo && node --import tsx scripts/measureAtlas.ts)  # H-35a/b, verify 80 local files without regenerating the inventory
 node scripts/shift-audit.js expo/dist         # Quick Log, Trash, filing, earlier board, suggestions, ASA and atlas. Synthetic cases only
 node scripts/a11y-audit.js expo/dist          # B-25a: 26 routes (including Apfel and two blocks), axe 0 nodes, 0 targets under 44 px, 0 page errors
 node scripts/screenshots.js expo/dist --out <dir>   # B-21: 132 shots (22 routes with /catalogue), 0 page errors, 0 sideways overflow, 0 cut off, 0 words broken mid-word
-node scripts/perf-check.js expo/dist --cases 0,300,1000   # after the web export; times depend on the machine (117th, SDK 58: Today 1,462 ms, Log 1,000 cases 1,686 ms, Plan 1,688 ms; 116th SDK 55: Today 1,114 ms); compare builds in the same run. Run 129 intermediate DOM Today 307, Log 0 cases 224, Log 1,000 cases 629, Plan 685, 0 page errors
+node scripts/perf-check.js expo/dist --cases 0,300,1000   # after the web export; times depend on the machine (117th, SDK 58: Today 1,462 ms, Log 1,000 cases 1,686 ms, Plan 1,688 ms; 116th SDK 55: Today 1,114 ms); compare builds in the same run. Run 130 isolated DOM Today 307, Log 0 cases 224, Log 1,000 cases 629, Plan 685, 0 page errors
 node scripts/states-audit.js expo/dist        # B-20e: 37 routes x clean/damaged storage, 0 empty samples, 0 errors, all 25 damaged keys preserved, 11 notices
-node scripts/style-inventory.js expo/dist     # 21 routes, light/dark: 9/9 sizes, 5/5 weights, 17/20 backgrounds, 6/6 radii, 15/18 paddings, 4/4 gaps
-node scripts/flow-audit.js expo/dist          # Y-04: 24 budgeted flows, 24 within budget, 2 for information, 0 page errors (exit 1 on any miss); Today shortcut heights 62, 62 px at 375 wide in run 129
-OUT=<scratch dir> node scripts/contrast-audit.js expo/dist standard   # 26 routes, 3182 text elements, 0 under 4.5, minimum 5.42. Add PREFS='{"contrast":"increased"}' to check increased contrast.
+node scripts/style-inventory.js expo/dist     # 21 routes, light/dark: 9/9 sizes, 5/5 weights, 17/17 backgrounds, 6/6 radii, 17/17 paddings, 4/4 gaps
+node scripts/flow-audit.js expo/dist          # Y-04: 24 budgeted flows, 24 within budget, 2 for information, 0 page errors (exit 1 on any miss); Today shortcut heights 62, 62 px at both 375 and 393 wide in run 130
+OUT=<scratch dir> node scripts/contrast-audit.js expo/dist standard   # 26 routes, 3188 text elements, 0 under 4.5, minimum 5.42. Add PREFS='{"contrast":"increased"}' to check increased contrast.
 ```
 
 Render and contrast checks are now scripts: `node scripts/render-check.js expo/dist <routes>` and
@@ -121,7 +136,7 @@ open `/appstore/pediatric`, `/appstore/calculators`, `/appstore/references`, `/a
 `/(tabs)/tools`, `/(tabs)/home`, `/pediatric-setup` and `/library/anticoag` in Playwright Chromium at 393×852: all 12
 rendered, 0 page errors (second session).
 
-Runs 121–123 and 129 used Node 24.22.3 and npm 11.19.1 on Linux. EAS pins Node 22.23.5. Run browser audits one at a time on a shared CPU. The line audit uses port 8098. Contrast uses a temporary port.
+Runs 121–123 and 129–130 used Node 24.22.3 and npm 11.19.1 on Linux. EAS pins Node 22.23.5. Run browser audits one at a time on a shared CPU. The line audit uses port 8098. Contrast uses a temporary port.
 
 ## 4. Ground rules and owner decisions
 
@@ -150,6 +165,9 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
 
 ## 6. Lessons learned
 
+- Run 130. In scripts/flow-audit.js, wait for both Today shortcuts before measuring their heights.
+  After a Crisis tap require the protocol control within three seconds. The tab bar can paint first.
+  Retrying via OR hides a missed transition. Preserve the timing and tap limits.
 - Run 129. The workspace, log, filing receipts and Trash are separate keys. Acquire board before workspace,
   workspace before log and log before Trash. Never wait on the same writer from inside its own callback. Test a failure
   after each destination write. Preserve both copies on conflicting labels. A successful local write alone cannot
@@ -430,7 +448,7 @@ before public launch under D-25 and D-32. Free offline access, the App Store ide
 | `ops/BATON.md`, `scripts/pickup.py` | Live edge of the run in hand; pick-up report after a model switch (`ops/guides/MULTI-MODEL.md`) |
 | `ops/RUNLOG.md` | Per-run history (newest first) |
 | `ops/v3/`, `ops/prompts/V3-PLAN.md`, `ops/prompts/V3-INTAKE.md` | Gas 3.0 planning: brief, plan inbox, roadmap, prompts |
-| `ops/LEDGER.md` | Source of truth for remaining work (854 rows on 12 Dec 2026) |
+| `ops/LEDGER.md` | Source of truth for remaining work (866 rows on 12 Dec 2026) |
 | `ops/PLAN.md` | Goals, phases, build order, risks |
 | `ops/DECISIONS.md` | Owner decisions; never re-ask |
 | `ops/OWNER-REVIEW.md` | Open questions; §E paid-features list |

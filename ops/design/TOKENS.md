@@ -61,7 +61,8 @@ The remaining Gas 2.0 padding values include react-navigation's own tab-bar item
 set. What is left on all routes is on the five v1 screens (Y-13).
 
 Today's template shortcuts (Y-03 finding 11): heights at 375 px wide 66 and 86 px → 86 and 86 px (Button `fill`);
-at 393 px 66 and 66 px both before and after (`scripts/flow-audit.js` prints the heights).
+at 393 px 66 and 66 px both before and after (original measurement). In run 130 the pair measured 62 and 62 px at both widths.
+`scripts/flow-audit.js` now requires both buttons to be present, level, equal in height and at least 48 px tall.
 
 ## Catalogue (Y-10, B-15)
 
@@ -70,8 +71,20 @@ colours and corners, then every shared component in its states: buttons (primary
 selected, disabled, async success and failure, equal-height pair), segmented choice, checks, fields, search, the
 slider / keypad / stepper (follows Preferences), notices, empty state, list rows, cards, panel, accordion, tiles,
 progress, result and the icon set. `tests/catalogue.test.ts` fails when a component exported from `components/ui` is
-missing from it. The a11y, screenshot and states audits visit it (21 routes in a11y: axe 0, small targets 0).
-Not in the kit yet: a sheet (bottom sheet or modal), left for Y-11 with the native feel work.
+missing from it. The a11y, screenshot and states audits visit it (26 routes in a11y, zero axe findings or small targets).
+
+Use [InfoSheet](../../expo/components/ui/InfoSheet.tsx) for a short explanation and
+[CaseEditorSheet](../../expo/features/CaseEditorSheet.tsx) for an editable draft. Both have examples in the catalogue.
+Keep draft state on the owning screen so opening Crisis or covering the app can safely remove the modal.
+Use [GuardedModal](../../expo/features/AppLock.tsx) for the editor, help and atlas zoom.
+
+- Use explicit Expand and Shrink when room allows. At large text sizes or with a short keyboard viewport,
+  use the available height and let actions scroll. The [layout rules](../../expo/content/editorLayout.ts)
+  use measured space and glove targets. Keep Crisis reachable at either height.
+- The backdrop never discards an edit. After changes, Cancel leads to Keep editing or Discard.
+  Save stays unavailable during a write. A failed write leaves the draft intact.
+- Respect Reduce Motion. The date illustration is original to Gas and decorative. The day and date are text.
+  Check keyboard, switcher, focus and dismissal on iPhone before closing B-15 or Y-11b.
 
 ## Re-skin of the v1 screens (Y-13)
 
