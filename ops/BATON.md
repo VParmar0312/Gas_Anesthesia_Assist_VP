@@ -17,9 +17,9 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Branch | `claude/kind-galileo-r1lt00` at `main` 4938e2c (start of run 125) |
 | Last pushed commit | git log -1 origin/claude/kind-galileo-r1lt00 |
 | Last reviewed commit | 4938e2c (run 124 is this same model; no other model committed since) |
-| Starting checks | 992/992 tests at start of run 125; 998/998 after J-K26, L-31 and J-K52 |
-| Row in hand | J-K52 temperature management card |
-| Next step | Mark J-K52 done; next unblocked J row (J-K24 electrolytes or J-K51 antibiotic prophylaxis), then end-of-run checks |
+| Starting checks | 992/992 tests at start of run 125; 1000/1000 after J-K26, L-31, J-K52, J-K24 |
+| Row in hand | J-K24 electrolyte disorder card |
+| Next step | Mark J-K24 done; end-of-run checks and docs (run 125) |
 | Uncommitted intentions | none |
 | Owner items waiting | Build TestFlight; checks 246 (Face ID), 247 (procedure at a glance), 248 (optional, spare phone). Verify prior gas-dev deployment separately. J-K33a and X-10 remain owner choices. |
 | Do not touch | gas-prod; `apps.acgme.org`; the bundle ID; v1 content without a cited Corrections row |

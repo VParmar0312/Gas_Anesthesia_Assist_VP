@@ -343,11 +343,11 @@ Object.assign(sources, {
     title:
       "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 49 (Management of Patients with Fluid & Electrolyte Disturbances)",
     version:
-      "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 49, calcium and albumin",
+      "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 49, calcium and albumin (read 3 December 2026); sodium, potassium, calcium and magnesium disorders with their treatment and anesthetic considerations (read 12 December 2026, J-K24)",
     url: "",
-    checked: "2026-12-03",
+    checked: "2026-12-12",
     scope:
-      "Total calcium changes about 0.8–1.0 mg/dL per 1 g/dL albumin; diagnose hypocalcemia on ionized calcium",
+      "Total calcium changes about 0.8–1.0 mg/dL per 1 g/dL albumin; diagnose hypocalcemia on ionized calcium; elective surgery thresholds (sodium over 130 and not over 150 mEq/L, potassium 3 mEq/L or more, no significant hyperkalemia or hypercalcemia, symptomatic hypocalcemia corrected); correction limits for sodium; potassium replacement 8 mEq/h peripheral, 10–20 mEq/h central; hyperkalemia ECG sequence and treatment; calcium and magnesium doses",
   },
 });
 

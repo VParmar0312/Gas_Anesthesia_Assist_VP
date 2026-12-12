@@ -21,7 +21,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | G. Calculators | 44 | 46 | In progress; 1 blocked |
 | H. Regional anesthesia atlas | 39 | 49 | In progress |
 | I. Program director side | 0 | 20 | Not started |
-| J. Knowledge features from textbook mining | 14 | 40 | In progress |
+| J. Knowledge features from textbook mining | 15 | 40 | In progress |
 | M. Case setup reference (Jaffe first) | 73 | 77 | In progress |
 | N. Guideline watch and content updates | 0 | 14 | Not started |
 | V. Verification of v1 content against the textbooks | 98 | 102 | In progress |
@@ -609,7 +609,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | J-K40 Non-operating-room anesthesia guide | todo |  | ICE 6.3; 9 chapter rows in FEATURE-MINING |
 | J-K41 Ambulatory and office-based card | todo |  | ICE 6.3; 4 chapter rows in FEATURE-MINING |
 | J-K51 Antibiotic prophylaxis by procedure | todo |  | ICE 6.3; 4 chapter rows in FEATURE-MINING |
-| J-K52 Temperature management card | todo |  | ICE 6.3; 2 chapter rows in FEATURE-MINING |
+| J-K52 Temperature management card | done | commit b2642ce; content/temperature.ts (/library/temperature, 4 quick + 3 learn sections); sources ehrenwerth2-ch14, mgh1-ch19; tests/temperature.test.ts (2); web walk: page renders, 0 overflow at 393 px, 0 page errors | ICE 6.3; 2 chapter rows in FEATURE-MINING Additive. Shivering dose shown per book (Ehrenwerth 12.5-25 mg; PACU page shows M&M 10-25 mg); no existing wording changed |
 | J-K54 Equipment fault finder | todo |  | ICE 6.3; 19 chapter rows in FEATURE-MINING |
 | J-K60 Fresh gas flow and carbon footprint calculator | done | G-30 commit 0e45686; expo/utils/freshGas.ts; /tool/fresh-gas; tests/fresh-gas.test.ts | ICE 6.3; 3 chapter rows in FEATURE-MINING Duplicate of G-30 (same K60 feature from FEATURE-MINING), found in the 119th run; nothing new to build |
 | J-K06 ACLS / PALS / neonatal flow viewer | todo |  | ICE 6.0; 26 chapter rows in FEATURE-MINING; AHA figures need a licence |
