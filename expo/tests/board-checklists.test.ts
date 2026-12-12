@@ -64,3 +64,40 @@ test("W-03h: short standalone board labels resolve, but an incidental mention ne
   ])
     assert.deepEqual(checklistsForLabel(label), [], label);
 });
+
+test("W-03i: only a short procedure with known board modifiers gains a setup", () => {
+  const examples = [
+    ["Shoulder scope with interscalene", "setup-shoulder-arthroscopy"],
+    ["Hip fx spinal ASA 3", "setup-hip-fracture"],
+    ["Crani for tumor", "setup-craniotomy-tumor"],
+    ["ACL recon GA + adductor canal catheter", "setup-acl-reconstruction"],
+    ["left shoulder scope", "setup-shoulder-arthroscopy"],
+    ["right hip fx", "setup-hip-fracture"],
+    ["crani for tumour GA", "setup-craniotomy-tumor"],
+    ["ACL recon", "setup-acl-reconstruction"],
+  ];
+  for (const [label, id] of examples) {
+    assert.deepEqual(
+      checklistsForLabel(label).map((x) => x.setupId),
+      [id],
+      label,
+    );
+    assert.ok(checklistFor(id));
+    assert.deepEqual(checklistsForLabel(label, 2, "1 to <3 years"), [], label);
+  }
+  for (const label of [
+    "prior ACL recon",
+    "shoulder scope revision",
+    "hx hip fx",
+    "crani for trauma",
+    "no hip fx",
+    "r/o hip fx",
+    "hip fx vs dislocation",
+    "crani",
+    "ACL recon cancelled",
+    "ACL tear",
+    "Shoulder pain",
+  ]) {
+    assert.deepEqual(checklistsForLabel(label), [], label);
+  }
+});

@@ -5,6 +5,16 @@
 import { childFromBand, findProcedure } from "./acgme/parsePlan";
 import { caseSetupIndex as caseSetups } from "./caseSetupIndex";
 
+// Exact short procedure phrases route to existing setup aliases. Never expand a
+// fragment in history, a differential or a longer procedure, or edit the draft.
+const shortProcedures = new Map([
+  ["shoulder scope", "shoulder arthroscopy"],
+  ["hip fx", "hip fracture"],
+  ["crani for tumor", "craniotomy for tumor"],
+  ["crani for tumour", "craniotomy for tumor"],
+  ["acl recon", "ACL reconstruction"],
+]);
+
 export type BoardChecklist = { setupId: string; title: string };
 
 /**
@@ -29,6 +39,17 @@ export function checklistsForLabel(
     if (joint) query = `total ${joint[1]} arthroplasty`;
     else if (/^(?:repeat )?cesarean(?: ga| spinal)?$/.test(short))
       query = "cesarean section";
+    else {
+      const procedure = short
+        .replace(/^(left|right) /, "")
+        .replace(/,? asa [1-6]e?$/, "")
+        .replace(
+          / (?:with|\+) (?:interscalene|adductor canal)(?: block| catheter)?$/,
+          "",
+        )
+        .replace(/ (?:ga|spinal)$/, "");
+      query = shortProcedures.get(procedure) ?? label;
+    }
   }
   const hit = findProcedure(query, child);
   if (!hit) return [];
