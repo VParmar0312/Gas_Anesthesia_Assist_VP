@@ -1,7 +1,7 @@
 # Gas: Anesthesia Companion
 
 Anesthesia companion app for students, residents and attendings, on the App Store (bundle
-`app.rork.anesthassist-medical-suite`). Gas 2.0 is being built in `expo/` (Expo SDK 54, React Native 0.81, expo-router 6).
+`app.rork.anesthassist-medical-suite`). Gas 2.0 is being built in `expo/` (Expo SDK 58, React Native 0.88.2, expo-router 58).
 
 - App: [`expo/`](expo/) (`cd expo && npm ci && npm run check`)
 - Rules for agents: [`AGENTS.md`](AGENTS.md)

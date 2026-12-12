@@ -279,11 +279,7 @@ export default function Home() {
       title="Your day, prepared."
       // Y-03f: the tagline introduces Gas on a clean phone; once the first question is answered it would only push
       // the cases card down on every visit.
-      subtitle={
-        loaded && !p.use
-          ? "Anesthesia reference, thoughtfully within reach."
-          : undefined
-      }
+      subtitle={loaded && !p.use ? "Anesthesia reference, thoughtfully within reach." : undefined}
     >
       <StoreHealth />
       <Private fallback={null}>

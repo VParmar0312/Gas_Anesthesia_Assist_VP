@@ -66,6 +66,8 @@ Every table is in `ops/LEDGER.md` in full. Exit checks are what makes a phase do
 
 ## 5. Recommended build order
 
+**Current release track (D-58).** Use [the two-week TestFlight sequence](design/RELEASE-2.md) for device tests, visual direction, screenshot copy and release triage. Run 121 delivered the first Plan and logging changes. Continue the existing phases below alongside device feedback. The [3.0 inbox](v3/PLAN-INBOX/) keeps proposals separate until intake and approval.
+
 1. **B**: baseline (done), v1 content carried in (done), CI, tokens, IA, glove mode, voice, shell.
 1a. **Siri case capture, TypeScript core (D-39), next:** E-06 on-device parser → B-29k Siri inbox (import,
    de-identify, parse) → B-29l review queue (Yes = Submit in Gas) → B-29m spoken-case golden set. Built before the

@@ -79,7 +79,6 @@ function Preparations() {
               <Pressable
                 key={c.id}
                 accessibilityRole="button"
-                accessibilityLabel={`${title}, ${date}, ${c.draft.caseId}, ${total ? done + " of " + total + " tasks done" : "No checklist yet"}`}
                 onPress={() => router.push(`/case/${c.id}`)}
                 style={({ pressed }) => ({
                   padding: 16,
@@ -142,8 +141,6 @@ export default function Prepare() {
         <>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Start a case"
-            accessibilityHint="Enter a procedure or a few details."
             onPress={() => router.push("/case/new")}
             style={({ pressed }) => ({
               backgroundColor: t.hero,

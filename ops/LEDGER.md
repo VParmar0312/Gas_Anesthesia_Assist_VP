@@ -4,7 +4,7 @@
 exists; populate a phase's whole table before starting it; commit and push the ledger at the end of every phase and
 before stopping. Recount with `python3 scripts/ledger.py`.
 
-**Last updated:** 2026-12-11, `claude/gas-2-0-plan-vpqc9l`. Owner decisions D-11–D-20 recorded; the app now builds on the
+**Last updated:** 2026-12-11, `codex/gas-121`. Owner decisions through D-58 recorded; the app now builds on the
 refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carried in (B-26).
 
 ## Summary
@@ -13,7 +13,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 |---|---|---|---|
 | A. Adopt the studio kit | 7 | 7 | Complete |
 | 0. Plan (research and specification) | 8 | 8 | Complete |
-| B. Baseline, design system and UI/UX | 67 | 88 | In progress; 1 blocked |
+| B. Baseline, design system and UI/UX | 68 | 88 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 12 | 40 | In progress; 1 blocked |
 | D. Case log and ACGME filing | 53 | 59 | In progress; 1 blocked |
 | E. Paste-to-plan | 47 | 68 | In progress; 2 blocked |
@@ -29,7 +29,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | K. Further ideation (evaluate and rank) | 1 | 30 | In progress |
 | L. Hardening and release | 12 | 33 | In progress; 1 blocked |
 | W. Case workspace: one case from the first detail to filed | 31 | 37 | In progress |
-| Y. Design audit and overhaul | 25 | 42 | In progress |
+| Y. Design audit and overhaul | 26 | 42 | In progress |
 | Z. Final comprehensive review (Claude Fable) | 1 | 4 | In progress |
 | P. Plugin-assisted audits (Claude Code plugins) | 2 | 9 | In progress; 1 blocked |
 | X. Multi-model workflow and 3.0 planning | 11 | 11 | Complete |
@@ -177,7 +177,7 @@ Every change to existing clinical wording, with its source (`studio-hq/standards
 | B-06i Keep Reanimated out of the start-up bundle after SDK 56 | done | commit 2be13c6; expo/metro.config.js, expo/shims/notInstalled.js; tests/metro-reanimated.test.ts (3); render check 18 routes 0 errors | Found in the 117th run (B-06a): expo-router 56+ depends on react-native-reanimated, and gesture-handler then loads Reanimated and Worklets at start-up (an optional require in reanimatedWrapper.ts) although Gas uses no Reanimated gesture. Before (SDK 58, web, 4x CPU throttle): Today first content median about 1,560 ms vs 1,226 ms on SDK 55, JS heap 22.0 vs 19.6 MB; iOS bytecode 9,725,981 bytes (SDK 55: 6,780,764) After (SDK 58): iOS bytecode 9,725,981 -> 8,651,694 bytes (SDK 55 6,780,764); Reanimated and Worklets source in the bundle 1,025 KB -> 0; web JS 6,104,245 -> 5,384,634; web Today first content median 1,561 -> 1,473 ms (SDK 55 1,129: the rest is B-06j); heap 22.0 -> 19.6 MB. An empty module looked installed and crashed every route; the stand-in throws |
 | B-06j Web first content slower on SDK 58 than on SDK 55 | todo |  | Found in the 117th run after B-06i: web Today first content median 1,473 ms on SDK 58 vs 1,129 ms on SDK 55 (4x CPU throttle, same container, 5 alternating runs each), same DOM (306 vs 305 nodes) and heap (19.6 MB), web JS 5,384,634 vs 5,249,130 bytes. Not yet known whether it is React 19.3, React Native Web 0.21.4 or expo-router 58 (which now carries react-navigation). Bisect with the 56 and 57 builds; then measure start-up on a phone (TestFlight row 212), which is what residents feel Bisect (117th run, each build with B-06i's Metro rule, 5 alternating runs, ms): SDK 55 1,070-1,460 (median 1,161), 56 median 1,238, 57 median 1,435 (1,025-1,663), 58 median 1,677 (1,484-1,815). A CPU profile of the first load to Today's text (scratchpad prof.js, 200 µs sampling) shows 57 2,178 ms and 58 2,114 ms with no new hot function, so the perf-check gap is at least partly noise; left open until a phone measurement |
 | B-06k Lint after Expo generates types | done | expo/eslint.config.js, npm run check 970/970 after generating router types | Run 121, owner’s 2.0 plan and pickup review |
-| B-06l Review the 43 moderate npm audit findings with compatible package updates | todo |  | Run 121, owner’s 2.0 plan and pickup review |
+| B-06l Review the 43 moderate npm audit findings with compatible package updates | done | npm audit, 43 moderate, 0 high or critical. css-what, minimatch, uuid. No fix available for all three. | Run 121, owner’s 2.0 plan and pickup review Run 121. No compatible fix offered by npm. Recheck with Expo updates. No overrides or dependency changes. |
 | B-07 Information architecture for a resident's day | done | commit 844f43b; ops/design/IA.md | `ops/design/IA.md`: Tonight (plan), In the OR (case, tools, crisis reference), After the case (log, file), Library, Progress Tabs Today, Plan, OR, Log, Library; route map for B-16 |
 | B-08 Design tokens, light and dark | done | commit 3971bf2; tests/tokens.test.ts (4 tests); 82 pairs measured, min 5.42:1 before and after | Color, type, spacing, radius; contrast ≥ 4.5:1 for text pairs, tested Legacy v1 palette failures recorded on B-27 |
 | B-09 Dynamic Type to the largest accessibility size | todo |  | Every screen usable at AX5; screenshots as evidence |
@@ -920,7 +920,7 @@ Plan, method and tools: `ops/design/DESIGN-AUDIT.md`. Runs after the Phase W scr
 | Y-20 Workflow guides in Library | todo |  | Short "how to use Gas well" guides with the Y-17 clips: the night before (Plan, board, case checklist), in the room (OR tab, tools, glove mode), after the case (log, Repeat last, file to ACGME), weekly review; findable by Library search; reopened from the tour's last screen |
 | Y-21 Measure the tour | todo |  | No analytics (D-07): measured in Y-14 usability sessions and TestFlight rows. Before (B-18 cards only) and after: time to first logged case, features a new user can name after 5 minutes, skip rate observed. Owner decides from the numbers whether the tour stays as long |
 | Y-22 Keep the tour current | todo |  | A test that fails when a route, screen title or control that a tour step or tip shows is renamed or removed; a "re-record tour clips" step in the release checklist (L rows) whenever a shown screen changes |
-| Y-23 Gas visual direction, release priorities and original artwork | todo |  | Run 121, owner’s 2.0 plan and pickup review |
+| Y-23 Gas visual direction, release priorities and original artwork | done | ops/design/RELEASE-2.md, PlanArt.tsx, 21-route accessibility rerun zero findings | Run 121, owner’s 2.0 plan and pickup review Run 121. First Plan label mismatch corrected. 1,042 contrast checks across 7 routes, minimum 5.45. |
 
 ### Phase Z. Final comprehensive review (Claude Fable)
 

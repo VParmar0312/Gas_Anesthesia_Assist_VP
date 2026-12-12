@@ -32,7 +32,7 @@ the commit hash only.
 If the limit cuts it off without warning, that is fine:
 - **Cloud session:** only pushed work survives. Sessions push after every unit of work, so at most one unit is lost.
 - **Mac session:** uncommitted changes stay in the folder. The next tool sees them as uncommitted files, and
-  `pickup.py` lists them under "uncommitted". The next model either finishes them or reverts them; it must not
+  `pickup.py` lists them under "uncommitted". The next model preserves them, checks who owns them and finishes the work in scope; it must not
   ignore them.
 
 ## Picking up (paste into the new model)
@@ -41,7 +41,9 @@ The same prompt works in Claude Code, Codex and Gemini CLI. Start the tool in th
 
 ```text
 You are picking up Gas (repo VParmar0312/Gas_Anesthesia_Assist_VP) from another model that hit its rate limit.
-1. Read AGENTS.md in full, then ops/BATON.md. Run: git pull, then python3 scripts/pickup.py.
+1. Read AGENTS.md in full, then ops/BATON.md. Fetch origin and check git status and branch tips.
+   Continue an unfinished branch or start from current main after a full run. Pull tracked work with --ff-only.
+   Preserve local edits. Run python3 scripts/pickup.py.
 2. Review the commits it lists since "Last reviewed commit": read the code and content diff, check every review
    flag, and run cd expo && npm run check. Every problem you find becomes a ledger row (or a fix, one commit each).
    Then set "Last reviewed commit" in ops/BATON.md to the current head.
@@ -58,7 +60,7 @@ For a long, planned run, paste the full run prompt in `ops/NEXT-SESSION-PROMPT.m
 | Tool | Where it runs | Reads | Notes |
 |---|---|---|---|
 | Claude Code | Cloud (claude.ai/code) or the Mac (`claude` in the repo folder) | `CLAUDE.md` → `AGENTS.md` | Cloud sessions have the Supabase and Drive connectors, PubMed and the gas-dev evaluation token; Mac sessions have Xcode |
-| Codex | Codex CLI on the Mac (`codex` in the repo folder) or Codex cloud linked to GitHub | `AGENTS.md` directly | Give Codex cloud the same branch; it cannot see Claude's connectors (Drive, PubMed, Supabase) |
+| Codex | Codex CLI on the Mac (`codex` in the repo folder) or Codex cloud linked to GitHub | `AGENTS.md` directly | Check connectors per session. This run had GitHub, Drive and PubMed. Supabase CLI authentication stays on the Mac. |
 | Gemini CLI | The Mac (`gemini` in the repo folder) | `GEMINI.md` → `AGENTS.md` | `GEMINI.md` imports `AGENTS.md`; if the import does not load, it tells Gemini to read the file |
 
 **What only some tools can do.** Give each model work it can finish:
@@ -79,13 +81,12 @@ Never paste a key into a tool's chat. Keys stay in the Supabase dashboard and in
 
 Let the models divide it, within three rules:
 
-1. **One baton at a time.** Only the model holding `ops/BATON.md` builds on the session branch. If you run both at
-   once, give the second its own branch (`<tool>/<topic>`), its own ledger rows (marked `in progress` with the tool
-   named in the notes) and its own baton line. Merge into `main` one branch at a time, after checks pass.
+1. **One writer at a time (D-58).** Stop the previous tool first. If it finished a full run, fetch and
+   branch from the latest main. For a mid-run switch, continue the branch in the baton. Check both tips and local
+   edits before pulling with `--ff-only`. A divergent branch needs review. Never discard a previous tool's work.
 2. **Plans go through the inbox.** A planning model writes its plan to `ops/v3/PLAN-INBOX/` (format in
    `ops/v3/README.md`). It does not edit the ledger directly. The intake prompt (`ops/prompts/V3-INTAKE.md`) turns
-   accepted plan items into ledger rows. Two models planning in parallel therefore never overwrite each other's
-   rows.
+   accepted plan items into ledger rows. Read the existing plans first and avoid duplicate rows.
 3. **Every pick-up starts with a review** of the other model's commits (step 2 of the prompt above). A second model
    catching the first model's mistakes is the main reason two models beat one. Findings become rows.
 

@@ -19,7 +19,7 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Last reviewed commit | 908ccad |
 | Starting checks | 970 tests expected. Local generated Expo router types caused one lint warning (B-06k). |
 | Row in hand | Y-23 |
-| Next step | Fix accessibility labels from audit. Finish design, beta guidance and 3.0 plan inbox. |
+| Next step | Finish 3.0 plan inbox, audits, device review list and handoff. |
 | Uncommitted intentions | none |
 | Owner items waiting | gas-dev deploy and signed TestFlight check. J-K33a and X-10 remain owner choices. |
 | Do not touch | gas-prod; `apps.acgme.org`; the bundle ID; v1 content without a cited Corrections row |
