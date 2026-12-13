@@ -1,0 +1,13 @@
+{
+  "note": "S-004: synthetic cases with the tools a hand labeller (one person, the same who wrote the ranking) expects in the case page's tool row. Written before the ranking was run on them. No patient data.",
+  "cases": [
+    { "board": "0730 Lap chole GA", "plan": "67 yo F for lap chole, 98 kg, 160 cm. PMH: HTN, CAD s/p PCI, insulin-dependent DM, Cr 1.4. Snores. Nonsmoker. Hx PONV.", "expect": ["apfel", "stop-bang", "rcri", "body"] },
+    { "board": "0730 Lap chole GA", "plan": "", "expect": ["apfel"] },
+    { "board": "0730 Tonsillectomy GA", "plan": "4 yo M, 17 kg, snores.", "expect": ["pediatric-setup"] },
+    { "board": "0730 Total knee arthroplasty spinal", "plan": "72 yo M, 85 kg. HTN.", "expect": ["local-max", "body", "stop-bang"] },
+    { "board": "0730 Cesarean section spinal", "plan": "31 yo F, 80 kg.", "expect": ["neuraxial-dose", "local-max", "body", "apfel"] },
+    { "board": "0730 Craniotomy GA", "plan": "55 yo M, 90 kg, 180 cm. HTN.", "expect": ["cerebral-perfusion", "stop-bang", "body"] },
+    { "board": "0730 Liver resection GA", "plan": "60 yo F, 70 kg. Hgb 9.1.", "expect": ["transfusion", "apfel", "body"] },
+    { "board": "0730 Shoulder arthroscopy GA", "plan": "45 yo M, 100 kg. Snores, HTN. Interscalene block preop.", "expect": ["local-max", "stop-bang", "body"] }
+  ]
+}

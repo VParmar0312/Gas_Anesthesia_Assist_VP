@@ -12,9 +12,12 @@ export function ToolChip({
   name,
   detail,
   needs,
+  label,
   onPress,
 }: {
   name: string;
+  /** The tool's full title for a screen reader when `name` is a short form. */
+  label?: string;
   detail?: string;
   needs?: string;
   onPress: () => void;
@@ -26,7 +29,7 @@ export function ToolChip({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={[name, needs ? `needs ${needs}` : detail, "opens calculator"].filter(Boolean).join(", ")}
+      accessibilityLabel={[label ?? name, needs ? `needs ${needs}` : detail, "opens calculator"].filter(Boolean).join(", ")}
       onPress={onPress}
       style={{
         alignSelf: "flex-start",

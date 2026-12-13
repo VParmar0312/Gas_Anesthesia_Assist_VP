@@ -92,6 +92,7 @@ import {
 import { editCaseFields, saveToLog } from "../services/workspaceLog";
 import { LogFlow } from "./LogFlow";
 import { CaseSections } from "./CaseSections";
+import { CaseTools } from "./CaseTools";
 import { checklistProgress } from "../content/caseSections";
 import type { FilingState } from "../content/acgme/filingStatus";
 import { logView } from "../content/onboarding";
@@ -155,6 +156,7 @@ export function CaseBody({
   return (
     <>
       {note ? <Notice>{note}</Notice> : null}
+      <CaseTools c={c} />
       <CasePrep
         c={c}
         prefs={prefs}
