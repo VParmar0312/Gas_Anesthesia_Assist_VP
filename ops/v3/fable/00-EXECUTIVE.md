@@ -10,7 +10,7 @@
 | 4 | `04-DESIGN-SYSTEM.md` | done (mockups HTML not yet) |
 | 5 | `05-CASE-FLOW-SPEC.md` | done |
 | 6 | `06-FEATURES.md` | done |
-| 7 | `07-ARCHITECTURE.md` | not started |
+| 7 | `07-ARCHITECTURE.md` | done |
 | 8 | `08-V2-ROADMAP-REFACTOR.md` | not started |
 | 9 | `09-MASTER-PLAN.md`, `BUILD-PACKETS/`, plan-inbox entry | not started |
 | 10 | Build | not started |
