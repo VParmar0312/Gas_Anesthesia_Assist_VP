@@ -1,6 +1,6 @@
 # Gas 3.0 roadmap
 
-First pass, 12 December 2026. D-58 sets the sequence. The approval column records a separate implementation decision. [Plan C](PLAN-INBOX/2026-12-12-codex-companion.md) is the only submission. [V2 baseline](STATE-OF-2.0.md) covers the V2 implementation through run 130.
+First pass, 12 December 2026. D-58 sets the sequence. The approval column records a separate implementation decision. [Plan C](PLAN-INBOX/2026-12-12-codex-companion.md) is the only submission. [V2 baseline](STATE-OF-2.0.md) covers the V2 implementation through run 131.
 
 | Rank | Theme | Outcome | Size | Depends on | From | Approved |
 |---|---|---|---|---|---|---|
@@ -20,7 +20,7 @@ Run the study alongside queue design. Compare a paired interscalene view, labele
 
 ## 3. Join existing capture paths
 
-Keep native Siri delivery in B-29 and site verification in D-31. Replay one interrupted delivery twice, then repeat intentionally with a new identifier. Show missing fields, ready, submitted, changed and verified cases from existing records. Reuse D-13 read-back. Confirm zero extra submissions on replay. Compare field corrections against a fresh synthetic set before tuning.
+Keep native Siri delivery in B-29 and site verification in D-31. Replay one interrupted delivery twice, then repeat intentionally with a new identifier. Show missing fields, ready, submitted, changed and verified cases from existing records. Reuse the [V2 tap receipt](../../expo/services/filingAttempt.ts) and D-13 list confirmation. The [mock restart](../../expo/tests/e2e/filing-safety.e2e.ts) loses the reply after a single submission. Extend that test to a stale backup and two devices before enabling any shared queue. Treat uncertain delivery as a list check, never as a command to send. Confirm zero extra submissions on replay. Compare field corrections against a fresh synthetic set before tuning.
 
 ## 4. Restore before reuse
 

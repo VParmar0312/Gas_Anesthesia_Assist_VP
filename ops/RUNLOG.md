@@ -6,6 +6,14 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
 
 ## Runs
 
+**Run 131, Codex, 13 December UTC.** From 2c7c0a1, no new Claude work, open PR or feedback at pickup.
+D-31f/g/h (ad7a424, 8562ff0 and 09d9cde) save a pending tap before the page action, recover from a lost
+reply at the list check and reject ambiguous rows. One mock submission across restart. f312824 checks
+accessible actions. D-31i shortens the pending labels at 375 px. D-28a records the
+missing route from filing to reconciliation. Preserve D-31 for real iPhone verification. No clinical changes,
+live portal access, deployment or build upload. See [verification](audits/run-131.md), [checks 281–283](TESTFLIGHT-REVIEW.md)
+and the [V3 baseline](v3/STATE-OF-2.0.md). Ledger 620/874. Next B-15 with Y-11b on iPhone.
+
 **Run 130, Codex, 12 December UTC.** From fe2e5dc, no new Claude work, open PR or feedback at pickup.
 D-08b and W-03k fixed a name truncated during typing and two plans from a double tap. B-15b and Y-11b1–3
 added the shared editor and original calendar banner. W-09b/c covers repeated Today actions and distinguishes the

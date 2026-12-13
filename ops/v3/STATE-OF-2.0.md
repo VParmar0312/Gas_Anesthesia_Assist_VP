@@ -1,6 +1,6 @@
 # State of Gas 2.0 (generated for 3.0 planning)
 
-**Generated:** 2026-12-12 from commit `2b3c107` by `python3 scripts/state_brief.py`. Do not edit by hand; regenerate before each planning session.
+**Generated:** 2026-12-13 from commit `ff8fd6b` by `python3 scripts/state_brief.py`. Do not edit by hand; regenerate before each planning session.
 
 **Read with:** `AGENTS.md` (rules), `ops/PLAN.md` (2.0 goals and build order), `ops/DECISIONS.md` (full text of
 the decisions listed below), `ops/OWNER-REVIEW.md` (open owner questions), `ops/PARITY.md` (competitors).
@@ -11,8 +11,8 @@ the decisions listed below), `ops/OWNER-REVIEW.md` (open owner questions), `ops/
 |---|---|---|
 | Route files | 49 | `.tsx` files under `expo/app/` |
 | Content modules | 128 | `.ts`/`.json` under `expo/content/` |
-| Test files | 177 | `expo/tests/*.test.ts` |
-| Test cases (static count) | 1056 | `test(` or `it(` at line start; `npm test` reports the run count |
+| Test files | 178 | `expo/tests/*.test.ts` |
+| Test cases (static count) | 1062 | `test(` or `it(` at line start; `npm test` reports the run count |
 | Supabase migrations | 5 | `supabase/migrations/*.sql` |
 | Edge functions | 1 | `supabase/functions/*` |
 
@@ -24,7 +24,7 @@ the decisions listed below), `ops/OWNER-REVIEW.md` (open owner questions), `ops/
 | 0. Plan (research and specification) | 8 | 8 | 0 | 0 | 0 |
 | B. Baseline, design system and UI/UX | 74 | 94 | 1 | 4 | 15 |
 | C. Accounts, sync and backend | 12 | 41 | 1 | 1 | 27 |
-| D. Case log and ACGME filing | 64 | 70 | 1 | 1 | 4 |
+| D. Case log and ACGME filing | 68 | 75 | 1 | 1 | 5 |
 | E. Paste-to-plan | 51 | 70 | 2 | 4 | 13 |
 | F. Shared attending knowledge base | 0 | 14 | 0 | 0 | 14 |
 | G. Calculators | 44 | 46 | 0 | 1 | 1 |
@@ -43,7 +43,7 @@ the decisions listed below), `ops/OWNER-REVIEW.md` (open owner questions), `ops/
 | K. Further ideation (evaluate and rank) | 1 | 30 | 0 | 0 | 29 |
 | L. Hardening and release | 17 | 37 | 2 | 2 | 16 |
 
-All: 616 of 869 rows done.
+All: 620 of 874 rows done.
 
 ## 3. Blocked rows and why
 
@@ -86,7 +86,7 @@ All: 616 of 869 rows done.
 
 - **B. Baseline, design system and UI/UX** (15): B-06j Web first content slower on SDK 58 than on SDK 55; B-09 Dynamic Type to the largest accessibility size; B-11 One-handed reach and 48-point targets; B-23 Support and privacy pages current; B-29 Voice control; B-29c Siri: Expo native module and config plugin for App Intents; B-29d Siri: "Log a case in Gas" by free speech (D-39); B-29e Siri: "Log the same as my last case" and "log the same block ag…; B-29f Siri: "Open … in Gas" for tools, drugs, case setups and blocks; B-29g Siri: case-count questions; B-29h Siri: privacy guard and documents; B-29i Siri: spoken-phrase golden set and device test; B-29j Siri: in-app "Use Gas with Siri" help and Shortcuts tips; B-30c Voice search: on a phone, check that keyboard dictation fills t…; B-32 "Recently updated" badges and change view
 - **C. Accounts, sync and backend** (27): C-03 Schema migrations; C-04 Row-level security and policy tests; C-05 Sign in with Apple (native); C-06a Recheck Supabase session coordination before SDK v3; C-06a Real-inbox sign-in on a phone with the gas-dev code template; C-32 Custom SMTP for Auth email before testers; C-07 Google sign-in; C-08 In-app account deletion, end to end; C-09 Encrypted local store and migration; C-10 Sync engine; C-11 End-to-end encrypted vault for the private log; C-12 De-identified copy sync, on by default; C-13 Offline-first verification; C-14 LLM proxy; C-15 Proxy never logs request bodies; C-17 Field-map health signal and daily alert; C-18 Analytics and crash reports, opt-in; C-19 Privacy policy rewritten to match the code; C-20 Backend security review; C-21 Separate environments and server backups; C-22 Per-user AI budget meter and enforcement; C-22c Live check of the metered path: a signed-in synthetic resident…; C-23 Server-side model router; C-25 Prompt caching for the shared instructions and content context; C-26 Account identity independent of the Apple team; C-28 How the AI appears: no model names in everyday screens, a consis…; C-31 Remove the dev evaluation token path before any release build ca…
-- **D. Case log and ACGME filing** (4): D-02a Confirm how the ACGME counts a combined spinal-epidural; D-09a Surgeon and room lists for the private log; D-22b ACGME start page and sign-in hosts checked on a device; D-34b Case-list import from a PDF
+- **D. Case log and ACGME filing** (5): D-02a Confirm how the ACGME counts a combined spinal-epidural; D-09a Surgeon and room lists for the private log; D-22b ACGME start page and sign-in hosts checked on a device; D-28a Connect the reconciliation view to a resident-selected list; D-34b Case-list import from a PDF
 - **E. Paste-to-plan** (13): E-06g Read caudal as the ACGME technique the program uses; E-06a Dictated pre-charting; E-06c Heads-up from the institution; E-10 Model extraction v1 through the proxy; E-12 Output 1: ACGME log draft; E-13 Output 2: extended private log; E-15 Attending preferences in the to-do list; E-20 Curated society guideline index; E-21 Output 6: live literature (PubMed) through the proxy; E-22 Citation validity test; E-23a Measure field agreement on the exact deployed case builder and…; E-29 Plan improvement suggestions, only when appropriate; E-32 Grounding on the Gas content database
 - **F. Shared attending knowledge base** (14): F-01 Knowledge base specification and moderation policy; F-02 Institution-scoped schema and policies; F-03 Structured entry editor; F-04 PHI and professional-tone check with a golden set; F-05 No contributor names on entries; F-06 Attending view and claim; F-07 Attending correct and hide; F-08 Report, block and moderation queue; F-09 Surfaced when a plan names the attending; F-09a Plans update attending profiles; F-10 Offline cache of the institution knowledge base; F-11 Dictated notes on the device; F-12 Share templates and room lists with the program; F-13 Tenancy isolation tests
 - **G. Calculators** (1): G-39b ROTEM (EXTEM, INTEM, FIBTEM) and kaolin or rapid TEG thresholds
