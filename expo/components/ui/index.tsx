@@ -23,7 +23,14 @@ import { useStore, preferencesStore } from "../../services/data";
 import { feel } from "../../services/haptics";
 import { useReducedMotion } from "./useReducedMotion";
 import { sources, contentVersion } from "../../content/sources";
-import { palettes, metrics, Tone, increasedContrast, lineFor, TypeSize } from "../../constants/theme";
+import {
+  palettes,
+  metrics,
+  Tone,
+  increasedContrast,
+  lineFor,
+  TypeSize,
+} from "../../constants/theme";
 export function useTheme() {
   const { data } = useStore(preferencesStore);
   const system = useColorScheme();
@@ -323,6 +330,8 @@ export function Field({
   unit,
   keyboard = "default",
   multiline = false,
+  onBlur,
+  onSubmit,
 }: {
   label: string;
   value: string;
@@ -330,6 +339,9 @@ export function Field({
   unit?: string;
   keyboard?: "default" | "decimal-pad";
   multiline?: boolean;
+  /** Z-02b: for a field that saves itself when focus leaves or Return is pressed. */
+  onBlur?: () => void;
+  onSubmit?: () => void;
 }) {
   const t = useTheme();
   const glove = useGlove();
@@ -344,7 +356,12 @@ export function Field({
         accessibilityLabel={`${label}${unit ? ` in ${unit}` : ""}`}
         value={value}
         onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
+        onBlur={() => {
+          setFocused(false);
+          onBlur?.();
+        }}
+        onSubmitEditing={onSubmit}
+        returnKeyType={onSubmit ? "done" : undefined}
         onChangeText={onChange}
         keyboardType={keyboard}
         autoCapitalize="none"

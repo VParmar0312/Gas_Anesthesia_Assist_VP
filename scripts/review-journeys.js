@@ -63,11 +63,8 @@ const JOURNEYS = {
     ["mark", "three checklist items ticked"],
     ["tap", "ASA: 2"],
     ["type", "Attending (as on your ACGME list)", "Attending A"],
-    // A typed value is kept only after its own Save (features/CaseWorkspace.tsx TypedField); without it the case logs
-    // with the attending still owed. Run 132 found this; FLOWS.md reports it.
-    ["tap", "Save"],
+    // Z-02b: a typed value saves itself on blur, on Return and before "Case done · log it"; no Save tap (was two).
     ["type", "Site (as on your ACGME list)", "Main OR"],
-    ["tap", "Save"],
     ["mark", "ACGME fields filled and saved"],
     ["tap", /^Case done · log it/],
     ["wait", 1200],

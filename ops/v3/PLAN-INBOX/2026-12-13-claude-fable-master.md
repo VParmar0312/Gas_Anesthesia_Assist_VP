@@ -104,6 +104,10 @@ rows are in `ops/v3/fable/08-V2-ROADMAP-REFACTOR.md`; this file proposes them, i
 - `expo/content/logQuestions.ts` and `roles()` / `orDim` in `expo/constants/theme.ts` exist from run 133 (tests
   `log-questions.test.ts`, `roles.test.ts`); packets 005 and 002 extend them.
 
+- Packet 001 is done (Z-02b, run 133). On the case page a typed attending or site is saved as typed, without the
+  de-identifier (as before the change). Row: run typed ACGME text fields through the identifier check, as
+  `answerLogQuestion` does.
+
 ## Not doing, and why
 
 - Numeric confidence on ACGME fields: replaced by agreement classes A–E (`05` §6.2); a number invites over-trust.

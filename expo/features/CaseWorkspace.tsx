@@ -26,7 +26,7 @@ import {
   ROOM_SOURCE,
 } from "../content/caseRoom";
 import { toolDefinitions } from "../content/tools";
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { useRouter } from "expo-router";
 import {
   AsyncButton,
@@ -91,6 +91,12 @@ import {
   setCaseNotes,
 } from "../content/caseNow";
 import { editCaseFields, saveToLog } from "../services/workspaceLog";
+import {
+  owedAfter,
+  typedPatch,
+  typedValue,
+  type TypedKey,
+} from "../content/typedFields";
 import type { FilingState } from "../content/acgme/filingStatus";
 import { logView } from "../content/onboarding";
 import { EntryRow } from "./Discovery";
@@ -846,6 +852,8 @@ function FinishCase({ c }: { c: GasCase }) {
   const router = useRouter();
   const { data: log } = useStore(acgmeCaseStore);
   const [said, setSaid] = useState("");
+  // Z-02b: what is typed but not yet saved, so logging never drops it.
+  const pending = useRef<Partial<Record<TypedKey, string>>>({});
   const d = c.draft;
   const missing = owed(c);
   const { data: filing } = useCurrentFilings();
@@ -935,6 +943,7 @@ function FinishCase({ c }: { c: GasCase }) {
         <TypedField
           label="Attending (as on your ACGME list)"
           known={attendings}
+          onPending={(v) => (pending.current.attending = v)}
           onSave={(attending) => patch({ attending })}
         />
       ) : null}
@@ -942,6 +951,7 @@ function FinishCase({ c }: { c: GasCase }) {
         <TypedField
           label="Site (as on your ACGME list)"
           known={sites}
+          onPending={(v) => (pending.current.site = v)}
           onSave={(site) => patch({ site })}
         />
       ) : null}
@@ -969,13 +979,18 @@ function FinishCase({ c }: { c: GasCase }) {
               : "Case done · log it"
           }
           action={async () => {
+            // Z-02b: text still in the attending or site field is saved first, so the case is not logged owing it.
+            const typed = typedPatch(pending.current);
+            if (Object.keys(typed).length) await patch(typed);
+            pending.current = {};
+            const still = owedAfter(missing, typed);
             await saveToLog(workspaceStore, acgmeCaseStore, [c.id], new Date());
             feel("caseSaved");
             setSaid(
               !acgme
                 ? "Logged."
-                : missing.length
-                  ? `Logged. Still owed: ${missing.join(", ").toLowerCase()}.`
+                : still.length
+                  ? `Logged. Still owed: ${still.join(", ").toLowerCase()}.`
                   : "Logged. Ready to file with File all ready.",
             );
           }}
@@ -985,17 +1000,28 @@ function FinishCase({ c }: { c: GasCase }) {
   );
 }
 
-/** A typed field with the resident's known values as one-tap chips; saves on tap, never on each keystroke. */
+/**
+ * A typed field with the resident's known values as one-tap chips. Z-02b: no Save button; it saves when the field
+ * loses focus or on Return, and the parent saves whatever is still typed before it logs the case.
+ */
 function TypedField({
   label,
   known,
   onSave,
+  onPending,
 }: {
   label: string;
   known: string[];
   onSave: (v: string) => Promise<void>;
+  onPending: (v: string) => void;
 }) {
   const [v, setV] = useState("");
+  const commit = () => {
+    const value = typedValue(v);
+    if (!value) return;
+    onPending("");
+    void onSave(value);
+  };
   return (
     <>
       {known.length ? (
@@ -1009,14 +1035,13 @@ function TypedField({
       <Field
         label={known.length ? "Or type it" : label}
         value={v}
-        onChange={setV}
+        onChange={(x) => {
+          setV(x);
+          onPending(x);
+        }}
+        onBlur={commit}
+        onSubmit={commit}
       />
-      {v.trim() ? (
-        <AsyncButton
-          title="Save"
-          action={() => onSave(v.trim().slice(0, 120))}
-        />
-      ) : null}
     </>
   );
 }

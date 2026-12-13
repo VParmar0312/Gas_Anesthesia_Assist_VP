@@ -15,7 +15,9 @@ pieces no screen uses yet: `expo/content/logQuestions.ts` (c1ca0af) and `roles()
 `expo/constants/theme.ts` (9b55a33). Checks: 1067 → 1085 tests, e2e 17/17, web export builds. Cut: the HTML mockups.
 Not run: helper tests, iOS JS export, npm audit, any device check, any model call. No subagents were used. No clinical
 content, dependency, native config, deployment or build upload. One finding for intake: a pain case with an open ASA
-question stays owed. Ledger 622/879. Next Z-04 (intake), then packet 001.
+question stays owed. Continued at the owner's word: packet 001 (Z-02b) built, typed attending and site save on
+blur, on Return and before logging; Planner journey 13 → 11 taps; 1088 tests, e2e 17/17, web export builds. Ledger
+623/879. Next Z-04 (intake), then packet 002.
 
 **Run 132, Claude, 13 December UTC.** From 9b54c7a (= main); reviewed b5cdf27..9b54c7a (5 test lines rewrapped, none
 weakened). Z-02: built `ops/review-pack/` (README, INVENTORY, 151 screens and 2 contact sheets, FLOWS with timed

@@ -13,7 +13,7 @@
 | 7 | `07-ARCHITECTURE.md` | done |
 | 8 | `08-V2-ROADMAP-REFACTOR.md` | done (a proposal; the ledger is untouched) |
 | 9 | `09-MASTER-PLAN.md`, `BUILD-PACKETS/` (26 packets + `INDEX.md`), `ops/v3/PLAN-INBOX/2026-12-13-claude-fable-master.md` | done |
-| 10 | Build | 2 pieces, both logic and tokens with tests; no screen changed (below) |
+| 10 | Build | 3 pieces: two of logic and tokens, then packet 001 on the case page (below) |
 
 ## Verdict on V2
 
@@ -71,8 +71,10 @@ Store). About 32 sessions in all. This needs the owner's approval (09 §7 questi
 | c1ca0af | `expo/content/logQuestions.ts`: the pure logic of ask-to-finish (packet 005). One ordered question per ACGME field a case owes; options are only values the form accepts; an invalid answer changes nothing; a typed answer holding an identifier is refused | tests 1,067 → 1,080 |
 | 9b55a33 | `expo/constants/theme.ts`: `roles(palette)` and the `orDim` palette (packet 002 start). Not yet used by a screen | tests 1,080 → 1,085; every role ink ≥ 4.5:1 in light, dark and OR-dim, ≥ 7:1 with increased contrast |
 
-After each commit: `npm run check` exit 0, mock ACGME e2e 17/17, `npx expo export --platform web` builds. No screen,
-clinical value, dependency or native config changed. No ledger row other than Z-03 was marked.
+| (packet 001) | Z-02b: typed attending and site on the case page save on blur, on Return and before logging; Save buttons removed | tests → 1,088; Planner journey 13 → 11 taps, neither field owed after logging |
+
+After each commit: `npm run check` exit 0, mock ACGME e2e 17/17, `npx expo export --platform web` builds. Packet 001 changes one screen (the case page's
+finish section). No clinical value, dependency or native config changed. Ledger rows marked: Z-03 and Z-02b.
 
 **One finding from the build, for intake:** a pain case that carries an open ASA question stays "owed" forever,
 because `openRequiredAsks` counts it and `answerAsk` refuses ASA on a pain case (`expo/content/caseWorkspace.ts`).
@@ -91,4 +93,4 @@ row to drop procedure-only asks from a pain case.
 
 1. Owner: read this page and `09-MASTER-PLAN.md` §7 (six questions, each with a default).
 2. One session runs `ops/prompts/V3-INTAKE.md` on `ops/v3/PLAN-INBOX/2026-12-13-claude-fable-master.md` (that is Z-04).
-3. Build `BUILD-PACKETS/INDEX.md` in order. First packets: Codex 001 then 009; Claude 002 then 004; Gemini 008 after 002.
+3. Build `BUILD-PACKETS/INDEX.md` in order. Packet 001 is done. Next: Claude 002 then 004; Codex 009 after 002; Gemini 008 after 002.

@@ -27,7 +27,7 @@ session `ops/prompts/PLUGIN-AUDIT.md` before the next build run; its findings be
 
 ## 2. Where things stand
 
-**Live numbers:** `python3 scripts/ledger.py summary` (622 of 879 rows done at the end of run 133; run 133 wrote the final review in `ops/v3/fable/`, start at
+**Live numbers:** `python3 scripts/ledger.py summary` (623 of 879 rows done at the end of run 133; run 133 wrote the final review in `ops/v3/fable/`, start at
 `00-EXECUTIVE.md`, and added `expo/content/logQuestions.ts` and `roles()` / `orDim` in `expo/constants/theme.ts`, used by no screen yet). **Live state of
 the run in hand:** `ops/BATON.md` (read it first after any model switch). **Run-by-run history:** `ops/RUNLOG.md`
 (moved there verbatim in the 120th run, X-09; add each run's entry at its top).
@@ -46,7 +46,8 @@ the run in hand:** `ops/BATON.md` (read it first after any model switch). **Run-
 **Where the work is after run 133 (Z-03, the final review)**
 
 - Next: Z-04, one session running `ops/prompts/V3-INTAKE.md` on `ops/v3/PLAN-INBOX/2026-12-13-claude-fable-master.md`;
-  then `ops/v3/fable/BUILD-PACKETS/INDEX.md` in order (001 auto-save typed fields, 002 Flowline foundation, …). Each
+  then `ops/v3/fable/BUILD-PACKETS/INDEX.md` in order (001 auto-save typed fields is done, Z-02b; 002 Flowline
+  foundation is next, …). Each
   packet lists the only files to read. The owner's six questions are GAS2-FR1–6 in `ops/OWNER-REVIEW.md`.
 - `ops/v3/fable/08-V2-ROADMAP-REFACTOR.md` proposes dispositions for the 258 open rows; the ledger was not changed.
 - Lessons: a pure view-model per screen is testable in the cloud, screen work is not, so build logic first and take
@@ -116,7 +117,7 @@ the run in hand:** `ops/BATON.md` (read it first after any model switch). **Run-
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1085 of 1085 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1088 of 1088 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 17 of 17 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
