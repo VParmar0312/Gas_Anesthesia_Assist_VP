@@ -14,6 +14,29 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ---
 
+## Run 133 • The final review is written: six questions, each with a default, 13 December 2026 UTC
+
+Read `ops/v3/fable/00-EXECUTIVE.md` (one screen), then answer in chat. Full wording of each choice:
+`ops/v3/fable/09-MASTER-PLAN.md` §7. Nothing below is shown in the product.
+
+1. **GAS2-FR1 Approve the 2.0 finish line and the row moves** (`ops/v3/fable/08-V2-ROADMAP-REFACTOR.md`: of 258 open
+   rows keep 72, rescope 10, merge 15, move 147, cut 14). Choices: approve; approve with changes; keep the current
+   order. If nothing is decided: the intake session (Z-04) applies it; moved rows keep their ids, nothing is deleted.
+   Packets 001 and 002 do not depend on the answer.
+2. **GAS2-FR2 Who gets suggestions on TestFlight.** Choices: email-code sign-in for testers; another route listed in
+   09 §7. If nothing is decided: email-code sign-in.
+3. **GAS2-FR3 May Gas count its own use** (to rank tools and read the north-star metric). If nothing is decided:
+   counters stay on the phone only.
+4. **GAS2-FR4 Colour meaning.** Purple only for "Suggested", red only for crisis; checklist categories become icons
+   (this changes how M-10 is met). If nothing is decided: adopted with packet 002.
+5. **GAS2-FR5 A capped live evaluation of the case builder** (up to $2 on gas-dev). If nothing is decided: not run;
+   suggestions stay labelled as in testing.
+6. **GAS2-FR6 Native dependencies for 2.x and 3.0-1** (encrypted database, speech module, widget extension). If
+   nothing is decided: each is proposed inside its packet and nothing is added until you answer there.
+
+Also: packet 016 (dose arithmetic for this patient) needs a clinician to review its weight-basis table before its
+flag is turned on; one supervised filing on the real ACGME site is still the main thing only you can arrange.
+
 ## Run 132 • Review pack ready for the final review, 13 December 2026 UTC
 
 - `ops/review-pack/` is ready for Z-03 (README lists the files). Run the Fable session with `ops/prompts/FINAL-REVIEW.md`

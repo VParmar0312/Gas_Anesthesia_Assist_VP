@@ -30,7 +30,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | L. Hardening and release | 17 | 37 | In progress; 1 blocked |
 | W. Case workspace: one case from the first detail to filed | 43 | 49 | In progress |
 | Y. Design audit and overhaul | 35 | 50 | In progress |
-| Z. Final comprehensive review (Claude Fable) | 2 | 9 | In progress |
+| Z. Final comprehensive review (Claude Fable) | 3 | 9 | In progress |
 | P. Plugin-assisted audits (Claude Code plugins) | 2 | 9 | In progress; 1 blocked |
 | X. Multi-model workflow and 3.0 planning | 14 | 15 | In progress |
 
@@ -1016,7 +1016,7 @@ the original build is done. Prompt and preparation: `ops/prompts/FINAL-REVIEW.md
 | Z-02c First detail with "Dr X" not in the staff list loses the attending to the de-identifier | todo |  | Found in Z-02 (run 132, FLOWS.md Planner finding 3); probably correct under D-07 (unknown names are hidden), so the fix may be a one-tap "keep this name as an attending" like Paste a plan's identifier sheet |
 | Z-02d Largest Dynamic Type: an action above the fold on Today, Plan, Library and the case page; Log title breaks mid-word | todo |  | Found in Z-02 (run 132, AUDIT.md item 1, web emulation of AX5); confirm on an iPhone before changing |
 | Z-02e First launch at iPhone SE: the fourth choice ("All of it") sits under the tab bar | todo |  | Found in Z-02 (run 132, AUDIT.md item 5, screens/first-launch__se__light.png) |
-| Z-03 The review run | todo |  | Owner runs the Fable session with the prompt in §3 |
+| Z-03 The review run | done | ops/v3/fable/00-EXECUTIVE.md, 01–09, BUILD-PACKETS/INDEX.md (26 packets), ops/v3/PLAN-INBOX/2026-12-13-claude-fable-master.md; commits 0fa401a..9b55a33; build c1ca0af, 9b55a33 (tests 1067 → 1085) | Owner runs the Fable session with the prompt in §3 Run 133. Mockups HTML cut. Ledger rows of other phases untouched; 08 is a proposal for intake (Z-04) |
 | Z-04 Follow-through | todo |  | Every finding a row; PLAN §5 updated; owner reviews the top-10 features and redesigns |
 
 ### Phase P. Plugin-assisted audits (Claude Code plugins)

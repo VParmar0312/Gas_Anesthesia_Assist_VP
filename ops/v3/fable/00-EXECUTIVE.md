@@ -1,30 +1,94 @@
-# 00 · Executive summary (always current)
+# 00 · Executive summary
 
-**Run 133, Z-03, Claude Fable, 13 Dec 2026.** Updated at the end of every pass. Documents are in this folder.
+**Run 133, Z-03, Claude Fable, 13 Dec 2026. Final for this run.** Everything it points to is in this folder.
 
 | Pass | Document | State |
 |---|---|---|
 | 1 | `01-V2-DIAGNOSIS.md` | done |
 | 2 | `02-MARKET-AND-CAPNOLOG.md` | done |
 | 3 | `03-VISION-AND-IA.md` | done |
-| 4 | `04-DESIGN-SYSTEM.md` | done (mockups HTML not yet) |
+| 4 | `04-DESIGN-SYSTEM.md` | done; **`04-mockups.html` was cut** (budget went to the packets and the build). The six ASCII wireframes in 04 §6 stand in for it |
 | 5 | `05-CASE-FLOW-SPEC.md` | done |
 | 6 | `06-FEATURES.md` | done |
 | 7 | `07-ARCHITECTURE.md` | done |
-| 8 | `08-V2-ROADMAP-REFACTOR.md` | done |
+| 8 | `08-V2-ROADMAP-REFACTOR.md` | done (a proposal; the ledger is untouched) |
 | 9 | `09-MASTER-PLAN.md`, `BUILD-PACKETS/` (26 packets + `INDEX.md`), `ops/v3/PLAN-INBOX/2026-12-13-claude-fable-master.md` | done |
-| 10 | Build | not started |
+| 10 | Build | 2 pieces, both logic and tokens with tests; no screen changed (below) |
 
 ## Verdict on V2
 
-The engine is strong and rare (one case record, on-device de-identification, cited checklists for 455 setups, a safe
-ACGME filing protocol, 1,067 tests). The surface hides it: screens are lists of equal-weight buttons and sentences.
-The fix is five structural changes through a small set of new components, not a rewrite.
+The engine is strong and rare: one case record, on-device de-identification, cited checklists for 455 setups, a safe
+ACGME filing protocol, 1,085 tests. The surface hides it: screens are lists of equal-weight buttons and sentences, with
+up to 13 controls and 133 words above the fold. The fix is structural and small in count: one capture sheet, one case
+page built from collapsible sections, one ask-to-finish log step, and a design system that enforces one primary action
+and a word budget per screen. It is not a rewrite.
 
-## Top problems (full list: 01 §7)
+## V3 thesis
 
-1. Typed attending or site on the case page is lost without its own Save (severity 4).
-2. "Case done · log it" logs with fields owed and never asks.
-3. The case page is one 88-control scroll with a prose to-do.
-4. Consent prose sits above the paste field.
-5. Four capture screens with four rule sets.
+Gas is the resident's case companion: give it anything about a case and it prepares you tonight, stands beside you in
+the room, and files the log when you are done. Tabs keep their names and gain a tense (Today next, Plan before, OR
+now, Log after, Library learn). 3.0 extends the same case outward (widget, share sheet, Live Activity, dictation, the
+atlas inside the case), then into learning from logged cases, then program features. Capnolog is matched on logging
+speed and beaten on preparation, provenance and privacy (02).
+
+## Top 10 changes (01 §7 → packet)
+
+| # | Change | Packet |
+|---|---|---|
+| 1 | Typed attending and site save themselves (severity 4 today: lost without a Save tap) | 001 |
+| 2 | Logging asks for what is missing as one-tap questions, then shows every field with its source | 005 |
+| 3 | Case page: three stages, collapsible sections, ≤ 24 controls rendered (88 today) | 004 |
+| 4 | The text field comes first; consent is one line and a sheet, wording unchanged | 003 |
+| 5 | One Capture sheet replaces four capture screens | 003 |
+| 6 | One primary action per screen; colour has one meaning each (purple = Suggested, red = crisis) | 002 |
+| 7 | Today answers "what is next" with one hero case card | 006 |
+| 8 | Logging shows what the case counts toward before saving and what moved after | 007 |
+| 9 | Library pages open on a glance line and number chips; deep text is one tap down | 008 |
+| 10 | v1 screens move into the new shell; no "(v1)" labels, nothing withheld | 009 |
+
+## Top 5 features (06)
+
+1. **Ask-to-finish logging** (F01, 2.0).
+2. **Count line and toast** (F02, 2.0): what this case counts toward, before and after saving.
+3. **Day wrap-up** (F09, 2.0): finish every case of the day in one sheet.
+4. **Tally logging** (F16, 2.0): repeat a case × N.
+5. **Depth by training year** (F48, 2.0): Full, Focused or Minimal view of the same record.
+
+Next in rank: patient-aware dose arithmetic (F03, needs clinician review), the attending card (F05), the atlas in the
+case (F06).
+
+## The 2.0 finish line (08 §3)
+
+Of 258 open rows: keep 72, rescope 10, merge 15, move 147 to 2.x or 3.0, cut 14. 2.0 ships after three stages:
+**the flow** (packets 001–010, 18 sessions), **it works on a phone** (013, 014, one supervised live filing, device
+performance; 4 sessions plus owner time), **trust and release** (case-builder score, tester sign-in, TestFlight, App
+Store). About 32 sessions in all. This needs the owner's approval (09 §7 question 1).
+
+## What was built in Pass 10 (verified: ran the commands, read the output)
+
+| Commit | What | Numbers |
+|---|---|---|
+| c1ca0af | `expo/content/logQuestions.ts`: the pure logic of ask-to-finish (packet 005). One ordered question per ACGME field a case owes; options are only values the form accepts; an invalid answer changes nothing; a typed answer holding an identifier is refused | tests 1,067 → 1,080 |
+| 9b55a33 | `expo/constants/theme.ts`: `roles(palette)` and the `orDim` palette (packet 002 start). Not yet used by a screen | tests 1,080 → 1,085; every role ink ≥ 4.5:1 in light, dark and OR-dim, ≥ 7:1 with increased contrast |
+
+After each commit: `npm run check` exit 0, mock ACGME e2e 17/17, `npx expo export --platform web` builds. No screen,
+clinical value, dependency or native config changed. No ledger row other than Z-03 was marked.
+
+**One finding from the build, for intake:** a pain case that carries an open ASA question stays "owed" forever,
+because `openRequiredAsks` counts it and `answerAsk` refuses ASA on a pain case (`expo/content/caseWorkspace.ts`).
+I have not found a path that creates this state (board lines make procedure cases); `logQuestions` skips it. Add a
+row to drop procedure-only asks from a pain case.
+
+## Not verified, or judgment only
+
+- Nothing was checked on an iPhone, in VoiceOver or at real AX5; pack numbers come from the web export at 375×667.
+- The SF Symbol names in 04 §2.6 are from memory and must be checked in the SF Symbols app (packet 002).
+- Capnolog facts come from `ops/review-pack/COMPETITORS.md` (public pages read in run 132), not from using the app.
+- Session counts are estimates. The warm OR-dim text is a hypothesis (Y-14).
+- No live model call was made; case-builder quality is as last recorded in `ops/evals/accuracy.md`.
+
+## Next
+
+1. Owner: read this page and `09-MASTER-PLAN.md` §7 (six questions, each with a default).
+2. One session runs `ops/prompts/V3-INTAKE.md` on `ops/v3/PLAN-INBOX/2026-12-13-claude-fable-master.md` (that is Z-04).
+3. Build `BUILD-PACKETS/INDEX.md` in order. First packets: Codex 001 then 009; Claude 002 then 004; Gemini 008 after 002.

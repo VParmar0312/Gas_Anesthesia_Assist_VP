@@ -12,20 +12,24 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | Claude Fable (run 133, Z-03 final review: planning documents in ops/v3/fable/, then a small Pass 10 build) |
-| Updated | 2026-12-13 UTC |
-| Branch | claude/determined-maxwell-mh8via (from main at 9e19313) |
-| Last pushed commit | Fetch, then git log -1 origin/main (run 132's last commit is the head of main). |
-| Last reviewed commit | 9e19313 (run 133 reviewed 9b54c7a..9e19313: review pack and two scripts only, no product code) |
-| Starting checks | 1067/1067 tests, 17/17 mock, 8/8 helper, web and iOS JS exports. Cloud audit 9 moderate. |
-| Row in hand | Z-03 The review run |
-| Next step | Passes 1–9 write ops/v3/fable/01…09 and BUILD-PACKETS/ (one commit per pass); ops/v3/fable/00-EXECUTIVE.md is always the current summary. If cut off: run ops/prompts/V3-INTAKE.md on whatever is pushed. |
-| Uncommitted intentions | None beyond the pass in progress |
+| Held by | Nobody (run 133 ended; Claude Fable finished Z-03) |
+| Updated | 2026-12-13 UTC, end of run 133 |
+| Branch | main (run 133 worked on claude/determined-maxwell-mh8via and fast-forwarded main) |
+| Last pushed commit | Fetch, then git log -1 origin/main (run 133's finish commit is the head of main). |
+| Last reviewed commit | 9e19313 (run 133 reviewed up to here; the next model reviews 9e19313..HEAD: ops/v3/fable/ documents, expo/content/logQuestions.ts, roles and orDim in expo/constants/theme.ts, two test files) |
+| Starting checks | 1085/1085 tests, 17/17 mock e2e, web export builds (run 133). Helper tests and iOS JS export not re-run in 133. Cloud audit not re-run (9 moderate in 132). |
+| Row in hand | None. Z-03 done; Z-04 (follow-through) is next |
+| Next step | V3 intake with ops/prompts/V3-INTAKE.md on ops/v3/PLAN-INBOX/2026-12-13-claude-fable-master.md (that is Z-04), then ops/v3/fable/BUILD-PACKETS/INDEX.md in order. Packets 001 and 002 can start before the owner answers. |
+| Uncommitted intentions | None |
 | Owner items waiting | Signed build checks 281–283 and skipped 246–280. Confirm gas-dev prompt case-build-2026-12-12d. J-K33a, X-10, Y-16 and X-14 keep their defaults. |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 
 ## Hand-over note
 
+- Run 133 (Claude Fable): Z-03. Read `ops/v3/fable/00-EXECUTIVE.md` first (one screen). The ledger rows of other
+  phases were not changed; `ops/v3/fable/08-V2-ROADMAP-REFACTOR.md` is a proposal the owner must approve (09 §7 q1).
+  Built two unused-by-screens pieces: `expo/content/logQuestions.ts` (packet 005 logic) and `roles()` / `orDim` in
+  `expo/constants/theme.ts` (packet 002 start); extend them, do not duplicate. Mockups HTML was cut.
 - Run 132 (Claude): review pack only, no product code. Pack numbers are as of 9b54c7a; if main moves before Z-03,
   re-run `node scripts/review-pack.js` and `node scripts/review-journeys.js --json` against a fresh web export.
 - See [run 131](audits/run-131.md), [130](audits/run-130.md) and [129](audits/run-129.md). No clinical changes,

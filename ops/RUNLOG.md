@@ -6,6 +6,17 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
 
 ## Runs
 
+**Run 133, Claude Fable, 13 December UTC.** From 9e19313 (= main); reviewed 9b54c7a..9e19313 (review pack and two
+scripts, no product code). Z-03, the final review, superseding `ops/prompts/FINAL-REVIEW.md` §3 with the owner's
+prompt: wrote `ops/v3/fable/00-EXECUTIVE.md` and 01–09 (diagnosis, market, vision and IA, design system "Flowline",
+case-flow spec, 50 features, architecture, a proposal sorting the 258 open rows, master plan), 26 build packets with
+`BUILD-PACKETS/INDEX.md`, and the plan-inbox entry `ops/v3/PLAN-INBOX/2026-12-13-claude-fable-master.md`. Built two
+pieces no screen uses yet: `expo/content/logQuestions.ts` (c1ca0af) and `roles()` plus the `orDim` palette in
+`expo/constants/theme.ts` (9b55a33). Checks: 1067 → 1085 tests, e2e 17/17, web export builds. Cut: the HTML mockups.
+Not run: helper tests, iOS JS export, npm audit, any device check, any model call. No subagents were used. No clinical
+content, dependency, native config, deployment or build upload. One finding for intake: a pain case with an open ASA
+question stays owed. Ledger 622/879. Next Z-04 (intake), then packet 001.
+
 **Run 132, Claude, 13 December UTC.** From 9b54c7a (= main); reviewed b5cdf27..9b54c7a (5 test lines rewrapped, none
 weakened). Z-02: built `ops/review-pack/` (README, INVENTORY, 151 screens and 2 contact sheets, FLOWS with timed
 journeys, CASE-FLOW-TODAY, METRICS, AUDIT, DECISIONS-DIGEST, FEEDBACK, COMPETITORS, TEXTBOOK-DIGEST) with new scripts
