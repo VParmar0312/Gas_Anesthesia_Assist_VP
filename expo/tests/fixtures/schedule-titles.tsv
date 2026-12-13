@@ -1,0 +1,154 @@
+# K-32 tuning set. Synthetic calendar event titles, labelled by hand on 13 Dec 2026 (run 135) BEFORE content/schedule.ts
+# existed. Columns: title | kind | service code (G General OR, O Obstetric, C Cardiac, P Pediatric, R Regional / acute
+# pain, N Neuro, T Thoracic / vascular, M Pain medicine, I Critical care, X Other). Vendor title styles are imagined,
+# not copied from a real feed ([UNSOURCED] until K-31). No person or patient names.
+CA-1 General OR Rotation|rotation|G
+CA-2 OB Anesthesia Block|rotation|O
+OB Anesthesia (Block 4)|rotation|O
+Cardiac Anesthesia Rotation|rotation|C
+CT Anesthesia - Block 7|rotation|C
+Pediatric Anesthesia Rotation|rotation|P
+Peds Anes Block|rotation|P
+Regional / APS Rotation|rotation|R
+Acute Pain Service Block|rotation|R
+Neuroanesthesia Rotation|rotation|N
+Neuro Anes Block 9|rotation|N
+Vascular/Thoracic Rotation|rotation|T
+Thoracic Anesthesia Block|rotation|T
+Chronic Pain Rotation|rotation|M
+Pain Medicine Block|rotation|M
+SICU Rotation|rotation|I
+Critical Care Medicine Block|rotation|I
+MICU Rotation|rotation|I
+Ambulatory Anesthesia Rotation|rotation|G
+ASC Rotation Block 3|rotation|G
+Preop Clinic Rotation|rotation|X
+Research Elective Block|rotation|X
+Transplant Anesthesia Rotation|rotation|X
+Block 6: Liver Transplant|rotation|X
+Main OR|or|G
+OR 7|or|G
+OR 12 - General|or|G
+Main OR - Room 4|or|G
+ANES Main OR|or|G
+ASC OR 2|or|G
+Ambulatory Surgery Center|or|G
+GI Endoscopy|or|G
+Endo Suite|or|G
+Cardiac OR|or|C
+CVOR 2|or|C
+Heart Room|or|C
+Peds OR 3|or|P
+Children's OR|or|P
+Neuro OR|or|N
+Neuro Room 9|or|N
+Thoracic OR|or|T
+Vascular Room|or|T
+Labor & Delivery|or|O
+L&D Day|or|O
+OB Day Shift|or|O
+Regional Block Room|or|R
+Block Room|or|R
+APS Day|or|R
+Eye Center OR|or|G
+Ortho OR 5|or|G
+Off-site Anesthesia (NORA)|or|G
+IR Suite|or|G
+MRI Anesthesia|or|G
+Satellite OR|or|G
+In-House Call|callIn|G
+In House Call 24h|callIn|G
+Overnight Call|callIn|G
+Night Float|callIn|G
+Night Float - Main|callIn|G
+OB Night Call|callIn|O
+OB Call 17:00-07:00|callIn|O
+L&D Night|callIn|O
+Cardiac Call|callIn|C
+CT Night Call|callIn|C
+Peds Call|callIn|P
+Peds Night|callIn|P
+ICU Night Call|callIn|I
+SICU Call|callIn|I
+Weekend Call|callIn|G
+24 hr Call|callIn|G
+Late Call|callIn|G
+Long Call|callIn|G
+Trauma Call|callIn|G
+Call - Main OR|callIn|G
+Neuro Call|callIn|N
+Home Call|callHome|G
+Backup Call|callHome|G
+Back-up Call (home)|callHome|G
+Pager Call|callHome|G
+Cardiac Home Call|callHome|C
+Peds Backup|callHome|P
+APS Pager|callHome|R
+Pain Pager (home)|callHome|M
+Second Call from Home|callHome|G
+Transplant Backup Call|callHome|X
+Post Call|postCall|X
+Post-Call|postCall|X
+Postcall|postCall|X
+PC|postCall|X
+Post Call Day|postCall|X
+Post-call (off)|postCall|X
+Vacation|off|X
+Vacation Day|off|X
+PTO|off|X
+Off|off|X
+Day Off|off|X
+OFF|off|X
+Holiday|off|X
+Thanksgiving Holiday|off|X
+Sick Day|off|X
+Sick|off|X
+Conference Leave|off|X
+Interview Day|off|X
+Parental Leave|off|X
+Weekend Off|off|X
+Comp Day|off|X
+Wellness Day|off|X
+Grand Rounds|didactics|X
+Department Grand Rounds|didactics|X
+Lecture|didactics|X
+Resident Lecture|didactics|X
+CA-1 Lecture Series|didactics|X
+Didactics|didactics|X
+Protected Didactic Time|didactics|X
+Journal Club|didactics|X
+M&M Conference|didactics|X
+Morbidity and Mortality|didactics|X
+Simulation|didactics|X
+Sim Lab|didactics|X
+Board Review|didactics|X
+Keywords Review|didactics|X
+ITE Exam|didactics|X
+Academic Half Day|didactics|X
+Ultrasound Workshop|didactics|R
+Airway Workshop|didactics|X
+Preop Clinic|clinic|X
+Pre-Anesthesia Testing Clinic|clinic|X
+PAT Clinic|clinic|X
+Pain Clinic|clinic|M
+Chronic Pain Clinic|clinic|M
+Interventional Pain Clinic|clinic|M
+Anesthesia Preop Evaluation Clinic|clinic|X
+Admin Time|other|X
+Research Day|other|X
+Research|other|X
+Quality Improvement Project|other|X
+Committee Meeting|other|X
+Residency Meeting|other|X
+Program Meeting|other|X
+Mentorship Meeting|other|X
+Moonlighting|other|X
+Teaching Day|other|X
+Recruitment Dinner|other|X
+Wellness Event|other|X
+Liver Transplant Call|callIn|X
+OB Backup Call|callHome|O
+Pediatric Anesthesia - Block 10|rotation|P
+OR 3 (Ortho)|or|G
+Post-Call / Off|postCall|X
+Educational Leave|off|X

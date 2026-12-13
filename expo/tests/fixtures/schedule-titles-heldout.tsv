@@ -1,0 +1,52 @@
+# K-32 held-out set. Labelled by hand on 13 Dec 2026 before the classifier was written; never used for tuning.
+# Same columns as schedule-titles.tsv. Synthetic.
+CA-3 Cardiac Block|rotation|C
+OB Rotation - Block 11|rotation|O
+Pediatric Cardiac Anesthesia Rotation|rotation|P
+APS/Regional Block 5|rotation|R
+Neurosurgical Anesthesia Rotation|rotation|N
+CCM Rotation|rotation|I
+Main OR Rotation|rotation|G
+OR 15|or|G
+Main OR Room 21|or|G
+ASC - Room 3|or|G
+Endoscopy Suite|or|G
+Cardiac Room 2|or|C
+Peds OR|or|P
+L&D|or|O
+Neuro OR 11|or|N
+Vascular OR|or|T
+Cath Lab Anesthesia|or|G
+In-house Call (24h)|callIn|G
+OB Call|callIn|O
+Night Float OB|callIn|O
+Cardiac Night Call|callIn|C
+Peds In-House Call|callIn|P
+ICU Call|callIn|I
+Saturday Call|callIn|G
+Home Backup Call|callHome|G
+Peds Home Call|callHome|P
+Backup|callHome|G
+Post-Call Day|postCall|X
+Post call|postCall|X
+Annual Leave|off|X
+Vacation Week|off|X
+Holiday - New Year|off|X
+Day off|off|X
+Sick Leave|off|X
+Bereavement Leave|off|X
+Grand Rounds - Anesthesiology|didactics|X
+Morning Lecture|didactics|X
+Simulation Center|didactics|X
+Board Prep|didactics|X
+Journal Club Evening|didactics|X
+Mock Oral Exam|didactics|X
+Regional Workshop|didactics|R
+Preop Clinic AM|clinic|X
+Pain Clinic PM|clinic|M
+PAT|clinic|X
+Admin|other|X
+QI Meeting|other|X
+Research Time|other|X
+Residency Interview Dinner|other|X
+Department Meeting|other|X
