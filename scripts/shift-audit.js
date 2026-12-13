@@ -79,6 +79,19 @@ async function audit(browser) {
     mapVersion: 1,
     fingerprint: "test",
   };
+  // Interrupted between the durable tap and an acknowledgement. A cold
+  // start must show the list check without offering another form.
+  await store(filingKey, {
+    [id]: { ...pending, awaitingReply: true, caseDate: cases[1].date },
+  });
+  await go("/file/" + id);
+  await page.getByText(/Do not submit again/).waitFor();
+  await page.getByText(/Check your ACGME list/).first().waitFor();
+  assert.equal(await page.getByText(/Submitted, not yet seen|Filing inside Gas needs/).count(), 0);
+  await go("/log");
+  await page.getByText(/^\+ Your cases \(/).first().click();
+  await text("Confirm " + id + " on ACGME").waitFor();
+  assert.equal(await text("File " + id + " to ACGME").count(), 0);
   await store(filingKey, { [id]: pending });
   await go("/file/" + id);
   await page.getByText(/Do not submit again/).waitFor();

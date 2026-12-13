@@ -8,6 +8,7 @@ import { chromium, Browser, Page } from "playwright";
 import { fieldMap, intendedValues } from "../../content/acgme/fieldmap";
 import {
   buildFillScript,
+  buildListReadScript,
   buildStructureScript,
   FillMessage,
   FillSite,
@@ -15,6 +16,20 @@ import {
   parseStructureMessage,
   StructureMessage,
 } from "../../content/acgme/fillScript";
+import { Store } from "../../services/store";
+import { recordTap } from "../../services/filingAttempt";
+import { readyToFile } from "../../content/acgme/batch";
+import {
+  acceptMessage,
+  newNonce,
+  stampScript,
+} from "../../content/acgme/messageGuard";
+import { startFlow, onTabMessage } from "../../content/acgme/filingFlow";
+import {
+  type FilingState,
+  isFilingStates,
+  nextFiling,
+} from "../../content/acgme/filingStatus";
 import { structureProblems } from "../../content/acgme/structure";
 import { matchCard } from "../../content/acgme/matchCard";
 import {
@@ -49,13 +64,16 @@ after(async () => {
   await mock?.close();
 });
 
-async function session(): Promise<{ page: Page; messages: FillMessage[] }> {
+async function session(
+  observe?: (data: string) => void,
+): Promise<{ page: Page; messages: FillMessage[] }> {
   const page = await browser.newPage();
   page.on("request", (r) => {
     if (!r.url().startsWith(mock.url)) foreign.push(r.url());
   });
   const messages: FillMessage[] = [];
   await page.exposeFunction("__gasBridge", (s: string) => {
+    observe?.(s);
     const m = parseFillMessage(s);
     if (m) messages.push(m);
   });
@@ -163,6 +181,104 @@ test("submits equal the cases the resident confirmed: 5 filled, 3 confirmed, 3 s
   assert.equal(mock.submits - before, 3);
   const submittedIds = mock.entries.slice(-3).map((e) => e.values["Case ID"]);
   assert.deepEqual(submittedIds, confirmedIds);
+});
+
+test("D-31g: lose the Submit reply, restart, confirm from the list without another submission", async () => {
+  const before = mock.submits;
+  const c = synthetic(21, seeded(21));
+  const intended = intendedValues(c);
+  const responses: string[] = [];
+  const { page, messages } = await session((data) => responses.push(data));
+  try {
+    await page.evaluate(buildFillScript(fieldMap, intended, site()));
+    const fill = messages[0];
+    assert.ok(fill?.type === "filled");
+    const card = matchCard(intended, fill);
+    const script = buildSubmitScript(
+      fieldMap,
+      c.caseId,
+      intended,
+      card,
+      confirmationFor(c.caseId, intended, card),
+      site(),
+    );
+    assert.ok(script);
+    const disk = new Map<string, string>();
+    const open = () =>
+      new Store<Record<string, FilingState>>(
+        {
+          getItem: async (key) => disk.get(key) ?? null,
+          setItem: async (key, val) => {
+            disk.set(key, val);
+          },
+        },
+        "receipts",
+        {},
+        isFilingStates,
+      );
+    const now = new Date("2027-06-11T15:00:00Z");
+    const writes: Promise<unknown>[] = [];
+    // The bridge in session() deliberately accepts only fill replies.
+    const attempt = await recordTap(
+      open(),
+      c.caseId,
+      card,
+      now,
+      () => true,
+      () => {
+        assert.ok(disk.has("receipts"));
+        writes.push(page.evaluate(stampScript(script, newNonce())));
+      },
+    );
+    assert.equal(attempt, "sent");
+    await Promise.all(writes);
+    await page.waitForURL("**" + PATHS.list);
+    assert.equal(mock.submits - before, 1);
+    const restored = open();
+    await restored.load();
+    const states = restored.snapshot().data;
+    assert.deepEqual(readyToFile([c], states), []);
+    assert.equal(
+      await recordTap(
+        restored,
+        c.caseId,
+        card,
+        now,
+        () => true,
+        () => assert.fail("second dispatch"),
+      ),
+      "pending",
+    );
+    const flow = startFlow(states[c.caseId]);
+    assert.equal(flow.step, "submitted");
+    const nonce = newNonce();
+    // Discard everything from before the restart, including the page reply.
+    responses.length = 0;
+    await page.evaluate(
+      stampScript(buildListReadScript(fieldMap, site()), nonce),
+    );
+    const message = acceptMessage([nonce], responses[0]).data;
+    assert.ok(message);
+    const result = onTabMessage(
+      { map: fieldMap, c, intended, now, learned: {}, base: site() },
+      flow,
+      message,
+    );
+    const action = result.effects[0];
+    assert.ok(action.type === "filing" && action.event.type === "listRead");
+    const event = action.event;
+    assert.equal(event.found, mock.entries.at(-1)?.caseNumber);
+    await restored.update((s) => ({
+      ...s,
+      [c.caseId]: nextFiling(s[c.caseId], event),
+    }));
+    const final = open();
+    await final.load();
+    assert.equal(final.snapshot().data[c.caseId].status, "filed");
+    assert.equal(mock.submits - before, 1);
+  } finally {
+    await page.close();
+  }
 });
 
 test("the pages made no request to any host but the mock ACGME", () => {

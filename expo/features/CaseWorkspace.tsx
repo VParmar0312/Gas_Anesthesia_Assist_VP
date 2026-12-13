@@ -102,7 +102,7 @@ export const CASE_STATUS: Record<string, string> = {
   done: "Done · fields owed",
   ready: "Ready to file",
   filed: "Filed",
-  submitted: "Submitted · awaiting confirmation",
+  submitted: "Check your ACGME list",
   changed: "Changed since filing",
 };
 

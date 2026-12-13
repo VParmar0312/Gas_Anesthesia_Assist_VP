@@ -8,7 +8,9 @@ import { useFilingReviews } from "../../features/filing/useFilingReviews";
  * resident's ACGME case list. Without the native web view (web preview, older binary) the copy-fields list is offered.
  */
 import React, { useMemo, useRef, useState } from "react";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { AppState } from "react-native";
+import { useScreenCover } from "../../features/AppLock";
+import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import {
   Accordion,
   Button,
@@ -21,6 +23,7 @@ import {
   acgmeCaseStore,
   acgmeSiteStore,
   filingStore,
+  workspaceStore,
   useStore,
 } from "../../services/data";
 import { caseProblems } from "../../content/acgme/caseModel";
@@ -44,8 +47,14 @@ import {
 import {
   buildSubmitScript,
   confirmationFor,
+  parseSubmitMessage,
 } from "../../content/acgme/submitGate";
-import { readyToFile } from "../../content/acgme/batch";
+import {
+  recordTap,
+  settleTap,
+  type Attempt,
+} from "../../services/filingAttempt";
+import { readyToFile, requiredReviews } from "../../content/acgme/batch";
 import {
   acceptMessage,
   expectReply,
@@ -106,6 +115,26 @@ function FilingSession({ id }: { id: string }) {
   const [unsaved, setUnsaved] = useState(false);
   const [siteError, setSiteError] = useState(false);
   const sending = useRef(false);
+  // A list read can arrive before the Submit reply. The two replies must
+  // never consume one another's permission or reopen a confirmed case.
+  const submitted = useRef<{
+    nonce: string;
+    attempt: Attempt;
+  } | null>(null);
+  const [tapError, setTapError] = useState("");
+  const focused = useIsFocused();
+  const covered = useScreenCover();
+  const generation = useRef(0);
+  React.useLayoutEffect(() => {
+    const invalidate = () => {
+      generation.current++;
+    };
+    const sub = AppState.addEventListener("change", invalidate);
+    return () => {
+      invalidate();
+      sub.remove();
+    };
+  }, [focused, covered]);
   const [submitting, setSubmitting] = useState(false);
   const [url, setUrl] = useState("");
   const [showPage, setShowPage] = useState(true);
@@ -125,6 +154,7 @@ function FilingSession({ id }: { id: string }) {
 
   const complete = caseProblems(c).length === 0;
   const state = states[c.caseId] ?? initialFiling(complete);
+  const uncertain = state.status === "submitted" && state.awaitingReply;
   const savedFlow = startFlow(state);
   const flow =
     savedFlow.step === "filed" ||
@@ -201,13 +231,39 @@ function FilingSession({ id }: { id: string }) {
     tab.current?.inject(stampScript(script, nonce));
   };
   const hear = (data: string) => {
+    const active = submitted.current;
+    if (active) {
+      const response = acceptMessage([active.nonce], data).data;
+      if (response) {
+        submitted.current = null;
+        const reply = parseSubmitMessage(response);
+        if (!reply) return; // Unknown outcome. Stay on the list check.
+        void settleTap(filingStore, active.attempt, reply)
+          .then(() => {
+            if (reply.type !== "submitClicked") {
+              const stopped = onTabMessage(
+                ctx,
+                { step: "filled" },
+                response,
+              ).flow;
+              // A fresh read and another deliberate tap are required.
+              setFlow({ step: "open", note: stopped.note });
+            }
+          })
+          .catch(() =>
+            setTapError(
+              "Gas could not save the page reply. Check your ACGME list before doing anything else.",
+            ),
+          );
+        return;
+      }
+    }
     const r = acceptMessage(waiting.current, data);
     waiting.current = r.outstanding;
-    if (r.data) {
-      sending.current = false;
-      setSubmitting(false);
-      run(onTabMessage(ctx, flow, r.data));
-    }
+    if (!r.data) return;
+    const reply = parseSubmitMessage(r.data);
+    if (reply && reply.type !== "refused") return;
+    run(onTabMessage(ctx, flow, r.data));
   };
 
   const run = ({ flow: next, effects }: { flow: Flow; effects: Effect[] }) => {
@@ -229,8 +285,9 @@ function FilingSession({ id }: { id: string }) {
     (x) => x.caseId !== c.caseId,
   );
 
-  const submit = () => {
-    if (!flow.card || sending.current || !tab.current) return;
+  const submit = async () => {
+    if (!flow.card || sending.current || !tab.current || !focused || covered)
+      return;
     const confirmation = confirmationFor(c.caseId, intended, flow.card);
     const script = buildSubmitScript(
       fieldMap,
@@ -247,9 +304,54 @@ function FilingSession({ id }: { id: string }) {
       });
     sending.current = true;
     setSubmitting(true);
-    // Invalidate earlier form reads. Only this submission may now reply.
+    setTapError("");
+    const version = generation.current;
     waiting.current = [];
-    inject(script);
+    const result = await recordTap(
+      filingStore,
+      id,
+      flow.card,
+      new Date(),
+      () => {
+        // Storage can yield to navigation, a lock, a new page or an edit.
+        const log = acgmeCaseStore.snapshot();
+        const workspace = workspaceStore.snapshot();
+        const pages = acgmeSiteStore.snapshot();
+        return (
+          generation.current === version &&
+          !!tab.current &&
+          AppState.currentState === "active" &&
+          !log.error &&
+          !pages.error &&
+          pages.data === learned &&
+          log.data.find((row) => row.caseId === id) === c &&
+          workspace.loaded &&
+          !workspace.error &&
+          !requiredReviews(workspace.data).has(id)
+        );
+      },
+      (attempt) => {
+        const nonce = newNonce();
+        submitted.current = { nonce, attempt };
+        setFlow(startFlow(attempt.receipt));
+        tab.current?.inject(stampScript(script, nonce));
+      },
+    );
+    sending.current = false;
+    setSubmitting(false);
+    if (result === "unsaved")
+      setTapError(
+        "This phone could not save the filing step. Gas did not press Submit. Free some storage and try again.",
+      );
+    if (result === "stale")
+      setFlow({
+        step: "open",
+        note: "The case or page changed. Gas did not press Submit. Open the form again to review it.",
+      });
+    if (result === "uncertain")
+      setTapError(
+        "The page did not confirm what happened. Check your ACGME list before continuing.",
+      );
   };
 
   const copyList = (
@@ -265,9 +367,10 @@ function FilingSession({ id }: { id: string }) {
   return (
     <Screen
       title="File to ACGME"
-      subtitle={`${c.caseId} · ${c.date} · ${STATUS[state.status] ?? state.status}`}
+      subtitle={`${c.caseId} · ${c.date} · ${uncertain ? "Check your ACGME list" : (STATUS[state.status] ?? state.status)}`}
       back
     >
+      {tapError && flow.step !== "filed" && <Notice error>{tapError}</Notice>}
       {siteError && (
         <Notice error>
           Could not remember this page. You may need to identify it again next
@@ -324,6 +427,12 @@ function FilingSession({ id }: { id: string }) {
           Open ACGME&apos;s case entry form below; Gas fills it when it loads.
         </Txt>
       ) : null}
+      {native && onEntry && flow.step === "open" && flow.note && (
+        <Button
+          title="Check the form again"
+          onPress={() => !sending.current && run(readAgain(ctx))}
+        />
+      )}
       {flow.step === "checking" ? (
         <Txt muted>Checking the form and filling it…</Txt>
       ) : null}
@@ -367,10 +476,21 @@ function FilingSession({ id }: { id: string }) {
 
       {native && flow.step === "submitted" ? (
         <Card tone="amber">
-          <Txt bold>Submitted; confirming</Txt>
+          <Txt bold>
+            {uncertain
+              ? "Check whether this case went through"
+              : "Submitted · awaiting confirmation"}
+          </Txt>
+          {uncertain && (
+            <Txt>
+              Gas saved your tap but has no reply from the page. Check for{" "}
+              {c.caseId} on {flow.caseDate} before entering it again. Gas will
+              not resend it.
+            </Txt>
+          )}
           {flow.caseDate && flow.caseDate !== c.date ? (
             <Txt>
-              Gas is checking the submitted date ({flow.caseDate}). Your log now
+              Gas is checking the reviewed date ({flow.caseDate}). Your log now
               shows {c.date}.
             </Txt>
           ) : null}
@@ -433,10 +553,15 @@ function FilingSession({ id }: { id: string }) {
             ref={tab}
             visible={showPage}
             height={560}
-            onUrl={setUrl}
-            onLoaded={(u) => {
+            onUrl={(u) => {
+              if (u !== url) generation.current++;
               setUrl(u);
-              if (!sending.current) run(onPageLoaded(ctx, flow, u));
+            }}
+            onLoaded={(u) => {
+              generation.current++;
+              setUrl(u);
+              if (!sending.current || flow.step === "submitted")
+                run(onPageLoaded(ctx, flow, u));
             }}
             onMessage={hear}
             fallback={null}

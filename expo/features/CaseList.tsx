@@ -156,7 +156,7 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
                       : `File ${c.caseId} to ACGME`
                   }
                   label={
-                    caseProblems(c).length
+                    st !== "submitted" && caseProblems(c).length
                       ? `File ${c.caseId} to ACGME; still missing ${caseProblems(c).length} field(s)`
                       : undefined
                   }

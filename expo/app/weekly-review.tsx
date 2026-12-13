@@ -117,7 +117,7 @@ export default function WeeklyReviewScreen() {
           <Txt>{`Filed on ACGME this week: ${r.filedThisWeek}`}</Txt>
           <Txt>{`Ready to file: ${r.notFiled.ready}`}</Txt>
           {r.notFiled.submitted ? (
-            <Txt>{`Submitted, waiting to show on your ACGME list: ${r.notFiled.submitted}`}</Txt>
+            <Txt>{`Awaiting confirmation on your ACGME list: ${r.notFiled.submitted}`}</Txt>
           ) : null}
           {r.notFiled.incomplete ? (
             <Txt>{`Still to complete or confirm: ${r.notFiled.incomplete} (under To finish)`}</Txt>
