@@ -14,6 +14,25 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ---
 
+## Run 137 • Walk-through feedback on the build from main • 13 December 2026 UTC
+
+**Sign-in (GAS2-34, still open, 3 minutes, no new build needed).** The app asks for a 6-digit code; Supabase sends a
+link because the gas-dev email templates still use the link. Supabase dashboard → gas-dev → Authentication → Emails:
+in **Magic Link** and **Confirm signup**, put `{{ .Token }}` in the body (text in `ops/guides/SIGN-IN-SETUP.md`
+Step 1). Then sign in with the address you use for Supabase. If not done: AI suggestions and anything needing an
+account stay off; everything on the phone still works.
+
+**GAS2-AI-1: three levels of suggestions (Quick on Haiku, Thorough on Sonnet, Deep on Opus).** Where:
+`ops/v3/PLAN-INBOX/2026-12-13-claude-ai-levels.md`. Choices: (a) Quick in 2.x after sign-in works, Thorough and Deep
+in 3.0-1, all inside the $15 monthly allowance with Deep counting more (default); (b) all three in 3.0-1; (c) Quick now
+in 2.0. If nothing is decided: (a).
+
+**GAS2-DICT-1: a microphone button that records the whole plan, then transcribes and builds the case.** Where: row
+W-08a (now 3.0-1). It needs a native speech module (a new dependency and an `app.json` permission, so a new build and
+your approval). Choices: (a) keep it in 3.0-1; until then the keyboard's microphone fills the dictation box (default);
+(b) bring it into 2.0 with `expo-speech-recognition` on the device (no audio leaves the phone), about one session plus
+a build. If nothing is decided: (a).
+
 ## Run 136 • TestFlight feedback on 543a38f • 13 December 2026 UTC
 
 The installed build 543a38f is from run 121; the Face ID loop it shows was fixed in run 123 (B-14a). Build from current
