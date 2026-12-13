@@ -38,6 +38,11 @@ and remembered dismissals. S-005 (2d5ab8b) checks missing fields at the time the
 Keep the existing confirmation tap for multiple anesthesia techniques. See [device checks
 284–286](TESTFLIGHT-REVIEW.md). The owner has already resolved FR1–6 in D-59 and D-60.
 
+**End of run 134.** 638/914 done, 114 still open for 2.0. S-004 and S-005 both missed
+acceptance targets. Stop before S-006. 308f52b fixed the Today search name found after onboarding.
+The case has 12 controls against seven and OR has 20 against ten (S-041). Capture no longer
+shows the damaged-board warning at entry (S-042). No raw damaged keys changed in the state sweep.
+
 **Released and deployed:**
 - App Store v1.0.0 (root-level source at commit e2ff2c7, content in `expo/content/appstore/`). TestFlight carries Gas 2.0
   from `expo/` (EAS `production` profile; the owner built and uploaded the 119th run's `main` on 11 Dec 2026).
@@ -98,7 +103,7 @@ Use PLAN §5 and the live ledger for order. The older review pack is a baseline.
 
 Resume **S-004** under PLAN §5 after the owner reviews the two missed packet targets. S-002
 needs an iPhone. Start with S-037 and the measured 12 controls against seven. Never raise the
-budget. Keep S-028, S-030 and S-039 visible. S-006 Today is the first untouched packet.
+budget. Keep S-028, S-030, S-039 and the separate OR budget in S-041 visible. S-006 Today is the first untouched packet.
 Run the route audits and the stateful case check. Static empty screens miss the checked-item state and Today’s populated batch control (S-040).
 
 **Device and release work carried forward**
@@ -114,7 +119,7 @@ Run the route audits and the stateful case check. Static empty screens miss the 
    j and m remain open. Preserve clinical material unless the owner explicitly authorizes sourced changes.
 4. Treat J-K33a and X-10 as pending decisions. Continue V2 before implementing V3. See [owner review](OWNER-REVIEW.md).
 
-## 3. Starting checks (expected 2026-12-13, end of run 133: check, e2e and web export re-run; the rest as in run 132)
+## 3. Starting checks (expected 2026-12-13, end of run 134)
 
 ```sh
 cd expo
@@ -139,25 +144,26 @@ npm run eval:first-detail      # E-33h, W-03c/d/f: board rules 14/21 normal line
 # negation held-out set (E-06p): tests/fixtures/negation-heldout.json, 24 of 24 (tuned; first run 6 of 24)
 # plan-form fill (W-07): tests/plan-form-golden.test.ts, set 1 16/16, held-out 9/12 (first run 8/12), held-out 2 15/16 (first run 13/16)
 npm run readability            # W-14: 663 pages, 13540 blocks, 0 over 40 words (the test fails on any); grade level quick 10.7, glance 7.7 (run 127)
-# Y-05 lines (repo root, after export; slow, run in the background): node scripts/line-audit.js expo/dist <blocks.json from npm run readability -- --json> <out.json>  # historical baseline on 643 pages: 5,009 of 13,338 over 2 lines
+# Y-05 lines (repo root, after export; slow, run in the background): node scripts/line-audit.js expo/dist <blocks.json from npm run readability -- --json> <out.json>  # run 134 on 663 pages, 5,056 over two lines among 13,532 measured of 13,540 (S-032)
 cd ..
-python3 scripts/ledger.py summary   # 638 / 912 (run 134)
+node scripts/review-journeys.js expo/dist > /tmp/gas-journeys.txt && cat /tmp/gas-journeys.txt && ! grep STOP /tmp/gas-journeys.txt   # 17 OK. A stopped journey can exit 0.
+python3 scripts/ledger.py summary   # 638 / 914 (run 134)
 python3 scripts/ledger.py check     # exit 0
 python3 -B scripts/test_testflight.py # 8 offline helper tests
-python3 scripts/pg-migration-check.py   # skipped in run 131, no PostgreSQL 16 binaries at /usr/lib/postgresql/16/bin
+python3 scripts/pg-migration-check.py   # skipped in run 134, no PostgreSQL 16 binaries at /usr/lib/postgresql/16/bin
 python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
 TZ=America/New_York node scripts/overnight-audit.js expo/dist  # idle, editing, Board, Paste, Quick Log and long press across New Year
 node scripts/editor-audit.js expo/dist        # typing, rapid writes, height, discard, Crisis return, shortcuts and both logging routes
 (cd expo && node --import tsx scripts/measureAtlas.ts)  # H-35a/b, verify 80 local files without regenerating the inventory
 node scripts/case-stage-audit.js expo/dist    # 7 populated states including two-case Today and OR, 2 schemes, 0 axe violations, 0 contrast failures
 node scripts/shift-audit.js expo/dist         # Quick Log, Trash, filing, pending counts, earlier board, suggestions, ASA and atlas. Synthetic cases only
-node scripts/a11y-audit.js expo/dist          # B-25a: 26 routes (including Apfel and two blocks), axe 0 nodes, 0 targets under 44 px, 0 page errors
+node scripts/a11y-audit.js expo/dist          # B-25a: 28 routes (including Apfel and two blocks), axe 0 nodes, 0 targets under 44 px, 0 page errors
 node scripts/screenshots.js expo/dist --out <dir>   # B-21: 132 shots (22 routes with /catalogue), 0 page errors, 0 sideways overflow, 0 cut off, 0 words broken mid-word
-node scripts/perf-check.js expo/dist --cases 0,300,1000   # after the web export; times depend on the machine (117th, SDK 58: Today 1,462 ms, Log 1,000 cases 1,686 ms, Plan 1,688 ms; 116th SDK 55: Today 1,114 ms); compare builds in the same run. Run 130 isolated DOM Today 307, Log 0 cases 224, Log 1,000 cases 629, Plan 685, 0 page errors
-node scripts/states-audit.js expo/dist        # B-20e: 37 routes x clean/damaged storage, 0 empty samples, 0 errors, all 25 damaged keys preserved, 11 notices
+node scripts/perf-check.js expo/dist --cases 0,300,1000   # run 134, first content in ms at 4× CPU. Today 3531, Log 2547/2859/3514, Plan 3126. DOM 307, 224/629/629, 685. Zero page errors. Use the same machine for comparisons.
+node scripts/states-audit.js expo/dist        # B-20e: 37 routes x clean/damaged storage, 0 empty samples, 0 errors, all 25 damaged keys preserved, 10 notices (11 before Capture, see S-042)
 node scripts/style-inventory.js expo/dist     # 21 routes, light/dark: 9/9 sizes, 5/5 weights, 20/20 backgrounds, 6/6 radii, 19/19 paddings, 4/4 gaps (timing-sensitive, see run 131)
-node scripts/flow-audit.js expo/dist          # Y-04: 24 budgeted flows, 24 within budget, 2 for information, 0 page errors (exit 1 on any miss); Today shortcut heights 62, 62 px at both 375 and 393 wide in run 131
-OUT=<scratch dir> node scripts/contrast-audit.js expo/dist standard   # 26 routes, 3188 text elements, 0 under 4.5, minimum 5.42. Add PREFS='{"contrast":"increased"}' to check increased contrast.
+node scripts/flow-audit.js expo/dist          # Y-04: 26 budgeted flows, 26 within budget, 2 for information, 0 page errors (exit 1 on any miss); Today shortcut heights 62, 62 px at both 375 and 393 wide in run 134
+OUT=<scratch dir> node scripts/contrast-audit.js expo/dist standard   # 28 routes, 3518 text elements, 0 under 4.5, minimum 5.42. Add PREFS='{"contrast":"increased"}' to check increased contrast.
 ```
 
 Render and contrast checks are now scripts: `node scripts/render-check.js expo/dist <routes>` and
@@ -168,7 +174,7 @@ open `/appstore/pediatric`, `/appstore/calculators`, `/appstore/references`, `/a
 `/(tabs)/tools`, `/(tabs)/home`, `/pediatric-setup` and `/library/anticoag` in Playwright Chromium at 393×852: all 12
 rendered, 0 page errors (second session).
 
-Runs 121–123 and 129–131 used Node 24.22.3 and npm 11.19.1 on Linux. EAS pins Node 22.23.5. Run browser audits one at a time on a shared CPU. The line audit uses port 8098. Contrast uses a temporary port.
+Runs 121–123, 129–131 and 134 used Node 24.22.3 and npm 11.19.1 on Linux. EAS pins Node 22.23.5. Run browser audits one at a time on a shared CPU. Both line-audit and perf-check use port 8098. Wait for one to exit before starting the other. Contrast uses a temporary port.
 
 ## 4. Ground rules and owner decisions
 
@@ -200,7 +206,7 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
 Run 134. Search every journey report for STOP even on exit 0. The overnight replay reuses the same
 millisecond. Check case IDs against saved IDs. Keep clipboard reads explicit, clear privacy choices
 on edit and run the exact current text through the local reader even before the debounce completes.
-Keep the age holdout for reporting only. Use the existing system Chromium launcher for all browser
+Keep the age holdout for reporting only. Check Board storage notices separately (S-042). Use the existing system Chromium launcher for all browser
 scripts including measureAtlas. Set EXPO_NO_TELEMETRY=1 in a cloud shell with a read-only home.
 
 - Run 131. A first visible title can precede the rest of a long screen. If style counts change, replay both

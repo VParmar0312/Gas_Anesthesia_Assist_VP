@@ -20,9 +20,16 @@ and one primary. Collapsed controls 54 → 24. The control, held-out placement a
 targets were missed. S-005 (2d5ab8b) now requires the explicit Finish later action for an incomplete workspace
 write, including mixed batches. No changes to the submission protocol. Three-commit review through 2d5ab8b caught an earlier
 Today label mismatch on a new two-case replay (S-040). The default route sweep had zero findings.
-S-040 matched the name to the search caption. The new populated Today and OR checks pass in both
+S-040 (308f52b) matched the name to the search caption. The new populated Today and OR checks pass in both
 themes. All seven populated states had zero axe violations, zero contrast failures in 938 samples.
 Stop after two below-target packets. Do not start S-006. See the run audit for measurements.
+
+End checks on 308f52b. 1,149 tests, 17 mock filing tests, web export, 17 journeys OK, zero STOP.
+28 routes with zero axe violations, 132 clean screenshots and 26/26 budgeted flows. Seven screens
+over their surface budgets. S-041 tracks the OR overage. S-042 tracks a missing storage warning
+at Board entry. The performance rerun passed after port 8098 was free. Release review still lacks
+approval and fixtures for 663 entries. Nine moderate audit advisories. Ledger 628/902 → 638/914,
+114 open for 2.0. S-002 needs an iPhone. Next S-004 via S-037.
 
 **Run 133, Claude Fable, 13 December UTC.** From 9e19313 (= main); reviewed 9b54c7a..9e19313 (review pack and two
 scripts, no product code). Z-03, the final review, superseding `ops/prompts/FINAL-REVIEW.md` §3 with the owner's
