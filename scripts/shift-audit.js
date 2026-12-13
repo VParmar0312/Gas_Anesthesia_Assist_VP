@@ -88,10 +88,22 @@ async function audit(browser) {
   await page.getByText(/Do not submit again/).waitFor();
   await page.getByText(/Check your ACGME list/).first().waitFor();
   assert.equal(await page.getByText(/Submitted, not yet seen|Filing inside Gas needs/).count(), 0);
+  // A missing value used to override the Confirm button's accessible
+  // name with File. Even an incomplete pending case belongs in read-back.
+  await store(logKey, [{ ...cases[1], attending: "" }]);
   await go("/log");
   await page.getByText(/^\+ Your cases \(/).first().click();
   await text("Confirm " + id + " on ACGME").waitFor();
-  assert.equal(await text("File " + id + " to ACGME").count(), 0);
+  await page
+    .getByRole("button", { name: `Confirm ${id} on ACGME`, exact: true })
+    .waitFor();
+  assert.equal(await page.getByRole("button", { name: /^File G-/ }).count(), 0);
+  await go("/weekly-review");
+  await text("Awaiting confirmation on your ACGME list: 1").waitFor();
+  await text("Ready to file: 0").waitFor();
+  assert.equal(await page.getByRole("button", { name: /File all ready/ }).count(), 0);
+  console.log("Pending: accessible Confirm, one awaiting confirmation and no batch action");
+  await store(logKey, cases);
   await store(filingKey, { [id]: pending });
   await go("/file/" + id);
   await page.getByText(/Do not submit again/).waitFor();
