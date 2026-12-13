@@ -12,20 +12,26 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | Nobody (run 133 ended after the intake, Z-04, and rows S-024, S-025) |
+| Held by | Nobody (run 133 stopped after the S-005 commit) |
 | Updated | 2026-12-13 UTC, end of run 133 |
 | Branch | main (run 133 worked on claude/determined-maxwell-mh8via and fast-forwarded main) |
 | Last pushed commit | Fetch, then git log -1 origin/main (run 133's finish commit is the head of main). |
 | Last reviewed commit | 9e19313 (run 133 reviewed up to here; the next model reviews 9e19313..HEAD: ops/v3/fable/ documents, expo/content/logQuestions.ts, roles and orDim in expo/constants/theme.ts, packet 001 in features/CaseWorkspace.tsx and components/ui Field, expo/components/flow, content/flags.ts, scripts/surface-budget.js, review-pack.js --metrics-only, six test files) |
-| Starting checks | 1102/1102 tests, 17/17 mock e2e, web export builds. /catalogue: axe 0, small targets 0, contrast 0 under 4.5:1. node scripts/surface-budget.js expo/dist: 2 within budget, 11 over, 0 enforced (report-only). |
-| Row in hand | None. Next row is S-002 (in progress), then S-003 or S-004 |
-| Next step | Build from ledger Phase S in the order of ops/PLAN.md §5 (D-59). Close S-002 (measure one primary action per rendered screen; iPhone look), then S-004 (case page) or S-003 (Capture); each packet file in ops/v3/fable/BUILD-PACKETS/ lists the only files to read. python3 scripts/finish_line.py --list shows the open 2.0 rows. |
+| Starting checks | 1110/1110 tests, 17/17 mock e2e, web export builds. /catalogue: axe 0, small targets 0, contrast 0 under 4.5:1. node scripts/surface-budget.js expo/dist: 2 within budget, 11 over, 0 enforced (report-only). |
+| Row in hand | S-005 (in progress): the log sheet is built and wired; see the row's notes for what remains |
+| Next step | Finish S-005: (a) "Just log it" from a pasted note in 5 taps or fewer (packet 005), (b) a selection haptic event in expo/utils/hapticRules.ts with its test-table row (LogFlow uses draftSaved now), (c) iPhone and VoiceOver look at the sheet. Then close S-002, then S-004 (case page) or S-003 (Capture). python3 scripts/finish_line.py --list shows the open 2.0 rows. |
 | Uncommitted intentions | None |
 | Owner items waiting | Signed build checks 281–283 and skipped 246–280. Confirm gas-dev prompt case-build-2026-12-12d. J-K33a, X-10, Y-16 and X-14 keep their defaults. |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 
 ## Hand-over note
 
+- S-005: `expo/features/LogFlow.tsx` (sheet), `expo/content/logFlow.ts` (pure steps and rows, 9 tests),
+  `expo/components/flow/QuestionCard.tsx` and `LogConfirmCard.tsx` (in `/catalogue`). `FinishCase` in
+  `features/CaseWorkspace.tsx` only opens the sheet; the case page no longer calls `saveToLog` there (a test enforces
+  it). The sheet keeps the layout it opened with (form for 4 or more questions, else cards). `typedPatch`, `owedAfter`
+  and `typedValue` in `content/typedFields.ts` are unused by screens now. The Planner journey in
+  `scripts/review-journeys.js` answers through the sheet: 15 taps, 27 characters, 0 fields owed.
 - Intake done (Z-04, D-59): every open row outside Phase S starts its notes with `[D-59: …]`. Do not build a row
   tagged "Moved to" or "Cut" before the finish line. GAS2-FR2–6 are still open with defaults.
 - Packet 002 built: `expo/components/flow/` (9 components, `model.ts`), `expo/content/flags.ts` (read by nothing

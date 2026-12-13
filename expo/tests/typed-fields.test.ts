@@ -61,25 +61,37 @@ test("Z-02b: logging with both fields typed and no Save tap leaves neither owed 
   );
 });
 
-test("Z-02b: the case page has no per-field Save button; the field saves on blur, on Return and before logging", () => {
-  const src = fs.readFileSync(
-    path.join(__dirname, "../features/CaseWorkspace.tsx"),
-    "utf8",
-  );
-  const typed = src.slice(src.indexOf("function TypedField("));
-  const body = typed.slice(0, typed.indexOf("\n}\n"));
-  assert.ok(!/title="Save"/.test(body), "no Save button in TypedField");
-  assert.match(body, /onBlur=/);
-  assert.match(body, /onSubmit=/);
-  const finish = src.slice(
-    src.indexOf("function FinishCase("),
-    src.indexOf("function TypedField("),
+test("Z-02b, S-005: a typed answer has no Save button; it saves on blur and on Return, and the case cannot be logged past it", () => {
+  const read = (f: string) =>
+    fs.readFileSync(path.join(__dirname, "..", f), "utf8");
+  const card = read("components/flow/QuestionCard.tsx");
+  assert.ok(!/title="Save"/.test(card), "no Save button in QuestionCard");
+  assert.match(card, /onBlur=\{commitTyped\}/);
+  assert.match(card, /onSubmit=\{commitTyped\}/);
+  // Skipping is not offered while text is typed, so a typed name is either kept or visibly refused.
+  assert.match(card, /onSkip && !text/);
+  const flow = read("features/LogFlow.tsx");
+  // The log button exists only at the confirm stage, which logStep reaches only when no question is on screen
+  // (tests/log-flow.test.ts), so a half-typed answer can never be on screen when the case is logged.
+  const buttons = flow.match(/<AsyncButton/g) ?? [];
+  assert.equal(buttons.length, 1);
+  assert.match(
+    flow,
+    /step\.stage === "confirm"\s*\?\s*\(?\s*<AsyncButton title=\{summary\.action\} action=\{finish\}/,
   );
   assert.ok(
-    finish.indexOf("typedPatch(") > 0 &&
-      finish.indexOf("typedPatch(") < finish.lastIndexOf("saveToLog("),
-    "pending typed values are saved before the case is logged",
+    flow.indexOf("saveToLog(") > flow.indexOf("const finish"),
+    "the only saveToLog call is inside finish",
   );
+  assert.equal((flow.match(/saveToLog\(/g) ?? []).length, 1);
+  const page = read("features/CaseWorkspace.tsx");
+  const finish = page.slice(page.indexOf("function FinishCase("));
+  const body = finish.slice(0, finish.indexOf("\n}\n"));
+  assert.ok(
+    !/saveToLog\(/.test(body),
+    "the case page logs only through LogFlow",
+  );
+  assert.match(body, /<LogFlow/);
 });
 
 test("S-025 (D-07): a typed attending or site that holds patient information is refused and stays owed", async () => {

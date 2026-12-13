@@ -46,8 +46,10 @@ import {
   ChecklistSection,
   DeepDive,
   EvidenceBadge,
+  LogConfirmCard,
   NumberChip,
   ProvenanceTag,
+  QuestionCard,
   Rail,
   TodoItem,
   ToolChip,
@@ -350,6 +352,43 @@ export default function Catalogue() {
         <Rail done={4} total={4} role="success" />
         <Rail done={1} total={4} role="caution" />
       </View>
+
+      <Heading>Flowline: log questions</Heading>
+      <QuestionCard
+        q={{ field: "one", question: "One answer, with a suggestion?", options: ["First", "Second", "Third"], allowed: ["First", "Second", "Third", "Fourth", "Fifth"], suggested: "Second", multi: false, allowOther: true }}
+        position="1 of 3"
+        onAnswer={noop}
+        onSkip={noop}
+      />
+      <QuestionCard
+        q={{ field: "many", question: "Several answers?", hint: "Choose every one that applies.", options: ["First", "Second", "Third"], allowed: ["First", "Second", "Third"], multi: true, allowOther: false }}
+        onAnswer={noop}
+      />
+      <QuestionCard
+        q={{ field: "typed", question: "A typed answer?", hint: "A name typed here is checked before it is kept.", options: ["Known name"], multi: false, allowOther: true }}
+        onAnswer={noop}
+        onSkip={noop}
+        problem={(v) => (/refuse/i.test(v) ? "This text is refused; nothing is saved." : undefined)}
+      />
+      <LogConfirmCard
+        title="Sample case, ready"
+        counts="Counts toward: Sample minimum"
+        rows={[
+          { label: "Date", value: "13 Dec 2026" },
+          { label: "ASA", value: "2", suggested: true },
+          { label: "Anesthesia", value: "Sample type" },
+        ]}
+      />
+      <LogConfirmCard
+        title="Sample case, with fields owed"
+        needs={["Site", "Attending"]}
+        faults={["A fault the form would refuse"]}
+        rows={[
+          { label: "Date", value: "13 Dec 2026" },
+          { label: "Site", value: "Not set", missing: true },
+          { label: "Attending", value: "Not set", missing: true },
+        ]}
+      />
 
       <Heading>Status</Heading>
       <Progress label="Progress" value={3} total={5} />

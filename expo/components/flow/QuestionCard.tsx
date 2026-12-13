@@ -1,0 +1,196 @@
+import React, { useState } from "react";
+import { Pressable, Text, View } from "react-native";
+import { Button, Field, Notice, useGlove, useTheme } from "../ui";
+import { CheckMark } from "../ui/icons";
+import { metrics, roles } from "../../constants/theme";
+import { ProvenanceTag } from "./ProvenanceTag";
+
+export interface Question {
+  field: string;
+  question: string;
+  options: string[];
+  /** Every value the form accepts; undefined for a typed field. */
+  allowed?: string[];
+  suggested?: string;
+  hint?: string;
+  multi: boolean;
+  allowOther: boolean;
+}
+
+/**
+ * One follow-up question (04 §5.5): a short question and 52-pt answers. Tapping an answer is the answer; there is
+ * no Next button. A multi-answer question has Done. "Other" opens the remaining accepted values, or a text field
+ * for a typed answer. Nothing is pre-selected: a suggested answer is only marked.
+ * A typed answer saves when the field loses focus, on Return, or with "Use"; while text is typed, "Skip for now"
+ * is not offered, so typed text is never dropped (Z-02b).
+ */
+export function QuestionCard({
+  q,
+  position,
+  onAnswer,
+  onSkip,
+  problem,
+}: {
+  q: Question;
+  /** "1 of 3"; omitted when the questions are shown together. */
+  position?: string;
+  onAnswer: (values: string[]) => void;
+  onSkip?: () => void;
+  /** Why a typed answer may not be kept, if it may not (content/typedFields.ts typedProblem). */
+  problem?: (typed: string) => string | undefined;
+}) {
+  const t = useTheme();
+  const glove = useGlove();
+  const r = roles(t);
+  const [other, setOther] = useState(false);
+  const [picked, setPicked] = useState<string[]>([]);
+  const [typed, setTyped] = useState("");
+  const typedField = !q.allowed;
+  const rest = (q.allowed ?? []).filter((v) => !q.options.includes(v));
+  const options = other ? [...q.options, ...rest] : q.options;
+  const text = typed.trim();
+  const refused = text ? problem?.(text) : undefined;
+  const commitTyped = () => {
+    if (text && !refused) onAnswer([text]);
+  };
+  const choose = (v: string) => {
+    if (!q.multi) return onAnswer([v]);
+    setPicked((p) => (p.includes(v) ? p.filter((x) => x !== v) : [...p, v]));
+  };
+  const min = glove ? metrics.gloveTarget : 52;
+  return (
+    <View style={{ gap: 12 }}>
+      <View style={{ gap: 4 }}>
+        {position ? (
+          <Text
+            style={{
+              color: t.muted,
+              fontSize: 13,
+              lineHeight: 19,
+              fontVariant: ["tabular-nums"],
+            }}
+          >
+            {position}
+          </Text>
+        ) : null}
+        <Text
+          accessibilityRole="header"
+          style={{
+            color: t.text,
+            fontSize: 22,
+            lineHeight: 28,
+            fontWeight: "700",
+          }}
+        >
+          {q.question}
+        </Text>
+        {q.hint ? (
+          <Text style={{ color: t.muted, fontSize: 15, lineHeight: 22 }}>
+            {q.hint}
+          </Text>
+        ) : null}
+      </View>
+      <View
+        accessibilityRole={q.multi ? undefined : "radiogroup"}
+        style={{ gap: 8 }}
+      >
+        {options.map((v) => {
+          const on = picked.includes(v);
+          return (
+            <Pressable
+              key={v}
+              accessibilityRole={q.multi ? "checkbox" : "radio"}
+              accessibilityState={{ checked: on }}
+              aria-checked={on}
+              accessibilityLabel={`${q.question} ${v}${v === q.suggested ? ", suggested" : ""}`}
+              onPress={() => choose(v)}
+              style={{
+                minHeight: min,
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 8,
+                paddingHorizontal: 16,
+                paddingVertical: 8,
+                borderRadius: 12,
+                borderWidth: on ? 2 : 1,
+                borderColor: on ? r.action.ink : t.line,
+                backgroundColor: on ? r.action.fill : t.surface,
+              }}
+            >
+              <Text
+                style={{
+                  flex: 1,
+                  color: t.text,
+                  fontSize: 17,
+                  lineHeight: 25,
+                  fontWeight: on ? "700" : "400",
+                }}
+              >
+                {v}
+              </Text>
+              {v === q.suggested ? <ProvenanceTag from="suggested" /> : null}
+              {on ? (
+                <CheckMark size={20} color={r.action.ink} strokeWidth={2.5} />
+              ) : null}
+            </Pressable>
+          );
+        })}
+        {q.allowOther &&
+        !other &&
+        (rest.length || (typedField && q.options.length)) ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${q.question} Other`}
+            onPress={() => setOther(true)}
+            style={{
+              minHeight: min,
+              justifyContent: "center",
+              paddingHorizontal: 16,
+              borderRadius: 12,
+              borderWidth: 1,
+              borderColor: t.line,
+              backgroundColor: t.surface,
+            }}
+          >
+            <Text style={{ color: t.muted, fontSize: 17, lineHeight: 25 }}>
+              Other…
+            </Text>
+          </Pressable>
+        ) : null}
+      </View>
+      {typedField && (other || !q.options.length) ? (
+        <>
+          <Field
+            label={`${q.question.replace(/\?$/, "")}, as on your ACGME list`}
+            value={typed}
+            onChange={setTyped}
+            onBlur={commitTyped}
+            onSubmit={commitTyped}
+          />
+          {refused ? <Notice error>{refused}</Notice> : null}
+          {text && !refused ? (
+            <Button
+              title={`Use “${text.slice(0, 40)}”`}
+              onPress={commitTyped}
+            />
+          ) : null}
+        </>
+      ) : null}
+      {q.multi ? (
+        <Button
+          title="Done"
+          disabled={!picked.length}
+          onPress={() => onAnswer(picked)}
+        />
+      ) : null}
+      {onSkip && !text ? (
+        <Button
+          title="Skip for now"
+          label={`Skip for now: ${q.question}`}
+          subtle
+          onPress={onSkip}
+        />
+      ) : null}
+    </View>
+  );
+}

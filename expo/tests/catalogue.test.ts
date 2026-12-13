@@ -11,10 +11,15 @@ const NOT_SHOWN = new Set(["Screen", "ScreenFooter", "Txt", "CitationPanel"]);
 
 test("every exported UI component appears in the catalogue", () => {
   const page = read("app/catalogue.tsx");
-  const exported = ["components/ui/index.tsx", "components/ui/clinical.tsx"].flatMap((f) =>
+  const exported = [
+    "components/ui/index.tsx",
+    "components/ui/clinical.tsx",
+  ].flatMap((f) =>
     [...read(f).matchAll(/^export function ([A-Z]\w*)/gm)].map((m) => m[1]),
   );
-  const missing = exported.filter((n) => !NOT_SHOWN.has(n) && !new RegExp(`<${n}[\\s>]`).test(page));
+  const missing = exported.filter(
+    (n) => !NOT_SHOWN.has(n) && !new RegExp(`<${n}[\\s>]`).test(page),
+  );
   assert.deepEqual(missing, []);
   assert.match(page, /<AdaptiveSlider[\s>]/);
   assert.match(page, /<EntryRow[\s>]/);
@@ -22,7 +27,15 @@ test("every exported UI component appears in the catalogue", () => {
 
 test("the catalogue shows each component's states", () => {
   const page = read("app/catalogue.tsx");
-  for (const state of [" subtle ", " danger ", " selected ", " disabled ", " fill ", "Notice error", " checked="])
+  for (const state of [
+    " subtle ",
+    " danger ",
+    " selected ",
+    " disabled ",
+    " fill ",
+    "Notice error",
+    " checked=",
+  ])
     assert.ok(page.includes(state), `catalogue lacks ${state.trim()}`);
 });
 
@@ -35,6 +48,20 @@ test("packet 002: every Flowline component appears in the catalogue, one per fil
     assert.equal(name, file, "one component per file, named for it");
     assert.match(page, new RegExp(`<${name}[\\s>]`), `catalogue lacks ${name}`);
   }
-  for (const state of ["onAccept=", "onDismiss=", 'kind="know"', " differ", 'needs="', 'size="hero"', 'size="compact"', 'stage="toFinish"', "defaultOpen"])
+  for (const state of [
+    "onAccept=",
+    "onDismiss=",
+    'kind="know"',
+    " differ",
+    'needs="',
+    'size="hero"',
+    'size="compact"',
+    'stage="toFinish"',
+    "defaultOpen",
+    "multi: true",
+    "problem=",
+    "missing: true",
+    "faults=",
+  ])
     assert.ok(page.includes(state), `catalogue lacks ${state}`);
 });

@@ -8,4 +8,6 @@ export { ToolChip } from "./ToolChip";
 export { TodoItem } from "./TodoItem";
 export { ChecklistSection } from "./ChecklistSection";
 export { CaseCard } from "./CaseCard";
+export { QuestionCard } from "./QuestionCard";
+export { LogConfirmCard } from "./LogConfirmCard";
 export * from "./model";

@@ -26,7 +26,7 @@ import {
   ROOM_SOURCE,
 } from "../content/caseRoom";
 import { toolDefinitions } from "../content/tools";
-import React, { useRef, useState } from "react";
+import React, { useState } from "react";
 import { useRouter } from "expo-router";
 import {
   AsyncButton,
@@ -72,13 +72,11 @@ import {
   savePref,
   type AttendingPrefs,
 } from "../content/attendingPrefs";
-import { knownValues, staffNames } from "../content/acgme/quickLog";
-import { AcgmeCase, AgeBand, ageBands } from "../content/acgme/caseModel";
+import { staffNames } from "../content/acgme/quickLog";
 import { sectionStyle } from "../content/sectionStyle";
 import { describeFindings } from "../utils/deidentify";
 import { Highlighted, Legend } from "./CaseChecklist";
 import { ResultDetails } from "./ResultDetails";
-import TechniqueChips from "./TechniqueChips";
 import { catalog } from "../content/catalog";
 import { AIRWAY_PLAN_SOURCE, airwayPlanChecklist } from "../content/airwayPlan";
 import { caseSetupIndex as caseSetups } from "../content/caseSetupIndex";
@@ -91,13 +89,7 @@ import {
   setCaseNotes,
 } from "../content/caseNow";
 import { editCaseFields, saveToLog } from "../services/workspaceLog";
-import {
-  owedAfter,
-  typedPatch,
-  typedProblem,
-  typedValue,
-  type TypedKey,
-} from "../content/typedFields";
+import { LogFlow } from "./LogFlow";
 import type { FilingState } from "../content/acgme/filingStatus";
 import { logView } from "../content/onboarding";
 import { EntryRow } from "./Discovery";
@@ -845,37 +837,20 @@ function CaseNotes({ c, staff }: { c: GasCase; staff: string[] }) {
 }
 
 /**
- * W-18: finish the case where it was worked. The ACGME fields it still owes are asked here as choices (age band, ASA,
- * anesthesia) or typed with the resident's known values as chips (site, attending), then one tap logs it. A logged
- * case waits in the background for File all ready (W-10); an owed field fixed here also fixes the logged copy.
+ * W-18, S-005: finish the case where it was worked. "Case done · log it" opens the log sheet (features/LogFlow.tsx),
+ * which asks only for the ACGME fields the case still owes, one tap each, then shows the entry and logs it. A logged
+ * case waits in the background for File all ready (W-10); a field answered later also fixes the logged copy.
  */
 function FinishCase({ c }: { c: GasCase }) {
   const router = useRouter();
-  const { data: log } = useStore(acgmeCaseStore);
   const [said, setSaid] = useState("");
-  // Z-02b: what is typed but not yet saved, so logging never drops it.
-  const pending = useRef<Partial<Record<TypedKey, string>>>({});
+  const [open, setOpen] = useState(false);
   const d = c.draft;
   const missing = owed(c);
   const { data: filing } = useCurrentFilings();
   const { data: prefs } = useStore(preferencesStore);
   const { acgme } = logView(prefs.role);
   const status = displayStatus(c, filing[d.caseId]?.status);
-  const patch = async (p: Partial<AcgmeCase>) => {
-    const at = new Date().toISOString();
-    await editCaseFields(
-      workspaceStore,
-      acgmeCaseStore,
-      c.id,
-      (x) => ({
-        ...x,
-        draft: { ...x.draft, ...p } as AcgmeCase,
-        updatedAt: at,
-        asks: x.asks?.filter((a) => !Object.hasOwn(p, a.field)),
-      }),
-      Object.keys(p),
-    ).catch(() => setSaid("Could not save this change. Try again."));
-  };
   if (status === "filed" || status === "submitted" || status === "changed")
     return (
       <Button
@@ -888,74 +863,10 @@ function FinishCase({ c }: { c: GasCase }) {
         onPress={() => router.push("/(tabs)/log")}
       />
     );
-  const sites = knownValues(log, "site");
-  const attendings = knownValues(log, "attending");
+  const needs = missing.join(", ").toLowerCase();
   return (
     <>
       <Heading>{c.loggedAt ? "Logged" : "Done with this case?"}</Heading>
-      {missing.includes("Patient age band") ? (
-        <Choice
-          label="Patient age"
-          options={ageBands}
-          value=""
-          onChange={(v) => void patch({ ageBand: v as AgeBand })}
-        />
-      ) : null}
-      {d.kind === "procedure" && missing.includes("ASA class") ? (
-        <>
-          <BoardClassConfirmation c={c} />
-          <Choice
-            label="ASA"
-            options={["1", "2", "3", "4", "5", "6"]}
-            value=""
-            onChange={(v) =>
-              void patch({ asa: Number(v) as 1 | 2 | 3 | 4 | 5 | 6 })
-            }
-          />
-        </>
-      ) : null}
-      {d.kind === "procedure" ? (
-        <Check
-          label="Emergency"
-          checked={d.emergency}
-          onPress={() => void patch({ emergency: !d.emergency })}
-        />
-      ) : null}
-      {d.kind === "procedure" && missing.includes("Anesthesia type") ? (
-        <>
-          <Txt bold>Anesthesia</Txt>
-          <TechniqueChips
-            value={d.anesthesia}
-            onChange={(anesthesia) => void patch({ anesthesia })}
-          />
-        </>
-      ) : null}
-      {missing.includes("Year in program") ? (
-        <Choice
-          label="Year in program"
-          options={["1", "2", "3", "4"]}
-          value={String(d.yearInProgram)}
-          onChange={(v) =>
-            void patch({ yearInProgram: Number(v) as 1 | 2 | 3 | 4 })
-          }
-        />
-      ) : null}
-      {missing.includes("Attending") ? (
-        <TypedField
-          label="Attending (as on your ACGME list)"
-          known={attendings}
-          onPending={(v) => (pending.current.attending = v)}
-          onSave={(attending) => patch({ attending })}
-        />
-      ) : null}
-      {missing.includes("Site") ? (
-        <TypedField
-          label="Site (as on your ACGME list)"
-          known={sites}
-          onPending={(v) => (pending.current.site = v)}
-          onSave={(site) => patch({ site })}
-        />
-      ) : null}
       {said ? <Notice>{said}</Notice> : null}
       {c.loggedAt ? (
         <>
@@ -963,9 +874,15 @@ function FinishCase({ c }: { c: GasCase }) {
             {!acgme
               ? "In your case log."
               : missing.length
-                ? `In your case log; ${missing.join(", ").toLowerCase()} still owed before it can be filed.`
+                ? `In your case log; ${needs} still owed before it can be filed.`
                 : "In your case log and ready to file. It waits under Log until you tap File all ready."}
           </Txt>
+          {missing.length ? (
+            <Button
+              title={`Finish the log (${missing.length} to answer)`}
+              onPress={() => setOpen(true)}
+            />
+          ) : null}
           <Button
             subtle
             title={acgme ? "Open the case log and filing" : "Open the case log"}
@@ -973,79 +890,25 @@ function FinishCase({ c }: { c: GasCase }) {
           />
         </>
       ) : (
-        <AsyncButton
-          title={
-            missing.length
-              ? `Case done · log it (${missing.length} still owed)`
-              : "Case done · log it"
-          }
-          action={async () => {
-            // Z-02b: text still in the attending or site field is saved first, so the case is not logged owing it.
-            const typed = typedPatch(pending.current);
-            if (Object.keys(typed).length) await patch(typed);
-            pending.current = {};
-            const still = owedAfter(missing, typed);
-            await saveToLog(workspaceStore, acgmeCaseStore, [c.id], new Date());
-            feel("caseSaved");
-            setSaid(
-              !acgme
-                ? "Logged."
-                : still.length
-                  ? `Logged. Still owed: ${still.join(", ").toLowerCase()}.`
-                  : "Logged. Ready to file with File all ready.",
-            );
+        <>
+          <Button title="Case done · log it" onPress={() => setOpen(true)} />
+          {missing.length ? (
+            <Txt muted size={15}>
+              Gas will ask for: {needs}.
+            </Txt>
+          ) : null}
+        </>
+      )}
+      {open ? (
+        <LogFlow
+          c={c}
+          acgme={acgme}
+          onClose={(message) => {
+            setOpen(false);
+            if (message) setSaid(message);
           }}
         />
-      )}
-    </>
-  );
-}
-
-/**
- * A typed field with the resident's known values as one-tap chips. Z-02b: no Save button; it saves when the field
- * loses focus or on Return, and the parent saves whatever is still typed before it logs the case.
- */
-function TypedField({
-  label,
-  known,
-  onSave,
-  onPending,
-}: {
-  label: string;
-  known: string[];
-  onSave: (v: string) => Promise<void>;
-  onPending: (v: string) => void;
-}) {
-  const [v, setV] = useState("");
-  // S-025 (D-07): a record number, a date, contact details or wording about a patient is never kept here.
-  const problem = typedProblem(v);
-  const commit = () => {
-    const value = typedValue(v);
-    if (!value || problem) return;
-    onPending("");
-    void onSave(value);
-  };
-  return (
-    <>
-      {known.length ? (
-        <Choice
-          label={label}
-          options={known}
-          value=""
-          onChange={(x) => void onSave(x)}
-        />
       ) : null}
-      <Field
-        label={known.length ? "Or type it" : label}
-        value={v}
-        onChange={(x) => {
-          setV(x);
-          onPending(x);
-        }}
-        onBlur={commit}
-        onSubmit={commit}
-      />
-      {problem ? <Notice error>{problem}</Notice> : null}
     </>
   );
 }
