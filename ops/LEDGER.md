@@ -13,7 +13,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 |---|---|---|---|
 | A. Adopt the studio kit | 7 | 7 | Complete |
 | 0. Plan (research and specification) | 8 | 8 | Complete |
-| B. Baseline, design system and UI/UX | 74 | 94 | In progress; 1 blocked |
+| B. Baseline, design system and UI/UX | 74 | 95 | In progress; 1 blocked |
 | C. Accounts, sync and backend | 12 | 41 | In progress; 1 blocked |
 | D. Case log and ACGME filing | 68 | 75 | In progress; 1 blocked |
 | E. Paste-to-plan | 51 | 70 | In progress; 2 blocked |
@@ -26,14 +26,14 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | N. Guideline watch and content updates | 0 | 14 | Not started |
 | V. Verification of v1 content against the textbooks | 106 | 115 | In progress |
 | R. Continuous improvement loop | 1 | 4 | In progress |
-| K. Further ideation (evaluate and rank) | 2 | 42 | In progress |
+| K. Further ideation (evaluate and rank) | 2 | 44 | In progress |
 | L. Hardening and release | 17 | 37 | In progress; 1 blocked |
 | W. Case workspace: one case from the first detail to filed | 43 | 49 | In progress |
 | Y. Design audit and overhaul | 35 | 50 | In progress |
 | Z. Final comprehensive review (Claude Fable) | 7 | 9 | In progress |
 | P. Plugin-assisted audits (Claude Code plugins) | 2 | 9 | In progress; 1 blocked |
 | X. Multi-model workflow and 3.0 planning | 14 | 15 | In progress |
-| S. 2.0 finish line: the redesign in build packets (D-59) | 14 | 38 | In progress |
+| S. 2.0 finish line: the redesign in build packets (D-59) | 14 | 42 | In progress |
 
 **Next row:** Phase S, row "S-002 Flowline foundation: roles, tokens, flags, core components, surface budgets" (in progress)
 
@@ -213,6 +213,10 @@ now belong; `python3 scripts/finish_line.py` counts them.
 | S-043 Name the case card by its visible text (WCAG 2.5.3) | done | this commit; expo/components/flow/CaseCard.tsx; scripts/case-stage-audit.js batch-today | Run 135, S-006. The S-002 CaseCard set a spoken label ("Lap chole, Tomorrow, 0 of 20 done, next: …") that differs from what it draws ("Tomorrow / Lap chole / 0/20 / …"), so a Voice Control user cannot say what they see. First screen with a CaseCard under the stage audit: axe label-content-name-mismatch 1 node on light batch-today → 0 in both schemes after the card is named by its content. caseCardLabel stays in components/flow/model.ts with its test, documented as a spoken summary, no longer the card name. |
 | S-044 Match the two Today stat cards' title style | done | 73adf81; tests/today-view.test.ts 'S-044: both Today stat cards open with a title in the same 13-pt bold style'; expo/app/(tabs)/today/index.tsx Pace card | [D-59: 2.0 finish line] Run 135 stranger review of 5eaba0d: with no residency start the Pace card shows its label in the large value style while This week uses the small title style; one style per role (04 §3) Pace card now title 'Pace' (13 bold), value percent (20 bold) only when set, caption 'of minimums on pace' or 'Set your residency start'; This week unchanged. Today words above the fold 66 → 67, controls 11 → 11 (D-61 budget 7/40 still over) |
 | S-045 Today hero 'Next' line shows a consideration, not an action | todo |  | [D-59: 2.0 finish line] Run 135 stranger review of 5eaba0d: the hero shows the first unticked checklist line, which for lap chole is a clinical consideration cut at one line ('Acute cholecystitis can be septic (feve…'); pick the first do-item once M-10 separates know from do (R8); no clinical wording changed |
+| S-046 Checklists you own: new blank list, rename, reorder, collapse, duplicate, delete with Undo | todo |  | [D-59: 2.0 finish line] Owner feedback run 136 (TestFlight build 543a38f): no way to create, save, edit or collapse checklists; packet 029 §1; default of GAS2-CL-1 |
+| S-047 Checklist versions: per attending or site, Gas setup updates shown as a diff, Save as mine from a case | todo |  | [D-59: 2.0 finish line] Owner feedback run 136; packet 029 §2; GAS2-CL-1 |
+| S-048 Edit a checklist on the case: this case only, or also update my list | todo |  | [D-59: 2.0 finish line] Owner feedback run 136; packet 029 §3; ticks belong to the case, never the list; GAS2-CL-1 |
+| S-049 One way into Preferences from every tab | todo |  | [D-59: 2.0 finish line] Owner feedback run 136: settings are hard to find; today the only entry is the last link on Today. A header button on each tab root opens Preferences grouped You · Appearance · Privacy & suggestions · Data · About (03-VISION-AND-IA §IA); measure the surface budget before and after (D-61) |
 
 ### Phase B. Baseline, design system and UI/UX
 
@@ -252,6 +256,7 @@ now belong; `python3 scripts/finish_line.py` counts them.
 | B-13 Reduced motion everywhere | done | commit 001da1b; tests/reduced-motion.test.ts (3); web check: crisis card scale while pressed 0.96 with no preference, 1.0 with prefers-reduced-motion | Shared listener (refurb MotionStack) Motion that ignored the setting: 2 before (v1 appstore stack push animation, v1 crisis card press shrink), 0 after. Tabs have no animation (default none). Device check: TestFlight row 206. |
 | B-14 Face ID app lock on by default | done | commit 2d4af86; expo/content/appLock.ts; expo/features/AppLock.tsx; tests/app-lock.test.ts (6); web render of /, /plan, /or, /log, /about, /weekly-review with 0 page errors | Parity with Capnolog; 5-minute default; turning off needs authentication P-07 (7 Dec 2026): ship with or before W-11, because D-50 keeps the ACGME session on the device (L-20) Face ID or passcode on start and after 1/5/15 min (default 5) over private screens only; crisis, calculators and library never lock (D-12). Off or longer timeout needs the check. Native module expo-local-authentication ~17.0.9: lock not yet seen on a device (TESTFLIGHT-REVIEW 183-185) |
 | B-14a Stop repeated Face ID scans on Log and case screens | done | expo/services/lockSession.ts, expo/features/AppLock.tsx, expo/tests/lock-session.test.ts (8 tests) | Owner TestFlight report. Keep the passcode, privacy cover and existing timeout. Run 123. React cover replay with simulated iOS events at 16eaf82 reached prompt 4 and stayed locked after three successes or cancellations. Now one prompt opens cases on success or waits on cancel. Manual retry works. Physical check 246 pending. |
+| B-14b Owner report: Face ID loop on unlocking cases, TestFlight build 543a38f | todo |  | [D-59: 2.0 finish line] Run 136: 543a38f (run 121, 11 Dec) predates the B-14a fix (1f743ec, run 123), which is on main with 8 lock-session tests. Close when a build from current main shows one automatic prompt, Cancel stays on the Unlock card, Unlock asks once and opens cases (TestFlight check 287); reopen with steps if it loops on a current build |
 | B-14b Keep all modal surfaces behind the lock and away from inactive routes | done | GuardedModal in expo/features/AppLock.tsx, B-14b test in expo/tests/app-lock.test.ts, editor and shift replays | React Native modals sit over the root cover. Check private result details, case editors and atlas zoom with one visibility rule. Verify app switcher and VoiceOver on a phone. Run 130. One of three modal surfaces checked both focus and cover before. All three now do. Replays passed on web. TestFlight 278 still needs real native snapshots and VoiceOver. |
 | B-15 Component library | in progress | commit 2a1d53c; expo/app/catalogue.tsx; run 133 commit 3db4f26: expo/components/flow (9 components), tests/flow-model.test.ts, tests/roles.test.ts | [D-59: 2.0 finish line, rescoped: the Flowline components, packet 002] Buttons, rows, chips, steppers, numeric keypad, segmented control, cards, banners, sheets With Y-10 (118th run): buttons, list rows, chips, stepper and keypad (AdaptiveSlider), segmented control (Choice), cards and banners (Notice) are in the kit and on /catalogue. Run 130 added editable sheets in 85e2eaa. Verify native behavior before closing with Y-11b. Run 133 (packet 002): Flowline components on role colours, flags, and scripts/surface-budget.js (report-only: 11 of 13 screens over budget today). /catalogue axe 0, small targets 0, contrast 0 failures (152 text nodes). Still open: native check with Y-11b; QuestionSheet and LogConfirmCard come with packet 005; no screen uses the components yet. |
 | B-15a Shared information sheet | done | expo/components/ui/InfoSheet.tsx, /catalogue, scripts/shift-audit.js | For E-23. Safe areas, pinned dismissal, scrolling, reduced motion, glove mode and catalogue. Create and edit detents remain Y-11b. Open sheet had one scrollable-region-focusable violation, now zero. Native dismissal and VoiceOver need TestFlight 271. |
@@ -1168,6 +1173,8 @@ Guide: `ops/guides/MULTI-MODEL.md`.
 | K-40 Swap the app icon in a TestFlight build | todo |  | [D-59: 2.0 finish line] D-65 (owner, run 135); packet 028; plan T2;  Flat route overwrites expo/assets/images/icon.png (no app.json change); a layered .icon file needs an app.json change, so it goes to the owner first; bundle ID unchanged |
 | K-41 Background refresh of the calendar feed every 6 h | todo |  | [D-59: Moved to 3.0-1] D-63 (owner, run 135): add a background-task module (approved for 3.0-1 under D-60 FR6) so the feed refreshes every 6 h with Gas closed; one TestFlight build |
 | K-42 Read Windows time-zone names and VTIMEZONE blocks in calendar feeds | todo |  | [D-59: 2.0 finish line] D-62; run 135 review of 68d520e: content/schedule.ts converts TZID through Intl, which accepts IANA names only. Outlook feeds name zones the Windows way ("Eastern Standard Time") with a VTIMEZONE block [UNSOURCED until K-31]; today those times are read in the phone's zone, right only when the phone is in the feed's zone. Map the common Windows names to IANA (CLDR table) or read VTIMEZONE offsets; also honour WKST for weekly INTERVAL > 1. Synthetic fixtures |
+| K-43 Choose the app icon in Gas (alternate icons, light and dark) | todo |  | [D-59: Moved to 2.x] Owner request run 136: a set of fun, sleek, playful icons to pick from. Apple HIG app-icons (read 13 Dec 2026): alternate icons are allowed on iOS, each needs its own dark, clear and tinted variants and passes App Review. Needs a native module or config plugin and an app.json change (owner approves in the packet, D-60 FR6; Expo support [UNSOURCED until read]) and one TestFlight build. Art from ops/design/icon/PROMPTS.md styles S1–S9; placement GAS2-ICON-3 |
+| K-44 Suggest checklist changes from the attending card | todo |  | [D-59: Moved to 2.x] Packet 029 §4, after packet 015; a proposal saved only on a tap (F-09a) |
 
 ### Phase L. Hardening and release
 

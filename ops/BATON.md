@@ -12,16 +12,16 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | Claude, run 135 |
+| Held by | Claude, run 136 (13 Dec 2026), branch claude/eloquent-fermat-pbed1y |
 | Updated | 2026-12-13 UTC, run 135 |
 | Branch | claude/eloquent-fermat-pbed1y → main (fast-forward only) |
 | Last pushed commit | git log -1 origin/claude/eloquent-fermat-pbed1y after fetching the branch |
-| Last reviewed commit | 68d520e (run 135 review: K-42) |
+| Last reviewed commit | 8ef610a (run 136 pickup: docs only, nothing to fix) |
 | Starting checks | 1,170 tests, 17 mock e2e, export, 17 journeys OK, zero STOP (run 135, K-32 commit). |
-| Row in hand | K-33 in progress (parser guard done; link storage with K-34). K-32 done. |
-| Next step | K-34 connect screen and services/scheduleFeed.ts (secure-store link, refresh on open and every 6 h while open, D-63), then K-35 day line on Today and tomorrow line on Plan; S-007 Log tab (D-61: record the control count against 7). K-39 waits on the owner's icon art. |
+| Row in hand | S-007 Log tab (packet 007), first unit. Owner feedback of run 136 written as rows B-14b, S-046–S-049, K-43, K-44; packet 029; ops/guides/V2-TO-V3.md. |
+| Next step | S-007 (record controls against 7, D-61), then K-34/K-35 calendar screens, then packet 029 core if GAS2-CL-1 stays (a). K-39 waits on the owner's icon art. |
 | Uncommitted intentions | None |
-| Owner items waiting | icon candidates (D-64), checks 284–286 and outstanding 246–283, gas-dev prompt 12d, GAS2-S004-1/2, GAS2-S005-1, J-K33a, X-10, Y-16 and X-14. Defaults in OWNER-REVIEW. |
+| Owner items waiting | GAS2-CL-1, GAS2-ICON-3, TestFlight check 287 on a build from main, icon candidates (D-64), checks 284–286 and outstanding 246–283, gas-dev prompt 12d, GAS2-S004-1/2, GAS2-S005-1, J-K33a, X-10, Y-16 and X-14. Defaults in OWNER-REVIEW. |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 
 ## Hand-over note

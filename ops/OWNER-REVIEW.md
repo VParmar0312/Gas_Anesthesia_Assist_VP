@@ -14,6 +14,20 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ---
 
+## Run 136 • TestFlight feedback on 543a38f • 13 December 2026 UTC
+
+The installed build 543a38f is from run 121; the Face ID loop it shows was fixed in run 123 (B-14a). Build from current
+`main` (commands in `ops/guides/TESTFLIGHT-LOOP.md`) and check item 287. Roadmap answers: `ops/guides/V2-TO-V3.md`.
+
+**GAS2-CL-1: where do "checklists you own" go?** Where: packet 029, rows S-046 to S-048, K-44. Choices: (a) the core
+(create, edit, reorder, collapse, versions, edit on the case) in 2.0, suggestions from the attending card in 2.x
+(default); (b) all of it in 2.x, shipping 2.0 about 2 sessions sooner. If nothing is decided: (a).
+
+**GAS2-ICON-3: when can residents choose the app icon?** Where: row K-43. It needs a native module and an `app.json`
+change, so a new build. Choices: (a) 2.x, after 2.0 ships with the new default icon (default); (b) in 2.0, which adds a
+native change and App Review surface to the first release; (c) 3.0-1 with the other native additions. If nothing is
+decided: (a).
+
 ## Run 135 • Today redesign (S-006) • 13 December 2026 UTC
 
 Answered in run 135 and moved to `ops/DECISIONS.md`: GAS2-S006-1 (D-61), GAS2-CAL-1 (D-62), GAS2-CAL-2 (D-63),
