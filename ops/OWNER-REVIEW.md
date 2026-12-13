@@ -33,6 +33,14 @@ your approval). Choices: (a) keep it in 3.0-1; until then the keyboard's microph
 (b) bring it into 2.0 with `expo-speech-recognition` on the device (no audio leaves the phone), about one session plus
 a build. If nothing is decided: (a).
 
+**GAS2-FILE-1: filing a backlog in one or two taps.** Where: row S-058, walk-through in
+`ops/guides/ACGME-FILING-WALKTHROUGH.md`. Today a batch is about 2 taps a case (Submit, Next). Choices: (a) keep one
+Submit per case, but after a confirmed case Gas opens and fills the next by itself, so it is 1 tap a case and each
+match card is still seen (default); (b) one review screen listing all ready cases' match cards and one **Submit all
+(n)** tap, which files them one after another and stops at the first that does not read back (fewest taps, but one tap
+submits several entries, a wider reading of D-13). If nothing is decided: (a). Either way it waits on D-31 (a
+resident's first fill on the live form).
+
 ## Run 136 • TestFlight feedback on 543a38f • 13 December 2026 UTC
 
 The installed build 543a38f is from run 121; the Face ID loop it shows was fixed in run 123 (B-14a). Build from current

@@ -44,6 +44,14 @@ and the rest are 3.0-1, the 2.0 build carries the new icon (concept A; the owner
 kind accuracy 49/50). 641/929 done. Next: K-34 connect screen and `services/scheduleFeed.ts`, K-35, then S-007
 (record its control count against 7, D-61). S-045 waits on M-10.
 
+**Run 137 (Claude).** The owner dictated a walk-through of the build from main. Every point is a row: S-050 to S-059
+(new), or the existing S-046–S-049, K-34, Y-11c, S-010, D-26/W-10 and W-08a. The three AI levels are in the 3.0 plan
+inbox (`ops/v3/PLAN-INBOX/2026-12-13-claude-ai-levels.md`). Built: S-050 collapse fix (969f378, the Rail's percentage
+height), S-051 sources behind ⓘ (43fe6f6), S-053 collapsible case blocks (6f6a314, 4,769 → 3,024 px). Sign-in is not
+an app bug: the gas-dev email templates still send a link (GAS2-34, owner dashboard step, no build). Questions:
+GAS2-AI-1, GAS2-DICT-1, GAS2-FILE-1. iPhone checks 288–290. Lesson: node tests cannot import a React Native component
+file; put the logic they test in `content/`.
+
 **Run 136 (Claude).** The owner's TestFlight build was 543a38f (run 121): the Mac copy at ~/Developer was 150 commits
 behind with local edits to three expo files. Commands to stash them and build from main are in the run 136 final
 message and `ops/guides/TESTFLIGHT-LOOP.md`. Feedback became rows B-14b, S-046 to S-049, K-43, K-44 and packet 029;
@@ -142,12 +150,12 @@ Run the route audits and the stateful case check. Static empty screens miss the 
    j and m remain open. Preserve clinical material unless the owner explicitly authorizes sourced changes.
 4. Treat J-K33a and X-10 as pending decisions. Continue V2 before implementing V3. See [owner review](OWNER-REVIEW.md).
 
-## 3. Starting checks (expected 2026-12-13, end of run 136)
+## 3. Starting checks (expected 2026-12-13, end of run 137)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1190/1190 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1195/1195 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 17 of 17 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 node ../scripts/surface-budget.js dist   # exit 0, 7 within budget, 7 over, 5 enforced (Capture); run 136: Today 11/67/0, Log 11/75/1

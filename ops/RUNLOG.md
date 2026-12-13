@@ -6,6 +6,16 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
 
 ## Runs
 
+### Run 137 • 13 December 2026 UTC • Claude
+
+The owner's dictated walk-through became rows S-050 to S-059 plus a 3.0 plan-inbox file for the three AI levels
+(59cd944). Built S-050 (969f378): a checklist section with a ticked item now collapses; its rail fill uses flex weights
+instead of a percentage height (iPhone check 288). Built S-051 (43fe6f6): citations behind ⓘ. Built S-053 (6f6a314):
+the case page's drug, reading, calculator and risk blocks collapse; the page is 4,769 → 3,024 px with Setup open.
+Wrote `ops/guides/ACGME-FILING-WALKTHROUGH.md` (S-058). Sign-in failure traced to the gas-dev Magic Link template
+(GAS2-34, owner step). Checks at 6f6a314: 1,195 tests, 17 e2e, export, 17 journeys OK, 0 STOP. A worker restart and
+a usage pause interrupted the run; nothing was lost.
+
 ### Run 136 • 13 December 2026 UTC • Claude
 
 Owner feedback on TestFlight build 543a38f, which turned out to be from run 121: the owner's Mac copy was 150 commits
