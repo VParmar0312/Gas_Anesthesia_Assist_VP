@@ -103,3 +103,11 @@ test("packet 002: nothing reads a flag yet outside its own module and the catalo
     .map((f) => path.relative(root, f));
   assert.deepEqual(users, []);
 });
+
+test("S-050: the progress rail fills by flex weight, never a percentage height (a collapsed section stayed tall on iOS once one item was ticked)", () => {
+  const rail = fs.readFileSync(path.join(__dirname, "..", "components", "flow", "Rail.tsx"), "utf8");
+  assert.doesNotMatch(rail, /height:\s*`[^`]*%`/);
+  assert.doesNotMatch(rail, /height:\s*["'][0-9.]+%["']/);
+  assert.match(rail, /flexGrow: f,\s*flexBasis: 0/);
+  assert.match(rail, /flexGrow: 1 - f, flexBasis: 0/);
+});

@@ -17,10 +17,10 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Branch | claude/eloquent-fermat-pbed1y → main (fast-forward only) |
 | Last pushed commit | git log -1 origin/claude/eloquent-fermat-pbed1y after fetching the branch |
 | Last reviewed commit | 1657398 (run 137: same model and session; nothing to review) |
-| Starting checks | 1,190 tests, 17 mock e2e, export, 17 journeys OK, zero STOP (run 136, S-007 unit 5). |
-| Row in hand | Owner walk-through feedback (run 137) written as rows S-050 to S-059, plan inbox ai-levels, GAS2-AI-1 and GAS2-DICT-1. Building S-050 (collapse bug: Rail percentage height). |
+| Starting checks | 1,191 tests, 17 mock e2e, export, 17 journeys OK, zero STOP (run 137, S-050). |
+| Row in hand | Run 137 owner feedback rows S-050 to S-059. S-050 done (this commit, iPhone check 288). Written, uncommitted: S-051 sources behind ⓘ (features/CaseSections.tsx BasisLine, content/caseBasis.ts basisParts, tests/basis-line.test.ts), S-058 walk-through (ops/guides/ACGME-FILING-WALKTHROUGH.md) and GAS2-FILE-1. |
 | Next step | S-007 remainder: swipe actions Y-11c (first Reanimated import; measure bundle and Today start-up before and after), the Log sheet layout of 04 §5.6, and the 40-word fold. Then K-34/K-35 calendar screens, packet 029 core if GAS2-CL-1 stays (a). K-39 waits on the owner's icon art. |
-| Uncommitted intentions | S-050 fix in expo/components/flow/Rail.tsx and its test, waiting for checks. Then S-051 sources behind ⓘ, S-053 collapsible case blocks. |
+| Uncommitted intentions | Commit S-051 after checks; then S-053 collapsible case blocks. |
 | Owner items waiting | GAS2-CL-1, GAS2-ICON-3, TestFlight check 287 on a build from main, icon candidates (D-64), checks 284–286 and outstanding 246–283, gas-dev prompt 12d, GAS2-S004-1/2, GAS2-S005-1, J-K33a, X-10, Y-16 and X-14. Defaults in OWNER-REVIEW. |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 
