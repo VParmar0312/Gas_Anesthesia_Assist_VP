@@ -6,6 +6,14 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
 
 ## Runs
 
+**Run 132, Claude, 13 December UTC.** From 9b54c7a (= main); reviewed b5cdf27..9b54c7a (5 test lines rewrapped, none
+weakened). Z-02: built `ops/review-pack/` (README, INVENTORY, 151 screens and 2 contact sheets, FLOWS with timed
+journeys, CASE-FLOW-TODAY, METRICS, AUDIT, DECISIONS-DIGEST, FEEDBACK, COMPETITORS, TEXTBOOK-DIGEST) with new scripts
+`scripts/review-pack.js` and `scripts/review-journeys.js`; regenerated `ops/v3/STATE-OF-2.0.md`. Findings became
+Z-02a–e. Checks matched HANDOFF §3 (1067/1067, 17/17 e2e, audit 9 moderate). Competitor App Store screenshots could not
+be viewed (mzstatic.com refused by the proxy). No product code, clinical content, deployment or build upload.
+Ledger 621/879. Next Z-03 (owner runs the Fable session); build order otherwise B-15.
+
 **Run 131, Codex, 13 December UTC.** From 2c7c0a1, no new Claude work, open PR or feedback at pickup.
 D-31f/g/h (ad7a424, 8562ff0 and 09d9cde) save a pending tap before the page action, recover from a lost
 reply at the list check and reject ambiguous rows. One mock submission across restart. f312824 checks

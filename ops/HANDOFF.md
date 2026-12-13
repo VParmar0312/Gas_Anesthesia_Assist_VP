@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-13 UTC, run 131; earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-13 UTC, run 132 (Z-02 review pack); earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -27,7 +27,8 @@ session `ops/prompts/PLUGIN-AUDIT.md` before the next build run; its findings be
 
 ## 2. Where things stand
 
-**Live numbers:** `python3 scripts/ledger.py summary` (620 of 874 rows done at the end of run 131). **Live state of
+**Live numbers:** `python3 scripts/ledger.py summary` (621 of 879 rows done at the end of run 132; run 132 built the review pack `ops/review-pack/` for Z-03 and
+changed no product code). **Live state of
 the run in hand:** `ops/BATON.md` (read it first after any model switch). **Run-by-run history:** `ops/RUNLOG.md`
 (moved there verbatim in the 120th run, X-09; add each run's entry at its top).
 
@@ -100,7 +101,7 @@ the run in hand:** `ops/BATON.md` (read it first after any model switch). **Run-
    j and m remain open. Preserve clinical material unless the owner explicitly authorizes sourced changes.
 4. Treat J-K33a and X-10 as pending decisions. Continue V2 before implementing V3. See [owner review](OWNER-REVIEW.md).
 
-## 3. Starting checks (expected 2026-12-13, end of run 131)
+## 3. Starting checks (expected 2026-12-13, end of run 132; unchanged from run 131, re-run and matched in run 132)
 
 ```sh
 cd expo

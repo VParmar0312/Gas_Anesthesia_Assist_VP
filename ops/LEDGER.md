@@ -30,7 +30,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | L. Hardening and release | 17 | 37 | In progress; 1 blocked |
 | W. Case workspace: one case from the first detail to filed | 43 | 49 | In progress |
 | Y. Design audit and overhaul | 35 | 50 | In progress |
-| Z. Final comprehensive review (Claude Fable) | 1 | 4 | In progress |
+| Z. Final comprehensive review (Claude Fable) | 2 | 9 | In progress |
 | P. Plugin-assisted audits (Claude Code plugins) | 2 | 9 | In progress; 1 blocked |
 | X. Multi-model workflow and 3.0 planning | 14 | 15 | In progress |
 
@@ -1010,7 +1010,12 @@ the original build is done. Prompt and preparation: `ops/prompts/FINAL-REVIEW.md
 | Item | Status | Evidence | Notes |
 |---|---|---|---|
 | Z-01 Final review prompt and preparation plan | done | commit 7336994; ops/prompts/FINAL-REVIEW.md | `ops/prompts/FINAL-REVIEW.md` Prompt in §3; review pack (Z-02) is prepared the day before the run |
-| Z-02 Review pack | todo |  | `ops/review-pack/`: inventory, screens, timed flows, metrics, decisions digest, feedback, audit, competitors; by an ordinary session the day before |
+| Z-02 Review pack | done | commits c0e6023, d8c324a and run-132 pack commits; ops/review-pack/ (README, INVENTORY, screens 151 + 2 contact sheets, FLOWS, CASE-FLOW-TODAY, METRICS, AUDIT, DECISIONS-DIGEST, FEEDBACK, COMPETITORS, TEXTBOOK-DIGEST); scripts/review-pack.js, scripts/review-journeys.js | `ops/review-pack/`: inventory, screens, timed flows, metrics, decisions digest, feedback, audit, competitors; by an ordinary session the day before Run 132: findings became Z-02a to Z-02e; App Store screenshots of competitors could not be viewed (mzstatic.com refused by the proxy) |
+| Z-02a Check "Start a case from this plan" when age band, site, attending or day are unchosen | todo |  | Found in Z-02 (run 132, `ops/review-pack/FLOWS.md` Power A): the page stayed on /paste-plan after 1.5 s; decide whether it refuses (then say why on screen) or was slow |
+| Z-02b Keep a typed attending or site on the case page without its own Save tap | todo |  | Found in Z-02 (run 132, FLOWS.md Planner finding 1): features/CaseWorkspace.tsx TypedField; "Case done · log it" with text in the field logs it as owed; Quick Log keeps typed values |
+| Z-02c First detail with "Dr X" not in the staff list loses the attending to the de-identifier | todo |  | Found in Z-02 (run 132, FLOWS.md Planner finding 3); probably correct under D-07 (unknown names are hidden), so the fix may be a one-tap "keep this name as an attending" like Paste a plan's identifier sheet |
+| Z-02d Largest Dynamic Type: an action above the fold on Today, Plan, Library and the case page; Log title breaks mid-word | todo |  | Found in Z-02 (run 132, AUDIT.md item 1, web emulation of AX5); confirm on an iPhone before changing |
+| Z-02e First launch at iPhone SE: the fourth choice ("All of it") sits under the tab bar | todo |  | Found in Z-02 (run 132, AUDIT.md item 5, screens/first-launch__se__light.png) |
 | Z-03 The review run | todo |  | Owner runs the Fable session with the prompt in §3 |
 | Z-04 Follow-through | todo |  | Every finding a row; PLAN §5 updated; owner reviews the top-10 features and redesigns |
 

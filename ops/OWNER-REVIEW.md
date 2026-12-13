@@ -14,6 +14,17 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ---
 
+## Run 132 • Review pack ready for the final review, 13 December 2026 UTC
+
+- `ops/review-pack/` is ready for Z-03 (README lists the files). Run the Fable session with `ops/prompts/FINAL-REVIEW.md`
+  §3. If `main` changes before then, the next session re-runs the two pack scripts so screens and timings match.
+- Optional, one host: competitor App Store screenshots come from `is1-ssl.mzstatic.com`, which this cloud environment
+  refuses, so `COMPETITORS.md` describes listing text instead of images (Capnolog's web demo was walked in full).
+  Choices: allow that host in the research environment for a later refresh, or leave it. Nothing waits on it.
+- Five findings from the timed walks became rows Z-02a–e (typed attending lost without Save, Start-from-plan with
+  missing fields, unknown "Dr X" hidden in a first detail, largest Dynamic Type, first-launch choice under the tab bar).
+  No decision needed now; Z-04 or the build order picks them up.
+
 ## Run 131 • ACGME confirmation, 13 December 2026 UTC
 
 - A new signed TestFlight build is worthwhile. Install over the existing app. Check [281–283](TESTFLIGHT-REVIEW.md) and any skipped items from 246–280. On iPhone, compare Log → Your cases, the case preparation, File to ACGME and Weekly review. A pending case should lead back to confirmation even when fields are missing. Keep interruption and ambiguous list tests on the offline mock.
