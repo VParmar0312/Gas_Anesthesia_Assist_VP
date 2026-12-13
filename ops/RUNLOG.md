@@ -16,6 +16,9 @@ missed their targets of 7 and 40 because the budget counts the tab bar (GAS2-S00
 its text. At the owner's request (f323c55) the calendar feed (QGenda, Amion, iCal; packet 027, K-31 to K-37) and a 3D
 app icon (packet 028, K-38 to K-40) were planned with four owner questions. Review found S-044 and S-045. Stopped
 before S-007, whose control target would miss for the same measurement reason. See [audit record](audits/run-135.md).
+Continued after the owner answered (D-61 to D-65, b019f7f): icon model and prompts (`ops/design/icon/PROMPTS.md`),
+S-044 (73adf81), K-32 calendar parser with labels written first (6d1fce8, 68d520e; held-out kind 49/50), K-33 parser
+half. Review found K-42. Next: K-34 connect screen, K-35, S-007.
 
 ### Run 134 • 13 December 2026 UTC • Codex
 

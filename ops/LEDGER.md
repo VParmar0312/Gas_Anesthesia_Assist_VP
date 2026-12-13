@@ -26,7 +26,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | N. Guideline watch and content updates | 0 | 14 | Not started |
 | V. Verification of v1 content against the textbooks | 106 | 115 | In progress |
 | R. Continuous improvement loop | 1 | 4 | In progress |
-| K. Further ideation (evaluate and rank) | 2 | 41 | In progress |
+| K. Further ideation (evaluate and rank) | 2 | 42 | In progress |
 | L. Hardening and release | 17 | 37 | In progress; 1 blocked |
 | W. Case workspace: one case from the first detail to filed | 43 | 49 | In progress |
 | Y. Design audit and overhaul | 35 | 50 | In progress |
@@ -1167,6 +1167,7 @@ Guide: `ops/guides/MULTI-MODEL.md`.
 | K-39 App icon final layered artwork (default, dark, clear, tinted) | todo |  | [D-59: 2.0 finish line] D-65 (owner, run 135); packet 028; plan T2;  Foreground and background 1024×1024 layers, checked in Icon Composer and on a device; maker per GAS2-ICON-1 |
 | K-40 Swap the app icon in a TestFlight build | todo |  | [D-59: 2.0 finish line] D-65 (owner, run 135); packet 028; plan T2;  Flat route overwrites expo/assets/images/icon.png (no app.json change); a layered .icon file needs an app.json change, so it goes to the owner first; bundle ID unchanged |
 | K-41 Background refresh of the calendar feed every 6 h | todo |  | [D-59: Moved to 3.0-1] D-63 (owner, run 135): add a background-task module (approved for 3.0-1 under D-60 FR6) so the feed refreshes every 6 h with Gas closed; one TestFlight build |
+| K-42 Read Windows time-zone names and VTIMEZONE blocks in calendar feeds | todo |  | [D-59: 2.0 finish line] D-62; run 135 review of 68d520e: content/schedule.ts converts TZID through Intl, which accepts IANA names only. Outlook feeds name zones the Windows way ("Eastern Standard Time") with a VTIMEZONE block [UNSOURCED until K-31]; today those times are read in the phone's zone, right only when the phone is in the feed's zone. Map the common Windows names to IANA (CLDR table) or read VTIMEZONE offsets; also honour WKST for weekly INTERVAL > 1. Synthetic fixtures |
 
 ### Phase L. Hardening and release
 

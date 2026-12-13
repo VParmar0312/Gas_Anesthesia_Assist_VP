@@ -37,8 +37,12 @@ Plan, Airway and Recently opened in Library. Controls 11 and words 66 against 7 
 counts the tab bar (GAS2-S006-1); primaries 2 → 0. The owner asked for a calendar feed (QGenda, Amion, any iCal link)
 and a 3D app icon: vision in `ops/v3/PLAN-INBOX/2026-12-13-claude-calendar-and-icon.md`, packets 027 and 028, rows
 K-31 to K-40, questions GAS2-CAL-1/2 and GAS2-ICON-1/2. 639/927 done. Stopped before S-007: its control target
-counts the tabs too, so it would be the second row in a row below target. Next: S-007 once GAS2-S006-1 is answered;
-S-044, S-045 (small Today fixes) can be done before it.
+counts the tabs too, so it would be the second row in a row below target. Then the owner answered (D-61 to D-65):
+the tab bar stays counted, the calendar feed without new modules is in 2.0 (K-31 to K-35, K-42), background refresh
+and the rest are 3.0-1, the 2.0 build carries the new icon (concept A; the owner generates it from
+`ops/design/icon/PROMPTS.md`). Built after that: S-044 (73adf81) and the calendar parser K-32 (68d520e; held-out
+kind accuracy 49/50). 641/929 done. Next: K-34 connect screen and `services/scheduleFeed.ts`, K-35, then S-007
+(record its control count against 7, D-61). S-045 waits on M-10.
 
 **Run 134.** Start with the [audit record](audits/run-134.md). S-002 awaits an iPhone. S-003
 (8e6f7e1, 0ec55f6) replaced four starting screens with Capture. More options keeps the detailed
@@ -133,10 +137,10 @@ Run the route audits and the stateful case check. Static empty screens miss the 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1155/1155 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1170/1170 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 17 of 17 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
-node ../scripts/surface-budget.js dist   # exit 0, 7 within budget, 7 over, 5 enforced (Capture); run 135: Today 11/66/0, Log 8/76/2
+node ../scripts/surface-budget.js dist   # exit 0, 7 within budget, 7 over, 5 enforced (Capture); run 135: Today 11/67/0, Log 8/76/2
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
 npm audit                      # 9 moderate in the cloud (npm 11.19.1, Node 24.22.3), 43 on the Mac in run 123 (X-13: record versions and `npm audit --json` on the next Mac run), 0 high, 0 critical (Expo SDK 58, B-06a: css-what via react-native-svg, minimatch via @expo/fingerprint, uuid via @expo/ngrok)
 npm run eval:accuracy          # offline E-24 report. -- --strict exits 1 for four low scores and two evidence gaps
@@ -156,7 +160,7 @@ npm run readability            # W-14: 663 pages, 13540 blocks, 0 over 40 words 
 # Y-05 lines (repo root, after export; slow, run in the background): node scripts/line-audit.js expo/dist <blocks.json from npm run readability -- --json> <out.json>  # run 134 on 663 pages, 5,056 over two lines among 13,532 measured of 13,540 (S-032)
 cd ..
 node scripts/review-journeys.js expo/dist > /tmp/gas-journeys.txt && cat /tmp/gas-journeys.txt && ! grep STOP /tmp/gas-journeys.txt   # 17 OK. A stopped journey can exit 0.
-python3 scripts/ledger.py summary   # 639 / 927 (run 135)
+python3 scripts/ledger.py summary   # 641 / 929 (run 135)
 python3 scripts/ledger.py check     # exit 0
 python3 -B scripts/test_testflight.py # 8 offline helper tests
 python3 scripts/pg-migration-check.py   # skipped in run 134, no PostgreSQL 16 binaries at /usr/lib/postgresql/16/bin
