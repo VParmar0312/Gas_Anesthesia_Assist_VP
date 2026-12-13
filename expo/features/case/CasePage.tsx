@@ -756,8 +756,8 @@ function CaseRiskScores({ c }: { c: GasCase }) {
   const scores = caseRiskScores(c);
   if (!scores.length) return null;
   return (
-    <>
-      <Heading>Risk scores for this case</Heading>
+    // S-053: collapsed to its title and count; the scores open on tap.
+    <Details title={`Risk scores for this case (${scores.length})`}>
       {scores.map((s) => (
         <React.Fragment key={s.toolId}>
           <Txt muted size={15}>
@@ -784,7 +784,7 @@ function CaseRiskScores({ c }: { c: GasCase }) {
           />
         </React.Fragment>
       ))}
-    </>
+    </Details>
   );
 }
 
@@ -794,8 +794,9 @@ function CaseCalculators({ c }: { c: GasCase }) {
   // W-06, E-16: weight, height, sex, creatinine, hemoglobin and hematocrit from the case (content/casePrep.ts).
   const { links, evidence } = caseCalculatorLinks(c);
   return (
-    <>
-      <Heading>Calculators for this case</Heading>
+    <Details
+      title={`Calculators for this case${links.length ? ` (${links.length})` : ""}`}
+    >
       {links.length ? (
         <>
           <Txt muted size={15}>
@@ -827,7 +828,7 @@ function CaseCalculators({ c }: { c: GasCase }) {
           }
         </Txt>
       )}
-    </>
+    </Details>
   );
 }
 
@@ -878,20 +879,18 @@ function CaseDrugsAndReading({ c }: { c: GasCase }) {
   return (
     <>
       {drugs.length ? (
-        <>
-          <Heading>Drugs on this case</Heading>
+        <Details title={`Drugs on this case (${drugs.length})`}>
           {drugs.map((e) => (
             <EntryRow key={e.id} entry={e} />
           ))}
-        </>
+        </Details>
       ) : null}
       {reading.length ? (
-        <>
-          <Heading>Blocks, tools and reading for this case</Heading>
+        <Details title={`Blocks, tools and reading (${reading.length})`}>
           {reading.map((e) => (
             <EntryRow key={e.id} entry={e} />
           ))}
-        </>
+        </Details>
       ) : null}
     </>
   );

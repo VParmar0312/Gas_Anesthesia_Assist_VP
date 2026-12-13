@@ -18,9 +18,9 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Last pushed commit | git log -1 origin/claude/eloquent-fermat-pbed1y after fetching the branch |
 | Last reviewed commit | 1657398 (run 137: same model and session; nothing to review) |
 | Starting checks | 1,195 tests, 17 mock e2e, export, 17 journeys OK, zero STOP (run 137, S-051 and S-053). |
-| Row in hand | Run 137 owner feedback rows S-050 to S-059. Done: S-050 (969f378), S-051 (this commit). Next commit: S-053 collapsible case blocks. Then the walk-through and GAS2-FILE-1 records. |
+| Row in hand | Run 137 owner feedback rows S-050 to S-059. Done: S-050 (969f378), S-051 (43fe6f6), S-053 (this commit). |
 | Next step | S-007 remainder: swipe actions Y-11c (first Reanimated import; measure bundle and Today start-up before and after), the Log sheet layout of 04 §5.6, and the 40-word fold. Then K-34/K-35 calendar screens, packet 029 core if GAS2-CL-1 stays (a). K-39 waits on the owner's icon art. |
-| Uncommitted intentions | S-053 in expo/features/case/CasePage.tsx and tests/case-blocks.test.ts; ops/guides/ACGME-FILING-WALKTHROUGH.md and GAS2-FILE-1 in OWNER-REVIEW. |
+| Uncommitted intentions | ops/guides/ACGME-FILING-WALKTHROUGH.md and GAS2-FILE-1 in OWNER-REVIEW (records commit next). |
 | Owner items waiting | GAS2-CL-1, GAS2-ICON-3, TestFlight check 287 on a build from main, icon candidates (D-64), checks 284–286 and outstanding 246–283, gas-dev prompt 12d, GAS2-S004-1/2, GAS2-S005-1, J-K33a, X-10, Y-16 and X-14. Defaults in OWNER-REVIEW. |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 
