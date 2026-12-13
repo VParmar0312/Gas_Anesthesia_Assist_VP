@@ -13,11 +13,18 @@ export async function saveToLog(
   log: Store<AcgmeCase[]>,
   ids: string[],
   now: Date,
+  intent: "ready" | "finish-later",
 ) {
   let result: LogResult | undefined;
   await workspace.updateAfter(async (cases) => {
     await log.update((current) => {
       result = logCases(cases, current, ids, now);
+      // Re-evaluate under both queues. An edit or cleanup can make a required
+      // field missing after the confirmation card was drawn. Abort the whole batch.
+      if (intent !== "finish-later" && result.owed.length)
+        throw Error(
+          "Some details are missing. Review the case or choose Finish later.",
+        );
       return result.log;
     });
     return result!.cases;

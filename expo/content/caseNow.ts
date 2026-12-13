@@ -6,11 +6,11 @@
  * - W-19 case notes, de-identified on the device before they are kept (D-07);
  * - W-21 the drugs a case names and the library pages its setups link to (Gas's own pages only).
  */
-import { AcgmeCase, caseProblems } from "./acgme/caseModel";
+import { AcgmeCase } from "./acgme/caseModel";
 import { cleanPrivateFields, staffNames } from "./acgme/quickLog";
 import type { Entry } from "./catalog";
 import type { FilingState } from "./acgme/filingStatus";
-import { type GasCase, openRequiredAsks, deriveStatus } from "./caseWorkspace";
+import { type GasCase, owed as caseOwed, deriveStatus } from "./caseWorkspace";
 import { deidentify, Finding } from "../utils/deidentify";
 
 const addDays = (d: string, n: number) => {
@@ -113,11 +113,8 @@ export function logCases(
       nextLog.push(clean);
       logged += 1;
     }
-    const problems = caseProblems(clean);
-    const missing = [
-      ...problems,
-      ...openRequiredAsks(c).filter((x) => !problems.includes(x)),
-    ];
+    // Use the confirmation card's exact rule, including inapplicable questions on older cases.
+    const missing = caseOwed({ ...c, draft: clean });
     if (missing.length)
       owed.push({
         id: c.id,

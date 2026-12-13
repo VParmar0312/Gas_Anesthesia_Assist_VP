@@ -16,12 +16,20 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ## Run 134 • Case page and device checks • 13 December 2026 UTC
 
-FR1–6 were resolved in D-59 and D-60.
+FR1–6 were resolved in D-59 and D-60. S-004 and S-005 finished this pass below target.
+See [measurements](audits/run-134.md). A new signed TestFlight batch is worthwhile for
+[284–286](TESTFLIGHT-REVIEW.md), plus skipped 246–283. Default is to keep device evidence
+open pending the owner’s build. Use synthetic cases for interruptions and test data.
 
 **GAS2-S004-2.** The SE budget allows seven controls. Back, Crisis, three stage choices and a pinned
 action leave one slot for tools and the checklist together. Keep the existing ranked tools directly
 accessible and report any overage (default), or group them under one Tools button and accept the extra
 tap. No budget has been raised. See S-004 and the run 134 measurements.
+
+**GAS2-S005-1.** The design (§5.5) asks residents to tap Done after selecting one or more
+anesthesia types. On a case with four questions, that makes seven taps. The target is six.
+Keep explicit Done and record the miss (default), or approve a separate single-technique
+shortcut alongside the multi-select flow. First-use site and attending still require entry.
 
 Also: packet 016 (dose arithmetic for this patient) needs a clinician to review its weight-basis table before its
 flag is turned on; one supervised filing on the real ACGME site is still the main thing only you can arrange.

@@ -31,11 +31,12 @@ session `ops/prompts/PLUGIN-AUDIT.md` before the next build run; its findings be
 reviewed commit and next step. Run 134 on `codex/gas-v2-134` advances main with each pushed unit
 (D-33). See [audit record](audits/run-134.md) and [run log](RUNLOG.md).
 
-**Run 134.** Reviewed through 0ec55f6, including the five routes in both themes. The new Capture sheet covers a short start, note, dictated text and a board.
-Use More options for detailed review and earlier board management. The case page still uses
-the run 133 sections, depth control and tool chips. The held-out section and kind targets and the
-tool targets were missed (S-028, S-030). S-002 needs the owner’s iPhone. Follow packet order
-in PLAN §5. FR1–6 are answered in D-59 and D-60.
+**Run 134.** Start with the [audit record](audits/run-134.md). S-002 awaits an iPhone. S-003
+(8e6f7e1, 0ec55f6) replaced four starting screens with Capture. More options keeps the detailed
+workflows reachable. S-004 (54d0f66, db5b4ff) added case stages, a pinned action, a shared OR view
+and remembered dismissals. S-005 checks missing fields at the time the record is actually written.
+Keep the existing confirmation tap for multiple anesthesia techniques. See [device checks
+284–286](TESTFLIGHT-REVIEW.md). The owner has already resolved FR1–6 in D-59 and D-60.
 
 **Released and deployed:**
 - App Store v1.0.0 (root-level source at commit e2ff2c7, content in `expo/content/appstore/`). TestFlight carries Gas 2.0
@@ -45,17 +46,8 @@ in PLAN §5. FR1–6 are answered in D-59 and D-60.
   The EAS production profile inherits gas-dev (L-27). Verify the target independently before a public release.
   No build was uploaded and gas-prod was untouched.
 
-**Historical intake at run 133 (superseded by D-59 and D-60)**
-
-- Z-04 (the intake) is done: the owner approved the finish line (D-59); ledger Phase S holds the packets, every
-  other open row is tagged `[D-59: …]`, and `ops/PLAN.md` §5 has the build order. `python3 scripts/finish_line.py`
-  counts open rows by stage (108 in 2.0). Next: Phase S, S-002 then S-004 or S-003. Before that, `ops/v3/fable/BUILD-PACKETS/INDEX.md` in order (001 auto-save typed fields is done, Z-02b; 002 Flowline
-  foundation is built: `expo/components/flow/`, `expo/content/flags.ts`, `scripts/surface-budget.js`; 003 or 004 next, …). Each
-  packet lists the only files to read. The owner's six questions are GAS2-FR1–6 in `ops/OWNER-REVIEW.md`.
-- `ops/v3/fable/08-V2-ROADMAP-REFACTOR.md` proposes dispositions for the 258 open rows; the ledger was not changed.
-- Lessons: a pure view-model per screen is testable in the cloud, screen work is not, so build logic first and take
-  screenshots with `scripts/review-pack.js`. `Palette` is now an exported type. `orDim` is outside `palettes` on
-  purpose (tests walk `palettes`). A pain case with an open ASA question stays owed (finding for intake).
+**Earlier intake.** Run 133 produced the [packet index](v3/fable/BUILD-PACKETS/INDEX.md).
+Use PLAN §5 and the live ledger for order. The older review pack is a baseline.
 
 **Where the work is after run 131**
 
@@ -104,6 +96,13 @@ in PLAN §5. FR1–6 are answered in D-59 and D-60.
 
 **Next work**
 
+Resume **S-004** under PLAN §5 after the owner reviews the two missed packet targets. S-002
+needs an iPhone. Start with S-037 and the measured 12 controls against seven. Never raise the
+budget. Keep S-028, S-030 and S-039 visible. S-006 Today is the first untouched packet.
+Run the route audits and the stateful case check. Static empty screens miss the checked-item state.
+
+**Device and release work carried forward**
+
 1. B-15 remains in progress with Y-11b. The information and editor sheets are in the catalogue. Test Start a case and
    Quick Log on iPhone. Compare explicit heights with native detents, including keyboard, dismissal, scrolling,
    VoiceOver, gloves, Crisis and the switcher. Protect unsaved drafts if changing presentation.
@@ -120,7 +119,7 @@ in PLAN §5. FR1–6 are answered in D-59 and D-60.
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1141/1141 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1149/1149 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 17 of 17 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 node ../scripts/surface-budget.js dist   # exit 0, 7 within budget, 7 over, 5 enforced (Capture)
@@ -142,7 +141,7 @@ npm run eval:first-detail      # E-33h, W-03c/d/f: board rules 14/21 normal line
 npm run readability            # W-14: 663 pages, 13540 blocks, 0 over 40 words (the test fails on any); grade level quick 10.7, glance 7.7 (run 127)
 # Y-05 lines (repo root, after export; slow, run in the background): node scripts/line-audit.js expo/dist <blocks.json from npm run readability -- --json> <out.json>  # historical baseline on 643 pages: 5,009 of 13,338 over 2 lines
 cd ..
-python3 scripts/ledger.py summary   # 634 / 905 (run 134 Capture)
+python3 scripts/ledger.py summary   # 637 / 911 (run 134)
 python3 scripts/ledger.py check     # exit 0
 python3 -B scripts/test_testflight.py # 8 offline helper tests
 python3 scripts/pg-migration-check.py   # skipped in run 131, no PostgreSQL 16 binaries at /usr/lib/postgresql/16/bin
@@ -150,6 +149,7 @@ python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (stud
 TZ=America/New_York node scripts/overnight-audit.js expo/dist  # idle, editing, Board, Paste, Quick Log and long press across New Year
 node scripts/editor-audit.js expo/dist        # typing, rapid writes, height, discard, Crisis return, shortcuts and both logging routes
 (cd expo && node --import tsx scripts/measureAtlas.ts)  # H-35a/b, verify 80 local files without regenerating the inventory
+node scripts/case-stage-audit.js expo/dist    # 5 populated case states, 2 schemes, 0 axe violations, 0 contrast failures
 node scripts/shift-audit.js expo/dist         # Quick Log, Trash, filing, pending counts, earlier board, suggestions, ASA and atlas. Synthetic cases only
 node scripts/a11y-audit.js expo/dist          # B-25a: 26 routes (including Apfel and two blocks), axe 0 nodes, 0 targets under 44 px, 0 page errors
 node scripts/screenshots.js expo/dist --out <dir>   # B-21: 132 shots (22 routes with /catalogue), 0 page errors, 0 sideways overflow, 0 cut off, 0 words broken mid-word
@@ -482,7 +482,9 @@ Run 121 • [Audit and screenshots](audits/2026-12-12-run121.md). Run the Mac he
 
 ## 7. Open questions
 
-See [owner review](OWNER-REVIEW.md). The owner controls gas-dev deployment and the signed TestFlight run.
+See [owner review](OWNER-REVIEW.md). GAS2-S004-1 keeps Full until the training-year mapping
+is confirmed. GAS2-S004-2 keeps tools directly available. GAS2-S005-1 keeps Done on multi-select.
+The owner controls gas-dev deployment and the signed TestFlight run.
 Y-16 asks for comments on the six scenes. X-14 asks which V3 themes should advance. J-K33a and X-10 retain their
 defaults. Keep D-52 recommendations in place, including the GAS2-07 thresholds. Faculty review and names are due
 before public launch under D-25 and D-32. Free offline access, the App Store identity and v1 availability stay intact.

@@ -63,7 +63,15 @@ export function LogFlow({
   };
   const finish = async () => {
     if (!c.loggedAt) {
-      await saveToLog(workspaceStore, acgmeCaseStore, [c.id], new Date());
+      await saveToLog(
+        workspaceStore,
+        acgmeCaseStore,
+        [c.id],
+        new Date(),
+        summary.needs.length || summary.faults.length
+          ? "finish-later"
+          : "ready",
+      );
       feel("caseSaved");
     }
     onClose(

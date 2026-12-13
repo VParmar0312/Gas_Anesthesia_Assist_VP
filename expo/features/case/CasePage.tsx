@@ -1025,26 +1025,30 @@ export function LogTodayButton({ min = 1 }: { min?: number }) {
   const { data: prefs } = useStore(preferencesStore);
   const [said, setSaid] = useState("");
   const groups = logGroups(cases, useLocalDay());
-  const batch = (rows: GasCase[], label: string) => (
-    <AsyncButton
-      title={label}
-      action={async () => {
-        const result = await saveToLog(
-          workspaceStore,
-          acgmeCaseStore,
-          rows.map((c) => c.id),
-          new Date(),
-        );
-        feel("caseSaved");
-        setSaid(
-          `Added ${result.logged} to your case log.` +
-            (logView(prefs.role).acgme && result.owed.length
-              ? ` ${result.owed.length} still need details. See To finish on Today.`
-              : ""),
-        );
-      }}
-    />
-  );
+  const batch = (rows: GasCase[], label: string) => {
+    const incomplete = rows.filter((c) => owed(c).length).length;
+    return (
+      <AsyncButton
+        title={incomplete ? `${label} · Finish later for ${incomplete}` : label}
+        action={async () => {
+          const result = await saveToLog(
+            workspaceStore,
+            acgmeCaseStore,
+            rows.map((c) => c.id),
+            new Date(),
+            incomplete ? "finish-later" : "ready",
+          );
+          feel("caseSaved");
+          setSaid(
+            `Added ${result.logged} to your case log.` +
+              (logView(prefs.role).acgme && result.owed.length
+                ? ` ${result.owed.length} still need details. See To finish on Today.`
+                : ""),
+          );
+        }}
+      />
+    );
+  };
   return (
     <>
       {said ? <Notice appear>{said}</Notice> : null}

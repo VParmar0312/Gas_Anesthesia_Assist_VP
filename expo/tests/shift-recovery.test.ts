@@ -103,11 +103,20 @@ test("L-06a: 50 offline cases retain their labels, dates, tasks and filing state
     ["workspace", ids.slice(25)],
   ] as const) {
     fault = key;
-    await assert.rejects(saveToLog(db.workspace, db.log, group, now));
+    await assert.rejects(
+      saveToLog(db.workspace, db.log, group, now, "finish-later"),
+      /This phone did not save the change/,
+    );
     db = open();
-    await saveToLog(db.workspace, db.log, group, now);
+    await saveToLog(db.workspace, db.log, group, now, "finish-later");
   }
-  const replay = await saveToLog(db.workspace, db.log, ids, now);
+  const replay = await saveToLog(
+    db.workspace,
+    db.log,
+    ids,
+    now,
+    "finish-later",
+  );
   assert.equal(replay.logged, 0);
   assert.equal(replay.log.length, 50);
   assert.equal(

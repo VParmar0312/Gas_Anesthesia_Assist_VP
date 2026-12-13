@@ -14,6 +14,12 @@ move. S-022 (8e6f7e1) kept age bands in 36/36 development and 19/19 held-out tex
 routes all four inputs through Capture and keeps the extended workflows accessible. See
 [checks, decisions and failed attempts](audits/run-134.md). No clinical content or native changes. Three-commit review through 0ec55f6 found two follow-ups, S-034 and S-035.
 
+S-004 (54d0f66 and db5b4ff) consolidated the staged case page and OR body, stored per-case
+dismissals and moved detail editors behind buttons. The small-screen case has 40 words, 12 controls
+and one primary. Collapsed controls 54 → 24. The control, held-out placement and tool precision
+targets were missed. S-005 now requires the explicit Finish later action for an incomplete workspace
+write, including mixed batches. No changes to the submission protocol.
+
 **Run 133, Claude Fable, 13 December UTC.** From 9e19313 (= main); reviewed 9b54c7a..9e19313 (review pack and two
 scripts, no product code). Z-03, the final review, superseding `ops/prompts/FINAL-REVIEW.md` §3 with the owner's
 prompt: wrote `ops/v3/fable/00-EXECUTIVE.md` and 01–09 (diagnosis, market, vision and IA, design system "Flowline",

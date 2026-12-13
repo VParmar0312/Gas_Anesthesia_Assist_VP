@@ -49,6 +49,21 @@ const JOURNEYS = {
     ["tap", /^File/],
     ["wait", 1200],
     ["mark", "filing opened"],
+    ["note", "Logger 4: complete note with known staff and an explicit day"],
+    ["go", "/plan"], ["tap", "Paste a plan"], ["tap", "When: Today"],
+    ["clipboard", "45M for lap chole, ASA 2. General anesthesia with ETT. Dr Attending A."],
+    ["tap", "Just log it"], ["url", /case\/case-/], ["see", "Log case"],
+    ["todayOnCard"], ["tap", "Log case"], ["loggedToday", 3],
+    ["mark", "logged today with saved staff and site"],
+    ["note", "Logger 5: prepare a short case for today with the saved site"],
+    ["go", "/case/new"], ["tap", "When: Today"], ["type", "Note or board", "Lap chole"],
+    ["tap", "Start the case"], ["url", /case\/case-/], ["see", /^Checklist \(/], ["mark", "prepared"],
+    ["note", "Logger 6: prepared case with four questions and a known attending"],
+    ["tap", /^Case done · log it/], ["see", "4 quick questions"],
+    ["tap", "Anesthesia type? General"], ["tap", "Done"],
+    ["tap", "Patient age band? 12 to <65 years"], ["tap", "ASA class? 2"],
+    ["tap", "Attending? Attending A"], ["todayOnCard"], ["tap", "Log case"],
+    ["loggedToday", 4], ["mark", "four questions answered and logged"],
   ],
   planner: [
     ["note", "Planner: one detail tonight → case page → checklist → ACGME fields → done and logged → filing page"],
@@ -157,6 +172,13 @@ const JOURNEYS = {
     ["note", "Capture: three board lines to three cases"],
     ["go", "/plan"], ["tap", "Tonight's board"], ["clipboard", BOARD_TEXT], ["see", "3 cases found"],
     ["tap", "Build all"], ["url", /\/plan$/], ["workspace", 6], ["mark", "three more cases in Plan"],
+    ["note", "Capture: first log with no saved staff or site"],
+    ["go", "/plan"], ["tap", "Paste a plan"], ["tap", "When: Today"],
+    ["clipboard", "45M for lap chole, ASA 2. General anesthesia with ETT."],
+    ["tap", "Just log it"], ["url", /case\/case-/],
+    ["type", "Attending, as on your ACGME list", "Attending A"],
+    ["type", "Site, as on your ACGME list", "Main OR"], ["todayOnCard"],
+    ["tap", "Log case"], ["loggedToday", 1], ["mark", "logged after entering staff and site"],
   ],
   learner: [
     ["note", "Learner A: look up a drug and read it in depth"],
@@ -246,6 +268,21 @@ const JOURNEYS = {
           seg.taps++;
           seg.path.push("Paste");
           await page.waitForFunction(expected => [...document.querySelectorAll("textarea")].some(el => el.value === expected), a, {timeout:10000});
+        } else if (kind === "todayOnCard") {
+          const day = await page.evaluate(() => new Date().toLocaleDateString("en-US", {weekday:"short",day:"numeric",month:"short"}));
+          await page.getByRole("dialog").getByText(day,{exact:true}).first().waitFor({timeout:10000});
+        } else if (kind === "loggedToday") {
+          await page.waitForFunction(n => {
+            const rows = JSON.parse(localStorage.getItem("gas:acgme-cases:v1"))?.data ?? [];
+            const cases = JSON.parse(localStorage.getItem("gas:cases-workspace:v1"))?.data ?? [];
+            const c = cases.find(x => x.loggedAt && x.draft.caseId === rows.at(-1)?.caseId);
+            const log = rows.find(x => x.caseId === c?.draft.caseId);
+            const now = new Date();
+            const today = [now.getFullYear(),now.getMonth()+1,now.getDate()].map(x=>String(x).padStart(2,"0")).join("-");
+            return rows.length === n && log?.date === today && c?.draft.date === today &&
+              log.attending === "Attending A" && log.site === "Main OR" && log.asa === 2 &&
+              log.ageBand === "12 to <65 years" && log.anesthesia.includes("General") && !c.asks?.length;
+          }, a, {timeout:10000});
         } else if (kind === "workspace") {
           await page.waitForFunction(n => JSON.parse(localStorage.getItem("gas:cases-workspace:v1"))?.data.length === n, a, {timeout: 10000});
         } else if (kind === "tapCheck") {
