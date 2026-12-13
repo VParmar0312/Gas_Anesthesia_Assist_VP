@@ -12,7 +12,7 @@
 | 6 | `06-FEATURES.md` | done |
 | 7 | `07-ARCHITECTURE.md` | done |
 | 8 | `08-V2-ROADMAP-REFACTOR.md` | done |
-| 9 | `09-MASTER-PLAN.md`, `BUILD-PACKETS/`, plan-inbox entry | not started |
+| 9 | `09-MASTER-PLAN.md`, `BUILD-PACKETS/` (26 packets + `INDEX.md`), `ops/v3/PLAN-INBOX/2026-12-13-claude-fable-master.md` | done |
 | 10 | Build | not started |
 
 ## Verdict on V2
