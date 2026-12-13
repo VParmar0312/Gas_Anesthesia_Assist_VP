@@ -36,7 +36,7 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
   and `typedValue` in `content/typedFields.ts` are unused by screens now. The Planner journey in
   `scripts/review-journeys.js` answers through the sheet: 15 taps, 27 characters, 0 fields owed.
 - Intake done (Z-04, D-59): every open row outside Phase S starts its notes with `[D-59: …]`. Do not build a row
-  tagged "Moved to" or "Cut" before the finish line. GAS2-FR2–6 are still open with defaults.
+  tagged "Moved to" or "Cut" before the finish line. GAS2-FR2–6 are answered: the defaults stand (D-60).
 - Packet 002 built: `expo/components/flow/` (9 components, `model.ts`), `expo/content/flags.ts` (read by nothing
   yet), `scripts/surface-budget.js` (add a route to ENFORCED when its packet lands). Icons are lucide, through
   `components/ui/icons.ts`; the SF Symbol names in 04 §2.6 do not apply. Not built from the packet: the static

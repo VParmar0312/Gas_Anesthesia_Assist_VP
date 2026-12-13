@@ -21,16 +21,7 @@ Read `ops/v3/fable/00-EXECUTIVE.md` (one screen), then answer in chat. Full word
 
 1. **GAS2-FR1: answered 13 Dec 2026, approved (D-59).** The ledger carries the result (Phase S; `[D-59: …]` tags;
    `python3 scripts/finish_line.py`).
-2. **GAS2-FR2 Who gets suggestions on TestFlight.** Choices: email-code sign-in for testers; another route listed in
-   09 §7. If nothing is decided: email-code sign-in.
-3. **GAS2-FR3 May Gas count its own use** (to rank tools and read the north-star metric). If nothing is decided:
-   counters stay on the phone only.
-4. **GAS2-FR4 Colour meaning.** Purple only for "Suggested", red only for crisis; checklist categories become icons
-   (this changes how M-10 is met). If nothing is decided: adopted with packet 002.
-5. **GAS2-FR5 A capped live evaluation of the case builder** (up to $2 on gas-dev). If nothing is decided: not run;
-   suggestions stay labelled as in testing.
-6. **GAS2-FR6 Native dependencies for 2.x and 3.0-1** (encrypted database, speech module, widget extension). If
-   nothing is decided: each is proposed inside its packet and nothing is added until you answer there.
+2. **GAS2-FR2 to FR6: answered 13 Dec 2026, the defaults stand (D-60).**
 
 Also: packet 016 (dose arithmetic for this patient) needs a clinician to review its weight-basis table before its
 flag is turned on; one supervised filing on the real ACGME site is still the main thing only you can arrange.
