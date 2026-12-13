@@ -364,3 +364,10 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 
 **Owner side, in progress:** GAS2-20 (Anthropic); GAS2-27 (unlabeled frames); the textbook upload. Do not ask.
 **Content review:** `ops/TESTFLIGHT-REVIEW.md` (169 items).
+
+**Run 133, continued (13 Dec 2026 UTC), S-004 steps 3 and 4:** commits b459e93 (top of the case page: one summary
+line, add buttons subtle and under it), ff0d9eb (checklist depth, default Full, kept on the device), 97f13be (ranked
+tool row). 1132/1132 tests, 17/17 mock e2e, web export builds, nine review journeys OK with 0 STOP. Case page above
+the fold 8 controls, 57 words, 0 primary buttons (budget 7, 40, 1). New row S-030 (tool row agreement below target);
+new owner question GAS2-S004-1 (default depth by training year). Not run: device or VoiceOver checks, axe and
+contrast after these three commits. Next: S-004 stage switch and remembered dismissals.
