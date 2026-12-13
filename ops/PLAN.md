@@ -73,6 +73,9 @@ Every table is in `ops/LEDGER.md` in full. Exit checks are what makes a phase do
 1. **Stage 1, the flow:** Phase S packets in order, S-002 → S-003 → S-004 → S-005 → S-006 → S-007 → S-008 → S-009 → S-010
    (packet files in `ops/v3/fable/BUILD-PACKETS/`). Two models may alternate; one holds the baton (D-58). S-008 and S-009 need
    only S-002 and may be taken by a second model's turn out of order.
+1a. **Added to Stage 1 by the owner (run 135):** the calendar feed without new modules, K-31 → K-32 → K-33 → K-34 → K-35
+   (packet 027, D-62), and the new icon, K-38 → K-39 → K-40 (packet 028, D-65; K-39 waits on the owner's generated art).
+   The rest of the feed (K-36, K-37, K-41 background refresh) is 3.0-1 (D-62, D-63).
 2. **Between packets, when waiting on the owner:** 2.0 rows that need no device (case-builder score E-23a with GAS2-FR5, the C
    close-out rows, V-D52 rulings, S-020 to S-025).
 3. **Stage 2, it works on a phone,** as soon as S-005 is on a TestFlight build: S-013, S-014, one supervised live filing (D-31,

@@ -18,10 +18,10 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Last pushed commit | git log -1 origin/claude/eloquent-fermat-pbed1y after fetching the branch |
 | Last reviewed commit | f323c55 (run 135 three-commit review) |
 | Starting checks | 1,155 tests, 17 mock e2e, export, 17 journeys OK, zero STOP (run 135 S-006 commit). |
-| Row in hand | None: run 135 stopped. S-006 in progress (control and word targets missed as measured, GAS2-S006-1). S-037 blocked on GAS2-S004-2. |
-| Next step | S-044 and S-045 (small Today fixes), then S-007 Log tab (packet 007) once GAS2-S006-1 is answered: its control target counts the tab bar. Calendar and icon plans (packets 027, 028; K-31 to K-40) wait for GAS2-CAL-1 and GAS2-ICON-1. |
+| Row in hand | Run 135 continued after the owner's answers (D-61 to D-65): S-044, then S-007, then K-32 to K-35 (calendar feed without new modules). |
+| Next step | S-044 Today card titles; S-007 Log tab (D-61: record the control count against 7); K-32 parser on synthetic fixtures. K-39 waits on the owner's generated icon art (ops/design/icon/PROMPTS.md). |
 | Uncommitted intentions | None |
-| Owner items waiting | GAS2-CAL-1, GAS2-CAL-2, GAS2-ICON-1, GAS2-ICON-2, GAS2-S006-1, checks 284–286 and outstanding 246–283, gas-dev prompt 12d, GAS2-S004-1/2, GAS2-S005-1, J-K33a, X-10, Y-16 and X-14. Defaults in OWNER-REVIEW. |
+| Owner items waiting | icon candidates (D-64), checks 284–286 and outstanding 246–283, gas-dev prompt 12d, GAS2-S004-1/2, GAS2-S005-1, J-K33a, X-10, Y-16 and X-14. Defaults in OWNER-REVIEW. |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 
 ## Hand-over note
