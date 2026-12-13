@@ -34,7 +34,7 @@ reviewed commit and next step. Run 134 on `codex/gas-v2-134` advances main with 
 **Run 134.** Start with the [audit record](audits/run-134.md). S-002 awaits an iPhone. S-003
 (8e6f7e1, 0ec55f6) replaced four starting screens with Capture. More options keeps the detailed
 workflows reachable. S-004 (54d0f66, db5b4ff) added case stages, a pinned action, a shared OR view
-and remembered dismissals. S-005 checks missing fields at the time the record is actually written.
+and remembered dismissals. S-005 (2d5ab8b) checks missing fields at the time the record is actually written.
 Keep the existing confirmation tap for multiple anesthesia techniques. See [device checks
 284–286](TESTFLIGHT-REVIEW.md). The owner has already resolved FR1–6 in D-59 and D-60.
 
@@ -99,7 +99,7 @@ Use PLAN §5 and the live ledger for order. The older review pack is a baseline.
 Resume **S-004** under PLAN §5 after the owner reviews the two missed packet targets. S-002
 needs an iPhone. Start with S-037 and the measured 12 controls against seven. Never raise the
 budget. Keep S-028, S-030 and S-039 visible. S-006 Today is the first untouched packet.
-Run the route audits and the stateful case check. Static empty screens miss the checked-item state.
+Run the route audits and the stateful case check. Static empty screens miss the checked-item state and Today’s populated batch control (S-040).
 
 **Device and release work carried forward**
 
@@ -141,7 +141,7 @@ npm run eval:first-detail      # E-33h, W-03c/d/f: board rules 14/21 normal line
 npm run readability            # W-14: 663 pages, 13540 blocks, 0 over 40 words (the test fails on any); grade level quick 10.7, glance 7.7 (run 127)
 # Y-05 lines (repo root, after export; slow, run in the background): node scripts/line-audit.js expo/dist <blocks.json from npm run readability -- --json> <out.json>  # historical baseline on 643 pages: 5,009 of 13,338 over 2 lines
 cd ..
-python3 scripts/ledger.py summary   # 637 / 911 (run 134)
+python3 scripts/ledger.py summary   # 638 / 912 (run 134)
 python3 scripts/ledger.py check     # exit 0
 python3 -B scripts/test_testflight.py # 8 offline helper tests
 python3 scripts/pg-migration-check.py   # skipped in run 131, no PostgreSQL 16 binaries at /usr/lib/postgresql/16/bin
@@ -149,7 +149,7 @@ python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (stud
 TZ=America/New_York node scripts/overnight-audit.js expo/dist  # idle, editing, Board, Paste, Quick Log and long press across New Year
 node scripts/editor-audit.js expo/dist        # typing, rapid writes, height, discard, Crisis return, shortcuts and both logging routes
 (cd expo && node --import tsx scripts/measureAtlas.ts)  # H-35a/b, verify 80 local files without regenerating the inventory
-node scripts/case-stage-audit.js expo/dist    # 5 populated case states, 2 schemes, 0 axe violations, 0 contrast failures
+node scripts/case-stage-audit.js expo/dist    # 7 populated states including two-case Today and OR, 2 schemes, 0 axe violations, 0 contrast failures
 node scripts/shift-audit.js expo/dist         # Quick Log, Trash, filing, pending counts, earlier board, suggestions, ASA and atlas. Synthetic cases only
 node scripts/a11y-audit.js expo/dist          # B-25a: 26 routes (including Apfel and two blocks), axe 0 nodes, 0 targets under 44 px, 0 page errors
 node scripts/screenshots.js expo/dist --out <dir>   # B-21: 132 shots (22 routes with /catalogue), 0 page errors, 0 sideways overflow, 0 cut off, 0 words broken mid-word

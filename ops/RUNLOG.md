@@ -17,8 +17,12 @@ routes all four inputs through Capture and keeps the extended workflows accessib
 S-004 (54d0f66 and db5b4ff) consolidated the staged case page and OR body, stored per-case
 dismissals and moved detail editors behind buttons. The small-screen case has 40 words, 12 controls
 and one primary. Collapsed controls 54 → 24. The control, held-out placement and tool precision
-targets were missed. S-005 now requires the explicit Finish later action for an incomplete workspace
-write, including mixed batches. No changes to the submission protocol.
+targets were missed. S-005 (2d5ab8b) now requires the explicit Finish later action for an incomplete workspace
+write, including mixed batches. No changes to the submission protocol. Three-commit review through 2d5ab8b caught an earlier
+Today label mismatch on a new two-case replay (S-040). The default route sweep had zero findings.
+S-040 matched the name to the search caption. The new populated Today and OR checks pass in both
+themes. All seven populated states had zero axe violations, zero contrast failures in 938 samples.
+Stop after two below-target packets. Do not start S-006. See the run audit for measurements.
 
 **Run 133, Claude Fable, 13 December UTC.** From 9e19313 (= main); reviewed 9b54c7a..9e19313 (review pack and two
 scripts, no product code). Z-03, the final review, superseding `ops/prompts/FINAL-REVIEW.md` §3 with the owner's

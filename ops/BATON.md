@@ -16,10 +16,10 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Updated | 2026-12-13 UTC, run 134 |
 | Branch | codex/gas-v2-134 → main (fast-forward only) |
 | Last pushed commit | git log -1 origin/codex/gas-v2-134 after fetching the branch |
-| Last reviewed commit | 0ec55f6 |
-| Starting checks | 1,149 tests, 17 mock e2e, export, 17 journeys OK, zero STOP. See ops/audits/run-134.md. |
-| Row in hand | S-005 explicit Finish later gate. Stop after two consecutive misses, S-004 and S-005. |
-| Next step | Review 54d0f66 through this commit, including the stage and batch audits. Complete session checks and both handoffs. Do not open S-006 in this run. |
+| Last reviewed commit | 2d5ab8b |
+| Starting checks | 1,149 tests, 17 mock filing, export and 17 journeys OK, zero STOP. Seven populated states in both themes passed. |
+| Row in hand | S-040 fixed after review. Stop after S-004 and S-005 missed consecutive targets. |
+| Next step | Finish end checks and the studio handoff. Next session S-004 via S-037. S-002 needs the phone. No S-006 in this run. |
 | Uncommitted intentions | None |
 | Owner items waiting | Checks 284–286 and outstanding 246–283, gas-dev prompt 12d, GAS2-S004-1/2, GAS2-S005-1, J-K33a, X-10, Y-16 and X-14. Defaults in OWNER-REVIEW. |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |

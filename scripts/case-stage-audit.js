@@ -121,6 +121,48 @@ async function audit(browser, scheme) {
     key,
   );
   assert.deepEqual(await cases(), []);
+  // A fresh route sweep never sees this control until the first-run cards are gone.
+  for (const item of ["Lap chole", "TKA"]) {
+    await go("/case/new");
+    await button("When: Today").click();
+    await page.getByLabel("Note or board").fill(item);
+    await tap("Start the case");
+    await page.waitForURL(/case\/case-/);
+    await button("Start case").waitFor();
+  }
+  const batch = page.getByRole("button", {
+    name: /Log all of today.*Finish later for 2/,
+  });
+  await go("/today");
+  for (let i = 0; i < 2; i++) {
+    const skip = page
+      .getByText("Skip", { exact: true })
+      .filter({ visible: true })
+      .first();
+    await page.waitForTimeout(900);
+    if (await skip.isVisible()) await skip.click();
+  }
+  await batch.waitFor();
+  await inspect("batch-today");
+  await go("/or");
+  await batch.waitFor();
+  await inspect("batch-or");
+  assert.ok((await cases()).every((c) => !c.loggedAt));
+  await batch.click();
+  await page.waitForFunction(
+    (k) => JSON.parse(localStorage.getItem(k)).data.every((x) => x.loggedAt),
+    key,
+  );
+  const rows = await cases();
+  assert.equal(rows.length, 2);
+  assert.ok(rows.every((c) => c.asks.length > 0));
+  assert.equal(
+    await page.evaluate(
+      () => JSON.parse(localStorage.getItem("gas:acgme-cases:v1")).data.length,
+    ),
+    2,
+  );
+  console.log("PASS: two logged explicitly, both still owe answers");
   assert.deepEqual(errors, []);
   await page.close();
 }

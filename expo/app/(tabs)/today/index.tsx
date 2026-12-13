@@ -298,7 +298,8 @@ export default function Home() {
           <Pressable
             key="search"
             accessibilityRole="button"
-            accessibilityLabel="Search the whole library"
+            accessibilityLabel="Search drugs, tools, labs…"
+            accessibilityHint="Search the whole library"
             onPress={() => router.push("/(tabs)/library")}
             style={({ pressed }) => ({
               flexDirection: "row",
