@@ -9,7 +9,14 @@ const { BUDGETS, ENFORCED, check } = createRequire(__filename)(
   BUDGETS: Record<string, [number, number]>;
   ENFORCED: Set<string>;
   check: (
-    m: Record<string, { controlsAboveFold: number; wordsAboveFold: number }>,
+    m: Record<
+      string,
+      {
+        controlsAboveFold: number;
+        wordsAboveFold: number;
+        primaryAboveFold?: number;
+      }
+    >,
   ) => {
     route: string;
     missing?: boolean;
