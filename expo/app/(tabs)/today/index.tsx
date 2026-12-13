@@ -252,11 +252,17 @@ function YourCases() {
             hint="Opens Log: progress against the ACGME minimums."
             onPress={() => router.push("/(tabs)/log")}
           >
-            <Txt bold size={20}>
-              {pace ? `${pace.percent}%` : "Pace"}
+            {/* S-044: the same title, value, caption roles as This week beside it. */}
+            <Txt bold size={13}>
+              Pace
             </Txt>
+            {pace ? (
+              <Txt bold size={20}>
+                {`${pace.percent}%`}
+              </Txt>
+            ) : null}
             <Txt muted size={13}>
-              {pace ? "on pace" : "set your start"}
+              {pace ? "of minimums on pace" : "Set your residency start"}
             </Txt>
           </StatCard>
         ) : null}
