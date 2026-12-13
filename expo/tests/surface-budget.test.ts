@@ -43,3 +43,24 @@ test("packet 002: a screen over either budget is reported with both numbers; a m
 test("packet 002: only screens whose redesign has landed are enforced, and each has a budget", () => {
   for (const r of ENFORCED) assert.ok(BUDGETS[r], r);
 });
+
+test("S-002: more than one primary button in view is over budget; one or none is not", async () => {
+  const rows = check({
+    "/today": { controlsAboveFold: 5, wordsAboveFold: 30, primaryAboveFold: 2 },
+    "/log": { controlsAboveFold: 5, wordsAboveFold: 30, primaryAboveFold: 1 },
+    "/plan": { controlsAboveFold: 5, wordsAboveFold: 30, primaryAboveFold: 0 },
+  });
+  const by = Object.fromEntries(rows.map((r) => [r.route, r]));
+  assert.deepEqual(by["/today"].over, ["primary buttons 2 > 1"]);
+  assert.deepEqual(by["/log"].over, []);
+  assert.deepEqual(by["/plan"].over, []);
+  // The measurement keys on the light palette's action colour; if that changes, the script must change with it.
+  const { palettes } = await import("../constants/theme");
+  assert.equal(palettes.light.accent, "#006D66");
+  const fs = await import("node:fs");
+  const path = await import("node:path");
+  assert.match(
+    fs.readFileSync(path.join(__dirname, "../../scripts/review-pack.js"), "utf8"),
+    /backgroundColor === "rgb\(0, 109, 102\)"/,
+  );
+});

@@ -110,7 +110,9 @@ const measure = (page) =>
     // Whole screen = controls of the top screen: same scroll container ancestry as a fold control, or anywhere if none.
     const fold = vis.filter((el) => inFold(el) && shown(el));
     const screen = vis.filter((el) => el.getBoundingClientRect().left >= -1 && el.getBoundingClientRect().left < W);
-    return { wordsAboveFold: words, controlsAboveFold: fold.length, controlsOnScreen: screen.length, textStyles: styles.size, textColors: colors.size };
+    // S-002: a primary button is a filled button in the action colour (the light palette's accent, #006D66).
+    const primary = (el) => el.matches('button,[role=button]') && getComputedStyle(el).backgroundColor === "rgb(0, 109, 102)";
+    return { wordsAboveFold: words, controlsAboveFold: fold.length, controlsOnScreen: screen.length, primaryAboveFold: fold.filter(primary).length, primaryOnScreen: screen.filter(primary).length, textStyles: styles.size, textColors: colors.size };
   });
 
 async function bigText(page) {
@@ -245,6 +247,6 @@ server.listen(0, async () => {
   console.log(`shots ${shots.length}, ${Math.round(bytes / 1024)} KB; problems ${problems.length}`);
   problems.forEach((p) => console.log("  problem: " + p));
   console.log("redirects", JSON.stringify(redirects));
-  for (const [r, m] of Object.entries(metrics)) console.log(`${r.padEnd(40)} words ${m.wordsAboveFold} controls ${m.controlsAboveFold}/${m.controlsOnScreen} styles ${m.textStyles} colors ${m.textColors} errors ${m.pageErrors}`);
+  for (const [r, m] of Object.entries(metrics)) console.log(`${r.padEnd(40)} words ${m.wordsAboveFold} controls ${m.controlsAboveFold}/${m.controlsOnScreen} primary ${m.primaryAboveFold}/${m.primaryOnScreen} styles ${m.textStyles} colors ${m.textColors} errors ${m.pageErrors}`);
   if (jsonOut) fs.writeFileSync(jsonOut, JSON.stringify({ caseId, logId, redirects, problems, metrics, shots }, null, 2));
 });

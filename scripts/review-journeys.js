@@ -90,9 +90,15 @@ const JOURNEYS = {
     ["wait", 2500],
     ["peek", /not in the plan/i],
     ["mark", "plan read: ACGME fields and setup offered"],
+    // S-026: the fixture says "adult", which is not an ACGME age band, and a first-use device has no site or
+    // attending, so the screen asks for all three before it starts the case. The journey must reach the case page.
+    ["tap", "Patient age band: 12 to <65 years"],
+    ["type", "Site (as the ACGME form spells it)", "Main OR"],
+    ["type", "Attending (as the ACGME form spells it)", "Attending A"],
     ["tap", "Start a case from this plan"],
     ["wait", 1500],
-    ["peek", /To do · ACGME[^.]*\./],
+    ["url", /case\/case-/],
+    ["peek", /Checklist: \d+ of \d+ done/],
     ["mark", "case page from the plan"],
     ["note", "Power user C: paste a complete note after the case → Just log it (S-005)"],
     ["go", "/plan"],

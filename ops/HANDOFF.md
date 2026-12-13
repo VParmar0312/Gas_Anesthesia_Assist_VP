@@ -118,10 +118,10 @@ the run in hand:** `ops/BATON.md` (read it first after any model switch). **Run-
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1112 of 1112 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1113 of 1113 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 17 of 17 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
-node ../scripts/surface-budget.js dist   # exit 0, report-only: 2 within budget, 11 over, 0 enforced (run 133)
+node ../scripts/surface-budget.js dist   # exit 0, report-only: 2 within budget, 11 over, 0 enforced; two primary buttons on /today, /case/{id}, /log (run 133)
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
 npm audit                      # 9 moderate in the cloud (npm 11.19.1, Node 24.22.3), 43 on the Mac in run 123 (X-13: record versions and `npm audit --json` on the next Mac run), 0 high, 0 critical (Expo SDK 58, B-06a: css-what via react-native-svg, minimatch via @expo/fingerprint, uuid via @expo/ngrok)
 npm run eval:accuracy          # offline E-24 report. -- --strict exits 1 for four low scores and two evidence gaps

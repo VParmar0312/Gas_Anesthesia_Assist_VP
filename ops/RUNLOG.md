@@ -27,7 +27,10 @@ it" opens a log sheet (`expo/features/LogFlow.tsx`) that asks only for owed ACGM
 logging; Planner journey 11 taps with 2 fields owed → 15 taps with 0 owed; 1110 tests, e2e 17/17, web export builds,
 /catalogue axe 0. Then "Just log it" on the paste screen (`plannedForLog`, opens the case on its log sheet) and the
 `answerChosen` haptic: pasted note → logged in 10 taps, 18 characters, 0 owed (packet target 5 not met; needs S-003);
-1112 tests. New row S-026 (a review journey reports OK without reaching the case page). Ledger 627/898. Next S-002.
+1112 tests. New row S-026 (a review journey reports OK without reaching the case page). Then the owner accepted the defaults of GAS2-FR2–6
+(D-60). S-026 done (the journey now reaches the case page: 9 taps, 18 characters). S-002: primary buttons per screen
+measured (Today, case page and Log show two); the row waits only on the iPhone look. New row S-027 (a plan line
+"Ask about TAP block" is read as a block that was done). 1113 tests. Ledger 628/899. Next S-004 or S-003.
 
 **Run 132, Claude, 13 December UTC.** From 9b54c7a (= main); reviewed b5cdf27..9b54c7a (5 test lines rewrapped, none
 weakened). Z-02: built `ops/review-pack/` (README, INVENTORY, 151 screens and 2 contact sheets, FLOWS with timed

@@ -45,12 +45,15 @@ function check(metrics) {
     const over = [];
     if (m.controlsAboveFold > maxControls) over.push(`controls ${m.controlsAboveFold} > ${maxControls}`);
     if (m.wordsAboveFold > maxWords) over.push(`words ${m.wordsAboveFold} > ${maxWords}`);
+    // One primary action per screen (04 §1): more than one filled action button in view is over budget.
+    if (m.primaryAboveFold > 1) over.push(`primary buttons ${m.primaryAboveFold} > 1`);
     rows.push({
       route,
       controls: m.controlsAboveFold,
       maxControls,
       words: m.wordsAboveFold,
       maxWords,
+      primary: m.primaryAboveFold,
       over,
       enforced: ENFORCED.has(route),
     });
@@ -87,8 +90,8 @@ function main() {
   console.log("Surface budgets at 375x667, light (controls and words above the fold)");
   for (const r of rows) {
     const tag = r.missing ? "not measured" : r.over.length ? "OVER " + r.over.join(", ") : "within budget";
-    const nums = r.missing ? "" : `controls ${r.controls}/${r.maxControls} words ${r.words}/${r.maxWords}`;
-    console.log(`${r.enforced ? "enforced" : "report  "} ${r.route.padEnd(30)} ${nums.padEnd(34)} ${tag}`);
+    const nums = r.missing ? "" : `controls ${r.controls}/${r.maxControls} words ${r.words}/${r.maxWords} primary ${r.primary ?? "?"}/1`;
+    console.log(`${r.enforced ? "enforced" : "report  "} ${r.route.padEnd(30)} ${nums.padEnd(46)} ${tag}`);
   }
   const over = rows.filter((r) => !r.missing && r.over.length);
   const failed = rows.filter((r) => r.enforced && (r.missing || r.over.length));
