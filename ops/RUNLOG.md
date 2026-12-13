@@ -6,6 +6,17 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
 
 ## Runs
 
+### Run 135 • 13 December 2026 UTC • Claude
+
+Started at 74ae0d7 on `claude/eloquent-fermat-pbed1y`; reviewed Codex's last commit, no open feedback issues.
+S-006 (5eaba0d) rebuilt Today around the next case: date title, capture bar, hero case card, filing strip, pace and
+week cards, Repeat last with hold-to-log; template shortcuts moved to Log (press and hold logs at once), checklists
+and room setup to Plan, Airway and recently opened to Library. Primaries 2 → 0; controls 11 → 11 and words 65 → 66
+missed their targets of 7 and 40 because the budget counts the tab bar (GAS2-S006-1). S-043 named the case card by
+its text. At the owner's request (f323c55) the calendar feed (QGenda, Amion, iCal; packet 027, K-31 to K-37) and a 3D
+app icon (packet 028, K-38 to K-40) were planned with four owner questions. Review found S-044 and S-045. Stopped
+before S-007, whose control target would miss for the same measurement reason. See [audit record](audits/run-135.md).
+
 ### Run 134 • 13 December 2026 UTC • Codex
 
 Started at 25ae661. Reviewed the previous handoff through that commit. No open owner feedback.

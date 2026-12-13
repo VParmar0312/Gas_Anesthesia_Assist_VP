@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-13 UTC, run 134 (Capture), earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-13 UTC, run 135 (Today, calendar and icon plans), run 134 (Capture), earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -28,8 +28,17 @@ session `ops/prompts/PLUGIN-AUDIT.md` before the next build run; its findings be
 ## 2. Where things stand
 
 **Live numbers** from `python3 scripts/ledger.py summary`. Check `ops/BATON.md` for the last
-reviewed commit and next step. Run 134 on `codex/gas-v2-134` advances main with each pushed unit
-(D-33). See [audit record](audits/run-134.md) and [run log](RUNLOG.md).
+reviewed commit and next step. Run 135 on `claude/eloquent-fermat-pbed1y` fast-forwarded main with each pushed unit
+(D-33). See [audit record](audits/run-135.md) and [run log](RUNLOG.md).
+
+**Run 135 (Claude).** S-006 (5eaba0d) rebuilt Today: capture bar, hero case card, filing strip, pace and week cards,
+Repeat last (hold logs). Template shortcuts are on the Log tab (press and hold logs), My checklists and Room setup on
+Plan, Airway and Recently opened in Library. Controls 11 and words 66 against 7 and 40: missed, because the budget
+counts the tab bar (GAS2-S006-1); primaries 2 → 0. The owner asked for a calendar feed (QGenda, Amion, any iCal link)
+and a 3D app icon: vision in `ops/v3/PLAN-INBOX/2026-12-13-claude-calendar-and-icon.md`, packets 027 and 028, rows
+K-31 to K-40, questions GAS2-CAL-1/2 and GAS2-ICON-1/2. 639/927 done. Stopped before S-007: its control target
+counts the tabs too, so it would be the second row in a row below target. Next: S-007 once GAS2-S006-1 is answered;
+S-044, S-045 (small Today fixes) can be done before it.
 
 **Run 134.** Start with the [audit record](audits/run-134.md). S-002 awaits an iPhone. S-003
 (8e6f7e1, 0ec55f6) replaced four starting screens with Capture. More options keeps the detailed
@@ -119,15 +128,15 @@ Run the route audits and the stateful case check. Static empty screens miss the 
    j and m remain open. Preserve clinical material unless the owner explicitly authorizes sourced changes.
 4. Treat J-K33a and X-10 as pending decisions. Continue V2 before implementing V3. See [owner review](OWNER-REVIEW.md).
 
-## 3. Starting checks (expected 2026-12-13, end of run 134)
+## 3. Starting checks (expected 2026-12-13, end of run 135)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1149/1149 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1155/1155 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 17 of 17 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
-node ../scripts/surface-budget.js dist   # exit 0, 7 within budget, 7 over, 5 enforced (Capture)
+node ../scripts/surface-budget.js dist   # exit 0, 7 within budget, 7 over, 5 enforced (Capture); run 135: Today 11/66/0, Log 8/76/2
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
 npm audit                      # 9 moderate in the cloud (npm 11.19.1, Node 24.22.3), 43 on the Mac in run 123 (X-13: record versions and `npm audit --json` on the next Mac run), 0 high, 0 critical (Expo SDK 58, B-06a: css-what via react-native-svg, minimatch via @expo/fingerprint, uuid via @expo/ngrok)
 npm run eval:accuracy          # offline E-24 report. -- --strict exits 1 for four low scores and two evidence gaps
@@ -147,7 +156,7 @@ npm run readability            # W-14: 663 pages, 13540 blocks, 0 over 40 words 
 # Y-05 lines (repo root, after export; slow, run in the background): node scripts/line-audit.js expo/dist <blocks.json from npm run readability -- --json> <out.json>  # run 134 on 663 pages, 5,056 over two lines among 13,532 measured of 13,540 (S-032)
 cd ..
 node scripts/review-journeys.js expo/dist > /tmp/gas-journeys.txt && cat /tmp/gas-journeys.txt && ! grep STOP /tmp/gas-journeys.txt   # 17 OK. A stopped journey can exit 0.
-python3 scripts/ledger.py summary   # 638 / 914 (run 134)
+python3 scripts/ledger.py summary   # 639 / 927 (run 135)
 python3 scripts/ledger.py check     # exit 0
 python3 -B scripts/test_testflight.py # 8 offline helper tests
 python3 scripts/pg-migration-check.py   # skipped in run 134, no PostgreSQL 16 binaries at /usr/lib/postgresql/16/bin
