@@ -131,6 +131,14 @@ All new fields are optional, so stored cases need no migration and `isGasCases` 
 
 ### 4.3 Sections
 
+> **Built in run 133 (S-004, first step), with two changes.** `expo/content/caseSections.ts` adds two sections to the
+> eight below: **Before the case** (first) and **During the case** (after Blocks). The curated checklists hold 196
+> assessment items under "Before you go in" and 161 conduct items under "During the case" that are not room, airway,
+> drug, line or block items. Measured against hand labels (`expo/tests/fixtures/todo-labels.json`, one labeller): on
+> the 200 items the rules were tuned on, section 92.5% and kind 96.5% (first pass, before tuning: 72.5% and 79%); on
+> 50 held-out items, section 80% and kind 86%. The 90% target is therefore not met out of sample; the fix is to set
+> `section` and `kind` on the curated items themselves (ledger S-028), which rule 1 below already honours.
+
 Fixed order: **Room · Airway · Drugs · Lines & monitors · Blocks · Attending prefs · Watch for · Post-op** (and
 "Other" only if something cannot be placed). `sectionFor(item)`:
 

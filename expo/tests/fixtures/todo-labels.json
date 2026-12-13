@@ -1,0 +1,1760 @@
+{
+ "note": "S-004: 200 items, every 915/200th item of the 34 curated checklists in file order, labelled by hand in run 133 (one labeller, the builder) before the rules were run. Text is copied from content/caseChecklists.ts.",
+ "items": [
+  {
+   "setup": "setup-cesarean",
+   "phase": "Before you go in",
+   "text": "Agree the urgency with the obstetrician and whether a labor epidural is in and working; that decides spinal, epidural top-up or general anesthesia.",
+   "section": "preop",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-cesarean",
+   "phase": "Before you go in",
+   "text": "Aspiration prophylaxis: metoclopramide 10 mg IV and an H2 antagonist (famotidine 20 mg) at least 30 min before; sodium citrate 0.3 M 30 mL by mouth within 30 min of induction.",
+   "section": "preop",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-cesarean",
+   "phase": "Room and drugs",
+   "text": "General anesthesia ready even for a planned spinal: propofol, succinylcholine, video laryngoscope, smaller tracheal tubes (6.0 mm), second-generation supraglottic airway, suction.",
+   "section": "airway",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-cesarean",
+   "phase": "Neuraxial anesthesia",
+   "text": "Epidural top-up: 2% lidocaine with epinephrine 5 mcg/mL (bicarbonate speeds onset) or 3% 2-chloroprocaine, in increments, with fentanyl 50–100 mcg.",
+   "section": "blocks",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-cesarean",
+   "phase": "If general anesthesia",
+   "text": "Induce only after prep and drapes are on and the surgeon is ready.",
+   "section": "conduct",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-cesarean",
+   "phase": "After delivery",
+   "text": "Oxytocin: 1–2 unit bolus, then about 0.13–0.25 units/min titrated to uterine tone; more after labor oxytocin or for atony; avoid large boluses (hypotension).",
+   "section": "drugs",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-cesarean",
+   "phase": "Before you leave",
+   "text": "After general anesthesia, extubate fully awake with full reversal.",
+   "section": "airway",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-lap-chole",
+   "phase": "Before you go in",
+   "text": "CBC; type and screen for recurrent or chronic disease (adhesions, bleeding when acutely inflamed).",
+   "section": "preop",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-lap-chole",
+   "phase": "Room and drugs",
+   "text": "Cefazolin 2 g IV before incision (weight-based).",
+   "section": "drugs",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-lap-chole",
+   "phase": "Induction and ventilation",
+   "text": "General endotracheal anesthesia; etomidate may suit an acutely unwell patient, who can be sensitive to drugs and positive pressure even after resuscitation.",
+   "section": "airway",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-lap-chole",
+   "phase": "Positioning",
+   "text": "Head-down for the trocars, then reverse Trendelenburg rotated left; listen and check the tube after every change (the carina rises with insufflation: endobronchial intubation).",
+   "section": "room",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-lap-chole",
+   "phase": "Watch for",
+   "text": "Hypotension from reverse Trendelenburg and high pressure, or bleeding from a trocar injury: release the pneumoperitoneum and be ready to convert to open.",
+   "section": "watch",
+   "kind": "know"
+  },
+  {
+   "setup": "setup-total-knee-arthroplasty",
+   "phase": "Before you go in",
+   "text": "Rheumatoid arthritis: examine the airway (cervical instability, cricoarytenoid narrowing, TMJ) and plan fiberoptic if needed; look for pericardial effusion, valve disease and conduction defects.",
+   "section": "preop",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-total-knee-arthroplasty",
+   "phase": "Room and drugs",
+   "text": "IV 14–16 gauge; fluid warmer and forced-air warming.",
+   "section": "lines",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-total-knee-arthroplasty",
+   "phase": "Anesthetic and blocks",
+   "text": "Adductor canal block under ultrasound at mid-thigh, local anesthetic deep to sartorius and lateral to the femoral artery; Jaffe's continuous block: 30 mL 0.5% ropivacaine with epinephrine, then 0.2% at 10 mL/h.",
+   "section": "blocks",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-total-knee-arthroplasty",
+   "phase": "During the case",
+   "text": "Moderate to severe lung disease: keep ventilation controlled for 3–5 min after deflation.",
+   "section": "conduct",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-total-knee-arthroplasty",
+   "phase": "After the case",
+   "text": "Acetaminophen 1 g every 6 h, celecoxib 200 mg daily, oxycodone 5–20 mg PO every 2 h as needed.",
+   "section": "postop",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-total-hip-arthroplasty",
+   "phase": "Before you go in",
+   "text": "Rheumatoid arthritis airway: neck films for atlanto-occipital stability when the cervical spine is involved, hoarseness from cricoarytenoid arthritis (smaller tube), limited mouth opening from the TMJ; plan fiberoptic or video laryngoscopy.",
+   "section": "preop",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-total-hip-arthroplasty",
+   "phase": "Room and drugs",
+   "text": "Two 14–16 gauge IVs, fluid warmer, forced-air warming; cell saver, with cells well washed so reinfusion does not drop the BP.",
+   "section": "lines",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-total-hip-arthroplasty",
+   "phase": "Room and drugs",
+   "text": "For cementing: ephedrine 5–20 mg and epinephrine 10–100 mcg drawn up.",
+   "section": "drugs",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-total-hip-arthroplasty",
+   "phase": "Anesthetic and blocks",
+   "text": "Lumbar plexus (psoas compartment) block: femoral, lateral femoral cutaneous and obturator nerves; analgesia with less hypotension and urinary retention than neuraxial, but not enough alone for surgery. Deep block: kidney and vessel injury and epidural spread are reported.",
+   "section": "blocks",
+   "kind": "know"
+  },
+  {
+   "setup": "setup-total-hip-arthroplasty",
+   "phase": "During the case",
+   "text": "Arterial line, with or without a CVP, when heart or lung disease limits exercise.",
+   "section": "lines",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-total-hip-arthroplasty",
+   "phase": "After the case",
+   "text": "Intrathecal morphine lasts up to 24 h: monitor breathing for that long.",
+   "section": "postop",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-hip-fracture",
+   "phase": "Before you go in",
+   "text": "Ask why they fell: a TIA, stroke, MI or arrhythmia may have caused it and changes the work-up. Prompt fixation allows early mobilization.",
+   "section": "preop",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-hip-fracture",
+   "phase": "Before you go in",
+   "text": "Anticoagulants set neuraxial timing (ASRA 4th edition): prophylactic LMWH at least 12 h, therapeutic LMWH 24 h, heparin 5000 units 4–6 h; warfarin only with a normal INR (Anticoagulation tool).",
+   "section": "preop",
+   "kind": "know"
+  },
+  {
+   "setup": "setup-hip-fracture",
+   "phase": "Room and drugs",
+   "text": "Balanced salt 4–8 mL/kg/h guided by vital signs and serial Hct (fractures can hide 30 mL/kg); warm the fluids and humidify gases.",
+   "section": "conduct",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-hip-fracture",
+   "phase": "Anesthetic and blocks",
+   "text": "A hypobaric or isobaric spinal lets the patient stay in one position for both the block and the surgery.",
+   "section": "blocks",
+   "kind": "know"
+  },
+  {
+   "setup": "setup-hip-fracture",
+   "phase": "During the case",
+   "text": "Cemented hemiarthroplasty or THA: raise the inspired O₂ and be euvolemic before cementing. Cement can cause hypoxia, hypotension, heart block or sinus arrest, pulmonary hypertension and low cardiac output.",
+   "section": "conduct",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-hip-fracture",
+   "phase": "Watch for",
+   "text": "Common after fixation in the elderly: dysrhythmias, MI, respiratory failure, urinary retention and urinary infection.",
+   "section": "watch",
+   "kind": "know"
+  },
+  {
+   "setup": "setup-hip-fracture",
+   "phase": "After the case",
+   "text": "Hct; chest film if a central line went in or oxygenation is poor.",
+   "section": "postop",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-craniotomy-tumor",
+   "phase": "Before you go in",
+   "text": "A Cushing triad (hypertension, bradycardia, irregular breathing) resolves when ICP falls; do not chase the BP beforehand.",
+   "section": "preop",
+   "kind": "know"
+  },
+  {
+   "setup": "setup-craniotomy-tumor",
+   "phase": "Room and drugs",
+   "text": "Arterial line zeroed at the head (external auditory meatus) to read CPP; ABGs to set the PaCO₂, because end-tidal CO₂ alone misleads.",
+   "section": "lines",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-craniotomy-tumor",
+   "phase": "Room and drugs",
+   "text": "Drawn up: mannitol, furosemide, dexamethasone; labetalol, esmolol, clevidipine or SNP; phenylephrine for hypotension.",
+   "section": "drugs",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-craniotomy-tumor",
+   "phase": "Anesthetic",
+   "text": "Raised ICP: add hyperventilation and remifentanil 2–3 mcg/kg at induction. Treat hypertension with a β-blocker or more propofol, hypotension with phenylephrine; avoid vasodilators until the dura is open.",
+   "section": "drugs",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-craniotomy-tumor",
+   "phase": "During the case",
+   "text": "Osmotic therapy aims at serum osmolality 300–315 mOsm/L; 3% saline is an alternative, with sodium checks (osmotic demyelination risk if hyponatremic).",
+   "section": "drugs",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-craniotomy-tumor",
+   "phase": "Watch for",
+   "text": "Posterior fossa: a sudden change in BP, heart rate or rhythm can mean brainstem injury; tell the surgeon.",
+   "section": "watch",
+   "kind": "know"
+  },
+  {
+   "setup": "setup-craniotomy-tumor",
+   "phase": "After the case",
+   "text": "Control BP at emergence (labetalol, esmolol, clevidipine or SNP) to protect the resection bed.",
+   "section": "postop",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-cabg",
+   "phase": "Before you go in",
+   "text": "Ask about angina pattern, exercise tolerance, heart failure, MI within 6 months, arrhythmias, carotid and aortic disease and previous stroke; read the catheterization, echo and stress test.",
+   "section": "preop",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-cabg",
+   "phase": "Before you go in",
+   "text": "Labs: Hb/Hct, platelets and PTT as indicated, creatinine, BUN, K⁺, glucose; type and cross 2–4 units, with blood in the room for a redo sternotomy.",
+   "section": "preop",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-cabg",
+   "phase": "Room and drugs",
+   "text": "Two or more large-bore IVs (M&M 16 gauge or larger; Jaffe 14 gauge × 1–2), one central; keep one port for infusions and give boluses elsewhere.",
+   "section": "lines",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-cabg",
+   "phase": "Room and drugs",
+   "text": "CPB team ready; defibrillator and epicardial pacing; IABP available for high-risk patients; blood gases, Hb, K⁺, ionized calcium, glucose and ACT at hand.",
+   "section": "room",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-cabg",
+   "phase": "Induction",
+   "text": "Blunt laryngoscopy with opioid, esmolol 100–500 mcg/kg then 40–100 mcg/kg/min, nitroprusside 0.5–3 mcg/kg/min or lidocaine 1–2 mg/kg.",
+   "section": "drugs",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-cabg",
+   "phase": "Before bypass",
+   "text": "Total fentanyl 10–20 mcg/kg or sufentanil 2–5 mcg/kg with midazolam; low-dose volatile with good LV function; no nitrous oxide (it expands air bubbles).",
+   "section": "drugs",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-cabg",
+   "phase": "Before bypass",
+   "text": "Venous cannulation can cause atrial arrhythmias and brisk blood loss: have volume ready.",
+   "section": "conduct",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-cabg",
+   "phase": "On bypass",
+   "text": "Hct over 25, K⁺ about 4.5, glucose hourly with insulin over 160 mg/dL, urine over 1 mL/kg/h.",
+   "section": "conduct",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-cabg",
+   "phase": "Coming off bypass",
+   "text": "Protamine about 1 mg per 100 U heparin (more adds bleeding), 10 mg test dose then slowly; ACT back to baseline. Fast protamine drops BP; rarely, pulmonary hypertension or anaphylaxis.",
+   "section": "drugs",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-cabg",
+   "phase": "After the case",
+   "text": "Chest tube drainage over 250–300 mL/h (10 mL/kg/h) in the first 2 h without a coagulopathy may need re-exploration; over 100 mL/h later is worrisome.",
+   "section": "postop",
+   "kind": "know"
+  },
+  {
+   "setup": "setup-vats",
+   "phase": "Before you go in",
+   "text": "Read the chest CT for airway anomalies that could hinder a double-lumen tube, and note bullae, abscesses and effusions.",
+   "section": "preop",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-vats",
+   "phase": "Before you go in",
+   "text": "Acetaminophen 1000 mg PO; aprepitant 40–80 mg PO for a history of severe PONV.",
+   "section": "preop",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-vats",
+   "phase": "Room and drugs",
+   "text": "IV 16–18 gauge × 1; blood warmer and rapid infuser when major blood loss is possible; conversion to thoracotomy is about 4%.",
+   "section": "lines",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-vats",
+   "phase": "Induction and lung isolation",
+   "text": "Double-lumen tube or bronchial blocker to collapse the operative lung; double-lumen tubes are used most, left-sided for nearly every case.",
+   "section": "airway",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-vats",
+   "phase": "Induction and lung isolation",
+   "text": "Children: lung isolation may not be achievable; CO₂ chest insufflation is described but risky.",
+   "section": "airway",
+   "kind": "know"
+  },
+  {
+   "setup": "setup-vats",
+   "phase": "During the case",
+   "text": "Protective one-lung ventilation: tidal volume under 6 mL/kg, plateau under 25 and peak under 35 cm H₂O, PEEP and recruitment; accept hypercapnia if saturation is good.",
+   "section": "airway",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-vats",
+   "phase": "Hypoxemia on one-lung ventilation",
+   "text": "Check tube or blocker position with the bronchoscope and suction both lumens.",
+   "section": "watch",
+   "kind": "know"
+  },
+  {
+   "setup": "setup-vats",
+   "phase": "After the case",
+   "text": "Extubate in the OR once standard criteria are met; for postoperative ventilation, change the double-lumen tube to a single-lumen tube over an exchanger.",
+   "section": "airway",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-vats",
+   "phase": "After the case",
+   "text": "Semi-upright over 30°, oxygen, incentive spirometry, ECG monitoring and a CXR for tube position and lung expansion.",
+   "section": "postop",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-tonsillectomy",
+   "phase": "Before you go in",
+   "text": "Bleeding history guides labs: CBC, platelets, PT, INR and PTT only if positive; ask about aspirin.",
+   "section": "preop",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-tonsillectomy",
+   "phase": "Before you go in",
+   "text": "Severe OSA: reduced-dose oral midazolam under monitoring, or intranasal dexmedetomidine 1–2 mcg/kg 45–60 min before; watch SpO₂ after premedication.",
+   "section": "preop",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-tonsillectomy",
+   "phase": "Induction",
+   "text": "Adults: propofol 2 mg/kg and fentanyl 2–3 mcg/kg suit most; relax for exposure and to stop swallowing.",
+   "section": "drugs",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-tonsillectomy",
+   "phase": "Induction",
+   "text": "Tape the tube midline to the lower lip, deep enough for the cuff to clear the cords.",
+   "section": "airway",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-tonsillectomy",
+   "phase": "During the case",
+   "text": "Dexamethasone (4–12 mg in adults, 0.5 mg/kg in children) and ondansetron 0.1 mg/kg up to 4 mg.",
+   "section": "drugs",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-tonsillectomy",
+   "phase": "Emergence",
+   "text": "Laryngospasm: 100% O₂, jaw thrust and CPAP, then rapid sequence intubation if it persists.",
+   "section": "watch",
+   "kind": "know"
+  },
+  {
+   "setup": "setup-tonsillectomy",
+   "phase": "After the case",
+   "text": "Reduced opioid doses in OSA (respiratory depression risk for 24 h); acetaminophen 10 mg/kg alternating with ibuprofen 7.5 mg/kg; never codeine.",
+   "section": "postop",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-carotid-endarterectomy",
+   "phase": "Before you go in",
+   "text": "Postpone for severe uncontrolled hypertension, uncontrolled diabetes or recent MI unless it is an emergency; angina stable, no overt heart failure.",
+   "section": "preop",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-carotid-endarterectomy",
+   "phase": "Before you go in",
+   "text": "Light premedication only (reassurance, or midazolam 1–3 mg rather than opioids): older patients are sensitive, and sedation blurs a new deficit.",
+   "section": "preop",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-carotid-endarterectomy",
+   "phase": "Induction",
+   "text": "Propofol 1–2 mg/kg titrated (etomidate 0.1–0.4 mg/kg if unstable); fentanyl 2–5 mcg/kg, remifentanil 1–3 mcg/kg or a small β-blocker dose to blunt intubation.",
+   "section": "drugs",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-carotid-endarterectomy",
+   "phase": "During the case",
+   "text": "MAP at or slightly above the usual awake value (about 90–110 mm Hg during clamping); phenylephrine in small increments.",
+   "section": "conduct",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-carotid-endarterectomy",
+   "phase": "During the case",
+   "text": "Shunt if monitoring shows ischemia on clamping; EEG changes lasting over 10 min may mean a new deficit.",
+   "section": "conduct",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-carotid-endarterectomy",
+   "phase": "Emergence",
+   "text": "Ondansetron 4 mg 30 min before the end; acetaminophen 1 g.",
+   "section": "drugs",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-carotid-endarterectomy",
+   "phase": "After the case",
+   "text": "Watch the neck: a hematoma threatening the airway may need the wound opened, before reintubation if possible.",
+   "section": "postop",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-lumbar-fusion",
+   "phase": "Before you go in",
+   "text": "Chronic pain and opioid tolerance are common; pain can be worse after stopping NSAIDs or skipping morning medications.",
+   "section": "preop",
+   "kind": "know"
+  },
+  {
+   "setup": "setup-lumbar-fusion",
+   "phase": "Room and drugs",
+   "text": "Access by class: minor 18–20 G; major 16 G plus 18–20 G; complex two 14–16 G or a central introducer.",
+   "section": "lines",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-lumbar-fusion",
+   "phase": "Room and drugs",
+   "text": "Tranexamic acid 10 mg/kg bolus to discuss for major spine surgery (caution with prior thrombosis or malignancy).",
+   "section": "drugs",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-lumbar-fusion",
+   "phase": "Turning prone",
+   "text": "Turn with the neck neutral; turning is a critical step and can drop the BP.",
+   "section": "room",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-lumbar-fusion",
+   "phase": "During the case",
+   "text": "Tell the monitoring team about changes in depth, agent, BP, PaCO₂ and PaO₂.",
+   "section": "conduct",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-lumbar-fusion",
+   "phase": "Emergence",
+   "text": "Keep the tube after a difficult intubation or a long case with airway or facial edema: reintubation would be harder.",
+   "section": "airway",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-lumbar-fusion",
+   "phase": "After the case",
+   "text": "Postoperative visual loss is rare (under 1 in 1000) but usually permanent.",
+   "section": "postop",
+   "kind": "know"
+  },
+  {
+   "setup": "setup-turp",
+   "phase": "Before you go in",
+   "text": "BUN, creatinine, electrolytes and Hct; continue digitalis, beta-blockers, diuretics and nitrates.",
+   "section": "preop",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-turp",
+   "phase": "Room and drugs",
+   "text": "IV 16–18 gauge × 1; balanced salt 1–3 mL/kg/h with zero-balance fluid management.",
+   "section": "lines",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-turp",
+   "phase": "Induction",
+   "text": "Regional is often chosen: an awake patient shows TURP syndrome and bladder perforation earliest.",
+   "section": "blocks",
+   "kind": "know"
+  },
+  {
+   "setup": "setup-turp",
+   "phase": "During the case",
+   "text": "Ask the awake patient often about headache, nausea, visual change, restlessness or confusion.",
+   "section": "conduct",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-turp",
+   "phase": "During the case",
+   "text": "Sudden hypotension or hypertension, vagal bradycardia, poor irrigant return, or abdominal or shoulder pain: suspect bladder perforation.",
+   "section": "watch",
+   "kind": "know"
+  },
+  {
+   "setup": "setup-turp",
+   "phase": "Emergence",
+   "text": "Lower the legs together and slowly, then take a BP at once: venous return falls and anesthetic vasodilation adds to it.",
+   "section": "conduct",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-turp",
+   "phase": "After the case",
+   "text": "Irrigate the Foley to keep it clear of clots.",
+   "section": "postop",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-pediatric-hernia",
+   "phase": "Before you go in",
+   "text": "Apnea risk rises with anemia, hypothermia, sepsis and neurologic disease (M&M: Hct under 30%).",
+   "section": "preop",
+   "kind": "know"
+  },
+  {
+   "setup": "setup-pediatric-hernia",
+   "phase": "Room and drugs",
+   "text": "OR at 24–27°C with a forced-air warmer; keep small infants warm during the block.",
+   "section": "room",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-pediatric-hernia",
+   "phase": "Induction",
+   "text": "Mask induction with sevoflurane, N₂O and O₂, then the IV.",
+   "section": "drugs",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-pediatric-hernia",
+   "phase": "Induction",
+   "text": "Caudal: lateral, short-bevel 22 G needle, saline (not air) for loss of resistance, aspirate, then a 2 mL test dose with epinephrine 1:200,000.",
+   "section": "blocks",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-pediatric-hernia",
+   "phase": "During the case",
+   "text": "Bronchospasm: albuterol and deepen.",
+   "section": "watch",
+   "kind": "know"
+  },
+  {
+   "setup": "setup-pediatric-hernia",
+   "phase": "Emergence",
+   "text": "A single-shot caudal lasts 4–12 h and does not cause urinary retention.",
+   "section": "blocks",
+   "kind": "know"
+  },
+  {
+   "setup": "setup-pediatric-hernia",
+   "phase": "After the case",
+   "text": "Ketorolac 0.5 mg/kg IV every 6 h; acetaminophen 10 mg/kg PO or IV, or 20 mg/kg PR, every 6 h as needed.",
+   "section": "postop",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-colectomy",
+   "phase": "Before you go in",
+   "text": "Chronic steroids: keep the daily dose; full stress dosing may be needed.",
+   "section": "preop",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-colectomy",
+   "phase": "Before you go in",
+   "text": "Open surgery: discuss a thoracic epidural (for laparoscopy see differences).",
+   "section": "blocks",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-colectomy",
+   "phase": "Room and drugs",
+   "text": "Antibiotic within 1 h before incision, repeated in long cases: cefazolin 2 g with metronidazole 500 mg, or cefotetan 2 g IV.",
+   "section": "drugs",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-colectomy",
+   "phase": "Induction",
+   "text": "Elective fasted patients without another reason do not need a rapid sequence.",
+   "section": "airway",
+   "kind": "know"
+  },
+  {
+   "setup": "setup-colectomy",
+   "phase": "During the case",
+   "text": "Epidural hydromorphone 0.4–0.8 mg 1–2 h before the end; keep systemic sedatives low (delayed respiratory depression).",
+   "section": "drugs",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-colectomy",
+   "phase": "Emergence",
+   "text": "Extubate when stable, warm, alert, cooperative, fully reversed and breathing adequately.",
+   "section": "airway",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-colectomy",
+   "phase": "After the case",
+   "text": "DVT prophylaxis, timed around any epidural catheter.",
+   "section": "postop",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-lap-hysterectomy",
+   "phase": "Before you go in",
+   "text": "Glaucoma, diabetes, atherosclerosis, cerebrovascular disease or intracranial tumor: long steep head-down raises intraocular pressure and can cause cerebral edema.",
+   "section": "preop",
+   "kind": "know"
+  },
+  {
+   "setup": "setup-lap-hysterectomy",
+   "phase": "Room and drugs",
+   "text": "IV 18–16 gauge × 1–2, placed before the arms are tucked; balanced salt 2–6 mL/kg/h.",
+   "section": "lines",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-lap-hysterectomy",
+   "phase": "Induction",
+   "text": "GETA with full relaxation for the first trocar.",
+   "section": "airway",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-lap-hysterectomy",
+   "phase": "During the case",
+   "text": "Insufflation can cause profound vagal bradycardia or asystole: stop, release the pneumoperitoneum, and give atropine or glycopyrrolate if it persists.",
+   "section": "watch",
+   "kind": "know"
+  },
+  {
+   "setup": "setup-lap-hysterectomy",
+   "phase": "During the case",
+   "text": "Refractory hypotension: desufflate, level the table, and look for bleeding or capnothorax.",
+   "section": "watch",
+   "kind": "know"
+  },
+  {
+   "setup": "setup-lap-hysterectomy",
+   "phase": "Emergence",
+   "text": "Standard emergence; dexamethasone and ondansetron, because PONV risk is very high.",
+   "section": "drugs",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-lap-hysterectomy",
+   "phase": "After the case",
+   "text": "Ibuprofen 200–800 mg every 6 h; hydromorphone 0.2–0.5 mg IV for breakthrough pain.",
+   "section": "postop",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-cystoscopy",
+   "phase": "Before you go in",
+   "text": "Contractures and pressure sores complicate positioning; record any neuropathy before lithotomy.",
+   "section": "preop",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-cystoscopy",
+   "phase": "Room and drugs",
+   "text": "Fluoroscopy with lead protection; electrocautery.",
+   "section": "room",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-cystoscopy",
+   "phase": "Anesthetic",
+   "text": "Spinal 0.75% bupivacaine 10–12 mg; for cases under 1 h, 7.5 mg, or 1.5% mepivacaine 45 mg.",
+   "section": "blocks",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-cystoscopy",
+   "phase": "During the case",
+   "text": "Relaxation is not essential and long-acting opioids are unnecessary: pain is usually minimal.",
+   "section": "drugs",
+   "kind": "know"
+  },
+  {
+   "setup": "setup-cystoscopy",
+   "phase": "Emergence",
+   "text": "After long lithotomy, check for foot drop (peroneal), medial calf numbness (saphenous) or thigh weakness (obturator, femoral).",
+   "section": "postop",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-gyn-hysterectomy",
+   "phase": "Before you go in",
+   "text": "Usually healthy; with advanced cancer get a CXR for effusion, and an ABG ± PFTs with lung involvement.",
+   "section": "preop",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-gyn-hysterectomy",
+   "phase": "Before you go in",
+   "text": "Gabapentin can cause sedation and dizziness in older patients, raising fall risk.",
+   "section": "preop",
+   "kind": "know"
+  },
+  {
+   "setup": "setup-gyn-hysterectomy",
+   "phase": "Room and drugs",
+   "text": "Be ready for vagal bradycardia with cervical or peritoneal traction.",
+   "section": "watch",
+   "kind": "know"
+  },
+  {
+   "setup": "setup-gyn-hysterectomy",
+   "phase": "Anesthetic",
+   "text": "Epidural 1.5–2.0% lidocaine with epinephrine 1:200,000, 15–20 mL, then 3–5 mL as needed; test dose before using a CSE catheter.",
+   "section": "blocks",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-gyn-hysterectomy",
+   "phase": "During the case",
+   "text": "Epinephrine or vasopressin injected for cuff bleeding can cause hypertension and brady- or tachyarrhythmias.",
+   "section": "watch",
+   "kind": "know"
+  },
+  {
+   "setup": "setup-gyn-hysterectomy",
+   "phase": "Emergence",
+   "text": "From lithotomy, lower the legs together and slowly, then take a BP at once.",
+   "section": "conduct",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-gyn-hysterectomy",
+   "phase": "After the case",
+   "text": "Watch for bladder, bowel or ureteral injury.",
+   "section": "postop",
+   "kind": "know"
+  },
+  {
+   "setup": "setup-lap-bariatric",
+   "phase": "Before you go in",
+   "text": "Hold diabetic drugs that morning and check glucose; stop ACE inhibitors and ARBs; H₂ blocker the night before and that morning.",
+   "section": "preop",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-lap-bariatric",
+   "phase": "Room and drugs",
+   "text": "Forearm or ankle cuff if the upper arm cuff does not fit; one 16–18 G IV with a fluid warmer.",
+   "section": "lines",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-lap-bariatric",
+   "phase": "Induction",
+   "text": "Rapid sequence when indicated (reflux, diabetes, full stomach; see differences): propofol 2–2.5 mg/kg lean weight and succinylcholine 1 mg/kg total weight.",
+   "section": "airway",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-lap-bariatric",
+   "phase": "During the case",
+   "text": "Recheck the tube after insufflation: the carina moves up and the tube can go endobronchial.",
+   "section": "airway",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-lap-bariatric",
+   "phase": "During the case",
+   "text": "Leak test through the gastric tube: keep the cuff sealed so saline or dye is not aspirated.",
+   "section": "airway",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-lap-bariatric",
+   "phase": "After the case",
+   "text": "Recover semi-upright on oxygen; resume home CPAP or BiPAP.",
+   "section": "postop",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-shoulder-arthroplasty",
+   "phase": "Before you go in",
+   "text": "Rheumatoid: hoarseness (cricoarytenoid disease), limited neck and jaw motion (plan fiberoptic), cervical radiculopathy (C-spine films for neck symptoms).",
+   "section": "preop",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-shoulder-arthroplasty",
+   "phase": "Before you go in",
+   "text": "Stop NSAIDs 5 days and aspirin 7 days before if possible; Hb/Hct.",
+   "section": "preop",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-shoulder-arthroplasty",
+   "phase": "Room and drugs",
+   "text": "IV 16 gauge in the opposite arm; cell saver if a large loss is expected (up to 1000 mL).",
+   "section": "lines",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-shoulder-arthroplasty",
+   "phase": "Block and induction",
+   "text": "The top of the shoulder (C3–C4) and medial arm (T2) may need separate field blocks.",
+   "section": "blocks",
+   "kind": "know"
+  },
+  {
+   "setup": "setup-shoulder-arthroplasty",
+   "phase": "During the case",
+   "text": "If asked to lower BP, keep cerebral perfusion: blindness, stroke and brain death are reported in beach chair.",
+   "section": "conduct",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-shoulder-arthroplasty",
+   "phase": "During the case",
+   "text": "Long cases: sufentanil 0.25–1 mcg/kg/h.",
+   "section": "drugs",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-shoulder-arthroplasty",
+   "phase": "After the case",
+   "text": "No intra-articular bupivacaine infusion: it is linked to glenohumeral chondrolysis.",
+   "section": "postop",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-ureteroscopy",
+   "phase": "Before you go in",
+   "text": "Older tumor patients: look for CAD, CHF, PVD, cerebrovascular disease, COPD and renal impairment.",
+   "section": "preop",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-ureteroscopy",
+   "phase": "Anesthetic",
+   "text": "Spinal or epidural up to T8 for ureteral work (see differences).",
+   "section": "blocks",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-ureteroscopy",
+   "phase": "Anesthetic",
+   "text": "Two people raise the legs together; pad the supports and keep the lateral knee off the strap.",
+   "section": "room",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-ureteroscopy",
+   "phase": "Emergence",
+   "text": "Lower the legs together and slowly, then take a BP at once.",
+   "section": "conduct",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-cataract",
+   "phase": "Before you go in",
+   "text": "Usually elderly with heart disease, hypertension and diabetes: full history and examination even for MAC; ECG.",
+   "section": "preop",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-cataract",
+   "phase": "Before you go in",
+   "text": "Review eye drops: echothiophate prolongs succinylcholine 20–30 min; timolol can cause bradycardia and bronchospasm.",
+   "section": "preop",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-cataract",
+   "phase": "Anesthetic",
+   "text": "Topical: preservative-free tetracaine 0.5% or lidocaine 2–4%, intracameral 1% lidocaine for some; expect some eye and lid movement.",
+   "section": "drugs",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-cataract",
+   "phase": "Anesthetic",
+   "text": "Aspirate before injecting: forceful injection into the ophthalmic artery can cause an instant seizure.",
+   "section": "blocks",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-cataract",
+   "phase": "During the case",
+   "text": "Hypertension from anxiety, pain or phenylephrine drops: reassurance, more local, labetalol 5 mg or hydralazine 2.5 mg increments.",
+   "section": "watch",
+   "kind": "know"
+  },
+  {
+   "setup": "setup-cataract",
+   "phase": "After the case",
+   "text": "Cyclopentolate or atropine drops can cause central anticholinergic syndrome: physostigmine 0.01–0.03 mg/kg.",
+   "section": "postop",
+   "kind": "know"
+  },
+  {
+   "setup": "setup-retinal-surgery",
+   "phase": "Before you go in",
+   "text": "Acetazolamide causes acidosis, hypokalemia and hyponatremia: check electrolytes.",
+   "section": "preop",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-retinal-surgery",
+   "phase": "Room and drugs",
+   "text": "FiO₂ under 0.3 with open oxygen if cautery may be used; blow unheated air under the drapes to clear CO₂.",
+   "section": "conduct",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-retinal-surgery",
+   "phase": "Anesthetic",
+   "text": "After a retrobulbar block, watch breathing: apnea from brainstem spread starts within 20 min.",
+   "section": "blocks",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-retinal-surgery",
+   "phase": "During the case",
+   "text": "Oculocardiac reflex: stop manipulation, check depth and oxygenation, atropine 10 mcg/kg if it persists.",
+   "section": "watch",
+   "kind": "know"
+  },
+  {
+   "setup": "setup-retinal-surgery",
+   "phase": "Emergence",
+   "text": "PONV prophylaxis: metoclopramide 10–20 mg and ondansetron 4–8 mg 30 min before the end.",
+   "section": "drugs",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-lap-appendectomy",
+   "phase": "Before you go in",
+   "text": "Usually young and healthy, but treat as a full stomach; fever, vomiting and poor intake mean dehydration: hydrate before induction.",
+   "section": "preop",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-lap-appendectomy",
+   "phase": "Before you go in",
+   "text": "History of severe PONV: acetaminophen 1000 mg and aprepitant 40 mg PO before surgery.",
+   "section": "preop",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-lap-appendectomy",
+   "phase": "If she is pregnant",
+   "text": "Keep drug exposure to what is needed; general anesthesia suits the laparoscopic approach.",
+   "section": "conduct",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-lap-appendectomy",
+   "phase": "Anesthetic",
+   "text": "Rapid sequence: preoxygenate, cricoid pressure, etomidate 0.1–0.4 mg/kg or propofol 1.5–3 mg/kg, succinylcholine 1.5 mg/kg.",
+   "section": "airway",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-lap-appendectomy",
+   "phase": "During the case",
+   "text": "Pneumoperitoneum lowers venous return and cardiac output and raises SVR; urine output may fall.",
+   "section": "conduct",
+   "kind": "know"
+  },
+  {
+   "setup": "setup-lap-appendectomy",
+   "phase": "During the case",
+   "text": "Sudden hypotension, arrhythmia and a falling ETCO₂: CO₂ embolism. Stop insufflation, 100% oxygen, fluid, head-down and left side down.",
+   "section": "watch",
+   "kind": "know"
+  },
+  {
+   "setup": "setup-lap-appendectomy",
+   "phase": "Emergence",
+   "text": "Local wound infiltration agreed with the surgeon.",
+   "section": "blocks",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-inguinal-hernia",
+   "phase": "Before you go in",
+   "text": "Look for what raised abdominal pressure (chronic cough, bladder outlet obstruction, constipation, heavy effort) and treat it to lower recurrence.",
+   "section": "preop",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-inguinal-hernia",
+   "phase": "Room and drugs",
+   "text": "One 16–18 G IV; balanced salt 2–4 mL/kg/h; blood loss is minimal.",
+   "section": "lines",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-inguinal-hernia",
+   "phase": "Anesthetic",
+   "text": "Epidural: test dose 3 mL of 1.5% lidocaine with 1:200,000 epinephrine, then 5–7 mL increments to about 20 mL.",
+   "section": "blocks",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-inguinal-hernia",
+   "phase": "During the case",
+   "text": "After a spinal, bradycardia can precede cardiac arrest, even in young healthy patients: treat hypovolemia, hypotension and bradycardia promptly.",
+   "section": "watch",
+   "kind": "know"
+  },
+  {
+   "setup": "setup-inguinal-hernia",
+   "phase": "After the case",
+   "text": "Post-dural puncture headache is possible after neuraxial anesthesia.",
+   "section": "postop",
+   "kind": "know"
+  },
+  {
+   "setup": "setup-thyroidectomy",
+   "phase": "Before you go in",
+   "text": "Continue antithyroid drugs and β-blockers through the morning of surgery (propylthiouracil and methimazole have short half-lives).",
+   "section": "preop",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-thyroidectomy",
+   "phase": "Before you go in",
+   "text": "Vitamin D and calcium before surgery reduce symptomatic hypocalcemia.",
+   "section": "preop",
+   "kind": "know"
+  },
+  {
+   "setup": "setup-thyroidectomy",
+   "phase": "Anesthetic",
+   "text": "Large goiter compromising the airway: awake fiberoptic intubation.",
+   "section": "airway",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-thyroidectomy",
+   "phase": "During the case",
+   "text": "Head of the table up with the neck slightly extended for a dry field; pad pressure points.",
+   "section": "room",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-thyroidectomy",
+   "phase": "Emergence",
+   "text": "Minimize coughing at emergence; dexamethasone and ondansetron for PONV.",
+   "section": "conduct",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-thyroidectomy",
+   "phase": "After the case",
+   "text": "Thyroid storm usually starts 6–24 h after surgery but can begin in the operating room.",
+   "section": "postop",
+   "kind": "know"
+  },
+  {
+   "setup": "setup-knee-arthroscopy",
+   "phase": "Before you go in",
+   "text": "Rheumatoid arthritis: check the airway (cervical instability, cricoarytenoid narrowing, TMJ) before choosing GA.",
+   "section": "preop",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-knee-arthroscopy",
+   "phase": "Room and drugs",
+   "text": "Ondansetron 4 mg and dexamethasone 4 mg IV.",
+   "section": "drugs",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-knee-arthroscopy",
+   "phase": "During the case",
+   "text": "Tourniquet about 100 mm Hg above systolic, at most 2 h; tourniquet pain grows with time and eases with opioid, hypnotic or deflation.",
+   "section": "conduct",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-knee-arthroscopy",
+   "phase": "After the case",
+   "text": "Before discharge, check for foot drop (peroneal nerve palsy) and a weak, pale, swollen limb after the tourniquet.",
+   "section": "postop",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-acl-reconstruction",
+   "phase": "Room and drugs",
+   "text": "Cefazolin 2 g IV (vancomycin or clindamycin if truly penicillin-allergic).",
+   "section": "drugs",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-acl-reconstruction",
+   "phase": "Anesthetic",
+   "text": "Adductor canal block for analgesia: pain relief like a femoral block with better quadriceps strength (see differences).",
+   "section": "blocks",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-acl-reconstruction",
+   "phase": "During the case",
+   "text": "Blood loss about 100 mL; the splint or cast goes on while the patient is anesthetized.",
+   "section": "conduct",
+   "kind": "know"
+  },
+  {
+   "setup": "setup-acl-reconstruction",
+   "phase": "After the case",
+   "text": "Thrombophlebitis under 5%; infection under 1%.",
+   "section": "postop",
+   "kind": "know"
+  },
+  {
+   "setup": "setup-gi-endoscopy",
+   "phase": "Room and drugs",
+   "text": "Operating-room standards: piped oxygen with a full backup E-cylinder, reliable suction, a self-inflating bag delivering at least 90% oxygen, and a checked machine.",
+   "section": "room",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-gi-endoscopy",
+   "phase": "Anesthetic",
+   "text": "Bite block for the teeth and the scope; topical benzocaine blunts the gag reflex but may raise aspiration risk.",
+   "section": "airway",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-gi-endoscopy",
+   "phase": "During the case",
+   "text": "Prone or semiprone with the head turned: the airway is hard to reach; protect the eyes, lips and teeth and avoid extreme neck rotation.",
+   "section": "room",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-ercp",
+   "phase": "Before you go in",
+   "text": "Some come with cholangitis and sepsis, bleeding varices and hypovolemia, or a stricture after liver transplant.",
+   "section": "preop",
+   "kind": "know"
+  },
+  {
+   "setup": "setup-ercp",
+   "phase": "Room and drugs",
+   "text": "Out-of-OR standards: piped oxygen and a full E-cylinder, suction, a self-inflating bag, standard monitors with capnography, and an emergency cart with defibrillator.",
+   "section": "room",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-ercp",
+   "phase": "Anesthetic",
+   "text": "GA: rapid sequence with gastroparesis or a distended abdomen, otherwise standard induction; etomidate 0.1–0.3 mg/kg if unstable.",
+   "section": "airway",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-ercp",
+   "phase": "During the case",
+   "text": "Fluoroscopy: distance is the best protection; wear lead.",
+   "section": "room",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-mastectomy",
+   "phase": "Before you go in",
+   "text": "CBC for anemia and low platelets after chemotherapy; metastases to lung, brain, liver or bone in under 5%; ECG if over 65 or with heart disease.",
+   "section": "preop",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-mastectomy",
+   "phase": "Room and drugs",
+   "text": "Block supplies and ultrasound: bupivacaine or ropivacaine 0.5% with epinephrine 1:400,000.",
+   "section": "blocks",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-mastectomy",
+   "phase": "Anesthetic",
+   "text": "Paravertebral risks: failure about 10%, pleural puncture, pneumothorax, Horner syndrome, epidural spread.",
+   "section": "blocks",
+   "kind": "know"
+  },
+  {
+   "setup": "setup-mastectomy",
+   "phase": "During the case",
+   "text": "Pneumothorax from deep dissection: rising airway pressure, hypoxemia, asymmetric breath sounds, instability; chest radiograph, chest tube, high FiO₂.",
+   "section": "watch",
+   "kind": "know"
+  },
+  {
+   "setup": "setup-mastectomy",
+   "phase": "After the case",
+   "text": "Lymphedema 5–30% depending on axillary surgery; seroma 25%; infection 2–10%; flap necrosis and hematoma each under 5%.",
+   "section": "postop",
+   "kind": "know"
+  },
+  {
+   "setup": "setup-tracheostomy",
+   "phase": "Room and drugs",
+   "text": "One 18 G IV; balanced salt 2–3 mL/kg/h; no ECG pads in the prepped neck.",
+   "section": "lines",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-tracheostomy",
+   "phase": "During the case",
+   "text": "The shoulder roll and neck extension can pull the cuff toward the incision: check depth and tape firmly.",
+   "section": "airway",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-tracheostomy",
+   "phase": "During the case",
+   "text": "False passage (no CO₂, high airway pressure, no breath sounds): reinsert the oral tube from above; rigid bronchoscope or jet ventilation through the trachea below the stoma if that fails.",
+   "section": "watch",
+   "kind": "know"
+  },
+  {
+   "setup": "setup-tracheostomy",
+   "phase": "After the case",
+   "text": "CXR for tube position, pneumothorax and air leak. Infiltration or cervical plexus block, acetaminophen, opioid PCA, dexamethasone and ondansetron.",
+   "section": "postop",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-lap-inguinal-hernia",
+   "phase": "Room and drugs",
+   "text": "Both arms tucked: secure IV access and monitoring lines before tucking, with extra access if needed.",
+   "section": "lines",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-lap-inguinal-hernia",
+   "phase": "During the case",
+   "text": "Pneumoperitoneum lowers venous return and cardiac output and raises SVR; high pressure can reduce splanchnic and renal flow.",
+   "section": "conduct",
+   "kind": "know"
+  },
+  {
+   "setup": "setup-lap-inguinal-hernia",
+   "phase": "Emergence",
+   "text": "Avoid coughing at emergence (consider lidocaine 1 mg/kg IV); dexamethasone and ondansetron; local wound infiltration.",
+   "section": "conduct",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-avr",
+   "phase": "Before you go in",
+   "text": "AS: the stiff, hypertrophied LV fills late and depends on the atrial kick; with a fixed stroke volume, output becomes rate dependent.",
+   "section": "preop",
+   "kind": "know"
+  },
+  {
+   "setup": "setup-avr",
+   "phase": "Before you go in",
+   "text": "Continue digoxin and diuretics; light anxiolysis only, because hypotension is dangerous in AS; acetaminophen 1000 mg PO.",
+   "section": "preop",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-avr",
+   "phase": "Anesthetic",
+   "text": "AS: treat hypotension at once with fluid and phenylephrine; even brief hypotension starts a spiral of ischemia and falling output.",
+   "section": "conduct",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-avr",
+   "phase": "Anesthetic",
+   "text": "AR: fentanyl 5–10 mcg/kg or sufentanil 2.5–10 mcg/kg, etomidate or midazolam, rocuronium 0.6 mg/kg or vecuronium 0.1 mg/kg.",
+   "section": "drugs",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-avr",
+   "phase": "During the case",
+   "text": "Head down while the surgeon de-airs the left heart and aorta before the clamp comes off; wean at 36 °C or more with sinus rhythm or AV pacing.",
+   "section": "conduct",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-mitral-valve",
+   "phase": "Before you go in",
+   "text": "Look for pulmonary congestion and effusions (drain if significant); a large left atrium can paralyze the left vocal cord.",
+   "section": "preop",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-mitral-valve",
+   "phase": "Before you go in",
+   "text": "Anticoagulants may run to the day before; reverse warfarin with FFP and vitamin K.",
+   "section": "preop",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-mitral-valve",
+   "phase": "Room and drugs",
+   "text": "Antifibrinolytic; defibrillator and pacing; bypass ready.",
+   "section": "room",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-mitral-valve",
+   "phase": "Anesthetic",
+   "text": "MR: keep the rate at 80–100 and avoid bradycardia; preload by response; afterload down with nitroprusside 0.5–4 mcg/kg/min (NTG for ischemic MR).",
+   "section": "conduct",
+   "kind": "do"
+  },
+  {
+   "setup": "setup-mitral-valve",
+   "phase": "During the case",
+   "text": "TEE guides volume, wall motion and the repair: an annuloplasty ring can cause SAM with regurgitation; exclude it before the case ends.",
+   "section": "conduct",
+   "kind": "do"
+  }
+ ],
+ "heldOut": {
+  "note": "50 further items (every 915/60th item, offset 7, less the 10 already in the sample), labelled by hand before the tuned rules were run on them. The rules were not changed after this measurement.",
+  "items": [
+   {
+    "setup": "setup-cesarean",
+    "phase": "Room and drugs",
+    "text": "Phenylephrine infusion primed (25–50 mcg/min) with bolus syringe; ephedrine, atropine 0.4 mg and epinephrine drawn up.",
+    "section": "drugs",
+    "kind": "do"
+   },
+   {
+    "setup": "setup-lap-chole",
+    "phase": "Room and drugs",
+    "text": "Orogastric tube ready to empty the stomach before the left-upper-quadrant trocars go in (gastric injury).",
+    "section": "room",
+    "kind": "do"
+   },
+   {
+    "setup": "setup-lap-chole",
+    "phase": "After the case",
+    "text": "Shoulder-tip pain and PONV are common: acetaminophen and NSAIDs first, local infiltration with the surgeon, opioid only as needed.",
+    "section": "postop",
+    "kind": "do"
+   },
+   {
+    "setup": "setup-total-hip-arthroplasty",
+    "phase": "Room and drugs",
+    "text": "Lateral position: beanbag and axillary roll, pad pressure points, protect the eyes, keep the neck neutral.",
+    "section": "room",
+    "kind": "do"
+   },
+   {
+    "setup": "setup-total-hip-arthroplasty",
+    "phase": "Watch for",
+    "text": "DVT and PE (prophylaxis with SCDs and anticoagulation), ongoing bleeding, dislocation (abduction pillow between the legs).",
+    "section": "watch",
+    "kind": "know"
+   },
+   {
+    "setup": "setup-hip-fracture",
+    "phase": "Room and drugs",
+    "text": "Cefazolin 2 g IV before incision (vancomycin or clindamycin with a penicillin allergy).",
+    "section": "drugs",
+    "kind": "do"
+   },
+   {
+    "setup": "setup-hip-fracture",
+    "phase": "After the case",
+    "text": "Intrathecal morphine (about 0.1 mg) lasts up to 24 h: monitor breathing for that long.",
+    "section": "postop",
+    "kind": "do"
+   },
+   {
+    "setup": "setup-craniotomy-tumor",
+    "phase": "Room and drugs",
+    "text": "Precordial Doppler (or TEE) when the head is up 30° or more or the patient sits: venous air embolism.",
+    "section": "lines",
+    "kind": "do"
+   },
+   {
+    "setup": "setup-craniotomy-tumor",
+    "phase": "Watch for",
+    "text": "Venous air embolism (20–40% when sitting): falling end-tidal CO₂ or SpO₂, Doppler roar. Surgeon floods the field; stop N₂O, 100% O₂, aspirate the CVP, fluids and pressors.",
+    "section": "watch",
+    "kind": "know"
+   },
+   {
+    "setup": "setup-cabg",
+    "phase": "Before you go in",
+    "text": "Premedication: small IV midazolam doses before the OR (1–5 mg, less for very sick patients); avoid longer-acting agents such as lorazepam to allow fast-tracking.",
+    "section": "preop",
+    "kind": "do"
+   },
+   {
+    "setup": "setup-cabg",
+    "phase": "Before bypass",
+    "text": "Deepen anesthesia ahead of incision, sternotomy, sternal retraction and pericardial opening; watch for vagal bradycardia at retraction, especially with beta-blockers.",
+    "section": "conduct",
+    "kind": "do"
+   },
+   {
+    "setup": "setup-vats",
+    "phase": "Before you go in",
+    "text": "Confirm the operative side on recent imaging in the OR.",
+    "section": "preop",
+    "kind": "do"
+   },
+   {
+    "setup": "setup-vats",
+    "phase": "Positioning",
+    "text": "Axillary roll (check the radial pulse; oximeter on the down arm), head and neck neutral, arms padded, pillows between the legs, no pressure on the eyes or down ear.",
+    "section": "room",
+    "kind": "do"
+   },
+   {
+    "setup": "setup-tonsillectomy",
+    "phase": "Induction",
+    "text": "Airway obstruction or apnea: inhalational induction without relaxant until positive-pressure ventilation is shown to work.",
+    "section": "airway",
+    "kind": "do"
+   },
+   {
+    "setup": "setup-tonsillectomy",
+    "phase": "After the case",
+    "text": "Return for bleeding: restore volume first unless the airway is threatened; empty the stomach, then rapid sequence induction with strong suction and blood ready.",
+    "section": "postop",
+    "kind": "do"
+   },
+   {
+    "setup": "setup-carotid-endarterectomy",
+    "phase": "Room and drugs",
+    "text": "Phenylephrine and nitroglycerin infusions, esmolol, labetalol, clevidipine or nicardipine, atropine, heparin and protamine.",
+    "section": "drugs",
+    "kind": "do"
+   },
+   {
+    "setup": "setup-carotid-endarterectomy",
+    "phase": "Emergence",
+    "text": "A new deficit on waking: immediate re-exploration or angiography.",
+    "section": "watch",
+    "kind": "know"
+   },
+   {
+    "setup": "setup-lumbar-fusion",
+    "phase": "Room and drugs",
+    "text": "SSEP and MEP if the cord is at risk; BIS with TIVA.",
+    "section": "lines",
+    "kind": "do"
+   },
+   {
+    "setup": "setup-lumbar-fusion",
+    "phase": "Emergence",
+    "text": "Turn supine onto the bed, then a standard emergence; hydromorphone 0.2–0.6 mg IV before emergence.",
+    "section": "conduct",
+    "kind": "do"
+   },
+   {
+    "setup": "setup-turp",
+    "phase": "Room and drugs",
+    "text": "Know the irrigant: glycine 1.5% or sorbitol 2.7% with mannitol 0.54% (hypotonic) with monopolar scopes; saline with bipolar scopes.",
+    "section": "room",
+    "kind": "do"
+   },
+   {
+    "setup": "setup-turp",
+    "phase": "During the case",
+    "text": "Seizures or coma: 3% saline (Jaffe: 100 mL over 1–2 h, to above 120 mmol/L); midazolam 2–4 mg for seizures; consider intubation.",
+    "section": "watch",
+    "kind": "know"
+   },
+   {
+    "setup": "setup-pediatric-hernia",
+    "phase": "During the case",
+    "text": "Fentanyl 1–1.5 mcg/kg or dexmedetomidine 0.5 mcg/kg 15–20 min before the end reduces emergence delirium when pain is expected.",
+    "section": "drugs",
+    "kind": "do"
+   },
+   {
+    "setup": "setup-colectomy",
+    "phase": "Before you go in",
+    "text": "Keep beta-blockers and statins going.",
+    "section": "preop",
+    "kind": "do"
+   },
+   {
+    "setup": "setup-lap-hysterectomy",
+    "phase": "Before you go in",
+    "text": "Prior pelvic or abdominal surgery, endometriosis or PID may force conversion to laparotomy.",
+    "section": "preop",
+    "kind": "know"
+   },
+   {
+    "setup": "setup-lap-hysterectomy",
+    "phase": "During the case",
+    "text": "Rising ETCO₂: raise minute ventilation; sudden unexplained hypercarbia suggests subcutaneous emphysema.",
+    "section": "watch",
+    "kind": "know"
+   },
+   {
+    "setup": "setup-cystoscopy",
+    "phase": "Before you go in",
+    "text": "Spinal cord injury: ask about autonomic hyperreflexia (flushing, headache, nasal stuffiness with voiding or stimuli below the injury).",
+    "section": "preop",
+    "kind": "do"
+   },
+   {
+    "setup": "setup-cystoscopy",
+    "phase": "During the case",
+    "text": "Autonomic hyperreflexia (injury above T10, milder below T5): severe hypertension, bradycardia, arrhythmias; deepen the anesthetic and treat the pressure.",
+    "section": "watch",
+    "kind": "know"
+   },
+   {
+    "setup": "setup-gyn-hysterectomy",
+    "phase": "Room and drugs",
+    "text": "Abdominal: Foley ± arterial line and CVP for expected bleeding or major comorbidity. Vaginal: standard monitors ± Foley.",
+    "section": "lines",
+    "kind": "do"
+   },
+   {
+    "setup": "setup-gyn-hysterectomy",
+    "phase": "Emergence",
+    "text": "Dexamethasone and ondansetron: PONV incidence is high.",
+    "section": "drugs",
+    "kind": "do"
+   },
+   {
+    "setup": "setup-lap-bariatric",
+    "phase": "Room and drugs",
+    "text": "Balanced salt 8–12 mL/kg/h, usually 2–3 L in total, to protect the kidneys and avoid rhabdomyolysis.",
+    "section": "conduct",
+    "kind": "do"
+   },
+   {
+    "setup": "setup-lap-bariatric",
+    "phase": "Emergence",
+    "text": "Reverse fully: sugammadex dosed by actual weight; counsel on oral contraceptives after sugammadex.",
+    "section": "drugs",
+    "kind": "do"
+   },
+   {
+    "setup": "setup-shoulder-arthroplasty",
+    "phase": "During the case",
+    "text": "Lateral position: check that traction is not pulling the patient off the table; watch for brachial plexus stretch.",
+    "section": "room",
+    "kind": "do"
+   },
+   {
+    "setup": "setup-ureteroscopy",
+    "phase": "Anesthetic",
+    "text": "GA: standard induction; intubation often unnecessary (consider an LMA).",
+    "section": "airway",
+    "kind": "do"
+   },
+   {
+    "setup": "setup-cataract",
+    "phase": "During the case",
+    "text": "No coughing or Valsalva; remifentanil 0.025–0.05 mcg/kg/min helps patients with arthritic pain lying flat.",
+    "section": "conduct",
+    "kind": "do"
+   },
+   {
+    "setup": "setup-retinal-surgery",
+    "phase": "Anesthetic",
+    "text": "Most cases: retrobulbar, peribulbar or sub-Tenon block with MAC, for a still, comfortable patient who does not fall asleep (sudden waking means movement).",
+    "section": "blocks",
+    "kind": "do"
+   },
+   {
+    "setup": "setup-retinal-surgery",
+    "phase": "After the case",
+    "text": "Acetaminophen 1 g; oral opioids may be needed, especially without a retrobulbar block.",
+    "section": "postop",
+    "kind": "do"
+   },
+   {
+    "setup": "setup-lap-appendectomy",
+    "phase": "Anesthetic",
+    "text": "Maintenance without nitrous oxide (see differences).",
+    "section": "drugs",
+    "kind": "do"
+   },
+   {
+    "setup": "setup-lap-appendectomy",
+    "phase": "After the case",
+    "text": "Many go home from PACU or within 24 h; early feeding and walking; consider DVT prophylaxis.",
+    "section": "postop",
+    "kind": "do"
+   },
+   {
+    "setup": "setup-inguinal-hernia",
+    "phase": "During the case",
+    "text": "Relaxant only if the surgeon needs it for the repair.",
+    "section": "drugs",
+    "kind": "do"
+   },
+   {
+    "setup": "setup-thyroidectomy",
+    "phase": "Before you go in",
+    "text": "Midazolam 1–2 mg IV; minimal or no sedation if clinically hypothyroid.",
+    "section": "preop",
+    "kind": "do"
+   },
+   {
+    "setup": "setup-thyroidectomy",
+    "phase": "After the case",
+    "text": "Hoarseness means one recurrent laryngeal nerve; aphonia and stridor mean both: reintubate and explore.",
+    "section": "postop",
+    "kind": "know"
+   },
+   {
+    "setup": "setup-acl-reconstruction",
+    "phase": "Anesthetic",
+    "text": "IPACK added to the adductor canal block may help posterior knee pain; trials in ACL surgery are still few.",
+    "section": "blocks",
+    "kind": "know"
+   },
+   {
+    "setup": "setup-gi-endoscopy",
+    "phase": "Room and drugs",
+    "text": "Difficult airway kit, resuscitation drugs, defibrillator and reversal agents (naloxone, flumazenil) at hand; trained help and a reliable way to call for it.",
+    "section": "room",
+    "kind": "do"
+   },
+   {
+    "setup": "setup-mastectomy",
+    "phase": "Before you go in",
+    "text": "Premedication: midazolam 1–2 mg IV; consider acetaminophen 1000 mg, gabapentin 300–600 mg and celecoxib 400 mg PO; aprepitant 40–80 mg with a history of severe PONV.",
+    "section": "preop",
+    "kind": "do"
+   },
+   {
+    "setup": "setup-mastectomy",
+    "phase": "Emergence",
+    "text": "A pressure dressing may go on with the patient anesthetized and sitting up: agree the timing of emergence with the surgeon.",
+    "section": "conduct",
+    "kind": "do"
+   },
+   {
+    "setup": "setup-tracheostomy",
+    "phase": "During the case",
+    "text": "Tracheostomy tube in: suction, connect, confirm the ETCO₂ trace and inflation pressures; only then remove the oral tube.",
+    "section": "airway",
+    "kind": "do"
+   },
+   {
+    "setup": "setup-lap-inguinal-hernia",
+    "phase": "During the case",
+    "text": "TEP puts CO₂ outside the peritoneum: absorption is less predictable and can be larger, with a steady state in about 30 min.",
+    "section": "conduct",
+    "kind": "know"
+   },
+   {
+    "setup": "setup-avr",
+    "phase": "Room and drugs",
+    "text": "Phenylephrine 50–100 mcg boluses and an infusion of 0.1–0.75 mcg/kg/min ready; defibrillator for cardioversion; bypass and surgeons ready at induction.",
+    "section": "drugs",
+    "kind": "do"
+   },
+   {
+    "setup": "setup-avr",
+    "phase": "After the case",
+    "text": "Fast-track extubation, often within 6 h; dexmedetomidine preferred over propofol for sedation; multimodal analgesia limiting opioids.",
+    "section": "postop",
+    "kind": "do"
+   },
+   {
+    "setup": "setup-mitral-valve",
+    "phase": "Anesthetic",
+    "text": "MR with poor LV function: inotropes, or an inodilator such as milrinone, favor forward flow; IABP for acute MR after MI.",
+    "section": "conduct",
+    "kind": "do"
+   }
+  ]
+ }
+}

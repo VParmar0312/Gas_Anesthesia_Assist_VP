@@ -17,15 +17,20 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Branch | main (run 133 worked on claude/determined-maxwell-mh8via and fast-forwarded main) |
 | Last pushed commit | Fetch, then git log -1 origin/main (run 133's finish commit is the head of main). |
 | Last reviewed commit | 9e19313 (run 133 reviewed up to here; the next model reviews 9e19313..HEAD: ops/v3/fable/ documents, expo/content/logQuestions.ts, roles and orDim in expo/constants/theme.ts, packet 001 in features/CaseWorkspace.tsx and components/ui Field, expo/components/flow, content/flags.ts, scripts/surface-budget.js, review-pack.js --metrics-only, six test files) |
-| Starting checks | 1113/1113 tests, 17/17 mock e2e, web export builds. /catalogue: axe 0, small targets 0, contrast 0 under 4.5:1. node scripts/surface-budget.js expo/dist: 2 within budget, 11 over, 0 enforced (report-only). |
-| Row in hand | None. S-002 and S-005 stay in progress only for owner phone checks (and, for S-005, the 5-tap target that needs S-003) |
-| Next step | S-004 (case page; brings its two primary buttons to one) or S-003 (Capture sheet; also the S-005 5-tap target). Then S-006 and S-008 (Today and Log, each with two primary buttons). node scripts/surface-budget.js expo/dist prints primary N/1 per screen. python3 scripts/finish_line.py --list shows the open 2.0 rows. |
+| Starting checks | 1121/1121 tests, 17/17 mock e2e, web export builds. /catalogue: axe 0, small targets 0, contrast 0 under 4.5:1. node scripts/surface-budget.js expo/dist: 2 within budget, 11 over, 0 enforced (report-only). |
+| Row in hand | S-004 (in progress): step 1 of about 4 done, the pure placement rules. No screen uses them yet |
+| Next step | S-004 step 2: render the case page's checklist from `groupBySection` in `expo/content/caseSections.ts` with `ChecklistSection` and `TodoItem` from `expo/components/flow` (collapsed sections, progress, know items without a checkbox), behind the existing tick, undo, add-item and notes behaviour; then the tool row (packet 004, spec 05 §5), depth control, stage switch, and enforce the case page in scripts/surface-budget.js. Read ops/v3/fable/BUILD-PACKETS/004-case-page.md. |
 | Uncommitted intentions | None |
 | Owner items waiting | Signed build checks 281–283 and skipped 246–280. Confirm gas-dev prompt case-build-2026-12-12d. J-K33a, X-10, Y-16 and X-14 keep their defaults. |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 
 ## Hand-over note
 
+- S-004 step 1: `sectionFor`, `kindFor`, `tierFor`, `groupBySection`, `atDepth`, `defaultDepth` in
+  `expo/content/caseSections.ts` (pure; the packet named `features/case/`, but pure logic lives in `content/` here).
+  Ten sections, not the spec's eight (05 §4.3 note). The new optional `CaseItem` fields of spec §4.2 are NOT added to
+  the stored type yet; the functions accept them if present. `defaultDepth(year)` assumes year 1 = CA-1; nobody has
+  checked what `yearInProgram` 1–4 means against the ACGME form. Do not tune the word rules on the held-out items.
 - "Just log it" (paste screen): `plannedForLog` in `expo/content/acgme/planToCase.ts` makes the draft even when the
   note lacks a field; the case opens at `/case/<id>?log=1`, which opens the log sheet (`logNow` on `CaseBody`). It
   does not call `buildInBackground`. `AsyncButton` has a `subtle` option now. Haptic event `answerChosen` (light).

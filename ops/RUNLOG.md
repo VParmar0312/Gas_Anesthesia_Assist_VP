@@ -30,7 +30,10 @@ logging; Planner journey 11 taps with 2 fields owed → 15 taps with 0 owed; 111
 1112 tests. New row S-026 (a review journey reports OK without reaching the case page). Then the owner accepted the defaults of GAS2-FR2–6
 (D-60). S-026 done (the journey now reaches the case page: 9 taps, 18 characters). S-002: primary buttons per screen
 measured (Today, case page and Log show two); the row waits only on the iPhone look. New row S-027 (a plan line
-"Ask about TAP block" is read as a block that was done). 1113 tests. Ledger 628/899. Next S-004 or S-003.
+"Ask about TAP block" is read as a block that was done). 1113 tests. Ledger 628/899. Then S-004, first step
+(no screen changed): `expo/content/caseSections.ts` places every to-do item in one of ten fixed sections, marks it do
+or know, and filters by depth; hand-labelled fixture of 200 + 50 items; agreement 92.5% / 96.5% on the tuning sample,
+80% / 86% held out (target 90% not met; row S-028). 1121 tests. Ledger 628/900. Next: S-004 second step, the page.
 
 **Run 132, Claude, 13 December UTC.** From 9b54c7a (= main); reviewed b5cdf27..9b54c7a (5 test lines rewrapped, none
 weakened). Z-02: built `ops/review-pack/` (README, INVENTORY, 151 screens and 2 contact sheets, FLOWS with timed

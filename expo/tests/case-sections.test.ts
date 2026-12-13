@@ -1,0 +1,158 @@
+/** S-004: where a to-do item sits on the case page (content/caseSections.ts). Synthetic cases only. */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import {
+  atDepth,
+  defaultDepth,
+  groupBySection,
+  kindFor,
+  SECTION_ORDER,
+  SECTION_TITLE,
+  sectionFor,
+  tierFor,
+  type TodoKind,
+  type TodoSection,
+} from "../content/caseSections";
+import { curatedChecklists } from "../content/caseChecklists";
+import { ROOM_SOURCE } from "../content/caseRoom";
+
+interface Labelled {
+  setup: string;
+  phase: string;
+  text: string;
+  section: TodoSection;
+  kind: TodoKind;
+}
+const fixture = JSON.parse(
+  fs.readFileSync(path.join(__dirname, "fixtures/todo-labels.json"), "utf8"),
+) as { items: Labelled[]; heldOut: { items: Labelled[] } };
+
+const agreement = (items: Labelled[]) => {
+  let section = 0;
+  let kind = 0;
+  for (const f of items) {
+    const it = { text: f.text, phase: f.phase, from: "setup", source: f.setup };
+    if (sectionFor(it) === f.section) section++;
+    if (kindFor(it) === f.kind) kind++;
+  }
+  return { section: section / items.length, kind: kind / items.length };
+};
+
+const curated = () =>
+  Object.values(curatedChecklists).flatMap((l) =>
+    l.phases.flatMap((p) =>
+      p.items.map((i) => ({
+        text: i.text,
+        phase: p.phase,
+        from: "setup" as const,
+        source: l.setupId,
+        done: false,
+      })),
+    ),
+  );
+
+test("S-004: the labelled sample is 200 items from the curated checklists, word for word", () => {
+  assert.equal(fixture.items.length, 200);
+  assert.equal(fixture.heldOut.items.length, 50);
+  const texts = new Set(curated().map((i) => i.text));
+  for (const f of [...fixture.items, ...fixture.heldOut.items]) {
+    assert.ok(texts.has(f.text), f.text.slice(0, 40));
+    assert.ok(SECTION_ORDER.includes(f.section));
+  }
+  const seen = new Set(fixture.items.map((i) => i.text));
+  for (const f of fixture.heldOut.items)
+    assert.ok(!seen.has(f.text), "held-out items are not in the tuning sample");
+});
+
+test("S-004: placement agrees with the hand labels on the sample the rules were tuned on (run 133: 92.5% and 96.5%)", () => {
+  const a = agreement(fixture.items);
+  assert.ok(a.section >= 0.9, `section ${a.section}`);
+  assert.ok(a.kind >= 0.9, `kind ${a.kind}`);
+});
+
+test("S-004: on the held-out items placement does not fall below what run 133 measured (80% and 86%; the target is 90%)", () => {
+  // A floor against regressions, not a claim that the target is met. Raising it needs sections set on the curated
+  // items themselves (ledger S-028), not more word rules tuned on these fifty.
+  const a = agreement(fixture.heldOut.items);
+  assert.ok(a.section >= 0.8, `section ${a.section}`);
+  assert.ok(a.kind >= 0.86, `kind ${a.kind}`);
+});
+
+test("S-004: every curated item lands in a named section, and none in Other", () => {
+  const all = curated();
+  assert.ok(all.length > 900);
+  const counts: Partial<Record<TodoSection, number>> = {};
+  for (const i of all) {
+    const s = sectionFor(i);
+    assert.ok(SECTION_TITLE[s]);
+    counts[s] = (counts[s] ?? 0) + 1;
+  }
+  assert.equal(counts.other, undefined);
+  for (const s of ["preop", "room", "airway", "drugs", "lines", "blocks", "conduct", "watch", "postop"] as const)
+    assert.ok((counts[s] ?? 0) > 10, `${s} ${counts[s]}`);
+});
+
+test("S-004: who an item came from and what curation set win over the words", () => {
+  const base = { text: "Cefazolin 2 g IV before incision", phase: "Room and drugs", done: false };
+  assert.equal(sectionFor({ ...base, from: "setup" }), "drugs");
+  assert.equal(sectionFor({ ...base, from: "attending" }), "attending");
+  assert.equal(sectionFor({ ...base, from: "setup", section: "room" }), "room");
+  assert.equal(kindFor({ ...base, from: "setup", kind: "know" }), "know");
+  assert.equal(sectionFor({ text: "2 g IV then PO", phase: "Room and drugs", from: "setup" }), "drugs", "a route is not a line");
+  assert.equal(sectionFor({ text: "Two 16 G IVs", phase: "Room and drugs", from: "setup" }), "lines");
+  assert.equal(sectionFor({ text: "Call the blood bank", phase: "Your plan", from: "plan" }), "other");
+  assert.equal(kindFor({ text: "Blood loss is usually small", phase: "Your plan", from: "plan" }), "do", "the resident's own words are always to tick");
+});
+
+test("S-004: room set-up keeps its letters and is the standard tier; everything else is specific", () => {
+  const room = (phase: string) => ({ text: "x", phase, from: "setup", source: ROOM_SOURCE });
+  assert.equal(sectionFor(room("Airway (MS MAIDS)")), "airway");
+  assert.equal(sectionFor(room("IV (MS MAIDS)")), "lines");
+  assert.equal(sectionFor(room("Drugs (MS MAIDS)")), "drugs");
+  assert.equal(sectionFor(room("Machine (MS MAIDS)")), "room");
+  assert.equal(tierFor(room("Machine (MS MAIDS)")), "standard");
+  assert.equal(tierFor({ text: "x", phase: "Induction", from: "setup", source: "setup-lap-chole" }), "specific");
+  assert.equal(tierFor({ text: "x", phase: "Your plan", from: "plan", tier: "core" }), "core");
+});
+
+test("S-004: sections come in the fixed order; progress counts only items to tick; an empty section is not returned", () => {
+  const items = [
+    { text: "Usually home the same day.", phase: "After the case", from: "setup", done: false },
+    { text: "Sudden hypotension: tell the surgeon.", phase: "Watch for", from: "setup", done: false },
+    { text: "Cefazolin 2 g IV before incision", phase: "Room and drugs", from: "setup", done: true },
+    { text: "Ondansetron 4 mg IV", phase: "Room and drugs", from: "setup", done: false },
+    { text: "CBC; type and screen", phase: "Before you go in", from: "setup", done: false },
+  ];
+  const groups = groupBySection(items);
+  assert.deepEqual(groups.map((g) => g.section), ["preop", "drugs", "watch", "postop"]);
+  const drugs = groups[1];
+  assert.deepEqual([drugs.done, drugs.total, drugs.next], [1, 2, "Ondansetron 4 mg IV"]);
+  const watch = groups[2];
+  assert.deepEqual([watch.done, watch.total, watch.next], [0, 0, undefined]);
+  assert.equal(groups.reduce((n, g) => n + g.items.length, 0), items.length, "no item is dropped");
+});
+
+test("S-004: depth only filters the view; shown and rest together are every item, at every depth", () => {
+  const items = [
+    { text: "Suction on", phase: "Suction (MS MAIDS)", from: "setup", source: ROOM_SOURCE, done: false },
+    { text: "Cefazolin 2 g IV before incision", phase: "Room and drugs", from: "setup", source: "setup-lap-chole", done: false },
+    { text: "Sudden hypotension: tell the surgeon.", phase: "Watch for", from: "setup", source: "setup-lap-chole", done: false },
+    { text: "A suggested item", phase: "Room and drugs", from: "setup", source: "setup-lap-chole", suggested: true, done: false },
+    { text: "CPAP machine for PACU", phase: "Your plan", from: "plan", done: false },
+    { text: "Likes a second IV", phase: "Attending preferences", from: "attending", done: false },
+    { text: "My own item", phase: "My items", from: "mine", done: false },
+  ];
+  const n = (d: "full" | "focused" | "minimal") => atDepth(items, d);
+  assert.equal(n("full").shown.length, 7);
+  assert.equal(n("focused").shown.length, 6);
+  assert.deepEqual(n("focused").rest.map((i) => i.text), ["Suction on"]);
+  assert.deepEqual(
+    n("minimal").shown.map((i) => i.text),
+    ["Sudden hypotension: tell the surgeon.", "A suggested item", "CPAP machine for PACU", "Likes a second IV", "My own item"],
+  );
+  for (const d of ["full", "focused", "minimal"] as const)
+    assert.equal(n(d).shown.length + n(d).rest.length, items.length);
+  assert.deepEqual([defaultDepth(undefined), defaultDepth(1), defaultDepth(2), defaultDepth(3), defaultDepth(4)], ["full", "full", "focused", "minimal", "minimal"]);
+});
