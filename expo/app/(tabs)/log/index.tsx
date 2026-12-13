@@ -41,6 +41,7 @@ import {
 } from "../../../content/acgme/pace";
 import { rules } from "../../../content/acgme/rules";
 import QuickLog from "../../../features/QuickLog";
+import { WrapUp } from "../../../features/log/WrapUp";
 import CaseList from "../../../features/CaseList";
 import HowCasesCount from "../../../features/HowCasesCount";
 import ExportCases from "../../../features/ExportCases";
@@ -193,6 +194,7 @@ export default function Cases() {
         <>
           <LogNotices />
           <SiriInbox />
+          {view.acgme && <WrapUp />}
           <QuickLog acgme={view.acgme} />
           <CaseList acgme={view.acgme} />
         </>

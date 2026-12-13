@@ -462,6 +462,7 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
                     ? `Logs ${tally} copies of the last case now; Undo removes all of them.`
                     : undefined
                 }
+                subtle
                 disabled={!loaded || busy}
                 onPress={() => {
                   if (tally > 1) return logTally();
@@ -469,27 +470,13 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
                   begin(draftFromCase(last, localDate()));
                 }}
               />
-              <View
-                style={{ flexDirection: "row", gap: 8, alignItems: "center" }}
-              >
-                <Button
-                  title="−"
-                  label={`Fewer copies, now ${tally}`}
-                  subtle
-                  hint="One fewer copy"
-                  disabled={tally <= 1}
-                  onPress={() => setTally((n) => Math.max(1, n - 1))}
-                />
-                <Txt muted>{`× ${tally}`}</Txt>
-                <Button
-                  title="+"
-                  label={`More copies, now ${tally}`}
-                  subtle
-                  hint={`One more copy of the last case, up to ${TALLY_CAP}`}
-                  disabled={tally >= TALLY_CAP}
-                  onPress={() => setTally((n) => Math.min(TALLY_CAP, n + 1))}
-                />
-              </View>
+              <Button
+                title={`× ${tally}`}
+                label={`Copies of the last case: ${tally}`}
+                hint={`Tap for one more copy, up to ${TALLY_CAP}; after ${TALLY_CAP} it goes back to 1.`}
+                subtle
+                onPress={() => setTally((n) => (n >= TALLY_CAP ? 1 : n + 1))}
+              />
             </View>
           )}
           {note ? <Txt muted>{note}</Txt> : null}

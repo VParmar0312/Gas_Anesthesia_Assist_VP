@@ -47,6 +47,8 @@ test("every place that adds or changes a logged case confirms it with a haptic",
     ["features/SiriInbox.tsx", /feel\("caseSaved"\)/],
     ["app/board.tsx", /feel\("caseSaved"\)/],
     ["features/LogFlow.tsx", /feel\("answerChosen"\)[\s\S]*feel\("caseSaved"\)/],
+    // S-007: the day wrap-up answers and logs, and a failed Log all is felt.
+    ["features/log/WrapUp.tsx", /feel\("caseSaved"\)[\s\S]*feel\("saveFailed"\)[\s\S]*feel\("answerChosen"\)/],
   ];
   for (const [f, re] of sites) assert.match(src(f), re, f);
 });
