@@ -182,9 +182,23 @@ async function audit(browser) {
     plans[0].asks.map((a) => a.field),
     ["asa", "ageBand"],
   );
-  const defaults = page.getByRole("button", { name: /^(ASA: 2|Patient age: 12 to <65 years)$/ });
+  const defaults = page.getByRole("button", { name: /^(ASA class\?: 2|Patient age band\?: 12 to <65 years)$/ });
   assert.equal(await defaults.count(), 2);
   for (const chip of await defaults.all()) assert.equal(await chip.getAttribute("aria-pressed"), "false");
+  // W-22c. The log sheet asks serially for this pair. Neither placeholder
+  // is an answer. Skipping must leave both questions open after dismissal.
+  await tap("Case done · log it");
+  const sheet = page.getByRole("dialog");
+  for (const [question, value] of [["Patient age band?", "12 to <65 years"], ["ASA class?", "2"]]) {
+    const option = sheet.getByRole("radio", { name: question + " " + value, exact: true });
+    await option.waitFor();
+    assert.equal(await option.getAttribute("aria-checked"), "false");
+    await sheet.getByRole("button", { name: "Skip for now: " + question, exact: true }).click();
+  }
+  await sheet.getByText("Log it · finish later", { exact: true }).waitFor();
+  await sheet.getByRole("button", { name: "Cancel", exact: true }).click();
+  await sheet.waitFor({ state: "hidden" });
+  assert.deepEqual(await data(planKey), plans);
   // Crash between writing the log and writing the workspace marker.
   await store(logKey, [earlier]);
   await go("/file/" + earlier.caseId);

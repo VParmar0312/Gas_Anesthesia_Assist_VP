@@ -12,14 +12,14 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | Nobody (run 133 stopped after the S-005 commit) |
-| Updated | 2026-12-13 UTC, end of run 133 |
-| Branch | main (run 133 worked on claude/determined-maxwell-mh8via and fast-forwarded main) |
-| Last pushed commit | Fetch, then git log -1 origin/main (run 133's finish commit is the head of main). |
-| Last reviewed commit | 9e19313 (run 133 reviewed up to here; the next model reviews 9e19313..HEAD: ops/v3/fable/ documents, expo/content/logQuestions.ts, roles and orDim in expo/constants/theme.ts, packet 001 in features/CaseWorkspace.tsx and components/ui Field, expo/components/flow, content/flags.ts, scripts/surface-budget.js, review-pack.js --metrics-only, six test files) |
-| Starting checks | 1132/1132 tests, 17/17 mock e2e, web export builds. /catalogue: axe 0, small targets 0, contrast 0 under 4.5:1. node scripts/surface-budget.js expo/dist: 2 within budget, 11 over, 0 enforced (report-only). |
-| Row in hand | S-004 (in progress): placement rules, sections, compact top, depth control and tool row are done |
-| Next step | S-004: the stage switch (Prep · In room · Log; packet 004, spec 05 §4) and remembered dismissals; then decide with the owner whether the 7-control budget or the 4-chip tool row gives way (now 8 controls, 57 words, 0 primary above the fold; "/case/{id}" stays out of ENFORCED). Tool row: expo/content/caseTools.ts, expo/features/CaseTools.tsx; agreement 77% / 81% on 8 cases, below target (S-030). Depth: Preferences.caseDepth, unset = Full; `defaultDepth` deliberately not wired (GAS2-S004-1). |
+| Held by | Codex, run 134 |
+| Updated | 2026-12-13 UTC, run 134 |
+| Branch | codex/gas-v2-134 → main (fast-forward only) |
+| Last pushed commit | git log -1 origin/codex/gas-v2-134 after fetching the branch |
+| Last reviewed commit | 25ae661 |
+| Starting checks | At pickup 1132 tests, 17 mock e2e, 9 journeys, web export. See ops/audits/run-134.md. |
+| Row in hand | S-003 Capture. S-002 needs the owner’s iPhone. S-031 fixes the shift audit first. |
+| Next step | S-003 packet 003, §2.3 with S-022. Preserve both routes through the board and keep existing consent text. Read ops/audits/run-134.md. |
 | Uncommitted intentions | None |
 | Owner items waiting | Signed build checks 281–283 and skipped 246–280. Confirm gas-dev prompt case-build-2026-12-12d. J-K33a, X-10, Y-16 and X-14 keep their defaults. |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
