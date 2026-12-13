@@ -156,7 +156,15 @@ If `git status` says "nothing to commit", switch:
 git checkout main && git pull
 ```
 
-If it lists changed files, stop and paste the output into the next session.
+If it lists changed files, stop and paste the output into the next session. If the only changed files are `expo/app.json`, `expo/package.json` and `expo/package-lock.json` (left by an
+earlier `eas` or `expo install` command; `main` already has the EAS project link), keep a copy and set them aside:
+
+```bash
+git stash push -m "local expo edits before update" && git stash show -p > ~/Desktop/gas-local-edits.diff
+```
+
+Then continue with `git checkout main && git pull`. Paste `~/Desktop/gas-local-edits.diff` into the next session if you
+want it checked; `git stash pop` brings the edits back.
 
 ## Every time: get the newest code
 

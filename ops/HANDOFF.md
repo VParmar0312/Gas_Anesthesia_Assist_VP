@@ -44,6 +44,11 @@ and the rest are 3.0-1, the 2.0 build carries the new icon (concept A; the owner
 kind accuracy 49/50). 641/929 done. Next: K-34 connect screen and `services/scheduleFeed.ts`, K-35, then S-007
 (record its control count against 7, D-61). S-045 waits on M-10.
 
+**Run 136 (Claude).** The owner's TestFlight build was 543a38f (run 121): the Mac copy at ~/Developer was 150 commits
+behind with local edits to three expo files. Commands to stash them and build from main are in the run 136 final
+message and `ops/guides/TESTFLIGHT-LOOP.md`. Feedback became rows B-14b, S-046 to S-049, K-43, K-44 and packet 029;
+the roadmap answer is `ops/guides/V2-TO-V3.md`. Next: S-007.
+
 **Run 134.** Start with the [audit record](audits/run-134.md). S-002 awaits an iPhone. S-003
 (8e6f7e1, 0ec55f6) replaced four starting screens with Capture. More options keeps the detailed
 workflows reachable. S-004 (54d0f66, db5b4ff) added case stages, a pinned action, a shared OR view

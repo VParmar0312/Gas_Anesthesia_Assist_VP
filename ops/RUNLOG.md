@@ -6,6 +6,15 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
 
 ## Runs
 
+### Run 136 • 13 December 2026 UTC • Claude
+
+Owner feedback on TestFlight build 543a38f, which turned out to be from run 121: the owner's Mac copy was 150 commits
+behind and had local edits to app.json, package.json and package-lock.json that stopped `git pull`. The Face ID loop
+was fixed in run 123 (B-14a); B-14b and check 287 confirm it on a build from main. Planned at the owner's request:
+packet 029 (checklists you own, S-046 to S-048), S-049 (Preferences from every tab), K-43 (choose the app icon), K-44,
+nine more icon styles, and `ops/guides/V2-TO-V3.md` (what is left for 2.0, what 3.0 holds, models). Questions
+GAS2-CL-1 and GAS2-ICON-3. No app code changed (0d15350). S-007 not started.
+
 ### Run 135 • 13 December 2026 UTC • Claude
 
 Started at 74ae0d7 on `claude/eloquent-fermat-pbed1y`; reviewed Codex's last commit, no open feedback issues.
