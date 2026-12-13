@@ -7,7 +7,7 @@
 | 1 | `01-V2-DIAGNOSIS.md` | done |
 | 2 | `02-MARKET-AND-CAPNOLOG.md` | done |
 | 3 | `03-VISION-AND-IA.md` | done |
-| 4 | `04-DESIGN-SYSTEM.md` | not started |
+| 4 | `04-DESIGN-SYSTEM.md` | done (mockups HTML not yet) |
 | 5 | `05-CASE-FLOW-SPEC.md` | not started |
 | 6 | `06-FEATURES.md` | not started |
 | 7 | `07-ARCHITECTURE.md` | not started |
