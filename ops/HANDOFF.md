@@ -27,7 +27,7 @@ session `ops/prompts/PLUGIN-AUDIT.md` before the next build run; its findings be
 
 ## 2. Where things stand
 
-**Live numbers:** `python3 scripts/ledger.py summary` (626 of 897 rows done at the end of run 133, after the intake added Phase S; run 133 wrote the final review in `ops/v3/fable/`, start at
+**Live numbers:** `python3 scripts/ledger.py summary` (627 of 897 rows done at the end of run 133, after the intake added Phase S; run 133 wrote the final review in `ops/v3/fable/`, start at
 `00-EXECUTIVE.md`, and added `expo/content/logQuestions.ts` and `roles()` / `orDim` in `expo/constants/theme.ts`, used by no screen yet). **Live state of
 the run in hand:** `ops/BATON.md` (read it first after any model switch). **Run-by-run history:** `ops/RUNLOG.md`
 (moved there verbatim in the 120th run, X-09; add each run's entry at its top).

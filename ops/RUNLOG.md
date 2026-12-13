@@ -22,7 +22,7 @@ blur, on Return and before logging; Planner journey 13 → 11 taps; 1088 tests, 
 small targets 0, contrast 0 failures. Then the owner approved GAS2-FR1 (D-59) and the
 intake ran (Z-04 done): Phase S added (18 rows), 256 open rows tagged with their stage, `scripts/finish_line.py`,
 PLAN §5 and ROADMAP updated. Then S-024 (pain-case ASA question) and S-025 (typed attending and site
-refuse patient information); 1102 tests. Ledger 626/897. Next S-002, then S-004 or S-003.
+refuse patient information); 1102 tests. Ledger 627/897. Next S-002, then S-004 or S-003.
 
 **Run 132, Claude, 13 December UTC.** From 9b54c7a (= main); reviewed b5cdf27..9b54c7a (5 test lines rewrapped, none
 weakened). Z-02: built `ops/review-pack/` (README, INVENTORY, 151 screens and 2 contact sheets, FLOWS with timed

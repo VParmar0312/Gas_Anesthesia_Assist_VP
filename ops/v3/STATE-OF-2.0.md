@@ -1,6 +1,6 @@
 # State of Gas 2.0 (generated for 3.0 planning)
 
-**Generated:** 2026-12-13 from commit `9826ada` by `python3 scripts/state_brief.py`. Do not edit by hand; regenerate before each planning session.
+**Generated:** 2026-12-13 from commit `5e4eec4` by `python3 scripts/state_brief.py`. Do not edit by hand; regenerate before each planning session.
 
 **Read with:** `AGENTS.md` (rules), `ops/PLAN.md` (2.0 goals and build order), `ops/DECISIONS.md` (full text of
 the decisions listed below), `ops/OWNER-REVIEW.md` (open owner questions), `ops/PARITY.md` (competitors).
@@ -12,7 +12,7 @@ the decisions listed below), `ops/OWNER-REVIEW.md` (open owner questions), `ops/
 | Route files | 49 | `.tsx` files under `expo/app/` |
 | Content modules | 131 | `.ts`/`.json` under `expo/content/` |
 | Test files | 183 | `expo/tests/*.test.ts` |
-| Test cases (static count) | 1094 | `test(` or `it(` at line start; `npm test` reports the run count |
+| Test cases (static count) | 1097 | `test(` or `it(` at line start; `npm test` reports the run count |
 | Supabase migrations | 5 | `supabase/migrations/*.sql` |
 | Edge functions | 1 | `supabase/functions/*` |
 
@@ -22,7 +22,7 @@ the decisions listed below), `ops/OWNER-REVIEW.md` (open owner questions), `ops/
 |---|---|---|---|---|---|
 | A. Adopt the studio kit | 7 | 7 | 0 | 0 | 0 |
 | 0. Plan (research and specification) | 8 | 8 | 0 | 0 | 0 |
-| S. 2.0 finish line: the redesign in build packets (D-59) | 1 | 18 | 1 | 0 | 16 |
+| S. 2.0 finish line: the redesign in build packets (D-59) | 3 | 18 | 1 | 0 | 14 |
 | B. Baseline, design system and UI/UX | 74 | 94 | 1 | 4 | 15 |
 | C. Accounts, sync and backend | 12 | 41 | 1 | 1 | 27 |
 | D. Case log and ACGME filing | 68 | 75 | 1 | 1 | 5 |
@@ -37,14 +37,14 @@ the decisions listed below), `ops/OWNER-REVIEW.md` (open owner questions), `ops/
 | V. Verification of v1 content against the textbooks | 106 | 115 | 0 | 0 | 9 |
 | W. Case workspace: one case from the first detail to filed | 43 | 49 | 3 | 0 | 3 |
 | Y. Design audit and overhaul | 35 | 50 | 1 | 0 | 14 |
-| Z. Final comprehensive review (Claude Fable) | 4 | 9 | 0 | 0 | 5 |
+| Z. Final comprehensive review (Claude Fable) | 5 | 9 | 0 | 0 | 4 |
 | P. Plugin-assisted audits (Claude Code plugins) | 2 | 9 | 3 | 1 | 3 |
 | R. Continuous improvement loop | 1 | 4 | 0 | 0 | 3 |
 | X. Multi-model workflow and 3.0 planning | 14 | 15 | 0 | 0 | 1 |
 | K. Further ideation (evaluate and rank) | 1 | 30 | 0 | 0 | 29 |
 | L. Hardening and release | 17 | 37 | 2 | 2 | 16 |
 
-All: 624 of 897 rows done.
+All: 627 of 897 rows done.
 
 ## 3. Blocked rows and why
 
@@ -86,7 +86,7 @@ All: 624 of 897 rows done.
 
 ## 5. Not started, by phase (titles only)
 
-- **S. 2.0 finish line: the redesign in build packets (D-59)** (16): S-003 One Capture sheet for every input; S-004 Case page on a view-model: stages, sections, provenance, tool r…; S-005 Ask-to-finish logging: question sheet and confirmation card; S-006 Today: capture bar, hero case card, filing strip, pace; S-007 Log tab: To finish, count line and toast, Progress, tally, day…; S-008 Library pages on the three-tier pattern; S-009 v1 screens in the new shell; one entry per concept; S-010 Welcome demo, onboarding questions, feedback button, saved sites; S-013 Largest text and device layout pass; S-014 Device smoke tests (6 Maestro flows) and interruption checks; S-020 Surface budgets as a release check; S-021 Fresh held-out evaluation set, 30 synthetic notes per quarter; S-022 An age token always yields an age band before it is removed; S-023 Verify sign-in state on a TestFlight build; S-024 Drop procedure-only questions from a pain case; S-025 Run typed attending and site on the case page through the ident…
+- **S. 2.0 finish line: the redesign in build packets (D-59)** (14): S-003 One Capture sheet for every input; S-004 Case page on a view-model: stages, sections, provenance, tool r…; S-005 Ask-to-finish logging: question sheet and confirmation card; S-006 Today: capture bar, hero case card, filing strip, pace; S-007 Log tab: To finish, count line and toast, Progress, tally, day…; S-008 Library pages on the three-tier pattern; S-009 v1 screens in the new shell; one entry per concept; S-010 Welcome demo, onboarding questions, feedback button, saved sites; S-013 Largest text and device layout pass; S-014 Device smoke tests (6 Maestro flows) and interruption checks; S-020 Surface budgets as a release check; S-021 Fresh held-out evaluation set, 30 synthetic notes per quarter; S-022 An age token always yields an age band before it is removed; S-023 Verify sign-in state on a TestFlight build
 - **B. Baseline, design system and UI/UX** (15): B-06j Web first content slower on SDK 58 than on SDK 55; B-09 Dynamic Type to the largest accessibility size; B-11 One-handed reach and 48-point targets; B-23 Support and privacy pages current; B-29 Voice control; B-29c Siri: Expo native module and config plugin for App Intents; B-29d Siri: "Log a case in Gas" by free speech (D-39); B-29e Siri: "Log the same as my last case" and "log the same block ag…; B-29f Siri: "Open … in Gas" for tools, drugs, case setups and blocks; B-29g Siri: case-count questions; B-29h Siri: privacy guard and documents; B-29i Siri: spoken-phrase golden set and device test; B-29j Siri: in-app "Use Gas with Siri" help and Shortcuts tips; B-30c Voice search: on a phone, check that keyboard dictation fills t…; B-32 "Recently updated" badges and change view
 - **C. Accounts, sync and backend** (27): C-03 Schema migrations; C-04 Row-level security and policy tests; C-05 Sign in with Apple (native); C-06a Recheck Supabase session coordination before SDK v3; C-06a Real-inbox sign-in on a phone with the gas-dev code template; C-32 Custom SMTP for Auth email before testers; C-07 Google sign-in; C-08 In-app account deletion, end to end; C-09 Encrypted local store and migration; C-10 Sync engine; C-11 End-to-end encrypted vault for the private log; C-12 De-identified copy sync, on by default; C-13 Offline-first verification; C-14 LLM proxy; C-15 Proxy never logs request bodies; C-17 Field-map health signal and daily alert; C-18 Analytics and crash reports, opt-in; C-19 Privacy policy rewritten to match the code; C-20 Backend security review; C-21 Separate environments and server backups; C-22 Per-user AI budget meter and enforcement; C-22c Live check of the metered path: a signed-in synthetic resident…; C-23 Server-side model router; C-25 Prompt caching for the shared instructions and content context; C-26 Account identity independent of the Apple team; C-28 How the AI appears: no model names in everyday screens, a consis…; C-31 Remove the dev evaluation token path before any release build ca…
 - **D. Case log and ACGME filing** (5): D-02a Confirm how the ACGME counts a combined spinal-epidural; D-09a Surgeon and room lists for the private log; D-22b ACGME start page and sign-in hosts checked on a device; D-28a Connect the reconciliation view to a resident-selected list; D-34b Case-list import from a PDF
@@ -101,7 +101,7 @@ All: 624 of 897 rows done.
 - **V. Verification of v1 content against the textbooks** (9): V-D52 Resolve the content rulings in TESTFLIGHT-REVIEW under D-52; V-D52d Item 120: local anesthetic maximums, drip ranges, MAC-BAR and…; V-D52e Item 119 remainder: fasting-deficit replacement schedule and t…; V-D52f Items 109–115, 117–118: the remaining 'please judge' points in…; V-D52g Items 130 and 134: epidural bupivacaine strength (hip) and the…; V-D52h GAS2-C2 pediatric succinylcholine and GAS2-C4 anticoagulation…; V-D52i Item 108: how a caudal is logged (ACGME case log guidance); V-D52j Item 116 remainder: protamine 'max 50 mg over 10 min' wording…; V-D52m Item 122 remainder, part 2: PEEP in massive PE, bronchospasm e…
 - **W. Case workspace: one case from the first detail to filed** (3): W-08a One-tap on-device speech on the case ("Say the whole plan"); W-12 ACGME-listed program search and saved hospitals; W-03e Carotid endarterectomy: one ACGME category everywhere in Gas
 - **Y. Design audit and overhaul** (14): Y-02a Largest Dynamic Type pass on a device or simulator (AX5); Y-05a Bring Tool-view blocks to the line target at phone width; Y-11 Native feel: tab bar, large titles, sheets, swipe and press-and-…; Y-11a Native tab bar (Liquid Glass on iOS 26); Y-11c Swipe actions on Log history rows (Repeat, Delete with Undo); Y-11d Large titles on stack screens; Y-11e Liquid Glass materials (iOS 26); Y-14 Usability sessions with 3–5 residents; Y-17 Tour animations: production pipeline and first clips; Y-18 Welcome tour screens; Y-19 First-use tips on key screens; Y-20 Workflow guides in Library; Y-21 Measure the tour; Y-22 Keep the tour current
-- **Z. Final comprehensive review (Claude Fable)** (5): Z-02a Check "Start a case from this plan" when age band, site, attend…; Z-02c First detail with "Dr X" not in the staff list loses the attend…; Z-02d Largest Dynamic Type: an action above the fold on Today, Plan,…; Z-02e First launch at iPhone SE: the fourth choice ("All of it") sits…; Z-04 Follow-through
+- **Z. Final comprehensive review (Claude Fable)** (4): Z-02a Check "Start a case from this plan" when age band, site, attend…; Z-02c First detail with "Dr X" not in the staff list loses the attend…; Z-02d Largest Dynamic Type: an action above the fold on Today, Plan,…; Z-02e First launch at iPhone SE: the fourth choice ("All of it") sits…
 - **P. Plugin-assisted audits (Claude Code plugins)** (3): P-05 Native Siri design check before B-29c; P-06 Widgets and Live Activity evaluation; P-09 LLM evaluation harness review
 - **R. Continuous improvement loop** (3): R-2026-12 Monthly loop: research, feedback and new ideas; R-2027-01 Monthly loop; R-2027-02 Monthly loop
 - **X. Multi-model workflow and 3.0 planning** (1): X-13 Same lockfile, two audit counts: cloud 9 moderate, Mac 43
