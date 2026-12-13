@@ -12,15 +12,15 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | Nobody (Claude run 132 finished Z-02 and released the baton) |
+| Held by | Claude Fable (run 133, Z-03 final review: planning documents in ops/v3/fable/, then a small Pass 10 build) |
 | Updated | 2026-12-13 UTC |
-| Branch | main (claude/festive-shannon-kq9gto fast-forwarded into main at the end of run 132, D-33) |
+| Branch | claude/determined-maxwell-mh8via (from main at 9e19313) |
 | Last pushed commit | Fetch, then git log -1 origin/main (run 132's last commit is the head of main). |
-| Last reviewed commit | 9b54c7a (Claude run 132 reviewed b5cdf27..9b54c7a: the 5 changed test lines are rewraps only, no assertion weakened) |
+| Last reviewed commit | 9e19313 (run 133 reviewed 9b54c7a..9e19313: review pack and two scripts only, no product code) |
 | Starting checks | 1067/1067 tests, 17/17 mock, 8/8 helper, web and iOS JS exports. Cloud audit 9 moderate. |
-| Row in hand | None. Z-02 done (ops/review-pack/, README lists the files); Z-02a–e are new finding rows |
-| Next step | Z-03 Fable run (owner runs ops/prompts/FINAL-REVIEW.md §3 on ops/review-pack/); otherwise build order from B-15 |
-| Uncommitted intentions | None |
+| Row in hand | Z-03 The review run |
+| Next step | Passes 1–9 write ops/v3/fable/01…09 and BUILD-PACKETS/ (one commit per pass); ops/v3/fable/00-EXECUTIVE.md is always the current summary. If cut off: run ops/prompts/V3-INTAKE.md on whatever is pushed. |
+| Uncommitted intentions | None beyond the pass in progress |
 | Owner items waiting | Signed build checks 281–283 and skipped 246–280. Confirm gas-dev prompt case-build-2026-12-12d. J-K33a, X-10, Y-16 and X-14 keep their defaults. |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 
