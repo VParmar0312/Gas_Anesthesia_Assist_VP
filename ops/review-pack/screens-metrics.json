@@ -1,0 +1,980 @@
+{
+  "caseId": "case-1797136649840",
+  "logId": "G-BN46Y",
+  "redirects": {
+    "/about": "/today/about",
+    "/new-case": "/log/new-case",
+    "/preflight": "/today/preflight",
+    "/pediatric-setup": "/today/pediatric-setup",
+    "/airway-assessment": "/today/airway-assessment"
+  },
+  "problems": [],
+  "metrics": {
+    "/today": {
+      "wordsAboveFold": 65,
+      "controlsAboveFold": 11,
+      "controlsOnScreen": 26,
+      "textStyles": 7,
+      "textColors": 4,
+      "pageErrors": 0,
+      "finalPath": "/today"
+    },
+    "/today/about": {
+      "wordsAboveFold": 61,
+      "controlsAboveFold": 16,
+      "controlsOnScreen": 43,
+      "textStyles": 5,
+      "textColors": 4,
+      "pageErrors": 0,
+      "finalPath": "/today/about"
+    },
+    "/today/airway-assessment": {
+      "wordsAboveFold": 48,
+      "controlsAboveFold": 10,
+      "controlsOnScreen": 54,
+      "textStyles": 7,
+      "textColors": 4,
+      "pageErrors": 0,
+      "finalPath": "/today/airway-assessment"
+    },
+    "/today/pediatric-setup": {
+      "wordsAboveFold": 61,
+      "controlsAboveFold": 9,
+      "controlsOnScreen": 20,
+      "textStyles": 7,
+      "textColors": 5,
+      "pageErrors": 0,
+      "finalPath": "/today/pediatric-setup"
+    },
+    "/today/preflight": {
+      "wordsAboveFold": 58,
+      "controlsAboveFold": 8,
+      "controlsOnScreen": 45,
+      "textStyles": 7,
+      "textColors": 4,
+      "pageErrors": 0,
+      "finalPath": "/today/preflight"
+    },
+    "/plan": {
+      "wordsAboveFold": 43,
+      "controlsAboveFold": 11,
+      "controlsOnScreen": 60,
+      "textStyles": 10,
+      "textColors": 6,
+      "pageErrors": 0,
+      "finalPath": "/plan"
+    },
+    "/case/new": {
+      "wordsAboveFold": 48,
+      "controlsAboveFold": 9,
+      "controlsOnScreen": 16,
+      "textStyles": 6,
+      "textColors": 6,
+      "pageErrors": 0,
+      "finalPath": "/case/new"
+    },
+    "/case/{id}": {
+      "wordsAboveFold": 80,
+      "controlsAboveFold": 4,
+      "controlsOnScreen": 88,
+      "textStyles": 5,
+      "textColors": 4,
+      "pageErrors": 0,
+      "finalPath": "/case/case-1797136649840"
+    },
+    "/case-plan?id={id}": {
+      "wordsAboveFold": 143,
+      "controlsAboveFold": 2,
+      "controlsOnScreen": 78,
+      "textStyles": 6,
+      "textColors": 3,
+      "pageErrors": 0,
+      "finalPath": "/case-plan"
+    },
+    "/paste-plan": {
+      "wordsAboveFold": 130,
+      "controlsAboveFold": 3,
+      "controlsOnScreen": 5,
+      "textStyles": 5,
+      "textColors": 4,
+      "pageErrors": 0,
+      "finalPath": "/paste-plan"
+    },
+    "/pre-chart": {
+      "wordsAboveFold": 45,
+      "controlsAboveFold": 4,
+      "controlsOnScreen": 4,
+      "textStyles": 5,
+      "textColors": 4,
+      "pageErrors": 0,
+      "finalPath": "/pre-chart"
+    },
+    "/board": {
+      "wordsAboveFold": 71,
+      "controlsAboveFold": 6,
+      "controlsOnScreen": 6,
+      "textStyles": 5,
+      "textColors": 4,
+      "pageErrors": 0,
+      "finalPath": "/board"
+    },
+    "/or": {
+      "wordsAboveFold": 68,
+      "controlsAboveFold": 12,
+      "controlsOnScreen": 105,
+      "textStyles": 8,
+      "textColors": 4,
+      "pageErrors": 0,
+      "finalPath": "/or"
+    },
+    "/or/tools": {
+      "wordsAboveFold": 40,
+      "controlsAboveFold": 17,
+      "controlsOnScreen": 58,
+      "textStyles": 8,
+      "textColors": 3,
+      "pageErrors": 0,
+      "finalPath": "/or/tools"
+    },
+    "/or/block-checklist": {
+      "wordsAboveFold": 48,
+      "controlsAboveFold": 10,
+      "controlsOnScreen": 72,
+      "textStyles": 8,
+      "textColors": 4,
+      "pageErrors": 0,
+      "finalPath": "/or/block-checklist"
+    },
+    "/or/crisis/malignant-hyperthermia": {
+      "wordsAboveFold": 55,
+      "controlsAboveFold": 6,
+      "controlsOnScreen": 13,
+      "textStyles": 7,
+      "textColors": 4,
+      "pageErrors": 0,
+      "finalPath": "/or/crisis/malignant-hyperthermia"
+    },
+    "/log": {
+      "wordsAboveFold": 76,
+      "controlsAboveFold": 8,
+      "controlsOnScreen": 57,
+      "textStyles": 7,
+      "textColors": 4,
+      "pageErrors": 0,
+      "finalPath": "/log"
+    },
+    "/log/new-case": {
+      "wordsAboveFold": 52,
+      "controlsAboveFold": 15,
+      "controlsOnScreen": 26,
+      "textStyles": 5,
+      "textColors": 4,
+      "pageErrors": 0,
+      "finalPath": "/log/new-case"
+    },
+    "/log/rotations": {
+      "wordsAboveFold": 69,
+      "controlsAboveFold": 9,
+      "controlsOnScreen": 16,
+      "textStyles": 7,
+      "textColors": 5,
+      "pageErrors": 0,
+      "finalPath": "/log/rotations"
+    },
+    "/file/{log}": {
+      "wordsAboveFold": 46,
+      "controlsAboveFold": 4,
+      "controlsOnScreen": 12,
+      "textStyles": 5,
+      "textColors": 3,
+      "pageErrors": 0,
+      "finalPath": "/file/G-BN46Y"
+    },
+    "/weekly-review": {
+      "wordsAboveFold": 61,
+      "controlsAboveFold": 4,
+      "controlsOnScreen": 6,
+      "textStyles": 6,
+      "textColors": 4,
+      "pageErrors": 0,
+      "finalPath": "/weekly-review"
+    },
+    "/library": {
+      "wordsAboveFold": 33,
+      "controlsAboveFold": 17,
+      "controlsOnScreen": 58,
+      "textStyles": 8,
+      "textColors": 3,
+      "pageErrors": 0,
+      "finalPath": "/library"
+    },
+    "/library/setup-lap-chole": {
+      "wordsAboveFold": 36,
+      "controlsAboveFold": 6,
+      "controlsOnScreen": 37,
+      "textStyles": 7,
+      "textColors": 3,
+      "pageErrors": 0,
+      "finalPath": "/library/setup-lap-chole"
+    },
+    "/library/drug-1": {
+      "wordsAboveFold": 48,
+      "controlsAboveFold": 4,
+      "controlsOnScreen": 17,
+      "textStyles": 9,
+      "textColors": 4,
+      "pageErrors": 0,
+      "finalPath": "/library/drug-1"
+    },
+    "/library/block-interscalene": {
+      "wordsAboveFold": 36,
+      "controlsAboveFold": 10,
+      "controlsOnScreen": 21,
+      "textStyles": 6,
+      "textColors": 4,
+      "pageErrors": 0,
+      "finalPath": "/library/block-interscalene"
+    },
+    "/tool/apfel": {
+      "wordsAboveFold": 53,
+      "controlsAboveFold": 10,
+      "controlsOnScreen": 14,
+      "textStyles": 4,
+      "textColors": 2,
+      "pageErrors": 0,
+      "finalPath": "/tool/apfel"
+    },
+    "/my-checklists": {
+      "wordsAboveFold": 81,
+      "controlsAboveFold": 2,
+      "controlsOnScreen": 5,
+      "textStyles": 7,
+      "textColors": 3,
+      "pageErrors": 0,
+      "finalPath": "/my-checklists"
+    },
+    "/account": {
+      "wordsAboveFold": 19,
+      "controlsAboveFold": 2,
+      "controlsOnScreen": 2,
+      "textStyles": 3,
+      "textColors": 3,
+      "pageErrors": 0,
+      "finalPath": "/account"
+    },
+    "/catalogue": {
+      "wordsAboveFold": 50,
+      "controlsAboveFold": 2,
+      "controlsOnScreen": 30,
+      "textStyles": 13,
+      "textColors": 3,
+      "pageErrors": 0,
+      "finalPath": "/catalogue"
+    },
+    "/appstore/calculators": {
+      "wordsAboveFold": 33,
+      "controlsAboveFold": 13,
+      "controlsOnScreen": 13,
+      "textStyles": 8,
+      "textColors": 6,
+      "pageErrors": 0,
+      "finalPath": "/appstore/calculators"
+    },
+    "/appstore/pediatric": {
+      "wordsAboveFold": 36,
+      "controlsAboveFold": 6,
+      "controlsOnScreen": 6,
+      "textStyles": 10,
+      "textColors": 4,
+      "pageErrors": 0,
+      "finalPath": "/appstore/pediatric"
+    },
+    "/appstore/airway": {
+      "wordsAboveFold": 59,
+      "controlsAboveFold": 12,
+      "controlsOnScreen": 16,
+      "textStyles": 10,
+      "textColors": 6,
+      "pageErrors": 0,
+      "finalPath": "/appstore/airway"
+    },
+    "/appstore/references": {
+      "wordsAboveFold": 50,
+      "controlsAboveFold": 9,
+      "controlsOnScreen": 72,
+      "textStyles": 8,
+      "textColors": 6,
+      "pageErrors": 0,
+      "finalPath": "/appstore/references"
+    },
+    "/appstore/crisis": {
+      "wordsAboveFold": 41,
+      "controlsAboveFold": 5,
+      "controlsOnScreen": 13,
+      "textStyles": 7,
+      "textColors": 4,
+      "pageErrors": 0,
+      "finalPath": "/appstore/crisis"
+    },
+    "/appstore/crisis/malignant-hyperthermia": {
+      "wordsAboveFold": 60,
+      "controlsAboveFold": 3,
+      "controlsOnScreen": 11,
+      "textStyles": 11,
+      "textColors": 5,
+      "pageErrors": 0,
+      "finalPath": "/appstore/crisis/malignant-hyperthermia"
+    },
+    "/today (AX5)": {
+      "wordsAboveFold": 10,
+      "controlsAboveFold": 5,
+      "controlsOnScreen": 26,
+      "textStyles": 3,
+      "textColors": 3,
+      "pageErrors": 0,
+      "finalPath": "/today"
+    },
+    "/plan (AX5)": {
+      "wordsAboveFold": 17,
+      "controlsAboveFold": 6,
+      "controlsOnScreen": 60,
+      "textStyles": 5,
+      "textColors": 4,
+      "pageErrors": 0,
+      "finalPath": "/plan"
+    },
+    "/case/{id} (AX5)": {
+      "wordsAboveFold": 12,
+      "controlsAboveFold": 2,
+      "controlsOnScreen": 88,
+      "textStyles": 4,
+      "textColors": 3,
+      "pageErrors": 0,
+      "finalPath": "/case/case-1797136649840"
+    },
+    "/log (AX5)": {
+      "wordsAboveFold": 20,
+      "controlsAboveFold": 5,
+      "controlsOnScreen": 57,
+      "textStyles": 4,
+      "textColors": 3,
+      "pageErrors": 0,
+      "finalPath": "/log"
+    },
+    "/library (AX5)": {
+      "wordsAboveFold": 15,
+      "controlsAboveFold": 6,
+      "controlsOnScreen": 58,
+      "textStyles": 4,
+      "textColors": 3,
+      "pageErrors": 0,
+      "finalPath": "/library"
+    }
+  },
+  "shots": [
+    {
+      "file": "first-launch__se__light.png",
+      "label": "first launch (clean phone) se light"
+    },
+    {
+      "file": "today__se__light.png",
+      "label": "/today se light"
+    },
+    {
+      "file": "today-about__se__light.png",
+      "label": "/today/about se light"
+    },
+    {
+      "file": "today-airway-assessment__se__light.png",
+      "label": "/today/airway-assessment se light"
+    },
+    {
+      "file": "today-pediatric-setup__se__light.png",
+      "label": "/today/pediatric-setup se light"
+    },
+    {
+      "file": "today-preflight__se__light.png",
+      "label": "/today/preflight se light"
+    },
+    {
+      "file": "plan__se__light.png",
+      "label": "/plan se light"
+    },
+    {
+      "file": "case-new__se__light.png",
+      "label": "/case/new se light"
+    },
+    {
+      "file": "case-id__se__light.png",
+      "label": "/case/:id se light"
+    },
+    {
+      "file": "id__se__light.png",
+      "label": "/case-plan?id=:id se light"
+    },
+    {
+      "file": "paste-plan__se__light.png",
+      "label": "/paste-plan se light"
+    },
+    {
+      "file": "pre-chart__se__light.png",
+      "label": "/pre-chart se light"
+    },
+    {
+      "file": "board__se__light.png",
+      "label": "/board se light"
+    },
+    {
+      "file": "or__se__light.png",
+      "label": "/or se light"
+    },
+    {
+      "file": "or-tools__se__light.png",
+      "label": "/or/tools se light"
+    },
+    {
+      "file": "or-block-checklist__se__light.png",
+      "label": "/or/block-checklist se light"
+    },
+    {
+      "file": "or-crisis-malignant-hyperthermia__se__light.png",
+      "label": "/or/crisis/malignant-hyperthermia se light"
+    },
+    {
+      "file": "log__se__light.png",
+      "label": "/log se light"
+    },
+    {
+      "file": "log-new-case__se__light.png",
+      "label": "/log/new-case se light"
+    },
+    {
+      "file": "log-rotations__se__light.png",
+      "label": "/log/rotations se light"
+    },
+    {
+      "file": "file-id__se__light.png",
+      "label": "/file/:id se light"
+    },
+    {
+      "file": "weekly-review__se__light.png",
+      "label": "/weekly-review se light"
+    },
+    {
+      "file": "library__se__light.png",
+      "label": "/library se light"
+    },
+    {
+      "file": "library-setup-lap-chole__se__light.png",
+      "label": "/library/setup-lap-chole se light"
+    },
+    {
+      "file": "library-drug-1__se__light.png",
+      "label": "/library/drug-1 se light"
+    },
+    {
+      "file": "library-block-interscalene__se__light.png",
+      "label": "/library/block-interscalene se light"
+    },
+    {
+      "file": "tool-apfel__se__light.png",
+      "label": "/tool/apfel se light"
+    },
+    {
+      "file": "my-checklists__se__light.png",
+      "label": "/my-checklists se light"
+    },
+    {
+      "file": "account__se__light.png",
+      "label": "/account se light"
+    },
+    {
+      "file": "catalogue__se__light.png",
+      "label": "/catalogue se light"
+    },
+    {
+      "file": "appstore-calculators__se__light.png",
+      "label": "/appstore/calculators se light"
+    },
+    {
+      "file": "appstore-pediatric__se__light.png",
+      "label": "/appstore/pediatric se light"
+    },
+    {
+      "file": "appstore-airway__se__light.png",
+      "label": "/appstore/airway se light"
+    },
+    {
+      "file": "appstore-references__se__light.png",
+      "label": "/appstore/references se light"
+    },
+    {
+      "file": "appstore-crisis__se__light.png",
+      "label": "/appstore/crisis se light"
+    },
+    {
+      "file": "appstore-crisis-malignant-hyperthermia__se__light.png",
+      "label": "/appstore/crisis/malignant-hyperthermia se light"
+    },
+    {
+      "file": "today__promax__light.png",
+      "label": "/today promax light"
+    },
+    {
+      "file": "today-about__promax__light.png",
+      "label": "/today/about promax light"
+    },
+    {
+      "file": "today-airway-assessment__promax__light.png",
+      "label": "/today/airway-assessment promax light"
+    },
+    {
+      "file": "today-pediatric-setup__promax__light.png",
+      "label": "/today/pediatric-setup promax light"
+    },
+    {
+      "file": "today-preflight__promax__light.png",
+      "label": "/today/preflight promax light"
+    },
+    {
+      "file": "plan__promax__light.png",
+      "label": "/plan promax light"
+    },
+    {
+      "file": "case-new__promax__light.png",
+      "label": "/case/new promax light"
+    },
+    {
+      "file": "case-id__promax__light.png",
+      "label": "/case/:id promax light"
+    },
+    {
+      "file": "id__promax__light.png",
+      "label": "/case-plan?id=:id promax light"
+    },
+    {
+      "file": "paste-plan__promax__light.png",
+      "label": "/paste-plan promax light"
+    },
+    {
+      "file": "pre-chart__promax__light.png",
+      "label": "/pre-chart promax light"
+    },
+    {
+      "file": "board__promax__light.png",
+      "label": "/board promax light"
+    },
+    {
+      "file": "or__promax__light.png",
+      "label": "/or promax light"
+    },
+    {
+      "file": "or-tools__promax__light.png",
+      "label": "/or/tools promax light"
+    },
+    {
+      "file": "or-block-checklist__promax__light.png",
+      "label": "/or/block-checklist promax light"
+    },
+    {
+      "file": "or-crisis-malignant-hyperthermia__promax__light.png",
+      "label": "/or/crisis/malignant-hyperthermia promax light"
+    },
+    {
+      "file": "log__promax__light.png",
+      "label": "/log promax light"
+    },
+    {
+      "file": "log-new-case__promax__light.png",
+      "label": "/log/new-case promax light"
+    },
+    {
+      "file": "log-rotations__promax__light.png",
+      "label": "/log/rotations promax light"
+    },
+    {
+      "file": "file-id__promax__light.png",
+      "label": "/file/:id promax light"
+    },
+    {
+      "file": "weekly-review__promax__light.png",
+      "label": "/weekly-review promax light"
+    },
+    {
+      "file": "library__promax__light.png",
+      "label": "/library promax light"
+    },
+    {
+      "file": "library-setup-lap-chole__promax__light.png",
+      "label": "/library/setup-lap-chole promax light"
+    },
+    {
+      "file": "library-drug-1__promax__light.png",
+      "label": "/library/drug-1 promax light"
+    },
+    {
+      "file": "library-block-interscalene__promax__light.png",
+      "label": "/library/block-interscalene promax light"
+    },
+    {
+      "file": "tool-apfel__promax__light.png",
+      "label": "/tool/apfel promax light"
+    },
+    {
+      "file": "my-checklists__promax__light.png",
+      "label": "/my-checklists promax light"
+    },
+    {
+      "file": "account__promax__light.png",
+      "label": "/account promax light"
+    },
+    {
+      "file": "catalogue__promax__light.png",
+      "label": "/catalogue promax light"
+    },
+    {
+      "file": "appstore-calculators__promax__light.png",
+      "label": "/appstore/calculators promax light"
+    },
+    {
+      "file": "appstore-pediatric__promax__light.png",
+      "label": "/appstore/pediatric promax light"
+    },
+    {
+      "file": "appstore-airway__promax__light.png",
+      "label": "/appstore/airway promax light"
+    },
+    {
+      "file": "appstore-references__promax__light.png",
+      "label": "/appstore/references promax light"
+    },
+    {
+      "file": "appstore-crisis__promax__light.png",
+      "label": "/appstore/crisis promax light"
+    },
+    {
+      "file": "appstore-crisis-malignant-hyperthermia__promax__light.png",
+      "label": "/appstore/crisis/malignant-hyperthermia promax light"
+    },
+    {
+      "file": "today__se__dark.png",
+      "label": "/today se dark"
+    },
+    {
+      "file": "today-about__se__dark.png",
+      "label": "/today/about se dark"
+    },
+    {
+      "file": "today-airway-assessment__se__dark.png",
+      "label": "/today/airway-assessment se dark"
+    },
+    {
+      "file": "today-pediatric-setup__se__dark.png",
+      "label": "/today/pediatric-setup se dark"
+    },
+    {
+      "file": "today-preflight__se__dark.png",
+      "label": "/today/preflight se dark"
+    },
+    {
+      "file": "plan__se__dark.png",
+      "label": "/plan se dark"
+    },
+    {
+      "file": "case-new__se__dark.png",
+      "label": "/case/new se dark"
+    },
+    {
+      "file": "case-id__se__dark.png",
+      "label": "/case/:id se dark"
+    },
+    {
+      "file": "id__se__dark.png",
+      "label": "/case-plan?id=:id se dark"
+    },
+    {
+      "file": "paste-plan__se__dark.png",
+      "label": "/paste-plan se dark"
+    },
+    {
+      "file": "pre-chart__se__dark.png",
+      "label": "/pre-chart se dark"
+    },
+    {
+      "file": "board__se__dark.png",
+      "label": "/board se dark"
+    },
+    {
+      "file": "or__se__dark.png",
+      "label": "/or se dark"
+    },
+    {
+      "file": "or-tools__se__dark.png",
+      "label": "/or/tools se dark"
+    },
+    {
+      "file": "or-block-checklist__se__dark.png",
+      "label": "/or/block-checklist se dark"
+    },
+    {
+      "file": "or-crisis-malignant-hyperthermia__se__dark.png",
+      "label": "/or/crisis/malignant-hyperthermia se dark"
+    },
+    {
+      "file": "log__se__dark.png",
+      "label": "/log se dark"
+    },
+    {
+      "file": "log-new-case__se__dark.png",
+      "label": "/log/new-case se dark"
+    },
+    {
+      "file": "log-rotations__se__dark.png",
+      "label": "/log/rotations se dark"
+    },
+    {
+      "file": "file-id__se__dark.png",
+      "label": "/file/:id se dark"
+    },
+    {
+      "file": "weekly-review__se__dark.png",
+      "label": "/weekly-review se dark"
+    },
+    {
+      "file": "library__se__dark.png",
+      "label": "/library se dark"
+    },
+    {
+      "file": "library-setup-lap-chole__se__dark.png",
+      "label": "/library/setup-lap-chole se dark"
+    },
+    {
+      "file": "library-drug-1__se__dark.png",
+      "label": "/library/drug-1 se dark"
+    },
+    {
+      "file": "library-block-interscalene__se__dark.png",
+      "label": "/library/block-interscalene se dark"
+    },
+    {
+      "file": "tool-apfel__se__dark.png",
+      "label": "/tool/apfel se dark"
+    },
+    {
+      "file": "my-checklists__se__dark.png",
+      "label": "/my-checklists se dark"
+    },
+    {
+      "file": "account__se__dark.png",
+      "label": "/account se dark"
+    },
+    {
+      "file": "catalogue__se__dark.png",
+      "label": "/catalogue se dark"
+    },
+    {
+      "file": "appstore-calculators__se__dark.png",
+      "label": "/appstore/calculators se dark"
+    },
+    {
+      "file": "appstore-pediatric__se__dark.png",
+      "label": "/appstore/pediatric se dark"
+    },
+    {
+      "file": "appstore-airway__se__dark.png",
+      "label": "/appstore/airway se dark"
+    },
+    {
+      "file": "appstore-references__se__dark.png",
+      "label": "/appstore/references se dark"
+    },
+    {
+      "file": "appstore-crisis__se__dark.png",
+      "label": "/appstore/crisis se dark"
+    },
+    {
+      "file": "appstore-crisis-malignant-hyperthermia__se__dark.png",
+      "label": "/appstore/crisis/malignant-hyperthermia se dark"
+    },
+    {
+      "file": "today__promax__dark.png",
+      "label": "/today promax dark"
+    },
+    {
+      "file": "today-about__promax__dark.png",
+      "label": "/today/about promax dark"
+    },
+    {
+      "file": "today-airway-assessment__promax__dark.png",
+      "label": "/today/airway-assessment promax dark"
+    },
+    {
+      "file": "today-pediatric-setup__promax__dark.png",
+      "label": "/today/pediatric-setup promax dark"
+    },
+    {
+      "file": "today-preflight__promax__dark.png",
+      "label": "/today/preflight promax dark"
+    },
+    {
+      "file": "plan__promax__dark.png",
+      "label": "/plan promax dark"
+    },
+    {
+      "file": "case-new__promax__dark.png",
+      "label": "/case/new promax dark"
+    },
+    {
+      "file": "case-id__promax__dark.png",
+      "label": "/case/:id promax dark"
+    },
+    {
+      "file": "id__promax__dark.png",
+      "label": "/case-plan?id=:id promax dark"
+    },
+    {
+      "file": "paste-plan__promax__dark.png",
+      "label": "/paste-plan promax dark"
+    },
+    {
+      "file": "pre-chart__promax__dark.png",
+      "label": "/pre-chart promax dark"
+    },
+    {
+      "file": "board__promax__dark.png",
+      "label": "/board promax dark"
+    },
+    {
+      "file": "or__promax__dark.png",
+      "label": "/or promax dark"
+    },
+    {
+      "file": "or-tools__promax__dark.png",
+      "label": "/or/tools promax dark"
+    },
+    {
+      "file": "or-block-checklist__promax__dark.png",
+      "label": "/or/block-checklist promax dark"
+    },
+    {
+      "file": "or-crisis-malignant-hyperthermia__promax__dark.png",
+      "label": "/or/crisis/malignant-hyperthermia promax dark"
+    },
+    {
+      "file": "log__promax__dark.png",
+      "label": "/log promax dark"
+    },
+    {
+      "file": "log-new-case__promax__dark.png",
+      "label": "/log/new-case promax dark"
+    },
+    {
+      "file": "log-rotations__promax__dark.png",
+      "label": "/log/rotations promax dark"
+    },
+    {
+      "file": "file-id__promax__dark.png",
+      "label": "/file/:id promax dark"
+    },
+    {
+      "file": "weekly-review__promax__dark.png",
+      "label": "/weekly-review promax dark"
+    },
+    {
+      "file": "library__promax__dark.png",
+      "label": "/library promax dark"
+    },
+    {
+      "file": "library-setup-lap-chole__promax__dark.png",
+      "label": "/library/setup-lap-chole promax dark"
+    },
+    {
+      "file": "library-drug-1__promax__dark.png",
+      "label": "/library/drug-1 promax dark"
+    },
+    {
+      "file": "library-block-interscalene__promax__dark.png",
+      "label": "/library/block-interscalene promax dark"
+    },
+    {
+      "file": "tool-apfel__promax__dark.png",
+      "label": "/tool/apfel promax dark"
+    },
+    {
+      "file": "my-checklists__promax__dark.png",
+      "label": "/my-checklists promax dark"
+    },
+    {
+      "file": "account__promax__dark.png",
+      "label": "/account promax dark"
+    },
+    {
+      "file": "catalogue__promax__dark.png",
+      "label": "/catalogue promax dark"
+    },
+    {
+      "file": "appstore-calculators__promax__dark.png",
+      "label": "/appstore/calculators promax dark"
+    },
+    {
+      "file": "appstore-pediatric__promax__dark.png",
+      "label": "/appstore/pediatric promax dark"
+    },
+    {
+      "file": "appstore-airway__promax__dark.png",
+      "label": "/appstore/airway promax dark"
+    },
+    {
+      "file": "appstore-references__promax__dark.png",
+      "label": "/appstore/references promax dark"
+    },
+    {
+      "file": "appstore-crisis__promax__dark.png",
+      "label": "/appstore/crisis promax dark"
+    },
+    {
+      "file": "appstore-crisis-malignant-hyperthermia__promax__dark.png",
+      "label": "/appstore/crisis/malignant-hyperthermia promax dark"
+    },
+    {
+      "file": "today__se__light__ax5.png",
+      "label": "/today se light AX5"
+    },
+    {
+      "file": "plan__se__light__ax5.png",
+      "label": "/plan se light AX5"
+    },
+    {
+      "file": "case-id__se__light__ax5.png",
+      "label": "/case/:id se light AX5"
+    },
+    {
+      "file": "log__se__light__ax5.png",
+      "label": "/log se light AX5"
+    },
+    {
+      "file": "library__se__light__ax5.png",
+      "label": "/library se light AX5"
+    },
+    {
+      "file": "today__promax__light__ax5.png",
+      "label": "/today promax light AX5"
+    },
+    {
+      "file": "plan__promax__light__ax5.png",
+      "label": "/plan promax light AX5"
+    },
+    {
+      "file": "case-id__promax__light__ax5.png",
+      "label": "/case/:id promax light AX5"
+    },
+    {
+      "file": "log__promax__light__ax5.png",
+      "label": "/log promax light AX5"
+    },
+    {
+      "file": "library__promax__light__ax5.png",
+      "label": "/library promax light AX5"
+    }
+  ]
+}
