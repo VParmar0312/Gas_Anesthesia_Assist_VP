@@ -15,7 +15,12 @@ import {
 } from "../content/caseWorkspace";
 import { parseBoard, planFromLines } from "../content/acgme/board";
 import { caseRoomChecklist } from "../content/caseRoom";
-import { caseCalculatorLinks, casePrep } from "../content/casePrep";
+import {
+  caseCalculatorLinks,
+  casePrep,
+  prepSummary,
+} from "../content/casePrep";
+import { readFileSync } from "node:fs";
 import type { AttendingPrefs } from "../content/attendingPrefs";
 
 const now = new Date("2026-12-11T12:00:00Z");
@@ -74,6 +79,7 @@ test("E-30: the checklist line counts what is done and names the next open item"
   c.checklist = c.checklist.map((i) => ({ ...i, done: true }));
   assert.deepEqual(line(c, "checklist"), {
     id: "checklist",
+    label: "checklist",
     done: true,
     text: `Checklist: all ${n} done.`,
   });
@@ -87,6 +93,7 @@ test("E-30: the attending line appears only for an attending with saved preferen
   let c = withPlan(plan, "dr. okafor");
   assert.deepEqual(line(c, "attending", prefs), {
     id: "attending",
+    label: "Dr. Okafor's preferences",
     done: false,
     text: "Dr. Okafor's preferences: 2 saved items, not added yet.",
   });
@@ -130,4 +137,45 @@ test("E-30: open questions from the plan are counted and leave the list when ans
   );
   const answered = answerAsk(c, "asa", "3", now);
   assert.equal(line(answered, "questions"), undefined);
+});
+
+test("S-004: the closed line names what is left in a few words, and says so when nothing is", () => {
+  const c = withPlan("", "Dr. Okafor");
+  const lines = casePrep(c, prefs);
+  const left = lines.filter((l) => !l.done);
+  assert.equal(
+    prepSummary(lines),
+    `To do: ${left.map((l) => l.label).join(", ")}`,
+  );
+  assert.match(
+    prepSummary(lines),
+    /^To do: checklist, room setup, Dr\. Okafor's preferences/,
+  );
+  // Short enough for one or two lines at the top of the page: at most three words a label.
+  for (const l of casePrep(withPlan(plan, "Dr. Okafor"), prefs))
+    assert.ok(l.label.split(" ").length <= 3, l.label);
+  assert.equal(
+    prepSummary(lines.map((l) => ({ ...l, done: true }))),
+    "Everything here is done",
+  );
+});
+
+test("S-004: the case page keeps the full prep lines and the add buttons under the summary, none of them a primary button", () => {
+  const src = readFileSync("features/CaseWorkspace.tsx", "utf8");
+  const prep = src.slice(
+    src.indexOf("<CasePrep"),
+    src.indexOf("<Heading>{`Checklist"),
+  );
+  for (const title of [
+    "preferences (",
+    "Add the airway plan (Plans A–D)",
+    "Add room setup (MS MAIDS)",
+  ])
+    assert.ok(prep.includes(title), title);
+  assert.equal(
+    prep.split("<AsyncButton").length - 1,
+    (prep.match(/<AsyncButton\s+subtle\n/g) ?? []).length,
+  );
+  assert.match(src, /\{prepSummary\(lines\)\}/);
+  assert.match(src, /`\$\{l\.done \? "✓ Done" : "○ To do"\} · \$\{l\.text\}`/);
 });

@@ -54,6 +54,8 @@ export type PrepId =
 
 export interface PrepLine {
   id: PrepId;
+  /** S-004: two or three words for the closed summary at the top of the case page. */
+  label: string;
   text: string;
   done: boolean;
 }
@@ -67,6 +69,7 @@ export function casePrep(c: GasCase, prefs: AttendingPrefs[]): PrepLine[] {
   const { done, total: n, next } = checklistProgress(c.checklist);
   out.push({
     id: "checklist",
+    label: "checklist",
     done: n > 0 && done === n,
     text: !n
       ? "Checklist: nothing yet. Add a plan, a checklist of yours or the room setup."
@@ -77,6 +80,7 @@ export function casePrep(c: GasCase, prefs: AttendingPrefs[]): PrepLine[] {
   const room = c.checklist.filter((i) => i.source === ROOM_SOURCE);
   out.push({
     id: "room",
+    label: "room setup",
     done: room.length > 0,
     text: room.length
       ? `Room setup (MS MAIDS): on the checklist, ${room.filter((i) => i.done).length} of ${room.length} done.`
@@ -90,6 +94,7 @@ export function casePrep(c: GasCase, prefs: AttendingPrefs[]): PrepLine[] {
     );
     out.push({
       id: "attending",
+      label: `${theirs.name}'s preferences`,
       done: added,
       text: added
         ? `${theirs.name}'s preferences: on the checklist.`
@@ -100,6 +105,7 @@ export function casePrep(c: GasCase, prefs: AttendingPrefs[]): PrepLine[] {
   if (asks.length)
     out.push({
       id: "questions",
+      label: "questions",
       done: false,
       text: `Questions from the plan: ${plural(asks.length, "to answer")}.`,
     });
@@ -108,6 +114,7 @@ export function casePrep(c: GasCase, prefs: AttendingPrefs[]): PrepLine[] {
     const open = scores.filter((s) => s.missing.length);
     out.push({
       id: "scores",
+      label: "risk scores",
       done: open.length === 0,
       text: open.length
         ? `Risk scores: ${open.map((s) => `${s.title} (${plural(s.missing.length, "answer")} to ask)`).join(", ")}.`
@@ -118,16 +125,24 @@ export function casePrep(c: GasCase, prefs: AttendingPrefs[]): PrepLine[] {
   if (links.length)
     out.push({
       id: "calculators",
+      label: "calculators",
       done: true,
       text: `Calculators: ${plural(links.length, "opens", "open")} with the case's values, listed under Calculators for this case.`,
     });
   const missing = owed(c);
   out.push({
     id: "acgme",
+    label: "ACGME log",
     done: missing.length === 0,
     text: missing.length
       ? `ACGME log still needs: ${missing.join(", ")}.`
       : "ACGME log: every required field is set.",
   });
   return out;
+}
+
+/** S-004: the one line the case page shows closed: what is still to do, by name. */
+export function prepSummary(lines: PrepLine[]): string {
+  const left = lines.filter((l) => !l.done).map((l) => l.label);
+  return left.length ? `To do: ${left.join(", ")}` : "Everything here is done";
 }

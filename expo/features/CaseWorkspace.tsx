@@ -12,7 +12,14 @@ import { useCurrentFilings } from "./filing/useCurrentFilings";
 import { caseMeasures, prefillFor } from "../content/caseSizing";
 import * as Clipboard from "expo-clipboard";
 import { boardAsa } from "../content/boardAsa";
-import { caseCalculatorLinks, casePrep } from "../content/casePrep";
+import {
+  caseCalculatorLinks,
+  casePrep,
+  prepSummary,
+  type PrepId,
+} from "../content/casePrep";
+import { Pressable, View } from "react-native";
+import { ChevronDown, ChevronUp } from "../components/ui/icons";
 import { planNote } from "../content/planNote";
 import {
   caseRiskScores,
@@ -29,6 +36,7 @@ import React, { useState } from "react";
 import { useRouter } from "expo-router";
 import {
   AsyncButton,
+  useTheme,
   Button,
   Choice,
   Field,
@@ -147,61 +155,76 @@ export function CaseBody({
   return (
     <>
       {note ? <Notice>{note}</Notice> : null}
-      <CasePrep c={c} prefs={prefs} />
-      {theirs && !prefsOnCase ? (
-        <AsyncButton
-          title={`Add ${theirs.name}'s preferences (${theirs.items.length})`}
-          action={async () => {
-            let n = 0;
-            await save((x) => {
-              const r = addAttendingPrefs(x, theirs, new Date());
-              n = r.added;
-              return r.case;
-            });
-            setNote(`Added ${n} from ${theirs.name}'s preferences.`);
-          }}
-        />
-      ) : null}
-      {!c.checklist.some((i) => i.source === AIRWAY_PLAN_SOURCE) ? (
-        <AsyncButton
-          title="Add the airway plan (Plans A–D)"
-          action={async () => {
-            let n = 0;
-            await save((x) => {
-              const r = addRoomChecklist(
-                x,
-                airwayPlanChecklist(),
-                new Date(),
-                "airway plan item",
-                " (Plans A–D)",
-              );
-              n = r.added;
-              return r.case;
-            });
-            setNote(`Added ${n} airway plan items, Plans A–D.`);
-          }}
-        />
-      ) : null}
-      {!c.checklist.some((i) => i.source === ROOM_SOURCE) ? (
-        <AsyncButton
-          title={`Add room setup (MS MAIDS)${
-            caseRoomTypes(c).length
-              ? `: general and ${caseRoomTypes(c)
-                  .map((r) => r.label.toLowerCase())
-                  .join(", ")}`
-              : ""
-          }`}
-          action={async () => {
-            let n = 0;
-            await save((x) => {
-              const r = addRoomChecklist(x, caseRoomChecklist(x), new Date());
-              n = r.added;
-              return r.case;
-            });
-            setNote(`Added ${n} room setup items, Machine to Special.`);
-          }}
-        />
-      ) : null}
+      <CasePrep
+        c={c}
+        prefs={prefs}
+        actions={{
+          attending:
+            theirs && !prefsOnCase ? (
+              <AsyncButton
+                subtle
+                title={`Add ${theirs.name}'s preferences (${theirs.items.length})`}
+                action={async () => {
+                  let n = 0;
+                  await save((x) => {
+                    const r = addAttendingPrefs(x, theirs, new Date());
+                    n = r.added;
+                    return r.case;
+                  });
+                  setNote(`Added ${n} from ${theirs.name}'s preferences.`);
+                }}
+              />
+            ) : null,
+          checklist: !c.checklist.some(
+            (i) => i.source === AIRWAY_PLAN_SOURCE,
+          ) ? (
+            <AsyncButton
+              subtle
+              title="Add the airway plan (Plans A–D)"
+              action={async () => {
+                let n = 0;
+                await save((x) => {
+                  const r = addRoomChecklist(
+                    x,
+                    airwayPlanChecklist(),
+                    new Date(),
+                    "airway plan item",
+                    " (Plans A–D)",
+                  );
+                  n = r.added;
+                  return r.case;
+                });
+                setNote(`Added ${n} airway plan items, Plans A–D.`);
+              }}
+            />
+          ) : null,
+          room: !c.checklist.some((i) => i.source === ROOM_SOURCE) ? (
+            <AsyncButton
+              subtle
+              title={`Add room setup (MS MAIDS)${
+                caseRoomTypes(c).length
+                  ? `: general and ${caseRoomTypes(c)
+                      .map((r) => r.label.toLowerCase())
+                      .join(", ")}`
+                  : ""
+              }`}
+              action={async () => {
+                let n = 0;
+                await save((x) => {
+                  const r = addRoomChecklist(
+                    x,
+                    caseRoomChecklist(x),
+                    new Date(),
+                  );
+                  n = r.added;
+                  return r.case;
+                });
+                setNote(`Added ${n} room setup items, Machine to Special.`);
+              }}
+            />
+          ) : null,
+        }}
+      />
       <Heading>{`Checklist (${progress.done}/${progress.total})`}</Heading>
       {c.checklist.length ? null : (
         <Txt muted>
@@ -352,19 +375,56 @@ export function CaseBody({
  * E-30 (D-22): what is ready and what is left before the case, one line per part, from what is on the case now. Each
  * line says "Done" or "To do" in words, not by colour alone (B-10).
  */
-function CasePrep({ c, prefs }: { c: GasCase; prefs: AttendingPrefs[] }) {
+/**
+ * S-004 step 3: the top of the case page is one line naming what is left; the full lines, and the buttons that
+ * add the room set-up, airway plan and attending preferences, open under it.
+ */
+function CasePrep({
+  c,
+  prefs,
+  actions,
+}: {
+  c: GasCase;
+  prefs: AttendingPrefs[];
+  actions: Partial<Record<PrepId, React.ReactNode>>;
+}) {
+  const t = useTheme();
+  const [open, setOpen] = useState(false);
   const lines = casePrep(c, prefs);
   const left = lines.filter((l) => !l.done).length;
+  const Chevron = open ? ChevronUp : ChevronDown;
   return (
     <>
       <Heading>
-        {left ? `Before the case (${left} to do)` : "Before the case: ready"}
+        {left ? `Getting ready (${left} to do)` : "Getting ready: all set"}
       </Heading>
-      {lines.map((l) => (
-        <Txt key={l.id} size={15} muted={l.done}>
-          {`${l.done ? "✓ Done" : "○ To do"} · ${l.text}`}
-        </Txt>
-      ))}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        aria-expanded={open}
+        onPress={() => setOpen(!open)}
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 8,
+          minHeight: 48,
+        }}
+      >
+        <View style={{ flex: 1 }}>
+          <Txt size={15}>{prepSummary(lines)}</Txt>
+        </View>
+        <Chevron size={18} color={t.muted} strokeWidth={2} />
+      </Pressable>
+      {open
+        ? lines.map((l) => (
+            <React.Fragment key={l.id}>
+              <Txt size={15} muted={l.done}>
+                {`${l.done ? "✓ Done" : "○ To do"} · ${l.text}`}
+              </Txt>
+              {actions[l.id] ?? null}
+            </React.Fragment>
+          ))
+        : null}
     </>
   );
 }
