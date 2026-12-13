@@ -307,3 +307,16 @@ test("Z-03 log questions: a malformed label or date is a fault to show, not a qu
   assert.equal(unaskable(c).length, 2);
   assert.equal(readyToLog(c), false);
 });
+
+test("S-025: a hospital name is a site, not an identifier; patient wording is refused", () => {
+  const c = gas({ attending: "", site: "" });
+  assert.equal(
+    answerLogQuestion(c, "site", ["St. Mary's Hospital"], now).draft.site,
+    "St. Mary's Hospital",
+  );
+  assert.equal(answerLogQuestion(c, "attending", ["John Doe 45M"], now), c);
+  assert.equal(
+    answerLogQuestion(c, "attending", ["Dr Smith"], now).draft.attending,
+    "Dr Smith",
+  );
+});

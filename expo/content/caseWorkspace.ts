@@ -18,7 +18,11 @@ import { CaseChecklist } from "./caseChecklists";
 import { MyChecklist } from "./myChecklists";
 import { AttendingPrefs } from "./attendingPrefs";
 import { ParsedPlan } from "./acgme/parsePlan";
-import { buildRecord, isBuildRecord, type BuildRecord } from "./ai/resultDetails";
+import {
+  buildRecord,
+  isBuildRecord,
+  type BuildRecord,
+} from "./ai/resultDetails";
 import type { MergedBuild } from "./ai/caseBuild";
 import { type BuildOutcome, outcomeNote } from "./ai/caseBuildCall";
 import { deidentify, Finding } from "../utils/deidentify";
@@ -290,7 +294,12 @@ export function deriveStatus(c: GasCase): CaseStatus {
 /** Capnolog's "To finish": what the ACGME draft still needs, in words. */
 export function owed(c: GasCase): string[] {
   const p = caseProblems(c.draft);
-  return [...p, ...openRequiredAsks(c).filter((x) => !p.includes(x))];
+  // S-024: ASA exists only on a procedure case, and answerAsk refuses it elsewhere; an open ASA question on a pain
+  // case must not keep the case owed forever.
+  const asks = openRequiredAsks(c).filter(
+    (x) => x !== "ASA class" || c.draft.kind === "procedure",
+  );
+  return [...p, ...asks.filter((x) => !p.includes(x))];
 }
 
 function isBuildPending(p: unknown): p is BuildPending {
@@ -338,7 +347,8 @@ export function isGasCases(v: unknown): v is GasCase[] {
                 Array.isArray(a.options) &&
                 a.options.every((o) => typeof o === "string"),
             ))) &&
-        (c.builds === undefined || (Array.isArray(c.builds) && c.builds.every(isBuildRecord))) &&
+        (c.builds === undefined ||
+          (Array.isArray(c.builds) && c.builds.every(isBuildRecord))) &&
         (c.buildPending === undefined || isBuildPending(c.buildPending)) &&
         Array.isArray(c.checklist) &&
         c.checklist.every(
@@ -1230,10 +1240,15 @@ export const PENDING_MAX_DAYS = 7;
 /** Retire ineligible work before the next send. Keep a reason beside the original waiting notice. */
 export function retireBuild(c: GasCase, now: Date): GasCase {
   if (!c.buildPending) return c;
-  const next = event(c, {
-    input: c.buildPending.input,
-    added: "The request for suggestions has closed. Your saved plan stays on this phone.",
-  }, now);
+  const next = event(
+    c,
+    {
+      input: c.buildPending.input,
+      added:
+        "The request for suggestions has closed. Your saved plan stays on this phone.",
+    },
+    now,
+  );
   delete next.buildPending;
   return next;
 }

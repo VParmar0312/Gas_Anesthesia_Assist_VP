@@ -94,6 +94,7 @@ import { editCaseFields, saveToLog } from "../services/workspaceLog";
 import {
   owedAfter,
   typedPatch,
+  typedProblem,
   typedValue,
   type TypedKey,
 } from "../content/typedFields";
@@ -1016,9 +1017,11 @@ function TypedField({
   onPending: (v: string) => void;
 }) {
   const [v, setV] = useState("");
+  // S-025 (D-07): a record number, a date, contact details or wording about a patient is never kept here.
+  const problem = typedProblem(v);
   const commit = () => {
     const value = typedValue(v);
-    if (!value) return;
+    if (!value || problem) return;
     onPending("");
     void onSave(value);
   };
@@ -1042,6 +1045,7 @@ function TypedField({
         onBlur={commit}
         onSubmit={commit}
       />
+      {problem ? <Notice error>{problem}</Notice> : null}
     </>
   );
 }

@@ -20,7 +20,7 @@ import {
   type CaseAsk,
   type GasCase,
 } from "./caseWorkspace";
-import { findIdentifiers } from "../utils/deidentify";
+import { typedProblem } from "./typedFields";
 
 export type LogField =
   | "anesthesia"
@@ -202,8 +202,7 @@ export function answerLogQuestion(
     field !== "site"
   ) {
     if (values.length !== 1) return c;
-    if (field === "attending" && findIdentifiers(values[0], [values[0]]).length)
-      return c;
+    if (field === "attending" && typedProblem(values[0])) return c;
     return answerAsk(c, field, values[0], now, true);
   }
   const all = accepted(field);
@@ -236,7 +235,7 @@ export function answerLogQuestion(
   } else {
     const v = values[0].trim();
     // D-07: a typed name is a staff name or a site; anything else the de-identifier recognises is refused, not kept.
-    if (!v || v.length > MAX_TYPED || findIdentifiers(v, [v]).length) return c;
+    if (!v || v.length > MAX_TYPED || typedProblem(v)) return c;
     patch = { [field]: v };
   }
   const next: GasCase = {

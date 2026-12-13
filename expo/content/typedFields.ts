@@ -3,6 +3,8 @@
  * when it loses focus or on Return, and whatever is still in a field is saved before "Case done · log it" runs.
  * Pure helpers so the rule has a test; the screen is features/CaseWorkspace.tsx (FinishCase, TypedField).
  */
+import { findIdentifiers } from "../utils/deidentify";
+
 export type TypedKey = "attending" | "site";
 export const TYPED_MAX = 120;
 const WORD: Record<TypedKey, string> = { attending: "Attending", site: "Site" };
@@ -13,14 +15,32 @@ export function typedValue(raw: string | undefined): string | undefined {
   return v || undefined;
 }
 
-/** What is still sitting in the typed fields, as a patch for the ACGME draft. Empty fields are left out. */
+const HARD = new Set(["ID", "DATE", "CONTACT"]);
+const PATIENT_CUE =
+  /\b(?:pt|patient|mr|mrs|ms|miss)\b\.?|\b\d{1,3}\s?(?:yo|y\/o|yr|yrs|years?|[MF])\b/i;
+
+/**
+ * S-025 (D-07): why a typed attending or site may not be kept, or undefined when it may. These two fields hold a
+ * staff name or a hospital name, which the de-identifier would otherwise read as a person or a place, so only what
+ * can never belong there is refused: a record number, a date, contact details, or wording about a patient.
+ */
+export function typedProblem(raw: string | undefined): string | undefined {
+  const v = typedValue(raw);
+  if (!v) return undefined;
+  if (findIdentifiers(v).some((f) => HARD.has(f.type)) || PATIENT_CUE.test(v))
+    return "That looks like patient information. Type only the name as it is on your ACGME list.";
+  return undefined;
+}
+
+/** What is still sitting in the typed fields, as a patch for the ACGME draft. Empty fields and text that may not be kept
+ * (typedProblem) are left out, so that field stays owed. */
 export function typedPatch(
   pending: Partial<Record<TypedKey, string>>,
 ): Partial<Record<TypedKey, string>> {
   const out: Partial<Record<TypedKey, string>> = {};
   for (const k of ["attending", "site"] as const) {
     const v = typedValue(pending[k]);
-    if (v) out[k] = v;
+    if (v && !typedProblem(v)) out[k] = v;
   }
   return out;
 }

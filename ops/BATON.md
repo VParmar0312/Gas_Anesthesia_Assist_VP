@@ -12,12 +12,12 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | Nobody (run 133 ended after the intake, Z-04) |
+| Held by | Nobody (run 133 ended after the intake, Z-04, and rows S-024, S-025) |
 | Updated | 2026-12-13 UTC, end of run 133 |
 | Branch | main (run 133 worked on claude/determined-maxwell-mh8via and fast-forwarded main) |
 | Last pushed commit | Fetch, then git log -1 origin/main (run 133's finish commit is the head of main). |
 | Last reviewed commit | 9e19313 (run 133 reviewed up to here; the next model reviews 9e19313..HEAD: ops/v3/fable/ documents, expo/content/logQuestions.ts, roles and orDim in expo/constants/theme.ts, packet 001 in features/CaseWorkspace.tsx and components/ui Field, expo/components/flow, content/flags.ts, scripts/surface-budget.js, review-pack.js --metrics-only, six test files) |
-| Starting checks | 1099/1099 tests, 17/17 mock e2e, web export builds. /catalogue: axe 0, small targets 0, contrast 0 under 4.5:1. node scripts/surface-budget.js expo/dist: 2 within budget, 11 over, 0 enforced (report-only). |
+| Starting checks | 1102/1102 tests, 17/17 mock e2e, web export builds. /catalogue: axe 0, small targets 0, contrast 0 under 4.5:1. node scripts/surface-budget.js expo/dist: 2 within budget, 11 over, 0 enforced (report-only). |
 | Row in hand | None. Next row is S-002 (in progress), then S-003 or S-004 |
 | Next step | Build from ledger Phase S in the order of ops/PLAN.md §5 (D-59). Close S-002 (measure one primary action per rendered screen; iPhone look), then S-004 (case page) or S-003 (Capture); each packet file in ops/v3/fable/BUILD-PACKETS/ lists the only files to read. python3 scripts/finish_line.py --list shows the open 2.0 rows. |
 | Uncommitted intentions | None |

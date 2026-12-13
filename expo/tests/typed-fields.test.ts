@@ -81,3 +81,75 @@ test("Z-02b: the case page has no per-field Save button; the field saves on blur
     "pending typed values are saved before the case is logged",
   );
 });
+
+test("S-025 (D-07): a typed attending or site that holds patient information is refused and stays owed", async () => {
+  const { typedProblem } = await import("../content/typedFields");
+  for (const ok of [
+    "Attending A",
+    "Dr Smith",
+    "J. Smith MD",
+    "Dr. Maria Lopez-Garcia",
+    "Main OR",
+    "St. Mary's Hospital",
+    "County Hospital - North",
+    "VA West LA",
+  ])
+    assert.equal(typedProblem(ok), undefined, ok);
+  for (const bad of [
+    "MRN 12345678",
+    "DOB 01/02/1960",
+    "555-201-3344",
+    "jane@example.com",
+    "Attending A, pt John Doe",
+    "John Doe 45M",
+    "Dr Smith 67 yo",
+    "Mrs Jones",
+  ])
+    assert.ok(typedProblem(bad), bad);
+  assert.deepEqual(typedPatch({ attending: "MRN 12345678", site: "Main OR" }), {
+    site: "Main OR",
+  });
+  assert.deepEqual(
+    owedAfter(
+      ["Site", "Attending"],
+      typedPatch({ attending: "John Doe 45M", site: "Main OR" }),
+    ),
+    ["Attending"],
+  );
+});
+
+test("S-024: an open ASA question on a pain case does not keep it owed; on a procedure case it still does", async () => {
+  const { confirmAsks } = await import("../content/caseWorkspace");
+  const pain = {
+    kind: "pain",
+    caseId: "G-7K3Q9",
+    date: "2026-12-12",
+    yearInProgram: 2,
+    ageBand: "12 to <65 years",
+    site: "Main OR",
+    attending: "Attending A",
+    pain: "New patient evaluation",
+  } as AcgmeCase;
+  const c = {
+    ...newCase("case-2", pain, "manual", "x", now),
+    asks: confirmAsks(["asa"]),
+  };
+  assert.deepEqual(owed(c), []);
+  const proc = {
+    ...newCase(
+      "case-3",
+      { ...draft, site: "Main OR", attending: "Attending A" },
+      "manual",
+      "x",
+      now,
+    ),
+    asks: confirmAsks(["asa", "ageBand"]),
+  };
+  assert.deepEqual(owed(proc), ["ASA class", "Patient age band"]);
+  const painAge = { ...c, asks: confirmAsks(["ageBand"]) };
+  assert.deepEqual(
+    owed(painAge),
+    ["Patient age band"],
+    "an age-band question still applies to a pain case",
+  );
+});

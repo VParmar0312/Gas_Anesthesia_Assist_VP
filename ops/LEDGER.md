@@ -33,7 +33,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | Z. Final comprehensive review (Claude Fable) | 5 | 9 | In progress |
 | P. Plugin-assisted audits (Claude Code plugins) | 2 | 9 | In progress; 1 blocked |
 | X. Multi-model workflow and 3.0 planning | 14 | 15 | In progress |
-| S. 2.0 finish line: the redesign in build packets (D-59) | 1 | 18 | In progress |
+| S. 2.0 finish line: the redesign in build packets (D-59) | 3 | 18 | In progress |
 
 **Next row:** Phase S, row "S-002 Flowline foundation: roles, tokens, flags, core components, surface budgets" (in progress)
 
@@ -191,8 +191,8 @@ now belong; `python3 scripts/finish_line.py` counts them.
 | S-021 Fresh held-out evaluation set, 30 synthetic notes per quarter | todo |  | From 05 §8.1. Evidence: the set in expo/content/evals and its first recorded score |
 | S-022 An age token always yields an age band before it is removed | todo |  | From 05 §2.3 item 5. Evidence: a test over the de-identifier and first-detail fixtures |
 | S-023 Verify sign-in state on a TestFlight build | todo |  | From 07 A12: the account screen says sign-in is unavailable while the case builder needs it. Evidence: the owner's device check recorded in ops/TESTFLIGHT-REVIEW.md |
-| S-024 Drop procedure-only questions from a pain case | todo |  | Found in run 133: openRequiredAsks counts an open ASA question on a pain case and answerAsk refuses it, so the case stays owed (expo/content/caseWorkspace.ts). No path that creates the state was found. Evidence: a test |
-| S-025 Run typed attending and site on the case page through the identifier check | todo |  | Found in run 133 (packet 001): FinishCase saves typed text as typed; answerLogQuestion already refuses identifiers (D-07). Evidence: a test and the same refusal on the case page |
+| S-024 Drop procedure-only questions from a pain case | done | this commit; expo/tests/typed-fields.test.ts "S-024: an open ASA question on a pain case does not keep it owed" | Found in run 133: openRequiredAsks counts an open ASA question on a pain case and answerAsk refuses it, so the case stays owed (expo/content/caseWorkspace.ts). No path that creates the state was found. Evidence: a test owed() ignores an open ASA question on a pain case; age-band questions still apply |
+| S-025 Run typed attending and site on the case page through the identifier check | done | this commit; expo/content/typedFields.ts typedProblem; tests "S-025 (D-07)…" in typed-fields.test.ts and log-questions.test.ts | Found in run 133 (packet 001): FinishCase saves typed text as typed; answerLogQuestion already refuses identifiers (D-07). Evidence: a test and the same refusal on the case page A record number, date, contact detail or patient wording is refused with a notice and the field stays owed. Staff and hospital names pass (the general de-identifier would read them as a person or place). Also fixed in logQuestions: a hospital name was wrongly refused as a site |
 
 ### Phase B. Baseline, design system and UI/UX
 

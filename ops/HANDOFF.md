@@ -27,7 +27,7 @@ session `ops/prompts/PLUGIN-AUDIT.md` before the next build run; its findings be
 
 ## 2. Where things stand
 
-**Live numbers:** `python3 scripts/ledger.py summary` (624 of 897 rows done at the end of run 133, after the intake added Phase S; run 133 wrote the final review in `ops/v3/fable/`, start at
+**Live numbers:** `python3 scripts/ledger.py summary` (626 of 897 rows done at the end of run 133, after the intake added Phase S; run 133 wrote the final review in `ops/v3/fable/`, start at
 `00-EXECUTIVE.md`, and added `expo/content/logQuestions.ts` and `roles()` / `orDim` in `expo/constants/theme.ts`, used by no screen yet). **Live state of
 the run in hand:** `ops/BATON.md` (read it first after any model switch). **Run-by-run history:** `ops/RUNLOG.md`
 (moved there verbatim in the 120th run, X-09; add each run's entry at its top).
@@ -47,7 +47,7 @@ the run in hand:** `ops/BATON.md` (read it first after any model switch). **Run-
 
 - Z-04 (the intake) is done: the owner approved the finish line (D-59); ledger Phase S holds the packets, every
   other open row is tagged `[D-59: …]`, and `ops/PLAN.md` §5 has the build order. `python3 scripts/finish_line.py`
-  counts open rows by stage (110 in 2.0). Next: Phase S, S-002 then S-004 or S-003. Before that, `ops/v3/fable/BUILD-PACKETS/INDEX.md` in order (001 auto-save typed fields is done, Z-02b; 002 Flowline
+  counts open rows by stage (108 in 2.0). Next: Phase S, S-002 then S-004 or S-003. Before that, `ops/v3/fable/BUILD-PACKETS/INDEX.md` in order (001 auto-save typed fields is done, Z-02b; 002 Flowline
   foundation is built: `expo/components/flow/`, `expo/content/flags.ts`, `scripts/surface-budget.js`; 003 or 004 next, …). Each
   packet lists the only files to read. The owner's six questions are GAS2-FR1–6 in `ops/OWNER-REVIEW.md`.
 - `ops/v3/fable/08-V2-ROADMAP-REFACTOR.md` proposes dispositions for the 258 open rows; the ledger was not changed.
@@ -118,7 +118,7 @@ the run in hand:** `ops/BATON.md` (read it first after any model switch). **Run-
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1099 of 1099 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1102 of 1102 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 17 of 17 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 node ../scripts/surface-budget.js dist   # exit 0, report-only: 2 within budget, 11 over, 0 enforced (run 133)
