@@ -1,99 +1,292 @@
 import React from "react";
-import { View, Text, Pressable } from "react-native";
+import { View, Pressable } from "react-native";
 import { useRouter } from "expo-router";
 import {
   Search,
   ChevronRight,
-  ShieldAlert,
+  NotebookPen,
 } from "../../../components/ui/icons";
 import {
   Screen,
   Txt,
   Card,
-  Heading,
   Button,
   Notice,
   useTheme,
 } from "../../../components/ui";
-import {
-  Grid,
-  Tile,
-  Progress,
-  Badge,
-  EmptyState,
-} from "../../../components/ui/clinical";
+import { CaseCard } from "../../../components/flow";
 import {
   acgmeCaseStore,
   caseStore,
-  checklistStore,
-  preferencesStore,
   filingStore,
-  rotationStore,
-  templateStore,
+  preferencesStore,
+  targetStore,
   useStore,
   workspaceStore,
 } from "../../../services/data";
 import { deriveRequirements } from "../../../content/cases";
-import { checklistProgress } from "../../../content/preparation";
-import { catalog } from "../../../content/catalog";
-import { EntryRow } from "../../../features/Discovery";
+import { applyTargets } from "../../../content/acgme/targets";
+import { paceRows, type Residency } from "../../../content/acgme/pace";
 import { SiriInboxBanner } from "../../../features/SiriInbox";
 import { StoreHealth } from "../../../features/StoreHealth";
-import {
-  loggedThisWeek,
-  toFinish,
-  upcoming,
-} from "../../../content/todayCases";
-import {
-  mostRecent,
-  quickRepeat,
-  starterTemplates,
-  todayTemplates,
-} from "../../../content/acgme/quickLog";
-import { rotationOn, templatesForService } from "../../../content/rotations";
+import { mostRecent, quickRepeat } from "../../../content/acgme/quickLog";
 import { feel } from "../../../services/haptics";
 import { useLocalDay } from "../../../services/useServiceDay";
 import { localDate, summary } from "../../../features/QuickLog";
 import { LogTodayButton } from "../../../features/case/CasePage";
-import { ReadyToFileCard } from "../../../features/FilingReminder";
+import { FilingStrip } from "../../../features/FilingReminder";
 import { TrainingQuestion } from "../../../features/TrainingSetup";
 import { logView, showTrainingQuestion } from "../../../content/onboarding";
 import { Private } from "../../../features/AppLock";
 import {
-  casesOrder,
   chooseUse,
   todayOrder,
   USE_MODES,
   type UseMode,
 } from "../../../content/useModes";
+import {
+  moreLabel,
+  paceSummary,
+  todayView,
+  type TodayCase,
+} from "../../../features/today/todayView";
+
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
+/** "Sun 13 Dec" from a local YYYY-MM-DD, the same on every phone language (04 §6.1: the date is the title). */
+function dayTitle(day: string): string {
+  const d = new Date(`${day}T12:00:00Z`);
+  return `${WEEKDAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
+}
 
 /**
- * W-09 (first part): the resident's cases at the top of Today — log or repeat the last case in one tap, start a case,
- * today's and tomorrow's cases with checklist progress, and "To finish" with the owed fields named.
+ * S-006 (04 §6.1): the capture bar is Today's one primary action. It opens the Capture sheet (S-003), the only way a
+ * case is started. It looks like a field, not a filled button, so it reads as "type here".
  */
-function YourCases({ use }: { use?: UseMode }) {
+function CaptureBar() {
   const router = useRouter();
-  const { data: log, loaded } = useStore(acgmeCaseStore);
-  const { data: work } = useStore(workspaceStore);
-  const today = useLocalDay();
-  const last = mostRecent(log);
-  const next = upcoming(work, today);
+  const t = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityHint="Opens Capture: paste a note or board, type a few words, or dictate."
+      onPress={() => router.push("/capture")}
+      style={({ pressed }) => ({
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 12,
+        minHeight: 56,
+        paddingHorizontal: 16,
+        borderWidth: 1.5,
+        borderColor: t.accent,
+        borderRadius: 12,
+        backgroundColor: t.surface,
+        opacity: pressed ? 0.7 : 1,
+      })}
+    >
+      <NotebookPen color={t.accent} size={22} />
+      <View style={{ flex: 1 }}>
+        <Txt bold>Paste, type or say a case</Txt>
+      </View>
+    </Pressable>
+  );
+}
+
+function WeekBars({ days }: { days: { letter: string; logged: number }[] }) {
+  const t = useTheme();
+  const most = Math.max(1, ...days.map((d) => d.logged));
+  return (
+    <View
+      importantForAccessibility="no-hide-descendants"
+      accessibilityElementsHidden
+      style={{
+        flexDirection: "row",
+        alignItems: "flex-end",
+        gap: 4,
+        height: 28,
+      }}
+    >
+      {days.map((d, i) => (
+        <View
+          key={i}
+          style={{
+            flex: 1,
+            height: Math.max(3, Math.round((d.logged / most) * 28)),
+            backgroundColor: d.logged ? t.accent : t.line,
+          }}
+        />
+      ))}
+    </View>
+  );
+}
+
+/** One of the two small cards under the cases; the whole card is one button and its name is its visible text. */
+function StatCard({
+  children,
+  hint,
+  onPress,
+}: {
+  children: React.ReactNode;
+  hint: string;
+  onPress: () => void;
+}) {
+  const t = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityHint={hint}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        flex: 1,
+        minHeight: 48,
+        gap: 4,
+        padding: 12,
+        borderRadius: 22,
+        borderWidth: 1,
+        borderColor: t.line,
+        backgroundColor: t.surface,
+        opacity: pressed ? 0.75 : 1,
+      })}
+    >
+      {children}
+    </Pressable>
+  );
+}
+
+/**
+ * S-006: what is next. The capture bar, the next case as the hero (or one line pointing at the capture bar), the rest
+ * folded behind one row, the end-of-day batch log (D-55), the filing strip, then pace and this week's bars.
+ */
+function YourCases() {
+  const router = useRouter();
+  const { data: log, loaded, error: logError } = useStore(acgmeCaseStore);
+  const {
+    data: work,
+    loaded: workLoaded,
+    error: workError,
+  } = useStore(workspaceStore);
   const { data: filing } = useStore(filingStore);
   const { data: prefs } = useStore(preferencesStore);
-  const finish = logView(prefs.role).acgme
-    ? toFinish(work, log, filing).slice(0, 5)
-    : [];
-  const week = loggedThisWeek(log, today);
-  const { data: own } = useStore(templateStore);
-  const rotation = rotationOn(useStore(rotationStore).data, today);
-  const shortcuts = last
-    ? todayTemplates(
-        own,
-        starterTemplates,
-        rotation ? templatesForService[rotation.service] : [],
-        2,
-      )
-    : [];
+  const older = useStore(caseStore);
+  const { data: targets } = useStore(targetStore);
+  const today = useLocalDay();
+  const acgme = logView(prefs.role).acgme;
+  const view = todayView({ work, log, filing, today, acgme });
+  const [open, setOpen] = React.useState(false);
+  const residency: Residency | null = prefs.residencyStart
+    ? {
+        start: prefs.residencyStart,
+        years: prefs.residencyYears === "4" ? 4 : 3,
+      }
+    : null;
+  const pace =
+    acgme && residency
+      ? paceSummary(
+          paceRows(
+            applyTargets(deriveRequirements(older.data, log), targets),
+            residency,
+            today,
+          ),
+        )
+      : null;
+  const card = (c: TodayCase, size: "hero" | "compact") => (
+    <CaseCard
+      key={c.key}
+      size={size}
+      title={c.title}
+      when={c.when}
+      facts={c.facts}
+      done={c.done}
+      total={c.total}
+      stage={c.stage}
+      owed={c.owed}
+      next={c.next}
+      onPress={() => router.push(c.href as never)}
+    />
+  );
+  return (
+    <View style={{ gap: 12 }}>
+      <CaptureBar />
+      {/* B-20d: a store that cannot be read is named by the storage notice above; never "no case". */}
+      {!loaded || !workLoaded ? (
+        <Txt muted>Loading your cases…</Txt>
+      ) : view.hero ? (
+        <>
+          <Txt muted bold size={13}>
+            Next
+          </Txt>
+          {card(view.hero, "hero")}
+        </>
+      ) : workLoaded && !workError && !logError ? (
+        <Txt muted>No case yet. Paste tomorrow&apos;s note above.</Txt>
+      ) : null}
+      {view.more.length ? (
+        <>
+          <Button
+            subtle
+            title={moreLabel(view.more)}
+            expanded={open}
+            onPress={() => setOpen(!open)}
+          />
+          {open ? view.more.map((c) => card(c, "compact")) : null}
+        </>
+      ) : null}
+      <LogTodayButton min={2} />
+      <FilingStrip />
+      <View style={{ flexDirection: "row", gap: 8 }}>
+        {acgme ? (
+          <StatCard
+            hint="Opens Log: progress against the ACGME minimums."
+            onPress={() => router.push("/(tabs)/log")}
+          >
+            <Txt bold size={20}>
+              {pace ? `${pace.percent}%` : "Pace"}
+            </Txt>
+            <Txt muted size={13}>
+              {pace ? "on pace" : "set your start"}
+            </Txt>
+          </StatCard>
+        ) : null}
+        <StatCard
+          hint="Opens Weekly review."
+          onPress={() => router.push("/weekly-review")}
+        >
+          <Txt bold size={13}>
+            This week
+          </Txt>
+          <WeekBars days={view.week.days} />
+          <Txt muted size={13}>
+            {acgme
+              ? `${view.week.logged} logged · ${view.week.filed} filed`
+              : `${view.week.logged} logged`}
+          </Txt>
+        </StatCard>
+      </View>
+    </View>
+  );
+}
+
+/**
+ * W-09: Repeat last, under the search bar (S-006 keeps it on Today below the cases: tap to check the copy, press and
+ * hold to log it at once).
+ */
+function RepeatLast() {
+  const router = useRouter();
+  const { data: log } = useStore(acgmeCaseStore);
+  const last = mostRecent(log);
   const [held, setHeld] = React.useState<{ id: string; text: string }>();
   // W-09: a hold logs a complete copy at once; an incomplete one opens the confirm card instead.
   const holdRepeat = async () => {
@@ -128,109 +321,33 @@ function YourCases({ use }: { use?: UseMode }) {
     feel("caseUndone");
     setHeld(undefined);
   };
+  if (!held && !last) return null;
   return (
-    <Card tone="green">
-      <Txt bold size={20}>
-        {loaded ? `${week} logged this week` : "Loading your cases…"}
-      </Txt>
-      {casesOrder(use).map((g) =>
-        g === "log" ? (
-          <React.Fragment key="log">
-            <Button
-              subtle={g !== casesOrder(use)[0]}
-              title="Log a case"
-              onPress={() => router.push("/(tabs)/log")}
-            />
-            <Button
-              subtle
-              title={`Weekly review · ${week} this week`}
-              onPress={() => router.push("/weekly-review")}
-            />
-            {last ? (
-              <Button
-                subtle
-                title={`Repeat last · ${summary(last)}`}
-                hint="Tap to check the copy before saving; press and hold to log it now."
-                onPress={() =>
-                  router.push({
-                    pathname: "/(tabs)/log",
-                    params: { repeat: "last" },
-                  })
-                }
-                onLongPress={() => void holdRepeat()}
-              />
-            ) : null}
-            {/* Y-04a: a routine case in 2 taps from Today (IA §4): the shortcut drafts it, Save case is tap 2. Shown
-                once a case is logged, so site and attending are already known. */}
-            {shortcuts.length > 0 && (
-              // Two side by side keep the card one row taller, so Start a case stays above the fold on an SE.
-              <View style={{ flexDirection: "row", gap: 8 }}>
-                {shortcuts.map((t) => (
-                  <View key={t.id} style={{ flex: 1 }}>
-                    <Button
-                      subtle
-                      fill
-                      title={`Log ${t.title}`}
-                      hint="Opens the case ready to check; Save case logs it."
-                      onPress={() =>
-                        router.push({
-                          pathname: "/(tabs)/log",
-                          params: { template: t.id },
-                        })
-                      }
-                    />
-                  </View>
-                ))}
-              </View>
-            )}
-            {held ? (
-              <>
-                <Notice appear>{held.text}</Notice>
-                <Button
-                  subtle
-                  title="Undo"
-                  onPress={() => void undoHeld(held.id)}
-                />
-              </>
-            ) : null}
-          </React.Fragment>
-        ) : (
-          <React.Fragment key="plan">
-            <Button
-              subtle={g !== casesOrder(use)[0]}
-              title="Start a case (plan, checklist, log)"
-              onPress={() => router.push("/case/new")}
-            />
-            {next.map((c) => (
-              <Button
-                key={c.id}
-                subtle
-                title={`${c.date === today ? "Today" : "Tomorrow"} · ${c.title}${c.total ? ` · ${c.done}/${c.total} checked` : ""}`}
-                onPress={() => router.push(`/case/${c.id}`)}
-              />
-            ))}
-          </React.Fragment>
-        ),
-      )}
-      <LogTodayButton min={2} />
-      {finish.length ? (
+    <View style={{ gap: 12 }}>
+      {held ? (
         <>
-          <Txt bold>To finish</Txt>
-          {finish.map((f) => (
-            <Button
-              key={`${f.kind}-${f.id}`}
-              subtle
-              title={`${f.title} · ${f.owed.join(", ").toLowerCase()} still owed`}
-              onPress={() =>
-                router.push(f.kind === "case" ? `/case/${f.id}` : "/(tabs)/log")
-              }
-            />
-          ))}
+          <Notice appear>{held.text}</Notice>
+          <Button subtle title="Undo" onPress={() => void undoHeld(held.id)} />
         </>
       ) : null}
-    </Card>
+      {last ? (
+        <Button
+          subtle
+          title={`Repeat last · ${summary(last)}`}
+          hint="Tap to check the copy before saving; press and hold to log it now."
+          onPress={() =>
+            router.push({
+              pathname: "/(tabs)/log",
+              params: { repeat: "last" },
+            })
+          }
+          onLongPress={() => void holdRepeat()}
+        />
+      ) : null}
+    </View>
   );
 }
+
 /** W-13: asked once; the answer only changes what comes first and the library's default depth. */
 function UseQuestion() {
   const choose = (use: UseMode) =>
@@ -264,274 +381,66 @@ function UseQuestion() {
   );
 }
 
-export default function Home() {
-  const router = useRouter(),
-    t = useTheme();
-  const { data: p, error, loaded } = useStore(preferencesStore),
-    cases = useStore(caseStore),
-    acgmeCases = useStore(acgmeCaseStore),
-    setup = useStore(checklistStore);
-  const progress = checklistProgress(setup.data);
-  const gaps = deriveRequirements(cases.data, acgmeCases.data)
-    .filter((r) => r.completed < r.minimum)
-    .slice(0, 3);
+function SearchBar() {
+  const router = useRouter();
+  const t = useTheme();
   return (
-    <Screen
-      title="Your day, prepared."
-      // Y-03f: the tagline introduces Gas on a clean phone; once the first question is answered it would only push
-      // the cases card down on every visit.
-      subtitle={loaded && !p.use ? "Anesthesia reference, thoughtfully within reach." : undefined}
+    <Pressable
+      accessibilityRole="button"
+      accessibilityHint="Search the whole library"
+      onPress={() => router.push("/(tabs)/library")}
+      style={({ pressed }) => ({
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 12,
+        borderWidth: 1,
+        borderColor: t.line,
+        borderRadius: 12,
+        padding: 16,
+        backgroundColor: t.surface,
+        opacity: pressed ? 0.7 : 1,
+      })}
     >
+      <Search color={t.muted} size={22} />
+      <View style={{ flex: 1 }}>
+        <Txt muted>Search drugs, tools, labs…</Txt>
+      </View>
+      <ChevronRight size={18} color={t.muted} />
+    </Pressable>
+  );
+}
+
+/**
+ * S-006 (packet 006): Today answers "what is next for me?". The tagline, template shortcuts, the preparation-session
+ * card, the tile grid, favorites and recents left Today; each stays within two taps (Log, Plan, OR, Library), listed in
+ * the S-006 ledger row.
+ */
+export default function Home() {
+  const router = useRouter();
+  const { data: p, error, loaded } = useStore(preferencesStore);
+  const cases = useStore(caseStore);
+  const today = useLocalDay();
+  return (
+    <Screen title={dayTitle(today)}>
       <StoreHealth />
       <Private fallback={null}>
         <SiriInboxBanner />
-        <ReadyToFileCard />
       </Private>
       {loaded && !p.use ? <UseQuestion /> : null}
       {loaded && showTrainingQuestion(p) ? <TrainingQuestion /> : null}
       {todayOrder(p.use).map((section) =>
         section === "cases" ? (
           <Private key="cases">
-            <YourCases use={p.use} />
+            <YourCases />
           </Private>
         ) : (
-          <Pressable
-            key="search"
-            accessibilityRole="button"
-            accessibilityLabel="Search drugs, tools, labs…"
-            accessibilityHint="Search the whole library"
-            onPress={() => router.push("/(tabs)/library")}
-            style={({ pressed }) => ({
-              flexDirection: "row",
-              alignItems: "center",
-              gap: 12,
-              borderWidth: 1,
-              borderColor: t.line,
-              borderRadius: 12,
-              padding: 16,
-              backgroundColor: t.surface,
-              opacity: pressed ? 0.7 : 1,
-            })}
-          >
-            <Search color={t.muted} size={22} />
-            <View style={{ flex: 1 }}>
-              <Txt muted>Search drugs, tools, labs…</Txt>
-            </View>
-            <ChevronRight size={18} color={t.muted} />
-          </Pressable>
+          <SearchBar key="search" />
         ),
       )}
-      <View
-        style={{
-          padding: 20,
-          gap: 16,
-          borderRadius: 22,
-          backgroundColor: t.hero,
-        }}
-      >
-        <Text
-          style={{
-            color: t.heroMuted,
-            fontWeight: "700",
-            fontSize: 12,
-            letterSpacing: 2,
-          }}
-        >
-          PREPARATION SESSION
-        </Text>
-        <View
-          style={{
-            flexDirection: "row",
-            flexWrap: "wrap",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 16,
-          }}
-        >
-          <View style={{ flex: 1, minWidth: 170, gap: 8 }}>
-            <Text
-              style={{
-                color: t.onHero,
-                fontWeight: "700",
-                fontSize: 22,
-                lineHeight: 28,
-              }}
-            >
-              {!setup.loaded
-                ? "Loading your checklist…"
-                : setup.error
-                  ? "Checklist needs recovery"
-                  : progress.stale
-                    ? "A fresh start for today"
-                    : progress.done === progress.total
-                      ? "Your checks are complete"
-                      : "Make room for a good start"}
-            </Text>
-            <Text style={{ color: t.heroMuted, fontSize: 15, lineHeight: 22 }}>
-              {setup.loaded && !setup.error
-                ? `${progress.done} of ${progress.total} checks · ${new Date(setup.data.startedAt).toLocaleDateString()}`
-                : "Stored locally on this device"}
-            </Text>
-          </View>
-          <Button
-            title={progress.stale ? "Review session" : "Open checklist"}
-            onPress={() => router.push("/preflight")}
-          />
-        </View>
-        <Text style={{ color: t.heroMuted, fontSize: 12, lineHeight: 17 }}>
-          Checklist completion records your checks; it does not certify
-          readiness.
-        </Text>
-      </View>
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-        <Badge label="BUNDLED OFFLINE" tone="teal" />
-      </View>
-      {(error || cases.error || setup.error) && (
-        <Notice error>{error || cases.error || setup.error}</Notice>
-      )}
-      <Heading>Go straight to what matters</Heading>
-      <Grid>
-        <Tile
-          title="Pediatric setup"
-          subtitle="Age-aware preparation"
-          icon="baby"
-          tone="blue"
-          onPress={() => router.push("/appstore/pediatric")}
-        />
-        <Tile
-          title="Airway"
-          subtitle="Observations & OSA"
-          icon="airway"
-          tone="amber"
-          onPress={() => router.push("/airway-assessment")}
-        />
-        <Tile
-          title="Tools"
-          subtitle="Transparent arithmetic"
-          icon="calculator"
-          tone="purple"
-          onPress={() => router.push("/(tabs)/or/tools")}
-        />
-        <Tile
-          title="Drug library"
-          subtitle="Classes, context & sources"
-          icon="pill"
-          tone="teal"
-          onPress={() =>
-            router.push({
-              pathname: "/(tabs)/library",
-              params: { kind: "drug" },
-            })
-          }
-        />
-        <Tile
-          title="Labs & ABG"
-          subtitle="A stepwise perspective"
-          icon="lab"
-          tone="blue"
-          onPress={() => router.push("/library/labs")}
-        />
-        <Tile
-          title="Detailed log"
-          subtitle="Month, techniques and credits"
-          icon="progress"
-          tone="green"
-          onPress={() => router.push("/new-case")}
-        />
-      </Grid>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Open crisis references"
-        onPress={() => router.push("/(tabs)/or")}
-        style={({ pressed }) => ({
-          backgroundColor: t.tones.rose.fill,
-          borderColor: t.tones.rose.line,
-          borderWidth: 1,
-          padding: 16,
-          borderRadius: 22,
-          flexDirection: "row",
-          alignItems: "center",
-          gap: 16,
-          opacity: pressed ? 0.75 : 1,
-        })}
-      >
-        <ShieldAlert color={t.danger} size={27} />
-        <View style={{ flex: 1 }}>
-          <Txt bold size={20}>
-            Crisis references
-          </Txt>
-          <Txt muted size={13}>
-            Open at once · pick up where you left off
-          </Txt>
-        </View>
-        <ChevronRight color={t.danger} size={20} />
-      </Pressable>
-      <Heading>
-        {p.role === "resident"
-          ? "Your resident workspace"
-          : "Your case workspace"}
-      </Heading>
-      <Card tone="green">
-        <Txt bold size={22}>
-          {!cases.loaded
-            ? "Loading records…"
-            : cases.error
-              ? "Records unavailable"
-              : `${cases.data.length} cases logged`}
-        </Txt>
-        <Txt muted size={13}>
-          Saved on this phone · for your own tracking
-        </Txt>
-        {cases.loaded &&
-          !cases.error &&
-          p.role === "resident" &&
-          gaps.map((r, i) => (
-            <Progress
-              key={r.id}
-              label={r.title}
-              value={r.completed}
-              total={r.minimum}
-              tone={(["blue", "purple", "teal"] as const)[i]}
-            />
-          ))}
-        <Button
-          title="Case history & requirements"
-          subtle
-          onPress={() => router.push("/(tabs)/log")}
-        />
-        <Txt muted size={12}>
-          Program verification required. Counts overlap across experience
-          categories and are not a competency score.
-        </Txt>
-      </Card>
-      <Heading>Keep close</Heading>
-      <Button
-        title="My checklists (favourites, your own, import)"
-        onPress={() => router.push("/my-checklists")}
-      />
-      {p.favorites.length ? (
-        catalog
-          .filter((e) => p.favorites.includes(e.id))
-          .map((e) => <EntryRow entry={e} key={e.id} />)
-      ) : loaded && !error ? (
-        <EmptyState
-          title="Your favorites belong here"
-          detail="Save a reference from its detail page to reach it faster next time."
-        />
-      ) : null}
-      {!!p.recents.length && <Heading>Recently opened</Heading>}
-      {p.recents
-        .slice(0, 4)
-        .map((id) => catalog.find((e) => e.id === id))
-        .filter((e) => !!e)
-        .map((e) => (
-          <EntryRow entry={e} key={e.id} />
-        ))}
-      <Button
-        title="Explore procedure preparation"
-        subtle
-        onPress={() => router.push("/(tabs)/plan")}
-      />
+      <Private fallback={null}>
+        <RepeatLast />
+      </Private>
+      {(error || cases.error) && <Notice error>{error || cases.error}</Notice>}
       <Button
         title="Preferences, backups & about"
         subtle

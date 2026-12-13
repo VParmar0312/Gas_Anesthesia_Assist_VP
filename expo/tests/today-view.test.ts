@@ -1,0 +1,148 @@
+/** S-006: Today's view model (synthetic data only). */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  caseFacts,
+  mondayOf,
+  moreLabel,
+  paceSummary,
+  plainLine,
+  todayView,
+} from "../features/today/todayView";
+import { startFromText, toggleCaseItem } from "../content/caseWorkspace";
+import { checklistFor } from "../content/caseChecklists";
+import { checklistsForLabel } from "../content/boardChecklists";
+import { draftFromTemplate, starterTemplates } from "../content/acgme/quickLog";
+
+const now = new Date("2026-12-07T18:00:00Z");
+const mk = (text: string, date: string, id: string) =>
+  startFromText(
+    text,
+    date,
+    { yearInProgram: 1, site: "Main OR" },
+    [],
+    id,
+    now,
+    checklistFor,
+    (s) => s,
+    (l) => checklistsForLabel(l).map((k) => k.setupId),
+  )!.case;
+const ctx = {
+  yearInProgram: 2 as const,
+  site: "Main OR",
+  attending: "Attending A",
+};
+const logged = (date: string, r: number) =>
+  draftFromTemplate(starterTemplates[1], { ...ctx, today: date }, () => r);
+// 2026-12-07 is a Monday.
+const TODAY = "2026-12-07";
+
+test("S-006: the hero is the next case, today before tomorrow; the rest fold behind one row", () => {
+  const tomorrow = toggleCaseItem(mk("lap chole", "2026-12-08", "a"), 0, now);
+  const today = mk("repeat C-section", TODAY, "b");
+  const v = todayView({
+    work: [tomorrow, today],
+    log: [],
+    today: TODAY,
+    acgme: true,
+  });
+  assert.equal(v.hero?.href, "/case/b");
+  assert.equal(v.hero?.when, "Today");
+  assert.equal(v.hero?.stage, "room");
+  assert.deepEqual(
+    v.more.map((m) => [m.href, m.when, m.stage, m.done]),
+    [["/case/a", "Tomorrow", "preparing", 1]],
+  );
+  assert.equal(moreLabel(v.more), "1 more case");
+  // The hero's next line is the first unticked line of the case's own checklist, without bold markers.
+  const first = tomorrow.checklist.find((i) => i.text.includes("**"));
+  if (first) assert.doesNotMatch(plainLine(first.text), /\*\*/);
+  assert.ok(v.more[0].next && !v.more[0].next.includes("**"));
+});
+
+test("S-006: with no case planned, a case still owing fields becomes the hero; a student is never shown one", () => {
+  const owing = { ...mk("lap chole", TODAY, "c"), loggedAt: now.toISOString() };
+  const v = todayView({ work: [owing], log: [], today: TODAY, acgme: true });
+  assert.equal(v.hero?.stage, "toFinish");
+  assert.equal(v.hero?.href, "/case/c");
+  assert.equal(v.hero?.when, "Today");
+  assert.ok(v.hero?.owed.includes("Attending"), v.hero?.owed.join(", "));
+  assert.equal(
+    todayView({ work: [owing], log: [], today: TODAY, acgme: false }).hero,
+    undefined,
+  );
+  // A log draft to finish opens the Log tab, where drafts wait.
+  const draft = { ...logged("2026-12-06", 0.1), attending: "" };
+  const w = todayView({ work: [], log: [draft], today: TODAY, acgme: true });
+  assert.equal(w.hero?.href, "/(tabs)/log");
+  assert.equal(w.hero?.when, "2026-12-06");
+  assert.equal(moreLabel([w.hero!, w.hero!]), "2 to finish");
+});
+
+test("S-006: no case at all gives no hero and nothing folded", () => {
+  const v = todayView({ work: [], log: [], today: TODAY, acgme: true });
+  assert.equal(v.hero, undefined);
+  assert.deepEqual(v.more, []);
+  assert.equal(moreLabel([]), "");
+});
+
+test("S-006: week bars run Monday to Sunday; logged and filed count this week up to today", () => {
+  const a = logged("2026-12-06", 0.1); // Sunday before: not this week
+  const b = logged("2026-12-08", 0.2);
+  const c = logged("2026-12-09", 0.3);
+  const d = logged("2026-12-12", 0.4); // after "today" below: drawn, not counted
+  const v = todayView({
+    work: [],
+    log: [a, b, c, d],
+    filing: {
+      [b.caseId]: {
+        status: "filed",
+        acgmeCaseNumber: "1",
+        filedAt: "2026-12-08T20:00:00Z",
+        mapVersion: 1,
+        fingerprint: "x",
+      },
+      [c.caseId]: { status: "ready" },
+    },
+    today: "2026-12-10",
+    acgme: true,
+  });
+  assert.deepEqual(
+    v.week.days.map((x) => `${x.letter}${x.logged}`),
+    ["M0", "T1", "W1", "T0", "F0", "S1", "S0"],
+  );
+  assert.equal(v.week.days[0].date, "2026-12-07");
+  assert.equal(v.week.logged, 2);
+  assert.equal(v.week.filed, 1);
+  assert.equal(mondayOf("2026-12-13"), "2026-12-07");
+  assert.equal(mondayOf("2026-12-07"), "2026-12-07");
+});
+
+test("S-006: the pace ring counts minimums met or on pace; none known reads 0 of 0", () => {
+  assert.deepEqual(
+    paceSummary([
+      { status: "met" },
+      { status: "on pace" },
+      { status: "behind" },
+    ]),
+    {
+      onPace: 2,
+      total: 3,
+      percent: 67,
+    },
+  );
+  assert.deepEqual(paceSummary([]), { onPace: 0, total: 0, percent: 0 });
+});
+
+test("S-006: a card shows at most four facts from the draft and never an empty one", () => {
+  const d = logged(TODAY, 0.5);
+  assert.equal(d.kind, "procedure");
+  if (d.kind !== "procedure") return;
+  const facts = caseFacts(d);
+  assert.ok(facts.length <= 4 && facts.every((f) => f.trim()));
+  assert.ok(facts.includes("Attending A"));
+  assert.deepEqual(
+    caseFacts({ ...d, anesthesia: [], asa: 0 as never, attending: " " }),
+    [d.ageBand],
+  );
+});

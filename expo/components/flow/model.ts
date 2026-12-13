@@ -51,7 +51,11 @@ export function sectionLabel(title: string, done: number, total: number, know = 
   return done >= total ? `${title}, all ${total} done` : `${title}, ${done} of ${total} done`;
 }
 
-/** One spoken label for a case card: title, when, progress, what it needs. No identifier is ever passed in. */
+/**
+ * A one-line spoken summary of a case: title, when, progress, what it needs. No identifier is ever passed in. Not the
+ * card's accessible name (S-043: CaseCard is named by its visible text, WCAG 2.5.3); kept for summaries spoken away
+ * from the card.
+ */
 export function caseCardLabel(c: {
   title: string;
   when?: string;

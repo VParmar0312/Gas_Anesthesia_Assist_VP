@@ -47,7 +47,8 @@ test("stack screens: Back and Crisis share the top row; a crisis protocol has no
   assert.match(read("app/(tabs)/or/crisis/[protocolId].tsx"), /<Screen title=\{entry\.title\} back crisis=\{false\}>/);
 });
 
-test("Y-03f: Today's tagline shows only while the first-run question is open", () => {
+test("Y-03f, S-006: Today carries no tagline at all; the date is its title (packet 006 removed the tagline)", () => {
   const today = read("app/(tabs)/today/index.tsx");
-  assert.match(today, /subtitle=\{loaded && !p\.use \? "Anesthesia reference, thoughtfully within reach\." : undefined\}/);
+  assert.doesNotMatch(today, /thoughtfully within reach/);
+  assert.match(today, /<Screen title=\{dayTitle\(today\)\}>/);
 });

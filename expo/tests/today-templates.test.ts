@@ -34,11 +34,14 @@ test("templateById: own template first, then a starter, nothing for an unknown i
   assert.equal(templateById([], undefined), undefined);
 });
 
-test("Today shows the shortcuts only once a case is logged, and the quick log drafts the template it names", () => {
+test("S-006: template shortcuts left Today for Log, where press and hold logs a complete template at once", () => {
   const today = readFileSync(join(__dirname, "../app/(tabs)/today/index.tsx"), "utf8");
-  assert.match(today, /shortcuts = last\s*\?\s*todayTemplates\(/, "shortcuts only after the first case (site and attending known)");
-  assert.match(today, /params: \{ template: t\.id \}/);
-  assert.match(today, /templatesForService\[rotation\.service\] : \[\],\s*2,/, "two shortcuts, side by side");
+  assert.doesNotMatch(today, /todayTemplates|params: \{ template:/, "packet 006: no template shortcuts on Today");
   const quick = readFileSync(join(__dirname, "../features/QuickLog.tsx"), "utf8");
+  // A link that names a template still drafts it (Siri, older links).
   assert.match(quick, /templateById\(own\.data, template\)/);
+  // Both template rows (own and starter) take a hold; a hold saves only a complete draft and otherwise opens the card.
+  assert.equal((quick.match(/onLongPress=\{\(\) => holdTemplate\(t\)\}/g) ?? []).length, 2);
+  assert.match(quick, /if \(!canSave\(next\)\) \{\s*begin\(next\);\s*return;\s*\}/);
+  assert.match(quick, /cleanPrivateFields\(next, staffNames\(cases, next\)\)\.case/, "identifiers cleaned before a hold saves");
 });

@@ -217,13 +217,33 @@ async function shortcuts(browser) {
     await page.waitForURL(/\/today$/);
   };
   // No navigation reload or test-only state reset between any of these visits.
-  for (const name of [/^Log Labor epidural/, /^Repeat last ·/]) {
-    const shortcut = page
-      .getByRole("button", { name })
-      .filter({ visible: true })
-      .first();
+  // S-006: template shortcuts moved from Today to the Log tab's template row (packet 006); Repeat last stays on Today.
+  const logTab = () => page.getByRole("tab", { name: "Log", exact: true }).click();
+  const entries = [
+    {
+      name: "Log tab template",
+      open: async () => {
+        await logTab();
+        await page
+          .getByRole("button", { name: "Labor epidural", exact: true })
+          .filter({ visible: true })
+          .first()
+          .click();
+      },
+    },
+    {
+      name: "Repeat last on Today",
+      open: () =>
+        page
+          .getByRole("button", { name: /^Repeat last ·/ })
+          .filter({ visible: true })
+          .first()
+          .click(),
+    },
+  ];
+  for (const entry of entries) {
     for (let i = 0; i < 2; i++) {
-      await shortcut.click();
+      await entry.open();
       await dialog.waitFor();
       await dialog
         .getByRole("button", { name: "Save case", exact: true })
@@ -231,10 +251,9 @@ async function shortcuts(browser) {
       await dialog.waitFor({ state: "hidden" });
       await text("Undo").waitFor();
       const log = await rows(page, logKey);
-      assert.equal(log.length, ++count);
+      assert.equal(log.length, ++count, entry.name);
       assert.equal(new Set(log.map((r) => r.caseId)).size, count);
       await today();
-      await shortcut.waitFor();
     }
   }
   // A cancelled request cannot reopen on a plain tab visit.
@@ -245,19 +264,22 @@ async function shortcuts(browser) {
   await tap("Cancel");
   await dialog.waitFor({ state: "hidden" });
   await today();
+  // One capture bar on Today (S-006), and a plain visit to the Log tab opens no dialog.
   assert.equal(
     await page
-      .getByText("Log a case", { exact: true })
+      .getByText("Paste, type or say a case", { exact: true })
       .filter({ visible: true })
       .count(),
     1,
   );
-  await tap("Log a case");
+  await logTab();
   await text("Labor epidural").waitFor();
   assert.equal(await dialog.count(), 0);
   assert.equal((await rows(page, logKey)).length, count);
+  // The detailed form (Today's "Detailed log" tile before S-006) is two taps from Today: Log tab, then the form.
   await today();
-  await tap("Detailed log");
+  await logTab();
+  await tap("Log a case (detailed form)");
   await page.waitForURL(/\/log\/new-case$/);
   await page
     .getByLabel(/Case month/)
@@ -284,7 +306,7 @@ async function shortcuts(browser) {
     );
     await shortcuts(browser);
     console.log(
-      "Today: repeated template, repeat last and plain tab return in a single session",
+      "Today and Log: repeated template, repeat last and plain tab return in a single session",
     );
   } finally {
     await browser.close();

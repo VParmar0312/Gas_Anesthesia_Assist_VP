@@ -169,6 +169,23 @@ export default function Prepare() {
           <Private>
             <Preparations />
           </Private>
+          {/* S-006: saved checklists and the room setup session moved here from Today (03 §4.1: Plan holds saved
+              templates and checklists). */}
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+            <Button
+              title="My checklists"
+              fill
+              subtle
+              onPress={() => router.push("/my-checklists")}
+            />
+            <Button
+              title="Room setup"
+              fill
+              subtle
+              hint="The preparation session checklist, saved on this phone."
+              onPress={() => router.push("/preflight")}
+            />
+          </View>
           <Heading>Find a procedure</Heading>
         </>
       }

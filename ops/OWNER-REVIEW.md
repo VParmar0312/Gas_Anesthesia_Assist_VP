@@ -14,6 +14,17 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ---
 
+## Run 135 • Today redesign (S-006) • 13 December 2026 UTC
+
+**GAS2-S006-1: should the surface budgets count the tab bar?** Where: `scripts/surface-budget.js` (via
+`scripts/review-pack.js` measure) and the budgets in `ops/v3/fable/03-VISION-AND-IA.md` §4.4. The script counts every
+visible control, including the five tab-bar buttons, so Today's budget of 7 leaves 2 for the screen itself; the design
+(04 §6.1) counts 6 without the tab bar, and the OR budget of 10 cannot hold its 7 crisis chips plus 5 tabs. The new Today
+measures 11 controls (6 of its own + 5 tabs) and 66 words (7 of them tab and brand labels). Choices: (a) keep counting the
+tab bar and the chrome words (default; Today, Plan, Log, OR and Library stay over budget and report-only); (b) count
+only the screen's own content for tab roots, which puts Today at 6/7 controls and the words still over 40, then enforce
+Today. If nothing is decided: (a), and no budget is raised. See ledger S-006.
+
 ## Run 134 • Case page and device checks • 13 December 2026 UTC
 
 FR1–6 were resolved in D-59 and D-60. S-004 and S-005 finished this pass below target.

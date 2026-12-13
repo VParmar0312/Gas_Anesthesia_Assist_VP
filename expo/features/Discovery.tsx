@@ -210,7 +210,7 @@ function SearchPage({
       setQuery("");
     }
   }
-  const { data: p } = useStore(preferencesStore);
+  const { data: p, loaded: prefsLoaded, error: prefsError } = useStore(preferencesStore);
   const { data: searches } = useStore(searchStore);
   // B-39: the search text is deferred so typing stays responsive, and the list shows CATALOG_PAGE entries at a time
   // (best matches first), so rendering is bound by the page, not the catalog's 643 entries. Screen is a ScrollView,
@@ -449,6 +449,14 @@ function SearchPage({
               icon="book"
               onPress={() => router.push("/library/cheat-sheets")}
             />
+            {/* S-006: the airway assessment and its observations and OSA screening moved here from Today's tiles. */}
+            <Tile
+              title="Airway"
+              subtitle="Observations & OSA"
+              tone="amber"
+              icon="airway"
+              onPress={() => router.push("/airway-assessment")}
+            />
           </Grid>
           <Private fallback={null}>
             <Heading>Favorites</Heading>
@@ -456,11 +464,20 @@ function SearchPage({
               catalog
                 .filter((e) => p.favorites.includes(e.id))
                 .map((e) => <EntryRow entry={e} key={e.id} />)
-            ) : (
+            ) : prefsLoaded && !prefsError ? (
               <Txt muted size={15}>
                 Save useful references from their detail pages.
               </Txt>
-            )}
+            ) : null}
+            {/* S-006: recently opened references moved here from Today. */}
+            {p.recents.length ? <Heading>Recently opened</Heading> : null}
+            {p.recents
+              .slice(0, 4)
+              .map((id) => catalog.find((e) => e.id === id))
+              .filter((e) => !!e)
+              .map((e) => (
+                <EntryRow entry={e} key={`recent-${e.id}`} />
+              ))}
           </Private>
         </>
       )}

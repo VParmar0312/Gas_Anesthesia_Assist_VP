@@ -4,7 +4,7 @@ import { useTheme } from "../ui";
 import { AlertCircle } from "../ui/icons";
 import { roles } from "../../constants/theme";
 import { Rail } from "./Rail";
-import { caseCardLabel, owedLine, stageRole, type CaseStage } from "./model";
+import { owedLine, stageRole, type CaseStage } from "./model";
 
 /**
  * One case, at a glance (04 §5.1): when, title, up to four facts, progress, and one line saying what it needs or
@@ -41,7 +41,8 @@ export function CaseCard({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={caseCardLabel({ title, when, done, total, owed, next })}
+      // S-043 (WCAG 2.5.3, label in name): the card's name is its visible text, in the order it is drawn, so a Voice
+      // Control user can say what they see. caseCardLabel's reordered summary failed axe on Today's hero (S-006).
       onPress={onPress}
       style={{
         flexDirection: "row",

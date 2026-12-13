@@ -51,7 +51,8 @@ test("B-20b: an empty message shows only after its store has loaded", () => {
     ["app/board.tsx", "Nothing planned. Paste a board above."],
     ["app/weekly-review.tsx", "No cases planned yet."],
     ["app/(tabs)/log/index.tsx", "No cases recorded yet."],
-    ["app/(tabs)/today/index.tsx", "Your favorites belong here"],
+    ["features/Discovery.tsx", "Save useful references from their detail pages."],
+    ["app/(tabs)/today/index.tsx", "No case yet."],
     ["app/my-checklists/index.tsx", "No lists yet"],
     ["features/CaseList.tsx", "No cases yet."],
   ];
@@ -68,7 +69,8 @@ test("B-20d: with a store that cannot be read, no screen says its data is empty 
     ["app/board.tsx", "Nothing planned. Paste a board above."],
     ["app/weekly-review.tsx", "No cases planned yet."],
     ["app/(tabs)/log/index.tsx", "No cases recorded yet."],
-    ["app/(tabs)/today/index.tsx", "Your favorites belong here"],
+    ["features/Discovery.tsx", "Save useful references from their detail pages."],
+    ["app/(tabs)/today/index.tsx", "No case yet."],
     ["app/my-checklists/index.tsx", "No lists yet"],
     ["features/CaseList.tsx", "No cases yet."],
   ];

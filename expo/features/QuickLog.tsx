@@ -56,6 +56,7 @@ import {
   mostRecent,
   starterTemplates,
   templateFromCase,
+  type Template,
   asUnfinished,
   cleanPrivateFields,
   staffNames,
@@ -249,6 +250,22 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
     setDraft(null);
     setFailure("");
   };
+  // S-006: Today's template shortcuts moved here (packet 006). Press and hold a template to log it at once, as Repeat
+  // last does (W-09): only a complete draft is saved; an incomplete one opens the confirm card, as a tap does.
+  const holdTemplate = (t: Template) =>
+    void write(async () => {
+      if (draft) return;
+      const next = draftFromTemplate(t, defaultsFrom(cases, localDate()));
+      setSaved(null);
+      if (!canSave(next)) {
+        begin(next);
+        return;
+      }
+      const cleaned = cleanPrivateFields(next, staffNames(cases, next)).case;
+      await acgmeCaseStore.update((v) => [...v, cleaned]);
+      feel("caseSaved");
+      setSaved(cleaned);
+    });
   const undo = async () => {
     if (!saved) return;
     try {
@@ -367,6 +384,8 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
                     title={t.title}
                     subtle
                     disabled={!loaded}
+                    hint="Tap to check the case before saving; press and hold to log it now."
+                    onLongPress={() => holdTemplate(t)}
                     onPress={() => {
                       setSaved(null);
                       setNote("");
@@ -403,6 +422,8 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
                 title={t.title}
                 subtle
                 disabled={!loaded}
+                hint="Tap to check the case before saving; press and hold to log it now."
+                onLongPress={() => holdTemplate(t)}
                 onPress={() => {
                   setSaved(null);
                   begin(draftFromTemplate(t, defaultsFrom(cases, localDate())));

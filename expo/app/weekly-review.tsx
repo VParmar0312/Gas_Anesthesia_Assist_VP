@@ -23,6 +23,7 @@ import { paceRows, Residency } from "../content/acgme/pace";
 import { changedSinceFiling, weeklyReview } from "../content/weeklyReview";
 import { localDate } from "../features/QuickLog";
 import { StoreHealth } from "../features/StoreHealth";
+import { WeeklyReminderOptIn } from "../features/FilingReminder";
 
 const DAY = ["M", "T", "W", "T", "F", "S", "S"];
 
@@ -220,6 +221,7 @@ export default function WeeklyReviewScreen() {
           onPress={() => router.push("/case/new")}
         />
       </Card>
+      <WeeklyReminderOptIn />
     </Screen>
   );
 }

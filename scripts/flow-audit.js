@@ -79,6 +79,8 @@ const server = http
       await el.waitFor({ state: "visible", timeout: 8000 });
       if (!flow.t0) flow.t0 = Date.now();
       if (hold) {
+        // A control below the fold (Repeat last on Today, S-006) is scrolled to first, as a thumb would.
+        await el.scrollIntoViewIfNeeded();
         const box = await el.boundingBox();
         await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
         await page.mouse.down();
@@ -181,7 +183,7 @@ const server = http
     for (const n of ["first case", "second case"]) {
       await go("/today");
       start(`Log from a template via the Log tab (${n})`, null);
-      await tap("Log a case");
+      await tap("Log");
       await tap("Labor epidural");
       // A clean phone asks for site and attending once (typed, as on the resident's ACGME list).
       for (const [label, value] of [["Site (as on your ACGME list)", "Main OR"], ["Attending (as on your ACGME list)", "Attending A"]])
@@ -194,16 +196,16 @@ const server = http
       const ok = await page.getByText(/^Saved /).filter({ visible: true }).first().waitFor({ timeout: 8000 }).then(() => true, () => false);
       await finish(ok, ok ? "Saved notice shown" : "no Saved notice");
     }
-    // Y-04a: once a case is logged, Today offers template shortcuts; the shortcut drafts the case, Save is tap 2.
+    // S-006 (packet 006) moved Today's template shortcuts to the Log tab. Y-09 checked that the two side-by-side
+    // shortcuts matched; Today's side-by-side pair is now the pace and week cards, held to the same rule.
     await go("/today");
-    // Y-09 (Y-03 finding 12): the shortcuts sit side by side and should be the same height when one title wraps.
     for (const [w, h] of [[375, 667], [393, 852]]) {
       await page.setViewportSize({ width: w, height: h });
-      const shortcuts = page.getByRole("button", { name: /^Log (?!a case)/ }).filter({ visible: true });
+      const pair = page.getByRole("button", { name: /^(Pace|\d+%)|^This week/ }).filter({ visible: true });
       // Storage hydration can finish after the resize. Require a complete
       // pair, then sample the same paint, before timing the next interaction.
-      const pair = await shortcuts.nth(1).waitFor({ timeout: 8000 }).then(() => true, () => false);
-      const boxes = pair ? await shortcuts.evaluateAll(async (els) => {
+      const both = await pair.nth(1).waitFor({ timeout: 8000 }).then(() => true, () => false);
+      const boxes = both ? await pair.evaluateAll(async (els) => {
         await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
         return els.map((e) => {
           const { y, height } = e.getBoundingClientRect();
@@ -213,16 +215,18 @@ const server = http
       const aligned = boxes.length === 2 && boxes[0].height >= 48 &&
         boxes[0].height === boxes[1].height && boxes[0].top === boxes[1].top;
       shortcutSizes.push({ width: w, boxes, aligned });
-      console.log(`${aligned ? "INFO" : "FAIL"} Today template shortcut heights at ${w} px wide: ${boxes.map(b => b.height).join(", ") || "missing"} px`);
+      console.log(`${aligned ? "INFO" : "FAIL"} Today pace and week card heights at ${w} px wide: ${boxes.map(b => b.height).join(", ") || "missing"} px`);
     }
-    start("Log from a template shortcut on Today", 2);
+    // Y-04a budget kept: a routine case from a template in 2 taps from Today, now Log tab and press and hold on the
+    // template (a complete draft is logged at once, with Undo, as Repeat last's hold does).
+    start("Log from a template from Today (Log tab, press and hold)", 2);
     try {
-      await tap("Log Labor epidural");
-      await tap("Save case");
+      await tap("Log");
+      await tap("Labor epidural", { hold: true });
       ok = await page.getByText(/^Saved /).filter({ visible: true }).first().waitFor({ timeout: 8000 }).then(() => true, () => false);
       await finish(ok && flow.taps <= 2, ok ? "Saved notice shown" : "no Saved notice");
     } catch (e) {
-      await finish(false, `no shortcut: ${String(e.message).split("\n")[0].slice(0, 80)}`);
+      await finish(false, `no template: ${String(e.message).split("\n")[0].slice(0, 80)}`);
     }
 
     // 3. Log the last case again from Today: tap (check the copy, Save) and press-and-hold (logs at once).
@@ -247,7 +251,8 @@ const server = http
     await go("/today");
     start("Next case's preparation page from Today", 1);
     try {
-      await tap("Tomorrow · Laparoscopic cholecystectomy", { exact: false });
+      // S-006: the next case is Today's hero card, named by its visible text (S-043).
+      await tap("Laparoscopic cholecystectomy", { exact: false });
       await page.waitForURL(/\/case\//, { timeout: 8000 });
       await finish(flow.taps <= 1, page.url().replace(base, "").replace(/case\/.+/, "case/<id>"));
     } catch (e) {
@@ -268,7 +273,7 @@ const server = http
     // S-003. Charge the tap to focus the field even with autofocus.
     await go("/today");
     start("Capture three words from Today", 3);
-    await tap("Start a case (plan, checklist, log)");
+    await tap("Paste, type or say a case");
     await page.getByLabel("Note or board",{exact:true}).click();
     flow.taps++;
     flow.decisions++;

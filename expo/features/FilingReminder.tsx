@@ -6,10 +6,11 @@ import { useFilingReviews } from "./filing/useFilingReviews";
  * leaves the phone: these are local notifications, not push.
  */
 import React from "react";
-import { Platform } from "react-native";
+import { Platform, Pressable, View } from "react-native";
 import { useRouter } from "expo-router";
 import * as Notifications from "expo-notifications";
-import { Button, Card, Choice, Notice, Txt } from "../components/ui";
+import { Button, Choice, Notice, Txt, useTheme } from "../components/ui";
+import { ChevronRight } from "../components/ui/icons";
 import { logView } from "../content/onboarding";
 import { FOREGROUND_NOTICE } from "../content/foregroundNotice";
 import {
@@ -153,8 +154,8 @@ export function useFilingReminder() {
 }
 
 /** Today: "N cases are ready to file" on Sundays, or once the oldest ready case is a week old. */
-export function ReadyToFileCard() {
-  const router = useRouter();
+/** The filing reminder Today shows, or null: residents only, once the reviews and filing states have loaded. */
+function useTodayReminder() {
   const { data: cases } = useStore(acgmeCaseStore);
   const reviews = useFilingReviews();
   const {
@@ -162,8 +163,6 @@ export function ReadyToFileCard() {
     loaded: statesLoaded,
     error: statesError,
   } = useStore(filingStore);
-  const { data: setting } = useStore(filingReminderStore);
-  const [note, setNote] = React.useState<string>();
   const { data: prefs, loaded } = useStore(preferencesStore);
   const reminder =
     loaded &&
@@ -175,6 +174,54 @@ export function ReadyToFileCard() {
       : null;
   if (!reminder || !reviews || !showOnToday(cases, states, new Date(), reviews))
     return null;
+  return reminder;
+}
+
+/**
+ * S-006 (04 §6.1): Today's filing strip, only when cases are ready: the count and one action, no explanation (the
+ * filing screen says how filing works). The whole strip is one button; its name is its visible text.
+ */
+export function FilingStrip() {
+  const router = useRouter();
+  const t = useTheme();
+  const reminder = useTodayReminder();
+  if (!reminder) return null;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityHint="Opens the first ready case for review before you submit."
+      onPress={() => router.push(`/file/${reminder.firstCaseId}`)}
+      style={({ pressed }) => ({
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 12,
+        minHeight: 48,
+        paddingVertical: 12,
+        paddingHorizontal: 16,
+        borderRadius: 22,
+        borderWidth: 1,
+        borderColor: t.tones.amber.line,
+        backgroundColor: t.tones.amber.fill,
+        opacity: pressed ? 0.75 : 1,
+      })}
+    >
+      <View style={{ flex: 1 }}>
+        <Txt bold>{reminder.title}</Txt>
+      </View>
+      <Txt bold>File</Txt>
+      <ChevronRight size={18} color={t.text} />
+    </Pressable>
+  );
+}
+
+/**
+ * W-10: the opt-in to the Sunday reminder. It sat on Today's filing card; S-006 keeps the strip to the count and one
+ * action, so the opt-in moved to Weekly review, which the week bars on Today open. Native only (local notifications).
+ */
+export function WeeklyReminderOptIn() {
+  const { data: setting } = useStore(filingReminderStore);
+  const [note, setNote] = React.useState<string>();
+  if (!native || (setting.weekly && !note)) return null;
   const turnOn = async () => {
     const asked = await Notifications.requestPermissionsAsync().catch(
       () => null,
@@ -189,27 +236,17 @@ export function ReadyToFileCard() {
     setNote("Gas will remind you on Sundays at 6 pm when cases are waiting.");
   };
   return (
-    <Card tone="amber">
-      <Txt bold size={17}>
-        {reminder.title}
-      </Txt>
-      <Txt muted>
-        You check each case on ACGME and tap Submit; Gas marks it filed once it
-        is on your list.
-      </Txt>
-      <Button
-        title={`File all ready (${reminder.ready})`}
-        onPress={() => router.push(`/file/${reminder.firstCaseId}`)}
-      />
-      {native && !setting.weekly ? (
+    <>
+      {!setting.weekly ? (
         <Button
           subtle
           title="Remind me on Sundays"
+          hint="A local reminder when cases are ready to file."
           onPress={() => void turnOn()}
         />
       ) : null}
       {note ? <Notice>{note}</Notice> : null}
-    </Card>
+    </>
   );
 }
 

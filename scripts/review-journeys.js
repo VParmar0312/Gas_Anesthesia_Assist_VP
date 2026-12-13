@@ -29,9 +29,9 @@ const BOARD_TEXT = "OR 3 0730 Lap chole GA\nOR 3 0930 Inguinal hernia GA LMA\nOR
 
 const JOURNEYS = {
   logger: [
-    ["note", "Logger 1: a routine case from the Today shortcut"],
+    ["note", "Logger 1: a routine case from a template on the Log tab"],
     ["go", "/today"],
-    ["tap", "Log a case"],
+    ["tap", "Log"],
     ["tap", "Labor epidural"],
     ["type", "Site (as on your ACGME list)", "Main OR"],
     ["type", "Attending (as on your ACGME list)", "Attending A"],
@@ -68,7 +68,7 @@ const JOURNEYS = {
   planner: [
     ["note", "Planner: one detail tonight → case page → checklist → ACGME fields → done and logged → filing page"],
     ["go", "/today"],
-    ["tap", "Start a case (plan, checklist, log)"],
+    ["tap", "Paste, type or say a case"],
     ["type", "Note or board", "Lap chole"],
     ["tap", "When: Tomorrow"],
     ["tap", "Start the case"],
@@ -166,7 +166,7 @@ const JOURNEYS = {
     ["clipboard", PLAN_TEXT], ["tap", "Build case"], ["see", /Removed before saving/],
     ["tap", "Looks right"], ["url", /case\/case-/], ["see", /^Checklist \(/], ["mark", "case after review"],
     ["note", "Capture: three words to case"],
-    ["go", "/today"], ["tap", "Start a case (plan, checklist, log)"],
+    ["go", "/today"], ["tap", "Paste, type or say a case"],
     ["type", "Note or board", "Lap chole GA"], ["tap", "Start the case"],
     ["url", /case\/case-/], ["see", /^Checklist \(/], ["mark", "case from three words"],
     ["note", "Capture: three board lines to three cases"],
