@@ -75,6 +75,7 @@ tags on every other open row, `python3 scripts/finish_line.py` (110 open rows in
 | (packet 001) | Z-02b: typed attending and site on the case page save on blur, on Return and before logging; Save buttons removed | tests → 1,088; Planner journey 13 → 11 taps, neither field owed after logging |
 | 3db4f26 + next (packet 002) | Nine Flowline components in `expo/components/flow`, flags, `scripts/surface-budget.js` | tests → 1,099; `/catalogue` axe 0, small targets 0, contrast 0 failures; budgets report 11 of 13 screens over (none enforced yet) |
 | (packet 005, S-005 in progress) | The case page's "Case done · log it" opens a log sheet: one-tap questions for owed ACGME fields, then the entry and one button. In-place field controls removed | tests → 1,110; Planner journey 11 taps with 2 fields owed → 15 taps with 0 owed; `/catalogue` axe 0, contrast 0 failures |
+| (packet 005, second step) | "Just log it" on the paste screen opens the new case on its log sheet; answer haptic | tests → 1,112; pasted note → logged in 10 taps, 18 characters, 0 owed (target 5 taps not met; needs the Capture sheet) |
 
 After each commit: `npm run check` exit 0, mock ACGME e2e 17/17, `npx expo export --platform web` builds. Packet 001 changes one screen (the case page's
 finish section). No clinical value, dependency or native config changed. Ledger rows marked: Z-03 and Z-02b.

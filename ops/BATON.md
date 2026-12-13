@@ -17,15 +17,18 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Branch | main (run 133 worked on claude/determined-maxwell-mh8via and fast-forwarded main) |
 | Last pushed commit | Fetch, then git log -1 origin/main (run 133's finish commit is the head of main). |
 | Last reviewed commit | 9e19313 (run 133 reviewed up to here; the next model reviews 9e19313..HEAD: ops/v3/fable/ documents, expo/content/logQuestions.ts, roles and orDim in expo/constants/theme.ts, packet 001 in features/CaseWorkspace.tsx and components/ui Field, expo/components/flow, content/flags.ts, scripts/surface-budget.js, review-pack.js --metrics-only, six test files) |
-| Starting checks | 1110/1110 tests, 17/17 mock e2e, web export builds. /catalogue: axe 0, small targets 0, contrast 0 under 4.5:1. node scripts/surface-budget.js expo/dist: 2 within budget, 11 over, 0 enforced (report-only). |
-| Row in hand | S-005 (in progress): the log sheet is built and wired; see the row's notes for what remains |
-| Next step | Finish S-005: (a) "Just log it" from a pasted note in 5 taps or fewer (packet 005), (b) a selection haptic event in expo/utils/hapticRules.ts with its test-table row (LogFlow uses draftSaved now), (c) iPhone and VoiceOver look at the sheet. Then close S-002, then S-004 (case page) or S-003 (Capture). python3 scripts/finish_line.py --list shows the open 2.0 rows. |
+| Starting checks | 1112/1112 tests, 17/17 mock e2e, web export builds. /catalogue: axe 0, small targets 0, contrast 0 under 4.5:1. node scripts/surface-budget.js expo/dist: 2 within budget, 11 over, 0 enforced (report-only). |
+| Row in hand | None. S-005 stays in progress only for the 5-tap pasted-note target (needs S-003) and the iPhone look |
+| Next step | Close S-002 (measure one primary action per rendered screen; iPhone look), then S-004 (case page) or S-003 (Capture sheet; it also settles S-026 and the S-005 5-tap target). python3 scripts/finish_line.py --list shows the open 2.0 rows. |
 | Uncommitted intentions | None |
 | Owner items waiting | Signed build checks 281–283 and skipped 246–280. Confirm gas-dev prompt case-build-2026-12-12d. J-K33a, X-10, Y-16 and X-14 keep their defaults. |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 
 ## Hand-over note
 
+- "Just log it" (paste screen): `plannedForLog` in `expo/content/acgme/planToCase.ts` makes the draft even when the
+  note lacks a field; the case opens at `/case/<id>?log=1`, which opens the log sheet (`logNow` on `CaseBody`). It
+  does not call `buildInBackground`. `AsyncButton` has a `subtle` option now. Haptic event `answerChosen` (light).
 - S-005: `expo/features/LogFlow.tsx` (sheet), `expo/content/logFlow.ts` (pure steps and rows, 9 tests),
   `expo/components/flow/QuestionCard.tsx` and `LogConfirmCard.tsx` (in `/catalogue`). `FinishCase` in
   `features/CaseWorkspace.tsx` only opens the sheet; the case page no longer calls `saveToLog` there (a test enforces

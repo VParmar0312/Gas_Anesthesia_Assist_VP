@@ -122,9 +122,12 @@ const saveCase = (id: string, f: (x: GasCase) => GasCase) =>
 export function CaseBody({
   c,
   onDeleted,
+  logNow,
 }: {
   c: GasCase;
   onDeleted?: () => void;
+  /** S-005: open the log sheet at once ("Just log it" from a pasted note). */
+  logNow?: boolean;
 }) {
   const router = useRouter();
   const { data: cases } = useStore(workspaceStore);
@@ -286,7 +289,7 @@ export function CaseBody({
       <CaseRiskScores c={c} />
       <CasePlanNote key={`plannote-${c.id}`} c={c} />
       <CaseNotes key={`notes-${c.id}`} c={c} staff={staff} />
-      <FinishCase c={c} />
+      <FinishCase c={c} logNow={logNow} />
 
       <Heading>Add to this case</Heading>
       <Button
@@ -841,10 +844,10 @@ function CaseNotes({ c, staff }: { c: GasCase; staff: string[] }) {
  * which asks only for the ACGME fields the case still owes, one tap each, then shows the entry and logs it. A logged
  * case waits in the background for File all ready (W-10); a field answered later also fixes the logged copy.
  */
-function FinishCase({ c }: { c: GasCase }) {
+function FinishCase({ c, logNow }: { c: GasCase; logNow?: boolean }) {
   const router = useRouter();
   const [said, setSaid] = useState("");
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(!!logNow && !c.loggedAt);
   const d = c.draft;
   const missing = owed(c);
   const { data: filing } = useCurrentFilings();

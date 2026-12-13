@@ -1,7 +1,7 @@
 /** E-06b: a reviewed plan becomes a planned case only with every required field from the plan or the resident. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { plannedFromPlan } from "../content/acgme/planToCase";
+import { plannedForLog, plannedFromPlan } from "../content/acgme/planToCase";
 import { parsePlanText } from "../content/acgme/parsePlan";
 import { readyToLog } from "../content/acgme/board";
 
@@ -97,4 +97,54 @@ test("a first-time user with no earlier case types the site and attending", () =
   assert.ok("planned" in ok);
   assert.equal(ok.planned.draft.site, "University Hospital");
   assert.equal(ok.planned.draft.attending, "Menon");
+});
+
+test("S-005: Just log it makes the case from an incomplete note; what the note lacks stays owed, never guessed", async () => {
+  const { confirmAsks, newCase, owed } =
+    await import("../content/caseWorkspace");
+  const { logQuestions } = await import("../content/logQuestions");
+  const none = {
+    today: "2026-12-07",
+    yearInProgram: 2 as const,
+    site: "",
+    attending: "",
+  };
+  const p = parsePlanText("for TKA", []);
+  const r = plannedForLog(p, {}, none, "2026-12-07", new Set());
+  assert.deepEqual(r.unconfirmed, ["asa", "ageBand"]);
+  assert.deepEqual(r.draft.kind === "procedure" && r.draft.anesthesia, []);
+  let c = newCase(
+    "case-1",
+    r.draft,
+    "plan",
+    "x",
+    new Date("2026-12-07T12:00:00Z"),
+  );
+  c = { ...c, asks: confirmAsks(r.unconfirmed) };
+  assert.deepEqual(
+    [...owed(c)].sort(),
+    [
+      "ASA class",
+      "Anesthesia type",
+      "Attending",
+      "Patient age band",
+      "Site",
+    ].sort(),
+  );
+  assert.deepEqual(
+    logQuestions(c, {})
+      .map((q) => q.field)
+      .sort(),
+    ["ageBand", "anesthesia", "asa", "attending", "site"],
+  );
+  // A complete note owes nothing and gives the same draft as the planned path.
+  const full = parsePlanText(
+    "67 yo M for lap chole with Dr. Patel, ASA 3, GETA",
+    ["Patel"],
+  );
+  const a = plannedForLog(full, {}, ctx, "2026-12-06", new Set(), () => 0.5);
+  const b = plannedFromPlan(full, {}, ctx, "2026-12-06", new Set(), () => 0.5);
+  assert.equal(a.unconfirmed, undefined);
+  assert.ok("planned" in b);
+  assert.deepEqual(a.draft, b.planned.draft);
 });

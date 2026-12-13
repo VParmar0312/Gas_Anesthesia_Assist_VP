@@ -14,6 +14,7 @@ test("success is kept for changes to the case log; undo warns; the rest is a lig
   assert.equal(hapticKind("caseUndone"), "warning");
   assert.equal(hapticKind("templateSaved"), "light");
   assert.equal(hapticKind("draftSaved"), "light");
+  assert.equal(hapticKind("answerChosen"), "light");
   assert.equal(hapticKind("saveFailed"), "error");
 });
 
@@ -45,6 +46,7 @@ test("every place that adds or changes a logged case confirms it with a haptic",
     ["features/CaseImport.tsx", /feel\("caseImported"\)/],
     ["features/SiriInbox.tsx", /feel\("caseSaved"\)/],
     ["app/board.tsx", /feel\("caseSaved"\)/],
+    ["features/LogFlow.tsx", /feel\("answerChosen"\)[\s\S]*feel\("caseSaved"\)/],
   ];
   for (const [f, re] of sites) assert.match(src(f), re, f);
 });
@@ -68,4 +70,15 @@ test("Gas 2.0 screens call haptics only through the service (v1 screens keep the
     .split("\n")
     .filter((f) => f && !f.startsWith("app/appstore/"));
   assert.deepEqual(hits, []);
+});
+
+test("S-005: the log sheet taps lightly on an answer; crisis screens play no haptic", () => {
+  assert.match(src("features/LogFlow.tsx"), /feel\("answerChosen"\)/);
+  let out = "";
+  try {
+    out = execFileSync("git", ["grep", "-l", "-E", "feel\\(|expo-haptics", "--", "app/(tabs)/or/crisis"], { cwd: root, encoding: "utf8" });
+  } catch {
+    out = "";
+  }
+  assert.equal(out.trim(), "");
 });

@@ -11,6 +11,7 @@ export type HapticEvent =
   | "caseUndone"
   | "templateSaved"
   | "draftSaved"
+  | "answerChosen"
   | "saveFailed";
 
 export type HapticKind = "success" | "warning" | "error" | "light";
@@ -22,6 +23,8 @@ const KIND: Record<HapticEvent, HapticKind> = {
   caseUndone: "warning",
   templateSaved: "light",
   draftSaved: "light",
+  // S-005: an answer tapped in the log sheet. The answer leaving the sheet is the visible counterpart.
+  answerChosen: "light",
   saveFailed: "error",
 };
 

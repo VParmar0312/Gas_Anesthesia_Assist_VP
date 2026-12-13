@@ -58,7 +58,7 @@ export function LogFlow({
     ).catch(() => setFailed(true));
   };
   const answer = (field: LogField, values: string[]) => {
-    feel("draftSaved");
+    feel("answerChosen");
     void save((x) => answerLogQuestion(x, field, values, new Date()), [field]);
   };
   const finish = async () => {

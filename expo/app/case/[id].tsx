@@ -16,7 +16,7 @@ import { CaseBody, caseSubtitle } from "../../features/CaseWorkspace";
 import { StoreHealth } from "../../features/StoreHealth";
 
 export default function CaseScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, log } = useLocalSearchParams<{ id: string; log?: string }>();
   const router = useRouter();
   const { data: cases, loaded, error } = useStore(workspaceStore);
   const { data: filing } = useCurrentFilings();
@@ -42,7 +42,7 @@ export default function CaseScreen() {
       )}
       back
     >
-      <CaseBody c={c} onDeleted={() => router.back()} />
+      <CaseBody c={c} onDeleted={() => router.back()} logNow={log === "1"} />
     </Screen>
   );
 }

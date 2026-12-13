@@ -25,7 +25,9 @@ PLAN §5 and ROADMAP updated. Then S-024 (pain-case ASA question) and S-025 (typ
 refuse patient information); 1102 tests. Ledger 627/897. Then S-005 (in progress): the case page's "Case done · log
 it" opens a log sheet (`expo/features/LogFlow.tsx`) that asks only for owed ACGME fields and shows the entry before
 logging; Planner journey 11 taps with 2 fields owed → 15 taps with 0 owed; 1110 tests, e2e 17/17, web export builds,
-/catalogue axe 0. Not built: "Just log it" from a pasted note, a selection haptic. Next S-005 remainder or S-002.
+/catalogue axe 0. Then "Just log it" on the paste screen (`plannedForLog`, opens the case on its log sheet) and the
+`answerChosen` haptic: pasted note → logged in 10 taps, 18 characters, 0 owed (packet target 5 not met; needs S-003);
+1112 tests. New row S-026 (a review journey reports OK without reaching the case page). Ledger 627/898. Next S-002.
 
 **Run 132, Claude, 13 December UTC.** From 9b54c7a (= main); reviewed b5cdf27..9b54c7a (5 test lines rewrapped, none
 weakened). Z-02: built `ops/review-pack/` (README, INVENTORY, 151 screens and 2 contact sheets, FLOWS with timed

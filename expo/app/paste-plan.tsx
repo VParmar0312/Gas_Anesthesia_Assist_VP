@@ -29,7 +29,11 @@ import {
 import TechniqueChips from "../features/TechniqueChips";
 import { useServiceDay } from "../services/useServiceDay";
 import { ageBands, ProcedureCase } from "../content/acgme/caseModel";
-import { PlanAnswers, plannedFromPlan } from "../content/acgme/planToCase";
+import {
+  PlanAnswers,
+  plannedForLog,
+  plannedFromPlan,
+} from "../content/acgme/planToCase";
 import DeidReview from "../features/DeidReview";
 import { canSend } from "../content/aiConsent";
 import {
@@ -42,6 +46,7 @@ import {
 } from "../services/data";
 import {
   caseStaff,
+  confirmAsks,
   enrichFromPlan,
   startFromPlan,
 } from "../content/caseWorkspace";
@@ -123,6 +128,44 @@ export default function PastePlan() {
         ],
       ]
     : [];
+  const startCase = async (logNow: boolean) => {
+    const taken = new Set([
+      ...cases.map((c) => c.caseId),
+      ...board.map((b) => b.draft.caseId),
+      ...workspace.map((w) => w.draft.caseId),
+    ]);
+    const ctx = defaultsFrom(cases, today);
+    // S-005: "Just log it" never stops here for a missing field; the log sheet asks for it on the case page.
+    const r = logNow
+      ? { planned: plannedForLog(parsed!, answers, ctx, date, taken) }
+      : plannedFromPlan(parsed!, answers, ctx, date, taken);
+    if ("problems" in r) {
+      setAdded(`Still needed: ${r.problems.join(", ")}`);
+      return;
+    }
+    const id = `case-${Date.now()}`;
+    let c = startFromPlan(
+      r.planned.draft,
+      parsed!,
+      input,
+      id,
+      new Date(),
+      checklistFor,
+      setupName,
+    );
+    if (r.planned.unconfirmed?.length)
+      c = { ...c, asks: confirmAsks(r.planned.unconfirmed) };
+    await workspaceStore.update((v) => [c, ...v]);
+    // The case is over when it is only being logged, so no suggestions are asked for.
+    if (!logNow)
+      buildInBackground(
+        id,
+        input,
+        { clean: clean!, staff, parsed: parsed! },
+        setupName,
+      );
+    router.replace(logNow ? `/case/${id}?log=1` : `/case/${id}`);
+  };
   return (
     <Screen
       title="Paste a plan"
@@ -325,44 +368,18 @@ export default function PastePlan() {
             />
           )}
           {!target && !added && (
-            <AsyncButton
-              title="Start a case from this plan"
-              action={async () => {
-                const r = plannedFromPlan(
-                  parsed!,
-                  answers,
-                  defaultsFrom(cases, today),
-                  date,
-                  new Set([
-                    ...cases.map((c) => c.caseId),
-                    ...board.map((b) => b.draft.caseId),
-                    ...workspace.map((w) => w.draft.caseId),
-                  ]),
-                );
-                if ("problems" in r) {
-                  setAdded(`Still needed: ${r.problems.join(", ")}`);
-                  return;
-                }
-                const id = `case-${Date.now()}`;
-                const c = startFromPlan(
-                  r.planned.draft,
-                  parsed!,
-                  input,
-                  id,
-                  new Date(),
-                  checklistFor,
-                  setupName,
-                );
-                await workspaceStore.update((v) => [c, ...v]);
-                buildInBackground(
-                  id,
-                  input,
-                  { clean: clean!, staff, parsed: parsed! },
-                  setupName,
-                );
-                router.replace(`/case/${id}`);
-              }}
-            />
+            <>
+              <AsyncButton
+                title="Start a case from this plan"
+                action={() => startCase(false)}
+              />
+              {/* S-005: the same case, opened on its log sheet: for a note pasted after the case is over. */}
+              <AsyncButton
+                subtle
+                title="Just log it"
+                action={() => startCase(true)}
+              />
+            </>
           )}
           {added.startsWith("Still needed") && (
             <Button title="Try again" subtle onPress={() => setAdded("")} />

@@ -12,7 +12,7 @@ import {
   ProcedureCase,
   uniqueCaseId,
 } from "./caseModel";
-import { PlannedCase } from "./board";
+import { PlannedCase, Unconfirmed } from "./board";
 import { ParsedPlan } from "./parsePlan";
 import { Context } from "./quickLog";
 import { NOTE_LIMIT } from "./siriInbox";
@@ -25,6 +25,45 @@ export type PlanAnswers = {
   site?: string;
   attending?: string;
 };
+
+/** The draft both paths share. `v` holds the three required values, given or (for plannedForLog) placeholders. */
+function draftOf(
+  p: ParsedPlan,
+  answers: PlanAnswers,
+  ctx: Context,
+  date: string,
+  takenIds: Set<string>,
+  random: (() => number) | undefined,
+  v: {
+    anesthesia: AnesthesiaType[];
+    ageBand: AgeBand;
+    asa: ProcedureCase["asa"];
+  },
+): ProcedureCase {
+  const draft: ProcedureCase = {
+    kind: "procedure",
+    caseId: uniqueCaseId(takenIds, random),
+    date,
+    yearInProgram: ctx.yearInProgram,
+    site: answers.site?.trim() || ctx.site,
+    attending: p.plan.attending ?? (answers.attending?.trim() || ctx.attending),
+    ageBand: v.ageBand,
+    asa: v.asa,
+    emergency: p.fields.emergency ?? false,
+    anesthesia: v.anesthesia,
+    category: p.fields.category,
+    lifeThreatening: "None",
+    difficultAirway: p.fields.difficultAirway ?? "None",
+    airwayTechniques: p.fields.airwayTechniques ?? [],
+    vascularAccess: p.fields.vascularAccess ?? [],
+    monitoring: p.fields.monitoring ?? [],
+    note: p.clean.trim().slice(0, NOTE_LIMIT),
+    reconcile: ["Planned from a pasted plan: check it matches what was done"],
+  };
+  if (p.plan.procedure) draft.procedure = p.plan.procedure.text;
+  if (draft.category === undefined) delete draft.category;
+  return draft;
+}
 
 export function plannedFromPlan(
   p: ParsedPlan,
@@ -44,28 +83,40 @@ export function plannedFromPlan(
   if (!ageBand) problems.push("Patient age band");
   if (!asa) problems.push("ASA class");
   if (problems.length) return { problems };
-  const draft: ProcedureCase = {
-    kind: "procedure",
-    caseId: uniqueCaseId(takenIds, random),
-    date,
-    yearInProgram: ctx.yearInProgram,
-    site: answers.site?.trim() || ctx.site,
-    attending: p.plan.attending ?? (answers.attending?.trim() || ctx.attending),
+  const draft = draftOf(p, answers, ctx, date, takenIds, random, {
+    anesthesia: anesthesia!,
     ageBand: ageBand!,
     asa: asa!,
-    emergency: p.fields.emergency ?? false,
-    anesthesia: anesthesia!,
-    category: p.fields.category,
-    lifeThreatening: "None",
-    difficultAirway: p.fields.difficultAirway ?? "None",
-    airwayTechniques: p.fields.airwayTechniques ?? [],
-    vascularAccess: p.fields.vascularAccess ?? [],
-    monitoring: p.fields.monitoring ?? [],
-    note: p.clean.trim().slice(0, NOTE_LIMIT),
-    reconcile: ["Planned from a pasted plan: check it matches what was done"],
-  };
-  if (p.plan.procedure) draft.procedure = p.plan.procedure.text;
-  if (draft.category === undefined) delete draft.category;
+  });
   const left = caseProblems(draft);
   return left.length ? { problems: left } : { planned: { draft } };
+}
+
+/**
+ * S-005 ("Just log it"): the same draft, made even when the plan lacks a required field, for a note pasted after the
+ * case. Nothing is guessed: a missing ASA class or age band holds the placeholder tonight's board uses and is listed
+ * in `unconfirmed`, so it stays owed and the log sheet asks for it (D-33a); a missing anesthesia type, site or
+ * attending stays empty and owed.
+ */
+export function plannedForLog(
+  p: ParsedPlan,
+  answers: PlanAnswers,
+  ctx: Context,
+  date: string,
+  takenIds: Set<string>,
+  random?: () => number,
+): PlannedCase {
+  const ageBand = answers.ageBand ?? p.fields.ageBand;
+  const asa = answers.asa ?? p.fields.asa;
+  const draft = draftOf(p, answers, ctx, date, takenIds, random, {
+    anesthesia: answers.anesthesia?.length
+      ? answers.anesthesia
+      : (p.fields.anesthesia ?? []),
+    ageBand: ageBand ?? "12 to <65 years",
+    asa: asa ?? 2,
+  });
+  const unconfirmed: Unconfirmed[] = [];
+  if (!asa) unconfirmed.push("asa");
+  if (!ageBand) unconfirmed.push("ageBand");
+  return unconfirmed.length ? { draft, unconfirmed } : { draft };
 }
