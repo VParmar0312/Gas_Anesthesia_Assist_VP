@@ -17,9 +17,9 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Branch | claude/eloquent-fermat-pbed1y → main (fast-forward only) |
 | Last pushed commit | git log -1 origin/claude/eloquent-fermat-pbed1y after fetching the branch |
 | Last reviewed commit | f323c55 (run 135 three-commit review) |
-| Starting checks | 1,155 tests, 17 mock e2e, export, 17 journeys OK, zero STOP (run 135 S-006 commit). |
-| Row in hand | Run 135 continued after the owner's answers (D-61 to D-65): S-044, then S-007, then K-32 to K-35 (calendar feed without new modules). |
-| Next step | S-044 Today card titles; S-007 Log tab (D-61: record the control count against 7); K-32 parser on synthetic fixtures. K-39 waits on the owner's generated icon art (ops/design/icon/PROMPTS.md). |
+| Starting checks | 1,170 tests, 17 mock e2e, export, 17 journeys OK, zero STOP (run 135, K-32 commit). |
+| Row in hand | K-33 in progress (parser guard done; link storage with K-34). K-32 done. |
+| Next step | K-34 connect screen and services/scheduleFeed.ts (secure-store link, refresh on open and every 6 h while open, D-63), then K-35 day line on Today and tomorrow line on Plan; S-007 Log tab (D-61: record the control count against 7). K-39 waits on the owner's icon art. |
 | Uncommitted intentions | None |
 | Owner items waiting | icon candidates (D-64), checks 284–286 and outstanding 246–283, gas-dev prompt 12d, GAS2-S004-1/2, GAS2-S005-1, J-K33a, X-10, Y-16 and X-14. Defaults in OWNER-REVIEW. |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
