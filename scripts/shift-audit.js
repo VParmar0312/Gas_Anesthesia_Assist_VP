@@ -183,12 +183,13 @@ async function audit(browser) {
     plans[0].asks.map((a) => a.field),
     ["asa", "ageBand"],
   );
+  await page.getByRole("button", { name: /^Before logging/ }).click();
   const defaults = page.getByRole("button", { name: /^(ASA class\?: 2|Patient age band\?: 12 to <65 years)$/ });
   assert.equal(await defaults.count(), 2);
   for (const chip of await defaults.all()) assert.equal(await chip.getAttribute("aria-pressed"), "false");
   // W-22c. The log sheet asks serially for this pair. Neither placeholder
   // is an answer. Skipping must leave both questions open after dismissal.
-  await tap("Case done · log it");
+  await page.getByRole("button", { name: "Case done · log it", exact: true }).click();
   const sheet = page.getByRole("dialog");
   for (const [question, value] of [["Patient age band?", "12 to <65 years"], ["ASA class?", "2"]]) {
     const option = sheet.getByRole("radio", { name: question + " " + value, exact: true });

@@ -1,5 +1,5 @@
-import { useLocalDay } from "../services/useServiceDay";
-import { useCurrentFilings } from "./filing/useCurrentFilings";
+import { useLocalDay } from "../../services/useServiceDay";
+import { useCurrentFilings } from "../filing/useCurrentFilings";
 /**
  * W-03, W-04, W-05: one case. Tool view first: what it is, what is still owed for ACGME, then the merged checklist
  * (setups, the resident's plan, attending preferences, their own items) grouped by phase in the M-10 colours, with
@@ -9,33 +9,34 @@ import { useCurrentFilings } from "./filing/useCurrentFilings";
  * D-55: the same body is the middle tab when a case is current (app/(tabs)/or/index.tsx), with the drugs and reading
  * the case names (W-21), notes (W-19) and "Case done · log it" with the owed fields asked in place (W-18).
  */
-import { caseMeasures, prefillFor } from "../content/caseSizing";
+import { caseMeasures, prefillFor } from "../../content/caseSizing";
 import * as Clipboard from "expo-clipboard";
-import { boardAsa } from "../content/boardAsa";
+import { boardAsa } from "../../content/boardAsa";
 import {
   caseCalculatorLinks,
   casePrep,
   prepSummary,
   type PrepId,
-} from "../content/casePrep";
+} from "../../content/casePrep";
 import { Pressable, View } from "react-native";
-import { ChevronDown, ChevronUp } from "../components/ui/icons";
-import { planNote } from "../content/planNote";
+import { ChevronDown, ChevronUp } from "../../components/ui/icons";
+import { planNote } from "../../content/planNote";
 import {
   caseRiskScores,
   caseToolExtras,
   type ExtraToolId,
-} from "../content/caseRisk";
+} from "../../content/caseRisk";
 import {
   caseRoomChecklist,
   caseRoomTypes,
   ROOM_SOURCE,
-} from "../content/caseRoom";
-import { toolDefinitions } from "../content/tools";
-import React, { useState } from "react";
+} from "../../content/caseRoom";
+import { toolDefinitions } from "../../content/tools";
+import React, { useState, type PropsWithChildren } from "react";
 import { useRouter } from "expo-router";
 import {
   AsyncButton,
+  ScreenFooter,
   useTheme,
   Button,
   Choice,
@@ -43,7 +44,7 @@ import {
   Heading,
   Notice,
   Txt,
-} from "../components/ui";
+} from "../../components/ui";
 import {
   acgmeCaseStore,
   attendingPrefsStore,
@@ -52,7 +53,7 @@ import {
   myChecklistStore,
   useStore,
   workspaceStore,
-} from "../services/data";
+} from "../../services/data";
 import {
   addAttendingPrefs,
   addRoomChecklist,
@@ -69,35 +70,38 @@ import {
   undoable,
   undoEvent,
   GasCase,
-} from "../content/caseWorkspace";
+} from "../../content/caseWorkspace";
 import {
   prefsFor,
   savePref,
   type AttendingPrefs,
-} from "../content/attendingPrefs";
-import { staffNames } from "../content/acgme/quickLog";
-import { describeFindings } from "../utils/deidentify";
-import { ResultDetails } from "./ResultDetails";
-import { catalog } from "../content/catalog";
-import { AIRWAY_PLAN_SOURCE, airwayPlanChecklist } from "../content/airwayPlan";
-import { caseSetupIndex as caseSetups } from "../content/caseSetupIndex";
-import { procedurePrimer } from "../content/setupEntries";
+} from "../../content/attendingPrefs";
+import { staffNames } from "../../content/acgme/quickLog";
+import { describeFindings } from "../../utils/deidentify";
+import { ResultDetails } from "../ResultDetails";
+import { catalog } from "../../content/catalog";
+import {
+  AIRWAY_PLAN_SOURCE,
+  airwayPlanChecklist,
+} from "../../content/airwayPlan";
+import { caseSetupIndex as caseSetups } from "../../content/caseSetupIndex";
+import { procedurePrimer } from "../../content/setupEntries";
 import {
   caseDrugs,
   caseReading,
   logGroups,
   displayStatus,
   setCaseNotes,
-} from "../content/caseNow";
-import { editCaseFields, saveToLog } from "../services/workspaceLog";
-import { LogFlow } from "./LogFlow";
-import { CaseSections } from "./CaseSections";
-import { CaseTools } from "./CaseTools";
-import { checklistProgress } from "../content/caseSections";
-import type { FilingState } from "../content/acgme/filingStatus";
-import { logView } from "../content/onboarding";
-import { EntryRow } from "./Discovery";
-import { feel } from "../services/haptics";
+} from "../../content/caseNow";
+import { editCaseFields, saveToLog } from "../../services/workspaceLog";
+import { LogFlow } from "../LogFlow";
+import { CaseSections } from "../CaseSections";
+import { CaseTools } from "../CaseTools";
+import { caseView, type Stage } from "./caseView";
+import type { FilingState } from "../../content/acgme/filingStatus";
+import { logView } from "../../content/onboarding";
+import { EntryRow } from "../Discovery";
+import { feel } from "../../services/haptics";
 
 export const CASE_STATUS: Record<string, string> = {
   planned: "Planned",
@@ -122,13 +126,36 @@ export function caseSubtitle(
 const saveCase = (id: string, f: (x: GasCase) => GasCase) =>
   workspaceStore.update((v) => v.map((x) => (x.id === id ? f(x) : x)));
 
+/** Keep drafts mounted once opened, including an unsaved note across stage switches. */
+function Details({ title, children }: PropsWithChildren<{ title: string }>) {
+  const [opened, setOpened] = useState<"new" | "open" | "closed">("new");
+  const open = opened === "open";
+  return (
+    <>
+      <Button
+        subtle
+        title={title}
+        expanded={open}
+        onPress={() => setOpened(open ? "closed" : "open")}
+      />
+      {opened !== "new" ? (
+        <View style={{ display: open ? "flex" : "none", gap: 16 }}>
+          {children}
+        </View>
+      ) : null}
+    </>
+  );
+}
+
 /** The case page's body, shared by /case/[id] and the middle tab (D-55). */
-export function CaseBody({
+export function CasePage({
+  initialStage = "prep",
   c,
   onDeleted,
   logNow,
 }: {
   c: GasCase;
+  initialStage?: "room" | "prep";
   onDeleted?: () => void;
   /** S-005: open the log sheet at once ("Just log it" from a pasted note). */
   logNow?: boolean;
@@ -143,7 +170,19 @@ export function CaseBody({
   const [note, setNote] = useState("");
   const [picking, setPicking] = useState(false);
   const save = (f: (x: GasCase) => GasCase) => saveCase(c.id, f);
-  const progress = checklistProgress(c.checklist);
+  const { data: settings } = useStore(preferencesStore);
+  const [stage, setStage] = useState<Exclude<Stage, "log">>(initialStage);
+  const [logging, setLogging] = useState(!!logNow && !c.loggedAt);
+  const [message, setMessage] = useState("");
+  const profile = logView(settings.role);
+  const view = caseView(c, {
+    depth: settings.caseDepth,
+    stage: logging ? "log" : stage,
+    profile,
+  });
+  const { progress } = view;
+  const log = () =>
+    c.loggedAt ? router.push("/(tabs)/log") : setLogging(true);
   const attending = c.draft.attending.trim();
   const theirs = prefsFor(prefs, attending);
   const prefsOnCase =
@@ -156,7 +195,51 @@ export function CaseBody({
   return (
     <>
       {note ? <Notice>{note}</Notice> : null}
-      <CaseTools c={c} />
+      {message ? <Notice>{message}</Notice> : null}
+
+      {view.header.length ? (
+        <Txt muted size={15}>
+          {view.header.join(" · ")}
+        </Txt>
+      ) : null}
+      <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
+        <Button
+          subtle
+          title="Prep"
+          selected={view.stage === "prep"}
+          onPress={() => setStage("prep")}
+        />
+        <Button
+          subtle
+          title="In room"
+          selected={view.stage === "room"}
+          onPress={() => setStage("room")}
+        />
+        <Button
+          subtle
+          title="Log"
+          label={
+            c.loggedAt
+              ? "Open the case log"
+              : stage === "room"
+                ? "Log"
+                : "Case done · log it"
+          }
+          selected={logging}
+          onPress={log}
+        />
+      </View>
+      {!logging ? (
+        <ScreenFooter>
+          <Button
+            title={view.action}
+            onPress={
+              stage === "prep" && !c.loggedAt ? () => setStage("room") : log
+            }
+          />
+        </ScreenFooter>
+      ) : null}
+      <CaseTools tools={view.tools} />
       <CasePrep
         c={c}
         prefs={prefs}
@@ -227,6 +310,7 @@ export function CaseBody({
           ) : null,
         }}
       />
+      <BoardAsks c={c} />
       <Heading>{`Checklist (${progress.done}/${progress.total})`}</Heading>
       {c.checklist.length ? null : (
         <Txt muted>
@@ -234,136 +318,145 @@ export function CaseBody({
           setup in the library.
         </Txt>
       )}
-      <CaseSections c={c} save={save} />
-      {c.setupIds.map((s) => (
-        <React.Fragment key={s}>
-          <ProcedurePrimer id={s} />
-          <Button
-            subtle
-            title="Open the full case setup"
-            onPress={() => router.push(`/library/${s}`)}
-          />
-        </React.Fragment>
-      ))}
-
-      <CaseDrugsAndReading c={c} />
-      <BoardAsks c={c} />
-      <CaseSuggestions c={c} />
-      <CaseCalculators c={c} />
-      <CaseRiskScores c={c} />
-      <CasePlanNote key={`plannote-${c.id}`} c={c} />
-      <CaseNotes key={`notes-${c.id}`} c={c} staff={staff} />
-      <FinishCase c={c} logNow={logNow} />
-
-      <Heading>Add to this case</Heading>
-      <Button
-        title={c.planForm ? "Open the plan form" : "Write the plan (form)"}
-        onPress={() =>
-          router.push({ pathname: "/case-plan", params: { id: c.id } })
-        }
-      />
-      <Field label="An item of your own" value={item} onChange={setItem} />
-      {attending ? (
-        <Choice
-          label="Keep it for"
-          options={["Only this case", `Every ${attending} case`]}
-          value={alsoPref}
-          onChange={setAlsoPref}
-        />
-      ) : null}
-      <AsyncButton
-        title="Add the item"
-        action={async () => {
-          if (!item.trim()) throw Error("Type an item first.");
-          const now = new Date();
-          let removed = "";
-          await save((x) => {
-            const r = addPersonalItem(x, item, staff, now);
-            if (r.removed.length) removed = describeFindings(r.removed);
-            return r.case;
-          });
-          let pref = "";
-          if (attending && alsoPref !== "Only this case") {
-            await attendingPrefsStore.update((all) => {
-              const r = savePref(all, attending, item, staff, now);
-              if (r.added) pref = ` Saved to ${attending}'s preferences.`;
-              return r.all;
-            });
-          }
-          setItem("");
-          setNote(
-            `Added.${pref}${removed ? ` Removed on this phone: ${removed}.` : ""}`,
-          );
-        }}
-      />
-      <Button
-        subtle
-        title="Add a pasted plan"
-        onPress={() =>
-          router.push({ pathname: "/paste-plan", params: { into: c.id } })
-        }
-      />
-      <Button
-        subtle
-        title="Dictate into this case"
-        onPress={() =>
-          router.push({ pathname: "/pre-chart", params: { into: c.id } })
-        }
-      />
-      {lists.length ? (
-        <Button
-          subtle
-          title={picking ? "Hide my checklists" : "Add one of my checklists"}
-          expanded={picking}
-          onPress={() => setPicking((p) => !p)}
-        />
-      ) : null}
-      {picking &&
-        lists.map((l) => (
-          <AsyncButton
-            key={l.id}
-            title={l.title}
-            action={async () => {
-              let n = 0;
-              await save((x) => {
-                const r = addMyChecklist(x, l, new Date());
-                n = r.added;
-                return r.case;
-              });
-              setPicking(false);
-              setNote(
-                n
-                  ? `Added ${n} items from “${l.title}”.`
-                  : `Everything in “${l.title}” is already on the case.`,
-              );
-            }}
-          />
-        ))}
-
-      <Heading>What was added</Heading>
-      {c.history.map((h, k) => (
-        <React.Fragment key={k}>
-          <Txt
-            muted
-            size={13}
-          >{`${h.at.slice(0, 16).replace("T", " ")} · ${h.added}${h.undone ? " (undone)" : ""}`}</Txt>
-          {undo.includes(k) ? (
+      <CaseSections c={c} save={save} view={view} />
+      <Details title="Setup, tools and reading">
+        {c.setupIds.map((s) => (
+          <React.Fragment key={s}>
+            <ProcedurePrimer id={s} />
             <Button
               subtle
-              title={`Undo: ${h.added}`}
-              onPress={() => void save((x) => undoEvent(x, k, new Date()))}
+              title="Open the full case setup"
+              onPress={() => router.push(`/library/${s}`)}
             />
-          ) : null}
-        </React.Fragment>
-      ))}
-      <AsyncButton
-        danger
-        title="Delete this case"
-        action={async () => {
-          await workspaceStore.update((v) => v.filter((x) => x.id !== c.id));
-          onDeleted?.();
-        }}
+          </React.Fragment>
+        ))}
+
+        <CaseDrugsAndReading c={c} />
+        <CaseCalculators c={c} />
+        <CaseRiskScores c={c} />
+      </Details>
+      <CaseSuggestions c={c} />
+      <Details title="Plan and notes">
+        <CasePlanNote key={`plannote-${c.id}`} c={c} />
+        <CaseNotes key={`notes-${c.id}`} c={c} staff={staff} />
+      </Details>
+      <FinishCase
+        c={c}
+        open={logging}
+        setOpen={setLogging}
+        setMessage={setMessage}
       />
+      <Details title="Add to this case">
+        <Button
+          title={c.planForm ? "Open the plan form" : "Write the plan (form)"}
+          onPress={() =>
+            router.push({ pathname: "/case-plan", params: { id: c.id } })
+          }
+        />
+        <Field label="An item of your own" value={item} onChange={setItem} />
+        {attending ? (
+          <Choice
+            label="Keep it for"
+            options={["Only this case", `Every ${attending} case`]}
+            value={alsoPref}
+            onChange={setAlsoPref}
+          />
+        ) : null}
+        <AsyncButton
+          title="Add the item"
+          action={async () => {
+            if (!item.trim()) throw Error("Type an item first.");
+            const now = new Date();
+            let removed = "";
+            await save((x) => {
+              const r = addPersonalItem(x, item, staff, now);
+              if (r.removed.length) removed = describeFindings(r.removed);
+              return r.case;
+            });
+            let pref = "";
+            if (attending && alsoPref !== "Only this case") {
+              await attendingPrefsStore.update((all) => {
+                const r = savePref(all, attending, item, staff, now);
+                if (r.added) pref = ` Saved to ${attending}'s preferences.`;
+                return r.all;
+              });
+            }
+            setItem("");
+            setNote(
+              `Added.${pref}${removed ? ` Removed on this phone: ${removed}.` : ""}`,
+            );
+          }}
+        />
+        <Button
+          subtle
+          title="Add a pasted plan"
+          onPress={() =>
+            router.push({ pathname: "/paste-plan", params: { into: c.id } })
+          }
+        />
+        <Button
+          subtle
+          title="Dictate into this case"
+          onPress={() =>
+            router.push({ pathname: "/pre-chart", params: { into: c.id } })
+          }
+        />
+        {lists.length ? (
+          <Button
+            subtle
+            title={picking ? "Hide my checklists" : "Add one of my checklists"}
+            expanded={picking}
+            onPress={() => setPicking((p) => !p)}
+          />
+        ) : null}
+        {picking &&
+          lists.map((l) => (
+            <AsyncButton
+              key={l.id}
+              title={l.title}
+              action={async () => {
+                let n = 0;
+                await save((x) => {
+                  const r = addMyChecklist(x, l, new Date());
+                  n = r.added;
+                  return r.case;
+                });
+                setPicking(false);
+                setNote(
+                  n
+                    ? `Added ${n} items from “${l.title}”.`
+                    : `Everything in “${l.title}” is already on the case.`,
+                );
+              }}
+            />
+          ))}
+      </Details>
+      <Details title="History and delete">
+        <Heading>What was added</Heading>
+        {c.history.map((h, k) => (
+          <React.Fragment key={k}>
+            <Txt
+              muted
+              size={13}
+            >{`${h.at.slice(0, 16).replace("T", " ")} · ${h.added}${h.undone ? " (undone)" : ""}`}</Txt>
+            {undo.includes(k) ? (
+              <Button
+                subtle
+                title={`Undo: ${h.added}`}
+                onPress={() => void save((x) => undoEvent(x, k, new Date()))}
+              />
+            ) : null}
+          </React.Fragment>
+        ))}
+        <AsyncButton
+          danger
+          title="Delete this case"
+          action={async () => {
+            await workspaceStore.update((v) => v.filter((x) => x.id !== c.id));
+            onDeleted?.();
+          }}
+        />
+      </Details>
     </>
   );
 }
@@ -397,9 +490,6 @@ function CasePrep({
   const Chevron = open ? ChevronUp : ChevronDown;
   return (
     <>
-      <Heading>
-        {left ? `Getting ready (${left} to do)` : "Getting ready: all set"}
-      </Heading>
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
@@ -413,7 +503,8 @@ function CasePrep({
         }}
       >
         <View style={{ flex: 1 }}>
-          <Txt size={15}>{prepSummary(lines)}</Txt>
+          <Txt bold>{left ? `${left} remaining` : "Preparation complete"}</Txt>
+          {open ? <Txt size={15}>{prepSummary(lines)}</Txt> : null}
         </View>
         <Chevron size={18} color={t.muted} strokeWidth={2} />
       </Pressable>
@@ -479,11 +570,14 @@ function BoardAsks({ c }: { c: GasCase }) {
   if (!asks.length) return null;
   return (
     <>
-      <Heading>Set before logging</Heading>
       <BoardClassConfirmation c={c} />
-      {asks.map((a) => (
-        <AskChoice key={a.field} c={c} a={a} />
-      ))}
+      <Details
+        title={`Before logging\n${asks.map((a) => (a.field === "asa" ? "ASA" : a.field === "ageBand" ? "Age band" : a.question.replace(/\?$/, ""))).join(", ")}`}
+      >
+        {asks.map((a) => (
+          <AskChoice key={a.field} c={c} a={a} />
+        ))}
+      </Details>
     </>
   );
 }
@@ -845,10 +939,18 @@ function CaseNotes({ c, staff }: { c: GasCase; staff: string[] }) {
  * which asks only for the ACGME fields the case still owes, one tap each, then shows the entry and logs it. A logged
  * case waits in the background for File all ready (W-10); a field answered later also fixes the logged copy.
  */
-function FinishCase({ c, logNow }: { c: GasCase; logNow?: boolean }) {
+function FinishCase({
+  c,
+  open,
+  setOpen,
+  setMessage,
+}: {
+  c: GasCase;
+  open: boolean;
+  setOpen: (v: boolean) => void;
+  setMessage: (s: string) => void;
+}) {
   const router = useRouter();
-  const [said, setSaid] = useState("");
-  const [open, setOpen] = useState(!!logNow && !c.loggedAt);
   const d = c.draft;
   const missing = owed(c);
   const { data: filing } = useCurrentFilings();
@@ -871,7 +973,6 @@ function FinishCase({ c, logNow }: { c: GasCase; logNow?: boolean }) {
   return (
     <>
       <Heading>{c.loggedAt ? "Logged" : "Done with this case?"}</Heading>
-      {said ? <Notice>{said}</Notice> : null}
       {c.loggedAt ? (
         <>
           <Txt muted size={15}>
@@ -895,7 +996,6 @@ function FinishCase({ c, logNow }: { c: GasCase; logNow?: boolean }) {
         </>
       ) : (
         <>
-          <Button title="Case done · log it" onPress={() => setOpen(true)} />
           {missing.length ? (
             <Txt muted size={15}>
               Gas will ask for: {needs}.
@@ -909,7 +1009,7 @@ function FinishCase({ c, logNow }: { c: GasCase; logNow?: boolean }) {
           acgme={acgme}
           onClose={(message) => {
             setOpen(false);
-            if (message) setSaid(message);
+            if (message) setMessage(message);
           }}
         />
       ) : null}

@@ -1,7 +1,7 @@
 /**
  * Z-02b (packet 001): a typed attending or site on the case page is kept without its own Save tap. The field saves
  * when it loses focus or on Return, and whatever is still in a field is saved before "Case done · log it" runs.
- * Pure helpers so the rule has a test; the screen is features/CaseWorkspace.tsx (FinishCase, TypedField).
+ * Pure helpers for the log sheet. See features/LogFlow.tsx and components/flow/QuestionCard.tsx.
  */
 import { findIdentifiers } from "../utils/deidentify";
 

@@ -22,14 +22,7 @@ for (const scheme of ['light','dark']) for (const route of routes) {
  await waitForScreen(pg,route);
  await pg.waitForTimeout(600);if(process.env.CLICK){await pg.getByText(process.env.CLICK,{exact:true}).first().click();await pg.waitForTimeout(500);}
  if(await unavailable(pg)) throw new Error('Unavailable screen: '+route);
- const res=await pg.evaluate(()=>{
-  const parse=c=>{const m=c.match(/[\d.]+/g);return m?m.map(Number):[0,0,0,0];};
-  const lum=([r,g,b])=>{const f=v=>{v/=255;return v<=0.03928?v/12.92:((v+0.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};
-  const bgOf=el=>{for(let e=el;e;e=e.parentElement){const c=parse(getComputedStyle(e).backgroundColor);if((c[3]===undefined||c[3]>0.9)&&getComputedStyle(e).backgroundColor!=='rgba(0, 0, 0, 0)')return c;}return [255,255,255];};
-  let n=0,fail=0,min=99,worst='';const bodyBg=getComputedStyle(document.body).backgroundColor;
-  for(const el of document.querySelectorAll('div,span')){const own=[...el.childNodes].some(x=>x.nodeType===3&&x.textContent.trim());if(!own)continue;const r=el.getBoundingClientRect();if(!r.width)continue;
-   const fg=parse(getComputedStyle(el).color),bg=bgOf(el);const [a,b2]=[lum(fg),lum(bg)].sort((x,y)=>y-x);const cr=(a+.05)/(b2+.05);n++;if(cr<4.5){fail++;}if(cr<min){min=cr;worst=el.textContent.trim().slice(0,30)+' '+getComputedStyle(el).color+' on '+bg.join(',');}}
-  return {n,fail,min:min.toFixed(2),worst,bodyBg};});
+ const res=await require('./contrast-measure')(pg);
  if(!res.n) throw new Error('No measurable text on '+scheme+' '+route);
  if(res.fail) process.exitCode=1;
  console.log(label,scheme,route,JSON.stringify(res));

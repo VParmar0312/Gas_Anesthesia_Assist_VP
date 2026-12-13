@@ -34,17 +34,14 @@ test("About shows the judgment reminder", () => {
 });
 
 test("AI-made fields, checklist items and tools carry the Suggested marker (D-51)", () => {
-  const ws = read("features/CaseWorkspace.tsx");
+  const ws = read("features/case/CasePage.tsx");
   // S-004: checklist items are drawn by features/CaseSections.tsx. A suggested item gets the "suggested" provenance,
   // which components/flow gives the visible word "Suggested" and the spoken "Suggested, not yet accepted", with
   // Accept and Dismiss in place of the checkbox.
   const sections = read("features/CaseSections.tsx");
-  assert.match(
-    sections,
-    /from=\{provenanceOf\(\{ \.\.\.it, suggested: pending \}\)\}/,
-    "checklist item provenance",
-  );
-  assert.match(sections, /const pending = !!it\.suggested && !it\.done;/);
+  assert.match(sections, /from=\{it\.provenance\}/, "checklist item provenance");
+  const view=read("features/case/caseView.ts");
+  assert.match(view,/provenance: provenanceOf\(\{\s*\.\.\.it,\s*suggested: !!it\.suggested && !it\.done,/);
   assert.match(sections, /onAccept=/);
   assert.match(sections, /onDismiss=/);
   const model = read("components/flow/model.ts");

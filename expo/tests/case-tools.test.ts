@@ -157,15 +157,26 @@ test("S-004: against the hand-listed expectations the row does not fall below wh
 
 test("S-004: the case page draws the row under the header, with All tools after the chips", () => {
   const body = fs.readFileSync(
-    path.join(__dirname, "../features/CaseWorkspace.tsx"),
+    path.join(__dirname, "../features/case/CasePage.tsx"),
     "utf8",
   );
-  assert.ok(body.indexOf("<CaseTools c={c} />") < body.indexOf("<CasePrep"));
+  assert.ok(body.indexOf("<CaseTools tools={view.tools} />") >= 0);
+  assert.ok(
+    body.indexOf("<CaseTools tools={view.tools} />") <
+      body.indexOf("<CasePrep"),
+  );
   const row = fs.readFileSync(
     path.join(__dirname, "../features/CaseTools.tsx"),
     "utf8",
   );
-  assert.match(row, /caseTools\(c\)/);
+  assert.match(row, /const \{ row, more \} = tools/);
+  assert.match(
+    fs.readFileSync(
+      path.join(__dirname, "../features/case/caseView.ts"),
+      "utf8",
+    ),
+    /tools: caseTools\(c\)/,
+  );
   assert.match(row, /All tools/);
   assert.match(row, /label=\{t\.title\}/);
 });

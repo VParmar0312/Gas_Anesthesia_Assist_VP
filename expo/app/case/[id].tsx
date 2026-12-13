@@ -1,7 +1,7 @@
 import { useCurrentFilings } from "../../features/filing/useCurrentFilings";
 /**
  * W-03–W-05, D-55: one case, opened from Today, Plan or a link. The body is shared with the middle tab
- * (features/CaseWorkspace.tsx).
+ * (features/case/CasePage.tsx).
  */
 import React from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -12,11 +12,15 @@ import {
   useStore,
   workspaceStore,
 } from "../../services/data";
-import { CaseBody, caseSubtitle } from "../../features/CaseWorkspace";
+import { CasePage, caseSubtitle } from "../../features/case/CasePage";
 import { StoreHealth } from "../../features/StoreHealth";
 
 export default function CaseScreen() {
-  const { id, log } = useLocalSearchParams<{ id: string; log?: string }>();
+  const { id, log, stage } = useLocalSearchParams<{
+    id: string;
+    log?: string;
+    stage?: string;
+  }>();
   const router = useRouter();
   const { data: cases, loaded, error } = useStore(workspaceStore);
   const { data: filing } = useCurrentFilings();
@@ -42,7 +46,13 @@ export default function CaseScreen() {
       )}
       back
     >
-      <CaseBody c={c} onDeleted={() => router.back()} logNow={log === "1"} />
+      <CasePage
+        key={c.id}
+        initialStage={stage === "room" ? "room" : "prep"}
+        c={c}
+        onDeleted={() => router.back()}
+        logNow={log === "1"}
+      />
     </Screen>
   );
 }

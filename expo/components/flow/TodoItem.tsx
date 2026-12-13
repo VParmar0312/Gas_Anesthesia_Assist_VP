@@ -47,7 +47,7 @@ export function TodoItem({
   const body = (
     <View style={{ flex: 1, gap: 4, paddingVertical: 8 }}>
       {rich ? (
-        <View style={{ opacity: checked ? 0.6 : 1 }}>{rich}</View>
+        rich
       ) : (
         <Text style={{ color: checked ? t.muted : t.text, fontSize: 16, lineHeight: 23 }}>{text}</Text>
       )}

@@ -43,7 +43,7 @@ test("B-10: Show/Hide buttons report expanded through the shared Button", () => 
   assert.match(ui, /aria-expanded=\{expanded\}/);
   const uses: [string, string][] = [
     [path.join("app", "file", "[id].tsx"), "expanded={showPage}"],
-    [path.join("features", "CaseWorkspace.tsx"), "expanded={picking}"],
+    [path.join("features", "case", "CasePage.tsx"), "expanded={picking}"],
     [path.join("features", "LogNotices.tsx"), "expanded={showMismatches}"],
   ];
   for (const [f, s] of uses) assert.ok(fs.readFileSync(path.join(__dirname, "..", f), "utf8").includes(s), f);

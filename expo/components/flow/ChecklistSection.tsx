@@ -60,37 +60,79 @@ export function ChecklistSection({
     >
       <Rail done={done} total={total} role={complete ? "success" : "action"} />
       <View style={{ flex: 1, gap: 4 }}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ expanded: open }}
-          aria-expanded={open}
-          accessibilityLabel={sectionLabel(title, done, total, know)}
-          onPress={() => {
-            setOwn(!open);
-            onOpenChange?.(!open);
-          }}
-          style={{ minHeight: glove ? metrics.gloveTarget : metrics.target, justifyContent: "center", gap: 2 }}
-        >
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-            {Icon ? <Icon size={18} color={ink} strokeWidth={2} /> : null}
-            <Text style={{ flex: 1, color: ink, fontSize: 17, lineHeight: 25, fontWeight: "700" }}>{title}</Text>
-            <Text style={{ color: t.muted, fontSize: 15, lineHeight: 22, fontWeight: "700", fontVariant: ["tabular-nums"] }}>
-              {total ? `${done}/${total}` : `${know} to know`}
-            </Text>
-            <Chevron size={18} color={t.muted} strokeWidth={2} />
-          </View>
-          {!open && !complete && next ? (
-            <Text numberOfLines={1} style={{ color: t.muted, fontSize: 13, lineHeight: 19 }}>
-              Next: {next}
-            </Text>
-          ) : null}
-        </Pressable>
+        {/* Progress is included in the spoken button label. The fraction is a visual duplicate. */}
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ expanded: open }}
+            aria-expanded={open}
+            accessibilityLabel={sectionLabel(title, done, total, know)}
+            onPress={() => {
+              setOwn(!open);
+              onOpenChange?.(!open);
+            }}
+            style={{
+              flex: 1,
+              minHeight: glove ? metrics.gloveTarget : metrics.target,
+              justifyContent: "center",
+              gap: 2,
+            }}
+          >
+            <View
+              style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
+            >
+              {Icon ? <Icon size={18} color={ink} strokeWidth={2} /> : null}
+              <Text
+                style={{
+                  flex: 1,
+                  color: ink,
+                  fontSize: 17,
+                  lineHeight: 25,
+                  fontWeight: "700",
+                }}
+              >
+                {title}
+              </Text>
+              <Chevron size={18} color={t.muted} strokeWidth={2} />
+            </View>
+          </Pressable>
+          <Text
+            accessible={false}
+            aria-hidden
+            style={{
+              color: t.muted,
+              fontSize: 15,
+              lineHeight: 22,
+              fontWeight: "700",
+              fontVariant: ["tabular-nums"],
+            }}
+          >
+            {total ? `${done}/${total}` : `${know} to know`}
+          </Text>
+        </View>
+        {!open && !complete && next ? (
+          <Text
+            numberOfLines={1}
+            style={{ color: t.muted, fontSize: 13, lineHeight: 19 }}
+          >
+            Next: {next}
+          </Text>
+        ) : null}
         {open ? (
           <Appear>
             <View style={{ gap: 4 }}>
               {children}
               {sources ? (
-                <Text style={{ color: t.muted, fontSize: 12, lineHeight: 17, paddingTop: 4 }}>Sources: {sources}</Text>
+                <Text
+                  style={{
+                    color: t.muted,
+                    fontSize: 12,
+                    lineHeight: 17,
+                    paddingTop: 4,
+                  }}
+                >
+                  Sources: {sources}
+                </Text>
               ) : null}
             </View>
           </Appear>

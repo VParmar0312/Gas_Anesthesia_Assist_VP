@@ -9,14 +9,14 @@ import { useRouter } from "expo-router";
 import { Button } from "../components/ui";
 import { ToolChip } from "../components/flow";
 import { catalog } from "../content/catalog";
-import { caseTools, type CaseTool } from "../content/caseTools";
-import type { GasCase } from "../content/caseWorkspace";
+import type { CaseTool } from "../content/caseTools";
+import type { CaseView } from "./case/caseView";
 import { toolDefinitions } from "../content/tools";
 import { entryRoute } from "./Discovery";
 
-export function CaseTools({ c }: { c: GasCase }) {
+export function CaseTools({ tools }: { tools: CaseView["tools"] }) {
   const router = useRouter();
-  const { row, more } = caseTools(c);
+  const { row, more } = tools;
   if (!row.length) return null;
   const open = (t: CaseTool) => {
     const entry = catalog.find((e) => e.id === t.id);

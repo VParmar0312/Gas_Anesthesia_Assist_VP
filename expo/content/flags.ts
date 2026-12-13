@@ -5,8 +5,6 @@
  * Remove a flag in the commit that makes its behaviour the only one.
  */
 export const flagDefaults = {
-  /** Packet 004: the case page built from stages and collapsible sections. */
-  flowCasePage: false,
   /** Packet 005: ask-to-finish logging (question sheet, then the confirmation card). */
   askToFinish: false,
   /** 04 §2.3: the OR-dim scheme on the OR tab. */

@@ -54,7 +54,7 @@ import { rotationOn, templatesForService } from "../../../content/rotations";
 import { feel } from "../../../services/haptics";
 import { useLocalDay } from "../../../services/useServiceDay";
 import { localDate, summary } from "../../../features/QuickLog";
-import { LogTodayButton } from "../../../features/CaseWorkspace";
+import { LogTodayButton } from "../../../features/case/CasePage";
 import { ReadyToFileCard } from "../../../features/FilingReminder";
 import { TrainingQuestion } from "../../../features/TrainingSetup";
 import { logView, showTrainingQuestion } from "../../../content/onboarding";

@@ -161,7 +161,7 @@ test("S-004: the closed line names what is left in a few words, and says so when
 });
 
 test("S-004: the case page keeps the full prep lines and the add buttons under the summary, none of them a primary button", () => {
-  const src = readFileSync("features/CaseWorkspace.tsx", "utf8");
+  const src = readFileSync("features/case/CasePage.tsx", "utf8");
   const prep = src.slice(
     src.indexOf("<CasePrep"),
     src.indexOf("<Heading>{`Checklist"),

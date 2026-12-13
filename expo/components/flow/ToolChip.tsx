@@ -26,10 +26,21 @@ export function ToolChip({
   const glove = useGlove();
   const c = roles(t)[needs ? "caution" : "action"];
   const tail = needs ? `add ${needs}` : detail;
+  const visible = tail ? `${name} · ${tail}` : name;
+  const expanded =
+    label && !tail && label.toLowerCase().startsWith(name.toLowerCase())
+      ? label
+      : visible;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={[label ?? name, needs ? `needs ${needs}` : detail, "opens calculator"].filter(Boolean).join(", ")}
+      accessibilityLabel={[
+        expanded,
+        label !== expanded && label !== name ? label : undefined,
+        "opens calculator",
+      ]
+        .filter(Boolean)
+        .join(", ")}
       onPress={onPress}
       style={{
         alignSelf: "flex-start",
@@ -45,8 +56,21 @@ export function ToolChip({
       }}
     >
       <Calculator size={15} color={c.ink} strokeWidth={2} />
-      <Text style={{ color: t.text, fontSize: 15, lineHeight: 22, fontWeight: "600" }}>{name}</Text>
-      {tail ? <Text style={{ color: c.ink, fontSize: 13, lineHeight: 19 }}>· {tail}</Text> : null}
+      <Text
+        style={{
+          color: t.text,
+          fontSize: 15,
+          lineHeight: 22,
+          fontWeight: "600",
+        }}
+      >
+        {name}
+      </Text>
+      {tail ? (
+        <Text style={{ color: c.ink, fontSize: 13, lineHeight: 19 }}>
+          · {tail}
+        </Text>
+      ) : null}
       <ChevronRight size={15} color={t.muted} strokeWidth={2} />
     </Pressable>
   );

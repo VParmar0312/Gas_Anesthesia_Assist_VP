@@ -15,11 +15,11 @@ import {
 import { owed } from "../../../content/caseWorkspace";
 import { EntryRow, entryRoute } from "../../../features/Discovery";
 import {
-  CaseBody,
+  CasePage,
   CASE_STATUS,
   caseSubtitle,
   LogTodayButton,
-} from "../../../features/CaseWorkspace";
+} from "../../../features/case/CasePage";
 import { UnlockCard, useLock } from "../../../features/AppLock";
 import {
   crisisStore,
@@ -148,11 +148,11 @@ export default function OperatingRoom() {
             key={c.id}
             subtle
             title={`Switch to ${c.draft.date === today ? "today" : "tomorrow"} · ${c.draft.procedure ?? "Case"}`}
-            onPress={() => router.push(`/case/${c.id}`)}
+            onPress={() => router.push(`/case/${c.id}?stage=room`)}
           />
         ))}
         <LogTodayButton min={2} />
-        <CaseBody key={current.id} c={current} />
+        <CasePage initialStage="room" key={current.id} c={current} />
         {loggedList}
         <Button
           subtle

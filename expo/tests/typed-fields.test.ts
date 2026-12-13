@@ -84,7 +84,7 @@ test("Z-02b, S-005: a typed answer has no Save button; it saves on blur and on R
     "the only saveToLog call is inside finish",
   );
   assert.equal((flow.match(/saveToLog\(/g) ?? []).length, 1);
-  const page = read("features/CaseWorkspace.tsx");
+  const page = read("features/case/CasePage.tsx");
   const finish = page.slice(page.indexOf("function FinishCase("));
   const body = finish.slice(0, finish.indexOf("\n}\n"));
   assert.ok(

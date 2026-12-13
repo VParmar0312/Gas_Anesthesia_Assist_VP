@@ -433,7 +433,7 @@ test("S-004: the depth note says what is left out and that it stays on the case;
   // The heading above the sections counts every item, whatever the depth.
   assert.match(
     fs.readFileSync(
-      path.join(__dirname, "../features/CaseWorkspace.tsx"),
+      path.join(__dirname, "../features/case/caseView.ts"),
       "utf8",
     ),
     /checklistProgress\(c\.checklist\)/,
