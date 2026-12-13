@@ -1,0 +1,50 @@
+import React from "react";
+import { Pressable, Text } from "react-native";
+import { useTheme } from "../ui";
+
+/**
+ * A number that matters, set apart from prose (04 §5.13): value in tabular numerals, unit beside it, and the basis
+ * ("per kg") when there is one. It displays what it is given; it never computes or rounds.
+ */
+export function NumberChip({
+  value,
+  unit,
+  basis,
+  onPress,
+}: {
+  value: string;
+  unit?: string;
+  basis?: string;
+  onPress?: () => void;
+}) {
+  const t = useTheme();
+  const label = [value, unit, basis].filter(Boolean).join(" ");
+  return (
+    <Pressable
+      accessibilityRole={onPress ? "button" : "text"}
+      accessibilityLabel={label}
+      disabled={!onPress}
+      onPress={onPress}
+      style={{
+        alignSelf: "flex-start",
+        flexDirection: "row",
+        alignItems: "center",
+        // A tappable chip keeps the 48-pt target (B-11); a static one stays compact.
+        ...(onPress ? { minHeight: 48, minWidth: 48 } : null),
+        gap: 4,
+        paddingHorizontal: 8,
+        paddingVertical: 4,
+        borderRadius: 8,
+        borderWidth: 1,
+        borderColor: t.line,
+        backgroundColor: t.raised,
+      }}
+    >
+      <Text style={{ color: t.text, fontSize: 16, lineHeight: 23, fontWeight: "700", fontVariant: ["tabular-nums"] }}>
+        {value}
+      </Text>
+      {unit ? <Text style={{ color: t.text, fontSize: 13, lineHeight: 19 }}>{unit}</Text> : null}
+      {basis ? <Text style={{ color: t.muted, fontSize: 12, lineHeight: 17 }}>{basis}</Text> : null}
+    </Pressable>
+  );
+}

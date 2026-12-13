@@ -12,14 +12,14 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | Nobody (run 133 ended; Claude Fable finished Z-03) |
+| Held by | Claude Fable (run 133 continued at the owner's word: packet 002, Flowline foundation) |
 | Updated | 2026-12-13 UTC, end of run 133 |
-| Branch | main (run 133 worked on claude/determined-maxwell-mh8via and fast-forwarded main) |
+| Branch | claude/determined-maxwell-mh8via (main is fast-forwarded after each verified commit) |
 | Last pushed commit | Fetch, then git log -1 origin/main (run 133's finish commit is the head of main). |
 | Last reviewed commit | 9e19313 (run 133 reviewed up to here; the next model reviews 9e19313..HEAD: ops/v3/fable/ documents, expo/content/logQuestions.ts, roles and orDim in expo/constants/theme.ts, packet 001 in features/CaseWorkspace.tsx and components/ui Field, three test files) |
-| Starting checks | 1088/1088 tests, 17/17 mock e2e, web export builds (run 133). Helper tests and iOS JS export not re-run in 133. Cloud audit not re-run (9 moderate in 132). |
-| Row in hand | None. Z-03 done; Z-04 (follow-through) is next |
-| Next step | V3 intake with ops/prompts/V3-INTAKE.md on ops/v3/PLAN-INBOX/2026-12-13-claude-fable-master.md (that is Z-04), then ops/v3/fable/BUILD-PACKETS/INDEX.md in order. Packet 001 is done (Z-02b); packet 002 can start before the owner answers. |
+| Starting checks | 1096/1096 tests, 17/17 mock e2e, web export builds. /catalogue: axe 0, small targets 0, contrast 0 under 4.5:1. |
+| Row in hand | B-15 Component library, through ops/v3/fable/BUILD-PACKETS/002-flowline-foundation.md |
+| Next step | Packet 002 remainder: scripts/surface-budget.js (report-only), then the one-primary-button offender list. Components, flags and catalogue entries are in. After 002: Z-04 intake, then packet 003 or 004. |
 | Uncommitted intentions | None |
 | Owner items waiting | Signed build checks 281–283 and skipped 246–280. Confirm gas-dev prompt case-build-2026-12-12d. J-K33a, X-10, Y-16 and X-14 keep their defaults. |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |

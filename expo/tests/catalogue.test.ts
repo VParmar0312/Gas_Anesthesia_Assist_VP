@@ -25,3 +25,16 @@ test("the catalogue shows each component's states", () => {
   for (const state of [" subtle ", " danger ", " selected ", " disabled ", " fill ", "Notice error", " checked="])
     assert.ok(page.includes(state), `catalogue lacks ${state.trim()}`);
 });
+
+test("packet 002: every Flowline component appears in the catalogue, one per file", () => {
+  const page = read("app/catalogue.tsx");
+  const index = read("components/flow/index.ts");
+  const names = [...index.matchAll(/^export \{ (\w+) \} from "\.\/(\w+)";/gm)];
+  assert.ok(names.length >= 9);
+  for (const [, name, file] of names) {
+    assert.equal(name, file, "one component per file, named for it");
+    assert.match(page, new RegExp(`<${name}[\\s>]`), `catalogue lacks ${name}`);
+  }
+  for (const state of ["onAccept=", "onDismiss=", 'kind="know"', " differ", 'needs="', 'size="hero"', 'size="compact"', 'stage="toFinish"', "defaultOpen"])
+    assert.ok(page.includes(state), `catalogue lacks ${state}`);
+});

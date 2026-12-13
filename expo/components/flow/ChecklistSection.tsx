@@ -1,0 +1,98 @@
+import React, { PropsWithChildren, useState } from "react";
+import { Pressable, Text, View } from "react-native";
+import { Appear, useGlove, useTheme } from "../ui";
+import { ChevronDown, ChevronUp, type LucideIcon } from "../ui/icons";
+import { metrics, roles } from "../../constants/theme";
+import { Rail } from "./Rail";
+import { sectionLabel } from "./model";
+
+/**
+ * A collapsible part of the case to-do with its progress (04 §5.2). Collapsed, it shows the next unchecked item as
+ * one line; open, it shows its TodoItems and one sources line. Renders nothing when it has no items. No height
+ * animation, so Reduce Motion needs no separate path; the content fades in through Appear, which honours it.
+ */
+export function ChecklistSection({
+  title,
+  icon: Icon,
+  done,
+  total,
+  next,
+  sources,
+  defaultOpen = false,
+  open: controlled,
+  onOpenChange,
+  children,
+}: PropsWithChildren<{
+  title: string;
+  icon?: LucideIcon;
+  done: number;
+  total: number;
+  /** The first unchecked item, shown while collapsed. */
+  next?: string;
+  sources?: string;
+  defaultOpen?: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}>) {
+  const t = useTheme();
+  const glove = useGlove();
+  const [own, setOwn] = useState(defaultOpen);
+  const open = controlled ?? own;
+  if (!total) return null;
+  const complete = done >= total;
+  const r = roles(t);
+  const ink = complete ? r.success.ink : t.text;
+  const Chevron = open ? ChevronUp : ChevronDown;
+  return (
+    <View
+      style={{
+        flexDirection: "row",
+        gap: 12,
+        padding: 12,
+        borderRadius: 22,
+        borderWidth: 1,
+        borderColor: t.line,
+        backgroundColor: t.surface,
+      }}
+    >
+      <Rail done={done} total={total} role={complete ? "success" : "action"} />
+      <View style={{ flex: 1, gap: 4 }}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: open }}
+          aria-expanded={open}
+          accessibilityLabel={sectionLabel(title, done, total)}
+          onPress={() => {
+            setOwn(!open);
+            onOpenChange?.(!open);
+          }}
+          style={{ minHeight: glove ? metrics.gloveTarget : metrics.target, justifyContent: "center", gap: 2 }}
+        >
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+            {Icon ? <Icon size={18} color={ink} strokeWidth={2} /> : null}
+            <Text style={{ flex: 1, color: ink, fontSize: 17, lineHeight: 25, fontWeight: "700" }}>{title}</Text>
+            <Text style={{ color: t.muted, fontSize: 15, lineHeight: 22, fontWeight: "700", fontVariant: ["tabular-nums"] }}>
+              {done}/{total}
+            </Text>
+            <Chevron size={18} color={t.muted} strokeWidth={2} />
+          </View>
+          {!open && !complete && next ? (
+            <Text numberOfLines={1} style={{ color: t.muted, fontSize: 13, lineHeight: 19 }}>
+              Next: {next}
+            </Text>
+          ) : null}
+        </Pressable>
+        {open ? (
+          <Appear>
+            <View style={{ gap: 4 }}>
+              {children}
+              {sources ? (
+                <Text style={{ color: t.muted, fontSize: 12, lineHeight: 17, paddingTop: 4 }}>Sources: {sources}</Text>
+              ) : null}
+            </View>
+          </Appear>
+        ) : null}
+      </View>
+    </View>
+  );
+}

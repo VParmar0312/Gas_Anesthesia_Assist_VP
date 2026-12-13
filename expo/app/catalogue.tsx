@@ -41,6 +41,20 @@ import AdaptiveSlider from "../components/ui/AdaptiveSlider";
 import { radius, typeScale, type Tone, type TypeStyle } from "../constants/theme";
 import { EntryRow } from "../features/Discovery";
 import { catalog } from "../content/catalog";
+import {
+  CaseCard,
+  ChecklistSection,
+  DeepDive,
+  EvidenceBadge,
+  NumberChip,
+  ProvenanceTag,
+  Rail,
+  TodoItem,
+  ToolChip,
+  provenanceNames,
+} from "../components/flow";
+import { Pill, Stethoscope } from "../components/ui/icons";
+import { roleNames, roles } from "../constants/theme";
 
 const tones: Tone[] = ["teal", "blue", "purple", "amber", "rose", "green", "slate"];
 const noop = () => {};
@@ -56,6 +70,10 @@ export default function Catalogue() {
   const [query, setQuery] = useState("");
   const [slider, setSlider] = useState(5);
   const [shown, setShown] = useState(false);
+  const [ticks, setTicks] = useState<boolean[]>([true, false, false]);
+  const [offer, setOffer] = useState<"open" | "accepted" | "dismissed">("open");
+  const tick = (i: number) => setTicks((x) => x.map((v, j) => (j === i ? !v : v)));
+  const doneCount = ticks.filter(Boolean).length;
   return (
     <Screen
       title="Components"
@@ -231,6 +249,107 @@ export default function Catalogue() {
         <Tile title="Tile" subtitle="A tappable tile" icon="layers" tone="purple" onPress={noop} />
         <Tile title="Anticoagulation" subtitle="A long single word steps down" icon="drop" tone="rose" onPress={noop} />
       </Grid>
+
+      <Heading>Flowline: roles</Heading>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+        {roleNames.map((r) => (
+          <View
+            key={r}
+            style={{ paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, backgroundColor: roles(t)[r].fill }}
+          >
+            <Text style={{ color: roles(t)[r].ink, fontSize: 12, lineHeight: 17, fontWeight: "700" }}>{sentence(r)}</Text>
+          </View>
+        ))}
+      </View>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 16 }}>
+        {provenanceNames.map((p) => (
+          <ProvenanceTag key={p} from={p} detail={p === "library" ? "Source name" : undefined} />
+        ))}
+      </View>
+
+      <Heading>Flowline: numbers and evidence</Heading>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+        <NumberChip value="12" unit="units" />
+        <NumberChip value="3–5" unit="units" basis="per sample" onPress={noop} />
+      </View>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+        <EvidenceBadge level="guideline" year="2025" />
+        <EvidenceBadge level="high" />
+        <EvidenceBadge level="moderate" onPress={noop} />
+        <EvidenceBadge level="low" />
+        <EvidenceBadge level="moderate" differ />
+      </View>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+        <ToolChip name="Sample tool" detail="70 units" onPress={noop} />
+        <ToolChip name="Sample tool" needs="weight" onPress={noop} />
+      </View>
+      <DeepDive kind="pearl" takeaway="A one-line takeaway opens the longer text.">
+        <Txt>The longer explanation and its source sit here, closed until asked for.</Txt>
+      </DeepDive>
+      <DeepDive kind="pitfall" takeaway="A pitfall uses the caution role.">
+        <Txt>Detail.</Txt>
+      </DeepDive>
+      <DeepDive kind="differ" takeaway="Two sources give different answers.">
+        <Txt>Both are shown; neither is hidden.</Txt>
+      </DeepDive>
+
+      <Heading>Flowline: case to-do</Heading>
+      <ChecklistSection
+        title="Sample section"
+        icon={Pill}
+        done={doneCount}
+        total={3}
+        next="Second sample item"
+        sources="Source one · Source two"
+        defaultOpen
+      >
+        <TodoItem text="First sample item, from the note" from="note" checked={ticks[0]} onToggle={() => tick(0)} />
+        <TodoItem
+          text="Second sample item, from the library"
+          from="library"
+          detail="Source name"
+          checked={ticks[1]}
+          onToggle={() => tick(1)}
+          tools={<ToolChip name="Sample tool" detail="70 units" onPress={noop} />}
+        >
+          <Txt muted>Why this item is here, with its citation.</Txt>
+        </TodoItem>
+        <TodoItem text="Third sample item, added by you" from="you" checked={ticks[2]} onToggle={() => tick(2)} />
+        {offer === "dismissed" ? null : (
+          <TodoItem
+            text="A suggested item waits for Accept or Dismiss"
+            from={offer === "accepted" ? "evidence" : "suggested"}
+            onAccept={() => setOffer("accepted")}
+            onDismiss={() => setOffer("dismissed")}
+          />
+        )}
+        <TodoItem text="Something to watch for, not to tick" from="attending" kind="know" />
+      </ChecklistSection>
+      <ChecklistSection title="Collapsed section" icon={Stethoscope} done={1} total={4} next="The next unchecked item shows here" />
+      <ChecklistSection title="Complete section" done={2} total={2} />
+      <ChecklistSection title="Empty section is not drawn" done={0} total={0} />
+
+      <Heading>Flowline: case cards</Heading>
+      <CaseCard
+        size="hero"
+        title="Sample case"
+        when="Tomorrow · 07:30"
+        facts={["Fact one", "Fact two", "Fact three"]}
+        done={6}
+        total={24}
+        stage="preparing"
+        next="The next unchecked item"
+        onPress={noop}
+      />
+      <CaseCard title="Sample case, to finish" when="Today" done={24} total={24} stage="toFinish" owed={["Patient age band", "Site", "Attending"]} onPress={noop} />
+      <CaseCard title="Sample case, planned" when="Mon 14 Dec" done={0} total={0} stage="planned" onPress={noop} />
+      <CaseCard size="compact" title="Sample case, filed" done={12} total={12} stage="filed" onPress={noop} />
+      <View style={{ flexDirection: "row", gap: 16, height: 48 }}>
+        <Rail done={0} total={4} />
+        <Rail done={2} total={4} />
+        <Rail done={4} total={4} role="success" />
+        <Rail done={1} total={4} role="caution" />
+      </View>
 
       <Heading>Status</Heading>
       <Progress label="Progress" value={3} total={5} />

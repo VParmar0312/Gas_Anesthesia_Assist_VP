@@ -1,0 +1,80 @@
+/**
+ * Flowline (ops/v3/fable/04-DESIGN-SYSTEM.md §2.1, §5): the words, roles and spoken labels of the flow components,
+ * kept apart from the views so each rule has a test (tests/flow-model.test.ts).
+ */
+import type { Role } from "../../constants/theme";
+
+/** Where a to-do item or a field value came from. Always shown as icon + word; the colour only repeats it. */
+export type Provenance = "note" | "library" | "evidence" | "suggested" | "you" | "attending";
+export const provenance: Record<Provenance, { role: Role; word: string; spoken: string }> = {
+  note: { role: "neutral", word: "Your note", spoken: "From your note" },
+  library: { role: "action", word: "Gas", spoken: "From the Gas library" },
+  evidence: { role: "info", word: "Evidence", spoken: "From published evidence" },
+  suggested: { role: "suggested", word: "Suggested", spoken: "Suggested, not yet accepted" },
+  you: { role: "neutral", word: "You", spoken: "Added by you" },
+  attending: { role: "neutral", word: "Attending", spoken: "Your attending's preference" },
+};
+export const provenanceNames = Object.keys(provenance) as Provenance[];
+
+/** A case item's origin (content/caseWorkspace.ts ItemOrigin) as a provenance; a suggestion wins until accepted. */
+export function provenanceOf(item: { from: string; suggested?: boolean; evidence?: unknown }): Provenance {
+  if (item.suggested) return "suggested";
+  if (item.from === "plan") return "note";
+  if (item.from === "attending") return "attending";
+  if (item.from === "mine") return "you";
+  if (item.from === "evidence" || item.evidence) return "evidence";
+  return "library";
+}
+
+/** "Gas · Jaffe 6e" when a short source name is known; the word alone otherwise. */
+export function provenanceText(p: Provenance, detail?: string): string {
+  const d = detail?.trim();
+  return d && (p === "library" || p === "evidence") ? `${provenance[p].word} · ${d}` : provenance[p].word;
+}
+
+export const fraction = (done: number, total: number) =>
+  total > 0 ? Math.max(0, Math.min(done / total, 1)) : 0;
+
+export type CaseStage = "planned" | "preparing" | "room" | "toFinish" | "ready" | "filed";
+export const stageRole: Record<CaseStage, Role> = {
+  planned: "neutral",
+  preparing: "action",
+  room: "action",
+  toFinish: "caution",
+  ready: "action",
+  filed: "success",
+};
+
+/** One spoken label for a section header: "Drugs, 3 of 7 done". */
+export function sectionLabel(title: string, done: number, total: number): string {
+  if (!total) return title;
+  return done >= total ? `${title}, all ${total} done` : `${title}, ${done} of ${total} done`;
+}
+
+/** One spoken label for a case card: title, when, progress, what it needs. No identifier is ever passed in. */
+export function caseCardLabel(c: {
+  title: string;
+  when?: string;
+  done: number;
+  total: number;
+  owed?: readonly string[];
+  next?: string;
+}): string {
+  const parts = [c.title];
+  if (c.when) parts.push(c.when);
+  if (c.total) parts.push(`${c.done} of ${c.total} done`);
+  if (c.owed?.length) parts.push(`needs ${c.owed.join(", ").toLowerCase()}`);
+  else if (c.next) parts.push(`next: ${c.next}`);
+  return parts.join(", ");
+}
+
+/** The one caution line on a card: at most two owed fields named, the rest counted. */
+export function owedLine(owed: readonly string[]): string | undefined {
+  if (!owed.length) return undefined;
+  const shown = owed.slice(0, 2).join(", ").toLowerCase();
+  return owed.length > 2 ? `Needs: ${shown} +${owed.length - 2}` : `Needs: ${shown}`;
+}
+
+/** 04 §7: a to-do line is at most 14 words; longer text is a deep dive, not a line. */
+export const MAX_ITEM_WORDS = 14;
+export const wordCount = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;

@@ -1,0 +1,54 @@
+import React, { PropsWithChildren, useState } from "react";
+import { Pressable, Text, View } from "react-native";
+import { Appear, useTheme } from "../ui";
+import { ChevronDown, ChevronUp } from "../ui/icons";
+import { roles, type Role } from "../../constants/theme";
+
+export type DeepDiveKind = "pearl" | "why" | "pitfall" | "differ";
+const kinds: Record<DeepDiveKind, { word: string; role: Role }> = {
+  pearl: { word: "Pearl", role: "action" },
+  why: { word: "Why", role: "neutral" },
+  pitfall: { word: "Pitfall", role: "caution" },
+  differ: { word: "Sources differ", role: "caution" },
+};
+
+/**
+ * The third tier (03 §5, 04 §5.9): a one-line takeaway that opens the longer text and its source. Closed by
+ * default, so a page reads as glance lines first.
+ */
+export function DeepDive({
+  kind = "why",
+  takeaway,
+  children,
+}: PropsWithChildren<{ kind?: DeepDiveKind; takeaway: string }>) {
+  const [open, setOpen] = useState(false);
+  const t = useTheme();
+  const k = kinds[kind];
+  const c = roles(t)[k.role];
+  const Chevron = open ? ChevronUp : ChevronDown;
+  return (
+    <View style={{ gap: 8 }}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        aria-expanded={open}
+        accessibilityLabel={`${k.word}: ${takeaway}`}
+        onPress={() => setOpen(!open)}
+        style={{ flexDirection: "row", alignItems: "center", gap: 8, minHeight: 48 }}
+      >
+        <View style={{ flex: 1 }}>
+          <Text style={{ color: t.text, fontSize: 15, lineHeight: 22 }}>
+            <Text style={{ color: c.ink, fontWeight: "700" }}>{k.word} </Text>
+            {takeaway}
+          </Text>
+        </View>
+        <Chevron size={18} color={t.muted} strokeWidth={2} />
+      </Pressable>
+      {open ? (
+        <Appear>
+          <View style={{ gap: 8, paddingLeft: 12, borderLeftWidth: 2, borderLeftColor: c.line }}>{children}</View>
+        </Appear>
+      ) : null}
+    </View>
+  );
+}
