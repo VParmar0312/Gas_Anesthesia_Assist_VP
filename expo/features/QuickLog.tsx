@@ -24,9 +24,11 @@ import {
   caseStore,
   filingStore,
   rotationStore,
+  targetStore,
   templateStore,
   useStore,
 } from "../services/data";
+import { countMoves, moveLine } from "./log/logView";
 import { feel } from "../services/haptics";
 import {
   rotationOn,
@@ -179,6 +181,7 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
   };
 
   const older = useStore(caseStore);
+  const targets = useStore(targetStore).data;
   const [note, setNote] = useState("");
   const saveTemplate = async (c: AcgmeCase) => {
     const t = templateFromCase(c);
@@ -294,6 +297,13 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
       {saved && currentReceipt && !draft && (
         <View style={{ gap: 8 }}>
           <Notice appear>{`Saved ${saved.caseId} · ${summary(saved)}`}</Notice>
+          {(() => {
+            // F02 (S-007): the counts this save moved. They are Gas's own log until ACGME reads them back (D-13).
+            const moves = countMoves(older.data, cases, [saved], targets);
+            return moves.length > 0 ? (
+              <Txt>{`In your Gas log: ${moves.map(moveLine).join(" · ")}`}</Txt>
+            ) : null;
+          })()}
           {acgme && actionable && (
             <Button
               title="File now on ACGME"

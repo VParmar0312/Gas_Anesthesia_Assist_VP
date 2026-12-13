@@ -13,12 +13,12 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Field | Value |
 |---|---|
 | Held by | Claude, run 136 (13 Dec 2026), branch claude/eloquent-fermat-pbed1y |
-| Updated | 2026-12-13 UTC, run 135 |
+| Updated | 2026-12-13 UTC, run 136 |
 | Branch | claude/eloquent-fermat-pbed1y → main (fast-forward only) |
 | Last pushed commit | git log -1 origin/claude/eloquent-fermat-pbed1y after fetching the branch |
-| Last reviewed commit | 8ef610a (run 136 pickup: docs only, nothing to fix) |
-| Starting checks | 1,170 tests, 17 mock e2e, export, 17 journeys OK, zero STOP (run 135, K-32 commit). |
-| Row in hand | S-007 Log tab (packet 007), first unit. Owner feedback of run 136 written as rows B-14b, S-046–S-049, K-43, K-44; packet 029; ops/guides/V2-TO-V3.md. |
+| Last reviewed commit | 0c4a91c (run 136 pickup: docs only, nothing to fix) |
+| Starting checks | 1,175 tests, 17 mock e2e, export, 17 journeys OK, zero STOP (run 136, S-007 unit 1). |
+| Row in hand | S-007 Log tab (packet 007). Unit 1 done: count line in the save toast (features/log/logView.ts, tests/log-view.test.ts). Next unit: Repeat last × N tally with batch Undo. Owner feedback of run 136 written as rows B-14b, S-046–S-049, K-43, K-44; packet 029; ops/guides/V2-TO-V3.md. |
 | Next step | S-007 (record controls against 7, D-61), then K-34/K-35 calendar screens, then packet 029 core if GAS2-CL-1 stays (a). K-39 waits on the owner's icon art. |
 | Uncommitted intentions | None |
 | Owner items waiting | GAS2-CL-1, GAS2-ICON-3, TestFlight check 287 on a build from main, icon candidates (D-64), checks 284–286 and outstanding 246–283, gas-dev prompt 12d, GAS2-S004-1/2, GAS2-S005-1, J-K33a, X-10, Y-16 and X-14. Defaults in OWNER-REVIEW. |
