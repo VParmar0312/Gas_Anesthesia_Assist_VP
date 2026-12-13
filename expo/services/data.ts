@@ -1,3 +1,4 @@
+import { DEPTHS, type Depth } from "../content/caseSections";
 import { findIdentifiers } from "../utils/deidentify";
 import { AttendingPrefs, isAttendingPrefs } from "../content/attendingPrefs";
 import { isUseMode, type UseMode } from "../content/useModes";
@@ -200,6 +201,8 @@ export interface Preferences {
   use?: UseMode;
   /** B-18: the "About your training" card was answered or skipped. Absent until then. */
   trainingAsked?: boolean;
+  /** S-004: how much of a case's checklist the case page shows. Absent means everything (content/caseSections.ts). */
+  caseDepth?: Depth;
   favorites: string[];
   recents: string[];
   institution: string;
@@ -240,6 +243,7 @@ export const preferencesStore = new Store<Preferences>(
       ["quick", "learn"].includes(p.mode) &&
       (p.use === undefined || isUseMode(p.use)) &&
       (p.trainingAsked === undefined || typeof p.trainingAsked === "boolean") &&
+      (p.caseDepth === undefined || DEPTHS.includes(p.caseDepth)) &&
       Array.isArray(p.favorites) &&
       p.favorites.every((x) => typeof x === "string") &&
       Array.isArray(p.recents) &&

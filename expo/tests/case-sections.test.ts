@@ -7,6 +7,8 @@ import {
   atDepth,
   checklistProgress,
   defaultDepth,
+  DEPTHS,
+  depthNote,
   hasCheckbox,
   groupBySection,
   kindFor,
@@ -92,71 +94,219 @@ test("S-004: every curated item lands in a named section, and none in Other", ()
     counts[s] = (counts[s] ?? 0) + 1;
   }
   assert.equal(counts.other, undefined);
-  for (const s of ["preop", "room", "airway", "drugs", "lines", "blocks", "conduct", "watch", "postop"] as const)
+  for (const s of [
+    "preop",
+    "room",
+    "airway",
+    "drugs",
+    "lines",
+    "blocks",
+    "conduct",
+    "watch",
+    "postop",
+  ] as const)
     assert.ok((counts[s] ?? 0) > 10, `${s} ${counts[s]}`);
 });
 
 test("S-004: who an item came from and what curation set win over the words", () => {
-  const base = { text: "Cefazolin 2 g IV before incision", phase: "Room and drugs", done: false };
+  const base = {
+    text: "Cefazolin 2 g IV before incision",
+    phase: "Room and drugs",
+    done: false,
+  };
   assert.equal(sectionFor({ ...base, from: "setup" }), "drugs");
   assert.equal(sectionFor({ ...base, from: "attending" }), "attending");
   assert.equal(sectionFor({ ...base, from: "setup", section: "room" }), "room");
   assert.equal(kindFor({ ...base, from: "setup", kind: "know" }), "know");
-  assert.equal(sectionFor({ text: "2 g IV then PO", phase: "Room and drugs", from: "setup" }), "drugs", "a route is not a line");
-  assert.equal(sectionFor({ text: "Two 16 G IVs", phase: "Room and drugs", from: "setup" }), "lines");
-  assert.equal(sectionFor({ text: "Call the blood bank", phase: "Your plan", from: "plan" }), "other");
-  assert.equal(kindFor({ text: "Blood loss is usually small", phase: "Your plan", from: "plan" }), "do", "the resident's own words are always to tick");
+  assert.equal(
+    sectionFor({
+      text: "2 g IV then PO",
+      phase: "Room and drugs",
+      from: "setup",
+    }),
+    "drugs",
+    "a route is not a line",
+  );
+  assert.equal(
+    sectionFor({
+      text: "Two 16 G IVs",
+      phase: "Room and drugs",
+      from: "setup",
+    }),
+    "lines",
+  );
+  assert.equal(
+    sectionFor({
+      text: "Call the blood bank",
+      phase: "Your plan",
+      from: "plan",
+    }),
+    "other",
+  );
+  assert.equal(
+    kindFor({
+      text: "Blood loss is usually small",
+      phase: "Your plan",
+      from: "plan",
+    }),
+    "do",
+    "the resident's own words are always to tick",
+  );
 });
 
 test("S-004: room set-up keeps its letters and is the standard tier; everything else is specific", () => {
-  const room = (phase: string) => ({ text: "x", phase, from: "setup", source: ROOM_SOURCE });
+  const room = (phase: string) => ({
+    text: "x",
+    phase,
+    from: "setup",
+    source: ROOM_SOURCE,
+  });
   assert.equal(sectionFor(room("Airway (MS MAIDS)")), "airway");
   assert.equal(sectionFor(room("IV (MS MAIDS)")), "lines");
   assert.equal(sectionFor(room("Drugs (MS MAIDS)")), "drugs");
   assert.equal(sectionFor(room("Machine (MS MAIDS)")), "room");
   assert.equal(tierFor(room("Machine (MS MAIDS)")), "standard");
-  assert.equal(tierFor({ text: "x", phase: "Induction", from: "setup", source: "setup-lap-chole" }), "specific");
-  assert.equal(tierFor({ text: "x", phase: "Your plan", from: "plan", tier: "core" }), "core");
+  assert.equal(
+    tierFor({
+      text: "x",
+      phase: "Induction",
+      from: "setup",
+      source: "setup-lap-chole",
+    }),
+    "specific",
+  );
+  assert.equal(
+    tierFor({ text: "x", phase: "Your plan", from: "plan", tier: "core" }),
+    "core",
+  );
 });
 
 test("S-004: sections come in the fixed order; progress counts only items to tick; an empty section is not returned", () => {
   const items = [
-    { text: "Usually home the same day.", phase: "After the case", from: "setup", done: false },
-    { text: "Sudden hypotension: tell the surgeon.", phase: "Watch for", from: "setup", done: false },
-    { text: "Cefazolin 2 g IV before incision", phase: "Room and drugs", from: "setup", done: true },
-    { text: "Ondansetron 4 mg IV", phase: "Room and drugs", from: "setup", done: false },
-    { text: "CBC; type and screen", phase: "Before you go in", from: "setup", done: false },
+    {
+      text: "Usually home the same day.",
+      phase: "After the case",
+      from: "setup",
+      done: false,
+    },
+    {
+      text: "Sudden hypotension: tell the surgeon.",
+      phase: "Watch for",
+      from: "setup",
+      done: false,
+    },
+    {
+      text: "Cefazolin 2 g IV before incision",
+      phase: "Room and drugs",
+      from: "setup",
+      done: true,
+    },
+    {
+      text: "Ondansetron 4 mg IV",
+      phase: "Room and drugs",
+      from: "setup",
+      done: false,
+    },
+    {
+      text: "CBC; type and screen",
+      phase: "Before you go in",
+      from: "setup",
+      done: false,
+    },
   ];
   const groups = groupBySection(items);
-  assert.deepEqual(groups.map((g) => g.section), ["preop", "drugs", "watch", "postop"]);
+  assert.deepEqual(
+    groups.map((g) => g.section),
+    ["preop", "drugs", "watch", "postop"],
+  );
   const drugs = groups[1];
-  assert.deepEqual([drugs.done, drugs.total, drugs.next], [1, 2, "Ondansetron 4 mg IV"]);
+  assert.deepEqual(
+    [drugs.done, drugs.total, drugs.next],
+    [1, 2, "Ondansetron 4 mg IV"],
+  );
   const watch = groups[2];
   assert.deepEqual([watch.done, watch.total, watch.next], [0, 0, undefined]);
-  assert.equal(groups.reduce((n, g) => n + g.items.length, 0), items.length, "no item is dropped");
+  assert.equal(
+    groups.reduce((n, g) => n + g.items.length, 0),
+    items.length,
+    "no item is dropped",
+  );
 });
 
 test("S-004: depth only filters the view; shown and rest together are every item, at every depth", () => {
   const items = [
-    { text: "Suction on", phase: "Suction (MS MAIDS)", from: "setup", source: ROOM_SOURCE, done: false },
-    { text: "Cefazolin 2 g IV before incision", phase: "Room and drugs", from: "setup", source: "setup-lap-chole", done: false },
-    { text: "Sudden hypotension: tell the surgeon.", phase: "Watch for", from: "setup", source: "setup-lap-chole", done: false },
-    { text: "A suggested item", phase: "Room and drugs", from: "setup", source: "setup-lap-chole", suggested: true, done: false },
-    { text: "CPAP machine for PACU", phase: "Your plan", from: "plan", done: false },
-    { text: "Likes a second IV", phase: "Attending preferences", from: "attending", done: false },
+    {
+      text: "Suction on",
+      phase: "Suction (MS MAIDS)",
+      from: "setup",
+      source: ROOM_SOURCE,
+      done: false,
+    },
+    {
+      text: "Cefazolin 2 g IV before incision",
+      phase: "Room and drugs",
+      from: "setup",
+      source: "setup-lap-chole",
+      done: false,
+    },
+    {
+      text: "Sudden hypotension: tell the surgeon.",
+      phase: "Watch for",
+      from: "setup",
+      source: "setup-lap-chole",
+      done: false,
+    },
+    {
+      text: "A suggested item",
+      phase: "Room and drugs",
+      from: "setup",
+      source: "setup-lap-chole",
+      suggested: true,
+      done: false,
+    },
+    {
+      text: "CPAP machine for PACU",
+      phase: "Your plan",
+      from: "plan",
+      done: false,
+    },
+    {
+      text: "Likes a second IV",
+      phase: "Attending preferences",
+      from: "attending",
+      done: false,
+    },
     { text: "My own item", phase: "My items", from: "mine", done: false },
   ];
   const n = (d: "full" | "focused" | "minimal") => atDepth(items, d);
   assert.equal(n("full").shown.length, 7);
   assert.equal(n("focused").shown.length, 6);
-  assert.deepEqual(n("focused").rest.map((i) => i.text), ["Suction on"]);
+  assert.deepEqual(
+    n("focused").rest.map((i) => i.text),
+    ["Suction on"],
+  );
   assert.deepEqual(
     n("minimal").shown.map((i) => i.text),
-    ["Sudden hypotension: tell the surgeon.", "A suggested item", "CPAP machine for PACU", "Likes a second IV", "My own item"],
+    [
+      "Sudden hypotension: tell the surgeon.",
+      "A suggested item",
+      "CPAP machine for PACU",
+      "Likes a second IV",
+      "My own item",
+    ],
   );
   for (const d of ["full", "focused", "minimal"] as const)
     assert.equal(n(d).shown.length + n(d).rest.length, items.length);
-  assert.deepEqual([defaultDepth(undefined), defaultDepth(1), defaultDepth(2), defaultDepth(3), defaultDepth(4)], ["full", "full", "focused", "minimal", "minimal"]);
+  assert.deepEqual(
+    [
+      defaultDepth(undefined),
+      defaultDepth(1),
+      defaultDepth(2),
+      defaultDepth(3),
+      defaultDepth(4),
+    ],
+    ["full", "full", "focused", "minimal", "minimal"],
+  );
 });
 
 test("S-004 (D-51): accepting a suggested item removes only the marker; it is not ticked, and other items are untouched", async () => {
@@ -188,30 +338,102 @@ test("S-004 (D-51): accepting a suggested item removes only the marker; it is no
   const c = {
     ...base,
     checklist: [
-      { text: "Second IV", done: false, from: "plan" as const, phase: "Your plan", suggested: true },
-      { text: "Cefazolin 2 g IV", done: false, from: "setup" as const, phase: "Room and drugs" },
+      {
+        text: "Second IV",
+        done: false,
+        from: "plan" as const,
+        phase: "Your plan",
+        suggested: true,
+      },
+      {
+        text: "Cefazolin 2 g IV",
+        done: false,
+        from: "setup" as const,
+        phase: "Room and drugs",
+      },
     ],
   };
   const after = acceptCaseItem(c, 0, now);
-  assert.deepEqual(after.checklist[0], { text: "Second IV", done: false, from: "plan", phase: "Your plan" });
+  assert.deepEqual(after.checklist[0], {
+    text: "Second IV",
+    done: false,
+    from: "plan",
+    phase: "Your plan",
+  });
   assert.deepEqual(after.checklist[1], c.checklist[1]);
-  assert.equal(acceptCaseItem(c, 1, now), c, "an item that is not suggested is left alone");
+  assert.equal(
+    acceptCaseItem(c, 1, now),
+    c,
+    "an item that is not suggested is left alone",
+  );
   assert.equal(acceptCaseItem(c, 9, now), c);
 });
 
 test("S-004: only an item authored under Watch for, or marked by curation, goes without a checkbox", () => {
-  const setup = (text: string, phase: string) => ({ text, phase, from: "setup", done: false });
-  assert.equal(hasCheckbox(setup("Sudden hypotension: tell the surgeon.", "Watch for")), false);
+  const setup = (text: string, phase: string) => ({
+    text,
+    phase,
+    from: "setup",
+    done: false,
+  });
+  assert.equal(
+    hasCheckbox(setup("Sudden hypotension: tell the surgeon.", "Watch for")),
+    false,
+  );
   // Read as "know" from its words, but the words are right only 86% of the time, so it keeps its checkbox.
-  const stated = setup("Usually home from PACU or within 24 h.", "After the case");
+  const stated = setup(
+    "Usually home from PACU or within 24 h.",
+    "After the case",
+  );
   assert.equal(kindFor(stated), "know");
   assert.equal(hasCheckbox(stated), true);
   assert.equal(hasCheckbox({ ...stated, kind: "know" }), false);
-  assert.equal(hasCheckbox({ text: "Watch the neck", phase: "Watch for", from: "mine" }), true, "the resident's own item is always tickable");
-  const all = [setup("Sudden hypotension: tell the surgeon.", "Watch for"), stated, { ...setup("Cefazolin 2 g IV", "Room and drugs"), done: true }];
+  assert.equal(
+    hasCheckbox({ text: "Watch the neck", phase: "Watch for", from: "mine" }),
+    true,
+    "the resident's own item is always tickable",
+  );
+  const all = [
+    setup("Sudden hypotension: tell the surgeon.", "Watch for"),
+    stated,
+    { ...setup("Cefazolin 2 g IV", "Room and drugs"), done: true },
+  ];
   const p = checklistProgress(all);
   assert.deepEqual([p.done, p.total, p.next?.text], [1, 2, stated.text]);
   const every = curated();
   const boxes = every.filter(hasCheckbox).length;
-  assert.equal(every.length - boxes, every.filter((i) => /^watch for|^hypox/i.test(i.phase)).length);
+  assert.equal(
+    every.length - boxes,
+    every.filter((i) => /^watch for|^hypox/i.test(i.phase)).length,
+  );
+});
+
+test("S-004: the depth note says what is left out and that it stays on the case; the page draws the control and the count of all items", () => {
+  assert.deepEqual([...DEPTHS], ["full", "focused", "minimal"]);
+  assert.equal(depthNote("full", 0), "Every item is shown.");
+  assert.equal(
+    depthNote("focused", 14),
+    "Room set-up is left out. 14 items are not shown and stay on the case.",
+  );
+  assert.match(
+    depthNote("minimal", 1),
+    /1 item is not shown and stays on the case\.$/,
+  );
+  assert.match(depthNote("focused", 0), /Nothing on this case is left out\.$/);
+  const page = fs.readFileSync(
+    path.join(__dirname, "../features/CaseSections.tsx"),
+    "utf8",
+  );
+  // An unset preference shows everything: no training year decides what a resident sees.
+  assert.match(page, /prefs\.caseDepth \?\? "full"/);
+  assert.match(page, /depthNote\(depth, rest\.length\)/);
+  assert.doesNotMatch(page, /defaultDepth/);
+  // The heading above the sections counts every item, whatever the depth.
+  assert.match(
+    fs.readFileSync(
+      path.join(__dirname, "../features/CaseWorkspace.tsx"),
+      "utf8",
+    ),
+    /checklistProgress\(c\.checklist\)/,
+  );
 });

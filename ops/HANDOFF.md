@@ -118,7 +118,7 @@ the run in hand:** `ops/BATON.md` (read it first after any model switch). **Run-
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1125/1125 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1126/1126 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 17 of 17 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 node ../scripts/surface-budget.js dist   # exit 0, report-only: 2 within budget, 11 over, 0 enforced; two primary buttons on /today, /case/{id}, /log (run 133)

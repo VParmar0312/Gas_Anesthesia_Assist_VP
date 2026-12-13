@@ -234,6 +234,26 @@ export function checklistProgress<T extends Placeable & { done: boolean }>(
 }
 
 export type Depth = "full" | "focused" | "minimal";
+export const DEPTHS: readonly Depth[] = ["full", "focused", "minimal"];
+export const DEPTH_LABEL: Record<Depth, string> = {
+  full: "Full",
+  focused: "Focused",
+  minimal: "Minimal",
+};
+const DEPTH_SHOWS: Record<Depth, string> = {
+  full: "Every item is shown.",
+  focused: "Room set-up is left out.",
+  minimal:
+    "Only the plan's items, your attending's preferences, your own items, Watch for and suggestions.",
+};
+/** What the chosen depth shows and how many items it leaves out; the items stay on the case (D-12). */
+export function depthNote(depth: Depth, hidden: number): string {
+  return hidden
+    ? `${DEPTH_SHOWS[depth]} ${hidden} ${hidden === 1 ? "item is" : "items are"} not shown and ${hidden === 1 ? "stays" : "stay"} on the case.`
+    : depth === "full"
+      ? DEPTH_SHOWS.full
+      : `${DEPTH_SHOWS[depth]} Nothing on this case is left out.`;
+}
 
 /**
  * What a depth shows at once (spec §4.4). Nothing is removed from the case: `rest` holds what is one tap away.
@@ -246,9 +266,7 @@ export function atDepth<
   const keep = (i: T) => {
     if (depth === "full") return true;
     if (depth === "focused") return tierFor(i) !== "standard";
-    return (
-      i.from !== "setup" || !!i.suggested || sectionFor(i) === "watch"
-    );
+    return i.from !== "setup" || !!i.suggested || sectionFor(i) === "watch";
   };
   return {
     shown: items.filter(keep),
@@ -258,5 +276,9 @@ export function atDepth<
 
 /** The default depth for a training year (spec §4.4): CA-1 and students full, CA-2 focused, CA-3 and later minimal. */
 export function defaultDepth(year: number | undefined): Depth {
-  return year === 2 ? "focused" : year !== undefined && year >= 3 ? "minimal" : "full";
+  return year === 2
+    ? "focused"
+    : year !== undefined && year >= 3
+      ? "minimal"
+      : "full";
 }

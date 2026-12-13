@@ -26,6 +26,13 @@ Read `ops/v3/fable/00-EXECUTIVE.md` (one screen), then answer in chat. Full word
 Also: packet 016 (dose arithmetic for this patient) needs a clinician to review its weight-basis table before its
 flag is turned on; one supervised filing on the real ACGME site is still the main thing only you can arrange.
 
+3. **GAS2-S004-1: should the checklist depth default by training year?** Where: the case page, "Checklist depth"
+   (Full · Focused · Minimal), `expo/features/CaseSections.tsx`. Today every resident starts at Full and Gas
+   remembers what they pick. The spec (05 §4.4) wanted CA-1 Full, CA-2 Focused, CA-3 Minimal, taken from the ACGME
+   "year in program" on the case. Not verified: whether year 1 on your ACGME form is the clinical base year or CA-1.
+   Choices: (a) keep Full for everyone (default, nothing hidden unless chosen); (b) default by year, once you say
+   which number is CA-1. If nothing is decided: (a) stays.
+
 ## Run 132 • Review pack ready for the final review, 13 December 2026 UTC
 
 - `ops/review-pack/` is ready for Z-03 (README lists the files). Run the Fable session with `ops/prompts/FINAL-REVIEW.md`

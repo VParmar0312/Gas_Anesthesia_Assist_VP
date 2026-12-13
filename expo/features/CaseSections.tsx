@@ -5,7 +5,8 @@
  * Dismiss and cannot be ticked until accepted. Placement is presentation only: the stored items are not changed.
  */
 import React from "react";
-import { Button, Txt } from "../components/ui";
+import { Button, Choice, Txt } from "../components/ui";
+import { preferencesStore, useStore } from "../services/data";
 import { ChecklistSection, TodoItem, provenanceOf } from "../components/flow";
 import {
   Activity,
@@ -23,8 +24,13 @@ import {
 } from "../components/ui/icons";
 import { itemBasis } from "../content/caseBasis";
 import {
+  atDepth,
+  DEPTH_LABEL,
+  DEPTHS,
+  depthNote,
   groupBySection,
   hasCheckbox,
+  type Depth,
   type TodoSection,
 } from "../content/caseSections";
 import {
@@ -56,7 +62,14 @@ export function CaseSections({
   c: GasCase;
   save: (f: (x: GasCase) => GasCase) => Promise<unknown>;
 }) {
-  const groups = groupBySection(c.checklist.map((it, k) => ({ ...it, k })));
+  const { data: prefs } = useStore(preferencesStore);
+  const depth = prefs.caseDepth ?? "full";
+  // S-004: the depth filters what is drawn; the case keeps every item and the heading counts all of them (D-12).
+  const { shown, rest } = atDepth(
+    c.checklist.map((it, k) => ({ ...it, k })),
+    depth,
+  );
+  const groups = groupBySection(shown);
   const firstOpen = groups.find((g) => g.done < g.total)?.section;
   return (
     <>
@@ -114,6 +127,25 @@ export function CaseSections({
           })}
         </ChecklistSection>
       ))}
+      {c.checklist.length ? (
+        <>
+          <Choice
+            label="Checklist depth"
+            options={DEPTHS}
+            value={depth}
+            display={(d) => DEPTH_LABEL[d as Depth]}
+            onChange={(d) =>
+              void preferencesStore.update((v) => ({
+                ...v,
+                caseDepth: d as Depth,
+              }))
+            }
+          />
+          <Txt muted size={13}>
+            {depthNote(depth, rest.length)}
+          </Txt>
+        </>
+      ) : null}
     </>
   );
 }
