@@ -26,13 +26,14 @@ const BUDGETS = {
   "/library/drug-1": [6, 60],
   "/library/setup-lap-chole": [6, 60],
   "/library/block-interscalene": [6, 60],
+  "/capture": [9, 30],
   "/case/new": [9, 30],
   "/paste-plan": [9, 30],
   "/pre-chart": [9, 30],
   "/board": [9, 30],
 };
-// Screens whose packet has landed. Empty until packet 003 (capture), 004 (case page), 006 (Today), 007 (Log)…
-const ENFORCED = new Set([]);
+// Screens whose packet has landed. Capture includes all four entry routes.
+const ENFORCED = new Set(["/capture", "/case/new", "/board", "/paste-plan", "/pre-chart"]);
 
 function check(metrics) {
   const rows = [];

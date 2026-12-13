@@ -4,7 +4,7 @@
  * kept, as planned cases. A planned case counts toward nothing until it is logged.
  */
 import React, { useMemo, useState } from "react";
-import { useRouter } from "expo-router";
+import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import {
   Accordion,
   AsyncButton,
@@ -68,6 +68,15 @@ async function logPlanned(items: PlannedCase[]) {
 }
 
 export default function TonightsBoard() {
+  const { manage } = useLocalSearchParams<{ manage?: string }>();
+  return manage === "1" ? (
+    <BoardManager />
+  ) : (
+    <Redirect href="/capture?mode=board" />
+  );
+}
+
+function BoardManager() {
   const router = useRouter();
   const { today, date, choice, retain, reset } = useServiceDay();
   const { data: cases } = useStore(acgmeCaseStore);

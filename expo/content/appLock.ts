@@ -58,6 +58,7 @@ const PRIVATE = new Set([
   "case-plan",
   "file",
   "weekly-review",
+  "capture",
   "board",
   "pre-chart",
   "paste-plan",

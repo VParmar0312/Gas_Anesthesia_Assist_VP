@@ -49,7 +49,7 @@ const LEGACY = ["/about", "/new-case", "/preflight", "/pediatric-setup", "/airwa
 // {id} and {log} are replaced by the seeded workspace case and Quick Log case.
 const ROUTES = [
   "/today", "/today/about", "/today/airway-assessment", "/today/pediatric-setup", "/today/preflight",
-  "/plan", "/case/new", "/case/{id}", "/case-plan?id={id}", "/paste-plan", "/pre-chart", "/board",
+  "/plan", "/capture", "/case/new", "/case/{id}", "/case-plan?id={id}", "/paste-plan", "/pre-chart", "/board",
   "/or", "/or/tools", "/or/block-checklist", "/or/crisis/malignant-hyperthermia",
   "/log", "/log/new-case", "/log/rotations", "/file/{log}", "/weekly-review",
   "/library", "/library/setup-lap-chole", "/library/drug-1", "/library/block-interscalene", "/tool/apfel",
@@ -158,7 +158,7 @@ server.listen(0, async () => {
       // 1. Seed by using the app.
       await dismissFirstRun(page);
       await page.goto(base + "/case/new", { waitUntil: "networkidle" });
-      await page.getByLabel("Case, board line or attending").fill("Lap chole");
+      await page.getByLabel("Note or board").fill("Lap chole");
       await page.getByRole("button", { name: "Start the case", exact: true }).click();
       await page.waitForURL(/case\/case-/, { timeout: 12000 });
       caseId = page.url().split("/case/")[1];

@@ -330,6 +330,7 @@ export function Field({
   unit,
   keyboard = "default",
   multiline = false,
+  autoFocus = false,
   onBlur,
   onSubmit,
 }: {
@@ -339,6 +340,7 @@ export function Field({
   unit?: string;
   keyboard?: "default" | "decimal-pad";
   multiline?: boolean;
+  autoFocus?: boolean;
   /** Z-02b: for a field that saves itself when focus leaves or Return is pressed. */
   onBlur?: () => void;
   onSubmit?: () => void;
@@ -366,6 +368,7 @@ export function Field({
         keyboardType={keyboard}
         autoCapitalize="none"
         autoCorrect={false}
+        autoFocus={autoFocus}
         multiline={multiline}
         style={[
           s.input,

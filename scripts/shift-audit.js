@@ -163,6 +163,7 @@ async function audit(browser) {
   };
   await store(boardKey, [{ draft: earlier, unconfirmed: ["asa", "ageBand"] }]);
   await go("/board");
+  await tap("Manage board");
   await page
     .getByText(/Earlier · 1 still on the board/)
     .first()
@@ -234,6 +235,7 @@ async function audit(browser) {
   const marked = { ...earlier, caseId: "G-5C4D3", procedure: "Ex lap for SBO, ASA 4E", emergency:false };
   await store(boardKey, [{ draft: marked, unconfirmed: ["asa", "ageBand"] }]);
   await go("/board");
+  await tap("Manage board");
   await page.getByText(/Earlier · 1 still on the board/).first().click();
   await text("Confirm ASA 4 · Emergency").waitFor();
   assert.equal((await data(boardKey))[0].draft.emergency,false);

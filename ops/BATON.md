@@ -17,9 +17,9 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Branch | codex/gas-v2-134 → main (fast-forward only) |
 | Last pushed commit | git log -1 origin/codex/gas-v2-134 after fetching the branch |
 | Last reviewed commit | 25ae661 |
-| Starting checks | At pickup 1132 tests, 17 mock e2e, 9 journeys, web export. See ops/audits/run-134.md. |
-| Row in hand | S-003 reader built. S-022 age fixture passed. S-002 waits for an iPhone. |
-| Next step | Wire features/capture/readCapture.ts into a locked sheet. Keep consent disclosure and both board paths. Do not tune against capture-ages heldOut. Review e095e41 and this commit with the next one. |
+| Starting checks | 1,141 tests, 17 filing e2e, export, 13 journeys, no STOP. ops/audits/run-134.md. |
+| Row in hand | S-003 complete on web. S-002 waits on a phone. S-004 next. |
+| Next step | Review e095e41 through this commit, including Capture on web, axe and contrast. Then packet 004. Do not tune the held-out fixtures. |
 | Uncommitted intentions | None |
 | Owner items waiting | Signed build checks 281–283 and skipped 246–280. Confirm gas-dev prompt case-build-2026-12-12d. J-K33a, X-10, Y-16 and X-14 keep their defaults. |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |

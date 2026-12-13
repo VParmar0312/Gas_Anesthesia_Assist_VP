@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
+import { redirectSystemPath } from "../app/+native-intent";
 import {
   attendingCandidates,
   readCapture,
@@ -140,4 +141,40 @@ test("S-003: every labelled record number and birth date is hidden in Capture", 
     }
   }
   assert.deepEqual(counts, { MRN: 23, DOB: 30 });
+});
+
+test("S-003: private Capture routes, existing consent sheet and Siri entry points", () => {
+  const source = (file: string) =>
+    readFileSync(join(__dirname, "..", file), "utf8");
+  for (const name of ["case/new", "paste-plan", "pre-chart", "board"]) {
+    const s = source("app/" + name + ".tsx");
+    assert.match(s, /<Redirect/);
+    assert.match(s, /["']\/capture/);
+    if (name === "pre-chart" || name === "paste-plan")
+      assert.match(s, /\{ into \}/);
+  }
+  const sheet = source("features/capture/CaptureSheet.tsx");
+  assert.match(source("app/capture.tsx"), /features\/capture\/CaptureSheet/);
+  assert.doesNotMatch(
+    sheet + source("features/capture/IdentifierStrip.tsx"),
+    /anthropic|claude|haiku|sonnet|opus/i,
+  );
+  assert.match(sheet, /<AiAsk feature=\{input\}/);
+  assert.match(source("app/(tabs)/today/index.tsx"), /<SiriInboxBanner /);
+  assert.match(source("app/(tabs)/log/index.tsx"), /<SiriInbox /);
+});
+
+test("S-003: native links preserve entry mode, destination and Siri log route", () => {
+  for (const initial of [true, false]) {
+    for (const path of [
+      "/capture?mode=board",
+      "/paste-plan?into=case-1",
+      "/pre-chart?into=case-2",
+      "/case/new",
+      "/board",
+    ]) {
+      assert.equal(redirectSystemPath({ path: "gas:/" + path, initial }), path);
+    }
+    assert.equal(redirectSystemPath({ path: "/cases", initial }), "/log");
+  }
 });

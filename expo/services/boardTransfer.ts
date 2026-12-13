@@ -26,7 +26,7 @@ export function boardGroups(planned: PlannedCase[], today: string) {
   };
 }
 
-function prepare(p: PlannedCase, now: Date) {
+export function prepareBoardCase(p: PlannedCase, now: Date) {
   let c = fromPlanned(p, now);
   const label = p.draft.procedure ?? "";
   for (const match of checklistsForLabel(label, 2, p.draft.ageBand)) {
@@ -83,7 +83,7 @@ export async function moveToPlan(
         throw new Error(
           "Check the case log before moving this entry. Gas could not verify a new label.",
         );
-      return [prepare(item, now), ...cases];
+      return [prepareBoardCase(item, now), ...cases];
     });
     return rows.filter((p) => p !== item);
   });

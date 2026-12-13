@@ -36,7 +36,7 @@ const CRISIS_FROM = [
   { route: "/today" }, { route: "/plan" }, { route: "/log" }, { route: "/library" },
   { route: "/or", via: ["All tools"], name: "/or/tools" },
   { route: "/case/new" }, { route: "/library/drug-1" }, { route: "/library/setup-lap-chole" }, { route: "/tool/apfel" },
-  { route: "/board" }, { route: "/weekly-review" }, { route: "/my-checklists" }, { route: "/account" },
+  { route: "/capture" }, { route: "/board" }, { route: "/weekly-review" }, { route: "/my-checklists" }, { route: "/account" },
   { route: "/log/new-case" },
   { route: "/or", via: ["Calculators"], name: "v1 Calculators (from OR)" },
   { route: "/or", via: ["Pediatric sizing"], name: "v1 Pediatric sizing (from OR)" },
@@ -240,7 +240,7 @@ const server = http
 
     // 4. Preparation page for the next case, from Today (a case started for tomorrow first, not counted).
     await go("/case/new");
-    await page.getByLabel("Case, board line or attending").or(page.getByPlaceholder("Case, board line or attending")).first().fill("Laparoscopic cholecystectomy");
+    await page.getByLabel("Note or board").or(page.getByPlaceholder("Note or board")).first().fill("Laparoscopic cholecystectomy");
     await page.getByRole("button", { name: "When: Tomorrow" }).click();
     await page.getByRole("button", { name: "Start the case" }).click();
     await page.waitForURL(/\/case\/[^n]/, { timeout: 8000 }).catch(() => {});
@@ -264,6 +264,20 @@ const server = http
     await type("Weight (kg)", "14");
     ok = await visible("ETT Cuffed");
     await finish(ok && navTaps <= 2, `${navTaps} taps to the screen, then 1 tap and 2 characters for the weight`);
+
+    // S-003. Charge the tap to focus the field even with autofocus.
+    await go("/today");
+    start("Capture three words from Today", 3);
+    await tap("Start a case (plan, checklist, log)");
+    await page.getByLabel("Note or board",{exact:true}).click();
+    flow.taps++;
+    flow.decisions++;
+    flow.path.push("Focus note");
+    await type("Note or board","Lap chole GA");
+    await tap("Start the case");
+    await page.waitForURL(/\/case\/case-/, {timeout:10000});
+    await page.getByText(/^Checklist \(/).first().waitFor();
+    await finish(flow.taps <= 3,"case and checklist open");
 
     console.log(`CPU throttle ${throttle}x, 393x852, clean phone, synthetic cases; page errors: ${errors.length}`);
     for (const r of results)

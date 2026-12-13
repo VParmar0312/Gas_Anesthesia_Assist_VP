@@ -52,7 +52,7 @@ async function firstCase(browser, reverse) {
 async function start(browser) {
   const { page, errors, go, tap } = await offlinePage(browser);
   await go("/case/new");
-  const field = page.getByLabel("Case, board line or attending");
+  const field = page.getByLabel("Note or board");
   const submit = page.getByRole("button", {
     name: "Start the case",
     exact: true,
@@ -170,7 +170,7 @@ async function interaction(browser) {
   const tomorrow = await date();
   await start.getByRole("button", { name: "When: Today" }).click();
   assert.notEqual(await date(), tomorrow);
-  const field = start.getByLabel("Case, board line or attending");
+  const field = start.getByLabel("Note or board");
   await field.pressSequentially("TKA");
   await start.getByRole("button", { name: "Crisis", exact: true }).click();
   await page

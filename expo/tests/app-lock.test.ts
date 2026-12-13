@@ -84,6 +84,7 @@ test("the resident's own record is covered; crisis, tools, calculators and the l
     ["case", "new"],
     ["file", "[id]"],
     ["weekly-review"],
+    ["capture"],
     ["board"],
     ["pre-chart"],
     ["paste-plan"],

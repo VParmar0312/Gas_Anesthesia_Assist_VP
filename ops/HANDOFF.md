@@ -1,6 +1,6 @@
 # Handoff: Gas 2.0
 
-**Written:** 2026-11-28; **updated** 2026-12-13 UTC, run 133 (Z-03 final review); earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
+**Written:** 2026-11-28; **updated** 2026-12-13 UTC, run 134 (Capture), earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
 `studio-hq/standards/LEDGER-SPEC.md` §6.
 
@@ -13,8 +13,8 @@ The full prompt is `ops/NEXT-SESSION-PROMPT.md` (any tool: Claude Code, Codex, G
 ```text
 You are continuing Gas 2.0 ("Gas: Anesthesia Companion"), an Expo / React Native anesthesia app on the App Store,
 being overhauled around effortless ACGME case logging. Repos: VParmar0312/Gas_Anesthesia_Assist_VP (app in expo/)
-and VParmar0312/studio-hq. Read ops/BATON.md first. Review b5cdf27..HEAD for the switch back from Codex. Start from `main` (D-33) unless HANDOFF §2 names a newer branch. Commit per unit of work, push often, no
-pull request unless I ask. Read AGENTS.md, ops/HANDOFF.md, ops/LEDGER.md, ops/DECISIONS.md (through D-59, never re-ask)
+and VParmar0312/studio-hq. Read ops/BATON.md first. Review from the last reviewed commit in BATON through HEAD. Start from `main` (D-33) unless HANDOFF §2 names a newer branch. Commit per unit of work, push often, no
+pull request unless I ask. Read AGENTS.md, ops/HANDOFF.md, ops/LEDGER.md, ops/DECISIONS.md (through D-60, never re-ask)
 and ops/OWNER-REVIEW.md. Run the starting checks in HANDOFF §3, print `python3 scripts/ledger.py summary`, and work
 rows in the build order of ops/PLAN.md §5 (Phase S packets first, D-59). Every new idea, finding or piece of my feedback becomes a ledger row
 (D-19). Before you stop: run the checks, update the ledger, this handoff and OWNER-REVIEW, push both repos, update
@@ -27,13 +27,15 @@ session `ops/prompts/PLUGIN-AUDIT.md` before the next build run; its findings be
 
 ## 2. Where things stand
 
-**Live numbers:** `python3 scripts/ledger.py summary` (627 of 897 rows done at the end of run 133, after the intake added Phase S; run 133 wrote the final review in `ops/v3/fable/`, start at
-`00-EXECUTIVE.md`, and added `expo/content/logQuestions.ts` and `roles()` / `orDim` in `expo/constants/theme.ts`, used by no screen yet). **Live state of
-the run in hand:** `ops/BATON.md` (read it first after any model switch). **Run-by-run history:** `ops/RUNLOG.md`
-(moved there verbatim in the 120th run, X-09; add each run's entry at its top).
+**Live numbers** from `python3 scripts/ledger.py summary`. Check `ops/BATON.md` for the last
+reviewed commit and next step. Run 134 on `codex/gas-v2-134` advances main with each pushed unit
+(D-33). See [audit record](audits/run-134.md) and [run log](RUNLOG.md).
 
-**Branch:** `main` holds all finished work (D-33); sessions branch from `main` (current session branch
-`codex/gas-v2-131`) and fast-forward `main` at the end after the §3 checks pass.
+**Run 134.** The new Capture sheet covers a short start, note, dictated text and a board.
+Use More options for detailed review and earlier board management. The case page still uses
+the run 133 sections, depth control and tool chips. The held-out section and kind targets and the
+tool targets were missed (S-028, S-030). S-002 needs the owner’s iPhone. Follow packet order
+in PLAN §5. FR1–6 are answered in D-59 and D-60.
 
 **Released and deployed:**
 - App Store v1.0.0 (root-level source at commit e2ff2c7, content in `expo/content/appstore/`). TestFlight carries Gas 2.0
@@ -43,7 +45,7 @@ the run in hand:** `ops/BATON.md` (read it first after any model switch). **Run-
   The EAS production profile inherits gas-dev (L-27). Verify the target independently before a public release.
   No build was uploaded and gas-prod was untouched.
 
-**Where the work is after run 133 (Z-03, the final review)**
+**Historical intake at run 133 (superseded by D-59 and D-60)**
 
 - Z-04 (the intake) is done: the owner approved the finish line (D-59); ledger Phase S holds the packets, every
   other open row is tagged `[D-59: …]`, and `ops/PLAN.md` §5 has the build order. `python3 scripts/finish_line.py`
@@ -118,10 +120,10 @@ the run in hand:** `ops/BATON.md` (read it first after any model switch). **Run-
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1132/1132 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1141/1141 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 17 of 17 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
-node ../scripts/surface-budget.js dist   # exit 0, report-only: 2 within budget, 11 over, 0 enforced; two primary buttons on /today, /case/{id}, /log (run 133)
+node ../scripts/surface-budget.js dist   # exit 0, 7 within budget, 7 over, 5 enforced (Capture)
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
 npm audit                      # 9 moderate in the cloud (npm 11.19.1, Node 24.22.3), 43 on the Mac in run 123 (X-13: record versions and `npm audit --json` on the next Mac run), 0 high, 0 critical (Expo SDK 58, B-06a: css-what via react-native-svg, minimatch via @expo/fingerprint, uuid via @expo/ngrok)
 npm run eval:accuracy          # offline E-24 report. -- --strict exits 1 for four low scores and two evidence gaps
@@ -140,7 +142,7 @@ npm run eval:first-detail      # E-33h, W-03c/d/f: board rules 14/21 normal line
 npm run readability            # W-14: 663 pages, 13540 blocks, 0 over 40 words (the test fails on any); grade level quick 10.7, glance 7.7 (run 127)
 # Y-05 lines (repo root, after export; slow, run in the background): node scripts/line-audit.js expo/dist <blocks.json from npm run readability -- --json> <out.json>  # historical baseline on 643 pages: 5,009 of 13,338 over 2 lines
 cd ..
-python3 scripts/ledger.py summary   # 620 / 874 (run 131)
+python3 scripts/ledger.py summary   # 634 / 905 (run 134 Capture)
 python3 scripts/ledger.py check     # exit 0
 python3 -B scripts/test_testflight.py # 8 offline helper tests
 python3 scripts/pg-migration-check.py   # skipped in run 131, no PostgreSQL 16 binaries at /usr/lib/postgresql/16/bin
@@ -194,6 +196,12 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
   `scripts/ledger.py`.
 
 ## 6. Lessons learned
+
+Run 134. Search every journey report for STOP even on exit 0. The overnight replay reuses the same
+millisecond. Check case IDs against saved IDs. Keep clipboard reads explicit, clear privacy choices
+on edit and run the exact current text through the local reader even before the debounce completes.
+Keep the age holdout for reporting only. Use the existing system Chromium launcher for all browser
+scripts including measureAtlas. Set EXPO_NO_TELEMETRY=1 in a cloud shell with a read-only home.
 
 - Run 131. A first visible title can precede the rest of a long screen. If style counts change, replay both
   exports at the same width with extra time after the screen check. See [measurements](audits/run-131.md).

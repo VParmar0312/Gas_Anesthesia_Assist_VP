@@ -30,7 +30,7 @@ async function replay(browser) {
   const starts = () => data("gas:cases-workspace:v1");
   const date = () =>
     text("CASE DATE").evaluate((e) => e.parentElement.innerText);
-  const field = page.getByLabel("Case, board line or attending");
+  const field = page.getByLabel("Note or board");
 
   await before();
   await go("/case/new");
@@ -64,6 +64,7 @@ async function replay(browser) {
 
   await before();
   await go("/board");
+  await tap("Manage board");
   const lines = page.getByLabel("OR board", { exact: true });
   await lines.fill("Lap chole");
   await after();
@@ -83,6 +84,8 @@ async function replay(browser) {
 
   await before();
   await go("/paste-plan");
+  await tap("More options");
+  await tap("Detailed plan review");
   const plan = page.getByLabel("Plan (as you would text it)");
   await plan.fill("58 yo F, for lap chole, ASA 2, GETA");
   await tap("Check for identifiers");

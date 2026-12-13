@@ -13,6 +13,8 @@ exports.routes = [
   "/library/rx-morphine",
   "/library/drug-1",
   "/tool/apfel",
+  "/capture",
+  "/pre-chart",
   "/case/new",
   "/paste-plan",
   "/account",

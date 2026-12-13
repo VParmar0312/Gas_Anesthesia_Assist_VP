@@ -54,7 +54,7 @@ const JOURNEYS = {
     ["note", "Planner: one detail tonight → case page → checklist → ACGME fields → done and logged → filing page"],
     ["go", "/today"],
     ["tap", "Start a case (plan, checklist, log)"],
-    ["type", "Case, board line or attending", "Lap chole"],
+    ["type", "Note or board", "Lap chole"],
     ["tap", "When: Tomorrow"],
     ["tap", "Start the case"],
     ["url", /case\/case-/],
@@ -82,6 +82,8 @@ const JOURNEYS = {
     ["note", "Power user A: paste a texted plan → case with checklist and ACGME draft"],
     ["go", "/plan"],
     ["tap", "Paste a plan"],
+    ["tap", "More options"],
+    ["tap", "Detailed plan review"],
     ["paste", "Plan (as you would text it)", PLAN_TEXT],
     ["tap", "Check for identifiers"],
     ["wait", 1200],
@@ -103,6 +105,8 @@ const JOURNEYS = {
     ["note", "Power user C: paste a complete note after the case → Just log it (S-005)"],
     ["go", "/plan"],
     ["tap", "Paste a plan"],
+    ["tap", "More options"],
+    ["tap", "Detailed plan review"],
     ["paste", "Plan (as you would text it)", PLAN_TEXT],
     ["tap", "Check for identifiers"],
     ["wait", 1200],
@@ -124,6 +128,7 @@ const JOURNEYS = {
     ["note", "Power user B: tonight's board, three lines → planned cases"],
     ["go", "/plan"],
     ["tap", "Tonight's board"],
+    ["tap", "Manage board"],
     ["pasteAny", BOARD_TEXT],
     ["tap", "Read the board"],
     ["wait", 1200],
@@ -135,6 +140,23 @@ const JOURNEYS = {
     ["wait", 1200],
     ["peek", /plan|case|tomorrow/i],
     ["mark", "moved to Plan"],
+  ],
+  capture: [
+    ["note", "Capture: clean note to case"],
+    ["go", "/plan"], ["tap", "Paste a plan"],
+    ["clipboard", "45M for lap chole, ASA 2. General anesthesia with ETT."],
+    ["tap", "Build case"], ["url", /case\/case-/], ["see", /^Checklist \(/], ["mark", "case with checklist"],
+    ["note", "Capture: name review to case"],
+    ["go", "/plan"], ["tap", "Paste a plan"],
+    ["clipboard", PLAN_TEXT], ["tap", "Build case"], ["see", /Removed before saving/],
+    ["tap", "Looks right"], ["url", /case\/case-/], ["see", /^Checklist \(/], ["mark", "case after review"],
+    ["note", "Capture: three words to case"],
+    ["go", "/today"], ["tap", "Start a case (plan, checklist, log)"],
+    ["type", "Note or board", "Lap chole GA"], ["tap", "Start the case"],
+    ["url", /case\/case-/], ["see", /^Checklist \(/], ["mark", "case from three words"],
+    ["note", "Capture: three board lines to three cases"],
+    ["go", "/plan"], ["tap", "Tonight's board"], ["clipboard", BOARD_TEXT], ["see", "3 cases found"],
+    ["tap", "Build all"], ["url", /\/plan$/], ["workspace", 6], ["mark", "three more cases in Plan"],
   ],
   learner: [
     ["note", "Learner A: look up a drug and read it in depth"],
@@ -215,6 +237,17 @@ const JOURNEYS = {
           await el.click();
           seg.taps++;
           seg.path.push(`"${a}"`);
+        } else if (kind === "clipboard") {
+          // The button reads an in-memory synthetic clipboard. Never read the host clipboard.
+          await page.evaluate(value => Object.defineProperty(navigator, "clipboard", {
+            configurable: true, value: { readText: async () => value }
+          }), a);
+          await find("Paste").click({ timeout: 10000 });
+          seg.taps++;
+          seg.path.push("Paste");
+          await page.waitForFunction(expected => [...document.querySelectorAll("textarea")].some(el => el.value === expected), a, {timeout:10000});
+        } else if (kind === "workspace") {
+          await page.waitForFunction(n => JSON.parse(localStorage.getItem("gas:cases-workspace:v1"))?.data.length === n, a, {timeout: 10000});
         } else if (kind === "tapCheck") {
           const boxes = page.getByRole("checkbox").filter({ visible: true });
           for (let i = 0; i < a; i++) {

@@ -14,7 +14,7 @@
  * Preferences and is signed in; the subtitle says "nothing is sent" until then.
  */
 import React, { useMemo, useState } from "react";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import {
   AsyncButton,
   Button,
@@ -65,6 +65,28 @@ const setupName = (id: string) =>
   );
 
 export default function PastePlan() {
+  const { fields, into, from, text } = useLocalSearchParams<{
+    fields?: string;
+    into?: string;
+    from?: string;
+    text?: string;
+  }>();
+  // Keep the existing detailed field-by-field review and older pre-chart handoffs.
+  if (fields === "1" || typeof text === "string") return <DetailedPlan />;
+  return (
+    <Redirect
+      href={{
+        pathname: "/capture",
+        params: {
+          mode: from === "dictation" ? "dictation" : "plan",
+          ...(typeof into === "string" ? { into } : {}),
+        },
+      }}
+    />
+  );
+}
+
+function DetailedPlan() {
   const router = useRouter();
   const { data: cases } = useStore(acgmeCaseStore);
   // E-06a1: the dictated pre-chart screen hands over its de-identified plan text; it is checked again here.
