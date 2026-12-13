@@ -17,27 +17,25 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Branch | codex/gas-v2-131 from 2c7c0a1 |
 | Last pushed commit | git log -1 origin/codex/gas-v2-131 |
 | Last reviewed commit | b5cdf27 (Claude run 128). Codex continuing from 2c7c0a1. |
-| Starting checks | 1061/1061 tests, 15/15 mock browser tests, 8/8 helper tests, audit 9 moderate in cloud |
-| Row in hand | D-31g history and weekly review regression passed. Pending case accessible as Confirm even with a missing attending. |
-| Next step | Record release checks and prepare handoff. B-15 and Y-11b on iPhone remain next. |
+| Starting checks | 1067/1067 tests, 17/17 mock, 8/8 helper, web and iOS JS exports. Cloud audit 9 moderate. |
+| Row in hand | D-31i fixed both pending labels. At 375 px, 2 lines each before and 1 after. Fresh checks green. |
+| Next step | Record final verification and update studio. B-15 with Y-11b needs an iPhone. |
 | Uncommitted intentions | none |
-| Owner items waiting | Signed build checks 276–280 plus 246–275 if skipped. Verify gas-dev prompt case-build-2026-12-12d. J-K33a, X-10, Y-16 and X-14 retain their defaults. |
+| Owner items waiting | Signed build checks 281–283 and skipped 246–280. Confirm gas-dev prompt case-build-2026-12-12d. J-K33a, X-10, Y-16 and X-14 keep their defaults. |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 
 ## Hand-over note
 
-- See [run 130](audits/run-130.md) and [run 129](audits/run-129.md) for verification, failures and recovery.
-  No clinical edits, live portal use, deployments, native dependency changes or build uploads.
-- The editor replay types in both orders, injects failed writes and repeats shortcuts without a reload.
-  Start a case and Quick Log share explicit heights. Native detents remain open. Check the keyboard,
-  focus, VoiceOver, switching apps, Face ID and returning from Crisis. All three modal surfaces check cover.
-  Atlas exports have a local [metadata check](design/IMAGE-POLICY.md). Consent and pixel review remain manual.
-- 2b3c107 fixes the day boundary after af40a57. Run the overnight replay in HANDOFF §3. Fresh log
-  actions take the current local day. Do not move a selected service date when the displayed label changes.
-- Recheck earlier board to Plan, Trash, repeated interruptions and filing resume.
-  Only a matching list read confirms filing. If acknowledgement may have preceded a failed local write, check the
-  actual list before any retry. The browser covers mock forms and local UI. It cannot verify a native session.
-- [Preparation](evals/accuracy.md) has four low scores and two evidence gaps. E-23a needs matching deployment evidence.
-  X-13 needs the Mac audit. L-27 and faculty review remain open for public launch.
-- Keep [the offline welcome study](design/welcome-study.html) and [five ranked V3 proposals](v3/ROADMAP.md) outside
-  the shipped experience pending owner review. V2 remains first. Do not redo J-K01 or E-19.
+- See [run 131](audits/run-131.md), [130](audits/run-130.md) and [129](audits/run-129.md). No clinical changes,
+  production access, live portal use, dependency changes or build upload in 131.
+- ad7a424 records the reviewed tap before page dispatch. 8562ff0 checks the list on restart even if no reply
+  arrived. 09d9cde keeps conflicting evidence pending. f312824 exercises the accessible Confirm action and
+  Weekly review. Only read-back can mark a case filed. Never retry a pending submission automatically.
+- For offline work, use the synthetic browser and store fixtures. Verify lost replies and competing taps there.
+  D-28a tracks the missing reconciliation path. Verify real columns and recoverable import before connecting it.
+  The current receipt protects one device. Test old backups and multiple devices under C-10.
+- Preserve midnight dates, editor drafts, cover and focus on Crisis return. Check native keyboards, Face ID,
+  VoiceOver and modal dismissal on a small iPhone. Atlas rights and visual review remain manual.
+- [Preparation](evals/accuracy.md) still has four low scores and two evidence gaps. X-13 needs the Mac.
+  Keep L-27 and faculty review open. Keep the [welcome study](design/welcome-study.html) and
+  [five V3 proposals](v3/ROADMAP.md) outside the shipped app pending approval. Do not redo J-K01 or E-19.

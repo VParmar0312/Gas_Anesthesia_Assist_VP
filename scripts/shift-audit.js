@@ -86,7 +86,18 @@ async function audit(browser) {
   });
   await go("/file/" + id);
   await page.getByText(/Do not submit again/).waitFor();
-  await page.getByText(/Check your ACGME list/).first().waitFor();
+  // At the default 375 px viewport, avoid a stranded word or count.
+  // Leave the actual components free to wrap for larger text sizes.
+  const lineCount = async (locator) => {
+    await locator.waitFor();
+    return locator.evaluate((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return new Set([...range.getClientRects()].map((rect) => rect.top)).size;
+    });
+  };
+  const subtitle = page.getByText(/Check case list/).first();
+  assert.equal(await lineCount(subtitle), 1, "Filing split the pending subtitle");
   assert.equal(await page.getByText(/Submitted, not yet seen|Filing inside Gas needs/).count(), 0);
   // A missing value used to override the Confirm button's accessible
   // name with File. Even an incomplete pending case belongs in read-back.
@@ -99,7 +110,8 @@ async function audit(browser) {
     .waitFor();
   assert.equal(await page.getByRole("button", { name: /^File G-/ }).count(), 0);
   await go("/weekly-review");
-  await text("Awaiting confirmation on your ACGME list: 1").waitFor();
+  const awaiting = text("Awaiting list confirmation: 1");
+  assert.equal(await lineCount(awaiting), 1, "Weekly review isolated the pending count");
   await text("Ready to file: 0").waitFor();
   assert.equal(await page.getByRole("button", { name: /File all ready/ }).count(), 0);
   console.log("Pending: accessible Confirm, one awaiting confirmation and no batch action");

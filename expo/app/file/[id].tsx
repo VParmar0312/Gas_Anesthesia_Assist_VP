@@ -367,7 +367,7 @@ function FilingSession({ id }: { id: string }) {
   return (
     <Screen
       title="File to ACGME"
-      subtitle={`${c.caseId} · ${c.date} · ${uncertain ? "Check your ACGME list" : (STATUS[state.status] ?? state.status)}`}
+      subtitle={`${c.caseId} · ${c.date} · ${uncertain ? "Check case list" : (STATUS[state.status] ?? state.status)}`}
       back
     >
       {tapError && flow.step !== "filed" && <Notice error>{tapError}</Notice>}
