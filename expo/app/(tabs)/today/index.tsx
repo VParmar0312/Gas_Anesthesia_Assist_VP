@@ -45,12 +45,16 @@ import {
   upcoming,
 } from "../../../content/todayCases";
 import {
+  canSave,
   mostRecent,
-  quickRepeat,
   starterTemplates,
   todayTemplates,
 } from "../../../content/acgme/quickLog";
 import { rotationOn, templatesForService } from "../../../content/rotations";
+import type { AcgmeCase } from "../../../content/acgme/caseModel";
+import { readyToFile, needsReview } from "../../../content/acgme/batch";
+import { useFilingReviews } from "../../../features/filing/useFilingReviews";
+import { repeatOnHold, undoQuickSave } from "../../../services/quickActions";
 import { feel } from "../../../services/haptics";
 import { useLocalDay } from "../../../services/useServiceDay";
 import { localDate, summary } from "../../../features/QuickLog";
@@ -78,7 +82,8 @@ function YourCases({ use }: { use?: UseMode }) {
   const today = useLocalDay();
   const last = mostRecent(log);
   const next = upcoming(work, today);
-  const { data: filing } = useStore(filingStore);
+  const receipts = useStore(filingStore);
+  const filing = receipts.data;
   const { data: prefs } = useStore(preferencesStore);
   const finish = logView(prefs.role).acgme
     ? toFinish(work, log, filing).slice(0, 5)
@@ -94,39 +99,60 @@ function YourCases({ use }: { use?: UseMode }) {
         2,
       )
     : [];
-  const [held, setHeld] = React.useState<{ id: string; text: string }>();
-  // W-09: a hold logs a complete copy at once; an incomplete one opens the confirm card instead.
+  const [held, setHeld] = React.useState<AcgmeCase>();
+  const reviews = useFilingReviews();
+  const writing = React.useRef(false);
+  const receipt = held && log.includes(held) ? held : undefined;
+  const canUndo =
+    receipt &&
+    reviews &&
+    receipts.loaded &&
+    !receipts.error &&
+    readyToFile([receipt], filing, reviews).length === 1;
+  const checkCopy = () =>
+    router.push({ pathname: "/(tabs)/log", params: { repeat: "last" } });
   const holdRepeat = async () => {
-    const copy = quickRepeat(log, localDate());
-    if (!copy) {
-      router.push({ pathname: "/(tabs)/log", params: { repeat: "last" } });
-      return;
-    }
+    if (writing.current || !last) return;
+    if (!reviews || needsReview(last, reviews) || !canSave(last))
+      return checkCopy();
+    writing.current = true;
     try {
-      await acgmeCaseStore.update((v) => [...v, copy]);
+      const copy = await repeatOnHold(
+        acgmeCaseStore,
+        workspaceStore,
+        last,
+        localDate(),
+      );
+      // The source changed while the write was queued. Never open
+      // another screen over Crisis or repeat a different case.
+      if (!copy) return;
+      feel("caseSaved");
+      setHeld(copy);
     } catch {
-      // Y-07a, Y-07b: a hold that could not be saved is felt, and Today's storage notice (above this card) says so;
-      // before, nothing happened at all.
       feel("saveFailed");
-      return;
+    } finally {
+      writing.current = false;
     }
-    feel("caseSaved");
-    setHeld({
-      id: copy.caseId,
-      text: `Logged ${copy.caseId} · ${summary(copy)}`,
-    });
   };
-  const undoHeld = async (id: string) => {
+  const undoHeld = async (selected: AcgmeCase) => {
+    if (writing.current) return;
+    writing.current = true;
     try {
-      await acgmeCaseStore.update((v) => v.filter((c) => c.caseId !== id));
+      if (
+        await undoQuickSave(
+          acgmeCaseStore,
+          workspaceStore,
+          filingStore,
+          selected,
+        )
+      )
+        feel("caseUndone");
+      setHeld(undefined);
     } catch {
-      // Y-07a: the undo haptic played and the notice cleared even when the undo was not saved; now the logged notice
-      // stays and the storage notice says the undo was not saved.
       feel("saveFailed");
-      return;
+    } finally {
+      writing.current = false;
     }
-    feel("caseUndone");
-    setHeld(undefined);
   };
   return (
     <Card tone="green">
@@ -150,13 +176,8 @@ function YourCases({ use }: { use?: UseMode }) {
               <Button
                 subtle
                 title={`Repeat last · ${summary(last)}`}
-                hint="Tap to check the copy before saving; press and hold to log it now."
-                onPress={() =>
-                  router.push({
-                    pathname: "/(tabs)/log",
-                    params: { repeat: "last" },
-                  })
-                }
+                hint="Tap to review a copy. Hold to log it now if all details are confirmed."
+                onPress={checkCopy}
                 onLongPress={() => void holdRepeat()}
               />
             ) : null}
@@ -183,14 +204,18 @@ function YourCases({ use }: { use?: UseMode }) {
                 ))}
               </View>
             )}
-            {held ? (
+            {receipt ? (
               <>
-                <Notice appear>{held.text}</Notice>
-                <Button
-                  subtle
-                  title="Undo"
-                  onPress={() => void undoHeld(held.id)}
-                />
+                <Notice
+                  appear
+                >{`Logged ${receipt.caseId} · ${summary(receipt)}`}</Notice>
+                {canUndo && (
+                  <Button
+                    subtle
+                    title="Undo"
+                    onPress={() => void undoHeld(receipt)}
+                  />
+                )}
               </>
             ) : null}
           </React.Fragment>
@@ -280,7 +305,11 @@ export default function Home() {
       title="Your day, prepared."
       // Y-03f: the tagline introduces Gas on a clean phone; once the first question is answered it would only push
       // the cases card down on every visit.
-      subtitle={loaded && !p.use ? "Anesthesia reference, thoughtfully within reach." : undefined}
+      subtitle={
+        loaded && !p.use
+          ? "Anesthesia reference, thoughtfully within reach."
+          : undefined
+      }
     >
       <StoreHealth />
       <Private fallback={null}>

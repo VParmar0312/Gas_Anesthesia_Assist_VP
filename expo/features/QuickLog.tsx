@@ -25,8 +25,10 @@ import {
   filingStore,
   rotationStore,
   templateStore,
+  workspaceStore,
   useStore,
 } from "../services/data";
+import { undoQuickSave } from "../services/quickActions";
 import { feel } from "../services/haptics";
 import {
   rotationOn,
@@ -250,16 +252,10 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
     setFailure("");
   };
   const undo = async () => {
-    if (!saved) return;
-    try {
-      await acgmeCaseStore.update((v) => v.filter((c) => c !== saved));
+    if (!saved || !actionable) return;
+    if (await undoQuickSave(acgmeCaseStore, workspaceStore, filingStore, saved))
       feel("caseUndone");
-      setSaved(null);
-    } catch (e) {
-      // Y-07a: an undo that could not be saved says so; the case stays logged.
-      feel("saveFailed");
-      setFailure((e as Error).message);
-    }
+    setSaved(null);
   };
 
   return (
@@ -289,7 +285,7 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
               disabled={busy}
               title="Undo"
               subtle
-              onPress={() => void undo()}
+              onPress={() => void write(undo)}
             />
           )}
           <Button

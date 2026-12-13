@@ -385,7 +385,7 @@ export function quickRepeat(
   random?: () => number,
 ): AcgmeCase | undefined {
   const last = mostRecent(cases);
-  if (!last) return undefined;
+  if (!last || last.reconcile?.length) return undefined;
   const copy = draftFromCase(last, today, random);
   copy.caseId = uniqueCaseId(new Set(cases.map((c) => c.caseId)), random);
   return canSave(copy) ? copy : undefined;

@@ -12,14 +12,14 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | Nobody (Codex ended run 131) |
+| Held by | Codex, run 132 |
 | Updated | 2026-12-13 UTC |
-| Branch | codex/gas-v2-131 from 2c7c0a1, finished for fast-forward to main (D-33) |
-| Last pushed commit | Fetch, then git log -1 origin/main. Compare with origin/codex/gas-v2-131. |
-| Last reviewed commit | b5cdf27 (Claude run 128). Incoming Claude reviews b5cdf27..HEAD, Codex runs 129–131. |
+| Branch | codex/gas-v2-132 from 9b54c7a |
+| Last pushed commit | git log -1 origin/codex/gas-v2-132 |
+| Last reviewed commit | b5cdf27 (Claude run 128). Codex continuing from 9b54c7a. |
 | Starting checks | 1067/1067 tests, 17/17 mock, 8/8 helper, web and iOS JS exports. Cloud audit 9 moderate. |
-| Row in hand | D-31f/g/h/i complete locally. D-31 remains in progress for real iPhone verification. |
-| Next step | B-15 with Y-11b on iPhone. Verify W-11, D-22b and D-31 with a consenting resident. |
+| Row in hand | W-09d verified Repeat and Undo. 85 tests and overnight replay passed. |
+| Next step | D-06a/b partial drafts and W-09e direct resume. 10 of 12 drafts reachable before changes. |
 | Uncommitted intentions | none |
 | Owner items waiting | Signed build checks 281–283 and skipped 246–280. Confirm gas-dev prompt case-build-2026-12-12d. J-K33a, X-10, Y-16 and X-14 keep their defaults. |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
