@@ -32,6 +32,10 @@ finish line (trust and release) is ledger rows, not packets: see `../08-V2-ROADM
 | 24 | [021 · Share to Gas and board photo](021-share-and-board-photo.md) | 3.0-1 | M | Sonnet-class | 003, 011 |
 | 25 | [022 · Live Activity for the case in the room](022-live-activity.md) | 3.0-1 | S | Sonnet-class | 020 |
 | 26 | [023 · One-tap on-device dictation and voice debrief](023-on-device-speech.md) | 3.0-1 | M | Sonnet-class | 003, owner question 6 |
+| 27 | [027 · Calendar feed: QGenda, Amion or any iCal link fills in the schedule](027-calendar-feed.md) | 2.x (GAS2-CAL-1) | L | Opus-class parser, Sonnet-class screens | 007, 017 for pace |
+| 28 | [028 · App icon: a small, real-looking 3D object](028-app-icon-3d.md) | 2.x or the 2.0 release build (GAS2-ICON-2) | S + art | Sonnet-class + the owner's chosen maker | GAS2-ICON-1 |
+
+**Added run 135 (owner request):** 027 and 028; vision in `../../PLAN-INBOX/2026-12-13-claude-calendar-and-icon.md`.
 
 **Totals:** 2.0 packets (001–010, 013, 014): 22 sessions. 2.x (011, 012, 015–018, 024–026): 19. 3.0-1 (019–023): 9.
 

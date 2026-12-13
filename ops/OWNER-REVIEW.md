@@ -16,6 +16,29 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ## Run 135 • Today redesign (S-006) • 13 December 2026 UTC
 
+### Calendar feed and 3D icon (owner request, run 135)
+
+Vision: `ops/v3/PLAN-INBOX/2026-12-13-claude-calendar-and-icon.md`; build packets 027 and 028; ledger K-31 to K-40.
+
+**GAS2-CAL-1: when does the calendar feed ship?** Where: packet 027, ledger K-31 to K-37. Choices: (a) 2.x, right
+after 2.0 (default); (b) pull the core without new dependencies (K-31 to K-35) into 2.0 now, about 3 more sessions
+before the finish line. If nothing is decided: (a); K-31 (checking the QGenda and Amion link formats) may still be done
+in a spare session.
+
+**GAS2-CAL-2: background refresh of the feed?** Where: packet 027 §4. It needs a background-task module (a new native
+dependency, D-60 FR6) and a TestFlight build. Choices: (a) no, the feed refreshes when Gas opens, at most every 6 h
+(default); (b) yes. If nothing is decided: (a).
+
+**GAS2-ICON-1: which icon concept, and who makes the final art?** Where: packet 028. Concepts: A breathing bag
+(default), B capnogram in glass, C vapour sphere, D tiny cylinder. Maker: (a) the owner makes candidates with an image
+tool from the packet's prompts and a session turns the pick into layers (default); (b) a commissioned designer;
+(c) a session draws a vector version (more illustrated than photographic, fully original). If nothing is decided: a
+session draws vector concept boards for A–D (c) so the owner can compare; the current icon stays.
+
+**GAS2-ICON-2: when does a new icon ship?** Where: packet 028 step 3. Choices: (a) in the 2.0 release build if the art
+is approved by then (default); (b) a later build. An icon change always needs a new build; the flat route changes no
+`app.json` setting. If nothing is decided: (a), only with approved art.
+
 **GAS2-S006-1: should the surface budgets count the tab bar?** Where: `scripts/surface-budget.js` (via
 `scripts/review-pack.js` measure) and the budgets in `ops/v3/fable/03-VISION-AND-IA.md` §4.4. The script counts every
 visible control, including the five tab-bar buttons, so Today's budget of 7 leaves 2 for the screen itself; the design

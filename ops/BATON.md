@@ -19,9 +19,9 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Last reviewed commit | 74ae0d7 |
 | Starting checks | 1,155 tests, 17 mock e2e, export, 17 journeys OK, zero STOP (run 135 S-006 commit). |
 | Row in hand | S-006 Today built, in progress: control and word targets missed as measured (GAS2-S006-1). S-037 blocked on GAS2-S004-2. |
-| Next step | Write the owner-requested QGenda/calendar and 3D icon plans (ledger rows, plan inbox), then the next Phase S row (S-007 Log tab). |
+| Next step | S-007 Log tab (packet 007). Calendar feed and icon plans are written (packets 027, 028; K-31 to K-40) and wait for GAS2-CAL-1 and GAS2-ICON-1. |
 | Uncommitted intentions | None |
-| Owner items waiting | GAS2-S006-1, checks 284–286 and outstanding 246–283, gas-dev prompt 12d, GAS2-S004-1/2, GAS2-S005-1, J-K33a, X-10, Y-16 and X-14. Defaults in OWNER-REVIEW. |
+| Owner items waiting | GAS2-CAL-1, GAS2-CAL-2, GAS2-ICON-1, GAS2-ICON-2, GAS2-S006-1, checks 284–286 and outstanding 246–283, gas-dev prompt 12d, GAS2-S004-1/2, GAS2-S005-1, J-K33a, X-10, Y-16 and X-14. Defaults in OWNER-REVIEW. |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 
 ## Hand-over note
