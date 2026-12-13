@@ -17,10 +17,10 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Branch | claude/eloquent-fermat-pbed1y → main (fast-forward only) |
 | Last pushed commit | git log -1 origin/claude/eloquent-fermat-pbed1y after fetching the branch |
 | Last reviewed commit | 0c4a91c (run 136 pickup: docs only, nothing to fix) |
-| Starting checks | 1,175 tests, 17 mock e2e, export, 17 journeys OK, zero STOP (run 136, S-007 unit 1). |
-| Row in hand | S-007 Log tab (packet 007). Unit 1 done: count line in the save toast (features/log/logView.ts, tests/log-view.test.ts). Next unit: Repeat last × N tally with batch Undo. Owner feedback of run 136 written as rows B-14b, S-046–S-049, K-43, K-44; packet 029; ops/guides/V2-TO-V3.md. |
+| Starting checks | 1,186 tests, 17 mock e2e, export, 17 journeys OK, zero STOP (run 136, S-007 units 2–3). |
+| Row in hand | S-007 Log tab (packet 007). Done: unit 1 count line (cab94ba); units 2–3 Repeat last × N tally with batch Undo (features/log/tally.ts) and one-tap To finish chips (features/log/toFinish.ts). In progress: unit 4, Cases · Progress segments and a ⋯ menu in app/(tabs)/log/index.tsx (uncommitted). |
 | Next step | S-007 (record controls against 7, D-61), then K-34/K-35 calendar screens, then packet 029 core if GAS2-CL-1 stays (a). K-39 waits on the owner's icon art. |
-| Uncommitted intentions | None |
+| Uncommitted intentions | Unit 4 Log layout: segments, ⋯ menu (board, rotations, detailed form, export/import). Then wrap-up sheet, swipe actions, surface budget against 7 and perf with 1,000 cases. |
 | Owner items waiting | GAS2-CL-1, GAS2-ICON-3, TestFlight check 287 on a build from main, icon candidates (D-64), checks 284–286 and outstanding 246–283, gas-dev prompt 12d, GAS2-S004-1/2, GAS2-S005-1, J-K33a, X-10, Y-16 and X-14. Defaults in OWNER-REVIEW. |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 

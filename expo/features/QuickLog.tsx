@@ -29,6 +29,9 @@ import {
   useStore,
 } from "../services/data";
 import { countMoves, moveLine } from "./log/logView";
+import { TALLY_CAP, tallyRepeat, withoutBatch } from "./log/tally";
+import { finishRow, finishWith, isToFinish } from "./log/toFinish";
+import type { LogField } from "../content/logQuestions";
 import { feel } from "../services/haptics";
 import {
   rotationOn,
@@ -106,13 +109,26 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
   }, []);
   const [editing, setEditing] = useState<AcgmeCase | null>(null);
   const [saved, setSaved] = useState<AcgmeCase | null>(null);
+  // S-007 F16: a Repeat last × N batch. It belongs to the receipt only while `saved` is its last case, so any other
+  // save or a cleared receipt leaves a one-case receipt without extra bookkeeping.
+  const [batch, setBatch] = useState<AcgmeCase[]>([]);
+  const [tally, setTally] = useState(1);
   const router = useRouter();
   const reviews = useFilingReviews();
   const filing = useStore(filingStore);
   // A local save still deserves a receipt when filing storage is unavailable.
   const currentReceipt = saved && cases.includes(saved);
+  const savedAll =
+    saved && batch.length > 1 && batch[batch.length - 1] === saved
+      ? batch
+      : saved
+        ? [saved]
+        : [];
+  const savedLabel =
+    savedAll.length > 1 ? `${savedAll.length} cases` : (saved?.caseId ?? "");
   const actionable =
     currentReceipt &&
+    savedAll.length === 1 &&
     filing.loaded &&
     !filing.error &&
     reviews &&
@@ -193,6 +209,24 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
   };
   const toMigrate = older.loaded ? unmigrated(older.data, cases) : [];
   const toConfirm = cases.filter((c) => (c.reconcile ?? []).length > 0);
+  // S-007: names the resident has used, for one-tap answers on a To finish row (never a guess, D-22).
+  const finishContext = {
+    attendings: knownValues(cases, "attending"),
+    sites: knownValues(cases, "site"),
+  };
+  // S-007: one tap on a chip completes a case that owed one field, where it stands. The case already counted while
+  // it was unfinished, so the note says it is complete rather than showing a count that did not move.
+  const finishInPlace = (c: AcgmeCase, field: LogField, value: string) =>
+    void write(async () => {
+      const done = finishWith(c, field, value, new Date());
+      if (!done) return;
+      await acgmeCaseStore.update((v) =>
+        v.map((x) => (x.caseId === c.caseId ? done : x)),
+      );
+      feel("caseSaved");
+      setSaved(null);
+      setNote(`Finished ${c.caseId}: ${value}. Ready to file.`);
+    });
   // A second press can arrive before React paints the disabled button.
   const [busy, setBusy] = useState(false);
   const write = async (action: () => Promise<void>) => {
@@ -269,10 +303,27 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
       feel("caseSaved");
       setSaved(cleaned);
     });
+  // S-007 F16: × N logs N copies of the last case at once; an incomplete copy opens the confirm card instead.
+  const logTally = () =>
+    void write(async () => {
+      if (draft) return;
+      const out = tallyRepeat(cases, tally, localDate());
+      setSaved(null);
+      if (!out) {
+        if (last) begin(draftFromCase(last, localDate()));
+        return;
+      }
+      await acgmeCaseStore.update((v) => [...v, ...out]);
+      feel("caseSaved");
+      setBatch(out);
+      setSaved(out[out.length - 1]);
+      setTally(1);
+    });
   const undo = async () => {
     if (!saved) return;
+    const undone = savedAll;
     try {
-      await acgmeCaseStore.update((v) => v.filter((c) => c !== saved));
+      await acgmeCaseStore.update((v) => withoutBatch(v, undone));
       feel("caseUndone");
       setSaved(null);
     } catch (e) {
@@ -296,10 +347,10 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
       )}
       {saved && currentReceipt && !draft && (
         <View style={{ gap: 8 }}>
-          <Notice appear>{`Saved ${saved.caseId} · ${summary(saved)}`}</Notice>
+          <Notice appear>{`Saved ${savedLabel} · ${summary(saved)}`}</Notice>
           {(() => {
             // F02 (S-007): the counts this save moved. They are Gas's own log until ACGME reads them back (D-13).
-            const moves = countMoves(older.data, cases, [saved], targets);
+            const moves = countMoves(older.data, cases, savedAll, targets);
             return moves.length > 0 ? (
               <Txt>{`In your Gas log: ${moves.map(moveLine).join(" · ")}`}</Txt>
             ) : null;
@@ -311,10 +362,12 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
               onPress={() => router.push(`/file/${saved.caseId}`)}
             />
           )}
-          {actionable && (
+          {(actionable || (savedAll.length > 1 && currentReceipt)) && (
             <Button
               disabled={busy}
-              title="Undo"
+              title={
+                savedAll.length > 1 ? `Undo all ${savedAll.length}` : "Undo"
+              }
               subtle
               onPress={() => void undo()}
             />
@@ -339,18 +392,43 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
       {!draft && toConfirm.length > 0 && (
         <View style={{ gap: 8 }}>
           <Txt bold>{`To confirm (${toConfirm.length})`}</Txt>
-          {toConfirm.slice(0, 10).map((c) => (
-            <Button
-              key={c.caseId}
-              title={`Confirm ${c.caseId} · ${c.procedure ? `${c.procedure} · ` : ""}${summary(c)}`}
-              subtle
-              onPress={() => {
-                setSaved(null);
-                setEditing(c);
-                begin(c);
-              }}
-            />
-          ))}
+          {toConfirm.slice(0, 10).map((c) => {
+            const row = isToFinish(c) ? finishRow(c, finishContext) : null;
+            return (
+              <View key={c.caseId} style={{ gap: 8 }}>
+                <Button
+                  title={`Confirm ${c.caseId} · ${c.procedure ? `${c.procedure} · ` : ""}${summary(c)}`}
+                  subtle
+                  onPress={() => {
+                    setSaved(null);
+                    setEditing(c);
+                    begin(c);
+                  }}
+                />
+                {row?.field && (
+                  <>
+                    <Txt muted size={13}>
+                      {row.question}
+                    </Txt>
+                    <View
+                      style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}
+                    >
+                      {row.options.map((o) => (
+                        <Button
+                          key={o}
+                          title={o}
+                          subtle
+                          disabled={busy}
+                          label={`${row.question} ${o}. Completes ${c.caseId}.`}
+                          onPress={() => finishInPlace(c, row.field!, o)}
+                        />
+                      ))}
+                    </View>
+                  </>
+                )}
+              </View>
+            );
+          })}
         </View>
       )}
       {!draft && (
@@ -372,14 +450,47 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
             />
           )}
           {last && (
-            <Button
-              title={`Same as last case · ${summary(last)}`}
-              disabled={!loaded}
-              onPress={() => {
-                setSaved(null);
-                begin(draftFromCase(last, localDate()));
-              }}
-            />
+            <View style={{ gap: 8 }}>
+              <Button
+                title={
+                  tally > 1
+                    ? `Log ${tally} like last case · ${summary(last)}`
+                    : `Same as last case · ${summary(last)}`
+                }
+                hint={
+                  tally > 1
+                    ? `Logs ${tally} copies of the last case now; Undo removes all of them.`
+                    : undefined
+                }
+                disabled={!loaded || busy}
+                onPress={() => {
+                  if (tally > 1) return logTally();
+                  setSaved(null);
+                  begin(draftFromCase(last, localDate()));
+                }}
+              />
+              <View
+                style={{ flexDirection: "row", gap: 8, alignItems: "center" }}
+              >
+                <Button
+                  title="−"
+                  label={`Fewer copies, now ${tally}`}
+                  subtle
+                  hint="One fewer copy"
+                  disabled={tally <= 1}
+                  onPress={() => setTally((n) => Math.max(1, n - 1))}
+                />
+                <Txt muted>{`× ${tally}`}</Txt>
+                <Button
+                  title="+"
+                  label={`More copies, now ${tally}`}
+                  subtle
+                  hint={`One more copy of the last case, up to ${TALLY_CAP}`}
+                  disabled={tally >= TALLY_CAP}
+                  onPress={() => setTally((n) => Math.min(TALLY_CAP, n + 1))}
+                />
+              </View>
+            </View>
           )}
           {note ? <Txt muted>{note}</Txt> : null}
           {own.data.length > 0 && (
