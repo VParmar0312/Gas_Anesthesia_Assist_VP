@@ -16,6 +16,9 @@ export type FilingState =
   | {
       status: "submitted";
       submittedAt: string;
+      /** The resident tapped Submit. We have no page reply yet. Older
+       * versions also keep this receipt out of the ready queue. */
+      awaitingReply?: true;
       /** Older receipts have no date. New ones retain the reviewed operative day until confirmation. */
       caseDate?: string;
       mapVersion: number;
@@ -140,6 +143,8 @@ export function isFilingStates(
       return (
         common &&
         typeof s.submittedAt === "string" &&
+        (s.awaitingReply === undefined ||
+          (s.awaitingReply === true && typeof s.caseDate === "string")) &&
         (s.caseDate === undefined ||
           (typeof s.caseDate === "string" && validCaseDate(s.caseDate)))
       );

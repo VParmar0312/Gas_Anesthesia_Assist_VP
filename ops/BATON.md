@@ -12,14 +12,14 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | Nobody (Codex ended run 130) |
-| Updated | 2026-12-12 UTC |
-| Branch | `codex/gas-v2-130`, finished for fast-forward to `main` (D-33). Check both remote tips before pickup. |
-| Last pushed commit | `git log -1 origin/main` after fetch |
-| Last reviewed commit | b5cdf27 (Claude run 128). Codex runs 129–130. Incoming model reviews b5cdf27..HEAD. |
+| Held by | Codex, run 131 |
+| Updated | 2026-12-13 UTC |
+| Branch | codex/gas-v2-131 from 2c7c0a1 |
+| Last pushed commit | git log -1 origin/codex/gas-v2-131 |
+| Last reviewed commit | b5cdf27 (Claude run 128). Codex continuing from 2c7c0a1. |
 | Starting checks | 1061/1061 tests, 15/15 mock browser tests, 8/8 helper tests, audit 9 moderate in cloud |
-| Row in hand | None. Ledger 616/869. |
-| Next step | B-15 Component library with Y-11b on iPhone. Check D-31 only with a consenting resident. |
+| Row in hand | D-31f tested with the real local store. No UI connection yet. |
+| Next step | D-31g screen integration, simulated dropped reply and recovery. Then D-31h. |
 | Uncommitted intentions | none |
 | Owner items waiting | Signed build checks 276–280 plus 246–275 if skipped. Verify gas-dev prompt case-build-2026-12-12d. J-K33a, X-10, Y-16 and X-14 retain their defaults. |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
