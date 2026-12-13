@@ -15,6 +15,12 @@ packet 029 (checklists you own, S-046 to S-048), S-049 (Preferences from every t
 nine more icon styles, and `ops/guides/V2-TO-V3.md` (what is left for 2.0, what 3.0 holds, models). Questions
 GAS2-CL-1 and GAS2-ICON-3. No app code changed (0d15350). S-007 not started.
 
+Then packet 007 (S-007), five units: cab94ba count line ("In your Gas log: Epidural anesthesia 2 → 3 of 40", CSE to
+confirm); e93248e Repeat last × N tally and one-tap To finish chips; 3397887 Cases · Progress segments and ⋯ menu
+(fold 9 → 12 controls, recorded as worse); 798d57b day wrap-up and a lighter fold (11 controls, 75 words, 1 filled).
+Perf, Log with 1,000 cases on the same machine: 1,334 ms before, 1,213 ms after. Checks at 798d57b: 1,190 tests,
+17 e2e, export, 17 journeys OK, 0 STOP. New question GAS2-S007-1.
+
 ### Run 135 • 13 December 2026 UTC • Claude
 
 Started at 74ae0d7 on `claude/eloquent-fermat-pbed1y`; reviewed Codex's last commit, no open feedback issues.

@@ -28,6 +28,12 @@ change, so a new build. Choices: (a) 2.x, after 2.0 ships with the new default i
 native change and App Review surface to the first release; (c) 3.0-1 with the other native additions. If nothing is
 decided: (a).
 
+**GAS2-S007-1: a tally of cases that differ in age band or ASA.** Where: packet 007 (Repeat last × N), row S-007.
+06-FEATURES F16 asks Gas to ask per case when a field varies ("same for all?"). Now the tally copies the last case
+whole, and a case that differs is edited afterwards. Choices: (a) keep the plain copy for 2.0 and add "same for all?"
+in 2.x (default); (b) add the per-case question to the tally before 2.0 ships (about half a session). If nothing is
+decided: (a).
+
 ## Run 135 • Today redesign (S-006) • 13 December 2026 UTC
 
 Answered in run 135 and moved to `ops/DECISIONS.md`: GAS2-S006-1 (D-61), GAS2-CAL-1 (D-62), GAS2-CAL-2 (D-63),

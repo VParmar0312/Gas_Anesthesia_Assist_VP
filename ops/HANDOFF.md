@@ -47,7 +47,12 @@ kind accuracy 49/50). 641/929 done. Next: K-34 connect screen and `services/sche
 **Run 136 (Claude).** The owner's TestFlight build was 543a38f (run 121): the Mac copy at ~/Developer was 150 commits
 behind with local edits to three expo files. Commands to stash them and build from main are in the run 136 final
 message and `ops/guides/TESTFLIGHT-LOOP.md`. Feedback became rows B-14b, S-046 to S-049, K-43, K-44 and packet 029;
-the roadmap answer is `ops/guides/V2-TO-V3.md`. Next: S-007.
+the roadmap answer is `ops/guides/V2-TO-V3.md`. Then S-007 (packet 007), five units in `expo/features/log/`:
+count line in the save toast, Repeat last × N (one cycling control, batch Undo), one-tap To finish chips, Cases ·
+Progress segments with a ⋯ menu, and the day wrap-up. The packet's "Status" and "Issues found" list each acceptance
+test; the fold is 11 controls and 75 words (targets 7 and 40 missed, one filled button met). Left in S-007: swipe
+(Y-11c), the 04 §5.6 Log sheet, count line on the detailed form and Siri paths. Lesson: source-text tests
+(reduced-motion, onboarding B-18a) match literal JSX; keep the matched form and change the code around it.
 
 **Run 134.** Start with the [audit record](audits/run-134.md). S-002 awaits an iPhone. S-003
 (8e6f7e1, 0ec55f6) replaced four starting screens with Capture. More options keeps the detailed
@@ -137,15 +142,15 @@ Run the route audits and the stateful case check. Static empty screens miss the 
    j and m remain open. Preserve clinical material unless the owner explicitly authorizes sourced changes.
 4. Treat J-K33a and X-10 as pending decisions. Continue V2 before implementing V3. See [owner review](OWNER-REVIEW.md).
 
-## 3. Starting checks (expected 2026-12-13, end of run 135)
+## 3. Starting checks (expected 2026-12-13, end of run 136)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1170/1170 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1190/1190 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 17 of 17 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
-node ../scripts/surface-budget.js dist   # exit 0, 7 within budget, 7 over, 5 enforced (Capture); run 135: Today 11/67/0, Log 8/76/2
+node ../scripts/surface-budget.js dist   # exit 0, 7 within budget, 7 over, 5 enforced (Capture); run 136: Today 11/67/0, Log 11/75/1
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
 npm audit                      # 9 moderate in the cloud (npm 11.19.1, Node 24.22.3), 43 on the Mac in run 123 (X-13: record versions and `npm audit --json` on the next Mac run), 0 high, 0 critical (Expo SDK 58, B-06a: css-what via react-native-svg, minimatch via @expo/fingerprint, uuid via @expo/ngrok)
 npm run eval:accuracy          # offline E-24 report. -- --strict exits 1 for four low scores and two evidence gaps

@@ -44,3 +44,24 @@ Segments Cases · Progress. Cases: Log a case (primary), Repeat last (secondary,
 - D-02a open: CSE count shows 'to confirm'
 - D-17 blocked: no national averages yet
 - Synthetic data only; no patient identifiers anywhere; no clinical value changed.
+
+## Status (run 136, 13 Dec 2026)
+In progress, five units built: count line and toast (cab94ba), Repeat last × N tally and one-tap To finish chips
+(e93248e), Cases · Progress segments and ⋯ menu (3397887), day wrap-up and a lighter fold (798d57b).
+
+| Acceptance test | Result |
+|---|---|
+| ≤ 7 controls, ≤ 40 words above the fold; one filled button | Missed / missed / met: 11 controls, 75 words, 1 filled (was 8, 76, 2) |
+| Repeat last 2 taps; × 3 in 3 taps, distinct IDs; Undo removes the batch | Met: Same as last → Save; × × Log; tests/tally.test.ts |
+| To-finish row with one missing field completed in 1 tap | Met: tests/to-finish.test.ts; chips only from ACGME values or names used before |
+| Count line and toast on every log path; labelled Gas's log | Partly: the Quick Log save, hold-to-log and tally toasts; not yet the detailed form, Siri inbox or a case page |
+| 3 cases with 1 question each logged in ≤ 5 taps through wrap-up | Met: 5 taps (Wrap up today, 3 answers, Log all); tests/wrap-up.test.ts counts the 4 in the sheet |
+| Perf with 1,000 cases within 10% of 1,315 ms | Met: 1,213 ms (1,334 ms at 0c4a91c on the same machine) |
+
+Not built: swipe actions (Y-11c), the Log sheet layout of 04 §5.6 (`QuickLogSheet`), the one-time migration banner.
+
+## Issues found
+- The control target cannot be met while the tab bar is counted (D-61): 5 tab buttons plus Cases and Progress are 7
+  before any logging action. Recorded as measured; no budget changed.
+- F16 asks that an age band or ASA that varies be asked per case ("same for all?"). The tally copies the last case
+  whole; a varying field is edited on the case afterwards. Not decided; OWNER-REVIEW GAS2-S007-1.
