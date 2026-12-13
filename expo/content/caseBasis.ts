@@ -63,3 +63,14 @@ export function itemBasis(c: GasCase, it: CaseItem): string {
   }
   return "Added to this case";
 }
+
+/**
+ * S-051 (owner, run 137): why a run of items is here, with its citations one tap away instead of always on screen. The
+ * short part (before " · ") stays visible; the ⓘ button shows the whole line, word for word (D-12: nothing removed).
+ */
+export function basisParts(basis: string): { short: string; more: string } {
+  const i = basis.indexOf(" · ");
+  return i < 0
+    ? { short: basis, more: "" }
+    : { short: basis.slice(0, i), more: basis.slice(i + 3) };
+}

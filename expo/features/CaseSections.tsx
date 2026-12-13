@@ -5,13 +5,15 @@
  * Dismiss and cannot be ticked until accepted. Placement is presentation only: the stored items are not changed.
  */
 import React, { useState } from "react";
+import { Pressable, View } from "react-native";
 import type { CaseView } from "./case/caseView";
-import { Button, Choice, Txt } from "../components/ui";
+import { Button, Choice, Txt, useTheme } from "../components/ui";
 import { preferencesStore, useStore } from "../services/data";
 import { ChecklistSection, TodoItem } from "../components/flow";
 import {
   Activity,
   CheckCircle2,
+  Info,
   ClipboardList,
   HeartPulse,
   Layers,
@@ -23,7 +25,7 @@ import {
   Zap,
   type LucideIcon,
 } from "../components/ui/icons";
-import { itemBasis } from "../content/caseBasis";
+import { basisParts, itemBasis } from "../content/caseBasis";
 import {
   DEPTH_LABEL,
   DEPTHS,
@@ -91,9 +93,7 @@ export function CaseSections({
             return (
               <React.Fragment key={it.k}>
                 {!prev || itemBasis(c, prev) !== basis ? (
-                  <Txt muted size={13}>
-                    {basis}
-                  </Txt>
+                  <BasisLine basis={basis} />
                 ) : null}
                 <TodoItem
                   text={it.text}
@@ -153,5 +153,46 @@ export function CaseSections({
         </>
       ) : null}
     </>
+  );
+}
+
+/** S-051: the source line under a run of items; citations open from ⓘ (basisParts, content/caseBasis.ts). */
+function BasisLine({ basis }: { basis: string }) {
+  const t = useTheme();
+  const [open, setOpen] = useState(false);
+  const { short, more } = basisParts(basis);
+  if (!more)
+    return (
+      <Txt muted size={13}>
+        {basis}
+      </Txt>
+    );
+  return (
+    <View style={{ gap: 2 }}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        aria-expanded={open}
+        accessibilityLabel={`${short}. Sources`}
+        accessibilityHint={open ? "Hides the sources" : "Shows the sources"}
+        onPress={() => setOpen(!open)}
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 8,
+          minHeight: 44,
+        }}
+      >
+        <Txt muted size={13}>
+          {short}
+        </Txt>
+        <Info size={16} color={t.muted} strokeWidth={2} />
+      </Pressable>
+      {open ? (
+        <Txt muted size={12}>
+          {more}
+        </Txt>
+      ) : null}
+    </View>
   );
 }
