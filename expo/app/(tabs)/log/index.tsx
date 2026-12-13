@@ -8,6 +8,7 @@ import React, {
   useState,
 } from "react";
 import { useRouter } from "expo-router";
+import { View } from "react-native";
 import { StoreHealth } from "../../../features/StoreHealth";
 import { usePagedCount } from "../../../components/ui/usePagedCount";
 import {
@@ -22,7 +23,6 @@ import {
   Choice,
   sentence,
   CitationPanel,
-  Accordion,
 } from "../../../components/ui";
 import {
   acgmeCaseStore,
@@ -69,6 +69,10 @@ export default function Cases() {
   );
   const [editing, setEditing] = useState("");
   const [targetInput, setTargetInput] = useState("");
+  // S-007 (04 §6.4): the tab opens on Cases; Progress holds the minimums, deficits first. Board, rotations, the detailed
+  // form, import and export sit behind ⋯ so the fold keeps the logging actions.
+  const [segment, setSegment] = useState<"cases" | "progress">("cases");
+  const [more, setMore] = useState(false);
   // D-16: pace, forecast and this academic year's count for each minimum.
   const { data: prefs } = useStore(preferencesStore);
   // B-18a: a student sees a personal log only (IA §6).
@@ -137,160 +141,200 @@ export default function Cases() {
     <Screen title={view.title} subtitle={view.subtitle}>
       <StoreHealth />
       {error && <Notice error>{error}</Notice>}
-      <LogNotices />
-      <SiriInbox />
-      <QuickLog acgme={view.acgme} />
-      <CaseList acgme={view.acgme} />
-      <ExportCases />
-      <CaseImport />
-      <Button
-        title="Tonight's board"
-        subtle
-        onPress={() => router.push("/board")}
-      />
-      <Button
-        title="Rotation schedule"
-        subtle
-        onPress={() => router.push("/(tabs)/log/rotations")}
-      />
-      <Button
-        title="Log a case (detailed form)"
-        disabled={!loaded || !!error}
-        onPress={() => router.push("/(tabs)/log/new-case")}
-      />
-      <Panel
-        title={`${loaded && !error ? data.length : "—"} recorded cases`}
-        subtitle="Personal experience · not an official program log"
-        tone="green"
-        icon="progress"
-      >
+      <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
+        {view.acgme &&
+          (["cases", "progress"] as const).map((k) => (
+            <Button
+              key={k}
+              title={k === "cases" ? "Cases" : "Progress"}
+              label={`Show ${k === "cases" ? "cases" : "progress"}`}
+              subtle
+              selected={segment === k}
+              onPress={() => setSegment(k)}
+            />
+          ))}
+        <View style={{ flex: 1 }} />
         <Button
-          title="Export, import & backups"
+          title="⋯"
+          label="More: board, rotations, detailed form, import and export"
           subtle
-          onPress={() => router.push("/about")}
+          expanded={more}
+          onPress={() => setMore((m) => !m)}
         />
-      </Panel>
-      {view.acgme && (
-        <>
-          <Notice>
-            {`US ACGME minimum experiences, effective July 2026. Program verification is required. This is not the official ACGME log or a competency score. ${independence} No “600 total cases” requirement is asserted. Intracerebral experience must also meet the majority-open condition; months of ICU training are tracked by your program.`}
-          </Notice>
-          <Accordion title="Experience progress & requirements">
-            {!residency && (
-              <Card>
-                <Txt bold>Pace and forecast</Txt>
-                <Txt muted>
-                  Set when your residency started to see whether each minimum is
-                  on pace.
-                </Txt>
-                <ResidencyForm />
-              </Card>
-            )}
-            {residency && (
-              <Txt
-                muted
-              >{`Residency ${residency.start} to ${residencyEnd(residency)} · ${Math.round(elapsed(residency, today) * 100)}% through · deficits first`}</Txt>
-            )}
-            {rows.map((r) => (
-              <Card key={r.id}>
-                <Progress
-                  label={r.title}
-                  value={r.completed}
-                  total={r.minimum}
-                  tone="purple"
-                />
-                <Txt muted size={13}>
-                  {paceLine(r, thisYear[r.id] ?? 0)}
-                </Txt>
-                <TargetControl
-                  row={requirements.find((x) => x.id === r.id)!}
-                  editing={editing === r.ruleId}
-                  input={targetInput}
-                  onInput={setTargetInput}
-                  onEdit={() => {
-                    setEditing(r.ruleId);
-                    setTargetInput(String(r.minimum));
-                  }}
-                  onDone={() => setEditing("")}
-                />
-              </Card>
-            ))}
-            <Txt muted>
-              Open intracerebral procedures:{" "}
-              {
-                data.filter(
-                  (c) => c.credits.includes("brain") && c.intracerebralOpen,
-                ).length
-              }{" "}
-              / {data.filter((c) => c.credits.includes("brain")).length}.
-              Confirm the majority-open requirement and any unclassified
-              imported cases with your program.
-            </Txt>
-            <CitationPanel ids={["acgme"]} />
-          </Accordion>
-          <HowCasesCount />
-        </>
-      )}
-      <Heading>History ({data.length})</Heading>
-      <Field
-        label="Filter by month, procedure or technique"
-        value={query}
-        onChange={setQuery}
-      />
-      <Choice
-        label="History filter"
-        display={sentence}
-        value={filter}
-        onChange={setFilter}
-        options={[
-          "all",
-          "general",
-          "sedation",
-          "spinal",
-          "epidural",
-          "block",
-          "emergency",
-          "imported",
-        ]}
-      />
-      {deleted && (
+      </View>
+      {more && (
         <Card>
-          <Txt>Record deleted.</Txt>
-          <AsyncButton
-            title="Undo deletion"
-            action={async () => {
-              const record = deleted;
-              await caseStore.update((v) =>
-                v.some((c) => c.id === record.id) ? v : [record, ...v],
-              );
-              setDeleted(null);
-            }}
+          <Button
+            title="Tonight's board"
+            subtle
+            onPress={() => router.push("/board")}
           />
+          <Button
+            title="Rotation schedule"
+            subtle
+            onPress={() => router.push("/(tabs)/log/rotations")}
+          />
+          <Button
+            title="Log a case (detailed form)"
+            subtle
+            disabled={!loaded || !!error}
+            onPress={() => router.push("/(tabs)/log/new-case")}
+          />
+          <Button
+            title="Export, import & backups"
+            subtle
+            onPress={() => router.push("/about")}
+          />
+          <ExportCases />
+          <CaseImport />
         </Card>
       )}
-      {loaded && !error && !filtered.length && (
-        <Txt muted>
-          {data.length
-            ? "No matching cases."
-            : "No cases recorded yet. Add your first case to begin."}
-        </Txt>
+      {segment === "cases" && (
+        <>
+          <LogNotices />
+          <SiriInbox />
+          <QuickLog acgme={view.acgme} />
+          <CaseList acgme={view.acgme} />
+        </>
       )}
-      {filtered.slice(0, shown).map((c) => (
-        <CaseCard
-          key={c.id}
-          c={c}
-          confirming={pending === c.id}
-          onEdit={onEdit}
-          onAsk={setPending}
-          onDelete={onDelete}
-        />
-      ))}
-      {filtered.length > shown && (
-        <Button
-          title={`Show ${Math.min(HISTORY_PAGE, filtered.length - shown)} more (${shown} of ${filtered.length} shown)`}
-          subtle
-          onPress={showMore}
-        />
+      {view.acgme && (
+        <>
+          {segment === "progress" && (
+            <>
+              <Panel
+                title={`${loaded && !error ? data.length : "—"} recorded cases`}
+                subtitle="Personal experience · not an official program log"
+                tone="green"
+                icon="progress"
+              >
+                <Txt muted>
+                  {"Counts are Gas's own until ACGME reads them back."}
+                </Txt>
+              </Panel>
+              <Notice>
+                {`US ACGME minimum experiences, effective July 2026. Program verification is required. This is not the official ACGME log or a competency score. ${independence} No “600 total cases” requirement is asserted. Intracerebral experience must also meet the majority-open condition; months of ICU training are tracked by your program.`}
+              </Notice>
+              <Heading>Experience progress & requirements</Heading>
+              {!residency && (
+                <Card>
+                  <Txt bold>Pace and forecast</Txt>
+                  <Txt muted>
+                    Set when your residency started to see whether each minimum
+                    is on pace.
+                  </Txt>
+                  <ResidencyForm />
+                </Card>
+              )}
+              {residency && (
+                <Txt
+                  muted
+                >{`Residency ${residency.start} to ${residencyEnd(residency)} · ${Math.round(elapsed(residency, today) * 100)}% through · deficits first`}</Txt>
+              )}
+              {rows.map((r) => (
+                <Card key={r.id}>
+                  <Progress
+                    label={r.title}
+                    value={r.completed}
+                    total={r.minimum}
+                    tone="purple"
+                  />
+                  <Txt muted size={13}>
+                    {paceLine(r, thisYear[r.id] ?? 0)}
+                  </Txt>
+                  <TargetControl
+                    row={requirements.find((x) => x.id === r.id)!}
+                    editing={editing === r.ruleId}
+                    input={targetInput}
+                    onInput={setTargetInput}
+                    onEdit={() => {
+                      setEditing(r.ruleId);
+                      setTargetInput(String(r.minimum));
+                    }}
+                    onDone={() => setEditing("")}
+                  />
+                </Card>
+              ))}
+              <Txt muted>
+                Open intracerebral procedures:{" "}
+                {
+                  data.filter(
+                    (c) => c.credits.includes("brain") && c.intracerebralOpen,
+                  ).length
+                }{" "}
+                / {data.filter((c) => c.credits.includes("brain")).length}.
+                Confirm the majority-open requirement and any unclassified
+                imported cases with your program.
+              </Txt>
+              <CitationPanel ids={["acgme"]} />
+              <HowCasesCount />
+            </>
+          )}
+        </>
+      )}
+      {segment === "cases" && (
+        <>
+          <Heading>History ({data.length})</Heading>
+          <Field
+            label="Filter by month, procedure or technique"
+            value={query}
+            onChange={setQuery}
+          />
+          <Choice
+            label="History filter"
+            display={sentence}
+            value={filter}
+            onChange={setFilter}
+            options={[
+              "all",
+              "general",
+              "sedation",
+              "spinal",
+              "epidural",
+              "block",
+              "emergency",
+              "imported",
+            ]}
+          />
+          {deleted && (
+            <Card>
+              <Txt>Record deleted.</Txt>
+              <AsyncButton
+                title="Undo deletion"
+                action={async () => {
+                  const record = deleted;
+                  await caseStore.update((v) =>
+                    v.some((c) => c.id === record.id) ? v : [record, ...v],
+                  );
+                  setDeleted(null);
+                }}
+              />
+            </Card>
+          )}
+          {loaded && !error && !filtered.length && (
+            <Txt muted>
+              {data.length
+                ? "No matching cases."
+                : "No cases recorded yet. Add your first case to begin."}
+            </Txt>
+          )}
+          {filtered.slice(0, shown).map((c) => (
+            <CaseCard
+              key={c.id}
+              c={c}
+              confirming={pending === c.id}
+              onEdit={onEdit}
+              onAsk={setPending}
+              onDelete={onDelete}
+            />
+          ))}
+          {filtered.length > shown && (
+            <Button
+              title={`Show ${Math.min(HISTORY_PAGE, filtered.length - shown)} more (${shown} of ${filtered.length} shown)`}
+              subtle
+              onPress={showMore}
+            />
+          )}
+        </>
       )}
     </Screen>
   );
