@@ -34,10 +34,12 @@ const opt = (k, d) => {
   const i = args.indexOf(`--${k}`);
   return i >= 0 ? args[i + 1] : d;
 };
-const out = opt("out", null);
+// --metrics-only (scripts/surface-budget.js): one pass at SE light plus the AX5 pass, no contact sheets.
+const metricsOnly = args.includes("--metrics-only");
+const out = opt("out", metricsOnly ? fs.mkdtempSync(path.join(require("os").tmpdir(), "gas-pack-")) : null);
 const jsonOut = opt("json", null);
 if (!dist || !out || !fs.existsSync(path.join(dist, "index.html"))) {
-  console.error("usage: node scripts/review-pack.js expo/dist --out <dir> [--json metrics.json]");
+  console.error("usage: node scripts/review-pack.js expo/dist --out <dir> [--json metrics.json] [--metrics-only]");
   process.exit(2);
 }
 
@@ -173,7 +175,7 @@ server.listen(0, async () => {
     console.log(`seeded case ${caseId}, log ${logId}, keys ${Object.keys(seed).length}`);
     const fill = (r) => r.replace("{id}", caseId).replace("{log}", logId);
 
-    for (const legacy of LEGACY) {
+    for (const legacy of metricsOnly ? [] : LEGACY) {
       const ctx = await browser.newContext({ viewport: { width: 375, height: 667 } });
       const page = await ctx.newPage();
       await page.goto(base + legacy, { waitUntil: "networkidle" });
@@ -183,8 +185,9 @@ server.listen(0, async () => {
     }
 
     const runs = [];
-    for (const scheme of ["light", "dark"]) for (const size of ["se", "promax"]) runs.push({ scheme, size, routes: ROUTES, big: false });
-    runs.push({ scheme: "light", size: "se", routes: BIG_TEXT, big: true }, { scheme: "light", size: "promax", routes: BIG_TEXT, big: true });
+    for (const scheme of metricsOnly ? ["light"] : ["light", "dark"]) for (const size of metricsOnly ? ["se"] : ["se", "promax"]) runs.push({ scheme, size, routes: ROUTES, big: false });
+    runs.push({ scheme: "light", size: "se", routes: BIG_TEXT, big: true });
+    if (!metricsOnly) runs.push({ scheme: "light", size: "promax", routes: BIG_TEXT, big: true });
 
     for (const run of runs) {
       const ctx = await browser.newContext({ viewport: { width: SIZES[run.size].w, height: SIZES[run.size].h }, deviceScaleFactor: 1, colorScheme: run.scheme, reducedMotion: "reduce" });
@@ -232,8 +235,8 @@ server.listen(0, async () => {
       await sheet.close();
     };
     const day = new Date().toISOString().slice(0, 10);
-    await sheetOf(shots.filter((s) => / se light/.test(s.label) || s.label.startsWith("first launch")), 8, 150, "CONTACT-SHEET.png", `Gas 2.0, every route at iPhone SE, light, plus largest text (AX5, emulated) for five screens. Web export, synthetic data, ${day}. Dark and Pro Max: CONTACT-SHEET-ALL.png and screens/.`);
-    await sheetOf(shots, 10, 110, "CONTACT-SHEET-ALL.png", `Gas 2.0, all ${shots.length} shots: iPhone SE and 15 Pro Max, light and dark, AX5 for five screens. Synthetic data, ${day}.`);
+    if (!metricsOnly) await sheetOf(shots.filter((s) => / se light/.test(s.label) || s.label.startsWith("first launch")), 8, 150, "CONTACT-SHEET.png", `Gas 2.0, every route at iPhone SE, light, plus largest text (AX5, emulated) for five screens. Web export, synthetic data, ${day}. Dark and Pro Max: CONTACT-SHEET-ALL.png and screens/.`);
+    if (!metricsOnly) await sheetOf(shots, 10, 110, "CONTACT-SHEET-ALL.png", `Gas 2.0, all ${shots.length} shots: iPhone SE and 15 Pro Max, light and dark, AX5 for five screens. Synthetic data, ${day}.`);
   } finally {
     await browser.close();
     server.close();

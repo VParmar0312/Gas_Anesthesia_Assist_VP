@@ -52,3 +52,8 @@ The design system of 04 exists in code and in the catalogue, with guards, before
 
 ## Notes
 Use the frontend-design and Expo/React Native skills as advice only.
+
+## Status (run 133)
+Built: roles, `orDim`, flags, the nine components with catalogue entries and tests, `scripts/surface-budget.js`
+(report-only). Not built: the static one-primary-button report (see `ops/BATON.md`), any screen adoption, the native
+check. `QuestionSheet` and `LogConfirmCard` belong to packet 005.

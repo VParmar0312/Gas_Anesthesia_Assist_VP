@@ -13,7 +13,7 @@
 | 7 | `07-ARCHITECTURE.md` | done |
 | 8 | `08-V2-ROADMAP-REFACTOR.md` | done (a proposal; the ledger is untouched) |
 | 9 | `09-MASTER-PLAN.md`, `BUILD-PACKETS/` (26 packets + `INDEX.md`), `ops/v3/PLAN-INBOX/2026-12-13-claude-fable-master.md` | done |
-| 10 | Build | 3 pieces: two of logic and tokens, then packet 001 on the case page (below) |
+| 10 | Build | Logic and tokens, packet 001 on the case page, packet 002 components in the catalogue (below) |
 
 ## Verdict on V2
 
@@ -72,6 +72,7 @@ Store). About 32 sessions in all. This needs the owner's approval (09 §7 questi
 | 9b55a33 | `expo/constants/theme.ts`: `roles(palette)` and the `orDim` palette (packet 002 start). Not yet used by a screen | tests 1,080 → 1,085; every role ink ≥ 4.5:1 in light, dark and OR-dim, ≥ 7:1 with increased contrast |
 
 | (packet 001) | Z-02b: typed attending and site on the case page save on blur, on Return and before logging; Save buttons removed | tests → 1,088; Planner journey 13 → 11 taps, neither field owed after logging |
+| 3db4f26 + next (packet 002) | Nine Flowline components in `expo/components/flow`, flags, `scripts/surface-budget.js` | tests → 1,099; `/catalogue` axe 0, small targets 0, contrast 0 failures; budgets report 11 of 13 screens over (none enforced yet) |
 
 After each commit: `npm run check` exit 0, mock ACGME e2e 17/17, `npx expo export --platform web` builds. Packet 001 changes one screen (the case page's
 finish section). No clinical value, dependency or native config changed. Ledger rows marked: Z-03 and Z-02b.
@@ -84,7 +85,7 @@ row to drop procedure-only asks from a pain case.
 ## Not verified, or judgment only
 
 - Nothing was checked on an iPhone, in VoiceOver or at real AX5; pack numbers come from the web export at 375×667.
-- The SF Symbol names in 04 §2.6 are from memory and must be checked in the SF Symbols app (packet 002).
+- The SF Symbol names in 04 §2.6 do not apply: the app draws lucide icons (`expo/components/ui/icons.ts`), which the Flowline components use.
 - Capnolog facts come from `ops/review-pack/COMPETITORS.md` (public pages read in run 132), not from using the app.
 - Session counts are estimates. The warm OR-dim text is a hypothesis (Y-14).
 - No live model call was made; case-builder quality is as last recorded in `ops/evals/accuracy.md`.
@@ -93,4 +94,4 @@ row to drop procedure-only asks from a pain case.
 
 1. Owner: read this page and `09-MASTER-PLAN.md` §7 (six questions, each with a default).
 2. One session runs `ops/prompts/V3-INTAKE.md` on `ops/v3/PLAN-INBOX/2026-12-13-claude-fable-master.md` (that is Z-04).
-3. Build `BUILD-PACKETS/INDEX.md` in order. Packet 001 is done. Next: Claude 002 then 004; Codex 009 after 002; Gemini 008 after 002.
+3. Build `BUILD-PACKETS/INDEX.md` in order. Packets 001 and 002 are built. Next: Claude 004 (case page) or 003 (Capture); Codex 009; Gemini 008.

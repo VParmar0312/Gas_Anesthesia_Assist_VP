@@ -12,20 +12,25 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | Claude Fable (run 133 continued at the owner's word: packet 002, Flowline foundation) |
+| Held by | Nobody (run 133 ended after packets 001 and 002) |
 | Updated | 2026-12-13 UTC, end of run 133 |
-| Branch | claude/determined-maxwell-mh8via (main is fast-forwarded after each verified commit) |
+| Branch | main (run 133 worked on claude/determined-maxwell-mh8via and fast-forwarded main) |
 | Last pushed commit | Fetch, then git log -1 origin/main (run 133's finish commit is the head of main). |
-| Last reviewed commit | 9e19313 (run 133 reviewed up to here; the next model reviews 9e19313..HEAD: ops/v3/fable/ documents, expo/content/logQuestions.ts, roles and orDim in expo/constants/theme.ts, packet 001 in features/CaseWorkspace.tsx and components/ui Field, three test files) |
-| Starting checks | 1096/1096 tests, 17/17 mock e2e, web export builds. /catalogue: axe 0, small targets 0, contrast 0 under 4.5:1. |
-| Row in hand | B-15 Component library, through ops/v3/fable/BUILD-PACKETS/002-flowline-foundation.md |
-| Next step | Packet 002 remainder: scripts/surface-budget.js (report-only), then the one-primary-button offender list. Components, flags and catalogue entries are in. After 002: Z-04 intake, then packet 003 or 004. |
+| Last reviewed commit | 9e19313 (run 133 reviewed up to here; the next model reviews 9e19313..HEAD: ops/v3/fable/ documents, expo/content/logQuestions.ts, roles and orDim in expo/constants/theme.ts, packet 001 in features/CaseWorkspace.tsx and components/ui Field, expo/components/flow, content/flags.ts, scripts/surface-budget.js, review-pack.js --metrics-only, six test files) |
+| Starting checks | 1099/1099 tests, 17/17 mock e2e, web export builds. /catalogue: axe 0, small targets 0, contrast 0 under 4.5:1. node scripts/surface-budget.js expo/dist: 2 within budget, 11 over, 0 enforced (report-only). |
+| Row in hand | None. B-15 stays in progress (native check with Y-11b) |
+| Next step | Z-04: V3 intake with ops/prompts/V3-INTAKE.md on ops/v3/PLAN-INBOX/2026-12-13-claude-fable-master.md, then ops/v3/fable/BUILD-PACKETS/INDEX.md in order. Packets 001 and 002 are built; next to build is 003 (Capture sheet) or 004 (case page), both of which use expo/components/flow. |
 | Uncommitted intentions | None |
 | Owner items waiting | Signed build checks 281–283 and skipped 246–280. Confirm gas-dev prompt case-build-2026-12-12d. J-K33a, X-10, Y-16 and X-14 keep their defaults. |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 
 ## Hand-over note
 
+- Packet 002 built: `expo/components/flow/` (9 components, `model.ts`), `expo/content/flags.ts` (read by nothing
+  yet), `scripts/surface-budget.js` (add a route to ENFORCED when its packet lands). Icons are lucide, through
+  `components/ui/icons.ts`; the SF Symbol names in 04 §2.6 do not apply. Not built from the packet: the static
+  one-primary-button report (buttons live in feature files, so a per-route count would mislead; measure it on the
+  rendered screen in packet 004 instead).
 - Run 133, continued: packet 001 built (Z-02b done). The case page's typed attending and site save on blur, on
   Return and before logging. Check on an iPhone: type an attending, tap "Case done · log it" directly.
 - Run 133 (Claude Fable): Z-03. Read `ops/v3/fable/00-EXECUTIVE.md` first (one screen). The ledger rows of other

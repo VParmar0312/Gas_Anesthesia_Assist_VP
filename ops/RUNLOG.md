@@ -17,7 +17,9 @@ Not run: helper tests, iOS JS export, npm audit, any device check, any model cal
 content, dependency, native config, deployment or build upload. One finding for intake: a pain case with an open ASA
 question stays owed. Continued at the owner's word: packet 001 (Z-02b) built, typed attending and site save on
 blur, on Return and before logging; Planner journey 13 → 11 taps; 1088 tests, e2e 17/17, web export builds. Ledger
-623/879. Next Z-04 (intake), then packet 002.
+623/879. Continued again: packet 002 (B-15, still in progress): nine Flowline components in `expo/components/flow`,
+`content/flags.ts`, `scripts/surface-budget.js` and `review-pack.js --metrics-only`; 1099 tests; /catalogue axe 0,
+small targets 0, contrast 0 failures. Next Z-04 (intake), then packet 003 or 004.
 
 **Run 132, Claude, 13 December UTC.** From 9b54c7a (= main); reviewed b5cdf27..9b54c7a (5 test lines rewrapped, none
 weakened). Z-02: built `ops/review-pack/` (README, INVENTORY, 151 screens and 2 contact sheets, FLOWS with timed
