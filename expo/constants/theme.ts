@@ -128,7 +128,7 @@ export const evidenceLevels: Record<
 // black (light scheme) or white (dark scheme) in 2% steps until it reaches 7:1 (WCAG 2.2 AAA, 1.4.6) against every
 // surface it can sit on: the page, cards, raised surfaces, the chrome and every tone fill. Lines take the muted colour
 // and muted text takes the body colour, as before. Pure and cached per palette.
-type Palette = (typeof palettes)["light"];
+export type Palette = (typeof palettes)["light"];
 const hexRgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const rgbHex = (c: number[]) => `#${c.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("").toUpperCase()}`;
 const luminance = (h: string) => {
@@ -173,3 +173,57 @@ export function increasedContrast(p: Palette): Palette {
   increasedCache.set(p, out);
   return out;
 }
+
+/**
+ * Flowline semantic roles (ops/v3/fable/04-DESIGN-SYSTEM.md §2.1; packet 002). New components take a role, never a
+ * tone, so one colour keeps one meaning: purple is only "Suggested" (D-51), rose is only crisis or a destructive
+ * confirm. Every role is shown with its icon and word; colour never carries the meaning alone.
+ */
+export type Role = "action" | "danger" | "caution" | "info" | "success" | "suggested" | "neutral";
+export const roleTone: Record<Role, Tone> = {
+  action: "teal",
+  danger: "rose",
+  caution: "amber",
+  info: "blue",
+  success: "green",
+  suggested: "purple",
+  neutral: "slate",
+};
+export const roleNames = Object.keys(roleTone) as Role[];
+export type RoleColours = { ink: string; fill: string; line: string };
+export function roles(p: Palette): Record<Role, RoleColours> {
+  return Object.fromEntries(roleNames.map((r) => [r, p.tones[roleTone[r]]])) as Record<Role, RoleColours>;
+}
+
+/**
+ * OR-dim (04 §2.3): a third scheme for a darkened room. Lower peak luminance than dark mode and no tinted fills
+ * (each tone sits on `raised` with its ink as the line). Kept outside `palettes` until a screen adopts it (packet
+ * 002), so nothing that walks light and dark changes. Whether the warm text helps in a real OR is untested (Y-14).
+ */
+const dimTone = (ink: string) => ({ ink, fill: "#16191C", line: ink });
+export const orDim: Palette = {
+  dark: true,
+  bg: "#050607",
+  surface: "#0E1012",
+  raised: "#16191C",
+  text: "#CDBFA8",
+  muted: "#9A8F7E",
+  line: "#3A3A36",
+  accent: "#5DB8A8",
+  onAccent: "#04110F",
+  danger: "#E58A97",
+  warning: "#D3A24E",
+  chrome: "#0E1012",
+  hero: "#16191C",
+  onHero: "#CDBFA8",
+  heroMuted: "#9A8F7E",
+  tones: {
+    teal: dimTone("#5DB8A8"),
+    blue: dimTone("#8FA9D6"),
+    purple: dimTone("#B79AD6"),
+    amber: dimTone("#D3A24E"),
+    rose: dimTone("#E58A97"),
+    green: dimTone("#8FBF86"),
+    slate: dimTone("#9A8F7E"),
+  },
+};
