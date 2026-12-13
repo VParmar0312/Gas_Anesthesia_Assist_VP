@@ -38,7 +38,7 @@ the row says "from run 131". Commands are in `ops/HANDOFF.md` §3.
 | Library pages / text blocks | 663 pages, 13,540 blocks |
 | Blocks over 40 words (Tool view) | **0** (the test fails on any) |
 | Flesch-Kincaid grade, by view | glance 7.7, quick 10.7, checklist 10.6, summary 12.9, all 10.5 |
-| Words above the fold per screen (SE, light) | median 50, range 11–143; highest `case-plan` 143, `paste-plan` 130, `my-checklists` 81, `case/:id` 80 (`INVENTORY.md`) |
+| Words above the fold per screen (SE, light) | median 52 across 35 routes, range 19–143; highest `case-plan` 143, `paste-plan` 130, `my-checklists` 81, `case/:id` 80 (`INVENTORY.md`) |
 | Controls rendered per screen | up to 105 (`/or`), 88 (`/case/:id`), 78 (`/case-plan`) |
 | Lines over two per block (Y-05 baseline, from run 127) | 5,009 of 13,338 blocks over 2 lines on 643 pages; not re-run (slow) |
 
