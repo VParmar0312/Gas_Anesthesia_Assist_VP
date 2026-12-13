@@ -1,0 +1,11 @@
+{
+  "about": "S-003 / S-022. Synthetic fixtures. One-based snippet numbers in deid-golden.json with an explicit age, grouped by expected band before running Capture. Reserve snippets 127–200 and every age-labelled first-detail-golden.json line for a single held-out comparison. No tuning on either group.",
+  "development": {
+    "12 to <65 years": [1,17,22,38,39,43,60,64,68,81,85,89,101,106,110,122,123],
+    "≥65 years": [5,11,15,18,26,32,36,47,53,57,59,74,78,80,95,99,102,116,120]
+  },
+  "heldOut": {
+    "12 to <65 years": [127,144],
+    "≥65 years": [131,137,141,143,148,152,158,161,194]
+  }
+}
