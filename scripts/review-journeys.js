@@ -1,0 +1,253 @@
+#!/usr/bin/env node
+/**
+ * Z-02: time the four journeys of ops/design/CASE-WORKSPACE.md §2 (Logger, Planner, Power user, Learner) on the web
+ * export, offline, with synthetic text only (D-07). Feeds ops/review-pack/FLOWS.md and CASE-FLOW-TODAY.md.
+ *
+ *   node scripts/review-journeys.js expo/dist [--json out.json] [--only planner] [--dump]
+ *
+ * Each journey is a list of steps. `tap` counts one tap on the first visible control with that accessible name (or
+ * text); `type` counts the characters typed; `go` and `wait` are not counted. Per journey it reports taps, characters,
+ * the app's own time from the first tap to the end (CPU throttled 4x, like scripts/flow-audit.js) and a human estimate
+ * from the keystroke-level model (Card, Moran and Newell 1980: tap 1.2 s, think 1.35 s per decision, 0.28 s per
+ * character), the same constants flow-audit.js uses. --dump prints the visible controls after every step.
+ * Filing on ACGME itself needs the iPhone web view (D-13) and stops at the filing page here.
+ */
+const { chromium } = require("../expo/node_modules/playwright");
+const offlinePage = require("./offline-page");
+
+const args = process.argv.slice(2);
+const opt = (k, d) => {
+  const i = args.indexOf(`--${k}`);
+  return i >= 0 ? args[i + 1] : d;
+};
+const DUMP = args.includes("--dump");
+const KLM = { tap: 1.2, think: 1.35, char: 0.28 };
+
+const PLAN_TEXT =
+  "Tomorrow: lap chole, Dr Attending A. ASA 2, adult. GA with ETT, RSI for reflux. Cefazolin 2 g, PONV prophylaxis dex and ondansetron. Ask about TAP block.";
+const BOARD_TEXT = "OR 3 0730 Lap chole GA\nOR 3 0930 Inguinal hernia GA LMA\nOR 3 1130 TKA spinal + adductor canal block";
+
+const JOURNEYS = {
+  logger: [
+    ["note", "Logger 1: a routine case from the Today shortcut"],
+    ["go", "/today"],
+    ["tap", "Log a case"],
+    ["tap", "Labor epidural"],
+    ["type", "Site (as on your ACGME list)", "Main OR"],
+    ["type", "Attending (as on your ACGME list)", "Attending A"],
+    ["tap", "Save case"],
+    ["see", /^Saved G-/],
+    ["mark", "first case logged (site and attending typed once)"],
+    ["note", "Logger 2: the next routine case with Repeat last on Today"],
+    ["go", "/today"],
+    ["tap", /^Repeat last/],
+    ["tap", "Save case"],
+    ["see", /^Saved G-/],
+    ["mark", "second case logged"],
+    ["note", "Logger 3: file the logged cases from the Log tab"],
+    ["go", "/log"],
+    ["tap", /^File/],
+    ["wait", 1200],
+    ["mark", "filing opened"],
+  ],
+  planner: [
+    ["note", "Planner: one detail tonight → case page → checklist → ACGME fields → done and logged → filing page"],
+    ["go", "/today"],
+    ["tap", "Start a case (plan, checklist, log)"],
+    ["type", "Case, board line or attending", "Lap chole"],
+    ["tap", "When: Tomorrow"],
+    ["tap", "Start the case"],
+    ["url", /case\/case-/],
+    ["mark", "case page open"],
+    ["tapCheck", 3],
+    ["mark", "three checklist items ticked"],
+    ["tap", "ASA: 2"],
+    ["type", "Attending (as on your ACGME list)", "Attending A"],
+    // A typed value is kept only after its own Save (features/CaseWorkspace.tsx TypedField); without it the case logs
+    // with the attending still owed. Run 132 found this; FLOWS.md reports it.
+    ["tap", "Save"],
+    ["type", "Site (as on your ACGME list)", "Main OR"],
+    ["tap", "Save"],
+    ["mark", "ACGME fields filled and saved"],
+    ["tap", /^Case done · log it/],
+    ["wait", 1200],
+    ["peek", /logged; still owed[^.]*|logged[^.]{0,80}/],
+    ["mark", "case marked done"],
+  ],
+  power: [
+    ["note", "Power user A: paste a texted plan → case with checklist and ACGME draft"],
+    ["go", "/plan"],
+    ["tap", "Paste a plan"],
+    ["paste", "Plan (as you would text it)", PLAN_TEXT],
+    ["tap", "Check for identifiers"],
+    ["wait", 1200],
+    ["mark", "identifier check shown"],
+    ["tap", "Use this text"],
+    ["wait", 2500],
+    ["peek", /not in the plan/i],
+    ["mark", "plan read: ACGME fields and setup offered"],
+    ["tap", "Start a case from this plan"],
+    ["wait", 1500],
+    ["peek", /To do · ACGME[^.]*\./],
+    ["mark", "case page from the plan"],
+    ["note", "Power user B: tonight's board, three lines → planned cases"],
+    ["go", "/plan"],
+    ["tap", "Tonight's board"],
+    ["pasteAny", BOARD_TEXT],
+    ["tap", "Read the board"],
+    ["wait", 1200],
+    ["mark", "board read"],
+    ["tap", /^Looks clean · add/],
+    ["wait", 1200],
+    ["mark", "board cases added"],
+    ["tap", "Move to Plan"],
+    ["wait", 1200],
+    ["peek", /plan|case|tomorrow/i],
+    ["mark", "moved to Plan"],
+  ],
+  learner: [
+    ["note", "Learner A: look up a drug and read it in depth"],
+    ["go", "/library"],
+    ["type", "Search names, aliases or topics", "propofol"],
+    ["tap", /^DRUG Propofol/],
+    ["see", /Propofol/],
+    ["mark", "drug card open"],
+    ["tap", "In-depth"],
+    ["mark", "in-depth view"],
+    ["note", "Learner B: a nerve block with its ultrasound images"],
+    ["go", "/library"],
+    ["type", "Search names, aliases or topics", "interscalene"],
+    ["tap", /^TOPIC Interscalene/],
+    ["see", /Interscalene/],
+    ["mark", "block page open"],
+  ],
+};
+
+(async () => {
+  const browser = await chromium.launch();
+  const report = [];
+  const only = opt("only", null);
+  for (const [name, steps] of Object.entries(JOURNEYS)) {
+    if (only && only !== name) continue;
+    const { page, errors, go } = await offlinePage(browser);
+    await page.setViewportSize({ width: 393, height: 852 });
+    const cdp = await page.context().newCDPSession(page);
+    // First run question and training card: answered once, not counted (same as flow-audit.js).
+    await go("/today");
+    await page.waitForTimeout(1500);
+    for (let i = 0; i < 2; i++) {
+      const skip = page.getByText("Skip", { exact: true }).filter({ visible: true }).first();
+      if (await skip.isVisible().catch(() => false)) {
+        await skip.click();
+        await page.waitForTimeout(600);
+      }
+    }
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+    let seg = null;
+    const start = (label) => (seg = { journey: name, label, taps: 0, chars: 0, t0: 0, marks: [], path: [], ok: true, note: "" });
+    const find = (n) =>
+      ["button", "tab", "link", "checkbox"]
+        .map((role) => page.getByRole(role, { name: n, exact: typeof n === "string" }))
+        .concat([page.getByLabel(n, { exact: typeof n === "string" }), page.getByText(n, { exact: typeof n === "string" })])
+        .reduce((a, b) => a.or(b))
+        .filter({ visible: true })
+        .first();
+    const dump = async (label) => {
+      if (!DUMP) return;
+      const names = await page.evaluate(() =>
+        [...document.querySelectorAll("[role=button],button,a[href],[role=tab],[role=checkbox],input,textarea")]
+          .filter((e) => e.getBoundingClientRect().width && e.checkVisibility())
+          .map((e) => (e.getAttribute("aria-label") || e.innerText || e.placeholder || "").replace(/\s+/g, " ").trim().slice(0, 70)),
+      );
+      console.log(`  [dump after ${label}] ${page.url().replace("https://gas.invalid", "")}: ${[...new Set(names)].join(" | ").slice(0, 1800)}`);
+    };
+    const finish = () => {
+      if (!seg) return;
+      report.push(seg);
+      seg = null;
+    };
+    for (const [kind, a, b] of steps) {
+      if (kind === "note") {
+        finish();
+        start(a);
+        continue;
+      }
+      if (!seg.ok) continue;
+      try {
+        if (kind === "go") {
+          await go(a);
+          await page.waitForTimeout(1500);
+        } else if (kind === "tap") {
+          const el = find(a);
+          await el.waitFor({ state: "visible", timeout: 10000 });
+          if (!seg.t0) seg.t0 = Date.now();
+          await el.click();
+          seg.taps++;
+          seg.path.push(`"${a}"`);
+        } else if (kind === "tapCheck") {
+          const boxes = page.getByRole("checkbox").filter({ visible: true });
+          for (let i = 0; i < a; i++) {
+            if (!seg.t0) seg.t0 = Date.now();
+            await boxes.nth(i).click();
+            seg.taps++;
+          }
+          seg.path.push(`${a} checklist ticks`);
+        } else if (kind === "peek") {
+          const t = await page.evaluate(() => document.body.innerText.replace(/\s+/g, " "));
+          const m = t.match(new RegExp(`.{0,140}(${a.source}).{0,200}`, a.flags));
+          seg.peeks = (seg.peeks || []).concat(m ? m[0] : `(no text matching ${a})`);
+        } else if (["type", "typeAny", "paste", "pasteAny"].includes(kind)) {
+          const pasted = kind.startsWith("paste");
+          // Inputs carry their label as aria-label; a CSS match avoids label text elsewhere on stacked screens.
+          let el = kind === "type" || kind === "paste"
+            ? page.locator(`input[aria-label="${a}"],textarea[aria-label="${a}"],input[placeholder="${a}"],textarea[placeholder="${a}"]`).filter({ visible: true }).first()
+            : page.locator("textarea").filter({ visible: true }).first();
+          if ((kind === "type" || kind === "paste") && !(await el.isVisible().catch(() => false))) el = page.getByLabel(a, { exact: true }).filter({ visible: true }).first();
+          const text = kind === "type" || kind === "paste" ? b : a;
+          if (!seg.t0) seg.t0 = Date.now();
+          await el.focus();
+          seg.taps++;
+          await el.fill(text);
+          await el.blur(); // commit the value the way leaving the field does on the phone
+          // A paste is one long-press and one tap (counted as two taps), not typing.
+          if (pasted) seg.taps++;
+          else seg.chars += text.length;
+          seg.path.push(pasted ? `paste ${text.length} chars` : `type ${text.length} chars`);
+        } else if (kind === "see") {
+          await page.getByText(a).filter({ visible: true }).first().waitFor({ timeout: 10000 });
+        } else if (kind === "url") {
+          await page.waitForURL(a, { timeout: 12000 });
+        } else if (kind === "wait") {
+          await page.waitForTimeout(a);
+          seg.t0 && (seg.t0 += a); // the script's own pause is not app time
+        } else if (kind === "mark") {
+          const ms = seg.t0 ? Date.now() - seg.t0 : 0;
+          seg.marks.push({ at: a, taps: seg.taps, chars: seg.chars, appMs: ms, url: page.url().replace("https://gas.invalid", "") });
+          await dump(a);
+        }
+      } catch (e) {
+        seg.ok = false;
+        seg.note = `${kind} ${a}: ${e.message.split("\n")[0].slice(0, 160)}`;
+        await dump("failure");
+      }
+    }
+    finish();
+    if (errors.length) report.push({ journey: name, label: "page errors", errors });
+    await page.close();
+  }
+  await browser.close();
+  for (const s of report) {
+    if (!s.marks) {
+      console.log(`${s.journey}: page errors ${s.errors.join(" | ")}`);
+      continue;
+    }
+    const last = s.marks[s.marks.length - 1] || { taps: s.taps, chars: s.chars, appMs: 0 };
+    const human = last.taps * (KLM.tap + KLM.think) + last.chars * KLM.char;
+    s.humanS = Math.round(human * 10) / 10;
+    console.log(`\n${s.ok ? "OK  " : "STOP"} ${s.label}\n     ${last.taps} taps, ${last.chars} chars, app ${last.appMs} ms, human ≈ ${s.humanS} s${s.note ? `\n     stopped: ${s.note}` : ""}\n     ${s.path.join(" → ")}`);
+    for (const p of s.peeks || []) console.log(`       text: ${p}`);
+    for (const m of s.marks) console.log(`       · ${m.at}: ${m.taps} taps, ${m.chars} chars, ${m.appMs} ms (${m.url})`);
+  }
+  const jsonOut = opt("json", null);
+  if (jsonOut) require("fs").writeFileSync(jsonOut, JSON.stringify(report, null, 2));
+})();

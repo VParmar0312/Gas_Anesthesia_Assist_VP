@@ -1,0 +1,270 @@
+[
+  {
+    "journey": "logger",
+    "label": "Logger 1: a routine case from the Today shortcut",
+    "taps": 5,
+    "chars": 18,
+    "t0": 1797137268488,
+    "marks": [
+      {
+        "at": "first case logged (site and attending typed once)",
+        "taps": 5,
+        "chars": 18,
+        "appMs": 1160,
+        "url": "/log"
+      }
+    ],
+    "path": [
+      "\"Log a case\"",
+      "\"Labor epidural\"",
+      "type 7 chars",
+      "type 11 chars",
+      "\"Save case\""
+    ],
+    "ok": true,
+    "note": "",
+    "humanS": 17.8
+  },
+  {
+    "journey": "logger",
+    "label": "Logger 2: the next routine case with Repeat last on Today",
+    "taps": 2,
+    "chars": 0,
+    "t0": 1797137271485,
+    "marks": [
+      {
+        "at": "second case logged",
+        "taps": 2,
+        "chars": 0,
+        "appMs": 1218,
+        "url": "/log"
+      }
+    ],
+    "path": [
+      "\"/^Repeat last/\"",
+      "\"Save case\""
+    ],
+    "ok": true,
+    "note": "",
+    "humanS": 5.1
+  },
+  {
+    "journey": "logger",
+    "label": "Logger 3: file the logged cases from the Log tab",
+    "taps": 1,
+    "chars": 0,
+    "t0": 1797137275727,
+    "marks": [
+      {
+        "at": "filing opened",
+        "taps": 1,
+        "chars": 0,
+        "appMs": 132,
+        "url": "/file/G-ZF3ZT"
+      }
+    ],
+    "path": [
+      "\"/^File/\""
+    ],
+    "ok": true,
+    "note": "",
+    "humanS": 2.6
+  },
+  {
+    "journey": "planner",
+    "label": "Planner: one detail tonight → case page → checklist → ACGME fields → done and logged → filing page",
+    "taps": 13,
+    "chars": 27,
+    "t0": 1797137281817,
+    "marks": [
+      {
+        "at": "case page open",
+        "taps": 4,
+        "chars": 9,
+        "appMs": 1040,
+        "url": "/case/case-1797137281309"
+      },
+      {
+        "at": "three checklist items ticked",
+        "taps": 7,
+        "chars": 9,
+        "appMs": 1808,
+        "url": "/case/case-1797137281309"
+      },
+      {
+        "at": "ACGME fields filled and saved",
+        "taps": 12,
+        "chars": 27,
+        "appMs": 2524,
+        "url": "/case/case-1797137281309"
+      },
+      {
+        "at": "case marked done",
+        "taps": 13,
+        "chars": 27,
+        "appMs": 2904,
+        "url": "/case/case-1797137281309"
+      }
+    ],
+    "path": [
+      "\"Start a case (plan, checklist, log)\"",
+      "type 9 chars",
+      "\"When: Tomorrow\"",
+      "\"Start the case\"",
+      "3 checklist ticks",
+      "\"ASA: 2\"",
+      "type 11 chars",
+      "\"Save\"",
+      "type 7 chars",
+      "\"Save\"",
+      "\"/^Case done · log it/\""
+    ],
+    "ok": true,
+    "note": "",
+    "peeks": [
+      " chole\" 2026-12-13 04:48 · +24 items from Laparoscopic cholecystectomy Undo: +24 items from Laparoscopic cholecystectomy 2026-12-13 04:48 · logged; still owed: anesthesia type, patient age band Delete this case"
+    ],
+    "humanS": 40.7
+  },
+  {
+    "journey": "power",
+    "label": "Power user A: paste a texted plan → case with checklist and ACGME draft",
+    "taps": 6,
+    "chars": 0,
+    "t0": 1797137294803,
+    "marks": [
+      {
+        "at": "identifier check shown",
+        "taps": 4,
+        "chars": 0,
+        "appMs": 709,
+        "url": "/paste-plan"
+      },
+      {
+        "at": "plan read: ACGME fields and setup offered",
+        "taps": 5,
+        "chars": 0,
+        "appMs": 1108,
+        "url": "/paste-plan"
+      },
+      {
+        "at": "case page from the plan",
+        "taps": 6,
+        "chars": 0,
+        "appMs": 1230,
+        "url": "/paste-plan"
+      }
+    ],
+    "path": [
+      "\"Paste a plan\"",
+      "paste 153 chars",
+      "\"Check for identifiers\"",
+      "\"Use this text\"",
+      "\"Start a case from this plan\""
+    ],
+    "ok": true,
+    "note": "",
+    "peeks": [
+      "al, Peripheral nerve block, single shot · from “GA, TAP block” ASA: 2 · from “ASA 2” Procedure: lap chole · from “lap chole” Keep this plan Not in the plan; choose before adding: Patient age band <3 months 3 months to <3 years 3 to <12 years 12 to <65 years ≥65 years Site (as the ACGME form spells it) Attending (as the ACGME form spells it) Case day Tod",
+      "(no text matching /To do · ACGME[^.]*\\./)"
+    ],
+    "humanS": 15.3
+  },
+  {
+    "journey": "power",
+    "label": "Power user B: tonight's board, three lines → planned cases",
+    "taps": 6,
+    "chars": 0,
+    "t0": 1797137301513,
+    "marks": [
+      {
+        "at": "board read",
+        "taps": 4,
+        "chars": 0,
+        "appMs": 765,
+        "url": "/board"
+      },
+      {
+        "at": "board cases added",
+        "taps": 5,
+        "chars": 0,
+        "appMs": 1258,
+        "url": "/board"
+      },
+      {
+        "at": "moved to Plan",
+        "taps": 6,
+        "chars": 0,
+        "appMs": 1648,
+        "url": "/case/case-G-ZZNDB"
+      }
+    ],
+    "path": [
+      "\"Tonight's board\"",
+      "paste 99 chars",
+      "\"Read the board\"",
+      "\"/^Looks clean · add/\"",
+      "\"Move to Plan\""
+    ],
+    "ok": true,
+    "note": "",
+    "peeks": [
+      "‹ Back Crisis Lap chole GA 2026-12-14 · Prepared Before the case (4 to do) ○ To do · Checklist: 0 of 24 done. Next: Acute cholecystitis can be septic (fever, tachycardia, hypotension): resuscitate before induction; expect basal atelectasis from splinting. ○ To do "
+    ],
+    "humanS": 15.3
+  },
+  {
+    "journey": "learner",
+    "label": "Learner A: look up a drug and read it in depth",
+    "taps": 3,
+    "chars": 8,
+    "t0": 1797137307914,
+    "marks": [
+      {
+        "at": "drug card open",
+        "taps": 2,
+        "chars": 8,
+        "appMs": 1038,
+        "url": "/library/drug-1"
+      },
+      {
+        "at": "in-depth view",
+        "taps": 3,
+        "chars": 8,
+        "appMs": 1168,
+        "url": "/library/drug-1"
+      }
+    ],
+    "path": [
+      "type 8 chars",
+      "\"/^DRUG Propofol/\"",
+      "\"In-depth\""
+    ],
+    "ok": true,
+    "note": "",
+    "humanS": 9.9
+  },
+  {
+    "journey": "learner",
+    "label": "Learner B: a nerve block with its ultrasound images",
+    "taps": 2,
+    "chars": 12,
+    "t0": 1797137310881,
+    "marks": [
+      {
+        "at": "block page open",
+        "taps": 2,
+        "chars": 12,
+        "appMs": 847,
+        "url": "/library/block-interscalene"
+      }
+    ],
+    "path": [
+      "type 12 chars",
+      "\"/^TOPIC Interscalene/\""
+    ],
+    "ok": true,
+    "note": "",
+    "humanS": 8.5
+  }
+]
