@@ -5,7 +5,9 @@ import fs from "node:fs";
 import path from "node:path";
 import {
   atDepth,
+  checklistProgress,
   defaultDepth,
+  hasCheckbox,
   groupBySection,
   kindFor,
   SECTION_ORDER,
@@ -155,4 +157,61 @@ test("S-004: depth only filters the view; shown and rest together are every item
   for (const d of ["full", "focused", "minimal"] as const)
     assert.equal(n(d).shown.length + n(d).rest.length, items.length);
   assert.deepEqual([defaultDepth(undefined), defaultDepth(1), defaultDepth(2), defaultDepth(3), defaultDepth(4)], ["full", "full", "focused", "minimal", "minimal"]);
+});
+
+test("S-004 (D-51): accepting a suggested item removes only the marker; it is not ticked, and other items are untouched", async () => {
+  const { acceptCaseItem, newCase } = await import("../content/caseWorkspace");
+  const now = new Date("2026-12-13T12:00:00Z");
+  const base = newCase(
+    "case-1",
+    {
+      kind: "procedure",
+      caseId: "G-7K3Q9",
+      date: "2026-12-12",
+      yearInProgram: 1,
+      ageBand: "12 to <65 years",
+      site: "Main OR",
+      attending: "Attending A",
+      asa: 2,
+      emergency: false,
+      anesthesia: ["General"],
+      lifeThreatening: "None",
+      difficultAirway: "None",
+      airwayTechniques: [],
+      vascularAccess: [],
+      monitoring: [],
+    },
+    "manual",
+    "x",
+    now,
+  );
+  const c = {
+    ...base,
+    checklist: [
+      { text: "Second IV", done: false, from: "plan" as const, phase: "Your plan", suggested: true },
+      { text: "Cefazolin 2 g IV", done: false, from: "setup" as const, phase: "Room and drugs" },
+    ],
+  };
+  const after = acceptCaseItem(c, 0, now);
+  assert.deepEqual(after.checklist[0], { text: "Second IV", done: false, from: "plan", phase: "Your plan" });
+  assert.deepEqual(after.checklist[1], c.checklist[1]);
+  assert.equal(acceptCaseItem(c, 1, now), c, "an item that is not suggested is left alone");
+  assert.equal(acceptCaseItem(c, 9, now), c);
+});
+
+test("S-004: only an item authored under Watch for, or marked by curation, goes without a checkbox", () => {
+  const setup = (text: string, phase: string) => ({ text, phase, from: "setup", done: false });
+  assert.equal(hasCheckbox(setup("Sudden hypotension: tell the surgeon.", "Watch for")), false);
+  // Read as "know" from its words, but the words are right only 86% of the time, so it keeps its checkbox.
+  const stated = setup("Usually home from PACU or within 24 h.", "After the case");
+  assert.equal(kindFor(stated), "know");
+  assert.equal(hasCheckbox(stated), true);
+  assert.equal(hasCheckbox({ ...stated, kind: "know" }), false);
+  assert.equal(hasCheckbox({ text: "Watch the neck", phase: "Watch for", from: "mine" }), true, "the resident's own item is always tickable");
+  const all = [setup("Sudden hypotension: tell the surgeon.", "Watch for"), stated, { ...setup("Cefazolin 2 g IV", "Room and drugs"), done: true }];
+  const p = checklistProgress(all);
+  assert.deepEqual([p.done, p.total, p.next?.text], [1, 2, stated.text]);
+  const every = curated();
+  const boxes = every.filter(hasCheckbox).length;
+  assert.equal(every.length - boxes, every.filter((i) => /^watch for|^hypox/i.test(i.phase)).length);
 });

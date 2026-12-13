@@ -17,6 +17,7 @@ export function ChecklistSection({
   done,
   total,
   next,
+  know = 0,
   sources,
   defaultOpen = false,
   open: controlled,
@@ -27,6 +28,8 @@ export function ChecklistSection({
   icon?: LucideIcon;
   done: number;
   total: number;
+  /** Items to keep in mind, which have no checkbox. A section of only these is drawn, with their count. */
+  know?: number;
   /** The first unchecked item, shown while collapsed. */
   next?: string;
   sources?: string;
@@ -38,8 +41,8 @@ export function ChecklistSection({
   const glove = useGlove();
   const [own, setOwn] = useState(defaultOpen);
   const open = controlled ?? own;
-  if (!total) return null;
-  const complete = done >= total;
+  if (!total && !know) return null;
+  const complete = total > 0 && done >= total;
   const r = roles(t);
   const ink = complete ? r.success.ink : t.text;
   const Chevron = open ? ChevronUp : ChevronDown;
@@ -61,7 +64,7 @@ export function ChecklistSection({
           accessibilityRole="button"
           accessibilityState={{ expanded: open }}
           aria-expanded={open}
-          accessibilityLabel={sectionLabel(title, done, total)}
+          accessibilityLabel={sectionLabel(title, done, total, know)}
           onPress={() => {
             setOwn(!open);
             onOpenChange?.(!open);
@@ -72,7 +75,7 @@ export function ChecklistSection({
             {Icon ? <Icon size={18} color={ink} strokeWidth={2} /> : null}
             <Text style={{ flex: 1, color: ink, fontSize: 17, lineHeight: 25, fontWeight: "700" }}>{title}</Text>
             <Text style={{ color: t.muted, fontSize: 15, lineHeight: 22, fontWeight: "700", fontVariant: ["tabular-nums"] }}>
-              {done}/{total}
+              {total ? `${done}/${total}` : `${know} to know`}
             </Text>
             <Chevron size={18} color={t.muted} strokeWidth={2} />
           </View>

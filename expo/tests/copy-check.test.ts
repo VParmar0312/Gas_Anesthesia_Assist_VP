@@ -35,16 +35,28 @@ test("About shows the judgment reminder", () => {
 
 test("AI-made fields, checklist items and tools carry the Suggested marker (D-51)", () => {
   const ws = read("features/CaseWorkspace.tsx");
+  // S-004: checklist items are drawn by features/CaseSections.tsx. A suggested item gets the "suggested" provenance,
+  // which components/flow gives the visible word "Suggested" and the spoken "Suggested, not yet accepted", with
+  // Accept and Dismiss in place of the checkbox.
+  const sections = read("features/CaseSections.tsx");
   assert.match(
-    ws,
-    /it\.suggested \? `\$\{it\.text\} · Suggested`/,
-    "checklist item text",
+    sections,
+    /from=\{provenanceOf\(\{ \.\.\.it, suggested: pending \}\)\}/,
+    "checklist item provenance",
   );
+  assert.match(sections, /const pending = !!it\.suggested && !it\.done;/);
+  assert.match(sections, /onAccept=/);
+  assert.match(sections, /onDismiss=/);
+  const model = read("components/flow/model.ts");
   assert.match(
-    ws,
-    /it\.suggested \? `\$\{it\.text\}, suggested`/,
-    "checklist item spoken label",
+    model,
+    /suggested: \{ role: "suggested", word: "Suggested", spoken: "Suggested, not yet accepted" \}/,
+    "checklist item text and spoken label",
   );
+  assert.match(model, /if \(item\.suggested\) return "suggested";/);
+  const todo = read("components/flow/TodoItem.tsx");
+  assert.match(todo, /const spoken = `\$\{text\}\. \$\{provenance\[from\]\.spoken\}\.`;/);
+  assert.match(todo, /kind === "do" && !suggested \?/, "a suggested item has no checkbox");
   assert.match(ws, /`Suggested: \$\{fields/, "suggested fields notice");
   assert.match(ws, /· Suggested\$\{why/, "suggested tool button");
   // The only producer of suggested fields and items marks them, so the screen can tell them apart.

@@ -165,6 +165,17 @@ export function kindFor(item: Placeable): TodoKind {
 }
 
 /**
+ * Whether the page gives the item a checkbox. Deliberately narrower than `kindFor`: reading "know" from an item's
+ * words is right for 86% of held-out items (run 133), and a wrong "know" would take away a checkbox the resident
+ * wants. So only an item its author put under a Watch-for phase, or one curation marked, goes without one; the rest
+ * can be ticked. S-028 sets `kind` on the curated items, after which this follows it.
+ */
+export function hasCheckbox(item: Placeable): boolean {
+  if (item.kind) return item.kind === "do";
+  return !(item.from === "setup" && has(WATCH_PHASE, item.phase.toLowerCase()));
+}
+
+/**
  * Drives depth (spec §4.4): room set-up is "standard" (the same for every case of its kind); a matched setup's own
  * items, the note, the attending's preferences and the resident's own items are "specific".
  */
@@ -177,7 +188,7 @@ export interface SectionGroup<T> {
   section: TodoSection;
   title: string;
   items: T[];
-  /** Items to tick (kind "do") and how many are ticked; "know" items are not counted. */
+  /** Items with a checkbox (`hasCheckbox`) and how many are ticked; the others are not counted. */
   done: number;
   total: number;
   /** The first unticked "do" item's text, shown on a collapsed section. */
@@ -195,7 +206,7 @@ export function groupBySection<T extends Placeable & { done: boolean }>(
   }
   return SECTION_ORDER.filter((s) => by.has(s)).map((s) => {
     const list = by.get(s)!;
-    const todo = list.filter((i) => kindFor(i) === "do");
+    const todo = list.filter((i) => hasCheckbox(i));
     return {
       section: s,
       title: SECTION_TITLE[s],
@@ -205,6 +216,21 @@ export function groupBySection<T extends Placeable & { done: boolean }>(
       next: todo.find((i) => !i.done)?.text,
     };
   });
+}
+
+/**
+ * Progress of a whole checklist: items to tick only. An item to keep in mind has no checkbox, so counting it would
+ * leave every checklist unfinished. `next` is the first item still to tick.
+ */
+export function checklistProgress<T extends Placeable & { done: boolean }>(
+  items: readonly T[],
+): { done: number; total: number; next?: T } {
+  const todo = items.filter((i) => hasCheckbox(i));
+  return {
+    done: todo.filter((i) => i.done).length,
+    total: todo.length,
+    next: todo.find((i) => !i.done),
+  };
 }
 
 export type Depth = "full" | "focused" | "minimal";

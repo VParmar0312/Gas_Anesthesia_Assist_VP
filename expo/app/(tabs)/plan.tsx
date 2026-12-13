@@ -1,3 +1,4 @@
+import { checklistProgress } from "../../content/caseSections";
 import React, { useState } from "react";
 import { Pressable, Text, View, useWindowDimensions } from "react-native";
 import { useRouter } from "expo-router";
@@ -44,9 +45,8 @@ function Preparations() {
       <Appear key={day}>
         <View style={{ gap: 8 }}>
           {rows.slice(0, shown).map((c) => {
-            const done = c.checklist.filter((i) => i.done).length;
+            const { done, total } = checklistProgress(c.checklist);
             const title = c.draft.procedure || "Case";
-            const total = c.checklist.length;
             const date = new Date(
               c.draft.date + "T12:00:00",
             ).toLocaleDateString(undefined, {

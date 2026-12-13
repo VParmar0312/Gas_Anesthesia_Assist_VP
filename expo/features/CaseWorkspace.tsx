@@ -12,7 +12,6 @@ import { useCurrentFilings } from "./filing/useCurrentFilings";
 import { caseMeasures, prefillFor } from "../content/caseSizing";
 import * as Clipboard from "expo-clipboard";
 import { boardAsa } from "../content/boardAsa";
-import { itemBasis } from "../content/caseBasis";
 import { caseCalculatorLinks, casePrep } from "../content/casePrep";
 import { planNote } from "../content/planNote";
 import {
@@ -31,14 +30,12 @@ import { useRouter } from "expo-router";
 import {
   AsyncButton,
   Button,
-  Check,
   Choice,
   Field,
   Heading,
   Notice,
   Txt,
 } from "../components/ui";
-import { Panel } from "../components/ui/clinical";
 import {
   acgmeCaseStore,
   attendingPrefsStore,
@@ -61,8 +58,6 @@ import {
   FIELD_WORDS,
   suggestedFields,
   owed,
-  removeCaseItem,
-  toggleCaseItem,
   undoable,
   undoEvent,
   GasCase,
@@ -73,9 +68,7 @@ import {
   type AttendingPrefs,
 } from "../content/attendingPrefs";
 import { staffNames } from "../content/acgme/quickLog";
-import { sectionStyle } from "../content/sectionStyle";
 import { describeFindings } from "../utils/deidentify";
-import { Highlighted, Legend } from "./CaseChecklist";
 import { ResultDetails } from "./ResultDetails";
 import { catalog } from "../content/catalog";
 import { AIRWAY_PLAN_SOURCE, airwayPlanChecklist } from "../content/airwayPlan";
@@ -90,6 +83,8 @@ import {
 } from "../content/caseNow";
 import { editCaseFields, saveToLog } from "../services/workspaceLog";
 import { LogFlow } from "./LogFlow";
+import { CaseSections } from "./CaseSections";
+import { checklistProgress } from "../content/caseSections";
 import type { FilingState } from "../content/acgme/filingStatus";
 import { logView } from "../content/onboarding";
 import { EntryRow } from "./Discovery";
@@ -139,8 +134,7 @@ export function CaseBody({
   const [note, setNote] = useState("");
   const [picking, setPicking] = useState(false);
   const save = (f: (x: GasCase) => GasCase) => saveCase(c.id, f);
-  const phases = [...new Set(c.checklist.map((i) => i.phase))];
-  const done = c.checklist.filter((i) => i.done).length;
+  const progress = checklistProgress(c.checklist);
   const attending = c.draft.attending.trim();
   const theirs = prefsFor(prefs, attending);
   const prefsOnCase =
@@ -208,69 +202,14 @@ export function CaseBody({
           }}
         />
       ) : null}
-      <Heading>{`Checklist (${done}/${c.checklist.length})`}</Heading>
-      {c.checklist.length ? (
-        <Legend titles={phases} />
-      ) : (
+      <Heading>{`Checklist (${progress.done}/${progress.total})`}</Heading>
+      {c.checklist.length ? null : (
         <Txt muted>
           No setup matched yet. Add a plan or a checklist below, or open a case
           setup in the library.
         </Txt>
       )}
-      {phases.map((ph) => {
-        const st = sectionStyle(ph);
-        return (
-          <Panel
-            key={ph}
-            title={ph}
-            subtitle={st.tag}
-            tone={st.tone}
-            icon={st.icon}
-          >
-            {c.checklist.map((it, k) => {
-              if (it.phase !== ph) return null;
-              // E-14: why the items below are here, printed once per run of items that share it.
-              const basis = itemBasis(c, it);
-              const prev = c.checklist
-                .slice(0, k)
-                .filter((x) => x.phase === ph)
-                .pop();
-              const showBasis = !prev || itemBasis(c, prev) !== basis;
-              return (
-                <React.Fragment key={k}>
-                  {showBasis ? (
-                    <Txt muted size={13}>
-                      {basis}
-                    </Txt>
-                  ) : null}
-                  <Check
-                    label={it.suggested ? `${it.text}, suggested` : it.text}
-                    labelNode={
-                      <Highlighted
-                        text={it.suggested ? `${it.text} · Suggested` : it.text}
-                        tone={st.tone}
-                      />
-                    }
-                    checked={it.done}
-                    onPress={() =>
-                      void save((x) => toggleCaseItem(x, k, new Date()))
-                    }
-                  />
-                  {it.source === "mine" ? (
-                    <Button
-                      subtle
-                      title={`Remove “${it.text.slice(0, 40)}”`}
-                      onPress={() =>
-                        void save((x) => removeCaseItem(x, k, new Date()))
-                      }
-                    />
-                  ) : null}
-                </React.Fragment>
-              );
-            })}
-          </Panel>
-        );
-      })}
+      <CaseSections c={c} save={save} />
       {c.setupIds.map((s) => (
         <React.Fragment key={s}>
           <ProcedurePrimer id={s} />

@@ -46,8 +46,8 @@ export const stageRole: Record<CaseStage, Role> = {
 };
 
 /** One spoken label for a section header: "Drugs, 3 of 7 done". */
-export function sectionLabel(title: string, done: number, total: number): string {
-  if (!total) return title;
+export function sectionLabel(title: string, done: number, total: number, know = 0): string {
+  if (!total) return know ? `${title}, ${know} to know` : title;
   return done >= total ? `${title}, all ${total} done` : `${title}, ${done} of ${total} done`;
 }
 

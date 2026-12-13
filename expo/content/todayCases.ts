@@ -3,6 +3,7 @@
  * the cases planned for today and tomorrow with checklist progress, "To finish" with the owed fields named in words,
  * and how many cases were logged this week. Pure functions over the stores; no clinical content.
  */
+import { checklistProgress } from "./caseSections";
 import { addDays } from "./serviceDay";
 import { AcgmeCase, caseProblems } from "./acgme/caseModel";
 import type { FilingState } from "./acgme/filingStatus";
@@ -36,8 +37,8 @@ export function upcoming(cases: GasCase[], today: string): UpcomingCase[] {
       id: c.id,
       date: c.draft.date,
       title: c.draft.procedure ?? "Case",
-      done: c.checklist.filter((i) => i.done).length,
-      total: c.checklist.length,
+      done: checklistProgress(c.checklist).done,
+      total: checklistProgress(c.checklist).total,
     }));
 }
 

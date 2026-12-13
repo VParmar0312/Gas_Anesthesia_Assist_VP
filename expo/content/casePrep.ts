@@ -4,6 +4,7 @@
  * the case can fill, what the ACGME log still needs), each marked done or not, from what is on the case now. Nothing
  * is added or guessed here; each line points at the section below it that does the work.
  */
+import { checklistProgress } from "./caseSections";
 import type { AttendingPrefs } from "./attendingPrefs";
 import { prefsFor } from "./attendingPrefs";
 import { caseRiskScores, caseToolExtras } from "./caseRisk";
@@ -62,9 +63,8 @@ const plural = (n: number, one: string, many = `${one}s`) =>
 
 export function casePrep(c: GasCase, prefs: AttendingPrefs[]): PrepLine[] {
   const out: PrepLine[] = [];
-  const n = c.checklist.length;
-  const done = c.checklist.filter((i) => i.done).length;
-  const next = c.checklist.find((i) => !i.done);
+  // S-004: items to keep in mind have no checkbox and are not counted (content/caseSections.ts).
+  const { done, total: n, next } = checklistProgress(c.checklist);
   out.push({
     id: "checklist",
     done: n > 0 && done === n,

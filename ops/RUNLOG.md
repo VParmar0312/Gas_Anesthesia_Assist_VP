@@ -33,7 +33,12 @@ measured (Today, case page and Log show two); the row waits only on the iPhone l
 "Ask about TAP block" is read as a block that was done). 1113 tests. Ledger 628/899. Then S-004, first step
 (no screen changed): `expo/content/caseSections.ts` places every to-do item in one of ten fixed sections, marks it do
 or know, and filters by depth; hand-labelled fixture of 200 + 50 items; agreement 92.5% / 96.5% on the tuning sample,
-80% / 86% held out (target 90% not met; row S-028). 1121 tests. Ledger 628/900. Next: S-004 second step, the page.
+80% / 86% held out (target 90% not met; row S-028). 1121 tests. Ledger 628/900. Step 2: the case page draws its checklist in
+those sections (`expo/features/CaseSections.tsx`): collapsed with progress and the next item, the first unfinished one
+open; Watch-for items have no checkbox and are not counted in progress (lap chole 20, not 24); a suggested item has
+Accept and Dismiss. Controls rendered on the lap chole case page 88 (packet 004’s figure) → 54. Review journey "Power user C" had
+been stopping since the S-026 fix without my noticing (the script exits 0 on STOP); fixed. 1123 tests. Next: S-004
+step 3 (tool row, depth control, stage switch, one primary action).
 
 **Run 132, Claude, 13 December UTC.** From 9b54c7a (= main); reviewed b5cdf27..9b54c7a (5 test lines rewrapped, none
 weakened). Z-02: built `ops/review-pack/` (README, INVENTORY, 151 screens and 2 contact sheets, FLOWS with timed

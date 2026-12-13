@@ -113,8 +113,9 @@ const JOURNEYS = {
     ["url", /case\/case-/],
     ["peek", /\d quick questions?|Ready to log/],
     ["mark", "log sheet open from the pasted note"],
+    // Runs after Power user A in the same storage, whose case gives this one its attending; the site is still
+    // typed, because no case has been logged yet. On a first-use device both are typed: 10 taps, 18 characters.
     ["tap", "Patient age band? 12 to <65 years"],
-    ["type", "Attending, as on your ACGME list", "Attending A"],
     ["type", "Site, as on your ACGME list", "Main OR"],
     ["tap", "Log case"],
     ["wait", 1200],

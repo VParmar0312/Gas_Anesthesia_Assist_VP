@@ -643,6 +643,23 @@ export function addPersonalItem(
 }
 
 /** W-05: a personal item can be taken off; items from an input go with that input's undo. */
+/**
+ * S-004 (D-51): the resident accepts a suggested item. It becomes an ordinary item of the same origin; nothing is
+ * ticked for them.
+ */
+export function acceptCaseItem(c: GasCase, index: number, now: Date): GasCase {
+  if (!c.checklist[index]?.suggested) return c;
+  return {
+    ...c,
+    checklist: c.checklist.map((i, k) => {
+      if (k !== index) return i;
+      const { suggested: _suggested, ...rest } = i;
+      return rest;
+    }),
+    updatedAt: iso(now),
+  };
+}
+
 export function removeCaseItem(c: GasCase, index: number, now: Date): GasCase {
   return {
     ...c,

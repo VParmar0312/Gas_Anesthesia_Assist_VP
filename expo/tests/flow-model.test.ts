@@ -55,6 +55,7 @@ test("packet 002: spoken labels carry the progress the rail only draws", () => {
   assert.equal(sectionLabel("Drugs", 3, 7), "Drugs, 3 of 7 done");
   assert.equal(sectionLabel("Drugs", 7, 7), "Drugs, all 7 done");
   assert.equal(sectionLabel("Drugs", 0, 0), "Drugs");
+  assert.equal(sectionLabel("Watch for", 0, 0, 4), "Watch for, 4 to know");
   assert.equal(
     caseCardLabel({ title: "Sample case", when: "tomorrow 7:30", done: 6, total: 24, owed: ["Patient age band"] }),
     "Sample case, tomorrow 7:30, 6 of 24 done, needs patient age band",

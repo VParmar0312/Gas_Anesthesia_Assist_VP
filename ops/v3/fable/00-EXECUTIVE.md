@@ -77,6 +77,7 @@ tags on every other open row, `python3 scripts/finish_line.py` (110 open rows in
 | (packet 005, S-005 in progress) | The case page's "Case done · log it" opens a log sheet: one-tap questions for owed ACGME fields, then the entry and one button. In-place field controls removed | tests → 1,110; Planner journey 11 taps with 2 fields owed → 15 taps with 0 owed; `/catalogue` axe 0, contrast 0 failures |
 | (packet 005, second step) | "Just log it" on the paste screen opens the new case on its log sheet; answer haptic | tests → 1,112; pasted note → logged in 10 taps, 18 characters, 0 owed (target 5 taps not met; needs the Capture sheet) |
 | (packet 004, S-004 step 1) | Pure placement rules for the case page: ten fixed sections, do or know, depth. No screen changed | tests → 1,121; agreement with hand labels 92.5% / 96.5% on the tuning sample, 80% / 86% held out (target 90%) |
+| (packet 004, S-004 step 2) | The case page draws its checklist in the fixed sections, collapsed with progress; Watch-for items have no checkbox; suggested items have Accept and Dismiss | tests → 1,123; controls rendered on the lap chole case page 88 → 54; above the fold unchanged (4 controls, 80 words, 2 primary) |
 
 After each commit: `npm run check` exit 0, mock ACGME e2e 17/17, `npx expo export --platform web` builds. Packet 001 changes one screen (the case page's
 finish section). No clinical value, dependency or native config changed. Ledger rows marked: Z-03 and Z-02b.

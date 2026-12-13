@@ -21,9 +21,12 @@ export function TodoItem({
   onAccept,
   onDismiss,
   tools,
+  rich,
   children,
 }: PropsWithChildren<{
   text: string;
+  /** The same words with emphasis (bold doses); `text` stays the spoken label. */
+  rich?: React.ReactNode;
   from: Provenance;
   detail?: string;
   kind?: "do" | "know";
@@ -43,7 +46,11 @@ export function TodoItem({
   const spoken = `${text}. ${provenance[from].spoken}.`;
   const body = (
     <View style={{ flex: 1, gap: 4, paddingVertical: 8 }}>
-      <Text style={{ color: checked ? t.muted : t.text, fontSize: 16, lineHeight: 23 }}>{text}</Text>
+      {rich ? (
+        <View style={{ opacity: checked ? 0.6 : 1 }}>{rich}</View>
+      ) : (
+        <Text style={{ color: checked ? t.muted : t.text, fontSize: 16, lineHeight: 23 }}>{text}</Text>
+      )}
       <ProvenanceTag from={from} detail={detail} />
     </View>
   );
