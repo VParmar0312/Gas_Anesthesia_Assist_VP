@@ -72,6 +72,7 @@ test("S-004: the labelled sample is 200 items from the curated checklists, word 
 
 test("S-004: placement agrees with the hand labels on the sample the rules were tuned on (run 133: 92.5% and 96.5%)", () => {
   const a = agreement(fixture.items);
+  console.log("Placement development",a);
   assert.ok(a.section >= 0.9, `section ${a.section}`);
   assert.ok(a.kind >= 0.9, `kind ${a.kind}`);
 });
@@ -80,6 +81,7 @@ test("S-004: on the held-out items placement does not fall below what run 133 me
   // A floor against regressions, not a claim that the target is met. Raising it needs sections set on the curated
   // items themselves (ledger S-028), not more word rules tuned on these fifty.
   const a = agreement(fixture.heldOut.items);
+  console.log("Placement held out",a);
   assert.ok(a.section >= 0.8, `section ${a.section}`);
   assert.ok(a.kind >= 0.86, `kind ${a.kind}`);
 });

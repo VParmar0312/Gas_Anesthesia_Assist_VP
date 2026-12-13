@@ -3,6 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   answerAsk,
+  removeCaseItem,
   applyCaseBuild,
   fromPlanned,
   isGasCases,
@@ -92,7 +93,14 @@ test("E-33b: plan items carry the Suggested marker and the resident's words", ()
 test("E-33b: nothing the case already holds is overwritten; age band and ASA differences become questions", () => {
   // D-33a: the board's ASA is a placeholder until the resident answers its question; answered here with the same value.
   const fromBoard = fromPlanned(planned, now);
-  const open = applyCaseBuild(fromBoard, build(), "plan", now, checklistFor, title);
+  const open = applyCaseBuild(
+    fromBoard,
+    build(),
+    "plan",
+    now,
+    checklistFor,
+    title,
+  );
   assert.ok(
     !open.questions.some((q) => q.field === "asa"),
     "the open board question already offers every ASA class",
@@ -192,4 +200,23 @@ test("E-33b: a setup already on the case is not added twice", () => {
     title,
   ).case;
   assert.equal(twice.checklist.length, once.checklist.length);
+});
+
+test("S-004: dismiss once on this case only, including after storage and a later build", () => {
+  const apply = (c: ReturnType<typeof fromPlanned>) =>
+    applyCaseBuild(c, build(), "plan", later, checklistFor, title).case;
+  const start = fromPlanned(planned, now);
+  const first = apply(start);
+  const index = first.checklist.findIndex((i) => i.suggested);
+  assert.ok(index >= 0);
+  const item = first.checklist[index];
+  const saved = JSON.parse(JSON.stringify(removeCaseItem(first, index, later)));
+  assert.ok(isGasCases([saved]));
+  assert.equal(isGasCases([{ ...saved, dismissedSuggestions: [42] }]), false);
+  assert.equal(
+    apply(saved).checklist.some((i) => i.text === item.text),
+    false,
+  );
+  assert.ok(apply(start).checklist.some((i) => i.text === item.text));
+  assert.ok(apply(saved).checklist.some((i) => i.suggested && !i.done));
 });

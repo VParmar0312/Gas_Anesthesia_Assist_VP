@@ -31,7 +31,7 @@ session `ops/prompts/PLUGIN-AUDIT.md` before the next build run; its findings be
 reviewed commit and next step. Run 134 on `codex/gas-v2-134` advances main with each pushed unit
 (D-33). See [audit record](audits/run-134.md) and [run log](RUNLOG.md).
 
-**Run 134.** The new Capture sheet covers a short start, note, dictated text and a board.
+**Run 134.** Reviewed through 0ec55f6, including the five routes in both themes. The new Capture sheet covers a short start, note, dictated text and a board.
 Use More options for detailed review and earlier board management. The case page still uses
 the run 133 sections, depth control and tool chips. The held-out section and kind targets and the
 tool targets were missed (S-028, S-030). S-002 needs the owner’s iPhone. Follow packet order

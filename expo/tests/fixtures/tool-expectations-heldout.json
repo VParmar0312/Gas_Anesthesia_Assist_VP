@@ -1,0 +1,13 @@
+{
+  "note": "Run 134, S-004. Eight fresh synthetic cases, one independent pass before scoring. Expectations for the row based on existing tool names and the triggers in 05 §5. UI evaluation only. Never tune against these labels.",
+  "cases": [
+    { "board": "0830 Hernia repair GA", "plan": "46 yo F, 65 kg, 164 cm. Nonsmoker, previous PONV.", "expect": ["body", "apfel"] },
+    { "board": "0900 Hip replacement spinal", "plan": "68 yo M, 82 kg, HTN, snores.", "expect": ["local-max", "stop-bang", "body"] },
+    { "board": "1200 Myringotomy GA", "plan": "3 yo M, 14 kg.", "expect": ["pediatric-setup"] },
+    { "board": "1000 Colectomy GA", "plan": "60 yo F, CAD, insulin-dependent DM, 90 kg. Nonsmoker.", "expect": ["rcri", "apfel", "body"] },
+    { "board": "1400 Ankle fixation nerve block", "plan": "39 yo M, 78 kg, popliteal nerve block.", "expect": ["local-max", "body"] },
+    { "board": "0715 Hysterectomy GA", "plan": "52 yo F, 66 kg. Prior PONV. Nonsmoker.", "expect": ["apfel", "body"] },
+    { "board": "1100 Appendectomy GA", "plan": "6 yo F, 20 kg.", "expect": ["pediatric-setup"] },
+    { "board": "0800 Lumbar fusion GA", "plan": "66 yo M, 106 kg, 174 cm. HTN and snoring.", "expect": ["stop-bang", "body"] }
+  ]
+}

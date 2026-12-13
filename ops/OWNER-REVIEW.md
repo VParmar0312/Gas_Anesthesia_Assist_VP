@@ -14,14 +14,14 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ---
 
-## Run 133 • The final review is written: five open questions, each with a default (FR1 answered), 13 December 2026 UTC
+## Run 134 • Case page and device checks • 13 December 2026 UTC
 
-Read `ops/v3/fable/00-EXECUTIVE.md` (one screen), then answer in chat. Full wording of each choice:
-`ops/v3/fable/09-MASTER-PLAN.md` §7. Nothing below is shown in the product.
+FR1–6 were resolved in D-59 and D-60.
 
-1. **GAS2-FR1: answered 13 Dec 2026, approved (D-59).** The ledger carries the result (Phase S; `[D-59: …]` tags;
-   `python3 scripts/finish_line.py`).
-2. **GAS2-FR2 to FR6: answered 13 Dec 2026, the defaults stand (D-60).**
+**GAS2-S004-2.** The SE budget allows seven controls. Back, Crisis, three stage choices and a pinned
+action leave one slot for tools and the checklist together. Keep the existing ranked tools directly
+accessible and report any overage (default), or group them under one Tools button and accept the extra
+tap. No budget has been raised. See S-004 and the run 134 measurements.
 
 Also: packet 016 (dose arithmetic for this patient) needs a clinician to review its weight-basis table before its
 flag is turned on; one supervised filing on the real ACGME site is still the main thing only you can arrange.

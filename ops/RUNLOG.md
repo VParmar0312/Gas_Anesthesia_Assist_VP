@@ -10,9 +10,9 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
 
 Started at 25ae661. Reviewed the previous handoff through that commit. No open owner feedback.
 S-002 waits on the phone. S-031 (e095e41) restored the board default checks after the log sheet
-move. S-022 (8e6f7e1) kept age bands in 36/36 development and 19/19 held-out texts. S-003 now
+move. S-022 (8e6f7e1) kept age bands in 36/36 development and 19/19 held-out texts. S-003 (0ec55f6) now
 routes all four inputs through Capture and keeps the extended workflows accessible. See
-[checks, decisions and failed attempts](audits/run-134.md). No clinical content or native changes.
+[checks, decisions and failed attempts](audits/run-134.md). No clinical content or native changes. Three-commit review through 0ec55f6 found two follow-ups, S-034 and S-035.
 
 **Run 133, Claude Fable, 13 December UTC.** From 9e19313 (= main); reviewed 9b54c7a..9e19313 (review pack and two
 scripts, no product code). Z-03, the final review, superseding `ops/prompts/FINAL-REVIEW.md` §3 with the owner's

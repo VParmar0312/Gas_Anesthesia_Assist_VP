@@ -14,6 +14,12 @@ import {
 } from "./acgme/caseModel";
 import { isAcgmeCases } from "./acgme/quickLog";
 import { parseBoardLine, planFromLines, PlannedCase } from "./acgme/board";
+import {
+  SECTION_ORDER,
+  type TodoKind,
+  type TodoSection,
+  type TodoTier,
+} from "./caseSections";
 import { CaseChecklist } from "./caseChecklists";
 import { MyChecklist } from "./myChecklists";
 import { AttendingPrefs } from "./attendingPrefs";
@@ -41,6 +47,12 @@ export type InputKind =
 export type ItemOrigin = "setup" | "attending" | "plan" | "mine";
 
 export interface CaseItem {
+  section?: TodoSection;
+  kind?: TodoKind;
+  tier?: TodoTier;
+  evidence?: string;
+  sourceIds?: string[];
+  tools?: string[];
   text: string;
   done: boolean;
   /** Where the item came from, so the screen can colour it and "what this added" can be undone. */
@@ -126,6 +138,8 @@ export interface BuildPending {
 }
 
 export interface GasCase {
+  /** Already de-identified suggestion keys scoped to this case, never a staff preference. */
+  dismissedSuggestions?: string[];
   id: string;
   createdAt: string;
   updatedAt: string;
@@ -315,6 +329,8 @@ function isBuildPending(p: unknown): p is BuildPending {
   );
 }
 
+const strings = (v: unknown) =>
+  Array.isArray(v) && v.every((x) => typeof x === "string");
 export function isGasCases(v: unknown): v is GasCase[] {
   return (
     Array.isArray(v) &&
@@ -350,6 +366,8 @@ export function isGasCases(v: unknown): v is GasCase[] {
         (c.builds === undefined ||
           (Array.isArray(c.builds) && c.builds.every(isBuildRecord))) &&
         (c.buildPending === undefined || isBuildPending(c.buildPending)) &&
+        (c.dismissedSuggestions === undefined ||
+          strings(c.dismissedSuggestions)) &&
         Array.isArray(c.checklist) &&
         c.checklist.every(
           (i: CaseItem) =>
@@ -357,6 +375,14 @@ export function isGasCases(v: unknown): v is GasCase[] {
             typeof i.text === "string" &&
             typeof i.done === "boolean" &&
             typeof i.phase === "string" &&
+            (i.section === undefined || SECTION_ORDER.includes(i.section)) &&
+            (i.kind === undefined || ["do", "know"].includes(i.kind)) &&
+            (i.tier === undefined ||
+              ["core", "standard", "specific"].includes(i.tier)) &&
+            (i.evidence === undefined || typeof i.evidence === "string") &&
+            (i.sourceIds === undefined || strings(i.sourceIds)) &&
+            (i.tools === undefined ||
+              (strings(i.tools) && i.tools.length <= 2)) &&
             (i.suggested === undefined || typeof i.suggested === "boolean") &&
             ["setup", "attending", "plan", "mine"].includes(i.from),
         ) &&
@@ -660,9 +686,23 @@ export function acceptCaseItem(c: GasCase, index: number, now: Date): GasCase {
   };
 }
 
+const suggestionKey = (text: string) =>
+  text.trim().toLowerCase().replace(/\s+/g, " ");
 export function removeCaseItem(c: GasCase, index: number, now: Date): GasCase {
+  const item = c.checklist[index];
+  if (!item) return c;
   return {
     ...c,
+    ...(item.suggested && !item.done
+      ? {
+          dismissedSuggestions: [
+            ...new Set([
+              ...(c.dismissedSuggestions ?? []),
+              suggestionKey(item.text),
+            ]),
+          ],
+        }
+      : {}),
     checklist: c.checklist.filter((_, k) => k !== index),
     updatedAt: iso(now),
   };
@@ -1083,13 +1123,15 @@ export function applyCaseBuild(
     const source = `suggested-${next.history.length}`;
     const r = addItems(
       next,
-      m.prepare.map((p) => ({
-        text: p.item,
-        from: "plan" as const,
-        phase: p.phase,
-        source,
-        suggested: true,
-      })),
+      m.prepare
+        .filter((p) => !c.dismissedSuggestions?.includes(suggestionKey(p.item)))
+        .map((p) => ({
+          text: p.item,
+          from: "plan" as const,
+          phase: p.phase,
+          source,
+          suggested: true,
+        })),
     );
     if (r.added) {
       next = event(

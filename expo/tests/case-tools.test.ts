@@ -141,6 +141,12 @@ test("S-004: against the hand-listed expectations the row does not fall below wh
     shownExpected += row.filter((r) => k.expect.includes(r)).length;
   }
   assert.equal(fx.cases.length, 8);
+  console.log("Tool development", {
+    expectedShown,
+    expected,
+    shownExpected,
+    shown,
+  });
   // Run 133: 17 of 22 expected tools shown, 17 of 21 shown tools expected. One labeller, no held-out set (S-030).
   assert.ok(
     expectedShown / expected >= 17 / 22,
@@ -162,4 +168,30 @@ test("S-004: the case page draws the row under the header, with All tools after 
   assert.match(row, /caseTools\(c\)/);
   assert.match(row, /All tools/);
   assert.match(row, /label=\{t\.title\}/);
+});
+
+test("S-004: report the untouched synthetic tool holdout separately from development", () => {
+  const read = (suffix: string) =>
+    JSON.parse(
+      fs.readFileSync(
+        path.join(__dirname, "fixtures/tool-expectations" + suffix + ".json"),
+        "utf8",
+      ),
+    ).cases as { board: string; plan: string; expect: string[] }[];
+  const cases = read("-heldout");
+  const training = read("");
+  assert.equal(cases.length, 8);
+  let hits = 0,
+    expected = 0,
+    shown = 0;
+  for (const c of cases) {
+    assert.ok(!training.some((t) => t.board === c.board || t.plan === c.plan));
+    const row = ids(mk(c.board, c.plan));
+    assert.ok(row.length <= TOOL_ROW_MAX);
+    assert.equal(new Set(row).size, row.length);
+    expected += c.expect.length;
+    hits += c.expect.filter((id) => row.includes(id)).length;
+    shown += row.length;
+  }
+  console.log("Tool holdout", { hits, expected, shown });
 });
