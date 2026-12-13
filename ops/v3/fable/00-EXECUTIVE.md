@@ -62,7 +62,8 @@ case (F06).
 Of 258 open rows: keep 72, rescope 10, merge 15, move 147 to 2.x or 3.0, cut 14. 2.0 ships after three stages:
 **the flow** (packets 001–010, 18 sessions), **it works on a phone** (013, 014, one supervised live filing, device
 performance; 4 sessions plus owner time), **trust and release** (case-builder score, tester sign-in, TestFlight, App
-Store). About 32 sessions in all. This needs the owner's approval (09 §7 question 1).
+Store). About 32 sessions in all. **Approved by the owner on 13 Dec 2026 (D-59) and applied:** ledger Phase S, `[D-59: …]`
+tags on every other open row, `python3 scripts/finish_line.py` (110 open rows in 2.0).
 
 ## What was built in Pass 10 (verified: ran the commands, read the output)
 
@@ -93,5 +94,5 @@ row to drop procedure-only asks from a pain case.
 ## Next
 
 1. Owner: read this page and `09-MASTER-PLAN.md` §7 (six questions, each with a default).
-2. One session runs `ops/prompts/V3-INTAKE.md` on `ops/v3/PLAN-INBOX/2026-12-13-claude-fable-master.md` (that is Z-04).
+2. The intake (Z-04) is done. Questions 2–6 are still open with their defaults.
 3. Build `BUILD-PACKETS/INDEX.md` in order. Packets 001 and 002 are built. Next: Claude 004 (case page) or 003 (Capture); Codex 009; Gemini 008.

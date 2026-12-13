@@ -1,5 +1,25 @@
 # Gas 3.0 roadmap
 
+**Second intake, 13 December 2026 (run 133, Z-04).** Plan F is [the final review's master plan](PLAN-INBOX/2026-12-13-claude-fable-master.md)
+(detail in [`fable/09-MASTER-PLAN.md`](fable/09-MASTER-PLAN.md)). The owner approved its 2.0 finish line (D-59); that work is ledger
+Phase S and is built first. The table below merges both plans for what follows 2.0. Where Plan C and Plan F agree, both are named:
+agreement between two models is evidence. Nothing in this table is approved yet; each approval is a new decision.
+
+| Order | Stage | Theme | Outcome | Size | Depends on | From | Approved |
+|---|---|---|---|---|---|---|---|
+| 0 | 2.0 | Finish 2.0 on one case flow; trust and release | Note → case in 3 taps; prepared case → logged in 2 taps + 1 per missing field; every tab root within its surface budget; one supervised live filing; TestFlight and App Store | L (about 32 sessions) | owner device and ACGME items | F T1, T2 | **Yes, D-59** |
+| 1 | 2.x | One identity for a case: repository, envelope, model task registry | 50-case replay with a failure after every write: 0 duplicate logs, 0 detached tasks | M–L | 2.0 shipped | F T3, C T1 (rank 1 below) | |
+| 2 | 2.x | Resident depth: attending card, patient-aware arithmetic, deficit guidance, hand-offs | A preference saved after case 1 appears on case 2; each deficit names what fills it | M | order 1; clinician review for the arithmetic | F T4 | |
+| 3 | 2.x | Accounts, encrypted store, sync | Restore 1,000 synthetic cases twice with identical hashes; zero cross-user reads | L | order 1; GAS2-FR2, GAS2-FR6 | F T5, C T3 (rank 4 below) | |
+| 4 | 3.0-1 | Gas outside the app and the atlas in the case | Case → scan in 2 taps and back; widget, share sheet, Live Activity, on-device dictation | L | order 1; P-06; GAS2-FR6 | F T6, C T4 and T2 (ranks 2, 3 below) | |
+| 5 | 3.0-2 | Learning from logged cases | See fable/09 §3.4 | L | 3.0-1 | F T7 | |
+| 6 | 3.0-3 | Shared knowledge and guideline watch | See fable/09 §3.5 | L | order 3 | F T7, C T5 (rank 5 below) | |
+| 7 | 3.0-4 | Program side | Zero cross-program reads or private fields in exports | L | 3.0-3 | F T7, C T5 | |
+
+Open ledger rows are tagged with their stage (`python3 scripts/finish_line.py`). The first pass follows unchanged.
+
+---
+
 First pass, 12 December 2026. D-58 sets the sequence. The approval column records a separate implementation decision. [Plan C](PLAN-INBOX/2026-12-12-codex-companion.md) is the only submission. [V2 baseline](STATE-OF-2.0.md) covers the V2 implementation through run 131.
 
 | Rank | Theme | Outcome | Size | Depends on | From | Approved |

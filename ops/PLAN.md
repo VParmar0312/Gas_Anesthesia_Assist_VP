@@ -66,6 +66,23 @@ Every table is in `ops/LEDGER.md` in full. Exit checks are what makes a phase do
 
 ## 5. Recommended build order
 
+**From 13 Dec 2026 (D-59) this order replaces the phase order below for all remaining work.** Source:
+`ops/v3/fable/08-V2-ROADMAP-REFACTOR.md` §3–4; rows: ledger Phase S; placement of every other open row: its `[D-59: …]` tag
+(`python3 scripts/finish_line.py --list`).
+
+1. **Stage 1, the flow:** Phase S packets in order, S-002 → S-003 → S-004 → S-005 → S-006 → S-007 → S-008 → S-009 → S-010
+   (packet files in `ops/v3/fable/BUILD-PACKETS/`). Two models may alternate; one holds the baton (D-58). S-008 and S-009 need
+   only S-002 and may be taken by a second model's turn out of order.
+2. **Between packets, when waiting on the owner:** 2.0 rows that need no device (case-builder score E-23a with GAS2-FR5, the C
+   close-out rows, V-D52 rulings, S-020 to S-025).
+3. **Stage 2, it works on a phone,** as soon as S-005 is on a TestFlight build: S-013, S-014, one supervised live filing (D-31,
+   D-22b, W-11), device performance (P-04, L-04).
+4. **Stage 3, trust and release:** tester sign-in and deletion, production workspace, TestFlight beta, App Store rows (L).
+5. **Then 2.x and 3.0** in the order of `ops/v3/ROADMAP.md`, each theme after its own approval.
+
+Rows tagged "Moved to …" or "Cut" are not built before the finish line without a new decision. The older order is kept below
+as history.
+
 **Current release track (D-58).** Use [the two-week TestFlight sequence](design/RELEASE-2.md) for device tests, visual direction, screenshot copy and release triage. Run 121 delivered the first Plan and logging changes. Continue the existing phases below alongside device feedback. The [3.0 inbox](v3/PLAN-INBOX/) keeps proposals separate until intake and approval.
 
 1. **B**: baseline (done), v1 content carried in (done), CI, tokens, IA, glove mode, voice, shell.
@@ -142,3 +159,4 @@ Every table is in `ops/LEDGER.md` in full. Exit checks are what makes a phase do
   phases M, N, V, R; ledger 478 rows.
 - 2026-11-28: Phase 0 written: parity matrix, ACGME rules, ADR-001/002/003, threat model, regulatory memo, feature
   mining (studio-hq), this plan and the full ledger (272 rows).
+- 2026-12-13 (run 133): §5 build order replaced by the D-59 finish line; Phase S added to the ledger.

@@ -12,20 +12,22 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | Nobody (run 133 ended after packets 001 and 002) |
+| Held by | Nobody (run 133 ended after the intake, Z-04) |
 | Updated | 2026-12-13 UTC, end of run 133 |
 | Branch | main (run 133 worked on claude/determined-maxwell-mh8via and fast-forwarded main) |
 | Last pushed commit | Fetch, then git log -1 origin/main (run 133's finish commit is the head of main). |
 | Last reviewed commit | 9e19313 (run 133 reviewed up to here; the next model reviews 9e19313..HEAD: ops/v3/fable/ documents, expo/content/logQuestions.ts, roles and orDim in expo/constants/theme.ts, packet 001 in features/CaseWorkspace.tsx and components/ui Field, expo/components/flow, content/flags.ts, scripts/surface-budget.js, review-pack.js --metrics-only, six test files) |
 | Starting checks | 1099/1099 tests, 17/17 mock e2e, web export builds. /catalogue: axe 0, small targets 0, contrast 0 under 4.5:1. node scripts/surface-budget.js expo/dist: 2 within budget, 11 over, 0 enforced (report-only). |
-| Row in hand | None. B-15 stays in progress (native check with Y-11b) |
-| Next step | Z-04: V3 intake with ops/prompts/V3-INTAKE.md on ops/v3/PLAN-INBOX/2026-12-13-claude-fable-master.md, then ops/v3/fable/BUILD-PACKETS/INDEX.md in order. Packets 001 and 002 are built; next to build is 003 (Capture sheet) or 004 (case page), both of which use expo/components/flow. |
+| Row in hand | None. Next row is S-002 (in progress), then S-003 or S-004 |
+| Next step | Build from ledger Phase S in the order of ops/PLAN.md §5 (D-59). Close S-002 (measure one primary action per rendered screen; iPhone look), then S-004 (case page) or S-003 (Capture); each packet file in ops/v3/fable/BUILD-PACKETS/ lists the only files to read. python3 scripts/finish_line.py --list shows the open 2.0 rows. |
 | Uncommitted intentions | None |
 | Owner items waiting | Signed build checks 281–283 and skipped 246–280. Confirm gas-dev prompt case-build-2026-12-12d. J-K33a, X-10, Y-16 and X-14 keep their defaults. |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 
 ## Hand-over note
 
+- Intake done (Z-04, D-59): every open row outside Phase S starts its notes with `[D-59: …]`. Do not build a row
+  tagged "Moved to" or "Cut" before the finish line. GAS2-FR2–6 are still open with defaults.
 - Packet 002 built: `expo/components/flow/` (9 components, `model.ts`), `expo/content/flags.ts` (read by nothing
   yet), `scripts/surface-budget.js` (add a route to ENFORCED when its packet lands). Icons are lucide, through
   `components/ui/icons.ts`; the SF Symbol names in 04 §2.6 do not apply. Not built from the packet: the static

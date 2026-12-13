@@ -14,15 +14,13 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ---
 
-## Run 133 • The final review is written: six questions, each with a default, 13 December 2026 UTC
+## Run 133 • The final review is written: five open questions, each with a default (FR1 answered), 13 December 2026 UTC
 
 Read `ops/v3/fable/00-EXECUTIVE.md` (one screen), then answer in chat. Full wording of each choice:
 `ops/v3/fable/09-MASTER-PLAN.md` §7. Nothing below is shown in the product.
 
-1. **GAS2-FR1 Approve the 2.0 finish line and the row moves** (`ops/v3/fable/08-V2-ROADMAP-REFACTOR.md`: of 258 open
-   rows keep 72, rescope 10, merge 15, move 147, cut 14). Choices: approve; approve with changes; keep the current
-   order. If nothing is decided: the intake session (Z-04) applies it; moved rows keep their ids, nothing is deleted.
-   Packets 001 and 002 do not depend on the answer.
+1. **GAS2-FR1: answered 13 Dec 2026, approved (D-59).** The ledger carries the result (Phase S; `[D-59: …]` tags;
+   `python3 scripts/finish_line.py`).
 2. **GAS2-FR2 Who gets suggestions on TestFlight.** Choices: email-code sign-in for testers; another route listed in
    09 §7. If nothing is decided: email-code sign-in.
 3. **GAS2-FR3 May Gas count its own use** (to rank tools and read the north-star metric). If nothing is decided:

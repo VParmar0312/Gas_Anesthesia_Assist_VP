@@ -1,5 +1,8 @@
 # 08 · Refactoring the V2 roadmap (proposal)
 
+**Approved by the owner on 13 Dec 2026 (D-59) and applied to the ledger by the intake the same day** (E-32 was placed in
+2.x with packet 012 rather than counted as a 2.0 merge). The text below is as proposed.
+
 **Row:** Z-03, Pass 8. **This is a proposal.** It does not edit `ops/LEDGER.md`; the intake session
 (`ops/prompts/V3-INTAKE.md`) applies it after the owner approves (09, question 1).
 **Source of the row list:** `ops/LEDGER.md` on 13 Dec 2026 at 9e19313, read by a script that lists every row whose

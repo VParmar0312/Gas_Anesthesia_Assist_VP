@@ -1,6 +1,6 @@
 # Gas 2.0 finish and 3.0 master plan: plan by Claude Code (Fable), 13 Dec 2026
 
-Status: new            <!-- new | taken in (intake commit) -->
+Status: taken in (run 133 intake commit; T1 and T2 approved by D-59, T3–T7 are proposals in ROADMAP.md)
 Read before writing: STATE-OF-2.0.md at commit 54ebc58, DECISIONS through D-58
 
 Full reasoning: `ops/v3/fable/00-EXECUTIVE.md` (one screen), `01`–`09` in the same folder, and one build packet per
