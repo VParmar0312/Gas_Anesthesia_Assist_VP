@@ -336,3 +336,42 @@ test("the structure check catches a changed form: a new age option and a renamed
     await changed.close();
   }
 });
+
+test("D-31h: a second case table, repeated heading or shifted cells cannot confirm a filing", async () => {
+  const replies: string[] = [];
+  const { page } = await session((s) => replies.push(s));
+  try {
+    await page.goto(mock.url + PATHS.list);
+    const c = synthetic(21, seeded(21));
+    const ctx = {
+      map: fieldMap,
+      c,
+      intended: intendedValues(c),
+      now: new Date(),
+      learned: {},
+      base: site(),
+    };
+    for (const problem of ["tables", "header", "shifted", "merged"]) {
+      await page.setContent(`<table><thead><tr><th>Case Number</th><th>Case ID</th><th>Case Date</th></tr></thead>
+      <tbody><tr><td>123</td><td>${c.caseId}</td><td>${c.date}</td></tr></tbody></table>`);
+      await page.evaluate((which) => {
+        const table = document.querySelector("table")!;
+        if (which === "tables") table.after(table.cloneNode(true));
+        if (which === "header") table.rows[0].cells[2].textContent = "Case ID";
+        if (which === "shifted") table.rows[1].deleteCell(2);
+        if (which === "merged") table.rows[1].cells[0].colSpan = 2;
+      }, problem);
+      await page.evaluate(buildListReadScript(fieldMap, site()));
+      const result = onTabMessage(
+        ctx,
+        { step: "submitted", caseDate: c.date },
+        replies.shift()!,
+      );
+      assert.equal(result.flow.step, "submitted", problem);
+      assert.match(result.flow.note ?? "", /complete case table/, problem);
+      assert.deepEqual(result.effects, []);
+    }
+  } finally {
+    await page.close();
+  }
+});

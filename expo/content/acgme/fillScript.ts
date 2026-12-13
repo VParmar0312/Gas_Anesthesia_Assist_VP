@@ -271,7 +271,13 @@ export function buildShowScript(label: string, site: FillSite): string {
 export type ListRow = { caseNumber: string; cells: Record<string, string> };
 export type ListMessage =
   | { type: "refused"; reason: "host" | "path" | "password-field" }
-  | { type: "list"; mapVersion: number; rows: ListRow[]; tableFound: boolean };
+  | {
+      type: "list";
+      mapVersion: number;
+      rows: ListRow[];
+      tableFound: boolean;
+      incomplete?: true;
+    };
 
 const LIST =
   String.raw`
@@ -287,23 +293,31 @@ const LIST =
   if (document.querySelector('input[type="password"]')) return post({ type: "refused", reason: "password-field" });
   var norm = function (s) { return (s || "").replace(/\s+/g, " ").trim(); };
   var tables = document.querySelectorAll("table");
+  var result = { type: "list", mapVersion: mapVersion, rows: [], tableFound: false };
   for (var t = 0; t < tables.length; t++) {
     var heads = Array.prototype.map.call(tables[t].querySelectorAll("thead th, tr:first-child th"), function (h) {
       return norm(h.textContent);
     });
     var numberAt = heads.indexOf(cols.caseNumberColumn);
     if (numberAt < 0 || heads.indexOf(cols.caseIdColumn) < 0) continue;
-    var rows = [];
+    if (result.tableFound || [cols.caseNumberColumn, cols.caseIdColumn, cols.dateColumn].some(function (name) {
+      return name && heads.indexOf(name) !== heads.lastIndexOf(name);
+    })) return post({ type: "list", mapVersion: mapVersion, rows: [], tableFound: true, incomplete: true });
+    result.tableFound = true;
     Array.prototype.forEach.call(tables[t].querySelectorAll("tbody tr"), function (tr) {
       var cells = Array.prototype.map.call(tr.querySelectorAll("td"), function (td) { return norm(td.textContent); });
       if (!cells.length) return;
+      if (cells.length !== heads.length || tr.querySelector("td[colspan]:not([colspan='1']), td[rowspan]:not([rowspan='1'])")) {
+        result.incomplete = true;
+        return;
+      }
       var byHead = {};
       heads.forEach(function (h, i) { byHead[h] = cells[i] || ""; });
-      rows.push({ caseNumber: cells[numberAt] || "", cells: byHead });
+      result.rows.push({ caseNumber: cells[numberAt] || "", cells: byHead });
     });
-    return post({ type: "list", mapVersion: mapVersion, rows: rows, tableFound: true });
   }
-  post({ type: "list", mapVersion: mapVersion, rows: [], tableFound: false });
+  if (result.incomplete) result.rows = [];
+  post(result);
 })`;
 
 /** D-25: the script that reads the resident's case list after Submit. Read only; same guards as the fill. */
@@ -311,7 +325,7 @@ export function buildListReadScript(map: FieldMap, site: FillSite): string {
   return `${LIST}(${JSON.stringify(map.list)}, ${JSON.stringify(site.listPaths ?? [])}, ${map.version}, ${whereArg(site)});\ntrue;`;
 }
 
-/** Parse a list message strictly; rows with anything but strings are dropped. */
+/** Parse a list message strictly; report dropped rows so they cannot hide a duplicate. */
 export function parseListMessage(data: string): ListMessage | null {
   try {
     const m = JSON.parse(data);
@@ -333,6 +347,8 @@ export function parseListMessage(data: string): ListMessage | null {
           !!r &&
           typeof (r as ListRow).caseNumber === "string" &&
           !!(r as ListRow).cells &&
+          typeof (r as ListRow).cells === "object" &&
+          !Array.isArray((r as ListRow).cells) &&
           Object.values((r as ListRow).cells).every(
             (v) => typeof v === "string",
           ),
@@ -342,6 +358,9 @@ export function parseListMessage(data: string): ListMessage | null {
         mapVersion: m.mapVersion,
         rows,
         tableFound: m.tableFound,
+        ...(m.incomplete || rows.length !== m.rows.length
+          ? { incomplete: true as const }
+          : {}),
       };
     }
   } catch {

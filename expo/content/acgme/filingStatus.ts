@@ -107,26 +107,37 @@ export function fingerprint(intended: Intended[]): string {
   return h.toString(16).padStart(8, "0");
 }
 
-/**
- * Find a submitted case on the list: the row whose Case ID column is exactly the Gas label; when the list shows a
- * date, it must be a valid US or ISO date and agree too. Returns the ACGME case number, or null. Two rows with the same label and no
- * way to tell them apart return null (the resident resolves it; reconciliation, D-28).
- */
+/** Only distinct, valid dates can separate duplicate labels. A missing
+ * date is acceptable on a single match. A number must identify one row
+ * across the entire visible list, including entries with other labels. */
 export function findOnList(
   caseId: string,
   date: string,
   rows: ListRow[],
   map: FieldMap,
 ): string | null {
-  const hits = rows.filter((r) => {
-    if (r.cells[map.list.caseIdColumn] !== caseId || !r.caseNumber.trim())
-      return false;
-    const shown = map.list.dateColumn
-      ? r.cells[map.list.dateColumn]
-      : undefined;
-    return !shown?.trim() || listDate(shown) === date;
-  });
-  return hits.length === 1 ? hits[0].caseNumber : null;
+  const { caseIdColumn, dateColumn, caseNumberColumn } = map.list;
+  const candidates = rows.filter((row) => row.cells[caseIdColumn] === caseId);
+  let number: string | undefined;
+  for (const row of candidates) {
+    const shown = dateColumn ? row.cells[dateColumn]?.trim() : undefined;
+    if (shown) {
+      const day = listDate(shown);
+      if (!day) return null;
+      if (day !== date) continue;
+    } else if (candidates.length !== 1) return null;
+    if (number || !row.caseNumber.trim()) return null;
+    number = row.caseNumber.trim();
+  }
+  if (!number) return null;
+  let matches = 0;
+  for (const row of rows) {
+    const key = row.caseNumber.trim();
+    const printed = row.cells[caseNumberColumn]?.trim();
+    if (printed !== undefined && printed !== key) return null;
+    if (key === number) matches++;
+  }
+  return matches === 1 ? number : null;
 }
 
 export function isFilingStates(

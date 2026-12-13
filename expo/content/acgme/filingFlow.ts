@@ -146,6 +146,12 @@ export function onTabMessage(ctx: FlowContext, flow: Flow, data: string) {
         note: "Open your ACGME case list to confirm this submission.",
       });
     if (list.mapVersion !== ctx.map.version) return out(flow);
+    if (list.incomplete)
+      return out({
+        step: "submitted",
+        caseDate: flow.caseDate,
+        note: "Gas could not read one complete case table. Check your ACGME list before continuing. Do not submit again.",
+      });
     if (!list.tableFound)
       return out({
         step: "submitted",
@@ -292,7 +298,11 @@ export function onTabMessage(ctx: FlowContext, flow: Flow, data: string) {
         }
       : {
           ...flowNext,
-          note: `${ctx.c.caseId} is not on this list yet. Wait a moment, then tap Check again.`,
+          note: list.rows.some(
+            (row) => row.cells[ctx.map.list.caseIdColumn] === ctx.c.caseId,
+          )
+            ? `Gas could not verify a single entry for ${ctx.c.caseId}. Check the date and case number on ACGME. Do not submit again.`
+            : `${ctx.c.caseId} is not on this list yet. Wait a moment, then tap Check again.`,
         };
     return out(flowNext, effects);
   }

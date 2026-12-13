@@ -18,8 +18,8 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Last pushed commit | git log -1 origin/codex/gas-v2-131 |
 | Last reviewed commit | b5cdf27 (Claude run 128). Codex continuing from 2c7c0a1. |
 | Starting checks | 1061/1061 tests, 15/15 mock browser tests, 8/8 helper tests, audit 9 moderate in cloud |
-| Row in hand | D-31g wired the durable tap into filing and history. Mock restart passed. |
-| Next step | D-31h check conflicting case numbers and incomplete list evidence. |
+| Row in hand | D-31h tested conflicting list evidence and malformed tables. No live submissions. |
+| Next step | Full clean verification, handoff, studio update and fast-forward. B-15 and Y-11b on iPhone next. |
 | Uncommitted intentions | none |
 | Owner items waiting | Signed build checks 276–280 plus 246–275 if skipped. Verify gas-dev prompt case-build-2026-12-12d. J-K33a, X-10, Y-16 and X-14 retain their defaults. |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |

@@ -195,6 +195,7 @@ test("list messages and stored states are validated strictly", () => {
     mapVersion: 1,
     tableFound: true,
     rows: [{ caseNumber: "M-1", cells: { a: "b" } }],
+    incomplete: true,
   });
   assert.ok(
     isFilingStates({

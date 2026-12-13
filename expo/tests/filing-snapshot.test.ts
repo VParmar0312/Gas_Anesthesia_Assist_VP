@@ -102,3 +102,52 @@ test("D-31e: only the reviewed card can supply the submission receipt", () => {
   assert.equal(effect.event.fingerprint, fingerprint(intended));
   assert.equal(read(sent.flow, edited.date).flow.step, "submitted");
 });
+
+test("D-31h: do not confirm from reused numbers, incomplete lists or unresolved labels", () => {
+  const sent = onTabMessage(ctx, card, ack).flow;
+  const row = (caseNumber: string, day = c.date, id = c.caseId) => ({
+    caseNumber,
+    cells: { "Case Number": caseNumber, "Case ID": id, "Case Date": day },
+  });
+  const good = row("123");
+  const check = (...rows: unknown[]) =>
+    onTabMessage(
+      after,
+      sent,
+      JSON.stringify({
+        type: "list",
+        mapVersion: 1,
+        tableFound: true,
+        rows,
+      }),
+    );
+  for (const other of [
+    row(" 123 ", edited.date, "G-7K3Q8"),
+    row("124", ""),
+    row("124", "2/31/2027"),
+    row("124", "3/4/2027"),
+    row(""),
+    { caseNumber: 123, cells: good.cells },
+    { caseNumber: "124", cells: [] },
+    { caseNumber: "124", cells: "missing" },
+    { ...row("124", edited.date), caseNumber: "128" },
+  ]) {
+    for (const result of [check(good, other), check(other, good)]) {
+      assert.equal(result.flow.step, "submitted");
+      assert.equal(result.flow.caseDate, c.date);
+      assert.match(result.flow.note ?? "", /Do not submit again/);
+      for (const effect of result.effects)
+        assert.ok(
+          effect.type === "filing" &&
+            effect.event.type === "listRead" &&
+            !effect.event.found,
+        );
+    }
+  }
+  assert.equal(check({ ...good, caseNumber: "999" }).flow.step, "submitted");
+  assert.equal(
+    check(good, row("124", edited.date)).flow.acgmeCaseNumber,
+    "123",
+  );
+  assert.match(check().flow.note ?? "", /not on this list/);
+});
