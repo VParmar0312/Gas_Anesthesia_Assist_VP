@@ -55,6 +55,7 @@ import {
   confirmDraft,
   defaultsFrom,
   draftFromCase,
+  repeatSource,
   requiredStatus,
   draftFromTemplate,
   templateById,
@@ -155,7 +156,7 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
   const consuming = useRef(false);
   useFocusEffect(
     useCallback(() => {
-      if (repeat !== "last" && !template) {
+      if (!repeat && !template) {
         consuming.current = false;
         return;
       }
@@ -165,11 +166,12 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
       // A crisis round trip or a second shortcut must never replace edits.
       if (draft || writing.current || error) return;
       const t = templateById(own.data, template);
+      const source = repeatSource(repeat, cases);
       const date = localDate();
       const next = t
         ? draftFromTemplate(t, defaultsFrom(cases, date))
-        : repeat === "last" && last
-          ? draftFromCase(last, date)
+        : source
+          ? draftFromCase(source, date)
           : null;
       if (next) {
         setEditing(null);
@@ -181,7 +183,6 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
       cases,
       draft,
       error,
-      last,
       loaded,
       own.data,
       own.loaded,

@@ -61,3 +61,15 @@ test("S-052: every swipe action on a case item has a tap twin on the same screen
   // suggested items are accepted or dismissed, never swiped
   assert.match(src, /enabled=\{it\.provenance !== "suggested"/);
 });
+
+test("Y-11c: a Log history row swipes to Repeat and Delete, and both are buttons on the row (B-10)", () => {
+  const src = read("features", "CaseList.tsx");
+  assert.match(src, /<SwipeRow/);
+  assert.match(src, /label: "Repeat", onAction: \(\) => repeat\(c\)/);
+  assert.match(
+    src,
+    /label: "Delete",\s*onAction: \(\) => void remove\(c\)\.catch\(failed\)/,
+  );
+  assert.match(src, /title=\{`Repeat \$\{c\.caseId\}`\}/);
+  assert.match(src, /title=\{`Delete \$\{c\.caseId\}`\}/);
+});

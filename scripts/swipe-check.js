@@ -2,7 +2,8 @@
 // Y-11c / S-052: swipe rows on the web export, with touch input as an iPhone sends it (Chrome DevTools touch events).
 // Checks: on /catalogue a swipe right and a swipe left each run their action and a swipe does not tick the item; on a
 // synthetic case ("Lap chole, 80 kg, 175 cm") a swipe right opens the item's edit and a swipe left deletes it with
-// Undo, and Undo brings it back. A desktop mouse drag selects text in the web preview instead and is not checked.
+// Undo, and Undo brings it back; on a Log history row (Y-11c) a swipe left moves the case to the trash with Undo and
+// a swipe right opens the quick log with the case copied. A desktop mouse drag selects text in the web preview instead and is not checked.
 // Usage: node scripts/swipe-check.js expo/dist   (exits 1 when a check fails)
 const http = require("http");
 const fs = require("fs");
@@ -98,6 +99,34 @@ server.listen(0, async () => {
     }
     const back = await page.getByRole("checkbox", { name }).count();
     check("case: Undo puts the item back", back === 1, back);
+    // Y-11c: a Log history row. Log one synthetic case from a template, then swipe its row.
+    await page.goto(base + "/log", { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: "Labor epidural" }).filter({ visible: true }).first().click();
+    await page.getByLabel("Site (as on your ACGME list)").fill("Main OR");
+    await page.getByLabel("Attending (as on your ACGME list)").fill("Attending A");
+    await page.getByRole("button", { name: "Save case", exact: true }).click();
+    await page.getByText(/^Saved G-/).first().waitFor({ timeout: 8000 });
+    const id = (await page.getByText(/^Saved G-/).first().textContent()).match(/G-[\w-]+/)[0];
+    await page.goto(base + "/log", { waitUntil: "networkidle" });
+    await page.waitForTimeout(1500);
+    await page.getByRole("button", { name: /Your cases \(/ }).first().click();
+    await page.waitForTimeout(500);
+    const row = page.getByText(new RegExp(`· ${id}`)).filter({ visible: true }).first();
+    await row.scrollIntoViewIfNeeded();
+    await swipe(row, -200);
+    const trashed = await page.getByText(`Moved ${id} to the trash (kept 30 days).`).count();
+    check("log: swipe left moves the case to the trash with Undo", trashed === 1, trashed);
+    if (trashed) {
+      await page.getByRole("button", { name: "Undo", exact: true }).first().click();
+      await page.waitForTimeout(800);
+    }
+    const restored = await page.getByText(new RegExp(`· ${id}`)).filter({ visible: true }).count();
+    check("log: Undo puts the case back", restored === 1, restored);
+    const row2 = page.getByText(new RegExp(`· ${id}`)).filter({ visible: true }).first();
+    await row2.scrollIntoViewIfNeeded();
+    await swipe(row2, 200);
+    const sheet = await page.getByRole("button", { name: "Save case", exact: true }).filter({ visible: true }).count();
+    check("log: swipe right opens a new case copied from this one", sheet === 1, sheet);
     check("no page errors", errors.length === 0, errors.join("; ").slice(0, 200));
   } finally {
     await browser.close();

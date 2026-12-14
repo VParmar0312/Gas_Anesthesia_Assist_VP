@@ -22,6 +22,7 @@ import { deleteLogged, restoreLogged } from "../services/logTrash";
 import type { AcgmeCase } from "../content/acgme/caseModel";
 import type { Trashed } from "../content/acgme/trash";
 import { summary } from "./QuickLog";
+import { SwipeRow } from "../components/flow";
 
 /** `acgme` false (a student, B-18a): no filing buttons; the cases stay a personal log. */
 export default function CaseList({ acgme = true }: { acgme?: boolean }) {
@@ -52,6 +53,9 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
       void trashStore.update((v) => purgeTrash(v, new Date())).catch(failed);
   }, [trash.loaded, trash.data]);
 
+  // Y-11c: the quick log opens with this case copied to today (as Repeat last does for the newest case).
+  const repeat = (c: AcgmeCase) =>
+    router.push({ pathname: "/(tabs)/log", params: { repeat: c.caseId } });
   const remove = async (selected: AcgmeCase) => {
     setFailure("");
     const entry = await deleteLogged(
@@ -104,72 +108,88 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
           </Txt>
         )}
         {newest.slice(0, shown).map((c) => (
-          <Card key={c.caseId}>
-            <Txt
-              bold
-            >{`${c.date} · ${c.caseId}${(c.reconcile ?? []).length ? " · to confirm" : ""}`}</Txt>
-            <Txt>{summary(c)}</Txt>
-            {((c.tags ?? []).length > 0 ||
-              (c.complications ?? []).length > 0) && (
-              <Txt muted size={13}>
-                {[...(c.tags ?? []), ...(c.complications ?? [])].join(" · ")}
-              </Txt>
-            )}
-            <Txt
-              muted
-            >{`${c.site || "Site not set"} · ${c.attending || "Attending not set"}`}</Txt>
-            {(() => {
-              const st = filing.data[c.caseId]?.status;
-              if (!acgme) return null;
-              if (!available) return null;
-              if (st === "changed")
-                return (
-                  <Txt muted>
-                    Changed since filing. Review the existing entry on ACGME.
-                  </Txt>
-                );
-              if (st === "filed")
-                return (
-                  <Txt muted size={13}>
-                    Filed on ACGME
-                  </Txt>
-                );
-              const preparation = reviews.get(c.caseId);
-              if (st !== "submitted" && preparation)
+          // Y-11c: swipe right repeats the case, swipe left moves it to the trash with Undo; both are buttons below.
+          <SwipeRow
+            key={c.caseId}
+            right={{ label: "Repeat", onAction: () => repeat(c) }}
+            left={{
+              label: "Delete",
+              onAction: () => void remove(c).catch(failed),
+            }}
+          >
+            <Card>
+              <Txt
+                bold
+              >{`${c.date} · ${c.caseId}${(c.reconcile ?? []).length ? " · to confirm" : ""}`}</Txt>
+              <Txt>{summary(c)}</Txt>
+              {((c.tags ?? []).length > 0 ||
+                (c.complications ?? []).length > 0) && (
+                <Txt muted size={13}>
+                  {[...(c.tags ?? []), ...(c.complications ?? [])].join(" · ")}
+                </Txt>
+              )}
+              <Txt
+                muted
+              >{`${c.site || "Site not set"} · ${c.attending || "Attending not set"}`}</Txt>
+              {(() => {
+                const st = filing.data[c.caseId]?.status;
+                if (!acgme) return null;
+                if (!available) return null;
+                if (st === "changed")
+                  return (
+                    <Txt muted>
+                      Changed since filing. Review the existing entry on ACGME.
+                    </Txt>
+                  );
+                if (st === "filed")
+                  return (
+                    <Txt muted size={13}>
+                      Filed on ACGME
+                    </Txt>
+                  );
+                const preparation = reviews.get(c.caseId);
+                if (st !== "submitted" && preparation)
+                  return (
+                    <Button
+                      title={`Finish ${c.caseId} in preparation`}
+                      onPress={() => router.push(`/case/${preparation}`)}
+                    />
+                  );
+                if (st !== "submitted" && c.reconcile?.length)
+                  return (
+                    <Txt muted>
+                      Review this case under To confirm before filing.
+                    </Txt>
+                  );
                 return (
                   <Button
-                    title={`Finish ${c.caseId} in preparation`}
-                    onPress={() => router.push(`/case/${preparation}`)}
+                    title={
+                      st === "submitted"
+                        ? `Confirm ${c.caseId} on ACGME`
+                        : `File ${c.caseId} to ACGME`
+                    }
+                    label={
+                      st !== "submitted" && caseProblems(c).length
+                        ? `File ${c.caseId} to ACGME; still missing ${caseProblems(c).length} field(s)`
+                        : undefined
+                    }
+                    onPress={() => router.push(`/file/${c.caseId}`)}
                   />
                 );
-              if (st !== "submitted" && c.reconcile?.length)
-                return (
-                  <Txt muted>
-                    Review this case under To confirm before filing.
-                  </Txt>
-                );
-              return (
-                <Button
-                  title={
-                    st === "submitted"
-                      ? `Confirm ${c.caseId} on ACGME`
-                      : `File ${c.caseId} to ACGME`
-                  }
-                  label={
-                    st !== "submitted" && caseProblems(c).length
-                      ? `File ${c.caseId} to ACGME; still missing ${caseProblems(c).length} field(s)`
-                      : undefined
-                  }
-                  onPress={() => router.push(`/file/${c.caseId}`)}
-                />
-              );
-            })()}
-            <Button
-              title={`Delete ${c.caseId}`}
-              subtle
-              onPress={() => void remove(c).catch(failed)}
-            />
-          </Card>
+              })()}
+              <Button
+                title={`Repeat ${c.caseId}`}
+                label={`Log a new case like ${c.caseId}`}
+                subtle
+                onPress={() => repeat(c)}
+              />
+              <Button
+                title={`Delete ${c.caseId}`}
+                subtle
+                onPress={() => void remove(c).catch(failed)}
+              />
+            </Card>
+          </SwipeRow>
         ))}
         {newest.length > shown && (
           <Button
