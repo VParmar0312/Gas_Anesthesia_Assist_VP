@@ -405,6 +405,9 @@ export default function BlockImages({ set }: { set: BlockImageSet }) {
           tone="teal"
           icon="layers"
         >
+          {/* S-008 (packet 008: image first): the area photo leads; the Side choice sits above the probe and scan
+              images it matters most for, and still mirrors every image on the page. */}
+          <Strip title="Area of anesthesia" photos={set.area} />
           <Choice
             label="Side"
             value={side}
@@ -416,7 +419,6 @@ export default function BlockImages({ set }: { set: BlockImageSet }) {
               {MIRROR_NOTE}
             </Txt>
           )}
-          <Strip title="Area of anesthesia" photos={set.area} />
           <Strip title="Patient and probe position" photos={set.probe} />
           {set.scans.map((s) => (
             <Scan key={s.labeled} scan={s} />

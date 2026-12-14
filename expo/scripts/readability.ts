@@ -2,6 +2,8 @@
 import {
   gradeReport,
   readabilityReport,
+  TIER_BUDGETS,
+  tierReport,
   toolViewBlocks,
   WORD_LIMIT,
 } from "../content/readability";
@@ -21,6 +23,21 @@ for (const [k, v] of Object.entries(r.byKind))
 // Y-05: Flesch-Kincaid grade (pooled text, then the median block); clinical words read high, so watch the trend.
 for (const [k, v] of Object.entries(gradeReport(blocks)))
   console.log(`  grade level ${k}: ${v.grade} (median block ${v.median})`);
+// S-008: the three-tier budgets (ops/v3/fable/03-VISION-AND-IA.md §5), counted per page; report only.
+const t = tierReport();
+const B = TIER_BUDGETS;
+console.log(
+  `S-008 tiers on ${t.pages} pages: ${t.pagesOverAny} pages over at least one budget`,
+);
+console.log(
+  `  tier 1 glance (summary ≤ ${B.glanceWords} words, ≤ ${B.glanceNumbers} numbers): ${t.glance.over} over (${t.glance.overWords} on words, ${t.glance.overNumbers} on numbers)`,
+);
+console.log(
+  `  tier 2 working (≤ ${B.bullets} bullets, ≤ ${B.bulletWords} words each, ≤ ${B.sectionWords} words a section): ${t.working.over} of ${t.working.sections} sections over (${t.working.overBullets} on bullets, ${t.working.overSectionWords} on section words); ${t.working.overBulletWords} of ${t.working.bullets} bullets over ${B.bulletWords} words`,
+);
+console.log(
+  `  tier 3 deep (paragraphs ≤ ${B.paragraphWords} words): ${t.deep.over} of ${t.deep.paragraphs} over`,
+);
 console.log(`Longest ${top}:`);
 for (const b of [...blocks].sort((a, b) => b.words - a.words).slice(0, top))
   console.log(`  ${b.words} words · ${b.page} · ${b.kind} · ${b.label}`);

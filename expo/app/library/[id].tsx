@@ -33,7 +33,7 @@ import type { Tone, TypeSize } from "../../constants/theme";
 import { sectionStyle } from "../../content/sectionStyle";
 import { View } from "react-native";
 import { asPoint, bodyLines, keyPoints } from "../../content/bodyLines";
-import { EntryNoteCard } from "../../features/EntryNote";
+import { EntryNoteCard, NoteIcon } from "../../features/EntryNote";
 import { FavoriteIcon } from "../../features/FavoriteIcon";
 
 /**
@@ -108,7 +108,12 @@ export default function Detail() {
       title={entry.title}
       subtitle={points ? undefined : entry.summary}
       back
-      actions={checklist ? undefined : <FavoriteIcon id={entry.id} />}
+      actions={
+        <>
+          <NoteIcon entryId={entry.id} />
+          {checklist ? null : <FavoriteIcon id={entry.id} />}
+        </>
+      }
     >
       {points && (
         <Panel title="Key points" tone="blue">
@@ -123,13 +128,14 @@ export default function Detail() {
       <EntryNoteCard key={`note-${entry.id}`} entryId={entry.id} />
       {/* M-11: setup pages offer Quick (summary, checklist, tools) and In-depth (sources and every Jaffe section);
           Y-03: every library page uses the same name and words. */}
+      {/* S-008 (packet 008): block pages open on the image, credit line included (D-10). */}
+      {images && <BlockImages set={images} />}
       <Choice
         label="View"
         value={mode === "learn" ? "In-depth" : "Quick"}
         options={["Quick", "In-depth"]}
         onChange={(v) => setMode(v === "In-depth" ? "learn" : "quick")}
       />
-      {images && <BlockImages set={images} />}
       {sheet && (
         <Panel title="At a glance" tone="blue">
           {sheet.rows.map((r) => (

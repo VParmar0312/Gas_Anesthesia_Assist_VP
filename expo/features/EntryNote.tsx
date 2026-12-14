@@ -2,7 +2,8 @@
  * B-31: "Your note" on a Library page. Read mode shows the note; Edit opens a field. Saving runs the on-device
  * de-identifier (content/entryNotes.ts) and says what it replaced, before the save, as the quick log does.
  */
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { Pressable } from "react-native";
 import {
   AsyncButton,
   Button,
@@ -10,7 +11,9 @@ import {
   Field,
   Notice,
   Txt,
+  useTheme,
 } from "../components/ui";
+import { NotebookPen } from "../components/ui/icons";
 import {
   acgmeCaseStore,
   attendingPrefsStore,
@@ -24,6 +27,45 @@ import { cleanNote, MAX_NOTE, setNote } from "../content/entryNotes";
 import { useLock } from "./AppLock";
 import { describeFindings } from "../utils/deidentify";
 
+/**
+ * S-008 (packet 008: "header icons for favourite and note, no full-width buttons"): the header's note icon opens the
+ * card's editor on the same page. A tiny listener set rather than lifted state, so the card keeps its own draft.
+ */
+const openers = new Set<(entryId: string) => void>();
+export function openEntryNote(entryId: string) {
+  openers.forEach((open) => open(entryId));
+}
+
+export function NoteIcon({ entryId }: { entryId: string }) {
+  const t = useTheme();
+  const { data: notes, loaded, error } = useStore(entryNoteStore);
+  const { locked } = useLock();
+  if (locked || !loaded || error) return null;
+  const has = notes.some((n) => n.entryId === entryId);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={has ? "Edit note" : "Add a note"}
+      accessibilityHint="Your own note on this page, kept on this phone and found by Library search."
+      hitSlop={4}
+      onPress={() => openEntryNote(entryId)}
+      style={({ pressed }) => ({
+        minWidth: 44,
+        minHeight: 44,
+        alignItems: "center",
+        justifyContent: "center",
+        opacity: pressed ? 0.6 : 1,
+      })}
+    >
+      <NotebookPen
+        size={22}
+        color={has ? t.warning : t.muted}
+        strokeWidth={2}
+      />
+    </Pressable>
+  );
+}
+
 export function EntryNoteCard({ entryId }: { entryId: string }) {
   const { data: notes, loaded, error } = useStore(entryNoteStore);
   const note = notes.find((n) => n.entryId === entryId);
@@ -33,6 +75,16 @@ export function EntryNoteCard({ entryId }: { entryId: string }) {
   const { data: prepared } = useStore(workspaceStore);
   const { data: prefs } = useStore(attendingPrefsStore);
   const { locked } = useLock();
+  useEffect(() => {
+    const open = (id: string) => {
+      if (id !== entryId) return;
+      setDraft((d) => d ?? note?.text ?? "");
+    };
+    openers.add(open);
+    return () => {
+      openers.delete(open);
+    };
+  }, [entryId, note?.text]);
   if (locked || !loaded || error) return null;
   const staff = [...staffNames(logged), ...caseStaff(prepared, prefs)];
   if (draft === null)
@@ -47,14 +99,7 @@ export function EntryNoteCard({ entryId }: { entryId: string }) {
         </Txt>
         <Button title="Edit note" subtle onPress={() => setDraft(note.text)} />
       </Card>
-    ) : (
-      <Button
-        title="Add a note"
-        subtle
-        hint="Your own note on this page, kept on this phone and found by Library search."
-        onPress={() => setDraft("")}
-      />
-    );
+    ) : null;
   const check = cleanNote(draft, staff);
   return (
     <Card tone="amber">

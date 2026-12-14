@@ -178,3 +178,153 @@ export function gradeReport(
     all: one(blocks),
   };
 }
+
+/**
+ * S-008 (packet 008; ops/v3/fable/03-VISION-AND-IA.md §5): the three-tier word budgets, counted on every library page
+ * as the content stands. Report only: it says how far each tier is from its budget, so presentation changes (glance
+ * line, collapsed sections, chips) can be measured before and after. No content is changed here.
+ *  - Tier 1, glance: the page summary, at most 12 words and 3 numbers (each number or range is one chip).
+ *  - Tier 2, working view: each Quick section (or each "At a glance" row, or each checklist phase), at most 5 bullets,
+ *    14 words per bullet and 60 words per section.
+ *  - Tier 3, deep dive: each In-depth paragraph, at most 80 words.
+ */
+export const TIER_BUDGETS = {
+  glanceWords: 12,
+  glanceNumbers: 3,
+  bullets: 5,
+  bulletWords: 14,
+  sectionWords: 60,
+  paragraphWords: 80,
+} as const;
+
+/** Numbers as chips: "2–2.5 mg/kg" is one chip, "60 and 80" two. */
+export const numberChips = (s: string): number =>
+  s.match(/(?<![A-Za-z\d.])\d+(?:[.,]\d+)?(?:\s*[–-]\s*\d+(?:[.,]\d+)?)?/g)
+    ?.length ?? 0;
+
+export interface TierSection {
+  page: string;
+  kind: "quick" | "glance" | "checklist";
+  label: string;
+  bullets: number[];
+}
+
+export interface TierReport {
+  pages: number;
+  glance: {
+    pages: number;
+    overWords: number;
+    overNumbers: number;
+    over: number;
+  };
+  working: {
+    sections: number;
+    overBullets: number;
+    bullets: number;
+    overBulletWords: number;
+    overSectionWords: number;
+    over: number;
+  };
+  deep: { paragraphs: number; over: number };
+  pagesOverAny: number;
+}
+
+export function tierSections(): TierSection[] {
+  const out: TierSection[] = [];
+  const lines = (body: string) =>
+    bodyLines(body)
+      .map(words)
+      .filter((n) => n > 0);
+  for (const e of catalog) {
+    const sheet = cheatSheets.find((c) => c.id === e.id);
+    const list = checklistFor(e.id);
+    if (sheet)
+      for (const r of sheet.rows)
+        out.push({
+          page: e.id,
+          kind: "glance",
+          label: r.label,
+          bullets: lines(r.value),
+        });
+    else if (!list)
+      for (const s of e.quick)
+        out.push({
+          page: e.id,
+          kind: "quick",
+          label: s.title,
+          bullets: lines(s.body),
+        });
+    for (const ph of list?.phases ?? [])
+      out.push({
+        page: e.id,
+        kind: "checklist",
+        label: ph.phase,
+        bullets: ph.items.map((it) => words(it.text)),
+      });
+  }
+  return out;
+}
+
+export function tierReport(): TierReport {
+  const b = TIER_BUDGETS;
+  const over = new Set<string>();
+  let overWords = 0,
+    overNumbers = 0,
+    glanceOver = 0;
+  for (const e of catalog) {
+    const w = words(e.summary) > b.glanceWords;
+    const n = numberChips(e.summary) > b.glanceNumbers;
+    if (w) overWords++;
+    if (n) overNumbers++;
+    if (w || n) {
+      glanceOver++;
+      over.add(e.id);
+    }
+  }
+  const secs = tierSections();
+  let overBullets = 0,
+    bullets = 0,
+    overBulletWords = 0,
+    overSectionWords = 0,
+    workingOver = 0;
+  for (const s of secs) {
+    const tooMany = s.bullets.length > b.bullets;
+    const longOnes = s.bullets.filter((n) => n > b.bulletWords).length;
+    const tooLong = s.bullets.reduce((a, n) => a + n, 0) > b.sectionWords;
+    bullets += s.bullets.length;
+    if (tooMany) overBullets++;
+    overBulletWords += longOnes;
+    if (tooLong) overSectionWords++;
+    if (tooMany || longOnes || tooLong) {
+      workingOver++;
+      over.add(s.page);
+    }
+  }
+  let paragraphs = 0,
+    deepOver = 0;
+  for (const e of catalog)
+    for (const s of e.learn)
+      for (const ln of bodyLines(s.body)) {
+        const n = words(ln);
+        if (!n) continue;
+        paragraphs++;
+        if (n > b.paragraphWords) {
+          deepOver++;
+          over.add(e.id);
+        }
+      }
+  return {
+    pages: catalog.length,
+    glance: { pages: catalog.length, overWords, overNumbers, over: glanceOver },
+    working: {
+      sections: secs.length,
+      overBullets,
+      bullets,
+      overBulletWords,
+      overSectionWords,
+      over: workingOver,
+    },
+    deep: { paragraphs, over: deepOver },
+    pagesOverAny: over.size,
+  };
+}

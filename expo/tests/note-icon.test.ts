@@ -1,0 +1,55 @@
+// S-008 (packet 008): the note is a header icon, and block pages open on their images.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+const read = (...p: string[]) =>
+  readFileSync(join(__dirname, "..", ...p), "utf8");
+
+test("S-008: the note icon says whether it adds or edits, and opens the editor on the same page", () => {
+  const note = read("features", "EntryNote.tsx");
+  assert.match(
+    note,
+    /accessibilityLabel=\{has \? "Edit note" : "Add a note"\}/,
+  );
+  assert.match(note, /onPress=\{\(\) => openEntryNote\(entryId\)\}/);
+  assert.match(note, /minWidth: 44,\s*minHeight: 44/);
+  assert.match(
+    note,
+    /if \(id !== entryId\) return;/,
+    "only the card for this page opens",
+  );
+  assert.match(
+    note,
+    /if \(locked \|\| !loaded \|\| error\) return null;\s*const has/,
+    "hidden while locked (B-14)",
+  );
+});
+
+test("S-008: with no note, the page shows no full-width Add a note button", () => {
+  const note = read("features", "EntryNote.tsx");
+  assert.doesNotMatch(note, /<Button\s+title="Add a note"/);
+  assert.match(
+    note,
+    /<Button title="Edit note" subtle/,
+    "a saved note still shows on the page with its Edit button",
+  );
+});
+
+test("S-008: library pages carry the note icon in the header, and block images come before the View choice", () => {
+  const page = read("app", "library", "[id].tsx");
+  assert.match(page, /<NoteIcon entryId=\{entry\.id\} \/>/);
+  const img = page.indexOf("{images && <BlockImages set={images} />}");
+  const view = page.indexOf('label="View"');
+  assert.ok(img > 0 && view > img, "images render before the View choice");
+  assert.equal(page.split("<BlockImages").length - 1, 1, "images render once");
+});
+
+test("S-008: a block's area photo comes before the Side choice, which still precedes the probe and scan images", () => {
+  const src = read("features", "BlockImages.tsx");
+  const area = src.indexOf('<Strip title="Area of anesthesia"');
+  const side = src.indexOf('label="Side"');
+  const probe = src.indexOf('<Strip title="Patient and probe position"');
+  assert.ok(area > 0 && side > area && probe > side);
+});
