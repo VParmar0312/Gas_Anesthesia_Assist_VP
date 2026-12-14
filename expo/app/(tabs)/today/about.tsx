@@ -46,6 +46,7 @@ import { buildLabel } from "../../../utils/buildInfo";
 import { attribution, imageCredits } from "../../../content/imageCredits";
 import { chooseUse, USE_MODES } from "../../../content/useModes";
 import { judgmentReminder } from "../../../content/judgment";
+import { Feedback } from "../../../features/Feedback";
 /** S-049: Back from Preferences returns to the tab whose header opened it (content/routes.ts prefsBackTarget). */
 function backTo(
   from: string | undefined,
@@ -450,6 +451,12 @@ function SettingsForm() {
           />
         </Accordion>
         <Recovery />
+      </Accordion>
+      <Accordion
+        title="Feedback: what you saw, with the build filled in"
+        tone="blue"
+      >
+        <Feedback from={from} />
       </Accordion>
       <Accordion title="About Gas: version and image credits" tone="slate">
         <Heading>About Gas</Heading>
