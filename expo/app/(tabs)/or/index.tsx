@@ -5,7 +5,7 @@ import { useRouter } from "expo-router";
 import React from "react";
 import { View } from "react-native";
 import { Accordion, Button, Notice, Screen, Txt } from "../../../components/ui";
-import { crisisEntries } from "../../../content/catalog";
+import { catalog, crisisEntries } from "../../../content/catalog";
 import { logView } from "../../../content/onboarding";
 import {
   displayStatus,
@@ -27,6 +27,9 @@ import {
   useStore,
   workspaceStore,
 } from "../../../services/data";
+
+/** S-009: the App Store crisis set (13 protocols with dose helpers) as one row in the OR tab's crisis list. */
+const appstoreCrisis = catalog.find((e) => e.id === "gas-crisis");
 
 /**
  * B-16 and D-55: the middle tab. When the resident has a case today (or tomorrow, the evening before), the tab is
@@ -117,13 +120,6 @@ export default function OperatingRoom() {
           onPress={() => router.push("/appstore/airway")}
         />
         <Tile
-          title="Crisis protocols (v1)"
-          subtitle="Step-by-step protocols with dose helpers"
-          icon="crisis"
-          tone="rose"
-          onPress={() => router.push("/appstore/crisis")}
-        />
-        <Tile
           title="All tools"
           subtitle="Dilutions, infusions, acid–base and more"
           icon="layers"
@@ -195,6 +191,9 @@ export default function OperatingRoom() {
         {crisisEntries.map((entry) => (
           <EntryRow entry={entry} key={entry.id} />
         ))}
+        {/* S-009 (packet 009: one crisis entry): the App Store set, with its dose helpers, is listed here instead of a
+            second tile marked v1; same route, unchanged screens (D-12). */}
+        {appstoreCrisis && <EntryRow entry={appstoreCrisis} />}
       </Accordion>
       {glove}
     </Screen>

@@ -41,7 +41,8 @@ const CRISIS_FROM = [
   { route: "/or", via: ["Calculators"], name: "v1 Calculators (from OR)" },
   { route: "/or", via: ["Pediatric sizing"], name: "v1 Pediatric sizing (from OR)" },
   { route: "/or", via: ["Airway assessment"], name: "v1 Airway assessment (from OR)" },
-  { route: "/or", via: ["Crisis protocols (v1)"], name: "v1 Crisis protocols (from OR)" },
+  // S-009: one crisis entry; the App Store set is a row inside the OR tab's crisis list.
+  { route: "/or", via: ["All crisis protocols", "Crisis protocols (13)"], name: "v1 Crisis protocols (from OR)" },
   { route: "/or", via: ["All tools", "Drug reference"], name: "v1 Drug reference (from OR, All tools)" },
 ];
 
