@@ -16,6 +16,7 @@ import {
   fromCaseChecklist,
   partOfCaseChecklist,
 } from "../content/myChecklists";
+import { AddPartToCase } from "./case/AddToCase";
 import {
   myChecklistStore,
   preferencesStore,
@@ -162,6 +163,7 @@ export default function CaseChecklistView({
           </View>
         ) : null}
       </View>
+      <AddPartToCase list={list} keys={done} label={title} />
       {list.phases.map((ph) => {
         const st = sectionStyle(ph.phase);
         return (

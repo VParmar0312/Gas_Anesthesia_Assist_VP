@@ -181,7 +181,7 @@ Run the route audits and the stateful case check. Static empty screens miss the 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1262/1262 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1264/1264 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 17 of 17 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 node ../scripts/surface-budget.js dist   # exit 0, 7 within budget, 7 over, 5 enforced (Capture); run 136: Today 11/67/0, Log 11/75/1
@@ -203,7 +203,7 @@ npm run eval:first-detail      # E-33h, W-03c/d/f: board rules 14/21 normal line
 npm run readability            # W-14: 663 pages, 13540 blocks, 0 over 40 words (the test fails on any); grade level quick 10.7, glance 7.7 (run 127). S-008 tiers (run 139): 566 of 663 pages over a budget; tier 1 456, tier 2 1,953 of 2,541 sections, tier 3 1 of 2,982; Quick on open 11,588 words (20,807 with every section open)
 # Y-05 lines (repo root, after export; slow, run in the background): node scripts/line-audit.js expo/dist <blocks.json from npm run readability -- --json> <out.json>  # run 134 on 663 pages, 5,056 over two lines among 13,532 measured of 13,540 (S-032)
 cd ..
-node scripts/note-check.js expo/dist && node scripts/favorites-check.js expo/dist && node scripts/add-to-case-check.js expo/dist   # S-008 7/7, S-055 6/6, S-054 16/16
+node scripts/note-check.js expo/dist && node scripts/favorites-check.js expo/dist && node scripts/add-to-case-check.js expo/dist   # S-008 7/7, S-055 6/6, S-054 18/18
 node scripts/review-journeys.js expo/dist > /tmp/gas-journeys.txt && cat /tmp/gas-journeys.txt && ! grep STOP /tmp/gas-journeys.txt   # 17 OK. A stopped journey can exit 0.
 python3 scripts/ledger.py summary   # 641 / 929 (run 135)
 python3 scripts/ledger.py check     # exit 0

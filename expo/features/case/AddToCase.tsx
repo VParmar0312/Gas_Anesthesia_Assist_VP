@@ -4,7 +4,13 @@ import { Button, Notice } from "../../components/ui";
 import { useStore, workspaceStore } from "../../services/data";
 import { useLocalDay } from "../../services/useServiceDay";
 import { currentCase } from "../../content/caseNow";
-import { addLibraryRef, onCase } from "../../content/caseWorkspace";
+import {
+  addChecklist,
+  addLibraryRef,
+  onCase,
+} from "../../content/caseWorkspace";
+import type { CaseChecklist } from "../../content/caseChecklists";
+import { partOfCaseChecklist } from "../../content/myChecklists";
 import { feel } from "../../services/haptics";
 import { Private } from "../AppLock";
 
@@ -49,7 +55,9 @@ function AddToCaseButton({
   const add = async () => {
     try {
       await workspaceStore.update((all) =>
-        all.map((x) => (x.id === c.id ? addLibraryRef(x, entry, new Date()).case : x)),
+        all.map((x) =>
+          x.id === c.id ? addLibraryRef(x, entry, new Date()).case : x,
+        ),
       );
       setFailed(false);
       feel("draftSaved");
@@ -66,7 +74,83 @@ function AddToCaseButton({
         hint="Puts this page on the case as your own item, with a link back here."
         onPress={() => void add()}
       />
-      {failed ? <Notice error>Not added: the case could not be saved. Try again.</Notice> : null}
+      {failed ? (
+        <Notice error>
+          Not added: the case could not be saved. Try again.
+        </Notice>
+      ) : null}
+    </>
+  );
+}
+
+/**
+ * S-054 (owner, run 137: "copy a procedure checklist … in part to this case"): on a setup page, the items ticked there
+ * go onto the open case as setup items (one source, so the case page's undo removes them together). Shown only while a
+ * case is open and something is ticked; nothing is added without the tap (D-51).
+ */
+export function AddPartToCase({
+  list,
+  keys,
+  label,
+}: {
+  list: CaseChecklist;
+  keys: string[];
+  label: string;
+}) {
+  return (
+    <Private fallback={null}>
+      <AddPartButton list={list} keys={keys} label={label} />
+    </Private>
+  );
+}
+
+function AddPartButton({
+  list,
+  keys,
+  label,
+}: {
+  list: CaseChecklist;
+  keys: string[];
+  label: string;
+}) {
+  const { data: cases, loaded, error } = useStore(workspaceStore);
+  const today = useLocalDay();
+  const [said, setSaid] = useState("");
+  const c = currentCase(cases, today).current;
+  if (!loaded || error || !c || !keys.length) return null;
+  const name = c.draft.procedure ?? "your case";
+  const add = async () => {
+    let added = 0;
+    try {
+      await workspaceStore.update((all) =>
+        all.map((x) => {
+          if (x.id !== c.id) return x;
+          const r = addChecklist(
+            x,
+            partOfCaseChecklist(list, keys),
+            `${label} (part)`,
+            new Date(),
+          );
+          added = r.added;
+          return r.case;
+        }),
+      );
+      setSaid(added ? `Added ${added} to ${name}.` : `Already on ${name}.`);
+      feel("draftSaved");
+    } catch {
+      setSaid("Not added: the case could not be saved. Try again.");
+      feel("saveFailed");
+    }
+  };
+  return (
+    <>
+      <Button
+        subtle
+        title={`Add the ${keys.length} ticked to case · ${name}`}
+        hint="Puts only the items you ticked here on the case's to-do."
+        onPress={() => void add()}
+      />
+      {said ? <Notice>{said}</Notice> : null}
     </>
   );
 }

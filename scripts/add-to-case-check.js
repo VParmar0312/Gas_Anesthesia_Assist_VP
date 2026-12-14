@@ -72,6 +72,16 @@ const offlinePage = require("./offline-page");
     if (await part.count()) { await part.first().click(); await page.waitForURL(/my-checklists\/my-/).catch(() => {}); }
     const mine = await page.evaluate(() => JSON.parse(localStorage.getItem("gas:my-checklists:v1") || '{"data":[]}').data[0]);
     out.push(["my checklist holds the two items", !!mine && mine.phases.reduce((n, p) => n + p.items.length, 0) === 2 && /\(part\)$/.test(mine.title)]);
+    // S-054: the ticked part of another setup onto the open case.
+    await go("/library/setup-cesarean"); await page.waitForTimeout(1500);
+    const cb = page.getByRole("checkbox").filter({ visible: true });
+    await cb.nth(0).click(); await cb.nth(2).click(); await page.waitForTimeout(400);
+    const toCase = btn(/^Add the 2 ticked to case · /);
+    out.push(["case open: Add the 2 ticked to case", (await toCase.count()) === 1]);
+    if (await toCase.count()) await toCase.first().click();
+    await page.waitForTimeout(800);
+    const onCase = await page.evaluate(() => JSON.parse(localStorage.getItem("gas:cases-workspace:v1")).data[0].checklist.filter((i) => i.source === "setup-cesarean").length);
+    out.push(["two setup items on the case", onCase === 2]);
     out.push(["no page errors", errors.length === 0]);
   } finally {
     await browser.close();
