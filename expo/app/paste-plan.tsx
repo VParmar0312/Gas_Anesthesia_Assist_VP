@@ -43,6 +43,7 @@ import {
   boardStore,
   useStore,
   workspaceStore,
+  homeSite,
 } from "../services/data";
 import {
   caseStaff,
@@ -156,7 +157,7 @@ function DetailedPlan() {
       ...board.map((b) => b.draft.caseId),
       ...workspace.map((w) => w.draft.caseId),
     ]);
-    const ctx = defaultsFrom(cases, today);
+    const ctx = defaultsFrom(cases, today, homeSite());
     // S-005: "Just log it" never stops here for a missing field; the log sheet asks for it on the case page.
     const r = logNow
       ? { planned: plannedForLog(parsed!, answers, ctx, date, taken) }
@@ -342,7 +343,7 @@ function DetailedPlan() {
                   }
                 />
               )}
-              {!defaultsFrom(cases, today).site && (
+              {!defaultsFrom(cases, today, homeSite()).site && (
                 <Field
                   label="Site (as the ACGME form spells it)"
                   value={answers.site ?? ""}
@@ -350,7 +351,7 @@ function DetailedPlan() {
                 />
               )}
               {!out.acgme.attending &&
-                !defaultsFrom(cases, today).attending && (
+                !defaultsFrom(cases, today, homeSite()).attending && (
                   <Field
                     label="Attending (as the ACGME form spells it)"
                     value={answers.attending ?? ""}
@@ -371,7 +372,7 @@ function DetailedPlan() {
                 const r = plannedFromPlan(
                   parsed!,
                   answers,
-                  defaultsFrom(cases, today),
+                  defaultsFrom(cases, today, homeSite()),
                   date,
                   new Set([
                     ...cases.map((c) => c.caseId),

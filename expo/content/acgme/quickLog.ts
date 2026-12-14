@@ -107,13 +107,16 @@ export type Context = {
   attending: string;
 };
 
-/** Defaults for a new draft: the most recent case's year, site and attending (D-11 learned defaults start here). */
-export function defaultsFrom(cases: AcgmeCase[], today: string): Context {
+/**
+ * Defaults for a new draft: the most recent case's year, site and attending (D-11 learned defaults start here). S-010
+ * (W-12 rescoped): before the first case, the site typed at onboarding (Preferences homeSite) fills the site.
+ */
+export function defaultsFrom(cases: AcgmeCase[], today: string, homeSite = ""): Context {
   const last = mostRecent(cases);
   return {
     today,
     yearInProgram: last?.yearInProgram ?? 1,
-    site: last?.site ?? "",
+    site: last?.site ?? homeSite,
     attending: last?.attending ?? "",
   };
 }

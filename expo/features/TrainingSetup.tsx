@@ -69,6 +69,13 @@ export function TrainingQuestion() {
   const router = useRouter();
   const { data: p } = useStore(preferencesStore);
   const today = useLocalDay();
+  const [site, setSite] = useState(p.homeSite ?? "");
+  // S-010 (W-12 rescoped): kept when the field is left or Return is pressed; the first log's site until a case has one.
+  const saveSite = () =>
+    void preferencesStore.update((v) => ({
+      ...v,
+      homeSite: site.trim().slice(0, 80) || undefined,
+    }));
   const done = () =>
     void preferencesStore.update((v) => ({ ...v, trainingAsked: true }));
   return (
@@ -91,6 +98,13 @@ export function TrainingQuestion() {
           )
         }
         display={roleLabel}
+      />
+      <Field
+        label="Main site (optional)"
+        value={site}
+        onChange={setSite}
+        onBlur={saveSite}
+        onSubmit={saveSite}
       />
       {p.role === "resident" && <ResidencyForm onSaved={done} />}
       {p.role === "student" && (

@@ -23,6 +23,7 @@ import {
   boardStore,
   workspaceStore,
   useStore,
+  homeSite,
 } from "../services/data";
 import {
   boardGroups,
@@ -355,7 +356,7 @@ function BoardManager() {
             title={`Looks clean · add ${lines.length - skip.size}`}
             action={async () => {
               const keep = lines.filter((_, i) => !skip.has(i));
-              const d = defaultsFrom(cases, date);
+              const d = defaultsFrom(cases, date, homeSite());
               const plans = planFromLines(keep, date, {
                 yearInProgram: d.yearInProgram,
                 site: d.site,

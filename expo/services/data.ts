@@ -216,6 +216,8 @@ export interface Preferences {
    * depth picked on a case page clears it, and from then on the training answer leaves the depth alone.
    */
   caseDepthFrom?: "training";
+  /** S-010 (W-12 rescoped): the resident's main site, typed at onboarding; the first log's site until a case has one. */
+  homeSite?: string;
   favorites: string[];
   recents: string[];
   institution: string;
@@ -258,6 +260,8 @@ export const preferencesStore = new Store<Preferences>(
       (p.trainingAsked === undefined || typeof p.trainingAsked === "boolean") &&
       (p.caseDepth === undefined || DEPTHS.includes(p.caseDepth)) &&
       (p.caseDepthFrom === undefined || p.caseDepthFrom === "training") &&
+      (p.homeSite === undefined ||
+        (typeof p.homeSite === "string" && p.homeSite.length <= 80)) &&
       Array.isArray(p.favorites) &&
       p.favorites.every((x) => typeof x === "string") &&
       Array.isArray(p.recents) &&
@@ -400,3 +404,8 @@ export const allStores: { name: string; store: Store<unknown> }[] = [
   { name: "recent searches", store: searchStore },
   { name: "open sections by page type", store: sectionStateStore },
 ] as { name: string; store: Store<unknown> }[];
+
+/** S-010: the onboarding site for defaultsFrom, read when a draft is made (empty until the resident types one). */
+export function homeSite(): string {
+  return preferencesStore.snapshot().data.homeSite ?? "";
+}

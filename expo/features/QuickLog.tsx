@@ -27,6 +27,7 @@ import {
   targetStore,
   templateStore,
   useStore,
+  homeSite,
 } from "../services/data";
 import { countMoves, moveLine } from "./log/logView";
 import { TALLY_CAP, tallyRepeat, withoutBatch } from "./log/tally";
@@ -174,7 +175,7 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
       const source = repeatSource(repeat, cases);
       const date = localDate();
       const next = t
-        ? draftFromTemplate(t, defaultsFrom(cases, date))
+        ? draftFromTemplate(t, defaultsFrom(cases, date, homeSite()))
         : source
           ? draftFromCase(source, date)
           : null;
@@ -298,7 +299,7 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
   const holdTemplate = (t: Template) =>
     void write(async () => {
       if (draft) return;
-      const next = draftFromTemplate(t, defaultsFrom(cases, localDate()));
+      const next = draftFromTemplate(t, defaultsFrom(cases, localDate(), homeSite()));
       setSaved(null);
       if (!canSave(next)) {
         begin(next);
@@ -504,7 +505,7 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
                       setSaved(null);
                       setNote("");
                       begin(
-                        draftFromTemplate(t, defaultsFrom(cases, localDate())),
+                        draftFromTemplate(t, defaultsFrom(cases, localDate(), homeSite())),
                       );
                     }}
                   />
@@ -540,7 +541,7 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
                 onLongPress={() => holdTemplate(t)}
                 onPress={() => {
                   setSaved(null);
-                  begin(draftFromTemplate(t, defaultsFrom(cases, localDate())));
+                  begin(draftFromTemplate(t, defaultsFrom(cases, localDate(), homeSite())));
                 }}
               />
             ))}

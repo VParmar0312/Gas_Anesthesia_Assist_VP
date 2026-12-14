@@ -17,7 +17,7 @@ import {
   Txt,
 } from "../components/ui";
 import { Panel } from "../components/ui/clinical";
-import { acgmeCaseStore, siriInboxStore, useStore } from "../services/data";
+import { acgmeCaseStore, homeSite, siriInboxStore, useStore } from "../services/data";
 import { feel } from "../services/haptics";
 import { importSpoken, nativeSpokenSource } from "../services/siriBridge";
 import {
@@ -132,7 +132,7 @@ function InboxCard({ item }: { item: InboxItem }) {
         action={async () => {
           const r = caseFromInboxItem(
             item,
-            defaultsFrom(cases, localDate()),
+            defaultsFrom(cases, localDate(), homeSite()),
             answers,
             new Set(cases.map((c) => c.caseId)),
           );

@@ -47,3 +47,19 @@ test("S-010: the training card and the case page's depth choice write it that wa
   assert.match(read("app", "(tabs)", "today", "about.tsx").replace(/\s+/g, " "), /withTrainingDepth\(\{ \.\.\.x, role: v as typeof x\.role \}, today\)/);
   assert.match(read("services", "data.ts"), /p\.caseDepthFrom === undefined \|\| p\.caseDepthFrom === "training"/);
 });
+
+// S-010 (W-12 rescoped): the main site typed at onboarding is the first log's site until a case has one.
+test("S-010: the onboarding site fills the first log's site, then the last case's site wins", async () => {
+  const { defaultsFrom } = await import("../content/acgme/quickLog");
+  assert.equal(defaultsFrom([], today, "Synthetic General").site, "Synthetic General");
+  assert.equal(defaultsFrom([], today).site, "");
+  const card = read("features", "TrainingSetup.tsx").replace(/\s+/g, " ");
+  assert.match(card, /<Field label="Main site \(optional\)" value=\{site\} onChange=\{setSite\} onBlur=\{saveSite\} onSubmit=\{saveSite\} \/>/);
+  assert.match(card, /homeSite: site\.trim\(\)\.slice\(0, 80\) \|\| undefined/);
+  // Every place that starts a log draft passes it.
+  for (const f of [["app", "paste-plan.tsx"], ["app", "board.tsx"], ["features", "capture", "CaptureSheet.tsx"], ["features", "SiriInbox.tsx"], ["features", "QuickLog.tsx"]]) {
+    const src = read(...f);
+    assert.doesNotMatch(src, /defaultsFrom\(cases, [^,()]+(\(\))?\)/, `${f.join("/")}: a draft without the onboarding site`);
+    assert.match(src, /defaultsFrom\(cases, [^,]+, homeSite\(\)\)/, f.join("/"));
+  }
+});
