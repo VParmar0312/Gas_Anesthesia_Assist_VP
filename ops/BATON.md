@@ -17,9 +17,9 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Branch | claude/eloquent-fermat-pbed1y → main (fast-forward only) |
 | Last pushed commit | git log -1 origin/claude/eloquent-fermat-pbed1y after fetching the branch |
 | Last reviewed commit | d89f8ac plus the S-054 unit 2 commit (run 139 review of e3bc887, d89f8ac, unit 2) |
-| Starting checks | 1,232 tests, 17 mock e2e, export, 17 journeys OK, zero STOP, scripts/swipe-check.js 11/11, case-stage-audit, flow-audit, prefs-entry-check 6/6, favorites-check 6/6, add-to-case-check 10/10 PASS (run 139). |
-| Row in hand | Run 139: S-061, S-055, S-056, S-059 done; S-054 units 1-2 (in progress). S-007 in progress. Next S-008. |
-| Next step | S-008 (PLAN order; packet 008): unit 1 a content hash test over drug, setup, checklist and block text (safety net), then header icons for favourite and note, first content at most 160 px on drug and block pages, tier budgets in readability.ts. Review due after 2 more commits. |
+| Starting checks | 1,240 tests, 17 mock e2e, export, 17 journeys OK, zero STOP, scripts/swipe-check.js 11/11, case-stage-audit, flow-audit, prefs-entry-check 6/6, favorites-check 6/6, add-to-case-check 10/10 PASS (run 139). |
+| Row in hand | Run 139: S-008 in progress (unit 1, content hash). S-054, S-007 in progress. |
+| Next step | Review due now (32eaf51 S-059, this commit, the next). S-008 unit 2: Screen gets an actions slot in the top row; favourite becomes a header icon (label Save favorite / Remove favorite) on library, drug, tool and checklist pages; then note icon, first-content height, tier budgets. tests/content-hash.test.ts must stay green. |
 | Uncommitted intentions | None |
 | Owner items waiting | GAS2-34 sign-in template step (no build), GAS2-AI-1, GAS2-DICT-1, GAS2-FILE-1, GAS2-S007-1, GAS2-CL-1, GAS2-ICON-3, TestFlight checks 287–299, icon art (D-64), D-31 resident fill. Defaults in OWNER-REVIEW. |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |

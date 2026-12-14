@@ -1,0 +1,45 @@
+// S-008 (packet 008, D-12, D-44): Library presentation work must not change a clinical string. These hashes cover the
+// text of every catalog page, drug, drug detail, cheat sheet, case setup, case checklist, block and block detail.
+// If one fails after a presentation change, the change touched content: undo it. If clinical content was changed on
+// purpose, it needs a cited source and a row in ops/LEDGER.md's Corrections table first; then update the hash here
+// in the same commit and name the row in the commit message.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { catalog, cheatSheets } from "../content/catalog";
+import { drugReferences } from "../content/drugs";
+import { drugDetails } from "../content/drugDetails";
+import { checklistFor } from "../content/caseChecklists";
+import { caseSetups } from "../content/caseSetups";
+import { blocks } from "../content/regional";
+import { blockDetails } from "../content/blockDetails";
+
+const hash = (v: unknown) => createHash("sha256").update(JSON.stringify(v)).digest("hex").slice(0, 16);
+
+const PARTS: Record<string, () => unknown> = {
+  catalog: () => catalog.map((e) => [e.id, e.title, e.summary, e.quick, e.learn]),
+  drugs: () => drugReferences,
+  drugDetails: () => drugDetails,
+  cheatSheets: () => cheatSheets,
+  caseSetups: () => caseSetups,
+  checklists: () => catalog.map((e) => [e.id, checklistFor(e.id) ?? null]),
+  blocks: () => blocks,
+  blockDetails: () => blockDetails,
+};
+
+const EXPECTED: Record<string, string> = {
+  catalog: "e6e87abe033aeb16",
+  drugs: "e36c7a7933e4a7eb",
+  drugDetails: "83ad42c39cfbcd70",
+  cheatSheets: "284eb4c2631b63d0",
+  caseSetups: "785c32e9fa5592d4",
+  checklists: "02e026d624cf2614",
+  blocks: "59caf8211dbe5618",
+  blockDetails: "441cd316c33cd663",
+};
+
+for (const [name, get] of Object.entries(PARTS))
+  test(`S-008: ${name} text unchanged (content hash)`, () => {
+    assert.equal(hash(get()), hash(get()), "hash is deterministic");
+    assert.equal(hash(get()), EXPECTED[name], `${name} changed: see the note at the top of this file`);
+  });
