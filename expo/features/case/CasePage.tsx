@@ -97,6 +97,7 @@ import { editCaseFields, saveToLog } from "../../services/workspaceLog";
 import { LogFlow } from "../LogFlow";
 import { CaseSections } from "../CaseSections";
 import { CaseTools } from "../CaseTools";
+import { AddFromLibrary } from "./AddFromLibrary";
 import { caseView, type Stage } from "./caseView";
 import type { FilingState } from "../../content/acgme/filingStatus";
 import { logView } from "../../content/onboarding";
@@ -401,6 +402,7 @@ export function CasePage({
             router.push({ pathname: "/pre-chart", params: { into: c.id } })
           }
         />
+        <AddFromLibrary c={c} save={save} setNote={setNote} />
         {lists.length ? (
           <Button
             subtle

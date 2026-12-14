@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // S-054: with no open case a tool page shows no Add to case; after starting a synthetic case, Add to case puts the
 // tool on it, the button turns into "On the case", and the case page's Open chip returns to the tool. Also a drug page,
-// a dose line and the ABG worksheet's typed values into the notes, and setup checklists in part.
+// a dose line and the ABG worksheet's typed values into the notes, setup checklists in part, and the case page's own
+// Library search.
 // Usage: node scripts/add-to-case-check.js expo/dist (exits 1 on a failure)
 const { chromium } = require("../expo/node_modules/playwright");
 const offlinePage = require("./offline-page");
@@ -96,6 +97,21 @@ const offlinePage = require("./offline-page");
     await page.waitForTimeout(800);
     const onCase = await page.evaluate(() => JSON.parse(localStorage.getItem("gas:cases-workspace:v1")).data[0].checklist.filter((i) => i.source === "setup-cesarean").length);
     out.push(["two setup items on the case", onCase === 2]);
+    // S-054: from the case page itself: the Library search in "Add to this case" adds a page without leaving the case.
+    await go(caseUrl); await page.waitForTimeout(1200);
+    await btn("Add to this case").first().click(); await page.waitForTimeout(300);
+    await btn("Add from the Library").first().click(); await page.waitForTimeout(300);
+    const search = page.getByLabel("Search drugs, tools, blocks, setups").first();
+    await search.fill("apfel"); await page.waitForTimeout(400);
+    out.push(["case page search: Apfel already on the case", (await page.getByText("On the case: Apfel PONV risk").count()) === 1]);
+    await search.fill("pecs"); await page.waitForTimeout(400);
+    const pecs = btn("Add Pecs I/II and serratus anterior plane blocks");
+    out.push(["case page search: a result to add", (await pecs.count()) === 1]);
+    if (await pecs.count()) await pecs.first().click();
+    await page.waitForTimeout(800);
+    const pecsOn = await page.evaluate(() => JSON.parse(localStorage.getItem("gas:cases-workspace:v1")).data[0].checklist.filter((i) => i.source === "library:block-pecs-serratus").length);
+    out.push(["added once, still on the case page", pecsOn === 1 && new URL(page.url()).pathname === caseUrl]);
+    out.push(["then reads as on the case", (await page.getByText("On the case: Pecs I/II and serratus anterior plane blocks").count()) === 1]);
     out.push(["no page errors", errors.length === 0]);
   } finally {
     await browser.close();

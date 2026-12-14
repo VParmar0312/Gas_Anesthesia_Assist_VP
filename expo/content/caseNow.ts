@@ -10,7 +10,13 @@ import { AcgmeCase } from "./acgme/caseModel";
 import { cleanPrivateFields, staffNames } from "./acgme/quickLog";
 import type { Entry } from "./catalog";
 import type { FilingState } from "./acgme/filingStatus";
-import { type GasCase, owed as caseOwed, deriveStatus } from "./caseWorkspace";
+import {
+  type GasCase,
+  owed as caseOwed,
+  deriveStatus,
+  onCase,
+} from "./caseWorkspace";
+import { searchEntries } from "../services/search";
 import { deidentify, Finding } from "../utils/deidentify";
 
 const addDays = (d: string, n: number) => {
@@ -301,4 +307,23 @@ export function caseReading(
         out.push(e);
     }
   return out.slice(0, limit);
+}
+
+/** Results shown at once in the case page's Library search: enough to choose from, few enough to stay on one screen. */
+export const LIBRARY_PICKS = 6;
+
+/**
+ * S-054 (owner, run 137: add to the case "from the case page"): the Library search inside the case, so a page or a
+ * calculator goes on the case without leaving it. The same ranking as the Library tab; nothing below two letters, so
+ * the list does not flood on the first keystroke. Each pick says whether it is already on this case.
+ */
+export function libraryPicks(
+  c: GasCase,
+  query: string,
+  entries: Entry[],
+): { entry: Entry; on: boolean }[] {
+  if (query.trim().length < 2) return [];
+  return searchEntries(entries, query)
+    .slice(0, LIBRARY_PICKS)
+    .map((entry) => ({ entry, on: onCase(c, entry.id) }));
 }
