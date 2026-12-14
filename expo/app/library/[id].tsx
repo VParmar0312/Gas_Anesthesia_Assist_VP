@@ -111,7 +111,7 @@ export default function Detail() {
       actions={
         <>
           <NoteIcon entryId={entry.id} />
-          {checklist ? null : <FavoriteIcon id={entry.id} />}
+          <FavoriteIcon id={entry.id} />
         </>
       }
     >

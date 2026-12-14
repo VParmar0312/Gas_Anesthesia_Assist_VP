@@ -17,12 +17,7 @@ import {
   partOfCaseChecklist,
 } from "../content/myChecklists";
 import { AddPartToCase } from "./case/AddToCase";
-import {
-  myChecklistStore,
-  preferencesStore,
-  toggleFavorite,
-  useStore,
-} from "../services/data";
+import { myChecklistStore } from "../services/data";
 import { lineFor, type Tone, type TypeSize } from "../constants/theme";
 
 /** Text with doses and numbers in bold, in the phase's colour. */
@@ -101,7 +96,6 @@ export default function CaseChecklistView({
   mode: "quick" | "learn";
 }) {
   const router = useRouter();
-  const { data: p } = useStore(preferencesStore);
   const [done, setDone] = useState<string[]>([]);
   const total = list.phases.reduce((n, ph) => n + ph.items.length, 0);
   const toggle = (k: string) =>
@@ -118,16 +112,7 @@ export default function CaseChecklistView({
       </Txt>
       <Legend titles={list.phases.map((ph) => ph.phase)} />
       <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
-        <View style={{ flexGrow: 1 }}>
-          <AsyncButton
-            title={
-              p.favorites.includes(list.setupId)
-                ? "★ Favorite checklist"
-                : "☆ Favorite checklist"
-            }
-            action={() => toggleFavorite(list.setupId)}
-          />
-        </View>
+        {/* S-062: the favourite is the header star (features/FavoriteIcon.tsx), as on every Library page. */}
         <View style={{ flexGrow: 1 }}>
           <AsyncButton
             title="Copy to my checklists"

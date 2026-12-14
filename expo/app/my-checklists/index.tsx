@@ -75,7 +75,7 @@ export default function MyChecklists() {
         favorites.map((e) => <EntryRow key={e.id} entry={e} />)
       ) : (
         <Txt muted size={13}>
-          Tap “☆ Favorite checklist” on a case setup to keep it here.
+          Tap the star at the top of a case setup to keep it here.
         </Txt>
       )}
       <Heading>Import a checklist</Heading>
