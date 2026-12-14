@@ -63,6 +63,11 @@ pages' favourite to the header star; filled buttons 2 → 1) and S-009 in two un
 tab; then typography roles `textRoles` on the six v1 screens, text styles 7–12 → 3–7 per screen, no text changed).
 Lesson: `tests/v1-text-size.test.ts` pinned the 11 px tab exception; removing an exception means making the test
 stricter in the same commit, never looser.
+Then S-009 done: one Tools list (86b2012), the 04 §3 page frame on the four v1 tool screens (684cf8c,
+`features/V1Frame.tsx`: title in the page, bar title on scroll; crisis screens keep the bar title so no protocol
+moves down) and tabular figures on v1 computed values (c1475b7). Boxed NumberChip components on v1 results were
+not built (reasons in the S-009 row). Lesson: a new in-page title is one more text style; check the ≤ 7 budget
+after any frame change (calculators went to 8 until its results took the numeral role).
 
 **Run 138 (Claude, owner away, unattended loop).** S-052 done (a1dab35): swipe right edits, swipe left deletes with
 Undo, on case to-do items; shared `components/flow/SwipeRow.tsx` on PanResponder, because ReanimatedSwipeable undoes

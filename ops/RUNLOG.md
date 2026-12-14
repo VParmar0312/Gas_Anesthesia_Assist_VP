@@ -30,6 +30,10 @@ checks 304, 305.
 S-062 done (89d46ea). S-009 units 1 and 2 (d362348 one crisis list on the OR tab; typography roles on the v1 screens,
 text styles ≤ 7 on all six). Review of the three: clean; the App Store crisis row now reads as a crisis row. Two gate
 runs caught test failures before commit (a pinned 11 px exception). Checks: 1,267 tests. TestFlight checks 306–308.
+S-009 done: one Tools list (86b2012; /or/tools links 59 → 55, each App Store screen once), the 04 §3 page frame on the
+four v1 tool screens (684cf8c; title in the page, bar title on scroll; crisis screens unchanged), tabular figures on
+v1 computed values (c1475b7; width spread 18.5 → 1.2 px). Review of the three, light and dark: axe 0, small targets 0,
+contrast 0 failures; no findings. Checks: 1,270 tests. TestFlight checks 309, 310.
 
 ### Run 138 • 14 December 2026 UTC • Claude
 
