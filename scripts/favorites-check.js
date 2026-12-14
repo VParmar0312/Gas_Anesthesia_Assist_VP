@@ -11,8 +11,8 @@ server.listen(0, async () => {
   const page = await (await browser.newContext({ viewport: { width: 375, height: 667 }, reducedMotion: "reduce" })).newPage();
   const out = [];
   await page.goto(base + "/tool/apfel", { waitUntil: "networkidle" }); await page.waitForTimeout(1200);
-  await page.getByRole("button", { name: "☆ Save favorite" }).click(); await page.waitForTimeout(500);
-  out.push(["tool page toggles", await page.getByRole("button", { name: "★ Remove favorite" }).count() === 1]);
+  await page.getByRole("button", { name: "Save favorite", exact: true }).click(); await page.waitForTimeout(500);
+  out.push(["tool page toggles", await page.getByRole("button", { name: "Remove favorite", exact: true }).count() === 1]);
   await page.goto(base + "/today", { waitUntil: "networkidle" }); await page.waitForTimeout(1200);
   const title = await page.evaluate(() => JSON.parse(localStorage.getItem("gas:preferences:v1")).data.favorites);
   out.push(["saved", JSON.stringify(title) === '["apfel"]']);

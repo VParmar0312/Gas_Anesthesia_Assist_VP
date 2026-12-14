@@ -14,16 +14,16 @@ import {
   Notice,
   Accordion,
   CitationPanel,
-  AsyncButton,
   Heading,
 } from "../components/ui";
 import { Panel, Badge, SymbolName } from "../components/ui/clinical";
-import { preferencesStore, useStore, toggleFavorite } from "../services/data";
+import { preferencesStore, useStore } from "../services/data";
 import { AddToCase } from "./case/AddToCase";
 import { catalog } from "../content/catalog";
 import { EntryRow } from "./Discovery";
 import { checkedDrugs as allDrugs, drugCheckFor } from "../content/drugChecks";
 import { agentKey } from "../content/appstore/library";
+import { FavoriteIcon } from "./FavoriteIcon";
 const sections: {
   id: DrugSection;
   title: string;
@@ -93,7 +93,12 @@ export default function DrugDetail({ drug }: { drug: DrugReference }) {
       pearls: v1?.notes,
     };
   return (
-    <Screen title={drug.name} subtitle={drug.aliases.join(" · ")} back>
+    <Screen
+      title={drug.name}
+      subtitle={drug.aliases.join(" · ")}
+      back
+      actions={<FavoriteIcon id={id} />}
+    >
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
         <Badge label={drug.category} tone={tone} />
       </View>
@@ -192,12 +197,6 @@ export default function DrugDetail({ drug }: { drug: DrugReference }) {
         </Panel>
       )}
       <AddToCase entry={{ id, title: drug.name, kind: "drug" }} />
-      <AsyncButton
-        title={
-          p.favorites.includes(id) ? "★ Remove favorite" : "☆ Save favorite"
-        }
-        action={() => toggleFavorite(id)}
-      />
       <Heading>Related references</Heading>
       {drug.related
         .map((id) => catalog.find((e) => e.id === id))

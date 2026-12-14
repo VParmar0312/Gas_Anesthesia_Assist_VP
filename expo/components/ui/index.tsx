@@ -100,6 +100,7 @@ export function Screen({
   back = false,
   crisis = true,
   onBack,
+  actions,
 }: {
   title: string;
   subtitle?: string;
@@ -109,6 +110,8 @@ export function Screen({
   crisis?: boolean;
   /** S-049: where Back goes when the screen was opened from another tab (Preferences returns to that tab). */
   onBack?: () => void;
+  /** S-008 (packet 008): page actions as icons in the top row (favourite), instead of full-width buttons. */
+  actions?: React.ReactNode;
 }) {
   const t = useTheme(),
     router = useRouter(),
@@ -187,12 +190,19 @@ export function Screen({
                   <Settings color={t.muted} size={22} />
                 </Pressable>
               )}
-              {back && crisis && (
-                <Button
-                  title="Crisis"
-                  danger
-                  onPress={() => router.push("/(tabs)/or")}
-                />
+              {back && (
+                <View
+                  style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
+                >
+                  {actions}
+                  {back && crisis && (
+                    <Button
+                      title="Crisis"
+                      danger
+                      onPress={() => router.push("/(tabs)/or")}
+                    />
+                  )}
+                </View>
               )}
             </View>
             <Text

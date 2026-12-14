@@ -1,0 +1,36 @@
+// S-008 (packet 008): favourite is a header icon, not a full-width button, on library, drug, tool and lab pages.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+const read = (...p: string[]) => readFileSync(join(__dirname, "..", ...p), "utf8");
+
+test("S-008: the star toggles the saved favourite and says which it will do", () => {
+  const icon = read("features", "FavoriteIcon.tsx");
+  assert.match(icon, /accessibilityLabel=\{on \? "Remove favorite" : "Save favorite"\}/);
+  assert.match(icon, /await toggleFavorite\(id\)/);
+  assert.match(icon, /minWidth: 44,\s*minHeight: 44/);
+  assert.match(icon, /if \(locked \|\| !loaded\) return null;/, "hidden while the app is locked (B-14)");
+});
+
+test("S-008: pages carry the star in the header and no full-width favourite button", () => {
+  const pages: [string[], RegExp][] = [
+    [["app", "library", "[id].tsx"], /actions=\{checklist \? undefined : <FavoriteIcon id=\{entry\.id\} \/>\}/],
+    [["features", "DrugDetail.tsx"], /actions=\{<FavoriteIcon id=\{id\} \/>\}/],
+    [["app", "tool", "[id].tsx"], /actions=\{<FavoriteIcon id=\{tool\.id\} \/>\}/],
+    [["features", "Labs.tsx"], /actions=\{<FavoriteIcon id="labs" \/>\}/],
+    [["features", "AcidBase.tsx"], /actions=\{<FavoriteIcon id="abg" \/>\}/],
+    [["features", "Anticoagulation.tsx"], /actions=\{<FavoriteIcon id="anticoag" \/>\}/],
+  ];
+  for (const [file, re] of pages) {
+    const src = read(...file);
+    assert.match(src, re, file.join("/"));
+    assert.doesNotMatch(src, /"☆ Save favorite"/, file.join("/"));
+  }
+});
+
+test("S-008: Screen draws actions in the top row of back screens, before Crisis", () => {
+  const ui = read("components", "ui", "index.tsx");
+  assert.match(ui, /\{actions\}\s*\{back && crisis && \(/);
+});

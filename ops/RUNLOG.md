@@ -13,6 +13,10 @@ tool; Management API token request declined); gas-dev unchanged. Starting checks
 7250bac, 53e4f7c, 3489a0c, bb43478: S-061 fixed (Back from Preferences on /or/tools). S-055 done (e3bc887), S-056
 done with it; S-054 units 1 and 2 (Add to case from library, drug, tool, Labs, ABG, Anticoagulation pages). Review
 of e3bc887, d89f8ac and unit 2: axe, contrast and small targets clean, light and dark. Checks: 1,230 tests.
+S-059 done (32eaf51, ACGME notice on Progress folded: first screen 107 → 51 words). S-008 unit 1 (4acac99, content
+hash over every clinical string, 8 parts) and unit 2 (favourite star in the page header: drug-1 favourite 2,408 → 22 px
+from the top). Review of 32eaf51, 4acac99 and unit 2: axe 0, small targets 0, contrast 0 failures, light and dark.
+Checks: 1,243 tests. TestFlight checks 297–300.
 
 ### Run 138 • 14 December 2026 UTC • Claude
 

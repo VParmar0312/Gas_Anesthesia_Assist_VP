@@ -4,6 +4,7 @@ import { Screen, Txt, Notice, Button, CitationPanel } from "../components/ui";
 import { Panel, Badge } from "../components/ui/clinical";
 import { labGroups } from "../content/labs";
 import { AddToCase } from "./case/AddToCase";
+import { FavoriteIcon } from "./FavoriteIcon";
 export default function Labs() {
   const router = useRouter();
   return (
@@ -11,6 +12,7 @@ export default function Labs() {
       title="Labs & interpretation"
       subtitle="Start with the sample. Keep the context."
       back
+      actions={<FavoriteIcon id="labs" />}
     >
       <Badge label="ADULT REFERENCE DRAFT" tone="blue" />
       <Notice>

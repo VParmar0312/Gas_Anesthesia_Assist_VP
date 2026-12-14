@@ -21,6 +21,7 @@ import {
   AnticoagScenario,
 } from "../content/anticoagulation";
 import { AddToCase } from "./case/AddToCase";
+import { FavoriteIcon } from "./FavoriteIcon";
 export default function Anticoagulation() {
   const [scenario, setScenario] = useState({ ...emptyScenario }),
     [reviewed, setReviewed] = useState(false),
@@ -36,6 +37,7 @@ export default function Anticoagulation() {
       title="Anticoagulation"
       subtitle="A specific drug. A specific event. A complete context."
       back
+      actions={<FavoriteIcon id="anticoag" />}
     >
       <Badge label="REGIONAL ANESTHESIA · ASRA FIFTH EDITION" tone="purple" />
       <Notice>

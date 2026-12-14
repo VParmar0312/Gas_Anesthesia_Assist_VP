@@ -28,8 +28,8 @@ test("S-055: a real tool id resolves against the catalog", () => {
 
 test("S-055: tool pages offer Save favorite, like library, drug and checklist pages", () => {
   const src = readFileSync(join(__dirname, "..", "app", "tool", "[id].tsx"), "utf8");
-  assert.match(src, /toggleFavorite\(tool\.id\)/);
-  assert.match(src, /"☆ Save favorite"/);
+  // S-008 moved the toggle from a full-width button to the header star (features/FavoriteIcon.tsx).
+  assert.match(src, /actions=\{<FavoriteIcon id=\{tool\.id\} \/>\}/);
 });
 
 test("S-055: Today draws the strip below the cases, last before the Preferences link", () => {

@@ -45,3 +45,4 @@ export { default as Sparkles } from "lucide-react-native/dist/esm/icons/sparkles
 export { default as TextQuote } from "lucide-react-native/dist/esm/icons/text-quote";
 export { default as User } from "lucide-react-native/dist/esm/icons/user";
 export { default as XMark } from "lucide-react-native/dist/esm/icons/x";
+export { default as Star } from "lucide-react-native/dist/esm/icons/star";

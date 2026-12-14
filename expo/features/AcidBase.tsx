@@ -16,6 +16,7 @@ import {
   AcidBaseResult,
 } from "../utils/acidBase";
 import { AddToCase } from "./case/AddToCase";
+import { FavoriteIcon } from "./FavoriteIcon";
 const fields = {
   gas: [
     ["ph", "Arterial pH", "pH units"],
@@ -66,6 +67,7 @@ export default function AcidBase() {
       title="ABG interpretation"
       subtitle="An educational worksheet, not an autonomous diagnosis."
       back
+      actions={<FavoriteIcon id="abg" />}
     >
       <Badge label="ADULT ARTERIAL SAMPLES" tone="amber" />
       <Notice>

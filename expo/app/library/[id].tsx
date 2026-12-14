@@ -17,13 +17,11 @@ import {
   Txt,
   Heading,
   Choice,
-  AsyncButton,
   CitationPanel,
 } from "../../components/ui";
 import {
   preferencesStore,
   useStore,
-  toggleFavorite,
 } from "../../services/data";
 import { EntryRow } from "../../features/Discovery";
 import BlockImages from "../../features/BlockImages";
@@ -35,8 +33,8 @@ import type { Tone, TypeSize } from "../../constants/theme";
 import { sectionStyle } from "../../content/sectionStyle";
 import { View } from "react-native";
 import { asPoint, bodyLines, keyPoints } from "../../content/bodyLines";
-import { Private } from "../../features/AppLock";
 import { EntryNoteCard } from "../../features/EntryNote";
+import { FavoriteIcon } from "../../features/FavoriteIcon";
 
 /**
  * W-14: a body shows as its lines (content/bodyLines.ts), each with a gap, so no line runs into the next; doses and
@@ -110,6 +108,7 @@ export default function Detail() {
       title={entry.title}
       subtitle={points ? undefined : entry.summary}
       back
+      actions={checklist ? undefined : <FavoriteIcon id={entry.id} />}
     >
       {points && (
         <Panel title="Key points" tone="blue">
@@ -120,18 +119,6 @@ export default function Detail() {
         </Panel>
       )}
       <AddToCase entry={entry} />
-      {checklist ? null : (
-        <Private fallback={null}>
-          <AsyncButton
-            title={
-              p.favorites.includes(entry.id)
-                ? "★ Remove favorite"
-                : "☆ Save favorite"
-            }
-            action={() => toggleFavorite(entry.id)}
-          />
-        </Private>
-      )}
       {/* B-31: the resident's own note on this page. */}
       <EntryNoteCard key={`note-${entry.id}`} entryId={entry.id} />
       {/* M-11: setup pages offer Quick (summary, checklist, tools) and In-depth (sources and every Jaffe section);

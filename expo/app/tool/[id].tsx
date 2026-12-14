@@ -13,11 +13,9 @@ import {
   Result,
   CitationPanel,
   Accordion,
-  AsyncButton,
 } from "../../components/ui";
-import { preferencesStore, toggleFavorite, useStore } from "../../services/data";
-import { Private } from "../../features/AppLock";
 import { AddToCase } from "../../features/case/AddToCase";
+import { FavoriteIcon } from "../../features/FavoriteIcon";
 /** "Yes"/"No" read in a sentence; a class ("III") keeps its case. */
 const spoken = (v: string) => (/^(yes|no)$/i.test(v) ? v.toLowerCase() : v);
 
@@ -47,7 +45,6 @@ function ToolContent({
   answered: Record<string, string>;
 }) {
   const tool = toolDefinitions.find((t) => t.id === id);
-  const { data: p } = useStore(preferencesStore);
   const [values, setValues] = useState<Record<string, string>>(() => ({
       ...prefill,
       ...answered,
@@ -68,7 +65,12 @@ function ToolContent({
     setConfirmed(false);
   };
   return (
-    <Screen title={tool.title} back>
+    <Screen
+      title={tool.title}
+      back
+      // S-055, S-008: a saved tool shows in Today's favorites strip and Library's Favorites; the star sits in the header.
+      actions={<FavoriteIcon id={tool.id} />}
+    >
       <Notice>{tool.scope}</Notice>
       {Object.keys(prefill).length ? (
         <Notice>
@@ -156,18 +158,6 @@ function ToolContent({
         </Txt>
       </Accordion>
       <AddToCase entry={{ id: tool.id, title: tool.title, kind: "tool" }} />
-      {/* S-055: a saved tool shows in Today's favorites strip and Library's Favorites, like library pages. */}
-      <Private fallback={null}>
-        <AsyncButton
-          subtle
-          title={
-            p.favorites.includes(tool.id)
-              ? "★ Remove favorite"
-              : "☆ Save favorite"
-          }
-          action={() => toggleFavorite(tool.id)}
-        />
-      </Private>
       <CitationPanel ids={tool.sources} />
     </Screen>
   );
