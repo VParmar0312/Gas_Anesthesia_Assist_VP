@@ -14,7 +14,9 @@ instead of a percentage height (iPhone check 288). Built S-051 (43fe6f6): citati
 the case page's drug, reading, calculator and risk blocks collapse; the page is 4,769 → 3,024 px with Setup open.
 Wrote `ops/guides/ACGME-FILING-WALKTHROUGH.md` (S-058). Sign-in failure traced to the gas-dev Magic Link template
 (GAS2-34, owner step). Checks at 6f6a314: 1,195 tests, 17 e2e, export, 17 journeys OK, 0 STOP. A worker restart and
-a usage pause interrupted the run; nothing was lost.
+a usage pause interrupted the run; nothing was lost. Then S-052 (1fbd91f): Edit list, Edit, Delete with Undo and
+hold-to-edit on case to-do items, ticked ones too; swipe not built. /case/{id} 13 controls 37 → 33 words. Checks:
+1,200 tests, 17 e2e, export, 17 journeys OK, 0 STOP. iPhone check 291.
 
 ### Run 136 • 13 December 2026 UTC • Claude
 
