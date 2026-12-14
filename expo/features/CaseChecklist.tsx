@@ -12,7 +12,10 @@ import { Panel } from "../components/ui/clinical";
 import { CaseChecklist, citeList } from "../content/caseChecklists";
 import { sectionStyle } from "../content/sectionStyle";
 import { highlightParts } from "../utils/highlight";
-import { fromCaseChecklist } from "../content/myChecklists";
+import {
+  fromCaseChecklist,
+  partOfCaseChecklist,
+} from "../content/myChecklists";
 import {
   myChecklistStore,
   preferencesStore,
@@ -137,6 +140,27 @@ export default function CaseChecklistView({
             }}
           />
         </View>
+        {/* S-054: copy in part. The items ticked on this page become a checklist of the resident's own. */}
+        {done.length > 0 && done.length < total ? (
+          <View style={{ flexGrow: 1 }}>
+            <AsyncButton
+              title={`Copy the ${done.length} ticked to my checklists`}
+              action={async () => {
+                const id = `my-${Date.now()}`;
+                await myChecklistStore.update((v) => [
+                  fromCaseChecklist(
+                    partOfCaseChecklist(list, done),
+                    `${title} (part)`,
+                    id,
+                    new Date(),
+                  ),
+                  ...v,
+                ]);
+                router.push(`/my-checklists/${id}`);
+              }}
+            />
+          </View>
+        ) : null}
       </View>
       {list.phases.map((ph) => {
         const st = sectionStyle(ph.phase);
@@ -188,7 +212,9 @@ export default function CaseChecklistView({
                 {d.adopted ? (
                   <>
                     <Txt bold size={15}>
-                      {d.adopted.basis === "book" ? "Gas follows (book-based)" : "Gas follows"}
+                      {d.adopted.basis === "book"
+                        ? "Gas follows (book-based)"
+                        : "Gas follows"}
                     </Txt>
                     <Highlighted text={d.adopted.text} tone="green" size={15} />
                     <Txt muted size={13}>

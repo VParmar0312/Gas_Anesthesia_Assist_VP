@@ -17,11 +17,11 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Branch | claude/eloquent-fermat-pbed1y → main (fast-forward only) |
 | Last pushed commit | git log -1 origin/claude/eloquent-fermat-pbed1y after fetching the branch |
 | Last reviewed commit | S-008 unit 6 commit (run 139 review of 15fb794, 9bad61c, unit 6) |
-| Starting checks | 1,255 tests, 17 mock e2e, export, 17 journeys OK, zero STOP, scripts/swipe-check.js 11/11, case-stage-audit, flow-audit, prefs-entry-check 6/6, favorites-check 6/6, add-to-case-check 10/10, note-check 7/7 PASS (run 139). |
-| Row in hand | Run 139: S-008 in progress (units 1 content hash, 2 header star, 3 note icon and block images first, 4 tier report, 5 drug dose first, 6 Quick sections closed after the first). S-054, S-007 in progress. |
-| Next step | S-008 left: section open state per page type, number chips (03 §5 rules 2, 3); GAS2-S008-1 waits on the owner. Or S-054 remainder (partial checklist copy, dose into notes), then S-009, S-010, K-34/K-35 per ops/PLAN.md. tests/content-hash.test.ts must stay green. |
+| Starting checks | 1,262 tests, 17 mock e2e, export, 17 journeys OK, zero STOP, scripts/swipe-check.js 11/11, case-stage-audit, flow-audit, prefs-entry-check 6/6, favorites-check 6/6, add-to-case-check 16/16, note-check 7/7 PASS (run 139). |
+| Row in hand | Run 139: S-008 in progress (units 1 content hash, 2 header star, 3 note icon and block images first, 4 tier report, 5 drug dose first, 6 Quick sections closed after the first). S-054 unit 3 (dose to notes, checklist in part) committed; S-054, S-007 in progress. |
+| Next step | S-054 last piece: part of a setup checklist onto the open case (content/caseWorkspace.ts addItems with a library source). Then S-008 rules 2–3 or S-009, S-010, K-34/K-35 per ops/PLAN.md. Review due after the next two commits (since 544244b). |
 | Uncommitted intentions | None |
-| Owner items waiting | GAS2-34 sign-in template step (no build), GAS2-S008-1 (160 px target), GAS2-AI-1, GAS2-DICT-1, GAS2-FILE-1, GAS2-S007-1, GAS2-CL-1, GAS2-ICON-3, TestFlight checks 287–303, icon art (D-64), D-31 resident fill. Defaults in OWNER-REVIEW. |
+| Owner items waiting | GAS2-34 sign-in template step (no build), GAS2-S008-1 (160 px target), GAS2-AI-1, GAS2-DICT-1, GAS2-FILE-1, GAS2-S007-1, GAS2-CL-1, GAS2-ICON-3, TestFlight checks 287–304, icon art (D-64), D-31 resident fill. Defaults in OWNER-REVIEW. |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 
 ## Hand-over note

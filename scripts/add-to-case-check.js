@@ -48,11 +48,30 @@ const offlinePage = require("./offline-page");
       await btn(/^Drugs, /).first().click();
     await page.waitForTimeout(400);
     out.push(["drug item opens page, not calculator", (await btn(/^Open .*, opens page$/).count()) === 1]);
+    // S-054: the drug page's dose line into the case notes, word for word, once.
+    await go("/library/drug-2"); await page.waitForTimeout(1200);
+    const dose = btn(/^Dose to case notes · /);
+    out.push(["drug page: Dose to case notes", (await dose.count()) === 1]);
+    if (await dose.count()) await dose.first().click();
+    await page.waitForTimeout(600);
+    out.push(["after tap: Dose in case notes", (await btn(/^Dose in case notes · open /).count()) === 1]);
+    const notes = await page.evaluate(() => JSON.parse(localStorage.getItem("gas:cases-workspace:v1")).data[0].notes || "");
+    out.push(["notes hold the dose line once", (notes.match(/\(Gas drug page\): /g) || []).length === 1]);
     await go("/library/labs"); await page.waitForTimeout(1200);
     const addLabs = btn(/^Add to case · /);
     if (await addLabs.count()) await addLabs.first().click();
     await page.waitForTimeout(600);
     out.push(["Labs page adds too", (await btn(/^On the case · open /).count()) === 1]);
+    // S-054: copy a setup checklist in part: tick two items, copy only those.
+    await go("/library/setup-lap-chole"); await page.waitForTimeout(1500);
+    out.push(["no ticks: no partial copy", (await btn(/^Copy the \d+ ticked/).count()) === 0]);
+    const boxes = page.getByRole("checkbox").filter({ visible: true });
+    await boxes.nth(0).click(); await boxes.nth(1).click(); await page.waitForTimeout(400);
+    const part = btn("Copy the 2 ticked to my checklists");
+    out.push(["two ticked: partial copy offered", (await part.count()) === 1]);
+    if (await part.count()) { await part.first().click(); await page.waitForURL(/my-checklists\/my-/).catch(() => {}); }
+    const mine = await page.evaluate(() => JSON.parse(localStorage.getItem("gas:my-checklists:v1") || '{"data":[]}').data[0]);
+    out.push(["my checklist holds the two items", !!mine && mine.phases.reduce((n, p) => n + p.items.length, 0) === 2 && /\(part\)$/.test(mine.title)]);
     out.push(["no page errors", errors.length === 0]);
   } finally {
     await browser.close();

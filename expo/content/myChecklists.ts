@@ -50,6 +50,26 @@ export function fromCaseChecklist(
 }
 
 /**
+ * S-054 (owner, run 137: "copy a procedure checklist whole or in part"): the part of a setup's checklist the resident
+ * ticked on the page, by the page's item keys (`phase|index`). Phases with nothing ticked are dropped; item text and
+ * sources are kept as they are.
+ */
+export function partOfCaseChecklist(
+  c: CaseChecklist,
+  keys: string[],
+): CaseChecklist {
+  return {
+    ...c,
+    phases: c.phases
+      .map((p) => ({
+        ...p,
+        items: p.items.filter((_, i) => keys.includes(`${p.phase}|${i}`)),
+      }))
+      .filter((p) => p.items.length > 0),
+  };
+}
+
+/**
  * Pasted text → a checklist. One item per line; a line ending in ":" (or a Markdown heading) starts a phase; bullets,
  * numbers and checkbox marks are stripped. Returns what the de-identifier removed so the screen can say so.
  */

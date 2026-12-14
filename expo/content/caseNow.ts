@@ -163,6 +163,34 @@ export function setCaseNotes(
   };
 }
 
+/**
+ * S-054 (owner, run 137: "add a drug dose to the notes"): the drug page's dose text, word for word, as one line in the
+ * case notes, named so it reads as copied from Gas. No clinical text is written here; the line is the page's own.
+ */
+export function doseNoteLine(drug: { name: string; dose: string }): string {
+  return `${drug.name} (Gas drug page): ${drug.dose}`;
+}
+
+export function doseOnNotes(
+  c: GasCase,
+  drug: { name: string; dose: string },
+): boolean {
+  return (c.notes ?? "").includes(doseNoteLine(drug));
+}
+
+/** Appends the dose line through the same de-identifier as typed notes; once only, and never past MAX_NOTES. */
+export function addDoseToNotes(
+  c: GasCase,
+  drug: { name: string; dose: string },
+  now: Date,
+): { case: GasCase; added: boolean; reason?: "already" | "full" } {
+  if (doseOnNotes(c, drug)) return { case: c, added: false, reason: "already" };
+  const line = doseNoteLine(drug);
+  const next = c.notes ? `${c.notes}\n${line}` : line;
+  if (next.length > MAX_NOTES) return { case: c, added: false, reason: "full" };
+  return { case: setCaseNotes(c, next, [], now).case, added: true };
+}
+
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** Drug names to look for: the title without its parenthesis, and brand or short names of four letters or more. */

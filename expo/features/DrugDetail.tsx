@@ -19,6 +19,7 @@ import {
 import { Panel, Badge, SymbolName } from "../components/ui/clinical";
 import { preferencesStore, useStore } from "../services/data";
 import { AddToCase } from "./case/AddToCase";
+import { DoseToNotes } from "./case/DoseToNotes";
 import { catalog } from "../content/catalog";
 import { EntryRow } from "./Discovery";
 import { checkedDrugs as allDrugs, drugCheckFor } from "../content/drugChecks";
@@ -197,6 +198,7 @@ export default function DrugDetail({ drug }: { drug: DrugReference }) {
         </Panel>
       )}
       <AddToCase entry={{ id, title: drug.name, kind: "drug" }} />
+      <DoseToNotes drug={drug} />
       <Heading>Related references</Heading>
       {drug.related
         .map((id) => catalog.find((e) => e.id === id))
