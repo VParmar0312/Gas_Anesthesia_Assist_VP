@@ -22,6 +22,13 @@ test("S-049: Back from Preferences goes to the tab that opened it; anything else
   assert.equal(prefsBackTarget(undefined), undefined);
 });
 
+test("run 139: Back from Preferences opened on /or/tools returns to Tools, not to Today", () => {
+  assert.equal(prefsBackTarget("/or/tools"), "/or/tools");
+  assert.equal(prefsBackTarget("/today/about"), undefined);
+  assert.equal(prefsBackTarget("/or/crisis/MH-1"), undefined, "ids keep the normal Back");
+  assert.equal(prefsBackTarget("/orange"), undefined);
+});
+
 test("S-049: every tab root header has a labelled Preferences button, 44 pt or larger", () => {
   const ui = readFileSync(
     join(__dirname, "..", "components", "ui", "index.tsx"),

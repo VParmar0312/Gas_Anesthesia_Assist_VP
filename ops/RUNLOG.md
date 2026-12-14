@@ -6,6 +6,12 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
 
 ## Runs
 
+### Run 139 • 14 December 2026 UTC • Claude
+
+Owner away; unattended loop. GAS2-34 attempted at the owner's request: not possible from the session (no auth-config
+tool; Management API token request declined); gas-dev unchanged. Starting checks matched (1,217 tests). Review of
+7250bac, 53e4f7c, 3489a0c, bb43478: S-061 fixed (Back from Preferences on /or/tools).
+
 ### Run 138 • 14 December 2026 UTC • Claude
 
 Owner away; unattended ledger loop. S-052 done (a1dab35, swipe on case items; web JS +2.6 KB, Today first content no

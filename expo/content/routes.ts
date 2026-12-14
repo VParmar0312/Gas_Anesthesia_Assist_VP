@@ -22,7 +22,10 @@ export function legacyRoute(path: string): string {
 
 /** S-049: Preferences opened from another tab's header goes back to that tab; only the five tab roots are accepted. */
 export const TAB_ROOTS = ["/today", "/plan", "/or", "/log", "/library"] as const;
-export function prefsBackTarget(from: string | undefined): (typeof TAB_ROOTS)[number] | undefined {
-  const root = TAB_ROOTS.find((r) => r === from);
-  return root && root !== "/today" ? root : undefined;
+export function prefsBackTarget(from: string | undefined): string | undefined {
+  // A tab root, or a plain path inside a tab (run 139: /or/tools has no Back of its own, so it shows the gear too).
+  // Paths with anything but lower-case words and slashes (ids, queries, other sites) keep the normal Back.
+  if (!from || !/^\/[a-z-]+(\/[a-z-]+)*$/.test(from)) return undefined;
+  const root = TAB_ROOTS.find((r) => from === r || from.startsWith(`${r}/`));
+  return root && root !== "/today" ? from : undefined;
 }

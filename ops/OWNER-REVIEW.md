@@ -21,6 +21,14 @@ link because the gas-dev email templates still use the link. Supabase dashboard 
 in **Magic Link** and **Confirm signup**, put `{{ .Token }}` in the body (text in `ops/guides/SIGN-IN-SETUP.md`
 Step 1). Then sign in with the address you use for Supabase. If not done: AI suggestions and anything needing an
 account stay off; everything on the phone still works.
+Run 139 (14 Dec 2026): you asked for this to be done from the session. The connected Supabase tools can read projects
+and run SQL but cannot change auth settings; email templates change only in the dashboard or through the Management
+API (`PATCH https://api.supabase.com/v1/projects/ahcrfvhhxblbvpfqkjov/config/auth`, fields
+`mailer_templates_magic_link_content` and `mailer_templates_confirmation_content`, Supabase docs "Customizing email
+templates", read 14 Dec 2026), which needs a personal access token. The session asked for one through the secure
+form and the request was declined, so nothing on gas-dev changed. Choices: (a) the dashboard steps above, 3 minutes
+(default); (b) save a Supabase personal access token for api.supabase.com in the environment's settings and ask a
+session to apply the same template text through the API.
 
 **GAS2-AI-1: three levels of suggestions (Quick on Haiku, Thorough on Sonnet, Deep on Opus).** Where:
 `ops/v3/PLAN-INBOX/2026-12-13-claude-ai-levels.md`. Choices: (a) Quick in 2.x after sign-in works, Thorough and Deep

@@ -44,6 +44,10 @@ and the rest are 3.0-1, the 2.0 build carries the new icon (concept A; the owner
 kind accuracy 49/50). 641/929 done. Next: K-34 connect screen and `services/scheduleFeed.ts`, K-35, then S-007
 (record its control count against 7, D-61). S-045 waits on M-10.
 
+**Run 139 (Claude, owner away, unattended loop).** GAS2-34 could not be done from the session: the Supabase tools
+cannot change auth email templates and the token request for the Management API was declined (OWNER-REVIEW). Review
+of run 138's last four commits found one bug, fixed as S-061 (Back from Preferences on /or/tools).
+
 **Run 138 (Claude, owner away, unattended loop).** S-052 done (a1dab35): swipe right edits, swipe left deletes with
 Undo, on case to-do items; shared `components/flow/SwipeRow.tsx` on PanResponder, because ReanimatedSwipeable undoes
 B-06i and blanked the page. Y-11c done (7c897a5): the same swipe on Log history rows (Repeat, Delete with Undo; tap
@@ -168,7 +172,7 @@ Run the route audits and the stateful case check. Static empty screens miss the 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1217/1217 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1218/1218 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 17 of 17 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 node ../scripts/surface-budget.js dist   # exit 0, 7 within budget, 7 over, 5 enforced (Capture); run 136: Today 11/67/0, Log 11/75/1

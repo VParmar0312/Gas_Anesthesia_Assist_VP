@@ -33,7 +33,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | Z. Final comprehensive review (Claude Fable) | 7 | 9 | In progress |
 | P. Plugin-assisted audits (Claude Code plugins) | 2 | 9 | In progress; 1 blocked |
 | X. Multi-model workflow and 3.0 planning | 14 | 15 | In progress |
-| S. 2.0 finish line: the redesign in build packets (D-59) | 21 | 53 | In progress |
+| S. 2.0 finish line: the redesign in build packets (D-59) | 22 | 54 | In progress |
 
 **Next row:** Phase S, row "S-002 Flowline foundation: roles, tokens, flags, core components, surface budgets" (in progress)
 
@@ -228,6 +228,7 @@ now belong; `python3 scripts/finish_line.py` counts them.
 | S-058 Log and file a backlog in one or two taps; walk-through of ACGME filing in Gas | in progress | ops/guides/ACGME-FILING-WALKTHROUGH.md | [D-59: 2.0 finish line] Owner feedback run 137 (dictated walk-through of the build from main): the owner asks whether 3–4 saved cases can be filed at once. D-26 batch filing and W-10 File all ready exist; this row checks the path from Log (Ready to file → File all) is ≤ 2 taps to the first form, names it on the Log tab, and writes ops/guides/ACGME-FILING-WALKTHROUGH.md for a resident tester Walk-through written from the code (field map unverified on the live form, D-31). Today a backlog is about 2 taps a case (Submit, Next ready case). The 1–2 tap flow waits on GAS2-FILE-1 and on D-31. |
 | S-059 Tighter first screen on Plan, OR and Log: fold the notices (How cases count, yellow text) behind one line | todo |  | [D-59: 2.0 finish line] Owner feedback run 137 (dictated walk-through of the build from main): general note across tabs; Today is the model. Notices become one dismissible line each; no wording changed (D-12 for v1 text) |
 | S-060 Case-stage audit in every gate: S-052 Edit list label broke WCAG 2.5.3 | done | this commit; features/CaseSections.tsx label "Edit list: <section>"; tests/case-item-edit.test.ts "S-052 fix"; scripts/case-stage-audit.js light and dark PASS | Run 138 finding: 1fbd91f (S-052) gave the Edit list button the spoken name "Edit or delete items in <section>", which does not start with its visible words; scripts/case-stage-audit.js failed on it (axe label-content-name-mismatch) but was not in the loop gate, so the failure reached main through 1fbd91f..53e4f7c. Fixed; case-stage-audit and flow-audit now run in every gate (HANDOFF lessons). |
+| S-061 Back from Preferences opened on /or/tools returns to Tools | done | this commit; content/routes.ts prefsBackTarget; tests/prefs-entry.test.ts "run 139: Back from Preferences opened on /or/tools"; scripts/prefs-entry-check.js 6/6 routes | Run 139 stranger review of 7250bac, 53e4f7c, 3489a0c, bb43478: /or/tools has no Back of its own, so it shows the S-049 gear, and Back from Preferences fell through to the Today stack. prefsBackTarget now returns any plain path inside a tab other than Today; paths with ids keep the normal Back. Review audits: axe 0, small targets 0, contrast failures 0 on /or (crisis fold open) and /today/about (every fold open), light and dark (minimum 5.57 light, 7.72 dark); a11y-audit on the 5 tab roots and /today/about 0. |
 
 ### Phase B. Baseline, design system and UI/UX
 

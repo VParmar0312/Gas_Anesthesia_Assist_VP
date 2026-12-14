@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// S-049: on each tab root the header has one Preferences button (44 pt or larger) that opens Preferences & data, and
+// S-049: on each tab root (and /or/tools, run 139) the header has one Preferences button (44 pt or larger) that opens Preferences & data, and
 // Back from there returns to that tab. Usage: node scripts/prefs-entry-check.js expo/dist (exits 1 on a failure)
 const http = require("http"), fs = require("fs"), path = require("path");
 const { chromium } = require(path.join(__dirname, "..", "expo", "node_modules", "playwright"));
@@ -10,7 +10,7 @@ server.listen(0, async () => {
   const base = `http://localhost:${server.address().port}`;
   const browser = await chromium.launch();
   const page = await (await browser.newContext({ viewport: { width: 375, height: 667 }, reducedMotion: "reduce" })).newPage();
-  for (const route of ["/today", "/plan", "/or", "/log", "/library"]) {
+  for (const route of ["/today", "/plan", "/or", "/log", "/library", "/or/tools"]) {
     await page.goto(base + route, { waitUntil: "networkidle" }); await page.waitForTimeout(1200);
     const b = page.getByRole("button", { name: "Preferences", exact: true }).filter({ visible: true });
     const n = await b.count(); let box = null, opened = false;
