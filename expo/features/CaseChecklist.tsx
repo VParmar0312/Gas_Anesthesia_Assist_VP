@@ -35,7 +35,15 @@ export function Highlighted({
     <Text style={{ color: t.text, fontSize: size, lineHeight: lineFor(size) }}>
       {highlightParts(text).map((p, i) =>
         p.strong ? (
-          <Text key={i} style={{ fontWeight: "700", color: t.tones[tone].ink }}>
+          <Text
+            key={i}
+            // S-008 rule 3: a number keeps its width (tabular figures), as in a NumberChip.
+            style={{
+              fontWeight: "700",
+              color: t.tones[tone].ink,
+              fontVariant: ["tabular-nums"],
+            }}
+          >
             {p.text}
           </Text>
         ) : (

@@ -52,3 +52,12 @@ test("concentrations keep their per-volume unit", () => {
     ],
   );
 });
+
+test("S-008 rule 3: durations, angles, French sizes and lengths are marked with their unit", () => {
+  assert.deepEqual(
+    strong("Restart 6 hours after catheter removal; hold 3 days; head up 30° tilt; 38.5 °F; 14 Fr catheter; 2 years; over 5 minutes; 1 inch"),
+    ["6 hours", "3 days", "30°", "38.5 °F", "14 Fr", "2 years", "5 minutes", "1 inch"],
+  );
+  // Still nothing for bare numbers, ratios, lead names or list numbers.
+  assert.deepEqual(strong("MEN 1; Blade 1.5; 1:200,000; T4–T6; Plans A–D; 2. Holding area"), []);
+});
