@@ -22,6 +22,11 @@ on the dose (9bad61c; 326 → 231 px), tier budgets in npm run readability (566 
 sections after the first closed to one line (words on open 20,807 → 11,588 over 124 pages). The 160 px target is
 not reachable under the title block (GAS2-S008-1). Review of the three: clean, plus note-editor focus fixed. A gate run
 caught an off-scale font size before commit. Checks: 1,255 tests. TestFlight checks 301–303.
+S-054 units 3 and 4: a drug's dose line into the case notes, word for word (01892ef); a setup checklist in part to
+My checklists and onto the open case (eeb0ee6). Review of the two plus the fix: axe 0, small targets 0, contrast 0
+failures with a case open (drug page, setup page ticked and added, case notes), light and dark; one finding fixed (the
+partial copy was a third filled button, now secondary) and one row added (S-062). Checks: 1,264 tests. TestFlight
+checks 304, 305.
 
 ### Run 138 • 14 December 2026 UTC • Claude
 

@@ -144,7 +144,9 @@ export default function CaseChecklistView({
         {/* S-054: copy in part. The items ticked on this page become a checklist of the resident's own. */}
         {done.length > 0 && done.length < total ? (
           <View style={{ flexGrow: 1 }}>
+            {/* Review: secondary, so the page keeps one filled action (S-002). */}
             <AsyncButton
+              subtle
               title={`Copy the ${done.length} ticked to my checklists`}
               action={async () => {
                 const id = `my-${Date.now()}`;

@@ -55,7 +55,10 @@ string (4acac99), favourite star and note icon in the page header (8776907, 15fb
 open on the dose (9bad61c), tier budgets in `npm run readability`, and Quick sections after the first closed to a
 one-line glance (this run's last commit; In-depth opens every section). S-008 stays open: GAS2-S008-1 (the 160 px
 target cannot be met under a title, alias and badge), section state per page type, number chips. Lesson: the gate's
-design-tokens test caught an off-scale font size (14) in the new Panel glance; use the scale (13 footnote).
+design-tokens test caught an off-scale font size (14) in the new Panel glance; use the scale (13 footnote). Then
+S-054 units 3 and 4 (01892ef, eeb0ee6): dose line into the case notes, a setup checklist in part to My checklists
+or onto the open case. S-054 still lacks a lab reading and adding from the case page. Review: clean apart from a third
+filled button on setup pages (made secondary; the two older ones are row S-062).
 
 **Run 138 (Claude, owner away, unattended loop).** S-052 done (a1dab35): swipe right edits, swipe left deletes with
 Undo, on case to-do items; shared `components/flow/SwipeRow.tsx` on PanResponder, because ReanimatedSwipeable undoes

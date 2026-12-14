@@ -33,7 +33,7 @@ test("S-054: phases with nothing ticked are dropped; no keys gives an empty list
 test("S-054: the setup page offers the partial copy only while some, not all, items are ticked", () => {
   const view = readFileSync(join(__dirname, "..", "features", "CaseChecklist.tsx"), "utf8").replace(/\s+/g, " ");
   assert.match(view, /done\.length > 0 && done\.length < total \?/);
-  assert.match(view, /title=\{`Copy the \$\{done\.length\} ticked to my checklists`\}/);
+  assert.match(view, /<AsyncButton subtle title=\{`Copy the \$\{done\.length\} ticked to my checklists`\}/, "secondary, not a second filled action");
   assert.match(view, /partOfCaseChecklist\(list, done\)/);
 });
 
