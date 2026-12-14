@@ -72,6 +72,9 @@ Then S-054 done (78f9c2f ABG values to the case notes; bbc07fa Add from the Libr
 unit 7 (c86b8f4, section state per page type, `content/sectionState.ts`, a 26th store). Lesson: a line copied
 from a worksheet into the notes must pass the worksheet's own input reader (`numberInput`), or the notes can hold a
 value the worksheet would refuse.
+Then S-008 unit 8 (d45bc60; S-008 now waits only on GAS2-S008-1) and S-010 units 1–2 (6bf0296 feedback row,
+f4a680e depth from the training answer, `caseDepthFrom`). Lesson: when one setting can be changed from two places
+(the training card and Preferences), grep for every writer before calling the rule done.
 
 **Run 138 (Claude, owner away, unattended loop).** S-052 done (a1dab35): swipe right edits, swipe left deletes with
 Undo, on case to-do items; shared `components/flow/SwipeRow.tsx` on PanResponder, because ReanimatedSwipeable undoes

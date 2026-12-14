@@ -38,6 +38,10 @@ S-054 done: ABG worksheet values into the case notes (78f9c2f) and Add from the 
 S-008 unit 7 (c86b8f4): Quick section state remembered per page type. Review of the three, light and dark: clean
 apart from one fix (the ABG line now leaves off values the worksheet refuses, such as FiO₂ 0.5). Checks: 1,283
 tests. TestFlight checks 311–313.
+S-008 unit 8 (d45bc60: durations, angles and sizes marked like doses, 78.3% → 84.1% of numbers); S-008 now blocked
+on GAS2-S008-1 only. S-010 units 1 and 2 (6bf0296 feedback row in Preferences; f4a680e depth follows the training
+answer). Review of the three: clean apart from one fix (the role in Preferences now moves the depth too). Checks:
+1,292 tests. TestFlight checks 314–316.
 
 ### Run 138 • 14 December 2026 UTC • Claude
 

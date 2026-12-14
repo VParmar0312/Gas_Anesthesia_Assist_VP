@@ -47,6 +47,8 @@ import { attribution, imageCredits } from "../../../content/imageCredits";
 import { chooseUse, USE_MODES } from "../../../content/useModes";
 import { judgmentReminder } from "../../../content/judgment";
 import { Feedback } from "../../../features/Feedback";
+import { withTrainingDepth } from "../../../content/onboarding";
+import { useLocalDay } from "../../../services/useServiceDay";
 /** S-049: Back from Preferences returns to the tab whose header opened it (content/routes.ts prefsBackTarget). */
 function backTo(
   from: string | undefined,
@@ -67,6 +69,7 @@ function SettingsForm() {
     [restore, setRestore] = useState(""),
     [message, setMessage] = useState(""),
     [failure, setFailure] = useState("");
+  const today = useLocalDay();
   const update = (key: keyof Preferences, value: string) => {
     void preferencesStore
       .update((v) => ({ ...v, [key]: value }))
@@ -83,7 +86,14 @@ function SettingsForm() {
           display={sentence}
           options={["resident", "attending", "student"]}
           value={p.role}
-          onChange={(v) => update("role", v)}
+          // S-010 review: the role here moves the case checklist depth as the training card does.
+          onChange={(v) =>
+            void preferencesStore
+              .update((x) =>
+                withTrainingDepth({ ...x, role: v as typeof x.role }, today),
+              )
+              .catch((e) => setFailure(e.message))
+          }
         />
         <Choice
           label="How you use Gas"
