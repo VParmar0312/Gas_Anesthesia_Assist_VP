@@ -18,7 +18,7 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Last pushed commit | git log -1 origin/claude/eloquent-fermat-pbed1y after fetching the branch |
 | Last reviewed commit | 1657398 (run 137: same model and session; nothing to review) |
 | Starting checks | 1,206 tests, 17 mock e2e, export, 17 journeys OK, zero STOP, scripts/swipe-check.js 11/11 (run 138). |
-| Row in hand | Run 138: S-052 and Y-11c done (swipe rows via components/flow/SwipeRow.tsx). Next: stranger review of the last three commits, then S-007 Log sheet (04 §5.6). |
+| Row in hand | Run 138: S-052, Y-11c done; S-007 Log sheet order and pinned count line committed (S-007 still in progress: migration banner, Log case naming, fold words). Next: stranger review of a1dab35, 7c897a5 and the S-007 commit. |
 | Next step | Review a1dab35 and the Y-11c commit (diff, web screens, a11y and contrast audits); then S-007 Log sheet layout 04 §5.6 (ASA, age, type first; count line above the primary), S-057 with S-049, S-056, S-054, S-055, S-059, K-34/K-35. |
 | Uncommitted intentions | None |
 | Owner items waiting | GAS2-34 sign-in template step (no build), GAS2-AI-1, GAS2-DICT-1, GAS2-FILE-1, GAS2-S007-1, GAS2-CL-1, GAS2-ICON-3, TestFlight checks 287–293, icon art (D-64), D-31 resident fill. Defaults in OWNER-REVIEW. |

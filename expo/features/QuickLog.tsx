@@ -89,6 +89,11 @@ export function summary(c: AcgmeCase): string {
     .join(" · ");
 }
 
+/** S-007: the one-line count by the Save button: the minimums this case counts toward, or that it counts toward none. */
+export function countsLine(c: AcgmeCase): string {
+  return countsToward(c).join(" · ") || "no ACGME minimum (still logged)";
+}
+
 export function countsToward(c: AcgmeCase): string[] {
   const ids = minimumsCountedBy(c);
   return rules.minimums.filter((m) => ids.includes(m.id)).map((m) => m.label);
@@ -561,10 +566,18 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
                   {error || failure}
                 </Notice>
               )}
-              <View accessibilityLiveRegion="polite">
-                <Txt bold size={15}>
-                  {requiredStatus(draft)}
-                </Txt>
+              <View accessibilityLiveRegion="polite" style={{ gap: 4 }}>
+                {/* S-007 (04 §5.6): the count line sits by the button, so what the case counts toward is never scrolled away. */}
+                {acgme && (
+                  <>
+                    <Txt bold>Counts toward: {countsLine(draft)}</Txt>
+                  </>
+                )}
+                {(!acgme || !canSave(draft)) && (
+                  <Txt muted size={13}>
+                    {requiredStatus(draft)}
+                  </Txt>
+                )}
               </View>
               {!editing && !canSave(draft) ? (
                 <Button
@@ -603,6 +616,7 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
               <Notice>{`Possible patient identifiers in the private label or note (${describeFindings(check.findings)}). Saving replaces them: ${[check.case.procedure, check.case.note].filter(Boolean).join(" · ")}`}</Notice>
             ) : null;
           })()}
+          {/* First use: the owed site and attending come first; once known they live under Change details. */}
           {teamOnCard && (
             <>
               {knownValues(cases, "site").length > 0 && (
@@ -635,22 +649,7 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
               />
             </>
           )}
-          {acgme && (
-            <>
-              <Txt bold>Counts toward</Txt>
-              <Txt muted>
-                {countsToward(draft).join("; ") ||
-                  "No ACGME minimum (still logged)"}
-              </Txt>
-            </>
-          )}
-          <Choice
-            label="Patient age"
-            options={ageBands}
-            value={draft.ageBand}
-            onChange={(v) => set({ ageBand: v as AgeBand })}
-          />
-          {/* W-09: the fields most often changed sit on the card, as chips; the rest stay under Change details. */}
+          {/* W-09, S-007 (04 §5.6): ASA, age and type first, as chips; the rest stay under Change details. */}
           {draft.kind === "procedure" && (
             <>
               <Choice
@@ -666,6 +665,16 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
                 checked={draft.emergency}
                 onPress={() => set({ emergency: !draft.emergency })}
               />
+            </>
+          )}
+          <Choice
+            label="Patient age"
+            options={ageBands}
+            value={draft.ageBand}
+            onChange={(v) => set({ ageBand: v as AgeBand })}
+          />
+          {draft.kind === "procedure" && (
+            <>
               <Txt bold>Anesthesia</Txt>
               <TechniqueChips
                 value={draft.anesthesia}
