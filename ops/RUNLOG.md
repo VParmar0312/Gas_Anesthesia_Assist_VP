@@ -10,7 +10,9 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
 
 Owner away; unattended loop. GAS2-34 attempted at the owner's request: not possible from the session (no auth-config
 tool; Management API token request declined); gas-dev unchanged. Starting checks matched (1,217 tests). Review of
-7250bac, 53e4f7c, 3489a0c, bb43478: S-061 fixed (Back from Preferences on /or/tools).
+7250bac, 53e4f7c, 3489a0c, bb43478: S-061 fixed (Back from Preferences on /or/tools). S-055 done (e3bc887), S-056
+done with it; S-054 units 1 and 2 (Add to case from library, drug, tool, Labs, ABG, Anticoagulation pages). Review
+of e3bc887, d89f8ac and unit 2: axe, contrast and small targets clean, light and dark. Checks: 1,230 tests.
 
 ### Run 138 • 14 December 2026 UTC • Claude
 

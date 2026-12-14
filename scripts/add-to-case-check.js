@@ -48,6 +48,11 @@ const offlinePage = require("./offline-page");
       await btn(/^Drugs, /).first().click();
     await page.waitForTimeout(400);
     out.push(["drug item opens page, not calculator", (await btn(/^Open .*, opens page$/).count()) === 1]);
+    await go("/library/labs"); await page.waitForTimeout(1200);
+    const addLabs = btn(/^Add to case · /);
+    if (await addLabs.count()) await addLabs.first().click();
+    await page.waitForTimeout(600);
+    out.push(["Labs page adds too", (await btn(/^On the case · open /).count()) === 1]);
     out.push(["no page errors", errors.length === 0]);
   } finally {
     await browser.close();

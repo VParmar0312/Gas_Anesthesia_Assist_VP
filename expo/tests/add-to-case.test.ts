@@ -16,6 +16,7 @@ import { draftFromTemplate, starterTemplates } from "../content/acgme/quickLog";
 import { hasCheckbox } from "../content/caseSections";
 import { catalog } from "../content/catalog";
 
+const read = (...p: string[]) => readFileSync(join(__dirname, "..", ...p), "utf8");
 const now = new Date("2027-01-10T12:00:00Z");
 const draft = draftFromTemplate(starterTemplates.find((t) => t.id === "gi-mac")!, {
   today: "2027-01-10",
@@ -69,7 +70,6 @@ test("S-054: nothing is added without a tap: no function adds Library items on i
 });
 
 test("S-054: library, drug and tool pages carry the contextual Add to case button", () => {
-  const read = (...p: string[]) => readFileSync(join(__dirname, "..", ...p), "utf8");
   assert.match(read("app", "library", "[id].tsx"), /<AddToCase entry=\{entry\} \/>/);
   assert.match(read("features", "DrugDetail.tsx"), /<AddToCase entry=\{\{ id, title: drug\.name, kind: "drug" \}\} \/>/);
   assert.match(read("app", "tool", "[id].tsx"), /<AddToCase entry=\{\{ id: tool\.id, title: tool\.title, kind: "tool" \}\} \/>/);
@@ -78,4 +78,12 @@ test("S-054: library, drug and tool pages carry the contextual Add to case butto
   const sections = read("features", "CaseSections.tsx");
   assert.match(sections, /name="Open"\s+label=\{`Open \$\{entry\.title\}`\}/);
   assert.match(sections, /opens=\{entry\.kind === "tool" \? "calculator" : "page"\}/, "a drug or reading page is not called a calculator");
+});
+
+test("S-054: Labs, ABG and Anticoagulation pages add themselves under their catalog titles", () => {
+  for (const [file, id] of [["Labs.tsx", "labs"], ["AcidBase.tsx", "abg"], ["Anticoagulation.tsx", "anticoag"]] as const) {
+    const src = read("features", file).replace(/\s+/g, " ");
+    const entry = catalog.find((e) => e.id === id)!;
+    assert.ok(src.includes(`<AddToCase entry={{ id: "${id}", title: "${entry.title}", kind: "${entry.kind}" }} />`), file);
+  }
 });

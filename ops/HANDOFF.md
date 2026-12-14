@@ -46,7 +46,10 @@ kind accuracy 49/50). 641/929 done. Next: K-34 connect screen and `services/sche
 
 **Run 139 (Claude, owner away, unattended loop).** GAS2-34 could not be done from the session: the Supabase tools
 cannot change auth email templates and the token request for the Management API was declined (OWNER-REVIEW). Review
-of run 138's last four commits found one bug, fixed as S-061 (Back from Preferences on /or/tools).
+of run 138's last four commits found one bug, fixed as S-061 (Back from Preferences on /or/tools). Then S-055 done
+(e3bc887: Favorites strip at the foot of Today, Save favorite on tool pages), which finished S-056 (pin), and S-054
+in two units (d89f8ac and the next: Add to case on library, drug, tool, Labs, ABG and Anticoagulation pages while a
+case is open). S-054 still lacks partial checklist copy and a dose into the notes. Review of the three: clean.
 
 **Run 138 (Claude, owner away, unattended loop).** S-052 done (a1dab35): swipe right edits, swipe left deletes with
 Undo, on case to-do items; shared `components/flow/SwipeRow.tsx` on PanResponder, because ReanimatedSwipeable undoes
@@ -172,7 +175,7 @@ Run the route audits and the stateful case check. Static empty screens miss the 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1229/1229 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1230/1230 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 17 of 17 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 node ../scripts/surface-budget.js dist   # exit 0, 7 within budget, 7 over, 5 enforced (Capture); run 136: Today 11/67/0, Log 11/75/1

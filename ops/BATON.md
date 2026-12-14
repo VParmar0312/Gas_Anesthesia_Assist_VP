@@ -16,10 +16,10 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Updated | 2026-12-14 UTC, run 139 |
 | Branch | claude/eloquent-fermat-pbed1y → main (fast-forward only) |
 | Last pushed commit | git log -1 origin/claude/eloquent-fermat-pbed1y after fetching the branch |
-| Last reviewed commit | bb43478 (run 139 review of 7250bac, 53e4f7c, 3489a0c, bb43478; fix S-061) |
-| Starting checks | 1,229 tests, 17 mock e2e, export, 17 journeys OK, zero STOP, scripts/swipe-check.js 11/11, case-stage-audit, flow-audit, prefs-entry-check 6/6, favorites-check 6/6, add-to-case-check 9/9 PASS (run 139). |
-| Row in hand | Run 139: S-061, S-055, S-056 done; S-054 unit 1 committed (in progress). S-007 in progress. |
-| Next step | Review is due now (commits e3bc887 S-055 and this S-054 unit, plus the next): stranger read, a11y and contrast on a tool page with a case open and the case page with Library items. Then S-054 rest (Labs, ABG, Anticoagulation pages; partial checklist copy; dose into notes) or S-059, K-34/K-35. |
+| Last reviewed commit | d89f8ac plus the S-054 unit 2 commit (run 139 review of e3bc887, d89f8ac, unit 2) |
+| Starting checks | 1,230 tests, 17 mock e2e, export, 17 journeys OK, zero STOP, scripts/swipe-check.js 11/11, case-stage-audit, flow-audit, prefs-entry-check 6/6, favorites-check 6/6, add-to-case-check 10/10 PASS (run 139). |
+| Row in hand | Run 139: S-061, S-055, S-056 done; S-054 units 1-2 (in progress: partial checklist copy, dose into notes left). S-007 in progress. |
+| Next step | S-059 (fold notices on Plan, OR, Log behind one line each; no wording change, D-12), then S-054 rest, K-34/K-35. Next review after 3 more commits. |
 | Uncommitted intentions | None |
 | Owner items waiting | GAS2-34 sign-in template step (no build), GAS2-AI-1, GAS2-DICT-1, GAS2-FILE-1, GAS2-S007-1, GAS2-CL-1, GAS2-ICON-3, TestFlight checks 287–298, icon art (D-64), D-31 resident fill. Defaults in OWNER-REVIEW. |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |

@@ -20,6 +20,7 @@ import {
   anticoagEvents,
   AnticoagScenario,
 } from "../content/anticoagulation";
+import { AddToCase } from "./case/AddToCase";
 export default function Anticoagulation() {
   const [scenario, setScenario] = useState({ ...emptyScenario }),
     [reviewed, setReviewed] = useState(false),
@@ -227,6 +228,9 @@ export default function Anticoagulation() {
         is not interchangeable with interventional pain guidance or other
         jurisdictions.
       </Txt>
+      <AddToCase
+        entry={{ id: "anticoag", title: "Anticoagulation & regional anesthesia", kind: "topic" }}
+      />
       <CitationPanel ids={["asra"]} />
     </Screen>
   );

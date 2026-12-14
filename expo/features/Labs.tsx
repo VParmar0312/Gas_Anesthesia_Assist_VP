@@ -3,6 +3,7 @@ import { useRouter } from "expo-router";
 import { Screen, Txt, Notice, Button, CitationPanel } from "../components/ui";
 import { Panel, Badge } from "../components/ui/clinical";
 import { labGroups } from "../content/labs";
+import { AddToCase } from "./case/AddToCase";
 export default function Labs() {
   const router = useRouter();
   return (
@@ -59,6 +60,7 @@ export default function Labs() {
           <CitationPanel ids={g.sourceIds} />
         </Panel>
       ))}
+      <AddToCase entry={{ id: "labs", title: "Labs & interpretation", kind: "lab" }} />
     </Screen>
   );
 }

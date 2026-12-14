@@ -15,6 +15,7 @@ import {
   compensationModes,
   AcidBaseResult,
 } from "../utils/acidBase";
+import { AddToCase } from "./case/AddToCase";
 const fields = {
   gas: [
     ["ph", "Arterial pH", "pH units"],
@@ -163,6 +164,7 @@ export default function AcidBase() {
           diagnosis, treatment advice and A–a gradient are outside scope.
         </Txt>
       </Accordion>
+      <AddToCase entry={{ id: "abg", title: "ABG interpretation", kind: "lab" }} />
       <CitationPanel ids={["acid-base", "figge", "mm7-ch50"]} />
     </Screen>
   );
