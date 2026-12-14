@@ -25,6 +25,7 @@ server.listen(0, async () => {
   await icon.click(); await page.waitForTimeout(500);
   const field = page.getByRole("textbox").first();
   out.push(["icon opens the editor", await field.count() === 1]);
+  out.push(["focus moves into the note field", await page.evaluate(() => document.activeElement && document.activeElement.tagName === "TEXTAREA")]);
   await field.fill("Synthetic note: ask about the 20 mL syringe");
   await page.getByRole("button", { name: "Save note" }).click(); await page.waitForTimeout(800);
   out.push(["saved note shows", await page.getByText("Synthetic note: ask about the 20 mL syringe").count() === 1]);

@@ -108,6 +108,8 @@ export function EntryNoteCard({ entryId }: { entryId: string }) {
         value={draft}
         onChange={(v) => setDraft(v.slice(0, MAX_NOTE))}
         multiline
+        // S-008 review: the header icon opens this field; focus moves to it so VoiceOver says what opened.
+        autoFocus
       />
       <Txt muted size={13}>
         {`On this phone only, never a patient detail. ${draft.length} of ${MAX_NOTE} characters.`}

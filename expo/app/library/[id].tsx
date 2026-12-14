@@ -190,11 +190,15 @@ export default function Detail() {
         : [
             ...(sheet ? [] : entry.quick),
             ...(mode === "learn" ? entry.learn : []),
-          ].map((s) => (
+          ].map((s, i) => (
+            // S-008 (03 §5 rule 1): Quick view opens on the first section; the others start closed, each showing
+            // its first line. In-depth shows every section open, as the reader asked for depth.
             <Panel
               key={s.title}
               title={s.title}
               tone={entry.kind === "procedure" ? "teal" : "blue"}
+              collapsible={mode !== "learn" && i > 0}
+              glance={bodyLines(s.body)[0]}
             >
               <BodyText
                 body={s.body}

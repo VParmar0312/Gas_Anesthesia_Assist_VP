@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { catalog } from "../content/catalog";
 import {
   numberChips,
+  openingWords,
   TIER_BUDGETS,
   tierReport,
   tierSections,
@@ -46,4 +47,11 @@ test("S-008: every catalog page with Quick sections, a sheet or a checklist has 
   const pages = new Set(tierSections().map((s) => s.page));
   for (const e of catalog.filter((x) => x.quick.length > 0))
     assert.ok(pages.has(e.id), e.id);
+});
+
+test("S-008: closing later Quick sections to their first line never shows more words than every section open", () => {
+  const o = openingWords();
+  assert.ok(o.pages > 0);
+  assert.ok(o.firstOpen <= o.allOpen);
+  assert.ok(o.collapsedSections > 0);
 });

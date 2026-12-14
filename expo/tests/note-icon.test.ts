@@ -61,3 +61,16 @@ test("S-008: a drug page opens on its dose; the View choice follows the dosing p
   const view = src.indexOf('label="View"');
   assert.ok(dose > 0 && warn > dose && view > warn);
 });
+
+test("S-008: Quick view opens on the first section; later sections start closed with their first line; In-depth opens all", () => {
+  const page = read("app", "library", "[id].tsx").replace(/\s+/g, " ");
+  assert.match(page, /collapsible=\{mode !== "learn" && i > 0\} glance=\{bodyLines\(s\.body\)\[0\]\}/);
+  const panel = read("components", "ui", "clinical.tsx");
+  assert.match(panel, /const open = !collapsible \|\| opened;/, "a panel that stops being collapsible shows its body");
+  assert.match(panel, /aria-expanded=\{open\}/);
+  assert.match(panel, /numberOfLines=\{1\}/, "the glance is cut to one line, not reworded");
+});
+
+test("S-008 review: opening the note editor puts focus in its field", () => {
+  assert.match(read("features", "EntryNote.tsx").replace(/\s+/g, " "), /multiline \/\/ [^\n]*?autoFocus \/>/);
+});

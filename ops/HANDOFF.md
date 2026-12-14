@@ -49,7 +49,13 @@ cannot change auth email templates and the token request for the Management API 
 of run 138's last four commits found one bug, fixed as S-061 (Back from Preferences on /or/tools). Then S-055 done
 (e3bc887: Favorites strip at the foot of Today, Save favorite on tool pages), which finished S-056 (pin), and S-054
 in two units (d89f8ac and the next: Add to case on library, drug, tool, Labs, ABG and Anticoagulation pages while a
-case is open). S-054 still lacks partial checklist copy and a dose into the notes. Review of the three: clean.
+case is open). S-054 still lacks partial checklist copy and a dose into the notes. Review of the three: clean. Then
+S-059 done (32eaf51, the ACGME notice on Progress folded) and S-008 in six units: content hash over every clinical
+string (4acac99), favourite star and note icon in the page header (8776907, 15fb794), block images first, drug pages
+open on the dose (9bad61c), tier budgets in `npm run readability`, and Quick sections after the first closed to a
+one-line glance (this run's last commit; In-depth opens every section). S-008 stays open: GAS2-S008-1 (the 160 px
+target cannot be met under a title, alias and badge), section state per page type, number chips. Lesson: the gate's
+design-tokens test caught an off-scale font size (14) in the new Panel glance; use the scale (13 footnote).
 
 **Run 138 (Claude, owner away, unattended loop).** S-052 done (a1dab35): swipe right edits, swipe left deletes with
 Undo, on case to-do items; shared `components/flow/SwipeRow.tsx` on PanResponder, because ReanimatedSwipeable undoes
@@ -175,7 +181,7 @@ Run the route audits and the stateful case check. Static empty screens miss the 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1252/1252 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1255/1255 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 17 of 17 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 node ../scripts/surface-budget.js dist   # exit 0, 7 within budget, 7 over, 5 enforced (Capture); run 136: Today 11/67/0, Log 11/75/1
@@ -194,9 +200,10 @@ npm run eval:first-detail      # E-33h, W-03c/d/f: board rules 14/21 normal line
 # negation set (E-06o): tests/negation-golden.test.ts, 24 of 24 all fields (tuned; first run 6 of 24; one answer changed by E-06p)
 # negation held-out set (E-06p): tests/fixtures/negation-heldout.json, 24 of 24 (tuned; first run 6 of 24)
 # plan-form fill (W-07): tests/plan-form-golden.test.ts, set 1 16/16, held-out 9/12 (first run 8/12), held-out 2 15/16 (first run 13/16)
-npm run readability            # W-14: 663 pages, 13540 blocks, 0 over 40 words (the test fails on any); grade level quick 10.7, glance 7.7 (run 127)
+npm run readability            # W-14: 663 pages, 13540 blocks, 0 over 40 words (the test fails on any); grade level quick 10.7, glance 7.7 (run 127). S-008 tiers (run 139): 566 of 663 pages over a budget; tier 1 456, tier 2 1,953 of 2,541 sections, tier 3 1 of 2,982; Quick on open 11,588 words (20,807 with every section open)
 # Y-05 lines (repo root, after export; slow, run in the background): node scripts/line-audit.js expo/dist <blocks.json from npm run readability -- --json> <out.json>  # run 134 on 663 pages, 5,056 over two lines among 13,532 measured of 13,540 (S-032)
 cd ..
+node scripts/note-check.js expo/dist && node scripts/favorites-check.js expo/dist && node scripts/add-to-case-check.js expo/dist   # S-008 7/7, S-055 6/6, S-054 10/10
 node scripts/review-journeys.js expo/dist > /tmp/gas-journeys.txt && cat /tmp/gas-journeys.txt && ! grep STOP /tmp/gas-journeys.txt   # 17 OK. A stopped journey can exit 0.
 python3 scripts/ledger.py summary   # 641 / 929 (run 135)
 python3 scripts/ledger.py check     # exit 0

@@ -1,6 +1,7 @@
 /** W-14: prints the Tool-view readability report and the longest blocks (npm run readability [-- --top N]). */
 import {
   gradeReport,
+  openingWords,
   readabilityReport,
   TIER_BUDGETS,
   tierReport,
@@ -37,6 +38,10 @@ console.log(
 );
 console.log(
   `  tier 3 deep (paragraphs ≤ ${B.paragraphWords} words): ${t.deep.over} of ${t.deep.paragraphs} over`,
+);
+const o = openingWords();
+console.log(
+  `  Quick view on open (${o.pages} pages with sections): ${o.allOpen} words with every section open; ${o.firstOpen} with the first open and ${o.collapsedSections} later sections closed to their first line`,
 );
 console.log(`Longest ${top}:`);
 for (const b of [...blocks].sort((a, b) => b.words - a.words).slice(0, top))

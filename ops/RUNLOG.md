@@ -17,6 +17,11 @@ S-059 done (32eaf51, ACGME notice on Progress folded: first screen 107 → 51 wo
 hash over every clinical string, 8 parts) and unit 2 (favourite star in the page header: drug-1 favourite 2,408 → 22 px
 from the top). Review of 32eaf51, 4acac99 and unit 2: axe 0, small targets 0, contrast 0 failures, light and dark.
 Checks: 1,243 tests. TestFlight checks 297–300.
+S-008 units 3–6: note icon in the header and block images first (15fb794; Pecs photo 608 → 358 px), drug pages open
+on the dose (9bad61c; 326 → 231 px), tier budgets in npm run readability (566 of 663 pages over a budget), Quick
+sections after the first closed to one line (words on open 20,807 → 11,588 over 124 pages). The 160 px target is
+not reachable under the title block (GAS2-S008-1). Review of the three: clean, plus note-editor focus fixed. A gate run
+caught an off-scale font size before commit. Checks: 1,255 tests. TestFlight checks 301–303.
 
 ### Run 138 • 14 December 2026 UTC • Claude
 

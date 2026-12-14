@@ -14,6 +14,17 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ---
 
+## Run 139 • Library page layout (S-008) • 14 December 2026 UTC
+
+**GAS2-S008-1: the "first content at most 160 px" target in packet 008.** Where: `ops/v3/fable/BUILD-PACKETS/008-library-three-tier.md`,
+acceptance item 1. On a 375×667 screen the page title starts at 84 px; a one-line title, its alias line and the class
+badge end at about 214 px on a drug page, and a two-line title with its summary ends at about 212 px on a block page,
+so no content below them can start at 160 px. Measured now: drug Dosing panel 326 → 231 px; Pecs/serratus first
+photo 608 → 358 px (Images panel at 230 px). Choices: (a) read the target as "first content directly under the
+title block" and keep the measured numbers (default); (b) move the alias and class badge into the title row and
+shorten long titles, which changes every Library header; (c) a smaller title size on Library pages. If nothing is
+decided: (a), and S-008 stays open on this one item with the numbers above.
+
 ## Run 137 • Walk-through feedback on the build from main • 13 December 2026 UTC
 
 **Sign-in (GAS2-34, still open, 3 minutes, no new build needed).** The app asks for a 6-digit code; Supabase sends a

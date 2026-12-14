@@ -328,3 +328,35 @@ export function tierReport(): TierReport {
     pagesOverAny: over.size,
   };
 }
+
+/**
+ * S-008 (03 §5 rule 1): words on a Quick page as it opens, over the pages whose Quick view shows sections (no sheet,
+ * no checklist), excluding the page's summary and key points, which show either way. `allOpen` counts every section; `firstOpen` counts the first section in full and each later
+ * section's one-line glance (its first line, counted whole, so an upper bound: the screen cuts it to one line).
+ */
+export function openingWords(): {
+  pages: number;
+  collapsedSections: number;
+  allOpen: number;
+  firstOpen: number;
+} {
+  let pages = 0,
+    collapsedSections = 0,
+    allOpen = 0,
+    firstOpen = 0;
+  for (const e of catalog) {
+    if (cheatSheets.some((c) => c.id === e.id) || checklistFor(e.id)) continue;
+    if (!e.quick.length) continue;
+    pages++;
+    e.quick.forEach((s, i) => {
+      const n = words(s.body);
+      allOpen += n;
+      if (i === 0) firstOpen += n;
+      else {
+        collapsedSections++;
+        firstOpen += words(bodyLines(s.body)[0] ?? "");
+      }
+    });
+  }
+  return { pages, collapsedSections, allOpen, firstOpen };
+}

@@ -1,4 +1,4 @@
-import React, { PropsWithChildren } from "react";
+import React, { PropsWithChildren, useState } from "react";
 import {
   View,
   Text,
@@ -12,7 +12,9 @@ import {
   BookOpen,
   Calculator,
   CheckCircle2,
+  ChevronDown,
   ChevronRight,
+  ChevronUp,
   ClipboardCheck,
   Clock,
   Droplets,
@@ -27,7 +29,7 @@ import {
   Zap,
   LucideIcon,
 } from "./icons";
-import { useTheme, Txt } from ".";
+import { useTheme, Txt, Appear } from ".";
 import { Tone } from "../../constants/theme";
 import { tileTitleSize } from "../../utils/textFit";
 export const symbols = {
@@ -113,15 +115,66 @@ export function Panel({
   subtitle,
   tone = "blue",
   icon = "book",
+  collapsible = false,
+  glance,
   children,
 }: PropsWithChildren<{
   title: string;
   subtitle?: string;
   tone?: Tone;
   icon?: SymbolName;
+  /**
+   * S-008 (03 §5 rule 2): the header toggles the body. Starts closed; while closed the header shows `glance`, the
+   * section's first line cut to one line (no rewording), so the reader sees what is inside.
+   */
+  collapsible?: boolean;
+  glance?: string;
 }>) {
   const t = useTheme(),
     c = t.tones[tone];
+  // A panel that stops being collapsible (Quick → In-depth) is always open, whatever it was before.
+  const [opened, setOpen] = useState(false);
+  const open = !collapsible || opened;
+  const Chevron = open ? ChevronUp : ChevronDown;
+  const head = (
+    <>
+      <IconBox icon={icon} tone={tone} small />
+      <View style={{ flex: 1, gap: 4 }}>
+        <Text
+          accessibilityRole={collapsible ? undefined : "header"}
+          style={{
+            color: t.text,
+            fontSize: 17,
+            lineHeight: 25,
+            fontWeight: "700",
+          }}
+        >
+          {title}
+        </Text>
+        {subtitle && (
+          <Txt size={13} muted>
+            {subtitle}
+          </Txt>
+        )}
+        {collapsible && !open && glance ? (
+          <Text
+            numberOfLines={1}
+            style={{ color: t.muted, fontSize: 13, lineHeight: 18 }}
+          >
+            {glance}
+          </Text>
+        ) : null}
+      </View>
+      {collapsible && <Chevron size={20} color={t.muted} />}
+    </>
+  );
+  const headStyle = {
+    flexDirection: "row" as const,
+    gap: 12,
+    alignItems: "center" as const,
+    backgroundColor: c.fill,
+    padding: 16,
+  };
   return (
     <View
       style={{
@@ -132,36 +185,30 @@ export function Panel({
         overflow: "hidden",
       }}
     >
-      <View
-        style={{
-          flexDirection: "row",
-          gap: 12,
-          alignItems: "center",
-          backgroundColor: c.fill,
-          padding: 16,
-        }}
-      >
-        <IconBox icon={icon} tone={tone} small />
-        <View style={{ flex: 1, gap: 4 }}>
-          <Text
-            accessibilityRole="header"
-            style={{
-              color: t.text,
-              fontSize: 17,
-              lineHeight: 25,
-              fontWeight: "700",
-            }}
-          >
-            {title}
-          </Text>
-          {subtitle && (
-            <Txt size={13} muted>
-              {subtitle}
-            </Txt>
-          )}
-        </View>
-      </View>
-      <View style={{ padding: 16, gap: 12 }}>{children}</View>
+      {collapsible ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: open }}
+          aria-expanded={open}
+          onPress={() => setOpen(!open)}
+          style={({ pressed }) => [
+            headStyle,
+            { minHeight: 44, opacity: pressed ? 0.7 : 1 },
+          ]}
+        >
+          {head}
+        </Pressable>
+      ) : (
+        <View style={headStyle}>{head}</View>
+      )}
+      {open &&
+        (collapsible ? (
+          <Appear>
+            <View style={{ padding: 16, gap: 12 }}>{children}</View>
+          </Appear>
+        ) : (
+          <View style={{ padding: 16, gap: 12 }}>{children}</View>
+        ))}
     </View>
   );
 }
