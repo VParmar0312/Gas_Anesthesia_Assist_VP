@@ -17,9 +17,12 @@ import {
   residencyAnswer,
   roleLabel,
   validResidencyStart,
+  withTrainingDepth,
 } from "../content/onboarding";
+import { useLocalDay } from "../services/useServiceDay";
 
 export function ResidencyForm({ onSaved }: { onSaved?: () => void }) {
+  const today = useLocalDay();
   const [start, setStart] = useState("");
   const [length, setLength] = useState("3 years");
   return (
@@ -45,10 +48,13 @@ export function ResidencyForm({ onSaved }: { onSaved?: () => void }) {
         <AsyncButton
           title="Save"
           action={async () => {
-            await preferencesStore.update((v) => ({
-              ...v,
-              ...residencyAnswer(start, length),
-            }));
+            // S-010: the case checklist depth follows the training year (unless one was picked by hand).
+            await preferencesStore.update((v) =>
+              withTrainingDepth(
+                { ...v, ...residencyAnswer(start, length) },
+                today,
+              ),
+            );
             onSaved?.();
           }}
         />
@@ -62,6 +68,7 @@ export function ResidencyForm({ onSaved }: { onSaved?: () => void }) {
 export function TrainingQuestion() {
   const router = useRouter();
   const { data: p } = useStore(preferencesStore);
+  const today = useLocalDay();
   const done = () =>
     void preferencesStore.update((v) => ({ ...v, trainingAsked: true }));
   return (
@@ -70,18 +77,18 @@ export function TrainingQuestion() {
         About your training
       </Txt>
       <Txt muted size={15}>
-        Optional. It sets your pace on the Log tab and in the weekly review; the
-        Log tab and Preferences change it later.
+        Optional. It sets your pace on the Log tab and in the weekly review, and
+        how much of each case checklist shows; the Log tab, Preferences and the
+        case page change it later.
       </Txt>
       <Choice
         label="I am"
         options={["resident", "attending", "student"]}
         value={p.role}
         onChange={(role) =>
-          void preferencesStore.update((v) => ({
-            ...v,
-            role: role as typeof v.role,
-          }))
+          void preferencesStore.update((v) =>
+            withTrainingDepth({ ...v, role: role as typeof v.role }, today),
+          )
         }
         display={roleLabel}
       />

@@ -211,6 +211,11 @@ export interface Preferences {
   trainingAsked?: boolean;
   /** S-004: how much of a case's checklist the case page shows. Absent means everything (content/caseSections.ts). */
   caseDepth?: Depth;
+  /**
+   * S-010 (05 §4.4): "training" when the depth came from the training answer, so a new answer may change it again. A
+   * depth picked on a case page clears it, and from then on the training answer leaves the depth alone.
+   */
+  caseDepthFrom?: "training";
   favorites: string[];
   recents: string[];
   institution: string;
@@ -252,6 +257,7 @@ export const preferencesStore = new Store<Preferences>(
       (p.use === undefined || isUseMode(p.use)) &&
       (p.trainingAsked === undefined || typeof p.trainingAsked === "boolean") &&
       (p.caseDepth === undefined || DEPTHS.includes(p.caseDepth)) &&
+      (p.caseDepthFrom === undefined || p.caseDepthFrom === "training") &&
       Array.isArray(p.favorites) &&
       p.favorites.every((x) => typeof x === "string") &&
       Array.isArray(p.recents) &&

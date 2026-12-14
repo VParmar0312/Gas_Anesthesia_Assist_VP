@@ -1,0 +1,47 @@
+// S-010 (03 §3, 05 §4.4): the case checklist depth follows the training answer; a depth picked by hand is kept.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { trainingDepth, withTrainingDepth } from "../content/onboarding";
+import type { Preferences } from "../services/data";
+
+const read = (...p: string[]) => readFileSync(join(__dirname, "..", ...p), "utf8");
+const base = { theme: "system", role: "resident", mode: "quick", favorites: [], recents: [], institution: "", emergencyContact: "", concentrations: "" } as Preferences;
+const today = "2027-01-10";
+
+test("S-010: Full for CA-1 and students, Focused for CA-2, Minimal for CA-3 and attendings", () => {
+  assert.equal(trainingDepth({ role: "student" }, today), "full");
+  assert.equal(trainingDepth({ role: "attending" }, today), "minimal");
+  // Three-year programme: year in programme is the CA year.
+  assert.equal(trainingDepth({ role: "resident", residencyStart: "2026-07-01", residencyYears: "3" }, today), "full");
+  assert.equal(trainingDepth({ role: "resident", residencyStart: "2025-07-01", residencyYears: "3" }, today), "focused");
+  assert.equal(trainingDepth({ role: "resident", residencyStart: "2024-07-01", residencyYears: "3" }, today), "minimal");
+  // Four-year programme: the intern year counts with CA-1.
+  assert.equal(trainingDepth({ role: "resident", residencyStart: "2026-07-01", residencyYears: "4" }, today), "full");
+  assert.equal(trainingDepth({ role: "resident", residencyStart: "2025-07-01", residencyYears: "4" }, today), "full");
+  assert.equal(trainingDepth({ role: "resident", residencyStart: "2024-07-01", residencyYears: "4" }, today), "focused");
+  assert.equal(trainingDepth({ role: "resident", residencyStart: "2023-07-01", residencyYears: "4" }, today), "minimal");
+  // No start date, no depth: nothing is guessed.
+  assert.equal(trainingDepth({ role: "resident" }, today), undefined);
+});
+
+test("S-010: the answer sets the depth, a new answer changes it, and a depth picked by hand is kept", () => {
+  let p = withTrainingDepth({ ...base, residencyStart: "2025-07-01", residencyYears: "3" }, today);
+  assert.equal(p.caseDepth, "focused");
+  assert.equal(p.caseDepthFrom, "training");
+  p = withTrainingDepth({ ...p, role: "attending" }, today);
+  assert.equal(p.caseDepth, "minimal", "a new answer moves it");
+  const mine = { ...p, caseDepth: "full" as const, caseDepthFrom: undefined };
+  assert.equal(withTrainingDepth({ ...mine, role: "attending" }, today).caseDepth, "full", "picked by hand: kept");
+  // A resident with no start date leaves whatever was there.
+  assert.equal(withTrainingDepth({ ...base }, today).caseDepth, undefined);
+});
+
+test("S-010: the training card and the case page's depth choice write it that way", () => {
+  const card = read("features", "TrainingSetup.tsx").replace(/\s+/g, " ");
+  assert.match(card, /withTrainingDepth\( ?\{ \.\.\.v, \.\.\.residencyAnswer\(start, length\) \}, today,? ?\)/);
+  assert.match(card, /withTrainingDepth\( ?\{ \.\.\.v, role: role as typeof v\.role \}, today,? ?\)/);
+  assert.match(read("features", "CaseSections.tsx"), /caseDepth: d as Depth,\s*\/\/[^\n]*\n\s*caseDepthFrom: undefined,/);
+  assert.match(read("services", "data.ts"), /p\.caseDepthFrom === undefined \|\| p\.caseDepthFrom === "training"/);
+});

@@ -9,7 +9,12 @@ import { Pressable, View } from "react-native";
 import type { CaseView } from "./case/caseView";
 import { Button, Choice, Field, Notice, Txt, useTheme } from "../components/ui";
 import { preferencesStore, useStore } from "../services/data";
-import { ChecklistSection, SwipeRow, TodoItem, ToolChip } from "../components/flow";
+import {
+  ChecklistSection,
+  SwipeRow,
+  TodoItem,
+  ToolChip,
+} from "../components/flow";
 import { useRouter } from "expo-router";
 import { catalog } from "../content/catalog";
 import { entryRoute } from "./Discovery";
@@ -280,6 +285,8 @@ export function CaseSections({
                 void preferencesStore.update((v) => ({
                   ...v,
                   caseDepth: d as Depth,
+                  // S-010: a depth picked here is the resident's own; a later training answer leaves it alone.
+                  caseDepthFrom: undefined,
                 }))
               }
             />

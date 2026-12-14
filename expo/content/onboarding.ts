@@ -5,6 +5,8 @@
  * change every answer later (ops/design/CASE-WORKSPACE.md §2).
  */
 import type { Preferences } from "../services/data";
+import type { Depth } from "./caseSections";
+import { expectedYear } from "./acgme/graduation";
 
 /** The second card shows once, after the first question, until it is answered or skipped. */
 export function showTrainingQuestion(
@@ -70,3 +72,32 @@ export const roleLabel = (role: string): string =>
     : role === "student"
       ? "A student"
       : "An attending";
+
+/**
+ * S-010 (03 §3 and 05 §4.4: Full for CA-1 and students, Focused for CA-2, Minimal for CA-3 and attendings): the case
+ * checklist depth that follows a training answer. A resident's CA year comes from the residency start and the date;
+ * in a four-year programme the first year is the intern year, so it counts with CA-1. No start date, no depth.
+ */
+export function trainingDepth(
+  p: Pick<Preferences, "role" | "residencyStart" | "residencyYears">,
+  today: string,
+): Depth | undefined {
+  if (p.role === "student") return "full";
+  if (p.role === "attending") return "minimal";
+  if (!p.residencyStart || !validResidencyStart(p.residencyStart))
+    return undefined;
+  const years = p.residencyYears === "4" ? 4 : 3;
+  const year = expectedYear({ start: p.residencyStart, years }, today);
+  const ca = years === 4 ? year - 1 : year;
+  return ca <= 1 ? "full" : ca === 2 ? "focused" : "minimal";
+}
+
+/** The preferences after a training answer: the depth follows it unless the resident chose a depth by hand. */
+export function withTrainingDepth<P extends Preferences>(
+  p: P,
+  today: string,
+): P {
+  if (p.caseDepth !== undefined && p.caseDepthFrom !== "training") return p;
+  const depth = trainingDepth(p, today);
+  return depth ? { ...p, caseDepth: depth, caseDepthFrom: "training" } : p;
+}
