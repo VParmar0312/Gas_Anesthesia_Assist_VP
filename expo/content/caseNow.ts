@@ -175,7 +175,7 @@ export function doseOnNotes(
   c: GasCase,
   drug: { name: string; dose: string },
 ): boolean {
-  return (c.notes ?? "").includes(doseNoteLine(drug));
+  return lineOnNotes(c, doseNoteLine(drug));
 }
 
 /** Appends the dose line through the same de-identifier as typed notes; once only, and never past MAX_NOTES. */
@@ -184,11 +184,55 @@ export function addDoseToNotes(
   drug: { name: string; dose: string },
   now: Date,
 ): { case: GasCase; added: boolean; reason?: "already" | "full" } {
-  if (doseOnNotes(c, drug)) return { case: c, added: false, reason: "already" };
-  const line = doseNoteLine(drug);
+  return addLineToNotes(c, doseNoteLine(drug), now);
+}
+
+export function lineOnNotes(c: GasCase, line: string): boolean {
+  return (c.notes ?? "").includes(line);
+}
+
+/** One line onto the case notes, through the same de-identifier as typed notes; once only, never past MAX_NOTES. */
+export function addLineToNotes(
+  c: GasCase,
+  line: string,
+  now: Date,
+): { case: GasCase; added: boolean; reason?: "already" | "full" } {
+  if (lineOnNotes(c, line)) return { case: c, added: false, reason: "already" };
   const next = c.notes ? `${c.notes}\n${line}` : line;
   if (next.length > MAX_NOTES) return { case: c, added: false, reason: "full" };
   return { case: setCaseNotes(c, next, [], now).case, added: true };
+}
+
+/**
+ * S-054 (owner, run 137: "add ... a lab reading"): the values the resident typed on the ABG worksheet, as typed, in
+ * one line. Only the sample's own values: the worksheet's reference inputs (reference albumin, gap, bicarbonate) and
+ * its arithmetic stay on the page, so the line carries no interpretation (D-05). Labels are the worksheet's quantities.
+ */
+export const ABG_NOTE_FIELDS: readonly (readonly [
+  id: string,
+  label: string,
+  unit: string,
+])[] = [
+  ["ph", "pH", ""],
+  ["paco2", "PaCO₂", " mmHg"],
+  ["hco3", "HCO₃", " mmol/L"],
+  ["pao2", "PaO₂", " mmHg"],
+  ["fio2", "FiO₂", "%"],
+  ["sodium", "Na", " mmol/L"],
+  ["chloride", "Cl", " mmol/L"],
+  ["serumCO2", "serum CO₂", " mmol/L"],
+  ["albumin", "albumin", " g/dL"],
+];
+
+/** null until at least one value is a plain number; anything else typed (a letter, a sign) is left off the line. */
+export function abgNoteLine(values: Record<string, string>): string | null {
+  const parts = ABG_NOTE_FIELDS.flatMap(([id, label, unit]) => {
+    const v = (values[id] ?? "").trim();
+    return /^\d+(?:[.,]\d+)?$/.test(v) ? [`${label} ${v}${unit}`] : [];
+  });
+  return parts.length
+    ? `ABG values (Gas worksheet): ${parts.join(", ")}`
+    : null;
 }
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

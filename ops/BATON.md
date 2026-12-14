@@ -17,11 +17,11 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Branch | claude/eloquent-fermat-pbed1y → main (fast-forward only) |
 | Last pushed commit | git log -1 origin/claude/eloquent-fermat-pbed1y after fetching the branch |
 | Last reviewed commit | c1475b7 (run 139 review of 86b2012, 684cf8c and c1475b7) |
-| Starting checks | 1,270 tests, 17 mock e2e, export, 17 journeys OK, zero STOP, scripts/swipe-check.js 11/11, case-stage-audit, flow-audit, prefs-entry-check 6/6, favorites-check 6/6, add-to-case-check 18/18, note-check 7/7 PASS (run 139). |
-| Row in hand | Run 139: S-008 in progress (units 1 content hash, 2 header star, 3 note icon and block images first, 4 tier report, 5 drug dose first, 6 Quick sections closed after the first). S-054 unit 3 (dose to notes, checklist in part) committed; S-054, S-007 in progress. S-009 unit 3: one Tools list (Discovery TOOL_TILE_IDS); unit 4: v1 page frame (features/V1Frame.tsx); unit 5: tabular values on v1. |
-| Next step | S-054 rest: a lab reading (a value) into the case; adding from the case page (pick a Library page or calculator without leaving the case). Then S-008 rules 2–3, S-010. |
+| Starting checks | 1,275 tests, 17 mock e2e, export, 17 journeys OK, zero STOP, scripts/swipe-check.js 11/11, case-stage-audit, flow-audit, prefs-entry-check 6/6, favorites-check 6/6, add-to-case-check 22/22, note-check 7/7 PASS (run 139). |
+| Row in hand | Run 139: S-008 in progress (units 1 content hash, 2 header star, 3 note icon and block images first, 4 tier report, 5 drug dose first, 6 Quick sections closed after the first). S-054 unit 3 (dose to notes, checklist in part) committed; S-054, S-007 in progress. S-009 unit 3: one Tools list (Discovery TOOL_TILE_IDS); unit 4: v1 page frame (features/V1Frame.tsx); unit 5: tabular values on v1. S-009 done. S-054 unit 5: ABG values to case notes. |
+| Next step | S-054 last part: adding from the case page (pick a Library page or calculator without leaving the case). Then S-008 rules 2–3, S-010. |
 | Uncommitted intentions | None |
-| Owner items waiting | GAS2-34 sign-in template step (no build), GAS2-S008-1 (160 px target), GAS2-AI-1, GAS2-DICT-1, GAS2-FILE-1, GAS2-S007-1, GAS2-CL-1, GAS2-ICON-3, TestFlight checks 287–310, icon art (D-64), D-31 resident fill. Defaults in OWNER-REVIEW. |
+| Owner items waiting | GAS2-34 sign-in template step (no build), GAS2-S008-1 (160 px target), GAS2-AI-1, GAS2-DICT-1, GAS2-FILE-1, GAS2-S007-1, GAS2-CL-1, GAS2-ICON-3, TestFlight checks 287–311, icon art (D-64), D-31 resident fill. Defaults in OWNER-REVIEW. |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 
 ## Hand-over note

@@ -16,6 +16,8 @@ import {
   AcidBaseResult,
 } from "../utils/acidBase";
 import { AddToCase } from "./case/AddToCase";
+import { ReadingToNotes } from "./case/DoseToNotes";
+import { abgNoteLine } from "../content/caseNow";
 import { FavoriteIcon } from "./FavoriteIcon";
 const fields = {
   gas: [
@@ -166,7 +168,11 @@ export default function AcidBase() {
           diagnosis, treatment advice and A–a gradient are outside scope.
         </Txt>
       </Accordion>
-      <AddToCase entry={{ id: "abg", title: "ABG interpretation", kind: "lab" }} />
+      {/* S-054: the typed values (not the arithmetic) into the open case notes, on a tap. */}
+      <ReadingToNotes line={abgNoteLine(values)} />
+      <AddToCase
+        entry={{ id: "abg", title: "ABG interpretation", kind: "lab" }}
+      />
       <CitationPanel ids={["acid-base", "figge", "mm7-ch50"]} />
     </Screen>
   );

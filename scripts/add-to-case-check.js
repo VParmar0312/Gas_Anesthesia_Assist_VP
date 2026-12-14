@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // S-054: with no open case a tool page shows no Add to case; after starting a synthetic case, Add to case puts the
-// tool on it, the button turns into "On the case", and the case page's Open chip returns to the tool. Also a drug page.
+// tool on it, the button turns into "On the case", and the case page's Open chip returns to the tool. Also a drug page,
+// a dose line and the ABG worksheet's typed values into the notes, and setup checklists in part.
 // Usage: node scripts/add-to-case-check.js expo/dist (exits 1 on a failure)
 const { chromium } = require("../expo/node_modules/playwright");
 const offlinePage = require("./offline-page");
@@ -57,6 +58,19 @@ const offlinePage = require("./offline-page");
     out.push(["after tap: Dose in case notes", (await btn(/^Dose in case notes · open /).count()) === 1]);
     const notes = await page.evaluate(() => JSON.parse(localStorage.getItem("gas:cases-workspace:v1")).data[0].notes || "");
     out.push(["notes hold the dose line once", (notes.match(/\(Gas drug page\): /g) || []).length === 1]);
+    // S-054: the ABG worksheet's typed values into the case notes, as typed; nothing offered before a value is typed.
+    await go("/library/abg"); await page.waitForTimeout(1200);
+    out.push(["ABG, nothing typed: no Values to case notes", (await btn(/^Values to case notes/).count()) === 0]);
+    await page.getByLabel(/Arterial pH/).first().fill("7.31");
+    await page.getByLabel(/Arterial CO₂/).first().fill("48");
+    await page.waitForTimeout(400);
+    const vals = btn(/^Values to case notes · /);
+    out.push(["ABG typed: Values to case notes", (await vals.count()) === 1]);
+    if (await vals.count()) await vals.first().click();
+    await page.waitForTimeout(600);
+    out.push(["after tap: Values in case notes", (await btn(/^Values in case notes · open /).count()) === 1]);
+    const abgNotes = await page.evaluate(() => JSON.parse(localStorage.getItem("gas:cases-workspace:v1")).data[0].notes || "");
+    out.push(["notes hold the typed values once", abgNotes.split("ABG values (Gas worksheet): pH 7.31, PaCO₂ 48 mmHg").length === 2]);
     await go("/library/labs"); await page.waitForTimeout(1200);
     const addLabs = btn(/^Add to case · /);
     if (await addLabs.count()) await addLabs.first().click();
