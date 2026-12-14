@@ -118,7 +118,6 @@ export function defaultsFrom(cases: AcgmeCase[], today: string): Context {
   };
 }
 
-/** The latest case by date; on the same date, the one saved later (cases are stored in save order). */
 /**
  * Y-11c: the case a "repeat" request copies: "last" is the most recent case, any other value a case ID from the
  * history (a swipe or the Repeat button on a row). Unknown IDs copy nothing.
@@ -128,6 +127,7 @@ export function repeatSource(repeat: string | undefined, cases: AcgmeCase[]): Ac
   return repeat === "last" ? mostRecent(cases) : cases.find((c) => c.caseId === repeat);
 }
 
+/** The latest case by date; on the same date, the one saved later (cases are stored in save order). */
 export function mostRecent(cases: AcgmeCase[]): AcgmeCase | undefined {
   let best: AcgmeCase | undefined;
   for (const c of cases) if (!best || c.date >= best.date) best = c;

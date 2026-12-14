@@ -6,6 +6,13 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
 
 ## Runs
 
+### Run 138 • 14 December 2026 UTC • Claude
+
+Owner away; unattended ledger loop. S-052 done (a1dab35, swipe on case items; web JS +2.6 KB, Today first content no
+regression). Y-11c done (7c897a5, swipe on Log history rows; repeat=<caseId>). S-007 Log sheet layout (08dcdfe;
+returning-user sheet: ASA hidden behind the footer → visible; count line pinned). Stranger review of the three: a11y
+and contrast audits clean; doc comment fix and tests/log-sheet-order.test.ts. TestFlight checks 292, 293.
+
 ### Run 137 • 13 December 2026 UTC • Claude
 
 The owner's dictated walk-through became rows S-050 to S-059 plus a 3.0 plan-inbox file for the three AI levels
