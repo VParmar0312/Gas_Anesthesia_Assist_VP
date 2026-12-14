@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { SAMPLE_NOTE, isSampleBuild } from "../../content/welcomeDemo";
 import CaseDateBanner from "../../components/ui/CaseDateBanner";
 import { CaseEditorSheet } from "../../features/CaseEditorSheet";
 import { useIsFocused, useRouter, useLocalSearchParams } from "expo-router";
@@ -70,9 +71,11 @@ const matchSetups = (label: string, ageBand?: string) =>
   checklistsForLabel(label, 2, ageBand).map((k) => k.setupId);
 
 export default function CaptureSheet() {
-  const { mode, into } = useLocalSearchParams<{
+  const { mode, into, sample } = useLocalSearchParams<{
     mode?: string;
     into?: string;
+    /** S-010: "1" from Today's welcome card: the sample note is typed in, and its build stays on the phone. */
+    sample?: string;
   }>();
   const [dictation, setDictation] = useState(mode === "dictation");
   const input = dictation ? "dictation" : "plan";
@@ -93,7 +96,7 @@ export default function CaptureSheet() {
   const { data: lists } = useStore(myChecklistStore);
   const { data: workspace } = useStore(workspaceStore);
   const { data: prefs } = useStore(attendingPrefsStore);
-  const [text, setText] = useState("");
+  const [text, setText] = useState(sample === "1" ? SAMPLE_NOTE : "");
   const { today, date, choice, retain } = useServiceDay();
 
   const d = defaultsFrom(cases, today, homeSite());
@@ -209,6 +212,7 @@ export default function CaptureSheet() {
     }
     const now = new Date();
     const id = freshId();
+    const demo = isSampleBuild(sample, text);
     const { parsed } = r;
     const logNow = action === "log";
     const request = { clean: parsed.clean, parsed, staff };
@@ -255,7 +259,7 @@ export default function CaptureSheet() {
         setSettled("");
         setAdded(summary);
         setBusy(false);
-        buildInBackground(into, input, request, setupName);
+        if (!demo) buildInBackground(into, input, request, setupName);
         return;
       }
       if (r.kind === "detail" && !logNow && r.rows.length) {
@@ -271,7 +275,7 @@ export default function CaptureSheet() {
           c.status = deriveStatus(c);
           await keep(c);
           const send = firstDetailBuildText(parsed.clean, staff);
-          if (send) buildInBackground(id, input, send, setupName);
+          if (send && !demo) buildInBackground(id, input, send, setupName);
           return;
         }
       }
@@ -289,7 +293,8 @@ export default function CaptureSheet() {
         c.asks = confirmAsks(planned.unconfirmed);
       c.status = deriveStatus(c);
       await keep(c, [], logNow);
-      if (!logNow) buildInBackground(id, input, request, setupName);
+      // S-010: the welcome sample is read on the phone only; it never goes to the case builder.
+      if (!logNow && !demo) buildInBackground(id, input, request, setupName);
     });
   };
   const cancel = () => {

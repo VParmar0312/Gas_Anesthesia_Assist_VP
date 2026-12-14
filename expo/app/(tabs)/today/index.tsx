@@ -36,6 +36,7 @@ import { localDate, summary } from "../../../features/QuickLog";
 import { LogTodayButton } from "../../../features/case/CasePage";
 import { FilingStrip } from "../../../features/FilingReminder";
 import { TrainingQuestion } from "../../../features/TrainingSetup";
+import { WelcomeDemo } from "../../../features/welcome/WelcomeDemo";
 import { logView, showTrainingQuestion } from "../../../content/onboarding";
 import { Private } from "../../../features/AppLock";
 import {
@@ -473,6 +474,8 @@ export default function Home() {
       <Private fallback={null}>
         <SiriInboxBanner />
       </Private>
+      {/* S-010 (03 §6 rule 1): on a clean phone, the product working comes first. */}
+      <WelcomeDemo />
       {loaded && !p.use ? <UseQuestion /> : null}
       {loaded && showTrainingQuestion(p) ? <TrainingQuestion /> : null}
       {todayOrder(p.use).map((section) =>

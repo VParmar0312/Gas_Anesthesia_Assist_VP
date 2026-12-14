@@ -218,6 +218,8 @@ export interface Preferences {
   caseDepthFrom?: "training";
   /** S-010 (W-12 rescoped): the resident's main site, typed at onboarding; the first log's site until a case has one. */
   homeSite?: string;
+  /** S-010: the welcome sample note was tried or put away; Today stops offering it. */
+  demoSeen?: boolean;
   favorites: string[];
   recents: string[];
   institution: string;
@@ -262,6 +264,7 @@ export const preferencesStore = new Store<Preferences>(
       (p.caseDepthFrom === undefined || p.caseDepthFrom === "training") &&
       (p.homeSite === undefined ||
         (typeof p.homeSite === "string" && p.homeSite.length <= 80)) &&
+      (p.demoSeen === undefined || typeof p.demoSeen === "boolean") &&
       Array.isArray(p.favorites) &&
       p.favorites.every((x) => typeof x === "string") &&
       Array.isArray(p.recents) &&
