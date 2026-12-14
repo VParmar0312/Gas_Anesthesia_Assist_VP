@@ -17,11 +17,11 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Branch | claude/eloquent-fermat-pbed1y → main (fast-forward only) |
 | Last pushed commit | git log -1 origin/claude/eloquent-fermat-pbed1y after fetching the branch |
 | Last reviewed commit | 08dcdfe (run 138 self-review of a1dab35, 7c897a5, 08dcdfe) |
-| Starting checks | 1,209 tests, 17 mock e2e, export, 17 journeys OK, zero STOP, scripts/swipe-check.js 11/11 (run 138). |
-| Row in hand | Run 138: S-052, Y-11c done; S-007 Log sheet committed (S-007 in progress); review of a1dab35..08dcdfe done (this commit). Next: S-057 Preferences grouped and collapsible, with S-049. |
-| Next step | S-057: group app/(tabs)/today/about.tsx into You · Appearance · Privacy & suggestions · Data · About, folds, no setting removed; then S-049 header entry on each tab root (measure surface budgets before and after), S-056, S-054, S-055, S-059, K-34/K-35. |
+| Starting checks | 1,211 tests, 17 mock e2e, export, 17 journeys OK, zero STOP, scripts/swipe-check.js 11/11 (run 138). |
+| Row in hand | Run 138: S-052, Y-11c, S-057 done; S-007 Log sheet committed (S-007 in progress). Next: S-049 Preferences button on every tab root. |
+| Next step | S-049: a Preferences icon button (44 pt, label "Preferences") in Screen's brand row when back is false (all five tab roots: Today, Plan and Library via Discovery, OR, Log), pushing /(tabs)/today/about; measure surface-budget before and after (D-61). Then S-056, S-054, S-055, S-059, K-34/K-35. |
 | Uncommitted intentions | None |
-| Owner items waiting | GAS2-34 sign-in template step (no build), GAS2-AI-1, GAS2-DICT-1, GAS2-FILE-1, GAS2-S007-1, GAS2-CL-1, GAS2-ICON-3, TestFlight checks 287–293, icon art (D-64), D-31 resident fill. Defaults in OWNER-REVIEW. |
+| Owner items waiting | GAS2-34 sign-in template step (no build), GAS2-AI-1, GAS2-DICT-1, GAS2-FILE-1, GAS2-S007-1, GAS2-CL-1, GAS2-ICON-3, TestFlight checks 287–294, icon art (D-64), D-31 resident fill. Defaults in OWNER-REVIEW. |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 
 ## Hand-over note

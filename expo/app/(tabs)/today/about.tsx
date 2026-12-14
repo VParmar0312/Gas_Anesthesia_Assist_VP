@@ -63,394 +63,414 @@ function SettingsForm() {
   return (
     <Screen title="Preferences & data" back>
       {(error || failure) && <Notice error>{error || failure}</Notice>}
-      <Choice
-        label="Appearance"
-        display={sentence}
-        options={["system", "light", "dark"]}
-        value={p.theme}
-        onChange={(v) => update("theme", v)}
-      />
-      <Choice
-        label="Contrast"
-        display={sentence}
-        options={["standard", "increased"]}
-        value={p.contrast ?? "standard"}
-        onChange={(v) => update("contrast", v)}
-      />
-      <Choice
-        label="Glove mode"
-        display={sentence}
-        options={["off", "on"]}
-        value={p.glove ?? "off"}
-        onChange={(v) => update("glove", v)}
-      />
-      <Choice
-        label="Slider input"
-        display={sentence}
-        options={["slider", "keypad"]}
-        value={p.sliderEntry ?? "slider"}
-        onChange={(v) => update("sliderEntry", v)}
-      />
-      <AppLockSettings />
-      <ShiftReminderSettings />
-      <Choice
-        label="Haptics"
-        display={sentence}
-        options={["on", "off"]}
-        value={p.haptics ?? "on"}
-        onChange={(v) => update("haptics", v)}
-      />
-      <Txt muted size={13}>
-        Haptics confirm a saved, imported or filed case with a tap; iOS turns
-        them off when System Haptics is off in Settings → Sounds & Haptics.
-        Glove mode makes every button at least 64 points tall and replaces
-        sliders with large minus and plus buttons; hold a button to move faster.
-        Slider input “Keypad” lets you type each value instead of dragging; it
-        is remembered, and “Type a value” under any slider switches it too.
-      </Txt>
-      <Txt muted size={13}>
-        Screens slide only when you move between them, and not at all when
-        Reduce Motion is on in iOS Settings → Accessibility → Motion.
-      </Txt>
-      <Choice
-        label="Home workspace"
-        display={sentence}
-        options={["resident", "attending", "student"]}
-        value={p.role}
-        onChange={(v) => update("role", v)}
-      />
-      <Choice
-        label="How you use Gas"
-        options={USE_MODES.map((m) => m.label)}
-        value={USE_MODES.find((m) => m.id === p.use)?.label ?? ""}
-        onChange={(label) => {
-          const m = USE_MODES.find((x) => x.label === label);
-          if (m)
-            void preferencesStore
-              .update((v) => chooseUse(v, m.id))
-              .catch((e) => setFailure(e.message));
-        }}
-      />
-      <Txt muted size={13}>
-        {USE_MODES.find((m) => m.id === p.use)?.firsts ??
-          "Choose one to set what comes first on Today and the default view below."}
-      </Txt>
-      <Choice
-        label="Default view"
-        options={["Quick", "In-depth"]}
-        value={p.mode === "learn" ? "In-depth" : "Quick"}
-        onChange={(v) => update("mode", v === "In-depth" ? "learn" : "quick")}
-      />
-      <Button
-        title="Open case log (all roles)"
-        subtle
-        onPress={() => router.push("/(tabs)/log")}
-      />
-      <Heading>Local institution notes</Heading>
-      <Txt muted>
-        Personal notes only; not an approved institutional content pack. Verify
-        their owner and currency locally.
-      </Txt>
-      <AsyncButton
-        title="Load saved local notes into editor"
-        action={async () => {
-          setInstitution(p.institution);
-          setContact(p.emergencyContact);
-          setConcentrations(p.concentrations);
-        }}
-      />
-      <Field
-        label="Institution / location label"
-        value={institution}
-        onChange={setInstitution}
-      />
-      <Field
-        label="Local emergency contact or extension"
-        value={contact}
-        onChange={setContact}
-      />
-      <Field
-        label="Locally verified preparation and concentration notes"
-        value={concentrations}
-        onChange={setConcentrations}
-        multiline
-      />
-      <AsyncButton
-        title="Save local notes"
-        action={async () => {
-          if (!loaded) throw Error("Preferences still loading.");
-          await preferencesStore.update((v) => ({
-            ...v,
-            institution: institution.slice(0, 100),
-            emergencyContact: contact.slice(0, 100),
-            concentrations: concentrations.slice(0, 2000),
-          }));
-          setMessage("Local notes saved.");
-        }}
-      />
-      <Heading>Account</Heading>
-      <Button
-        subtle
-        title="Account (optional): sign in with an email code"
-        onPress={() => router.push("/account")}
-      />
-      <Heading>Export & recovery</Heading>
-      <Notice>
-        Exports may contain sensitive information entered by the user. Review
-        before sharing. Native export uses the system share sheet; choose a
-        trusted destination.
-      </Notice>
-      <AsyncButton
-        title="Export case backup (JSON)"
-        action={async () => {
-          await caseStore.load();
-          if (caseStore.snapshot().error)
-            throw Error(
-              "Use raw recovery export while case storage has an error.",
-            );
-          await exportText(
-            "gas-cases.json",
-            JSON.stringify(
-              {
-                format: "gas-cases",
-                version: 1,
-                exportedAt: new Date().toISOString(),
-                cases: caseStore.snapshot().data,
-              },
-              null,
-              2,
-            ),
-          );
-        }}
-      />
-      <AsyncButton
-        title="Export plans and checklists (JSON)"
-        action={async () => {
-          // W-16: case records, My checklists and attending preferences; the case log has its own backup under Log.
-          await Promise.all([
-            workspaceStore.load(),
-            myChecklistStore.load(),
-            attendingPrefsStore.load(),
-            drugSetStore.load(),
-            planTemplateStore.load(),
-            phraseStore.load(),
-            entryNoteStore.load(),
-          ]);
-          for (const st of [
-            workspaceStore,
-            myChecklistStore,
-            attendingPrefsStore,
-            drugSetStore,
-            planTemplateStore,
-            phraseStore,
-            entryNoteStore,
-          ])
-            if (st.snapshot().error)
+      {/* S-057 (owner, run 137): five groups that open on tap (03 §IA: You · Appearance · Privacy & suggestions · Data ·
+          About); no setting removed. */}
+      <Accordion title="You: role, use, reminders, notes, account" tone="green">
+        <Choice
+          label="Home workspace"
+          display={sentence}
+          options={["resident", "attending", "student"]}
+          value={p.role}
+          onChange={(v) => update("role", v)}
+        />
+        <Choice
+          label="How you use Gas"
+          options={USE_MODES.map((m) => m.label)}
+          value={USE_MODES.find((m) => m.id === p.use)?.label ?? ""}
+          onChange={(label) => {
+            const m = USE_MODES.find((x) => x.label === label);
+            if (m)
+              void preferencesStore
+                .update((v) => chooseUse(v, m.id))
+                .catch((e) => setFailure(e.message));
+          }}
+        />
+        <Txt muted size={13}>
+          {USE_MODES.find((m) => m.id === p.use)?.firsts ??
+            "Choose one to set what comes first on Today and the default view below."}
+        </Txt>
+        <Choice
+          label="Default view"
+          options={["Quick", "In-depth"]}
+          value={p.mode === "learn" ? "In-depth" : "Quick"}
+          onChange={(v) => update("mode", v === "In-depth" ? "learn" : "quick")}
+        />
+        <Button
+          title="Open case log (all roles)"
+          subtle
+          onPress={() => router.push("/(tabs)/log")}
+        />
+        <Heading>Local institution notes</Heading>
+        <Txt muted>
+          Personal notes only; not an approved institutional content pack.
+          Verify their owner and currency locally.
+        </Txt>
+        <AsyncButton
+          title="Load saved local notes into editor"
+          action={async () => {
+            setInstitution(p.institution);
+            setContact(p.emergencyContact);
+            setConcentrations(p.concentrations);
+          }}
+        />
+        <Field
+          label="Institution / location label"
+          value={institution}
+          onChange={setInstitution}
+        />
+        <Field
+          label="Local emergency contact or extension"
+          value={contact}
+          onChange={setContact}
+        />
+        <Field
+          label="Locally verified preparation and concentration notes"
+          value={concentrations}
+          onChange={setConcentrations}
+          multiline
+        />
+        <AsyncButton
+          title="Save local notes"
+          action={async () => {
+            if (!loaded) throw Error("Preferences still loading.");
+            await preferencesStore.update((v) => ({
+              ...v,
+              institution: institution.slice(0, 100),
+              emergencyContact: contact.slice(0, 100),
+              concentrations: concentrations.slice(0, 2000),
+            }));
+            setMessage("Local notes saved.");
+          }}
+        />
+        <ShiftReminderSettings />
+        <Heading>Account</Heading>
+        <Button
+          subtle
+          title="Account (optional): sign in with an email code"
+          onPress={() => router.push("/account")}
+        />
+      </Accordion>
+      <Accordion title="Appearance: theme, contrast, glove mode, haptics">
+        <Choice
+          label="Appearance"
+          display={sentence}
+          options={["system", "light", "dark"]}
+          value={p.theme}
+          onChange={(v) => update("theme", v)}
+        />
+        <Choice
+          label="Contrast"
+          display={sentence}
+          options={["standard", "increased"]}
+          value={p.contrast ?? "standard"}
+          onChange={(v) => update("contrast", v)}
+        />
+        <Choice
+          label="Glove mode"
+          display={sentence}
+          options={["off", "on"]}
+          value={p.glove ?? "off"}
+          onChange={(v) => update("glove", v)}
+        />
+        <Choice
+          label="Slider input"
+          display={sentence}
+          options={["slider", "keypad"]}
+          value={p.sliderEntry ?? "slider"}
+          onChange={(v) => update("sliderEntry", v)}
+        />
+        <Choice
+          label="Haptics"
+          display={sentence}
+          options={["on", "off"]}
+          value={p.haptics ?? "on"}
+          onChange={(v) => update("haptics", v)}
+        />
+        <Txt muted size={13}>
+          Haptics confirm a saved, imported or filed case with a tap; iOS turns
+          them off when System Haptics is off in Settings → Sounds & Haptics.
+          Glove mode makes every button at least 64 points tall and replaces
+          sliders with large minus and plus buttons; hold a button to move
+          faster. Slider input “Keypad” lets you type each value instead of
+          dragging; it is remembered, and “Type a value” under any slider
+          switches it too.
+        </Txt>
+        <Txt muted size={13}>
+          Screens slide only when you move between them, and not at all when
+          Reduce Motion is on in iOS Settings → Accessibility → Motion.
+        </Txt>
+      </Accordion>
+      <Accordion
+        title="Privacy & suggestions: app lock, AI, what leaves the phone"
+        tone="purple"
+      >
+        <AppLockSettings />
+        <AiConsent />
+        <Heading>Privacy</Heading>
+        <Txt>
+          Cases, preferences and checklist state are stored locally with
+          AsyncStorage, which is not encrypted storage. Do not enter patient
+          identifiers. Device backups and shared exports may retain data.
+          Reference links open external sites. Native SDK, backup and network
+          behavior require release-specific verification; this build does not
+          promise zero transmission or PHI compliance.
+        </Txt>
+        <Txt>
+          Without an account, nothing leaves this phone except the source links
+          you open. Sign-in is optional and sends your email address to Gas’s
+          server. The AI features above are off until you allow them; each then
+          sends only what it describes, after the identifier check, and Gas
+          keeps none of that text. Offline references are bundled.
+        </Txt>
+      </Accordion>
+      <Accordion title="Data: export, backup, import, recovery" tone="amber">
+        <Heading>Export & recovery</Heading>
+        <Notice>
+          Exports may contain sensitive information entered by the user. Review
+          before sharing. Native export uses the system share sheet; choose a
+          trusted destination.
+        </Notice>
+        <AsyncButton
+          title="Export case backup (JSON)"
+          action={async () => {
+            await caseStore.load();
+            if (caseStore.snapshot().error)
               throw Error(
-                "Use raw recovery export while storage has an error.",
+                "Use raw recovery export while case storage has an error.",
               );
-          await exportText(
-            "gas-plans-and-checklists.json",
-            workspaceJson(
-              workspaceStore.snapshot().data,
-              myChecklistStore.snapshot().data,
-              attendingPrefsStore.snapshot().data,
-              new Date(),
-              drugSetStore.snapshot().data,
-              planTemplateStore.snapshot().data,
-              phraseStore.snapshot().data,
-              entryNoteStore.snapshot().data,
-            ),
-          );
-        }}
-      />
-      <Accordion title="Restore a Gas backup">
-        <Txt>
-          Paste a plans-and-checklists backup or a case log backup (Log → Export
-          → full backup). Records already on this phone stay as they are; only
-          missing ones are added.
-        </Txt>
-        <Field
-          label="Backup JSON"
-          value={restore}
-          onChange={setRestore}
-          multiline
-        />
-        <AsyncButton
-          title="Check and restore"
-          action={async () => {
-            const b = readBackup(restore);
-            if (b.kind === "acgme") {
-              let r = { added: 0, kept: 0 };
-              await acgmeCaseStore.update((v) => {
-                const m = mergeById(v, b.cases, (c) => c.caseId);
-                r = m;
-                return m.merged;
-              });
-              setMessage(`Case log: added ${r.added}, already here ${r.kept}.`);
-            } else {
-              let c = { added: 0, kept: 0 };
-              let l = { added: 0, kept: 0 };
-              let p = 0;
-              await workspaceStore.update((v) => {
-                const m = mergeById(v, b.cases, (x) => x.id);
-                c = m;
-                return m.merged;
-              });
-              await myChecklistStore.update((v) => {
-                const m = mergeById(v, b.checklists, (x) => x.id);
-                l = m;
-                return m.merged;
-              });
-              await attendingPrefsStore.update((v) => {
-                const m = mergePrefs(v, b.prefs);
-                p = m.added;
-                return m.merged;
-              });
-              let d = { added: 0, kept: 0 };
-              await drugSetStore.update((v) => {
-                const m = mergeById(v, b.drugSets, (x) => x.id);
-                d = m;
-                return m.merged;
-              });
-              let t = { added: 0, kept: 0 };
-              await planTemplateStore.update((v) => {
-                const m = mergeById(v, b.planTemplates, (x) => x.id);
-                t = m;
-                return m.merged;
-              });
-              let ph = { added: 0, kept: 0 };
-              await phraseStore.update((v) => {
-                const m = mergeById(v, b.phrases, (x) => x.id);
-                ph = m;
-                return m.merged;
-              });
-              let n = { added: 0, kept: 0 };
-              await entryNoteStore.update((v) => {
-                const m = mergeById(v, b.entryNotes, (x) => x.entryId);
-                n = m;
-                return m.merged;
-              });
-              setMessage(
-                `Cases: added ${c.added}, already here ${c.kept}. Checklists: added ${l.added}, already here ${l.kept}. Attending preferences: added ${p}. Drug sets: added ${d.added}, already here ${d.kept}. Plan templates: added ${t.added}, already here ${t.kept}. Phrases: added ${ph.added}, already here ${ph.kept}. Notes: added ${n.added}, already here ${n.kept}.`,
-              );
-            }
-            setRestore("");
-          }}
-        />
-      </Accordion>
-      <AsyncButton
-        title="Export case history (CSV)"
-        action={async () => {
-          await caseStore.load();
-          if (caseStore.snapshot().error)
-            throw Error("Use raw export while case storage needs recovery.");
-          await exportText(
-            "gas-cases.csv",
-            casesCsv(caseStore.snapshot().data),
-            "text/csv",
-          );
-        }}
-      />
-      <Accordion title="Import case backup">
-        <Txt>
-          Paste a JSON case backup. Matching records are deduplicated;
-          conflicting IDs stop the entire import. Current records are retained.
-        </Txt>
-        <Field
-          label="Case backup JSON"
-          value={backup}
-          onChange={setBackup}
-          multiline
-        />
-        <AsyncButton
-          title="Validate and merge case backup"
-          action={async () => {
-            const parsed = JSON.parse(backup);
-            if (parsed.format !== "gas-cases" || parsed.version !== 1)
-              throw Error("Unsupported backup format/version.");
-            await caseStore.update((v) => mergeCases(v, parsed.cases));
-            setBackup("");
-            setMessage("Backup merged successfully.");
-          }}
-        />
-      </Accordion>
-      <Accordion title="Storage recovery">
-        <Txt>
-          Raw export preserves current and legacy data for manual recovery.
-          Restoring previous data replaces the current value, preserving a
-          separate recovery copy first.
-        </Txt>
-        <AsyncButton
-          title="Export raw recovery data"
-          action={async () => {
-            const keys = (await AsyncStorage.getAllKeys()).filter(
-              (k) =>
-                k.startsWith("gas:") ||
-                [
-                  "anesthesia_case_logs",
-                  "anesthesia_acgme_requirements",
-                  "anesthesia_checklist_state",
-                ].includes(k),
-            );
-            const raw = Object.fromEntries(
-              await Promise.all(
-                keys.map(async (k) => [k, await AsyncStorage.getItem(k)]),
+            await exportText(
+              "gas-cases.json",
+              JSON.stringify(
+                {
+                  format: "gas-cases",
+                  version: 1,
+                  exportedAt: new Date().toISOString(),
+                  cases: caseStore.snapshot().data,
+                },
+                null,
+                2,
               ),
             );
+          }}
+        />
+        <AsyncButton
+          title="Export plans and checklists (JSON)"
+          action={async () => {
+            // W-16: case records, My checklists and attending preferences; the case log has its own backup under Log.
+            await Promise.all([
+              workspaceStore.load(),
+              myChecklistStore.load(),
+              attendingPrefsStore.load(),
+              drugSetStore.load(),
+              planTemplateStore.load(),
+              phraseStore.load(),
+              entryNoteStore.load(),
+            ]);
+            for (const st of [
+              workspaceStore,
+              myChecklistStore,
+              attendingPrefsStore,
+              drugSetStore,
+              planTemplateStore,
+              phraseStore,
+              entryNoteStore,
+            ])
+              if (st.snapshot().error)
+                throw Error(
+                  "Use raw recovery export while storage has an error.",
+                );
             await exportText(
-              "gas-raw-recovery.json",
-              JSON.stringify(raw, null, 2),
+              "gas-plans-and-checklists.json",
+              workspaceJson(
+                workspaceStore.snapshot().data,
+                myChecklistStore.snapshot().data,
+                attendingPrefsStore.snapshot().data,
+                new Date(),
+                drugSetStore.snapshot().data,
+                planTemplateStore.snapshot().data,
+                phraseStore.snapshot().data,
+                entryNoteStore.snapshot().data,
+              ),
             );
           }}
         />
-      </Accordion>
-      <Recovery />
-      {message && <Notice>{message}</Notice>}
-      <Heading>About Gas</Heading>
-      <Txt>Gas Anesthesia • {contentVersion}</Txt>
-      <Txt>
-        {buildLabel(
-          Constants.expoConfig?.version,
-          Constants.expoConfig?.extra?.buildCommit,
-          Constants.expoConfig?.extra?.buildProfile,
-        )}
-      </Txt>
-      <Txt>
-        For trained anesthesia professionals. No clinical certification,
-        regulatory clearance or institutional endorsement is implied.
-      </Txt>
-      <Txt>{judgmentReminder}</Txt>
-      <AiConsent />
-      <Heading>Image credits</Heading>
-      {imageCredits.length === 0 ? (
-        <Txt muted>
-          This build ships no third-party images. Images added later are openly
-          licensed or original, and each is credited here.
-        </Txt>
-      ) : (
-        imageCredits.map((c) => (
-          <Txt key={c.file} size={13}>
-            {attribution(c)}
+        <Accordion title="Restore a Gas backup">
+          <Txt>
+            Paste a plans-and-checklists backup or a case log backup (Log →
+            Export → full backup). Records already on this phone stay as they
+            are; only missing ones are added.
           </Txt>
-        ))
-      )}
-      <Heading>Privacy</Heading>
-      <Txt>
-        Cases, preferences and checklist state are stored locally with
-        AsyncStorage, which is not encrypted storage. Do not enter patient
-        identifiers. Device backups and shared exports may retain data.
-        Reference links open external sites. Native SDK, backup and network
-        behavior require release-specific verification; this build does not
-        promise zero transmission or PHI compliance.
-      </Txt>
-      <Txt>
-        Without an account, nothing leaves this phone except the source links
-        you open. Sign-in is optional and sends your email address to Gas’s
-        server. The AI features above are off until you allow them; each then
-        sends only what it describes, after the identifier check, and Gas keeps
-        none of that text. Offline references are bundled.
-      </Txt>
+          <Field
+            label="Backup JSON"
+            value={restore}
+            onChange={setRestore}
+            multiline
+          />
+          <AsyncButton
+            title="Check and restore"
+            action={async () => {
+              const b = readBackup(restore);
+              if (b.kind === "acgme") {
+                let r = { added: 0, kept: 0 };
+                await acgmeCaseStore.update((v) => {
+                  const m = mergeById(v, b.cases, (c) => c.caseId);
+                  r = m;
+                  return m.merged;
+                });
+                setMessage(
+                  `Case log: added ${r.added}, already here ${r.kept}.`,
+                );
+              } else {
+                let c = { added: 0, kept: 0 };
+                let l = { added: 0, kept: 0 };
+                let p = 0;
+                await workspaceStore.update((v) => {
+                  const m = mergeById(v, b.cases, (x) => x.id);
+                  c = m;
+                  return m.merged;
+                });
+                await myChecklistStore.update((v) => {
+                  const m = mergeById(v, b.checklists, (x) => x.id);
+                  l = m;
+                  return m.merged;
+                });
+                await attendingPrefsStore.update((v) => {
+                  const m = mergePrefs(v, b.prefs);
+                  p = m.added;
+                  return m.merged;
+                });
+                let d = { added: 0, kept: 0 };
+                await drugSetStore.update((v) => {
+                  const m = mergeById(v, b.drugSets, (x) => x.id);
+                  d = m;
+                  return m.merged;
+                });
+                let t = { added: 0, kept: 0 };
+                await planTemplateStore.update((v) => {
+                  const m = mergeById(v, b.planTemplates, (x) => x.id);
+                  t = m;
+                  return m.merged;
+                });
+                let ph = { added: 0, kept: 0 };
+                await phraseStore.update((v) => {
+                  const m = mergeById(v, b.phrases, (x) => x.id);
+                  ph = m;
+                  return m.merged;
+                });
+                let n = { added: 0, kept: 0 };
+                await entryNoteStore.update((v) => {
+                  const m = mergeById(v, b.entryNotes, (x) => x.entryId);
+                  n = m;
+                  return m.merged;
+                });
+                setMessage(
+                  `Cases: added ${c.added}, already here ${c.kept}. Checklists: added ${l.added}, already here ${l.kept}. Attending preferences: added ${p}. Drug sets: added ${d.added}, already here ${d.kept}. Plan templates: added ${t.added}, already here ${t.kept}. Phrases: added ${ph.added}, already here ${ph.kept}. Notes: added ${n.added}, already here ${n.kept}.`,
+                );
+              }
+              setRestore("");
+            }}
+          />
+        </Accordion>
+        <AsyncButton
+          title="Export case history (CSV)"
+          action={async () => {
+            await caseStore.load();
+            if (caseStore.snapshot().error)
+              throw Error("Use raw export while case storage needs recovery.");
+            await exportText(
+              "gas-cases.csv",
+              casesCsv(caseStore.snapshot().data),
+              "text/csv",
+            );
+          }}
+        />
+        <Accordion title="Import case backup">
+          <Txt>
+            Paste a JSON case backup. Matching records are deduplicated;
+            conflicting IDs stop the entire import. Current records are
+            retained.
+          </Txt>
+          <Field
+            label="Case backup JSON"
+            value={backup}
+            onChange={setBackup}
+            multiline
+          />
+          <AsyncButton
+            title="Validate and merge case backup"
+            action={async () => {
+              const parsed = JSON.parse(backup);
+              if (parsed.format !== "gas-cases" || parsed.version !== 1)
+                throw Error("Unsupported backup format/version.");
+              await caseStore.update((v) => mergeCases(v, parsed.cases));
+              setBackup("");
+              setMessage("Backup merged successfully.");
+            }}
+          />
+        </Accordion>
+        <Accordion title="Storage recovery">
+          <Txt>
+            Raw export preserves current and legacy data for manual recovery.
+            Restoring previous data replaces the current value, preserving a
+            separate recovery copy first.
+          </Txt>
+          <AsyncButton
+            title="Export raw recovery data"
+            action={async () => {
+              const keys = (await AsyncStorage.getAllKeys()).filter(
+                (k) =>
+                  k.startsWith("gas:") ||
+                  [
+                    "anesthesia_case_logs",
+                    "anesthesia_acgme_requirements",
+                    "anesthesia_checklist_state",
+                  ].includes(k),
+              );
+              const raw = Object.fromEntries(
+                await Promise.all(
+                  keys.map(async (k) => [k, await AsyncStorage.getItem(k)]),
+                ),
+              );
+              await exportText(
+                "gas-raw-recovery.json",
+                JSON.stringify(raw, null, 2),
+              );
+            }}
+          />
+        </Accordion>
+        <Recovery />
+      </Accordion>
+      <Accordion title="About Gas: version and image credits" tone="slate">
+        <Heading>About Gas</Heading>
+        <Txt>Gas Anesthesia • {contentVersion}</Txt>
+        <Txt>
+          {buildLabel(
+            Constants.expoConfig?.version,
+            Constants.expoConfig?.extra?.buildCommit,
+            Constants.expoConfig?.extra?.buildProfile,
+          )}
+        </Txt>
+        <Txt>
+          For trained anesthesia professionals. No clinical certification,
+          regulatory clearance or institutional endorsement is implied.
+        </Txt>
+        <Txt>{judgmentReminder}</Txt>
+        <Accordion title="Image credits" tone="slate">
+          {imageCredits.length === 0 ? (
+            <Txt muted>
+              This build ships no third-party images. Images added later are
+              openly licensed or original, and each is credited here.
+            </Txt>
+          ) : (
+            imageCredits.map((c) => (
+              <Txt key={c.file} size={13}>
+                {attribution(c)}
+              </Txt>
+            ))
+          )}
+        </Accordion>
+      </Accordion>
+      {message && <Notice>{message}</Notice>}
     </Screen>
   );
 }
