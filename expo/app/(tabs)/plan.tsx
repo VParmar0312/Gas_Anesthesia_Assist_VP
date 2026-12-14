@@ -12,6 +12,7 @@ import { useStore, workspaceStore } from "../../services/data";
 import { Private } from "../../features/AppLock";
 import { useLocalDay } from "../../services/useServiceDay";
 import { planGroups } from "../../content/todayCases";
+import { TomorrowLine } from "../../features/schedule/DayLines";
 
 type Day = keyof ReturnType<typeof planGroups>;
 function Preparations() {
@@ -167,6 +168,8 @@ export default function Prepare() {
             />
           </View>
           <Private>
+            {/* K-35: tomorrow from the connected calendar, above the preparations it is for. */}
+            <TomorrowLine />
             <Preparations />
           </Private>
           {/* S-006: saved checklists and the room setup session moved here from Today (03 §4.1: Plan holds saved

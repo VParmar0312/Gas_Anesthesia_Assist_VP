@@ -4,7 +4,13 @@
  * is a bearer secret and is never part of this state: it lives in the Keychain only (services/scheduleFeedCore.ts).
  */
 import { services } from "./rotations";
-import { shiftKinds, dayLine, type FeedResult, type Shift } from "./schedule";
+import {
+  shiftKinds,
+  dayLine,
+  shiftsOn,
+  type FeedResult,
+  type Shift,
+} from "./schedule";
 
 export type FeedMeta = {
   /** Also the `source` of its shifts, so disconnecting removes exactly them. */
@@ -142,6 +148,41 @@ export function nextDays(
     if (line) out.push({ date, line });
   }
   return out;
+}
+
+/**
+ * K-35: Plan's line for tomorrow, "Tomorrow: Obstetric at Main" (packet 027 §4), from the day's most telling shift
+ * (the order of dayLine). Off and post-call say so; a day with nothing on it has no line.
+ */
+export function tomorrowLine(
+  shifts: readonly Shift[],
+  tomorrow: string,
+): string | undefined {
+  const order: Shift["kind"][] = [
+    "off",
+    "postCall",
+    "callIn",
+    "or",
+    "callHome",
+    "clinic",
+    "didactics",
+    "rotation",
+    "other",
+  ];
+  const s = [...shiftsOn(shifts, tomorrow)].sort(
+    (a, b) => order.indexOf(a.kind) - order.indexOf(b.kind),
+  )[0];
+  if (!s) return undefined;
+  if (s.kind === "off") return "Tomorrow: off";
+  if (s.kind === "postCall") return "Tomorrow: post-call";
+  const service = s.service === "Other" ? "" : s.service;
+  const what =
+    s.kind === "callIn" || s.kind === "callHome"
+      ? [service, s.kind === "callHome" ? "home call" : "call"]
+          .filter(Boolean)
+          .join(" ")
+      : service || s.title;
+  return `Tomorrow: ${what}${s.site ? ` at ${s.site}` : ""}`;
 }
 
 /** Replace one feed's shifts (by source) and keep every other feed's. */

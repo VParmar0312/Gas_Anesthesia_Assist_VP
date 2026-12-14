@@ -37,6 +37,7 @@ import { LogTodayButton } from "../../../features/case/CasePage";
 import { FilingStrip } from "../../../features/FilingReminder";
 import { TrainingQuestion } from "../../../features/TrainingSetup";
 import { WelcomeDemo } from "../../../features/welcome/WelcomeDemo";
+import { TodayDayLine } from "../../../features/schedule/DayLines";
 import { logView, showTrainingQuestion } from "../../../content/onboarding";
 import { Private } from "../../../features/AppLock";
 import {
@@ -470,6 +471,10 @@ export default function Home() {
   const today = useLocalDay();
   return (
     <Screen title={dayTitle(today)}>
+      {/* K-35: the connected calendar's line for today, under the date; the resident's own record, so behind the lock. */}
+      <Private fallback={null}>
+        <TodayDayLine />
+      </Private>
       <StoreHealth />
       <Private fallback={null}>
         <SiriInboxBanner />
