@@ -19,6 +19,7 @@ import {
   Button,
   AsyncButton,
   Notice,
+  Accordion,
   Field,
   Choice,
   sentence,
@@ -213,9 +214,15 @@ export default function Cases() {
                   {"Counts are Gas's own until ACGME reads them back."}
                 </Txt>
               </Panel>
-              <Notice>
-                {`US ACGME minimum experiences, effective July 2026. Program verification is required. This is not the official ACGME log or a competency score. ${independence} No “600 total cases” requirement is asserted. Intracerebral experience must also meet the majority-open condition; months of ICU training are tracked by your program.`}
-              </Notice>
+              {/* S-059 (owner feedback run 137): the standing notice folds behind one line; its words are unchanged. */}
+              <Accordion
+                title="What these counts are, and are not"
+                tone="amber"
+              >
+                <Notice>
+                  {`US ACGME minimum experiences, effective July 2026. Program verification is required. This is not the official ACGME log or a competency score. ${independence} No “600 total cases” requirement is asserted. Intracerebral experience must also meet the majority-open condition; months of ICU training are tracked by your program.`}
+                </Notice>
+              </Accordion>
               <Heading>Experience progress & requirements</Heading>
               {!residency && (
                 <Card>
