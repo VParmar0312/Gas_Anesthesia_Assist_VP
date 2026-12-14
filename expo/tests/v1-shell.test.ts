@@ -30,3 +30,12 @@ test("S-009: the OR tab has one crisis list, and the App Store set is a row in i
   const discovery = readFileSync(join(root, "features", "Discovery.tsx"), "utf8");
   assert.ok(discovery.indexOf("if (appstoreRoutes[entry.id])") < discovery.indexOf('entry.kind === "crisis"'));
 });
+
+test("S-009: Tools lists each App Store screen once: the tiles, not a second row, until a search is typed", () => {
+  const src = readFileSync(join(root, "features", "Discovery.tsx"), "utf8");
+  const ids = JSON.parse(src.match(/export const TOOL_TILE_IDS = (\[[^\]]*\]);/)![1]) as string[];
+  const tiles = src.slice(src.indexOf('{!query && title === "Tools" && ('), src.indexOf('{!query && title === "Prepare" && ('));
+  const tileRoutes = [...tiles.matchAll(/router\.push\("(\/appstore\/[a-z]+)"\)/g)].map((m) => m[1]).sort();
+  assert.deepEqual(ids.map((id) => appstoreRoutes[id]).sort(), tileRoutes, "every hidden row has its tile, and only those");
+  assert.match(src.replace(/\s+/g, " "), /!\(title === "Tools" && !deferredQuery && TOOL_TILE_IDS\.includes\(e\.id\)\)/);
+});

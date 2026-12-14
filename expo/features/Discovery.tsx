@@ -40,6 +40,8 @@ import {
   Tile,
 } from "../components/ui/clinical";
 import { appstoreRoutes } from "../content/appstore/library";
+/** S-009: the App Store screens drawn as tiles at the top of Tools (the grid below in Discovery). */
+export const TOOL_TILE_IDS = ["gas-calculators", "gas-pediatric", "gas-drugs", "gas-crisis"];
 export function entryRoute(entry: Entry): Href {
   if (appstoreRoutes[entry.id]) return appstoreRoutes[entry.id] as Href;
   if (entry.id === "airway") return "/(tabs)/today/airway-assessment";
@@ -225,11 +227,14 @@ function SearchPage({
     () =>
       searchEntries(catalog, deferredQuery, kind, notesById).filter(
         (e) =>
-          kind !== "drug" ||
-          category === "All classes" ||
-          e.summary === category,
+          (kind !== "drug" ||
+            category === "All classes" ||
+            e.summary === category) &&
+          // S-009 (one entry per concept): while the Tools tiles show, their four App Store screens are not listed
+          // again below them; a search still finds them.
+          !(title === "Tools" && !deferredQuery && TOOL_TILE_IDS.includes(e.id)),
       ),
-    [deferredQuery, kind, category, notesById],
+    [deferredQuery, kind, category, notesById, title],
   );
   // B-30: prepared cases (with their notes and plan) and logged cases match the same search. A logged case that came
   // from a prepared case (same random label) shows once, as the prepared case, which has its own page.
