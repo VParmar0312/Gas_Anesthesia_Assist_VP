@@ -16,7 +16,13 @@ import {
   Heading,
   AsyncButton,
 } from "../../../components/ui";
-import { rotationStore, useStore } from "../../../services/data";
+import {
+  rotationStore,
+  scheduleStore,
+  useStore,
+} from "../../../services/data";
+import { feedDeps } from "../../../services/scheduleFeed";
+import { refreshDue } from "../../../services/scheduleFeedCore";
 import {
   parseIcs,
   rotationOn,
@@ -37,6 +43,8 @@ const academicYearStart = (today: string) => {
 
 export default function Rotations() {
   const { data, loaded, error } = useStore(rotationStore);
+  const schedule = useStore(scheduleStore);
+  const deps = feedDeps();
   const today = localDate();
   const [yearStart, setYearStart] = useState(academicYearStart(today));
   const [ics, setIcs] = useState("");
@@ -63,6 +71,12 @@ export default function Rotations() {
       title="Rotation schedule"
       subtitle="Your rotation orders templates and learns your usual case"
       back
+      // K-34 (D-63): pulling down reads every connected calendar again; failures keep the last good copy.
+      onRefresh={
+        deps.links && schedule.data.feeds.length
+          ? () => refreshDue(deps, true)
+          : undefined
+      }
     >
       {error && <Notice error>{error}</Notice>}
       {message ? <Notice>{message}</Notice> : null}

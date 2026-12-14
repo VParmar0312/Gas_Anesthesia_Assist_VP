@@ -16,6 +16,7 @@ import {
   Linking,
   KeyboardAvoidingView,
   Platform,
+  RefreshControl,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { usePathname, useRouter } from "expo-router";
@@ -103,6 +104,7 @@ export function Screen({
   crisis = true,
   onBack,
   actions,
+  onRefresh,
 }: {
   title: string;
   subtitle?: string;
@@ -114,7 +116,10 @@ export function Screen({
   onBack?: () => void;
   /** S-008 (packet 008): page actions as icons in the top row (favourite), instead of full-width buttons. */
   actions?: React.ReactNode;
+  /** K-34: pull to refresh, for a screen whose content is read from elsewhere (a calendar feed). */
+  onRefresh?: () => Promise<unknown>;
 }) {
+  const [refreshing, setRefreshing] = useState(false);
   const t = useTheme(),
     router = useRouter(),
     pathname = usePathname();
@@ -133,6 +138,20 @@ export function Screen({
             keyboardDismissMode={Platform.OS === "web" ? "none" : "on-drag"}
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={s.screen}
+            refreshControl={
+              onRefresh ? (
+                <RefreshControl
+                  refreshing={refreshing}
+                  tintColor={t.muted}
+                  onRefresh={() => {
+                    setRefreshing(true);
+                    void onRefresh()
+                      .catch(() => undefined)
+                      .finally(() => setRefreshing(false));
+                  }}
+                />
+              ) : undefined
+            }
           >
             {/* Y-03: a stack screen's top row is Back on the left and Crisis on the right (Apple HIG: back at the top
                 leading edge); the brand label stays on the tab roots. The title starts 64 px higher than with a

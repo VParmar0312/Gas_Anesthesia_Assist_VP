@@ -216,3 +216,11 @@ test("K-33: no feed file calls the console, and only the Keychain is given the l
   assert.deepEqual([...core.matchAll(/setItem\((.*)\);/g)].map((m) => m[1]), ["linkKey(id), url"]);
   assert.doesNotMatch(readFileSync(join(__dirname, "..", "services/scheduleFeed.ts"), "utf8"), /AsyncStorage/);
 });
+
+test("K-34 (D-63): pulling down on Rotations reads every connected calendar again; other screens have no pull", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const flat = (f: string) => readFileSync(join(__dirname, "..", f), "utf8").replace(/\s+/g, " ");
+  assert.match(flat("app/(tabs)/log/rotations.tsx"), /onRefresh=\{ deps\.links && schedule\.data\.feeds\.length \? \(\) => refreshDue\(deps, true\) : undefined \}/);
+  assert.match(flat("components/ui/index.tsx"), /refreshControl=\{ onRefresh \? \( <RefreshControl/);
+});
