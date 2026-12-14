@@ -89,3 +89,20 @@ export function owedLine(owed: readonly string[]): string | undefined {
 /** 04 §7: a to-do line is at most 14 words; longer text is a deep dive, not a line. */
 export const MAX_ITEM_WORDS = 14;
 export const wordCount = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
+
+/**
+ * Y-11c: swipe on a row. A drag is a swipe only when it is clearly sideways (more than 12 px, and at least twice as far
+ * across as down) toward a side that has an action; anything else stays a scroll or a tap. A swipe runs its action only
+ * when released at least SWIPE_THRESHOLD px across, so a short drag springs back and does nothing.
+ */
+export const SWIPE_THRESHOLD = 72;
+export type SwipeSides = { left: boolean; right: boolean };
+export function wantsSwipe(dx: number, dy: number, has: SwipeSides): boolean {
+  if (Math.abs(dx) <= 12 || Math.abs(dx) < 2 * Math.abs(dy)) return false;
+  return dx > 0 ? has.right : has.left;
+}
+export function swipeResult(dx: number, has: SwipeSides): "left" | "right" | null {
+  if (dx >= SWIPE_THRESHOLD && has.right) return "right";
+  if (dx <= -SWIPE_THRESHOLD && has.left) return "left";
+  return null;
+}

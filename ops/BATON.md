@@ -12,16 +12,16 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | Claude, run 137 (13 Dec 2026), branch claude/eloquent-fermat-pbed1y |
-| Updated | 2026-12-13 UTC, run 137 |
+| Held by | Claude, run 138 (14 Dec 2026), branch claude/eloquent-fermat-pbed1y |
+| Updated | 2026-12-14 UTC, run 138 |
 | Branch | claude/eloquent-fermat-pbed1y → main (fast-forward only) |
 | Last pushed commit | git log -1 origin/claude/eloquent-fermat-pbed1y after fetching the branch |
 | Last reviewed commit | 1657398 (run 137: same model and session; nothing to review) |
-| Starting checks | 1,200 tests, 17 mock e2e, export, 17 journeys OK, zero STOP (run 137, S-052). |
-| Row in hand | S-052 in progress: edit, delete with Undo and hold-to-edit done (tap path complete, B-10); swipe left/right not built. Run 137 also did S-050, S-051, S-053; S-058 walk-through written. |
-| Next step | S-052 swipe: shared swipe row with Y-11c, wired to the same Edit and Delete handlers in features/CaseSections.tsx (with Y-11c's swipe component; first Reanimated import, measure bundle and start-up), then S-007's remainder, S-057 Preferences redesign with S-049, S-056 OR tab. K-34/K-35 calendar after. |
+| Starting checks | 1,204 tests, 17 mock e2e, export, 17 journeys OK, zero STOP, scripts/swipe-check.js 8/8 (run 138). |
+| Row in hand | Run 138: S-052 done (swipe on case items via components/flow/SwipeRow.tsx). Next unit: Y-11c swipe on Log history rows. |
+| Next step | Y-11c: SwipeRow on features/CaseList.tsx rows (left = Delete to trash with Undo; right = Repeat this case via QuickLog repeat param, tap twin "Repeat"), then S-007 remainder (Log sheet 04 §5.6), S-057 with S-049, S-056, S-054, S-055, S-059, K-34/K-35. |
 | Uncommitted intentions | None |
-| Owner items waiting | GAS2-34 sign-in template step (no build), GAS2-AI-1, GAS2-DICT-1, GAS2-FILE-1, GAS2-S007-1, GAS2-CL-1, GAS2-ICON-3, TestFlight checks 287–291, icon art (D-64), D-31 resident fill. Defaults in OWNER-REVIEW. |
+| Owner items waiting | GAS2-34 sign-in template step (no build), GAS2-AI-1, GAS2-DICT-1, GAS2-FILE-1, GAS2-S007-1, GAS2-CL-1, GAS2-ICON-3, TestFlight checks 287–292, icon art (D-64), D-31 resident fill. Defaults in OWNER-REVIEW. |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 
 ## Hand-over note
@@ -29,6 +29,7 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 - Run 135 (Claude) reviewed Codex's 74ae0d7 (docs only). S-006 rebuilt Today on `features/today/todayView.ts`.
   Repeat last stays on Today below search; templates moved to Log with press-and-hold. Keep the B-20d gate on
   "No case yet". CaseCard is now named by its visible text (S-043).
+- Swipe: use components/flow/SwipeRow.tsx (PanResponder). Never import ReanimatedSwipeable or react-native-reanimated: B-06i stubs them and the screen goes blank. Check with node scripts/swipe-check.js expo/dist.
 - Surface budgets count the 5 tab-bar buttons (GAS2-S006-1). Do not change the counting or raise a budget.
 - S-002 needs an iPhone. S-004 and S-005 remain open for device checks and owner choices.
 - No live tests from cloud. Use only synthetic data. No production access or build upload.

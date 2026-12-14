@@ -9,7 +9,7 @@ import { Pressable, View } from "react-native";
 import type { CaseView } from "./case/caseView";
 import { Button, Choice, Field, Notice, Txt, useTheme } from "../components/ui";
 import { preferencesStore, useStore } from "../services/data";
-import { ChecklistSection, TodoItem } from "../components/flow";
+import { ChecklistSection, SwipeRow, TodoItem } from "../components/flow";
 import {
   Activity,
   CheckCircle2,
@@ -171,27 +171,33 @@ export function CaseSections({
                 {!prev || itemBasis(c, prev) !== basis ? (
                   <BasisLine basis={basis} />
                 ) : null}
-                <TodoItem
-                  text={it.text}
-                  rich={<Highlighted text={it.text} tone="slate" />}
-                  from={it.provenance}
-                  kind={hasCheckbox(it) ? "do" : "know"}
-                  checked={it.done}
-                  onToggle={() =>
-                    void save((x) => toggleCaseItem(x, it.k, new Date()))
-                  }
-                  onAccept={() =>
-                    void save((x) => acceptCaseItem(x, it.k, new Date()))
-                  }
-                  onDismiss={() =>
-                    void save((x) => removeCaseItem(x, it.k, new Date()))
-                  }
-                  onLongPress={
-                    it.provenance === "suggested"
-                      ? undefined
-                      : () => startEdit(it.k)
-                  }
-                />
+                <SwipeRow
+                  enabled={it.provenance !== "suggested" && editing !== it.k}
+                  right={{ label: "Edit", onAction: () => startEdit(it.k) }}
+                  left={{ label: "Delete", onAction: () => remove(it.k) }}
+                >
+                  <TodoItem
+                    text={it.text}
+                    rich={<Highlighted text={it.text} tone="slate" />}
+                    from={it.provenance}
+                    kind={hasCheckbox(it) ? "do" : "know"}
+                    checked={it.done}
+                    onToggle={() =>
+                      void save((x) => toggleCaseItem(x, it.k, new Date()))
+                    }
+                    onAccept={() =>
+                      void save((x) => acceptCaseItem(x, it.k, new Date()))
+                    }
+                    onDismiss={() =>
+                      void save((x) => removeCaseItem(x, it.k, new Date()))
+                    }
+                    onLongPress={
+                      it.provenance === "suggested"
+                        ? undefined
+                        : () => startEdit(it.k)
+                    }
+                  />
+                </SwipeRow>
                 {editing === it.k ? (
                   <View style={{ gap: 8 }}>
                     <Field

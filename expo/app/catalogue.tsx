@@ -51,6 +51,7 @@ import {
   ProvenanceTag,
   QuestionCard,
   Rail,
+  SwipeRow,
   TodoItem,
   ToolChip,
   provenanceNames,
@@ -73,6 +74,7 @@ export default function Catalogue() {
   const [slider, setSlider] = useState(5);
   const [shown, setShown] = useState(false);
   const [ticks, setTicks] = useState<boolean[]>([true, false, false]);
+  const [swiped, setSwiped] = useState("");
   const [offer, setOffer] = useState<"open" | "accepted" | "dismissed">("open");
   const tick = (i: number) => setTicks((x) => x.map((v, j) => (j === i ? !v : v)));
   const doneCount = ticks.filter(Boolean).length;
@@ -316,7 +318,13 @@ export default function Catalogue() {
         >
           <Txt muted>Why this item is here, with its citation.</Txt>
         </TodoItem>
-        <TodoItem text="Third sample item, added by you" from="you" checked={ticks[2]} onToggle={() => tick(2)} />
+        <SwipeRow
+          right={{ label: "Edit", onAction: () => setSwiped("Swiped right: Edit") }}
+          left={{ label: "Delete", onAction: () => setSwiped("Swiped left: Delete") }}
+        >
+          <TodoItem text="Third sample item, added by you" from="you" checked={ticks[2]} onToggle={() => tick(2)} />
+        </SwipeRow>
+        {swiped ? <Txt muted>{swiped}</Txt> : null}
         {offer === "dismissed" ? null : (
           <TodoItem
             text="A suggested item waits for Accept or Dismiss"

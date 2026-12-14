@@ -10,4 +10,5 @@ export { ChecklistSection } from "./ChecklistSection";
 export { CaseCard } from "./CaseCard";
 export { QuestionCard } from "./QuestionCard";
 export { LogConfirmCard } from "./LogConfirmCard";
+export { SwipeRow } from "./SwipeRow";
 export * from "./model";
