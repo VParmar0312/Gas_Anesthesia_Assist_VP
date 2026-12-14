@@ -17,11 +17,11 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Branch | claude/eloquent-fermat-pbed1y → main (fast-forward only) |
 | Last pushed commit | git log -1 origin/claude/eloquent-fermat-pbed1y after fetching the branch |
 | Last reviewed commit | 08dcdfe (run 138 self-review of a1dab35, 7c897a5, 08dcdfe) |
-| Starting checks | 1,213 tests, 17 mock e2e, export, 17 journeys OK, zero STOP, scripts/swipe-check.js 11/11 (run 138). |
-| Row in hand | Run 138: S-052, Y-11c, S-057, S-049 done; S-007 in progress (Log sheet committed). Next: S-056. |
-| Next step | S-056 OR tab: compact Crisis, quick tools, pin a tool to Today (read its packet first). Self-review of 7250bac, S-049 and the next commit is due after S-056. Then S-054, S-055, S-059, K-34/K-35. |
+| Starting checks | 1,217 tests, 17 mock e2e, export, 17 journeys OK, zero STOP, scripts/swipe-check.js 11/11, case-stage-audit and flow-audit PASS (run 138). |
+| Row in hand | Run 138 ended (stop condition: pushed with a failing check, fixed in S-060). S-052, Y-11c, S-057, S-049, S-060 done; S-056 and S-007 in progress. |
+| Next step | Self-review of 7250bac, 53e4f7c, 3489a0c and the S-056 commit first (stranger read, a11y and contrast). Then S-055: Today favourites dock (at most 6, bottom of Today, from p.favorites) and a star on tool pages (app/tool/[id].tsx) and the OR tools; that finishes S-056 pin. Then S-054, S-059, K-34/K-35. Run case-stage-audit and flow-audit in every gate. |
 | Uncommitted intentions | None |
-| Owner items waiting | GAS2-34 sign-in template step (no build), GAS2-AI-1, GAS2-DICT-1, GAS2-FILE-1, GAS2-S007-1, GAS2-CL-1, GAS2-ICON-3, TestFlight checks 287–295, icon art (D-64), D-31 resident fill. Defaults in OWNER-REVIEW. |
+| Owner items waiting | GAS2-34 sign-in template step (no build), GAS2-AI-1, GAS2-DICT-1, GAS2-FILE-1, GAS2-S007-1, GAS2-CL-1, GAS2-ICON-3, TestFlight checks 287–296, icon art (D-64), D-31 resident fill. Defaults in OWNER-REVIEW. |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 
 ## Hand-over note

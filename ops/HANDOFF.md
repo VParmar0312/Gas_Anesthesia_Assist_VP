@@ -52,6 +52,10 @@ expo/dist` drives the swipes with touch input (11/11). Review of the three commi
 on /log, /catalogue and the dynamic states (Edit list, editing, Undo, Log sheet; light and dark); one misplaced doc
 comment fixed. Lesson: a desktop mouse drag selects text in the web preview, so test swipes with CDP touch events, and
 scroll the item into view first (the case page's sticky bar covers the bottom).
+Then S-057 (7250bac) Preferences in five folds, S-049 (53e4f7c) a Preferences gear on every tab root, S-060
+(3489a0c) the Edit list label fix (case-stage audit had been failing since 1fbd91f; see Lessons), and S-056 in
+progress (OR tab compact; pin waits on S-055's Today dock). Stopped on "pushed with a failing check". Next: S-055,
+then finish S-056, S-054, S-059, K-34/K-35.
 
 **Run 137 (Claude).** The owner dictated a walk-through of the build from main. Every point is a row: S-050 to S-059
 (new), or the existing S-046–S-049, K-34, Y-11c, S-010, D-26/W-10 and W-08a. The three AI levels are in the 3.0 plan
@@ -164,7 +168,7 @@ Run the route audits and the stateful case check. Static empty screens miss the 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1213/1213 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1217/1217 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 17 of 17 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 node ../scripts/surface-budget.js dist   # exit 0, 7 within budget, 7 over, 5 enforced (Capture); run 136: Today 11/67/0, Log 11/75/1

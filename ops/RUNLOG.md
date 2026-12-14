@@ -12,6 +12,12 @@ Owner away; unattended ledger loop. S-052 done (a1dab35, swipe on case items; we
 regression). Y-11c done (7c897a5, swipe on Log history rows; repeat=<caseId>). S-007 Log sheet layout (08dcdfe;
 returning-user sheet: ASA hidden behind the footer → visible; count line pinned). Stranger review of the three: a11y
 and contrast audits clean; doc comment fix and tests/log-sheet-order.test.ts. TestFlight checks 292, 293.
+Then S-057 done (7250bac, Preferences in five folds; 13,450 → 667 px), S-049 done (53e4f7c, gear on every tab
+root; Back returns to that tab), S-060 (3489a0c): the S-052 "Edit list" spoken name failed WCAG 2.5.3 and
+scripts/case-stage-audit.js since 1fbd91f, unnoticed because the loop gate did not run it; fixed. S-056 in progress
+(OR tab without a case 2,365 → 1,233 px; pin to Today left for S-055). The run stopped on the stop condition "pushed
+with a failing check". Checks: 1,217 tests, 17 e2e, export, 17 journeys OK, 0 STOP, case-stage and flow audits PASS,
+swipe-check 11/11. TestFlight checks 294–296.
 
 ### Run 137 • 13 December 2026 UTC • Claude
 

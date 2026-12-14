@@ -1,10 +1,10 @@
 import { useLocalDay } from "../../../services/useServiceDay";
 import { useCurrentFilings } from "../../../features/filing/useCurrentFilings";
-import { Badge, Grid, Panel, Tile } from "../../../components/ui/clinical";
+import { Grid, Panel, Tile } from "../../../components/ui/clinical";
 import { useRouter } from "expo-router";
 import React from "react";
 import { View } from "react-native";
-import { Button, Notice, Screen, Txt } from "../../../components/ui";
+import { Accordion, Button, Notice, Screen, Txt } from "../../../components/ui";
 import { crisisEntries } from "../../../content/catalog";
 import { logView } from "../../../content/onboarding";
 import {
@@ -32,7 +32,7 @@ import {
  * B-16 and D-55: the middle tab. When the resident has a case today (or tomorrow, the evening before), the tab is
  * that case: checklist, drugs, calculators, notes and "Case done · log it" (W-17). Crisis protocols stay one tap away
  * as chips at the top, so any protocol is two taps from anywhere (IA §4). With no case, the tab is the OR toolkit:
- * the crisis chips, Start a case, the crisis list, then the tools used in the room. Glove mode keeps its one-tap switch
+ * the crisis chips, Start a case, the tools used in the room, then the full crisis list in one fold (S-056). Glove mode keeps its one-tap switch
  * (B-28), beside the tools in both views (Y-03a).
  */
 export default function OperatingRoom() {
@@ -179,21 +179,24 @@ export default function OperatingRoom() {
       />
       {locked ? <UnlockCard /> : <LogTodayButton />}
       {loggedList}
-      <Badge label="CRISIS WORKSPACE" tone="rose" />
       {activeEvents}
       {error && <Notice error>{error}</Notice>}
-      <Notice>
-        These summaries are checked against their sources. They do not replace
-        the full algorithms, your training or the emergency team.
-      </Notice>
       {p.emergencyContact && (
         <Txt bold>Local emergency contact: {p.emergencyContact}</Txt>
       )}
-      {crisisEntries.map((entry) => (
-        <EntryRow entry={entry} key={entry.id} />
-      ))}
-      {glove}
       {tools}
+      {/* S-056: the full crisis list repeats the chips above, so it folds into one line; the source notice travels
+          with it unchanged (D-12). Every protocol stays one tap from the top through the chips. */}
+      <Accordion title={`All crisis protocols (${crisisEntries.length})`} tone="rose">
+        <Notice>
+          These summaries are checked against their sources. They do not replace
+          the full algorithms, your training or the emergency team.
+        </Notice>
+        {crisisEntries.map((entry) => (
+          <EntryRow entry={entry} key={entry.id} />
+        ))}
+      </Accordion>
+      {glove}
     </Screen>
   );
 }
