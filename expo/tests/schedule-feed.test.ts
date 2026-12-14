@@ -224,3 +224,18 @@ test("K-34 (D-63): pulling down on Rotations reads every connected calendar agai
   assert.match(flat("app/(tabs)/log/rotations.tsx"), /onRefresh=\{ deps\.links && schedule\.data\.feeds\.length \? \(\) => refreshDue\(deps, true\) : undefined \}/);
   assert.match(flat("components/ui/index.tsx"), /refreshControl=\{ onRefresh \? \( <RefreshControl/);
 });
+
+test("K-34 review: a declared size over the limit is refused without reading the body; Disconnect shows a failure", async () => {
+  let read = false;
+  const { d } = deps({
+    fetch: async () => ({ ok: true, status: 200, headers: { get: (n: string) => (n === "content-length" ? "9000000" : null) }, text: async () => { read = true; return ""; } }),
+  });
+  const r = await readFeed(LINK, "x", d);
+  assert.equal(r.ok, false);
+  if (!r.ok) assert.equal(r.message, "cal.qgenda.com sent a calendar too large to read.");
+  assert.equal(read, false);
+  const { readFileSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const ui = readFileSync(join(__dirname, "..", "features/schedule/ConnectSchedule.tsx"), "utf8").replace(/\s+/g, " ");
+  assert.match(ui, /<AsyncButton subtle title=\{`Disconnect \$\{f\.label\}`\} action=\{async \(\) => \{ await disconnectFeed/);
+});

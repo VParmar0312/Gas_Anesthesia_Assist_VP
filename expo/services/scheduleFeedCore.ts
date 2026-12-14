@@ -36,6 +36,7 @@ export type FeedDeps = {
   ) => Promise<{
     ok: boolean;
     status: number;
+    headers: { get(name: string): string | null };
     text(): Promise<string>;
   }>;
   now: () => Date;
@@ -76,8 +77,10 @@ export async function readFeed(
         ok: false,
         message: `${host} answered with an error (${res.status}). Check the link in its app.`,
       };
-    const text = await res.text();
-    if (text.length > MAX_FEED_BYTES)
+    // Review (run 139): a declared size over the limit is refused before the body is read into memory.
+    const declared = Number(res.headers.get("content-length") ?? 0);
+    const text = declared > MAX_FEED_BYTES ? "" : await res.text();
+    if (declared > MAX_FEED_BYTES || text.length > MAX_FEED_BYTES)
       return {
         ok: false,
         message: `${host} sent a calendar too large to read.`,

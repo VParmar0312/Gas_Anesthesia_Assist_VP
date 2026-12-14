@@ -8,7 +8,6 @@ import React, { useState } from "react";
 import { View } from "react-native";
 import {
   AsyncButton,
-  Button,
   Card,
   Field,
   Notice,
@@ -101,16 +100,16 @@ export function ConnectSchedule() {
                 if (!r.ok) throw Error(r.message);
               }}
             />
-            <Button
+            {/* Review (run 139): an AsyncButton, so a Keychain or storage failure is shown rather than lost. */}
+            <AsyncButton
               subtle
               title={`Disconnect ${f.label}`}
-              onPress={() =>
-                void disconnectFeed(f.id, deps).then(() =>
-                  setMessage(
-                    `${f.label} disconnected; its link and assignments are removed.`,
-                  ),
-                )
-              }
+              action={async () => {
+                await disconnectFeed(f.id, deps);
+                setMessage(
+                  `${f.label} disconnected; its link and assignments are removed.`,
+                );
+              }}
             />
           </Card>
         ))}

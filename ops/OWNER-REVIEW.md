@@ -35,6 +35,14 @@ the item for it too (an eas.json change and a new build); (c) add
 expo-application as a direct dependency and show the item when the store environment reports "sandbox" (new build).
 If nothing is decided: (a).
 
+**GAS2-CAL-3: attending names from the calendar (K-35).** Where: `ops/v3/fable/BUILD-PACKETS/027-calendar-feed.md` §4
+("staff names from the day's shifts are offered as attending suggestions"); `expo/content/schedule.ts` (K-33 guard). The
+privacy guard removes every name the on-device de-identifier finds in a shift's title before anything is kept, because
+it cannot tell an attending's name from a patient's. Suggesting attendings from the calendar would mean keeping those
+names. Choices: (a) no attending suggestions from the calendar; names stay removed (default, built); (b) keep a name
+only when it matches an attending the resident has already logged, and offer it as a suggestion, never filled in;
+(c) keep names from the calendar as suggestions. If nothing is decided: (a), and K-35 stays open on this one item.
+
 ## Run 137 • Walk-through feedback on the build from main • 13 December 2026 UTC
 
 **Sign-in (GAS2-34, still open, 3 minutes, no new build needed).** The app asks for a 6-digit code; Supabase sends a

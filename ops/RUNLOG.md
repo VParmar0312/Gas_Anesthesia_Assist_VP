@@ -49,6 +49,13 @@ test before commit; the header was restructured instead of changing the test. Re
 (Today with the card, Capture with the sample, Preferences with feedback open, Today after Not now): axe 0, small
 targets 0, contrast 0 failures (light min 5.70, dark min 8.54); one fix (a phone with v1.0.0 cases logged no longer
 counts as clean). Checks: 1,301 tests. TestFlight checks 317–319.
+K-33 and K-34 done (68dc82d, 8fe673f): Connect your schedule on Log → Rotations, link in the Keychain only, read
+again on open, on return, every 6 h and by pull; the whole flow tested against a local fixture server with a synthetic
+token (never in the store, a message or the console). K-35 unit 1 (45c008d): the calendar's day line under Today's
+date and "Tomorrow: …" on Plan, controls unchanged. Review of the three with a synthetic calendar seeded, light and
+dark (Today, Plan, Rotations): axe 0, small targets 0, contrast 0 failures (light min 5.45, dark min 7.71); two fixes
+(Disconnect now shows a failure; a declared size over 5 MB is refused before the body is read). Checks: 1,314 tests.
+TestFlight checks 320, 321.
 
 ### Run 138 • 14 December 2026 UTC • Claude
 
