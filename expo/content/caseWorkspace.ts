@@ -672,6 +672,51 @@ export function addPersonalItem(
 }
 
 /**
+ * S-054: the source of an item added from a Library, drug or tool page: one per page, so undoing that add (W-04)
+ * removes that page's item only.
+ */
+export const librarySource = (entryId: string) => `library:${entryId}`;
+
+/**
+ * S-054 (owner feedback run 137): "Add to case" on a Library, drug or tool page puts that page on the case as one item
+ * of the resident's own, named by the page title and linked to it, so it opens from the case in one tap. Only on a tap
+ * (D-51); no clinical text is copied, only the title. A page already on the case is not added twice.
+ */
+export function addLibraryRef(
+  c: GasCase,
+  entry: { id: string; title: string; kind?: string },
+  now: Date,
+): { case: GasCase; added: boolean } {
+  if (onCase(c, entry.id)) return { case: c, added: false };
+  const r = addItems(c, [
+    {
+      // A fixed home, not the text classifier: a drug page under Drugs, any other page under Other.
+      section: entry.kind === "drug" ? "drugs" : "other",
+      text: entry.title,
+      kind: "know",
+      from: "mine",
+      phase: "My items",
+      source: librarySource(entry.id),
+      tools: [entry.id],
+    },
+  ]);
+  if (!r.added) return { case: c, added: false };
+  return {
+    case: event(
+      r.case,
+      { input: "manual", added: `+1 from the Library: ${entry.title}`, source: librarySource(entry.id) },
+      now,
+    ),
+    added: true,
+  };
+}
+
+/** S-054: whether a Library, drug or tool page is already on the case. */
+export function onCase(c: GasCase, entryId: string): boolean {
+  return c.checklist.some((i) => i.source === librarySource(entryId));
+}
+
+/**
  * S-052 (owner, run 137): the resident rewrites any item, ticked or not, from any source. The new text is
  * de-identified on the device first (D-07). An edited item keeps its origin and tick but is marked `edited`, so it is
  * shown as the resident's wording, never as the textbook's or the attending's. A suggestion is accepted or dismissed

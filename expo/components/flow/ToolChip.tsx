@@ -1,7 +1,7 @@
 import React from "react";
 import { Pressable, Text } from "react-native";
 import { useGlove, useTheme } from "../ui";
-import { Calculator, ChevronRight } from "../ui/icons";
+import { BookOpen, Calculator, ChevronRight } from "../ui/icons";
 import { metrics, roles } from "../../constants/theme";
 
 /**
@@ -13,9 +13,12 @@ export function ToolChip({
   detail,
   needs,
   label,
+  opens = "calculator",
   onPress,
 }: {
   name: string;
+  /** S-054: a chip may open a reading page (an item added from the Library) instead of a calculator. */
+  opens?: "calculator" | "page";
   /** The tool's full title for a screen reader when `name` is a short form. */
   label?: string;
   detail?: string;
@@ -37,7 +40,7 @@ export function ToolChip({
       accessibilityLabel={[
         expanded,
         label !== expanded && label !== name ? label : undefined,
-        "opens calculator",
+        opens === "page" ? "opens page" : "opens calculator",
       ]
         .filter(Boolean)
         .join(", ")}
@@ -55,7 +58,11 @@ export function ToolChip({
         backgroundColor: t.surface,
       }}
     >
-      <Calculator size={15} color={c.ink} strokeWidth={2} />
+      {opens === "page" ? (
+        <BookOpen size={15} color={c.ink} strokeWidth={2} />
+      ) : (
+        <Calculator size={15} color={c.ink} strokeWidth={2} />
+      )}
       <Text
         style={{
           color: t.text,

@@ -19,6 +19,7 @@ import {
 } from "../components/ui";
 import { Panel, Badge, SymbolName } from "../components/ui/clinical";
 import { preferencesStore, useStore, toggleFavorite } from "../services/data";
+import { AddToCase } from "./case/AddToCase";
 import { catalog } from "../content/catalog";
 import { EntryRow } from "./Discovery";
 import { checkedDrugs as allDrugs, drugCheckFor } from "../content/drugChecks";
@@ -190,6 +191,7 @@ export default function DrugDetail({ drug }: { drug: DrugReference }) {
           <Txt>{drug.learn}</Txt>
         </Panel>
       )}
+      <AddToCase entry={{ id, title: drug.name, kind: "drug" }} />
       <AsyncButton
         title={
           p.favorites.includes(id) ? "★ Remove favorite" : "☆ Save favorite"

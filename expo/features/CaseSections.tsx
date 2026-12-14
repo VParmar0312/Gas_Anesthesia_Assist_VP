@@ -9,7 +9,10 @@ import { Pressable, View } from "react-native";
 import type { CaseView } from "./case/caseView";
 import { Button, Choice, Field, Notice, Txt, useTheme } from "../components/ui";
 import { preferencesStore, useStore } from "../services/data";
-import { ChecklistSection, SwipeRow, TodoItem } from "../components/flow";
+import { ChecklistSection, SwipeRow, TodoItem, ToolChip } from "../components/flow";
+import { useRouter } from "expo-router";
+import { catalog } from "../content/catalog";
+import { entryRoute } from "./Discovery";
 import {
   Activity,
   CheckCircle2,
@@ -60,6 +63,24 @@ const ICON: Record<TodoSection, LucideIcon> = {
   other: NotebookPen,
 };
 
+/** S-054: an item added from a Library, drug or tool page opens that page from the case in one tap. */
+function libraryChip(
+  it: CaseItem,
+  open: (href: ReturnType<typeof entryRoute>) => void,
+): React.ReactNode {
+  const entry = it.source?.startsWith("library:")
+    ? catalog.find((e) => e.id === it.tools?.[0])
+    : undefined;
+  return entry ? (
+    <ToolChip
+      name="Open"
+      label={`Open ${entry.title}`}
+      opens={entry.kind === "tool" ? "calculator" : "page"}
+      onPress={() => open(entryRoute(entry))}
+    />
+  ) : undefined;
+}
+
 export function CaseSections({
   c,
   save,
@@ -69,6 +90,7 @@ export function CaseSections({
   c: GasCase;
   save: (f: (x: GasCase) => GasCase) => Promise<unknown>;
 }) {
+  const router = useRouter();
   const { data: prefs } = useStore(preferencesStore);
   const depth = prefs.caseDepth ?? "full";
   const [choosing, setChoosing] = useState(false);
@@ -196,6 +218,7 @@ export function CaseSections({
                         ? undefined
                         : () => startEdit(it.k)
                     }
+                    tools={libraryChip(it, (href) => router.push(href))}
                   />
                 </SwipeRow>
                 {editing === it.k ? (

@@ -1,6 +1,7 @@
 import Labs from "../../features/Labs";
 import AcidBase from "../../features/AcidBase";
 import DrugDetail from "../../features/DrugDetail";
+import { AddToCase } from "../../features/case/AddToCase";
 import { drugReferences } from "../../content/drugs";
 import { Panel } from "../../components/ui/clinical";
 import Anticoagulation from "../../features/Anticoagulation";
@@ -118,6 +119,7 @@ export default function Detail() {
           />
         </Panel>
       )}
+      <AddToCase entry={entry} />
       {checklist ? null : (
         <Private fallback={null}>
           <AsyncButton
