@@ -193,7 +193,8 @@ export default function OperatingRoom() {
         ))}
         {/* S-009 (packet 009: one crisis entry): the App Store set, with its dose helpers, is listed here instead of a
             second tile marked v1; same route, unchanged screens (D-12). */}
-        {appstoreCrisis && <EntryRow entry={appstoreCrisis} />}
+        {/* Review: shown as a crisis row (icon, tag, tone) among the crisis rows; the route comes from its id. */}
+        {appstoreCrisis && <EntryRow entry={{ ...appstoreCrisis, kind: "crisis" }} />}
       </Accordion>
       {glove}
     </Screen>

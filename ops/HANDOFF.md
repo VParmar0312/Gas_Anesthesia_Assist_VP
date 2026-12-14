@@ -58,7 +58,11 @@ target cannot be met under a title, alias and badge), section state per page typ
 design-tokens test caught an off-scale font size (14) in the new Panel glance; use the scale (13 footnote). Then
 S-054 units 3 and 4 (01892ef, eeb0ee6): dose line into the case notes, a setup checklist in part to My checklists
 or onto the open case. S-054 still lacks a lab reading and adding from the case page. Review: clean apart from a third
-filled button on setup pages (made secondary; the two older ones are row S-062).
+filled button on setup pages (made secondary; the two older ones are row S-062). Then S-062 done (89d46ea, setup
+pages' favourite to the header star; filled buttons 2 → 1) and S-009 in two units (d362348: one crisis list on the OR
+tab; then typography roles `textRoles` on the six v1 screens, text styles 7–12 → 3–7 per screen, no text changed).
+Lesson: `tests/v1-text-size.test.ts` pinned the 11 px tab exception; removing an exception means making the test
+stricter in the same commit, never looser.
 
 **Run 138 (Claude, owner away, unattended loop).** S-052 done (a1dab35): swipe right edits, swipe left deletes with
 Undo, on case to-do items; shared `components/flow/SwipeRow.tsx` on PanResponder, because ReanimatedSwipeable undoes
@@ -184,7 +188,7 @@ Run the route audits and the stateful case check. Static empty screens miss the 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1266/1266 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1267/1267 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 17 of 17 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 node ../scripts/surface-budget.js dist   # exit 0, 7 within budget, 7 over, 5 enforced (Capture); run 136: Today 11/67/0, Log 11/75/1

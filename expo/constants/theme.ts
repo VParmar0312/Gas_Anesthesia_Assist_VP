@@ -25,6 +25,20 @@ export const typeSizes: readonly number[] = Object.values(typeScale).map((v) => 
 export function lineFor(size: TypeSize): number {
   return Object.values(typeScale).find((v) => v.size === size)!.line;
 }
+/**
+ * S-009 (04 §2.4): fixed text roles, so screens stop choosing sizes and weights. Each is a scale size with its
+ * leading and one weight. `numeral` uses tabular figures so values line up.
+ */
+export const textRoles = {
+  screenTitle: { fontSize: 28, lineHeight: 34, fontWeight: "700" },
+  sectionTitle: { fontSize: 20, lineHeight: 26, fontWeight: "600" },
+  cardTitle: { fontSize: 17, lineHeight: 25, fontWeight: "600" },
+  body: { fontSize: 16, lineHeight: 23, fontWeight: "400" },
+  secondary: { fontSize: 13, lineHeight: 19, fontWeight: "400" },
+  label: { fontSize: 12, lineHeight: 17, fontWeight: "600" },
+  numeral: { fontSize: 17, lineHeight: 25, fontWeight: "600", fontVariant: ["tabular-nums"] },
+  numeralLarge: { fontSize: 22, lineHeight: 28, fontWeight: "600", fontVariant: ["tabular-nums"] },
+} as const;
 /** Y-09: spacing on a 4 pt grid (2 for hairline offsets). */
 export const space = { xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, xxxl: 28, huge: 36 } as const;
 export const spaceSteps: readonly number[] = [0, ...Object.values(space), 32, 40, 48];

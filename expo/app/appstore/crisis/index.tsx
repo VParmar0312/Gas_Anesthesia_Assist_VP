@@ -1,5 +1,6 @@
 import React, { useState, useCallback } from 'react';
 import { View, Text, ScrollView, Pressable, StyleSheet, Animated, Platform } from 'react-native';
+import { textRoles } from '@/constants/theme';
 import { useRouter } from 'expo-router';
 import { Flame, ShieldAlert, Wind, Droplets, AlertTriangle, Syringe, Phone, Zap, HeartPulse } from '../../../components/ui/icons';
 import * as Haptics from 'expo-haptics';
@@ -134,9 +135,8 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     borderColor: Colors.warning,
   },
   warningText: {
+    ...textRoles.label,
     flex: 1,
-    fontSize: 13,
-    fontWeight: '600' as const,
     color: Colors.warning,
   },
   hotlineCard: {
@@ -154,13 +154,11 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     flex: 1,
   },
   hotlineTitle: {
-    fontSize: 12,
+    ...textRoles.label,
     color: Colors.textSecondary,
-    fontWeight: '500' as const,
   },
   hotlineNumber: {
-    fontSize: 17,
-    fontWeight: '800' as const,
+    ...textRoles.cardTitle,
     color: Colors.emergency,
     letterSpacing: 1,
   },
@@ -186,12 +184,11 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     flex: 1,
   },
   crisisTitle: {
-    fontSize: 16,
-    fontWeight: '700' as const,
+    ...textRoles.cardTitle,
     color: Colors.textPrimary,
   },
   crisisSubtitle: {
-    fontSize: 12,
+    ...textRoles.secondary,
     color: Colors.textSecondary,
     marginTop: 2,
   },
@@ -201,8 +198,7 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     borderRadius: 8,
   },
   goBtnText: {
-    fontSize: 15,
-    fontWeight: '800' as const,
+    ...textRoles.cardTitle,
   },
   bottomSpacer: {
     height: 20,

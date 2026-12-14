@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useCallback } from 'react';
 import { View, Text, ScrollView, Pressable, StyleSheet, Platform } from 'react-native';
+import { textRoles } from '@/constants/theme';
 import { AlertCircle, CheckCircle2, AlertTriangle, ShieldAlert } from '../../components/ui/icons';
 import * as Haptics from 'expo-haptics';
 import { airwayRiskV1, stopBangRiskV1 } from '@/utils/calculatorsV1';
@@ -393,8 +394,8 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     gap: 12,
     borderWidth: 1.5,
   },
-  riskText: { fontSize: 17, fontWeight: '800' as const },
-  riskSubtext: { fontSize: 12, color: Colors.textTertiary, marginTop: 2 },
+  riskText: { ...textRoles.cardTitle },
+  riskSubtext: { ...textRoles.secondary, color: Colors.textTertiary, marginTop: 2 },
   sectionTabRow: { flexDirection: 'row', gap: 8, marginBottom: 16 },
   sectionTab: {
     flex: 1,
@@ -406,9 +407,9 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     borderColor: Colors.border,
   },
   sectionTabActive: { backgroundColor: Colors.accentMuted, borderColor: Colors.accent },
-  sectionTabText: { fontSize: 12, fontWeight: '700' as const, color: Colors.textSecondary },
+  sectionTabText: { ...textRoles.label, color: Colors.textSecondary },
   sectionTabTextActive: { color: Colors.accent },
-  sectionTitle: { fontSize: 16, fontWeight: '700' as const, color: Colors.textPrimary, marginBottom: 8, marginTop: 4 },
+  sectionTitle: { ...textRoles.cardTitle, color: Colors.textPrimary, marginBottom: 8, marginTop: 4 },
   segmented: {
     flexDirection: 'row',
     backgroundColor: Colors.card,
@@ -418,7 +419,7 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     borderColor: Colors.border,
   },
   segmentItem: { flex: 1, paddingVertical: 12, borderRadius: 8, alignItems: 'center' },
-  segmentText: { fontSize: 16, fontWeight: '700' as const, color: Colors.textSecondary },
+  segmentText: { ...textRoles.cardTitle, color: Colors.textSecondary },
   segmentTextActive: { color: Colors.textInverse },
   mpDescCard: {
     backgroundColor: Colors.card,
@@ -428,9 +429,9 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     marginTop: 8,
     marginBottom: 16,
   },
-  mpGrade: { fontSize: 16, fontWeight: '800' as const },
-  mpDetail: { fontSize: 13, color: Colors.textSecondary, marginTop: 4, lineHeight: 19 },
-  mpRisk: { fontSize: 12, fontWeight: '700' as const, marginTop: 8, textTransform: 'uppercase' },
+  mpGrade: { ...textRoles.cardTitle },
+  mpDetail: { ...textRoles.secondary, color: Colors.textSecondary, marginTop: 4 },
+  mpRisk: { ...textRoles.label, marginTop: 8, textTransform: 'uppercase' },
   examCard: {
     backgroundColor: Colors.card,
     borderRadius: 12,
@@ -440,7 +441,7 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     marginBottom: 16,
   },
   toggleRow: { paddingVertical: 8 },
-  toggleLabel: { fontSize: 15, fontWeight: '600' as const, color: Colors.textPrimary, marginBottom: 8 },
+  toggleLabel: { ...textRoles.cardTitle, color: Colors.textPrimary, marginBottom: 8 },
   toggleOptions: { flexDirection: 'row', gap: 8 },
   toggleBtn: {
     flex: 1,
@@ -455,7 +456,7 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
   },
   toggleBtnActive: { backgroundColor: Colors.accentMuted, borderColor: Colors.accent },
   toggleBtnAbnormal: { backgroundColor: Colors.orangeMuted, borderColor: Colors.orange },
-  toggleBtnText: { fontSize: 12, fontWeight: '600' as const, color: Colors.textSecondary, textAlign: 'center' as const },
+  toggleBtnText: { ...textRoles.label, color: Colors.textSecondary, textAlign: 'center' as const },
   toggleBtnTextActive: { color: Colors.accent },
   toggleBtnTextAbnormal: { color: Colors.orange },
   rowDivider: { height: 1, backgroundColor: Colors.border, marginVertical: 4 },
@@ -468,15 +469,15 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     marginBottom: 8,
   },
   backupHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
-  backupTitle: { fontSize: 13, fontWeight: '700' as const, textTransform: 'uppercase', letterSpacing: 0.4 },
+  backupTitle: { ...textRoles.label, textTransform: 'uppercase', letterSpacing: 0.4 },
   backupItem: { flexDirection: 'row', gap: 8, marginBottom: 8, alignItems: 'flex-start' },
-  backupBullet: { fontSize: 15, fontWeight: '700' as const, marginTop: 0 },
-  backupText: { fontSize: 13, color: Colors.textSecondary, flex: 1, lineHeight: 19 },
+  backupBullet: { ...textRoles.cardTitle, marginTop: 0 },
+  backupText: { ...textRoles.secondary, color: Colors.textSecondary, flex: 1 },
   scoreHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
   stopBangHeader: { flex: 1 },
   scoreBadge: { paddingHorizontal: 12, paddingVertical: 4, borderRadius: 8 },
-  scoreBadgeText: { color: Colors.textInverse, fontSize: 15, fontWeight: '800' as const },
-  lemonSubtitle: { fontSize: 13, color: Colors.textTertiary, marginBottom: 16, lineHeight: 19 },
+  scoreBadgeText: { ...textRoles.cardTitle, color: Colors.textInverse },
+  lemonSubtitle: { ...textRoles.secondary, color: Colors.textTertiary, marginBottom: 16 },
   lemonItem: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -494,10 +495,10 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     backgroundColor: Colors.surface, alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
   lemonCheckActive: { backgroundColor: Colors.orange, borderColor: Colors.orange },
-  lemonCheckMark: { color: Colors.textInverse, fontSize: 13, fontWeight: '800' as const },
-  lemonLabel: { fontSize: 15, fontWeight: '700' as const, color: Colors.textPrimary, marginBottom: 2 },
+  lemonCheckMark: { ...textRoles.label, color: Colors.textInverse },
+  lemonLabel: { ...textRoles.cardTitle, color: Colors.textPrimary, marginBottom: 2 },
   lemonLabelActive: { color: Colors.orange },
-  lemonDetail: { fontSize: 12, color: Colors.textTertiary, lineHeight: 17 },
+  lemonDetail: { ...textRoles.secondary, color: Colors.textTertiary },
   stopBangItem: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -515,10 +516,10 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
   stopBangCheckActive: { backgroundColor: Colors.emergency, borderColor: Colors.emergency },
-  stopBangCheckMark: { color: Colors.textPrimary, fontSize: 13, fontWeight: '800' as const },
-  stopBangLabel: { fontSize: 15, fontWeight: '700' as const, color: Colors.textPrimary, marginBottom: 2 },
+  stopBangCheckMark: { ...textRoles.label, color: Colors.textPrimary },
+  stopBangLabel: { ...textRoles.cardTitle, color: Colors.textPrimary, marginBottom: 2 },
   stopBangLabelActive: { color: Colors.emergency },
-  stopBangDetail: { fontSize: 12, color: Colors.textTertiary, lineHeight: 17 },
+  stopBangDetail: { ...textRoles.secondary, color: Colors.textTertiary },
   formulaCard: {
     backgroundColor: Colors.card,
     borderRadius: 12,
@@ -528,7 +529,7 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     marginTop: 8,
     marginBottom: 8,
   },
-  formulaTitle: { fontSize: 12, fontWeight: '700' as const, color: Colors.textSecondary, marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.5 },
-  formulaText: { fontSize: 12, color: Colors.textTertiary, fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace', marginBottom: 4 },
+  formulaTitle: { ...textRoles.label, color: Colors.textSecondary, marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.5 },
+  formulaText: { ...textRoles.secondary, color: Colors.textTertiary, fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace', marginBottom: 4 },
   bottomSpacer: { height: 20 },
 });

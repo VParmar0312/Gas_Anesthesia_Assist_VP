@@ -3,9 +3,10 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 
-// Y-02b: v1 screens use at least 12 px text, as Gas 2.0 screens do; the one exception is the calculator tab row
-// (11 px, Apple's minimum), where four tabs across leave no room on iPhone SE.
-test("Y-02b: no text under 12 px on the v1 screens except the calculator tabs", () => {
+// Y-02b: v1 screens use at least 12 px text, as Gas 2.0 screens do. S-009 (run 139): the calculator tab row, the one
+// 11 px exception, now uses the 12 pt label role too (it fits four across on an iPhone SE with a 2 pt icon gap), and
+// v1 text takes its size from textRoles (constants/theme.ts), so no raw size is left to drift.
+test("Y-02b, S-009: no text under 12 px on the v1 screens, with no exception", () => {
   const dir = path.join(__dirname, "..", "app", "appstore");
   const files = ["airway.tsx", "references.tsx", "calculators.tsx", "pediatric.tsx", "crisis/[protocolId].tsx", "crisis/index.tsx"];
   const small: string[] = [];
@@ -14,5 +15,16 @@ test("Y-02b: no text under 12 px on the v1 screens except the calculator tabs", 
     for (const m of src.matchAll(/^\s*(\w+)?:?.*fontSize: (\d+)/gm))
       if (Number(m[2]) < 12) small.push(`${f}: ${m[0].trim().slice(0, 60)}`);
   }
-  assert.deepEqual(small.map((s) => s.split(":")[0] + ":" + s.split(":")[1].trim()), ["calculators.tsx:tabBtnText"]);
+  assert.deepEqual(small, []);
+});
+
+test("S-009: v1 screens size text only through textRoles, and every role is at least 12 px", async () => {
+  const { textRoles } = await import("../constants/theme");
+  for (const [k, v] of Object.entries(textRoles)) assert.ok(v.fontSize >= 12, k);
+  const dir = path.join(__dirname, "..", "app", "appstore");
+  for (const f of ["airway.tsx", "references.tsx", "calculators.tsx", "pediatric.tsx", "crisis/[protocolId].tsx", "crisis/index.tsx"]) {
+    const src = fs.readFileSync(path.join(dir, f), "utf8");
+    assert.doesNotMatch(src, /fontSize:\s*\d/, `${f}: a raw font size`);
+    assert.match(src, /textRoles\./, `${f}: uses the roles`);
+  }
 });

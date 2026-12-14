@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { View, Text, ScrollView, Pressable, StyleSheet, Platform } from 'react-native';
+import { textRoles } from '@/constants/theme';
 import Slider from '@/components/ui/AdaptiveSlider';
 import { Scale, Droplets, Heart, Syringe, Wind, Activity, FlaskConical, Pill } from '../../components/ui/icons';
 import * as Haptics from 'expo-haptics';
@@ -34,9 +35,9 @@ function ResultRow({ label, value, unit, color, small }: { label: string; value:
   const { styles } = useLegacyStyles(makeStyles, CONTROLS);
   return (
     <View style={styles.resultRow}>
-      <Text style={[styles.resultLabel, small && { fontSize: 12 }]}>{label}</Text>
+      <Text style={[styles.resultLabel, small && { ...textRoles.secondary }]}>{label}</Text>
       <View style={styles.resultRight}>
-        <Text style={[styles.resultValue, color ? { color } : undefined, small && { fontSize: 16 }]}>{value}</Text>
+        <Text style={[styles.resultValue, color ? { color } : undefined, small && { ...textRoles.body }]}>{value}</Text>
         {unit && <Text style={styles.resultUnit}>{unit}</Text>}
       </View>
     </View>
@@ -539,7 +540,7 @@ export default function CalculatorsScreen() {
           <View style={styles.divider} />
           <View style={styles.abxRow}>
             <Text style={styles.abxLabel}>Re-dosing</Text>
-            <Text style={[styles.abxValue, { color: Colors.textSecondary, fontSize: 12 }]}>{proc.redosing}</Text>
+            <Text style={[styles.abxValue, { ...textRoles.secondary, color: Colors.textSecondary }]}>{proc.redosing}</Text>
           </View>
         </View>
 
@@ -615,7 +616,7 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 4,
+    gap: 2,
     paddingVertical: 8,
     borderRadius: 8,
     backgroundColor: Colors.card,
@@ -623,8 +624,8 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     borderColor: Colors.border,
   },
   tabBtnActive: { backgroundColor: Colors.accent, borderColor: Colors.accent },
-  // Y-02b: 11 px (Apple's minimum) only here: four tabs across have no room for 12 px "Antibiotic" on iPhone SE.
-  tabBtnText: { fontSize: 11, fontWeight: '700' as const, color: Colors.textSecondary },
+  // Y-02b, S-009: the label role (12 pt) fits four tabs across on an iPhone SE with a 2 pt icon gap (measured).
+  tabBtnText: { ...textRoles.label, color: Colors.textSecondary },
   tabBtnTextActive: { color: Colors.textInverse },
   inputSection: {
     backgroundColor: Colors.card,
@@ -635,11 +636,11 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     borderColor: Colors.border,
   },
   inputRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 8 },
-  inputLabel: { fontSize: 15, fontWeight: '600' as const, color: Colors.textPrimary },
-  inputValue: { fontSize: 22, fontWeight: '800' as const, color: Colors.textPrimary },
-  inputUnit: { fontSize: 12, fontWeight: '500' as const, color: Colors.textSecondary },
+  inputLabel: { ...textRoles.cardTitle, color: Colors.textPrimary },
+  inputValue: { ...textRoles.numeralLarge, color: Colors.textPrimary },
+  inputUnit: { ...textRoles.label, color: Colors.textSecondary },
   slider: { width: '100%', height: 36 },
-  sliderHint: { fontSize: 12, color: Colors.textTertiary, marginTop: 2 },
+  sliderHint: { ...textRoles.secondary, color: Colors.textTertiary, marginTop: 2 },
   genderRow: { flexDirection: 'row', gap: 8, marginBottom: 12 },
   genderBtn: {
     flex: 1,
@@ -651,7 +652,7 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     borderColor: Colors.border,
   },
   genderBtnActive: { backgroundColor: Colors.accentMuted, borderColor: Colors.accent },
-  genderText: { fontSize: 15, fontWeight: '600' as const, color: Colors.textSecondary },
+  genderText: { ...textRoles.cardTitle, color: Colors.textSecondary },
   genderTextActive: { color: Colors.accent },
   resultsCard: {
     backgroundColor: Colors.card,
@@ -662,10 +663,10 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     marginBottom: 8,
   },
   resultRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 8 },
-  resultLabel: { fontSize: 13, color: Colors.textSecondary, fontWeight: '500' as const, flex: 1 },
+  resultLabel: { ...textRoles.label, color: Colors.textSecondary, flex: 1 },
   resultRight: { flexDirection: 'row', alignItems: 'baseline', gap: 4 },
-  resultValue: { fontSize: 20, fontWeight: '800' as const, color: Colors.textPrimary },
-  resultUnit: { fontSize: 12, color: Colors.textTertiary, fontWeight: '500' as const, maxWidth: 120 },
+  resultValue: { ...textRoles.sectionTitle, color: Colors.textPrimary },
+  resultUnit: { ...textRoles.label, color: Colors.textTertiary, maxWidth: 120 },
   divider: { height: 1, backgroundColor: Colors.border, marginVertical: 4 },
   formulaCard: {
     backgroundColor: Colors.card,
@@ -676,10 +677,10 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     marginTop: 4,
     marginBottom: 8,
   },
-  formulaTitle: { fontSize: 12, color: Colors.textSecondary, fontWeight: '700' as const, marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.5 },
-  formulaText: { fontSize: 12, color: Colors.textTertiary, fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace', marginBottom: 4 },
-  subSectionTitle: { fontSize: 13, fontWeight: '700' as const, color: Colors.textSecondary, marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.5 },
-  sectionHeader: { fontSize: 13, fontWeight: '700' as const, color: Colors.textSecondary, marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.5 },
+  formulaTitle: { ...textRoles.label, color: Colors.textSecondary, marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.5 },
+  formulaText: { ...textRoles.secondary, color: Colors.textTertiary, fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace', marginBottom: 4 },
+  subSectionTitle: { ...textRoles.label, color: Colors.textSecondary, marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.5 },
+  sectionHeader: { ...textRoles.label, color: Colors.textSecondary, marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.5 },
   chipScroll: { marginBottom: 12 },
   chip: {
     paddingHorizontal: 16,
@@ -691,7 +692,7 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     marginRight: 8,
   },
   chipActive: { backgroundColor: Colors.accentMuted, borderColor: Colors.accent },
-  chipText: { fontSize: 13, fontWeight: '600' as const, color: Colors.textSecondary },
+  chipText: { ...textRoles.label, color: Colors.textSecondary },
   chipTextActive: { color: Colors.accent },
   concentrationCard: {
     backgroundColor: Colors.card,
@@ -702,8 +703,8 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     marginTop: 8,
   },
   concRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 4 },
-  concLabel: { fontSize: 13, color: Colors.textSecondary },
-  concValue: { fontSize: 15, fontWeight: '700' as const, color: Colors.accent },
+  concLabel: { ...textRoles.secondary, color: Colors.textSecondary },
+  concValue: { ...textRoles.cardTitle, color: Colors.accent },
   // PONV
   checkRow: {
     flexDirection: 'row',
@@ -728,8 +729,8 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     justifyContent: 'center',
   },
   checkboxActive: { borderColor: Colors.accent, backgroundColor: Colors.accent },
-  checkmark: { color: Colors.textInverse, fontSize: 13, fontWeight: '800' as const },
-  checkLabel: { fontSize: 15, color: Colors.textSecondary, fontWeight: '500' as const, flex: 1 },
+  checkmark: { ...textRoles.label, color: Colors.textInverse },
+  checkLabel: { ...textRoles.body, color: Colors.textSecondary, flex: 1 },
   checkLabelActive: { color: Colors.textPrimary },
   riskBadge: {
     borderRadius: 12,
@@ -739,14 +740,14 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     marginVertical: 16,
     backgroundColor: Colors.card,
   },
-  riskScore: { fontSize: 34, fontWeight: '900' as const, lineHeight: 41 },
-  riskLevel: { fontSize: 17, fontWeight: '700' as const, marginTop: 4 },
-  riskPercent: { fontSize: 13, color: Colors.textTertiary, marginTop: 4 },
-  recommendTitle: { fontSize: 12, fontWeight: '700' as const, color: Colors.textSecondary, marginBottom: 8, textTransform: 'uppercase' },
-  recommendText: { fontSize: 15, color: Colors.textPrimary, lineHeight: 22 },
+  riskScore: { ...textRoles.screenTitle },
+  riskLevel: { ...textRoles.cardTitle, marginTop: 4 },
+  riskPercent: { ...textRoles.secondary, color: Colors.textTertiary, marginTop: 4 },
+  recommendTitle: { ...textRoles.label, color: Colors.textSecondary, marginBottom: 8, textTransform: 'uppercase' },
+  recommendText: { ...textRoles.body, color: Colors.textPrimary },
   // Antibiotic
   abxRow: { paddingVertical: 8 },
-  abxLabel: { fontSize: 12, color: Colors.textTertiary, fontWeight: '600' as const, textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 2 },
-  abxValue: { fontSize: 15, fontWeight: '600' as const, color: Colors.textPrimary },
+  abxLabel: { ...textRoles.label, color: Colors.textTertiary, textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 2 },
+  abxValue: { ...textRoles.cardTitle, color: Colors.textPrimary },
   bottomSpacer: { height: 20 },
 });

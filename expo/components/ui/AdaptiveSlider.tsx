@@ -18,7 +18,7 @@ import {
 } from "react-native";
 import Slider from "@react-native-community/slider";
 import { useGlove, useTheme } from ".";
-import { metrics } from "../../constants/theme";
+import { metrics, textRoles } from "../../constants/theme";
 import { parseEntry, stepValue } from "../../utils/stepper";
 import { preferencesStore, useStore } from "../../services/data";
 
@@ -86,7 +86,7 @@ export default function AdaptiveSlider(props: Props) {
             alignSelf: "flex-start",
           }}
         >
-          <Text style={{ color: t.accent, fontSize: 15, fontWeight: "600" }}>
+          <Text style={{ ...textRoles.body, color: t.accent }}>
             {entry === "keypad" ? "Use slider" : "Type a value"}
           </Text>
         </Pressable>

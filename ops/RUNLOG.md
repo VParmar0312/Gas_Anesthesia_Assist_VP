@@ -27,6 +27,9 @@ My checklists and onto the open case (eeb0ee6). Review of the two plus the fix: 
 failures with a case open (drug page, setup page ticked and added, case notes), light and dark; one finding fixed (the
 partial copy was a third filled button, now secondary) and one row added (S-062). Checks: 1,264 tests. TestFlight
 checks 304, 305.
+S-062 done (89d46ea). S-009 units 1 and 2 (d362348 one crisis list on the OR tab; typography roles on the v1 screens,
+text styles ≤ 7 on all six). Review of the three: clean; the App Store crisis row now reads as a crisis row. Two gate
+runs caught test failures before commit (a pinned 11 px exception). Checks: 1,267 tests. TestFlight checks 306–308.
 
 ### Run 138 • 14 December 2026 UTC • Claude
 

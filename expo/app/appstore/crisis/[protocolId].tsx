@@ -10,6 +10,7 @@ import { crisisProtocols } from '@/content/appstore/crisisProtocols.v1';
 import { dantroleneV1 } from '@/utils/calculatorsV1';
 import { CitationPanel } from '@/components/ui';
 import { crisisV1Sources } from '@/content/crisisV1Sources';
+import { textRoles } from '@/constants/theme';
 
 export default function ProtocolDetailScreen() {
   const { Colors, styles } = useLegacyStyles(makeStyles);
@@ -172,8 +173,8 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     paddingBottom: 40,
   },
   errorText: {
+    ...textRoles.body,
     color: Colors.textSecondary,
-    fontSize: 16,
     textAlign: 'center' as const,
     marginTop: 40,
   },
@@ -185,11 +186,10 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     borderWidth: 2,
   },
   headerTitle: {
-    fontSize: 22,
-    fontWeight: '800' as const,
+    ...textRoles.sectionTitle,
   },
   headerSubtitle: {
-    fontSize: 15,
+    ...textRoles.body,
     color: Colors.textSecondary,
     marginTop: 4,
   },
@@ -202,8 +202,7 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     borderColor: Colors.emergency,
   },
   dantroleneTitle: {
-    fontSize: 15,
-    fontWeight: '700' as const,
+    ...textRoles.cardTitle,
     color: Colors.emergency,
     marginBottom: 8,
   },
@@ -214,12 +213,11 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     marginBottom: 4,
   },
   dantroleneLabel: {
-    fontSize: 13,
+    ...textRoles.secondary,
     color: Colors.textSecondary,
   },
   dantroleneWeight: {
-    fontSize: 20,
-    fontWeight: '800' as const,
+    ...textRoles.numeralLarge,
     color: Colors.textPrimary,
   },
   slider: {
@@ -236,18 +234,16 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     alignItems: 'center',
   },
   dantroleneResultLabel: {
-    fontSize: 12,
+    ...textRoles.label,
     color: Colors.textSecondary,
     marginBottom: 4,
   },
   dantroleneResultValue: {
-    fontSize: 17,
-    fontWeight: '800' as const,
+    ...textRoles.numeral,
     color: Colors.emergency,
   },
   stepsHeader: {
-    fontSize: 16,
-    fontWeight: '700' as const,
+    ...textRoles.cardTitle,
     color: Colors.textPrimary,
     marginBottom: 12,
   },
@@ -279,18 +275,15 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     justifyContent: 'center',
   },
   stepNumberText: {
+    ...textRoles.numeral,
     color: Colors.textInverse,
-    fontSize: 15,
-    fontWeight: '800' as const,
   },
   stepContent: {
     flex: 1,
   },
   stepAction: {
-    fontSize: 15,
-    fontWeight: '700' as const,
+    ...textRoles.cardTitle,
     color: Colors.textPrimary,
-    lineHeight: 22,
   },
   stepActionCritical: {
     color: Colors.emergency,
@@ -300,10 +293,9 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     color: Colors.textTertiary,
   },
   stepDetail: {
-    fontSize: 13,
+    ...textRoles.secondary,
     color: Colors.textSecondary,
     marginTop: 4,
-    lineHeight: 19,
   },
   stepDetailDone: {
     color: Colors.textTertiary,
