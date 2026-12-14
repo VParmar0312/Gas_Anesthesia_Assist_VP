@@ -35,6 +35,14 @@ the item for it too (an eas.json change and a new build); (c) add
 expo-application as a direct dependency and show the item when the store environment reports "sandbox" (new build).
 If nothing is decided: (a).
 
+**GAS2-S020-1: S-020 (surface budgets as a release check) against D-61.** Where: ledger row S-020;
+`scripts/surface-budget.js`. D-61 keeps the tab-root budgets report-only; S-020 asks for every tab root and the case page
+to be enforced, with the script exiting 0. Over now (controls above the fold, tab bar counted): Today 12/7, Plan 12/7,
+Log 11/7, OR 21/10, Library 18/8, case page 13/7. Choices: (a) S-020 enforces the screens already within budget and
+each tab root joins ENFORCED only when its own redesign brings it under, with D-61 standing (default); (b) redesign
+every tab root now to fit, which removes controls from each first screen; (c) close S-020 as replaced by D-61. If
+nothing is decided: (a), and S-020 stays blocked.
+
 **GAS2-CAL-3: attending names from the calendar (K-35).** Where: `ops/v3/fable/BUILD-PACKETS/027-calendar-feed.md` §4
 ("staff names from the day's shifts are offered as attending suggestions"); `expo/content/schedule.ts` (K-33 guard). The
 privacy guard removes every name the on-device de-identifier finds in a shift's title before anything is kept, because

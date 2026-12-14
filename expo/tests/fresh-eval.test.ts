@@ -1,0 +1,34 @@
+// S-021 (05 §8.1): the fresh held-out set for 2026 Q4. Written and hashed before its one scoring run; never tuned on.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { evaluatePlans, PLAN_FIELDS, type GoldenPlan } from "../content/acgme/planEval";
+import { rulesExtractor } from "../content/acgme/planExtractors";
+import { deidentify } from "../utils/deidentify";
+
+const file = join(__dirname, "..", "content", "evals", "fresh-2026-q4.json");
+const raw = readFileSync(file, "utf8");
+const set: { cases: GoldenPlan[] } = JSON.parse(raw);
+
+test("S-021: the 2026 Q4 set is the file hashed before scoring (labels unchanged since)", () => {
+  assert.equal(createHash("sha256").update(raw).digest("hex"), "bdc436b36a830f480f3e02ba835af062db4bd86dd273edfb9e8838ba9e55aebc");
+  assert.equal(set.cases.length, 30);
+});
+
+test("S-021: every note is synthetic; the only names are the listed synthetic attendings", () => {
+  for (const c of set.cases) {
+    const found = deidentify(c.text, c.staff).findings.filter((f) => f.type !== "NAME" || !c.staff.some((s) => f.text.includes(s)));
+    assert.deepEqual(found, [], c.text);
+  }
+});
+
+test("S-021: first and only scoring run (14 Dec 2026, rules-2026-12-12) is the floor; a miss stays a miss", () => {
+  const r = evaluatePlans(set.cases, rulesExtractor);
+  // Recorded as first run: setup 28 (open inguinal hernia read as laparoscopic; laparoscopic colectomy read as
+  // setup-lap-bowel-resection, which may be a label question for E-08), ageBand 29 ("300 years old" read as ≥65,
+  // ledger row S-063); every other field 30. Later rules may score higher; the floor never moves down.
+  const first: Record<string, number> = { anesthesia: 30, ageBand: 29, asa: 30, emergency: 30, category: 30, weightKg: 30, heightCm: 30, setup: 28, attending: 30 };
+  for (const f of PLAN_FIELDS) assert.ok(r.perField[f] >= first[f], `${f}: ${r.perField[f]}`);
+});
