@@ -53,3 +53,11 @@ test("S-008: a block's area photo comes before the Side choice, which still prec
   const probe = src.indexOf('<Strip title="Patient and probe position"');
   assert.ok(area > 0 && side > area && probe > side);
 });
+
+test("S-008: a drug page opens on its dose; the View choice follows the dosing panel and its warning", () => {
+  const src = read("features", "DrugDetail.tsx");
+  const dose = src.indexOf('title="Dosing context"');
+  const warn = src.indexOf("<Notice error>{drug.warning}</Notice>");
+  const view = src.indexOf('label="View"');
+  assert.ok(dose > 0 && warn > dose && view > warn);
+});

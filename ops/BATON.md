@@ -17,11 +17,11 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Branch | claude/eloquent-fermat-pbed1y → main (fast-forward only) |
 | Last pushed commit | git log -1 origin/claude/eloquent-fermat-pbed1y after fetching the branch |
 | Last reviewed commit | S-008 unit 2 commit (run 139 review of 32eaf51, 4acac99, unit 2) |
-| Starting checks | 1,251 tests, 17 mock e2e, export, 17 journeys OK, zero STOP, scripts/swipe-check.js 11/11, case-stage-audit, flow-audit, prefs-entry-check 6/6, favorites-check 6/6, add-to-case-check 10/10, note-check 6/6 PASS (run 139). |
-| Row in hand | Run 139: S-008 in progress (units 1 content hash, 2 header star, 3 note icon and block images first, 4 tier report). S-054, S-007 in progress. |
-| Next step | S-008 unit 5: drug pages, View choice below the Dosing panel (dosing y about 310 → about 214); then tier-2 presentation (sections collapsed except the first) measured with npm run readability tiers; learner journeys re-measured. tests/content-hash.test.ts must stay green. |
+| Starting checks | 1,252 tests, 17 mock e2e, export, 17 journeys OK, zero STOP, scripts/swipe-check.js 11/11, case-stage-audit, flow-audit, prefs-entry-check 6/6, favorites-check 6/6, add-to-case-check 10/10, note-check 6/6 PASS (run 139). |
+| Row in hand | Run 139: S-008 in progress (units 1 content hash, 2 header star, 3 note icon and block images first, 4 tier report, 5 drug dose first). S-054, S-007 in progress. |
+| Next step | Review due now (15fb794, unit 5 commit, the next). Then S-008: tier-2 presentation (sections collapsed except the first; 03 §5 rule 1) measured with npm run readability tiers; owner question on the ≤ 160 px target (not reachable under a title, alias and badge). tests/content-hash.test.ts must stay green. |
 | Uncommitted intentions | None |
-| Owner items waiting | GAS2-34 sign-in template step (no build), GAS2-AI-1, GAS2-DICT-1, GAS2-FILE-1, GAS2-S007-1, GAS2-CL-1, GAS2-ICON-3, TestFlight checks 287–301, icon art (D-64), D-31 resident fill. Defaults in OWNER-REVIEW. |
+| Owner items waiting | GAS2-34 sign-in template step (no build), GAS2-AI-1, GAS2-DICT-1, GAS2-FILE-1, GAS2-S007-1, GAS2-CL-1, GAS2-ICON-3, TestFlight checks 287–302, icon art (D-64), D-31 resident fill. Defaults in OWNER-REVIEW. |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 
 ## Hand-over note

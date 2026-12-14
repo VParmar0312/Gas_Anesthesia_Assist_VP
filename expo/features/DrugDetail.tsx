@@ -102,13 +102,6 @@ export default function DrugDetail({ drug }: { drug: DrugReference }) {
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
         <Badge label={drug.category} tone={tone} />
       </View>
-      {/* Y-03: the same name and words as the setup pages' View choice (M-11). */}
-      <Choice
-        label="View"
-        options={["Quick", "In-depth"]}
-        value={mode === "learn" ? "In-depth" : "Quick"}
-        onChange={(v) => setMode(v === "In-depth" ? "learn" : "quick")}
-      />
       <Panel
         title="Dosing context"
         subtitle={drug.scope}
@@ -148,6 +141,13 @@ export default function DrugDetail({ drug }: { drug: DrugReference }) {
         )}
       </Panel>
       <Notice error>{drug.warning}</Notice>
+      {/* S-008 (packet 008): the dose comes first; the View choice follows it. Y-03: the same name and words as the setup pages' View choice (M-11). */}
+      <Choice
+        label="View"
+        options={["Quick", "In-depth"]}
+        value={mode === "learn" ? "In-depth" : "Quick"}
+        onChange={(v) => setMode(v === "In-depth" ? "learn" : "quick")}
+      />
       {sections.map((section, i) => {
         const fact = facts[section.id],
           fallback = v1Text[section.id];
