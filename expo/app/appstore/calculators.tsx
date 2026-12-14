@@ -707,7 +707,7 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
   },
   concRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 4 },
   concLabel: { ...textRoles.secondary, color: Colors.textSecondary },
-  concValue: { ...textRoles.cardTitle, color: Colors.accent },
+  concValue: { ...textRoles.cardTitle, fontVariant: ['tabular-nums'], color: Colors.accent },
   // PONV
   checkRow: {
     flexDirection: 'row',
@@ -743,7 +743,7 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     marginVertical: 16,
     backgroundColor: Colors.card,
   },
-  riskScore: { ...textRoles.screenTitle },
+  riskScore: { ...textRoles.screenTitle, fontVariant: ['tabular-nums'] },
   riskLevel: { ...textRoles.cardTitle, marginTop: 4 },
   riskPercent: { ...textRoles.secondary, color: Colors.textTertiary, marginTop: 4 },
   recommendTitle: { ...textRoles.label, color: Colors.textSecondary, marginBottom: 8, textTransform: 'uppercase' },
@@ -751,6 +751,6 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
   // Antibiotic
   abxRow: { paddingVertical: 8 },
   abxLabel: { ...textRoles.label, color: Colors.textTertiary, textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 2 },
-  abxValue: { ...textRoles.cardTitle, color: Colors.textPrimary },
+  abxValue: { ...textRoles.cardTitle, fontVariant: ['tabular-nums'], color: Colors.textPrimary },
   bottomSpacer: { height: 20 },
 });

@@ -247,7 +247,7 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
   },
   inputRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 },
   inputLabel: { ...textRoles.cardTitle, color: Colors.textPrimary },
-  inputValue: { ...textRoles.screenTitle, color: Colors.textPrimary },
+  inputValue: { ...textRoles.screenTitle, fontVariant: ['tabular-nums'], color: Colors.textPrimary },
   inputUnit: { ...textRoles.body, color: Colors.textSecondary },
   aplsHint: { ...textRoles.secondary, color: Colors.textTertiary, textAlign: 'right' as const, marginTop: 2 },
   slider: { width: '100%', height: 40 },
@@ -268,7 +268,7 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
   resultCardWide: { width: '100%' },
   resultLabel: { ...textRoles.label, color: Colors.textSecondary, marginBottom: 4 },
   resultValueRow: { flexDirection: 'row', alignItems: 'baseline', gap: 4 },
-  resultValue: { ...textRoles.screenTitle },
+  resultValue: { ...textRoles.screenTitle, fontVariant: ['tabular-nums'] },
   resultUnit: { ...textRoles.label, color: Colors.textSecondary },
   infoCard: {
     backgroundColor: Colors.card, borderRadius: 12, padding: 16,
@@ -276,7 +276,7 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
   },
   infoRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 8 },
   infoLabel: { ...textRoles.label, color: Colors.textSecondary, flex: 1 },
-  infoValue: { ...textRoles.cardTitle, color: Colors.textPrimary, textAlign: 'right' as const, flex: 1 },
+  infoValue: { ...textRoles.cardTitle, fontVariant: ['tabular-nums'], color: Colors.textPrimary, textAlign: 'right' as const, flex: 1 },
   infoDivider: { height: 1, backgroundColor: Colors.border, marginVertical: 2 },
   formulaCard: {
     backgroundColor: Colors.card, borderRadius: 12, padding: 16,

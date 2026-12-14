@@ -28,3 +28,20 @@ test("S-009: v1 screens size text only through textRoles, and every role is at l
     assert.match(src, /textRoles\./, `${f}: uses the roles`);
   }
 });
+
+// S-009 unit 5 (04 §2.4 "instrument numerals"): every computed value on the v1 calculators and pediatric screens is set
+// in tabular figures, so a number keeps its width while a slider changes it (no jitter under the thumb).
+test("S-009: v1 computed values use tabular figures", () => {
+  const dir = path.join(__dirname, "..", "app", "appstore");
+  const want: Record<string, string[]> = {
+    "calculators.tsx": ["inputValue", "resultValue", "concValue", "riskScore", "abxValue"],
+    "pediatric.tsx": ["inputValue", "resultValue", "infoValue", "vitalsValue"],
+  };
+  for (const [f, names] of Object.entries(want)) {
+    const src = fs.readFileSync(path.join(dir, f), "utf8");
+    for (const n of names) {
+      const line = src.match(new RegExp(`^  ${n}: \\{[^\\n]*`, "m"))?.[0] ?? "";
+      assert.match(line, /textRoles\.numeral|tabular-nums/, `${f} ${n}`);
+    }
+  }
+});
