@@ -60,6 +60,7 @@ test("S-010: the onboarding site fills the first log's site, then the last case'
   for (const f of [["app", "paste-plan.tsx"], ["app", "board.tsx"], ["features", "capture", "CaptureSheet.tsx"], ["features", "SiriInbox.tsx"], ["features", "QuickLog.tsx"]]) {
     const src = read(...f);
     assert.doesNotMatch(src, /defaultsFrom\(cases, [^,()]+(\(\))?\)/, `${f.join("/")}: a draft without the onboarding site`);
-    assert.match(src, /defaultsFrom\(cases, [^,]+, homeSite\(\)\)/, f.join("/"));
+    // K-35 adds the calendar's site as a fourth argument; the onboarding site stays the third (tests/schedule-lines.test.ts).
+    assert.match(src, /defaultsFrom\(cases, [^,]+, homeSite\(\)[,)]/, f.join("/"));
   }
 });

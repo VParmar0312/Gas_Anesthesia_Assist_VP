@@ -3,7 +3,7 @@
  * feed a label, the host and when it was last read; and the de-identified shifts (content/schedule.ts). The link itself
  * is a bearer secret and is never part of this state: it lives in the Keychain only (services/scheduleFeedCore.ts).
  */
-import { services } from "./rotations";
+import { services, type Service } from "./rotations";
 import {
   shiftKinds,
   dayLine,
@@ -183,6 +183,38 @@ export function tomorrowLine(
           .join(" ")
       : service || s.title;
   return `Tomorrow: ${what}${s.site ? ` at ${s.site}` : ""}`;
+}
+
+/** The day's most telling working shift (the order of dayLine), or none on an off or post-call day. */
+function workShift(shifts: readonly Shift[], date: string): Shift | undefined {
+  const order: Shift["kind"][] = ["callIn", "or", "callHome", "clinic", "rotation"];
+  const on = shiftsOn(shifts, date);
+  if (on.some((s) => s.kind === "off" || s.kind === "postCall")) return undefined;
+  return on
+    .filter((s) => order.includes(s.kind))
+    .sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind))[0];
+}
+
+/** K-35: the service a case started on this day belongs to, from the calendar (none for "Other"). */
+export function dayService(shifts: readonly Shift[], date: string): Service | undefined {
+  const s = workShift(shifts, date);
+  return s && s.service !== "Other" ? s.service : undefined;
+}
+
+/**
+ * K-35, D-09: the calendar's site for a case on this day, only when it is a site the resident has already logged
+ * (compared without case or spacing) and in that logged spelling, because the ACGME form matches the program's own
+ * site list exactly. A room or building name from the calendar is never filled in.
+ */
+export function daySite(
+  shifts: readonly Shift[],
+  date: string,
+  loggedSites: readonly string[],
+): string | undefined {
+  const site = workShift(shifts, date)?.site;
+  if (!site) return undefined;
+  const key = (v: string) => v.toLowerCase().replace(/\s+/g, " ").trim();
+  return loggedSites.find((l) => l.trim() && key(l) === key(site));
 }
 
 /** Replace one feed's shifts (by source) and keep every other feed's. */

@@ -28,6 +28,8 @@ import {
   templateStore,
   useStore,
   homeSite,
+  calendarSite,
+  scheduleStore,
 } from "../services/data";
 import { countMoves, moveLine } from "./log/logView";
 import { TALLY_CAP, tallyRepeat, withoutBatch } from "./log/tally";
@@ -73,6 +75,7 @@ import { describeFindings } from "../utils/deidentify";
 import { rules } from "../content/acgme/rules";
 
 import { localDate } from "../content/serviceDay";
+import { dayService } from "../content/scheduleFeeds";
 import { useLocalDay } from "../services/useServiceDay";
 export { localDate };
 
@@ -146,7 +149,10 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
   // D-10, D-11: today's rotation puts its templates first and, after 3 cases, offers the usual case.
   const rotation = rotationOn(useStore(rotationStore).data, today);
   const usual = rotation ? usualCase(cases, rotation) : undefined;
-  const first = rotation ? templatesForService[rotation.service] : [];
+  // K-35: with no rotation covering today, the connected calendar's service for the day orders the templates.
+  const schedule = useStore(scheduleStore);
+  const service = rotation?.service ?? dayService(schedule.data.shifts, today);
+  const first = service ? templatesForService[service] : [];
   const orderedTemplates = [
     ...starterTemplates.filter((t) => first.includes(t.id)),
     ...starterTemplates.filter((t) => !first.includes(t.id)),
@@ -175,7 +181,7 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
       const source = repeatSource(repeat, cases);
       const date = localDate();
       const next = t
-        ? draftFromTemplate(t, defaultsFrom(cases, date, homeSite()))
+        ? draftFromTemplate(t, defaultsFrom(cases, date, homeSite(), calendarSite(cases, date)))
         : source
           ? draftFromCase(source, date)
           : null;
@@ -299,7 +305,7 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
   const holdTemplate = (t: Template) =>
     void write(async () => {
       if (draft) return;
-      const next = draftFromTemplate(t, defaultsFrom(cases, localDate(), homeSite()));
+      const next = draftFromTemplate(t, defaultsFrom(cases, localDate(), homeSite(), calendarSite(cases, localDate())));
       setSaved(null);
       if (!canSave(next)) {
         begin(next);
@@ -505,7 +511,7 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
                       setSaved(null);
                       setNote("");
                       begin(
-                        draftFromTemplate(t, defaultsFrom(cases, localDate(), homeSite())),
+                        draftFromTemplate(t, defaultsFrom(cases, localDate(), homeSite(), calendarSite(cases, localDate()))),
                       );
                     }}
                   />
@@ -541,7 +547,7 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
                 onLongPress={() => holdTemplate(t)}
                 onPress={() => {
                   setSaved(null);
-                  begin(draftFromTemplate(t, defaultsFrom(cases, localDate(), homeSite())));
+                  begin(draftFromTemplate(t, defaultsFrom(cases, localDate(), homeSite(), calendarSite(cases, localDate()))));
                 }}
               />
             ))}

@@ -39,6 +39,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import { Store } from "./store";
 import { CaseRecord, isCases, migrateCases } from "../content/cases";
 import {
+  daySite,
   emptySchedule,
   isScheduleState,
   type ScheduleState,
@@ -428,4 +429,10 @@ export const allStores: { name: string; store: Store<unknown> }[] = [
 /** S-010: the onboarding site for defaultsFrom, read when a draft is made (empty until the resident types one). */
 export function homeSite(): string {
   return preferencesStore.snapshot().data.homeSite ?? "";
+}
+
+/** K-35: the connected calendar's site for a case on this date, when it matches a site already logged; else "". */
+export function calendarSite(cases: AcgmeCase[], date: string): string {
+  const sites = [...new Set(cases.map((c) => c.site).filter(Boolean))];
+  return daySite(scheduleStore.snapshot().data.shifts, date, sites) ?? "";
 }

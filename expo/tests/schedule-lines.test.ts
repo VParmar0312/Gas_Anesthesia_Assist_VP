@@ -3,7 +3,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { tomorrowLine } from "../content/scheduleFeeds";
+import { dayService, daySite, tomorrowLine } from "../content/scheduleFeeds";
+import { defaultsFrom } from "../content/acgme/quickLog";
+import type { AcgmeCase } from "../content/acgme/caseModel";
 import type { Shift } from "../content/schedule";
 
 const shift = (o: Partial<Shift>): Shift => ({
@@ -41,4 +43,32 @@ test("K-35: the lines are text, not controls, and sit under Today's date and abo
   const today = flat("app", "(tabs)", "today", "index.tsx");
   assert.match(today, /<Screen title=\{dayTitle\(today\)\}> \{\/\*[^}]*\*\/\} <Private fallback=\{null\}> <TodayDayLine \/> <\/Private>/);
   assert.match(flat("app", "(tabs)", "plan.tsx"), /<Private> \{\/\*[^}]*\*\/\} <TomorrowLine \/> <Preparations \/> <\/Private>/);
+});
+
+test("K-35: the day's service orders templates; none on an off or post-call day", () => {
+  const block = shift({ kind: "rotation", service: "Obstetric", date: "2027-01-04", end: "2027-01-31" });
+  assert.equal(dayService([block], "2027-01-11"), "Obstetric");
+  assert.equal(dayService([block, shift({ kind: "callIn", service: "Cardiac", allDay: false, start: "17:00", end: "2027-01-12T07:00" })], "2027-01-11"), "Cardiac");
+  assert.equal(dayService([block, shift({ kind: "postCall" })], "2027-01-11"), undefined);
+  assert.equal(dayService([shift({ kind: "or", service: "Other" })], "2027-01-11"), undefined);
+});
+
+test("K-35, D-09: the calendar's site fills a draft only when it is a site already logged, in the logged spelling", () => {
+  const day = [shift({ kind: "or", site: "university  hospital" })];
+  assert.equal(daySite(day, "2027-01-11", ["University Hospital", "Childrens"]), "University Hospital");
+  assert.equal(daySite([shift({ kind: "or", site: "OR 7" })], "2027-01-11", ["University Hospital"]), undefined);
+  assert.equal(daySite([shift({ kind: "off", site: "University Hospital" })], "2027-01-11", ["University Hospital"]), undefined);
+  const last = { site: "Childrens", attending: "Dr. Synthetic", date: "2027-01-08", yearInProgram: 2 } as unknown as AcgmeCase;
+  assert.equal(defaultsFrom([last], "2027-01-11", "Home", "University Hospital").site, "University Hospital");
+  assert.equal(defaultsFrom([last], "2027-01-11", "Home", "").site, "Childrens");
+  assert.equal(defaultsFrom([], "2027-01-11", "Home").site, "Home");
+});
+
+test("K-35: every draft started with the onboarding site also gets the calendar's site", () => {
+  for (const f of [["app", "paste-plan.tsx"], ["app", "board.tsx"], ["features", "capture", "CaptureSheet.tsx"], ["features", "SiriInbox.tsx"], ["features", "QuickLog.tsx"]]) {
+    const src = flat(...f);
+    const calls = src.match(/defaultsFrom\(cases, [^)]*\)[^)]*\)[^)]*\)?/g) ?? [];
+    assert.ok(calls.length > 0, f.join("/"));
+    for (const c of calls) assert.match(c, /homeSite\(\), calendarSite\(cases, /, `${f.join("/")}: ${c}`);
+  }
 });

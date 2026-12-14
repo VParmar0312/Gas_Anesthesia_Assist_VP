@@ -23,6 +23,7 @@ import {
   useStore,
   workspaceStore,
   homeSite,
+  calendarSite,
 } from "../../services/data";
 import {
   defaultsFrom,
@@ -99,7 +100,7 @@ export default function CaptureSheet() {
   const [text, setText] = useState(sample === "1" ? SAMPLE_NOTE : "");
   const { today, date, choice, retain } = useServiceDay();
 
-  const d = defaultsFrom(cases, today, homeSite());
+  const d = defaultsFrom(cases, today, homeSite(), calendarSite(cases, today));
   // All entry paths share this guard. A second tap can precede even the
   // first disabled render. Keep the guard until this route is replaced.
   const starting = useRef(false);
