@@ -42,6 +42,13 @@ S-008 unit 8 (d45bc60: durations, angles and sizes marked like doses, 78.3% → 
 on GAS2-S008-1 only. S-010 units 1 and 2 (6bf0296 feedback row in Preferences; f4a680e depth follows the training
 answer). Review of the three: clean apart from one fix (the role in Preferences now moves the depth too). Checks:
 1,292 tests. TestFlight checks 314–316.
+S-010 units 3–5: main site at onboarding fills the first log's site (cbf897e); a welcome sample note on a clean
+phone builds a case on the phone only (fb505c9; zero requests off localhost); a Feedback header item on development
+and preview builds (00f1172; production keeps the Preferences row, GAS2-FB-1). A gate run caught the S-049 pattern
+test before commit; the header was restructured instead of changing the test. Review of the three, light and dark
+(Today with the card, Capture with the sample, Preferences with feedback open, Today after Not now): axe 0, small
+targets 0, contrast 0 failures (light min 5.70, dark min 8.54); one fix (a phone with v1.0.0 cases logged no longer
+counts as clean). Checks: 1,301 tests. TestFlight checks 317–319.
 
 ### Run 138 • 14 December 2026 UTC • Claude
 

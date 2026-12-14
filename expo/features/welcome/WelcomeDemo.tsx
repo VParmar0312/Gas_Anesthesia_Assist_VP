@@ -8,6 +8,7 @@ import { useRouter } from "expo-router";
 import { Button, Card, Txt } from "../../components/ui";
 import {
   acgmeCaseStore,
+  caseStore,
   preferencesStore,
   useStore,
   workspaceStore,
@@ -19,11 +20,14 @@ export function WelcomeDemo() {
   const { data: p, loaded } = useStore(preferencesStore);
   const workspace = useStore(workspaceStore);
   const logged = useStore(acgmeCaseStore);
-  if (!loaded || !workspace.loaded || !logged.loaded) return null;
+  // Review (run 139): the v1.0.0 log counts too, so a resident upgrading with cases logged is not shown the welcome.
+  const v1 = useStore(caseStore);
+  if (!loaded || !workspace.loaded || !logged.loaded || !v1.loaded)
+    return null;
   if (
     !showWelcomeDemo(p, {
       cases: workspace.data.length,
-      logged: logged.data.length,
+      logged: logged.data.length + v1.data.length,
     })
   )
     return null;

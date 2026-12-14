@@ -44,3 +44,9 @@ test("S-010: demoSeen is guarded in the preferences store, and Today shows the c
   assert.match(card, /demoSeen: true/);
   assert.match(card, /sample: "1"/);
 });
+
+test("S-010 review: a phone with v1.0.0 cases logged is not a clean phone (the v1 log counts)", () => {
+  const card = read("features", "welcome", "WelcomeDemo.tsx");
+  assert.match(card, /useStore\(caseStore\)/);
+  assert.match(card, /logged: logged\.data\.length \+ v1\.data\.length/);
+});
