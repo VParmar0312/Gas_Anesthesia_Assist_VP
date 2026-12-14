@@ -1,4 +1,5 @@
 import { DEPTHS, type Depth } from "../content/caseSections";
+import { isSectionState, type SectionState } from "../content/sectionState";
 import { findIdentifiers } from "../utils/deidentify";
 import { AttendingPrefs, isAttendingPrefs } from "../content/attendingPrefs";
 import { isUseMode, type UseMode } from "../content/useModes";
@@ -172,6 +173,13 @@ export const entryNoteStore = new Store<EntryNote[]>(
   "gas:entry-notes:v1",
   [],
   isEntryNotes,
+);
+/** S-008 (03 §5 rule 2): which Quick-view sections are open, per page type; content titles only. */
+export const sectionStateStore = new Store<SectionState>(
+  AsyncStorage,
+  "gas:section-state:v1",
+  {},
+  isSectionState,
 );
 /** M-14: the resident's own checklists (de-identified text only; never patient data). */
 export const myChecklistStore = new Store<MyChecklist[]>(
@@ -384,4 +392,5 @@ export const allStores: { name: string; store: Store<unknown> }[] = [
   { name: "crisis progress", store: crisisStore },
   { name: "pediatric preparation", store: pediatricStore },
   { name: "recent searches", store: searchStore },
+  { name: "open sections by page type", store: sectionStateStore },
 ] as { name: string; store: Store<unknown> }[];

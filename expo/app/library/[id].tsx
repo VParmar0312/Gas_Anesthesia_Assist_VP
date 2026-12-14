@@ -21,8 +21,14 @@ import {
 } from "../../components/ui";
 import {
   preferencesStore,
+  sectionStateStore,
   useStore,
 } from "../../services/data";
+import {
+  pageType,
+  sectionOpen,
+  setSectionOpen,
+} from "../../content/sectionState";
 import { EntryRow } from "../../features/Discovery";
 import BlockImages from "../../features/BlockImages";
 import { imagesForBlock } from "../../content/blockImages";
@@ -71,6 +77,7 @@ export default function Detail() {
     .map((r) => catalog.find((e) => e.id === r))
     .filter((e): e is NonNullable<typeof e> => !!e && e.kind === "tool");
   const { data: p } = useStore(preferencesStore);
+  const { data: sections } = useStore(sectionStateStore);
   // W-13: follow the saved depth (which loads after the first render) until the reader picks a view on this page.
   const [picked, setMode] = useState<"quick" | "learn">();
   const mode = picked ?? p.mode;
@@ -199,6 +206,13 @@ export default function Detail() {
               tone={entry.kind === "procedure" ? "teal" : "blue"}
               collapsible={mode !== "learn" && i > 0}
               glance={bodyLines(s.body)[0]}
+              // S-008 rule 2: open state remembered per page type (content/sectionState.ts), not per page.
+              open={sectionOpen(sections, pageType(entry), s.title, i)}
+              onToggle={(o) =>
+                void sectionStateStore.update((st) =>
+                  setSectionOpen(st, pageType(entry), s.title, o),
+                )
+              }
             >
               <BodyText
                 body={s.body}

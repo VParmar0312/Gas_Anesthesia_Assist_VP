@@ -117,6 +117,8 @@ export function Panel({
   icon = "book",
   collapsible = false,
   glance,
+  open: openProp,
+  onToggle,
   children,
 }: PropsWithChildren<{
   title: string;
@@ -129,11 +131,16 @@ export function Panel({
    */
   collapsible?: boolean;
   glance?: string;
+  /** S-008 rule 2: a collapsible panel whose state the page keeps (per page type); without it the panel keeps its own. */
+  open?: boolean;
+  onToggle?: (open: boolean) => void;
 }>) {
   const t = useTheme(),
     c = t.tones[tone];
   // A panel that stops being collapsible (Quick → In-depth) is always open, whatever it was before.
-  const [opened, setOpen] = useState(false);
+  const [ownOpen, setOwnOpen] = useState(false);
+  const opened = openProp ?? ownOpen;
+  const setOpen = (o: boolean) => (onToggle ? onToggle(o) : setOwnOpen(o));
   const open = !collapsible || opened;
   const Chevron = open ? ChevronUp : ChevronDown;
   const head = (
