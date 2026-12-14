@@ -68,6 +68,10 @@ Then S-009 done: one Tools list (86b2012), the 04 §3 page frame on the four v1 
 moves down) and tabular figures on v1 computed values (c1475b7). Boxed NumberChip components on v1 results were
 not built (reasons in the S-009 row). Lesson: a new in-page title is one more text style; check the ≤ 7 budget
 after any frame change (calculators went to 8 until its results took the numeral role).
+Then S-054 done (78f9c2f ABG values to the case notes; bbc07fa Add from the Library on the case page) and S-008
+unit 7 (c86b8f4, section state per page type, `content/sectionState.ts`, a 26th store). Lesson: a line copied
+from a worksheet into the notes must pass the worksheet's own input reader (`numberInput`), or the notes can hold a
+value the worksheet would refuse.
 
 **Run 138 (Claude, owner away, unattended loop).** S-052 done (a1dab35): swipe right edits, swipe left deletes with
 Undo, on case to-do items; shared `components/flow/SwipeRow.tsx` on PanResponder, because ReanimatedSwipeable undoes
@@ -193,7 +197,7 @@ Run the route audits and the stateful case check. Static empty screens miss the 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1282/1282 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1283/1283 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 17 of 17 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 node ../scripts/surface-budget.js dist   # exit 0, 7 within budget, 7 over, 5 enforced (Capture); run 136: Today 11/67/0, Log 11/75/1

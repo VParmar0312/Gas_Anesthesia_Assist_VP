@@ -34,6 +34,10 @@ S-009 done: one Tools list (86b2012; /or/tools links 59 → 55, each App Store s
 four v1 tool screens (684cf8c; title in the page, bar title on scroll; crisis screens unchanged), tabular figures on
 v1 computed values (c1475b7; width spread 18.5 → 1.2 px). Review of the three, light and dark: axe 0, small targets 0,
 contrast 0 failures; no findings. Checks: 1,270 tests. TestFlight checks 309, 310.
+S-054 done: ABG worksheet values into the case notes (78f9c2f) and Add from the Library on the case page (bbc07fa).
+S-008 unit 7 (c86b8f4): Quick section state remembered per page type. Review of the three, light and dark: clean
+apart from one fix (the ABG line now leaves off values the worksheet refuses, such as FiO₂ 0.5). Checks: 1,283
+tests. TestFlight checks 311–313.
 
 ### Run 138 • 14 December 2026 UTC • Claude
 

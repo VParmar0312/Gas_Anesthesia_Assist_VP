@@ -17,6 +17,7 @@ import {
   onCase,
 } from "./caseWorkspace";
 import { searchEntries } from "../services/search";
+import { numberInput } from "../utils/calculations";
 import { deidentify, Finding } from "../utils/deidentify";
 
 const addDays = (d: string, n: number) => {
@@ -218,23 +219,36 @@ export const ABG_NOTE_FIELDS: readonly (readonly [
   id: string,
   label: string,
   unit: string,
+  min: number,
+  max: number,
 ])[] = [
-  ["ph", "pH", ""],
-  ["paco2", "PaCO₂", " mmHg"],
-  ["hco3", "HCO₃", " mmol/L"],
-  ["pao2", "PaO₂", " mmHg"],
-  ["fio2", "FiO₂", "%"],
-  ["sodium", "Na", " mmol/L"],
-  ["chloride", "Cl", " mmol/L"],
-  ["serumCO2", "serum CO₂", " mmol/L"],
-  ["albumin", "albumin", " g/dL"],
+  // The worksheet's own input limits (utils/acidBase.ts read(id, min, max)); tests/abg-to-notes.test.ts keeps them equal.
+  ["ph", "pH", "", 6.5, 8],
+  ["paco2", "PaCO₂", " mmHg", 5, 200],
+  ["hco3", "HCO₃", " mmol/L", 1, 80],
+  ["pao2", "PaO₂", " mmHg", 1, 700],
+  ["fio2", "FiO₂", "%", 21, 100],
+  ["sodium", "Na", " mmol/L", 80, 200],
+  ["chloride", "Cl", " mmol/L", 40, 160],
+  ["serumCO2", "serum CO₂", " mmol/L", 1, 80],
+  ["albumin", "albumin", " g/dL", 0.1, 7],
 ];
 
-/** null until at least one value is a plain number; anything else typed (a letter, a sign) is left off the line. */
+/**
+ * null until at least one value is one the worksheet accepts (a plain number, decimal point, inside its limits).
+ * Anything else typed (a letter, a sign, a decimal comma, FiO₂ as a fraction such as 0.5, a slipped decimal such as pH 74) is left off the line, as the worksheet
+ * itself would refuse it; a value is never corrected, only copied or left off.
+ */
 export function abgNoteLine(values: Record<string, string>): string | null {
-  const parts = ABG_NOTE_FIELDS.flatMap(([id, label, unit]) => {
+  const parts = ABG_NOTE_FIELDS.flatMap(([id, label, unit, min, max]) => {
     const v = (values[id] ?? "").trim();
-    return /^\d+(?:[.,]\d+)?$/.test(v) ? [`${label} ${v}${unit}`] : [];
+    try {
+      // The worksheet's own reader: the same format and limits it accepts before it computes anything.
+      numberInput(v, id, min, max);
+    } catch {
+      return [];
+    }
+    return [`${label} ${v}${unit}`];
   });
   return parts.length
     ? `ABG values (Gas worksheet): ${parts.join(", ")}`

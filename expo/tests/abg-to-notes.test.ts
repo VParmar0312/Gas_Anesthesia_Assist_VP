@@ -24,7 +24,19 @@ test("S-054: the line lists the sample's own values as typed, in worksheet order
     abgNoteLine(full),
     "ABG values (Gas worksheet): pH 7.31, PaCO₂ 48 mmHg, HCO₃ 24 mmol/L, PaO₂ 92 mmHg, FiO₂ 50%, Na 140 mmol/L, Cl 104 mmol/L, serum CO₂ 23 mmol/L, albumin 3.1 g/dL",
   );
-  assert.equal(abgNoteLine({ ph: "7,31" }), "ABG values (Gas worksheet): pH 7,31", "a comma decimal stays as typed");
+  assert.equal(abgNoteLine({ ph: "7,31", paco2: "48" }), "ABG values (Gas worksheet): PaCO₂ 48 mmHg", "the worksheet refuses a decimal comma, so the line does too");
+});
+
+test("S-054 review: a value the worksheet would refuse is left off, never corrected", () => {
+  // FiO₂ as a fraction, a slipped pH decimal, a zero: each outside the worksheet's limits.
+  assert.equal(abgNoteLine({ fio2: "0.5" }), null);
+  assert.equal(abgNoteLine({ ph: "74", paco2: "48" }), "ABG values (Gas worksheet): PaCO₂ 48 mmHg");
+  assert.equal(abgNoteLine({ pao2: "0" }), null);
+  assert.equal(abgNoteLine({ fio2: "21", ph: "6.5", albumin: "7" }), "ABG values (Gas worksheet): pH 6.5, FiO₂ 21%, albumin 7 g/dL", "limits inclusive");
+  // The limits are the worksheet's own: every read(id, min, max) in utils/acidBase.ts for a field on the line.
+  const src = read("utils", "acidBase.ts");
+  const limits = Object.fromEntries([...src.matchAll(/read\("(\w+)", ([\d.]+), ([\d.]+)\)/g)].map((m) => [m[1], [Number(m[2]), Number(m[3])]]));
+  for (const [id, , , min, max] of ABG_NOTE_FIELDS) assert.deepEqual([min, max], limits[id], id);
 });
 
 test("S-054: nothing typed, or nothing numeric, gives no line; reference inputs never reach it", () => {
