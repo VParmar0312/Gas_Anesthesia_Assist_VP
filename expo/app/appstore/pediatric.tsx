@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { View, Text, ScrollView, Pressable, StyleSheet, Platform } from 'react-native';
 import { textRoles } from '@/constants/theme';
+import { V1Title, useTitleOnScroll } from '@/features/V1Frame';
 import Slider from '@/components/ui/AdaptiveSlider';
 import * as Haptics from 'expo-haptics';
 import { useLegacyStyles, LegacyColors } from '@/components/ui/legacyPalette';
@@ -36,6 +37,7 @@ function SectionHeader({ title }: { title: string }) {
 }
 export default function PediatricSetupScreen() {
   const { Colors, styles } = useLegacyStyles(makeStyles, CONTROLS);
+  const titleScroll = useTitleOnScroll('Pediatric sizing and doses');
   const [age, setAge] = useState<number>(5);
   const [weight, setWeight] = useState<number>(20);
   const [activeSection, setActiveSection] = useState<'airway' | 'drugs' | 'vitals'>('airway');
@@ -54,7 +56,8 @@ export default function PediatricSetupScreen() {
   ];
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+    <ScrollView style={styles.container} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} {...titleScroll}>
+      <V1Title title="Pediatric sizing and doses" />
       {/* Inputs */}
       <View style={styles.inputSection}>
         <View style={styles.inputRow}>

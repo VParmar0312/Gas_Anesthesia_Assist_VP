@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useCallback } from 'react';
 import { View, Text, ScrollView, Pressable, StyleSheet, Platform } from 'react-native';
 import { textRoles } from '@/constants/theme';
+import { V1Title, useTitleOnScroll } from '@/features/V1Frame';
 import { AlertCircle, CheckCircle2, AlertTriangle, ShieldAlert } from '../../components/ui/icons';
 import * as Haptics from 'expo-haptics';
 import { airwayRiskV1, stopBangRiskV1 } from '@/utils/calculatorsV1';
@@ -126,6 +127,7 @@ function ToggleRow({ label, options, selected, onChange, abnormalIndex = 1 }: {
 
 export default function AirwayAssessmentScreen() {
   const { Colors, styles } = useLegacyStyles(makeStyles, CONTROLS);
+  const titleScroll = useTitleOnScroll('Airway assessment');
   const MALLAMPATI_DESCRIPTIONS = useMemo(() => mallampatiDescriptions(Colors), [Colors]);
   const [mallampati, setMallampati] = useState<number>(0);
   const [thyromental, setThyromental] = useState<number>(0);
@@ -208,7 +210,8 @@ export default function AirwayAssessmentScreen() {
   ];
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+    <ScrollView style={styles.container} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} {...titleScroll}>
+      <V1Title title="Airway assessment" />
       {/* Overall Risk Banner */}
       <View style={[styles.riskBanner, { borderColor: riskLevel.color }]}>
         {riskLevel.level === 'HIGH RISK'

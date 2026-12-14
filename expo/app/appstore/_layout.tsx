@@ -32,16 +32,18 @@ export default function AppStoreLayout() {
         headerRight: crisis,
       }}
     >
+      {/* S-009 (04 §3): the four tool screens carry their title in the page (features/V1Frame.tsx); the bar shows
+          it once scrolled. The crisis screens keep the bar title so no protocol moves down. */}
       <Stack.Screen
         name="calculators"
-        options={{ title: "Clinical calculators" }}
+        options={{ title: "Clinical calculators", headerTitle: "" }}
       />
       <Stack.Screen
         name="pediatric"
-        options={{ title: "Pediatric sizing and doses" }}
+        options={{ title: "Pediatric sizing and doses", headerTitle: "" }}
       />
-      <Stack.Screen name="references" options={{ title: "Drug reference" }} />
-      <Stack.Screen name="airway" options={{ title: "Airway assessment" }} />
+      <Stack.Screen name="references" options={{ title: "Drug reference", headerTitle: "" }} />
+      <Stack.Screen name="airway" options={{ title: "Airway assessment", headerTitle: "" }} />
       <Stack.Screen
         name="crisis/index"
         options={{ title: "Crisis protocols", headerRight: undefined }}

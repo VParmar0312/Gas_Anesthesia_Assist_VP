@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { View, Text, ScrollView, TextInput, Pressable, StyleSheet, Platform } from 'react-native';
 import { textRoles } from '@/constants/theme';
+import { V1Title } from '@/features/V1Frame';
 import { Search, ChevronDown, ChevronUp, Clock, Pill, AlertTriangle, Zap, Info, Activity } from '../../components/ui/icons';
 import * as Haptics from 'expo-haptics';
 import { useLegacyStyles, LegacyColors } from '@/components/ui/legacyPalette';
@@ -379,6 +380,10 @@ export default function ReferencesScreen() {
 
   return (
     <View style={styles.container}>
+      {/* S-009: the search stays fixed at the top, so the title sits above it (04 §3). */}
+      <View style={styles.titleWrap}>
+        <V1Title title="Drug reference" />
+      </View>
       <View style={styles.searchContainer}>
         <Search size={18} color={Colors.textTertiary} />
         <TextInput
@@ -557,6 +562,7 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
   countBadgeText: { ...textRoles.label, color: Colors.textTertiary },
   countBadgeTextActive: { color: Colors.textInverse },
   scrollContent: { paddingHorizontal: 20, paddingBottom: 40 },
+  titleWrap: { paddingHorizontal: 20, paddingTop: 16, marginBottom: -4 },
   resultCount: { ...textRoles.label, color: Colors.textTertiary, marginBottom: 8 },
   categoryHeader: {
     flexDirection: 'row',

@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { View, Text, ScrollView, Pressable, StyleSheet, Platform } from 'react-native';
 import { textRoles } from '@/constants/theme';
+import { V1Title, useTitleOnScroll } from '@/features/V1Frame';
 import Slider from '@/components/ui/AdaptiveSlider';
 import { Scale, Droplets, Heart, Syringe, Wind, Activity, FlaskConical, Pill } from '../../components/ui/icons';
 import * as Haptics from 'expo-haptics';
@@ -51,6 +52,7 @@ function SectionHeader({ title }: { title: string }) {
 
 export default function CalculatorsScreen() {
   const { Colors, styles } = useLegacyStyles(makeStyles, CONTROLS);
+  const titleScroll = useTitleOnScroll('Clinical calculators');
   const [activeTab, setActiveTab] = useState<CalcTab>('weight');
 
   // Shared inputs
@@ -578,7 +580,8 @@ export default function CalculatorsScreen() {
   ];
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+    <ScrollView style={styles.container} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} {...titleScroll}>
+      <V1Title title="Clinical calculators" />
       <View style={styles.tabRow}>
         {TAB_ROW_1.map(t => (
           <TabButton key={t.key} label={t.label} active={activeTab === t.key} onPress={() => setActiveTab(t.key)} icon={t.icon} />
@@ -665,7 +668,7 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
   resultRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 8 },
   resultLabel: { ...textRoles.label, color: Colors.textSecondary, flex: 1 },
   resultRight: { flexDirection: 'row', alignItems: 'baseline', gap: 4 },
-  resultValue: { ...textRoles.sectionTitle, color: Colors.textPrimary },
+  resultValue: { ...textRoles.numeralLarge, color: Colors.textPrimary },
   resultUnit: { ...textRoles.label, color: Colors.textTertiary, maxWidth: 120 },
   divider: { height: 1, backgroundColor: Colors.border, marginVertical: 4 },
   formulaCard: {

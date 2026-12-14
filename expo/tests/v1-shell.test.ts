@@ -39,3 +39,28 @@ test("S-009: Tools lists each App Store screen once: the tiles, not a second row
   assert.deepEqual(ids.map((id) => appstoreRoutes[id]).sort(), tileRoutes, "every hidden row has its tile, and only those");
   assert.match(src.replace(/\s+/g, " "), /!\(title === "Tools" && !deferredQuery && TOOL_TILE_IDS\.includes\(e\.id\)\)/);
 });
+
+// S-009 unit 4 (04-DESIGN-SYSTEM §3): the four v1 tool screens carry their title in the page in the screenTitle role,
+// and the bar shows it only once scrolled; the crisis list and protocol keep the bar title so no protocol moves down.
+test("S-009: v1 tool screens use the page frame (title in the page, bar title on scroll)", () => {
+  const dir = join(root, "app", "appstore");
+  const layout = readFileSync(join(dir, "_layout.tsx"), "utf8").replace(/\s+/g, " ");
+  const frame = readFileSync(join(root, "features", "V1Frame.tsx"), "utf8");
+  assert.match(frame, /textRoles\.screenTitle/);
+  assert.match(frame, /accessibilityRole="header"/);
+  assert.match(frame, /headerTitle: show \? title : ""/);
+  const screens: [string, string, boolean][] = [
+    ["calculators", "Clinical calculators", true],
+    ["pediatric", "Pediatric sizing and doses", true],
+    ["airway", "Airway assessment", true],
+    ["references", "Drug reference", false],
+  ];
+  for (const [name, title, scrolls] of screens) {
+    const src = readFileSync(join(dir, `${name}.tsx`), "utf8");
+    assert.ok(src.includes(`<V1Title title="${title}" />`), `${name}: title in the page`);
+    assert.ok(layout.includes(`name="${name}" options={{ title: "${title}", headerTitle: "" }}`), `${name}: bar title empty at the top`);
+    if (scrolls) assert.ok(src.includes(`useTitleOnScroll('${title}')`) && src.includes("{...titleScroll}"), `${name}: bar title on scroll`);
+  }
+  for (const f of ["crisis/index.tsx", "crisis/[protocolId].tsx"])
+    assert.doesNotMatch(readFileSync(join(dir, f), "utf8"), /V1Title/, `${f}: crisis screens unchanged`);
+});
