@@ -37,6 +37,9 @@ function setupItemSources(setupId: string, text: string): string[] {
 }
 
 export function itemBasis(c: GasCase, it: CaseItem): string {
+  // S-052: an edited item is the resident's wording; where it first came from stays one tap away (S-051).
+  if (it.edited)
+    return `Edited by you · first from ${itemBasis(c, { ...it, edited: false })}`;
   if (it.suggested)
     return "Suggested from your plan by the case builder; check it against your plan";
   if (it.from === "mine") return "Your own item";

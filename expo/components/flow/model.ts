@@ -17,8 +17,15 @@ export const provenance: Record<Provenance, { role: Role; word: string; spoken: 
 export const provenanceNames = Object.keys(provenance) as Provenance[];
 
 /** A case item's origin (content/caseWorkspace.ts ItemOrigin) as a provenance; a suggestion wins until accepted. */
-export function provenanceOf(item: { from: string; suggested?: boolean; evidence?: unknown }): Provenance {
+export function provenanceOf(item: {
+  from: string;
+  suggested?: boolean;
+  evidence?: unknown;
+  edited?: boolean;
+}): Provenance {
   if (item.suggested) return "suggested";
+  // S-052: rewritten by the resident, so the words are theirs whatever the item first came from.
+  if (item.edited) return "you";
   if (item.from === "plan") return "note";
   if (item.from === "attending") return "attending";
   if (item.from === "mine") return "you";

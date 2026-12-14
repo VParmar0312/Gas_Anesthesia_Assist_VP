@@ -63,6 +63,8 @@ export interface CaseItem {
   source?: string;
   /** E-33b (D-16, D-51): placed by the AI case builder from the resident's plan; shown with the "Suggested" marker. */
   suggested?: boolean;
+  /** S-052: the resident rewrote the text. It is then shown as theirs, never as the source's wording. */
+  edited?: boolean;
 }
 
 /** W-04: one draft field an input filled, so undo can put it back if the resident has not changed it since. */
@@ -384,6 +386,7 @@ export function isGasCases(v: unknown): v is GasCase[] {
             (i.tools === undefined ||
               (strings(i.tools) && i.tools.length <= 2)) &&
             (i.suggested === undefined || typeof i.suggested === "boolean") &&
+            (i.edited === undefined || typeof i.edited === "boolean") &&
             ["setup", "attending", "plan", "mine"].includes(i.from),
         ) &&
         ["planned", "prepared", "done", "ready", "filed"].includes(c.status) &&
@@ -665,6 +668,61 @@ export function addPersonalItem(
     case: added.added ? { ...added.case, updatedAt: iso(now) } : c,
     added: added.added > 0,
     removed: r.findings,
+  };
+}
+
+/**
+ * S-052 (owner, run 137): the resident rewrites any item, ticked or not, from any source. The new text is
+ * de-identified on the device first (D-07). An edited item keeps its origin and tick but is marked `edited`, so it is
+ * shown as the resident's wording, never as the textbook's or the attending's. A suggestion is accepted or dismissed
+ * first (D-51); an empty result, an unchanged text or a duplicate of another item changes nothing.
+ */
+export function editCaseItem(
+  c: GasCase,
+  index: number,
+  text: string,
+  keepNames: string[],
+  now: Date,
+): { case: GasCase; changed: boolean; removed: Finding[] } {
+  const item = c.checklist[index];
+  const r = deidentify(text.trim().slice(0, 300), keepNames);
+  const clean = r.clean.trim();
+  const key = clean.toLowerCase();
+  if (
+    !item ||
+    item.suggested ||
+    !clean ||
+    clean === item.text ||
+    c.checklist.some((x, k) => k !== index && x.text.toLowerCase() === key)
+  )
+    return { case: c, changed: false, removed: r.findings };
+  return {
+    case: {
+      ...c,
+      checklist: c.checklist.map((x, k) =>
+        k === index ? { ...x, text: clean, edited: true } : x,
+      ),
+      updatedAt: iso(now),
+    },
+    changed: true,
+    removed: r.findings,
+  };
+}
+
+/** S-052: Undo for a deleted item: it goes back where it was, unless the same text was added again meanwhile. */
+export function restoreCaseItem(
+  c: GasCase,
+  item: CaseItem,
+  index: number,
+  now: Date,
+): GasCase {
+  const key = item.text.toLowerCase();
+  if (c.checklist.some((x) => x.text.toLowerCase() === key)) return c;
+  const at = Math.max(0, Math.min(index, c.checklist.length));
+  return {
+    ...c,
+    checklist: [...c.checklist.slice(0, at), item, ...c.checklist.slice(at)],
+    updatedAt: iso(now),
   };
 }
 

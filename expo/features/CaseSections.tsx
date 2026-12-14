@@ -7,7 +7,7 @@
 import React, { useState } from "react";
 import { Pressable, View } from "react-native";
 import type { CaseView } from "./case/caseView";
-import { Button, Choice, Txt, useTheme } from "../components/ui";
+import { Button, Choice, Field, Notice, Txt, useTheme } from "../components/ui";
 import { preferencesStore, useStore } from "../services/data";
 import { ChecklistSection, TodoItem } from "../components/flow";
 import {
@@ -36,10 +36,14 @@ import {
 } from "../content/caseSections";
 import {
   acceptCaseItem,
+  editCaseItem,
   removeCaseItem,
+  restoreCaseItem,
   toggleCaseItem,
+  type CaseItem,
   type GasCase,
 } from "../content/caseWorkspace";
+import { describeFindings } from "../utils/deidentify";
 import { Highlighted } from "./CaseChecklist";
 
 const ICON: Record<TodoSection, LucideIcon> = {
@@ -71,8 +75,67 @@ export function CaseSections({
   // S-004: the depth filters what is drawn; the case keeps every item and the heading counts all of them (D-12).
   const { groups, rest } = view;
   const firstOpen = groups.find((g) => g.done < g.total)?.section;
+  // S-052 (owner, run 137): Edit list shows Edit and Delete on every item of a section, ticked or not; holding a
+  // tickable item opens its edit directly. Every action is reachable by a tap (B-10).
+  const [editingList, setEditingList] = useState<string | null>(null);
+  const [editing, setEditing] = useState<number | null>(null);
+  const [draftText, setDraftText] = useState("");
+  const [removed, setRemoved] = useState<{
+    item: CaseItem;
+    index: number;
+  } | null>(null);
+  const [said, setSaid] = useState("");
+  const staff = [c.draft.attending].filter((x) => x.trim());
+  const startEdit = (k: number) => {
+    setEditing(k);
+    setDraftText(c.checklist[k]?.text ?? "");
+    setSaid("");
+  };
+  const saveEdit = (k: number) => {
+    const r = editCaseItem(c, k, draftText, staff, new Date());
+    setEditing(null);
+    if (!r.changed) {
+      setSaid(
+        "Nothing changed: the text was empty, the same, or already on the list.",
+      );
+      return;
+    }
+    setSaid(
+      r.removed.length
+        ? `Saved. Removed before saving: ${describeFindings(r.removed)}.`
+        : "",
+    );
+    void save((x) => editCaseItem(x, k, draftText, staff, new Date()).case);
+  };
+  const remove = (k: number) => {
+    const item = c.checklist[k];
+    if (!item) return;
+    setEditing(null);
+    setSaid("");
+    setRemoved({ item, index: k });
+    void save((x) => removeCaseItem(x, k, new Date()));
+  };
   return (
     <>
+      {removed ? (
+        <Notice appear>{`Deleted “${removed.item.text.slice(0, 60)}”.`}</Notice>
+      ) : null}
+      {removed ? (
+        <Button
+          subtle
+          title="Undo delete"
+          onPress={() => {
+            const r = removed;
+            setRemoved(null);
+            void save((x) => restoreCaseItem(x, r.item, r.index, new Date()));
+          }}
+        />
+      ) : null}
+      {said ? (
+        <Txt muted size={13}>
+          {said}
+        </Txt>
+      ) : null}
       {groups.map((g) => (
         <ChecklistSection
           // Remounts when the first unfinished section changes, so finishing a section opens the next one.
@@ -85,6 +148,19 @@ export function CaseSections({
           next={g.next}
           defaultOpen={g.section === firstOpen}
         >
+          <Button
+            subtle
+            title={editingList === g.section ? "Done editing" : "Edit list"}
+            label={
+              editingList === g.section
+                ? `Done editing ${g.title}`
+                : `Edit or delete items in ${g.title}`
+            }
+            onPress={() => {
+              setEditing(null);
+              setEditingList(editingList === g.section ? null : g.section);
+            }}
+          />
           {g.items.map((it, n) => {
             // E-14: why the items below are here, printed once per run of items that share it.
             const basis = itemBasis(c, it);
@@ -110,15 +186,47 @@ export function CaseSections({
                   onDismiss={() =>
                     void save((x) => removeCaseItem(x, it.k, new Date()))
                   }
+                  onLongPress={
+                    it.provenance === "suggested"
+                      ? undefined
+                      : () => startEdit(it.k)
+                  }
                 />
-                {it.source === "mine" ? (
-                  <Button
-                    subtle
-                    title={`Remove “${it.text.slice(0, 40)}”`}
-                    onPress={() =>
-                      void save((x) => removeCaseItem(x, it.k, new Date()))
-                    }
-                  />
+                {editing === it.k ? (
+                  <View style={{ gap: 8 }}>
+                    <Field
+                      label="Item text"
+                      value={draftText}
+                      onChange={setDraftText}
+                      autoFocus
+                      onSubmit={() => saveEdit(it.k)}
+                    />
+                    <View style={{ flexDirection: "row", gap: 8 }}>
+                      <Button title="Save" onPress={() => saveEdit(it.k)} />
+                      <Button
+                        subtle
+                        title="Cancel"
+                        onPress={() => setEditing(null)}
+                      />
+                    </View>
+                  </View>
+                ) : editingList === g.section &&
+                  it.provenance !== "suggested" ? (
+                  <View style={{ flexDirection: "row", gap: 8 }}>
+                    <Button
+                      subtle
+                      title="Edit"
+                      label={`Edit “${it.text.slice(0, 40)}”`}
+                      onPress={() => startEdit(it.k)}
+                    />
+                    <Button
+                      subtle
+                      danger
+                      title="Delete"
+                      label={`Delete “${it.text.slice(0, 40)}”`}
+                      onPress={() => remove(it.k)}
+                    />
+                  </View>
                 ) : null}
               </React.Fragment>
             );

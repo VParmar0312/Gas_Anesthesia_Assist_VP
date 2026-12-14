@@ -17,11 +17,11 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Branch | claude/eloquent-fermat-pbed1y → main (fast-forward only) |
 | Last pushed commit | git log -1 origin/claude/eloquent-fermat-pbed1y after fetching the branch |
 | Last reviewed commit | 1657398 (run 137: same model and session; nothing to review) |
-| Starting checks | 1,195 tests, 17 mock e2e, export, 17 journeys OK, zero STOP (run 137, S-051 and S-053). |
-| Row in hand | Run 137 done: S-050, S-051, S-053; S-058 walk-through written (in progress, waits on GAS2-FILE-1 and D-31). |
-| Next step | S-052 edit, delete and swipe on case items (with Y-11c's swipe component; first Reanimated import, measure bundle and start-up), then S-007's remainder, S-057 Preferences redesign with S-049, S-056 OR tab. K-34/K-35 calendar after. |
+| Starting checks | 1,200 tests, 17 mock e2e, export, 17 journeys OK, zero STOP (run 137, S-052). |
+| Row in hand | S-052 in progress: edit, delete with Undo and hold-to-edit done (tap path complete, B-10); swipe left/right not built. Run 137 also did S-050, S-051, S-053; S-058 walk-through written. |
+| Next step | S-052 swipe: shared swipe row with Y-11c, wired to the same Edit and Delete handlers in features/CaseSections.tsx (with Y-11c's swipe component; first Reanimated import, measure bundle and start-up), then S-007's remainder, S-057 Preferences redesign with S-049, S-056 OR tab. K-34/K-35 calendar after. |
 | Uncommitted intentions | None |
-| Owner items waiting | GAS2-34 sign-in template step (no build), GAS2-AI-1, GAS2-DICT-1, GAS2-FILE-1, GAS2-S007-1, GAS2-CL-1, GAS2-ICON-3, TestFlight checks 287–290, icon art (D-64), D-31 resident fill. Defaults in OWNER-REVIEW. |
+| Owner items waiting | GAS2-34 sign-in template step (no build), GAS2-AI-1, GAS2-DICT-1, GAS2-FILE-1, GAS2-S007-1, GAS2-CL-1, GAS2-ICON-3, TestFlight checks 287–291, icon art (D-64), D-31 resident fill. Defaults in OWNER-REVIEW. |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 
 ## Hand-over note

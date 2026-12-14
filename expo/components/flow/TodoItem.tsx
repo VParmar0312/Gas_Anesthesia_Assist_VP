@@ -20,6 +20,7 @@ export function TodoItem({
   onToggle,
   onAccept,
   onDismiss,
+  onLongPress,
   tools,
   rich,
   children,
@@ -34,6 +35,8 @@ export function TodoItem({
   onToggle?: () => void;
   onAccept?: () => void;
   onDismiss?: () => void;
+  /** S-052: hold to edit. Always also reachable by a tap (the section's Edit list), B-10. */
+  onLongPress?: () => void;
   tools?: React.ReactNode;
 }>) {
   const t = useTheme();
@@ -70,6 +73,9 @@ export function TodoItem({
               aria-checked={checked}
               accessibilityLabel={spoken}
               onPress={onToggle}
+              onLongPress={onLongPress}
+              delayLongPress={onLongPress ? 500 : undefined}
+              accessibilityHint={onLongPress ? "Hold to edit" : undefined}
               style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 12, minHeight: min }}
             >
               <View
