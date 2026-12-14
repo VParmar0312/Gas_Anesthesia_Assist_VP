@@ -164,7 +164,7 @@ Run the route audits and the stateful case check. Static empty screens miss the 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1211/1211 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1213/1213 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 17 of 17 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 node ../scripts/surface-budget.js dist   # exit 0, 7 within budget, 7 over, 5 enforced (Capture); run 136: Today 11/67/0, Log 11/75/1

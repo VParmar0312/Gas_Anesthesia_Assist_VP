@@ -18,10 +18,11 @@ import {
   Platform,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
+import { usePathname, useRouter } from "expo-router";
 import { useStore, preferencesStore } from "../../services/data";
 import { feel } from "../../services/haptics";
 import { useReducedMotion } from "./useReducedMotion";
+import { Settings } from "./icons";
 import { sources, contentVersion } from "../../content/sources";
 import {
   palettes,
@@ -98,6 +99,7 @@ export function Screen({
   children,
   back = false,
   crisis = true,
+  onBack,
 }: {
   title: string;
   subtitle?: string;
@@ -105,9 +107,12 @@ export function Screen({
   back?: boolean;
   /** Y-03: false on a crisis protocol itself, where a Crisis button would only lead away from it. */
   crisis?: boolean;
+  /** S-049: where Back goes when the screen was opened from another tab (Preferences returns to that tab). */
+  onBack?: () => void;
 }) {
   const t = useTheme(),
-    router = useRouter();
+    router = useRouter(),
+    pathname = usePathname();
   const [footer, setFooter] = useState<React.ReactNode>(null);
   return (
     <SafeAreaView
@@ -139,7 +144,11 @@ export function Screen({
                 <Button
                   title="‹ Back"
                   onPress={() =>
-                    router.canGoBack() ? router.back() : router.replace("/")
+                    onBack
+                      ? onBack()
+                      : router.canGoBack()
+                        ? router.back()
+                        : router.replace("/")
                   }
                   subtle
                 />
@@ -154,6 +163,29 @@ export function Screen({
                 >
                   GAS / COMPANION
                 </Text>
+              )}
+              {/* S-049 (owner, run 136): one way into Preferences from every tab root, top right. */}
+              {!back && (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Preferences"
+                  hitSlop={4}
+                  onPress={() =>
+                    router.push({
+                      pathname: "/(tabs)/today/about",
+                      params: { from: pathname },
+                    })
+                  }
+                  style={({ pressed }) => ({
+                    minWidth: 44,
+                    minHeight: 44,
+                    alignItems: "center",
+                    justifyContent: "center",
+                    opacity: pressed ? 0.6 : 1,
+                  })}
+                >
+                  <Settings color={t.muted} size={22} />
+                </Pressable>
               )}
               {back && crisis && (
                 <Button

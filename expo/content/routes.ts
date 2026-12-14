@@ -19,3 +19,10 @@ export function legacyRoute(path: string): string {
   }
   return path;
 }
+
+/** S-049: Preferences opened from another tab's header goes back to that tab; only the five tab roots are accepted. */
+export const TAB_ROOTS = ["/today", "/plan", "/or", "/log", "/library"] as const;
+export function prefsBackTarget(from: string | undefined): (typeof TAB_ROOTS)[number] | undefined {
+  const root = TAB_ROOTS.find((r) => r === from);
+  return root && root !== "/today" ? root : undefined;
+}

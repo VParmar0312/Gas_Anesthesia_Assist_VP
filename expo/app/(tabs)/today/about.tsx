@@ -15,7 +15,8 @@ import {
   Accordion,
   Button,
 } from "../../../components/ui";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { prefsBackTarget } from "../../../content/routes";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   preferencesStore,
@@ -45,8 +46,18 @@ import { buildLabel } from "../../../utils/buildInfo";
 import { attribution, imageCredits } from "../../../content/imageCredits";
 import { chooseUse, USE_MODES } from "../../../content/useModes";
 import { judgmentReminder } from "../../../content/judgment";
+/** S-049: Back from Preferences returns to the tab whose header opened it (content/routes.ts prefsBackTarget). */
+function backTo(
+  from: string | undefined,
+  router: ReturnType<typeof useRouter>,
+): (() => void) | undefined {
+  const root = prefsBackTarget(from);
+  return root ? () => router.navigate(root) : undefined;
+}
+
 function SettingsForm() {
   const router = useRouter();
+  const { from } = useLocalSearchParams<{ from?: string }>();
   const { data: p, loaded, error } = useStore(preferencesStore);
   const [institution, setInstitution] = useState(p.institution),
     [contact, setContact] = useState(p.emergencyContact),
@@ -61,7 +72,7 @@ function SettingsForm() {
       .catch((e) => setFailure(e.message));
   };
   return (
-    <Screen title="Preferences & data" back>
+    <Screen title="Preferences & data" back onBack={backTo(from, router)}>
       {(error || failure) && <Notice error>{error || failure}</Notice>}
       {/* S-057 (owner, run 137): five groups that open on tap (03 §IA: You · Appearance · Privacy & suggestions · Data ·
           About); no setting removed. */}
