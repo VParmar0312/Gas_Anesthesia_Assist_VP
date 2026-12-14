@@ -60,7 +60,11 @@ function backTo(
 
 function SettingsForm() {
   const router = useRouter();
-  const { from } = useLocalSearchParams<{ from?: string }>();
+  const { from, feedback } = useLocalSearchParams<{
+    from?: string;
+    /** S-010: "1" from the header Feedback item: the feedback row opens unfolded. */
+    feedback?: string;
+  }>();
   const { data: p, loaded, error } = useStore(preferencesStore);
   const [institution, setInstitution] = useState(p.institution),
     [contact, setContact] = useState(p.emergencyContact),
@@ -465,6 +469,7 @@ function SettingsForm() {
       <Accordion
         title="Feedback: what you saw, with the build filled in"
         tone="blue"
+        defaultOpen={feedback === "1"}
       >
         <Feedback from={from} />
       </Accordion>

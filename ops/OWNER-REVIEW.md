@@ -25,6 +25,16 @@ title block" and keep the measured numbers (default); (b) move the alias and cla
 shorten long titles, which changes every Library header; (c) a smaller title size on Library pages. If nothing is
 decided: (a), and S-008 stays open on this one item with the numbers above.
 
+**GAS2-FB-1: which builds show the Feedback header item (S-010).** Where: `ops/v3/fable/BUILD-PACKETS/010-welcome-and-onboarding.md`
+("a header item on TestFlight builds"); `expo/content/feedback.ts` feedbackInHeader. A TestFlight install and an App Store
+install are the same production binary, and Gas has no direct dependency that can tell them apart (expo-application is
+only pulled in by expo-notifications; adding it directly is a new dependency and needs a new build). Choices: (a) the
+header item on development and preview builds only; TestFlight testers on a production build use the Preferences row
+(default, built); (b) add a store-distribution build profile for TestFlight rounds in `expo/eas.json` (for example "testflight") and show
+the item for it too (an eas.json change and a new build); (c) add
+expo-application as a direct dependency and show the item when the store environment reports "sandbox" (new build).
+If nothing is decided: (a).
+
 ## Run 137 • Walk-through feedback on the build from main • 13 December 2026 UTC
 
 **Sign-in (GAS2-34, still open, 3 minutes, no new build needed).** The app asks for a 6-digit code; Supabase sends a

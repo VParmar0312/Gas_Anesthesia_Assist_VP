@@ -22,7 +22,9 @@ import { usePathname, useRouter } from "expo-router";
 import { useStore, preferencesStore } from "../../services/data";
 import { feel } from "../../services/haptics";
 import { useReducedMotion } from "./useReducedMotion";
-import { Settings } from "./icons";
+import { MessageSquare, Settings } from "./icons";
+import Constants from "expo-constants";
+import { feedbackInHeader } from "../../content/feedback";
 import { sources, contentVersion } from "../../content/sources";
 import {
   palettes,
@@ -167,6 +169,36 @@ export function Screen({
                   GAS / COMPANION
                 </Text>
               )}
+              {/* S-010 (packet 010): on tester builds, feedback one tap from every tab root, beside Preferences (the
+                  auto margin keeps it on the right). It opens the Preferences feedback row already unfolded, with
+                  this tab as the screen. */}
+              {!back &&
+                feedbackInHeader({
+                  platform: Platform.OS,
+                  profile: Constants.expoConfig?.extra?.buildProfile,
+                }) && (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Feedback"
+                    hitSlop={4}
+                    onPress={() =>
+                      router.push({
+                        pathname: "/(tabs)/today/about",
+                        params: { from: pathname, feedback: "1" },
+                      })
+                    }
+                    style={({ pressed }) => ({
+                      marginLeft: "auto",
+                      minWidth: 44,
+                      minHeight: 44,
+                      alignItems: "center",
+                      justifyContent: "center",
+                      opacity: pressed ? 0.6 : 1,
+                    })}
+                  >
+                    <MessageSquare color={t.muted} size={22} />
+                  </Pressable>
+                )}
               {/* S-049 (owner, run 136): one way into Preferences from every tab root, top right. */}
               {!back && (
                 <Pressable
@@ -595,8 +627,9 @@ export function Accordion({
   title,
   children,
   tone = "blue",
-}: PropsWithChildren<{ title: string; tone?: Tone }>) {
-  const [open, setOpen] = useState(false);
+  defaultOpen = false,
+}: PropsWithChildren<{ title: string; tone?: Tone; defaultOpen?: boolean }>) {
+  const [open, setOpen] = useState(defaultOpen);
   const t = useTheme();
   return (
     <View style={{ gap: 8 }}>

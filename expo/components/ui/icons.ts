@@ -29,6 +29,7 @@ export { default as NotebookPen } from "lucide-react-native/dist/esm/icons/noteb
 export { default as Phone } from "lucide-react-native/dist/esm/icons/phone";
 export { default as Pill } from "lucide-react-native/dist/esm/icons/pill";
 export { default as Settings } from "lucide-react-native/dist/esm/icons/settings";
+export { default as MessageSquare } from "lucide-react-native/dist/esm/icons/message-square";
 export { default as Scale } from "lucide-react-native/dist/esm/icons/scale";
 export { default as Search } from "lucide-react-native/dist/esm/icons/search";
 export { default as ShieldAlert } from "lucide-react-native/dist/esm/icons/shield-alert";

@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { feedbackCommit, feedbackNote, feedbackScreen, feedbackUrl, SEEN_ON, seenOn } from "../content/feedback";
+import { feedbackCommit, feedbackInHeader, feedbackNote, feedbackScreen, feedbackUrl, SEEN_ON, seenOn } from "../content/feedback";
 
 const root = join(__dirname, "..");
 const read = (...p: string[]) => readFileSync(join(root, ...p), "utf8");
@@ -56,4 +56,20 @@ test("S-010: where it runs, the screen name and an unknown commit", () => {
 
 test("S-010: Preferences has the feedback row", () => {
   assert.match(read("app", "(tabs)", "today", "about.tsx"), /<Feedback from=\{from\} \/>/);
+});
+
+test("S-010: the header Feedback item shows on development and preview builds only, never on web or production", () => {
+  assert.equal(feedbackInHeader({ platform: "ios", profile: "development" }), true);
+  assert.equal(feedbackInHeader({ platform: "ios", profile: "preview" }), true);
+  // TestFlight and the App Store share the production binary (OWNER-REVIEW GAS2-FB-1).
+  assert.equal(feedbackInHeader({ platform: "ios", profile: "production" }), false);
+  assert.equal(feedbackInHeader({ platform: "ios", profile: "" }), false);
+  assert.equal(feedbackInHeader({ platform: "web", profile: "preview" }), false);
+});
+
+test("S-010: the header item opens Preferences with the feedback row unfolded and this tab as the screen", () => {
+  const flat = (...p: string[]) => readFileSync(join(__dirname, "..", ...p), "utf8").replace(/\s+/g, " ");
+  const screen = flat("components", "ui", "index.tsx");
+  assert.match(screen, /accessibilityLabel="Feedback"[^]*?params: \{ from: pathname, feedback: "1" \}/);
+  assert.match(flat("app", "(tabs)", "today", "about.tsx"), /defaultOpen=\{feedback === "1"\}/);
 });

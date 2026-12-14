@@ -69,6 +69,21 @@ export function feedbackNote(b: FeedbackBuild): string {
   ].join("\n");
 }
 
+/**
+ * S-010 (packet 010): the header item, on tester builds only. A TestFlight install and a public install from the app store listing run the
+ * same production binary, and telling them apart needs a native module Gas does not depend on, so the header item is
+ * shown on development and preview (internal) builds; a production build keeps the Preferences row
+ * (OWNER-REVIEW GAS2-FB-1).
+ */
+export function feedbackInHeader(
+  b: Pick<FeedbackBuild, "platform" | "profile">,
+): boolean {
+  return (
+    b.platform !== "web" &&
+    (b.profile === "development" || b.profile === "preview")
+  );
+}
+
 /** The issue form, prefilled by its field ids (build, where_seen, screen); the resident writes the rest there. */
 export function feedbackUrl(b: FeedbackBuild): string {
   const q = new URLSearchParams({
