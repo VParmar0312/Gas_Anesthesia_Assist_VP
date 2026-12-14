@@ -243,6 +243,11 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
 
 ## 6. Lessons learned
 
+- Run 138. The loop gate (check, e2e, export, journeys) does not run the browser audits. S-052 (1fbd91f) broke
+  scripts/case-stage-audit.js (axe label-content-name-mismatch on "Edit list") and it reached main unnoticed for
+  five commits. Before every commit that changes a screen, also run `node scripts/case-stage-audit.js expo/dist`
+  and `node scripts/flow-audit.js expo/dist`; a spoken label must start with the visible words (WCAG 2.5.3).
+
 Run 134. Search every journey report for STOP even on exit 0. The overnight replay reuses the same
 millisecond. Check case IDs against saved IDs. Keep clipboard reads explicit, clear privacy choices
 on edit and run the exact current text through the local reader even before the debounce completes.

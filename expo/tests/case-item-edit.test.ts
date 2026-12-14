@@ -108,3 +108,10 @@ test("S-052: every edit and delete is reachable by a tap; holding is only a shor
   );
   assert.match(item, /onLongPress=\{onLongPress\}/);
 });
+
+test("S-052 fix: the Edit list button's spoken name starts with its visible words (WCAG 2.5.3)", () => {
+  const src = readFileSync(join(__dirname, "..", "features", "CaseSections.tsx"), "utf8");
+  assert.match(src, /`Edit list: \$\{g\.title\}`/);
+  assert.match(src, /`Done editing: \$\{g\.title\}`/);
+  assert.doesNotMatch(src, /Edit or delete items in/);
+});

@@ -153,8 +153,8 @@ export function CaseSections({
             title={editingList === g.section ? "Done editing" : "Edit list"}
             label={
               editingList === g.section
-                ? `Done editing ${g.title}`
-                : `Edit or delete items in ${g.title}`
+                ? `Done editing: ${g.title}`
+                : `Edit list: ${g.title}`
             }
             onPress={() => {
               setEditing(null);
