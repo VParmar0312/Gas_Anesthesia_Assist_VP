@@ -10,6 +10,7 @@ import { useFilingReminder } from "../features/FilingReminder";
 import { View } from "react-native";
 import { AppLockCover, useAppLock, useScreenCover } from "../features/AppLock";
 import { usePendingBuilds } from "../features/PendingBuilds";
+import { useFeedRefresh } from "../features/schedule/useFeedRefresh";
 export default function Layout() {
   const t = useTheme();
   // One theme object per palette, so the navigators do not re-render on every root render.
@@ -27,6 +28,8 @@ export default function Layout() {
   const covered = useScreenCover();
   // E-25: case-builder requests that found no connection are tried again when Gas opens or comes back.
   usePendingBuilds();
+  // K-34 (D-63): connected calendars are read again on open and every 6 hours while open, when due.
+  useFeedRefresh();
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: t.bg }}>
       <ThemeProvider value={theme}>

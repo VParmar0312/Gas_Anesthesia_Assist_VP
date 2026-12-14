@@ -38,6 +38,11 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useEffect, useSyncExternalStore } from "react";
 import { Store } from "./store";
 import { CaseRecord, isCases, migrateCases } from "../content/cases";
+import {
+  emptySchedule,
+  isScheduleState,
+  type ScheduleState,
+} from "../content/scheduleFeeds";
 export const caseStore = new Store<CaseRecord[]>(
   AsyncStorage,
   "gas:cases:v1",
@@ -379,6 +384,17 @@ export function recordSearch(query: string) {
  * B-20a: every store on the device, with the name a resident would use. StoreHealth shows a store that could not be
  * read; Recovery offers restore and reset for each. tests/store-health.test.ts checks every Store here is listed.
  */
+/**
+ * K-34 (packet 027): connected calendar feeds, their labels and the de-identified shifts read from them. The links are
+ * bearer secrets and are never in this store or any other: they stay in the Keychain (services/scheduleFeedCore.ts).
+ */
+export const scheduleStore = new Store<ScheduleState>(
+  AsyncStorage,
+  "gas:schedule:v1",
+  emptySchedule,
+  isScheduleState,
+);
+
 export const allStores: { name: string; store: Store<unknown> }[] = [
   { name: "case log", store: acgmeCaseStore },
   { name: "cases", store: workspaceStore },
@@ -406,6 +422,7 @@ export const allStores: { name: string; store: Store<unknown> }[] = [
   { name: "pediatric preparation", store: pediatricStore },
   { name: "recent searches", store: searchStore },
   { name: "open sections by page type", store: sectionStateStore },
+  { name: "calendar schedule (no links)", store: scheduleStore },
 ] as { name: string; store: Store<unknown> }[];
 
 /** S-010: the onboarding site for defaultsFrom, read when a draft is made (empty until the resident types one). */

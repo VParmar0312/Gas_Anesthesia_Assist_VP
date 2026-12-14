@@ -28,6 +28,7 @@ import {
 } from "../../../content/rotations";
 import { localDate } from "../../../features/QuickLog";
 import { pickTextFile } from "../../../services/pickText";
+import { ConnectSchedule } from "../../../features/schedule/ConnectSchedule";
 
 const academicYearStart = (today: string) => {
   const y = Number(today.slice(0, 4));
@@ -86,6 +87,9 @@ export default function Rotations() {
           )
         }
       />
+
+      <Heading>Connect your schedule</Heading>
+      <ConnectSchedule />
 
       <Heading>Import a calendar</Heading>
       <Txt muted size={13}>

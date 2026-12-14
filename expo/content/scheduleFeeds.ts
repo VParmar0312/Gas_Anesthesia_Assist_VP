@@ -1,0 +1,192 @@
+/**
+ * K-34 (packet 027, D-62, D-63): connected calendar feeds, the part that is pure. What is kept on the phone: for each
+ * feed a label, the host and when it was last read; and the de-identified shifts (content/schedule.ts). The link itself
+ * is a bearer secret and is never part of this state: it lives in the Keychain only (services/scheduleFeedCore.ts).
+ */
+import { services } from "./rotations";
+import { shiftKinds, dayLine, type FeedResult, type Shift } from "./schedule";
+
+export type FeedMeta = {
+  /** Also the `source` of its shifts, so disconnecting removes exactly them. */
+  id: string;
+  /** "QGenda", "Amion", "Google Calendar", "Outlook" or the host. */
+  label: string;
+  host: string;
+  connectedAt: string;
+  /** ISO time of the last read that worked. */
+  updatedAt: string;
+  /** ISO time of the last read that failed after `updatedAt`; cleared by the next read that works. */
+  failedAt?: string;
+};
+export type ScheduleState = { feeds: FeedMeta[]; shifts: Shift[] };
+export const emptySchedule: ScheduleState = { feeds: [], shifts: [] };
+
+/** D-63: read again when Gas opens or comes back, and while it is open, once the last read is 6 hours old. */
+export const REFRESH_MS = 6 * 60 * 60 * 1000;
+export const MAX_FEED_BYTES = 5_000_000;
+
+const str = (v: unknown, max = 200) => typeof v === "string" && v.length <= max;
+const iso = (v: unknown) =>
+  typeof v === "string" && !Number.isNaN(Date.parse(v));
+
+function isShift(v: unknown): v is Shift {
+  const s = v as Shift;
+  return (
+    !!s &&
+    typeof s === "object" &&
+    str(s.id, 600) &&
+    /^\d{4}-\d{2}-\d{2}$/.test(String(s.date)) &&
+    str(s.end, 16) &&
+    typeof s.allDay === "boolean" &&
+    (s.start === undefined || /^\d{2}:\d{2}$/.test(String(s.start))) &&
+    (shiftKinds as readonly string[]).includes(s.kind) &&
+    (services as readonly string[]).includes(s.service) &&
+    str(s.title, 60) &&
+    (s.site === undefined || str(s.site, 40)) &&
+    str(s.source, 80)
+  );
+}
+
+function isFeedMeta(v: unknown): v is FeedMeta {
+  const f = v as FeedMeta;
+  return (
+    !!f &&
+    typeof f === "object" &&
+    str(f.id, 80) &&
+    str(f.label, 80) &&
+    str(f.host, 200) &&
+    iso(f.connectedAt) &&
+    iso(f.updatedAt) &&
+    (f.failedAt === undefined || iso(f.failedAt)) &&
+    // The link never belongs here; a value that carries one is refused rather than kept.
+    !("link" in f) &&
+    !("url" in f)
+  );
+}
+
+export function isScheduleState(v: unknown): v is ScheduleState {
+  const s = v as ScheduleState;
+  return (
+    !!s &&
+    typeof s === "object" &&
+    Array.isArray(s.feeds) &&
+    s.feeds.every(isFeedMeta) &&
+    Array.isArray(s.shifts) &&
+    s.shifts.every(isShift)
+  );
+}
+
+/** A name for the feed from its host; the rest of the link is never shown. */
+export function feedLabel(host: string): string {
+  const h = host.toLowerCase();
+  if (/(^|\.)qgenda\.com$/.test(h)) return "QGenda";
+  if (/(^|\.)amion\.com$/.test(h)) return "Amion";
+  if (/(^|\.)google\.com$/.test(h)) return "Google Calendar";
+  if (
+    /(^|\.)(outlook\.com|office365\.com|outlook\.office\.com|live\.com)$/.test(
+      h,
+    )
+  )
+    return "Outlook";
+  return host;
+}
+
+const MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
+const month = (date: string) =>
+  `${MONTHS[Number(date.slice(5, 7)) - 1]} ${date.slice(0, 4)}`;
+const plural = (n: number, one: string, many: string) =>
+  `${n} ${n === 1 ? one : many}`;
+
+/** "Found 212 assignments, Jul 2026 to Jun 2027: 13 rotations, 48 call shifts, 30 days off" (packet 027 §4). */
+export function previewLine(r: FeedResult): string {
+  const s = r.shifts;
+  if (!s.length) return "Found no assignments in this calendar.";
+  const count = (k: Shift["kind"][]) =>
+    s.filter((x) => k.includes(x.kind)).length;
+  const last = s.reduce((m, x) => (x.date > m ? x.date : m), s[0].date);
+  const parts = [
+    plural(count(["rotation"]), "rotation", "rotations"),
+    plural(count(["callIn", "callHome"]), "call shift", "call shifts"),
+    plural(count(["off"]), "day off", "days off"),
+  ];
+  const skipped = r.skipped.looksLikePatient
+    ? `. ${plural(r.skipped.looksLikePatient, "event", "events")} that looked like patient details left out`
+    : "";
+  return `Found ${plural(s.length, "assignment", "assignments")}, ${month(s[0].date)} to ${month(last)}: ${parts.join(", ")}${skipped}.`;
+}
+
+/** The next days of a preview, one line each, only days with something on them. */
+export function nextDays(
+  shifts: readonly Shift[],
+  today: string,
+  days = 7,
+): { date: string; line: string }[] {
+  const out: { date: string; line: string }[] = [];
+  const t0 = Date.parse(`${today}T00:00:00Z`);
+  for (let i = 0; i < days; i++) {
+    const date = new Date(t0 + i * 86_400_000).toISOString().slice(0, 10);
+    const line = dayLine(shifts, date);
+    if (line) out.push({ date, line });
+  }
+  return out;
+}
+
+/** Replace one feed's shifts (by source) and keep every other feed's. */
+export function withFeedShifts(
+  state: ScheduleState,
+  feedId: string,
+  shifts: readonly Shift[],
+): Shift[] {
+  return [
+    ...state.shifts.filter((s) => s.source !== feedId),
+    ...shifts.map((s) => ({
+      ...s,
+      // The occurrence part of the id (UID and start) stays; the feed part becomes this feed, so ids hold across refreshes.
+      id: `${feedId}${s.id.includes("|") ? s.id.slice(s.id.indexOf("|")) : `|${s.id}`}`.slice(
+        0,
+        600,
+      ),
+      source: feedId,
+    })),
+  ].sort(
+    (a, b) =>
+      a.date.localeCompare(b.date) ||
+      (a.start ?? "").localeCompare(b.start ?? ""),
+  );
+}
+
+/** A feed is due when its last attempt, worked or failed, is older than REFRESH_MS. */
+export function feedDue(f: FeedMeta, now: Date): boolean {
+  const last = Math.max(
+    Date.parse(f.updatedAt),
+    f.failedAt ? Date.parse(f.failedAt) : 0,
+  );
+  return now.getTime() - last >= REFRESH_MS;
+}
+
+/** "Updated 14:05" today, "Updated 12 Dec" before; a failed read since adds when it last worked. */
+export function feedStatus(f: FeedMeta, today: string): string {
+  const at = (s: string) => {
+    const d = new Date(s);
+    const local = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    return local === today
+      ? `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`
+      : `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+  };
+  return f.failedAt
+    ? `Could not read it at ${at(f.failedAt)}; showing the copy from ${at(f.updatedAt)}`
+    : `Updated ${at(f.updatedAt)}`;
+}

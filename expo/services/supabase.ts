@@ -21,7 +21,7 @@ import {
 } from "./supabaseCore";
 
 /** The Keychain through expo-secure-store when this binary has it; otherwise null. */
-function keychain(): KeyValue | null {
+export function keychain(): KeyValue | null {
   if (Platform.OS === "web") return null;
   if (!requireOptionalNativeModule("ExpoSecureStore")) return null;
   // Loaded only once the native module is known to exist, so an older binary never evaluates it.
