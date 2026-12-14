@@ -13,7 +13,10 @@ import {
   Result,
   CitationPanel,
   Accordion,
+  AsyncButton,
 } from "../../components/ui";
+import { preferencesStore, toggleFavorite, useStore } from "../../services/data";
+import { Private } from "../../features/AppLock";
 /** "Yes"/"No" read in a sentence; a class ("III") keeps its case. */
 const spoken = (v: string) => (/^(yes|no)$/i.test(v) ? v.toLowerCase() : v);
 
@@ -43,6 +46,7 @@ function ToolContent({
   answered: Record<string, string>;
 }) {
   const tool = toolDefinitions.find((t) => t.id === id);
+  const { data: p } = useStore(preferencesStore);
   const [values, setValues] = useState<Record<string, string>>(() => ({
       ...prefill,
       ...answered,
@@ -150,6 +154,18 @@ function ToolContent({
           the intended use.
         </Txt>
       </Accordion>
+      {/* S-055: a saved tool shows in Today's favorites strip and Library's Favorites, like library pages. */}
+      <Private fallback={null}>
+        <AsyncButton
+          subtle
+          title={
+            p.favorites.includes(tool.id)
+              ? "★ Remove favorite"
+              : "☆ Save favorite"
+          }
+          action={() => toggleFavorite(tool.id)}
+        />
+      </Private>
       <CitationPanel ids={tool.sources} />
     </Screen>
   );

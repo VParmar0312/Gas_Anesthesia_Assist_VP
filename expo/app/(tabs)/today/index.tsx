@@ -47,9 +47,12 @@ import {
 import {
   moreLabel,
   paceSummary,
+  todayFavorites,
   todayView,
   type TodayCase,
 } from "../../../features/today/todayView";
+import { catalog } from "../../../content/catalog";
+import { entryRoute } from "../../../features/Discovery";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTHS = [
@@ -354,6 +357,43 @@ function RepeatLast() {
   );
 }
 
+/**
+ * S-055 (owner feedback run 137): saved favorites at the foot of Today, for quick reference in the room. At most six,
+ * as compact chips named by their titles; the rest stay in Library's Favorites. Nothing shows until something is
+ * saved, so Today's first screen is unchanged.
+ */
+function FavoritesStrip() {
+  const router = useRouter();
+  const { data: p } = useStore(preferencesStore);
+  const { shown, more } = todayFavorites(p.favorites, catalog);
+  if (!shown.length) return null;
+  return (
+    <View style={{ gap: 8 }}>
+      <Txt muted bold size={13}>
+        Favorites
+      </Txt>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+        {shown.map((e) => (
+          <Button
+            key={e.id}
+            subtle
+            title={e.title}
+            onPress={() => router.push(entryRoute(e))}
+          />
+        ))}
+        {more ? (
+          <Button
+            subtle
+            title={`All favorites (${shown.length + more})`}
+            hint="Opens Library, where every saved favorite is listed."
+            onPress={() => router.push("/(tabs)/library")}
+          />
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
 /** W-13: asked once; the answer only changes what comes first and the library's default depth. */
 function UseQuestion() {
   const choose = (use: UseMode) =>
@@ -419,7 +459,8 @@ function SearchBar() {
 /**
  * S-006 (packet 006): Today answers "what is next for me?". The tagline, template shortcuts, the preparation-session
  * card, the tile grid, favorites and recents left Today; each stays within two taps (Log, Plan, OR, Library), listed in
- * the S-006 ledger row.
+ * the S-006 ledger row. S-055 (owner feedback run 137) brings saved favorites back as a strip at the foot, below the
+ * first screen.
  */
 export default function Home() {
   const router = useRouter();
@@ -445,6 +486,9 @@ export default function Home() {
       )}
       <Private fallback={null}>
         <RepeatLast />
+      </Private>
+      <Private fallback={null}>
+        <FavoritesStrip />
       </Private>
       {(error || cases.error) && <Notice error>{error || cases.error}</Notice>}
       <Button

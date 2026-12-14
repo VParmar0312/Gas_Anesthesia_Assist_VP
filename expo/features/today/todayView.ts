@@ -164,3 +164,21 @@ export function moreLabel(more: readonly TodayCase[]): string {
   if (finish) parts.push(`${finish} to finish`);
   return parts.join(" · ");
 }
+
+/** S-055: Today's favorites strip shows at most this many; the rest stay one tap away in Library. */
+export const TODAY_FAVORITES_MAX = 6;
+
+/**
+ * S-055 (owner feedback run 137): the saved favorites Today shows at its foot, in the order they were saved, skipping
+ * ids no longer in the catalog. `more` counts the rest, which Library's Favorites list holds.
+ */
+export function todayFavorites<T extends { id: string }>(
+  favorites: readonly string[],
+  catalog: readonly T[],
+  max = TODAY_FAVORITES_MAX,
+): { shown: T[]; more: number } {
+  const known = favorites
+    .map((id) => catalog.find((e) => e.id === id))
+    .filter((e): e is T => !!e);
+  return { shown: known.slice(0, max), more: Math.max(0, known.length - max) };
+}
