@@ -91,7 +91,11 @@ function deps(over: Partial<FeedDeps> = {}) {
     links: links.kv,
     state: new Store<ScheduleState>(disk.kv, "gas:schedule:v1", emptySchedule, isScheduleState),
     // The fixture stands in for the vendor: https://cal.qgenda.com/... is served by the local server.
-    fetch: (url, init) => fetch(url.replace(/^https:\/\/[^/]+/, base), init),
+    // K-52: the stand-in reports the https address asked for, as the vendor would; the local server itself is http.
+    fetch: async (url, init) => {
+      const r = await fetch(url.replace(/^https:\/\/[^/]+/, base), init);
+      return { ok: r.ok, status: r.status, url, headers: r.headers, text: () => r.text(), body: r.body };
+    },
     now: () => new Date(clock),
     today: () => "2027-01-10",
     tz: "America/New_York",
@@ -313,7 +317,10 @@ test("K-34 review: overlapping refreshes of one feed share one request", async (
 test("K-34 review: a chunked body past the size cap is stopped while it streams", async () => {
   const { d } = deps({
     timeoutMs: 3000,
-    fetch: (url, init) => fetch(url.replace(/^https:\/\/[^/]+/, `${base}/endless`), init),
+    fetch: async (url, init) => {
+      const r = await fetch(url.replace(/^https:\/\/[^/]+/, `${base}/endless`), init);
+      return { ok: r.ok, status: r.status, url, headers: r.headers, text: () => r.text(), body: r.body };
+    },
   });
   const r = await readFeed(LINK, "x", d);
   assert.equal(r.ok, false);
@@ -343,4 +350,25 @@ test("K-34 review: a long host gets a label the store accepts", async () => {
   const meta = await connectFeed(link, r.result, d);
   assert.equal(meta.host, host);
   assert.ok(isScheduleState(d.state.snapshot().data));
+});
+
+test("K-52: a redirect onto plain http is refused and the message names only the first host", async () => {
+  const { d } = deps({
+    fetch: async (url) => ({
+      ok: true,
+      status: 200,
+      url: url.replace(/^https:/, "http:"),
+      headers: { get: () => null },
+      text: async () => "BEGIN:VCALENDAR\r\nEND:VCALENDAR",
+    }),
+  });
+  const r = await readFeed(LINK, "feed-1", d);
+  assert.equal(r.ok, false);
+  if (!r.ok) {
+    assert.match(r.message, /^cal\.qgenda\.com sent the calendar to an insecure address/);
+    assert.doesNotMatch(r.message, new RegExp(TOKEN));
+  }
+  // an https redirect to another host is followed (calendar services use them)
+  const ok = await readFeed(LINK, "feed-1", deps({ fetch: async () => ({ ok: true, status: 200, url: "https://cdn.example.org/x.ics", headers: { get: () => null }, text: async () => "BEGIN:VCALENDAR\r\nEND:VCALENDAR" }) }).d);
+  assert.equal(ok.ok, true);
 });

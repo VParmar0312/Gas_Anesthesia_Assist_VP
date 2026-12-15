@@ -73,6 +73,15 @@ line; now 0). S-042 (75622f9): Capture names an unreadable case, board or log st
 notices 10 → 14 routes). S-032 (08c215f): the line audit opens closed sections (13,077 → 13,532 of 13,540 measured; the
 8 left are named and expected). Review of the three: the case page's section Next line now makes the same do-first
 choice; the line audit goes back if a click leaves the page. TestFlight checks 322, 323. Checks: 1,325 tests.
+The owner allowed subagents (15 Dec). E-06g (bd09bc1): a caudal is read as Epidural (ACGME-RULES §4 convention; plan
+golden anesthesia 49 → 51). K-42 (7e0c270): built by a worktree subagent, reviewed and merged with an RDATE cap;
+Outlook VTIMEZONE zones and WKST. A read-only subagent review of the calendar feature found a token leak through
+feedHost, raw UIDs and titles in shift ids, names in titles, refresh races and an unenforced size cap (rows K-48 to
+K-52). K-51 (2ab5a2a): built by a worktree subagent, each fix with a test that failed before. K-48, K-49, K-50
+(ebc097c): host name only, order-based ids, names dropped from titles (0 of 11 synthetic names kept; the first rule
+over-stripped two existing titles and was narrowed). K-52: a redirect onto http is refused. Review of these: K-42 and
+K-51 were read in full before merging; E-06g checked against direction words, negation and hedges. A third subagent
+(S-028 labels) stopped on the usage limit and left nothing. Checks: 1,348 tests.
 
 ### Run 138 • 14 December 2026 UTC • Claude
 

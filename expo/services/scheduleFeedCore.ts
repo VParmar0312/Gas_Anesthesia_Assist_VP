@@ -36,6 +36,8 @@ export type FeedDeps = {
   ) => Promise<{
     ok: boolean;
     status: number;
+    /** The final URL after redirects, where the runtime reports it. */
+    url?: string;
     headers: { get(name: string): string | null };
     text(): Promise<string>;
     /** Read as a stream where the runtime offers one, so the size cap holds while reading. */
@@ -112,6 +114,13 @@ export async function readFeed(
       signal: abort.signal,
       headers: { Accept: "text/calendar" },
     });
+    // K-52: redirects are followed (calendar services use them), but never onto plain http, where the reply could be
+    // read or changed on the network. The message names only the first host.
+    if (res.url && !/^https:\/\//i.test(res.url))
+      return {
+        ok: false,
+        message: `${host} sent the calendar to an insecure address, so it was not read.`,
+      };
     if (!res.ok)
       return {
         ok: false,
