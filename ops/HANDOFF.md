@@ -281,6 +281,9 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
 
 ## 6. Lessons learned
 
+- Run 139. In a worktree, never symlink `expo/node_modules` to the main checkout: `expo export` then builds the main
+  checkout's `app/` (expo-router resolves the root through the link), so browser checks test a stale bundle. Use a
+  hard-link copy (`cp -al`), and re-gate every merged worktree commit in the main tree before pushing.
 - Run 139. Agents share the scratchpad path: keep the gate script in its own folder, read-only, and tell agents to
   write scratch files inside their worktree. Run every audit script at least once per run; shift-audit had been
   failing unnoticed because it was not in the gate.

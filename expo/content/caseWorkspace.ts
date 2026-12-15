@@ -167,6 +167,11 @@ export interface GasCase {
   /** Accepted builds, newest first. Older suggestions may have no recorded version. */
   builds?: BuildRecord[];
   checklist: CaseItem[];
+  /**
+   * S-048: lists (ids from My checklists) whose lines, when edited on this case, also update the list ("Also update
+   * <list>"). Absent means "Only this case" for every list. Ticks never reach a list.
+   */
+  alsoUpdate?: string[];
   status: CaseStatus;
   /** Set when the draft has been saved to the case log (acgmeCaseStore) and when it was filed after read-back. */
   loggedAt?: string;
@@ -373,6 +378,7 @@ export function isGasCases(v: unknown): v is GasCase[] {
         (c.buildPending === undefined || isBuildPending(c.buildPending)) &&
         (c.dismissedSuggestions === undefined ||
           strings(c.dismissedSuggestions)) &&
+        (c.alsoUpdate === undefined || strings(c.alsoUpdate)) &&
         Array.isArray(c.checklist) &&
         c.checklist.every(
           (i: CaseItem) =>

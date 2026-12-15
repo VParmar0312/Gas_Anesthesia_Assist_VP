@@ -3,12 +3,25 @@
  * checklist's own phase names. A section is collapsed to its progress and next item; the first one with something
  * left to tick opens by itself. An item to keep in mind has no checkbox. A suggested item (D-51) shows Accept and
  * Dismiss and cannot be ticked until accepted. Placement is presentation only: the stored items are not changed.
+ * S-048 (packet 029 §3): while editing, a line can also be moved or added in place, and lines from one of My
+ * checklists ask once per case, in one line, "Only this case" or "Also update <list>" (content/caseListEdits.ts).
+ * Ticks always belong to the case.
  */
 import React, { useState } from "react";
 import { Pressable, View } from "react-native";
 import type { CaseView } from "./case/caseView";
 import { Button, Choice, Field, Notice, Txt, useTheme } from "../components/ui";
-import { preferencesStore, useStore } from "../services/data";
+import { myChecklistStore, preferencesStore, useStore } from "../services/data";
+import {
+  alsoUpdateLabel,
+  applyCaseEdit,
+  listIdOf,
+  ONLY_THIS_CASE,
+  setAlsoUpdate,
+  updatesList,
+  type CaseEdit,
+} from "../content/caseListEdits";
+import type { MyChecklist } from "../content/myChecklists";
 import {
   ChecklistSection,
   SwipeRow,
@@ -44,7 +57,6 @@ import {
 } from "../content/caseSections";
 import {
   acceptCaseItem,
-  editCaseItem,
   removeCaseItem,
   restoreCaseItem,
   toggleCaseItem,
@@ -110,38 +122,83 @@ export function CaseSections({
   const [removed, setRemoved] = useState<{
     item: CaseItem;
     index: number;
+    /** S-048: the list as it was, when "Also update" took the line out of it too. */
+    list?: MyChecklist;
   } | null>(null);
   const [said, setSaid] = useState("");
+  const [adding, setAdding] = useState("");
+  const { data: lists } = useStore(myChecklistStore);
   const staff = [c.draft.attending].filter((x) => x.trim());
   const startEdit = (k: number) => {
     setEditing(k);
     setDraftText(c.checklist[k]?.text ?? "");
     setSaid("");
   };
-  const saveEdit = (k: number) => {
-    const r = editCaseItem(c, k, draftText, staff, new Date());
-    setEditing(null);
+  /**
+   * S-048: one edit on the case, and on the list the line came from when this case is set to "Also update" it.
+   * Returns false when nothing changed.
+   */
+  const run = (edit: CaseEdit, nothing: string): boolean => {
+    const now = new Date();
+    const r = applyCaseEdit(c, lists, edit, staff, now);
     if (!r.changed) {
-      setSaid(
-        "Nothing changed: the text was empty, the same, or already on the list.",
-      );
-      return;
+      setSaid(nothing);
+      return false;
     }
-    setSaid(
+    const parts = [
       r.removed.length
         ? `Saved. Removed before saving: ${describeFindings(r.removed)}.`
         : "",
+      r.listUpdated ? `Also updated “${r.listUpdated}”.` : "",
+      r.listMissed
+        ? `“${r.listMissed}” no longer has that line as it was; only this case changed.`
+        : "",
+    ];
+    setSaid(parts.filter(Boolean).join(" "));
+    void save(() => r.case);
+    if (r.lists !== lists) {
+      const changed = r.lists.filter((l, k) => l !== lists[k]);
+      void myChecklistStore.update((v) =>
+        v.map((l) => changed.find((x) => x.id === l.id) ?? l),
+      );
+    }
+    return true;
+  };
+  const saveEdit = (k: number) => {
+    setEditing(null);
+    run(
+      { kind: "edit", index: k, text: draftText },
+      "Nothing changed: the text was empty, the same, or already on the list.",
     );
-    void save((x) => editCaseItem(x, k, draftText, staff, new Date()).case);
   };
   const remove = (k: number) => {
     const item = c.checklist[k];
     if (!item) return;
     setEditing(null);
-    setSaid("");
-    setRemoved({ item, index: k });
-    void save((x) => removeCaseItem(x, k, new Date()));
+    const id = listIdOf(item);
+    const list =
+      id && updatesList(c, id) ? lists.find((l) => l.id === id) : undefined;
+    if (run({ kind: "remove", index: k }, ""))
+      setRemoved({ item, index: k, list });
   };
+  /** S-048: a new line in place, after the last line drawn in the section. */
+  const addLine = (after: number) => {
+    if (
+      run(
+        { kind: "add", after, text: adding },
+        "Nothing added: the line was empty or already on the list.",
+      )
+    )
+      setAdding("");
+  };
+  const move = (k: number, w: number | undefined) => {
+    if (w === undefined) return;
+    setEditing(null);
+    run({ kind: "move", index: k, with: w }, "");
+  };
+  // S-048: the lists whose lines are on the case, asked about once per case while editing.
+  const listsIn = (items: { k: number }[]) =>
+    lists.filter((l) => items.some((i) => listIdOf(c.checklist[i.k]) === l.id));
   return (
     <>
       {removed ? (
@@ -155,6 +212,12 @@ export function CaseSections({
             const r = removed;
             setRemoved(null);
             void save((x) => restoreCaseItem(x, r.item, r.index, new Date()));
+            // S-048: the list it was also taken out of gets its line back.
+            const prev = r.list;
+            if (prev)
+              void myChecklistStore.update((v) =>
+                v.map((l) => (l.id === prev.id ? prev : l)),
+              );
           }}
         />
       ) : null}
@@ -185,9 +248,29 @@ export function CaseSections({
             }
             onPress={() => {
               setEditing(null);
+              setAdding("");
               setEditingList(editingList === g.section ? null : g.section);
             }}
           />
+          {editingList === g.section
+            ? listsIn(g.items).map((l) => (
+                <Choice
+                  key={l.id}
+                  label={`Edits to lines from “${l.title}”`}
+                  options={[ONLY_THIS_CASE, alsoUpdateLabel(l.title)]}
+                  value={
+                    updatesList(c, l.id)
+                      ? alsoUpdateLabel(l.title)
+                      : ONLY_THIS_CASE
+                  }
+                  onChange={(v) =>
+                    void save((x) =>
+                      setAlsoUpdate(x, l.id, v !== ONLY_THIS_CASE, new Date()),
+                    )
+                  }
+                />
+              ))
+            : null}
           {g.items.map((it, n) => {
             // E-14: why the items below are here, printed once per run of items that share it.
             const basis = itemBasis(c, it);
@@ -246,7 +329,9 @@ export function CaseSections({
                   </View>
                 ) : editingList === g.section &&
                   it.provenance !== "suggested" ? (
-                  <View style={{ flexDirection: "row", gap: 8 }}>
+                  <View
+                    style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}
+                  >
                     <Button
                       subtle
                       title="Edit"
@@ -260,11 +345,41 @@ export function CaseSections({
                       label={`Delete “${it.text.slice(0, 40)}”`}
                       onPress={() => remove(it.k)}
                     />
+                    <Button
+                      subtle
+                      title="Move up"
+                      label={`Move up: ${it.text.slice(0, 40)}`}
+                      disabled={n === 0}
+                      onPress={() => move(it.k, g.items[n - 1]?.k)}
+                    />
+                    <Button
+                      subtle
+                      title="Move down"
+                      label={`Move down: ${it.text.slice(0, 40)}`}
+                      disabled={n === g.items.length - 1}
+                      onPress={() => move(it.k, g.items[n + 1]?.k)}
+                    />
                   </View>
                 ) : null}
               </React.Fragment>
             );
           })}
+          {editingList === g.section && g.items.length ? (
+            <View style={{ gap: 8 }}>
+              <Field
+                label={`Add to ${g.title}`}
+                value={adding}
+                onChange={setAdding}
+                onSubmit={() => addLine(g.items[g.items.length - 1].k)}
+              />
+              <Button
+                subtle
+                title="Add line"
+                label={`Add line: ${g.title}`}
+                onPress={() => addLine(g.items[g.items.length - 1].k)}
+              />
+            </View>
+          ) : null}
         </ChecklistSection>
       ))}
       {c.checklist.length ? (
