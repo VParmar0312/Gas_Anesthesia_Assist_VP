@@ -121,6 +121,15 @@ test("E-33e: every failure ends on the rules, with a reason", async () => {
       "day-limit",
       "2026-12-12",
     ],
+    [
+      answering(429, {
+        error: "daily request limit reached",
+        scope: "requests",
+        resumes: "2026-12-16",
+      }),
+      "request-limit",
+      "2026-12-16",
+    ],
     [answering(422, { error: "identifiers found" }), "refused", undefined],
     [answering(400, { error: "bad staff list" }), "refused", undefined],
     [answering(503, { error: "meter unavailable" }), "server", undefined],
@@ -168,7 +177,22 @@ test("E-33e: the notes say why there are no suggestions, without naming a model"
   const day = outcomeNote({ kind: "rules", reason: "day-limit" }) ?? "";
   assert.match(day, /rest of today/);
   assert.doesNotMatch(day, /month/);
-  for (const r of ["budget", "day-limit", "signed-out", "refused"] as const)
+  // C-14: the resident's own cap on calls per day reads as a pause until tomorrow, not as a budget or a fault.
+  assert.equal(
+    outcomeNote({
+      kind: "rules",
+      reason: "request-limit",
+      resumes: "2026-12-16",
+    }),
+    "Suggestions paused until tomorrow; everything on the phone still works.",
+  );
+  for (const r of [
+    "budget",
+    "day-limit",
+    "request-limit",
+    "signed-out",
+    "refused",
+  ] as const)
     assert.doesNotMatch(
       outcomeNote({ kind: "rules", reason: r }) ?? "",
       /claude|haiku|sonnet|anthropic|model/i,

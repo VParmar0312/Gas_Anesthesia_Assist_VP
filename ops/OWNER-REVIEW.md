@@ -122,6 +122,14 @@ on gas-dev (never on gas-prod) so `npm run eval:ai` keeps working (default); (b)
 signed-in synthetic resident (metered). If nothing is decided: (a) is written in the deploy notes; until the redeploy,
 gas-dev still runs the old function (v7), which accepts the header without the switch. Residents are not affected.
 
+**GAS2-C14-1: deploy the request cap to gas-dev.** Where: row C-14,
+`supabase/migrations/20261215100000_ai_hold_request_cap.sql`, `supabase/functions/case-build/index.ts`. Steps, none
+done: apply the migration on gas-dev, redeploy `case-build` (JWT verification off), optionally set the secret
+`GAS_DAILY_REQUEST_CAP`. Choices: (a) keep the cap at 60 calls per resident per UTC day (default; ADR-005 gives no
+number, 60 is a heavy month of cases); (b) name another number. If nothing is decided: (a), and the next session with
+the Supabase tools allowed on gas-dev applies it there only; gas-prod waits for your word. The old six-argument
+`ai_hold` stays until a later migration drops it.
+
 **GAS2-C28-1: residents are asked once more before AI suggestions (consent version 3).** Where: row C-28,
 expo/content/aiConsent.ts. The consent said the server keeps "only the request time, model, size and cost"; each
 usage row also stores the account id (for the monthly limit), so the sentence now says so, and the version moved 2 → 3,

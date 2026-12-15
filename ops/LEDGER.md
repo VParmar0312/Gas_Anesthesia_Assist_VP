@@ -14,7 +14,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | A. Adopt the studio kit | 7 | 7 | Complete |
 | 0. Plan (research and specification) | 8 | 8 | Complete |
 | B. Baseline, design system and UI/UX | 74 | 95 | In progress; 1 blocked |
-| C. Accounts, sync and backend | 13 | 42 | In progress; 1 blocked |
+| C. Accounts, sync and backend | 14 | 42 | In progress; 1 blocked |
 | D. Case log and ACGME filing | 68 | 75 | In progress; 1 blocked |
 | E. Paste-to-plan | 52 | 70 | In progress; 2 blocked |
 | F. Shared attending knowledge base | 0 | 14 | Not started |
@@ -359,7 +359,7 @@ now belong; `python3 scripts/finish_line.py` counts them.
 | C-11 End-to-end encrypted vault for the private log | todo |  | [D-59: Moved to 2.x: sync foundation, packets 025 and 026] Key wrap, recovery key, new-device restore; server holds ciphertext only (test) |
 | C-12 De-identified copy sync, on by default | todo |  | [D-59: Moved to 2.x: sync foundation, packets 025 and 026] D-04; one switch turns it off and purges the server copy (test) |
 | C-13 Offline-first verification | todo |  | [D-59: Moved to 2.x: sync foundation, packets 025 and 026] Airplane mode: every clinical feature works; LLM parts queue |
-| C-14 LLM proxy | todo |  | [D-59: 2.0 finish line: verify against the code first; close with evidence where already built] Server-side de-identification recheck, size and rate limits, schema validation Audit run 139: partly built (de-identification recheck, size, input and output schema, dollar ceilings). Missing: per-user daily request cap (ADR-005 §4); size checked after req.text() in UTF-16 chars, not bytes. |
+| C-14 LLM proxy | done | commit after 2bbc663 (worktree a108391); supabase/migrations/20261215100000_ai_hold_request_cap.sql; supabase/functions/_shared/body.ts; tests/request-cap.test.ts (6), tests/body-limit.test.ts (5); pg-migration-check check 6 | [D-59: 2.0 finish line: verify against the code first; close with evidence where already built] Server-side de-identification recheck, size and rate limits, schema validation Audit run 139: partly built (de-identification recheck, size, input and output schema, dollar ceilings). Missing: per-user daily request cap (ADR-005 §4); size checked after req.text() in UTF-16 chars, not bytes. Before: no per-user request cap; body size checked after req.text() in UTF-16 chars. After: 60 calls per resident per UTC day in ai_hold under the advisory lock (10 concurrent holds vs cap 4 with 1 used: exactly 3 pass), 413 over 40,000 bytes before buffering. Tests 1,430 -> 1,441. Not deployed: GAS2-C14-1. |
 | C-15 Proxy never logs request bodies | todo |  | [D-59: 2.0 finish line: verify against the code first; close with evidence where already built] Evidence: platform log settings plus a test request Audit run 139: no logging in supabase/functions and a test asserts it (case-build-server.test.ts:119); evidence still needs the platform log settings and one live request (owner/deploy). |
 | C-16 LLM provider and retention recorded | done | expo/content/aiConsent.ts PROVIDER_FACTS (retention: zero data retention, verifiedOn 2026-12-09); D-57 | D-16, D-21: models and ceilings recorded in ADR-005; retention setting waits on GAS2-20 (zero-data-retention request) Owner: Anthropic confirmed zero data retention for the organization (9 Dec 2026) |
 | C-17 Field-map health signal and daily alert | todo |  | [D-59: Moved to 2.x: sync foundation, packets 025 and 026] ADR-001 §5; structure hashes only |

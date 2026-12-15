@@ -6,12 +6,14 @@
  * Fails closed: no token, a token Supabase does not recognise, or a meter that cannot be read all stop the call before
  * any model is reached. L-29: the last step before the model is a hold (public.ai_hold), which re-checks both ceilings
  * and writes a row at the call's worst case in one locked transaction, so calls in flight cannot pass a ceiling
- * together; the row is corrected to the real cost after the answer.
+ * together; the row is corrected to the real cost after the answer. C-14: the same hold counts the resident's calls this
+ * UTC day (one ai_usage row each) against a request cap, so a runaway client stops even while each call is cheap.
  */
 import {
   BUDGET,
   costOf,
   DAILY_CEILING_USD,
+  DAILY_REQUEST_CAP,
   dayDecision,
   meterDecision,
   nextDay,
@@ -42,8 +44,9 @@ export type ChargeDeps = {
   /** Today's spend in dollars across every account (public.ai_day_spend_all, server key only; L-25). */
   spentToday(): Promise<number>;
   /**
-   * public.ai_hold with the server's secret key: under one lock, checks this month's spend for the user and today's for
-   * everyone (holds in flight included) and, when both fit, writes a row at the worst case and returns its id.
+   * public.ai_hold with the server's secret key: under one lock, checks the user's calls today against the request cap
+   * (C-14), this month's spend for the user and today's for everyone (holds in flight included) and, when all fit,
+   * writes a row at the worst case and returns its id.
    */
   hold(args: {
     userId: string;
@@ -52,9 +55,10 @@ export type ChargeDeps = {
     worstUsd: number;
     monthCeilingUsd: number;
     dayCeilingUsd: number;
+    dayRequestCap: number;
   }): Promise<{
     allowed: boolean;
-    scope: "month" | "day" | null;
+    scope: "requests" | "month" | "day" | null;
     monthSpentUsd: number;
     holdId: number | null;
   }>;
@@ -158,8 +162,9 @@ const meterDown: Refusal = {
 };
 
 /**
- * Step 3 (L-29): hold the worst case, atomically with both ceilings. The checks in step 2 refuse early and cheaply;
- * this one is the one that holds when calls arrive together. Refusals read as step 2's; anything unreadable fails
+ * Step 3 (L-29): hold the worst case, atomically with both ceilings and (C-14) the resident's request cap for this UTC
+ * day. The checks in step 2 refuse early and cheaply; this one is the one that holds when calls arrive together.
+ * Refusals read as step 2's, and a reached request cap answers 429 with scope "requests"; anything unreadable fails
  * closed.
  */
 export async function hold(
@@ -170,6 +175,7 @@ export async function hold(
   worstUsd: number,
   now: Date,
   dailyCeilingUsd: number = DAILY_CEILING_USD,
+  dailyRequestCap: number = DAILY_REQUEST_CAP,
 ): Promise<{ ok: true; holdId: number; spentUsd: number } | Refusal> {
   let h: Awaited<ReturnType<ChargeDeps["hold"]>>;
   try {
@@ -180,6 +186,7 @@ export async function hold(
       worstUsd,
       monthCeilingUsd: BUDGET.ceilingUsd,
       dayCeilingUsd: dailyCeilingUsd,
+      dayRequestCap: dailyRequestCap,
     });
   } catch {
     return meterDown;
@@ -187,6 +194,16 @@ export async function hold(
   const spent = Number(h?.monthSpentUsd);
   if (!h || !Number.isFinite(spent)) return meterDown;
   if (!h.allowed) {
+    if (h.scope === "requests")
+      return {
+        ok: false,
+        status: 429,
+        body: {
+          error: "daily request limit reached",
+          scope: "requests",
+          resumes: nextDay(now),
+        },
+      };
     if (h.scope === "day")
       return {
         ok: false,

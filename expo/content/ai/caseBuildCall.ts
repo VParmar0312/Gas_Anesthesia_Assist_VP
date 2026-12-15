@@ -42,11 +42,12 @@ export type BuildOutcome =
         | "signed-out"
         | "budget"
         | "day-limit"
+        | "request-limit"
         | "offline"
         | "server"
         | "refused"
         | "unreadable";
-      /** For "budget" and "day-limit": the first day the builder works again (YYYY-MM-DD). */
+      /** For "budget", "day-limit" and "request-limit": the first day the builder works again (YYYY-MM-DD). */
       resumes?: string;
     };
 
@@ -98,11 +99,17 @@ export async function runCaseBuild(
   const b = rec(res.body);
   if (res.status === 0) return { kind: "rules", reason: "offline" };
   if (res.status === 401) return { kind: "rules", reason: "signed-out" };
-  // 429 is the resident's monthly ceiling (D-21), or with scope "day" the ceiling on all of Gas's spend today (L-25).
+  // 429 is the resident's monthly ceiling (D-21), or with scope "day" the ceiling on all of Gas's spend today (L-25),
+  // or with scope "requests" the resident's own cap on calls per UTC day (C-14).
   if (res.status === 429)
     return {
       kind: "rules",
-      reason: b.scope === "day" ? "day-limit" : "budget",
+      reason:
+        b.scope === "requests"
+          ? "request-limit"
+          : b.scope === "day"
+            ? "day-limit"
+            : "budget",
       ...(typeof b.resumes === "string" && /^\d{4}-\d{2}-\d{2}$/.test(b.resumes)
         ? { resumes: b.resumes }
         : {}),
@@ -169,6 +176,8 @@ export function outcomeNote(o: BuildOutcome): string | null {
     }
     case "day-limit":
       return "Suggestions from the plan are paused for the rest of today (UTC) for everyone using Gas; they resume tomorrow. Everything on the phone still works.";
+    case "request-limit":
+      return "Suggestions paused until tomorrow; everything on the phone still works.";
     case "signed-out":
       return "Sign in again (Preferences → Account) for suggestions from the plan.";
     case "refused":

@@ -23,6 +23,21 @@ export function dailyCeiling(envValue: string | undefined | null): number {
   return envValue && Number.isFinite(n) && n > 0 ? n : DAILY_CEILING_USD;
 }
 
+/**
+ * C-14 (ADR-005 §4, "a daily request cap stops a runaway client"): the most metered model calls one resident may make
+ * per UTC day, counted in public.ai_usage by public.ai_hold under the same lock as the dollar ceilings. ADR-005 gives no
+ * number; 60 is twice a typical resident's whole month of cases (about 30, ADR-003 §1) and the size of a heavy month
+ * (60), so a real day never meets it while a looping client stops within minutes. The function reads
+ * GAS_DAILY_REQUEST_CAP; this default applies when it is unset or not a positive whole number.
+ */
+export const DAILY_REQUEST_CAP = 60;
+
+/** The per-resident request cap from the environment value, or the default. */
+export function dailyRequestCap(envValue: string | undefined | null): number {
+  const n = Number(envValue);
+  return envValue && Number.isSafeInteger(n) && n > 0 ? n : DAILY_REQUEST_CAP;
+}
+
 /** Start of the current day, UTC, as an ISO timestamp (the all-accounts spend query's lower bound). */
 export function dayStart(now: Date): string {
   return new Date(

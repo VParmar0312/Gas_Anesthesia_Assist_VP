@@ -11,7 +11,8 @@
  *
  * Secrets (Supabase dashboard, Edge Functions > Secrets): ANTHROPIC_API_KEY (this project's workspace key),
  * GAS_ALLOW_EVAL_TOKEN and GAS_EVAL_TOKEN (gas-dev only; gas-prod must never set either), GAS_DAILY_CEILING_USD
- * (optional: the whole project's model spend per UTC day, default $10, L-25).
+ * (optional: the whole project's model spend per UTC day, default $10, L-25), GAS_DAILY_REQUEST_CAP (optional: model
+ * calls per resident per UTC day, default 60, C-14).
  * SUPABASE_URL and the project's keys are Supabase's own defaults. Deployed with JWT verification off, because this file
  * verifies the token itself. Request and response bodies are never logged.
  */
@@ -24,7 +25,8 @@ import {
   callerKind,
   checkInput,
 } from "../_shared/request.ts";
-import { dailyCeiling } from "../_shared/meter.ts";
+import { dailyCeiling, dailyRequestCap } from "../_shared/meter.ts";
+import { MAX_BODY_BYTES, readCapped } from "../_shared/body.ts";
 import {
   type ChargeDeps,
   hold,
@@ -101,13 +103,21 @@ const deps: ChargeDeps = {
       p_worst: a.worstUsd,
       p_month_ceiling: a.monthCeilingUsd,
       p_day_ceiling: a.dayCeilingUsd,
+      p_day_requests: a.dayRequestCap,
     });
     if (error) throw new Error(error.code ?? "rpc failed");
     const r = Array.isArray(data) ? data[0] : data;
     if (!r) throw new Error("no hold");
     return {
       allowed: r.allowed === true,
-      scope: r.scope === "day" ? "day" : r.scope === "month" ? "month" : null,
+      scope:
+        r.scope === "requests"
+          ? "requests"
+          : r.scope === "day"
+            ? "day"
+            : r.scope === "month"
+              ? "month"
+              : null,
       monthSpentUsd: Number(r.month_spent),
       holdId: r.hold_id === null ? null : Number(r.hold_id),
     };
@@ -150,7 +160,11 @@ Deno.serve(async (req: Request) => {
     caller = { userId: who.userId, jwt: who.jwt };
   }
 
-  const raw = await req.text();
+  // C-14: a declared or streamed size over MAX_BODY_BYTES is refused before the body is buffered; then the old
+  // character limit still applies to the decoded text.
+  const read = await readCapped(req, MAX_BODY_BYTES);
+  if (!read.ok) return json({ error: read.error }, read.status);
+  const raw = read.text;
   if (raw.length > MAX_BODY) return json({ error: "body too large" }, 413);
   let body: unknown;
   try {
@@ -171,7 +185,8 @@ Deno.serve(async (req: Request) => {
     const dayCap = dailyCeiling(Deno.env.get("GAS_DAILY_CEILING_USD"));
     const r = await reserve(deps, caller.jwt, price, inputChars, d.maxTokens, new Date(), dayCap);
     if (!r.ok) return json(r.body, r.status);
-    const h = await hold(deps, caller.userId, "case-build", model, r.worstUsd, new Date(), dayCap);
+    const requestCap = dailyRequestCap(Deno.env.get("GAS_DAILY_REQUEST_CAP"));
+    const h = await hold(deps, caller.userId, "case-build", model, r.worstUsd, new Date(), dayCap, requestCap);
     if (!h.ok) return json(h.body, h.status);
     spentBefore = h.spentUsd;
     holdId = h.holdId;

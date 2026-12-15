@@ -416,8 +416,10 @@ test("C-22b: the Edge Function asks for a resident before it reads the body, and
     assert.ok(i >= 0, s);
     return i;
   };
-  assert.ok(at("identify(deps") < at("await req.text()"));
-  assert.ok(at("await req.text()") < at("reserve(deps"));
+  // C-14: the body is read through the byte-capped reader (supabase/functions/_shared/body.ts), not req.text().
+  assert.ok(at("identify(deps") < at("await readCapped(req"));
+  assert.ok(at("await readCapped(req") < at("reserve(deps"));
+  assert.equal(src.includes("req.text()"), false);
   assert.ok(at("reserve(deps") < at("hold(deps"));
   assert.ok(at("hold(deps") < at("client.messages.create"));
   assert.ok(at("client.messages.create") < at("deps.settle(holdId, row)"));

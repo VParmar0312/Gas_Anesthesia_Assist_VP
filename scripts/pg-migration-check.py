@@ -13,6 +13,8 @@ Checks, all with synthetic ids:
   3. Residents (authenticated) and anon cannot run ai_hold or ai_day_spend_all, or write ai_usage.
   4. service_role may correct a hold's tokens and cost, not its user.
   5. profiles.updated_at is set by the server on update and cannot be written by the resident.
+  6. C-14: the request-cap ai_hold lets ten concurrent calls pass only up to the cap, counts per resident and per UTC
+     day, and is closed to residents and anon.
 """
 import os
 import shutil
@@ -26,6 +28,8 @@ MIGRATIONS = os.path.join("supabase", "migrations")
 PORT = "54329"
 USER_A = "00000000-0000-4000-8000-00000000a001"
 USER_B = "00000000-0000-4000-8000-00000000b002"
+USER_C = "00000000-0000-4000-8000-00000000c003"
+USER_D = "00000000-0000-4000-8000-00000000d004"
 
 # The parts of Supabase the migrations rely on: its three API roles, auth.users and auth.uid().
 SUPABASE_STUB = """
@@ -141,6 +145,40 @@ def main() -> int:
         r = psql(f"{claims} update public.profiles set role = 'pd' where id = '{USER_A}';", check=False)
         expect("5c. a resident cannot change their role", r.returncode != 0 and "permission denied" in r.stderr,
                r.stderr.strip()[:80])
+
+        # 6. C-14: the per-resident daily request cap. USER_C has one call from just before today (UTC) and one from
+        # today; with a cap of 4, ten concurrent holds leave exactly 3 more through. Ceilings are high so only the cap
+        # decides.
+        psql(f"insert into auth.users values ('{USER_C}'), ('{USER_D}');")
+        psql(f"insert into public.ai_usage (user_id, task, model, cost_usd, created_at) values "
+             f"('{USER_C}', 'seed', 'm', 0.01, "
+             f"date_trunc('day', now() at time zone 'utc') at time zone 'utc' - interval '1 second'), "
+             f"('{USER_C}', 'seed', 'm', 0.01, now());")
+        cap = (f"begin; set local role service_role; "
+               f"select allowed from public.ai_hold('{USER_C}', 'case-build', 'm', 0.01, 1000, 1000, 4); "
+               f"select pg_sleep(0.3); commit;")
+        with ThreadPoolExecutor(max_workers=10) as ex:
+            outs = list(ex.map(lambda _: psql(cap).stdout, range(10)))
+        allowed = sum(1 for o in outs if o.splitlines() and o.splitlines()[0] == "t")
+        today = psql(f"select count(*) from public.ai_usage where user_id = '{USER_C}' and created_at >= "
+                     f"date_trunc('day', now() at time zone 'utc') at time zone 'utc';").stdout.strip()
+        expect("6. ten concurrent holds against a cap of 4 with 1 call today: 3 allowed, 4 rows today",
+               allowed == 3 and today == "4", f"{allowed} allowed, {today} today")
+        r = psql(f"set role service_role; select allowed, scope, hold_id is null "
+                 f"from public.ai_hold('{USER_C}', 'x', 'm', 0.01, 1000, 1000, 4);")
+        expect("6b. the refusal names requests and writes no row", r.stdout.strip().splitlines()[-1] == "f|requests|t",
+               r.stdout.strip())
+        r = psql(f"set role service_role; select allowed from public.ai_hold('{USER_D}', 'x', 'm', 0.01, 1000, 1000, 4);")
+        expect("6c. another resident is not counted against USER_C's cap", r.stdout.strip().splitlines()[-1] == "t",
+               r.stdout.strip())
+        r = psql(f"set role service_role; select allowed from public.ai_hold('{USER_D}', 'x', 'm', 0.01, 1000, 1000, 0);",
+                 check=False)
+        expect("6d. a cap below 1 is refused as a bad argument", r.returncode != 0 and "bad arguments" in r.stderr,
+               r.stderr.strip()[:80])
+        for role in ("authenticated", "anon"):
+            r = psql(f"set role {role}; select * from public.ai_hold('{USER_C}', 'x', 'm', 0, 15, 15, 60);", check=False)
+            expect(f"6e. {role} refused: request-cap ai_hold", r.returncode != 0 and "permission denied" in r.stderr,
+                   r.stderr.strip()[:80])
     finally:
         run([f"{BIN}/pg_ctl", "-D", data, "-m", "immediate", "stop"])
         shutil.rmtree(tmp, ignore_errors=True)
