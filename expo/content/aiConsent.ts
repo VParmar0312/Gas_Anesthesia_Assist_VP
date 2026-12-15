@@ -36,8 +36,10 @@ export const PROVIDER_FACTS = {
   verifiedOn: "2026-12-09",
 };
 
+// C-28: the server's ai_usage row carries the account id (supabase/migrations/20261209190000_profiles_ai_usage.sql), so the
+// disclosure says so; version 3 of each feature that uses this text asks again.
 const SERVER =
-  "Gas's server passes it to Anthropic's Claude API and keeps no copy of the text: only the request time, model, size and cost. Anthropic keeps no copy either (zero data retention).";
+  "Gas's server passes it to Anthropic's Claude API and keeps no copy of the text: only a record, under your account, of the request time, model, size and cost, for the monthly limit. Anthropic keeps no copy either (zero data retention).";
 
 export const AI_FEATURES: AiFeature[] = [
   {
@@ -47,7 +49,7 @@ export const AI_FEATURES: AiFeature[] = [
       "The plan text after the identifier check, as you accepted it on the review screen. Never the original text, your name or any record number.",
     to: `${SERVER} Claude fills the case-log fields, the checklist and the questions for anything missing.`,
     kept: "The filled fields stay on this phone until you log the case.",
-    version: 2,
+    version: 3,
     live: true,
     rows: ["E-06b", "E-12", "E-13"],
   },
@@ -58,7 +60,7 @@ export const AI_FEATURES: AiFeature[] = [
       "The transcript of what you dictated, after the identifier check and your review. The audio is transcribed on this phone and never sent.",
     to: `${SERVER} Claude turns the transcript into a structured plan.`,
     kept: "The structured plan stays on this phone.",
-    version: 2,
+    version: 3,
     live: true,
     rows: ["E-06a"],
   },
@@ -69,7 +71,7 @@ export const AI_FEATURES: AiFeature[] = [
       "The attending's name you chose and the preference wording from your plan, after the identifier check.",
     to: `${SERVER} Claude suggests changes to that attending's preference page; you confirm before anything is shared.`,
     kept: "Only the preferences you confirm are kept, on this phone and in your program's shared copy.",
-    version: 2,
+    version: 3,
     live: false,
     rows: ["F-09a"],
   },

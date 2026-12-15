@@ -86,6 +86,19 @@ test("every disclosure says what is sent, where and what is kept, and names its 
   );
 });
 
+test("C-28: the disclosure names the processor and says the usage record is kept under the resident's account", () => {
+  for (const f of AI_FEATURES.filter((x) => x.id !== "literature")) {
+    assert.match(f.to, /Anthropic/, f.id);
+    assert.match(f.to, /under your account/, f.id);
+    assert.ok(f.version >= 3, `${f.id}: reworded, so consent is asked again`);
+  }
+  // Consent to the wording before C-28 no longer counts.
+  assert.equal(
+    canSend("plan", [{ feature: "plan", version: 2, grantedAt: "2026-12-09T00:00:00Z" }]),
+    false,
+  );
+});
+
 test("stored consents are validated", () => {
   assert.ok(isAiConsents([{ feature: "plan", version: 1, grantedAt: "x" }]));
   assert.ok(!isAiConsents([{ feature: "chat", version: 1, grantedAt: "x" }]));

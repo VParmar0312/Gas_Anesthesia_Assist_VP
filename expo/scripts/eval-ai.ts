@@ -12,6 +12,7 @@
  *
  * The cloud session's proxy adds the gas-dev evaluation token to requests for that host; elsewhere set
  * GAS_EVAL_TOKEN. The function's prompt fingerprint must match this repository or the run stops before scoring.
+ * C-31: the function honours the token only where GAS_ALLOW_EVAL_TOKEN is "true" (gas-dev); elsewhere the run gets 401.
  */
 import { createHash } from "node:crypto";
 import fs from "node:fs";

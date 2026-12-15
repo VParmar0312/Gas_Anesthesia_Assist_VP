@@ -421,9 +421,14 @@ test("C-22b: the Edge Function asks for a resident before it reads the body, and
   assert.ok(at("reserve(deps") < at("hold(deps"));
   assert.ok(at("hold(deps") < at("client.messages.create"));
   assert.ok(at("client.messages.create") < at("deps.settle(holdId, row)"));
-  // The evaluation path is the only unmetered one, and it needs the exact token.
+  // The evaluation path is the only unmetered one, and it needs the exact token (and, C-31, the dev-only switch).
   assert.ok(src.includes('req.headers.get("x-gas-eval-token")'));
-  assert.ok(src.includes("sameToken(evalToken, given)"));
+  assert.ok(
+    readFileSync(join(shared, "request.ts"), "utf8").includes(
+      "sameToken(evalToken, given)",
+    ),
+  );
+  assert.ok(at('Deno.env.get("GAS_ALLOW_EVAL_TOKEN")') < at("identify(deps"));
   // Nothing from the request or the answer is logged.
   assert.equal((src.match(/console\./g) ?? []).length, 0);
   // L-29: a failed correction leaves the hold at the worst case, and the meter the app sees says so.

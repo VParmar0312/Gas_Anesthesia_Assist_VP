@@ -128,3 +128,22 @@ export function sameToken(a: string, b: string): boolean {
     diff |= (x[i] ?? 0) ^ (y[i] ?? 0);
   return diff === 0;
 }
+
+/**
+ * C-31: who may call case-build. A signed-in resident ("user": the caller must then pass identify(), which needs a
+ * valid Supabase access token, and is metered) is the default and the only path on gas-prod. The capped evaluation
+ * (expo/scripts/eval-ai.ts) sends `x-gas-eval-token` instead; that header is honoured only when the project sets
+ * GAS_ALLOW_EVAL_TOKEN to exactly "true" AND GAS_EVAL_TOKEN to the token. Otherwise the header is ignored and the
+ * request needs a resident's token like any other. gas-prod must never set either secret. A wrong token while the path
+ * is on is refused, so a guess never falls through to a different path.
+ */
+export type CallerKind = "user" | "eval" | "refuse";
+
+export function callerKind(
+  allowEval: string | undefined,
+  evalToken: string | undefined,
+  given: string | null,
+): CallerKind {
+  if (allowEval !== "true" || !evalToken || given === null) return "user";
+  return sameToken(evalToken, given) ? "eval" : "refuse";
+}

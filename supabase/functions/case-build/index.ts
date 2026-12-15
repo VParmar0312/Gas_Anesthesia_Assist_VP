@@ -5,11 +5,13 @@
  *
  * Callers (C-22b): a signed-in resident sends their Supabase access token (`Authorization: Bearer …`, which
  * supabase.functions.invoke adds); the call is checked against the monthly budget (D-21) and charged to public.ai_usage.
- * The capped evaluation sends `x-gas-eval-token` instead and is not metered; GAS_EVAL_TOKEN is set on gas-dev only and
- * never on gas-prod (C-31 removes the path before release builds).
+ * The capped evaluation sends `x-gas-eval-token` instead and is not metered. C-31: that header counts only where
+ * GAS_ALLOW_EVAL_TOKEN is exactly "true" and GAS_EVAL_TOKEN is set (gas-dev only); anywhere else it is ignored and the
+ * request needs a resident's token (callerKind in _shared/request.ts). The app never sends the header.
  *
- * Secrets (Supabase dashboard, Edge Functions > Secrets): ANTHROPIC_API_KEY (this project's workspace key), GAS_EVAL_TOKEN
- * (gas-dev only), GAS_DAILY_CEILING_USD (optional: the whole project's model spend per UTC day, default $10, L-25).
+ * Secrets (Supabase dashboard, Edge Functions > Secrets): ANTHROPIC_API_KEY (this project's workspace key),
+ * GAS_ALLOW_EVAL_TOKEN and GAS_EVAL_TOKEN (gas-dev only; gas-prod must never set either), GAS_DAILY_CEILING_USD
+ * (optional: the whole project's model spend per UTC day, default $10, L-25).
  * SUPABASE_URL and the project's keys are Supabase's own defaults. Deployed with JWT verification off, because this file
  * verifies the token itself. Request and response bodies are never logged.
  */
@@ -19,8 +21,8 @@ import data from "../_shared/caseBuild.json" with { type: "json" };
 import {
   buildRequest,
   type CaseBuildData,
+  callerKind,
   checkInput,
-  sameToken,
 } from "../_shared/request.ts";
 import { dailyCeiling } from "../_shared/meter.ts";
 import {
@@ -132,14 +134,15 @@ Deno.serve(async (req: Request) => {
   if (!Deno.env.get("ANTHROPIC_API_KEY"))
     return json({ error: "server not configured" }, 503);
 
-  // Who is calling: the evaluation (gas-dev only, unmetered) or a signed-in resident.
-  const evalToken = Deno.env.get("GAS_EVAL_TOKEN");
-  const given = req.headers.get("x-gas-eval-token");
+  // Who is calling (C-31): a signed-in resident, or the evaluation only where GAS_ALLOW_EVAL_TOKEN is "true" (gas-dev).
+  const kind = callerKind(
+    Deno.env.get("GAS_ALLOW_EVAL_TOKEN"),
+    Deno.env.get("GAS_EVAL_TOKEN"),
+    req.headers.get("x-gas-eval-token"),
+  );
   let caller: { userId: string; jwt: string } | null = null;
-  if (given !== null) {
-    if (!evalToken || !sameToken(evalToken, given))
-      return json({ error: "unauthorized" }, 401);
-  } else {
+  if (kind === "refuse") return json({ error: "unauthorized" }, 401);
+  if (kind === "user") {
     if (!url || !publishable || !admin)
       return json({ error: "server not configured" }, 503);
     const who = await identify(deps, req.headers.get("Authorization"));
