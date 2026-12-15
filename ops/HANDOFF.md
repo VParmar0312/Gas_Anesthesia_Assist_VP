@@ -39,6 +39,14 @@ waits on C-19), K-53 (manual redirects; phone check TestFlight 328). Blocked: S-
 controls). New owner items: GAS2-S041-1, GAS2-C31-1, GAS2-C28-1. New rows: S-034c, S-046a, K-53, C-31a. 682/962;
 2.0 has 112 open rows. 1,430 tests.
 
+**Run 139, third part (Claude, 15 Dec 2026).** Same worktree-agent pattern, each commit re-gated in the main tree.
+Done: C-14 (request cap 60 per resident per UTC day in ai_hold, 40,000-byte body limit; not deployed, GAS2-C14-1),
+S-034c (strip offers only where the board agrees: 13,882 -> 0 unsafe offers over 189,504 synthetic texts), S-046a
+(owned-list entry points, /my-checklists measured), C-08b (stranger review of 2bbc663..374f754: usage rows kept with no
+account link on deletion, migration 20261215120000). In progress: C-08 (Delete account built; waits on GAS2-C08-1 deploy
+and a device check). New rows: S-034d, C-08a, C-08b. New owner items: GAS2-C14-1, GAS2-C08-1. Deploy order on gas-dev:
+20261215100000 then case-build; 20261215120000 then delete-account. 687/965; 1,465 tests.
+
 **Run 135 (Claude).** S-006 (5eaba0d) rebuilt Today: capture bar, hero case card, filing strip, pace and week cards,
 Repeat last (hold logs). Template shortcuts are on the Log tab (press and hold logs), My checklists and Room setup on
 Plan, Airway and Recently opened in Library. Controls 11 and words 66 against 7 and 40: missed, because the budget
@@ -205,13 +213,15 @@ Run the route audits and the stateful case check. Static empty screens miss the 
 
 ## 3. Starting checks (expected 2026-12-15, end of run 139)
 
+`python3 scripts/pg-migration-check.py` (repo root, local PostgreSQL 16): all checks passed, 7 migrations, checks 1-7 (29 ok lines).
+
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1430/1430 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1465/1465 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 17 of 17 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
-node ../scripts/surface-budget.js dist   # exit 0, 14 screens: 5 within budget, 9 over, 0 enforced failures (run 139; /or 18/34/1 with a case, GAS2-S041-1)
+node ../scripts/surface-budget.js dist   # exit 0, 14 screens: 5 within budget, 9 over, 0 enforced failures; 2 reported with no budget (run 139; /or 18/34/1 with a case, GAS2-S041-1)
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
 npm audit                      # 9 moderate in the cloud (npm 11.19.1, Node 24.22.3), 43 on the Mac in run 123 (X-13: record versions and `npm audit --json` on the next Mac run), 0 high, 0 critical (Expo SDK 58, B-06a: css-what via react-native-svg, minimatch via @expo/fingerprint, uuid via @expo/ngrok)
 npm run eval:accuracy          # offline E-24 report. -- --strict exits 1 for four low scores and two evidence gaps
@@ -232,11 +242,11 @@ npm run readability            # W-14: 663 pages, 13540 blocks, 0 over 40 words 
 cd ..
 node scripts/note-check.js expo/dist && node scripts/favorites-check.js expo/dist && node scripts/add-to-case-check.js expo/dist   # S-008 7/7, S-055 6/6, S-054 26/26
 node scripts/section-state-check.js expo/dist   # S-008 rule 2: 7/7
-node scripts/checklists-check.js expo/dist && node scripts/checklist-versions-check.js expo/dist && node scripts/case-list-edits-check.js expo/dist   # S-046 25/25, S-047 18/18, S-048 15/15
+node scripts/checklists-check.js expo/dist && node scripts/checklist-versions-check.js expo/dist && node scripts/case-list-edits-check.js expo/dist   # S-046/S-046a 36/36, S-047 18/18, S-048 15/15
 node scripts/board-staff-check.js expo/dist   # S-034, S-034a, S-034b: 17/17
 node scripts/swipe-check.js expo/dist && node scripts/prefs-entry-check.js expo/dist   # exit 0
 node scripts/review-journeys.js expo/dist   # 17 OK; exits 1 and names the step when a journey stops (S-029; --report-only keeps exit 0 for the review pack)
-python3 scripts/ledger.py summary   # 682 / 962 (run 139)
+python3 scripts/ledger.py summary   # 687 / 965 (run 139)
 python3 scripts/ledger.py check     # exit 0
 python3 -B scripts/test_testflight.py # 8 offline helper tests
 python3 scripts/pg-migration-check.py   # skipped in run 134, no PostgreSQL 16 binaries at /usr/lib/postgresql/16/bin
