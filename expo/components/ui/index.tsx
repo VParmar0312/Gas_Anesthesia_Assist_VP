@@ -723,6 +723,7 @@ export function CitationPanel({ ids }: { ids: string[] }) {
 }
 export function AsyncButton({
   title,
+  label,
   action,
   danger = false,
   subtle = false,
@@ -730,6 +731,8 @@ export function AsyncButton({
   busyTitle = "Saving…",
 }: {
   title: string;
+  /** D-83: the spoken name when several buttons share a title ("Add item to Before"); it starts with the title. */
+  label?: string;
   action: () => Promise<void>;
   danger?: boolean;
   subtle?: boolean;
@@ -748,6 +751,7 @@ export function AsyncButton({
       )}
       <Button
         title={busy ? busyTitle : title}
+        label={busy ? undefined : label}
         danger={danger}
         subtle={subtle}
         disabled={busy || disabled}

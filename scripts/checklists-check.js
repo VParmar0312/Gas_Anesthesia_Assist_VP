@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // S-046: a list you own on the web export at 375x667: create -> tick -> add item -> rename -> reorder -> collapse ->
-// reload -> duplicate -> delete -> Undo. S-046a: the entry points (Plan top row beside the board, Library "Make it mine"
+// reload -> duplicate -> delete -> Undo. D-83 quality pass: rename and delete a phase, Remove and Untick everything
+// with Undo, Add item names told apart, an empty Add item says why. S-046a: the entry points (Plan top row beside the board, Library "Make it mine"
 // opening the owned copy, case page "Use one of mine" with and without a list). Synthetic text only.
 // Usage: node scripts/checklists-check.js expo/dist (exits 1 on a failure)
 const http = require("http"), fs = require("fs"), path = require("path");
@@ -33,9 +34,9 @@ server.listen(0, async () => {
     await page.getByRole("checkbox", { name: "Tourniquet checked" }).click(); await page.waitForTimeout(400);
     check("first tick saved (3 taps plus typing)", (await lists())[0].phases[0].items[0].done === true);
     // Edit: add an item, rename.
-    await tap("Edit items");
+    await tap("Edit list");
     await page.getByLabel("Add to Before").fill("Suction on");
-    await tap("Add item");
+    await tap("Add item to Before");
     check("item added to Before", JSON.stringify(texts((await lists())[0])[0]) === JSON.stringify(["Before", "Tourniquet checked", "Warmer on", "Suction on"]));
     await page.getByLabel("Checklist name").fill("Synthetic ortho list, Main OR");
     await tap("Save name");
@@ -49,9 +50,28 @@ server.listen(0, async () => {
     check("item moved down", JSON.stringify(texts((await lists())[0])[0]) === JSON.stringify(["Before", "Warmer on", "Tourniquet checked", "Suction on"]));
     await tap("Move phase up: After");
     check("phase moved up", (await lists())[0].phases.map((p) => p.phase).join() === "After,Before");
+    // D-83: rename a phase; an added empty phase can be deleted; Remove offers Undo; an empty add says why.
+    await tap("Rename phase: Before");
+    await page.getByLabel("Phase name").fill("Before induction");
+    await tap("Save phase name");
+    check("D-83: phase renamed", (await lists())[0].phases[1].phase === "Before induction");
+    await page.getByLabel("New phase").fill("Spare");
+    await tap("Add phase");
+    check("D-83: each Add item button names its phase", (await btn("Add item to Spare").count()) === 1 && (await btn("Add item to After").count()) === 1);
+    await tap("Delete phase: Spare");
+    check("D-83: an empty phase can be deleted", (await lists())[0].phases.map((p) => p.phase).join() === "After,Before induction");
+    const beforeRemove = JSON.stringify((await lists())[0].phases);
+    await tap("Remove: Warmer on");
+    check("D-83: item removed", !JSON.stringify((await lists())[0].phases).includes("Warmer on"));
+    const undoBox = await btn(/^Undo: Removed “Warmer on”/).first().boundingBox();
+    check("D-83: Undo offered in the first screen, >= 44 pt", undoBox && undoBox.y + undoBox.height <= 667 && undoBox.height >= 44 && undoBox.width >= 44);
+    await tap(/^Undo: Removed/);
+    check("D-83: Undo put the item back where it was", JSON.stringify((await lists())[0].phases) === beforeRemove);
+    await tap("Add item to After");
+    check("D-83: an empty Add item says why", (await page.getByText("Type the item first.").filter({ visible: true }).count()) === 1);
     // Every new control is at least 44 pt.
     const small = [];
-    for (const name of ["Done editing", "Save name", "Add phase", /^Edit: /, /^Move up: /, /^Move down: /, /^Remove: /, /^Move phase down: /]) {
+    for (const name of ["Done editing", "Save name", "Add phase", /^Edit: /, /^Move up: /, /^Move down: /, /^Remove: /, /^Move phase down: /, /^Rename phase: /, /^Delete phase: /, /^Add item to /]) {
       const b = btn(name).first();
       const box = await b.boundingBox();
       if (!box || box.height < 44 || box.width < 44) small.push(String(name));
@@ -70,6 +90,13 @@ server.listen(0, async () => {
     check("Collapse all folds every phase", (await lists())[0].phases.every((p) => p.collapsed) && (await page.getByRole("checkbox").count()) === 0);
     await tap("Expand all");
     check("Expand all opens it", (await page.getByRole("checkbox", { name: "PONV plan" }).count()) === 1);
+    // D-83: Untick everything is offered only with ticks, and can be undone.
+    const ticked = JSON.stringify((await lists())[0].phases);
+    await tap(/^Untick everything: 1 ticked/);
+    check("D-83: Untick everything clears ticks", (await lists())[0].phases.every((p) => p.items.every((i) => !i.done)));
+    check("D-83: Untick everything gone with nothing ticked", (await btn(/^Untick everything/).count()) === 0);
+    await tap(/^Undo: Unticked 1 item/);
+    check("D-83: Undo brings the ticks back", JSON.stringify((await lists())[0].phases) === ticked);
     // Duplicate, then delete the copy and Undo.
     const original = (await lists())[0];
     await tap("Duplicate this checklist");

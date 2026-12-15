@@ -20,6 +20,8 @@ import { checklistFor } from "../../content/caseChecklists";
 import {
   itemCount,
   listUsage,
+  progressText,
+  skippedText,
   newChecklist,
   parseChecklistText,
   usageLine,
@@ -89,7 +91,7 @@ export default function MyChecklists() {
             action={async () => {
               if (!loaded) throw Error("Your lists are still loading.");
               const id = `my-${Date.now()}`;
-              const { list, removed } = newChecklist(
+              const { list, removed, skipped } = newChecklist(
                 newTitle,
                 newItems,
                 id,
@@ -99,12 +101,18 @@ export default function MyChecklists() {
               setNewTitle("");
               setNewItems("");
               setCreating(false);
-              setNote(
-                removed.length
+              setNote("");
+              // D-83: what was removed or left out is said on the list just opened, not left behind on this screen.
+              // Categories only ("1 name"), never the removed text.
+              const said = (
+                (removed.length
                   ? `Removed before saving: ${describeFindings(removed)}.`
-                  : "",
-              );
-              router.push(`/my-checklists/${list.id}`);
+                  : "") + skippedText(skipped)
+              ).trim();
+              router.push({
+                pathname: "/my-checklists/[id]",
+                params: said ? { id: list.id, note: said } : { id: list.id },
+              });
             }}
           />
         </>
@@ -122,7 +130,7 @@ export default function MyChecklists() {
             <React.Fragment key={l.id}>
               <Button
                 subtle
-                title={`${l.title} · ${d}/${count(n)}`}
+                title={`${l.title} · ${progressText(d, n)}`}
                 onPress={() => router.push(`/my-checklists/${l.id}`)}
               />
               <Txt muted size={13}>
@@ -177,7 +185,7 @@ export default function MyChecklists() {
           if (!loaded) throw Error("Your lists are still loading.");
           if (!pasted.trim()) throw Error("Paste a checklist first.");
           const id = `my-${Date.now()}`;
-          const { list, removed } = parseChecklistText(
+          const { list, removed, skipped } = parseChecklistText(
             pasted,
             title,
             id,
@@ -190,7 +198,10 @@ export default function MyChecklists() {
           setTitle("");
           setNote(
             `Imported “${list.title}” with ${count(list.phases.reduce((k, ph) => k + ph.items.length, 0))}.` +
-              (removed.length ? ` Removed: ${describeFindings(removed)}.` : ""),
+              (removed.length
+                ? ` Removed: ${describeFindings(removed)}.`
+                : "") +
+              skippedText(skipped),
           );
         }}
       />

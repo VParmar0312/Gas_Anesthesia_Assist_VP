@@ -152,9 +152,12 @@ export function ListVersions({ list }: { list: MyChecklist }) {
         <>
           {note ? <Notice>{note}</Notice> : null}
           <Txt muted size={13}>
-            {list.versionOf
-              ? `A version of “${root.title}”${tagLine(list) ? ` for ${tagLine(list)}` : ""}. A case with this attending or site offers it first.`
-              : "Make a version for one attending or one site; a case with that attending or site offers it first."}
+            {list.versionOf && root.id === list.id
+              ? // D-83: the list this version came from was deleted; say so instead of naming the version as its own root.
+                `A version${tagLine(list) ? ` for ${tagLine(list)}` : ""}. The list it came from was deleted. A case with this attending or site offers it first.`
+              : list.versionOf
+                ? `A version of “${root.title}”${tagLine(list) ? ` for ${tagLine(list)}` : ""}. A case with this attending or site offers it first.`
+                : "Make a version for one attending or one site; a case with that attending or site offers it first."}
           </Txt>
           {fam
             .filter((v) => v.id !== list.id)

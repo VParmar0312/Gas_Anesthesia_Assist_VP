@@ -125,11 +125,13 @@ export function parseChecklistText(
   title: string,
   id: string,
   now: Date,
-): { list: MyChecklist; removed: Finding[] } {
+): { list: MyChecklist; removed: Finding[]; skipped: number } {
   const removed: Finding[] = [];
   const phases: MyPhase[] = [];
   let current: MyPhase | null = null;
   let count = 0;
+  // D-83 quality pass: lines past MAX_ITEMS are counted so the screen can say they were not kept.
+  let skipped = 0;
   for (const raw of text.split(/\r?\n/)) {
     let line = raw.trim();
     if (!line) continue;
@@ -145,7 +147,11 @@ export function parseChecklistText(
     line = line
       .replace(/^(?:[-*•▪◦]|\d+[.)]|\[[ xX]?\]|☐|☑|✓|✔)\s*/, "")
       .replace(/^(?:\[[ xX]?\]|☐|☑)\s*/, "");
-    if (!line || count >= MAX_ITEMS) continue;
+    if (!line) continue;
+    if (count >= MAX_ITEMS) {
+      skipped++;
+      continue;
+    }
     const c = clean(line);
     removed.push(...c.findings);
     if (!current) {
@@ -165,6 +171,7 @@ export function parseChecklistText(
       updatedAt: now.toISOString(),
     },
     removed,
+    skipped,
   };
 }
 
@@ -312,7 +319,7 @@ export function newChecklist(
   text: string,
   id: string,
   now: Date,
-): { list: MyChecklist; removed: Finding[] } {
+): { list: MyChecklist; removed: Finding[]; skipped: number } {
   return parseChecklistText(text, title.trim() || "New checklist", id, now);
 }
 
@@ -371,6 +378,68 @@ export function addPhase(
     list: touch(l, [...l.phases, { phase: c.text, items: [] }], now),
     removed: c.findings,
   };
+}
+
+/** D-83 quality pass: rename one phase; an empty result leaves the list as it was. */
+export function renamePhase(
+  l: MyChecklist,
+  p: number,
+  name: string,
+  now: Date,
+): { list: MyChecklist; removed: Finding[] } {
+  const c = clean(name.slice(0, 60));
+  if (!c.text || !l.phases[p]) return { list: l, removed: c.findings };
+  return {
+    list: touch(
+      l,
+      l.phases.map((ph, pi) => (pi === p ? { ...ph, phase: c.text } : ph)),
+      now,
+    ),
+    removed: c.findings,
+  };
+}
+
+/** D-83 quality pass: delete one phase and its items (the screen offers Undo). */
+export function removePhase(l: MyChecklist, p: number, now: Date): MyChecklist {
+  if (!l.phases[p]) return l;
+  return touch(
+    l,
+    l.phases.filter((_, pi) => pi !== p),
+    now,
+  );
+}
+
+/**
+ * D-83 quality pass: Undo for an edit inside one list (Remove an item, Delete a phase, Untick everything). `before` is
+ * the list as it was; `stamp` is the list's `updatedAt` right after the edit.
+ */
+export interface ListUndo {
+  before: MyChecklist;
+  stamp: string;
+  what: string;
+}
+
+/** Run an edit and keep what Undo needs; an edit that changed nothing gives no Undo. */
+export function withUndo(
+  l: MyChecklist,
+  f: (l: MyChecklist) => MyChecklist,
+  what: string,
+): { list: MyChecklist; undo: ListUndo | null } {
+  const list = f(l);
+  return {
+    list,
+    undo: list === l ? null : { before: l, stamp: list.updatedAt, what },
+  };
+}
+
+/**
+ * Put the list back as it was before the edit, only if nothing changed it since (its `updatedAt` is still the edit's);
+ * otherwise the lists come back unchanged (same array), so a later edit is never thrown away.
+ */
+export function undoEdit(lists: MyChecklist[], u: ListUndo): MyChecklist[] {
+  const at = lists.findIndex((l) => l.id === u.before.id);
+  if (at < 0 || lists[at].updatedAt !== u.stamp) return lists;
+  return lists.map((l, i) => (i === at ? u.before : l));
 }
 
 const swap = <T>(xs: T[], a: number, b: number): T[] => {
@@ -505,3 +574,16 @@ export const usageLine = (u: { count: number; last?: string }) =>
   u.count && u.last
     ? `Last used on a case ${u.last} · ${u.count} case${u.count === 1 ? "" : "s"}`
     : "Not used on a case yet";
+
+/** D-83: "12 items" before any tick, "3 of 12 done" once ticked, "empty" for a list with no items. */
+export const progressText = (done: number, n: number) =>
+  !n
+    ? "empty"
+    : done
+      ? `${done} of ${n} done`
+      : `${n} item${n === 1 ? "" : "s"}`;
+/** D-83: an import or new list past MAX_ITEMS says what was left out. */
+export const skippedText = (skipped: number) =>
+  skipped
+    ? ` Only the first ${MAX_ITEMS} items were kept; ${skipped} more line${skipped === 1 ? " was" : "s were"} left out.`
+    : "";
