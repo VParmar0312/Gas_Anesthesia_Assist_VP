@@ -232,11 +232,19 @@ const STAFF_TITLE = new RegExp(
 );
 const PATIENT_CUE = /\b(?:patient|pt|name)\s*[:=-]?\s*$/i;
 
-export function parseBoardLine(
+/** S-034a: true when the text right before a titled name is a patient cue ("pt", "patient:", "name ="). Shared by the
+ * board reader and the single-case review strip, so both read "pt Dr. Example" as the patient. */
+export function patientCueBefore(before: string): boolean {
+  return PATIENT_CUE.test(before);
+}
+
+/** The names the board reader removes as the patient's before it looks for staff: a name right before an age and sex
+ * ("Dr. Example 45M"), and "Lastname, Firstname" opening the line. Returns the line with them removed. */
+function removePatientNames(
   line: string,
   attendings: string[],
-): BoardLine | null {
-  let rest = line.replace(ROOM, " ").replace(TIME, " ");
+): { rest: string; names: Finding[]; age: ReturnType<typeof boardAge> } {
+  let rest = line;
   const boardNames: Finding[] = [];
   const age = boardAge(rest);
   if (age) {
@@ -267,6 +275,33 @@ export function parseBoardLine(
     });
     rest = rest.replace(comma[1], " ");
   }
+  return { rest, names: boardNames, age };
+}
+
+/** S-034a: the names one line holds that the board reader reads as the patient's (rooms and times ignored). The
+ * single-case review strip uses this so it never offers as attending a name the board reader would remove as the
+ * patient's. Called only by local review code; the result never leaves the device. */
+export function boardPatientNames(
+  line: string,
+  attendings: string[],
+): string[] {
+  return removePatientNames(
+    line.replace(ROOM, " ").replace(TIME, " "),
+    attendings,
+  ).names.map((n) => n.text);
+}
+
+export function parseBoardLine(
+  line: string,
+  attendings: string[],
+): BoardLine | null {
+  const removed = removePatientNames(
+    line.replace(ROOM, " ").replace(TIME, " "),
+    attendings,
+  );
+  let rest = removed.rest;
+  const boardNames = removed.names;
+  const age = removed.age;
   let attending: string | undefined;
   for (const a of attendings) {
     const at = rest.toLowerCase().indexOf(a.toLowerCase());
@@ -284,7 +319,7 @@ export function parseBoardLine(
     // "Dr. Okafor Lap chole": a clinical word after the surname is the case, not the name.
     const words = t ? t[1].split(/\s+/) : [];
     while (words.length && isClinical(words[words.length - 1])) words.pop();
-    if (t && words.length && !PATIENT_CUE.test(rest.slice(0, t.index))) {
+    if (t && words.length && !patientCueBefore(rest.slice(0, t.index))) {
       const name = words.join(" ");
       attending = name;
       const end = t.index + t[0].indexOf(name) + name.length;
@@ -355,13 +390,23 @@ export type PlannedCase = {
 };
 
 /** The unconfirmed fields in the words the case card uses for what is still to set. */
-export const unconfirmedLabels = (p: { unconfirmed?: Unconfirmed[] }): string[] =>
-  (p.unconfirmed ?? []).map((f) => (f === "asa" ? "ASA class" : "Patient age band"));
+export const unconfirmedLabels = (p: {
+  unconfirmed?: Unconfirmed[];
+}): string[] =>
+  (p.unconfirmed ?? []).map((f) =>
+    f === "asa" ? "ASA class" : "Patient age band",
+  );
 
 /** The planned case after the resident set some fields: those fields are confirmed. */
-export function confirmPlanned(p: PlannedCase, patch: Partial<AcgmeCase>): PlannedCase {
+export function confirmPlanned(
+  p: PlannedCase,
+  patch: Partial<AcgmeCase>,
+): PlannedCase {
   const left = (p.unconfirmed ?? []).filter((f) => !(f in patch));
-  const next: PlannedCase = { ...p, draft: { ...p.draft, ...patch } as AcgmeCase };
+  const next: PlannedCase = {
+    ...p,
+    draft: { ...p.draft, ...patch } as AcgmeCase,
+  };
   if (left.length) next.unconfirmed = left;
   else delete next.unconfirmed;
   return next;
@@ -433,7 +478,9 @@ export function isPlanned(value: unknown): value is PlannedCase[] {
         (p.loggedAt === undefined || typeof p.loggedAt === "string") &&
         (p.unconfirmed === undefined ||
           (Array.isArray(p.unconfirmed) &&
-            p.unconfirmed.every((f: unknown) => f === "asa" || f === "ageBand"))),
+            p.unconfirmed.every(
+              (f: unknown) => f === "asa" || f === "ageBand",
+            ))),
     )
   );
 }

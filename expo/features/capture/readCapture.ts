@@ -2,8 +2,10 @@
  * The choice to keep a staff name sets a field, never a global exception to redaction. */
 import {
   boardAge,
+  boardPatientNames,
   parseBoard,
   parseBoardLine,
+  patientCueBefore,
   type BoardLine,
 } from "../../content/acgme/board";
 import { ageBandFromMonths } from "../../content/acgme/migrate";
@@ -20,6 +22,7 @@ import {
   type IdentifierType,
   NAME_WORD,
 } from "../../utils/deidentify";
+import { isClinical } from "../../utils/clinicalWords";
 
 export type CaptureKind = "board" | "note" | "detail";
 type Options = { kind?: CaptureKind; dictation?: boolean };
@@ -163,18 +166,40 @@ export function readCapture(
 }
 
 /** Called only by the local review strip. No restoration of ID, date or other spans.
- * Never put the candidate in the parsed text, a URL, history or the builder request. */
+ * Never put the candidate in the parsed text, a URL, history or the builder request.
+ * S-034a: a titled name is offered only where the board reader also reads it as staff: never after a patient cue
+ * ("pt Dr. Example"), never when it is the name the board reader removes as the patient's on that line ("Dr. Example
+ * 45M lap chole", "Example, Sam ..."), and a clinical word after the surname is the case, not the name. */
 export function attendingCandidates(raw: string, staff: string[]): string[] {
   const choices = new Set<string>();
   for (const f of deidentify(raw, staff).findings) {
     if (f.type !== "NAME") continue;
     const match = titled.exec(f.text);
-    if (
-      !match ||
-      /\b(?:patient|pt|name)\s*[:=-]?\s*$/i.test(raw.slice(0, f.start))
-    )
+    if (!match || patientCueBefore(raw.slice(0, f.start))) continue;
+    const words = match[1].split(/\s+/);
+    while (words.length && isClinical(words[words.length - 1])) words.pop();
+    const name = words.join(" ");
+    if (!name || name.length > 60) continue;
+    const from = raw.lastIndexOf("\n", f.start - 1) + 1;
+    const to = raw.indexOf("\n", f.start);
+    const line = raw.slice(from, to < 0 ? undefined : to).replace(/\r$/, "");
+    if (boardPatientNames(line, staff).some((p) => sharesName(p, name)))
       continue;
-    if (match[1].length <= 60) choices.add(match[1]);
+    choices.add(name);
   }
   return [...choices];
+}
+
+/** True when any word of `name` is a word of the patient name `patient` (the safe side: no offer). */
+function sharesName(patient: string, name: string): boolean {
+  const words = new Set(
+    patient
+      .toLowerCase()
+      .split(/[^\p{L}'’&-]+/u)
+      .filter(Boolean),
+  );
+  return name
+    .toLowerCase()
+    .split(/\s+/)
+    .some((w) => words.has(w));
 }

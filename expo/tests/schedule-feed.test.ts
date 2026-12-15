@@ -58,6 +58,14 @@ const server = http.createServer((q, r) => {
     pump();
     return;
   }
+  // K-53: real redirects, for a fetch sent with redirect "manual".
+  if (q.url?.startsWith("/hop/") || q.url?.startsWith("/tohttp/")) {
+    const rest = q.url.replace(/^\/(hop|tohttp)/, "");
+    r.statusCode = 302;
+    r.setHeader("location", q.url.startsWith("/hop/") ? rest : `http://cal.qgenda.com${rest}`);
+    r.end();
+    return;
+  }
   r.statusCode = status;
   r.setHeader("content-type", "text/calendar");
   r.end(body);
@@ -371,4 +379,147 @@ test("K-52: a redirect onto plain http is refused and the message names only the
   // an https redirect to another host is followed (calendar services use them)
   const ok = await readFeed(LINK, "feed-1", deps({ fetch: async () => ({ ok: true, status: 200, url: "https://cdn.example.org/x.ics", headers: { get: () => null }, text: async () => "BEGIN:VCALENDAR\r\nEND:VCALENDAR" }) }).d);
   assert.equal(ok.ok, true);
+});
+
+// K-53: a fake that honours redirect "manual" as Node's fetch does: each address answers on its own, a 3xx carries
+// its Location and is never followed by the fake. Every request is recorded with the redirect mode it was sent with.
+function hops(routes: Record<string, { status: number; location?: string; type?: string; url?: string; redirected?: boolean }>) {
+  const asked: { url: string; redirect: string }[] = [];
+  const fetchFake: FeedDeps["fetch"] = async (url, init) => {
+    asked.push({ url, redirect: init.redirect });
+    const r = routes[url] ?? { status: 200 };
+    return {
+      ok: r.status >= 200 && r.status < 300,
+      status: r.status,
+      url: r.url ?? url,
+      redirected: r.redirected,
+      type: r.type,
+      headers: { get: (n: string) => (n.toLowerCase() === "location" ? r.location ?? null : null) },
+      text: async () => FEED,
+    };
+  };
+  return { asked, fetchFake };
+}
+const FIRST = `https://cal.qgenda.com/ical/${TOKEN}/feed.ics`;
+const noToken = (r: { ok: boolean; message?: string }) => assert.ok(!(r.message ?? "").includes(TOKEN), "no token in the message");
+
+test("K-53: an https to https 301 is followed by hand, each hop asked with redirect manual", async () => {
+  const next = `https://cdn.example.org/ical/${TOKEN}/feed.ics`;
+  const { asked, fetchFake } = hops({ [FIRST]: { status: 301, location: next } });
+  const r = await readFeed(LINK, "p", deps({ fetch: fetchFake }).d);
+  assert.equal(r.ok, true);
+  assert.deepEqual(asked, [{ url: FIRST, redirect: "manual" }, { url: next, redirect: "manual" }]);
+});
+
+test("K-53: an https to http redirect is refused before the http address is requested", async () => {
+  const plain = `http://cal.qgenda.com/ical/${TOKEN}/feed.ics`;
+  for (const status of [301, 302, 303, 307, 308]) {
+    const { asked, fetchFake } = hops({ [FIRST]: { status, location: plain } });
+    const r = await readFeed(LINK, "p", deps({ fetch: fetchFake }).d);
+    assert.equal(r.ok, false);
+    if (!r.ok) assert.equal(r.message, "cal.qgenda.com sent the calendar to an insecure address, so it was not read.");
+    noToken(r as { ok: boolean; message?: string });
+    assert.deepEqual(asked.map((a) => a.url), [FIRST], `${status}: only the https address was asked`);
+    assert.ok(!asked.some((a) => a.url.startsWith("http:")), "the http hop was never requested");
+  }
+  // other schemes (and a scheme-relative Location onto http is resolved against https, so it stays https)
+  for (const location of [`ftp://cal.qgenda.com/${TOKEN}`, `webcal://cal.qgenda.com/ical/${TOKEN}/feed.ics`]) {
+    const { asked, fetchFake } = hops({ [FIRST]: { status: 302, location } });
+    const r = await readFeed(LINK, "p", deps({ fetch: fetchFake }).d);
+    assert.equal(r.ok, false);
+    noToken(r as { ok: boolean; message?: string });
+    assert.equal(asked.length, 1);
+  }
+});
+
+test("K-53: a relative Location is resolved against the address that sent it", async () => {
+  const { asked, fetchFake } = hops({
+    [FIRST]: { status: 302, location: "/v2/feed.ics" },
+    "https://cal.qgenda.com/v2/feed.ics": { status: 307, location: "next.ics" },
+    "https://cal.qgenda.com/v2/next.ics": { status: 308, location: "//cdn.example.org/a.ics" },
+  });
+  const r = await readFeed(LINK, "p", deps({ fetch: fetchFake }).d);
+  assert.equal(r.ok, true);
+  assert.deepEqual(asked.map((a) => a.url), [
+    FIRST,
+    "https://cal.qgenda.com/v2/feed.ics",
+    "https://cal.qgenda.com/v2/next.ics",
+    "https://cdn.example.org/a.ics",
+  ]);
+});
+
+test("K-53: redirects stop after 5 hops; a redirect with no Location is refused", async () => {
+  const routes: Record<string, { status: number; location?: string }> = { [FIRST]: { status: 302, location: "https://cal.qgenda.com/r/1" } };
+  for (let i = 1; i < 20; i++) routes[`https://cal.qgenda.com/r/${i}`] = { status: 302, location: `https://cal.qgenda.com/r/${i + 1}` };
+  const { asked, fetchFake } = hops(routes);
+  const r = await readFeed(LINK, "p", deps({ fetch: fetchFake }).d);
+  assert.equal(r.ok, false);
+  if (!r.ok) assert.equal(r.message, "cal.qgenda.com redirected the calendar too many times, so it was not read.");
+  assert.equal(asked.length, 6, "the first request and 5 followed redirects");
+  // exactly 5 redirects is still read
+  const five = hops({ ...routes, "https://cal.qgenda.com/r/5": { status: 200 } });
+  assert.equal((await readFeed(LINK, "p", deps({ fetch: five.fetchFake }).d)).ok, true);
+  assert.equal(five.asked.length, 6);
+  const bare = hops({ [FIRST]: { status: 302 } });
+  const b = await readFeed(LINK, "p", deps({ fetch: bare.fetchFake }).d);
+  assert.equal(b.ok, false);
+  if (!b.ok) assert.equal(b.message, "cal.qgenda.com sent a redirect without a usable address, so it was not read.");
+});
+
+test("K-53: an opaque redirect (status 0 or opaqueredirect) is refused as unreadable, never read as a calendar", async () => {
+  for (const r0 of [{ status: 0, type: "opaqueredirect", url: "" }, { status: 0 }, { status: 302, type: "opaqueredirect" }]) {
+    const { asked, fetchFake } = hops({ [FIRST]: r0 });
+    const r = await readFeed(LINK, "p", deps({ fetch: fetchFake }).d);
+    assert.equal(r.ok, false);
+    if (!r.ok) assert.equal(r.message, "cal.qgenda.com redirected the calendar in a way this phone cannot check, so it was not read.");
+    assert.equal(asked.length, 1);
+  }
+});
+
+test("K-53: a runtime that follows redirects on its own is still checked (K-52 guard), and an empty final URL is refused", async () => {
+  const plain = hops({ [FIRST]: { status: 200, redirected: true, url: `http://cdn.example.org/ical/${TOKEN}` } });
+  const a = await readFeed(LINK, "p", deps({ fetch: plain.fetchFake }).d);
+  assert.equal(a.ok, false);
+  if (!a.ok) assert.match(a.message, /^cal\.qgenda\.com sent the calendar to an insecure address/);
+  const blank = hops({ [FIRST]: { status: 200, redirected: true, url: "" } });
+  const b = await readFeed(LINK, "p", deps({ fetch: blank.fetchFake }).d);
+  assert.equal(b.ok, false);
+  if (!b.ok) assert.match(b.message, /^cal\.qgenda\.com sent the calendar to an insecure address/);
+  const safe = hops({ [FIRST]: { status: 200, redirected: true, url: "https://cdn.example.org/x.ics" } });
+  assert.equal((await readFeed(LINK, "p", deps({ fetch: safe.fetchFake }).d)).ok, true);
+});
+
+test("K-53: no redirect message carries the token or a redirect target", async () => {
+  const cases: Record<string, { status: number; location?: string; type?: string; url?: string; redirected?: boolean }>[] = [
+    { [FIRST]: { status: 302, location: `http://evil.example.net/${TOKEN}` } },
+    { [FIRST]: { status: 302, location: `https://[bad/${TOKEN}` } },
+    { [FIRST]: { status: 0, type: "opaqueredirect" } },
+    { [FIRST]: { status: 200, redirected: true, url: `http://evil.example.net/${TOKEN}` } },
+  ];
+  for (const routes of cases) {
+    const r = await readFeed(LINK, "p", deps({ fetch: hops(routes).fetchFake }).d);
+    assert.equal(r.ok, false);
+    if (!r.ok) {
+      assert.ok(!r.message.includes(TOKEN));
+      assert.ok(!r.message.includes("evil.example.net"));
+    }
+  }
+});
+
+test("K-53: a real 302 from the local server is read by hand under Node's fetch, and an http Location is never asked", async () => {
+  // The default fake hands init (redirect "manual") to Node's fetch, so this runs through a real HTTP stack.
+  status = 200; body = FEED;
+  const asked: string[] = [];
+  const real = deps().d.fetch;
+  const fetchSpy: FeedDeps["fetch"] = (url, init) => (asked.push(url), real(url, init));
+  const n = seen.length;
+  const r = await readFeed(`https://cal.qgenda.com/hop/ical/${TOKEN}/feed.ics`, "p", deps({ fetch: fetchSpy }).d);
+  assert.equal(r.ok, true);
+  assert.deepEqual(asked, [`https://cal.qgenda.com/hop/ical/${TOKEN}/feed.ics`, `https://cal.qgenda.com/ical/${TOKEN}/feed.ics`]);
+  assert.deepEqual(seen.slice(n), [`/hop/ical/${TOKEN}/feed.ics`, `/ical/${TOKEN}/feed.ics`]);
+  const m = seen.length;
+  const h = await readFeed(`https://cal.qgenda.com/tohttp/ical/${TOKEN}/feed.ics`, "p", deps().d);
+  assert.equal(h.ok, false);
+  if (!h.ok) assert.equal(h.message, "cal.qgenda.com sent the calendar to an insecure address, so it was not read.");
+  assert.deepEqual(seen.slice(m), [`/tohttp/ical/${TOKEN}/feed.ics`], "the server saw only the https request");
 });

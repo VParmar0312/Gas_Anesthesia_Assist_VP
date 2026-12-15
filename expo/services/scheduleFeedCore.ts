@@ -32,12 +32,21 @@ export type FeedDeps = {
   state: Store<ScheduleState>;
   fetch: (
     url: string,
-    init: { signal: AbortSignal; headers: Record<string, string> },
+    init: {
+      signal: AbortSignal;
+      headers: Record<string, string>;
+      /** K-53: always "manual"; Gas follows each redirect itself after checking where it goes. */
+      redirect: "manual";
+    },
   ) => Promise<{
     ok: boolean;
     status: number;
     /** The final URL after redirects, where the runtime reports it. */
     url?: string;
+    /** True where the runtime followed a redirect on its own (it should not, with redirect "manual"). */
+    redirected?: boolean;
+    /** "opaqueredirect" where the runtime hides a redirect's status and Location (browsers do, with "manual"). */
+    type?: string;
     headers: { get(name: string): string | null };
     text(): Promise<string>;
     /** Read as a stream where the runtime offers one, so the size cap holds while reading. */
@@ -93,6 +102,76 @@ async function readCapped(
   return text + decoder.decode();
 }
 
+/** K-53: the most redirects followed for one read. */
+export const MAX_FEED_REDIRECTS = 5;
+
+const REDIRECT_STATUS = new Set([301, 302, 303, 307, 308]);
+
+/**
+ * K-53: request the link with redirect "manual" and follow each redirect by hand, so the next address is checked
+ * before anything is sent to it. A redirect onto anything but https is refused before that request goes out: the path
+ * holds the secret, and over plain http it would cross the network in the clear. Every message names only the first
+ * host (`host`), never a path, a token or a redirect target.
+ *
+ * Platform caveat. Verified: Node's fetch (the tests, against injected fakes and the local fixture server) returns the
+ * 3xx with its Location header under redirect "manual". Not verified (no device in the session that wrote this):
+ * React Native's fetch on iOS (NSURLSession) and Android (OkHttp). There, "manual" may be ignored, so the runtime
+ * follows the redirect itself, or a redirect may come back opaque (status 0, or type "opaqueredirect") with no
+ * readable Location. Both are handled safely rather than read: an opaque reply is refused as unreadable, and a reply
+ * the runtime followed on its own is still checked by the K-52 guard below (its final URL must be https, and a
+ * redirected reply that reports no final URL is refused). If the runtime follows on its own, an http hop could still
+ * have been requested before Gas sees it; only the device can show which way it behaves.
+ */
+async function fetchChecked(
+  first: string,
+  host: string,
+  abort: AbortController,
+  deps: FeedDeps,
+): Promise<FeedResponse | { ok: false; message: string }> {
+  const insecure = {
+    ok: false as const,
+    message: `${host} sent the calendar to an insecure address, so it was not read.`,
+  };
+  let current = first;
+  for (let hop = 0; ; hop++) {
+    const res = await deps.fetch(current, {
+      signal: abort.signal,
+      headers: { Accept: "text/calendar" },
+      redirect: "manual",
+    });
+    if (res.type === "opaqueredirect" || res.status === 0)
+      return {
+        ok: false,
+        message: `${host} redirected the calendar in a way this phone cannot check, so it was not read.`,
+      };
+    // K-52, kept as a second guard for a runtime that follows redirects on its own despite "manual".
+    if (res.url && !/^https:\/\//i.test(res.url)) return insecure;
+    if (res.redirected && !res.url) return insecure;
+    if (!REDIRECT_STATUS.has(res.status)) return res;
+    // A redirect's own body is never read.
+    await res.body?.getReader?.().cancel().catch(() => undefined);
+    if (hop >= MAX_FEED_REDIRECTS)
+      return {
+        ok: false,
+        message: `${host} redirected the calendar too many times, so it was not read.`,
+      };
+    const location = res.headers.get("location");
+    let next: URL | null = null;
+    try {
+      next = location ? new URL(location, current) : null;
+    } catch {
+      next = null;
+    }
+    if (!next)
+      return {
+        ok: false,
+        message: `${host} sent a redirect without a usable address, so it was not read.`,
+      };
+    if (next.protocol !== "https:") return insecure;
+    current = next.href;
+  }
+}
+
 /** Fetch and parse one link. Never throws; a failure says what happened and names only the host. */
 export async function readFeed(
   link: string,
@@ -110,17 +189,8 @@ export async function readFeed(
   const abort = new AbortController();
   const timer = setTimeout(() => abort.abort(), deps.timeoutMs ?? 20_000);
   try {
-    const res = await deps.fetch(url, {
-      signal: abort.signal,
-      headers: { Accept: "text/calendar" },
-    });
-    // K-52: redirects are followed (calendar services use them), but never onto plain http, where the reply could be
-    // read or changed on the network. The message names only the first host.
-    if (res.url && !/^https:\/\//i.test(res.url))
-      return {
-        ok: false,
-        message: `${host} sent the calendar to an insecure address, so it was not read.`,
-      };
+    const res = await fetchChecked(url, host, abort, deps);
+    if ("message" in res) return res;
     if (!res.ok)
       return {
         ok: false,
