@@ -43,7 +43,6 @@ test("S-034e: only a 4xx answer from the API releases the hold", () => {
     new APIError(404),
     new APIError(413),
     new RateLimitError(429),
-    new APIError(499),
   ])
     assert.equal(releasable(e, sdk), true, String(e.status));
   for (const e of [
@@ -54,6 +53,9 @@ test("S-034e: only a 4xx answer from the API releases the hold", () => {
     new APIConnectionError(400),
     new APIConnectionTimeoutError(408),
     new APIUserAbortError(400),
+    // 408 (request timeout) and 499 (client closed the request) may come after the model worked: keep the charge.
+    new APIError(408),
+    new APIError(499),
     new InternalServerError(500),
     new APIError(529),
     new APIError(399),

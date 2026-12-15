@@ -6,7 +6,9 @@
  * Only an answer from the API refusing the request (an APIError with an HTTP status 400-499) means nothing was billed.
  * In @anthropic-ai/sdk, APIConnectionError (and its subclass APIConnectionTimeoutError) and APIUserAbortError are
  * themselves subclasses of APIError with no status: the request may have reached the model, so the hold stays at the
- * worst case (overcounts, never undercounts). So do 5xx answers and anything that is not an APIError.
+ * worst case (overcounts, never undercounts). So do 5xx answers and anything that is not an APIError, and 408 (request
+ * timeout, RequestTimeoutError) and 499 (client closed the request, ClientClosedRequestError): both are 4xx in SDK 1.18.0
+ * but may follow work the model already did.
  */
 export type ErrorClass = abstract new (...args: never[]) => unknown;
 
@@ -22,5 +24,12 @@ export function releasable(e: unknown, sdk: SdkErrors): boolean {
   if (e instanceof sdk.APIConnectionError || e instanceof sdk.APIUserAbortError)
     return false;
   const status = (e as { status?: unknown }).status;
-  return typeof status === "number" && Number.isInteger(status) && status >= 400 && status <= 499;
+  return (
+    typeof status === "number" &&
+    Number.isInteger(status) &&
+    status >= 400 &&
+    status <= 499 &&
+    status !== 408 &&
+    status !== 499
+  );
 }
