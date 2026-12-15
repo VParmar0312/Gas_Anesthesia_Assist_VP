@@ -63,6 +63,7 @@ import {
 import { canSend, withdraw } from "../../content/aiConsent";
 import { plannedForLog } from "../../content/acgme/planToCase";
 import { planFromLines } from "../../content/acgme/board";
+import { storeProblemText } from "../../content/storeHealth";
 import { prepareBoardCase } from "../../services/boardTransfer";
 import { IdentifierStrip } from "./IdentifierStrip";
 
@@ -90,12 +91,21 @@ export default function CaptureSheet() {
   const [skip, setSkip] = useState<number[]>([]);
   const [added, setAdded] = useState("");
   const { data: consents } = useStore(aiConsentStore);
-  const { data: board } = useStore(boardStore);
+  const { data: board, error: boardError } = useStore(boardStore);
   const router = useRouter();
-  const { data: cases } = useStore(acgmeCaseStore);
+  const { data: cases, error: logError } = useStore(acgmeCaseStore);
   const { data: saved } = useStore(templateStore);
   const { data: lists } = useStore(myChecklistStore);
-  const { data: workspace } = useStore(workspaceStore);
+  const { data: workspace, error: workspaceError } = useStore(workspaceStore);
+  // S-042: the stores this sheet reads or writes, named before the first write when the phone could not read them
+  // (the store keeps the raw record and refuses writes; B-20a wording, same names as services/data.ts allStores).
+  const unreadable = storeProblemText(
+    [
+      workspaceError ? "cases" : "",
+      boardError ? "planned cases (board)" : "",
+      logError ? "case log" : "",
+    ].filter(Boolean),
+  );
   const { data: prefs } = useStore(attendingPrefsStore);
   const [text, setText] = useState(sample === "1" ? SAMPLE_NOTE : "");
   const { today, date, choice, retain } = useServiceDay();
@@ -361,6 +371,7 @@ export default function CaptureSheet() {
       dirty={!!text.trim() || choice.value !== "Tomorrow"}
       onCancel={cancel}
     >
+      {unreadable ? <Notice error>{unreadable}</Notice> : null}
       <Field
         label="Note or board"
         multiline

@@ -100,3 +100,17 @@ test("Y-07b: a refused change gets its own plain notice, not the unreadable-data
   assert.doesNotMatch(text, /could not read|recovery/i);
   assert.equal(storeWriteText([]), null);
 });
+
+test("S-042: the Capture sheet names an unreadable case, board or log store before the first write", () => {
+  const src = fs.readFileSync(path.join(__dirname, "../features/capture/CaptureSheet.tsx"), "utf8").replace(/\s+/g, " ");
+  assert.match(src, /const \{ data: board, error: boardError \} = useStore\(boardStore\)/);
+  assert.match(src, /const \{ data: workspace, error: workspaceError \} = useStore\(workspaceStore\)/);
+  assert.match(src, /const \{ data: cases, error: logError \} = useStore\(acgmeCaseStore\)/);
+  // the notice stands above the note field, so it is read before anything is typed or saved
+  assert.match(src, /\{unreadable \? <Notice error>\{unreadable\}<\/Notice> : null\} <Field label="Note or board"/);
+  for (const name of ["cases", "planned cases (board)", "case log"])
+    assert.ok(src.includes(`"${name}"`), name);
+  // Manage board keeps the all-store notice
+  const board = fs.readFileSync(path.join(__dirname, "../app/board.tsx"), "utf8");
+  assert.match(board, /<StoreHealth \/>/);
+});

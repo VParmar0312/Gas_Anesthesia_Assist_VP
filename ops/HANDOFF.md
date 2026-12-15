@@ -200,7 +200,7 @@ Run the route audits and the stateful case check. Static empty screens miss the 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1324/1324 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1325/1325 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 17 of 17 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 node ../scripts/surface-budget.js dist   # exit 0, 7 within budget, 7 over, 5 enforced (Capture); run 136: Today 11/67/0, Log 11/75/1
@@ -238,7 +238,7 @@ node scripts/shift-audit.js expo/dist         # Quick Log, Trash, filing, pendin
 node scripts/a11y-audit.js expo/dist          # B-25a: 28 routes (including Apfel and two blocks), axe 0 nodes, 0 targets under 44 px, 0 page errors
 node scripts/screenshots.js expo/dist --out <dir>   # B-21: 132 shots (22 routes with /catalogue), 0 page errors, 0 sideways overflow, 0 cut off, 0 words broken mid-word
 node scripts/perf-check.js expo/dist --cases 0,300,1000   # run 134, first content in ms at 4× CPU. Today 3531, Log 2547/2859/3514, Plan 3126. DOM 307, 224/629/629, 685. Zero page errors. Use the same machine for comparisons.
-node scripts/states-audit.js expo/dist        # B-20e: 37 routes x clean/damaged storage, 0 empty samples, 0 errors, all 25 damaged keys preserved, 10 notices (11 before Capture, see S-042)
+node scripts/states-audit.js expo/dist        # B-20e: 37 routes x clean/damaged storage, 0 empty samples, 0 errors, all damaged keys preserved, 14 notices (10 before S-042; Capture now names an unreadable case, board or log store)
 node scripts/style-inventory.js expo/dist     # 21 routes, light/dark: 9/9 sizes, 5/5 weights, 20/20 backgrounds, 6/6 radii, 19/19 paddings, 4/4 gaps (timing-sensitive, see run 131)
 node scripts/flow-audit.js expo/dist          # Y-04: 26 budgeted flows, 26 within budget, 2 for information, 0 page errors (exit 1 on any miss); Today shortcut heights 62, 62 px at both 375 and 393 wide in run 134
 OUT=<scratch dir> node scripts/contrast-audit.js expo/dist standard   # 28 routes, 3518 text elements, 0 under 4.5, minimum 5.42. Add PREFS='{"contrast":"increased"}' to check increased contrast.
