@@ -14,6 +14,18 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ---
 
+## S-041 • Populated OR tab • 15 December 2026 UTC
+
+**GAS2-S041-1: the OR tab's 10-control budget with a case open.** Where: `scripts/surface-budget.js` (`/or`: 10
+controls, 30 words), `expo/app/(tabs)/or/index.tsx`, row S-041. Measured at 375×667 on the seeded Lap chole case after
+commit 2eba6db: 18 controls, 34 words, 1 primary (was 21, 36, 1). The tab bar (5), the Preferences button and the seven
+crisis chips are 13 controls before any case content, and every chip must stay one tap from the tab (IA §4, D-12,
+flow-audit). Choices: (a) keep all seven chips, keep the budget report-only and record the miss (default); (b) one
+"Crisis" button in the header of every screen opening the protocol list (still two taps from anywhere, but it adds a
+control to every other screen and takes the chips off the OR tab); (c) a single sideways-scrolling chip line (about four
+chips in view, the rest one swipe away). If nothing is decided: (a), and S-041 stays blocked with the numbers above.
+
+
 ## Run 139 • Library page layout (S-008) • 14 December 2026 UTC
 
 **GAS2-S008-1: the "first content at most 160 px" target in packet 008.** Where: `ops/v3/fable/BUILD-PACKETS/008-library-three-tier.md`,
