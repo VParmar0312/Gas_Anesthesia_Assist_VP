@@ -32,3 +32,13 @@ test("S-021: first and only scoring run (14 Dec 2026, rules-2026-12-12) is the f
   const first: Record<string, number> = { anesthesia: 30, ageBand: 29, asa: 30, emergency: 30, category: 30, weightKg: 30, heightCm: 30, setup: 28, attending: 30 };
   for (const f of PLAN_FIELDS) assert.ok(r.perField[f] >= first[f], `${f}: ${r.perField[f]}`);
 });
+
+test("S-063: an age of 150 years or more gives no age band; 149 and below still do", async () => {
+  const { parseCaseText, MAX_AGE_YEARS } = await import("../content/acgme/parseCaseText");
+  assert.equal(MAX_AGE_YEARS, 150);
+  assert.equal(parseCaseText("patient is 300 years old, ASA 7").fields.ageBand, undefined);
+  assert.equal(parseCaseText("150 year old for lap chole").fields.ageBand, undefined);
+  assert.equal(parseCaseText("149 yo for lap chole").fields.ageBand, "≥65 years");
+  assert.equal(parseCaseText("67 yo F cataract").fields.ageBand, "≥65 years");
+  assert.equal(parseCaseText("2000 month old").fields.ageBand, undefined);
+});

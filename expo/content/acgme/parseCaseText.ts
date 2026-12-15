@@ -93,6 +93,9 @@ export function wordsToNumber(raw: string): number | undefined {
   return undefined;
 }
 
+/** S-063: an age of this many years or more is not read as an age (the de-identifier treats 90 to 149 as real ages). */
+export const MAX_AGE_YEARS = 150;
+
 /** ACGME age band from an age in years (fractions allowed). */
 export function ageBandFromYears(years: number): AgeBand {
   if (years < 0.25) return "<3 months";
@@ -378,6 +381,9 @@ export function parseCaseText(
       const m = re.exec(clean);
       const n = m ? wordsToNumber(m[1]) : undefined;
       if (m && n !== undefined && !Number.isNaN(n)) {
+        // S-063: an age past the de-identifier's range for a real age (90 to 149, utils/deidentify.ts) is a typo or
+        // not a patient; no band is guessed, the same way an ASA of 7 or a weight of 900 kg is refused.
+        if (toYears(n) >= MAX_AGE_YEARS) break;
         fields.ageBand = ageBandFromYears(toYears(n));
         evidence.ageBand = m[0];
         break;
