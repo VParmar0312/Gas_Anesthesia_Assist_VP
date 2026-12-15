@@ -31,6 +31,14 @@ session `ops/prompts/PLUGIN-AUDIT.md` before the next build run; its findings be
 reviewed commit and next step. Run 135 on `claude/eloquent-fermat-pbed1y` fast-forwarded main with each pushed unit
 (D-33). See [audit record](audits/run-135.md) and [run log](RUNLOG.md).
 
+**Run 139, second half (Claude, 15 Dec 2026).** The owner allowed subagents. Worktree agents built rows and each was
+reviewed and re-gated in the main tree before its commit (gate: check, e2e, export, 17 journeys, 13 browser audits,
+a11y on 4 routes). Done: K-52, Z-02e, S-028 (curated labels; held-out 94%/92%), C-31, S-046, S-034, S-034a, S-034b,
+S-047, S-048, the S-046 review fixes, the stage-row Log label, shift-audit repaired. In progress: C-28 (privacy policy
+waits on C-19), K-53 (manual redirects; phone check TestFlight 328). Blocked: S-041 on GAS2-S041-1 (OR 21 → 18
+controls). New owner items: GAS2-S041-1, GAS2-C31-1, GAS2-C28-1. New rows: S-034c, S-046a, K-53, C-31a. 682/962;
+2.0 has 112 open rows. 1,430 tests.
+
 **Run 135 (Claude).** S-006 (5eaba0d) rebuilt Today: capture bar, hero case card, filing strip, pace and week cards,
 Repeat last (hold logs). Template shortcuts are on the Log tab (press and hold logs), My checklists and Room setup on
 Plan, Airway and Recently opened in Library. Controls 11 and words 66 against 7 and 40: missed, because the budget
@@ -195,15 +203,15 @@ Run the route audits and the stateful case check. Static empty screens miss the 
    j and m remain open. Preserve clinical material unless the owner explicitly authorizes sourced changes.
 4. Treat J-K33a and X-10 as pending decisions. Continue V2 before implementing V3. See [owner review](OWNER-REVIEW.md).
 
-## 3. Starting checks (expected 2026-12-13, end of run 137)
+## 3. Starting checks (expected 2026-12-15, end of run 139)
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1348/1348 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1430/1430 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 17 of 17 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
-node ../scripts/surface-budget.js dist   # exit 0, 7 within budget, 7 over, 5 enforced (Capture); run 136: Today 11/67/0, Log 11/75/1
+node ../scripts/surface-budget.js dist   # exit 0, 14 screens: 5 within budget, 9 over, 0 enforced failures (run 139; /or 18/34/1 with a case, GAS2-S041-1)
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
 npm audit                      # 9 moderate in the cloud (npm 11.19.1, Node 24.22.3), 43 on the Mac in run 123 (X-13: record versions and `npm audit --json` on the next Mac run), 0 high, 0 critical (Expo SDK 58, B-06a: css-what via react-native-svg, minimatch via @expo/fingerprint, uuid via @expo/ngrok)
 npm run eval:accuracy          # offline E-24 report. -- --strict exits 1 for four low scores and two evidence gaps
@@ -224,8 +232,11 @@ npm run readability            # W-14: 663 pages, 13540 blocks, 0 over 40 words 
 cd ..
 node scripts/note-check.js expo/dist && node scripts/favorites-check.js expo/dist && node scripts/add-to-case-check.js expo/dist   # S-008 7/7, S-055 6/6, S-054 26/26
 node scripts/section-state-check.js expo/dist   # S-008 rule 2: 7/7
+node scripts/checklists-check.js expo/dist && node scripts/checklist-versions-check.js expo/dist && node scripts/case-list-edits-check.js expo/dist   # S-046 25/25, S-047 18/18, S-048 15/15
+node scripts/board-staff-check.js expo/dist   # S-034, S-034a, S-034b: 17/17
+node scripts/swipe-check.js expo/dist && node scripts/prefs-entry-check.js expo/dist   # exit 0
 node scripts/review-journeys.js expo/dist   # 17 OK; exits 1 and names the step when a journey stops (S-029; --report-only keeps exit 0 for the review pack)
-python3 scripts/ledger.py summary   # 641 / 929 (run 135)
+python3 scripts/ledger.py summary   # 682 / 962 (run 139)
 python3 scripts/ledger.py check     # exit 0
 python3 -B scripts/test_testflight.py # 8 offline helper tests
 python3 scripts/pg-migration-check.py   # skipped in run 134, no PostgreSQL 16 binaries at /usr/lib/postgresql/16/bin
@@ -234,7 +245,7 @@ TZ=America/New_York node scripts/overnight-audit.js expo/dist  # idle, editing, 
 node scripts/editor-audit.js expo/dist        # typing, rapid writes, height, discard, Crisis return, shortcuts and both logging routes
 (cd expo && node --import tsx scripts/measureAtlas.ts)  # H-35a/b, verify 80 local files without regenerating the inventory
 node scripts/case-stage-audit.js expo/dist    # 7 populated states including two-case Today and OR, 2 schemes, 0 axe violations, 0 contrast failures
-node scripts/shift-audit.js expo/dist         # Quick Log, Trash, filing, pending counts, earlier board, suggestions, ASA and atlas. Synthetic cases only
+node scripts/shift-audit.js expo/dist         # exit 0 (repaired in run 139: reads the rules version from resultDetails.ts). Quick Log, Trash, filing, pending counts, earlier board, suggestions, ASA and atlas. Synthetic cases only
 node scripts/a11y-audit.js expo/dist          # B-25a: 28 routes (including Apfel and two blocks), axe 0 nodes, 0 targets under 44 px, 0 page errors
 node scripts/screenshots.js expo/dist --out <dir>   # B-21: 132 shots (22 routes with /catalogue), 0 page errors, 0 sideways overflow, 0 cut off, 0 words broken mid-word
 node scripts/perf-check.js expo/dist --cases 0,300,1000   # run 134, first content in ms at 4× CPU. Today 3531, Log 2547/2859/3514, Plan 3126. DOM 307, 224/629/629, 685. Zero page errors. Use the same machine for comparisons.
