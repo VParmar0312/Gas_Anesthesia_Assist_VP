@@ -425,8 +425,58 @@ const DROP_TYPES = new Set<Finding["type"]>([
 ]);
 
 /** De-identify a kept string; `null` when it holds something that points at a patient (drop the whole event). */
-function keep(text: string, max: number): string | null {
-  const { clean, findings } = deidentify(text);
+/**
+ * K-50: words a schedule title uses. A run of two or more capitalised words outside this list reads as a
+ * personal name (OR-board-style feeds put patients and staff in titles; GAS2-CAL-3 keeps no attending names) and is
+ * removed, as is an initial with a surname ("J. Doe"). The de-identifier alone needs a cue word ("Dr", "patient").
+ */
+const SCHEDULE_WORDS = new Set(
+  (
+    "or call home night day float post pre backup back up late early main room cardiac pain clinic peds pediatric " +
+    "pediatrics ob labor delivery l&d neuro regional block blocks service team vascular thoracic liver kidney " +
+    "transplant trauma icu sicu micu cvicu acute chronic anesthesia anaesthesia general surgery ambulatory outpatient " +
+    "endoscopy gi cath lab ep ir mri ct preop pacu holding grand rounds conference journal club simulation sim lecture " +
+    "didactics teaching vacation holiday leave off sick research elective rotation week weekend jeopardy moonlight " +
+    "moonlighting swing shift first second third fourth call-in in-house hospital center medical university children's " +
+    "memorial st saint campus north south east west tower building floor suite unit ward wing block-room ortho spine " +
+    "joint joints eye ent plastics urology uro gyn gyne obgyn burn hand head neck heart lung ecmo vad cvor ccu nicu " +
+    "picu ed er emergency remote nora offsite off-site site float-pool coverage supervising attending resident fellow " +
+    "ca-1 ca-2 ca-3 ca1 ca2 ca3 cb intern pgy pgy-1 pgy-2 pgy-3 pgy-4 monday tuesday wednesday thursday friday saturday " +
+    "sunday january february march april may june july august september october november december am pm"
+  ).split(" "),
+);
+// A capitalised word, including O'Brien and McKay forms, optionally hyphenated.
+const CAP_WORD = String.raw`(?:[A-Z]['’][A-Z][a-z]+|Ma?c[A-Z][a-z]+|[A-Z][a-z'’]+)(?:-[A-Z][a-z'’]+)?`;
+const CAP_RUN = new RegExp(String.raw`\b${CAP_WORD}(?:\s+${CAP_WORD})+\b`, "g");
+const INITIAL_NAME = new RegExp(String.raw`\b[A-Z]\.\s?${CAP_WORD}\b`, "g");
+
+const scheduleWord = (w: string) =>
+  SCHEDULE_WORDS.has(w.toLowerCase()) ||
+  w.split("-").every((p) => SCHEDULE_WORDS.has(p.toLowerCase()));
+
+/**
+ * Two or more capitalised words in a row that are all outside the list read as a name ("John Smith", "Anna Lee
+ * Taylor"); a single unknown word is kept, since schedules abbreviate freely ("Neuro Anes Block 9"). Known gap: a
+ * lone surname next to a schedule word ("Call Smith") is kept.
+ */
+function withoutNames(text: string): string {
+  return text.replace(INITIAL_NAME, " ").replace(CAP_RUN, (run) => {
+    const words = run.split(/\s+/);
+    const out: string[] = [];
+    for (let i = 0; i < words.length; ) {
+      let j = i;
+      while (j < words.length && !scheduleWord(words[j])) j++;
+      if (j - i >= 2) out.push(" ");
+      else out.push(...words.slice(i, j));
+      if (j < words.length) out.push(words[j]);
+      i = j + 1;
+    }
+    return out.join(" ");
+  });
+}
+
+function keep(text: string, max: number, title = false): string | null {
+  const { clean, findings } = deidentify(title ? withoutNames(text) : text);
   if (findings.some((f) => DROP_TYPES.has(f.type))) return null;
   // Names and places are removed from the kept text (the de-identifier reads "Pain Clinic" as a place name).
   return clean
@@ -536,6 +586,14 @@ export function parseFeed(text: string, opts: ParseOptions): FeedResult {
 
   // Overridden occurrences (RECURRENCE-ID) replace the master's occurrence on that date.
   const overridden = new Set<string>();
+  // K-49: ids name an event by its order in the feed ("e1", "e2"), never by its UID or title, which can carry a patient
+  // detail before de-identification (an MRN in a UID, a name in a title). A hash would not do: a short MRN can be
+  // recovered by trying every value. Ids only need to be unique within one read; each read replaces the feed's shifts.
+  const ordinals = new Map<string, string>();
+  const ordinal = (key: string) => {
+    if (!ordinals.has(key)) ordinals.set(key, `e${ordinals.size + 1}`);
+    return ordinals.get(key)!;
+  };
   for (const e of events) {
     const rid = when(e["RECURRENCE-ID"]?.[0], calendarTz, vtimezones);
     if (rid) overridden.add(`${e.UID?.[0]?.value ?? ""}|${dateOf(rid.wall)}`);
@@ -555,7 +613,7 @@ export function parseFeed(text: string, opts: ParseOptions): FeedResult {
       continue;
     }
     const endRaw = when(get("DTEND"), calendarTz, vtimezones);
-    const title = keep(rawTitle, 60);
+    const title = keep(rawTitle, 60, true);
     const loc = get("LOCATION") ? unescape(get("LOCATION")!.value) : "";
     const site = loc ? keep(loc, 40) : "";
     if (title === null || site === null) {
@@ -563,6 +621,7 @@ export function parseFeed(text: string, opts: ParseOptions): FeedResult {
       continue;
     }
     const uid = get("UID")?.value ?? rawTitle;
+    const eventKey = ordinal(uid);
     const isOverride = !!get("RECURRENCE-ID");
     const exdates = new Set<string>();
     for (const x of e.EXDATE ?? [])
@@ -598,7 +657,7 @@ export function parseFeed(text: string, opts: ParseOptions): FeedResult {
         const date = dateOf(w);
         if (date < window[0] || date > window[1]) continue;
         shift = {
-          id: `${opts.source}|${uid}|${date}`,
+          id: `${opts.source}|${eventKey}|${date}`,
           date,
           end: dateOf(addDays(w, days - 1)),
           allDay: true,
@@ -613,7 +672,7 @@ export function parseFeed(text: string, opts: ParseOptions): FeedResult {
         const e2 = partsIn(t0 + Math.max(0, durationMs), outTz);
         if (dateOf(s) < window[0] || dateOf(s) > window[1]) continue;
         shift = {
-          id: `${opts.source}|${uid}|${dateOf(s)}T${timeOf(s)}`,
+          id: `${opts.source}|${eventKey}|${dateOf(s)}T${timeOf(s)}`,
           date: dateOf(s),
           start: timeOf(s),
           end: `${dateOf(e2)}T${timeOf(e2)}`,
@@ -741,16 +800,36 @@ export function blocksFrom(
     .sort((a, b) => a.start.localeCompare(b.start));
 }
 
-/** Turn a pasted subscription link into the https URL to fetch; `null` for anything that is not a calendar link. */
-export function feedUrl(link: string): string | null {
-  const t = link.trim();
-  const m = t.match(/^(webcals?|https?):\/\/([^\s/]+)(\/\S*)?$/i);
+/**
+ * K-48: the parts of a pasted link. The authority ends at the first "/", "?" or "#", so a query or fragment can never be
+ * read as part of the host; a link with userinfo ("user:token@host") is refused, since its secret would sit in the host
+ * part and would be sent as credentials. React Native's URL class does not implement hostname everywhere, so this is
+ * a strict pattern rather than `new URL`.
+ */
+function linkParts(link: string):
+  | { scheme: string; host: string; rest: string }
+  | null {
+  const m = link
+    .trim()
+    .match(/^([a-z][a-z0-9+.-]*):\/\/([^\s/?#]*)([/?#]\S*)?$/i);
   if (!m) return null;
-  if (/^http:$/i.test(`${m[1]}:`)) return null; // plain http would expose the link's token on the network
-  return `https://${m[2]}${m[3] ?? ""}`;
+  const authority = m[2];
+  if (authority.includes("@")) return null;
+  const host = authority.replace(/:\d{1,5}$/, "").toLowerCase();
+  if (!/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*$/.test(host))
+    return null;
+  return { scheme: m[1].toLowerCase(), host, rest: m[3] ?? "" };
 }
 
-/** The host of a link, the only part ever shown in a message (the rest is a bearer secret). */
+/** Turn a pasted subscription link into the https URL to fetch; `null` for anything that is not a calendar link. */
+export function feedUrl(link: string): string | null {
+  const p = linkParts(link);
+  if (!p || !/^(?:webcals?|https)$/.test(p.scheme)) return null; // plain http would expose the token on the network
+  const authority = link.trim().match(/^[a-z][a-z0-9+.-]*:\/\/([^\s/?#]*)/i)![1];
+  return `https://${authority}${p.rest}`;
+}
+
+/** The host name of a link, the only part ever shown or stored (the rest is a bearer secret); "" when unreadable. */
 export function feedHost(link: string): string {
-  return link.trim().match(/^[a-z]+:\/\/([^\s/]+)/i)?.[1] ?? "";
+  return linkParts(link)?.host ?? "";
 }

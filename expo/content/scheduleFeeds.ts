@@ -63,6 +63,8 @@ function isFeedMeta(v: unknown): v is FeedMeta {
     str(f.id, 80) &&
     str(f.label, MAX_FEED_LABEL) &&
     str(f.host, 200) &&
+    // K-48: only a bare host name is ever stored (no query, userinfo, path or port)
+    /^[a-z0-9.-]+$/i.test(f.host as string) &&
     iso(f.connectedAt) &&
     iso(f.updatedAt) &&
     (f.failedAt === undefined || iso(f.failedAt)) &&
@@ -238,7 +240,7 @@ export function withFeedShifts(
     ),
     ...(connected.has(feedId) ? shifts : []).map((s) => ({
       ...s,
-      // The occurrence part of the id (UID and start) stays; the feed part becomes this feed, so ids hold across refreshes.
+      // The occurrence part of the id (event order and start, K-49) stays; the feed part becomes this feed, so ids hold across refreshes.
       id: `${feedId}${s.id.includes("|") ? s.id.slice(s.id.indexOf("|")) : `|${s.id}`}`.slice(
         0,
         600,
