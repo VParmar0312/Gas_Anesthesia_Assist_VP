@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<!--
+  DRAFT for Gas 2.0 (ledger row C-19). Not live. Do not publish before the 2.0 release.
+  The live page for v1.0.0 is docs/privacy-policy.html; it stays as it is until 2.0 ships.
+  At the 2.0 release the owner copies this file over docs/privacy-policy.html, sets the "Last updated" date,
+  and settles every comment marked OWNER below. Evidence for each sentence: ops/drafts/privacy-policy-2.0-sources.md.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy – Gas: Anesthesia Companion</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #0a0a0a;
+      color: #e5e5e5;
+      line-height: 1.7;
+      padding: 40px 20px 80px;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    header {
+      border-bottom: 1px solid #222;
+      padding-bottom: 28px;
+      margin-bottom: 40px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #00E5B0;
+      color: #000;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -0.5px;
+    }
+
+    .meta {
+      margin-top: 8px;
+      font-size: 14px;
+      color: #666;
+    }
+
+    h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #fff;
+      margin: 36px 0 10px;
+    }
+
+    p { margin-bottom: 14px; color: #b0b0b0; }
+
+    ul {
+      margin: 10px 0 14px 20px;
+      color: #b0b0b0;
+    }
+
+    ul li { margin-bottom: 6px; }
+
+    .highlight-box {
+      background: #111;
+      border: 1px solid #222;
+      border-left: 3px solid #00E5B0;
+      border-radius: 8px;
+      padding: 18px 20px;
+      margin: 28px 0;
+    }
+
+    .highlight-box p {
+      margin: 0;
+      color: #ccc;
+      font-size: 15px;
+    }
+
+    a { color: #00E5B0; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    footer {
+      margin-top: 60px;
+      padding-top: 24px;
+      border-top: 1px solid #222;
+      font-size: 13px;
+      color: #444;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <header>
+      <div class="badge">Medical App</div>
+      <h1>Privacy Policy</h1>
+      <!-- OWNER: set this date to the day the 2.0 page goes live. -->
+      <p class="meta">Gas: Anesthesia Companion &nbsp;·&nbsp; Version 2.0 &nbsp;·&nbsp; Last updated: December 15, 2026</p>
+    </header>
+
+    <div class="highlight-box">
+      <p><strong style="color:#00E5B0;">Summary:</strong> Your cases, case log and notes stay on your phone. An account is optional. If you sign in, Gas's server keeps your email address and a record of each AI suggestion you ask for. If you allow AI suggestions, Gas removes patient identifiers on your phone first, and only the cleaned text goes to Anthropic to write the suggestion. Gas has no ads, no analytics and no tracking.</p>
+    </div>
+
+    <h2>1. Overview</h2>
+    <p>Gas: Anesthesia Companion ("Gas", "the App") is a reference and case-logging app for anesthesia students, residents and attendings. It was called AnesthAssist before version 2.0. This policy describes what the App keeps on your phone, what it sends off your phone, who receives it, and how long it is kept.</p>
+    <p>Gas is free. It has no paid features and no advertising.</p>
+
+    <h2>2. What Stays on Your Phone</h2>
+    <p>Gas keeps the following <strong>on your phone only</strong>. None of it is sent to Gas's server:</p>
+    <ul>
+      <li><strong>Cases and the case log</strong>, including cases deleted to the log's trash</li>
+      <li><strong>Plans, notes, checklists and templates</strong> you write or save</li>
+      <li><strong>Rotations, targets and your schedule</strong>, including shifts read from a calendar link</li>
+      <li><strong>Filing status</strong> for each case you file on ACGME</li>
+      <li><strong>Settings</strong>, such as the app lock, reminders and your AI choices</li>
+    </ul>
+    <p>Gas stores these in the App's own storage on your phone. Gas does not add its own encryption to them. Like other app data, they are included in your iCloud or computer backups unless you turn backups off for Gas.</p>
+    <p>Two kinds of secrets are kept in the iOS Keychain instead, set to stay on this phone and never go into a backup or to another device: your sign-in session (if you sign in), and any calendar subscription link you connect.</p>
+    <p>Reminders are local notifications that your phone schedules itself. They show only how many cases wait to be filed, never case details. Gas does not use push notifications.</p>
+    <p>The app lock is on by default. It uses Face ID or your phone's passcode through iOS. Gas only learns whether the check passed; it never receives your face data or passcode.</p>
+
+    <h2>3. What Leaves Your Phone, and When</h2>
+    <p>Without an account, and with AI suggestions off, Gas sends nothing to its own server. Data leaves your phone only in the cases below.</p>
+
+    <p><strong>Sign-in (optional).</strong> Everything on your phone works without an account. If you sign in, Gas sends your email address to Gas's server, which emails you a one-time code. The server then keeps:</p>
+    <ul>
+      <li>Your <strong>email address</strong>, for sign-in</li>
+      <li>An <strong>account ID</strong> (a random number) and a profile that holds only that ID, a default role and the times it was created and changed</li>
+    </ul>
+
+    <p><strong>AI suggestions (off until you allow them).</strong> Gas can ask an AI model to fill case-log fields from a plan you paste or dictate. This happens only after you allow the feature on its consent screen and only while you are signed in. Before anything is sent:</p>
+    <ul>
+      <li>Gas looks for patient identifiers on your phone (names, dates, record numbers, contact details, places and ages over 89) and removes them.</li>
+      <li>You see what was removed, and you can hide more or restore a word before you accept.</li>
+      <li>Gas's server checks the text again and refuses it if it still finds an identifier.</li>
+    </ul>
+    <p>What is sent: the cleaned text you accepted, the staff names from your own staff list (so the suggestion can fill the attending field), and the titles of the case setups Gas offers. Never the original text, never your email address and never your account ID.</p>
+    <p>Gas's server passes this to Anthropic's Claude API. Anthropic processes it under its commercial terms to produce the suggestion, and the suggestion comes back to your phone. Gas's server keeps no copy of the text or the suggestion and does not log them.</p>
+    <!-- OWNER: add the next sentence only after Anthropic's zero data retention for Gas's organization is confirmed in writing (owner item GAS2-ZDR-1), and record the date in ops/DECISIONS.md:
+    <p>Anthropic keeps no copy of the request or the answer (zero data retention).</p>
+    -->
+    <p>For each suggestion, Gas's server keeps a <strong>usage record</strong> under your account: the time, the task, the model, the number of tokens and the cost. It holds no text from the plan. Gas uses these records to keep each account, and the whole service, within a daily and monthly spending limit.</p>
+    <p>Dictation uses your phone's keyboard microphone. Gas does not record audio and does not ask for microphone access; iOS turns your speech into text before Gas sees it.</p>
+
+    <p><strong>ACGME filing.</strong> Gas shows ACGME's own website in a tab inside the App. You sign in on ACGME's page; Gas never sees your ACGME password. ACGME's sign-in is kept in that tab's storage on your phone and is not sent to Gas's server. When you tap Submit in Gas, Gas fills ACGME's case form and submits it to ACGME. What you file is then held by ACGME under ACGME's own terms and privacy policy.</p>
+
+    <p><strong>Calendar link (optional).</strong> If you connect a calendar subscription link, your phone downloads the calendar directly from the address in the link. It does not pass through Gas's server.</p>
+
+    <p><strong>Links you open.</strong> Source links, the feedback form and any address outside ACGME's site that the ACGME tab meets open in your browser. The feedback form is on GitHub and is filled in with the app version and the screen you came from, never anything from a case.</p>
+
+    <h2>4. Information We Do Not Collect</h2>
+    <p>Gas does <strong>not</strong> collect, store or share any of the following:</p>
+    <ul>
+      <li>Patient identifiers or protected health information (PHI). No screen has a field for a patient's name or record number.</li>
+      <li>Your name, phone number, date of birth or address</li>
+      <li>Location, contacts, photos, camera or microphone recordings</li>
+      <li>Health data about you</li>
+      <li>Advertising identifiers or push notification tokens</li>
+      <li>Usage analytics or behavioral data</li>
+      <li>Crash reports or diagnostic logs sent to third parties</li>
+    </ul>
+    <p>Gas does not track you across other companies' apps or websites, and it does not sell or rent any data.</p>
+
+    <h2>5. Who Receives Data</h2>
+    <ul>
+      <li><strong>Supabase</strong> runs Gas's server: sign-in, the database that holds your account, profile and usage records, and the functions that handle AI suggestions and account deletion. Like most hosting services, Supabase records technical details of each request, such as the IP address, in its own service logs. Gas does not use those logs.</li>
+      <li><strong>Anthropic</strong> receives the cleaned text described in section 3, only when you have allowed AI suggestions.</li>
+      <li><strong>ACGME</strong> receives the cases you choose to submit, through its own website.</li>
+    </ul>
+    <p>The App contains no analytics, advertising or crash-reporting software. The only software in the App that talks to a server for Gas is Supabase's client library.</p>
+
+    <h2>6. How Long Data Is Kept</h2>
+    <ul>
+      <li><strong>On your phone:</strong> until you delete it, erase it from the Account screen, or uninstall the App.</li>
+      <li><strong>Email address, account ID and profile:</strong> until you delete your account.</li>
+      <li><strong>Usage records:</strong> while your account exists, they are linked to it. When you delete your account, they are kept with no link to any account, because the service's daily spending limit adds them up. They hold no text and no email address.</li>
+      <!-- OWNER: if a scheduled purge of unlinked usage records is built (suggested row C-08c), replace the sentence above with the period, for example "...and deleted after the day ends (UTC)." Until then the records have no end date. -->
+      <li><strong>Text sent for AI suggestions:</strong> not kept by Gas's server. Anthropic handles it under its commercial terms.</li>
+    </ul>
+
+    <h2>7. Your Choices and Deleting Your Data</h2>
+    <ul>
+      <li><strong>Turn off AI suggestions</strong> at any time in Preferences &amp; data, under Privacy &amp; suggestions. Nothing more is sent after that.</li>
+      <li><strong>Sign out</strong> on the Account screen. This removes the sign-in session from your phone.</li>
+      <li><strong>Delete your account</strong> on the Account screen. This deletes your sign-in account, email address and profile from Gas's server. It cannot be undone. Usage records stay with no link to any account (section 6).</li>
+      <li><strong>Erase this phone's data:</strong> when you delete your account you can also choose to erase everything Gas keeps on the phone: cases, case log, checklists, notes, settings, calendar links and scheduled reminders. This choice is off by default, so your cases stay unless you pick it.</li>
+      <li><strong>Disconnect a calendar link</strong> where you connected it. Gas removes the link from the Keychain and the shifts it brought.</li>
+      <li><strong>ACGME sign-in:</strong> sign out on ACGME's page in the ACGME tab.</li>
+      <li><strong>Uninstall the App</strong> to remove everything it keeps on your phone. Copies already in your device backups or in files you exported are not affected.</li>
+    </ul>
+    <p>Exports (CSV, a JSON backup or a summary) go only where you send them through the share sheet. Review them before you share.</p>
+
+    <h2>8. Security</h2>
+    <p>All connections to Gas's server use HTTPS. Each account can read only its own profile and usage records; other accounts cannot. The server checks your sign-in on every request and deletes only the account the sign-in belongs to. Your sign-in session and calendar links are kept in the iOS Keychain on this phone only. The app lock guards your case log and the ACGME tab.</p>
+
+    <h2>9. HIPAA Notice</h2>
+    <p>Gas is a reference, calculation and case-logging tool for healthcare professionals and trainees. It is <strong>not</strong> designed to store, process, or transmit protected health information (PHI) as defined by HIPAA. Do not enter identifiable patient information into the App. The identifier check is a safeguard, not a guarantee: it can miss an identifier, so read the review screen before you accept.</p>
+
+    <h2>10. Not a Substitute for Clinical Judgment</h2>
+    <p>The drug dosages, protocols, and clinical references provided in this App are for informational purposes only. They are not a substitute for professional medical judgment, institutional protocols, or package insert guidance. Always verify critical information before clinical use. AI suggestions fill case-log fields only; check every field before you file.</p>
+
+    <h2>11. Children's Privacy</h2>
+    <p>Gas is intended for medical students, residents and practicing clinicians and is not directed at individuals under the age of 17. We do not knowingly collect information from minors.</p>
+
+    <h2>12. Changes to This Policy</h2>
+    <p>If we make material changes to this Privacy Policy, we will update the "Last updated" date at the top of this page. Continued use of the App after any changes constitutes acceptance of the updated policy.</p>
+
+    <h2>13. Contact</h2>
+    <p>If you have any questions about this Privacy Policy, you can reach us via the GitHub repository:</p>
+    <!-- OWNER: this is the contact from the v1.0.0 page, reused unchanged. Confirm it still works, or replace it with the contact you want for 2.0 (for example the Gas repository's issues page). No email address or postal address is given because none is recorded in the repository. -->
+    <p><a href="https://github.com/VParmar0312/rork-anesthassist--medical-suite" target="_blank">github.com/VParmar0312/rork-anesthassist--medical-suite</a></p>
+
+    <footer>
+      &copy; 2026 Gas: Anesthesia Companion. All rights reserved.
+    </footer>
+
+  </div>
+</body>
+</html>

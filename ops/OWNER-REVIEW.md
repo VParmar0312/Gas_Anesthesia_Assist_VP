@@ -144,6 +144,16 @@ shared $10 daily ceiling still applies. Choices: (a) accept it; the shared daily
 address defeats any per-email link anyway (default); (b) keep a keyed hash of the email with this month's spend until the
 month ends (personal data: privacy policy and deletion wording change, a new server secret). If nothing is decided: (a).
 
+**GAS2-C19-1: review the 2.0 privacy policy draft; choose the contact and support page.** Where: rows C-19, B-23;
+`ops/drafts/privacy-policy-2.0.html` (open in a browser), its evidence table `ops/drafts/privacy-policy-2.0-sources.md`
+(9 claims the repository cannot prove, e.g. Supabase IP logging, the sign-in mail provider, the v1 contact link still
+working) and `ops/drafts/app-privacy-label-2.0.md`. `docs/privacy-policy.html` is unchanged: it serves the live v1 app.
+Choices: (a) keep the v1 contact link, list the AI text on the label as "Other User Content, not linked, App
+Functionality", and publish the draft on 2.0 release day after GAS2-C08-1 (default); (b) give an email address or the
+Gas repository's issues page as contact. There is no support page in `docs/`: name the support URL App Store Connect
+should use, or a session drafts `docs/support.html` with the chosen contact. If nothing is decided: (a), and B-23 stays
+blocked.
+
 **GAS2-C28-1: residents are asked once more before AI suggestions (consent version 3).** Where: row C-28,
 expo/content/aiConsent.ts. The consent said the server keeps "only the request time, model, size and cost"; each
 usage row also stores the account id (for the monthly limit), so the sentence now says so, and the version moved 2 → 3,
