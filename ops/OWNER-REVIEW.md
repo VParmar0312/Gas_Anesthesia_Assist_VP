@@ -113,7 +113,7 @@ decided: (a) is a release blocker in row C-21; TestFlight preview builds stay on
 **GAS2-ZDR-1: has Anthropic confirmed zero data retention?** Where: `ops/audits/2026-12-11-privacy-inventory.md:22`
 says "confirmed by the owner"; row C-24 and D-56 say the request is still waiting. Choices: (a) not yet confirmed: the
 consent text's "Anthropic keeps no copy either (zero data retention)" must wait or be softened (default); (b) confirmed:
-record the date and reference in D-56. If nothing is decided: (a), and C-19 will not use the claim.
+record the date and reference in D-56. If nothing is decided: (a), and C-19 will not use the claim; row C-24a then softens the consent sentence (version bump).
 
 **GAS2-C31-1: the evaluation path on gas-dev after the next case-build deploy.** Where: row C-31 (commit after
 501ce77), supabase/functions/_shared/request.ts `callerKind`. The server now honours `x-gas-eval-token` only where
