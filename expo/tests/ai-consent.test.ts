@@ -14,16 +14,16 @@ import {
 
 const live = (f: AiFeature): AiFeature => ({ ...f, live: true });
 
-test("D-57: the case builder ships live (plan, dictation) with verified provider facts, and still sends only with consent", () => {
+test("D-57, D-82: the case builder ships live for pasted plans with verified provider facts; dictation is off until 3.0-1; nothing sends without consent", () => {
   assert.deepEqual(
     AI_FEATURES.filter((f) => f.live).map((f) => f.id),
-    ["plan", "dictation"],
-    "attending updates and literature are not built yet, so they are not live",
+    ["plan"],
+    "D-82: dictation moves to 3.0-1; attending updates and literature are not built yet, so they are not live",
   );
   assert.equal(providerVerified(), true);
   assert.deepEqual(
     askableFeatures().map((f) => f.id),
-    ["plan", "dictation"],
+    ["plan"],
   );
   for (const f of AI_FEATURES) assert.equal(canSend(f.id, []), false, f.id);
   const all = AI_FEATURES.map((f) => ({
@@ -32,7 +32,11 @@ test("D-57: the case builder ships live (plan, dictation) with verified provider
     grantedAt: "2026-12-09T00:00:00Z",
   }));
   assert.equal(canSend("plan", all), true);
-  assert.equal(canSend("dictation", all), true);
+  assert.equal(
+    canSend("dictation", all),
+    false,
+    "D-82: dictation is not live in 2.0, so even consent does not send",
+  );
   assert.equal(canSend("attending", all), false);
   assert.equal(canSend("literature", all), false);
   // Consent given to the first wording (before zero data retention was added) no longer counts.

@@ -60,6 +60,7 @@ import {
 } from "../../../features/today/todayView";
 import { catalog } from "../../../content/catalog";
 import { entryRoute } from "../../../features/Discovery";
+import { DICTATION_ENABLED } from "../../../content/dictation";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTHS = [
@@ -92,7 +93,12 @@ function CaptureBar() {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityHint="Opens Capture: paste a note or board, type a few words, or dictate."
+      accessibilityHint={
+        // D-82: no dictation in 2.0.
+        DICTATION_ENABLED
+          ? "Opens Capture: paste a note or board, type a few words, or dictate."
+          : "Opens Capture: paste a note or board, or type a few words."
+      }
       onPress={() => router.push("/capture")}
       style={({ pressed }) => ({
         flexDirection: "row",

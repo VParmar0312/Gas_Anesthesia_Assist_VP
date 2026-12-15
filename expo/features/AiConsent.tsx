@@ -14,16 +14,23 @@ import {
   grant,
   withdraw,
 } from "../content/aiConsent";
+import { DICTATION_ENABLED } from "../content/dictation";
 
 export default function AiConsent() {
   const { data: consents } = useStore(aiConsentStore);
   const askable = askableFeatures();
+  // D-82: dictated pre-charting is not named while it is off (it returns in 3.0-1).
+  const named = AI_FEATURES.filter(
+    (f) => DICTATION_ENABLED || f.id !== "dictation",
+  )
+    .map((f) => f.title.toLowerCase())
+    .join(", ");
   return (
     <>
       <Heading>AI features</Heading>
       {askable.length === 0 ? (
         <Notice>
-          {`Nothing you type, paste or dictate is sent to an AI service in this version. Gas reads plans on this phone. Before any feature sends text, it will ask you here, feature by feature: ${AI_FEATURES.map((f) => f.title.toLowerCase()).join(", ")}.`}
+          {`Nothing you type or paste is sent to an AI service in this version. Gas reads plans on this phone. Before any feature sends text, it will ask you here, feature by feature: ${named}.`}
         </Notice>
       ) : (
         askable.map((f) => {

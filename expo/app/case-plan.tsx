@@ -71,6 +71,7 @@ import {
 } from "../content/planFormFill";
 import { prefsFor } from "../content/attendingPrefs";
 import { StoreHealth } from "../features/StoreHealth";
+import { DICTATION_ENABLED } from "../content/dictation";
 
 /** What a fill switched on, in words ("Induction: Propofol, Rocuronium; Destination: PACU"). */
 function fillNote(added: Partial<Record<PlanSectionId, string[]>>): string {
@@ -355,7 +356,12 @@ export default function CasePlan() {
       {c.planText ? (
         <Button
           subtle
-          title="Fill from your pasted or dictated plan"
+          title={
+            // D-82: no dictation in 2.0.
+            DICTATION_ENABLED
+              ? "Fill from your pasted or dictated plan"
+              : "Fill from your pasted plan"
+          }
           onPress={fillFromPlan}
         />
       ) : null}

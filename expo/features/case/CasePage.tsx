@@ -105,6 +105,7 @@ import type { FilingState } from "../../content/acgme/filingStatus";
 import { logView } from "../../content/onboarding";
 import { EntryRow } from "../Discovery";
 import { feel } from "../../services/haptics";
+import { DICTATION_ENABLED } from "../../content/dictation";
 
 export const CASE_STATUS: Record<string, string> = {
   planned: "Planned",
@@ -415,13 +416,16 @@ export function CasePage({
             router.push({ pathname: "/paste-plan", params: { into: c.id } })
           }
         />
-        <Button
-          subtle
-          title="Dictate into this case"
-          onPress={() =>
-            router.push({ pathname: "/pre-chart", params: { into: c.id } })
-          }
-        />
+        {/* D-82: dictated pre-charting moves to 3.0-1; in 2.0 a plan is pasted. */}
+        {DICTATION_ENABLED ? (
+          <Button
+            subtle
+            title="Dictate into this case"
+            onPress={() =>
+              router.push({ pathname: "/pre-chart", params: { into: c.id } })
+            }
+          />
+        ) : null}
         <AddFromLibrary c={c} save={save} setNote={setNote} />
         {/* S-046a (packet 029 §1): "Use one of mine" is the case page's entry to My checklists. It shows even with no
             list saved yet, and then opens My checklists to make one. */}

@@ -1,5 +1,5 @@
 /**
- * E-04 host, and the offline half of paste-to-plan (ops/design/PASTE-TO-PLAN.md): paste or dictate a plan, review the
+ * E-04 host, and the offline half of paste-to-plan (ops/design/PASTE-TO-PLAN.md): paste a plan (D-82), review the
  * de-identification (E-04), then see what Gas read on the device (E-06 rules, devicePlanOutput). The pasted text stays
  * in this screen's memory only; nothing is sent from here.
  *
@@ -59,6 +59,7 @@ import { devicePlanOutput } from "../content/acgme/planOutput";
 import { caseSetupIndex as caseSetups } from "../content/caseSetupIndex";
 import { buildInBackground } from "../services/caseBuild";
 import AiAsk from "../features/AiAsk";
+import { DICTATION_ENABLED } from "../content/dictation";
 
 const setupName = (id: string) =>
   (caseSetups.find((x) => x.id === id)?.title ?? id).replace(
@@ -80,7 +81,8 @@ export default function PastePlan() {
       href={{
         pathname: "/capture",
         params: {
-          mode: from === "dictation" ? "dictation" : "plan",
+          mode:
+            DICTATION_ENABLED && from === "dictation" ? "dictation" : "plan",
           ...(typeof into === "string" ? { into } : {}),
         },
       }}
@@ -97,7 +99,9 @@ function DetailedPlan() {
     into,
     from,
   } = useLocalSearchParams<{ text?: string; into?: string; from?: string }>();
-  const input = from === "dictation" ? "dictation" : "plan";
+  // D-82: with dictation off, an older pre-chart handoff is treated as a pasted plan.
+  const input =
+    DICTATION_ENABLED && from === "dictation" ? "dictation" : "plan";
   const { data: workspace } = useStore(workspaceStore);
   const { data: prefs } = useStore(attendingPrefsStore);
   const staff = useMemo(

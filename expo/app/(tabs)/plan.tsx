@@ -13,6 +13,7 @@ import { Private } from "../../features/AppLock";
 import { useLocalDay } from "../../services/useServiceDay";
 import { planGroups } from "../../content/todayCases";
 import { TomorrowLine } from "../../features/schedule/DayLines";
+import { DICTATION_ENABLED } from "../../content/dictation";
 
 type Day = keyof ReturnType<typeof planGroups>;
 function Preparations() {
@@ -170,12 +171,15 @@ export default function Prepare() {
               subtle
               onPress={() => router.push("/paste-plan")}
             />
-            <Button
-              title="Dictate a pre-chart"
-              fill
-              subtle
-              onPress={() => router.push("/pre-chart")}
-            />
+            {/* D-82: dictated pre-charting moves to 3.0-1; in 2.0 a plan is pasted. */}
+            {DICTATION_ENABLED ? (
+              <Button
+                title="Dictate a pre-chart"
+                fill
+                subtle
+                onPress={() => router.push("/pre-chart")}
+              />
+            ) : null}
           </View>
           <Private>
             {/* K-35: tomorrow from the connected calendar, above the preparations it is for. */}

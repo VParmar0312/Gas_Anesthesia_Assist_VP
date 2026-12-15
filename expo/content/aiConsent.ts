@@ -7,8 +7,11 @@
  * provider facts in the disclosure have been verified (PROVIDER_FACTS.verifiedOn, row C-16), and the resident said yes
  * to this exact disclosure version. D-57 (9 Dec 2026): the case builder ships live in TestFlight (plan and dictation);
  * the resident is asked once, on the screen where the plan is entered (features/AiAsk.tsx), and can withdraw in
- * Preferences.
+ * Preferences. D-82: dictated pre-charting moves to 3.0-1, so the "dictation" feature is not live in 2.0
+ * (content/dictation.ts DICTATION_ENABLED).
  */
+import { DICTATION_ENABLED } from "./dictation";
+
 export type AiFeatureId = "plan" | "dictation" | "attending" | "literature";
 
 export type AiFeature = {
@@ -64,7 +67,8 @@ export const AI_FEATURES: AiFeature[] = [
     to: `${SERVER} Claude turns the transcript into a structured plan.`,
     kept: "The structured plan stays on this phone.",
     version: 2,
-    live: true,
+    // D-82: not live in 2.0; returns with 3.0-1 when DICTATION_ENABLED is flipped.
+    live: DICTATION_ENABLED,
     rows: ["E-06a"],
   },
   {

@@ -74,6 +74,7 @@ import {
   toggleRowStaff,
   type RowStaffChoice,
 } from "./boardStaff";
+import { DICTATION_ENABLED } from "../../content/dictation";
 
 const setupName = (s: string) =>
   (caseSetups.find((x) => x.id === s)?.title ?? s).replace(/: case setup$/, "");
@@ -87,7 +88,10 @@ export default function CaptureSheet() {
     /** S-010: "1" from Today's welcome card: the sample note is typed in, and its build stays on the phone. */
     sample?: string;
   }>();
-  const [dictation, setDictation] = useState(mode === "dictation");
+  // D-82: dictation moves to 3.0-1; with the flag off a "dictation" link opens the paste path.
+  const [dictation, setDictation] = useState(
+    DICTATION_ENABLED && mode === "dictation",
+  );
   const input = dictation ? "dictation" : "plan";
   const [kind, setKind] = useState<CaptureKind | undefined>(
     mode === "board" && !into ? "board" : undefined,
@@ -333,7 +337,7 @@ export default function CaptureSheet() {
   const rowNames =
     isBoard && shown && pending ? rowStaffCandidates(text, staff, shown) : [];
   const featureAllowed = canSend(input, consents);
-  const dictate = (
+  const dictate = DICTATION_ENABLED ? (
     <Button
       title="Dictate"
       subtle
@@ -344,7 +348,7 @@ export default function CaptureSheet() {
         setDictation(!dictation);
       }}
     />
-  );
+  ) : null;
   if (consent)
     return (
       <CaseEditorSheet
