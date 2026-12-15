@@ -138,6 +138,12 @@ the app and check that the user and its `profiles` row are gone and its `ai_usag
 to gas-dev now and check on the next TestFlight build (default); (b) wait for the 2.0 release candidate. If nothing is
 decided: (a); until then the app shows "Account deletion is not available on the server yet" and changes nothing.
 
+**GAS2-C08A-1: should a deleted account's spending follow the same email if it signs up again?** Where: row C-08a.
+After deletion and a new sign-up with the same email, the monthly ceiling and the 60-calls-a-day cap start from zero; the
+shared $10 daily ceiling still applies. Choices: (a) accept it; the shared daily ceiling is the real limit and a new
+address defeats any per-email link anyway (default); (b) keep a keyed hash of the email with this month's spend until the
+month ends (personal data: privacy policy and deletion wording change, a new server secret). If nothing is decided: (a).
+
 **GAS2-C28-1: residents are asked once more before AI suggestions (consent version 3).** Where: row C-28,
 expo/content/aiConsent.ts. The consent said the server keeps "only the request time, model, size and cost"; each
 usage row also stores the account id (for the monthly limit), so the sentence now says so, and the version moved 2 → 3,

@@ -113,6 +113,7 @@ export default function AccountScreen() {
               title={
                 erase ? DELETE_ACCOUNT.confirmErase : DELETE_ACCOUNT.confirm
               }
+              busyTitle={DELETE_ACCOUNT.busy}
               danger
               action={async () => {
                 const r = await deleteMyAccount(

@@ -290,3 +290,21 @@ test("C-08 review: the confirm step says the profile is deleted and the AI usage
   assert.match(DELETE_ACCOUNT.deletes, /spending limit/);
   assert.doesNotMatch(DELETE_ACCOUNT.deletes, /deletes[^.]*records of your AI/);
 });
+
+test("C-08a: while the deletion runs the confirm button says Deleting…, and every other busy button still says Saving…", () => {
+  assert.equal(DELETE_ACCOUNT.busy, "Deleting…");
+  const src = readFileSync(join(__dirname, "..", "app", "account.tsx"), "utf8");
+  // The busy label is on the confirm button itself: the AsyncButton whose title is the confirm wording.
+  const confirm = src.indexOf("erase ? DELETE_ACCOUNT.confirmErase : DELETE_ACCOUNT.confirm");
+  assert.ok(confirm > 0);
+  const open = src.lastIndexOf("<AsyncButton", confirm);
+  const end = src.indexOf("action={", confirm);
+  assert.match(src.slice(open, end), /busyTitle=\{DELETE_ACCOUNT\.busy\}/);
+  assert.equal((src.match(/busyTitle=/g) ?? []).length, 1, "only the delete button changes its busy label");
+  // The shared button shows the given busy label, and "Saving…" when none is given, so other callers are unchanged.
+  const ui = readFileSync(join(__dirname, "..", "components", "ui", "index.tsx"), "utf8");
+  const button = ui.slice(ui.indexOf("export function AsyncButton"), ui.indexOf("const s = StyleSheet.create"));
+  assert.match(button, /busyTitle = "Saving…",/);
+  assert.match(button, /title=\{busy \? busyTitle : title\}/);
+  assert.doesNotMatch(button, /title=\{busy \? "Saving…"/);
+});

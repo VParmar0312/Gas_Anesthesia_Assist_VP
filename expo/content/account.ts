@@ -110,6 +110,8 @@ export const DELETE_ACCOUNT = {
   confirm: "Delete account now",
   confirmErase: "Delete account and erase this phone's data",
   cancel: "Keep my account",
+  /** C-08a: the confirm button while the deletion runs (the shared button would otherwise say "Saving…"). */
+  busy: "Deleting…",
   done: "Your account is deleted and this phone is signed out. Your cases stay on this phone.",
   doneErased:
     "Your account is deleted, this phone is signed out and everything Gas kept on this phone is erased.",

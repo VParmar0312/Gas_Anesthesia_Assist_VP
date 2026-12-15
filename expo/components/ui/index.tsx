@@ -709,12 +709,15 @@ export function AsyncButton({
   danger = false,
   subtle = false,
   disabled = false,
+  busyTitle = "Saving…",
 }: {
   title: string;
   action: () => Promise<void>;
   danger?: boolean;
   subtle?: boolean;
   disabled?: boolean;
+  /** C-08a: what the button says while the action runs; "Saving…" unless the action is not a save. */
+  busyTitle?: string;
 }) {
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
@@ -726,7 +729,7 @@ export function AsyncButton({
         </Notice>
       )}
       <Button
-        title={busy ? "Saving…" : title}
+        title={busy ? busyTitle : title}
         danger={danger}
         subtle={subtle}
         disabled={busy || disabled}
