@@ -38,6 +38,13 @@ export type FeedDeps = {
     status: number;
     headers: { get(name: string): string | null };
     text(): Promise<string>;
+    /** Read as a stream where the runtime offers one, so the size cap holds while reading. */
+    body?: {
+      getReader(): {
+        read(): Promise<{ done: boolean; value?: Uint8Array }>;
+        cancel(): Promise<void>;
+      };
+    } | null;
   }>;
   now: () => Date;
   /** Local YYYY-MM-DD. */
@@ -50,6 +57,39 @@ export const linkKey = (feedId: string) => `gas.feed.${feedId}`;
 
 export type ReadResult =
   { ok: true; result: FeedResult } | { ok: false; message: string };
+
+type FeedResponse = Awaited<ReturnType<FeedDeps["fetch"]>>;
+
+/**
+ * Review: the body as text, or null once it passes MAX_FEED_BYTES in UTF-8 bytes. A stream is stopped as soon as the
+ * count passes the cap (a chunked reply has no content-length); without one, the whole text is measured in bytes.
+ */
+async function readCapped(
+  res: FeedResponse,
+  abort: AbortController,
+): Promise<string | null> {
+  const reader = res.body?.getReader?.();
+  if (!reader) {
+    const text = await res.text();
+    return new TextEncoder().encode(text).length > MAX_FEED_BYTES ? null : text;
+  }
+  const decoder = new TextDecoder();
+  let bytes = 0;
+  let text = "";
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if (!value) continue;
+    bytes += value.byteLength;
+    if (bytes > MAX_FEED_BYTES) {
+      await reader.cancel().catch(() => undefined);
+      abort.abort();
+      return null;
+    }
+    text += decoder.decode(value, { stream: true });
+  }
+  return text + decoder.decode();
+}
 
 /** Fetch and parse one link. Never throws; a failure says what happened and names only the host. */
 export async function readFeed(
@@ -77,14 +117,15 @@ export async function readFeed(
         ok: false,
         message: `${host} answered with an error (${res.status}). Check the link in its app.`,
       };
+    const tooLarge = {
+      ok: false as const,
+      message: `${host} sent a calendar too large to read.`,
+    };
     // Review (run 139): a declared size over the limit is refused before the body is read into memory.
     const declared = Number(res.headers.get("content-length") ?? 0);
-    const text = declared > MAX_FEED_BYTES ? "" : await res.text();
-    if (declared > MAX_FEED_BYTES || text.length > MAX_FEED_BYTES)
-      return {
-        ok: false,
-        message: `${host} sent a calendar too large to read.`,
-      };
+    if (declared > MAX_FEED_BYTES) return tooLarge;
+    const text = await readCapped(res, abort);
+    if (text === null) return tooLarge;
     if (!text.includes("BEGIN:VCALENDAR"))
       return { ok: false, message: `${host} did not send a calendar.` };
     return {
@@ -126,10 +167,13 @@ export async function connectFeed(
     updatedAt: now,
   };
   try {
-    await deps.state.update((s) => ({
-      feeds: [...s.feeds, meta],
-      shifts: withFeedShifts(s, id, result.shifts),
-    }));
+    await deps.state.update((s) => {
+      const feeds = [...s.feeds, meta];
+      return {
+        feeds,
+        shifts: withFeedShifts({ ...s, feeds }, id, result.shifts),
+      };
+    });
   } catch (e) {
     await deps.links.removeItem(linkKey(id)).catch(() => undefined);
     throw e;
@@ -137,8 +181,22 @@ export async function connectFeed(
   return meta;
 }
 
+/** Review: one read per feed at a time; a second call while one runs gets the running one. */
+const inFlight = new Map<string, Promise<ReadResult>>();
+
 /** Read one connected feed again. A failure keeps the last good shifts and records when it failed. */
-export async function refreshFeed(
+export function refreshFeed(
+  feedId: string,
+  deps: FeedDeps,
+): Promise<ReadResult> {
+  const running = inFlight.get(feedId);
+  if (running) return running;
+  const p = refreshOnce(feedId, deps).finally(() => inFlight.delete(feedId));
+  inFlight.set(feedId, p);
+  return p;
+}
+
+async function refreshOnce(
   feedId: string,
   deps: FeedDeps,
 ): Promise<ReadResult> {
@@ -151,16 +209,21 @@ export async function refreshFeed(
           "The link for this calendar is not on this phone. Disconnect it and connect it again.",
       };
   const at = deps.now().toISOString();
-  await deps.state.update((s) => ({
-    feeds: s.feeds.map((f) =>
-      f.id !== feedId
-        ? f
-        : r.ok
-          ? { ...f, updatedAt: at, failedAt: undefined }
-          : { ...f, failedAt: at },
-    ),
-    shifts: r.ok ? withFeedShifts(s, feedId, r.result.shifts) : s.shifts,
-  }));
+  // Review: a feed disconnected while it was being read gets nothing written back.
+  await deps.state.update((s) =>
+    !s.feeds.some((f) => f.id === feedId)
+      ? s
+      : {
+          feeds: s.feeds.map((f) =>
+            f.id !== feedId
+              ? f
+              : r.ok
+                ? { ...f, updatedAt: at, failedAt: undefined }
+                : { ...f, failedAt: at },
+          ),
+          shifts: r.ok ? withFeedShifts(s, feedId, r.result.shifts) : s.shifts,
+        },
+  );
   return r;
 }
 

@@ -21,6 +21,7 @@ import {
   isScheduleState,
   nextDays,
   previewLine,
+  withFeedShifts,
   type ScheduleState,
 } from "../content/scheduleFeeds";
 
@@ -41,6 +42,22 @@ let base = "";
 const seen: string[] = [];
 const server = http.createServer((q, r) => {
   seen.push(q.url ?? "");
+  if (q.url?.startsWith("/endless/")) {
+    // A chunked response with no content-length that passes the size cap and never ends on its own.
+    r.statusCode = 200;
+    r.setHeader("content-type", "text/calendar");
+    r.write("BEGIN:VCALENDAR\r\n");
+    const chunk = "X-SYNTHETIC:".padEnd(64 * 1024, "a");
+    let sent = 0;
+    const pump = () => {
+      while (sent < 6_000_000 && !r.destroyed) {
+        sent += chunk.length;
+        if (!r.write(chunk)) return void r.once("drain", pump);
+      }
+    };
+    pump();
+    return;
+  }
   r.statusCode = status;
   r.setHeader("content-type", "text/calendar");
   r.end(body);
@@ -49,7 +66,10 @@ before(() => new Promise<void>((done) => server.listen(0, "127.0.0.1", () => {
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   done();
 })));
-after(() => new Promise<void>((done) => server.close(() => done())));
+after(() => new Promise<void>((done) => {
+  server.closeAllConnections();
+  server.close(() => done());
+}));
 
 function memory() {
   const m = new Map<string, string>();
@@ -238,4 +258,89 @@ test("K-34 review: a declared size over the limit is refused without reading the
   const { join } = await import("node:path");
   const ui = readFileSync(join(__dirname, "..", "features/schedule/ConnectSchedule.tsx"), "utf8").replace(/\s+/g, " ");
   assert.match(ui, /<AsyncButton subtle title=\{`Disconnect \$\{f\.label\}`\} action=\{async \(\) => \{ await disconnectFeed/);
+});
+
+test("K-34 review: a refresh that finishes after Disconnect writes nothing back", async () => {
+  status = 200; body = FEED;
+  let release = () => {};
+  const gate = new Promise<void>((go) => (release = go));
+  let slow = false;
+  const { d } = deps();
+  const real = d.fetch;
+  d.fetch = async (url, init) => {
+    if (slow) await gate;
+    return real(url, init);
+  };
+  const r = await readFeed(LINK, "p", d);
+  assert.ok(r.ok);
+  if (!r.ok) return;
+  const meta = await connectFeed(LINK, r.result, d);
+  slow = true;
+  const pending = refreshFeed(meta.id, d);
+  await new Promise((t) => setTimeout(t, 20));
+  await disconnectFeed(meta.id, d);
+  release();
+  await pending;
+  assert.deepEqual(d.state.snapshot().data, { feeds: [], shifts: [] }, "no orphan shifts after Disconnect");
+});
+
+test("K-34 review: shifts are never kept for a feed that is not connected", () => {
+  const shift = { id: "x|u|2027-01-04", date: "2027-01-04", end: "2027-01-05", allDay: true, kind: "rotation", service: "Other", title: "Synthetic", source: "feed-gone" } as const;
+  assert.deepEqual(withFeedShifts({ feeds: [], shifts: [shift] }, "feed-new", [shift]), []);
+});
+
+test("K-34 review: overlapping refreshes of one feed share one request", async () => {
+  status = 200; body = FEED;
+  let calls = 0;
+  const { d } = deps();
+  const real = d.fetch;
+  const r = await readFeed(LINK, "p", d);
+  assert.ok(r.ok);
+  if (!r.ok) return;
+  const meta = await connectFeed(LINK, r.result, d);
+  d.fetch = async (url, init) => {
+    calls++;
+    await new Promise((t) => setTimeout(t, 20));
+    return real(url, init);
+  };
+  const [a, b] = await Promise.all([refreshFeed(meta.id, d), refreshFeed(meta.id, d)]);
+  assert.equal(calls, 1);
+  assert.ok(a.ok && b.ok);
+  assert.ok((await refreshFeed(meta.id, d)).ok);
+  assert.equal(calls, 2, "a later refresh reads again");
+});
+
+test("K-34 review: a chunked body past the size cap is stopped while it streams", async () => {
+  const { d } = deps({
+    timeoutMs: 3000,
+    fetch: (url, init) => fetch(url.replace(/^https:\/\/[^/]+/, `${base}/endless`), init),
+  });
+  const r = await readFeed(LINK, "x", d);
+  assert.equal(r.ok, false);
+  if (!r.ok) assert.equal(r.message, "cal.qgenda.com sent a calendar too large to read.");
+});
+
+test("K-34 review: without a stream, the size cap counts UTF-8 bytes, not characters", async () => {
+  const big = `BEGIN:VCALENDAR\r\nX-SYNTHETIC:${"\u00e9".repeat(2_600_000)}\r\nEND:VCALENDAR`;
+  const { d } = deps({
+    fetch: async () => ({ ok: true, status: 200, headers: { get: () => null }, text: async () => big }),
+  });
+  const r = await readFeed(LINK, "x", d);
+  assert.equal(r.ok, false);
+  if (!r.ok) assert.equal(r.message, "cal.qgenda.com sent a calendar too large to read.");
+});
+
+test("K-34 review: a long host gets a label the store accepts", async () => {
+  status = 200; body = FEED;
+  const host = `${"a".repeat(60)}.${"b".repeat(60)}.example.org`;
+  assert.ok(feedLabel(host).length <= 80);
+  assert.equal(feedLabel("cal.example.org"), "cal.example.org");
+  const { d } = deps();
+  const link = `https://${host}/ical/${TOKEN}/feed.ics`;
+  const r = await readFeed(link, "p", d);
+  assert.ok(r.ok);
+  if (!r.ok) return;
+  const meta = await connectFeed(link, r.result, d);
+  assert.equal(meta.host, host);
+  assert.ok(isScheduleState(d.state.snapshot().data));
 });

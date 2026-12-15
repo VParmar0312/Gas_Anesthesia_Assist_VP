@@ -30,6 +30,8 @@ export const emptySchedule: ScheduleState = { feeds: [], shifts: [] };
 /** D-63: read again when Gas opens or comes back, and while it is open, once the last read is 6 hours old. */
 export const REFRESH_MS = 6 * 60 * 60 * 1000;
 export const MAX_FEED_BYTES = 5_000_000;
+/** The longest label isFeedMeta keeps. */
+export const MAX_FEED_LABEL = 80;
 
 const str = (v: unknown, max = 200) => typeof v === "string" && v.length <= max;
 const iso = (v: unknown) =>
@@ -59,7 +61,7 @@ function isFeedMeta(v: unknown): v is FeedMeta {
     !!f &&
     typeof f === "object" &&
     str(f.id, 80) &&
-    str(f.label, 80) &&
+    str(f.label, MAX_FEED_LABEL) &&
     str(f.host, 200) &&
     iso(f.connectedAt) &&
     iso(f.updatedAt) &&
@@ -94,7 +96,10 @@ export function feedLabel(host: string): string {
     )
   )
     return "Outlook";
-  return host;
+  // Review: a host may be 200 characters but a label only 80, so a long host is shortened rather than refused.
+  return host.length > MAX_FEED_LABEL
+    ? `${host.slice(0, MAX_FEED_LABEL - 1)}\u2026`
+    : host;
 }
 
 const MONTHS = [
@@ -217,15 +222,21 @@ export function daySite(
   return loggedSites.find((l) => l.trim() && key(l) === key(site));
 }
 
-/** Replace one feed's shifts (by source) and keep every other feed's. */
+/**
+ * Replace one feed's shifts (by source) and keep every other connected feed's. Review: only feeds in `state.feeds`
+ * keep shifts, so a feed that is not (or no longer) connected never leaves any behind.
+ */
 export function withFeedShifts(
   state: ScheduleState,
   feedId: string,
   shifts: readonly Shift[],
 ): Shift[] {
+  const connected = new Set(state.feeds.map((f) => f.id));
   return [
-    ...state.shifts.filter((s) => s.source !== feedId),
-    ...shifts.map((s) => ({
+    ...state.shifts.filter(
+      (s) => s.source !== feedId && connected.has(s.source),
+    ),
+    ...(connected.has(feedId) ? shifts : []).map((s) => ({
       ...s,
       // The occurrence part of the id (UID and start) stays; the feed part becomes this feed, so ids hold across refreshes.
       id: `${feedId}${s.id.includes("|") ? s.id.slice(s.id.indexOf("|")) : `|${s.id}`}`.slice(
