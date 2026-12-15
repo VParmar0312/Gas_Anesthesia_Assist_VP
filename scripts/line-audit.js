@@ -45,7 +45,7 @@ const srv = http
     const pg = await b.newPage({ viewport: { width: 393, height: 852 } });
     const rows = [];
     let errors = 0;
-    const opened = { clicks: 0, failed: 0 };
+    const opened = { clicks: 0, failed: 0, navigated: 0 };
     pg.on("pageerror", () => errors++);
     for (const [n, page] of pages.entries()) {
       await pg.goto(`http://localhost:8098/library/${page}`, {
@@ -57,7 +57,15 @@ const srv = http
       for (let pass = 0; pass < 3; pass++) {
         const closed = await pg.$$('[aria-expanded="false"]');
         if (!closed.length) break;
-        for (const el of closed) await el.click({ timeout: 1000 }).catch(() => opened.failed++);
+        for (const el of closed) {
+          await el.click({ timeout: 1000 }).catch(() => opened.failed++);
+          // review of 08c215f: a control that navigates is not a section; go back and count it
+          if (!pg.url().endsWith(`/library/${page}`)) {
+            opened.navigated++;
+            await pg.goto(`http://localhost:8098/library/${page}`, { waitUntil: "networkidle" });
+            break;
+          }
+        }
         opened.clicks += closed.length;
         await pg.waitForTimeout(100);
       }
@@ -109,7 +117,7 @@ const srv = http
           .map(([k, v]) => `${k}: ${v}`)
           .join(", "),
     );
-    console.log(`  closed sections opened before measuring: ${opened.clicks} (${opened.failed} could not be clicked)`);
+    console.log(`  closed sections opened before measuring: ${opened.clicks} (${opened.failed} could not be clicked, ${opened.navigated} left the page and were undone)`);
     const missing = rows.filter((r) => r.lines === null);
     for (const r of missing.slice(0, 20))
       console.log(`  not found: ${r.page} · ${r.kind} · ${r.label} · ${norm(r.text).slice(0, 60)}`);

@@ -174,6 +174,12 @@ test("S-045: the hero's Next line is the first thing to do, not a profile of the
   const shown = c.checklist.find((i) => plainLine(i.text) === v.hero!.next)!;
   assert.equal(kindFor(shown), "do");
   assert.notEqual(v.hero!.next, plainLine(first.text));
+  // review of 684f1df: the case page's section line makes the same choice
+  const { groupBySection } = await import("../content/caseSections");
+  const group = groupBySection(c.checklist).find((g) => g.items.includes(first))!;
+  const shownInSection = group.items.find((i) => i.text === group.next);
+  assert.ok(shownInSection);
+  assert.equal(kindFor(shownInSection), "do");
   // Lap chole's first line is an action after its condition; the card gives it two lines so the action shows.
   const card = readFileSync(join(__dirname, "../components/flow/CaseCard.tsx"), "utf8").replace(/\s+/g, " ");
   assert.match(card, /numberOfLines=\{2\} style=\{\{ color: t\.muted, fontSize: 13, lineHeight: 19 \}\}> Next: \{next\}/);

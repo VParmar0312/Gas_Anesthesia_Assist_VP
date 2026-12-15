@@ -68,6 +68,11 @@ a stopped review journey exits 1 and is named in the last line (--report-only fo
 technique, so the ask hedge needs about/re/regarding and the question mark must sit within two words; "radical
 prostatectomy" offered only the open page, so stacked approach prefixes are stripped; no "or …" or "open reduction"
 bare terms; a review-journeys run that runs no journey exits 1. Every golden and held-out set unchanged. Checks: 1,323 tests.
+S-045 (684f1df): Today's hero Next line is the first item to do, two lines (21 of 381 curated heroes showed a know
+line; now 0). S-042 (75622f9): Capture names an unreadable case, board or log store before a write (damaged-storage
+notices 10 → 14 routes). S-032 (08c215f): the line audit opens closed sections (13,077 → 13,532 of 13,540 measured; the
+8 left are named and expected). Review of the three: the case page's section Next line now makes the same do-first
+choice; the line audit goes back if a click leaves the page. TestFlight checks 322, 323. Checks: 1,325 tests.
 
 ### Run 138 • 14 December 2026 UTC • Claude
 

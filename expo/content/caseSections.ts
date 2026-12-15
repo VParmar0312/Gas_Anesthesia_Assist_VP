@@ -213,7 +213,8 @@ export function groupBySection<T extends Placeable & { done: boolean }>(
       items: list,
       done: todo.filter((i) => i.done).length,
       total: todo.length,
-      next: todo.find((i) => !i.done)?.text,
+      // review of 684f1df: the same choice as Today's hero, a thing to do before a thing to know (S-045)
+      next: nextAction(list)?.text,
     };
   });
 }
