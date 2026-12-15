@@ -88,6 +88,17 @@ test("S-034a: the board and the single strip agree, line by line", () => {
     "Attending Dr Example lap chole",
     "Lap chole Att: Dr. Example",
     "OR 3 1330 Appendectomy GA Attending: Dr. Example",
+    // S-034c: a patient cue before a staff word and the title; the board reader gives no attending.
+    "pt Attending Dr. Example lap chole",
+    "patient Attending: Dr Example TKA spinal",
+    "Patient: Attending Dr. Sam Example lap chole",
+    "name = Attending Dr. Example lap chole GA",
+    "Pt: Attending: Dr Example lap chole 45M",
+    "lap chole pt Attending Dr. Example",
+    "45M lap chole pt: Attending: Dr Example",
+    "OR 3 0730 pt Attending Dr. Example lap chole",
+    // S-034c: two titled names on one line; the board reader keeps the first as the attending.
+    "Lap chole Dr. Example w/ Dr. Sample",
   ];
   let offered = 0;
   for (const line of lines) {
@@ -96,10 +107,10 @@ test("S-034a: the board and the single strip agree, line by line", () => {
     assert.deepEqual(single, board?.attending ? [board.attending] : [], line);
     offered += single.length;
   }
-  assert.equal(offered, 11);
+  assert.equal(offered, 12);
 });
 
-test("S-034b: a cue before the title: the board reader's attending is the surname, never \"Dr\"", () => {
+test('S-034b: a cue before the title: the board reader\'s attending is the surname, never "Dr"', () => {
   const read = (t: string) => {
     const r = parseBoardLine(t, [])!;
     return { label: r.label, attending: r.attending };
@@ -156,4 +167,130 @@ test("S-034a: the single strip still takes its candidates from attendingCandidat
     sheet,
     /candidates=\{isBoard \? \[\] : attendingCandidates\(text, staff\)\}/,
   );
+});
+
+test('S-034c: a patient cue before "Attending Dr.": no offer, on a case line, a line with no case, or another line', () => {
+  for (const text of [
+    "pt Attending Dr. Example lap chole",
+    "pt Attending Dr. Example",
+    "patient: Att: Dr. Example",
+    "Patient name: Staff: Dr Example",
+    "45M lap chole\npt Attending Dr. Example",
+    "pt Attending Dr. Example\nTKA spinal",
+    "pt Attending Dr. Example lap chole\nGA",
+  ])
+    assert.deepEqual(attendingCandidates(text, []), [], text);
+  // A line with no case for the board reader: a staff cue alone is still offered.
+  for (const [text, want] of [
+    ["with Dr. Example", ["Example"]],
+    ["Attending: Dr. Example", ["Example"]],
+    ["Attending Dr Example", ["Example"]],
+    ["Lap chole GA\nw/ Dr. Example", ["Example"]],
+  ] as [string, string[]][])
+    assert.deepEqual(attendingCandidates(text, []), want, text);
+});
+
+test("S-034c: on a case line the single strip offers only the board reader's attending", () => {
+  // The board reader reads one attending per line; a second titled name is not offered there.
+  assert.deepEqual(
+    attendingCandidates("Lap chole Dr. Example w/ Dr. Sample", []),
+    ["Example"],
+  );
+  // A known staff name is the board reader's attending; another titled name on the line is not offered.
+  assert.deepEqual(
+    attendingCandidates("Lap chole Dr. Okafor w/ Dr. Example", ["Okafor"]),
+    [],
+  );
+  // On separate lines each name is read with its own line.
+  assert.deepEqual(
+    attendingCandidates("Lap chole w/ Dr. Example\nTKA spinal Dr. Sample", []),
+    ["Example", "Sample"],
+  );
+});
+
+/** S-034c: synthetic board and note lines, every combination of a patient cue, a staff cue, a name form, an age and sex,
+ * a case and the order of the parts, on one line or beside another line. `patientCue`: a patient cue comes before the
+ * title with only staff words between ("pt Attending Dr."), not "pt w/ Dr.", where "with" makes the name staff. */
+function generated(): { text: string; patientCue: boolean }[] {
+  const patientCues = [
+    "",
+    "pt ",
+    "patient ",
+    "Patient: ",
+    "name = ",
+    "Pt: ",
+    "Patient name: ",
+  ];
+  const staffCues = [
+    "",
+    "Dr. ",
+    "Dr ",
+    "Attending ",
+    "Attending: ",
+    "Attending Dr. ",
+    "Attending: Dr ",
+    "attending dr. ",
+    "w/ Dr. ",
+    "with Dr ",
+    "Att: Dr. ",
+    "Anesthesia: Dr. ",
+    "Staff: Dr. ",
+  ];
+  const names = ["Example", "Sam Example", "O'Example-Sample"];
+  const ages = ["", "45M", "45 yo F", "6 mo"];
+  const cases = ["", "lap chole", "TKA spinal GA"];
+  const out = new Map<string, boolean>();
+  for (const room of ["", "OR 3 0730 "])
+    for (const pc of patientCues)
+      for (const sc of staffCues)
+        for (const n of names)
+          for (const age of ages)
+            for (const k of cases) {
+              const who = pc + sc + n;
+              const forms = [
+                [who, age, k],
+                [k, who, age],
+                [who, k, age],
+                [age, k, who],
+                [who + ",", age, k],
+              ].map((p) => room + p.filter(Boolean).join(" "));
+              const texts = [
+                ...forms,
+                "45M lap chole\n" + forms[0],
+                forms[1] + "\nTKA spinal",
+                who + "\n" + [age, k].filter(Boolean).join(" "),
+              ];
+              const cue = pc !== "" && !/^(?:w\/|with)\s/.test(sc);
+              for (const t of texts) out.set(t, out.get(t) || cue);
+            }
+  return [...out].map(([text, patientCue]) => ({ text, patientCue }));
+}
+
+test("S-034c: generated lines: the single strip never offers a name the board reader reads as the patient's or after a patient cue", () => {
+  let offers = 0;
+  let checked = 0;
+  for (const { text, patientCue } of generated()) {
+    const offered = attendingCandidates(text, []);
+    offers += offered.length;
+    checked++;
+    for (const line of text.split("\n")) {
+      const mine = offered.filter((n) => line.includes(n));
+      if (!mine.length) continue;
+      const board = parseBoardLine(line, []);
+      // On a case line: only the board reader's attending; none when it saw a patient cue or a patient name.
+      if (board) assert.deepEqual(mine, [board.attending], text);
+      // On any line: never a name the board reader removes as the patient's. On a line with no case: never after a
+      // patient cue.
+      const patients = boardPatientNames(line, []);
+      for (const n of mine)
+        assert.ok(
+          !patients.some((p) => p.includes(n.split(" ").at(-1)!)),
+          text,
+        );
+      if (!board) assert.ok(!patientCue, text);
+    }
+  }
+  assert.ok(checked > 20000, `only ${checked} generated`);
+  // The rule still offers names: the test is not met by offering nothing.
+  assert.ok(offers > 5000, `only ${offers} offers`);
 });
