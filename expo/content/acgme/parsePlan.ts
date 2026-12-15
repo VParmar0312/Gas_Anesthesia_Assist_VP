@@ -77,7 +77,10 @@ export function procedureIndex(): Term[] {
       .replace(/:.*$/, "")
       .replace(/\s*\([^)]*\)/g, "")
       .trim();
-    for (const t of [title, ...s.aliases]) {
+    // S-064: a title that names its approach ("Open inguinal hernia repair", "Laparoscopic …") also indexes the rest
+    // of the title, so a note that names no approach finds every approach's page and the resident chooses.
+    const bare = title.replace(/^(?:open|laparoscopic|robotic(?:[- ]assisted)?)\s+/i, "");
+    for (const t of [title, ...(bare !== title ? [bare] : []), ...s.aliases]) {
       const term = t.trim().toLowerCase().replace(/-/g, " ");
       if (term.length < 3) continue;
       if (!map.has(term)) map.set(term, new Set());
@@ -210,9 +213,18 @@ export function findProcedure(
       best.start >= 0
         ? text.slice(best.start, best.start + best.term.length)
         : best.term,
-    setupIds: best.ids,
+    // S-064: with no approach in the note, every approach's page is offered for the resident to choose; the open one
+    // is listed first because the note names no minimal-access approach.
+    setupIds: named.length
+      ? best.ids
+      : [...best.ids].sort(
+          (a, b) => Number(isOpenTitle(b)) - Number(isOpenTitle(a)),
+        ),
   };
 }
+
+const isOpenTitle = (id: string) =>
+  /^open\b/i.test(caseSetups.find((x) => x.id === id)?.title ?? "");
 
 /** The attending: one of the resident's own staff names that appears in the text, preferring one after a cue word. */
 export function findAttending(

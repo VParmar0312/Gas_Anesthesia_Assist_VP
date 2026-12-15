@@ -49,3 +49,13 @@ test("S-063: an age over 120 years gives no age band, by either path; the board 
   assert.equal(boardAge("OR 3 121 yo M lap chole"), null);
   assert.ok(boardAge("OR 3 120 yo M lap chole"));
 });
+
+test("S-064: a hernia repair named without an approach offers the open and laparoscopic pages, open first", async () => {
+  const { findProcedure, procedureIndex } = await import("../content/acgme/parsePlan");
+  assert.deepEqual(findProcedure("46 yo M right inguinal hernia repair, GA with LMA", false)?.setupIds, ["setup-inguinal-hernia", "setup-lap-inguinal-hernia"]);
+  assert.deepEqual(findProcedure("48 yo M laparoscopic inguinal hernia repair (TEP), GA", false)?.setupIds, ["setup-lap-inguinal-hernia"]);
+  assert.deepEqual(findProcedure("40 yo M open inguinal hernia repair under MAC", false)?.setupIds, ["setup-inguinal-hernia"]);
+  // Approach-named titles also index the rest of the title.
+  const terms = new Map(procedureIndex().map((t) => [t.term, t.ids]));
+  assert.ok(terms.get("inguinal hernia repair")?.includes("setup-inguinal-hernia"));
+});
