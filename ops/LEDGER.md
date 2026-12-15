@@ -21,7 +21,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | G. Calculators | 44 | 46 | In progress; 1 blocked |
 | H. Regional anesthesia atlas | 43 | 53 | In progress |
 | I. Program director side | 0 | 20 | Not started |
-| J. Knowledge features from textbook mining | 19 | 42 | In progress |
+| J. Knowledge features from textbook mining | 20 | 42 | In progress |
 | M. Case setup reference (Jaffe first) | 74 | 77 | In progress |
 | N. Guideline watch and content updates | 0 | 14 | Not started |
 | V. Verification of v1 content against the textbooks | 106 | 115 | In progress |
@@ -737,7 +737,7 @@ now belong; `python3 scripts/finish_line.py` counts them.
 | J-K44 Renal and hepatic disease cards with drug cautions | todo |  | [D-59: Moved to 3.0-2] ICE 6.0; 8 chapter rows in FEATURE-MINING |
 | J-K53 Pediatric crisis cards | todo |  | [D-59: Moved to 3.0-2] ICE 6.0; 9 chapter rows in FEATURE-MINING; reference only, no time-critical directive (GAS2-10) |
 | J-NEURAXIAL Neuraxial and antithrombotic timing guide | todo |  | [D-59: 2.0 finish line: packet 008] Owner request 29 Nov 2026: comprehensive guide by agent (hold, restart, catheter removal, labs, renal adjustment, deep blocks) from ASRA 5th ed. (2025), with the v1 table kept; Chestnut 6e for obstetric context |
-| J-FEEDBACK In-app feedback button | todo |  | [D-59: 2.0 finish line: packet 010] Sends a note (no PHI) to ops/FEEDBACK.md triage via the backend; D-19 loop |
+| J-FEEDBACK In-app feedback button | done | S-010 unit 1: expo/content/feedback.ts, features/Feedback.tsx, tests/feedback.test.ts (7 tests); Preferences → Feedback | [D-59: 2.0 finish line: packet 010] Sends a note (no PHI) to ops/FEEDBACK.md triage via the backend; D-19 loop Closed against the code (run 139): built in S-010 unit 1. Per D-46 the note goes through the GitHub "App feedback" issue form (prefilled build, Seen on, Screen) or the share sheet, not a backend; tests check neither file reads a case, note or log store (no PHI). The feedback inbox had 0 open issues on 15 Dec 2026. |
 
 ### Phase M. Case setup reference (Jaffe first)
 
