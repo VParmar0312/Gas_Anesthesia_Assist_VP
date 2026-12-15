@@ -245,6 +245,9 @@ export function addChecklist(
         from: "setup" as const,
         phase: p.phase,
         source: list.setupId,
+        // S-028: curation's placement travels with the item.
+        ...(i.section ? { section: i.section } : {}),
+        ...(i.kind ? { kind: i.kind } : {}),
       })),
   );
   if (!items.length) return { case: c, added: 0 };
@@ -704,7 +707,11 @@ export function addLibraryRef(
   return {
     case: event(
       r.case,
-      { input: "manual", added: `+1 from the Library: ${entry.title}`, source: librarySource(entry.id) },
+      {
+        input: "manual",
+        added: `+1 from the Library: ${entry.title}`,
+        source: librarySource(entry.id),
+      },
       now,
     ),
     added: true,

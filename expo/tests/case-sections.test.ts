@@ -33,11 +33,26 @@ const fixture = JSON.parse(
   fs.readFileSync(path.join(__dirname, "fixtures/todo-labels.json"), "utf8"),
 ) as { items: Labelled[]; heldOut: { items: Labelled[] } };
 
-const agreement = (items: Labelled[]) => {
+// S-028: the curated items carry their own section and kind; `rulesOnly` leaves them off to measure the word rules,
+// which still place every item that has no label (generated checklists, the resident's own items).
+const labelOf = new Map(
+  curatedChecklists.flatMap((l) =>
+    l.phases.flatMap((p) => p.items.map((i) => [`${l.setupId}|${i.text}`, i])),
+  ),
+);
+const agreement = (items: Labelled[], rulesOnly = false) => {
   let section = 0;
   let kind = 0;
   for (const f of items) {
-    const it = { text: f.text, phase: f.phase, from: "setup", source: f.setup };
+    const own = labelOf.get(`${f.setup}|${f.text}`);
+    assert.ok(own, f.text.slice(0, 40));
+    const it = {
+      text: f.text,
+      phase: f.phase,
+      from: "setup",
+      source: f.setup,
+      ...(rulesOnly ? {} : { section: own.section, kind: own.kind }),
+    };
     if (sectionFor(it) === f.section) section++;
     if (kindFor(it) === f.kind) kind++;
   }
@@ -70,20 +85,35 @@ test("S-004: the labelled sample is 200 items from the curated checklists, word 
     assert.ok(!seen.has(f.text), "held-out items are not in the tuning sample");
 });
 
-test("S-004: placement agrees with the hand labels on the sample the rules were tuned on (run 133: 92.5% and 96.5%)", () => {
-  const a = agreement(fixture.items);
-  console.log("Placement development",a);
+test("S-004: the word rules agree with the hand labels on the sample they were tuned on (run 133: 92.5% and 96.5%)", () => {
+  const a = agreement(fixture.items, true);
+  console.log("Placement development, word rules", a);
   assert.ok(a.section >= 0.9, `section ${a.section}`);
   assert.ok(a.kind >= 0.9, `kind ${a.kind}`);
 });
 
-test("S-004: on the held-out items placement does not fall below what run 133 measured (80% and 86%; the target is 90%)", () => {
-  // A floor against regressions, not a claim that the target is met. Raising it needs sections set on the curated
-  // items themselves (ledger S-028), not more word rules tuned on these fifty.
-  const a = agreement(fixture.heldOut.items);
-  console.log("Placement held out",a);
+test("S-004: on the held-out items the word rules alone do not fall below what run 133 measured (80% and 86%)", () => {
+  // A floor against regressions in the rules, which still place every item without a curated label.
+  const a = agreement(fixture.heldOut.items, true);
+  console.log("Placement held out, word rules", a);
   assert.ok(a.section >= 0.8, `section ${a.section}`);
   assert.ok(a.kind >= 0.86, `kind ${a.kind}`);
+});
+
+test("S-004, S-028: with the curated labels, placement agrees with the hand labels on the tuning sample (S-028: 93.5% and 97%)", () => {
+  const a = agreement(fixture.items);
+  console.log("Placement development, curated", a);
+  assert.ok(a.section >= 0.93, `section ${a.section}`);
+  assert.ok(a.kind >= 0.97, `kind ${a.kind}`);
+});
+
+test("S-004, S-028: on the held-out items placement meets the 90% target (S-028 measured 94% and 92%)", () => {
+  // The labels on the curated items were set list by list without opening this fixture; the floor is the measured
+  // value rounded down, so a label change that loses agreement fails here.
+  const a = agreement(fixture.heldOut.items);
+  console.log("Placement held out, curated", a);
+  assert.ok(a.section >= 0.94, `section ${a.section}`);
+  assert.ok(a.kind >= 0.92, `kind ${a.kind}`);
 });
 
 test("S-004: every curated item lands in a named section, and none in Other", () => {

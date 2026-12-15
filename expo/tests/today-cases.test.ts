@@ -49,7 +49,8 @@ test("upcoming: today's and tomorrow's cases that are not logged, today first, w
   );
   assert.equal(u[1].done, 1);
   // S-004: the lap chole list has 24 items, 4 of them under "Watch for"; those have no checkbox and are not counted.
-  assert.equal(u[1].total, 20);
+  // S-028: curation marks one more as something to know ("Usually home from PACU or within 24 h."), so 19 to tick.
+  assert.equal(u[1].total, 19);
 });
 
 test("to finish: owed fields are named for logged cases and for drafts saved to finish later", () => {

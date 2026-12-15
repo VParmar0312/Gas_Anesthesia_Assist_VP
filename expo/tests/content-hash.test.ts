@@ -22,7 +22,23 @@ const PARTS: Record<string, () => unknown> = {
   drugDetails: () => drugDetails,
   cheatSheets: () => cheatSheets,
   caseSetups: () => caseSetups,
-  checklists: () => catalog.map((e) => [e.id, checklistFor(e.id) ?? null]),
+  // S-028: an item's section and kind are presentation (D-44) and are left out; every other field is hashed as before.
+  checklists: () =>
+    catalog.map((e) => {
+      const c = checklistFor(e.id);
+      return [
+        e.id,
+        c
+          ? {
+              ...c,
+              phases: c.phases.map((p) => ({
+                ...p,
+                items: p.items.map(({ section: _s, kind: _k, ...i }) => i),
+              })),
+            }
+          : null,
+      ];
+    }),
   blocks: () => blocks,
   blockDetails: () => blockDetails,
 };
