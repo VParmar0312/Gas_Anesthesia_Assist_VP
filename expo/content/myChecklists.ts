@@ -13,6 +13,8 @@ export interface MyItem {
 export interface MyPhase {
   phase: string;
   items: MyItem[];
+  /** S-046: the resident folded this phase away; remembered with the list. Absent in data saved before S-046. */
+  collapsed?: boolean;
 }
 export interface MyChecklist {
   id: string;
@@ -221,6 +223,7 @@ export function isMyChecklists(v: unknown): v is MyChecklist[] {
           (p: MyPhase) =>
             p &&
             typeof p.phase === "string" &&
+            (p.collapsed === undefined || typeof p.collapsed === "boolean") &&
             Array.isArray(p.items) &&
             p.items.every(
               (i) =>
@@ -230,3 +233,207 @@ export function isMyChecklists(v: unknown): v is MyChecklist[] {
     )
   );
 }
+
+// S-046 (packet 029 §1): lists the resident owns. Every typed line passes the de-identifier, as import does (D-07).
+
+export const itemCount = (l: MyChecklist) =>
+  l.phases.reduce((n, ph) => n + ph.items.length, 0);
+
+/** A new list from nothing: a name and, optionally, items typed one per line (a line ending in ":" starts a phase). */
+export function newChecklist(
+  title: string,
+  text: string,
+  id: string,
+  now: Date,
+): { list: MyChecklist; removed: Finding[] } {
+  return parseChecklistText(text, title.trim() || "New checklist", id, now);
+}
+
+export function renameList(
+  l: MyChecklist,
+  title: string,
+  now: Date,
+): { list: MyChecklist; removed: Finding[] } {
+  const t = clean(title.slice(0, 120));
+  if (!t.text) return { list: l, removed: t.findings };
+  return {
+    list: { ...l, title: t.text.slice(0, 120), updatedAt: now.toISOString() },
+    removed: t.findings,
+  };
+}
+
+/** Rewrite one item; an empty result leaves the list as it was. The tick is kept. */
+export function editItem(
+  l: MyChecklist,
+  p: number,
+  i: number,
+  text: string,
+  now: Date,
+): { list: MyChecklist; removed: Finding[] } {
+  const c = clean(text);
+  if (!c.text || !l.phases[p]?.items[i])
+    return { list: l, removed: c.findings };
+  return {
+    list: touch(
+      l,
+      l.phases.map((ph, pi) =>
+        pi !== p
+          ? ph
+          : {
+              ...ph,
+              items: ph.items.map((it, ii) =>
+                ii === i ? { ...it, text: c.text } : it,
+              ),
+            },
+      ),
+      now,
+    ),
+    removed: c.findings,
+  };
+}
+
+/** A new, empty phase at the end ("Before", "Induction", …). */
+export function addPhase(
+  l: MyChecklist,
+  name: string,
+  now: Date,
+): { list: MyChecklist; removed: Finding[] } {
+  const c = clean(name.slice(0, 60));
+  if (!c.text) return { list: l, removed: c.findings };
+  return {
+    list: touch(l, [...l.phases, { phase: c.text, items: [] }], now),
+    removed: c.findings,
+  };
+}
+
+const swap = <T>(xs: T[], a: number, b: number): T[] => {
+  const out = [...xs];
+  [out[a], out[b]] = [out[b], out[a]];
+  return out;
+};
+
+/** Move an item one place up (-1) or down (+1) within its phase; at either end the list is returned unchanged. */
+export function moveItem(
+  l: MyChecklist,
+  p: number,
+  i: number,
+  dir: -1 | 1,
+  now: Date,
+): MyChecklist {
+  const ph = l.phases[p];
+  const j = i + dir;
+  if (!ph || i < 0 || i >= ph.items.length || j < 0 || j >= ph.items.length)
+    return l;
+  return touch(
+    l,
+    l.phases.map((x, pi) =>
+      pi !== p ? x : { ...x, items: swap(x.items, i, j) },
+    ),
+    now,
+  );
+}
+
+/** Move a whole phase one place up (-1) or down (+1); at either end the list is returned unchanged. */
+export function movePhase(
+  l: MyChecklist,
+  p: number,
+  dir: -1 | 1,
+  now: Date,
+): MyChecklist {
+  const j = p + dir;
+  if (p < 0 || p >= l.phases.length || j < 0 || j >= l.phases.length) return l;
+  return touch(l, swap(l.phases, p, j), now);
+}
+
+/** Fold or open one phase. View state only: the list's "updated" time does not change. */
+export function setPhaseCollapsed(
+  l: MyChecklist,
+  p: number,
+  collapsed: boolean,
+): MyChecklist {
+  return {
+    ...l,
+    phases: l.phases.map((ph, pi) => (pi === p ? { ...ph, collapsed } : ph)),
+  };
+}
+
+export function setAllCollapsed(
+  l: MyChecklist,
+  collapsed: boolean,
+): MyChecklist {
+  return { ...l, phases: l.phases.map((ph) => ({ ...ph, collapsed })) };
+}
+
+/** A copy with a new id, "Copy of …" title and no ticks; the original is not changed. */
+export function duplicateList(
+  l: MyChecklist,
+  id: string,
+  now: Date,
+): MyChecklist {
+  return {
+    ...l,
+    id,
+    title: `Copy of ${l.title}`.slice(0, 120),
+    phases: l.phases.map((ph) => ({
+      ...ph,
+      items: ph.items.map((it) => ({ text: it.text, done: false })),
+    })),
+    updatedAt: now.toISOString(),
+  };
+}
+
+export interface DeletedList {
+  list: MyChecklist;
+  index: number;
+}
+
+/** Delete one list; the returned entry lets Undo put it back where it was. */
+export function deleteList(
+  lists: MyChecklist[],
+  id: string,
+): { lists: MyChecklist[]; deleted: DeletedList | null } {
+  const index = lists.findIndex((l) => l.id === id);
+  if (index < 0) return { lists, deleted: null };
+  return {
+    lists: lists.filter((l) => l.id !== id),
+    deleted: { list: lists[index], index },
+  };
+}
+
+/** Undo: put a deleted list back at its old place (once; a list with that id already saved is left alone). */
+export function restoreList(
+  lists: MyChecklist[],
+  d: DeletedList,
+): MyChecklist[] {
+  if (lists.some((l) => l.id === d.list.id)) return lists;
+  const at = Math.max(0, Math.min(d.index, lists.length));
+  return [...lists.slice(0, at), d.list, ...lists.slice(at)];
+}
+
+/**
+ * "Last used on a case <date>" and how many cases used it: cases holding an item that came from this list
+ * (`addMyChecklist` marks them `my:<id>`). The date is the case's date, else the day the case was made.
+ */
+export function listUsage(
+  id: string,
+  cases: {
+    createdAt: string;
+    draft?: { date?: string };
+    checklist: { source?: string }[];
+  }[],
+): { count: number; last?: string } {
+  const source = `my:${id}`;
+  const used = cases.filter((c) =>
+    c.checklist.some((i) => i.source === source),
+  );
+  const dates = used
+    .map((c) => c.draft?.date || c.createdAt.slice(0, 10))
+    .sort();
+  return { count: used.length, last: dates[dates.length - 1] };
+}
+
+/** "Last used on a case <date> · N cases", or that no case has used it yet. */
+export const usageLine = (u: { count: number; last?: string }) =>
+  u.count && u.last
+    ? `Last used on a case ${u.last} · ${u.count} case${u.count === 1 ? "" : "s"}`
+    : "Not used on a case yet";

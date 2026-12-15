@@ -154,9 +154,16 @@ export function CasePage({
   c,
   onDeleted,
   logNow,
+  place = "page",
 }: {
   c: GasCase;
   initialStage?: "room" | "prep";
+  /**
+   * S-041: "or" is the case inside the OR tab, under the crisis chips. There the stage choice (the tab is already In
+   * room, and Log repeats the pinned "Case done · log it") and the before-logging questions move below the checklist,
+   * so the first screen of an iPhone SE holds the crisis chips, the case's tools and what is left. Nothing is removed.
+   */
+  place?: "page" | "or";
   onDeleted?: () => void;
   /** S-005: open the log sheet at once ("Just log it" from a pasted note). */
   logNow?: boolean;
@@ -193,6 +200,35 @@ export function CasePage({
     );
   const staff = [...staffNames(logged, c.draft), ...caseStaff(cases, prefs)];
   const undo = undoable(c);
+  const stageRow = (
+    <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
+      <Button
+        subtle
+        title="Prep"
+        selected={view.stage === "prep"}
+        onPress={() => setStage("prep")}
+      />
+      <Button
+        subtle
+        title="In room"
+        selected={view.stage === "room"}
+        onPress={() => setStage("room")}
+      />
+      <Button
+        subtle
+        title="Log"
+        label={
+          c.loggedAt
+            ? "Open the case log"
+            : stage === "room"
+              ? "Log"
+              : "Case done · log it"
+        }
+        selected={logging}
+        onPress={log}
+      />
+    </View>
+  );
   return (
     <>
       {note ? <Notice>{note}</Notice> : null}
@@ -203,33 +239,7 @@ export function CasePage({
           {view.header.join(" · ")}
         </Txt>
       ) : null}
-      <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
-        <Button
-          subtle
-          title="Prep"
-          selected={view.stage === "prep"}
-          onPress={() => setStage("prep")}
-        />
-        <Button
-          subtle
-          title="In room"
-          selected={view.stage === "room"}
-          onPress={() => setStage("room")}
-        />
-        <Button
-          subtle
-          title="Log"
-          label={
-            c.loggedAt
-              ? "Open the case log"
-              : stage === "room"
-                ? "Log"
-                : "Case done · log it"
-          }
-          selected={logging}
-          onPress={log}
-        />
-      </View>
+      {place === "or" ? null : stageRow}
       {!logging ? (
         <ScreenFooter>
           <Button
@@ -311,7 +321,7 @@ export function CasePage({
           ) : null,
         }}
       />
-      <BoardAsks c={c} />
+      {place === "or" ? null : <BoardAsks c={c} />}
       <Heading>{`Checklist (${progress.done}/${progress.total})`}</Heading>
       {c.checklist.length ? null : (
         <Txt muted>
@@ -320,6 +330,12 @@ export function CasePage({
         </Txt>
       )}
       <CaseSections c={c} save={save} view={view} />
+      {place === "or" ? (
+        <>
+          <BoardAsks c={c} />
+          {stageRow}
+        </>
+      ) : null}
       <Details title="Setup, tools and reading">
         {c.setupIds.map((s) => (
           <React.Fragment key={s}>

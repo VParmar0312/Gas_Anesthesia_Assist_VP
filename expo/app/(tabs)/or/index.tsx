@@ -148,7 +148,12 @@ export default function OperatingRoom() {
           />
         ))}
         <LogTodayButton min={2} />
-        <CasePage initialStage="room" key={current.id} c={current} />
+        <CasePage
+          initialStage="room"
+          place="or"
+          key={current.id}
+          c={current}
+        />
         {loggedList}
         <Button
           subtle

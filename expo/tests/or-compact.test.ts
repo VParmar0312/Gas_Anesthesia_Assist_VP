@@ -24,3 +24,31 @@ test("every crisis protocol stays one tap from the top as a chip", () => {
   assert.ok(empty.indexOf("<CrisisChips") < empty.indexOf("<Button"));
   assert.match(src, /crisisEntries\.map\(\(e\) => \(\s*<Button/);
 });
+
+// S-041: with a case, the OR tab opens on the crisis chips, then the case's tools and what is left; the stage choice and
+// the before-logging questions follow the checklist there (still on the tab, nothing removed). The case page keeps them
+// at the top. Run 134 at 375x667 on the seeded Lap chole case: 21 controls and 36 words above the fold before, 18 and 34
+// after (budget 10 and 30, report-only, D-61).
+const casePage = readFileSync(join(__dirname, "..", "features", "case", "CasePage.tsx"), "utf8");
+const withCase = src.slice(src.indexOf("if (current)"), src.indexOf('title="In the OR"'));
+
+test("S-041: the populated OR tab puts the crisis chips first and opens the case in its OR place", () => {
+  assert.ok(withCase.indexOf("<CrisisChips") > 0);
+  assert.ok(withCase.indexOf("<CrisisChips") < withCase.indexOf("<CasePage"));
+  assert.match(withCase, /<CasePage\s+initialStage="room"\s+place="or"/);
+});
+
+test("S-041: in the OR place the stage choice and before-logging questions follow the checklist; elsewhere they lead", () => {
+  const body = casePage.slice(casePage.indexOf("export function CasePage"));
+  const sections = body.indexOf("<CaseSections");
+  const top = body.indexOf('{place === "or" ? null : stageRow}');
+  const asksTop = body.indexOf('{place === "or" ? null : <BoardAsks c={c} />}');
+  const after = body.slice(sections, body.indexOf("</>", sections));
+  assert.ok(top > 0 && top < sections, "stage row at the top of the case page");
+  assert.ok(asksTop > 0 && asksTop < sections, "before-logging questions at the top of the case page");
+  assert.match(after, /place === "or" \? \(\s*<>\s*<BoardAsks c=\{c\} \/>\s*\{stageRow\}/);
+  // All three stage choices stay in the row, so In room, Prep and Log are still on the OR tab.
+  const rowAt = body.indexOf("const stageRow");
+  const row = body.slice(rowAt, body.indexOf("return (", rowAt));
+  for (const t of ['title="Prep"', 'title="In room"', 'title="Log"']) assert.ok(row.includes(t), t);
+});

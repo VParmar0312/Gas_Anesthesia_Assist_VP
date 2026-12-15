@@ -1,6 +1,7 @@
 /**
  * M-13, M-14: "My checklists": favourited setup checklists, the resident's own lists, and import by pasting text.
  * Pasted text is de-identified on the device before it is kept (D-07); the paste itself is not stored.
+ * S-046: a new list from nothing, and each list's use on cases.
  */
 import React, { useState } from "react";
 import { useRouter } from "expo-router";
@@ -16,12 +17,19 @@ import {
 import { EmptyState } from "../../components/ui/clinical";
 import { catalog } from "../../content/catalog";
 import { checklistFor } from "../../content/caseChecklists";
-import { parseChecklistText } from "../../content/myChecklists";
+import {
+  itemCount,
+  listUsage,
+  newChecklist,
+  parseChecklistText,
+  usageLine,
+} from "../../content/myChecklists";
 import { describeFindings } from "../../utils/deidentify";
 import {
   myChecklistStore,
   preferencesStore,
   useStore,
+  workspaceStore,
 } from "../../services/data";
 import { EntryRow } from "../../features/Discovery";
 import { StoreHealth } from "../../features/StoreHealth";
@@ -35,6 +43,10 @@ export default function MyChecklists() {
   const [title, setTitle] = useState("");
   const [pasted, setPasted] = useState("");
   const [note, setNote] = useState("");
+  const [creating, setCreating] = useState(false);
+  const [newTitle, setNewTitle] = useState("");
+  const [newItems, setNewItems] = useState("");
+  const { data: cases } = useStore(workspaceStore);
   const favorites = catalog.filter(
     (e) => p.favorites.includes(e.id) && checklistFor(e.id),
   );
@@ -46,27 +58,82 @@ export default function MyChecklists() {
     >
       <StoreHealth />
       {note ? <Notice>{note}</Notice> : null}
+      <Button
+        title="New checklist"
+        subtle={creating}
+        expanded={creating}
+        onPress={() => setCreating((v) => !v)}
+      />
+      {creating ? (
+        <>
+          <Field
+            label="Name"
+            value={newTitle}
+            onChange={(v) => setNewTitle(v.slice(0, 120))}
+            autoFocus
+          />
+          <Field
+            label="Items, one per line (optional)"
+            value={newItems}
+            onChange={setNewItems}
+            multiline
+          />
+          <Txt muted size={13}>
+            A line ending in “:” starts a phase (“Before:”, “Induction:”).
+            Names, dates and record numbers are removed on this phone before
+            anything is saved.
+          </Txt>
+          <AsyncButton
+            title="Create checklist"
+            action={async () => {
+              if (!loaded) throw Error("Your lists are still loading.");
+              const id = `my-${Date.now()}`;
+              const { list, removed } = newChecklist(
+                newTitle,
+                newItems,
+                id,
+                new Date(),
+              );
+              await myChecklistStore.update((v) => [list, ...v]);
+              setNewTitle("");
+              setNewItems("");
+              setCreating(false);
+              setNote(
+                removed.length
+                  ? `Removed before saving: ${describeFindings(removed)}.`
+                  : "",
+              );
+              router.push(`/my-checklists/${list.id}`);
+            }}
+          />
+        </>
+      ) : null}
       <Heading>Your lists</Heading>
       {lists.length ? (
         lists.map((l) => {
-          const n = l.phases.reduce((k, ph) => k + ph.items.length, 0);
+          const n = itemCount(l);
           const d = l.phases.reduce(
             (k, ph) => k + ph.items.filter((i) => i.done).length,
             0,
           );
+          const u = listUsage(l.id, cases);
           return (
-            <Button
-              key={l.id}
-              subtle
-              title={`${l.title} · ${d}/${count(n)}`}
-              onPress={() => router.push(`/my-checklists/${l.id}`)}
-            />
+            <React.Fragment key={l.id}>
+              <Button
+                subtle
+                title={`${l.title} · ${d}/${count(n)}`}
+                onPress={() => router.push(`/my-checklists/${l.id}`)}
+              />
+              <Txt muted size={13}>
+                {usageLine(u)}
+              </Txt>
+            </React.Fragment>
           );
         })
       ) : loaded && !error ? (
         <EmptyState
           title="No lists yet"
-          detail="Open any case setup and tap “Copy to my checklists”, or paste a list below."
+          detail="Tap “New checklist”, open any case setup and tap “Copy to my checklists”, or paste a list below."
           icon="check"
         />
       ) : null}
