@@ -5,6 +5,7 @@
  * Run from the repo root after `npx expo export --platform web`:
  *   node scripts/line-audit.js expo/dist blocks.json out.json [page ...]
  * Prints the distribution of lines per block and the blocks over 2 lines; writes every measurement to out.json.
+ * Closed sections are opened before measuring (S-032); blocks still not found are listed (first 20).
  * Measuring only; nothing in the app changes.
  */
 const http = require("http"),
@@ -44,12 +45,22 @@ const srv = http
     const pg = await b.newPage({ viewport: { width: 393, height: 852 } });
     const rows = [];
     let errors = 0;
+    const opened = { clicks: 0, failed: 0 };
     pg.on("pageerror", () => errors++);
     for (const [n, page] of pages.entries()) {
       await pg.goto(`http://localhost:8098/library/${page}`, {
         waitUntil: "networkidle",
       });
       await pg.waitForTimeout(150);
+      // S-032: Quick sections after the first start closed (S-008 unit 6), so their lines are not drawn. Open every
+      // closed section first: this audit measures line wrapping, not what is open by default.
+      for (let pass = 0; pass < 3; pass++) {
+        const closed = await pg.$$('[aria-expanded="false"]');
+        if (!closed.length) break;
+        for (const el of closed) await el.click({ timeout: 1000 }).catch(() => opened.failed++);
+        opened.clicks += closed.length;
+        await pg.waitForTimeout(100);
+      }
       // Every outermost text element (React Native Web draws <Text> as an element with dir="auto"): its text and lines.
       const seen = await pg.evaluate(() => {
         const out = [];
@@ -98,6 +109,10 @@ const srv = http
           .map(([k, v]) => `${k}: ${v}`)
           .join(", "),
     );
+    console.log(`  closed sections opened before measuring: ${opened.clicks} (${opened.failed} could not be clicked)`);
+    const missing = rows.filter((r) => r.lines === null);
+    for (const r of missing.slice(0, 20))
+      console.log(`  not found: ${r.page} · ${r.kind} · ${r.label} · ${norm(r.text).slice(0, 60)}`);
     const over = found.filter((r) => r.lines > 2);
     const kinds = {};
     for (const r of over) kinds[r.kind] = (kinds[r.kind] || 0) + 1;
