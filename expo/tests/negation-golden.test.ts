@@ -114,7 +114,7 @@ test("E-06o: the negating word governs its own clause only", () => {
 
 test("S-027: a technique the plan only asks about, discusses, offers or questions fills no field", () => {
   // tests/fixtures/hedge-s027.json was labelled before the rule; first run 3 of 10 (rules-2026-12-15c), 10 of 10
-  // after the rule (rules-2026-12-15d), tuned on this set.
+  // after the rule (rules-2026-12-15d), tuned on this set; review fixes in rules-2026-12-15e.
   const hedge = load("hedge-s027.json");
   const { all, right } = score(hedge.cases);
   assert.equal(all, 10);
@@ -130,4 +130,7 @@ test("S-027: a technique the plan only asks about, discusses, offers or question
     "Peripheral nerve block, single shot",
   ]);
   assert.deepEqual(parseCaseText("Discussed risks of spinal with patient, spinal placed.").fields.anesthesia, ["Spinal"]);
+  // review of 1f206ed: "asking for" is a request, not a hedge, and a far question mark questions something else
+  assert.deepEqual(parseCaseText("G1 at 5 cm asking for epidural").fields.anesthesia, ["Epidural"]);
+  assert.deepEqual(parseCaseText("GA ETT extubate deep?").fields.anesthesia, ["General"]);
 });

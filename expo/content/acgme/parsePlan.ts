@@ -79,8 +79,15 @@ export function procedureIndex(): Term[] {
       .trim();
     // S-064: a title that names its approach ("Open inguinal hernia repair", "Laparoscopic …") also indexes the rest
     // of the title, so a note that names no approach finds every approach's page and the resident chooses.
-    const bare = title.replace(/^(?:open|laparoscopic|robotic(?:[- ]assisted)?)\s+/i, "");
-    for (const t of [title, ...(bare !== title ? [bare] : []), ...s.aliases]) {
+    // Review of 57cac9f: stacked prefixes are all stripped ("Robotic-assisted laparoscopic radical prostatectomy"),
+    // "Open reduction" is a procedure name, not an approach, and a remainder that starts with "or"/"and" ("Laparoscopic
+    // or robotic bowel resection") is not a procedure name.
+    const bare = title.replace(
+      /^(?:(?:open(?!\s+reduction)|laparoscopic|robotic(?:[- ]assisted)?)\s+)+/i,
+      "",
+    );
+    const extra = bare !== title && !/^(?:or|and)\b/i.test(bare) ? [bare] : [];
+    for (const t of [title, ...extra, ...s.aliases]) {
       const term = t.trim().toLowerCase().replace(/-/g, " ");
       if (term.length < 3) continue;
       if (!map.has(term)) map.set(term, new Set());

@@ -361,7 +361,8 @@ const JOURNEYS = {
     `\njourneys: ${ran.length - stopped.length} OK, ${stopped.length} stopped` +
       stopped.map((s) => `\n  STOPPED ${s.label}: ${s.note || "no step recorded"}`).join(""),
   );
-  if (stopped.length && !REPORT_ONLY) process.exitCode = 1;
+  // a mistyped --only runs nothing; that is a failure, not a pass
+  if ((stopped.length || !ran.length) && !REPORT_ONLY) process.exitCode = 1;
 })().catch((e) => {
   console.error(`review-journeys failed: ${e && e.message ? e.message : e}`);
   process.exitCode = 1;

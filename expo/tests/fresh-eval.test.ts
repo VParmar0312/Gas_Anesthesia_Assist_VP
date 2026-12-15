@@ -58,4 +58,8 @@ test("S-064: a hernia repair named without an approach offers the open and lapar
   // Approach-named titles also index the rest of the title.
   const terms = new Map(procedureIndex().map((t) => [t.term, t.ids]));
   assert.ok(terms.get("inguinal hernia repair")?.includes("setup-inguinal-hernia"));
+  // review of 57cac9f: stacked prefixes stripped, "open reduction" kept whole, no "or …" remainders
+  assert.deepEqual(findProcedure("62 yo M radical prostatectomy, GA", false)?.setupIds, ["setup-robotic-prostatectomy"]);
+  assert.equal([...terms.keys()].some((t) => /^(?:or|and) /.test(t)), false);
+  assert.equal([...terms.keys()].some((t) => t.startsWith("reduction of developmental")), false);
 });

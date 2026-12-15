@@ -265,9 +265,12 @@ export function negated(text: string, start: number, end: number): boolean {
 const COND_AFTER =
   /^\s*(?:[\w/-]+\s+){0,2}?(?:(?:only\s+)?(?:if|unless|when needed)\b|as (?:a )?back-?up\b|as needed\b|prn\b|on standby\b|standby\b|in reserve\b|available\b|ready\b)/i;
 const COND_BEFORE =
-  /\b(?:consider(?:ing)?|possible|possibly|potential(?:ly)?|may need|might need|back-?up|standby|convert(?:ing)? to|conversion to|ask(?:ed|ing)?|discuss(?:ed|ing)?|offer(?:ed|ing)?|question of)\s+(?:[\w/+-]+\s+){0,3}$/i;
-/** S-027: a question mark closing the mention's clause ("TAP block?", "a-line? check with attending"). */
-const COND_QUESTION = /^[^.;:,\n!()]*\?/;
+  /\b(?:consider(?:ing)?|possible|possibly|potential(?:ly)?|may need|might need|back-?up|standby|convert(?:ing)? to|conversion to|ask(?:ed|ing)?\s+(?:[\w/+-]+\s+)?(?:about|re|regarding)|discuss(?:ed|ing)?|offer(?:ed|ing)?|question of)\s+(?:[\w/+-]+\s+){0,3}$/i;
+/**
+ * S-027: a question mark at most two words after the mention ("TAP block?", "a-line? check with attending"). Farther
+ * away it usually questions something else ("GA ETT, extubate deep?").
+ */
+const COND_QUESTION = /^(?:\s+[\w/+-]+){0,2}\s*\?/;
 
 export function conditional(text: string, start: number, end: number): boolean {
   const before =

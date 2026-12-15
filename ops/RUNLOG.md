@@ -61,6 +61,13 @@ already logged (D-09); K-35 now waits only on GAS2-CAL-3. S-021 done (f1e3e19): 
 plans, hashed before its one scoring run (every field 30/30 but age band 29 and setup 28); the misses became S-063 and
 S-064. S-020 blocked on GAS2-S020-1 (D-61). S-063 (b4b69c4): an implausible age gives no age band. Review of the three:
 one fix (one limit, over 120 years, for the reader's two paths and the board). Checks: 1,321 tests.
+S-064 (57cac9f): a procedure named without an approach offers every approach's page, open first. S-029 (51128c2):
+a stopped review journey exits 1 and is named in the last line (--report-only for the review pack). S-027 (1f206ed):
+"ask about", "discuss", "offer", "question of" or a question mark make a technique conditional; labelled set of 10,
+3/10 → 10/10. Review of the three (rules-2026-12-15e): "asking for epidural" and "GA ETT extubate deep?" lost their
+technique, so the ask hedge needs about/re/regarding and the question mark must sit within two words; "radical
+prostatectomy" offered only the open page, so stacked approach prefixes are stripped; no "or …" or "open reduction"
+bare terms; a review-journeys run that runs no journey exits 1. Every golden and held-out set unchanged. Checks: 1,323 tests.
 
 ### Run 138 • 14 December 2026 UTC • Claude
 
