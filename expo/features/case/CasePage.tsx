@@ -98,6 +98,8 @@ import { LogFlow } from "../LogFlow";
 import { CaseSections } from "../CaseSections";
 import { CaseTools } from "../CaseTools";
 import { AddFromLibrary } from "./AddFromLibrary";
+import { SaveAsMine } from "./SaveAsMine";
+import { pickVersion, roots } from "../../content/checklistVersions";
 import { caseView, type Stage } from "./caseView";
 import type { FilingState } from "../../content/acgme/filingStatus";
 import { logView } from "../../content/onboarding";
@@ -331,6 +333,7 @@ export function CasePage({
         </Txt>
       )}
       <CaseSections c={c} save={save} view={view} />
+      <SaveAsMine c={c} staff={staff} />
       {place === "or" ? (
         <>
           <BoardAsks c={c} />
@@ -429,26 +432,35 @@ export function CasePage({
           />
         ) : null}
         {picking &&
-          lists.map((l) => (
-            <AsyncButton
-              key={l.id}
-              title={l.title}
-              action={async () => {
-                let n = 0;
-                await save((x) => {
-                  const r = addMyChecklist(x, l, new Date());
-                  n = r.added;
-                  return r.case;
-                });
-                setPicking(false);
-                setNote(
-                  n
-                    ? `Added ${n} items from “${l.title}”.`
-                    : `Everything in “${l.title}” is already on the case.`,
-                );
-              }}
-            />
-          ))}
+          // S-047: one entry per list; the version that matches this case's attending or site is offered.
+          roots(lists).map((root) => {
+            const pick = pickVersion(lists, root, c.draft);
+            const l = pick.list;
+            return (
+              <AsyncButton
+                key={root.id}
+                title={
+                  pick.why === "default"
+                    ? l.title
+                    : `${l.title} (this case's ${pick.why})`
+                }
+                action={async () => {
+                  let n = 0;
+                  await save((x) => {
+                    const r = addMyChecklist(x, l, new Date());
+                    n = r.added;
+                    return r.case;
+                  });
+                  setPicking(false);
+                  setNote(
+                    n
+                      ? `Added ${n} items from “${l.title}”.`
+                      : `Everything in “${l.title}” is already on the case.`,
+                  );
+                }}
+              />
+            );
+          })}
       </Details>
       <Details title="History and delete">
         <Heading>What was added</Heading>

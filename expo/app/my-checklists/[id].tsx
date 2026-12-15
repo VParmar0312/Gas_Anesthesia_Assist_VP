@@ -2,6 +2,8 @@
  * M-14: one of the resident's own checklists: tick (saved), add, remove, reset, delete.
  * S-046 (packet 029 §1): rename, edit an item, add a phase, Move up / Move down for items and phases, collapse each
  * phase (remembered with the list), duplicate, and delete with Undo. Typed text is de-identified first (D-07).
+ * S-047: what Gas changed in the setup it was copied from, and versions per attending or site
+ * (features/ChecklistVersions.tsx).
  */
 import React, { useState } from "react";
 import { View } from "react-native";
@@ -48,6 +50,7 @@ import {
 import { Highlighted, Legend } from "../../features/CaseChecklist";
 import { catalog } from "../../content/catalog";
 import { StoreHealth } from "../../features/StoreHealth";
+import { GasUpdates, ListVersions } from "../../features/ChecklistVersions";
 
 const row = { flexDirection: "row", flexWrap: "wrap", gap: 8 } as const;
 const removedNote = (removed: Finding[]) =>
@@ -154,6 +157,7 @@ export default function MyChecklistScreen() {
           onPress={() => router.push(`/library/${source.id}`)}
         />
       ) : null}
+      <GasUpdates list={list} />
       <Legend titles={list.phases.map((ph) => ph.phase)} />
       <View style={row}>
         <Button
@@ -346,6 +350,7 @@ export default function MyChecklistScreen() {
         </>
       ) : null}
       <Heading>List</Heading>
+      <ListVersions key={list.id} list={list} />
       <AsyncButton
         title="Untick everything"
         action={() => save((l) => resetTicks(l, new Date()))}

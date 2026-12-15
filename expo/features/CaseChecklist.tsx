@@ -149,6 +149,7 @@ export default function CaseChecklistView({
                     `${title} (part)`,
                     id,
                     new Date(),
+                    list,
                   ),
                   ...v,
                 ]);

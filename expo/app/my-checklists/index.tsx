@@ -24,6 +24,7 @@ import {
   parseChecklistText,
   usageLine,
 } from "../../content/myChecklists";
+import { setupChanged, tagLine } from "../../content/checklistVersions";
 import { describeFindings } from "../../utils/deidentify";
 import {
   myChecklistStore,
@@ -125,7 +126,15 @@ export default function MyChecklists() {
                 onPress={() => router.push(`/my-checklists/${l.id}`)}
               />
               <Txt muted size={13}>
-                {usageLine(u)}
+                {[
+                  usageLine(u),
+                  l.versionOf && tagLine(l) ? `Version for ${tagLine(l)}` : "",
+                  l.from && setupChanged(l, checklistFor(l.from))
+                    ? "Gas updated its setup"
+                    : "",
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
               </Txt>
             </React.Fragment>
           );

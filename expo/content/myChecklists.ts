@@ -17,6 +17,14 @@ export interface MyPhase {
   /** S-046: the resident folded this phase away; remembered with the list. Absent in data saved before S-046. */
   collapsed?: boolean;
 }
+/**
+ * S-047: Gas's setup checklist as it was when this list was copied (item texts by phase, and their hash), so a later
+ * change to Gas's setup shows as a diff instead of reaching the resident's list unseen.
+ */
+export interface SourceSnapshot {
+  hash: string;
+  phases: { phase: string; items: string[] }[];
+}
 export interface MyChecklist {
   id: string;
   title: string;
@@ -24,6 +32,14 @@ export interface MyChecklist {
   from?: string;
   phases: MyPhase[];
   updatedAt: string;
+  /** S-047: the setup's content at copy time. Absent in lists saved before S-047 and in lists not from a setup. */
+  base?: SourceSnapshot;
+  /** S-047: this list is a version of another list (that list's id), e.g. for one attending or one site. */
+  versionOf?: string;
+  /** S-047: the attending this list is for (a staff name, never a patient's). */
+  attending?: string;
+  /** S-047: the site this list is for ("Main OR"). */
+  site?: string;
 }
 
 export const MAX_ITEMS = 200;
@@ -34,11 +50,38 @@ const clean = (s: string): { text: string; findings: Finding[] } => {
   return { text: r.clean, findings: r.findings };
 };
 
+/** S-047: a short, stable hash (FNV-1a, 32-bit, hex) of a setup's item texts by phase. Not a security hash. */
+export function contentHash(
+  phases: { phase: string; items: string[] }[],
+): string {
+  const s = JSON.stringify(phases.map((p) => [p.phase, ...p.items]));
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h.toString(16).padStart(8, "0");
+}
+
+/** S-047: a setup checklist's texts and hash, as kept with a copy. */
+export function snapshotOf(c: CaseChecklist): SourceSnapshot {
+  const phases = c.phases.map((p) => ({
+    phase: p.phase,
+    items: p.items.map((i) => i.text),
+  }));
+  return { hash: contentHash(phases), phases };
+}
+
+/**
+ * A copy of a setup checklist. S-047: `source` is the whole setup the copy came from (for a copy in part, the part is
+ * `c`); its content is kept as the list's `base` so later changes to Gas's setup can be shown as a diff.
+ */
 export function fromCaseChecklist(
   c: CaseChecklist,
   title: string,
   id: string,
   now: Date,
+  source: CaseChecklist = c,
 ): MyChecklist {
   return {
     id,
@@ -49,6 +92,7 @@ export function fromCaseChecklist(
       items: p.items.map((i) => ({ text: i.text, done: false })),
     })),
     updatedAt: now.toISOString(),
+    base: snapshotOf(source),
   };
 }
 
@@ -210,6 +254,23 @@ export function removeItem(
   );
 }
 
+const optString = (x: unknown) => x === undefined || typeof x === "string";
+function isSnapshot(b: unknown): b is SourceSnapshot {
+  const s = b as SourceSnapshot;
+  return (
+    !!s &&
+    typeof s.hash === "string" &&
+    Array.isArray(s.phases) &&
+    s.phases.every(
+      (p) =>
+        p &&
+        typeof p.phase === "string" &&
+        Array.isArray(p.items) &&
+        p.items.every((i) => typeof i === "string"),
+    )
+  );
+}
+
 export function isMyChecklists(v: unknown): v is MyChecklist[] {
   return (
     Array.isArray(v) &&
@@ -220,6 +281,10 @@ export function isMyChecklists(v: unknown): v is MyChecklist[] {
         typeof l.title === "string" &&
         typeof l.updatedAt === "string" &&
         (l.from === undefined || typeof l.from === "string") &&
+        (l.base === undefined || isSnapshot(l.base)) &&
+        optString(l.versionOf) &&
+        optString(l.attending) &&
+        optString(l.site) &&
         Array.isArray(l.phases) &&
         l.phases.every(
           (p: MyPhase) =>
