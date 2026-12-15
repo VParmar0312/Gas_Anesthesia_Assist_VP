@@ -173,7 +173,9 @@ export function readCapture(
  * S-034c: the rule holds per line. Where the board reader reads a case from the name's line, the name is offered only
  * if it is that line's attending for the board reader too ("pt Attending Dr. Example lap chole" has none: no offer).
  * Where the line holds no case for the board reader ("with Dr. Example" alone), the name is offered only when no patient
- * cue comes before it, also through a staff word ("pt Attending Dr. Example"). */
+ * cue comes before it, also through a staff word ("pt Attending Dr. Example").
+ * S-034d: patientCueBefore (shared with the board reader) looks through every staff word and a linking verb between
+ * the cue and the title ("pt Att: Dr. Example", "Patient is Dr. Example"), so both readers give no attending there. */
 export function attendingCandidates(raw: string, staff: string[]): string[] {
   const choices = new Set<string>();
   for (const f of deidentify(raw, staff).findings) {
@@ -192,22 +194,10 @@ export function attendingCandidates(raw: string, staff: string[]): string[] {
     const board = parseBoardLine(line, staff);
     if (board) {
       if (board.attending !== name) continue;
-    } else if (patientCueBefore(staffCueOff(raw.slice(from, f.start))))
-      continue;
+    } else if (patientCueBefore(raw.slice(from, f.start))) continue;
     choices.add(name);
   }
   return [...choices];
-}
-
-/** S-034c: for a line with no case, the text before a titled name without the staff words that may sit between a
- * patient cue and the title ("pt Attending Dr. Example", "patient: Att: Dr Example"), so the patient cue is still seen. */
-const STAFF_WORD_END =
-  /\b(?:attending|att|anesthesia|anesthesiologist|staff)\s*[:=-]?\s*$/i;
-function staffCueOff(before: string): string {
-  let rest = before;
-  for (let m = STAFF_WORD_END.exec(rest); m; m = STAFF_WORD_END.exec(rest))
-    rest = rest.slice(0, m.index);
-  return rest;
 }
 
 /** True when any word of `name` is a word of the patient name `patient` (the safe side: no offer). */

@@ -5,6 +5,7 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { attendingCandidates } from "../features/capture/readCapture";
+import { deidentify } from "../utils/deidentify";
 import {
   boardPatientNames,
   parseBoardLine,
@@ -268,10 +269,13 @@ function generated(): { text: string; patientCue: boolean }[] {
 
 test("S-034c: generated lines: the single strip never offers a name the board reader reads as the patient's or after a patient cue", () => {
   let offers = 0;
+  let cueOffers = 0;
   let checked = 0;
   for (const { text, patientCue } of generated()) {
     const offered = attendingCandidates(text, []);
-    offers += offered.length;
+    // S-034d: after a patient cue nothing is offered, whatever staff word sits between the cue and the title.
+    if (patientCue) cueOffers += offered.length;
+    else offers += offered.length;
     checked++;
     for (const line of text.split("\n")) {
       const mine = offered.filter((n) => line.includes(n));
@@ -291,6 +295,146 @@ test("S-034c: generated lines: the single strip never offers a name the board re
     }
   }
   assert.ok(checked > 20000, `only ${checked} generated`);
-  // The rule still offers names: the test is not met by offering nothing.
-  assert.ok(offers > 5000, `only ${offers} offers`);
+  assert.equal(cueOffers, 0, "offers after a patient cue");
+  // The rule still offers names: the test is not met by offering nothing. S-034d: counted on texts with no patient
+  // cue only. Before S-034d the 6756 offers here included 2376 after a patient cue ("pt Att: Dr. Example"), which the
+  // old floor of 5000 relied on; the 4380 offers with no patient cue are kept (4428 after S-034d).
+  assert.ok(offers >= 4380, `only ${offers} offers`);
+});
+
+test("S-034d: a patient cue, then any staff word or a linking verb, then a title: no attending in either reader", () => {
+  for (const line of [
+    "pt Att: Dr. Example lap chole",
+    "pt Staff: Dr. Example lap chole",
+    "pt Anesthesia: Dr. Example lap chole",
+    "patient: Anesthesiologist Dr. Example lap chole",
+    "Pt Att Dr Example TKA spinal",
+    "lap chole pt Staff Dr. Example",
+    "Patient is Dr. Example lap chole",
+    "Patient is Dr. Example",
+    "pt name is Dr. Sam Example TKA",
+    "OR 3 0730 pt Att: Attending Dr. Example lap chole",
+  ]) {
+    assert.equal(parseBoardLine(line, [])?.attending, undefined, line);
+    assert.deepEqual(attendingCandidates(line, []), [], line);
+    assert.ok(
+      !(parseBoardLine(line, [])?.label ?? "").includes("Example"),
+      line,
+    );
+  }
+  for (const before of [
+    "pt Att: ",
+    "patient: Anesthesiologist ",
+    "Patient is ",
+    "pt Staff: Att ",
+  ])
+    assert.ok(patientCueBefore(before), before);
+  // A staff word or "is" with no patient cue before it is not a cue.
+  for (const before of [
+    "Att: ",
+    "lap chole, Anesthesia: ",
+    "plan is ",
+    "TKA spinal ",
+  ])
+    assert.ok(!patientCueBefore(before), before);
+  // Staff cues with no patient cue are still read and offered.
+  for (const line of [
+    "Att: Dr. Example lap chole",
+    "Staff: Dr. Example lap chole",
+    "Anesthesiologist Dr. Example TKA spinal",
+    "Pt: lap chole, Attending: Dr. Example",
+  ]) {
+    assert.equal(parseBoardLine(line, [])?.attending, "Example", line);
+    assert.deepEqual(attendingCandidates(line, []), ["Example"], line);
+  }
+});
+
+test('S-034d: a board time before a staff word and "Dr." is not a street address', () => {
+  for (const line of [
+    "0730 Attending Dr. Example",
+    "OR 3 0730 Attending Dr. Example lap chole",
+    "0730 Staff Dr Example TKA",
+  ]) {
+    const found = deidentify(line, []).findings;
+    assert.ok(!found.some((f) => f.type === "PLACE"), line);
+    assert.ok(
+      found.some((f) => f.type === "NAME" && f.text.endsWith("Example")),
+      line,
+    );
+    assert.deepEqual(attendingCandidates(line, []), ["Example"], line);
+  }
+  // A street address with "Dr" is still removed.
+  assert.ok(
+    deidentify("lives at 4410 Harbor View Dr", []).findings.some(
+      (f) => f.type === "PLACE",
+    ),
+  );
+});
+
+/** S-034d: every combination of a patient cue (incl. "Patient is"), a staff cue (incl. "Att", "Staff", "Anesthesia",
+ * "Anesthesiologist"), a name form, an age and sex, a case and the order of the parts, on one line or beside another.
+ * After a patient cue neither reader may set or offer the name as the attending. */
+test("S-034d: generated lines: no attending after a patient cue in either reader", () => {
+  const patientCues = [
+    "pt ",
+    "patient ",
+    "pt: ",
+    "Pt: ",
+    "Patient: ",
+    "Patient is ",
+    "pt is ",
+    "name = ",
+    "Patient name: ",
+    "Patient name is ",
+  ];
+  const staffCues = [
+    "Dr. ",
+    "Dr ",
+    "Attending ",
+    "Attending: ",
+    "Attending Dr. ",
+    "Att: Dr. ",
+    "Att Dr. ",
+    "Staff: Dr. ",
+    "Staff Dr ",
+    "Anesthesia: Dr. ",
+    "Anesthesia Dr ",
+    "Anesthesiologist Dr. ",
+    "Anesthesiologist: Dr ",
+    "Att: Attending Dr. ",
+  ];
+  const names = ["Example", "Sam Example", "O'Example-Sample"];
+  let checked = 0;
+  for (const room of ["", "OR 3 0730 "])
+    for (const pc of patientCues)
+      for (const sc of staffCues)
+        for (const n of names)
+          for (const age of ["", "45M", "6 mo"])
+            for (const k of ["", "lap chole", "TKA spinal GA"]) {
+              const who = pc + sc + n;
+              const forms = [
+                [who, age, k],
+                [k, who, age],
+                [age, k, who],
+                [who + ",", age, k],
+              ].map((p) => room + p.filter(Boolean).join(" "));
+              const last = n.split(" ").at(-1)!;
+              for (const t of [
+                ...forms,
+                "45M lap chole\n" + forms[0],
+                forms[1] + "\nTKA spinal",
+              ]) {
+                checked++;
+                assert.ok(
+                  !attendingCandidates(t, []).some((o) => o.includes(last)),
+                  t,
+                );
+                for (const line of t.split("\n"))
+                  assert.ok(
+                    !(parseBoardLine(line, [])?.attending ?? "").includes(last),
+                    t,
+                  );
+              }
+            }
+  assert.ok(checked > 10000, `only ${checked} generated`);
 });

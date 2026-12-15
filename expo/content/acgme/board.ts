@@ -232,11 +232,26 @@ const STAFF_TITLE = new RegExp(
   `\\b(?:(?:[Aa]ttending:?\\s+)?Dr\\.?|[Aa]ttending:?)\\s+(${NAME_WORD}(?:\\s+${NAME_WORD})?)\\b`,
 );
 const PATIENT_CUE = /\b(?:patient|pt|name)\s*[:=-]?\s*$/i;
+/** S-034d: words that may sit between a patient cue and a titled name: staff words ("pt Att: Dr. Example", "patient:
+ * Anesthesiologist Dr. Example") and a linking verb ("Patient is Dr. Example", "pt name is Dr Example"). */
+const BETWEEN_CUE_AND_TITLE =
+  /\b(?:attending|att|anesthesia|anesthesiologist|staff|is|was|named|called)\s*[:=-]?\s*$/i;
 
 /** S-034a: true when the text right before a titled name is a patient cue ("pt", "patient:", "name ="). Shared by the
- * board reader and the single-case review strip, so both read "pt Dr. Example" as the patient. */
+ * board reader and the single-case review strip, so both read "pt Dr. Example" as the patient. S-034d: the cue is seen
+ * through any staff words or linking verb between it and the title ("pt Staff: Dr. Example", "Patient is Dr. Example"),
+ * so neither reader takes such a name as the attending (D-07). */
 export function patientCueBefore(before: string): boolean {
-  return PATIENT_CUE.test(before);
+  let rest = before;
+  for (
+    let m = BETWEEN_CUE_AND_TITLE.exec(rest);
+    m;
+    m = BETWEEN_CUE_AND_TITLE.exec(rest)
+  ) {
+    if (PATIENT_CUE.test(rest)) return true;
+    rest = rest.slice(0, m.index);
+  }
+  return PATIENT_CUE.test(rest);
 }
 
 /** The names the board reader removes as the patient's before it looks for staff: a name right before an age and sex

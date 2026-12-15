@@ -110,10 +110,11 @@ const patterns: [IdentifierType, RegExp][] = [
     "PLACE",
     /\b(?:St\.?\s+)?(?:[A-Z][a-z]+(?:['’]s)?\s+){1,4}(?:Hospital|Medical Cent(?:er|re)|Health Cent(?:er|re)|Clinic|Infirmary|Health System)\b/g,
   ],
-  // Places: street addresses, ZIP after a state or label
+  // Places: street addresses, ZIP after a state or label. S-034d: a staff word is never a street-name word, so a board
+  // time before a titled name ("0730 Attending Dr. Example", "0730 Staff Dr Example") is not read as "... Drive".
   [
     "PLACE",
-    /\b\d{1,6}\s+(?:[A-Z][a-z]+\s+){1,3}(?:St|Street|Ave|Avenue|Rd|Road|Blvd|Boulevard|Dr|Drive|Ln|Lane|Way|Ct|Court|Pl|Place|Hwy|Highway)\b\.?/g,
+    /\b\d{1,6}\s+(?:(?!(?:Attending|Att|Anesthesia|Anesthesiologist|Staff)\b)[A-Z][a-z]+\s+){1,3}(?:St|Street|Ave|Avenue|Rd|Road|Blvd|Boulevard|Dr|Drive|Ln|Lane|Way|Ct|Court|Pl|Place|Hwy|Highway)\b\.?/g,
   ],
   [
     "PLACE",
