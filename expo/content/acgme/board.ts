@@ -226,9 +226,10 @@ export function nameBeforeAge(
 }
 
 const COMMA_NAME = new RegExp(`^\\s*(${NAME_WORD},\\s*${NAME_WORD})\\b`);
-/** W-03b: "Dr. Okafor", "Dr Ada Okafor", "attending: Okafor"; the name is one or two name words. */
+/** W-03b: "Dr. Okafor", "Dr Ada Okafor", "attending: Okafor"; the name is one or two name words. S-034b: "Attending Dr.
+ * Okafor" and "Attending: Dr Okafor" take the title with the cue, so the name is "Okafor", never "Dr". */
 const STAFF_TITLE = new RegExp(
-  `\\b(?:Dr\\.?|[Aa]ttending:?)\\s+(${NAME_WORD}(?:\\s+${NAME_WORD})?)\\b`,
+  `\\b(?:(?:[Aa]ttending:?\\s+)?Dr\\.?|[Aa]ttending:?)\\s+(${NAME_WORD}(?:\\s+${NAME_WORD})?)\\b`,
 );
 const PATIENT_CUE = /\b(?:patient|pt|name)\s*[:=-]?\s*$/i;
 
@@ -322,7 +323,8 @@ export function parseBoardLine(
     if (t && words.length && !patientCueBefore(rest.slice(0, t.index))) {
       const name = words.join(" ");
       attending = name;
-      const end = t.index + t[0].indexOf(name) + name.length;
+      // The name is the match's last group, so it starts where the group starts (not at an earlier "Dr").
+      const end = t.index + t[0].length - t[1].length + name.length;
       rest = rest.slice(0, t.index) + " " + rest.slice(end);
     }
   }

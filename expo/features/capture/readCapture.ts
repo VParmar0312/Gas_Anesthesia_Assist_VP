@@ -32,7 +32,7 @@ const slot =
 const temperature =
   /\b(?:t|tmax|tcurrent|temp|temperature|febrile|fever|afebrile|to|of|at)\s*:?\s*$/i;
 const titled = new RegExp(
-  "^(?:Dr\\.?|[Aa]ttending:?)\\s+(" +
+  "^(?:(?:[Aa]ttending:?\\s+)?Dr\\.?|[Aa]ttending:?)\\s+(" +
     NAME_WORD +
     "(?:\\s+" +
     NAME_WORD +

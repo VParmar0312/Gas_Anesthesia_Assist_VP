@@ -82,6 +82,12 @@ test("S-034a: the board and the single strip agree, line by line", () => {
     "Dr. Example Lap chole 45M",
     "Example, Sam lap chole Dr. Sample",
     "OR 3 1130 TKA spinal",
+    // S-034b: a cue before the title; the board reader read these as "Dr".
+    "Lap chole Attending Dr. Example",
+    "45M lap chole. Attending: Dr. Example",
+    "Attending Dr Example lap chole",
+    "Lap chole Att: Dr. Example",
+    "OR 3 1330 Appendectomy GA Attending: Dr. Example",
   ];
   let offered = 0;
   for (const line of lines) {
@@ -90,7 +96,46 @@ test("S-034a: the board and the single strip agree, line by line", () => {
     assert.deepEqual(single, board?.attending ? [board.attending] : [], line);
     offered += single.length;
   }
-  assert.equal(offered, 6);
+  assert.equal(offered, 11);
+});
+
+test("S-034b: a cue before the title: the board reader's attending is the surname, never \"Dr\"", () => {
+  const read = (t: string) => {
+    const r = parseBoardLine(t, [])!;
+    return { label: r.label, attending: r.attending };
+  };
+  for (const [line, label] of [
+    ["Attending Dr. Example lap chole", "lap chole"],
+    ["Attending: Dr. Example lap chole", "lap chole"],
+    ["attending: Dr. Example lap chole", "lap chole"],
+    ["Attending Dr Example lap chole", "lap chole"],
+    ["lap chole Attending Dr. Example", "lap chole"],
+    ["45M lap chole. Attending: Dr. Example", "lap chole."],
+    ["Att: Dr. Example lap chole", "Att: lap chole"],
+    ["Anesthesia: Dr. Example lap chole", "Anesthesia: lap chole"],
+  ])
+    assert.deepEqual(read(line), { label, attending: "Example" }, line);
+  // Two name words after the title are kept, as without the cue.
+  assert.deepEqual(read("lap chole Attending: Dr. Sam Example"), {
+    label: "lap chole",
+    attending: "Sam Example",
+  });
+  // A surname that starts with "Dr" is a name, not a title.
+  assert.equal(read("lap chole Attending Drake").attending, "Drake");
+  // Patient positions are unchanged: before an age and sex, or after a patient cue.
+  for (const line of [
+    "Attending Dr. Example 45M lap chole",
+    "pt Dr. Example lap chole",
+  ]) {
+    const r = parseBoardLine(line, [])!;
+    assert.equal(r.attending, undefined, line);
+    assert.ok(!r.label.includes("Example"), line);
+  }
+  assert.ok(
+    boardPatientNames("Attending Dr. Example 45M lap chole", []).some((n) =>
+      n.endsWith("Dr. Example"),
+    ),
+  );
 });
 
 test("S-034a: the board's patient names are what the board reader removes", () => {

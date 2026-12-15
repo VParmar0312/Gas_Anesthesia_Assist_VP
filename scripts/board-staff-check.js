@@ -3,12 +3,12 @@
 // only. Keeping it for row 2 sets row 2's attending and no other; a deselected row's choice is dropped; an edit drops
 // every choice. S-034a: the single-case strip offers a titled name only where the board reader reads it as staff ("Dr.
 // Example 45M lap chole" is the patient: no offer; "Lap chole GA w/ Dr. Example": offered). Synthetic names only
-// ("Dr. Example", "Dr Sample").
+// ("Dr. Example", "Dr Sample"). S-034b: "Attending: Dr. Example" offers "Example" for its row, never "Dr".
 // Usage: node scripts/board-staff-check.js expo/dist (exits 1 on a failure)
 const { chromium } = require("../expo/node_modules/playwright");
 const offlinePage = require("./offline-page");
 const BOARD =
-  "OR 3 0730 Lap chole GA Dr. Example\nOR 3 0930 Inguinal hernia GA LMA Dr Sample\nOR 3 1130 TKA spinal";
+  "OR 3 0730 Lap chole GA Dr. Example\nOR 3 0930 Inguinal hernia GA LMA Dr Sample\nOR 3 1130 TKA spinal\nOR 3 1330 Appendectomy GA Attending: Dr. Example";
 (async () => {
   const browser = await chromium.launch();
   const out = [];
@@ -26,12 +26,14 @@ const BOARD =
       await page.waitForTimeout(600);
     };
     await open();
-    out.push(["one choice per row with a titled name", (await keep().count()) === 2]);
+    out.push(["one choice per row with a titled name", (await keep().count()) === 3]);
     const second = btn(/^Keep as attending · Sample · case 2, /);
     out.push(["row 2 offers its own name", (await second.count()) === 1]);
     const box = await second.first().boundingBox();
     out.push(["44-pt target", !!box && box.height >= 44]);
     out.push(["no name offered for row 3", (await btn(/· case 3, /).count()) === 0]);
+    out.push(["row 4 \"Attending: Dr. Example\" offers Example", (await btn(/^Keep as attending · Example · case 4, /).count()) === 1]);
+    out.push(["no row offers \"Dr\" as a name", (await btn(/^Keep as attending · Dr · /).count()) === 0]);
     // Choose for case 1, then deselect case 1: its choice goes away.
     await btn(/^Keep as attending · Example · case 1, /).first().click();
     await page.waitForTimeout(300);
@@ -52,7 +54,7 @@ const BOARD =
       JSON.parse(localStorage.getItem("gas:cases-workspace:v1")).data.map((c) => [c.title || c.draft.label || "", c.draft.attending || ""]),
     );
     const att = saved.map(([, a]) => a).filter(Boolean);
-    out.push(["three cases built", saved.length === 3]);
+    out.push(["four cases built", saved.length === 4]);
     out.push(["only one case has the kept attending, and it is Sample", att.length === 1 && att[0] === "Sample"]);
     const stored = await page.evaluate(() => JSON.stringify(Object.fromEntries(Object.entries(localStorage))));
     out.push(["Example stored nowhere on the phone", !stored.includes("Example")]);
