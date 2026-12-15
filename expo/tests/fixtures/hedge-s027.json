@@ -1,0 +1,15 @@
+{
+  "note": "S-027, written with its answers before the rule change (15 Dec 2026, run 139). Synthetic plan lines only. A technique the plan only asks about, offers, discusses or questions is not done and fills no ACGME field. The first draft labelled plain ETT as an airway technique; that field lists only special techniques (parseCaseText AIRWAY), so those labels were corrected before any rule change.",
+  "cases": [
+    { "text": "GA with ETT. Ask about TAP block.", "anesthesia": ["General"], "vascularAccess": [], "airwayTechniques": [], "monitoring": [] },
+    { "text": "GA LMA. Asked surgeon about a TAP block, no answer yet.", "anesthesia": ["General"], "vascularAccess": [], "airwayTechniques": ["Supraglottic airway"], "monitoring": [] },
+    { "text": "GA ETT, discuss adductor canal block with attending.", "anesthesia": ["General"], "vascularAccess": [], "airwayTechniques": [], "monitoring": [] },
+    { "text": "Spinal. Offer femoral nerve block before positioning?", "anesthesia": ["Spinal"], "vascularAccess": [], "airwayTechniques": [], "monitoring": [] },
+    { "text": "GA ETT. TAP block?", "anesthesia": ["General"], "vascularAccess": [], "airwayTechniques": [], "monitoring": [] },
+    { "text": "GA ETT, arterial line? check with attending", "anesthesia": ["General"], "vascularAccess": [], "airwayTechniques": [], "monitoring": [] },
+    { "text": "GA ETT. Question of an interscalene block for post-op pain.", "anesthesia": ["General"], "vascularAccess": [], "airwayTechniques": [], "monitoring": [] },
+    { "text": "GA ETT plus TAP block by the regional team.", "anesthesia": ["General", "Peripheral nerve block, single shot"], "vascularAccess": [], "airwayTechniques": [], "monitoring": [] },
+    { "text": "Asked about allergies: none. GA ETT, interscalene block placed in holding.", "anesthesia": ["General", "Peripheral nerve block, single shot"], "vascularAccess": [], "airwayTechniques": [], "monitoring": [] },
+    { "text": "Discussed risks of spinal with patient, spinal placed.", "anesthesia": ["Spinal"], "vascularAccess": [], "airwayTechniques": [], "monitoring": [] }
+  ]
+}

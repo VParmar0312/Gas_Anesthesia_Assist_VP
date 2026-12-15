@@ -111,3 +111,23 @@ test("E-06o: the negating word governs its own clause only", () => {
   assert.ok(!at("GA ETT with a-line", "a-line"));
   assert.ok(!at("not needed earlier; a-line now", "a-line"));
 });
+
+test("S-027: a technique the plan only asks about, discusses, offers or questions fills no field", () => {
+  // tests/fixtures/hedge-s027.json was labelled before the rule; first run 3 of 10 (rules-2026-12-15c), 10 of 10
+  // after the rule (rules-2026-12-15d), tuned on this set.
+  const hedge = load("hedge-s027.json");
+  const { all, right } = score(hedge.cases);
+  assert.equal(all, 10);
+  assert.equal(right.anesthesia, 10);
+  const plan = "GA with ETT. Ask about TAP block.";
+  assert.deepEqual(parseCaseText(plan).fields.anesthesia, ["General"]);
+  const text = "GA ETT. TAP block?";
+  const at = text.indexOf("TAP block");
+  assert.equal(conditional(text, at, at + "TAP block".length), true);
+  // a done block in its own clause still counts, and a hedge in another sentence does not reach it
+  assert.deepEqual(parseCaseText("Asked about allergies: none. GA ETT, interscalene block placed in holding.").fields.anesthesia, [
+    "General",
+    "Peripheral nerve block, single shot",
+  ]);
+  assert.deepEqual(parseCaseText("Discussed risks of spinal with patient, spinal placed.").fields.anesthesia, ["Spinal"]);
+});

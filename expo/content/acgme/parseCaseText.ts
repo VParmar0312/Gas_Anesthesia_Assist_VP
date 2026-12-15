@@ -258,13 +258,16 @@ export function negated(text: string, start: number, end: number): boolean {
  * E-06p: a conditional or standby mention ("LMA if needed", "a-line only if hypotensive", "TEE on standby", "video
  * laryngoscope prn", "convert to GA if the block fails", "consider an a-line") does not fill an ACGME field: it usually
  * does not happen, and a false entry reaches the form (ops/OWNER-REVIEW.md GAS2-31). Read in the mention's own clause:
- * the condition follows within two words, or a hedge stands at most three words before. Only the ACGME fields use
+ * the condition follows within two words, or a hedge stands at most three words before. S-027 adds the hedges "ask
+ * about", "discuss", "offer" and "question of", and a question mark that closes the clause. Only the ACGME fields use
  * this; the plan form keeps "phenylephrine prn" as part of the plan.
  */
 const COND_AFTER =
   /^\s*(?:[\w/-]+\s+){0,2}?(?:(?:only\s+)?(?:if|unless|when needed)\b|as (?:a )?back-?up\b|as needed\b|prn\b|on standby\b|standby\b|in reserve\b|available\b|ready\b)/i;
 const COND_BEFORE =
-  /\b(?:consider(?:ing)?|possible|possibly|potential(?:ly)?|may need|might need|back-?up|standby|convert(?:ing)? to|conversion to)\s+(?:[\w/+-]+\s+){0,3}$/i;
+  /\b(?:consider(?:ing)?|possible|possibly|potential(?:ly)?|may need|might need|back-?up|standby|convert(?:ing)? to|conversion to|ask(?:ed|ing)?|discuss(?:ed|ing)?|offer(?:ed|ing)?|question of)\s+(?:[\w/+-]+\s+){0,3}$/i;
+/** S-027: a question mark closing the mention's clause ("TAP block?", "a-line? check with attending"). */
+const COND_QUESTION = /^[^.;:,\n!()]*\?/;
 
 export function conditional(text: string, start: number, end: number): boolean {
   const before =
@@ -273,6 +276,7 @@ export function conditional(text: string, start: number, end: number): boolean {
       .split(/[.;:,\n!?(]/)
       .pop() ?? "";
   if (COND_BEFORE.test(before)) return true;
+  if (COND_QUESTION.test(text.slice(end))) return true;
   return COND_AFTER.test(text.slice(end).split(/[.;:,\n!?)]/)[0]);
 }
 
