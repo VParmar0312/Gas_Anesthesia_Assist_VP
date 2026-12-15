@@ -56,6 +56,11 @@ date and "Tomorrow: …" on Plan, controls unchanged. Review of the three with a
 dark (Today, Plan, Rotations): axe 0, small targets 0, contrast 0 failures (light min 5.45, dark min 7.71); two fixes
 (Disconnect now shows a failure; a declared size over 5 MB is refused before the body is read). Checks: 1,314 tests.
 TestFlight checks 320, 321.
+K-35 unit 2 (d83bf23): the calendar's service orders Log templates; its site fills a draft only when it is a site
+already logged (D-09); K-35 now waits only on GAS2-CAL-3. S-021 done (f1e3e19): a fresh 2026 Q4 set of 30 synthetic
+plans, hashed before its one scoring run (every field 30/30 but age band 29 and setup 28); the misses became S-063 and
+S-064. S-020 blocked on GAS2-S020-1 (D-61). S-063 (b4b69c4): an implausible age gives no age band. Review of the three:
+one fix (one limit, over 120 years, for the reader's two paths and the board). Checks: 1,321 tests.
 
 ### Run 138 • 14 December 2026 UTC • Claude
 

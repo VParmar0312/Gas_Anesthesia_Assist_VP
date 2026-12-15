@@ -33,12 +33,19 @@ test("S-021: first and only scoring run (14 Dec 2026, rules-2026-12-12) is the f
   for (const f of PLAN_FIELDS) assert.ok(r.perField[f] >= first[f], `${f}: ${r.perField[f]}`);
 });
 
-test("S-063: an age of 150 years or more gives no age band; 149 and below still do", async () => {
+test("S-063: an age over 120 years gives no age band, by either path; the board uses the same limit", async () => {
   const { parseCaseText, MAX_AGE_YEARS } = await import("../content/acgme/parseCaseText");
-  assert.equal(MAX_AGE_YEARS, 150);
+  const { boardAge } = await import("../content/acgme/board");
+  assert.equal(MAX_AGE_YEARS, 120);
   assert.equal(parseCaseText("patient is 300 years old, ASA 7").fields.ageBand, undefined);
   assert.equal(parseCaseText("150 year old for lap chole").fields.ageBand, undefined);
-  assert.equal(parseCaseText("149 yo for lap chole").fields.ageBand, "≥65 years");
+  // Review (run 139): 121 to 149 are de-identified as over 89 before they are read; the finding's number is checked.
+  assert.equal(parseCaseText("130 yo for lap chole").fields.ageBand, undefined);
+  assert.equal(parseCaseText("121 year old for lap chole").fields.ageBand, undefined);
+  assert.equal(parseCaseText("120 yo for lap chole").fields.ageBand, "≥65 years");
+  assert.equal(parseCaseText("94 yo F for hip fracture").fields.ageBand, "≥65 years");
   assert.equal(parseCaseText("67 yo F cataract").fields.ageBand, "≥65 years");
   assert.equal(parseCaseText("2000 month old").fields.ageBand, undefined);
+  assert.equal(boardAge("OR 3 121 yo M lap chole"), null);
+  assert.ok(boardAge("OR 3 120 yo M lap chole"));
 });

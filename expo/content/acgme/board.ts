@@ -26,6 +26,7 @@ import {
   uniqueCaseId,
 } from "./caseModel";
 import { ageBandFromMonths } from "./migrate";
+import { MAX_AGE_YEARS } from "./parseCaseText";
 
 export type BoardLine = {
   label: string;
@@ -67,7 +68,7 @@ export function boardAge(
     const hit = re.exec(line);
     if (!hit) continue;
     const months = toMonths(Number(hit[1]));
-    if (months > 120 * 12) continue;
+    if (months > MAX_AGE_YEARS * 12) continue;
     return { months, text: hit[0] };
   }
   return null;

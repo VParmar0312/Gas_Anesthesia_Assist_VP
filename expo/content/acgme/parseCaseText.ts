@@ -93,8 +93,16 @@ export function wordsToNumber(raw: string): number | undefined {
   return undefined;
 }
 
-/** S-063: an age of this many years or more is not read as an age (the de-identifier treats 90 to 149 as real ages). */
-export const MAX_AGE_YEARS = 150;
+/**
+ * S-063: an age over this many years is not read as an age (a typo, or not a patient); no band is guessed. The same
+ * limit as the board reader (content/acgme/board.ts boardAge), so a pasted board and a typed note agree.
+ */
+export const MAX_AGE_YEARS = 120;
+
+/** True when a stated age is past MAX_AGE_YEARS. */
+export function implausibleAge(years: number): boolean {
+  return years > MAX_AGE_YEARS;
+}
 
 /** ACGME age band from an age in years (fractions allowed). */
 export function ageBandFromYears(years: number): AgeBand {
@@ -370,7 +378,15 @@ export function parseCaseText(
   }
 
   // Age band. An age over 89 has already become "[AGE>89]" (Safe Harbor), which is still ≥65.
-  if (/\[AGE>89\]/.test(clean)) {
+  // Review (run 139): an age of 121 to 149 is de-identified as over 89 before it is read, so the finding's own number is
+  // checked against the same limit; past it, no band.
+  const over89 = findings.filter((f) => f.type === "AGE>89");
+  const tooOld = over89.some((f) =>
+    implausibleAge(Number(f.text.match(/\d{2,3}/)?.[0] ?? 0)),
+  );
+  if (tooOld) {
+    // No age band.
+  } else if (/\[AGE>89\]/.test(clean)) {
     fields.ageBand = "≥65 years";
     evidence.ageBand = "age over 89";
   } else if (/\b(?:newborn|neonate|neonatal)\b/i.test(clean)) {
@@ -381,9 +397,9 @@ export function parseCaseText(
       const m = re.exec(clean);
       const n = m ? wordsToNumber(m[1]) : undefined;
       if (m && n !== undefined && !Number.isNaN(n)) {
-        // S-063: an age past the de-identifier's range for a real age (90 to 149, utils/deidentify.ts) is a typo or
-        // not a patient; no band is guessed, the same way an ASA of 7 or a weight of 900 kg is refused.
-        if (toYears(n) >= MAX_AGE_YEARS) break;
+        // S-063: an age past MAX_AGE_YEARS is a typo or not a patient; no band is guessed, the same way an ASA of 7 or
+        // a weight of 900 kg is refused.
+        if (implausibleAge(toYears(n))) break;
         fields.ageBand = ageBandFromYears(toYears(n));
         evidence.ageBand = m[0];
         break;
