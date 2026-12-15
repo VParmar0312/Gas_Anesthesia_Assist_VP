@@ -12,6 +12,36 @@ release (L-27).
 - AI suggestions are on in this build (D-57). The first time you paste or dictate a plan, Gas shows what is sent and
   asks once ("Allow suggestions").
 
+## Step 0. Turn on a custom email sender (Supabase dashboard, 10 minutes; GAS2-SMTP-1)
+
+Supabase only lets you edit the email templates once a custom SMTP sender is set (dashboard message "Set up custom
+SMTP to edit templates", seen 15 Dec 2026). The quickest sender is the support Gmail address (D-69) with a Google app
+password. It also lifts Step 2's limit of delivering only to members of your Supabase organization.
+
+1. **Google side** (signed in as apeironresearch01@gmail.com): myaccount.google.com → **Security** → turn on
+   **2-Step Verification** if it is off. Then search the account settings for **App passwords**, create one named
+   `Supabase gas-dev`, and copy the 16 letters it shows. Do not paste it into a chat or a file in the repository.
+2. **Supabase side:** supabase.com/dashboard → **gas-dev** → **Authentication** → **Emails** → **SMTP Settings**
+   (or the "Set up SMTP" button on the template page) → **Enable custom SMTP**, then:
+
+   | Field | Value |
+   |---|---|
+   | Sender email | apeironresearch01@gmail.com |
+   | Sender name | Gas |
+   | Host | smtp.gmail.com |
+   | Port | 465 |
+   | Username | apeironresearch01@gmail.com |
+   | Password | the 16-letter app password |
+
+   Save. The password stays in Supabase; nothing in the repository changes.
+3. Check **Authentication → Rate Limits**: after a custom sender is set, Supabase applies its own hourly email limit
+   there; raise it if testers hit it (a few dozen an hour is plenty for the peer test).
+4. Go on to Step 1. Once the sender is saved, a session can also write the two templates for you through the Supabase
+   management API with the access token saved in the cloud environment; ask for it if you prefer that to Step 1.
+
+Later (C-32): a sender on your own domain (for example Resend) delivers better than Gmail and keeps the personal
+inbox out of it. Gmail is enough for close-peer testing.
+
 ## Step 1. Make the sign-in email carry a code (Supabase dashboard, 3 minutes)
 
 1. Open supabase.com/dashboard and choose the **gas-dev** project (not gas-prod).
@@ -35,7 +65,7 @@ Supabase's documentation (Passwordless email logins, read 9 Dec 2026): to send a
 
 ## Step 2. Use an address the default email sender will deliver to
 
-Until a custom email sender is set up (C-32), Supabase's built-in sender only delivers to addresses that are members
+Skip this step once Step 0 is done. Until a custom email sender is set up, Supabase's built-in sender only delivers to addresses that are members
 of your Supabase organization, and about 2 emails an hour. Sign in with the email you use for Supabase. If the code
 does not arrive, check spam, wait a few minutes, and do not tap Send again more than twice in an hour.
 

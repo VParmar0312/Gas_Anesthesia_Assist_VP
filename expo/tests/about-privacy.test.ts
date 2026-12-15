@@ -23,3 +23,12 @@ test("C-19a: the About privacy text names the calendar link and the ACGME tab, n
     /Without an account, the phone reaches only the source links you open, your calendar link if you connect one, and the ACGME site in the ACGME tab\./,
   );
 });
+
+test("B-23 / D-69: the support page gives the contact address, the in-app deletion path and the privacy link", () => {
+  const page = readFileSync(join(__dirname, "..", "..", "docs", "support.html"), "utf8");
+  assert.match(page, /mailto:apeironresearch01@gmail\.com/);
+  assert.match(page, /Preferences, Account, Delete account/);
+  assert.match(page, /href="privacy-policy\.html"/);
+  // The deletion words match what the app says the server keeps (content/account.ts DELETE_ACCOUNT.deletes).
+  assert.match(page, /no link to any account/);
+});

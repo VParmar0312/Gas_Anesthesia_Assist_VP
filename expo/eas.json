@@ -35,15 +35,30 @@
       "distribution": "internal",
       "channel": "preview"
     },
+    "testflight": {
+      "extends": "base",
+      "distribution": "store",
+      "autoIncrement": true,
+      "channel": "testflight"
+    },
     "production": {
       "extends": "base",
       "distribution": "store",
       "autoIncrement": true,
-      "channel": "production"
+      "channel": "production",
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "https://jglsmskaeioeqpwlpmmf.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_TtsgKGsyKUDbOX_mZCQZUA_LJx9yWH6"
+      }
     }
   },
   "submit": {
     "production": {
+      "ios": {
+        "ascAppId": "6759681611"
+      }
+    },
+    "testflight": {
       "ios": {
         "ascAppId": "6759681611"
       }

@@ -90,11 +90,16 @@ test("C-28: the disclosure names the processor and says the usage record is kept
   for (const f of AI_FEATURES.filter((x) => x.id !== "literature")) {
     assert.match(f.to, /Anthropic/, f.id);
     assert.match(f.to, /under your account/, f.id);
-    assert.ok(f.version >= 3, `${f.id}: reworded, so consent is asked again`);
+    // D-70: the C-28 wording is a clarification without a re-ask, so the version stays 2.
+    assert.equal(f.version, 2, `${f.id}: D-70 keeps consent version 2`);
   }
-  // Consent to the wording before C-28 no longer counts.
+  // Consent given before the clarification still counts (D-70); consent to version 1 still does not.
   assert.equal(
     canSend("plan", [{ feature: "plan", version: 2, grantedAt: "2026-12-09T00:00:00Z" }]),
+    true,
+  );
+  assert.equal(
+    canSend("plan", [{ feature: "plan", version: 1, grantedAt: "2026-12-05T00:00:00Z" }]),
     false,
   );
 });

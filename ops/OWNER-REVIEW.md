@@ -14,54 +14,21 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ---
 
+**Answered 15 Dec 2026 (run 139), moved to `ops/DECISIONS.md` D-66 to D-84:** GAS2-S041-1, GAS2-S008-1, GAS2-FB-1, GAS2-S020-1, GAS2-CAL-3, GAS2-AI-1, GAS2-DICT-1, GAS2-FILE-1, GAS2-PROD-1, GAS2-ZDR-1, GAS2-C31-1, GAS2-C14-1, GAS2-C08-1, GAS2-C08A-1, GAS2-C19-1, GAS2-C28-1, GAS2-CL-1, GAS2-ICON-3, GAS2-S004-2, GAS2-S005-1. Open: GAS2-34 (sign-in email: Supabase now requires custom SMTP to edit templates; see the SMTP item below), GAS2-S007-1 (clarification asked), D-31 (after V2 is complete, D-73).
+
+**GAS2-SMTP-1: custom SMTP for gas-dev so the sign-in email can carry a code (GAS2-34, C-32).** Supabase no longer lets a project edit email templates without custom SMTP. Steps in `ops/guides/SIGN-IN-SETUP.md` (Step 0). Default: Gmail SMTP from the support address with an app password now; a domain sender (Resend) before outside testers.
+
+**GAS2-PROD-2: set up gas-prod before any production build (L-27).** `expo/eas.json`'s production profile now points at gas-prod (D-68), but gas-prod has none of Gas's migrations, functions or Anthropic key yet, so a production build would fail sign-in and suggestions. TestFlight testing uses the new `testflight` profile on gas-dev and is not affected. Choices: (a) a session applies the 8 migrations and deploys case-build and delete-account to gas-prod with the saved access token, and you add gas-prod's Anthropic key as an Edge Function secret in the dashboard; (b) you do it all by hand. Recommended: (a), just before the App Store submission. Default if nothing is decided: nothing is done to gas-prod, and only `testflight` builds are made.
+
 ## S-041 • Populated OR tab • 15 December 2026 UTC
 
-**GAS2-S041-1: the OR tab's 10-control budget with a case open.** Where: `scripts/surface-budget.js` (`/or`: 10
-controls, 30 words), `expo/app/(tabs)/or/index.tsx`, row S-041. Measured at 375×667 on the seeded Lap chole case after
-commit 2eba6db: 18 controls, 34 words, 1 primary (was 21, 36, 1). The tab bar (5), the Preferences button and the seven
-crisis chips are 13 controls before any case content, and every chip must stay one tap from the tab (IA §4, D-12,
-flow-audit). Choices: (a) keep all seven chips, keep the budget report-only and record the miss (default); (b) one
-"Crisis" button in the header of every screen opening the protocol list (still two taps from anywhere, but it adds a
-control to every other screen and takes the chips off the OR tab); (c) a single sideways-scrolling chip line (about four
-chips in view, the rest one swipe away). If nothing is decided: (a), and S-041 stays blocked with the numbers above.
 
 
 ## Run 139 • Library page layout (S-008) • 14 December 2026 UTC
 
-**GAS2-S008-1: the "first content at most 160 px" target in packet 008.** Where: `ops/v3/fable/BUILD-PACKETS/008-library-three-tier.md`,
-acceptance item 1. On a 375×667 screen the page title starts at 84 px; a one-line title, its alias line and the class
-badge end at about 214 px on a drug page, and a two-line title with its summary ends at about 212 px on a block page,
-so no content below them can start at 160 px. Measured now: drug Dosing panel 326 → 231 px; Pecs/serratus first
-photo 608 → 358 px (Images panel at 230 px). Choices: (a) read the target as "first content directly under the
-title block" and keep the measured numbers (default); (b) move the alias and class badge into the title row and
-shorten long titles, which changes every Library header; (c) a smaller title size on Library pages. If nothing is
-decided: (a), and S-008 stays open on this one item with the numbers above.
 
-**GAS2-FB-1: which builds show the Feedback header item (S-010).** Where: `ops/v3/fable/BUILD-PACKETS/010-welcome-and-onboarding.md`
-("a header item on TestFlight builds"); `expo/content/feedback.ts` feedbackInHeader. A TestFlight install and an App Store
-install are the same production binary, and Gas has no direct dependency that can tell them apart (expo-application is
-only pulled in by expo-notifications; adding it directly is a new dependency and needs a new build). Choices: (a) the
-header item on development and preview builds only; TestFlight testers on a production build use the Preferences row
-(default, built); (b) add a store-distribution build profile for TestFlight rounds in `expo/eas.json` (for example "testflight") and show
-the item for it too (an eas.json change and a new build); (c) add
-expo-application as a direct dependency and show the item when the store environment reports "sandbox" (new build).
-If nothing is decided: (a).
 
-**GAS2-S020-1: S-020 (surface budgets as a release check) against D-61.** Where: ledger row S-020;
-`scripts/surface-budget.js`. D-61 keeps the tab-root budgets report-only; S-020 asks for every tab root and the case page
-to be enforced, with the script exiting 0. Over now (controls above the fold, tab bar counted): Today 12/7, Plan 12/7,
-Log 11/7, OR 21/10, Library 18/8, case page 13/7. Choices: (a) S-020 enforces the screens already within budget and
-each tab root joins ENFORCED only when its own redesign brings it under, with D-61 standing (default); (b) redesign
-every tab root now to fit, which removes controls from each first screen; (c) close S-020 as replaced by D-61. If
-nothing is decided: (a), and S-020 stays blocked.
 
-**GAS2-CAL-3: attending names from the calendar (K-35).** Where: `ops/v3/fable/BUILD-PACKETS/027-calendar-feed.md` §4
-("staff names from the day's shifts are offered as attending suggestions"); `expo/content/schedule.ts` (K-33 guard). The
-privacy guard removes every name the on-device de-identifier finds in a shift's title before anything is kept, because
-it cannot tell an attending's name from a patient's. Suggesting attendings from the calendar would mean keeping those
-names. Choices: (a) no attending suggestions from the calendar; names stay removed (default, built); (b) keep a name
-only when it matches an attending the resident has already logged, and offer it as a suggestion, never filled in;
-(c) keep names from the calendar as suggestions. If nothing is decided: (a), and K-35 stays open on this one item.
 
 ## Run 137 • Walk-through feedback on the build from main • 13 December 2026 UTC
 
@@ -79,95 +46,23 @@ form and the request was declined, so nothing on gas-dev changed. Choices: (a) t
 (default); (b) save a Supabase personal access token for api.supabase.com in the environment's settings and ask a
 session to apply the same template text through the API.
 
-**GAS2-AI-1: three levels of suggestions (Quick on Haiku, Thorough on Sonnet, Deep on Opus).** Where:
-`ops/v3/PLAN-INBOX/2026-12-13-claude-ai-levels.md`. Choices: (a) Quick in 2.x after sign-in works, Thorough and Deep
-in 3.0-1, all inside the $15 monthly allowance with Deep counting more (default); (b) all three in 3.0-1; (c) Quick now
-in 2.0. If nothing is decided: (a).
 
-**GAS2-DICT-1: a microphone button that records the whole plan, then transcribes and builds the case.** Where: row
-W-08a (now 3.0-1). It needs a native speech module (a new dependency and an `app.json` permission, so a new build and
-your approval). Choices: (a) keep it in 3.0-1; until then the keyboard's microphone fills the dictation box (default);
-(b) bring it into 2.0 with `expo-speech-recognition` on the device (no audio leaves the phone), about one session plus
-a build. If nothing is decided: (a).
 
-**GAS2-FILE-1: filing a backlog in one or two taps.** Where: row S-058, walk-through in
-`ops/guides/ACGME-FILING-WALKTHROUGH.md`. Today a batch is about 2 taps a case (Submit, Next). Choices: (a) keep one
-Submit per case, but after a confirmed case Gas opens and fills the next by itself, so it is 1 tap a case and each
-match card is still seen (default); (b) one review screen listing all ready cases' match cards and one **Submit all
-(n)** tap, which files them one after another and stops at the first that does not read back (fewest taps, but one tap
-submits several entries, a wider reading of D-13). If nothing is decided: (a). Either way it waits on D-31 (a
-resident's first fill on the live form).
 
 ## Run 136 • TestFlight feedback on 543a38f • 13 December 2026 UTC
 
 The installed build 543a38f is from run 121; the Face ID loop it shows was fixed in run 123 (B-14a). Build from current
 `main` (commands in `ops/guides/TESTFLIGHT-LOOP.md`) and check item 287. Roadmap answers: `ops/guides/V2-TO-V3.md`.
 
-**GAS2-PROD-1: production builds point at gas-dev.** Where: `expo/eas.json` (the `base` profile sets
-EXPO_PUBLIC_SUPABASE_URL and the publishable key for gas-dev; `production` extends it), row C-21. A store build made
-today would sign residents in to gas-dev and use its limits. Choices: (a) put gas-prod's URL and publishable key in the
-`production` profile before the first 2.0 store build (default; a session can do it once you paste the two public values
-or allow reading them); (b) keep one backend for the first release and say so in the privacy policy. If nothing is
-decided: (a) is a release blocker in row C-21; TestFlight preview builds stay on gas-dev.
 
-**GAS2-ZDR-1: has Anthropic confirmed zero data retention?** Where: `ops/audits/2026-12-11-privacy-inventory.md:22`
-says "confirmed by the owner"; row C-24 and D-56 say the request is still waiting. Choices: (a) not yet confirmed: the
-consent text's "Anthropic keeps no copy either (zero data retention)" must wait or be softened (default); (b) confirmed:
-record the date and reference in D-56. If nothing is decided: (a), and C-19 will not use the claim; row C-24a then softens the consent sentence (version bump).
 
-**GAS2-C31-1: the evaluation path on gas-dev after the next case-build deploy.** (Run 139, C-31a: evaluation calls now also hold against the shared daily ceiling; apply `20261215120000` and `20261215140000_ai_hold_eval.sql` before redeploying `case-build`, or evaluation calls get 503; residents are not affected. A full evaluation run now spends from the same $10 day as residents; raise `GAS_DAILY_CEILING_USD` on gas-dev if needed.) Where: row C-31 (commit after
-501ce77), supabase/functions/_shared/request.ts `callerKind`. The server now honours `x-gas-eval-token` only where
-`GAS_ALLOW_EVAL_TOKEN` is exactly `true`. Choices: (a) at the next gas-dev deploy, also set `GAS_ALLOW_EVAL_TOKEN=true`
-on gas-dev (never on gas-prod) so `npm run eval:ai` keeps working (default); (b) leave it unset and evaluate through a
-signed-in synthetic resident (metered). If nothing is decided: (a) is written in the deploy notes; until the redeploy,
-gas-dev still runs the old function (v7), which accepts the header without the switch. Residents are not affected.
 
-**GAS2-C14-1: deploy the request cap to gas-dev.** Where: row C-14,
-`supabase/migrations/20261215100000_ai_hold_request_cap.sql`, `supabase/functions/case-build/index.ts`. Steps, none
-done: apply the migration on gas-dev first, then redeploy `case-build` (JWT verification off; redeployed before the migration, every AI call fails closed with 503), optionally set the secret
-`GAS_DAILY_REQUEST_CAP`. Choices: (a) keep the cap at 60 calls per resident per UTC day (default; ADR-005 gives no
-number, 60 is a heavy month of cases); (b) name another number. If nothing is decided: (a), and the next session with
-the Supabase tools allowed on gas-dev applies it there only; gas-prod waits for your word. The old six-argument
-`ai_hold` stays until a later migration drops it.
 
-**GAS2-C08-1: deploy account deletion to gas-dev and try it once.** Where: row C-08, `supabase/functions/delete-account/`,
-`supabase/README.md` "Account deletion (C-08)". Steps, none done: apply `supabase/migrations/20261215120000_ai_usage_kept_on_account_delete.sql` (C-08b: usage rows
-are kept with no account link, so deleting and signing up again cannot reset the shared daily ceiling); deploy
-`delete-account` to gas-dev with JWT verification off (no secrets of its own); delete a throwaway synthetic account from
-the app and check that the user and its `profiles` row are gone and its `ai_usage` rows remain with a null user id; gas-prod only with the 2.0 release, before App Review. Choices: (a) deploy
-to gas-dev now and check on the next TestFlight build (default); (b) wait for the 2.0 release candidate. If nothing is
-decided: (a); until then the app shows "Account deletion is not available on the server yet" and changes nothing.
 
-**GAS2-C08A-1: should a deleted account's spending follow the same email if it signs up again?** Where: row C-08a.
-After deletion and a new sign-up with the same email, the monthly ceiling and the 60-calls-a-day cap start from zero; the
-shared $10 daily ceiling still applies. Choices: (a) accept it; the shared daily ceiling is the real limit and a new
-address defeats any per-email link anyway (default); (b) keep a keyed hash of the email with this month's spend until the
-month ends (personal data: privacy policy and deletion wording change, a new server secret). If nothing is decided: (a).
 
-**GAS2-C19-1: review the 2.0 privacy policy draft; choose the contact and support page.** Where: rows C-19, B-23;
-`ops/drafts/privacy-policy-2.0.html` (open in a browser), its evidence table `ops/drafts/privacy-policy-2.0-sources.md`
-(9 claims the repository cannot prove, e.g. Supabase IP logging, the sign-in mail provider, the v1 contact link still
-working) and `ops/drafts/app-privacy-label-2.0.md`. `docs/privacy-policy.html` is unchanged: it serves the live v1 app.
-Choices: (a) keep the v1 contact link, list the AI text on the label as "Other User Content, not linked, App
-Functionality", and publish the draft on 2.0 release day after GAS2-C08-1 (default); (b) give an email address or the
-Gas repository's issues page as contact. There is no support page in `docs/`: name the support URL App Store Connect
-should use, or a session drafts `docs/support.html` with the chosen contact. If nothing is decided: (a), and B-23 stays
-blocked.
 
-**GAS2-C28-1: residents are asked once more before AI suggestions (consent version 3).** Where: row C-28,
-expo/content/aiConsent.ts. The consent said the server keeps "only the request time, model, size and cost"; each
-usage row also stores the account id (for the monthly limit), so the sentence now says so, and the version moved 2 → 3,
-which asks TestFlight testers who already agreed to agree again. Choices: (a) keep the re-ask (default; the old text
-was not accurate); (b) ask to treat it as a clarification without a re-ask. If nothing is decided: (a).
 
-**GAS2-CL-1: where do "checklists you own" go?** Where: packet 029, rows S-046 to S-048, K-44. Choices: (a) the core
-(create, edit, reorder, collapse, versions, edit on the case) in 2.0, suggestions from the attending card in 2.x
-(default); (b) all of it in 2.x, shipping 2.0 about 2 sessions sooner. If nothing is decided: (a).
 
-**GAS2-ICON-3: when can residents choose the app icon?** Where: row K-43. It needs a native module and an `app.json`
-change, so a new build. Choices: (a) 2.x, after 2.0 ships with the new default icon (default); (b) in 2.0, which adds a
-native change and App Review surface to the first release; (c) 3.0-1 with the other native additions. If nothing is
-decided: (a).
 
 **GAS2-S007-1: a tally of cases that differ in age band or ASA.** Where: packet 007 (Repeat last × N), row S-007.
 06-FEATURES F16 asks Gas to ask per case when a field varies ("same for all?"). Now the tally copies the last case
@@ -187,15 +82,7 @@ See [measurements](audits/run-134.md). A new signed TestFlight batch is worthwhi
 [284–286](TESTFLIGHT-REVIEW.md), plus skipped 246–283. Default is to keep device evidence
 open pending the owner’s build. Use synthetic cases for interruptions and test data.
 
-**GAS2-S004-2.** The SE budget allows seven controls. Back, Crisis, three stage choices and a pinned
-action leave one slot for tools and the checklist together. Keep the existing ranked tools directly
-accessible and report any overage (default), or group them under one Tools button and accept the extra
-tap. No budget has been raised. See S-004 and the run 134 measurements.
 
-**GAS2-S005-1.** The design (§5.5) asks residents to tap Done after selecting one or more
-anesthesia types. On a case with four questions, that makes seven taps. The target is six.
-Keep explicit Done and record the miss (default), or approve a separate single-technique
-shortcut alongside the multi-select flow. First-use site and attending still require entry.
 
 Also: packet 016 (dose arithmetic for this patient) needs a clinician to review its weight-basis table before its
 flag is turned on; one supervised filing on the real ACGME site is still the main thing only you can arrange.

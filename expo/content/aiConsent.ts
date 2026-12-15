@@ -37,7 +37,8 @@ export const PROVIDER_FACTS = {
 };
 
 // C-28: the server's ai_usage row carries the account id (supabase/migrations/20261209190000_profiles_ai_usage.sql), so the
-// disclosure says so; version 3 of each feature that uses this text asks again. C-08: when the account is deleted the row
+// disclosure says so. D-70 (owner, 15 Dec 2026): this is a clarification for close-peer testers, not a re-ask, so the version
+// stays 2. C-08: when the account is deleted the row
 // stays without the account id (20261215120000_ai_usage_kept_on_account_delete.sql); the delete step says so
 // (content/account.ts DELETE_ACCOUNT.deletes), so this text and its version are unchanged.
 const SERVER =
@@ -51,7 +52,7 @@ export const AI_FEATURES: AiFeature[] = [
       "The plan text after the identifier check, as you accepted it on the review screen. Never the original text, your name or any record number.",
     to: `${SERVER} Claude fills the case-log fields, the checklist and the questions for anything missing.`,
     kept: "The filled fields stay on this phone until you log the case.",
-    version: 3,
+    version: 2,
     live: true,
     rows: ["E-06b", "E-12", "E-13"],
   },
@@ -62,7 +63,7 @@ export const AI_FEATURES: AiFeature[] = [
       "The transcript of what you dictated, after the identifier check and your review. The audio is transcribed on this phone and never sent.",
     to: `${SERVER} Claude turns the transcript into a structured plan.`,
     kept: "The structured plan stays on this phone.",
-    version: 3,
+    version: 2,
     live: true,
     rows: ["E-06a"],
   },
@@ -73,7 +74,7 @@ export const AI_FEATURES: AiFeature[] = [
       "The attending's name you chose and the preference wording from your plan, after the identifier check.",
     to: `${SERVER} Claude suggests changes to that attending's preference page; you confirm before anything is shared.`,
     kept: "Only the preferences you confirm are kept, on this phone and in your program's shared copy.",
-    version: 3,
+    version: 2,
     live: false,
     rows: ["F-09a"],
   },

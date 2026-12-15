@@ -58,10 +58,11 @@ test("S-010: Preferences has the feedback row", () => {
   assert.match(read("app", "(tabs)", "today", "about.tsx"), /<Feedback from=\{from\} \/>/);
 });
 
-test("S-010: the header Feedback item shows on development and preview builds only, never on web or production", () => {
+test("S-010: the header Feedback item shows on development, preview and testflight builds only, never on web or production", () => {
   assert.equal(feedbackInHeader({ platform: "ios", profile: "development" }), true);
   assert.equal(feedbackInHeader({ platform: "ios", profile: "preview" }), true);
-  // TestFlight and the App Store share the production binary (OWNER-REVIEW GAS2-FB-1).
+  // D-80: testers install the testflight profile's store build; the App Store build stays production.
+  assert.equal(feedbackInHeader({ platform: "ios", profile: "testflight" }), true);
   assert.equal(feedbackInHeader({ platform: "ios", profile: "production" }), false);
   assert.equal(feedbackInHeader({ platform: "ios", profile: "" }), false);
   assert.equal(feedbackInHeader({ platform: "web", profile: "preview" }), false);

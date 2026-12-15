@@ -46,3 +46,34 @@ test("no native project folder is committed (continuous native generation)", () 
 test("submission targets the App Store record (App Store ID 6759681611) without asking (B-03f)", () => {
   assert.equal(easJson.submit.production.ios.ascAppId, "6759681611");
 });
+
+test("D-68: production builds point at gas-prod; every other profile stays on gas-dev", () => {
+  const prodUrl = "https://jglsmskaeioeqpwlpmmf.supabase.co";
+  const devUrl = "https://ahcrfvhhxblbvpfqkjov.supabase.co";
+  const envOf = (name: string): Record<string, string> => {
+    const p = easJson.build[name];
+    const parent = p.extends ? envOf(p.extends) : {};
+    return { ...parent, ...(p.env ?? {}) };
+  };
+  assert.equal(envOf("production").EXPO_PUBLIC_SUPABASE_URL, prodUrl);
+  assert.match(envOf("production").EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY, /^sb_publishable_/);
+  for (const name of ["development", "simulator", "preview", "testflight"]) {
+    assert.equal(envOf(name).EXPO_PUBLIC_SUPABASE_URL, devUrl, `${name} must use gas-dev`);
+    assert.notEqual(
+      envOf(name).EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+      envOf("production").EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+    );
+  }
+  // Only publishable keys belong in eas.json: never a secret or service-role key.
+  assert.doesNotMatch(readFileSync(join(root, "eas.json"), "utf8"), /sb_secret_|service_role/);
+});
+
+test("D-80: the testflight profile is a store build on its own update channel, submitted to the same App Store record", () => {
+  const tf = easJson.build.testflight;
+  assert.equal(tf.distribution, "store");
+  assert.equal(tf.autoIncrement, true);
+  for (const other of ["production", "preview", "development"]) {
+    assert.notEqual(tf.channel, easJson.build[other].channel);
+  }
+  assert.equal(easJson.submit.testflight.ios.ascAppId, "6759681611");
+});
