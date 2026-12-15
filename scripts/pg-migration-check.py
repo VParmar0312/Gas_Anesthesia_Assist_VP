@@ -16,10 +16,11 @@ Checks, all with synthetic ids:
   6. C-14: the request-cap ai_hold lets ten concurrent calls pass only up to the cap, counts per resident and per UTC
      day, and is closed to residents and anon.
   7. C-08: deleting an account removes its profile but keeps its ai_usage rows with user_id null; they still count
-     toward the all-accounts daily ceiling (ai_day_spend_all and both ai_hold overloads), and no resident can read them.
+     toward the all-accounts daily ceiling (ai_day_spend_all and ai_hold), and no resident can read them.
   8. C-31a: evaluation holds (ai_hold_eval) write rows with user_id null that count toward the all-accounts daily
      ceiling; ten concurrent ones never pass it; a resident's hold sees them; they are refused at the ceiling; the
      server can settle them; anon and residents cannot run ai_hold_eval; ai_hold still refuses a null user.
+  9. C-14a: only the seven-argument (request-capped) ai_hold exists; a six-argument call fails.
 """
 import os
 import shutil
@@ -98,7 +99,7 @@ def main() -> int:
         # 1. Monthly ceiling: $14.80 already spent; each hold is $0.05 against $15, so exactly 4 fit.
         psql(f"insert into public.ai_usage (user_id, task, model, cost_usd) values ('{USER_A}', 'seed', 'm', 14.80);")
         hold_a = (f"begin; set local role service_role; "
-                  f"select allowed from public.ai_hold('{USER_A}', 'case-build', 'm', 0.05, 15, 1000); "
+                  f"select allowed from public.ai_hold('{USER_A}', 'case-build', 'm', 0.05, 15, 1000, 1000); "
                   f"select pg_sleep(0.3); commit;")
         with ThreadPoolExecutor(max_workers=10) as ex:
             outs = list(ex.map(lambda _: psql(hold_a).stdout, range(10)))
@@ -109,7 +110,7 @@ def main() -> int:
 
         # 2. Daily ceiling across accounts: today's total is now $15.00; a $15.10 ceiling leaves room for 2 holds.
         hold_b = (f"begin; set local role service_role; "
-                  f"select allowed from public.ai_hold('{USER_B}', 'case-build', 'm', 0.05, 15, 15.10); "
+                  f"select allowed from public.ai_hold('{USER_B}', 'case-build', 'm', 0.05, 15, 15.10, 1000); "
                   f"select pg_sleep(0.3); commit;")
         with ThreadPoolExecutor(max_workers=10) as ex:
             outs = list(ex.map(lambda _: psql(hold_b).stdout, range(10)))
@@ -117,12 +118,12 @@ def main() -> int:
         day = psql("select sum(cost_usd) from public.ai_usage;").stdout.strip()
         expect("2. ten concurrent holds against the daily ceiling: 2 allowed, day total $15.10", allowed == 2 and
                float(day) <= 15.10 + 1e-9, f"{allowed} allowed, day ${day}")
-        scope = psql(f"set role service_role; select scope from public.ai_hold('{USER_B}', 'x', 'm', 0.05, 15, 15.10);")
+        scope = psql(f"set role service_role; select scope from public.ai_hold('{USER_B}', 'x', 'm', 0.05, 15, 15.10, 1000);")
         expect("2b. the refusal names the day", scope.stdout.strip().splitlines()[-1] == "day", scope.stdout.strip())
 
         # 3. Residents and anon cannot hold, read the day total, or write ai_usage.
         for role in ("authenticated", "anon"):
-            for sql in (f"select * from public.ai_hold('{USER_A}', 'x', 'm', 0, 15, 15)",
+            for sql in (f"select * from public.ai_hold('{USER_A}', 'x', 'm', 0, 15, 15, 60)",
                         "select public.ai_day_spend_all()",
                         f"insert into public.ai_usage (user_id, task, model, cost_usd) values ('{USER_A}', 'x', 'm', 0)",
                         "update public.ai_usage set cost_usd = 0"):
@@ -204,8 +205,7 @@ def main() -> int:
         expect("7b. ai_day_spend_all still counts them", float(after) == float(before), f"before {before}, after {after}")
         # A ceiling that fits one more $0.01 call only if the kept $0.75 were left out of the day sum.
         ceiling = float(before) - 0.75 + 0.015
-        for name, call in (("seven-argument", f"public.ai_hold('{USER_D}', 'x', 'm', 0.01, 1000, {ceiling}, 1000)"),
-                           ("six-argument", f"public.ai_hold('{USER_D}', 'x', 'm', 0.01, 1000, {ceiling})")):
+        for name, call in (("seven-argument", f"public.ai_hold('{USER_D}', 'x', 'm', 0.01, 1000, {ceiling}, 1000)"),):
             # Rolled back, so a hold one version lets through cannot change what the other version sees.
             r = psql(f"begin; set local role service_role; select allowed, scope from {call}; rollback;")
             expect(f"7c. {name} ai_hold counts them toward the day ceiling", r.stdout.strip().splitlines()[-1] == "f|day",
@@ -247,8 +247,7 @@ def main() -> int:
         # evaluation rows were left out of the day sum.
         psql(f"insert into auth.users values ('{USER_F}');")
         resident = round(day + 0.015, 6)
-        for name, call in (("seven-argument", f"public.ai_hold('{USER_F}', 'x', 'm', 0.01, 1000, {resident}, 1000)"),
-                           ("six-argument", f"public.ai_hold('{USER_F}', 'x', 'm', 0.01, 1000, {resident})")):
+        for name, call in (("seven-argument", f"public.ai_hold('{USER_F}', 'x', 'm', 0.01, 1000, {resident}, 1000)"),):
             r = psql(f"begin; set local role service_role; select allowed, scope from {call}; rollback;")
             expect(f"8d. {name} ai_hold counts the evaluation holds toward the day ceiling",
                    r.stdout.strip().splitlines()[-1] == "f|day", r.stdout.strip())
@@ -269,11 +268,19 @@ def main() -> int:
         r = psql("set role service_role; select * from public.ai_hold_eval(null, 'm', 0.01, 1000);", check=False)
         expect("8h. a missing task is refused as a bad argument", r.returncode != 0 and "bad arguments" in r.stderr,
                r.stderr.strip()[:80])
-        for name, call in (("seven-argument", "public.ai_hold(null, 'x', 'm', 0.01, 1000, 1000, 60)"),
-                           ("six-argument", "public.ai_hold(null, 'x', 'm', 0.01, 1000, 1000)")):
+        for name, call in (("seven-argument", "public.ai_hold(null, 'x', 'm', 0.01, 1000, 1000, 60)"),):
             r = psql(f"set role service_role; select * from {call};", check=False)
             expect(f"8i. {name} ai_hold still refuses a null user", r.returncode != 0 and "bad arguments" in r.stderr,
                    r.stderr.strip()[:80])
+        # 9. C-14a: the six-argument ai_hold (no request cap) is gone; only the capped overload can be called.
+        r = psql("select string_agg(pg_get_function_identity_arguments(oid), ' / ') from pg_proc "
+                 "where proname = 'ai_hold' and pronamespace = 'public'::regnamespace;")
+        expect("9. only the seven-argument ai_hold exists", r.stdout.strip().splitlines()[-1].count("p_day_requests") == 1
+               and " / " not in r.stdout, r.stdout.strip()[:160])
+        r = psql(f"set role service_role; select * from public.ai_hold('{USER_D}', 'x', 'm', 0.01, 1000, 1000);",
+                 check=False)
+        expect("9b. a six-argument call fails (no uncapped path)", r.returncode != 0 and "does not exist" in r.stderr,
+               r.stderr.strip()[:80])
     finally:
         run([f"{BIN}/pg_ctl", "-D", data, "-m", "immediate", "stop"])
         shutil.rmtree(tmp, ignore_errors=True)

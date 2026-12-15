@@ -65,8 +65,10 @@ The installed build 543a38f is from run 121; the Face ID loop it shows was fixed
 
 
 **GAS2-S007-1: a tally of cases that differ in age band or ASA.** Where: packet 007 (Repeat last × N), row S-007.
-06-FEATURES F16 asks Gas to ask per case when a field varies ("same for all?"). Now the tally copies the last case
-whole, and a case that differs is edited afterwards. Choices: (a) keep the plain copy for 2.0 and add "same for all?"
+Plain version (asked 15 Dec): on Log, "Repeat last × N" saves N more cases that are copies of the last one, for days
+with many similar cases (for example 4 epidurals). Today every copy gets the same age band and ASA; if one patient was
+ASA 3 instead of 2, you fix that case afterwards. 06-FEATURES F16 suggested a step before saving that asks "Same age
+band and ASA for all?" and lets you set each case's values when they differ. Choices: (a) keep the plain copy for 2.0 and add "same for all?"
 in 2.x (default); (b) add the per-case question to the tally before 2.0 ships (about half a session). If nothing is
 decided: (a).
 
