@@ -455,14 +455,14 @@ test("E-23: save only reported version IDs and device time, keep earlier passes 
       at: now.toISOString(),
       model: "claude-haiku-5-5",
       prompt: "case-build-2026-12-09b",
-      rules: "rules-2026-12-15e",
+      rules: "rules-2026-12-15f",
     },
   ]);
   const bad = await call("not a model", "case-build-2026-12-09b extra text");
   const second = withBuild(first, bad, "plan", now, checklistFor, (id) => id);
   assert.deepEqual(second.builds?.[0], {
     at: now.toISOString(),
-    rules: "rules-2026-12-15e",
+    rules: "rules-2026-12-15f",
   });
   assert.deepEqual(second.builds?.[1], first.builds?.[0]);
   assert.ok(isGasCases([base, first, second]));

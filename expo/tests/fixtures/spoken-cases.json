@@ -34,7 +34,7 @@
     { "text": "Open AAA repair with epidural and general, 69 year old ASA 4", "anesthesia": ["General", "Epidural"], "ageBand": "≥65 years", "asa": 4, "emergency": false, "category": "Major vessel, open" },
     { "text": "Aortobifemoral bypass, general, 63 year old, ASA 3", "anesthesia": ["General"], "ageBand": "12 to <65 years", "asa": 3, "emergency": false, "category": "Major vessel, open" },
     { "text": "Six month old for pyloromyotomy, general, ASA 1", "anesthesia": ["General"], "ageBand": "3 months to <3 years", "asa": 1, "emergency": false, "category": null },
-    { "text": "Two week old for inguinal hernia, general with caudal, ASA 2", "anesthesia": ["General"], "ageBand": "<3 months", "asa": 2, "emergency": false, "category": null },
+    { "text": "Two week old for inguinal hernia, general with caudal, ASA 2", "anesthesia": ["General", "Epidural"], "ageBand": "<3 months", "asa": 2, "emergency": false, "category": null },
     { "text": "Newborn TEF repair, general, ASA 3", "anesthesia": ["General"], "ageBand": "<3 months", "asa": 3, "emergency": false, "category": null },
     { "text": "Four year old for tonsillectomy, mask induction then intubated, ASA 1", "anesthesia": ["General"], "ageBand": "3 to <12 years", "asa": 1, "emergency": false, "category": null },
     { "text": "Eighteen month old for ear tubes, general by mask, ASA 1", "anesthesia": ["General"], "ageBand": "3 months to <3 years", "asa": 1, "emergency": false, "category": null },

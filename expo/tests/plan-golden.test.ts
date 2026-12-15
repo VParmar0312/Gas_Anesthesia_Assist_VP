@@ -14,6 +14,10 @@
  * laparoscopic, robotic), then the longest term, then the first mention decide; "inguinal hernia" added as a pediatric
  * hernia alias. Setup 49 → 52. Also written after seeing this set, so setup needs fresh plans (row E-06f) to be
  * measured again.
+ *
+ * E-06g (rules-2026-12-15f): a caudal is read as Epidural (ops/ACGME-RULES.md §4 convention, D-52); anesthesia 49 → 51,
+ * floor raised. The remaining miss is ECT, which names no technique (by design). The two caudal plans were known
+ * before the rule, so anesthesia is tuned on this set too.
  */
 import { measuredRules } from "../content/ai/resultDetails";
 import { test } from "node:test";
@@ -95,7 +99,7 @@ test("E-09 rules baseline does not fall below the measured floors, and the repor
   const r = evaluatePlans(golden.cases, rulesExtractor);
   assert.equal(r.version, RULES_VERSION);
   const floors: Record<(typeof PLAN_FIELDS)[number], number> = {
-    anesthesia: 49,
+    anesthesia: 51,
     ageBand: 52,
     asa: 52,
     emergency: 52,

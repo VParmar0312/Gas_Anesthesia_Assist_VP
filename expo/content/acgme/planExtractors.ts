@@ -2,7 +2,7 @@
 import { Extractor } from "./planEval";
 import { parsePlanText } from "./parsePlan";
 
-export const RULES_VERSION = "rules-2026-12-15e";
+export const RULES_VERSION = "rules-2026-12-15f";
 
 export const rulesExtractor: Extractor = {
   name: "E-06 on-device rules",

@@ -4,6 +4,9 @@
  * 2026-12-03 (after the rules added that day): anesthesia 53/55, age band 55/55, ASA 55/55, emergency 55/55,
  * category 55/55. A change that lowers any of them fails here. The two anesthesia misses are deliberate: "CABG"
  * names no technique, and the parser does not infer general anesthesia from a procedure; the review card asks.
+ * E-06g (15 Dec 2026): "general with caudal" was labelled General only on 3 Dec, before the caudal convention was
+ * recorded (ops/ACGME-RULES.md §4, 9 Dec: a caudal is logged as Epidural); its label is now General and Epidural, and
+ * the parser reads it so: still 53/55.
  * The set was also used to tune the rules, so it is not a held-out measure (see ledger B-29i, E-07).
  */
 import { test } from "node:test";

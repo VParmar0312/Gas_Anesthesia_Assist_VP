@@ -134,3 +134,13 @@ test("S-027: a technique the plan only asks about, discusses, offers or question
   assert.deepEqual(parseCaseText("G1 at 5 cm asking for epidural").fields.anesthesia, ["Epidural"]);
   assert.deepEqual(parseCaseText("GA ETT extubate deep?").fields.anesthesia, ["General"]);
 });
+
+test("E-06g: a caudal is read as Epidural; the anatomical direction is not", () => {
+  // ops/ACGME-RULES.md §4: Gas logs a caudal as Epidural (Morgan & Mikhail 7e ch 45; ACGME names no caudal entry).
+  const a = (t: string) => [...(parseCaseText(t).fields.anesthesia ?? [])].sort();
+  assert.deepEqual(a("2 year old for inguinal hernia repair, LMA, caudal block, ASA 1"), ["Epidural", "General"]);
+  assert.deepEqual(a("11 year old for orchiopexy, GA with caudal, ASA 1"), ["Epidural", "General"]);
+  assert.deepEqual(a("caudal epidural catheter"), ["Epidural"]);
+  for (const t of ["Incision caudal to the umbilicus, GA ETT", "retract caudally, GA ETT", "caudal regression syndrome, GA LMA", "no caudal, GA LMA", "consider caudal, GA LMA"])
+    assert.deepEqual(a(t), ["General"], t);
+});

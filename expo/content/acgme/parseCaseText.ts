@@ -143,8 +143,11 @@ type Rule<T> = [RegExp, T];
 
 const CSE =
   /\b(?:cse|combined spinal(?:[- ]and)?[- ]epidural|spinal[- ]epidural|epidural[- ]spinal|(?:spinal and epidural|epidural and spinal|spinal epidural|epidural spinal)(?: combo| combination| combined)?)\b/gi;
+// E-06g: a caudal ("caudal block", "GA with caudal") is logged as Epidural, the convention in ops/ACGME-RULES.md §4
+// (an epidural injection through the sacral hiatus, Morgan & Mikhail 7e ch 45; ACGME names no caudal entry). The
+// anatomical direction ("caudal to the incision", "caudally", "caudal regression") is not a technique.
 const EPIDURAL =
-  /\b(?:(?:labou?r |lumbar |thoracic |caudal )?epidural|(?:labou?r|lab) epi)\b/gi;
+  /\b(?:(?:labou?r |lumbar |thoracic |caudal )?epidural|(?:labou?r|lab) epi|caudal(?! (?:to|of|regression|displacement|migration|retraction|end|aspect|portion|half|third|direction|edge|border|pole|extension|shift)\b)(?: (?:block|an(?:a)?esthe(?:sia|tic)|injection|catheter)s?)?)\b/gi;
 const SPINAL =
   /\b(?:spinal(?![- ](?:fusion|cord|stenosis|decompression|surgery|instrumentation|tumou?r|injury))|sab|subarachnoid block|intrathecal)\b/gi;
 const GENERAL =
