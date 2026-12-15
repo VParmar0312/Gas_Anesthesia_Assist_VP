@@ -6,7 +6,7 @@
  * as the case already holds it.
  */
 import type { CaseStage } from "../../components/flow/model";
-import { checklistProgress } from "../../content/caseSections";
+import { checklistProgress, nextAction } from "../../content/caseSections";
 import type { GasCase } from "../../content/caseWorkspace";
 import type { AcgmeCase } from "../../content/acgme/caseModel";
 import type { FilingState } from "../../content/acgme/filingStatus";
@@ -88,7 +88,7 @@ export function todayView({
   const byId = new Map(work.map((c) => [c.id, c]));
   const next: TodayCase[] = upcoming(work, today).map((u) => {
     const c = byId.get(u.id)!;
-    const progress = checklistProgress(c.checklist);
+    const action = nextAction(c.checklist);
     return {
       key: `case-${u.id}`,
       title: u.title,
@@ -98,7 +98,7 @@ export function todayView({
       total: u.total,
       stage: u.date === today ? "room" : u.done ? "preparing" : "planned",
       owed: [],
-      next: progress.next ? plainLine(progress.next.text) : undefined,
+      next: action ? plainLine(action.text) : undefined,
       href: `/case/${u.id}`,
     };
   });

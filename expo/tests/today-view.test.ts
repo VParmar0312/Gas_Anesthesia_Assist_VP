@@ -162,3 +162,19 @@ test("S-044: both Today stat cards open with a title in the same 13-pt bold styl
     "the label is never shown in the value style",
   );
 });
+
+test("S-045: the hero's Next line is the first thing to do, not a profile of the patient, and has two lines", async () => {
+  const { kindFor } = await import("../content/caseSections");
+  // Cataract surgery's first line describes the usual patient (know); the hero skips to the first item to do.
+  const c = mk("cataract extraction with lens implant", "2026-12-08", "k");
+  const first = c.checklist.find((i) => i.from === "setup")!;
+  assert.equal(kindFor(first), "know");
+  const v = todayView({ work: [c], log: [], today: TODAY, acgme: true });
+  assert.ok(v.hero?.next);
+  const shown = c.checklist.find((i) => plainLine(i.text) === v.hero!.next)!;
+  assert.equal(kindFor(shown), "do");
+  assert.notEqual(v.hero!.next, plainLine(first.text));
+  // Lap chole's first line is an action after its condition; the card gives it two lines so the action shows.
+  const card = readFileSync(join(__dirname, "../components/flow/CaseCard.tsx"), "utf8").replace(/\s+/g, " ");
+  assert.match(card, /numberOfLines=\{2\} style=\{\{ color: t\.muted, fontSize: 13, lineHeight: 19 \}\}> Next: \{next\}/);
+});

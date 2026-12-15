@@ -86,7 +86,8 @@ export function CaseCard({
             </Text>
           </View>
         ) : next && !compact ? (
-          <Text numberOfLines={1} style={{ color: t.muted, fontSize: 13, lineHeight: 19 }}>
+          // S-045: two lines, so an item that opens with its condition still shows the action after the colon.
+          <Text numberOfLines={2} style={{ color: t.muted, fontSize: 13, lineHeight: 19 }}>
             Next: {next}
           </Text>
         ) : null}

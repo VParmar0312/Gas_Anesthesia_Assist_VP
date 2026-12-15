@@ -233,6 +233,17 @@ export function checklistProgress<T extends Placeable & { done: boolean }>(
   };
 }
 
+/**
+ * S-045: the line Today's hero shows under "Next": the first unticked item that is something to do. An item that only
+ * says what to know (a patient profile, a monitoring list) is skipped; with no such item left, the first unticked one.
+ */
+export function nextAction<T extends Placeable & { done: boolean }>(
+  items: readonly T[],
+): T | undefined {
+  const open = items.filter((i) => hasCheckbox(i) && !i.done);
+  return open.find((i) => kindFor(i) === "do") ?? open[0];
+}
+
 export type Depth = "full" | "focused" | "minimal";
 export const DEPTHS: readonly Depth[] = ["full", "focused", "minimal"];
 export const DEPTH_LABEL: Record<Depth, string> = {
