@@ -40,7 +40,11 @@ server.listen(0, async () => {
     await tap("Save name");
     check("renamed", (await lists())[0].title === "Synthetic ortho list, Main OR");
     // Reorder an item and a phase with the buttons VoiceOver and the web use.
+    // S-046 review: an open item editor is tracked by position, so a Move elsewhere closes it (no text lands on the wrong item).
+    await tap("Edit: Suction on");
+    check("item editor open", (await page.getByLabel("Item text").count()) === 1);
     await tap("Move down: Tourniquet checked");
+    check("Move closed the item editor", (await page.getByLabel("Item text").count()) === 0);
     check("item moved down", JSON.stringify(texts((await lists())[0])[0]) === JSON.stringify(["Before", "Warmer on", "Tourniquet checked", "Suction on"]));
     await tap("Move phase up: After");
     check("phase moved up", (await lists())[0].phases.map((p) => p.phase).join() === "After,Before");

@@ -223,18 +223,24 @@ export default function MyChecklistScreen() {
                   title="Move phase up"
                   label={`Move phase up: ${ph.phase}`}
                   disabled={pi === 0}
-                  onPress={() =>
-                    void save((l) => movePhase(l, pi, -1, new Date()))
-                  }
+                  onPress={() => {
+                    // S-046 review: editors and add fields are tracked by position, so a move closes them.
+                    setItem(null);
+                    setDraft({});
+                    void save((l) => movePhase(l, pi, -1, new Date()));
+                  }}
                 />
                 <Button
                   subtle
                   title="Move phase down"
                   label={`Move phase down: ${ph.phase}`}
                   disabled={pi === list.phases.length - 1}
-                  onPress={() =>
-                    void save((l) => movePhase(l, pi, 1, new Date()))
-                  }
+                  onPress={() => {
+                    // S-046 review: editors and add fields are tracked by position, so a move closes them.
+                    setItem(null);
+                    setDraft({});
+                    void save((l) => movePhase(l, pi, 1, new Date()));
+                  }}
                 />
               </View>
             ) : null}
@@ -287,18 +293,20 @@ export default function MyChecklistScreen() {
                       title="Move up"
                       label={`Move up: ${it.text}`}
                       disabled={ii === 0}
-                      onPress={() =>
-                        void save((l) => moveItem(l, pi, ii, -1, new Date()))
-                      }
+                      onPress={() => {
+                        setItem(null);
+                        void save((l) => moveItem(l, pi, ii, -1, new Date()));
+                      }}
                     />
                     <Button
                       subtle
                       title="Move down"
                       label={`Move down: ${it.text}`}
                       disabled={ii === ph.items.length - 1}
-                      onPress={() =>
-                        void save((l) => moveItem(l, pi, ii, 1, new Date()))
-                      }
+                      onPress={() => {
+                        setItem(null);
+                        void save((l) => moveItem(l, pi, ii, 1, new Date()));
+                      }}
                     />
                     <Button
                       subtle
@@ -307,6 +315,8 @@ export default function MyChecklistScreen() {
                       label={`Remove: ${it.text}`}
                       onPress={() => {
                         setItem(null);
+                        // The last item's removal drops its phase, which moves the phases after it.
+                        if (ph.items.length === 1) setDraft({});
                         void save((l) => removeItem(l, pi, ii, new Date()));
                       }}
                     />

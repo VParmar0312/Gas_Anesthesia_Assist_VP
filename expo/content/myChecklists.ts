@@ -5,6 +5,7 @@
  */
 import { CaseChecklist } from "./caseChecklists";
 import { deidentify, Finding } from "../utils/deidentify";
+import { localDate } from "./serviceDay";
 
 export interface MyItem {
   text: string;
@@ -203,7 +204,8 @@ export function removeItem(
       .map((ph, pi) =>
         pi !== p ? ph : { ...ph, items: ph.items.filter((_, ii) => ii !== i) },
       )
-      .filter((ph) => ph.items.length > 0),
+      // Only the phase that lost its last item goes; an empty phase the resident just added stays (S-046 review).
+      .filter((ph, pi) => pi !== p || ph.items.length > 0),
     now,
   );
 }
@@ -412,7 +414,7 @@ export function restoreList(
 
 /**
  * "Last used on a case <date>" and how many cases used it: cases holding an item that came from this list
- * (`addMyChecklist` marks them `my:<id>`). The date is the case's date, else the day the case was made.
+ * (`addMyChecklist` marks them `my:<id>`). The date is the case's date, else the local day the case was made.
  */
 export function listUsage(
   id: string,
@@ -427,7 +429,8 @@ export function listUsage(
     c.checklist.some((i) => i.source === source),
   );
   const dates = used
-    .map((c) => c.draft?.date || c.createdAt.slice(0, 10))
+    // The phone's calendar day, not the UTC day: an evening case in the Americas is not shown as the next day.
+    .map((c) => c.draft?.date || localDate(new Date(c.createdAt)))
     .sort();
   return { count: used.length, last: dates[dates.length - 1] };
 }
