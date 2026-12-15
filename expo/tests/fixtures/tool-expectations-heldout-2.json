@@ -1,0 +1,17 @@
+{
+  "note": "S-030: twelve fresh synthetic cases for the tool row, labelled by one person before any scoring and before the S-030 rule change, committed on their own ahead of that change. Expectations name the tools a resident would want under the case header given the board line and plan text, using tool ids from the catalog. UI evaluation only, not a review of clinical appropriateness. Never tune against these labels. No patient data.",
+  "cases": [
+    { "board": "0745 Carotid endarterectomy GA", "plan": "71 yo M, 88 kg. HTN, CAD, snores.", "expect": ["cerebral-perfusion", "stop-bang", "rcri", "body"] },
+    { "board": "0800 Thyroidectomy GA", "plan": "44 yo F, 70 kg. Nonsmoker. Prior PONV.", "expect": ["apfel", "body"] },
+    { "board": "0900 Open AAA repair GA", "plan": "74 yo M, 92 kg. CAD, Cr 2.1. Thoracic epidural for postop analgesia.", "expect": ["rcri", "transfusion", "local-max", "body"] },
+    { "board": "1000 Craniotomy for tumor GA", "plan": "48 yo F, 62 kg.", "expect": ["cerebral-perfusion", "apfel", "body"] },
+    { "board": "1300 Radius ORIF supraclavicular block", "plan": "29 yo M, 75 kg.", "expect": ["local-max", "body"] },
+    { "board": "0700 Circumcision GA", "plan": "2 yo M, 12 kg. Caudal block after induction.", "expect": ["pediatric-setup", "local-max"] },
+    { "board": "1100 Hepatectomy GA", "plan": "58 yo M, 84 kg, HTN. Hgb 10.2.", "expect": ["transfusion", "stop-bang", "body"] },
+    { "board": "0830 Laparoscopic sleeve gastrectomy GA", "plan": "41 yo F, 138 kg, 165 cm. OSA on CPAP, HTN.", "expect": ["stop-bang", "apfel", "body"] },
+    { "board": "1500 Repeat cesarean section spinal", "plan": "34 yo F, 92 kg.", "expect": ["neuraxial-dose", "local-max", "apfel", "body"] },
+    { "board": "0730 Total hip arthroplasty GA", "plan": "63 yo F, 70 kg. Nonsmoker, Hx PONV. Fascia iliaca block preop.", "expect": ["apfel", "local-max", "body"] },
+    { "board": "1000 Burn excision and grafting GA", "plan": "35 yo M, 80 kg, 40% TBSA burn.", "expect": ["burns", "transfusion", "body"] },
+    { "board": "0900 Bronchoscopy GA", "plan": "70 yo M, 60 kg. COPD, smoker.", "expect": ["stop-bang", "body"] }
+  ]
+}
