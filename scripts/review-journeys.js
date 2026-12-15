@@ -3,7 +3,10 @@
  * Z-02: time the four journeys of ops/design/CASE-WORKSPACE.md §2 (Logger, Planner, Power user, Learner) on the web
  * export, offline, with synthetic text only (D-07). Feeds ops/review-pack/FLOWS.md and CASE-FLOW-TODAY.md.
  *
- *   node scripts/review-journeys.js expo/dist [--json out.json] [--only planner] [--dump]
+ *   node scripts/review-journeys.js expo/dist [--json out.json] [--only planner] [--dump] [--report-only]
+ *
+ * Exit code (S-029): 1 when any journey stops, naming the journey and the step in the last line; --report-only keeps
+ * the old behaviour (always 0) for the review pack, which records stops rather than failing on them.
  *
  * Each journey is a list of steps. `tap` counts one tap on the first visible control with that accessible name (or
  * text); `type` counts the characters typed; `go` and `wait` are not counted. Per journey it reports taps, characters,
@@ -21,6 +24,7 @@ const opt = (k, d) => {
   return i >= 0 ? args[i + 1] : d;
 };
 const DUMP = args.includes("--dump");
+const REPORT_ONLY = args.includes("--report-only");
 const KLM = { tap: 1.2, think: 1.35, char: 0.28 };
 
 const PLAN_TEXT =
@@ -351,4 +355,14 @@ const JOURNEYS = {
   }
   const jsonOut = opt("json", null);
   if (jsonOut) require("fs").writeFileSync(jsonOut, JSON.stringify(report, null, 2));
-})();
+  const ran = report.filter((s) => s.marks);
+  const stopped = ran.filter((s) => !s.ok);
+  console.log(
+    `\njourneys: ${ran.length - stopped.length} OK, ${stopped.length} stopped` +
+      stopped.map((s) => `\n  STOPPED ${s.label}: ${s.note || "no step recorded"}`).join(""),
+  );
+  if (stopped.length && !REPORT_ONLY) process.exitCode = 1;
+})().catch((e) => {
+  console.error(`review-journeys failed: ${e && e.message ? e.message : e}`);
+  process.exitCode = 1;
+});

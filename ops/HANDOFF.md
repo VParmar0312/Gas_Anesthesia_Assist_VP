@@ -224,7 +224,7 @@ npm run readability            # W-14: 663 pages, 13540 blocks, 0 over 40 words 
 cd ..
 node scripts/note-check.js expo/dist && node scripts/favorites-check.js expo/dist && node scripts/add-to-case-check.js expo/dist   # S-008 7/7, S-055 6/6, S-054 26/26
 node scripts/section-state-check.js expo/dist   # S-008 rule 2: 7/7
-node scripts/review-journeys.js expo/dist > /tmp/gas-journeys.txt && cat /tmp/gas-journeys.txt && ! grep STOP /tmp/gas-journeys.txt   # 17 OK. A stopped journey can exit 0.
+node scripts/review-journeys.js expo/dist   # 17 OK; exits 1 and names the step when a journey stops (S-029; --report-only keeps exit 0 for the review pack)
 python3 scripts/ledger.py summary   # 641 / 929 (run 135)
 python3 scripts/ledger.py check     # exit 0
 python3 -B scripts/test_testflight.py # 8 offline helper tests

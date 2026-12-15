@@ -6,7 +6,7 @@ offline, synthetic text only. Two scripts, both re-runnable from the repository 
 
 - `node scripts/flow-audit.js expo/dist` (Y-04): the IA §4 tap budgets. Result: **24 budgeted flows, 24 within budget,
   0 page errors.**
-- `node scripts/review-journeys.js expo/dist` (new in Z-02): the Logger, Planner, Power user and Learner journeys of
+- `node scripts/review-journeys.js expo/dist --report-only` (new in Z-02; without the flag a stopped journey exits 1, S-029): the Logger, Planner, Power user and Learner journeys of
   `ops/design/CASE-WORKSPACE.md` §2.
 
 **How to read the numbers.** *Taps* counts every tap, including focusing a field; a paste counts as two (hold, Paste).
