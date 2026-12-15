@@ -103,6 +103,18 @@ resident's first fill on the live form).
 The installed build 543a38f is from run 121; the Face ID loop it shows was fixed in run 123 (B-14a). Build from current
 `main` (commands in `ops/guides/TESTFLIGHT-LOOP.md`) and check item 287. Roadmap answers: `ops/guides/V2-TO-V3.md`.
 
+**GAS2-PROD-1: production builds point at gas-dev.** Where: `expo/eas.json` (the `base` profile sets
+EXPO_PUBLIC_SUPABASE_URL and the publishable key for gas-dev; `production` extends it), row C-21. A store build made
+today would sign residents in to gas-dev and use its limits. Choices: (a) put gas-prod's URL and publishable key in the
+`production` profile before the first 2.0 store build (default; a session can do it once you paste the two public values
+or allow reading them); (b) keep one backend for the first release and say so in the privacy policy. If nothing is
+decided: (a) is a release blocker in row C-21; TestFlight preview builds stay on gas-dev.
+
+**GAS2-ZDR-1: has Anthropic confirmed zero data retention?** Where: `ops/audits/2026-12-11-privacy-inventory.md:22`
+says "confirmed by the owner"; row C-24 and D-56 say the request is still waiting. Choices: (a) not yet confirmed: the
+consent text's "Anthropic keeps no copy either (zero data retention)" must wait or be softened (default); (b) confirmed:
+record the date and reference in D-56. If nothing is decided: (a), and C-19 will not use the claim.
+
 **GAS2-C31-1: the evaluation path on gas-dev after the next case-build deploy.** Where: row C-31 (commit after
 501ce77), supabase/functions/_shared/request.ts `callerKind`. The server now honours `x-gas-eval-token` only where
 `GAS_ALLOW_EVAL_TOKEN` is exactly `true`. Choices: (a) at the next gas-dev deploy, also set `GAS_ALLOW_EVAL_TOKEN=true`
