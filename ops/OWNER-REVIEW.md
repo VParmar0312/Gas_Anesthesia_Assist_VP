@@ -91,6 +91,19 @@ resident's first fill on the live form).
 The installed build 543a38f is from run 121; the Face ID loop it shows was fixed in run 123 (B-14a). Build from current
 `main` (commands in `ops/guides/TESTFLIGHT-LOOP.md`) and check item 287. Roadmap answers: `ops/guides/V2-TO-V3.md`.
 
+**GAS2-C31-1: the evaluation path on gas-dev after the next case-build deploy.** Where: row C-31 (commit after
+501ce77), supabase/functions/_shared/request.ts `callerKind`. The server now honours `x-gas-eval-token` only where
+`GAS_ALLOW_EVAL_TOKEN` is exactly `true`. Choices: (a) at the next gas-dev deploy, also set `GAS_ALLOW_EVAL_TOKEN=true`
+on gas-dev (never on gas-prod) so `npm run eval:ai` keeps working (default); (b) leave it unset and evaluate through a
+signed-in synthetic resident (metered). If nothing is decided: (a) is written in the deploy notes; until the redeploy,
+gas-dev still runs the old function (v7), which accepts the header without the switch. Residents are not affected.
+
+**GAS2-C28-1: residents are asked once more before AI suggestions (consent version 3).** Where: row C-28,
+expo/content/aiConsent.ts. The consent said the server keeps "only the request time, model, size and cost"; each
+usage row also stores the account id (for the monthly limit), so the sentence now says so, and the version moved 2 → 3,
+which asks TestFlight testers who already agreed to agree again. Choices: (a) keep the re-ask (default; the old text
+was not accurate); (b) ask to treat it as a clarification without a re-ask. If nothing is decided: (a).
+
 **GAS2-CL-1: where do "checklists you own" go?** Where: packet 029, rows S-046 to S-048, K-44. Choices: (a) the core
 (create, edit, reorder, collapse, versions, edit on the case) in 2.0, suggestions from the attending card in 2.x
 (default); (b) all of it in 2.x, shipping 2.0 about 2 sessions sooner. If nothing is decided: (a).
