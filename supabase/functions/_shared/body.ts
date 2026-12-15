@@ -2,7 +2,8 @@
  * C-14 (ADR-005 §4): read a request body with a byte limit, so an oversize request is refused before it is read into
  * memory. A `content-length` over the limit is refused without reading anything; a body sent without one (or with a
  * wrong one) is read chunk by chunk and dropped as soon as it passes the limit. Bytes, not characters: multibyte text
- * counts at its UTF-8 size. Free of Deno APIs, so the app's tests run it (expo/tests/body-limit.test.ts).
+ * counts at its UTF-8 size. A body whose stream fails mid-read (the client aborted) is a 400 "body not read", never a
+ * thrown error. Free of Deno APIs, so the app's tests run it (expo/tests/body-limit.test.ts).
  */
 
 /**
@@ -39,7 +40,14 @@ export async function readCapped(
   const chunks: Uint8Array[] = [];
   let total = 0;
   for (;;) {
-    const { done, value } = await reader.read();
+    let step: ReadableStreamReadResult<Uint8Array>;
+    try {
+      step = await reader.read();
+    } catch {
+      // The client went away mid-body (or the stream failed): an answer, not a thrown error.
+      return { ok: false, status: 400, error: "body not read" };
+    }
+    const { done, value } = step;
     if (done) break;
     if (!value) continue;
     total += value.byteLength;

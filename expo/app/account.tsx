@@ -4,11 +4,14 @@
  * use (C-22, D-21). Only the address and the code are sent.
  *
  * C-08 (App Store guideline 5.1.1(v)): a signed-in resident can delete the account here. A confirm step says what is
- * deleted (the account and its server rows) and what stays (everything on this phone, unless they also tick the
+ * deleted (the account and its profile; AI usage records are kept
+ * without the account, for the spending limit) and what stays (everything on this phone, unless they also tick the
  * separate erase choice, off by default). Nothing on the phone changes unless the server confirms the deletion.
  */
 import React, { useEffect, useState } from "react";
+import { Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as Notifications from "expo-notifications";
 import {
   AsyncButton,
   Button,
@@ -126,6 +129,14 @@ export default function AccountScreen() {
                         linkKeys: scheduleStore
                           .snapshot()
                           .data.feeds.map((f) => linkKey(f.id)),
+                        // Gas schedules only its own reminders (FilingReminder.tsx), so cancelling all of them is safe.
+                        notifications:
+                          Platform.OS === "ios" || Platform.OS === "android"
+                            ? {
+                                cancelAll:
+                                  Notifications.cancelAllScheduledNotificationsAsync,
+                              }
+                            : null,
                       });
                     },
                   },

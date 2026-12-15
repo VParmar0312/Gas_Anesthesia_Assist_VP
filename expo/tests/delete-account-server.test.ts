@@ -4,7 +4,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const functions = join(__dirname, "..", "..", "supabase", "functions");
@@ -111,13 +111,32 @@ test("C-08: a refused delete is 502 and says nothing more; neither file logs any
     assert.doesNotMatch(readFileSync(f, "utf8"), /console\.|Deno\.stdout|Deno\.stderr/, f);
 });
 
-test("C-08: profiles and ai_usage rows go with the auth user (ON DELETE CASCADE), so the function deletes only the user", () => {
-  const sql = readFileSync(
-    join(__dirname, "..", "..", "supabase", "migrations", "20261209190000_profiles_ai_usage.sql"),
-    "utf8",
+test("C-08: the profile goes with the auth user (cascade); ai_usage rows are kept with user_id null (set null), so the function deletes only the user", () => {
+  const migrations = join(__dirname, "..", "..", "supabase", "migrations");
+  const first = readFileSync(join(migrations, "20261209190000_profiles_ai_usage.sql"), "utf8");
+  assert.match(first, /id uuid primary key references auth\.users \(id\) on delete cascade/);
+  // The applied first migration is never edited; the cascade on ai_usage is replaced by a later one.
+  assert.match(first, /user_id uuid not null references auth\.users \(id\) on delete cascade/);
+  const KEPT = "20261215120000_ai_usage_kept_on_account_delete.sql";
+  const kept = readFileSync(join(migrations, KEPT), "utf8");
+  const code = kept.replace(/--.*$/gm, "").replace(/\s+/g, " ").trim();
+  assert.equal(
+    code,
+    "alter table public.ai_usage drop constraint ai_usage_user_id_fkey, alter column user_id drop not null, " +
+      "add constraint ai_usage_user_id_fkey foreign key (user_id) references auth.users (id) on delete set null;",
+    "only the ai_usage foreign key changes; the profiles cascade is untouched",
   );
-  assert.match(sql, /id uuid primary key references auth\.users \(id\) on delete cascade/);
-  assert.match(sql, /user_id uuid not null references auth\.users \(id\) on delete cascade/);
+  // It is the last migration to touch the ai_usage foreign key or the profiles cascade.
+  const later = readdirSync(migrations).filter((f) => f.endsWith(".sql") && f > KEPT);
+  for (const f of later)
+    assert.doesNotMatch(readFileSync(join(migrations, f), "utf8"), /ai_usage_user_id_fkey|profiles_id_fkey|on delete/i, f);
+  // The all-accounts day sums filter on time only, so rows without a user still count toward the daily ceiling.
+  const day = readFileSync(join(migrations, "20261210200000_ai_day_spend_all.sql"), "utf8");
+  assert.match(day, /from public\.ai_usage\s+where created_at >= date_trunc\('day'/);
+  for (const f of ["20261211120000_ai_hold.sql", "20261215100000_ai_hold_request_cap.sql"]) {
+    const src = readFileSync(join(migrations, f), "utf8");
+    assert.match(src, /into d\s+from public\.ai_usage\s+where created_at >= date_trunc\('day'/, f);
+  }
   const index = readFileSync(join(functions, "delete-account", "index.ts"), "utf8");
   assert.match(index, /admin\.auth\.admin\.deleteUser\(userId\)/);
   assert.doesNotMatch(index, /shouldSoftDelete|\.from\(/, "hard delete; no table writes of its own");

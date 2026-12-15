@@ -4,8 +4,12 @@
  * supplies the real Supabase calls.
  *
  * The account deleted is always the one the access token belongs to. The request body is never read, so no caller can
- * name another account. Deleting the auth user removes the resident's `profiles` row and `ai_usage` rows through their
- * ON DELETE CASCADE foreign keys (migrations/20261209190000_profiles_ai_usage.sql). Nothing is logged.
+ * name another account. Deleting the auth user removes the resident's `profiles` row through its ON DELETE CASCADE
+ * foreign key (migrations/20261209190000_profiles_ai_usage.sql). The resident's `ai_usage` rows (time, task, model,
+ * tokens, cost) are kept with user_id set to null (ON DELETE SET NULL,
+ * migrations/20261215120000_ai_usage_kept_on_account_delete.sql): they are what the all-accounts daily dollar ceiling
+ * sums, so deleting an account must not lower today's total (sign up, spend, delete, repeat). Once the user is gone,
+ * no resident can read them (row-level security matches auth.uid() = user_id). Nothing is logged.
  */
 import { type ChargeDeps, identify } from "./charge.ts";
 

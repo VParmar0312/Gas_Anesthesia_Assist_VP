@@ -170,3 +170,31 @@ test("C-14: the Edge Function reads the body through the byte cap and keeps the 
   assert.equal(src.includes("req.text()"), false);
   assert.equal(src.includes("req.arrayBuffer()"), false);
 });
+
+test("C-14 review: a body whose stream fails mid-read (client aborted) is a 400 'body not read', not a thrown error", async () => {
+  let sent = 0;
+  const aborted = new ReadableStream<Uint8Array>(
+    {
+      pull(c) {
+        if (sent++ === 0) c.enqueue(enc.encode('{"plan":"'));
+        else c.error(new Error("connection reset"));
+      },
+    },
+    { highWaterMark: 0 },
+  );
+  assert.deepEqual(await readCapped({ headers: headers({}), body: aborted }), {
+    ok: false,
+    status: 400,
+    error: "body not read",
+  });
+  // A stream that fails on the first read, with a content-length under the limit, answers the same.
+  const dead = new ReadableStream<Uint8Array>({
+    start(c) {
+      c.error(new Error("aborted"));
+    },
+  });
+  assert.deepEqual(
+    await readCapped({ headers: headers({ "content-length": "120" }), body: dead }),
+    { ok: false, status: 400, error: "body not read" },
+  );
+});

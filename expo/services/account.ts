@@ -146,7 +146,9 @@ export async function deleteMyAccount(
 /**
  * C-08: erase everything Gas keeps on this phone. Each store is emptied in memory first (startFresh), then every Gas
  * key is removed from storage, with the previous and recovery copies the stores keep, and the calendar links kept in
- * the Keychain. The sign-in session is not touched here (signOut removes it).
+ * the Keychain. Last, Gas's scheduled local notifications (the weekly filing reminder and the end-of-shift reminder,
+ * features/FilingReminder.tsx) are cancelled, so no reminder about the erased cases arrives later. The screen passes
+ * null where there are none (web). The sign-in session is not touched here (signOut removes it).
  */
 export async function erasePhoneData(d: {
   stores: { startFresh(): Promise<void> }[];
@@ -156,10 +158,13 @@ export async function erasePhoneData(d: {
   };
   links?: { removeItem(key: string): Promise<void> } | null;
   linkKeys?: string[];
+  /** Cancels every scheduled local notification Gas set (expo-notifications cancelAllScheduledNotificationsAsync). */
+  notifications: { cancelAll(): Promise<void> } | null;
 }): Promise<number> {
   for (const s of d.stores) await s.startFresh();
   if (d.links) for (const k of d.linkKeys ?? []) await d.links.removeItem(k);
   const gone = (await d.keys.getAllKeys()).filter(isGasKey);
   if (gone.length) await d.keys.multiRemove(gone);
+  if (d.notifications) await d.notifications.cancelAll();
   return gone.length;
 }

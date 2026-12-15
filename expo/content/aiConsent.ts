@@ -37,7 +37,9 @@ export const PROVIDER_FACTS = {
 };
 
 // C-28: the server's ai_usage row carries the account id (supabase/migrations/20261209190000_profiles_ai_usage.sql), so the
-// disclosure says so; version 3 of each feature that uses this text asks again.
+// disclosure says so; version 3 of each feature that uses this text asks again. C-08: when the account is deleted the row
+// stays without the account id (20261215120000_ai_usage_kept_on_account_delete.sql); the delete step says so
+// (content/account.ts DELETE_ACCOUNT.deletes), so this text and its version are unchanged.
 const SERVER =
   "Gas's server passes it to Anthropic's Claude API and keeps no copy of the text: only a record, under your account, of the request time, model, size and cost, for the monthly limit. Anthropic keeps no copy either (zero data retention).";
 

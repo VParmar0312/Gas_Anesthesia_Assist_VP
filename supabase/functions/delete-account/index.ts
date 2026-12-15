@@ -1,7 +1,9 @@
 /**
  * C-08 (App Store guideline 5.1.1(v)): the delete-account Edge Function. A signed-in resident sends their Supabase
  * access token (`Authorization: Bearer …`, which supabase.functions.invoke adds); the function deletes that token's
- * auth user with the Auth admin API. The resident's `profiles` and `ai_usage` rows go with it (ON DELETE CASCADE).
+ * auth user with the Auth admin API. The resident's `profiles` row goes with it (ON DELETE CASCADE); the `ai_usage`
+ * rows stay with user_id set to null (ON DELETE SET NULL, migrations/20261215120000_ai_usage_kept_on_account_delete.sql)
+ * so the all-accounts daily ceiling still counts them.
  * The request body is never read: the user id comes only from the verified token (_shared/deleteAccount.ts).
  *
  * Secrets: none of its own. SUPABASE_URL and the project's secret key are Supabase's own defaults. Deployed with JWT

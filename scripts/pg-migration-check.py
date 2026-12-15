@@ -15,6 +15,8 @@ Checks, all with synthetic ids:
   5. profiles.updated_at is set by the server on update and cannot be written by the resident.
   6. C-14: the request-cap ai_hold lets ten concurrent calls pass only up to the cap, counts per resident and per UTC
      day, and is closed to residents and anon.
+  7. C-08: deleting an account removes its profile but keeps its ai_usage rows with user_id null; they still count
+     toward the all-accounts daily ceiling (ai_day_spend_all and both ai_hold overloads), and no resident can read them.
 """
 import os
 import shutil
@@ -30,6 +32,7 @@ USER_A = "00000000-0000-4000-8000-00000000a001"
 USER_B = "00000000-0000-4000-8000-00000000b002"
 USER_C = "00000000-0000-4000-8000-00000000c003"
 USER_D = "00000000-0000-4000-8000-00000000d004"
+USER_E = "00000000-0000-4000-8000-00000000e005"
 
 # The parts of Supabase the migrations rely on: its three API roles, auth.users and auth.uid().
 SUPABASE_STUB = """
@@ -179,6 +182,39 @@ def main() -> int:
             r = psql(f"set role {role}; select * from public.ai_hold('{USER_C}', 'x', 'm', 0, 15, 15, 60);", check=False)
             expect(f"6e. {role} refused: request-cap ai_hold", r.returncode != 0 and "permission denied" in r.stderr,
                    r.stderr.strip()[:80])
+        # 7. C-08: deleting an account keeps its usage rows, without the account, for the daily ceiling.
+        psql(f"insert into auth.users values ('{USER_E}');")
+        psql(f"insert into public.profiles (id) values ('{USER_E}');")
+        psql(f"insert into public.ai_usage (user_id, task, model, cost_usd) values "
+             f"('{USER_E}', 'case-build', 'm', 0.50), ('{USER_E}', 'case-build', 'm', 0.25);")
+        ids = psql(f"select string_agg(id::text, ',' order by id) from public.ai_usage "
+                   f"where user_id = '{USER_E}';").stdout.strip()
+        before = psql("set role service_role; select public.ai_day_spend_all();").stdout.strip().splitlines()[-1]
+        psql(f"delete from auth.users where id = '{USER_E}';")
+        kept = psql(f"select count(*), count(*) filter (where user_id is null), coalesce(sum(cost_usd), 0) "
+                    f"from public.ai_usage where id in ({ids});").stdout.strip()
+        profile = psql(f"select count(*) from public.profiles where id = '{USER_E}';").stdout.strip()
+        expect("7. a deleted account's 2 usage rows stay with user_id null ($0.75); its profile is gone",
+               kept == "2|2|0.750000" and profile == "0", f"rows|null|sum {kept}, profiles {profile}")
+        after = psql("set role service_role; select public.ai_day_spend_all();").stdout.strip().splitlines()[-1]
+        expect("7b. ai_day_spend_all still counts them", float(after) == float(before), f"before {before}, after {after}")
+        # A ceiling that fits one more $0.01 call only if the kept $0.75 were left out of the day sum.
+        ceiling = float(before) - 0.75 + 0.015
+        for name, call in (("seven-argument", f"public.ai_hold('{USER_D}', 'x', 'm', 0.01, 1000, {ceiling}, 1000)"),
+                           ("six-argument", f"public.ai_hold('{USER_D}', 'x', 'm', 0.01, 1000, {ceiling})")):
+            # Rolled back, so a hold one version lets through cannot change what the other version sees.
+            r = psql(f"begin; set local role service_role; select allowed, scope from {call}; rollback;")
+            expect(f"7c. {name} ai_hold counts them toward the day ceiling", r.stdout.strip().splitlines()[-1] == "f|day",
+                   r.stdout.strip())
+        for who in (USER_D, USER_E):
+            c = f"set request.jwt.claims = '{{\"sub\": \"{who}\", \"role\": \"authenticated\"}}'; set role authenticated;"
+            r = psql(f"{c} select count(*) from public.ai_usage where user_id is null or id in ({ids});")
+            expect(f"7d. resident {who[-4:]} reads none of the kept rows", r.stdout.strip().splitlines()[-1] == "0",
+                   r.stdout.strip())
+        r = psql(f"set role service_role; update public.ai_usage set user_id = '{USER_D}' where id in ({ids});",
+                 check=False)
+        expect("7e. service_role may not give the kept rows an owner", r.returncode != 0 and
+               "permission denied" in r.stderr, r.stderr.strip()[:80])
     finally:
         run([f"{BIN}/pg_ctl", "-D", data, "-m", "immediate", "stop"])
         shutil.rmtree(tmp, ignore_errors=True)

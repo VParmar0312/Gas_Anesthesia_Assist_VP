@@ -92,15 +92,17 @@ export function secondsUntilResend(sentAt: number, now: number): number {
 
 /**
  * C-08 (App Store guideline 5.1.1(v)): the words for deleting the account in the app. The server deletes the sign-in
- * account and its server rows (the profile and the AI usage records, by cascade). Cases live on the phone, not on the
- * server, so they stay unless the resident also asks for this phone's data to be erased (a separate choice, off by
- * default).
+ * account and its profile (by cascade). The AI usage records (time, model, size, cost) are kept with no link to the
+ * account (ai_usage.user_id set to null, supabase/migrations/20261215120000_ai_usage_kept_on_account_delete.sql),
+ * because they are what the service's daily spending limit across all accounts adds up. Cases live on the phone, not
+ * on the server, so they stay unless the resident also asks for this phone's data to be erased (a separate choice,
+ * off by default).
  */
 export const DELETE_ACCOUNT = {
   open: "Delete account",
   title: "Delete your Gas account?",
   deletes:
-    "This deletes your sign-in account and what the server keeps for it: your profile and the records of your AI suggestion use. It cannot be undone.",
+    "This deletes your sign-in account and your profile on the server. It cannot be undone. The server keeps the records of your AI suggestion use (time, model, size and cost) with no link to any account, for the service's spending limit.",
   stays:
     "Your cases, case log, checklists and settings are kept on this phone, not on the server, so they stay here unless you also choose to erase them below.",
   eraseChoice:
@@ -115,14 +117,16 @@ export const DELETE_ACCOUNT = {
 
 /**
  * What to tell the resident when the server did not confirm the deletion. The phone guarantees only its own side:
- * nothing on it changed and the resident is still signed in, so they can try again.
+ * nothing on it changed and the resident is still signed in, so they can try again. A 401 most likely follows an
+ * earlier try that deleted the account but whose answer was lost: the token's user is gone. Signing in again would make
+ * a new account, so the text says to sign out on this phone instead.
  */
 export function deleteFailureText(status: number): string {
   const kept = "Nothing on this phone was changed.";
   if (status === 0)
     return `No connection, so the account was not deleted. ${kept} Try again when online.`;
   if (status === 401)
-    return `Your sign-in has expired, so the account was not deleted. ${kept} Sign out, sign in again, then delete the account.`;
+    return `The server did not accept this phone's sign-in. Your account may already be deleted: an earlier try can finish even when its answer does not arrive. ${kept} Tap Sign out on this phone.`;
   if (status === 404)
     return `Account deletion is not available on the server yet. ${kept}`;
   if (status === 200)

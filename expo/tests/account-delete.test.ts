@@ -1,7 +1,7 @@
 /** C-08: deleting the account from the app, against a fake Supabase server and fake phone storage (synthetic data only). */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { DELETE_ACCOUNT, deleteFailureText, isGasKey } from "../content/account";
 import {
@@ -196,15 +196,18 @@ test("C-08: erasing the phone empties every store and removes only Gas keys (wit
   ]);
   const links = new Map([["gas.feed.f1", "https://example.com/feed"]]);
   let fresh = 0;
+  const order: string[] = [];
   const n = await erasePhoneData({
     stores: [{ startFresh: async () => void fresh++ }, { startFresh: async () => void fresh++ }],
     keys: {
       getAllKeys: async () => [...kv.keys()],
-      multiRemove: async (ks) => ks.forEach((k) => kv.delete(k)),
+      multiRemove: async (ks) => (order.push("keys"), ks.forEach((k) => kv.delete(k))),
     },
     links: { removeItem: async (k) => void links.delete(k) },
     linkKeys: ["gas.feed.f1"],
+    notifications: { cancelAll: async () => void order.push("notifications") },
   });
+  assert.deepEqual(order, ["keys", "notifications"], "scheduled reminders are cancelled once, after the data is gone");
   assert.equal(fresh, 2);
   assert.equal(n, 5);
   assert.deepEqual([...kv.keys()].sort(), ["other-app-key", "sb-example-ref-auth-token.n"]);
@@ -221,4 +224,69 @@ test("C-08: the account screen offers deletion behind a confirm step, with the e
   assert.match(src, /title=\{DELETE_ACCOUNT\.cancel\}/);
   assert.match(DELETE_ACCOUNT.deletes, /cannot be undone/);
   assert.match(DELETE_ACCOUNT.stays, /stay here unless you also choose to erase them/);
+});
+
+test("C-08 review: erasing the phone cancels Gas's scheduled reminders; a failed cancel is reported, not hidden", async () => {
+  const keys = { getAllKeys: async () => ["gas:preferences:v1"], multiRemove: async () => undefined };
+  let cancelled = 0;
+  await erasePhoneData({ stores: [], keys, notifications: { cancelAll: async () => void cancelled++ } });
+  assert.equal(cancelled, 1);
+  // Web has no scheduled notifications; the screen passes null and nothing is called.
+  assert.equal(await erasePhoneData({ stores: [], keys, notifications: null }), 1);
+  await assert.rejects(
+    erasePhoneData({
+      stores: [],
+      keys,
+      notifications: {
+        cancelAll: async () => {
+          throw new Error("unavailable");
+        },
+      },
+    }),
+  );
+  // Through deleteMyAccount, a failed cancel shows the "did not finish" text rather than claiming a full erase.
+  const r = await deleteMyAccount(
+    {
+      invoke: async () => ({ status: 200, body: { deleted: true } }),
+      signOut: async () => ({ ok: true }),
+      erasePhone: () =>
+        erasePhoneData({
+          stores: [],
+          keys,
+          notifications: {
+            cancelAll: async () => {
+              throw new Error("unavailable");
+            },
+          },
+        }).then(() => undefined),
+    },
+    { confirmed: true, erasePhone: true },
+  );
+  assert.equal(r.ok, true);
+  assert.match(r.text, /did not finish/);
+  // The account screen passes expo-notifications' cancel-all on iOS and Android, and null elsewhere.
+  const src = readFileSync(join(__dirname, "..", "app", "account.tsx"), "utf8");
+  assert.match(src, /cancelAll:\s*Notifications\.cancelAllScheduledNotificationsAsync/);
+  assert.match(src, /Platform\.OS === "ios" \|\| Platform\.OS === "android"/);
+  // Gas schedules notifications in one place only, so cancelling all of them cancels only Gas's own.
+  const root = join(__dirname, "..");
+  const schedulers = ["app", "features", "components", "services", "content", "utils"]
+    .flatMap((d) => readdirSync(join(root, d), { recursive: true }).map((f) => join(d, String(f))))
+    .filter((f) => /\.tsx?$/.test(f) && /scheduleNotificationAsync\(/.test(readFileSync(join(root, f), "utf8")));
+  assert.deepEqual(schedulers, [join("features", "FilingReminder.tsx")]);
+});
+
+test("C-08 review: a 401 after an earlier try says the account may already be deleted and to sign out, never to sign in again", () => {
+  const t = deleteFailureText(401);
+  assert.match(t, /may already be deleted/);
+  assert.match(t, /Tap Sign out on this phone/);
+  assert.match(t, /Nothing on this phone was changed/);
+  assert.doesNotMatch(t, /sign in again|sign-in has expired/i);
+});
+
+test("C-08 review: the confirm step says the profile is deleted and the AI usage records are kept without the account", () => {
+  assert.match(DELETE_ACCOUNT.deletes, /deletes your sign-in account and your profile/);
+  assert.match(DELETE_ACCOUNT.deletes, /keeps the records of your AI suggestion use \(time, model, size and cost\) with no link to any account/);
+  assert.match(DELETE_ACCOUNT.deletes, /spending limit/);
+  assert.doesNotMatch(DELETE_ACCOUNT.deletes, /deletes[^.]*records of your AI/);
 });

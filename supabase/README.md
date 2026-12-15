@@ -24,17 +24,40 @@ secret for `ahcrfvhhxblbvpfqkjov.supabase.co` (header `x-gas-eval-token`).
 - `functions/_shared/meter.ts`: the D-21 monthly budget rule (C-22a), tested by `expo/tests/meter.test.ts`. Not yet
   called by `case-build`: that needs resident sign-in (C-06) so the function knows whose budget to charge.
 
+## Request cap and body limit (C-14)
+
+`case-build` reads the request body through `functions/_shared/body.ts` (413 over 40,000 bytes before buffering; 400
+"body not read" if the client aborts mid-body) and calls the seven-argument `ai_hold` from
+`migrations/20261215100000_ai_hold_request_cap.sql` (60 calls per resident per UTC day by default, secret
+`GAS_DAILY_REQUEST_CAP`). Deploy order on each project (gas-dev first; gas-prod only at the owner's word):
+
+1. Apply `migrations/20261215100000_ai_hold_request_cap.sql`. It only adds the seven-argument `ai_hold`; the deployed
+   function keeps using the six-argument one, so applying it first breaks nothing.
+2. Only then redeploy: `supabase functions deploy case-build --project-ref ahcrfvhhxblbvpfqkjov --no-verify-jwt`. A
+   `case-build` redeployed before step 1 cannot find the seven-argument `ai_hold`, so every AI call fails closed with
+   503 until the migration is applied.
+3. Optional: set the secret `GAS_DAILY_REQUEST_CAP` to change the cap from 60.
+
 ## Account deletion (C-08)
 
 What it does: the app's Account screen (signed in) has "Delete account". After the confirm step the app calls
 `delete-account` with the resident's access token. The function checks the token (`identify`, as case-build does) and
-calls the Auth admin delete for that token's user id. The resident's `profiles` row and `ai_usage` rows go with the auth
-user through their `on delete cascade` foreign keys (`migrations/20261209190000_profiles_ai_usage.sql`); no migration
-is needed. Cases are on the phone, not the server; the app erases them only if the resident ticks the separate erase
-choice. Nothing is logged.
+calls the Auth admin delete for that token's user id. The resident's `profiles` row goes with the auth user through its
+`on delete cascade` foreign key (`migrations/20261209190000_profiles_ai_usage.sql`). The resident's `ai_usage` rows
+(time, task, model, tokens, cost) are kept with `user_id` set to null
+(`migrations/20261215120000_ai_usage_kept_on_account_delete.sql`, `on delete set null`): they are what the
+all-accounts daily dollar ceiling sums (`ai_day_spend_all` and the day sum in both `ai_hold` versions, which filter on
+time only), so deleting an account cannot lower today's total. Before that migration they were deleted by cascade, so
+sign up, spend, delete, repeat escaped the daily ceiling. No resident can read the kept rows (row-level security matches
+`auth.uid() = user_id`). `scripts/pg-migration-check.py` check 7 covers this on a local PostgreSQL 16. Cases are on the
+phone, not the server; the app erases them (and cancels Gas's scheduled reminders) only if the resident ticks the
+separate erase choice. Nothing is logged.
 
 Deploy steps for the owner (not done by any session; built and tested in code only):
 
+0. Apply `migrations/20261215120000_ai_usage_kept_on_account_delete.sql` on gas-dev before the function is deployed
+   (or at the latest before the first real deletion); without it a deletion still works but takes the usage rows with
+   it.
 1. gas-dev first: `supabase functions deploy delete-account --project-ref ahcrfvhhxblbvpfqkjov --no-verify-jwt`
    (or the dashboard, Edge Functions > Deploy, with "Verify JWT" off). JWT verification is off, as for case-build, because the
    function verifies the token itself.
@@ -42,8 +65,8 @@ Deploy steps for the owner (not done by any session; built and tested in code on
    (`SUPABASE_SECRET_KEYS`, or the legacy `SUPABASE_SERVICE_ROLE_KEY`); both are set by Supabase on every project. It
    does not need `ANTHROPIC_API_KEY` or the evaluation secrets.
 3. Check on gas-dev with a throwaway synthetic account: sign in on a dev build, tap Delete account, confirm; the user
-   is gone from Authentication > Users and its `profiles` and `ai_usage` rows are gone. A request without a token
-   answers 401; a GET answers 405.
+   is gone from Authentication > Users, its `profiles` row is gone, and its `ai_usage` rows are still there with
+   `user_id` null. A request without a token answers 401; a GET answers 405.
 4. gas-prod gets it only with the 2.0 release, at the owner's word (same command with `--project-ref
    jglsmskaeioeqpwlpmmf`), before the 2.0 build with sign-in goes to App Review. Until it is deployed there, the app
    should get a 404 and show "Account deletion is not available on the server yet. Nothing on this phone was

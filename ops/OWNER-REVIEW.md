@@ -124,16 +124,17 @@ gas-dev still runs the old function (v7), which accepts the header without the s
 
 **GAS2-C14-1: deploy the request cap to gas-dev.** Where: row C-14,
 `supabase/migrations/20261215100000_ai_hold_request_cap.sql`, `supabase/functions/case-build/index.ts`. Steps, none
-done: apply the migration on gas-dev, redeploy `case-build` (JWT verification off), optionally set the secret
+done: apply the migration on gas-dev first, then redeploy `case-build` (JWT verification off; redeployed before the migration, every AI call fails closed with 503), optionally set the secret
 `GAS_DAILY_REQUEST_CAP`. Choices: (a) keep the cap at 60 calls per resident per UTC day (default; ADR-005 gives no
 number, 60 is a heavy month of cases); (b) name another number. If nothing is decided: (a), and the next session with
 the Supabase tools allowed on gas-dev applies it there only; gas-prod waits for your word. The old six-argument
 `ai_hold` stays until a later migration drops it.
 
 **GAS2-C08-1: deploy account deletion to gas-dev and try it once.** Where: row C-08, `supabase/functions/delete-account/`,
-`supabase/README.md` "Account deletion (C-08)". Steps, none done: deploy `delete-account` to gas-dev with JWT
-verification off (no secrets of its own); delete a throwaway synthetic account from the app and check that the user and
-its `profiles` and `ai_usage` rows are gone; gas-prod only with the 2.0 release, before App Review. Choices: (a) deploy
+`supabase/README.md` "Account deletion (C-08)". Steps, none done: apply `supabase/migrations/20261215120000_ai_usage_kept_on_account_delete.sql` (C-08b: usage rows
+are kept with no account link, so deleting and signing up again cannot reset the shared daily ceiling); deploy
+`delete-account` to gas-dev with JWT verification off (no secrets of its own); delete a throwaway synthetic account from
+the app and check that the user and its `profiles` row are gone and its `ai_usage` rows remain with a null user id; gas-prod only with the 2.0 release, before App Review. Choices: (a) deploy
 to gas-dev now and check on the next TestFlight build (default); (b) wait for the 2.0 release candidate. If nothing is
 decided: (a); until then the app shows "Account deletion is not available on the server yet" and changes nothing.
 
