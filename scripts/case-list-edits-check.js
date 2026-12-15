@@ -34,7 +34,7 @@ const CASES = "gas:cases-workspace:v1";
     await btn("Start the case").first().click();
     await page.waitForURL(/case\/case-/); await page.waitForTimeout(1000);
     await tap("Add to this case");
-    await tap("Add one of my checklists");
+    await tap("Use one of mine");
     await tap("Synthetic room list");
     let c = (await read(CASES))[0];
     check("list on the case", c.checklist.filter((i) => i.source && i.source.startsWith("my:")).length === 3);

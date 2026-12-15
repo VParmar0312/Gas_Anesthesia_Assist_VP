@@ -22,7 +22,7 @@ const CASES = "gas:cases-workspace:v1";
     const size = async (name) => { const b = btn(name).first(); const box = await b.boundingBox(); if (!box || box.height < 44 || box.width < 44) small.push(String(name)); };
 
     await go("/library/setup-cesarean"); await page.waitForTimeout(1500);
-    await tap("Copy to my checklists");
+    await tap("Make it mine");
     await page.waitForURL(/my-checklists\/my-/); await page.waitForTimeout(800);
     let [l] = await read(LISTS);
     check("copy keeps the setup's texts and hash", l.from === "setup-cesarean" && /^[0-9a-f]{8}$/.test(l.base.hash) && l.base.phases.length === l.phases.length);
@@ -70,7 +70,7 @@ const CASES = "gas:cases-workspace:v1";
     await write(CASES, cs);
     await page.reload(); await page.waitForTimeout(1500);
     await tap("Add to this case");
-    await tap("Add one of my checklists");
+    await tap("Use one of mine");
     const offered = btn(/\(this case's attending\)$/);
     check("case offers the attending's version", (await offered.count()) === 1 && (await offered.first().innerText()).includes("Dr Test"));
     await offered.first().click(); await page.waitForTimeout(800);

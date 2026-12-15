@@ -142,7 +142,7 @@ export default function MyChecklists() {
       ) : loaded && !error ? (
         <EmptyState
           title="No lists yet"
-          detail="Tap “New checklist”, open any case setup and tap “Copy to my checklists”, or paste a list below."
+          detail="Tap “New checklist”, open any case setup and tap “Make it mine”, or paste a list below."
           icon="check"
         />
       ) : null}

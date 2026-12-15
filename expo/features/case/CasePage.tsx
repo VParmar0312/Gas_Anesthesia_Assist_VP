@@ -423,13 +423,25 @@ export function CasePage({
           }
         />
         <AddFromLibrary c={c} save={save} setNote={setNote} />
-        {lists.length ? (
-          <Button
-            subtle
-            title={picking ? "Hide my checklists" : "Add one of my checklists"}
-            expanded={picking}
-            onPress={() => setPicking((p) => !p)}
-          />
+        {/* S-046a (packet 029 §1): "Use one of mine" is the case page's entry to My checklists. It shows even with no
+            list saved yet, and then opens My checklists to make one. */}
+        <Button
+          subtle
+          title={picking ? "Hide my checklists" : "Use one of mine"}
+          expanded={picking}
+          onPress={() => setPicking((p) => !p)}
+        />
+        {picking && !lists.length ? (
+          <>
+            <Txt muted size={15}>
+              No checklists of your own yet.
+            </Txt>
+            <Button
+              subtle
+              title="Open My checklists"
+              onPress={() => router.push("/my-checklists")}
+            />
+          </>
         ) : null}
         {picking &&
           // S-047: one entry per list; the version that matches this case's attending or site is offered.

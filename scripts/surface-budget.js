@@ -34,6 +34,9 @@ const BUDGETS = {
 };
 // Screens whose packet has landed. Capture includes all four entry routes.
 const ENFORCED = new Set(["/capture", "/case/new", "/board", "/paste-plan", "/pre-chart"]);
+// S-046a: screens measured and printed with no budget, because no packet sets one (packet 029 asks only that
+// /my-checklists be measured before and after). {mine} is the synthetic list in scripts/synthetic-lists.js.
+const REPORTED = ["/my-checklists", "/my-checklists/{mine}"];
 
 function check(metrics) {
   const rows = [];
@@ -58,6 +61,14 @@ function check(metrics) {
       over,
       enforced: ENFORCED.has(route),
     });
+  }
+  for (const route of REPORTED) {
+    const m = metrics[route];
+    rows.push(
+      m
+        ? { route, controls: m.controlsAboveFold, words: m.wordsAboveFold, primary: m.primaryAboveFold, over: [], enforced: false, noBudget: true }
+        : { route, missing: true, enforced: false, noBudget: true },
+    );
   }
   return rows;
 }
@@ -90,20 +101,25 @@ function main() {
   const rows = check(metrics);
   console.log("Surface budgets at 375x667, light (controls and words above the fold)");
   for (const r of rows) {
-    const tag = r.missing ? "not measured" : r.over.length ? "OVER " + r.over.join(", ") : "within budget";
-    const nums = r.missing ? "" : `controls ${r.controls}/${r.maxControls} words ${r.words}/${r.maxWords} primary ${r.primary ?? "?"}/1`;
+    const tag = r.missing ? "not measured" : r.noBudget ? "no budget set" : r.over.length ? "OVER " + r.over.join(", ") : "within budget";
+    const nums = r.missing
+      ? ""
+      : r.noBudget
+        ? `controls ${r.controls} words ${r.words} primary ${r.primary ?? "?"}`
+        : `controls ${r.controls}/${r.maxControls} words ${r.words}/${r.maxWords} primary ${r.primary ?? "?"}/1`;
     console.log(`${r.enforced ? "enforced" : "report  "} ${r.route.padEnd(30)} ${nums.padEnd(46)} ${tag}`);
   }
-  const over = rows.filter((r) => !r.missing && r.over.length);
-  const failed = rows.filter((r) => r.enforced && (r.missing || r.over.length));
+  const budgeted = rows.filter((r) => !r.noBudget);
+  const over = budgeted.filter((r) => !r.missing && r.over.length);
+  const failed = budgeted.filter((r) => r.enforced && (r.missing || r.over.length));
   console.log(
-    `${rows.length} screens: ${rows.length - over.length - rows.filter((r) => r.missing).length} within budget, ` +
-      `${over.length} over, ${failed.length} enforced failures`,
+    `${budgeted.length} screens: ${budgeted.length - over.length - budgeted.filter((r) => r.missing).length} within budget, ` +
+      `${over.length} over, ${failed.length} enforced failures; ${rows.length - budgeted.length} reported with no budget`,
   );
   const out = opt("json");
   if (out) fs.writeFileSync(out, JSON.stringify(rows, null, 2));
   process.exit(failed.length ? 1 : 0);
 }
 
-module.exports = { BUDGETS, ENFORCED, check };
+module.exports = { BUDGETS, ENFORCED, REPORTED, check };
 if (require.main === module) main();

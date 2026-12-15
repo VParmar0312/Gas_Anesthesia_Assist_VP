@@ -2,7 +2,7 @@
  * M-07, M-08, M-10, M-11, M-13, M-14: the case checklist on a setup page.
  * Each phase has a colour, icon and tag (content/sectionStyle.ts); doses and numbers stand out (utils/highlight.ts).
  * Quick view shows the items alone; In-depth view adds each item's sources and where the sources differ.
- * Ticks last only while the page is open; "Copy to my checklists" makes an editable, saved copy.
+ * Ticks last only while the page is open; "Make it mine" (packet 029 §1, S-046a) makes an editable, saved copy.
  */
 import React, { useState } from "react";
 import { Text, View } from "react-native";
@@ -116,14 +116,17 @@ export default function CaseChecklistView({
         {list.curated
           ? `Written for this case from several textbooks read together${deep ? "; each item shows its sources" : ""}.`
           : `Built from this case's setup (${citeList(list.phases[0]?.items[0]?.sources ?? [])}).`}
-        {" Ticks last only while this page is open; copy it to keep your own."}
+        {
+          " Ticks last only while this page is open; “Make it mine” keeps an editable copy."
+        }
       </Txt>
       <Legend titles={list.phases.map((ph) => ph.phase)} />
       <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
         {/* S-062: the favourite is the header star (features/FavoriteIcon.tsx), as on every Library page. */}
         <View style={{ flexGrow: 1 }}>
+          {/* S-046a: packet 029 §1 names the copy "Make it mine" on Library setup pages. */}
           <AsyncButton
-            title="Copy to my checklists"
+            title="Make it mine"
             action={async () => {
               const id = `my-${Date.now()}`;
               await myChecklistStore.update((v) => [

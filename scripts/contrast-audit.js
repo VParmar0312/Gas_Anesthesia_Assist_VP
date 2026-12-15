@@ -5,6 +5,8 @@
  *   OUT=/tmp node scripts/contrast-audit.js expo/dist standard  # full shared set
  *   node scripts/contrast-audit.js expo/dist after /appstore/references
  *   PREFS='{"contrast":"increased"}' node scripts/contrast-audit.js expo/dist increased /today   (Y-06)
+ *   SEED_LISTS=1 node scripts/contrast-audit.js expo/dist lists /my-checklists /my-checklists/my-audit-1   (S-046a:
+ *   a synthetic list the resident owns, scripts/synthetic-lists.js, is stored first)
  */
 const http=require('http'),fs=require('fs'),path=require('path');const {chromium}=require('playwright');
 const {routes: defaults, unavailable} = require('./accessibility-routes');
@@ -18,6 +20,7 @@ for (const scheme of ['light','dark']) for (const route of routes) {
  const pg=await b.newPage({viewport:{width:393,height:852},colorScheme:scheme,deviceScaleFactor:2});
  // Y-06: PREFS='{"contrast":"increased"}' stores those preferences first (the third theme: increased contrast).
  if(process.env.PREFS)await pg.addInitScript(p=>localStorage.setItem('gas:preferences:v1',JSON.stringify({version:1,data:{theme:'system',role:'resident',mode:'quick',favorites:[],recents:[],institution:'',emergencyContact:'',concentrations:'',...JSON.parse(p)}})),process.env.PREFS);
+ if(process.env.SEED_LISTS)await pg.addInitScript(s=>{for(const [k,v] of Object.entries(s))localStorage.setItem(k,v);},require('./synthetic-lists').myListSeed());
  await pg.goto('http://localhost:'+srv.address().port+route,{waitUntil:'networkidle'});
  await waitForScreen(pg,route);
  await pg.waitForTimeout(600);if(process.env.CLICK){await pg.getByText(process.env.CLICK,{exact:true}).first().click();await pg.waitForTimeout(500);}

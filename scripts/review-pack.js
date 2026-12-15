@@ -26,6 +26,7 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const waitForScreen = require("./wait-for-screen");
+const { MY_LIST_ID, myListSeed } = require("./synthetic-lists");
 const { chromium } = require("../expo/node_modules/playwright");
 
 const args = process.argv.slice(2);
@@ -46,14 +47,15 @@ if (!dist || !out || !fs.existsSync(path.join(dist, "index.html"))) {
 const SIZES = { se: { w: 375, h: 667 }, promax: { w: 430, h: 932 } };
 const AX5 = 53 / 17; // 3.12
 const LEGACY = ["/about", "/new-case", "/preflight", "/pediatric-setup", "/airway-assessment"];
-// {id} and {log} are replaced by the seeded workspace case and Quick Log case.
+// {id} and {log} are replaced by the seeded workspace case and Quick Log case; {mine} by the synthetic list the
+// resident owns (S-046a, scripts/synthetic-lists.js).
 const ROUTES = [
   "/today", "/today/about", "/today/airway-assessment", "/today/pediatric-setup", "/today/preflight",
   "/plan", "/capture", "/case/new", "/case/{id}", "/case-plan?id={id}", "/paste-plan", "/pre-chart", "/board",
   "/or", "/or/tools", "/or/block-checklist", "/or/crisis/malignant-hyperthermia",
   "/log", "/log/new-case", "/log/rotations", "/file/{log}", "/weekly-review",
   "/library", "/library/setup-lap-chole", "/library/drug-1", "/library/block-interscalene", "/tool/apfel",
-  "/my-checklists", "/account", "/catalogue",
+  "/my-checklists", "/my-checklists/{mine}", "/account", "/catalogue",
   "/appstore/calculators", "/appstore/pediatric", "/appstore/airway", "/appstore/references", "/appstore/crisis",
   "/appstore/crisis/malignant-hyperthermia",
 ];
@@ -179,11 +181,12 @@ server.listen(0, async () => {
       await page.getByText(/^Saved G-/).first().waitFor({ timeout: 8000 });
       seed = await page.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter((k) => k.startsWith("gas:")).map((k) => [k, localStorage.getItem(k)])));
       seed["gas:cases:v1"] = JSON.stringify(syntheticV1Cases());
+      Object.assign(seed, myListSeed());
       logId = JSON.parse(seed["gas:acgme-cases:v1"]).data[0].caseId;
       await ctx.close();
     }
     console.log(`seeded case ${caseId}, log ${logId}, keys ${Object.keys(seed).length}`);
-    const fill = (r) => r.replace("{id}", caseId).replace("{log}", logId);
+    const fill = (r) => r.replace("{id}", caseId).replace("{log}", logId).replace("{mine}", MY_LIST_ID);
 
     for (const legacy of metricsOnly ? [] : LEGACY) {
       const ctx = await browser.newContext({ viewport: { width: 375, height: 667 } });

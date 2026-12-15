@@ -149,10 +149,20 @@ export default function Prepare() {
             </View>
             {width >= 365 && fontScale <= 1.3 && <PlanArt />}
           </Pressable>
-          <Button
-            title="Tonight's board"
-            onPress={() => router.push("/board")}
-          />
+          {/* S-046a (packet 029 §1): My checklists is one entry in Plan's top row, beside the board. */}
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+            <Button
+              title="Tonight's board"
+              fill
+              onPress={() => router.push("/board")}
+            />
+            <Button
+              title="My checklists"
+              fill
+              subtle
+              onPress={() => router.push("/my-checklists")}
+            />
+          </View>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
             <Button
               title="Paste a plan"
@@ -172,23 +182,14 @@ export default function Prepare() {
             <TomorrowLine />
             <Preparations />
           </Private>
-          {/* S-006: saved checklists and the room setup session moved here from Today (03 §4.1: Plan holds saved
-              templates and checklists). */}
-          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-            <Button
-              title="My checklists"
-              fill
-              subtle
-              onPress={() => router.push("/my-checklists")}
-            />
-            <Button
-              title="Room setup"
-              fill
-              subtle
-              hint="The preparation session checklist, saved on this phone."
-              onPress={() => router.push("/preflight")}
-            />
-          </View>
+          {/* S-006: the room setup session moved here from Today (03 §4.1: Plan holds saved templates and
+              checklists); My checklists moved to the top row in S-046a. */}
+          <Button
+            title="Room setup"
+            subtle
+            hint="The preparation session checklist, saved on this phone."
+            onPress={() => router.push("/preflight")}
+          />
           <Heading>Find a procedure</Heading>
         </>
       }

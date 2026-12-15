@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // S-046: a list you own on the web export at 375x667: create -> tick -> add item -> rename -> reorder -> collapse ->
-// reload -> duplicate -> delete -> Undo. Synthetic text only.
+// reload -> duplicate -> delete -> Undo. S-046a: the entry points (Plan top row beside the board, Library "Make it mine"
+// opening the owned copy, case page "Use one of mine" with and without a list). Synthetic text only.
 // Usage: node scripts/checklists-check.js expo/dist (exits 1 on a failure)
 const http = require("http"), fs = require("fs"), path = require("path");
 const { chromium } = require(path.join(__dirname, "..", "expo", "node_modules", "playwright"));
@@ -88,6 +89,64 @@ server.listen(0, async () => {
     await page.goto(base + "/my-checklists", { waitUntil: "networkidle" }); await page.waitForTimeout(1200);
     check("both lists on My checklists", (await btn(/^Synthetic ortho list, Main OR · /).count()) === 1 && (await btn(/^Copy of Synthetic ortho list, Main OR · /).count()) === 1);
     check("usage line shown", (await page.getByText("Not used on a case yet").count()) === 2);
+  } catch (e) {
+    out.push([`threw: ${e.message.split("\n")[0]}`, false]);
+  }
+  // S-046a (packet 029 §1): My checklists is one entry everywhere a checklist is chosen. A clean phone each time.
+  try {
+    const fresh = async () => {
+      const ctx = await browser.newContext({ viewport: { width: 375, height: 667 }, reducedMotion: "reduce" });
+      return ctx.newPage();
+    };
+    const on = (p) => ({
+      btn: (name) => p.getByRole("button", { name, exact: typeof name === "string" }).filter({ visible: true }),
+      tap: async (name) => { const b = p.getByRole("button", { name, exact: typeof name === "string" }).filter({ visible: true }).first(); await b.scrollIntoViewIfNeeded().catch(() => {}); await b.click(); await p.waitForTimeout(500); },
+      lists: () => p.evaluate((k) => JSON.parse(localStorage.getItem(k) || '{"data":[]}').data, KEY),
+    });
+    // 1. Plan, top row: My checklists beside Tonight's board, in the first screen, 44 pt or more.
+    let p = await fresh(), u = on(p);
+    await p.goto(base + "/plan", { waitUntil: "networkidle" }); await p.waitForTimeout(1500);
+    for (const name of ["Not now", "Skip"]) { const b = p.getByText(name, { exact: true }).filter({ visible: true }).first(); if (await b.isVisible().catch(() => false)) { await b.click(); await p.waitForTimeout(500); } }
+    const mine = await u.btn("My checklists").first().boundingBox(), board = await u.btn("Tonight's board").first().boundingBox(), paste = await u.btn("Paste a plan").first().boundingBox();
+    check("Plan: My checklists in the top row, beside Tonight's board", mine && board && Math.abs(mine.y - board.y) < 4 && mine.y < paste.y);
+    check("Plan: My checklists in the first screen, >= 44 pt", mine && mine.y + mine.height <= 667 && mine.height >= 44 && mine.width >= 44);
+    await u.tap("My checklists");
+    check("Plan: My checklists opens /my-checklists", new URL(p.url()).pathname === "/my-checklists");
+    await p.context().close();
+    // 2. Library setup page: Make it mine copies the setup and opens the owned copy.
+    p = await fresh(); u = on(p);
+    await p.goto(base + "/library/setup-lap-chole", { waitUntil: "networkidle" }); await p.waitForTimeout(1500);
+    check("Library: no old label", (await u.btn("Copy to my checklists").count()) === 0);
+    const make = await u.btn("Make it mine").first().boundingBox();
+    check("Library: Make it mine >= 44 pt", make && make.height >= 44 && make.width >= 44);
+    await u.tap("Make it mine");
+    await p.waitForURL(/my-checklists\/my-/).catch(() => {}); await p.waitForTimeout(800);
+    let [copy] = await u.lists();
+    check("Library: Make it mine saved a copy of this setup", copy && copy.from === "setup-lap-chole" && copy.phases.length > 0);
+    check("Library: Make it mine opened the owned copy", copy && new URL(p.url()).pathname === `/my-checklists/${copy.id}` && (await p.getByText(copy.title, { exact: true }).filter({ visible: true }).count()) > 0);
+    // 3. Case page: Use one of mine shows the owned list; on a clean phone it leads to My checklists.
+    await p.goto(base + "/case/new", { waitUntil: "networkidle" }); await p.waitForTimeout(1000);
+    await p.getByRole("button", { name: "When: Today", exact: true }).click();
+    await p.getByLabel("Note or board").fill("Synthetic case");
+    await u.btn("Start the case").first().click();
+    await p.waitForURL(/case\/case-/); await p.waitForTimeout(1000);
+    await u.tap("Add to this case");
+    await u.tap("Use one of mine");
+    check("Case: Use one of mine lists the owned copy", (await u.btn(copy.title).count()) === 1);
+    await p.context().close();
+    p = await fresh(); u = on(p);
+    await p.goto(base + "/case/new", { waitUntil: "networkidle" }); await p.waitForTimeout(1000);
+    await p.getByRole("button", { name: "When: Today", exact: true }).click();
+    await p.getByLabel("Note or board").fill("Synthetic case");
+    await u.btn("Start the case").first().click();
+    await p.waitForURL(/case\/case-/); await p.waitForTimeout(1000);
+    await u.tap("Add to this case");
+    check("Case, no lists yet: Use one of mine still offered", (await u.btn("Use one of mine").count()) === 1);
+    await u.tap("Use one of mine");
+    check("Case, no lists yet: says so", (await p.getByText("No checklists of your own yet.").filter({ visible: true }).count()) === 1);
+    await u.tap("Open My checklists");
+    check("Case, no lists yet: Open My checklists goes there", new URL(p.url()).pathname === "/my-checklists");
+    await p.context().close();
   } catch (e) {
     out.push([`threw: ${e.message.split("\n")[0]}`, false]);
   }

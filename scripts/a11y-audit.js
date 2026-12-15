@@ -10,6 +10,8 @@
  *
  * Run from the repo root after `cd expo && npx expo export --platform web`:
  *   node scripts/a11y-audit.js expo/dist [--json out.json] [--routes /today,/plan]
+ *   SEED_LISTS=1 node scripts/a11y-audit.js expo/dist --routes /my-checklists,/my-checklists/my-audit-1   (S-046a: a
+ *   synthetic list the resident owns, from scripts/synthetic-lists.js, is stored before each page loads)
  */
 const http = require("http");
 const fs = require("fs");
@@ -55,6 +57,10 @@ const server = http.createServer((q, r) => {
 server.listen(8094, async () => {
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 393, height: 852 } });
+  if (process.env.SEED_LISTS)
+    await page.addInitScript((s) => {
+      for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v);
+    }, require("./synthetic-lists").myListSeed());
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   const report = [];

@@ -166,7 +166,8 @@ test("setup pages: Quick shows the checklist and tools; In-depth adds sources, d
   );
   assert.match(view, /deep && list\.curated/);
   assert.match(view, /Where the sources differ/);
-  assert.match(view, /Copy to my checklists/);
+  // S-046a: packet 029 §1 names the Library setup page copy "Make it mine" (was "Copy to my checklists").
+  assert.match(view, /title="Make it mine"/);
   // S-062: the favourite moved from a filled button to the header star; setup pages still save favourites.
   assert.doesNotMatch(view, /Favorite checklist/);
   assert.match(page, /<FavoriteIcon id=\{entry\.id\} \/>/);
