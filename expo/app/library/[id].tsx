@@ -110,6 +110,33 @@ export default function Detail() {
       </Screen>
     );
   const points = keyPoints(entry.summary);
+  // D-78 (S-008, packet 008 "first content within 160 px"): the first content sits directly under the title block,
+  // so the Quick / In-depth choice follows it, as on drug pages (features/DrugDetail.tsx): after the block images, the
+  // cheat sheet, the setup's tools, the checklist when a setup has no tools, or the first section.
+  const sectionsShown =
+    !checklist &&
+    (sheet ? 0 : entry.quick.length) +
+      (mode === "learn" ? entry.learn.length : 0) >
+      0;
+  const viewAt = images
+    ? "top"
+    : sheet
+      ? "sheet"
+      : checklist
+        ? tools.length
+          ? "tools"
+          : "checklist"
+        : sectionsShown
+          ? "firstSection"
+          : "top";
+  const viewChoice = (
+    <Choice
+      label="View"
+      value={mode === "learn" ? "In-depth" : "Quick"}
+      options={["Quick", "In-depth"]}
+      onChange={(v) => setMode(v === "In-depth" ? "learn" : "quick")}
+    />
+  );
   return (
     <Screen
       title={entry.title}
@@ -137,12 +164,7 @@ export default function Detail() {
           Y-03: every library page uses the same name and words. */}
       {/* S-008 (packet 008): block pages open on the image, credit line included (D-10). */}
       {images && <BlockImages set={images} />}
-      <Choice
-        label="View"
-        value={mode === "learn" ? "In-depth" : "Quick"}
-        options={["Quick", "In-depth"]}
-        onChange={(v) => setMode(v === "In-depth" ? "learn" : "quick")}
-      />
+      {viewAt === "top" && viewChoice}
       {sheet && (
         <Panel title="At a glance" tone="blue">
           {sheet.rows.map((r) => (
@@ -155,6 +177,7 @@ export default function Detail() {
           ))}
         </Panel>
       )}
+      {viewAt === "sheet" && viewChoice}
       {checklist && tools.length ? (
         <Panel
           title="Calculators and tools for this case"
@@ -166,6 +189,7 @@ export default function Detail() {
           ))}
         </Panel>
       ) : null}
+      {viewAt === "tools" && viewChoice}
       {checklist ? (
         <CaseChecklistView
           key={id}
@@ -174,6 +198,7 @@ export default function Detail() {
           mode={mode}
         />
       ) : null}
+      {viewAt === "checklist" && viewChoice}
       {checklist && mode === "learn" ? (
         <Heading>Case setup in detail</Heading>
       ) : null}
@@ -198,27 +223,30 @@ export default function Detail() {
             ...(sheet ? [] : entry.quick),
             ...(mode === "learn" ? entry.learn : []),
           ].map((s, i) => (
-            // S-008 (03 §5 rule 1): Quick view opens on the first section; the others start closed, each showing
-            // its first line. In-depth shows every section open, as the reader asked for depth.
-            <Panel
-              key={s.title}
-              title={s.title}
-              tone={entry.kind === "procedure" ? "teal" : "blue"}
-              collapsible={mode !== "learn" && i > 0}
-              glance={bodyLines(s.body)[0]}
-              // S-008 rule 2: open state remembered per page type (content/sectionState.ts), not per page.
-              open={sectionOpen(sections, pageType(entry), s.title, i)}
-              onToggle={(o) =>
-                void sectionStateStore.update((st) =>
-                  setSectionOpen(st, pageType(entry), s.title, o),
-                )
-              }
-            >
-              <BodyText
-                body={s.body}
+            <React.Fragment key={s.title}>
+              {/* S-008 (03 §5 rule 1): Quick view opens on the first section; the others start closed, each
+                  showing its first line. In-depth shows every section open, as the reader asked for depth. */}
+              <Panel
+                title={s.title}
                 tone={entry.kind === "procedure" ? "teal" : "blue"}
-              />
-            </Panel>
+                collapsible={mode !== "learn" && i > 0}
+                glance={bodyLines(s.body)[0]}
+                // S-008 rule 2: open state remembered per page type (content/sectionState.ts), not per page.
+                open={sectionOpen(sections, pageType(entry), s.title, i)}
+                onToggle={(o) =>
+                  void sectionStateStore.update((st) =>
+                    setSectionOpen(st, pageType(entry), s.title, o),
+                  )
+                }
+              >
+                <BodyText
+                  body={s.body}
+                  tone={entry.kind === "procedure" ? "teal" : "blue"}
+                />
+              </Panel>
+              {/* D-78: the View choice follows the first section, so the first content sits under the title. */}
+              {i === 0 && viewAt === "firstSection" && viewChoice}
+            </React.Fragment>
           ))}
       {blocks && (
         <Panel

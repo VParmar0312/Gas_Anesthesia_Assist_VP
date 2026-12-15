@@ -41,8 +41,10 @@ test("S-008: library pages carry the note icon in the header, and block images c
   const page = read("app", "library", "[id].tsx");
   assert.match(page, /<NoteIcon entryId=\{entry\.id\} \/>/);
   const img = page.indexOf("{images && <BlockImages set={images} />}");
-  const view = page.indexOf('label="View"');
+  // D-78 made the View choice one element placed by viewAt; on a page with images it renders right after them.
+  const view = page.indexOf('{viewAt === "top" && viewChoice}');
   assert.ok(img > 0 && view > img, "images render before the View choice");
+  assert.match(page, /const viewAt = images\s*\?\s*"top"/, "a page with images puts the View choice after them");
   assert.equal(page.split("<BlockImages").length - 1, 1, "images render once");
 });
 
@@ -73,4 +75,17 @@ test("S-008: Quick view opens on the first section; later sections start closed 
 
 test("S-008 review: opening the note editor puts focus in its field", () => {
   assert.match(read("features", "EntryNote.tsx").replace(/\s+/g, " "), /multiline \/\/ [^\n]*?autoFocus \/>/);
+});
+
+test("S-008 (D-78): on setup and topic pages the View choice follows the first content, not the title", () => {
+  const page = readFileSync(join(__dirname, "..", "app", "library", "[id].tsx"), "utf8");
+  // One View choice, placed by viewAt: after the images, the cheat sheet, the setup's tools, the checklist, or the
+  // first section; "top" only when nothing comes before it.
+  assert.equal(page.split('label="View"').length - 1, 1);
+  const order = ["{images && <BlockImages", 'viewAt === "top"', 'title="At a glance"', 'viewAt === "sheet"',
+    'title="Calculators and tools for this case"', 'viewAt === "tools"', "<CaseChecklistView",
+    'viewAt === "checklist"', 'i === 0 && viewAt === "firstSection"'];
+  const at = order.map((s) => page.indexOf(s));
+  assert.ok(at.every((n) => n > 0), `all present: ${JSON.stringify(at)}`);
+  assert.deepEqual([...at].sort((a, b) => a - b), at, "View choice placed after each kind of first content");
 });
