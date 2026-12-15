@@ -242,8 +242,9 @@ function SettingsForm() {
           promise zero transmission or PHI compliance.
         </Txt>
         <Txt>
-          Without an account, nothing leaves this phone except the source links
-          you open. Sign-in is optional and sends your email address to Gas’s
+          Without an account, the phone reaches only the source links you open,
+          your calendar link if you connect one, and the ACGME site in the
+          ACGME tab. Sign-in is optional and sends your email address to Gas’s
           server. The AI features above are off until you allow them; each then
           sends only what it describes, after the identifier check, and Gas
           keeps none of that text. Offline references are bundled.
