@@ -111,7 +111,8 @@ export function CaseEditorSheet({
           onPress={() => {
             Keyboard.dismiss();
             setConfirm(false);
-            router.push("/(tabs)/or");
+            // S-041, D-74: the crisis list itself, as the stack header's Crisis button.
+            router.push("/(tabs)/or/crisis");
           }}
         />
       </View>

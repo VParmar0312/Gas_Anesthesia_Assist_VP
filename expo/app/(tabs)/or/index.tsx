@@ -3,7 +3,6 @@ import { useCurrentFilings } from "../../../features/filing/useCurrentFilings";
 import { Grid, Panel, Tile } from "../../../components/ui/clinical";
 import { useRouter } from "expo-router";
 import React from "react";
-import { View } from "react-native";
 import { Accordion, Button, Notice, Screen, Txt } from "../../../components/ui";
 import { catalog, crisisEntries } from "../../../content/catalog";
 import { logView } from "../../../content/onboarding";
@@ -13,7 +12,8 @@ import {
   loggedToday,
 } from "../../../content/caseNow";
 import { owed } from "../../../content/caseWorkspace";
-import { EntryRow, entryRoute } from "../../../features/Discovery";
+import { EntryRow } from "../../../features/Discovery";
+import { CrisisChip } from "../../../features/CrisisChip";
 import {
   CasePage,
   CASE_STATUS,
@@ -33,9 +33,9 @@ const appstoreCrisis = catalog.find((e) => e.id === "gas-crisis");
 
 /**
  * B-16 and D-55: the middle tab. When the resident has a case today (or tomorrow, the evening before), the tab is
- * that case: checklist, drugs, calculators, notes and "Case done · log it" (W-17). Crisis protocols stay one tap away
- * as chips at the top, so any protocol is two taps from anywhere (IA §4). With no case, the tab is the OR toolkit:
- * the crisis chips, Start a case, the tools used in the room, then the full crisis list in one fold (S-056). Glove mode keeps its one-tap switch
+ * that case: checklist, drugs, calculators, notes and "Case done · log it" (W-17). D-74: one Crisis chip at the top
+ * opens the list of crisis protocols (each one tap from it). With no case, the tab is the OR toolkit:
+ * the Crisis chip, Start a case, the tools used in the room, then the full crisis list in one fold (S-056). Glove mode keeps its one-tap switch
  * (B-28), beside the tools in both views (Y-03a).
  */
 export default function OperatingRoom() {
@@ -136,7 +136,7 @@ export default function OperatingRoom() {
         title={current.draft.procedure ?? "Your case"}
         subtitle={`${current.draft.date === today ? "Today" : "Tomorrow"} · ${caseSubtitle(current).split(" · ").slice(1).join(" · ")}`}
       >
-        <CrisisChips onOpen={(href) => router.push(href)} />
+        <CrisisChip />
         {activeEvents}
         {error && <Notice error>{error}</Notice>}
         {others.map((c) => (
@@ -170,9 +170,9 @@ export default function OperatingRoom() {
       title="In the OR"
       subtitle="Crisis references first. Call for help. Use the locally adopted emergency pathway."
     >
-      {/* Y-03a: the crisis chips open the tab, as in the case view, so every protocol is one tap from the top on an
-          iPhone SE; the glove switch moves down beside the tools. */}
-      <CrisisChips onOpen={(href) => router.push(href)} />
+      {/* Y-03a, D-74: the Crisis chip opens the tab, as in the case view, so the crisis list is one tap from the top on
+          an iPhone SE; the glove switch moves down beside the tools. */}
+      <CrisisChip />
       <Button
         title="Start a case (plan, checklist, log)"
         hint="Your case opens here: checklist, drugs, calculators, notes and logging."
@@ -186,8 +186,8 @@ export default function OperatingRoom() {
         <Txt bold>Local emergency contact: {p.emergencyContact}</Txt>
       )}
       {tools}
-      {/* S-056: the full crisis list repeats the chips above, so it folds into one line; the source notice travels
-          with it unchanged (D-12). Every protocol stays one tap from the top through the chips. */}
+      {/* S-056: the full crisis list repeats the Crisis chip's list, so it folds into one line; the source notice travels
+          with it unchanged (D-12). Every protocol stays two taps from the top through the chip (D-74). */}
       <Accordion title={`All crisis protocols (${crisisEntries.length})`} tone="rose">
         <Notice>
           These summaries are checked against their sources. They do not replace
@@ -203,52 +203,5 @@ export default function OperatingRoom() {
       </Accordion>
       {glove}
     </Screen>
-  );
-}
-
-/** Short chip names residents use; the spoken label keeps the full protocol name. */
-const SHORT: Record<string, string> = {
-  mh: "MH",
-  last: "LAST",
-  anaphylaxis: "Anaphylaxis",
-  "failed-airway": "Failed airway",
-  hemorrhage: "Hemorrhage",
-  hypoxia: "Hypoxia",
-  arrest: "Arrest",
-};
-
-/**
- * Y-03a, WCAG 2.5.3 (Label in Name): the spoken name starts with the chip's visible words ("MH, crisis: Malignant
- * hyperthermia"), so a voice-control user can say what they see.
- */
-function chipLabel(id: string, title: string): string {
-  const short = SHORT[id] ?? title;
-  return title.toLowerCase().startsWith(short.toLowerCase())
-    ? `${title}, crisis protocol`
-    : `${short}, crisis: ${title}`;
-}
-
-/** W-17: every crisis protocol as a one-tap chip above the case, so a protocol stays two taps from anywhere. */
-function CrisisChips({
-  onOpen,
-}: {
-  onOpen: (href: ReturnType<typeof entryRoute>) => void;
-}) {
-  return (
-    <View style={{ gap: 8 }}>
-      <Txt bold>Crisis</Txt>
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-        {crisisEntries.map((e) => (
-          <Button
-            key={e.id}
-            subtle
-            danger
-            title={SHORT[e.id] ?? e.title}
-            label={chipLabel(e.id, e.title)}
-            onPress={() => onOpen(entryRoute(e))}
-          />
-        ))}
-      </View>
-    </View>
   );
 }

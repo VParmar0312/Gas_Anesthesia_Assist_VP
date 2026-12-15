@@ -26,6 +26,7 @@ import { useReducedMotion } from "./useReducedMotion";
 import { MessageSquare, Settings } from "./icons";
 import Constants from "expo-constants";
 import { feedbackInHeader } from "../../content/feedback";
+import { headerCrisisOnRoot } from "../../content/routes";
 import { sources, contentVersion } from "../../content/sources";
 import {
   palettes,
@@ -188,58 +189,74 @@ export function Screen({
                   GAS / COMPANION
                 </Text>
               )}
-              {/* S-010 (packet 010): on tester builds, feedback one tap from every tab root, beside Preferences (the
-                  auto margin keeps it on the right). It opens the Preferences feedback row already unfolded, with
-                  this tab as the screen. */}
-              {!back &&
-                feedbackInHeader({
-                  platform: Platform.OS,
-                  profile: Constants.expoConfig?.extra?.buildProfile,
-                }) && (
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel="Feedback"
-                    hitSlop={4}
-                    onPress={() =>
-                      router.push({
-                        pathname: "/(tabs)/today/about",
-                        params: { from: pathname, feedback: "1" },
-                      })
-                    }
-                    style={({ pressed }) => ({
-                      marginLeft: "auto",
-                      minWidth: 44,
-                      minHeight: 44,
-                      alignItems: "center",
-                      justifyContent: "center",
-                      opacity: pressed ? 0.6 : 1,
-                    })}
-                  >
-                    <MessageSquare color={t.muted} size={22} />
-                  </Pressable>
-                )}
-              {/* S-049 (owner, run 136): one way into Preferences from every tab root, top right. */}
               {!back && (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Preferences"
-                  hitSlop={4}
-                  onPress={() =>
-                    router.push({
-                      pathname: "/(tabs)/today/about",
-                      params: { from: pathname },
-                    })
-                  }
-                  style={({ pressed }) => ({
-                    minWidth: 44,
-                    minHeight: 44,
-                    alignItems: "center",
-                    justifyContent: "center",
-                    opacity: pressed ? 0.6 : 1,
-                  })}
+                <View
+                  style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
                 >
-                  <Settings color={t.muted} size={22} />
-                </Pressable>
+                  {/* S-010 (packet 010): on tester builds, feedback one tap from every tab root, beside Preferences (the
+                    right-hand group keeps it on the right). It opens the Preferences feedback row already unfolded, with
+                    this tab as the screen. */}
+                  {!back &&
+                    feedbackInHeader({
+                      platform: Platform.OS,
+                      profile: Constants.expoConfig?.extra?.buildProfile,
+                    }) && (
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel="Feedback"
+                        hitSlop={4}
+                        onPress={() =>
+                          router.push({
+                            pathname: "/(tabs)/today/about",
+                            params: { from: pathname, feedback: "1" },
+                          })
+                        }
+                        style={({ pressed }) => ({
+                          minWidth: 44,
+                          minHeight: 44,
+                          alignItems: "center",
+                          justifyContent: "center",
+                          opacity: pressed ? 0.6 : 1,
+                        })}
+                      >
+                        <MessageSquare color={t.muted} size={22} />
+                      </Pressable>
+                    )}
+                  {/* S-049 (owner, run 136): one way into Preferences from every tab root, top right. */}
+                  {!back && (
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel="Preferences"
+                      hitSlop={4}
+                      onPress={() =>
+                        router.push({
+                          pathname: "/(tabs)/today/about",
+                          params: { from: pathname },
+                        })
+                      }
+                      style={({ pressed }) => ({
+                        minWidth: 44,
+                        minHeight: 44,
+                        alignItems: "center",
+                        justifyContent: "center",
+                        opacity: pressed ? 0.6 : 1,
+                      })}
+                    >
+                      <Settings color={t.muted} size={22} />
+                    </Pressable>
+                  )}
+                  {/* S-041 (D-74): Plan, Log and the gear-header screens inside a tab carry the Crisis button too, so a
+                      protocol stays two taps away now that the OR tab has one Crisis chip. Subtle, so it is not a
+                      second filled action on the screen. */}
+                  {crisis && headerCrisisOnRoot(pathname) && (
+                    <Button
+                      title="Crisis"
+                      subtle
+                      danger
+                      onPress={() => router.push("/(tabs)/or/crisis")}
+                    />
+                  )}
+                </View>
               )}
               {back && (
                 <View
@@ -250,7 +267,8 @@ export function Screen({
                     <Button
                       title="Crisis"
                       danger
-                      onPress={() => router.push("/(tabs)/or")}
+                      // S-041, D-74: straight to the list of crisis scenarios (the OR tab no longer lists each one).
+                      onPress={() => router.push("/(tabs)/or/crisis")}
                     />
                   )}
                 </View>

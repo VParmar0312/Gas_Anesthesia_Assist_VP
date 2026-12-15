@@ -44,7 +44,8 @@ import {
   showUseQuestion,
 } from "../../../content/onboarding";
 import { showWelcomeDemo } from "../../../content/welcomeDemo";
-import { Private } from "../../../features/AppLock";
+import { Private, useLock } from "../../../features/AppLock";
+import { CrisisChip } from "../../../features/CrisisChip";
 import {
   chooseUse,
   todayOrder,
@@ -372,21 +373,24 @@ function RepeatLast() {
 
 /**
  * S-055 (owner feedback run 137): saved favorites at the foot of Today, for quick reference in the room. At most six,
- * as compact chips named by their titles; the rest stay in Library's Favorites. Nothing shows until something is
- * saved, so Today's first screen is unchanged.
+ * as compact chips named by their titles; the rest stay in Library's Favorites.
+ * S-041, D-74: the row always opens with the Crisis chip (the list of crisis scenarios), shown while locked too; the
+ * favorites follow it only while unlocked, since they are the resident's own.
  */
-function FavoritesStrip() {
+function TodayTools() {
   const router = useRouter();
+  const { locked } = useLock();
   const { data: p } = useStore(preferencesStore);
   const { shown, more } = todayFavorites(p.favorites, catalog);
-  if (!shown.length) return null;
+  const favorites = locked ? [] : shown;
   return (
     <View style={{ gap: 8 }}>
       <Txt muted bold size={13}>
-        Favorites
+        {favorites.length ? "Tools and favorites" : "Tools"}
       </Txt>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-        {shown.map((e) => (
+        <CrisisChip />
+        {favorites.map((e) => (
           <Button
             key={e.id}
             subtle
@@ -394,7 +398,7 @@ function FavoritesStrip() {
             onPress={() => router.push(entryRoute(e))}
           />
         ))}
-        {more ? (
+        {favorites.length && more ? (
           <Button
             subtle
             title={`All favorites (${shown.length + more})`}
@@ -523,9 +527,7 @@ export default function Home() {
       <Private fallback={null}>
         <RepeatLast />
       </Private>
-      <Private fallback={null}>
-        <FavoritesStrip />
-      </Private>
+      <TodayTools />
       {(error || cases.error) && <Notice error>{error || cases.error}</Notice>}
       <Button
         title="Preferences, backups & about"

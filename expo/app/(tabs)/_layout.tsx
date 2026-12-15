@@ -11,8 +11,9 @@ import { useGlove, useTheme } from "../../components/ui";
 
 /**
  * B-16: tabs in the order of a resident's day (ops/design/IA.md §2): Today, Plan, OR, Log, Library.
- * Crisis protocols open first on the OR tab, so any protocol is two taps from anywhere; detail screens also keep
- * their header Crisis button. D-55: when a case is current, the OR tab is that case, with the crisis chips above it.
+ * Crisis: D-74 (S-041) puts one Crisis chip, which opens the crisis list, first on the OR tab and in Today's tools row;
+ * every other screen has a header Crisis button that opens the list, so any protocol is two taps from anywhere.
+ * D-55: when a case is current, the OR tab is that case, with the Crisis chip above it.
  */
 export default function Layout() {
   const t = useTheme();

@@ -35,7 +35,8 @@ test("S-055: tool pages offer Save favorite, like library, drug and checklist pa
 test("S-055: Today draws the strip below the cases, last before the Preferences link", () => {
   const src = readFileSync(join(__dirname, "..", "app", "(tabs)", "today", "index.tsx"), "utf8");
   const home = src.slice(src.indexOf("export default function Home"));
-  const fav = home.indexOf("<FavoritesStrip");
+  // S-041 (D-74): the strip became Today's tools row (Crisis chip first, then favorites).
+  const fav = home.indexOf("<TodayTools");
   assert.ok(fav > home.indexOf("<RepeatLast"), "after Repeat last");
   assert.ok(fav < home.indexOf('title="Preferences, backups & about"'), "before the Preferences link");
 });

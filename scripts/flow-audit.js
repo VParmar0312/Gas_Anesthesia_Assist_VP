@@ -142,11 +142,19 @@ const server = http
       await training.waitFor({ state: "hidden", timeout: 6000 });
     }
 
-    // 1. Crisis protocol from any screen: OR tab or the header's Crisis button, then the protocol.
-    const MH = "MH, crisis: Malignant hyperthermia";
+    // 1. Crisis protocol from any screen: the Crisis chip (Today, OR), the OR tab or the header's Crisis button, then
+    // the protocol in the crisis list. S-041 (D-74): one Crisis chip that opens the list replaced the seven protocol
+    // chips, so the OR tab costs a tap more; the header Crisis button opens the list itself.
+    const MH = /^CRISIS\s*Malignant hyperthermia|Malignant hyperthermia/;
+    const CHIP = "Crisis scenarios";
     const seen = (n) =>
       page.getByLabel(n, { exact: false }).or(page.getByRole("button", { name: n, exact: true }))
         .filter({ visible: true }).first().isVisible().catch(() => false);
+    const mhRow = () => page.getByRole("button", { name: MH }).filter({ visible: true }).first();
+    const seenMH = () => mhRow().isVisible().catch(() => false);
+    // Only the button named exactly "Crisis": getByLabel's substring match would also hit the OR tab's label.
+    const headerCrisis = () =>
+      page.getByRole("button", { name: "Crisis", exact: true }).filter({ visible: true }).first().isVisible().catch(() => false);
     for (const from of CRISIS_FROM) {
       await go(from.route);
       for (const v of from.via ?? []) {
@@ -155,21 +163,29 @@ const server = http
       }
       start(`Crisis (MH) from ${from.name ?? from.route}`, 2);
       try {
-        // The shortest visible way, one tap at a time: the MH chip, the OR tab, the header's Crisis button, or back.
+        // The shortest visible way, one tap at a time: the MH row, the Crisis chip, the OR tab, the header's Crisis
+        // button, or back.
         while (flow.taps < 4 && !/crisis\/(mh|malignant-hyperthermia)$/.test(page.url())) {
           await page.getByLabel(TAB_OR).or(page.getByRole("button", { name: "Crisis", exact: true }))
-            .or(page.getByLabel("Go back")).or(page.getByLabel(MH, { exact: false })).filter({ visible: true }).first()
+            .or(page.getByLabel("Go back")).or(page.getByLabel(CHIP)).filter({ visible: true }).first()
             .waitFor({ timeout: 8000 }).catch(() => {});
           const before = page.url();
-          const orTab = await seen(TAB_OR);
-          if (await seen(MH)) await tap(MH, { exact: false });
-          else if (orTab || (await seen("Crisis"))) {
-            // The URL may change while the outgoing tab is still visible.
-            // Require one tap to reveal the crisis chip within the navigation
-            // deadline. A second tap cannot rescue a failed transition. Charge
-            // the entire wait to app time, without subtracting a fixed sleep.
-            await tap(orTab ? TAB_OR : "Crisis");
-            await page.getByLabel(MH, { exact: false }).filter({ visible: true }).first()
+          if (await seenMH()) {
+            flow.taps += 1;
+            flow.decisions += 1;
+            flow.path.push('"Malignant hyperthermia"');
+            await mhRow().click();
+          } else if (await seen(CHIP)) {
+            await tap(CHIP, { exact: true });
+            await mhRow().waitFor({ timeout: 3000 });
+            continue;
+          } else if ((await headerCrisis()) || (await seen(TAB_OR))) {
+            // The header Crisis button opens the crisis list, the OR tab its Crisis chip, so the header button comes
+            // first when both show (S-041). The URL may change while the outgoing tab is still visible. Require one
+            // tap to reveal the Crisis chip or the crisis list within the navigation deadline. Charge the entire wait
+            // to app time.
+            await tap((await headerCrisis()) ? "Crisis" : TAB_OR);
+            await page.getByLabel(CHIP).filter({ visible: true }).first().or(mhRow())
               .waitFor({ timeout: 3000 });
             continue;
           }

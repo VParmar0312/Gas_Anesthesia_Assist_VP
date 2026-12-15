@@ -10,12 +10,13 @@ export default function AppStoreLayout() {
   const reducedMotion = useReducedMotion();
   const router = useRouter();
   // Y-04b: the same Crisis button as every Gas 2.0 stack screen, so a protocol stays 2 taps away from a v1 screen
-  // however deep it was opened (IA §4). Navigation only: nothing on the v1 screens changes (D-12).
+  // however deep it was opened (IA §4). Navigation only: nothing on the v1 screens changes (D-12). S-041, D-74: it
+  // opens the list of crisis scenarios, since the OR tab now has one Crisis chip instead of a chip per protocol.
   const crisis = () => (
     <Button
       title="Crisis"
       danger
-      onPress={() => router.push("/(tabs)/or")}
+      onPress={() => router.push("/(tabs)/or/crisis")}
     />
   );
   return (

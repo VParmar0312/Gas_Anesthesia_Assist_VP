@@ -157,9 +157,16 @@ export function AppLockCover() {
       {hidden ? null : (
         <>
           <UnlockCard />
+          {/* S-041 (D-74): crisis straight to the crisis list (a protocol in 2 taps, as before the single chip); the
+              room tools keep their own way to the OR tab (2 taps to a tool, as before). */}
           <Button
             danger
-            title="Crisis protocols and tools"
+            title="Crisis protocols"
+            onPress={() => router.navigate("/(tabs)/or/crisis")}
+          />
+          <Button
+            subtle
+            title="Tools in the room"
             onPress={() => router.navigate("/(tabs)/or")}
           />
         </>

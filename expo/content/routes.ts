@@ -29,3 +29,13 @@ export function prefsBackTarget(from: string | undefined): string | undefined {
   const root = TAB_ROOTS.find((r) => from === r || from.startsWith(`${r}/`));
   return root && root !== "/today" ? from : undefined;
 }
+
+/**
+ * S-041 (D-74): screens without Back that carry the header Crisis button. Today and the OR tab show the Crisis chip
+ * itself; the Library root lists the protocols in its first screen. Every other tab root, and the plain paths inside
+ * a tab that show the Preferences gear instead of Back (/or/tools, /log/new-case), get the button, so a protocol
+ * stays two taps away (IA §4).
+ */
+export function headerCrisisOnRoot(pathname: string): boolean {
+  return !["/", "/today", "/or", "/library", "/or/crisis"].includes(pathname);
+}

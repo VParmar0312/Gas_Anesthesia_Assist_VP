@@ -173,8 +173,9 @@ async function interaction(browser) {
   const field = start.getByLabel("Note or board");
   await field.pressSequentially("TKA");
   await start.getByRole("button", { name: "Crisis", exact: true }).click();
+  // S-041 (D-74): the header Crisis button opens the crisis list.
   await page
-    .getByLabel("MH, crisis: Malignant hyperthermia", { exact: false })
+    .getByRole("button", { name: /Malignant hyperthermia/ })
     .first()
     .waitFor();
   await start.waitFor({ state: "hidden" });
@@ -276,9 +277,11 @@ async function shortcuts(browser) {
   await text("Labor epidural").waitFor();
   assert.equal(await dialog.count(), 0);
   assert.equal((await rows(page, logKey)).length, count);
-  // The detailed form (Today's "Detailed log" tile before S-006) is two taps from Today: Log tab, then the form.
+  // The detailed form (Today's "Detailed log" tile before S-006) is in the Log tab's ⋯ menu since S-007 unit 4:
+  // Log tab, ⋯, then the form.
   await today();
   await logTab();
+  await page.getByLabel(/^More: board/).filter({ visible: true }).first().click();
   await tap("Log a case (detailed form)");
   await page.waitForURL(/\/log\/new-case$/);
   await page

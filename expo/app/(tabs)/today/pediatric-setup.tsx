@@ -257,7 +257,8 @@ function PediatricForm({
         <Button
           title="Open crisis references and check scope"
           danger
-          onPress={() => router.push("/(tabs)/or")}
+          // S-041 (D-74): the crisis list itself (one tap fewer than the OR tab and its Crisis chip).
+          onPress={() => router.push("/(tabs)/or/crisis")}
         />
       </Panel>
       <Button
