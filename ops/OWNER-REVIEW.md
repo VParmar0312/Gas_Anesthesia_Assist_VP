@@ -115,7 +115,7 @@ says "confirmed by the owner"; row C-24 and D-56 say the request is still waitin
 consent text's "Anthropic keeps no copy either (zero data retention)" must wait or be softened (default); (b) confirmed:
 record the date and reference in D-56. If nothing is decided: (a), and C-19 will not use the claim; row C-24a then softens the consent sentence (version bump).
 
-**GAS2-C31-1: the evaluation path on gas-dev after the next case-build deploy.** Where: row C-31 (commit after
+**GAS2-C31-1: the evaluation path on gas-dev after the next case-build deploy.** (Run 139, C-31a: evaluation calls now also hold against the shared daily ceiling; apply `20261215120000` and `20261215140000_ai_hold_eval.sql` before redeploying `case-build`, or evaluation calls get 503; residents are not affected. A full evaluation run now spends from the same $10 day as residents; raise `GAS_DAILY_CEILING_USD` on gas-dev if needed.) Where: row C-31 (commit after
 501ce77), supabase/functions/_shared/request.ts `callerKind`. The server now honours `x-gas-eval-token` only where
 `GAS_ALLOW_EVAL_TOKEN` is exactly `true`. Choices: (a) at the next gas-dev deploy, also set `GAS_ALLOW_EVAL_TOKEN=true`
 on gas-dev (never on gas-prod) so `npm run eval:ai` keeps working (default); (b) leave it unset and evaluate through a

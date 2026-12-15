@@ -5,7 +5,9 @@
  *
  * Callers (C-22b): a signed-in resident sends their Supabase access token (`Authorization: Bearer …`, which
  * supabase.functions.invoke adds); the call is checked against the monthly budget (D-21) and charged to public.ai_usage.
- * The capped evaluation sends `x-gas-eval-token` instead and is not metered. C-31: that header counts only where
+ * The capped evaluation sends `x-gas-eval-token` instead; it has no monthly budget or request cap, but (C-31a) it is held
+ * against the all-accounts daily ceiling like any call and charged to public.ai_usage with user_id null
+ * (public.ai_hold_eval). C-31: that header counts only where
  * GAS_ALLOW_EVAL_TOKEN is exactly "true" and GAS_EVAL_TOKEN is set (gas-dev only); anywhere else it is ignored and the
  * request needs a resident's token (callerKind in _shared/request.ts). The app never sends the header.
  *
@@ -30,6 +32,7 @@ import { MAX_BODY_BYTES, readCapped } from "../_shared/body.ts";
 import {
   type ChargeDeps,
   hold,
+  holdEval,
   identify,
   meterAfter,
   reserve,
@@ -122,9 +125,27 @@ const deps: ChargeDeps = {
       holdId: r.hold_id === null ? null : Number(r.hold_id),
     };
   },
+  // C-31a: the evaluation's hold, against the day ceiling only, with a row that belongs to no account.
+  holdEval: async (a) => {
+    if (!admin) throw new Error("no admin client");
+    const { data, error } = await admin.rpc("ai_hold_eval", {
+      p_task: a.task,
+      p_model: a.model,
+      p_worst: a.worstUsd,
+      p_day_ceiling: a.dayCeilingUsd,
+    });
+    if (error) throw new Error(error.code ?? "rpc failed");
+    const r = Array.isArray(data) ? data[0] : data;
+    if (!r) throw new Error("no hold");
+    return {
+      allowed: r.allowed === true,
+      scope: r.scope === "day" ? "day" : null,
+      holdId: r.hold_id === null ? null : Number(r.hold_id),
+    };
+  },
   settle: async (holdId, row) => {
     if (!admin) throw new Error("no admin client");
-    const { error } = await admin
+    const update = admin
       .from("ai_usage")
       .update({
         input_tokens: row.input_tokens,
@@ -133,8 +154,11 @@ const deps: ChargeDeps = {
         output_tokens: row.output_tokens,
         cost_usd: row.cost_usd,
       })
-      .eq("id", holdId)
-      .eq("user_id", row.user_id);
+      .eq("id", holdId);
+    // An evaluation row (user_id null) is matched with IS NULL: `eq` would compare with the text "null".
+    const { error } = await (row.user_id === null
+      ? update.is("user_id", null)
+      : update.eq("user_id", row.user_id));
     if (error) throw new Error(error.code ?? "update failed");
   },
 };
@@ -152,6 +176,9 @@ Deno.serve(async (req: Request) => {
   );
   let caller: { userId: string; jwt: string } | null = null;
   if (kind === "refuse") return json({ error: "unauthorized" }, 401);
+  // C-31a: the evaluation is held and charged too, so it needs the server key as much as a resident's call does.
+  if (kind === "eval" && !admin)
+    return json({ error: "server not configured" }, 503);
   if (kind === "user") {
     if (!url || !publishable || !admin)
       return json({ error: "server not configured" }, 503);
@@ -180,9 +207,11 @@ Deno.serve(async (req: Request) => {
   let spentBefore = 0;
   let holdId: number | null = null;
   let heldUsd = 0;
+  const inputChars = d.system.length + JSON.stringify(d.schema).length + raw.length;
+  const dayCap = dailyCeiling(Deno.env.get("GAS_DAILY_CEILING_USD"));
+  // The task the row is charged under: the resident's call, or the evaluation's (whose row has no user_id).
+  const task = caller ? "case-build" : "case-build-eval";
   if (caller) {
-    const inputChars = d.system.length + JSON.stringify(d.schema).length + raw.length;
-    const dayCap = dailyCeiling(Deno.env.get("GAS_DAILY_CEILING_USD"));
     const r = await reserve(deps, caller.jwt, price, inputChars, d.maxTokens, new Date(), dayCap);
     if (!r.ok) return json(r.body, r.status);
     const requestCap = dailyRequestCap(Deno.env.get("GAS_DAILY_REQUEST_CAP"));
@@ -191,6 +220,12 @@ Deno.serve(async (req: Request) => {
     spentBefore = h.spentUsd;
     holdId = h.holdId;
     heldUsd = r.worstUsd;
+  } else {
+    // C-31a: the evaluation (kind "eval") counts against the shared daily ceiling, atomically with residents' holds.
+    const h = await holdEval(deps, task, model, price, inputChars, d.maxTokens, new Date(), dayCap);
+    if (!h.ok) return json(h.body, h.status);
+    holdId = h.holdId;
+    heldUsd = h.worstUsd;
   }
 
   try {
@@ -198,18 +233,20 @@ Deno.serve(async (req: Request) => {
     const msg = await client.messages.create(buildRequest(d, input.call) as any);
     const text = msg.content.find((b) => b.type === "text");
     let meter: { level: string; remainingUsd: number; charged: boolean } | undefined;
-    if (caller && price && holdId !== null) {
+    if (price && holdId !== null) {
       // Charged at the requested model's price: the hold is corrected to the real cost before the answer goes back.
       // Nothing is logged (E-33c). If the correction fails the hold keeps the worst case, so the call is still
-      // charged (over, never under) and the paid-for answer is returned.
-      const row = usageRow(caller.userId, "case-build", model, price, msg.usage);
+      // charged (over, never under) and the paid-for answer is returned. The evaluation's row has no user (C-31a)
+      // and its answer carries no meter: it has no monthly budget.
+      const row = usageRow(caller ? caller.userId : null, task, model, price, msg.usage);
       let chargedUsd = row.cost_usd;
       try {
         await deps.settle(holdId, row);
       } catch {
         chargedUsd = Math.max(heldUsd, row.cost_usd);
       }
-      meter = { ...meterAfter(spentBefore, chargedUsd, new Date()), charged: true };
+      if (caller)
+        meter = { ...meterAfter(spentBefore, chargedUsd, new Date()), charged: true };
     }
     return json({
       version: d.version,
@@ -224,10 +261,10 @@ Deno.serve(async (req: Request) => {
     if (e instanceof Anthropic.APIError) {
       // The model refused the request (no answer, nothing billed): release the hold. Any other failure keeps the hold
       // at the worst case, since the request may have been served.
-      if (caller && holdId !== null) {
+      if (holdId !== null) {
         try {
           const zero = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };
-          await deps.settle(holdId, usageRow(caller.userId, "case-build", model, zero, {}));
+          await deps.settle(holdId, usageRow(caller ? caller.userId : null, task, model, zero, {}));
         } catch {
           // Left at the worst case: overcounts, never undercounts.
         }

@@ -38,6 +38,29 @@ secret for `ahcrfvhhxblbvpfqkjov.supabase.co` (header `x-gas-eval-token`).
    503 until the migration is applied.
 3. Optional: set the secret `GAS_DAILY_REQUEST_CAP` to change the cap from 60.
 
+## Evaluation and the daily ceiling (C-31a)
+
+The capped evaluation (`expo/scripts/eval-ai.ts`, header `x-gas-eval-token`, honoured only where
+`GAS_ALLOW_EVAL_TOKEN` is exactly "true", gas-dev only) has no resident, so it has no monthly budget and no request
+cap. From C-31a it still counts against the all-accounts daily dollar ceiling (`GAS_DAILY_CEILING_USD`, default $10):
+`case-build` calls `ai_hold_eval` from `migrations/20261215140000_ai_hold_eval.sql`, which under the same lock as
+`ai_hold` checks today's spend for everyone and writes an `ai_usage` row with `user_id` null and task
+`case-build-eval` at the call's worst case; after the answer the row is corrected to the real cost, as a resident's
+hold is. At the ceiling the evaluation gets 429 "daily AI limit reached" and the script stops. Before C-31a evaluation
+calls wrote no row, so they neither counted toward the ceiling nor showed in later calls' day totals. `ai_hold` still
+refuses a null user. `scripts/pg-migration-check.py` check 8 covers this on a local PostgreSQL 16.
+
+Deploy order on each project that runs the evaluation (gas-dev; gas-prod never sets `GAS_ALLOW_EVAL_TOKEN`, but apply
+the migration there too so the schemas stay the same):
+
+1. Apply `migrations/20261215140000_ai_hold_eval.sql`. It only adds `ai_hold_eval` (service_role only); the deployed
+   `case-build` does not call it yet, so applying it first breaks nothing.
+2. Only then redeploy: `supabase functions deploy case-build --project-ref ahcrfvhhxblbvpfqkjov --no-verify-jwt`. A
+   `case-build` redeployed before step 1 cannot find `ai_hold_eval`, so every evaluation call fails closed with 503
+   "meter unavailable" (residents' calls are not affected).
+3. Evaluation runs now spend from the same day budget as residents: on gas-dev a full evaluation run can use part of
+   the day's $10 default, so set `GAS_DAILY_CEILING_USD` higher on gas-dev if needed.
+
 ## Account deletion (C-08)
 
 What it does: the app's Account screen (signed in) has "Delete account". After the confirm step the app calls

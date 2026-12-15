@@ -8,6 +8,8 @@
  * and writes a row at the call's worst case in one locked transaction, so calls in flight cannot pass a ceiling
  * together; the row is corrected to the real cost after the answer. C-14: the same hold counts the resident's calls this
  * UTC day (one ai_usage row each) against a request cap, so a runaway client stops even while each call is cheap.
+ * C-31a: the capped evaluation (no resident) holds against the all-accounts day ceiling only (holdEval,
+ * public.ai_hold_eval), with a row whose user_id is null, so its spend counts toward the day like everyone else's.
  */
 import {
   BUDGET,
@@ -26,7 +28,8 @@ import {
 } from "./meter.ts";
 
 export type UsageRow = {
-  user_id: string;
+  /** The resident charged, or null for the capped evaluation (C-31a), whose rows belong to no account. */
+  user_id: string | null;
   task: string;
   model: string;
   input_tokens: number;
@@ -62,6 +65,17 @@ export type ChargeDeps = {
     monthSpentUsd: number;
     holdId: number | null;
   }>;
+  /**
+   * C-31a: public.ai_hold_eval with the server's secret key, for the capped evaluation (no resident). Under the same
+   * lock as `hold`, checks today's spend for everyone against the day ceiling and, when the worst case fits, writes a
+   * row with user_id null and returns its id. No month ceiling or request cap: there is no resident.
+   */
+  holdEval(args: {
+    task: string;
+    model: string;
+    worstUsd: number;
+    dayCeilingUsd: number;
+  }): Promise<{ allowed: boolean; scope: "day" | null; holdId: number | null }>;
   /** Corrects a hold to the finished call's tokens and cost, with the server's secret key. */
   settle(holdId: number, row: UsageRow): Promise<void>;
 };
@@ -229,12 +243,58 @@ export async function hold(
   return { ok: true, holdId: id, spentUsd: spent };
 }
 
+/**
+ * C-31a: the capped evaluation's hold. Like a resident's call it must fit its worst case under today's ceiling for the
+ * whole project (L-25), and it is held atomically with that ceiling (public.ai_hold_eval), so evaluation calls and
+ * residents' calls arriving together cannot pass it together. An unpriced model is refused, a reached ceiling answers
+ * 429 with scope "day", and anything unreadable fails closed, as for residents.
+ */
+export async function holdEval(
+  deps: Pick<ChargeDeps, "holdEval">,
+  task: string,
+  model: string,
+  price: Price | undefined,
+  inputChars: number,
+  maxTokens: number,
+  now: Date,
+  dailyCeilingUsd: number = DAILY_CEILING_USD,
+): Promise<{ ok: true; holdId: number; worstUsd: number } | Refusal> {
+  if (!price)
+    return { ok: false, status: 500, body: { error: "model not priced" } };
+  const worstUsd = worstCaseUsd(price, inputChars, maxTokens);
+  let h: Awaited<ReturnType<ChargeDeps["holdEval"]>>;
+  try {
+    h = await deps.holdEval({
+      task: task.slice(0, 40),
+      model: model.slice(0, 60),
+      worstUsd,
+      dayCeilingUsd: dailyCeilingUsd,
+    });
+  } catch {
+    return meterDown;
+  }
+  if (!h || typeof h.allowed !== "boolean") return meterDown;
+  if (!h.allowed)
+    return {
+      ok: false,
+      status: 429,
+      body: {
+        error: "daily AI limit reached",
+        scope: "day",
+        resumes: nextDay(now),
+      },
+    };
+  const id = Number(h.holdId);
+  if (!Number.isSafeInteger(id) || id <= 0) return meterDown;
+  return { ok: true, holdId: id, worstUsd };
+}
+
 const count = (n: number | null | undefined) =>
   Number.isFinite(n) && (n as number) > 0 ? Math.floor(n as number) : 0;
 
 /** Step 4: the row that charges one finished call (it replaces the hold's worst case). Cost rounds up to the column's 6 places, so it never undercounts. */
 export function usageRow(
-  userId: string,
+  userId: string | null,
   task: string,
   model: string,
   price: Price,

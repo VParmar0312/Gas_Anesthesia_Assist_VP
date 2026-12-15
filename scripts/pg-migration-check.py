@@ -17,6 +17,9 @@ Checks, all with synthetic ids:
      day, and is closed to residents and anon.
   7. C-08: deleting an account removes its profile but keeps its ai_usage rows with user_id null; they still count
      toward the all-accounts daily ceiling (ai_day_spend_all and both ai_hold overloads), and no resident can read them.
+  8. C-31a: evaluation holds (ai_hold_eval) write rows with user_id null that count toward the all-accounts daily
+     ceiling; ten concurrent ones never pass it; a resident's hold sees them; they are refused at the ceiling; the
+     server can settle them; anon and residents cannot run ai_hold_eval; ai_hold still refuses a null user.
 """
 import os
 import shutil
@@ -33,6 +36,7 @@ USER_B = "00000000-0000-4000-8000-00000000b002"
 USER_C = "00000000-0000-4000-8000-00000000c003"
 USER_D = "00000000-0000-4000-8000-00000000d004"
 USER_E = "00000000-0000-4000-8000-00000000e005"
+USER_F = "00000000-0000-4000-8000-00000000f006"
 
 # The parts of Supabase the migrations rely on: its three API roles, auth.users and auth.uid().
 SUPABASE_STUB = """
@@ -215,6 +219,61 @@ def main() -> int:
                  check=False)
         expect("7e. service_role may not give the kept rows an owner", r.returncode != 0 and
                "permission denied" in r.stderr, r.stderr.strip()[:80])
+
+        # 8. C-31a: the evaluation's hold. Today's total is D; a ceiling of D + $0.10 leaves room for exactly 2 holds of
+        # $0.05, whoever makes them.
+        day = float(psql("select coalesce(sum(cost_usd), 0) from public.ai_usage where created_at >= "
+                         "date_trunc('day', now() at time zone 'utc') at time zone 'utc';").stdout.strip())
+        ceiling = round(day + 0.10, 6)
+        nulls_before = int(psql("select count(*) from public.ai_usage where user_id is null;").stdout.strip())
+        ev = (f"begin; set local role service_role; "
+              f"select allowed from public.ai_hold_eval('case-build-eval', 'm', 0.05, {ceiling}); "
+              f"select pg_sleep(0.3); commit;")
+        with ThreadPoolExecutor(max_workers=10) as ex:
+            outs = list(ex.map(lambda _: psql(ev).stdout, range(10)))
+        allowed = sum(1 for o in outs if o.splitlines() and o.splitlines()[0] == "t")
+        rows = psql("select count(*), count(*) filter (where task = 'case-build-eval') from public.ai_usage "
+                    "where user_id is null;").stdout.strip()
+        expect("8. ten concurrent evaluation holds against the daily ceiling: 2 allowed, 2 rows with user_id null",
+               allowed == 2 and rows == f"{nulls_before + 2}|2", f"{allowed} allowed, null|eval rows {rows}")
+        total = psql("set role service_role; select public.ai_day_spend_all();").stdout.strip().splitlines()[-1]
+        expect("8b. ai_day_spend_all counts the evaluation holds", abs(float(total) - ceiling) < 1e-9,
+               f"day ${total}, ceiling ${ceiling}")
+        r = psql(f"set role service_role; select allowed, scope, hold_id is null "
+                 f"from public.ai_hold_eval('case-build-eval', 'm', 0.000001, {ceiling});")
+        expect("8c. at the ceiling an evaluation hold is refused with scope day and writes no row",
+               r.stdout.strip().splitlines()[-1] == "f|day|t", r.stdout.strip())
+        # A resident's hold sees the evaluation's spend: a ceiling of D + $0.015 fits a $0.01 hold only if the $0.10 of
+        # evaluation rows were left out of the day sum.
+        psql(f"insert into auth.users values ('{USER_F}');")
+        resident = round(day + 0.015, 6)
+        for name, call in (("seven-argument", f"public.ai_hold('{USER_F}', 'x', 'm', 0.01, 1000, {resident}, 1000)"),
+                           ("six-argument", f"public.ai_hold('{USER_F}', 'x', 'm', 0.01, 1000, {resident})")):
+            r = psql(f"begin; set local role service_role; select allowed, scope from {call}; rollback;")
+            expect(f"8d. {name} ai_hold counts the evaluation holds toward the day ceiling",
+                   r.stdout.strip().splitlines()[-1] == "f|day", r.stdout.strip())
+        # The server settles an evaluation row to the real cost (id and user_id is null), as case-build does.
+        r = psql("set role service_role; update public.ai_usage set cost_usd = 0.01, output_tokens = 7 "
+                 "where id = (select max(id) from public.ai_usage where task = 'case-build-eval') and user_id is null "
+                 "returning cost_usd;", check=False)
+        expect("8e. service_role settles an evaluation hold to the real cost", r.returncode == 0 and
+               r.stdout.strip().splitlines()[-1] == "0.010000", (r.stdout + r.stderr).strip()[:80])
+        r = psql(f"set role service_role; select allowed from public.ai_hold_eval('case-build-eval', 'm', 0.04, {ceiling});")
+        expect("8f. the settled-down cost frees room for the next evaluation hold",
+               r.stdout.strip().splitlines()[-1] == "t", r.stdout.strip())
+        for role in ("authenticated", "anon"):
+            r = psql(f"set role {role}; select * from public.ai_hold_eval('case-build-eval', 'm', 0, 1000);",
+                     check=False)
+            expect(f"8g. {role} refused: ai_hold_eval", r.returncode != 0 and "permission denied" in r.stderr,
+                   r.stderr.strip()[:80])
+        r = psql("set role service_role; select * from public.ai_hold_eval(null, 'm', 0.01, 1000);", check=False)
+        expect("8h. a missing task is refused as a bad argument", r.returncode != 0 and "bad arguments" in r.stderr,
+               r.stderr.strip()[:80])
+        for name, call in (("seven-argument", "public.ai_hold(null, 'x', 'm', 0.01, 1000, 1000, 60)"),
+                           ("six-argument", "public.ai_hold(null, 'x', 'm', 0.01, 1000, 1000)")):
+            r = psql(f"set role service_role; select * from {call};", check=False)
+            expect(f"8i. {name} ai_hold still refuses a null user", r.returncode != 0 and "bad arguments" in r.stderr,
+                   r.stderr.strip()[:80])
     finally:
         run([f"{BIN}/pg_ctl", "-D", data, "-m", "immediate", "stop"])
         shutil.rmtree(tmp, ignore_errors=True)

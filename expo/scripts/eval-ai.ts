@@ -148,7 +148,8 @@ async function main() {
     const body = old ?? ((await res!.json()) as Answer);
     if (res && !res.ok) {
       failures.push(`plan ${n}: HTTP ${res.status} ${body.error ?? ""}`);
-      if (res.status === 401 || res.status === 503) break;
+      // C-31a: 429 is the shared daily ceiling (the evaluation now counts against it); every later call would be refused too.
+      if (res.status === 401 || res.status === 429 || res.status === 503) break;
       continue;
     }
     if (res) {
