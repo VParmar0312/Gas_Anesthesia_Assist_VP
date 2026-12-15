@@ -17,26 +17,25 @@ export const USE_MODES: UseModeInfo[] = [
   {
     id: "logger",
     label: "Log cases fast",
-    firsts: "Log a case, Repeat last and what is owed come first",
+    firsts: "Log a case, Repeat last and what is owed first",
     depth: "quick",
   },
   {
     id: "planner",
     label: "Prepare tomorrow's cases",
-    firsts:
-      "Start a case and tomorrow's cases with their checklists come first",
+    firsts: "Tomorrow's case checklists first",
     depth: "quick",
   },
   {
     id: "learner",
     label: "Read and learn",
-    firsts: "Library search comes first; pages open In-depth",
+    firsts: "Library search first; pages open In-depth",
     depth: "learn",
   },
   {
     id: "power",
     label: "All of it",
-    firsts: "Cases first, with In-depth one tap away on every page",
+    firsts: "Cases first; In-depth one tap away",
     depth: "quick",
   },
 ];

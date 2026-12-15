@@ -3,7 +3,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { logView, residencyAnswer, roleLabel, showTrainingQuestion, validResidencyStart } from "../content/onboarding";
+import { logView, residencyAnswer, roleLabel, showTrainingQuestion, showUseQuestion, validResidencyStart } from "../content/onboarding";
+import { USE_MODES } from "../content/useModes";
 import { preferencesStore } from "../services/data";
 
 const read = (p: string) => readFileSync(join(__dirname, "..", p), "utf8");
@@ -65,4 +66,20 @@ test("B-18a: the student role is a valid saved preference and is offered in the 
   assert.equal(valid({ ...base, role: "fellow" }), false);
   assert.match(read("features/TrainingSetup.tsx"), /options=\{\["resident", "attending", "student"\]\}/);
   assert.match(read("app/(tabs)/today/about.tsx"), /options=\{\["resident", "attending", "student"\]\}/);
+});
+
+test("Z-02e: one first-run card at a time, and the use question fits 375×667", () => {
+  assert.equal(showUseQuestion({}, true), false, "waits while the welcome sample is offered");
+  assert.equal(showUseQuestion({}, false), true);
+  assert.equal(showUseQuestion({ use: "logger" }, false), false, "asked once");
+  const today = read("app/(tabs)/today/index.tsx").replace(/\s+/g, " ");
+  assert.match(today, /storesLoaded && showUseQuestion\(p, welcomeShowing\)/);
+  assert.match(today, /welcomeShowing = storesLoaded && showWelcomeDemo\(p, \{ cases: workspace\.data\.length, logged: logged\.data\.length \+ cases\.data\.length, \}\)/,
+    "the same test WelcomeDemo uses, so exactly one of the two shows");
+  // Skip sits in the title row, not as a fifth full-width button under the choices.
+  const card = today.slice(today.indexOf("function UseQuestion"), today.indexOf("function SearchBar"));
+  assert.ok(card.indexOf('title="Skip"') < card.indexOf("USE_MODES.map"), "Skip above the choices");
+  // Measured on the web export at 375×667 (run 139): each "label · firsts" fits two lines at 16 pt in about 36
+  // characters a line; longer text wrapped to three and pushed "All of it" under the tab bar.
+  for (const m of USE_MODES) assert.ok(`${m.label} · ${m.firsts}`.length <= 64, `${m.id} choice too long`);
 });

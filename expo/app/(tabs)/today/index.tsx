@@ -38,7 +38,12 @@ import { FilingStrip } from "../../../features/FilingReminder";
 import { TrainingQuestion } from "../../../features/TrainingSetup";
 import { WelcomeDemo } from "../../../features/welcome/WelcomeDemo";
 import { TodayDayLine } from "../../../features/schedule/DayLines";
-import { logView, showTrainingQuestion } from "../../../content/onboarding";
+import {
+  logView,
+  showTrainingQuestion,
+  showUseQuestion,
+} from "../../../content/onboarding";
+import { showWelcomeDemo } from "../../../content/welcomeDemo";
 import { Private } from "../../../features/AppLock";
 import {
   chooseUse,
@@ -402,12 +407,24 @@ function UseQuestion() {
     void preferencesStore.update((v) => chooseUse(v, use));
   return (
     <Card tone="blue">
-      <Txt bold size={17}>
-        How will you use Gas?
-      </Txt>
+      {/* Z-02e: Skip sits beside the question, so at 375×667 every choice and Skip clear the tab bar. */}
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+        <View style={{ flex: 1 }}>
+          <Txt bold size={17}>
+            How will you use Gas?
+          </Txt>
+        </View>
+        <Button
+          subtle
+          title="Skip"
+          hint="Keeps the current order and default view."
+          onPress={() =>
+            void preferencesStore.update((v) => ({ ...v, use: "power" }))
+          }
+        />
+      </View>
       <Txt muted size={15}>
-        This only changes what comes first. Everything stays one tap away, and
-        Preferences changes it later.
+        Only the order changes; nothing is hidden. Preferences changes it later.
       </Txt>
       {USE_MODES.map((m) => (
         <Button
@@ -417,14 +434,6 @@ function UseQuestion() {
           onPress={() => choose(m.id)}
         />
       ))}
-      <Button
-        subtle
-        title="Skip"
-        hint="Keeps the current order and default view."
-        onPress={() =>
-          void preferencesStore.update((v) => ({ ...v, use: "power" }))
-        }
-      />
     </Card>
   );
 }
@@ -468,7 +477,18 @@ export default function Home() {
   const router = useRouter();
   const { data: p, error, loaded } = useStore(preferencesStore);
   const cases = useStore(caseStore);
+  const workspace = useStore(workspaceStore);
+  const logged = useStore(acgmeCaseStore);
   const today = useLocalDay();
+  // Z-02e: the same test WelcomeDemo uses, so exactly one first-run card shows; nothing until every store has loaded.
+  const storesLoaded =
+    loaded && cases.loaded && workspace.loaded && logged.loaded;
+  const welcomeShowing =
+    storesLoaded &&
+    showWelcomeDemo(p, {
+      cases: workspace.data.length,
+      logged: logged.data.length + cases.data.length,
+    });
   return (
     <Screen title={dayTitle(today)}>
       {/* K-35: the connected calendar's line for today, under the date; the resident's own record, so behind the lock. */}
@@ -481,7 +501,9 @@ export default function Home() {
       </Private>
       {/* S-010 (03 §6 rule 1): on a clean phone, the product working comes first. */}
       <WelcomeDemo />
-      {loaded && !p.use ? <UseQuestion /> : null}
+      {storesLoaded && showUseQuestion(p, welcomeShowing) ? (
+        <UseQuestion />
+      ) : null}
       {loaded && showTrainingQuestion(p) ? <TrainingQuestion /> : null}
       {todayOrder(p.use).map((section) =>
         section === "cases" ? (

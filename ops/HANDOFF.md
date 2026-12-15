@@ -281,6 +281,10 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
 
 ## 6. Lessons learned
 
+- Run 139. A wait loop that times out is not a finished gate: `timeout … until [ -f X.txt ]` returns 0 through
+  `|| echo waiting`. Confirm X.txt exists and the JOURNEYS line is present before committing (K-52 was pushed early;
+  every step later passed). A first-run card on Today that is scrolled out of sight still counts as cut by the tab
+  bar at 375×667 (Z-02e): measure the button's bottom, not its text.
 - Run 138. The loop gate (check, e2e, export, journeys) does not run the browser audits. S-052 (1fbd91f) broke
   scripts/case-stage-audit.js (axe label-content-name-mismatch on "Edit list") and it reached main unnoticed for
   five commits. Before every commit that changes a screen, also run `node scripts/case-stage-audit.js expo/dist`

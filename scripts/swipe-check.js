@@ -67,6 +67,14 @@ server.listen(0, async () => {
     check("catalogue: a short drag (40 px) runs nothing", short === 0, short);
 
     await page.goto(base + "/today", { waitUntil: "networkidle" });
+    {
+      // Z-02e: on a clean phone the welcome sample comes first and the use question waits behind it; put it away.
+      const notNow = page.getByText("Not now", { exact: true }).filter({ visible: true }).first();
+      if (await notNow.waitFor({ timeout: 5000 }).then(() => true, () => false)) {
+        await notNow.click();
+        await notNow.waitFor({ state: "hidden", timeout: 6000 }).catch(() => {});
+      }
+    }
     for (const [title, role] of [["How will you use Gas?", null], ["About your training", "button"]]) {
       const q = page.getByText(title).filter({ visible: true }).first();
       if (await q.waitFor({ timeout: 5000 }).then(() => true, () => false)) {

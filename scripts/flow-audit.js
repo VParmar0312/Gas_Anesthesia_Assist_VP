@@ -120,6 +120,14 @@ const server = http
 
     // One-time question on a clean phone ("How will you use Gas?"): answered before the flows, not counted.
     await go("/today");
+    {
+      // Z-02e: on a clean phone the welcome sample comes first and the use question waits behind it; put it away.
+      const notNow = page.getByText("Not now", { exact: true }).filter({ visible: true }).first();
+      if (await notNow.waitFor({ timeout: 5000 }).then(() => true, () => false)) {
+        await notNow.click();
+        await notNow.waitFor({ state: "hidden", timeout: 6000 }).catch(() => {});
+      }
+    }
     // Wait for it: under the 4x CPU throttle it can render after the 300 ms settle, and a one-shot check then missed
     // it (Y-09 run: the question stayed on Today and "Repeat last" matched one of its answers).
     const question = page.getByText("How will you use Gas?").filter({ visible: true }).first();

@@ -8,6 +8,18 @@ import type { Preferences } from "../services/data";
 import type { Depth } from "./caseSections";
 import { expectedYear } from "./acgme/graduation";
 
+/**
+ * Z-02e: one first-run card at a time. On a clean phone the welcome sample comes first (S-010); "How will you use
+ * Gas?" waits until it is tried or put away, so the question's choices are not stacked under the sample card and cut
+ * by the tab bar at 375×667.
+ */
+export function showUseQuestion(
+  p: Pick<Preferences, "use">,
+  welcomeShowing: boolean,
+): boolean {
+  return p.use === undefined && !welcomeShowing;
+}
+
 /** The second card shows once, after the first question, until it is answered or skipped. */
 export function showTrainingQuestion(
   p: Pick<Preferences, "use" | "trainingAsked" | "residencyStart">,

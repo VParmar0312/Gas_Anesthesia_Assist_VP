@@ -81,7 +81,7 @@ K-52). K-51 (2ab5a2a): built by a worktree subagent, each fix with a test that f
 (ebc097c): host name only, order-based ids, names dropped from titles (0 of 11 synthetic names kept; the first rule
 over-stripped two existing titles and was narrowed). K-52: a redirect onto http is refused. Review of these: K-42 and
 K-51 were read in full before merging; E-06g checked against direction words, negation and hedges. A third subagent
-(S-028 labels) stopped on the usage limit and left nothing. Checks: 1,348 tests.
+(S-028 labels) stopped on the usage limit and left nothing. Checks: 1,348 tests. Process slip: K-52 (c9619d7) was pushed when the wait loop timed out, before journeys and the audits had finished; check, e2e and export had already passed, and the remaining steps then passed (journeys 17 OK, a11y 0 issues), so no failing commit went out. The wait now checks X.txt before any commit. Z-02e: on a clean phone at 375×667 the use question sat under the welcome card with 0 of 4 choices above the tab bar (604 px); now the welcome card shows alone (last action at 392 px), and after Not now the question's four choices end at 563 px with Skip in the title row. flow-audit, swipe-check and review-pack put the sample card away first.
 
 ### Run 138 • 14 December 2026 UTC • Claude
 
