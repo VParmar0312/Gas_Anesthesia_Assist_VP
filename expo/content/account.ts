@@ -89,3 +89,53 @@ export function secondsUntilResend(sentAt: number, now: number): number {
   const waited = Math.max(0, Math.floor((now - sentAt) / 1000));
   return Math.max(0, RESEND_AFTER_S - waited);
 }
+
+/**
+ * C-08 (App Store guideline 5.1.1(v)): the words for deleting the account in the app. The server deletes the sign-in
+ * account and its server rows (the profile and the AI usage records, by cascade). Cases live on the phone, not on the
+ * server, so they stay unless the resident also asks for this phone's data to be erased (a separate choice, off by
+ * default).
+ */
+export const DELETE_ACCOUNT = {
+  open: "Delete account",
+  title: "Delete your Gas account?",
+  deletes:
+    "This deletes your sign-in account and what the server keeps for it: your profile and the records of your AI suggestion use. It cannot be undone.",
+  stays:
+    "Your cases, case log, checklists and settings are kept on this phone, not on the server, so they stay here unless you also choose to erase them below.",
+  eraseChoice:
+    "Also erase everything Gas keeps on this phone: cases, case log, checklists, notes and settings",
+  confirm: "Delete account now",
+  confirmErase: "Delete account and erase this phone's data",
+  cancel: "Keep my account",
+  done: "Your account is deleted and this phone is signed out. Your cases stay on this phone.",
+  doneErased:
+    "Your account is deleted, this phone is signed out and everything Gas kept on this phone is erased.",
+} as const;
+
+/**
+ * What to tell the resident when the server did not confirm the deletion. The phone guarantees only its own side:
+ * nothing on it changed and the resident is still signed in, so they can try again.
+ */
+export function deleteFailureText(status: number): string {
+  const kept = "Nothing on this phone was changed.";
+  if (status === 0)
+    return `No connection, so the account was not deleted. ${kept} Try again when online.`;
+  if (status === 401)
+    return `Your sign-in has expired, so the account was not deleted. ${kept} Sign out, sign in again, then delete the account.`;
+  if (status === 404)
+    return `Account deletion is not available on the server yet. ${kept}`;
+  if (status === 200)
+    return `The server did not confirm the deletion. ${kept} Try again in a moment.`;
+  return `The account could not be deleted (server answered ${status}). ${kept} Try again later.`;
+}
+
+/** Keys Gas keeps on the phone: its own `gas:` keys (with their previous and recovery copies) and the v1 app's keys. */
+export const LEGACY_KEYS = [
+  "anesthesia_case_logs",
+  "anesthesia_acgme_requirements",
+  "anesthesia_checklist_state",
+] as const;
+export function isGasKey(key: string): boolean {
+  return key.startsWith("gas:") || (LEGACY_KEYS as readonly string[]).includes(key);
+}

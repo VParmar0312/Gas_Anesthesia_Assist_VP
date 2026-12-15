@@ -2,25 +2,42 @@
  * C-06: the optional Gas account, signed in with a code sent by email. One step at a time: address, code, signed in.
  * Everything on the phone works without it (D-03); the account lets server features know whose monthly allowance to
  * use (C-22, D-21). Only the address and the code are sent.
+ *
+ * C-08 (App Store guideline 5.1.1(v)): a signed-in resident can delete the account here. A confirm step says what is
+ * deleted (the account and its server rows) and what stays (everything on this phone, unless they also tick the
+ * separate erase choice, off by default). Nothing on the phone changes unless the server confirms the deletion.
  */
 import React, { useEffect, useState } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   AsyncButton,
   Button,
+  Check,
   Field,
+  Heading,
   Notice,
   Screen,
   Txt,
 } from "../components/ui";
 import {
   cleanCode,
+  DELETE_ACCOUNT,
   looksInstitutional,
   normalizeEmail,
   secondsUntilResend,
   SignInStep,
 } from "../content/account";
-import { sendCode, signOut, verifyCode } from "../services/account";
-import { supabase } from "../services/supabase";
+import {
+  deleteMyAccount,
+  erasePhoneData,
+  sendCode,
+  signOut,
+  verifyCode,
+} from "../services/account";
+import { allStores, scheduleStore } from "../services/data";
+import { keychain, supabase } from "../services/supabase";
+import { chunkedStore, functionInvoker } from "../services/supabaseCore";
+import { linkKey } from "../services/scheduleFeedCore";
 import { useAccount } from "../features/useAccount";
 
 export default function AccountScreen() {
@@ -31,6 +48,8 @@ export default function AccountScreen() {
   const [code, setCode] = useState("");
   const [said, setSaid] = useState("");
   const [now, setNow] = useState(() => Date.now());
+  const [deleting, setDeleting] = useState(false);
+  const [erase, setErase] = useState(false);
   useEffect(() => {
     if (step.step !== "code") return;
     const t = setInterval(() => setNow(Date.now()), 1000);
@@ -66,6 +85,70 @@ export default function AccountScreen() {
             setSaid("");
           }}
         />
+        {!deleting ? (
+          <Button
+            title={DELETE_ACCOUNT.open}
+            subtle
+            danger
+            onPress={() => {
+              setErase(false);
+              setSaid("");
+              setDeleting(true);
+            }}
+          />
+        ) : (
+          <>
+            <Heading>{DELETE_ACCOUNT.title}</Heading>
+            <Txt>{DELETE_ACCOUNT.deletes}</Txt>
+            <Txt>{DELETE_ACCOUNT.stays}</Txt>
+            <Check
+              label={DELETE_ACCOUNT.eraseChoice}
+              checked={erase}
+              onPress={() => setErase((v) => !v)}
+            />
+            <AsyncButton
+              title={
+                erase ? DELETE_ACCOUNT.confirmErase : DELETE_ACCOUNT.confirm
+              }
+              danger
+              action={async () => {
+                const r = await deleteMyAccount(
+                  {
+                    invoke: functionInvoker(client, "delete-account"),
+                    signOut: () => signOut(client),
+                    erasePhone: async () => {
+                      await scheduleStore.load();
+                      const k = keychain();
+                      await erasePhoneData({
+                        stores: allStores.map(({ store }) => store),
+                        keys: AsyncStorage,
+                        links: k ? chunkedStore(k) : null,
+                        linkKeys: scheduleStore
+                          .snapshot()
+                          .data.feeds.map((f) => linkKey(f.id)),
+                      });
+                    },
+                  },
+                  { confirmed: true, erasePhone: erase },
+                );
+                if (!r.ok) throw Error(r.text);
+                setDeleting(false);
+                setErase(false);
+                setStep({ step: "email" });
+                setCode("");
+                setSaid(r.text);
+              }}
+            />
+            <Button
+              title={DELETE_ACCOUNT.cancel}
+              subtle
+              onPress={() => {
+                setDeleting(false);
+                setErase(false);
+              }}
+            />
+          </>
+        )}
       </Screen>
     );
 

@@ -6,8 +6,11 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   authFailureText,
   cleanCode,
+  DELETE_ACCOUNT,
+  deleteFailureText,
   isCode,
   isEmail,
+  isGasKey,
   normalizeEmail,
 } from "../content/account";
 
@@ -90,4 +93,73 @@ export async function currentEmail(
 ): Promise<string | null> {
   const { data } = await client.auth.getSession();
   return data.session?.user.email ?? null;
+}
+
+/** C-08: what account deletion needs; the screen passes the app's client, stores and storage, tests pass fakes. */
+export type DeleteAccountDeps = {
+  /** The delete-account Edge Function (functionInvoker in services/supabaseCore.ts). Sends no user id. */
+  invoke(body: Record<string, unknown>): Promise<{ status: number; body: unknown }>;
+  /** Signs this phone out and removes the stored session (signOut above). */
+  signOut(): Promise<Result>;
+  /** Erases what Gas keeps on this phone (erasePhoneData); called only when the resident chose it. */
+  erasePhone(): Promise<void>;
+};
+
+/**
+ * C-08: delete the signed-in account. Nothing happens without `confirmed`. The server goes first; if it does not
+ * answer `{ deleted: true }`, nothing on the phone changes. After it does, this phone signs out (the session is
+ * removed from the Keychain) and, only when chosen, the phone's Gas data is erased.
+ */
+export async function deleteMyAccount(
+  deps: DeleteAccountDeps,
+  choice: { confirmed: boolean; erasePhone: boolean },
+): Promise<{ ok: true; text: string } | { ok: false; text: string }> {
+  if (!choice.confirmed)
+    return { ok: false, text: "Confirm first. Nothing on this phone was changed." };
+  let r: { status: number; body: unknown };
+  try {
+    r = await deps.invoke({});
+  } catch {
+    r = { status: 0, body: null };
+  }
+  const deleted =
+    r.status === 200 && (r.body as { deleted?: unknown } | null)?.deleted === true;
+  if (!deleted) return { ok: false, text: deleteFailureText(r.status) };
+  const out = await deps.signOut().catch(() => ({ ok: false }) as Result);
+  const signedOut = out.ok
+    ? ""
+    : " This phone did not finish signing out; tap Sign out on this phone.";
+  if (!choice.erasePhone) return { ok: true, text: DELETE_ACCOUNT.done + signedOut };
+  try {
+    await deps.erasePhone();
+  } catch {
+    return {
+      ok: true,
+      text:
+        "Your account is deleted. Erasing this phone's data did not finish; your cases may still be here." +
+        signedOut,
+    };
+  }
+  return { ok: true, text: DELETE_ACCOUNT.doneErased + signedOut };
+}
+
+/**
+ * C-08: erase everything Gas keeps on this phone. Each store is emptied in memory first (startFresh), then every Gas
+ * key is removed from storage, with the previous and recovery copies the stores keep, and the calendar links kept in
+ * the Keychain. The sign-in session is not touched here (signOut removes it).
+ */
+export async function erasePhoneData(d: {
+  stores: { startFresh(): Promise<void> }[];
+  keys: {
+    getAllKeys(): Promise<readonly string[]>;
+    multiRemove(keys: string[]): Promise<void>;
+  };
+  links?: { removeItem(key: string): Promise<void> } | null;
+  linkKeys?: string[];
+}): Promise<number> {
+  for (const s of d.stores) await s.startFresh();
+  if (d.links) for (const k of d.linkKeys ?? []) await d.links.removeItem(k);
+  const gone = (await d.keys.getAllKeys()).filter(isGasKey);
+  if (gone.length) await d.keys.multiRemove(gone);
+  return gone.length;
 }

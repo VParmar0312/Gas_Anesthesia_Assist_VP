@@ -78,9 +78,9 @@ export function bearer(header: string | null | undefined): string | null {
   return m ? m[1] : null;
 }
 
-/** Step 1: the signed-in resident behind the request. */
+/** Step 1: the signed-in resident behind the request. Only `verify` is used, so delete-account (C-08) shares it. */
 export async function identify(
-  deps: ChargeDeps,
+  deps: Pick<ChargeDeps, "verify">,
   authHeader: string | null | undefined,
 ): Promise<{ ok: true; userId: string; jwt: string } | Refusal> {
   const jwt = bearer(authHeader);

@@ -130,6 +130,13 @@ number, 60 is a heavy month of cases); (b) name another number. If nothing is de
 the Supabase tools allowed on gas-dev applies it there only; gas-prod waits for your word. The old six-argument
 `ai_hold` stays until a later migration drops it.
 
+**GAS2-C08-1: deploy account deletion to gas-dev and try it once.** Where: row C-08, `supabase/functions/delete-account/`,
+`supabase/README.md` "Account deletion (C-08)". Steps, none done: deploy `delete-account` to gas-dev with JWT
+verification off (no secrets of its own); delete a throwaway synthetic account from the app and check that the user and
+its `profiles` and `ai_usage` rows are gone; gas-prod only with the 2.0 release, before App Review. Choices: (a) deploy
+to gas-dev now and check on the next TestFlight build (default); (b) wait for the 2.0 release candidate. If nothing is
+decided: (a); until then the app shows "Account deletion is not available on the server yet" and changes nothing.
+
 **GAS2-C28-1: residents are asked once more before AI suggestions (consent version 3).** Where: row C-28,
 expo/content/aiConsent.ts. The consent said the server keeps "only the request time, model, size and cost"; each
 usage row also stores the account id (for the monthly limit), so the sentence now says so, and the version moved 2 → 3,
