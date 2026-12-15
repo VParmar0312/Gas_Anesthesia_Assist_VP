@@ -231,18 +231,35 @@ const COMMA_NAME = new RegExp(`^\\s*(${NAME_WORD},\\s*${NAME_WORD})\\b`);
 const STAFF_TITLE = new RegExp(
   `\\b(?:(?:[Aa]ttending:?\\s+)?Dr\\.?|[Aa]ttending:?)\\s+(${NAME_WORD}(?:\\s+${NAME_WORD})?)\\b`,
 );
-const PATIENT_CUE = /\b(?:patient|pt|name)\s*[:=-]?\s*$/i;
+/** S-034e: the separators allowed after a cue word, on the safe side: spaces and any punctuation a board puts there
+ * ("Pt, attending", "pt (Att)", "pt / Att:", "pt Att.:"). */
+const CUE_SEP = String.raw`[\s,;:=/().-]*`;
+const PATIENT_CUE = new RegExp(
+  String.raw`\b(?:patient|pt|name)${CUE_SEP}$`,
+  "i",
+);
 /** S-034d: words that may sit between a patient cue and a titled name: staff words ("pt Att: Dr. Example", "patient:
  * Anesthesiologist Dr. Example") and a linking verb ("Patient is Dr. Example", "pt name is Dr Example"). */
-const BETWEEN_CUE_AND_TITLE =
-  /\b(?:attending|att|anesthesia|anesthesiologist|staff|is|was|named|called)\s*[:=-]?\s*$/i;
+const BETWEEN_CUE_AND_TITLE = new RegExp(
+  String.raw`\b(?:attending|att|anesthesia|anesthesiologist|staff|is|was|named|called)${CUE_SEP}$`,
+  "i",
+);
+/** S-034e: only the text this close to the title is searched for a cue, so a long prefix costs linear time. */
+const CUE_WINDOW = 200;
 
 /** S-034a: true when the text right before a titled name is a patient cue ("pt", "patient:", "name ="). Shared by the
  * board reader and the single-case review strip, so both read "pt Dr. Example" as the patient. S-034d: the cue is seen
  * through any staff words or linking verb between it and the title ("pt Staff: Dr. Example", "Patient is Dr. Example"),
- * so neither reader takes such a name as the attending (D-07). */
+ * so neither reader takes such a name as the attending (D-07). S-034e: any punctuation may separate the words
+ * ("Pt, attending Dr. Example", "pt (Att) Dr. Example"), and only the last CUE_WINDOW characters are read (a word cut
+ * at the window's start is dropped, so "accept" never reads as "pt"). */
 export function patientCueBefore(before: string): boolean {
   let rest = before;
+  if (rest.length > CUE_WINDOW) {
+    const cutInWord = /\w/.test(rest[rest.length - CUE_WINDOW - 1]);
+    rest = rest.slice(-CUE_WINDOW);
+    if (cutInWord) rest = rest.replace(/^\w+/, "");
+  }
   for (
     let m = BETWEEN_CUE_AND_TITLE.exec(rest);
     m;

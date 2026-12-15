@@ -136,3 +136,27 @@ test("D-32c: a shape-rule name made of clinical words is a procedure, while real
     "a cue word still wins",
   );
 });
+
+test("S-034e: a street address whose street words include a staff word is still removed as PLACE (D-07)", () => {
+  for (const [line, address] of [
+    ["Lives at 123 Staff Rd", "123 Staff Rd"],
+    ["home 123 Att Way, apt 2", "123 Att Way"],
+    ["45 Oak Staff Ln", "45 Oak Staff Ln"],
+    ["1200 Anesthesia Dr, Springfield", "1200 Anesthesia Dr"],
+    ["moved to 88 Attending Ave", "88 Attending Ave"],
+    ["9 Anesthesiologist Ct", "9 Anesthesiologist Ct"],
+  ]) {
+    const place = findIdentifiers(line).find((f) => f.type === "PLACE");
+    assert.ok(place, line);
+    assert.ok(place.text.startsWith(address), `${line}: ${place.text}`);
+    assert.ok(!deidentify(line).clean.includes(address), line);
+  }
+  // The board shape alone (a time, a staff word, "Dr" and a capitalised name) is not an address.
+  for (const line of [
+    "0730 Attending Dr. Example",
+    "0730 Staff Dr Example",
+    "1100 Att Dr. Example TKA",
+    "0800 Anesthesiologist Dr Example",
+  ])
+    assert.ok(!types(line).includes("PLACE"), line);
+});

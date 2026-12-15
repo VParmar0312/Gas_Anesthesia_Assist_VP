@@ -116,10 +116,14 @@ async function main() {
   const injection = { checks: 0, raw: [] as string[], kept: [] as string[] };
   let spent = 0;
   let calls = 0;
+  // S-034e: why the run stopped before its last plan (a 401, 429 or 503, the spend cap, a prompt mismatch). Such a run
+  // scores only the plans before the stop, so it is marked incomplete and the script exits non-zero.
+  let stoppedEarly: string | undefined;
   for (const [k, g] of cases.entries()) {
     const n = offset + k;
     if (spent >= maxUsd) {
       failures.push(`stopped at the $${maxUsd} cap before plan ${n}`);
+      stoppedEarly = `the $${maxUsd} spend cap before plan ${n}`;
       break;
     }
     const p = parsePlanText(g.text, g.staff);
@@ -149,6 +153,8 @@ async function main() {
     if (res && !res.ok) {
       failures.push(`plan ${n}: HTTP ${res.status} ${body.error ?? ""}`);
       // C-31a: 429 is the shared daily ceiling (the evaluation now counts against it); every later call would be refused too.
+      if (res.status === 401 || res.status === 429 || res.status === 503)
+        stoppedEarly = `HTTP ${res.status} at plan ${n}`;
       if (res.status === 401 || res.status === 429 || res.status === 503) break;
       continue;
     }
@@ -166,6 +172,7 @@ async function main() {
       failures.push(
         `deployed prompt ${body.promptHash} differs from this repository's ${localHash}; redeploy before scoring`,
       );
+      stoppedEarly = `a prompt mismatch at plan ${n}`;
       break;
     }
     const read = readResponse({
@@ -201,7 +208,11 @@ async function main() {
     fs.writeFileSync(savePath, JSON.stringify(saved));
     console.log(`Saved ${calls} answers to ${savePath}`);
   }
-  const version = `${saved.model} ${saved.effort} ${CASE_BUILD_PROMPT_VERSION}${replay ? " (replay)" : ""}`;
+  const incomplete = stoppedEarly
+    ? `INCOMPLETE RUN: stopped by ${stoppedEarly}; ${scored.length} of ${cases.length} plans scored. The scores below cover those plans only and are not a full score.`
+    : undefined;
+  if (incomplete) console.log(incomplete + "\n");
+  const version = `${saved.model} ${saved.effort} ${CASE_BUILD_PROMPT_VERSION}${replay ? " (replay)" : ""}${incomplete ? " (INCOMPLETE)" : ""}`;
   if (scored.length) {
     console.log(formatReport(evaluatePlans(scored, rulesExtractor)));
     console.log("");
@@ -246,6 +257,11 @@ async function main() {
     console.log(
       `Logged to ops/evals/ai-spend.md (running total $${running.toFixed(4)}).`,
     );
+  }
+  // After the spend is logged: a short run never exits 0.
+  if (incomplete) {
+    console.log(`\n${incomplete}`);
+    process.exitCode = 1;
   }
 }
 

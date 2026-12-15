@@ -29,6 +29,7 @@ import {
 } from "../_shared/request.ts";
 import { dailyCeiling, dailyRequestCap } from "../_shared/meter.ts";
 import { MAX_BODY_BYTES, readCapped } from "../_shared/body.ts";
+import { releasable } from "../_shared/release.ts";
 import {
   type ChargeDeps,
   hold,
@@ -259,9 +260,10 @@ Deno.serve(async (req: Request) => {
     });
   } catch (e) {
     if (e instanceof Anthropic.APIError) {
-      // The model refused the request (no answer, nothing billed): release the hold. Any other failure keeps the hold
-      // at the worst case, since the request may have been served.
-      if (holdId !== null) {
+      // S-034e: only an API answer refusing the request (status 400-499: no answer, nothing billed) releases the hold.
+      // A connection error, timeout, abort or 5xx answer (all APIError subclasses or statuses) may have been served,
+      // so it keeps the hold at the worst case, as does any other failure.
+      if (holdId !== null && releasable(e, Anthropic)) {
         try {
           const zero = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };
           await deps.settle(holdId, usageRow(caller ? caller.userId : null, task, model, zero, {}));

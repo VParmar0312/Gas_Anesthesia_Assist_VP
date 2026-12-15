@@ -386,6 +386,13 @@ test("S-034d: generated lines: no attending after a patient cue in either reader
     "name = ",
     "Patient name: ",
     "Patient name is ",
+    // S-034e: any punctuation between the cue and what follows.
+    "Pt, ",
+    "pt (",
+    "pt / ",
+    "pt. ",
+    "Patient - ",
+    "pt; ",
   ];
   const staffCues = [
     "Dr. ",
@@ -402,6 +409,12 @@ test("S-034d: generated lines: no attending after a patient cue in either reader
     "Anesthesiologist Dr. ",
     "Anesthesiologist: Dr ",
     "Att: Attending Dr. ",
+    // S-034e: punctuation around the staff word.
+    "attending Dr. ",
+    "(Att) Dr. ",
+    "Att.: Dr. ",
+    "/ Att: Dr. ",
+    "- Staff - Dr ",
   ];
   const names = ["Example", "Sam Example", "O'Example-Sample"];
   let checked = 0;
@@ -437,4 +450,53 @@ test("S-034d: generated lines: no attending after a patient cue in either reader
               }
             }
   assert.ok(checked > 10000, `only ${checked} generated`);
+});
+
+test("S-034e: punctuation between a patient cue, a staff word and the title still means no attending", () => {
+  for (const line of [
+    "Pt, attending Dr. Example lap chole",
+    "pt (Att) Dr. Example",
+    "pt / Att: Dr. Example",
+    "pt Att.: Dr. Example",
+    "Pt; Staff - Dr Example TKA spinal",
+    "OR 3 0730 patient (Anesthesia) Dr. Example lap chole",
+  ]) {
+    assert.equal(parseBoardLine(line, [])?.attending, undefined, line);
+    assert.deepEqual(attendingCandidates(line, []), [], line);
+  }
+  // With no patient cue, or a patient cue followed by case words, a later staff cue is still read and offered.
+  for (const line of [
+    "Att: Dr. Example lap chole",
+    "Pt: lap chole, Attending: Dr. Example",
+    "Pt: lap chole; Att: Dr. Example",
+    "pt - TKA spinal (Att) Dr. Example",
+    "Patient: lap chole / Staff: Dr. Example",
+  ]) {
+    assert.equal(parseBoardLine(line, [])?.attending, "Example", line);
+    assert.deepEqual(attendingCandidates(line, []), ["Example"], line);
+  }
+});
+
+test("S-034e: the patient-cue check reads only the text near the title, in linear time", () => {
+  // Before S-034e a 60 KB run of "is " took about 4.4 s (the cue regex was re-run over the whole prefix per word).
+  for (const before of [
+    "is ".repeat(20000),
+    "att ".repeat(15000),
+    "x".repeat(60000) + " ",
+  ]) {
+    const t = performance.now();
+    assert.equal(patientCueBefore(before), false);
+    const ms = performance.now() - t;
+    assert.ok(ms < 50, `${before.length} chars took ${ms.toFixed(1)} ms`);
+  }
+  // A cue near the title is still seen after a long prefix; a far one is not needed and a word cut at the window's
+  // start never reads as a cue.
+  assert.ok(patientCueBefore("lap chole ".repeat(5000) + "pt Att: "));
+  const cut = "accept" + " ".repeat(193) + "Att: ";
+  assert.equal(
+    cut.slice(-200).slice(0, 2),
+    "pt",
+    'the window starts inside "accept"',
+  );
+  assert.ok(!patientCueBefore(cut));
 });
