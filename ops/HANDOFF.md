@@ -47,6 +47,15 @@ account link on deletion, migration 20261215120000). In progress: C-08 (Delete a
 and a device check). New rows: S-034d, C-08a, C-08b. New owner items: GAS2-C14-1, GAS2-C08-1. Deploy order on gas-dev:
 20261215100000 then case-build; 20261215120000 then delete-account. 687/965; 1,465 tests.
 
+**Run 139, fourth part (Claude, 15 Dec 2026).** Done: S-034d (patient cue seen through staff words, 28,410 -> 0
+unsafe over 132,132 synthetic texts), C-31a (eval calls hold against the daily ceiling, migration 20261215140000), S-034e
+(review fixes incl. the S-034d address regression, release only on 4xx except 408/499), C-19a (About privacy text). In
+progress: C-08a (busy label done; F4 waits on GAS2-C08A-1), C-19 (2.0 policy draft in ops/drafts; GAS2-C19-1), C-20
+(offline review ops/audits/2026-12-15-backend-security-review.md), S-030 (recall 92%, precision 78% vs 90%; one cited
+setup-list addition with a Corrections row). Blocked: B-23 (no support page; GAS2-C19-1), C-24a (GAS2-ZDR-1). Deploy
+order on gas-dev: migrations 20261215100000, 20261215120000, 20261215140000, then case-build and delete-account.
+691/972; 1,489 tests; pg-migration-check 41 ok lines.
+
 **Run 135 (Claude).** S-006 (5eaba0d) rebuilt Today: capture bar, hero case card, filing strip, pace and week cards,
 Repeat last (hold logs). Template shortcuts are on the Log tab (press and hold logs), My checklists and Room setup on
 Plan, Airway and Recently opened in Library. Controls 11 and words 66 against 7 and 40: missed, because the budget
@@ -213,12 +222,12 @@ Run the route audits and the stateful case check. Static empty screens miss the 
 
 ## 3. Starting checks (expected 2026-12-15, end of run 139)
 
-`python3 scripts/pg-migration-check.py` (repo root, local PostgreSQL 16): all checks passed, 7 migrations, checks 1-7 (29 ok lines).
+`python3 scripts/pg-migration-check.py` (repo root, local PostgreSQL 16): all checks passed, 8 migrations, checks 1-8 (41 ok lines).
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1465/1465 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1489/1489 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 17 of 17 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 node ../scripts/surface-budget.js dist   # exit 0, 14 screens: 5 within budget, 9 over, 0 enforced failures; 2 reported with no budget (run 139; /or 18/34/1 with a case, GAS2-S041-1)
@@ -246,7 +255,7 @@ node scripts/checklists-check.js expo/dist && node scripts/checklist-versions-ch
 node scripts/board-staff-check.js expo/dist   # S-034, S-034a, S-034b: 17/17
 node scripts/swipe-check.js expo/dist && node scripts/prefs-entry-check.js expo/dist   # exit 0
 node scripts/review-journeys.js expo/dist   # 17 OK; exits 1 and names the step when a journey stops (S-029; --report-only keeps exit 0 for the review pack)
-python3 scripts/ledger.py summary   # 687 / 965 (run 139)
+python3 scripts/ledger.py summary   # 691 / 972 (run 139)
 python3 scripts/ledger.py check     # exit 0
 python3 -B scripts/test_testflight.py # 8 offline helper tests
 python3 scripts/pg-migration-check.py   # skipped in run 134, no PostgreSQL 16 binaries at /usr/lib/postgresql/16/bin
