@@ -2,7 +2,7 @@
  * K-32, K-33 (packet 027, D-62): a calendar subscription feed (QGenda, Amion, Google, Outlook or any iCalendar link)
  * read into daily shifts on the phone. Pure logic, no I/O: the fetch and the Keychain link live in
  * services/scheduleFeed.ts. RFC 5545 (2009) structure: VEVENT, DTSTART/DTEND (DTEND exclusive; all-day when VALUE=DATE),
- * TZID, RRULE, EXDATE, RECURRENCE-ID, STATUS:CANCELLED and folded lines.
+ * TZID, VTIMEZONE (K-42), RRULE, EXDATE, RECURRENCE-ID, STATUS:CANCELLED and folded lines.
  *
  * Privacy (D-07, K-33): only SUMMARY, DTSTART, DTEND, LOCATION, UID, RRULE, EXDATE, RECURRENCE-ID and STATUS are read.
  * DESCRIPTION, ATTENDEE, ORGANIZER, URL and attachments are never read or kept. Every kept string goes through the
@@ -199,14 +199,140 @@ const unescape = (v: string) =>
     .replace(/\s+/g, " ")
     .trim();
 
-type When = { wall: Wall; allDay: boolean; tz?: string; utc: boolean };
+// ---------------------------------------------------------------------------------------------------------------
+// K-42: VTIMEZONE (RFC 5545 section 3.6.5). Outlook and Exchange name zones the Windows way ("Eastern Standard Time"),
+// which Intl does not accept, and describe each one in a VTIMEZONE block. The block is the source of the offsets: no
+// name table is kept here. Each STANDARD or DAYLIGHT part gives an onset (DTSTART, local time before the change), the
+// offset after it (TZOFFSETTO) and an optional yearly RRULE (BYMONTH with BYDAY such as 1SU or -1SU, or BYMONTHDAY).
 
-function when(p: Prop | undefined, calendarTz?: string): When | undefined {
+type TzRule = {
+  start: Wall;
+  from: number; // ms east of UTC before the onset
+  to: number; // ms east of UTC after the onset
+  rrule?: Record<string, string>;
+  rdates: Wall[];
+};
+type VTimezone = { tzid: string; rules: TzRule[] };
+/** Onsets kept per STANDARD or DAYLIGHT part (real zones list a handful; K-42 review). */
+const MAX_RDATES = 200;
+
+function rruleParts(v: string): Record<string, string> {
+  return Object.fromEntries(
+    v.split(";").map((kv) => {
+      const [k, val] = kv.split("=");
+      return [k.toUpperCase(), val ?? ""];
+    }),
+  );
+}
+
+function wallOf(v: string): Wall | undefined {
+  const m = v.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?Z?)?$/);
+  if (!m) return undefined;
+  return {
+    y: Number(m[1]),
+    mo: Number(m[2]),
+    d: Number(m[3]),
+    h: Number(m[4] ?? 0),
+    mi: Number(m[5] ?? 0),
+  };
+}
+
+function offsetMs(v: string | undefined): number | undefined {
+  const m = v?.trim().match(/^([+-])(\d{2})(\d{2})(\d{2})?$/);
+  if (!m) return undefined;
+  const ms =
+    (Number(m[2]) * 3600 + Number(m[3]) * 60 + Number(m[4] ?? 0)) * 1000;
+  return m[1] === "-" ? -ms : ms;
+}
+
+/** The onset of a yearly rule in year `y` (a local wall time), or undefined when the rule does not fire that year. */
+function yearlyOnset(rule: TzRule, y: number): Wall | undefined {
+  const r = rule.rrule!;
+  if (r.FREQ !== "YEARLY") return undefined;
+  const mo = Number(r.BYMONTH) || rule.start.mo;
+  const at = (d: number): Wall => ({
+    y,
+    mo,
+    d,
+    h: rule.start.h,
+    mi: rule.start.mi,
+  });
+  const last = new Date(Date.UTC(y, mo, 0)).getUTCDate();
+  const dow = (d: number) => new Date(Date.UTC(y, mo - 1, d)).getUTCDay();
+  const byday = r.BYDAY?.split(",")[0]?.match(/^([+-]?\d+)?([A-Z]{2})$/i);
+  const monthDays = r.BYMONTHDAY
+    ? r.BYMONTHDAY.split(",")
+        .map(Number)
+        .filter((n) => n >= 1 && n <= last)
+    : null;
+  if (!byday) return at(monthDays?.[0] ?? rule.start.d);
+  const want = BYDAY.indexOf(byday[2].toUpperCase());
+  const n = Number(byday[1] ?? 0);
+  const matches: number[] = [];
+  for (let d = 1; d <= last; d++)
+    if (dow(d) === want && (!monthDays || monthDays.includes(d)))
+      matches.push(d);
+  const d =
+    n > 0 ? matches[n - 1] : n < 0 ? matches[matches.length + n] : matches[0];
+  return d === undefined ? undefined : at(d);
+}
+
+/** The UTC instant of a local wall time in a VTIMEZONE: the offset of the latest onset at or before it (K-42). */
+function instantInVtz(w: Wall, vtz: VTimezone): number {
+  const t = wallUtc(w);
+  let best: { at: number; to: number } | undefined;
+  let earliest: { at: number; from: number } | undefined;
+  for (const rule of vtz.rules) {
+    const onsets: Wall[] = [rule.start, ...rule.rdates];
+    if (rule.rrule) {
+      const until = rule.rrule.UNTIL ? wallOf(rule.rrule.UNTIL) : undefined;
+      for (const y of [w.y - 1, w.y]) {
+        const o = yearlyOnset(rule, y);
+        if (
+          o &&
+          wallUtc(o) >= wallUtc(rule.start) &&
+          (!until || wallUtc(o) <= wallUtc(until))
+        )
+          onsets.push(o);
+      }
+    }
+    for (const o of onsets) {
+      const at = wallUtc(o);
+      // RFC 5545 section 3.3.5: a wall time skipped by a forward change is read with the offset before it, and a
+      // repeated one (backward change) means its first occurrence, so a forward onset applies only after the gap.
+      const from = at + Math.max(0, rule.to - rule.from);
+      if (from <= t && (!best || at > best.at)) best = { at, to: rule.to };
+      if (!earliest || at < earliest.at) earliest = { at, from: rule.from };
+    }
+  }
+  // Before every onset the block describes, the offset in force is the one the first onset changes from.
+  const offset = best?.to ?? earliest?.from ?? 0;
+  return t - offset;
+}
+
+type When = {
+  wall: Wall;
+  allDay: boolean;
+  tz?: string;
+  utc: boolean;
+  /** A non-IANA TZID described by a VTIMEZONE in the feed (K-42). */
+  vtz?: VTimezone;
+};
+
+function when(
+  p: Prop | undefined,
+  calendarTz?: string,
+  vtimezones?: Map<string, VTimezone>,
+): When | undefined {
   const m = p?.value.match(
     /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?$/,
   );
   if (!m) return undefined;
   const allDay = !m[4];
+  const tzid = p!.params.TZID;
+  const iana = validZone(tzid);
+  // An IANA name goes through Intl as before; any other name is read from the feed's VTIMEZONE when it has one.
+  const vtz = m[7] || iana || !tzid ? undefined : vtimezones?.get(tzid.trim());
   return {
     wall: {
       y: Number(m[1]),
@@ -217,13 +343,18 @@ function when(p: Prop | undefined, calendarTz?: string): When | undefined {
     },
     allDay,
     utc: !!m[7],
-    tz: m[7] ? "UTC" : (validZone(p!.params.TZID) ?? calendarTz),
+    tz: m[7] ? "UTC" : (iana ?? calendarTz),
+    vtz,
   };
 }
 
 /** The UTC instant of a timed value; floating times (no zone) are read in the output zone. */
 const instant = (w: When, outTz: string) =>
-  w.utc ? wallUtc(w.wall) : instantOf(w.wall, w.tz ?? outTz);
+  w.utc
+    ? wallUtc(w.wall)
+    : w.vtz
+      ? instantInVtz(w.wall, w.vtz)
+      : instantOf(w.wall, w.tz ?? outTz);
 
 const DAY = 86_400_000;
 const addDays = (w: Wall, n: number): Wall => {
@@ -247,12 +378,7 @@ function occurrences(
   window: [string, string],
 ): Wall[] {
   if (!rrule) return [first];
-  const r = Object.fromEntries(
-    rrule.split(";").map((kv) => {
-      const [k, v] = kv.split("=");
-      return [k.toUpperCase(), v ?? ""];
-    }),
-  );
+  const r = rruleParts(rrule);
   if (r.FREQ !== "DAILY" && r.FREQ !== "WEEKLY") return [first];
   const interval = Math.max(1, Number(r.INTERVAL) || 1);
   const count = r.COUNT ? Number(r.COUNT) : Infinity;
@@ -267,6 +393,10 @@ function occurrences(
           : [BYDAY[new Date(wallUtc(first)).getUTCDay()]]
         ).map((d) => BYDAY.indexOf(d.replace(/^[+-]?\d+/, "")))
       : null;
+  // RFC 5545 section 3.3.10: weekly INTERVAL counts weeks that begin on WKST (default MO), not on DTSTART's weekday.
+  const wkst = BYDAY.indexOf((r.WKST ?? "MO").toUpperCase());
+  const lead =
+    (new Date(wallUtc(first)).getUTCDay() - (wkst < 0 ? 1 : wkst) + 7) % 7;
   const out: Wall[] = [];
   let n = 0;
   for (let i = 0; i < 800 && n < count; i++) {
@@ -278,7 +408,7 @@ function occurrences(
       days === null
         ? dayIndex % interval === 0
         : days.includes(new Date(wallUtc(w)).getUTCDay()) &&
-          Math.floor(dayIndex / 7) % interval === 0;
+          Math.floor((dayIndex + lead) / 7) % interval === 0;
     if (!inStep) continue;
     n++;
     if (date < window[0] || exdates.has(date)) continue;
@@ -347,10 +477,47 @@ export function parseFeed(text: string, opts: ParseOptions): FeedResult {
   const skipped = { noDate: 0, looksLikePatient: 0, cancelled: 0 };
   const events: Raw[] = [];
   let calendarTz: string | undefined;
+  const vtimezones = new Map<string, VTimezone>();
+  let tzBlock: VTimezone | null = null;
+  let tzPart: Raw | null = null;
   let ev: Raw | null = null;
   let depth = 0; // nested components (VALARM) inside an event are ignored
   for (const line of unfold(text)) {
-    if (/^BEGIN:VEVENT$/i.test(line)) {
+    if (!ev && /^BEGIN:VTIMEZONE$/i.test(line)) {
+      tzBlock = { tzid: "", rules: [] };
+      tzPart = null;
+    } else if (tzBlock && /^END:VTIMEZONE$/i.test(line)) {
+      if (tzBlock.tzid && tzBlock.rules.length)
+        vtimezones.set(tzBlock.tzid, tzBlock);
+      tzBlock = null;
+    } else if (tzBlock && /^BEGIN:(STANDARD|DAYLIGHT)$/i.test(line))
+      tzPart = {};
+    else if (tzBlock && tzPart && /^END:(STANDARD|DAYLIGHT)$/i.test(line)) {
+      const start = wallOf(tzPart.DTSTART?.[0]?.value.trim() ?? "");
+      const from = offsetMs(tzPart.TZOFFSETFROM?.[0]?.value);
+      const to = offsetMs(tzPart.TZOFFSETTO?.[0]?.value);
+      if (start && to !== undefined)
+        tzBlock.rules.push({
+          start,
+          from: from ?? to,
+          to,
+          rrule: tzPart.RRULE
+            ? rruleParts(tzPart.RRULE[0].value.trim())
+            : undefined,
+          // review of 46c8843: every event scans these onsets, so a hostile feed cannot make that unbounded
+          rdates: (tzPart.RDATE ?? [])
+            .flatMap((x) => x.value.split(","))
+            .slice(0, MAX_RDATES)
+            .map((v) => wallOf(v.trim()))
+            .filter((w): w is Wall => !!w),
+        });
+      tzPart = null;
+    } else if (tzBlock) {
+      const p = prop(line);
+      if (!p) continue;
+      if (tzPart) (tzPart[p[0]] ??= []).push(p[1]);
+      else if (p[0] === "TZID") tzBlock.tzid = p[1].value.trim();
+    } else if (/^BEGIN:VEVENT$/i.test(line)) {
       ev = {};
       depth = 0;
     } else if (/^END:VEVENT$/i.test(line)) {
@@ -370,7 +537,7 @@ export function parseFeed(text: string, opts: ParseOptions): FeedResult {
   // Overridden occurrences (RECURRENCE-ID) replace the master's occurrence on that date.
   const overridden = new Set<string>();
   for (const e of events) {
-    const rid = when(e["RECURRENCE-ID"]?.[0], calendarTz);
+    const rid = when(e["RECURRENCE-ID"]?.[0], calendarTz, vtimezones);
     if (rid) overridden.add(`${e.UID?.[0]?.value ?? ""}|${dateOf(rid.wall)}`);
   }
 
@@ -381,13 +548,13 @@ export function parseFeed(text: string, opts: ParseOptions): FeedResult {
       skipped.cancelled++;
       continue;
     }
-    const start = when(get("DTSTART"), calendarTz);
+    const start = when(get("DTSTART"), calendarTz, vtimezones);
     const rawTitle = unescape(get("SUMMARY")?.value ?? "");
     if (!start || !rawTitle) {
       skipped.noDate++;
       continue;
     }
-    const endRaw = when(get("DTEND"), calendarTz);
+    const endRaw = when(get("DTEND"), calendarTz, vtimezones);
     const title = keep(rawTitle, 60);
     const loc = get("LOCATION") ? unescape(get("LOCATION")!.value) : "";
     const site = loc ? keep(loc, 40) : "";
@@ -400,7 +567,7 @@ export function parseFeed(text: string, opts: ParseOptions): FeedResult {
     const exdates = new Set<string>();
     for (const x of e.EXDATE ?? [])
       for (const v of x.value.split(",")) {
-        const w = when({ value: v, params: x.params }, calendarTz);
+        const w = when({ value: v, params: x.params }, calendarTz, vtimezones);
         if (w) exdates.add(dateOf(w.wall));
       }
     const durationMs = endRaw
