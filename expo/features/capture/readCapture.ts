@@ -104,10 +104,14 @@ export function readCapture(
     (m) => m[1] as IdentifierType,
   );
   const rows: BoardLine[] = [];
+  // S-034: the de-identified line each row came from, by index, so a staff choice can be tied to one row.
+  const rowLines: number[] = [];
+  const cleanLines = clean.split("\n");
   let slots = 0;
-  for (const line of clean.split("\n")) {
+  for (const [index, line] of cleanLines.entries()) {
     const [row] = parseBoard(line, staff);
     if (!row) continue;
+    rowLines.push(index);
     if (row.ageBand && !ageOf(line)) delete row.ageBand;
     if (slot.test(line) || (row.ageBand && row.anesthesia.length)) slots++;
     if (line.includes("[AGE>89]")) row.ageBand = ageBandFromMonths(90 * 12);
@@ -147,7 +151,15 @@ export function readCapture(
   }
   if (kind === "detail" && rows[0] && parsed.fields.ageBand)
     rows[0].ageBand = parsed.fields.ageBand;
-  return { kind, rows, parsed, removed, chart };
+  return {
+    kind,
+    rows,
+    rowLines,
+    lineCount: cleanLines.length,
+    parsed,
+    removed,
+    chart,
+  };
 }
 
 /** Called only by the local review strip. No restoration of ID, date or other spans.

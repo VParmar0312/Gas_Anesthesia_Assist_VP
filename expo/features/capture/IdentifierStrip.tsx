@@ -2,18 +2,30 @@ import React from "react";
 import { Button, Card, Txt } from "../../components/ui";
 import type { IdentifierType } from "../../utils/deidentify";
 
+/** S-034: one selected board row with the titled staff names that may be kept for it alone. */
+export type RowStaffOffer = {
+  row: number;
+  label: string;
+  names: string[];
+  chosen?: string;
+};
+
 export function IdentifierStrip({
   removed,
   clean,
   candidates,
   attending,
   choose,
+  rows = [],
+  chooseRow,
 }: {
   removed: IdentifierType[];
   clean: string;
   candidates: string[];
   attending: string;
   choose: (name: string) => void;
+  rows?: RowStaffOffer[];
+  chooseRow?: (row: number, name: string) => void;
 }) {
   return (
     <Card tone="amber">
@@ -28,6 +40,19 @@ export function IdentifierStrip({
           onPress={() => choose(attending === name ? "" : name)}
         />
       ))}
+      {chooseRow
+        ? rows.map((r) =>
+            r.names.map((name) => (
+              <Button
+                key={`${r.row}:${name}`}
+                subtle
+                selected={r.chosen === name}
+                title={`Keep as attending · ${name} · case ${r.row + 1}, ${r.label}`}
+                onPress={() => chooseRow(r.row, name)}
+              />
+            )),
+          )
+        : null}
       <Txt size={13} muted>
         Edit the original above to hide anything missed.
       </Txt>

@@ -66,6 +66,14 @@ import { planFromLines } from "../../content/acgme/board";
 import { storeProblemText } from "../../content/storeHealth";
 import { prepareBoardCase } from "../../services/boardTransfer";
 import { IdentifierStrip } from "./IdentifierStrip";
+import {
+  applyRowStaff,
+  dropRowStaff,
+  rowStaffCandidates,
+  rowStaffFor,
+  toggleRowStaff,
+  type RowStaffChoice,
+} from "./boardStaff";
 
 const setupName = (s: string) =>
   (caseSetups.find((x) => x.id === s)?.title ?? s).replace(/: case setup$/, "");
@@ -89,6 +97,8 @@ export default function CaptureSheet() {
   const [options, setOptions] = useState(false);
   const [consent, setConsent] = useState(false);
   const [skip, setSkip] = useState<number[]>([]);
+  // S-034: a kept staff name belongs to one board row; see boardStaff.ts.
+  const [rowStaff, setRowStaff] = useState<RowStaffChoice[]>([]);
   const [added, setAdded] = useState("");
   const { data: consents } = useStore(aiConsentStore);
   const { data: board, error: boardError } = useStore(boardStore);
@@ -158,6 +168,7 @@ export default function CaptureSheet() {
     setPending(undefined);
     setAttending("");
     setSkip([]);
+    setRowStaff([]);
   };
   const taken = () =>
     new Set([
@@ -228,7 +239,12 @@ export default function CaptureSheet() {
     const logNow = action === "log";
     const request = { clean: parsed.clean, parsed, staff };
     if (r.kind === "board") {
-      const rows = r.rows.filter((_, i) => !skip.includes(i));
+      const rows = applyRowStaff(
+        r.rows,
+        skip,
+        rowStaff,
+        rowStaffCandidates(text, staff, r),
+      );
       if (!rows.length) throw Error("Choose a case or edit the board.");
       const labels = taken();
       const items = planFromLines(rows, date, d).map((p) => {
@@ -314,6 +330,8 @@ export default function CaptureSheet() {
     else router.replace("/(tabs)/plan");
   };
   const isBoard = (shown?.kind ?? kind) === "board";
+  const rowNames =
+    isBoard && shown && pending ? rowStaffCandidates(text, staff, shown) : [];
   const featureAllowed = canSend(input, consents);
   const dictate = (
     <Button
@@ -443,11 +461,12 @@ export default function CaptureSheet() {
                 .filter(Boolean)
                 .join(" · ")}
               checked={!skip.includes(i)}
-              onPress={() =>
+              onPress={() => {
+                if (!skip.includes(i)) setRowStaff((cs) => dropRowStaff(cs, i));
                 setSkip((xs) =>
                   xs.includes(i) ? xs.filter((x) => x !== i) : [...xs, i],
-                )
-              }
+                );
+              }}
             />
           ))}
         </>
@@ -463,6 +482,33 @@ export default function CaptureSheet() {
           candidates={isBoard ? [] : attendingCandidates(text, staff)}
           attending={attending}
           choose={setAttending}
+          rows={
+            isBoard
+              ? shown.rows.flatMap((row, i) =>
+                  skip.includes(i) || !rowNames[i]?.length
+                    ? []
+                    : [
+                        {
+                          row: i,
+                          label: row.label,
+                          names: rowNames[i],
+                          chosen: rowStaffFor(
+                            rowStaff,
+                            i,
+                            shown.rows,
+                            rowNames,
+                            skip,
+                          ),
+                        },
+                      ],
+                )
+              : []
+          }
+          chooseRow={(i, name) =>
+            setRowStaff((cs) =>
+              toggleRowStaff(cs, i, name, shown.rows[i]?.label ?? ""),
+            )
+          }
         />
       ) : null}
       {text.trim() ? (
