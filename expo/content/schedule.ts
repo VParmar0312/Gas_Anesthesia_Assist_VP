@@ -9,6 +9,10 @@
  * on-device de-identifier; an event whose title or location holds an ID number, a date, a contact detail or an age over
  * 89 is dropped whole and counted, because a hospital calendar can carry patient details. Names are removed from the
  * kept text and the event stays.
+ *
+ * K-35, D-79: the one exception is an attending the resident has already logged. When the raw title or location names
+ * one (matchAttending, in memory), the shift keeps that attending in the resident's own logged spelling; the feed's
+ * spelling is never kept, and a name that matches no logged attending is removed as before.
  */
 import { deidentify, type Finding } from "../utils/deidentify";
 import { guessService, type Rotation, type Service } from "./rotations";
@@ -42,6 +46,11 @@ export type Shift = {
   title: string;
   /** De-identified LOCATION, at most 40 characters. */
   site?: string;
+  /**
+   * K-35, D-79: an attending the resident had already logged when the feed was read, named in this event's title or
+   * location, in the logged spelling (never the feed's). Only ever offered as a suggestion, never filled in.
+   */
+  attending?: string;
   /** Feed label, e.g. "QGenda". */
   source: string;
 };
@@ -499,8 +508,74 @@ const KIND_LABELS: Record<ShiftKind, string> = {
   other: "Schedule",
 };
 
+/**
+ * K-35, D-79: the words of a name for matching: lower case, accents and punctuation dropped, a leading "Dr" and trailing
+ * degrees ("MD", "DO") left out. "Dr. Alpha-Test, MD" and "alpha test" give the same words.
+ */
+function nameWords(name: string): string[] {
+  const w = name
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+    .split(" ")
+    .filter(Boolean);
+  while (w[0] === "dr" || w[0] === "doctor") w.shift();
+  while (w.length && ["md", "do", "mbbs", "phd", "facs"].includes(w[w.length - 1])) w.pop();
+  return w;
+}
+
+const runAt = (hay: string[], needle: string[]) => {
+  for (let i = 0; i + needle.length <= hay.length; i++)
+    if (needle.every((x, j) => hay[i + j] === x)) return i;
+  return -1;
+};
+
+/**
+ * K-35, D-79: the already-logged attending a calendar text names, in the logged spelling, or undefined. All of the
+ * logged name's words must appear together (in either order around a comma: "Test, Alpha" matches "Alpha Test"); a
+ * one-word logged name matches only after "Dr" ("Dr Test"), so a plain word in a title is never taken for a name. When
+ * several match, the longest logged name wins. Nothing from `text` is returned.
+ */
+export function matchAttending(
+  text: string,
+  logged: readonly string[],
+): string | undefined {
+  const raw = text
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+    .split(" ")
+    .filter(Boolean);
+  if (!raw.length) return undefined;
+  let best: { name: string; n: number } | undefined;
+  for (const name of logged) {
+    const forms = [nameWords(name)];
+    if (name.includes(",")) {
+      const [last, first] = name.split(",", 2);
+      forms.push([...nameWords(first ?? ""), ...nameWords(last)]);
+    }
+    for (const w of forms) {
+      if (!w.length || w.join("").length < 3) continue;
+      const at = runAt(raw, w);
+      if (at < 0) continue;
+      if (w.length === 1 && raw[at - 1] !== "dr" && raw[at - 1] !== "doctor") continue;
+      if (!best || w.length > best.n) best = { name: name.trim(), n: w.length };
+    }
+  }
+  return best?.name;
+}
+
 export type ParseOptions = {
   source: string;
+  /**
+   * K-35, D-79: attendings the resident has already logged, in their logged spelling. A feed event that names one keeps
+   * it (Shift.attending); every other name is removed.
+   */
+  attendings?: readonly string[];
   /** Local date the feed is read on (YYYY-MM-DD); occurrences are kept from 400 days before to 400 days after it. */
   today: string;
   /** Output IANA time zone; defaults to the phone's. */
@@ -620,6 +695,11 @@ export function parseFeed(text: string, opts: ParseOptions): FeedResult {
       skipped.looksLikePatient++;
       continue;
     }
+    // K-35, D-79: matched in memory against the resident's own log; only the logged spelling can be kept.
+    const attending = opts.attendings?.length
+      ? (matchAttending(rawTitle, opts.attendings) ??
+        (loc ? matchAttending(loc, opts.attendings) : undefined))
+      : undefined;
     const uid = get("UID")?.value ?? rawTitle;
     const eventKey = ordinal(uid);
     const isOverride = !!get("RECURRENCE-ID");
@@ -684,6 +764,7 @@ export function parseFeed(text: string, opts: ParseOptions): FeedResult {
         };
       }
       if (site) shift.site = site;
+      if (attending) shift.attending = attending;
       byId.set(shift.id, shift);
     }
   }

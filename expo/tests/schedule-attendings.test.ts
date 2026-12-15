@@ -1,0 +1,117 @@
+/**
+ * K-35, D-79 (synthetic names only): an attending named in a connected calendar is offered only when it matches an
+ * attending the resident has already logged, as a tappable suggestion in the logged spelling, and never filled in. A
+ * name that matches no logged attending is removed exactly as before (K-33, K-50) and is never stored or shown.
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { matchAttending, parseFeed } from "../content/schedule";
+import { dayAttendings, isScheduleState, withFeedShifts } from "../content/scheduleFeeds";
+import { readFeed, type FeedDeps } from "../services/scheduleFeedCore";
+import { defaultsFrom, draftFromTemplate, starterTemplates } from "../content/acgme/quickLog";
+import type { AcgmeCase } from "../content/acgme/caseModel";
+
+const feed = (...events: string[][]) =>
+  ["BEGIN:VCALENDAR", ...events.map((e) => ["BEGIN:VEVENT", ...e, "END:VEVENT"].join("\r\n")), "END:VCALENDAR"].join("\r\n");
+const LOGGED = ["Test, Alpha", "Gamma Example MD"];
+const FEED = feed(
+  ["UID:a1", "DTSTART:20270111T070000Z", "DTEND:20270111T170000Z", "SUMMARY:OR 4 - DR. ALPHA TEST"],
+  ["UID:a2", "DTSTART:20270112T070000Z", "DTEND:20270112T170000Z", "SUMMARY:OR 5 - Dr Beta Sample"],
+  ["UID:a3", "DTSTART:20270113T070000Z", "DTEND:20270113T170000Z", "SUMMARY:Cardiac room", "LOCATION:Main / dr gamma-example"],
+);
+const parse = (attendings?: string[]) =>
+  parseFeed(FEED, { source: "feed-1", today: "2027-01-10", tz: "UTC", attendings }).shifts;
+
+test("K-35, D-79: a calendar name matching a logged attending is kept in the logged spelling, never the feed's", () => {
+  const shifts = parse(LOGGED);
+  const on = (d: string) => shifts.find((s) => s.date === d)!;
+  assert.equal(on("2027-01-11").attending, "Test, Alpha");
+  assert.equal(on("2027-01-13").attending, "Gamma Example MD");
+  // the title is de-identified exactly as before: the feed's spelling of the name is not in it
+  assert.doesNotMatch(on("2027-01-11").title, /alpha|test/i);
+  assert.equal(dayAttendings(shifts, "2027-01-11", LOGGED)[0], "Test, Alpha");
+  assert.deepEqual(dayAttendings(shifts, "2027-01-13", ["gamma example md"]), ["gamma example md"]);
+});
+
+test("K-35, D-79: a calendar name that matches no logged attending is dropped and never stored", () => {
+  const shifts = parse(LOGGED);
+  const beta = shifts.find((s) => s.date === "2027-01-12")!;
+  assert.equal(beta.attending, undefined);
+  assert.deepEqual(dayAttendings(shifts, "2027-01-12", LOGGED), []);
+  // without a case log nothing is kept at all
+  assert.ok(parse().every((s) => s.attending === undefined));
+  assert.ok(parse([]).every((s) => s.attending === undefined));
+  // an attending later removed from the log is no longer offered, even if a stored shift still names it
+  assert.deepEqual(dayAttendings(shifts, "2027-01-11", ["Gamma Example MD"]), []);
+  // no suggestion on an off or post-call day
+  const off = { ...shifts[0], id: "feed-1|off", kind: "off" as const, title: "Off" };
+  assert.deepEqual(dayAttendings([shifts[0], off], "2027-01-11", LOGGED), []);
+});
+
+test("K-35, D-79: matching ignores case, punctuation, a Dr prefix and degrees; a lone surname needs Dr", () => {
+  assert.equal(matchAttending("OR 2 dr.alpha-test", ["Alpha Test"]), "Alpha Test");
+  assert.equal(matchAttending("ALPHA TEST, M.D.", ["Dr Alpha Test"]), "Dr Alpha Test");
+  assert.equal(matchAttending("Main OR Test lap", ["Test"]), undefined);
+  assert.equal(matchAttending("Main OR Dr Test", ["Test"]), "Test");
+  assert.equal(matchAttending("OR Alpha", ["Alpha Test"]), undefined);
+  // the longest logged name wins
+  assert.equal(matchAttending("Dr Alpha Test", ["Dr Test", "Alpha Test"]), "Alpha Test");
+  assert.equal(matchAttending("Dr Beta Sample", LOGGED), undefined);
+});
+
+test("K-35, D-79: no name from the feed is persisted; only the logged spelling of a matched attending", async () => {
+  const fake = (body: string) => ({
+    ok: true,
+    status: 200,
+    headers: { get: () => null },
+    text: async () => body,
+  });
+  const deps = {
+    links: null,
+    state: null as never,
+    fetch: async () => fake(FEED),
+    now: () => new Date("2027-01-10T12:00:00Z"),
+    today: () => "2027-01-10",
+    tz: "UTC",
+    attendings: async () => LOGGED,
+  } as unknown as FeedDeps;
+  const r = await readFeed("https://cal.example.org/synthetic.ics", "feed-1", deps);
+  assert.ok(r.ok);
+  const state = { feeds: [{ id: "feed-1", label: "x", host: "cal.example.org", connectedAt: "2027-01-10T00:00:00.000Z", updatedAt: "2027-01-10T00:00:00.000Z" }], shifts: [] };
+  const saved = { ...state, shifts: withFeedShifts(state, "feed-1", r.result.shifts) };
+  assert.equal(isScheduleState(saved), true);
+  const json = JSON.stringify(saved);
+  assert.doesNotMatch(json, /beta|sample/i, "an unmatched name");
+  assert.doesNotMatch(json, /ALPHA TEST|Alpha Test|dr gamma|gamma-example/, "the feed's spelling of a matched name");
+  assert.match(json, /"attending":"Test, Alpha"/);
+  // the store refuses an empty attending
+  assert.equal(isScheduleState({ ...saved, shifts: [{ ...saved.shifts[0], attending: " " }] }), false);
+});
+
+test("K-35, D-79: nothing is filled in automatically; the calendar's attending is only a tap", () => {
+  const last = { site: "Synthetic Site", attending: "Gamma Example MD", date: "2027-01-08", yearInProgram: 2 } as unknown as AcgmeCase;
+  const ctx = defaultsFrom([last], "2027-01-11", "", "");
+  assert.equal(ctx.attending, "Gamma Example MD");
+  assert.equal(draftFromTemplate(starterTemplates[0], ctx).attending, "Gamma Example MD");
+  assert.equal(defaultsFrom([], "2027-01-11").attending, "");
+  // calendarAttendings is used only to label a Button whose onPress sets the attending, in QuickLog alone
+  const root = join(__dirname, "..");
+  const files: string[] = [];
+  const walk = (d: string) => {
+    for (const f of readdirSync(d)) {
+      const p = join(d, f);
+      if (statSync(p).isDirectory()) walk(p);
+      else if (/\.tsx?$/.test(f)) files.push(p);
+    }
+  };
+  for (const d of ["app", "features", "components", "content"]) walk(join(root, d));
+  const users = files.filter((f) => readFileSync(f, "utf8").includes("calendarAttendings("));
+  assert.deepEqual(users.map((f) => f.slice(root.length + 1)), [join("features", "QuickLog.tsx")]);
+  const src = readFileSync(join(root, "features", "QuickLog.tsx"), "utf8").replace(/\s+/g, " ");
+  const uses = src.match(/calendarAttendings\([^)]*\)/g) ?? [];
+  assert.equal(uses.length, 1);
+  assert.match(src, /calendarAttendings\(cases, draft\.date\) \.filter\(\(a\) => a !== draft\.attending\.trim\(\)\) \.map\(\(a\) => \( <Button key=\{a\} subtle title=\{`From your calendar: \$\{a\}`\} label=\{[^}]*\}[^>]*onPress=\{\(\) => set\(\{ attending: a \}\)\} \/>/);
+  assert.doesNotMatch(src, /defaultsFrom\([^;]*calendarAttendings/);
+});

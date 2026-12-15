@@ -62,6 +62,11 @@ export type FeedDeps = {
   today: () => string;
   tz?: string;
   timeoutMs?: number;
+  /**
+   * K-35, D-79: the attendings the resident has already logged, in their logged spelling. A feed event naming one keeps
+   * that logged spelling as a suggestion; every other name in the feed is removed (K-33).
+   */
+  attendings?: () => readonly string[] | Promise<readonly string[]>;
 };
 
 export const linkKey = (feedId: string) => `gas.feed.${feedId}`;
@@ -207,9 +212,15 @@ export async function readFeed(
     if (text === null) return tooLarge;
     if (!text.includes("BEGIN:VCALENDAR"))
       return { ok: false, message: `${host} did not send a calendar.` };
+    const attendings = deps.attendings ? await deps.attendings() : [];
     return {
       ok: true,
-      result: parseFeed(text, { source, today: deps.today(), tz: deps.tz }),
+      result: parseFeed(text, {
+        source,
+        today: deps.today(),
+        tz: deps.tz,
+        attendings,
+      }),
     };
   } catch {
     // The error text can hold the full URL, so it is never shown or logged.

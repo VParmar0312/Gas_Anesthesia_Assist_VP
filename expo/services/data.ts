@@ -40,6 +40,7 @@ import { Store } from "./store";
 import { CaseRecord, isCases, migrateCases } from "../content/cases";
 import {
   daySite,
+  dayAttendings,
   emptySchedule,
   isScheduleState,
   type ScheduleState,
@@ -435,4 +436,22 @@ export function homeSite(): string {
 export function calendarSite(cases: AcgmeCase[], date: string): string {
   const sites = [...new Set(cases.map((c) => c.site).filter(Boolean))];
   return daySite(scheduleStore.snapshot().data.shifts, date, sites) ?? "";
+}
+
+/** K-35, D-79: every attending in the case log, in its logged spelling (one per spelling ignoring case). */
+export function loggedAttendings(cases: AcgmeCase[]): string[] {
+  const seen = new Map<string, string>();
+  for (const c of cases) {
+    const a = (c.attending ?? "").trim();
+    if (a && !seen.has(a.toLowerCase())) seen.set(a.toLowerCase(), a);
+  }
+  return [...seen.values()];
+}
+
+/**
+ * K-35, D-79: attendings the connected calendar names for this date that the resident has already logged, in the
+ * logged spelling. Suggestions only: no draft is ever filled from them.
+ */
+export function calendarAttendings(cases: AcgmeCase[], date: string): string[] {
+  return dayAttendings(scheduleStore.snapshot().data.shifts, date, loggedAttendings(cases));
 }

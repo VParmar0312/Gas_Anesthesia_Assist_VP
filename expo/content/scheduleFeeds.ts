@@ -51,6 +51,7 @@ function isShift(v: unknown): v is Shift {
     (services as readonly string[]).includes(s.service) &&
     str(s.title, 60) &&
     (s.site === undefined || str(s.site, 40)) &&
+    (s.attending === undefined || (str(s.attending, 120) && s.attending.trim() !== "")) &&
     str(s.source, 80)
   );
 }
@@ -222,6 +223,28 @@ export function daySite(
   if (!site) return undefined;
   const key = (v: string) => v.toLowerCase().replace(/\s+/g, " ").trim();
   return loggedSites.find((l) => l.trim() && key(l) === key(site));
+}
+
+/**
+ * K-35, D-79: attendings the calendar names for this day, offered as suggestions next to the attending field and never
+ * filled in. Only names that are still among the resident's logged attendings (compared without case or spacing), in
+ * that logged spelling, because the ACGME form matches its attending list exactly. None on an off or post-call day.
+ */
+export function dayAttendings(
+  shifts: readonly Shift[],
+  date: string,
+  loggedAttendings: readonly string[],
+): string[] {
+  const on = shiftsOn(shifts, date);
+  if (on.some((s) => s.kind === "off" || s.kind === "postCall")) return [];
+  const key = (v: string) => v.toLowerCase().replace(/\s+/g, " ").trim();
+  const out: string[] = [];
+  for (const s of on) {
+    if (!s.attending) continue;
+    const logged = loggedAttendings.find((l) => l.trim() && key(l) === key(s.attending!));
+    if (logged && !out.includes(logged)) out.push(logged);
+  }
+  return out;
 }
 
 /**
