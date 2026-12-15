@@ -1344,9 +1344,14 @@ export const caseSetupIndex: CaseSetupSummary[] = [
       "Blood loss is the main predictor of outcome: low CVP, blood ahead, no cell saver with cancer.",
     jaffeSection: "7.5",
     sources: ["jaffe6-7.5"],
+    // S-030: the transfusion tool (expected rise after red cells) is listed because the setup's own source asks for
+    // red cells ahead of the case: Jaffe, Anesthesiologist's Manual of Surgical Procedures 6e, section 7.5 (Hepatic
+    // Surgery; sources.ts "jaffe6-7.5"): type and cross 2-4 U PRBC, at least 2 U PRBC in the room, massive
+    // hemorrhage within minutes. The tool's own arithmetic is cited on the tool (Morgan & Mikhail 7e ch 51).
     related: [
       "setup-donor-hepatectomy",
       "massive-transfusion",
+      "transfusion",
       "block-tap",
       "hepatic-labs",
     ],

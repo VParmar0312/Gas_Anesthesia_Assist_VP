@@ -4,13 +4,14 @@
  * the catalog, content/caseRisk.ts, content/caseSizing.ts). No number is computed here and no result is shown; a chip
  * names the value the case fills in, or the one it lacks.
  */
+import { parseCaseText } from "./acgme/parseCaseText";
 import { catalog } from "./catalog";
 import { caseRiskScores } from "./caseRisk";
 import { caseMeasures, caseToolLinks, prefillFor } from "./caseSizing";
 import type { GasCase } from "./caseWorkspace";
 import { toolDefinitions } from "./tools";
 
-export type ToolReason = "setup" | "risk" | "sizing" | "block";
+export type ToolReason = "setup" | "procedure" | "risk" | "sizing" | "block";
 export interface CaseTool {
   id: string;
   /** Two or three words for the chip; the tool's own title is its accessible name. */
@@ -61,6 +62,66 @@ const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`;
 /** Anesthesia types that put local anesthetic near a nerve or the neuraxis (rank 4). */
 const USES_LOCAL = /spinal|epidural|nerve block/i;
 
+/** Tools a catalog setup lists, in its order. */
+const setupTools = (id: string): string[] =>
+  (catalog.find((e) => e.id === id)?.related ?? []).filter(
+    (r) => catalog.find((e) => e.id === r)?.kind === "tool",
+  );
+
+/**
+ * S-030: when the board line matched no setup ("Craniotomy GA" names a family of setups, not one), the setups whose
+ * titles carry the same procedure phrase stand in: a tool is kept only when more than half of them list it. Matching
+ * only: the tools come from the setups' own lists, nothing is added that no setup lists.
+ */
+export function procedureFallbackTools(c: GasCase): string[] {
+  if (c.setupIds.length || c.draft.kind !== "procedure") return [];
+  const phrase = (c.draft.procedure ?? "")
+    .toLowerCase()
+    .replace(/^(?:left|right|bilateral) /, "")
+    .replace(
+      / (?:ga|general|spinal|epidural|cse|mac|sedation|(?:[a-z-]+ )?(?:nerve )?block)$/,
+      "",
+    )
+    .trim();
+  if (phrase.length < 5) return [];
+  const re = new RegExp(
+    `(?:^|[^a-z])${phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:$|[^a-z])`,
+  );
+  const family = catalog.filter(
+    (e) =>
+      e.id.startsWith("setup-") &&
+      re.test(e.title.toLowerCase().replace(/: case setup$/, "")),
+  );
+  if (family.length < 2) return [];
+  const counts = new Map<string, number>();
+  for (const e of family)
+    for (const t of setupTools(e.id)) counts.set(t, (counts.get(t) ?? 0) + 1);
+  return [...counts]
+    .filter(([, n]) => n * 2 > family.length)
+    .sort((a, b) => b[1] - a[1])
+    .map(([t]) => t);
+}
+
+/**
+ * S-030: the plan names a block or a neuraxial technique the board line did not ("GA" on the board, "interscalene
+ * block preop" in the plan). Read with the case-log parser's own anesthesia rules, which skip negated and conditional
+ * mentions ("no block", "spinal if the INR allows"), from the plan text and the plan form's notes and pain chips.
+ */
+function planNamesLocal(c: GasCase): boolean {
+  const form = c.planForm;
+  const text = [
+    c.planText ?? "",
+    ...Object.values(form?.notes ?? {}),
+    ...(form?.chips.pain ?? []),
+  ]
+    .filter(Boolean)
+    .join(". ");
+  if (!text.trim()) return false;
+  return (parseCaseText(text).fields.anesthesia ?? []).some((a) =>
+    USES_LOCAL.test(a),
+  );
+}
+
 /** Every tool the ranking finds for the case, best first; `caseTools` cuts it to the row. */
 export function rankedCaseTools(c: GasCase): CaseTool[] {
   const m = caseMeasures(c);
@@ -97,10 +158,9 @@ export function rankedCaseTools(c: GasCase): CaseTool[] {
     else if (def?.fields.some((f) => f.id === "weight")) tool.needs = "weight";
     out.push(tool);
   };
-  // 1. Tools the matched setup lists.
-  for (const s of c.setupIds)
-    for (const r of catalog.find((e) => e.id === s)?.related ?? [])
-      if (catalog.find((e) => e.id === r)?.kind === "tool") add(r, "setup");
+  // 1. Tools the matched setup lists; with no matched setup, the tools most setups of the same name list.
+  for (const s of c.setupIds) for (const r of setupTools(s)) add(r, "setup");
+  for (const r of procedureFallbackTools(c)) add(r, "procedure");
   // 2. Risk scores for which the case states at least one factor the score counts. A score answered only with
   //    "No" (a woman's STOP-Bang sex item, say) stays in the page's risk score section and out of the row.
   for (const s of scores)
@@ -109,10 +169,10 @@ export function rankedCaseTools(c: GasCase): CaseTool[] {
   // 3. Sizes: the pediatric workspace for a child, body size once a weight or height is known.
   for (const id of ["pediatric-setup", "body"])
     if (links.some((l) => l.toolId === id)) add(id, "sizing");
-  // 4. Local anesthetic maximum when the technique is a block or neuraxial.
+  // 4. Local anesthetic maximum when the technique is a block or neuraxial, on the board or in the plan (S-030).
   if (
     c.draft.kind === "procedure" &&
-    c.draft.anesthesia.some((a) => USES_LOCAL.test(a))
+    (c.draft.anesthesia.some((a) => USES_LOCAL.test(a)) || planNamesLocal(c))
   )
     add("local-max", "block");
   return out;

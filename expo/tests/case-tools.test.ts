@@ -6,7 +6,12 @@ import path from "node:path";
 import { checklistsForLabel } from "../content/boardChecklists";
 import { checklistFor } from "../content/caseChecklists";
 import { caseRiskScores } from "../content/caseRisk";
-import { caseTools, rankedCaseTools, TOOL_ROW_MAX } from "../content/caseTools";
+import {
+  caseTools,
+  procedureFallbackTools,
+  rankedCaseTools,
+  TOOL_ROW_MAX,
+} from "../content/caseTools";
 import { startFromText, type GasCase } from "../content/caseWorkspace";
 import { catalog } from "../content/catalog";
 import { toolDefinitions } from "../content/tools";
@@ -148,11 +153,13 @@ test("S-004: against the hand-listed expectations the row does not fall below wh
     shown,
   });
   // Run 133: 17 of 22 expected tools shown, 17 of 21 shown tools expected. One labeller, no held-out set (S-030).
+  // S-030: 20 of 22 and 20 of 24 after the setup-family fallback, the plan-text block and the hepatic resection
+  // transfusion listing (tuned on these 8). Precision still misses 90%.
   assert.ok(
-    expectedShown / expected >= 17 / 22,
+    expectedShown / expected >= 20 / 22,
     `${expectedShown}/${expected}`,
   );
-  assert.ok(shownExpected / shown >= 17 / 21, `${shownExpected}/${shown}`);
+  assert.ok(shownExpected / shown >= 20 / 24, `${shownExpected}/${shown}`);
 });
 
 test("S-004: the case page draws the row under the header, with All tools after the chips", () => {
@@ -205,4 +212,118 @@ test("S-004: report the untouched synthetic tool holdout separately from develop
     shown += row.length;
   }
   console.log("Tool holdout", { hits, expected, shown });
+});
+
+test("S-030: the twelve fresh held-out cases (labelled before the S-030 change) and the twenty together are reported and do not fall below what S-030 measured", () => {
+  const read = (suffix: string) =>
+    JSON.parse(
+      fs.readFileSync(
+        path.join(__dirname, "fixtures/tool-expectations" + suffix + ".json"),
+        "utf8",
+      ),
+    ).cases as { board: string; plan: string; expect: string[] }[];
+  const fresh = read("-heldout-2");
+  const older = read("-heldout");
+  const training = read("");
+  assert.equal(fresh.length, 12);
+  const score = (cases: typeof fresh) => {
+    let hits = 0,
+      expected = 0,
+      shown = 0;
+    for (const c of cases) {
+      const row = ids(mk(c.board, c.plan));
+      assert.ok(row.length <= TOOL_ROW_MAX);
+      assert.equal(new Set(row).size, row.length);
+      expected += c.expect.length;
+      hits += c.expect.filter((id) => row.includes(id)).length;
+      shown += row.length;
+    }
+    return { hits, expected, shown };
+  };
+  for (const c of fresh)
+    assert.ok(
+      ![...training, ...older].some(
+        (t) => t.board === c.board || t.plan === c.plan,
+      ),
+      c.board,
+    );
+  const f = score(fresh);
+  const all = score([...older, ...fresh]);
+  console.log("Tool holdout, fresh 12", f, "all 20", all);
+  // Scored once after the change: 32 of 35 expected shown, 32 of 39 shown expected (before the change, 28/35 and
+  // 28/35). All 20: 47 of 51 and 47 of 60. Targets 80% and 90%: recall met, precision missed.
+  assert.ok(f.hits / f.expected >= 32 / 35, `${f.hits}/${f.expected}`);
+  assert.ok(f.hits / f.shown >= 32 / 39, `${f.hits}/${f.shown}`);
+  assert.ok(all.hits / all.expected >= 47 / 51);
+  assert.ok(all.hits / all.shown >= 47 / 60);
+});
+
+test("S-030: a board line that matched no setup takes the tools most setups of that name list, and only then", () => {
+  const crani = mk("0730 Craniotomy GA");
+  assert.deepEqual(crani.setupIds, []);
+  assert.deepEqual(procedureFallbackTools(crani), ["cerebral-perfusion"]);
+  const chip = rankedCaseTools(crani).find(
+    (t) => t.id === "cerebral-perfusion",
+  );
+  assert.equal(chip?.reason, "procedure");
+  // Every tool the fallback brings is listed by more than half of the setups whose titles name the procedure.
+  const family = catalog.filter(
+    (e) => e.id.startsWith("setup-") && /\bcraniotomy\b/i.test(e.title),
+  );
+  const listing = family.filter((e) =>
+    (e.related ?? []).includes("cerebral-perfusion"),
+  ).length;
+  assert.ok(listing * 2 > family.length, `${listing}/${family.length}`);
+  // A matched setup keeps its own list; a phrase no setup title carries brings nothing.
+  assert.deepEqual(procedureFallbackTools(mk("0730 Lap chole GA")), []);
+  assert.deepEqual(procedureFallbackTools(mk("0730 Zzzzzz procedure GA")), []);
+});
+
+test("S-030: a block or neuraxial technique named only in the plan brings the local anesthetic maximum; a negated one or a neuromuscular block does not", () => {
+  const has = (board: string, plan: string) =>
+    rankedCaseTools(mk(board, plan)).some((t) => t.id === "local-max");
+  assert.ok(
+    has(
+      "0730 Shoulder arthroscopy GA",
+      "45 yo M, 100 kg. Interscalene block preop.",
+    ),
+  );
+  assert.ok(
+    has(
+      "0730 Colectomy GA",
+      "60 yo M, 80 kg. Thoracic epidural for analgesia.",
+    ),
+  );
+  assert.ok(!has("0730 Shoulder arthroscopy GA", "45 yo M, 100 kg. No block."));
+  assert.ok(
+    !has(
+      "0730 Lap chole GA",
+      "50 yo M, 80 kg. Rocuronium for neuromuscular block.",
+    ),
+  );
+  assert.ok(!has("0730 Lap chole GA", ""));
+  // The plan form's notes count as plan text.
+  const c = mk("0730 Shoulder arthroscopy GA");
+  c.planForm = {
+    chips: {},
+    notes: { pain: "Interscalene block in holding." },
+    updatedAt: now.toISOString(),
+  };
+  assert.ok(rankedCaseTools(c).some((t) => t.id === "local-max"));
+});
+
+test("S-030: the open hepatic resection setup lists the transfusion tool (Jaffe 6e section 7.5: red cells ahead)", () => {
+  const listed = (
+    catalog.find((e) => e.id === "setup-hepatic-resection")!.related ?? []
+  ).filter((r) => catalog.find((e) => e.id === r)?.kind === "tool");
+  assert.deepEqual(listed, ["transfusion"]);
+  assert.ok(
+    catalog
+      .find((e) => e.id === "setup-hepatic-resection")!
+      .sources.includes("jaffe6-7.5"),
+  );
+  assert.equal(
+    ids(mk("0730 Liver resection GA", "60 yo F, 70 kg. Hgb 9.1."))[0],
+    "transfusion",
+  );
 });
