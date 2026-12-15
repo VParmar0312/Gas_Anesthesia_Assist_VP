@@ -64,7 +64,8 @@ const JOURNEYS = {
     ["tap", "Start the case"], ["url", /case\/case-/], ["see", /^Checklist \(/], ["mark", "prepared"],
     ["note", "Logger 6: prepared case with four questions and a known attending"],
     ["tap", /^(?:Case done · log it|Log: case done)/], ["see", "4 quick questions"],
-    ["tap", "Anesthesia type? General"], ["tap", "Done"],
+    // S-039 (D-76): one technique is one tap with "Only this"; the Planner journey keeps the multi-select + Done path.
+    ["tap", "Only this: General, Anesthesia type?"],
     ["tap", "Patient age band? 12 to <65 years"], ["tap", "ASA class? 2"],
     ["tap", "Attending? Attending A"], ["todayOnCard"], ["tap", "Log case"],
     ["loggedToday", 4], ["mark", "four questions answered and logged"],
@@ -84,6 +85,7 @@ const JOURNEYS = {
     ["tap", /^(?:Case done · log it|Log: case done)/],
     ["wait", 800],
     ["mark", "log sheet open"],
+    // The multi-select path: choose a technique, then Done (S-039 keeps it for several techniques).
     ["tap", "Anesthesia type? General"],
     ["tap", "Done"],
     ["tap", "Patient age band? 12 to <65 years"],

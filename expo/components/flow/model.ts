@@ -106,3 +106,23 @@ export function swipeResult(dx: number, has: SwipeSides): "left" | "right" | nul
   if (dx <= -SWIPE_THRESHOLD && has.left) return "left";
   return null;
 }
+
+/**
+ * S-039 (D-76): what a tap on a question's answer does. "toggle" is the answer row itself: a single-answer question
+ * answers at once; a multi-answer question adds or removes the value and waits for Done. "only" is the visible
+ * "Only this" button beside each answer of a multi-answer question: it answers with that one value at once, whatever
+ * was picked before, so one technique takes one tap and several still take one tap each plus Done.
+ * `answer` is set when the card should hand its values to the caller.
+ */
+export function chooseAnswer(
+  q: { multi: boolean },
+  picked: readonly string[],
+  value: string,
+  how: "toggle" | "only",
+): { picked: string[]; answer?: string[] } {
+  if (!q.multi || how === "only") return { picked: [value], answer: [value] };
+  return { picked: picked.includes(value) ? picked.filter((x) => x !== value) : [...picked, value] };
+}
+
+/** The spoken name of "Only this": the visible words first (WCAG 2.5.3), then the answer and the question. */
+export const onlyThisLabel = (question: string, value: string) => `Only this: ${value}, ${question}`;

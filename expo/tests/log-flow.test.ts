@@ -1,5 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { chooseAnswer, onlyThisLabel } from "../components/flow/model";
 import type { AcgmeCase, ProcedureCase } from "../content/acgme/caseModel";
 import { newCase, type GasCase } from "../content/caseWorkspace";
 import {
@@ -218,4 +221,128 @@ test("S-005: the count line names exactly the minimums the draft counts toward, 
     }
   }
   assert.ok(withLine >= 8, "most of the ten cases count toward a minimum");
+});
+
+// S-039 (D-76): the one-technique shortcut. A tap is replayed through chooseAnswer, the logic QuestionCard runs for
+// both of its controls, so the count is the card's own: "toggle" is the answer row, "only" the "Only this" button,
+// and "done" the multi-answer Done button.
+type Tap = ["toggle" | "only", string] | ["done"];
+function answerByTaps(
+  q: { multi: boolean },
+  taps: readonly Tap[],
+): { values?: string[]; taps: number } {
+  let picked: string[] = [];
+  let n = 0;
+  for (const t of taps) {
+    n++;
+    if (t[0] === "done") {
+      assert.ok(q.multi, "Done exists only on a multi-answer question");
+      assert.ok(picked.length, "Done is disabled until something is picked");
+      return { values: picked, taps: n };
+    }
+    const r = chooseAnswer(q, picked, t[1], t[0]);
+    picked = r.picked;
+    if (r.answer) return { values: r.answer, taps: n };
+  }
+  return { taps: n };
+}
+
+function preparedFourQuestionCase(anesthesia: readonly Tap[]): {
+  c: GasCase;
+  taps: number;
+} {
+  // A prepared case owes anesthesia type, age band, ASA and attending; the site is known from the resident's history.
+  let c = gas({ ...bare, site: "" });
+  const context = { attendings: ["Attending A"], sites: ["Main OR"] };
+  c = answerLogQuestion(c, "site", ["Main OR"], now);
+  const plan: Partial<Record<LogField, readonly Tap[]>> = {
+    anesthesia,
+    ageBand: [["toggle", "12 to <65 years"]],
+    asa: [["toggle", "2"]],
+    attending: [["toggle", "Attending A"]],
+  };
+  let taps = 1; // open the log sheet
+  const first = logStep(c, context, []);
+  assert.equal(first.mode, "form");
+  assert.deepEqual(
+    first.shown.map((q) => q.field),
+    ["anesthesia", "ageBand", "asa", "attending"],
+  );
+  for (const q of first.shown) {
+    const r = answerByTaps(q, plan[q.field]!);
+    assert.ok(r.values, `${q.field} answered`);
+    c = answerLogQuestion(c, q.field, r.values!, now);
+    taps += r.taps;
+  }
+  assert.equal(logStep(c, context, [], "form").stage, "confirm");
+  assert.equal(confirmSummary(c).action, "Log case");
+  return { c, taps: taps + 1 }; // Log case
+}
+
+test("S-039: a prepared four-question case with one technique is logged in 6 taps with Only this (was 7 with Done)", () => {
+  const before = preparedFourQuestionCase([["toggle", "General"], ["done"]]);
+  assert.equal(
+    before.taps,
+    7,
+    "the multi-select path still works and still costs Done",
+  );
+  const after = preparedFourQuestionCase([["only", "General"]]);
+  assert.equal(after.taps, 6, "packet 005 target: 2 + 1 per question");
+  assert.deepEqual((after.c.draft as ProcedureCase).anesthesia, ["General"]);
+  // The ACGME value written is the same either way (D-09: exact form values).
+  assert.deepEqual(after.c.draft, before.c.draft);
+});
+
+test("S-039: several techniques still use multi-select and Done, kept in the form's order", () => {
+  const two = preparedFourQuestionCase([
+    ["toggle", "Epidural"],
+    ["toggle", "General"],
+    ["done"],
+  ]);
+  assert.equal(two.taps, 8);
+  assert.deepEqual((two.c.draft as ProcedureCase).anesthesia, [
+    "General",
+    "Epidural",
+  ]);
+  // Untoggling removes a pick; Only this replaces whatever was picked with the one value and answers at once.
+  assert.deepEqual(
+    chooseAnswer({ multi: true }, ["General"], "General", "toggle"),
+    {
+      picked: [],
+    },
+  );
+  assert.deepEqual(
+    chooseAnswer({ multi: true }, ["General", "Epidural"], "Spinal", "only"),
+    { picked: ["Spinal"], answer: ["Spinal"] },
+  );
+  // A single-answer question answers on the row itself, as before.
+  assert.deepEqual(chooseAnswer({ multi: false }, [], "2", "toggle"), {
+    picked: ["2"],
+    answer: ["2"],
+  });
+});
+
+test("S-039: Only this is a visible, named button beside each answer of the multi-answer question only", () => {
+  const label = onlyThisLabel("Anesthesia type?", "General");
+  assert.ok(
+    label.startsWith("Only this"),
+    "spoken name starts with the visible words (WCAG 2.5.3)",
+  );
+  assert.match(label, /General/);
+  const card = fs.readFileSync(
+    path.join(__dirname, "..", "components/flow/QuestionCard.tsx"),
+    "utf8",
+  );
+  assert.match(card, /if \(!q\.multi\) return row;/);
+  assert.match(card, />\s*Only this\s*</);
+  assert.match(card, /accessibilityLabel=\{onlyThisLabel\(q\.question, v\)\}/);
+  assert.match(card, /choose\(v, "only"\)/);
+  assert.match(card, /title="Done"/, "Done stays for several techniques");
+  // Only anesthesia type is a multi-answer question, so no other question gains the button.
+  assert.deepEqual(
+    logStep(gas(bare), {}, [])
+      .shown.filter((q) => q.multi)
+      .map((q) => q.field),
+    ["anesthesia"],
+  );
 });

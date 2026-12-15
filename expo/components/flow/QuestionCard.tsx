@@ -4,6 +4,7 @@ import { Button, Field, Notice, useGlove, useTheme } from "../ui";
 import { CheckMark } from "../ui/icons";
 import { metrics, roles } from "../../constants/theme";
 import { ProvenanceTag } from "./ProvenanceTag";
+import { chooseAnswer, onlyThisLabel } from "./model";
 
 export interface Question {
   field: string;
@@ -19,8 +20,9 @@ export interface Question {
 
 /**
  * One follow-up question (04 §5.5): a short question and 52-pt answers. Tapping an answer is the answer; there is
- * no Next button. A multi-answer question has Done. "Other" opens the remaining accepted values, or a text field
- * for a typed answer. Nothing is pre-selected: a suggested answer is only marked.
+ * no Next button. A multi-answer question has Done, and beside each answer an "Only this" button that answers with
+ * that one value at once (S-039, D-76: one technique in one tap). "Other" opens the remaining accepted values, or a
+ * text field for a typed answer. Nothing is pre-selected: a suggested answer is only marked.
  * A typed answer saves when the field loses focus, on Return, or with "Use"; while text is typed, "Skip for now"
  * is not offered, so typed text is never dropped (Z-02b).
  */
@@ -53,9 +55,10 @@ export function QuestionCard({
   const commitTyped = () => {
     if (text && !refused) onAnswer([text]);
   };
-  const choose = (v: string) => {
-    if (!q.multi) return onAnswer([v]);
-    setPicked((p) => (p.includes(v) ? p.filter((x) => x !== v) : [...p, v]));
+  const choose = (v: string, how: "toggle" | "only") => {
+    const next = chooseAnswer(q, picked, v, how);
+    setPicked(next.picked);
+    if (next.answer) onAnswer(next.answer);
   };
   const min = glove ? metrics.gloveTarget : 52;
   return (
@@ -96,15 +99,16 @@ export function QuestionCard({
       >
         {options.map((v) => {
           const on = picked.includes(v);
-          return (
+          const row = (
             <Pressable
               key={v}
               accessibilityRole={q.multi ? "checkbox" : "radio"}
               accessibilityState={{ checked: on }}
               aria-checked={on}
               accessibilityLabel={`${q.question} ${v}${v === q.suggested ? ", suggested" : ""}`}
-              onPress={() => choose(v)}
+              onPress={() => choose(v, "toggle")}
               style={{
+                flex: 1,
                 minHeight: min,
                 flexDirection: "row",
                 alignItems: "center",
@@ -133,6 +137,39 @@ export function QuestionCard({
                 <CheckMark size={20} color={r.action.ink} strokeWidth={2.5} />
               ) : null}
             </Pressable>
+          );
+          if (!q.multi) return row;
+          // A sibling of the answer row, not inside it, so each is its own control for touch and the screen reader.
+          return (
+            <View key={v} style={{ flexDirection: "row", gap: 8 }}>
+              {row}
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={onlyThisLabel(q.question, v)}
+                onPress={() => choose(v, "only")}
+                style={{
+                  minHeight: min,
+                  minWidth: min,
+                  justifyContent: "center",
+                  paddingHorizontal: 12,
+                  borderRadius: 12,
+                  borderWidth: 1,
+                  borderColor: t.line,
+                  backgroundColor: t.surface,
+                }}
+              >
+                <Text
+                  style={{
+                    color: r.action.ink,
+                    fontSize: 15,
+                    lineHeight: 22,
+                    fontWeight: "600",
+                  }}
+                >
+                  Only this
+                </Text>
+              </Pressable>
+            </View>
           );
         })}
         {q.allowOther &&
