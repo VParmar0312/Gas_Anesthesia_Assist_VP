@@ -71,3 +71,29 @@ test("S-002: more than one primary button in view is over budget; one or none is
     /backgroundColor === "rgb\(0, 109, 102\)"/,
   );
 });
+
+test("S-020 (D-77): the enforced set keeps every screen measured within budget, by name", () => {
+  // Run 140 measurement, 375x667 light: these five were within budget (9/9 controls, 28/30 words, 0 primary); every
+  // other budgeted screen (tab roots, case page, three library pages) was over and stays report-only (D-61).
+  for (const r of ["/capture", "/case/new", "/paste-plan", "/pre-chart", "/board"])
+    assert.ok(ENFORCED.has(r), `${r} must stay enforced`);
+  assert.ok(ENFORCED.size >= 5);
+});
+
+test("S-020 (D-77): only enforced screens fail the run; a report-only screen within budget is named to join", () => {
+  const { notYetEnforced } = createRequire(__filename)(
+    "../../scripts/surface-budget.js",
+  ) as { notYetEnforced: (rows: ReturnType<typeof check>) => string[] };
+  const ok = { controlsAboveFold: 5, wordsAboveFold: 20, primaryAboveFold: 1 };
+  const metrics = Object.fromEntries(Object.keys(BUDGETS).map((r) => [r, ok]));
+  metrics["/today"] = { controlsAboveFold: 12, wordsAboveFold: 60, primaryAboveFold: 0 };
+  const rows = check(metrics);
+  const failed = rows.filter((r) => r.enforced && (r.missing || r.over?.length));
+  assert.deepEqual(failed, [], "an over-budget report-only tab root does not fail the run");
+  const join = notYetEnforced(rows);
+  assert.ok(join.includes("/plan"), "a report-only screen within budget is listed to join");
+  assert.ok(!join.includes("/today"), "an over-budget screen is not listed");
+  for (const r of ENFORCED) assert.ok(!join.includes(r));
+  const capture = check({ ...metrics, "/capture": { controlsAboveFold: 10, wordsAboveFold: 28 } });
+  assert.ok(capture.some((r) => r.route === "/capture" && r.enforced && r.over?.length));
+});

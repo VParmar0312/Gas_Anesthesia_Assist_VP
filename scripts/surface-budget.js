@@ -3,8 +3,12 @@
  * above the fold at iPhone SE size (375x667, light, default text), measured on the web export by
  * scripts/review-pack.js --metrics-only (same counting as the Z-02 review pack).
  *
- * A screen is ENFORCED once its redesign packet has landed; until then it is reported, and the run still exits 0.
- * Add the route to ENFORCED in the commit that brings the screen under budget; never raise a budget to pass.
+ * A screen is ENFORCED once it is within budget (D-77, S-020): an enforced screen over budget, or not measured, makes
+ * the run exit 1. Screens still over budget (the tab roots, D-61) are report-only: printed with their numbers, never
+ * failing the run. Add the route to ENFORCED in the commit that brings the screen under budget (the run lists such
+ * screens as "within budget, not yet enforced"); never raise a budget to pass, never drop a route from ENFORCED.
+ * Needs a browser (Playwright, via review-pack.js), so it is not part of `npm run check`; it runs with the browser
+ * audits in ops/HANDOFF.md "Starting checks".
  *
  * Run from the repo root after `cd expo && npx expo export --platform web`:
  *   node scripts/surface-budget.js expo/dist [--json out.json]
@@ -32,7 +36,8 @@ const BUDGETS = {
   "/pre-chart": [9, 30],
   "/board": [9, 30],
 };
-// Screens whose packet has landed. Capture includes all four entry routes.
+// Screens within budget and enforced (D-77). Capture includes all four entry routes. Measured run 140, 375x667:
+// every other budgeted screen is over (tab roots, case page, three library pages), so none joined yet.
 const ENFORCED = new Set(["/capture", "/case/new", "/board", "/paste-plan", "/pre-chart"]);
 // S-046a: screens measured and printed with no budget, because no packet sets one (packet 029 asks only that
 // /my-checklists be measured before and after). {mine} is the synthetic list in scripts/synthetic-lists.js.
@@ -71,6 +76,11 @@ function check(metrics) {
     );
   }
   return rows;
+}
+
+// D-77: budgeted screens measured within budget that are not yet in ENFORCED; each should be added.
+function notYetEnforced(rows) {
+  return rows.filter((r) => !r.noBudget && !r.missing && !r.enforced && r.over.length === 0).map((r) => r.route);
 }
 
 function main() {
@@ -116,10 +126,16 @@ function main() {
     `${budgeted.length} screens: ${budgeted.length - over.length - budgeted.filter((r) => r.missing).length} within budget, ` +
       `${over.length} over, ${failed.length} enforced failures; ${rows.length - budgeted.length} reported with no budget`,
   );
+  const join = notYetEnforced(rows);
+  console.log(
+    `Exit code counts enforced screens only (${budgeted.filter((r) => r.enforced).length} enforced); ` +
+      `${over.filter((r) => !r.enforced).length} over budget are report-only` +
+      (join.length ? `; within budget, not yet enforced (add to ENFORCED): ${join.join(", ")}` : ""),
+  );
   const out = opt("json");
   if (out) fs.writeFileSync(out, JSON.stringify(rows, null, 2));
   process.exit(failed.length ? 1 : 0);
 }
 
-module.exports = { BUDGETS, ENFORCED, REPORTED, check };
+module.exports = { BUDGETS, ENFORCED, REPORTED, check, notYetEnforced };
 if (require.main === module) main();
