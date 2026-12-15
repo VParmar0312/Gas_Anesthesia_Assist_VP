@@ -217,12 +217,13 @@ export function CasePage({
       <Button
         subtle
         title="Log"
+        // Review (run 139): the spoken name starts with the visible word (WCAG 2.5.3).
         label={
           c.loggedAt
-            ? "Open the case log"
+            ? "Log: open the case log"
             : stage === "room"
               ? "Log"
-              : "Case done · log it"
+              : "Log: case done"
         }
         selected={logging}
         onPress={log}

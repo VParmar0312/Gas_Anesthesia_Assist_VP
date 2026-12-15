@@ -1,6 +1,12 @@
 // Run after web export: node scripts/shift-audit.js expo/dist
 // Intercept every request. No ACGME page or external host is contacted.
 const { chromium } = require("../expo/node_modules/playwright");
+// The frozen on-device measurement (expo/content/ai/resultDetails.ts measuredRules), read so this audit follows it.
+const MEASURED = (() => {
+  const src = require("fs").readFileSync(require("path").join(__dirname, "..", "expo", "content", "ai", "resultDetails.ts"), "utf8");
+  const m = src.slice(src.indexOf("measuredRules"));
+  return { version: /version: "([^"]+)"/.exec(m)[1], total: Number(/total: (\d+)/.exec(m)[1]), anesthesia: Number(/anesthesia: (\d+)/.exec(m)[1]) };
+})();
 const assert = require("node:assert/strict");
 const offlinePage = require("./offline-page");
 async function audit(browser) {
@@ -189,7 +195,7 @@ async function audit(browser) {
   for (const chip of await defaults.all()) assert.equal(await chip.getAttribute("aria-pressed"), "false");
   // W-22c. The log sheet asks serially for this pair. Neither placeholder
   // is an answer. Skipping must leave both questions open after dismissal.
-  await page.getByRole("button", { name: "Case done · log it", exact: true }).click();
+  await page.getByRole("button", { name: /^(?:Case done · log it|Log: case done)$/ }).first().click();
   const sheet = page.getByRole("dialog");
   for (const [question, value] of [["Patient age band?", "12 to <65 years"], ["ASA class?", "2"]]) {
     const option = sheet.getByRole("radio", { name: question + " " + value, exact: true });
@@ -215,13 +221,14 @@ async function audit(browser) {
   await tap("About this result");
   await text("Version details were not saved for these suggestions.").waitFor();
   await tap("Done");
-  await store(planKey, [{...suggested, builds: [{at: "2026-12-12T12:00:00.000Z", model:"claude-haiku-5-5",prompt:"case-build-2026-12-09b",rules:"rules-2026-12-12"}]}]);
+  await store(planKey, [{...suggested, builds: [{at: "2026-12-12T12:00:00.000Z", model:"claude-haiku-5-5",prompt:"case-build-2026-12-09b",rules:MEASURED.version}]}]);
   await go("/case/" + suggested.id);
   await text("About this result").waitFor();
   assert.equal(await page.getByText(/claude-haiku/).count(), 0);
   await tap("About this result");
   await text("Prompt · case-build-2026-12-09b").waitFor();
-  await page.getByText(/49 of 52/).waitFor();
+  // Run 139: the sheet shows the measurement only for the current rules version, so both come from resultDetails.ts.
+  await page.getByText(`${MEASURED.anesthesia} of ${MEASURED.total}`, { exact: false }).first().waitFor();
   await page.addScriptTag({path: require.resolve("../expo/node_modules/axe-core/axe.min.js")});
   const issues = await page.evaluate(async () => {
     const results = await window.axe.run({

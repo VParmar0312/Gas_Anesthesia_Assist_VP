@@ -52,3 +52,13 @@ test("S-041: in the OR place the stage choice and before-logging questions follo
   const row = body.slice(rowAt, body.indexOf("return (", rowAt));
   for (const t of ['title="Prep"', 'title="In room"', 'title="Log"']) assert.ok(row.includes(t), t);
 });
+
+test("review (run 139): the stage row's Log button is spoken starting with its visible word (WCAG 2.5.3)", () => {
+  const src = readFileSync(join(__dirname, "..", "features", "case", "CasePage.tsx"), "utf8");
+  const row = src.slice(src.indexOf("const stageRow"), src.indexOf("return (", src.indexOf("const stageRow")));
+  const log = row.slice(row.indexOf('title="Log"'));
+  const label = log.slice(log.indexOf("label={"), log.indexOf("selected="));
+  const spoken = [...label.matchAll(/\? "([^"]+)"|: "([^"]+)"/g)].map((m) => m[1] ?? m[2]);
+  assert.ok(spoken.length >= 3, spoken.join(" | "));
+  for (const t of spoken) assert.ok(t.startsWith("Log"), t);
+});

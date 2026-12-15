@@ -281,6 +281,9 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
 
 ## 6. Lessons learned
 
+- Run 139. Agents share the scratchpad path: keep the gate script in its own folder, read-only, and tell agents to
+  write scratch files inside their worktree. Run every audit script at least once per run; shift-audit had been
+  failing unnoticed because it was not in the gate.
 - Run 139. A wait loop that times out is not a finished gate: `timeout … until [ -f X.txt ]` returns 0 through
   `|| echo waiting`. Confirm X.txt exists and the JOURNEYS line is present before committing (K-52 was pushed early;
   every step later passed). A first-run card on Today that is scrolled out of sight still counts as cut by the tab
