@@ -65,7 +65,11 @@ import {
 import { readyToFile, requiredReviews } from "../../content/acgme/batch";
 import {
   filingAll,
+  holdRun,
   parseRun,
+  releaseRun,
+  stallSignal,
+  submitHold,
   runParams,
   runProgress,
   startAll,
@@ -106,10 +110,11 @@ const STATUS: Record<string, string> = {
 };
 
 export default function FileCase() {
-  const { id, all, at } = useLocalSearchParams<{
+  const { id, all, at, run } = useLocalSearchParams<{
     id: string;
     all?: string;
     at?: string;
+    run?: string;
   }>();
   const filing = useStore(filingStore);
   const site = useStore(acgmeSiteStore);
@@ -125,17 +130,19 @@ export default function FileCase() {
         <Txt>Loading…</Txt>
       </Screen>
     );
-  return <FilingSession key={id} id={id} all={all} at={at} />;
+  return <FilingSession key={id} id={id} all={all} at={at} token={run} />;
 }
 
 function FilingSession({
   id,
   all,
   at,
+  token,
 }: {
   id: string;
   all?: string;
   at?: string;
+  token?: string;
 }) {
   const router = useRouter();
   const { data: cases, loaded, error } = useStore(acgmeCaseStore);
@@ -174,10 +181,32 @@ function FilingSession({
   const [submitting, setSubmitting] = useState(false);
   const [url, setUrl] = useState("");
   const [showPage, setShowPage] = useState(true);
-  // S-058, D-72: Submit one by one, or Submit all carried from the previous case's screen.
-  const [filingRun, setRun] = useState<FilingRun>(() =>
-    parseRun(id, { all, at }),
+  // S-058, D-72: Submit one by one, or Submit all carried from the previous case's screen. The parameters count only
+  // when they name the run held in memory (filingRun.ts holdRun), so a link alone never starts submitting.
+  const [filingRun, setRunState] = useState<FilingRun>(() =>
+    parseRun(id, { all, at, run: token }),
   );
+  const runNow = useRef(filingRun);
+  const setRun = (r: FilingRun) => {
+    runNow.current = r;
+    holdRun(r);
+    setRunState(r);
+  };
+  // Set when this screen hands a running Submit all to the next case's screen; otherwise leaving ends the run.
+  const handedOff = useRef(false);
+  React.useEffect(
+    () => () => {
+      const r = runNow.current;
+      if (!handedOff.current && r.mode === "all") releaseRun(r.token);
+    },
+    [],
+  );
+  const inFront = useRef(focused);
+  React.useEffect(() => {
+    inFront.current = focused;
+  }, [focused]);
+  // Set once this screen presses Submit; a Submit all that lands on a case already submitted or filed stops there.
+  const [tapped, setTapped] = useState(false);
   const [report, setReport] = useState("");
   const [opening, setOpening] = useState(false);
   const openTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -193,6 +222,18 @@ function FilingSession({
   );
   const c = cases.find((x) => x.caseId === id);
   const intended = useMemo(() => (c ? intendedValues(c) : []), [c]);
+  // Ends Submit all on this case with its count when no other signal would come (S-058 review).
+  const halt = (signal: RunSignal) => {
+    const r = stepRun(runNow.current, signal);
+    setRun(r.run);
+    if (r.effect.type === "report") setReport(r.effect.message);
+  };
+  const stall = (reason: Parameters<typeof stallSignal>[2]) => {
+    const signal = c ? stallSignal(filingRun, c.caseId, reason) : null;
+    return signal ? (
+      <SignalOnce id={`stall|${reason}`} send={() => halt(signal)} />
+    ) : null;
+  };
 
   if (!c)
     return (
@@ -219,6 +260,8 @@ function FilingSession({
   if (flow.step !== "submitted" && flow.step !== "filed" && c.reconcile?.length)
     return (
       <Screen title="Review before filing" back>
+        {stall("reconcile")}
+        {report ? <Notice>{report}</Notice> : null}
         <Notice>
           Open To confirm in Log and check this case before filing.
         </Notice>
@@ -236,6 +279,8 @@ function FilingSession({
     if (preparation)
       return (
         <Screen title="Review before filing" back>
+          {stall("preparation")}
+          {report ? <Notice>{report}</Notice> : null}
           <Notice>
             Confirm the unanswered details in your preparation first.
           </Notice>
@@ -360,6 +405,7 @@ function FilingSession({
         note: "Gas did not press Submit: the form is not open or the card is not ready. Read it again.",
       });
     sending.current = true;
+    setTapped(true);
     setSubmitting(true);
     setTapError("");
     const version = generation.current;
@@ -412,10 +458,20 @@ function FilingSession({
   };
 
   const openCase = (caseId: string, carried: FilingRun) => {
-    const query = new URLSearchParams(runParams(carried)).toString();
     setOpening(true);
     openTimer.current = setTimeout(() => {
       openTimer.current = null;
+      // The resident opened another screen meanwhile: replacing it would take them away from it. Stay; Submit all
+      // ends here with its count.
+      if (!inFront.current) {
+        setOpening(false);
+        const r = stopNow(runNow.current, "you left the filing screen.");
+        setRun(r.run);
+        if (r.effect.type === "report") setReport(r.effect.message);
+        return;
+      }
+      const query = new URLSearchParams(runParams(runNow.current)).toString();
+      handedOff.current = runNow.current.mode === "all";
       router.replace(`/file/${caseId}${query ? `?${query}` : ""}`);
     }, NEXT_CASE_DELAY_MS);
   };
@@ -430,8 +486,17 @@ function FilingSession({
   const dispatch = (from: FilingRun, signal: RunSignal) => {
     const { run: after, effect } = stepRun(from, signal);
     setRun(after);
-    if (effect.type === "submit") void submit();
-    else if (effect.type === "open") openCase(effect.caseId, effect.run);
+    if (effect.type === "submit") {
+      // submit() does nothing when it cannot press Submit; Submit all must not wait for a signal that never comes.
+      const hold = submitHold({
+        card: !!flow.card,
+        page: !!tab.current,
+        inFront: focused && !covered,
+      });
+      const stalled = hold && stallSignal(after, effect.caseId, hold);
+      if (stalled) dispatch(after, stalled);
+      else void submit();
+    } else if (effect.type === "open") openCase(effect.caseId, effect.run);
     else if (effect.type === "report") setReport(effect.message);
   };
   // The first Submit goes out through the same signal as every later case (below), so there is one path to it.
@@ -441,6 +506,12 @@ function FilingSession({
     setRun(startAll(c.caseId, readyIds));
   };
   const signal = ((): { key: string; signal: RunSignal } | null => {
+    // Submit all landed on a case that is already submitted or filed (not by a tap on this screen).
+    const landed =
+      !tapped && (flow.step === "filed" || flow.step === "submitted")
+        ? stallSignal(filingRun, c.caseId, "alreadyFiled")
+        : null;
+    if (landed) return { key: `stall|alreadyFiled`, signal: landed };
     if (flow.step === "filed") {
       if (!justFiled || unsaved || state.status !== "filed") return null;
       return {

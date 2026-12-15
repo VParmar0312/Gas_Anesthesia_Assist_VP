@@ -13,10 +13,18 @@
  * a signal the screen sends after the saved filing status says so (filingStatus.ts).
  */
 import { advance, Batch, current, finished, startBatch } from "./batch";
+import { newNonce } from "./messageGuard";
 
 export type FilingRun =
   | { mode: "one" }
-  | { mode: "all"; batch: Batch; cancelled: boolean; stopped?: string };
+  | {
+      mode: "all";
+      batch: Batch;
+      cancelled: boolean;
+      stopped?: string;
+      /** Random, kept in memory only: route parameters carry it, and only the live run's token is accepted. */
+      token: string;
+    };
 
 export const oneByOne: FilingRun = { mode: "one" };
 
@@ -53,11 +61,17 @@ export function submitAllQueue(currentId: string, ready: string[]): string[] {
 export const submitAllCount = (currentId: string, ready: string[]) =>
   submitAllQueue(currentId, ready).length;
 
-export function startAll(currentId: string, ready: string[]): FilingRun {
+/** Only the resident's tap on "Submit all (n)" calls this (the screen's submitAll). */
+export function startAll(
+  currentId: string,
+  ready: string[],
+  token: string = newNonce(),
+): FilingRun {
   return {
     mode: "all",
     batch: startBatch(submitAllQueue(currentId, ready)),
     cancelled: false,
+    token,
   };
 }
 
@@ -140,14 +154,81 @@ export function stepRun(
   };
 }
 
-/** "Stay on this case" while the next case is about to open: Submit all ends here, with the count. */
-export function stopNow(run: FilingRun): { run: FilingRun; effect: RunEffect } {
+/**
+ * "Stay on this case" while the next case is about to open: Submit all ends here, with the count. With `why`, the run
+ * ends for that reason instead (the resident left the filing screen before the next case opened).
+ */
+export function stopNow(
+  run: FilingRun,
+  why?: string,
+): { run: FilingRun; effect: RunEffect } {
   if (run.mode !== "all" || run.stopped) return { run, effect: none };
-  const message = `Submit all stopped by you: ${filedOf(run.batch)}.`;
+  const message = why
+    ? `Submit all stopped: ${why} ${filedOf(run.batch)}.`
+    : `Submit all stopped by you: ${filedOf(run.batch)}.`;
   return {
     run: { ...run, cancelled: true, stopped: message },
     effect: { type: "report", message },
   };
+}
+
+/**
+ * Why Submit all stops on the case on screen when no other signal would come (S-058 review): the run lands on a case
+ * whose preparation or log entry must be confirmed first, or that is already submitted or filed, or the screen cannot
+ * press Submit. Without this the progress line would stay on "Filing 2 of 4…".
+ */
+export const STALL_REASONS = {
+  reconcile: "it needs checking in Log (To confirm) first.",
+  preparation: "its preparation has unanswered details to confirm first.",
+  alreadyFiled: "it was already submitted or filed.",
+  notInFront:
+    "Gas did not press Submit because the screen was locked or another screen was open.",
+  noCard: "Gas did not press Submit because the match card was not ready.",
+  noPage: "Gas did not press Submit because ACGME's page was not open.",
+} as const;
+
+/** The needsResident signal that ends Submit all on this case, or null when Submit all is not filing this case. */
+export function stallSignal(
+  run: FilingRun,
+  caseId: string,
+  reason: keyof typeof STALL_REASONS,
+): RunSignal | null {
+  if (run.mode !== "all" || !filingAll(run) || current(run.batch) !== caseId)
+    return null;
+  return { type: "needsResident", caseId, reason: STALL_REASONS[reason] };
+}
+
+/** Why the screen cannot press Submit for Submit all now, or null when it can. */
+export function submitHold(s: {
+  card: boolean;
+  page: boolean;
+  inFront: boolean;
+}): keyof typeof STALL_REASONS | null {
+  if (!s.inFront) return "notInFront";
+  if (!s.card) return "noCard";
+  if (!s.page) return "noPage";
+  return null;
+}
+
+/**
+ * D-13, D-72 (S-058 review): the Submit all run that is filing now, in memory only. The screen writes it on every
+ * change of its run (holdRun) and drops it when the run stops, is cancelled, finishes or the screen goes away without
+ * handing the run to the next case (releaseRun). Route parameters alone never make an active run: parseRun accepts
+ * them only when they name this run's token, queue and position. A link from outside Gas, or a screen re-created after
+ * the run ended, gets one-by-one.
+ */
+let live: { token: string; queue: string[]; at: number } | null = null;
+
+export function holdRun(run: FilingRun): void {
+  if (run.mode !== "all") return;
+  if (filingAll(run))
+    live = { token: run.token, queue: [...run.batch.queue], at: run.batch.at };
+  else if (live?.token === run.token) live = null;
+}
+
+/** Drop the live run (only this run's, when a token is given). */
+export function releaseRun(token?: string): void {
+  if (token === undefined || live?.token === token) live = null;
 }
 
 const CASE_ID = /^G-[2-9A-HJ-NP-Z]{5}$/;
@@ -155,20 +236,38 @@ const CASE_ID = /^G-[2-9A-HJ-NP-Z]{5}$/;
 /** Route parameters that carry a running Submit all to the next case's screen. */
 export function runParams(run: FilingRun): Record<string, string> {
   if (run.mode !== "all" || run.stopped || run.cancelled) return {};
-  return { all: run.batch.queue.join(","), at: String(run.batch.at) };
+  return {
+    all: run.batch.queue.join(","),
+    at: String(run.batch.at),
+    run: run.token,
+  };
 }
 
 /**
- * The run for the case on screen, from its route parameters. Anything malformed, or a queue whose current case is not
- * this one, gives the one-by-one run: a stale or hand-typed link can never start submitting.
+ * The run for the case on screen, from its route parameters. Anything malformed, a queue whose current case is not
+ * this one, or parameters that do not name the live run (holdRun) give the one-by-one run: a stale, hand-typed or
+ * outside link can never start submitting.
  */
 export function parseRun(
   caseId: string,
-  params: { all?: string | string[]; at?: string | string[] },
+  params: {
+    all?: string | string[];
+    at?: string | string[];
+    run?: string | string[];
+  },
 ): FilingRun {
   const all = typeof params.all === "string" ? params.all : "";
   const at = typeof params.at === "string" ? Number(params.at) : NaN;
+  const token = typeof params.run === "string" ? params.run : "";
   if (!all || !Number.isInteger(at) || at < 0) return oneByOne;
+  if (
+    !live ||
+    !token ||
+    token !== live.token ||
+    live.at !== at ||
+    live.queue.join(",") !== all
+  )
+    return oneByOne;
   const queue = all.split(",");
   if (
     queue.length < 2 ||
@@ -182,5 +281,6 @@ export function parseRun(
     mode: "all",
     batch: { ...startBatch(queue), at, filed: queue.slice(0, at) },
     cancelled: false,
+    token,
   };
 }

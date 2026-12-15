@@ -20,6 +20,7 @@ export function Feedback({ from }: { from?: string }) {
     version: Constants.expoConfig?.version,
     commit: Constants.expoConfig?.extra?.buildCommit,
     profile: Constants.expoConfig?.extra?.buildProfile,
+    supabaseUrl: process.env.EXPO_PUBLIC_SUPABASE_URL ?? "",
     platform: Platform.OS,
     from,
   };

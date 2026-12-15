@@ -118,6 +118,25 @@ export function isAiConsents(value: unknown): value is AiConsent[] {
 export const providerVerified = () =>
   PROVIDER_FACTS.verifiedOn !== "" && PROVIDER_FACTS.retention !== "";
 
+/**
+ * D-70 (owner, 15 Dec 2026): the C-28 wording correction is a clarification, not a re-ask, so the versions went back
+ * from 3 to 2. A tester who had already said yes to version 3 (the same disclosure in substance, already shown) is not
+ * asked again: for these features, while the current version is 2, a stored version 3 also counts. No other number
+ * counts; any later rewording bumps past 3 and asks again.
+ */
+export const EQUIVALENT_VERSIONS: Partial<
+  Record<AiFeatureId, { current: number; accepts: number[] }>
+> = {
+  plan: { current: 2, accepts: [3] },
+  dictation: { current: 2, accepts: [3] },
+  attending: { current: 2, accepts: [3] },
+};
+
+const consentCounts = (f: AiFeature, version: number) =>
+  version === f.version ||
+  (EQUIVALENT_VERSIONS[f.id]?.current === f.version &&
+    !!EQUIVALENT_VERSIONS[f.id]?.accepts.includes(version));
+
 /** Whether this feature may send anything now. */
 export function canSend(
   id: AiFeatureId,
@@ -127,7 +146,7 @@ export function canSend(
 ): boolean {
   const f = features.find((x) => x.id === id);
   if (!f || !f.live || !verified) return false;
-  return consents.some((c) => c.feature === id && c.version === f.version);
+  return consents.some((c) => c.feature === id && consentCounts(f, c.version));
 }
 
 export function grant(

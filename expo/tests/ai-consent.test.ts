@@ -113,3 +113,27 @@ test("stored consents are validated", () => {
   assert.ok(!isAiConsents([{ feature: "chat", version: 1, grantedAt: "x" }]));
   assert.ok(!isAiConsents({}));
 });
+
+test("D-70: a stored consent to version 3 still counts for plan, dictation and attending at version 2; no other number does", () => {
+  const at = (feature: AiFeature["id"], version: number) => [
+    { feature, version, grantedAt: "2026-12-14T00:00:00Z" },
+  ];
+  for (const id of ["plan", "dictation", "attending"] as const) {
+    const f = live(AI_FEATURES.find((x) => x.id === id)!);
+    assert.equal(f.version, 2, id);
+    const features = AI_FEATURES.map((x) => (x.id === id ? f : x));
+    assert.equal(canSend(id, at(id, 2), features, true), true, `${id} v2`);
+    assert.equal(canSend(id, at(id, 3), features, true), true, `${id} v3 (D-70)`);
+    for (const v of [1, 4, 5, 99])
+      assert.equal(canSend(id, at(id, v), features, true), false, `${id} v${v}`);
+    // Only while the current version is 2: a later rewording asks again even of a version-3 consent.
+    const reworded = AI_FEATURES.map((x) => (x.id === id ? { ...f, version: 4 } : x));
+    assert.equal(canSend(id, at(id, 3), reworded, true), false, `${id} reworded`);
+  }
+  // Literature has no equivalent version.
+  const lit = live(AI_FEATURES.find((x) => x.id === "literature")!);
+  const withLit = AI_FEATURES.map((x) => (x.id === "literature" ? lit : x));
+  assert.equal(canSend("literature", at("literature", lit.version + 1), withLit, true), false);
+  // The shipping build: a tester with a version-3 plan consent is not asked again.
+  assert.equal(canSend("plan", at("plan", 3)), true);
+});

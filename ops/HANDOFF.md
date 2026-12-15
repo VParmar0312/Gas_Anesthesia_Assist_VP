@@ -56,6 +56,22 @@ setup-list addition with a Corrections row). Blocked: B-23 (no support page; GAS
 order on gas-dev: migrations 20261215100000, 20261215120000, 20261215140000, then case-build and delete-account.
 691/972; 1,489 tests; pg-migration-check 41 ok lines.
 
+**Run 139, fifth part (Claude, 15 Dec 2026): the owner's 22 answers (D-66 to D-84).** gas-dev deployed (migrations
+20261215100000, 20261215120000, 20261215140000 and 20261215160000; delete-account v1; case-build v10; smoke test of
+delete-account: GET 405, POST without or with a bad token 401). gas-prod read only (URL and publishable key, D-68).
+eas.json: production on gas-prod, new testflight profile on gas-dev (D-80; its build line says gas-dev; never submitted
+for review). Done: C-08a (D-71), C-24a (D-67), C-14a (six-argument ai_hold dropped), K-35 (calendar attending
+suggestions, D-79), S-065 (dictation out of 2.0, D-82), S-041 (one Crisis chip, D-74; header Crisis keeps protocols 2
+taps away), S-039 (Only this: 7 -> 6 taps, D-76), S-066 (checklists quality pass, D-83: 13 defects, tick in edit mode
+181 -> 16 ms on 200 items), S-020 (D-77; enforced set 5, no other screen within budget), S-037 (D-75), S-008 (D-78:
+View choice after the first content; setup 384 -> 288 px, topic 372 -> 276 px), S-067 (stranger review of
+c53ab0b..8537126: a link could start Submit all without a tap, now refused unless the in-memory run matches; calendar
+matcher false positives; consent v3 accepted under D-70; testflight build line; Submit all stall and focus). In
+progress: S-058 (Submit and Submit all on the mock; live check D-31 waits until V2 is complete, D-73), L-27 and GAS2-PROD-2
+(gas-prod empty), B-23 (support page written; live URL in App Store Connect at submission), C-21, C-24 (written ZDR),
+C-28. New owner items: GAS2-SMTP-1 (custom SMTP, guide Step 0), GAS2-PROD-2. 1,548 tests; pg-migration-check 40 ok
+lines over 9 migrations (three checks of the dropped overload replaced by checks 9 and 9b).
+
 **Run 135 (Claude).** S-006 (5eaba0d) rebuilt Today: capture bar, hero case card, filing strip, pace and week cards,
 Repeat last (hold logs). Template shortcuts are on the Log tab (press and hold logs), My checklists and Room setup on
 Plan, Airway and Recently opened in Library. Controls 11 and words 66 against 7 and 40: missed, because the budget
@@ -220,14 +236,14 @@ Run the route audits and the stateful case check. Static empty screens miss the 
    j and m remain open. Preserve clinical material unless the owner explicitly authorizes sourced changes.
 4. Treat J-K33a and X-10 as pending decisions. Continue V2 before implementing V3. See [owner review](OWNER-REVIEW.md).
 
-## 3. Starting checks (expected 2026-12-15, end of run 139)
+## 3. Starting checks (expected 2026-12-15, end of run 139, fifth part)
 
-`python3 scripts/pg-migration-check.py` (repo root, local PostgreSQL 16): all checks passed, 8 migrations, checks 1-8 (41 ok lines).
+`python3 scripts/pg-migration-check.py` (repo root, local PostgreSQL 16): all checks passed, 9 migrations, checks 1-9 (40 ok lines).
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1489/1489 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1548/1548 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 17 of 17 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 node ../scripts/surface-budget.js dist   # exit 0, 14 screens: 5 within budget, 9 over, 0 enforced failures; 2 reported with no budget (run 139; /or 18/34/1 with a case, GAS2-S041-1)
@@ -611,9 +627,11 @@ Run 121 • [Audit and screenshots](audits/2026-12-12-run121.md). Run the Mac he
 
 ## 7. Open questions
 
-See [owner review](OWNER-REVIEW.md). GAS2-S004-1 keeps Full until the training-year mapping
-is confirmed. GAS2-S004-2 keeps tools directly available. GAS2-S005-1 keeps Done on multi-select.
-The owner controls gas-dev deployment and the signed TestFlight run.
+See [owner review](OWNER-REVIEW.md). Open after 15 Dec: GAS2-SMTP-1 (custom SMTP so the sign-in email carries a
+code), GAS2-PROD-2 (set up gas-prod before any production build), the throwaway-account delete test on gas-dev,
+GAS_ALLOW_EVAL_TOKEN on gas-dev, the written ZDR confirmation (D-67), GAS2-S007-1 (explained in plain words), D-31 after
+V2 (D-73). GAS2-S004-1 keeps Full until the training-year mapping is confirmed. The owner runs the signed TestFlight
+build (`testflight` profile).
 Y-16 asks for comments on the six scenes. X-14 asks which V3 themes should advance. J-K33a and X-10 retain their
 defaults. Keep D-52 recommendations in place, including the GAS2-07 thresholds. Faculty review and names are due
 before public launch under D-25 and D-32. Free offline access, the App Store identity and v1 availability stay intact.

@@ -51,6 +51,9 @@ python3 "$HOME/Developer/Gas-TestFlight/scripts/testflight.py" build
 
 This installs the locked dependencies, runs checks and verifies the checkout again before EAS. It uploads to TestFlight, without submitting
 for public review. Step 2 alone updates server behavior. New app screens need this build.
+Testflight-profile builds are never submitted for App Store review: they use gas-dev, and Preferences → About Gas
+shows "testflight build · gas-dev" on them. Only a production-profile build, which uses gas-prod, goes to App Store
+review.
 
 **4. Install and verify** — after Apple processes the upload, update Gas in TestFlight. Check the commit in
 Today → Preferences → build information. With a synthetic plan, verify local suggestions offline and, after

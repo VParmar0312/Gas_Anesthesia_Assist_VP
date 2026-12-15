@@ -115,3 +115,24 @@ test("K-35, D-79: nothing is filled in automatically; the calendar's attending i
   assert.match(src, /calendarAttendings\(cases, draft\.date\) \.filter\(\(a\) => a !== draft\.attending\.trim\(\)\) \.map\(\(a\) => \( <Button key=\{a\} subtle title=\{`From your calendar: \$\{a\}`\} label=\{[^}]*\}[^>]*onPress=\{\(\) => set\(\{ attending: a \}\)\} \/>/);
   assert.doesNotMatch(src, /defaultsFrom\([^;]*calendarAttendings/);
 });
+
+test("K-35 review: a different person who shares a first name or a name part is never suggested", () => {
+  // A bare trailing "Do" of a logged name is a surname, not a degree: the name is not cut to "Linh" or "Alpha".
+  assert.equal(matchAttending("OR 4 Dr Linh Nguyen", ["Linh Do"]), undefined);
+  assert.equal(matchAttending("Dr. Alpha Smith cardiac", ["Alpha Do"]), undefined);
+  // "Do, Park" is surname Do, first name Park: never reduced to "Park".
+  assert.equal(matchAttending("Dr Park", ["Do, Park"]), undefined);
+  // A hyphenated name is one name: "Ann Lee" is not "Ann Lee-Smith".
+  assert.equal(matchAttending("OR 2 Ann Lee-Smith", ["Ann Lee"]), undefined);
+  assert.equal(matchAttending("Main OR Dr Lee-Smith", ["Lee"]), undefined);
+});
+
+test("K-35 review: the same person still matches with degrees, commas, Dr and hyphens", () => {
+  assert.equal(matchAttending("Dr Alpha Test, MD", ["Test, Alpha"]), "Test, Alpha");
+  assert.equal(matchAttending("OR 3 Linh Do, M.D.", ["Linh Do"]), "Linh Do");
+  assert.equal(matchAttending("OR 3 Dr Linh Do", ["Linh Do"]), "Linh Do");
+  assert.equal(matchAttending("Dr Park Do, DO", ["Do, Park"]), "Do, Park");
+  assert.equal(matchAttending("OR 2 Ann Lee-Smith", ["Ann Lee-Smith"]), "Ann Lee-Smith");
+  assert.equal(matchAttending("Ann Lee Smith", ["Ann Lee-Smith"]), "Ann Lee-Smith");
+  assert.equal(matchAttending("OR 2 dr.alpha-test", ["Alpha Test, MD"]), "Alpha Test, MD");
+});

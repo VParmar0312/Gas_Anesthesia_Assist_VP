@@ -508,61 +508,112 @@ const KIND_LABELS: Record<ShiftKind, string> = {
   other: "Schedule",
 };
 
-/**
- * K-35, D-79: the words of a name for matching: lower case, accents and punctuation dropped, a leading "Dr" and trailing
- * degrees ("MD", "DO") left out. "Dr. Alpha-Test, MD" and "alpha test" give the same words.
- */
-function nameWords(name: string): string[] {
-  const w = name
+const fold = (s: string) =>
+  s
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
+    .toLowerCase();
+
+const DEGREE = "(?:m\\.?\\s?d|d\\.?\\s?o|mbbs|ph\\.?\\s?d|facs)\\.?";
+/**
+ * Degrees only where they are degrees: after a comma ("Test, MD", "Lee, D.O.") or written with dots ("M.D.", "D.O.").
+ * A bare "Do" is a surname ("Linh Do") and stays.
+ */
+const stripDegrees = (s: string) =>
+  s
+    .replace(new RegExp(`,\\s*${DEGREE}(?![a-z0-9])`, "g"), " ")
+    .replace(/(^|[^a-z0-9])(?:m\.d\.|d\.o\.|ph\.d\.)/g, "$1 ");
+
+const plainWords = (s: string) =>
+  s
     .replace(/[^a-z0-9]+/g, " ")
     .trim()
     .split(" ")
     .filter(Boolean);
-  while (w[0] === "dr" || w[0] === "doctor") w.shift();
-  while (w.length && ["md", "do", "mbbs", "phd", "facs"].includes(w[w.length - 1])) w.pop();
-  return w;
+
+/**
+ * K-35, D-79: the words of a logged name for matching: lower case, accents and punctuation dropped, a leading "Dr" left
+ * out, degrees left out only where they are degrees (after a comma, dotted, or a trailing "MD", "MBBS", "PhD", "FACS";
+ * never a bare "Do", which is a surname). A name of two or more words is never cut to one word.
+ */
+function nameWords(name: string): string[] {
+  const folded = fold(name);
+  const dropDr = (w: string[]) => {
+    const out = [...w];
+    while (out[0] === "dr" || out[0] === "doctor") out.shift();
+    return out;
+  };
+  const whole = dropDr(plainWords(folded));
+  const w = dropDr(plainWords(stripDegrees(folded)));
+  while (w.length && ["md", "mbbs", "phd", "facs"].includes(w[w.length - 1]))
+    w.pop();
+  return whole.length >= 2 && w.length < 2 ? whole : w;
 }
 
-const runAt = (hay: string[], needle: string[]) => {
-  for (let i = 0; i + needle.length <= hay.length; i++)
-    if (needle.every((x, j) => hay[i + j] === x)) return i;
+/** The forms a logged name can take: as written, and "Last, First" turned round. */
+function nameForms(name: string): string[][] {
+  const folded = stripDegrees(fold(name)).replace(/[,\s]+$/, "");
+  const forms = [nameWords(name)];
+  const comma = folded.indexOf(",");
+  if (comma > 0) {
+    const last = nameWords(folded.slice(0, comma));
+    const first = nameWords(folded.slice(comma + 1));
+    if (first.length && last.length) forms.push([...first, ...last]);
+  }
+  return forms;
+}
+
+/**
+ * The words of a calendar text, each with the hyphenated name it belongs to: "Ann Lee-Smith" is ann, lee(1), smith(1).
+ * A match must take a hyphenated name whole, so "Ann Lee" never matches "Ann Lee-Smith".
+ */
+function calendarWords(text: string): { w: string; g: number }[] {
+  const out: { w: string; g: number }[] = [];
+  let g = 0;
+  for (const token of stripDegrees(fold(text))
+    .replace(/[^a-z0-9-]+/g, " ")
+    .split(" ")) {
+    const parts = token.split("-").filter(Boolean);
+    if (!parts.length) continue;
+    g++;
+    for (const w of parts) out.push({ w, g });
+  }
+  return out;
+}
+
+const runAt = (hay: { w: string; g: number }[], needle: string[]) => {
+  for (let i = 0; i + needle.length <= hay.length; i++) {
+    const end = i + needle.length;
+    if (
+      needle.every((x, j) => hay[i + j].w === x) &&
+      (i === 0 || hay[i - 1].g !== hay[i].g) &&
+      (end === hay.length || hay[end].g !== hay[end - 1].g)
+    )
+      return i;
+  }
   return -1;
 };
 
 /**
  * K-35, D-79: the already-logged attending a calendar text names, in the logged spelling, or undefined. All of the
- * logged name's words must appear together (in either order around a comma: "Test, Alpha" matches "Alpha Test"); a
- * one-word logged name matches only after "Dr" ("Dr Test"), so a plain word in a title is never taken for a name. When
- * several match, the longest logged name wins. Nothing from `text` is returned.
+ * logged name's words must appear together (in either order around a comma: "Test, Alpha" matches "Alpha Test"), and
+ * a hyphenated name only whole; a one-word logged name matches only after "Dr" ("Dr Test"), so a plain word in a title
+ * is never taken for a name. When several match, the longest logged name wins. Nothing from `text` is returned.
  */
 export function matchAttending(
   text: string,
   logged: readonly string[],
 ): string | undefined {
-  const raw = text
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim()
-    .split(" ")
-    .filter(Boolean);
+  const raw = calendarWords(text);
   if (!raw.length) return undefined;
   let best: { name: string; n: number } | undefined;
   for (const name of logged) {
-    const forms = [nameWords(name)];
-    if (name.includes(",")) {
-      const [last, first] = name.split(",", 2);
-      forms.push([...nameWords(first ?? ""), ...nameWords(last)]);
-    }
-    for (const w of forms) {
+    for (const w of nameForms(name)) {
       if (!w.length || w.join("").length < 3) continue;
       const at = runAt(raw, w);
       if (at < 0) continue;
-      if (w.length === 1 && raw[at - 1] !== "dr" && raw[at - 1] !== "doctor") continue;
+      const before = raw[at - 1]?.w;
+      if (w.length === 1 && before !== "dr" && before !== "doctor") continue;
       if (!best || w.length > best.n) best = { name: name.trim(), n: w.length };
     }
   }

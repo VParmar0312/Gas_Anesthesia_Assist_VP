@@ -34,22 +34,78 @@ test("D-82: the dictation flag is off in 2.0 and the dictation AI feature follow
   assert.equal(canSend("plan", all), true, "the paste path still builds cases");
 });
 
-test("D-82: every screen that names a dictation entry point or dictation copy checks the flag", () => {
-  // Any user-facing "Dictate" button, link to /pre-chart, or "dictate"/"dictated" copy in a screen must sit in a file
-  // that reads DICTATION_ENABLED, so that the one flag hides it.
+const OFFERS =
+  /title="Dictate|"\/pre-chart"|mode: "dictation"|or dictate|pasted or dictated plan"|paste or dictate/g;
+
+/** Source without comments, kept the same length so indexes still line up. */
+const blank = (m: string) => m.replace(/[^\n]/g, " ");
+const withoutComments = (src: string) =>
+  src.replace(/\/\*[\s\S]*?\*\//g, blank).replace(/(^|[^:"'`])\/\/[^\n]*/g, (m, p: string) => p + blank(m.slice(p.length)));
+
+/**
+ * Whether `at` lies in the branch that DICTATION_ENABLED turns on: after `DICTATION_ENABLED ?` (before its `:`) or
+ * after `DICTATION_ENABLED &&`, inside the same expression. Brackets are counted; double-quoted strings are skipped.
+ */
+function gatedByFlag(src: string, at: number): boolean {
+  const flag = /DICTATION_ENABLED\s*(\?|&&)/g;
+  for (let m = flag.exec(src); m && m.index < at; m = flag.exec(src)) {
+    const op = m[1];
+    let depth = 0;
+    let open = true;
+    for (let i = m.index + m[0].length; i < at && open; i++) {
+      const ch = src[i];
+      if (ch === '"') {
+        const end = src.indexOf('"', i + 1);
+        if (end < 0 || end >= at) break;
+        i = end;
+      } else if ("([{".includes(ch)) depth++;
+      else if (")]}".includes(ch)) open = --depth >= 0;
+      else if (depth === 0 && (ch === ";" || ch === "," || (ch === ":" && op === "?")))
+        open = false;
+      else if (depth === 0 && op === "&&" && (src.startsWith("||", i) || ch === "?"))
+        open = false;
+    }
+    if (open) return true;
+  }
+  return false;
+}
+
+/** Each dictation offer in a file that is not inside a DICTATION_ENABLED branch, as "file:line". */
+function ungated(path: string, source: string): string[] {
+  const src = withoutComments(source);
+  const out: string[] = [];
+  for (const m of src.matchAll(OFFERS))
+    if (!gatedByFlag(src, m.index!)) out.push(`${path}:${src.slice(0, m.index).split("\n").length}`);
+  return out;
+}
+
+test("D-82: the gate check counts an offer only inside the flag's branch, not a file that merely names the flag", () => {
+  const flagOnly = 'import { DICTATION_ENABLED } from "x";\nconst b = <Button title="Dictate a pre-chart" />;';
+  assert.deepEqual(ungated("a.tsx", flagOnly), ["a.tsx:2"]);
+  const elseBranch = 'const t = DICTATION_ENABLED ? "Paste" : "Paste or dictate";';
+  assert.equal(ungated("b.tsx", elseBranch).length, 1);
+  const after = '{DICTATION_ENABLED ? <A /> : null}\n<Button title="Dictate" />';
+  assert.equal(ungated("c.tsx", after).length, 1);
+  const andAfter = 'const x = DICTATION_ENABLED && a;\nrouter.push("/pre-chart");';
+  assert.equal(ungated("d.tsx", andAfter).length, 1);
+  assert.deepEqual(ungated("e.tsx", '{DICTATION_ENABLED ? (\n  <Button title="Dictate" onPress={() => go("/pre-chart")} />\n) : null}'), []);
+  assert.deepEqual(ungated("f.tsx", '{DICTATION_ENABLED && <Button title="Dictate" />}'), []);
+  assert.deepEqual(ungated("g.tsx", 'const s = DICTATION_ENABLED\n  ? "Fill from your pasted or dictated plan"\n  : "Fill";'), []);
+  assert.deepEqual(ungated("h.tsx", '// W-08: from a pasted or dictated plan"\nconst y = 1;'), [], "comments do not count");
+});
+
+test("D-82: every dictation entry point or dictation copy on a screen sits inside a DICTATION_ENABLED branch", () => {
+  // Any user-facing "Dictate" button, link to /pre-chart, or "dictate"/"dictated" copy in a screen must sit in the
+  // branch DICTATION_ENABLED turns on, so that the one flag hides it. Naming the flag elsewhere in the file is not enough.
   const screens = [...files("app"), ...files("features")].filter(
     (p) => !p.startsWith(join("app", "appstore")),
   );
-  const offenders: string[] = [];
-  for (const p of screens) {
-    const src = read(p);
-    const offers =
-      /title="Dictate|"\/pre-chart"|mode: "dictation"|or dictate|pasted or dictated plan"|paste or dictate/.test(
-        src,
-      );
-    if (offers && !src.includes("DICTATION_ENABLED")) offenders.push(p);
-  }
+  const offenders = screens.flatMap((p) => ungated(p, read(p)));
   assert.deepEqual(offenders, []);
+  // The check sees the offers it guards (so a renamed control cannot pass it by not matching at all).
+  const seen = screens.filter((p) => [...withoutComments(read(p)).matchAll(OFFERS)].length > 0);
+  for (const p of ["app/(tabs)/plan.tsx", "features/case/CasePage.tsx", "features/capture/CaptureSheet.tsx"])
+    assert.ok(seen.includes(join(p)), p);
 });
 
 test("D-82: Plan, the case page and Capture show no Dictate button while the flag is off", () => {

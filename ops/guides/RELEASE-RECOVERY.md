@@ -16,7 +16,7 @@ Record both columns privately before distribution. Use counts and synthetic fixt
 
 A branch name is insufficient. Compare About this build with the source SHA and signed build. Use the existing store record 6759681611 and bundle ID `app.rork.anesthassist-medical-suite`. The separate .dev variant cannot prove upgrade compatibility.
 
-**Current stop for public release.** The EAS production profile inherits gas-dev from base. The profile name alone does not identify a production backend. L-27 requires a separately authorized target change and a new verified candidate. Keep developer traffic separate. No backend change is needed for the local checks here.
+**Current stop for public release.** Since D-68 (15 Dec 2026) the EAS production profile points at gas-prod, but gas-prod has none of Gas's migrations, functions or Anthropic key yet (GAS2-PROD-2, L-27). Tester builds use the `testflight` profile on gas-dev and are never submitted for App Store review (D-80); their build line says gas-dev. A production build waits until gas-prod is set up and checked. Keep developer traffic separate. No backend change is needed for the local checks here.
 
 ## Before the decision
 

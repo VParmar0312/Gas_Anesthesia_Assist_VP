@@ -3,7 +3,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   FilingRun,
+  holdRun,
   oneByOne,
+  releaseRun,
+  stallSignal,
+  STALL_REASONS,
+  submitHold,
   parseRun,
   runParams,
   runProgress,
@@ -15,6 +20,8 @@ import {
 } from "../content/acgme/filingRun";
 import { liveSite } from "../content/acgme/fillScript";
 import { startUrl } from "../content/acgme/learnedSite";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 
 const A = "G-AAAA2";
 const B = "G-AAAA3";
@@ -73,7 +80,9 @@ test("Submit all files every case in turn: submit on a ready card, open the next
   run = r.run;
   assert.equal(runProgress(run), "Filing 2 of 4…");
 
-  // The run crosses to the next case's screen in its route parameters.
+  // The run crosses to the next case's screen in its route parameters, matched against the run the screen holds in
+  // memory (the screen calls holdRun on every change of its run).
+  holdRun(run);
   const carried = parseRun(B, runParams(run));
   assert.deepEqual(carried, run);
 
@@ -184,7 +193,11 @@ test("Stay on this case while the next one is about to open ends Submit all with
 });
 
 test("a malformed or stale link never starts Submit all", () => {
-  const ok = { all: `${A},${B},${C}`, at: "1" };
+  let held = stepRun(startAll(A, [A, B, C]), { type: "cardReady", caseId: A });
+  held = stepRun(held.run, { type: "filed", caseId: A, ready: [B, C] });
+  holdRun(held.run);
+  const ok = runParams(held.run) as { all: string; at: string; run: string };
+  assert.deepEqual([ok.all, ok.at], [`${A},${B},${C}`, "1"]);
   assert.equal(parseRun(B, ok).mode, "all");
   assert.equal(parseRun(C, ok), oneByOne, "the queue's current case is B");
   for (const params of [
@@ -197,8 +210,110 @@ test("a malformed or stale link never starts Submit all", () => {
     { all: `${A},bad`, at: "0" },
     { all: B, at: "0" },
     { all: [A, B], at: "1" },
+    { all: `${A},${B},${C}`, at: "1" },
+    { ...ok, run: "0".repeat(32) },
+    { ...ok, at: "0" },
   ])
     assert.equal(parseRun(B, params), oneByOne, JSON.stringify(params));
+  releaseRun();
+});
+
+test("D-13, D-72: a well-formed link with no live Submit all is one by one (it can never press Submit)", () => {
+  releaseRun();
+  // What a link from outside Gas could carry: gas-anesthesia://file/G-AAAA2?all=G-AAAA2,G-AAAA3&at=0, even with a
+  // guessed or old token.
+  for (const params of [
+    { all: `${A},${B}`, at: "0" },
+    { all: `${A},${B}`, at: "0", run: "0".repeat(32) },
+  ]) {
+    const run = parseRun(A, params);
+    assert.equal(run, oneByOne, JSON.stringify(params));
+    assert.deepEqual(stepRun(run, { type: "cardReady", caseId: A }).effect, {
+      type: "none",
+    });
+  }
+  // The token of a run that was live once is refused after it ends.
+  const started = startAll(A, [A, B]);
+  holdRun(started);
+  const params = runParams(started);
+  assert.equal(parseRun(A, params).mode, "all", "the live run itself");
+  releaseRun(started.mode === "all" ? started.token : "");
+  assert.equal(parseRun(A, params), oneByOne, "the screen went away");
+});
+
+test("D-13, D-72: a stopped or cancelled Submit all is not resurrected from its old route parameters", () => {
+  let r = stepRun(startAll(A, [A, B, C]), { type: "cardReady", caseId: A });
+  r = stepRun(r.run, { type: "filed", caseId: A, ready: [B, C] });
+  holdRun(r.run);
+  const params = runParams(r.run);
+  assert.equal(parseRun(B, params).mode, "all");
+  // Stopped on B (the screen holds every new run state), then the screen is re-created with the same parameters,
+  // for example after a store read error clears.
+  const stopped = stepRun(parseRun(B, params), {
+    type: "needsResident",
+    caseId: B,
+    reason: "x",
+  });
+  holdRun(stopped.run);
+  assert.equal(parseRun(B, params), oneByOne, "stopped");
+  holdRun(r.run);
+  holdRun(stepRun(r.run, { type: "cancel" }).run);
+  assert.equal(parseRun(B, params), oneByOne, "cancelled");
+  holdRun(r.run);
+  holdRun(stopNow(r.run).run);
+  assert.equal(parseRun(B, params), oneByOne, "Stay on this case");
+  releaseRun();
+});
+
+test("Submit all never hangs: a case needing review, one already filed, or a screen that cannot press Submit stops it with the count", () => {
+  let r = stepRun(startAll(A, [A, B, C]), { type: "cardReady", caseId: A });
+  r = stepRun(r.run, { type: "filed", caseId: A, ready: [B, C] });
+  for (const reason of ["reconcile", "preparation", "alreadyFiled"] as const) {
+    const signal = stallSignal(r.run, B, reason);
+    assert.deepEqual(signal, {
+      type: "needsResident",
+      caseId: B,
+      reason: STALL_REASONS[reason],
+    });
+    const stopped = stepRun(r.run, signal!);
+    assert.deepEqual(stopped.effect, {
+      type: "report",
+      message: `Submit all stopped at ${B}: ${STALL_REASONS[reason]} 1 of 3 filed.`,
+    });
+    assert.equal(runProgress(stopped.run), "");
+  }
+  // Only for the case Submit all is filing, and never one by one.
+  assert.equal(stallSignal(r.run, C, "preparation"), null);
+  assert.equal(stallSignal(oneByOne, B, "preparation"), null);
+  assert.equal(stallSignal(stopNow(r.run).run, B, "preparation"), null);
+  // submit() returns early when the screen is locked or covered, the card is not ready or the page is not open.
+  assert.equal(submitHold({ card: true, page: true, inFront: true }), null);
+  assert.equal(submitHold({ card: true, page: true, inFront: false }), "notInFront");
+  assert.equal(submitHold({ card: false, page: true, inFront: true }), "noCard");
+  assert.equal(submitHold({ card: true, page: false, inFront: true }), "noPage");
+  const held = stepRun(r.run, stallSignal(r.run, B, "notInFront")!);
+  assert.match(
+    held.effect.type === "report" ? held.effect.message : "",
+    /^Submit all stopped at G-AAAA3: Gas did not press Submit because the screen was locked or another screen was open\. 1 of 3 filed\.$/,
+  );
+});
+
+test("the next case does not open over a screen the resident opened meanwhile: Submit all ends with the count", () => {
+  let r = stepRun(startAll(A, [A, B, C]), { type: "cardReady", caseId: A });
+  r = stepRun(r.run, { type: "filed", caseId: A, ready: [B, C] });
+  const away = stopNow(r.run, "you left the filing screen.");
+  assert.deepEqual(away.effect, {
+    type: "report",
+    message: "Submit all stopped: you left the filing screen. 1 of 3 filed.",
+  });
+  assert.deepEqual(runParams(away.run), {});
+  // The screen checks focus when the timer fires, and only then replaces itself.
+  const src = readFileSync(join(__dirname, "..", "app", "file", "[id].tsx"), "utf8");
+  assert.match(
+    src,
+    /openTimer\.current = setTimeout\(\(\) => \{\s*openTimer\.current = null;[\s\S]*?if \(!inFront\.current\) \{[\s\S]*?stopNow\(runNow\.current, "you left the filing screen\."\)[\s\S]*?return;\s*\}[\s\S]*?router\.replace\(/,
+  );
+  assert.match(src, /inFront\.current = focused;/);
 });
 
 test("the ACGME tab opens on the learned case entry form, never off ACGME or on a sign-in page", () => {

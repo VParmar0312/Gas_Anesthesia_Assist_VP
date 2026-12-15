@@ -482,6 +482,7 @@ function SettingsForm() {
             Constants.expoConfig?.version,
             Constants.expoConfig?.extra?.buildCommit,
             Constants.expoConfig?.extra?.buildProfile,
+            process.env.EXPO_PUBLIC_SUPABASE_URL ?? "",
           )}
         </Txt>
         <Txt>

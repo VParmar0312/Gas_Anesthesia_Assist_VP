@@ -30,6 +30,8 @@ export type FeedbackBuild = {
   version?: string;
   commit?: string;
   profile?: string;
+  /** The build's Supabase URL (EXPO_PUBLIC_SUPABASE_URL), so a build not on gas-prod says which server it uses. */
+  supabaseUrl?: string;
   platform: string;
   /** The route Preferences was opened from (expo-router pathname), if any. */
   from?: string;
@@ -61,7 +63,7 @@ export function feedbackScreen(from: string | undefined): string {
 export function feedbackNote(b: FeedbackBuild): string {
   return [
     "Gas feedback",
-    buildLabel(b.version, b.commit, b.profile),
+    buildLabel(b.version, b.commit, b.profile, b.supabaseUrl),
     `Seen on: ${seenOn(b)}`,
     `Screen: ${feedbackScreen(b.from)}`,
     "What happened (synthetic details only, no patient information):",
