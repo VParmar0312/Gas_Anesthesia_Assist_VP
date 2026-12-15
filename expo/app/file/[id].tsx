@@ -6,6 +6,10 @@ import { useFilingReviews } from "../../features/filing/useFilingReviews";
  * case entry form (checked against the field map before it is saved). Gas fills the form, shows the match card, and
  * presses ACGME's Submit only after the resident taps Submit in Gas. The case is `filed` only when Gas finds it on the
  * resident's ACGME case list. Without the native web view (web preview, older binary) the copy-fields list is offered.
+ *
+ * S-058, D-72: after a case is filed (read back on the list), Gas opens the next ready case by itself; the ACGME tab
+ * opens on the learned entry form, so it fills and shows its match card for the next Submit. "Submit all (n)" files the
+ * ready cases in turn and stops at the first that needs the resident or does not read back (content/acgme/filingRun.ts).
  */
 import React, { useMemo, useRef, useState } from "react";
 import { AppState } from "react-native";
@@ -34,7 +38,11 @@ import {
   applyFilingEvents,
   type FilingEvent,
 } from "../../content/acgme/filingStatus";
-import { candidatePath, siteWith } from "../../content/acgme/learnedSite";
+import {
+  candidatePath,
+  siteWith,
+  startUrl,
+} from "../../content/acgme/learnedSite";
 import {
   Effect,
   Flow,
@@ -56,6 +64,18 @@ import {
 } from "../../services/filingAttempt";
 import { readyToFile, requiredReviews } from "../../content/acgme/batch";
 import {
+  filingAll,
+  parseRun,
+  runParams,
+  runProgress,
+  startAll,
+  stepRun,
+  stopNow,
+  submitAllQueue,
+  type FilingRun,
+  type RunSignal,
+} from "../../content/acgme/filingRun";
+import {
   acceptMessage,
   expectReply,
   newNonce,
@@ -68,10 +88,14 @@ import MatchCardView from "../../features/filing/MatchCardView";
 import CopyFields from "../../features/filing/CopyFields";
 import { feel } from "../../services/haptics";
 import AcgmeTab, {
+  ACGME_START,
   AcgmeTabHandle,
   webViewAvailable,
 } from "../../features/filing/AcgmeTab";
 import { StoreHealth } from "../../features/StoreHealth";
+
+/** How long the Filed card shows before the next ready case opens. */
+const NEXT_CASE_DELAY_MS = 1200;
 
 const STATUS: Record<string, string> = {
   draft: "Missing an ACGME field",
@@ -82,7 +106,11 @@ const STATUS: Record<string, string> = {
 };
 
 export default function FileCase() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, all, at } = useLocalSearchParams<{
+    id: string;
+    all?: string;
+    at?: string;
+  }>();
   const filing = useStore(filingStore);
   const site = useStore(acgmeSiteStore);
   if (filing.error || site.error)
@@ -97,10 +125,18 @@ export default function FileCase() {
         <Txt>Loading…</Txt>
       </Screen>
     );
-  return <FilingSession key={id} id={id} />;
+  return <FilingSession key={id} id={id} all={all} at={at} />;
 }
 
-function FilingSession({ id }: { id: string }) {
+function FilingSession({
+  id,
+  all,
+  at,
+}: {
+  id: string;
+  all?: string;
+  at?: string;
+}) {
   const router = useRouter();
   const { data: cases, loaded, error } = useStore(acgmeCaseStore);
   const { data: states } = useCurrentFilings();
@@ -138,6 +174,23 @@ function FilingSession({ id }: { id: string }) {
   const [submitting, setSubmitting] = useState(false);
   const [url, setUrl] = useState("");
   const [showPage, setShowPage] = useState(true);
+  // S-058, D-72: Submit one by one, or Submit all carried from the previous case's screen.
+  const [filingRun, setRun] = useState<FilingRun>(() =>
+    parseRun(id, { all, at }),
+  );
+  const [report, setReport] = useState("");
+  const [opening, setOpening] = useState(false);
+  const openTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Set when this screen saw the list read that filed the case (not when a filed case is merely opened).
+  const [justFiled, setJustFiled] = useState(false);
+  // The message of a list read after Submit that did not find the case (Submit all stops there).
+  const [readBackFailed, setReadBackFailed] = useState("");
+  React.useEffect(
+    () => () => {
+      if (openTimer.current) clearTimeout(openTimer.current);
+    },
+    [],
+  );
   const c = cases.find((x) => x.caseId === id);
   const intended = useMemo(() => (c ? intendedValues(c) : []), [c]);
 
@@ -267,6 +320,9 @@ function FilingSession({ id }: { id: string }) {
   };
 
   const run = ({ flow: next, effects }: { flow: Flow; effects: Effect[] }) => {
+    if (flow.step === "submitted" && next.step === "filed") setJustFiled(true);
+    if (flow.step === "submitted" && next.step === "submitted" && next.note)
+      setReadBackFailed(next.note);
     setFlow(next);
     for (const e of effects) {
       if (e.type === "inject") inject(e.script);
@@ -281,9 +337,10 @@ function FilingSession({ id }: { id: string }) {
   const path = candidatePath(url);
   const onEntry = canInjectFill(url, site, "entry");
   const onList = canInjectFill(url, site, "list");
-  const next = (reviews ? readyToFile(cases, states, reviews) : []).filter(
-    (x) => x.caseId !== c.caseId,
+  const readyIds = (reviews ? readyToFile(cases, states, reviews) : []).map(
+    (x) => x.caseId,
   );
+  const next = readyIds.filter((x) => x !== c.caseId);
 
   const submit = async () => {
     if (!flow.card || sending.current || !tab.current || !focused || covered)
@@ -354,6 +411,76 @@ function FilingSession({ id }: { id: string }) {
       );
   };
 
+  const openCase = (caseId: string, carried: FilingRun) => {
+    const query = new URLSearchParams(runParams(carried)).toString();
+    setOpening(true);
+    openTimer.current = setTimeout(() => {
+      openTimer.current = null;
+      router.replace(`/file/${caseId}${query ? `?${query}` : ""}`);
+    }, NEXT_CASE_DELAY_MS);
+  };
+  const stayHere = () => {
+    if (openTimer.current) clearTimeout(openTimer.current);
+    openTimer.current = null;
+    setOpening(false);
+    const r = stopNow(filingRun);
+    setRun(r.run);
+    if (r.effect.type === "report") setReport(r.effect.message);
+  };
+  const dispatch = (from: FilingRun, signal: RunSignal) => {
+    const { run: after, effect } = stepRun(from, signal);
+    setRun(after);
+    if (effect.type === "submit") void submit();
+    else if (effect.type === "open") openCase(effect.caseId, effect.run);
+    else if (effect.type === "report") setReport(effect.message);
+  };
+  // The first Submit goes out through the same signal as every later case (below), so there is one path to it.
+  const submitAll = () => {
+    if (!flow.card || sending.current) return;
+    setReport("");
+    setRun(startAll(c.caseId, readyIds));
+  };
+  const signal = ((): { key: string; signal: RunSignal } | null => {
+    if (flow.step === "filed") {
+      if (!justFiled || unsaved || state.status !== "filed") return null;
+      return {
+        key: `filed|${c.caseId}`,
+        signal: { type: "filed", caseId: c.caseId, ready: readyIds },
+      };
+    }
+    const needs = (reason: string) => ({
+      key: `needs|${reason}`,
+      signal: { type: "needsResident", caseId: c.caseId, reason } as RunSignal,
+    });
+    if (tapError) return needs(tapError);
+    if (flow.step === "submitted" && readBackFailed)
+      return {
+        key: `notFiled|${readBackFailed}`,
+        signal: { type: "notFiled", caseId: c.caseId, reason: readBackFailed },
+      };
+    if (flow.step === "filled" && flow.note && !submitting)
+      return needs(flow.note);
+    if (flow.step === "filled" && flow.card && !submitting)
+      return flow.card.ready &&
+        cardMatches(flow.card, intended, fieldMap.version)
+        ? {
+            key: `ready|${c.caseId}`,
+            signal: { type: "cardReady", caseId: c.caseId },
+          }
+        : needs(
+            "set or check the fields on its match card, then read the page again.",
+          );
+    if (flow.step === "unhealthy")
+      return needs("ACGME's form does not match Gas's field map.");
+    if (flow.step === "open" && flow.note) return needs(flow.note);
+    return null;
+  })();
+  const sendSignal =
+    signal && (filingRun.mode === "all" || signal.signal.type === "filed")
+      ? signal
+      : null;
+  const progress = runProgress(filingRun);
+
   const copyList = (
     <CopyFields
       caseId={c.caseId}
@@ -370,6 +497,28 @@ function FilingSession({ id }: { id: string }) {
       subtitle={`${c.caseId} · ${c.date} · ${uncertain ? "Check case list" : (STATUS[state.status] ?? state.status)}`}
       back
     >
+      {progress ? (
+        <Card tone="blue">
+          <Txt bold>{progress}</Txt>
+          {filingRun.mode === "all" &&
+          !filingRun.cancelled &&
+          !opening &&
+          filingAll(filingRun) ? (
+            <Button
+              subtle
+              title="Stop after this case"
+              onPress={() => setRun(stepRun(filingRun, { type: "cancel" }).run)}
+            />
+          ) : null}
+        </Card>
+      ) : null}
+      {sendSignal ? (
+        <SignalOnce
+          id={sendSignal.key}
+          send={() => dispatch(filingRun, sendSignal.signal)}
+        />
+      ) : null}
+      {report && !opening ? <Notice>{report}</Notice> : null}
       {tapError && flow.step !== "filed" && <Notice error>{tapError}</Notice>}
       {siteError && (
         <Notice error>
@@ -470,6 +619,8 @@ function FilingSession({ id }: { id: string }) {
             onReadAgain={() => !sending.current && run(readAgain(ctx))}
             submitting={submitting}
             onSubmit={submit}
+            onSubmitAll={filingAll(filingRun) ? undefined : submitAll}
+            allCount={submitAllQueue(c.caseId, readyIds).length}
           />
         )
       ) : null}
@@ -525,13 +676,20 @@ function FilingSession({ id }: { id: string }) {
               ? "Review the existing entry on ACGME. Gas has not changed it."
               : "Gas found this case on your ACGME list."}
           </Txt>
-          {unsaved ||
-          state.status === "submitted" ||
-          state.status === "ready" ||
-          state.status === "draft" ? null : next.length ? (
+          {opening ? (
+            <>
+              <Txt muted size={13}>
+                Opening the next ready case…
+              </Txt>
+              <Button subtle title="Stay on this case" onPress={stayHere} />
+            </>
+          ) : unsaved ||
+            state.status === "submitted" ||
+            state.status === "ready" ||
+            state.status === "draft" ? null : next.length ? (
             <Button
               title={`Next ready case (${next.length} left)`}
-              onPress={() => router.replace(`/file/${next[0].caseId}`)}
+              onPress={() => router.replace(`/file/${next[0]}`)}
             />
           ) : (
             <Txt muted size={13}>
@@ -551,6 +709,7 @@ function FilingSession({ id }: { id: string }) {
           />
           <AcgmeTab
             ref={tab}
+            start={startUrl(learned, ACGME_START)}
             visible={showPage}
             height={560}
             onUrl={(u) => {
@@ -580,4 +739,16 @@ function FilingSession({ id }: { id: string }) {
       ) : null}
     </Screen>
   );
+}
+
+/** Sends one run signal once per distinct id, after the render that produced it commits (S-058). */
+function SignalOnce({ id, send }: { id: string; send: () => void }) {
+  const latest = useRef(send);
+  React.useEffect(() => {
+    latest.current = send;
+  });
+  React.useEffect(() => {
+    latest.current();
+  }, [id]);
+  return null;
 }

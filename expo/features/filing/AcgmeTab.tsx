@@ -10,7 +10,7 @@
  * A binary built before react-native-webview was added has no native view, and the web preview has none either: the
  * component then renders `fallback` so the screen can offer the copy-fields list.
  */
-import React, { forwardRef, useImperativeHandle, useRef } from "react";
+import React, { forwardRef, useImperativeHandle, useRef, useState } from "react";
 import { Linking, Platform, UIManager, View } from "react-native";
 import { Button, Txt } from "../../components/ui";
 import { acgmeLoadErrorText } from "../../content/acgme/webError";
@@ -48,13 +48,17 @@ type Props = {
   onMessage: (data: string) => void;
   onLoaded: (url: string) => void;
   fallback: React.ReactNode;
+  /** S-058: the first address (the learned case entry form); ACGME's start page when absent or not ACGME's. */
+  start?: string;
 };
 
 const AcgmeTab = forwardRef<AcgmeTabHandle, Props>(function AcgmeTab(
-  { visible, height, onUrl, onMessage, onLoaded, fallback },
+  { visible, height, onUrl, onMessage, onLoaded, fallback, start },
   ref,
 ) {
   const view = useRef<any>(null);
+  // Fixed when the tab mounts: learning the form later must not reload the page the resident is on.
+  const [first] = useState(() => (start && isAcgmeHost(start) ? start : ACGME_START));
   useImperativeHandle(ref, () => ({
     inject: (script: string) => view.current?.injectJavaScript(script),
     reload: () => view.current?.reload(),
@@ -73,7 +77,7 @@ const AcgmeTab = forwardRef<AcgmeTabHandle, Props>(function AcgmeTab(
     >
       <WebView
         ref={view}
-        source={{ uri: ACGME_START }}
+        source={{ uri: first }}
         originWhitelist={["https://*"]}
         sharedCookiesEnabled
         javaScriptEnabled

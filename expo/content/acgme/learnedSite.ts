@@ -56,6 +56,23 @@ export function siteWith(learned: LearnedSite, base: FillSite = liveSite): FillS
   };
 }
 
+/**
+ * S-058: the address the ACGME tab opens first. Once the case entry form is learned, the tab opens straight on it, so
+ * the next case fills without the resident finding the form on ACGME's site each time; otherwise ACGME's start page.
+ * The learned path is checked again here (same host, https, never a sign-in or account page).
+ */
+export function startUrl(
+  learned: LearnedSite,
+  fallback: string,
+  site: FillSite = liveSite,
+): string {
+  const host = site.hosts[0];
+  if (!learned.entryPath || !host || !learned.entryPath.startsWith("/"))
+    return fallback;
+  const url = `https://${host}${learned.entryPath}`;
+  return candidatePath(url, site) === learned.entryPath ? url : fallback;
+}
+
 /** A site that allows exactly one path, for the one-time check before a path is saved. */
 export const trialSite = (
   path: string,

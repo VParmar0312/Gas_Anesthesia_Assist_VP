@@ -52,6 +52,8 @@ export default function MatchCardView({
   onShowMe,
   onReadAgain,
   onSubmit,
+  onSubmitAll,
+  allCount = 0,
   submitting = false,
 }: {
   card: MatchCard;
@@ -59,6 +61,10 @@ export default function MatchCardView({
   onShowMe?: (row: MatchRow) => void;
   onReadAgain: () => void;
   onSubmit: () => void;
+  /** S-058, D-72: file every ready case in turn, stopping at the first that does not read back. */
+  onSubmitAll?: () => void;
+  /** The n in "Submit all (n)": this case and the other ready cases. Shown only from 2. */
+  allCount?: number;
   submitting?: boolean;
 }) {
   const open = card.rows.filter((r) => r.status !== "match");
@@ -90,6 +96,14 @@ export default function MatchCardView({
           title={submitting ? "Submitting…" : "Submit in Gas"}
           disabled={submitting}
           onPress={onSubmit}
+        />
+      ) : null}
+      {card.ready && onSubmitAll && allCount >= 2 ? (
+        <Button
+          subtle
+          title={`Submit all (${allCount})`}
+          disabled={submitting}
+          onPress={onSubmitAll}
         />
       ) : null}
       <Button subtle disabled={submitting} title="Read the page again" onPress={onReadAgain} />
