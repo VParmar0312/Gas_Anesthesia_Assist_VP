@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import {
+  bloodViewV1,
+  fluidsView,
   dripViews,
   localAdoptedV1,
   macViews,
@@ -10,6 +12,7 @@ import {
 import { localAnesthetics } from "../content/appstore/drugs.v1";
 import { VASOACTIVE_DRUGS } from "../content/appstore/calculators.v1";
 import { sources } from "../content/sources";
+import { bloodV1, fluidsV1 } from "../utils/calculatorsV1";
 
 // V-D52d (D-52, TESTFLIGHT-REVIEW 120): textbook views beside the v1 Calculators tabs; v1 numbers unchanged (D-12).
 
@@ -111,4 +114,51 @@ test("V-D52d: the v1 calculators screen renders the views with a Sources panel",
   assert.match(src, /<TextbookViews views=\{macViews\} \/>/);
   assert.match(src, /localAdoptedV1\(laCalcs\.name, useEpi, weight\)/);
   assert.match(src, /dripViews\[drug\.name\]/);
+});
+
+// V-D52e (D-52, TESTFLIGHT-REVIEW 119): fasting deficit and allowable blood loss views; v1 arithmetic unchanged.
+
+test("V-D52e blood: M&M's worked example (85 kg woman, Hct 35 to 30) by all three methods", () => {
+  const v1 = bloodV1(85, 40, "female", 35, 30);
+  assert.equal(v1.ebv, 5525);
+  assert.equal(v1.abl, 789); // v1: EBV x (35 - 30) / 35
+  const view = bloodViewV1(v1.ebv, 35, 30);
+  assert.ok(view);
+  assert.match(view.body, /: 829 mL here/); // M&M: 3 x red cell volume lost (the book rounds to 828)
+  assert.match(view.body, /hematocrits: 850 mL/); // Barash: divide by the average hematocrit 32.5
+  assert.deepEqual(view.sources, ["mm7-ch51", "barash9-ch17"]);
+});
+
+test("V-D52e blood: no view when the lowest hematocrit is not below the start", () => {
+  assert.equal(bloodViewV1(5000, 30, 30), null);
+  assert.equal(bloodViewV1(5000, 25, 30), null);
+  assert.equal(bloodViewV1(0, 40, 30), null);
+});
+
+test("V-D52e fluids: v1 arithmetic unchanged; the view cites M&M and two studies", () => {
+  assert.deepEqual(fluidsV1(70, 8), {
+    hourlyRate: 110,
+    npoDeficit: 880,
+    firstHour: 550,
+    secondHour: 330,
+  });
+  assert.deepEqual(fluidsView.sources, [
+    "mm7-ch51",
+    "lit-jacob2008",
+    "lit-luo2026",
+  ]);
+  for (const id of fluidsView.sources) assert.ok(sources[id], id);
+  assert.doesNotMatch(
+    fluidsView.body,
+    /\b[A-Z]-D?\d{2}[a-z]?\b|D-52|TESTFLIGHT|attending/i,
+  );
+});
+
+test("V-D52e: the Fluids and Blood tabs render their views", () => {
+  const src = readFileSync(
+    join(__dirname, "..", "app", "appstore", "calculators.tsx"),
+    "utf8",
+  );
+  assert.match(src, /<TextbookViews views=\{\[fluidsView\]\} \/>/);
+  assert.match(src, /bloodViewV1\(bloodCalcs\.ebv, hctInitial, hctMinimum\)/);
 });

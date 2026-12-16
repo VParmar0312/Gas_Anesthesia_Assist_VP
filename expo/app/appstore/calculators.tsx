@@ -9,7 +9,7 @@ import { useLegacyStyles, LegacyColors } from '@/components/ui/legacyPalette';
 import { localAnesthetics } from '@/content/appstore/drugs.v1';
 import { Gender } from '@/content/appstore/types';
 import { VOLATILE_AGENTS, VASOACTIVE_DRUGS, ANTIBIOTIC_PROCEDURES } from '@/content/appstore/calculators.v1';
-import { localAdoptedV1, macViews, dripViews, type CalcView } from '@/content/calculatorViewsV1';
+import { localAdoptedV1, macViews, dripViews, fluidsView, bloodViewV1, type CalcView } from '@/content/calculatorViewsV1';
 import { CitationPanel } from '@/components/ui';
 import { bodyWeightV1, fluidsV1, bloodV1, EBV_BANDS_V1, localAnestheticV1, localVolumeV1, macV1, ponvV1, dripV1, opioidV1 } from '@/utils/calculatorsV1';
 
@@ -227,6 +227,7 @@ export default function CalculatorsScreen() {
         <Text style={styles.formulaText}>Next 10 kg: 2 mL/kg/hr</Text>
         <Text style={styles.formulaText}>Each additional kg: 1 mL/kg/hr</Text>
       </View>
+      <TextbookViews views={[fluidsView]} />
     </View>
   );
 
@@ -280,6 +281,7 @@ export default function CalculatorsScreen() {
         {EBV_BANDS_V1.map((line) => <Text key={line} style={styles.formulaText}>{line}</Text>)}
         <Text style={styles.formulaText}>ABL = EBV × (Hct_i − Hct_min) / Hct_i</Text>
       </View>
+      <TextbookViews views={[bloodViewV1(bloodCalcs.ebv, hctInitial, hctMinimum)].filter((v): v is CalcView => v !== null)} />
     </View>
   );
 

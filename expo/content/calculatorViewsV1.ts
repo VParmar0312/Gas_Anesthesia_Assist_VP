@@ -108,3 +108,42 @@ export const dripViews: Record<string, CalcView> = {
     sources: ["mm7-ch15"],
   },
 };
+
+/** V-D52e (D-52, TESTFLIGHT-REVIEW 119): the fasting deficit on the v1 Fluids tab. */
+export const fluidsView: CalcView = {
+  title: "Fasting deficit",
+  body:
+    "The deficit here is maintenance × hours fasted, as Morgan & Mikhail 7e ch 51 estimate it. The same chapter " +
+    "says the real deficit is smaller because the kidneys conserve water, and that a patient allowed clear fluids up " +
+    "to 2 h before surgery, or given IV maintenance, arrives with essentially none. Blood volume measured after a 10 h " +
+    "fast was normal in healthy adults (Jacob 2008), and when a children's hospital cut routine deficit replacement " +
+    "in short ambulatory cases, vasopressor use did not rise (Luo 2026). Read the deficit as an upper estimate; the " +
+    "half-then-quarter schedule above is a convention the chapter does not give.",
+  sources: ["mm7-ch51", "lit-jacob2008", "lit-luo2026"],
+};
+
+/**
+ * V-D52e: allowable blood loss by the two textbook methods, beside v1's EBV × (Hct start − Hct lowest) / Hct start,
+ * which is kept: it gives the smallest of the three figures. M&M 7e ch 51: 3 × the red cell volume lost, with blood
+ * volume kept up. Barash 9e ch 17 (acute normovolemic hemodilution): EBV × (Hct start − Hct target) / average Hct.
+ */
+export function bloodViewV1(
+  ebvMl: number,
+  hctStart: number,
+  hctLowest: number,
+): CalcView | null {
+  if (!(ebvMl > 0) || !(hctStart > hctLowest) || !(hctLowest > 0)) return null;
+  const mm = ebvMl * ((hctStart - hctLowest) / 100) * 3;
+  const barash =
+    ebvMl * ((hctStart - hctLowest) / ((hctStart + hctLowest) / 2));
+  return {
+    title: "Allowable blood loss: textbook methods",
+    body:
+      `Morgan & Mikhail 7e ch 51 take 3 × the red cell volume lost, with blood volume kept up: ${fmt(mm)} mL here. ` +
+      `Barash 9e ch 17 divide by the average of the two hematocrits: ${fmt(barash)} mL. The figure above divides by ` +
+      "the starting hematocrit and is the smallest of the three. Morgan & Mikhail add that a patient with a normal " +
+      "hematocrit is generally transfused only after losing more than 10–20% of blood volume, timed by the " +
+      "procedure, the patient's conditions and the rate of loss.",
+    sources: ["mm7-ch51", "barash9-ch17"],
+  };
+}

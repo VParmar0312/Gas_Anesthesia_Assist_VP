@@ -16,10 +16,10 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Updated | 2026-12-16 UTC, run 142 |
 | Branch | claude/charming-ptolemy-td03z1 → main (fast-forward only) |
 | Last pushed commit | git log -1 origin/claude/charming-ptolemy-td03z1 after fetching the branch |
-| Last reviewed commit | de1467a (run 142 stranger review of 8c5915f..de1467a: 3 findings, fixed in the review commit) |
-| Starting checks | 1,612 tests (run 142), 17 mock e2e, export, 17 journeys OK, 0 STOP; eval:results --check 7 same. |
-| Row in hand | V-D52d done (textbook views on the v1 Local, MAC and Drip tabs; no v1 value changed). Split: V-D52n (BMI, blocked on a source), V-D52o (sevoflurane MAC, 2.x). |
-| Next step | Next 2.0 row with no owner, phone, build or clinician need: V-D52e (fasting deficit schedule, allowable blood loss), then V-D52f, V-D52g, V-D52h. 2.x rows are off-limits before the finish line (D-59). Stranger review due after 2 more commits (last reviewed de1467a). |
+| Last reviewed commit | aadf2da (run 142 review commit; 8c5915f..de1467a reviewed, 3 findings fixed) |
+| Starting checks | 1,616 tests (run 142), 17 mock e2e, export, 17 journeys OK, 0 STOP; eval:results --check 7 same. |
+| Row in hand | V-D52e done (fluids and blood textbook views). Before it V-D52d (8152e67). Stranger review of 8152e67 and the V-D52e commit plus the next one is due after the next commit. |
+| Next step | V-D52f (items 109–115, 117–118 drug checks), then V-D52g, V-D52h; then the third-commit stranger review (last reviewed aadf2da). 2.x rows are off-limits before the finish line (D-59). |
 | Uncommitted intentions | None |
 | Owner items waiting | GAS2-VD52-1 (BMI source host), GAS2-R12-1 (Progress counts unfileable cases), GAS2-K31-1 (four help-page hosts), GAS2-C23-1 (redeploy case-build to gas-dev; now also carries C-23 escalation), GAS2-C23-2 (escalation cost), GAS2-S030-1 (four tool-row choices), GAS2-C06A-1, GAS2-ACGME-1, GAS2-SMTP-1, GAS2-PROD-2, GAS2-34 delete test, GAS_ALLOW_EVAL_TOKEN on gas-dev, written ZDR (D-67), C-19 policy publish, L-07b with a TestFlight build |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |

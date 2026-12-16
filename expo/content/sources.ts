@@ -3434,3 +3434,26 @@ sources["lit-antonucci2023"] = {
   scope:
     "Refractory septic shock was broadly defined by high-dose norepinephrine, usually 1 mcg/kg/min or more; definitions varied widely",
 };
+
+// V-D52e (D-52): literature behind the fasting-deficit view on the v1 Fluids tab.
+sources["lit-jacob2008"] = {
+  id: "lit-jacob2008",
+  title:
+    "Jacob M, Chappell D, Conzen P, Finsterer U, Rehm M. Blood volume is normal after pre-operative overnight fasting. Acta Anaesthesiol Scand 2008;52(4):522–529. PMID 18339157",
+  version: "Clinical measurement study, 53 patients (correction published 2008;52(6):874); abstract read 16 Dec 2026",
+  url: "https://doi.org/10.1111/j.1399-6576.2008.01587.x",
+  checked: "2026-12-16",
+  scope:
+    "After 10 h of fasting, measured blood, plasma and red cell volumes did not differ from calculated normal values; healthy patients stay normovolemic",
+};
+
+sources["lit-luo2026"] = {
+  id: "lit-luo2026",
+  title:
+    "Luo XS, Mason M, Chan S, et al. Routine replacement of fasting deficits in pediatric ambulatory anesthesia: a propensity-matched retrospective cohort study. Paediatr Anaesth 2026;36(10):1274–1282. PMID 42439603",
+  version: "Retrospective cohort, 8,508 matched procedures (PMC13551210); abstract read 16 Dec 2026",
+  url: "https://doi.org/10.1002/pan.70261",
+  checked: "2026-12-16",
+  scope:
+    "Crystalloid given fell 38% after routine fasting-deficit replacement was reduced; vasopressor use did not rise (adjusted OR 1.13, 95% CI 0.92–1.38, which does not exclude a meaningful increase); short ambulatory cases in healthy children",
+};
