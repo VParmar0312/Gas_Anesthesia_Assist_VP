@@ -56,7 +56,9 @@ const EXPECTED: Record<string, string> = {
   // (Barash "reports the same 281-trial result" rather than "cites" it); a JSON diff showed only that section (was
   // f41d9a6b0f255920). V-D52q (run 142): "v1" in eight library textbook notes became "this page" or "the app's
   // earlier"; a JSON diff showed only those words changed (was 83b42643e29716a5).
-  catalog: "d0d2db98e8ccd355",
+  // V-D52f1 (run 142): the v1 Meperidine entry gained one section ("Gas follows: 25 mg IV for shivering"); a JSON diff
+  // showed only that addition (was d0d2db98e8ccd355). Ketamine and Midazolam notes sit on drug-N pages, outside the hash.
+  catalog: "cd656456720606a9",
   drugs: "e36c7a7933e4a7eb",
   drugDetails: "83ad42c39cfbcd70",
   // L-10a (run 142): the crisis sheet's source list gained "mm7-ch51" (the hemorrhage page's new source); a JSON diff

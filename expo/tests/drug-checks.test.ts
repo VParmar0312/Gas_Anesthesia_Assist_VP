@@ -250,6 +250,28 @@ test("V-D52f8 (D-52): gabapentin shows the Verret 2020 meta-analysis as Gas's ad
   assert.ok(check.sources.includes("lit-verret2020"));
 });
 
+test("V-D52f1 (D-52): meperidine, ketamine IM and midazolam premedication show a cited adopted view; v1 doses unchanged", async () => {
+  const follows = (name: string) =>
+    drugChecks.find((c) => c.name === name)!.textbook.find((t) => t.title.startsWith("Gas follows"))!;
+  assert.match(follows("Meperidine (Demerol)").title, /25 mg IV for shivering/);
+  assert.match(follows("Meperidine (Demerol)").body, /number needed to treat of 1\.3/);
+  assert.match(follows("Ketamine").title, /4–6 mg\/kg IM/);
+  assert.match(follows("Ketamine").body, /under 3 mg\/kg/);
+  assert.match(follows("Midazolam").title, /0\.02–0\.04 mg\/kg IV/);
+  for (const [name, id] of [
+    ["Meperidine (Demerol)", "lit-kranke2002"],
+    ["Ketamine", "lit-green2009"],
+  ] as const)
+    assert.ok(drugChecks.find((c) => c.name === name)!.sources.includes(id), `${name}: ${id}`);
+  for (const name of ["Meperidine (Demerol)", "Ketamine", "Midazolam"])
+    assert.deepEqual(drugChecks.find((c) => c.name === name)!.corrections, {}, name);
+  const { allDrugs } = await import("../content/appstore/drugs.v1");
+  const dose = (n: string) => allDrugs.find((d) => d.name === n)!.dose;
+  assert.equal(dose("Meperidine (Demerol)"), "25–50 mg IV for shivering; Analgesic: 0.5–1 mg/kg IM/IV");
+  assert.equal(dose("Ketamine"), "1–2 mg/kg IV; 4–6 mg/kg IM (induction); 0.1–0.5 mg/kg IV (analgesia)");
+  assert.equal(dose("Midazolam"), "0.01–0.05 mg/kg IV (premedication); 0.02–0.1 mg/kg IV (sedation)");
+});
+
 test("V-D52q: no user-facing textbook note says 'v1'", () => {
   for (const check of drugChecks)
     for (const t of check.textbook) {

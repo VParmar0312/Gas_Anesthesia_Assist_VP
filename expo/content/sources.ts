@@ -3547,3 +3547,25 @@ sources["lit-verret2020"] = {
   scope:
     "Perioperative gabapentinoids lowered pain at 6–48 h by less than the minimally important difference, had no effect at 72 h or on chronic postsurgical pain, reduced nausea and vomiting and increased dizziness and visual disturbance; routine use not supported",
 };
+
+sources["lit-kranke2002"] = {
+  id: "lit-kranke2002",
+  title:
+    "Kranke P, Eberhart LH, Roewer N, Tramèr MR. Pharmacological treatment of postoperative shivering: a quantitative systematic review of randomized controlled trials. Anesth Analg 2002;94(2):453–460. PMID 11812718",
+  version: "Systematic review, 20 trials; abstract read 16 Dec 2026",
+  url: "https://doi.org/10.1097/00000539-200202000-00043",
+  checked: "2026-12-16",
+  scope:
+    "Meperidine 25 mg, clonidine 150 mcg, ketanserin 10 mg and doxapram 100 mg all beat placebo for postoperative shivering; at 5 min the number needed to treat for meperidine 25 mg was 1.3",
+};
+
+sources["lit-green2009"] = {
+  id: "lit-green2009",
+  title:
+    "Green SM, Roback MG, Krauss B, et al. Predictors of emesis and recovery agitation with emergency department ketamine sedation: an individual-patient data meta-analysis of 8,282 children. Ann Emerg Med 2009;54(2):171–180. PMID 19501426",
+  version: "Individual-patient data meta-analysis, 32 studies; abstract read 16 Dec 2026",
+  url: "https://doi.org/10.1016/j.annemergmed.2009.04.004",
+  checked: "2026-12-16",
+  scope:
+    "Emesis 8.4%, more with the IM route, unusually high IV doses and age up to 12 years; recovery agitation more with IM doses under 3 mg/kg and unusually high IV doses",
+};

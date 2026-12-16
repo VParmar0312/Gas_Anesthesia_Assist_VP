@@ -97,7 +97,7 @@ export const drugChecks: DrugCheck[] = [
   {
     name: "Ketamine",
     checkedOn: ON,
-    sources: ch9,
+    sources: [...ch9, "lit-green2009"],
     textbook: [
       {
         title: "Doses",
@@ -110,6 +110,10 @@ export const drugChecks: DrugCheck[] = [
       {
         title: "Brain",
         body: "Long taught to raise intracranial pressure; given with a benzodiazepine (or similar agent) and controlled ventilation, without nitrous oxide, it has not been associated with a rise (M&M). Emergence reactions are less common in children, after benzodiazepine premedication, or with propofol in TIVA (M&M).",
+      },
+      {
+        title: "Gas follows: 4–6 mg/kg IM",
+        body: "Barash 9e ch 19 gives 4–6 mg/kg IM, the dose on this page; M&M 7e Table 9–3's 3–5 mg/kg overlaps it. In 8,282 children sedated with ketamine in emergency departments (Green 2009), IM doses under 3 mg/kg were linked to more recovery agitation, and the IM route to more vomiting than IV. The US label, on Gas's own Ketamine card, gives a higher IM range for induction of general anesthesia, 6.5–13 mg/kg.",
       },
     ],
     corrections: {},
@@ -135,6 +139,10 @@ export const drugChecks: DrugCheck[] = [
       {
         title: "Interactions",
         body: "Erythromycin inhibits its metabolism, prolonging and intensifying the effect two- to threefold; with opioids, marked falls in blood pressure and vascular resistance; benzodiazepines lower volatile MAC by up to 30% (M&M). Cytochrome P450 inhibitors prolong benzodiazepine effect (Barash). Reversed by flumazenil.",
+      },
+      {
+        title: "Gas follows: premedication 0.02–0.04 mg/kg IV, titrated",
+        body: "Barash 9e Table 19-10's IV premedication dose, 0.02–0.04 mg/kg, lies within this page's 0.01–0.05 mg/kg; M&M 7e ch 9's 0.05–0.1 mg/kg is for anxiolysis just before anesthesia. M&M stresses its steep dose–response: titrate and watch ventilation.",
       },
     ],
     corrections: {},
@@ -337,11 +345,15 @@ drugChecks.push(
   {
     name: "Meperidine (Demerol)",
     checkedOn: ON,
-    sources: ch10,
+    sources: [...ch10, "lit-kranke2002"],
     textbook: [
       {
         title: "Shivering",
         body: "Meperidine 10–25 mg IV is more effective than morphine or fentanyl for postoperative shivering and appears to be the best agent for it (M&M 7e ch 10). This page's range, 25–50 mg, overlaps at 25 mg.",
+      },
+      {
+        title: "Gas follows: 25 mg IV for shivering",
+        body: "In a systematic review of 20 placebo-controlled trials (Kranke 2002), meperidine 25 mg IV stopped postoperative shivering within 5 min with a number needed to treat of 1.3, level with clonidine 150 mcg as the best result in the review; the review reports its meperidine results for 25 mg. That dose is the top of M&M 7e ch 10's 10–25 mg and the bottom of this page's 25–50 mg.",
       },
       {
         title: "Cautions",
