@@ -26,6 +26,10 @@ secret for `ahcrfvhhxblbvpfqkjov.supabase.co` (header `x-gas-eval-token`).
 
 ## Request cap and body limit (C-14)
 
+Per-function settings live in `supabase/config.toml` (C-20a): `verify_jwt = false` for case-build and delete-account,
+because both check the token themselves. The `--no-verify-jwt` flag in the commands below says the same thing and
+stays as a second guard.
+
 `case-build` reads the request body through `functions/_shared/body.ts` (413 over 40,000 bytes before buffering; 400
 "body not read" if the client aborts mid-body) and calls the seven-argument `ai_hold` from
 `migrations/20261215100000_ai_hold_request_cap.sql` (60 calls per resident per UTC day by default, secret

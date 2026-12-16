@@ -1,0 +1,11 @@
+# Per-function settings for `supabase functions deploy` (C-20a, backend review F5).
+# Both functions check the caller's token themselves (identify() in _shared/charge.ts, called before the body is
+# read), so the platform's own JWT gate stays off. Pinned here so a deploy without --no-verify-jwt keeps the same
+# setting; tests/case-build-server.test.ts "C-20a" holds every function to an entry in this file.
+project_id = "gas"
+
+[functions.case-build]
+verify_jwt = false
+
+[functions.delete-account]
+verify_jwt = false

@@ -149,3 +149,37 @@ test("C-15: no server function or shared module logs anything (request bodies ne
       f,
     );
 });
+
+test("C-20a: supabase/config.toml pins verify_jwt = false for every function, and each one checks the token itself", () => {
+  const root = join(__dirname, "..", "..", "supabase");
+  const toml = readFileSync(join(root, "config.toml"), "utf8");
+  const fns = readdirSync(join(root, "functions")).filter(
+    (d) =>
+      !d.startsWith("_") && statSync(join(root, "functions", d)).isDirectory(),
+  );
+  assert.ok(
+    fns.includes("case-build") && fns.includes("delete-account"),
+    fns.join(","),
+  );
+  for (const fn of fns) {
+    // One section per function, with the setting on its own line inside it.
+    const section = toml
+      .split(/^\[/m)
+      .find((s) => s.startsWith(`functions.${fn}]`));
+    assert.ok(section, `no [functions.${fn}] in config.toml`);
+    assert.match(section!, /^verify_jwt = false$/m, fn);
+    // With the platform gate off, the function must reach identify() (token check) itself.
+    const index = readFileSync(join(root, "functions", fn, "index.ts"), "utf8");
+    const shared = /deleteAccount/.test(index)
+      ? readFileSync(
+          join(root, "functions", "_shared", "deleteAccount.ts"),
+          "utf8",
+        )
+      : "";
+    assert.match(
+      index + shared,
+      /\bidentify\(/,
+      `${fn} never calls identify()`,
+    );
+  }
+});
