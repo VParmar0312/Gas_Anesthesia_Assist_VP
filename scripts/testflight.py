@@ -8,6 +8,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 DEV = "ahcrfvhhxblbvpfqkjov"
+PROFILE = "testflight"
 
 
 def run(*args, cwd=ROOT, capture=False):
@@ -20,9 +21,10 @@ def preflight():
         if not (ROOT / name).is_file():
             sys.exit(f"Missing {name} in {ROOT}. Use a fresh copy of Gas main.")
     config = json.loads((ROOT / "expo/eas.json").read_text())["build"]
-    production = config["production"]
-    env = {**config["base"]["env"], **production.get("env", {})}
-    if production.get("extends") != "base" or env.get("EXPO_PUBLIC_SUPABASE_URL") != f"https://{DEV}.supabase.co":
+    # TestFlight builds use the `testflight` profile on gas-dev; `production` points at gas-prod (D-68, GAS2-PROD-2).
+    testflight = config.get(PROFILE, {})
+    env = {**config.get("base", {}).get("env", {}), **testflight.get("env", {})}
+    if testflight.get("extends") != "base" or env.get("EXPO_PUBLIC_SUPABASE_URL") != f"https://{DEV}.supabase.co":
         sys.exit("The TestFlight profile no longer points at gas-dev. Review the target before continuing.")
     version = json.loads((ROOT / "supabase/functions/_shared/caseBuild.json").read_text())["version"]
     commit = run("git", "rev-parse", "--short", "HEAD", capture=True).strip()
@@ -60,7 +62,8 @@ def main():
         run("npm", "ci", cwd=ROOT / "expo")
         run("npm", "run", "check", cwd=ROOT / "expo")
         require_clean()
-        run("eas", "build", "--platform", "ios", "--profile", "production", "--auto-submit", cwd=ROOT / "expo")
+        run("eas", "build", "--platform", "ios", "--profile", PROFILE, "--auto-submit-with-profile", PROFILE,
+            cwd=ROOT / "expo")
 
 
 if __name__ == "__main__":

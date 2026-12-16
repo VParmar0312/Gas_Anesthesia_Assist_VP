@@ -263,8 +263,10 @@ automatic distribution; install the TestFlight app on the iPhone.
 **Each time** (after "Every time: get the newest code"), from the `expo` folder:
 
 ```bash
-eas build --platform ios --profile production --auto-submit
+eas build --platform ios --profile testflight --auto-submit-with-profile testflight
 ```
+
+This is what `scripts/testflight.py build` runs. The `production` profile points at gas-prod (D-68) and is used only for the App Store release, after GAS2-PROD-2.
 
 EAS numbers the build, builds it in the cloud and uploads it to Apple (15–30 min). Apple emails you when it has been
 processed (10–30 min more). Then: TestFlight app → Gas → Update. Check **Today → Preferences, backups & about → About

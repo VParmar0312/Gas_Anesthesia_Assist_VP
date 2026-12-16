@@ -44,12 +44,18 @@ class TestFlight(unittest.TestCase):
             self.assertEqual(self.calls[-1], (("supabase", "functions", "deploy", "case-build",
                                               flag + "=" + tf.DEV, "--no-verify-jwt"), tf.ROOT))
 
+    def test_real_eas_json_passes(self):
+        # Regression: the real eas.json has production on gas-prod (D-68); the helper must still accept it.
+        self.invoke("check")
+        self.assertTrue(self.calls)
+
     def test_build(self):
         self.invoke("build")
         self.assertEqual(self.calls[-4:], [
             (("npm", "ci"), tf.ROOT / "expo"), (("npm", "run", "check"), tf.ROOT / "expo"),
             (("git", "status", "--porcelain", "--untracked-files=all"), tf.ROOT),
-            (("eas", "build", "--platform", "ios", "--profile", "production", "--auto-submit"), tf.ROOT / "expo")])
+            (("eas", "build", "--platform", "ios", "--profile", "testflight", "--auto-submit-with-profile", "testflight"),
+             tf.ROOT / "expo")])
 
     def test_edits_during_checks_stop_upload(self):
         with patch.object(tf, "run", side_effect=["abc", "", "", "", " M expo/app.json"]) as run:
@@ -65,7 +71,13 @@ class TestFlight(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, patch.object(tf, "ROOT", Path(tmp)):
             with self.assertRaisesRegex(SystemExit, "Missing"):
                 self.invoke("deploy")
-        with patch.object(json, "loads", return_value={"build": {"production": {}, "base": {"env": {}}}}):
+        with patch.object(json, "loads", return_value={"build": {"testflight": {}, "base": {"env": {}}}}):
+            with self.assertRaisesRegex(SystemExit, "gas-dev"):
+                self.invoke("build")
+        # A testflight profile that overrides the URL to another project must also stop (D-68).
+        prod = {"build": {"base": {"env": {"EXPO_PUBLIC_SUPABASE_URL": f"https://{tf.DEV}.supabase.co"}},
+                          "testflight": {"extends": "base", "env": {"EXPO_PUBLIC_SUPABASE_URL": "https://other.supabase.co"}}}}
+        with patch.object(json, "loads", return_value=prod):
             with self.assertRaisesRegex(SystemExit, "gas-dev"):
                 self.invoke("build")
         self.assertFalse(self.calls)
@@ -132,7 +144,8 @@ esac
         self.assertTrue((self.root / "supabase/.temp/linked-project.json").is_file())
         self.assertEqual(self.git("status", "--porcelain"), "")
         self.assertEqual(self.calls.read_text().splitlines()[-3:], [
-            "npm ci", "npm run check", "eas build --platform ios --profile production --auto-submit"])
+            "npm ci", "npm run check",
+            "eas build --platform ios --profile testflight --auto-submit-with-profile testflight"])
 
     def test_real_edits_still_stop_every_action(self):
         (self.root / "expo/extra.ts").write_text("not printed")
