@@ -3525,3 +3525,25 @@ sources["lit-isoardi2024"] = {
   scope:
     "Adding 1,600 μg IM to titrated IV naloxone cut recurrence of respiratory depression within 4 h from 72% to 41%; reversal at 10 min was similar",
 };
+
+sources["lit-schwenk2018"] = {
+  id: "lit-schwenk2018",
+  title:
+    "Schwenk ES, Viscusi ER, Buvanendran A, et al. Consensus guidelines on the use of intravenous ketamine infusions for acute pain management from the American Society of Regional Anesthesia and Pain Medicine, the American Academy of Pain Medicine, and the American Society of Anesthesiologists. Reg Anesth Pain Med 2018;43(5):456–466. PMID 29870457",
+  version: "Consensus guideline; full text (PMC6023582) read 16 Dec 2026",
+  url: "https://doi.org/10.1097/AAP.0000000000000806",
+  checked: "2026-12-16",
+  scope:
+    "Subanesthetic ketamine for acute pain: bolus up to 0.35 mg/kg and infusion generally up to 1 mg/kg/h without intensive monitoring (grade B, moderate certainty); doses outside this range may be warranted for individual patients",
+};
+
+sources["lit-verret2020"] = {
+  id: "lit-verret2020",
+  title:
+    "Verret M, Lauzier F, Zarychanski R, et al. Perioperative use of gabapentinoids for the management of postoperative acute pain: a systematic review and meta-analysis. Anesthesiology 2020;133(2):265–279. PMID 32667154",
+  version: "Systematic review and meta-analysis, 281 trials; abstract read 16 Dec 2026",
+  url: "https://doi.org/10.1097/ALN.0000000000003428",
+  checked: "2026-12-16",
+  scope:
+    "Perioperative gabapentinoids lowered pain at 6–48 h by less than the minimally important difference, had no effect at 72 h or on chronic postsurgical pain, reduced nausea and vomiting and increased dizziness and visual disturbance; routine use not supported",
+};

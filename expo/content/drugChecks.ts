@@ -1410,7 +1410,7 @@ drugChecks.push(
   {
     name: "Gabapentin",
     checkedOn: ON,
-    sources: pain,
+    sources: [...pain, "lit-verret2020"],
     textbook: [
       {
         title: "Dose",
@@ -1419,6 +1419,10 @@ drugChecks.push(
       {
         title: "Evidence and effects",
         body: "Barash: absorption is saturable (duodenum only), so higher doses add less; antacids impair absorption; side effects are sedation, headache, dizziness and visual disturbance; a meta-analysis of 281 trials found lower pain at 6 h but not by a clinically significant margin, so its routine role is inconclusive. M&M 7e ch 10: included in many multimodal protocols, especially after joint arthroplasty; mechanism uncertain and unrelated to GABA receptors.",
+      },
+      {
+        title: "Gas follows: not routinely for postoperative pain",
+        body: "The meta-analysis Barash 9e ch 55 cites (Verret 2020: 281 trials, 24,682 adults) found pain lower at 6–48 h but always by less than the minimally important difference of 10 points out of 100, no effect at 72 h or on chronic postsurgical pain, less nausea and vomiting, and more dizziness and visual disturbance; it does not support routine gabapentin or pregabalin for postoperative pain. Where a gabapentinoid is used, the dose on this page applies.",
       },
     ],
     corrections: {
@@ -1432,7 +1436,7 @@ drugChecks.push(
   {
     name: "Ketamine (analgesic)",
     checkedOn: ON,
-    sources: ["mm7-ch9", "barash9-ch55"],
+    sources: ["mm7-ch9", "barash9-ch55", "lit-schwenk2018"],
     textbook: [
       {
         title: "Dose",
@@ -1441,6 +1445,10 @@ drugChecks.push(
       {
         title: "Indications and contraindications",
         body: "Barash: ASRA supports subanesthetic ketamine for painful surgery, opioid-tolerant patients, sickle cell crisis with opioid tolerance and obstructive sleep apnea; contraindications are poorly controlled cardiovascular disease, pregnancy, active psychosis and severe liver disease. M&M 7e ch 9: small infusions supplement anesthesia and reduce opioid needs; even subanesthetic doses can cause hallucinations, usually prevented by a small midazolam dose.",
+      },
+      {
+        title: "Gas follows: bolus up to 0.35 mg/kg, infusion up to 1 mg/kg/h",
+        body: "The 2018 ASRA, AAPM and ASA consensus on intravenous ketamine for acute pain (Schwenk 2018) sets these as the usual ceilings without intensive monitoring, as Barash 9e ch 55 also reports; the panel allows doses outside the range for individual reasons, such as opioid tolerance. Barash's 0.5 mg/kg start-of-case bolus is that opioid-tolerant case. The card's 0.1–0.5 mg/kg range above is unchanged.",
       },
     ],
     corrections: {},

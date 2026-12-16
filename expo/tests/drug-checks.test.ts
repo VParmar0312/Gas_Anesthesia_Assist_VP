@@ -228,6 +228,28 @@ test("V-D52f7 (D-52): metoclopramide, flumazenil and naloxone show a cited adopt
   );
 });
 
+test("V-D52f8 (D-52): analgesic ketamine shows the ASRA 2018 ceilings as Gas's adopted view; v1 dose unchanged", async () => {
+  const check = drugChecks.find((c) => c.name === "Ketamine (analgesic)")!;
+  const follows = check.textbook.find((t) => t.title.startsWith("Gas follows"))!;
+  assert.match(follows.title, /0\.35 mg\/kg/);
+  assert.match(follows.title, /1 mg\/kg\/h/);
+  assert.match(follows.body, /Barash 9e ch 55/);
+  assert.ok(check.sources.includes("lit-schwenk2018"));
+  assert.deepEqual(check.corrections, {});
+  const { allDrugs } = await import("../content/appstore/drugs.v1");
+  const v1 = allDrugs.find((d) => d.name === "Ketamine (analgesic)")!;
+  assert.equal(v1.dose, "Sub-dissociative: 0.1–0.5 mg/kg IV; Infusion: 0.1–0.2 mg/kg/hr");
+});
+
+test("V-D52f8 (D-52): gabapentin shows the Verret 2020 meta-analysis as Gas's adopted view", () => {
+  const check = drugChecks.find((c) => c.name === "Gabapentin")!;
+  const follows = check.textbook.find((t) => t.title.startsWith("Gas follows"))!;
+  assert.match(follows.title, /not routinely for postoperative pain/);
+  assert.match(follows.body, /Barash 9e ch 55/);
+  assert.match(follows.body, /no effect at 72 h or on chronic postsurgical pain/);
+  assert.ok(check.sources.includes("lit-verret2020"));
+});
+
 test("V-D52p: v1 library textbook titles keep units, acronyms and the app's name", async () => {
   const { textbookSectionTitle } = await import("../content/appstore/library");
   assert.equal(textbookSectionTitle("Doses"), "Textbook: doses");

@@ -50,7 +50,10 @@ const EXPECTED: Record<string, string> = {
   // a JSON diff showed only that addition (was 1c1e3481822db362).
   // V-D52p (run 142): "Textbook: ..." section titles keep their own case (units, acronyms, "Gas") and lose the
   // internal ids "(V-D52a)" and "(D-52)"; a JSON diff showed only those six titles (was e2e0b4c0048109c4).
-  catalog: "b2730e1b42299263",
+  // V-D52f8 (run 142): the v1 analgesic ketamine and gabapentin entries each gained one section ("Gas follows: bolus up
+  // to 0.35 mg/kg, infusion up to 1 mg/kg/h"; "Gas follows: not routinely for postoperative pain"); a JSON diff showed
+  // only those two additions (was b2730e1b42299263).
+  catalog: "f41d9a6b0f255920",
   drugs: "e36c7a7933e4a7eb",
   drugDetails: "83ad42c39cfbcd70",
   // L-10a (run 142): the crisis sheet's source list gained "mm7-ch51" (the hemorrhage page's new source); a JSON diff
