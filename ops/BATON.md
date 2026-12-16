@@ -12,14 +12,14 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | Nobody: run 144 (Claude, 16 Dec 2026) ended; the next model picks up from main |
-| Updated | 2026-12-16 UTC, run 144 |
-| Branch | claude/awesome-einstein-imbnfy → main (fast-forward only) |
-| Last pushed commit | 742a735 (stranger-review fixes) after ac874a5 (E-03g) plus this records commit |
+| Held by | Claude, run 145 (16 Dec 2026, owner away, unattended loop) |
+| Updated | 2026-12-16 UTC, run 145 |
+| Branch | claude/kind-davinci-8p5ff2 → main (fast-forward only) |
+| Last pushed commit | the Y-05a unit 1 commit (flat checklist rows) on e912980 |
 | Last reviewed commit | 3eb1898 (read at run 143's pickup). Run 143's own commits (9a632e6 onward) and all of run 144's still want a fresh read |
-| Starting checks | 1,669 tests, exit 0 (tsc clean, eslint 0 warnings, content structure valid); export OK; 17 of 17 mock e2e; 17 journeys OK; 26 of 26 flows within budget; case-stage audit axe [] and 0 contrast failures; studio rules v2 in sync both ways |
-| Row in hand | None. S-004 and S-007 advanced in run 144 (both still in progress: budgets, held-out accuracy, phone checks). |
-| Next step | If the owner writes "SMTP saved": PATCH gas-dev auth config with the two code templates and rate_limit_email_sent 30 (SIGN-IN-SETUP.md 0c), read back, then C-06a real-inbox check. A TestFlight build is due (L-07a, L-07b, review items 371-383). Otherwise rows that need no owner: few remain; most open 2.0 rows wait on the iPhone (S-002, S-013, S-014, S-023, K-53, C-06a), the attending (V-D52x, V-D52y, M-18), owner answers (GAS2-L11-1, GAS2-L17-1, GAS2-S004-2) or submission (L-11, L-13, L-17a). 2.x rows stay off-limits (D-59). |
+| Starting checks | 1,669 tests, exit 0 (tsc clean, eslint 0 warnings, content structure valid); export OK; 17 of 17 mock e2e; 17 journeys OK, 0 STOP; line audit 664 pages, checklist items over 3 lines 1,841 (was 2,440); studio rules v2 in sync |
+| Row in hand | Y-05a (in progress: unit 1 flat checklist rows done; the rest waits on GAS2-Y05A-1) |
+| Next step | Next row that needs no owner, phone, build or clinician; S-004 item chips (05 §5 (b), authored per item) is the candidate |
 | Uncommitted intentions | None |
 | Owner items waiting | GAS2-L11-1 (new: App Review 5.2.2 and ACGME), GAS2-L17-1 (new: 2.0 listing draft), GAS2-VD52-4 (calcium chloride arrest dose), GAS2-SMTP-1 (sender not saved on gas-dev, checked run 144; guide Step 0 rewritten), GAS2-C23-3 (new: redeploy case-build for the E-03f de-identifier fix), GAS2-VD52-3 (pre-arrest epinephrine in the high-spinal step), GAS2-K31-1 (four help-page hosts), GAS2-C23-2 (escalation cost), GAS2-S030-1 (four tool-row choices), GAS2-C06A-1, GAS2-ACGME-1, GAS2-SMTP-1, GAS2-PROD-2, GAS2-34 delete test, GAS_ALLOW_EVAL_TOKEN on gas-dev, written ZDR (D-67), C-19 policy publish, L-07b with a TestFlight build, S-002 iPhone check |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |

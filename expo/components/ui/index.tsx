@@ -538,6 +538,7 @@ export function Check({
   checked,
   onPress,
   disabled = false,
+  flat = false,
 }: {
   label: string;
   /** M-10: a richer rendering of the same text (for example highlighted doses); `label` stays the spoken label. */
@@ -545,6 +546,12 @@ export function Check({
   checked: boolean;
   onPress: () => void;
   disabled?: boolean;
+  /**
+   * Y-05a: a row inside a panel that already draws a box. No box of its own and no side padding, so the text gets the
+   * 34 px the inner box took (about one word more per line at 393 px). Same minimum height, same tap behaviour; the
+   * ☐ / ☑ mark carries the state, as the box colour did.
+   */
+  flat?: boolean;
 }) {
   const t = useTheme();
   const glove = useGlove();
@@ -559,8 +566,9 @@ export function Check({
       onPress={onPress}
       style={[
         s.check,
+        flat && s.checkFlat,
         glove && { minHeight: metrics.gloveTarget },
-        {
+        !flat && {
           borderColor: checked ? t.accent : t.line,
           backgroundColor: t.surface,
         },
@@ -803,5 +811,10 @@ const s = StyleSheet.create({
     padding: 16,
     borderWidth: 1,
     borderRadius: 12,
+  },
+  checkFlat: {
+    borderWidth: 0,
+    paddingHorizontal: 0,
+    paddingVertical: 8,
   },
 });

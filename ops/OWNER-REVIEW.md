@@ -27,6 +27,19 @@ sign-in on the phone stays blocked.
 
 **GAS2-PROD-2: set up gas-prod before any production build (L-27).** `expo/eas.json`'s production profile now points at gas-prod (D-68), but gas-prod has none of Gas's migrations, functions or Anthropic key yet, so a production build would fail sign-in and suggestions. TestFlight testing uses the new `testflight` profile on gas-dev and is not affected. Choices: (a) a session applies the 10 migrations (checking afterwards that `cron.job` holds `gas-purge-delinked-usage`, C-08c) and deploys case-build and delete-account to gas-prod with the saved access token, and you add gas-prod's Anthropic key as an Edge Function secret in the dashboard; (b) you do it all by hand. Recommended: (a), just before the App Store submission. Default if nothing is decided: nothing is done to gas-prod, and only `testflight` builds are made.
 
+## Run 145 • Unattended loop, 16 December 2026 UTC
+
+**GAS2-Y05A-1: long checklist items and Quick lines (Y-05a).** Your recorded choice (GAS2-32 b) is a three-line target
+at 393 px for checklist items and Quick lines, reached by rewording in sourced batches. Run 145 gained what layout
+alone can give: setup checklist items lost their inner box, and items over three lines fell from 2,440 to 1,841 of
+11,499 (no word changed). 1,841 checklist items and 525 of 1,130 Quick lines still run past three lines. Choices:
+(a) reword in sourced batches, one setup page per commit, each item re-read against its cited textbook section and
+logged as a Corrections row (a research-environment session; many runs); (b) Quick view shows each long line to three
+lines with a visible "More" that opens it in place, In-depth always shows it whole (03 §5, "tier 2 from structure";
+no wording changes, but part of a checklist item is one tap away); (c) (b) for Quick lines on library cards only, and
+(a) for checklist items. Recommended: (c), because a checklist item's last clause is often the caution. Default:
+nothing is hidden or reworded, and Y-05a stays in progress at 1,841 and 525.
+
 ## Run 144 • Label sweep, 16 December 2026 UTC
 
 **GAS2-L11-1: App Review 5.2.2 and ACGME (L-11 dry run).** Apple's guideline 5.2.2 says an app that uses a third-party service must be "specifically permitted to do so under the service's terms of use" and that "authorization must be provided upon request". Gas fills the resident's own ACGME Case Log form and submits on the resident's tap (D-13, which stands). ACGME's Terms of Use bar automated access to ACGME.org, and whether that reaches the Case Log pages is not settled by their text (`ops/ACGME-RULES.md` §1.2). This is not a request to revisit D-13, only how to answer Apple if asked. Choices: (a) ask ACGME for written permission before submitting 2.0; (b) submit, and if Apple asks, answer that the resident signs in and submits each case personally, and switch filing to the copy-the-values list (already in the app) if Apple still objects; (c) submit 2.0 with filing on the copy-the-values list only, and turn on in-app filing in an update once ACGME has answered. Recommended: (a), started now, because an answer takes time, with (b) as the fallback. Default if nothing is decided: (b).

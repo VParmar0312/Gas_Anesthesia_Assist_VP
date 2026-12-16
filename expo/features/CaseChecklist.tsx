@@ -178,6 +178,7 @@ export default function CaseChecklistView({
               return (
                 <React.Fragment key={k}>
                   <Check
+                    flat
                     label={it.text}
                     labelNode={<Highlighted text={it.text} tone={st.tone} />}
                     checked={done.includes(k)}
