@@ -97,18 +97,22 @@ export const drugChecks: DrugCheck[] = [
         title: "Other effects",
         body: "Little effect on blood pressure, cardiac output or ventilation when given alone, but light anesthesia for laryngoscopy, so heart rate and blood pressure can rise at intubation (M&M). Myoclonus in 30–60%, reduced by opioids; pain on injection from the propylene glycol vehicle; more nausea and vomiting than propofol; no analgesia (M&M). Lowers the seizure threshold and is used for ECT (Barash).",
       },
+      {
+        title: "Gas follows: the label does not recommend etomidate under 10 years",
+        body: "The Amidate label says the data are too few to recommend an induction dose below the age of ten, so the 0.2–0.3 mg/kg this page carried for children is used outside the label there; from ten years the adult dose applies. M&M 7e ch 9 and Barash 9e ch 19 give no separate pediatric dose. The label times it as most sources do: anesthesia usually begins within one minute and, after an average dose of 0.3 mg/kg, usually lasts three to five minutes, longer with larger doses, which sits inside this page's 15–45 s onset and 3–12 min duration.",
+      },
     ],
     // D-86 (item 351): '~8h' is the label's healthy-patient figure; trials in the critically ill show 12 h or more.
+    // D-86 (V-D52f1, run 144): the label does not recommend an induction dose under 10 years.
     corrections: {
+      pediatricDose:
+        "Not recommended under 10 years (label: too few data); the 0.2–0.3 mg/kg used in younger children is off-label. From 10 years: as an adult",
       notes:
         "Hemodynamically stable. One dose suppresses cortisol synthesis: about 6–8 h by the label, 12 h or more (up to 72 h) in critically ill patients; avoid repeat doses and infusions. Myoclonus common.",
       interactions:
         "Fentanyl raises etomidate plasma levels and prolongs its elimination half-life; opioids reduce etomidate myoclonus. Etomidate itself inhibits adrenal 11-β-hydroxylase (CYP11B1) and CYP11B2, the cause of its adrenal suppression.",
     },
-    notVerified: [
-      "Pediatric dose",
-      "Onset 15–45 s and duration 3–12 min",
-    ],
+    notVerified: [],
     doseSources: ["mm7-ch9", "barash9-ch19", "label-amidate"],
   },
   {
@@ -444,6 +448,10 @@ drugChecks.push(
         title: "Gas follows: one dose relieves pain for 4–8 h; it is the half-life that runs for days",
         body: "The injection label separates the two clocks this page ran together: a single dose relieves pain for 4–8 hours, while the plasma half-life is 8–59 hours, so with repeated doses methadone accumulates, its potency rises, and full effect takes 3–5 days to reach. Its one parenteral regimen is for opioid-naive adults, 2.5–10 mg IV every 8–12 hours titrated slowly, with oral doses converted to IV at 2:1; the single 0.1–0.2 mg/kg intraoperative dose on this page is not in the label and rests on trials, not on the chapters (Barash 9e ch 20 calls it useful IV in a monitored setting without a dose). The label's contraindications are significant respiratory depression, unmonitored or unequipped acute asthma, gastrointestinal obstruction including ileus, and hypersensitivity; QT prolongation and torsades are its boxed warning, not a contraindication, and safety under 18 years is not established.",
       },
+      {
+        title: "Gas follows: five liver enzymes clear it, and its NMDA action is uncertain",
+        body: "The label names five cytochrome P450 enzymes that clear methadone, CYP3A4, CYP2B6, CYP2C19, CYP2C9 and CYP2D6, so this page's CYP3A4 and 2D6 are two of them and Barash 9e ch 20's CYP2B6 is a third; an inhibitor of any of the five can raise levels and deepen respiratory depression, most dangerously when it is added after the dose is set. It says only that some data show methadone blocks the NMDA receptor and that the contribution of that to pain relief is unknown, and its QT warning is the boxed one. The serotonin and noradrenaline reuptake inhibition this page lists is not in the label.",
+      },
     ],
     // D-86 (item 353): the half-life range follows the label and Eap 2002, wider than v1's 24–60 h.
     // D-86 (V-D52u, run 144): duration, contraindications and the pediatric line follow the injection label.
@@ -459,8 +467,7 @@ drugChecks.push(
     doseSources: ["label-methadone-inj", "barash9-ch20"],
     notVerified: [
       "IV dose 0.1–0.2 mg/kg (not in the label; intraoperative trials)",
-      "QTc and NMDA statements",
-      "CYP3A4/2D6 as the main pathways (Barash names CYP2B6)",
+      "Serotonin and noradrenaline reuptake inhibition (not in the label)",
     ],
   },
   {

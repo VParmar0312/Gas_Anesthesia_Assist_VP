@@ -456,7 +456,10 @@ test("V-D52f1 (D-52): etomidate adrenal suppression shows a cited adopted view; 
   for (const id of ["lit-bruder2015", "lit-cherfan2012"]) assert.ok(check.sources.includes(id), id);
   assert.ok(!check.notVerified.some((n) => /Adrenal/.test(n)));
   // D-86 (item 351): the note names the label's 6–8 h and the 12 h or more seen in the critically ill.
-  assert.deepEqual(Object.keys(check.corrections), ["notes", "interactions"]);
+  // V-D52f1 (run 144) then corrected the pediatric line from the label (not recommended under 10 years).
+  assert.deepEqual(Object.keys(check.corrections).sort(), ["interactions", "notes", "pediatricDose"]);
+  assert.match(check.corrections.pediatricDose!, /^Not recommended under 10 years \(label: too few data\)/);
+  assert.deepEqual(check.notVerified, [], "the label settles the pediatric dose and the onset and duration");
   assert.match(check.corrections.notes!, /about 6–8 h by the label, 12 h or more \(up to 72 h\) in critically ill patients/);
   const { allDrugs } = await import("../content/appstore/drugs.v1");
   assert.match(allDrugs.find((d) => d.name === "Etomidate")!.notes!, /transient adrenal suppression \(~8h\)/);
@@ -1085,4 +1088,39 @@ test("V-D52u (run 144, vasoactives): the labels change eleven v1 fields across s
       allDrugs.find((d) => d.name === name)![field],
       `${name}: the rendered ${field} differs from the v1 file`,
     );
+});
+
+// Run 144: features/DrugDetail.tsx shows a refurbished page's own label fact in place of the v1 text for the same
+// section, so a correction to that field would be silently replaced. None is today; this keeps it so.
+test("a corrected v1 field is never hidden by a refurbished drug page's own fact", async () => {
+  const { drugReferences } = await import("../content/drugs");
+  const { drugDetails } = await import("../content/drugDetails");
+  const { agentKey } = await import("../content/appstore/library");
+  const section: Record<string, string> = {
+    mechanism: "mechanism",
+    onset: "onset",
+    duration: "duration",
+    contraindications: "contraindications",
+    interactions: "interactions",
+    pediatricDose: "pediatrics",
+    notes: "pearls",
+  };
+  const hidden: string[] = [];
+  let checked = 0;
+  for (const drug of drugReferences) {
+    // The same match DrugDetail uses to find the v1 monograph.
+    const v1 = checkedDrugs.find(
+      (d) => agentKey(d.name) === agentKey(drug.name) && d.category !== "Analgesic" && !d.name.includes("(IV)"),
+    );
+    const check = v1 && drugChecks.find((c) => c.name === v1.name);
+    if (!check) continue;
+    const facts = (drugDetails as Record<string, Record<string, unknown>>)[drug.id] ?? {};
+    for (const field of Object.keys(check.corrections)) {
+      if (!section[field]) continue;
+      checked++;
+      if (facts[section[field]]) hidden.push(`drug-${drug.id} ${v1!.name} ${field}`);
+    }
+  }
+  assert.ok(checked >= 18, `corrected fields on refurbished pages: ${checked}`);
+  assert.deepEqual(hidden, []);
 });
