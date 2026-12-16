@@ -514,15 +514,16 @@ const fold = (s: string) =>
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
 
-const DEGREE = "(?:m\\.?\\s?d|d\\.?\\s?o|mbbs|ph\\.?\\s?d|facs)\\.?";
 /**
  * Degrees only where they are degrees: after a comma ("Test, MD", "Lee, D.O.") or written with dots ("M.D.", "D.O.").
- * A bare "Do" is a surname ("Linh Do") and stays.
+ * Runs on the text as written, before case folding: after a comma "DO" in capitals is the degree, but "Lee, Do" is a
+ * name ("Do" as a given name or surname, K-35b), and a bare "Do" ("Linh Do") always stays.
  */
 const stripDegrees = (s: string) =>
   s
-    .replace(new RegExp(`,\\s*${DEGREE}(?![a-z0-9])`, "g"), " ")
-    .replace(/(^|[^a-z0-9])(?:m\.d\.|d\.o\.|ph\.d\.)/g, "$1 ");
+    .replace(/,\s*(?:m\.?\s?d|mbbs|ph\.?\s?d|facs)\.?(?![a-z0-9])/gi, " ")
+    .replace(/,\s*(?:D\.?\s?O\.?|d\.o\.)(?![A-Za-z0-9])/g, " ")
+    .replace(/(^|[^a-z0-9])(?:m\.d\.|d\.o\.|ph\.d\.)/gi, "$1 ");
 
 const plainWords = (s: string) =>
   s
@@ -544,7 +545,7 @@ function nameWords(name: string): string[] {
     return out;
   };
   const whole = dropDr(plainWords(folded));
-  const w = dropDr(plainWords(stripDegrees(folded)));
+  const w = dropDr(plainWords(fold(stripDegrees(name))));
   while (w.length && ["md", "mbbs", "phd", "facs"].includes(w[w.length - 1]))
     w.pop();
   return whole.length >= 2 && w.length < 2 ? whole : w;
@@ -552,7 +553,7 @@ function nameWords(name: string): string[] {
 
 /** The forms a logged name can take: as written, and "Last, First" turned round. */
 function nameForms(name: string): string[][] {
-  const folded = stripDegrees(fold(name)).replace(/[,\s]+$/, "");
+  const folded = fold(stripDegrees(name)).replace(/[,\s]+$/, "");
   const forms = [nameWords(name)];
   const comma = folded.indexOf(",");
   if (comma > 0) {
@@ -570,7 +571,7 @@ function nameForms(name: string): string[][] {
 function calendarWords(text: string): { w: string; g: number }[] {
   const out: { w: string; g: number }[] = [];
   let g = 0;
-  for (const token of stripDegrees(fold(text))
+  for (const token of fold(stripDegrees(text))
     .replace(/[^a-z0-9-]+/g, " ")
     .split(" ")) {
     const parts = token.split("-").filter(Boolean);

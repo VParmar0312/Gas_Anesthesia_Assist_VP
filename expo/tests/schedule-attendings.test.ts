@@ -177,3 +177,14 @@ test("K-35 review: the same person still matches with degrees, commas, Dr and hy
   assert.equal(matchAttending("Ann Lee Smith", ["Ann Lee-Smith"]), "Ann Lee-Smith");
   assert.equal(matchAttending("OR 2 dr.alpha-test", ["Alpha Test, MD"]), "Alpha Test, MD");
 });
+
+test("K-35b: a logged \"Lee, Do\" is a name, not a degree; \"Lee, DO\" and \"Lee, D.O.\" still drop the degree", () => {
+  assert.equal(matchAttending("OR 2 Dr Do Lee", ["Lee, Do"]), "Lee, Do");
+  assert.equal(matchAttending("OR 2 Do Lee", ["Lee, Do"]), "Lee, Do");
+  // The degree forms keep matching the plain surname and given name.
+  assert.equal(matchAttending("OR 5 Alpha Lee", ["Lee, Alpha, DO"]), "Lee, Alpha, DO");
+  assert.equal(matchAttending("OR 5 Alpha Lee, D.O.", ["Alpha Lee"]), "Alpha Lee");
+  assert.equal(matchAttending("OR 5 Alpha Lee, DO", ["Alpha Lee"]), "Alpha Lee");
+  // Never a different person: "Lee, Do" is not "Ann Lee".
+  assert.equal(matchAttending("OR 2 Ann Lee", ["Lee, Do"]), undefined);
+});

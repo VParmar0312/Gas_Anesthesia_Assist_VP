@@ -12,14 +12,14 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | Claude, run 140 (16 Dec 2026), branch claude/eloquent-fermat-pbed1y |
-| Updated | 2026-12-16 UTC, run 140 |
+| Held by | Claude, run 141 (16 Dec 2026), branch claude/eloquent-fermat-pbed1y |
+| Updated | 2026-12-16 UTC, run 141 |
 | Branch | claude/eloquent-fermat-pbed1y → main (fast-forward only) |
 | Last pushed commit | git log -1 origin/claude/eloquent-fermat-pbed1y after fetching the branch |
 | Last reviewed commit | 428a616 (stranger review of abd3fc6..428a616, run 140: C-06a torn reads fixed, S-069 minor fixes) |
-| Starting checks | 1,568 tests (run 140, 16 Dec), pg-migration-check 45 ok over 10 migrations; 17 mock e2e, export, 17 journeys OK, 13 audits exit 0, a11y 0. |
-| Row in hand | Run 140 ended at a checkpoint (see HANDOFF §2 Run 140). In progress: C-23 (escalation rule; redeploy GAS2-C23-1), C-06a (lock kept until GAS2-C06A-1), L-14, L-23; S-002 and the other device rows as before. |
-| Next step | C-23 escalation rule (ADR-005 §3), S-030a/S-030b (cited), K-35b, C-08d; V-D52i and D-02a wait on GAS2-ACGME-1. |
+| Starting checks | 1,569 tests (run 141, 16 Dec), pg-migration-check 45 ok over 10 migrations; 17 mock e2e, export, 17 journeys OK, 13 audits exit 0, a11y 0. |
+| Row in hand | Run 141: worktree agents on C-23 escalation (+E-10/E-12 evidence), L-10 + L-07 release docs, J-NEURAXIAL guide page, P-09 eval memo, S-030a/S-030b cited tool review. Lead: K-35b done; W-12 and Y-18 verification next. |
+| Next step | Merge each agent commit after review and a full gate; one commit per row. |
 | Uncommitted intentions | None |
 | Owner items waiting | GAS2-C23-1 (redeploy case-build to gas-dev), GAS2-C06A-1 (phone check), GAS2-ACGME-1 (Case Log guidelines), GAS2-SMTP-1, GAS2-PROD-2, GAS2-34 throwaway-account delete test, GAS_ALLOW_EVAL_TOKEN on gas-dev, written ZDR (D-67), GAS2-S007-1, D-31 after V2 (D-73), TestFlight checks, icon art (D-64). |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
