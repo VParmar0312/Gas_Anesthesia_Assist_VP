@@ -78,11 +78,15 @@ checked (see "Deployed state" at the end).
 
 1. **Anthropic's handling "under its commercial terms".** The organization's agreement with Anthropic is not in the
    repository. The zero-data-retention sentence is left as an HTML comment (GAS2-ZDR-1 open; D-57 and the in-app consent
-   text say confirmed; the two disagree, review F2, row C-24a).
+   text say confirmed; the two disagree, review F2, row C-24a). D-67 (15 Dec 2026): Anthropic support confirmed zero
+   data retention to the owner by phone; the consent keeps its sentence and written confirmation is requested. The
+   policy's sentence goes in when that written confirmation is recorded in D-67.
 2. **Supabase records IP addresses and request details in its service logs.** Platform behavior; not in the repo, log
    retention for the plan not checked. Kept because leaving it out would understate what is recorded.
 3. **The server emails the code.** Supabase Auth sends it; which mail provider (Supabase's default or custom SMTP) is
-   set on gas-prod is not in the repo.
+   set on gas-prod is not in the repo. Run 144 (16 Dec 2026), read through the management API: gas-dev has no custom
+   SMTP sender saved, so Supabase's default sender is used there; once the owner saves one (GAS2-SMTP-1), it is the
+   support Gmail address (D-69). gas-prod not read (do not touch).
 4. **No microphone access.** True for `expo/app.json` and the JS code; what native modules add at prebuild (for
    example `expo-notifications`) was not checked (no prebuild here; review §1 row 5). That iOS keyboard dictation
    converts speech before Gas sees it is iOS behavior.
@@ -90,12 +94,18 @@ checked (see "Deployed state" at the end).
    tested on a device.
 6. **Uninstalling removes everything, including the ACGME tab's sign-in.** iOS sandbox behavior; not tested.
 7. **Not directed at under 17.** Reused from v1; the App Store age rating lives in App Store Connect, not here.
-8. **The contact link works.** `https://github.com/VParmar0312/rork-anesthassist--medical-suite` was not opened (no
-   network in this run). No email or postal address exists in the repository, so none is given.
+8. **The contact link works.** Resolved: the draft's §13 now gives the support address apeironresearch01@gmail.com
+   (D-69, owner, 15 Dec 2026). No postal address is given.
 9. **"Gas does not sell or rent any data" and "Gas does not use those logs".** Owner commitments; code can only show
    the absence of such code.
 
 ## 3. Deployed state (must match before the page goes live)
+
+**Run 144 (16 Dec 2026), read through the Supabase management API on gas-dev:** every repository migration is applied
+(10 files; `purge_delinked_usage` with its security-invoker fix applied as two steps), `delete-account` v1 and
+`case-build` v11 are active, and the app offers account deletion (`expo/content/account.ts:101-115`). So the items below
+hold on gas-dev; gas-prod still has none of them (GAS2-PROD-2, L-27), and the page is not true for production users until
+it does. The list below is the state on 15 December 2026, kept as written.
 
 The draft describes the repository. On 15 December 2026 the following are not deployed (owner items), and the page is
 not true for users until they are:
@@ -106,7 +116,7 @@ not true for users until they are:
 - Request cap migration and case-build redeploy: GAS2-C14-1.
 - The production build profile points at gas-dev: L-27.
 
-## 4. Related findings (not changed here)
+## 4. Related findings (both fixed in C-19a, 15 Dec 2026)
 
 - The in-app privacy text (`expo/app/(tabs)/today/about.tsx:244-249`) says that without an account "nothing leaves this
   phone except the source links you open". The calendar link fetch and the ACGME tab also leave the phone. Suggested
