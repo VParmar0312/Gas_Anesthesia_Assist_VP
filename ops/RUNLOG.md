@@ -6,6 +6,13 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
 
 ## Runs
 
+### Run 142 • 16 December 2026 UTC • Claude (owner away, unattended loop)
+- Pickup review of a72b586 and 70e1754: clean. P-09b 8c5915f (eval records and eval:compare), L-10a fa6add1 (sources
+  on hemorrhage, pediatric, cardiac-labs; chapters read from Drive), R-2026-12 de1467a (monthly competitor read; rows
+  R-2026-12a-c; K-31 blocked on hosts). Stranger review of the three: the pediatric sources showed only on a library
+  page in-app navigation never opens (pediatric screen showed "no external source"); the mm7-ch21 scope put "L-10a" on
+  screen; `--json <fixture>` was read as an output path. All three fixed in the review commit. Tests 1,595 -> 1,606.
+
 ### Run 141 • 16 December 2026 UTC • Claude
 - K-35b c3c13a8, P-09 db9320c, S-010 (Account guard), P-09f, L-10/L-07 999ba9b, J-NEURAXIAL 28ce02f, S-030a/b 4ccf2cb,
   C-23 (escalation), E-12 (rule-id test), S-030d (board procedure words). Four subagents (C-23, L-10/L-07,

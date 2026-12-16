@@ -36,3 +36,14 @@ test("L-10a: hemorrhage, pediatric preparation and cardiac biomarkers cite regis
       assert.ok(sources[s], `${id}: ${s} is not in the source registry`);
   }
 });
+
+test("L-10a: the pediatric preparation screen shows the Library entry's sources, not an empty panel", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const src = readFileSync(
+    join(__dirname, "..", "app", "(tabs)", "today", "pediatric-setup.tsx"),
+    "utf8",
+  );
+  assert.ok(src.includes("<CitationPanel ids={PEDIATRIC_SOURCES} />"));
+  assert.ok(!src.includes("<CitationPanel ids={[]} />"));
+});

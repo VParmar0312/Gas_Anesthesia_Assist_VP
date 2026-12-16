@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { pediatricPrefill } from "../../../content/caseSizing";
+import { assessmentEntries } from "../../../content/catalog";
 import {
   Screen,
   Txt,
@@ -26,6 +27,9 @@ import {
   pediatricV1Formulas,
   PediatricV1,
 } from "../../../utils/pediatricV1";
+
+const PEDIATRIC_SOURCES =
+  assessmentEntries.find((e) => e.id === "pediatric")?.sources ?? [];
 
 /** B-35: the v1.0.0 sizes and doses for the measurements entered here, each with its formula (D-12, D-14). */
 const sizeRows: { key: keyof PediatricV1; label: string; unit: string }[][] = [
@@ -288,7 +292,8 @@ function PediatricForm({
           />
         </Notice>
       )}
-      <CitationPanel ids={[]} />
+      {/* L-10a: the same sources as the Library entry (the v1 formulas and what they were checked against). */}
+      <CitationPanel ids={PEDIATRIC_SOURCES} />
     </Screen>
   );
 }

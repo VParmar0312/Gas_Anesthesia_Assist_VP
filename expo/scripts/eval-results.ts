@@ -52,6 +52,15 @@ export function fixturePath(name: string) {
   throw Error(`no fixture named ${base} in tests/fixtures or content/evals`);
 }
 
+function isFixture(name: string) {
+  try {
+    fixturePath(name);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function readFixture(name: string) {
   const raw = fs.readFileSync(fixturePath(name), "utf8");
   return {
@@ -91,7 +100,8 @@ export function jsonFlag(argv: string[]): string | undefined {
   const i = argv.indexOf("--json");
   if (i < 0) return undefined;
   const v = argv[i + 1];
-  return v && !v.startsWith("--") ? v : "";
+  // A fixture name after --json is the set to score, not the output path (review, run 142).
+  return v && !v.startsWith("--") && !isFixture(v) ? v : "";
 }
 
 if (require.main === module) {

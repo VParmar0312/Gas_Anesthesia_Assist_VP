@@ -257,6 +257,13 @@ so no floor drops, GAS2-S030-1), C-23 (escalation to Sonnet after two schema fai
 4 minor, 3 fixed, 1 an owner cost note (GAS2-C23-2). New rows: L-07a, L-07b, L-10a, J-NEURAXIALa, S-030c, C-23b. New
 owner items: GAS2-S030-1, GAS2-C23-2. 727/995; 1,595 tests; pg-migration-check 45 ok over 10 migrations.
 
+**Run 142 (Claude, 16 Dec 2026, owner away).** Branch `claude/charming-ptolemy-td03z1`, main fast-forwarded with each
+push. Done: P-09b (machine-readable eval records in `ops/evals/results/`, `npm run eval:results` and `eval:compare`; a
+test locks the records to today's rules), L-10a (sources on the three clinical pages that had none, from M&M 7e ch 21
+and ch 51 read this run; shown on the screens users reach), R-2026-12 (December competitor read; 3.0 ideas in
+`ops/v3/PLAN-INBOX/2026-12-16-claude-monthly-read-december.md`), R-2026-12c. Blocked: K-31 (GAS2-K31-1, help-page hosts
+not on the network list), R-2026-12a (GAS2-R12-1), R-2026-12b (GAS2-ACGME-1). New row L-10b. See RUNLOG for the rest.
+
 ## 3. Starting checks (expected 2026-12-16, end of run 141)
 
 `python3 scripts/pg-migration-check.py` (repo root, local PostgreSQL 16): all checks passed, 10 migrations, checks 1-10c (45 ok lines).

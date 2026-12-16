@@ -15,8 +15,10 @@ const json = jsonFlag(process.argv);
 const name =
   process.argv
     .slice(2)
-    .find((a, i, all) => !a.startsWith("--") && all[i - 1] !== "--json") ??
-  "plan-golden.json";
+    .find(
+      (a, i, all) =>
+        !a.startsWith("--") && (all[i - 1] !== "--json" || json === ""),
+    ) ?? "plan-golden.json";
 const report = evaluatePlans(readFixture(name).cases, rulesExtractor);
 console.log(formatReport(report));
 if (json !== undefined) {

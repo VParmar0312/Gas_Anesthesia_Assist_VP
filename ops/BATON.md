@@ -16,9 +16,9 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Updated | 2026-12-16 UTC, run 142 |
 | Branch | claude/charming-ptolemy-td03z1 → main (fast-forward only) |
 | Last pushed commit | git log -1 origin/claude/charming-ptolemy-td03z1 after fetching the branch |
-| Last reviewed commit | 547ea45 (run 142 pickup: a72b586 E-12 test and 70e1754 S-030d board words read, clean) |
-| Starting checks | 1,605 tests (run 142), 17 mock e2e, export, 17 journeys OK, 0 STOP; eval:results --check 7 same. |
-| Row in hand | R-2026-12 done (monthly competitor read; rows R-2026-12a-c). K-31 blocked on GAS2-K31-1. Next: stranger review of the last three commits. |
+| Last reviewed commit | de1467a (run 142 stranger review of 8c5915f..de1467a: 3 findings, fixed in the review commit) |
+| Starting checks | 1,606 tests (run 142), 17 mock e2e, export, 17 journeys OK, 0 STOP; eval:results --check 7 same. |
+| Row in hand | Review commit of 8c5915f..de1467a (3 fixes). Next: P-09e (Wilson bound), then remaining 2.x rows with no owner, phone or build need. |
 | Next step | Take the next 2.0 row with no owner, phone, build or clinician need (run 142 list in ops/HANDOFF.md §2 when written). |
 | Uncommitted intentions | None |
 | Owner items waiting | GAS2-R12-1 (Progress counts unfileable cases), GAS2-K31-1 (four help-page hosts), GAS2-C23-1 (redeploy case-build to gas-dev; now also carries C-23 escalation), GAS2-C23-2 (escalation cost), GAS2-S030-1 (four tool-row choices), GAS2-C06A-1, GAS2-ACGME-1, GAS2-SMTP-1, GAS2-PROD-2, GAS2-34 delete test, GAS_ALLOW_EVAL_TOKEN on gas-dev, written ZDR (D-67), C-19 policy publish, L-07b with a TestFlight build |
