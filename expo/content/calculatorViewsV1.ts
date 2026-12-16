@@ -158,6 +158,6 @@ export function bloodViewV1(
 export const pediatricSuxView: CalcView = {
   title: "Succinylcholine by age",
   body:
-    "Gas follows the dose-response study: about 3 mg/kg IV for neonates and infants and 2 mg/kg for children, because infants need more per kilogram (90% twitch depression at about 0.5–0.6 mg/kg vs 0.35 mg/kg in children) and responses vary widely. M&M 7e ch 42 gives 2–3 mg/kg for infants and 1–1.5 mg/kg for older children. The dose above follows the app's original weight rule.",
+    "Gas follows the dose-response study (Meakin 1989): about 3 mg/kg IV for neonates and infants and 2 mg/kg for children, because infants need more per kilogram (90% twitch depression at about 0.5–0.6 mg/kg vs 0.35 mg/kg in children) and responses vary widely. M&M 7e ch 42 gives 2–3 mg/kg for infants and 1–1.5 mg/kg for older children. The dose above follows the app's original weight rule.",
   sources: ["lit-meakin1989", "mm7-ch42"],
 };

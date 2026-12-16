@@ -31,6 +31,12 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
   meta-analyses). No v1 value changed. Stranger review of the three: 0 findings; every 'this page' reference checked
   against the rendered page (one vasopressin sentence that pointed at text drug-14 does not show was caught before its
   commit). Audits on eight drug pages: axe 0, contrast 16/16 pass (min 5.43). Tests 1,622 -> 1,625.
+- V-D52f6 28ed54e (sevoflurane compound A from Barash 9e ch 18, read from Drive), V-D52g 2ba8029 (craniotomy esmolol
+  and hip epidural strength as checklist differences with adopted views; M&M ch 48 read), V-D52h f403594 (pediatric
+  succinylcholine card on the v1 Pediatric screen, Meakin 1989, beside the D-30 rule; anticoagulation citation guard).
+  Stranger review: 0 important; the pediatric card now names Meakin 1989 in its text. Audits: drug-20, both checklists
+  and /appstore/pediatric axe 0, contrast 0 failures (default tab; the Drug Doses card reuses audited styles).
+  Tests 1,625 -> 1,628.
 
 ### Run 141 • 16 December 2026 UTC • Claude
 - K-35b c3c13a8, P-09 db9320c, S-010 (Account guard), P-09f, L-10/L-07 999ba9b, J-NEURAXIAL 28ce02f, S-030a/b 4ccf2cb,

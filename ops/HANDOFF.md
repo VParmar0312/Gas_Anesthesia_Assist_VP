@@ -268,7 +268,7 @@ no v1 number changed; `expo/content/calculatorViewsV1.ts`), V-D52f split into f1
 GAS2-VD52-1), V-D52f4 and f9 (product labels, GINA). Later: V-D52f7 and V-D52p done, V-D52f8 in progress (ketamine and
 gabapentin views done; ketorolac and acetaminophen need labels), V-D52q done; V-D52f1 and f3 in progress (views done; the
 not-verified lists, an epinephrine-bolus source and the AHA text remain). Lesson: 2.0 drug-N pages show the v1 dose but
-not the v1 notes field, so a 'Gas follows' note may point at 'this page' only for values the page renders. Lesson: PubMed abstracts rarely carry label maximums or guideline
+not the v1 notes field, so a 'Gas follows' note may point at 'this page' only for values the page renders. Then V-D52f6, V-D52g and V-D52h done (Barash 9e ch 18 and M&M 7e ch 48 read). Lesson: PubMed abstracts rarely carry label maximums or guideline
 dose tables; check for an abstract before planning a ruling on it. See RUNLOG for the rest.
 
 ## 3. Starting checks (expected 2026-12-16, end of run 141)
