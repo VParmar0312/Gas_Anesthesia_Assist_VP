@@ -18,7 +18,7 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Last pushed commit | git log -1 origin/claude/eloquent-fermat-pbed1y after fetching the branch |
 | Last reviewed commit | 428a616 (stranger review of abd3fc6..428a616, run 140: C-06a torn reads fixed, S-069 minor fixes) |
 | Starting checks | 1,569 tests (run 141, 16 Dec), pg-migration-check 45 ok over 10 migrations; 17 mock e2e, export, 17 journeys OK, 13 audits exit 0, a11y 0. |
-| Row in hand | Run 141: worktree agents on C-23 escalation (+E-10/E-12 evidence), L-10 + L-07 release docs, J-NEURAXIAL guide page, P-09 eval memo, S-030a/S-030b cited tool review. Lead: K-35b done; W-12 and Y-18 verification next. |
+| Row in hand | P-09f, then agent merges (L-10/L-07, J-NEURAXIAL, S-030a/b, C-23) |
 | Next step | Merge each agent commit after review and a full gate; one commit per row. |
 | Uncommitted intentions | None |
 | Owner items waiting | GAS2-C23-1 (redeploy case-build to gas-dev), GAS2-C06A-1 (phone check), GAS2-ACGME-1 (Case Log guidelines), GAS2-SMTP-1, GAS2-PROD-2, GAS2-34 throwaway-account delete test, GAS_ALLOW_EVAL_TOKEN on gas-dev, written ZDR (D-67), GAS2-S007-1, D-31 after V2 (D-73), TestFlight checks, icon art (D-64). |

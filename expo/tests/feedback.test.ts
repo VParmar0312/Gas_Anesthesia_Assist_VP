@@ -74,3 +74,12 @@ test("S-010: the header item opens Preferences with the feedback row unfolded an
   assert.match(screen, /accessibilityLabel="Feedback"[^]*?params: \{ from: pathname, feedback: "1" \}/);
   assert.match(flat("app", "(tabs)", "today", "about.tsx"), /defaultOpen=\{feedback === "1"\}/);
 });
+
+test("S-010: Preferences offers Account only on a build that can sign in (packet 010: hide /account while sign-in is unavailable)", () => {
+  const src = readFileSync(join(__dirname, "..", "app", "(tabs)", "today", "about.tsx"), "utf8").replace(/\s+/g, " ");
+  assert.match(src, /const account = useAccount\(\);/);
+  assert.match(src, /\{account\.available \? \( <> <Heading>Account<\/Heading> <Button subtle title="Account \(optional\): sign in with an email code" onPress=\{\(\) => router\.push\("\/account"\)\} \/> <\/> \) : null\}/);
+  // The only other way in (AiAsk) already says sign-in is unavailable instead of linking.
+  const ask = readFileSync(join(__dirname, "..", "features", "AiAsk.tsx"), "utf8");
+  assert.ok(ask.indexOf("if (!account.available)") < ask.indexOf('router.push("/account")'));
+});

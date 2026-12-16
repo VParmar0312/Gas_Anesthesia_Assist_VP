@@ -49,6 +49,7 @@ import { judgmentReminder } from "../../../content/judgment";
 import { Feedback } from "../../../features/Feedback";
 import { withTrainingDepth } from "../../../content/onboarding";
 import { useLocalDay } from "../../../services/useServiceDay";
+import { useAccount } from "../../../features/useAccount";
 /** S-049: Back from Preferences returns to the tab whose header opened it (content/routes.ts prefsBackTarget). */
 function backTo(
   from: string | undefined,
@@ -59,6 +60,7 @@ function backTo(
 }
 
 function SettingsForm() {
+  const account = useAccount();
   const router = useRouter();
   const { from, feedback } = useLocalSearchParams<{
     from?: string;
@@ -169,12 +171,17 @@ function SettingsForm() {
           }}
         />
         <ShiftReminderSettings />
-        <Heading>Account</Heading>
-        <Button
-          subtle
-          title="Account (optional): sign in with an email code"
-          onPress={() => router.push("/account")}
-        />
+        {/* S-010 (packet 010): only on a build that can sign in; without a backend there is nothing to open. */}
+        {account.available ? (
+          <>
+            <Heading>Account</Heading>
+            <Button
+              subtle
+              title="Account (optional): sign in with an email code"
+              onPress={() => router.push("/account")}
+            />
+          </>
+        ) : null}
       </Accordion>
       <Accordion title="Appearance: theme, contrast, glove mode, haptics">
         <Choice
