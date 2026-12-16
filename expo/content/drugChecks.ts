@@ -42,7 +42,7 @@ export const drugChecks: DrugCheck[] = [
   {
     name: "Propofol",
     checkedOn: ON,
-    sources: ch9,
+    sources: [...ch9, "lit-hannallah1991", "lit-aun1992"],
     textbook: [
       {
         title: "Doses",
@@ -56,12 +56,15 @@ export const drugChecks: DrugCheck[] = [
         title: "Effects",
         body: "Falls in blood pressure from lower vascular resistance, preload and contractility, worse with large or rapid doses and in older adults; usually apnea after an induction dose; antiemetic, antipruritic and anticonvulsant (M&M). Long infusions for sedation have been linked to propofol infusion syndrome (lipemia, metabolic acidosis, death) (M&M). Not a malignant hyperthermia trigger (Barash).",
       },
+      {
+        title: "Gas follows: children 2.5–3 mg/kg, more under 2 years",
+        body: "Neither M&M nor Barash gives a pediatric number, so Gas follows two dose-finding trials in unpremedicated children. At 3–12 years, 2.3 mg/kg was the ED95 for loss of the eyelash reflex with mask acceptance, and the authors advise 2.5–3 mg/kg (Hannallah 1991). The ED95 was 2.88 mg/kg under 2 years, 2.53 at 2–5 and 2.20 at 6–12 (Aun 1992). This page's 2.5–3.5 mg/kg reaches above both.",
+      },
     ],
     corrections: {
       dose: "1.5–2.5 mg/kg IV (induction); 100–200 mcg/kg/min (maintenance of general anesthesia, TIVA); 25–75 mcg/kg/min (sedation)",
     },
     notVerified: [
-      "Pediatric dose 2.5–3.5 mg/kg (neither chapter gives a number)",
       "Onset and duration figures",
       '"Antioxidant" in the notes',
     ],

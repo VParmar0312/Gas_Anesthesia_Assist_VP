@@ -17,7 +17,7 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Branch | claude/charming-ptolemy-td03z1 → main (fast-forward only) |
 | Last pushed commit | git log -1 origin/claude/charming-ptolemy-td03z1 after fetching the branch |
 | Last reviewed commit | c4e502b (run 142 stranger review of 11dee5d, 138c304, c4e502b: 0 important, 2 wording fixes) |
-| Starting checks | 1,631 tests (run 142), 17 mock e2e, export, 17 journeys OK, 0 STOP; eval:results --check 7 same. |
+| Starting checks | 1,632 tests (run 142), 17 mock e2e, export, 17 journeys OK, 0 STOP; eval:results --check 7 same. |
 | Row in hand | V-D52f2 in progress (neostigmine ceiling and vecuronium duration done; succinylcholine IM needs the Liu 1981 full text). V-D52f5 in progress (ACLS regimens wait for the research environment). |
 | Next step | V-D52f1 remaining induction and opioid items that a primary source on PubMed can settle (pediatric propofol first), then end-of-session records. 2.x rows are off-limits before the finish line (D-59). |
 | Uncommitted intentions | None |

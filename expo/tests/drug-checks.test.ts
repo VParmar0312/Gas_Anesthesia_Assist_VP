@@ -392,3 +392,14 @@ test("V-D52f1 (D-52): etomidate adrenal suppression shows a cited adopted view; 
   const { allDrugs } = await import("../content/appstore/drugs.v1");
   assert.match(allDrugs.find((d) => d.name === "Etomidate")!.notes!, /transient adrenal suppression \(~8h\)/);
 });
+
+test("V-D52f1 (D-52): pediatric propofol shows a cited adopted view; v1 pediatric dose unchanged", async () => {
+  const check = drugChecks.find((c) => c.name === "Propofol")!;
+  const follows = check.textbook.find((t) => t.title.startsWith("Gas follows"))!;
+  assert.match(follows.title, /children 2\.5–3 mg\/kg/);
+  assert.match(follows.body, /2\.88 mg\/kg under 2 years/);
+  for (const id of ["lit-hannallah1991", "lit-aun1992"]) assert.ok(check.sources.includes(id), id);
+  assert.ok(!check.notVerified.some((n) => /Pediatric dose/.test(n)));
+  const { allDrugs } = await import("../content/appstore/drugs.v1");
+  assert.equal(allDrugs.find((d) => d.name === "Propofol")!.pediatricDose, "2.5–3.5 mg/kg IV");
+});

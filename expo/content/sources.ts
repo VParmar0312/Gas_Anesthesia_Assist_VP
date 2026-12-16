@@ -3756,3 +3756,25 @@ sources["lit-cherfan2012"] = {
   scope:
     "Etomidate suppresses adrenal steroidogenesis through 11-beta-hydroxylase inhibition, lasting up to 72 hours after a single dose; its clinical impact in sepsis is uncertain",
 };
+
+sources["lit-hannallah1991"] = {
+  id: "lit-hannallah1991",
+  title:
+    "Hannallah RS, Baker SB, Casey W, McGill WA, Broadman LM, Norden JM. Propofol: effective dose and induction characteristics in unpremedicated children. Anesthesiology 1991;74(2):217–219. PMID 1990895",
+  version: "Randomized dose-finding trial, 90 children aged 3–12 years; abstract read 16 Dec 2026",
+  url: "https://pubmed.ncbi.nlm.nih.gov/1990895/",
+  checked: "2026-12-16",
+  scope:
+    "Propofol ED95 2.0 mg/kg for loss of the eyelash reflex and 2.3 mg/kg for induction with face-mask acceptance; 2.5–3.0 mg/kg recommended before inhalational maintenance; apnea in 21%",
+};
+
+sources["lit-aun1992"] = {
+  id: "lit-aun1992",
+  title:
+    "Aun CS, Short SM, Leung DH, Oh TE. Induction dose-response of propofol in unpremedicated children. Br J Anaesth 1992;68(1):64–67. PMID 1739570",
+  version: "Randomized dose-response trial, 300 children; abstract read 16 Dec 2026",
+  url: "https://doi.org/10.1093/bja/68.1.64",
+  checked: "2026-12-16",
+  scope:
+    "Propofol ED95 for face-mask acceptance 2.88 mg/kg under 2 years, 2.53 mg/kg at 2–5 years and 2.20 mg/kg at 6–12 years; apnea was dose related",
+};
