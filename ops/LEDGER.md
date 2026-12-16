@@ -27,7 +27,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | V. Verification of v1 content against the textbooks | 106 | 115 | In progress |
 | R. Continuous improvement loop | 1 | 4 | In progress |
 | K. Further ideation (evaluate and rank) | 13 | 52 | In progress |
-| L. Hardening and release | 17 | 37 | In progress; 1 blocked |
+| L. Hardening and release | 19 | 40 | In progress; 1 blocked |
 | W. Case workspace: one case from the first detail to filed | 45 | 49 | In progress |
 | Y. Design audit and overhaul | 37 | 50 | In progress |
 | Z. Final comprehensive review (Claude Fable) | 8 | 9 | In progress |
@@ -1241,10 +1241,13 @@ Guide: `ops/guides/MULTI-MODEL.md`.
 | L-05 Offline device test | todo |  | [D-59: 2.0 finish line] Signed build in airplane mode |
 | L-06 Interruption, background and kill tests | todo |  | [D-59: 2.0 finish line] GAS-02 |
 | L-06a Replay an offline synthetic week through the existing V2 stores | done | expo/tests/shift-recovery.test.ts | Exercise 50 cases, interrupted board move and log saves, checklist identity, outstanding confirmations and read-back statuses on restart. Separate from native termination tests. 50 entered, 50 unique on restart, 40 eligible before answers and 50 after. After simulated events 20 ready, 10 submitted, 20 confirmed. Native L-06 stays open. |
-| L-07 Security and privacy release checklist | todo |  | [D-59: 2.0 finish line] PRIVACY-SECURITY §7 |
+| L-07 Security and privacy release checklist | done | ops/release/SECURITY-PRIVACY-CHECKLIST.md: pass 5, open 1 (L-07a), owner 3; pg check 45 ok; npm audit --omit=dev 8 moderate 0 high 0 critical; 0 secrets tracked/history/iOS export | [D-59: 2.0 finish line] PRIVACY-SECURITY §7 Checklist written and re-checked at 6f86040. Owner items: C-19 policy publish, device deletion test (GAS2-34), written ZDR (D-67). Follow-ups L-07a, L-07b. |
+| L-07a Drop the dev-client local-network text and the push entitlement from the production build | todo |  | [D-59: 2.0 finish line] L-07 checklist item 5b (run 141): a local prebuild shows NSLocalNetworkUsageDescription from the Expo dev client and aps-environment from expo-notifications; Gas uses local notifications only and the 2.0 policy says no push. Check the EAS .ipa first; a fix is an app.json/plugin change and needs a TestFlight build (owner allows app.json changes per run). |
+| L-07b Clear the new semver advisory (GHSA-rfgr-cjwv-66j6) | todo |  | [D-59: 2.0 finish line] L-07 checklist item 5a (run 141): npm audit full tree 9 -> 10 moderate; `npm audit fix` without --force resolves it per the advisory. Lockfile-only change; gate and measure before/after. |
 | L-08 Record named reviewers | blocked |  | [D-59: 2.0 finish line] D-12: not a display gate; D-25: the owner records the names before launch; blocked until the launch checklist |
 | L-09 Copy check | done | commit fcc4b43; tests/copy-check.test.ts (4); tests/acgme-copy.test.ts (endorsement, D-40); content/judgment.ts shown in About | Banned endorsement phrases; judgment reminder; model-generated labels Endorsement scan already covered app source, app.json and docs/. New: judgment reminder in About; Suggested markers locked by test; 0 screen files name the model or vendor. Store listing text is not in the repo (L-17); check it there at submission (L-11). |
-| L-10 App Store review notes | todo |  | [D-59: 2.0 finish line] Audience, sources, withheld outputs, no PHI, 1.4.1 and 1.4.2 |
+| L-10 App Store review notes | done | ops/release/APP-REVIEW-NOTES.md (notes text 3,162 of 4,000 characters; evidence table file:line) | [D-59: 2.0 finish line] Audience, sources, withheld outputs, no PHI, 1.4.1 and 1.4.2 Owner fills the reviewer sign-in (marked OWNER FILLS) and pastes the text in App Store Connect after C-19, GAS2-PROD-2, GAS2-SMTP-1, the C-08 device check and written ZDR. Follow-up L-10a. |
+| L-10a Sources for the three clinical library pages that list none (hemorrhage, pediatric, cardiac-labs) | todo |  | [D-59: 2.0 finish line] L-10 review (run 141): 9 of 663 library entries list no source; 6 are unit arithmetic, 3 are clinical. Add cited sources (book, edition, chapter) without changing wording; any wording change needs a Corrections row. |
 | L-11 Re-read the App Review Guidelines at submission | todo |  | [D-59: 2.0 finish line] |
 | L-12 TestFlight beta with residents and faculty | todo |  | [D-59: 2.0 finish line] D-17; needs EAS and Apple signing (GAS2-15) EAS done 6 Dec 2026 (D-42); needs the TestFlight build and testers |
 | L-13 Privacy label matches the code | blocked | ops/audits/2026-12-11-privacy-inventory.md | [D-59: 2.0 finish line] Inventory from the code done (email, user ID, AI usage record leave the phone; no analytics, ads, crash SDKs or push tokens). Blocked on GAS2-37: the current label is only visible in App Store Connect; the owner compares and updates it. |
