@@ -3480,3 +3480,48 @@ sources["lit-hristovska2017"] = {
   scope:
     "Sugammadex 2 mg/kg reversed moderate block (T2) about 10 min faster than neostigmine 0.05 mg/kg; 4 mg/kg reversed deep block (post-tetanic count 1–5) about 46 min faster than neostigmine 0.07 mg/kg; fewer adverse events (RR 0.60)",
 };
+
+// V-D52f7 (D-52): flumazenil and naloxone views in the drug checks.
+sources["lit-brogden1988"] = {
+  id: "lit-brogden1988",
+  title:
+    "Brogden RN, Goa KL. Flumazenil: a preliminary review of its benzodiazepine antagonist properties, intrinsic activity and therapeutic use. Drugs 1988;35(4):448–467. PMID 2839329",
+  version: "Drug review; abstract read 16 Dec 2026",
+  url: "https://doi.org/10.2165/00003495-198835040-00004",
+  checked: "2026-12-16",
+  scope:
+    "Elimination half-life about 1 h; a single IV dose of up to 1 mg usually attains and keeps the desired consciousness for about 2 h after general anesthesia or benzodiazepine sedation; high-dose intoxication needs repeat doses or an infusion",
+};
+
+sources["lit-sage1988"] = {
+  id: "lit-sage1988",
+  title:
+    "Sage DJ. Reversal of sedation with flumazenil in regional anaesthesia: a review. Eur J Anaesthesiol Suppl 1988;2:201–207. PMID 3137025",
+  version: "Review; abstract read 16 Dec 2026",
+  url: "https://pubmed.ncbi.nlm.nih.gov/3137025/",
+  checked: "2026-12-16",
+  scope:
+    "Anxiety after high-dose bolus flumazenil (0.1 mg/kg) was not seen when it was titrated to effect without exceeding 1.0 mg",
+};
+
+sources["lit-saari2024"] = {
+  id: "lit-saari2024",
+  title:
+    "Saari TI, Strang J, Dale O. Clinical pharmacokinetics and pharmacodynamics of naloxone. Clin Pharmacokinet 2024;63(4):397–422. PMID 38485851",
+  version: "Narrative review; abstract read 16 Dec 2026",
+  url: "https://doi.org/10.1007/s40262-024-01355-6",
+  checked: "2026-12-16",
+  scope:
+    "Naloxone is cleared rapidly (half-life 60–120 min); intramuscular absorption is faster than nasal, and IM naloxone acts longer than IV",
+};
+
+sources["lit-isoardi2024"] = {
+  id: "lit-isoardi2024",
+  title:
+    "Isoardi KZ, Harris K, Currey E, et al. Effectiveness of intramuscular naloxone 1,600 μg in addition to titrated intravenous naloxone 100 μg for opioid poisoning: a randomised controlled trial. Clin Toxicol (Phila) 2024;62(10):643–650. PMID 39235169",
+  version: "Randomised placebo-controlled trial, 136 patients; abstract read 16 Dec 2026",
+  url: "https://doi.org/10.1080/15563650.2024.2396447",
+  checked: "2026-12-16",
+  scope:
+    "Adding 1,600 μg IM to titrated IV naloxone cut recurrence of respiratory depression within 4 h from 72% to 41%; reversal at 10 min was similar",
+};

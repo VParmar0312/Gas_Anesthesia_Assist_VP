@@ -204,3 +204,26 @@ test("V-D52f2 (D-52): sugammadex dose follows the depth of block; v1 text kept v
   for (const id of ["barash9-ch21", "lit-abrishami2009", "lit-hristovska2017"])
     assert.ok(check.sources.includes(id), id);
 });
+
+test("V-D52f7 (D-52): metoclopramide, flumazenil and naloxone show a cited adopted view; v1 values unchanged", () => {
+  const follows = (name: string) =>
+    drugChecks
+      .find((c) => c.name === name)!
+      .textbook.find((t) => t.title.startsWith("Gas follows"));
+  assert.match(follows("Metoclopramide")!.body, /over 5 min/);
+  assert.match(follows("Flumazenil")!.body, /up to 1 mg/);
+  assert.match(follows("Naloxone")!.body, /60–120 min/);
+  for (const [name, ids] of [
+    ["Flumazenil", ["lit-brogden1988", "lit-sage1988"]],
+    ["Naloxone", ["lit-saari2024", "lit-isoardi2024"]],
+  ] as const) {
+    const check = drugChecks.find((c) => c.name === name)!;
+    for (const id of ids)
+      assert.ok(check.sources.includes(id), `${name}: ${id}`);
+    assert.deepEqual(check.corrections, {}, `${name}: no v1 value changed`);
+  }
+  assert.deepEqual(
+    drugChecks.find((c) => c.name === "Metoclopramide")!.corrections,
+    {},
+  );
+});

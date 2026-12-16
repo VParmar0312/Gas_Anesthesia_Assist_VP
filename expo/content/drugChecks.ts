@@ -1034,6 +1034,10 @@ drugChecks.push(
         title: "Cautions",
         body: "M&M: avoid with intestinal obstruction and pheochromocytoma (can provoke a hypertensive crisis) and in Parkinson disease; extrapyramidal reactions; tardive dyskinesia with prolonged use; reduce the dose in renal dysfunction.",
       },
+      {
+        title: "Gas follows: 10 mg, given slowly",
+        body: "For PONV, 10 mg is the usual dose; it is weaker than ondansetron or droperidol, and 25–50 mg doses that worked better with dexamethasone brought more extrapyramidal effects (Fifth PONV consensus, 2026). Inject IV doses over 5 min as M&M 7e ch 17 advises; no source read here supports v1's 2–3 min.",
+      },
     ],
     corrections: {},
     notVerified: [
@@ -1101,7 +1105,7 @@ drugChecks.push(
   {
     name: "Flumazenil",
     checkedOn: ON,
-    sources: rev,
+    sources: [...rev, "lit-brogden1988", "lit-sage1988"],
     textbook: [
       {
         title: "Dose",
@@ -1110,6 +1114,10 @@ drugChecks.push(
       {
         title: "Cautions",
         body: "M&M: rapid injection can cause anxiety in sedated patients and withdrawal in benzodiazepine-dependent patients; raises intracranial pressure in head injury with poor compliance; can provoke seizures after benzodiazepine dependence or with tricyclic overdose; does not change the MAC of inhaled agents.",
+      },
+      {
+        title: "Gas follows: titrate, usually 1 mg or less",
+        body: "After general anesthesia or benzodiazepine sedation, up to 1 mg IV usually restores and holds consciousness for about 2 hours, although flumazenil's half-life is about 1 hour (Brogden and Goa 1988); titrated doses not above 1 mg avoided the anxiety seen with large boluses (Sage 1988). Titrate 0.2 mg at a time (M&M 7e ch 17). The sources read give no basis for v1's 3–5 mg total; larger amounts belong to overdose care, where repeat doses or an infusion may be needed.",
       },
     ],
     corrections: {},
@@ -1122,7 +1130,7 @@ drugChecks.push(
   {
     name: "Naloxone",
     checkedOn: ON,
-    sources: rev,
+    sources: [...rev, "lit-saari2024", "lit-isoardi2024"],
     textbook: [
       {
         title: "Dose",
@@ -1131,6 +1139,10 @@ drugChecks.push(
       {
         title: "Cautions",
         body: "M&M: abrupt complete reversal can cause a sympathetic surge (tachycardia, ventricular irritability, hypertension, pulmonary edema) and acute withdrawal in opioid-dependent patients; can precipitate withdrawal in infants of opioid-exposed mothers; no meaningful effect on nitrous oxide or clonidine.",
+      },
+      {
+        title: "Gas follows: expect the effect to fade before a long-acting opioid's",
+        body: "Naloxone's half-life is 60–120 min because it is cleared quickly; intramuscular naloxone acts longer than IV (Saari 2024 review). In opioid poisoning, adding 1.6 mg IM to titrated IV naloxone cut recurrence of respiratory depression within 4 h from 72% to 41% (Isoardi 2024 trial). As M&M 7e ch 17 advises, titrate 40–80 mcg IV and, for longer-acting opioids, add IM naloxone or an infusion and keep watching.",
       },
     ],
     corrections: {},
