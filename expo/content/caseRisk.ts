@@ -323,7 +323,19 @@ export function caseToolExtras(
   return out;
 }
 
-/** BMI over a threshold, from an explicit "BMI 42" or from the case's weight and height. */
+/**
+ * S-030b: words that place the BMI at 40 kg/m² or more. Barash 9e ch 45, Table 45-1: morbid obesity (class III) is a
+ * BMI of 40 or more, super obesity 50 or more. Read only as "Yes" for a threshold under 40; a negated or doubted
+ * mention answers nothing ("not morbidly obese" says the BMI is under 40, not under 35), and so does a past one
+ * ("h/o morbid obesity, s/p sleeve": the BMI may now be under 35; stranger review run 141, F4).
+ */
+const MORBID_OBESITY =
+  /(?<!\b(?:h\/o|hx(?: of)?|history of|prior|previous(?:ly)?|former(?:ly)?|past)\s+)\b(?:morbid(?:ly)?[- ]obes(?:e|ity)|super[- ]?obes(?:e|ity)|class (?:iii|3) obesity)\b/gi;
+
+/**
+ * BMI over a threshold, from an explicit "BMI 42", from the case's weight and height, or (thresholds under 40) from
+ * the words for morbid obesity.
+ */
 function bmiOver(
   texts: string[],
   m: CaseMeasures,
@@ -343,6 +355,10 @@ function bmiOver(
       value: v > limit ? "Yes" : "No",
       evidence: `BMI ${v.toFixed(1)} from ${m.evidence.filter((e) => /kg|lb|cm|in\b|'|"/i.test(e)).join(", ")}`,
     };
+  }
+  if (limit < 40) {
+    const h = agree(hits(texts.join("\n"), MORBID_OBESITY));
+    if (h?.value === "Yes") return h;
   }
   return undefined;
 }

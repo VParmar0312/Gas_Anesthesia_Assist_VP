@@ -42,7 +42,12 @@ test("S-004: the row holds at most four tools, the setup's own first, and counts
   assert.equal(TOOL_ROW_MAX, 4);
   assert.equal(row.length, 4);
   assert.equal(more, rankedCaseTools(c).length - 4);
-  assert.ok(more >= 1);
+  // S-030a: lap chole no longer lists block-by-surgery, so this case ranks exactly four; a case that ranks more
+  // counts the rest.
+  const over = mk("0730 Lap appendectomy GA", full);
+  assert.equal(caseTools(over).row.length, 4);
+  assert.equal(caseTools(over).more, rankedCaseTools(over).length - 4);
+  assert.ok(caseTools(over).more >= 1);
   // Rank 1: the tools the matched setup lists in the catalog, in its order.
   const listed = (
     catalog.find((e) => e.id === "setup-lap-chole")!.related ?? []
@@ -358,6 +363,8 @@ test("S-030 (run 140): the third held-out set (24 cases, labelled before the cha
   console.log("Tool holdout, third 24", { hits, expected, shown });
   // Before the run 140 rule: 54 of 64 expected shown (84%), 54 of 70 shown expected (77%). After: 56/64 (88%) and
   // 56/62 (90.3%). Targets 80% and 90%.
+  // S-030a (setup lists reviewed against their Jaffe 6e sections): 56/64 (88%) and 56/60 (93.3%). The cesarean
+  // setup is left as it was (GAS2-S030-1), so the floors stand.
   assert.ok(
     hits / expected >= 0.8 && hits / expected >= 56 / 64,
     `${hits}/${expected}`,
@@ -386,4 +393,70 @@ test("S-030 (run 140): STOP-Bang joins the row on a sleep-apnea finding, not on 
       ).includes("stop-bang"),
       cue,
     );
+});
+
+const related = (id: string) =>
+  (catalog.find((e) => e.id === id)!.related ?? []).filter(
+    (r) => catalog.find((e) => e.id === r)?.kind === "tool",
+  );
+
+test("S-030a: setup tool lists follow their Jaffe 6e sections", () => {
+  // Jaffe 6e 7.7: lap chole and lap inguinal hernia name local wound infiltration and no nerve block.
+  assert.ok(!related("setup-lap-chole").includes("block-by-surgery"));
+  assert.ok(!related("setup-lap-inguinal-hernia").includes("block-by-surgery"));
+  // Jaffe 6e 7.7: lap appendectomy and lap bowel resection say to consider nerve blocks, TAP or epidural: kept.
+  for (const id of ["setup-lap-appendectomy", "setup-lap-bowel-resection"])
+    assert.ok(related(id).includes("block-by-surgery"), id);
+  // Jaffe 6e 7.11: the only infusion for thyroidectomy is esmolol for thyroid storm, which the drip builder lacks.
+  assert.ok(!related("setup-thyroidectomy").includes("drip"));
+  // Cesarean (Jaffe 6e 8.3: test dose, extension, spinal; no labor pump) is left as it was: swapping labor-epidural
+  // for neuraxial-dose would lower a held-out recall floor whose label follows labor-epidural. Owner question GAS2-S030-1.
+  // Jaffe 6e 7.7: bariatric tidal volume is set by ideal body weight, which the lung-protective tool computes: kept.
+  assert.ok(related("setup-lap-bariatric").includes("lung-protective"));
+});
+
+test("S-030a: a child's case does not show the adult risk scores a setup lists", () => {
+  assert.ok(related("setup-lap-appendectomy").includes("apfel"));
+  const child = rankedCaseTools(
+    mk("0730 Lap appendectomy GA", "9 yo M, 30 kg."),
+  );
+  for (const id of ["apfel", "stop-bang", "rcri"])
+    assert.ok(!child.some((t) => t.id === id), id);
+  assert.ok(child.some((t) => t.id === "pediatric-setup"));
+  assert.ok(
+    rankedCaseTools(mk("0730 Lap appendectomy GA", "30 yo M, 70 kg.")).some(
+      (t) => t.id === "apfel",
+    ),
+  );
+});
+
+test("S-030b: morbid obesity in the plan answers the STOP-Bang BMI item; known OSA alone does not bring the screen", () => {
+  const bmi = (plan: string) =>
+    caseRiskScores(mk("0730 Laparoscopic hernia repair GA", plan)).find(
+      (s) => s.toolId === "stop-bang",
+    )?.answers.bmi?.value;
+  // Barash 9e ch 45, Table 45-1: morbid obesity (class III) is a BMI of 40 or more.
+  assert.equal(bmi("55 yo F. Morbidly obese."), "Yes");
+  assert.equal(bmi("55 yo F. Morbid obesity, on metformin."), "Yes");
+  assert.equal(bmi("55 yo F. Super obese."), "Yes");
+  assert.ok(
+    ids(
+      mk("0730 Laparoscopic hernia repair GA", "55 yo F. Morbidly obese."),
+    ).includes("stop-bang"),
+  );
+  // Under 40 is not under 35: a negated or doubted mention answers nothing. A stated BMI or weight and height win.
+  assert.equal(bmi("55 yo F. Not morbidly obese."), undefined);
+  assert.equal(bmi("55 yo F. Possible morbid obesity."), undefined);
+  assert.equal(bmi("55 yo F. Morbidly obese, BMI 33."), "No");
+  // Review F4 (run 141): a past history does not describe today's BMI.
+  assert.equal(bmi("55 yo F. h/o morbid obesity, s/p sleeve gastrectomy."), undefined);
+  assert.equal(bmi("55 yo F. History of morbid obesity."), undefined);
+  assert.equal(bmi("55 yo F. Previously morbidly obese."), undefined);
+  // STOP-Bang screens for undiagnosed OSA (Chung 2008: patients without diagnosed OSA; Chung 2012: unrecognized
+  // OSA). Known OSA alone leaves it out of the row; the score stays in the risk section when age or sex fill it.
+  assert.ok(
+    !ids(
+      mk("0730 Laparoscopic hernia repair GA", "55 yo F. OSA on CPAP."),
+    ).includes("stop-bang"),
+  );
 });

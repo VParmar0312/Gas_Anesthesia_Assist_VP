@@ -50,7 +50,7 @@ const EXPECTED: Record<string, string> = {
   drugs: "e36c7a7933e4a7eb",
   drugDetails: "83ad42c39cfbcd70",
   cheatSheets: "284eb4c2631b63d0",
-  caseSetups: "45e989b069a95f1b",
+  caseSetups: "e3592f6c29230bd0",
   checklists: "5cc6821f2512925e",
   blocks: "59caf8211dbe5618",
   blockDetails: "441cd316c33cd663",

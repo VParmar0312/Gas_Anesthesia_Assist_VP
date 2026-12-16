@@ -43,7 +43,7 @@ export const caseSetupIndex: CaseSetupSummary[] = [
       "Pneumoperitoneum, reverse Trendelenburg, PONV prophylaxis; usually same-day discharge.",
     jaffeSection: "7.7",
     sources: ["jaffe6-7.7"],
-    related: ["apfel", "block-by-surgery", "block-tap"],
+    related: ["apfel", "block-tap"],
   },
   {
     id: "setup-lap-appendectomy",
@@ -95,7 +95,7 @@ export const caseSetupIndex: CaseSetupSummary[] = [
       "Healthy outpatients; avoid coughing at emergence; home after 1–2 h.",
     jaffeSection: "7.7",
     sources: ["jaffe6-7.7"],
-    related: ["setup-lap-chole", "block-tap", "block-by-surgery"],
+    related: ["setup-lap-chole", "block-tap"],
   },
   {
     id: "setup-lap-splenectomy",
@@ -194,7 +194,7 @@ export const caseSetupIndex: CaseSetupSummary[] = [
       "Euthyroid first; nerve-monitoring tube and no relaxant after intubation; watch for hematoma, nerve palsy and hypocalcemia.",
     jaffeSection: "7.11",
     sources: ["jaffe6-7.11"],
-    related: ["mh", "failed-airway", "drip"],
+    related: ["mh", "failed-airway"],
   },
   {
     id: "setup-thyroglossal-cyst",

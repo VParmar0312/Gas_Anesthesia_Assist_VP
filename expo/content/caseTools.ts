@@ -59,6 +59,9 @@ const SHORT: Record<string, string> = {
 
 const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`;
 
+/** Risk scores derived in adults (content/caseRisk.ts ADULT_MONTHS); never offered on a child's case. */
+const ADULT_SCORES = new Set(["apfel", "stop-bang", "rcri"]);
+
 /** Anesthesia types that put local anesthetic near a nerve or the neuraxis (rank 4). */
 const USES_LOCAL = /spinal|epidural|nerve block/i;
 
@@ -128,8 +131,13 @@ export function rankedCaseTools(c: GasCase): CaseTool[] {
   const scores = caseRiskScores(c);
   const links = caseToolLinks(m);
   const out: CaseTool[] = [];
+  const child = m.ageMonths !== undefined && m.ageMonths < 18 * 12;
   const add = (id: string, reason: ToolReason, pathname?: string) => {
     if (out.some((t) => t.id === id)) return;
+    // S-030a: a setup written for adults lists Apfel for every case, but the score was derived in adults and the
+    // tool's own scope sends children to POVOC (Fifth PONV consensus, Gan et al., Anesth Analg 2026). STOP-Bang and
+    // RCRI were derived in adults too; content/caseRisk.ts already leaves all three off a child's risk section.
+    if (child && ADULT_SCORES.has(id)) return;
     const def = toolDefinitions.find((t) => t.id === id);
     const entry = catalog.find((e) => e.id === id);
     const link = links.find((l) => l.toolId === id);
