@@ -3734,3 +3734,25 @@ sources["lit-fuchsbuder2023"] = {
   scope:
     "Quantitative monitoring at the adductor pollicis to exclude residual paralysis; sugammadex for deep, moderate and shallow aminosteroid block; neostigmine only after spontaneous recovery to a train-of-four ratio above 0.2, with monitoring until the ratio exceeds 0.9",
 };
+
+sources["lit-bruder2015"] = {
+  id: "lit-bruder2015",
+  title:
+    "Bruder EA, Ball IM, Ridi S, Pickett W, Hohl C. Single induction dose of etomidate versus other induction agents for endotracheal intubation in critically ill patients. Cochrane Database Syst Rev 2015;1:CD010225. PMID 25568981",
+  version: "Cochrane systematic review, 8 randomized trials; abstract read 16 Dec 2026",
+  url: "https://doi.org/10.1002/14651858.CD010225.pub2",
+  checked: "2026-12-16",
+  scope:
+    "One induction dose of etomidate in critically ill patients: positive ACTH stimulation test more likely, odds ratio 19.98 at 4–6 h and 2.37 after 12 h; mortality odds ratio 1.17 (95% CI 0.86–1.60); SOFA score up by 0.70",
+};
+
+sources["lit-cherfan2012"] = {
+  id: "lit-cherfan2012",
+  title:
+    "Cherfan AJ, Arabi YM, Al-Dorzi HM, Kenny LP. Advantages and disadvantages of etomidate use for intubation of patients with sepsis. Pharmacotherapy 2012;32(5):475–482. PMID 22488264",
+  version: "Review; abstract read 16 Dec 2026",
+  url: "https://doi.org/10.1002/j.1875-9114.2012.01027.x",
+  checked: "2026-12-16",
+  scope:
+    "Etomidate suppresses adrenal steroidogenesis through 11-beta-hydroxylase inhibition, lasting up to 72 hours after a single dose; its clinical impact in sepsis is uncertain",
+};

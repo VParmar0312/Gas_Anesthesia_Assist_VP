@@ -69,7 +69,7 @@ export const drugChecks: DrugCheck[] = [
   {
     name: "Etomidate",
     checkedOn: ON,
-    sources: ch9,
+    sources: [...ch9, "lit-bruder2015", "lit-cherfan2012"],
     textbook: [
       {
         title: "Dose",
@@ -78,6 +78,10 @@ export const drugChecks: DrugCheck[] = [
       {
         title: "Adrenal suppression",
         body: "Inhibits adrenal 11-β-hydroxylase (CYP11B1) and CYP11B2; one induction dose suppresses cortisol synthesis transiently (M&M, Barash). ICU sedation infusions produced adrenal suppression and higher mortality in critically ill, especially septic, patients (M&M); most clinicians avoid repeat doses and infusions (Barash).",
+      },
+      {
+        title: "Gas follows: one dose can suppress cortisol for 12 h or more",
+        body: "In a Cochrane review of randomized trials in critically ill adults (Bruder 2015), one induction dose was linked to a failed ACTH stimulation test, most strongly at 4–6 h (odds ratio about 20) and still after 12 h (odds ratio 2.4); a review gives up to 72 h (Cherfan 2012). M&M and Barash call it transient; the app's earlier figure of about 8 h is too short. No clear effect on mortality was found.",
       },
       {
         title: "Other effects",
@@ -91,7 +95,6 @@ export const drugChecks: DrugCheck[] = [
     notVerified: [
       "Pediatric dose",
       "Onset 15–45 s and duration 3–12 min",
-      "Adrenal suppression lasting about 8 h",
     ],
   },
   {

@@ -379,3 +379,16 @@ test("V-D52f2 (D-52): neostigmine ceiling and vecuronium duration show a cited a
   assert.equal(drug("Neostigmine").dose, "0.03–0.07 mg/kg IV (always with anticholinergic)");
   assert.equal(drug("Vecuronium").duration, "25–40 min");
 });
+
+test("V-D52f1 (D-52): etomidate adrenal suppression shows a cited adopted view; v1 note unchanged", async () => {
+  const check = drugChecks.find((c) => c.name === "Etomidate")!;
+  const follows = check.textbook.find((t) => t.title.startsWith("Gas follows"))!;
+  assert.match(follows.title, /12 h or more/);
+  assert.match(follows.body, /4–6 h/);
+  assert.match(follows.body, /up to 72 h/);
+  for (const id of ["lit-bruder2015", "lit-cherfan2012"]) assert.ok(check.sources.includes(id), id);
+  assert.ok(!check.notVerified.some((n) => /Adrenal/.test(n)));
+  assert.deepEqual(Object.keys(check.corrections), ["interactions"]);
+  const { allDrugs } = await import("../content/appstore/drugs.v1");
+  assert.match(allDrugs.find((d) => d.name === "Etomidate")!.notes!, /transient adrenal suppression \(~8h\)/);
+});
