@@ -1069,7 +1069,7 @@ drugChecks.push(
   {
     name: "Sevoflurane",
     checkedOn: ON,
-    sources: [...inh, "barash9-ch18"],
+    sources: [...inh, "barash9-ch18", "label-sevoflurane"],
     textbook: [
       {
         title: "Properties",
@@ -1083,17 +1083,28 @@ drugChecks.push(
         title: "Gas follows: low flows are safe for the kidneys",
         body: "Barash 9e ch 18: compound A is a dose-dependent nephrotoxin in rats, but randomized and prospective studies found no renal harm from low-flow (0.5–1 L/min) or closed-circuit sevoflurane, including long cases in patients with kidney disease, and most countries set no fresh gas flow limit; low flows also cut atmospheric pollution. Calcium hydroxide absorbents form no compound A. The real absorbent hazard is drying out: desiccated absorbent can form carbon monoxide and, with sevoflurane, enough heat to cause fires. M&M's note that some advise at least 2 L/min for long cases is the more cautious view, and the US product label sets its own fresh gas flow conditions.",
       },
+      {
+        title: "Gas follows: the label's MAC is a table, not one number",
+        body: "FDA label, Table 9: MAC in oxygen is 3.3% at 0–1 month, 3.0% at 1 to under 6 months, 2.8% at 6 months to under 3 years, 2.5% at 3–12 years, then 2.6% at 25, 2.1% at 40, 1.7% at 60 and 1.4% at 80 years; in 65% nitrous oxide the adult figures fall to 1.4%, 1.1%, 0.9% and 0.7%. MAC in premature infants has not been determined. Fifty per cent nitrous oxide cuts the requirement by about half in adults but only about a quarter in children, so a child on a nitrous mixture still needs more agent than the adult rule of thumb suggests. M&M 7e ch 8's single adult figure of 2.0% sits between the label's 25-year and 40-year values; this page's pediatric line now carries the label's bands in place of the single neonatal figure of 3.2% it showed before.",
+      },
+      {
+        title: "Gas follows: the label's compound A rule starts at 2 L/min, not 1",
+        body: "FDA label: sevoflurane given for more than 2 MAC-hours at fresh gas flows below 2 L/min may be associated with proteinuria and glycosuria; exposure should not exceed 2 MAC-hours at flows of 1 to under 2 L/min; and flows under 1 L/min are not recommended. This page's note put the threshold at under 1 L/min, which is one step lower than the label asks for, so it now states the label's rule. Barash's evidence that low flows do no renal harm stands beside it as the literature's view; the label is what a US vaporizer is licensed against.",
+      },
     ],
-    corrections: {},
-    notVerified: [
-      "Pediatric MAC values",
-      "Compound A flow threshold “<1 L/min” (M&M: some advise at least 2 L/min for long cases)",
-    ],
+    corrections: {
+      pediatricDose:
+        "MAC in oxygen by age (label Table 9): 3.3% at 0–1 month, 3.0% at 1 to <6 months, 2.8% at 6 months to <3 years, 2.5% at 3–12 years; premature infants not determined. Good for mask induction",
+      notes:
+        "Non-pungent — ideal for inhalational induction. Compound A with soda lime: the label asks that exposure not exceed 2 MAC-hours at fresh gas flows of 1 to <2 L/min, and does not recommend flows <1 L/min. Blood:gas coefficient 0.65 (relatively fast). MAC-awake: 0.6%.",
+    },
+    doseSources: ["label-sevoflurane", "mm7-ch8"],
+    notVerified: ["Emergence 8–15 min"],
   },
   {
     name: "Desflurane",
     checkedOn: ON,
-    sources: inh,
+    sources: [...inh, "label-desflurane"],
     textbook: [
       {
         title: "Properties",
@@ -1103,17 +1114,29 @@ drugChecks.push(
         title: "Effects and cautions",
         body: "Rapid increases in concentration cause transient rises in heart rate, blood pressure and catecholamines. Pungent: salivation, breath-holding, coughing and laryngospasm make it a poor choice for inhalation induction. Degraded by desiccated CO2 absorbent more than other agents into carbon monoxide; the most ozone-depleting inhaled agent. Contraindicated with severe hypovolemia, malignant hyperthermia susceptibility and intracranial hypertension; epinephrine up to 4.5 mcg/kg is safe (M&M).",
       },
+      {
+        title: "Gas follows: the label forbids desflurane for induction in a child",
+        body: "FDA label: induction of anesthesia in pediatric patients is a contraindication, alongside malignant hyperthermia susceptibility, known sensitivity to halogenated agents, any case where general anesthesia itself is contraindicated, and unexplained moderate to severe hepatic dysfunction after a halogenated agent. This page named malignant hyperthermia and airway irritability but gave the pediatric point only as advice under the pediatric heading, so it now carries the label's list. The label does not contraindicate desflurane in raised intracranial pressure, as this page once did and as M&M 7e ch 8 implies: it asks for 0.8 MAC or less with a barbiturate induction and hyperventilation until decompression, which is a dose limit rather than a bar.",
+      },
+      {
+        title: "Gas follows: maintenance is 2.5–8.5% in an adult, 5.2–10% in a child",
+        body: "FDA label: surgical levels of anesthesia are held with 2.5–8.5% in adults and 5.2–10% in children, with or without nitrous oxide; after an intravenous induction desflurane can be started at about 0.5–1 MAC. The single range of 4–9% this page carried before was narrower at the bottom and higher at the top than the label's adult range, and gave a resident no pediatric figure at all. M&M 7e ch 8's MAC of 6.0% matches the label's 45-year value. MAC by age (label Table 1): 9.2% at 2 weeks, 9.4% at 10 weeks, 10.0% at 9 months, 9.1% at 2 years, 8.6% at 4 years, 8.1% at 7 years, 7.3% at 25, 6.0% at 45 and 5.2% at 70 years.",
+      },
     ],
-    corrections: {},
-    notVerified: [
-      "Emergence 5–10 min",
-      "Maintenance 4–9%",
-    ],
+    corrections: {
+      dose: "MAC: 6.0% (45 years; label Table 1 gives 7.3% at 25 and 5.2% at 70); Maintenance: 2.5–8.5% (adult), 5.2–10% (child)",
+      contraindications:
+        "Induction of anesthesia in pediatric patients, MH susceptibility, known sensitivity to halogenated agents, any case where general anesthesia is contraindicated, unexplained moderate to severe hepatic dysfunction after a halogenated agent",
+      pediatricDose:
+        "Not for pediatric induction (a label contraindication); maintenance after another induction agent: 5.2–10%",
+    },
+    doseSources: ["label-desflurane", "mm7-ch8"],
+    notVerified: ["Emergence 5–10 min"],
   },
   {
     name: "Isoflurane",
     checkedOn: ON,
-    sources: inh,
+    sources: [...inh, "label-isoflurane"],
     textbook: [
       {
         title: "Properties",
@@ -1123,12 +1146,24 @@ drugChecks.push(
         title: "Effects and cautions",
         body: "Minimal LV depression; output kept by a rise in heart rate; lowers vascular resistance; coronary dilation once raised concern about coronary steal, a concern now largely set aside. Good bronchodilator; above 1 MAC raises cerebral blood flow and intracranial pressure (reversed by hyperventilation); electrically silent EEG at 2 MAC; relaxes skeletal muscle and potentiates nondepolarizers; can trigger malignant hyperthermia; epinephrine up to 4.5 mcg/kg is safe (M&M).",
       },
+      {
+        title: "Gas follows: infant MAC peaks at 1.87%, not 1.6%",
+        body: "FDA label, Table 1: MAC in 100% oxygen is 1.28% in a preterm neonate under 32 weeks, 1.41% at 32–37 weeks, 1.60% at 0–1 month, 1.87% at 1–6 months, 1.80% at 6–12 months, 1.60% at 1–5 years, 1.45% at 6–10 years, 1.38% at 11–18 years, 1.28% at 19–30, 1.15% at 31–55 and 1.05% at 55–83 years. Isoflurane is the one volatile whose MAC does not simply fall with age from birth: it rises through the first half-year and only then declines, so the single figure of 1.6% this page carried for all infants understated the 1–6-month peak by about a sixth. M&M 7e ch 8 gives 1.2% for the adult, a rounding of the label's 1.15%. In 70% nitrous oxide the adult values are 0.56%, 0.50% and 0.37% for the same three adult bands.",
+      },
+      {
+        title: "Gas follows: the label asks for more isoflurane than this page did",
+        body: "FDA label: surgical levels are held with 1–2.5% isoflurane alongside nitrous oxide, with a further 0.5–1% needed when oxygen is the only carrier gas, so 1.5–3.5% on oxygen alone; inspired 1.5–3% usually reaches surgical anesthesia in 7–10 min, at the cost of coughing, breath holding, laryngospasm and bronchospasm. The 0.5–2% this page carried before was lower at both ends. The label's contraindications are a case where general anesthesia itself is contraindicated, known sensitivity to halogenated agents, malignant hyperthermia susceptibility, and confirmed hepatitis or unexplained moderate to severe hepatic dysfunction after a halogenated inhalational anesthetic; coronary steal, which this page listed, is not among them, and M&M 7e ch 8 calls that concern largely set aside.",
+      },
     ],
-    corrections: {},
-    notVerified: [
-      "Infant MAC 1.6%",
-      "Emergence 10–20 min",
-    ],
+    corrections: {
+      dose: "MAC: 1.15% (31–55 years; label Table 1 gives 1.28% at 19–30 and 1.05% at 55–83); Maintenance: 1–2.5% with nitrous oxide, 1.5–3.5% on oxygen alone",
+      pediatricDose:
+        "MAC in oxygen by age (label Table 1): 1.60% at 0–1 month, 1.87% at 1–6 months, 1.80% at 6–12 months, 1.60% at 1–5 years, 1.45% at 6–10 years, 1.38% at 11–18 years; pungent — rarely used for induction",
+      contraindications:
+        "MH susceptibility, known sensitivity to halogenated agents, any case where general anesthesia is contraindicated, confirmed hepatitis or unexplained moderate to severe hepatic dysfunction after a halogenated inhalational anesthetic",
+    },
+    doseSources: ["label-isoflurane", "mm7-ch8"],
+    notVerified: ["Emergence 10–20 min"],
   },
   {
     name: "Nitrous Oxide",
@@ -1142,6 +1177,10 @@ drugChecks.push(
       {
         title: "Cautions",
         body: "35 times more soluble than nitrogen in blood, so it enters air spaces faster than nitrogen leaves: hazardous with air embolism, pneumothorax, bowel obstruction with distension, intracranial air, lung cysts, intraocular gas bubbles and tympanic graft surgery; it also enters tube cuffs. Oxidizes vitamin B12, inhibiting methionine synthetase and thymidylate synthetase; prolonged exposure can cause megaloblastic anemia and neuropathy; often avoided in pregnancy before the third trimester; an ozone-depleting greenhouse gas (M&M).",
+      },
+      {
+        title: "Gas follows: there is no clinical US label to check this page against",
+        body: "A DailyMed search for nitrous oxide, made when this page was checked, returned only compressed-gas container labels from welding and medical gas suppliers. They carry the USP name, the UN number, the prescription-only statement, handling and fire warnings and a California reproductive-harm notice; they give no MAC, no concentration, no contraindication and no clinical section of any kind. Nitrous oxide is the one agent of the four whose figures rest on M&M 7e ch 8 alone, not on a label. The three other volatiles each have a current FDA label, and their pages now carry it.",
       },
     ],
     corrections: {},

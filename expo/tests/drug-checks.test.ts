@@ -120,6 +120,9 @@ test("only the contradicted v1 values change; the v1 file stays verbatim as hist
     "Amiodarone",
     "Adenosine",
     "Atropine",
+    "Sevoflurane",
+    "Desflurane",
+    "Isoflurane",
     "Droperidol",
     "Flumazenil",
     "Naloxone",
@@ -341,7 +344,8 @@ test("V-D52f6 (D-52): sevoflurane shows Barash 9e ch 18 on compound A and low fl
   assert.match(follows.body, /Barash 9e ch 18/);
   assert.match(follows.body, /0\.5–1 L\/min/);
   assert.ok(check.sources.includes("barash9-ch18"));
-  assert.deepEqual(check.corrections, {});
+  // V-D52u (run 144) corrected the pediatric MAC line and the compound A flow rule from the FDA label.
+  assert.deepEqual(Object.keys(check.corrections).sort(), ["notes", "pediatricDose"]);
   const { allDrugs } = await import("../content/appstore/drugs.v1");
   assert.match(allDrugs.find((d) => d.name === "Sevoflurane")!.notes, /Compound A with soda lime at very low flows \(<1 L\/min\)/);
 });
@@ -696,5 +700,62 @@ test("V-D52u (run 144, antiemetics): the labels are stricter than the chapters, 
     const c = drugChecks.find((x) => x.name === name)!;
     assert.ok(sources[id], `${id} registered`);
     assert.ok(c.sources.includes(id) && c.doseSources!.includes(id), `${name}: ${id}`);
+  }
+});
+
+test("V-D52u (run 144, volatiles): MAC is a table by age, and the labels change four v1 values", () => {
+  const check = (name: string) => drugChecks.find((c) => c.name === name)!;
+  const section = (name: string, part: string) =>
+    check(name).textbook.find((t) => t.title.startsWith("Gas follows") && t.title.includes(part))!;
+
+  // Sevoflurane: the label's age bands replace v1's single neonatal figure, and the compound A rule moves to 2 L/min.
+  const sevo = check("Sevoflurane");
+  assert.match(sevo.corrections.pediatricDose!, /3\.3% at 0–1 month/);
+  assert.match(sevo.corrections.pediatricDose!, /2\.5% at 3–12 years/);
+  assert.doesNotMatch(sevo.corrections.pediatricDose!, /3\.2%/);
+  assert.match(sevo.corrections.notes!, /not exceed 2 MAC-hours at fresh gas flows of 1 to <2 L\/min/);
+  assert.doesNotMatch(sevo.corrections.notes!, /very low flows \(<1 L\/min\)/);
+  assert.match(section("Sevoflurane", "MAC is a table").body, /2\.1% at 40/);
+  assert.match(section("Sevoflurane", "2 L\/min, not 1").body, /flows under 1 L\/min are not recommended/);
+  // The two v1 statements the label settled stop being listed as unverified.
+  assert.deepEqual(sevo.notVerified, ["Emergence 8–15 min"]);
+
+  // Desflurane: the pediatric induction contraindication, and the adult and pediatric maintenance ranges.
+  const des = check("Desflurane");
+  assert.match(des.corrections.contraindications!, /^Induction of anesthesia in pediatric patients/);
+  assert.match(des.corrections.dose!, /2\.5–8\.5% \(adult\), 5\.2–10% \(child\)/);
+  assert.doesNotMatch(des.corrections.dose!, /4–9%/);
+  assert.match(des.corrections.pediatricDose!, /a label contraindication/);
+  assert.match(section("Desflurane", "forbids desflurane for induction in a child").body, /0\.8 MAC or less/);
+  assert.deepEqual(des.notVerified, ["Emergence 5–10 min"]);
+
+  // Isoflurane: infant MAC peaks at 1.87% in the label's table, where v1 gave 1.6% for all infants.
+  const iso = check("Isoflurane");
+  assert.match(iso.corrections.pediatricDose!, /1\.87% at 1–6 months/);
+  assert.match(iso.corrections.dose!, /1–2\.5% with nitrous oxide, 1\.5–3\.5% on oxygen alone/);
+  assert.doesNotMatch(iso.corrections.contraindications!, /coronary steal/i);
+  assert.match(section("Isoflurane", "1.87%").body, /1\.28% in a preterm neonate under 32 weeks/);
+  assert.deepEqual(iso.notVerified, ["Emergence 10–20 min"]);
+
+  // Nitrous oxide has no clinical US label, so nothing on its page changed.
+  const n2o = check("Nitrous Oxide");
+  assert.deepEqual(n2o.corrections, {});
+  assert.match(section("Nitrous Oxide", "no clinical US label").body, /compressed-gas container labels/);
+  assert.ok(!n2o.sources.some((s) => s.startsWith("label-")), "nitrous oxide cites no label");
+
+  for (const [name, id] of [
+    ["Sevoflurane", "label-sevoflurane"],
+    ["Desflurane", "label-desflurane"],
+    ["Isoflurane", "label-isoflurane"],
+  ] as const) {
+    const c = check(name);
+    assert.ok(sources[id], `${id} registered`);
+    assert.ok(c.sources.includes(id) && c.doseSources!.includes(id), `${name}: ${id}`);
+    // The v1 file keeps its own text (D-12); only the rendered drug carries the correction.
+    assert.notDeepEqual(
+      checkedDrugs.find((d) => d.name === name)!.pediatricDose,
+      allDrugs.find((d) => d.name === name)!.pediatricDose,
+      `${name}: the rendered page differs from the v1 file`,
+    );
   }
 });

@@ -4261,3 +4261,36 @@ sources["label-naloxone"] = {
     "Known or suspected opioid overdose in adults: 0.4-2 mg IV, repeated every 2-3 min; question the diagnosis after 10 mg. Postoperative opioid depression in adults: increments of 0.1-0.2 mg IV every 2-3 min, titrated to adequate ventilation without pain; repeat doses may be needed every 1-2 h. Children, overdose: 0.01 mg/kg IV first, then 0.1 mg/kg if that does not improve the child. Children, postoperative depression: increments of 0.005-0.01 mg IV every 2-3 min. Neonates, opioid-induced depression: 0.01 mg/kg IV, IM or SC, repeated as for adult postoperative depression. Neonatal plasma half-life 3.1 +/- 0.5 h; adult serum half-life 30-81 min. Naloxone given to the mother shortly before delivery lasts only the first 2 h of neonatal life, and has no apparent benefit in a newly born infant whose asphyxia is not opioid-related",
   short: "FDA label (naloxone)",
 };
+
+sources["label-sevoflurane"] = {
+  id: "label-sevoflurane",
+  title: "Baxter \u2022 Sevoflurane, USP, Volatile Liquid for Inhalation (DailyMed)",
+  version: "SPL published 23 Feb 2026; Warnings, Dosage and Administration and Table 9; read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=22700993-851a-48aa-941e-1d2b6b04081f",
+  checked: "2026-12-16",
+  scope:
+    "MAC in oxygen by age (Table 9): 0-1 month 3.3%, 1 to under 6 months 3.0%, 6 months to under 3 years 2.8%, 3-12 years 2.5%, 25 years 2.6%, 40 years 2.1%, 60 years 1.7%, 80 years 1.4%; in 65% nitrous oxide the adult values fall to 1.4% at 25, 1.1% at 40, 0.9% at 60 and 0.7% at 80, and 50% nitrous oxide cuts the requirement by about half in adults and about a quarter in children. MAC in premature infants has not been determined. Surgical anesthesia is usually held with 0.5-3%. Compound A: sevoflurane given for more than 2 MAC-hours at fresh gas flows under 2 L/min may be associated with proteinuria and glycosuria, exposure should not exceed 2 MAC-hours at flows of 1 to under 2 L/min, and flows under 1 L/min are not recommended. Contraindicated in known or suspected genetic susceptibility to malignant hyperthermia",
+  short: "FDA label (sevoflurane)",
+};
+
+sources["label-isoflurane"] = {
+  id: "label-isoflurane",
+  title: "Baxter \u2022 FORANE (isoflurane, USP) (DailyMed)",
+  version: "SPL published 19 Feb 2026; Dosage and Administration, Table 1 and Contraindications; read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3d30eb8d-a62e-475f-926b-78ba63bee9c8",
+  checked: "2026-12-16",
+  scope:
+    "MAC in 100% oxygen by age (Table 1): preterm under 32 weeks 1.28%, preterm 32-37 weeks 1.41%, 0-1 month 1.60%, 1-6 months 1.87%, 6-12 months 1.80%, 1-5 years 1.60%, 6-10 years 1.45%, 11-18 years 1.38%, 19-30 years 1.28%, 31-55 years 1.15%, 55-83 years 1.05%; in 70% nitrous oxide 0.56% at 19-30, 0.50% at 31-55 and 0.37% at 55-83. Inspired 1.5-3% usually gives surgical anesthesia in 7-10 min, but induction may cause coughing, breath holding, laryngospasm and bronchospasm. Surgical levels are held with 1-2.5% alongside nitrous oxide, or a further 0.5-1% with oxygen alone. Contraindicated where general anesthesia is contraindicated, in known sensitivity to halogenated agents, in known or suspected genetic susceptibility to malignant hyperthermia, and after confirmed hepatitis or unexplained moderate to severe hepatic dysfunction following a halogenated inhalational anesthetic. Coronary steal is not among the label's contraindications",
+  short: "FDA label (isoflurane)",
+};
+
+sources["label-desflurane"] = {
+  id: "label-desflurane",
+  title: "Baxter \u2022 SUPRANE (desflurane, USP) (DailyMed)",
+  version: "SPL published 3 Dec 2026; Dosage and Administration, Table 1 and Contraindications; read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3fe3d468-d283-4dd0-a1a7-29291a9b2d0b",
+  checked: "2026-12-16",
+  scope:
+    "MAC in 100% oxygen by age (Table 1): 2 weeks 9.2%, 10 weeks 9.4%, 9 months 10.0%, 2 years 9.1%, 4 years 8.6%, 7 years 8.1%, 25 years 7.3%, 45 years 6.0%, 70 years 5.2%; in 60% nitrous oxide 7.5% at 9 months, 6.4% at 3 years, 4.0% at 25, 2.8% at 45 and 1.7% at 70. Surgical levels are held with 2.5-8.5% in adults and 5.2-10% in children, with or without nitrous oxide; after an intravenous induction it can be started at about 0.5-1 MAC. Over 1 MAC it may raise the heart rate, so a rising rate is not a reliable sign of light anesthesia. With a space-occupying intracranial lesion it should be given at 0.8 MAC or less with a barbiturate induction and hyperventilation. Contraindicated for induction of anesthesia in pediatric patients, in known or suspected genetic susceptibility to malignant hyperthermia, where general anesthesia is contraindicated, in known sensitivity to halogenated agents, and after unexplained moderate to severe hepatic dysfunction following a halogenated agent",
+  short: "FDA label (desflurane)",
+};
