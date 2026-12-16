@@ -24,8 +24,20 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
   requirement; ondansetron; promethazine).
 - Rows V-D52v and V-D52w hold a subagent's read of the fentanyl, sufentanil and morphine labels, marked not verified in
   the main tree. Studio rules v2 propagated into studio-hq (the subagent decision D-85 was only in this repo's copy).
-- Catalog hash 6f7955b62ffa1ad2 -> efeca667ae699ebc across four commits, each with a JSON diff naming the pages.
-  1,637 -> 1,651 tests; 748 -> 754 rows done; review items 356-364.
+- V-D52u continued to 30 of 44 drugs: 964d090 volatiles (sevoflurane pediatric MAC bands and the real compound A rule;
+  desflurane contraindicated for pediatric induction; isoflurane infant MAC 1.87%, not 1.6%; nitrous oxide has no
+  clinical US label), 05acd66 sedatives (midazolam's milligram sedation ceiling and boxed warning; dexmedetomidine's
+  pediatric load; lorazepam's smaller-of-the-two rule and nothing under 18; ketamine's 4-6 mg/kg IM kept),
+  72d7989 vasoactives II (epinephrine 0.3 mg IM cap under 30 kg; vasopressin 0.01-0.07 and 0.03-0.1 units/min;
+  dobutamine's atrial fibrillation and hypovolemia demoted to cautions; milrinone hypersensitivity only and children
+  off-label; hydralazine's 20-40 mg usual dose; nitroglycerin's four added contraindications and tolerance;
+  metoprolol IV thresholds and off-label rate control). 30 Corrections rows across the three units.
+- 79776f1 E-03f, found while reading the dobutamine label: the de-identifier's date-of-birth cue matched any word
+  starting with "dob", so a pasted plan lost "dobutamine" (and "borne" for "born"). Library false positives 82 -> 60
+  spans, all 22 of the difference that one word; golden set unchanged (252/252, DOB 30/30, 0 false positives). The
+  generated server copy was regenerated, so case-build wants a redeploy: owner item GAS2-C23-3.
+- Catalog hash 6f7955b62ffa1ad2 -> ded59be51e7b6d6e across seven commits, each with a JSON diff naming the pages.
+  1,637 -> 1,655 tests; 748 -> 755 rows done; review items 356-375.
 
 ### Run 143 • 16 December 2026 UTC • Claude (research environment)
 - Owner approved the sugammadex values; asked for label, guideline and textbook values with a quiet citation (D-86).

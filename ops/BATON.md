@@ -15,13 +15,13 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Held by | Nobody: run 144 (Claude, 16 Dec 2026) ended; the next model picks up from main |
 | Updated | 2026-12-16 UTC, run 144 |
 | Branch | claude/awesome-einstein-imbnfy → main (fast-forward only) |
-| Last pushed commit | b33efe7 (V-D52u antiemetics, Corrections row commit named) plus this records commit |
+| Last pushed commit | 72d7989 (V-D52u vasoactives II) after 79776f1 (E-03f, the DOB cue) plus this records commit |
 | Last reviewed commit | 3eb1898 (read at run 143's pickup). Run 143's own commits (9a632e6 onward) and all of run 144's still want a fresh read |
-| Starting checks | 1,651 tests, exit 0 (tsc clean, eslint 0 warnings, content structure valid); export OK; 17 of 17 mock e2e; 17 journeys OK; 26 of 26 flows within budget; case-stage audit axe [] and 0 contrast failures; studio rules v2 in sync both ways |
-| Row in hand | None. V-D52u in progress: 15 of 44 drugs have a label source (opioids, relaxants, vasoactives, antiemetics). |
-| Next step | V-D52u next units, in this order: volatiles (sevoflurane label already extracted to the scratch labels folder), the rest of the vasoactives (epinephrine, vasopressin, dobutamine, milrinone, hydralazine, metoprolol IV, nitroglycerin), then the sedatives (ketamine, midazolam, dexmedetomidine, lorazepam) and the hemostatics. Then V-D52v and V-D52w, which must be re-read in the main tree (a subagent read them, so they are not a record). V-D52x waits on the attending (GAS2-VD52-3). 2.x rows stay off-limits (D-59). |
+| Starting checks | 1,655 tests, exit 0 (tsc clean, eslint 0 warnings, content structure valid); export OK; 17 of 17 mock e2e; 17 journeys OK; 26 of 26 flows within budget; case-stage audit axe [] and 0 contrast failures; studio rules v2 in sync both ways |
+| Row in hand | None. V-D52u in progress: 30 of 44 drugs have a label source (opioids, relaxants, vasoactives in two units, antiemetics, sedatives, volatiles). |
+| Next step | V-D52u next units, from the drugs whose check still has no `doseSources` (`npx tsx -e "…drugChecks.filter(c => !c.doseSources)"` lists them): the opioids fentanyl, sufentanil, morphine and methadone (V-D52v and V-D52w hold a subagent's read of the first three, which is a report, not a record, so re-read them in the main tree), then the hemostatics and electrolytes (idarucizumab, desmopressin, calcium chloride, magnesium sulfate, dantrolene) and the last antiemetics (dexamethasone, scopolamine patch). Sodium bicarbonate was read from its label in V-D52j but has no `doseSources` yet; pancuronium and nitrous oxide have no clinical US label and say so. V-D52x waits on the attending (GAS2-VD52-3). 2.x rows stay off-limits (D-59). |
 | Uncommitted intentions | None |
-| Owner items waiting | GAS2-VD52-3 (new: pre-arrest epinephrine in the high-spinal step), GAS2-K31-1 (four help-page hosts), GAS2-C23-2 (escalation cost), GAS2-S030-1 (four tool-row choices), GAS2-C06A-1, GAS2-ACGME-1, GAS2-SMTP-1, GAS2-PROD-2, GAS2-34 delete test, GAS_ALLOW_EVAL_TOKEN on gas-dev, written ZDR (D-67), C-19 policy publish, L-07b with a TestFlight build, S-002 iPhone check |
+| Owner items waiting | GAS2-C23-3 (new: redeploy case-build for the E-03f de-identifier fix), GAS2-VD52-3 (pre-arrest epinephrine in the high-spinal step), GAS2-K31-1 (four help-page hosts), GAS2-C23-2 (escalation cost), GAS2-S030-1 (four tool-row choices), GAS2-C06A-1, GAS2-ACGME-1, GAS2-SMTP-1, GAS2-PROD-2, GAS2-34 delete test, GAS_ALLOW_EVAL_TOKEN on gas-dev, written ZDR (D-67), C-19 policy publish, L-07b with a TestFlight build, S-002 iPhone check |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 
 ## Hand-over note
@@ -33,6 +33,10 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 - Run 144: FDA labels for the sweep are read with `curl` on `dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?drug_name=…`
   then `/spls/{setid}.xml`, stripped to text with a small stdlib script. Filter titles for INJECTION; some drugs have
   no current US label (pancuronium). Do not put a full date in library text: `eval:deid` pins the false-positive count.
+- Run 144: `expo/utils/deidentify.ts` is copied into `supabase/functions/_shared/` by `npm run gen:case-build`. Change
+  the app copy and test E-33c fails until it is regenerated, and the function wants a redeploy (GAS2-C23-3).
+- Run 144: the `eval:deid` false-positive pin is 60 spans, not 82 (E-03f removed 22). Read what a flagged span is
+  before accepting the pin: those 22 were the word "dobutamine", which a pasted plan was losing.
 - Run 135 (Claude) reviewed Codex's 74ae0d7 (docs only). S-006 rebuilt Today on `features/today/todayView.ts`.
   Repeat last stays on Today below search; templates moved to Log with press-and-hold. Keep the B-20d gate on
   "No case yet". CaseCard is now named by its visible text (S-043).

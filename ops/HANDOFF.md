@@ -289,12 +289,16 @@ line naming what is missing), V-D52d/V-D52o (MAC-BAR corrected to 1.5 x MAC for 
 printed range 0.5-5; sevoflurane MAC 2.0% kept), V-D52j and V-D52f3 (bicarbonate from the FDA label; the Drive copy of
 AHA Part 9 is a web print whose recommendation tables and figures carry no text, so the numbered bicarbonate
 recommendation is still listed as not verified), V-D52t (naloxone neonatal dose corrected: the label starts a neonate
-at 0.01 mg/kg, not 0.1), V-D52s (high-spinal atropine read again in Gaba 3e Event 91: v1 stands). In progress:
-V-D52u, the label sweep, 15 of 44 drugs done (opioids, relaxants, vasoactives, antiemetics); 4 Corrections rows this
-run (MAC-BAR, nitroglycerin range, naloxone pediatric line, droperidol ECG note). New rows: V-D52v, V-D52w (fentanyl,
-sufentanil and morphine label findings from a subagent, **not verified in the main tree**) and V-D52x (Gaba's
-epinephrine 10-100 mcg for profound bradycardia before arrest, needs an attending). New owner item: GAS2-VD52-3.
-Review items 356-364. 754/1021; 1,651 tests.
+at 0.01 mg/kg, not 0.1), V-D52s (high-spinal atropine read again in Gaba 3e Event 91: v1 stands) and
+E-03f (the de-identifier's date-of-birth cue matched any word starting with "dob", so a pasted plan lost "dobutamine";
+library false positives 82 -> 60 spans, golden set unchanged at 252/252). In progress: V-D52u, the label sweep, 30 of
+44 drugs done (opioids, relaxants, vasoactives in two units, antiemetics, sedatives, volatiles); 34 Corrections rows
+this run (MAC-BAR, nitroglycerin range, naloxone pediatric line, droperidol ECG note, 8 volatile fields, 11 sedative
+fields, 11 vasoactive fields). New rows: V-D52v, V-D52w (fentanyl,
+sufentanil and morphine label findings from a subagent, **not verified in the main tree**), V-D52x (Gaba's
+epinephrine 10-100 mcg for profound bradycardia before arrest, needs an attending) and E-03f. New owner items:
+GAS2-VD52-3, GAS2-C23-3 (the case-build function needs one more deploy for the de-identifier fix).
+Review items 356-375. 755/1022; 1,655 tests.
 
 ## 3. Starting checks (expected 2026-12-16, end of run 144)
 
@@ -303,7 +307,7 @@ Review items 356-364. 754/1021; 1,651 tests.
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1651/1651 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1655/1655 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 17 of 17 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 node ../scripts/surface-budget.js dist   # exit 0, 14 screens: 5 within budget, 9 over, 0 enforced failures; 2 reported with no budget (run 139; /or 18/34/1 with a case, GAS2-S041-1)
@@ -714,8 +718,17 @@ Run 121 • [Audit and screenshots](audits/2026-12-12-run121.md). Run the Mac he
   needs `doseSources`, or the D-86 source-line test fails ("a corrected dose names its source"), and the drug's name
   must be added to the expected list in "only the contradicted v1 values change".
 - 2026-12-16 (run 144): **a date inside new library text can break `eval:deid`.** The false-positive counter is pinned
-  at 82 spans, and "16 December 2026" in a drug note flagged as a DATE, taking it to 83. Put the date in the source
-  registry (`checked:`) and say "when this page was checked" in the body.
+  (82 spans then, 60 now, after E-03f), and "16 December 2026" in a drug note flagged as a DATE, taking it to 83. Put
+  the date in the source registry (`checked:`) and say "when this page was checked" in the body. When the count moves
+  because a detector changed, re-pin it with the measurement in the comment; never raise the pin to fit new text.
+- 2026-12-16 (run 144): **the de-identifier runs on the server too.** `expo/utils/deidentify.ts` is copied into
+  `supabase/functions/_shared/` by `npm run gen:case-build`; change the app copy and test E-33c fails until the copy is
+  regenerated, and the function needs a redeploy before the hosted route behaves like the app.
+- 2026-12-16 (run 144): a de-identification false positive on the library text is worth reading, not just counting.
+  The 22 "dobutamine" spans had been inside the pinned 82 since the drug page was written, and they meant a pasted plan
+  lost the word. Ask what each flagged span is before accepting the pin.
+- 2026-12-16 (run 144): a Python heredoc that inserts a "Gas follows" section must replace the `],` that closes the
+  `textbook` array as well, or the file gets a second array terminator; `npx tsc --noEmit` catches it at once.
 - 2026-12-16 (run 144): a drug check's new section may or may not reach the catalog hash. A drug with a refurbished
   twin (rocuronium, droperidol, naloxone) renders its check through `features/DrugDetail.tsx`, outside the hash; one
   without a twin (vecuronium, promethazine) also gets an `rx-` catalog page, which the hash covers. Diff the catalog
