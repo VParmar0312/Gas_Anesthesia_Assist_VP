@@ -45,8 +45,10 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
   (20 mcg maximum; hyponatremia contraindications incl. glucocorticoids), dantrolene (2.5 mg/kg stands). 6 rows.
 - b8c8409 V-D52u last unit: scopolamine (3 rows), dexamethasone (1 row), calcium chloride and magnesium additive; the
   calcium arrest dose conflicts with label and AHA 2025, so V-D52y and GAS2-VD52-4. V-D52u done, all 44 drugs.
+- add1c88 S-007: older-log notice now a one-time banner (/log 375x667 with 12 older cases: words above the fold
+  76 -> 60, filled buttons on screen 2 -> 1). c684605 S-007: the count line on all 8 ACGME log paths (was 3).
 - Catalog hash 6f7955b62ffa1ad2 -> 57687159c5807be2 across ten commits, each with a JSON diff naming the pages.
-  1,637 -> 1,658 tests; 748 -> 758 rows done (1,023 rows); review items 356-379; 46 Corrections rows this run.
+  1,637 -> 1,660 tests; 748 -> 758 rows done (1,023 rows); review items 356-381; 46 Corrections rows this run.
 
 ### Run 143 • 16 December 2026 UTC • Claude (research environment)
 - Owner approved the sugammadex values; asked for label, guideline and textbook values with a quiet citation (D-86).

@@ -298,7 +298,8 @@ this run (MAC-BAR, nitroglycerin range, naloxone pediatric line, droperidol ECG 
 fields, 11 vasoactive fields, 2 morphine fields, 6 hemostatic and methadone fields, 4 scopolamine and dexamethasone fields). New rows: V-D52v, V-D52w (closed this run), V-D52x (Gaba's
 epinephrine 10-100 mcg for profound bradycardia before arrest, needs an attending) and E-03f. New owner items:
 GAS2-VD52-3, GAS2-C23-3 (the case-build function needs one more deploy for the de-identifier fix).
-Review items 356-379. 758/1023; 1,658 tests. New row V-D52y and owner item GAS2-VD52-4 (calcium chloride's arrest dose, needs an attending). Sign-in email: gas-dev has no custom SMTP sender saved, so its templates cannot change (C-32 blocked; guide Step 0 rewritten).
+Then, on the owner's word, S-007: the older-log notice became a one-time banner (/log words above the fold 76 → 60,
+filled buttons 2 → 1) and the count line now follows all 8 ACGME log paths (was 3). Review items 356-381. 758/1023; 1,660 tests. New row V-D52y and owner item GAS2-VD52-4 (calcium chloride's arrest dose, needs an attending). Sign-in email: gas-dev has no custom SMTP sender saved, so its templates cannot change (C-32 blocked; guide Step 0 rewritten).
 
 ## 3. Starting checks (expected 2026-12-16, end of run 144)
 
@@ -307,7 +308,7 @@ Review items 356-379. 758/1023; 1,658 tests. New row V-D52y and owner item GAS2-
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1658/1658 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1660/1660 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 17 of 17 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 node ../scripts/surface-budget.js dist   # exit 0, 14 screens: 5 within budget, 9 over, 0 enforced failures; 2 reported with no budget (run 139; /or 18/34/1 with a case, GAS2-S041-1)
