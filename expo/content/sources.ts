@@ -4130,6 +4130,39 @@ sources["label-ultiva"] = {
   short: "FDA label (Ultiva)",
 };
 
+sources["label-rocuronium"] = {
+  id: "label-rocuronium",
+  title: "Hospira • Rocuronium Bromide Injection (DailyMed)",
+  version: "SPL published 7 Dec 2026; sections 2.2, 2.3 and 2.5; read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=309aeb1b-8022-4df7-8194-ae6529e3395c",
+  checked: "2026-12-16",
+  scope:
+    "Initial dose 0.6 mg/kg whatever the anesthetic, 80% block in a median of 1 min (range 0.4-6) and intubation complete within 2 min in most patients; rapid sequence intubation 0.6-1.2 mg/kg. Maintenance 0.1, 0.15 or 0.2 mg/kg at 25% recovery of T1 (3 twitches), giving a median 12, 17 and 24 min of clinical duration. Continuous infusion from 12 mcg/kg/min at 10% recovery (one twitch), titrated by the nerve stimulator; trial rates ranged from 4 to 16 mcg/kg/min. ICU: after 0.6-1.2 mg/kg, 8 mcg/kg/min supported 6-12 h of ventilation",
+  short: "FDA label (rocuronium)",
+};
+
+sources["label-cisatracurium"] = {
+  id: "label-cisatracurium",
+  title: "Fresenius Kabi • Cisatracurium Besylate Injection (DailyMed)",
+  version: "SPL published 10 Dec 2026; sections 2.2 and 2.6; read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f78a07e2-0d3b-4460-b29e-8c10c90afbda",
+  checked: "2026-12-16",
+  scope:
+    "Tracheal intubation in adults with a propofol or thiopental induction: 0.15-0.2 mg/kg by bolus; doses up to 0.4 mg/kg have been given safely, including in serious cardiovascular disease. 0.15 mg/kg gives a clinically effective block (25% recovery) of about 43 min (range 34-58); 0.1 mg/kg about 28 min (21-38). Neuromuscular disease (myasthenia gravis, myasthenic syndrome, carcinomatosis): maximum initial bolus 0.02 mg/kg. Geriatric patients and end-stage renal disease: maximum block is about 1 min slower, so wait at least 1 min longer before intubating. Infusion after recovery begins: 3 mcg/kg/min, then 1-2 mcg/kg/min to maintain the block; in the ICU 3 mcg/kg/min, range 0.5-10.2",
+  short: "FDA label (cisatracurium)",
+};
+
+sources["label-vecuronium"] = {
+  id: "label-vecuronium",
+  title: "Phlow • Vecuronium Bromide for Injection (DailyMed)",
+  version: "SPL published 26 Oct 2026; Dosage and Administration; read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b012b1b1-9e59-4525-8f4d-dae98344d15f",
+  checked: "2026-12-16",
+  scope:
+    "Intubation 0.08-0.1 mg/kg (1.4-1.75 times the ED90) by IV bolus, good or excellent non-emergency intubating conditions in 2.5-3 min and first twitch depression in about 1 min. The first maintenance dose, suggested 0.01-0.015 mg/kg, is generally needed 25-40 min after the intubating dose under balanced anesthesia; under enflurane 0.01 mg/kg is about equal to 0.015 mg/kg under balanced anesthesia",
+  short: "FDA label (vecuronium)",
+};
+
 sources["label-naloxone"] = {
   id: "label-naloxone",
   title: "Baxter • Naloxone Hydrochloride Injection, USP (DailyMed)",

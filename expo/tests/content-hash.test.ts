@@ -76,7 +76,10 @@ const EXPECTED: Record<string, string> = {
   // V-D52u (run 144): the Hydromorphone and Alfentanil pages each gained one "Gas follows" section from their FDA
   // labels (Dilaudid injection; Alfenta); a JSON diff of every catalog page showed only those two additions (was
   // 0bbf059f8418f183). Remifentanil's label section sits on its refurbished page, outside this hash.
-  catalog: "7789e92d5853c1df",
+  // V-D52u (run 144, NMBs): the Vecuronium and Pancuronium pages each gained one "Gas follows" section (the vecuronium
+  // label matches the page; pancuronium has no current US label); a JSON diff of every catalog page showed only those
+  // two additions (was 7789e92d5853c1df). Rocuronium's and cisatracurium's sit on refurbished pages, outside this hash.
+  catalog: "48e58020338200ab",
   drugs: "e36c7a7933e4a7eb",
   drugDetails: "83ad42c39cfbcd70",
   // L-10a (run 142): the crisis sheet's source list gained "mm7-ch51" (the hemorrhage page's new source); a JSON diff

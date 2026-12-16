@@ -348,7 +348,7 @@ drugChecks.push(
       },
       {
         title: "Gas follows: the label has no dose for a child",
-        body: "The label's adult doses match this page exactly: induction of analgesia 8–20 mcg/kg, total 8–40 mcg/kg for procedures lasting up to 30 min, infusion 0.5–3 mcg/kg/min with nitrous oxide and oxygen. For children it says only that clinical data to support its use under 12 years of age are not available, so this page's 10–20 mcg/kg pediatric bolus rests on the M&M chapter and on practice, not on the label. The label is also old \u2014 it is the only injectable alfentanil label on DailyMed and its text was last revised in 2005.",
+        body: "The label's adult doses match this page exactly: induction of analgesia 8–20 mcg/kg, total 8–40 mcg/kg for procedures lasting up to 30 min, infusion 0.5–3 mcg/kg/min with nitrous oxide and oxygen. For children it says only that clinical data to support its use under 12 years of age are not available, so this page's 10–20 mcg/kg pediatric bolus rests on the M&M chapter and on practice, not on the label. The label is also old — it is the only injectable alfentanil label on DailyMed and its text was last revised in 2005.",
       },
     ],
     corrections: {},
@@ -453,7 +453,7 @@ drugChecks.push(
   {
     name: "Rocuronium",
     checkedOn: ON,
-    sources: nmb,
+    sources: [...nmb, "label-rocuronium"],
     textbook: [
       {
         title: "Doses",
@@ -463,14 +463,19 @@ drugChecks.push(
         title: "Clearance",
         body: `Not metabolized; mostly biliary, slightly renal: little change in renal failure, modestly longer with severe liver failure, pregnancy and old age; women about 30% more sensitive to steroidal relaxants (M&M). Slight vagolytic tendency (M&M). ${NMB_SHARED}`,
       },
+      {
+        title: "Gas follows: the label gives an infusion rate, this page does not",
+        body: "The label's initial dose is 0.6 mg/kg for any anesthetic and 0.6–1.2 mg/kg for rapid sequence, so this page's range matches it. Two things the page leaves out: maintenance may be 0.1, 0.15 or 0.2 mg/kg at 25% recovery of T1 (three twitches), giving a median 12, 17 or 24 min more block; and a continuous infusion runs from 12 mcg/kg/min at 10% recovery, with trial rates of 4–16 mcg/kg/min, close to M&M 7e's 5–12 mcg/kg/min. In the ICU, 8 mcg/kg/min held relaxation for 6–12 h.",
+      },
     ],
     corrections: {},
+    doseSources: ["mm7-ch11", "label-rocuronium"],
     notVerified: ["Pediatric 0.6 mg/kg IV"],
   },
   {
     name: "Cisatracurium",
     checkedOn: ON,
-    sources: nmb,
+    sources: [...nmb, "label-cisatracurium"],
     textbook: [
       {
         title: "Doses",
@@ -480,14 +485,19 @@ drugChecks.push(
         title: "Clearance and effects",
         body: `Hofmann elimination in plasma, independent of kidney and liver failure; less laudanosine than atracurium for the same block; no consistent histamine release and no heart rate or blood pressure change even at 8 times ED95 (M&M). Not reversed by sugammadex (M&M, Barash). ${NMB_SHARED}`,
       },
+      {
+        title: "Gas follows: 0.02 mg/kg is the ceiling in neuromuscular disease",
+        body: "The label's intubating dose, 0.15–0.2 mg/kg with a propofol or thiopental induction, matches this page, and doses up to 0.4 mg/kg have been given safely, including in serious cardiovascular disease. Two cautions neither this page nor the M&M table carries: in neuromuscular disease (myasthenia gravis, myasthenic syndrome, carcinomatosis) the maximum initial bolus is 0.02 mg/kg, a tenth of the usual dose; and in the elderly or in end-stage renal disease maximum block comes about a minute later, so wait at least a minute longer before intubating. An infusion starts at 3 mcg/kg/min and is then cut to this page's 1–2 mcg/kg/min.",
+      },
     ],
     corrections: {},
+    doseSources: ["mm7-ch11", "label-cisatracurium"],
     notVerified: ["Pediatric 0.1–0.15 mg/kg"],
   },
   {
     name: "Vecuronium",
     checkedOn: ON,
-    sources: nmb,
+    sources: [...nmb, "label-vecuronium"],
     textbook: [
       {
         title: "Doses",
@@ -501,8 +511,13 @@ drugChecks.push(
         title: "Gas follows: about 25–50 min after 0.1 mg/kg",
         body: "Barash 9e Table 21-1 gives a clinical duration of 25–50 min after the 0.1 mg/kg intubating dose, with a recovery index (25% to 75%) of 10–25 min. This page's 25–40 min lies inside that range; M&M's 45–90 min follows a larger dose, 0.12 mg/kg. Duration varies even in healthy patients and lengthens with liver disease and repeat doses, so the monitor decides.",
       },
+      {
+        title: "Gas follows: the label matches this page",
+        body: "The label gives 0.08–0.1 mg/kg for intubation (1.4–1.75 times the ED90), good or excellent non-emergency intubating conditions in 2.5–3 min, and a first maintenance dose of 0.01–0.015 mg/kg generally needed 25–40 min later under balanced anesthesia — the same numbers as this page, including its duration. M&M 7e's longer figures follow its larger 0.12 mg/kg dose.",
+      },
     ],
     corrections: {},
+    doseSources: ["mm7-ch11", "label-vecuronium"],
     notVerified: [
       "Pediatric 0.1 mg/kg",
     ],
@@ -519,6 +534,10 @@ drugChecks.push(
       {
         title: "Effects",
         body: `Mainly renal (40%), so kidney failure prolongs block; cirrhosis needs a larger first dose but less maintenance (M&M). Vagal block and sympathetic stimulation raise heart rate and blood pressure: caution in coronary disease, hypertrophic cardiomyopathy and aortic stenosis; arrhythmias with tricyclics (M&M). ${NMB_SHARED}`,
+      },
+      {
+        title: "Gas follows: no current US label to check it against",
+        body: "A DailyMed search for pancuronium and for pancuronium bromide, made when this page was checked, returned no label at all: the drug is no longer marketed in the United States, which is why this page calls its cardiac use historical. Its doses therefore rest on the M&M chapter alone, not on a label, and a resident is unlikely to find a vial.",
       },
     ],
     corrections: {},

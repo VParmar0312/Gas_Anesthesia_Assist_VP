@@ -595,3 +595,35 @@ test("V-D52u (run 144): the opioid labels sit beside the v1 doses, no v1 value c
   for (const id of ["label-dilaudid-inj", "label-alfenta", "label-ultiva", "label-naloxone"])
     assert.ok(sources[id], `${id} registered`);
 });
+
+test("V-D52u (run 144, NMBs): the relaxant labels sit beside the v1 doses, no v1 value changed", () => {
+  const follows = (name: string) =>
+    drugChecks
+      .find((c) => c.name === name)!
+      .textbook.find((t) => t.title.startsWith("Gas follows: "))!;
+  // Rocuronium: the page has no infusion rate; the label does.
+  assert.match(follows("Rocuronium").body, /4–16 mcg\/kg\/min/);
+  assert.match(follows("Rocuronium").body, /8 mcg\/kg\/min held relaxation for 6–12 h/);
+  // Cisatracurium: the 0.02 mg/kg ceiling in neuromuscular disease is on neither the page nor the M&M table.
+  assert.match(follows("Cisatracurium").body, /maximum initial bolus is 0\.02 mg\/kg/);
+  assert.match(follows("Cisatracurium").body, /wait at least a minute longer before intubating/);
+  // Vecuronium: label and page agree, including the duration. (This page has two "Gas follows" sections.)
+  const vecLabel = drugChecks
+    .find((c) => c.name === "Vecuronium")!
+    .textbook.find((t) => t.title === "Gas follows: the label matches this page")!;
+  assert.match(vecLabel.body, /the same numbers as this page/);
+  // Pancuronium: no US label exists to check it against.
+  assert.match(follows("Pancuronium").body, /returned no label at all/);
+  for (const [name, id] of [
+    ["Rocuronium", "label-rocuronium"],
+    ["Cisatracurium", "label-cisatracurium"],
+    ["Vecuronium", "label-vecuronium"],
+  ] as const) {
+    const c = drugChecks.find((x) => x.name === name)!;
+    assert.ok(c.sources.includes(id), `${name}: ${id}`);
+    assert.deepEqual(c.corrections, {}, `${name}: no v1 value changed`);
+    assert.ok(c.doseSources!.includes(id), `${name}: ${id} is the dose's own source`);
+  }
+  // Pancuronium keeps its textbook-only dose line: there is no label to name.
+  assert.deepEqual(drugChecks.find((c) => c.name === "Pancuronium")!.corrections, {});
+});
