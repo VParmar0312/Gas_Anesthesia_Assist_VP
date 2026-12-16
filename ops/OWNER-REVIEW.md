@@ -20,6 +20,12 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 **GAS2-PROD-2: set up gas-prod before any production build (L-27).** `expo/eas.json`'s production profile now points at gas-prod (D-68), but gas-prod has none of Gas's migrations, functions or Anthropic key yet, so a production build would fail sign-in and suggestions. TestFlight testing uses the new `testflight` profile on gas-dev and is not affected. Choices: (a) a session applies the 10 migrations (checking afterwards that `cron.job` holds `gas-purge-delinked-usage`, C-08c) and deploys case-build and delete-account to gas-prod with the saved access token, and you add gas-prod's Anthropic key as an Edge Function secret in the dashboard; (b) you do it all by hand. Recommended: (a), just before the App Store submission. Default if nothing is decided: nothing is done to gas-prod, and only `testflight` builds are made.
 
+## Run 143 • Sourced drug values, 16 December 2026 UTC
+
+**GAS2-VD52-2: a readable copy of the AHA 2025 Adult ALS guideline (V-D52j, V-D52f3).** ahajournals.org and cpr.heart.org refuse this environment (403) even though the hosts are allowed. The algorithm sheets in Drive gave the arrest doses, but not the text on sodium bicarbonate or an epinephrine bolus outside arrest. Choices: (a) save the "Part 9: Adult Advanced Life Support" PDF (Circulation 2025, PMID 41122884) into the anesthesia Drive folder and name it in chat; (b) leave both rows on the textbook view. Recommended: (a). Default: (b); the pages keep the M&M view and their "not verified" note.
+
+**GAS2-D86-1: review the 19 corrected drug values with an attending (TESTFLIGHT-REVIEW 355).** Each change follows an FDA label, AHA 2025 or GINA 2026 and is a Corrections row, but no clinician has looked at the wording. Choices: (a) go through item 355 on the phone with an attending; (b) accept as is. Recommended: (a). Default: values stay as corrected.
+
 ## Run 142 • Unattended loop, 16 December 2026 UTC
 
 **GAS2-R12-1: should Progress count a case that cannot be filed yet? (R-2026-12a)** Gas counts every saved case toward
@@ -35,11 +41,7 @@ without your approval. Choices: (a) approve adding those four hosts to "Anesthes
 asks (one prompt); (b) paste the four pages' text into a session; (c) leave K-31 open; the parser already handles the
 formats from synthetic fixtures. Recommended: (a). Default: (c).
 
-**GAS2-VD52-1: a readable source for the overweight BMI cut-off (V-D52n).** v1's Weight tab calls BMI 25–29.9
-overweight (the WHO classes); Morgan & Mikhail 7e prints 24. The WHO report (Technical Report Series 894) and the NIH
-1998 guideline have no abstract on PubMed, and who.int is not on the research environment's allow list. Choices:
-(a) approve adding iris.who.int when a session asks; (b) paste the WHO BMI table into a session; (c) leave it. The v1
-figure is not changed either way until a source is read. Recommended: (a). Default: (c), v1 keeps 25.
+**GAS2-VD52-1:** answered in run 143 (D-87): the WHO host was approved and v1's 25 stays.
 
 ## Run 140 • Server route table, review fixes, carotid category • 16 December 2026 UTC
 

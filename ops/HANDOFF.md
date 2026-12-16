@@ -279,14 +279,16 @@ fixes only. The run stopped on its own rule: the propofol note and its ledger en
 dose, which had been read from code and was false on the rendered page; fixed and guarded by a test. 739/1012;
 1,633 tests.
 
-## 3. Starting checks (expected 2026-12-16, end of run 142)
+**Run 143 (Claude, 16 Dec 2026, research environment).** Branch `claude/gallant-turing-am44sl`. The owner approved the sugammadex values and asked for sourced drug values with a quiet citation (D-86). Read 15 FDA labels on DailyMed, the AHA 2025 adult algorithm sheets (Drive), GINA 2026 and the WHO BMI classes. 9a632e6: 19 v1 drug values replaced, each a Corrections row (flumazenil, neostigmine, etomidate, methadone, amiodarone, meperidine, gabapentin, succinylcholine IM, esmolol, clevidipine, acetaminophen IV, ketorolac, protamine, atropine, adenosine, vasopressin, albuterol, ipratropium pediatric); a one-line source under every dose on the v1 Drug reference and every drug page (`expo/content/citeLabel.ts`, `Source.short`, `DrugCheck.doseSources`). Unchanged after the label: propofol pediatric, nitroprusside max, metoclopramide rate. Done: V-D52f2, f4, f5, f8, f9, n, r. In progress: V-D52f, f1, f3, j. New rows: V-D52s (crisis High spinal atropine vs AHA), V-D52t (naloxone neonatal dose vs label), V-D52u (label sweep of the 44 drugs still "Checked against"). New owner items GAS2-VD52-2 (AHA Part 9 PDF to Drive), GAS2-D86-1 (attending review of item 355). 746/1016; 1,636 tests.
+
+## 3. Starting checks (expected 2026-12-16, end of run 143)
 
 `python3 scripts/pg-migration-check.py` (repo root, local PostgreSQL 16): all checks passed, 10 migrations, checks 1-10c (45 ok lines).
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1633/1633 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1636/1636 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 17 of 17 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 node ../scripts/surface-budget.js dist   # exit 0, 14 screens: 5 within budget, 9 over, 0 enforced failures; 2 reported with no budget (run 139; /or 18/34/1 with a case, GAS2-S041-1)
@@ -370,6 +372,8 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
 
 ## 6. Lessons learned
 
+- **Run 143:** the research environment now reaches dailymed.nlm.nih.gov (SPL XML by setid: `/dailymed/services/v2/spls.json?drug_name=` then `/spls/{setid}.xml`), accessdata.fda.gov, ginasthma.org and who.int. ahajournals.org and cpr.heart.org still answer 403; the AHA 2025 algorithm sheets are in Drive (find them by name with the Drive search, then download by ID). A label read is the fastest way to settle a dose dispute.
+- **Run 143:** every new "Gas follows" body must name a textbook (test) and every cite line stays under 90 characters; give long source titles a `short` name in `content/sources.ts`.
 - **Run 142:** never say a page shows a value because the code would render it: open the section on the web export
   and read it. DrugDetail prefers the label fact over the v1 field section by section, and collapsed sections hold no
   text until opened (`scratchpad` scripts that click the section title found this).

@@ -429,3 +429,13 @@ test("V-calc-b: the EBV card names the neonatal bands; the arithmetic is unchang
   assert.equal(bloodV1(70, 40, "male", 45, 30).ebv, 4900); // men stay 70 mL/kg (Barash 9e; Hilberath 2015)
   assert.equal(bloodV1(60, 40, "female", 40, 30).ebv, 3900);
 });
+
+test("V-D52n: BMI classes follow WHO (overweight from 25, obesity from 30), with the WHO source registered", async () => {
+  const { sources } = await import("../content/sources");
+  assert.match(sources["who-bmi"].scope, /overweight is a BMI of 25 or more; obesity a BMI of 30 or more/);
+  const at = (bmi: number) => bodyWeightV1(bmi * 1.7 * 1.7, 170, "male").bmiCategory;
+  assert.equal(at(24.9), "Normal");
+  assert.equal(at(25.1), "Overweight");
+  assert.equal(at(29.9), "Overweight");
+  assert.equal(at(30.1), "Obese I");
+});

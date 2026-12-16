@@ -19,7 +19,8 @@ export type SexV1 = "male" | "female";
  * Checked (V-calc, 5 Dec 2026): IBW, LBM and the adjusted (corrected) weight IBW + 0.4 × (TBW − IBW) are the equations
  * of Miller's Basics 8e ch 4, Table 4.1 (source millers-basics8-ch4); the James LBM falls as weight rises past about
  * 127 kg, as that chapter notes. BMI = kg/m² and obesity ≥ 30, extreme obesity > 40 (M&M 7e ch 35, source mm7-ch35);
- * v1's WHO classes (overweight 25–29.9) differ from M&M's printed "24 or higher" for overweight, kept as v1.
+ * v1's WHO classes (overweight 25–29.9) differ from M&M's printed "24 or higher" for overweight; kept as v1 because
+ * the WHO fact sheet defines adult overweight as BMI ≥ 25 and obesity as ≥ 30 (source who-bmi, read 16 Dec 2026; V-D52n).
  */
 export function bodyWeightV1(weight: number, heightCm: number, gender: SexV1) {
   const heightIn = heightCm / 2.54;

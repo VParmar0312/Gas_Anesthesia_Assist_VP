@@ -6,6 +6,12 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
 
 ## Runs
 
+### Run 143 • 16 December 2026 UTC • Claude (research environment)
+- Owner approved the sugammadex values; asked for label, guideline and textbook values with a quiet citation (D-86).
+- Research hosts added with the owner's approval: DailyMed, accessdata.fda.gov, GINA, WHO, AHA (AHA still 403).
+- 9a632e6: 19 Corrections rows; citeLabel.ts source line on the v1 Drug reference and drug pages; catalog hash de751c9ae6ae345a -> 6f7955b62ffa1ad2 (JSON diff: 15 rx- pages only). Contrast audit 0 failures (light min 5.45, dark 6.67); a11y audit axe 0, small targets 0 on /appstore/references, /library/drug-18, /library/rx-esmolol.
+- V-D52n done (WHO overweight >= 25; v1 kept; BMI test). Records commit: D-86, D-87, TESTFLIGHT-REVIEW 354-355, GAS2-VD52-2, GAS2-D86-1. 1,633 -> 1,636 tests; 739 -> 746 rows done.
+
 ### Run 142 • 16 December 2026 UTC • Claude (owner away, unattended loop)
 - Pickup review of a72b586 and 70e1754: clean. P-09b 8c5915f (eval records and eval:compare), L-10a fa6add1 (sources
   on hemorrhage, pediatric, cardiac-labs; chapters read from Drive), R-2026-12 de1467a (monthly competitor read; rows
