@@ -4149,6 +4149,54 @@ sources["label-metoprolol-inj"] = {
   short: "FDA label (metoprolol IV)",
 };
 
+sources["label-fentanyl-inj"] = {
+  id: "label-fentanyl-inj",
+  title: "Hospira • Fentanyl Citrate Injection (DailyMed)",
+  version:
+    "SPL published 25 Aug 2026; Indications, Dosage and Administration and Warnings sections; read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=bfa8018a-4cbc-434b-e09e-782872b0340a",
+  checked: "2026-12-16",
+  scope:
+    "Total dose for the operation, by how big it is: 2 mcg/kg for minor but painful surgery; 2-20 mcg/kg for major surgery, expecting to ventilate; 20-50 mcg/kg for open heart and long neurosurgical or orthopedic work; 50-100 mcg/kg, and exceptionally up to 150 mcg/kg, with oxygen and a muscle relaxant as a technique to attenuate the stress response. Maintenance 25-100 mcg, or up to half the loading dose, as vital signs indicate. Children 2 to 12 years: a reduced dose as low as 2-3 mcg/kg; no dose below 2 years. No infusion rate and no numeric onset are given. ECG monitoring is indicated when a neuroleptic is given with it",
+  short: "FDA label (fentanyl)",
+};
+
+sources["label-sufentanil"] = {
+  id: "label-sufentanil",
+  title: "Hospira • Sufentanil Citrate Injection (DailyMed)",
+  version:
+    "SPL published 3 Jun 2026; Indications, Dosage and Administration (intravenous and epidural) and Pharmacokinetics sections; read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=20293943-46ff-4345-1aa4-929b4e017a25",
+  checked: "2026-12-16",
+  scope:
+    "Analgesic adjunct in an intubated, ventilated patient: 1-2 mcg/kg to start, incremental 10-25 mcg as needed; 2-8 mcg/kg where more of the stress response is to be obtunded; as the primary anesthetic 8-30 mcg/kg with 100% oxygen and a muscle relaxant. In the adjunct bands the total dose should not exceed 1 mcg/kg for each hour of expected surgical time. Children under 12 having cardiovascular surgery: 10-25 mcg/kg with 100% oxygen; no pediatric analgesic dose. Epidural for labor: 10-15 mcg with 10 mL of bupivacaine 0.125%, with or without epinephrine, mixed before injection, repeatable twice (three doses in all) at not less than one-hour intervals",
+  short: "FDA label (sufentanil)",
+};
+
+sources["label-morphine-inj"] = {
+  id: "label-morphine-inj",
+  title: "Hospira • Morphine Sulfate Injection, preservative-free (DailyMed)",
+  version:
+    "SPL published 16 Oct 2026; Dosage and Administration and Contraindications sections; read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=be420e8b-bcb0-49b5-bb4d-1df8b9959809",
+  checked: "2026-12-16",
+  scope:
+    "Intravenous use only: the usual adult starting dose is 0.1 to 0.2 mg/kg every 4 hours as needed, injected slowly, since rapid injection can cause chest wall rigidity. Contraindicated in significant respiratory depression; acute or severe bronchial asthma in an unmonitored setting or without resuscitative equipment; concurrent MAOI use or within the last 14 days; known or suspected gastrointestinal obstruction including paralytic ileus; and hypersensitivity to morphine",
+  short: "FDA label (morphine)",
+};
+
+sources["label-duramorph"] = {
+  id: "label-duramorph",
+  title: "Hikma • DURAMORPH (morphine sulfate) Injection (DailyMed)",
+  version:
+    "SPL published 30 Jan 2026; Dosage for Intravenous, Epidural and Intrathecal Administration, and the boxed warning; read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ebb18761-e5c4-4238-bb84-f9549f500210",
+  checked: "2026-12-16",
+  scope:
+    "Intravenous 2-10 mg per 70 kg, titrated. Epidural: 5 mg in the lumbar region may relieve pain for up to 24 hours, then 1-2 mg increments if an hour brings no relief, and not more than 10 mg in 24 hours. Intrathecal: usually a tenth of the epidural dose, a single injection of 0.2-1 mg for up to 24 hours; repeated intrathecal injections are not recommended. Keep neuraxial use to the lumbar area and the epidural route in preference to the intrathecal one; observe in a fully equipped and staffed setting for at least 24 hours, because single-dose neuraxial morphine can depress respiration up to 24 hours later; naloxone 0.6 mg/hr for 24 hours may reduce intrathecal side effects",
+  short: "FDA label (DURAMORPH)",
+};
+
 sources["label-sodium-bicarbonate"] = {
   id: "label-sodium-bicarbonate",
   title: "Hospira • Sodium Bicarbonate Injection, USP (DailyMed)",

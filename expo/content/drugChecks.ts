@@ -262,7 +262,7 @@ drugChecks.push(
   {
     name: "Fentanyl",
     checkedOn: ON,
-    sources: ch10,
+    sources: [...ch10, "label-fentanyl-inj"],
     textbook: [
       {
         title: "Doses",
@@ -272,18 +272,23 @@ drugChecks.push(
         title: "Effects",
         body: `About 100 times as potent as morphine (Barash). Rapid large doses can cause chest wall rigidity severe enough to prevent mask ventilation; neuromuscular blockers treat it (M&M). Vagal bradycardia with larger doses (M&M). ${OPIOID_SHARED}`,
       },
+      {
+        title: "Gas follows: the label's bands are totals for the case, not increments",
+        body: "The label doses fentanyl by the size of the operation, as a total for the whole case: 2 mcg/kg for minor but painful surgery, 2–20 mcg/kg for major surgery with ventilation expected, 20–50 mcg/kg for open heart and the longer neurosurgical and orthopedic work, and 50–100 mcg/kg, exceptionally up to 150 mcg/kg, with oxygen and a relaxant as a technique to blunt the stress response. The 1–3 mcg/kg on this page is the increment actually given, and repeated increments add up inside those bands, so the two do not disagree; M&M 7e Table 10–3's 2–50 mcg/kg is the same span read as a total. Maintenance in the label is 25–100 mcg, or up to half the loading dose, when vital signs show lightening. The label gives no infusion rate and no numeric onset, so both stay on the chapters, and for a child of 2–12 years it asks only for a reduced dose, as low as 2–3 mcg/kg, with nothing below 2 years.",
+      },
     ],
     corrections: {},
+    doseSources: ["label-fentanyl-inj", "mm7-ch10", "barash9-ch20"],
     notVerified: [
-      "Infusion 0.5–5 mcg/kg/h",
-      "Pediatric doses",
+      "Infusion 0.5–5 mcg/kg/h (the label gives no infusion rate)",
+      "Pediatric doses (the label gives only a reduced 2–3 mcg/kg from 2 to 12 years)",
       "MAOI interaction (M&M names meperidine for this)",
     ],
   },
   {
     name: "Sufentanil",
     checkedOn: ON,
-    sources: ch10,
+    sources: [...ch10, "label-sufentanil"],
     textbook: [
       {
         title: "Doses and potency",
@@ -293,11 +298,16 @@ drugChecks.push(
         title: "Effects",
         body: `Chest wall rigidity with rapid large doses; vagal bradycardia (M&M). ${OPIOID_SHARED}`,
       },
+      {
+        title: "Gas follows: the ceiling is 1 mcg/kg for each hour of operating",
+        body: "The label bands sufentanil by the job it is doing: 1–2 mcg/kg to begin as an analgesic adjunct in an intubated, ventilated patient, with 10–25 mcg increments as vital signs demand; 2–8 mcg/kg where more of the stress response is to be obtunded; and 8–30 mcg/kg as the primary anesthetic with 100% oxygen and a relaxant. In the adjunct bands it asks that the total not exceed 1 mcg/kg for each hour of expected surgical time, which is the useful ceiling and which this page's 0.5–1 mcg/kg/hr infusion already respects; the 0.1–0.5 mcg/kg bolus here is an increment inside those totals, as M&M 7e Table 10–3's 0.25–20 mcg/kg is the whole span. For a child under 12 the label gives one dose only, 10–25 mcg/kg with 100% oxygen for cardiovascular surgery, so this page's 0.1–0.3 mcg/kg rests on the chapters. It also carries an epidural dose this page has never had: 10–15 mcg with 10 mL of bupivacaine 0.125%, mixed before injection, repeatable twice at intervals of at least an hour until delivery.",
+      },
     ],
     corrections: {},
+    doseSources: ["label-sufentanil", "mm7-ch10", "barash9-ch20"],
     notVerified: [
-      "Infusion 0.5–1 mcg/kg/h",
-      "Pediatric 0.1–0.3 mcg/kg",
+      "Infusion 0.5–1 mcg/kg/h (the label gives a 1 mcg/kg/hr total ceiling, not a rate)",
+      "Pediatric 0.1–0.3 mcg/kg (the label's only pediatric dose is 10–25 mcg/kg for cardiac surgery)",
       "“Highest mu-selectivity”",
     ],
   },
@@ -328,7 +338,7 @@ drugChecks.push(
   {
     name: "Morphine",
     checkedOn: ON,
-    sources: ch10,
+    sources: [...ch10, "label-morphine-inj", "label-duramorph"],
     textbook: [
       {
         title: "Doses",
@@ -338,11 +348,27 @@ drugChecks.push(
         title: "Kidneys and histamine",
         body: "Metabolized to morphine-3- and morphine-6-glucuronide; M6G is a full mu agonist that accumulates in renal failure, causing sedation and respiratory depression (M&M, Barash). Bolus doses release histamine, which can lower vascular resistance and blood pressure and cause bronchospasm in susceptible patients; slow injection reduces it (M&M).",
       },
+      {
+        title: "Gas follows: intrathecal morphine is 0.2–1 mg, and given once",
+        body: "The DURAMORPH label gives a single intrathecal injection of 0.2–1 mg, about a tenth of the epidural dose, for up to 24 hours of relief, and does not recommend repeating it; this page carried 0.1–0.3 mg, whose top is well below the label's, while M&M 7e Table 10–3 gives 0.1–0.5 mg. Epidurally the label starts at 5 mg in the lumbar region, adds 1–2 mg if an hour brings no relief, and stops at 10 mg in 24 hours. Neuraxial use is kept to the lumbar area, the epidural route is preferred to the intrathecal one, and the patient is watched in a fully equipped and staffed place for at least 24 hours, because a single neuraxial dose can depress breathing a day later; naloxone 0.6 mg/hr for 24 hours may soften intrathecal side effects. Intravenously the two labels differ: the preservative-free vial starts at 0.1–0.2 mg/kg every 4 hours, DURAMORPH at 2–10 mg per 70 kg, which contains this page's 0.05–0.1 mg/kg.",
+      },
+      {
+        title: "Gas follows: the label bars morphine in ileus, not in renal failure",
+        body: "The label's contraindications are significant respiratory depression; acute or severe asthma in an unmonitored setting or without resuscitative equipment; an MAOI now or in the last 14 days; known or suspected gastrointestinal obstruction, paralytic ileus included; and hypersensitivity. Renal failure, which this page listed as a contraindication, is not one of them, although M&M 7e ch 10 and Barash 9e ch 20 both describe morphine-6-glucuronide accumulating there, so it stays as the first caution. The asthma line is narrower than it looks: the bar is on giving morphine without monitoring or resuscitation to hand, not on asthma itself. The label also asks for slow injection, since a rapid one can cause chest wall rigidity.",
+      },
     ],
-    corrections: {},
+    // D-86 (V-D52v, V-D52w): the DURAMORPH intrathecal range replaces v1's 0.1-0.3 mg, and the label's contraindications
+    // replace a list that had renal failure as a bar; both from a direct read of the labels in the main tree.
+    corrections: {
+      contraindications:
+        "Significant respiratory depression; acute or severe asthma without monitoring and resuscitation to hand; an MAOI now or within 14 days; gastrointestinal obstruction or paralytic ileus; hypersensitivity. Cautions: renal failure (M6G accumulates)",
+      notes:
+        "Histamine release → hypotension/bronchospasm. Active metabolite (M6G) accumulates in renal failure. Intrathecal: a single 0.2–1 mg injection (M&M gives 0.1–0.5 mg), not repeated; epidural 5 mg lumbar, then 1–2 mg, up to 10 mg a day.",
+    },
+    doseSources: ["label-duramorph", "label-morphine-inj", "mm7-ch10", "barash9-ch20"],
     notVerified: [
-      "PCA 1–2 mg every 8–10 min (Barash gives 1 mg, 5-min lockout)",
-      "Pediatric 0.05–0.1 mg/kg every 2–4 h",
+      "PCA 1–2 mg every 8–10 min (Barash gives 1 mg, 5-min lockout; no label read has a PCA regimen)",
+      "Pediatric 0.05–0.1 mg/kg every 2–4 h (neither label gives a pediatric dose)",
       "“Mu > kappa”",
     ],
   },

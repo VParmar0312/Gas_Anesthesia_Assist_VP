@@ -111,6 +111,7 @@ test("only the contradicted v1 values change; the v1 file stays verbatim as hist
     "Midazolam",
     "Dexmedetomidine",
     "Lorazepam",
+    "Morphine",
     "Methadone",
     "Meperidine (Demerol)",
     "Succinylcholine",
@@ -843,6 +844,61 @@ test("V-D52u (run 144, sedatives): the labels change eleven v1 fields across thr
       allDrugs.find((d) => d.name === name)!.dose,
       `${name}: the rendered dose differs from the v1 file`,
     );
+});
+
+test("V-D52v and V-D52w (run 144, opioids): the labels' bands are case totals; only morphine's neuraxial dose and contraindications change", () => {
+  const check = (name: string) => drugChecks.find((c) => c.name === name)!;
+  const section = (name: string, part: string) =>
+    check(name).textbook.find((t) => t.title.startsWith("Gas follows") && t.title.includes(part))!;
+
+  // Fentanyl: the label's 2 / 2-20 / 20-50 mcg/kg bands are totals for the case, so the page's increment stands.
+  const fen = check("Fentanyl");
+  assert.deepEqual(fen.corrections, {}, "no v1 fentanyl value changed");
+  assert.match(section("Fentanyl", "totals for the case").body, /20–50 mcg\/kg for open heart/);
+  assert.match(section("Fentanyl", "totals for the case").body, /up to 150 mcg\/kg/);
+  assert.match(section("Fentanyl", "totals for the case").body, /nothing below 2 years/);
+  assert.ok(fen.notVerified.some((n) => /the label gives no infusion rate/.test(n)));
+
+  // Sufentanil: the real ceiling is a total of 1 mcg/kg an hour, which the page's infusion already respects.
+  const suf = check("Sufentanil");
+  assert.deepEqual(suf.corrections, {}, "no v1 sufentanil value changed");
+  assert.match(section("Sufentanil", "1 mcg/kg for each hour").body, /8–30 mcg\/kg as the primary anesthetic/);
+  assert.match(section("Sufentanil", "1 mcg/kg for each hour").body, /10–15 mcg with 10 mL of bupivacaine 0\.125%/);
+  assert.match(section("Sufentanil", "1 mcg/kg for each hour").body, /10–25 mcg\/kg with 100% oxygen/);
+
+  // Morphine: DURAMORPH's intrathecal range and the label's contraindications replace the v1 text.
+  const mor = check("Morphine");
+  assert.deepEqual(Object.keys(mor.corrections).sort(), ["contraindications", "notes"]);
+  assert.match(mor.corrections.notes!, /a single 0\.2–1 mg injection \(M&M gives 0\.1–0\.5 mg\), not repeated/);
+  assert.match(mor.corrections.notes!, /epidural 5 mg lumbar, then 1–2 mg, up to 10 mg a day\.$/);
+  assert.match(mor.corrections.contraindications!, /gastrointestinal obstruction or paralytic ileus/);
+  assert.match(mor.corrections.contraindications!, /Cautions: renal failure \(M6G accumulates\)$/);
+  assert.match(section("Morphine", "intrathecal morphine is 0.2–1 mg").body, /about a tenth of the epidural dose/);
+  assert.match(section("Morphine", "bars morphine in ileus").body, /not on asthma itself/);
+  assert.ok(mor.notVerified.some((n) => /no label read has a PCA regimen/.test(n)));
+
+  for (const [name, id] of [
+    ["Fentanyl", "label-fentanyl-inj"],
+    ["Sufentanil", "label-sufentanil"],
+    ["Morphine", "label-duramorph"],
+    ["Morphine", "label-morphine-inj"],
+  ] as const) {
+    const c = check(name);
+    assert.ok(sources[id], `${id} registered`);
+    assert.ok(c.sources.includes(id) && c.doseSources!.includes(id), `${name}: ${id}`);
+  }
+  // D-12: the v1 file still says what it said, and the two drugs with no contradicted value render it unchanged.
+  for (const name of ["Fentanyl", "Sufentanil"])
+    assert.equal(
+      checkedDrugs.find((d) => d.name === name)!.dose,
+      allDrugs.find((d) => d.name === name)!.dose,
+      `${name}: the rendered dose is still the v1 text`,
+    );
+  assert.match(allDrugs.find((d) => d.name === "Morphine")!.notes, /Intrathecal: 0\.1–0\.3 mg for postop analgesia/);
+  assert.notEqual(
+    checkedDrugs.find((d) => d.name === "Morphine")!.notes,
+    allDrugs.find((d) => d.name === "Morphine")!.notes,
+  );
 });
 
 test("V-D52u (run 144, vasoactives): the labels change eleven v1 fields across seven drugs", () => {
