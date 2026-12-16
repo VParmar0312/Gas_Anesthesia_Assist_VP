@@ -42,7 +42,7 @@ import {
   templatesForService,
   usualCase,
 } from "../content/rotations";
-import { fromCaseRecord, unmigrated } from "../content/acgme/migrate";
+import { OlderLog } from "./log/OlderLog";
 import {
   AcgmeCase,
   ageBands,
@@ -222,7 +222,6 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
     feel("templateSaved");
     setNote(`Template saved: ${t.title}`);
   };
-  const toMigrate = older.loaded ? unmigrated(older.data, cases) : [];
   const toConfirm = cases.filter((c) => (c.reconcile ?? []).length > 0);
   // S-007: names the resident has used, for one-tap answers on a To finish row (never a guess, D-22).
   const finishContext = {
@@ -258,17 +257,6 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
     } finally {
       writing.current = false;
       setBusy(false);
-    }
-  };
-  const migrate = async () => {
-    try {
-      // Recomputed inside the update, so a second tap cannot add the same record twice.
-      await acgmeCaseStore.update((v) => [
-        ...v,
-        ...unmigrated(older.data, v).map((r) => fromCaseRecord(r)),
-      ]);
-    } catch (e) {
-      setFailure((e as Error).message);
     }
   };
   const save = async (later = false) => {
@@ -405,15 +393,7 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
           />
         </View>
       )}
-      {!draft && toMigrate.length > 0 && (
-        <View style={{ gap: 8 }}>
-          <Txt>{`${toMigrate.length} case${toMigrate.length === 1 ? "" : "s"} from your older log can move into this ACGME-shaped log. The older log stays as a backup; nothing is counted twice.`}</Txt>
-          <Button
-            title={`Bring ${toMigrate.length} older case${toMigrate.length === 1 ? "" : "s"} in`}
-            onPress={() => void migrate()}
-          />
-        </View>
-      )}
+      {!draft && <OlderLog place="banner" onFailure={setFailure} />}
       {!draft && toConfirm.length > 0 && (
         <View style={{ gap: 8 }}>
           <Txt bold>{`To confirm (${toConfirm.length})`}</Txt>

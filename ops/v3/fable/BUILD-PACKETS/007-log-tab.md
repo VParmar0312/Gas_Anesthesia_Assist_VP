@@ -59,6 +59,9 @@ In progress, five units built: count line and toast (cab94ba), Repeat last × N 
 | Perf with 1,000 cases within 10% of 1,315 ms | Met: 1,213 ms (1,334 ms at 0c4a91c on the same machine) |
 
 Not built: swipe actions (Y-11c), the Log sheet layout of 04 §5.6 (`QuickLogSheet`), the one-time migration banner.
+Run 144: the one-time migration banner is built (features/log/OlderLog.tsx, olderLogModel.ts; "Not now" hides it, the
+offer moves behind ⋯). /log at 375×667 with 12 older cases: words above the fold 76 → 60, filled buttons on screen
+2 → 1, controls on screen 55 → 56 (the "Not now" button).
 
 ## Issues found
 - The control target cannot be met while the tab bar is counted (D-61): 5 tab buttons plus Cases and Progress are 7

@@ -43,6 +43,7 @@ import {
 import { rules } from "../../../content/acgme/rules";
 import QuickLog from "../../../features/QuickLog";
 import { WrapUp } from "../../../features/log/WrapUp";
+import { OlderLog } from "../../../features/log/OlderLog";
 import CaseList from "../../../features/CaseList";
 import HowCasesCount from "../../../features/HowCasesCount";
 import ExportCases from "../../../features/ExportCases";
@@ -163,7 +164,7 @@ export default function Cases() {
         <View style={{ flex: 1 }} />
         <Button
           title="⋯"
-          label="More: board, rotations, detailed form, import and export"
+          label="More: board, rotations, detailed form, import, export and older cases"
           subtle
           expanded={more}
           onPress={() => setMore((m) => !m)}
@@ -192,6 +193,7 @@ export default function Cases() {
             subtle
             onPress={() => router.push("/about")}
           />
+          <OlderLog place="menu" />
           <ExportCases />
           <CaseImport />
         </Card>
