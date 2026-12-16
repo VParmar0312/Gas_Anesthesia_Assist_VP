@@ -124,9 +124,19 @@ const categoryHints: [RegExp, ProcedureCategory][] = [
 const BLOCK_CATHETER =
   /\b(?:block|isb|interscalene|supraclavicular|infraclavicular|adductor(?: canal)?|femoral(?: nerve)?|popliteal|sciatic|paravertebral|fascia iliaca|tap|esp)\s+(?:block\s+)?catheter\b/i;
 
+/**
+ * S-030d: "spinal" and "popliteal" also name procedures ("posterior spinal fusion", "femoral-popliteal bypass"). The
+ * spinal exclusions follow content/acgme/parseCaseText.ts SPINAL; a popliteal artery, aneurysm, bypass or entrapment
+ * is vascular surgery, not a block.
+ */
+const SPINAL_TECHNIQUE =
+  /\bspinal\b(?![- ](?:fusion|cord|stenosis|decompression|surgery|instrumentation|tumou?r|injury))/i;
+const POPLITEAL_BLOCK =
+  "(?<!fem(?:oral)?[- ])popliteal(?![- ](?:artery|aneurysm|bypass|entrapment))";
+
 const anesthesiaHints: [RegExp, AnesthesiaType][] = [
   [/\b(cse|combined spinal)/i, "Combined spinal-epidural"],
-  [/\bspinal\b/i, "Spinal"],
+  [SPINAL_TECHNIQUE, "Spinal"],
   [/\bepidural\b/i, "Epidural"],
   [
     /\b(catheter|continuous) (block|nerve)/i,
@@ -134,7 +144,10 @@ const anesthesiaHints: [RegExp, AnesthesiaType][] = [
   ],
   [BLOCK_CATHETER, "Peripheral nerve block, continuous"],
   [
-    /\b(block|isb|interscalene|supraclavicular|adductor|femoral nerve|popliteal|tap block|esp block)\b/i,
+    new RegExp(
+      `\\b(block|isb|interscalene|supraclavicular|adductor|femoral nerve|${POPLITEAL_BLOCK}|tap block|esp block)\\b`,
+      "i",
+    ),
     "Peripheral nerve block, single shot",
   ],
   [/\b(mac|sedation)\b/i, "MAC / sedation"],

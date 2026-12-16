@@ -309,3 +309,17 @@ test("W-03j: no shortcut for ambiguous class, aspirin, doses, history or missing
     "class alone must not reset a confirmed emergency",
   );
 });
+
+test("S-030d: a procedure named for the spine or the popliteal artery is not read as a spinal or a nerve block", () => {
+  const types = (line: string) => parseBoardLine(line, [])?.anesthesia ?? [];
+  // Procedure words, not techniques (found by the S-030a review, run 141).
+  assert.deepEqual(types("0730 Posterior spinal fusion GA"), ["General"]);
+  assert.deepEqual(types("0800 Femoral-popliteal bypass GA"), ["General"]);
+  assert.deepEqual(types("1030 Spinal cord stimulator GA"), ["General"]);
+  assert.deepEqual(types("1100 Popliteal artery aneurysm repair GA"), ["General"]);
+  // Techniques still read.
+  assert.deepEqual(types("0930 TKA spinal"), ["Spinal"]);
+  assert.deepEqual(types("1130 Lumbar decompression under spinal"), ["Spinal"]);
+  assert.deepEqual(types("1000 Popliteal block for ankle ORIF"), ["Peripheral nerve block, single shot"]);
+  assert.deepEqual(types("1200 Ankle ORIF popliteal catheter GA"), ["Peripheral nerve block, continuous", "General"]);
+});
