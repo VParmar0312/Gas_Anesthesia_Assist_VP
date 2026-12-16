@@ -473,7 +473,7 @@ drugChecks.push(
   {
     name: "Meperidine (Demerol)",
     checkedOn: ON,
-    sources: [...ch10, "lit-kranke2002"],
+    sources: [...ch10, "lit-kranke2002", "label-demerol"],
     textbook: [
       {
         title: "Shivering",
@@ -487,18 +487,24 @@ drugChecks.push(
         title: "Cautions",
         body: "With monoamine oxidase inhibitors it can cause hemodynamic instability, hyperpyrexia, coma, respiratory arrest or death. Its metabolite normeperidine can cause seizures, which naloxone does not reverse, more likely with renal dysfunction. It tends to raise heart rate (atropine-like structure), releases histamine and can cause bronchospasm (M&M).",
       },
+      {
+        title: "Gas follows: the label doses children, and names SSRIs",
+        body: "The Demerol label gives children a dose, 0.5–0.8 mg/lb (about 1.1–1.8 mg/kg) intramuscularly or subcutaneously up to the adult dose every 3–4 hours, where this page said only that it is not recommended; the normeperidine seizures M&M 7e ch 10 describes, worse in renal failure, are the reason for caution with repeated doses at any age. For adults the label gives 50–150 mg intramuscularly or subcutaneously every 3–4 hours, and intravenously repeated slow small doses or a dilute infusion, titrated; this page's 0.5–1 mg/kg (35–70 mg at 70 kg) sits at the bottom of that range. It contraindicates meperidine with a current or recent MAO inhibitor and warns of serotonin syndrome with serotonergic drugs, naming SSRIs and SNRIs, which settles the SSRI interaction this page lists.",
+      },
     ],
     // D-86 (item 344): shivering dose follows M&M 7e ch 10 and Kranke 2002 (25 mg); 50 mg is twice the studied dose.
+    // D-86 (V-D52f1, run 144): the label gives a pediatric dose, so "Not recommended" becomes the label's.
     corrections: {
       dose:
         "Shivering: 12.5–25 mg IV (25 mg is the studied dose); Analgesic: 0.5–1 mg/kg IM/IV",
+      pediatricDose:
+        "Label: 0.5–0.8 mg/lb (about 1.1–1.8 mg/kg) IM or SC every 3–4 h, up to the adult dose; normeperidine seizures limit repeated doses (M&M)",
     },
     notVerified: [
-      "Analgesic 0.5–1 mg/kg",
-      "Onset and duration",
-      "SSRI interaction",
+      "Analgesic 0.5–1 mg/kg (the label doses adults 50–150 mg, not per kilogram)",
+      "Onset and duration (not in the label)",
     ],
-    doseSources: ["mm7-ch10", "lit-kranke2002"],
+    doseSources: ["mm7-ch10", "lit-kranke2002", "label-demerol"],
   },
 );
 

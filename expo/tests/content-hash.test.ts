@@ -103,7 +103,9 @@ const EXPECTED: Record<string, string> = {
   // and nothing else, 664 pages before and after (was 32381620a12c16ea). Dexamethasone renders outside this hash.
   // V-D52f1 (run 144): rx-methadone gains the label's CYP and NMDA section; a JSON diff against the commit before
   // showed that page only, 664 before and after (was 57687159c5807be2). Etomidate renders outside this hash.
-  catalog: "dbd85a0608b28c6c",
+  // V-D52f1 (run 144): rx-meperidine-demerol gains the Demerol label section and its corrected pediatric line; a JSON
+  // diff against the commit before showed that page only, 664 before and after (was dbd85a0608b28c6c).
+  catalog: "3858a84fadf62cbe",
   drugs: "e36c7a7933e4a7eb",
   drugDetails: "83ad42c39cfbcd70",
   // L-10a (run 142): the crisis sheet's source list gained "mm7-ch51" (the hemorrhage page's new source); a JSON diff

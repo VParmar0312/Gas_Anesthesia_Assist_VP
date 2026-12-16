@@ -1124,3 +1124,13 @@ test("a corrected v1 field is never hidden by a refurbished drug page's own fact
   assert.ok(checked >= 18, `corrected fields on refurbished pages: ${checked}`);
   assert.deepEqual(hidden, []);
 });
+
+test("V-D52f1 (run 144): meperidine's pediatric line follows the Demerol label; the SSRI warning is the label's", () => {
+  const mep = drugChecks.find((c) => c.name === "Meperidine (Demerol)")!;
+  assert.match(mep.corrections.pediatricDose!, /^Label: 0\.5–0\.8 mg\/lb \(about 1\.1–1\.8 mg\/kg\) IM or SC every 3–4 h/);
+  assert.match(mep.corrections.pediatricDose!, /normeperidine seizures/);
+  assert.match(mep.corrections.dose!, /^Shivering: 12\.5–25 mg IV/, "run 143's shivering correction stays");
+  assert.ok(!mep.notVerified.some((n) => /SSRI/.test(n)), "the label names SSRIs");
+  assert.ok(sources["label-demerol"] && mep.doseSources!.includes("label-demerol"));
+  assert.equal(allDrugs.find((d) => d.name === "Meperidine (Demerol)")!.pediatricDose, "Not recommended", "v1 text kept");
+});

@@ -4292,6 +4292,18 @@ sources["label-transderm-scop"] = {
   short: "FDA label (Transderm Scop)",
 };
 
+sources["label-demerol"] = {
+  id: "label-demerol",
+  title: "Hospira • DEMEROL (meperidine hydrochloride) Injection (DailyMed)",
+  version:
+    "SPL published 22 Jul 2026; Dosage and Administration, Contraindications and Warnings sections; read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b31d1308-28c3-43f4-e0a6-2f3ed76b8975",
+  checked: "2026-12-16",
+  scope:
+    "Pain: adults 50-150 mg IM or SC every 3-4 hours; children 0.5-0.8 mg/lb IM or SC up to the adult dose, every 3-4 hours; IV as repeated slow fractional doses (for example 10 mg/mL) or a dilute infusion (1 mg/mL), titrated. Preoperative: adults 50-100 mg, children 0.5-1 mg/lb, IM or SC 30-90 minutes before anesthesia. Contraindicated with an MAO inhibitor now or recently. Warns of serotonin syndrome with serotonergic drugs, SSRIs and SNRIs named",
+  short: "FDA label (Demerol)",
+};
+
 sources["label-sodium-bicarbonate"] = {
   id: "label-sodium-bicarbonate",
   title: "Hospira • Sodium Bicarbonate Injection, USP (DailyMed)",
