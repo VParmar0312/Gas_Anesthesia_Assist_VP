@@ -1,7 +1,8 @@
 /**
  * S-004 (spec 05 §5): the tool row under the case header. At most four chips, ranked by content/caseTools.ts, each
  * opening the tool with the values the case already has; "All tools" opens the full list. The row scrolls sideways
- * so it stays one line. A chip shows no result: the tool computes it.
+ * so it stays one line. A chip shows the tool's result only when the case supplies every input (content/caseTools.ts
+ * chipResult); otherwise the value it fills or the answer it lacks.
  */
 import React from "react";
 import { ScrollView } from "react-native";

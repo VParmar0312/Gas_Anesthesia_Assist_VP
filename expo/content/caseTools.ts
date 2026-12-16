@@ -1,12 +1,13 @@
 /**
  * S-004 (spec 05 §5): the tools a case page offers under its header, ranked, at most four. Ranking only: which
  * tool opens and with which values comes from the modules that already decide that (the setup's related tools in
- * the catalog, content/caseRisk.ts, content/caseSizing.ts). No number is computed here and no result is shown; a chip
- * names the value the case fills in, or the one it lacks.
+ * the catalog, content/caseRisk.ts, content/caseSizing.ts). A chip names the value the case fills in, or the one it
+ * lacks; when every input of the tool comes from the case, it shows the tool's own first result (spec 05 §5: "A chip
+ * shows its result when all required inputs are known"), from the tool's tested calculate (D-14), never a default.
  */
 import { parseCaseText } from "./acgme/parseCaseText";
 import { catalog } from "./catalog";
-import { caseRiskScores } from "./caseRisk";
+import { caseRiskScores, caseToolExtras, type ExtraToolId } from "./caseRisk";
 import { caseMeasures, caseToolLinks, prefillFor } from "./caseSizing";
 import type { GasCase } from "./caseWorkspace";
 import { toolDefinitions } from "./tools";
@@ -18,8 +19,10 @@ export interface CaseTool {
   name: string;
   title: string;
   reason: ToolReason;
-  /** A value the case fills in ("98 kg", "3 answers from the plan"). */
+  /** A value the case fills in ("98 kg", "3 answers from the plan"), or the tool's result ("BMI 32 kg/m²"). */
   detail?: string;
+  /** True when `detail` is the tool's computed result rather than an input. */
+  result?: boolean;
   /** What the tool still needs from the resident ("weight", "2 answers"). */
   needs?: string;
   /** A screen that is not a calculator page (the pediatric workspace). */
@@ -58,6 +61,36 @@ const SHORT: Record<string, string> = {
 };
 
 const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`;
+
+/** Short labels for a first result row whose own label is long; a score ("4 of 8") needs none. */
+const RESULT_LABEL: Record<string, string> = { "Body mass index": "BMI" };
+
+/**
+ * S-004 (spec 05 §5): the tool's first result row, only when every required field and every choice was filled from
+ * the case (none left to a default or to the resident), and the tool asks for no confirmation first. Otherwise
+ * undefined, and the chip shows the input or the missing answer as before.
+ */
+export function chipResult(
+  def: (typeof toolDefinitions)[number],
+  params: Record<string, string>,
+): string | undefined {
+  if (def.confirm) return undefined;
+  const has = (id: string) => (params[id] ?? "").trim() !== "";
+  if (!def.fields.every((f) => f.optional || has(f.id))) return undefined;
+  if (!(def.choices ?? []).every((ch) => has(ch.id))) return undefined;
+  try {
+    const [first] = def.calculate(params);
+    if (!first?.value) return undefined;
+    const label = RESULT_LABEL[first.label];
+    // A chip is a glance: decimals to one place ("27.3437 kg/m²" → "27.3 kg/m²"); the tool shows the full value.
+    const value = first.value.replace(/\d+\.\d+/g, (x) =>
+      String(Math.round(Number(x) * 10) / 10),
+    );
+    return label ? `${label} ${value}` : value;
+  } catch {
+    return undefined;
+  }
+}
 
 /** Risk scores derived in adults (content/caseRisk.ts ADULT_MONTHS); never offered on a child's case. */
 const ADULT_SCORES = new Set(["apfel", "stop-bang", "rcri"]);
@@ -129,6 +162,7 @@ function planNamesLocal(c: GasCase): boolean {
 export function rankedCaseTools(c: GasCase): CaseTool[] {
   const m = caseMeasures(c);
   const scores = caseRiskScores(c);
+  const extras = caseToolExtras(c);
   const links = caseToolLinks(m);
   const out: CaseTool[] = [];
   const child = m.ageMonths !== undefined && m.ageMonths < 18 * 12;
@@ -144,8 +178,11 @@ export function rankedCaseTools(c: GasCase): CaseTool[] {
     const title = def?.title ?? link?.title ?? entry?.title;
     if (!title) return;
     const score = scores.find((s) => s.toolId === id);
+    // S-004: the same extras the case page passes when it opens a tool (sex, creatinine, labs), so a chip opens the
+    // tool with everything the case states, as spec 05 §5 asks.
     const params = {
       ...(def ? prefillFor(def, m) : {}),
+      ...(extras[id as ExtraToolId]?.params ?? {}),
       ...(link?.params ?? {}),
       ...(score?.params ?? {}),
     };
@@ -157,12 +194,15 @@ export function rankedCaseTools(c: GasCase): CaseTool[] {
       params,
       pathname: pathname ?? link?.pathname,
     };
-    if (score) {
-      const known = Object.keys(score.answers).length;
-      if (score.missing.length)
-        tool.needs = plural(score.missing.length, "answer");
-      else tool.detail = `${plural(known, "answer")} from the plan`;
-    } else if (params.weight) tool.detail = `${params.weight} kg`;
+    const result = def ? chipResult(def, params) : undefined;
+    if (score?.missing.length)
+      tool.needs = plural(score.missing.length, "answer");
+    else if (result) {
+      tool.detail = result;
+      tool.result = true;
+    } else if (score)
+      tool.detail = `${plural(Object.keys(score.answers).length, "answer")} from the plan`;
+    else if (params.weight) tool.detail = `${params.weight} kg`;
     else if (def?.fields.some((f) => f.id === "weight")) tool.needs = "weight";
     out.push(tool);
   };

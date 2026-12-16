@@ -460,3 +460,41 @@ test("S-030b: morbid obesity in the plan answers the STOP-Bang BMI item; known O
     ).includes("stop-bang"),
   );
 });
+
+// S-004 (spec 05 §5): "A chip shows its result when all required inputs are known", from the tool's own tested
+// calculate (D-14). Synthetic plans only.
+test("S-004: a chip shows the tool's result only when the case supplies every input", async () => {
+  const { chipResult, rankedCaseTools } = await import("../content/caseTools");
+  const tool = (board: string, plan: string, id: string) =>
+    rankedCaseTools(mk(board, plan)).find((t) => t.id === id);
+
+  // Weight, height and sex stated: body size shows its first result, the BMI, rounded for the chip.
+  const full = tool("0730 TKA spinal", "68 yo M, 98 kg, 175 cm, ASA 3", "body")!;
+  assert.equal(full.detail, "BMI 32 kg/m²");
+  assert.equal(full.result, true);
+  assert.equal(full.params.sex, "male", "the stated sex is passed in (spec 05 §5: sex if stated)");
+
+  // No sex stated: the body-size tool still needs its sex coefficient, so the chip shows the weight, not a result.
+  const noSex = tool("0730 TKA spinal", "68 yo, 98 kg, 175 cm, ASA 3", "body")!;
+  assert.equal(noSex.result, undefined);
+  assert.equal(noSex.detail, "98 kg");
+
+  // A risk score the case cannot finish shows what it lacks, never a partial score.
+  const stop = tool("0730 TKA spinal", "68 yo M, 98 kg, 175 cm, snores, HTN", "stop-bang")!;
+  assert.match(stop.needs ?? "", /answers?$/);
+  assert.equal(stop.result, undefined);
+
+  // The rules of the helper itself: a tool that asks for a confirmation, or misses a choice, gives no result.
+  const body = toolDefinitions.find((t) => t.id === "body")!;
+  assert.equal(chipResult(body, { weight: "98", height: "175", sex: "male" }), "BMI 32 kg/m²");
+  assert.equal(chipResult(body, { weight: "98", height: "175" }), undefined);
+  assert.equal(chipResult({ ...body, confirm: "Confirm the weight" }, { weight: "98", height: "175", sex: "male" }), undefined);
+});
+
+test("S-004: a chip opens its tool with the extras the case states (body size gets the sex)", async () => {
+  const { rankedCaseTools } = await import("../content/caseTools");
+  const c = mk("0730 Lap chole GA", "45 F, 70 kg, 160 cm");
+  const all = rankedCaseTools(c);
+  const body = all.find((t) => t.id === "body");
+  assert.equal(body?.params.sex, "female");
+});

@@ -265,11 +265,17 @@ export function caseLabs(texts: string[]): {
   return { ...(hb && { hb }), ...(hct && { hct }) };
 }
 
-export type ExtraToolId = "adult-ett" | "crcl" | "blood" | "transfusion";
+export type ExtraToolId =
+  | "adult-ett"
+  | "crcl"
+  | "blood"
+  | "transfusion"
+  | "body";
 
 /**
  * E-16: what the case states beyond weight, height and age, for the tools that take it: the patient's sex (when only
- * one sex is stated) for the adult tube tool and creatinine clearance; the creatinine (when every mention agrees) for
+ * one sex is stated) for the adult tube tool, creatinine clearance and body size (S-004: its ideal and lean weights
+ * use the sex coefficient; spec 05 §5 pre-fills "sex if stated"); the creatinine (when every mention agrees) for
  * creatinine clearance; the hematocrit for the allowable blood loss model (any age; its blood volume stays the
  * clinician's estimate); hemoglobin and hematocrit for the expected rise after red cells (adults, as its scope says).
  */
@@ -305,11 +311,13 @@ export function caseToolExtras(
       ? { word: "male", evidence: f.male.evidence }
       : undefined;
   const cr = creatinineMgDl(texts);
-  if (sex)
+  if (sex) {
     out["adult-ett"] = {
       params: { sex: sex.word === "female" ? "Female" : "Male" },
       evidence: [sex.evidence],
     };
+    out.body = { params: { sex: sex.word }, evidence: [sex.evidence] };
+  }
   const crcl: ToolExtra = { params: {}, evidence: [] };
   if (sex) {
     crcl.params.sex = sex.word;
