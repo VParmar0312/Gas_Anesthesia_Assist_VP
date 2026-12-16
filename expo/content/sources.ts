@@ -4096,3 +4096,14 @@ sources["label-sodium-bicarbonate"] = {
     "Indicated in metabolic acidosis including cardiac arrest. In cardiac arrest: one to two 50 mL vials (44.6-100 mEq) rapidly IV, then 50 mL every 5-10 min if needed, guided by arterial pH and blood gases. Less urgent acidosis: 2-5 mEq/kg over 4-8 h. Children under 2 years: no faster than 10 mL/min of hypertonic solution and no more than 8 mEq/kg/day, because of hypernatremia and intracranial hemorrhage; in an emergency such as arrest that risk is weighed against death from acidosis",
   short: "FDA label (sodium bicarbonate)",
 };
+
+sources["label-naloxone"] = {
+  id: "label-naloxone",
+  title: "Baxter • Naloxone Hydrochloride Injection, USP (DailyMed)",
+  version: "SPL published 2 Dec 2026; Dosage and Administration and Pediatric Use sections; read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3d8813be-6d22-46f1-ac25-0d8a817a521c",
+  checked: "2026-12-16",
+  scope:
+    "Known or suspected opioid overdose in adults: 0.4-2 mg IV, repeated every 2-3 min; question the diagnosis after 10 mg. Postoperative opioid depression in adults: increments of 0.1-0.2 mg IV every 2-3 min, titrated to adequate ventilation without pain; repeat doses may be needed every 1-2 h. Children, overdose: 0.01 mg/kg IV first, then 0.1 mg/kg if that does not improve the child. Children, postoperative depression: increments of 0.005-0.01 mg IV every 2-3 min. Neonates, opioid-induced depression: 0.01 mg/kg IV, IM or SC, repeated as for adult postoperative depression. Neonatal plasma half-life 3.1 +/- 0.5 h; adult serum half-life 30-81 min. Naloxone given to the mother shortly before delivery lasts only the first 2 h of neonatal life, and has no apparent benefit in a newly born infant whose asphyxia is not opioid-related",
+  short: "FDA label (naloxone)",
+};

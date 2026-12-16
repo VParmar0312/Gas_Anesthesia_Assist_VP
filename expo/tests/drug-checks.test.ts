@@ -121,6 +121,7 @@ test("only the contradicted v1 values change; the v1 file stays verbatim as hist
     "Adenosine",
     "Atropine",
     "Flumazenil",
+    "Naloxone",
     "Tranexamic Acid (TXA)",
     "Protamine",
     "Intralipid 20%",
@@ -238,7 +239,12 @@ test("V-D52f7 (D-52): metoclopramide, flumazenil and naloxone show a cited adopt
     for (const id of ids)
       assert.ok(check.sources.includes(id), `${name}: ${id}`);
   }
-  assert.deepEqual(drugChecks.find((c) => c.name === "Naloxone")!.corrections, {}, "Naloxone: no v1 value changed");
+  // V-D52t (run 144) corrected the pediatric line from the label; the adult doses and notes are still v1's.
+  assert.deepEqual(
+    Object.keys(drugChecks.find((c) => c.name === "Naloxone")!.corrections),
+    ["pediatricDose"],
+    "Naloxone: only the pediatric line changed",
+  );
   // D-86 (item 341): reversal stops at 1 mg per course; 3–5 mg is the label's overdose ceiling.
   const flu = drugChecks.find((c) => c.name === "Flumazenil")!.corrections.dose!;
   assert.match(flu, /max 1 mg per course/);
@@ -542,4 +548,26 @@ test("V-D52j (run 144): bicarbonate, push-dose epinephrine and vasopressin follo
   assert.deepEqual(epi.corrections, {}, "no v1 epinephrine value changed this run");
   // Vasopressin: the Part 9 text backs run 143's corrected note.
   assert.match(follows("Vasopressin").body, /no vasopressin regimen, alone or with epinephrine, improved survival/);
+});
+
+test("V-D52t (run 144): naloxone's pediatric line follows the label, the adult titration stays", () => {
+  const nal = drugChecks.find((c) => c.name === "Naloxone")!;
+  // The label's first neonatal dose is 0.01 mg/kg; v1 printed 0.1 mg/kg, which is its second dose in a child.
+  assert.match(nal.corrections.pediatricDose!, /Neonates: 0\.01 mg\/kg IV\/IM\/SC$/);
+  assert.match(nal.corrections.pediatricDose!, /0\.01 mg\/kg IV, then 0\.1 mg\/kg if no improvement/);
+  assert.ok(nal.sources.includes("label-naloxone"));
+  // The v1 file itself stays verbatim (D-12); only the rendered drug changes.
+  const v1 = allDrugs.find((d) => d.name === "Naloxone")!;
+  assert.equal(v1.pediatricDose, "0.01 mg/kg IV; neonates: 0.1 mg/kg");
+  const rendered = checkedDrugs.find((d) => d.name === "Naloxone")!;
+  assert.match(rendered.pediatricDose!, /Neonates: 0\.01 mg\/kg/);
+  // The adult partial-reversal dose is unchanged: M&M's 40–80 mcg steps sit below the label's 0.1–0.2 mg.
+  assert.equal(
+    rendered.dose,
+    "Partial reversal: 0.04–0.08 mg IV q2–3min; Full reversal (OD): 0.4–2 mg IV/IM",
+  );
+  const follows = nal.textbook.find((t) => t.title.includes("neonate starts at 0.01 mg/kg"))!;
+  assert.match(follows.body, /only the first 2 h of neonatal life/);
+  // The pediatric line is no longer listed as unverified, because the label settles it.
+  assert.ok(!nal.notVerified.some((n) => /neonatal 0\.1 mg\/kg/.test(n)));
 });

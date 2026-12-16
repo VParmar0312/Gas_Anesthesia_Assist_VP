@@ -1255,7 +1255,7 @@ drugChecks.push(
   {
     name: "Naloxone",
     checkedOn: ON,
-    sources: [...rev, "lit-saari2024", "lit-isoardi2024"],
+    sources: [...rev, "lit-saari2024", "lit-isoardi2024", "label-naloxone"],
     textbook: [
       {
         title: "Dose",
@@ -1269,13 +1269,23 @@ drugChecks.push(
         title: "Gas follows: expect the effect to fade before a long-acting opioid's",
         body: "Naloxone's half-life is 60–120 min because it is cleared quickly; intramuscular naloxone acts longer than IV (Saari 2024 review). In opioid poisoning, adding 1.6 mg IM to titrated IV naloxone cut recurrence of respiratory depression within 4 h from 72% to 41% (Isoardi 2024 trial). As M&M 7e ch 17 advises, titrate 40–80 mcg IV and, for longer-acting opioids, add IM naloxone or an infusion and keep watching.",
       },
+      {
+        title: "Gas follows: a neonate starts at 0.01 mg/kg, not 0.1",
+        body: "The US label gives children in known or suspected opioid overdose 0.01 mg/kg IV first and 0.1 mg/kg only if that does not improve them, and starts a neonate with opioid-induced depression at 0.01 mg/kg IV, IM or SC. This page's pediatric line has been corrected to match it. For postoperative depression the label titrates 0.1–0.2 mg in adults and 0.005–0.01 mg in children every 2–3 min; Gas keeps M&M 7e ch 17's smaller 40–80 mcg adult steps, which stay inside the label's ceiling and leave the patient's analgesia. The label also notes that naloxone given to the mother shortly before delivery lasts only the first 2 h of neonatal life, and that it has no apparent benefit in a newly born infant whose asphyxia is not opioid-related.",
+      },
     ],
-    corrections: {},
+    // V-D52t (D-86): the label starts a neonate at 0.01 mg/kg; 0.1 mg/kg is its second dose in a child who does not
+    // improve, so v1's "neonates: 0.1 mg/kg" is ten times the label's first neonatal dose. The adult 40–80 mcg
+    // titration stands: M&M 7e ch 17 gives it for postoperative depression, below the label's 0.1–0.2 mg increments.
+    corrections: {
+      pediatricDose:
+        "Overdose: 0.01 mg/kg IV, then 0.1 mg/kg if no improvement; postoperative depression: 0.005–0.01 mg steps IV q2–3min. Neonates: 0.01 mg/kg IV/IM/SC",
+    },
     notVerified: [
       "Overdose dose 0.4–2 mg IV/IM (overdose dosing is outside the chapter)",
       "Duration 30–90 min (M&M gives 30–45 min IV; the upper figure is not contradicted for IM use)",
-      "Pediatric 0.01 mg/kg; neonatal 0.1 mg/kg",
     ],
+    doseSources: ["mm7-ch17", "label-naloxone"],
   },
 );
 
