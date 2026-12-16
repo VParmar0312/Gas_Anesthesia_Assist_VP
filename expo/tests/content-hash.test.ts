@@ -49,7 +49,9 @@ const EXPECTED: Record<string, string> = {
   catalog: "1c1e3481822db362",
   drugs: "e36c7a7933e4a7eb",
   drugDetails: "83ad42c39cfbcd70",
-  cheatSheets: "284eb4c2631b63d0",
+  // L-10a (run 142): the crisis sheet's source list gained "mm7-ch51" (the hemorrhage page's new source); a JSON diff
+  // of cheatSheets before and after shows that one added id and nothing else (before: 284eb4c2631b63d0).
+  cheatSheets: "aaf2c7ffd1ecdf30",
   caseSetups: "e3592f6c29230bd0",
   checklists: "5cc6821f2512925e",
   blocks: "59caf8211dbe5618",

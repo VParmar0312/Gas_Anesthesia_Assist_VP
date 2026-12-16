@@ -423,7 +423,7 @@ Object.assign(sources, {
     url: "",
     checked: "2026-12-03",
     scope:
-      "RCRI or NSQIP with surgical risk; functional capacity (DASI, 4 METs) when risk is elevated",
+      "RCRI or NSQIP with surgical risk; functional capacity (DASI, 4 METs) when risk is elevated; L-10a (Coronary Artery Disease section, read 16 Dec 2026): a troponin rise after surgery without other signs of MI marks myocardial injury and higher risk, and which patients to test and what to do with a positive result remain controversial",
   },
 });
 

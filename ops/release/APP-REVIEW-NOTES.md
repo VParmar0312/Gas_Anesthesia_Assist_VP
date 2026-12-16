@@ -88,6 +88,7 @@ Contact: apeironresearch01@gmail.com
 | Support and contact | `docs/support.html:108`; D-69 |
 
 Not in the Notes on purpose: Gas 2.0 withholds nothing from 1.0.0 (D-12), so there is no "withheld outputs" list;
-`ops/REGULATORY.md` §3 rule 5 predates D-12. Nine of the 663 library entries have an empty sources list
-(`infusion`, `dilution`, `ventilation`, `dose-volume`, `percent`, `units`, `hemorrhage`, `pediatric`,
-`cardiac-labs`); six are unit arithmetic, three (`hemorrhage`, `pediatric`, `cardiac-labs`) are clinical pages.
+`ops/REGULATORY.md` §3 rule 5 predates D-12. Six of the 664 library entries have an empty sources list
+(`infusion`, `dilution`, `ventilation`, `dose-volume`, `percent`, `units`), all unit arithmetic; the three clinical
+pages that had none (`hemorrhage`, `pediatric`, `cardiac-labs`) cite textbook chapters since L-10a (run 142;
+`expo/tests/library-sources.test.ts`).

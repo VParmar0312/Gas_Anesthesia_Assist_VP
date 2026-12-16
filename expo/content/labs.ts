@@ -82,7 +82,7 @@ export const labGroups: LabGroup[] = [
     id: "cardiac-labs",
     title: "Cardiac biomarkers",
     tone: "rose",
-    sourceIds: [],
+    sourceIds: ["mm7-ch21"],
     tests: "High-sensitivity troponin · BNP / NT-proBNP · CK-MB",
     range:
       "Assay-specific: use the reference limits, units and population limits your laboratory reports for its assay.",

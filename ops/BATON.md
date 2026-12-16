@@ -17,8 +17,8 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Branch | claude/charming-ptolemy-td03z1 → main (fast-forward only) |
 | Last pushed commit | git log -1 origin/claude/charming-ptolemy-td03z1 after fetching the branch |
 | Last reviewed commit | 547ea45 (run 142 pickup: a72b586 E-12 test and 70e1754 S-030d board words read, clean) |
-| Starting checks | 1,601 tests (run 142, P-09b added 6), 17 mock e2e, export, 17 journeys OK, 0 STOP; eval:results --check 7 same. |
-| Row in hand | P-09b done (machine-readable eval records). Next candidates: L-10a, K-31, P-09e, M-12. |
+| Starting checks | 1,603 tests (run 142), 17 mock e2e, export, 17 journeys OK, 0 STOP; eval:results --check 7 same. |
+| Row in hand | L-10a done (sources on hemorrhage, pediatric, cardiac-labs). New row L-10b. Next: stranger review of the last three commits, then K-31 or P-09e. |
 | Next step | Take the next 2.0 row with no owner, phone, build or clinician need (run 142 list in ops/HANDOFF.md §2 when written). |
 | Uncommitted intentions | None |
 | Owner items waiting | GAS2-C23-1 (redeploy case-build to gas-dev; now also carries C-23 escalation), GAS2-C23-2 (escalation cost), GAS2-S030-1 (four tool-row choices), GAS2-C06A-1, GAS2-ACGME-1, GAS2-SMTP-1, GAS2-PROD-2, GAS2-34 delete test, GAS_ALLOW_EVAL_TOKEN on gas-dev, written ZDR (D-67), C-19 policy publish, L-07b with a TestFlight build |

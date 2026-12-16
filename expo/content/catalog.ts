@@ -815,7 +815,7 @@ export const crisisEntries: Entry[] = [
     "hemorrhage",
     "Major hemorrhage",
     "Activate the local hemorrhage protocol",
-    [],
+    ["mm7-ch51"],
     ["MTP", "bleeding"],
   ],
   [
@@ -863,7 +863,8 @@ export const assessmentEntries: Entry[] = [
     title: "Pediatric preparation",
     summary: "Age-aware preparation checklist and explicit sizing limits",
     aliases: ["peds", "child", "neonate"],
-    sources: [],
+    // L-10a: the v1 formulas this page shows, and the sources they were checked against (V-calc pediatric rows, G-07).
+    sources: ["gas-v1", "mm7-ch42", "mm7-ch51", "aha2025-pals"],
     quick: [],
     learn: [],
     related: [],
