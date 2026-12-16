@@ -65,6 +65,8 @@ import {
 } from "../content/caseWorkspace";
 import { describeFindings } from "../utils/deidentify";
 import { Highlighted } from "./CaseChecklist";
+import { useToolOpener } from "./CaseTools";
+import type { CaseTool } from "../content/caseTools";
 
 const ICON: Record<TodoSection, LucideIcon> = {
   preop: ClipboardList,
@@ -98,6 +100,25 @@ function libraryChip(
   ) : undefined;
 }
 
+/** S-004 (spec 05 §5 (b)): at most two chips on an item, each opening its tool as the tool row does. */
+function itemChips(
+  tools: CaseTool[] | undefined,
+  open: (t: CaseTool) => void,
+): React.ReactNode {
+  return tools?.length
+    ? tools.map((t) => (
+        <ToolChip
+          key={t.id}
+          name={t.name}
+          label={t.title}
+          detail={t.detail}
+          needs={t.needs}
+          onPress={() => open(t)}
+        />
+      ))
+    : undefined;
+}
+
 export function CaseSections({
   c,
   save,
@@ -108,6 +129,7 @@ export function CaseSections({
   save: (f: (x: GasCase) => GasCase) => Promise<unknown>;
 }) {
   const router = useRouter();
+  const { open: openTool, sheet: toolSheet } = useToolOpener();
   const { data: prefs } = useStore(preferencesStore);
   const depth = prefs.caseDepth ?? "full";
   const [choosing, setChoosing] = useState(false);
@@ -201,6 +223,7 @@ export function CaseSections({
     lists.filter((l) => items.some((i) => listIdOf(c.checklist[i.k]) === l.id));
   return (
     <>
+      {toolSheet}
       {removed ? (
         <Notice appear>{`Deleted “${removed.item.text.slice(0, 60)}”.`}</Notice>
       ) : null}
@@ -306,7 +329,13 @@ export function CaseSections({
                         ? undefined
                         : () => startEdit(it.k)
                     }
-                    tools={libraryChip(it, (href) => router.push(href))}
+                    tools={
+                      libraryChip(it, (href) => router.push(href)) ??
+                      itemChips(
+                        it.edited ? undefined : view.itemTools.get(it.text),
+                        openTool,
+                      )
+                    }
                   />
                 </SwipeRow>
                 {editing === it.k ? (

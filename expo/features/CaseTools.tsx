@@ -22,11 +22,16 @@ import { choicesFromParams, prefillFromParams } from "../content/caseSizing";
 export const opensInPlace = (t: Pick<CaseTool, "id" | "pathname">) =>
   !t.pathname && toolDefinitions.some((d) => d.id === t.id);
 
-export function CaseTools({ tools }: { tools: CaseView["tools"] }) {
+/**
+ * S-004: how a chip opens its tool, shared by the tool row and the chips on single to-do items (spec 05 §5 (b)), so
+ * both open the same calculator in the same sheet. Render `sheet` once where the chips are.
+ */
+export function useToolOpener(): {
+  open: (t: CaseTool) => void;
+  sheet: React.ReactNode;
+} {
   const router = useRouter();
   const [inPlace, setInPlace] = useState<CaseTool | null>(null);
-  const { row, more } = tools;
-  if (!row.length) return null;
   const open = (t: CaseTool) => {
     if (opensInPlace(t)) {
       setInPlace(t);
@@ -43,22 +48,32 @@ export function CaseTools({ tools }: { tools: CaseView["tools"] }) {
     else router.push(entryRoute(entry));
   };
   const def = inPlace && toolDefinitions.find((d) => d.id === inPlace.id);
+  const sheet =
+    inPlace && def ? (
+      <CaseEditorSheet
+        title={def.title}
+        dirty={false}
+        closeLabel="Close"
+        onCancel={() => setInPlace(null)}
+      >
+        <ToolPanel
+          id={def.id}
+          prefill={prefillFromParams(def, inPlace.params)}
+          answered={choicesFromParams(def, inPlace.params)}
+        />
+      </CaseEditorSheet>
+    ) : null;
+  return { open, sheet };
+}
+
+export function CaseTools({ tools }: { tools: CaseView["tools"] }) {
+  const router = useRouter();
+  const { open, sheet } = useToolOpener();
+  const { row, more } = tools;
+  if (!row.length) return null;
   return (
     <>
-      {inPlace && def ? (
-        <CaseEditorSheet
-          title={def.title}
-          dirty={false}
-          closeLabel="Close"
-          onCancel={() => setInPlace(null)}
-        >
-          <ToolPanel
-            id={def.id}
-            prefill={prefillFromParams(def, inPlace.params)}
-            answered={choicesFromParams(def, inPlace.params)}
-          />
-        </CaseEditorSheet>
-      ) : null}
+      {sheet}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}

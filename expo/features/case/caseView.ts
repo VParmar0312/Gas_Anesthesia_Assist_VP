@@ -8,6 +8,7 @@ import {
   type Depth,
 } from "../../content/caseSections";
 import { caseTools } from "../../content/caseTools";
+import { caseItemTools } from "../../content/itemTools";
 import { owed, type GasCase } from "../../content/caseWorkspace";
 
 export type Stage = "prep" | "room" | "log";
@@ -62,6 +63,8 @@ export function caseView(
     groups,
     rest,
     tools: caseTools(c),
+    /** S-004 (spec 05 §5 (b)): chips on the to-do items a tool serves, by item text. */
+    itemTools: caseItemTools(c),
     progress: checklistProgress(c.checklist),
     owedLine: profile.acgme && questions.length ? questions.join(", ") : "",
     action: c.loggedAt

@@ -1,0 +1,101 @@
+#!/usr/bin/env node
+// S-004 (spec 05 §5 (b)): tool chips on single to-do items of the case page, on the web export. Starts a synthetic
+// bariatric case, opens every closed section, and checks: the STOP-Bang chip sits on the STOP-Bang line (not only in
+// the tool row), opening it shows the calculator in a sheet without leaving the case (the URL does not change), Close
+// returns to the case; a cataract case shows the fire-risk chip on its oxygen line; a hypospadias case shows the
+// pediatric fluid chip with the weight the plan gave; axe and contrast on the open chip state, light and dark.
+// Usage: node scripts/item-tools-check.js expo/dist (exits 1 on a failure). Synthetic cases only, no network.
+const { chromium } = require("../expo/node_modules/playwright");
+const offlinePage = require("./offline-page");
+const contrast = require("./contrast-measure");
+
+async function startCase(page, go, tap, board) {
+  await go("/case/new");
+  await page.getByLabel("Note or board").fill(board);
+  await page.waitForTimeout(300);
+  // One line reads as a few words ("Start the case"); a line and a plan read as a note ("Build case").
+  const build = page.getByText("Build case", { exact: true }).filter({ visible: true });
+  await ((await build.count()) ? build.last().click() : tap("Start the case"));
+  await page.waitForURL(/case\/case-/);
+  await page.waitForTimeout(400);
+  // Open every closed section (headers read "Airway, 0 of 8 done") so each item is drawn.
+  for (let i = 0; i < 20; i++) {
+    const closed = page
+      .locator('[aria-expanded="false"][aria-label$=" done"]')
+      .filter({ visible: true })
+      .first();
+    if (!(await closed.count())) break;
+    await closed.click();
+    await page.waitForTimeout(80);
+  }
+}
+/** The item whose spoken label starts with `line`: its column holds the row and the item's chip row. */
+const itemColumn = (page, line) =>
+  page.locator(`[aria-label^="${line.replace(/"/g, '\\"')}"]`).first().locator("xpath=../..");
+/** The chips drawn on that item (their accessible names). */
+async function chipsOnItem(page, line) {
+  const col = itemColumn(page, line);
+  if (!(await col.count())) return null;
+  return col.getByRole("button").evaluateAll((els) =>
+    els.map((b) => b.getAttribute("aria-label") || b.innerText).filter((x) => x && !x.startsWith("Why:")),
+  );
+}
+
+(async () => {
+  const browser = await chromium.launch();
+  const out = [];
+  let failed = 0;
+  const ok = (name, pass, extra = "") => {
+    out.push(`${pass ? "ok  " : "FAIL"} ${name}${extra ? " · " + extra : ""}`);
+    if (!pass) failed++;
+  };
+  for (const scheme of ["light", "dark"]) {
+    const { page, go, tap, errors } = await offlinePage(browser);
+    await page.emulateMedia({ colorScheme: scheme });
+    await startCase(page, go, tap, "Lap sleeve gastrectomy GA\n45 yo F, 140 kg, 165 cm. Snores.");
+    const chips = await chipsOnItem(page, "OSA is often undiagnosed");
+    ok(`${scheme}: STOP-Bang chip on the STOP-Bang line`, !!chips && chips.some((c) => /STOP-Bang/.test(c)), JSON.stringify(chips));
+    const airway = await chipsOnItem(page, "Airway: neck circumference");
+    ok(`${scheme}: airway chip on the airway line`, !!airway && airway.some((c) => /Airway assessment/.test(c)), JSON.stringify(airway));
+    const url = page.url();
+    const chip = itemColumn(page, "OSA is often undiagnosed").getByRole("button", { name: /^STOP-Bang/ }).first();
+    await chip.scrollIntoViewIfNeeded();
+    await chip.click();
+    const sheet = page.getByRole("dialog");
+    await sheet.waitFor();
+    ok(`${scheme}: the chip opens the calculator in a sheet`, (await sheet.innerText()).includes("STOP-Bang"));
+    ok(`${scheme}: the case stays open (URL unchanged)`, page.url() === url);
+    await page.addScriptTag({ path: require.resolve("../expo/node_modules/axe-core/axe.min.js") });
+    const violations = await page.evaluate(async () =>
+      (await window.axe.run({ runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] } })).violations.map((v) => v.id),
+    );
+    const m = await contrast(page);
+    ok(`${scheme}: axe on the open sheet`, violations.length === 0, JSON.stringify(violations));
+    ok(`${scheme}: contrast on the open sheet`, m.n > 0 && m.fail === 0, `${m.n} texts, min ${m.min}`);
+    await sheet.getByRole("button", { name: "Close", exact: true }).click();
+    await sheet.waitFor({ state: "hidden" });
+    ok(`${scheme}: Close returns to the case`, page.url() === url);
+    await page.addScriptTag({ path: require.resolve("../expo/node_modules/axe-core/axe.min.js") }).catch(() => {});
+    const caseViolations = await page.evaluate(async () =>
+      (await window.axe.run({ runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] } })).violations.map((v) => v.id),
+    );
+    const cm = await contrast(page);
+    ok(`${scheme}: axe and contrast on the case with every section open`, caseViolations.length === 0 && cm.fail === 0, `${JSON.stringify(caseViolations)} ${cm.n} texts, min ${cm.min}`);
+    if (scheme === "light") {
+      await startCase(page, go, tap, "Cataract MAC\n78 yo M");
+      const fire = await chipsOnItem(page, "Oxygen under the drape");
+      ok("cataract: fire-risk chip on the oxygen line", !!fire && fire.some((c) => /fire risk/i.test(c)), JSON.stringify(fire));
+      await startCase(page, go, tap, "Hypospadias repair GA\n4 yo M, 18 kg. Healthy.");
+      const fluids = await chipsOnItem(page, "Maintenance balanced salt by 4-2-1");
+      ok("hypospadias: pediatric fluid chip with the plan's weight", !!fluids && fluids.some((c) => /Maintenance and fasting deficit/.test(c)), JSON.stringify(fluids));
+      const fluidText = await itemColumn(page, "Maintenance balanced salt by 4-2-1").getByRole("button", { name: /Maintenance and fasting deficit/ }).first().innerText();
+      ok("hypospadias: the chip shows 18 kg", /18 kg/.test(fluidText), fluidText.replace(/\s+/g, " "));
+    }
+    ok(`${scheme}: no page errors`, errors.length === 0, errors.join(" | ").slice(0, 200));
+    await page.close();
+  }
+  await browser.close();
+  console.log(out.join("\n"));
+  console.log(`item-tools-check: ${out.length - failed}/${out.length}`);
+  process.exit(failed ? 1 : 0);
+})();

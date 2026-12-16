@@ -1,0 +1,743 @@
+{
+ "about": "S-004 item chips (run 145): every setup checklist item that names a Gas calculator, found by a keyword scan over all setup checklists, each labelled by hand with the tool that serves it (null: the tool does not serve this item). Labels written before the links were wired; content/itemTools.ts is these labels, so the test checks they still agree.",
+ "items": [
+  {
+   "setup": "setup-lap-bariatric",
+   "phase": "Before you go in",
+   "text": "Airway: neck circumference (40 cm or more predicts difficulty), Mallampati and old anesthetic records.",
+   "tool": "airway-assessment"
+  },
+  {
+   "setup": "setup-lap-bariatric",
+   "phase": "Before you go in",
+   "text": "OSA is often undiagnosed: STOP-Bang 5–8 suggests moderate or severe OSA; patients bring their CPAP.",
+   "tool": "stop-bang"
+  },
+  {
+   "setup": "setup-lap-bariatric",
+   "phase": "During the case",
+   "text": "Tidal volume 6–8 mL/kg predicted body weight; PEEP with recruitment maneuvers prevents atelectasis (see differences).",
+   "tool": "lung-protective"
+  },
+  {
+   "setup": "setup-lap-adrenalectomy",
+   "phase": "Before you leave",
+   "text": "Hypoglycemia as insulin sensitivity returns (dextrose-containing maintenance fluid, glucose every 1–2 h for 12 h)",
+   "tool": null
+  },
+  {
+   "setup": "setup-incisional-hernia",
+   "phase": "Watch for",
+   "text": "Wound infection 1–2%. Raised abdominal pressure (high BMI, chronic cough, straining) should be controlled to lower recurrence",
+   "tool": null
+  },
+  {
+   "setup": "setup-liver-transplant",
+   "phase": "Before you leave",
+   "text": "Serial LFTs, PT, ammonia, lactate, TEG and bile output: lactate should clear and PT improve",
+   "tool": "teg-liver"
+  },
+  {
+   "setup": "setup-damage-control-laparotomy",
+   "phase": "Before you leave",
+   "text": "Hgb, PT/PTT, platelets, TEG, CXR",
+   "tool": null
+  },
+  {
+   "setup": "setup-liver-spleen-trauma",
+   "phase": "Before you leave",
+   "text": "Hgb, PT/PTT, platelets, TEG, CXR",
+   "tool": null
+  },
+  {
+   "setup": "setup-abdominal-vascular-trauma",
+   "phase": "Before you leave",
+   "text": "Hgb, PT/PTT, platelets, TEG, CXR",
+   "tool": null
+  },
+  {
+   "setup": "setup-pediatric-trauma-access",
+   "phase": "Room, monitors and drugs",
+   "text": "Broselow tape for weight, tube size and drug doses",
+   "tool": null
+  },
+  {
+   "setup": "setup-open-bariatric",
+   "phase": "Induction and airway plan",
+   "text": "Rapid-sequence induction with cricoid pressure: propofol 2–2.5 mg/kg lean body weight and succinylcholine 1 mg/kg total body weight",
+   "tool": "body"
+  },
+  {
+   "setup": "setup-open-bariatric",
+   "phase": "Induction and airway plan",
+   "text": "Induction hypnotics and opioids by lean body weight",
+   "tool": "body"
+  },
+  {
+   "setup": "setup-ec-ic-bypass",
+   "phase": "Induction and airway plan",
+   "text": "Ephedrine or phenylephrine boluses to hold CPP",
+   "tool": "cerebral-perfusion"
+  },
+  {
+   "setup": "setup-craniotomy-tumor",
+   "phase": "Room and drugs",
+   "text": "Arterial line zeroed at the head (external auditory meatus) to read CPP; ABGs to set the PaCO₂, because end-tidal CO₂ alone misleads.",
+   "tool": "cerebral-perfusion"
+  },
+  {
+   "setup": "setup-craniotomy-tumor",
+   "phase": "During the case",
+   "text": "Lung-protective ventilation (tidal volume ≤6 mL/kg); avoid high mean airway pressure, which raises ICP.",
+   "tool": "lung-protective"
+  },
+  {
+   "setup": "setup-combined-spinal-fusion",
+   "phase": "Room, monitors and drugs",
+   "text": "Massive transfusion protocol if uncontrolled",
+   "tool": "mtp-tally"
+  },
+  {
+   "setup": "setup-cataract",
+   "phase": "Room and drugs",
+   "text": "Oxygen under the drape, FiO₂ under 0.3 if cautery may be used (fire risk).",
+   "tool": "fire-risk"
+  },
+  {
+   "setup": "setup-corneal-transplant",
+   "phase": "Room, monitors and drugs",
+   "text": "Oxygen by nasal prongs or mask, FiO₂ under 0.3 if cautery may be used (fire risk)",
+   "tool": "fire-risk"
+  },
+  {
+   "setup": "setup-trabeculectomy",
+   "phase": "Room, monitors and drugs",
+   "text": "Oxygen by nasal prongs or mask, FiO₂ under 0.3 if cautery may be used (fire risk)",
+   "tool": "fire-risk"
+  },
+  {
+   "setup": "setup-ectropion",
+   "phase": "Room, monitors and drugs",
+   "text": "Oxygen by nasal prongs or mask, FiO₂ under 0.3 if cautery may be used (fire risk)",
+   "tool": "fire-risk"
+  },
+  {
+   "setup": "setup-entropion",
+   "phase": "Room, monitors and drugs",
+   "text": "Oxygen by nasal prongs or mask, FiO₂ under 0.3 if cautery may be used (fire risk)",
+   "tool": "fire-risk"
+  },
+  {
+   "setup": "setup-ptosis",
+   "phase": "Room, monitors and drugs",
+   "text": "Oxygen by nasal prongs or mask, FiO₂ under 0.3 if cautery may be used (fire risk)",
+   "tool": "fire-risk"
+  },
+  {
+   "setup": "setup-eyelid-reconstruction",
+   "phase": "Room, monitors and drugs",
+   "text": "Oxygen by nasal prongs or mask, FiO₂ under 0.3 if cautery may be used (fire risk)",
+   "tool": "fire-risk"
+  },
+  {
+   "setup": "setup-pterygium",
+   "phase": "Room, monitors and drugs",
+   "text": "Oxygen by nasal prongs or mask, FiO₂ under 0.3 if cautery may be used (fire risk)",
+   "tool": "fire-risk"
+  },
+  {
+   "setup": "setup-microlaryngoscopy",
+   "phase": "Watch for",
+   "text": "Airway fire: at once disconnect the circuit",
+   "tool": null
+  },
+  {
+   "setup": "setup-tracheostomy",
+   "phase": "During the case",
+   "text": "Airway fire: disconnect, pour saline, ventilate with room air by self-inflating bag; the tube usually stays.",
+   "tool": null
+  },
+  {
+   "setup": "setup-zenker",
+   "phase": "Watch for",
+   "text": "Airway fire with laser",
+   "tool": "fire-risk"
+  },
+  {
+   "setup": "setup-transoral-robotic",
+   "phase": "Induction and airway plan",
+   "text": "A sudden leak spoils the field and creates a fire risk with laser or cautery",
+   "tool": "fire-risk"
+  },
+  {
+   "setup": "setup-transoral-robotic",
+   "phase": "Watch for",
+   "text": "Airway fire with laser or cautery",
+   "tool": "fire-risk"
+  },
+  {
+   "setup": "setup-cervical-node-biopsy",
+   "phase": "Induction and airway plan",
+   "text": "Local anesthesia with or without monitored sedation, or general anesthesia planned as for a selective neck dissection (airway assessment and backup plan agreed with the surgeon)",
+   "tool": "airway-assessment"
+  },
+  {
+   "setup": "setup-vats",
+   "phase": "During the case",
+   "text": "Protective one-lung ventilation: tidal volume under 6 mL/kg, plateau under 25 and peak under 35 cm H₂O, PEEP and recruitment; accept hypercapnia if saturation is good.",
+   "tool": "lung-protective"
+  },
+  {
+   "setup": "setup-thoracoplasty",
+   "phase": "Before you leave",
+   "text": "If ventilation is needed exchange the DLT for a single-lumen tube, or with a persisting BPF ventilate selectively through the DLT (smaller tidal volume to the BPF side, or pressure control)",
+   "tool": null
+  },
+  {
+   "setup": "setup-empyema-drainage",
+   "phase": "Before you leave",
+   "text": "If ventilation is needed exchange the DLT for a single-lumen tube, or with a persisting BPF ventilate selectively through the DLT (smaller tidal volume to the BPF side, or pressure control)",
+   "tool": null
+  },
+  {
+   "setup": "setup-interventional-bronchoscopy",
+   "phase": "Watch for",
+   "text": "Airway fire",
+   "tool": "fire-risk"
+  },
+  {
+   "setup": "setup-cabg",
+   "phase": "After the case",
+   "text": "Transport with ECG, arterial line and pulse oximetry, full O₂ cylinder and bag, spare tube, laryngoscope, succinylcholine and resuscitation drugs; structured ICU handoff.",
+   "tool": "cylinder"
+  },
+  {
+   "setup": "setup-cabg",
+   "phase": "After the case",
+   "text": "Bleeding: rule out a surgical cause and residual heparin (ACT), then platelets; check PT, PTT, fibrinogen and TEG. Watch for tamponade.",
+   "tool": null
+  },
+  {
+   "setup": "setup-lv-aneurysmectomy",
+   "phase": "Before you leave",
+   "text": "Watch for bleeding (rule out surgical cause and residual heparin, then platelets, check PT, PTT, fibrinogen, TEG), tamponade, ischemia, arrhythmias, cardiac failure",
+   "tool": null
+  },
+  {
+   "setup": "setup-tricuspid-valve",
+   "phase": "Before you leave",
+   "text": "Watch for bleeding (rule out surgical cause and residual heparin, then platelets, check PT, PTT, fibrinogen, TEG), tamponade, ischemia, arrhythmias, cardiac failure",
+   "tool": null
+  },
+  {
+   "setup": "setup-septal-myectomy",
+   "phase": "Before you leave",
+   "text": "Watch for bleeding (rule out surgical cause and residual heparin, then platelets, check PT, PTT, fibrinogen, TEG), tamponade, ischemia, arrhythmias, cardiac failure",
+   "tool": null
+  },
+  {
+   "setup": "setup-pericardiectomy",
+   "phase": "Before you leave",
+   "text": "Watch for bleeding (rule out surgical cause and residual heparin, then platelets, check PT, PTT, fibrinogen, TEG), tamponade, ischemia, arrhythmias, cardiac failure",
+   "tool": null
+  },
+  {
+   "setup": "setup-varicose-veins",
+   "phase": "Watch for",
+   "text": "Cauda equina syndrome after large intrathecal doses",
+   "tool": null
+  },
+  {
+   "setup": "setup-pelvic-laparotomy",
+   "phase": "Induction and airway plan",
+   "text": "Or CSE with the same spinal dose",
+   "tool": null
+  },
+  {
+   "setup": "setup-infertility-surgery",
+   "phase": "Induction and airway plan",
+   "text": "Or CSE with the same spinal dose",
+   "tool": null
+  },
+  {
+   "setup": "setup-cesarean",
+   "phase": "Before you go in",
+   "text": "Agree the urgency with the obstetrician and whether a labor epidural is in and working; that decides spinal, epidural top-up or general anesthesia.",
+   "tool": null
+  },
+  {
+   "setup": "setup-cesarean",
+   "phase": "After delivery",
+   "text": "Ongoing bleeding: tranexamic acid, massive transfusion (RBC:FFP 1:1), fibrinogen by labs and viscoelastic testing.",
+   "tool": "mtp-tally"
+  },
+  {
+   "setup": "setup-postpartum-hemorrhage",
+   "phase": "Room, monitors and drugs",
+   "text": "Two 14–16 gauge IVs, massive transfusion protocol, crossmatched blood (uncrossmatched or O-negative until available), rapid infuser and warmer, cell saver",
+   "tool": "mtp-tally"
+  },
+  {
+   "setup": "setup-postpartum-hemorrhage",
+   "phase": "Room, monitors and drugs",
+   "text": "Hb/Hct, coagulation, fibrinogen and TEG serially",
+   "tool": null
+  },
+  {
+   "setup": "setup-uterine-rupture",
+   "phase": "Room, monitors and drugs",
+   "text": "Two 14–16 gauge IVs, massive transfusion protocol, crossmatched blood (uncrossmatched or O-negative until available), rapid infuser and warmer, cell saver",
+   "tool": "mtp-tally"
+  },
+  {
+   "setup": "setup-uterine-rupture",
+   "phase": "Room, monitors and drugs",
+   "text": "Hb/Hct, coagulation, fibrinogen and TEG serially",
+   "tool": null
+  },
+  {
+   "setup": "setup-uterine-rupture",
+   "phase": "Before you leave",
+   "text": "Continued massive transfusion for ongoing bleeding",
+   "tool": "mtp-tally"
+  },
+  {
+   "setup": "setup-lap-hysterectomy",
+   "phase": "Before you go in",
+   "text": "Advanced lung or heart disease and diaphragmatic hernia tolerate pneumoperitoneum and steep tilt poorly; high BMI makes steep Trendelenburg harder.",
+   "tool": null
+  },
+  {
+   "setup": "setup-lap-hysterectomy",
+   "phase": "During the case",
+   "text": "Steep tilt with pneumoperitoneum can nearly halve compliance: peak pressure rises on volume control, tidal volume falls on pressure control; add PEEP.",
+   "tool": null
+  },
+  {
+   "setup": "setup-anterior-thoracolumbar-reconstruction",
+   "phase": "Room, monitors and drugs",
+   "text": "Blood in the room for possible massive transfusion",
+   "tool": "mtp-tally"
+  },
+  {
+   "setup": "setup-anterior-lumbosacral-reconstruction",
+   "phase": "Room, monitors and drugs",
+   "text": "Blood in the room for possible massive transfusion",
+   "tool": "mtp-tally"
+  },
+  {
+   "setup": "setup-burn-excision-grafting",
+   "phase": "Before you leave",
+   "text": "Hct, ABG, electrolytes, PT, PTT and platelets after massive transfusion",
+   "tool": null
+  },
+  {
+   "setup": "setup-airway-foreign-body",
+   "phase": "Watch for",
+   "text": "Airway fire",
+   "tool": "fire-risk"
+  },
+  {
+   "setup": "setup-pediatric-laryngoscopy",
+   "phase": "Watch for",
+   "text": "Airway fire",
+   "tool": "fire-risk"
+  },
+  {
+   "setup": "setup-deep-neck-abscess",
+   "phase": "Induction and airway plan",
+   "text": "Fiberoptic and video laryngoscopes and the full range of tube sizes at hand",
+   "tool": null
+  },
+  {
+   "setup": "setup-branchial-cleft-cyst",
+   "phase": "Induction and airway plan",
+   "text": "Fiberoptic and video laryngoscopes and the full range of tube sizes at hand",
+   "tool": null
+  },
+  {
+   "setup": "setup-laryngotracheal-reconstruction",
+   "phase": "Watch for",
+   "text": "Airway fire",
+   "tool": "fire-risk"
+  },
+  {
+   "setup": "setup-tetralogy-repair",
+   "phase": "Watch for",
+   "text": "Bleeding and coagulopathy of cyanosis (TEG/ROTEM)",
+   "tool": null
+  },
+  {
+   "setup": "setup-pediatric-neck-mass",
+   "phase": "Room, monitors and drugs",
+   "text": "Full range of tube sizes, fiberoptic bronchoscope, difficult airway equipment",
+   "tool": null
+  },
+  {
+   "setup": "setup-abdominal-wall-defect",
+   "phase": "Induction and airway plan",
+   "text": "Tube sized for a leak at 18–35 cm H₂O (a bigger leak makes ventilation difficult after a tight closure)",
+   "tool": null
+  },
+  {
+   "setup": "setup-pediatric-renal-surgery",
+   "phase": "Room, monitors and drugs",
+   "text": "4-2-1 maintenance",
+   "tool": "peds-fluids"
+  },
+  {
+   "setup": "setup-pediatric-pcnl",
+   "phase": "Room, monitors and drugs",
+   "text": "Maintenance balanced salt by 4-2-1 (4 mL/kg/h for 1–10 kg, +2 for 11–20 kg, +1 over 20 kg)",
+   "tool": "peds-fluids"
+  },
+  {
+   "setup": "setup-pediatric-cystoscopy",
+   "phase": "Room, monitors and drugs",
+   "text": "Maintenance balanced salt by 4-2-1 (4 mL/kg/h for 1–10 kg, +2 for 11–20 kg, +1 over 20 kg)",
+   "tool": "peds-fluids"
+  },
+  {
+   "setup": "setup-ureteral-reimplant",
+   "phase": "Room, monitors and drugs",
+   "text": "Maintenance balanced salt by 4-2-1 (4 mL/kg/h for 1–10 kg, +2 for 11–20 kg, +1 over 20 kg)",
+   "tool": "peds-fluids"
+  },
+  {
+   "setup": "setup-bladder-augmentation",
+   "phase": "Room, monitors and drugs",
+   "text": "Maintenance balanced salt by 4-2-1 (4 mL/kg/h for 1–10 kg, +2 for 11–20 kg, +1 over 20 kg)",
+   "tool": "peds-fluids"
+  },
+  {
+   "setup": "setup-hypospadias",
+   "phase": "Room, monitors and drugs",
+   "text": "Maintenance balanced salt by 4-2-1 (4 mL/kg/h for 1–10 kg, +2 for 11–20 kg, +1 over 20 kg)",
+   "tool": "peds-fluids"
+  },
+  {
+   "setup": "setup-pediatric-genitoplasty",
+   "phase": "Room, monitors and drugs",
+   "text": "Maintenance balanced salt by 4-2-1 (4 mL/kg/h for 1–10 kg, +2 for 11–20 kg, +1 over 20 kg)",
+   "tool": "peds-fluids"
+  },
+  {
+   "setup": "setup-orchiopexy",
+   "phase": "Room, monitors and drugs",
+   "text": "Maintenance by 4-2-1. Caudal kit",
+   "tool": "peds-fluids"
+  },
+  {
+   "setup": "setup-pediatric-robotic-urology",
+   "phase": "Room, monitors and drugs",
+   "text": "Maintenance balanced salt by 4-2-1 (4 mL/kg/h for 1–10 kg, +2 for 11–20 kg, +1 over 20 kg)",
+   "tool": "peds-fluids"
+  },
+  {
+   "setup": "setup-supracondylar-pinning",
+   "phase": "Room, monitors and drugs",
+   "text": "Balanced salt by the 4-2-1 rule",
+   "tool": "peds-fluids"
+  },
+  {
+   "setup": "setup-lateral-condyle-fracture",
+   "phase": "Room, monitors and drugs",
+   "text": "Balanced salt by the 4-2-1 rule",
+   "tool": "peds-fluids"
+  },
+  {
+   "setup": "setup-bone-cyst-injection",
+   "phase": "Room, monitors and drugs",
+   "text": "Balanced salt by the 4-2-1 rule",
+   "tool": "peds-fluids"
+  },
+  {
+   "setup": "setup-torticollis-release",
+   "phase": "Room, monitors and drugs",
+   "text": "Balanced salt by the 4-2-1 rule",
+   "tool": "peds-fluids"
+  },
+  {
+   "setup": "setup-pollicization",
+   "phase": "Room, monitors and drugs",
+   "text": "Balanced salt by the 4-2-1 rule",
+   "tool": "peds-fluids"
+  },
+  {
+   "setup": "setup-syndactyly-release",
+   "phase": "Room, monitors and drugs",
+   "text": "Balanced salt by the 4-2-1 rule",
+   "tool": "peds-fluids"
+  },
+  {
+   "setup": "setup-pediatric-spinal-fusion",
+   "phase": "Room, monitors and drugs",
+   "text": "4-2-1 maintenance (e.g., 25 kg = 65 mL/h), warmed fluids for long cases",
+   "tool": "peds-fluids"
+  },
+  {
+   "setup": "setup-anterior-scoliosis-fusion",
+   "phase": "Room, monitors and drugs",
+   "text": "4-2-1 maintenance (e.g., 25 kg = 65 mL/h), warmed fluids for long cases",
+   "tool": "peds-fluids"
+  },
+  {
+   "setup": "setup-pediatric-pelvic-osteotomy",
+   "phase": "Room, monitors and drugs",
+   "text": "4-2-1 maintenance (e.g., 25 kg = 65 mL/h), warmed fluids for long cases",
+   "tool": "peds-fluids"
+  },
+  {
+   "setup": "setup-hip-open-reduction",
+   "phase": "Room, monitors and drugs",
+   "text": "4-2-1 maintenance (e.g., 25 kg = 65 mL/h), warmed fluids for long cases",
+   "tool": "peds-fluids"
+  },
+  {
+   "setup": "setup-adductor-psoas-release",
+   "phase": "Room, monitors and drugs",
+   "text": "4-2-1 maintenance (e.g., 25 kg = 65 mL/h), warmed fluids for long cases",
+   "tool": "peds-fluids"
+  },
+  {
+   "setup": "setup-scfe-pinning",
+   "phase": "Room, monitors and drugs",
+   "text": "4-2-1 maintenance (e.g., 25 kg = 65 mL/h), warmed fluids for long cases",
+   "tool": "peds-fluids"
+  },
+  {
+   "setup": "setup-flexible-nailing",
+   "phase": "Room, monitors and drugs",
+   "text": "4-2-1 maintenance (e.g., 25 kg = 65 mL/h), warmed fluids for long cases",
+   "tool": "peds-fluids"
+  },
+  {
+   "setup": "setup-proximal-femoral-osteotomy",
+   "phase": "Room, monitors and drugs",
+   "text": "4-2-1 maintenance (e.g., 25 kg = 65 mL/h), warmed fluids for long cases",
+   "tool": "peds-fluids"
+  },
+  {
+   "setup": "setup-epiphysiodesis",
+   "phase": "Room, monitors and drugs",
+   "text": "4-2-1 maintenance (e.g., 25 kg = 65 mL/h), warmed fluids for long cases",
+   "tool": "peds-fluids"
+  },
+  {
+   "setup": "setup-sofield-rodding",
+   "phase": "Room, monitors and drugs",
+   "text": "4-2-1 maintenance (e.g., 25 kg = 65 mL/h), warmed fluids for long cases",
+   "tool": "peds-fluids"
+  },
+  {
+   "setup": "setup-limb-lengthening",
+   "phase": "Room, monitors and drugs",
+   "text": "4-2-1 maintenance (e.g., 25 kg = 65 mL/h), warmed fluids for long cases",
+   "tool": "peds-fluids"
+  },
+  {
+   "setup": "setup-triple-arthrodesis",
+   "phase": "Room, monitors and drugs",
+   "text": "4-2-1 maintenance (e.g., 25 kg = 65 mL/h), warmed fluids for long cases",
+   "tool": "peds-fluids"
+  },
+  {
+   "setup": "setup-clubfoot-release",
+   "phase": "Room, monitors and drugs",
+   "text": "4-2-1 maintenance (e.g., 25 kg = 65 mL/h), warmed fluids for long cases",
+   "tool": "peds-fluids"
+  },
+  {
+   "setup": "setup-craniofacial-advancement",
+   "phase": "Room, monitors and drugs",
+   "text": "Balanced salt 4-2-1 plus half the fasting deficit in hour 1 and the rest over 1–2 h, third-space 0–10 mL/kg/h",
+   "tool": "peds-fluids"
+  },
+  {
+   "setup": "setup-cleft-lip-repair",
+   "phase": "Room, monitors and drugs",
+   "text": "4-2-1 maintenance",
+   "tool": "peds-fluids"
+  },
+  {
+   "setup": "setup-palatoplasty",
+   "phase": "Room, monitors and drugs",
+   "text": "4-2-1 maintenance",
+   "tool": "peds-fluids"
+  },
+  {
+   "setup": "setup-palatoplasty",
+   "phase": "Watch for",
+   "text": "Airway fire",
+   "tool": "fire-risk"
+  },
+  {
+   "setup": "setup-pharyngoplasty",
+   "phase": "Room, monitors and drugs",
+   "text": "4-2-1 maintenance",
+   "tool": "peds-fluids"
+  },
+  {
+   "setup": "setup-alveolar-bone-graft",
+   "phase": "Room, monitors and drugs",
+   "text": "4-2-1 maintenance",
+   "tool": "peds-fluids"
+  },
+  {
+   "setup": "setup-secondary-cleft-surgery",
+   "phase": "Room, monitors and drugs",
+   "text": "4-2-1 maintenance",
+   "tool": "peds-fluids"
+  },
+  {
+   "setup": "setup-otoplasty",
+   "phase": "Room, monitors and drugs",
+   "text": "4-2-1 maintenance",
+   "tool": "peds-fluids"
+  },
+  {
+   "setup": "setup-pediatric-kidney-transplant",
+   "phase": "Room, monitors and drugs",
+   "text": "K⁺-free maintenance fluids, albumin, blood",
+   "tool": null
+  },
+  {
+   "setup": "setup-ect",
+   "phase": "Room, monitors and drugs",
+   "text": "NORA (ASA out-of-OR guideline, Jaffe 13.1): primary and backup O₂ (piped plus a full E cylinder), reliable suction, scavenging for volatiles, a self-inflating bag delivering at least 90% O₂",
+   "tool": "cylinder"
+  },
+  {
+   "setup": "setup-neurointerventional",
+   "phase": "Room, monitors and drugs",
+   "text": "NORA (ASA out-of-OR guideline, Jaffe 13.1): primary and backup O₂ (piped plus a full E cylinder), reliable suction, scavenging for volatiles, a self-inflating bag delivering at least 90% O₂",
+   "tool": "cylinder"
+  },
+  {
+   "setup": "setup-stroke-thrombectomy",
+   "phase": "Room, monitors and drugs",
+   "text": "NORA (ASA out-of-OR guideline, Jaffe 13.1): primary and backup O₂ (piped plus a full E cylinder), reliable suction, scavenging for volatiles, a self-inflating bag delivering at least 90% O₂",
+   "tool": "cylinder"
+  },
+  {
+   "setup": "setup-tcar",
+   "phase": "Room, monitors and drugs",
+   "text": "NORA (ASA out-of-OR guideline, Jaffe 13.1): primary and backup O₂ (piped plus a full E cylinder), reliable suction, scavenging for volatiles, a self-inflating bag delivering at least 90% O₂",
+   "tool": "cylinder"
+  },
+  {
+   "setup": "setup-cardioversion",
+   "phase": "Room, monitors and drugs",
+   "text": "NORA (ASA out-of-OR guideline, Jaffe 13.1): primary and backup O₂ (piped plus a full E cylinder), reliable suction, scavenging for volatiles, a self-inflating bag delivering at least 90% O₂",
+   "tool": "cylinder"
+  },
+  {
+   "setup": "setup-icd-crt",
+   "phase": "Room, monitors and drugs",
+   "text": "NORA (ASA out-of-OR guideline, Jaffe 13.1): primary and backup O₂ (piped plus a full E cylinder), reliable suction, scavenging for volatiles, a self-inflating bag delivering at least 90% O₂",
+   "tool": "cylinder"
+  },
+  {
+   "setup": "setup-lead-extraction",
+   "phase": "Room, monitors and drugs",
+   "text": "NORA (ASA out-of-OR guideline, Jaffe 13.1): primary and backup O₂ (piped plus a full E cylinder), reliable suction, scavenging for volatiles, a self-inflating bag delivering at least 90% O₂",
+   "tool": "cylinder"
+  },
+  {
+   "setup": "setup-af-ablation",
+   "phase": "Room, monitors and drugs",
+   "text": "NORA (ASA out-of-OR guideline, Jaffe 13.1): primary and backup O₂ (piped plus a full E cylinder), reliable suction, scavenging for volatiles, a self-inflating bag delivering at least 90% O₂",
+   "tool": "cylinder"
+  },
+  {
+   "setup": "setup-vt-ablation",
+   "phase": "Room, monitors and drugs",
+   "text": "NORA (ASA out-of-OR guideline, Jaffe 13.1): primary and backup O₂ (piped plus a full E cylinder), reliable suction, scavenging for volatiles, a self-inflating bag delivering at least 90% O₂",
+   "tool": "cylinder"
+  },
+  {
+   "setup": "setup-tips",
+   "phase": "Room, monitors and drugs",
+   "text": "NORA (ASA out-of-OR guideline, Jaffe 13.1): primary and backup O₂ (piped plus a full E cylinder), reliable suction, scavenging for volatiles, a self-inflating bag delivering at least 90% O₂",
+   "tool": "cylinder"
+  },
+  {
+   "setup": "setup-gi-endoscopy",
+   "phase": "Before you go in",
+   "text": "OSA: plan for aspiration risk (PPI, antacid or H2 blocker if indicated), dose by ideal body weight and bring the patient's CPAP.",
+   "tool": "body"
+  },
+  {
+   "setup": "setup-gi-endoscopy",
+   "phase": "Room and drugs",
+   "text": "Operating-room standards: piped oxygen with a full backup E-cylinder, reliable suction, a self-inflating bag delivering at least 90% oxygen, and a checked machine.",
+   "tool": "cylinder"
+  },
+  {
+   "setup": "setup-ercp",
+   "phase": "Room and drugs",
+   "text": "Out-of-OR standards: piped oxygen and a full E-cylinder, suction, a self-inflating bag, standard monitors with capnography, and an emergency cart with defibrillator.",
+   "tool": "cylinder"
+  },
+  {
+   "setup": "setup-imaging-anesthesia",
+   "phase": "Room, monitors and drugs",
+   "text": "NORA (ASA out-of-OR guideline, Jaffe 13.1): primary and backup O₂ (piped plus a full E cylinder), reliable suction, scavenging for volatiles, a self-inflating bag delivering at least 90% O₂",
+   "tool": "cylinder"
+  },
+  {
+   "setup": "setup-imaging-anesthesia",
+   "phase": "Room, monitors and drugs",
+   "text": "Remove pens, scissors, IV poles, O₂ cylinders, keys, stethoscopes and ferrous jewelry",
+   "tool": null
+  },
+  {
+   "setup": "setup-airway-stent",
+   "phase": "Room, monitors and drugs",
+   "text": "NORA (ASA out-of-OR guideline, Jaffe 13.1): primary and backup O₂ (piped plus a full E cylinder), reliable suction, scavenging for volatiles, a self-inflating bag delivering at least 90% O₂",
+   "tool": "cylinder"
+  },
+  {
+   "setup": "setup-thermal-ablation",
+   "phase": "Room, monitors and drugs",
+   "text": "NORA (ASA out-of-OR guideline, Jaffe 13.1): primary and backup O₂ (piped plus a full E cylinder), reliable suction, scavenging for volatiles, a self-inflating bag delivering at least 90% O₂",
+   "tool": "cylinder"
+  },
+  {
+   "setup": "setup-ire",
+   "phase": "Room, monitors and drugs",
+   "text": "NORA (ASA out-of-OR guideline, Jaffe 13.1): primary and backup O₂ (piped plus a full E cylinder), reliable suction, scavenging for volatiles, a self-inflating bag delivering at least 90% O₂",
+   "tool": "cylinder"
+  },
+  {
+   "setup": "setup-pediatric-radiation-therapy",
+   "phase": "Room, monitors and drugs",
+   "text": "NORA (ASA out-of-OR guideline, Jaffe 13.1): primary and backup O₂ (piped plus a full E cylinder), reliable suction, scavenging for volatiles, a self-inflating bag delivering at least 90% O₂",
+   "tool": "cylinder"
+  },
+  {
+   "setup": "setup-pediatric-cardiac-cath",
+   "phase": "Room, monitors and drugs",
+   "text": "NORA (ASA out-of-OR guideline, Jaffe 13.1): primary and backup O₂ (piped plus a full E cylinder), reliable suction, scavenging for volatiles, a self-inflating bag delivering at least 90% O₂",
+   "tool": "cylinder"
+  },
+  {
+   "setup": "setup-pediatric-oncology-procedures",
+   "phase": "Room, monitors and drugs",
+   "text": "NORA (ASA out-of-OR guideline, Jaffe 13.1): primary and backup O₂ (piped plus a full E cylinder), reliable suction, scavenging for volatiles, a self-inflating bag delivering at least 90% O₂",
+   "tool": "cylinder"
+  },
+  {
+   "setup": "setup-pediatric-gi-endoscopy",
+   "phase": "Room, monitors and drugs",
+   "text": "NORA (ASA out-of-OR guideline, Jaffe 13.1): primary and backup O₂ (piped plus a full E cylinder), reliable suction, scavenging for volatiles, a self-inflating bag delivering at least 90% O₂",
+   "tool": "cylinder"
+  },
+  {
+   "setup": "setup-pediatric-imaging",
+   "phase": "Room, monitors and drugs",
+   "text": "NORA (ASA out-of-OR guideline, Jaffe 13.1): primary and backup O₂ (piped plus a full E cylinder), reliable suction, scavenging for volatiles, a self-inflating bag delivering at least 90% O₂",
+   "tool": "cylinder"
+  }
+ ]
+}

@@ -13,7 +13,14 @@ import type { GasCase } from "./caseWorkspace";
 import { calculateTool, toolDefinitions } from "./tools";
 
 export type ToolReason =
-  "setup" | "procedure" | "risk" | "sizing" | "block" | "suggested";
+  | "setup"
+  | "procedure"
+  | "risk"
+  | "sizing"
+  | "block"
+  | "suggested"
+  /** S-004 (spec 05 §5 (b)): the tool serves one to-do item (content/itemTools.ts). */
+  | "item";
 export interface CaseTool {
   id: string;
   /** Two or three words for the chip; the tool's own title is its accessible name. */
@@ -61,6 +68,9 @@ const SHORT: Record<string, string> = {
   lidocaine: "Lidocaine",
   drip: "Drip rate",
   burns: "Burns",
+  // S-004 item chips (content/itemTools.ts)
+  "fire-risk": "Fire risk",
+  cylinder: "O₂ cylinder",
 };
 
 /** A weight field that asks for another basis (lean, ideal); the case's measured weight never fills it. */
@@ -166,59 +176,91 @@ function planNamesLocal(c: GasCase): boolean {
   );
 }
 
+/** What every chip of one case is built from, computed once per case. */
+interface ToolContext {
+  m: ReturnType<typeof caseMeasures>;
+  scores: ReturnType<typeof caseRiskScores>;
+  extras: ReturnType<typeof caseToolExtras>;
+  links: ReturnType<typeof caseToolLinks>;
+  child: boolean;
+}
+
+export function toolContext(c: GasCase): ToolContext {
+  const m = caseMeasures(c);
+  return {
+    m,
+    scores: caseRiskScores(c),
+    extras: caseToolExtras(c),
+    links: caseToolLinks(m),
+    child: m.ageMonths !== undefined && m.ageMonths < 18 * 12,
+  };
+}
+
+/**
+ * One chip: the tool with every value the case states, and the result, input or missing answer it shows. Undefined
+ * for a tool Gas does not have, and for an adult-derived score on a child's case.
+ */
+export function makeCaseTool(
+  ctx: ToolContext,
+  id: string,
+  reason: ToolReason,
+  pathname?: string,
+): CaseTool | undefined {
+  const { m, scores, extras, links, child } = ctx;
+  // S-030a: a setup written for adults lists Apfel for every case, but the score was derived in adults and the
+  // tool's own scope sends children to POVOC (Fifth PONV consensus, Gan et al., Anesth Analg 2026). STOP-Bang and
+  // RCRI were derived in adults too; content/caseRisk.ts already leaves all three off a child's risk section.
+  if (child && ADULT_SCORES.has(id)) return undefined;
+  const def = toolDefinitions.find((t) => t.id === id);
+  const entry = catalog.find((e) => e.id === id);
+  const link = links.find((l) => l.toolId === id);
+  const title = def?.title ?? link?.title ?? entry?.title;
+  if (!title) return undefined;
+  const score = scores.find((s) => s.toolId === id);
+  // S-004: the same extras the case page passes when it opens a tool (sex, creatinine, labs), so a chip opens the
+  // tool with everything the case states, as spec 05 §5 asks.
+  const params = {
+    ...(def ? prefillFor(def, m) : {}),
+    ...(extras[id as ExtraToolId]?.params ?? {}),
+    ...(link?.params ?? {}),
+    ...(score?.params ?? {}),
+  };
+  const tool: CaseTool = {
+    id,
+    name: SHORT[id] ?? title,
+    title,
+    reason,
+    params,
+    pathname: pathname ?? link?.pathname,
+  };
+  const result = def ? chipResult(def, params) : undefined;
+  if (score?.missing.length)
+    tool.needs = plural(score.missing.length, "answer");
+  else if (result) {
+    tool.detail = result;
+    tool.result = true;
+  } else if (score)
+    tool.detail = `${plural(Object.keys(score.answers).length, "answer")} from the plan`;
+  else if (params.weight) tool.detail = `${params.weight} kg`;
+  // A weight the case states but outside this tool's range is not missing: say nothing rather than "add weight".
+  else if (
+    def?.fields.some((f) => f.id === "weight") &&
+    (m.weightKg === undefined ||
+      def.fields.some((f) => f.id === "weight" && OTHER_WEIGHT.test(f.label)))
+  )
+    tool.needs = "weight";
+  return tool;
+}
+
 /** Every tool the ranking finds for the case, best first; `caseTools` cuts it to the row. */
 export function rankedCaseTools(c: GasCase): CaseTool[] {
-  const m = caseMeasures(c);
-  const scores = caseRiskScores(c);
-  const extras = caseToolExtras(c);
-  const links = caseToolLinks(m);
+  const ctx = toolContext(c);
+  const { scores, links } = ctx;
   const out: CaseTool[] = [];
-  const child = m.ageMonths !== undefined && m.ageMonths < 18 * 12;
   const add = (id: string, reason: ToolReason, pathname?: string) => {
     if (out.some((t) => t.id === id)) return;
-    // S-030a: a setup written for adults lists Apfel for every case, but the score was derived in adults and the
-    // tool's own scope sends children to POVOC (Fifth PONV consensus, Gan et al., Anesth Analg 2026). STOP-Bang and
-    // RCRI were derived in adults too; content/caseRisk.ts already leaves all three off a child's risk section.
-    if (child && ADULT_SCORES.has(id)) return;
-    const def = toolDefinitions.find((t) => t.id === id);
-    const entry = catalog.find((e) => e.id === id);
-    const link = links.find((l) => l.toolId === id);
-    const title = def?.title ?? link?.title ?? entry?.title;
-    if (!title) return;
-    const score = scores.find((s) => s.toolId === id);
-    // S-004: the same extras the case page passes when it opens a tool (sex, creatinine, labs), so a chip opens the
-    // tool with everything the case states, as spec 05 §5 asks.
-    const params = {
-      ...(def ? prefillFor(def, m) : {}),
-      ...(extras[id as ExtraToolId]?.params ?? {}),
-      ...(link?.params ?? {}),
-      ...(score?.params ?? {}),
-    };
-    const tool: CaseTool = {
-      id,
-      name: SHORT[id] ?? title,
-      title,
-      reason,
-      params,
-      pathname: pathname ?? link?.pathname,
-    };
-    const result = def ? chipResult(def, params) : undefined;
-    if (score?.missing.length)
-      tool.needs = plural(score.missing.length, "answer");
-    else if (result) {
-      tool.detail = result;
-      tool.result = true;
-    } else if (score)
-      tool.detail = `${plural(Object.keys(score.answers).length, "answer")} from the plan`;
-    else if (params.weight) tool.detail = `${params.weight} kg`;
-    // A weight the case states but outside this tool's range is not missing: say nothing rather than "add weight".
-    else if (
-      def?.fields.some((f) => f.id === "weight") &&
-      (m.weightKg === undefined ||
-        def.fields.some((f) => f.id === "weight" && OTHER_WEIGHT.test(f.label)))
-    )
-      tool.needs = "weight";
-    out.push(tool);
+    const tool = makeCaseTool(ctx, id, reason, pathname);
+    if (tool) out.push(tool);
   };
   // 1. Tools the matched setup lists; with no matched setup, the tools most setups of the same name list.
   for (const s of c.setupIds) for (const r of setupTools(s)) add(r, "setup");
