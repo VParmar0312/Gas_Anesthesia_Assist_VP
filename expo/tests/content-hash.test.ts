@@ -98,7 +98,10 @@ const EXPECTED: Record<string, string> = {
   // V-D52u (run 144, hemostatics and methadone): rx-methadone, rx-idarucizumab-praxbind, rx-desmopressin-ddavp and
   // rx-dantrolene carry their FDA label sections and corrected fields; a JSON diff against the commit before showed
   // those four and nothing else, 664 pages before and after (was d509030894712f14).
-  catalog: "32381620a12c16ea",
+  // V-D52u (run 144, last unit): rx-calcium-chloride, rx-magnesium-sulfate and rx-scopolamine-patch carry their FDA
+  // label sections (and scopolamine three corrected fields); a JSON diff against the commit before showed those three
+  // and nothing else, 664 pages before and after (was 32381620a12c16ea). Dexamethasone renders outside this hash.
+  catalog: "57687159c5807be2",
   drugs: "e36c7a7933e4a7eb",
   drugDetails: "83ad42c39cfbcd70",
   // L-10a (run 142): the crisis sheet's source list gained "mm7-ch51" (the hemorrhage page's new source); a JSON diff

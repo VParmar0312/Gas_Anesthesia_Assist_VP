@@ -4245,6 +4245,53 @@ sources["label-ryanodex"] = {
   short: "FDA label (Ryanodex)",
 };
 
+sources["label-calcium-chloride"] = {
+  id: "label-calcium-chloride",
+  title: "Glenmark • Calcium Chloride Injection, 10% (DailyMed)",
+  version:
+    "SPL published 27 Nov 2026; Indications, Dosage and Administration, Contraindications and Warnings sections; read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=28c8a6c6-ffe4-40ed-816c-bd9e23464e4e",
+  checked: "2026-12-16",
+  scope:
+    "Indicated for acute symptomatic hypocalcemia in adults and children. Adults 200-1,000 mg, children 2.7-5 mg/kg, by slow IV infusion in a central or deep vein, not as a bolus, at no more than 1 mL/minute (100 mg/minute); 200 mg or 2.7 mg/kg in renal impairment. 10% is 100 mg/mL, 27 mg or 1.4 mEq of elemental calcium per mL. Contraindicated in ventricular fibrillation, in asystole and electromechanical dissociation, and in newborns who need ceftriaxone. Avoid with digoxin (arrhythmias); faster than 1 mL/minute can cause hypotension, bradycardia, arrhythmia and syncope",
+  short: "FDA label (calcium chloride)",
+};
+
+sources["label-magnesium-sulfate"] = {
+  id: "label-magnesium-sulfate",
+  title: "Baxter • Magnesium Sulfate in Water for Injection (DailyMed)",
+  version:
+    "SPL published 27 Nov 2026; Indications, Contraindications, Warnings, Precautions and Dosage sections; read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ea05b8f9-6e11-45c3-824a-4a78818019df",
+  checked: "2026-12-16",
+  scope:
+    "Indicated to prevent and control seizures in preeclampsia and eclampsia. Severe preeclampsia or eclampsia: total initial dose 10-14 g; 4 g IV at no more than 150 mg/minute except in severe eclampsia with seizures, with 4-5 g IM into each buttock, or 1-2 g/hour by constant IV infusion after the IV dose; no more than 30-40 g in 24 hours. Reflexes fade above about 4 mEq/L and vanish near 10 mEq/L, where respiratory paralysis and heart block can occur; renal excretion only, so caution in renal impairment. Contraindication as printed: IV magnesium is not to be given to mothers with toxemia in the 2 hours before delivery. Continuous use beyond 5-7 days in pregnancy can cause fetal hypocalcemia and bone abnormalities",
+  short: "FDA label (magnesium sulfate)",
+};
+
+sources["label-dexamethasone-inj"] = {
+  id: "label-dexamethasone-inj",
+  title: "Fresenius Kabi • Dexamethasone Sodium Phosphate Injection (DailyMed)",
+  version: "SPL published 16 Nov 2026; Indications, Contraindications and Warnings sections; read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4fedef4f-ec96-4f36-b2f0-01e243e3b89e",
+  checked: "2026-12-16",
+  scope:
+    "PONV is not a labelled indication, so the label gives no antiemetic dose. Contraindicated in systemic fungal infection and in hypersensitivity; live vaccines are contraindicated in people taking immunosuppressive doses. Corticosteroids suppress the immune system and raise the risk of infection with any pathogen. Contains benzyl alcohol and sodium sulfite",
+  short: "FDA label (dexamethasone)",
+};
+
+sources["label-transderm-scop"] = {
+  id: "label-transderm-scop",
+  title: "Baxter • TRANSDERM SCOP (scopolamine) transdermal system (DailyMed)",
+  version:
+    "SPL published 6 Nov 2026; Dosage and Administration, Contraindications, Warnings and Pediatric Use sections; read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b877a694-a1d0-4280-937a-a06820b12a88",
+  checked: "2026-12-16",
+  scope:
+    "Each system delivers about 1 mg of scopolamine over 3 days. PONV, for surgery other than cesarean delivery: apply behind one ear the evening before surgery and remove it 24 hours after surgery; motion sickness: at least 4 hours before the effect is needed. Contraindicated in angle-closure glaucoma and in hypersensitivity to scopolamine or other belladonna alkaloids. Warnings include acute angle-closure glaucoma, neuropsychiatric effects and hyperthermia, fatal in some cases. Safety and effectiveness in children not established; children are especially prone to its anticholinergic effects",
+  short: "FDA label (Transderm Scop)",
+};
+
 sources["label-sodium-bicarbonate"] = {
   id: "label-sodium-bicarbonate",
   title: "Hospira • Sodium Bicarbonate Injection, USP (DailyMed)",

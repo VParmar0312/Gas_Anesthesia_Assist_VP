@@ -1367,7 +1367,7 @@ drugChecks.push(
   {
     name: "Dexamethasone",
     checkedOn: ON,
-    sources: ponv,
+    sources: [...ponv, "label-dexamethasone-inj", "label-desmopressin-inj"],
     textbook: [
       {
         title: "Use and dose",
@@ -1377,12 +1377,20 @@ drugChecks.push(
         title: "Glucose and infection",
         body: "M&M: raises postoperative glucose; most studies show no increase in wound infection or cancer recurrence. Consensus: a single dose did not raise infection risk (2018 Cochrane review; PADDI trial 8 mg noninferior for 30-day surgical-site infection, including in diabetes); in diabetes peak glucose rose about 2 mmol/L (36 mg/dL) within 24 h without effect on wound healing.",
       },
+      {
+        title: "Gas follows: the label bars systemic fungal infection, not diabetes",
+        body: "PONV is not a labelled use, so the dose on this page rests on M&M 7e ch 17 and the fifth PONV consensus. The injection label's contraindications are systemic fungal infection and hypersensitivity, with live vaccines barred during immunosuppressive doses. Uncontrolled diabetes and immunocompromise, which this page listed, are cautions there: corticosteroids raise glucose and the risk of infection with any pathogen, although a single antiemetic dose did not raise wound infection in the trials the consensus cites. One interaction reaches the operating room from the other side: the desmopressin label contraindicates desmopressin with a systemic glucocorticoid, because together they raise the risk of hyponatremia.",
+      },
     ],
-    corrections: {},
+    // D-86 (V-D52u, run 144): the label's contraindications replace v1's, which become cautions.
+    corrections: {
+      contraindications:
+        "Systemic fungal infection; hypersensitivity (label). Cautions: uncontrolled diabetes (raises glucose), immunocompromise; desmopressin is contraindicated with it",
+    },
+    doseSources: ["ponv5", "mm7-ch17"],
     notVerified: [
       "Onset 30–60 min; duration 24 hr",
       "Pediatric 0.15 mg/kg IV (max 8 mg)",
-      "Immunocompromise as a contraindication",
     ],
   },
   {
@@ -1443,19 +1451,26 @@ drugChecks.push(
   {
     name: "Scopolamine (Patch)",
     checkedOn: ON,
-    sources: ponv,
+    sources: [...ponv, "label-transderm-scop"],
     textbook: [
       {
         title: "Use",
         body: "M&M 7e ch 17: transdermal scopolamine is effective for PONV but can cause anticholinergic effects (confusion, blurred vision, dry mouth, urinary retention). Fifth PONV consensus (2026): reduces PONV in the PACU and for 24 h; onset 2–4 h after application and 72 h duration, so it can go on the day of surgery or the night before; commonest effects are visual disturbance, dry mouth and dizziness; may raise urinary retention after urogynecologic surgery.",
       },
+      {
+        title: "Gas follows: the patch delivers 1 mg, and goes on the evening before",
+        body: "The label describes the patch by what it delivers, about 1 mg of scopolamine over 3 days, and for PONV puts it behind one ear the evening before surgery and takes it off 24 hours after; it is not labelled for cesarean delivery. The fifth PONV consensus, which M&M 7e ch 17 agrees with on effect, allows the same morning because onset is 2–4 hours. The label's contraindications are angle-closure glaucoma and hypersensitivity to belladonna alkaloids; urinary retention and confusion in the elderly, which this page listed, are warnings, along with hyperthermia, which has been fatal. Safety in children is not established, and they are especially prone to its anticholinergic effects.",
+      },
     ],
-    corrections: {},
-    notVerified: [
-      "1.5 mg patch strength",
-      "Not recommended under 12 years",
-      "Angle-closure glaucoma contraindication",
-    ],
+    // D-86 (V-D52u, run 144): dose, contraindications and the pediatric line follow the Transderm Scop label.
+    corrections: {
+      dose: "Patch delivers 1 mg over 3 days: apply behind one ear the evening before surgery (label; the PONV consensus allows the same morning), remove 24 h after; not for cesarean delivery",
+      contraindications:
+        "Angle-closure glaucoma; hypersensitivity to belladonna alkaloids (label). Cautions: urinary retention, confusion in the elderly, hyperthermia",
+      pediatricDose: "Not established in children, who are especially prone to its anticholinergic effects (label)",
+    },
+    doseSources: ["label-transderm-scop", "ponv5"],
+    notVerified: [],
   },
   {
     name: "Promethazine",
@@ -1665,7 +1680,7 @@ drugChecks.push(
   {
     name: "Calcium Chloride",
     checkedOn: ON,
-    sources: [...lytes, "mm7-ch52", "lit-rosenberg2015", "mh"],
+    sources: [...lytes, "mm7-ch52", "lit-rosenberg2015", "mh", "label-calcium-chloride", "aha2025-acls"],
     textbook: [
       {
         title: "Dose",
@@ -1679,12 +1694,17 @@ drugChecks.push(
         title: "Gas follows: calcium for MH hyperkalemia",
         body: "Kept. Rosenberg's MH review (Orphanet J Rare Dis 2015) says hyperkalemia in MH is treated in the standard way, naming calcium with bicarbonate, glucose and insulin, and hyperventilation; MHAUS and Gaba 3e also list calcium chloride. M&M's view that calcium has no role concerns MH itself, not the hyperkalemia that threatens the heart.",
       },
+      {
+        title: "Gas follows: the label is written for hypocalcemia, and it bars calcium in arrest",
+        body: "The US label indicates calcium chloride only for acute symptomatic hypocalcemia: 200–1,000 mg in an adult and 2.7–5 mg/kg in a child, by slow infusion into a central or deep vein, never as a bolus, and no faster than 1 mL (100 mg) a minute; faster than that it can cause hypotension, bradycardia, arrhythmia and syncope. It contraindicates calcium in ventricular fibrillation, asystole and electromechanical dissociation, and the AHA 2025 Part 9 text found that routine calcium in arrest, refractory asystole and PEA included, did not improve survival, with a trend toward harm. The label says nothing about hyperkalemia; M&M 7e ch 49 gives 3–5 mL of 10% chloride, quickly, for hyperkalemia with cardiac effects. This page's \"Cardiac arrest: 1 g IV\" and its 20 mg/kg pediatric dose come from resuscitation practice for hyperkalemia and hypocalcemia, not from the label or the 2025 guideline, so use them for those causes and not routinely. The label also asks that calcium be avoided with digoxin, and it lists 1 mL of 10% as 1.4 mEq (27 mg) of calcium.",
+      },
     ],
     corrections: {},
+    doseSources: ["label-calcium-chloride", "mm7-ch49", "aha2025-acls"],
     notVerified: [
       "Hyperkalemia dose 500–1000 mg (5–10 mL of 10%) where M&M gives 3–5 mL",
-      "Cardiac arrest 1 g",
-      "Pediatric 20 mg/kg (max 1 g)",
+      "Cardiac arrest 1 g (the label contraindicates calcium in VF, asystole and PEA; AHA 2025 found no benefit from routine use; V-D52y)",
+      "Pediatric 20 mg/kg (max 1 g) (the label gives 2.7–5 mg/kg for hypocalcemia; V-D52y)",
       "One dose per 4 units of red cells in massive transfusion",
     ],
   },
@@ -1707,6 +1727,7 @@ drugChecks.push(
       },
     ],
     corrections: {},
+    doseSources: ["label-sodium-bicarbonate", "mm7-ch50"],
     notVerified: [
       "Whether the AHA still recommends bicarbonate in arrest: the numbered recommendations are not in the copy read",
       "Catecholamine inactivation when mixed",
@@ -1715,7 +1736,7 @@ drugChecks.push(
   {
     name: "Magnesium Sulfate",
     checkedOn: ON,
-    sources: lytes,
+    sources: [...lytes, "label-magnesium-sulfate"],
     textbook: [
       {
         title: "Doses (Barash 9e Table 16-27)",
@@ -1725,8 +1746,13 @@ drugChecks.push(
         title: "Toxicity",
         body: "Barash: check deep tendon reflexes during repletion (their loss suggests hypermagnesemia); toxicity runs from lethargy and reduced reflexes to heart block, apnea and arrest; give IV calcium 5–10 mEq to antagonize it and stop all magnesium. M&M: hypermagnesemia potentiates anesthetic vasodilation and myocardial depression; reduce nondepolarizing relaxant doses.",
       },
+      {
+        title: "Gas follows: the label caps a day at 30–40 g and the push at 150 mg a minute",
+        body: "The US label covers one indication, seizures in preeclampsia and eclampsia: a total initial dose of 10–14 g, 4 g of it IV at no more than 150 mg a minute except in severe eclampsia with seizures, with 4–5 g IM into each buttock or, after the IV dose, 1–2 g an hour by infusion, and never more than 30–40 g in 24 hours. That matches this page's 4–6 g load and Barash 9e ch 16's 1–2 g an hour. Reflexes fade above about 4 mEq/L and vanish near 10 mEq/L, where breathing can stop and heart block can follow; it leaves the body only through the kidneys, and beyond 5–7 days of continuous use in pregnancy it can harm the fetal skeleton. The label still prints an old contraindication, no IV magnesium in the 2 hours before delivery in toxemia, which Barash's preeclampsia regimen does not carry; the torsades, asthma and analgesic uses on this page are outside the label and rest on Barash.",
+      },
     ],
     corrections: {},
+    doseSources: ["label-magnesium-sulfate", "barash9-ch16"],
     notVerified: [
       "Bronchospasm 2 g IV with no infusion time (Barash: over 30–60 min)",
       "Myasthenia gravis contraindication",

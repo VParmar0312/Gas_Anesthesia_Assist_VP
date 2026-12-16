@@ -133,7 +133,9 @@ test("only the contradicted v1 values change; the v1 file stays verbatim as hist
     "Sevoflurane",
     "Desflurane",
     "Isoflurane",
+    "Dexamethasone",
     "Droperidol",
+    "Scopolamine (Patch)",
     "Flumazenil",
     "Naloxone",
     "Idarucizumab (Praxbind)",
@@ -942,6 +944,48 @@ test("V-D52u (run 144, hemostatics and methadone): six v1 fields change across t
     assert.ok(check(name).doseSources!.includes(id), `${name}: ${id}`);
   }
   assert.match(allDrugs.find((d) => d.name === "Desmopressin (DDAVP)")!.dose, /max 20–24 mcg/, "v1 text kept");
+});
+
+test("V-D52u (run 144, last unit): scopolamine and dexamethasone follow their labels; calcium and magnesium stay as written", () => {
+  const check = (name: string) => drugChecks.find((c) => c.name === name)!;
+  const follows = (name: string) => check(name).textbook.find((t) => t.title.startsWith("Gas follows: ") && /label/.test(t.body))!;
+
+  const scop = check("Scopolamine (Patch)");
+  assert.match(scop.corrections.dose!, /^Patch delivers 1 mg over 3 days: apply behind one ear the evening before surgery/);
+  assert.match(scop.corrections.dose!, /not for cesarean delivery$/);
+  assert.match(scop.corrections.contraindications!, /^Angle-closure glaucoma; hypersensitivity to belladonna alkaloids/);
+  assert.match(scop.corrections.pediatricDose!, /^Not established in children/);
+
+  const dex = check("Dexamethasone");
+  assert.match(dex.corrections.contraindications!, /^Systemic fungal infection; hypersensitivity \(label\)/);
+  assert.match(dex.corrections.contraindications!, /desmopressin is contraindicated with it$/);
+  assert.ok(dex.doseSources!.includes("ponv5"), "PONV is not a labelled use; the consensus is the dose source");
+
+  // Calcium chloride: label and AHA 2025 both run against the v1 arrest line, which stays for the attending (V-D52y).
+  const ca = check("Calcium Chloride");
+  assert.deepEqual(ca.corrections, {});
+  assert.match(follows("Calcium Chloride").body, /contraindicates calcium in ventricular fibrillation, asystole and electromechanical dissociation/);
+  assert.match(follows("Calcium Chloride").body, /no faster than 1 mL \(100 mg\) a minute/);
+  assert.ok(ca.notVerified.some((n) => /V-D52y/.test(n)));
+  assert.doesNotMatch(follows("Calcium Chloride").body, /attending|review/i, "no review wording in the product");
+
+  const mg = check("Magnesium Sulfate");
+  assert.deepEqual(mg.corrections, {});
+  assert.match(follows("Magnesium Sulfate").body, /never more than 30–40 g in 24 hours/);
+
+  for (const [name, id] of [
+    ["Scopolamine (Patch)", "label-transderm-scop"],
+    ["Calcium Chloride", "label-calcium-chloride"],
+    ["Magnesium Sulfate", "label-magnesium-sulfate"],
+    ["Sodium Bicarbonate", "label-sodium-bicarbonate"],
+  ] as const) {
+    assert.ok(sources[id], `${id} registered`);
+    assert.ok(check(name).doseSources!.includes(id), `${name}: ${id}`);
+  }
+  assert.ok(sources["label-dexamethasone-inj"] && dex.sources.includes("label-dexamethasone-inj"));
+  // Every drug the sweep set out to source now names one under its dose, apart from the two with no US label.
+  const unsourced = drugChecks.filter((c) => !c.doseSources).map((c) => c.name);
+  assert.deepEqual(unsourced.filter((n) => !["Pancuronium", "Nitrous Oxide"].includes(n)), ["Ketamine (analgesic)"]);
 });
 
 test("V-D52u (run 144, vasoactives): the labels change eleven v1 fields across seven drugs", () => {
