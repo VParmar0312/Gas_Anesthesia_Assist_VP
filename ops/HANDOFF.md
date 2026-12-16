@@ -335,6 +335,7 @@ node scripts/section-state-check.js expo/dist   # S-008 rule 2: 7/7
 node scripts/checklists-check.js expo/dist && node scripts/checklist-versions-check.js expo/dist && node scripts/case-list-edits-check.js expo/dist   # S-046/S-046a 36/36, S-047 18/18, S-048 15/15
 node scripts/board-staff-check.js expo/dist   # S-034, S-034a, S-034b: 17/17
 node scripts/swipe-check.js expo/dist && node scripts/prefs-entry-check.js expo/dist   # exit 0
+node scripts/file-screen-check.js expo/dist   # S-058 (run 144): the filing screen on the web, 9/9
 node scripts/review-journeys.js expo/dist   # 17 OK; exits 1 and names the step when a journey stops (S-029; --report-only keeps exit 0 for the review pack)
 python3 scripts/ledger.py summary   # 754 / 1021 (run 144)
 python3 scripts/ledger.py check     # exit 0
