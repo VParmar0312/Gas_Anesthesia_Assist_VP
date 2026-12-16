@@ -40,5 +40,8 @@ quotes needed for the comparison.
    Text, Dark Interface, Sufficient Contrast, Reduced Motion. Declare only what is verified on a device.
 6. **Screenshots.** The page carries the v1 set; 2.0's screens differ throughout (Flowline). New sets at the required
    sizes come from the release build (B-21 shoots the web export only).
-7. **Copyright line.** "© Medical Design Collective Inc." while the seller is Viren Parmar. Not a defect in itself;
+7. **Minimum iOS.** The live listing says iOS 15.1 or later; the 2.0 project (Expo SDK 58) prebuilds with an iOS
+   deployment target of 16.4, so iPhones on iOS 15.1–16.3 keep v1.0.0 and do not get 2.0. Apple shows this on its own;
+   nothing to enter, but worth knowing before announcing the update.
+8. **Copyright line.** "© Medical Design Collective Inc." while the seller is Viren Parmar. Not a defect in itself;
    recorded so the owner can confirm it is the intended holder.

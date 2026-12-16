@@ -89,7 +89,9 @@ checked (see "Deployed state" at the end).
    support Gmail address (D-69). gas-prod not read (do not touch).
 4. **No microphone access.** True for `expo/app.json` and the JS code; what native modules add at prebuild (for
    example `expo-notifications`) was not checked (no prebuild here; review §1 row 5). That iOS keyboard dictation
-   converts speech before Gas sees it is iOS behavior.
+   converts speech before Gas sees it is iOS behavior. Run 144: a prebuild of the iOS project (scratch copy) shows no
+   microphone, camera, location, contacts or photos usage string; the only prompts are Face ID and, in development builds
+   only, local network (L-07a removes it from store builds).
 5. **Backups include Gas's data, and the per-app iCloud backup switch excludes it.** iOS behavior recorded in L-23; not
    tested on a device.
 6. **Uninstalling removes everything, including the ACGME tab's sign-in.** iOS sandbox behavior; not tested.
