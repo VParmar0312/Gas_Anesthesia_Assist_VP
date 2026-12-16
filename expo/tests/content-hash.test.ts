@@ -79,7 +79,10 @@ const EXPECTED: Record<string, string> = {
   // V-D52u (run 144, NMBs): the Vecuronium and Pancuronium pages each gained one "Gas follows" section (the vecuronium
   // label matches the page; pancuronium has no current US label); a JSON diff of every catalog page showed only those
   // two additions (was 7789e92d5853c1df). Rocuronium's and cisatracurium's sit on refurbished pages, outside this hash.
-  catalog: "48e58020338200ab",
+  // V-D52u (run 144, vasoactives): the Labetalol and Nicardipine pages each gained one "Gas follows" section from
+  // their FDA labels; a JSON diff of every catalog page showed only those two additions (was 48e58020338200ab). The
+  // phenylephrine, ephedrine and norepinephrine sections sit on refurbished pages, outside this hash.
+  catalog: "30534499f51b3b07",
   drugs: "e36c7a7933e4a7eb",
   drugDetails: "83ad42c39cfbcd70",
   // L-10a (run 142): the crisis sheet's source list gained "mm7-ch51" (the hemorrhage page's new source); a JSON diff

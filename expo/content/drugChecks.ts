@@ -630,7 +630,7 @@ drugChecks.push(
   {
     name: "Phenylephrine",
     checkedOn: ON,
-    sources: vaso,
+    sources: [...vaso, "label-phenylephrine-inj"],
     textbook: [
       {
         title: "Doses",
@@ -640,14 +640,19 @@ drugChecks.push(
         title: "Effects",
         body: "Almost pure α1: raises preload, afterload and blood pressure with baroreflex slowing of heart rate; cardiac output is usually unchanged with normal LV function but can fall with reduced ejection fraction; raises pulmonary artery pressure; not arrhythmogenic; used for hypotension with a normal or fast heart rate (Barash 9e ch 13). Widely used for neuraxial hypotension in obstetrics (M&M).",
       },
+      {
+        title: "Gas follows: the label's infusion starts where this page's ends",
+        body: "The label gives a 50–250 mcg bolus, with 50 or 100 mcg the usual first dose, which covers this page's 50–200 mcg and M&M 7e ch 14's 50–100 mcg. Its infusion, though, is 0.5–1.4 mcg/kg/min and not above 200 mcg/min, where this page gives 0.1–0.5 mcg/kg/min: the two ranges meet only at 0.5. Read this page's rate as a starting point and the label's 200 mcg/min as the ceiling, and let the blood pressure decide the rest.",
+      },
     ],
     corrections: {},
-    notVerified: ["Infusion 0.1–0.5 mcg/kg/min", "Pediatric 1–5 mcg/kg"],
+    doseSources: ["mm7-ch14", "label-phenylephrine-inj"],
+    notVerified: ["Pediatric 1–5 mcg/kg"],
   },
   {
     name: "Ephedrine",
     checkedOn: ON,
-    sources: vaso,
+    sources: [...vaso, "label-ephedrine-inj"],
     textbook: [
       {
         title: "Doses",
@@ -657,11 +662,16 @@ drugChecks.push(
         title: "Effects and obstetrics",
         body: "Mostly indirect (releases norepinephrine) with some direct action: raises heart rate, contractility, cardiac output and blood pressure; longer-acting and less potent than epinephrine; bronchodilator; raises MAC; blunted by cocaine or reserpine (M&M, Barash). Most used for low blood pressure with bradycardia (Barash 9e ch 13). Once the preferred obstetric vasopressor because it did not reduce uterine blood flow in sheep; phenylephrine is now widely used for neuraxial hypotension in obstetrics because of faster onset, shorter action, easier titration and no adverse effect on fetal pH relative to ephedrine (M&M).",
       },
+      {
+        title: "Gas follows: stop at 50 mg in all",
+        body: "The label gives an initial 5–10 mg IV bolus, the same as this page and M&M 7e ch 14, with further boluses titrated to the blood pressure goal but not above a total of 50 mg. Neither this page nor the chapter carries that total, and it fits the tachyphylaxis this page warns about: once about 50 mg has gone in without a lasting rise, change drug rather than repeat. The label also dilutes the 50 mg/mL ampule to 5 mg/mL for bolus use.",
+      },
     ],
     corrections: {
       notes:
         "Mixed alpha/beta. Increases HR and BP. Tachyphylaxis occurs. Good for spinal hypotension (increases CO + SVR), especially with bradycardia. Crosses the placenta. Once the preferred obstetric vasopressor; phenylephrine is now widely used for neuraxial hypotension in obstetrics (faster onset, easier titration, no adverse effect on fetal pH relative to ephedrine).",
     },
+    doseSources: ["mm7-ch14", "label-ephedrine-inj"],
     notVerified: [
       "Hyperthyroidism as a contraindication",
       "Onset 1–2 min, duration 10–15 min",
@@ -698,7 +708,7 @@ drugChecks.push(
   {
     name: "Norepinephrine",
     checkedOn: ON,
-    sources: [...vaso, "lit-onwochei2017", "lit-holden2018"],
+    sources: [...vaso, "lit-onwochei2017", "lit-holden2018", "label-norepinephrine"],
     textbook: [
       {
         title: "Doses",
@@ -712,8 +722,13 @@ drugChecks.push(
         title: "Gas follows: small boluses of about 6 mcg",
         body: "In a dose-finding study of spinal anesthesia for cesarean delivery (Onwochei 2017), the norepinephrine bolus that prevented hypotension in 90% of women was about 6 mcg, given each time systolic pressure fell below baseline; this lies within this page's 4–12 mcg. M&M 7e ch 14 describes infusion only. Bolus-dose vasopressors have no outcome data over infusions, and preparation errors are their main risk (Holden 2018).",
       },
+      {
+        title: "Gas follows: the label counts mcg per minute, not per kilogram",
+        body: "The label doses norepinephrine in mcg per minute, not per kilogram: 8–12 mcg/min to start, 2–4 mcg/min to maintain, with the blood pressure read every 2 min until the target and every 5 min after. This page's 0.02–0.3 mcg/kg/min is about 1.4–21 mcg/min at 70 kg, so it reaches well above the label's maintenance rate, as M&M 7e ch 14's 2–20 mcg/min does. The label gives no bolus at all, so the small boluses above rest on the trials cited, not on it. Its own cautions: correct hypovolemia first and suspect occult hypovolemia if there is no response; infuse into a large vein, not a leg vein in the elderly or in occlusive leg disease; and avoid a catheter-tie-in technique.",
+      },
     ],
     corrections: {},
+    doseSources: ["mm7-ch14", "label-norepinephrine"],
     notVerified: ["Bolus 4–12 mcg", "Pediatric infusion 0.05–0.3 mcg/kg/min"],
   },
   {
@@ -757,16 +772,20 @@ drugChecks.push(
   {
     name: "Labetalol",
     checkedOn: ON,
-    sources: htn,
+    sources: [...htn, "label-labetalol-inj"],
     textbook: [
       {
         title: "Doses and effects",
         body: "M&M 7e ch 14: start 2.5–10 mg IV over 2 min, then 5–20 mg every 10 min to effect; peak effect within 5 min. Blocks α1, β1 and β2 (about 1:7 α:β after IV): lowers vascular resistance and blood pressure with heart rate and output slightly lower or unchanged, so no reflex tachycardia. LV failure, paradoxical hypertension and bronchospasm reported (M&M). Useful in hypertensive emergencies and acute aortic dissection (Barash 9e ch 13).",
       },
+      {
+        title: "Gas follows: the label escalates 20, 40, 80 mg",
+        body: "This page and M&M 7e ch 14 titrate in 5–20 mg steps; the label starts at 20 mg (0.25 mg/kg for an 80 kg patient) by slow IV injection over 2 min and then doubles, 40 mg then 80 mg every 10 min, to effect or to a cumulative 300 mg, with maximum effect within 5 min of each injection. The 300 mg ceiling and the 2 mg/min infusion this page prints are the label's own, so both are now verified.",
+      },
     ],
     corrections: {},
+    doseSources: ["mm7-ch14", "label-labetalol-inj"],
     notVerified: [
-      "Maximum 300 mg and infusion 1–2 mg/min",
       "Duration 3–6 h",
       "Pediatric 0.2–1 mg/kg",
     ],
@@ -820,14 +839,19 @@ drugChecks.push(
   {
     name: "Nicardipine",
     checkedOn: ON,
-    sources: htn,
+    sources: [...htn, "label-nicardipine"],
     textbook: [
       {
         title: "Doses and effects",
         body: "M&M 7e ch 15: infusion titrated to effect, 5–15 mg/h. Dihydropyridines (nicardipine, clevidipine) are arterial-selective, with little effect on conduction or contractility; preload is kept, so cardiac output often rises as tone falls; routine for blood pressure control in cardiothoracic surgery.",
       },
+      {
+        title: "Gas follows: 5 mg/hr, then 2.5 mg/hr steps, then cut the rate",
+        body: "This page's 5–15 mg/hr matches the label and M&M 7e ch 15, but not how to move inside it: start at 5 mg/hr, raise by 2.5 mg/hr every 15 min, or every 5 min when the pressure must come down fast, to a maximum of 15 mg/hr, and once the target is reached cut the rate, for example to 3 mg/hr. In the label's trials the average maintenance rate was 3 mg/hr, and 8 mg/hr in severe hypertension.",
+      },
     ],
     corrections: {},
+    doseSources: ["mm7-ch15", "label-nicardipine"],
     notVerified: [
       "Onset 5–10 min and offset 30–60 min",
       "Advanced aortic stenosis as a contraindication",

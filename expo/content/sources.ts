@@ -4163,6 +4163,61 @@ sources["label-vecuronium"] = {
   short: "FDA label (vecuronium)",
 };
 
+sources["label-phenylephrine-inj"] = {
+  id: "label-phenylephrine-inj",
+  title: "Dr. Reddy's • Phenylephrine Hydrochloride Injection (DailyMed)",
+  version: "SPL published 10 Apr 2026; section 2.2; read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=71b8fb8a-e13a-246f-f7b4-aa912b9ccd54",
+  checked: "2026-12-16",
+  scope:
+    "Clinically important hypotension in anesthesia: bolus 50-250 mcg IV, the most frequently reported initial bolus being 50 or 100 mcg; or a continuous infusion of 0.5-1.4 mcg/kg/min titrated to the blood pressure goal, not to exceed 200 mcg/min",
+  short: "FDA label (phenylephrine)",
+};
+
+sources["label-ephedrine-inj"] = {
+  id: "label-ephedrine-inj",
+  title: "Fresenius Kabi • Ephedrine Sulfate Injection (DailyMed)",
+  version: "SPL published 2 Nov 2026; sections 2.2 and 2.3; read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5ecd9746-25c7-4bd4-9503-eb97e7db5aa5",
+  checked: "2026-12-16",
+  scope:
+    "Clinically important hypotension in the setting of anesthesia: an initial 5-10 mg IV bolus, further boluses as needed, titrated to the blood pressure goal, not to exceed a total of 50 mg. For bolus use, dilute 50 mg (1 mL of 50 mg/mL) with 9 mL of 5% dextrose or 0.9% sodium chloride to 5 mg/mL",
+  short: "FDA label (ephedrine)",
+};
+
+sources["label-norepinephrine"] = {
+  id: "label-norepinephrine",
+  title: "Baxter • Norepinephrine Bitartrate in Dextrose or Sodium Chloride Injection (DailyMed)",
+  version: "SPL published 9 Dec 2026; sections 2.1 and 2.2; read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6363e9b4-29df-4553-904d-a563e5adda6e",
+  checked: "2026-12-16",
+  scope:
+    "Initial dosage 8-12 mcg/min by IV infusion, then adjusted to the desired hemodynamic effect; typical maintenance 2-4 mcg/min. No bolus dose is given. Blood pressure every 2 min until the target is reached, then every 5 min for the rest of the infusion. Correct hypovolemia first, and suspect occult hypovolemia if the patient does not respond. Infuse into a large vein; avoid leg veins in the elderly and in occlusive vascular disease of the legs, and avoid a catheter-tie-in technique",
+  short: "FDA label (norepinephrine)",
+};
+
+sources["label-nicardipine"] = {
+  id: "label-nicardipine",
+  title: "Fresenius Kabi • Nicardipine Hydrochloride Injection (DailyMed)",
+  version: "SPL published 1 Oct 2026; sections 2.1 to 2.5; read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6fd1dafe-4b51-49c7-bce1-c4295b2bd292",
+  checked: "2026-12-16",
+  scope:
+    "Start at 5 mg/hr and raise by 2.5 mg/hr every 15 min, or every 5 min for a rapid reduction, to a maximum of 15 mg/hr. Once the target is reached, cut the rate, for example to 3 mg/hr. In trials the average maintenance rate was 3 mg/hr, and 8 mg/hr in severe hypertension; the mean time to response was 12 min in severe hypertension and 77 +/- 5 min after surgery",
+  short: "FDA label (nicardipine)",
+};
+
+sources["label-labetalol-inj"] = {
+  id: "label-labetalol-inj",
+  title: "Baxter • Labetalol Hydrochloride Injection (DailyMed)",
+  version: "SPL published 30 Nov 2026; Dosage and Administration; read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b17a7b3a-e7a5-4987-ae85-ad970e7540c7",
+  checked: "2026-12-16",
+  scope:
+    "Repeated injection: 20 mg (0.25 mg/kg for an 80 kg patient) by slow IV injection over 2 min, then 40 or 80 mg every 10 min to effect or to a cumulative 300 mg; maximum effect usually within 5 min of each injection. Continuous infusion: 2 mg/min from a 1 mg/mL or 2 mg/3 mL dilution",
+  short: "FDA label (labetalol)",
+};
+
 sources["label-naloxone"] = {
   id: "label-naloxone",
   title: "Baxter • Naloxone Hydrochloride Injection, USP (DailyMed)",

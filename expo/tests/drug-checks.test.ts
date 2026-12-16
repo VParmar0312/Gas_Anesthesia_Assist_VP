@@ -627,3 +627,39 @@ test("V-D52u (run 144, NMBs): the relaxant labels sit beside the v1 doses, no v1
   // Pancuronium keeps its textbook-only dose line: there is no label to name.
   assert.deepEqual(drugChecks.find((c) => c.name === "Pancuronium")!.corrections, {});
 });
+
+test("V-D52u (run 144, vasoactives): the pressor and antihypertensive labels sit beside the v1 doses", () => {
+  const section = (name: string, part: string) =>
+    drugChecks
+      .find((c) => c.name === name)!
+      .textbook.find((t) => t.title.startsWith("Gas follows") && t.title.includes(part))!;
+  // Phenylephrine: the label's infusion range barely overlaps the v1 one, and v1 prints no ceiling.
+  assert.match(section("Phenylephrine", "infusion starts where").body, /0\.5–1\.4 mcg\/kg\/min and not above 200 mcg\/min/);
+  assert.match(section("Phenylephrine", "infusion starts where").body, /meet only at 0\.5/);
+  // Ephedrine: the 50 mg total is on neither the page nor the chapter.
+  assert.match(section("Ephedrine", "50 mg in all").body, /not above a total of 50 mg/);
+  // Norepinephrine: the label has no bolus and counts mcg/min.
+  assert.match(section("Norepinephrine", "mcg per minute").body, /8–12 mcg\/min to start, 2–4 mcg\/min to maintain/);
+  assert.match(section("Norepinephrine", "mcg per minute").body, /gives no bolus at all/);
+  // Nicardipine and labetalol: how to move inside a range the page already has right.
+  assert.match(section("Nicardipine", "2.5 mg\/hr steps").body, /raise by 2\.5 mg\/hr every 15 min/);
+  assert.match(section("Labetalol", "20, 40, 80 mg").body, /cumulative 300 mg/);
+  for (const [name, id] of [
+    ["Phenylephrine", "label-phenylephrine-inj"],
+    ["Ephedrine", "label-ephedrine-inj"],
+    ["Norepinephrine", "label-norepinephrine"],
+    ["Nicardipine", "label-nicardipine"],
+    ["Labetalol", "label-labetalol-inj"],
+  ] as const) {
+    const c = drugChecks.find((x) => x.name === name)!;
+    assert.ok(sources[id], `${id} registered`);
+    assert.ok(c.sources.includes(id), `${name}: ${id} in the Sources list`);
+    assert.ok(c.doseSources!.includes(id), `${name}: ${id} is the dose's own source`);
+  }
+  // Two v1 values the labels settled stop being listed as unverified.
+  assert.ok(!drugChecks.find((c) => c.name === "Phenylephrine")!.notVerified.some((n) => /^Infusion /.test(n)));
+  assert.ok(!drugChecks.find((c) => c.name === "Labetalol")!.notVerified.some((n) => /Maximum 300 mg/.test(n)));
+  // Only the notes of ephedrine were ever corrected; no dose changed in this unit.
+  for (const n of ["Phenylephrine", "Norepinephrine", "Nicardipine", "Labetalol"])
+    assert.deepEqual(drugChecks.find((c) => c.name === n)!.corrections, {}, `${n}: no v1 value changed`);
+});
