@@ -440,15 +440,25 @@ drugChecks.push(
         title: "Gas follows: half-life about a day, ranging 5–130 h",
         body: "Barash calls its duration long and variable without a number. The US injection label gives a terminal half-life of 8–59 h after one IV dose and notes that methadone held in the liver and tissues can prolong its action; a pharmacokinetic review gives a mean of about 22 h with a range of 5–130 h, about 40 h for the active R-form (Eap 2002). The app's earlier 24–60 h did not show how short or long it can be; accumulation over days is the risk.",
       },
+      {
+        title: "Gas follows: one dose relieves pain for 4–8 h; it is the half-life that runs for days",
+        body: "The injection label separates the two clocks this page ran together: a single dose relieves pain for 4–8 hours, while the plasma half-life is 8–59 hours, so with repeated doses methadone accumulates, its potency rises, and full effect takes 3–5 days to reach. Its one parenteral regimen is for opioid-naive adults, 2.5–10 mg IV every 8–12 hours titrated slowly, with oral doses converted to IV at 2:1; the single 0.1–0.2 mg/kg intraoperative dose on this page is not in the label and rests on trials, not on the chapters (Barash 9e ch 20 calls it useful IV in a monitored setting without a dose). The label's contraindications are significant respiratory depression, unmonitored or unequipped acute asthma, gastrointestinal obstruction including ileus, and hypersensitivity; QT prolongation and torsades are its boxed warning, not a contraindication, and safety under 18 years is not established.",
+      },
     ],
     // D-86 (item 353): the half-life range follows the label and Eap 2002, wider than v1's 24–60 h.
+    // D-86 (V-D52u, run 144): duration, contraindications and the pediatric line follow the injection label.
     corrections: {
+      duration:
+        "Analgesia 4–8 h after a single dose (label); repeated doses accumulate (half-life 8–59 h)",
+      contraindications:
+        "Significant respiratory depression; acute or severe asthma without monitoring or resuscitation to hand; gastrointestinal obstruction or ileus; hypersensitivity. Cautions (boxed warning): QTc above 500 ms or other QT-prolonging drugs",
+      pediatricDose: "Not established under 18 years (label)",
       notes:
         "Long, variable half-life (8–59 h after one IV dose by the label; 5–130 h in reviews, mean about 22 h) risks accumulation over days. QTc prolongation. Excellent for opioid-tolerant patients intraop. Non-linear equianalgesic conversion.",
     },
+    doseSources: ["label-methadone-inj", "barash9-ch20"],
     notVerified: [
-      "IV dose 0.1–0.2 mg/kg",
-      "Duration 24–36 h",
+      "IV dose 0.1–0.2 mg/kg (not in the label; intraoperative trials)",
       "QTc and NMDA statements",
       "CYP3A4/2D6 as the main pathways (Barash names CYP2B6)",
     ],
@@ -1541,7 +1551,7 @@ drugChecks.push(
   {
     name: "Idarucizumab (Praxbind)",
     checkedOn: ON,
-    sources: ["barash9-ch17", "lit-pollack2017"],
+    sources: ["barash9-ch17", "lit-pollack2017", "label-praxbind"],
     textbook: [
       {
         title: "Use",
@@ -1551,14 +1561,18 @@ drugChecks.push(
         title: "Dose in the trial",
         body: "RE-VERSE AD (Pollack, NEJM 2017; 503 patients with major bleeding or an urgent procedure) gave 5 g IV, the dose on this page (Barash 9e names the trial but gives no dose): median reversal of dabigatran 100% within 4 h, median time to the end of bleeding 2.5 h and to the procedure 1.6 h; thrombosis by 90 days in 6–7%.",
       },
+      {
+        title: "Gas follows: the label has no contraindication; fructose intolerance is a warning",
+        body: "The label gives 5 g IV as its two 2.5 g vials back to back, either as two consecutive infusions or as two consecutive syringe injections, which is what this page means by giving them together; limited data support a second 5 g, and dabigatran can be restarted 24 hours later. It lists no contraindications at all. Hereditary fructose intolerance, which this page listed as one, is a warning: the dose carries 4 g of sorbitol. Its other warnings bear on the hours after reversal: the patient is back at the thrombotic risk of the disease that needed anticoagulation, so anticoagulation should resume as soon as it is safe, and in a few patients clotting times rose again 12–24 hours later. Barash 9e ch 17 names the drug and the trial but gives no dose.",
+      },
     ],
-    corrections: {},
-    notVerified: [
-      "Given as 2 × 2.5 g vials within 15 min (the trial abstract states 5 g IV only)",
-      "Onset and 24 h duration",
-      "Hereditary fructose intolerance (sorbitol vehicle)",
-      "Hypercoagulable state after reversal",
-    ],
+    // D-86 (V-D52u, run 144): the label lists no contraindication; the sorbitol load is a warning.
+    corrections: {
+      contraindications:
+        "None in the label. Caution: hereditary fructose intolerance (the 5 g dose holds 4 g of sorbitol)",
+    },
+    doseSources: ["label-praxbind", "lit-pollack2017"],
+    notVerified: ["Onset and 24 h duration"],
   },
   {
     name: "Tranexamic Acid (TXA)",
@@ -1621,7 +1635,7 @@ drugChecks.push(
   {
     name: "Desmopressin (DDAVP)",
     checkedOn: ON,
-    sources: hem,
+    sources: [...hem, "label-desmopressin-inj"],
     textbook: [
       {
         title: "Dose and use",
@@ -1631,12 +1645,21 @@ drugChecks.push(
         title: "Side effects",
         body: "Barash: hypotension is the commonest side effect (vasodilation; slower infusion helps); hyponatremia and water retention are rare, reported in children; avoid in patients at high thromboembolic risk.",
       },
+      {
+        title: "Gas follows: the ceiling is 20 mcg, and glucocorticoids are a bar",
+        body: "The label gives 0.3 mcg/kg of actual body weight to a maximum of 20 mcg, by IV infusion over 15–30 minutes and 30 minutes before a procedure, repeated after 8–12 hours and then daily if needed; given more often than every 48 hours it loses effect. That settles this page's 20–24 mcg at 20, and Barash 9e ch 17's 20–30 minutes sits inside the label's time. Its boxed warning is hyponatremia, which can kill: sodium should be normal before a dose. It contraindicates desmopressin in a creatinine clearance below 50 mL/min, hyponatremia or a history of it, SIADH, polydipsia, and with a loop diuretic or a systemic or inhaled glucocorticoid, which reaches into the operating room, where dexamethasone for nausea is routine. Type 2B von Willebrand disease is not in the label's list; the label instead says it is not indicated in severe type I disease or with an abnormal form of factor VIII, so Barash's type 2B warning stays as a caution. Children are covered from 3 months of age.",
+      },
     ],
-    corrections: {},
+    // D-86 (V-D52u, run 144): the label caps the dose at 20 mcg and lists the hyponatremia contraindications.
+    corrections: {
+      dose: "0.3 mcg/kg IV (actual body weight) over 15–30 min, max 20 mcg; give 30 min before the procedure",
+      contraindications:
+        "Creatinine clearance below 50 mL/min; hyponatremia or a history of it; SIADH; polydipsia; loop diuretics; systemic or inhaled glucocorticoids; hypersensitivity. Cautions: type 2B von Willebrand disease (thrombocytopenia)",
+    },
+    doseSources: ["label-desmopressin-inj", "barash9-ch17"],
     notVerified: [
-      "Maximum 20–24 mcg",
       "Duration 6–12 hr (Barash about 6–8 h)",
-      "Tachyphylaxis interval; indomethacin and chlorpropamide interactions",
+      "Indomethacin and chlorpropamide interactions",
     ],
   },
   {
@@ -1714,7 +1737,7 @@ drugChecks.push(
   {
     name: "Dantrolene",
     checkedOn: ON,
-    sources: ["mm7-ch52"],
+    sources: ["mm7-ch52", "label-dantrium-iv", "label-ryanodex"],
     textbook: [
       {
         title: "Dose",
@@ -1724,11 +1747,16 @@ drugChecks.push(
         title: "Cautions",
         body: "M&M: binds the RyR1 channel and blocks calcium release from the sarcoplasmic reticulum; can cause generalized weakness (respiratory insufficiency, aspiration), phlebitis (central line if available) and, with chronic use, liver dysfunction; calcium channel blockers with dantrolene promote hyperkalemia; each 20 mg vial holds 3 g mannitol, so use furosemide rather than mannitol for diuresis.",
       },
+      {
+        title: "Gas follows: the labels set a floor of 1 mg/kg, and the ceiling is not a wall",
+        body: "Both US labels give dantrolene for a crisis as a rapid IV push of at least 1 mg/kg, continued until the signs subside or a cumulative 10 mg/kg is reached, and the same again if they return; children take the adult dose. The 2.5 mg/kg on this page and in M&M 7e ch 52 is above that floor and is the usual first dose, and the label's 2.5 mg/kg is its prophylactic dose, so the two do not conflict; the labels' 10 mg/kg is the cumulative maximum for one run, and they allow the whole regimen again if the signs return. After a crisis the label gives oral dantrolene 4–8 mg/kg/day in four doses for 1–3 days, while M&M gives 1 mg/kg IV every 6 hours for 24–48 hours. The two products mix differently: each 20 mg Dantrium or Revonto vial takes 60 mL of sterile water and holds 3 g of mannitol; a 250 mg Ryanodex vial takes 5 mL. Neither label lists a contraindication, and both forbid dextrose or saline as the diluent.",
+      },
     ],
     corrections: {},
+    doseSources: ["label-dantrium-iv", "label-ryanodex", "mm7-ch52"],
     notVerified: [
-      "Repeat every 5–10 min (M&M every 5 min)",
-      "Maintenance every 4–6 h (M&M every 6 h)",
+      "Repeat every 5–10 min (M&M every 5 min; the labels say continuous push)",
+      "Maintenance every 4–6 h (M&M every 6 h; the labels give oral dosing after a crisis)",
       "Stocking “>36 vials”",
     ],
   },

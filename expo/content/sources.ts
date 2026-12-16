@@ -3848,11 +3848,12 @@ sources["label-amidate"] = {
 sources["label-methadone-inj"] = {
   id: "label-methadone-inj",
   title: "Mylan • Methadone hydrochloride injection (DailyMed)",
-  version: "SPL published 11 Aug 2026; dosage and pharmacology sections read 16 Dec 2026",
+  version:
+    "SPL published 11 Aug 2026; Dosage and Administration, Contraindications, Warnings, Pediatric Use and pharmacology sections read 16 Dec 2026",
   url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=092d78eb-6423-495c-bf0d-e6532bea7138",
   checked: "2026-12-16",
   scope:
-    "After one IV dose, terminal half-life 8–59 h; methadone persists in liver and other tissues, so its effect can outlast plasma levels; half-life shorter in late pregnancy",
+    "After one IV dose, terminal half-life 8–59 h; methadone persists in liver and other tissues, so its effect can outlast plasma levels; half-life shorter in late pregnancy. Analgesia lasts 4–8 h after a single dose, and potency rises with repeated doses as it accumulates; steady state takes 3–5 days. Opioid-naive adults: 2.5–10 mg IV every 8–12 h, titrated slowly; oral to parenteral 2:1. Contraindicated in significant respiratory depression, acute or severe asthma unmonitored or without resuscitative equipment, gastrointestinal obstruction including paralytic ileus, and hypersensitivity; QT prolongation and torsades are a boxed warning, not a contraindication. Safety and effectiveness under 18 years not established",
   short: "FDA label (methadone)",
 };
 sources["label-nexterone"] = {
@@ -4195,6 +4196,53 @@ sources["label-duramorph"] = {
   scope:
     "Intravenous 2-10 mg per 70 kg, titrated. Epidural: 5 mg in the lumbar region may relieve pain for up to 24 hours, then 1-2 mg increments if an hour brings no relief, and not more than 10 mg in 24 hours. Intrathecal: usually a tenth of the epidural dose, a single injection of 0.2-1 mg for up to 24 hours; repeated intrathecal injections are not recommended. Keep neuraxial use to the lumbar area and the epidural route in preference to the intrathecal one; observe in a fully equipped and staffed setting for at least 24 hours, because single-dose neuraxial morphine can depress respiration up to 24 hours later; naloxone 0.6 mg/hr for 24 hours may reduce intrathecal side effects",
   short: "FDA label (DURAMORPH)",
+};
+
+sources["label-praxbind"] = {
+  id: "label-praxbind",
+  title: "Boehringer Ingelheim • PRAXBIND (idarucizumab) Injection (DailyMed)",
+  version:
+    "SPL published 8 Feb 2024; Dosage and Administration, Contraindications, Warnings and Pediatric Use sections; read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c7400f8a-dcf4-a6df-6d07-983081b1bf34",
+  checked: "2026-12-16",
+  scope:
+    "5 g IV as two 2.5 g/50 mL vials, given as two consecutive infusions or as two consecutive bolus injections by syringe; limited data support a second 5 g. Dabigatran can be restarted 24 hours later. No contraindications. Warnings: reversal exposes the patient to the thrombotic risk of the underlying disease; in a few patients coagulation tests rose again 12-24 hours later; the dose holds 4 g of sorbitol, a risk in hereditary fructose intolerance. Safety and effectiveness in children not established",
+  short: "FDA label (Praxbind)",
+};
+
+sources["label-desmopressin-inj"] = {
+  id: "label-desmopressin-inj",
+  title: "Sun Pharmaceutical • Desmopressin Acetate Injection (DailyMed)",
+  version:
+    "SPL published 19 Oct 2026; boxed warning, Dosage and Administration, Contraindications and Pediatric Use sections; read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=539d7da2-72b8-45f9-836c-4e3351dd488e",
+  checked: "2026-12-16",
+  scope:
+    "Hemophilia A and type I von Willebrand disease with factor VIII above 5%: 0.3 mcg/kg actual body weight, to a maximum of 20 mcg, IV over 15-30 minutes, 30 minutes before a procedure; repeat after 8-12 hours, then daily if needed; tachyphylaxis if given more often than every 48 hours. Not indicated in severe type I disease or with an abnormal molecular form of factor VIII. Boxed warning: hyponatremia, which can be fatal; check that sodium is normal before a dose. Contraindicated in hypersensitivity, creatinine clearance below 50 mL/min, hyponatremia or a history of it, SIADH, polydipsia, and with loop diuretics or systemic or inhaled glucocorticoids. Established from 3 months of age for hemophilia A and von Willebrand disease",
+  short: "FDA label (desmopressin)",
+};
+
+sources["label-dantrium-iv"] = {
+  id: "label-dantrium-iv",
+  title: "Par Health USA • Dantrium Intravenous (dantrolene sodium) (DailyMed)",
+  version:
+    "SPL published 28 Apr 2026; Contraindications, Warnings, Dosage and Administration and Preparation sections; read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4df35098-8702-46be-ac67-30cfdf1aa570",
+  checked: "2026-12-16",
+  scope:
+    "Malignant hyperthermia: stop all triggers, give 100% oxygen, and give dantrolene by continuous rapid IV push from a minimum of 1 mg/kg until signs subside or a cumulative 10 mg/kg is reached; repeat the regimen if signs return. Children take the adult dose. Prophylaxis 2.5 mg/kg over about an hour, starting about 75 minutes before anesthesia. After a crisis, oral dantrolene 4-8 mg/kg/day in four doses for 1-3 days. Each 20 mg vial holds 3 g mannitol and is reconstituted with 60 mL sterile water, not dextrose or saline, used within 6 hours. No contraindications. Calcium channel blockers with IV dantrolene have caused hyperkalemia and cardiovascular collapse",
+  short: "FDA label (Dantrium IV)",
+};
+
+sources["label-ryanodex"] = {
+  id: "label-ryanodex",
+  title: "Eagle Pharmaceuticals • RYANODEX (dantrolene sodium) for injectable suspension (DailyMed)",
+  version: "SPL published 1 Nov 2024; Dosage and Administration section; read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8f7b3ac0-604d-4c78-b545-5e0f8ea3d698",
+  checked: "2026-12-16",
+  scope:
+    "250 mg vial reconstituted with 5 mL sterile water (not dextrose or saline), used within 6 hours. Malignant hyperthermia: IV push of at least 1 mg/kg, more boluses to a cumulative 10 mg/kg while signs continue, and the same again from 1 mg/kg if they return. Prophylaxis 2.5 mg/kg over at least 1 minute about 75 minutes before surgery",
+  short: "FDA label (Ryanodex)",
 };
 
 sources["label-sodium-bicarbonate"] = {

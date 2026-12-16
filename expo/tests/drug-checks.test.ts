@@ -136,8 +136,10 @@ test("only the contradicted v1 values change; the v1 file stays verbatim as hist
     "Droperidol",
     "Flumazenil",
     "Naloxone",
+    "Idarucizumab (Praxbind)",
     "Tranexamic Acid (TXA)",
     "Protamine",
+    "Desmopressin (DDAVP)",
     "Intralipid 20%",
     "Ketorolac",
     "Acetaminophen IV (Ofirmev)",
@@ -899,6 +901,47 @@ test("V-D52v and V-D52w (run 144, opioids): the labels' bands are case totals; o
     checkedDrugs.find((d) => d.name === "Morphine")!.notes,
     allDrugs.find((d) => d.name === "Morphine")!.notes,
   );
+});
+
+test("V-D52u (run 144, hemostatics and methadone): six v1 fields change across three drugs; dantrolene stands", () => {
+  const check = (name: string) => drugChecks.find((c) => c.name === name)!;
+  const follows = (name: string) => check(name).textbook.find((t) => t.title.startsWith("Gas follows: ") && /label/.test(t.body))!;
+
+  const met = check("Methadone");
+  assert.match(met.corrections.duration!, /^Analgesia 4–8 h after a single dose \(label\)/);
+  assert.match(met.corrections.contraindications!, /Cautions \(boxed warning\): QTc above 500 ms/);
+  assert.equal(met.corrections.pediatricDose, "Not established under 18 years (label)");
+  assert.ok(met.corrections.notes, "the run-143 half-life note stays");
+  assert.ok(check("Methadone").textbook.some((t) => /2\.5–10 mg IV every 8–12 hours/.test(t.body)));
+
+  const ida = check("Idarucizumab (Praxbind)");
+  assert.match(ida.corrections.contraindications!, /^None in the label\. Caution: hereditary fructose intolerance/);
+  assert.match(follows("Idarucizumab (Praxbind)").body, /restarted 24 hours later/);
+  assert.deepEqual(ida.notVerified, ["Onset and 24 h duration"]);
+
+  const ddavp = check("Desmopressin (DDAVP)");
+  assert.match(ddavp.corrections.dose!, /max 20 mcg/);
+  assert.doesNotMatch(ddavp.corrections.dose!, /24/);
+  assert.match(ddavp.corrections.contraindications!, /systemic or inhaled glucocorticoids/);
+  assert.match(ddavp.corrections.contraindications!, /Cautions: type 2B von Willebrand disease/);
+  assert.match(follows("Desmopressin (DDAVP)").body, /dexamethasone for nausea is routine/);
+
+  const dan = check("Dantrolene");
+  assert.deepEqual(dan.corrections, {}, "the labels' 1 mg/kg floor does not contradict 2.5 mg/kg");
+  assert.match(follows("Dantrolene").body, /at least 1 mg\/kg/);
+  assert.match(follows("Dantrolene").body, /250 mg Ryanodex vial takes 5 mL/);
+
+  for (const [name, id] of [
+    ["Methadone", "label-methadone-inj"],
+    ["Idarucizumab (Praxbind)", "label-praxbind"],
+    ["Desmopressin (DDAVP)", "label-desmopressin-inj"],
+    ["Dantrolene", "label-dantrium-iv"],
+    ["Dantrolene", "label-ryanodex"],
+  ] as const) {
+    assert.ok(sources[id], `${id} registered`);
+    assert.ok(check(name).doseSources!.includes(id), `${name}: ${id}`);
+  }
+  assert.match(allDrugs.find((d) => d.name === "Desmopressin (DDAVP)")!.dose, /max 20–24 mcg/, "v1 text kept");
 });
 
 test("V-D52u (run 144, vasoactives): the labels change eleven v1 fields across seven drugs", () => {

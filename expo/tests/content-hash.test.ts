@@ -95,7 +95,10 @@ const EXPECTED: Record<string, string> = {
   // V-D52v/V-D52w (run 144, opioids): rx-morphine carries the DURAMORPH intrathecal range and the label's
   // contraindications; a JSON diff against the commit before showed that page and nothing else, 664 pages before and
   // after (was ded59be51e7b6d6e). Fentanyl and sufentanil have refurbished twins and changed no v1 value.
-  catalog: "d509030894712f14",
+  // V-D52u (run 144, hemostatics and methadone): rx-methadone, rx-idarucizumab-praxbind, rx-desmopressin-ddavp and
+  // rx-dantrolene carry their FDA label sections and corrected fields; a JSON diff against the commit before showed
+  // those four and nothing else, 664 pages before and after (was d509030894712f14).
+  catalog: "32381620a12c16ea",
   drugs: "e36c7a7933e4a7eb",
   drugDetails: "83ad42c39cfbcd70",
   // L-10a (run 142): the crisis sheet's source list gained "mm7-ch51" (the hemorrhage page's new source); a JSON diff
