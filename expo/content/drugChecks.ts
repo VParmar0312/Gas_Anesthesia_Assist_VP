@@ -23,6 +23,7 @@ export type DrugCheck = {
       Drug,
       | "dose"
       | "pediatricDose"
+      | "maxDose"
       | "onset"
       | "duration"
       | "mechanism"
@@ -33,6 +34,11 @@ export type DrugCheck = {
   >;
   /** v1 statements neither book addresses; kept as they are. */
   notVerified: string[];
+  /**
+   * D-86: the sources behind the dose shown, named in a short line under it (content/citeLabel.ts). Set when a dose was
+   * corrected or confirmed against a named source; otherwise the line says which books the page was checked against.
+   */
+  doseSources?: string[];
 };
 
 const ch9 = ["mm7-ch9", "barash9-ch19"];
@@ -42,7 +48,7 @@ export const drugChecks: DrugCheck[] = [
   {
     name: "Propofol",
     checkedOn: ON,
-    sources: [...ch9, "lit-hannallah1991", "lit-aun1992"],
+    sources: [...ch9, "lit-hannallah1991", "lit-aun1992", "label-diprivan"],
     textbook: [
       {
         title: "Doses",
@@ -57,8 +63,8 @@ export const drugChecks: DrugCheck[] = [
         body: "Falls in blood pressure from lower vascular resistance, preload and contractility, worse with large or rapid doses and in older adults; usually apnea after an induction dose; antiemetic, antipruritic and anticonvulsant (M&M). Long infusions for sedation have been linked to propofol infusion syndrome (lipemia, metabolic acidosis, death) (M&M). Not a malignant hyperthermia trigger (Barash).",
       },
       {
-        title: "Gas follows: children 2.5–3 mg/kg, more under 2 years",
-        body: "Neither M&M nor Barash gives a pediatric number, so Gas follows two dose-finding trials in unpremedicated children. At 3–12 years, 2.3 mg/kg was the ED95 for loss of the eyelash reflex with mask acceptance, and the authors advise 2.5–3 mg/kg (Hannallah 1991). The ED95 was 2.88 mg/kg under 2 years, 2.53 at 2–5 and 2.20 at 6–12 (Aun 1992). The app's earlier pediatric dose of 2.5–3.5 mg/kg reaches above both.",
+        title: "Gas follows: children 2.5–3.5 mg/kg, as the label",
+        body: "The US label: most healthy children 3–16 years need 2.5–3.5 mg/kg for induction, younger children toward the top; this is the app's pediatric dose, kept. Neither M&M nor Barash gives a pediatric number. Two dose-finding trials sit inside the range: at 3–12 years the ED95 was 2.3 mg/kg with 2.5–3 mg/kg advised (Hannallah 1991), and the ED95 was 2.88 mg/kg under 2 years, 2.53 at 2–5 and 2.20 at 6–12 (Aun 1992). Titrate to effect and give less after premedication.",
       },
     ],
     corrections: {
@@ -68,11 +74,12 @@ export const drugChecks: DrugCheck[] = [
       "Onset and duration figures",
       '"Antioxidant" in the notes',
     ],
+    doseSources: ["mm7-ch9", "barash9-ch19", "label-diprivan"],
   },
   {
     name: "Etomidate",
     checkedOn: ON,
-    sources: [...ch9, "lit-bruder2015", "lit-cherfan2012"],
+    sources: [...ch9, "lit-bruder2015", "lit-cherfan2012", "label-amidate"],
     textbook: [
       {
         title: "Dose",
@@ -84,14 +91,17 @@ export const drugChecks: DrugCheck[] = [
       },
       {
         title: "Gas follows: one dose can suppress cortisol for 12 h or more",
-        body: "In a Cochrane review of randomized trials in critically ill adults (Bruder 2015), one induction dose was linked to a failed ACTH stimulation test, most strongly at 4–6 h (odds ratio about 20) and still after 12 h (odds ratio 2.4); a review gives up to 72 h (Cherfan 2012). M&M and Barash call it transient; the app's earlier figure of about 8 h is shorter than these trials show. The Cochrane review found no clear effect on mortality.",
+        body: "The US label gives about 6–8 h after 0.3 mg/kg, the figure the app showed before. In a Cochrane review of randomized trials in critically ill adults (Bruder 2015), one induction dose was linked to a failed ACTH stimulation test, most strongly at 4–6 h (odds ratio about 20) and still after 12 h (odds ratio 2.4); a review gives up to 72 h (Cherfan 2012). M&M and Barash call it transient. The Cochrane review found no clear effect on mortality.",
       },
       {
         title: "Other effects",
         body: "Little effect on blood pressure, cardiac output or ventilation when given alone, but light anesthesia for laryngoscopy, so heart rate and blood pressure can rise at intubation (M&M). Myoclonus in 30–60%, reduced by opioids; pain on injection from the propylene glycol vehicle; more nausea and vomiting than propofol; no analgesia (M&M). Lowers the seizure threshold and is used for ECT (Barash).",
       },
     ],
+    // D-86 (item 351): '~8h' is the label's healthy-patient figure; trials in the critically ill show 12 h or more.
     corrections: {
+      notes:
+        "Hemodynamically stable. One dose suppresses cortisol synthesis: about 6–8 h by the label, 12 h or more (up to 72 h) in critically ill patients; avoid repeat doses and infusions. Myoclonus common.",
       interactions:
         "Fentanyl raises etomidate plasma levels and prolongs its elimination half-life; opioids reduce etomidate myoclonus. Etomidate itself inhibits adrenal 11-β-hydroxylase (CYP11B1) and CYP11B2, the cause of its adrenal suppression.",
     },
@@ -99,6 +109,7 @@ export const drugChecks: DrugCheck[] = [
       "Pediatric dose",
       "Onset 15–45 s and duration 3–12 min",
     ],
+    doseSources: ["mm7-ch9", "barash9-ch19", "label-amidate"],
   },
   {
     name: "Ketamine",
@@ -336,7 +347,7 @@ drugChecks.push(
   {
     name: "Methadone",
     checkedOn: ON,
-    sources: [...ch10, "lit-eap2002"],
+    sources: [...ch10, "lit-eap2002", "label-methadone-inj"],
     textbook: [
       {
         title: "What the chapters say",
@@ -344,10 +355,14 @@ drugChecks.push(
       },
       {
         title: "Gas follows: half-life about a day, ranging 5–130 h",
-        body: "Barash calls its duration long and variable without a number. A pharmacokinetic review gives a mean elimination half-life of about 22 h with a range of 5–130 h, and about 40 h for the active R-form (Eap 2002). This page's 24–60 h sits inside that range but does not show how far it can run; accumulation over days is the risk.",
+        body: "Barash calls its duration long and variable without a number. The US injection label gives a terminal half-life of 8–59 h after one IV dose and notes that methadone held in the liver and tissues can prolong its action; a pharmacokinetic review gives a mean of about 22 h with a range of 5–130 h, about 40 h for the active R-form (Eap 2002). The app's earlier 24–60 h did not show how short or long it can be; accumulation over days is the risk.",
       },
     ],
-    corrections: {},
+    // D-86 (item 353): the half-life range follows the label and Eap 2002, wider than v1's 24–60 h.
+    corrections: {
+      notes:
+        "Long, variable half-life (8–59 h after one IV dose by the label; 5–130 h in reviews, mean about 22 h) risks accumulation over days. QTc prolongation. Excellent for opioid-tolerant patients intraop. Non-linear equianalgesic conversion.",
+    },
     notVerified: [
       "IV dose 0.1–0.2 mg/kg",
       "Duration 24–36 h",
@@ -362,23 +377,28 @@ drugChecks.push(
     textbook: [
       {
         title: "Shivering",
-        body: "Meperidine 10–25 mg IV is more effective than morphine or fentanyl for postoperative shivering and appears to be the best agent for it (M&M 7e ch 10). This page's range, 25–50 mg, overlaps at 25 mg.",
+        body: "Meperidine 10–25 mg IV is more effective than morphine or fentanyl for postoperative shivering and appears to be the best agent for it (M&M 7e ch 10).",
       },
       {
-        title: "Gas follows: 25 mg IV for shivering",
-        body: "In a systematic review of 20 placebo-controlled trials (Kranke 2002), meperidine 25 mg IV stopped postoperative shivering within 5 min with a number needed to treat of 1.3, level with clonidine 150 mcg as the best result in the review; the review reports its meperidine results for 25 mg. That dose is the top of M&M 7e ch 10's 10–25 mg and the bottom of this page's 25–50 mg.",
+        title: "Gas follows: 12.5–25 mg IV for shivering",
+        body: "In a systematic review of 20 placebo-controlled trials (Kranke 2002), meperidine 25 mg IV stopped postoperative shivering within 5 min with a number needed to treat of 1.3, level with clonidine 150 mcg as the best result; the review reports its meperidine results for 25 mg. M&M 7e ch 10 gives 10–25 mg. The app's earlier 25–50 mg reached twice the studied dose in a drug whose metabolite causes seizures.",
       },
       {
         title: "Cautions",
         body: "With monoamine oxidase inhibitors it can cause hemodynamic instability, hyperpyrexia, coma, respiratory arrest or death. Its metabolite normeperidine can cause seizures, which naloxone does not reverse, more likely with renal dysfunction. It tends to raise heart rate (atropine-like structure), releases histamine and can cause bronchospasm (M&M).",
       },
     ],
-    corrections: {},
+    // D-86 (item 344): shivering dose follows M&M 7e ch 10 and Kranke 2002 (25 mg); 50 mg is twice the studied dose.
+    corrections: {
+      dose:
+        "Shivering: 12.5–25 mg IV (25 mg is the studied dose); Analgesic: 0.5–1 mg/kg IM/IV",
+    },
     notVerified: [
       "Analgesic 0.5–1 mg/kg",
       "Onset and duration",
       "SSRI interaction",
     ],
+    doseSources: ["mm7-ch10", "lit-kranke2002"],
   },
 );
 
@@ -391,7 +411,7 @@ drugChecks.push(
   {
     name: "Succinylcholine",
     checkedOn: ON,
-    sources: nmb,
+    sources: [...nmb, "label-quelicin"],
     textbook: [
       {
         title: "Doses",
@@ -401,12 +421,20 @@ drugChecks.push(
         title: "Potassium and other risks",
         body: "Raises potassium by about 0.5 mEq/L normally; life-threatening rises after burns, denervation, prolonged immobilization, severe trauma and myopathies, with risk minimal in the first 2 days after burn or spinal cord injury and peaking at 7–10 days (M&M); Barash places the burn risk from more than 24 h. Pretreatment does not prevent it (M&M, Barash). FDA boxed warning against routine pediatric use (undiagnosed myopathy). Malignant hyperthermia trigger; bradycardia and asystole, more in children and with repeat doses; anaphylaxis about 1 in 10,000 (Barash). Atypical pseudocholinesterase prolongs block (dibucaine number); neostigmine also inhibits pseudocholinesterase and prolongs succinylcholine (Barash).",
       },
+      {
+        title: "Gas follows: IM up to 3–4 mg/kg, no more than 150 mg",
+        body: "The US label allows up to 3–4 mg/kg IM in infants, children or adults when no vein is available, no more than 150 mg in all, with onset in about 2–3 min. M&M notes that in children 4–5 mg/kg IM does not always give complete paralysis.",
+      },
     ],
-    corrections: {},
+    // D-86 (V-D52f2): the label caps an IM dose at 150 mg in all.
+    corrections: {
+      dose:
+        "1–1.5 mg/kg IV (RSI); IM when no vein: 3–4 mg/kg, max 150 mg total (onset 2–3 min)",
+    },
     notVerified: [
-      "IM 3–4 mg/kg (M&M: 4–5 mg/kg IM in children may not paralyze fully)",
       "The pediatric rule stays as decided in D-30",
     ],
+    doseSources: ["barash9-ch21", "label-quelicin"],
   },
   {
     name: "Rocuronium",
@@ -485,7 +513,7 @@ drugChecks.push(
   {
     name: "Neostigmine",
     checkedOn: ON,
-    sources: [...nmb, "lit-schaller2010", "lit-fuchsbuder2023"],
+    sources: [...nmb, "lit-schaller2010", "lit-fuchsbuder2023", "label-bloxiverz"],
     textbook: [
       {
         title: "Doses",
@@ -493,14 +521,16 @@ drugChecks.push(
       },
       {
         title: "Gas follows: no more than 50 mcg/kg, dosed by depth",
-        body: "Gas follows Barash 9e ch 21: 40–50 mcg/kg from a shallow block, 15–30 mcg/kg from minimal block, 10–20 mcg/kg above a ratio of 0.6; larger doses add nothing. In a randomized dose-finding trial, 34 mcg/kg brought a ratio of 0.5 to 0.9 or more within 5 min (Schaller 2010). The ESAIC 2023 guideline advises starting neostigmine only above a ratio of 0.2 and monitoring until it passes 0.9. This page's 0.03–0.07 mg/kg reaches above 50 mcg/kg; M&M's maximum is 0.08 mg/kg.",
+        body: "Gas follows Barash 9e ch 21: 40–50 mcg/kg from a shallow block, 15–30 mcg/kg from minimal block, 10–20 mcg/kg above a ratio of 0.6; larger doses add nothing. In a randomized dose-finding trial, 34 mcg/kg brought a ratio of 0.5 to 0.9 or more within 5 min (Schaller 2010). The ESAIC 2023 guideline advises starting neostigmine only above a ratio of 0.2 and monitoring until it passes 0.9. The US label allows 0.03–0.07 mg/kg (0.07 for deeper block or vecuronium), maximum 0.07 mg/kg or 5 mg; the app's earlier 0.03–0.07 mg/kg followed the label. M&M's maximum is 0.08 mg/kg.",
       },
       {
         title: "When it works",
         body: "Neostigmine has a ceiling effect: it cannot reliably bring a moderate block (count 1–3) to a ratio ≥ 0.9, and even from a shallow block no dose guarantees it within 10 min; it is highly effective only from minimal block. If the ratio is not ≥ 0.9 about 10 min after it, the block was too deep (Barash 9e ch 21).",
       },
     ],
+    // D-86 (item 350): the dose follows Barash 9e ch 21 by depth; the label's 0.07 mg/kg or 5 mg stays named as its ceiling.
     corrections: {
+      dose: "By depth, always with an anticholinergic: minimal block (TOF 4 without fade, ratio ≥ 0.4) 0.015–0.03 mg/kg IV; shallow block (TOF 4, ratio < 0.4) 0.04–0.05 mg/kg IV; little gain above 0.05 mg/kg (label maximum 0.07 mg/kg or 5 mg, whichever is less)",
       notes:
         "Give with glycopyrrolate (0.2 mg per 1 mg neostigmine) to block muscarinic side effects. Max 5 mg. Reliable only from minimal block (train-of-four count 4 without fade, or ratio ≥ 0.4); from deeper block, including a count of 2–3, it often does not reach a ratio ≥ 0.9, so confirm recovery with quantitative monitoring before extubation (sugammadex reverses deeper rocuronium or vecuronium block). PONV risk.",
     },
@@ -508,6 +538,7 @@ drugChecks.push(
       "Pediatric 0.04–0.08 mg/kg with atropine 0.02 mg/kg",
       "Asthma as a relative contraindication",
     ],
+    doseSources: ["barash9-ch21", "lit-fuchsbuder2023", "label-bloxiverz"],
   },
   {
     name: "Sugammadex",
@@ -532,6 +563,7 @@ drugChecks.push(
       dose: "Moderate block (TOF count ≥ 2): 2 mg/kg IV; deep block (count 0–1, post-tetanic count ≥ 1): 4 mg/kg IV; immediate reversal: 16 mg/kg IV",
     },
     notVerified: ["Pediatric dosing “same as adult”"],
+    doseSources: ["barash9-ch21", "lit-hristovska2017", "lit-abrishami2009"],
   },
 );
 
@@ -605,7 +637,7 @@ drugChecks.push(
   {
     name: "Vasopressin",
     checkedOn: ON,
-    sources: [...vaso, "barash9-ch39", "lit-mentzelopoulos2012", "lit-holmberg2022"],
+    sources: [...vaso, "barash9-ch39", "lit-mentzelopoulos2012", "lit-holmberg2022", "aha2025-acls"],
     textbook: [
       {
         title: "Use",
@@ -617,14 +649,17 @@ drugChecks.push(
       },
       {
         title: "Gas follows: in cardiac arrest, no overall gain over epinephrine",
-        body: "Barash 9e ch 13 places vasopressin in the AHA arrest algorithm, but in 6 trials with 4,475 adults (Mentzelopoulos 2012) a vasopressin regimen did not improve sustained return of circulation, long-term survival or neurological outcome over epinephrine alone; a benefit appeared only in asystole subgroups. In 3 trials of in-hospital arrest (869 patients; Holmberg 2022), vasopressin with glucocorticoids raised return of circulation over placebo (odds ratio 2.09, moderate certainty), while survival and neurological outcome stayed uncertain."
+        body: "The AHA 2025 adult cardiac arrest algorithm lists epinephrine 1 mg every 3–5 min and no vasopressin. In 6 trials with 4,475 adults (Mentzelopoulos 2012) a vasopressin regimen did not improve sustained return of circulation, long-term survival or neurological outcome over epinephrine alone; a benefit appeared only in asystole subgroups. In 3 trials of in-hospital arrest (869 patients; Holmberg 2022), vasopressin with glucocorticoids raised return of circulation (odds ratio 2.09, moderate certainty), while survival and neurological outcome stayed uncertain. Barash 9e ch 13 still places vasopressin in the arrest algorithm, an older version.",
       },
     ],
-    corrections: {},
+    // D-86 (V-D52f3): v1's ACLS note read as if 40 units were in use; the AHA 2025 arrest algorithm lists epinephrine only.
+    corrections: {
+      notes:
+        "No tachycardia. Effective in catecholamine-resistant shock (ACE inhibitor or ARB hypotension, vasoplegia). Adjunct in septic shock. Cardiac arrest: not on the AHA 2025 algorithm (epinephrine 1 mg every 3–5 min is the vasopressor); 40 units added no overall benefit in trials.",
+    },
     notVerified: [
       "Bolus 1–4 units",
       "Pediatric infusion",
-      "The ACLS 40-unit note (AHA guideline history, not in these chapters)",
     ],
   },
   {
@@ -706,7 +741,7 @@ drugChecks.push(
   {
     name: "Esmolol",
     checkedOn: ON,
-    sources: htn,
+    sources: [...htn, "label-brevibloc"],
     textbook: [
       {
         title: "Doses",
@@ -716,12 +751,20 @@ drugChecks.push(
         title: "Effects",
         body: "Ultrashort β1-selective blocker: distribution half-life 2 min, red-cell esterase hydrolysis with elimination half-life about 9 min, so effects end within minutes of stopping; β2 effects at higher doses. Avoid with sinus bradycardia, heart block beyond first degree, cardiogenic shock or decompensated low-ejection heart failure; controls ventricular rate in atrial fibrillation or flutter (M&M, Barash).",
       },
+      {
+        title: "Gas follows: 200 mcg/kg/min for rate, 300 for pressure",
+        body: "The US label: above 200 mcg/kg/min adds little heart-rate effect and more adverse reactions, so it is not recommended for tachycardia; hypertension may need 250–300 mcg/kg/min. For tachycardia or hypertension at intubation or emergence it gives immediate control (1 mg/kg over 30 s, then 150 mcg/kg/min) or gradual control (500 mcg/kg over 1 min, then 50 mcg/kg/min). M&M's 200 mcg/kg/min maximum is the rate-control limit.",
+      },
     ],
-    corrections: {},
+    // D-86 (V-D52f4): the label stops rate control at 200 mcg/kg/min; 250–300 only for hypertension.
+    corrections: {
+      dose:
+        "Load 500 mcg/kg IV over 1 min (or 1 mg/kg over 30 s for immediate control); infusion 50–200 mcg/kg/min for heart rate, up to 250–300 mcg/kg/min for hypertension",
+    },
     notVerified: [
-      "Infusion up to 300 mcg/kg/min (M&M gives 200)",
       "Pediatric doses",
     ],
+    doseSources: ["label-brevibloc", "mm7-ch14"],
   },
   {
     name: "Hydralazine",
@@ -761,19 +804,27 @@ drugChecks.push(
   {
     name: "Clevidipine",
     checkedOn: ON,
-    sources: htn,
+    sources: [...htn, "label-cleviprex"],
     textbook: [
       {
         title: "Doses and effects",
         body: "M&M 7e ch 15: start 1–2 mg/h and double to effect, up to 16 mg/h; short half-life from blood esterase metabolism allows quick titration; lipid emulsion, so contraindicated with soy or egg allergy and impaired lipid metabolism; arterial-selective with little effect on conduction or contractility.",
       },
+      {
+        title: "Gas follows: most need 16 mg/h or less",
+        body: "The US label: most patients received 16 mg/h or less, experience up to 32 mg/h is limited and short-term, and because of the lipid load no more than 1000 mL (an average of 21 mg/h) should run in 24 h; there is little experience beyond 72 h. M&M's 16 mg/h is the usual top; the app's earlier 'max 32 mg/hr' is the label's short-term ceiling.",
+      },
     ],
-    corrections: {},
+    // D-86 (V-D52f4): 32 mg/h is the label's short-term limit; most need 16 mg/h or less; lipid load caps the day.
+    corrections: {
+      dose:
+        "Start 1–2 mg/h; double every 90 s, then smaller steps; usual 4–6 mg/h; most need ≤ 16 mg/h; up to 32 mg/h short term; ≤ 1000 mL (average 21 mg/h) per 24 h for the lipid load",
+    },
     notVerified: [
-      "Maximum 32 mg/h (M&M gives up to 16 mg/h)",
       "Severe aortic stenosis as a contraindication",
       "Triglyceride monitoring after 3 days",
     ],
+    doseSources: ["label-cleviprex", "mm7-ch15"],
   },
   {
     name: "Nitroglycerin",
@@ -799,7 +850,7 @@ drugChecks.push(
   {
     name: "Sodium Nitroprusside",
     checkedOn: ON,
-    sources: htn,
+    sources: [...htn, "label-nipride"],
     textbook: [
       {
         title: "Doses",
@@ -813,6 +864,10 @@ drugChecks.push(
         title: "Other effects",
         body: "Arterial and venous dilation with reflex tachycardia; coronary steal; abolishes cerebral autoregulation and can raise intracranial pressure; blunts hypoxic pulmonary vasoconstriction (M&M).",
       },
+      {
+        title: "Gas follows: the label's 10 mcg/kg/min maximum, briefly",
+        body: "The US label starts at 0.3 mcg/kg/min and titrates every few minutes to effect or to the maximum of 10 mcg/kg/min, the range on this page; at the maximum rate a patient's capacity to buffer cyanide is exceeded in under an hour, so the time at high rates must be as short as possible. M&M 7e ch 15 gives the usual range as 0.25–5 mcg/kg/min.",
+      },
     ],
     corrections: {},
     notVerified: [
@@ -820,6 +875,7 @@ drugChecks.push(
       "Cimetidine and yohimbine interactions",
       "Leber optic atrophy as a contraindication",
     ],
+    doseSources: ["label-nipride", "mm7-ch15"],
   },
 );
 
@@ -829,7 +885,7 @@ drugChecks.push(
   {
     name: "Amiodarone",
     checkedOn: ON,
-    sources: [...arr, "lit-latini1984", "lit-gillis1984", "lit-somani1989"],
+    sources: [...arr, "lit-latini1984", "lit-gillis1984", "lit-somani1989", "label-nexterone", "label-pacerone", "aha2025-acls"],
     textbook: [
       {
         title: "Doses and use",
@@ -840,20 +896,25 @@ drugChecks.push(
         body: "Class III (potassium-channel block) with noncompetitive α and β blockade and coronary and systemic vasodilation; prolongs refractoriness in all cardiac tissue; 37% iodine and structurally like thyroxine; elimination half-time about 29 days (range 8–107 days), active metabolite desethylamiodarone, not removed by dialysis; side effects common above 400 mg daily (Stoelting).",
       },
       {
-        title: "Gas follows: half-life of weeks after long-term use",
-        body: "The half-life depends on how long amiodarone has been taken. After a single dose it is hours to days (3.2–79.7 h, Latini 1984); after long-term therapy a review gives about 53 days (Gillis 1984) and another 14–120 days (Somani 1989). This page's 40–55 days fits long-term use; Stoelting's 29 days lies inside the same range.",
+        title: "Gas follows: half-life of weeks, longest after long-term use",
+        body: "The labels: after one IV dose (5 mg/kg) in healthy subjects the terminal half-life was 9–36 days (Nexterone), after stopping long-term oral therapy 26–107 days, mean about 53 days, most patients 40–55 days (Pacerone). Plasma levels fall much faster at first, so the effect of a single dose wanes over hours to days (3.2–79.7 h, Latini 1984), while elimination takes weeks. Reviews agree: about 53 days (Gillis 1984), 14–120 days (Somani 1989); Stoelting's 29 days lies inside. The ACLS doses on this page match the AHA 2025 algorithms (300 mg then 150 mg in arrest; 150 mg over 10 min, then 1 mg/min for 6 h, in stable VT).",
       },
     ],
-    corrections: {},
+    // D-86 (item 349): the half-life names long-term use (Pacerone label); the IV label's single-dose figure is added.
+    corrections: {
+      duration:
+        "Days–weeks: t½ 9–36 days after one IV dose; about 53 days (most 40–55 days) after long-term oral use",
+    },
     notVerified: [
-      "Stable VT 150 mg over 10 min and the 1 mg/min then 0.5 mg/min infusion (ACLS regimen, not in these chapters)",
+      "The 0.5 mg/min after 6 h (the AHA sheet gives 1 mg/min for the first 6 h only)",
       "Pediatric 5 mg/kg and 5 mcg/kg/min",
     ],
+    doseSources: ["aha2025-acls", "stoelting6-ch21"],
   },
   {
     name: "Lidocaine (IV)",
     checkedOn: ON,
-    sources: arr,
+    sources: [...arr, "aha2025-acls"],
     textbook: [
       {
         title: "Doses",
@@ -866,15 +927,15 @@ drugChecks.push(
     ],
     corrections: {},
     notVerified: [
-      "VF/pVT 1–1.5 mg/kg with 0.5–0.75 mg/kg repeats (ACLS regimen)",
       "Analgesic 1–1.5 mg/kg before incision",
       "Pediatric doses",
     ],
+    doseSources: ["aha2025-acls", "stoelting6-ch21"],
   },
   {
     name: "Adenosine",
     checkedOn: ON,
-    sources: arr,
+    sources: [...arr, "aha2025-acls"],
     textbook: [
       {
         title: "Doses and use",
@@ -884,18 +945,26 @@ drugChecks.push(
         title: "Pharmacology",
         body: "A1-receptor stimulation slows AV-node conduction like verapamil; elimination half-time about 10 s. Methylxanthines (theophylline, caffeine) block it; dipyridamole and a transplanted (denervated) heart increase its effect. Flushing, headache, dyspnea, chest discomfort and nausea after rapid injection (Stoelting).",
       },
+      {
+        title: "Gas follows: 6 mg, then 12 mg once",
+        body: "The AHA 2025 adult tachycardia algorithm: 6 mg rapid IV push followed by a saline flush, then 12 mg if required, for regular narrow-complex tachycardia (and regular monomorphic wide-complex tachycardia). Stoelting gives 6–12 mg as the second dose. The app's earlier 'may repeat 12 mg ×2' added a third dose the algorithm does not list.",
+      },
     ],
-    corrections: {},
+    // D-86 (V-D52f5): AHA 2025 tachycardia algorithm: 6 mg, then 12 mg once.
+    corrections: {
+      dose:
+        "6 mg rapid IV push into a large vein with a saline flush; 12 mg once if needed",
+    },
     notVerified: [
-      "Repeat 12 mg twice (Stoelting: 6–12 mg once)",
       "Pediatric 0.1 then 0.2 mg/kg",
       "Asthma and sick sinus syndrome as contraindications",
     ],
+    doseSources: ["aha2025-acls", "stoelting6-ch21"],
   },
   {
     name: "Atropine",
     checkedOn: ON,
-    sources: ["mm7-ch13", "mm7-ch12", "barash9-ch13"],
+    sources: ["mm7-ch13", "mm7-ch12", "barash9-ch13", "aha2025-acls"],
     textbook: [
       {
         title: "Doses",
@@ -905,15 +974,20 @@ drugChecks.push(
         title: "Effects and cautions",
         body: "The most effective anticholinergic for bradyarrhythmias; small doses can slow the heart briefly (M&M: under 0.4 mg; Barash: under 0.1 mg). Caution where tachycardia harms (coronary disease, aortic stenosis, hypertrophic cardiomyopathy, pheochromocytoma, thyroid storm) and with narrow-angle glaucoma, prostatic hypertrophy or bladder-neck obstruction; doses above 2 mg often cause restlessness, hallucinations or delirium; glycopyrrolate does not cross the blood–brain barrier (M&M, Barash 9e ch 13).",
       },
+      {
+        title: "Gas follows: 1 mg for bradycardia",
+        body: "The AHA 2025 adult bradycardia algorithm gives atropine 1 mg IV, repeated every 3–5 min to a total of 3 mg; if it fails, an epinephrine infusion of 2–10 mcg/min, dopamine 5–20 mcg/kg/min, or pacing. The app's earlier 0.5–1 mg dated from the guidelines before 2020. M&M 7e ch 13: up to 2 mg IV may be needed to block cardiac vagal tone fully.",
+      },
     ],
     corrections: {
-      dose: "Bradycardia: 0.5–1 mg IV; repeat q3–5min; max 3 mg; Reversal: 0.4 mg per 1 mg neostigmine (glycopyrrolate 0.2 mg per 1 mg is usually preferred)",
+      // D-86 (V-D52f5): AHA 2025 bradycardia algorithm: 1 mg first dose (0.5 mg was the pre-2020 dose).
+      dose: "Bradycardia: 1 mg IV, repeat every 3–5 min, max 3 mg (if it fails: epinephrine 2–10 mcg/min or dopamine 5–20 mcg/kg/min); Reversal: 0.4 mg per 1 mg neostigmine (glycopyrrolate 0.2 mg per 1 mg is usually preferred)",
     },
     notVerified: [
-      "Repeat every 3–5 min to a 3 mg maximum (ACLS regimen)",
       "Myasthenia gravis as a contraindication",
       "Pediatric 0.1 mg minimum and 0.5 mg maximum",
     ],
+    doseSources: ["aha2025-acls", "mm7-ch13"],
   },
   {
     name: "Metoprolol (IV)",
@@ -1071,7 +1145,7 @@ drugChecks.push(
   {
     name: "Metoclopramide",
     checkedOn: ON,
-    sources: ponv,
+    sources: [...ponv, "label-metoclopramide"],
     textbook: [
       {
         title: "Dose",
@@ -1083,16 +1157,16 @@ drugChecks.push(
       },
       {
         title: "Gas follows: 10 mg, given slowly",
-        body: "For PONV, 10 mg is the usual dose; it is weaker than ondansetron or droperidol, and 25–50 mg doses that worked better with dexamethasone brought more extrapyramidal effects (Fifth PONV consensus, 2026). Inject IV doses over 5 min as M&M 7e ch 17 advises; no source read here supports this page's 2–3 min.",
+        body: "For PONV, 10 mg is the usual dose; it is weaker than ondansetron or droperidol, and 25–50 mg doses that worked better with dexamethasone brought more extrapyramidal effects (Fifth PONV consensus, 2026). The US label: undiluted IV doses slowly, at least 1–2 min for 10 mg, because fast injection causes intense anxiety and restlessness; 10 mg IM near the end of surgery for PONV, 20 mg allowed. This page's 2–3 min fits the label; M&M 7e ch 17 advises 5 min.",
       },
     ],
     corrections: {},
     notVerified: [
-      "Upper dose 20 mg and 2–3 min injection time differ from M&M's 10–15 mg over 5 min (not contradicted, shown beside v1)",
       "Onset 1–3 min; duration 1–2 hr",
       "Pediatric 0.1–0.15 mg/kg IV",
       "Cyclosporine interaction; diphenhydramine dose for extrapyramidal reactions",
     ],
+    doseSources: ["ponv5", "label-metoclopramide"],
   },
   {
     name: "Droperidol",
@@ -1152,7 +1226,7 @@ drugChecks.push(
   {
     name: "Flumazenil",
     checkedOn: ON,
-    sources: [...rev, "lit-brogden1988", "lit-sage1988"],
+    sources: [...rev, "lit-brogden1988", "lit-sage1988", "label-flumazenil"],
     textbook: [
       {
         title: "Dose",
@@ -1163,16 +1237,20 @@ drugChecks.push(
         body: "M&M: rapid injection can cause anxiety in sedated patients and withdrawal in benzodiazepine-dependent patients; raises intracranial pressure in head injury with poor compliance; can provoke seizures after benzodiazepine dependence or with tricyclic overdose; does not change the MAC of inhaled agents.",
       },
       {
-        title: "Gas follows: titrate, usually 1 mg or less",
-        body: "After general anesthesia or benzodiazepine sedation, up to 1 mg IV usually restores and holds consciousness for about 2 hours, although flumazenil's half-life is about 1 hour (Brogden and Goa 1988); titrated doses not above 1 mg avoided the anxiety seen with large boluses (Sage 1988). Titrate 0.2 mg at a time (M&M 7e ch 17). The sources read give no basis for this page's 3–5 mg total; larger amounts belong to overdose care, where repeat doses or an infusion may be needed.",
+        title: "Gas follows: 0.2 mg steps to 1 mg; 3–5 mg only in overdose",
+        body: "The US label: to reverse sedation or anesthesia, 0.2 mg IV over 15 s, then 0.2 mg every 60 s up to 4 more doses, 1 mg in all; most patients respond to 0.6–1 mg. If sedation returns, repeat every 20 min, no more than 1 mg at a time and 3 mg in an hour. In benzodiazepine overdose most respond to 1–3 mg, and rarely up to 5 mg helps. The app's earlier 'max 3–5 mg total' was the overdose ceiling, not the dose after anesthesia. Up to 1 mg holds consciousness for about 2 h although the half-life is about 1 h (Brogden 1988); titrated doses avoid the anxiety of large boluses (Sage 1988). M&M 7e ch 17 gives a usual total of 0.6–1.0 mg.",
       },
     ],
-    corrections: {},
+    // D-86: v1's 'max 3–5 mg total' is the label's overdose ceiling; reversal after anesthesia stops at 1 mg per course.
+    corrections: {
+      dose:
+        "0.2 mg IV over 15 s, then 0.2 mg every 60 s to effect; max 1 mg per course (most need 0.6–1 mg). Resedation: repeat every 20 min, ≤ 1 mg at a time, ≤ 3 mg per hour. Benzodiazepine overdose: usually 1–3 mg, rarely up to 5 mg",
+    },
     notVerified: [
-      "Maximum 3–5 mg total (M&M gives only the usual 0.6–1.0 mg)",
       "Onset 1–2 min; duration 45–90 min",
       "Pediatric 0.01 mg/kg IV (max 0.2 mg)",
     ],
+    doseSources: ["label-flumazenil", "mm7-ch17"],
   },
   {
     name: "Naloxone",
@@ -1253,11 +1331,12 @@ drugChecks.push(
       "Pediatric 10–15 mg/kg",
       "Subarachnoid hemorrhage as a relative contraindication; renal dose reduction (Barash states renal excretion only)",
     ],
+    doseSources: ["lit-crash2-2010", "mm7-ch51"],
   },
   {
     name: "Protamine",
     checkedOn: ON,
-    sources: hem,
+    sources: [...hem, "label-protamine"],
     textbook: [
       {
         title: "Dose",
@@ -1267,14 +1346,22 @@ drugChecks.push(
         title: "Reactions",
         body: "M&M: given over 5–10 min it usually has few effects; faster injection causes vasodilation; rare catastrophic reactions bring myocardial depression and severe pulmonary hypertension; diabetics previously on protamine-containing insulin (NPH) may be at higher risk. Barash 9e ch 17: fully reverses unfractionated heparin; reversal of LMWH is unpredictable; fondaparinux has no antidote.",
       },
+      {
+        title: "Gas follows: no more than 50 mg in each 10 min",
+        body: "The US label: very slow IV injection over 10 min in doses not over 50 mg, and, because protamine itself anticoagulates, more than 50 mg over a short period only if clearly needed. The 50 mg is a limit per slow injection, not a total: M&M's cardiac doses of 3–4 mg/kg are given as several such injections, guided by the ACT.",
+      },
     ],
-    corrections: {},
+    // D-86 (V-D52j): 'max 50 mg' read as a total; the label limits each slow injection to 50 mg over 10 min.
+    corrections: {
+      dose:
+        "1 mg per 100 units heparin still active; inject very slowly, no more than 50 mg over 10 min; more than 50 mg over a short period only if clearly needed",
+    },
     notVerified: [
-      "“Max 50 mg slow IV over 10 min” (reads as a rate limit; M&M gives no maximum)",
       "Fish allergy and vasectomy as risk factors",
       "Onset 5 min; duration 2 hr",
       "Pediatric dosing",
     ],
+    doseSources: ["label-protamine", "mm7-ch22"],
   },
   {
     name: "Desmopressin (DDAVP)",
@@ -1390,7 +1477,7 @@ drugChecks.push(
   {
     name: "Intralipid 20%",
     checkedOn: ON,
-    sources: ["mm7-ch16", "barash9-ch22", "lit-leesohn2023"],
+    sources: ["mm7-ch16", "barash9-ch22", "lit-leesohn2023", "last"],
     textbook: [
       {
         title: "Gas follows: bolus over 2–3 min, up to about 12 mL/kg",
@@ -1405,6 +1492,7 @@ drugChecks.push(
       dose: "LAST: 1.5 mL/kg IV bolus over 2–3 min; then 0.25 mL/kg/min; repeat bolus x2 if unstable; max 12 mL/kg",
     },
     notVerified: ["Egg or soy allergy; interference with ECMO"],
+    doseSources: ["last", "lit-leesohn2023", "barash9-ch22"],
   },
 );
 
@@ -1414,7 +1502,7 @@ drugChecks.push(
   {
     name: "Ketorolac",
     checkedOn: ON,
-    sources: pain,
+    sources: [...pain, "label-ketorolac"],
     textbook: [
       {
         title: "Dose",
@@ -1424,19 +1512,29 @@ drugChecks.push(
         title: "Cautions",
         body: "M&M 7e ch 10: an acetic acid NSAID available IV; COX-1 inhibition causes gastric upset and, at worst, upper GI bleeding with impaired platelet aggregation; avoid in reduced creatinine clearance and in patients who depend on renal prostaglandins (hypovolemia, heart failure, cirrhosis, diabetic nephropathy, hypercalcemia); all NSAIDs except low-dose aspirin raise stroke and MI risk.",
       },
+      {
+        title: "Gas follows: 120 mg a day, 60 mg in older or smaller patients",
+        body: "The US label: one dose of 30 mg IV or 60 mg IM, or 30 mg every 6 h to 120 mg a day; at 65 years or older, under 50 kg or with raised creatinine, half of each (15 mg IV, 30 mg IM, 60 mg a day); no more than 5 days of injection and tablets together. The label does not include children. Barash's 15–30 mg every 6–8 h fits inside.",
+      },
     ],
-    corrections: {},
+    // D-86 (V-D52f8): daily maximums and the reduced dose for older, small or renally impaired patients from the label.
+    corrections: {
+      dose:
+        "Single dose 30 mg IV or 60 mg IM; repeated 15–30 mg IV/IM q6h; ≥ 65 y, < 50 kg or renal impairment: half doses (15 mg IV, 30 mg IM)",
+      maxDose:
+        "120 mg/day (60 mg/day if ≥ 65 y, < 50 kg or renal impairment); no more than 5 days in all",
+    },
     notVerified: [
-      "Single-dose limits 30 mg IV and 60 mg IM",
       "Equivalence to about 10 mg morphine",
-      "Pediatric 0.5 mg/kg (max 30 mg)",
+      "Pediatric 0.5 mg/kg (max 30 mg) (the US label does not include children)",
       "Neuraxial hematoma and age over 65 cautions",
     ],
+    doseSources: ["label-ketorolac", "barash9-ch55"],
   },
   {
     name: "Acetaminophen IV (Ofirmev)",
     checkedOn: ON,
-    sources: pain,
+    sources: [...pain, "label-ofirmev"],
     textbook: [
       {
         title: "Dose",
@@ -1446,13 +1544,22 @@ drugChecks.push(
         title: "Cautions",
         body: "M&M 7e ch 10: acts on COX in the brain with no major effect elsewhere, so no anti-inflammatory or platelet effect; high doses produce enough N-acetyl-p-benzoquinone imine to cause hepatic failure, and acetaminophen is now the commonest cause of acute liver failure in western countries. Barash: avoid in acute decompensated liver failure.",
       },
+      {
+        title: "Gas follows: the label's weight and age limits",
+        body: "The US label: 50 kg and over, 1000 mg every 6 h or 650 mg every 4 h to 4000 mg a day; under 50 kg and children 2–12 years, 15 mg/kg every 6 h or 12.5 mg/kg every 4 h to 75 mg/kg a day; infants 29 days to 2 years, 15 mg/kg every 6 h to 60 mg/kg a day; neonates, 12.5 mg/kg every 6 h to 50 mg/kg a day. Each dose runs over 15 min, at least 4 h apart (6 h under 2 years); Barash 9e ch 55 gives the same adult dose. Count every acetaminophen source in the day.",
+      },
     ],
-    corrections: {},
+    // D-86 (V-D52f8): v1 applied 4 g/day to everyone; the label caps under 50 kg at 75 mg/kg/day and gives infant and neonate doses.
+    corrections: {
+      dose:
+        "≥ 50 kg: 1000 mg IV q6h (or 650 mg q4h), max 4 g/day; < 50 kg: 15 mg/kg q6h (or 12.5 mg/kg q4h), max 75 mg/kg/day; 15-min infusion, at least 4 h apart",
+      pediatricDose:
+        "2–12 y: 15 mg/kg IV q6h (max 75 mg/kg/day); 29 days–2 y: 15 mg/kg q6h (max 60 mg/kg/day); neonates ≥ 32 wk: 12.5 mg/kg q6h (max 50 mg/kg/day)",
+    },
     notVerified: [
-      "Under 50 kg: 15 mg/kg every 6 h",
-      "Maximum 4 g/day and pediatric 75 mg/kg/day",
       "Warfarin interaction",
     ],
+    doseSources: ["label-ofirmev", "barash9-ch55"],
   },
   {
     name: "Gabapentin",
@@ -1473,12 +1580,14 @@ drugChecks.push(
       },
     ],
     corrections: {
+      notes:
+        "Pain scores fall slightly but by less than a clinically important difference; no effect on chronic postsurgical pain; not recommended routinely (Verret 2020). Less PONV; more dizziness, sedation and visual disturbance; respiratory depression with opioids. Reduce the dose in renal impairment.",
       dose: "Periop premedication: no more than 300 mg PO in most opioid-naive patients (100–300 mg over 65 years); higher doses only for opioid-dependent patients or high risk of chronic postsurgical pain; avoid with a preoperative sustained-release opioid",
     },
     notVerified: [
-      "Opioid reduction of about 30–40% and reduction of chronic postsurgical pain (Barash calls the routine benefit inconclusive)",
       "Onset 1–2 hr; duration 6–8 hr",
     ],
+    doseSources: ["barash9-ch55", "lit-verret2020"],
   },
   {
     name: "Ketamine (analgesic)",
@@ -1512,36 +1621,54 @@ drugChecks.push(
   {
     name: "Albuterol (Salbutamol)",
     checkedOn: ON,
-    sources: ["stoelting6-ch25", "barash9-ch13"],
+    sources: ["stoelting6-ch25", "barash9-ch13", "gina2026"],
     textbook: [
       {
         title: "Use and effects",
         body: "Stoelting 6e ch 25: inhaled short-acting β2 agonists are the mainstay for bronchospasm, wheeze and airflow obstruction, acting within minutes and lasting up to 4–6 h; albuterol can also be given IV, but IV and inhaled β2 agonists bronchodilate equally and IV routes cause more side effects, so inhaled therapy is first line. Systemic absorption causes tremor and tachycardia, hyperglycemia, hypokalemia and hypomagnesemia; in severe asthma PaO₂ may fall 5 mm Hg or more from vasodilation in poorly ventilated lung; tolerance shortens the effect with regular use. Barash 9e ch 13: β2 selectivity is lost at larger doses, bringing β1 effects (tachycardia, arrhythmias).",
       },
+      {
+        title: "Gas follows: 4 puffs at a time, repeated in the first hour",
+        body: "GINA 2026: inhaled salbutamol by pMDI and spacer is the usual bronchodilator, for example 4 puffs taken one at a time and repeated during the first hour, more for a severe attack; 2.5 mg by nebulizer where a spacer cannot be used. Intravenous β2 agonists are not supported for most severe exacerbations. Children 5 years and under: 4 or more puffs (100 mcg) by spacer with a face mask if needed, or 2.5 mg nebulized, every 20 min up to 3 times. High doses bring tachycardia, hypokalemia and lactic acidosis. Stoelting 6e ch 25: inhaled and IV β2 agonists bronchodilate equally, and IV routes cause more side effects.",
+      },
     ],
-    corrections: {},
+    // D-86 (V-D52f9): exacerbation doses from GINA 2026; IV β2 agonists are not routinely supported.
+    corrections: {
+      dose:
+        "MDI with spacer: 4 puffs (100 mcg each), one at a time, every 20 min in the first hour, more if severe; Neb: 2.5 mg every 20 min × 3; IV not routinely recommended (where available: 0.25–0.5 mg over 15 min)",
+      pediatricDose:
+        "≤ 5 y: 4 or more puffs (100 mcg) by spacer, or 2.5 mg nebulized, every 20 min up to 3 times, then reassess",
+    },
     notVerified: [
-      "Doses: MDI 2–4 puffs, nebulized 2.5 mg every 20 min × 3, IV 0.25–0.5 mg (no doses in the chapters read)",
-      "Pediatric nebulized 0.15 mg/kg (min 2.5 mg)",
       "MAOI and tricyclic interactions",
     ],
+    doseSources: ["gina2026", "stoelting6-ch25"],
   },
   {
     name: "Ipratropium",
     checkedOn: ON,
-    sources: ["stoelting6-ch25", "barash9-ch13", "mm7-ch13"],
+    sources: ["stoelting6-ch25", "barash9-ch13", "mm7-ch13", "gina2026"],
     textbook: [
       {
         title: "Use and effects",
         body: "M&M 7e ch 13: ipratropium solution 0.5 mg in 2.5 mL is effective for acute bronchospasm in COPD, particularly with a β agonist such as albuterol; its quaternary structure limits systemic absorption. Barash 9e ch 13: bronchodilation is less than with β2 agonists; more effective in COPD than in asthma; no anticholinergic side effects other than dry mouth. Stoelting 6e ch 25: short-acting; rescue therapy in COPD and asthma exacerbations but not for routine asthma management; side effects are dry mouth, urinary retention, and pupil dilation and blurred vision if it reaches the eyes.",
       },
+      {
+        title: "Gas follows: add it to albuterol in moderate or severe attacks",
+        body: "GINA 2026: in the emergency department, salbutamol with ipratropium lowered hospital admission compared with salbutamol alone in adults and children with moderate or severe exacerbations, with less nausea and tremor; it added nothing for children already admitted. Children 5 years and under: 4 puffs of 20 mcg by spacer, or 0.25 mg nebulized, with each salbutamol dose, up to 3 times. M&M gives 0.5 mg nebulized for adults.",
+      },
     ],
-    corrections: {},
+    // D-86 (V-D52f9): children's dose from GINA 2026 (4 puffs of 20 mcg, or 0.25 mg nebulized, with each SABA dose).
+    corrections: {
+      pediatricDose:
+        "≤ 5 y: 4 puffs (20 mcg each) by spacer, or 0.25 mg nebulized, with each albuterol dose, up to 3 times",
+    },
     notVerified: [
       "MDI 2–4 puffs every 20 min × 3",
       "Onset 15–30 min; duration 4–6 hr",
-      "Pediatric doses",
+      "Adult MDI 2–4 puffs (GINA gives no adult puff count; the HFA label's COPD maximum is 12 inhalations a day)",
     ],
+    doseSources: ["gina2026", "mm7-ch13"],
   },
 );
 

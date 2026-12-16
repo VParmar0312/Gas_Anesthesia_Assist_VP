@@ -23,6 +23,7 @@ import { DoseToNotes } from "./case/DoseToNotes";
 import { catalog } from "../content/catalog";
 import { EntryRow } from "./Discovery";
 import { checkedDrugs as allDrugs, drugCheckFor } from "../content/drugChecks";
+import { doseCiteLine } from "../content/citeLabel";
 import { agentKey } from "../content/appstore/library";
 import { FavoriteIcon } from "./FavoriteIcon";
 const sections: {
@@ -132,6 +133,12 @@ export default function DrugDetail({ drug }: { drug: DrugReference }) {
           <View style={{ gap: 4 }}>
             <Txt bold>{v1.dose}</Txt>
             {v1.maxDose && <Txt size={15}>Maximum: {v1.maxDose}</Txt>}
+            {/* D-86: where the dose comes from, in a few words; the full references are under Sources. */}
+            {doseCiteLine(check) && (
+              <Txt muted size={13}>
+                {doseCiteLine(check)}
+              </Txt>
+            )}
           </View>
         )}
         {drug.id === "1" && (

@@ -8,6 +8,8 @@ export interface Source {
   url: string;
   checked: string;
   scope: string;
+  /** D-86: a few words shown beside a dose ("FDA label (Brevibloc)", "Barash 9e ch 21"); see content/citeLabel.ts. */
+  short?: string;
 }
 export const sources: Record<string, Source> = Object.fromEntries(
   [
@@ -3811,3 +3813,192 @@ sources["lit-eap2002"] = {
   scope:
     "Methadone elimination half-life mean about 22 h (range 5–130 h), about 40 h for (R)-methadone; bioavailability about 75% (36–100%); up to 17-fold variation in blood level for a given dose",
 };
+
+// D-86 (run 143): FDA labels read on DailyMed, 16 Dec 2026 (research environment). Facts quoted in the scope only.
+sources["label-flumazenil"] = {
+  id: "label-flumazenil",
+  title: "Baxter • Flumazenil injection (DailyMed)",
+  version: "SPL published 2 Dec 2026; dosage and pharmacology sections read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8175c1eb-80af-48f1-813c-c8f0e736d894",
+  checked: "2026-12-16",
+  scope:
+    "Reversal of benzodiazepine sedation: 0.2 mg IV over 15 s, then 0.2 mg every 60 s up to 4 more doses, total 1 mg; resedation: repeat every 20 min, no more than 1 mg at a time and 3 mg per hour; overdose: most respond to 1–3 mg, rarely up to 5 mg; children: 0.01 mg/kg (up to 0.2 mg), total 0.05 mg/kg or 1 mg",
+  short: "FDA label (Flumazenil)",
+};
+sources["label-bloxiverz"] = {
+  id: "label-bloxiverz",
+  title: "Exela • Bloxiverz (neostigmine methylsulfate) injection (DailyMed)",
+  version: "SPL published 17 Jan 2024; dosage and pharmacology sections read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d2f55643-2b0d-4ef9-a9d8-b7138b314372",
+  checked: "2026-12-16",
+  scope:
+    "0.03 mg/kg when a second twitch is present or after rocuronium; 0.07 mg/kg for deeper block or longer-acting relaxants; maximum 0.07 mg/kg or 5 mg, whichever is less; give with an anticholinergic; pediatric doses as adults",
+  short: "FDA label (Bloxiverz)",
+};
+sources["label-diprivan"] = {
+  id: "label-diprivan",
+  title: "Fresenius Kabi • Diprivan (propofol) injectable emulsion (DailyMed)",
+  version: "SPL published 22 Sep 2025; dosage and pharmacology sections read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e3105799-a4b6-f3f4-e6e2-b2b29bbdb538",
+  checked: "2026-12-16",
+  scope:
+    "Pediatric induction: most healthy children 3–16 years need 2.5–3.5 mg/kg, younger children toward the top of the range",
+  short: "FDA label (Diprivan)",
+};
+sources["label-amidate"] = {
+  id: "label-amidate",
+  title: "Hospira • Amidate (etomidate) injection (DailyMed)",
+  version: "SPL published 25 May 2026; dosage and pharmacology sections read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b7ed5bf8-ba75-44dc-8f81-96b4ad5766be",
+  checked: "2026-12-16",
+  scope:
+    "Reduced cortisol and aldosterone after an induction dose (0.3 mg/kg) last about 6–8 h and do not respond to ACTH; not for prolonged infusion",
+  short: "FDA label (Amidate)",
+};
+sources["label-methadone-inj"] = {
+  id: "label-methadone-inj",
+  title: "Mylan • Methadone hydrochloride injection (DailyMed)",
+  version: "SPL published 11 Aug 2026; dosage and pharmacology sections read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=092d78eb-6423-495c-bf0d-e6532bea7138",
+  checked: "2026-12-16",
+  scope:
+    "After one IV dose, terminal half-life 8–59 h; methadone persists in liver and other tissues, so its effect can outlast plasma levels; half-life shorter in late pregnancy",
+  short: "FDA label (methadone)",
+};
+sources["label-nexterone"] = {
+  id: "label-nexterone",
+  title: "Baxter • Nexterone (amiodarone) injection (DailyMed)",
+  version: "SPL published 30 Jun 2026; dosage and pharmacology sections read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e9108958-b8d7-4fba-87c3-9a32990de551",
+  checked: "2026-12-16",
+  scope:
+    "After one IV dose (5 mg/kg over 15 min) in healthy subjects, terminal half-life 9–36 days for amiodarone and 9–30 days for desethylamiodarone",
+  short: "FDA label (Nexterone)",
+};
+sources["label-pacerone"] = {
+  id: "label-pacerone",
+  title: "Upsher-Smith • Pacerone (amiodarone) tablets (DailyMed)",
+  version: "SPL published 16 Jul 2025; dosage and pharmacology sections read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4c4ec9b0-13a5-49a8-b57b-b3f64e4316a7",
+  checked: "2026-12-16",
+  scope:
+    "After stopping long-term oral therapy, terminal half-life 26–107 days, mean about 53 days, most patients 40–55 days",
+  short: "FDA label (Pacerone)",
+};
+sources["label-quelicin"] = {
+  id: "label-quelicin",
+  title: "Hospira • Quelicin (succinylcholine) injection (DailyMed)",
+  version: "SPL published 27 Aug 2026; dosage and pharmacology sections read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=fb08161e-7711-406d-e7b3-ea4515c07983",
+  checked: "2026-12-16",
+  scope:
+    "Intramuscular use when no vein is available: up to 3–4 mg/kg in infants, children or adults, total IM dose no more than 150 mg; onset in about 2–3 min",
+  short: "FDA label (Quelicin)",
+};
+sources["label-brevibloc"] = {
+  id: "label-brevibloc",
+  title: "Baxter • Brevibloc (esmolol) injection (DailyMed)",
+  version: "SPL published 29 May 2026; dosage and pharmacology sections read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=220a07b8-5c68-41a3-8705-fd91f14c50b4",
+  checked: "2026-12-16",
+  scope:
+    "Perioperative: immediate control 1 mg/kg over 30 s then 150 mcg/kg/min; gradual control 500 mcg/kg over 1 min then 50 mcg/kg/min; tachycardia: above 200 mcg/kg/min not recommended (little added effect, more adverse reactions); hypertension may need 250–300 mcg/kg/min",
+  short: "FDA label (Brevibloc)",
+};
+sources["label-cleviprex"] = {
+  id: "label-cleviprex",
+  title: "Chiesi • Cleviprex (clevidipine) emulsion (DailyMed)",
+  version: "SPL published 17 Nov 2025; dosage and pharmacology sections read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f9290625-b723-4eda-bab8-a97bef6041f6",
+  checked: "2026-12-16",
+  scope:
+    "Most patients received 16 mg/h or less; limited experience up to 32 mg/h; because of the lipid load, no more than 1000 mL (an average of 21 mg/h) per 24 h; little experience beyond 72 h",
+  short: "FDA label (Cleviprex)",
+};
+sources["label-nipride"] = {
+  id: "label-nipride",
+  title: "Exela • Nipride RTU (sodium nitroprusside) injection (DailyMed)",
+  version: "SPL published 7 Jun 2019; dosage and pharmacology sections read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5acf0836-93ff-4064-b888-3f560e8a558d",
+  checked: "2026-12-16",
+  scope:
+    "Start 0.3 mcg/kg/min, titrate every few minutes to effect or to the maximum 10 mcg/kg/min; at the maximum rate cyanide buffering is exceeded in under an hour, so keep it as short as possible",
+  short: "FDA label (Nipride RTU)",
+};
+sources["label-ofirmev"] = {
+  id: "label-ofirmev",
+  title: "Ofirmev (acetaminophen) injection, repackaged label (HF Acquisition) (DailyMed)",
+  version: "SPL published 24 Feb 2020; dosage and pharmacology sections read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9a38f63a-8852-6dab-e053-2a95a90a90d6",
+  checked: "2026-12-16",
+  scope:
+    "15-min infusion; 50 kg and over: 1000 mg every 6 h or 650 mg every 4 h, maximum 4000 mg/day; under 50 kg and children 2–12 years: 15 mg/kg every 6 h or 12.5 mg/kg every 4 h, maximum 75 mg/kg/day; infants 29 days–2 years 15 mg/kg every 6 h, maximum 60 mg/kg/day; neonates 12.5 mg/kg every 6 h, maximum 50 mg/kg/day",
+  short: "FDA label (Ofirmev)",
+};
+sources["label-ketorolac"] = {
+  id: "label-ketorolac",
+  title: "Sagent • Ketorolac tromethamine injection (DailyMed)",
+  version: "SPL published 25 Nov 2026; dosage and pharmacology sections read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=62591551-a644-4b2c-a0de-982e906fabc3",
+  checked: "2026-12-16",
+  scope:
+    "Single dose 30 mg IV or 60 mg IM (15 mg IV or 30 mg IM at 65 years or over, under 50 kg or with renal impairment); repeated dosing 30 mg every 6 h to 120 mg/day (15 mg every 6 h to 60 mg/day in those groups); no more than 5 days in all; not indicated in children",
+  short: "FDA label (ketorolac)",
+};
+sources["label-protamine"] = {
+  id: "label-protamine",
+  title: "Fresenius Kabi • Protamine sulfate injection (DailyMed)",
+  version: "SPL published 15 May 2025; dosage and pharmacology sections read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c76876da-b9a8-45d0-9278-7df3288d3a06",
+  checked: "2026-12-16",
+  scope:
+    "Very slow IV injection over 10 min in doses not over 50 mg; because protamine itself anticoagulates, more than 50 mg over a short period only if clearly needed",
+  short: "FDA label (Protamine)",
+};
+sources["label-metoclopramide"] = {
+  id: "label-metoclopramide",
+  title: "Cardinal Health • Metoclopramide injection (DailyMed)",
+  version: "SPL published 9 Nov 2026; dosage and pharmacology sections read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=917494a9-cff1-4ee6-9523-e112120373c5",
+  checked: "2026-12-16",
+  scope:
+    "Undiluted IV doses slowly, allowing 1–2 min for 10 mg (rapid injection causes intense anxiety and restlessness); diluted infusions over at least 15 min; PONV: 10 mg IM near the end of surgery, 20 mg may be used",
+  short: "FDA label (metoclopramide)",
+};
+sources["aha2025-acls"] = {
+  id: "aha2025-acls",
+  title:
+    "Wigginton JG, et al. Part 9: Adult Advanced Life Support: 2025 American Heart Association Guidelines for Cardiopulmonary Resuscitation and Emergency Cardiovascular Care. Circulation 2025;152(16 Suppl 2):S538–S577. PMID 41122884",
+  version: "2025 guideline; doses read from the 2025 AHA adult cardiac arrest, bradycardia and tachycardia algorithm sheets (owner's Drive); the full text is not readable from this environment",
+  url: "https://doi.org/10.1161/CIR.0000000000001376",
+  checked: "2026-12-16",
+  scope:
+    "Cardiac arrest: epinephrine 1 mg IV/IO every 3–5 min; amiodarone 300 mg then 150 mg, or lidocaine 1–1.5 mg/kg then 0.5–0.75 mg/kg; no vasopressin on the arrest algorithm. Bradycardia: atropine 1 mg, repeat every 3–5 min, maximum 3 mg; epinephrine infusion 2–10 mcg/min. Tachycardia: adenosine 6 mg rapid push with flush, 12 mg if needed; amiodarone 150 mg over 10 min then 1 mg/min",
+  short: "AHA 2025 ACLS",
+};
+
+sources["gina2026"] = {
+  id: "gina2026",
+  title: "Global Initiative for Asthma. Global Strategy for Asthma Management and Prevention, 2026 update",
+  version: "GINA 2026 Strategy Report (PDF from ginasthma.org), chapters 9 and 12, Box 12-4; read 16 Dec 2026",
+  url: "https://ginasthma.org/2026-gina-strategy-report/",
+  checked: "2026-12-16",
+  scope:
+    "Exacerbations: inhaled salbutamol by pMDI and spacer, e.g. 4 puffs one at a time, repeated in the first hour (more for severe); IV β2 agonists not routinely supported; adding ipratropium in the emergency department for moderate–severe attacks lowered admissions in adults. Children 5 years and under: 4 or more puffs (100 mcg) by spacer or 2.5 mg nebulized, every 20 min up to 3 times; ipratropium 4 puffs of 20 mcg (or 0.25 mg nebulized) with each, up to 3 times",
+  short: "GINA 2026",
+};
+
+sources["who-bmi"] = {
+  id: "who-bmi",
+  title: "World Health Organization • Obesity and overweight (fact sheet)",
+  version: "Online fact sheet; read 16 Dec 2026",
+  url: "https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight",
+  checked: "2026-12-16",
+  scope: "Adults: overweight is a BMI of 25 or more; obesity a BMI of 30 or more",
+  short: "WHO",
+};
+
+// D-86: short names for sources whose titles are long sentences (shown beside a dose).
+sources["ponv5"].short = "PONV consensus 2026";
+sources["lit-crash2-2010"].short = "CRASH-2 2010";
+sources["lit-crash2-2011"].short = "CRASH-2 2011";

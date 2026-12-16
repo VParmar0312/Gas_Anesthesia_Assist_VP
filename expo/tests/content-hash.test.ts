@@ -67,7 +67,11 @@ const EXPECTED: Record<string, string> = {
   // V-D52f1 (run 142): the v1 Hydromorphone and Methadone entries each gained one section ("Gas follows: about 6 times
   // morphine IV", "Gas follows: half-life about a day, ranging 5–130 h"); a JSON diff showed only those additions
   // (was 7eddce037482c245).
-  catalog: "de751c9ae6ae345a",
+  // D-86 (run 143): label, AHA 2025 and GINA 2026 corrections on 15 v1 drug pages (rx-methadone, rx-meperidine-demerol,
+  // rx-esmolol, rx-clevidipine, rx-sodium-nitroprusside, rx-amiodarone, rx-adenosine, rx-atropine, rx-metoclopramide,
+  // rx-protamine, rx-ketorolac, rx-acetaminophen-iv-ofirmev, rx-gabapentin, rx-albuterol-salbutamol, rx-ipratropium);
+  // JSON diff of quick and learn showed only those pages (was de751c9ae6ae345a). Corrections rows in ops/LEDGER.md.
+  catalog: "6f7955b62ffa1ad2",
   drugs: "e36c7a7933e4a7eb",
   drugDetails: "83ad42c39cfbcd70",
   // L-10a (run 142): the crisis sheet's source list gained "mm7-ch51" (the hemorrhage page's new source); a JSON diff

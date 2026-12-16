@@ -6,7 +6,8 @@ import { Search, ChevronDown, ChevronUp, Clock, Pill, AlertTriangle, Zap, Info, 
 import * as Haptics from 'expo-haptics';
 import { useLegacyStyles, LegacyColors } from '@/components/ui/legacyPalette';
 // Phase V: v1 monographs with checked corrections applied (content/drugChecks.ts).
-import { checkedDrugs as allDrugs } from '@/content/drugChecks';
+import { checkedDrugs as allDrugs, drugCheckFor } from '@/content/drugChecks';
+import { doseCiteLine } from '@/content/citeLabel';
 import { anticoagulantTable as anticoagulants, asra5Citation } from '@/content/anticoagulants';
 import { Drug } from '@/content/appstore/types';
 
@@ -92,6 +93,11 @@ function DrugCard({ drug, expanded, onToggle }: { drug: Drug; expanded: boolean;
         <Pill size={13} color={catColor} />
         <Text style={[styles.drugDose, { color: catColor }]}>{drug.dose}</Text>
       </View>
+      {drug.maxDose && <Text style={styles.drugMax}>{`Maximum: ${drug.maxDose}`}</Text>}
+      {/* D-86: the dose's source in a few words, under the dose, collapsed or expanded. */}
+      {doseCiteLine(drugCheckFor(drug.name)) && (
+        <Text style={styles.drugCite}>{doseCiteLine(drugCheckFor(drug.name))}</Text>
+      )}
 
       {expanded && (
         <View style={styles.drugExpanded}>
@@ -590,6 +596,8 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
   drugCatText: { ...textRoles.label, textTransform: 'uppercase', letterSpacing: 0.3 },
   drugDoseRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginTop: 8 },
   drugDose: { ...textRoles.label, flex: 1 },
+  drugMax: { ...textRoles.label, color: Colors.textPrimary, marginTop: 4, marginLeft: 20 },
+  drugCite: { ...textRoles.secondary, color: Colors.textSecondary, marginTop: 4, marginLeft: 20 },
   drugExpanded: { marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: Colors.border },
   drugDetailRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginBottom: 8 },
   drugDetailLabel: { ...textRoles.label, color: Colors.textSecondary },

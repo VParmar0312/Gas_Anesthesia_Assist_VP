@@ -104,16 +104,31 @@ test("only the contradicted v1 values change; the v1 file stays verbatim as hist
   const changed = drugChecks
     .filter((c) => Object.keys(c.corrections).length)
     .map((c) => c.name);
+  // D-86 (owner, 16 Dec 2026): sourced values replace the v1 text on the drug screens; each is a Corrections row.
   assert.deepEqual(changed, [
     "Propofol",
     "Etomidate",
+    "Methadone",
+    "Meperidine (Demerol)",
+    "Succinylcholine",
     "Neostigmine",
     "Sugammadex",
     "Ephedrine",
+    "Vasopressin",
+    "Esmolol",
+    "Clevidipine",
+    "Amiodarone",
+    "Adenosine",
     "Atropine",
+    "Flumazenil",
     "Tranexamic Acid (TXA)",
+    "Protamine",
     "Intralipid 20%",
+    "Ketorolac",
+    "Acetaminophen IV (Ofirmev)",
     "Gabapentin",
+    "Albuterol (Salbutamol)",
+    "Ipratropium",
   ]);
   // V-D52a (D-52): CRASH-2 regimen and the ASRA lipid bolus rate; v1 text stays verbatim beside them.
   const txa = checkedDrugs.find((d) => d.name === "Tranexamic Acid (TXA)")!;
@@ -210,18 +225,25 @@ test("V-D52f7 (D-52): metoclopramide, flumazenil and naloxone show a cited adopt
     drugChecks
       .find((c) => c.name === name)!
       .textbook.find((t) => t.title.startsWith("Gas follows"));
-  assert.match(follows("Metoclopramide")!.body, /over 5 min/);
-  assert.match(follows("Flumazenil")!.body, /up to 1 mg/);
+  assert.match(follows("Metoclopramide")!.body, /at least 1–2 min for 10 mg/);
+  assert.match(follows("Metoclopramide")!.body, /M&M 7e ch 17 advises 5 min/);
+  assert.match(follows("Flumazenil")!.body, /Up to 1 mg holds consciousness/);
+  assert.match(follows("Flumazenil")!.body, /was the overdose ceiling/);
   assert.match(follows("Naloxone")!.body, /60–120 min/);
   for (const [name, ids] of [
-    ["Flumazenil", ["lit-brogden1988", "lit-sage1988"]],
+    ["Flumazenil", ["lit-brogden1988", "lit-sage1988", "label-flumazenil"]],
     ["Naloxone", ["lit-saari2024", "lit-isoardi2024"]],
   ] as const) {
     const check = drugChecks.find((c) => c.name === name)!;
     for (const id of ids)
       assert.ok(check.sources.includes(id), `${name}: ${id}`);
-    assert.deepEqual(check.corrections, {}, `${name}: no v1 value changed`);
   }
+  assert.deepEqual(drugChecks.find((c) => c.name === "Naloxone")!.corrections, {}, "Naloxone: no v1 value changed");
+  // D-86 (item 341): reversal stops at 1 mg per course; 3–5 mg is the label's overdose ceiling.
+  const flu = drugChecks.find((c) => c.name === "Flumazenil")!.corrections.dose!;
+  assert.match(flu, /max 1 mg per course/);
+  assert.match(flu, /≤ 3 mg per hour/);
+  assert.match(flu, /Benzodiazepine overdose: usually 1–3 mg, rarely up to 5 mg/);
   assert.deepEqual(
     drugChecks.find((c) => c.name === "Metoclopramide")!.corrections,
     {},
@@ -253,7 +275,7 @@ test("V-D52f8 (D-52): gabapentin shows the Verret 2020 meta-analysis as Gas's ad
 test("V-D52f1 (D-52): meperidine, ketamine IM and midazolam premedication show a cited adopted view; v1 doses unchanged", async () => {
   const follows = (name: string) =>
     drugChecks.find((c) => c.name === name)!.textbook.find((t) => t.title.startsWith("Gas follows"))!;
-  assert.match(follows("Meperidine (Demerol)").title, /25 mg IV for shivering/);
+  assert.match(follows("Meperidine (Demerol)").title, /12\.5–25 mg IV for shivering/);
   assert.match(follows("Meperidine (Demerol)").body, /number needed to treat of 1\.3/);
   assert.match(follows("Ketamine").title, /4–6 mg\/kg IM/);
   assert.match(follows("Ketamine").body, /under 3 mg\/kg/);
@@ -263,8 +285,13 @@ test("V-D52f1 (D-52): meperidine, ketamine IM and midazolam premedication show a
     ["Ketamine", "lit-green2009"],
   ] as const)
     assert.ok(drugChecks.find((c) => c.name === name)!.sources.includes(id), `${name}: ${id}`);
-  for (const name of ["Meperidine (Demerol)", "Ketamine", "Midazolam"])
+  for (const name of ["Ketamine", "Midazolam"])
     assert.deepEqual(drugChecks.find((c) => c.name === name)!.corrections, {}, name);
+  // D-86 (item 344): the shivering dose follows M&M ch 10 and Kranke 2002.
+  assert.equal(
+    drugChecks.find((c) => c.name === "Meperidine (Demerol)")!.corrections.dose,
+    "Shivering: 12.5–25 mg IV (25 mg is the studied dose); Analgesic: 0.5–1 mg/kg IM/IV",
+  );
   const { allDrugs } = await import("../content/appstore/drugs.v1");
   const dose = (n: string) => allDrugs.find((d) => d.name === n)!.dose;
   assert.equal(dose("Meperidine (Demerol)"), "25–50 mg IV for shivering; Analgesic: 0.5–1 mg/kg IM/IV");
@@ -286,8 +313,13 @@ test("V-D52f3 (D-52): epinephrine, norepinephrine and vasopressin show a cited a
   ] as const) {
     const check = drugChecks.find((c) => c.name === name)!;
     for (const id of ids) assert.ok(check.sources.includes(id), `${name}: ${id}`);
-    assert.deepEqual(check.corrections, {}, name);
+    if (name !== "Vasopressin") assert.deepEqual(check.corrections, {}, name);
   }
+  // D-86 (V-D52f3): only vasopressin's ACLS note changes; its doses stay.
+  const vaso = drugChecks.find((c) => c.name === "Vasopressin")!;
+  assert.deepEqual(Object.keys(vaso.corrections), ["notes"]);
+  assert.match(vaso.corrections.notes!, /not on the AHA 2025 algorithm/);
+  assert.doesNotMatch(vaso.corrections.notes!, /replaces first\/second dose/);
   const { allDrugs } = await import("../content/appstore/drugs.v1");
   const dose = (n: string) => allDrugs.find((d) => d.name === n)!.dose;
   assert.equal(dose("Epinephrine"), "Bolus: 10–20 mcg IV; Anaphylaxis: 0.3–0.5 mg IM; ACLS: 1 mg IV q3–5min; Infusion: 0.01–0.3 mcg/kg/min");
@@ -352,12 +384,17 @@ test("V-D52p: drug-check titles name no internal row or decision ids", () => {
 test("V-D52f5 (D-52): amiodarone half-life shows a cited adopted view; v1 duration unchanged", async () => {
   const check = drugChecks.find((c) => c.name === "Amiodarone")!;
   const follows = check.textbook.find((t) => t.title.startsWith("Gas follows"))!;
-  assert.match(follows.title, /half-life of weeks after long-term use/);
+  assert.match(follows.title, /half-life of weeks, longest after long-term use/);
+  assert.match(follows.body, /9–36 days \(Nexterone\)/);
   assert.match(follows.body, /about 53 days/);
   assert.match(follows.body, /3\.2–79\.7 h/);
   for (const id of ["lit-latini1984", "lit-gillis1984", "lit-somani1989"]) assert.ok(check.sources.includes(id), id);
   assert.ok(!check.notVerified.some((n) => /Half-life/.test(n)), "half-life no longer listed as unverified");
-  assert.deepEqual(check.corrections, {});
+  // D-86 (item 349): the duration names single-dose and long-term half-lives from the two labels.
+  assert.equal(
+    check.corrections.duration,
+    "Days–weeks: t½ 9–36 days after one IV dose; about 53 days (most 40–55 days) after long-term oral use",
+  );
   const { allDrugs } = await import("../content/appstore/drugs.v1");
   assert.equal(allDrugs.find((d) => d.name === "Amiodarone")!.duration, "Days–weeks (t½ 40–55 days)");
 });
@@ -388,7 +425,9 @@ test("V-D52f1 (D-52): etomidate adrenal suppression shows a cited adopted view; 
   assert.match(follows.body, /up to 72 h/);
   for (const id of ["lit-bruder2015", "lit-cherfan2012"]) assert.ok(check.sources.includes(id), id);
   assert.ok(!check.notVerified.some((n) => /Adrenal/.test(n)));
-  assert.deepEqual(Object.keys(check.corrections), ["interactions"]);
+  // D-86 (item 351): the note names the label's 6–8 h and the 12 h or more seen in the critically ill.
+  assert.deepEqual(Object.keys(check.corrections), ["notes", "interactions"]);
+  assert.match(check.corrections.notes!, /about 6–8 h by the label, 12 h or more \(up to 72 h\) in critically ill patients/);
   const { allDrugs } = await import("../content/appstore/drugs.v1");
   assert.match(allDrugs.find((d) => d.name === "Etomidate")!.notes!, /transient adrenal suppression \(~8h\)/);
 });
@@ -396,12 +435,14 @@ test("V-D52f1 (D-52): etomidate adrenal suppression shows a cited adopted view; 
 test("V-D52f1 (D-52): pediatric propofol shows a cited adopted view; v1 pediatric dose unchanged", async () => {
   const check = drugChecks.find((c) => c.name === "Propofol")!;
   const follows = check.textbook.find((t) => t.title.startsWith("Gas follows"))!;
-  assert.match(follows.title, /children 2\.5–3 mg\/kg/);
+  // D-86 (item 352): the Diprivan label gives 2.5–3.5 mg/kg at 3–16 years, so the v1 dose stays and the trials sit inside it.
+  assert.match(follows.title, /children 2\.5–3\.5 mg\/kg, as the label/);
+  assert.match(follows.body, /most healthy children 3–16 years need 2\.5–3\.5 mg\/kg/);
   assert.match(follows.body, /2\.88 mg\/kg under 2 years/);
-  // drug-1's Pediatric context shows the label text, not the v1 2.5–3.5 mg/kg (DrugDetail uses v1 only where no label
-  // fact exists), so the note names the app's earlier dose instead of "this page".
-  assert.match(follows.body, /The app's earlier pediatric dose of 2\.5–3\.5 mg\/kg/);
+  // drug-1's Pediatric context shows the label text (DrugDetail uses v1 only where no label fact exists): never "this page".
   assert.doesNotMatch(follows.body, /[Tt]his page/);
+  assert.ok(check.sources.includes("label-diprivan"));
+  assert.equal(check.corrections.pediatricDose, undefined);
   for (const id of ["lit-hannallah1991", "lit-aun1992"]) assert.ok(check.sources.includes(id), id);
   assert.ok(!check.notVerified.some((n) => /Pediatric dose/.test(n)));
   const { allDrugs } = await import("../content/appstore/drugs.v1");
@@ -421,10 +462,59 @@ test("V-D52f1 (D-52): hydromorphone potency and methadone half-life show cited a
   ] as const) {
     const check = drugChecks.find((c) => c.name === name)!;
     for (const id of ids) assert.ok(check.sources.includes(id), `${name}: ${id}`);
-    assert.deepEqual(check.corrections, {}, name);
   }
+  assert.deepEqual(drugChecks.find((c) => c.name === "Hydromorphone")!.corrections, {});
+  // D-86 (item 353): the methadone note shows the label's 8–59 h and the review's 5–130 h.
+  assert.match(drugChecks.find((c) => c.name === "Methadone")!.corrections.notes!, /8–59 h after one IV dose by the label; 5–130 h/);
   const { allDrugs } = await import("../content/appstore/drugs.v1");
   const drug = (n: string) => allDrugs.find((d) => d.name === n)!;
   assert.match(drug("Hydromorphone").mechanism!, /5–7× potency of morphine/);
   assert.match(drug("Methadone").notes!, /Long half-life \(24–60 hr\)/);
+});
+
+test("D-86: every drug dose shows a short source line; corrected doses name their own sources", async () => {
+  const { shortCite, doseCiteLine, citeList } = await import("../content/citeLabel");
+  assert.equal(shortCite("barash9-ch21"), "Barash 9e ch 21");
+  assert.equal(shortCite("mm7-ch9"), "M&M 7e ch 9");
+  assert.equal(shortCite("lit-hristovska2017"), "Hristovska 2017");
+  assert.equal(shortCite("label-brevibloc"), "FDA label (Brevibloc)");
+  assert.equal(shortCite("aha2025-acls"), "AHA 2025 ACLS");
+  assert.equal(citeList(["mm7-ch9", "mm7-ch9", "barash9-ch19"]), "M&M 7e ch 9 · Barash 9e ch 19");
+  assert.equal(citeList(["mm7-ch9", "barash9-ch19", "lit-aun1992", "lit-hannallah1991"]), "M&M 7e ch 9 · Barash 9e ch 19 · Aun 1992 +1");
+  for (const c of drugChecks) {
+    const line = doseCiteLine(c);
+    assert.ok(line, `${c.name}: a source line`);
+    assert.ok(line!.length <= 90, `${c.name}: short (${line!.length} characters)`);
+    for (const id of c.doseSources ?? []) {
+      assert.ok(sources[id], `${c.name}: ${id} registered`);
+      assert.ok(c.sources.includes(id), `${c.name}: ${id} is also in the page's Sources list`);
+    }
+    const dosed = ["dose", "pediatricDose", "maxDose"].some((k) => k in c.corrections);
+    if (dosed) assert.match(line!, /^Source: /, `${c.name}: a corrected dose names its source`);
+    else if (!c.doseSources) assert.match(line!, /^Checked against: /, c.name);
+  }
+  assert.equal(doseCiteLine(drugCheckFor("Sugammadex")), "Source: Barash 9e ch 21 · Hristovska 2017 · Abrishami 2009");
+});
+
+test("D-86: label and guideline values replace the v1 doses the owner asked to correct", () => {
+  const d = (n: string) => checkedDrugs.find((x) => x.name === n)!;
+  assert.match(d("Succinylcholine").dose, /3–4 mg\/kg, max 150 mg total/);
+  assert.match(d("Esmolol").dose, /50–200 mcg\/kg\/min for heart rate, up to 250–300 mcg\/kg\/min for hypertension/);
+  assert.match(d("Clevidipine").dose, /most need ≤ 16 mg\/h; up to 32 mg\/h short term/);
+  assert.match(d("Acetaminophen IV (Ofirmev)").dose, /< 50 kg: 15 mg\/kg q6h \(or 12\.5 mg\/kg q4h\), max 75 mg\/kg\/day/);
+  assert.match(d("Acetaminophen IV (Ofirmev)").pediatricDose!, /29 days–2 y: 15 mg\/kg q6h \(max 60 mg\/kg\/day\)/);
+  assert.match(d("Ketorolac").maxDose!, /^120 mg\/day \(60 mg\/day if ≥ 65 y, < 50 kg or renal impairment\)/);
+  assert.match(d("Protamine").dose, /no more than 50 mg over 10 min/);
+  assert.match(d("Atropine").dose, /^Bradycardia: 1 mg IV, repeat every 3–5 min, max 3 mg/);
+  assert.equal(d("Adenosine").dose, "6 mg rapid IV push into a large vein with a saline flush; 12 mg once if needed");
+  assert.match(d("Albuterol (Salbutamol)").dose, /4 puffs \(100 mcg each\), one at a time, every 20 min in the first hour/);
+  assert.match(d("Albuterol (Salbutamol)").pediatricDose!, /≤ 5 y: 4 or more puffs/);
+  assert.match(d("Ipratropium").pediatricDose!, /4 puffs \(20 mcg each\) by spacer, or 0\.25 mg nebulized/);
+  assert.match(d("Neostigmine").dose, /0\.015–0\.03 mg\/kg IV; shallow block .* 0\.04–0\.05 mg\/kg IV/);
+  assert.match(d("Neostigmine").dose, /label maximum 0\.07 mg\/kg or 5 mg/);
+  assert.match(d("Gabapentin").notes, /no effect on chronic postsurgical pain/);
+  assert.doesNotMatch(d("Gabapentin").notes, /30–40%/);
+  // Unchanged where the label agrees with v1: nitroprusside 10 mcg/kg/min, propofol 2.5–3.5 mg/kg in children.
+  assert.match(d("Sodium Nitroprusside").dose, /0\.3–10 mcg\/kg\/min/);
+  assert.equal(d("Propofol").pediatricDose, "2.5–3.5 mg/kg IV");
 });
