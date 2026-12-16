@@ -55,3 +55,29 @@ export function countMoves(
 export function moveLine(m: CountMove): string {
   return `${m.title} ${m.from} → ${m.to} of ${m.of}${m.toConfirm ? " (CSE: to confirm)" : ""}`;
 }
+
+/** The log entries a save added: those in `after` whose case id was not in `before`. */
+export function newEntries(
+  before: readonly AcgmeCase[],
+  after: readonly AcgmeCase[],
+): AcgmeCase[] {
+  const ids = new Set(before.map((c) => c.caseId));
+  return after.filter((c) => !ids.has(c.caseId));
+}
+
+/**
+ * S-007: "In your Gas log: Epidural 12 → 13 of 40" for whatever a save added, or null when no count moved (a case that
+ * still owes a field does not count yet, D-88). An entry that was already in the log is left out, so re-saving a case
+ * never shows a count that moved earlier.
+ */
+export function countLine(
+  legacy: readonly CaseRecord[],
+  before: readonly AcgmeCase[],
+  after: readonly AcgmeCase[],
+  targets: Targets,
+): string | null {
+  const moves = countMoves(legacy, before, newEntries(before, after), targets);
+  return moves.length
+    ? `In your Gas log: ${moves.map(moveLine).join(" · ")}`
+    : null;
+}

@@ -95,6 +95,7 @@ import {
 } from "../../content/caseNow";
 import { editCaseFields, saveToLog } from "../../services/workspaceLog";
 import { LogFlow } from "../LogFlow";
+import { useCountLine, withCount } from "../log/useCountLine";
 import { CaseSections } from "../CaseSections";
 import { CaseTools } from "../CaseTools";
 import { AddFromLibrary } from "./AddFromLibrary";
@@ -1069,6 +1070,8 @@ function FinishCase({
 export function LogTodayButton({ min = 1 }: { min?: number }) {
   const { data: cases } = useStore(workspaceStore);
   const { data: prefs } = useStore(preferencesStore);
+  const { data: log } = useStore(acgmeCaseStore);
+  const countLine = useCountLine();
   const [said, setSaid] = useState("");
   const groups = logGroups(cases, useLocalDay());
   const batch = (rows: GasCase[], label: string) => {
@@ -1085,11 +1088,15 @@ export function LogTodayButton({ min = 1 }: { min?: number }) {
             incomplete ? "finish-later" : "ready",
           );
           feel("caseSaved");
+          // S-007: the counts this save moved, as on the Quick Log (Gas's own log until ACGME reads them back).
           setSaid(
-            `Added ${result.logged} to your case log.` +
-              (logView(prefs.role).acgme && result.owed.length
-                ? ` ${result.owed.length} still need details. See To finish on Today.`
-                : ""),
+            withCount(
+              `Added ${result.logged} to your case log.` +
+                (logView(prefs.role).acgme && result.owed.length
+                  ? ` ${result.owed.length} still need details. See To finish on Today.`
+                  : ""),
+              logView(prefs.role).acgme ? countLine(log, result.log) : null,
+            ),
           );
         }}
       />

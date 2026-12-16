@@ -54,7 +54,7 @@ In progress, five units built: count line and toast (cab94ba), Repeat last × N 
 | ≤ 7 controls, ≤ 40 words above the fold; one filled button | Missed / missed / met: 11 controls, 75 words, 1 filled (was 8, 76, 2) |
 | Repeat last 2 taps; × 3 in 3 taps, distinct IDs; Undo removes the batch | Met: Same as last → Save; × × Log; tests/tally.test.ts |
 | To-finish row with one missing field completed in 1 tap | Met: tests/to-finish.test.ts; chips only from ACGME values or names used before |
-| Count line and toast on every log path; labelled Gas's log | Partly: the Quick Log save, hold-to-log and tally toasts; not yet the detailed form, Siri inbox or a case page |
+| Count line and toast on every log path; labelled Gas's log | Met for every path that writes the ACGME log (run 144): Quick Log save, hold-to-log, tally, Today's Repeat last hold, day wrap-up, the case page's Log button and its log sheet, and the Siri inbox (features/log/useCountLine.ts). The detailed form writes the older v1 log, which has no ACGME counts to move |
 | 3 cases with 1 question each logged in ≤ 5 taps through wrap-up | Met: 5 taps (Wrap up today, 3 answers, Log all); tests/wrap-up.test.ts counts the 4 in the sheet |
 | Perf with 1,000 cases within 10% of 1,315 ms | Met: 1,213 ms (1,334 ms at 0c4a91c on the same machine) |
 

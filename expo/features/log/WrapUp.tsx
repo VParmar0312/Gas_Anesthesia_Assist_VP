@@ -11,6 +11,7 @@ import { saveToLog } from "../../services/workspaceLog";
 import { feel } from "../../services/haptics";
 import { knownValues } from "../../content/acgme/quickLog";
 import { useLocalDay } from "../../services/useServiceDay";
+import { useCountLine, withCount } from "./useCountLine";
 import {
   wrapUpCards,
   wrapUpCases,
@@ -21,6 +22,7 @@ import {
 export function WrapUp() {
   const { data: workspace, loaded } = useStore(workspaceStore);
   const { data: log } = useStore(acgmeCaseStore);
+  const countLine = useCountLine();
   const today = useLocalDay();
   const [open, setOpen] = useState(false);
   const [answers, setAnswers] = useState<Record<string, WrapAnswer>>({});
@@ -43,10 +45,19 @@ export function WrapUp() {
       const byId = new Map(plan.cases.map((c) => [c.id, c]));
       // The answers go on the workspace cases first, so a case skipped here keeps them under To finish.
       await workspaceStore.update((v) => v.map((c) => byId.get(c.id) ?? c));
-      await saveToLog(workspaceStore, acgmeCaseStore, plan.ready, now, "ready");
+      const result = await saveToLog(
+        workspaceStore,
+        acgmeCaseStore,
+        plan.ready,
+        now,
+        "ready",
+      );
       feel("caseSaved");
       setSaid(
-        `Logged ${plan.ready.length}.${plan.skipped.length ? ` ${plan.skipped.length} still to finish.` : ""} File them from Ready to file.`,
+        withCount(
+          `Logged ${plan.ready.length}.${plan.skipped.length ? ` ${plan.skipped.length} still to finish.` : ""} File them from Ready to file.`,
+          countLine(log, result.log),
+        ),
       );
       setAnswers({});
       setOpen(false);

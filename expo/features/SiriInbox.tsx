@@ -36,6 +36,7 @@ import {
 import { defaultsFrom, staffNames } from "../content/acgme/quickLog";
 import TechniqueChips from "./TechniqueChips";
 import { localDate } from "./QuickLog";
+import { useCountLine, withCount } from "./log/useCountLine";
 
 const NO_CATEGORY = "No listed category";
 const ASA = ["1", "2", "3", "4", "5", "6"] as const;
@@ -71,8 +72,15 @@ export function SiriInboxBanner() {
   );
 }
 
-function InboxCard({ item }: { item: InboxItem }) {
+function InboxCard({
+  item,
+  onLogged,
+}: {
+  item: InboxItem;
+  onLogged: (message: string) => void;
+}) {
   const { data: cases } = useStore(acgmeCaseStore);
+  const countLine = useCountLine();
   const [anesthesia, setAnesthesia] = useState<AnesthesiaType[]>(
     item.fields.anesthesia ?? [],
   );
@@ -143,6 +151,13 @@ function InboxCard({ item }: { item: InboxItem }) {
           await acgmeCaseStore.update((v) => [...v, r.case]);
           await siriInboxStore.update((v) => v.filter((i) => i.id !== item.id));
           feel("caseSaved");
+          // S-007: the card goes once logged, so the list above it says what was logged and what it moved.
+          onLogged(
+            withCount(
+              `Logged ${r.case.caseId}.`,
+              countLine(cases, [...cases, r.case]),
+            ),
+          );
         }}
       />
       <AsyncButton
@@ -158,8 +173,9 @@ function InboxCard({ item }: { item: InboxItem }) {
 /** The queue itself, shown on the Log tab. */
 export default function SiriInbox() {
   const { data, error } = useStore(siriInboxStore);
+  const [said, setSaid] = useState("");
   if (error) return <Notice error>{error}</Notice>;
-  if (!data.length) return null;
+  if (!data.length) return said ? <Notice appear>{said}</Notice> : null;
   return (
     <Panel
       title={`${data.length} ${data.length === 1 ? "case" : "cases"} from Siri`}
@@ -167,8 +183,9 @@ export default function SiriInbox() {
       tone="green"
       icon="progress"
     >
+      {said ? <Notice appear>{said}</Notice> : null}
       {data.map((item) => (
-        <InboxCard key={item.id} item={item} />
+        <InboxCard key={item.id} item={item} onLogged={setSaid} />
       ))}
     </Panel>
   );

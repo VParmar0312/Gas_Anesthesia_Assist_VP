@@ -11,6 +11,7 @@ import { CaseEditorSheet } from "./CaseEditorSheet";
 import { acgmeCaseStore, useStore, workspaceStore } from "../services/data";
 import { editCaseFields, saveToLog } from "../services/workspaceLog";
 import { feel } from "../services/haptics";
+import { useCountLine, withCount } from "./log/useCountLine";
 import { knownValues } from "../content/acgme/quickLog";
 import type { AcgmeCase } from "../content/acgme/caseModel";
 import type { GasCase } from "../content/caseWorkspace";
@@ -35,6 +36,7 @@ export function LogFlow({
   onClose: (said?: string) => void;
 }) {
   const { data: log } = useStore(acgmeCaseStore);
+  const countLine = useCountLine();
   const [skipped, setSkipped] = useState<LogField[]>([]);
   const [failed, setFailed] = useState(false);
   const context = {
@@ -62,8 +64,9 @@ export function LogFlow({
     void save((x) => answerLogQuestion(x, field, values, new Date()), [field]);
   };
   const finish = async () => {
+    let line: string | null = null;
     if (!c.loggedAt) {
-      await saveToLog(
+      const result = await saveToLog(
         workspaceStore,
         acgmeCaseStore,
         [c.id],
@@ -73,13 +76,18 @@ export function LogFlow({
           : "ready",
       );
       feel("caseSaved");
+      // S-007: the counts this save moved, as on the Quick Log.
+      line = acgme ? countLine(log, result.log) : null;
     }
     onClose(
-      !acgme
-        ? "Logged."
-        : summary.needs.length || summary.faults.length
-          ? `Logged. Still needs: ${[...summary.needs, ...summary.faults].join(", ")}.`
-          : "Logged. Ready to file with File all ready.",
+      withCount(
+        !acgme
+          ? "Logged."
+          : summary.needs.length || summary.faults.length
+            ? `Logged. Still needs: ${[...summary.needs, ...summary.faults].join(", ")}.`
+            : "Logged. Ready to file with File all ready.",
+        line,
+      ),
     );
   };
   return (

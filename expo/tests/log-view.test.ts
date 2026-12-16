@@ -1,7 +1,8 @@
 // S-007, F02: the count line after saving (packet 007). Synthetic cases only.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { countMoves, moveLine } from "../features/log/logView";
+import { countLine, countMoves, moveLine, newEntries } from "../features/log/logView";
+import { withCount } from "../features/log/useCountLine";
 import { draftFromTemplate, starterTemplates } from "../content/acgme/quickLog";
 import type { AcgmeCase } from "../content/acgme/caseModel";
 
@@ -95,4 +96,21 @@ test("S-007 F02: an unchanged log moves nothing", () => {
 test("D-88: a save still owing a site or an attending moves no count", () => {
   const c = make("labor-epidural", { site: "" } as Partial<AcgmeCase>);
   assert.deepEqual(countMoves([], [c], [c], {}), []);
+});
+
+test("S-007 F02: the count line other log paths use names what a save added, and nothing for a re-save", () => {
+  const before = [make("labor-epidural"), make("labor-epidural")];
+  const added = make("labor-epidural");
+  const after = [...before, added];
+  assert.deepEqual(newEntries(before, after).map((c) => c.caseId), [added.caseId]);
+  const line = countLine([], before, after, {});
+  assert.match(line ?? "", /^In your Gas log: /);
+  assert.match(line ?? "", /Epidural anesthesia 2 → 3 of \d+/);
+  // Re-saving an entry already in the log (a case finished later) moved its count earlier: no line now.
+  assert.equal(countLine([], after, after, {}), null);
+  // A case still owing its site does not count yet (D-88), so no line.
+  const owing = make("labor-epidural", { site: "" } as Partial<AcgmeCase>);
+  assert.equal(countLine([], before, [...before, owing], {}), null);
+  assert.equal(withCount("Logged 1.", null), "Logged 1.");
+  assert.equal(withCount("Logged 1.", line), `Logged 1. ${line}.`);
 });

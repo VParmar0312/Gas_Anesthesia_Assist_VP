@@ -62,6 +62,7 @@ import {
 import { catalog } from "../../../content/catalog";
 import { entryRoute } from "../../../features/Discovery";
 import { DICTATION_ENABLED } from "../../../content/dictation";
+import { useCountLine, withCount } from "../../../features/log/useCountLine";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTHS = [
@@ -309,6 +310,7 @@ function YourCases() {
 function RepeatLast() {
   const router = useRouter();
   const { data: log } = useStore(acgmeCaseStore);
+  const countLine = useCountLine();
   const last = mostRecent(log);
   const [held, setHeld] = React.useState<{ id: string; text: string }>();
   // W-09: a hold logs a complete copy at once; an incomplete one opens the confirm card instead.
@@ -329,7 +331,11 @@ function RepeatLast() {
     feel("caseSaved");
     setHeld({
       id: copy.caseId,
-      text: `Logged ${copy.caseId} · ${summary(copy)}`,
+      // S-007: the counts this hold moved, as on the Quick Log.
+      text: withCount(
+        `Logged ${copy.caseId} · ${summary(copy)}.`,
+        countLine(log, [...log, copy]),
+      ),
     });
   };
   const undoHeld = async (id: string) => {
