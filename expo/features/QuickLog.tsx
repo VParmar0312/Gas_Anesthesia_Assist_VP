@@ -339,7 +339,6 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
   return (
     <Panel
       title="Log a case in two taps"
-      subtitle="Pick a starting point, check, save"
       tone="green"
       icon="check"
     >

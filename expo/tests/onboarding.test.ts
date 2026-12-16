@@ -45,6 +45,9 @@ test("B-18a: a student's Log tab is a personal log, without ACGME filing, minimu
   assert.equal(logView("resident").acgme, true);
   assert.equal(logView("attending").acgme, true);
   assert.doesNotMatch(logView("student").title + logView("student").subtitle, /ACGME|resident|count toward/i);
+  // S-007 (01 R9): no tagline under the resident's Log title; the student's line stays because it says what the log is for.
+  assert.equal(logView("resident").subtitle, undefined);
+  assert.match(logView("student").subtitle ?? "", /your own learning/);
   assert.deepEqual(["resident", "attending", "student"].map(roleLabel), ["A resident", "An attending", "A student"]);
   const log = read("app/(tabs)/log/index.tsx");
   assert.match(log, /<QuickLog acgme=\{view\.acgme\} \/>/);

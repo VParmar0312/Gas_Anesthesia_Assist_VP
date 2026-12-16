@@ -58,9 +58,13 @@ export function residencyAnswer(
  * B-18a (IA §6, CASE-WORKSPACE §2 Learner): what the Log tab shows for a role. A student has no ACGME account, so the
  * Log tab is a personal log: no ACGME filing buttons, no minimums, pace or forecast. The role changes in Preferences.
  */
+/**
+ * S-007 (04 §6.4, 01 R9: one screen title, no tagline under it): the resident's Log tab has no subtitle. A student's
+ * keeps one line, because it says something the title does not: the log is for their own learning, not ACGME.
+ */
 export function logView(role: Preferences["role"]): {
   title: string;
-  subtitle: string;
+  subtitle?: string;
   acgme: boolean;
 } {
   return role === "student"
@@ -72,7 +76,6 @@ export function logView(role: Preferences["role"]): {
       }
     : {
         title: "Resident case log",
-        subtitle: "Your cases on this phone and what they count toward",
         acgme: true,
       };
 }
