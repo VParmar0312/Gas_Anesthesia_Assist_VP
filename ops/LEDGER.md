@@ -31,7 +31,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | W. Case workspace: one case from the first detail to filed | 45 | 49 | In progress |
 | Y. Design audit and overhaul | 37 | 50 | In progress |
 | Z. Final comprehensive review (Claude Fable) | 8 | 9 | In progress |
-| P. Plugin-assisted audits (Claude Code plugins) | 3 | 15 | In progress; 1 blocked |
+| P. Plugin-assisted audits (Claude Code plugins) | 4 | 15 | In progress; 1 blocked |
 | X. Multi-model workflow and 3.0 planning | 14 | 15 | In progress |
 | S. 2.0 finish line: the redesign in build packets (D-59) | 60 | 71 | In progress |
 
@@ -1137,7 +1137,7 @@ skill overrides `ops/DECISIONS.md`. Prompt for the first run: `ops/prompts/PLUGI
 | P-09c Spoken-case set through the harness | todo |  | [D-59: 2.x] ADR-006 G4: adapter so eval:plans and eval:ai score spoken-cases.json, add to eval:accuracy, then a fresh spoken held-out set hashed before scoring. About $0.02. |
 | P-09d Score the current case-build prompt on fresh-2026-q4 and plan-golden | todo |  | [D-59: 2.0 finish line] ADR-006 G5: --max-usd 0.10, after GAS2-C23-1 deploys prompt case-build-2026-12-16a; about $0.03. Needs the owner's eval token on gas-dev. |
 | P-09e Wilson 95% lower bound next to each count | todo |  | [D-59: 2.x] ADR-006 G6: 24/24 has a lower bound of 86.2% and 52/52 93.1%; 73/73 is the smallest perfect run that reaches 95%. formatReport and accuracy.md. $0. |
-| P-09f Regenerate ops/evals/accuracy.md and lock it to the generator | todo |  | [D-59: 2.0 finish line] ADR-006 G7: accuracy.md says golden anesthesia 49/52 (Below); the generator gives 51/52 (Meets); OWNER-REVIEW GAS2-07 quotes 49/52. Add a test that the committed report matches the generator. $0. |
+| P-09f Regenerate ops/evals/accuracy.md and lock it to the generator | done | ops/evals/accuracy.md regenerated; tests/accuracy-report.test.ts "P-09f: the committed ops/evals/accuracy.md is exactly what the generator prints" | [D-59: 2.0 finish line] ADR-006 G7: accuracy.md says golden anesthesia 49/52 (Below); the generator gives 51/52 (Meets); OWNER-REVIEW GAS2-07 quotes 49/52. Add a test that the committed report matches the generator. $0. Before: report said golden anesthesia 49/52 Below, first-detail category 23/24, rules-2026-12-12. After: 51/52 Meets, 24/24, rules-2026-12-16a. GAS2-07 text updated. |
 
 ### Phase R. Continuous improvement loop
 

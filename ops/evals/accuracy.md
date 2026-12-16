@@ -19,11 +19,11 @@ The extraction target is 95% for ACGME fields and 90% for setup, height and weig
 
 These synthetic examples have been used for tuning. File names containing heldout reflect the original split. They do not constitute independent validation. Do not pool sets to hide a miss.
 
-### plan-golden · rules-2026-12-12
+### plan-golden · rules-2026-12-16a
 
 | Check | Correct | Target | Result |
 |---|---:|---:|---|
-| plan-golden · anesthesia | 49/52 | 95% | Below |
+| plan-golden · anesthesia | 51/52 | 95% | Meets |
 | plan-golden · ageBand | 52/52 | 95% | Meets |
 | plan-golden · asa | 52/52 | 95% | Meets |
 | plan-golden · emergency | 52/52 | 95% | Meets |
@@ -33,9 +33,9 @@ These synthetic examples have been used for tuning. File names containing heldou
 | plan-golden · setup | 52/52 | 90% | Meets |
 | plan-golden · attending | 52/52 | 95% | Meets |
 
-Zero-based fixture rows with mismatches include 15, 19, 33.
+Zero-based fixture rows with mismatches include 19.
 
-### plan-heldout · rules-2026-12-12
+### plan-heldout · rules-2026-12-16a
 
 | Check | Correct | Target | Result |
 |---|---:|---:|---|
@@ -49,7 +49,7 @@ Zero-based fixture rows with mismatches include 15, 19, 33.
 | plan-heldout · setup | 24/24 | 90% | Meets |
 | plan-heldout · attending | 24/24 | 95% | Meets |
 
-### plan-heldout2 · rules-2026-12-12
+### plan-heldout2 · rules-2026-12-16a
 
 | Check | Correct | Target | Result |
 |---|---:|---:|---|
@@ -63,7 +63,7 @@ Zero-based fixture rows with mismatches include 15, 19, 33.
 | plan-heldout2 · setup | 24/24 | 90% | Meets |
 | plan-heldout2 · attending | 24/24 | 95% | Meets |
 
-### plan-heldout3 · rules-2026-12-12
+### plan-heldout3 · rules-2026-12-16a
 
 | Check | Correct | Target | Result |
 |---|---:|---:|---|
@@ -77,7 +77,7 @@ Zero-based fixture rows with mismatches include 15, 19, 33.
 | plan-heldout3 · setup | 24/24 | 90% | Meets |
 | plan-heldout3 · attending | 24/24 | 95% | Meets |
 
-### plan-heldout4 · rules-2026-12-12
+### plan-heldout4 · rules-2026-12-16a
 
 | Check | Correct | Target | Result |
 |---|---:|---:|---|
@@ -101,11 +101,11 @@ Start a case does not extract height or weight on this path. Omit those fields. 
 | first-detail-golden · ageBand | 24/24 | 95% | Meets |
 | first-detail-golden · asa | 20/24 | 95% | Below |
 | first-detail-golden · emergency | 22/24 | 95% | Below |
-| first-detail-golden · category | 23/24 | 95% | Meets |
+| first-detail-golden · category | 24/24 | 95% | Meets |
 | first-detail-golden · setup | 24/24 | 90% | Meets |
 | first-detail-golden · attending | 24/24 | 95% | Meets |
 
-Zero-based fixture rows with mismatches include 5, 6, 9, 10, 13, 14, 22.
+Zero-based fixture rows with mismatches include 5, 6, 9, 10, 14, 22.
 
 ## Evidence still needed
 
