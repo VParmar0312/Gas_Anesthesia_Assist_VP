@@ -37,6 +37,7 @@ import { checklistsForLabel } from "../content/boardChecklists";
 import { localDate } from "../content/serviceDay";
 import { useServiceDay } from "../services/useServiceDay";
 import TechniqueChips from "../features/TechniqueChips";
+import CalendarAttending from "../features/CalendarAttending";
 import {
   BoardLine,
   confirmPlanned,
@@ -236,6 +237,13 @@ function BoardManager() {
             onChange={(v) => void update(c.caseId, { attending: v })}
           />
         ) : null}
+        {/* K-35a, D-79: the calendar's attending for this case's day, an already-logged name only; a tap, never filled. */}
+        <CalendarAttending
+          cases={cases}
+          date={c.date}
+          current={c.attending}
+          choose={(a) => void update(c.caseId, { attending: a })}
+        />
         <Field
           label="Site"
           value={c.site}

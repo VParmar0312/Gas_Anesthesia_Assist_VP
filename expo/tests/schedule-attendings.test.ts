@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { matchAttending, parseFeed } from "../content/schedule";
-import { dayAttendings, isScheduleState, withFeedShifts } from "../content/scheduleFeeds";
+import { calendarOffers, dayAttendings, isScheduleState, withFeedShifts } from "../content/scheduleFeeds";
 import { readFeed, type FeedDeps } from "../services/scheduleFeedCore";
 import { defaultsFrom, draftFromTemplate, starterTemplates } from "../content/acgme/quickLog";
 import type { AcgmeCase } from "../content/acgme/caseModel";
@@ -96,8 +96,21 @@ test("K-35, D-79: nothing is filled in automatically; the calendar's attending i
   assert.equal(ctx.attending, "Gamma Example MD");
   assert.equal(draftFromTemplate(starterTemplates[0], ctx).attending, "Gamma Example MD");
   assert.equal(defaultsFrom([], "2027-01-11").attending, "");
-  // calendarAttendings is used only to label a Button whose onPress sets the attending, in QuickLog alone
-  const root = join(__dirname, "..");
+  // K-35a: calendarAttendings is used only in the shared CalendarAttending component, to label a Button whose onPress
+  // passes the offer's value to the picker; QuickLog sets the attending from that tap alone.
+  const users = sourceFiles().filter((f) => readFileSync(f, "utf8").includes("calendarAttendings("));
+  assert.deepEqual(users.map((f) => f.slice(ROOT.length + 1)), [join("features", "CalendarAttending.tsx")]);
+  const comp = flat(join("features", "CalendarAttending.tsx"));
+  assert.equal((comp.match(/calendarAttendings\([^)]*\)/g) ?? []).length, 1);
+  assert.match(comp, /calendarOffers\(calendarAttendings\(cases, date\), current, keepChosen\)\.map\(\(o\) => \( <Button key=\{o\.name\} subtle [^>]*title=\{`From your calendar: \$\{o\.name\}`\} label=\{[^}]*\}[^>]*onPress=\{\(\) => choose\(o\.next\)\} \/>/);
+  const quick = flat(join("features", "QuickLog.tsx"));
+  assert.match(quick, /<CalendarAttending cases=\{cases\} date=\{draft\.date\} current=\{draft\.attending\} choose=\{\(a\) => set\(\{ attending: a \}\)\} \/>/);
+  for (const f of sourceFiles()) assert.doesNotMatch(readFileSync(f, "utf8").replace(/\s+/g, " "), /defaultsFrom\([^;]*calendar(Attendings|Offers)/);
+});
+
+const ROOT = join(__dirname, "..");
+const flat = (rel: string) => readFileSync(join(ROOT, rel), "utf8").replace(/\s+/g, " ");
+function sourceFiles(): string[] {
   const files: string[] = [];
   const walk = (d: string) => {
     for (const f of readdirSync(d)) {
@@ -106,14 +119,42 @@ test("K-35, D-79: nothing is filled in automatically; the calendar's attending i
       else if (/\.tsx?$/.test(f)) files.push(p);
     }
   };
-  for (const d of ["app", "features", "components", "content"]) walk(join(root, d));
-  const users = files.filter((f) => readFileSync(f, "utf8").includes("calendarAttendings("));
-  assert.deepEqual(users.map((f) => f.slice(root.length + 1)), [join("features", "QuickLog.tsx")]);
-  const src = readFileSync(join(root, "features", "QuickLog.tsx"), "utf8").replace(/\s+/g, " ");
-  const uses = src.match(/calendarAttendings\([^)]*\)/g) ?? [];
-  assert.equal(uses.length, 1);
-  assert.match(src, /calendarAttendings\(cases, draft\.date\) \.filter\(\(a\) => a !== draft\.attending\.trim\(\)\) \.map\(\(a\) => \( <Button key=\{a\} subtle title=\{`From your calendar: \$\{a\}`\} label=\{[^}]*\}[^>]*onPress=\{\(\) => set\(\{ attending: a \}\)\} \/>/);
-  assert.doesNotMatch(src, /defaultsFrom\([^;]*calendarAttendings/);
+  for (const d of ["app", "features", "components", "content"]) walk(join(ROOT, d));
+  return files;
+}
+
+test("K-35a: calendarOffers offers only the day's names, never fills, and a second tap clears a kept choice", () => {
+  // No calendar connected (no shifts) or nothing matched: no offer at all.
+  assert.deepEqual(calendarOffers(dayAttendings([], "2027-01-11", LOGGED), ""), []);
+  assert.deepEqual(calendarOffers([], "Test, Alpha", true), []);
+  // QuickLog and the board: the chosen name is shown elsewhere, so it is not offered again.
+  assert.deepEqual(calendarOffers(["Test, Alpha", "Gamma Example MD"], " Test, Alpha "), [
+    { name: "Gamma Example MD", selected: false, next: "Gamma Example MD" },
+  ]);
+  assert.deepEqual(calendarOffers(["Test, Alpha"], ""), [{ name: "Test, Alpha", selected: false, next: "Test, Alpha" }]);
+  // Capture and paste-plan: the chosen name stays as a selected tap; tapping it again clears the choice.
+  assert.deepEqual(calendarOffers(["Test, Alpha", "Gamma Example MD"], "Test, Alpha", true), [
+    { name: "Test, Alpha", selected: true, next: "" },
+    { name: "Gamma Example MD", selected: false, next: "Gamma Example MD" },
+  ]);
+  // Only names passed in (dayAttendings output: logged attendings) are ever offered.
+  const shifts = parse(LOGGED);
+  assert.deepEqual(calendarOffers(dayAttendings(shifts, "2027-01-11", LOGGED), "", true).map((o) => o.name), ["Test, Alpha"]);
+  assert.deepEqual(calendarOffers(dayAttendings(shifts, "2027-01-12", LOGGED), "", true), []);
+});
+
+test("K-35a: Capture, paste-plan and the board picker show the shared calendar suggestion, set only by its tap", () => {
+  const capture = flat(join("features", "capture", "CaptureSheet.tsx"));
+  assert.match(capture, /\{!isBoard && text\.trim\(\) && !shown\?\.parsed\.plan\.attending \? \( <CalendarAttending cases=\{cases\} date=\{[^}]*\} current=\{attending\} choose=\{setAttending\} keepChosen \/>/);
+  const paste = flat(join("app", "paste-plan.tsx"));
+  assert.match(paste, /\{!out\.acgme\.attending && \( <CalendarAttending cases=\{cases\} date=\{date\} current=\{answers\.attending \?\? ""\} choose=\{\(v\) => setAnswers\(\(x\) => \(\{ \.\.\.x, attending: v \}\)\)\} keepChosen \/>/);
+  const board = flat(join("app", "board.tsx"));
+  assert.match(board, /<CalendarAttending cases=\{cases\} date=\{c\.date\} current=\{c\.attending\} choose=\{\(a\) => void update\(c\.caseId, \{ attending: a \}\)\} \/>/);
+  // Each screen renders it once and never reads the calendar's names itself.
+  for (const src of [capture, paste, board]) {
+    assert.equal((src.match(/<CalendarAttending /g) ?? []).length, 1);
+    assert.doesNotMatch(src, /calendarAttendings|dayAttendings|calendarOffers/);
+  }
 });
 
 test("K-35 review: a different person who shares a first name or a name part is never suggested", () => {

@@ -27,6 +27,7 @@ import {
   Txt,
 } from "../components/ui";
 import TechniqueChips from "../features/TechniqueChips";
+import CalendarAttending from "../features/CalendarAttending";
 import { useServiceDay } from "../services/useServiceDay";
 import { ageBands, ProcedureCase } from "../content/acgme/caseModel";
 import {
@@ -365,6 +366,16 @@ function DetailedPlan() {
                     }
                   />
                 )}
+              {/* K-35a, D-79: only when the plan names no attending (a named one wins); an already-logged name, a tap. */}
+              {!out.acgme.attending && (
+                <CalendarAttending
+                  cases={cases}
+                  date={date}
+                  current={answers.attending ?? ""}
+                  choose={(v) => setAnswers((x) => ({ ...x, attending: v }))}
+                  keepChosen
+                />
+              )}
               <Choice label="Case day" {...choice} />
             </>
           )}

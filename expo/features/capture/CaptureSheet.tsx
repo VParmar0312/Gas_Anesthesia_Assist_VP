@@ -66,6 +66,7 @@ import { planFromLines } from "../../content/acgme/board";
 import { storeProblemText } from "../../content/storeHealth";
 import { prepareBoardCase } from "../../services/boardTransfer";
 import { IdentifierStrip } from "./IdentifierStrip";
+import CalendarAttending from "../CalendarAttending";
 import {
   applyRowStaff,
   dropRowStaff,
@@ -513,6 +514,19 @@ export default function CaptureSheet() {
               toggleRowStaff(cs, i, name, shown.rows[i]?.label ?? ""),
             )
           }
+        />
+      ) : null}
+      {/* K-35a, D-79: the calendar's attending for the case's day (an already-logged name only) as a tap, never filled;
+          not on a board (each row keeps its own attending) or when the note already names one. */}
+      {!isBoard && text.trim() && !shown?.parsed.plan.attending ? (
+        <CalendarAttending
+          cases={cases}
+          date={
+            (into && workspace.find((c) => c.id === into)?.draft.date) || date
+          }
+          current={attending}
+          choose={setAttending}
+          keepChosen
         />
       ) : null}
       {text.trim() ? (

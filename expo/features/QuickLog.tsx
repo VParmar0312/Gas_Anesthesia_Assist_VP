@@ -29,7 +29,6 @@ import {
   useStore,
   homeSite,
   calendarSite,
-  calendarAttendings,
   scheduleStore,
 } from "../services/data";
 import { countMoves, moveLine } from "./log/logView";
@@ -54,6 +53,7 @@ import {
   ProcedureCategory,
 } from "../content/acgme/caseModel";
 import TechniqueChips from "./TechniqueChips";
+import CalendarAttending from "./CalendarAttending";
 import {
   canSave,
   confirmDraft,
@@ -614,17 +614,12 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
           )}
           {/* K-35, D-79: an attending the calendar names for the case's day, only one already logged and in the logged
               spelling; a suggestion to tap, never filled in. */}
-          {calendarAttendings(cases, draft.date)
-            .filter((a) => a !== draft.attending.trim())
-            .map((a) => (
-              <Button
-                key={a}
-                subtle
-                title={`From your calendar: ${a}`}
-                label={`Use ${a} as the attending, from your calendar`}
-                onPress={() => set({ attending: a })}
-              />
-            ))}
+          <CalendarAttending
+            cases={cases}
+            date={draft.date}
+            current={draft.attending}
+            choose={(a) => set({ attending: a })}
+          />
           {(draft.reconcile ?? []).length > 0 && (
             <Notice>{`From your older log. Please check: ${(draft.reconcile ?? []).join("; ")}. Saving confirms these.`}</Notice>
           )}

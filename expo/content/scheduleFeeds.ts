@@ -247,6 +247,28 @@ export function dayAttendings(
   return out;
 }
 
+/** K-35a: one calendar attending offered as a tap: `next` is the attending value the tap sets (never set without it). */
+export type AttendingOffer = { name: string; selected: boolean; next: string };
+
+/**
+ * K-35a, D-79: the taps offered next to an attending picker for `names` (dayAttendings output, so only already-logged
+ * attendings in the logged spelling). `current` is the picker's value. Where the screen shows the chosen attending
+ * elsewhere (QuickLog, the board card) the chosen name is not offered again (`keepChosen` false); where it does not
+ * (Capture, paste-plan) it stays as a selected tap and a second tap clears the choice (`keepChosen` true).
+ */
+export function calendarOffers(
+  names: readonly string[],
+  current: string,
+  keepChosen = false,
+): AttendingOffer[] {
+  const now = current.trim();
+  return names.flatMap((name) => {
+    const selected = name === now;
+    if (selected && !keepChosen) return [];
+    return [{ name, selected, next: selected ? "" : name }];
+  });
+}
+
 /**
  * Replace one feed's shifts (by source) and keep every other connected feed's. Review: only feeds in `state.feeds`
  * keep shifts, so a feed that is not (or no longer) connected never leaves any behind.
