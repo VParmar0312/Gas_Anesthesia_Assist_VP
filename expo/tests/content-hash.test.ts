@@ -52,8 +52,10 @@ const EXPECTED: Record<string, string> = {
   // internal ids "(V-D52a)" and "(D-52)"; a JSON diff showed only those six titles (was e2e0b4c0048109c4).
   // V-D52f8 (run 142): the v1 analgesic ketamine and gabapentin entries each gained one section ("Gas follows: bolus up
   // to 0.35 mg/kg, infusion up to 1 mg/kg/h"; "Gas follows: not routinely for postoperative pain"); a JSON diff showed
-  // only those two additions (was b2730e1b42299263).
-  catalog: "f41d9a6b0f255920",
+  // only those two additions (was b2730e1b42299263). Run 142 review: the gabapentin note's first sentence was reworded
+  // (Barash "reports the same 281-trial result" rather than "cites" it); a JSON diff showed only that section (was
+  // f41d9a6b0f255920).
+  catalog: "83b42643e29716a5",
   drugs: "e36c7a7933e4a7eb",
   drugDetails: "83ad42c39cfbcd70",
   // L-10a (run 142): the crisis sheet's source list gained "mm7-ch51" (the hemorrhage page's new source); a JSON diff

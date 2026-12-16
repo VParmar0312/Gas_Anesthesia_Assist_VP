@@ -1422,7 +1422,7 @@ drugChecks.push(
       },
       {
         title: "Gas follows: not routinely for postoperative pain",
-        body: "The meta-analysis Barash 9e ch 55 cites (Verret 2020: 281 trials, 24,682 adults) found pain lower at 6–48 h but always by less than the minimally important difference of 10 points out of 100, no effect at 72 h or on chronic postsurgical pain, less nausea and vomiting, and more dizziness and visual disturbance; it does not support routine gabapentin or pregabalin for postoperative pain. Where a gabapentinoid is used, the dose on this page applies.",
+        body: "Verret 2020 (281 trials, 24,682 adults; Barash 9e ch 55 reports the same 281-trial result) found pain lower at 6–48 h but always by less than the minimally important difference of 10 points out of 100, no effect at 72 h or on chronic postsurgical pain, less nausea and vomiting, and more dizziness and visual disturbance; it does not support routine gabapentin or pregabalin for postoperative pain. Where a gabapentinoid is used, the dose on this page applies.",
       },
     ],
     corrections: {

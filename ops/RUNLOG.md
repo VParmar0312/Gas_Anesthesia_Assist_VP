@@ -18,6 +18,13 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
   M&M 7e ch 14, 15, 51 and Barash 9e ch 17 read from Drive. Stranger review of the three: 0 important; module header and
   the Corrections hash fixed. Audits on /appstore/calculators and /library/drug-17: axe 0, contrast 0 failures (the
   contrast script reads the default calculator tab only; the new cards reuse audited styles). Tests 1,606 -> 1,617.
+- V-D52f7 45060ba (cited 'Gas follows' notes for metoclopramide, flumazenil, naloxone), V-D52p 874f273 (textbook
+  section titles keep their case and lose internal ids), V-D52f8 da48a38 (ketamine: ASRA 2018 ceilings, full text read;
+  gabapentin: Verret 2020 meta-analysis). No v1 value changed. Stranger review of the three: 0 important; the gabapentin
+  note said Barash "cites" Verret, which was not checked (Barash ch 55 not read here), so it now says Barash reports the
+  same 281-trial result; 'v1' in ten user-facing check notes became row V-D52q. Audits on eight changed drug pages:
+  axe 0, small targets 0, contrast 16/16 pass (min 5.56; Quick view only, the notes sit in In-depth and reuse its
+  styles). Tests 1,617 -> 1,622.
 
 ### Run 141 • 16 December 2026 UTC • Claude
 - K-35b c3c13a8, P-09 db9320c, S-010 (Account guard), P-09f, L-10/L-07 999ba9b, J-NEURAXIAL 28ce02f, S-030a/b 4ccf2cb,
