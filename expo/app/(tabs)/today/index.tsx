@@ -320,8 +320,12 @@ function RepeatLast() {
       router.push({ pathname: "/(tabs)/log", params: { repeat: "last" } });
       return;
     }
+    let before: typeof log = [];
     try {
-      await acgmeCaseStore.update((v) => [...v, copy]);
+      await acgmeCaseStore.update((v) => {
+        before = v;
+        return [...v, copy];
+      });
     } catch {
       // Y-07a, Y-07b: a hold that could not be saved is felt, and Today's storage notice (above this card) says so;
       // before, nothing happened at all.
@@ -334,7 +338,7 @@ function RepeatLast() {
       // S-007: the counts this hold moved, as on the Quick Log.
       text: withCount(
         `Logged ${copy.caseId} · ${summary(copy)}.`,
-        countLine(log, [...log, copy]),
+        countLine(before, [...before, copy]),
       ),
     });
   };

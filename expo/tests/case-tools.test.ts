@@ -517,3 +517,23 @@ test("S-004 rank 5: tools the case builder suggests join the row marked Suggeste
   assert.ok(!row.some((t) => t.id === "not-a-gas-tool"), "only Gas's own tool ids");
   assert.notEqual(row.find((t) => t.id === ruled[0])?.suggested, true, "a rule-ranked tool keeps no Suggested mark");
 });
+
+test("S-004 review: chip results keep small values and a stated weight out of range is not 'add weight'", async () => {
+  const { chipResult, rankedCaseTools } = await import("../content/caseTools");
+  // A result under 1 keeps its digits (the tool page shows the same value); 1 and over round to one place.
+  const fake = {
+    ...toolDefinitions.find((t) => t.id === "body")!,
+    fields: [],
+    choices: [],
+    calculate: () => [{ label: "Dose", value: "0.04 mg and 27.3437 kg/m²" }],
+  };
+  assert.equal(chipResult(fake, {}), "0.04 mg and 27.3 kg/m²");
+  // A child of 14 kg: the adult body-size tool's weight field starts at 30 kg, so the case's weight does not fill it,
+  // and the chip must not say the weight is missing.
+  const c = mk("0730 Tonsillectomy GA", "3 yo M, 14 kg, 95 cm");
+  c.suggestedTools = [{ toolId: "body", why: "test" }];
+  const body = rankedCaseTools(c).find((t) => t.id === "body");
+  assert.ok(body, "the suggested body-size tool is in the row");
+  assert.equal(body.needs, undefined);
+  assert.equal(body.suggested, true);
+});

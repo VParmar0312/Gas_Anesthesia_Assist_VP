@@ -1091,7 +1091,6 @@ function FinishCase({
 export function LogTodayButton({ min = 1 }: { min?: number }) {
   const { data: cases } = useStore(workspaceStore);
   const { data: prefs } = useStore(preferencesStore);
-  const { data: log } = useStore(acgmeCaseStore);
   const countLine = useCountLine();
   const [said, setSaid] = useState("");
   const groups = logGroups(cases, useLocalDay());
@@ -1116,7 +1115,9 @@ export function LogTodayButton({ min = 1 }: { min?: number }) {
                 (logView(prefs.role).acgme && result.owed.length
                   ? ` ${result.owed.length} still need details. See To finish on Today.`
                   : ""),
-              logView(prefs.role).acgme ? countLine(log, result.log) : null,
+              logView(prefs.role).acgme
+                ? countLine(result.before, result.log)
+                : null,
             ),
           );
         }}

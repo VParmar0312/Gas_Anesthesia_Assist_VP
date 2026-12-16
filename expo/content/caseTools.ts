@@ -10,7 +10,7 @@ import { catalog } from "./catalog";
 import { caseRiskScores, caseToolExtras, type ExtraToolId } from "./caseRisk";
 import { caseMeasures, caseToolLinks, prefillFor } from "./caseSizing";
 import type { GasCase } from "./caseWorkspace";
-import { toolDefinitions } from "./tools";
+import { calculateTool, toolDefinitions } from "./tools";
 
 export type ToolReason =
   "setup" | "procedure" | "risk" | "sizing" | "block" | "suggested";
@@ -63,6 +63,9 @@ const SHORT: Record<string, string> = {
   burns: "Burns",
 };
 
+/** A weight field that asks for another basis (lean, ideal); the case's measured weight never fills it. */
+const OTHER_WEIGHT = /\b(?:lean|ideal|predicted|adjusted)\b/i;
+
 const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`;
 
 /** Short labels for a first result row whose own label is long; a score ("4 of 8") needs none. */
@@ -82,12 +85,14 @@ export function chipResult(
   if (!def.fields.every((f) => f.optional || has(f.id))) return undefined;
   if (!(def.choices ?? []).every((ch) => has(ch.id))) return undefined;
   try {
-    const [first] = def.calculate(params);
+    // calculateTool applies the tool page's own input checks (parse, range, choice values, finite results).
+    const [first] = calculateTool(def, params, false);
     if (!first?.value) return undefined;
     const label = RESULT_LABEL[first.label];
-    // A chip is a glance: decimals to one place ("27.3437 kg/m²" → "27.3 kg/m²"); the tool shows the full value.
+    // A chip is a glance: decimals to one place ("27.3437 kg/m²" → "27.3 kg/m²"), but only for values of 1 or more,
+    // so a small dose ("0.04 mg") is never rounded away; the tool shows the full value.
     const value = first.value.replace(/\d+\.\d+/g, (x) =>
-      String(Math.round(Number(x) * 10) / 10),
+      Number(x) >= 1 ? String(Math.round(Number(x) * 10) / 10) : x,
     );
     return label ? `${label} ${value}` : value;
   } catch {
@@ -206,7 +211,13 @@ export function rankedCaseTools(c: GasCase): CaseTool[] {
     } else if (score)
       tool.detail = `${plural(Object.keys(score.answers).length, "answer")} from the plan`;
     else if (params.weight) tool.detail = `${params.weight} kg`;
-    else if (def?.fields.some((f) => f.id === "weight")) tool.needs = "weight";
+    // A weight the case states but outside this tool's range is not missing: say nothing rather than "add weight".
+    else if (
+      def?.fields.some((f) => f.id === "weight") &&
+      (m.weightKg === undefined ||
+        def.fields.some((f) => f.id === "weight" && OTHER_WEIGHT.test(f.label)))
+    )
+      tool.needs = "weight";
     out.push(tool);
   };
   // 1. Tools the matched setup lists; with no matched setup, the tools most setups of the same name list.

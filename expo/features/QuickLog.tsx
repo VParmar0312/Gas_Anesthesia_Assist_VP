@@ -352,14 +352,17 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
           <Notice appear>{`Saved ${savedLabel} · ${summary(saved)}`}</Notice>
           {(() => {
             // F02 (S-007): the counts this save moved. They are Gas's own log until ACGME reads them back (D-13).
-            const moves = countMoves(older.data, cases, savedAll, targets);
+            // B-18a (stranger review, run 144): a student's card names no ACGME minimum, as the prop's comment says.
+            const moves = acgme
+              ? countMoves(older.data, cases, savedAll, targets)
+              : [];
             // D-88: a case still owing a site or an attending does not count yet; say so rather than show nothing.
             const waiting = savedAll.filter((c) => !countsTowardProgress(c));
             if (moves.length > 0)
               return (
                 <Txt>{`In your Gas log: ${moves.map(moveLine).join(" · ")}`}</Txt>
               );
-            return waiting.length > 0 ? (
+            return acgme && waiting.length > 0 ? (
               <Txt muted>
                 {waiting.length === 1
                   ? "Counts toward Progress once it is finished."

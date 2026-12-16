@@ -2,9 +2,9 @@
  * S-007: the older-log offer, as a one-time banner on the Log tab or as an entry behind ⋯ (olderLogModel.ts).
  * Its action is a secondary button, so Log a case stays the one filled button on the tab (04 §1).
  */
-import React from "react";
+import React, { useState } from "react";
 import { View } from "react-native";
-import { Button, Card, Txt } from "../../components/ui";
+import { Button, Card, Notice, Txt } from "../../components/ui";
 import {
   acgmeCaseStore,
   caseStore,
@@ -24,6 +24,13 @@ export function OlderLog({
   const older = useStore(caseStore);
   const { data: cases, loaded } = useStore(acgmeCaseStore);
   const { data: prefs } = useStore(preferencesStore);
+  // Stranger review (run 144): with no screen handler (the ⋯ entry), a failed move or "Not now" is shown here.
+  const [failed, setFailed] = useState("");
+  const fail = (e: unknown) => {
+    const message = (e as Error)?.message || "Could not save. Try again.";
+    if (onFailure) onFailure(message);
+    else setFailed(message);
+  };
   const count =
     older.loaded && loaded ? unmigrated(older.data, cases).length : 0;
   const offer = olderLogOffer(count, prefs.olderLogHidden === true, place);
@@ -36,17 +43,27 @@ export function OlderLog({
         ...unmigrated(older.data, v).map((r) => fromCaseRecord(r)),
       ]);
     } catch (e) {
-      onFailure?.((e as Error).message);
+      fail(e);
     }
   };
   const hide = () =>
-    void preferencesStore.update((p) => ({ ...p, olderLogHidden: true }));
+    void preferencesStore
+      .update((p) => ({ ...p, olderLogHidden: true }))
+      .catch(fail);
   const action = (
     <Button subtle title={offer.action} onPress={() => void bringIn()} />
   );
-  if (place === "menu") return action;
+  const error = failed ? <Notice error>{failed}</Notice> : null;
+  if (place === "menu")
+    return (
+      <>
+        {action}
+        {error}
+      </>
+    );
   return (
     <Card>
+      {error}
       <Txt>{offer.text}</Txt>
       <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
         {action}

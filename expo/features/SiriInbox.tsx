@@ -148,14 +148,18 @@ function InboxCard({
             throw new Error(
               `Before logging, add: ${r.problems.join(", ")}. Site and attending come from your last logged case.`,
             );
-          await acgmeCaseStore.update((v) => [...v, r.case]);
+          let before: typeof cases = [];
+          await acgmeCaseStore.update((v) => {
+            before = v;
+            return [...v, r.case];
+          });
           await siriInboxStore.update((v) => v.filter((i) => i.id !== item.id));
           feel("caseSaved");
           // S-007: the card goes once logged, so the list above it says what was logged and what it moved.
           onLogged(
             withCount(
               `Logged ${r.case.caseId}.`,
-              countLine(cases, [...cases, r.case]),
+              countLine(before, [...before, r.case]),
             ),
           );
         }}
@@ -174,6 +178,17 @@ function InboxCard({
 export default function SiriInbox() {
   const { data, error } = useStore(siriInboxStore);
   const [said, setSaid] = useState("");
+  // The "Logged …" notice belongs to the card that just went; a new Siri case clears it (stranger review, run 144).
+  const ids = data.map((i) => i.id).join(",");
+  const [shownFor, setShownFor] = useState(ids);
+  if (shownFor !== ids) {
+    if (
+      data.length > 0 &&
+      !data.every((i) => shownFor.split(",").includes(i.id))
+    )
+      setSaid("");
+    setShownFor(ids);
+  }
   if (error) return <Notice error>{error}</Notice>;
   if (!data.length) return said ? <Notice appear>{said}</Notice> : null;
   return (

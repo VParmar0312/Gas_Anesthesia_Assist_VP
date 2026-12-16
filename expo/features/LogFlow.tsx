@@ -77,7 +77,7 @@ export function LogFlow({
       );
       feel("caseSaved");
       // S-007: the counts this save moved, as on the Quick Log.
-      line = acgme ? countLine(log, result.log) : null;
+      line = acgme ? countLine(result.before, result.log) : null;
     }
     onClose(
       withCount(

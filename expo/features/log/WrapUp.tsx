@@ -56,7 +56,7 @@ export function WrapUp() {
       setSaid(
         withCount(
           `Logged ${plan.ready.length}.${plan.skipped.length ? ` ${plan.skipped.length} still to finish.` : ""} File them from Ready to file.`,
-          countLine(log, result.log),
+          countLine(result.before, result.log),
         ),
       );
       setAnswers({});

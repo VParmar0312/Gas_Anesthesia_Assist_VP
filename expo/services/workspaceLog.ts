@@ -16,8 +16,12 @@ export async function saveToLog(
   intent: "ready" | "finish-later",
 ) {
   let result: LogResult | undefined;
+  // S-007 (stranger review, run 144): the log as this write found it, so a count line compares against what was
+  // stored, not a render snapshot that may not have loaded yet.
+  let before: AcgmeCase[] = [];
   await workspace.updateAfter(async (cases) => {
     await log.update((current) => {
+      before = current;
       result = logCases(cases, current, ids, now);
       // Re-evaluate under both queues. An edit or cleanup can make a required
       // field missing after the confirmation card was drawn. Abort the whole batch.
@@ -29,7 +33,7 @@ export async function saveToLog(
     });
     return result!.cases;
   });
-  return result!;
+  return { ...result!, before };
 }
 
 /** Only copy explicitly edited fields. A more recent unrelated log edit must survive. */

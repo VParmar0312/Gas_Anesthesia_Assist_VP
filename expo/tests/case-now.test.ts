@@ -402,3 +402,11 @@ test("S-005: a ready confirmation cannot save after the queued case loses its si
   assert.equal(log.snapshot().data.length, 0);
   assert.equal(workspace.snapshot().data[0].draft.site, "");
 });
+
+test("S-007 review: saveToLog returns the log as the write found it, for the count line", async () => {
+  const disk = stores([mk("lap chole", "2026-12-09", "case")]);
+  const { workspace, log } = disk.open();
+  const result = await saveToLog(workspace, log, ["case"], now, "finish-later");
+  assert.deepEqual(result.before, [], "the log was empty when this write ran");
+  assert.equal(result.log.length, 1);
+});
