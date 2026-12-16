@@ -16,7 +16,7 @@ import {
   wrapUpCases,
   wrapUpPlan,
   type WrapAnswer,
-} from "./wrapUp";
+} from "./wrapUpModel";
 
 export function WrapUp() {
   const { data: workspace, loaded } = useStore(workspaceStore);

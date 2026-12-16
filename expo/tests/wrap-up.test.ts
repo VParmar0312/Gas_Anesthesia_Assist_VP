@@ -9,7 +9,7 @@ import {
   wrapUpCases,
   wrapUpPlan,
   type WrapAnswer,
-} from "../features/log/wrapUp";
+} from "../features/log/wrapUpModel";
 
 const now = new Date("2027-01-10T22:00:00Z");
 const today = "2027-01-10";
