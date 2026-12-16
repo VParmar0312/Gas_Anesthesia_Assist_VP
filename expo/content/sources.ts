@@ -3569,3 +3569,58 @@ sources["lit-green2009"] = {
   scope:
     "Emesis 8.4%, more with the IM route, unusually high IV doses and age up to 12 years; recovery agitation more with IM doses under 3 mg/kg and unusually high IV doses",
 };
+
+sources["lit-cardona2020"] = {
+  id: "lit-cardona2020",
+  title:
+    "Cardona V, Ansotegui IJ, Ebisawa M, et al. World Allergy Organization anaphylaxis guidance 2020. World Allergy Organ J 2020;13(10):100472. PMID 33204386",
+  version: "Guidance; full text (PMC7607509) read 16 Dec 2026",
+  url: "https://doi.org/10.1016/j.waojou.2020.100472",
+  checked: "2026-12-16",
+  scope:
+    "Epinephrine 0.01 mg/kg IM (1 mg/mL) into the anterolateral thigh, maximum 0.5 mg, repeated every 5–15 min if refractory; Table 6 age doses 0.15, 0.3 and 0.5 mg; IV epinephrine only in monitored patients by experienced staff, preferably as an infusion",
+};
+
+sources["lit-holden2018"] = {
+  id: "lit-holden2018",
+  title:
+    "Holden D, Ramich J, Timm E, Pauze D, Lesar T. Safety considerations and guideline-based safe use recommendations for bolus-dose vasopressors in the emergency department. Ann Emerg Med 2018;71(1):83–92. PMID 28601272",
+  version: "Review with safe-use recommendations; abstract read 16 Dec 2026",
+  url: "https://doi.org/10.1016/j.annemergmed.2017.04.021",
+  checked: "2026-12-16",
+  scope:
+    "No outcome data show bolus-dose vasopressors beat continuous infusion; preparation and administration errors can harm patients, so use needs a systems-based safety approach",
+};
+
+sources["lit-onwochei2017"] = {
+  id: "lit-onwochei2017",
+  title:
+    "Onwochei DN, Ngan Kee WD, Fung L, et al. Norepinephrine intermittent intravenous boluses to prevent hypotension during spinal anesthesia for cesarean delivery: a sequential allocation dose-finding study. Anesth Analg 2017;125(1):212–218. PMID 28248702",
+  version: "Dose-finding study, 40 women; abstract read 16 Dec 2026",
+  url: "https://doi.org/10.1213/ANE.0000000000001846",
+  checked: "2026-12-16",
+  scope:
+    "ED90 of an intermittent norepinephrine bolus to keep systolic pressure at or above 80% of baseline was 5.49–5.80 mcg; the authors suggest 6 mcg",
+};
+
+sources["lit-mentzelopoulos2012"] = {
+  id: "lit-mentzelopoulos2012",
+  title:
+    "Mentzelopoulos SD, Zakynthinos SG, Siempos I, et al. Vasopressin for cardiac arrest: meta-analysis of randomized controlled trials. Resuscitation 2012;83(1):32–39. PMID 21787738",
+  version: "Meta-analysis, 6 trials, 4,475 patients; abstract read 16 Dec 2026",
+  url: "https://doi.org/10.1016/j.resuscitation.2011.07.015",
+  checked: "2026-12-16",
+  scope:
+    "Vasopressin regimens did not improve sustained ROSC, long-term survival or neurological outcome overall versus epinephrine alone; possible benefit in asystole",
+};
+
+sources["lit-holmberg2022"] = {
+  id: "lit-holmberg2022",
+  title:
+    "Holmberg MJ, Granfeldt A, Mentzelopoulos SD, Andersen LW. Vasopressin and glucocorticoids for in-hospital cardiac arrest: a systematic review and meta-analysis of individual participant data. Resuscitation 2022;171:48–56. PMID 34990764",
+  version: "Individual participant data meta-analysis, 3 trials, 869 patients; abstract read 16 Dec 2026",
+  url: "https://doi.org/10.1016/j.resuscitation.2021.12.030",
+  checked: "2026-12-16",
+  scope:
+    "Vasopressin with glucocorticoids raised ROSC over placebo in in-hospital arrest (OR 2.09, moderate certainty); survival to discharge and neurological outcome uncertain",
+};

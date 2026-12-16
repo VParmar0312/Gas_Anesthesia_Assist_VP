@@ -272,6 +272,29 @@ test("V-D52f1 (D-52): meperidine, ketamine IM and midazolam premedication show a
   assert.equal(dose("Midazolam"), "0.01–0.05 mg/kg IV (premedication); 0.02–0.1 mg/kg IV (sedation)");
 });
 
+test("V-D52f3 (D-52): epinephrine, norepinephrine and vasopressin show a cited adopted view; v1 doses unchanged", async () => {
+  const follows = (name: string) =>
+    drugChecks.find((c) => c.name === name)!.textbook.find((t) => t.title.startsWith("Gas follows"))!;
+  assert.match(follows("Epinephrine").title, /IM 0\.01 mg\/kg, up to 0\.5 mg/);
+  assert.match(follows("Epinephrine").body, /0\.15 mg at 1–5 years, 0\.3 mg at 6–12 years/);
+  assert.match(follows("Norepinephrine").title, /about 6 mcg/);
+  assert.match(follows("Vasopressin").body, /4,475 adults/);
+  for (const [name, ids] of [
+    ["Epinephrine", ["lit-cardona2020", "lit-holden2018"]],
+    ["Norepinephrine", ["lit-onwochei2017", "lit-holden2018"]],
+    ["Vasopressin", ["lit-mentzelopoulos2012", "lit-holmberg2022"]],
+  ] as const) {
+    const check = drugChecks.find((c) => c.name === name)!;
+    for (const id of ids) assert.ok(check.sources.includes(id), `${name}: ${id}`);
+    assert.deepEqual(check.corrections, {}, name);
+  }
+  const { allDrugs } = await import("../content/appstore/drugs.v1");
+  const dose = (n: string) => allDrugs.find((d) => d.name === n)!.dose;
+  assert.equal(dose("Epinephrine"), "Bolus: 10–20 mcg IV; Anaphylaxis: 0.3–0.5 mg IM; ACLS: 1 mg IV q3–5min; Infusion: 0.01–0.3 mcg/kg/min");
+  assert.equal(dose("Norepinephrine"), "Bolus: 4–12 mcg IV; Infusion: 0.02–0.3 mcg/kg/min");
+  assert.equal(dose("Vasopressin"), "Bolus: 1–4 units IV; Infusion: 0.01–0.04 units/min");
+});
+
 test("V-D52q: no user-facing textbook note says 'v1'", () => {
   for (const check of drugChecks)
     for (const t of check.textbook) {

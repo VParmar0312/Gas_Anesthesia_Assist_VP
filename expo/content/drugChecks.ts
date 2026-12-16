@@ -521,7 +521,7 @@ drugChecks.push(
   {
     name: "Epinephrine",
     checkedOn: ON,
-    sources: vaso,
+    sources: [...vaso, "lit-cardona2020", "lit-holden2018"],
     textbook: [
       {
         title: "Doses",
@@ -530,6 +530,10 @@ drugChecks.push(
       {
         title: "Effects",
         body: "β1: contractility, rate and oxygen demand rise; α1: higher aortic diastolic and coronary perfusion pressure, lower splanchnic and renal flow; β2: bronchodilation, and low-dose infusions can lower diastolic pressure. Risks: myocardial ischemia, ventricular arrhythmias (worse with volatile agents), cerebral hemorrhage (M&M). No tachyphylaxis because it acts directly; with α1 blockade it causes tachycardia and hypotension (Barash 9e ch 13).",
+      },
+      {
+        title: "Gas follows: anaphylaxis IM 0.01 mg/kg, up to 0.5 mg",
+        body: "World Allergy Organization guidance (Cardona 2020): 0.01 mg/kg of 1 mg/mL (1:1000) epinephrine IM into the anterolateral thigh, up to 0.5 mg, repeated every 5–15 min if symptoms persist; simplified, 0.01 mg/kg under 10 kg, 0.15 mg at 1–5 years, 0.3 mg at 6–12 years and 0.5 mg for teenagers and adults. This page's 0.3–0.5 mg IM fits older children and adults. IV boluses can cause fatal arrhythmias; the guidance reserves IV epinephrine for monitored patients and experienced staff, preferably as an infusion, which is the anesthetized patient's case (M&M 7e ch 14: 100–500 mcg IV for major anaphylaxis). No source read gives a dose for the 10–20 mcg vasopressor bolus; bolus-dose vasopressors have no outcome data over infusions, and preparation errors are their main risk (Holden 2018).",
       },
     ],
     corrections: {},
@@ -581,7 +585,7 @@ drugChecks.push(
   {
     name: "Vasopressin",
     checkedOn: ON,
-    sources: [...vaso, "barash9-ch39"],
+    sources: [...vaso, "barash9-ch39", "lit-mentzelopoulos2012", "lit-holmberg2022"],
     textbook: [
       {
         title: "Use",
@@ -590,6 +594,10 @@ drugChecks.push(
       {
         title: "Cautions",
         body: "Higher sustained doses can cause mesenteric ischemia, peripheral vascular insufficiency and cardiac arrest from intense cutaneous, splanchnic and coronary vasoconstriction; combining it with other vasopressors lowers the dose needed (Barash 9e ch 13).",
+      },
+      {
+        title: "Gas follows: in cardiac arrest, no overall gain over epinephrine",
+        body: "Barash 9e ch 13 places vasopressin in the AHA arrest algorithm, but in 6 trials with 4,475 adults (Mentzelopoulos 2012) a vasopressin regimen did not improve sustained return of circulation, long-term survival or neurological outcome over epinephrine alone; a benefit appeared only in asystole subgroups. In 3 trials of in-hospital arrest (869 patients; Holmberg 2022), vasopressin with glucocorticoids raised return of circulation over placebo (odds ratio 2.09, moderate certainty), while survival and neurological outcome stayed uncertain."
       },
     ],
     corrections: {},
@@ -602,7 +610,7 @@ drugChecks.push(
   {
     name: "Norepinephrine",
     checkedOn: ON,
-    sources: vaso,
+    sources: [...vaso, "lit-onwochei2017", "lit-holden2018"],
     textbook: [
       {
         title: "Doses",
@@ -611,6 +619,10 @@ drugChecks.push(
       {
         title: "Effects",
         body: "Strong α1 with β1 effects: systolic and diastolic pressure rise, while higher afterload and reflex slowing can keep cardiac output flat; lowers renal and splanchnic flow and raises myocardial oxygen demand; agent of choice for refractory, especially septic, shock; extravasation causes tissue necrosis (M&M).",
+      },
+      {
+        title: "Gas follows: small boluses of about 6 mcg",
+        body: "In a dose-finding study of spinal anesthesia for cesarean delivery (Onwochei 2017), the norepinephrine bolus that prevented hypotension in 90% of women was about 6 mcg, given each time systolic pressure fell below baseline; this lies within this page's 4–12 mcg. M&M 7e ch 14 describes infusion only. Bolus-dose vasopressors have no outcome data over infusions, and preparation errors are their main risk (Holden 2018).",
       },
     ],
     corrections: {},
