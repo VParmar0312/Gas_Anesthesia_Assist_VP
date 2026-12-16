@@ -16,6 +16,12 @@ export type CaseBuildData = {
     string,
     { input: number; output: number; cacheRead: number; cacheWrite: number }
   >;
+  /**
+   * C-23 (ADR-005 §3): task → model and effort, generated from expo/content/ai/caseBuild.ts (CASE_BUILD_ROUTES). A
+   * resident's call runs on its task's route; a route that is missing or names a model outside `models` falls back to
+   * models[0] at low effort.
+   */
+  routes?: Record<string, { model: string; effort: string }>;
   maxTokens: number;
   planChars: number;
   candidates: number;
@@ -42,7 +48,30 @@ const MAX_STAFF = 40;
 const MAX_NAME = 60;
 const MAX_TITLE = 200;
 
-export function checkInput(data: CaseBuildData, body: unknown): InputCheck {
+/** C-23: the model and effort the server runs `task` on (ADR-005 §3). */
+export function routeFor(
+  data: CaseBuildData,
+  task: string,
+): { model: string; effort: "low" | "medium" } {
+  const r = data.routes?.[task];
+  if (
+    r &&
+    data.models.includes(r.model) &&
+    (r.effort === "low" || r.effort === "medium")
+  )
+    return { model: r.model, effort: r.effort };
+  return { model: data.models[0], effort: "low" };
+}
+
+/**
+ * Checks a case-build body. `caller` is callerKind's answer: only "eval" may choose the model and effort (C-23); any
+ * other value, a signed-in resident included, gets the route.
+ */
+export function checkInput(
+  data: CaseBuildData,
+  body: unknown,
+  caller: CallerKind,
+): InputCheck {
   const b = (body && typeof body === "object" ? body : {}) as Record<string, unknown>;
   const clean = b.clean;
   if (typeof clean !== "string" || !clean.trim())
@@ -70,10 +99,19 @@ export function checkInput(data: CaseBuildData, body: unknown): InputCheck {
     )
   )
     return { ok: false, status: 400, error: "bad candidate list" };
-  const model = b.model === undefined ? data.models[0] : b.model;
+  // C-23: a resident's call runs on the server's route; any model or effort the request names is ignored, so a
+  // signed-in client cannot ask for a larger (dearer) model and a route change needs no app release. Ignoring rather
+  // than refusing keeps every client working whatever it sends (the app sends neither field). Only the capped
+  // evaluation may choose another model and effort, and only from the allowlist (E-31).
+  const route = routeFor(data, "case-build");
+  let model: unknown = route.model;
+  let effort: unknown = route.effort;
+  if (caller === "eval") {
+    if (b.model !== undefined) model = b.model;
+    if (b.effort !== undefined) effort = b.effort;
+  }
   if (typeof model !== "string" || !data.models.includes(model))
     return { ok: false, status: 400, error: "model not allowed" };
-  const effort = b.effort === undefined ? "low" : b.effort;
   if (effort !== "low" && effort !== "medium")
     return { ok: false, status: 400, error: "effort not allowed" };
   // Each text is checked on its own: joined, a name at the end of the plan runs into the first title.

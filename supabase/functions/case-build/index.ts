@@ -200,7 +200,7 @@ Deno.serve(async (req: Request) => {
   } catch {
     return json({ error: "body must be JSON" }, 400);
   }
-  const input = checkInput(d, body);
+  const input = checkInput(d, body, kind);
   if (!input.ok) return json({ error: input.error }, input.status);
   const model = input.call.model;
   const price = d.prices?.[model];

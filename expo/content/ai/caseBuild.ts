@@ -38,6 +38,19 @@ export const CASE_BUILD_MODELS = {
 export type CaseBuildModel =
   (typeof CASE_BUILD_MODELS)[keyof typeof CASE_BUILD_MODELS];
 
+/**
+ * C-23 (ADR-005 §3): the server's route table, task → model and effort. It is generated into the server's
+ * caseBuild.json and read only there: a resident's request runs on its task's route whatever model or effort the
+ * request names, so changing a route is a server deploy (`npm run gen:case-build`, then deploy case-build), never an
+ * app release. Only the capped evaluation (gas-dev, E-31) may pick another model from CASE_BUILD_MODELS.
+ */
+export const CASE_BUILD_ROUTES: Record<
+  string,
+  { model: CaseBuildModel; effort: "low" | "medium" }
+> = {
+  "case-build": { model: CASE_BUILD_MODELS.first, effort: "low" },
+};
+
 export const BUILD_FIELDS = [
   "anesthesia",
   "ageBand",

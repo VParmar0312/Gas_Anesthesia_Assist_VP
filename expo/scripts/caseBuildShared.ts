@@ -4,6 +4,7 @@ import {
   CASE_BUILD_MAX_TOKENS,
   CASE_BUILD_MODELS,
   CASE_BUILD_PROMPT_VERSION,
+  CASE_BUILD_ROUTES,
   caseBuildSchema,
   LIMITS,
   systemPrompt,
@@ -23,6 +24,8 @@ export function caseSharedFiles(
     models,
     // C-22b: the meter prices each call from the same table the app and the evaluation use (ADR-005 §1).
     prices: Object.fromEntries(models.map((m) => [m, PRICES[m]])),
+    // C-23: task → model and effort; the server runs a resident's call on its route.
+    routes: CASE_BUILD_ROUTES,
     maxTokens: CASE_BUILD_MAX_TOKENS,
     planChars: LIMITS.planChars,
     candidates: LIMITS.candidates,
