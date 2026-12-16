@@ -71,7 +71,9 @@ const EXPECTED: Record<string, string> = {
   // rx-esmolol, rx-clevidipine, rx-sodium-nitroprusside, rx-amiodarone, rx-adenosine, rx-atropine, rx-metoclopramide,
   // rx-protamine, rx-ketorolac, rx-acetaminophen-iv-ofirmev, rx-gabapentin, rx-albuterol-salbutamol, rx-ipratropium);
   // JSON diff of quick and learn showed only those pages (was de751c9ae6ae345a). Corrections rows in ops/LEDGER.md.
-  catalog: "6f7955b62ffa1ad2",
+  // V-D52j (run 144): the Sodium Bicarbonate page gained one "Gas follows" section from the FDA label and the AHA 2025
+  // Part 9 text; a JSON diff of every catalog page showed only that addition (was 6f7955b62ffa1ad2).
+  catalog: "0bbf059f8418f183",
   drugs: "e36c7a7933e4a7eb",
   drugDetails: "83ad42c39cfbcd70",
   // L-10a (run 142): the crisis sheet's source list gained "mm7-ch51" (the hemorrhage page's new source); a JSON diff

@@ -22,17 +22,13 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ## Run 143 • Sourced drug values, 16 December 2026 UTC
 
-**GAS2-VD52-2: a readable copy of the AHA 2025 Adult ALS guideline (V-D52j, V-D52f3).** ahajournals.org and cpr.heart.org refuse this environment (403) even though the hosts are allowed. The algorithm sheets in Drive gave the arrest doses, but not the text on sodium bicarbonate or an epinephrine bolus outside arrest. Choices: (a) save the "Part 9: Adult Advanced Life Support" PDF (Circulation 2025, PMID 41122884) into the anesthesia Drive folder and name it in chat; (b) leave both rows on the textbook view. Recommended: (a). Default: (b); the pages keep the M&M view and their "not verified" note.
+**GAS2-VD52-2: answered 16 Dec 2026 (run 144).** The owner saved "Part 9: Adult Advanced Life Support" to the anesthesia Drive folder. It is a browser print of the article: the supportive text reads, but the numbered recommendation tables with their Class and Level of Evidence, and the figures (including the drug figure and the bradycardia and tachycardia algorithms), carry no text in it, and lines are cut at the right margin. What it settled is in V-D52j and V-D52f3; the numbered bicarbonate recommendation is still unreadable and is listed as not verified on the page. If you want that last item closed, the publisher's own PDF (the "PDF" button on ahajournals, not a print of the web page) would do it; otherwise nothing further is needed.
 
-**GAS2-D86-1: review the 19 corrected drug values with an attending (TESTFLIGHT-REVIEW 355).** Each change follows an FDA label, AHA 2025 or GINA 2026 and is a Corrections row, but no clinician has looked at the wording. Choices: (a) go through item 355 on the phone with an attending; (b) accept as is. Recommended: (a). Default: values stay as corrected.
+**GAS2-D86-1: the owner accepted all 19 corrections on 16 Dec 2026 (run 144); an attending read is still wanted at some point (TESTFLIGHT-REVIEW 355).** Original item: Each change follows an FDA label, AHA 2025 or GINA 2026 and is a Corrections row, but no clinician has looked at the wording. Choices: (a) go through item 355 on the phone with an attending; (b) accept as is. Recommended: (a). Default: values stay as corrected.
 
 ## Run 142 • Unattended loop, 16 December 2026 UTC
 
-**GAS2-R12-1: should Progress count a case that cannot be filed yet? (R-2026-12a)** Gas counts every saved case toward
-the minimums and pace, including one still missing a site or an attending, which the ACGME form requires. Capnolog
-changed on 6 Oct 2026 to count a case only once it has both. Choices: (a) count only fileable cases and show "N cases
-need a site or attending" on Progress; (b) keep counting them and add that line; (c) leave as is. Recommended: (a),
-because the number then matches what ACGME will show after filing. Default if nothing is decided: (c), nothing changes.
+**GAS2-R12-1: answered 16 Dec 2026 (run 144, D-88): (a).** Progress counts only cases that could be filed and names the rest; cases carried over from the older log keep counting.
 
 **GAS2-K31-1: allow four help-page hosts for the calendar-format check (K-31).** K-31 must read each vendor's help
 page on subscription links before `ops/design/CALENDAR.md` can drop its [UNSOURCED] marks. The research environment

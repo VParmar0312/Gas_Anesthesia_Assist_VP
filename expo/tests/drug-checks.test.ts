@@ -518,3 +518,28 @@ test("D-86: label and guideline values replace the v1 doses the owner asked to c
   assert.match(d("Sodium Nitroprusside").dose, /0\.3–10 mcg\/kg\/min/);
   assert.equal(d("Propofol").pediatricDose, "2.5–3.5 mg/kg IV");
 });
+
+test("V-D52j (run 144): bicarbonate, push-dose epinephrine and vasopressin follow the sources read", () => {
+  const follows = (name: string) =>
+    drugChecks
+      .find((c) => c.name === name)!
+      .textbook.find((t) => t.title.startsWith("Gas follows"))!;
+  // The arrest dose comes from the US label; 1 mEq/kg (about 70 mEq) sits inside its 44.6–100 mEq.
+  const bicarb = drugChecks.find((c) => c.name === "Sodium Bicarbonate")!;
+  assert.match(follows("Sodium Bicarbonate").body, /44\.6–100 mEq/);
+  assert.match(follows("Sodium Bicarbonate").body, /8 mEq\/kg\/day/);
+  assert.ok(bicarb.sources.includes("label-sodium-bicarbonate"));
+  assert.ok(bicarb.sources.includes("aha2025-acls"));
+  assert.deepEqual(bicarb.corrections, {}, "no v1 bicarbonate value changed");
+  // Honest about what the readable copy of Part 9 could not settle.
+  assert.ok(
+    bicarb.notVerified.some((n) => /numbered recommendations are not in the copy read/.test(n)),
+  );
+  // Push-dose epinephrine: the guideline names the use and gives no dose, so v1's bolus stays.
+  const epi = drugChecks.find((c) => c.name === "Epinephrine")!;
+  assert.match(follows("Epinephrine").body, /push-dose epinephrine is used for peri-arrest hypotension and gives no dose/);
+  assert.ok(epi.sources.includes("aha2025-acls"));
+  assert.deepEqual(epi.corrections, {}, "no v1 epinephrine value changed this run");
+  // Vasopressin: the Part 9 text backs run 143's corrected note.
+  assert.match(follows("Vasopressin").body, /no vasopressin regimen, alone or with epinephrine, improved survival/);
+});

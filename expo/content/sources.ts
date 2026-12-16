@@ -3969,11 +3969,12 @@ sources["aha2025-acls"] = {
   id: "aha2025-acls",
   title:
     "Wigginton JG, et al. Part 9: Adult Advanced Life Support: 2025 American Heart Association Guidelines for Cardiopulmonary Resuscitation and Emergency Cardiovascular Care. Circulation 2025;152(16 Suppl 2):S538–S577. PMID 41122884",
-  version: "2025 guideline; doses read from the 2025 AHA adult cardiac arrest, bradycardia and tachycardia algorithm sheets (owner's Drive); the full text is not readable from this environment",
+  version:
+    "2025 guideline; doses read from the 2025 AHA adult cardiac arrest, bradycardia and tachycardia algorithm sheets (owner's Drive). The owner's copy of the Part 9 article (Drive, 16 Dec 2026) is a web print: its supportive text is readable, but the numbered recommendation tables, their Class and Level of Evidence, and the figures carry no text in it, and some lines are cut at the right margin",
   url: "https://doi.org/10.1161/CIR.0000000000001376",
   checked: "2026-12-16",
   scope:
-    "Cardiac arrest: epinephrine 1 mg IV/IO every 3–5 min; amiodarone 300 mg then 150 mg, or lidocaine 1–1.5 mg/kg then 0.5–0.75 mg/kg; no vasopressin on the arrest algorithm. Bradycardia: atropine 1 mg, repeat every 3–5 min, maximum 3 mg; epinephrine infusion 2–10 mcg/min. Tachycardia: adenosine 6 mg rapid push with flush, 12 mg if needed; amiodarone 150 mg over 10 min then 1 mg/min",
+    "Cardiac arrest: epinephrine 1 mg IV/IO every 3–5 min; amiodarone 300 mg then 150 mg, or lidocaine 1–1.5 mg/kg then 0.5–0.75 mg/kg; no vasopressin on the arrest algorithm. Bradycardia: atropine 1 mg, repeat every 3–5 min, maximum 3 mg; epinephrine infusion 2–10 mcg/min. Tachycardia: adenosine 6 mg rapid push with flush, 12 mg if needed; amiodarone 150 mg over 10 min then 1 mg/min. From the Part 9 supportive text (read 16 Dec 2026): the drugs it groups as nonvasopressors in arrest (antiarrhythmics, magnesium, sodium bicarbonate, calcium, steroids) have not definitively improved survival, though some may help selected patients",
   short: "AHA 2025 ACLS",
 };
 
@@ -4083,4 +4084,15 @@ sources["label-nitroglycerin"] = {
   scope:
     "Start at 5 mcg/min through non-absorptive tubing and titrate to effect, 5 mcg/min steps at first; some patients respond to 5 mcg/min, others need one or two orders of magnitude more; no weight-based maximum is given; PVC tubing adsorbs 40-80% of the dose",
   short: "FDA label (nitroglycerin)",
+};
+
+sources["label-sodium-bicarbonate"] = {
+  id: "label-sodium-bicarbonate",
+  title: "Hospira • Sodium Bicarbonate Injection, USP (DailyMed)",
+  version: "SPL published 11 Mar 2026; Indications, Warnings and Dosage sections; read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=084f5572-8c1f-4802-b179-ca0cc838fc68",
+  checked: "2026-12-16",
+  scope:
+    "Indicated in metabolic acidosis including cardiac arrest. In cardiac arrest: one to two 50 mL vials (44.6-100 mEq) rapidly IV, then 50 mL every 5-10 min if needed, guided by arterial pH and blood gases. Less urgent acidosis: 2-5 mEq/kg over 4-8 h. Children under 2 years: no faster than 10 mL/min of hypertonic solution and no more than 8 mEq/kg/day, because of hypernatremia and intracranial hemorrhage; in an emergency such as arrest that risk is weighed against death from acidosis",
+  short: "FDA label (sodium bicarbonate)",
 };

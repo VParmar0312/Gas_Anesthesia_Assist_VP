@@ -573,7 +573,7 @@ drugChecks.push(
   {
     name: "Epinephrine",
     checkedOn: ON,
-    sources: [...vaso, "lit-cardona2020", "lit-holden2018"],
+    sources: [...vaso, "lit-cardona2020", "lit-holden2018", "aha2025-acls"],
     textbook: [
       {
         title: "Doses",
@@ -585,7 +585,7 @@ drugChecks.push(
       },
       {
         title: "Gas follows: anaphylaxis IM 0.01 mg/kg, up to 0.5 mg",
-        body: "World Allergy Organization guidance (Cardona 2020): 0.01 mg/kg of 1 mg/mL (1:1000) epinephrine IM into the anterolateral thigh, up to 0.5 mg, repeated every 5–15 min if symptoms persist; simplified, 0.01 mg/kg under 10 kg, 0.15 mg at 1–5 years, 0.3 mg at 6–12 years and 0.5 mg for teenagers and adults. This page's 0.3–0.5 mg IM fits older children and adults. IV boluses can cause fatal arrhythmias; the guidance reserves IV epinephrine for monitored patients and experienced staff, preferably as an infusion, which is the anesthetized patient's case (M&M 7e ch 14: 100–500 mcg IV for major anaphylaxis). No source read gives a dose for the 10–20 mcg vasopressor bolus; bolus-dose vasopressors have no outcome data over infusions, and preparation errors are their main risk (Holden 2018).",
+        body: "World Allergy Organization guidance (Cardona 2020): 0.01 mg/kg of 1 mg/mL (1:1000) epinephrine IM into the anterolateral thigh, up to 0.5 mg, repeated every 5–15 min if symptoms persist; simplified, 0.01 mg/kg under 10 kg, 0.15 mg at 1–5 years, 0.3 mg at 6–12 years and 0.5 mg for teenagers and adults. This page's 0.3–0.5 mg IM fits older children and adults. IV boluses can cause fatal arrhythmias; the guidance reserves IV epinephrine for monitored patients and experienced staff, preferably as an infusion, which is the anesthetized patient's case (M&M 7e ch 14: 100–500 mcg IV for major anaphylaxis). No source read gives a dose for the 10–20 mcg vasopressor bolus, so it stays as this page has it: the AHA 2025 Part 9 text says push-dose epinephrine is used for peri-arrest hypotension and gives no dose, while warning that it needs careful attention to correct dosing because medication errors and adverse hemodynamic effects have been reported; bolus-dose vasopressors have no outcome data over infusions, and preparation errors are their main risk (Holden 2018).",
       },
     ],
     corrections: {},
@@ -649,7 +649,7 @@ drugChecks.push(
       },
       {
         title: "Gas follows: in cardiac arrest, no overall gain over epinephrine",
-        body: "The AHA 2025 adult cardiac arrest algorithm lists epinephrine 1 mg every 3–5 min and no vasopressin. In 6 trials with 4,475 adults (Mentzelopoulos 2012) a vasopressin regimen did not improve sustained return of circulation, long-term survival or neurological outcome over epinephrine alone; a benefit appeared only in asystole subgroups. In 3 trials of in-hospital arrest (869 patients; Holmberg 2022), vasopressin with glucocorticoids raised return of circulation (odds ratio 2.09, moderate certainty), while survival and neurological outcome stayed uncertain. Barash 9e ch 13 still places vasopressin in the arrest algorithm, an older version.",
+        body: "The AHA 2025 adult cardiac arrest algorithm lists epinephrine 1 mg every 3–5 min and no vasopressin, and the Part 9 text says that although vasopressin improves return of circulation against placebo, no vasopressin regimen, alone or with epinephrine, improved survival over epinephrine alone. In 6 trials with 4,475 adults (Mentzelopoulos 2012) a vasopressin regimen did not improve sustained return of circulation, long-term survival or neurological outcome over epinephrine alone; a benefit appeared only in asystole subgroups. In 3 trials of in-hospital arrest (869 patients; Holmberg 2022), vasopressin with glucocorticoids raised return of circulation (odds ratio 2.09, moderate certainty), while survival and neurological outcome stayed uncertain. Barash 9e ch 13 still places vasopressin in the arrest algorithm, an older version.",
       },
     ],
     // D-86 (V-D52f3): v1's ACLS note read as if 40 units were in use; the AHA 2025 arrest algorithm lists epinephrine only.
@@ -1413,7 +1413,7 @@ drugChecks.push(
   {
     name: "Sodium Bicarbonate",
     checkedOn: ON,
-    sources: [...lytes, "mm7-ch52"],
+    sources: [...lytes, "mm7-ch52", "label-sodium-bicarbonate", "aha2025-acls"],
     textbook: [
       {
         title: "Dose",
@@ -1423,12 +1423,15 @@ drugChecks.push(
         title: "Cautions",
         body: "M&M: transiently raises PaCO₂, so ventilation must be controlled; routine large doses in cardiac arrest and low-flow states are not recommended (paradoxical intracellular acidosis); risks overshoot alkalosis and sodium overload. M&M ch 52: persisting MH acidosis is treated with bicarbonate, which worsens hypercarbia. M&M ch 49: precipitates with calcium.",
       },
+      {
+        title: "Gas follows: this page's 1 mEq/kg is inside the label's arrest dose",
+        body: "The US label indicates sodium bicarbonate in metabolic acidosis including cardiac arrest and gives one to two 50 mL vials (44.6–100 mEq) rapidly, then 50 mL every 5–10 min if needed, guided by arterial pH and blood gases; 1 mEq/kg is about 70 mEq for an adult, inside that range, so this page's dose is unchanged. For children under 2 years the label limits hypertonic solution to 10 mL/min and 8 mEq/kg/day because of hypernatremia and intracranial hemorrhage, weighed against death from acidosis in an arrest. Whether to give it at all in arrest is a separate question: M&M 7e ch 50 advises against routine large doses, and the AHA 2025 Part 9 text groups bicarbonate with the arrest drugs that have not definitively improved survival, though some may help selected patients. The numbered AHA recommendation on bicarbonate could not be read (the copy available carries no recommendation tables), so it is listed as not verified.",
+      },
     ],
     corrections: {},
     notVerified: [
-      "Cardiac arrest use of 1 mEq/kg (M&M advises against routine use)",
+      "Whether the AHA still recommends bicarbonate in arrest: the numbered recommendations are not in the copy read",
       "Catecholamine inactivation when mixed",
-      "Pediatric 1 mEq/kg",
     ],
   },
   {
