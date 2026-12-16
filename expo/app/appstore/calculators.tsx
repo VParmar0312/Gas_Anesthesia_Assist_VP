@@ -9,6 +9,8 @@ import { useLegacyStyles, LegacyColors } from '@/components/ui/legacyPalette';
 import { localAnesthetics } from '@/content/appstore/drugs.v1';
 import { Gender } from '@/content/appstore/types';
 import { VOLATILE_AGENTS, VASOACTIVE_DRUGS, ANTIBIOTIC_PROCEDURES } from '@/content/appstore/calculators.v1';
+import { localAdoptedV1, macViews, dripViews, type CalcView } from '@/content/calculatorViewsV1';
+import { CitationPanel } from '@/components/ui';
 import { bodyWeightV1, fluidsV1, bloodV1, EBV_BANDS_V1, localAnestheticV1, localVolumeV1, macV1, ponvV1, dripV1, opioidV1 } from '@/utils/calculatorsV1';
 
 type CalcTab = 'weight' | 'fluids' | 'blood' | 'local' | 'mac' | 'ponv' | 'drip' | 'abx';
@@ -41,6 +43,24 @@ function ResultRow({ label, value, unit, color, small }: { label: string; value:
         <Text style={[styles.resultValue, color ? { color } : undefined, small && { ...textRoles.body }]}>{value}</Text>
         {unit && <Text style={styles.resultUnit}>{unit}</Text>}
       </View>
+    </View>
+  );
+}
+
+/** V-D52d (D-52): the adopted textbook view beside a v1 tab, with its sources; the v1 numbers above stay as shipped. */
+function TextbookViews({ views }: { views: CalcView[] }) {
+  const { styles } = useLegacyStyles(makeStyles, CONTROLS);
+  if (views.length === 0) return null;
+  const ids = [...new Set(views.flatMap((v) => v.sources))];
+  return (
+    <View>
+      {views.map((v) => (
+        <View key={v.title} style={styles.formulaCard}>
+          <Text style={styles.formulaTitle}>{v.title}</Text>
+          <Text style={styles.recommendText}>{v.body}</Text>
+        </View>
+      ))}
+      <CitationPanel ids={ids} />
     </View>
   );
 }
@@ -307,6 +327,7 @@ export default function CalculatorsScreen() {
           );
         })}
       </View>
+      <TextbookViews views={[localAdoptedV1(laCalcs.name, useEpi, weight)].filter((v): v is CalcView => v !== null)} />
     </View>
   );
 
@@ -366,6 +387,7 @@ export default function CalculatorsScreen() {
         <Text style={styles.formulaText}>N₂O is additive (MAC 104%)</Text>
         <Text style={styles.formulaText}>MAC-awake ≈ 0.3× MAC (Sevo ~0.6%)</Text>
       </View>
+      <TextbookViews views={macViews} />
     </View>
   );
 
@@ -490,6 +512,7 @@ export default function CalculatorsScreen() {
           <Text style={styles.formulaText}>Rate (mL/hr) = Dose × Weight × 60 / (Conc mg/mL × 1000)</Text>
           <Text style={styles.formulaText}>Double-check: Dose = Rate × Conc / (Weight × 60)</Text>
         </View>
+        <TextbookViews views={dripViews[drug.name] ? [dripViews[drug.name]] : []} />
       </View>
     );
   };

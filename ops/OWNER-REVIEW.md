@@ -35,6 +35,12 @@ without your approval. Choices: (a) approve adding those four hosts to "Anesthes
 asks (one prompt); (b) paste the four pages' text into a session; (c) leave K-31 open; the parser already handles the
 formats from synthetic fixtures. Recommended: (a). Default: (c).
 
+**GAS2-VD52-1: a readable source for the overweight BMI cut-off (V-D52n).** v1's Weight tab calls BMI 25–29.9
+overweight (the WHO classes); Morgan & Mikhail 7e prints 24. The WHO report (Technical Report Series 894) and the NIH
+1998 guideline have no abstract on PubMed, and who.int is not on the research environment's allow list. Choices:
+(a) approve adding iris.who.int when a session asks; (b) paste the WHO BMI table into a session; (c) leave it. The v1
+figure is not changed either way until a source is read. Recommended: (a). Default: (c), v1 keeps 25.
+
 ## Run 140 • Server route table, review fixes, carotid category • 16 December 2026 UTC
 
 **GAS2-C23-1: redeploy case-build to gas-dev (C-23, W-03e).** The repository's case-build now picks the model from a server route table (a resident can no longer ask for a dearer model) and carries prompt `case-build-2026-12-16a` (a carotid endarterectomy is a major-vessel case). gas-dev still runs the earlier version. The Supabase CLI refuses a deploy from an agent without your confirmation. Choices: (a) say "deploy case-build to gas-dev" in a session, and it runs `supabase functions deploy case-build --project-ref ahcrfvhhxblbvpfqkjov --no-verify-jwt --use-api --yes` with the saved access token; (b) run the same command (without `--use-api --yes`) on the Mac. Recommended: (a). Default if nothing is decided: gas-dev keeps the old function; TestFlight builds still work, on the old prompt.

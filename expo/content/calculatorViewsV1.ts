@@ -1,0 +1,110 @@
+/**
+ * V-D52d (D-52): the adopted textbook view shown beside the v1 Calculators tabs (TESTFLIGHT-REVIEW item 120).
+ * The v1 numbers stay as they were (D-12); each view says what the textbooks and the literature support, with sources.
+ * Read 16 Dec 2026: M&M 7e ch 14 (norepinephrine), ch 15 (nitroglycerin) and the PubMed abstracts named in each
+ * source entry. Summaries are in original words. No question is put to the user on screen (D-52).
+ */
+import {
+  localMaximum,
+  localProducts,
+  type LocalProduct,
+} from "../utils/localAnesthetic";
+
+export type CalcView = { title: string; body: string; sources: string[] };
+
+const LOCAL_SOURCES = ["mm7-ch16", "barash9-ch22", "lit-bailey2025"];
+
+/** v1 agent name and epinephrine choice → the products of the 2.0 calculator (G-12) that hold its textbook limits. */
+function productsFor(name: string, useEpi: boolean): LocalProduct[] {
+  const epi = useEpi ? " with epinephrine" : ", plain";
+  switch (name) {
+    case "Lidocaine":
+    case "Bupivacaine":
+    case "Mepivacaine":
+    case "Chloroprocaine":
+      return [`${name}${epi}` as LocalProduct];
+    case "Ropivacaine":
+      return [
+        "Ropivacaine, infiltration or epidural",
+        "Ropivacaine, peripheral nerve block",
+      ];
+    default:
+      // Tetracaine and prilocaine are not in the 2.0 calculator's tables; no adopted view is shown for them.
+      return [];
+  }
+}
+
+const fmt = (mg: number) => String(Math.round(mg));
+
+/**
+ * The textbook maximum for a v1 Local tab choice: the lower of the M&M 7e Table 16–3 mg/kg limit and the Barash 9e
+ * Table 22–9 mg cap, the same figure the 2.0 local anesthetic tool gives. Null for agents those tables do not cover.
+ */
+export function localAdoptedV1(
+  name: string,
+  useEpi: boolean,
+  weightKg: number,
+): CalcView | null {
+  const products = productsFor(name, useEpi);
+  if (products.length === 0 || !(weightKg > 0)) return null;
+  const parts = products.map((p) => {
+    const m = localMaximum(weightKg, p, 1);
+    const per = p.startsWith("Ropivacaine")
+      ? p.endsWith("nerve block")
+        ? " for a peripheral nerve block"
+        : " for infiltration or epidural"
+      : "";
+    const by = m.limitedBy === "mg/kg" ? "the mg/kg limit" : "the mg cap";
+    return `${fmt(m.lowerMg)} mg${per} (${localProducts[p].mgPerKg} mg/kg, cap ${m.capMg} mg; set by ${by})`;
+  });
+  return {
+    title: "Textbook maximum",
+    body:
+      `At ${weightKg} kg: ${parts.join("; ")}. This is the lower of the mg/kg limit (Morgan & Mikhail 7e Table 16–3) ` +
+      "and the maximum single dose (Barash 9e Table 22–9). Both books say such limits depend on the patient, the site " +
+      "and the injection rate, and that doses of two agents add. A 2025 review of high-volume fascial plane blocks " +
+      "advises calculating the weight-based dose, aspirating and injecting in increments, and lowering the " +
+      "concentration as the volume rises so the total stays under the maximum (Bailey 2025).",
+    sources: LOCAL_SOURCES,
+  };
+}
+
+export const macViews: CalcView[] = [
+  {
+    title: "MAC values",
+    body:
+      "A meta-analysis of human MAC data gives isoflurane 1.17% at age 40 (95% limits about ±7%) and nitrous oxide " +
+      "104%, with MAC falling about 6% per decade of age (Mapleson 1996). The isoflurane figure here (1.15%) and " +
+      "Morgan & Mikhail's (1.2%) both lie within those limits.",
+    sources: ["mm7-ch8", "lit-mapleson1996"],
+  },
+  {
+    title: "MAC-BAR",
+    body:
+      "In studies with 60% nitrous oxide and no opioid, the concentration that blocks the heart rate and blood " +
+      "pressure response to incision in half of patients was about 1.3–1.6 MAC: desflurane and isoflurane 1.3 MAC " +
+      "(Daniel 1998), sevoflurane 1.45 MAC in children aged 2–6 (Katoh 2000), halothane 1.45 and enflurane 1.6 MAC " +
+      "(Roizen 1981). Fentanyl 1.5 mcg/kg lowered it to about 0.4–0.55 MAC (Daniel 1998). The MAC-BAR shown above " +
+      "is about 1.1 MAC, below these figures for anesthesia without an opioid.",
+    sources: ["lit-roizen1981", "lit-daniel1998", "lit-katoh2000"],
+  },
+];
+
+/** Drips tab: the two presets whose ranges differ from the textbook (item 120). Keyed by the v1 drug name. */
+export const dripViews: Record<string, CalcView> = {
+  Norepinephrine: {
+    title: "Textbook range",
+    body:
+      "Usual infusion 2–20 mcg/min, about 0.03–0.3 mcg/kg/min (Morgan & Mikhail 7e ch 14). Higher doses are given " +
+      "in refractory septic shock: a 2023 systematic review found 'high-dose' norepinephrine usually meant 1 " +
+      "mcg/kg/min or more (Antonucci 2023), so this slider's top of 0.5 mcg/kg/min is within reported use.",
+    sources: ["mm7-ch14", "lit-antonucci2023"],
+  },
+  Nitroglycerin: {
+    title: "Textbook range",
+    body:
+      "Infusion 0.5–5 mcg/kg/min, commonly from a 100 mcg/mL dilution (Morgan & Mikhail 7e ch 15). This slider " +
+      "covers 0.1–3 mcg/kg/min.",
+    sources: ["mm7-ch15"],
+  },
+};

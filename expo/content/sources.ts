@@ -3369,3 +3369,68 @@ sources["lit-kew2014"] = {
   scope:
     "A single infusion of 1.2 or 2 g magnesium sulfate over 15–30 min reduced admissions (OR 0.75) and improved lung function; hypotension among the side effects (V-D52k)",
 };
+
+// V-D52d (D-52): literature behind the textbook views on the v1 Calculators tabs (content/calculatorViewsV1.ts).
+sources["lit-bailey2025"] = {
+  id: "lit-bailey2025",
+  title:
+    "Bailey JG, Barry G, Volk T. Local anesthetic dosing for fascial plane blocks to avoid systemic toxicity: a narrative review. Can J Anaesth 2025;72(9):1423–1447. PMID 40954415",
+  version: "Narrative review (correction published Can J Anaesth 2026;73(2):229–230); abstract read 16 Dec 2026",
+  url: "https://doi.org/10.1007/s12630-025-03034-x",
+  checked: "2026-12-16",
+  scope:
+    "High-volume fascial plane blocks: calculate weight-based doses, aspirate and inject incrementally, monitor, and lower the concentration as volume rises so the total dose stays under the maximum recommendation",
+};
+
+sources["lit-mapleson1996"] = {
+  id: "lit-mapleson1996",
+  title: "Mapleson WW. Effect of age on MAC in humans: a meta-analysis. Br J Anaesth 1996;76(2):179–185. PMID 8777094",
+  version: "Meta-analysis of published human MAC data; abstract read 16 Dec 2026",
+  url: "https://doi.org/10.1093/bja/76.2.179",
+  checked: "2026-12-16",
+  scope:
+    "MAC at age 40: isoflurane 1.17%, sevoflurane 1.80%, desflurane 6.6%, nitrous oxide 104% (95% limits about ±7%, ±10% for desflurane); MAC falls about 6% per decade of age",
+};
+
+sources["lit-roizen1981"] = {
+  id: "lit-roizen1981",
+  title:
+    "Roizen MF, Horrigan RW, Frazer BM. Anesthetic doses blocking adrenergic (stress) and cardiovascular responses to incision—MAC BAR. Anesthesiology 1981;54(5):390–398. PMID 7224208",
+  version: "Clinical study, 170 unpremedicated adults; abstract read 16 Dec 2026",
+  url: "https://doi.org/10.1097/00000542-198105000-00008",
+  checked: "2026-12-16",
+  scope: "MAC-BAR with 60% nitrous oxide: halothane 1.45 MAC, enflurane 1.60 MAC",
+};
+
+sources["lit-daniel1998"] = {
+  id: "lit-daniel1998",
+  title:
+    "Daniel M, Weiskopf RB, Noorani M, Eger EI. Fentanyl augments the blockade of the sympathetic response to incision (MAC-BAR) produced by desflurane and isoflurane. Anesthesiology 1998;88(1):43–49. PMID 9447854",
+  version: "Randomised trial, 71 patients; abstract read 16 Dec 2026",
+  url: "https://doi.org/10.1097/00000542-199801000-00009",
+  checked: "2026-12-16",
+  scope:
+    "MAC-BAR in 60% nitrous oxide without fentanyl: desflurane and isoflurane 1.30 MAC; fentanyl 1.5 mcg/kg lowered it to about 0.40–0.55 MAC, with no further fall at 3 mcg/kg",
+};
+
+sources["lit-katoh2000"] = {
+  id: "lit-katoh2000",
+  title:
+    "Katoh T, Kobayashi S, Suzuki A, et al. Fentanyl augments block of sympathetic responses to skin incision during sevoflurane anaesthesia in children. Br J Anaesth 2000;84(1):63–66. PMID 10740549",
+  version: "Randomised study, 61 children aged 2–6; abstract read 16 Dec 2026",
+  url: "https://doi.org/10.1093/oxfordjournals.bja.a013384",
+  checked: "2026-12-16",
+  scope:
+    "Sevoflurane MAC-BAR with 60% nitrous oxide 1.45 MAC; 0.63 and 0.38 MAC after fentanyl 2 and 4 mcg/kg",
+};
+
+sources["lit-antonucci2023"] = {
+  id: "lit-antonucci2023",
+  title:
+    "Antonucci E, Polo T, Giovini M, et al. Refractory septic shock and alternative wordings: a systematic review of literature. J Crit Care 2023;75:154258. PMID 36706554",
+  version: "Systematic review, 8 studies, 562 patients; abstract read 16 Dec 2026",
+  url: "https://doi.org/10.1016/j.jcrc.2023.154258",
+  checked: "2026-12-16",
+  scope:
+    "Refractory septic shock was broadly defined by high-dose norepinephrine, usually 1 mcg/kg/min or more; definitions varied widely",
+};
