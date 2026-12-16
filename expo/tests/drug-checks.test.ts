@@ -108,6 +108,9 @@ test("only the contradicted v1 values change; the v1 file stays verbatim as hist
   assert.deepEqual(changed, [
     "Propofol",
     "Etomidate",
+    "Midazolam",
+    "Dexmedetomidine",
+    "Lorazepam",
     "Methadone",
     "Meperidine (Demerol)",
     "Succinylcholine",
@@ -295,8 +298,12 @@ test("V-D52f1 (D-52): meperidine, ketamine IM and midazolam premedication show a
     ["Ketamine", "lit-green2009"],
   ] as const)
     assert.ok(drugChecks.find((c) => c.name === name)!.sources.includes(id), `${name}: ${id}`);
-  for (const name of ["Ketamine", "Midazolam"])
-    assert.deepEqual(drugChecks.find((c) => c.name === name)!.corrections, {}, name);
+  // Ketamine's doses still stand; V-D52u (run 144) corrected four midazolam fields from the label.
+  assert.deepEqual(drugChecks.find((c) => c.name === "Ketamine")!.corrections, {});
+  assert.deepEqual(
+    Object.keys(drugChecks.find((c) => c.name === "Midazolam")!.corrections).sort(),
+    ["contraindications", "dose", "notes", "pediatricDose"],
+  );
   // D-86 (item 344): the shivering dose follows M&M ch 10 and Kranke 2002.
   assert.equal(
     drugChecks.find((c) => c.name === "Meperidine (Demerol)")!.corrections.dose,
@@ -758,4 +765,70 @@ test("V-D52u (run 144, volatiles): MAC is a table by age, and the labels change 
       `${name}: the rendered page differs from the v1 file`,
     );
   }
+});
+
+test("V-D52u (run 144, sedatives): the labels change eleven v1 fields across three of the four", () => {
+  const check = (name: string) => drugChecks.find((c) => c.name === name)!;
+  const section = (name: string, part: string) =>
+    check(name).textbook.find((t) => t.title.startsWith("Gas follows") && t.title.includes(part))!;
+
+  // Midazolam: the label caps sedation in milligrams, and the boxed warning is about the setting.
+  const mid = check("Midazolam");
+  assert.match(mid.corrections.dose!, /no more than 2\.5 mg over ≥ 2 min \(1\.5 mg at 60\+/);
+  assert.match(mid.corrections.dose!, /Induction: 0\.3–0\.35 mg\/kg IV/);
+  assert.doesNotMatch(mid.corrections.dose!, /0\.02–0\.1 mg\/kg/);
+  assert.match(mid.corrections.pediatricDose!, /6 months–5 years: 0\.05–0\.1 mg\/kg IV, total usually < 6 mg/);
+  assert.match(mid.corrections.pediatricDose!, /6–12 years: 0\.025–0\.05 mg\/kg IV/);
+  assert.match(mid.corrections.contraindications!, /open-angle only under treatment/);
+  assert.match(mid.corrections.notes!, /^Anxiolysis, amnesia, anticonvulsant\. Boxed warning:/);
+  assert.match(section("Midazolam", "milligrams, not per kilogram").body, /7 mg in a 70 kg adult/);
+  assert.match(section("Midazolam", "where you give it").body, /dedicated person/);
+  // The narrow-angle glaucoma line the chapters could not settle is now in the label.
+  assert.deepEqual(mid.notVerified, ["Duration 15–80 min"]);
+
+  // Dexmedetomidine: a child needs more than this page gave, and the label lists no contraindication.
+  const dex = check("Dexmedetomidine");
+  assert.match(dex.corrections.pediatricDose!, /1 month to <2 years: 1\.5 mcg\/kg over 10 min/);
+  assert.match(dex.corrections.pediatricDose!, /2 to <18 years: 2 mcg\/kg over 10 min/);
+  assert.match(dex.corrections.pediatricDose!, /Not established under 1 month, or for ICU sedation at any age/);
+  assert.match(dex.corrections.dose!, /start 0\.6, range 0\.2–1 mcg\/kg\/hr/);
+  assert.match(dex.corrections.contraindications!, /^None in the label\. Cautions:/);
+  assert.match(section("Dexmedetomidine", "a child needs more").body, /did not meet their primary endpoint/);
+  assert.deepEqual(dex.notVerified, ["Potentiation of neuromuscular blockers"]);
+
+  // Lorazepam: the smaller-of-the-two rule, no pediatric dose, and hepatic disease is not a bar.
+  const lor = check("Lorazepam");
+  assert.match(lor.corrections.dose!, /2 mg total or 0\.044 mg\/kg, whichever is smaller/);
+  assert.match(lor.corrections.pediatricDose!, /^Not recommended under 18 years by either route/);
+  assert.doesNotMatch(lor.corrections.contraindications!, /hepatic/i);
+  assert.match(lor.corrections.contraindications!, /severe respiratory insufficiency/i);
+  assert.match(lor.corrections.contraindications!, /premature infants/);
+  assert.match(lor.corrections.notes!, /Dilute 1:1 before IV use and give no faster than 2 mg\/min/);
+  assert.match(section("Lorazepam", "whichever is smaller").body, /polyethylene glycol 400 in propylene glycol/);
+  // The label confirms the duration this page shows, so only the onset is left unverified.
+  assert.deepEqual(lor.notVerified, ["Onset 1–5 min IV"]);
+
+  // Ketamine: the label's intramuscular range is for a general anesthetic, so the page's figure stands.
+  const ket = check("Ketamine");
+  assert.deepEqual(ket.corrections, {});
+  assert.match(section("Ketamine", "reads the IM dose as a general anesthetic").body, /antisialagogue before induction/);
+  assert.match(section("Ketamine", "reads the IM dose as a general anesthetic").body, /below 16 years of age are not established/);
+
+  for (const [name, id] of [
+    ["Ketamine", "label-ketalar"],
+    ["Midazolam", "label-midazolam-inj"],
+    ["Dexmedetomidine", "label-dexmedetomidine"],
+    ["Lorazepam", "label-lorazepam-inj"],
+  ] as const) {
+    const c = check(name);
+    assert.ok(sources[id], `${id} registered`);
+    assert.ok(c.sources.includes(id) && c.doseSources!.includes(id), `${name}: ${id}`);
+  }
+  // The v1 file keeps its own text (D-12): only the rendered drug carries the corrections.
+  for (const name of ["Midazolam", "Dexmedetomidine", "Lorazepam"])
+    assert.notEqual(
+      checkedDrugs.find((d) => d.name === name)!.dose,
+      allDrugs.find((d) => d.name === name)!.dose,
+      `${name}: the rendered dose differs from the v1 file`,
+    );
 });

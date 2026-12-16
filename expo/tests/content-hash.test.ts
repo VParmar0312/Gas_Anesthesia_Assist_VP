@@ -82,10 +82,12 @@ const EXPECTED: Record<string, string> = {
   // V-D52u (run 144, vasoactives): the Labetalol and Nicardipine pages each gained one "Gas follows" section from
   // their FDA labels; a JSON diff of every catalog page showed only those two additions (was 48e58020338200ab). The
   // phenylephrine, ephedrine and norepinephrine sections sit on refurbished pages, outside this hash.
-  // V-D52u (run 144, antiemetics): the Promethazine page gained one "Gas follows" section from its FDA label; a JSON
-  // diff of every catalog page showed only that addition (was 30534499f51b3b07). The droperidol note correction and
-  // the ondansetron section sit on refurbished pages, outside this hash.
-  catalog: "efeca667ae699ebc",
+  // V-D52u (run 144, sedatives): the rx-dexmedetomidine and rx-lorazepam pages carry corrected dose, pediatric dose
+  // and contraindication fields from their FDA labels, and lorazepam a corrected clinical note; a JSON diff of every
+  // catalog page showed those two pages and nothing else, with none added or removed (was efeca667ae699ebc, which
+  // followed the antiemetic unit's Promethazine section, itself from 30534499f51b3b07). Ketamine, midazolam and the
+  // three volatiles have refurbished twins, so their checks render outside this hash.
+  catalog: "f21ae8f9cd6e97ae",
   drugs: "e36c7a7933e4a7eb",
   drugDetails: "83ad42c39cfbcd70",
   // L-10a (run 142): the crisis sheet's source list gained "mm7-ch51" (the hemorrhage page's new source); a JSON diff

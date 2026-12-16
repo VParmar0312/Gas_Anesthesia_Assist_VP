@@ -114,7 +114,7 @@ export const drugChecks: DrugCheck[] = [
   {
     name: "Ketamine",
     checkedOn: ON,
-    sources: [...ch9, "lit-green2009"],
+    sources: [...ch9, "lit-green2009", "label-ketalar"],
     textbook: [
       {
         title: "Doses",
@@ -132,18 +132,22 @@ export const drugChecks: DrugCheck[] = [
         title: "Gas follows: 4–6 mg/kg IM",
         body: "Barash 9e ch 19 gives 4–6 mg/kg IM, the dose on this page; M&M 7e Table 9–3's 3–5 mg/kg overlaps it. In 8,282 children sedated with ketamine in emergency departments (Green 2009), IM doses under 3 mg/kg were linked to more recovery agitation, and the IM route to more vomiting than IV. The US label, on Gas's own Ketamine card, gives a higher IM range for induction of general anesthesia, 6.5–13 mg/kg.",
       },
+      {
+        title: "Gas follows: the label reads the IM dose as a general anesthetic",
+        body: "FDA label (Ketalar): intravenous induction 1–4.5 mg/kg given slowly over 60 seconds, 2 mg/kg being the average for 5–10 min of surgical anesthesia with onset within 30 seconds, which contains this page's 1–2 mg/kg; intramuscular induction 6.5–13 mg/kg, where 9–13 mg/kg gives surgical anesthesia in 3–4 min lasting 12–25 min. That intramuscular range is for a full general anesthetic, so this page keeps the lower figure Barash 9e ch 19 and the emergency-department series give for sedation and induction in a child. Three label points the chapters leave out: give an antisialagogue before induction; purposeless and tonic-clonic movements during ketamine anesthesia do not mean the plane is light and are not a reason for more drug; and the label does not recommend ketamine where nil per os guidance has not been followed, even though laryngeal reflexes are partly kept. Safety and effectiveness below 16 years of age are not established, so this page's pediatric dose rests on M&M 7e and on practice, not on the label. The label's only contraindications are a patient for whom a significant rise in blood pressure would be a serious hazard, and known hypersensitivity: schizophrenia, which this page lists, is not among them, and is a contraindication in the 2018 ASRA consensus for low-dose analgesic ketamine rather than in the label.",
+      },
     ],
     corrections: {},
+    doseSources: ["label-ketalar", "mm7-ch9", "barash9-ch19"],
     notVerified: [
-      "Analgesic bolus 0.1–0.5 mg/kg IV (M&M gives infusion rates only)",
+      "Analgesic bolus 0.1–0.5 mg/kg IV (M&M gives infusion rates only; the label has no analgesic indication)",
       "MAOI interaction",
-      "Schizophrenia as a contraindication",
     ],
   },
   {
     name: "Midazolam",
     checkedOn: ON,
-    sources: ch9,
+    sources: [...ch9, "label-midazolam-inj"],
     textbook: [
       {
         title: "Doses",
@@ -161,17 +165,31 @@ export const drugChecks: DrugCheck[] = [
         title: "Gas follows: premedication 0.02–0.04 mg/kg IV, titrated",
         body: "Barash 9e Table 19-10's IV premedication dose, 0.02–0.04 mg/kg, lies within this page's 0.01–0.05 mg/kg; M&M 7e ch 9's 0.05–0.1 mg/kg is for anxiolysis just before anesthesia. M&M stresses its steep dose–response: titrate and watch ventilation.",
       },
+      {
+        title: "Gas follows: the label caps the sedation dose in milligrams, not per kilogram",
+        body: "FDA label: for sedation a healthy adult under 60 may respond to as little as 1 mg, no more than 2.5 mg should be given over at least 2 min, and a total above 5 mg is usually unnecessary; at 60 or older, or debilitated or chronically ill, the figures are 1.5 mg over no less than 2 min, then no more than 1 mg per 2 min, with a total above 3.5 mg usually unnecessary; opioid premedication cuts the requirement by about 30%, and maintenance increments are 25% of the dose that first reached the endpoint. A weight-based sedation range of up to 0.1 mg/kg, which this page carried, works out at 7 mg in a 70 kg adult, so the label's ceiling now stands on the dose line beside the label's induction figures of 0.3–0.35 mg/kg unpremedicated and 0.15–0.35 mg/kg premedicated. M&M 7e Table 9–2's induction range of 0.1–0.4 mg/kg spans both. Children: 0.05–0.1 mg/kg from 6 months to 5 years to a total usually under 6 mg, 0.025–0.05 mg/kg from 6 to 12 years to a total usually under 10 mg, and adult dosing from 12 to 16 years.",
+      },
+      {
+        title: "Gas follows: the boxed warning is about where you give it, not only how much",
+        body: "FDA label, boxed warning: intravenous midazolam has caused respiratory depression and respiratory arrest, above all in sedation outside critical care, and where that was not recognised and treated promptly it has ended in death or hypoxic encephalopathy; it is for settings with continuous respiratory and cardiac monitoring such as pulse oximetry, with resuscitation drugs and age- and size-appropriate bag-valve-mask and intubation equipment to hand and someone skilled in airway management present; a deeply sedated child needs a dedicated person, other than the one doing the procedure, watching throughout; and with an opioid it can cause profound sedation, respiratory depression, coma and death. M&M 7e ch 9 makes the same point about titration and monitoring in milder words. The label also contraindicates acute narrow-angle glaucoma, which this page listed and the chapters do not address, and allows open-angle glaucoma only under treatment.",
+      },
     ],
-    corrections: {},
-    notVerified: [
-      "Narrow-angle glaucoma as a contraindication",
-      "Duration 15–80 min",
-    ],
+    corrections: {
+      dose: "Sedation: 1 mg increments titrated, no more than 2.5 mg over ≥ 2 min (1.5 mg at 60+, debilitated or chronically ill); total above 5 mg (3.5 mg at 60+) usually unnecessary; Induction: 0.3–0.35 mg/kg IV, or 0.15–0.35 mg/kg if premedicated",
+      pediatricDose:
+        "6 months–5 years: 0.05–0.1 mg/kg IV, total usually < 6 mg; 6–12 years: 0.025–0.05 mg/kg IV, total usually < 10 mg; 12–16 years: as an adult; 0.3–0.5 mg/kg PO (premedication)",
+      contraindications:
+        "Known hypersensitivity, acute narrow-angle glaucoma (open-angle only under treatment), severe respiratory depression",
+      notes:
+        "Anxiolysis, amnesia, anticonvulsant. Boxed warning: respiratory depression and arrest, above all in sedation outside critical care; give only where respiratory and cardiac function are continuously monitored, with resuscitation drugs, age- and size-appropriate airway equipment and airway skills present, and a dedicated observer for a deeply sedated child; profound sedation, respiratory depression, coma and death with opioids. Reversal: Flumazenil.",
+    },
+    doseSources: ["label-midazolam-inj", "mm7-ch9", "barash9-ch19"],
+    notVerified: ["Duration 15–80 min"],
   },
   {
     name: "Dexmedetomidine",
     checkedOn: ON,
-    sources: ch9,
+    sources: [...ch9, "label-dexmedetomidine"],
     textbook: [
       {
         title: "Doses",
@@ -181,17 +199,29 @@ export const drugChecks: DrugCheck[] = [
         title: "Effects",
         body: "A loading dose can raise blood pressure briefly with reflex bradycardia; infusions lower blood pressure and heart rate; avoid rapid boluses (M&M). Exaggerated bradycardia with β-blockers (M&M). No respiratory depression; used for awake fiberoptic intubation and awake craniotomy (M&M, Barash). Hepatic metabolism: caution in severe liver disease (M&M).",
       },
+      {
+        title: "Gas follows: a child needs more than an adult, and the label says how much",
+        body: "FDA label, Table 2: for sedation during a non-invasive procedure a child of 1 month to under 2 years is loaded with 1.5 mcg/kg over 10 min and a child of 2 to under 18 years with 2 mcg/kg over 10 min, then the maintenance infusion starts at 1.5 mcg/kg/h and is titrated between 0.5 and 1.5 mcg/kg/h. This page carried an adult-sized pediatric dose, 0.5–1 mcg/kg loaded and 0.2–0.5 mcg/kg/h, which is between a half and a third of the label's figures, and M&M 7e ch 9 gives only the intranasal and oral premedication doses, so there was nothing on the page to correct it. Safety and effectiveness are not established under 1 month of age, nor for intensive care sedation in children at any age: those trials did not meet their primary endpoint, so the pediatric figures hold for procedures, not for the unit.",
+      },
+      {
+        title: "Gas follows: the label lists no contraindication at all",
+        body: "FDA label, section 4: \"None.\" Severe bradycardia, heart block and hypovolemia, which this page listed as contraindications, are warnings instead: clinically significant bradycardia and sinus arrest have been reported in young healthy volunteers with high vagal tone and after rapid or bolus administration; hypotension and bradycardia may be more pronounced in hypovolemia, diabetes, chronic hypertension and the elderly; and caution is asked for in advanced heart block or severe ventricular dysfunction. M&M 7e ch 9 makes the same points as cautions rather than bars. The adult dose line also moves: for procedural sedation the label loads 1 mcg/kg over 10 min (0.5 mcg/kg for a less invasive procedure such as ophthalmic surgery, and 0.5 mcg/kg over 65 years), then starts maintenance at 0.6 mcg/kg/h and titrates between 0.2 and 1 mcg/kg/h, where 0.2–0.7 mcg/kg/h, the figure this page showed, is its intensive care range.",
+      },
     ],
-    corrections: {},
-    notVerified: [
-      "Potentiation of neuromuscular blockers",
-      "Pediatric infusion 0.2–0.5 mcg/kg/h",
-    ],
+    corrections: {
+      dose: "Procedural sedation — Loading: 1 mcg/kg IV over 10 min (0.5 mcg/kg if less invasive or over 65 years); Infusion: start 0.6, range 0.2–1 mcg/kg/hr. ICU sedation: 1 mcg/kg over 10 min, then 0.2–0.7 mcg/kg/hr",
+      pediatricDose:
+        "Non-invasive procedures — 1 month to <2 years: 1.5 mcg/kg over 10 min; 2 to <18 years: 2 mcg/kg over 10 min; then 0.5–1.5 mcg/kg/hr (start 1.5). Not established under 1 month, or for ICU sedation at any age",
+      contraindications:
+        "None in the label. Cautions: bradycardia and sinus arrest (high vagal tone, rapid or bolus dosing), advanced heart block, severe ventricular dysfunction; hypotension and bradycardia worse in hypovolemia, diabetes, chronic hypertension and the elderly",
+    },
+    doseSources: ["label-dexmedetomidine", "mm7-ch9", "barash9-ch19"],
+    notVerified: ["Potentiation of neuromuscular blockers"],
   },
   {
     name: "Lorazepam",
     checkedOn: ON,
-    sources: ch9,
+    sources: [...ch9, "label-lorazepam-inj"],
     textbook: [
       {
         title: "Doses and kinetics",
@@ -201,13 +231,26 @@ export const drugChecks: DrugCheck[] = [
         title: "Practical points",
         body: "Propylene glycol vehicle: pain and vein irritation on injection (M&M, Barash). Long-acting agents such as lorazepam are a poor choice for premedication before outpatient surgery (M&M).",
       },
+      {
+        title: "Gas follows: 2 mg, or 0.044 mg/kg, whichever is smaller",
+        body: "FDA label: for sedation and relief of anxiety before anesthesia the usual intravenous dose is 2 mg in total, or 0.044 mg/kg, whichever is the smaller, which suffices for most adults and ordinarily should not be exceeded over 50 years of age; where more amnesia would help, up to 0.05 mg/kg to a total of 4 mg may be given, 15–20 min before the procedure. By the intramuscular route it is 0.05 mg/kg up to a maximum of 4 mg, deep in muscle, at least 2 h before. The single range this page carried, 0.02–0.04 mg/kg to a 4 mg maximum, read as one figure for both routes and let a 100 kg adult have 4 mg intravenously, which the label's smaller-of-the-two rule holds to 2 mg. M&M 7e Table 9–2 gives the oral premedication dose, 0.05 mg/kg, and no parenteral figure, so nothing on the page settled this. Before intravenous use the solution must be diluted with an equal volume of a compatible fluid and given no faster than 2 mg/min, with airway equipment to hand; the vehicle is polyethylene glycol 400 in propylene glycol with 2% benzyl alcohol, which is why premature infants are a contraindication.",
+      },
+      {
+        title: "Gas follows: not recommended under 18, and hepatic disease needs no adjustment",
+        body: "FDA label: there are insufficient data to support efficacy or to recommend a dose of injectable lorazepam under 18 years of age by either route, so such use is not recommended, and safety in children is not established; this page gave a pediatric dose of 0.05 mg/kg intravenously, which no source behind it supports. The label also contradicts the page's contraindication list in one place and extends it in two: no dose adjustment is needed in hepatic disease or in the elderly, so severe hepatic impairment is not a bar; severe respiratory insufficiency is one, except where a ventilated patient needs relief of anxiety; and premature infants are, because of the benzyl alcohol. Sleep apnea syndrome and acute narrow-angle glaucoma, which the page already listed, are both in the label. Its statement that the intended effects of the recommended adult dose usually last 6–8 h confirms the duration this page shows, and M&M 7e ch 9's elimination half-life of about 15 h with a longer clinical effect sits behind it.",
+      },
     ],
-    corrections: {},
-    notVerified: [
-      "IV/IM dose 0.02–0.04 mg/kg and the 4 mg maximum",
-      "Pediatric 0.05 mg/kg IV",
-      "Onset 1–5 min and duration 6–8 h",
-    ],
+    corrections: {
+      dose: "IV: 2 mg total or 0.044 mg/kg, whichever is smaller (up to 0.05 mg/kg, max 4 mg, for more amnesia), 15–20 min before; IM: 0.05 mg/kg up to 4 mg, at least 2 h before",
+      pediatricDose:
+        "Not recommended under 18 years by either route (insufficient data); contraindicated in premature infants (benzyl alcohol)",
+      contraindications:
+        "Sensitivity to benzodiazepines or to the vehicle (polyethylene glycol, propylene glycol, benzyl alcohol), acute angle-closure glaucoma, sleep apnea syndrome, severe respiratory insufficiency (except for anxiety relief in a ventilated patient), premature infants",
+      notes:
+        "Longer acting than midazolam. ICU sedation. Status epilepticus: 4 mg IV at 2 mg/min at 18 years or older, repeated once after 10–15 min if seizures continue. Dilute 1:1 before IV use and give no faster than 2 mg/min. Propylene glycol toxicity with prolonged infusion; no dose adjustment needed in hepatic disease or the elderly, but halve it with probenecid or valproate.",
+    },
+    doseSources: ["label-lorazepam-inj", "mm7-ch9"],
+    notVerified: ["Onset 1–5 min IV"],
   },
 ];
 

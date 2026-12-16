@@ -4264,7 +4264,7 @@ sources["label-naloxone"] = {
 
 sources["label-sevoflurane"] = {
   id: "label-sevoflurane",
-  title: "Baxter \u2022 Sevoflurane, USP, Volatile Liquid for Inhalation (DailyMed)",
+  title: "Baxter • Sevoflurane, USP, Volatile Liquid for Inhalation (DailyMed)",
   version: "SPL published 23 Feb 2026; Warnings, Dosage and Administration and Table 9; read 16 Dec 2026",
   url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=22700993-851a-48aa-941e-1d2b6b04081f",
   checked: "2026-12-16",
@@ -4275,7 +4275,7 @@ sources["label-sevoflurane"] = {
 
 sources["label-isoflurane"] = {
   id: "label-isoflurane",
-  title: "Baxter \u2022 FORANE (isoflurane, USP) (DailyMed)",
+  title: "Baxter • FORANE (isoflurane, USP) (DailyMed)",
   version: "SPL published 19 Feb 2026; Dosage and Administration, Table 1 and Contraindications; read 16 Dec 2026",
   url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3d30eb8d-a62e-475f-926b-78ba63bee9c8",
   checked: "2026-12-16",
@@ -4286,11 +4286,55 @@ sources["label-isoflurane"] = {
 
 sources["label-desflurane"] = {
   id: "label-desflurane",
-  title: "Baxter \u2022 SUPRANE (desflurane, USP) (DailyMed)",
+  title: "Baxter • SUPRANE (desflurane, USP) (DailyMed)",
   version: "SPL published 3 Dec 2026; Dosage and Administration, Table 1 and Contraindications; read 16 Dec 2026",
   url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3fe3d468-d283-4dd0-a1a7-29291a9b2d0b",
   checked: "2026-12-16",
   scope:
     "MAC in 100% oxygen by age (Table 1): 2 weeks 9.2%, 10 weeks 9.4%, 9 months 10.0%, 2 years 9.1%, 4 years 8.6%, 7 years 8.1%, 25 years 7.3%, 45 years 6.0%, 70 years 5.2%; in 60% nitrous oxide 7.5% at 9 months, 6.4% at 3 years, 4.0% at 25, 2.8% at 45 and 1.7% at 70. Surgical levels are held with 2.5-8.5% in adults and 5.2-10% in children, with or without nitrous oxide; after an intravenous induction it can be started at about 0.5-1 MAC. Over 1 MAC it may raise the heart rate, so a rising rate is not a reliable sign of light anesthesia. With a space-occupying intracranial lesion it should be given at 0.8 MAC or less with a barbiturate induction and hyperventilation. Contraindicated for induction of anesthesia in pediatric patients, in known or suspected genetic susceptibility to malignant hyperthermia, where general anesthesia is contraindicated, in known sensitivity to halogenated agents, and after unexplained moderate to severe hepatic dysfunction following a halogenated agent",
   short: "FDA label (desflurane)",
+};
+
+sources["label-ketalar"] = {
+  id: "label-ketalar",
+  title: "Par Health USA • KETALAR (ketamine hydrochloride) Injection (DailyMed)",
+  version: "SPL published 26 Mar 2026; Dosage and Administration, Contraindications and Pediatric Use; read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=14e8f864-8b8a-4e7e-8439-e510d3107063",
+  checked: "2026-12-16",
+  scope:
+    "Induction, intravenous: 1-4.5 mg/kg given slowly over 60 seconds, the average needed for 5-10 min of surgical anesthesia being 2 mg/kg, with onset within 30 seconds; it may also be infused at 0.5 mg/kg/min. Induction, intramuscular: 6.5-13 mg/kg, where 9-13 mg/kg usually gives surgical anesthesia in 3-4 min lasting 12-25 min. Maintenance: increments of one-half to the full induction dose as needed, or a slow microdrip of 0.1-0.5 mg/min; purposeless and tonic-clonic movements do not mean the plane is light. Give an antisialagogue before induction, and a benzodiazepine to prevent emergence phenomena. Not recommended where nil per os guidance has not been followed. Contraindicated where a significant rise in blood pressure would be a serious hazard, and in known hypersensitivity. Safety and effectiveness below 16 years of age have not been established; longer than 3 h in a child under 3 years raises the question of long-term cognitive deficit",
+  short: "FDA label (Ketalar)",
+};
+
+sources["label-midazolam-inj"] = {
+  id: "label-midazolam-inj",
+  title: "Hospira • Midazolam Hydrochloride Injection (DailyMed)",
+  version: "SPL published 13 Aug 2026; boxed warning, Contraindications and Dosage and Administration; read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1abda8b8-48a8-4995-af86-39220d1aa240",
+  checked: "2026-12-16",
+  scope:
+    "Boxed warning: intravenous midazolam has been associated with respiratory depression and respiratory arrest, above all when used for sedation outside critical care, with death or hypoxic encephalopathy where this was not recognised and treated; it is for settings with continuous respiratory and cardiac monitoring, resuscitation drugs and size-appropriate airway equipment to hand, and a deeply sedated child needs a dedicated person other than the proceduralist watching throughout; with opioids it can cause profound sedation, respiratory depression, coma and death. Sedation, healthy adult under 60: titrate, some respond to 1 mg, no more than 2.5 mg over at least 2 min, a total over 5 mg usually unnecessary, and about 30% less with opioid premedication. Age 60 or older, debilitated or chronically ill: no more than 1.5 mg over no less than 2 min, then no more than 1 mg per 2 min, total over 3.5 mg usually unnecessary. Maintenance: increments of 25% of the dose that first reached the endpoint. Induction, adult under 55: 0.3-0.35 mg/kg unpremedicated, 0.15-0.35 mg/kg (typically 0.25) premedicated. Children: 6 months to 5 years 0.05-0.1 mg/kg to a total usually under 6 mg; 6-12 years 0.025-0.05 mg/kg to a total usually under 10 mg; 12-16 years as adults. Contraindicated in known hypersensitivity and in acute narrow-angle glaucoma",
+  short: "FDA label (midazolam)",
+};
+
+sources["label-dexmedetomidine"] = {
+  id: "label-dexmedetomidine",
+  title: "Mylan Institutional • Dexmedetomidine Injection (DailyMed)",
+  version: "SPL published 11 Dec 2026; Tables 1 and 2 of Dosage and Administration, Contraindications, Pediatric Use; read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ebdfe2e8-30ca-4f18-935a-41bcbbce4937",
+  checked: "2026-12-16",
+  scope:
+    "Procedural sedation in an adult: a loading infusion of 1 mcg/kg over 10 min (0.5 mcg/kg over 10 min for a less invasive procedure such as ophthalmic surgery, and 0.5 mcg/kg over 10 min over 65 years), then a maintenance infusion generally started at 0.6 mcg/kg/h and titrated between 0.2 and 1 mcg/kg/h. Awake fiberoptic intubation: 1 mcg/kg over 10 min, then 0.7 mcg/kg/h until the tube is secured. Intensive care sedation: 1 mcg/kg over 10 min, then 0.2-0.7 mcg/kg/h, with a dose reduction considered over 65 years and in hepatic impairment. Children, sedation during non-invasive procedures: a loading infusion of 1.5 mcg/kg over 10 min from 1 month to under 2 years and 2 mcg/kg over 10 min from 2 to under 18 years, then a maintenance infusion generally started at 1.5 mcg/kg/h and titrated between 0.5 and 1.5 mcg/kg/h; safety and effectiveness are not established under 1 month, nor for intensive care sedation in children, where the trials did not meet their primary endpoint. Contraindications: none. Warnings: clinically significant bradycardia and sinus arrest, reported in young healthy volunteers with high vagal tone and after rapid or bolus administration; hypotension and bradycardia more pronounced in hypovolemia, diabetes, chronic hypertension and the elderly; caution in advanced heart block or severe ventricular dysfunction",
+  short: "FDA label (dexmedetomidine)",
+};
+
+sources["label-lorazepam-inj"] = {
+  id: "label-lorazepam-inj",
+  title: "Civica • Lorazepam Injection, USP (DailyMed)",
+  version: "SPL published 11 Nov 2026; Contraindications and Dosage and Administration; read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5140798d-8571-41fb-84a4-e182aac3f64c",
+  checked: "2026-12-16",
+  scope:
+    "Preanesthetic, intravenous: 2 mg in total, or 0.044 mg/kg, whichever is the smaller; this suffices for most adults and ordinarily should not be exceeded over 50 years of age, though up to 0.05 mg/kg to a total of 4 mg may be given where more amnesia would help, 15-20 min before the procedure. Preanesthetic, intramuscular: 0.05 mg/kg up to a maximum of 4 mg, at least 2 h before, injected deep into muscle. Status epilepticus: 4 mg slowly (2 mg/min) at 18 years and older, repeated once after 10-15 min if seizures continue. Before intravenous use the solution must be diluted with an equal volume of compatible fluid and given no faster than 2 mg/min, with airway equipment to hand. The intended effects of the recommended adult dose usually last 6-8 h. No dose adjustment is needed in the elderly or in hepatic disease; halve the dose with probenecid or valproate. Contraindicated in known sensitivity to benzodiazepines or to the vehicle (polyethylene glycol, propylene glycol and benzyl alcohol), acute narrow-angle glaucoma, sleep apnea syndrome, severe respiratory insufficiency except where anxiety relief is needed in a ventilated patient, and in premature infants because of the benzyl alcohol. There are insufficient data to recommend a dose under 18 years of age by either route, and safety in children is not established",
+  short: "FDA label (lorazepam)",
 };
