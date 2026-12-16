@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "fixture": "plan-heldout2.json",
+  "fixtureSha256": "da56e9570ac4777015d243d828f0be92a6441364b8a621a1ad34f79c3d3cc0cd",
+  "extractor": "E-06 on-device rules",
+  "version": "rules-2026-12-16a",
+  "complete": true,
+  "total": 24,
+  "perField": {
+    "anesthesia": 24,
+    "ageBand": 24,
+    "asa": 24,
+    "emergency": 24,
+    "category": 24,
+    "weightKg": 24,
+    "heightCm": 24,
+    "setup": 24,
+    "attending": 24
+  },
+  "setupAmongCandidates": 0,
+  "perKind": {
+    "normal": {
+      "total": 24,
+      "allFieldsRight": 24
+    }
+  },
+  "misses": []
+}

@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "fixture": "plan-golden.json",
+  "fixtureSha256": "c5d3e80b5c6de4edb54d55ee78637246e4dff354d72cdc626069bd5ef41d6e04",
+  "extractor": "E-06 on-device rules",
+  "version": "rules-2026-12-16a",
+  "complete": true,
+  "total": 52,
+  "perField": {
+    "anesthesia": 51,
+    "ageBand": 52,
+    "asa": 52,
+    "emergency": 52,
+    "category": 52,
+    "weightKg": 52,
+    "heightCm": 52,
+    "setup": 52,
+    "attending": 52
+  },
+  "setupAmongCandidates": 0,
+  "perKind": {
+    "boundary": {
+      "total": 10,
+      "allFieldsRight": 10
+    },
+    "invalid": {
+      "total": 5,
+      "allFieldsRight": 5
+    },
+    "normal": {
+      "total": 32,
+      "allFieldsRight": 31
+    },
+    "out-of-scope": {
+      "total": 5,
+      "allFieldsRight": 5
+    }
+  },
+  "misses": [
+    {
+      "index": 19,
+      "field": "anesthesia"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "fixture": "fresh-2026-q4.json",
+  "fixtureSha256": "bdc436b36a830f480f3e02ba835af062db4bd86dd273edfb9e8838ba9e55aebc",
+  "extractor": "E-06 on-device rules",
+  "version": "rules-2026-12-16a",
+  "complete": true,
+  "total": 30,
+  "perField": {
+    "anesthesia": 30,
+    "ageBand": 30,
+    "asa": 30,
+    "emergency": 30,
+    "category": 30,
+    "weightKg": 30,
+    "heightCm": 30,
+    "setup": 28,
+    "attending": 30
+  },
+  "setupAmongCandidates": 1,
+  "perKind": {
+    "boundary": {
+      "total": 6,
+      "allFieldsRight": 5
+    },
+    "invalid": {
+      "total": 2,
+      "allFieldsRight": 2
+    },
+    "normal": {
+      "total": 20,
+      "allFieldsRight": 19
+    },
+    "out-of-scope": {
+      "total": 2,
+      "allFieldsRight": 2
+    }
+  },
+  "misses": [
+    {
+      "index": 14,
+      "field": "setup"
+    },
+    {
+      "index": 20,
+      "field": "setup"
+    }
+  ]
+}

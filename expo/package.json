@@ -17,6 +17,8 @@
     "content:check": "tsx scripts/content-check.ts",
     "eval:accuracy": "tsx scripts/eval-accuracy.ts",
     "eval:plans": "tsx scripts/eval-plans.ts",
+    "eval:results": "tsx scripts/eval-results.ts",
+    "eval:compare": "tsx scripts/eval-compare.ts",
     "eval:deid": "tsx scripts/eval-deid.ts",
     "eval:board": "tsx scripts/eval-board.ts",
     "eval:first-detail": "tsx scripts/eval-first-detail.ts",

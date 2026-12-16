@@ -9,6 +9,8 @@
  *   --fixture plan-heldout.json                  another synthetic set in tests/fixtures (default plan-golden.json)
  *   --save <file>                                keep the raw answers (outside the repository: they hold plan text)
  *   --replay <file>                              re-score saved answers with today's validation and merge; no calls
+ *   --json [file]                                P-09b: also write the case builder's record (counts and miss
+ *                                                positions, no plan text) to ops/evals/results/, or to the file
  *
  * The cloud session's proxy adds the gas-dev evaluation token to requests for that host; elsewhere set
  * GAS_EVAL_TOKEN. The function's prompt fingerprint must match this repository or the run stops before scoring.
@@ -39,6 +41,7 @@ import {
   PlanPrediction,
 } from "../content/acgme/planEval";
 import { rulesExtractor } from "../content/acgme/planExtractors";
+import { jsonFlag, recordFor, writeResult } from "./eval-results";
 
 const arg = (name: string, fallback: string) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -216,15 +219,33 @@ async function main() {
   if (scored.length) {
     console.log(formatReport(evaluatePlans(scored, rulesExtractor)));
     console.log("");
-    console.log(
-      formatReport(
-        evaluatePlans(scored, {
-          name: "E-33 case builder (rules + model)",
-          version,
-          run: (text) => predictions.get(text) ?? {},
-        }),
-      ),
-    );
+    const modelReport = evaluatePlans(scored, {
+      name: "E-33 case builder (rules + model)",
+      version,
+      run: (text) => predictions.get(text) ?? {},
+    });
+    console.log(formatReport(modelReport));
+    const json = jsonFlag(process.argv);
+    if (json !== undefined) {
+      // P-09b: a record covers the whole fixture or is marked incomplete (never a baseline); miss positions are
+      // indexes in the fixture, not in the scored subset.
+      const whole = scored.length === all.length && !incomplete;
+      const record = recordFor(
+        {
+          ...modelReport,
+          misses: modelReport.misses.map((m) => ({
+            ...m,
+            index: all.indexOf(scored[m.index]),
+          })),
+        },
+        fixture,
+        whole,
+      );
+      const out = writeResult(record, json || undefined);
+      console.log(
+        `Record written to ${path.relative(process.cwd(), out)}${whole ? "" : " (incomplete: not every plan of the set was scored)"}`,
+      );
+    }
   }
   const reasons = new Map<string, number>();
   for (const d of dropped)

@@ -12,14 +12,14 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | Claude, run 141 (16 Dec 2026), branch claude/eloquent-fermat-pbed1y |
-| Updated | 2026-12-16 UTC, run 141 |
-| Branch | claude/eloquent-fermat-pbed1y → main (fast-forward only) |
-| Last pushed commit | git log -1 origin/claude/eloquent-fermat-pbed1y after fetching the branch |
-| Last reviewed commit | 4ccf2cb plus the C-23 patch (stranger review run 141: 0 important, 4 minor, F1/F3/F4 fixed) |
-| Starting checks | 1,595 tests (end of run 141, 16 Dec), pg-migration-check 45 ok over 10 migrations; 17 mock e2e, export, 17 journeys OK, 13 audits exit 0, a11y 0. |
-| Row in hand | None (run 141 ended) |
-| Next step | Next unblocked 2.0 rows: L-10a (sources for 3 library pages), L-07a (check EAS .ipa for push entitlement), then S-002/S-004/S-005 device items when the owner has a TestFlight build. |
+| Held by | Claude, run 142 (16 Dec 2026), branch claude/charming-ptolemy-td03z1 (owner away, unattended loop) |
+| Updated | 2026-12-16 UTC, run 142 |
+| Branch | claude/charming-ptolemy-td03z1 → main (fast-forward only) |
+| Last pushed commit | git log -1 origin/claude/charming-ptolemy-td03z1 after fetching the branch |
+| Last reviewed commit | 547ea45 (run 142 pickup: a72b586 E-12 test and 70e1754 S-030d board words read, clean) |
+| Starting checks | 1,601 tests (run 142, P-09b added 6), 17 mock e2e, export, 17 journeys OK, 0 STOP; eval:results --check 7 same. |
+| Row in hand | P-09b done (machine-readable eval records). Next candidates: L-10a, K-31, P-09e, M-12. |
+| Next step | Take the next 2.0 row with no owner, phone, build or clinician need (run 142 list in ops/HANDOFF.md §2 when written). |
 | Uncommitted intentions | None |
 | Owner items waiting | GAS2-C23-1 (redeploy case-build to gas-dev; now also carries C-23 escalation), GAS2-C23-2 (escalation cost), GAS2-S030-1 (four tool-row choices), GAS2-C06A-1, GAS2-ACGME-1, GAS2-SMTP-1, GAS2-PROD-2, GAS2-34 delete test, GAS_ALLOW_EVAL_TOKEN on gas-dev, written ZDR (D-67), C-19 policy publish, L-07b with a TestFlight build |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
