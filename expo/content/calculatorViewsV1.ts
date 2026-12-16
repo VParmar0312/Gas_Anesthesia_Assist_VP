@@ -1,7 +1,9 @@
 /**
- * V-D52d (D-52): the adopted textbook view shown beside the v1 Calculators tabs (TESTFLIGHT-REVIEW item 120).
+ * V-D52d and V-D52e (D-52): the adopted textbook views shown beside the v1 Calculators tabs (TESTFLIGHT-REVIEW items
+ * 120 and 119: Local, MAC, Drip, Fluids, Blood).
  * The v1 numbers stay as they were (D-12); each view says what the textbooks and the literature support, with sources.
- * Read 16 Dec 2026: M&M 7e ch 14 (norepinephrine), ch 15 (nitroglycerin) and the PubMed abstracts named in each
+ * Read 16 Dec 2026: M&M 7e ch 14 (norepinephrine), ch 15 (nitroglycerin), ch 51 (fluids, blood), Barash 9e ch 17
+ * (allowable blood loss) and the PubMed abstracts named in each
  * source entry. Summaries are in original words. No question is put to the user on screen (D-52).
  */
 import {

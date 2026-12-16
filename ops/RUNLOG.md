@@ -12,6 +12,12 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
   R-2026-12a-c; K-31 blocked on hosts). Stranger review of the three: the pediatric sources showed only on a library
   page in-app navigation never opens (pediatric screen showed "no external source"); the mm7-ch21 scope put "L-10a" on
   screen; `--json <fixture>` was read as an output path. All three fixed in the review commit. Tests 1,595 -> 1,606.
+- D-52 content rulings: V-D52d 8152e67 (textbook views on the v1 Local, MAC and Drip tabs; BMI split to V-D52n,
+  blocked on a WHO source; sevoflurane MAC finding V-D52o), V-D52e 0bde7a7 (Fluids and Blood views), V-D52f split per
+  item into f1-f9 and f2 58ea131 (sugammadex dose by depth, 1 Corrections row). Literature from PubMed abstracts and
+  M&M 7e ch 14, 15, 51 and Barash 9e ch 17 read from Drive. Stranger review of the three: 0 important; module header and
+  the Corrections hash fixed. Audits on /appstore/calculators and /library/drug-17: axe 0, contrast 0 failures (the
+  contrast script reads the default calculator tab only; the new cards reuse audited styles). Tests 1,606 -> 1,617.
 
 ### Run 141 • 16 December 2026 UTC • Claude
 - K-35b c3c13a8, P-09 db9320c, S-010 (Account guard), P-09f, L-10/L-07 999ba9b, J-NEURAXIAL 28ce02f, S-030a/b 4ccf2cb,

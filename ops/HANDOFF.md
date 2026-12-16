@@ -262,7 +262,11 @@ push. Done: P-09b (machine-readable eval records in `ops/evals/results/`, `npm r
 test locks the records to today's rules), L-10a (sources on the three clinical pages that had none, from M&M 7e ch 21
 and ch 51 read this run; shown on the screens users reach), R-2026-12 (December competitor read; 3.0 ideas in
 `ops/v3/PLAN-INBOX/2026-12-16-claude-monthly-read-december.md`), R-2026-12c. Blocked: K-31 (GAS2-K31-1, help-page hosts
-not on the network list), R-2026-12a (GAS2-R12-1), R-2026-12b (GAS2-ACGME-1). New row L-10b. See RUNLOG for the rest.
+not on the network list), R-2026-12a (GAS2-R12-1), R-2026-12b (GAS2-ACGME-1). New row L-10b.Then D-52 rulings: V-D52d and V-D52e (cited textbook cards under the v1 Local, MAC, Drip, Fluids and Blood results;
+no v1 number changed; `expo/content/calculatorViewsV1.ts`), V-D52f split into f1-f9 with f2's sugammadex dose corrected
+(Barash 9e ch 21, two Cochrane reviews). Blocked on sources this environment cannot read: V-D52n (WHO BMI table,
+GAS2-VD52-1), V-D52f4 and f9 (product labels, GINA). Lesson: PubMed abstracts rarely carry label maximums or guideline
+dose tables; check for an abstract before planning a ruling on it. See RUNLOG for the rest.
 
 ## 3. Starting checks (expected 2026-12-16, end of run 141)
 
