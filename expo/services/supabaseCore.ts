@@ -5,7 +5,6 @@
 import {
   createClient,
   FunctionsHttpError,
-  processLock,
   SupabaseClient,
 } from "@supabase/supabase-js";
 
@@ -88,7 +87,8 @@ export function makeClient(
       autoRefreshToken: true,
       persistSession: true,
       detectSessionInUrl: false,
-      lock: processLock,
+      // C-06a: no `lock`. auth-js 2.107+ coordinates refreshes itself and drops the option in v3
+      // (tests/session-coordination.test.ts holds one refresh for concurrent reads and sign-out during a refresh).
     },
     ...(fetchImpl ? { global: { fetch: fetchImpl } } : {}),
   });
