@@ -267,18 +267,26 @@ no v1 number changed; `expo/content/calculatorViewsV1.ts`), V-D52f split into f1
 (Barash 9e ch 21, two Cochrane reviews). Blocked on sources this environment cannot read: V-D52n (WHO BMI table,
 GAS2-VD52-1), V-D52f4 and f9 (product labels, GINA). Later: V-D52f7 and V-D52p done, V-D52f8 in progress (ketamine and
 gabapentin views done; ketorolac and acetaminophen need labels), V-D52q done; V-D52f1 and f3 in progress (views done; the
-not-verified lists, an epinephrine-bolus source and the AHA text remain). Lesson: 2.0 drug-N pages show the v1 dose but
-not the v1 notes field, so a 'Gas follows' note may point at 'this page' only for values the page renders. Then V-D52f6, V-D52g and V-D52h done (Barash 9e ch 18 and M&M 7e ch 48 read). Lesson: PubMed abstracts rarely carry label maximums or guideline
+not-verified lists, an epinephrine-bolus source and the AHA text remain). Lesson (corrected later in the run): a 2.0 drug-N page shows a v1 field only
+where the label has no fact for that section (`expo/features/DrugDetail.tsx:152-158`), and collapsed sections are not in
+the page text until opened, so a 'Gas follows' note may say 'this page' only for a value seen on the rendered page. Then V-D52f6, V-D52g and V-D52h done (Barash 9e ch 18 and M&M 7e ch 48 read). Lesson: PubMed abstracts rarely carry label maximums or guideline
 dose tables; check for an abstract before planning a ruling on it. See RUNLOG for the rest.
+Last part: V-D52m and V-D52i marked blocked (research environment; program practice). 'Gas follows' views from
+PubMed and Barash 9e ch 21 (read from Drive): amiodarone half-life (f5), neostigmine 50 mcg/kg ceiling and vecuronium
+25-50 min (f2), etomidate adrenal suppression 12 h or more, pediatric propofol, hydromorphone about 6 times morphine
+and methadone half-life 5-130 h (f1). No v1 value changed; TESTFLIGHT-REVIEW 349-353. Two stranger reviews, wording
+fixes only. The run stopped on its own rule: the propofol note and its ledger entry said drug-1 shows the v1 pediatric
+dose, which had been read from code and was false on the rendered page; fixed and guarded by a test. 739/1012;
+1,633 tests.
 
-## 3. Starting checks (expected 2026-12-16, end of run 141)
+## 3. Starting checks (expected 2026-12-16, end of run 142)
 
 `python3 scripts/pg-migration-check.py` (repo root, local PostgreSQL 16): all checks passed, 10 migrations, checks 1-10c (45 ok lines).
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1595/1595 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1633/1633 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 17 of 17 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 node ../scripts/surface-budget.js dist   # exit 0, 14 screens: 5 within budget, 9 over, 0 enforced failures; 2 reported with no budget (run 139; /or 18/34/1 with a case, GAS2-S041-1)
@@ -362,6 +370,12 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
 
 ## 6. Lessons learned
 
+- **Run 142:** never say a page shows a value because the code would render it: open the section on the web export
+  and read it. DrugDetail prefers the label fact over the v1 field section by section, and collapsed sections hold no
+  text until opened (`scratchpad` scripts that click the section title found this).
+- **Run 142:** PubMed abstracts carry trial numbers well and label maximums or guideline dose tables almost never;
+  the remaining drug-check items are mostly label facts (DailyMed) and AHA or GINA text, which need the research
+  environment.
 - **Run 141:** `isolation: "worktree"` puts the worktree in the repository of the shell's current directory. `cd` into
   the Gas checkout before starting agents; otherwise they get studio-hq worktrees and must deliver patches instead.
 - **Run 141:** an agent may "fix" a failing floor by lowering it. Read every changed assertion in a returned patch; a

@@ -12,14 +12,14 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | Claude, run 142 (16 Dec 2026), branch claude/charming-ptolemy-td03z1 (owner away, unattended loop) |
+| Held by | Nobody: run 142 (Claude, 16 Dec 2026) ended; the next model picks up from main |
 | Updated | 2026-12-16 UTC, run 142 |
 | Branch | claude/charming-ptolemy-td03z1 → main (fast-forward only) |
 | Last pushed commit | git log -1 origin/claude/charming-ptolemy-td03z1 after fetching the branch |
-| Last reviewed commit | c4e502b (run 142 stranger review of 11dee5d, 138c304, c4e502b: 0 important, 2 wording fixes) |
+| Last reviewed commit | a3cce33 (run 142 review of 28dccbb and a3cce33; the propofol 'this page' claim fixed in the next commit) |
 | Starting checks | 1,633 tests (run 142), 17 mock e2e, export, 17 journeys OK, 0 STOP; eval:results --check 7 same. |
-| Row in hand | V-D52f2 in progress (neostigmine ceiling and vecuronium duration done; succinylcholine IM needs the Liu 1981 full text). V-D52f5 in progress (ACLS regimens wait for the research environment). |
-| Next step | Stranger review of 28dccbb and this commit (V-D52f1 propofol, hydromorphone, methadone), then end-of-session records (HANDOFF §2 and §3, OWNER-REVIEW, studio-hq). 2.x rows are off-limits before the finish line (D-59). |
+| Row in hand | None. V-D52f1, f2, f3, f5 and f8 in progress with their remaining items listed in the ledger; V-D52f4, f9, j, m, n need the research environment or the owner; V-D52i needs the program's practice. |
+| Next step | A session in the research environment (DailyMed, AHA, GINA) for V-D52f3, f4, f5, f8, f9, j and m; otherwise owner answers in OWNER-REVIEW and the TestFlight review list (items 340-353). 2.x rows are off-limits before the finish line (D-59). |
 | Uncommitted intentions | None |
 | Owner items waiting | GAS2-VD52-1 (BMI source host), GAS2-R12-1 (Progress counts unfileable cases), GAS2-K31-1 (four help-page hosts), GAS2-C23-1 (redeploy case-build to gas-dev; now also carries C-23 escalation), GAS2-C23-2 (escalation cost), GAS2-S030-1 (four tool-row choices), GAS2-C06A-1, GAS2-ACGME-1, GAS2-SMTP-1, GAS2-PROD-2, GAS2-34 delete test, GAS_ALLOW_EVAL_TOKEN on gas-dev, written ZDR (D-67), C-19 policy publish, L-07b with a TestFlight build |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |

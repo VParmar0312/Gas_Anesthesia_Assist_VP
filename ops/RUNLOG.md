@@ -45,6 +45,13 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
   amiodarone note said "single IV dose" where the source says "single dose", and the etomidate note called v1's 8 h
   "too short" from ICU data and left the mortality sentence without a subject; both reworded. Audits on rx-amiodarone,
   rx-vecuronium, drug-16 and drug-2: axe 0, small targets 0, contrast 0 failures (min 5.43). Tests 1,628 -> 1,631.
+- V-D52f1 28dccbb (pediatric propofol: Hannallah 1991, Aun 1992) and a3cce33 (hydromorphone about 6 times morphine,
+  Dinges 2022; methadone half-life 5-130 h, Eap 2002). Review of both: audits on rx-hydromorphone, rx-methadone and
+  drug-1 axe 0, contrast 0 failures (min 5.43). Then a false claim found: the propofol note said "this page's 2.5-3.5
+  mg/kg" and the ledger said drug-1's Pediatric context shows it, both from reading DrugDetail.tsx rather than the
+  page; opened on the web export, the section shows the label text. Note reworded ("the app's earlier pediatric dose"),
+  test guard added, ledger and TESTFLIGHT 352 corrected. The run stopped here under its own rule (a claim reported as
+  verified that had not been run). Tests 1,631 -> 1,633.
 
 ### Run 141 • 16 December 2026 UTC • Claude
 - K-35b c3c13a8, P-09 db9320c, S-010 (Account guard), P-09f, L-10/L-07 999ba9b, J-NEURAXIAL 28ce02f, S-030a/b 4ccf2cb,

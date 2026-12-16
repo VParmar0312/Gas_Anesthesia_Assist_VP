@@ -398,6 +398,10 @@ test("V-D52f1 (D-52): pediatric propofol shows a cited adopted view; v1 pediatri
   const follows = check.textbook.find((t) => t.title.startsWith("Gas follows"))!;
   assert.match(follows.title, /children 2\.5–3 mg\/kg/);
   assert.match(follows.body, /2\.88 mg\/kg under 2 years/);
+  // drug-1's Pediatric context shows the label text, not the v1 2.5–3.5 mg/kg (DrugDetail uses v1 only where no label
+  // fact exists), so the note names the app's earlier dose instead of "this page".
+  assert.match(follows.body, /The app's earlier pediatric dose of 2\.5–3\.5 mg\/kg/);
+  assert.doesNotMatch(follows.body, /[Tt]his page/);
   for (const id of ["lit-hannallah1991", "lit-aun1992"]) assert.ok(check.sources.includes(id), id);
   assert.ok(!check.notVerified.some((n) => /Pediatric dose/.test(n)));
   const { allDrugs } = await import("../content/appstore/drugs.v1");

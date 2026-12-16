@@ -58,7 +58,7 @@ export const drugChecks: DrugCheck[] = [
       },
       {
         title: "Gas follows: children 2.5–3 mg/kg, more under 2 years",
-        body: "Neither M&M nor Barash gives a pediatric number, so Gas follows two dose-finding trials in unpremedicated children. At 3–12 years, 2.3 mg/kg was the ED95 for loss of the eyelash reflex with mask acceptance, and the authors advise 2.5–3 mg/kg (Hannallah 1991). The ED95 was 2.88 mg/kg under 2 years, 2.53 at 2–5 and 2.20 at 6–12 (Aun 1992). This page's 2.5–3.5 mg/kg reaches above both.",
+        body: "Neither M&M nor Barash gives a pediatric number, so Gas follows two dose-finding trials in unpremedicated children. At 3–12 years, 2.3 mg/kg was the ED95 for loss of the eyelash reflex with mask acceptance, and the authors advise 2.5–3 mg/kg (Hannallah 1991). The ED95 was 2.88 mg/kg under 2 years, 2.53 at 2–5 and 2.20 at 6–12 (Aun 1992). The app's earlier pediatric dose of 2.5–3.5 mg/kg reaches above both.",
       },
     ],
     corrections: {

@@ -159,6 +159,23 @@ flag is turned on; one supervised filing on the real ACGME site is still the mai
 - Y-16. Review [the illustrated study](design/welcome-study.html). Approve [the six scenes](design/WELCOME-TOUR.md) or mark scenes to change. The study stays outside the app until approval. Y-18 waits for review.
 - X-14. [V3 roadmap](v3/ROADMAP.md) follows D-58. Approve specific themes for phase tables or leave them proposed. Default is to keep building V2. No new cloud writes or pilots.
 
+## Run 142 • D-52 drug rulings, and one session in the research environment
+
+- **Where:** [TESTFLIGHT-REVIEW](TESTFLIGHT-REVIEW.md) items 340–353; ledger rows V-D52f1–f9, V-D52i, V-D52j, V-D52m.
+- **What changed:** cited "Gas follows" notes beside v1 values for 20 drugs, two checklist differences and the v1
+  pediatric succinylcholine card. One v1 value was corrected (sugammadex dose by depth, Corrections row, item 340);
+  every other v1 value is unchanged.
+- **Choice 1, for each of items 349–353:** keep the v1 figure with the cited note beside it (default), or change the v1
+  figure to the cited one (a Corrections row each): amiodarone half-life names long-term use; neostigmine range stops
+  at 0.05 mg/kg; etomidate adrenal suppression "12 h or more" instead of "about 8 h"; pediatric propofol top 3 mg/kg;
+  methadone half-life shows 5–130 h. If nothing is decided, the notes stay beside the unchanged v1 figures.
+- **Choice 2:** start one session in the "Anesthesia studio (research access)" environment for the rows that need a
+  product label (DailyMed), the AHA 2025 adult text or GINA: V-D52f3 (epinephrine bolus, vasopressin note), f4, f5
+  (ACLS regimens), f8 (ketorolac and acetaminophen maximums), f9, j, m. Default: they stay open; nothing in the app
+  waits on them.
+- **Choice 3 (V-D52i):** how your program logs a caudal (items 108 and 168). Default: Epidural with the Suggested
+  marker, as built.
+
 ## Run 128 • D-52 rulings on v1 drugs and crisis protocols, and sources on the crisis screens
 
 Nine Corrections rows to v1 wording, each with a literature or textbook source ([checks 261–264](TESTFLIGHT-REVIEW.md)): lipid bolus over 2–3 min and the TXA 8 h infusion (drug reference); LAST ventilation goal, midazolam 0.5–1 mg increments and the 2–3 min bolus (crisis); venous air embolism monitor ranking, needle decompression at the 4th–5th intercostal space anterior axillary line, ephedrine 5–10 mg in high spinal, and a 10 mg ceiling on extubation dexamethasone. Kept after a literature check: failed-airway 3 + 1 attempts (DAS 2015), weight-based heparin, magnesium 2 g over 20 min, calcium for MH hyperkalemia, idarucizumab 5 g, lipid maximum 12 mL/kg. Every v1 crisis protocol now shows its sources in a collapsed panel under the steps.
