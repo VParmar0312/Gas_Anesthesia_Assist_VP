@@ -9,6 +9,53 @@
  */
 import { execSync } from "node:child_process";
 import type { ConfigContext, ExpoConfig } from "expo/config";
+import { withEntitlementsPlist, withInfoPlist } from "expo/config-plugins";
+
+/**
+ * L-07a: what the release build's Info.plist and entitlements should not carry. A local prebuild (run 141, again in run
+ * 144) showed two things Gas does not use in a store build:
+ * - NSLocalNetworkUsageDescription and NSBonjourServices, added by expo-dev-client so the development launcher can find
+ *   a dev server. A TestFlight or App Store build has no dev server, so the prompt would ask for access Gas never uses.
+ * - aps-environment, added by expo-notifications. Gas schedules local notifications only (features/FilingReminder.tsx);
+ *   it never asks for a push token, and the 2.0 privacy policy says no push. Local notifications need no entitlement.
+ * Development builds (APP_VARIANT=development, the development and simulator profiles) keep the local-network keys.
+ */
+export const DEV_ONLY_INFO_KEYS = [
+  "NSLocalNetworkUsageDescription",
+  "NSBonjourServices",
+] as const;
+
+export function trimInfoPlist<T extends Record<string, unknown>>(
+  plist: T,
+  variant: string | undefined,
+): T {
+  if (variant === "development") return plist;
+  const out: Record<string, unknown> = { ...plist };
+  for (const key of DEV_ONLY_INFO_KEYS) delete out[key];
+  return out as T;
+}
+
+export function trimEntitlements<T extends Record<string, unknown>>(
+  entitlements: T,
+): T {
+  const out: Record<string, unknown> = { ...entitlements };
+  delete out["aps-environment"];
+  return out as T;
+}
+
+/** L-07a: drop the dev launcher's local-network keys from store builds and the unused push entitlement from all. */
+// Kept in this file: the Expo config loader compiles app.config.ts but cannot load a separate .ts module from it.
+const withReleaseTrim = (config: ExpoConfig): ExpoConfig =>
+  withEntitlementsPlist(
+    withInfoPlist(config, (c) => {
+      c.modResults = trimInfoPlist(c.modResults, process.env.APP_VARIANT);
+      return c;
+    }),
+    (c) => {
+      c.modResults = trimEntitlements(c.modResults);
+      return c;
+    },
+  );
 
 function commit(): string {
   if (process.env.EAS_BUILD_GIT_COMMIT_HASH)
@@ -25,7 +72,7 @@ function commit(): string {
 }
 
 export default ({ config }: ConfigContext): ExpoConfig =>
-  ({
+  withReleaseTrim({
     ...config,
     ...(process.env.APP_VARIANT === "development"
       ? {
@@ -44,4 +91,4 @@ export default ({ config }: ConfigContext): ExpoConfig =>
       buildCommit: commit(),
       buildProfile: process.env.EAS_BUILD_PROFILE ?? "",
     },
-  }) as ExpoConfig;
+  } as ExpoConfig);
