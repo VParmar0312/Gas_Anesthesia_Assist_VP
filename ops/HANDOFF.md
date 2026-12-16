@@ -313,7 +313,7 @@ npm run test:e2e               # exit 0: 17 of 17 (Chromium on the mock ACGME pa
 npx expo export --platform web # exit 0
 node ../scripts/surface-budget.js dist   # exit 0, 14 screens: 5 within budget, 9 over, 0 enforced failures; 2 reported with no budget (run 139; /or 18/34/1 with a case, GAS2-S041-1)
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
-npm audit                      # 9 moderate in the cloud (npm 11.19.1, Node 24.22.3), 43 on the Mac in run 123 (X-13: record versions and `npm audit --json` on the next Mac run), 0 high, 0 critical (Expo SDK 58, B-06a: css-what via react-native-svg, minimatch via @expo/fingerprint, uuid via @expo/ngrok)
+npm audit                      # 9 moderate in the cloud after L-07b (run 144: npm 10.9.9, Node 22.23.5; production only 7; was 10 and 8), 43 on the Mac in run 123 (X-13: record versions and `npm audit --json` on the next Mac run), 0 high, 0 critical (Expo SDK 58, B-06a: css-what via react-native-svg, minimatch via @expo/fingerprint, uuid via @expo/ngrok)
 npm run eval:accuracy          # offline E-24 report. -- --strict exits 1 for four low scores and two evidence gaps
 npm run eval:plans             # rules-2026-12-16a: anesthesia 51, others 52 of 52 (W-03e relabelled the carotid case; category 52)
 npm run eval:plans -- plan-heldout.json    # 24 of 24 every field (tuned, E-06h)
