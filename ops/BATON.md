@@ -15,7 +15,7 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Held by | Nobody: run 143 (Claude, 16 Dec 2026) ended; the next model picks up from main |
 | Updated | 2026-12-16 UTC, run 143 |
 | Branch | claude/gallant-turing-am44sl → main (fast-forward only) |
-| Last pushed commit | git log -1 origin/claude/gallant-turing-am44sl after fetching the branch |
+| Last pushed commit | git log -1 origin/claude/gallant-turing-am44sl after fetching the branch (L-27a TestFlight helper fix after run 143) |
 | Last reviewed commit | 3eb1898 (run 143 read it at pickup); 9a632e6 and the records commit are run 143's own and still want a fresh read |
 | Starting checks | 1,636 tests (run 143); export OK; contrast and a11y audits 0 failures on the drug screens. 17 of 17 mock e2e; journeys not rerun (no flow changed). |
 | Row in hand | None. V-D52f, f1, f3 and j in progress (remaining items in each row's notes); V-D52s, t, u todo. |
