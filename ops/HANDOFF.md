@@ -291,14 +291,14 @@ AHA Part 9 is a web print whose recommendation tables and figures carry no text,
 recommendation is still listed as not verified), V-D52t (naloxone neonatal dose corrected: the label starts a neonate
 at 0.01 mg/kg, not 0.1), V-D52s (high-spinal atropine read again in Gaba 3e Event 91: v1 stands) and
 E-03f (the de-identifier's date-of-birth cue matched any word starting with "dob", so a pasted plan lost "dobutamine";
-library false positives 82 -> 60 spans, golden set unchanged at 252/252). In progress: V-D52u, the label sweep, 30 of
-44 drugs done (opioids, relaxants, vasoactives in two units, antiemetics, sedatives, volatiles); 34 Corrections rows
+library false positives 82 -> 60 spans, golden set unchanged at 252/252). Also done: V-D52v and V-D52w (fentanyl, sufentanil and morphine labels re-read in the main tree; the subagent's
+findings held; morphine's intrathecal line and contraindications corrected). In progress: V-D52u, the label sweep,
+33 of 44 drugs done (opioids in two units, relaxants, vasoactives in two units, antiemetics, sedatives, volatiles); 36 Corrections rows
 this run (MAC-BAR, nitroglycerin range, naloxone pediatric line, droperidol ECG note, 8 volatile fields, 11 sedative
-fields, 11 vasoactive fields). New rows: V-D52v, V-D52w (fentanyl,
-sufentanil and morphine label findings from a subagent, **not verified in the main tree**), V-D52x (Gaba's
+fields, 11 vasoactive fields, 2 morphine fields). New rows: V-D52v, V-D52w (closed this run), V-D52x (Gaba's
 epinephrine 10-100 mcg for profound bradycardia before arrest, needs an attending) and E-03f. New owner items:
 GAS2-VD52-3, GAS2-C23-3 (the case-build function needs one more deploy for the de-identifier fix).
-Review items 356-375. 755/1022; 1,655 tests.
+Review items 356-377. 757/1022; 1,656 tests.
 
 ## 3. Starting checks (expected 2026-12-16, end of run 144)
 
@@ -307,7 +307,7 @@ Review items 356-375. 755/1022; 1,655 tests.
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1655/1655 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1656/1656 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 17 of 17 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 node ../scripts/surface-budget.js dist   # exit 0, 14 screens: 5 within budget, 9 over, 0 enforced failures; 2 reported with no budget (run 139; /or 18/34/1 with a case, GAS2-S041-1)

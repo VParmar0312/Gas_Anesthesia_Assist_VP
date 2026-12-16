@@ -36,8 +36,11 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
   starting with "dob", so a pasted plan lost "dobutamine" (and "borne" for "born"). Library false positives 82 -> 60
   spans, all 22 of the difference that one word; golden set unchanged (252/252, DOB 30/30, 0 false positives). The
   generated server copy was regenerated, so case-build wants a redeploy: owner item GAS2-C23-3.
-- Catalog hash 6f7955b62ffa1ad2 -> ded59be51e7b6d6e across seven commits, each with a JSON diff naming the pages.
-  1,637 -> 1,655 tests; 748 -> 755 rows done; review items 356-375.
+- 83a5296 V-D52v/w: fentanyl, sufentanil and morphine labels re-read in the main tree after a worker restart; the
+  subagent's findings held. Fentanyl and sufentanil bands are case totals, no v1 value changed; morphine's intrathecal
+  line (DURAMORPH 0.2-1 mg once) and contraindications corrected.
+- Catalog hash 6f7955b62ffa1ad2 -> d509030894712f14 across eight commits, each with a JSON diff naming the pages.
+  1,637 -> 1,656 tests; 748 -> 757 rows done; review items 356-377; 36 Corrections rows this run.
 
 ### Run 143 • 16 December 2026 UTC • Claude (research environment)
 - Owner approved the sugammadex values; asked for label, guideline and textbook values with a quiet citation (D-86).
