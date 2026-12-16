@@ -9,7 +9,12 @@ import { useCurrentFilings } from "../filing/useCurrentFilings";
  * D-55: the same body is the middle tab when a case is current (app/(tabs)/or/index.tsx), with the drugs and reading
  * the case names (W-21), notes (W-19) and "Case done · log it" with the owed fields asked in place (W-18).
  */
-import { caseMeasures, prefillFor } from "../../content/caseSizing";
+import {
+  caseMeasures,
+  choicesFromParams,
+  prefillFor,
+  prefillFromParams,
+} from "../../content/caseSizing";
 import * as Clipboard from "expo-clipboard";
 import { boardAsa } from "../../content/boardAsa";
 import {
@@ -95,6 +100,8 @@ import {
 } from "../../content/caseNow";
 import { editCaseFields, saveToLog } from "../../services/workspaceLog";
 import { LogFlow } from "../LogFlow";
+import { CaseEditorSheet } from "../CaseEditorSheet";
+import { ToolPanel } from "../ToolPanel";
 import { useCountLine, withCount } from "../log/useCountLine";
 import { CaseSections } from "../CaseSections";
 import { CaseTools } from "../CaseTools";
@@ -631,7 +638,8 @@ function BoardAsks({ c }: { c: GasCase }) {
 }
 
 function CaseSuggestions({ c }: { c: GasCase }) {
-  const router = useRouter();
+  // S-004 (spec 05 §5): a suggested calculator opens in place, as the tool row's chips do; the case stays on screen.
+  const [inPlace, setInPlace] = useState<string | null>(null);
   const fields = suggestedFields(c);
   const asks = (c.asks ?? []).filter((a) => !a.board);
   const tools = (c.suggestedTools ?? [])
@@ -665,19 +673,32 @@ function CaseSuggestions({ c }: { c: GasCase }) {
           key={toolId}
           subtle
           title={`${tool!.title} · Suggested${why ? `: ${why}` : ""}`}
-          onPress={() =>
-            router.push({
-              pathname: "/tool/[id]",
-              params: {
-                id: toolId,
-                ...prefillFor(tool!, m),
-                // E-16: the same sex, creatinine and blood counts the case's own calculator links carry.
-                ...caseToolExtras(c)[toolId as ExtraToolId]?.params,
-              },
-            })
-          }
+          onPress={() => setInPlace(toolId)}
         />
       ))}
+      {(() => {
+        const open = tools.find((t) => t.toolId === inPlace)?.tool;
+        if (!open) return null;
+        // E-16: the same sex, creatinine and blood counts the case's own calculator links carry.
+        const params = {
+          ...prefillFor(open, m),
+          ...caseToolExtras(c)[open.id as ExtraToolId]?.params,
+        };
+        return (
+          <CaseEditorSheet
+            title={open.title}
+            dirty={false}
+            closeLabel="Close"
+            onCancel={() => setInPlace(null)}
+          >
+            <ToolPanel
+              id={open.id}
+              prefill={prefillFromParams(open, params)}
+              answered={choicesFromParams(open, params)}
+            />
+          </CaseEditorSheet>
+        );
+      })()}
     </>
   );
 }
