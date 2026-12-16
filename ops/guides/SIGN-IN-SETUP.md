@@ -14,30 +14,63 @@ release (L-27).
 
 ## Step 0. Turn on a custom email sender (Supabase dashboard, 10 minutes; GAS2-SMTP-1)
 
-Supabase only lets you edit the email templates once a custom SMTP sender is set (dashboard message "Set up custom
-SMTP to edit templates", seen 15 Dec 2026). The quickest sender is the support Gmail address (D-69) with a Google app
-password. It also lifts Step 2's limit of delivering only to members of your Supabase organization.
+**Why the email still has a link (checked 16 Dec 2026, run 144).** A session read gas-dev's settings through the
+Supabase management API. It found:
 
-1. **Google side** (signed in as apeironresearch01@gmail.com): myaccount.google.com → **Security** → turn on
-   **2-Step Verification** if it is off. Then search the account settings for **App passwords**, create one named
-   `Supabase gas-dev`, and copy the 16 letters it shows. Do not paste it into a chat or a file in the repository.
-2. **Supabase side:** supabase.com/dashboard → **gas-dev** → **Authentication** → **Emails** → **SMTP Settings**
-   (or the "Set up SMTP" button on the template page) → **Enable custom SMTP**, then:
+- No custom SMTP sender is saved: host, port, username and sender are all empty.
+- The Magic Link and Confirm signup templates are still Supabase's defaults, which send a link.
+- The email limit is 2 an hour, the built-in sender's limit.
+- Codes on gas-dev are 8 digits long, not 6. The app accepts 6 to 10.
+
+The session then tried to write the code templates itself. Supabase refused: "Email template modification is not
+available for free tier projects using the default email provider. Please upgrade your plan or configure a custom
+SMTP provider." Nothing changed. So the custom sender below is the one step only you can do: it needs a password,
+which must not pass through a chat. Once it is saved, a session can do everything else.
+
+### 0a. Make a Google app password (5 minutes)
+
+1. Sign in to Google as **apeironresearch01@gmail.com** (the support address, D-69), not your personal account.
+2. Open **myaccount.google.com/security**. Under "How you sign in to Google", turn on **2-Step Verification** if it
+   is off. App passwords do not exist without it.
+3. Open **myaccount.google.com/apppasswords** directly (the page is not always linked from the menus). If it says
+   "The setting you are looking for is not available for your account", 2-Step Verification is not on yet, or the
+   account uses Advanced Protection; finish step 2 first.
+4. Name it `Supabase gas-dev` and press **Create**. Google shows 16 letters in four groups. Copy them **without the
+   spaces**. Keep the window open until 0b is saved; Google will not show them again.
+
+### 0b. Save the sender in Supabase (3 minutes)
+
+1. Open **supabase.com/dashboard/project/ahcrfvhhxblbvpfqkjov/auth/smtp**. This is gas-dev; check that the project
+   name at the top says gas-dev, not gas-prod.
+2. Turn on **Enable custom SMTP** and fill in:
 
    | Field | Value |
    |---|---|
-   | Sender email | apeironresearch01@gmail.com |
+   | Sender email address | apeironresearch01@gmail.com |
    | Sender name | Gas |
    | Host | smtp.gmail.com |
-   | Port | 465 |
+   | Port number | 465 |
+   | Minimum interval per user | 60 seconds (the default) |
    | Username | apeironresearch01@gmail.com |
-   | Password | the 16-letter app password |
+   | Password | the 16 letters from 0a, no spaces |
 
-   Save. The password stays in Supabase; nothing in the repository changes.
-3. Check **Authentication → Rate Limits**: after a custom sender is set, Supabase applies its own hourly email limit
-   there; raise it if testers hit it (a few dozen an hour is plenty for the peer test).
-4. Go on to Step 1. Once the sender is saved, a session can also write the two templates for you through the Supabase
-   management API with the access token saved in the cloud environment; ask for it if you prefer that to Step 1.
+3. Press **Save changes** at the bottom of the page and wait for the green "Successfully updated" notice. Leaving the
+   page without it saves nothing, which is the most likely reason the run-144 check found the sender empty.
+4. **Check it took:** reload the page. Enable custom SMTP should still be on, with Host showing smtp.gmail.com.
+
+If Save fails with an authentication error, the password has a space or a typo, or 2-Step Verification was turned on
+after the app password was made; make a new app password and try again. If Gmail is refused at port 465, try port 587.
+
+### 0c. Tell the session
+
+Write "SMTP saved" in the next session, or in this one. Run 144 has the template text and a token that can change the
+auth settings, so the session will:
+
+- write the Magic Link and Confirm signup templates as in Step 1, so you do not need to do Step 1;
+- raise the email limit from 2 to 30 an hour;
+- read the settings back and tell you what it saw.
+
+If you would rather do it yourself, do Step 1 in the dashboard after 0b.
 
 Later (C-32): a sender on your own domain (for example Resend) delivers better than Gmail and keeps the personal
 inbox out of it. Gmail is enough for close-peer testing.
@@ -57,8 +90,8 @@ inbox out of it. Gmail is enough for close-peer testing.
    Change the subject to `Your Gas sign-in code`. Save.
 4. Open the **Confirm signup** template and make the same change. A brand-new address may receive this one the first
    time, and it then needs the code too. Save.
-5. Optional: **Authentication → Sign In / Providers → Email**: check that Email is enabled and note "Email OTP Length"
-   (6 by default; Gas accepts 6 to 10 digits).
+5. Optional: **Authentication → Sign In / Providers → Email**: check that Email is enabled. "Email OTP Length" is 8 on
+   gas-dev (read 16 Dec 2026); Gas accepts 6 to 10 digits, so leave it.
 
 Supabase's documentation (Passwordless email logins, read 9 Dec 2026): to send a code instead of a link, put
 `{{ .Token }}` in the Magic Link template.
@@ -88,7 +121,7 @@ iOS Keychain). If you use the development profile instead, `--profile developmen
 
 ## Step 4. Try it on the phone (5 minutes)
 
-1. **Today → Preferences (About) → Account**: type your address, tap Send code, enter the 6 digits from the email.
+1. **Today → Preferences (About) → Account**: type your address, tap Email me a code, enter the code from the email (8 digits on gas-dev).
    It should say "Signed in as …".
 2. **OR tab → Paste a plan**: the "Suggestions for this case" card appears once; tap **Allow suggestions**.
 3. Paste a synthetic plan, for example:
@@ -104,7 +137,7 @@ iOS Keychain). If you use the development profile instead, `--profile developmen
 | What you see | Likely cause | Fix |
 |---|---|---|
 | Account says "Sign-in is not set up in this build" | The build predates this change | Build again from the latest `main` |
-| The email has a link, no code | Step 1 not saved, or the other template was used | Put `{{ .Token }}` in both Magic Link and Confirm signup |
+| The email has a link, no code | No custom sender saved (Step 0), so the templates cannot be changed; or Step 1 not saved | Step 0b, then 0c or Step 1. Check the SMTP page still shows smtp.gmail.com after a reload |
 | No email at all | Default sender restriction or rate limit | Use your Supabase account email; wait; C-32 fixes this for testers |
 | "Sign in to get suggestions" on the paste screen | Not signed in on this phone | Step 4.1 |
 | No "Suggested from the plan" after a minute | Offline, server error or the monthly cap | The case keeps what the phone read; the case history line says why when it is the cap or sign-in |

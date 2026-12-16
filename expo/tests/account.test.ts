@@ -249,10 +249,10 @@ test("C-06: bad input never reaches the server; server failures come back as pla
   );
   const client = makeClient(config, memory().kv, server.fetchImpl);
   assert.equal((await sendCode(client, "not an address")).ok, false);
-  assert.equal(
-    (await verifyCode(client, "resident@example.com", "12")).ok,
-    false,
-  );
+  const short = await verifyCode(client, "resident@example.com", "12");
+  assert.equal(short.ok, false);
+  // gas-dev sends 8-digit codes (mailer_otp_length, read 16 Dec 2026), so the message must not promise 6.
+  assert.match(!short.ok ? short.text : "", /6 to 10 digits/);
   assert.equal(server.calls.length, 0);
   const r = await sendCode(client, "resident@example.com");
   assert.equal(r.ok, false);

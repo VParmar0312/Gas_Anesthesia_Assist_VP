@@ -16,7 +16,14 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 **Answered 15 Dec 2026 (run 139), moved to `ops/DECISIONS.md` D-66 to D-84:** GAS2-S041-1, GAS2-S008-1, GAS2-FB-1, GAS2-S020-1, GAS2-CAL-3, GAS2-AI-1, GAS2-DICT-1, GAS2-FILE-1, GAS2-PROD-1, GAS2-ZDR-1, GAS2-C31-1, GAS2-C14-1, GAS2-C08-1, GAS2-C08A-1, GAS2-C19-1, GAS2-C28-1, GAS2-CL-1, GAS2-ICON-3, GAS2-S004-2, GAS2-S005-1. Open: GAS2-34 (sign-in email: Supabase now requires custom SMTP to edit templates; see the SMTP item below), GAS2-S007-1 (clarification asked), D-31 (after V2 is complete, D-73).
 
-**GAS2-SMTP-1: custom SMTP for gas-dev so the sign-in email can carry a code (GAS2-34, C-32).** Supabase no longer lets a project edit email templates without custom SMTP. Steps in `ops/guides/SIGN-IN-SETUP.md` (Step 0). Default: Gmail SMTP from the support address with an app password now; a domain sender (Resend) before outside testers.
+**GAS2-SMTP-1: custom SMTP for gas-dev so the sign-in email can carry a code (GAS2-34, C-32).** Checked 16 Dec 2026
+(run 144) after you reported that the email still has a link. gas-dev has no custom sender saved, and its templates
+are still the default links. Supabase refuses any template change until a sender is saved, and refused the session's
+attempt too, so nothing changed. Steps: `ops/guides/SIGN-IN-SETUP.md` Step 0. 0a: an app password for the support
+Gmail. 0b: save it on gas-dev's SMTP page, press **Save changes**, and reload to check it stayed. Then write "SMTP
+saved", and a session writes both templates and raises the hourly email limit through the API. Choices: (a) do
+0a and 0b; (b) a domain sender such as Resend (C-32, needs a domain); (c) wait. Recommended: (a). Default: (c), and
+sign-in on the phone stays blocked.
 
 **GAS2-PROD-2: set up gas-prod before any production build (L-27).** `expo/eas.json`'s production profile now points at gas-prod (D-68), but gas-prod has none of Gas's migrations, functions or Anthropic key yet, so a production build would fail sign-in and suggestions. TestFlight testing uses the new `testflight` profile on gas-dev and is not affected. Choices: (a) a session applies the 10 migrations (checking afterwards that `cron.job` holds `gas-purge-delinked-usage`, C-08c) and deploys case-build and delete-account to gas-prod with the saved access token, and you add gas-prod's Anthropic key as an Edge Function secret in the dashboard; (b) you do it all by hand. Recommended: (a), just before the App Store submission. Default if nothing is decided: nothing is done to gas-prod, and only `testflight` builds are made.
 

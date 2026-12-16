@@ -56,7 +56,10 @@ export async function verifyCode(
   rawCode: string,
 ): Promise<Result> {
   if (!isCode(rawCode))
-    return { ok: false, text: "The code is the 6 digits in the email." };
+    return {
+      ok: false,
+      text: "Type the whole code from the email: 6 to 10 digits.",
+    };
   try {
     const { data, error } = await client.auth.verifyOtp({
       email: normalizeEmail(rawEmail),
