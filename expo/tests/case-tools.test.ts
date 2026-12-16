@@ -250,12 +250,14 @@ test("S-030: the twelve fresh held-out cases (labelled before the S-030 change) 
   const f = score(fresh);
   const all = score([...older, ...fresh]);
   console.log("Tool holdout, fresh 12", f, "all 20", all);
-  // Scored once after the change: 32 of 35 expected shown, 32 of 39 shown expected (before the change, 28/35 and
-  // 28/35). All 20: 47 of 51 and 47 of 60. Targets 80% and 90%: recall met, precision missed.
-  assert.ok(f.hits / f.expected >= 32 / 35, `${f.hits}/${f.expected}`);
-  assert.ok(f.hits / f.shown >= 32 / 39, `${f.hits}/${f.shown}`);
+  // Scored once after the S-030 change: 32 of 35 expected shown, 32 of 39 shown expected (before, 28/35 and 28/35).
+  // Run 140 (STOP-Bang joins the row only on a sleep-apnea finding, ROW_FACTORS): 31/35 and 31/34. The one lost hit
+  // is "0900 Bronchoscopy GA, 70 yo M, COPD, smoker", labelled STOP-Bang on age and sex alone, the trigger the rule
+  // removes; precision on this set 82% -> 91%. All 20: 47/51 and 47/60 -> 47/51 and 47/53.
+  assert.ok(f.hits / f.expected >= 31 / 35, `${f.hits}/${f.expected}`);
+  assert.ok(f.hits / f.shown >= 31 / 34, `${f.hits}/${f.shown}`);
   assert.ok(all.hits / all.expected >= 47 / 51);
-  assert.ok(all.hits / all.shown >= 47 / 60);
+  assert.ok(all.hits / all.shown >= 47 / 53);
 });
 
 test("S-030: a board line that matched no setup takes the tools most setups of that name list, and only then", () => {
@@ -326,4 +328,62 @@ test("S-030: the open hepatic resection setup lists the transfusion tool (Jaffe 
     ids(mk("0730 Liver resection GA", "60 yo F, 70 kg. Hgb 9.1."))[0],
     "transfusion",
   );
+});
+
+test("S-030 (run 140): the third held-out set (24 cases, labelled before the change, acd9d96) meets both targets", () => {
+  const read = (suffix: string) =>
+    JSON.parse(
+      fs.readFileSync(
+        path.join(__dirname, "fixtures/tool-expectations" + suffix + ".json"),
+        "utf8",
+      ),
+    ).cases as { board: string; plan: string; expect: string[] }[];
+  const third = read("-heldout-3");
+  const earlier = [...read(""), ...read("-heldout"), ...read("-heldout-2")];
+  assert.equal(third.length, 24);
+  let hits = 0,
+    expected = 0,
+    shown = 0;
+  for (const c of third) {
+    assert.ok(
+      !earlier.some((t) => t.board === c.board || t.plan === c.plan),
+      c.board,
+    );
+    const row = ids(mk(c.board, c.plan));
+    assert.ok(row.length <= TOOL_ROW_MAX);
+    expected += c.expect.length;
+    hits += c.expect.filter((id) => row.includes(id)).length;
+    shown += row.length;
+  }
+  console.log("Tool holdout, third 24", { hits, expected, shown });
+  // Before the run 140 rule: 54 of 64 expected shown (84%), 54 of 70 shown expected (77%). After: 56/64 (88%) and
+  // 56/62 (90.3%). Targets 80% and 90%.
+  assert.ok(
+    hits / expected >= 0.8 && hits / expected >= 56 / 64,
+    `${hits}/${expected}`,
+  );
+  assert.ok(hits / shown >= 0.9 && hits / shown >= 56 / 62, `${hits}/${shown}`);
+});
+
+test("S-030 (run 140): STOP-Bang joins the row on a sleep-apnea finding, not on age or sex alone; the score stays on the page", () => {
+  const plain = mk(
+    "0730 Laparoscopic inguinal hernia repair GA",
+    "72 yo M, 80 kg.",
+  );
+  assert.ok(!ids(plain).includes("stop-bang"));
+  // The full score is still offered in the case's risk section with the age and sex items filled.
+  assert.ok(caseRiskScores(plain).some((r) => r.toolId === "stop-bang"));
+  for (const cue of ["Snores.", "HTN.", "160 cm, 100 kg."])
+    assert.ok(
+      ids(
+        mk(
+          "0730 Laparoscopic inguinal hernia repair GA",
+          `72 yo M, 80 kg. ${cue}`.replace(
+            "80 kg. 160 cm, 100 kg.",
+            "160 cm, 100 kg.",
+          ),
+        ),
+      ).includes("stop-bang"),
+      cue,
+    );
 });

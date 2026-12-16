@@ -164,7 +164,13 @@ export function rankedCaseTools(c: GasCase): CaseTool[] {
   // 2. Risk scores for which the case states at least one factor the score counts. A score answered only with
   //    "No" (a woman's STOP-Bang sex item, say) stays in the page's risk score section and out of the row.
   for (const s of scores)
-    if (Object.values(s.answers).some((x) => !/^no$/i.test(x.value)))
+    if (
+      Object.entries(s.answers).some(
+        ([k, x]) =>
+          !/^no$/i.test(x.value) &&
+          (ROW_FACTORS[s.toolId]?.includes(k) ?? true),
+      )
+    )
       add(s.toolId, "risk");
   // 3. Sizes: the pediatric workspace for a child, body size once a weight or height is known.
   for (const id of ["pediatric-setup", "body"])
@@ -177,6 +183,19 @@ export function rankedCaseTools(c: GasCase): CaseTool[] {
     add("local-max", "block");
   return out;
 }
+
+/**
+ * S-030 (run 140): which answers bring a score into the row. STOP-Bang screens for obstructive sleep apnea; its
+ * Bang items (BMI aside) are demographic (age over 50, male sex, neck size) and its STOP items and BMI are the
+ * findings that point to sleep apnea (Chung F et al., Anesthesiology 2008;108:812-821, STOP questionnaire; Chung F et
+ * al., Br J Anaesth 2012;108:768-775, STOP-Bang). Age or sex alone left STOP-Bang on nearly every case of a man or a
+ * patient over 50; it now joins the row only when the case states snoring, tiredness, observed apneas, high blood
+ * pressure or a BMI over 35. The full score, with every item, stays in the case's risk score section. Other scores:
+ * any stated factor, as before.
+ */
+const ROW_FACTORS: Partial<Record<string, string[]>> = {
+  "stop-bang": ["snoring", "tired", "observed", "pressure", "bmi"],
+};
 
 /** The row under the case header: the first four, and how many more the ranking found. */
 export function caseTools(c: GasCase): { row: CaseTool[]; more: number } {
