@@ -307,7 +307,7 @@ last units (46 Corrections rows in all) and V-D52f1 settled etomidate's pediatri
 model-suggested tools as rank 5; L-17 listing record and L-17a 2.0 listing draft; L-11 App Review dry run (5.2.2 risk,
 GAS2-L11-1); L-07a store builds drop the dev network prompt and push entitlement; L-07b npm audit fix (needs the same
 TestFlight build); C-25 and E-33 closed; L-25b, C-19 and C-20 evidence from the management API and a prebuild.
-Review items 356-383. 762/1025; 1,666 tests. New row V-D52y and owner item GAS2-VD52-4 (calcium chloride's arrest dose, needs an attending). Sign-in email: gas-dev has no custom SMTP sender saved, so its templates cannot change (C-32 blocked; guide Step 0 rewritten).
+Review items 356-383. 764/1027; 1,669 tests (after the stranger review: E-03g and Y-03h). New row V-D52y and owner item GAS2-VD52-4 (calcium chloride's arrest dose, needs an attending). Sign-in email: gas-dev has no custom SMTP sender saved, so its templates cannot change (C-32 blocked; guide Step 0 rewritten).
 
 ## 3. Starting checks (expected 2026-12-16, end of run 144)
 
