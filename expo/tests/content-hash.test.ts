@@ -64,7 +64,10 @@ const EXPECTED: Record<string, string> = {
   // JSON diff showed only that addition (was 44acb2053bd8ee6b). The neostigmine note sits on drug-60, outside the hash.
   // Run 142 review: the Amiodarone 'Gas follows' body says "a single dose" (the source does not say IV); a JSON diff
   // showed only that phrase changed (was 3a379cd734b3c3cb).
-  catalog: "7eddce037482c245",
+  // V-D52f1 (run 142): the v1 Hydromorphone and Methadone entries each gained one section ("Gas follows: about 6 times
+  // morphine IV", "Gas follows: half-life about a day, ranging 5–130 h"); a JSON diff showed only those additions
+  // (was 7eddce037482c245).
+  catalog: "de751c9ae6ae345a",
   drugs: "e36c7a7933e4a7eb",
   drugDetails: "83ad42c39cfbcd70",
   // L-10a (run 142): the crisis sheet's source list gained "mm7-ch51" (the hemorrhage page's new source); a JSON diff

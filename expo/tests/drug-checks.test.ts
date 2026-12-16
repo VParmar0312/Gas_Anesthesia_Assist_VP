@@ -403,3 +403,24 @@ test("V-D52f1 (D-52): pediatric propofol shows a cited adopted view; v1 pediatri
   const { allDrugs } = await import("../content/appstore/drugs.v1");
   assert.equal(allDrugs.find((d) => d.name === "Propofol")!.pediatricDose, "2.5–3.5 mg/kg IV");
 });
+
+test("V-D52f1 (D-52): hydromorphone potency and methadone half-life show cited adopted views; v1 text unchanged", async () => {
+  const follows = (name: string) =>
+    drugChecks.find((c) => c.name === name)!.textbook.find((t) => t.title.startsWith("Gas follows"))!;
+  assert.match(follows("Hydromorphone").title, /about 6 times morphine IV/);
+  assert.match(follows("Hydromorphone").body, /52 randomized trials/);
+  assert.match(follows("Methadone").title, /ranging 5–130 h/);
+  assert.match(follows("Methadone").body, /about 22 h/);
+  for (const [name, ids] of [
+    ["Hydromorphone", ["lit-dinges2022", "lit-quigley2002"]],
+    ["Methadone", ["lit-eap2002"]],
+  ] as const) {
+    const check = drugChecks.find((c) => c.name === name)!;
+    for (const id of ids) assert.ok(check.sources.includes(id), `${name}: ${id}`);
+    assert.deepEqual(check.corrections, {}, name);
+  }
+  const { allDrugs } = await import("../content/appstore/drugs.v1");
+  const drug = (n: string) => allDrugs.find((d) => d.name === n)!;
+  assert.match(drug("Hydromorphone").mechanism!, /5–7× potency of morphine/);
+  assert.match(drug("Methadone").notes!, /Long half-life \(24–60 hr\)/);
+});

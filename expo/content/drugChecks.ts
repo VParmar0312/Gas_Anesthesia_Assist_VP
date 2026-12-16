@@ -291,7 +291,7 @@ drugChecks.push(
   {
     name: "Hydromorphone",
     checkedOn: ON,
-    sources: ch10,
+    sources: [...ch10, "lit-dinges2022", "lit-quigley2002"],
     textbook: [
       {
         title: "Doses",
@@ -301,10 +301,13 @@ drugChecks.push(
         title: "Effects",
         body: `Conjugated in the liver to hydromorphone-3-glucuronide (M&M). Bolus doses can release histamine and lower blood pressure (M&M). ${OPIOID_SHARED}`,
       },
+      {
+        title: "Gas follows: about 6 times morphine IV",
+        body: "The M&M and Barash chapters checked here give no ratio. A network meta-analysis of 52 randomized trials of IV patient-controlled analgesia found hydromorphone about 6 times as potent as morphine (95% CI 5.0–8.4) by total use (Dinges 2022), which fits this page's 5–7 times. An earlier Cochrane review found the ratio unsettled (Quigley 2002), so convert with care.",
+      },
     ],
     corrections: {},
     notVerified: [
-      "Potency 5–7 times morphine",
       "Neuroexcitatory metabolite in renal failure",
       "PCA settings",
       "“Less histamine release than morphine” (M&M lists hydromorphone among histamine releasers without comparing)",
@@ -333,17 +336,21 @@ drugChecks.push(
   {
     name: "Methadone",
     checkedOn: ON,
-    sources: ch10,
+    sources: [...ch10, "lit-eap2002"],
     textbook: [
       {
         title: "What the chapters say",
         body: "Effective orally (M&M). Metabolized to an inactive form mainly by CYP2B6, which varies between people; oral bioavailability 60–95%, high potency, long and variable duration; useful IV in a monitored perioperative setting, but many deaths have followed oral use for chronic pain because of its long, unpredictable action (Barash 9e ch 20).",
       },
+      {
+        title: "Gas follows: half-life about a day, ranging 5–130 h",
+        body: "Barash calls its duration long and variable without a number. A pharmacokinetic review gives a mean elimination half-life of about 22 h with a range of 5–130 h, and about 40 h for the active R-form (Eap 2002). This page's 24–60 h sits inside that range but does not show how far it can run; accumulation over days is the risk.",
+      },
     ],
     corrections: {},
     notVerified: [
       "IV dose 0.1–0.2 mg/kg",
-      "Duration 24–36 h and half-life 24–60 h",
+      "Duration 24–36 h",
       "QTc and NMDA statements",
       "CYP3A4/2D6 as the main pathways (Barash names CYP2B6)",
     ],

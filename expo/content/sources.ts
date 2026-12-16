@@ -3778,3 +3778,36 @@ sources["lit-aun1992"] = {
   scope:
     "Propofol ED95 for face-mask acceptance 2.88 mg/kg under 2 years, 2.53 mg/kg at 2–5 years and 2.20 mg/kg at 6–12 years; apnea was dose related",
 };
+
+sources["lit-dinges2022"] = {
+  id: "lit-dinges2022",
+  title:
+    "Dinges HC, Schubert AK, Rücker G, et al. Equianalgesic potency ratios of opioids used in patient-controlled analgesia: a network meta-analysis. J Opioid Manag 2022;18(6):567–586. PMID 36523208",
+  version: "Network meta-analysis, 52 randomized trials; abstract read 16 Dec 2026",
+  url: "https://doi.org/10.5055/jom.2022.0751",
+  checked: "2026-12-16",
+  scope:
+    "IV patient-controlled analgesia potency relative to morphine 1: hydromorphone 6 (95% CI 4.96–8.43), fentanyl 58, sufentanil 423, remifentanil 13, alfentanil 7, oxycodone 0.9, pethidine 0.12, tramadol 0.08",
+};
+
+sources["lit-quigley2002"] = {
+  id: "lit-quigley2002",
+  title:
+    "Quigley C. Hydromorphone for acute and chronic pain. Cochrane Database Syst Rev 2002;(1):CD003447. PMID 11869661",
+  version: "Cochrane systematic review, 43 trials (since updated, 2013); abstract read 16 Dec 2026",
+  url: "https://doi.org/10.1002/14651858.CD003447",
+  checked: "2026-12-16",
+  scope:
+    "Little difference between hydromorphone and morphine in efficacy, adverse effects or preference; the equianalgesic ratio was not resolved",
+};
+
+sources["lit-eap2002"] = {
+  id: "lit-eap2002",
+  title:
+    "Eap CB, Buclin T, Baumann P. Interindividual variability of the clinical pharmacokinetics of methadone: implications for the treatment of opioid dependence. Clin Pharmacokinet 2002;41(14):1153–1193. PMID 12405865",
+  version: "Review; abstract read 16 Dec 2026",
+  url: "https://doi.org/10.2165/00003088-200241140-00003",
+  checked: "2026-12-16",
+  scope:
+    "Methadone elimination half-life mean about 22 h (range 5–130 h), about 40 h for (R)-methadone; bioavailability about 75% (36–100%); up to 17-fold variation in blood level for a given dose",
+};
