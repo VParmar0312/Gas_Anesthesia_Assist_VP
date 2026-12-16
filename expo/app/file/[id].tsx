@@ -67,7 +67,9 @@ import {
   filingAll,
   holdRun,
   parseRun,
-  releaseRun,
+  clearInterrupted,
+  interruptedFor,
+  interruptRun,
   stallSignal,
   submitHold,
   runParams,
@@ -197,7 +199,7 @@ function FilingSession({
   React.useEffect(
     () => () => {
       const r = runNow.current;
-      if (!handedOff.current && r.mode === "all") releaseRun(r.token);
+      if (!handedOff.current && r.mode === "all") interruptRun(r);
     },
     [],
   );
@@ -207,7 +209,8 @@ function FilingSession({
   }, [focused]);
   // Set once this screen presses Submit; a Submit all that lands on a case already submitted or filed stops there.
   const [tapped, setTapped] = useState(false);
-  const [report, setReport] = useState("");
+  // S-067b: a Submit all that stopped because this screen was re-created says so here.
+  const [report, setReport] = useState(() => interruptedFor(id));
   const [opening, setOpening] = useState(false);
   const openTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Set when this screen saw the list read that filed the case (not when a filed case is merely opened).
@@ -390,6 +393,7 @@ function FilingSession({
   const submit = async () => {
     if (!flow.card || sending.current || !tab.current || !focused || covered)
       return;
+    clearInterrupted();
     const confirmation = confirmationFor(c.caseId, intended, flow.card);
     const script = buildSubmitScript(
       fieldMap,

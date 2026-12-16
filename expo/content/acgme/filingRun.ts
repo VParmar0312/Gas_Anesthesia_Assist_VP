@@ -221,6 +221,7 @@ let live: { token: string; queue: string[]; at: number } | null = null;
 
 export function holdRun(run: FilingRun): void {
   if (run.mode !== "all") return;
+  if (interrupted && interrupted.token !== run.token) interrupted = null;
   if (filingAll(run))
     live = { token: run.token, queue: [...run.batch.queue], at: run.batch.at };
   else if (live?.token === run.token) live = null;
@@ -283,4 +284,45 @@ export function parseRun(
     cancelled: false,
     token,
   };
+}
+
+/**
+ * S-067b (review run 140, F5): the filing screen went away while Submit all was still filing and did not hand the run
+ * to the next case (a store error or reload re-creates the screen, or the resident left). The run ends as before
+ * (releaseRun), and the case it was on remembers why, in memory only, so the re-created screen says so instead of
+ * silently showing one-by-one. Nothing here presses Submit or marks a case filed.
+ */
+let interrupted: {
+  token: string;
+  caseId: string;
+  message: string;
+  at: number;
+} | null = null;
+export const INTERRUPTED_MS = 10 * 60 * 1000;
+
+export function interruptRun(run: FilingRun, now: number = Date.now()): void {
+  if (run.mode !== "all") return;
+  releaseRun(run.token);
+  const caseId = current(run.batch);
+  if (!filingAll(run) || !caseId) return;
+  interrupted = {
+    token: run.token,
+    caseId,
+    message: `Submit all stopped: the filing screen closed or reloaded. ${filedOf(run.batch)}. Check this case's status, then tap Submit.`,
+    at: now,
+  };
+}
+
+/** The interrupted-run line for this case, for ten minutes after it stopped; empty otherwise. */
+export function interruptedFor(
+  caseId: string,
+  now: number = Date.now(),
+): string {
+  if (!interrupted || now - interrupted.at > INTERRUPTED_MS) return "";
+  return interrupted.caseId === caseId ? interrupted.message : "";
+}
+
+/** The resident acted on the case (Submit or Submit all): the line has done its job. */
+export function clearInterrupted(): void {
+  interrupted = null;
 }

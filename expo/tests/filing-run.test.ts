@@ -288,9 +288,18 @@ test("Submit all never hangs: a case needing review, one already filed, or a scr
   assert.equal(stallSignal(stopNow(r.run).run, B, "preparation"), null);
   // submit() returns early when the screen is locked or covered, the card is not ready or the page is not open.
   assert.equal(submitHold({ card: true, page: true, inFront: true }), null);
-  assert.equal(submitHold({ card: true, page: true, inFront: false }), "notInFront");
-  assert.equal(submitHold({ card: false, page: true, inFront: true }), "noCard");
-  assert.equal(submitHold({ card: true, page: false, inFront: true }), "noPage");
+  assert.equal(
+    submitHold({ card: true, page: true, inFront: false }),
+    "notInFront",
+  );
+  assert.equal(
+    submitHold({ card: false, page: true, inFront: true }),
+    "noCard",
+  );
+  assert.equal(
+    submitHold({ card: true, page: false, inFront: true }),
+    "noPage",
+  );
   const held = stepRun(r.run, stallSignal(r.run, B, "notInFront")!);
   assert.match(
     held.effect.type === "report" ? held.effect.message : "",
@@ -308,7 +317,10 @@ test("the next case does not open over a screen the resident opened meanwhile: S
   });
   assert.deepEqual(runParams(away.run), {});
   // The screen checks focus when the timer fires, and only then replaces itself.
-  const src = readFileSync(join(__dirname, "..", "app", "file", "[id].tsx"), "utf8");
+  const src = readFileSync(
+    join(__dirname, "..", "app", "file", "[id].tsx"),
+    "utf8",
+  );
   assert.match(
     src,
     /openTimer\.current = setTimeout\(\(\) => \{\s*openTimer\.current = null;[\s\S]*?if \(!inFront\.current\) \{[\s\S]*?stopNow\(runNow\.current, "you left the filing screen\."\)[\s\S]*?return;\s*\}[\s\S]*?router\.replace\(/,
@@ -326,4 +338,64 @@ test("the ACGME tab opens on the learned case entry form, never off ACGME or on 
   assert.equal(startUrl({ entryPath: "/ads/SignIn" }, start), start);
   assert.equal(startUrl({ entryPath: "ads/x" }, start), start);
   assert.equal(startUrl({ entryPath: "@evil.example/x" }, start), start);
+});
+
+test("S-067b: a Submit all cut off by the screen going away says so on that case, for ten minutes, and never resumes", async () => {
+  const fr = await import("../content/acgme/filingRun");
+  const run = fr.startAll("G-AAAAA", ["G-BBBBB", "G-CCCCC"], "tok-s067b");
+  const step = fr.stepRun(run, {
+    type: "filed",
+    caseId: "G-AAAAA",
+    ready: ["G-BBBBB", "G-CCCCC"],
+  });
+  fr.holdRun(step.run);
+  const t0 = 1_000_000;
+  fr.interruptRun(step.run, t0);
+  // The run itself is over: its parameters no longer start anything.
+  assert.deepEqual(fr.parseRun("G-BBBBB", fr.runParams(step.run)), fr.oneByOne);
+  const line = fr.interruptedFor("G-BBBBB", t0 + 1000);
+  assert.match(
+    line,
+    /^Submit all stopped: the filing screen closed or reloaded\. 1 of 3 filed\./,
+  );
+  assert.equal(
+    fr.interruptedFor("G-CCCCC", t0 + 1000),
+    "",
+    "only the case it was on",
+  );
+  assert.equal(
+    fr.interruptedFor("G-BBBBB", t0 + fr.INTERRUPTED_MS + 1),
+    "",
+    "stale after ten minutes",
+  );
+  // A new Submit all, or a tap on Submit, clears it.
+  fr.holdRun(fr.startAll("G-BBBBB", ["G-CCCCC"], "tok-new"));
+  assert.equal(fr.interruptedFor("G-BBBBB", t0 + 1000), "");
+  fr.releaseRun("tok-new");
+  fr.interruptRun(step.run, t0);
+  fr.clearInterrupted();
+  assert.equal(fr.interruptedFor("G-BBBBB", t0 + 1000), "");
+  // A run that had already stopped, or one by one, leaves no line.
+  fr.interruptRun(
+    {
+      ...(step.run as Extract<typeof step.run, { mode: "all" }>),
+      stopped: "x",
+    },
+    t0,
+  );
+  fr.interruptRun(fr.oneByOne, t0);
+  assert.equal(fr.interruptedFor("G-BBBBB", t0 + 1000), "");
+});
+
+test("S-067b: the filing screen ends an unhanded run with interruptRun and shows the line on mount; Submit clears it", () => {
+  const src = readFileSync(
+    join(__dirname, "..", "app", "file", "[id].tsx"),
+    "utf8",
+  );
+  assert.match(
+    src,
+    /if \(!handedOff\.current && r\.mode === "all"\) interruptRun\(r\);/,
+  );
+  assert.match(src, /useState\(\(\) => interruptedFor\(id\)\)/);
+  assert.match(src, /covered\)\s*return;\s*clearInterrupted\(\);/);
 });
