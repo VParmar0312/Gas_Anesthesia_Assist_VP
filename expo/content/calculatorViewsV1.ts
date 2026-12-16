@@ -149,3 +149,15 @@ export function bloodViewV1(
     sources: ["mm7-ch51", "barash9-ch17"],
   };
 }
+
+/**
+ * V-D52h (D-52, GAS2-C2): the adopted view on pediatric succinylcholine, shown on the v1 Pediatric Drugs tab beside the
+ * v1 weight rule, which D-30 keeps unchanged. Meakin 1989 is the dose-response study; M&M 7e ch 42 gives the textbook
+ * range.
+ */
+export const pediatricSuxView: CalcView = {
+  title: "Succinylcholine by age",
+  body:
+    "Gas follows the dose-response study: about 3 mg/kg IV for neonates and infants and 2 mg/kg for children, because infants need more per kilogram (90% twitch depression at about 0.5–0.6 mg/kg vs 0.35 mg/kg in children) and responses vary widely. M&M 7e ch 42 gives 2–3 mg/kg for infants and 1–1.5 mg/kg for older children. The dose above follows the app's original weight rule.",
+  sources: ["lit-meakin1989", "mm7-ch42"],
+};

@@ -162,3 +162,18 @@ test("V-D52e: the Fluids and Blood tabs render their views", () => {
   assert.match(src, /<TextbookViews views=\{\[fluidsView\]\} \/>/);
   assert.match(src, /bloodViewV1\(bloodCalcs\.ebv, hctInitial, hctMinimum\)/);
 });
+
+test("V-D52h (D-52, GAS2-C2): pediatric succinylcholine view is cited and shown; the v1 weight rule stays (D-30)", async () => {
+  const { pediatricSuxView } = await import("../content/calculatorViewsV1");
+  const { pediatricV1 } = await import("../utils/pediatricV1");
+  assert.match(pediatricSuxView.body, /3 mg\/kg IV for neonates and infants and 2 mg\/kg for children/);
+  assert.match(pediatricSuxView.body, /M&M 7e ch 42/);
+  for (const id of pediatricSuxView.sources) assert.ok(sources[id], id);
+  assert.ok(pediatricSuxView.sources.includes("lit-meakin1989"));
+  // D-30: 1.5 mg/kg, or 2 mg/kg under 2 kg, unchanged.
+  assert.equal(Number(pediatricV1(5, 20).succinylcholine), 30);
+  assert.equal(Number(pediatricV1(0, 1.5).succinylcholine), 3);
+  const screen = readFileSync(join(__dirname, "..", "app", "appstore", "pediatric.tsx"), "utf8");
+  assert.match(screen, /pediatricSuxView\.body/);
+  assert.match(screen, /<CitationPanel ids=\{pediatricSuxView\.sources\} \/>/);
+});

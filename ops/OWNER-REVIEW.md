@@ -675,7 +675,7 @@ D-32: these are reviewed with attendings in the TestFlight build. The full list,
 
 | ID | Raised | Unit | Site says | Source says | Note |
 |---|---|---|---|---|---|
-| GAS2-C2 | 2026-11-30 | Pediatric sizing and doses (v1 screen and 2.0 workspace): succinylcholine | 2 mg/kg when weight < 2 kg, otherwise 1.5 mg/kg (kept, D-30) | Morgan & Mikhail 7e ch 42: infants (1–12 months) 2–3 mg/kg, children and adults 1–1.5 mg/kg | The owner will ask a pediatric anesthesiologist. If nothing is decided the v1 rule stays |
+| GAS2-C2 | 2026-11-30 | Pediatric sizing and doses (v1 screen and 2.0 workspace): succinylcholine | 2 mg/kg when weight < 2 kg, otherwise 1.5 mg/kg (kept, D-30) | Morgan & Mikhail 7e ch 42: infants (1–12 months) 2–3 mg/kg, children and adults 1–1.5 mg/kg | The owner will ask a pediatric anesthesiologist. If nothing is decided the v1 rule stays. Since run 142 (V-D52h, D-52) the v1 Pediatric screen also shows Gas's adopted literature view beside the rule: about 3 mg/kg for neonates and infants, 2 mg/kg for children (Meakin 1989) |
 | GAS2-C4 | 2026-11-30 | Anticoagulation table (all screens), corrected against ASRA 5th edition (D-29, D-31) | `expo/content/anticoagulants.ts` | Kopp et al., Reg Anesth Pain Med 2026;51:1233–1261 | On the owner's review list for an attending; every change is in the ledger's Corrections table |
 
 ## D. Known and deliberate (no action unless the owner wants one)

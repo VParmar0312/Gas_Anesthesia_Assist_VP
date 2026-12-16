@@ -7,6 +7,8 @@ import * as Haptics from 'expo-haptics';
 import { useLegacyStyles, LegacyColors } from '@/components/ui/legacyPalette';
 import { pediatricV1 } from '@/utils/pediatricV1';
 import { VITAL_SIGNS } from '@/content/appstore/pediatricVitals.v1';
+import { pediatricSuxView } from '@/content/calculatorViewsV1';
+import { CitationPanel } from '@/components/ui';
 
 function ResultCard({ label, value, unit, color, wide }: { label: string; value: string; unit?: string; color: string; wide?: boolean }) {
   const { styles } = useLegacyStyles(makeStyles, CONTROLS);
@@ -146,6 +148,13 @@ export default function PediatricSetupScreen() {
             <InfoRow label="Fentanyl" value={`${calculations.fentanyl} mcg IV (2 mcg/kg)`} color={Colors.orange} />
           </View>
 
+          {/* V-D52h (D-52): the adopted view beside the v1 succinylcholine rule, which D-30 keeps. */}
+          <View style={styles.formulaCard}>
+            <Text style={styles.formulaTitle}>{pediatricSuxView.title}</Text>
+            <Text style={styles.viewBody}>{pediatricSuxView.body}</Text>
+          </View>
+          <CitationPanel ids={pediatricSuxView.sources} />
+
           <SectionHeader title="Resuscitation" />
           <View style={styles.infoCard}>
             <InfoRow label="Epinephrine (ACLS)" value={`${calculations.epiACLS} mg IV (0.01 mg/kg, max 1 mg)`} color={Colors.emergency} />
@@ -283,6 +292,7 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     borderWidth: 1, borderColor: Colors.border, marginTop: 8, marginBottom: 8,
   },
   formulaTitle: { ...textRoles.label, color: Colors.textSecondary, marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.5 },
+  viewBody: { ...textRoles.body, color: Colors.textPrimary },
   formulaText: { ...textRoles.secondary, color: Colors.textTertiary, fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace', marginBottom: 4 },
   vitalsAgeLabel: { ...textRoles.cardTitle, color: Colors.accent, marginBottom: 16 },
   vitalsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

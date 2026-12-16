@@ -17,9 +17,9 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Branch | claude/charming-ptolemy-td03z1 → main (fast-forward only) |
 | Last pushed commit | git log -1 origin/claude/charming-ptolemy-td03z1 after fetching the branch |
 | Last reviewed commit | de03ea1 (run 142 stranger review of 630476d, 00d4c03, de03ea1: 0 findings) |
-| Starting checks | 1,626 tests (run 142), 17 mock e2e, export, 17 journeys OK, 0 STOP; eval:results --check 7 same. |
-| Row in hand | V-D52g done (esmolol at intubation, hip epidural strength). |
-| Next step | Stranger review of 28ed54e and the V-D52g commit (last reviewed de03ea1), then V-D52h, V-D52m. 2.x rows are off-limits before the finish line (D-59). |
+| Starting checks | 1,628 tests (run 142), 17 mock e2e, export, 17 journeys OK, 0 STOP; eval:results --check 7 same. |
+| Row in hand | V-D52h done (pediatric succinylcholine view; anticoagulation citation guard). |
+| Next step | Stranger review of 28ed54e, 2ba8029 and the V-D52h commit now (last reviewed de03ea1). Then V-D52m. 2.x rows are off-limits before the finish line (D-59). |
 | Uncommitted intentions | None |
 | Owner items waiting | GAS2-VD52-1 (BMI source host), GAS2-R12-1 (Progress counts unfileable cases), GAS2-K31-1 (four help-page hosts), GAS2-C23-1 (redeploy case-build to gas-dev; now also carries C-23 escalation), GAS2-C23-2 (escalation cost), GAS2-S030-1 (four tool-row choices), GAS2-C06A-1, GAS2-ACGME-1, GAS2-SMTP-1, GAS2-PROD-2, GAS2-34 delete test, GAS_ALLOW_EVAL_TOKEN on gas-dev, written ZDR (D-67), C-19 policy publish, L-07b with a TestFlight build |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |

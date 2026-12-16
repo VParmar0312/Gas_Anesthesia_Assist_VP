@@ -6,7 +6,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { anticoagulants as v1 } from "../content/appstore/drugs.v1";
-import { anticoagulantTable } from "../content/anticoagulants";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { anticoagulantTable, asra5Citation } from "../content/anticoagulants";
 
 const fields = ["holdTime", "restartTime", "notes", "labCheck"] as const;
 const row = (prefix: string) => anticoagulantTable.find((r) => r.name.startsWith(prefix))!;
@@ -67,4 +69,12 @@ test("intervals that the 5th edition sets", () => {
   assert.match(row("Warfarin").holdTime, /5 days, and INR normal/);
   assert.match(row("Warfarin").restartTime, /INR is < 1\.5/);
   assert.match(row("Heparin SQ").notes, /at least 12 hours.*at least 24 hours/);
+});
+
+test("V-D52h (D-52, GAS2-C4): both anticoagulation screens show the ASRA 5th-edition citation the table follows", () => {
+  const v1Screen = readFileSync(join(__dirname, "..", "app", "appstore", "references.tsx"), "utf8");
+  const v2 = readFileSync(join(__dirname, "..", "features", "Anticoagulation.tsx"), "utf8");
+  assert.match(v1Screen, /Source: \$\{asra5Citation\}/);
+  assert.match(v2, /\{asra5Citation\}/);
+  assert.match(asra5Citation, /Kopp et al\., Reg Anesth Pain Med 2026/);
 });

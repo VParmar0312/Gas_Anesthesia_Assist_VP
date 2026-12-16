@@ -3669,3 +3669,14 @@ sources["lit-murdoch2002"] = {
     "Epidural levobupivacaine 0.0625%, 0.125% or 0.25% at 6 mL/h all gave adequate analgesia after hip or knee replacement; 0.25% gave longer analgesia and less morphine use, with motor block similar to 0.125%",
 };
 
+sources["lit-meakin1989"] = {
+  id: "lit-meakin1989",
+  title:
+    "Meakin G, McKiernan EP, Morris P, Baker RD. Dose-response curves for suxamethonium in neonates, infants and children. Br J Anaesth 1989;62(6):655–658. PMID 2751920",
+  version: "Dose-response study; abstract read 16 Dec 2026",
+  url: "https://doi.org/10.1093/bja/62.6.655",
+  checked: "2026-12-16",
+  scope:
+    "ED90 517 mcg/kg in neonates and 608 mcg/kg in infants vs 352 mcg/kg in children, all above adult values; recommends intubating doses of 3 mg/kg for neonates and infants and 2 mg/kg for children",
+};
+
