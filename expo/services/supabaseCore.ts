@@ -4,6 +4,7 @@
  */
 import {
   createClient,
+  processLock,
   FunctionsHttpError,
   SupabaseClient,
 } from "@supabase/supabase-js";
@@ -24,7 +25,19 @@ const safe = (key: string) => key.replace(/[^A-Za-z0-9._-]/g, "_");
 export function chunkedStore(base: KeyValue, size = 1800): KeyValue {
   const count = async (key: string) =>
     Number((await base.getItem(`${safe(key)}.n`)) ?? 0) || 0;
-  return {
+  // C-06a review (run 140): one value is several Keychain calls, so a read that overlaps a write could join chunks of
+  // two sessions. Every get, set and remove of a key waits for the one before it on that key.
+  const queues = new Map<string, Promise<unknown>>();
+  const inTurn = <T>(key: string, op: () => Promise<T>): Promise<T> => {
+    const run = (queues.get(key) ?? Promise.resolve()).then(op, op);
+    const tail = run.catch(() => undefined);
+    queues.set(key, tail);
+    void tail.then(() => {
+      if (queues.get(key) === tail) queues.delete(key);
+    });
+    return run;
+  };
+  const store: KeyValue = {
     async getItem(key) {
       const n = await count(key);
       if (!n) return null;
@@ -53,6 +66,11 @@ export function chunkedStore(base: KeyValue, size = 1800): KeyValue {
       for (let i = 0; i < n; i++) await base.removeItem(`${safe(key)}.${i}`);
       await base.removeItem(`${safe(key)}.n`);
     },
+  };
+  return {
+    getItem: (key) => inTurn(key, () => store.getItem(key)),
+    setItem: (key, value) => inTurn(key, () => store.setItem(key, value)),
+    removeItem: (key) => inTurn(key, () => store.removeItem(key)),
   };
 }
 
@@ -87,8 +105,9 @@ export function makeClient(
       autoRefreshToken: true,
       persistSession: true,
       detectSessionInUrl: false,
-      // C-06a: no `lock`. auth-js 2.107+ coordinates refreshes itself and drops the option in v3
-      // (tests/session-coordination.test.ts holds one refresh for concurrent reads and sign-out during a refresh).
+      // C-06a: kept until the lockless path (auth-js 2.107+, required by v3) is checked on a phone. Without it a read
+      // can return a session older than one another caller already rotated (stranger review, run 140).
+      lock: processLock,
     },
     ...(fetchImpl ? { global: { fetch: fetchImpl } } : {}),
   });

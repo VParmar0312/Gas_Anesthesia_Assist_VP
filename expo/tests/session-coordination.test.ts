@@ -1,12 +1,13 @@
 /**
- * C-06a: the Supabase client runs without the deprecated `lock` option (auth-js 2.107+ coordinates refreshes itself;
- * the option goes away in v3, node_modules/@supabase/auth-js/migrations/lockless-coordination.md). These checks hold
- * what the lock used to give the phone: concurrent reads after an expired session spend one refresh token, the
+ * C-06a: the session checks the deprecated `lock` option must keep passing when it is dropped for v3
+ * (node_modules/@supabase/auth-js/migrations/lockless-coordination.md). Run 140 dropped it; the stranger review found
+ * torn reads on the chunked Keychain store, so the store is now serialised per key and the lock stays until a phone
+ * check. These checks hold: concurrent reads after an expired session spend one refresh token, the
  * rotated session is the one kept, and sign-out during a refresh is not undone. Synthetic tokens only.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { makeClient, KeyValue } from "../services/supabaseCore";
+import { chunkedStore, makeClient, KeyValue } from "../services/supabaseCore";
 
 const URL_ = "https://example-ref.supabase.co";
 const KEY = "sb-example-ref-auth-token";
@@ -60,36 +61,83 @@ function setup(delayMs = 20) {
   return { m, kv, refreshes, fetchImpl };
 }
 
-async function quietly<T>(fn: () => Promise<T>) {
-  const warned: string[] = [];
-  const orig = console.warn;
-  console.warn = (...a: unknown[]) => void warned.push(a.map(String).join(" "));
-  try {
-    return { value: await fn(), warned };
-  } finally {
-    console.warn = orig;
-  }
-}
-
-test("C-06a: the client is built without the deprecated lock and gives no deprecation warning", async () => {
+test("C-06a (review run 140): the client keeps processLock until the lockless path is checked on a phone", () => {
   const { kv, fetchImpl } = setup();
-  const { value: client, warned } = await quietly(async () =>
-    makeClient(
-      { url: URL_, publishableKey: "sb_publishable_test" },
-      kv,
-      fetchImpl,
-    ),
+  const client = makeClient(
+    { url: URL_, publishableKey: "sb_publishable_test" },
+    kv,
+    fetchImpl,
   );
   assert.equal(
-    (client.auth as unknown as { lock?: unknown }).lock ?? null,
-    null,
-  );
-  assert.equal(
-    warned.filter((w) => /lock/i.test(w)).length,
-    0,
-    warned.join("\n"),
+    typeof (client.auth as unknown as { lock?: unknown }).lock,
+    "function",
   );
   client.auth.stopAutoRefresh();
+});
+
+/** A base store whose every call waits 1-8 ms (fixed pseudo-random sequence), like SecureStore over the bridge. */
+function slowBase() {
+  const m = new Map<string, string>();
+  let seed = 7;
+  const tick = () => {
+    seed = (seed * 48271) % 2147483647;
+    return new Promise((r) => setTimeout(r, 1 + (seed % 8)));
+  };
+  const kv: KeyValue = {
+    getItem: async (k) => (await tick(), m.get(k) ?? null),
+    setItem: async (k, v) => void (await tick(), m.set(k, v)),
+    removeItem: async (k) => void (await tick(), m.delete(k)),
+  };
+  return { m, kv };
+}
+
+test("C-06a review: a read that overlaps a write on the chunked store gets one whole value, never chunks of two", async () => {
+  const store = chunkedStore(slowBase().kv, 100);
+  const A = "A".repeat(450);
+  const B = "B".repeat(480);
+  await store.setItem(KEY, A);
+  const reads: Promise<string | null>[] = [];
+  for (let i = 0; i < 30; i++)
+    reads.push(
+      new Promise((r) => setTimeout(r, i)).then(() => store.getItem(KEY)),
+    );
+  const write = new Promise((r) => setTimeout(r, 3)).then(() =>
+    store.setItem(KEY, B),
+  );
+  const got = await Promise.all(reads);
+  await write;
+  assert.ok(
+    got.every((v) => v === A || v === B),
+    got.map((v) => (v === A ? "A" : v === B ? "B" : "torn")).join(" "),
+  );
+  assert.ok(got.includes(B), "later reads see the new value");
+  assert.equal(await store.getItem(KEY), B);
+});
+
+test("C-06a review: concurrent reads through the real client over the slow chunked store spend one refresh and agree", async () => {
+  const { kv: slow } = slowBase();
+  const kv = chunkedStore(slow, 300);
+  const { kv: _unused, ...rest } = setup();
+  void _unused;
+  const now = Math.floor(Date.now() / 1000);
+  await kv.setItem(
+    KEY,
+    JSON.stringify(session("old.access.token", "refresh-1", now - 60)),
+  );
+  const client = makeClient(
+    { url: URL_, publishableKey: "sb_publishable_test" },
+    kv,
+    rest.fetchImpl,
+  );
+  client.auth.stopAutoRefresh();
+  const got = await Promise.all(
+    Array.from({ length: 5 }, () => client.auth.getSession()),
+  );
+  assert.deepEqual(rest.refreshes, ["refresh-1"]);
+  assert.ok(
+    got.every((r) => r.data.session?.access_token === "new.access.token"),
+  );
+  assert.equal(JSON.parse((await kv.getItem(KEY))!).refresh_token, "refresh-2");
 });
 
 test("C-06a: three reads at once after an expired session spend the refresh token once and keep the rotated session", async () => {
