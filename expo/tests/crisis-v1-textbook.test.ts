@@ -101,6 +101,12 @@ test("V-crisis high spinal: v1 matches Gaba 3e Event 91 (ephedrine adopted from 
   // V-D52c: no trial dose found, so Gaba 3e (crisis-specialised) is adopted under D-52.
   assert.match(h, /Ephedrine 5–10 mg IV increments/);
   assert.doesNotMatch(h, /Ephedrine 10–25 mg/);
+  // V-D52s (run 144): read again in Gaba 3e Event 91 — "Administer glycopyrrolate IV, 0.4 mg or atropine IV, 0.4 to
+  // 1 mg". The v1 step sits inside that, so it stays; the AHA 2025 bradycardia algorithm's 1 mg is for ACLS
+  // bradycardia, a different context (the v1 Atropine drug card carries it). Gaba also says the bradycardia "can be
+  // profound and may require treatment with epinephrine IV, 10 to 100 µg" — before arrest, which the v1 step does not
+  // say; that is ledger row V-D52x for an attending, not a change here.
+  assert.match(h, /If cardiac arrest: epinephrine 1 mg IV \(ACLS\)/);
 });
 
 test("V-crisis pulmonary embolism: v1 matches Gaba 3e Event 21 (PEEP and heparin differ)", () => {
