@@ -31,6 +31,9 @@ test("dates of birth and calendar dates; relative days and a year alone are kept
   assert.deepEqual(types("surgery on 7/4/27 and 2027-07-05"), ["DATE", "DATE"]);
   assert.deepEqual(types("seen January 5, 2027 and 12 Feb"), ["DATE", "DATE"]);
   assert.deepEqual(types("POD 3, admitted in 2027"), []);
+  // V-D52u (run 144): the DOB cue has to end its word, or a drug name that starts with it reads as a date of birth.
+  assert.deepEqual(types("dobutamine 5 mcg/kg/min, borne well"), []);
+  assert.deepEqual(types("DOB06/23/1912"), ["DATE"]);
 });
 
 test("ages over 89 only", () => {

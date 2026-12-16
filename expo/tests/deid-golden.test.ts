@@ -82,7 +82,9 @@ test("E-03e inner-capital names (McDonald, O'Brien, DeShawn, McKenzie, D'Angelo)
 // 6 Dec 2026: identifier cues must end their word ("finger" is not FIN): 129 -> 77 on the library text.
 // L-19 (103rd run): 77 -> 82. The 5 new spans are month-year dates in citation lines ("label revised June 2026",
 // "March 2026", "to August 2010"), which Safe Harbor counts as date elements; names and every other kind stay at 77.
-test("E-03b false positives on Gas's own clinical text stay at or below the measured 82, and no new kind", () => {
+// V-D52u (run 144): 82 -> 60. The DOB cue now has to end its word, so the 22 spans that were the word "dobutamine"
+// read as a date of birth are gone; 5 of the 60 left are month-year dates, so the other kinds stand at 55.
+test("E-03b false positives on Gas's own clinical text stay at or below the measured 60, and no new kind", () => {
   let flagged = 0,
     monthYear = 0;
   for (const e of catalog)
@@ -99,9 +101,9 @@ test("E-03b false positives on Gas's own clinical text stay at or below the meas
         )
           monthYear++;
       }
-  assert.ok(flagged <= 82, `library text flagged ${flagged} spans`);
+  assert.ok(flagged <= 60, `library text flagged ${flagged} spans`);
   assert.ok(
-    flagged - monthYear <= 77,
+    flagged - monthYear <= 55,
     `library text flagged ${flagged - monthYear} spans that are not month-year`,
   );
 });
