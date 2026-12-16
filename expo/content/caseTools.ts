@@ -12,7 +12,8 @@ import { caseMeasures, caseToolLinks, prefillFor } from "./caseSizing";
 import type { GasCase } from "./caseWorkspace";
 import { toolDefinitions } from "./tools";
 
-export type ToolReason = "setup" | "procedure" | "risk" | "sizing" | "block";
+export type ToolReason =
+  "setup" | "procedure" | "risk" | "sizing" | "block" | "suggested";
 export interface CaseTool {
   id: string;
   /** Two or three words for the chip; the tool's own title is its accessible name. */
@@ -23,6 +24,8 @@ export interface CaseTool {
   detail?: string;
   /** True when `detail` is the tool's computed result rather than an input. */
   result?: boolean;
+  /** Rank 5: the case builder suggested it (validated against Gas's tool ids); shown as a suggestion. */
+  suggested?: boolean;
   /** What the tool still needs from the resident ("weight", "2 answers"). */
   needs?: string;
   /** A screen that is not a calculator page (the pediatric workspace). */
@@ -229,6 +232,14 @@ export function rankedCaseTools(c: GasCase): CaseTool[] {
     (c.draft.anesthesia.some((a) => USES_LOCAL.test(a)) || planNamesLocal(c))
   )
     add("local-max", "block");
+  // 5. Tools the case builder suggested (spec 05 §5): only Gas's own calculators, and only when no rule above already
+  //    offers them, so a rule-ranked tool never carries the Suggested mark.
+  for (const s of c.suggestedTools ?? []) {
+    if (!toolDefinitions.some((d) => d.id === s.toolId)) continue;
+    const before = out.length;
+    add(s.toolId, "suggested");
+    if (out.length > before) out[out.length - 1].suggested = true;
+  }
   return out;
 }
 

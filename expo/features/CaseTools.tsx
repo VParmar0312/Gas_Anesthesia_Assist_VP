@@ -72,6 +72,7 @@ export function CaseTools({ tools }: { tools: CaseView["tools"] }) {
             label={t.title}
             detail={t.detail}
             needs={t.needs}
+            suggested={t.suggested}
             onPress={() => open(t)}
           />
         ))}

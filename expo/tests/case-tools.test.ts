@@ -498,3 +498,22 @@ test("S-004: a chip opens its tool with the extras the case states (body size ge
   const body = all.find((t) => t.id === "body");
   assert.equal(body?.params.sex, "female");
 });
+
+test("S-004 rank 5: tools the case builder suggests join the row marked Suggested, rules first", async () => {
+  const { rankedCaseTools } = await import("../content/caseTools");
+  const c = mk("0730 Lap chole GA", "45 F, 70 kg, 160 cm");
+  const ruled = rankedCaseTools(c).map((t) => t.id);
+  c.suggestedTools = [
+    { toolId: "ariscat", why: "upper abdominal incision" },
+    { toolId: "not-a-gas-tool", why: "invented" },
+    { toolId: ruled[0], why: "already offered" },
+  ];
+  const row = rankedCaseTools(c);
+  const ariscat = row.find((t) => t.id === "ariscat");
+  assert.ok(ariscat, JSON.stringify(row.map((t) => t.id)));
+  assert.equal(ariscat.suggested, true);
+  assert.equal(ariscat.reason, "suggested");
+  assert.ok(row.findIndex((t) => t.id === "ariscat") >= ruled.length, "after every rule-ranked tool");
+  assert.ok(!row.some((t) => t.id === "not-a-gas-tool"), "only Gas's own tool ids");
+  assert.notEqual(row.find((t) => t.id === ruled[0])?.suggested, true, "a rule-ranked tool keeps no Suggested mark");
+});

@@ -3,6 +3,7 @@ import { Pressable, Text } from "react-native";
 import { useGlove, useTheme } from "../ui";
 import { BookOpen, Calculator, ChevronRight } from "../ui/icons";
 import { metrics, roles } from "../../constants/theme";
+import { provenance } from "./model";
 
 /**
  * A calculator that serves this item or this case (04 §5.4). `detail` is the input Gas already has ("70 kg");
@@ -14,6 +15,7 @@ export function ToolChip({
   needs,
   label,
   opens = "calculator",
+  suggested = false,
   onPress,
 }: {
   name: string;
@@ -23,23 +25,34 @@ export function ToolChip({
   label?: string;
   detail?: string;
   needs?: string;
+  /** S-004 (spec 05 §5, rank 5): a tool the case builder suggested; marked as a suggestion (D-60 FR4: purple only). */
+  suggested?: boolean;
   onPress: () => void;
 }) {
   const t = useTheme();
   const glove = useGlove();
-  const c = roles(t)[needs ? "caution" : "action"];
-  const tail = needs ? `add ${needs}` : detail;
-  const visible = tail ? `${name} · ${tail}` : name;
+  const c = roles(t)[needs ? "caution" : suggested ? "suggested" : "action"];
+  const tail = [
+    needs ? `add ${needs}` : detail,
+    suggested ? provenance.suggested.word : undefined,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  // The spoken label says "Suggested, not yet accepted" once, so its first part leaves the visible word out.
+  const heard = needs ? `add ${needs}` : detail;
   const expanded =
-    label && !tail && label.toLowerCase().startsWith(name.toLowerCase())
+    label && !heard && label.toLowerCase().startsWith(name.toLowerCase())
       ? label
-      : visible;
+      : heard
+        ? `${name} · ${heard}`
+        : name;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={[
         expanded,
         label !== expanded && label !== name ? label : undefined,
+        suggested ? provenance.suggested.spoken : undefined,
         opens === "page" ? "opens page" : "opens calculator",
       ]
         .filter(Boolean)
