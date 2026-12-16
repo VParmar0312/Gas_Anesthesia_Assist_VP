@@ -20,6 +20,21 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 **GAS2-PROD-2: set up gas-prod before any production build (L-27).** `expo/eas.json`'s production profile now points at gas-prod (D-68), but gas-prod has none of Gas's migrations, functions or Anthropic key yet, so a production build would fail sign-in and suggestions. TestFlight testing uses the new `testflight` profile on gas-dev and is not affected. Choices: (a) a session applies the 10 migrations (checking afterwards that `cron.job` holds `gas-purge-delinked-usage`, C-08c) and deploys case-build and delete-account to gas-prod with the saved access token, and you add gas-prod's Anthropic key as an Edge Function secret in the dashboard; (b) you do it all by hand. Recommended: (a), just before the App Store submission. Default if nothing is decided: nothing is done to gas-prod, and only `testflight` builds are made.
 
+## Run 142 • Unattended loop, 16 December 2026 UTC
+
+**GAS2-R12-1: should Progress count a case that cannot be filed yet? (R-2026-12a)** Gas counts every saved case toward
+the minimums and pace, including one still missing a site or an attending, which the ACGME form requires. Capnolog
+changed on 6 Oct 2026 to count a case only once it has both. Choices: (a) count only fileable cases and show "N cases
+need a site or attending" on Progress; (b) keep counting them and add that line; (c) leave as is. Recommended: (a),
+because the number then matches what ACGME will show after filing. Default if nothing is decided: (c), nothing changes.
+
+**GAS2-K31-1: allow four help-page hosts for the calendar-format check (K-31).** K-31 must read each vendor's help
+page on subscription links before `ops/design/CALENDAR.md` can drop its [UNSOURCED] marks. The research environment
+does not allow qgenda.com, amion.com, support.google.com or support.microsoft.com, and a session cannot add hosts
+without your approval. Choices: (a) approve adding those four hosts to "Anesthesia studio research" when a session
+asks (one prompt); (b) paste the four pages' text into a session; (c) leave K-31 open; the parser already handles the
+formats from synthetic fixtures. Recommended: (a). Default: (c).
+
 ## Run 140 • Server route table, review fixes, carotid category • 16 December 2026 UTC
 
 **GAS2-C23-1: redeploy case-build to gas-dev (C-23, W-03e).** The repository's case-build now picks the model from a server route table (a resident can no longer ask for a dearer model) and carries prompt `case-build-2026-12-16a` (a carotid endarterectomy is a major-vessel case). gas-dev still runs the earlier version. The Supabase CLI refuses a deploy from an agent without your confirmation. Choices: (a) say "deploy case-build to gas-dev" in a session, and it runs `supabase functions deploy case-build --project-ref ahcrfvhhxblbvpfqkjov --no-verify-jwt --use-api --yes` with the saved access token; (b) run the same command (without `--use-api --yes`) on the Mac. Recommended: (a). Default if nothing is decided: gas-dev keeps the old function; TestFlight builds still work, on the old prompt.

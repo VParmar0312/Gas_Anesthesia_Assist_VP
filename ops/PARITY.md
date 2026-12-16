@@ -104,7 +104,7 @@ every product reviewed.
 
 ## 8. ACGME's own Case Logs app (system of record)
 
-From its App Store listing [S10]: 1.2 of 5 from 87 ratings. Review themes, in the reviewers' words where short:
+From its App Store listing [S10]: 1.2 of 5 from 87 ratings (88 ratings, still 1.2 and still version 3.2 of 2 Feb 2022, on 16 Dec 2026, R-2026-12). Review themes, in the reviewers' words where short:
 two-factor sign-in adds "10 whole minutes to log in" (9 Apr 2025); "doesn't work with Apple saved passwords", "signs
 you out automatically every time", email verification on each sign-in, no text-message option (9 Apr 2025); the login
 screen jumps out of the text field after v3.2 and the procedure search "has always been unusable" (3 Jan 2026). This is
