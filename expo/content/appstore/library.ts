@@ -23,6 +23,15 @@ export const slug = (s: string) =>
 export const agentKey = (name: string) =>
   slug(name.replace(/\(.*?\)/g, "")).split("-")[0];
 
+/**
+ * V-D52p: "Textbook: " plus the check's own title with only its first letter lowered, so units, acronyms and the app's
+ * name keep their case (the whole-title lowercase showed "ml/kg", "mh" and "gas follows").
+ */
+export function textbookSectionTitle(title: string): string {
+  const head = title.startsWith("Gas ") ? title : title.charAt(0).toLowerCase() + title.slice(1);
+  return `Textbook: ${head}`;
+}
+
 export function drugSections(d: Drug): { quick: Entry["quick"]; learn: Entry["learn"] } {
   const quick = [
     { title: "Dose", body: d.dose },
@@ -36,7 +45,7 @@ export function drugSections(d: Drug): { quick: Entry["quick"]; learn: Entry["le
     ...(d.interactions ? [{ title: "Interactions", body: d.interactions }] : []),
     { title: "Clinical notes", body: d.notes },
     // Phase V: what the textbooks say, beside the v1 text (content/drugChecks.ts).
-    ...(drugCheckFor(d.name)?.textbook.map((t) => ({ title: `Textbook: ${t.title.toLowerCase()}`, body: t.body })) ?? []),
+    ...(drugCheckFor(d.name)?.textbook.map((t) => ({ title: textbookSectionTitle(t.title), body: t.body })) ?? []),
   ];
   return { quick, learn };
 }

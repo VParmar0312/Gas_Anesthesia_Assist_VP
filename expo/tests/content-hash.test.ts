@@ -48,7 +48,9 @@ const EXPECTED: Record<string, string> = {
   // hash to e6e87abe033aeb16 and 02e026d624cf2614 as before); no existing page text changed.
   // V-D52f7 (run 142): the v1 Metoclopramide library entry gained one section ("Gas follows: 10 mg, given slowly");
   // a JSON diff showed only that addition (was 1c1e3481822db362).
-  catalog: "e2e0b4c0048109c4",
+  // V-D52p (run 142): "Textbook: ..." section titles keep their own case (units, acronyms, "Gas") and lose the
+  // internal ids "(V-D52a)" and "(D-52)"; a JSON diff showed only those six titles (was e2e0b4c0048109c4).
+  catalog: "b2730e1b42299263",
   drugs: "e36c7a7933e4a7eb",
   drugDetails: "83ad42c39cfbcd70",
   // L-10a (run 142): the crisis sheet's source list gained "mm7-ch51" (the hemorrhage page's new source); a JSON diff

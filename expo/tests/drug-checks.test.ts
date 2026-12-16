@@ -227,3 +227,37 @@ test("V-D52f7 (D-52): metoclopramide, flumazenil and naloxone show a cited adopt
     {},
   );
 });
+
+test("V-D52p: v1 library textbook titles keep units, acronyms and the app's name", async () => {
+  const { textbookSectionTitle } = await import("../content/appstore/library");
+  assert.equal(textbookSectionTitle("Doses"), "Textbook: doses");
+  assert.equal(
+    textbookSectionTitle(
+      "Gas follows: bolus over 2–3 min, up to about 12 mL/kg",
+    ),
+    "Textbook: Gas follows: bolus over 2–3 min, up to about 12 mL/kg",
+  );
+  assert.equal(
+    textbookSectionTitle("Malignant hyperthermia"),
+    "Textbook: malignant hyperthermia",
+  );
+  const { catalog } = await import("../content/catalog");
+  const titles = catalog
+    .flatMap((e) => (e.learn ?? []).map((l) => l.title))
+    .filter((t) => t.startsWith("Textbook: "));
+  assert.ok(titles.length > 0);
+  assert.ok(
+    !titles.some((t) => /ml\/kg|\bmh\b|gas follows/.test(t)),
+    "no lowercased units, acronyms or app name",
+  );
+});
+
+test("V-D52p: drug-check titles name no internal row or decision ids", () => {
+  for (const c of drugChecks)
+    for (const t of c.textbook)
+      assert.doesNotMatch(
+        t.title,
+        /\b[A-Z]-D?\d{2}[a-z]?\d*\b/,
+        `${c.name}: ${t.title}`,
+      );
+});

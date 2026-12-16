@@ -1168,7 +1168,7 @@ drugChecks.push(
         body: "Barash 9e ch 17: a monoclonal antibody FDA-approved to reverse dabigatran (RE-VERSE AD); SCCM and Neurocritical Care Society guidance recommends idarucizumab for dabigatran and prothrombin complex concentrate for the factor Xa inhibitors; dabigatran can also be removed by dialysis. The chapter gives no dose.",
       },
       {
-        title: "Dose in the trial (V-D52a)",
+        title: "Dose in the trial",
         body: "RE-VERSE AD (Pollack, NEJM 2017; 503 patients with major bleeding or an urgent procedure) gave 5 g IV, the v1 dose (Barash 9e names the trial but gives no dose): median reversal of dabigatran 100% within 4 h, median time to the end of bleeding 2.5 h and to the procedure 1.6 h; thrombosis by 90 days in 6–7%.",
       },
     ],
@@ -1186,7 +1186,7 @@ drugChecks.push(
     sources: [...hem, "lit-crash2-2010", "lit-crash2-2011"],
     textbook: [
       {
-        title: "Trauma regimen (V-D52a)",
+        title: "Trauma regimen",
         body: "CRASH-2 (Lancet 2010; 20,211 bleeding trauma patients): 1 g over 10 min, then 1 g over 8 h, lowered all-cause death (14.5% vs 16.0%). Its timing analysis (Lancet 2011): given within 1 h or at 1–3 h it reduced death from bleeding; after 3 h it seemed to raise it. Barash 9e ch 17 cites CRASH-2 without the regimen. Gas adds the 8 h infusion to the v1 trauma dose.",
       },
       {
@@ -1264,7 +1264,7 @@ drugChecks.push(
         body: "M&M 7e ch 52 says IV calcium salts have no useful role in treating MH; v1 lists MH hyperkalemia as a use, as does the v1 MH crisis card (calcium chloride 10 mg/kg, the MHAUS protocol).",
       },
       {
-        title: "Gas follows (D-52): calcium for MH hyperkalemia",
+        title: "Gas follows: calcium for MH hyperkalemia",
         body: "Kept. Rosenberg's MH review (Orphanet J Rare Dis 2015) says hyperkalemia in MH is treated in the standard way, naming calcium with bicarbonate, glucose and insulin, and hyperventilation; MHAUS and Gaba 3e also list calcium chloride. M&M's view that calcium has no role concerns MH itself, not the hyperkalemia that threatens the heart.",
       },
     ],
@@ -1346,7 +1346,7 @@ drugChecks.push(
     sources: ["mm7-ch16", "barash9-ch22", "lit-leesohn2023"],
     textbook: [
       {
-        title: "Gas follows (D-52): bolus over 2–3 min, up to about 12 mL/kg",
+        title: "Gas follows: bolus over 2–3 min, up to about 12 mL/kg",
         body: "The ASRA regimen, as restated in a 2023 Korean J Anesthesiol review and in Barash 9e Table 22-13: 20% lipid 1.5 mL/kg over 2–3 min, then 0.25 mL/kg/min, raised to 0.5 mL/kg/min if unstable; initial upper limit about 12 mL/kg. v1's 1 min bolus is changed to 2–3 min; its 12 mL/kg maximum is kept (M&M and Gaba give 10 mL/kg).",
       },
       {
