@@ -288,7 +288,7 @@ dose, which had been read from code and was false on the rendered page; fixed an
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1636/1636 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1637/1637 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 17 of 17 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 node ../scripts/surface-budget.js dist   # exit 0, 14 screens: 5 within budget, 9 over, 0 enforced failures; 2 reported with no budget (run 139; /or 18/34/1 with a case, GAS2-S041-1)
@@ -372,6 +372,7 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
 
 ## 6. Lessons learned
 
+- **Run 143:** the cloud runs Linux (case-sensitive); the owner's Mac and EAS do not. Two files in one folder whose names differ only in case pass every check here and break the Mac build.  (L-32) now guards it.  is not in : run  after touching the helper or .
 - **Run 143:** the research environment now reaches dailymed.nlm.nih.gov (SPL XML by setid: `/dailymed/services/v2/spls.json?drug_name=` then `/spls/{setid}.xml`), accessdata.fda.gov, ginasthma.org and who.int. ahajournals.org and cpr.heart.org still answer 403; the AHA 2025 algorithm sheets are in Drive (find them by name with the Drive search, then download by ID). A label read is the fastest way to settle a dose dispute.
 - **Run 143:** every new "Gas follows" body must name a textbook (test) and every cite line stays under 90 characters; give long source titles a `short` name in `content/sources.ts`.
 - **Run 142:** never say a page shows a value because the code would render it: open the section on the web export

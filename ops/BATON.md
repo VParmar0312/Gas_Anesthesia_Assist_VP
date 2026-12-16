@@ -17,7 +17,7 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Branch | claude/gallant-turing-am44sl → main (fast-forward only) |
 | Last pushed commit | git log -1 origin/claude/gallant-turing-am44sl after fetching the branch (L-27a TestFlight helper fix after run 143) |
 | Last reviewed commit | 3eb1898 (run 143 read it at pickup); 9a632e6 and the records commit are run 143's own and still want a fresh read |
-| Starting checks | 1,636 tests (run 143); export OK; contrast and a11y audits 0 failures on the drug screens. 17 of 17 mock e2e; journeys not rerun (no flow changed). |
+| Starting checks | 1,637 tests (run 143, after L-32); export OK; contrast and a11y audits 0 failures on the drug screens. 17 of 17 mock e2e; journeys not rerun (no flow changed). |
 | Row in hand | None. V-D52f, f1, f3 and j in progress (remaining items in each row's notes); V-D52s, t, u todo. |
 | Next step | In the research environment: V-D52u (read the DailyMed label for each of the 44 drugs still "Checked against" and add doseSources or a Corrections row), then V-D52t and V-D52s. V-D52j waits on GAS2-VD52-2. 2.x rows stay off-limits (D-59). |
 | Uncommitted intentions | None |
