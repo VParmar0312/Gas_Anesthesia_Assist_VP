@@ -266,7 +266,9 @@ not on the network list), R-2026-12a (GAS2-R12-1), R-2026-12b (GAS2-ACGME-1). Ne
 no v1 number changed; `expo/content/calculatorViewsV1.ts`), V-D52f split into f1-f9 with f2's sugammadex dose corrected
 (Barash 9e ch 21, two Cochrane reviews). Blocked on sources this environment cannot read: V-D52n (WHO BMI table,
 GAS2-VD52-1), V-D52f4 and f9 (product labels, GINA). Later: V-D52f7 and V-D52p done, V-D52f8 in progress (ketamine and
-gabapentin views done; ketorolac and acetaminophen need labels), V-D52q added. Lesson: PubMed abstracts rarely carry label maximums or guideline
+gabapentin views done; ketorolac and acetaminophen need labels), V-D52q done; V-D52f1 and f3 in progress (views done; the
+not-verified lists, an epinephrine-bolus source and the AHA text remain). Lesson: 2.0 drug-N pages show the v1 dose but
+not the v1 notes field, so a 'Gas follows' note may point at 'this page' only for values the page renders. Lesson: PubMed abstracts rarely carry label maximums or guideline
 dose tables; check for an abstract before planning a ruling on it. See RUNLOG for the rest.
 
 ## 3. Starting checks (expected 2026-12-16, end of run 141)

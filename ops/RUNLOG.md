@@ -25,6 +25,12 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
   same 281-trial result; 'v1' in ten user-facing check notes became row V-D52q. Audits on eight changed drug pages:
   axe 0, small targets 0, contrast 16/16 pass (min 5.56; Quick view only, the notes sit in In-depth and reuse its
   styles). Tests 1,617 -> 1,622.
+- V-D52q 630476d ('v1' in ten drug notes became 'this page' or 'the app's earlier'), V-D52f1 00d4c03 (meperidine 25 mg
+  for shivering, Kranke 2002; ketamine 4-6 mg/kg IM, Green 2009; midazolam premedication, Barash), V-D52f3 de03ea1
+  (epinephrine IM per WAO 2020 full text; norepinephrine 6 mcg boluses, Onwochei 2017; vasopressin in arrest, two
+  meta-analyses). No v1 value changed. Stranger review of the three: 0 findings; every 'this page' reference checked
+  against the rendered page (one vasopressin sentence that pointed at text drug-14 does not show was caught before its
+  commit). Audits on eight drug pages: axe 0, contrast 16/16 pass (min 5.43). Tests 1,622 -> 1,625.
 
 ### Run 141 • 16 December 2026 UTC • Claude
 - K-35b c3c13a8, P-09 db9320c, S-010 (Account guard), P-09f, L-10/L-07 999ba9b, J-NEURAXIAL 28ce02f, S-030a/b 4ccf2cb,
