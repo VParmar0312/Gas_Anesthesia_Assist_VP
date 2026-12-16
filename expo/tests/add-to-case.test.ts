@@ -72,7 +72,9 @@ test("S-054: nothing is added without a tap: no function adds Library items on i
 test("S-054: library, drug and tool pages carry the contextual Add to case button", () => {
   assert.match(read("app", "library", "[id].tsx"), /<AddToCase entry=\{entry\} \/>/);
   assert.match(read("features", "DrugDetail.tsx"), /<AddToCase entry=\{\{ id, title: drug\.name, kind: "drug" \}\} \/>/);
-  assert.match(read("app", "tool", "[id].tsx"), /<AddToCase entry=\{\{ id: tool\.id, title: tool\.title, kind: "tool" \}\} \/>/);
+  // S-004 (run 144): the tool page's form moved into features/ToolPanel.tsx (shared with the case page's sheet).
+  assert.match(read("features", "ToolPanel.tsx"), /<AddToCase entry=\{\{ id: tool\.id, title: tool\.title, kind: "tool" \}\} \/>/);
+  assert.match(read("app", "tool", "[id].tsx"), /<ToolPanel\b/);
   const button = read("features", "case", "AddToCase.tsx");
   assert.match(button, /if \(!loaded \|\| error \|\| !c\) return null;/, "shown only while a case is open");
   const sections = read("features", "CaseSections.tsx");

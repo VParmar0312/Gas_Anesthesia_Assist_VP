@@ -26,6 +26,7 @@ export function CaseEditorSheet({
   onCancel,
   dirty,
   busy = false,
+  closeLabel = "Cancel",
 }: PropsWithChildren<{
   title: string;
   actions?: React.ReactNode;
@@ -33,6 +34,8 @@ export function CaseEditorSheet({
   onCancel: () => void;
   dirty: boolean;
   busy?: boolean;
+  /** S-004: a sheet that holds no draft (a calculator opened from a case) closes with "Close". */
+  closeLabel?: string;
 }>) {
   const theme = useTheme();
   const glove = useGlove();
@@ -83,7 +86,7 @@ export function CaseEditorSheet({
         }}
       >
         <Button
-          title={confirm ? "Keep editing" : "Cancel"}
+          title={confirm ? "Keep editing" : closeLabel}
           subtle
           disabled={busy}
           onPress={cancel}

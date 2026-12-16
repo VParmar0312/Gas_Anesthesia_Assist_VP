@@ -1,23 +1,10 @@
-import React, { useState } from "react";
+import React from "react";
 import { useLocalSearchParams } from "expo-router";
-import { toolDefinitions, calculateTool } from "../../content/tools";
+import { toolDefinitions } from "../../content/tools";
 import { choicesFromParams, prefillFromParams } from "../../content/caseSizing";
-import {
-  Screen,
-  Txt,
-  Field,
-  Choice,
-  Check,
-  Button,
-  Notice,
-  Result,
-  CitationPanel,
-  Accordion,
-} from "../../components/ui";
-import { AddToCase } from "../../features/case/AddToCase";
+import { Screen, Txt } from "../../components/ui";
 import { FavoriteIcon } from "../../features/FavoriteIcon";
-/** "Yes"/"No" read in a sentence; a class ("III") keeps its case. */
-const spoken = (v: string) => (/^(yes|no)$/i.test(v) ? v.toLowerCase() : v);
+import { ToolPanel } from "../../features/ToolPanel";
 
 export default function Tool() {
   const params = useLocalSearchParams<{ id: string }>();
@@ -26,44 +13,12 @@ export default function Tool() {
   const prefill = tool ? prefillFromParams(tool, params) : {};
   // E-17: and a risk score's yes/no answers that the case states; the rest stay unanswered.
   const answered = tool ? choicesFromParams(tool, params) : {};
-  return (
-    <ToolContent
-      key={params.id}
-      id={params.id}
-      prefill={prefill}
-      answered={answered}
-    />
-  );
-}
-function ToolContent({
-  id,
-  prefill,
-  answered,
-}: {
-  id: string;
-  prefill: Record<string, string>;
-  answered: Record<string, string>;
-}) {
-  const tool = toolDefinitions.find((t) => t.id === id);
-  const [values, setValues] = useState<Record<string, string>>(() => ({
-      ...prefill,
-      ...answered,
-    })),
-    [confirmed, setConfirmed] = useState(false),
-    [error, setError] = useState(""),
-    [results, setResults] = useState<{ label: string; value: string }[]>([]);
   if (!tool)
     return (
       <Screen title="Tool unavailable" back>
         <Txt>Check the link or search the library.</Txt>
       </Screen>
     );
-  const change = (key: string, value: string) => {
-    setValues((v) => ({ ...v, [key]: value }));
-    setResults([]);
-    setError("");
-    setConfirmed(false);
-  };
   return (
     <Screen
       title={tool.title}
@@ -71,94 +26,12 @@ function ToolContent({
       // S-055, S-008: a saved tool shows in Today's favorites strip and Library's Favorites; the star sits in the header.
       actions={<FavoriteIcon id={tool.id} />}
     >
-      <Notice>{tool.scope}</Notice>
-      {Object.keys(prefill).length ? (
-        <Notice>
-          {`From the case: ${tool.fields
-            .filter((f) => prefill[f.id])
-            .map((f) => `${f.label.toLowerCase()} ${prefill[f.id]} ${f.unit}`)
-            .join(", ")}. Check against the chart before you calculate.`}
-        </Notice>
-      ) : null}
-      {Object.keys(answered).length ? (
-        <Notice>
-          {`From the case: ${tool.choices
-            ?.filter((c) => answered[c.id])
-            .map((c) => `${c.label}: ${spoken(answered[c.id])}`)
-            .join(
-              "; ",
-            )}. Check each against the chart and answer the rest before you calculate.`}
-        </Notice>
-      ) : null}
-      {tool.choices?.map((c) => (
-        <Choice
-          key={c.id}
-          label={c.label}
-          value={values[c.id] ?? c.initial ?? ""}
-          onChange={(v) => change(c.id, v)}
-          options={c.values}
-        />
-      ))}
-      {tool.fields.map((f) => (
-        <Field
-          key={f.id}
-          label={f.label}
-          unit={
-            f.unitFrom?.(values) ??
-            (f.id === "amount" || tool.id === "units"
-              ? (values.direction?.split(" → ")[0] ?? f.unit)
-              : f.unit)
-          }
-          keyboard="decimal-pad"
-          value={values[f.id] ?? ""}
-          onChange={(v) => change(f.id, v)}
-        />
-      ))}
-      {tool.confirm && (
-        <Check
-          label={tool.confirm}
-          checked={confirmed}
-          onPress={() => {
-            setConfirmed(!confirmed);
-            setResults([]);
-          }}
-        />
-      )}
-      <Button
-        title="Calculate"
-        onPress={() => {
-          try {
-            setResults(calculateTool(tool, values, confirmed));
-            setError("");
-          } catch (e) {
-            setResults([]);
-            setError((e as Error).message);
-          }
-        }}
+      <ToolPanel
+        key={params.id}
+        id={params.id}
+        prefill={prefill}
+        answered={answered}
       />
-      <Button
-        title="Reset inputs"
-        subtle
-        onPress={() => {
-          setValues({});
-          setResults([]);
-          setError("");
-          setConfirmed(false);
-        }}
-      />
-      {error && <Notice error>{error}</Notice>}
-      {results.map((r) => (
-        <Result key={r.label} {...r} />
-      ))}
-      <Accordion title="Formula & assumptions">
-        <Txt>{tool.formula}</Txt>
-        <Txt muted>
-          Displayed results are rounded for readability. Verify precision for
-          the intended use.
-        </Txt>
-      </Accordion>
-      <AddToCase entry={{ id: tool.id, title: tool.title, kind: "tool" }} />
-      <CitationPanel ids={tool.sources} />
     </Screen>
   );
 }

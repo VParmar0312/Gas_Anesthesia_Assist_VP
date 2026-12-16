@@ -4,7 +4,7 @@
  * so it stays one line. A chip shows the tool's result only when the case supplies every input (content/caseTools.ts
  * chipResult); otherwise the value it fills or the answer it lacks.
  */
-import React from "react";
+import React, { useState } from "react";
 import { ScrollView } from "react-native";
 import { useRouter } from "expo-router";
 import { Button } from "../components/ui";
@@ -14,12 +14,24 @@ import type { CaseTool } from "../content/caseTools";
 import type { CaseView } from "./case/caseView";
 import { toolDefinitions } from "../content/tools";
 import { entryRoute } from "./Discovery";
+import { CaseEditorSheet } from "./CaseEditorSheet";
+import { ToolPanel } from "./ToolPanel";
+import { choicesFromParams, prefillFromParams } from "../content/caseSizing";
+
+/** S-004 (spec 05 §5): a calculator opens in place on the case page; a workspace or a reading page still navigates. */
+export const opensInPlace = (t: Pick<CaseTool, "id" | "pathname">) =>
+  !t.pathname && toolDefinitions.some((d) => d.id === t.id);
 
 export function CaseTools({ tools }: { tools: CaseView["tools"] }) {
   const router = useRouter();
+  const [inPlace, setInPlace] = useState<CaseTool | null>(null);
   const { row, more } = tools;
   if (!row.length) return null;
   const open = (t: CaseTool) => {
+    if (opensInPlace(t)) {
+      setInPlace(t);
+      return;
+    }
     const entry = catalog.find((e) => e.id === t.id);
     if (t.pathname)
       router.push({ pathname: t.pathname as never, params: t.params });
@@ -30,28 +42,45 @@ export function CaseTools({ tools }: { tools: CaseView["tools"] }) {
       });
     else router.push(entryRoute(entry));
   };
+  const def = inPlace && toolDefinitions.find((d) => d.id === inPlace.id);
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      accessibilityLabel="Tools for this case"
-      contentContainerStyle={{ gap: 8, alignItems: "center" }}
-    >
-      {row.map((t) => (
-        <ToolChip
-          key={t.id}
-          name={t.name}
-          label={t.title}
-          detail={t.detail}
-          needs={t.needs}
-          onPress={() => open(t)}
+    <>
+      {inPlace && def ? (
+        <CaseEditorSheet
+          title={def.title}
+          dirty={false}
+          closeLabel="Close"
+          onCancel={() => setInPlace(null)}
+        >
+          <ToolPanel
+            id={def.id}
+            prefill={prefillFromParams(def, inPlace.params)}
+            answered={choicesFromParams(def, inPlace.params)}
+          />
+        </CaseEditorSheet>
+      ) : null}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        accessibilityLabel="Tools for this case"
+        contentContainerStyle={{ gap: 8, alignItems: "center" }}
+      >
+        {row.map((t) => (
+          <ToolChip
+            key={t.id}
+            name={t.name}
+            label={t.title}
+            detail={t.detail}
+            needs={t.needs}
+            onPress={() => open(t)}
+          />
+        ))}
+        <Button
+          subtle
+          title={more ? `All tools (${more} more)` : "All tools"}
+          onPress={() => router.push("/(tabs)/or/tools")}
         />
-      ))}
-      <Button
-        subtle
-        title={more ? `All tools (${more} more)` : "All tools"}
-        onPress={() => router.push("/(tabs)/or/tools")}
-      />
-    </ScrollView>
+      </ScrollView>
+    </>
   );
 }
