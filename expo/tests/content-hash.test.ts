@@ -87,7 +87,12 @@ const EXPECTED: Record<string, string> = {
   // catalog page showed those two pages and nothing else, with none added or removed (was efeca667ae699ebc, which
   // followed the antiemetic unit's Promethazine section, itself from 30534499f51b3b07). Ketamine, midazolam and the
   // three volatiles have refurbished twins, so their checks render outside this hash.
-  catalog: "f21ae8f9cd6e97ae",
+  // V-D52u (run 144, vasoactives): the rx-dobutamine, rx-hydralazine, rx-metoprolol-iv, rx-milrinone and
+  // rx-nitroglycerin pages carry corrected contraindication, dose or pediatric-dose fields from their FDA labels; a
+  // JSON diff of every catalog page showed those five and nothing else, 664 pages before and after, none added or
+  // removed (was f21ae8f9cd6e97ae). Epinephrine and vasopressin have refurbished twins, so their corrections render
+  // on the drug screens, outside this hash.
+  catalog: "ded59be51e7b6d6e",
   drugs: "e36c7a7933e4a7eb",
   drugDetails: "83ad42c39cfbcd70",
   // L-10a (run 142): the crisis sheet's source list gained "mm7-ch51" (the hemorrhage page's new source); a JSON diff

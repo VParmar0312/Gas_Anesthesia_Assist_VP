@@ -649,7 +649,7 @@ drugChecks.push(
   {
     name: "Epinephrine",
     checkedOn: ON,
-    sources: [...vaso, "lit-cardona2020", "lit-holden2018", "aha2025-acls"],
+    sources: [...vaso, "lit-cardona2020", "lit-holden2018", "aha2025-acls", "label-epinephrine"],
     textbook: [
       {
         title: "Doses",
@@ -663,12 +663,18 @@ drugChecks.push(
         title: "Gas follows: anaphylaxis IM 0.01 mg/kg, up to 0.5 mg",
         body: "World Allergy Organization guidance (Cardona 2020): 0.01 mg/kg of 1 mg/mL (1:1000) epinephrine IM into the anterolateral thigh, up to 0.5 mg, repeated every 5–15 min if symptoms persist; simplified, 0.01 mg/kg under 10 kg, 0.15 mg at 1–5 years, 0.3 mg at 6–12 years and 0.5 mg for teenagers and adults. This page's 0.3–0.5 mg IM fits older children and adults. IV boluses can cause fatal arrhythmias; the guidance reserves IV epinephrine for monitored patients and experienced staff, preferably as an infusion, which is the anesthetized patient's case (M&M 7e ch 14: 100–500 mcg IV for major anaphylaxis). No source read gives a dose for the 10–20 mcg vasopressor bolus, so it stays as this page has it: the AHA 2025 Part 9 text says push-dose epinephrine is used for peri-arrest hypotension and gives no dose, while warning that it needs careful attention to correct dosing because medication errors and adverse hemodynamic effects have been reported; bolus-dose vasopressors have no outcome data over infusions, and preparation errors are their main risk (Holden 2018).",
       },
+      {
+        title: "Gas follows: under 30 kg the IM dose stops at 0.3 mg",
+        body: "The label gives 0.3–0.5 mg intramuscularly or subcutaneously into the anterolateral thigh for anaphylaxis in adults and children of 30 kg or more, repeated every 5–10 min, with no more than 0.5 mg in any one injection, and 0.01 mg/kg up to 0.3 mg below 30 kg; the deltoid is not recommended. This page carried 0.01 mg/kg with a 0.5 mg cap for every child, which is the adult ceiling, and the label and the World Allergy Organization (Cardona 2020) agree on 0.3 mg for the small child. For the low blood pressure of septic shock the label infuses 0.05–2 mcg/kg/min, adjusted every 10–15 min in steps of 0.05–0.2, from 1 mg diluted in 1,000 mL of 5% dextrose, and asks that saline alone not be the diluent; its ceiling is far above this page's 0.3 mcg/kg/min and M&M 7e ch 14's 2–20 mcg/min.",
+      },
     ],
-    corrections: {},
-    notVerified: [
-      "Vasopressor bolus 10–20 mcg",
-      "IM anaphylaxis 0.3–0.5 mg and pediatric doses (guideline doses, not in these chapters)",
-    ],
+    // D-86 (V-D52u): the label caps the weight-based IM dose at 0.3 mg under 30 kg, not at the adult 0.5 mg.
+    corrections: {
+      pediatricDose:
+        "ACLS: 0.01 mg/kg IV; Anaphylaxis: 0.01 mg/kg IM up to 0.3 mg under 30 kg, then 0.3–0.5 mg IM, no more than 0.5 mg per injection",
+    },
+    doseSources: ["label-epinephrine", "mm7-ch14", "lit-cardona2020"],
+    notVerified: ["Vasopressor bolus 10–20 mcg"],
   },
   {
     name: "Phenylephrine",
@@ -723,7 +729,14 @@ drugChecks.push(
   {
     name: "Vasopressin",
     checkedOn: ON,
-    sources: [...vaso, "barash9-ch39", "lit-mentzelopoulos2012", "lit-holmberg2022", "aha2025-acls"],
+    sources: [
+      ...vaso,
+      "barash9-ch39",
+      "lit-mentzelopoulos2012",
+      "lit-holmberg2022",
+      "aha2025-acls",
+      "label-vasostrict",
+    ],
     textbook: [
       {
         title: "Use",
@@ -737,16 +750,23 @@ drugChecks.push(
         title: "Gas follows: in cardiac arrest, no overall gain over epinephrine",
         body: "The AHA 2025 adult cardiac arrest algorithm lists epinephrine 1 mg every 3–5 min and no vasopressin, and the Part 9 text says that although vasopressin improves return of circulation against placebo, no vasopressin regimen, alone or with epinephrine, improved survival over epinephrine alone. In 6 trials with 4,475 adults (Mentzelopoulos 2012) a vasopressin regimen did not improve sustained return of circulation, long-term survival or neurological outcome over epinephrine alone; a benefit appeared only in asystole subgroups. In 3 trials of in-hospital arrest (869 patients; Holmberg 2022), vasopressin with glucocorticoids raised return of circulation (odds ratio 2.09, moderate certainty), while survival and neurological outcome stayed uncertain. Barash 9e ch 13 still places vasopressin in the arrest algorithm, an older version.",
       },
+      {
+        title: "Gas follows: the label runs to 0.07 units/min in septic shock",
+        body: "Vasostrict doses by indication: 0.01–0.07 units/min for septic shock and 0.03–0.1 units/min after cardiotomy, each started at the bottom of its range, titrated up by 0.005 units/min every 10–15 min to the blood pressure target and tapered by 0.005 units/min an hour once the target has held for 8 hours without catecholamines; it is diluted to 0.1 or 1 unit/mL, and data above 0.1 and 0.07 units/min are limited. The ceiling of 0.04 units/min this page carried sits below both, as does Barash 9e ch 39's 0.01–0.05 units/min after bypass. The label gives no bolus at all and no pediatric dose: safety and effectiveness in children with vasodilatory shock are not established. Its only contraindication is allergy to vasopressin or, in the 10 mL multiple-dose vial, to chlorobutanol.",
+      },
     ],
     // D-86 (V-D52f3): v1's ACLS note read as if 40 units were in use; the AHA 2025 arrest algorithm lists epinephrine only.
+    // D-86 (V-D52u): the label's infusion ranges reach above the ceiling this page carried, and it has no pediatric dose.
     corrections: {
+      dose:
+        "Infusion: 0.01–0.07 units/min (septic shock), 0.03–0.1 units/min (after cardiotomy); the 1–4 unit bolus is not in the label",
+      pediatricDose:
+        "Not established in children with vasodilatory shock (label); the 0.0003–0.002 units/kg/min this page carried is off-label",
       notes:
         "No tachycardia. Effective in catecholamine-resistant shock (ACE inhibitor or ARB hypotension, vasoplegia). Adjunct in septic shock. Cardiac arrest: not on the AHA 2025 algorithm (epinephrine 1 mg every 3–5 min is the vasopressor); 40 units added no overall benefit in trials.",
     },
-    notVerified: [
-      "Bolus 1–4 units",
-      "Pediatric infusion",
-    ],
+    doseSources: ["label-vasostrict", "barash9-ch13", "barash9-ch39"],
+    notVerified: ["Bolus 1–4 units (no source read gives one)"],
   },
   {
     name: "Norepinephrine",
@@ -777,23 +797,29 @@ drugChecks.push(
   {
     name: "Dobutamine",
     checkedOn: ON,
-    sources: vaso,
+    sources: [...vaso, "label-dobutamine"],
     textbook: [
       {
         title: "Doses and effects",
         body: "M&M 7e ch 14: infusion 2–20 mcg/kg/min. β1 > β2: raises contractility and cardiac output; β2 vasodilation usually stops much rise in blood pressure; lowers LV filling pressure and raises coronary flow; raises myocardial oxygen use, so not for routine use in coming off bypass without a specific reason.",
       },
+      {
+        title: "Gas follows: rapid atrial fibrillation is a caution, not a bar",
+        body: "The label contraindicates dobutamine in idiopathic hypertrophic subaortic stenosis and in hypersensitivity to it or any component — the premixed bag carries sodium metabisulfite, which can set off asthma or anaphylaxis — and in nothing else. Atrial fibrillation and hypovolemia, which this page listed as contraindications, are precautions there: because dobutamine slightly speeds atrioventricular conduction, a digitalis preparation should be given first in atrial fibrillation, and hypovolemia should be corrected with volume expanders before the infusion starts. The label's rates run wider than M&M 7e ch 14's 2–20 mcg/kg/min, from 0.5–1 mcg/kg/min at the start to 40 rarely, and its plasma half-life is 2 minutes. It gives no pediatric rate: the drug works at every age but is less effective than dopamine in premature neonates, and the premixed bag may carry too much fluid for a child under 30 kg.",
+      },
     ],
-    corrections: {},
-    notVerified: [
-      "Contraindications (HOCM, rapid atrial fibrillation)",
-      "Pediatric range",
-    ],
+    // D-86 (V-D52u): the label's only contraindications are idiopathic hypertrophic subaortic stenosis and hypersensitivity.
+    corrections: {
+      contraindications:
+        "Idiopathic hypertrophic subaortic stenosis (HOCM); hypersensitivity, including to the sulfite in premixed bags. Cautions: correct hypovolemia first; in atrial fibrillation give digitalis before it (dobutamine speeds AV conduction)",
+    },
+    doseSources: ["label-dobutamine", "mm7-ch14"],
+    notVerified: ["Pediatric range (the label gives none)"],
   },
   {
     name: "Milrinone",
     checkedOn: ON,
-    sources: [...vaso, "mm7-ch22", "barash9-ch39"],
+    sources: [...vaso, "mm7-ch22", "barash9-ch39", "label-milrinone"],
     textbook: [
       {
         title: "Doses",
@@ -803,9 +829,20 @@ drugChecks.push(
         title: "Effects",
         body: "Phosphodiesterase III inhibitor: more cAMP, so stronger contraction with arterial and venous dilation; with a β1 agonist the inotropic effects are at least additive; used first in patients with poor ventricular function before separation from bypass; added when one catecholamine is not enough (M&M 7e ch 14 and ch 22; Barash ch 13). Little rise in myocardial oxygen use compared with other inotropes (M&M ch 22).",
       },
+      {
+        title: "Gas follows: allergy is the only contraindication in the label",
+        body: "The label contraindicates milrinone in hypersensitivity alone. The severe aortic or pulmonic stenosis this page listed is a precaution there: milrinone must not stand in for surgical relief of the obstruction, and like other inotropes it can worsen outflow obstruction in hypertrophic subaortic stenosis. It also shortens atrioventricular conduction slightly, so atrial flutter or fibrillation should be rate-controlled with digitalis first. Its terminal elimination half-life is 2.3 hours, which confirms the 2–3 hours this page gives, and severe renal impairment lengthens it: the label tabulates reduced rates from 0.20 mcg/kg/min at a creatinine clearance of 5 mL/min to 0.43 at 50. Safety and effectiveness in children are not established, so the pediatric rate this page carried is off-label. On the adult dose the label and Barash 9e ch 13 agree: 50 mcg/kg over 10 minutes, then 0.375–0.75 mcg/kg/min.",
+      },
     ],
-    corrections: {},
-    notVerified: ["Half-life 2–3 h and renal clearance", "Pediatric range"],
+    // D-86 (V-D52u): the label lists hypersensitivity alone, and gives no pediatric dose.
+    corrections: {
+      contraindications:
+        "Hypersensitivity (the label's only one). Cautions: hypotension; severe obstructive aortic or pulmonic valvular disease, where milrinone must not replace surgery; hypertrophic subaortic stenosis; atrial flutter or fibrillation not rate-controlled",
+      pediatricDose:
+        "Not established in children (label); the 0.25–0.75 mcg/kg/min used after pediatric cardiac surgery, with or without a load, is off-label",
+    },
+    doseSources: ["label-milrinone", "barash9-ch13", "barash9-ch39"],
+    notVerified: [],
   },
 );
 
@@ -864,19 +901,29 @@ drugChecks.push(
   {
     name: "Hydralazine",
     checkedOn: ON,
-    sources: htn,
+    sources: [...htn, "label-hydralazine-inj"],
     textbook: [
       {
         title: "Doses and effects",
         body: "M&M 7e ch 15: 5–20 mg IV; onset within 15 min, effect usually 2–4 h; the slow onset and long action make it less attractive than other agents perioperatively; used for pregnancy-induced hypertension. Arteriolar dilator: reflex rises in heart rate, contractility and output can harm patients with coronary disease (a β-blocker blunts them) but help those with heart failure; cerebral vasodilator that can raise intracranial pressure; renal flow kept or raised (M&M).",
       },
+      {
+        title: "Gas follows: the label's usual dose starts where this page's ends",
+        body: "The label calls 20–40 mg, repeated as necessary, the usual parenteral dose, and reserves the injection for severe hypertension when hydralazine cannot be given by mouth, moving the patient to tablets as soon as possible. M&M 7e ch 15 gives 5–20 mg IV, which is the perioperative habit, so read the 40 mg this page called an acute maximum as the top of the label's usual single dose rather than a ceiling, and start low under anesthesia. The label's contraindications are hypersensitivity, coronary artery disease and mitral valvular rheumatic heart disease, confirming two of the three this page lists; aortic dissection is not among them, and no source read gives the digoxin interaction. For children it gives 1.7–3.5 mg/kg daily in four to six divided doses, about 0.3–0.9 mg/kg a dose, while saying controlled trials have not established pediatric safety.",
+      },
     ],
-    corrections: {},
+    // D-86 (V-D52u): the label's usual parenteral dose is 20-40 mg repeated, so 40 mg is not an acute maximum; its
+    // pediatric dose is a daily divided dose well above the per-dose figure this page carried.
+    corrections: {
+      dose:
+        "5–20 mg IV every 20 min (M&M 7e ch 15); the label's usual parenteral dose is higher, 20–40 mg repeated as necessary, so 40 mg is not an acute ceiling",
+      pediatricDose:
+        "1.7–3.5 mg/kg daily in four to six divided doses, about 0.3–0.9 mg/kg a dose (label; pediatric safety not established in controlled trials)",
+    },
+    doseSources: ["label-hydralazine-inj", "mm7-ch15"],
     notVerified: [
-      "Maximum 40 mg acutely",
-      "Rheumatic mitral disease and aortic dissection as contraindications",
+      "Aortic dissection as a contraindication (not in the label)",
       "Digoxin interaction",
-      "Pediatric 0.1–0.5 mg/kg",
     ],
   },
   {
@@ -929,7 +976,7 @@ drugChecks.push(
   {
     name: "Nitroglycerin",
     checkedOn: ON,
-    sources: htn,
+    sources: [...htn, "label-nitroglycerin"],
     textbook: [
       {
         title: "Doses",
@@ -939,13 +986,19 @@ drugChecks.push(
         title: "Effects",
         body: "Venodilation more than arterial: lower preload and end-diastolic pressure, better subendocardial flow, relief of coronary spasm; no coronary steal (unlike nitroprusside); heart rate unchanged or slightly up; less rebound than nitroprusside; headache common; raises intracranial pressure like nitroprusside; relaxes bronchi; methemoglobinemia is rare (methylene blue 1–2 mg/kg). Prophylactic low-dose nitroglycerin has no proven benefit (M&M).",
       },
+      {
+        title: "Gas follows: tolerance is in the label, severe aortic stenosis is not",
+        body: "The label's contraindications are allergy to nitroglycerin, a PDE-5 inhibitor (sildenafil, tadalafil, vardenafil) or riociguat on board, raised intracranial pressure, and the states in which cardiac output depends on venous return: pericardial tamponade, restrictive cardiomyopathy and constrictive pericarditis. Severe aortic stenosis, which this page listed, is not among them, although the same preload argument applies to it. Tolerance and cross-tolerance to other nitrates are reported, and drug-free intervals of 10–12 hours are known to be enough to avoid them, which settles the tachyphylaxis M&M 7e ch 15 mentions without quantifying. Adults start at 5 mcg/min through non-absorptive tubing, in 5 mcg/min steps every 3–5 min and 10–20 mcg/min steps above 20, with no fixed maximum: some respond at 5 mcg/min, others need one or two orders of magnitude more, which covers the range this page gives. Pediatric safety is not established, but the label cites literature doses of 0.5–5 mcg/kg/min, which contains this page's 0.5–3.",
+      },
     ],
-    corrections: {},
-    notVerified: [
-      "Tachyphylaxis",
-      "Pediatric 0.5–3 mcg/kg/min",
-      "Severe aortic stenosis as a contraindication (PDE-5 inhibitor interaction kept as v1)",
-    ],
+    // D-86 (V-D52u): the label's contraindications add tamponade, restrictive cardiomyopathy, constrictive pericarditis,
+    // riociguat and raised intracranial pressure, and do not include severe aortic stenosis.
+    corrections: {
+      contraindications:
+        "PDE-5 inhibitors (sildenafil and others) or riociguat; allergy to nitrates; raised intracranial pressure; pericardial tamponade, restrictive cardiomyopathy or constrictive pericarditis. Cautions: hypovolemia, severe aortic stenosis",
+    },
+    doseSources: ["label-nitroglycerin", "mm7-ch15"],
+    notVerified: [],
   },
   {
     name: "Sodium Nitroprusside",
@@ -1092,15 +1145,26 @@ drugChecks.push(
   {
     name: "Metoprolol (IV)",
     checkedOn: ON,
-    sources: ["stoelting6-ch21", "mm7-ch14"],
+    sources: ["stoelting6-ch21", "mm7-ch14", "label-metoprolol-inj"],
     textbook: [
       {
         title: "Doses and use",
         body: "M&M 7e ch 14: selective β1 blocker without intrinsic sympathomimetic activity; IV 1–5 mg every 2–5 min titrated to blood pressure and heart rate. Stoelting 6e ch 21: 5–15 mg IV over 20 min, lasting 5–7 h, has antiarrhythmic effects like propranolol; controls ventricular rate in atrial fibrillation or flutter; abrupt withdrawal after long use can cause supraventricular tachycardia, so taper.",
       },
+      {
+        title: "Gas follows: the label's only dose is 5 mg three times over",
+        body: "The injection is labelled for the early treatment of myocardial infarction alone: three 5 mg boluses about 2 minutes apart, begun in a coronary care or similar unit once the patient is hemodynamically stable, with blood pressure, heart rate and electrocardiogram watched through each, then a change to oral metoprolol. Rate control in atrial fibrillation, which is what the drug is mostly used for in theatre, is off-label; M&M 7e ch 14's 1–5 mg every 2–5 min and this page's 2.5–5 mg every 5 min to 15 mg in all reach the label's total by smaller steps. The label's contraindications put numbers on this page's list: a heart rate below 45, a systolic pressure below 100 mmHg, a P-R interval of 0.24 sec or more, sick sinus syndrome without a pacemaker, and hypersensitivity to any beta blocker. Its plasma half-life of 3–7 hours brackets both the 3–6 hours this page gives and Stoelting 6e ch 21's 5–7 hours, and safety in children is not established.",
+      },
     ],
-    corrections: {},
-    notVerified: ["Duration 3–6 h (Stoelting: 5–7 h)", "Pediatric 0.1 mg/kg"],
+    // D-86 (V-D52u): the label adds thresholds to the contraindications and gives no pediatric dose.
+    corrections: {
+      contraindications:
+        "Heart rate below 45, systolic pressure below 100 mmHg, P-R interval 0.24 sec or more, second- or third-degree block or sick sinus syndrome without a pacemaker, decompensated heart failure, cardiogenic shock, hypersensitivity to any beta blocker",
+      pediatricDose:
+        "Not established in children (label); the 0.1 mg/kg up to 5 mg this page carried is off-label",
+    },
+    doseSources: ["label-metoprolol-inj", "mm7-ch14", "stoelting6-ch21"],
+    notVerified: [],
   },
 );
 

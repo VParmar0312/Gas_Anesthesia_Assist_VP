@@ -116,13 +116,19 @@ test("only the contradicted v1 values change; the v1 file stays verbatim as hist
     "Succinylcholine",
     "Neostigmine",
     "Sugammadex",
+    "Epinephrine",
     "Ephedrine",
     "Vasopressin",
+    "Dobutamine",
+    "Milrinone",
     "Esmolol",
+    "Hydralazine",
     "Clevidipine",
+    "Nitroglycerin",
     "Amiodarone",
     "Adenosine",
     "Atropine",
+    "Metoprolol (IV)",
     "Sevoflurane",
     "Desflurane",
     "Isoflurane",
@@ -316,7 +322,7 @@ test("V-D52f1 (D-52): meperidine, ketamine IM and midazolam premedication show a
   assert.equal(dose("Midazolam"), "0.01–0.05 mg/kg IV (premedication); 0.02–0.1 mg/kg IV (sedation)");
 });
 
-test("V-D52f3 (D-52): epinephrine, norepinephrine and vasopressin show a cited adopted view; v1 doses unchanged", async () => {
+test("V-D52f3 (D-52): epinephrine, norepinephrine and vasopressin show a cited adopted view; the v1 file stays verbatim", async () => {
   const follows = (name: string) =>
     drugChecks.find((c) => c.name === name)!.textbook.find((t) => t.title.startsWith("Gas follows"))!;
   assert.match(follows("Epinephrine").title, /IM 0\.01 mg\/kg, up to 0\.5 mg/);
@@ -330,11 +336,12 @@ test("V-D52f3 (D-52): epinephrine, norepinephrine and vasopressin show a cited a
   ] as const) {
     const check = drugChecks.find((c) => c.name === name)!;
     for (const id of ids) assert.ok(check.sources.includes(id), `${name}: ${id}`);
-    if (name !== "Vasopressin") assert.deepEqual(check.corrections, {}, name);
+    if (name === "Norepinephrine") assert.deepEqual(check.corrections, {}, name);
   }
-  // D-86 (V-D52f3): only vasopressin's ACLS note changes; its doses stay.
+  // D-86 (V-D52f3): this row changed only vasopressin's ACLS note. V-D52u (run 144) then added the label's infusion
+  // ranges and pediatric line to vasopressin and the label's pediatric IM cap to epinephrine.
   const vaso = drugChecks.find((c) => c.name === "Vasopressin")!;
-  assert.deepEqual(Object.keys(vaso.corrections), ["notes"]);
+  assert.deepEqual(Object.keys(vaso.corrections).sort(), ["dose", "notes", "pediatricDose"]);
   assert.match(vaso.corrections.notes!, /not on the AHA 2025 algorithm/);
   assert.doesNotMatch(vaso.corrections.notes!, /replaces first\/second dose/);
   const { allDrugs } = await import("../content/appstore/drugs.v1");
@@ -557,7 +564,12 @@ test("V-D52j (run 144): bicarbonate, push-dose epinephrine and vasopressin follo
   const epi = drugChecks.find((c) => c.name === "Epinephrine")!;
   assert.match(follows("Epinephrine").body, /push-dose epinephrine is used for peri-arrest hypotension and gives no dose/);
   assert.ok(epi.sources.includes("aha2025-acls"));
-  assert.deepEqual(epi.corrections, {}, "no v1 epinephrine value changed this run");
+  // V-D52u (run 144) later changed the pediatric IM cap from the FDA label; the adult line still reads as v1 wrote it.
+  assert.deepEqual(Object.keys(epi.corrections), ["pediatricDose"]);
+  assert.equal(
+    checkedDrugs.find((d) => d.name === "Epinephrine")!.dose,
+    allDrugs.find((d) => d.name === "Epinephrine")!.dose,
+  );
   // Vasopressin: the Part 9 text backs run 143's corrected note.
   assert.match(follows("Vasopressin").body, /no vasopressin regimen, alone or with epinephrine, improved survival/);
 });
@@ -830,5 +842,104 @@ test("V-D52u (run 144, sedatives): the labels change eleven v1 fields across thr
       checkedDrugs.find((d) => d.name === name)!.dose,
       allDrugs.find((d) => d.name === name)!.dose,
       `${name}: the rendered dose differs from the v1 file`,
+    );
+});
+
+test("V-D52u (run 144, vasoactives): the labels change eleven v1 fields across seven drugs", () => {
+  const check = (name: string) => drugChecks.find((c) => c.name === name)!;
+  const section = (name: string, part: string) =>
+    check(name).textbook.find((t) => t.title.startsWith("Gas follows") && t.title.includes(part))!;
+
+  // Epinephrine: the weight-based IM dose stops at 0.3 mg, not at the adult 0.5 mg.
+  const epi = check("Epinephrine");
+  assert.match(epi.corrections.pediatricDose!, /0\.01 mg\/kg IM up to 0\.3 mg under 30 kg/);
+  assert.match(epi.corrections.pediatricDose!, /no more than 0\.5 mg per injection$/);
+  assert.match(section("Epinephrine", "under 30 kg").body, /the deltoid is not recommended/);
+  assert.match(section("Epinephrine", "under 30 kg").body, /0\.05–2 mcg\/kg\/min/);
+  assert.match(section("Epinephrine", "under 30 kg").body, /saline alone not be the diluent/);
+  assert.deepEqual(epi.notVerified, ["Vasopressor bolus 10–20 mcg"]);
+
+  // Vasopressin: the label's ranges run above the ceiling this page carried, and it has no pediatric dose.
+  const vas = check("Vasopressin");
+  assert.match(vas.corrections.dose!, /0\.01–0\.07 units\/min \(septic shock\)/);
+  assert.match(vas.corrections.dose!, /0\.03–0\.1 units\/min \(after cardiotomy\)/);
+  assert.match(vas.corrections.dose!, /the 1–4 unit bolus is not in the label$/);
+  assert.match(vas.corrections.pediatricDose!, /^Not established in children with vasodilatory shock/);
+  assert.match(section("Vasopressin", "0.07 units/min").body, /0\.005 units\/min every 10–15 min/);
+  assert.deepEqual(vas.notVerified, ["Bolus 1–4 units (no source read gives one)"]);
+
+  // Dobutamine: atrial fibrillation and hypovolemia drop from contraindications to cautions.
+  const dob = check("Dobutamine");
+  assert.match(dob.corrections.contraindications!, /^Idiopathic hypertrophic subaortic stenosis \(HOCM\)/);
+  assert.match(dob.corrections.contraindications!, /give digitalis before it \(dobutamine speeds AV conduction\)$/);
+  assert.match(section("Dobutamine", "rapid atrial fibrillation").body, /plasma half-life is 2 minutes/);
+  assert.match(section("Dobutamine", "rapid atrial fibrillation").body, /sodium metabisulfite/);
+  assert.deepEqual(dob.notVerified, ["Pediatric range (the label gives none)"]);
+
+  // Milrinone: hypersensitivity is the only contraindication; the 2.3 h half-life confirms what the page says.
+  const mil = check("Milrinone");
+  assert.match(mil.corrections.contraindications!, /^Hypersensitivity \(the label's only one\)\. Cautions:/);
+  assert.match(mil.corrections.contraindications!, /must not replace surgery/);
+  assert.match(mil.corrections.pediatricDose!, /^Not established in children \(label\)/);
+  assert.match(section("Milrinone", "allergy is the only contraindication").body, /2\.3 hours/);
+  assert.match(section("Milrinone", "allergy is the only contraindication").body, /0\.20 mcg\/kg\/min at a creatinine clearance of 5 mL\/min/);
+  assert.deepEqual(mil.notVerified, []);
+
+  // Hydralazine: 40 mg is the top of the label's usual dose, not an acute ceiling.
+  const hyd = check("Hydralazine");
+  assert.match(hyd.corrections.dose!, /20–40 mg repeated as necessary, so 40 mg is not an acute ceiling$/);
+  assert.match(hyd.corrections.dose!, /^5–20 mg IV every 20 min \(M&M 7e ch 15\)/);
+  assert.match(hyd.corrections.pediatricDose!, /1\.7–3\.5 mg\/kg daily in four to six divided doses/);
+  assert.match(section("Hydralazine", "usual dose starts where").body, /aortic dissection is not among them/);
+  assert.deepEqual(hyd.notVerified, [
+    "Aortic dissection as a contraindication (not in the label)",
+    "Digoxin interaction",
+  ]);
+
+  // Nitroglycerin: the label adds four contraindications and does not list severe aortic stenosis.
+  const ntg = check("Nitroglycerin");
+  assert.match(ntg.corrections.contraindications!, /riociguat/);
+  assert.match(ntg.corrections.contraindications!, /pericardial tamponade, restrictive cardiomyopathy or constrictive pericarditis/);
+  assert.match(ntg.corrections.contraindications!, /Cautions: hypovolemia, severe aortic stenosis$/);
+  assert.match(section("Nitroglycerin", "tolerance is in the label").body, /drug-free intervals of 10–12 hours/);
+  assert.match(section("Nitroglycerin", "tolerance is in the label").body, /literature doses of 0\.5–5 mcg\/kg\/min/);
+  assert.deepEqual(ntg.notVerified, []);
+
+  // Metoprolol: the label puts numbers on the contraindications and gives no pediatric dose.
+  const met = check("Metoprolol (IV)");
+  assert.match(met.corrections.contraindications!, /P-R interval 0\.24 sec or more/);
+  assert.match(met.corrections.contraindications!, /hypersensitivity to any beta blocker$/);
+  assert.match(met.corrections.pediatricDose!, /^Not established in children \(label\)/);
+  assert.match(section("Metoprolol (IV)", "5 mg three times over").body, /three 5 mg boluses about 2 minutes apart/);
+  assert.match(section("Metoprolol (IV)", "5 mg three times over").body, /plasma half-life of 3–7 hours/);
+  assert.deepEqual(met.notVerified, []);
+
+  for (const [name, id] of [
+    ["Epinephrine", "label-epinephrine"],
+    ["Vasopressin", "label-vasostrict"],
+    ["Dobutamine", "label-dobutamine"],
+    ["Milrinone", "label-milrinone"],
+    ["Hydralazine", "label-hydralazine-inj"],
+    ["Nitroglycerin", "label-nitroglycerin"],
+    ["Metoprolol (IV)", "label-metoprolol-inj"],
+  ] as const) {
+    const c = check(name);
+    assert.ok(sources[id], `${id} registered`);
+    assert.ok(c.sources.includes(id) && c.doseSources!.includes(id), `${name}: ${id}`);
+  }
+  // The v1 file keeps its own text (D-12): the rendered drug differs only where a label contradicted it.
+  for (const [name, field] of [
+    ["Epinephrine", "pediatricDose"],
+    ["Vasopressin", "dose"],
+    ["Dobutamine", "contraindications"],
+    ["Milrinone", "contraindications"],
+    ["Hydralazine", "dose"],
+    ["Nitroglycerin", "contraindications"],
+    ["Metoprolol (IV)", "contraindications"],
+  ] as const)
+    assert.notEqual(
+      checkedDrugs.find((d) => d.name === name)![field],
+      allDrugs.find((d) => d.name === name)![field],
+      `${name}: the rendered ${field} differs from the v1 file`,
     );
 });

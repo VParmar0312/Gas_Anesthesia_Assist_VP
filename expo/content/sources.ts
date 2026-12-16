@@ -2384,16 +2384,6 @@ sources["lit-khan2013"] = {
   scope:
     "6 trials, laparoscopic colorectal surgery: thoracic epidural improved pain scores and time to first bowel motion; no change in length of stay, operative time or side effects (M-18, D-52)",
 };
-sources["lit-verret2020"] = {
-  id: "lit-verret2020",
-  title:
-    "Verret M, Lauzier F, Zarychanski R, et al. Perioperative use of gabapentinoids for the management of postoperative acute pain: a systematic review and meta-analysis. Anesthesiology 2020;133(2):265–279. PMID 32667154",
-  version: "Verret et al., Anesthesiology 2020",
-  url: "https://doi.org/10.1097/ALN.0000000000003428",
-  checked: "2026-12-09",
-  scope:
-    "281 trials, 24,682 adults: gabapentinoids lowered pain by less than the minimally important difference, did not prevent chronic pain, reduced PONV, and caused more dizziness and visual disturbance; routine use not supported (M-18, D-52)",
-};
 sources["lit-priyadarshini2022"] = {
   id: "lit-priyadarshini2022",
   title:
@@ -4019,11 +4009,11 @@ sources["millers-basics8-ch7"] = {
 sources["label-sevoflurane"] = {
   id: "label-sevoflurane",
   title: "Baxter • Sevoflurane, volatile liquid for inhalation (DailyMed)",
-  version: "SPL published 23 Feb 2026; Indications and Dosage sections, Table 9; read 16 Dec 2026",
+  version: "SPL published 23 Feb 2026; Indications, Warnings and Dosage sections, Table 9; read 16 Dec 2026",
   url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=22700993-851a-48aa-941e-1d2b6b04081f",
   checked: "2026-12-16",
   scope:
-    "MAC in oxygen by age: 0-1 month 3.3%, 1-<6 months 3.0%, 6 months-<3 years 2.8%, 3-12 years 2.5%, 25 years 2.6%, 40 years 2.1%, 60 years 1.7%, 80 years 1.4%; in 65% nitrous oxide at 40 years 1.1%; surgical maintenance usually 0.5-3%",
+    "MAC in oxygen by age (Table 9): 0-1 month 3.3%, 1-<6 months 3.0%, 6 months-<3 years 2.8%, 3-12 years 2.5%, 25 years 2.6%, 40 years 2.1%, 60 years 1.7%, 80 years 1.4%; in 65% nitrous oxide 1.4% at 25, 1.1% at 40, 0.9% at 60 and 0.7% at 80, and 50% nitrous oxide cuts the requirement by about half in adults and about a quarter in children; MAC in premature infants has not been determined; surgical maintenance usually 0.5-3%. Compound A: sevoflurane given for more than 2 MAC-hours at fresh gas flows under 2 L/min may be associated with proteinuria and glycosuria, exposure should not exceed 2 MAC-hours at flows of 1 to under 2 L/min, and flows under 1 L/min are not recommended. Contraindicated in known or suspected genetic susceptibility to malignant hyperthermia",
   short: "FDA label (sevoflurane)",
 };
 
@@ -4078,12 +4068,85 @@ sources["lit-vetter2024"] = {
 sources["label-nitroglycerin"] = {
   id: "label-nitroglycerin",
   title: "Baxter • Nitroglycerin in 5% Dextrose Injection (DailyMed)",
-  version: "SPL published 6 Apr 2026; Dosage and Administration section; read 16 Dec 2026",
+  version:
+    "SPL published 6 Apr 2026; Dosage and Administration, Contraindications, Warnings and Pediatric Use sections; read 16 Dec 2026",
   url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=457a026c-ebce-4701-9deb-2d7652759a99",
   checked: "2026-12-16",
   scope:
-    "Start at 5 mcg/min through non-absorptive tubing and titrate to effect, 5 mcg/min steps at first; some patients respond to 5 mcg/min, others need one or two orders of magnitude more; no weight-based maximum is given; PVC tubing adsorbs 40-80% of the dose",
+    "Start at 5 mcg/min through non-absorptive tubing and titrate to effect, 5 mcg/min steps every 3-5 min, then 10-20 mcg/min steps above 20 mcg/min; some patients respond to 5 mcg/min, others need one or two orders of magnitude more; no weight-based maximum is given; PVC tubing adsorbs 40-80% of the dose. Contraindicated with PDE-5 inhibitors or riociguat, in allergy to nitroglycerin, in raised intracranial pressure and where cardiac output depends on venous return (pericardial tamponade, restrictive cardiomyopathy, constrictive pericarditis); tolerance and cross-tolerance are reported and drug-free intervals of 10-12 hours are known to be enough to avoid it; pediatric safety not established, literature doses 0.5-5 mcg/kg/min",
   short: "FDA label (nitroglycerin)",
+};
+
+sources["label-epinephrine"] = {
+  id: "label-epinephrine",
+  title: "Apotex • Epinephrine Injection, USP 1 mg/mL (DailyMed)",
+  version:
+    "SPL published 4 Dec 2026; Indications, Dosage and Administration, Contraindications and Pediatric Use sections; read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8ef128d4-2e5c-feca-cb90-bb6957879e5d",
+  checked: "2026-12-16",
+  scope:
+    "Anaphylaxis: 0.3-0.5 mg IM or subcutaneously into the anterolateral thigh (vastus lateralis) every 5-10 min for adults and children of 30 kg or more, no more than 0.5 mg per injection; 0.01 mg/kg up to 0.3 mg below 30 kg; the deltoid is not recommended. Hypotension of septic shock: 0.05-2 mcg/kg/min, adjusted every 10-15 min in steps of 0.05-0.2 mcg/kg/min, diluted 1 mg in 1,000 mL of 5% dextrose to 1 mcg/mL; saline alone is not recommended as the diluent. No absolute contraindication",
+  short: "FDA label (epinephrine)",
+};
+
+sources["label-vasostrict"] = {
+  id: "label-vasostrict",
+  title: "Par Health USA • Vasostrict (vasopressin) Injection (DailyMed)",
+  version:
+    "SPL published 20 May 2026; Dosage and Administration, Contraindications, Pediatric Use and Clinical Pharmacology sections; read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b1147beb-743e-4c62-8927-91192447f8b8",
+  checked: "2026-12-16",
+  scope:
+    "Vasodilatory shock: post-cardiotomy 0.03-0.1 units/minute, septic shock 0.01-0.07 units/minute, started at the bottom of the range and titrated up by 0.005 units/minute every 10-15 min to the blood pressure target, then tapered by 0.005 units/minute every hour after 8 hours off catecholamines; diluted to 0.1 or 1 unit/mL; limited data above 0.1 (post-cardiotomy) and 0.07 (septic) units/minute. Apparent half-life at these rates 10 minutes or less. No bolus dose. Contraindicated only in allergy to vasopressin or, for the 10 mL multiple-dose vial, to chlorobutanol; safety and effectiveness in children with vasodilatory shock not established",
+  short: "FDA label (vasopressin)",
+};
+
+sources["label-dobutamine"] = {
+  id: "label-dobutamine",
+  title: "Hospira • Dobutamine in 5% Dextrose Injection (DailyMed)",
+  version:
+    "SPL published 9 Nov 2026; Dosage and Administration, Contraindications, Warnings, Precautions and Clinical Pharmacology sections; read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9943a961-3b50-4847-8a84-d8414ce38daa",
+  checked: "2026-12-16",
+  scope:
+    "Infusion started at 0.5-1 mcg/kg/min, usual effective range 2-20 mcg/kg/min, rarely up to 40 mcg/kg/min; plasma half-life 2 minutes. Contraindicated in idiopathic hypertrophic subaortic stenosis and in hypersensitivity to dobutamine or any component; the premix contains sodium metabisulfite, which can provoke anaphylactic or asthmatic reactions. Precautions: correct hypovolemia with volume expanders before starting; in atrial fibrillation dobutamine slightly speeds atrioventricular conduction, so give a digitalis preparation first. Effective in all pediatric age groups but less effective than dopamine in premature neonates, with no pediatric rate given; the premixed container may be inappropriate below 30 kg",
+  short: "FDA label (dobutamine)",
+};
+
+sources["label-milrinone"] = {
+  id: "label-milrinone",
+  title: "Hospira • Milrinone Lactate Injection (DailyMed)",
+  version:
+    "SPL published 2 Oct 2025; Dosage and Administration, Contraindications, Warnings, Precautions and Clinical Pharmacology sections; read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=813e8ca2-de54-4a7c-a2d2-8bd44396c341",
+  checked: "2026-12-16",
+  scope:
+    "Loading dose 50 mcg/kg over 10 minutes, then 0.375 (minimum), 0.50 (standard) or 0.75 (maximum) mcg/kg/min, giving 0.59, 0.77 and 1.13 mg/kg over 24 hours; terminal elimination half-life 2.3 hours, longer in severe renal impairment, with a table of reduced rates from 0.20 mcg/kg/min at a creatinine clearance of 5 mL/min to 0.43 at 50 mL/min. Hypersensitivity is the only contraindication; milrinone should not be used in severe obstructive aortic or pulmonic valvular disease in place of surgical relief, may aggravate outflow obstruction in hypertrophic subaortic stenosis, and can raise the ventricular rate in atrial flutter or fibrillation not controlled by digitalis. Safety and effectiveness in children not established",
+  short: "FDA label (milrinone)",
+};
+
+sources["label-hydralazine-inj"] = {
+  id: "label-hydralazine-inj",
+  title: "Fresenius Kabi • Hydralazine Hydrochloride Injection (DailyMed)",
+  version:
+    "SPL published 15 Oct 2026; Indications, Dosage and Administration, Contraindications, Warnings and Pediatric Use sections; read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8223c44a-73a9-4da5-a468-d1d8bdb0bbd6",
+  checked: "2026-12-16",
+  scope:
+    "For severe essential hypertension only when the drug cannot be given orally: the usual dose is 20 to 40 mg intramuscularly or by rapid intravenous bolus, repeated as necessary, with blood pressure checked often and the patient moved to oral therapy as soon as possible. Contraindications: hypersensitivity to hydralazine, coronary artery disease, mitral valvular rheumatic heart disease. Warnings include a lupus-like syndrome and, in precautions, anginal attacks and ECG changes of myocardial ischemia. Pediatric safety not established in controlled trials, but the usual recommended parenteral dose is 1.7 to 3.5 mg/kg of body weight daily, divided into four to six doses",
+  short: "FDA label (hydralazine)",
+};
+
+sources["label-metoprolol-inj"] = {
+  id: "label-metoprolol-inj",
+  title: "Baxter • Metoprolol Tartrate Injection (DailyMed)",
+  version:
+    "SPL published 30 Nov 2026; Indications, Dosage and Administration, Contraindications, Pediatric Use and Clinical Pharmacology sections; read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=09566368-f91d-43a3-b683-30c844fb125a",
+  checked: "2026-12-16",
+  scope:
+    "Indicated for the early treatment of myocardial infarction: three bolus injections of 5 mg each at approximately 2-minute intervals, started in a coronary care or similar unit once the patient is hemodynamically stable, with blood pressure, heart rate and electrocardiogram monitored, then transition to oral metoprolol. Contraindicated with a heart rate below 45 beats/min, second- or third-degree heart block (unless paced), first-degree block with a P-R interval of 0.24 sec or more, systolic blood pressure below 100 mmHg, decompensated cardiac failure, sick sinus syndrome without a pacemaker, and hypersensitivity to metoprolol or to other beta blockers. Plasma half-life approximately 3 to 7 hours; safety and effectiveness in children not established",
+  short: "FDA label (metoprolol IV)",
 };
 
 sources["label-sodium-bicarbonate"] = {
@@ -4260,17 +4323,6 @@ sources["label-naloxone"] = {
   scope:
     "Known or suspected opioid overdose in adults: 0.4-2 mg IV, repeated every 2-3 min; question the diagnosis after 10 mg. Postoperative opioid depression in adults: increments of 0.1-0.2 mg IV every 2-3 min, titrated to adequate ventilation without pain; repeat doses may be needed every 1-2 h. Children, overdose: 0.01 mg/kg IV first, then 0.1 mg/kg if that does not improve the child. Children, postoperative depression: increments of 0.005-0.01 mg IV every 2-3 min. Neonates, opioid-induced depression: 0.01 mg/kg IV, IM or SC, repeated as for adult postoperative depression. Neonatal plasma half-life 3.1 +/- 0.5 h; adult serum half-life 30-81 min. Naloxone given to the mother shortly before delivery lasts only the first 2 h of neonatal life, and has no apparent benefit in a newly born infant whose asphyxia is not opioid-related",
   short: "FDA label (naloxone)",
-};
-
-sources["label-sevoflurane"] = {
-  id: "label-sevoflurane",
-  title: "Baxter • Sevoflurane, USP, Volatile Liquid for Inhalation (DailyMed)",
-  version: "SPL published 23 Feb 2026; Warnings, Dosage and Administration and Table 9; read 16 Dec 2026",
-  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=22700993-851a-48aa-941e-1d2b6b04081f",
-  checked: "2026-12-16",
-  scope:
-    "MAC in oxygen by age (Table 9): 0-1 month 3.3%, 1 to under 6 months 3.0%, 6 months to under 3 years 2.8%, 3-12 years 2.5%, 25 years 2.6%, 40 years 2.1%, 60 years 1.7%, 80 years 1.4%; in 65% nitrous oxide the adult values fall to 1.4% at 25, 1.1% at 40, 0.9% at 60 and 0.7% at 80, and 50% nitrous oxide cuts the requirement by about half in adults and about a quarter in children. MAC in premature infants has not been determined. Surgical anesthesia is usually held with 0.5-3%. Compound A: sevoflurane given for more than 2 MAC-hours at fresh gas flows under 2 L/min may be associated with proteinuria and glycosuria, exposure should not exceed 2 MAC-hours at flows of 1 to under 2 L/min, and flows under 1 L/min are not recommended. Contraindicated in known or suspected genetic susceptibility to malignant hyperthermia",
-  short: "FDA label (sevoflurane)",
 };
 
 sources["label-isoflurane"] = {
