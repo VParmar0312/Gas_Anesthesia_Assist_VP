@@ -81,7 +81,7 @@ export const drugChecks: DrugCheck[] = [
       },
       {
         title: "Gas follows: one dose can suppress cortisol for 12 h or more",
-        body: "In a Cochrane review of randomized trials in critically ill adults (Bruder 2015), one induction dose was linked to a failed ACTH stimulation test, most strongly at 4–6 h (odds ratio about 20) and still after 12 h (odds ratio 2.4); a review gives up to 72 h (Cherfan 2012). M&M and Barash call it transient; the app's earlier figure of about 8 h is too short. No clear effect on mortality was found.",
+        body: "In a Cochrane review of randomized trials in critically ill adults (Bruder 2015), one induction dose was linked to a failed ACTH stimulation test, most strongly at 4–6 h (odds ratio about 20) and still after 12 h (odds ratio 2.4); a review gives up to 72 h (Cherfan 2012). M&M and Barash call it transient; the app's earlier figure of about 8 h is shorter than these trials show. The Cochrane review found no clear effect on mortality.",
       },
       {
         title: "Other effects",
@@ -831,7 +831,7 @@ drugChecks.push(
       },
       {
         title: "Gas follows: half-life of weeks after long-term use",
-        body: "The half-life depends on how long amiodarone has been taken. After a single IV dose it is hours to days (3.2–79.7 h, Latini 1984); after long-term therapy a review gives about 53 days (Gillis 1984) and another 14–120 days (Somani 1989). This page's 40–55 days fits long-term use; Stoelting's 29 days lies inside the same range.",
+        body: "The half-life depends on how long amiodarone has been taken. After a single dose it is hours to days (3.2–79.7 h, Latini 1984); after long-term therapy a review gives about 53 days (Gillis 1984) and another 14–120 days (Somani 1989). This page's 40–55 days fits long-term use; Stoelting's 29 days lies inside the same range.",
       },
     ],
     corrections: {},

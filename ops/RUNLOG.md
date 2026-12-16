@@ -37,6 +37,14 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
   Stranger review: 0 important; the pediatric card now names Meakin 1989 in its text. Audits: drug-20, both checklists
   and /appstore/pediatric axe 0, contrast 0 failures (default tab; the Drug Doses card reuses audited styles).
   Tests 1,625 -> 1,628.
+- V-D52m marked blocked (no PEEP-in-PE or bronchospasm dose source outside the research environment) and V-D52i
+  blocked (the caudal-as-Epidural default is built; only the program's practice remains, the owner's). V-D52f5 11dee5d
+  (amiodarone half-life from three PubMed reviews), V-D52f2 138c304 (neostigmine 50 mcg/kg ceiling and vecuronium
+  25-50 min from Barash 9e ch 21, read from Drive; Schaller 2010; ESAIC 2023), V-D52f1 c4e502b (etomidate adrenal
+  suppression 12 h or more: Cochrane 2015, Cherfan 2012). No v1 value changed. Stranger review of the three: the
+  amiodarone note said "single IV dose" where the source says "single dose", and the etomidate note called v1's 8 h
+  "too short" from ICU data and left the mortality sentence without a subject; both reworded. Audits on rx-amiodarone,
+  rx-vecuronium, drug-16 and drug-2: axe 0, small targets 0, contrast 0 failures (min 5.43). Tests 1,628 -> 1,631.
 
 ### Run 141 • 16 December 2026 UTC • Claude
 - K-35b c3c13a8, P-09 db9320c, S-010 (Account guard), P-09f, L-10/L-07 999ba9b, J-NEURAXIAL 28ce02f, S-030a/b 4ccf2cb,
