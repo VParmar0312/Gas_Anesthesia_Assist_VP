@@ -341,7 +341,7 @@ drugChecks.push(
     textbook: [
       {
         title: "Shivering",
-        body: "Meperidine 10–25 mg IV is more effective than morphine or fentanyl for postoperative shivering and appears to be the best agent for it (M&M 7e ch 10). The v1 range, 25–50 mg, overlaps at 25 mg.",
+        body: "Meperidine 10–25 mg IV is more effective than morphine or fentanyl for postoperative shivering and appears to be the best agent for it (M&M 7e ch 10). This page's range, 25–50 mg, overlaps at 25 mg.",
       },
       {
         title: "Cautions",
@@ -492,7 +492,7 @@ drugChecks.push(
       },
       {
         title: "Gas follows: the dose matches the depth of block",
-        body: "Changed from v1's “2–4 mg/kg for TOF ≥ 2”. Two Cochrane reviews tested 2 mg/kg at reappearance of the second twitch, 4 mg/kg at a post-tetanic count of 1–5, and 16 mg/kg 3–5 min after rocuronium (Abrishami 2009; Hristovska 2017), the same steps Barash 9e ch 21 gives. 4 mg/kg belongs to deep block, not to a count of 2 or more.",
+        body: "Changed from the app's earlier “2–4 mg/kg for TOF ≥ 2”. Two Cochrane reviews tested 2 mg/kg at reappearance of the second twitch, 4 mg/kg at a post-tetanic count of 1–5, and 16 mg/kg 3–5 min after rocuronium (Abrishami 2009; Hristovska 2017), the same steps Barash 9e ch 21 gives. 4 mg/kg belongs to deep block, not to a count of 2 or more.",
       },
     ],
     // V-D52f2 (D-52): v1 put 4 mg/kg in the TOF ≥ 2 band; Barash 9e ch 21 and the Cochrane reviews dose by depth.
@@ -1028,7 +1028,7 @@ drugChecks.push(
     textbook: [
       {
         title: "Dose",
-        body: "M&M 7e ch 17: adult 10–15 mg (0.25 mg/kg) orally, IM or IV, IV injected over 5 min (v1: 10–20 mg over 2–3 min). Fifth PONV consensus (2026): 10 mg has prophylactic efficacy alone but adds nothing to dexamethasone; 25 or 50 mg with dexamethasone worked, with slightly more extrapyramidal effects; 10 mg is significantly less effective than ondansetron or droperidol.",
+        body: "M&M 7e ch 17: adult 10–15 mg (0.25 mg/kg) orally, IM or IV, IV injected over 5 min (this page: 10–20 mg over 2–3 min). Fifth PONV consensus (2026): 10 mg has prophylactic efficacy alone but adds nothing to dexamethasone; 25 or 50 mg with dexamethasone worked, with slightly more extrapyramidal effects; 10 mg is significantly less effective than ondansetron or droperidol.",
       },
       {
         title: "Cautions",
@@ -1036,7 +1036,7 @@ drugChecks.push(
       },
       {
         title: "Gas follows: 10 mg, given slowly",
-        body: "For PONV, 10 mg is the usual dose; it is weaker than ondansetron or droperidol, and 25–50 mg doses that worked better with dexamethasone brought more extrapyramidal effects (Fifth PONV consensus, 2026). Inject IV doses over 5 min as M&M 7e ch 17 advises; no source read here supports v1's 2–3 min.",
+        body: "For PONV, 10 mg is the usual dose; it is weaker than ondansetron or droperidol, and 25–50 mg doses that worked better with dexamethasone brought more extrapyramidal effects (Fifth PONV consensus, 2026). Inject IV doses over 5 min as M&M 7e ch 17 advises; no source read here supports this page's 2–3 min.",
       },
     ],
     corrections: {},
@@ -1117,7 +1117,7 @@ drugChecks.push(
       },
       {
         title: "Gas follows: titrate, usually 1 mg or less",
-        body: "After general anesthesia or benzodiazepine sedation, up to 1 mg IV usually restores and holds consciousness for about 2 hours, although flumazenil's half-life is about 1 hour (Brogden and Goa 1988); titrated doses not above 1 mg avoided the anxiety seen with large boluses (Sage 1988). Titrate 0.2 mg at a time (M&M 7e ch 17). The sources read give no basis for v1's 3–5 mg total; larger amounts belong to overdose care, where repeat doses or an infusion may be needed.",
+        body: "After general anesthesia or benzodiazepine sedation, up to 1 mg IV usually restores and holds consciousness for about 2 hours, although flumazenil's half-life is about 1 hour (Brogden and Goa 1988); titrated doses not above 1 mg avoided the anxiety seen with large boluses (Sage 1988). Titrate 0.2 mg at a time (M&M 7e ch 17). The sources read give no basis for this page's 3–5 mg total; larger amounts belong to overdose care, where repeat doses or an infusion may be needed.",
       },
     ],
     corrections: {},
@@ -1169,7 +1169,7 @@ drugChecks.push(
       },
       {
         title: "Dose in the trial",
-        body: "RE-VERSE AD (Pollack, NEJM 2017; 503 patients with major bleeding or an urgent procedure) gave 5 g IV, the v1 dose (Barash 9e names the trial but gives no dose): median reversal of dabigatran 100% within 4 h, median time to the end of bleeding 2.5 h and to the procedure 1.6 h; thrombosis by 90 days in 6–7%.",
+        body: "RE-VERSE AD (Pollack, NEJM 2017; 503 patients with major bleeding or an urgent procedure) gave 5 g IV, the dose on this page (Barash 9e names the trial but gives no dose): median reversal of dabigatran 100% within 4 h, median time to the end of bleeding 2.5 h and to the procedure 1.6 h; thrombosis by 90 days in 6–7%.",
       },
     ],
     corrections: {},
@@ -1187,7 +1187,7 @@ drugChecks.push(
     textbook: [
       {
         title: "Trauma regimen",
-        body: "CRASH-2 (Lancet 2010; 20,211 bleeding trauma patients): 1 g over 10 min, then 1 g over 8 h, lowered all-cause death (14.5% vs 16.0%). Its timing analysis (Lancet 2011): given within 1 h or at 1–3 h it reduced death from bleeding; after 3 h it seemed to raise it. Barash 9e ch 17 cites CRASH-2 without the regimen. Gas adds the 8 h infusion to the v1 trauma dose.",
+        body: "CRASH-2 (Lancet 2010; 20,211 bleeding trauma patients): 1 g over 10 min, then 1 g over 8 h, lowered all-cause death (14.5% vs 16.0%). Its timing analysis (Lancet 2011): given within 1 h or at 1–3 h it reduced death from bleeding; after 3 h it seemed to raise it. Barash 9e ch 17 cites CRASH-2 without the regimen. Gas adds the 8 h infusion to the app's earlier trauma dose.",
       },
       {
         title: "Dose and use",
@@ -1214,7 +1214,7 @@ drugChecks.push(
     textbook: [
       {
         title: "Dose",
-        body: "M&M 7e ch 22: 1–1.3 mg per 100 units of the heparin needed to reach the target ACT, or a fixed adult dose of 3–4 mg/kg, or a dose from the heparin dose–response curve or a heparin–protamine titration assay; recheck the ACT 3–5 min after the infusion ends; 25–50 mg more if the ACT stays up, and 50–100 mg after unwashed pump blood is returned. Excess protamine has never been shown to anticoagulate in humans. v1's “max 50 mg slow IV over 10 min” is not a total dose limit in M&M, whose cardiac-surgery doses are far larger.",
+        body: "M&M 7e ch 22: 1–1.3 mg per 100 units of the heparin needed to reach the target ACT, or a fixed adult dose of 3–4 mg/kg, or a dose from the heparin dose–response curve or a heparin–protamine titration assay; recheck the ACT 3–5 min after the infusion ends; 25–50 mg more if the ACT stays up, and 50–100 mg after unwashed pump blood is returned. Excess protamine has never been shown to anticoagulate in humans. This page's “max 50 mg slow IV over 10 min” is not a total dose limit in M&M, whose cardiac-surgery doses are far larger.",
       },
       {
         title: "Reactions",
@@ -1261,7 +1261,7 @@ drugChecks.push(
       },
       {
         title: "Malignant hyperthermia",
-        body: "M&M 7e ch 52 says IV calcium salts have no useful role in treating MH; v1 lists MH hyperkalemia as a use, as does the v1 MH crisis card (calcium chloride 10 mg/kg, the MHAUS protocol).",
+        body: "M&M 7e ch 52 says IV calcium salts have no useful role in treating MH; this page lists MH hyperkalemia as a use, as does the app's MH crisis card (calcium chloride 10 mg/kg, the MHAUS protocol).",
       },
       {
         title: "Gas follows: calcium for MH hyperkalemia",
@@ -1347,7 +1347,7 @@ drugChecks.push(
     textbook: [
       {
         title: "Gas follows: bolus over 2–3 min, up to about 12 mL/kg",
-        body: "The ASRA regimen, as restated in a 2023 Korean J Anesthesiol review and in Barash 9e Table 22-13: 20% lipid 1.5 mL/kg over 2–3 min, then 0.25 mL/kg/min, raised to 0.5 mL/kg/min if unstable; initial upper limit about 12 mL/kg. v1's 1 min bolus is changed to 2–3 min; its 12 mL/kg maximum is kept (M&M and Gaba give 10 mL/kg).",
+        body: "The ASRA regimen, as restated in a 2023 Korean J Anesthesiol review and in Barash 9e Table 22-13: 20% lipid 1.5 mL/kg over 2–3 min, then 0.25 mL/kg/min, raised to 0.5 mL/kg/min if unstable; initial upper limit about 12 mL/kg. The app's earlier 1 min bolus is changed to 2–3 min; its 12 mL/kg maximum is kept (M&M and Gaba give 10 mL/kg).",
       },
       {
         title: "Dose",

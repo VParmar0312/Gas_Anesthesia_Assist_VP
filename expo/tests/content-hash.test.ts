@@ -54,8 +54,9 @@ const EXPECTED: Record<string, string> = {
   // to 0.35 mg/kg, infusion up to 1 mg/kg/h"; "Gas follows: not routinely for postoperative pain"); a JSON diff showed
   // only those two additions (was b2730e1b42299263). Run 142 review: the gabapentin note's first sentence was reworded
   // (Barash "reports the same 281-trial result" rather than "cites" it); a JSON diff showed only that section (was
-  // f41d9a6b0f255920).
-  catalog: "83b42643e29716a5",
+  // f41d9a6b0f255920). V-D52q (run 142): "v1" in eight library textbook notes became "this page" or "the app's
+  // earlier"; a JSON diff showed only those words changed (was 83b42643e29716a5).
+  catalog: "d0d2db98e8ccd355",
   drugs: "e36c7a7933e4a7eb",
   drugDetails: "83ad42c39cfbcd70",
   // L-10a (run 142): the crisis sheet's source list gained "mm7-ch51" (the hemorrhage page's new source); a JSON diff

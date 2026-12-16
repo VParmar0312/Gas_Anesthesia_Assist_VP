@@ -250,6 +250,14 @@ test("V-D52f8 (D-52): gabapentin shows the Verret 2020 meta-analysis as Gas's ad
   assert.ok(check.sources.includes("lit-verret2020"));
 });
 
+test("V-D52q: no user-facing textbook note says 'v1'", () => {
+  for (const check of drugChecks)
+    for (const t of check.textbook) {
+      assert.doesNotMatch(t.title, /\bv1\b/, `${check.name}: ${t.title}`);
+      assert.doesNotMatch(t.body, /\bv1\b/, `${check.name}: ${t.title}`);
+    }
+});
+
 test("V-D52p: v1 library textbook titles keep units, acronyms and the app's name", async () => {
   const { textbookSectionTitle } = await import("../content/appstore/library");
   assert.equal(textbookSectionTitle("Doses"), "Textbook: doses");
