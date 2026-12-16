@@ -915,7 +915,7 @@ drugChecks.push(
   {
     name: "Sevoflurane",
     checkedOn: ON,
-    sources: inh,
+    sources: [...inh, "barash9-ch18"],
     textbook: [
       {
         title: "Properties",
@@ -925,12 +925,15 @@ drugChecks.push(
         title: "Effects and cautions",
         body: "Mild myocardial depression with little rise in heart rate; may prolong the QT interval (seen up to 60 min after emergence in infants); bronchodilator. Soda lime or barium hydroxide (not calcium hydroxide) forms compound A, more with warm gas, low flows, dry absorbent, high concentrations and long cases; no known harm in humans, though some advise fresh gas of at least 2 L/min for cases over a few hours; fires reported with desiccated absorbent (M&M).",
       },
+      {
+        title: "Gas follows: low flows are safe for the kidneys",
+        body: "Barash 9e ch 18: compound A is a dose-dependent nephrotoxin in rats, but randomized and prospective studies found no renal harm from low-flow (0.5–1 L/min) or closed-circuit sevoflurane, including long cases in patients with kidney disease, and most countries set no fresh gas flow limit; low flows also cut atmospheric pollution. Calcium hydroxide absorbents form no compound A. The real absorbent hazard is drying out: desiccated absorbent can form carbon monoxide and, with sevoflurane, enough heat to cause fires. M&M's note that some advise at least 2 L/min for long cases is the more cautious view, and the US product label sets its own fresh gas flow conditions.",
+      },
     ],
     corrections: {},
     notVerified: [
       "Pediatric MAC values",
       "Compound A flow threshold “<1 L/min” (M&M: some advise at least 2 L/min for long cases)",
-      "Barash 9e ch 18 not read for this drug",
     ],
   },
   {
@@ -951,7 +954,6 @@ drugChecks.push(
     notVerified: [
       "Emergence 5–10 min",
       "Maintenance 4–9%",
-      "Barash 9e ch 18 not read for this drug",
     ],
   },
   {
@@ -972,7 +974,6 @@ drugChecks.push(
     notVerified: [
       "Infant MAC 1.6%",
       "Emergence 10–20 min",
-      "Barash 9e ch 18 not read for this drug",
     ],
   },
   {
@@ -993,7 +994,6 @@ drugChecks.push(
     notVerified: [
       "Emergence 3–5 min",
       "Diffusion hypoxia and the second-gas effect (not in the sections read)",
-      "Barash 9e ch 18 not read for this drug",
     ],
   },
 );

@@ -3624,3 +3624,14 @@ sources["lit-holmberg2022"] = {
   scope:
     "Vasopressin with glucocorticoids raised ROSC over placebo in in-hospital arrest (OR 2.09, moderate certainty); survival to discharge and neurological outcome uncertain",
 };
+
+sources["barash9-ch18"] = {
+  id: "barash9-ch18",
+  title:
+    "Barash, Cullen, and Stoelting's Clinical Anesthesia, 9th ed., chapter 18 (Inhaled Anesthetics)",
+  version: "Cullen et al.; Wolters Kluwer 2024; ch 18, anesthetic degradation by carbon dioxide absorbers",
+  url: "",
+  checked: "2026-12-16",
+  scope:
+    "Compound A: no renal injury in humans with low-flow (0.5–1 L/min) or closed-circuit sevoflurane, most countries without flow limits; desiccated absorbents form carbon monoxide and heat; calcium hydroxide absorbents avoid both",
+};

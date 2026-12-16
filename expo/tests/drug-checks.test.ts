@@ -295,6 +295,18 @@ test("V-D52f3 (D-52): epinephrine, norepinephrine and vasopressin show a cited a
   assert.equal(dose("Vasopressin"), "Bolus: 1–4 units IV; Infusion: 0.01–0.04 units/min");
 });
 
+test("V-D52f6 (D-52): sevoflurane shows Barash 9e ch 18 on compound A and low flow; v1 text unchanged", async () => {
+  const check = drugChecks.find((c) => c.name === "Sevoflurane")!;
+  const follows = check.textbook.find((t) => t.title.startsWith("Gas follows"))!;
+  assert.match(follows.title, /low flows are safe for the kidneys/);
+  assert.match(follows.body, /Barash 9e ch 18/);
+  assert.match(follows.body, /0\.5–1 L\/min/);
+  assert.ok(check.sources.includes("barash9-ch18"));
+  assert.deepEqual(check.corrections, {});
+  const { allDrugs } = await import("../content/appstore/drugs.v1");
+  assert.match(allDrugs.find((d) => d.name === "Sevoflurane")!.notes, /Compound A with soda lime at very low flows \(<1 L\/min\)/);
+});
+
 test("V-D52q: no user-facing textbook note says 'v1'", () => {
   for (const check of drugChecks)
     for (const t of check.textbook) {
