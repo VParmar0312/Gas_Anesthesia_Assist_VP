@@ -21,6 +21,7 @@ Checks, all with synthetic ids:
      ceiling; ten concurrent ones never pass it; a resident's hold sees them; they are refused at the ceiling; the
      server can settle them; anon and residents cannot run ai_hold_eval; ai_hold still refuses a null user.
   9. C-14a: only the seven-argument (request-capped) ai_hold exists; a six-argument call fails.
+ 10. C-08c: de-linked usage rows are purged after their UTC day; resident rows and today's rows stay.
 """
 import os
 import shutil
@@ -281,6 +282,23 @@ def main() -> int:
                  check=False)
         expect("9b. a six-argument call fails (no uncapped path)", r.returncode != 0 and "does not exist" in r.stderr,
                r.stderr.strip()[:80])
+        # 10. C-08c: de-linked usage rows (no account) are purged once their UTC day is over; today's stay, and rows
+        #     with an account are never touched, whatever their age.
+        psql(f"insert into public.ai_usage (user_id, task, model, cost_usd, created_at) values "
+             f"(null, 'old-delinked', 'm', 0.5, now() - interval '2 days'), "
+             f"('{USER_F}', 'old-resident', 'm', 0.5, now() - interval '2 days');")
+        today_null = psql("select count(*) from public.ai_usage where user_id is null and created_at >= "
+                          "date_trunc('day', now() at time zone 'utc') at time zone 'utc';").stdout.strip()
+        r = psql("select public.ai_usage_purge_delinked();", check=False)
+        left = psql("select count(*) filter (where task = 'old-delinked'), count(*) filter (where task = 'old-resident'), "
+                    "count(*) filter (where user_id is null and created_at >= date_trunc('day', now() at time zone 'utc') "
+                    "at time zone 'utc') from public.ai_usage;").stdout.strip()
+        expect("10. the owner's purge removes an old de-linked row, keeps an old resident row and today's de-linked rows",
+               r.returncode == 0 and left == f"0|1|{today_null}", f"{(r.stdout + r.stderr).strip()[-60:]} left {left}")
+        for role in ("authenticated", "anon", "service_role"):
+            r = psql(f"set role {role}; select public.ai_usage_purge_delinked();", check=False)
+            expect(f"10b. {role} refused: ai_usage_purge_delinked", r.returncode != 0 and "permission denied" in r.stderr,
+                   r.stderr.strip()[:80])
     finally:
         run([f"{BIN}/pg_ctl", "-D", data, "-m", "immediate", "stop"])
         shutil.rmtree(tmp, ignore_errors=True)

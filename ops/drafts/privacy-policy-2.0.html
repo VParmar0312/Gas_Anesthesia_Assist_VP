@@ -143,7 +143,7 @@
       <li>An <strong>account ID</strong> (a random number) and a profile that holds only that ID, a default role and the times it was created and changed</li>
     </ul>
 
-    <p><strong>AI suggestions (off until you allow them).</strong> Gas can ask an AI model to fill case-log fields from a plan you paste or dictate. This happens only after you allow the feature on its consent screen and only while you are signed in. Before anything is sent:</p>
+    <p><strong>AI suggestions (off until you allow them).</strong> Gas can ask an AI model to fill case-log fields from a plan you paste. This happens only after you allow the feature on its consent screen and only while you are signed in. Before anything is sent:</p>
     <ul>
       <li>Gas looks for patient identifiers on your phone (names, dates, record numbers, contact details, places and ages over 89) and removes them.</li>
       <li>You see what was removed, and you can hide more or restore a word before you accept.</li>
@@ -154,7 +154,7 @@
     <!-- D-67: Anthropic support confirmed zero data retention by phone on 14 Dec 2026; the owner has asked for it in writing. Keep the written confirmation with ops/DECISIONS.md D-67 before this page is published. -->
     <p>Anthropic keeps no copy of the request or the answer (zero data retention).</p>
     <p>For each suggestion, Gas's server keeps a <strong>usage record</strong> under your account: the time, the task, the model, the number of tokens and the cost. It holds no text from the plan. Gas uses these records to keep each account, and the whole service, within a daily and monthly spending limit.</p>
-    <p>Dictation uses your phone's keyboard microphone. Gas does not record audio and does not ask for microphone access; iOS turns your speech into text before Gas sees it.</p>
+    <p>Gas does not record audio and does not ask for microphone access. If you type with the keyboard's microphone, iOS turns your speech into text before Gas sees it.</p>
 
     <p><strong>ACGME filing.</strong> Gas shows ACGME's own website in a tab inside the App. You sign in on ACGME's page; Gas never sees your ACGME password. ACGME's sign-in is kept in that tab's storage on your phone and is not sent to Gas's server. When you tap Submit in Gas, Gas fills ACGME's case form and submits it to ACGME. What you file is then held by ACGME under ACGME's own terms and privacy policy.</p>
 
@@ -187,8 +187,7 @@
     <ul>
       <li><strong>On your phone:</strong> until you delete it, erase it from the Account screen, or uninstall the App.</li>
       <li><strong>Email address, account ID and profile:</strong> until you delete your account.</li>
-      <li><strong>Usage records:</strong> while your account exists, they are linked to it. When you delete your account, they are kept with no link to any account, because the service's daily spending limit adds them up. They hold no text and no email address.</li>
-      <!-- OWNER: if a scheduled purge of unlinked usage records is built (suggested row C-08c), replace the sentence above with the period, for example "...and deleted after the day ends (UTC)." Until then the records have no end date. -->
+      <li><strong>Usage records:</strong> while your account exists, they are linked to it. When you delete your account, they are kept with no link to any account until the end of that day (UTC), because the service's daily spending limit adds them up, and are deleted shortly after midnight UTC. They hold no text and no email address.</li>
       <li><strong>Text sent for AI suggestions:</strong> not kept by Gas's server. Anthropic handles it under its commercial terms.</li>
     </ul>
 
@@ -196,7 +195,7 @@
     <ul>
       <li><strong>Turn off AI suggestions</strong> at any time in Preferences &amp; data, under Privacy &amp; suggestions. Nothing more is sent after that.</li>
       <li><strong>Sign out</strong> on the Account screen. This removes the sign-in session from your phone.</li>
-      <li><strong>Delete your account</strong> on the Account screen. This deletes your sign-in account, email address and profile from Gas's server. It cannot be undone. Usage records stay with no link to any account (section 6).</li>
+      <li><strong>Delete your account</strong> on the Account screen. This deletes your sign-in account, email address and profile from Gas's server. It cannot be undone. Usage records stay with no link to any account until the end of that day (UTC), then are deleted (section 6).</li>
       <li><strong>Erase this phone's data:</strong> when you delete your account you can also choose to erase everything Gas keeps on the phone: cases, case log, checklists, notes, settings, calendar links and scheduled reminders. This choice is off by default, so your cases stay unless you pick it.</li>
       <li><strong>Disconnect a calendar link</strong> where you connected it. Gas removes the link from the Keychain and the shifts it brought.</li>
       <li><strong>ACGME sign-in:</strong> sign out on ACGME's page in the ACGME tab.</li>

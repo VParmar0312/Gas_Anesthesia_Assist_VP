@@ -102,7 +102,7 @@ export const DELETE_ACCOUNT = {
   open: "Delete account",
   title: "Delete your Gas account?",
   deletes:
-    "This deletes your sign-in account and your profile on the server. It cannot be undone. The server keeps the records of your AI suggestion use (time, model, size and cost) with no link to any account, for the service's spending limit.",
+    "This deletes your sign-in account and your profile on the server. It cannot be undone. The server keeps the records of your AI suggestion use (time, model, size and cost) with no link to any account, for that day's spending limit, and deletes them after midnight UTC.",
   stays:
     "Your cases, case log, checklists and settings are kept on this phone, not on the server, so they stay here unless you also choose to erase them below.",
   eraseChoice:
