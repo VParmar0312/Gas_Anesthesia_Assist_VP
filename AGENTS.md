@@ -83,7 +83,7 @@ The expected numbers live in `ops/HANDOFF.md` ("Starting checks").
 
 # Part 2. Studio rules
 
-<!-- BEGIN STUDIO RULES v1 -->
+<!-- BEGIN STUDIO RULES v2 -->
 <!-- Copied from studio-hq/AGENTS.md by standards/sync_rules.py. Do not edit here. -->
 
 ## 1. Start of every session
@@ -184,7 +184,11 @@ binding everywhere:
 - **Do not re-index the textbooks** and do not list the Drive folders again. Use the file IDs in
   `studio-hq/knowledge/anesthesia/DRIVE-FILES.csv` and the chapter map in `REFERENCE-INDEX.md`; download only the
   chapters the current row needs (`studio-hq/knowledge/anesthesia/HOW-TO-READ.md`).
-- Do not start subagents unless the owner asks; each one starts cold and re-reads what you already know.
+- **Subagents are allowed where they improve the quality, speed or efficiency of the work** (owner, 16 Dec 2026).
+  Give each a narrow, self-contained brief (goal, files, the rules it must keep, how to verify), run parallel builds in
+  isolated worktrees, and review and re-test every subagent change in the main tree before it is committed. Use an
+  independent reviewer when a read not anchored on yours is worth it. Do not start one for a lookup a few tool calls
+  can do; each one starts cold and re-reads what it needs.
 - Long-running probes and builds: run once, save the output, diff against it, rather than re-running to look again.
 
 ## 9. Writing

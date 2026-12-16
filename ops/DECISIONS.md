@@ -95,6 +95,7 @@ them until they are.
 | D-82 | 2026-12-15 | GAS2-DICT-1: dictation stays in 3.0-1. In 2.0 the dictate-plan button is removed; plans come in by pasting text only. | Roll out when higher quality. | Keyboard mic in a dictation box. | Owner, run 139, in chat: "Remote the dictate plan button in this version then. Only allow pasting a text plan." |
 | D-83 | 2026-12-15 | GAS2-CL-1: checklists you own ship complete and polished in 2.0; attending suggestions in 2.x. | Owner chose it. | See OWNER-REVIEW. | Owner, run 139, in chat |
 | D-84 | 2026-12-15 | GAS2-ICON-3: residents choose the icon in 2.x, after 2.0 ships. | Owner chose it. | See OWNER-REVIEW. | Owner, run 139, in chat |
+| D-85 | 2026-12-16 | Subagents are allowed where they improve the quality, speed or efficiency of the work; studio rules v2 (§8) and CLAUDE.md say so. Briefs are narrow and self-contained, parallel builds run in worktrees, every subagent change is reviewed and re-gated in the main tree before its commit. | Faster, higher-quality build. | Subagents only when asked (studio rules v1). | Owner, run 140, in chat: "Change the repository instructions which forbid subagent use ... authorize subagent use where it can improve the quality of the work, speed of the work, and efficiency of the work." |
 
 Agent notes on D-12 to D-16, said once (studio rules §5), and followed:
 - D-13 is implemented on the resident's device (an in-app web view holding the resident's own ACGME session). A Gas
