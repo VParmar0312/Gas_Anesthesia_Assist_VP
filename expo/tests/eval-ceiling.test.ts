@@ -330,29 +330,28 @@ test("C-31a: the Edge Function holds the evaluation before the model and settles
   // The evaluation needs the server key, and is refused before the body is read without it.
   assert.ok(at('kind === "eval" && !admin') < at("await readCapped(req"));
   // Both paths hold before the model; the evaluation's hold sits in the branch with no resident.
+  // C-23: the hold is per attempt (holdFor); the resident's branch returns before the evaluation's hold.
+  const residentBranch = at("    if (caller) {", at("const holdFor"));
   assert.ok(
-    at("} else {") <
+    at("spentUsd: h.spentUsd };\n    }", residentBranch) <
       at(
         "holdEval(deps, task, model, price, inputChars, d.maxTokens, new Date(), dayCap)",
       ),
   );
   const evalHold = at("holdEval(deps, task");
-  assert.ok(
-    at("if (!h.ok) return json(h.body, h.status);", evalHold) <
-      at("client.messages.create"),
-  );
+  // C-23: a refused hold returns before runAttempts sends anything (case-build-escalate.test.ts checks the order).
+  assert.ok(at("if (!h.ok) return h;", evalHold) < at("const result = await runAttempts("));
   assert.ok(
     src.includes('const task = caller ? "case-build" : "case-build-eval";'),
   );
   // The settle after the answer and the release after a refused model call no longer need a resident.
   assert.equal(src.includes("if (caller && price && holdId !== null)"), false);
   assert.equal(src.includes("if (caller && holdId !== null)"), false);
-  assert.ok(
-    src.includes(
-      "usageRow(caller ? caller.userId : null, task, model, price, msg.usage)",
-    ),
-  );
-  assert.ok(at("client.messages.create") < at("deps.settle(holdId, row)"));
+  // C-23: the charge after each attempt is in _shared/attempts.ts, with the caller's user id or null for the evaluation.
+  assert.ok(src.includes("caller ? caller.userId : null,\n    task,"));
+  const attempts = readFileSync(join(shared, "attempts.ts"), "utf8");
+  assert.ok(attempts.includes("usageRow(userId, task, model, price, answer.usage ?? {})"));
+  assert.ok(attempts.indexOf("await deps.send(") < attempts.indexOf("await deps.settle(h.holdId, row)"));
   // The real calls: the service-only function, and an update that matches a null user with IS NULL.
   assert.ok(src.includes('admin.rpc("ai_hold_eval"'));
   assert.ok(src.includes('update.is("user_id", null)'));

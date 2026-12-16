@@ -46,9 +46,22 @@ export type CaseBuildModel =
  */
 export const CASE_BUILD_ROUTES: Record<
   string,
-  { model: CaseBuildModel; effort: "low" | "medium" }
+  {
+    model: CaseBuildModel;
+    effort: "low" | "medium";
+    /**
+     * ADR-005 §3 "escalate when schema validation fails twice": after `after` answers on `model` that fail the
+     * server's schema check (supabase/functions/_shared/attempts.ts), one call on this model. ADR-005 names Opus for the
+     * plan task; the allowlist holds Haiku and Sonnet, so the next model up is Sonnet until E-31 says otherwise.
+     */
+    escalate?: { model: CaseBuildModel; after: number };
+  }
 > = {
-  "case-build": { model: CASE_BUILD_MODELS.first, effort: "low" },
+  "case-build": {
+    model: CASE_BUILD_MODELS.first,
+    effort: "low",
+    escalate: { model: CASE_BUILD_MODELS.escalate, after: 2 },
+  },
 };
 
 export const BUILD_FIELDS = [

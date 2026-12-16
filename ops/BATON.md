@@ -16,7 +16,7 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Updated | 2026-12-16 UTC, run 141 |
 | Branch | claude/eloquent-fermat-pbed1y → main (fast-forward only) |
 | Last pushed commit | git log -1 origin/claude/eloquent-fermat-pbed1y after fetching the branch |
-| Last reviewed commit | 428a616 (stranger review of abd3fc6..428a616, run 140: C-06a torn reads fixed, S-069 minor fixes) |
+| Last reviewed commit | 4ccf2cb plus the C-23 patch (stranger review run 141: 0 important, 4 minor, F1/F3/F4 fixed) |
 | Starting checks | 1,569 tests (run 141, 16 Dec), pg-migration-check 45 ok over 10 migrations; 17 mock e2e, export, 17 journeys OK, 13 audits exit 0, a11y 0. |
 | Row in hand | P-09f, then agent merges (L-10/L-07, J-NEURAXIAL, S-030a/b, C-23) |
 | Next step | Merge each agent commit after review and a full gate; one commit per row. |

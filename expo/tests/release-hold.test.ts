@@ -131,24 +131,20 @@ test("S-034e: the Edge Function releases a hold only through releasable, with th
   assert.ok(
     src.includes('import { releasable } from "../_shared/release.ts";'),
   );
-  const caught = at("} catch (e) {", at("client.messages.create"));
-  const isApi = at("if (e instanceof Anthropic.APIError) {", caught);
-  const gate = at("if (holdId !== null && releasable(e, Anthropic)) {", isApi);
-  const zero = at(
-    "const zero = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };",
-    gate,
-  );
+  // C-23: the release moved with the model call into _shared/attempts.ts; the function passes the SDK's classes.
   assert.ok(
-    zero <
-      at(
-        "deps.settle(holdId, usageRow(caller ? caller.userId : null, task, model, zero, {}))",
-        zero,
-      ),
+    at('import { releasable } from "../_shared/release.ts";') <
+      at("releasable: (e) => releasable(e, Anthropic),"),
   );
+  const attempts = readFileSync(join(shared, "attempts.ts"), "utf8");
+  const inA = (s: string, from = 0) => {
+    const i = attempts.indexOf(s, from);
+    assert.ok(i >= 0, s);
+    return i;
+  };
+  const caught = inA("} catch (e) {", inA("await deps.send("));
+  const gate = inA("if (deps.releasable(e)) {", caught);
+  assert.ok(gate < inA("await deps.settle(h.holdId, usageRow(userId, task, model, ZERO, {}));", gate));
   // The zero settle appears once, behind the gate.
-  assert.equal(src.split("const zero = {").length, 2);
-  assert.equal(
-    src.includes("if (holdId !== null) {\n        try {\n          const zero"),
-    false,
-  );
+  assert.equal(attempts.split("usageRow(userId, task, model, ZERO").length, 2);
 });

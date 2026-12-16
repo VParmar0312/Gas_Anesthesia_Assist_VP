@@ -22,7 +22,6 @@ import Anthropic from "npm:@anthropic-ai/sdk@1.18.0";
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import data from "../_shared/caseBuild.json" with { type: "json" };
 import {
-  buildRequest,
   type CaseBuildData,
   callerKind,
   checkInput,
@@ -30,6 +29,7 @@ import {
 import { dailyCeiling, dailyRequestCap } from "../_shared/meter.ts";
 import { MAX_BODY_BYTES, readCapped } from "../_shared/body.ts";
 import { releasable } from "../_shared/release.ts";
+import { type AttemptDeps, runAttempts } from "../_shared/attempts.ts";
 import {
   type ChargeDeps,
   hold,
@@ -202,77 +202,66 @@ Deno.serve(async (req: Request) => {
   }
   const input = checkInput(d, body, kind);
   if (!input.ok) return json({ error: input.error }, input.status);
-  const model = input.call.model;
-  const price = d.prices?.[model];
-
-  let spentBefore = 0;
-  let holdId: number | null = null;
-  let heldUsd = 0;
   const inputChars = d.system.length + JSON.stringify(d.schema).length + raw.length;
   const dayCap = dailyCeiling(Deno.env.get("GAS_DAILY_CEILING_USD"));
+  const requestCap = dailyRequestCap(Deno.env.get("GAS_DAILY_REQUEST_CAP"));
   // The task the row is charged under: the resident's call, or the evaluation's (whose row has no user_id).
   const task = caller ? "case-build" : "case-build-eval";
-  if (caller) {
-    const r = await reserve(deps, caller.jwt, price, inputChars, d.maxTokens, new Date(), dayCap);
-    if (!r.ok) return json(r.body, r.status);
-    const requestCap = dailyRequestCap(Deno.env.get("GAS_DAILY_REQUEST_CAP"));
-    const h = await hold(deps, caller.userId, "case-build", model, r.worstUsd, new Date(), dayCap, requestCap);
-    if (!h.ok) return json(h.body, h.status);
-    spentBefore = h.spentUsd;
-    holdId = h.holdId;
-    heldUsd = r.worstUsd;
-  } else {
+
+  // C-23 (ADR-005 §3): each attempt (the routed call, a retry, the escalated call) is held on its own before it is
+  // sent, against the same ceilings and request cap, and charged after (_shared/attempts.ts).
+  const holdFor: AttemptDeps["hold"] = async (model) => {
+    const price = d.prices?.[model];
+    if (caller) {
+      const r = await reserve(deps, caller.jwt, price, inputChars, d.maxTokens, new Date(), dayCap);
+      if (!r.ok) return r;
+      const h = await hold(deps, caller.userId, "case-build", model, r.worstUsd, new Date(), dayCap, requestCap);
+      if (!h.ok) return h;
+      return { ok: true, holdId: h.holdId, worstUsd: r.worstUsd, spentUsd: h.spentUsd };
+    }
     // C-31a: the evaluation (kind "eval") counts against the shared daily ceiling, atomically with residents' holds.
     const h = await holdEval(deps, task, model, price, inputChars, d.maxTokens, new Date(), dayCap);
-    if (!h.ok) return json(h.body, h.status);
-    holdId = h.holdId;
-    heldUsd = h.worstUsd;
-  }
+    if (!h.ok) return h;
+    return { ok: true, holdId: h.holdId, worstUsd: h.worstUsd, spentUsd: 0 };
+  };
 
-  try {
-    // deno-lint-ignore no-explicit-any
-    const msg = await client.messages.create(buildRequest(d, input.call) as any);
-    const text = msg.content.find((b) => b.type === "text");
-    let meter: { level: string; remainingUsd: number; charged: boolean } | undefined;
-    if (price && holdId !== null) {
-      // Charged at the requested model's price: the hold is corrected to the real cost before the answer goes back.
-      // Nothing is logged (E-33c). If the correction fails the hold keeps the worst case, so the call is still
-      // charged (over, never under) and the paid-for answer is returned. The evaluation's row has no user (C-31a)
-      // and its answer carries no meter: it has no monthly budget.
-      const row = usageRow(caller ? caller.userId : null, task, model, price, msg.usage);
-      let chargedUsd = row.cost_usd;
-      try {
-        await deps.settle(holdId, row);
-      } catch {
-        chargedUsd = Math.max(heldUsd, row.cost_usd);
-      }
-      if (caller)
-        meter = { ...meterAfter(spentBefore, chargedUsd, new Date()), charged: true };
-    }
-    return json({
-      version: d.version,
-      promptHash,
-      model: msg.model,
-      stop_reason: msg.stop_reason,
-      text: text && text.type === "text" ? text.text : "",
-      usage: msg.usage,
-      ...(meter ? { meter } : {}),
-    });
-  } catch (e) {
-    if (e instanceof Anthropic.APIError) {
+  const result = await runAttempts(
+    {
+      // deno-lint-ignore no-explicit-any
+      send: (request) => client.messages.create(request as any) as any,
+      hold: holdFor,
+      settle: deps.settle,
       // S-034e: only an API answer refusing the request (status 400-499: no answer, nothing billed) releases the hold.
-      // A connection error, timeout, abort or 5xx answer (all APIError subclasses or statuses) may have been served,
-      // so it keeps the hold at the worst case, as does any other failure.
-      if (holdId !== null && releasable(e, Anthropic)) {
-        try {
-          const zero = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };
-          await deps.settle(holdId, usageRow(caller ? caller.userId : null, task, model, zero, {}));
-        } catch {
-          // Left at the worst case: overcounts, never undercounts.
-        }
-      }
+      // A connection error, timeout, abort or 5xx answer may have been served, so it keeps the hold at the worst case.
+      releasable: (e) => releasable(e, Anthropic),
+    },
+    d,
+    input.call,
+    caller ? caller.userId : null,
+    task,
+  );
+  if (result.kind === "refused") return json(result.refusal.body, result.refusal.status);
+  if (result.kind === "error") {
+    const e = result.error;
+    if (e instanceof Anthropic.APIError)
       return json({ error: "model call failed", status: e.status ?? 0 }, 502);
-    }
     return json({ error: "model call failed" }, 502);
   }
+  const msg = result.answer;
+  const text = msg.content.find((b) => b.type === "text");
+  // The evaluation's row has no user (C-31a) and its answer carries no meter: it has no monthly budget.
+  const meter =
+    caller
+      ? { ...meterAfter(result.spentBeforeUsd, result.chargedUsd, new Date()), charged: true }
+      : undefined;
+  return json({
+    version: d.version,
+    promptHash,
+    model: msg.model,
+    stop_reason: msg.stop_reason,
+    text: text && text.type === "text" ? text.text ?? "" : "",
+    usage: msg.usage,
+    attempts: result.attempts,
+    ...(meter ? { meter } : {}),
+  });
 });

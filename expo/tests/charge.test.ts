@@ -421,8 +421,17 @@ test("C-22b: the Edge Function asks for a resident before it reads the body, and
   assert.ok(at("await readCapped(req") < at("reserve(deps"));
   assert.equal(src.includes("req.text()"), false);
   assert.ok(at("reserve(deps") < at("hold(deps"));
-  assert.ok(at("hold(deps") < at("client.messages.create"));
-  assert.ok(at("client.messages.create") < at("deps.settle(holdId, row)"));
+  // C-23: the hold, the model call and the charge run per attempt in _shared/attempts.ts (runAttempts).
+  assert.ok(at("hold(deps") < at("runAttempts("));
+  assert.ok(src.includes("client.messages.create"));
+  const attempts = readFileSync(join(shared, "attempts.ts"), "utf8");
+  const inAttempts = (s: string) => {
+    const i = attempts.indexOf(s);
+    assert.ok(i >= 0, s);
+    return i;
+  };
+  assert.ok(inAttempts("await deps.hold(model)") < inAttempts("await deps.send("));
+  assert.ok(inAttempts("await deps.send(") < inAttempts("await deps.settle(h.holdId, row)"));
   // The evaluation path is the only unmetered one, and it needs the exact token (and, C-31, the dev-only switch).
   assert.ok(src.includes('req.headers.get("x-gas-eval-token")'));
   assert.ok(
@@ -434,7 +443,7 @@ test("C-22b: the Edge Function asks for a resident before it reads the body, and
   // Nothing from the request or the answer is logged.
   assert.equal((src.match(/console\./g) ?? []).length, 0);
   // L-29: a failed correction leaves the hold at the worst case, and the meter the app sees says so.
-  assert.ok(src.includes("Math.max(heldUsd, row.cost_usd)"));
+  assert.ok(attempts.includes("Math.max(h.worstUsd, row.cost_usd)"));
 });
 
 test("L-29: requests in flight cannot pass the ceilings together; the hold refuses and fails closed", async () => {

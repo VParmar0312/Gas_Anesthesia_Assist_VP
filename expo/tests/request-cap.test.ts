@@ -274,13 +274,11 @@ test("C-14: the Edge Function passes the cap into the hold, and returns before t
     src.includes('dailyRequestCap(Deno.env.get("GAS_DAILY_REQUEST_CAP"))'),
   );
   assert.ok(src.includes("p_day_requests: a.dayRequestCap"));
-  assert.ok(
-    at("dayCap, requestCap)") < at("if (!h.ok) return json(h.body, h.status);"),
-  );
-  assert.ok(
-    at("if (!h.ok) return json(h.body, h.status);") <
-      at("client.messages.create"),
-  );
+  assert.ok(at("dayCap, requestCap)") < at("if (!h.ok) return h;"));
+  // C-23: a refused hold returns before runAttempts sends (case-build-escalate.test.ts), and a refused first hold
+  // answers with the hold's own status.
+  assert.ok(at("if (!h.ok) return h;") < at("const result = await runAttempts("));
+  assert.ok(src.includes('if (result.kind === "refused") return json(result.refusal.body, result.refusal.status);'));
 });
 
 test("C-14: the request-cap hold runs as the caller, under the lock, for service_role only", () => {

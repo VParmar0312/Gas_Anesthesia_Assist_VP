@@ -19,9 +19,13 @@ export type CaseBuildData = {
   /**
    * C-23 (ADR-005 §3): task → model and effort, generated from expo/content/ai/caseBuild.ts (CASE_BUILD_ROUTES). A
    * resident's call runs on its task's route; a route that is missing or names a model outside `models` falls back to
-   * models[0] at low effort.
+   * models[0] at low effort. `escalate` (ADR-005 §3, "when schema validation fails twice"): after `after` answers on
+   * the routed model that fail the server's schema check, one more call on `escalate.model` (see _shared/attempts.ts).
    */
-  routes?: Record<string, { model: string; effort: string }>;
+  routes?: Record<
+    string,
+    { model: string; effort: string; escalate?: { model: string; after: number } }
+  >;
   maxTokens: number;
   planChars: number;
   candidates: number;
@@ -38,7 +42,17 @@ export type CaseBuildCall = {
   candidates: Candidate[];
   model: string;
   effort: "low" | "medium";
+  /**
+   * C-23: present only on a resident's call whose route escalates; the evaluation runs on the model it chose, once.
+   * `after` answers on `model` that fail the server's schema check are followed by one call on `escalate.model`.
+   */
+  escalate?: Escalation;
 };
+
+export type Escalation = { model: string; after: number };
+
+/** Most routed-model attempts before escalating: bounds one request to MAX_ESCALATE_AFTER + 1 model calls. */
+export const MAX_ESCALATE_AFTER = 2;
 
 export type InputCheck =
   | { ok: true; call: CaseBuildCall }
@@ -48,18 +62,36 @@ const MAX_STAFF = 40;
 const MAX_NAME = 60;
 const MAX_TITLE = 200;
 
-/** C-23: the model and effort the server runs `task` on (ADR-005 §3). */
+/**
+ * C-23: the model and effort the server runs `task` on (ADR-005 §3), and its escalation when the route names a valid
+ * one: an allowed, priced model and a whole `after` from 1 to MAX_ESCALATE_AFTER. A broken escalation is dropped, never
+ * widened.
+ */
 export function routeFor(
   data: CaseBuildData,
   task: string,
-): { model: string; effort: "low" | "medium" } {
+): { model: string; effort: "low" | "medium"; escalate?: Escalation } {
   const r = data.routes?.[task];
   if (
     r &&
     data.models.includes(r.model) &&
     (r.effort === "low" || r.effort === "medium")
-  )
-    return { model: r.model, effort: r.effort };
+  ) {
+    const e = r.escalate;
+    const escalate =
+      e &&
+      typeof e.model === "string" &&
+      data.models.includes(e.model) &&
+      data.prices?.[e.model] &&
+      Number.isInteger(e.after) &&
+      e.after >= 1 &&
+      e.after <= MAX_ESCALATE_AFTER
+        ? { model: e.model, after: e.after }
+        : undefined;
+    return escalate
+      ? { model: r.model, effort: r.effort, escalate }
+      : { model: r.model, effort: r.effort };
+  }
   return { model: data.models[0], effort: "low" };
 }
 
@@ -126,6 +158,8 @@ export function checkInput(
       candidates: (candidates as Candidate[]).map(({ id, title }) => ({ id, title })),
       model,
       effort,
+      // C-23: only a resident's call escalates; the evaluation measures the model it chose, in one call (E-31).
+      ...(caller !== "eval" && route.escalate ? { escalate: route.escalate } : {}),
     },
   };
 }
