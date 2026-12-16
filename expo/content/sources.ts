@@ -3635,3 +3635,37 @@ sources["barash9-ch18"] = {
   scope:
     "Compound A: no renal injury in humans with low-flow (0.5–1 L/min) or closed-circuit sevoflurane, most countries without flow limits; desiccated absorbents form carbon monoxide and heat; calcium hydroxide absorbents avoid both",
 };
+
+sources["lit-figueredo2001"] = {
+  id: "lit-figueredo2001",
+  title:
+    "Figueredo E, Garcia-Fuentes EM. Assessment of the efficacy of esmolol on the haemodynamic changes induced by laryngoscopy and tracheal intubation: a meta-analysis. Acta Anaesthesiol Scand 2001;45(8):1011–1022. PMID 11576054",
+  version: "Meta-analysis, 38 trials, 2,009 patients; abstract read 16 Dec 2026",
+  url: "https://doi.org/10.1034/j.1399-6576.2001.450815.x",
+  checked: "2026-12-16",
+  scope:
+    "Esmolol blunts the heart-rate and blood-pressure response to laryngoscopy and intubation in a dose-dependent manner; a 200 mg bolus lowered diastolic pressure considerably; an infusion regimen is preferred to limit adverse effects",
+};
+
+sources["lit-berti1998"] = {
+  id: "lit-berti1998",
+  title:
+    "Berti M, Fanelli G, Casati A, et al. Comparison between epidural infusion of fentanyl/bupivacaine and morphine/bupivacaine after orthopaedic surgery. Can J Anaesth 1998;45(6):545–550. PMID 9669008",
+  version: "Randomized double-blind trial, 30 patients after total hip replacement; abstract read 16 Dec 2026",
+  url: "https://doi.org/10.1007/BF03012705",
+  checked: "2026-12-16",
+  scope:
+    "Epidural bupivacaine 0.125% at 4 mL/h with morphine 0.05 mg/mL or fentanyl 5 mcg/mL gave similar pain relief after total hip replacement; SpO2 fell more with morphine",
+};
+
+sources["lit-murdoch2002"] = {
+  id: "lit-murdoch2002",
+  title:
+    "Murdoch JA, Dickson UK, Wilson PA, et al. The efficacy and safety of three concentrations of levobupivacaine administered as a continuous epidural infusion in patients undergoing orthopedic surgery. Anesth Analg 2002;94(2):438–444. PMID 11812715",
+  version: "Randomized trial, 105 patients (hip or knee replacement); abstract read 16 Dec 2026",
+  url: "https://doi.org/10.1097/00000539-200202000-00040",
+  checked: "2026-12-16",
+  scope:
+    "Epidural levobupivacaine 0.0625%, 0.125% or 0.25% at 6 mL/h all gave adequate analgesia after hip or knee replacement; 0.25% gave longer analgesia and less morphine use, with motor block similar to 0.125%",
+};
+

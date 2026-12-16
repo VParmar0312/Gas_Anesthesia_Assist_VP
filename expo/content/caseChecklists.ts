@@ -743,9 +743,9 @@ const H39 = "hadzic2-ch39";
 
 /**
  * M-08: total hip arthroplasty, from Jaffe 6e 10.4 (Arthroplasty of the Hip and Anesthetic Considerations for Hip
- * Procedures) with Hadzic 2e ch 33B (fascia iliaca) and ch 39 (lumbar plexus), read 8 Dec 2026. Not copied: Jaffe's
- * epidural bupivacaine concentration in the postoperative table (0.0125%, ten times weaker than the knee section's
- * 0.125%); see ops/TESTFLIGHT-REVIEW.md item 130.
+ * Procedures) with Hadzic 2e ch 33B (fascia iliaca) and ch 39 (lumbar plexus), read 8 Dec 2026. Jaffe's postoperative
+ * epidural bupivacaine 0.0125% (ten times weaker than the knee section's 0.125%) is not copied into an item; V-D52g
+ * (run 142) shows it as a difference with M&M ch 48's 0.0625–0.125% adopted (TESTFLIGHT-REVIEW 130).
  */
 const tha: CaseChecklist = {
   setupId: "setup-total-hip-arthroplasty",
@@ -987,6 +987,17 @@ const tha: CaseChecklist = {
         text: "Fascia iliaca block or local infiltration analgesia (Hadzic); a lumbar plexus block is not recommended, as its risks outweigh the benefit.",
         why: "PROSPECT 2021 (108 RCTs, 21 meta-analyses) recommends fascia iliaca block or local infiltration and advises against lumbar plexus, femoral and epidural analgesia for total hip arthroplasty.",
         sources: ["hadzic2-ch33b", "hadzic2-ch39", "lit-anger2021"],
+      },
+    },
+    {
+      topic: "Epidural bupivacaine strength",
+      detail:
+        "Jaffe 6e 10.4's postoperative table gives epidural bupivacaine 0.0125% with hydromorphone, ten times weaker than the 0.125% in Jaffe's knee section; M&M 7e ch 48 gives 0.0625–0.125% with a lipophilic opioid.",
+      sources: [J104, "mm7-ch48"],
+      adopted: {
+        text: "Where an epidural is used (PROSPECT advises against it for this operation), bupivacaine 0.0625–0.125% with the opioid, as M&M gives.",
+        why: "After hip replacement, bupivacaine 0.125% at 4 mL/h with morphine or fentanyl gave similar good relief; in hip and knee replacement, levobupivacaine 0.0625%, 0.125% and 0.25% all gave adequate analgesia, 0.25% the longest.",
+        sources: ["mm7-ch48", "lit-berti1998", "lit-murdoch2002", "lit-anger2021"],
       },
     },
   ],
@@ -1268,9 +1279,9 @@ const MM27 = "mm7-ch27";
 
 /**
  * M-08: craniotomy for brain tumor, from Jaffe 6e 1.1 (Craniotomy for Tumor and its anesthetic considerations) and
- * M&M 7e ch 27 (craniotomy for mass lesions, posterior fossa, venous air embolism), read 8 Dec 2026. Not copied:
- * M&M's esmolol dose for intubation ("0.5–1.0 mcg/kg"; an esmolol bolus is usually given in mg/kg), see
- * ops/TESTFLIGHT-REVIEW.md item 134.
+ * M&M 7e ch 27 (craniotomy for mass lesions, posterior fossa, venous air embolism), read 8 Dec 2026. M&M ch 27's
+ * esmolol dose for intubation ("0.5–1.0 mcg/kg") is not copied into an item; V-D52g (run 142) adds it as a difference
+ * with M&M ch 14's mg/kg bolus adopted (TESTFLIGHT-REVIEW 134).
  */
 const craniotomy: CaseChecklist = {
   setupId: "setup-craniotomy-tumor",
@@ -1556,6 +1567,17 @@ const craniotomy: CaseChecklist = {
       detail:
         "Jaffe 6e 1.1 maintains with a volatile in 50:50 O₂/N₂O, replacing N₂O with propofol when more ICP control is needed. M&M 7e ch 27: N₂O enlarges entrained air and pneumocephalus and is rarely used for sitting craniotomies.",
       sources: [J11, MM27],
+    },
+    {
+      topic: "Esmolol at intubation",
+      detail:
+        "M&M 7e ch 27 prints the esmolol dose for intubation in micrograms (0.5–1.0 mcg/kg); M&M 7e ch 14, the drug chapter, gives a bolus of 0.2–0.5 mg/kg for laryngoscopy and intubation.",
+      sources: [MM27, "mm7-ch14"],
+      adopted: {
+        text: "Esmolol 0.2–0.5 mg/kg IV before laryngoscopy, the dose in M&M's drug chapter; where pressure must not fall, a slower load and an infusion instead of one large bolus.",
+        why: "In 38 trials with 2,009 patients, esmolol blunted the heart-rate and pressure rise at intubation in proportion to dose; a 200 mg bolus lowered diastolic pressure considerably, and the authors preferred an infusion.",
+        sources: ["mm7-ch14", "lit-figueredo2001"],
+      },
     },
   ],
 };

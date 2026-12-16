@@ -204,9 +204,14 @@ test("M-08: total hip arthroplasty checklist reads Jaffe 10.4 with Hadzic's two 
       "Intrathecal morphine dose",
       "Fascia iliaca volume",
       "Which block for the hip",
+      "Epidural bupivacaine strength",
     ],
   );
-  // The postoperative table's 0.0125% epidural bupivacaine looks misprinted (TESTFLIGHT-REVIEW 130): not copied.
+  // V-D52g: the epidural strength is a difference with M&M ch 48's 0.0625–0.125% adopted.
+  const epidural = c.differences.find((d) => d.topic === "Epidural bupivacaine strength")!;
+  assert.match(epidural.adopted!.text, /0\.0625–0\.125%/);
+  for (const id of ["lit-berti1998", "lit-murdoch2002"]) assert.ok(epidural.adopted!.sources.includes(id), id);
+  // The postoperative table's 0.0125% epidural bupivacaine looks misprinted (TESTFLIGHT-REVIEW 130): not copied into an item.
   assert.ok(!/0\.0125/.test(all));
 });
 
@@ -265,9 +270,13 @@ test("M-08: craniotomy for tumor checklist reads Jaffe 1.1 with M&M ch 27 and sh
   for (const id of ["jaffe6-1.1", "mm7-ch27"]) assert.ok(cited.has(id), id);
   assert.deepEqual(
     c.differences.map((d) => d.topic),
-    ["PaCO₂ target", "Mannitol dose", "Head elevation", "Nitrous oxide"],
+    ["PaCO₂ target", "Mannitol dose", "Head elevation", "Nitrous oxide", "Esmolol at intubation"],
   );
-  // M&M prints the esmolol intubation dose as 0.5–1.0 mcg/kg (TESTFLIGHT-REVIEW 134): not copied.
+  // V-D52g: the esmolol dose is a difference with M&M ch 14's mg/kg bolus adopted.
+  const esmolol = c.differences.find((d) => d.topic === "Esmolol at intubation")!;
+  assert.match(esmolol.adopted!.text, /0\.2–0\.5 mg\/kg IV/);
+  assert.ok(esmolol.adopted!.sources.includes("lit-figueredo2001"));
+  // M&M prints the esmolol intubation dose as 0.5–1.0 mcg/kg (TESTFLIGHT-REVIEW 134): not copied into an item.
   assert.ok(!/mcg\/kg[^.;]*esmolol|esmolol[^.;]*mcg\/kg/.test(all));
   for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
 });

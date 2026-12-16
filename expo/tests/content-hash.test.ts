@@ -65,7 +65,10 @@ const EXPECTED: Record<string, string> = {
   // of cheatSheets before and after shows that one added id and nothing else (before: 284eb4c2631b63d0).
   cheatSheets: "aaf2c7ffd1ecdf30",
   caseSetups: "e3592f6c29230bd0",
-  checklists: "5cc6821f2512925e",
+  // V-D52g (run 142): the craniotomy checklist gained one difference ("Esmolol at intubation") and the total hip
+  // checklist one ("Epidural bupivacaine strength"), each with an adopted view; JSON diffs of every checklist showed only
+  // those two additions (was 5cc6821f2512925e).
+  checklists: "398f923f787c5e7d",
   blocks: "59caf8211dbe5618",
   blockDetails: "441cd316c33cd663",
 };
