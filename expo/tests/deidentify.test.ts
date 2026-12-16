@@ -34,6 +34,10 @@ test("dates of birth and calendar dates; relative days and a year alone are kept
   // V-D52u (run 144): the DOB cue has to end its word, or a drug name that starts with it reads as a date of birth.
   assert.deepEqual(types("dobutamine 5 mcg/kg/min, borne well"), []);
   assert.deepEqual(types("DOB06/23/1912"), ["DATE"]);
+  // E-03f review: a month glued to the cue is still a date of birth, removed whole.
+  for (const t of ["DOBJan 3, 1950", "dobJune 3, 1950", "DOBMarch 3 1950", "bornJan 3, 1950"])
+    assert.equal(deidentify(t).clean, "[DATE]", t);
+  assert.doesNotMatch(deidentify("Pt DOBJan 3 1950").clean, /1950/);
 });
 
 test("ages over 89 only", () => {

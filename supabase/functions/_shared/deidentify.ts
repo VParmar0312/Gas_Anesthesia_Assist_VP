@@ -54,9 +54,10 @@ const TEMP_CUE =
 const patterns: [IdentifierType, RegExp][] = [
   // Labelled identifiers and dates of birth. V-D52u (run 144): the cue must end its word, or the case-insensitive "DOB"
   // swallows any word that starts with it ("dobutamine" came back as a date of birth) and "born" swallows "borne".
+  // E-03f review: a month name glued to the cue ("DOBJan 3, 1950") is still a date of birth.
   [
     "DATE",
-    /\b(?:DOB|D\.O\.B\.|date of birth|born(?: on)?)(?![A-Za-z])\s*[:#]?\s*[^\s,;]+(?:\s+\d{1,2},?\s+\d{2,4})?/gi,
+    /\b(?:DOB|D\.O\.B\.|date of birth|born(?: on)?)(?:(?![A-Za-z])|(?=(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)))\s*[:#]?\s*[^\s,;]+(?:\s+\d{1,2},?\s+\d{2,4})?/gi,
   ],
   [
     "ID",
