@@ -3457,3 +3457,26 @@ sources["lit-luo2026"] = {
   scope:
     "Crystalloid given fell 38% after routine fasting-deficit replacement was reduced; vasopressor use did not rise (adjusted OR 1.13, 95% CI 0.92–1.38, which does not exclude a meaningful increase); short ambulatory cases in healthy children",
 };
+
+// V-D52f2 (D-52): sugammadex dosing by depth of block.
+sources["lit-abrishami2009"] = {
+  id: "lit-abrishami2009",
+  title:
+    "Abrishami A, Ho J, Wong J, Yin L, Chung F. Sugammadex, a selective reversal medication for preventing postoperative residual neuromuscular blockade. Cochrane Database Syst Rev 2009;(4):CD007362; summarised in Anesth Analg 2010;110(4):1239. PMID 20357160",
+  version: "Cochrane systematic review (Cochrane Corner summary); abstract read 16 Dec 2026",
+  url: "https://doi.org/10.1213/ANE.0b013e3181ce8d5e",
+  checked: "2026-12-16",
+  scope:
+    "Sugammadex 2, 4 and 16 mg/kg reversed rocuronium block at reappearance of the second twitch, at 1–2 post-tetanic counts, and 3–5 min after rocuronium",
+};
+
+sources["lit-hristovska2017"] = {
+  id: "lit-hristovska2017",
+  title:
+    "Hristovska AM, Duch P, Allingstrup M, Afshari A. Efficacy and safety of sugammadex versus neostigmine in reversing neuromuscular blockade in adults. Cochrane Database Syst Rev 2017;8:CD012763. PMID 28806470",
+  version: "Cochrane systematic review, 41 trials; abstract read 16 Dec 2026",
+  url: "https://doi.org/10.1002/14651858.CD012763",
+  checked: "2026-12-16",
+  scope:
+    "Sugammadex 2 mg/kg reversed moderate block (T2) about 10 min faster than neostigmine 0.05 mg/kg; 4 mg/kg reversed deep block (post-tetanic count 1–5) about 46 min faster than neostigmine 0.07 mg/kg; fewer adverse events (RR 0.60)",
+};

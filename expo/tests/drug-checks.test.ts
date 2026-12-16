@@ -108,6 +108,7 @@ test("only the contradicted v1 values change; the v1 file stays verbatim as hist
     "Propofol",
     "Etomidate",
     "Neostigmine",
+    "Sugammadex",
     "Ephedrine",
     "Atropine",
     "Tranexamic Acid (TXA)",
@@ -116,11 +117,18 @@ test("only the contradicted v1 values change; the v1 file stays verbatim as hist
   ]);
   // V-D52a (D-52): CRASH-2 regimen and the ASRA lipid bolus rate; v1 text stays verbatim beside them.
   const txa = checkedDrugs.find((d) => d.name === "Tranexamic Acid (TXA)")!;
-  assert.match(txa.dose, /1 g IV over 10 min \(within 3hr\), then 1 g over 8 hr/);
+  assert.match(
+    txa.dose,
+    /1 g IV over 10 min \(within 3hr\), then 1 g over 8 hr/,
+  );
   const lipid = checkedDrugs.find((d) => d.name === "Intralipid 20%")!;
   assert.match(lipid.dose, /bolus over 2–3 min/);
   assert.match(lipid.dose, /max 12 mL\/kg/);
-  assert.match(allDrugs.find((d) => d.name === "Intralipid 20%")!.dose, /over 1 min/, "v1 text kept verbatim");
+  assert.match(
+    allDrugs.find((d) => d.name === "Intralipid 20%")!.dose,
+    /over 1 min/,
+    "v1 text kept verbatim",
+  );
   const v1Propofol = allDrugs.find((d) => d.name === "Propofol")!;
   assert.match(
     v1Propofol.dose,
@@ -179,4 +187,20 @@ test("library entries carry the corrected text, the textbook sections and the ci
     /Requires TOF ≥2 twitches/,
     "v1 kept verbatim",
   );
+});
+
+test("V-D52f2 (D-52): sugammadex dose follows the depth of block; v1 text kept verbatim", () => {
+  const v1 = allDrugs.find((d) => d.name === "Sugammadex")!;
+  assert.match(
+    v1.dose,
+    /Routine reversal \(TOF ≥2\): 2–4 mg\/kg IV/,
+    "v1 text kept verbatim",
+  );
+  const checked = checkedDrug(v1);
+  assert.match(checked.dose, /TOF count ≥ 2\): 2 mg\/kg IV/);
+  assert.match(checked.dose, /post-tetanic count ≥ 1\): 4 mg\/kg IV/);
+  assert.match(checked.dose, /immediate reversal: 16 mg\/kg IV/);
+  const check = drugChecks.find((c) => c.name === "Sugammadex")!;
+  for (const id of ["barash9-ch21", "lit-abrishami2009", "lit-hristovska2017"])
+    assert.ok(check.sources.includes(id), id);
 });

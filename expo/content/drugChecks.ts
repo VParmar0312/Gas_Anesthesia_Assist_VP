@@ -358,6 +358,7 @@ drugChecks.push(
 );
 
 const nmb = ["mm7-ch11", "mm7-ch12", "barash9-ch21"];
+const nmbSugammadex = [...nmb, "lit-abrishami2009", "lit-hristovska2017"];
 const NMB_SHARED =
   "Volatile agents lower nondepolarizer requirements by at least 15% (desflurane > sevoflurane > isoflurane); aminoglycosides, magnesium, hypothermia, hypokalemia, hypocalcemia and respiratory acidosis deepen or prolong block (M&M 7e ch 11–12). Residual paralysis is common: clinical tests are insensitive, and only quantitative monitoring confirms a train-of-four ratio ≥ 0.9 (Barash 9e ch 21).";
 
@@ -479,7 +480,7 @@ drugChecks.push(
   {
     name: "Sugammadex",
     checkedOn: ON,
-    sources: nmb,
+    sources: nmbSugammadex,
     textbook: [
       {
         title: "Doses by depth of block",
@@ -489,12 +490,16 @@ drugChecks.push(
         title: "Cautions",
         body: "Binds rocuronium > vecuronium >> pancuronium; no effect on cisatracurium or other benzylisoquinolines; a later steroidal relaxant may be less effective (M&M, Barash). Renally cleared: not recommended with creatinine clearance < 30 mL/min (M&M); high-flux dialysis removes it (Barash). Hormonal contraceptives: use a non-hormonal method for 7 days (M&M). Toremifene, flucloxacillin and fusidic acid bind it; aPTT rises briefly; anaphylaxis usually within 4 min (Barash). Reversal is not always complete: monitor objectively (Barash).",
       },
+      {
+        title: "Gas follows: the dose matches the depth of block",
+        body: "Changed from v1's “2–4 mg/kg for TOF ≥ 2”. Two Cochrane reviews tested 2 mg/kg at reappearance of the second twitch, 4 mg/kg at a post-tetanic count of 1–5, and 16 mg/kg 3–5 min after rocuronium (Abrishami 2009; Hristovska 2017), the same steps Barash 9e ch 21 gives. 4 mg/kg belongs to deep block, not to a count of 2 or more.",
+      },
     ],
-    corrections: {},
-    notVerified: [
-      "“2–4 mg/kg for TOF ≥ 2” (Barash: 2 mg/kg at TOF ≥ 2, 4 mg/kg for deeper block)",
-      "Pediatric dosing “same as adult”",
-    ],
+    // V-D52f2 (D-52): v1 put 4 mg/kg in the TOF ≥ 2 band; Barash 9e ch 21 and the Cochrane reviews dose by depth.
+    corrections: {
+      dose: "Moderate block (TOF count ≥ 2): 2 mg/kg IV; deep block (count 0–1, post-tetanic count ≥ 1): 4 mg/kg IV; immediate reversal: 16 mg/kg IV",
+    },
+    notVerified: ["Pediatric dosing “same as adult”"],
   },
 );
 
@@ -1340,9 +1345,7 @@ drugChecks.push(
     corrections: {
       dose: "LAST: 1.5 mL/kg IV bolus over 2–3 min; then 0.25 mL/kg/min; repeat bolus x2 if unstable; max 12 mL/kg",
     },
-    notVerified: [
-      "Egg or soy allergy; interference with ECMO",
-    ],
+    notVerified: ["Egg or soy allergy; interference with ECMO"],
   },
 );
 
