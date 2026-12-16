@@ -21,7 +21,7 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Row in hand | None. V-D52f, f1, f3 and j in progress (remaining items in each row's notes); V-D52s, t, u todo. |
 | Next step | In the research environment: V-D52u (read the DailyMed label for each of the 44 drugs still "Checked against" and add doseSources or a Corrections row), then V-D52t and V-D52s. V-D52j waits on GAS2-VD52-2. 2.x rows stay off-limits (D-59). |
 | Uncommitted intentions | None |
-| Owner items waiting | GAS2-D86-1 (attending review of TESTFLIGHT 355), GAS2-VD52-2 (AHA Part 9 PDF), GAS2-R12-1 (Progress counts unfileable cases), GAS2-K31-1 (four help-page hosts), GAS2-C23-1 (redeploy case-build to gas-dev; now also carries C-23 escalation), GAS2-C23-2 (escalation cost), GAS2-S030-1 (four tool-row choices), GAS2-C06A-1, GAS2-ACGME-1, GAS2-SMTP-1, GAS2-PROD-2, GAS2-34 delete test, GAS_ALLOW_EVAL_TOKEN on gas-dev, written ZDR (D-67), C-19 policy publish, L-07b with a TestFlight build |
+| Owner items waiting | GAS2-D86-1 (attending review of TESTFLIGHT 355), GAS2-VD52-2 (AHA Part 9 PDF), GAS2-R12-1 (Progress counts unfileable cases), GAS2-K31-1 (four help-page hosts), GAS2-C23-2 (escalation cost), GAS2-S030-1 (four tool-row choices), GAS2-C06A-1, GAS2-ACGME-1, GAS2-SMTP-1, GAS2-PROD-2, GAS2-34 delete test, GAS_ALLOW_EVAL_TOKEN on gas-dev, written ZDR (D-67), C-19 policy publish, L-07b with a TestFlight build |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 
 ## Hand-over note
