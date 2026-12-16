@@ -6,6 +6,12 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
 
 ## Runs
 
+### Run 140 • 16 December 2026 UTC • Claude
+- S-030 5e68eb4, C-15 5fe6203, C-08c 9cd6679, D-85 abd3fc6, C-20a 40aec05, C-06a 449d4ba then aa0a1f8 (review fix),
+  S-068 f0524e7, S-067b 121a2ff, K-35a a79cdf7 (worktree), C-23 428a616 (worktree), S-069 ba24f06, W-03e 57ef28a.
+  Stranger reviews of 842ab12..abd3fc6 (no important findings) and abd3fc6..428a616 (C-06a torn reads, fixed).
+  Tests 1,550 -> 1,568; pg check 43 -> 45 ok.
+
 ### Run 139 • 14 December 2026 UTC • Claude
 - Fourth part (15 Dec): C-20 audit b6a21dd, S-034d fbec351, C-31a c493b59, C-08a 5e00c0e, C-19 draft 8d29d16, S-034e ed73374 and 3154af7, S-030 6ba9cd3 and 0d86482, C-19a 953d51e. Stranger review of b6a21dd..5e00c0e found the S-034d address regression; fixed in S-034e. 1,465 -> 1,489 tests.
 - Third part (15 Dec): C-14 00daf0d, S-034c 0bce6dd, C-08 374f754 (in progress), S-046a a6a84c4, C-08b e1038a2 (stranger review fixes). Each built by a worktree agent and re-gated here: 1,441 -> 1,465 tests, e2e 17, journeys 17, 13 audits, a11y 0. pg-migration-check checks 6 and 7 added.

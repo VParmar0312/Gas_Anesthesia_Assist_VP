@@ -72,6 +72,16 @@ progress: S-058 (Submit and Submit all on the mock; live check D-31 waits until 
 C-28. New owner items: GAS2-SMTP-1 (custom SMTP, guide Step 0), GAS2-PROD-2. 1,548 tests; pg-migration-check 40 ok
 lines over 9 migrations (three checks of the dropped overload replaced by checks 9 and 9b).
 
+**Run 140 (Claude, 16 Dec 2026).** Studio rules v2 allow subagents (D-85; studio-hq 2c37a32). Done: S-030 (STOP-Bang
+joins the tool row only on a sleep-apnea finding; third held-out set labelled first: recall 56/64, precision 56/62),
+C-15 (no server function logs anything), C-08c (pg_cron purge of de-linked usage rows after their UTC day; applied on
+gas-dev, job active), C-20a (supabase/config.toml pins verify_jwt), S-067b, S-068, S-069 (two stranger reviews), K-35a
+(worktree: calendar suggestion on Capture, paste-plan, board), W-03e (carotid = major vessel, ACGME PR 4.4.c.4; Corrections
+row). In progress: C-23 (worktree: server route table; escalation rule open; needs redeploy GAS2-C23-1), C-06a (store
+serialised per key; lock kept until GAS2-C06A-1), L-14, L-23. New rows: S-030a, S-030b, S-067b, S-068, S-069, K-35b.
+New owner items: GAS2-C23-1, GAS2-C06A-1, GAS2-ACGME-1. 712/982; 1,568 tests; pg-migration-check 45 ok over 10 migrations.
+The environment now allows vparmar0312.github.io (live support and privacy pages).
+
 **Run 135 (Claude).** S-006 (5eaba0d) rebuilt Today: capture bar, hero case card, filing strip, pace and week cards,
 Repeat last (hold logs). Template shortcuts are on the Log tab (press and hold logs), My checklists and Room setup on
 Plan, Airway and Recently opened in Library. Controls 11 and words 66 against 7 and 40: missed, because the budget
@@ -236,21 +246,21 @@ Run the route audits and the stateful case check. Static empty screens miss the 
    j and m remain open. Preserve clinical material unless the owner explicitly authorizes sourced changes.
 4. Treat J-K33a and X-10 as pending decisions. Continue V2 before implementing V3. See [owner review](OWNER-REVIEW.md).
 
-## 3. Starting checks (expected 2026-12-15, end of run 139, fifth part)
+## 3. Starting checks (expected 2026-12-16, end of run 140)
 
-`python3 scripts/pg-migration-check.py` (repo root, local PostgreSQL 16): all checks passed, 9 migrations, checks 1-9 (40 ok lines).
+`python3 scripts/pg-migration-check.py` (repo root, local PostgreSQL 16): all checks passed, 10 migrations, checks 1-10c (45 ok lines).
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1548/1548 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1568/1568 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 17 of 17 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 node ../scripts/surface-budget.js dist   # exit 0, 14 screens: 5 within budget, 9 over, 0 enforced failures; 2 reported with no budget (run 139; /or 18/34/1 with a case, GAS2-S041-1)
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
 npm audit                      # 9 moderate in the cloud (npm 11.19.1, Node 24.22.3), 43 on the Mac in run 123 (X-13: record versions and `npm audit --json` on the next Mac run), 0 high, 0 critical (Expo SDK 58, B-06a: css-what via react-native-svg, minimatch via @expo/fingerprint, uuid via @expo/ngrok)
 npm run eval:accuracy          # offline E-24 report. -- --strict exits 1 for four low scores and two evidence gaps
-npm run eval:plans             # rules-2026-12-12: anesthesia 49, others 52 of 52
+npm run eval:plans             # rules-2026-12-16a: anesthesia 51, others 52 of 52 (W-03e relabelled the carotid case; category 52)
 npm run eval:plans -- plan-heldout.json    # 24 of 24 every field (tuned, E-06h)
 npm run eval:plans -- plan-heldout2.json   # 24 of 24 every field (tuned, E-06j)
 npm run eval:plans -- plan-heldout3.json   # 24 of 24 every field (tuned, E-06l)
@@ -326,6 +336,14 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
   `scripts/ledger.py`.
 
 ## 6. Lessons learned
+
+- **Run 140:** never run `prettier --write` on a whole existing file to tidy one edit: several files are not
+  prettier-formatted, and source-pattern tests (schedule-lines, training-depth) match their one-line calls. Edit the
+  lines and format only new files.
+- **Run 140:** a store that splits one value over several Keychain items is not atomic; anything that drops a lock
+  around it must serialise per key (services/supabaseCore.ts chunkedStore). Test with a slow base store, not a Map.
+- **Run 140:** the Supabase CLI refuses a hosted deploy from an agent without the owner's confirmation; ask in chat and
+  record the command in OWNER-REVIEW rather than retrying.
 
 - Run 139. In a worktree, never symlink `expo/node_modules` to the main checkout: `expo export` then builds the main
   checkout's `app/` (expo-router resolves the root through the link), so browser checks test a stale bundle. Use a
