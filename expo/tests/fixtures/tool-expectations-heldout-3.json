@@ -1,0 +1,29 @@
+{
+  "note": "S-030 (run 140, 16 Dec 2026): twenty-four fresh synthetic cases for the tool row, labelled by one person before any scoring and before the run 140 rule change, committed on their own ahead of that change. Same conventions as the earlier sets: body when an adult weight is given, pediatric-setup for a child, apfel for a woman or a PONV history, stop-bang when the case states snoring, sleep apnea, hypertension or a BMI over 35, rcri when it states ischemic heart disease, heart failure, insulin-treated diabetes or creatinine over 2 mg/dL, local-max for a block or neuraxial technique, neuraxial-dose for a spinal, transfusion where large blood loss is expected. A label list may be longer than the four-chip row. UI evaluation only, not a review of clinical appropriateness. Never tune against these labels. No patient data.",
+  "cases": [
+    { "board": "0730 Laparoscopic inguinal hernia repair GA", "plan": "58 yo M, 82 kg. Nonsmoker.", "expect": ["body"] },
+    { "board": "0800 TURP spinal", "plan": "72 yo M, 76 kg. CAD, HTN.", "expect": ["neuraxial-dose", "local-max", "rcri", "stop-bang", "body"] },
+    { "board": "0900 Knee arthroscopy GA LMA", "plan": "45 yo F, 68 kg. Hx PONV.", "expect": ["apfel", "body"] },
+    { "board": "1000 Shoulder arthroscopy interscalene block and GA", "plan": "61 yo M, 95 kg. OSA on CPAP, BMI 36.", "expect": ["stop-bang", "local-max", "body"] },
+    { "board": "1100 Cystoscopy GA LMA", "plan": "66 yo M, 80 kg.", "expect": ["body"] },
+    { "board": "1200 Tonsillectomy GA", "plan": "6 yo M, 22 kg. Snores.", "expect": ["pediatric-setup"] },
+    { "board": "0730 Whipple GA", "plan": "64 yo F, 60 kg. Insulin-dependent DM. Thoracic epidural.", "expect": ["transfusion", "rcri", "apfel", "local-max", "body"] },
+    { "board": "0745 CABG", "plan": "68 yo M, 88 kg. CAD, CHF, Cr 1.6.", "expect": ["rcri", "transfusion", "body"] },
+    { "board": "0800 VATS lobectomy GA", "plan": "70 yo M, 72 kg. Former smoker. Paravertebral block.", "expect": ["lung-protective", "local-max", "body"] },
+    { "board": "0900 Laparoscopic cholecystectomy GA", "plan": "38 yo F, 64 kg. Nonsmoker.", "expect": ["apfel", "body"] },
+    { "board": "1300 Hand surgery axillary block", "plan": "55 yo M, 90 kg.", "expect": ["local-max", "body"] },
+    { "board": "1400 Cataract MAC", "plan": "79 yo M, 70 kg. HTN.", "expect": ["stop-bang", "body"] },
+    { "board": "0730 Posterior spinal fusion GA", "plan": "57 yo F, 78 kg. Snores, HTN.", "expect": ["stop-bang", "apfel", "transfusion", "body"] },
+    { "board": "0800 Mastectomy GA", "plan": "49 yo F, 66 kg. Nonsmoker, Hx PONV. PECS block.", "expect": ["apfel", "local-max", "body"] },
+    { "board": "1000 Pyloromyotomy GA", "plan": "5 wk M, 4 kg.", "expect": ["pediatric-setup"] },
+    { "board": "1100 Open nephrectomy GA", "plan": "62 yo M, 85 kg. Cr 2.3.", "expect": ["rcri", "transfusion", "body"] },
+    { "board": "1200 Femoral-popliteal bypass GA", "plan": "69 yo M, 77 kg. CAD, insulin-dependent DM.", "expect": ["rcri", "body"] },
+    { "board": "1300 Laparoscopic Nissen fundoplication GA", "plan": "52 yo F, 101 kg, 160 cm.", "expect": ["stop-bang", "apfel", "body"] },
+    { "board": "1400 Septoplasty GA", "plan": "34 yo M, 85 kg. Snores.", "expect": ["stop-bang", "body"] },
+    { "board": "0730 Total knee arthroplasty spinal and adductor canal block", "plan": "71 yo F, 82 kg. HTN.", "expect": ["neuraxial-dose", "local-max", "stop-bang", "apfel", "body"] },
+    { "board": "0800 Hip fracture fixation spinal", "plan": "88 yo F, 52 kg. CHF.", "expect": ["neuraxial-dose", "local-max", "rcri", "apfel", "body"] },
+    { "board": "0900 Cesarean delivery epidural", "plan": "32 yo F, 80 kg. Labor epidural in place.", "expect": ["labor-epidural", "local-max", "apfel", "body"] },
+    { "board": "1000 ERCP MAC", "plan": "59 yo M, 74 kg.", "expect": ["body"] },
+    { "board": "1100 Dental extractions GA", "plan": "4 yo F, 17 kg.", "expect": ["pediatric-setup"] }
+  ]
+}
