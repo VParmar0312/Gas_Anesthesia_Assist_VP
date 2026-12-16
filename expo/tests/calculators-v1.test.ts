@@ -127,15 +127,15 @@ test("MAC tab: linear 6% per decade over 40, 30% floor, N2O 104%, opioid saving"
     ageMac: "2.00",
     finalMac: "2.00",
     macAwake: "0.60",
-    macBar: "2.20",
+    macBar: "3.00", // V-D52d: 1.5 x MAC (Barash 9e ch 18, Miller's Basics 8e ch 7, Roizen 1981)
     bloodGas: 0.65,
   });
-  // 80 y: 2 × (1 − 0.06 × 4) = 1.52; with 52% N2O: 1.52 × 0.5 = 0.76; awake 0.6 × 0.76 = 0.456; BAR 2.2 × 0.76 = 1.672.
+  // 80 y: 2 × (1 − 0.06 × 4) = 1.52; with 52% N2O: 1.52 × 0.5 = 0.76; awake 0.6 × 0.76 = 0.456; BAR 3.0 × 0.76 = 2.28.
   const old = macV1(0, 80, 52, 0);
   assert.equal(old.ageMac, "1.52");
   assert.equal(old.finalMac, "0.76");
   assert.equal(old.macAwake, "0.46");
-  assert.equal(old.macBar, "1.67");
+  assert.equal(old.macBar, "2.28");
   assert.equal(macV1(0, 200, 0, 0).ageMac, "0.60"); // floor 0.3 × 2
   assert.equal(macV1(1, 30, 0, 50).finalMac, "3.00"); // desflurane 6 × 0.5; no change under 40
   assert.equal(macV1(2, 40, 104, 0).finalMac, "0.00"); // 104% N2O alone is 1 MAC
@@ -438,4 +438,30 @@ test("V-D52n: BMI classes follow WHO (overweight from 25, obesity from 30), with
   assert.equal(at(25.1), "Overweight");
   assert.equal(at(29.9), "Overweight");
   assert.equal(at(30.1), "Obese I");
+});
+
+test("V-D52d (Corrections, run 144): MAC-BAR is 1.5 × MAC for every v1 agent", () => {
+  // Barash 9e ch 18 ("approximated at 50% higher than standard MAC"), Miller's Basics 8e ch 7 ("approximately 1.5 to
+  // 1.6 times MAC") and Roizen 1981 (1.45–1.6 MAC). v1 shipped about 1.1 × MAC.
+  for (const a of VOLATILE_AGENTS) {
+    const ratio = a.macBar / a.mac;
+    assert.ok(
+      ratio >= 1.49 && ratio <= 1.55,
+      `${a.name} MAC-BAR ${a.macBar} is ${ratio.toFixed(2)} × MAC`,
+    );
+  }
+  // The age factor still scales MAC-BAR with MAC, and MAC-awake is untouched.
+  const at60 = macV1(0, 60, 0, 0);
+  assert.equal(at60.ageMac, "1.76");
+  assert.equal(at60.macBar, "2.64");
+  assert.equal(at60.macAwake, "0.53");
+});
+
+test("V-D52o (run 144): sevoflurane MAC 2.0% stays, inside the sources' spread", () => {
+  // FDA label 2.1% and Miller's Basics 2.05% at age 40; Barash 9e Table 18-1 and Mapleson 1996 give 1.8%.
+  assert.equal(VOLATILE_AGENTS[0].mac, 2.0);
+  assert.ok(Math.abs(2.0 - 2.1) / 2.1 < 0.05, "within 5% of the label figure");
+  // The linear 6%-per-decade line against the label's own age table (1.7% at 60, 1.4% at 80).
+  assert.equal(macV1(0, 60, 0, 0).ageMac, "1.76");
+  assert.equal(macV1(0, 80, 0, 0).ageMac, "1.52");
 });

@@ -3,10 +3,13 @@
  * the 2.0 tools (drip builder G-36, opioid conversion G-34) read the same values. Values are unchanged (D-12);
  * verification is Phase V and any change is logged in Corrections.
  */
+// macBar corrected 16 Dec 2026 (V-D52d, D-86, Corrections): MAC-BAR is 1.5 x MAC, not the 1.1 x MAC v1 shipped
+// (Barash 9e ch 18 "approximated at 50% higher than standard MAC"; Miller's Basics 8e ch 7 "approximately 1.5 to 1.6
+// times MAC"; Roizen 1981 1.45-1.6 MAC). These are without an opioid; an opioid lowers MAC-BAR steeply (Katoh 1999).
 export const VOLATILE_AGENTS = [
-  { name: 'Sevoflurane', mac: 2.0, macAwake: 0.6, macBar: 2.2, bloodGas: 0.65 },
-  { name: 'Desflurane', mac: 6.0, macAwake: 2.4, macBar: 6.6, bloodGas: 0.42 },
-  { name: 'Isoflurane', mac: 1.15, macAwake: 0.4, macBar: 1.3, bloodGas: 1.4 },
+  { name: 'Sevoflurane', mac: 2.0, macAwake: 0.6, macBar: 3.0, bloodGas: 0.65 },
+  { name: 'Desflurane', mac: 6.0, macAwake: 2.4, macBar: 9.0, bloodGas: 0.42 },
+  { name: 'Isoflurane', mac: 1.15, macAwake: 0.4, macBar: 1.73, bloodGas: 1.4 },
 ];
 
 export type VasoactiveV1 = {
@@ -93,7 +96,10 @@ export const VASOACTIVE_DRUGS: VasoactiveV1[] = [
   {
     name: 'Nitroglycerin',
     unit: 'mcg/kg/min',
-    range: '0.1–3',
+    // range corrected 16 Dec 2026 (V-D52d, Corrections): M&M 7e ch 15 gives 0.5–5 mcg/kg/min; the slider already
+    // reaches 5, so only the printed typical range changes. The product label titrates from 5 mcg/min with no
+    // weight-based ceiling (label-nitroglycerin).
+    range: '0.5–5',
     stdConc: 50,
     stdVolume: 250,
     defaultDose: 0.5,

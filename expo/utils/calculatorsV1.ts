@@ -152,7 +152,10 @@ export function localVolumeV1(totalMax: number, concentration: string) {
  * Checked (V-calc, 5 Dec 2026) against M&M 7e ch 8 (Tables 8–3 and 8–4; source mm7-ch8): MAC sevoflurane 2.0,
  * desflurane 6.0, isoflurane 1.2 (v1 1.15), nitrous oxide 105% (v1 divides by 104); blood:gas 0.65, 0.42, 1.4; MAC falls
  * about 6% per decade of age; MACs of agents given together roughly add; MAC-awake 0.3–0.4 MAC (v1's three values are
- * 0.30, 0.40 and 0.35 MAC). MAC-BAR (v1 about 1.1 MAC) is not in the chapter. Unchanged; TESTFLIGHT-REVIEW 120.
+ * 0.30, 0.40 and 0.35 MAC). MAC-BAR is not in that chapter; corrected 16 Dec 2026 from v1's about 1.1 MAC to
+ * 1.5 MAC (Barash 9e ch 18, Miller's Basics 8e ch 7, Roizen 1981; Corrections, V-D52d). Sevoflurane MAC 2.0 is
+ * kept: the FDA label gives 2.1% at age 40 (label-sevoflurane) and Miller's 2.05%, against 1.8% in Barash 9e
+ * Table 18-1 and Mapleson's meta-analysis (V-D52o). TESTFLIGHT-REVIEW 120, 356.
  */
 export function macV1(
   agentIndex: number,

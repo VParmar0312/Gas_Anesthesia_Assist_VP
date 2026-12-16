@@ -83,12 +83,36 @@ export const macViews: CalcView[] = [
   {
     title: "MAC-BAR",
     body:
-      "In studies with 60% nitrous oxide and no opioid, the concentration that blocks the heart rate and blood " +
-      "pressure response to incision in half of patients was about 1.3–1.6 MAC: desflurane and isoflurane 1.3 MAC " +
-      "(Daniel 1998), sevoflurane 1.45 MAC in children aged 2–6 (Katoh 2000), halothane 1.45 and enflurane 1.6 MAC " +
-      "(Roizen 1981). Fentanyl 1.5 mcg/kg lowered it to about 0.4–0.55 MAC (Daniel 1998). The MAC-BAR shown above " +
-      "is about 1.1 MAC, below these figures for anesthesia without an opioid.",
-    sources: ["lit-roizen1981", "lit-daniel1998", "lit-katoh2000"],
+      "MAC-BAR is the concentration that blocks the heart rate and blood pressure response to incision in half of " +
+      "patients. Both textbooks put it near 1.5 MAC: Barash calls it about 50% above MAC, Miller's Basics 1.5–1.6 " +
+      "MAC, and Roizen's original study found 1.45–1.6 MAC. Trials with 60% nitrous oxide report less: 1.3 MAC for " +
+      "desflurane and isoflurane (Daniel 1998) and 1.95 MAC for sevoflurane counting the nitrous oxide (Albertin " +
+      "2004). The figure above is 1.5 × MAC and assumes no opioid: fentanyl 3 ng/mL cut the sevoflurane MAC-BAR by " +
+      "83% (Katoh 1999) and remifentanil 1 ng/mL by about 60% (Albertin 2004), so with an opioid running it is much " +
+      "lower.",
+    sources: [
+      "barash9-ch18",
+      "millers-basics8-ch7",
+      "lit-roizen1981",
+      "lit-daniel1998",
+      "lit-katoh1999",
+      "lit-albertin2004",
+    ],
+  },
+  {
+    title: "Sevoflurane MAC at age 40",
+    body:
+      "Sources differ by about 15%: the US product label and Miller's Basics give 2.1% and 2.05%, Morgan & Mikhail " +
+      "2.0%, while Barash's table and Mapleson's meta-analysis give 1.8%. The 2.0% above sits inside that spread " +
+      "and is kept. The label's own age table (2.6% at 25, 2.1% at 40, 1.7% at 60, 1.4% at 80 years) falls slightly " +
+      "faster than the 6%-per-decade line used here, which gives 1.76% at 60 and 1.52% at 80.",
+    sources: [
+      "label-sevoflurane",
+      "millers-basics8-ch7",
+      "mm7-ch8",
+      "barash9-ch18",
+      "lit-mapleson1996",
+    ],
   },
 ];
 
@@ -105,9 +129,12 @@ export const dripViews: Record<string, CalcView> = {
   Nitroglycerin: {
     title: "Textbook range",
     body:
-      "Infusion 0.5–5 mcg/kg/min, commonly from a 100 mcg/mL dilution (Morgan & Mikhail 7e ch 15). This slider " +
-      "covers 0.1–3 mcg/kg/min.",
-    sources: ["mm7-ch15"],
+      "Infusion 0.5–5 mcg/kg/min, commonly from a 100 mcg/mL dilution (Morgan & Mikhail 7e ch 15); the typical " +
+      "range shown here now matches it. The product label sets no weight-based ceiling: it starts at 5 mcg/min " +
+      "through non-absorptive tubing and titrates in 5 mcg/min steps, noting that some patients need one or two " +
+      "orders of magnitude more. PVC tubing adsorbs much of the dose, so a figure measured on PVC overstates what " +
+      "reached the patient.",
+    sources: ["mm7-ch15", "label-nitroglycerin"],
   },
 };
 
@@ -119,9 +146,18 @@ export const fluidsView: CalcView = {
     "says the real deficit is smaller because the kidneys conserve water, and that a patient allowed clear fluids up " +
     "to 2 h before surgery, or given IV maintenance, arrives with essentially none. Blood volume measured after a 10 h " +
     "fast was normal in healthy adults (Jacob 2008), and when a children's hospital cut routine deficit replacement " +
-    "in short ambulatory cases, vasopressor use did not rise (Luo 2026). Read the deficit as an upper estimate; the " +
-    "half-then-quarter schedule above is a convention the chapter does not give.",
-  sources: ["mm7-ch51", "lit-jacob2008", "lit-luo2026"],
+    "in short ambulatory cases, vasopressor use did not rise (Luo 2026). In 427 children given no IV fluid at all " +
+    "for anesthesia under an hour, hypotension occurred in 0.7% and hypoglycemia in 0.3%, and the German guideline " +
+    "asks for short fasting and fluid given to the effect sought rather than to a calculated deficit (Vetter 2024; " +
+    "Sümpelmann 2017). Read the deficit as an upper estimate; the half-then-quarter schedule above is a teaching " +
+    "convention that none of these sources gives.",
+  sources: [
+    "mm7-ch51",
+    "lit-jacob2008",
+    "lit-luo2026",
+    "lit-vetter2024",
+    "lit-suempelmann2017",
+  ],
 };
 
 /**

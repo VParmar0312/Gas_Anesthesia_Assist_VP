@@ -68,7 +68,9 @@ test("V-D52d: the v1 values the views sit beside are unchanged", () => {
   const ne = VASOACTIVE_DRUGS.find((d) => d.name === "Norepinephrine")!;
   assert.deepEqual([ne.minDose, ne.maxDose], [0.01, 0.5]);
   const ntg = VASOACTIVE_DRUGS.find((d) => d.name === "Nitroglycerin")!;
-  assert.equal(ntg.range, "0.1–3");
+  // V-D52d (Corrections, run 144): the printed typical range now matches M&M 7e ch 15; the slider was already 0.1–5.
+  assert.equal(ntg.range, "0.5–5");
+  assert.deepEqual([ntg.minDose, ntg.maxDose], [0.1, 5]);
 });
 
 test("V-D52d: drip views key real v1 presets; every view cites registered sources", () => {
@@ -135,17 +137,21 @@ test("V-D52e blood: no view when the lowest hematocrit is not below the start", 
   assert.equal(bloodViewV1(0, 40, 30), null);
 });
 
-test("V-D52e fluids: v1 arithmetic unchanged; the view cites M&M and two studies", () => {
+test("V-D52e fluids: v1 arithmetic unchanged; the view cites M&M, two studies and the pediatric guideline", () => {
   assert.deepEqual(fluidsV1(70, 8), {
     hourlyRate: 110,
     npoDeficit: 880,
     firstHour: 550,
     secondHour: 330,
   });
+  // Run 144 (owner's ruling on review item 339): the half-then-quarter rows stay (D-12 parity) and the card carries
+  // the newer evidence that a calculated deficit need not be replaced.
   assert.deepEqual(fluidsView.sources, [
     "mm7-ch51",
     "lit-jacob2008",
     "lit-luo2026",
+    "lit-vetter2024",
+    "lit-suempelmann2017",
   ]);
   for (const id of fluidsView.sources) assert.ok(sources[id], id);
   assert.doesNotMatch(

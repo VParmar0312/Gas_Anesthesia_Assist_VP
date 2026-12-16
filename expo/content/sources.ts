@@ -4002,3 +4002,85 @@ sources["who-bmi"] = {
 sources["ponv5"].short = "PONV consensus 2026";
 sources["lit-crash2-2010"].short = "CRASH-2 2010";
 sources["lit-crash2-2011"].short = "CRASH-2 2011";
+
+sources["millers-basics8-ch7"] = {
+  id: "millers-basics8-ch7",
+  title:
+    "Miller's Basics of Anesthesia, 8th ed., chapter 7 (Inhaled Anesthetics)",
+  version: "Pardo (ed.); Elsevier 2023; ch 7 (Hudson), Table 7.1 and the MAC section; read 16 Dec 2026",
+  url: "",
+  checked: "2026-12-16",
+  scope:
+    "MAC at age 40: sevoflurane 2.05%, desflurane 6.0%, isoflurane 1.28%, nitrous oxide 104%; MAC-BAR (blunting the adrenergic response to incision) approximately 1.5-1.6 times MAC; MAC falls 6-7% per decade and rises in infants after the neonatal period",
+  short: "Miller's Basics 8e ch 7",
+};
+
+sources["label-sevoflurane"] = {
+  id: "label-sevoflurane",
+  title: "Baxter • Sevoflurane, volatile liquid for inhalation (DailyMed)",
+  version: "SPL published 23 Feb 2026; Indications and Dosage sections, Table 9; read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=22700993-851a-48aa-941e-1d2b6b04081f",
+  checked: "2026-12-16",
+  scope:
+    "MAC in oxygen by age: 0-1 month 3.3%, 1-<6 months 3.0%, 6 months-<3 years 2.8%, 3-12 years 2.5%, 25 years 2.6%, 40 years 2.1%, 60 years 1.7%, 80 years 1.4%; in 65% nitrous oxide at 40 years 1.1%; surgical maintenance usually 0.5-3%",
+  short: "FDA label (sevoflurane)",
+};
+
+sources["lit-katoh1999"] = {
+  id: "lit-katoh1999",
+  title:
+    "Katoh T, Kobayashi S, Suzuki A, et al. The effect of fentanyl on sevoflurane requirements for somatic and sympathetic responses to surgical incision. Anesthesiology 1999;90(2):398-405. PMID 9952144",
+  version: "Randomized trial, 226 patients; abstract read from PubMed 16 Dec 2026",
+  url: "https://doi.org/10.1097/00000542-199902000-00012",
+  checked: "2026-12-16",
+  scope:
+    "Fentanyl cut the MAC-BAR of sevoflurane steeply then plateaued: 3 ng/mL reduced MAC-BAR by 83% and MAC by 61%; 6 ng/mL added only about 9% more; with 66% nitrous oxide no ceiling was seen",
+  short: "Katoh 1999",
+};
+
+sources["lit-albertin2004"] = {
+  id: "lit-albertin2004",
+  title:
+    "Albertin A, Casati A, Bergonzi P, et al. Effects of two target-controlled concentrations (1 and 3 ng/ml) of remifentanil on MAC(BAR) of sevoflurane. Anesthesiology 2004;100(2):255-259. PMID 14739797",
+  version: "Randomized double-blind trial, 74 patients aged 20-50; abstract read from PubMed 16 Dec 2026",
+  url: "https://doi.org/10.1097/00000542-200402000-00012",
+  checked: "2026-12-16",
+  scope:
+    "With 60% nitrous oxide and no opioid the sevoflurane MAC-BAR was 2.8% (95% CI 2.5-3.0), about 1.95 MAC counting the nitrous oxide; remifentanil 1 ng/mL took it to 1.1 MAC and 3 ng/mL to 0.68 MAC",
+  short: "Albertin 2004",
+};
+
+sources["lit-suempelmann2017"] = {
+  id: "lit-suempelmann2017",
+  title:
+    "Sumpelmann R, Becke K, Brenner S, et al. Perioperative intravenous fluid therapy in children: guidelines from the Association of the Scientific Medical Societies in Germany. Paediatr Anaesth 2017;27(1):10-18. PMID 27747968",
+  version: "Consensus (S1) guideline; abstract read from PubMed 16 Dec 2026",
+  url: "https://doi.org/10.1111/pan.13007",
+  checked: "2026-12-16",
+  scope:
+    "Keep perioperative fasting as short as possible to avoid discomfort, dehydration and ketoacidosis; a balanced isotonic solution with 1-2.5% glucose as background infusion; more fluid given to the effect sought rather than to a calculated deficit",
+  short: "German S1 guideline 2017",
+};
+
+sources["lit-vetter2024"] = {
+  id: "lit-vetter2024",
+  title:
+    "Vetter L, Sumpelmann R, Rudolph D, et al. Short anesthesia without intravenous fluid therapy in children: results of a prospective non-interventional multicenter observational study. Paediatr Anaesth 2024;34(5):454-458. PMID 38269449",
+  version: "Prospective observational study, 427 children, three centres; abstract read from PubMed 16 Dec 2026",
+  url: "https://doi.org/10.1111/pan.14847",
+  checked: "2026-12-16",
+  scope:
+    "Children aged 1 month to 18 years given no IV fluid for anesthesia under 1 hour: hypotension in 3 of 427 (0.7%), hypoglycemia in 1 of 355 (0.3%), ketosis in 52 of 233 (21.9%), ketosis linked to longer fasting for solids or milk and not for clear fluids",
+  short: "Vetter 2024",
+};
+
+sources["label-nitroglycerin"] = {
+  id: "label-nitroglycerin",
+  title: "Baxter • Nitroglycerin in 5% Dextrose Injection (DailyMed)",
+  version: "SPL published 6 Apr 2026; Dosage and Administration section; read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=457a026c-ebce-4701-9deb-2d7652759a99",
+  checked: "2026-12-16",
+  scope:
+    "Start at 5 mcg/min through non-absorptive tubing and titrate to effect, 5 mcg/min steps at first; some patients respond to 5 mcg/min, others need one or two orders of magnitude more; no weight-based maximum is given; PVC tubing adsorbs 40-80% of the dose",
+  short: "FDA label (nitroglycerin)",
+};
