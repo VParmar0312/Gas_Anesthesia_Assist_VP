@@ -10,7 +10,6 @@ export default function Labs() {
   return (
     <Screen
       title="Labs & interpretation"
-      subtitle="Start with the sample. Keep the context."
       back
       actions={<FavoriteIcon id="labs" />}
     >

@@ -93,7 +93,6 @@ export default function Detail() {
     return (
       <Screen
         title="Cheat sheets"
-        subtitle="One screen per topic, built from Gas's cited pages"
         back
       >
         {catalog

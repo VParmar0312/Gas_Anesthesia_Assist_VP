@@ -56,7 +56,6 @@ export default function MyChecklists() {
   return (
     <Screen
       title="My checklists"
-      subtitle="Favourites, your own lists and imports"
       back
     >
       <StoreHealth />

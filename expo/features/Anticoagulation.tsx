@@ -35,7 +35,6 @@ export default function Anticoagulation() {
   return (
     <Screen
       title="Anticoagulation"
-      subtitle="A specific drug. A specific event. A complete context."
       back
       actions={<FavoriteIcon id="anticoag" />}
     >
