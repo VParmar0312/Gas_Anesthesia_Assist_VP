@@ -442,10 +442,13 @@ drugChecks.push(
         title: "Clearance and effects",
         body: `Mostly biliary, 25% renal: moderately prolonged in kidney failure; liver failure prolongs block, though usually not much unless more than 0.15 mg/kg is given; women and postpartum patients more sensitive (M&M). No cardiovascular effects even at 0.28 mg/kg, but can deepen opioid bradycardia. Long ICU use can leave prolonged weakness from the active 3-hydroxy metabolite (M&M). Sugammadex reverses it, less tightly than rocuronium (Barash). ${NMB_SHARED}`,
       },
+      {
+        title: "Gas follows: about 25–50 min after 0.1 mg/kg",
+        body: "Barash 9e Table 21-1 gives a clinical duration of 25–50 min after the 0.1 mg/kg intubating dose, with a recovery index (25% to 75%) of 10–25 min. This page's 25–40 min lies inside that range; M&M's 45–90 min follows a larger dose, 0.12 mg/kg. Duration varies even in healthy patients and lengthens with liver disease and repeat doses, so the monitor decides.",
+      },
     ],
     corrections: {},
     notVerified: [
-      "Duration 25–40 min (M&M gives 45–90 min after 0.12 mg/kg)",
       "Pediatric 0.1 mg/kg",
     ],
   },
@@ -469,11 +472,15 @@ drugChecks.push(
   {
     name: "Neostigmine",
     checkedOn: ON,
-    sources: nmb,
+    sources: [...nmb, "lit-schaller2010", "lit-fuchsbuder2023"],
     textbook: [
       {
         title: "Doses",
         body: "M&M 7e Table 12–3: 0.04–0.08 mg/kg, maximum 0.08 mg/kg or 5 mg; effect in 5 min, peak at 10 min, lasting over 1 h; glycopyrrolate 0.2 mg (or atropine 0.4 mg) per mg. Barash 9e ch 21: shallow block (count 4, ratio < 0.4) 40–50 mcg/kg; minimal block (count 4 without fade, ratio ≥ 0.4) 15–30 mcg/kg; ratio above 0.6, 10–20 mcg/kg; more than 50 mcg/kg is not recommended at any depth.",
+      },
+      {
+        title: "Gas follows: no more than 50 mcg/kg, dosed by depth",
+        body: "Gas follows Barash 9e ch 21: 40–50 mcg/kg from a shallow block, 15–30 mcg/kg from minimal block, 10–20 mcg/kg above a ratio of 0.6; larger doses add nothing. In a randomized dose-finding trial, 34 mcg/kg brought a ratio of 0.5 to 0.9 or more within 5 min (Schaller 2010). The ESAIC 2023 guideline advises starting neostigmine only above a ratio of 0.2 and monitoring until it passes 0.9. This page's 0.03–0.07 mg/kg reaches above 50 mcg/kg; M&M's maximum is 0.08 mg/kg.",
       },
       {
         title: "When it works",

@@ -3712,3 +3712,25 @@ sources["lit-somani1989"] = {
   scope:
     "Amiodarone elimination half-life 14–120 days after long-term therapy; desethylamiodarone's is longer still",
 };
+
+sources["lit-schaller2010"] = {
+  id: "lit-schaller2010",
+  title:
+    "Schaller SJ, Fink H, Ulm K, Blobner M. Sugammadex and neostigmine dose-finding study for reversal of shallow residual neuromuscular block. Anesthesiology 2010;113(5):1054–1060. PMID 20885293",
+  version: "Randomized dose-finding trial, 99 patients; abstract read 16 Dec 2026",
+  url: "https://doi.org/10.1097/ALN.0b013e3181f4182a",
+  checked: "2026-12-16",
+  scope:
+    "At a train-of-four ratio of 0.5 after rocuronium, neostigmine 34 mcg/kg (or sugammadex 0.22 mg/kg) reversed to a ratio of 0.9 or more within 5 min; doses studied 5–40 mcg/kg; no recurarization",
+};
+
+sources["lit-fuchsbuder2023"] = {
+  id: "lit-fuchsbuder2023",
+  title:
+    "Fuchs-Buder T, Romero CS, Lewald H, et al. Peri-operative management of neuromuscular blockade: a guideline from the European Society of Anaesthesiology and Intensive Care. Eur J Anaesthesiol 2023;40(2):82–94. PMID 36377554",
+  version: "ESAIC guideline (GRADE); abstract read 16 Dec 2026",
+  url: "https://doi.org/10.1097/EJA.0000000000001769",
+  checked: "2026-12-16",
+  scope:
+    "Quantitative monitoring at the adductor pollicis to exclude residual paralysis; sugammadex for deep, moderate and shallow aminosteroid block; neostigmine only after spontaneous recovery to a train-of-four ratio above 0.2, with monitoring until the ratio exceeds 0.9",
+};

@@ -60,7 +60,9 @@ const EXPECTED: Record<string, string> = {
   // showed only that addition (was d0d2db98e8ccd355). Ketamine and Midazolam notes sit on drug-N pages, outside the hash.
   // V-D52f5 (run 142): the v1 Amiodarone entry gained one section ("Gas follows: half-life of weeks after long-term
   // use"); a JSON diff showed only that addition (was cd656456720606a9).
-  catalog: "44acb2053bd8ee6b",
+  // V-D52f2 (run 142): the v1 Vecuronium entry gained one section ("Gas follows: about 25–50 min after 0.1 mg/kg"); a
+  // JSON diff showed only that addition (was 44acb2053bd8ee6b). The neostigmine note sits on drug-60, outside the hash.
+  catalog: "3a379cd734b3c3cb",
   drugs: "e36c7a7933e4a7eb",
   drugDetails: "83ad42c39cfbcd70",
   // L-10a (run 142): the crisis sheet's source list gained "mm7-ch51" (the hemorrhage page's new source); a JSON diff

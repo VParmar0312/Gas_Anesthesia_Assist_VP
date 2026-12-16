@@ -361,3 +361,21 @@ test("V-D52f5 (D-52): amiodarone half-life shows a cited adopted view; v1 durati
   const { allDrugs } = await import("../content/appstore/drugs.v1");
   assert.equal(allDrugs.find((d) => d.name === "Amiodarone")!.duration, "Days–weeks (t½ 40–55 days)");
 });
+
+test("V-D52f2 (D-52): neostigmine ceiling and vecuronium duration show a cited adopted view; v1 doses unchanged", async () => {
+  const follows = (name: string) =>
+    drugChecks.find((c) => c.name === name)!.textbook.find((t) => t.title.startsWith("Gas follows"))!;
+  assert.match(follows("Neostigmine").title, /no more than 50 mcg\/kg/);
+  assert.match(follows("Neostigmine").body, /34 mcg\/kg/);
+  assert.match(follows("Neostigmine").body, /above a ratio of 0\.2/);
+  assert.match(follows("Vecuronium").title, /about 25–50 min after 0\.1 mg\/kg/);
+  assert.match(follows("Vecuronium").body, /Barash 9e Table 21-1/);
+  const neo = drugChecks.find((c) => c.name === "Neostigmine")!;
+  for (const id of ["lit-schaller2010", "lit-fuchsbuder2023"]) assert.ok(neo.sources.includes(id), id);
+  assert.deepEqual(drugChecks.find((c) => c.name === "Vecuronium")!.corrections, {});
+  assert.ok(!drugChecks.find((c) => c.name === "Vecuronium")!.notVerified.some((n) => /Duration/.test(n)));
+  const { allDrugs } = await import("../content/appstore/drugs.v1");
+  const drug = (n: string) => allDrugs.find((d) => d.name === n)!;
+  assert.equal(drug("Neostigmine").dose, "0.03–0.07 mg/kg IV (always with anticholinergic)");
+  assert.equal(drug("Vecuronium").duration, "25–40 min");
+});
