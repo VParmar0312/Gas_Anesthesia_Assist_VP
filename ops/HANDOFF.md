@@ -372,7 +372,7 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
 
 ## 6. Lessons learned
 
-- **Run 143:** the cloud runs Linux (case-sensitive); the owner's Mac and EAS do not. Two files in one folder whose names differ only in case pass every check here and break the Mac build.  (L-32) now guards it.  is not in : run  after touching the helper or .
+- **Run 143:** the cloud runs Linux (case-sensitive); the owner's Mac and EAS do not. Two files in one folder whose names differ only in case pass every check here and break the Mac build.  `expo/tests/file-name-case.test.ts` (L-32) now guards it. `scripts/test_testflight.py` is not in `npm run check`: run `cd scripts && python3 -m unittest test_testflight` after touching the helper or `expo/eas.json`.
 - **Run 143:** the research environment now reaches dailymed.nlm.nih.gov (SPL XML by setid: `/dailymed/services/v2/spls.json?drug_name=` then `/spls/{setid}.xml`), accessdata.fda.gov, ginasthma.org and who.int. ahajournals.org and cpr.heart.org still answer 403; the AHA 2025 algorithm sheets are in Drive (find them by name with the Drive search, then download by ID). A label read is the fastest way to settle a dose dispute.
 - **Run 143:** every new "Gas follows" body must name a textbook (test) and every cite line stays under 90 characters; give long source titles a `short` name in `content/sources.ts`.
 - **Run 142:** never say a page shows a value because the code would render it: open the section on the web export
