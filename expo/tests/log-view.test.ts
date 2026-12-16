@@ -8,8 +8,9 @@ import type { AcgmeCase } from "../content/acgme/caseModel";
 const ctx = {
   today: "2027-01-10",
   yearInProgram: 2,
-  site: "",
-  attending: "",
+  // D-88: Progress counts finished cases only, so these saves carry a site and an attending (synthetic).
+  site: "Main OR",
+  attending: "Attending A",
 } as Parameters<typeof draftFromTemplate>[1];
 let n = 0;
 const make = (id: string, patch: Partial<AcgmeCase> = {}): AcgmeCase =>
@@ -89,4 +90,9 @@ test("S-007 F02: each starter template moves exactly the minimums it counts towa
 test("S-007 F02: an unchanged log moves nothing", () => {
   const c = make("gi-mac");
   assert.deepEqual(countMoves([], [c], [], {}), []);
+});
+
+test("D-88: a save still owing a site or an attending moves no count", () => {
+  const c = make("labor-epidural", { site: "" } as Partial<AcgmeCase>);
+  assert.deepEqual(countMoves([], [c], [c], {}), []);
 });

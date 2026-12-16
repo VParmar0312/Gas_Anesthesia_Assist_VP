@@ -32,6 +32,7 @@ import {
   scheduleStore,
 } from "../services/data";
 import { countMoves, moveLine } from "./log/logView";
+import { countsTowardProgress } from "../content/cases";
 import { TALLY_CAP, tallyRepeat, withoutBatch } from "./log/tally";
 import { finishRow, finishWith, isToFinish } from "./log/toFinish";
 import type { LogField } from "../content/logQuestions";
@@ -365,8 +366,18 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
           {(() => {
             // F02 (S-007): the counts this save moved. They are Gas's own log until ACGME reads them back (D-13).
             const moves = countMoves(older.data, cases, savedAll, targets);
-            return moves.length > 0 ? (
-              <Txt>{`In your Gas log: ${moves.map(moveLine).join(" · ")}`}</Txt>
+            // D-88: a case still owing a site or an attending does not count yet; say so rather than show nothing.
+            const waiting = savedAll.filter((c) => !countsTowardProgress(c));
+            if (moves.length > 0)
+              return (
+                <Txt>{`In your Gas log: ${moves.map(moveLine).join(" · ")}`}</Txt>
+              );
+            return waiting.length > 0 ? (
+              <Txt muted>
+                {waiting.length === 1
+                  ? "Counts toward Progress once it is finished."
+                  : `${waiting.length} count toward Progress once they are finished.`}
+              </Txt>
             ) : null;
           })()}
           {acgme && actionable && (

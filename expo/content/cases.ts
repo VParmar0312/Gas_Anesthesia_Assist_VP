@@ -1,5 +1,5 @@
 import { rules } from "./acgme/rules";
-import { AcgmeCase, minimumsCountedBy } from "./acgme/caseModel";
+import { AcgmeCase, caseProblems, minimumsCountedBy } from "./acgme/caseModel";
 export interface CaseRecord {
   id: string;
   month: string;
@@ -123,12 +123,55 @@ export function caseCredits(c: CaseRecord): Set<string> {
   if (credits.has("bypass")) credits.add("cardiac");
   return credits;
 }
+/**
+ * D-88 (GAS2-R12-1 (a), R-2026-12a): a case counts toward the minimums and pace only once it holds everything the
+ * ACGME form requires (caseProblems is empty: above all a site and an attending). A copy carried over from the older
+ * log (legacyId) keeps counting as its old record did, because that case may already be on ACGME and migrating it must
+ * not lower a count.
+ */
+export const countsTowardProgress = (c: AcgmeCase): boolean =>
+  Boolean(c.legacyId) || caseProblems(c).length === 0;
+
+/** D-88: the saved cases Progress leaves out until they are finished, and what they owe. */
+export function notCountedYet(acgmeCases: readonly AcgmeCase[]) {
+  const waiting = acgmeCases.filter((c) => !countsTowardProgress(c));
+  const owes = (field: string) =>
+    waiting.filter((c) => caseProblems(c).includes(field)).length;
+  return {
+    count: waiting.length,
+    site: owes("Site"),
+    attending: owes("Attending"),
+    /** Cases that owe something other than a site or an attending (ASA, anesthesia type, date, …). */
+    other: waiting.filter((c) =>
+      caseProblems(c).some((p) => p !== "Site" && p !== "Attending"),
+    ).length,
+  };
+}
+
+/** D-88: "2 saved cases don't count yet: they need a site or an attending. …" Empty when every case counts. */
+export function notCountedLine(n: ReturnType<typeof notCountedYet>): string {
+  if (!n.count) return "";
+  const one = n.count === 1;
+  const owed =
+    n.other > 0
+      ? "details the ACGME form requires"
+      : n.site && n.attending
+        ? "a site or an attending"
+        : n.site
+          ? "a site"
+          : "an attending";
+  return `${one ? "1 saved case doesn't" : `${n.count} saved cases don't`} count yet: ${one ? "it needs" : "they need"} ${owed}. Finish ${one ? "it" : "them"} under To finish.`;
+}
+
 export function deriveRequirements(
   cases: CaseRecord[],
   acgmeCases: AcgmeCase[] = [],
 ) {
   // D-05: cases saved in the ACGME form's shape count through the rule set (minimumsCountedBy).
-  const counted = acgmeCases.map(minimumsCountedBy);
+  // D-88 (GAS2-R12-1 (a)): only a case that could be filed counts, so Progress matches what ACGME shows after filing.
+  const counted = acgmeCases
+    .filter(countsTowardProgress)
+    .map(minimumsCountedBy);
   // D-03: an older record stops counting once its ACGME-shaped copy exists, so nothing counts twice.
   const migrated = new Set(acgmeCases.map((c) => c.legacyId).filter(Boolean));
   const own = cases.filter((c) => !migrated.has(c.id));

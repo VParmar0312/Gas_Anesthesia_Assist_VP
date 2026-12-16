@@ -54,7 +54,12 @@ import { ResidencyForm } from "../../../features/TrainingSetup";
 import { logView } from "../../../content/onboarding";
 import { applyTargets } from "../../../content/acgme/targets";
 import { independence } from "../../../content/acgme/independence";
-import { CaseRecord, deriveRequirements } from "../../../content/cases";
+import {
+  CaseRecord,
+  deriveRequirements,
+  notCountedLine,
+  notCountedYet,
+} from "../../../content/cases";
 export default function Cases() {
   const router = useRouter();
   const { data, loaded, error } = useStore(caseStore);
@@ -224,6 +229,10 @@ export default function Cases() {
                 </Notice>
               </Accordion>
               <Heading>Experience progress & requirements</Heading>
+              {/* D-88 (GAS2-R12-1 (a)): Progress counts only cases that could be filed; name the ones left out. */}
+              {notCountedLine(notCountedYet(acgmeCases)) !== "" && (
+                <Notice>{notCountedLine(notCountedYet(acgmeCases))}</Notice>
+              )}
               {!residency && (
                 <Card>
                   <Txt bold>Pace and forecast</Txt>
