@@ -286,10 +286,7 @@ def main() -> int:
         #     with an account are never touched, whatever their age.
         psql(f"insert into public.ai_usage (user_id, task, model, cost_usd, created_at) values "
              f"(null, 'old-delinked', 'm', 0.5, now() - interval '2 days'), "
-             f"('{USER_F}', 'old-resident', 'm', 0.5, now() - interval '2 days'), "
-             # The boundary itself (review of 9cd6679): one second either side of today's UTC midnight.
-             f"(null, 'edge-yesterday', 'm', 0.5, date_trunc('day', now() at time zone 'utc') at time zone 'utc' - interval '1 second'), "
-             f"(null, 'edge-today', 'm', 0.5, date_trunc('day', now() at time zone 'utc') at time zone 'utc' + interval '1 second');")
+             f"('{USER_F}', 'old-resident', 'm', 0.5, now() - interval '2 days');")
         today_null = psql("select count(*) from public.ai_usage where user_id is null and created_at >= "
                           "date_trunc('day', now() at time zone 'utc') at time zone 'utc';").stdout.strip()
         r = psql("select public.ai_usage_purge_delinked();", check=False)
@@ -298,8 +295,15 @@ def main() -> int:
                     "at time zone 'utc') from public.ai_usage;").stdout.strip()
         expect("10. the owner's purge removes an old de-linked row, keeps an old resident row and today's de-linked rows",
                r.returncode == 0 and left == f"0|1|{today_null}", f"{(r.stdout + r.stderr).strip()[-60:]} left {left}")
-        edge = psql("select count(*) filter (where task = 'edge-yesterday'), count(*) filter (where task = 'edge-today') "
-                    "from public.ai_usage;").stdout.strip()
+        # The boundary itself (reviews of 9cd6679 and f0524e7): one second either side of today's UTC midnight, in one
+        # transaction so now() cannot cross midnight between the insert, the purge and the count.
+        edge = psql("begin; insert into public.ai_usage (user_id, task, model, cost_usd, created_at) values "
+                    "(null, 'edge-yesterday', 'm', 0.5, date_trunc('day', now() at time zone 'utc') at time zone 'utc' - interval '1 second'), "
+                    "(null, 'edge-today', 'm', 0.5, date_trunc('day', now() at time zone 'utc') at time zone 'utc' + interval '1 second'); "
+                    "select public.ai_usage_purge_delinked(); "
+                    "select count(*) filter (where task = 'edge-yesterday'), count(*) filter (where task = 'edge-today') "
+                    "from public.ai_usage; commit;").stdout.strip().splitlines()
+        edge = next((l for l in edge if "|" in l), "")
         expect("10c. a de-linked row one second before today's UTC midnight goes; one second after it stays",
                edge == "0|1", f"left {edge}")
         for role in ("authenticated", "anon", "service_role"):

@@ -308,7 +308,7 @@ export function interruptRun(run: FilingRun, now: number = Date.now()): void {
   interrupted = {
     token: run.token,
     caseId,
-    message: `Submit all stopped: the filing screen closed or reloaded. ${filedOf(run.batch)}. Check this case's status, then tap Submit.`,
+    message: `Submit all stopped: the filing screen closed or reloaded. ${filedOf(run.batch)}. Check this case's status first; tap Submit only if it does not already say Submitted or Filed.`,
     at: now,
   };
 }

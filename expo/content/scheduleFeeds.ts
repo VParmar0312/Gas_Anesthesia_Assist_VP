@@ -254,7 +254,7 @@ export type AttendingOffer = { name: string; selected: boolean; next: string };
  * K-35a, D-79: the taps offered next to an attending picker for `names` (dayAttendings output, so only already-logged
  * attendings in the logged spelling). `current` is the picker's value. Where the screen shows the chosen attending
  * elsewhere (QuickLog, the board card) the chosen name is not offered again (`keepChosen` false); where it does not
- * (Capture, paste-plan) it stays as a selected tap and a second tap clears the choice (`keepChosen` true).
+ * (Capture; paste-plan when its Attending field is hidden) it stays as a selected tap and a second tap clears the choice (`keepChosen` true).
  */
 export function calendarOffers(
   names: readonly string[],

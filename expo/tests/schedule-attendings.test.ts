@@ -145,9 +145,9 @@ test("K-35a: calendarOffers offers only the day's names, never fills, and a seco
 
 test("K-35a: Capture, paste-plan and the board picker show the shared calendar suggestion, set only by its tap", () => {
   const capture = flat(join("features", "capture", "CaptureSheet.tsx"));
-  assert.match(capture, /\{!isBoard && text\.trim\(\) && !shown\?\.parsed\.plan\.attending \? \( <CalendarAttending cases=\{cases\} date=\{[^}]*\} current=\{attending\} choose=\{setAttending\} keepChosen \/>/);
+  assert.match(capture, /\{!isBoard && text\.trim\(\) && shown && !shown\.parsed\.plan\.attending \? \( <CalendarAttending cases=\{cases\} date=\{[^}]*\} current=\{attending\} choose=\{setAttending\} keepChosen \/>/);
   const paste = flat(join("app", "paste-plan.tsx"));
-  assert.match(paste, /\{!out\.acgme\.attending && \( <CalendarAttending cases=\{cases\} date=\{date\} current=\{answers\.attending \?\? ""\} choose=\{\(v\) => setAnswers\(\(x\) => \(\{ \.\.\.x, attending: v \}\)\)\} keepChosen \/>/);
+  assert.match(paste, /\{!out\.acgme\.attending && \( <CalendarAttending cases=\{cases\} date=\{date\} current=\{answers\.attending \?\? ""\} choose=\{\(v\) => setAnswers\(\(x\) => \(\{ \.\.\.x, attending: v \}\)\)\} \/\/ [^}]*keepChosen=\{!!defaultsFrom\(cases, today, homeSite\(\), calendarSite\(cases, today\)\)\.attending\} \/>/);
   const board = flat(join("app", "board.tsx"));
   assert.match(board, /<CalendarAttending cases=\{cases\} date=\{c\.date\} current=\{c\.attending\} choose=\{\(a\) => void update\(c\.caseId, \{ attending: a \}\)\} \/>/);
   // Each screen renders it once and never reads the calendar's names itself.

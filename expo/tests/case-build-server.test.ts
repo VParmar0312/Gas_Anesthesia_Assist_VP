@@ -274,10 +274,8 @@ test("C-20a: supabase/config.toml pins verify_jwt = false for every function, an
           "utf8",
         )
       : "";
-    assert.match(
-      index + shared,
-      /\bidentify\(/,
-      `${fn} never calls identify()`,
-    );
+    // Comments do not count (review run 140).
+    const code = (index + shared).replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
+    assert.match(code, /\bidentify\(/, `${fn} never calls identify()`);
   }
 });

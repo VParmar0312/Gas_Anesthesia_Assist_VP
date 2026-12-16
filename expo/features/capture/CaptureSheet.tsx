@@ -517,8 +517,8 @@ export default function CaptureSheet() {
         />
       ) : null}
       {/* K-35a, D-79: the calendar's attending for the case's day (an already-logged name only) as a tap, never filled;
-          not on a board (each row keeps its own attending) or when the note already names one. */}
-      {!isBoard && text.trim() && !shown?.parsed.plan.attending ? (
+          not on a board (each row keeps its own attending), and only once the note is read and names none (no flicker). */}
+      {!isBoard && text.trim() && shown && !shown.parsed.plan.attending ? (
         <CalendarAttending
           cases={cases}
           date={

@@ -373,7 +373,9 @@ function DetailedPlan() {
                   date={date}
                   current={answers.attending ?? ""}
                   choose={(v) => setAnswers((x) => ({ ...x, attending: v }))}
-                  keepChosen
+                  // Review run 140: where the Attending field shows, it already shows the choice; keep the tap only
+                  // where it is the one place the choice is seen.
+                  keepChosen={!!defaultsFrom(cases, today, homeSite(), calendarSite(cases, today)).attending}
                 />
               )}
               <Choice label="Case day" {...choice} />
