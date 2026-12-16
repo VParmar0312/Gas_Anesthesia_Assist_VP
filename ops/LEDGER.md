@@ -31,7 +31,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | W. Case workspace: one case from the first detail to filed | 44 | 49 | In progress |
 | Y. Design audit and overhaul | 36 | 50 | In progress |
 | Z. Final comprehensive review (Claude Fable) | 8 | 9 | In progress |
-| P. Plugin-assisted audits (Claude Code plugins) | 2 | 9 | In progress; 1 blocked |
+| P. Plugin-assisted audits (Claude Code plugins) | 3 | 15 | In progress; 1 blocked |
 | X. Multi-model workflow and 3.0 planning | 14 | 15 | In progress |
 | S. 2.0 finish line: the redesign in build packets (D-59) | 59 | 71 | In progress |
 
@@ -1131,7 +1131,13 @@ skill overrides `ops/DECISIONS.md`. Prompt for the first run: `ops/prompts/PLUGI
 | P-06 Widgets and Live Activity evaluation | todo |  | [D-59: Moved to 3.0-1] widgets skill: K-01 (today's cases widget, no PHI on the lock screen) and K-03 (case timer Live Activity); effort and privacy memo for each, then rank (Phase K) |
 | P-07 Security review | in progress |  | [D-59: 2.0 finish line] Security Guidance plugin plus a manual pass over the de-identifier (E-02, E-03), the ACGME web view and read-back (D-13, D-50), local storage, the planned Claude proxy (C rows); compare with `ops/THREAT-MODEL.md`; each finding becomes an L row with severity 2026-12-07: manual pass done (ops/audits/2026-12-07-plugin-audit.md §3), no critical; high: L-18, L-20; medium: L-19, L-21, L-22, L-23, L-25; low: L-24, L-26. Security Guidance hooks did not run (plugin absent) |
 | P-08 Supabase schema and row-level security review | done | ops/audits/2026-12-11-supabase-review.md; migrations 20261211100000 and 20261211100100 applied to gas-dev; tests/supabase-schema.test.ts (5 tests); advisors security and performance 0 lints | supabase plugin (Postgres best practices) against ADR-003 §4 before C-03 is built: RLS on every table, indexes, migrations; no live project is touched (C-02 is the owner's) F1 and F2 built; F3 is L-29; F4 noted on L-25b; rules for the rest of C-03 in memo §3 |
-| P-09 LLM evaluation harness review | todo |  | [D-59: 2.0 finish line] DeepEval skills against `npm run eval:plans`, the spoken-case and plan golden sets (D-09): decide adopt, adapt or keep; memo in `ops/adr/`; no synthetic data leaves the repo unless the memo says how |
+| P-09 LLM evaluation harness review | done | ops/adr/ADR-006-llm-eval-harness.md (run 141, subagent, reviewed here); offline runs rules-2026-12-16a: golden anesthesia 51/52 others 52/52, held-out 1-4 24/24, fresh-2026-q4 setup 28/30 others 30/30, deid 252/252 0 FP, board 42/42 41/41 | [D-59: 2.0 finish line] DeepEval skills against `npm run eval:plans`, the spoken-case and plan golden sets (D-09): decide adopt, adapt or keep; memo in `ops/adr/`; no synthetic data leaves the repo unless the memo says how Decision proposed: keep the in-repo harness, adapt six ideas (rows P-09a-f), do not adopt DeepEval now (plugin not available, P-01; package not installed, features not verified). Revisit after P-01 and a free-text LLM output; any judge pilot only on de-identified synthetic text to gas-dev, capped, agreeing with human labels on 30 items first. |
+| P-09a Score the case build's prepare and calculator suggestions | todo |  | [D-59: 2.x] ADR-006 G1: label expected ids on 20-30 golden plans before running; precision and recall; count empty questions automatically. One capped run, about $0.02. |
+| P-09b Machine-readable eval results per extractor or prompt version | todo |  | [D-59: 2.0 finish line] ADR-006 G2/G3: --json (scores and miss indexes only, no plan text) under ops/evals/results/, and a compare script that fails on any field drop. $0. |
+| P-09c Spoken-case set through the harness | todo |  | [D-59: 2.x] ADR-006 G4: adapter so eval:plans and eval:ai score spoken-cases.json, add to eval:accuracy, then a fresh spoken held-out set hashed before scoring. About $0.02. |
+| P-09d Score the current case-build prompt on fresh-2026-q4 and plan-golden | todo |  | [D-59: 2.0 finish line] ADR-006 G5: --max-usd 0.10, after GAS2-C23-1 deploys prompt case-build-2026-12-16a; about $0.03. Needs the owner's eval token on gas-dev. |
+| P-09e Wilson 95% lower bound next to each count | todo |  | [D-59: 2.x] ADR-006 G6: 24/24 has a lower bound of 86.2% and 52/52 93.1%; 73/73 is the smallest perfect run that reaches 95%. formatReport and accuracy.md. $0. |
+| P-09f Regenerate ops/evals/accuracy.md and lock it to the generator | todo |  | [D-59: 2.0 finish line] ADR-006 G7: accuracy.md says golden anesthesia 49/52 (Below); the generator gives 51/52 (Meets); OWNER-REVIEW GAS2-07 quotes 49/52. Add a test that the committed report matches the generator. $0. |
 
 ### Phase R. Continuous improvement loop
 
