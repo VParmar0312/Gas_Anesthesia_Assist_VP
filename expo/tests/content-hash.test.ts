@@ -44,12 +44,14 @@ const PARTS: Record<string, () => unknown> = {
 };
 
 const EXPECTED: Record<string, string> = {
-  catalog: "e6e87abe033aeb16",
+  // J-NEURAXIAL: catalog and checklists changed only by the added page neuraxial-antithrombotic-guide (without it they
+  // hash to e6e87abe033aeb16 and 02e026d624cf2614 as before); no existing page text changed.
+  catalog: "1c1e3481822db362",
   drugs: "e36c7a7933e4a7eb",
   drugDetails: "83ad42c39cfbcd70",
   cheatSheets: "284eb4c2631b63d0",
   caseSetups: "45e989b069a95f1b",
-  checklists: "02e026d624cf2614",
+  checklists: "5cc6821f2512925e",
   blocks: "59caf8211dbe5618",
   blockDetails: "441cd316c33cd663",
 };

@@ -21,7 +21,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | G. Calculators | 44 | 46 | In progress; 1 blocked |
 | H. Regional anesthesia atlas | 43 | 53 | In progress |
 | I. Program director side | 0 | 20 | Not started |
-| J. Knowledge features from textbook mining | 20 | 42 | In progress |
+| J. Knowledge features from textbook mining | 21 | 43 | In progress |
 | M. Case setup reference (Jaffe first) | 74 | 77 | In progress |
 | N. Guideline watch and content updates | 0 | 14 | Not started |
 | V. Verification of v1 content against the textbooks | 106 | 115 | In progress |
@@ -756,7 +756,8 @@ now belong; `python3 scripts/finish_line.py` counts them.
 | J-K28 Older-patient card | todo |  | [D-59: Moved to 3.0-2] ICE 6.0; 4 chapter rows in FEATURE-MINING |
 | J-K44 Renal and hepatic disease cards with drug cautions | todo |  | [D-59: Moved to 3.0-2] ICE 6.0; 8 chapter rows in FEATURE-MINING |
 | J-K53 Pediatric crisis cards | todo |  | [D-59: Moved to 3.0-2] ICE 6.0; 9 chapter rows in FEATURE-MINING; reference only, no time-critical directive (GAS2-10) |
-| J-NEURAXIAL Neuraxial and antithrombotic timing guide | todo |  | [D-59: 2.0 finish line: packet 008] Owner request 29 Nov 2026: comprehensive guide by agent (hold, restart, catheter removal, labs, renal adjustment, deep blocks) from ASRA 5th ed. (2025), with the v1 table kept; Chestnut 6e for obstetric context |
+| J-NEURAXIAL Neuraxial and antithrombotic timing guide | done | expo/content/neuraxialGuide.ts; catalog.ts; tests/neuraxial-guide.test.ts (6; 5 fail without the catalog line); gate 1,577 pass, 17 journeys, a11y 0 | [D-59: 2.0 finish line: packet 008] Owner request 29 Nov 2026: comprehensive guide by agent (hold, restart, catheter removal, labs, renal adjustment, deep blocks) from ASRA 5th ed. (2025), with the v1 table kept; Chestnut 6e for obstetric context Library page neuraxial-antithrombotic-guide: per-agent sections generated from anticoagulants.ts field for field; hand-written sections cite ASRA 5th ed. (Kopp et al., Reg Anesth Pain Med 2026) with pages. No existing value changed (no Corrections row). Not reviewed by an attending (D-31). Follow-up J-NEURAXIALa. |
+| J-NEURAXIALa Two ASRA 5th-edition details the anticoagulation table leaves out, and obstetric neuraxial timing | todo |  | [D-59: 2.x] From J-NEURAXIAL (run 141): the IV heparin row omits restarting 1 h after catheter removal (grade 1A, p 1245); the ticagrelor row omits "immediately after needle placement" for a single injection (p 1249). Both are covered on the guide page with citations; adding them to content/anticoagulants.ts changes v1 table text, so each needs a Corrections row. Obstetric exceptions need Chestnut 6e (guideline p 1254). |
 | J-FEEDBACK In-app feedback button | done | S-010 unit 1: expo/content/feedback.ts, features/Feedback.tsx, tests/feedback.test.ts (7 tests); Preferences → Feedback | [D-59: 2.0 finish line: packet 010] Sends a note (no PHI) to ops/FEEDBACK.md triage via the backend; D-19 loop Closed against the code (run 139): built in S-010 unit 1. Per D-46 the note goes through the GitHub "App feedback" issue form (prefilled build, Seen on, Screen) or the share sheet, not a backend; tests check neither file reads a case, note or log store (no PHI). The feedback inbox had 0 open issues on 15 Dec 2026. |
 
 ### Phase M. Case setup reference (Jaffe first)

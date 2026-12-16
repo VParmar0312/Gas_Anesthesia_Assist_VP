@@ -8,6 +8,7 @@ import { pediatricAirwayEntry } from "./pediatricAirway";
 import { adultAirwayEntry } from "./adultAirway";
 import { electrolyteDisordersEntry } from "./electrolyteDisorders";
 import { airwayPlanEntry } from "./airwayPlan";
+import { neuraxialGuideEntry } from "./neuraxialGuide";
 import { labEntries } from "./labs";
 import { pendingTopics } from "./pending";
 import { blockEntries } from "./regional";
@@ -929,6 +930,7 @@ export const catalog: Entry[] = [
   ...appstoreToolEntries,
   localAnestheticEntry,
   anticoagulantEntry,
+  neuraxialGuideEntry,
   ...pendingTopics,
   ...labEntries,
   ...blockEntries,
