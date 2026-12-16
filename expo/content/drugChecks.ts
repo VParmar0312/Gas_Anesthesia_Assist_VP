@@ -261,7 +261,7 @@ drugChecks.push(
   {
     name: "Remifentanil",
     checkedOn: ON,
-    sources: ch10,
+    sources: [...ch10, "label-ultiva"],
     textbook: [
       {
         title: "Doses",
@@ -271,11 +271,15 @@ drugChecks.push(
         title: "Kinetics",
         body: "Hydrolysed by nonspecific esterases in red cells and tissue; half-time about 3 min whatever the infusion length (M&M), context-sensitive half-time about 2 min (Barash); no dose change for liver failure or pseudocholinesterase deficiency (M&M). Large infusions can cause acute tolerance and more postoperative pain; give longer-acting analgesia (for example morphine 30–45 min before the end) (M&M, Barash).",
       },
+      {
+        title: "Gas follows: 0.5–1 mcg/kg/min is a rate, and children need more",
+        body: "The label's 0.5–1 mcg/kg/min is the induction infusion rate, not a bolus; its only bolus is 1 mcg/kg over 30–60 s, and then only when intubation is to follow within 8 min of the infusion starting. Barash 9e ch 20 agrees that a bolus is often unnecessary and gives 0.5–1 mcg/kg when one is used, so this page's bolus stands. The label's pediatric rates are higher than this page's: 0.25 mcg/kg/min (range 0.05–1.3) from 1 to 12 years and 0.4 mcg/kg/min (range 0.4–1.0) from birth to 2 months. It also confirms the glycine vehicle and the epidural and intrathecal contraindication.",
+      },
     ],
     corrections: {},
+    doseSources: ["mm7-ch10", "label-ultiva"],
     notVerified: [
-      "Glycine vehicle and the epidural/intrathecal contraindication",
-      "Pediatric infusion 0.05–0.25 mcg/kg/min",
+      "Pediatric infusion 0.05–0.25 mcg/kg/min (the label gives 0.05–1.3 mcg/kg/min from 1 to 12 years)",
     ],
   },
   {
@@ -302,7 +306,7 @@ drugChecks.push(
   {
     name: "Hydromorphone",
     checkedOn: ON,
-    sources: [...ch10, "lit-dinges2022", "lit-quigley2002"],
+    sources: [...ch10, "lit-dinges2022", "lit-quigley2002", "label-dilaudid-inj"],
     textbook: [
       {
         title: "Doses",
@@ -316,8 +320,13 @@ drugChecks.push(
         title: "Gas follows: about 6 times morphine IV",
         body: "The M&M and Barash chapters checked here give no ratio. A network meta-analysis of 52 randomized trials of IV patient-controlled analgesia found hydromorphone about 6 times as potent as morphine (95% CI 5.0–8.4) by total use (Dinges 2022), which fits this page's 5–7 times. An earlier Cochrane review found the ratio unsettled (Quigley 2002), so convert with care.",
       },
+      {
+        title: "Gas follows: start lower in the elderly and in renal or hepatic impairment",
+        body: "The M&M chapter gives no dose reduction for impaired organs. The US label does: start an opioid-naive adult at 0.2–1 mg IV every 2–3 h, given slowly over at least 2–3 min, lower the first dose in the elderly or debilitated (which may mean 0.2 mg), and start at a quarter to a half of that dose in hepatic or renal impairment, titrating under close watch. This page's 0.2–1 mg every 3–4 h sits inside the label's amount and is given less often. The label says safety and effectiveness in children have not been established, so this page's pediatric line rests on the textbooks, not on it.",
+      },
     ],
     corrections: {},
+    doseSources: ["mm7-ch10", "label-dilaudid-inj"],
     notVerified: [
       "Neuroexcitatory metabolite in renal failure",
       "PCA settings",
@@ -327,7 +336,7 @@ drugChecks.push(
   {
     name: "Alfentanil",
     checkedOn: ON,
-    sources: ch10,
+    sources: [...ch10, "label-alfenta"],
     textbook: [
       {
         title: "Doses",
@@ -337,11 +346,16 @@ drugChecks.push(
         title: "Kinetics and interactions",
         body: "Faster onset and shorter action than fentanyl after a bolus despite lower lipid solubility, because of its large non-ionized fraction and small volume of distribution (M&M). Metabolized by CYP3A4 and 3A5; variable clearance (Barash). Erythromycin impairs its clearance and prolongs its half-life (M&M).",
       },
+      {
+        title: "Gas follows: the label has no dose for a child",
+        body: "The label's adult doses match this page exactly: induction of analgesia 8–20 mcg/kg, total 8–40 mcg/kg for procedures lasting up to 30 min, infusion 0.5–3 mcg/kg/min with nitrous oxide and oxygen. For children it says only that clinical data to support its use under 12 years of age are not available, so this page's 10–20 mcg/kg pediatric bolus rests on the M&M chapter and on practice, not on the label. The label is also old \u2014 it is the only injectable alfentanil label on DailyMed and its text was last revised in 2005.",
+      },
     ],
     corrections: {},
+    doseSources: ["mm7-ch10", "label-alfenta"],
     notVerified: [
       "Context-sensitive half-time “10 times shorter” than fentanyl",
-      "Pediatric 10–20 mcg/kg",
+      "Pediatric 10–20 mcg/kg (the label gives no dose under 12 years)",
     ],
   },
   {

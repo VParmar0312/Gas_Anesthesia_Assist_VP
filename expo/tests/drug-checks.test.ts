@@ -571,3 +571,27 @@ test("V-D52t (run 144): naloxone's pediatric line follows the label, the adult t
   // The pediatric line is no longer listed as unverified, because the label settles it.
   assert.ok(!nal.notVerified.some((n) => /neonatal 0\.1 mg\/kg/.test(n)));
 });
+
+test("V-D52u (run 144): the opioid labels sit beside the v1 doses, no v1 value changed", () => {
+  const follows = (name: string) =>
+    drugChecks
+      .find((c) => c.name === name)!
+      .textbook.find((t) => t.title.startsWith("Gas follows: ") && /label/.test(t.body))!;
+  // Hydromorphone: the gap the M&M chapter leaves — a lower starting dose in the old and in organ failure.
+  const hm = drugChecks.find((c) => c.name === "Hydromorphone")!;
+  assert.match(follows("Hydromorphone").body, /quarter to a half of that dose in hepatic or renal impairment/);
+  assert.ok(hm.sources.includes("label-dilaudid-inj"));
+  assert.deepEqual(hm.corrections, {}, "no v1 hydromorphone value changed");
+  // Alfentanil: adult doses match the label exactly; it has no pediatric dose at all.
+  const alf = drugChecks.find((c) => c.name === "Alfentanil")!;
+  assert.match(follows("Alfentanil").body, /under 12 years of age are not available/);
+  assert.ok(alf.notVerified.some((n) => /the label gives no dose under 12 years/.test(n)));
+  assert.deepEqual(alf.corrections, {}, "no v1 alfentanil value changed");
+  // Remifentanil: 0.5–1 mcg/kg/min is the label's induction rate, not a bolus.
+  const remi = drugChecks.find((c) => c.name === "Remifentanil")!;
+  assert.match(follows("Remifentanil").body, /induction infusion rate, not a bolus/);
+  assert.match(follows("Remifentanil").body, /0\.4 mcg\/kg\/min \(range 0\.4–1\.0\) from birth to 2 months/);
+  assert.deepEqual(remi.corrections, {}, "no v1 remifentanil value changed");
+  for (const id of ["label-dilaudid-inj", "label-alfenta", "label-ultiva", "label-naloxone"])
+    assert.ok(sources[id], `${id} registered`);
+});

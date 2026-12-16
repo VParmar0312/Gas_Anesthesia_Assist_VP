@@ -4097,6 +4097,39 @@ sources["label-sodium-bicarbonate"] = {
   short: "FDA label (sodium bicarbonate)",
 };
 
+sources["label-dilaudid-inj"] = {
+  id: "label-dilaudid-inj",
+  title: "Fresenius Kabi • DILAUDID (hydromorphone) Injection (DailyMed)",
+  version: "SPL published 31 Aug 2026; sections 2.2, 2.4 and 8.4; read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9eebd88a-5632-460f-b7b6-26c8a180540d",
+  checked: "2026-12-16",
+  scope:
+    "Opioid-naive adults: 0.2-1 mg IV every 2-3 h, given slowly over at least 2-3 min; lower the first dose in the elderly or debilitated, which may mean 0.2 mg. Hepatic or renal impairment: start at one-quarter to one-half the usual starting dose, by the degree of impairment, and watch closely while titrating. Safety and effectiveness in pediatric patients have not been established",
+  short: "FDA label (Dilaudid injection)",
+};
+
+sources["label-alfenta"] = {
+  id: "label-alfenta",
+  title: "Akorn / Taylor Pharmaceuticals • ALFENTA (alfentanil) Injection (DailyMed)",
+  version: "SPL published 19 Mar 2008 (text rev. 06/05), the only injectable alfentanil label on DailyMed; Dosage Guidelines; read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=bb56df52-5abf-47dc-ab8d-902cfe19ccb2",
+  checked: "2026-12-16",
+  scope:
+    "Spontaneous or assisted ventilation: induction of analgesia 8-20 mcg/kg, total 8-40 mcg/kg for procedures up to 30 min; continuous infusion 0.5-3 mcg/kg/min with nitrous oxide and oxygen. No duration-of-action figure. \"Clinical data to support the use of ALFENTA in patients under 12 years of age are not presently available\"",
+  short: "FDA label (Alfenta)",
+};
+
+sources["label-ultiva"] = {
+  id: "label-ultiva",
+  title: "Mylan Institutional • ULTIVA (remifentanil) for Injection (DailyMed)",
+  version: "SPL published 20 Aug 2026; section 2.2 and Table 1; read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4dbcb8f9-1987-4b66-bd2f-d251fda0be10",
+  checked: "2026-12-16",
+  scope:
+    "Induction infusion 0.5-1 mcg/kg/min; if intubation is to occur less than 8 min after the infusion starts, 1 mcg/kg may be given over 30-60 s as well. Maintenance 0.25 mcg/kg/min typically, range 0.05-2. Postoperative analgesia 0.025 mcg/kg/min, raised in 0.025 mcg/kg/min steps every 5 min. Children 1-12 years: 0.25 mcg/kg/min, range 0.05-1.3. Birth to 2 months: 0.4 mcg/kg/min, range 0.4-1.0. Contraindicated epidurally and intrathecally because of the glycine vehicle",
+  short: "FDA label (Ultiva)",
+};
+
 sources["label-naloxone"] = {
   id: "label-naloxone",
   title: "Baxter • Naloxone Hydrochloride Injection, USP (DailyMed)",

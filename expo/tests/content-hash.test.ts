@@ -73,7 +73,10 @@ const EXPECTED: Record<string, string> = {
   // JSON diff of quick and learn showed only those pages (was de751c9ae6ae345a). Corrections rows in ops/LEDGER.md.
   // V-D52j (run 144): the Sodium Bicarbonate page gained one "Gas follows" section from the FDA label and the AHA 2025
   // Part 9 text; a JSON diff of every catalog page showed only that addition (was 6f7955b62ffa1ad2).
-  catalog: "0bbf059f8418f183",
+  // V-D52u (run 144): the Hydromorphone and Alfentanil pages each gained one "Gas follows" section from their FDA
+  // labels (Dilaudid injection; Alfenta); a JSON diff of every catalog page showed only those two additions (was
+  // 0bbf059f8418f183). Remifentanil's label section sits on its refurbished page, outside this hash.
+  catalog: "7789e92d5853c1df",
   drugs: "e36c7a7933e4a7eb",
   drugDetails: "83ad42c39cfbcd70",
   // L-10a (run 142): the crisis sheet's source list gained "mm7-ch51" (the hemorrhage page's new source); a JSON diff
