@@ -145,7 +145,7 @@ test("C-15: no server function or shared module logs anything (request bodies ne
   assert.ok(files.some((f) => f.includes("delete-account")));
   for (const f of files)
     assert.ok(
-      !/\bconsole\s*\.|Deno\.stdout|Deno\.stderr/.test(readFileSync(f, "utf8")),
+      !/\bconsole\b|Deno\.stdout|Deno\.stderr/.test(readFileSync(f, "utf8")),
       f,
     );
 });
