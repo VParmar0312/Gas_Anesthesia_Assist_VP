@@ -17,11 +17,11 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Branch | claude/eloquent-fermat-pbed1y → main (fast-forward only) |
 | Last pushed commit | git log -1 origin/claude/eloquent-fermat-pbed1y after fetching the branch |
 | Last reviewed commit | 4ccf2cb plus the C-23 patch (stranger review run 141: 0 important, 4 minor, F1/F3/F4 fixed) |
-| Starting checks | 1,569 tests (run 141, 16 Dec), pg-migration-check 45 ok over 10 migrations; 17 mock e2e, export, 17 journeys OK, 13 audits exit 0, a11y 0. |
-| Row in hand | P-09f, then agent merges (L-10/L-07, J-NEURAXIAL, S-030a/b, C-23) |
-| Next step | Merge each agent commit after review and a full gate; one commit per row. |
+| Starting checks | 1,595 tests (end of run 141, 16 Dec), pg-migration-check 45 ok over 10 migrations; 17 mock e2e, export, 17 journeys OK, 13 audits exit 0, a11y 0. |
+| Row in hand | None (run 141 ended) |
+| Next step | Next unblocked 2.0 rows: L-10a (sources for 3 library pages), L-07a (check EAS .ipa for push entitlement), then S-002/S-004/S-005 device items when the owner has a TestFlight build. |
 | Uncommitted intentions | None |
-| Owner items waiting | GAS2-C23-1 (redeploy case-build to gas-dev), GAS2-C06A-1 (phone check), GAS2-ACGME-1 (Case Log guidelines), GAS2-SMTP-1, GAS2-PROD-2, GAS2-34 throwaway-account delete test, GAS_ALLOW_EVAL_TOKEN on gas-dev, written ZDR (D-67), GAS2-S007-1, D-31 after V2 (D-73), TestFlight checks, icon art (D-64). |
+| Owner items waiting | GAS2-C23-1 (redeploy case-build to gas-dev; now also carries C-23 escalation), GAS2-C23-2 (escalation cost), GAS2-S030-1 (four tool-row choices), GAS2-C06A-1, GAS2-ACGME-1, GAS2-SMTP-1, GAS2-PROD-2, GAS2-34 delete test, GAS_ALLOW_EVAL_TOKEN on gas-dev, written ZDR (D-67), C-19 policy publish, L-07b with a TestFlight build |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 
 ## Hand-over note

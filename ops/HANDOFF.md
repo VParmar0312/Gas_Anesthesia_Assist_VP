@@ -246,14 +246,25 @@ Run the route audits and the stateful case check. Static empty screens miss the 
    j and m remain open. Preserve clinical material unless the owner explicitly authorizes sourced changes.
 4. Treat J-K33a and X-10 as pending decisions. Continue V2 before implementing V3. See [owner review](OWNER-REVIEW.md).
 
-## 3. Starting checks (expected 2026-12-16, end of run 140)
+**Run 141 (Claude, 16 Dec 2026).** Four subagents built in scratch copies and delivered patches; each was reviewed,
+gated and committed here. Done: K-35b ("Lee, Do" is a name), P-09 (ADR-006; rows P-09a-f), S-010 (Account entry only
+on a build that can sign in; closes W-12 and Y-18 as rescoped), P-09f (accuracy report regenerated and locked to its
+generator), L-10 (ops/release/APP-REVIEW-NOTES.md), L-07 (ops/release/SECURITY-PRIVACY-CHECKLIST.md), J-NEURAXIAL
+(Library guide generated from the anticoagulation table, ASRA 5th ed. with pages), S-030a/b (Jaffe-cited setup lists,
+adult scores off a child's case, morbid obesity answers STOP-Bang BMI; 4 Corrections rows; the cesarean swap held back
+so no floor drops, GAS2-S030-1), C-23 (escalation to Sonnet after two schema failures; review F1 fixed), E-10, E-12
+(rule-id test), S-030d (board procedure words). Stranger review of 428a616..4ccf2cb plus the C-23 patch: 0 important,
+4 minor, 3 fixed, 1 an owner cost note (GAS2-C23-2). New rows: L-07a, L-07b, L-10a, J-NEURAXIALa, S-030c, C-23b. New
+owner items: GAS2-S030-1, GAS2-C23-2. 727/995; 1,595 tests; pg-migration-check 45 ok over 10 migrations.
+
+## 3. Starting checks (expected 2026-12-16, end of run 141)
 
 `python3 scripts/pg-migration-check.py` (repo root, local PostgreSQL 16): all checks passed, 10 migrations, checks 1-10c (45 ok lines).
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1568/1568 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1595/1595 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 17 of 17 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 node ../scripts/surface-budget.js dist   # exit 0, 14 screens: 5 within budget, 9 over, 0 enforced failures; 2 reported with no budget (run 139; /or 18/34/1 with a case, GAS2-S041-1)
@@ -268,7 +279,7 @@ npm run eval:plans -- plan-heldout4.json   # 24 of 24 every field (tuned, E-06n;
 npm run eval:ai -- --fixture plan-golden.json --limit 52 --replay <saved.json>   # free re-score; a live run costs about $0.02 (D-53: cap with --max-usd, logged in ops/evals/ai-spend.md); case builder (measured on prompt 2026-12-09b) 52/52 every field; the prompt is now 2026-12-12d (tool list gained ARISCAT, the OR fire risk tool, the airway assessment, and in run 125 the modified Aldrete score and PADS), not re-measured; plan-heldout.json 24/24
 npm run eval:deid              # 252/252, covered 196/196, 0 false positives (L-19 set tests/fixtures/deid-l19.json 22/22, 0 FP; L-19a set deid-l19a.json 20/20, 0 FP; L-19b set deid-l19b.json 19/20, 0 FP; L-19c set deid-l19c.json 20/20, 0 FP and fresh set deid-l19c-fresh.json 15/15, 1 FP, both in tests/deid-golden.test.ts; library spans at most 82, 77 apart from month-year citation dates)
 npm run eval:board             # 42/42 identifiers, 41/41 procedure words (set 1; set 2 34/34, 40/40; set 3 56/56, 47/47 in tests/board-golden.test.ts)
-npm run eval:first-detail      # E-33h, W-03c/d/f: board rules 14/21 normal lines every field right (tuned); add -- --replay <saved.json> to score with the case builder (17/21 before W-03c/d/f)
+npm run eval:first-detail      # E-33h, W-03c/d/f: board rules 15/21 normal lines every field right (tuned; 15/21 at run 141); add -- --replay <saved.json> to score with the case builder (17/21 before W-03c/d/f)
 # negation set (E-06o): tests/negation-golden.test.ts, 24 of 24 all fields (tuned; first run 6 of 24; one answer changed by E-06p)
 # negation held-out set (E-06p): tests/fixtures/negation-heldout.json, 24 of 24 (tuned; first run 6 of 24)
 # plan-form fill (W-07): tests/plan-form-golden.test.ts, set 1 16/16, held-out 9/12 (first run 8/12), held-out 2 15/16 (first run 13/16)
@@ -337,6 +348,12 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
 
 ## 6. Lessons learned
 
+- **Run 141:** `isolation: "worktree"` puts the worktree in the repository of the shell's current directory. `cd` into
+  the Gas checkout before starting agents; otherwise they get studio-hq worktrees and must deliver patches instead.
+- **Run 141:** an agent may "fix" a failing floor by lowering it. Read every changed assertion in a returned patch; a
+  source-backed change that lowers a held-out floor waits for the owner (S-030c).
+- **Run 141:** `npm audit fix` without `--force` still bumps Expo patch versions (expo 58.0.26 -> 58.0.27 and others),
+  which can change the native build; treat it as a TestFlight-build change (L-07b).
 - **Run 140:** never run `prettier --write` on a whole existing file to tidy one edit: several files are not
   prettier-formatted, and source-pattern tests (schedule-lines, training-depth) match their one-line calls. Edit the
   lines and format only new files.

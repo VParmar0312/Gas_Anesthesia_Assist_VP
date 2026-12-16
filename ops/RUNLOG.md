@@ -6,6 +6,14 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
 
 ## Runs
 
+### Run 141 • 16 December 2026 UTC • Claude
+- K-35b c3c13a8, P-09 db9320c, S-010 (Account guard), P-09f, L-10/L-07 999ba9b, J-NEURAXIAL 28ce02f, S-030a/b 4ccf2cb,
+  C-23 (escalation), E-12 (rule-id test), S-030d (board procedure words). Four subagents (C-23, L-10/L-07,
+  J-NEURAXIAL, S-030a/b) built in scratch clones and delivered patches; the S-030 patch lowered a recall floor and was
+  reworked to keep it. Stranger review 428a616..4ccf2cb + C-23 patch: 0 important, 4 minor (F1 meter, F3 Corrections,
+  F4 past-history obesity fixed; F2 cost -> GAS2-C23-2). L-07b attempted: `npm audit fix` bumps Expo patch versions;
+  reverted. Tests 1,569 -> 1,595.
+
 ### Run 140 • 16 December 2026 UTC • Claude
 - S-030 5e68eb4, C-15 5fe6203, C-08c 9cd6679, D-85 abd3fc6, C-20a 40aec05, C-06a 449d4ba then aa0a1f8 (review fix),
   S-068 f0524e7, S-067b 121a2ff, K-35a a79cdf7 (worktree), C-23 428a616 (worktree), S-069 ba24f06, W-03e 57ef28a.
