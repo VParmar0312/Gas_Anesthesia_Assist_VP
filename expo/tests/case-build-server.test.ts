@@ -1,7 +1,7 @@
 /** E-33c: the case-build server's generated files stay in step with the app, and its checks hold (synthetic data). */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { caseSharedFiles } from "../scripts/caseBuildShared";
 import {
@@ -127,4 +127,25 @@ test("E-33c: the function logs nothing and sends no prompt from the client", () 
     !/b\.(system|prompt|messages)/.test(req),
     "client fields are clean, staff, candidates, model, effort only",
   );
+});
+
+test("C-15: no server function or shared module logs anything (request bodies never reach the platform logs)", () => {
+  const root = join(shared, "..");
+  const files: string[] = [];
+  const walk = (d: string) => {
+    for (const n of readdirSync(d)) {
+      const p = join(d, n);
+      if (statSync(p).isDirectory()) walk(p);
+      else if (/\.ts$/.test(n) && !/\.test\.ts$/.test(n)) files.push(p);
+    }
+  };
+  walk(root);
+  // case-build, delete-account and every _shared module.
+  assert.ok(files.length >= 10, `${files.length} files`);
+  assert.ok(files.some((f) => f.includes("delete-account")));
+  for (const f of files)
+    assert.ok(
+      !/\bconsole\s*\.|Deno\.stdout|Deno\.stderr/.test(readFileSync(f, "utf8")),
+      f,
+    );
 });
