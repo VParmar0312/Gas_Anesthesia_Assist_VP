@@ -348,3 +348,16 @@ test("V-D52p: drug-check titles name no internal row or decision ids", () => {
         `${c.name}: ${t.title}`,
       );
 });
+
+test("V-D52f5 (D-52): amiodarone half-life shows a cited adopted view; v1 duration unchanged", async () => {
+  const check = drugChecks.find((c) => c.name === "Amiodarone")!;
+  const follows = check.textbook.find((t) => t.title.startsWith("Gas follows"))!;
+  assert.match(follows.title, /half-life of weeks after long-term use/);
+  assert.match(follows.body, /about 53 days/);
+  assert.match(follows.body, /3\.2–79\.7 h/);
+  for (const id of ["lit-latini1984", "lit-gillis1984", "lit-somani1989"]) assert.ok(check.sources.includes(id), id);
+  assert.ok(!check.notVerified.some((n) => /Half-life/.test(n)), "half-life no longer listed as unverified");
+  assert.deepEqual(check.corrections, {});
+  const { allDrugs } = await import("../content/appstore/drugs.v1");
+  assert.equal(allDrugs.find((d) => d.name === "Amiodarone")!.duration, "Days–weeks (t½ 40–55 days)");
+});

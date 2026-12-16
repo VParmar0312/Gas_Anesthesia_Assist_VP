@@ -3680,3 +3680,35 @@ sources["lit-meakin1989"] = {
     "ED90 517 mcg/kg in neonates and 608 mcg/kg in infants vs 352 mcg/kg in children, all above adult values; recommends intubating doses of 3 mg/kg for neonates and infants and 2 mg/kg for children",
 };
 
+sources["lit-latini1984"] = {
+  id: "lit-latini1984",
+  title:
+    "Latini R, Tognoni G, Kates RE. Clinical pharmacokinetics of amiodarone. Clin Pharmacokinet 1984;9(2):136–156. PMID 6370540",
+  version: "Review; abstract read 16 Dec 2026",
+  url: "https://doi.org/10.2165/00003088-198409020-00002",
+  checked: "2026-12-16",
+  scope:
+    "Amiodarone plasma half-life 3.2–79.7 h after a single dose, and as long as 100 days after long-term treatment is stopped; not removed by dialysis",
+};
+
+sources["lit-gillis1984"] = {
+  id: "lit-gillis1984",
+  title:
+    "Gillis AM, Kates RE. Clinical pharmacokinetics of the newer antiarrhythmic agents. Clin Pharmacokinet 1984;9(5):375–403. PMID 6437721",
+  version: "Review; abstract read 16 Dec 2026",
+  url: "https://doi.org/10.2165/00003088-198409050-00001",
+  checked: "2026-12-16",
+  scope:
+    "Amiodarone: volume of distribution 1,300–11,000 L, elimination half-life about 53 days, onset of effect delayed up to 28 days and lasting weeks to months after stopping",
+};
+
+sources["lit-somani1989"] = {
+  id: "lit-somani1989",
+  title:
+    "Somani P. Basic and clinical pharmacology of amiodarone. J Clin Pharmacol 1989;29(5):405–412. PMID 2544634",
+  version: "Review; abstract read 16 Dec 2026",
+  url: "https://doi.org/10.1002/j.1552-4604.1989.tb03352.x",
+  checked: "2026-12-16",
+  scope:
+    "Amiodarone elimination half-life 14–120 days after long-term therapy; desethylamiodarone's is longer still",
+};

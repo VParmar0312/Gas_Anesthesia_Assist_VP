@@ -809,7 +809,7 @@ drugChecks.push(
   {
     name: "Amiodarone",
     checkedOn: ON,
-    sources: arr,
+    sources: [...arr, "lit-latini1984", "lit-gillis1984", "lit-somani1989"],
     textbook: [
       {
         title: "Doses and use",
@@ -819,12 +819,15 @@ drugChecks.push(
         title: "Pharmacology",
         body: "Class III (potassium-channel block) with noncompetitive α and β blockade and coronary and systemic vasodilation; prolongs refractoriness in all cardiac tissue; 37% iodine and structurally like thyroxine; elimination half-time about 29 days (range 8–107 days), active metabolite desethylamiodarone, not removed by dialysis; side effects common above 400 mg daily (Stoelting).",
       },
+      {
+        title: "Gas follows: half-life of weeks after long-term use",
+        body: "The half-life depends on how long amiodarone has been taken. After a single IV dose it is hours to days (3.2–79.7 h, Latini 1984); after long-term therapy a review gives about 53 days (Gillis 1984) and another 14–120 days (Somani 1989). This page's 40–55 days fits long-term use; Stoelting's 29 days lies inside the same range.",
+      },
     ],
     corrections: {},
     notVerified: [
       "Stable VT 150 mg over 10 min and the 1 mg/min then 0.5 mg/min infusion (ACLS regimen, not in these chapters)",
       "Pediatric 5 mg/kg and 5 mcg/kg/min",
-      "Half-life 40–55 days (Stoelting: 29 days, range 8–107)",
     ],
   },
   {
