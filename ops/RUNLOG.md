@@ -6,6 +6,27 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
 
 ## Runs
 
+### Run 144 • 16 December 2026 UTC • Claude
+- Owner answered five items: accept all 19 corrections; AHA Part 9 PDF in Drive; case-build redeployed; calculator
+  rulings to follow current guidelines; Progress to match what ACGME will show (D-88, D-89).
+- bfffd48 R-2026-12a (D-88): Progress counts only cases that could be filed; a line under the heading names what is
+  missing; QuickLog says a save counts once finished. c8b6c3c V-D52d/o (D-89): MAC-BAR 1.5 x MAC (sevoflurane 3.00%,
+  desflurane 9.00%, isoflurane 1.73%), nitroglycerin printed range 0.5-5, sevoflurane MAC 2.0% kept, fasting schedule
+  kept with Vetter 2024 beside it. f7b9eb6 V-D52j/f3: bicarbonate from the FDA label; the Drive copy of AHA Part 9 is a
+  web print (no recommendation tables, no COR/LOE, no figures), so the numbered bicarbonate recommendation stays
+  unverified on the page.
+- 2c5569c V-D52t: naloxone pediatric line corrected (the label starts a neonate at 0.01 mg/kg; 0.1 mg/kg is its second
+  dose in a child). de399df V-D52s: Gaba 3e Event 91 read from Drive, atropine 0.4-1 mg, so the v1 step stands; its
+  pre-arrest epinephrine 10-100 mcg became row V-D52x and owner item GAS2-VD52-3.
+- V-D52u label sweep, 15 of 44 drugs: e64d986 opioids (hydromorphone, alfentanil, remifentanil), c350d28 relaxants
+  (rocuronium, cisatracurium, vecuronium; pancuronium has no US label), d4a010a vasoactives (phenylephrine, ephedrine,
+  norepinephrine, nicardipine, labetalol), af9a73f/b33efe7 antiemetics (droperidol note corrected to the label's ECG
+  requirement; ondansetron; promethazine).
+- Rows V-D52v and V-D52w hold a subagent's read of the fentanyl, sufentanil and morphine labels, marked not verified in
+  the main tree. Studio rules v2 propagated into studio-hq (the subagent decision D-85 was only in this repo's copy).
+- Catalog hash 6f7955b62ffa1ad2 -> efeca667ae699ebc across four commits, each with a JSON diff naming the pages.
+  1,637 -> 1,651 tests; 748 -> 754 rows done; review items 356-364.
+
 ### Run 143 • 16 December 2026 UTC • Claude (research environment)
 - Owner approved the sugammadex values; asked for label, guideline and textbook values with a quiet citation (D-86).
 - Research hosts added with the owner's approval: DailyMed, accessdata.fda.gov, GINA, WHO, AHA (AHA still 403).

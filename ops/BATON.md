@@ -12,20 +12,27 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | Nobody: run 143 (Claude, 16 Dec 2026) ended; the next model picks up from main |
-| Updated | 2026-12-16 UTC, run 143 |
-| Branch | claude/gallant-turing-am44sl → main (fast-forward only) |
-| Last pushed commit | git log -1 origin/claude/gallant-turing-am44sl after fetching the branch (L-27a TestFlight helper fix after run 143) |
-| Last reviewed commit | 3eb1898 (run 143 read it at pickup); 9a632e6 and the records commit are run 143's own and still want a fresh read |
-| Starting checks | 1,637 tests (run 143, after L-32); export OK; contrast and a11y audits 0 failures on the drug screens. 17 of 17 mock e2e; journeys not rerun (no flow changed). |
-| Row in hand | None. V-D52f, f1, f3 and j in progress (remaining items in each row's notes); V-D52s, t, u todo. |
-| Next step | In the research environment: V-D52u (read the DailyMed label for each of the 44 drugs still "Checked against" and add doseSources or a Corrections row), then V-D52t and V-D52s. V-D52j waits on GAS2-VD52-2. 2.x rows stay off-limits (D-59). |
+| Held by | Nobody: run 144 (Claude, 16 Dec 2026) ended; the next model picks up from main |
+| Updated | 2026-12-16 UTC, run 144 |
+| Branch | claude/awesome-einstein-imbnfy → main (fast-forward only) |
+| Last pushed commit | b33efe7 (V-D52u antiemetics, Corrections row commit named) plus this records commit |
+| Last reviewed commit | 3eb1898 (read at run 143's pickup). Run 143's own commits (9a632e6 onward) and all of run 144's still want a fresh read |
+| Starting checks | 1,651 tests, exit 0 (tsc clean, eslint 0 warnings, content structure valid); export OK; 17 of 17 mock e2e; 17 journeys OK; 26 of 26 flows within budget; case-stage audit axe [] and 0 contrast failures; studio rules v2 in sync both ways |
+| Row in hand | None. V-D52u in progress: 15 of 44 drugs have a label source (opioids, relaxants, vasoactives, antiemetics). |
+| Next step | V-D52u next units, in this order: volatiles (sevoflurane label already extracted to the scratch labels folder), the rest of the vasoactives (epinephrine, vasopressin, dobutamine, milrinone, hydralazine, metoprolol IV, nitroglycerin), then the sedatives (ketamine, midazolam, dexmedetomidine, lorazepam) and the hemostatics. Then V-D52v and V-D52w, which must be re-read in the main tree (a subagent read them, so they are not a record). V-D52x waits on the attending (GAS2-VD52-3). 2.x rows stay off-limits (D-59). |
 | Uncommitted intentions | None |
-| Owner items waiting | GAS2-D86-1 (attending review of TESTFLIGHT 355), GAS2-VD52-2 (AHA Part 9 PDF), GAS2-R12-1 (Progress counts unfileable cases), GAS2-K31-1 (four help-page hosts), GAS2-C23-2 (escalation cost), GAS2-S030-1 (four tool-row choices), GAS2-C06A-1, GAS2-ACGME-1, GAS2-SMTP-1, GAS2-PROD-2, GAS2-34 delete test, GAS_ALLOW_EVAL_TOKEN on gas-dev, written ZDR (D-67), C-19 policy publish, L-07b with a TestFlight build |
+| Owner items waiting | GAS2-VD52-3 (new: pre-arrest epinephrine in the high-spinal step), GAS2-K31-1 (four help-page hosts), GAS2-C23-2 (escalation cost), GAS2-S030-1 (four tool-row choices), GAS2-C06A-1, GAS2-ACGME-1, GAS2-SMTP-1, GAS2-PROD-2, GAS2-34 delete test, GAS_ALLOW_EVAL_TOKEN on gas-dev, written ZDR (D-67), C-19 policy publish, L-07b with a TestFlight build, S-002 iPhone check |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 
 ## Hand-over note
 
+- Run 144 (Claude): a v1 drug value is corrected in `content/drugChecks.ts` (`corrections`, plus `doseSources` and the
+  drug's name in the expected list of `tests/drug-checks.test.ts`), never in `content/appstore/drugs.v1.ts`, which the
+  parity test pins verbatim. Diff the catalog JSON before touching the content hash: a drug with a refurbished twin
+  renders through `features/DrugDetail.tsx` (outside the hash), one without also gets an `rx-` page (inside it).
+- Run 144: FDA labels for the sweep are read with `curl` on `dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?drug_name=…`
+  then `/spls/{setid}.xml`, stripped to text with a small stdlib script. Filter titles for INJECTION; some drugs have
+  no current US label (pancuronium). Do not put a full date in library text: `eval:deid` pins the false-positive count.
 - Run 135 (Claude) reviewed Codex's 74ae0d7 (docs only). S-006 rebuilt Today on `features/today/todayView.ts`.
   Repeat last stays on Today below search; templates moved to Log with press-and-hold. Keep the B-20d gate on
   "No case yet". CaseCard is now named by its visible text (S-043).

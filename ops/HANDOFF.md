@@ -281,14 +281,29 @@ dose, which had been read from code and was false on the rendered page; fixed an
 
 **Run 143 (Claude, 16 Dec 2026, research environment).** Branch `claude/gallant-turing-am44sl`. The owner approved the sugammadex values and asked for sourced drug values with a quiet citation (D-86). Read 15 FDA labels on DailyMed, the AHA 2025 adult algorithm sheets (Drive), GINA 2026 and the WHO BMI classes. 9a632e6: 19 v1 drug values replaced, each a Corrections row (flumazenil, neostigmine, etomidate, methadone, amiodarone, meperidine, gabapentin, succinylcholine IM, esmolol, clevidipine, acetaminophen IV, ketorolac, protamine, atropine, adenosine, vasopressin, albuterol, ipratropium pediatric); a one-line source under every dose on the v1 Drug reference and every drug page (`expo/content/citeLabel.ts`, `Source.short`, `DrugCheck.doseSources`). Unchanged after the label: propofol pediatric, nitroprusside max, metoclopramide rate. Done: V-D52f2, f4, f5, f8, f9, n, r. In progress: V-D52f, f1, f3, j. New rows: V-D52s (crisis High spinal atropine vs AHA), V-D52t (naloxone neonatal dose vs label), V-D52u (label sweep of the 44 drugs still "Checked against"). New owner items GAS2-VD52-2 (AHA Part 9 PDF to Drive), GAS2-D86-1 (attending review of item 355). 746/1016; 1,636 tests.
 
-## 3. Starting checks (expected 2026-12-16, end of run 143)
+**Run 144 (Claude, 16 Dec 2026).** Branch `claude/awesome-einstein-imbnfy`; main fast-forwarded with each unit. The
+owner answered five items: accept all 19 corrections (GAS2-D86-1), the AHA Part 9 PDF is in Drive (GAS2-VD52-2),
+case-build redeployed (GAS2-C23-1), calculator rulings to follow current guidelines (D-89) and Progress should match
+what ACGME will show after filing (D-88). Done: R-2026-12a (Progress counts only cases that could be filed, with a
+line naming what is missing), V-D52d/V-D52o (MAC-BAR corrected to 1.5 x MAC for all three agents; nitroglycerin
+printed range 0.5-5; sevoflurane MAC 2.0% kept), V-D52j and V-D52f3 (bicarbonate from the FDA label; the Drive copy of
+AHA Part 9 is a web print whose recommendation tables and figures carry no text, so the numbered bicarbonate
+recommendation is still listed as not verified), V-D52t (naloxone neonatal dose corrected: the label starts a neonate
+at 0.01 mg/kg, not 0.1), V-D52s (high-spinal atropine read again in Gaba 3e Event 91: v1 stands). In progress:
+V-D52u, the label sweep, 15 of 44 drugs done (opioids, relaxants, vasoactives, antiemetics); 4 Corrections rows this
+run (MAC-BAR, nitroglycerin range, naloxone pediatric line, droperidol ECG note). New rows: V-D52v, V-D52w (fentanyl,
+sufentanil and morphine label findings from a subagent, **not verified in the main tree**) and V-D52x (Gaba's
+epinephrine 10-100 mcg for profound bradycardia before arrest, needs an attending). New owner item: GAS2-VD52-3.
+Review items 356-364. 754/1021; 1,651 tests.
+
+## 3. Starting checks (expected 2026-12-16, end of run 144)
 
 `python3 scripts/pg-migration-check.py` (repo root, local PostgreSQL 16): all checks passed, 10 migrations, checks 1-10c (45 ok lines).
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1637/1637 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1651/1651 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 17 of 17 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 node ../scripts/surface-budget.js dist   # exit 0, 14 screens: 5 within budget, 9 over, 0 enforced failures; 2 reported with no budget (run 139; /or 18/34/1 with a case, GAS2-S041-1)
@@ -316,11 +331,11 @@ node scripts/checklists-check.js expo/dist && node scripts/checklist-versions-ch
 node scripts/board-staff-check.js expo/dist   # S-034, S-034a, S-034b: 17/17
 node scripts/swipe-check.js expo/dist && node scripts/prefs-entry-check.js expo/dist   # exit 0
 node scripts/review-journeys.js expo/dist   # 17 OK; exits 1 and names the step when a journey stops (S-029; --report-only keeps exit 0 for the review pack)
-python3 scripts/ledger.py summary   # 691 / 972 (run 139)
+python3 scripts/ledger.py summary   # 754 / 1021 (run 144)
 python3 scripts/ledger.py check     # exit 0
 python3 -B scripts/test_testflight.py # 8 offline helper tests
 python3 scripts/pg-migration-check.py   # skipped in run 134, no PostgreSQL 16 binaries at /usr/lib/postgresql/16/bin
-python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v1)
+python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v2; run 144 propagated D-85 into studio-hq, whose source was still v1 while this repo's copy said v2)
 TZ=America/New_York node scripts/overnight-audit.js expo/dist  # idle, editing, Board, Paste, Quick Log and long press across New Year
 node scripts/editor-audit.js expo/dist        # typing, rapid writes, height, discard, Crisis return, shortcuts and both logging routes
 (cd expo && node --import tsx scripts/measureAtlas.ts)  # H-35a/b, verify 80 local files without regenerating the inventory
@@ -692,6 +707,24 @@ Run 121 • [Audit and screenshots](audits/2026-12-12-run121.md). Run the Mac he
 - 2026-11-28: apps.apple.com returns HTTP 429 after a few quick requests; wait a few seconds and send a browser
   user-agent.
 - 2026-11-28: lag-anesthesia-subi uses Cloudflare Workers with Durable Objects, not D1.
+
+- 2026-12-16 (run 144): **a v1 value is corrected in `content/drugChecks.ts`, never in `content/appstore/drugs.v1.ts`.**
+  The v1 file is history and `tests/drug-checks.test.ts` pins it verbatim; `corrections` on the check is what the
+  screens render. Editing the v1 file directly looks right and fails the parity test. A corrected dose field also
+  needs `doseSources`, or the D-86 source-line test fails ("a corrected dose names its source"), and the drug's name
+  must be added to the expected list in "only the contradicted v1 values change".
+- 2026-12-16 (run 144): **a date inside new library text can break `eval:deid`.** The false-positive counter is pinned
+  at 82 spans, and "16 December 2026" in a drug note flagged as a DATE, taking it to 83. Put the date in the source
+  registry (`checked:`) and say "when this page was checked" in the body.
+- 2026-12-16 (run 144): a drug check's new section may or may not reach the catalog hash. A drug with a refurbished
+  twin (rocuronium, droperidol, naloxone) renders its check through `features/DrugDetail.tsx`, outside the hash; one
+  without a twin (vecuronium, promethazine) also gets an `rx-` catalog page, which the hash covers. Diff the catalog
+  JSON before updating the hash either way.
+- 2026-12-16 (run 144): DailyMed's `spls.json?drug_name=` search returns oral and combination products first. Filter
+  the titles for INJECTION, or ask for the injectable name ("promethazine hydrochloride injection"), and expect some
+  drugs to have no current US label at all (pancuronium returns nothing).
+- 2026-12-16 (run 144): a subagent's label read is a report, not a record. Three of the six opioids were re-read in the
+  main tree before any edit; the other three became rows V-D52v and V-D52w, marked unverified, rather than content.
 
 ## 7. Open questions
 
