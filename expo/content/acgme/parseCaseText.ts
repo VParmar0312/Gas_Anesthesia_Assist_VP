@@ -197,7 +197,7 @@ const CATEGORY: Rule<ProcedureCategory>[] = [
     "Major vessel, endovascular",
   ],
   [
-    /\b(?:open (?:aaa|aortic|abdominal aortic)\w*(?: aneurysm)?(?: repair)?|aortobifem\w*|aorto-bifem\w*|thoracoabdominal aneurysm)\b/i,
+    /\b(?:open (?:aaa|aortic|abdominal aortic)\w*(?: aneurysm)?(?: repair)?|aortobifem\w*|aorto-bifem\w*|thoracoabdominal aneurysm|carotid endarterectomy|cea)\b/i,
     "Major vessel, open",
   ],
   [

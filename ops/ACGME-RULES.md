@@ -83,6 +83,9 @@ versioned data, not code.
 | 4.4.c.3.a | Cardiac surgery | 20 | — |
 | 4.4.c.3.b | … of which with cardiopulmonary bypass | 10 | 4.4.c.3.a |
 | 4.4.c.4.a | Open or endovascular procedures on major vessels (not vascular access) | 20 | — |
+
+_W-03e (run 140):_ requirement 4.4.c.4 itself reads "open or endovascular procedures on major vessels, including carotid surgery, intrathoracic vascular surgery, intra-abdominal vascular surgery, or peripheral vascular surgery" (040_anesthesiology_2026.pdf, PDF page 26, SHA-256 6e12089a…27c). Gas therefore counts a carotid endarterectomy as "Major vessel, open" in the board rules, the plan rules and the case builder. The ACGME's own Case Log guidelines document for residents was not found on acgme.org (16 Dec 2026); it may exist only inside ADS.
+
 | 4.4.c.5.a | Non-cardiac intrathoracic surgery | 20 | — |
 | 4.4.c.6.a | Intracerebral procedures, the majority with an open cranium | 20 | — |
 | 4.4.c.7.a | Epidural anesthetics or peri-operative epidural catheters | 40 | — |

@@ -246,3 +246,20 @@ test("E-23: the on-device results shown for this version match every field on th
       assert.equal(r.perField[field], measuredRules.perField.ageBand);
   }
 });
+
+test("W-03e: a carotid endarterectomy is a major-vessel case on the board, in the plan rules and in the case builder (ACGME PR 4.4.c.4)", async () => {
+  const { rulesExtractor } = await import("../content/acgme/planExtractors");
+  for (const text of ["72 yo M left carotid endarterectomy under GA, ASA 3", "CEA right, a-line, GA"]) {
+    const got = (rulesExtractor.run(text, []) as { category?: string }).category;
+    assert.equal(got, "Major vessel, open", `${text} -> ${got}`);
+  }
+  const { readFileSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const board = readFileSync(join(__dirname, "..", "content", "acgme", "board.ts"), "utf8");
+  assert.match(board, /carotid endarterectomy\|cea\)\\b\/i,\s*"Major vessel, open"/);
+  const prompt = readFileSync(join(__dirname, "..", "content", "ai", "caseBuild.ts"), "utf8");
+  assert.match(prompt, /a carotid endarterectomy is "Major vessel, open"/);
+  // The server copy of the prompt (npm run gen:case-build) says the same.
+  const server = readFileSync(join(__dirname, "..", "..", "supabase", "functions", "_shared", "caseBuild.json"), "utf8");
+  assert.match(server, /a carotid endarterectomy is \\"Major vessel, open\\"/);
+});

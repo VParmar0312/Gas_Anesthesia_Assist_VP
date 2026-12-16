@@ -284,7 +284,7 @@
    "ageBand": null,
    "asa": null,
    "emergency": false,
-   "category": null,
+   "category": "Major vessel, open",
    "weightKg": null,
    "heightCm": null,
    "setupId": "setup-carotid-endarterectomy",

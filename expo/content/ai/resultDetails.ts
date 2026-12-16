@@ -45,8 +45,8 @@ export function isBuildRecord(value: unknown): value is BuildRecord {
 
 // Frozen measurement, checked against plan-golden.json. Never assign it to a model response.
 export const measuredRules = {
-  version: "rules-2026-12-15f",
-  date: "Dec 15, 2026",
+  version: "rules-2026-12-16a",
+  date: "Dec 16, 2026",
   total: 52,
   perField: {
     anesthesia: 51,

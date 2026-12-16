@@ -273,7 +273,7 @@
    "ageBand": "≥65 years",
    "asa": 3,
    "emergency": false,
-   "category": null,
+   "category": "Major vessel, open",
    "weightKg": null,
    "heightCm": null,
    "setupId": "setup-carotid-endarterectomy",

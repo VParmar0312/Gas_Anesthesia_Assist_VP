@@ -28,7 +28,7 @@ import { findIdentifiers } from "../../utils/deidentify";
 export const CASE_BUILD_MAX_TOKENS = 4000;
 // 2026-12-12: the tool list gained ARISCAT (G-28); no rule changed.
 // 2026-12-12b: the tool list gained the OR fire risk tool (J-K32); no rule changed.
-export const CASE_BUILD_PROMPT_VERSION = "case-build-2026-12-12d";
+export const CASE_BUILD_PROMPT_VERSION = "case-build-2026-12-16a";
 
 /** ADR-005 §3 routing for this call: Haiku first (E-31 decides whether the plan call needs Sonnet). */
 export const CASE_BUILD_MODELS = {
@@ -169,7 +169,7 @@ Return JSON matching the schema. Rules:
    - anesthesia: one entry per technique, value exactly one of: ${anesthesiaTypes.join(" | ")}. Map the plan's words onto this list: GA, ETT, LMA or a named induction drug with airway control means General; a caudal is an epidural given through the sacral hiatus, so log it as Epidural; a named nerve block (femoral, interscalene, fascia iliaca, TAP and others) is "Peripheral nerve block, single shot" unless the plan says catheter or infusion, then "Peripheral nerve block, continuous"; CSE means "Combined spinal-epidural". A planned technique counts; one the plan makes conditional ("if needed", "if fails") does not.
    - ageBand: exactly one of: ${ageBands.join(" | ")}. Only from a stated age.
    - asa: a digit 1 to 6, only when the plan states the ASA class. emergency: "true" only when the plan says emergent or E.
-   - category: exactly one of: ${procedureCategories.join(" | ")}. Leave it out for cases outside these categories.
+   - category: exactly one of: ${procedureCategories.join(" | ")}. Carotid surgery is a major-vessel case (ACGME requirement 4.4.c.4 names it), so a carotid endarterectomy is "Major vessel, open". Leave it out for cases outside these categories.
    - attending: only a name from the staff list given with the plan.
    - procedure: the operation in the plan's words. weightKg and heightCm: numbers in kg and cm, only when the plan gives a unit.
    - airwayTechniques, vascularAccess, monitoring: short labels in the plan's words, one entry each (for example "ETT", "arterial line", "BIS").
