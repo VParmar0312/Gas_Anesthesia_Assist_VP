@@ -316,7 +316,7 @@ Review items 356-383. 762/1025; 1,666 tests. New row V-D52y and owner item GAS2-
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1666/1666 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1669/1669 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 17 of 17 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 node ../scripts/surface-budget.js dist   # exit 0, 14 screens: 5 within budget, 9 over, 0 enforced failures; 2 reported with no budget (run 139; /or 18/34/1 with a case, GAS2-S041-1)

@@ -50,8 +50,11 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
 - Unattended block on the owner's word: 3c97741 sign-in diagnosis; 5ef73ee, b8c8409 V-D52u done; 336c24e etomidate
   and methadone labels; b91741b S-007 fold; 2761f94 Y-03g; 794b6b2 L-17; 84404c8 L-17a; 6814a19 L-11; 7a7bbda
   L-07a; 4a56af6 L-07b; 61b4454, 6ab7785, c4b1256, 922c17e S-004 chips (result, in place, suggested).
-- Catalog hash 6f7955b62ffa1ad2 -> dbd85a0608b28c6c across twelve commits, each with a JSON diff naming the pages.
-  1,637 -> 1,666 tests; 748 -> 762 rows done (1,025 rows); review items 356-383; 47 Corrections rows this run.
+- 6a3246e meperidine pediatric line (Demerol label). Stranger review of 7d88479..HEAD (independent agent): no high finding;
+  ac874a5 E-03g (a month glued to the DOB cue slipped through E-03f), 742a735 the low findings (role gating, stored
+  before-log, chip checks and rounding, out-of-range weight, older-log errors, stale Siri notice).
+- Catalog hash 6f7955b62ffa1ad2 -> 3858a84fadf62cbe across thirteen commits, each with a JSON diff naming the pages.
+  1,637 -> 1,669 tests; 748 -> 764 rows done (1,027 rows); review items 356-383; 48 Corrections rows this run.
 
 ### Run 143 • 16 December 2026 UTC • Claude (research environment)
 - Owner approved the sugammadex values; asked for label, guideline and textbook values with a quiet citation (D-86).

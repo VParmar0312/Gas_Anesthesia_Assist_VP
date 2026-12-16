@@ -15,9 +15,9 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Held by | Nobody: run 144 (Claude, 16 Dec 2026) ended; the next model picks up from main |
 | Updated | 2026-12-16 UTC, run 144 |
 | Branch | claude/awesome-einstein-imbnfy → main (fast-forward only) |
-| Last pushed commit | 922c17e (S-004 suggested calculators in place) plus this records commit; run 144 since 7d88479: 31 commits |
+| Last pushed commit | 742a735 (stranger-review fixes) after ac874a5 (E-03g) plus this records commit |
 | Last reviewed commit | 3eb1898 (read at run 143's pickup). Run 143's own commits (9a632e6 onward) and all of run 144's still want a fresh read |
-| Starting checks | 1,666 tests, exit 0 (tsc clean, eslint 0 warnings, content structure valid); export OK; 17 of 17 mock e2e; 17 journeys OK; 26 of 26 flows within budget; case-stage audit axe [] and 0 contrast failures; studio rules v2 in sync both ways |
+| Starting checks | 1,669 tests, exit 0 (tsc clean, eslint 0 warnings, content structure valid); export OK; 17 of 17 mock e2e; 17 journeys OK; 26 of 26 flows within budget; case-stage audit axe [] and 0 contrast failures; studio rules v2 in sync both ways |
 | Row in hand | None. S-004 and S-007 advanced in run 144 (both still in progress: budgets, held-out accuracy, phone checks). |
 | Next step | If the owner writes "SMTP saved": PATCH gas-dev auth config with the two code templates and rate_limit_email_sent 30 (SIGN-IN-SETUP.md 0c), read back, then C-06a real-inbox check. A TestFlight build is due (L-07a, L-07b, review items 371-383). Otherwise rows that need no owner: few remain; most open 2.0 rows wait on the iPhone (S-002, S-013, S-014, S-023, K-53, C-06a), the attending (V-D52x, V-D52y, M-18), owner answers (GAS2-L11-1, GAS2-L17-1, GAS2-S004-2) or submission (L-11, L-13, L-17a). 2.x rows stay off-limits (D-59). |
 | Uncommitted intentions | None |
