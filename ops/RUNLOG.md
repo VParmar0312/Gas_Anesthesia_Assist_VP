@@ -39,8 +39,12 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
 - 83a5296 V-D52v/w: fentanyl, sufentanil and morphine labels re-read in the main tree after a worker restart; the
   subagent's findings held. Fentanyl and sufentanil bands are case totals, no v1 value changed; morphine's intrathecal
   line (DURAMORPH 0.2-1 mg once) and contraindications corrected.
-- Catalog hash 6f7955b62ffa1ad2 -> d509030894712f14 across eight commits, each with a JSON diff naming the pages.
-  1,637 -> 1,656 tests; 748 -> 757 rows done; review items 356-377; 36 Corrections rows this run.
+- 3c97741 sign-in: the owner reported the email still has a link. gas-dev has no custom SMTP saved, so the templates
+  cannot change (Supabase refused a session's API write, entitlement_required); guide Step 0 rewritten, C-32 blocked.
+- 5ef73ee V-D52u: methadone (duration, contraindications, pediatric), idarucizumab (no contraindication), desmopressin
+  (20 mcg maximum; hyponatremia contraindications incl. glucocorticoids), dantrolene (2.5 mg/kg stands). 6 rows.
+- Catalog hash 6f7955b62ffa1ad2 -> 32381620a12c16ea across nine commits, each with a JSON diff naming the pages.
+  1,637 -> 1,657 tests; 748 -> 757 rows done; review items 356-378; 42 Corrections rows this run.
 
 ### Run 143 • 16 December 2026 UTC • Claude (research environment)
 - Owner approved the sugammadex values; asked for label, guideline and textbook values with a quiet citation (D-86).
