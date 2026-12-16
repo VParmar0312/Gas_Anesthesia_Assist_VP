@@ -1,6 +1,8 @@
 /** D-02: the ACGME-shaped case model and the minimums each case counts toward. Synthetic cases only. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { caseProblems, minimumsCountedBy, newCaseId, ProcedureCase, PainCase } from "../content/acgme/caseModel";
 
 const base: ProcedureCase = {
@@ -87,4 +89,21 @@ test("D-32i: reject calendar rollovers without refusing a real leap day", () => 
   for (const date of ["2026-02-29", "2028-02-30", "2027-04-31", "2027-13-01", "2027-00-00"])
     assert.deepEqual(caseProblems({ ...base, date }), ["Case date"], date);
   assert.deepEqual(caseProblems({ ...base, date: "2028-02-29" }), []);
+});
+
+test("E-12: every minimum id the case counter can add is defined in rules.v1.json (none dropped silently)", () => {
+  // minimumsCountedBy keeps only ids the rule set defines, so a misspelt or retired id would vanish without a failure.
+  // Read every id literal the function can add and check each against the rule set.
+  const src = readFileSync(join(__dirname, "..", "content", "acgme", "caseModel.ts"), "utf8");
+  const start = src.indexOf("export function minimumsCountedBy");
+  const body = src.slice(start, src.indexOf("\n}\n", start));
+  const literals = new Set(
+    [...body.matchAll(/"([a-z0-9]+(?:-[a-z0-9]+)+|cardiac|cesarean|epidural|spinal|intracerebral)"/g)].map((m) => m[1]),
+  );
+  const rules = JSON.parse(readFileSync(join(__dirname, "..", "content", "acgme", "rules.v1.json"), "utf8")) as {
+    minimums: { id: string }[];
+  };
+  const defined = new Set(rules.minimums.map((m) => m.id));
+  assert.ok(literals.size >= 12, `found ${literals.size} ids`);
+  for (const id of literals) assert.ok(defined.has(id), `${id} is not a minimum in rules.v1.json`);
 });
