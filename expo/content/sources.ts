@@ -4218,6 +4218,39 @@ sources["label-labetalol-inj"] = {
   short: "FDA label (labetalol)",
 };
 
+sources["label-droperidol"] = {
+  id: "label-droperidol",
+  title: "American Regent • Droperidol Injection (DailyMed)",
+  version: "SPL published 21 Mar 2023; boxed warning and Dosage and Administration; read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=147e033d-d997-4ef6-8bb5-a9ba372590b2",
+  checked: "2026-12-16",
+  scope:
+    "Boxed warning: QT prolongation and torsade de pointes have been reported at or below recommended doses, some in patients with no known risk factors and some fatal; droperidol is reserved for patients who fail other adequate treatments; all patients should have a 12-lead ECG before administration and it should NOT be given if the QTc is over 440 ms in a man or 450 ms in a woman; where the benefit is judged to outweigh the risk, ECG monitoring before and for 2-3 h after. Contraindicated in known or suspected QT prolongation, including congenital long QT syndrome. Adults: 2.5 mg IM or slow IV, with further 1.25 mg doses only with caution. Children 2-12 years: maximum initial dose 0.1 mg/kg; safety under 2 years is not established",
+  short: "FDA label (droperidol)",
+};
+
+sources["label-ondansetron-inj"] = {
+  id: "label-ondansetron-inj",
+  title: "Apotex • Ondansetron Injection (DailyMed)",
+  version: "SPL published 26 Oct 2026; section 2.2 Table 1; read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=60d09eb8-40e8-48f8-bbbf-70ba701754e2",
+  checked: "2026-12-16",
+  scope:
+    "Prevention of postoperative nausea and vomiting, single dose, undiluted: adults and children over 12 years 4 mg IV over at least 30 s and preferably 2-5 min, or 4 mg IM, given immediately before induction, or afterwards if no prophylaxis was given and nausea or vomiting begins within 2 h of surgery; children 1 month to 12 years 4 mg over 40 kg, 0.1 mg/kg at 40 kg or less. A second postoperative 4 mg dose after a 4 mg prophylactic dose gives no further control of nausea and vomiting. A 16 mg dose infused over 15 min raised QTcF by a mean 9.1 ms",
+  short: "FDA label (ondansetron)",
+};
+
+sources["label-promethazine-inj"] = {
+  id: "label-promethazine-inj",
+  title: "Henry Schein • Promethazine Hydrochloride Injection (DailyMed)",
+  version: "SPL published 18 Nov 2026; boxed warning, Contraindications, Warnings and Dosage; read 16 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7fa840ad-10e7-4faf-9325-451648604161",
+  checked: "2026-12-16",
+  scope:
+    "Contraindicated under 2 years of age because of potentially fatal respiratory depression, and used with caution at 2 years and older; avoid in compromised respiratory function or risk of respiratory failure (COPD, sleep apnea). Severe chemical irritation and tissue damage, including gangrene, regardless of the route of parenteral administration, worst after intra-arterial or subcutaneous injection; intra-arterial use is contraindicated; deep intramuscular injection is the preferred route; stop an infusion at once if pain or burning occurs and look for arterial injection or extravasation. Postoperative nausea and vomiting: 12.5-25 mg, no more often than every 4 h",
+  short: "FDA label (promethazine)",
+};
+
 sources["label-naloxone"] = {
   id: "label-naloxone",
   title: "Baxter • Naloxone Hydrochloride Injection, USP (DailyMed)",

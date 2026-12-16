@@ -120,6 +120,7 @@ test("only the contradicted v1 values change; the v1 file stays verbatim as hist
     "Amiodarone",
     "Adenosine",
     "Atropine",
+    "Droperidol",
     "Flumazenil",
     "Naloxone",
     "Tranexamic Acid (TXA)",
@@ -662,4 +663,38 @@ test("V-D52u (run 144, vasoactives): the pressor and antihypertensive labels sit
   // Only the notes of ephedrine were ever corrected; no dose changed in this unit.
   for (const n of ["Phenylephrine", "Norepinephrine", "Nicardipine", "Labetalol"])
     assert.deepEqual(drugChecks.find((c) => c.name === n)!.corrections, {}, `${n}: no v1 value changed`);
+});
+
+test("V-D52u (run 144, antiemetics): the labels are stricter than the chapters, and say so", () => {
+  const section = (name: string, part: string) =>
+    drugChecks
+      .find((c) => c.name === name)!
+      .textbook.find((t) => t.title.startsWith("Gas follows") && t.title.includes(part))!;
+  // Droperidol: the only correction in this unit. The label asks for an ECG before any dose, not only large ones.
+  const dro = drugChecks.find((c) => c.name === "Droperidol")!;
+  assert.match(dro.corrections.notes!, /12-lead ECG in every patient before the dose/);
+  assert.match(dro.corrections.notes!, /not to give droperidol if the QTc is over 440 ms in a man or 450 ms in a woman/);
+  assert.doesNotMatch(dro.corrections.notes!, /at higher doses/);
+  assert.match(section("Droperidol", "ECG before every dose").body, /reserved for patients who fail other treatments/);
+  // The rendered v1 drug carries the corrected note; the v1 file keeps the old one (D-12).
+  assert.match(checkedDrugs.find((d) => d.name === "Droperidol")!.notes, /12-lead ECG in every patient/);
+  assert.match(allDrugs.find((d) => d.name === "Droperidol")!.notes, /requires baseline\/post-dose ECG at higher doses/);
+  // Ondansetron: the label's own facts about a second dose and about timing.
+  assert.match(section("Ondansetron", "second one does not help").body, /brings no further control/);
+  assert.match(section("Ondansetron", "second one does not help").body, /immediately before induction/);
+  // Promethazine: gangrene by any parenteral route, and the under-2 contraindication the page's warning implied.
+  assert.match(section("Promethazine", "gangrene whatever the route").body, /regardless of the route of parenteral administration/);
+  assert.match(section("Promethazine", "gangrene whatever the route").body, /contraindicated under 2 years of age/);
+  assert.ok(
+    !drugChecks.find((c) => c.name === "Promethazine")!.notVerified.some((n) => /Under-2-years/.test(n)),
+  );
+  for (const [name, id] of [
+    ["Droperidol", "label-droperidol"],
+    ["Ondansetron", "label-ondansetron-inj"],
+    ["Promethazine", "label-promethazine-inj"],
+  ] as const) {
+    const c = drugChecks.find((x) => x.name === name)!;
+    assert.ok(sources[id], `${id} registered`);
+    assert.ok(c.sources.includes(id) && c.doseSources!.includes(id), `${name}: ${id}`);
+  }
 });

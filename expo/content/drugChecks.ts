@@ -1159,7 +1159,7 @@ drugChecks.push(
   {
     name: "Ondansetron",
     checkedOn: ON,
-    sources: ponv,
+    sources: [...ponv, "label-ondansetron-inj"],
     textbook: [
       {
         title: "Use and dose",
@@ -1169,11 +1169,15 @@ drugChecks.push(
         title: "Side effects and cautions",
         body: "M&M: essentially devoid of serious side effects; no sedation, extrapyramidal signs or respiratory depression; headache is the commonest effect; slight QT prolongation, so use cautiously with antiarrhythmics or a prolonged QT. Cleared by hepatic metabolism: liver failure impairs clearance several-fold and the dose should be reduced. The consensus found no torsades deaths after a 4 mg prophylactic dose in a large series.",
       },
+      {
+        title: "Gas follows: one 4 mg dose, and a second one does not help",
+        body: "The label's PONV dose is a single 4 mg, undiluted, over at least 30 s and preferably 2–5 min, or 4 mg IM; for children of 1 month to 12 years it is 4 mg above 40 kg and 0.1 mg/kg at 40 kg or less, which is what this page prints. Two things to know beside it: the label times the dose immediately before induction, where M&M 7e ch 17 and the consensus give 5-HT3 antagonists at the end of surgery, as this page does; and a second 4 mg dose after surgery, when 4 mg was already given for prophylaxis, brings no further control of nausea or vomiting, so reach for a drug of another class instead.",
+      },
     ],
     corrections: {},
+    doseSources: ["label-ondansetron-inj", "ponv5", "mm7-ch17"],
     notVerified: [
       "Onset 5–10 min; duration 4–8 hr",
-      "Pediatric 0.1 mg/kg IV (max 4 mg)",
       "Apomorphine and tramadol interactions; serotonin syndrome",
       "Liver-failure dose reduction is in M&M but not in the v1 text",
     ],
@@ -1228,7 +1232,7 @@ drugChecks.push(
   {
     name: "Droperidol",
     checkedOn: ON,
-    sources: ponv,
+    sources: [...ponv, "label-droperidol"],
     textbook: [
       {
         title: "Dose and timing",
@@ -1238,8 +1242,16 @@ drugChecks.push(
         title: "The FDA warning",
         body: "M&M: the 2001 black box warning concerns the doses used for neurolept anesthesia (5–15 mg), not PONV doses; cardiac monitoring is warranted with large doses; no evidence of more sudden cardiac death at PONV doses; consider carefully in Parkinson disease and other extrapyramidal states. Consensus: at PONV doses its QT effect is similar to ondansetron, and the two together are no worse than either alone.",
       },
+      {
+        title: "Gas follows: the label asks for an ECG before every dose",
+        body: "M&M 7e ch 17 reads the 2001 warning as being about neurolept doses of 5–15 mg, and the fifth PONV consensus finds the QT effect at PONV doses no worse than ondansetron's. The label itself is stricter and is what this page now prints: torsade de pointes has been reported at or below recommended doses, some cases in patients with no known risk factors and some fatal, so all patients should have a 12-lead ECG before administration, droperidol should not be given if the QTc is over 440 ms in a man or 450 ms in a woman, and it is reserved for patients who fail other treatments, with ECG monitoring for 2–3 h after. Its adult dose is 2.5 mg IM or slow IV, further 1.25 mg doses only with caution — four times the 0.625–1.25 mg this page and both the chapter and the consensus use for PONV.",
+      },
     ],
-    corrections: {},
+    corrections: {
+      notes:
+        "FDA boxed warning: QT prolongation and torsade de pointes have been reported at or below the recommended doses, some in patients with no known risk factors and some fatal. The label asks for a 12-lead ECG in every patient before the dose, says not to give droperidol if the QTc is over 440 ms in a man or 450 ms in a woman, reserves it for patients who have not responded to other antiemetics, and asks for ECG monitoring for 2–3 h afterwards. Very effective low-dose PONV agent. Sedating. Oculogyric crisis possible.",
+    },
+    doseSources: ["label-droperidol", "ponv5", "mm7-ch17"],
     notVerified: [
       "Onset 3–10 min; duration 3–6 hr",
       "Pediatric 0.05–0.075 mg/kg IV (max 1.25 mg)",
@@ -1266,16 +1278,20 @@ drugChecks.push(
   {
     name: "Promethazine",
     checkedOn: ON,
-    sources: ponv,
+    sources: [...ponv, "label-promethazine-inj"],
     textbook: [
       {
         title: "Use and cautions",
         body: "M&M 7e ch 17: a phenothiazine that works mainly as an anticholinergic and antihistamine; can treat PONV; sedation, delirium, confusion and vision changes can complicate recovery. Fifth PONV consensus (2026): 6.25 mg treats established PONV as well as higher doses with less sedation, and works after failed ondansetron prophylaxis; 12.5–50 mg sedates and delays mobilization; IV extravasation can cause skin necrosis, especially at high concentration.",
       },
+      {
+        title: "Gas follows: gangrene whatever the route, and never under 2 years",
+        body: "The label confirms this page's boxed warning and adds what it leaves out: promethazine is contraindicated under 2 years of age because of potentially fatal respiratory depression and is to be used with caution at 2 years and older; it should be avoided in compromised respiratory function or where respiratory failure threatens (COPD, sleep apnea); and it can cause severe chemical irritation and tissue damage, including gangrene, regardless of the route of parenteral administration, not only intravenously — intra-arterial use is contraindicated, deep intramuscular injection is the preferred route, and an infusion should be stopped at once if pain or burning begins so that arterial injection or extravasation can be looked for. Its PONV dose is 12.5–25 mg, no more often than every 4 h; M&M 7e ch 17 and the consensus prefer 6.25 mg for less sedation.",
+      },
     ],
     corrections: {},
+    doseSources: ["label-promethazine-inj", "ponv5", "mm7-ch17"],
     notVerified: [
-      "Under-2-years boxed warning and pediatric doses",
       "Onset and duration",
       "MAOI and QT interactions",
     ],
