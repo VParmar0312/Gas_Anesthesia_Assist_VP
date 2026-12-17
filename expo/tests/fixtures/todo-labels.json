@@ -67,21 +67,21 @@
   {
    "setup": "setup-lap-chole",
    "phase": "Induction and ventilation",
-   "text": "General endotracheal anesthesia; etomidate may suit an acutely unwell patient, who can be sensitive to drugs and positive pressure even after resuscitation.",
+   "text": "Intubated GA. If acutely ill, drugs and positive pressure hit harder even after resuscitation: consider etomidate.",
    "section": "airway",
    "kind": "do"
   },
   {
    "setup": "setup-lap-chole",
    "phase": "Positioning",
-   "text": "Head-down for the trocars, then reverse Trendelenburg rotated left; listen and check the tube after every change (the carina rises with insufflation: endobronchial intubation).",
+   "text": "Head-down for trocars, then head-up tilted left; check the tube after every change (may go endobronchial).",
    "section": "room",
    "kind": "do"
   },
   {
    "setup": "setup-lap-chole",
    "phase": "Watch for",
-   "text": "Hypotension from reverse Trendelenburg and high pressure, or bleeding from a trocar injury: release the pneumoperitoneum and be ready to convert to open.",
+   "text": "Hypotension from head-up tilt, high pressure or trocar bleeding: deflate; be ready to convert to open.",
    "section": "watch",
    "kind": "know"
   },
@@ -1422,7 +1422,7 @@
    {
     "setup": "setup-lap-chole",
     "phase": "After the case",
-    "text": "Shoulder-tip pain and PONV are common: acetaminophen and NSAIDs first, local infiltration with the surgeon, opioid only as needed.",
+    "text": "Common: shoulder-tip pain, PONV. Acetaminophen, NSAIDs, surgeon's local first; opioid only as needed.",
     "section": "postop",
     "kind": "do"
    },

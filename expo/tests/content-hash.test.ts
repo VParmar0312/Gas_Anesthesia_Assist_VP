@@ -115,7 +115,10 @@ const EXPECTED: Record<string, string> = {
   // V-D52g (run 142): the craniotomy checklist gained one difference ("Esmolol at intubation") and the total hip
   // checklist one ("Epidural bupivacaine strength"), each with an adopted view; JSON diffs of every checklist showed only
   // those two additions (was 5cc6821f2512925e).
-  checklists: "398f923f787c5e7d",
+  // Y-05b batch 1 (run 146, D-91): nine setup-lap-chole items reworded to three lines at 393 px against Jaffe 6e 7.7
+  // and Barash 9e ch 44 (Corrections rows); a dump of every checklist line before and after showed those nine texts and
+  // nothing else, sources unchanged (was 398f923f787c5e7d).
+  checklists: "8abc72d7d37c9478",
   blocks: "59caf8211dbe5618",
   blockDetails: "441cd316c33cd663",
 };

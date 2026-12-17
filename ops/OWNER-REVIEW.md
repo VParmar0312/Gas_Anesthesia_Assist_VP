@@ -27,6 +27,18 @@ sign-in on the phone stays blocked.
 
 **GAS2-PROD-2: set up gas-prod before any production build (L-27).** `expo/eas.json`'s production profile now points at gas-prod (D-68), but gas-prod has none of Gas's migrations, functions or Anthropic key yet, so a production build would fail sign-in and suggestions. TestFlight testing uses the new `testflight` profile on gas-dev and is not affected. Choices: (a) a session applies the 10 migrations (checking afterwards that `cron.job` holds `gas-purge-delinked-usage`, C-08c) and deploys case-build and delete-account to gas-prod with the saved access token, and you add gas-prod's Anthropic key as an Edge Function secret in the dashboard; (b) you do it all by hand. Recommended: (a), just before the App Store submission. Default if nothing is decided: nothing is done to gas-prod, and only `testflight` builds are made.
 
+## Run 146 • Y-05b first batch (lap chole), 17 December 2026 UTC
+
+**GAS2-Y05B-1: two lap chole "Watch for" items stay over three lines (Y-05b, low priority).** Library → Lap chole →
+Case checklist → Watch for: the capnothorax item and the CO₂ embolism item each draw six lines at iPhone 15 width. Each
+holds three signs, a diagnosis and three to six steps with a condition ("needle decompression or chest tube if
+unstable"; "ACLS if the heart stops"). Cut to 120 characters they still draw four lines and lose a step, so under D-91
+they stay unchanged. Choices: (a) leave them as they are (what the app does now); (b) split each into two items, signs
+and diagnosis on one line, what to do on the next, with a Corrections row each; (c) clamp them to three lines with a
+More, as Quick lines are. Recommended and default: (a), because these are crisis steps that should stay in one place
+and whole; (b) is the fallback if long items bother you on the phone. The same question will come up on every setup's
+Watch for list, so one answer covers later batches.
+
 ## Run 145 • Unattended loop, 16 December 2026 UTC
 
 Answered 17 Dec 2026: GAS2-M12-1 (option a), now D-90; GAS2-Y05A-1 (option c), now D-91.

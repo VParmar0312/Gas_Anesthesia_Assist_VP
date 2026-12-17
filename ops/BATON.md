@@ -12,16 +12,16 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | Nobody: run 145 (Claude, 16-17 Dec 2026) ended after applying D-90 and D-91; the next session picks up from main |
-| Updated | 2026-12-17 UTC, run 145 (owner answers D-90, D-91) |
-| Branch | claude/kind-davinci-8p5ff2 → main (fast-forward only) |
-| Last pushed commit | the session-workflow guide commit after 8e616f8 |
+| Held by | Claude, run 146 (17 Dec 2026): Y-05b batch 1 only (setup-lap-chole), one milestone per session |
+| Updated | 2026-12-17 UTC, run 146 |
+| Branch | claude/y05b-lap-chole → main (fast-forward only) |
+| Last pushed commit | the Y-05b batch 1 commit after c4680b2 |
 | Last reviewed commit | 303c94f (run 145 reviewed its own commits through 71ff4a1; the stop commit is records and a revert of the display). Runs 143 and 144 still want a fresh read by another model |
 | Starting checks | 1,688 tests, exit 0 (tsc clean, eslint 0 warnings, content structure valid); export OK; 17 of 17 mock e2e; 17 journeys OK, 0 STOP; item-tools-check 21/21; quick-lines-check exit 0; studio rules v2 in sync |
-| Row in hand | None. Y-05b (checklist rewording in sourced batches, one setup page per commit) is the next row that needs no owner; it needs the textbook from Drive in the research environment |
-| Next step | Y-05b first batch (setup-lap-chole) in a fresh session with the prompt in ops/guides/SESSION-WORKFLOW.md; one milestone per session |
-| Uncommitted intentions | None |
-| Owner items waiting | GAS2-D91-1 (new, low), GAS2-L11-1, GAS2-L17-1, GAS2-VD52-4, GAS2-SMTP-1, GAS2-C23-3, GAS2-VD52-3, GAS2-K31-1, GAS2-C23-2, GAS2-S030-1, GAS2-C06A-1, GAS2-ACGME-1, GAS2-PROD-2, GAS2-34, written ZDR (D-67), C-19 policy publish, L-07b with a TestFlight build, S-002 iPhone check |
+| Row in hand | Y-05b batch 1 (setup-lap-chole): 9 items reworded, 11 → 2 over three lines; 2 listed (GAS2-Y05B-1) |
+| Next step | End-of-session records (handoff, run log, commit hash in the 9 Corrections rows, studio-hq), fast-forward main, stop. Next session: Y-05b batch 2 (next curated setup) with the textbook open |
+| Uncommitted intentions | Replace "this commit" in the 9 lap chole Corrections rows with the commit hash |
+| Owner items waiting | GAS2-Y05B-1 (new, low), GAS2-D91-1 (low), GAS2-L11-1, GAS2-L17-1, GAS2-VD52-4, GAS2-SMTP-1, GAS2-C23-3, GAS2-VD52-3, GAS2-K31-1, GAS2-C23-2, GAS2-S030-1, GAS2-C06A-1, GAS2-ACGME-1, GAS2-PROD-2, GAS2-34, written ZDR (D-67), C-19 policy publish, L-07b with a TestFlight build, S-002 iPhone check |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 
 ## Hand-over note

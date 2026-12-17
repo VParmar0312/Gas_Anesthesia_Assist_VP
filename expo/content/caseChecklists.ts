@@ -354,13 +354,13 @@ const lapChole: CaseChecklist = {
       phase: "Before you go in",
       items: [
         {
-          text: "Acute cholecystitis can be septic (fever, tachycardia, hypotension): resuscitate before induction; expect basal atelectasis from splinting.",
+          text: "Acute cholecystitis: if septic (fever, tachycardia, low BP), resuscitate first; expect basal atelectasis.",
           sources: [J77],
           section: "preop",
           kind: "do",
         },
         {
-          text: "Severe cardiac or respiratory disease, severe COPD or uncorrectable coagulopathy may rule out laparoscopy; agree the open plan with the surgeon.",
+          text: "Severe heart or lung disease (COPD) or uncorrectable coagulopathy: agree with the surgeon if open is safer.",
           sources: [J77],
           section: "preop",
           kind: "do",
@@ -372,7 +372,7 @@ const lapChole: CaseChecklist = {
           kind: "do",
         },
         {
-          text: "ERAS: fasting confirmed, acetaminophen 1000 mg PO; aprepitant 40 mg PO with a history of severe PONV.",
+          text: "Fasting per ERAS; acetaminophen 1000 mg PO; aprepitant 40 mg PO for past severe PONV.",
           sources: [J77],
           section: "preop",
           kind: "do",
@@ -430,7 +430,7 @@ const lapChole: CaseChecklist = {
       phase: "Induction and ventilation",
       items: [
         {
-          text: "General endotracheal anesthesia; etomidate may suit an acutely unwell patient, who can be sensitive to drugs and positive pressure even after resuscitation.",
+          text: "Intubated GA. If acutely ill, drugs and positive pressure hit harder even after resuscitation: consider etomidate.",
           sources: [J77],
           section: "airway",
           kind: "do",
@@ -448,7 +448,7 @@ const lapChole: CaseChecklist = {
           kind: "do",
         },
         {
-          text: "Agree the insufflation pressure with the surgeon: 12–15 mm Hg, never above 15 (see where the sources differ).",
+          text: "Agree insufflation pressure with the surgeon: 12–15 mm Hg, never above 15 (see where sources differ).",
           sources: [B44, J77],
           section: "conduct",
           kind: "do",
@@ -459,7 +459,7 @@ const lapChole: CaseChecklist = {
       phase: "Positioning",
       items: [
         {
-          text: "Head-down for the trocars, then reverse Trendelenburg rotated left; listen and check the tube after every change (the carina rises with insufflation: endobronchial intubation).",
+          text: "Head-down for trocars, then head-up tilted left; check the tube after every change (may go endobronchial).",
           sources: [J77, B44],
           section: "room",
           kind: "do",
@@ -476,7 +476,7 @@ const lapChole: CaseChecklist = {
       phase: "Watch for",
       items: [
         {
-          text: "Bradycardia on insufflation: ask the surgeon to stop and deflate, then reinsufflate slowly at a lower pressure.",
+          text: "Bradycardia on insufflation: ask the surgeon to stop and deflate; reinsufflate slowly at lower pressure.",
           sources: [B44],
           section: "watch",
           kind: "know",
@@ -494,7 +494,7 @@ const lapChole: CaseChecklist = {
           kind: "know",
         },
         {
-          text: "Hypotension from reverse Trendelenburg and high pressure, or bleeding from a trocar injury: release the pneumoperitoneum and be ready to convert to open.",
+          text: "Hypotension from head-up tilt, high pressure or trocar bleeding: deflate; be ready to convert to open.",
           sources: [J77],
           section: "watch",
           kind: "know",
@@ -511,7 +511,7 @@ const lapChole: CaseChecklist = {
           kind: "know",
         },
         {
-          text: "Shoulder-tip pain and PONV are common: acetaminophen and NSAIDs first, local infiltration with the surgeon, opioid only as needed.",
+          text: "Common: shoulder-tip pain, PONV. Acetaminophen, NSAIDs, surgeon's local first; opioid only as needed.",
           sources: [J77, B44],
           section: "postop",
           kind: "do",
