@@ -314,16 +314,19 @@ push. Y-05a unit 1 (52aaec0): setup checklist items are flat rows inside their s
 393 px fell 2,440 -> 1,841 of 11,499 with no word changed; the three-line target is still missed and the rest is
 owner question GAS2-Y05A-1. S-004 (27f4568 and the review fix): tool chips on 92 setup checklist lines, authored from
 123 hand labels (`expo/content/itemTools.ts`, `expo/tests/fixtures/item-tool-labels.json`), opening the calculator in
-the case's sheet; `scripts/item-tools-check.js` 21/21. See RUNLOG for the rest.
+the case's sheet; `scripts/item-tools-check.js` 21/21. M-12 (0fce184 labels, 71ff4a1 rule and page): a glance under
+each case setup's title with position and blood loss cut verbatim from its own text (421 of 457 setups), judged on
+hand labels committed first; duration missed 95% precision on both blind sets (18/19, 13/14) and is kept off the
+page. Two rows ended below target this run (Y-05a, M-12 duration), not back to back. See RUNLOG for the rest.
 
-## 3. Starting checks (expected 2026-12-17, end of run 145)
+## 3. Starting checks (expected 2026-12-17, run 145)
 
 `python3 scripts/pg-migration-check.py` (repo root, local PostgreSQL 16): all checks passed, 10 migrations, checks 1-10c (45 ok lines).
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1675/1675 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1682/1682 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 17 of 17 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 node ../scripts/surface-budget.js dist   # exit 0, 14 screens: 5 within budget, 9 over, 0 enforced failures; 2 reported with no budget (run 139; /or 18/34/1 with a case, GAS2-S041-1)
@@ -409,6 +412,9 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
 
 ## 6. Lessons learned
 
+- **Run 145:** a held-out set is blind only until it has been looked at. Rule outputs printed on "unlabelled" samples
+  while designing quietly use up setups (and any setup sharing their text); before scoring a new held-out set, list
+  every id whose output or text was viewed and drop those (M-12 held-out 2: 30 drawn, 12 dropped, 18 scored).
 - **Run 145:** `python3 scripts/ledger.py <status> <item> <evidence> <note>` replaces the Evidence cell (the note is
   appended). On a row that already has evidence, pass the old evidence plus the new, or the earlier commits vanish.
 - **Run 145:** the line audit takes about 10 minutes and serves `expo/dist` itself: do not export while it runs. A

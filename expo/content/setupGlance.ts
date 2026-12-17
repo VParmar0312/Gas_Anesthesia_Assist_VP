@@ -135,7 +135,7 @@ export function glanceBloodLoss(proc: string | undefined): string | undefined {
   let split = false;
   // Value after the words: a number or a qualifier, up to the clause's end or a parenthesis.
   for (const m of s.matchAll(
-    /\bblood loss ((?:usually |about |under |up to )*(?:\d[^;,.]*?|minimal(?: to moderate)?|moderate|minor|substantial|massive))(?=\s*[;,.]|\s{2,}|\s*$)/gi,
+    /\bblood loss ((?:usually |about |under |up to )*(?:\d(?:[^;,.]|\.\d)*?|minimal(?: to moderate)?|moderate|minor|substantial|massive))(?=\s*(?:[;,]|\.(?!\d))|\s{2,}|\s*$)/gi,
   )) {
     const before = s.slice(0, m.index);
     // The clause must belong to the whole case: it opens the sentence or clause, or follows the case's own time.

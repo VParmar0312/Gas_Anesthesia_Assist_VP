@@ -21,6 +21,13 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
 - Stranger review of both: the chip map was keyed by text, so a resident's own line with a setup line's words could
   borrow its chip; now keyed by item index, with a test. A source-pattern test (case-tools "draws the row") pins
   `tools: caseTools(c)` literally; kept the form instead of changing the test.
+- 0fce184 M-12 labels (60 setups, seed 145, 30 tune and 30 held out) committed before any rule. 71ff4a1 the rule
+  (`expo/content/setupGlance.ts`) and the page: tune 100%; blind held-out 1 position 21/22, duration 18/19 (missed
+  95%), blood loss 19/19; a fix for the miss, then held-out 2 (18 unseen setups) position 14/14, duration 13/14 (missed
+  again), blood loss 14/14. Page shows position and blood loss only (421 of 457 setups). Review of 71ff4a1: a decimal
+  blood loss ("1.5 L") would have been cut to "1"; fixed with a test (none in today's text). Review items 384-386.
+- V-D52f1 looked at again: the midazolam and lorazepam labels give recovery and peak amnesia, not the duration and
+  onset the pages list, so nothing changed.
 
 ### Run 144 • 16 December 2026 UTC • Claude
 - Owner answered five items: accept all 19 corrections; AHA Part 9 PDF in Drive; case-build redeployed; calculator

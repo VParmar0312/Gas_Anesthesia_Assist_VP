@@ -15,9 +15,9 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Held by | Claude, run 145 (16 Dec 2026, owner away, unattended loop) |
 | Updated | 2026-12-16 UTC, run 145 |
 | Branch | claude/kind-davinci-8p5ff2 → main (fast-forward only) |
-| Last pushed commit | the M-12 glance commit after 0fce184 (labels) |
-| Last reviewed commit | 27f4568 (run 145 reviewed its own 52aaec0 and 27f4568 as a stranger). Runs 143 and 144 still want a fresh read by another model |
-| Starting checks | 1,681 tests, exit 0 (tsc clean, eslint 0 warnings, content structure valid); export OK; 17 of 17 mock e2e; 17 journeys OK, 0 STOP; item-tools-check 21/21; studio rules v2 in sync |
+| Last pushed commit | the M-12 review commit (decimal blood loss; HANDOFF, RUNLOG) after 71ff4a1 |
+| Last reviewed commit | 71ff4a1 (run 145 reviewed its own commits through 71ff4a1). Runs 143 and 144 still want a fresh read by another model |
+| Starting checks | 1,682 tests, exit 0 (tsc clean, eslint 0 warnings, content structure valid); export OK; 17 of 17 mock e2e; 17 journeys OK, 0 STOP; item-tools-check 21/21; studio rules v2 in sync |
 | Row in hand | M-12 (in progress: glance shows position and blood loss; duration missed 95% precision on both blind sets and stays off the page). Y-05a also ended below target this run; one more row below target stops the run |
 | Next step | Next row that needs no owner, phone, build or clinician; review this commit with the next two |
 | Uncommitted intentions | None |

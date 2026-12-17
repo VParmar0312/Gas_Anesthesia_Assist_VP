@@ -9,6 +9,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { caseSetups } from "../content/caseSetups";
 import {
+  glanceBloodLoss,
+  glanceDuration,
   setupGlance,
   setupGlanceChips,
   SHOWN,
@@ -109,4 +111,26 @@ test("M-12 glance: every chip is cut verbatim from the setup's own text", () => 
       assert.ok(own.includes(c.value), `${s.id}: ${c.value}`);
     }
   assert.ok(chips > 600, `${chips} chips`);
+});
+
+test("M-12 glance review: a decimal stays whole; split figures give nothing", () => {
+  assert.equal(
+    glanceBloodLoss("Open repair. 2–3 h; blood loss 1.5–2 L; ICU."),
+    "1.5–2 L",
+  );
+  assert.equal(
+    glanceDuration("Open repair. 2–3 h; blood loss 1.5–2 L; ICU."),
+    "2–3 h",
+  );
+  assert.equal(
+    glanceBloodLoss(
+      "1–2 h; blood loss 100–300 mL (Salter), 200–600 mL (Steel).",
+    ),
+    undefined,
+  );
+  assert.equal(glanceDuration("Mandible 1–3 h; maxillary 1–6 h."), undefined);
+  assert.equal(
+    glanceDuration("1–6 h anterior, 3–6 h posterior; blood loss 1 L."),
+    undefined,
+  );
 });
